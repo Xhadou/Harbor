@@ -1,5 +1,6 @@
 import { Check, Play } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { DragStrip } from "@/components/drag-strip";
 import { Poster } from "@/components/poster";
 import type { Meta } from "@/lib/cinemeta";
 import type { Episode } from "@/lib/providers/tmdb";
@@ -22,7 +23,7 @@ export function EpisodeStrip({
   onContextMenu?: (e: React.MouseEvent, season: number, episode: number, watched: boolean) => void;
 }) {
   return (
-    <div className="flex gap-4 overflow-x-auto pb-2 [scrollbar-width:thin] [&::-webkit-scrollbar]:h-1.5 [&>*]:[scroll-snap-align:start] [scroll-snap-type:x_proximity]">
+    <DragStrip itemCount={episodes.length}>
       {episodes.map((ep) => (
         <EpisodeStripCard
           key={ep.id}
@@ -33,7 +34,7 @@ export function EpisodeStrip({
           onContextMenu={onContextMenu}
         />
       ))}
-    </div>
+    </DragStrip>
   );
 }
 
