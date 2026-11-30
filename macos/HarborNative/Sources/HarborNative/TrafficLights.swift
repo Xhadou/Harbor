@@ -1,17 +1,19 @@
 import AppKit
 
-/// Puts the traffic lights back where the window was made to have them.
+/// Moves the traffic lights in from the corner, and keeps them there.
 ///
-/// The window is created with the lights moved in from the corner
-/// (`trafficLightPosition` in `src-tauri/tauri.macos.conf.json`), and the
-/// windowing library puts them back there when the window is redrawn or
-/// resized. The system also lays the title bar out again on its own, with no
-/// redraw, and that returns the lights to the corner until the next resize:
-/// seen when the window is recorded or shared on its own, which puts a sharing
-/// badge in the title bar. This watches the lights and moves them back.
+/// This is the only code that places them. The windowing library can do it too
+/// (`trafficLightPosition` in the Tauri config), but it repeats its move on every
+/// redraw, full screen included, and works the place out from the main window's
+/// height. In full screen the lights live in a separate 32 pt title bar window,
+/// so that move put them about 900 pt above it: no lights, no way out of full
+/// screen with the mouse. Full screen is left to AppKit here.
+///
+/// The system also lays the title bar out again on its own (a resize, leaving
+/// full screen, the sharing badge when the window is recorded), which returns the
+/// lights to the corner. This watches the lights and moves them back.
 @MainActor
 final class TrafficLights {
-    /// The same two numbers as `trafficLightPosition` in the Tauri config.
     static let x: CGFloat = 22
     static let y: CGFloat = 32
     /// A layout that keeps undoing the move must not turn into a loop.
@@ -20,6 +22,7 @@ final class TrafficLights {
     private weak var window: NSWindow?
     private var observers: [NSObjectProtocol] = []
     private var pending = false
+    private var retryPending = false
     private var recent: [Date] = []
 
     init(window: NSWindow) {
@@ -27,15 +30,26 @@ final class TrafficLights {
         guard let close = window.standardWindowButton(.closeButton),
             let container = close.superview?.superview
         else { return }
+        let center = NotificationCenter.default
         for view in [close, container] {
             view.postsFrameChangedNotifications = true
             observers.append(
-                NotificationCenter.default.addObserver(
+                center.addObserver(
                     forName: NSView.frameDidChangeNotification, object: view, queue: .main
                 ) { [weak self] _ in
                     MainActor.assumeIsolated { self?.schedule() }
                 })
         }
+        for name in [
+            NSWindow.didResizeNotification, NSWindow.didEndLiveResizeNotification,
+            NSWindow.didExitFullScreenNotification,
+        ] {
+            observers.append(
+                center.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.schedule() }
+                })
+        }
+        restore()
     }
 
     /// After the layout that moved them has finished, not inside it.
@@ -68,10 +82,13 @@ final class TrafficLights {
         else { return }
         let now = Date()
         recent = recent.filter { now.timeIntervalSince($0) < 1 }
-        guard recent.count < Self.mostPerSecond else { return }
+        guard recent.count < Self.mostPerSecond else {
+            // Held back, not dropped: once the layout settles they still go back.
+            retryLater()
+            return
+        }
         recent.append(now)
 
-        // The same arithmetic the windowing library uses, so the two agree.
         let height = close.frame.height + Self.y
         var frame = container.frame
         frame.size.height = height
@@ -81,6 +98,17 @@ final class TrafficLights {
         for (index, button) in [close, miniaturize, zoom].enumerated() {
             button.setFrameOrigin(
                 NSPoint(x: Self.x + CGFloat(index) * spacing, y: button.frame.origin.y))
+        }
+    }
+
+    private func retryLater() {
+        guard !retryPending else { return }
+        retryPending = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            MainActor.assumeIsolated {
+                self?.retryPending = false
+                self?.restore()
+            }
         }
     }
 }
