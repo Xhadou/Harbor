@@ -67,3 +67,4 @@ if command -v mpv >/dev/null 2>&1; then
 fi
 
 echo "Built src-tauri/target/$TARGET/release/bundle/macos/Harbor.app"
+echo "Install it with: sh scripts/mac-install.sh"
