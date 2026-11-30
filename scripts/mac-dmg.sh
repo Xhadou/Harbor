@@ -1,0 +1,46 @@
+#!/bin/sh
+# Packs the app scripts/mac-build.sh built into a disk image for a GitHub release.
+#
+# The name, harbor-v<version>-macos-<arch>.dmg, is what the in-app update check
+# looks for (src/lib/updater/github-update.ts): a `harbor-` asset ending in .dmg
+# with the architecture in its name. Inside, the app is "Harbor Mac.app" beside a
+# link to /Applications, so a drag installs it under the name the Dock knows.
+#
+# Prints the path of the image. Set APPLE_SIGNING_IDENTITY to sign it as well.
+set -eu
+cd "$(dirname "$0")/.."
+
+TARGET="$(rustc -vV | sed -n 's/^host: //p')"
+BUILT="src-tauri/target/$TARGET/release/bundle/macos/Harbor.app"
+VERSION="$(node -p 'require("./src-tauri/tauri.conf.json").version')"
+case "$TARGET" in
+  aarch64-*) ARCH=arm64 ;;
+  x86_64-*) ARCH=x64 ;;
+  *) echo "Unknown target $TARGET" >&2; exit 1 ;;
+esac
+OUT_DIR="src-tauri/target/$TARGET/release/bundle/dmg"
+DMG="$OUT_DIR/harbor-v$VERSION-macos-$ARCH.dmg"
+
+if [ ! -d "$BUILT" ]; then
+  echo "No build at $BUILT; run scripts/mac-build.sh first." >&2
+  exit 1
+fi
+BUILT_VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$BUILT/Contents/Info.plist")"
+if [ "$BUILT_VERSION" != "$VERSION" ]; then
+  echo "The build is $BUILT_VERSION but tauri.conf.json says $VERSION; rebuild first." >&2
+  exit 1
+fi
+
+STAGE="$(mktemp -d)"
+trap 'rm -rf "$STAGE"' EXIT
+ditto "$BUILT" "$STAGE/Harbor Mac.app"
+ln -s /Applications "$STAGE/Applications"
+
+mkdir -p "$OUT_DIR"
+rm -f "$DMG"
+hdiutil create -quiet -volname "Harbor $VERSION" -srcfolder "$STAGE" -fs APFS -format ULFO "$DMG"
+if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
+  codesign --sign "$APPLE_SIGNING_IDENTITY" --timestamp "$DMG"
+fi
+hdiutil verify -quiet "$DMG"
+echo "$DMG"
