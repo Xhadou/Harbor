@@ -59,6 +59,10 @@ from macos_macho import (
 )
 
 
+# Where the thumbnail mpv goes, relative to Contents. Harbor looks for it there
+# first (`locate_mpv` in src-tauri/src/thumbs.rs).
+HELPER_MPV = "Helpers/mpv"
+
 # A build meant only for the Mac it is made on can lift the ceiling with
 # HARBOR_MACOS_MINIMUM_CEILING; release builds leave it unset.
 HIGHEST_ALLOWED_MINIMUM_MAJOR = int(os.environ.get("HARBOR_MACOS_MINIMUM_CEILING", "15"))
@@ -236,6 +240,7 @@ def write_config(
     minimum: str,
     external_bins: Iterable[str],
     triple: str,
+    staged_mpv: Path,
 ) -> None:
     identity = os.environ.get("APPLE_SIGNING_IDENTITY") or os.environ.get("APPLE_CERTIFICATE")
     config = {
@@ -243,9 +248,14 @@ def write_config(
             "beforeBundleCommand": f"python3 scripts/macos-bundle-libmpv.py finalize --target {triple}"
         },
         "bundle": {
-            "externalBin": list(dict.fromkeys([*external_bins, "binaries/mpv"])),
+            "externalBin": list(dict.fromkeys(external_bins)),
             "macOS": {
                 "frameworks": [str(path.resolve()) for path in sorted(frameworks)],
+                # Not an externalBin: those land in Contents/MacOS, and macOS takes any
+                # executable there for the app itself. mpv starts as a regular app, so
+                # each launch (the --version probe, every thumbnail session) put another
+                # "Harbor" icon in the Dock. From Contents/Helpers it is just "mpv".
+                "files": {HELPER_MPV: str(staged_mpv.resolve())},
                 "minimumSystemVersion": minimum,
                 "signingIdentity": None if identity else "-",
             },
@@ -330,7 +340,7 @@ def prepare(args: argparse.Namespace) -> None:
     base = json.loads((root / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))
     write_config(
         args.config.resolve(), collected.values(), version_text(minimum),
-        base["bundle"].get("externalBin", []), args.target,
+        base["bundle"].get("externalBin", []), args.target, staged_mpv,
     )
     print(
         f"[macos-bundle] collected {len(collected)} dynamic libraries from {source.resolve()} "
@@ -358,7 +368,24 @@ def finalize(args: argparse.Namespace) -> None:
     verify_supported_minimum(advertised, "the staged library closure")
     verify_closure(binary, frameworks_dir, advertised, [mpv])
     verify_macho(mpv, frameworks_dir)
+    sign_helper(root, mpv)
     print(f"[macos-bundle] finalized {binary} for macOS {version_text(advertised)} or newer")
+
+
+def sign_helper(root: Path, helper: Path) -> None:
+    """Signs the thumbnail mpv the way Tauri signs an externalBin.
+
+    Tauri copies `bundle.macOS.files` into the bundle without signing them, and the
+    bundle's own signature then rejects an unsigned helper in Contents/Helpers.
+    """
+    identity = os.environ.get("APPLE_SIGNING_IDENTITY") or "-"
+    command = ["codesign", "--force", "--options", "runtime", "--sign", identity]
+    entitlements = root / "src-tauri" / "Entitlements.plist"
+    if entitlements.is_file():
+        command += ["--entitlements", str(entitlements)]
+    if identity != "-":
+        command.append("--timestamp")
+    run(*command, str(helper), capture=False)
 
 
 def verify_app(args: argparse.Namespace) -> None:
@@ -371,10 +398,10 @@ def verify_app(args: argparse.Namespace) -> None:
         raise RuntimeError(f"Frameworks directory is missing from {app}")
     if not any(frameworks_dir.glob("libmpv*.dylib")):
         raise RuntimeError(f"libmpv is missing from {frameworks_dir}")
-    mpv = executable.parent / "mpv"
+    mpv = app / "Contents" / HELPER_MPV
     if not mpv.is_file():
         raise RuntimeError(f"The thumbnail mpv executable is missing from {mpv.parent}")
-    shipped = sidecars(executable)
+    shipped = [*sidecars(executable), mpv]
     advertised = advertised_minimum(app)
     verify_supported_minimum(advertised, f"the {app.name} Info.plist")
     libraries = verify_closure(executable, frameworks_dir, advertised, shipped)
