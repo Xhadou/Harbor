@@ -262,16 +262,6 @@ export function HomeTab() {
               onChange={(v) => update({ cwPerProfile: v })}
             />
           )}
-          {!isNuvio && (
-            <ToggleRow
-              label={t("Keep each profile's library separate")}
-              sub={t(
-                "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.",
-              )}
-              value={settings.libraryPerProfile}
-              onChange={(v) => update({ libraryPerProfile: v })}
-            />
-          )}
         </SettingGroup>
 
         <SettingGroup label={t("Continue Watching sources")}>

@@ -65,13 +65,17 @@ export function NativeSidebarBridge({
     customOrder: customization.order.length > 0,
   });
   // Going to the source picker or the player and coming back from them are changes of
-  // page that fade, and the sidebar slides away and back with them. Everything else that
-  // takes the sidebar (a dialog over the whole window) takes it at once.
+  // page that fade, and the sidebar slides away and back with them. So does a full-window
+  // layer (the profile picker, a profile switch) coming up or lifting: those fade too, and
+  // a sidebar cut in one frame showed as a jump at both ends.
   const [pickerTopSent, setPickerTopSent] = useState(pickerTop);
   const [playerTopSent, setPlayerTopSent] = useState(playerTop);
-  const slide = pickerTopSent !== pickerTop || playerTopSent !== playerTop;
+  const [coveredSent, setCoveredSent] = useState(covered);
+  const slide =
+    pickerTopSent !== pickerTop || playerTopSent !== playerTop || coveredSent !== covered;
   useEffect(() => setPickerTopSent(pickerTop), [pickerTop]);
   useEffect(() => setPlayerTopSent(playerTop), [playerTop]);
+  useEffect(() => setCoveredSent(covered), [covered]);
   // In the render that changes page, so the new page is laid out where it will stay.
   useLayoutEffect(() => {
     expectSidebar(visible, collapsed);

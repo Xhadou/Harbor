@@ -232,7 +232,7 @@ test("private setting respects unlinked profiles and independent Stremio account
       ],
     }),
   );
-  h.data.set("harbor.settings.b", JSON.stringify({ cwPerProfile: false }));
+  h.data.set("harbor.settings.b", JSON.stringify({ cwPerProfile: false, libraryPerProfile: false, _libraryPerProfileV1: true }));
   assert.equal(scope.privateCwProfileId(), null);
   h.data.set("harbor.settings.b", JSON.stringify({ cwPerProfile: true }));
   assert.equal(scope.privateCwProfileId(), "b");
@@ -304,7 +304,7 @@ test("private resume ignores shared cloud and imported offsets", async () => {
   resume.clearResume("tt100", 1, 1);
   h.select("b");
   assert.equal(resume.readResumeMs("tt100", 1, 1), 600000);
-  h.data.set("harbor.settings.shared", JSON.stringify({ cwPerProfile: false }));
+  h.data.set("harbor.settings.shared", JSON.stringify({ cwPerProfile: false, libraryPerProfile: false, _libraryPerProfileV1: true }));
   assert.equal(resume.readResumeMs("tt100", 1, 1), 900000);
 });
 
@@ -343,7 +343,7 @@ test("shared next-episode cache cannot skip ahead in private Continue Watching",
       lastWatched: new Date().toISOString(),
     },
   };
-  h.data.set("harbor.settings.shared", JSON.stringify({ cwPerProfile: false }));
+  h.data.set("harbor.settings.shared", JSON.stringify({ cwPerProfile: false, libraryPerProfile: false, _libraryPerProfileV1: true }));
   const shared = await resurface.resurfaceCandidates(
     [item],
     new Set(),

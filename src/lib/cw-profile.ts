@@ -10,7 +10,7 @@ let roster: { activeId?: string; profiles?: CwProfile[] } | null = null;
 let settingsRaw: string | null = null;
 let settingsFlags: { cwPerProfile: boolean; libraryPerProfile: boolean } = {
   cwPerProfile: false,
-  libraryPerProfile: false,
+  libraryPerProfile: true,
 };
 
 type SharedLoginScope = {
@@ -62,7 +62,9 @@ function sharedLoginScope(ownerId?: string): SharedLoginScope {
     const parsed = JSON.parse(rawSettings ?? "null");
     settingsFlags = {
       cwPerProfile: !!parsed?.cwPerProfile,
-      libraryPerProfile: !!parsed?.libraryPerProfile,
+      // On unless chosen off; a blob from before the default changed reads as on, as the
+      // settings loader migrates it.
+      libraryPerProfile: !parsed?._libraryPerProfileV1 || parsed.libraryPerProfile !== false,
     };
     settingsRaw = rawSettings;
   }

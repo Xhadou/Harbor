@@ -12,6 +12,7 @@ import {
 } from "@/lib/social/presence";
 import { openMyProfile } from "@/lib/social/open-my-profile";
 import { openNotificationCenter } from "@/lib/social/notification-open";
+import { switchProfileUnderVeil } from "@/lib/profile-switch-veil";
 
 export function useAccountMenu() {
   const { user } = useAuth();
@@ -60,7 +61,7 @@ export function useAccountMenu() {
 
   const doSwitch = (p: Profile) => {
     if (p.passwordHash) openPicker({ kind: "unlock", profileId: p.id });
-    else selectProfile(p.id);
+    else switchProfileUnderVeil(p, () => selectProfile(p.id));
   };
 
   const requestSwitch = (p: Profile) => {

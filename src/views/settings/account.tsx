@@ -257,6 +257,7 @@ function ProfilesTab() {
   }
 
   const canManageStartup = isPrimary || getSecondaryPrivileges(settings, isNuvio).canManageStartup;
+  const { update } = useSettings();
 
   return (
     <Section
@@ -277,6 +278,18 @@ function ProfilesTab() {
         </p>
         <ProfilesStrip />
       </SettingGroup>
+      {isPrimary && (
+        <SettingGroup label={t("Library")}>
+          <ToggleRow
+            label={t("Keep each profile's library separate")}
+            sub={t(
+              "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.",
+            )}
+            value={settings.libraryPerProfile}
+            onChange={(v) => update({ libraryPerProfile: v })}
+          />
+        </SettingGroup>
+      )}
       {canManageStartup && <StartupDefaults />}
       <SettingsScopeCard />
       {isPrimary && <SecondaryPrivilegesCard />}

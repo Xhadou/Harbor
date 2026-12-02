@@ -8252,7 +8252,57 @@ button.hset-rail-me:hover,
 }
 
 .animate-picker-scrim {
-  animation: harbor-fade-in 240ms ease-out both;
+  animation: harbor-fade-in 420ms cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+
+/* Leaving the picker: the chosen profile zooms through while the cover fades. Eased in,
+   so the zoom gathers speed rather than landing most of its change in the first frame. */
+:root [data-picker-exiting] [data-picker-chosen] {
+  scale: 2.4;
+  opacity: 0;
+  transition:
+    scale 660ms cubic-bezier(0.55, 0, 0.75, 0.25),
+    opacity 560ms cubic-bezier(0.45, 0, 0.55, 1) 100ms;
+}
+
+/* A profile switch from the account menu or Settings (components/profile-switch-veil). */
+@keyframes harbor-veil-cover {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes harbor-veil-avatar-in {
+  from {
+    opacity: 0;
+    scale: 0.82;
+  }
+}
+@keyframes harbor-veil-lift {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes harbor-veil-zoom {
+  to {
+    opacity: 0;
+    scale: 2.4;
+  }
+}
+[data-profile-veil="cover"] {
+  animation: harbor-veil-cover 460ms cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+[data-profile-veil="cover"] :is([data-profile-veil-avatar], [data-profile-veil-name]) {
+  animation: harbor-veil-avatar-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+[data-profile-veil="lift"] {
+  pointer-events: none;
+  animation: harbor-veil-lift 640ms cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+[data-profile-veil="lift"] [data-profile-veil-avatar] {
+  animation: harbor-veil-zoom 640ms cubic-bezier(0.55, 0, 0.75, 0.25) both;
+}
+[data-profile-veil="lift"] [data-profile-veil-name] {
+  animation: harbor-veil-lift 260ms ease-in both;
 }
 
 /* Profile themes: the palette arrives as CSS custom properties on the profile root, so
