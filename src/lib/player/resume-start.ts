@@ -120,9 +120,16 @@ export async function resolveStartMs({
   imdbVerified,
   openingVid,
 }: ResolveStartArgs): Promise<{ ms: number; fromRemote: boolean; finished: boolean }> {
-  const localEntry = readResumeEntry(metaId, season, episode);
-  const local = localEntry?.ms ?? 0;
   const isEpisode = typeof season === "number" && typeof episode === "number";
+  const own = readResumeEntry(metaId, season, episode);
+  // A film opened from a TMDB catalog keeps its progress under its IMDb id once that is
+  // known (use-resume-autosave, localProgressId); the newer of the two places wins.
+  const twin =
+    !isEpisode && imdbVerified && imdbId?.startsWith("tt") && imdbId !== metaId
+      ? readResumeEntry(imdbId)
+      : null;
+  const localEntry = twin && (!own || twin.t > own.t) ? twin : own;
+  const local = localEntry?.ms ?? 0;
   if (!authKey || privateCwProfileId()) return { ms: local, fromRemote: false, finished: false };
   const matchesEpisode = (item: LibraryItem | null) => {
     if (!item) return false;

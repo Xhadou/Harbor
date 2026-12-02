@@ -15,9 +15,13 @@ test("a signed-out movie rewatch keeps updating its local Continue Watching entr
   assert.match(source, /rewatchMovie[\s\S]*?saveLocalCw\(/);
 });
 
-test("finishing a movie clears the local Continue Watching entry", () => {
+test("a movie is watched past 70% and leaves Continue Watching once past its credits", () => {
   assert.match(
     source,
-    /if \(s\.meta\.type === "movie" && finished\) \{\s*setMovieWatchedLocal\(id, true\);\s*clearLocalCw\(id, current\.ownerId\);/,
+    /if \(s\.meta\.type === "movie" && finished\) setMovieWatchedLocal\(id, true\);/,
+  );
+  assert.match(
+    source,
+    /if \(s\.meta\.type === "movie" && done\) clearLocalCw\(id, current\.ownerId\);/,
   );
 });
