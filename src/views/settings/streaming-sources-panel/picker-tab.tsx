@@ -3,7 +3,7 @@ import { PickerLayoutPreview } from "./picker-layout-preview";
 import { useSettings } from "@/lib/settings";
 import { tvHover } from "@/lib/keyboard-navigation";
 import { Section, Segmented, ToggleRow } from "../shared";
-import { SettingRow } from "../kit";
+import { SettingRow, NotOnMac } from "../kit";
 import { useT } from "@/lib/i18n";
 import type { StreamMode } from "@/lib/streams/mode";
 
@@ -23,7 +23,9 @@ export function PickerTab() {
             value={settings.pickerLayout}
             onChange={(v) => update({ pickerLayout: v })}
           />
-          <PickerLayoutPreview layout={settings.pickerLayout} />
+          <NotOnMac>
+            <PickerLayoutPreview layout={settings.pickerLayout} />
+          </NotOnMac>
         </div>
       </Section>
 

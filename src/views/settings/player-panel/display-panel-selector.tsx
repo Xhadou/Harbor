@@ -1,7 +1,7 @@
 import { Monitor } from "../icons";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
-import { SettingRow } from "../kit";
+import { SettingRow, NotOnMac } from "../kit";
 import { Segmented } from "../shared";
 import { DisplayPanelPreview } from "./display-panel-preview";
 
@@ -24,7 +24,9 @@ export function DisplayPanelSelector() {
           ]}
           onChange={(playerDisplayPanel) => update({ playerDisplayPanel })}
         />
-        <DisplayPanelPreview panel={settings.playerDisplayPanel} />
+        <NotOnMac>
+          <DisplayPanelPreview panel={settings.playerDisplayPanel} />
+        </NotOnMac>
       </div>
     </SettingRow>
   );

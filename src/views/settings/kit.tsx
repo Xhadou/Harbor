@@ -5,6 +5,7 @@ import { HoverTooltip } from "@/components/hover-tooltip";
 import { ModalShell, useModalExit } from "@/components/modal-shell";
 import { captureFocusReturn } from "@/lib/keyboard-navigation";
 import { useT } from "@/lib/i18n";
+import { isMacDesktop } from "@/lib/platform";
 import {
   ROW_DESC,
   ROW_TITLE,
@@ -21,19 +22,27 @@ import {
 
 export { ROW_DESC, ROW_TITLE };
 
+/**
+ * A preview drawn beside settings. On macOS only the previews that say what words
+ * cannot (`keepOnMac`: the subtitle look, a card) are kept; the rest of the Mac's
+ * Settings is plain rows.
+ */
 export function SettingsWorkbench({
   preview,
   children,
   compact = false,
   widePreview = false,
   widePreviewWidth,
+  keepOnMac = false,
 }: {
   preview: ReactNode;
   children: ReactNode;
   compact?: boolean;
   widePreview?: boolean;
   widePreviewWidth?: number;
+  keepOnMac?: boolean;
 }) {
+  if (!keepOnMac && isMacDesktop()) return <>{children}</>;
   return (
     <div
       className={`hset-workbench${compact ? " hset-workbench-compact" : ""}${widePreview ? " hset-workbench-wide-preview" : ""}`}
@@ -47,6 +56,11 @@ export function SettingsWorkbench({
       <div className="hset-workbench-controls">{children}</div>
     </div>
   );
+}
+
+/** A preview that is left out on macOS, where Settings is plain rows (see SettingsWorkbench). */
+export function NotOnMac({ children }: { children: ReactNode }) {
+  return isMacDesktop() ? null : <>{children}</>;
 }
 
 const CTL_FOCUS =

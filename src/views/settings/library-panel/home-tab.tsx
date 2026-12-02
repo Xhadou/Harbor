@@ -1,3 +1,4 @@
+import { isMacDesktop } from "@/lib/platform";
 import { AutoplayTrailerQuality } from "../autoplay-trailer-quality";
 import { SliderRow } from "../theme-panel/display-section";
 import { useEffect, useRef, useState } from "react";
@@ -21,7 +22,7 @@ import { clearAllSnapshots, snapshotCount } from "@/lib/snapshots";
 import { useT } from "@/lib/i18n";
 import { Dropdown, type DropdownOption } from "@/components/dropdown";
 import { ROW_DESC, ROW_TITLE, Section, Segmented, ToggleRow } from "../shared";
-import { Nested, ROW_ACTION_DANGER, SettingGroup, SettingRow } from "../kit";
+import { Nested, ROW_ACTION_DANGER, SettingGroup, SettingRow, NotOnMac } from "../kit";
 import { HomeRowPreview } from "../home-layout-previews";
 import { CwSnapshotShowcase } from "../cw-snapshot-showcase";
 import { PreviewImage } from "../preview-image";
@@ -60,13 +61,16 @@ export function HomeTab() {
               }
             />
           </SettingRow>
-          <ToggleRow
-            label={t("Full hero banner")}
-            sub={t("Stretch the featured hero edge to edge and taller, across every layout.")}
-            value={settings.heroFull}
-            onChange={(v) => update({ heroFull: v })}
-            leading={<Maximize size={18} strokeWidth={2} />}
-          />
+          {/* The Mac's hero is always full (coerceMacSettings sets it at each launch). */}
+          {!isMacDesktop() && (
+            <ToggleRow
+              label={t("Full hero banner")}
+              sub={t("Stretch the featured hero edge to edge and taller, across every layout.")}
+              value={settings.heroFull}
+              onChange={(v) => update({ heroFull: v })}
+              leading={<Maximize size={18} strokeWidth={2} />}
+            />
+          )}
           <ToggleRow
             label={t("Full quality hero image")}
             sub={t(
@@ -122,7 +126,9 @@ export function HomeTab() {
           "How dark the gradient behind the featured title on Home is. 100% is the classic look.",
         )}
       >
-        <HeroShadowPreview />
+        <NotOnMac>
+          <HeroShadowPreview />
+        </NotOnMac>
         <SettingGroup>
           <SliderRow
             label={t("Shadow strength")}
@@ -226,7 +232,9 @@ export function HomeTab() {
               onChange={(v) => update({ animeCwEnd: v as "hide" | "timer" })}
             />
           </SettingRow>
-          <CwEndPreview mode={settings.animeCwEnd} />
+          <NotOnMac>
+            <CwEndPreview mode={settings.animeCwEnd} />
+          </NotOnMac>
           <ToggleRow
             label={t("Allow playing unreleased episodes")}
             sub={t(
@@ -389,7 +397,9 @@ export function HomeTab() {
           "When you back out of a title, Harbor saves a frame so the Continue Watching card looks like the spot you left. Tune how long they stick around, or wipe them all.",
         )}
       >
-        <CwSnapshotShowcase />
+        <NotOnMac>
+          <CwSnapshotShowcase />
+        </NotOnMac>
         <RetentionPicker
           value={settings.cwSnapshotRetentionDays}
           onChange={(v) => update({ cwSnapshotRetentionDays: v })}

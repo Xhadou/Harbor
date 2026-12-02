@@ -1,7 +1,7 @@
 import { AutoplayTrailerQuality } from "../autoplay-trailer-quality";
 import { Dropdown } from "@/components/dropdown";
 import { Film, MousePointerClick, PlayCircle, Volume2 } from "../icons";
-import { Nested, SettingRow } from "../kit";
+import { Nested, SettingRow, NotOnMac } from "../kit";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { Section, ToggleRow } from "../shared";
@@ -37,7 +37,9 @@ export function TrailersTab() {
               ]}
             />
           </div>
-          <TrailerQualityPreview quality={settings.trailerQuality} />
+          <NotOnMac>
+            <TrailerQualityPreview quality={settings.trailerQuality} />
+          </NotOnMac>
         </div>
       </SettingRow>
 
