@@ -190,6 +190,26 @@ const settings: Record<string, string> = {
     "共用此 Stremio 账户的个人资料各自拥有自己的待看清单、已看标记和“继续观看”。账户中已有的内容都归主个人资料所有。Stremio 自己的应用仍会显示完整片库。",
   "Bring your sign-ins to your other devices":
     "将登录信息带到你的其他设备",
+  "Active sessions":
+    "活跃会话",
+  "online":
+    "在线",
+  "Device name":
+    "设备名称",
+  "Sign out all newer sessions":
+    "退出所有更新的会话",
+  "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
+    "退出在此设备之后登录的所有设备。只有先登录的设备才能让其他设备退出。",
+  "No other devices are signed in.":
+    "没有其他设备已登录。",
+  "Signed in before this device":
+    "早于此设备登录",
+  "Automatically sign out old sessions":
+    "自动退出旧会话",
+  "If inactive for":
+    "如果闲置",
+  "1 month":
+    "1 个月",
   "Your recovery key":
     "你的恢复密钥",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":

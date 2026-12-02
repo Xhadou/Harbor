@@ -227,6 +227,26 @@ const settingsFill: Record<string, string> = {
     "Profile, die sich dieses Stremio-Konto teilen, bekommen jeweils eine eigene Merkliste, eigene Gesehen-Markierungen und ein eigenes „Weiterschauen“. Alles, was bereits im Konto ist, bleibt beim Hauptprofil. Stremios eigene Apps zeigen weiterhin die ganze Bibliothek.",
   "Bring your sign-ins to your other devices":
     "Anmeldungen auf deine anderen Geräte mitnehmen",
+  "Active sessions":
+    "Aktive Sitzungen",
+  "online":
+    "online",
+  "Device name":
+    "Gerätename",
+  "Sign out all newer sessions":
+    "Alle neueren Sitzungen abmelden",
+  "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
+    "Meldet jedes Gerät ab, das sich nach diesem angemeldet hat. Nur ein Gerät, das zuerst da war, kann ein anderes abmelden.",
+  "No other devices are signed in.":
+    "Keine anderen Geräte sind angemeldet.",
+  "Signed in before this device":
+    "Vor diesem Gerät angemeldet",
+  "Automatically sign out old sessions":
+    "Alte Sitzungen automatisch abmelden",
+  "If inactive for":
+    "Wenn inaktiv seit",
+  "1 month":
+    "1 Monat",
   "Your recovery key":
     "Dein Wiederherstellungsschlüssel",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":

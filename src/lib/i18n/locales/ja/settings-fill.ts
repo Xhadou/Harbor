@@ -77,6 +77,26 @@ const settingsFill: Record<string, string> = {
     "このStremioアカウントを共有するプロフィールは、それぞれ自分のウォッチリスト、視聴済みの印、「続きを見る」を持ちます。アカウントにすでにあるものはすべてメインのプロフィールに残ります。Stremio自体のアプリでは引き続きライブラリ全体が表示されます。",
   "Bring your sign-ins to your other devices":
     "サインイン情報をほかのデバイスに引き継ぐ",
+  "Active sessions":
+    "アクティブなセッション",
+  "online":
+    "オンライン",
+  "Device name":
+    "デバイス名",
+  "Sign out all newer sessions":
+    "新しいセッションをすべてサインアウト",
+  "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
+    "このデバイスより後にサインインしたすべてのデバイスをサインアウトします。先にサインインしていたデバイスだけが、ほかのデバイスをサインアウトできます。",
+  "No other devices are signed in.":
+    "ほかにサインインしているデバイスはありません。",
+  "Signed in before this device":
+    "このデバイスより前にサインイン",
+  "Automatically sign out old sessions":
+    "古いセッションを自動でサインアウト",
+  "If inactive for":
+    "非アクティブな期間",
+  "1 month":
+    "1か月",
   "Your recovery key":
     "リカバリーキー",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":

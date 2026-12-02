@@ -196,6 +196,26 @@ const catalog: Record<string, string> = {
     "Profil yang berbagi akun Stremio ini masing-masing mendapat daftar tontonan, tanda sudah ditonton, dan Lanjutkan Menonton sendiri. Semua yang sudah ada di akun tetap milik profil utama. Aplikasi Stremio sendiri tetap menampilkan seluruh pustaka.",
   "Bring your sign-ins to your other devices":
     "Bawa info masuk Anda ke perangkat lain",
+  "Active sessions":
+    "Sesi aktif",
+  "online":
+    "online",
+  "Device name":
+    "Nama perangkat",
+  "Sign out all newer sessions":
+    "Keluarkan semua sesi yang lebih baru",
+  "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
+    "Mengeluarkan setiap perangkat yang masuk setelah perangkat ini. Hanya perangkat yang lebih dulu ada yang dapat mengeluarkan perangkat lain.",
+  "No other devices are signed in.":
+    "Tidak ada perangkat lain yang masuk.",
+  "Signed in before this device":
+    "Masuk sebelum perangkat ini",
+  "Automatically sign out old sessions":
+    "Keluarkan sesi lama secara otomatis",
+  "If inactive for":
+    "Jika tidak aktif selama",
+  "1 month":
+    "1 bulan",
   "Your recovery key":
     "Kunci pemulihan Anda",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":

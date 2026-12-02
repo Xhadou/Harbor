@@ -434,6 +434,21 @@ export async function loginAuthor(username: string, password: string): Promise<v
   applyAuthResult(d);
 }
 
+type SignOutHook = (token: string, accountId: string) => Promise<void>;
+const signOutHooks = new Set<SignOutHook>();
+
+/**
+ * Runs at an explicit sign-out with the token being given up, after it is cleared locally
+ * and before the server revokes it, so a device can say it is leaving. Bounded: the
+ * revocation never waits more than a few seconds for it.
+ */
+export function onSignOutWithToken(hook: SignOutHook): () => void {
+  signOutHooks.add(hook);
+  return () => {
+    signOutHooks.delete(hook);
+  };
+}
+
 export async function logoutAuthor(): Promise<void> {
   reloadSession();
   const token = authToken();
@@ -452,6 +467,12 @@ export async function logoutAuthor(): Promise<void> {
     } catch {
       // Signing out never fails over a notice; the key then stays until the next sign-out.
     }
+  }
+  if (token && signedOut && signOutHooks.size > 0) {
+    await Promise.race([
+      Promise.allSettled([...signOutHooks].map((hook) => hook(token, signedOut))),
+      new Promise((r) => setTimeout(r, 3000)),
+    ]);
   }
   if (token) await postAuth("logout", {}, token, AbortSignal.timeout(15_000)).catch(() => {});
 }

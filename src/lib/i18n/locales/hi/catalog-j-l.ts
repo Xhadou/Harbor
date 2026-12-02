@@ -65,6 +65,26 @@ const catalogJL: Record<string, string> = {
     "इस Stremio खाते को साझा करने वाली प्रोफ़ाइलों को अपनी अलग वॉचलिस्ट, देखे गए निशान और कंटिन्यू वॉचिंग मिलते हैं। खाते में पहले से मौजूद सब कुछ मुख्य प्रोफ़ाइल के पास रहता है। Stremio के अपने ऐप अब भी पूरी लाइब्रेरी दिखाते हैं।",
   "Bring your sign-ins to your other devices":
     "अपने साइन-इन अपने दूसरे डिवाइस पर ले जाएँ",
+  "Active sessions":
+    "सक्रिय सत्र",
+  "online":
+    "ऑनलाइन",
+  "Device name":
+    "डिवाइस का नाम",
+  "Sign out all newer sessions":
+    "सभी नए सत्रों से साइन आउट करें",
+  "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
+    "इस डिवाइस के बाद साइन इन करने वाले हर डिवाइस को साइन आउट करता है। केवल पहले से मौजूद डिवाइस ही किसी दूसरे को साइन आउट कर सकता है।",
+  "No other devices are signed in.":
+    "कोई दूसरा डिवाइस साइन इन नहीं है।",
+  "Signed in before this device":
+    "इस डिवाइस से पहले साइन इन किया",
+  "Automatically sign out old sessions":
+    "पुराने सत्र अपने आप साइन आउट करें",
+  "If inactive for":
+    "अगर इतने समय से निष्क्रिय",
+  "1 month":
+    "1 महीना",
   "Your recovery key":
     "आपकी रिकवरी कुंजी",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":

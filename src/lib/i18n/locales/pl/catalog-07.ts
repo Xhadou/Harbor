@@ -53,6 +53,26 @@ const catalog07: Record<string, string> = {
     "Profile korzystające z tego konta Stremio mają każdy własną listę do obejrzenia, znaczniki obejrzenia i „Oglądaj dalej”. Wszystko, co już jest na koncie, zostaje przy profilu głównym. Aplikacje Stremio nadal pokazują całą bibliotekę.",
   "Bring your sign-ins to your other devices":
     "Przenieś logowania na inne urządzenia",
+  "Active sessions":
+    "Aktywne sesje",
+  "online":
+    "online",
+  "Device name":
+    "Nazwa urządzenia",
+  "Sign out all newer sessions":
+    "Wyloguj wszystkie nowsze sesje",
+  "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
+    "Wylogowuje każde urządzenie, które zalogowało się po tym. Tylko urządzenie, które było wcześniej, może wylogować inne.",
+  "No other devices are signed in.":
+    "Żadne inne urządzenie nie jest zalogowane.",
+  "Signed in before this device":
+    "Zalogowano przed tym urządzeniem",
+  "Automatically sign out old sessions":
+    "Automatycznie wylogowuj stare sesje",
+  "If inactive for":
+    "Jeśli nieaktywna przez",
+  "1 month":
+    "1 miesiąc",
   "Your recovery key":
     "Twój klucz odzyskiwania",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
