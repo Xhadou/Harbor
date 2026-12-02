@@ -25,13 +25,16 @@ export function SortingTab() {
     >
       <StreamSortPicker value={settings.streamSort} onChange={(v) => update({ streamSort: v })} />
       <StreamPriorityCard />
-      <SettingRow
-        icon={<Info size={18} strokeWidth={2.2} className="text-ink-subtle" />}
-        label={t("Aggregator addons")}
-        desc={t(
-          "Using AIOStreams or another aggregator addon? Its own sorting and filtering happen inside the addon before Harbor ever sees the results, then Harbor applies the stream filter and result order above on top. If results look thinner than expected, keep one side permissive: either relax the addon's internal filters or set Harbor's stream filter to Balanced or Off.",
-        )}
-      />
+      {/* An explanation with nothing to set; a Mac's Settings keeps to settings. */}
+      {!isMacDesktop() && (
+        <SettingRow
+          icon={<Info size={18} strokeWidth={2.2} className="text-ink-subtle" />}
+          label={t("Aggregator addons")}
+          desc={t(
+            "Using AIOStreams or another aggregator addon? Its own sorting and filtering happen inside the addon before Harbor ever sees the results, then Harbor applies the stream filter and result order above on top. If results look thinner than expected, keep one side permissive: either relax the addon's internal filters or set Harbor's stream filter to Balanced or Off.",
+          )}
+        />
+      )}
     </Section>
   );
 }
