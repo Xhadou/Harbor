@@ -72,6 +72,9 @@ const settingsFill: Record<string, string> = {
   'Posters, logos, and title art load in the first available language from this list, falling back down the order. "Original" uses the title\'s own language. Put your main language first. Needs a TMDB key.':
     "ポスター、ロゴ、タイトルアートは、このリストで最初に利用できる言語で読み込まれ、利用できない場合は順に次の言語へ切り替わります。「オリジナル」では作品本来の言語を使用します。メインの言語を先頭にしてください。TMDBキーが必要です。",
   "Keep Continue Watching private to each profile": "「視聴を続ける」をプロフィールごとに非公開",
+  "Keep each profile's library separate": "プロフィールごとにライブラリを分ける",
+  "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
+    "このStremioアカウントを共有するプロフィールは、それぞれ自分のウォッチリスト、視聴済みの印、「続きを見る」を持ちます。アカウントにすでにあるものはすべてメインのプロフィールに残ります。Stremio自体のアプリでは引き続きライブラリ全体が表示されます。",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     "「視聴を続ける」には、現在のプロフィールの項目だけを表示します。各プロフィールには自分の進捗だけが表示されるため、このStremioアカウントを共有するほかのプロフィールには視聴内容が表示されません。",
   "Show pages": "作品ページ",

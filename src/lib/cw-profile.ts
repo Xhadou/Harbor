@@ -8,7 +8,75 @@ type CwProfile = {
 let rosterRaw: string | null = null;
 let roster: { activeId?: string; profiles?: CwProfile[] } | null = null;
 let settingsRaw: string | null = null;
-let privateEnabled = false;
+let settingsFlags: { cwPerProfile: boolean; libraryPerProfile: boolean } = {
+  cwPerProfile: false,
+  libraryPerProfile: false,
+};
+
+type SharedLoginScope = {
+  profileId: string;
+  sharedId: string;
+  isPrimary: boolean;
+  /** The primary profile, when it is in this login's group. */
+  primaryId: string | null;
+  /** Other local profile ids signed in through the same Stremio login. */
+  sharers: string[];
+  flags: { cwPerProfile: boolean; libraryPerProfile: boolean };
+};
+
+function isNuvioActive(): boolean {
+  return (
+    typeof localStorage !== "undefined" &&
+    (localStorage.getItem("harbor.account-provider") === "nuvio" ||
+      localStorage.getItem("harbor.settings.shared")?.includes('"accountProvider":"nuvio"') ===
+        true)
+  );
+}
+
+/** Roster and settings as seen by persistence modules, without React providers. */
+function sharedLoginScope(ownerId?: string): SharedLoginScope {
+  const rawRoster = localStorage.getItem("harbor.profiles.v1");
+  if (rawRoster !== rosterRaw) {
+    roster = JSON.parse(rawRoster ?? "null");
+    rosterRaw = rawRoster;
+  }
+  const profiles = Array.isArray(roster?.profiles) ? roster.profiles : [];
+  const active =
+    profiles.find((p) => p.id === (ownerId ?? roster?.activeId)) ??
+    profiles.find((p) => p.isPrimary);
+  const profileId = ownerId ?? active?.id ?? "";
+  const source = (p: CwProfile) =>
+    profiles.some((other) => other.id === p.shareStremioWith) ? p.shareStremioWith! : p.id;
+  const sharedId = active ? source(active) : profileId;
+  const sharers = profiles
+    .filter((p) => p.id !== profileId && source(p) === sharedId)
+    .map((p) => p.id);
+  const settingsKey =
+    active?.settingsLinked === false ? `harbor.settings.${profileId}` : "harbor.settings.shared";
+  const rawSettings =
+    localStorage.getItem(settingsKey) ??
+    localStorage.getItem("harbor.settings.shared") ??
+    localStorage.getItem("harbor.settings");
+  // Every CW card reads this scope; only parse the settings/roster blobs when changed.
+  if (rawSettings !== settingsRaw) {
+    const parsed = JSON.parse(rawSettings ?? "null");
+    settingsFlags = {
+      cwPerProfile: !!parsed?.cwPerProfile,
+      libraryPerProfile: !!parsed?.libraryPerProfile,
+    };
+    settingsRaw = rawSettings;
+  }
+  return {
+    profileId,
+    sharedId,
+    isPrimary: !!profiles.find((p) => p.id === profileId)?.isPrimary,
+    primaryId:
+      profiles.find((p) => p.isPrimary && (p.id === profileId || sharers.includes(p.id)))?.id ??
+      null,
+    sharers,
+    flags: settingsFlags,
+  };
+}
 
 /** Read the playback owner without pulling React providers into persistence modules. */
 export function cwProfileScope(ownerId?: string): {
@@ -17,11 +85,7 @@ export function cwProfileScope(ownerId?: string): {
   private: boolean;
 } {
   try {
-    const isNuvio =
-      typeof localStorage !== "undefined" &&
-      (localStorage.getItem("harbor.account-provider") === "nuvio" ||
-        localStorage.getItem("harbor.settings.shared")?.includes('"accountProvider":"nuvio"') ===
-          true);
+    const isNuvio = isNuvioActive();
     if (isNuvio) {
       let slot = 1;
       try {
@@ -34,32 +98,14 @@ export function cwProfileScope(ownerId?: string): {
       const pid = ownerId ?? `nuvio-${slot}`;
       return { profileId: pid, sharedId: pid, private: true };
     }
-    const rawRoster = localStorage.getItem("harbor.profiles.v1");
-    if (rawRoster !== rosterRaw) {
-      roster = JSON.parse(rawRoster ?? "null");
-      rosterRaw = rawRoster;
-    }
-    const profiles = Array.isArray(roster?.profiles) ? roster.profiles : [];
-    const active =
-      profiles.find((p) => p.id === (ownerId ?? roster?.activeId)) ??
-      profiles.find((p) => p.isPrimary);
-    const profileId = ownerId ?? active?.id ?? "";
-    const source = (p: CwProfile) =>
-      profiles.some((other) => other.id === p.shareStremioWith) ? p.shareStremioWith! : p.id;
-    const sharedId = active ? source(active) : profileId;
-    const shares = profiles.some((p) => p.id !== profileId && source(p) === sharedId);
-    const settingsKey =
-      active?.settingsLinked === false ? `harbor.settings.${profileId}` : "harbor.settings.shared";
-    const rawSettings =
-      localStorage.getItem(settingsKey) ??
-      localStorage.getItem("harbor.settings.shared") ??
-      localStorage.getItem("harbor.settings");
-    // Every CW card reads this scope; only parse the settings/roster blobs when changed.
-    if (rawSettings !== settingsRaw) {
-      privateEnabled = !!JSON.parse(rawSettings ?? "null")?.cwPerProfile;
-      settingsRaw = rawSettings;
-    }
-    return { profileId, sharedId, private: privateEnabled && shares };
+    const s = sharedLoginScope(ownerId);
+    // A separate library implies private Continue Watching: progress is part of it.
+    const wantsPrivate = s.flags.cwPerProfile || s.flags.libraryPerProfile;
+    return {
+      profileId: s.profileId,
+      sharedId: s.sharedId,
+      private: wantsPrivate && s.sharers.length > 0,
+    };
   } catch {
     return { profileId: ownerId ?? "", sharedId: ownerId ?? "", private: false };
   }
@@ -68,4 +114,29 @@ export function cwProfileScope(ownerId?: string): {
 export function privateCwProfileId(): string | null {
   const scope = cwProfileScope();
   return scope.private ? scope.profileId : null;
+}
+
+/**
+ * Set when "Keep each profile's library separate" is on and the active profile shares its
+ * Stremio login with another profile. Nuvio has real per-profile slots, so it never needs this.
+ */
+export function separateLibraryScope(): {
+  profileId: string;
+  isPrimary: boolean;
+  primaryId: string | null;
+  sharers: string[];
+} | null {
+  try {
+    if (isNuvioActive()) return null;
+    const s = sharedLoginScope();
+    if (!s.flags.libraryPerProfile || s.sharers.length === 0 || !s.profileId) return null;
+    return {
+      profileId: s.profileId,
+      isPrimary: s.isPrimary,
+      primaryId: s.primaryId,
+      sharers: s.sharers,
+    };
+  } catch {
+    return null;
+  }
 }

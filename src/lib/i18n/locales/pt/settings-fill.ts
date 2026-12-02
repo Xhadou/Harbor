@@ -79,6 +79,9 @@ const settingsFill: Record<string, string> = {
     'Pôsteres, logotipos e artes de título carregam no primeiro idioma disponível desta lista, recorrendo aos seguintes na ordem. "Original" usa o idioma do próprio título. Coloque seu idioma principal primeiro. Precisa de uma chave TMDB.',
   "Keep Continue Watching private to each profile":
     "Manter o Continuar Assistindo privado para cada perfil",
+  "Keep each profile's library separate": "Manter a biblioteca de cada perfil separada",
+  "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
+    "Os perfis que partilham esta conta Stremio têm cada um a sua própria lista, marcas de visto e «Continuar a ver». Tudo o que já está na conta fica com o perfil principal. As apps do próprio Stremio continuam a mostrar a biblioteca inteira.",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     "Mostra o Continuar Assistindo apenas para o perfil ativo. Cada perfil vê somente o próprio progresso, então o que você assiste fica oculto dos outros perfis que compartilham esta conta Stremio.",
   "Show pages": "Páginas de séries",

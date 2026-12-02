@@ -43,6 +43,14 @@ function storageHarness() {
         isNuvioProviderActive: () => false,
         resolveNuvioProfileIndex: () => 1,
       },
+      "@/lib/cw-profile": { separateLibraryScope: () => null },
+      "@/lib/profile-library": {
+        libraryHeldByOthers: () => false,
+        ownsLibraryItem: () => true,
+        recordLibraryOwnership: () => {},
+        setLibraryCloudProbe: () => {},
+        subscribeLibOwners: () => () => {},
+      },
       ...overrides,
     };
     const output = ts.transpileModule(readFileSync(new URL(path, import.meta.url), "utf8"), {

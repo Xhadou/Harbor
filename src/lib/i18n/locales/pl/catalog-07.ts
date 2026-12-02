@@ -48,6 +48,9 @@ const catalog07: Record<string, string> = {
   Keep: "Zachowaj",
   "Keep Continue Watching private to each profile":
     "Zachowaj prywatność listy Oglądaj dalej w każdym profilu",
+  "Keep each profile's library separate": "Oddzielna biblioteka dla każdego profilu",
+  "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
+    "Profile korzystające z tego konta Stremio mają każdy własną listę do obejrzenia, znaczniki obejrzenia i „Oglądaj dalej”. Wszystko, co już jest na koncie, zostaje przy profilu głównym. Aplikacje Stremio nadal pokazują całą bibliotekę.",
   "Keep Dolby Vision, HDR10, HLG. Drop SDR.": "Zachowaj Dolby Vision, HDR10 i HLG. Odrzuć SDR.",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
     "Miej Harbor zawsze pod ręką. Zamykaj aplikację do zasobnika systemowego zamiast ją wyłączać i steruj nią z menu zasobnika. Te ustawienia są również na bieżąco odzwierciedlane w menu zasobnika.",

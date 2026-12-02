@@ -77,6 +77,9 @@ const settingsFill: Record<string, string> = {
   'Posters, logos, and title art load in the first available language from this list, falling back down the order. "Original" uses the title\'s own language. Put your main language first. Needs a TMDB key.':
     'تُحمّل الملصقات والشعارات والصور الفنية للعنوان بأول لغة متاحة من هذه القائمة، مع الرجوع إلى اللغات التالية تباعًا حسب الترتيب. يستخدم خيار "الأصلية" لغة العنوان نفسه. ضع لغتك الرئيسية أولًا. يتطلب مفتاح TMDB.',
   "Keep Continue Watching private to each profile": 'إبقاء "متابعة المشاهدة" خاصة بكل ملف شخصي',
+  "Keep each profile's library separate": "إبقاء مكتبة كل ملف شخصي منفصلة",
+  "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
+    "تحصل الملفات الشخصية التي تشارك حساب Stremio هذا على قائمة مشاهدة وعلامات مشاهدة و\"متابعة المشاهدة\" خاصة بكل منها. يبقى كل ما في الحساب حاليًا مع الملف الشخصي الرئيسي. تواصل تطبيقات Stremio نفسها عرض المكتبة كاملة.",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     'يعرض "متابعة المشاهدة" فقط للملف الشخصي النشط. يرى كل ملف شخصي تقدّمه الخاص فقط، لذا يبقى ما تشاهده مخفيًا عن الملفات الشخصية الأخرى التي تشارك حساب Stremio هذا.',
   "Show pages": "صفحات المسلسلات",

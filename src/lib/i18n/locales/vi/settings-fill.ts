@@ -72,6 +72,9 @@ const settingsFill: Record<string, string> = {
   'Posters, logos, and title art load in the first available language from this list, falling back down the order. "Original" uses the title\'s own language. Put your main language first. Needs a TMDB key.':
     'Poster, logo và ảnh tiêu đề sẽ tải bằng ngôn ngữ khả dụng đầu tiên trong danh sách này, rồi lần lượt chuyển xuống dưới nếu không có. "Nguyên bản" dùng ngôn ngữ gốc của tiêu đề. Hãy đặt ngôn ngữ chính của bạn lên đầu. Cần khóa TMDB.',
   "Keep Continue Watching private to each profile": "Giữ Tiếp tục xem riêng tư cho từng hồ sơ",
+  "Keep each profile's library separate": "Tách riêng thư viện của từng hồ sơ",
+  "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
+    "Các hồ sơ dùng chung tài khoản Stremio này sẽ có danh sách xem, dấu đã xem và mục Xem tiếp riêng. Mọi thứ đã có trong tài khoản vẫn thuộc về hồ sơ chính. Ứng dụng Stremio vẫn hiển thị toàn bộ thư viện.",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     "Chỉ hiển thị Tiếp tục xem cho hồ sơ đang hoạt động. Mỗi hồ sơ chỉ thấy tiến độ riêng, nên nội dung bạn xem sẽ được ẩn khỏi các hồ sơ khác dùng chung tài khoản Stremio này.",
   "Show pages": "Trang phim",
