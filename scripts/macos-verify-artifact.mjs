@@ -334,7 +334,7 @@ export async function verifyMacAppArchive(file) {
       data,
       bundled,
       app,
-      name === executable || name === `${app}/Contents/MacOS/mpv`,
+      name === executable || name === `${app}/Contents/Helpers/mpv`,
     );
   }
   return { app, frameworks: bundled.size, binaries: binaries.size };
