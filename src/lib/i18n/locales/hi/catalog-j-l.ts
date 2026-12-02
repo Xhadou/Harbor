@@ -65,12 +65,44 @@ const catalogJL: Record<string, string> = {
     "इस Stremio खाते को साझा करने वाली प्रोफ़ाइलों को अपनी अलग वॉचलिस्ट, देखे गए निशान और कंटिन्यू वॉचिंग मिलते हैं। खाते में पहले से मौजूद सब कुछ मुख्य प्रोफ़ाइल के पास रहता है। Stremio के अपने ऐप अब भी पूरी लाइब्रेरी दिखाते हैं।",
   "Bring your sign-ins to your other devices":
     "अपने साइन-इन अपने दूसरे डिवाइस पर ले जाएँ",
-  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
-    "इस डिवाइस पर एक बार अपना Harbor पासवर्ड डालें। आपके Stremio साइन-इन और कुंजियाँ भेजे जाने से पहले उसी से लॉक की जाती हैं, इसलिए Harbor का सर्वर उन्हें पढ़ नहीं सकता।",
-  "Enter password":
-    "पासवर्ड डालें",
-  "Harbor password":
-    "Harbor पासवर्ड",
+  "Your recovery key":
+    "आपकी रिकवरी कुंजी",
+  "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
+    "इसे पासवर्ड मैनेजर में सहेजें या लिख लें। Harbor इसे दोबारा नहीं दिखा सकता, और अगर आपका कोई डिवाइस पास न हो तो यही वापस आने का रास्ता है।",
+  "I've saved it":
+    "मैंने सहेज ली",
+  "Approve from another device":
+    "दूसरे डिवाइस से मंज़ूरी दें",
+  "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
+    "जिस डिवाइस पर आपके साइन-इन हैं, वहाँ सेटिंग्स › Harbor खाता › डिवाइस जोड़ें खोलें और यह कोड टाइप करें:",
+  "Waiting for your other device…":
+    "आपके दूसरे डिवाइस का इंतज़ार है…",
+  "That recovery key didn't work.":
+    "यह रिकवरी कुंजी काम नहीं आई।",
+  "No device is asking with that code yet. Check it and try again.":
+    "अभी कोई डिवाइस इस कोड से नहीं माँग रहा। कोड जाँचें और फिर से कोशिश करें।",
+  "Use recovery key":
+    "रिकवरी कुंजी इस्तेमाल करें",
+  "Add a device":
+    "डिवाइस जोड़ें",
+  "Type the code the new device shows.":
+    "नया डिवाइस जो कोड दिखा रहा है, वह टाइप करें।",
+  "Code":
+    "कोड",
+  "Sent. The other device finishes on its own.":
+    "भेज दिया। दूसरा डिवाइस बाकी काम खुद पूरा कर लेगा।",
+  "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
+    "Harbor आपके Stremio साइन-इन और कुंजियाँ ऐसी कुंजी से लॉक करता है जो सिर्फ़ आपके डिवाइसों के पास है, इसलिए Harbor का सर्वर उन्हें पढ़ नहीं सकता।",
+  "This device needs your key":
+    "इस डिवाइस को आपकी कुंजी चाहिए",
+  "Approve it from a device that already has your sign-ins, or use your recovery key.":
+    "इसे ऐसे डिवाइस से मंज़ूरी दें जिस पर पहले से आपके साइन-इन हैं, या अपनी रिकवरी कुंजी इस्तेमाल करें।",
+  "New recovery key":
+    "नई रिकवरी कुंजी",
+  "Copy":
+    "कॉपी करें",
+  "Done":
+    "हो गया",
   "Keep Dolby Vision, HDR10, HLG. Drop SDR.": "Dolby Vision, HDR10, HLG रखें। SDR हटाएँ।",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
     "Harbor को एक क्लिक की दूरी पर रखें। पूरी तरह बंद करने के बजाय इसे सिस्टम ट्रे में भेजें और ट्रे मेन्यू से कंट्रोल करें। ये बदलाव ट्रे मेन्यू में भी तुरंत दिखाई देते हैं।",

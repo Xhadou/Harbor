@@ -84,12 +84,44 @@ const settingsFill: Record<string, string> = {
     "Os perfis que partilham esta conta Stremio têm cada um a sua própria lista, marcas de visto e «Continuar a ver». Tudo o que já está na conta fica com o perfil principal. As apps do próprio Stremio continuam a mostrar a biblioteca inteira.",
   "Bring your sign-ins to your other devices":
     "Levar os seus inícios de sessão para os outros dispositivos",
-  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
-    "Introduza a sua palavra-passe do Harbor uma vez neste dispositivo. As suas sessões do Stremio e as suas chaves são trancadas com ela antes de saírem, por isso o servidor do Harbor não as consegue ler.",
-  "Enter password":
-    "Introduzir palavra-passe",
-  "Harbor password":
-    "Palavra-passe do Harbor",
+  "Your recovery key":
+    "A sua chave de recuperação",
+  "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
+    "Guarde-a num gestor de palavras-passe ou escreva-a. O Harbor não a pode mostrar outra vez, e é o caminho de volta se nenhum dos seus dispositivos estiver por perto.",
+  "I've saved it":
+    "Já a guardei",
+  "Approve from another device":
+    "Aprovar noutro dispositivo",
+  "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
+    "Num dispositivo com as suas sessões, abra Definições › Conta Harbor › Adicionar dispositivo e escreva este código:",
+  "Waiting for your other device…":
+    "À espera do seu outro dispositivo…",
+  "That recovery key didn't work.":
+    "Essa chave de recuperação não funcionou.",
+  "No device is asking with that code yet. Check it and try again.":
+    "Ainda nenhum dispositivo pede com esse código. Verifique-o e tente outra vez.",
+  "Use recovery key":
+    "Usar chave de recuperação",
+  "Add a device":
+    "Adicionar dispositivo",
+  "Type the code the new device shows.":
+    "Escreva o código que o novo dispositivo mostra.",
+  "Code":
+    "Código",
+  "Sent. The other device finishes on its own.":
+    "Enviado. O outro dispositivo termina sozinho.",
+  "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
+    "O Harbor tranca as suas sessões do Stremio e as suas chaves com uma chave que só os seus dispositivos têm, por isso o servidor do Harbor não as consegue ler.",
+  "This device needs your key":
+    "Este dispositivo precisa da sua chave",
+  "Approve it from a device that already has your sign-ins, or use your recovery key.":
+    "Aprove-o num dispositivo que já tenha as suas sessões, ou use a chave de recuperação.",
+  "New recovery key":
+    "Nova chave de recuperação",
+  "Copy":
+    "Copiar",
+  "Done":
+    "Concluído",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     "Mostra o Continuar Assistindo apenas para o perfil ativo. Cada perfil vê somente o próprio progresso, então o que você assiste fica oculto dos outros perfis que compartilham esta conta Stremio.",
   "Show pages": "Páginas de séries",

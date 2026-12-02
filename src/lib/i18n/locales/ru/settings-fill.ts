@@ -83,12 +83,44 @@ const settingsFill: Record<string, string> = {
     "Профили, использующие этот аккаунт Stremio, получают собственный список, отметки о просмотре и «Продолжить просмотр». Всё, что уже есть в аккаунте, остаётся у основного профиля. Приложения Stremio по-прежнему показывают всю библиотеку.",
   "Bring your sign-ins to your other devices":
     "Перенести входы на другие устройства",
-  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
-    "Один раз введите пароль Harbor на этом устройстве. Ваши входы в Stremio и ключи шифруются им перед отправкой, поэтому сервер Harbor не может их прочитать.",
-  "Enter password":
-    "Ввести пароль",
-  "Harbor password":
-    "Пароль Harbor",
+  "Your recovery key":
+    "Ваш ключ восстановления",
+  "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
+    "Сохраните его в менеджере паролей или запишите. Harbor не сможет показать его снова, и это способ вернуться, если ни одного вашего устройства нет под рукой.",
+  "I've saved it":
+    "Я сохранил его",
+  "Approve from another device":
+    "Подтвердить на другом устройстве",
+  "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
+    "На устройстве с вашими входами откройте Настройки › Аккаунт Harbor › Добавить устройство и введите этот код:",
+  "Waiting for your other device…":
+    "Ждём ваше другое устройство…",
+  "That recovery key didn't work.":
+    "Этот ключ восстановления не подошёл.",
+  "No device is asking with that code yet. Check it and try again.":
+    "С таким кодом пока никто не запрашивает. Проверьте его и попробуйте снова.",
+  "Use recovery key":
+    "Использовать ключ восстановления",
+  "Add a device":
+    "Добавить устройство",
+  "Type the code the new device shows.":
+    "Введите код, который показывает новое устройство.",
+  "Code":
+    "Код",
+  "Sent. The other device finishes on its own.":
+    "Отправлено. Другое устройство завершит всё само.",
+  "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
+    "Harbor запирает ваши входы в Stremio и ключи ключом, который есть только у ваших устройств, поэтому сервер Harbor не может их прочитать.",
+  "This device needs your key":
+    "Этому устройству нужен ваш ключ",
+  "Approve it from a device that already has your sign-ins, or use your recovery key.":
+    "Подтвердите его на устройстве, где уже есть ваши входы, или используйте ключ восстановления.",
+  "New recovery key":
+    "Новый ключ восстановления",
+  "Copy":
+    "Копировать",
+  "Done":
+    "Готово",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     "Показывать «Продолжить просмотр» только для активного профиля. Каждый профиль видит лишь свой прогресс, поэтому ваши просмотры скрыты от других профилей этого аккаунта Stremio.",
   "Show pages": "Страницы сериалов",

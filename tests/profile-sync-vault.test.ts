@@ -52,34 +52,78 @@ function loadCrypto() {
   return { mod, secrets };
 }
 
-test("a vault sealed on one device opens on another with the same password", async () => {
-  const a = loadCrypto();
-  const b = loadCrypto();
-  await a.mod.rememberVaultKey("correct horse", "acct-1");
-  await b.mod.rememberVaultKey("correct horse", "acct-1");
-  const sealed = await a.mod.sealVault((await a.mod.vaultKeyFor("acct-1"))!, { stremio: 1 });
-  assert.ok(a.mod.isSealedVault(sealed));
+test("a vault opens only with its key, for the profile it was sealed for", async () => {
+  const { mod } = loadCrypto();
+  const key = mod.newVaultKey();
+  const sealed = await mod.sealVault(key, "acct|profileA", { stremio: 1 });
+  assert.ok(mod.isSealedVault(sealed));
   assert.equal(JSON.stringify(sealed).includes("stremio"), false, "nothing readable on the wire");
-  assert.deepEqual(await b.mod.openVault((await b.mod.vaultKeyFor("acct-1"))!, sealed), {
-    stremio: 1,
-  });
-});
-
-test("another password or a tampered vault opens to nothing", async () => {
-  const a = loadCrypto();
-  await a.mod.rememberVaultKey("old password", "acct-1");
-  const sealed = await a.mod.sealVault((await a.mod.vaultKeyFor("acct-1"))!, { x: 1 });
-  const b = loadCrypto();
-  await b.mod.rememberVaultKey("new password", "acct-1");
-  assert.equal(await b.mod.openVault((await b.mod.vaultKeyFor("acct-1"))!, sealed), null);
+  assert.deepEqual(await mod.openVault(key, "acct|profileA", sealed), { stremio: 1 });
+  assert.equal(await mod.openVault(key, "acct|profileB", sealed), null, "no moving it to B");
+  assert.equal(await mod.openVault(mod.newVaultKey(), "acct|profileA", sealed), null);
   const flipped = { ...sealed, ct: (sealed.ct[0] === "A" ? "B" : "A") + sealed.ct.slice(1) };
-  assert.equal(await a.mod.openVault((await a.mod.vaultKeyFor("acct-1"))!, flipped), null);
+  assert.equal(await mod.openVault(key, "acct|profileA", flipped), null, "tampering is caught");
 });
 
-test("no key until the password has been typed on this device", async () => {
-  const a = loadCrypto();
-  assert.equal(a.mod.hasVaultKey("acct-1"), false);
-  assert.equal(await a.mod.vaultKeyFor("acct-1"), null);
+test("the recovery key unwraps the vault key and nothing else does", async () => {
+  const { mod } = loadCrypto();
+  const key = mod.newVaultKey();
+  const code = mod.randomCode(mod.RECOVERY_CODE_LENGTH);
+  const wrap = await mod.wrapWithRecovery(key, code, "acct");
+  assert.deepEqual(await mod.unwrapWithRecovery(wrap, code, "acct"), key);
+  assert.equal(await mod.unwrapWithRecovery(wrap, mod.randomCode(24), "acct"), null);
+  assert.equal(await mod.unwrapWithRecovery(wrap, code, "other-account"), null);
+  assert.equal(mod.normalizeCode(mod.formatCode(code).toLowerCase(), 24), code);
+});
+
+test("a linked device receives the key when the user typed its code", async () => {
+  const { mod } = loadCrypto();
+  const key = mod.newVaultKey();
+  const asker = await mod.createLinkRequest("Mac");
+  const answer = await mod.answerLinkRequest(asker.request, asker.code, key);
+  assert.ok(answer);
+  assert.equal(JSON.stringify(answer).includes(mod.toBase64(key)), false);
+  assert.deepEqual(
+    await mod.openLinkResponse(answer, asker.request, asker.privateKey, asker.code),
+    key,
+  );
+});
+
+test("a server in the middle can neither receive the key nor plant its own", async () => {
+  const { mod } = loadCrypto();
+  const key = mod.newVaultKey();
+  const asker = await mod.createLinkRequest("Mac");
+  const attacker = await mod.createLinkRequest("Mac");
+
+  // Swaps in its own public key: the typed code no longer matches, nothing is sent.
+  const swapped = { ...asker.request, pub: attacker.request.pub };
+  assert.equal(await mod.answerLinkRequest(swapped, asker.code, key), null);
+
+  // A wrong code on the approving device sends nothing.
+  assert.equal(await mod.answerLinkRequest(asker.request, attacker.code, key), null);
+
+  // Answers the new device itself with a key of its own, without the code: refused.
+  const forged = await mod.answerLinkRequest(attacker.request, attacker.code, mod.newVaultKey());
+  assert.ok(forged);
+  assert.equal(
+    await mod.openLinkResponse(
+      { ...forged, id: asker.request.id },
+      asker.request,
+      asker.privateKey,
+      asker.code,
+    ),
+    null,
+  );
+});
+
+test("no key on a device until it is set up, linked or recovered", () => {
+  const { mod } = loadCrypto();
+  assert.equal(mod.readVaultKey("acct"), null);
+  const key = mod.newVaultKey();
+  mod.storeVaultKey("acct", key);
+  assert.deepEqual(mod.readVaultKey("acct"), key);
+  mod.forgetVaultKey("acct");
+  assert.equal(mod.readVaultKey("acct"), null);
 });
 
 function loadSection(opts: { roster: Array<{ id: string; shareStremioWith?: string | null }> }) {
@@ -92,8 +136,11 @@ function loadSection(opts: { roster: Array<{ id: string; shareStremioWith?: stri
       "@/lib/profile-sync/scheduler": { markSectionDirty: () => {} },
       "@/lib/profile-sync/roster-store": { readLocalRoster: () => opts.roster },
       "@/lib/profile-sync/vault-crypto": {},
+      "@/lib/profile-sync/vault-keys": {},
+      "@/lib/profile-sync/id-map": {},
+      "@/lib/profile-sync/status": {},
       "@/lib/settings/defaults": { DEFAULT: { rdKey: "", customJs: "", theme: "dark" } },
-      "@/lib/theme-auth": { currentAuthor: () => null, subscribeAuthor: () => () => {} },
+      "@/lib/theme-auth": { subscribeAuthor: () => () => {} },
       "./settings-fields": {
         SEALED_SETTING_FIELDS: ["rdKey", "customJs"],
         pickKnownSettings: (v: Record<string, unknown> | undefined, d: object, allow: (f: string) => boolean) =>

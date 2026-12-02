@@ -437,11 +437,22 @@ export async function loginAuthor(username: string, password: string): Promise<v
 export async function logoutAuthor(): Promise<void> {
   reloadSession();
   const token = authToken();
+  const signedOut = session?.user?.id ?? null;
   const pending = refreshes.get(sessionKey());
   if (pending && pending.refresh === session?.refresh) pending.revokeOnComplete = true;
   refreshes.delete(sessionKey());
   sessionGeneration += 1;
   setSession(null);
+  // The account vault forgets this account's key on this device (see vault-keys.ts).
+  if (signedOut && typeof window !== "undefined") {
+    try {
+      window.dispatchEvent(
+        new CustomEvent("harbor:harbor-signed-out", { detail: { accountId: signedOut } }),
+      );
+    } catch {
+      // Signing out never fails over a notice; the key then stays until the next sign-out.
+    }
+  }
   if (token) await postAuth("logout", {}, token, AbortSignal.timeout(15_000)).catch(() => {});
 }
 

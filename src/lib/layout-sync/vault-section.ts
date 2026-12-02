@@ -2,17 +2,23 @@
 import { markSectionDirty } from "@/lib/profile-sync/scheduler";
 import { readLocalRoster } from "@/lib/profile-sync/roster-store";
 import type { SectionAdapter } from "@/lib/profile-sync/types";
+import { syncIdFor } from "@/lib/profile-sync/id-map";
 import {
   isSealedVault,
   onVaultKeyChanged,
   openVault,
   sealVault,
-  vaultKeyFor,
   type SealedVault,
 } from "@/lib/profile-sync/vault-crypto";
+import {
+  forgetVaultKeyOnSignOut,
+  usableVaultKey,
+  vaultAccountId,
+} from "@/lib/profile-sync/vault-keys";
+import { getSyncStatus, subscribeSyncStatus } from "@/lib/profile-sync/status";
 import { DEFAULT as DEFAULT_SETTINGS } from "@/lib/settings/defaults";
 import type { Settings } from "@/lib/settings";
-import { currentAuthor, subscribeAuthor } from "@/lib/theme-auth";
+import { subscribeAuthor } from "@/lib/theme-auth";
 import { SEALED_SETTING_FIELDS, pickKnownSettings } from "./settings-fields";
 import { readSettingsFor, writeSettingsFor } from "./store";
 
@@ -116,22 +122,29 @@ function readCache(profileId: string): SealedVault | null {
   }
 }
 
-async function accountKey(): Promise<CryptoKey | null> {
-  return vaultKeyFor(currentAuthor()?.id);
+/**
+ * Whose vault this is: the account and the profile's syncId (local ids differ per device).
+ * Sealed into the vault, so the server cannot hand one profile another profile's sign-in.
+ */
+function contextFor(profileId: string): string | null {
+  const account = vaultAccountId();
+  const syncId = syncIdFor(profileId);
+  return account && syncId ? `${account}|${syncId}` : null;
 }
 
 /** Reseal one profile when what it holds changed, and queue it for the account. */
 export async function refreshVault(profileId: string): Promise<void> {
-  const key = await accountKey();
-  if (!key) return;
+  const key = await usableVaultKey();
+  const context = contextFor(profileId);
+  if (!key || !context) return;
   const payload = buildVaultPayload(profileId);
   if (!payload.stremio && !payload.settings) return;
   const cached = readCache(profileId);
   if (cached) {
-    const before = await openVault(key, cached);
+    const before = await openVault(key, context, cached);
     if (JSON.stringify(before) === JSON.stringify(payload)) return;
   }
-  const sealed = await sealVault(key, payload);
+  const sealed = await sealVault(key, context, payload);
   try {
     localStorage.setItem(CACHE_PREFIX + profileId, JSON.stringify(sealed));
   } catch {
@@ -153,15 +166,45 @@ export function scheduleVaultRefresh(delayMs = 1500): void {
 
 export const STREMIO_SESSION_CHANGED = "harbor:stremio-session-changed";
 
+/** Whether another profile on this device is still signed in to this Harbor account. */
+function stillSignedIn(accountId: string): boolean {
+  for (const p of readLocalRoster()) {
+    try {
+      const raw = localStorage.getItem(`harbor.theme-session.${p.id}`);
+      const id = raw ? (JSON.parse(raw) as { user?: { id?: unknown } }).user?.id : null;
+      if (id === accountId) return true;
+    } catch {
+      /* not this one */
+    }
+  }
+  return false;
+}
+
 /** Reseal whenever something the vault carries may have changed. Returns a stop. */
 export function startVaultTriggers(): () => void {
   const refresh = () => scheduleVaultRefresh();
+  const onSignedOut = (e: Event) => {
+    const id = (e as CustomEvent<{ accountId?: string }>).detail?.accountId;
+    if (id) forgetVaultKeyOnSignOut(id, stillSignedIn);
+  };
+  // A pull can bring new profiles and their syncIds, which a vault is sealed to.
+  let lastPullAt = getSyncStatus().lastPullAt;
+  const offStatus = subscribeSyncStatus(() => {
+    const at = getSyncStatus().lastPullAt;
+    if (at !== lastPullAt) {
+      lastPullAt = at;
+      refresh();
+    }
+  });
   window.addEventListener(STREMIO_SESSION_CHANGED, refresh);
+  window.addEventListener("harbor:harbor-signed-out", onSignedOut);
   const offKey = onVaultKeyChanged(refresh);
   const offAuthor = subscribeAuthor(refresh);
   refresh();
   return () => {
     window.removeEventListener(STREMIO_SESSION_CHANGED, refresh);
+    window.removeEventListener("harbor:harbor-signed-out", onSignedOut);
+    offStatus();
     offKey();
     offAuthor();
   };
@@ -172,9 +215,10 @@ export const vaultSection: SectionAdapter = {
   write: (profileId, value) => {
     if (!isSealedVault(value)) return true;
     void (async () => {
-      const key = await accountKey();
-      if (!key) return;
-      const payload = await openVault(key, value);
+      const key = await usableVaultKey();
+      const context = contextFor(profileId);
+      if (!key || !context) return;
+      const payload = await openVault(key, context, value);
       // Sealed under another password: this device reseals its own on the next change.
       if (payload == null) return;
       applyVaultPayload(profileId, payload);
