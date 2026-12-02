@@ -23,7 +23,7 @@ import { PickCard } from "@/components/pick-card";
 import { Row, ScrollRootContext } from "@/components/row";
 import { AnimeRankCard } from "@/components/top-rank-card";
 import { useAuth } from "@/lib/auth";
-import { anyProfileSharesStremioWith, useProfiles } from "@/lib/profiles";
+import { useProfiles, hidesSharedCw } from "@/lib/profiles";
 import {
   createAddonCatalogFetcher,
   isCollectionCatalog,
@@ -141,7 +141,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
   const { settings, update } = useSettings();
   const { activeProfile, profiles } = useProfiles();
   const hideSharedCw =
-    settings.cwPerProfile && anyProfileSharesStremioWith(activeProfile, profiles);
+    hidesSharedCw(settings, activeProfile, profiles);
   const [editMode, setEditMode] = useState(false);
   usePageEditRequest("anime", () => setEditMode(true));
   const contentDrag = useContentDrag();

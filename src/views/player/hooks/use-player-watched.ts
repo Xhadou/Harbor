@@ -7,6 +7,7 @@ import { useSimkl } from "@/lib/simkl/provider";
 import { resolveMeta } from "@/lib/meta-resource";
 import { libraryGetOne } from "@/lib/stremio";
 import { decodeWatchedEpisodes } from "@/lib/stremio-watched";
+import { cloudWatchedIsActiveProfile } from "@/lib/active-profile-id";
 import { fetchWatchedKeySet } from "@/lib/trakt/history";
 import { useTrakt } from "@/lib/trakt/provider";
 import { fetchPmdbWatchedKeySet } from "@/lib/publicmetadb/history";
@@ -114,7 +115,7 @@ export function usePlayerWatched(params: {
   }, [enabled, meta.id, imdbId]);
 
   useEffect(() => {
-    if (!enabled || !authKey || isNuvioProviderActive()) return;
+    if (!enabled || !authKey || isNuvioProviderActive() || !cloudWatchedIsActiveProfile()) return;
     let cancelled = false;
     void (async () => {
       const item = await libraryGetOne(authKey, meta.id).catch(() => null);

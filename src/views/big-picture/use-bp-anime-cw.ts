@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useAuth } from "@/lib/auth";
-import { anyProfileSharesStremioWith, useProfiles } from "@/lib/profiles";
+import { useProfiles, hidesSharedCw } from "@/lib/profiles";
 import { isNuvioProviderActive } from "@/lib/active-profile-id";
 import type { AddonRow } from "@/lib/addons";
 import { loadAnimeAddonRows } from "@/lib/addons-anime-filter";
@@ -83,7 +83,7 @@ export function useBpAnimeCwBase(): BpAnimeCwBase {
   const { activeProfile, profiles } = useProfiles();
   const isNuvio = settings.accountProvider === "nuvio" || isNuvioProviderActive();
   const hideSharedCw =
-    !isNuvio && settings.cwPerProfile && anyProfileSharesStremioWith(activeProfile, profiles);
+    !isNuvio && hidesSharedCw(settings, activeProfile, profiles);
   const cwVersion = useCwDismissVersion();
   const animeIdsVersion = useSyncExternalStore(subscribeAnimeCwIds, animeCwIdsVersion);
   const animeDetectVer = useDetectedAnimeVersion();

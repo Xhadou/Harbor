@@ -118,7 +118,7 @@ test("home and anime room absorb legacy cloud anime items into local CW", () => 
   for (const source of [home, anime]) {
     assert.match(
       source,
-      /settings\.cwPerProfile &&\s*anyProfileSharesStremioWith\(activeProfile, profiles\)/,
+      /hidesSharedCw\(settings, activeProfile, profiles\)/,
     );
   }
   const absorb = read("src/lib/anime-cw-absorb.ts");

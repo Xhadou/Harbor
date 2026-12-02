@@ -41,7 +41,7 @@ import { parseKitsuId } from "@/lib/providers/kitsu";
 import { franchiseDedupKey } from "@/lib/providers/jikan";
 import { useSettings } from "@/lib/settings";
 import { isCwDismissed, useCwDismissVersion } from "@/lib/cw-dismiss";
-import { anyProfileSharesStremioWith, useProfiles } from "@/lib/profiles";
+import { useProfiles, hidesSharedCw } from "@/lib/profiles";
 import { listLocalCw, localCwSourceEnabled } from "@/lib/local-cw";
 import { localToLibraryItem } from "@/lib/continue-watching";
 import { cwAnimeIdentityKey, dedupeAnimeCw, warmCwAnimeIdentities } from "@/lib/cw-anime-identity";
@@ -340,7 +340,7 @@ export function useCwAdvance(
   const hideCaughtUp = settings.cwHideCaughtUp;
   const { activeProfile, profiles } = useProfiles();
   const privacyOwner =
-    settings.cwPerProfile && anyProfileSharesStremioWith(activeProfile, profiles)
+    hidesSharedCw(settings, activeProfile, profiles)
       ? (activeProfile?.id ?? null)
       : null;
   const simklSession = useSyncExternalStore(subscribeSession, getSimklSession, getSimklSession);

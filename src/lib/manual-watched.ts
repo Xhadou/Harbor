@@ -3,7 +3,7 @@ import {
   getNuvioActiveSlot,
   nuvioWatchedScope,
   canPersistWatched,
-  stremioProfileId as activeProfileId,
+  watchedStoreProfileId as activeProfileId,
   primaryProfileId,
 } from "./active-profile-id";
 import type { LibraryItem } from "@/lib/stremio";

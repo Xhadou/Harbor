@@ -34,6 +34,7 @@ function storageHarness() {
         nuvioWatchedScope: () => "",
         canPersistWatched: () => true,
         stremioProfileId: () => "",
+        watchedStoreProfileId: () => "",
         primaryProfileId: () => "",
       },
       "@/lib/storage-recovery": {

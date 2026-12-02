@@ -9,6 +9,7 @@ import {
 } from "@/lib/manual-watched";
 import { isMovieWatchedLocal, setMovieWatchedLocal } from "@/lib/movie-watched";
 import { detectAnimeForCw, isDetectedAnime } from "@/lib/anime-detect";
+import { cloudWatchedIsActiveProfile } from "@/lib/active-profile-id";
 
 const reconciled = new Set<string>();
 const lastPullMtime = new Map<string, number>();
@@ -28,6 +29,8 @@ function isSeries(i: LibraryItem): boolean {
 }
 
 export function reconcileRemoteWatched(items: LibraryItem[]): void {
+  // With a separate library, the cloud's marks are the primary's alone.
+  if (!cloudWatchedIsActiveProfile()) return;
   for (const i of items) {
     if (i.removed && !i.temp) continue;
     if (ANIME_ID.test(i._id) || i.isAnime === true || isDetectedAnime(i._id)) continue;

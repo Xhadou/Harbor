@@ -159,3 +159,22 @@ test("the record store is capped by recency", () => {
   for (let i = 0; i < 5; i += 1) map[`tt${i}`] = { on: true, t: i };
   assert.deepEqual(Object.keys(h.lib.capLibOwners(map, 2)).sort(), ["tt3", "tt4"]);
 });
+
+test("a separate library keeps cloud Continue Watching for the primary only", () => {
+  const h = household();
+  assert.equal(h.cw.cwProfileScope().private, false, "the primary keeps the cloud");
+  h.become("kid");
+  assert.equal(h.cw.cwProfileScope().private, true);
+  assert.equal(h.cw.cwIsPrivate({ libraryPerProfile: true }, false, false), false, "no sharing");
+  assert.equal(h.cw.cwIsPrivate({ cwPerProfile: true }, true, true), true, "old switch unchanged");
+});
+
+test("the separation scope names the primary and every profile on the login", () => {
+  const h = household({ active: "dad" });
+  assert.deepEqual(h.cw.separateLibraryScope(), {
+    profileId: "dad",
+    isPrimary: false,
+    primaryId: "mum",
+    sharers: ["mum", "kid"],
+  });
+});
