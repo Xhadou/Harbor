@@ -7,6 +7,13 @@ export const SETTINGS_ROW_PREFIX = "settings-page:";
 
 /** SF Symbol for each Settings page. An unknown name falls back to a circle in Swift. */
 export const SETTINGS_SYMBOLS: Record<string, string> = {
+  // Mac pages (src/views/settings/mac-pages.ts) whose id is not a section's.
+  general: "gearshape",
+  playback: "play.rectangle",
+  languages: "globe",
+  sources: "server.rack",
+  appearance: "paintpalette",
+  shortcuts: "keyboard",
   basics: "checklist",
   account: "person.crop.circle",
   trackers: "arrow.triangle.2.circlepath",

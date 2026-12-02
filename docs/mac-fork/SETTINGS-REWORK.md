@@ -10,7 +10,7 @@ The user's choices (asked up front): look like the rest of the app ("a great ui"
 
 ## What a Mac user gets
 
-Nine pages in the sidebar, no "Show all settings". No page has more than four tabs. Settings keep their stored values; a page left out is only unreachable, never reset.
+Eleven pages in the sidebar (`src/views/settings/mac-pages.ts`), then a "More settings" row for the folded pages. A page has at most five tabs, except Trackers (one per service). Settings keep their stored values; a page left out is only unreachable, never reset.
 
 | Page (sidebar) | Section ids it draws from | Tabs |
 |---|---|---|
@@ -26,7 +26,7 @@ Nine pages in the sidebar, no "Show all settings". No page has more than four ta
 
 **Left out on Mac** (unreachable; search hides them): tv, bigPicture, controllers, remotes, TV navigation switches, Windows/installer rows (Modify installation, Experimental builds, graphics backend), bug, support, icons. Licenses stays reachable from About as a link.
 
-**Folded into Advanced › More** (the option the user picked: "fold rarely used ones into an Advanced section"): one list of plain rows, each opening the existing page as it is today — Shaders, Anime tweaks (motion/SVP), Plugins, Player layout, Stream badges, Award icons, Webhooks, Watch Together relay, X-Ray, Ad skip, mpv.conf, Custom code. Their insides are not reworked in this pass.
+**Folded behind "More settings"** (the sidebar's last row) (the option the user picked: "fold rarely used ones into an Advanced section"): one list of plain rows, each opening the existing page as it is today — Shaders, Anime tweaks (motion/SVP), Plugins, Player layout, Stream badges, Award icons, Webhooks, Watch Together relay, X-Ray, Ad skip, mpv.conf, Custom code. Their insides are not reworked in this pass.
 
 **Rows cut inside the kept pages** (a first list; each page's pass decides the rest): developer help text, debrid deprecation notes, "Smooth on weak PCs"/renderer/graphics backend, Sports block, Discord music options, music licence text, hover-art previews on switches, duplicate "When you press Play", Full hero banner (fixed on).
 
@@ -51,3 +51,7 @@ Match the app, not System Settings: the app's dark surfaces, its heading sizes (
 - Source-regex tests (`settings-tracker-routing.test.ts`, `keyboard-focus.test.ts`) pin exact lines; update with the change.
 - Anchor ids are slugs of headings: renaming a heading breaks a search jump; `settings-search.test.ts` covers some.
 - The shared kit is used by 114 files: Mac look changes go under `html[data-os="macos"]` so other platforms are untouched.
+
+## Done
+
+- **Phase 1, structure.** `mac-pages.ts`: each Mac page is a list of (section, tab) pairs; the panels are unchanged. General · Account · Trackers · Playback · Languages · Subtitles · Sources · Appearance · Shortcuts · Updates & backup · Advanced; "More settings" reveals mpv, shaders, anime, p2p, streamFilters, storage, plugins, playerLayout, badges, awardIcons, webhooks, relay. Anything else opened by a link lands on General (unreachable section) or the section's first listed tab (unlisted tab), before paint. Search offers only reachable pages and settings. Seen in the WebKit preview: every page's title and tab strip, cross-section tabs (General › Window, Appearance › Icon, Advanced › About).

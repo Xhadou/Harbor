@@ -15,19 +15,23 @@ import { findHotkeyMatch, shouldHandleGlobalKeyboardEvent } from "@/lib/hotkeys"
 import { useT } from "@/lib/i18n";
 import { isMacDesktop } from "@/lib/platform";
 import { useSettings } from "@/lib/settings";
+import { BAND_LABELS, MAC_MAIN_BAND, macSettingsBands } from "./groups";
 import {
-  BAND_LABELS,
-  isMacMainSection,
-  MAC_MAIN_BAND,
-  MAC_SECTION_LABELS,
-  macSettingsBands,
-} from "./groups";
+  MAC_MORE_SECTIONS,
+  macPageById,
+  macPageOf,
+  macReachable,
+  macTabId,
+  type MacPage,
+} from "./mac-pages";
 import { useNavSearch } from "./nav";
 import { settingsAnchor, type SectionId } from "./shared";
 import type { SubTabReg } from "./sub-tabs";
 
 /** How many matching settings the sidebar lists under the matching pages. */
 const MAX_OPTION_RESULTS = 12;
+
+const MAC_FIRST_PAGE = macPageById("general")!;
 
 /** Whether the native sidebar, and so its search field, is on screen. */
 export function useMacSidebarSearch(): boolean {
@@ -54,9 +58,16 @@ function writeShowAll(on: boolean): void {
   }
 }
 
-/** A Settings page's name: on macOS the main pages carry shorter names. */
-export function settingsPageLabel(id: SectionId, own: string): string {
-  return (isMacDesktop() && MAC_SECTION_LABELS[id]) || own;
+/** The Mac page an open section and tab are shown in; null for a page behind "More settings". */
+export function macOpenPage(section: SectionId, tab: string | null): MacPage | null {
+  if (MAC_MORE_SECTIONS.includes(section)) return null;
+  return macPageOf(section, tab)?.page ?? null;
+}
+
+/** A Settings page's name: on macOS, the name of the Mac page the section is shown in. */
+export function settingsPageLabel(id: SectionId, own: string, tab: string | null = null): string {
+  if (!isMacDesktop()) return own;
+  return macOpenPage(id, tab)?.label ?? own;
 }
 
 /**
@@ -76,6 +87,7 @@ export function settingsPageLabel(id: SectionId, own: string): string {
 export function MacSettingsNav({
   visible,
   active,
+  activeTab,
   meta,
   query,
   setQuery,
@@ -85,10 +97,12 @@ export function MacSettingsNav({
 }: {
   visible: boolean;
   active: SectionId;
+  /** The open tab of `active`, which decides which Mac page is open. */
+  activeTab: string | null;
   meta: Record<SectionId, { label: string; sub: string }>;
   query: string;
   setQuery: (text: string) => void;
-  onSelect: (section: SectionId) => void;
+  onSelect: (section: SectionId, tab?: string) => void;
   onJump: (section: SectionId, anchor?: string, tab?: string) => void;
   /** Settings' own search field, shown when the sidebar is not. */
   fieldRef: RefObject<HTMLInputElement | null>;
@@ -99,28 +113,48 @@ export function MacSettingsNav({
   const hotkeys = settings.hotkeys;
   const sidebarSearch = useMacSidebarSearch();
   const [showAll, setShowAll] = useState(readShowAll);
-  const all = showAll || !isMacMainSection(active);
+  const inMore = MAC_MORE_SECTIONS.includes(active);
+  const all = showAll || inMore;
+  const openPage = macOpenPage(active, activeTab);
 
   const searching = mac && visible && sidebarSearch && query.trim() !== "";
   const { matches, optionMatches } = useNavSearch(searching ? query.trim().toLowerCase() : "");
+  // A matching section is offered as the Mac page it is shown in, once per page.
+  const pageResults = new Map<string, { page: string; title: string; open: () => void }>();
+  for (const item of matches ?? []) {
+    if (!macReachable(item.id)) continue;
+    const page = macOpenPage(item.id, null);
+    const id = page?.id ?? item.id;
+    if (pageResults.has(id)) continue;
+    pageResults.set(id, {
+      page: id,
+      title: t(page?.label ?? item.label),
+      open: () => (page ? openMacPage(page) : onJump(item.id)),
+    });
+  }
   const results = [
-    ...(matches ?? []).map((item) => ({
-      page: item.id as string,
-      title: t(settingsPageLabel(item.id, item.label)),
-      open: () => onJump(item.id),
-    })),
-    ...(optionMatches ?? []).slice(0, MAX_OPTION_RESULTS).map((option) => ({
-      page: option.section as string,
-      title: t(option.label),
-      open: () =>
-        onJump(
-          option.section,
-          option.anchorTitle ? settingsAnchor(option.anchorTitle) : undefined,
-          option.tab,
-        ),
-    })),
+    ...pageResults.values(),
+    ...(optionMatches ?? [])
+      .filter((option) => macReachable(option.section, option.tab))
+      .slice(0, MAX_OPTION_RESULTS)
+      .map((option) => ({
+        page: macOpenPage(option.section, option.tab ?? null)?.id ?? (option.section as string),
+        title: t(option.label),
+        open: () =>
+          onJump(
+            option.section,
+            option.anchorTitle ? settingsAnchor(option.anchorTitle) : undefined,
+            option.tab,
+          ),
+      })),
   ];
-  const pageCount = matches?.length ?? 0;
+  const pageCount = pageResults.size;
+
+  // A page opens on its first tab.
+  function openMacPage(page: MacPage): void {
+    const first = page.tabs[0];
+    onSelect(first.section, macTabId(first, []) ?? undefined);
+  }
 
   const select = useRef<(page: string) => void>(() => {});
   select.current = (page) => {
@@ -130,11 +164,14 @@ export function MacSettingsNav({
       setQuery("");
       return;
     }
-    if (page !== SETTINGS_SHOW_ALL_ROW) return onSelect(page as SectionId);
+    if (page !== SETTINGS_SHOW_ALL_ROW) {
+      const macPage = macPageById(page);
+      return macPage ? openMacPage(macPage) : onSelect(page as SectionId);
+    }
     writeShowAll(!all);
     setShowAll(!all);
     // Hiding the other pages while one of them is open would bring them straight back.
-    if (all && !isMacMainSection(active)) onSelect("basics");
+    if (all && inMore) openMacPage(MAC_FIRST_PAGE);
   };
 
   const searchKey = useRef<(key: string) => void>(() => {});
@@ -192,12 +229,12 @@ export function MacSettingsNav({
               options: t("Settings"),
             })
           : withShowAllRow(
-              buildSettingsSidebar(macSettingsBands(all), active, {
+              buildSettingsSidebar(macSettingsBands(all), openPage?.id ?? active, {
                 band: (section) =>
                   section === MAC_MAIN_BAND ? null : t(BAND_LABELS[section] ?? section),
-                page: (id) => t(settingsPageLabel(id as SectionId, meta[id as SectionId].label)),
+                page: (id) => t(macPageById(id)?.label ?? meta[id as SectionId].label),
               }),
-              all ? t("Show fewer settings") : t("Show all settings"),
+              all ? t("Fewer settings") : t("More settings"),
             ),
       );
   useEffect(() => {
@@ -221,25 +258,75 @@ export function MacSettingsNav({
 }
 
 /**
- * The tabs of the page that is open, as a strip above its content. Other
- * platforms list them in the Settings sidebar; on macOS that sidebar is the
- * native one and holds pages only.
+ * The tabs of the Mac page that is open, as a strip above its content. Each is a
+ * tab of some section (see mac-pages.ts); a page made of one section as it is
+ * shows that section's own tabs. Other platforms list tabs in the Settings
+ * sidebar; on macOS that sidebar is the native one and holds pages only.
  */
-export function MacSettingsTabs({ reg }: { reg: SubTabReg }) {
+export function MacSettingsTabs({
+  reg,
+  active,
+  onOpen,
+}: {
+  reg: SubTabReg;
+  active: SectionId;
+  onOpen: (section: SectionId, tab?: string) => void;
+}) {
   const t = useT();
-  if (!isMacDesktop() || !reg || reg.tabs.length < 2) return null;
+  if (!isMacDesktop()) return null;
+  const value = reg?.section === active ? reg.value : null;
+  const found = MAC_MORE_SECTIONS.includes(active) ? null : macPageOf(active, value);
+  const own = !found || (found.page.tabs.length === 1 && found.page.tabs[0].tab === null);
+  if (own) {
+    if (!reg || reg.tabs.length < 2) return null;
+    return (
+      <TabStrip
+        label={t("Sections")}
+        tabs={reg.tabs.map((tab) => ({ key: tab.id, label: t(tab.label), dot: tab.dot }))}
+        selected={reg.value}
+        onPick={(key) => reg.onChange(key)}
+      />
+    );
+  }
+  const offered = reg?.section === active ? reg.tabs.map((tab) => tab.id) : [];
+  const tabs = found.page.tabs;
+  if (tabs.length < 2) return null;
   return (
-    <SoftDiv data-arrives="" className="hset-mac-tabs" role="tablist" aria-label={t("Sections")}>
-      {reg.tabs.map((tab) => (
+    <TabStrip
+      label={t("Sections")}
+      tabs={tabs.map((tab, index) => ({ key: String(index), label: t(tab.label) }))}
+      selected={String(found.index)}
+      onPick={(key) => {
+        const tab = tabs[Number(key)];
+        onOpen(tab.section, macTabId(tab, tab.section === active ? offered : []) ?? undefined);
+      }}
+    />
+  );
+}
+
+function TabStrip({
+  label,
+  tabs,
+  selected,
+  onPick,
+}: {
+  label: string;
+  tabs: { key: string; label: string; dot?: boolean }[];
+  selected: string;
+  onPick: (key: string) => void;
+}) {
+  return (
+    <SoftDiv data-arrives="" className="hset-mac-tabs" role="tablist" aria-label={label}>
+      {tabs.map((tab) => (
         <button
-          key={tab.id}
+          key={tab.key}
           type="button"
           role="tab"
-          aria-selected={tab.id === reg.value}
+          aria-selected={tab.key === selected}
           className="hset-mac-tab"
-          onClick={() => reg.onChange(tab.id)}
+          onClick={() => onPick(tab.key)}
         >
-          {t(tab.label)}
+          {tab.label}
           {tab.dot && <span className="hset-mac-tab-dot" aria-hidden />}
         </button>
       ))}

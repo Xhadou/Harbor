@@ -1,3 +1,4 @@
+import { MAC_MORE_SECTIONS, MAC_PAGES } from "./mac-pages";
 import type { SectionId } from "./shared";
 
 export type TopGroup = {
@@ -123,51 +124,20 @@ export const BAND_LABELS: Record<string, string> = {
   HELP: "Help & about",
   PLUGINS: "Plugins",
   UPDATES: "Updates & backup",
+  MORE: "More settings",
 };
 
-/**
- * macOS: the pages Settings lists before "Show all settings". The rest run
- * infrastructure, decorate, or tune hardware a Mac does not have, and stay one
- * click away.
- */
-export const MAC_MAIN_SECTIONS: readonly SectionId[] = [
-  "basics",
-  "account",
-  "player",
-  "language",
-  "subtitles",
-  "streaming",
-  "theme",
-  "hotkeys",
-  "advanced",
-  "updates",
-];
-
-/** The heading-less band the main pages sit in. */
+/** The heading-less band the Mac pages sit in. */
 export const MAC_MAIN_BAND = "MAIN";
 
-/** What a main page is called on macOS, where it differs from its own name. */
-export const MAC_SECTION_LABELS: Partial<Record<SectionId, string>> = {
-  basics: "General",
-  player: "Playback",
-  streaming: "Sources",
-  theme: "Appearance",
-  hotkeys: "Shortcuts",
-};
+/** The band of pages a Mac keeps behind "More settings". */
+export const MAC_MORE_BAND = "MORE";
 
-export function isMacMainSection(id: SectionId): boolean {
-  return MAC_MAIN_SECTIONS.includes(id);
-}
-
-/** The Settings navigation on macOS: the main pages, then every other page under its own heading. */
-export function macSettingsBands(showAll: boolean): SettingsBand[] {
-  const main: SettingsBand = { section: MAC_MAIN_BAND, sections: [...MAC_MAIN_SECTIONS] };
-  if (!showAll) return [main];
-  const rest = settingsBands()
-    .map((band) => ({
-      section: band.section,
-      sections: band.sections.filter((id) => !isMacMainSection(id)),
-    }))
-    .filter((band) => band.sections.length > 0);
-  return [main, ...rest];
+/**
+ * The Settings navigation on macOS: the Mac pages (`MAC_PAGES`, ids that are not
+ * all section ids), then, when shown, the pages kept behind "More settings".
+ */
+export function macSettingsBands(showMore: boolean): { section: string; sections: string[] }[] {
+  const main = { section: MAC_MAIN_BAND, sections: MAC_PAGES.map((page) => page.id) };
+  return showMore ? [main, { section: MAC_MORE_BAND, sections: [...MAC_MORE_SECTIONS] }] : [main];
 }
