@@ -112,6 +112,14 @@ html[data-os="macos"] [data-player-top="windowed"] {
   padding-top: 0.625rem;
 }
 
+/* In full screen AppKit slides the title bar in over the top when the pointer
+   reaches the edge (--mac-fullscreen-bar, from FullScreenBar.swift); the
+   player's Back and title move down out from under it on the bar's timing. */
+html[data-os="macos"] [data-player-top="fullscreen"] {
+  translate: 0 var(--mac-fullscreen-bar, 0px);
+  transition: translate 250ms var(--ease-out, ease-out);
+}
+
 /* A padded block of a converted page (its scroll container, a text column):
    starts at the content start instead of at the window edge. */
 html[data-os="macos"] [data-mac-bleed] .mac-pad,

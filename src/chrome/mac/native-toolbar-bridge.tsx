@@ -7,7 +7,7 @@ import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { nativeChromeCoverStore } from "./native-chrome-cover";
 import { NATIVE_SEARCH_KEY_EVENT, onNativeEvent, pushNativeState } from "./native-events";
-import { applyNativeLayout, setNativeLayoutScale } from "./native-layout";
+import { applyFullScreenBar, applyNativeLayout, setNativeLayoutScale } from "./native-layout";
 import { setNativeSearchParts, useNativeSearchActive } from "./native-search-state";
 import { NativeTextEcho } from "./native-text-echo";
 import { settingsSearchStore } from "./settings-sidebar";
@@ -81,6 +81,7 @@ export function NativeToolbarBridge({
       // without asking Harbor. The window reports every change, so Harbor's
       // own flag follows the window instead of guessing.
       onNativeEvent("fullscreen", ({ on }) => setWindowFullscreen(on)),
+      onNativeEvent("fullscreen-bar", ({ height }) => applyFullScreenBar(height)),
       onNativeEvent("toolbar-back", () => {
         actions.current.setOpen(false);
         actions.current.goBack();
