@@ -97,10 +97,12 @@ export function PlayerEnginePanel() {
           )}
         </SettingGroup>
 
-        <ExternalPlayerSection />
+        {/* On a Mac these two are rare enough to leave out, except to turn back what someone has
+            already turned away from the default. */}
+        {(!isMacDesktop() || settings.playerExternalMpv) && <ExternalPlayerSection />}
 
         {/* These only change Harbor's built-in mpv, so they are hidden when the user's own mpv is on. */}
-        {!settings.playerExternalMpv && (
+        {!settings.playerExternalMpv && (!isMacDesktop() || !settings.playerMpvEmbed) && (
           <SettingGroup label={t("mpv window")}>
             <ToggleRow
               label={t("Embed mpv inside Harbor window")}
