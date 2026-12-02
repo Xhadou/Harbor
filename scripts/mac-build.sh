@@ -63,6 +63,10 @@ pnpm tauri build --bundles app --target "$TARGET" \
 # Staging rewrote the mpv sidecar, and Homebrew-built ffmpeg and ffprobe ones, to
 # load their libraries from inside the bundle, which `pnpm tauri dev` cannot use.
 # Point them back at the installed tools. A static ffmpeg was left as it was.
+# mpv stays a link (staging above unlinks it). ffmpeg and ffprobe become writable
+# copies: `pnpm tauri dev` copies them next to its binary with the source's
+# permissions, and a read-only Homebrew file left it unable to replace its own
+# copy on the next run ("Permission denied").
 if command -v mpv >/dev/null 2>&1; then
   ln -sf "$(command -v mpv)" "src-tauri/binaries/mpv-$TARGET"
 fi
@@ -70,7 +74,8 @@ for tool in ffmpeg ffprobe; do
   sidecar="src-tauri/binaries/$tool-$TARGET"
   if otool -l "$sidecar" 2>/dev/null | grep -q "@executable_path/../Frameworks" &&
     command -v "$tool" >/dev/null 2>&1; then
-    ln -sf "$(command -v "$tool")" "$sidecar"
+    cp -f "$(command -v "$tool")" "$sidecar.copy" && chmod u+wx "$sidecar.copy" &&
+      mv -f "$sidecar.copy" "$sidecar"
   fi
 done
 
