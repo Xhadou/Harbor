@@ -8793,6 +8793,12 @@ html[data-os="macos"] .mac-organize-row button:not(.cursor-grab) svg {
 /* A row's icon is drawn plain. One row (beta updates) set its own in a
    filled square, which no other row has. A switch row wraps its icon once
    more than a plain row does, so the square is looked for at any depth. */
+/* Some pages put a small icon before every row and others none; on a Mac no row
+   has one. A large lead (a picture, a service's logo) says which thing the row
+   is, and stays. */
+html[data-os="macos"] .harbor-settings-shell .hset-row-lead:not([data-size="lg"]) {
+  display: none;
+}
 html[data-os="macos"] .harbor-settings-shell .hset-row-lead span.rounded-md {
   inline-size: auto;
   block-size: auto;
