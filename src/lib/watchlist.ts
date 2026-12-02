@@ -28,10 +28,20 @@ import {
   readCachedNuvioLibrary,
   isNuvioItemInLibrary,
 } from "@/lib/nuvio/nuvio-library";
+import { separateLibraryScope } from "@/lib/cw-profile";
+import {
+  libraryHeldByOthers,
+  ownsLibraryItem,
+  recordLibraryOwnership,
+  setLibraryCloudProbe,
+  subscribeLibOwners,
+} from "@/lib/profile-library";
 
 const KEY_PREFIX = "harbor.watchlist.v1.";
 const LEGACY_KEY = "harbor.watchlist.v1";
 const AGG_KEY_PREFIX = "harbor.watchlist.aggregate.v1.";
+/** The Stremio cloud's ids alone, without Trakt or Simkl, so ownership can filter them. */
+const CLOUD_KEY_PREFIX = "harbor.watchlist.cloud.v1.";
 const LEGACY_AGG_KEY = "harbor.watchlist.aggregate.v1";
 const PROFILES_KEY = "harbor.profiles.v1";
 const subs = new Set<() => void>();
@@ -109,7 +119,7 @@ function storeKey(): string {
     const slot = resolveNuvioProfileIndex();
     return `${KEY_PREFIX}nuvio.slot.${slot}`;
   }
-  const id = activeProfileId();
+  const id = separateLibraryScope()?.profileId ?? activeProfileId();
   return id ? KEY_PREFIX + id : LEGACY_KEY;
 }
 
@@ -291,6 +301,44 @@ export function subscribeWatchlist(fn: () => void): () => void {
 }
 
 let aggregateIds: Set<string> = readAggregateCache();
+let cloudIds: Set<string> = readCloudCache();
+setLibraryCloudProbe((id) => cloudIds.has(id));
+
+function cloudStoreKey(): string {
+  return CLOUD_KEY_PREFIX + (activeProfileId() || "default");
+}
+
+function readCloudCache(): Set<string> {
+  try {
+    const raw = localStorage.getItem(cloudStoreKey());
+    const arr = raw ? (JSON.parse(raw) as unknown) : [];
+    return new Set(Array.isArray(arr) ? arr.filter((v): v is string => typeof v === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
+/**
+ * Profiles sharing a Stremio login share its cloud library; a cloud id shows only for
+ * the profile that owns it (lib/profile-library.ts). Local and Trakt/Simkl ids always show.
+ */
+function aggregateVisible(id: string): boolean {
+  if (!aggregateIds.has(id)) return false;
+  return !cloudIds.has(id) || ownsLibraryItem([id]);
+}
+
+/** Called with the Stremio cloud's bookmarked ids alongside every aggregate refresh. */
+export function setWatchlistCloudIds(ids: Iterable<string>): void {
+  const next = new Set(ids);
+  if (next.size === cloudIds.size && [...next].every((id) => cloudIds.has(id))) return;
+  cloudIds = next;
+  try {
+    localStorage.setItem(cloudStoreKey(), JSON.stringify([...next]));
+  } catch {
+    /* swallow */
+  }
+  for (const s of subs) s();
+}
 
 function readAggregateCache(): Set<string> {
   migrateLegacy();
@@ -352,12 +400,12 @@ export function watchlistHas(id: string): boolean {
     const slot = resolveNuvioProfileIndex();
     return isNuvioItemInLibrary(slot, id);
   }
-  return readSnapshot().has(id) || aggregateIds.has(id);
+  return readSnapshot().has(id) || aggregateVisible(id);
 }
 
 export function watchlistAllIds(): string[] {
   const out = new Set<string>(read().keys());
-  for (const id of aggregateIds) out.add(id);
+  for (const id of aggregateIds) if (aggregateVisible(id)) out.add(id);
   return Array.from(out);
 }
 
@@ -441,6 +489,7 @@ export function removeFromWatchlistEntry(input: string | WatchlistInput): void {
   if (imdb) targets.add(imdb);
   for (const t of targets) map.delete(t);
   write(map);
+  recordLibraryOwnership(targets, false);
   for (const t of targets) aggregateIds.delete(t);
   writeAggregateCache(aggregateIds);
   void syncWithTrakt(id, false);
@@ -456,7 +505,7 @@ export function toggleWatchlist(input: string | WatchlistInput): boolean {
   const map = read();
   const id = typeof input === "string" ? input : input.id;
   const imdb = typeof input === "string" ? null : (input.imdbId ?? null);
-  const has = map.has(id) || aggregateIds.has(id) || (!!imdb && aggregateIds.has(imdb));
+  const has = map.has(id) || aggregateVisible(id) || (!!imdb && aggregateVisible(imdb));
   if (has) {
     // Same film can be stored under two ID schemes (tmdb:… locally, tt… on
     // Stremio); both must go or the card survives the removal.
@@ -483,8 +532,10 @@ export function toggleWatchlist(input: string | WatchlistInput): boolean {
       aggregateIds.delete(t);
     }
     writeAggregateCache(aggregateIds);
+    recordLibraryOwnership(targets, false);
   } else {
     map.set(id, toEntry(input));
+    recordLibraryOwnership([id, imdb], true);
   }
   write(map);
   void syncWithTrakt(id, !has);
@@ -538,6 +589,7 @@ async function syncWithStremio(input: string | WatchlistInput, added: boolean): 
         typeof input === "string"
           ? {}
           : { type: input.type, name: input.name, poster: input.poster };
+      recordLibraryOwnership([writeId], true);
       await saveStremioBookmark(authKey, writeId, meta);
       // The server id often differs from the local key (tt… vs tmdb:…);
       // without this the badge/button checks never see the added title.
@@ -552,6 +604,10 @@ async function syncWithStremio(input: string | WatchlistInput, added: boolean): 
       if (withImdb) forms.add(withImdb);
       if (withMeta) forms.add(withMeta);
       if (ANIME_CLOUD_ID.test(id)) forms.add(id);
+      recordLibraryOwnership(forms, false);
+      // The cloud copy is shared with the other profiles on this login. Leave it while one
+      // of them still has the title; this profile's record already hides it here.
+      if (libraryHeldByOthers(forms)) return;
       for (const rid of forms) {
         await removeStremioBookmark(authKey, rid);
         aggregateIds.delete(rid);
@@ -639,7 +695,7 @@ export function useInWatchlist(
   const check = () => {
     if (candidates.length === 0) return false;
     const local = readSnapshot();
-    return candidates.some((c) => local.has(c) || aggregateIds.has(c));
+    return candidates.some((c) => local.has(c) || aggregateVisible(c));
   };
 
   const [has, setHas] = useState<boolean>(check);
@@ -657,7 +713,9 @@ export function useInWatchlist(
 
 if (typeof window !== "undefined") {
   const currentToken = () =>
-    isNuvioProviderActive() ? `nuvio-${resolveNuvioProfileIndex()}` : activeProfileId();
+    isNuvioProviderActive()
+      ? `nuvio-${resolveNuvioProfileIndex()}`
+      : `${activeProfileId()}|${separateLibraryScope()?.profileId ?? ""}`;
 
   let lastProfile = currentToken();
   const onProfileChange = () => {
@@ -666,8 +724,12 @@ if (typeof window !== "undefined") {
     lastProfile = p;
     memoryFallback = null;
     aggregateIds = readAggregateCache();
+    cloudIds = readCloudCache();
     for (const s of subs) s();
   };
+  subscribeLibOwners(() => {
+    for (const s of subs) s();
+  });
   window.addEventListener("harbor:active-profile-changed", onProfileChange);
   window.addEventListener("harbor:profiles-updated", onProfileChange);
   window.addEventListener("harbor:nuvio-profile-changed", onProfileChange);

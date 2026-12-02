@@ -72,6 +72,7 @@ function harness() {
     "./publicmetadb/dropped": {},
     "./mal/session": disconnected,
     "./stremio-item-lock": {},
+    "./profile-library": { recordLibraryOwnership: () => {}, libraryHeldByOthers: () => false },
     "./stremio-watched-sync": {},
     // media-provider-actions gained the Nuvio/local-CW/resume writers after this
     // harness was written; stubbing them keeps the module boundary assert honest

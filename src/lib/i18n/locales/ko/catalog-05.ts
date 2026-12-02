@@ -495,6 +495,9 @@ const catalog05: Record<string, string> = {
   Kanopy: "Kanopy",
   Keep: "유지",
   "Keep Continue Watching private to each profile": "프로필별로 이어보기를 비공개로 유지",
+  "Keep each profile's library separate": "프로필마다 라이브러리 분리하기",
+  "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
+    "이 Stremio 계정을 함께 쓰는 프로필은 각자 자신의 찜 목록, 시청 표시, 이어 보기를 갖습니다. 계정에 이미 있는 항목은 모두 기본 프로필에 남습니다. Stremio 자체 앱에서는 계속 전체 라이브러리가 표시됩니다.",
   "Keep Dolby Vision, HDR10, HLG. Drop SDR.":
     "Dolby Vision, HDR10, HLG는 유지하고 SDR은 제외합니다.",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":

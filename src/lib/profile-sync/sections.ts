@@ -88,6 +88,7 @@ const APPLY_ORDER: SectionKey[] = [
   "page.kids",
   "page.discover",
   "watchedby",
+  "library",
 ];
 
 export function applyRank(key: SectionKey): number {

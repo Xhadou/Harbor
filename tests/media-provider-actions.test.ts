@@ -46,6 +46,7 @@ function harness() {
     "./auth": { readActiveStremioAuthKey: () => null },
     "./stremio": { ANIME_CLOUD_ID: /^(kitsu|mal|anilist|anidb):/ },
     "./stremio-item-lock": {},
+    "./profile-library": { recordLibraryOwnership: () => {}, libraryHeldByOthers: () => false },
     "./stremio-watched-sync": {},
     "./trakt/client": { traktRequest: request("Trakt") },
     "./trakt/session": { isAuthenticated: () => true, getSession: () => traktSession },

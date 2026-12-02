@@ -185,6 +185,9 @@ const settings: Record<string, string> = {
     "在搜索中添加“询问 AI”按钮，以便用自然语言描述你的需求。",
   "Watched badge": "已观看徽章",
   "Keep Continue Watching private to each profile": "让每个个人资料的“继续观看”保持私密",
+  "Keep each profile's library separate": "每个个人资料的片库分开保存",
+  "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
+    "共用此 Stremio 账户的个人资料各自拥有自己的待看清单、已看标记和“继续观看”。账户中已有的内容都归主个人资料所有。Stremio 自己的应用仍会显示完整片库。",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     "只显示当前个人资料的“继续观看”。每个个人资料只能看到自己的观看进度，因此与你共用此 Stremio 账号的其他个人资料无法得知你观看的内容。",
   "A subtle tvOS style light sweep across a poster when you hover it. Off by default; the card lift stays either way.":

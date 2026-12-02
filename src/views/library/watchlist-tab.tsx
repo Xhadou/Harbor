@@ -38,6 +38,13 @@ import {
   type NuvioLibraryItem,
 } from "@/lib/nuvio/nuvio-library";
 import { useT } from "@/lib/i18n";
+import { useProfiles } from "@/lib/profiles";
+import {
+  libraryHeldByOthers,
+  ownsLibraryItem,
+  recordLibraryOwnership,
+  useLibOwnersVersion,
+} from "@/lib/profile-library";
 import { useSessionState } from "@/lib/session-state";
 import {
   applyFilter,
@@ -75,7 +82,15 @@ export function WatchlistTab({ scrollRef }: { scrollRef?: React.RefObject<HTMLEl
   const { settings } = useSettings();
   const { isConnected: traktConnected } = useTrakt();
   const isNuvio = settings.accountProvider === "nuvio";
-  const [stremio, setStremio] = useState<LibraryItem[]>([]);
+  const [stremioAll, setStremio] = useState<LibraryItem[]>([]);
+  const ownersVersion = useLibOwnersVersion();
+  const { activeProfile } = useProfiles();
+  // Profiles sharing a Stremio login see only the cloud titles they own.
+  const stremio = useMemo(
+    () => stremioAll.filter((item) => ownsLibraryItem([item._id])),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [stremioAll, ownersVersion, activeProfile?.id, settings.libraryPerProfile],
+  );
   const [nuvioItems, setNuvioItems] = useState<NuvioLibraryItem[]>(() => {
     if (settings.accountProvider !== "nuvio") return [];
     const slot = resolveNuvioProfileIndex();
@@ -259,6 +274,13 @@ export function WatchlistTab({ scrollRef }: { scrollRef?: React.RefObject<HTMLEl
         }),
       );
       setRawCount((c) => Math.max(0, c - 1));
+      const cloudIds = new Set([
+        stremioId,
+        ...stremio.filter((item) => closure.has(item._id)).map((item) => item._id),
+      ]);
+      recordLibraryOwnership([...closure, ...cloudIds], false);
+      // Another profile on this login still has it: the record above hides it here.
+      const keepCloud = libraryHeldByOthers([...closure, ...cloudIds]);
       try {
         const tr = stremioIdToTraktTarget(stremioId);
         const simklTarget = (() => {
@@ -267,13 +289,7 @@ export function WatchlistTab({ scrollRef }: { scrollRef?: React.RefObject<HTMLEl
           return sr.ok ? sr.target : null;
         })();
         const results = await Promise.allSettled([
-          ...Array.from(
-            new Set([
-              stremioId,
-              ...stremio.filter((item) => closure.has(item._id)).map((item) => item._id),
-            ]),
-            (id) => removeStremioBookmark(authKey, id),
-          ),
+          ...(keepCloud ? [] : Array.from(cloudIds, (id) => removeStremioBookmark(authKey, id))),
           ...(tr.ok ? [removeTraktWatchlist(tr.target).catch(() => false)] : []),
           ...(simklTarget ? [removeSimklWatchlist(simklTarget).catch(() => false)] : []),
         ]);

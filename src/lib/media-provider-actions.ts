@@ -1,5 +1,6 @@
 import { meta as fetchMeta, type Meta } from "./cinemeta";
 import type { WatchlistInput } from "./watchlist";
+import { libraryHeldByOthers, recordLibraryOwnership } from "./profile-library";
 import type { WatchedEpisode } from "./media-context-actions";
 import { readActiveStremioAuthKey } from "./auth";
 import {
@@ -475,6 +476,10 @@ export function watchlistProviderWrites(input: WatchlistInput, on: boolean): Pro
                 ),
               ),
             ];
+        const named = [input.id, input.imdbId, ...ids];
+        recordLibraryOwnership(named, on);
+        // Other profiles on this login may still have it; the record above hides it here.
+        if (!on && libraryHeldByOthers(ids)) return;
         for (const id of ids)
           await withItemLock(id, async () => {
             assertCurrent();

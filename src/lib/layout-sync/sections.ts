@@ -5,6 +5,12 @@ import { registerSection } from "@/lib/profile-sync/sections";
 import { mergeWatchedBy, normalizeWatchedBy } from "@/lib/profile-sync/watched-by-merge";
 import type { ProfileSectionKey, SectionAdapter } from "@/lib/profile-sync/types";
 import { readWatchedByMap, replaceWatchedByMap } from "@/lib/watched-by";
+import {
+  mergeLibOwners,
+  normalizeLibOwners,
+  readLibOwners,
+  replaceLibOwners,
+} from "@/lib/profile-library";
 import type { Settings } from "@/lib/settings";
 import { layoutWired, readSettingsFor, writeSettingsFor } from "./store";
 
@@ -57,12 +63,23 @@ const watchedBySection: SectionAdapter = {
   merge: (local, incoming) => mergeWatchedBy(local, incoming),
 };
 
+/**
+ * Which titles each profile put in its library, for profiles that share one Stremio login.
+ * Merged per title like watchedby: one profile on two devices adds different titles.
+ */
+const librarySection: SectionAdapter = {
+  read: (profileId) => readLibOwners(profileId),
+  write: (profileId, value) => replaceLibOwners(profileId, normalizeLibOwners(value)),
+  merge: (local, incoming) => mergeLibOwners(local, incoming),
+};
+
 export function registerLayoutSections(): void {
   for (const [section, field] of Object.entries(SETTINGS_SECTIONS)) {
     if (!field) continue;
     registerSection(section as ProfileSectionKey, settingsSection(field));
   }
   registerSection("watchedby", watchedBySection);
+  registerSection("library", librarySection);
 }
 
 /** The settings fields a change to which must mark a section dirty. */
