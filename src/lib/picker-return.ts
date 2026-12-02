@@ -1,5 +1,6 @@
 import type { Meta } from "./cinemeta";
 import type { Frame, PlayEpisode, PickerOptions } from "./view";
+import { withoutTrailingPlayers } from "./player/docked-navigation";
 
 /** Preserve the normal Details exit; a contextual download explicitly owns its return. */
 export function pickerExitStack(stack: Frame[], meta: Meta): Frame[] {
@@ -46,4 +47,26 @@ export function samePickerRequest(
     frame.contextRequestId === options?.contextRequestId &&
     frame.continuation?.id === options?.continuation?.id
   );
+}
+
+/**
+ * The stack under a source list opened from a player that is giving up (Cancel on the
+ * connecting screen, Choose or Retry on a source error). The player frames go, and so
+ * does the list they were started from when it is for the same title and episode: the
+ * new list takes their place. Pushed on top instead, the player stayed underneath and
+ * Back reopened it, which connected again, and Cancel pushed another list: a loop.
+ */
+export function pickerInPlaceOfPlayer(stack: Frame[], meta: Meta, episode?: PlayEpisode): Frame[] {
+  const base = withoutTrailingPlayers(stack);
+  const top = base.at(-1);
+  if (
+    base.length > 1 &&
+    top?.kind === "picker" &&
+    top.meta.id === meta.id &&
+    top.episode?.season === episode?.season &&
+    top.episode?.episode === episode?.episode &&
+    top.episode?.videoId === episode?.videoId
+  )
+    return base.slice(0, -1);
+  return base;
 }

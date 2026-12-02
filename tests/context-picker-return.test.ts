@@ -2,7 +2,11 @@
 import assert from "node:assert/strict";
 // @ts-expect-error Node test types are outside browser config.
 import test from "node:test";
-import { pickerExitStack, samePickerRequest } from "../src/lib/picker-return.ts";
+import {
+  pickerExitStack,
+  pickerInPlaceOfPlayer,
+  samePickerRequest,
+} from "../src/lib/picker-return.ts";
 import type { Frame } from "../src/lib/view.tsx";
 
 const meta = { id: "tt-controlled", type: "series" as const, name: "Controlled series" };
@@ -67,4 +71,17 @@ test("picker identity distinguishes episodes, physical video IDs and contextual 
     false,
   );
   assert.equal(samePickerRequest(picker, { ...meta, type: "movie" }, undefined, options), false);
+});
+
+test("leaving a connecting player for its source list replaces the player, so Back cannot reopen it", () => {
+  const src = { url: "https://example.test/stream", meta, episode: ep } as never;
+  const auto: Frame = { kind: "picker", meta, episode: ep, autoPlay: true };
+  const player: Frame = { kind: "player", src };
+  // The list the player was started from goes with it; the new one takes its place.
+  assert.deepEqual(pickerInPlaceOfPlayer([home, detail, auto, player], meta, ep), [home, detail]);
+  // Opened from somewhere without a list under it (Continue Watching): only the player goes.
+  assert.deepEqual(pickerInPlaceOfPlayer([home, player], meta, ep), [home]);
+  // A list for another episode stays.
+  const other: Frame = { kind: "picker", meta, episode: { ...ep, episode: 4 } };
+  assert.deepEqual(pickerInPlaceOfPlayer([home, other, player], meta, ep), [home, other]);
 });

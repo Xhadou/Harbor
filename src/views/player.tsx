@@ -146,6 +146,7 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     setChromeHidden: setAppChromeHidden,
     topPath,
     openPicker,
+    openPickerFromPlayer,
     openMeta,
     exitPlayback,
     replacePlayerSrc,
@@ -1276,8 +1277,16 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     }
     bridgeRef.current?.destroy();
     bridgeRef.current = null;
-    openPicker(src.meta, src.episode, { autoPlay: false, queueItemId: src.queueItemId });
-  }, [bridgeRef, closePlayer, isLocalSrc, openPicker, src.episode, src.meta, src.queueItemId]);
+    openPickerFromPlayer(src.meta, src.episode, { autoPlay: false, queueItemId: src.queueItemId });
+  }, [
+    bridgeRef,
+    closePlayer,
+    isLocalSrc,
+    openPickerFromPlayer,
+    src.episode,
+    src.meta,
+    src.queueItemId,
+  ]);
   const { variant: streamPillVariant, dismiss: dismissStreamPill } = useStreamPill({
     srcUrl: src.url,
     snap,
@@ -1787,11 +1796,17 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
           error={sourceError}
           onChoose={() => {
             clearSourceError();
-            openPicker(src.meta, src.episode, { autoPlay: false, queueItemId: src.queueItemId });
+            openPickerFromPlayer(src.meta, src.episode, {
+              autoPlay: false,
+              queueItemId: src.queueItemId,
+            });
           }}
           onRetry={() => {
             clearSourceError();
-            openPicker(src.meta, src.episode, { autoPlay: true, queueItemId: src.queueItemId });
+            openPickerFromPlayer(src.meta, src.episode, {
+              autoPlay: true,
+              queueItemId: src.queueItemId,
+            });
           }}
         />
       )}

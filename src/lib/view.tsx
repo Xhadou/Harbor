@@ -37,7 +37,7 @@ import { pageOpening, watchOpeningPresses } from "./page-opening";
 import { useSectionBackActive } from "./section-back";
 import type { SubtitleLoadMetadata } from "./subtitles/types";
 import type { SourceFolder } from "./custom-sources";
-import { pickerExitStack, samePickerRequest } from "./picker-return";
+import { pickerExitStack, pickerInPlaceOfPlayer, samePickerRequest } from "./picker-return";
 
 export type View =
   | "home"
@@ -179,6 +179,29 @@ export type PickerOptions = {
   continuation?: import("./playback-history").PlaybackContinuation;
   queueItemId?: string;
 };
+
+function pickerFrame(
+  pickerRevision: number,
+  meta: Meta,
+  episode?: PlayEpisode,
+  opts?: PickerOptions,
+): Frame {
+  return {
+    kind: "picker",
+    pickerRevision,
+    meta,
+    queueItemId: opts?.queueItemId,
+    episode,
+    autoPlay: opts?.autoPlay,
+    attempt: opts?.attempt,
+    intent: opts?.intent,
+    seasonEpisodes: opts?.seasonEpisodes,
+    resume: opts?.resume,
+    returnTo: opts?.returnTo,
+    contextRequestId: opts?.contextRequestId,
+    continuation: opts?.continuation,
+  };
+}
 
 export type GridSpec = {
   title: string;
@@ -392,6 +415,8 @@ type ViewValue = {
     continuation?: import("./playback-history").PlaybackContinuation;
   } | null;
   openPicker: (meta: Meta, episode?: PlayEpisode, opts?: PickerOptions) => void;
+  /** For a player giving up on its stream: the source list takes the player's place. */
+  openPickerFromPlayer: (meta: Meta, episode?: PlayEpisode, opts?: PickerOptions) => void;
   player: PlayerSrc | null;
   openPlayer: (src: PlayerSrc) => void;
   replacePlayerSrc: (src: PlayerSrc) => void;
@@ -1540,22 +1565,22 @@ export function ViewProvider({ children }: { children: ReactNode }) {
         if (samePickerRequest(t, m, ep, opts)) {
           return cur;
         }
-        return pushFrame(cur, {
-          kind: "picker",
-          pickerRevision,
-          meta: m,
-          queueItemId: opts?.queueItemId,
-          episode: ep,
-          autoPlay: opts?.autoPlay,
-          attempt: opts?.attempt,
-          intent: opts?.intent,
-          seasonEpisodes: opts?.seasonEpisodes,
-          resume: opts?.resume,
-          returnTo: opts?.returnTo,
-          contextRequestId: opts?.contextRequestId,
-          continuation: opts?.continuation,
-        });
+        return pushFrame(cur, pickerFrame(pickerRevision, m, ep, opts));
       });
+    },
+    [setNavStack],
+  );
+
+  /** A player giving up on its stream for the source list: the list replaces it. */
+  const openPickerFromPlayer = useCallback(
+    (m: Meta, ep?: PlayEpisode, opts?: PickerOptions) => {
+      if (opts?.autoPlay) beginMarathonAdvance();
+      const pickerRevision = ++pickerRevisionRef.current;
+      setNavStack(
+        (cur) =>
+          pushFrame(pickerInPlaceOfPlayer(cur, m, ep), pickerFrame(pickerRevision, m, ep, opts)),
+        false,
+      );
     },
     [setNavStack],
   );
@@ -1691,6 +1716,7 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       openCuratedList,
       picker,
       openPicker,
+      openPickerFromPlayer,
       player,
       openPlayer,
       replacePlayerSrc,
@@ -1782,6 +1808,7 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       openAnimeAward,
       openCuratedList,
       openPicker,
+      openPickerFromPlayer,
       openPlayer,
       replacePlayerSrc,
       pendingLiveSrc,
