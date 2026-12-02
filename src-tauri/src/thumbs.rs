@@ -811,13 +811,38 @@ async fn generate_thumb(
             )
             .await?;
             if matches!(gamma.as_str(), Some("pq" | "hlg")) {
-                ipc_request(
+                // A build without these filter options still shows a preview, only
+                // without tone mapping. Failing here would fail every frame instead.
+                match ipc_request(
                     writer_tx,
                     pending,
                     request_id + 2,
                     json!(["set_property", "vf", thumb_filter(true)]),
                 )
-                .await?;
+                .await
+                {
+                    // A paused mpv does not refilter the frame it already holds, and its
+                    // screenshot of that PQ frame clips every highlight. Seek to the same
+                    // spot again so the first preview comes out of the new filter.
+                    Ok(_) => {
+                        let again = seek_notify.notified();
+                        tokio::pin!(again);
+                        again.as_mut().enable();
+                        if send_ipc_message(
+                            writer_tx,
+                            json!({"command": ["seek", target_time, "absolute+keyframes"]}),
+                            Duration::from_millis(REQUEST_TIMEOUT_MS),
+                        )
+                        .await
+                        .is_ok()
+                        {
+                            let _ =
+                                tokio::time::timeout(Duration::from_millis(SEEK_WAIT_MS), again)
+                                    .await;
+                        }
+                    }
+                    Err(e) => eprintln!("[harbor/thumbs] hdr_filter_unavailable error={e}"),
+                }
             }
             Ok::<(), String>(())
         })
@@ -938,13 +963,18 @@ pub(crate) fn shutdown(app: &tauri::AppHandle) {
     tauri::async_runtime::block_on(state.stop());
 }
 
+/// HDR frames are tone mapped by libswscale itself (FFmpeg 8+): `scale` converts PQ/HLG
+/// BT.2020 to BT.709 SDR, and the perceptual intent rolls highlights off instead of
+/// clipping everything above SDR white. The previous chain used `zscale`, which neither
+/// the bundled mpv nor Homebrew's is built with: setting it failed, so every HDR title's
+/// preview stayed on its loading spinner.
 fn thumb_filter(hdr: bool) -> String {
     if !hdr {
         return format!("scale={}:-2", THUMB_WIDTH);
     }
     format!(
-        "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,\
-tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,scale={}:-2",
+        "scale={}:-2:out_transfer=bt709:out_primaries=bt709:out_color_matrix=bt709:\
+out_range=tv:intent=perceptual,format=yuv420p",
         THUMB_WIDTH
     )
 }
@@ -1332,6 +1362,17 @@ mod cache_tests {
         inner.prefetch.extend([10, 12]);
         assert_eq!(next_bucket(&mut inner), Some(12));
         assert_eq!(next_bucket(&mut inner), None);
+    }
+
+    #[test]
+    fn hdr_filter_needs_only_what_the_bundled_mpv_has() {
+        let hdr = super::thumb_filter(true);
+        assert!(!hdr.contains("zscale"), "the bundled mpv has no zscale");
+        assert!(hdr.contains("out_transfer=bt709") && hdr.contains("intent=perceptual"));
+        assert_eq!(
+            super::thumb_filter(false),
+            format!("scale={}:-2", super::THUMB_WIDTH)
+        );
     }
 
     #[test]
