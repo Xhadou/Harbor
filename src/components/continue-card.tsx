@@ -83,6 +83,7 @@ import { isCwDismissed } from "@/lib/cw-dismiss";
 import { localCwEntry } from "@/lib/local-cw";
 import { isManualWatchedDismissed } from "@/lib/manual-watched";
 import { isNuvioProviderActive } from "@/lib/active-profile-id";
+import { registerDockCard } from "@/lib/dock-menu";
 
 // Bleach: Thousand-Year Blood War is split across four cours that carry their
 // own arc name appended to the title (e.g. "... - The Separation"). Keep the
@@ -813,6 +814,11 @@ export const ContinueCard = memo(function ContinueCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [identity, authKey, activeProfile?.id, !!onDismiss, t, settings.cwPlayUnreleased]);
   const pending = useSyncExternalStore(commands.subscribe, commands.isPending, commands.isPending);
+  // The Dock icon's menu resumes through this card, as its Play button does.
+  useEffect(
+    () => registerDockCard(item._id, displayTitle, sub, () => commands.play()),
+    [item._id, displayTitle, sub, commands],
+  );
   const runControl = (event: React.MouseEvent, command: () => Promise<void>) => {
     event.stopPropagation();
     // Shared commands report errors for both original controls and context-menu execution.

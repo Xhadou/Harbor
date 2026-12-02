@@ -1356,6 +1356,8 @@ pub fn run() {
             mac_native::mac_native_toolbar_set,
             #[cfg(target_os = "macos")]
             mac_native::mac_native_search_set,
+            #[cfg(target_os = "macos")]
+            mac_native::mac_native_dock_set,
             #[cfg(feature = "games")]
             games::games_pokemon,
             #[cfg(feature = "games")]
