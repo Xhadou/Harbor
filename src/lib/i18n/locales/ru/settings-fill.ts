@@ -83,6 +83,26 @@ const settingsFill: Record<string, string> = {
     "Профили, использующие этот аккаунт Stremio, получают собственный список, отметки о просмотре и «Продолжить просмотр». Всё, что уже есть в аккаунте, остаётся у основного профиля. Приложения Stremio по-прежнему показывают всю библиотеку.",
   "Bring your sign-ins to your other devices":
     "Перенести входы на другие устройства",
+  "Active sessions":
+    "Активные сеансы",
+  "online":
+    "в сети",
+  "Device name":
+    "Название устройства",
+  "Sign out all newer sessions":
+    "Завершить все более новые сеансы",
+  "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
+    "Выходит из аккаунта на каждом устройстве, вошедшем после этого. Завершить чужой сеанс может только устройство, которое было здесь раньше.",
+  "No other devices are signed in.":
+    "Других устройств с входом нет.",
+  "Signed in before this device":
+    "Вошло раньше этого устройства",
+  "Automatically sign out old sessions":
+    "Автоматически завершать старые сеансы",
+  "If inactive for":
+    "Если неактивен",
+  "1 month":
+    "1 месяц",
   "Your recovery key":
     "Ваш ключ восстановления",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":

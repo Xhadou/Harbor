@@ -961,6 +961,26 @@ const catalog04: Record<string, string> = {
     "I profili che condividono questo account Stremio hanno ciascuno la propria watchlist, i propri segni di visto e il proprio «Continua a guardare». Tutto ciò che è già nell'account resta al profilo principale. Le app di Stremio continuano a mostrare l'intera libreria.",
   "Bring your sign-ins to your other devices":
     "Porta i tuoi accessi sugli altri dispositivi",
+  "Active sessions":
+    "Sessioni attive",
+  "online":
+    "online",
+  "Device name":
+    "Nome del dispositivo",
+  "Sign out all newer sessions":
+    "Disconnetti tutte le sessioni più recenti",
+  "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
+    "Disconnette ogni dispositivo che ha effettuato l'accesso dopo questo. Solo un dispositivo arrivato prima può disconnetterne un altro.",
+  "No other devices are signed in.":
+    "Nessun altro dispositivo ha effettuato l'accesso.",
+  "Signed in before this device":
+    "Accesso effettuato prima di questo dispositivo",
+  "Automatically sign out old sessions":
+    "Disconnetti automaticamente le sessioni vecchie",
+  "If inactive for":
+    "Se inattiva per",
+  "1 month":
+    "1 mese",
   "Your recovery key":
     "La tua chiave di recupero",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":

@@ -77,6 +77,26 @@ const settingsFill: Record<string, string> = {
     "Các hồ sơ dùng chung tài khoản Stremio này sẽ có danh sách xem, dấu đã xem và mục Xem tiếp riêng. Mọi thứ đã có trong tài khoản vẫn thuộc về hồ sơ chính. Ứng dụng Stremio vẫn hiển thị toàn bộ thư viện.",
   "Bring your sign-ins to your other devices":
     "Mang thông tin đăng nhập sang các thiết bị khác",
+  "Active sessions":
+    "Phiên đang hoạt động",
+  "online":
+    "trực tuyến",
+  "Device name":
+    "Tên thiết bị",
+  "Sign out all newer sessions":
+    "Đăng xuất mọi phiên mới hơn",
+  "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
+    "Đăng xuất mọi thiết bị đăng nhập sau thiết bị này. Chỉ thiết bị có mặt trước mới đăng xuất được thiết bị khác.",
+  "No other devices are signed in.":
+    "Không có thiết bị nào khác đang đăng nhập.",
+  "Signed in before this device":
+    "Đã đăng nhập trước thiết bị này",
+  "Automatically sign out old sessions":
+    "Tự động đăng xuất phiên cũ",
+  "If inactive for":
+    "Nếu không hoạt động trong",
+  "1 month":
+    "1 tháng",
   "Your recovery key":
     "Khóa khôi phục của bạn",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
