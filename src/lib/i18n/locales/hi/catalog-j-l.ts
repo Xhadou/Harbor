@@ -63,6 +63,14 @@ const catalogJL: Record<string, string> = {
   "Keep each profile's library separate": "हर प्रोफ़ाइल की लाइब्रेरी अलग रखें",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "इस Stremio खाते को साझा करने वाली प्रोफ़ाइलों को अपनी अलग वॉचलिस्ट, देखे गए निशान और कंटिन्यू वॉचिंग मिलते हैं। खाते में पहले से मौजूद सब कुछ मुख्य प्रोफ़ाइल के पास रहता है। Stremio के अपने ऐप अब भी पूरी लाइब्रेरी दिखाते हैं।",
+  "Bring your sign-ins to your other devices":
+    "अपने साइन-इन अपने दूसरे डिवाइस पर ले जाएँ",
+  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
+    "इस डिवाइस पर एक बार अपना Harbor पासवर्ड डालें। आपके Stremio साइन-इन और कुंजियाँ भेजे जाने से पहले उसी से लॉक की जाती हैं, इसलिए Harbor का सर्वर उन्हें पढ़ नहीं सकता।",
+  "Enter password":
+    "पासवर्ड डालें",
+  "Harbor password":
+    "Harbor पासवर्ड",
   "Keep Dolby Vision, HDR10, HLG. Drop SDR.": "Dolby Vision, HDR10, HLG रखें। SDR हटाएँ।",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
     "Harbor को एक क्लिक की दूरी पर रखें। पूरी तरह बंद करने के बजाय इसे सिस्टम ट्रे में भेजें और ट्रे मेन्यू से कंट्रोल करें। ये बदलाव ट्रे मेन्यू में भी तुरंत दिखाई देते हैं।",

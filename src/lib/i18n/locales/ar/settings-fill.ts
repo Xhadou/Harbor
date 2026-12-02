@@ -80,6 +80,14 @@ const settingsFill: Record<string, string> = {
   "Keep each profile's library separate": "إبقاء مكتبة كل ملف شخصي منفصلة",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "تحصل الملفات الشخصية التي تشارك حساب Stremio هذا على قائمة مشاهدة وعلامات مشاهدة و\"متابعة المشاهدة\" خاصة بكل منها. يبقى كل ما في الحساب حاليًا مع الملف الشخصي الرئيسي. تواصل تطبيقات Stremio نفسها عرض المكتبة كاملة.",
+  "Bring your sign-ins to your other devices":
+    "انقل تسجيلات دخولك إلى أجهزتك الأخرى",
+  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
+    "أدخل كلمة مرور Harbor مرة واحدة على هذا الجهاز. تُقفل تسجيلات دخولك إلى Stremio ومفاتيحك بها قبل مغادرتها، فلا يستطيع خادم Harbor قراءتها.",
+  "Enter password":
+    "أدخل كلمة المرور",
+  "Harbor password":
+    "كلمة مرور Harbor",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     'يعرض "متابعة المشاهدة" فقط للملف الشخصي النشط. يرى كل ملف شخصي تقدّمه الخاص فقط، لذا يبقى ما تشاهده مخفيًا عن الملفات الشخصية الأخرى التي تشارك حساب Stremio هذا.',
   "Show pages": "صفحات المسلسلات",

@@ -75,6 +75,14 @@ const settingsFill: Record<string, string> = {
   "Keep each profile's library separate": "プロフィールごとにライブラリを分ける",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "このStremioアカウントを共有するプロフィールは、それぞれ自分のウォッチリスト、視聴済みの印、「続きを見る」を持ちます。アカウントにすでにあるものはすべてメインのプロフィールに残ります。Stremio自体のアプリでは引き続きライブラリ全体が表示されます。",
+  "Bring your sign-ins to your other devices":
+    "サインイン情報をほかのデバイスに引き継ぐ",
+  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
+    "このデバイスでHarborのパスワードを一度入力してください。Stremioのサインイン情報やキーは送信前にそのパスワードでロックされるため、Harborのサーバーは読み取れません。",
+  "Enter password":
+    "パスワードを入力",
+  "Harbor password":
+    "Harborのパスワード",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     "「視聴を続ける」には、現在のプロフィールの項目だけを表示します。各プロフィールには自分の進捗だけが表示されるため、このStremioアカウントを共有するほかのプロフィールには視聴内容が表示されません。",
   "Show pages": "作品ページ",

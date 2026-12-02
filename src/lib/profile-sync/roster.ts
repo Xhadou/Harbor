@@ -55,7 +55,12 @@ export function isBootstrapProfile(p: LocalProfileLike): boolean {
   return p.bootstrap === true;
 }
 
-export function toWire(local: LocalProfileLike, syncId: string, updatedAt: number): WireProfile {
+export function toWire(
+  local: LocalProfileLike,
+  syncId: string,
+  updatedAt: number,
+  syncIdOf: (localId: string) => string | undefined = () => undefined,
+): WireProfile {
   return {
     syncId,
     name: local.name,
@@ -66,6 +71,7 @@ export function toWire(local: LocalProfileLike, syncId: string, updatedAt: numbe
     hideContent: local.hideContent ?? null,
     lockedTabs: local.lockedTabs ?? null,
     settingsLinked: local.settingsLinked !== false,
+    shareStremioWith: local.shareStremioWith ? (syncIdOf(local.shareStremioWith) ?? null) : null,
     createdAt: local.createdAt,
     updatedAt,
     deletedAt: null,
@@ -102,6 +108,8 @@ export function fromWire(
     hideContent: wire.hideContent ?? null,
     lockedTabs: wire.lockedTabs ?? null,
     settingsLinked: wire.settingsLinked !== false,
+    // Still a syncId here; planRoster turns it into a local id once every profile has one.
+    ...(wire.shareStremioWith !== undefined && { shareStremioWith: wire.shareStremioWith }),
     createdAt: wire.createdAt,
     bootstrap: false,
     passwordHash: existing?.passwordHash ?? null,
@@ -127,6 +135,9 @@ export function parseRoster(value: unknown): WireProfile[] {
       hideContent: w.hideContent ?? null,
       lockedTabs: w.lockedTabs ?? null,
       settingsLinked: w.settingsLinked !== false,
+      ...("shareStremioWith" in w && {
+        shareStremioWith: typeof w.shareStremioWith === "string" ? w.shareStremioWith : null,
+      }),
       createdAt: typeof w.createdAt === "number" ? w.createdAt : 0,
       updatedAt: typeof w.updatedAt === "number" ? w.updatedAt : 0,
       deletedAt: typeof w.deletedAt === "number" ? w.deletedAt : null,
@@ -152,6 +163,7 @@ function sameWire(a: WireProfile, b: WireProfile): boolean {
     a.color === b.color &&
     a.isPrimary === b.isPrimary &&
     a.settingsLinked === b.settingsLinked &&
+    (a.shareStremioWith ?? null) === (b.shareStremioWith ?? null) &&
     a.createdAt === b.createdAt &&
     a.deletedAt === b.deletedAt &&
     JSON.stringify(a.kid) === JSON.stringify(b.kid) &&
@@ -180,7 +192,7 @@ export function buildRosterValue(
   for (const p of locals) {
     const syncId = syncIdByLocalId[p.id];
     if (!syncId) continue;
-    const wire = toWire(p, syncId, now);
+    const wire = toWire(p, syncId, now, (id) => syncIdByLocalId[id]);
     const before = prev.get(syncId);
     live.push(before && sameWire(before, wire) ? { ...wire, updatedAt: before.updatedAt } : wire);
   }
@@ -232,10 +244,13 @@ export function planRoster(input: PlanInput): RosterPlan {
 
   const replaceWith: LocalProfileLike[] = [];
   const syncIdByLocalId: Record<string, string> = {};
+  const adopted: LocalProfileLike[] = [];
   for (const wire of live) {
     const existing = localBySyncId.get(wire.syncId);
     const localId = existing ? existing.id : newLocalId();
-    replaceWith.push(fromWire(wire, localId, existing));
+    const profile = fromWire(wire, localId, existing);
+    replaceWith.push(profile);
+    adopted.push(profile);
     syncIdByLocalId[localId] = wire.syncId;
   }
 
@@ -270,6 +285,15 @@ export function planRoster(input: PlanInput): RosterPlan {
     // disagree about which profile owns the shared Stremio session.
     replaceWith.push({ ...p, isPrimary: false });
     push.push(p);
+  }
+
+  // Who shares whose Stremio login arrived as syncIds; on this device it is local ids.
+  const localIdBySyncId = new Map(Object.entries(syncIdByLocalId).map(([l, s]) => [s, l]));
+  for (const p of adopted) {
+    if (p.shareStremioWith === undefined) continue;
+    p.shareStremioWith = p.shareStremioWith
+      ? (localIdBySyncId.get(p.shareStremioWith) ?? null)
+      : null;
   }
 
   return {

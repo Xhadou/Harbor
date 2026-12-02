@@ -498,6 +498,14 @@ const catalog05: Record<string, string> = {
   "Keep each profile's library separate": "프로필마다 라이브러리 분리하기",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "이 Stremio 계정을 함께 쓰는 프로필은 각자 자신의 찜 목록, 시청 표시, 이어 보기를 갖습니다. 계정에 이미 있는 항목은 모두 기본 프로필에 남습니다. Stremio 자체 앱에서는 계속 전체 라이브러리가 표시됩니다.",
+  "Bring your sign-ins to your other devices":
+    "로그인 정보를 다른 기기로 가져가기",
+  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
+    "이 기기에서 Harbor 비밀번호를 한 번 입력하세요. Stremio 로그인 정보와 키는 전송 전에 이 비밀번호로 잠기므로 Harbor 서버는 읽을 수 없습니다.",
+  "Enter password":
+    "비밀번호 입력",
+  "Harbor password":
+    "Harbor 비밀번호",
   "Keep Dolby Vision, HDR10, HLG. Drop SDR.":
     "Dolby Vision, HDR10, HLG는 유지하고 SDR은 제외합니다.",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":

@@ -17,6 +17,7 @@ export const PROFILE_SECTIONS = [
   "theme",
   "playerlayout",
   "library",
+  "vault",
 ] as const;
 
 export const ACCOUNT_SECTIONS = ["profiles", "watchedby"] as const;
@@ -114,6 +115,11 @@ export type WireProfile = {
   hideContent: unknown;
   lockedTabs: unknown;
   settingsLinked: boolean;
+  /**
+   * The syncId of the profile whose Stremio login this one uses. Absent on docs written
+   * before it existed, which leaves the local choice alone.
+   */
+  shareStremioWith?: string | null;
   createdAt: number;
   updatedAt: number;
   deletedAt: number | null;
@@ -131,6 +137,8 @@ export type LocalProfileLike = {
   hideContent: unknown;
   lockedTabs: unknown;
   settingsLinked?: boolean;
+  /** A local profile id here; the wire carries the matching syncId. */
+  shareStremioWith?: string | null;
   createdAt: number;
   bootstrap?: boolean;
   /**
