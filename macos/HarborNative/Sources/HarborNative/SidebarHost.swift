@@ -28,6 +28,8 @@ final class SidebarHost: NSObject {
     private var mount: GlassMount!
     private weak var window: NSWindow?
     private var leading: NSLayoutConstraint?
+    private var top: NSLayoutConstraint?
+    private var barInset: CGFloat = 0
     /// Counts the changes of state, so a slide that was overtaken does not finish the old one.
     private var slideCount = 0
     private let onToggle: () -> Void
@@ -106,13 +108,29 @@ final class SidebarHost: NSObject {
             let leading = glass.leadingAnchor.constraint(
                 equalTo: content.leadingAnchor, constant: Self.margin)
             self?.leading = leading
+            let top = glass.topAnchor.constraint(
+                equalTo: content.topAnchor, constant: Self.margin + (self?.barInset ?? 0))
+            self?.top = top
             return [
-                glass.topAnchor.constraint(equalTo: content.topAnchor, constant: Self.margin),
+                top,
                 leading,
                 glass.bottomAnchor.constraint(
                     equalTo: content.bottomAnchor, constant: -Self.margin),
                 glass.widthAnchor.constraint(equalToConstant: Self.width),
             ]
+        }
+    }
+
+    /// In full screen the title bar slides in over the top of the window; the pane moves
+    /// down out from under it (see `FullScreenBar`), on the bar's own timing.
+    func setFullScreenBar(_ height: CGFloat) {
+        guard height != barInset else { return }
+        barInset = height
+        guard let top else { return }
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = FullScreenBar.slideDuration
+            context.allowsImplicitAnimation = true
+            top.animator().constant = Self.margin + height
         }
     }
 
