@@ -11,6 +11,7 @@ import { useView, type View } from "@/lib/view";
 import { nativeChromeCoverStore } from "./native-chrome-cover";
 import { onNativeEvent, pushNativeJson } from "./native-events";
 import { expectSidebar } from "./native-layout";
+import { noteNativeOrigin } from "./native-origin";
 import { useGatedNavigation, useSidebarToggle } from "./native-navigation";
 import { setNativeSearchParts } from "./native-search-state";
 import { useSidebarAvatarImage } from "./sidebar-avatar";
@@ -110,8 +111,9 @@ export function NativeSidebarBridge({
 
   useEffect(() => {
     const stops = [
-      onNativeEvent("sidebar-select", ({ id }) => {
+      onNativeEvent("sidebar-select", ({ id, from }) => {
         const now = latest.current;
+        if (from) noteNativeOrigin(from);
         // Search results sit beside the sidebar, not over it; leaving the
         // page has to take them down.
         now.setSearchOpen(false);

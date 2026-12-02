@@ -119,6 +119,15 @@ export function watchOpeningPresses(): void {
   );
 }
 
+/**
+ * Notes a press the document never saw: a native control (the sidebar's Settings
+ * gear), drawn by the page as `picture`, an element standing where the control is.
+ */
+export function noteOpeningPress(picture: HTMLElement): void {
+  if (!isMacDesktop()) return;
+  pressed = { picture, again: null, at: performance.now() };
+}
+
 function mark(el: HTMLElement): void {
   unmark();
   el.style.setProperty("view-transition-name", NAME);

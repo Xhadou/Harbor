@@ -42,6 +42,36 @@ export function heroTextZoom(scale = 1): number {
   return Math.round((1 / heroZoom(scale)) * 10000) / 10000;
 }
 
+/**
+ * CSS for a box drawn where a control in the sidebar is (`rect` in window points).
+ * It is placed against the sidebar's inset, so it moves with the pane and is out
+ * of the window while the pane is away.
+ */
+export function sidebarControlBox(
+  rect: { left: number; bottom: number; width: number; height: number },
+  sidebarWidth: number,
+  scale = 1,
+): { left: string; bottom: string; width: string; height: string } {
+  const zoom = scale > 0 ? scale : 1;
+  const css = (points: number) => Math.round((points / zoom) * 100) / 100;
+  return {
+    left: `calc(var(--mac-sidebar-inset) - ${css(sidebarWidth + SIDEBAR_GUTTER - rect.left)}px)`,
+    bottom: `${css(rect.bottom)}px`,
+    width: `${css(rect.width)}px`,
+    height: `${css(rect.height)}px`,
+  };
+}
+
+/** Where a control in the sidebar is, as CSS for the page as it is laid out now. */
+export function currentSidebarControlBox(rect: {
+  left: number;
+  bottom: number;
+  width: number;
+  height: number;
+}): ReturnType<typeof sidebarControlBox> {
+  return sidebarControlBox(rect, shownSidebarWidth, interfaceScale);
+}
+
 let lastLayout: NativeLayout | null = null;
 let interfaceScale = 1;
 /** Points of the full screen title bar currently slid in over the page. */

@@ -72,6 +72,16 @@ struct EmptyPayload: Codable, Equatable, Sendable {}
 
 struct SidebarSelectPayload: Codable, Equatable, Sendable {
     var id: String
+    /// Where the pressed control is, for a page that opens out of it (the Settings gear).
+    var from: OriginRect? = nil
+}
+
+/// A control's place in the window, in points from the window's left and bottom edges.
+struct OriginRect: Codable, Equatable, Sendable {
+    var left: Double
+    var bottom: Double
+    var width: Double
+    var height: Double
 }
 
 struct SearchTextPayload: Codable, Equatable, Sendable {
