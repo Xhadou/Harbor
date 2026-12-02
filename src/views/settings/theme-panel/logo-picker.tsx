@@ -383,23 +383,27 @@ export function LogoPicker() {
   const t = useT();
   return (
     <div className="flex flex-col gap-5">
-      <div className="harbor-settings-group">
-        <LogoSlot
-          label={t("App logo")}
-          hint={t("Square mark in the sidebar. Transparent PNG or SVG works best.")}
-          value={settings.customLogoMark}
-          square
-          maxDim={256}
-          onChange={(v) => update({ customLogoMark: v })}
-        />
-        <LogoSlot
-          label={t("Wordmark")}
-          hint={t("Wide logo shown beside the mark when the sidebar is expanded.")}
-          value={settings.customLogoWordmark}
-          maxDim={512}
-          onChange={(v) => update({ customLogoWordmark: v })}
-        />
-      </div>
+      {/* The logo and wordmark sit in Harbor's own sidebar; a Mac's is the native one, which
+          draws neither. */}
+      {!isMacDesktop() && (
+        <div className="harbor-settings-group">
+          <LogoSlot
+            label={t("App logo")}
+            hint={t("Square mark in the sidebar. Transparent PNG or SVG works best.")}
+            value={settings.customLogoMark}
+            square
+            maxDim={256}
+            onChange={(v) => update({ customLogoMark: v })}
+          />
+          <LogoSlot
+            label={t("Wordmark")}
+            hint={t("Wide logo shown beside the mark when the sidebar is expanded.")}
+            value={settings.customLogoWordmark}
+            maxDim={512}
+            onChange={(v) => update({ customLogoWordmark: v })}
+          />
+        </div>
+      )}
       <AppIconPicker />
     </div>
   );
