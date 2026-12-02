@@ -20,6 +20,9 @@ final class ChromeButtons: NSObject {
     private var toggleMount: GlassMount!
     private var backLeadingConstraint: NSLayoutConstraint?
     private var backLeadingValue: CGFloat = 0
+    /// The two buttons' top constraints; a remount replaces its button's.
+    private var tops: [ObjectIdentifier: NSLayoutConstraint] = [:]
+    private var barInset: CGFloat = 0
     private var chromeVisible = true
     private var canGoBack = false
     private var sidebarShown = false
@@ -38,8 +41,11 @@ final class ChromeButtons: NSObject {
         toggle.button.action = #selector(toggleSidebar(_:))
 
         func square(_ view: NSView, _ content: NSView) -> [NSLayoutConstraint] {
-            [
-                view.topAnchor.constraint(equalTo: content.topAnchor, constant: Self.top),
+            let top = view.topAnchor.constraint(
+                equalTo: content.topAnchor, constant: Self.top + barInset)
+            tops[ObjectIdentifier(view)] = top
+            return [
+                top,
                 view.widthAnchor.constraint(equalToConstant: Self.size),
                 view.heightAnchor.constraint(equalToConstant: Self.size),
             ]
@@ -57,6 +63,17 @@ final class ChromeButtons: NSObject {
             return square(view, content) + [leading]
         }
         refresh()
+    }
+
+    /// Moves both buttons down out from under the full screen title bar while it shows.
+    func setFullScreenBar(_ height: CGFloat) {
+        guard height != barInset else { return }
+        barInset = height
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = FullScreenBar.slideDuration
+            context.allowsImplicitAnimation = true
+            for top in tops.values { top.animator().constant = Self.top + height }
+        }
     }
 
     func apply(_ payload: ToolbarPayload) {

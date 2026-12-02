@@ -91,6 +91,12 @@ struct FullScreenPayload: Codable, Equatable, Sendable {
     var settled: Bool
 }
 
+/// Height of the title bar AppKit has slid in over the top of a full screen window, in
+/// points; 0 while it is hidden and whenever the window is not full screen.
+struct FullScreenBarPayload: Codable, Equatable, Sendable {
+    var height: Double
+}
+
 /// How much of the window the native chrome covers, in points.
 struct LayoutPayload: Codable, Equatable, Sendable {
     var titlebarInset: Double

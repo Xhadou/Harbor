@@ -44,6 +44,8 @@ export function heroTextZoom(scale = 1): number {
 
 let lastLayout: NativeLayout | null = null;
 let interfaceScale = 1;
+/** Points of the full screen title bar currently slid in over the page. */
+let fullScreenBar = 0;
 /** The sidebar's width as last reported while it was showing. */
 let shownSidebarWidth = 0;
 /** Whether the view in front has a sidebar, as the page last said. */
@@ -87,6 +89,10 @@ function write(): void {
   document.documentElement.style.setProperty(
     "--mac-hero-text-zoom",
     String(heroTextZoom(interfaceScale)),
+  );
+  document.documentElement.style.setProperty(
+    "--mac-fullscreen-bar",
+    `${Math.round((fullScreenBar / (interfaceScale > 0 ? interfaceScale : 1)) * 100) / 100}px`,
   );
   if (!lastLayout) return;
   const insets = layoutInsets(lastLayout, interfaceScale);
@@ -164,6 +170,18 @@ export function expectSidebar(wanted: boolean, collapsed: boolean): void {
     sidebarWidth: shown ? shownSidebarWidth : 0,
   };
   writeAndSettle();
+}
+
+/**
+ * In full screen AppKit slides the title bar, traffic lights included, in over the top of
+ * the page when the pointer reaches the top edge. Controls along the top move down by
+ * its height while it is there (`--mac-fullscreen-bar`) instead of sitting under it.
+ */
+export function applyFullScreenBar(height: number): void {
+  const next = Number.isFinite(height) && height > 0 ? height : 0;
+  if (next === fullScreenBar) return;
+  fullScreenBar = next;
+  write();
 }
 
 /** Call whenever Harbor's interface scale setting changes. */
