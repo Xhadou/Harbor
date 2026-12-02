@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { LogIn } from "lucide-react";
 import stremioWordmark from "@/assets/stremio-wordmark.png";
 import nuvioLogo from "@/assets/nuvio.png";
@@ -13,6 +13,7 @@ import { isLibraryItemWatched } from "@/lib/trakt/library-key";
 import type { ContinueDismiss } from "@/lib/continue-card-actions";
 import { QueueContinueCard } from "@/components/queue-basket/queue-continue-card";
 import { useQueueResumeItem } from "@/lib/queue";
+import { useLeavingList } from "@/lib/use-leaving-list";
 
 type Props = {
   signedIn: boolean;
@@ -29,6 +30,9 @@ export function CWSection({ signedIn, isNuvio, items, watchedSet, onDismiss, loa
   const showQueueCard = queueResumeItem !== null;
   const headKey = showQueueCard ? "queue" : (items[0]?._id ?? "");
   const [showAuth, setShowAuth] = useState(false);
+  // A title that leaves the row (dismissed, marked watched) fades out and the rest close up.
+  const rowRef = useRef<HTMLDivElement>(null);
+  const entries = useLeavingList(items, (item) => item._id, rowRef);
 
   const signInButton = signedIn ? null : (
     <button
@@ -70,7 +74,7 @@ export function CWSection({ signedIn, isNuvio, items, watchedSet, onDismiss, loa
 
   if (items.length > 0 || showQueueCard) {
     return (
-      <div className="transition-opacity duration-300">
+      <div ref={rowRef} className="transition-opacity duration-300">
         <Row
           key="home:cw"
           title={t("Continue Watching")}
@@ -84,12 +88,13 @@ export function CWSection({ signedIn, isNuvio, items, watchedSet, onDismiss, loa
         >
           {[
             ...(showQueueCard ? [<QueueContinueCard key="continue-queue" />] : []),
-            ...items.map((item) => (
+            ...entries.map(({ key, item, leaving }) => (
               <ContinueCard
-                key={item._id}
+                key={key}
                 item={item}
                 watched={watchedSet ? isLibraryItemWatched(item, watchedSet) : false}
                 onDismiss={onDismiss}
+                leaving={leaving}
               />
             )),
           ]}
