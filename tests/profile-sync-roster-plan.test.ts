@@ -117,3 +117,34 @@ test("an empty account is seeded from this device", () => {
   });
   assert.equal(plan.kind, "seed");
 });
+
+test("who shares whose Stremio login crosses devices as syncIds and lands as local ids", () => {
+  const { buildRosterValue } = loadRoster();
+  const sent = buildRosterValue(
+    [local("mum", { isPrimary: true }), local("kid", { shareStremioWith: "mum" })],
+    { mum: "s-mum", kid: "s-kid" },
+    [],
+  );
+  assert.equal(sent.profiles.find((p) => p.syncId === "s-kid")?.shareStremioWith, "s-mum");
+
+  const plan = planRoster({ local: [], server: sent.profiles, firstPull: true, mapping: {} });
+  assert.equal(plan.kind, "adopt");
+  if (plan.kind !== "adopt") return;
+  const localOf = (sid: string) =>
+    Object.entries(plan.apply.syncIdByLocalId).find(([, s]) => s === sid)?.[0];
+  const kid = plan.apply.replaceWith.find((p) => p.id === localOf("s-kid"));
+  assert.equal(kid?.shareStremioWith, localOf("s-mum"));
+});
+
+test("a roster written before sharing travelled leaves the local choice alone", () => {
+  const old = wire("s-kid");
+  delete (old as Partial<WireProfile>).shareStremioWith;
+  const plan = planRoster({
+    local: [local("kid", { shareStremioWith: "mum" })],
+    server: [old],
+    firstPull: false,
+    mapping: { kid: "s-kid" },
+  });
+  if (plan.kind !== "adopt") return assert.fail("expected adopt");
+  assert.equal(plan.apply.replaceWith[0].shareStremioWith, undefined);
+});

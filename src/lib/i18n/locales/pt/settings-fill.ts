@@ -82,6 +82,14 @@ const settingsFill: Record<string, string> = {
   "Keep each profile's library separate": "Manter a biblioteca de cada perfil separada",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "Os perfis que partilham esta conta Stremio têm cada um a sua própria lista, marcas de visto e «Continuar a ver». Tudo o que já está na conta fica com o perfil principal. As apps do próprio Stremio continuam a mostrar a biblioteca inteira.",
+  "Bring your sign-ins to your other devices":
+    "Levar os seus inícios de sessão para os outros dispositivos",
+  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
+    "Introduza a sua palavra-passe do Harbor uma vez neste dispositivo. As suas sessões do Stremio e as suas chaves são trancadas com ela antes de saírem, por isso o servidor do Harbor não as consegue ler.",
+  "Enter password":
+    "Introduzir palavra-passe",
+  "Harbor password":
+    "Palavra-passe do Harbor",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     "Mostra o Continuar Assistindo apenas para o perfil ativo. Cada perfil vê somente o próprio progresso, então o que você assiste fica oculto dos outros perfis que compartilham esta conta Stremio.",
   "Show pages": "Páginas de séries",

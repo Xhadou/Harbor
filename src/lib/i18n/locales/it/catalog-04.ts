@@ -959,6 +959,14 @@ const catalog04: Record<string, string> = {
   "Keep each profile's library separate": "Mantieni separata la libreria di ogni profilo",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "I profili che condividono questo account Stremio hanno ciascuno la propria watchlist, i propri segni di visto e il proprio «Continua a guardare». Tutto ciò che è già nell'account resta al profilo principale. Le app di Stremio continuano a mostrare l'intera libreria.",
+  "Bring your sign-ins to your other devices":
+    "Porta i tuoi accessi sugli altri dispositivi",
+  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
+    "Inserisci la password di Harbor una volta su questo dispositivo. I tuoi accessi a Stremio e le tue chiavi vengono bloccati con essa prima di partire, quindi il server di Harbor non può leggerli.",
+  "Enter password":
+    "Inserisci la password",
+  "Harbor password":
+    "Password di Harbor",
   "Keep Dolby Vision, HDR10, HLG. Drop SDR.": "Mantieni Dolby Vision, HDR10 e HLG. Escludi SDR.",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
     "Tieni Harbor a portata di clic. Quando lo chiudi, riducilo nell'area di notifica invece di uscire e controllalo dal relativo menu. Anche queste impostazioni vengono aggiornate in tempo reale nel menu dell'area di notifica.",
