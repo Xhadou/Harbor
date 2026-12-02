@@ -19,7 +19,14 @@ export function PickerTab() {
           "Condensed shows a top pick, quality tiles, and a drawer. Stremio is a flat list grouped by addon, no scoring.",
         )}
       >
-        <div className="grid items-center gap-6 min-[900px]:grid-cols-[minmax(0,1fr)_340px]">
+        {/* The second column held the preview, which a Mac does not show. */}
+        <div
+          className={
+            isMacDesktop()
+              ? undefined
+              : "grid items-center gap-6 min-[900px]:grid-cols-[minmax(0,1fr)_340px]"
+          }
+        >
           <PickerLayoutPicker
             value={settings.pickerLayout}
             onChange={(v) => update({ pickerLayout: v })}
