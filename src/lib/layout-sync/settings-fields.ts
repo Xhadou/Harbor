@@ -1,0 +1,180 @@
+import { SECRET_SETTING_FIELDS } from "@/lib/settings/secret-fields";
+
+/**
+ * Settings that belong to one machine: its hardware, its paths, its window. A Harbor
+ * sign-in on another device must not carry them, or a Mac's GPU settings land on a TV.
+ */
+export const DEVICE_SETTING_FIELDS = [
+  "uiScale",
+  "serveWebUi",
+  "remoteControlEnabled",
+  "controllerSupportEnabled",
+  "controllerBackgroundInput",
+  "controllerDeadzone",
+  "controllerCursorSpeed",
+  "controllerCursor",
+  "controllerCursorImage",
+  "controllerCursorSize",
+  "controllerCursorEnabled",
+  "controllerCursorHideMs",
+  "controllerKeyboardSize",
+  "controllerRepeatMs",
+  "controllerInitialDelayMs",
+  "keepFullscreenOnExit",
+  "fullscreenRestorePosition",
+  "fullscreenMode",
+  "playerEngine",
+  "playerExternalMpv",
+  "playerExternalMpvPath",
+  "playerExternalMpvArgs",
+  "pipBehavior",
+  "playerHdrToSdr",
+  "playerRtxHdr",
+  "playerRtxVsr",
+  "playerMacEdr",
+  "playerDisplayPanel",
+  "playerMotionInterp",
+  "playerAnime4k",
+  "playerAnime4kAnimeOnly",
+  "playerAnime4kIndicator",
+  "playerAnime4kShaders",
+  "playerAnime4kMode",
+  "playerAnime4kTier",
+  "playerAnime4kFolder",
+  "playerAnime4kOverride",
+  "playerShaders",
+  "playerMpvEmbed",
+  "playerSeparateDisplay",
+  "playerSeparateCoverTaskbar",
+  "playerD3d11Flip",
+  "playerHdrOpaqueWindow",
+  "playerHdrStage",
+  "mpvExtraOptions",
+  "mpvQuality",
+  "mpvHwdec",
+  "mpvRenderer",
+  "uiGraphicsBackend",
+  "mpvForceYuv420p",
+  "mpvBufferBoost",
+  "mpvBufferSize",
+  "mpvTweaks",
+  "playerSvp",
+  "svpVpyPath",
+  "svpScope",
+  "svpTargetFps",
+  "audioDevice",
+  "bandwidthMbps",
+  "mangaUpscaleEnabled",
+  "mangaUpscaleQuality",
+  "mangaUpscaleAutoDownload",
+  "stremioServerTranscode",
+  "directTorrentStream",
+  "torrentsDisabled",
+  "torrentFullDownload",
+  "keepStreamDownloadsInBackground",
+  "deferTorrentEngine",
+  "p2pAutoConsent",
+  "streamCacheRetentionHours",
+  "streamCacheMaxGb",
+  "deleteWatchedDownloads",
+  "streamCacheDir",
+  "playbackCacheDir",
+  "remoteStreamServerUrl",
+  "remoteStreamServerStrict",
+  "castAlwaysTranscode",
+  "downloadDir",
+  "downloadCreateFolders",
+  "ebookDownloadDir",
+  "ebookDownloadCreateFolders",
+  "localPlaybackMode",
+  "localMinFileSizeMb",
+  "localAutoScan",
+  "localScanMode",
+  "preferredMediaServerId",
+  "customFonts",
+  "customAppIcon",
+  "musicArtworkAppIcon",
+  "closeToTray",
+  "trayAlwaysOnTop",
+  "pauseMinimized",
+  "pauseUnfocused",
+  "useNativeTitleBar",
+  "hybridTitleBar",
+  "dragAnywhere",
+  "sidebarCollapsed",
+  "tvNavigation",
+  "playerTvNavigation",
+  "bigPictureAutoStart",
+  "bigPictureDisplay",
+  "bigPictureOverscan",
+  "betaUpdates",
+  // Local profile ids: minted per device, meaningless on another one.
+  "defaultProfileId",
+  "nuvioDefaultProfileId",
+  "secondaryPrivileges",
+  "nuvioSecondaryPrivileges",
+] as const;
+
+/**
+ * Settings that run code, reach out with credentials or carry addresses with passwords in
+ * them. They travel sealed with the account password (profile-sync vault) so the server
+ * can neither read nor change them; in clear, whoever controls it could run script on
+ * every device signed in to the account.
+ */
+export const SEALED_SETTING_FIELDS = [
+  ...SECRET_SETTING_FIELDS.filter(
+    // Rotating OAuth tokens: two devices holding one copy sign each other out.
+    (f) => f !== "traktAccessToken" && f !== "traktRefreshToken",
+  ),
+  "customJs",
+  "customHtml",
+  "webhooks",
+  "webhookRules",
+  "iptvPlaylists",
+  "togetherRelayUrl",
+  "togetherCfAccountId",
+] as const;
+
+/** Synced through their own sections (layout-sync/sections.ts SETTINGS_SECTIONS). */
+const OWN_SECTION_FIELDS = ["homeRows", "animeRows", "navCustomization", "streaming"];
+
+const NOT_PLAIN = new Set<string>([
+  ...DEVICE_SETTING_FIELDS,
+  ...SECRET_SETTING_FIELDS,
+  ...SEALED_SETTING_FIELDS,
+  ...OWN_SECTION_FIELDS,
+  // Belong to the Trakt sign-in, which stays per device.
+  "traktExpiresAt",
+  "traktUsername",
+]);
+
+/** Whether a settings field travels in the readable `settings` section. */
+export function isPlainSyncedSetting(field: string): boolean {
+  return !NOT_PLAIN.has(field);
+}
+
+/**
+ * Keeps only fields this build knows, of the type it expects. A newer device may send
+ * fields this one has never heard of, and a damaged doc must not put a string where the
+ * app expects an array.
+ */
+export function pickKnownSettings(
+  value: unknown,
+  defaults: Record<string, unknown>,
+  allow: (field: string) => boolean,
+): Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const out: Record<string, unknown> = {};
+  for (const [field, v] of Object.entries(value as Record<string, unknown>)) {
+    if (!Object.hasOwn(defaults, field) || !allow(field)) continue;
+    const d = defaults[field];
+    if (d === null || v === null) {
+      out[field] = v;
+      continue;
+    }
+    if (Array.isArray(d) !== Array.isArray(v)) continue;
+    if (typeof d !== typeof v) continue;
+    out[field] = v;
+  }
+  return out;
+}
