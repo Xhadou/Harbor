@@ -16,6 +16,7 @@ import { Section, Segmented, ToggleRow } from "../shared";
 import { ROW_ACTION, SettingGroup, SettingRow, Nested } from "../kit";
 import { EpisodeOrderSetting } from "../episode-order-setting";
 import { SportsApiSetting } from "../sports-api-setting";
+import { SportsAccessRow } from "../sports-access-row";
 import { GameMetadataSetting } from "../game-metadata-setting";
 import { useProviderKeys, type ProviderKeysArgs } from "./provider-keys";
 import { MetadataSourceConfig } from "./metadata-source-config";
@@ -67,8 +68,10 @@ export function ProvidersTab(props: ProviderKeysArgs) {
         </SettingGroup>
       </Section>
 
-      {/* The Mac has no Sports section. */}
-      {!isMacDesktop() && <SportsApiSetting />}
+      {/* General, which holds Sports' switch elsewhere, is not a Mac page: there the switch
+          sits with the Sports key. */}
+      {isMacDesktop() && <SportsAccessRow />}
+      <SportsApiSetting />
       <GameMetadataSetting />
 
       <Section title={t("Titles and descriptions")}>
