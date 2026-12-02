@@ -77,12 +77,44 @@ const settingsFill: Record<string, string> = {
     "Các hồ sơ dùng chung tài khoản Stremio này sẽ có danh sách xem, dấu đã xem và mục Xem tiếp riêng. Mọi thứ đã có trong tài khoản vẫn thuộc về hồ sơ chính. Ứng dụng Stremio vẫn hiển thị toàn bộ thư viện.",
   "Bring your sign-ins to your other devices":
     "Mang thông tin đăng nhập sang các thiết bị khác",
-  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
-    "Nhập mật khẩu Harbor một lần trên thiết bị này. Thông tin đăng nhập Stremio và các khóa của bạn được khóa bằng mật khẩu đó trước khi gửi đi, nên máy chủ của Harbor không thể đọc được.",
-  "Enter password":
-    "Nhập mật khẩu",
-  "Harbor password":
-    "Mật khẩu Harbor",
+  "Your recovery key":
+    "Khóa khôi phục của bạn",
+  "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
+    "Lưu nó vào trình quản lý mật khẩu hoặc ghi lại. Harbor không thể hiển thị lại, và đây là cách quay lại nếu không có thiết bị nào của bạn bên cạnh.",
+  "I've saved it":
+    "Tôi đã lưu",
+  "Approve from another device":
+    "Phê duyệt từ thiết bị khác",
+  "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
+    "Trên thiết bị có thông tin đăng nhập của bạn, mở Cài đặt › Tài khoản Harbor › Thêm thiết bị và nhập mã này:",
+  "Waiting for your other device…":
+    "Đang chờ thiết bị kia của bạn…",
+  "That recovery key didn't work.":
+    "Khóa khôi phục đó không dùng được.",
+  "No device is asking with that code yet. Check it and try again.":
+    "Chưa có thiết bị nào yêu cầu bằng mã đó. Hãy kiểm tra và thử lại.",
+  "Use recovery key":
+    "Dùng khóa khôi phục",
+  "Add a device":
+    "Thêm thiết bị",
+  "Type the code the new device shows.":
+    "Nhập mã mà thiết bị mới đang hiển thị.",
+  "Code":
+    "Mã",
+  "Sent. The other device finishes on its own.":
+    "Đã gửi. Thiết bị kia sẽ tự hoàn tất.",
+  "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
+    "Harbor khóa thông tin đăng nhập Stremio và các khóa của bạn bằng một khóa chỉ các thiết bị của bạn có, nên máy chủ của Harbor không đọc được.",
+  "This device needs your key":
+    "Thiết bị này cần khóa của bạn",
+  "Approve it from a device that already has your sign-ins, or use your recovery key.":
+    "Phê duyệt từ một thiết bị đã có thông tin đăng nhập của bạn, hoặc dùng khóa khôi phục.",
+  "New recovery key":
+    "Khóa khôi phục mới",
+  "Copy":
+    "Sao chép",
+  "Done":
+    "Xong",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     "Chỉ hiển thị Tiếp tục xem cho hồ sơ đang hoạt động. Mỗi hồ sơ chỉ thấy tiến độ riêng, nên nội dung bạn xem sẽ được ẩn khỏi các hồ sơ khác dùng chung tài khoản Stremio này.",
   "Show pages": "Trang phim",

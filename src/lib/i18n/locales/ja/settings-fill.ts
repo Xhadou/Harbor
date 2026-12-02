@@ -77,12 +77,44 @@ const settingsFill: Record<string, string> = {
     "このStremioアカウントを共有するプロフィールは、それぞれ自分のウォッチリスト、視聴済みの印、「続きを見る」を持ちます。アカウントにすでにあるものはすべてメインのプロフィールに残ります。Stremio自体のアプリでは引き続きライブラリ全体が表示されます。",
   "Bring your sign-ins to your other devices":
     "サインイン情報をほかのデバイスに引き継ぐ",
-  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
-    "このデバイスでHarborのパスワードを一度入力してください。Stremioのサインイン情報やキーは送信前にそのパスワードでロックされるため、Harborのサーバーは読み取れません。",
-  "Enter password":
-    "パスワードを入力",
-  "Harbor password":
-    "Harborのパスワード",
+  "Your recovery key":
+    "リカバリーキー",
+  "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
+    "パスワードマネージャーに保存するか書き留めてください。Harborは再表示できません。手元にデバイスが一台もないときに戻るための手段です。",
+  "I've saved it":
+    "保存しました",
+  "Approve from another device":
+    "別のデバイスで承認",
+  "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
+    "サインイン済みのデバイスで、設定 › Harborアカウント › デバイスを追加 を開き、このコードを入力してください:",
+  "Waiting for your other device…":
+    "もう一方のデバイスを待っています…",
+  "That recovery key didn't work.":
+    "そのリカバリーキーは使えませんでした。",
+  "No device is asking with that code yet. Check it and try again.":
+    "そのコードでリクエストしているデバイスはまだありません。確認してもう一度お試しください。",
+  "Use recovery key":
+    "リカバリーキーを使う",
+  "Add a device":
+    "デバイスを追加",
+  "Type the code the new device shows.":
+    "新しいデバイスに表示されたコードを入力してください。",
+  "Code":
+    "コード",
+  "Sent. The other device finishes on its own.":
+    "送信しました。もう一方のデバイスで自動的に完了します。",
+  "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
+    "HarborはStremioのサインイン情報とキーを、あなたのデバイスだけが持つキーでロックします。Harborのサーバーは読み取れません。",
+  "This device needs your key":
+    "このデバイスにはキーが必要です",
+  "Approve it from a device that already has your sign-ins, or use your recovery key.":
+    "サインイン済みのデバイスで承認するか、リカバリーキーを使ってください。",
+  "New recovery key":
+    "新しいリカバリーキー",
+  "Copy":
+    "コピー",
+  "Done":
+    "完了",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     "「視聴を続ける」には、現在のプロフィールの項目だけを表示します。各プロフィールには自分の進捗だけが表示されるため、このStremioアカウントを共有するほかのプロフィールには視聴内容が表示されません。",
   "Show pages": "作品ページ",
