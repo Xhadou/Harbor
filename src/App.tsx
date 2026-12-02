@@ -114,6 +114,7 @@ import { TopRankModal } from "@/components/top-rank-modal";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { listMangaProgress } from "@/lib/manga-progress";
 import { ProfilesProvider, useProfiles } from "@/lib/profiles";
+import { ProfileSyncRunner } from "@/lib/profile-sync";
 import { syncProfileStats } from "@/lib/social/stats-sync";
 import { useRatingsSync } from "@/lib/social/use-ratings-sync";
 import { useActivitySync } from "@/lib/social/use-activity-sync";
@@ -560,6 +561,10 @@ export function App({ onReady }: { onReady?: () => void }) {
                                                   <HarborNameSync />
                                                   <SettingsProfileBridge />
                                                   <TrackerProfileBridge />
+                                                  {/* Carries profiles, layouts and the rest over the Harbor
+                                                      sign-in. It was only mounted in the TV app, so a desktop
+                                                      sign-in restored nothing. */}
+                                                  <ProfileSyncRunner />
                                                   <AnilistAvatarSync />
                                                   <MalAvatarSync />
                                                   <MiddleClickScroll />
