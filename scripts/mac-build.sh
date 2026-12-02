@@ -60,11 +60,19 @@ pnpm tauri build --bundles app --target "$TARGET" \
   --config "$FRAMEWORKS/tauri-libmpv.json" \
   --config "{\"bundle\":{\"macOS\":{\"minimumSystemVersion\":\"$HOST_OS\"}}}"
 
-# Staging rewrote the mpv sidecar to load its libraries from inside the bundle,
-# which `pnpm tauri dev` cannot use. Point it back at the installed mpv.
+# Staging rewrote the mpv sidecar, and Homebrew-built ffmpeg and ffprobe ones, to
+# load their libraries from inside the bundle, which `pnpm tauri dev` cannot use.
+# Point them back at the installed tools. A static ffmpeg was left as it was.
 if command -v mpv >/dev/null 2>&1; then
   ln -sf "$(command -v mpv)" "src-tauri/binaries/mpv-$TARGET"
 fi
+for tool in ffmpeg ffprobe; do
+  sidecar="src-tauri/binaries/$tool-$TARGET"
+  if otool -l "$sidecar" 2>/dev/null | grep -q "@executable_path/../Frameworks" &&
+    command -v "$tool" >/dev/null 2>&1; then
+    ln -sf "$(command -v "$tool")" "$sidecar"
+  fi
+done
 
 echo "Built src-tauri/target/$TARGET/release/bundle/macos/Harbor.app"
 echo "Install it with: sh scripts/mac-install.sh"
