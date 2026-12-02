@@ -8,6 +8,7 @@ import { readWatchedByMap, replaceWatchedByMap } from "@/lib/watched-by";
 import { DEFAULT as DEFAULT_SETTINGS } from "@/lib/settings/defaults";
 import { isPlainSyncedSetting, pickKnownSettings } from "./settings-fields";
 import { vaultSection } from "./vault-section";
+import { vaultKeysSection, vaultLinkSection } from "@/lib/profile-sync/vault-keys";
 import {
   mergeLibOwners,
   normalizeLibOwners,
@@ -102,6 +103,8 @@ export function registerLayoutSections(): void {
   registerSection("library", librarySection);
   registerSection("settings", plainSettingsSection);
   registerSection("vault", vaultSection);
+  registerSection("vaultkeys", vaultKeysSection);
+  registerSection("vaultlink", vaultLinkSection);
 }
 
 /** The settings fields a change to which must mark a section dirty. */

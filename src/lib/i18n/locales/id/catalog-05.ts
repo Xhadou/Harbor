@@ -196,12 +196,44 @@ const catalog: Record<string, string> = {
     "Profil yang berbagi akun Stremio ini masing-masing mendapat daftar tontonan, tanda sudah ditonton, dan Lanjutkan Menonton sendiri. Semua yang sudah ada di akun tetap milik profil utama. Aplikasi Stremio sendiri tetap menampilkan seluruh pustaka.",
   "Bring your sign-ins to your other devices":
     "Bawa info masuk Anda ke perangkat lain",
-  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
-    "Masukkan kata sandi Harbor Anda sekali di perangkat ini. Info masuk Stremio dan kunci Anda dikunci dengannya sebelum dikirim, jadi server Harbor tidak dapat membacanya.",
-  "Enter password":
-    "Masukkan kata sandi",
-  "Harbor password":
-    "Kata sandi Harbor",
+  "Your recovery key":
+    "Kunci pemulihan Anda",
+  "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
+    "Simpan di pengelola kata sandi atau tuliskan. Harbor tidak bisa menampilkannya lagi, dan ini jalan kembali jika tidak ada perangkat Anda yang tersedia.",
+  "I've saved it":
+    "Sudah saya simpan",
+  "Approve from another device":
+    "Setujui dari perangkat lain",
+  "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
+    "Di perangkat yang memiliki info masuk Anda, buka Pengaturan › Akun Harbor › Tambah perangkat lalu ketik kode ini:",
+  "Waiting for your other device…":
+    "Menunggu perangkat Anda yang lain…",
+  "That recovery key didn't work.":
+    "Kunci pemulihan itu tidak berhasil.",
+  "No device is asking with that code yet. Check it and try again.":
+    "Belum ada perangkat yang meminta dengan kode itu. Periksa lalu coba lagi.",
+  "Use recovery key":
+    "Gunakan kunci pemulihan",
+  "Add a device":
+    "Tambah perangkat",
+  "Type the code the new device shows.":
+    "Ketik kode yang ditampilkan perangkat baru.",
+  "Code":
+    "Kode",
+  "Sent. The other device finishes on its own.":
+    "Terkirim. Perangkat lain akan menyelesaikannya sendiri.",
+  "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
+    "Harbor mengunci info masuk Stremio dan kunci Anda dengan kunci yang hanya dimiliki perangkat Anda, jadi server Harbor tidak bisa membacanya.",
+  "This device needs your key":
+    "Perangkat ini memerlukan kunci Anda",
+  "Approve it from a device that already has your sign-ins, or use your recovery key.":
+    "Setujui dari perangkat yang sudah memiliki info masuk Anda, atau gunakan kunci pemulihan.",
+  "New recovery key":
+    "Kunci pemulihan baru",
+  "Copy":
+    "Salin",
+  "Done":
+    "Selesai",
   "Keep Dolby Vision, HDR10, HLG. Drop SDR.": "Pertahankan Dolby Vision, HDR10, HLG. Hapus SDR.",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
     "Agar Harbor selalu mudah diakses, tutup ke baki sistem alih-alih keluar, lalu kontrol dari menu baki. Pengaturan ini juga langsung dicerminkan di menu baki.",

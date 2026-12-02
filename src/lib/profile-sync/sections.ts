@@ -89,6 +89,8 @@ const APPLY_ORDER: SectionKey[] = [
   "page.discover",
   "watchedby",
   "library",
+  "vaultkeys",
+  "vaultlink",
   // Last: it fills sessions and keys into profiles and settings the sections above made.
   "vault",
 ];
