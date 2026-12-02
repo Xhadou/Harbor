@@ -246,6 +246,8 @@ function parseStoredSettingsRaw(raw: string | null): {
       _navHideMigrateV1?: boolean;
       _playlistsTabV1?: boolean;
       _smoothScrollOptIn?: boolean;
+      _libraryPerProfileV1?: boolean;
+      _whoIsWatchingV1?: boolean;
       _streamCacheCapV1?: boolean;
       _playbackSourcePreferenceV1?: boolean;
       _playbackSourcePreferenceV2?: boolean;
@@ -403,6 +405,16 @@ function parseStoredSettingsRaw(raw: string | null): {
       parsed.liquidGlass = false;
       parsed.experimentalLiquidGlassEnabled = false;
       parsed._liquidGlassOptIn = true;
+    }
+    if (!parsed._whoIsWatchingV1) {
+      // Who's watching is now asked at every launch; an old "never" would hide it for good.
+      if (parsed.profilePromptInterval === "never") parsed.profilePromptInterval = "launch";
+      parsed._whoIsWatchingV1 = true;
+    }
+    if (!parsed._libraryPerProfileV1) {
+      // Profiles that share a Stremio login now keep their own library by default.
+      parsed.libraryPerProfile = true;
+      parsed._libraryPerProfileV1 = true;
     }
     if (!parsed._smoothScrollOptIn) {
       parsed.smoothScroll = false;

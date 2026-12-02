@@ -108,6 +108,7 @@ test("actor changes reject delayed writes and account changes hide previous acco
 
 test("intentional shared Stremio history scope is preserved but delayed actor writes are rejected", () => {
   values.clear();
+  values.set("harbor.settings.shared", JSON.stringify({ libraryPerProfile: false, _libraryPerProfileV1: true }));
   const one = actor();
   history.recordActualPlayback(fixture("shared", "C:/fixture/a.mp4", Date.now(), one));
   actor("two", "account-one", "one");
@@ -201,7 +202,7 @@ test("an invalid prior snapshot cannot supply EOF audio or prevent the new snaps
 test("legacy dismissal flags cannot hide the newest shared or private playback or replace it with an older item", () => {
   for (const privateCw of [false, true]) {
     values.clear();
-    values.set("harbor.settings.shared", JSON.stringify({ cwPerProfile: privateCw }));
+    values.set("harbor.settings.shared", JSON.stringify({ cwPerProfile: privateCw, libraryPerProfile: false, _libraryPerProfileV1: true }));
     actor("one", "account-one", "one");
     const older = fixture("old", "C:/fixture/old.mp4", Date.now(), history.capturePlaybackActor());
     older.src.meta.id = "local:older";
@@ -358,7 +359,7 @@ test("private CW keeps same-title actual playback independent and ignores old fl
   assert.equal(history.readLastActualPlayback()?.id, second.id);
   assert.equal(history.readActualPlaybackFor(second.src)?.id, second.id);
   actor("one", "account-one", "one");
-  values.set("harbor.settings.shared", JSON.stringify({ cwPerProfile: false }));
+  values.set("harbor.settings.shared", JSON.stringify({ cwPerProfile: false, libraryPerProfile: false, _libraryPerProfileV1: true }));
   assert.equal(
     history.readLastActualPlayback()?.id,
     second.id,
@@ -436,6 +437,7 @@ test("a fresh shared entry cannot extend an expired private actual session", () 
 
 test("privacy policy changes invalidate captured writes without hiding the existing session", () => {
   values.clear();
+  values.set("harbor.settings.shared", JSON.stringify({ libraryPerProfile: false, _libraryPerProfileV1: true }));
   const one = actor("one", "account-one", "one");
   const first = fixture("shared-one", "C:/fixture/one.mp4", Date.now(), one);
   history.recordActualPlayback(first);

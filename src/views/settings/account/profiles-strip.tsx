@@ -8,6 +8,7 @@ import { ROW_TITLE } from "../shared";
 import { useSettings } from "@/lib/settings";
 import { getSecondaryPrivileges } from "@/lib/profiles/privileges";
 import { isStremioActivePrimary, activeProfileIsPrimary } from "@/lib/active-profile-id";
+import { switchProfileUnderVeil } from "@/lib/profile-switch-veil";
 
 const QUAL =
   "inline-flex h-[22px] shrink-0 items-center gap-1 rounded-[6px] px-2 text-[13px] font-bold uppercase leading-[17px] tracking-[0.72px]";
@@ -35,8 +36,11 @@ export function ProfilesStrip() {
   const isPrimary = activeProfileIsPrimary() || isStremioActivePrimary(activeProfile, profiles);
   const canAdd = isPrimary || getSecondaryPrivileges(settings, false).canAddProfiles;
 
-  const switchTo = (id: string, locked: boolean) =>
-    locked ? openPicker({ kind: "unlock", profileId: id }) : selectProfile(id);
+  const switchTo = (id: string, locked: boolean) => {
+    const target = profiles.find((p) => p.id === id);
+    if (locked) openPicker({ kind: "unlock", profileId: id });
+    else if (target) switchProfileUnderVeil(target, () => selectProfile(id));
+  };
 
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-3">

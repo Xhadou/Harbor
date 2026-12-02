@@ -10,18 +10,10 @@ const nuvioProfiles = read("../src/lib/nuvio/nuvio-profiles.ts");
 const profilesModule = read("../src/lib/profiles.tsx");
 const accountMenu = read("../src/chrome/account-menu/use-account-menu.ts");
 
-test("StartupDefaults strictly isolates Nuvio profiles from Stremio and filters out PIN-protected profiles", () => {
-  // Checks provider awareness
+test("StartupDefaults is provider aware and no longer offers a default profile", () => {
   assert.match(startupDefaults, /settings\.accountProvider === "nuvio"/);
-  // Excludes PIN-protected profiles in Nuvio mode
-  assert.match(startupDefaults, /!p\.pin_enabled/);
-  // Excludes PIN-protected and Nuvio profiles in Stremio mode
-  assert.match(startupDefaults, /!p\.passwordHash && !p\.id\.startsWith\("nuvio-"\)/);
-  // Fallback placeholder ensures dropdown is never blank
-  assert.match(startupDefaults, /placeholder=\{t\("No default profile"\)\}/);
-  // Sets both nuvioDefaultProfileId and defaultProfileId
-  assert.match(startupDefaults, /nuvioDefaultProfileId:/);
-  assert.match(startupDefaults, /defaultProfileId:/);
+  // Who's watching is asked at every launch, so there is no "Start as" profile.
+  assert.doesNotMatch(startupDefaults, /No default profile/);
 });
 
 test("EditorView provides 1:1 layout uniformity for Nuvio with identical styling, titles and descriptions", () => {

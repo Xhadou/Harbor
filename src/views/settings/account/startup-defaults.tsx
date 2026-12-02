@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { Dropdown } from "@/components/dropdown";
-import { Clock, UserCheck } from "../icons";
+import { Clock } from "../icons";
 import { useProfiles } from "@/lib/profiles";
 import { PickerBackground } from "./picker-background";
 import { useSettings } from "@/lib/settings";
@@ -43,43 +42,6 @@ export function StartupDefaults() {
   if (activeProfileCount <= 1) return null;
 
   const interval = settings.profilePromptInterval ?? "launch";
-  const defaultId = isNuvio
-    ? String(settings.nuvioDefaultProfileId ?? settings.defaultProfileId ?? "")
-    : String(settings.defaultProfileId ?? "");
-
-  const options = isNuvio
-    ? [
-        { value: "", label: t("No default profile") },
-        ...nuvioState.profiles
-          .filter((p) => !p.pin_enabled)
-          .map((p) => ({
-            value: String(p.profile_index),
-            label: p.name || `Profile ${p.profile_index}`,
-          })),
-      ]
-    : [
-        { value: "", label: t("No default profile") },
-        ...stremioProfiles
-          .filter((p) => !p.passwordHash && !p.id.startsWith("nuvio-"))
-          .map((p) => ({ value: p.id, label: p.name })),
-      ];
-
-  const handleDefaultChange = (v: string) => {
-    if (isNuvio) {
-      update({ nuvioDefaultProfileId: v });
-      try {
-        for (const storageKey of ["harbor.settings.shared", "harbor.settings"]) {
-          const raw = localStorage.getItem(storageKey);
-          const parsed = raw ? JSON.parse(raw) : {};
-          parsed.nuvioDefaultProfileId = v;
-          localStorage.setItem(storageKey, JSON.stringify(parsed));
-        }
-      } catch {}
-    } else {
-      update({ defaultProfileId: v });
-    }
-  };
-
   return (
     <>
       <SettingGroup label={t("Startup & default")}>
@@ -96,22 +58,6 @@ export function StartupDefaults() {
             options={INTERVALS.map((o) => ({ ...o, label: t(o.label) }))}
             onChange={(v) => update({ profilePromptInterval: v })}
           />
-        </SettingRow>
-        <SettingRow
-          icon={<UserCheck size={18} strokeWidth={2} />}
-          label={t("Start as")}
-          desc={t(
-            "Open this profile at launch. Timed prompts can still appear later. Profiles with a PIN cannot be a default.",
-          )}
-        >
-          <div className="w-[280px] max-w-full">
-            <Dropdown
-              value={defaultId}
-              placeholder={t("No default profile")}
-              onChange={handleDefaultChange}
-              options={options}
-            />
-          </div>
         </SettingRow>
       </SettingGroup>
       <SettingGroup label={t("Who's watching background")}>

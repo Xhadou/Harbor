@@ -31,6 +31,17 @@ import {
 import type { NuvioProfile } from "@/lib/nuvio/nuvio-types";
 import { isStremioActivePrimary } from "@/lib/active-profile-id";
 
+// Leaving the picker: the chosen avatar lifts while the others fade, the switch is made
+// while the picker still covers the window, the new profile's pages get a moment to
+// render underneath, then the avatar zooms through as the cover fades away.
+const LIFT_MS = 440;
+const SETTLE_MS = 320;
+const ZOOM_MS = 660;
+
+// The first picker of a run is the window's first picture: it is there from the start
+// instead of fading in over the Home it hides.
+let pickerShownThisRun = false;
+
 const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -45,7 +56,16 @@ export function ProfilePickerModal() {
     closePicker,
     sessionUnlockedIds,
   } = useProfiles();
-  useCoverNativeChrome("profile-picker", pickerOpen);
+  // Kept on screen after the switch is made, for the zoom through.
+  const [lingering, setLingering] = useState(false);
+  const shown = pickerOpen || lingering;
+  const [exiting, setExiting] = useState(false);
+  useCoverNativeChrome("profile-picker", pickerOpen || (lingering && !exiting));
+  const [arrivesAtOnce] = useState(() => {
+    const first = pickerOpen && !pickerShownThisRun;
+    if (pickerOpen) pickerShownThisRun = true;
+    return first;
+  });
 
   const { settings } = useSettings();
   const isNuvio = settings.accountProvider === "nuvio";
@@ -76,7 +96,6 @@ export function ProfilePickerModal() {
   const dialogRef = useRef<HTMLDivElement>(null);
   const [moreBelow, setMoreBelow] = useState(false);
   const [selectingId, setSelectingId] = useState<string | null>(null);
-  const [exiting, setExiting] = useState(false);
   const [cameFromList, setCameFromList] = useState(false);
   const timers = useRef<number[]>([]);
   const activeKid = useActiveKid();
@@ -84,14 +103,15 @@ export function ProfilePickerModal() {
   const [parentalPromptStremio, setParentalPromptStremio] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!pickerOpen) {
+    if (pickerOpen) pickerShownThisRun = true;
+    if (!pickerOpen && !lingering) {
       setSelectingId(null);
       setExiting(false);
       setCameFromList(false);
       timers.current.forEach((id) => window.clearTimeout(id));
       timers.current = [];
     }
-  }, [pickerOpen]);
+  }, [pickerOpen, lingering]);
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
   useEffect(() => {
     if (pickerOpen && isNuvio) {
@@ -141,12 +161,23 @@ export function ProfilePickerModal() {
     };
   }, [pickerOpen, isNuvio]);
 
-  if (!pickerOpen) return null;
+  if (!shown) return null;
 
   const goList = () => setPickerView({ kind: "list" });
   const finishEditor = () => (cameFromList ? goList() : closePicker());
   const showClose = pickerView.kind === "create" || pickerView.kind === "edit";
   const isUnlock = pickerView.kind === "unlock" || pickerView.kind === "unlock-for-edit";
+
+  const zoomThrough = (key: string, commit: () => void) => {
+    setSelectingId(key);
+    const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
+    at(LIFT_MS, () => {
+      setLingering(true);
+      commit();
+    });
+    at(LIFT_MS + SETTLE_MS, () => setExiting(true));
+    at(LIFT_MS + SETTLE_MS + ZOOM_MS, () => setLingering(false));
+  };
 
   const proceedSelect = (id: string) => {
     const target = profiles.find((p) => p.id === id);
@@ -158,9 +189,7 @@ export function ProfilePickerModal() {
       selectProfile(id);
       return;
     }
-    setSelectingId(id);
-    timers.current.push(window.setTimeout(() => setExiting(true), 340));
-    timers.current.push(window.setTimeout(() => selectProfile(id), 680));
+    zoomThrough(id, () => selectProfile(id));
   };
 
   const handleSelect = (id: string) => {
@@ -181,14 +210,10 @@ export function ProfilePickerModal() {
       closePicker();
       return;
     }
-    setSelectingId(String(p.profile_index));
-    timers.current.push(window.setTimeout(() => setExiting(true), 340));
-    timers.current.push(
-      window.setTimeout(() => {
-        setActiveNuvioProfile(p.profile_index, { unlocked: true });
-        closePicker();
-      }, 680),
-    );
+    zoomThrough(String(p.profile_index), () => {
+      setActiveNuvioProfile(p.profile_index, { unlocked: true });
+      closePicker();
+    });
   };
 
   const handleSelectNuvio = (p: NuvioProfile) => {
@@ -203,9 +228,10 @@ export function ProfilePickerModal() {
     <SoftDiv
       data-arrives=""
       data-tauri-drag-region
-      className={`fixed inset-0 z-[180] flex items-center justify-center transition-opacity duration-[340ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
-        bg.image ? "bg-black" : "bg-black/85 backdrop-blur-2xl"
-      } ${exiting ? "opacity-0" : "animate-picker-scrim"}`}
+      data-picker-exiting={exiting ? "" : undefined}
+      className={`fixed inset-0 z-[180] flex items-center justify-center transition-opacity duration-[660ms] ease-[cubic-bezier(0.45,0,0.55,1)] ${
+        bg.image ? "bg-black" : "bg-canvas"
+      } ${exiting ? "pointer-events-none opacity-0" : arrivesAtOnce ? "" : "animate-picker-scrim"}`}
     >
       {bg.image && (
         <>
@@ -528,6 +554,7 @@ function ListView({
           return (
             <div
               key={p.id}
+              data-picker-chosen={chosen ? "" : undefined}
               className={`transition-all duration-[440ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 chosen
                   ? "z-10 scale-[1.14]"
@@ -654,6 +681,7 @@ function NuvioListView({
           return (
             <div
               key={p.profile_index}
+              data-picker-chosen={chosen ? "" : undefined}
               className={`transition-all duration-[440ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 chosen
                   ? "z-10 scale-[1.14]"

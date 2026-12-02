@@ -7,6 +7,7 @@ import { subscribeAccountMenuOpen, type AccountMenuAnchor } from "@/lib/social/a
 import { useView } from "@/lib/view";
 import { AccountMenuPanel } from "./account-menu-panel";
 import { useAccountMenu } from "./use-account-menu";
+import { switchProfileUnderVeil } from "@/lib/profile-switch-veil";
 
 export function AccountMenuFloating() {
   const ctrl = useAccountMenu();
@@ -88,7 +89,7 @@ export function AccountMenuFloating() {
               // target's own lock. Without this branch selectProfile refuses and the
               // press silently does nothing.
               if (target.passwordHash) ctrl.openPicker({ kind: "unlock", profileId: target.id });
-              else selectProfile(target.id);
+              else switchProfileUnderVeil(target, () => selectProfile(target.id));
             },
             onCancel: () => setPendingSwitch(null),
           }}

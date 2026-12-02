@@ -8,6 +8,7 @@ import { AccountMenuPanel } from "./account-menu-panel";
 import { ProfileAvatar, SubtitleText } from "./account-menu-parts";
 import { useAccountMenu } from "./use-account-menu";
 import { isPlaceholderName } from "@/lib/profiles";
+import { switchProfileUnderVeil } from "@/lib/profile-switch-veil";
 
 type TriggerKind = "row" | "pill" | "avatar";
 
@@ -214,7 +215,7 @@ export function AccountMenu({
               // unlock itself: selectProfile refuses otherwise and the press does
               // nothing at all.
               if (target.passwordHash) ctrl.openPicker({ kind: "unlock", profileId: target.id });
-              else selectProfile(target.id);
+              else switchProfileUnderVeil(target, () => selectProfile(target.id));
             },
             onCancel: () => setPendingSwitch(null),
           }}
