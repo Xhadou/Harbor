@@ -1,3 +1,4 @@
+import { isMacDesktop } from "@/lib/platform";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { Section, Segmented, ToggleRow } from "../shared";
@@ -12,7 +13,7 @@ export function DetailTab() {
   return (
     <>
       <Section
-        title={t("Show pages")}
+        title={isMacDesktop() ? t("Title pages") : t("Show pages")}
         subtitle={t("How a show or movie detail page behaves when you open it.")}
       >
         <ToggleRow
@@ -47,9 +48,14 @@ export function DetailTab() {
 
       <Section
         title={t("Spoilers")}
-        subtitle={t(
-          "Keep unwatched episode details hidden. Hover a card in the preview to reveal it temporarily.",
-        )}
+        subtitle={
+          // The Mac's Settings has no preview to hover.
+          isMacDesktop()
+            ? t("Keep unwatched episode details hidden.")
+            : t(
+                "Keep unwatched episode details hidden. Hover a card in the preview to reveal it temporarily.",
+              )
+        }
       >
         <ToggleRow
           label={t("Blur spoilers")}

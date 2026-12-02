@@ -35,7 +35,6 @@ export const MAC_PAGES: readonly MacPage[] = [
       { label: "You", section: "account", tab: "you" },
       { label: "Profiles", section: "account", tab: "profiles" },
       { label: "Stremio", section: "account", tab: ["stremio", "nuvio"] },
-      { label: "Provider", section: "account", tab: "provider" },
     ],
   },
   {
@@ -113,7 +112,6 @@ export const MAC_PAGES: readonly MacPage[] = [
     label: "Advanced",
     tabs: [
       { label: "Metadata", section: "library", tab: "providers" },
-      { label: "Search", section: "library", tab: "ai" },
       { label: "Privacy", section: "advanced", tab: "privacy" },
       { label: "Repair", section: "advanced", tab: "repair" },
       { label: "About", section: "advanced", tab: "about" },
