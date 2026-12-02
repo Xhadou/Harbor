@@ -496,6 +496,9 @@ const catalog05: Record<string, string> = {
   Keep: "유지",
   "Keep Continue Watching private to each profile": "프로필별로 이어보기를 비공개로 유지",
   "Keep each profile's library separate": "프로필마다 라이브러리 분리하기",
+  "Sound when a profile opens": "프로필을 열 때 소리",
+  "Plays as the app opens from Who's watching, and when you switch profile.":
+    "프로필 선택 화면에서 앱이 열릴 때와 프로필을 전환할 때 재생됩니다.",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "이 Stremio 계정을 함께 쓰는 프로필은 각자 자신의 찜 목록, 시청 표시, 이어 보기를 갖습니다. 계정에 이미 있는 항목은 모두 기본 프로필에 남습니다. Stremio 자체 앱에서는 계속 전체 라이브러리가 표시됩니다.",
   "Bring your sign-ins to your other devices":

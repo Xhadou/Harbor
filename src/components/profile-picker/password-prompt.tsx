@@ -21,6 +21,7 @@ export function PasswordPrompt({
     <div className="flex w-full max-w-[420px] flex-col items-center gap-6 animate-in fade-in slide-in-from-bottom-2 duration-200">
       <span className="relative inline-flex">
         <span
+          data-profile-avatar=""
           className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-elevated ring-[3px]"
           style={{ boxShadow: `0 0 0 3px ${profile.color}` }}
         >

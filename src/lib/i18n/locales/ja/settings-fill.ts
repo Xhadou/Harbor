@@ -73,6 +73,9 @@ const settingsFill: Record<string, string> = {
     "ポスター、ロゴ、タイトルアートは、このリストで最初に利用できる言語で読み込まれ、利用できない場合は順に次の言語へ切り替わります。「オリジナル」では作品本来の言語を使用します。メインの言語を先頭にしてください。TMDBキーが必要です。",
   "Keep Continue Watching private to each profile": "「視聴を続ける」をプロフィールごとに非公開",
   "Keep each profile's library separate": "プロフィールごとにライブラリを分ける",
+  "Sound when a profile opens": "プロフィールを開くときのサウンド",
+  "Plays as the app opens from Who's watching, and when you switch profile.":
+    "プロフィール選択からアプリが開くときと、プロフィールを切り替えるときに再生されます。",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "このStremioアカウントを共有するプロフィールは、それぞれ自分のウォッチリスト、視聴済みの印、「続きを見る」を持ちます。アカウントにすでにあるものはすべてメインのプロフィールに残ります。Stremio自体のアプリでは引き続きライブラリ全体が表示されます。",
   "Bring your sign-ins to your other devices":

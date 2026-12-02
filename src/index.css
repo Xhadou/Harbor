@@ -8255,54 +8255,82 @@ button.hset-rail-me:hover,
   animation: harbor-fade-in 420ms cubic-bezier(0.45, 0, 0.55, 1) both;
 }
 
-/* Leaving the picker: the chosen profile zooms through while the cover fades. Eased in,
-   so the zoom gathers speed rather than landing most of its change in the first frame. */
-:root [data-picker-exiting] [data-picker-chosen] {
-  scale: 2.4;
+/* Entering the app from the picker (lib/profile-entry): the entry draws its own copy of
+   the chosen avatar over this one in the same frame and carries it off, so this one goes
+   at once; a fade would leave it showing where the copy had been. Its name fades with
+   the tile. */
+:root [data-picker-chosen] [data-profile-avatar] {
   opacity: 0;
-  transition:
-    scale 660ms cubic-bezier(0.55, 0, 0.75, 0.25),
-    opacity 560ms cubic-bezier(0.45, 0, 0.55, 1) 100ms;
+  transition: none;
 }
 
-/* A profile switch from the account menu or Settings (components/profile-switch-veil). */
-@keyframes harbor-veil-cover {
+/* The account menu (chrome/account-menu). It grows out of the corner nearest what opened
+   it and goes back into the same corner, its rows arriving one after another; "Manage
+   profiles" opens and shuts by its own height. Nothing in it appears or goes in one frame. */
+@keyframes account-menu-in {
   from {
     opacity: 0;
+    transform: scale(0.82);
+  }
+  60% {
+    opacity: 1;
   }
 }
-@keyframes harbor-veil-avatar-in {
+@keyframes account-menu-out {
+  to {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@keyframes account-menu-row {
   from {
     opacity: 0;
-    scale: 0.82;
+    transform: translateY(5px);
   }
 }
-@keyframes harbor-veil-lift {
-  to {
-    opacity: 0;
-  }
+[data-account-menu] {
+  transform-origin: top right;
+  animation: account-menu-in 300ms cubic-bezier(0.2, 0.9, 0.25, 1.06) both;
 }
-@keyframes harbor-veil-zoom {
-  to {
-    opacity: 0;
-    scale: 2.4;
-  }
+[data-account-menu]:dir(rtl) {
+  transform-origin: top left;
 }
-[data-profile-veil="cover"] {
-  animation: harbor-veil-cover 460ms cubic-bezier(0.45, 0, 0.55, 1) both;
+[data-account-menu][data-menu-origin="top-start"] {
+  transform-origin: top left;
 }
-[data-profile-veil="cover"] :is([data-profile-veil-avatar], [data-profile-veil-name]) {
-  animation: harbor-veil-avatar-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+[data-account-menu][data-menu-origin="bottom-start"] {
+  transform-origin: bottom left;
 }
-[data-profile-veil="lift"] {
+[data-account-menu][data-menu-origin="bottom-end"] {
+  transform-origin: bottom right;
+}
+[data-account-menu="closing"] {
   pointer-events: none;
-  animation: harbor-veil-lift 640ms cubic-bezier(0.45, 0, 0.55, 1) both;
+  animation: account-menu-out 180ms cubic-bezier(0.4, 0, 0.9, 0.5) both;
 }
-[data-profile-veil="lift"] [data-profile-veil-avatar] {
-  animation: harbor-veil-zoom 640ms cubic-bezier(0.55, 0, 0.75, 0.25) both;
+[data-account-menu="open"] [data-menu-row] {
+  animation: account-menu-row 320ms var(--ease-out) backwards;
+  animation-delay: calc(70ms + var(--row, 0) * 28ms);
 }
-[data-profile-veil="lift"] [data-profile-veil-name] {
-  animation: harbor-veil-lift 260ms ease-in both;
+[data-menu-fold] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 300ms var(--ease-out),
+    opacity 220ms ease;
+}
+[data-menu-fold="shut"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-account-menu],
+  [data-account-menu] [data-menu-row] {
+    animation: none;
+  }
+  [data-menu-fold] {
+    transition: none;
+  }
 }
 
 /* Profile themes: the palette arrives as CSS custom properties on the profile root, so

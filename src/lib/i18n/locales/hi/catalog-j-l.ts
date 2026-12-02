@@ -61,6 +61,9 @@ const catalogJL: Record<string, string> = {
   Keep: "रखें",
   "Keep Continue Watching private to each profile": "देखना जारी रखें को हर प्रोफ़ाइल के लिए निजी रखें",
   "Keep each profile's library separate": "हर प्रोफ़ाइल की लाइब्रेरी अलग रखें",
+  "Sound when a profile opens": "प्रोफ़ाइल खुलने पर ध्वनि",
+  "Plays as the app opens from Who's watching, and when you switch profile.":
+    "प्रोफ़ाइल चुनने के बाद ऐप खुलते समय और प्रोफ़ाइल बदलते समय बजती है।",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "इस Stremio खाते को साझा करने वाली प्रोफ़ाइलों को अपनी अलग वॉचलिस्ट, देखे गए निशान और कंटिन्यू वॉचिंग मिलते हैं। खाते में पहले से मौजूद सब कुछ मुख्य प्रोफ़ाइल के पास रहता है। Stremio के अपने ऐप अब भी पूरी लाइब्रेरी दिखाते हैं।",
   "Bring your sign-ins to your other devices":

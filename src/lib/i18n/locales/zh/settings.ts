@@ -186,6 +186,9 @@ const settings: Record<string, string> = {
   "Watched badge": "已观看徽章",
   "Keep Continue Watching private to each profile": "让每个个人资料的“继续观看”保持私密",
   "Keep each profile's library separate": "每个个人资料的片库分开保存",
+  "Sound when a profile opens": "打开个人资料时的音效",
+  "Plays as the app opens from Who's watching, and when you switch profile.":
+    "从“谁在观看”进入应用以及切换个人资料时播放。",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "共用此 Stremio 账户的个人资料各自拥有自己的待看清单、已看标记和“继续观看”。账户中已有的内容都归主个人资料所有。Stremio 自己的应用仍会显示完整片库。",
   "Bring your sign-ins to your other devices":

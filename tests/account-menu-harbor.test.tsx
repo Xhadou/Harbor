@@ -312,7 +312,7 @@ for (const harborSignedIn of [false, true]) {
         await f.click(f.button(harborSignedIn ? "Sign out of Harbor" : "Sign in to Harbor"));
         assert.deepEqual(f.navigation, []);
         assert.equal(
-          document.querySelector(".harbor-profile-dropdown"),
+          document.querySelector('.harbor-profile-dropdown[data-account-menu="open"]'),
           null,
           "the account action closes the menu",
         );
@@ -372,7 +372,10 @@ test("Harbor account access preserves local profile identity, avatar and profile
     await f.click(f.button("Manage profiles"));
     await f.click(f.button("Edit this profile"));
     assert.deepEqual(f.picker, [{ kind: "edit", profileId: "local" }]);
-    assert.equal(document.querySelector(".harbor-profile-dropdown"), null);
+    assert.equal(
+      document.querySelector('.harbor-profile-dropdown[data-account-menu="open"]'),
+      null,
+    );
     await f.open();
     await f.click(f.button("Manage profiles"));
     await f.click(f.button("New profile"));
@@ -402,7 +405,10 @@ test("the signed-out subtitle opens Harbor authentication separately from the pr
       "authentication can remove the subtitle, so focus returns to the permanent profile trigger",
     );
     assert.equal(document.querySelectorAll("[role='dialog']").length, 1);
-    assert.equal(document.querySelector(".harbor-profile-dropdown"), null);
+    assert.equal(
+      document.querySelector('.harbor-profile-dropdown[data-account-menu="open"]'),
+      null,
+    );
     assert.deepEqual(f.navigation, []);
     await f.click(f.button("Close"));
     assert.equal(document.querySelector("[role='dialog']"), null);
@@ -471,7 +477,10 @@ test("floating account menu opens Harbor authentication and closes itself", asyn
     await f.renderFloating();
     await f.openFloating();
     await f.click(f.button("Sign in to Harbor"));
-    assert.equal(document.querySelector(".harbor-profile-dropdown"), null);
+    assert.equal(
+      document.querySelector('.harbor-profile-dropdown[data-account-menu="open"]'),
+      null,
+    );
     assert.equal(
       document.querySelector("[role='dialog']")!.getAttribute("aria-label"),
       "Harbor account",
