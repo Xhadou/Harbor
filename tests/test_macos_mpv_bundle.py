@@ -148,6 +148,30 @@ class MacMpvBundleTests(unittest.TestCase):
         self.assertIn(f"--target {TRIPLE}", config["build"]["beforeBundleCommand"])
         self.assertFalse(any(call[:2] == ("install_name_tool", "-id") and call[-1] == str(staged) for call in self.calls))
 
+    def test_homebrew_ffmpeg_sidecars_carry_their_libraries(self):
+        libav = write_binary(self.prefix / "lib/libavcodec.63.dylib", loads=["@loader_path/libnested.dylib"])
+        for name in ("ffmpeg", "ffprobe"):
+            write_binary(self.prefix / f"bin/{name}", loads=[str(libav)], minos="13.0")
+        sidecar = self.root / f"src-tauri/binaries/ffmpeg-{TRIPLE}"
+        sidecar.parent.mkdir(parents=True, exist_ok=True)
+        sidecar.symlink_to(self.prefix / "bin/ffmpeg")
+        # A copy of Homebrew's, as a hand-made sidecar often is.
+        shutil.copy2(self.prefix / "bin/ffprobe", self.root / f"src-tauri/binaries/ffprobe-{TRIPLE}")
+        self.prepare()
+        for name in ("ffmpeg", "ffprobe"):
+            staged = self.root / f"src-tauri/binaries/{name}-{TRIPLE}"
+            self.assertFalse(staged.is_symlink())
+            self.assertEqual(read_binary(staged)["loads"], ["@rpath/libavcodec.63.dylib"])
+            self.assertEqual(read_binary(staged)["rpaths"], ["@executable_path/../Frameworks"])
+        self.assertTrue((self.frameworks / "libavcodec.63.dylib").is_file())
+        self.assertEqual(read_binary(self.prefix / "bin/ffmpeg")["loads"], [str(libav)])
+
+    def test_static_ffmpeg_sidecar_is_left_alone(self):
+        sidecar = write_binary(self.root / f"src-tauri/binaries/ffmpeg-{TRIPLE}")
+        before = sidecar.read_bytes()
+        self.prepare()
+        self.assertEqual(sidecar.read_bytes(), before)
+
     def test_missing_cli_cannot_produce_a_library_only_package(self):
         self.mpv.unlink()
         with self.assertRaisesRegex(RuntimeError, "thumbnail mpv executable"):

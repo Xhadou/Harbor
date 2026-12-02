@@ -45,6 +45,7 @@ from macos_macho import (
     brew_prefixes,
     dylib_loads,
     expand_special,
+    is_macho,
     is_system,
     minimum_os,
     normalize_rpaths,
@@ -223,7 +224,7 @@ def stage_mpv(source: Path, target: Path, libraries: dict[Path, Path], triple: s
         dependency = resolve_load(load, source, source, prefixes)
         replacement = libraries.get(dependency)
         if replacement is None:
-            raise RuntimeError(f"mpv requires an unbundled dependency: {dependency}")
+            raise RuntimeError(f"{source.name} requires an unbundled dependency: {dependency}")
         run(
             "install_name_tool", "-change", load, f"@rpath/{replacement.name}",
             str(target), capture=False,
@@ -232,6 +233,44 @@ def stage_mpv(source: Path, target: Path, libraries: dict[Path, Path], triple: s
     for value in rpaths(target):
         run("install_name_tool", "-delete_rpath", value, str(target), capture=False)
     run("install_name_tool", "-add_rpath", "@executable_path/../Frameworks", str(target), capture=False)
+
+
+# Command-line tools Harbor ships beside its executable. CI fetches static builds; a
+# local build may hold Homebrew's, which load Homebrew's libraries by absolute path
+# and so run only on a Mac with that exact Homebrew ffmpeg installed.
+LINKED_TOOLS = ("ffmpeg", "ffprobe")
+
+
+def needs_bundled_libraries(binary: Path) -> bool:
+    """Whether a sidecar loads anything that is neither a system library nor in the bundle."""
+    if not binary.is_file() or not is_macho(binary.resolve()):
+        return False
+    return any(not is_system(load) for load in dylib_loads(binary.resolve()))
+
+
+def linked_tools(root: Path, triple: str) -> list[tuple[Path, Path]]:
+    """(Homebrew source, sidecar path) for each tool that has to carry its libraries.
+
+    A static sidecar is left alone. Any other one is taken fresh from Homebrew,
+    never from the sidecar itself: a sidecar staged by an earlier build already
+    points at Contents/Frameworks, which does not exist outside the bundle.
+    """
+    found: list[tuple[Path, Path]] = []
+    for name in LINKED_TOOLS:
+        sidecar = root / "src-tauri" / "binaries" / f"{name}-{triple}"
+        if not sidecar.is_symlink() and not needs_bundled_libraries(sidecar):
+            continue
+        source = next(
+            (prefix / "bin" / name for prefix in brew_prefixes() if (prefix / "bin" / name).is_file()),
+            None,
+        )
+        if source is None:
+            raise RuntimeError(
+                f"{sidecar.name} loads Homebrew libraries, but Homebrew's {name} was not found "
+                f"to bundle them from (brew install ffmpeg, or drop a static build in its place)"
+            )
+        found.append((source.resolve(), sidecar))
+    return found
 
 
 def write_config(
@@ -331,11 +370,19 @@ def prepare(args: argparse.Namespace) -> None:
     destination.mkdir(parents=True)
     source = find_libmpv()
     mpv = find_mpv()
-    collected = collect(source, destination, [mpv])
+    tools = linked_tools(root, args.target)
+    collected = collect(source, destination, [mpv, *(tool for tool, _ in tools)])
     link_dir = stage_link_shim(destination, collected[source.resolve()])
     staged_mpv = root / "src-tauri" / "binaries" / f"mpv-{args.target}"
     stage_mpv(mpv, staged_mpv, collected, args.target)
-    minimum, raised_by = bundle_minimum(root, [*collected.values(), staged_mpv])
+    for tool, sidecar in tools:
+        # Replaced, not written through: it may be a link to Homebrew's own copy,
+        # or a read-only copy of it.
+        if sidecar.exists() or sidecar.is_symlink():
+            sidecar.unlink()
+        stage_mpv(tool, sidecar, collected, args.target)
+    staged = [staged_mpv, *(sidecar for _, sidecar in tools)]
+    minimum, raised_by = bundle_minimum(root, [*collected.values(), *staged])
     verify_supported_minimum(minimum, raised_by or "the collected library closure")
     base = json.loads((root / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))
     write_config(
