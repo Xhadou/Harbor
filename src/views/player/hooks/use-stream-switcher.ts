@@ -1,3 +1,4 @@
+import { isMacDesktop } from "@/lib/platform";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { PlayerBridge, PlayerSnapshot } from "@/lib/player/bridge";
 import { getPlaybackPosition, usePlaybackFlag } from "@/lib/player/playback-clock";
@@ -44,7 +45,8 @@ export function useStreamSwitcher(params: {
     setStreamCheckOpen(true);
   }, [snap.status, startedEnough, src.url, isLive]);
   useEffect(() => {
-    if (!streamCheckOpen) return;
+    // On macOS the pill closes itself, and waits while the pointer is on it.
+    if (!streamCheckOpen || isMacDesktop()) return;
     const t = window.setTimeout(() => setStreamCheckOpen(false), 5500);
     return () => window.clearTimeout(t);
   }, [streamCheckOpen]);
