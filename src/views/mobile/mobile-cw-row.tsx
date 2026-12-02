@@ -9,7 +9,7 @@ import { providerMappedEpisode } from "@/lib/cw-anime-episode";
 import { resolveCwAnimeVideo } from "@/lib/cw-anime-video";
 import { dedupeCwItems } from "@/lib/cw-dedupe";
 import { useInViewport } from "@/lib/visibility";
-import { anyProfileSharesStremioWith, useProfiles } from "@/lib/profiles";
+import { useProfiles, hidesSharedCw } from "@/lib/profiles";
 import { useHideAnime } from "@/lib/anime-hide";
 import { useHeroLogos } from "@/components/anime-hero/use-hero-logos";
 import { dismissCw, isCwDismissed, useCwDismissVersion } from "@/lib/cw-dismiss";
@@ -115,8 +115,7 @@ export function useMobileCw(limit = 14): LibraryItem[] {
   const isNuvioProvider = settings.accountProvider === "nuvio" || isNuvioProviderActive();
   const hideSharedCw =
     !isNuvioProvider &&
-    settings.cwPerProfile &&
-    anyProfileSharesStremioWith(activeProfile, profiles);
+    hidesSharedCw(settings, activeProfile, profiles);
   const hideAnime = useHideAnime();
   const externalCw = useExternalCw(
     Boolean(

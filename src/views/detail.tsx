@@ -80,6 +80,7 @@ import {
   type LibraryItem,
 } from "@/lib/stremio";
 import { decodeWatchedEpisodes, stremioMovieWatched } from "@/lib/stremio-watched";
+import { cloudWatchedIsActiveProfile } from "@/lib/active-profile-id";
 import { setEpisodesWatchedStremio } from "@/lib/stremio-watched-sync";
 import { mergeAnimeDetailExtras } from "@/lib/providers/anime-detail-extras";
 import { useHideAnimeMetas } from "@/lib/anime-hide";
@@ -1206,6 +1207,11 @@ export function DetailView({
     const isNuvioActiveMode =
       (settings.accountProvider === "nuvio" || isNuvioProviderActive()) && isNuvioSignedIn();
     if (isNuvioActiveMode) return;
+    // A separated non-primary profile does not show the primary's cloud marks.
+    if (!cloudWatchedIsActiveProfile()) {
+      setStremioWatched(new Set());
+      return;
+    }
     decodeWatchedEpisodes(libraryItem?.state?.watched, cinemetaFull?.videos)
       .then((keys) => {
         if (!cancelled) setStremioWatched(keys);
@@ -1915,7 +1921,7 @@ export function DetailView({
   const watchedMark =
     meta.type === "movie" &&
     (isMovieWatchedLocal(meta.id, [detail?.imdbId]) ||
-      (!isNuvio && stremioMovieWatched(libraryItem)));
+      (!isNuvio && cloudWatchedIsActiveProfile() && stremioMovieWatched(libraryItem)));
   const markThisMovieWatched = async () => {
     const next = !watchedMark;
     const previousLibraryItem = libraryItem;

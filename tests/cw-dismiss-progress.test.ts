@@ -395,7 +395,10 @@ function advanceHarness(
   ];
   let slot = 0;
   const mocks: Record<string, unknown> = {
-    "@/lib/profiles": { useProfiles: () => ({ activeProfile: null, profiles: [] }) },
+    "@/lib/profiles": {
+      useProfiles: () => ({ activeProfile: null, profiles: [] }),
+      hidesSharedCw: () => false,
+    },
     react: {
       useState: () => [state[slot++], () => {}],
       useRef: (current: unknown) => ({ current }),

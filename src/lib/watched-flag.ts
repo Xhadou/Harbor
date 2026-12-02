@@ -1,5 +1,5 @@
 import {
-  stremioProfileId as activeProfileId,
+  watchedStoreProfileId as activeProfileId,
   primaryProfileId,
   isNuvioProviderActive,
   nuvioWatchedScope,

@@ -2,6 +2,8 @@ import { SoftDiv } from "@/components/soft-swap";
 import { Clock } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
+import { useProfiles } from "@/lib/profiles";
+import { cloudWatchedIsActiveProfile } from "@/lib/active-profile-id";
 import { library, type LibraryItem } from "@/lib/stremio";
 import { createPortal } from "react-dom";
 import {
@@ -53,8 +55,11 @@ export function HistoryTab() {
   const [reloadKey, setReloadKey] = useState(0);
   const refresh = useCallback(() => setReloadKey((k) => k + 1), []);
 
+  const { activeProfile } = useProfiles();
+  // A separated non-primary profile: the cloud's history is the primary's.
+  const cloudHistoryIsMine = cloudWatchedIsActiveProfile();
   useEffect(() => {
-    if (!authKey) {
+    if (!authKey || !cloudHistoryIsMine) {
       setStremio([]);
       return;
     }
@@ -72,7 +77,7 @@ export function HistoryTab() {
     return () => {
       cancelled = true;
     };
-  }, [authKey, reloadKey]);
+  }, [authKey, reloadKey, cloudHistoryIsMine, activeProfile?.id]);
 
   const handleRemove = useCallback(
     (stremioId: string) => {

@@ -91,7 +91,7 @@ import {
   dispatchKeyboardContextMenu,
   editingTarget,
 } from "@/lib/context-content";
-import { anyProfileSharesStremioWith, useProfiles } from "@/lib/profiles";
+import { useProfiles, hidesSharedCw } from "@/lib/profiles";
 import { currentAuthor, subscribeAuthor } from "@/lib/theme-auth";
 import { MenuSurface, menuItemClass, useMenuExecution } from "./context-menu/menu-surface";
 import { ActionItems, QuickActions, MenuIcon } from "./context-menu/action-items";
@@ -630,7 +630,7 @@ export function ContextMenu() {
             const profile = captureMembershipProfile();
             const requestAuthKey = authKey;
             const privateOnly =
-              appSettings.cwPerProfile && anyProfileSharesStremioWith(activeProfile, profiles);
+              hidesSharedCw(appSettings, activeProfile, profiles);
 
             const isCurrent = () => {
               const current = queueMenuRef.current;
