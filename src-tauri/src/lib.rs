@@ -128,6 +128,8 @@ mod music;
 #[cfg(desktop)]
 mod pip;
 #[cfg(target_os = "macos")]
+mod cursor_mac;
+#[cfg(target_os = "macos")]
 mod pip_mac;
 mod pip_window;
 #[cfg(desktop)]
@@ -1358,6 +1360,8 @@ pub fn run() {
             mac_native::mac_native_search_set,
             #[cfg(target_os = "macos")]
             mac_native::mac_native_dock_set,
+            #[cfg(target_os = "macos")]
+            cursor_mac::mac_cursor_hide_until_moved,
             #[cfg(feature = "games")]
             games::games_pokemon,
             #[cfg(feature = "games")]
