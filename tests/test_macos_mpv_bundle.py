@@ -119,7 +119,8 @@ class MacMpvBundleTests(unittest.TestCase):
         shutil.copytree(self.frameworks, frameworks)
         executable = write_binary(app / "Contents/MacOS/harbor", loads=["@rpath/libmpv.2.dylib"],
                                   rpaths=["@executable_path/../Frameworks"])
-        mpv = executable.parent / "mpv"
+        mpv = app / "Contents/Helpers/mpv"
+        mpv.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(staged, mpv)
         import plistlib
         (app / "Contents/Info.plist").write_bytes(plistlib.dumps({"LSMinimumSystemVersion": "14.0"}))
@@ -139,7 +140,8 @@ class MacMpvBundleTests(unittest.TestCase):
         self.assertEqual(self.mpv.read_bytes(), before)
         config = json.loads(self.config.read_text())
         self.assertEqual(config["bundle"]["externalBin"],
-                         ["binaries/yt-dlp", "binaries/ffmpeg", "binaries/ffprobe", "binaries/mpv"])
+                         ["binaries/yt-dlp", "binaries/ffmpeg", "binaries/ffprobe"])
+        self.assertEqual(config["bundle"]["macOS"]["files"], {"Helpers/mpv": str(staged.resolve())})
         self.assertEqual(config["bundle"]["macOS"]["minimumSystemVersion"], "14.0")
         self.assertEqual({Path(path).name for path in config["bundle"]["macOS"]["frameworks"]},
                          {"libmpv.2.dylib", "libcli-only.dylib", "libnested.dylib"})
