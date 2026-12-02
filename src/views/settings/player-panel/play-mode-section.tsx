@@ -2,7 +2,8 @@ import { Timer } from "../icons";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { STALL_WAIT_OPTIONS, stallWaitSec } from "@/lib/player/stall-wait";
-import { SettingGroup, SettingRow, NotOnMac } from "../kit";
+import { SettingGroup, SettingRow } from "../kit";
+import { isMacDesktop } from "@/lib/platform";
 import { RowDesc, RowTitle, Segmented, ToggleRow, useRegisterRowTitle } from "../shared";
 import { Dropdown } from "@/components/dropdown";
 import { mediaServerConnections } from "@/lib/media-server/connections";
@@ -20,29 +21,37 @@ export function PlayModeChoice() {
   const { settings, update } = useSettings();
   const t = useT();
   useRegisterRowTitle(t("When you press Play"));
+  const desc = t(
+    "Instant starts the best-ranked stream straight away. Pick a source opens the stream list every time, so you choose the release, quality and provider yourself.",
+  );
+  const choice = (
+    <Segmented<"instant" | "manual">
+      value={settings.instantPlay ? "instant" : "manual"}
+      options={[
+        { value: "instant", label: t("Instant") },
+        { value: "manual", label: t("Pick a source") },
+      ]}
+      onChange={(v) => update({ instantPlay: v === "instant" })}
+    />
+  );
+  // Without the picture beside it (macOS), it is an ordinary row with its control at the end.
+  if (isMacDesktop()) {
+    return (
+      <SettingRow label={t("When you press Play")} desc={desc}>
+        {choice}
+      </SettingRow>
+    );
+  }
   return (
     <div className="hset-row hset-play-choice">
       <div className="flex min-w-0 flex-col items-start gap-3">
         <div className="flex flex-col gap-1">
           <RowTitle>{t("When you press Play")}</RowTitle>
-          <RowDesc>
-            {t(
-              "Instant starts the best-ranked stream straight away. Pick a source opens the stream list every time, so you choose the release, quality and provider yourself.",
-            )}
-          </RowDesc>
+          <RowDesc>{desc}</RowDesc>
         </div>
-        <Segmented<"instant" | "manual">
-          value={settings.instantPlay ? "instant" : "manual"}
-          options={[
-            { value: "instant", label: t("Instant") },
-            { value: "manual", label: t("Pick a source") },
-          ]}
-          onChange={(v) => update({ instantPlay: v === "instant" })}
-        />
+        {choice}
       </div>
-      <NotOnMac>
-        <PressPlayPreview instant={settings.instantPlay} />
-      </NotOnMac>
+      <PressPlayPreview instant={settings.instantPlay} />
     </div>
   );
 }

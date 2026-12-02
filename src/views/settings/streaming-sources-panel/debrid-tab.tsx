@@ -1,3 +1,4 @@
+import { isMacDesktop } from "@/lib/platform";
 import { Activity, AlertTriangle, ChevronRight } from "../icons";
 import { useEffect, useRef, useState } from "react";
 import allDebridLogo from "@/assets/addon-logos/alldebrid.webp";
@@ -121,9 +122,11 @@ export function DebridTab({
             <>
               {t("Get yours at")}{" "}
               <ExtLink href="https://alldebrid.com/apikeys/">alldebrid.com/apikeys</ExtLink>.{" "}
-              {t(
-                "AllDebrid deprecated their cache-check endpoint, so streams may show as unknown until you actually hit Play.",
-              )}
+              {/* How each service is called is for the people who build Harbor, not a Mac user. */}
+              {!isMacDesktop() &&
+                t(
+                  "AllDebrid deprecated their cache-check endpoint, so streams may show as unknown until you actually hit Play.",
+                )}
             </>
           }
           headerExtra={
@@ -144,7 +147,8 @@ export function DebridTab({
             <>
               {t("Get yours at")}{" "}
               <ExtLink href="https://www.premiumize.me/account">premiumize.me/account</ExtLink>.{" "}
-              {t("Uses the directdl endpoint, which skips queueing for anything already cached.")}
+              {!isMacDesktop() &&
+                t("Uses the directdl endpoint, which skips queueing for anything already cached.")}
             </>
           }
           headerExtra={
