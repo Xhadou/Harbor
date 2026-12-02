@@ -242,10 +242,14 @@ export function HotkeysPanel() {
         <>
           <Section
             title={t("Navigation")}
-            subtitle={t("Move focus with the keyboard, like a TV remote.")}
+            subtitle={
+              isMacDesktop()
+                ? t("Move focus with the arrow keys and Return.")
+                : t("Move focus with the keyboard, like a TV remote.")
+            }
           >
             <ToggleRow
-              label={t("TV navigation")}
+              label={isMacDesktop() ? t("Keyboard navigation") : t("TV navigation")}
               sub={t(
                 "Use the arrow keys and Enter to move focus through Harbor. Turn this off to keep arrow keys free and disable focus navigation everywhere.",
               )}
@@ -253,7 +257,11 @@ export function HotkeysPanel() {
               onChange={(v) => update({ tvNavigation: v })}
             />
             <ToggleRow
-              label={t("TV navigation in player")}
+              label={
+                isMacDesktop()
+                  ? t("Keyboard navigation in the player")
+                  : t("TV navigation in player")
+              }
               sub={t(
                 "Use arrows and Select/Space to move focus between player controls. Turn this off to keep arrows for seeking and Space for play/pause.",
               )}
@@ -261,13 +269,18 @@ export function HotkeysPanel() {
               onChange={(v) => update({ playerTvNavigation: v })}
               lockReason={
                 !settings.tvNavigation
-                  ? t("Enable TV navigation above to use focus navigation in the player.")
+                  ? isMacDesktop()
+                    ? t("Turn on keyboard navigation above to use it in the player.")
+                    : t("Enable TV navigation above to use focus navigation in the player.")
                   : undefined
               }
             />
           </Section>
 
-          <Section title={t("Behavior")} subtitle={t("How keys behave during playback.")}>
+          <Section
+            title={isMacDesktop() ? t("During playback") : t("Behavior")}
+            subtitle={t("How keys behave during playback.")}
+          >
             <ToggleRow
               label={t("Esc exits fullscreen first")}
               sub={t(
