@@ -80,6 +80,19 @@ pub fn bring_back(app: &AppHandle) -> bool {
     true
 }
 
+/// Shows the window whatever state it is in (put away, minimised or behind others),
+/// for a command chosen outside it, such as from the Dock icon's menu.
+pub fn bring_forward(app: &AppHandle) {
+    bring_back(app);
+    let Some(window) = app.get_webview_window("main") else {
+        return;
+    };
+    if window.is_minimized().unwrap_or(false) {
+        let _ = window.unminimize();
+    }
+    let _ = window.set_focus();
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -108,3 +108,25 @@ struct LayoutPayload: Codable, Equatable, Sendable {
     /// 0 when it changed at once. The page moves its content over the same time.
     var sidebarMotionMs: Double = 0
 }
+
+/// What the Dock icon's menu lists; labels come from the web app so they follow its language.
+struct DockPayload: Codable, Equatable, Sendable {
+    struct Entry: Codable, Equatable, Sendable {
+        var id: String
+        var title: String
+        /// The episode, e.g. "S2 E5"; nil for a film.
+        var subtitle: String?
+    }
+    /// Heading above `recent`.
+    var recentTitle: String
+    var recent: [Entry]
+    /// Label of each fixed item; nil leaves it out.
+    var search: String?
+    var settings: String?
+}
+
+/// A Dock menu choice: `resume` (with the title's `id`), `search` or `settings`.
+struct DockActionPayload: Codable, Sendable {
+    var action: String
+    var id: String?
+}

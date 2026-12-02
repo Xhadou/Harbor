@@ -14,7 +14,7 @@ use std::sync::OnceLock;
 use serde_json::Value;
 use tauri::{AppHandle, Emitter};
 
-const ABI_VERSION: i32 = 1;
+const ABI_VERSION: i32 = 2;
 const EVENT_PREFIX: &str = "mac-native://";
 
 type NativeCallback = extern "C" fn(kind: *const c_char, json: *const c_char);
@@ -26,6 +26,7 @@ extern "C" {
     fn harbor_native_sidebar_set(json: *const c_char);
     fn harbor_native_toolbar_set(json: *const c_char);
     fn harbor_native_search_set(json: *const c_char);
+    fn harbor_native_dock_set(json: *const c_char);
 }
 
 static APP: OnceLock<AppHandle> = OnceLock::new();
@@ -49,6 +50,9 @@ extern "C" fn on_native_event(kind: *const c_char, json: *const c_char) {
     };
     if name == "mac-native://fullscreen" {
         window_close::note_full_screen_report(&payload);
+    }
+    if name == "mac-native://dock" {
+        window_close::bring_forward(app);
     }
     if let Err(e) = app.emit(&name, payload) {
         eprintln!("[harbor::mac-native] emit {name} failed: {e}");
@@ -100,6 +104,11 @@ pub fn mac_native_toolbar_set(app: AppHandle, payload: String) -> Result<(), Str
 #[tauri::command]
 pub fn mac_native_search_set(app: AppHandle, payload: String) -> Result<(), String> {
     push(&app, payload, harbor_native_search_set)
+}
+
+#[tauri::command]
+pub fn mac_native_dock_set(app: AppHandle, payload: String) -> Result<(), String> {
+    push(&app, payload, harbor_native_dock_set)
 }
 
 #[cfg(test)]
