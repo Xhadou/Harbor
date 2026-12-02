@@ -108,6 +108,7 @@ export function playbackPersistenceHarness(kind: "local" | "cloud" = "local") {
     libraryGetOne: () => cloudRead(),
     libraryGetOneStrict: async () => libraryItem,
     isNuvioProviderActive: () => false,
+    cloudWatchedIsActiveProfile: () => true,
   };
   const mockWindow = {
     setInterval: (fn: () => void) => {

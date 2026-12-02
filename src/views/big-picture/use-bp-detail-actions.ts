@@ -27,6 +27,7 @@ import {
   subscribeMovieWatched,
 } from "@/lib/movie-watched";
 import { stremioMovieWatched } from "@/lib/stremio-watched";
+import { cloudWatchedIsActiveProfile } from "@/lib/active-profile-id";
 import { ensureNotifyPermission, removeReminder, setReminder, useReminder } from "@/lib/reminders";
 import { useRating } from "@/lib/ratings/store";
 import { pushWatched } from "@/lib/trakt/history";
@@ -78,7 +79,9 @@ export function useBpDetailActions(params: {
   }, [meta.id]);
   const watched =
     isMovie &&
-    (watchedOverride ?? (isMovieWatchedLocal(meta.id) || stremioMovieWatched(libraryItem)));
+    (watchedOverride ??
+      (isMovieWatchedLocal(meta.id) ||
+        (cloudWatchedIsActiveProfile() && stremioMovieWatched(libraryItem))));
 
   const seed = { id: meta.id, type: meta.type, name: title || meta.name, poster };
   const out: BpDetailAction[] = [];

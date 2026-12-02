@@ -20,6 +20,7 @@ function manualStore() {
       nuvioWatchedScope: () => "",
       canPersistWatched: () => true,
       stremioProfileId: () => "",
+      watchedStoreProfileId: () => "",
       primaryProfileId: () => "",
     },
     "@/lib/render-cause": { noteNotify: () => {} },

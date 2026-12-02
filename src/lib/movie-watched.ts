@@ -2,7 +2,7 @@ import {
   isNuvioProviderActive,
   nuvioWatchedScope,
   canPersistWatched,
-  stremioProfileId as activeProfileId,
+  watchedStoreProfileId as activeProfileId,
   primaryProfileId,
   getNuvioActiveSlot,
 } from "./active-profile-id";

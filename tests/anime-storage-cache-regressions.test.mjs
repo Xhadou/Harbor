@@ -42,7 +42,7 @@ function harness() {
     );
     return module.exports;
   }
-  const profiles = load("active-profile-id");
+  const profiles = load("active-profile-id", { "@/lib/cw-profile": load("cw-profile") });
   return { data, load, profiles, events, parses: () => parses, reads: () => reads };
 }
 

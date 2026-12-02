@@ -39,6 +39,7 @@ import { stremioIdToTraktTarget } from "./trakt/ids";
 import { stremioIdToSimklTarget } from "./simkl/ids";
 import { readSimklStateStrict } from "./simkl/list-status";
 import { manualWatchedState, manualWatchedVersion, subscribeManualWatched } from "./manual-watched";
+import { cloudWatchedIsActiveProfile } from "./active-profile-id";
 import { isMovieWatchedLocal, movieWatchedVersion, subscribeMovieWatched } from "./movie-watched";
 import { isWatchedFlagged } from "./watched-flag";
 import { getEpisodeProgress } from "./episode-progress";
@@ -270,7 +271,8 @@ export async function readContextWatchedSnapshot(
         );
       },
     });
-  if (authKey && !anime)
+  // A separated non-primary profile keeps its marks locally; the cloud's are the primary's.
+  if (authKey && !anime && cloudWatchedIsActiveProfile())
     jobs.push({
       provider: "Stremio",
       read: async () => {

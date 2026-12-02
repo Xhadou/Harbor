@@ -1,3 +1,5 @@
+import { separateLibraryScope } from "@/lib/cw-profile";
+
 const KEY = "harbor.profiles.v1";
 
 type MinimalProfile = { id: string; isPrimary?: boolean; shareStremioWith?: string | null };
@@ -137,6 +139,24 @@ export function primaryProfileId(): string {
 export function stremioProfileId(): string {
   syncProfiles();
   return cachedStremioProfileId;
+}
+
+/**
+ * Where watched marks are kept on this device: with the Stremio login's owner, so every
+ * profile on that login shares them, or with the profile itself when "Keep each profile's
+ * library separate" is on.
+ */
+export function watchedStoreProfileId(): string {
+  return separateLibraryScope()?.profileId ?? stremioProfileId();
+}
+
+/**
+ * Whether the shared Stremio cloud's watched marks belong to the active profile. They do
+ * unless the library is separated and this is not the primary, which owns what was there.
+ */
+export function cloudWatchedIsActiveProfile(): boolean {
+  const scope = separateLibraryScope();
+  return !scope || scope.isPrimary;
 }
 
 export function isStremioActivePrimary(

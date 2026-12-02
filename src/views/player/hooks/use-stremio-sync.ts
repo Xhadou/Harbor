@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { cloudWriteId, libraryGetOne, libraryGetOneStrict, type LibraryItem } from "@/lib/stremio";
 import { isNuvioProviderActive } from "@/lib/nuvio/nuvio-client";
+import { cloudWatchedIsActiveProfile } from "@/lib/active-profile-id";
 import { cloudLibraryPut, flushWriteQueue, queuedWatched } from "@/lib/stremio-write-queue";
 import { withItemLock } from "@/lib/stremio-item-lock";
 import { freshestWatched } from "@/lib/stremio-watched-sync";
@@ -63,7 +64,9 @@ export function useStremioSync(params: {
     castActiveRef,
   } = params;
   const isNuvio = isNuvioProviderActive();
-  const authKey = isNuvio ? null : rawAuthKey;
+  // The cloud item holds one resume point per title. A separated non-primary profile keeps
+  // its progress in its private Continue Watching instead of moving the primary's.
+  const authKey = isNuvio || !cloudWatchedIsActiveProfile() ? null : rawAuthKey;
   const canonicalId = src.suppressCloudSync
     ? null
     : cloudWriteId(src.meta.id, resolvedImdbId, resolvedImdbVerified);
