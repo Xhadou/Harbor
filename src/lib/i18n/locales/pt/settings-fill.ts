@@ -84,6 +84,26 @@ const settingsFill: Record<string, string> = {
     "Os perfis que partilham esta conta Stremio têm cada um a sua própria lista, marcas de visto e «Continuar a ver». Tudo o que já está na conta fica com o perfil principal. As apps do próprio Stremio continuam a mostrar a biblioteca inteira.",
   "Bring your sign-ins to your other devices":
     "Levar os seus inícios de sessão para os outros dispositivos",
+  "Active sessions":
+    "Sessões ativas",
+  "online":
+    "online",
+  "Device name":
+    "Nome do dispositivo",
+  "Sign out all newer sessions":
+    "Terminar todas as sessões mais recentes",
+  "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
+    "Termina a sessão de cada dispositivo que entrou depois deste. Só um dispositivo que chegou antes pode terminar a sessão de outro.",
+  "No other devices are signed in.":
+    "Não há outros dispositivos com sessão iniciada.",
+  "Signed in before this device":
+    "Entrou antes deste dispositivo",
+  "Automatically sign out old sessions":
+    "Terminar automaticamente sessões antigas",
+  "If inactive for":
+    "Se inativa durante",
+  "1 month":
+    "1 mês",
   "Your recovery key":
     "A sua chave de recuperação",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":

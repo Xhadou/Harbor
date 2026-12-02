@@ -226,6 +226,26 @@ const settingsFill: Record<string, string> = {
     "Les profils qui partagent ce compte Stremio ont chacun leur propre liste, leurs marques « vu » et leur « Reprendre la lecture ». Tout ce qui est déjà dans le compte reste au profil principal. Les applications Stremio continuent d'afficher toute la bibliothèque.",
   "Bring your sign-ins to your other devices":
     "Emporter vos connexions sur vos autres appareils",
+  "Active sessions":
+    "Sessions actives",
+  "online":
+    "en ligne",
+  "Device name":
+    "Nom de l'appareil",
+  "Sign out all newer sessions":
+    "Déconnecter toutes les sessions plus récentes",
+  "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
+    "Déconnecte chaque appareil connecté après celui-ci. Seul un appareil arrivé avant peut en déconnecter un autre.",
+  "No other devices are signed in.":
+    "Aucun autre appareil n'est connecté.",
+  "Signed in before this device":
+    "Connecté avant cet appareil",
+  "Automatically sign out old sessions":
+    "Déconnecter automatiquement les anciennes sessions",
+  "If inactive for":
+    "Si inactive depuis",
+  "1 month":
+    "1 mois",
   "Your recovery key":
     "Votre clé de récupération",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
