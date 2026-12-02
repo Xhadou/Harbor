@@ -78,6 +78,9 @@ const settingsFill: Record<string, string> = {
     'تُحمّل الملصقات والشعارات والصور الفنية للعنوان بأول لغة متاحة من هذه القائمة، مع الرجوع إلى اللغات التالية تباعًا حسب الترتيب. يستخدم خيار "الأصلية" لغة العنوان نفسه. ضع لغتك الرئيسية أولًا. يتطلب مفتاح TMDB.',
   "Keep Continue Watching private to each profile": 'إبقاء "متابعة المشاهدة" خاصة بكل ملف شخصي',
   "Keep each profile's library separate": "إبقاء مكتبة كل ملف شخصي منفصلة",
+  "Sound when a profile opens": "صوت عند فتح ملف شخصي",
+  "Plays as the app opens from Who's watching, and when you switch profile.":
+    "يُشغَّل عند فتح التطبيق بعد اختيار الملف الشخصي وعند التبديل بين الملفات الشخصية.",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "تحصل الملفات الشخصية التي تشارك حساب Stremio هذا على قائمة مشاهدة وعلامات مشاهدة و\"متابعة المشاهدة\" خاصة بكل منها. يبقى كل ما في الحساب حاليًا مع الملف الشخصي الرئيسي. تواصل تطبيقات Stremio نفسها عرض المكتبة كاملة.",
   "Bring your sign-ins to your other devices":

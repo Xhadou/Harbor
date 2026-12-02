@@ -169,3 +169,30 @@ export function useAccountMenu() {
 }
 
 export type AccountMenuController = ReturnType<typeof useAccountMenu>;
+
+/** How long the menu takes to go (index.css, `account-menu-out`). */
+const MENU_LEAVES_MS = 190;
+
+/**
+ * Keeps the menu in the page while it closes: "open" while it is wanted, "closing" for
+ * as long as its way out takes, then null. A menu taken out the moment it is closed has
+ * no way out at all.
+ */
+export function useMenuPresence(open: boolean): "open" | "closing" | null {
+  const [closing, setClosing] = useState(false);
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (open) {
+      wasOpen.current = true;
+      setClosing(false);
+      return;
+    }
+    // Never opened, or already gone: there is nothing to see out.
+    if (!wasOpen.current) return;
+    wasOpen.current = false;
+    setClosing(true);
+    const id = window.setTimeout(() => setClosing(false), MENU_LEAVES_MS);
+    return () => window.clearTimeout(id);
+  }, [open]);
+  return open ? "open" : closing ? "closing" : null;
+}
