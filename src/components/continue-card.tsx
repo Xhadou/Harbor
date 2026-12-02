@@ -120,6 +120,8 @@ type Props = {
     episode: PlayEpisode | undefined,
     assertCurrent: () => void,
   ) => void | Promise<void>;
+  /** On its way out of the row (lib/use-leaving-list.ts): fades and shrinks, takes no input. */
+  leaving?: boolean;
 };
 
 export const ContinueCard = memo(function ContinueCard({
@@ -127,6 +129,7 @@ export const ContinueCard = memo(function ContinueCard({
   watched = false,
   onDismiss,
   onPlayOverride,
+  leaving = false,
 }: Props) {
   const { openMeta, openPicker, openPlayer } = useView();
   const t = useT();
@@ -861,6 +864,9 @@ export const ContinueCard = memo(function ContinueCard({
     <div
       className={`group relative w-full min-w-0 animate-in fade-in-50 zoom-in-[0.98] duration-300 ease-out ${mac ? "mac-cw-root mac-lift" : ""}`}
       onContextMenu={onCardContext}
+      data-leaving-key={item._id}
+      data-leaving={leaving ? "" : undefined}
+      inert={leaving || undefined}
     >
       <button
         ref={cardRef}

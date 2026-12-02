@@ -11048,3 +11048,26 @@ html[data-os="macos"] .harbor-settings-shell .hset-source-option + .hset-source-
 html[data-os="macos"] .harbor-settings-shell .hset-source-option:is(:hover, :has(:checked)) {
   background: transparent;
 }
+
+/*
+ * A list item on its way out (lib/use-leaving-list.ts). Opted into per component: the
+ * root carries data-leaving-key, and data-leaving while it leaves. `scale` and
+ * `opacity` rather than `transform`, so a card's own lift keeps working alongside.
+ */
+/* :root outranks the card's own transition rules (macOS .mac-lift states only
+   `transform`), which would otherwise drop this fade to a single frame. */
+:root [data-leaving-key][data-leaving] {
+  opacity: 0;
+  scale: 0.9;
+  pointer-events: none;
+  transition:
+    transform 420ms cubic-bezier(0.3, 0, 0.1, 1),
+    opacity 420ms cubic-bezier(0.4, 0, 0.2, 1),
+    scale 420ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root [data-leaving-key][data-leaving] {
+    transition: none;
+  }
+}
