@@ -9,6 +9,23 @@ import { manualWatchedState } from "@/lib/manual-watched";
 const API = "https://api.strem.io/api";
 
 export const CW_FINISHED_RATIO = 0.9;
+/** Stremio's WATCHED_THRESHOLD_COEF: past this share a video counts as watched. */
+export const CW_WATCHED_RATIO = 0.7;
+
+/**
+ * Whether a film is finished with, for Continue Watching. As Stremio does, a film counts as
+ * watched past 70% but stays there to be finished until it is closed in its credits (90%).
+ * Playback flags a film only past 70%, so a flagged film short of that was marked watched
+ * by hand, and is done with too.
+ */
+export function movieDoneWith(
+  state: { timeOffset: number; flaggedWatched?: number },
+  duration: number,
+): boolean {
+  const ratio = duration > 0 ? state.timeOffset / duration : 0;
+  if (duration > 0 && ratio >= CW_FINISHED_RATIO) return true;
+  return (state.flaggedWatched ?? 0) > 0 && ratio < CW_WATCHED_RATIO;
+}
 
 export type User = {
   _id: string;
@@ -104,8 +121,7 @@ export function cwMemberViaResume(i: LibraryItem): boolean {
   if (i.removed && !i.temp) return false;
   if (!i.state) return (resumeForItem(i)?.ms ?? 0) > 0;
   const duration = i.state.duration ?? 0;
-  const finishedByRatio = duration > 0 && i.state.timeOffset / duration >= CW_FINISHED_RATIO;
-  if (i.type === "movie" && ((i.state.flaggedWatched ?? 0) > 0 || finishedByRatio)) return false;
+  if (i.type === "movie" && movieDoneWith(i.state, duration)) return false;
   if (i.state.timeOffset > 0) return false;
   if ((i.state.flaggedWatched ?? 0) > 0) return false;
   const local = resumeForItem(i)?.ms ?? 0;
@@ -153,8 +169,7 @@ export function isCwMember(i: LibraryItem): boolean {
     return local > 0;
   }
   const duration = i.state.duration ?? 0;
-  const finishedByRatio = duration > 0 && i.state.timeOffset / duration >= CW_FINISHED_RATIO;
-  if (i.type === "movie" && ((i.state.flaggedWatched ?? 0) > 0 || finishedByRatio)) return false;
+  if (i.type === "movie" && movieDoneWith(i.state, duration)) return false;
   if (i.state.timeOffset > 0) return true;
   if (i.state && i.state.season == null && i.state.video_id) {
     const se = episodeFromVideoId(i.state.video_id);

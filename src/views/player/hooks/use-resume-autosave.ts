@@ -37,10 +37,35 @@ import { playerLoadIdentity } from "@/lib/player/load-identity";
 const TICK_MS = 4000;
 const MIN_POSITION_SEC = 5;
 const TASTE_MIN_SEC = 90;
-const WATCHED_RATIO = 0.85;
+// Stremio's thresholds (stremio-core constants.rs, and use-stremio-sync): watched past 70%,
+// done with (resume point and Continue Watching card cleared) once past the credits at 90%.
+const WATCHED_RATIO = 0.7;
+const DONE_RATIO = 0.9;
 const REWATCH_RESUME_SEC = 45;
 const SYNC_RATIO = 0.7;
 const STUB_MAX_SEC = 150;
+
+/**
+ * The id a playback's progress is kept under locally: a film opened from a TMDB catalog
+ * takes its IMDb id once that is confirmed, the id Stremio's library and its Continue
+ * Watching card use. Everything else keeps its own id (a series' TMDB and IMDb seasons can
+ * be numbered differently).
+ */
+export function localProgressId(
+  s: { meta: { id: string; type?: string } },
+  resolvedImdbId: string | null | undefined,
+  resolvedImdbVerified: boolean | undefined,
+): string {
+  const { id, type } = s.meta;
+  if (
+    type === "movie" &&
+    id.startsWith("tmdb:") &&
+    resolvedImdbVerified &&
+    resolvedImdbId?.startsWith("tt")
+  )
+    return resolvedImdbId;
+  return id;
+}
 
 const isAnimeId = (id: string) =>
   id.startsWith("kitsu:") || id.startsWith("mal:") || id.startsWith("anilist:");
@@ -184,8 +209,14 @@ export function useResumeAutosave(params: ResumeAutosaveParams) {
       resolvedImdbId: rid,
       resolvedImdbVerified: rv,
     } = current.latest;
-    const id = s.meta.id;
-    if (!id || id.startsWith("iptv:")) return;
+    if (!s.meta.id || s.meta.id.startsWith("iptv:")) return;
+    // A film opened from a TMDB catalog is the same film as its Stremio (IMDb) entry: once the
+    // IMDb id is confirmed, progress is kept under it, or the two would each hold part of it.
+    const id = localProgressId(s, rid, rv);
+    if (id !== s.meta.id) {
+      clearResume(s.meta.id, se, ep, current.ownerId);
+      if (localCwEntry(s.meta.id, true, current.ownerId)) clearLocalCw(s.meta.id, current.ownerId);
+    }
     if (sn.durationSec > 0 && sn.durationSec < STUB_MAX_SEC) return;
     const pos = current.position;
     if (pos < MIN_POSITION_SEC) return;
@@ -193,6 +224,8 @@ export function useResumeAutosave(params: ResumeAutosaveParams) {
     const cs = seasonForeign ? se : canonSeason(s, se);
     const finished =
       (sn.durationSec > 0 && pos / sn.durationSec >= WATCHED_RATIO) || isNaturalEnd(sn, pos);
+    const done =
+      (sn.durationSec > 0 && pos / sn.durationSec >= DONE_RATIO) || isNaturalEnd(sn, pos);
     current.lastSaved = pos * 1000;
     const covered =
       s.episodeSpan && cs === s.episodeSpan.season
@@ -203,7 +236,7 @@ export function useResumeAutosave(params: ResumeAutosaveParams) {
         : typeof ep === "number"
           ? [ep]
           : [];
-    if (finished) {
+    if (done) {
       if (covered.length) {
         for (const coveredEpisode of covered) clearResume(id, se, coveredEpisode, current.ownerId);
       } else clearResume(id, se, ep, current.ownerId);
@@ -262,10 +295,8 @@ export function useResumeAutosave(params: ResumeAutosaveParams) {
         setManualWatched(id, cs, coveredEpisode, true);
       void syncSeriesWatchedToStremio(s.meta, rv ? rid : null);
     }
-    if (s.meta.type === "movie" && finished) {
-      setMovieWatchedLocal(id, true);
-      clearLocalCw(id, current.ownerId);
-    }
+    if (s.meta.type === "movie" && finished) setMovieWatchedLocal(id, true);
+    if (s.meta.type === "movie" && done) clearLocalCw(id, current.ownerId);
     if (finished) {
       recordWatchEvent({
         id,
@@ -299,7 +330,7 @@ export function useResumeAutosave(params: ResumeAutosaveParams) {
         s.meta.type === "movie" ||
         s.meta.type === "anime" ||
         animeLocal) &&
-      !(s.meta.type === "movie" && finished)
+      !(s.meta.type === "movie" && done)
     ) {
       saveLocalCw(
         {
