@@ -8,6 +8,14 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf
 // Execute production functions with isolated storage and no network or React rendering.
 function load(path, mocks = {}, storage = undefined) {
   const defaultMocks = {
+    "@/lib/cw-profile": { separateLibraryScope: () => null },
+    "@/lib/profile-library": {
+      libraryHeldByOthers: () => false,
+      ownsLibraryItem: () => true,
+      recordLibraryOwnership: () => {},
+      setLibraryCloudProbe: () => {},
+      subscribeLibOwners: () => () => {},
+    },
     "@/lib/nuvio/nuvio-sync": {
       isNuvioProviderActive: () => false,
       resolveNuvioProfileIndex: () => 1,
@@ -230,7 +238,10 @@ test("invalidated refreshes cannot publish or retain stale membership", async ()
           finishTrakt = resolve;
         }),
     },
-    "@/lib/watchlist": { setWatchlistAggregate: (ids) => published.push(ids) },
+    "@/lib/watchlist": {
+      setWatchlistAggregate: (ids) => published.push(ids),
+      setWatchlistCloudIds: () => {},
+    },
   });
   const pending = api.refreshWatchlistAggregates("test-auth", true, false, () => current);
   await Promise.resolve();
@@ -248,7 +259,10 @@ test("current refreshes combine all connected providers and exclude temporary it
     "@/lib/stremio": { library: async () => [cloud("tt1"), { ...cloud("tt9"), temp: true }] },
     "@/lib/trakt/watchlist": { fetchWatchlist: async () => [trakt(2, "tt2", 1992)] },
     "@/lib/simkl/watchlist": { fetchWatchlist: async () => [trakt(3, "tt3", 2019)] },
-    "@/lib/watchlist": { setWatchlistAggregate: (ids) => published.push(ids) },
+    "@/lib/watchlist": {
+      setWatchlistAggregate: (ids) => published.push(ids),
+      setWatchlistCloudIds: () => {},
+    },
   });
   const items = await api.refreshWatchlistAggregates("test-auth", true, true);
   assert.equal(items.length, 1);
@@ -301,7 +315,10 @@ test("a late Nuvio snapshot cannot clear the next account's watchlist membership
         readCachedNuvioLibrary: () => [{ content_id: accountId === "user-a" ? "tt-a" : "tt-b" }],
         pullNuvioLibrarySnapshot: () => (accountId === "user-a" ? pullA : pullB),
       },
-      "@/lib/watchlist": { setWatchlistAggregate: (ids) => published.push([...ids]) },
+      "@/lib/watchlist": {
+      setWatchlistAggregate: (ids) => published.push([...ids]),
+      setWatchlistCloudIds: () => {},
+    },
     });
 
     api.WatchlistSync();

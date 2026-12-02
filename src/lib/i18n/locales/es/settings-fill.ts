@@ -229,6 +229,9 @@ const settingsFill: Record<string, string> = {
     "Solo se ejecuta cuando tocas ese botón, así que no cuesta nada a menos que lo solicites.",
   "Keep Continue Watching private to each profile":
     "Mantener Seguir viendo privado para cada perfil",
+  "Keep each profile's library separate": "Mantener separada la biblioteca de cada perfil",
+  "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
+    "Los perfiles que comparten esta cuenta de Stremio tienen cada uno su propia lista, sus marcas de visto y su «Seguir viendo». Todo lo que ya está en la cuenta se queda con el perfil principal. Las apps de Stremio siguen mostrando la biblioteca completa.",
   "Keep your local time visible during fullscreen playback and choose how it looks.":
     "Mantén visible tu hora local durante la reproducción en pantalla completa y elige cómo se verá.",
   "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":

@@ -1,4 +1,5 @@
 import { saveStremioBookmark } from "@/lib/stremio";
+import { recordLibraryOwnership } from "@/lib/profile-library";
 import { traktRequest } from "./client";
 import { fetchWatchlist } from "./watchlist";
 import type { TraktIds, TraktItem } from "./types";
@@ -111,6 +112,7 @@ export async function runImport(
     const id = traktItemToStremioId(it);
     if (id) {
       try {
+        recordLibraryOwnership([id], true);
         await saveStremioBookmark(authKey, id, {
           type: it.type === "show" ? "series" : "movie",
           name: it.title,

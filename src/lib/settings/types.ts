@@ -684,6 +684,9 @@ export type Settings = {
   pluginsPosterLanguages: boolean;
   pluginsPosterQuality: boolean;
   cwPerProfile: boolean;
+  /** Profiles sharing a Stremio login keep their own watchlist, watched marks and Continue
+   * Watching. The cloud library stays shared; see lib/profile-library.ts. */
+  libraryPerProfile: boolean;
   closeToTray: boolean;
   trayAlwaysOnTop: boolean;
   pauseMinimized: boolean;

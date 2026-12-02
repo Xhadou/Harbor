@@ -198,6 +198,8 @@ test("Library tab removal uses the bookmark operation and preserves History", as
     removeStremioLibraryItem: f.api.removeStremioLibraryItem,
     removeStremioBookmark: f.api.removeStremioBookmark,
     removeFromWatchlist() {},
+    recordLibraryOwnership() {},
+    libraryHeldByOthers: () => false,
     refreshWatchlistAggregates: async () => [],
     settings: {},
     mode: "library",

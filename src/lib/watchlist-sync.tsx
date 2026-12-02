@@ -7,7 +7,7 @@ import type { TraktItem } from "@/lib/trakt/types";
 import { useTrakt } from "@/lib/trakt/provider";
 import { fetchWatchlist as fetchSimklWatchlist } from "@/lib/simkl/watchlist";
 import { useSimkl } from "@/lib/simkl/provider";
-import { setWatchlistAggregate } from "@/lib/watchlist";
+import { setWatchlistAggregate, setWatchlistCloudIds } from "@/lib/watchlist";
 import { isNuvioProviderActive, resolveNuvioProfileIndex } from "@/lib/nuvio/nuvio-sync";
 import { getNuvioAccountId } from "@/lib/nuvio/nuvio-client";
 import { readCachedNuvioLibrary, pullNuvioLibrarySnapshot } from "@/lib/nuvio/nuvio-library";
@@ -20,6 +20,7 @@ const STORE: { stremio: string[]; nuvio: string[]; trakt: string[]; simkl: strin
 };
 
 function pushAggregate() {
+  setWatchlistCloudIds(STORE.stremio);
   setWatchlistAggregate([...STORE.stremio, ...STORE.nuvio, ...STORE.trakt, ...STORE.simkl]);
 }
 

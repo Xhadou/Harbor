@@ -148,6 +148,7 @@ export const BACKUP_SECTIONS: readonly BackupSection[] = [
     patterns: [
       "harbor.watchlist.",
       "harbor.localwatchlist.",
+      "harbor.libowner.v1.",
       "harbor.localcw.",
       "harbor.favorites.",
       "harbor.charfavorites.",
