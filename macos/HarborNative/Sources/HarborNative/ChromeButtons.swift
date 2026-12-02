@@ -100,9 +100,9 @@ final class ChromeButtons: NSObject {
         } else {
             backLeadingValue = Self.afterTrafficLights
         }
-        toggleMount.setMounted(showToggle)
+        toggleMount.setMounted(showToggle, fading: true)
         let backWasMounted = backMount.isMounted
-        backMount.setMounted(chromeVisible && canGoBack)
+        backMount.setMounted(chromeVisible && canGoBack, fading: true)
         guard slideMs > 0, backWasMounted, backMount.isMounted, let leading = backLeadingConstraint
         else {
             backLeadingConstraint?.constant = backLeadingValue
@@ -177,13 +177,64 @@ final class GlassMount {
         view.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    func setMounted(_ mounted: Bool) {
-        guard mounted != isMounted, let container else { return }
+    /// What was last asked for. While a fade out runs the view is still mounted, and
+    /// asking for it again keeps it.
+    private var wanted = false
+
+    /// How long a control takes to fade in or out (`fading`).
+    static let fadeIn: TimeInterval = 0.26
+    static let fadeOut: TimeInterval = 0.2
+
+    /// `fading`: the view fades in when it comes and out before it goes, instead of
+    /// appearing or vanishing in one frame. Off for the sidebar, which slides.
+    func setMounted(_ mounted: Bool, fading: Bool = false) {
+        guard let container else { return }
+        let wasWanted = wanted
+        wanted = mounted
+        let fades = fading && Self.canFade(container.window)
         if mounted {
-            container.addSubview(view, positioned: .above, relativeTo: nil)
-            NSLayoutConstraint.activate(constraints(view, container))
+            if !isMounted {
+                container.addSubview(view, positioned: .above, relativeTo: nil)
+                NSLayoutConstraint.activate(constraints(view, container))
+                view.alphaValue = fades ? 0 : 1
+            } else if !fades {
+                view.alphaValue = 1
+            }
+            guard fades, !wasWanted || view.alphaValue < 1 else { return }
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = Self.fadeIn
+                context.timingFunction = CAMediaTimingFunction(controlPoints: 0, 0, 0.2, 1)
+                view.animator().alphaValue = 1
+            }
         } else {
-            view.removeFromSuperview()
+            guard isMounted else { return }
+            guard fades else {
+                view.removeFromSuperview()
+                view.alphaValue = 1
+                return
+            }
+            guard wasWanted else { return }
+            NSAnimationContext.runAnimationGroup(
+                { context in
+                    context.duration = Self.fadeOut
+                    context.timingFunction = CAMediaTimingFunction(controlPoints: 0.4, 0, 1, 1)
+                    view.animator().alphaValue = 0
+                },
+                completionHandler: {
+                    MainActor.assumeIsolated { [weak self] in
+                        guard let self, !self.wanted else { return }
+                        self.view.removeFromSuperview()
+                        self.view.alphaValue = 1
+                    }
+                })
         }
+    }
+
+    /// Nothing fades in a window nobody can see, or for someone who asked for less motion.
+    private static func canFade(_ window: NSWindow?) -> Bool {
+        guard let window, window.isVisible, window.occlusionState.contains(.visible) else {
+            return false
+        }
+        return !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }
 }
