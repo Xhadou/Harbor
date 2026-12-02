@@ -615,6 +615,14 @@ function openingPageKey(stack: Frame[]): string | null {
 /** On the root while the page changes to the source picker or back from it. */
 const PICKER_CHANGE_CLASS = "mac-picker-vt";
 
+/**
+ * On the root while Settings opens or closes, beside `data-settings-vt` saying which.
+ * Opened from the sidebar's gear it grows out of it (page-opening.ts); opened any other
+ * way it has nothing to grow from, and comes and goes as a slow fade instead.
+ */
+const SETTINGS_CHANGE_CLASS = "mac-settings-vt";
+const SETTINGS_DIRECTION = "data-settings-vt";
+
 /** On the root while a page gives way to the player opening over the whole window. */
 const PLAYER_CHANGE_CLASS = "mac-player-vt";
 
@@ -827,7 +835,9 @@ export function ViewProvider({ children }: { children: ReactNode }) {
     const before = transitionPageKey(from);
     const opening = pageOpening(openingPageKey(from), () => openingPageKey(stackRef.current));
     const isPicker = (stack: Frame[]) => stack[stack.length - 1]?.kind === "picker";
+    const isSettings = (stack: Frame[]) => stack[stack.length - 1]?.kind === "settings";
     const fromPicker = isPicker(from);
+    const fromSettings = isSettings(from);
     commitWithPageTransition(
       commit,
       before !== null,
@@ -840,6 +850,11 @@ export function ViewProvider({ children }: { children: ReactNode }) {
         if (toPlayer) document.documentElement.classList.add(PLAYER_CHANGE_CLASS);
         else if (changed && (fromPicker || isPicker(stackRef.current)))
           document.documentElement.classList.add(PICKER_CHANGE_CLASS);
+        const toSettings = isSettings(stackRef.current);
+        if (changed && fromSettings !== toSettings) {
+          document.documentElement.classList.add(SETTINGS_CHANGE_CLASS);
+          document.documentElement.setAttribute(SETTINGS_DIRECTION, toSettings ? "open" : "close");
+        }
         return changed;
       },
       {
@@ -847,7 +862,12 @@ export function ViewProvider({ children }: { children: ReactNode }) {
         arrive: () => opening?.arrive(),
         done: () => {
           opening?.done();
-          document.documentElement.classList.remove(PICKER_CHANGE_CLASS, PLAYER_CHANGE_CLASS);
+          document.documentElement.classList.remove(
+            PICKER_CHANGE_CLASS,
+            PLAYER_CHANGE_CLASS,
+            SETTINGS_CHANGE_CLASS,
+          );
+          document.documentElement.removeAttribute(SETTINGS_DIRECTION);
         },
       },
     );

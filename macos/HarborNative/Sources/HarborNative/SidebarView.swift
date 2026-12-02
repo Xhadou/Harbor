@@ -25,6 +25,14 @@ final class SidebarModel {
     @ObservationIgnored var onSelect: (String) -> Void = { _ in }
     @ObservationIgnored var onAccount: () -> Void = {}
 
+    /// The Settings gear's frame in the foot's own coordinates, kept up to date by the foot.
+    @ObservationIgnored var gearFrame: CGRect?
+
+    /// Every row, in order: what changing the list means.
+    var rowIDs: [String] {
+        groups.flatMap { [$0.id] + $0.items.map(\.id) }
+    }
+
     var activeID: String? {
         groups.lazy.flatMap(\.items).first(where: \.active)?.id
     }
@@ -36,7 +44,24 @@ final class SidebarModel {
         apply(payload)
     }
 
+    /// The list's opacity, for a change of every row (see `SidebarHost.apply`).
+    var listOpacity: Double = 1
+
     func apply(_ payload: SidebarPayload) {
+        applyRows(payload)
+        applyRest(payload)
+    }
+
+    /// The ids of the rows a payload lists.
+    static func itemIDs(_ payload: SidebarPayload) -> Set<String> {
+        Set(payload.items.map(\.id))
+    }
+
+    var itemIDs: Set<String> {
+        Set(groups.flatMap { $0.items.map(\.id) })
+    }
+
+    func applyRows(_ payload: SidebarPayload) {
         // Listed sections first, in order; anything else keeps its own group so
         // an item the web app adds later is never dropped.
         var order = (payload.sections ?? []).map(\.id)
@@ -50,6 +75,9 @@ final class SidebarModel {
             guard !items.isEmpty else { return nil }
             return Group(section: SidebarSection(id: id, title: titles[id] ?? nil), items: items)
         }
+    }
+
+    func applyRest(_ payload: SidebarPayload) {
         if payload.account?.image != account?.image {
             accountPicture = AccountPicture.decode(payload.account?.image)
         }
@@ -104,6 +132,7 @@ struct SidebarList: View {
                 LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
                     .frame(height: 18)
             })
+        .opacity(model.listOpacity)
     }
 
     private var selection: Binding<String?> {
@@ -169,11 +198,18 @@ struct SidebarFoot: View {
                 .buttonStyle(.plain)
                 .help(settings.title)
                 .accessibilityLabel(settings.title)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: {
+                    model.gearFrame = $0
+                }
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
+        .coordinateSpace(.named(Self.space))
     }
+
+    /// The foot's own space: the hosting view's bounds.
+    private nonisolated static let space = "sidebar-foot"
 }
 
 /// The profile's picture at the foot, as the web app's account menu draws it:
