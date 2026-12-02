@@ -548,6 +548,7 @@ export const DEFAULT: Settings = {
   pluginsPosterLanguages: false,
   pluginsPosterQuality: false,
   cwPerProfile: false,
+  libraryPerProfile: false,
   closeToTray: false,
   trayAlwaysOnTop: false,
   pauseMinimized: true,

@@ -1530,6 +1530,9 @@ const settings: Record<string, string> = {
   "Jump to the top-bar search from anywhere.": "Her yerden üst çubuktaki aramaya geçin.",
   "Just change region": "Yalnızca bölgeyi değiştir",
   "Keep Continue Watching private to each profile": "İzlemeye Devam Et'i her profile özel tut",
+  "Keep each profile's library separate": "Her profilin kitaplığını ayrı tut",
+  "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
+    "Bu Stremio hesabını paylaşan profillerin her biri kendi izleme listesine, izlendi işaretlerine ve İzlemeye Devam Et satırına sahip olur. Hesapta zaten olan her şey ana profilde kalır. Stremio'nun kendi uygulamaları kitaplığın tamamını göstermeye devam eder.",
   "Keep Dolby Vision, HDR10, HLG. Drop SDR.": "Dolby Vision, HDR10 ve HLG'yi koru. SDR'yi çıkar.",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
     "Harbor her zaman bir tık uzağınızda olsun. Çıkmak yerine sistem tepsisine kapatın ve tepsi menüsünden kontrol edin. Bu ayarlar tepsi menüsüne de anında yansır.",
