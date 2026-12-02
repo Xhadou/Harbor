@@ -1,3 +1,4 @@
+import { isMacDesktop } from "@/lib/platform";
 import { useId } from "react";
 import { PickerLayoutPreview } from "./picker-layout-preview";
 import { useSettings } from "@/lib/settings";
@@ -60,15 +61,23 @@ export function PickerTab() {
         />
         <ToggleRow
           label={t("Show release name")}
-          sub={t("Show release filenames in the Condensed picker and Big Picture.")}
+          sub={
+            isMacDesktop()
+              ? t("Show release filenames in the Condensed picker.")
+              : t("Show release filenames in the Condensed picker and Big Picture.")
+          }
           value={settings.pickerShowFilename}
           onChange={(v) => update({ pickerShowFilename: v })}
         />
         <ToggleRow
           label={t("Show full descriptions")}
-          sub={t(
-            "Show complete addon descriptions in the Stremio picker, downloads, and Big Picture.",
-          )}
+          sub={
+            isMacDesktop()
+              ? t("Show complete addon descriptions in the Stremio picker and downloads.")
+              : t(
+                  "Show complete addon descriptions in the Stremio picker, downloads, and Big Picture.",
+                )
+          }
           value={settings.fullStreamDescription}
           onChange={(v) => update({ fullStreamDescription: v })}
         />

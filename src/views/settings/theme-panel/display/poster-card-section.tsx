@@ -1,3 +1,4 @@
+import { isMacDesktop } from "@/lib/platform";
 import { fillStyle } from "@/components/slider";
 import { useEffect, useRef } from "react";
 import { useSettingsSamples, useSettingsSampleMeta, useSampleArtwork } from "@/lib/sample-artwork";
@@ -56,7 +57,7 @@ export function PosterCardSection() {
             value={settings.rowCardStyle}
             options={[
               { value: "poster", label: t("Poster") },
-              { value: "tv", label: t("TV") },
+              { value: "tv", label: isMacDesktop() ? t("Wide") : t("TV") },
             ]}
             onChange={(v) => update({ rowCardStyle: v })}
           />

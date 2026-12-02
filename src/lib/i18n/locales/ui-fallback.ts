@@ -3120,6 +3120,16 @@ const uiFallback: Record<string, string> = {
   "Show all settings": "Show all settings",
   "More settings": "More settings",
   "Fewer settings": "Fewer settings",
+  Wide: "Wide",
+  "On the wide card": "On the wide card",
+  "Show release filenames in the Condensed picker.":
+    "Show release filenames in the Condensed picker.",
+  "Show complete addon descriptions in the Stremio picker and downloads.":
+    "Show complete addon descriptions in the Stremio picker and downloads.",
+  "Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.":
+    "Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.",
+  "Show each addon's results in the order it returned them, grouped by your addon list, as Stremio does.":
+    "Show each addon's results in the order it returned them, grouped by your addon list, as Stremio does.",
   "Move focus with the arrow keys and Return.": "Move focus with the arrow keys and Return.",
   "Keyboard navigation": "Keyboard navigation",
   "Keyboard navigation in the player": "Keyboard navigation in the player",
