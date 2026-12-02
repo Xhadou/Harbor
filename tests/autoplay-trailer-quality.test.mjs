@@ -120,6 +120,7 @@ function settingsViews(settings) {
       return { useSettings: () => ({ settings, update: (patch) => patches.push(patch) }) };
     if (name === "@/lib/i18n") return { useT: () => (value) => value };
     if (name === "../autoplay-trailer-quality") return control;
+    if (name === "@/lib/platform") return { isMacDesktop: () => false };
     return placeholders;
   };
   control = evaluate("views/settings/autoplay-trailer-quality.tsx", resolve);

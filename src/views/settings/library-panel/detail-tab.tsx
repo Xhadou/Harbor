@@ -1,7 +1,7 @@
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { Section, Segmented, ToggleRow } from "../shared";
-import { SettingGroup, SettingRow, Nested, SettingsWorkbench } from "../kit";
+import { SettingGroup, SettingRow, Nested, SettingsWorkbench, NotOnMac } from "../kit";
 import { SpoilerPreview } from "../spoiler-preview";
 import { EpisodeCardPreview } from "../episode-card-previews";
 import { EpisodeScalePreview } from "./episode-scale-preview";
@@ -141,7 +141,9 @@ export function DetailTab() {
               onChange={(v) => update({ episodeCardScale: parseFloat(v) })}
             />
           </SettingRow>
-          <EpisodeScalePreview />
+          <NotOnMac>
+            <EpisodeScalePreview />
+          </NotOnMac>
           <ToggleRow
             label={t("High-quality episode images")}
             sub={t("Use sharper artwork for large cards. Uses more data and may load more slowly.")}

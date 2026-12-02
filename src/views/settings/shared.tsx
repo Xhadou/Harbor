@@ -14,6 +14,7 @@ import { advanceFocus } from "@/lib/keyboard-navigation";
 import { getDirection, isRtl } from "@/lib/keyboard-navigation/geometry";
 import { openUrl } from "@/lib/window";
 import { sourceTranslationKey, useT, useUiLanguage } from "@/lib/i18n";
+import { isMacDesktop } from "@/lib/platform";
 import { HoverPreviewCard } from "./setting-preview";
 import { NewBadge } from "./new-badge";
 
@@ -532,7 +533,7 @@ export function ToggleRow({
   leading,
   lockReason,
   note,
-  preview,
+  preview: previewProp,
   newId,
   badge,
   warn,
@@ -549,6 +550,8 @@ export function ToggleRow({
   badge?: React.ReactNode;
   warn?: string;
 }) {
+  // macOS Settings is plain rows: no hover pictures, and so no eye icon saying one is there.
+  const preview = isMacDesktop() ? undefined : previewProp;
   const locked = !!lockReason;
   const effective = value && !locked;
   const subText: React.ReactNode = lockReason ?? note ?? sub;

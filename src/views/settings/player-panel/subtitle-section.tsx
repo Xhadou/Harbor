@@ -173,7 +173,7 @@ export function SubtitleStylePanel() {
   );
 
   return (
-    <SettingsWorkbench preview={<SubtitlePreview />}>
+    <SettingsWorkbench keepOnMac preview={<SubtitlePreview />}>
       <SettingGroup label={t("Background")}>
         {styles.map((s) => (
           <ChoiceBlock

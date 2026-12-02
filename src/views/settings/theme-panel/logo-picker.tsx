@@ -5,7 +5,7 @@ import { applyAppIcon } from "@/lib/app-icon";
 import { HAS_MUSIC } from "@/lib/features/edition";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
-import { SettingRow } from "../kit";
+import { SettingRow, NotOnMac } from "../kit";
 import { ToggleRow } from "../shared";
 import { SButton, SRow } from "../ui";
 import { processLogoImage } from "./image-utils";
@@ -265,16 +265,18 @@ function AppIconPicker() {
         }
       />
 
-      {open && (
-        <div className="animate-fade-in flex flex-col gap-3 pt-1">
-          <span className="harbor-settings-label">
-            {isMacDesktop() ? t("In the Dock") : t("On the taskbar")}
-          </span>
-          <div className="w-[172px]">
-            <TaskbarPreview srcs={PRESET_SRCS} active={rot} />
+      <NotOnMac>
+        {open && (
+          <div className="animate-fade-in flex flex-col gap-3 pt-1">
+            <span className="harbor-settings-label">
+              {isMacDesktop() ? t("In the Dock") : t("On the taskbar")}
+            </span>
+            <div className="w-[172px]">
+              <TaskbarPreview srcs={PRESET_SRCS} active={rot} />
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </NotOnMac>
 
       {open && (
         <div className="animate-fade-in grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3 pt-1">

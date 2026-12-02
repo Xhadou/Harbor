@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { listMpvAudioDevices, type MpvAudioDevice } from "@/lib/player/mpv";
-import { SettingRow } from "../kit";
+import { SettingRow, NotOnMac } from "../kit";
 import { Section, Segmented, ToggleRow } from "../shared";
 import { AudioProfilePreview } from "./audio-profile-preview";
 import { VolumeBoostPreview } from "./volume-boost-preview";
@@ -60,7 +60,9 @@ export function AudioTab() {
             ]}
             onChange={(v) => update({ audioProfile: v })}
           />
-          <AudioProfilePreview profile={settings.audioProfile} />
+          <NotOnMac>
+            <AudioProfilePreview profile={settings.audioProfile} />
+          </NotOnMac>
         </div>
       </SettingRow>
       <SettingRow
@@ -76,7 +78,9 @@ export function AudioTab() {
             options={VOLUME_BOOST_OPTIONS}
             onChange={(v) => update({ volumeBoostMax: Number(v) })}
           />
-          <VolumeBoostPreview max={settings.volumeBoostMax} />
+          <NotOnMac>
+            <VolumeBoostPreview max={settings.volumeBoostMax} />
+          </NotOnMac>
         </div>
       </SettingRow>
       <AudioOutputRow />
