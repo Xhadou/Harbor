@@ -19,6 +19,9 @@ final class SidebarHost: NSObject {
     /// It moves off without a pause and takes most of its time to settle. The page's
     /// content follows on the same curve (`SIDEBAR_SLIDE_EASE` in native-layout.ts).
     static let slideCurve = CAMediaTimingFunction(controlPoints: 0.3, 0, 0.1, 1)
+    /// Rows that come and go (the Settings pages for the app's, More settings, search
+    /// results) fade and move on the pane's own time and curve.
+    private static let rowAnimation = Animation.timingCurve(0.3, 0, 0.1, 1, duration: slideDuration)
     /// The pane's leading edge when it is out of the window.
     private static let awayLeading: CGFloat = -(width + margin)
 
@@ -30,6 +33,7 @@ final class SidebarHost: NSObject {
     private var leading: NSLayoutConstraint?
     private var top: NSLayoutConstraint?
     private var barInset: CGFloat = 0
+    private weak var foot: NSView?
     /// Counts the changes of state, so a slide that was overtaken does not finish the old one.
     private var slideCount = 0
     private let onToggle: () -> Void
@@ -51,8 +55,9 @@ final class SidebarHost: NSObject {
         self.window = window
         search = SearchFieldController(window: window, emit: emit)
         super.init()
-        model.onSelect = { [search] id in
-            emit("sidebar-select", SidebarSelectPayload(id: id))
+        model.onSelect = { [weak self, search] id in
+            let from = id == self?.model.settings?.id ? self?.gearRect() : nil
+            emit("sidebar-select", SidebarSelectPayload(id: id, from: from))
             // The list took the keyboard with the click. Hand it back, or the
             // arrow keys would walk the sidebar instead of the page.
             DispatchQueue.main.async { search.focusWebContent() }
@@ -72,6 +77,7 @@ final class SidebarHost: NSObject {
 
         let list = NSHostingView(rootView: SidebarList(model: model))
         let foot = NSHostingView(rootView: SidebarFoot(model: model))
+        self.foot = foot
         let pane = NSView()
         for view in [header, toggle, search.field, list, foot] {
             view.translatesAutoresizingMaskIntoConstraints = false
@@ -137,7 +143,8 @@ final class SidebarHost: NSObject {
     func apply(_ payload: SidebarPayload) {
         let wasWanted = model.isWanted
         let wasShown = model.isShown
-        model.apply(payload)
+        applyRows(payload, animated: wasShown && payload.visible && !payload.collapsed)
+        model.applyRest(payload)
         // The pane slides when the person shows or hides it on a view that has a sidebar,
         // and when a change of page says so. Anything else without one (the player) takes
         // it away, and gives it back, at once.
@@ -152,6 +159,46 @@ final class SidebarHost: NSObject {
         layoutChanged()
         motionMs = 0
     }
+
+    /// Rows waiting for the list to finish fading out; the newest payload wins.
+    private var swapRows: SidebarPayload?
+
+    /// A change of rows in a pane already on screen animates; one sliding in arrives with
+    /// its rows in place. Rows that come and go among others that stay fade and move.
+    /// When every row changes (the app's pages for the Settings pages and back) the two
+    /// lists would slide through each other, so the old one fades out and the new one in.
+    private func applyRows(_ payload: SidebarPayload, animated: Bool) {
+        if swapRows != nil {
+            swapRows = payload
+            return
+        }
+        guard animated, Self.canSlide(in: window),
+            SidebarModel(payload: payload).rowIDs != model.rowIDs
+        else {
+            model.applyRows(payload)
+            return
+        }
+        let current = model.itemIDs
+        guard current.isEmpty || current.isDisjoint(with: SidebarModel.itemIDs(payload)) else {
+            withAnimation(Self.rowAnimation) { model.applyRows(payload) }
+            return
+        }
+        swapRows = payload
+        withAnimation(.timingCurve(0.4, 0, 1, 1, duration: Self.swapOut)) {
+            model.listOpacity = 0
+        } completion: { [weak self] in
+            guard let self, let rows = self.swapRows else { return }
+            self.swapRows = nil
+            self.model.applyRows(rows)
+            withAnimation(.timingCurve(0, 0, 0.2, 1, duration: Self.swapIn)) {
+                self.model.listOpacity = 1
+            }
+        }
+    }
+
+    /// The old list's fade out and the new one's fade in, together the pane's slide time.
+    private static let swapOut: TimeInterval = 0.14
+    private static let swapIn: TimeInterval = 0.24
 
     /// Nothing slides in a window nobody can see, or for someone who asked for less motion.
     private static func canSlide(in window: NSWindow?) -> Bool {
@@ -196,6 +243,15 @@ final class SidebarHost: NSObject {
                 glass.superview?.layoutSubtreeIfNeeded()
             },
             completionHandler: { MainActor.assumeIsolated { finish() } })
+    }
+
+    /// The gear in the window, for Settings to open out of.
+    private func gearRect() -> OriginRect? {
+        guard let foot, foot.window != nil, let frame = model.gearFrame else { return nil }
+        let inWindow = foot.convert(frame, to: nil)
+        return OriginRect(
+            left: inWindow.minX, bottom: inWindow.minY, width: inWindow.width,
+            height: inWindow.height)
     }
 
     @objc private func toggleClicked(_ sender: Any?) {

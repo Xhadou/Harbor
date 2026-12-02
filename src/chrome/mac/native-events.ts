@@ -19,8 +19,12 @@ export type NativeLayout = {
   sidebarMotionMs?: number;
 };
 
+/** A native control's place in the window, in points from its left and bottom edges. */
+export type NativeOriginRect = { left: number; bottom: number; width: number; height: number };
+
 export type NativeEventPayloads = {
-  "sidebar-select": { id: string };
+  /** `from`: where the pressed control is, for a page that opens out of it (the Settings gear). */
+  "sidebar-select": { id: string; from?: NativeOriginRect };
   "sidebar-account": Record<string, never>;
   "toolbar-back": Record<string, never>;
   "toolbar-toggle-sidebar": Record<string, never>;
