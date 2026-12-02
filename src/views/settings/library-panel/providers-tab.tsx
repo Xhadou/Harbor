@@ -67,7 +67,8 @@ export function ProvidersTab(props: ProviderKeysArgs) {
         </SettingGroup>
       </Section>
 
-      <SportsApiSetting />
+      {/* The Mac has no Sports section. */}
+      {!isMacDesktop() && <SportsApiSetting />}
       <GameMetadataSetting />
 
       <Section title={t("Titles and descriptions")}>
