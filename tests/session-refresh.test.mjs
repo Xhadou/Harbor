@@ -101,6 +101,7 @@ function fixture(options = {}) {
   modules["@/lib/account/authenticated-fetch"] = authenticated;
   const client = load("src/lib/account/client.ts");
   modules["./client"] = client;
+  modules["@/lib/profile-sync/vault-crypto"] = { rememberVaultKey: async () => {}, hasVaultKey: () => true, onVaultKeyChanged: () => () => {} };
   const identity = load("src/lib/account/identity.ts");
   const social = load("src/lib/social/client.ts");
   const runner = load("src/lib/account/session-refresh-runner.ts");

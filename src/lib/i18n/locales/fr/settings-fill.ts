@@ -224,6 +224,14 @@ const settingsFill: Record<string, string> = {
   "Keep each profile's library separate": "Garder la bibliothèque de chaque profil séparée",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "Les profils qui partagent ce compte Stremio ont chacun leur propre liste, leurs marques « vu » et leur « Reprendre la lecture ». Tout ce qui est déjà dans le compte reste au profil principal. Les applications Stremio continuent d'afficher toute la bibliothèque.",
+  "Bring your sign-ins to your other devices":
+    "Emporter vos connexions sur vos autres appareils",
+  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
+    "Saisissez votre mot de passe Harbor une fois sur cet appareil. Vos connexions Stremio et vos clés sont verrouillées avec lui avant de partir, donc le serveur de Harbor ne peut pas les lire.",
+  "Enter password":
+    "Saisir le mot de passe",
+  "Harbor password":
+    "Mot de passe Harbor",
   "Keep your local time visible during fullscreen playback and choose how it looks.":
     "Afficher votre heure locale pendant la lecture en plein écran et choisir son apparence.",
   "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":

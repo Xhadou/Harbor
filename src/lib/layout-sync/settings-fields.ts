@@ -148,6 +148,13 @@ const NOT_PLAIN = new Set<string>([
   "traktUsername",
 ]);
 
+const SEALED = new Set<string>(SEALED_SETTING_FIELDS);
+
+/** Whether a settings field travels sealed in the account vault. */
+export function isSealedSetting(field: string): boolean {
+  return SEALED.has(field);
+}
+
 /** Whether a settings field travels in the readable `settings` section. */
 export function isPlainSyncedSetting(field: string): boolean {
   return !NOT_PLAIN.has(field);

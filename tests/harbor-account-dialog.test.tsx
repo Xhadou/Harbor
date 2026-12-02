@@ -127,6 +127,7 @@ async function fixture(
   const auth = add("@/lib/theme-auth", "lib/theme-auth.ts");
   add("./authenticated-fetch", "lib/account/authenticated-fetch.ts");
   add("./client", "lib/account/client.ts");
+  dependencies["@/lib/profile-sync/vault-crypto"] = { rememberVaultKey: async () => {}, hasVaultKey: () => true, onVaultKeyChanged: () => () => {} };
   add("@/lib/account/identity", "lib/account/identity.ts");
   add("@/lib/account/error-messages", "lib/account/error-messages.ts");
   add("@/components/icons/harbor-mark", "components/icons/harbor-mark.tsx");

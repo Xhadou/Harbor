@@ -194,6 +194,14 @@ const catalog: Record<string, string> = {
   "Keep each profile's library separate": "Pisahkan pustaka setiap profil",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "Profil yang berbagi akun Stremio ini masing-masing mendapat daftar tontonan, tanda sudah ditonton, dan Lanjutkan Menonton sendiri. Semua yang sudah ada di akun tetap milik profil utama. Aplikasi Stremio sendiri tetap menampilkan seluruh pustaka.",
+  "Bring your sign-ins to your other devices":
+    "Bawa info masuk Anda ke perangkat lain",
+  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
+    "Masukkan kata sandi Harbor Anda sekali di perangkat ini. Info masuk Stremio dan kunci Anda dikunci dengannya sebelum dikirim, jadi server Harbor tidak dapat membacanya.",
+  "Enter password":
+    "Masukkan kata sandi",
+  "Harbor password":
+    "Kata sandi Harbor",
   "Keep Dolby Vision, HDR10, HLG. Drop SDR.": "Pertahankan Dolby Vision, HDR10, HLG. Hapus SDR.",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
     "Agar Harbor selalu mudah diakses, tutup ke baki sistem alih-alih keluar, lalu kontrol dari menu baki. Pengaturan ini juga langsung dicerminkan di menu baki.",

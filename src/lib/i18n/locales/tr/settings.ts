@@ -1533,6 +1533,14 @@ const settings: Record<string, string> = {
   "Keep each profile's library separate": "Her profilin kitaplığını ayrı tut",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "Bu Stremio hesabını paylaşan profillerin her biri kendi izleme listesine, izlendi işaretlerine ve İzlemeye Devam Et satırına sahip olur. Hesapta zaten olan her şey ana profilde kalır. Stremio'nun kendi uygulamaları kitaplığın tamamını göstermeye devam eder.",
+  "Bring your sign-ins to your other devices":
+    "Oturum açma bilgilerini diğer cihazlarına taşı",
+  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
+    "Harbor şifreni bu cihazda bir kez gir. Stremio oturumların ve anahtarların gönderilmeden önce bu şifreyle kilitlenir, bu yüzden Harbor'un sunucusu onları okuyamaz.",
+  "Enter password":
+    "Şifreyi gir",
+  "Harbor password":
+    "Harbor şifresi",
   "Keep Dolby Vision, HDR10, HLG. Drop SDR.": "Dolby Vision, HDR10 ve HLG'yi koru. SDR'yi çıkar.",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
     "Harbor her zaman bir tık uzağınızda olsun. Çıkmak yerine sistem tepsisine kapatın ve tepsi menüsünden kontrol edin. Bu ayarlar tepsi menüsüne de anında yansır.",

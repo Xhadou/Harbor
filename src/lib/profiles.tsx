@@ -181,7 +181,10 @@ function adoptProfile(
     avatar: next.avatar,
     color: next.color || prev?.color || fallbackColor,
     isPrimary: next.isPrimary,
-    shareStremioWith: prev?.shareStremioWith ?? null,
+    shareStremioWith:
+      next.shareStremioWith !== undefined
+        ? next.shareStremioWith
+        : (prev?.shareStremioWith ?? null),
     passwordHash: next.passwordHash ?? prev?.passwordHash ?? null,
     hideContent: (next.hideContent as ContentFilters | null) ?? null,
     lockedTabs: (next.lockedTabs as HiddenTabs | null) ?? null,
