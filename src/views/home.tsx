@@ -55,7 +55,7 @@ import {
 } from "@/lib/nuvio/nuvio-sync";
 import { isNuvioSignedIn } from "@/lib/nuvio/nuvio-client";
 import { useAuth } from "@/lib/auth";
-import { anyProfileSharesStremioWith, useProfiles } from "@/lib/profiles";
+import { useProfiles, hidesSharedCw } from "@/lib/profiles";
 import { type Meta } from "@/lib/cinemeta";
 import { t, useT, useUiLanguage } from "@/lib/i18n";
 import { useSettings, type StreamingService } from "@/lib/settings";
@@ -188,8 +188,7 @@ export function Home({
   const isNuvioProvider = settings.accountProvider === "nuvio";
   const hideSharedCw =
     !isNuvioProvider &&
-    settings.cwPerProfile &&
-    anyProfileSharesStremioWith(activeProfile, profiles);
+    hidesSharedCw(settings, activeProfile, profiles);
   const heroFull = settings.heroFull;
   const contentDrag = useContentDrag();
   const t = useT();

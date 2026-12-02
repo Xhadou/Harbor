@@ -150,6 +150,7 @@ function harness() {
     },
     "./manual-watched": {},
     "./movie-watched": {},
+    "./active-profile-id": { cloudWatchedIsActiveProfile: () => true },
     "./watched-flag": {},
     "./episode-progress": {},
     "./series-episodes": {

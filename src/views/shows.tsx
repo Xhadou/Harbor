@@ -10,7 +10,7 @@ import { MacPageHero } from "@/components/mac-page-hero";
 import { Row, ScrollRootContext } from "@/components/row";
 import { TmdbNudge } from "@/components/nudge";
 import { useAuth } from "@/lib/auth";
-import { useProfiles, anyProfileSharesStremioWith } from "@/lib/profiles";
+import { useProfiles, hidesSharedCw } from "@/lib/profiles";
 import { topSeries, type Meta } from "@/lib/cinemeta";
 import { useHideAnimeMetas } from "@/lib/anime-hide";
 import { useT } from "@/lib/i18n";
@@ -61,7 +61,7 @@ export function Shows({ active = true }: { active?: boolean }) {
   const { authKey } = useAuth();
   const { activeProfile, profiles } = useProfiles();
   const hideSharedCw =
-    settings.cwPerProfile && anyProfileSharesStremioWith(activeProfile, profiles);
+    hidesSharedCw(settings, activeProfile, profiles);
   const cwVersion = useCwDismissVersion();
   const t = useT();
   const pageRows = usePageRows("shows");

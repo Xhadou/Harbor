@@ -1,3 +1,4 @@
+import { cwIsPrivate } from "@/lib/cw-profile";
 import { isNuvioProviderActive } from "@/lib/active-profile-id";
 import { persistCritical } from "./storage-recovery";
 import { purgeGameNotes } from "./games/game-notes";
@@ -1264,6 +1265,22 @@ export function sharesStremioStorage(
 ): boolean {
   if (!a || !b) return false;
   return stremioSourceProfileId(a, profiles) === stremioSourceProfileId(b, profiles);
+}
+
+/**
+ * Whether Continue Watching leaves out the shared Stremio cloud and shows only this
+ * profile's private progress. Same rule as cwProfileScope's `private` (lib/cw-profile.ts).
+ */
+export function hidesSharedCw(
+  settings: { cwPerProfile?: boolean; libraryPerProfile?: boolean },
+  active: Profile | null,
+  profiles: Profile[],
+): boolean {
+  return cwIsPrivate(
+    settings,
+    anyProfileSharesStremioWith(active, profiles),
+    !!active?.isPrimary,
+  );
 }
 
 export function anyProfileSharesStremioWith(active: Profile | null, profiles: Profile[]): boolean {

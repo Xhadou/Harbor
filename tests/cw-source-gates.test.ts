@@ -37,6 +37,7 @@ function harness(bigPicture: boolean, sources: any, privateProfile = false) {
     "@/lib/profiles": {
       useProfiles: () => ({ activeProfile: { id: "test" }, profiles: [] }),
       anyProfileSharesStremioWith: () => true,
+      hidesSharedCw: (s: { cwPerProfile?: boolean }) => !!s?.cwPerProfile,
     },
     "@/lib/settings": { useSettings: () => ({ settings }) },
     "@/lib/local-cw": {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useAuth } from "@/lib/auth";
-import { anyProfileSharesStremioWith, useProfiles } from "@/lib/profiles";
+import { useProfiles, hidesSharedCw } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
 import { listLocalCw, localCwSourceEnabled, subscribeLocalCw } from "@/lib/local-cw";
 import { animeCwIdsVersion, subscribeAnimeCwIds } from "@/lib/anime-cw-ids";
@@ -122,8 +122,7 @@ export function useContinueWatching(excludeId?: string, limit = 12): CwCard[] {
   const isNuvioProvider = settings.accountProvider === "nuvio";
   const hideSharedCw =
     !isNuvioProvider &&
-    settings.cwPerProfile &&
-    anyProfileSharesStremioWith(activeProfile, profiles);
+    hidesSharedCw(settings, activeProfile, profiles);
   const cwSources = settings.cwSources;
   useEffect(() => {
     setExternalCwSources({

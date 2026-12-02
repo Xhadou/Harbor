@@ -128,7 +128,7 @@ export function useLocalContinueWatching(): LocalCwCard[] {
       if (out.length >= MAX_CARDS) break;
     }
     return out;
-  }, [library, cwVersion, settings.cwPerProfile, activeProfile?.id]);
+  }, [library, cwVersion, settings.cwPerProfile, settings.libraryPerProfile, activeProfile?.id]);
 }
 
 function nextLocalEpisode(current: LocalEntry): LocalEntry | null {

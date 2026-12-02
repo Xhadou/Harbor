@@ -132,6 +132,7 @@ function harness() {
     "@/lib/profiles": {
       useProfiles: () => ({ activeProfile: profile, profiles: [] }),
       anyProfileSharesStremioWith: () => true,
+      hidesSharedCw: (s: { cwPerProfile?: boolean }) => !!s?.cwPerProfile,
     },
     "@/lib/simkl/session": { getSession: () => session, subscribeSession: () => () => {} },
     "@/lib/simkl/list-status": {

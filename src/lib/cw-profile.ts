@@ -78,6 +78,20 @@ function sharedLoginScope(ownerId?: string): SharedLoginScope {
   };
 }
 
+/**
+ * Whether Continue Watching comes from the profile's private stores instead of the shared
+ * cloud. A separate library makes it private for every profile but the primary, which
+ * keeps the cloud's: with the library separated, nobody else writes progress there.
+ */
+export function cwIsPrivate(
+  flags: { cwPerProfile?: boolean; libraryPerProfile?: boolean },
+  sharesLogin: boolean,
+  isPrimary: boolean,
+): boolean {
+  if (!sharesLogin) return false;
+  return !!flags.cwPerProfile || (!!flags.libraryPerProfile && !isPrimary);
+}
+
 /** Read the playback owner without pulling React providers into persistence modules. */
 export function cwProfileScope(ownerId?: string): {
   profileId: string;
@@ -99,12 +113,10 @@ export function cwProfileScope(ownerId?: string): {
       return { profileId: pid, sharedId: pid, private: true };
     }
     const s = sharedLoginScope(ownerId);
-    // A separate library implies private Continue Watching: progress is part of it.
-    const wantsPrivate = s.flags.cwPerProfile || s.flags.libraryPerProfile;
     return {
       profileId: s.profileId,
       sharedId: s.sharedId,
-      private: wantsPrivate && s.sharers.length > 0,
+      private: cwIsPrivate(s.flags, s.sharers.length > 0, s.isPrimary),
     };
   } catch {
     return { profileId: ownerId ?? "", sharedId: ownerId ?? "", private: false };
