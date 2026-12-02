@@ -160,6 +160,11 @@ async function fixture(harborSignedIn = false, stremioSignedIn = false, kid = fa
     },
     "@/lib/social/open-my-profile": { openMyProfile: async () => false },
     "@/lib/social/notification-open": { openNotificationCenter() {} },
+    "@/lib/profile-switch-veil": {
+      switchProfileUnderVeil(_profile: unknown, commit: () => void) {
+        commit();
+      },
+    },
     "@/lib/window": {
       openUrl() {
         throw new Error("Unexpected external sign-in");

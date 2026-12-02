@@ -66,6 +66,7 @@ import {
   writePalette,
 } from "../appearance";
 import { useRuntime, writeLite, writeNavShrink } from "../runtime";
+import { switchProfileUnderVeil } from "@/lib/profile-switch-veil";
 
 // The three shapes the hover preview can open in, in the order they are offered. The icons are the
 // shapes themselves: a landscape frame, an island, and the same frame brought in front of the row.
@@ -234,7 +235,7 @@ export function MidnightAccountMenu({
               const target = pendingSwitch;
               setPendingSwitch(null);
               if (target.passwordHash) ctrl.openPicker({ kind: "unlock", profileId: target.id });
-              else selectProfile(target.id);
+              else switchProfileUnderVeil(target, () => selectProfile(target.id));
             },
             onCancel: () => setPendingSwitch(null),
           }}

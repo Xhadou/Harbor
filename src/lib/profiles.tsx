@@ -714,8 +714,6 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
 
   const [pickerOpen, setPickerOpen] = useState<boolean>(() => {
     let provider = "stremio";
-    let defaultProfileId = "";
-    let nuvioDefaultId = "";
     try {
       const explicit = localStorage.getItem("harbor.account-provider");
       if (explicit) provider = explicit;
@@ -724,8 +722,6 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
         if (rawSettings) {
           const s = JSON.parse(rawSettings);
           if (!explicit && s.accountProvider) provider = s.accountProvider;
-          if (s.defaultProfileId) defaultProfileId = s.defaultProfileId;
-          if (s.nuvioDefaultProfileId) nuvioDefaultId = s.nuvioDefaultProfileId;
         }
       }
     } catch {}
@@ -751,15 +747,7 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
     if (provider === "nuvio") {
       const nuvioState = loadNuvioState();
       if (nuvioState.profiles.length <= 1) return false;
-      const targetDefault = nuvioDefaultId || defaultProfileId;
-      if (targetDefault) {
-        const num = Number(targetDefault);
-        const p = nuvioState.profiles.find((x) => x.profile_index === num);
-        if (p && !p.pin_enabled) {
-          setActiveNuvioProfile(num);
-          return false;
-        }
-      }
+      // Who's watching is asked at every launch, default profile or not.
       if (interval === "launch") {
         const wasShown = pickerPromptShownThisRun;
         pickerPromptShownThisRun = true;
@@ -770,7 +758,6 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
 
     if (state.activeId == null) return true;
     if (state.profiles.length <= 1) return false;
-    if (launchDefault(state.profiles)) return false;
     if (interval === "launch") {
       const wasShown = pickerPromptShownThisRun;
       pickerPromptShownThisRun = true;
