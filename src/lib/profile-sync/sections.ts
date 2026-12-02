@@ -91,6 +91,7 @@ const APPLY_ORDER: SectionKey[] = [
   "library",
   "vaultkeys",
   "vaultlink",
+  "devices",
   // Last: it fills sessions and keys into profiles and settings the sections above made.
   "vault",
 ];

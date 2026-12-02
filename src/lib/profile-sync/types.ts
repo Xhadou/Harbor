@@ -20,7 +20,13 @@ export const PROFILE_SECTIONS = [
   "vault",
 ] as const;
 
-export const ACCOUNT_SECTIONS = ["profiles", "watchedby", "vaultkeys", "vaultlink"] as const;
+export const ACCOUNT_SECTIONS = [
+  "profiles",
+  "watchedby",
+  "vaultkeys",
+  "vaultlink",
+  "devices",
+] as const;
 
 export type ProfileSectionKey = (typeof PROFILE_SECTIONS)[number];
 export type AccountSectionKey = (typeof ACCOUNT_SECTIONS)[number];

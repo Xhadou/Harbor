@@ -1535,6 +1535,26 @@ const settings: Record<string, string> = {
     "Bu Stremio hesabını paylaşan profillerin her biri kendi izleme listesine, izlendi işaretlerine ve İzlemeye Devam Et satırına sahip olur. Hesapta zaten olan her şey ana profilde kalır. Stremio'nun kendi uygulamaları kitaplığın tamamını göstermeye devam eder.",
   "Bring your sign-ins to your other devices":
     "Oturum açma bilgilerini diğer cihazlarına taşı",
+  "Active sessions":
+    "Etkin oturumlar",
+  "online":
+    "çevrimiçi",
+  "Device name":
+    "Cihaz adı",
+  "Sign out all newer sessions":
+    "Tüm yeni oturumları kapat",
+  "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
+    "Bundan sonra oturum açan her cihazın oturumunu kapatır. Yalnızca daha önce gelen bir cihaz başka birinin oturumunu kapatabilir.",
+  "No other devices are signed in.":
+    "Oturum açmış başka cihaz yok.",
+  "Signed in before this device":
+    "Bu cihazdan önce oturum açtı",
+  "Automatically sign out old sessions":
+    "Eski oturumları otomatik kapat",
+  "If inactive for":
+    "Şu süre etkin değilse",
+  "1 month":
+    "1 ay",
   "Your recovery key":
     "Kurtarma anahtarın",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":

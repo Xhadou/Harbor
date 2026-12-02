@@ -500,6 +500,26 @@ const catalog05: Record<string, string> = {
     "이 Stremio 계정을 함께 쓰는 프로필은 각자 자신의 찜 목록, 시청 표시, 이어 보기를 갖습니다. 계정에 이미 있는 항목은 모두 기본 프로필에 남습니다. Stremio 자체 앱에서는 계속 전체 라이브러리가 표시됩니다.",
   "Bring your sign-ins to your other devices":
     "로그인 정보를 다른 기기로 가져가기",
+  "Active sessions":
+    "활성 세션",
+  "online":
+    "온라인",
+  "Device name":
+    "기기 이름",
+  "Sign out all newer sessions":
+    "더 최근 세션 모두 로그아웃",
+  "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
+    "이 기기 이후에 로그인한 모든 기기를 로그아웃합니다. 먼저 로그인한 기기만 다른 기기를 로그아웃할 수 있습니다.",
+  "No other devices are signed in.":
+    "로그인한 다른 기기가 없습니다.",
+  "Signed in before this device":
+    "이 기기보다 먼저 로그인함",
+  "Automatically sign out old sessions":
+    "오래된 세션 자동 로그아웃",
+  "If inactive for":
+    "비활성 기간",
+  "1 month":
+    "1개월",
   "Your recovery key":
     "복구 키",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":

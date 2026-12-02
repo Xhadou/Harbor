@@ -82,6 +82,26 @@ const settingsFill: Record<string, string> = {
     "تحصل الملفات الشخصية التي تشارك حساب Stremio هذا على قائمة مشاهدة وعلامات مشاهدة و\"متابعة المشاهدة\" خاصة بكل منها. يبقى كل ما في الحساب حاليًا مع الملف الشخصي الرئيسي. تواصل تطبيقات Stremio نفسها عرض المكتبة كاملة.",
   "Bring your sign-ins to your other devices":
     "انقل تسجيلات دخولك إلى أجهزتك الأخرى",
+  "Active sessions":
+    "الجلسات النشطة",
+  "online":
+    "متصل",
+  "Device name":
+    "اسم الجهاز",
+  "Sign out all newer sessions":
+    "تسجيل خروج كل الجلسات الأحدث",
+  "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
+    "يسجّل خروج كل جهاز سجّل الدخول بعد هذا الجهاز. لا يستطيع تسجيل خروج جهاز آخر إلا جهاز سبقه.",
+  "No other devices are signed in.":
+    "لا توجد أجهزة أخرى مسجّلة الدخول.",
+  "Signed in before this device":
+    "سجّل الدخول قبل هذا الجهاز",
+  "Automatically sign out old sessions":
+    "تسجيل خروج الجلسات القديمة تلقائيًا",
+  "If inactive for":
+    "إذا لم تُستخدم لمدة",
+  "1 month":
+    "شهر",
   "Your recovery key":
     "مفتاح الاسترداد",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":

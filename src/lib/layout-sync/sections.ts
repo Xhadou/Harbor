@@ -9,6 +9,7 @@ import { DEFAULT as DEFAULT_SETTINGS } from "@/lib/settings/defaults";
 import { isPlainSyncedSetting, pickKnownSettings } from "./settings-fields";
 import { vaultSection } from "./vault-section";
 import { vaultKeysSection, vaultLinkSection } from "@/lib/profile-sync/vault-keys";
+import { devicesSection } from "@/lib/profile-sync/sessions";
 import {
   mergeLibOwners,
   normalizeLibOwners,
@@ -105,6 +106,7 @@ export function registerLayoutSections(): void {
   registerSection("vault", vaultSection);
   registerSection("vaultkeys", vaultKeysSection);
   registerSection("vaultlink", vaultLinkSection);
+  registerSection("devices", devicesSection);
 }
 
 /** The settings fields a change to which must mark a section dirty. */
