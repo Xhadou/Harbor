@@ -7,6 +7,7 @@ import type { ProfileSectionKey, SectionAdapter } from "@/lib/profile-sync/types
 import { readWatchedByMap, replaceWatchedByMap } from "@/lib/watched-by";
 import { DEFAULT as DEFAULT_SETTINGS } from "@/lib/settings/defaults";
 import { isPlainSyncedSetting, pickKnownSettings } from "./settings-fields";
+import { vaultSection } from "./vault-section";
 import {
   mergeLibOwners,
   normalizeLibOwners,
@@ -100,6 +101,7 @@ export function registerLayoutSections(): void {
   registerSection("watchedby", watchedBySection);
   registerSection("library", librarySection);
   registerSection("settings", plainSettingsSection);
+  registerSection("vault", vaultSection);
 }
 
 /** The settings fields a change to which must mark a section dirty. */

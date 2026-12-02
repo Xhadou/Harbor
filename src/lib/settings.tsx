@@ -38,7 +38,8 @@ import { mergeRecoveredSettings, recoveryMatchesSource } from "./settings/recove
 import { markSectionDirty } from "./profile-sync/scheduler";
 import { configureLayoutStore } from "./layout-sync/store";
 import { SYNCED_SETTINGS_FIELDS } from "./layout-sync/sections";
-import { isPlainSyncedSetting } from "./layout-sync/settings-fields";
+import { isPlainSyncedSetting, isSealedSetting } from "./layout-sync/settings-fields";
+import { scheduleVaultRefresh } from "./layout-sync/vault-section";
 import { startTrayMenuBridge, type TrayMenuBridge } from "./tray-menu-bridge";
 
 export type {
@@ -573,6 +574,7 @@ export function SettingsProvider({
       if (field in patch) markSectionDirty(section);
     }
     if (Object.keys(patch).some(isPlainSyncedSetting)) markSectionDirty("settings");
+    if (Object.keys(patch).some(isSealedSetting)) scheduleVaultRefresh();
   }, []);
 
   // Same contract as the roster store: sync reads and writes through the provider for

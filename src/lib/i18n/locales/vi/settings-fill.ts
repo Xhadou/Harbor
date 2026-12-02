@@ -75,6 +75,14 @@ const settingsFill: Record<string, string> = {
   "Keep each profile's library separate": "Tách riêng thư viện của từng hồ sơ",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "Các hồ sơ dùng chung tài khoản Stremio này sẽ có danh sách xem, dấu đã xem và mục Xem tiếp riêng. Mọi thứ đã có trong tài khoản vẫn thuộc về hồ sơ chính. Ứng dụng Stremio vẫn hiển thị toàn bộ thư viện.",
+  "Bring your sign-ins to your other devices":
+    "Mang thông tin đăng nhập sang các thiết bị khác",
+  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
+    "Nhập mật khẩu Harbor một lần trên thiết bị này. Thông tin đăng nhập Stremio và các khóa của bạn được khóa bằng mật khẩu đó trước khi gửi đi, nên máy chủ của Harbor không thể đọc được.",
+  "Enter password":
+    "Nhập mật khẩu",
+  "Harbor password":
+    "Mật khẩu Harbor",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     "Chỉ hiển thị Tiếp tục xem cho hồ sơ đang hoạt động. Mỗi hồ sơ chỉ thấy tiến độ riêng, nên nội dung bạn xem sẽ được ẩn khỏi các hồ sơ khác dùng chung tài khoản Stremio này.",
   "Show pages": "Trang phim",

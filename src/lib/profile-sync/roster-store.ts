@@ -41,6 +41,7 @@ export function readLocalRoster(): LocalProfileLike[] {
         hideContent: p.hideContent ?? null,
         lockedTabs: p.lockedTabs ?? null,
         settingsLinked: p.settingsLinked !== false,
+        shareStremioWith: typeof p.shareStremioWith === "string" ? p.shareStremioWith : null,
         createdAt: typeof p.createdAt === "number" ? p.createdAt : 0,
         bootstrap: typeof p.bootstrap === "boolean" ? p.bootstrap : undefined,
       });

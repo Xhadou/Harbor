@@ -53,6 +53,8 @@ function writeProfileSession(id: string, session: Session | null): void {
   } catch {
     return;
   }
+  // The account vault reseals this profile's sign-in for the user's other devices.
+  window.dispatchEvent(new CustomEvent("harbor:stremio-session-changed"));
 }
 
 import { isNuvioProviderActive } from "./active-profile-id";
@@ -219,6 +221,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setSession(sourceId ? readProfileSession(sourceId) : null);
+    // A sign-in brought from another device by the account vault.
+    const onAdopted = (e: Event) => {
+      const id = (e as CustomEvent<{ profileId?: string }>).detail?.profileId;
+      if (sourceId && id === sourceId) setSession(readProfileSession(sourceId));
+    };
+    window.addEventListener("harbor:stremio-session-adopted", onAdopted);
+    return () => window.removeEventListener("harbor:stremio-session-adopted", onAdopted);
   }, [sourceId]);
 
   const commitSession = useCallback(

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import "@/lib/layout-sync/register";
+import { startVaultTriggers } from "@/lib/layout-sync/vault-section";
 import { startProfileSync, stopProfileSync } from "./scheduler";
 
 /**
@@ -13,7 +14,11 @@ import { startProfileSync, stopProfileSync } from "./scheduler";
 export function ProfileSyncRunner() {
   useEffect(() => {
     const stop = startProfileSync();
-    return () => stop();
+    const stopVault = startVaultTriggers();
+    return () => {
+      stopVault();
+      stop();
+    };
   }, []);
   return null;
 }
