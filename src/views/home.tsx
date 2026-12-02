@@ -63,6 +63,7 @@ import { useContentDrag } from "@/lib/window-drag";
 import { trackEvent } from "@/lib/discover";
 import { publishResumeStates } from "@/lib/hover-preview/store";
 import { clearResume, readResumeEntry, saveResumeBatch } from "@/lib/resume";
+import { DOCK_RECENT_LIMIT, setDockRecent } from "@/lib/dock-menu";
 import { dismissCw, isCwDismissed, useCwDismissVersion } from "@/lib/cw-dismiss";
 import {
   clearLocalCw,
@@ -946,6 +947,19 @@ export function Home({
 
   useEffect(() => {
     publishResumeStates(cwItems);
+  }, [cwItems]);
+  useEffect(() => {
+    setDockRecent(
+      cwItems.slice(0, DOCK_RECENT_LIMIT).map((item) => {
+        const { season, episode } = item.state ?? {};
+        return {
+          id: item._id,
+          title: item.name,
+          subtitle:
+            item.type !== "movie" && season && episode ? `S${season} E${episode}` : undefined,
+        };
+      }),
+    );
   }, [cwItems]);
 
   const onDismissCw = useCallback(
