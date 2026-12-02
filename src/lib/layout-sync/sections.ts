@@ -5,6 +5,8 @@ import { registerSection } from "@/lib/profile-sync/sections";
 import { mergeWatchedBy, normalizeWatchedBy } from "@/lib/profile-sync/watched-by-merge";
 import type { ProfileSectionKey, SectionAdapter } from "@/lib/profile-sync/types";
 import { readWatchedByMap, replaceWatchedByMap } from "@/lib/watched-by";
+import { DEFAULT as DEFAULT_SETTINGS } from "@/lib/settings/defaults";
+import { isPlainSyncedSetting, pickKnownSettings } from "./settings-fields";
 import {
   mergeLibOwners,
   normalizeLibOwners,
@@ -73,6 +75,23 @@ const librarySection: SectionAdapter = {
   merge: (local, incoming) => mergeLibOwners(local, incoming),
 };
 
+/**
+ * Every setting that is neither the machine's own, nor sealed, nor carried by a section
+ * above. Replaced whole on pull like the other settings sections.
+ */
+const plainSettingsSection: SectionAdapter = {
+  read: (profileId) => {
+    const settings = readSettingsFor(profileId);
+    if (!settings) return null;
+    return pickKnownSettings(settings, DEFAULT_SETTINGS, isPlainSyncedSetting);
+  },
+  write: (profileId, value) => {
+    if (value == null || typeof value !== "object" || Array.isArray(value)) return false;
+    const patch = pickKnownSettings(value, DEFAULT_SETTINGS, isPlainSyncedSetting);
+    return writeSettingsFor(profileId, patch as Partial<Settings>);
+  },
+};
+
 export function registerLayoutSections(): void {
   for (const [section, field] of Object.entries(SETTINGS_SECTIONS)) {
     if (!field) continue;
@@ -80,6 +99,7 @@ export function registerLayoutSections(): void {
   }
   registerSection("watchedby", watchedBySection);
   registerSection("library", librarySection);
+  registerSection("settings", plainSettingsSection);
 }
 
 /** The settings fields a change to which must mark a section dirty. */
