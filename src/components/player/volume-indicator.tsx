@@ -1,6 +1,7 @@
 import { Volume1, Volume2, VolumeX } from "lucide-react";
 import { ThreeLiquidGlassSurface } from "@/components/ThreeLiquidGlassSurface";
 import { useT } from "@/lib/i18n";
+import { isMacDesktop } from "@/lib/platform";
 import { useSettings } from "@/lib/settings";
 import {
   NORMAL_FRACTION,
@@ -46,6 +47,35 @@ export function VolumeIndicator({
   const boosting = allowBoost && !muted && volume > 1.001;
   const color = boostColor(volume, boostMax);
   const Icon = muted ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
+
+  if (isMacDesktop()) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        aria-label={muted ? t("Muted") : `${t("Volume")} ${pct}%`}
+        className="mac-volume-hud"
+        data-position={position}
+        data-visible={state.visible ? "" : undefined}
+        data-boost={boosting ? "" : undefined}
+        style={{ "--mac-volume-boost": color } as React.CSSProperties}
+      >
+        <Icon size={16} strokeWidth={2.2} className="mac-volume-hud-icon" aria-hidden />
+        <span className="mac-volume-hud-track" aria-hidden>
+          <span className="mac-volume-hud-fill" style={{ inlineSize: `${fillPct}%` }} />
+          {allowBoost && (
+            <span
+              className="mac-volume-hud-mark"
+              style={{ insetInlineStart: `${NORMAL_FRACTION * 100}%` }}
+            />
+          )}
+        </span>
+        <span className="mac-volume-hud-value" aria-hidden>
+          {muted ? t("Muted") : `${pct}%`}
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div className={`pointer-events-none absolute z-30 w-64 ${POS[position]}`}>

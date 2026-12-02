@@ -1,3 +1,4 @@
+import { WheelVolume, type WheelSample } from "@/lib/player/wheel-volume";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { writePlayerPrefs } from "@/lib/player-prefs";
 import { nextAudioTrack, stepSubFontSize, trackDisplayName } from "@/lib/player/track-cycle";
@@ -1406,15 +1407,19 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
   if (showChrome) shellSnapRef.current = liveShellSnap;
   const shellSnap = showChrome ? liveShellSnap : shellSnapRef.current;
   const volumeRef = useRef(snap.volume);
+  const wheelVolume = useRef(new WheelVolume());
   useEffect(() => {
+    // The player reports the volume late; mid-gesture it would pull the wheel's value back.
+    if (wheelVolume.current.active(performance.now())) return;
     volumeRef.current = snap.volume;
   }, [snap.volume]);
   const onVolumeWheel = useCallback(
-    (deltaY: number) => {
-      const dir = deltaY < 0 ? 1 : -1;
+    (sample: WheelSample) => {
       const boost = !isKid && bridgeRef.current?.capabilities().engine === "mpv";
       const max = boost ? Math.max(1, Math.min(6, settings.volumeBoostMax || 2)) : 1;
-      const next = Math.min(max, Math.max(0, volumeRef.current + dir * 0.05));
+      const next = wheelVolume.current.feed(sample, volumeRef.current, max);
+      if (next === null) return;
+      const dir = next > volumeRef.current ? 1 : -1;
       volumeRef.current = next;
       bridgeRef.current?.setVolume(next);
       bridgeRef.current?.setMuted(false);
