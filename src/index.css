@@ -10997,3 +10997,19 @@ html[data-os="macos"] .mac-stream-check[data-held] .mac-stream-check-timer {
     scale: 0 1;
   }
 }
+
+/* A list of choices (Stream safety filter, Picker layout) is rows of the panel it
+   sits in, divided as every other row is, not an outlined box inside the panel. */
+html[data-os="macos"] .harbor-settings-shell .hset-source-options {
+  border: 0;
+  border-radius: 0;
+}
+html[data-os="macos"] .harbor-settings-shell .hset-source-option {
+  padding: 14px 0;
+}
+html[data-os="macos"] .harbor-settings-shell .hset-source-option + .hset-source-option {
+  border-block-start-color: var(--mac-hairline);
+}
+html[data-os="macos"] .harbor-settings-shell .hset-source-option:is(:hover, :has(:checked)) {
+  background: transparent;
+}
