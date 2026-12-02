@@ -82,12 +82,44 @@ const settingsFill: Record<string, string> = {
     "تحصل الملفات الشخصية التي تشارك حساب Stremio هذا على قائمة مشاهدة وعلامات مشاهدة و\"متابعة المشاهدة\" خاصة بكل منها. يبقى كل ما في الحساب حاليًا مع الملف الشخصي الرئيسي. تواصل تطبيقات Stremio نفسها عرض المكتبة كاملة.",
   "Bring your sign-ins to your other devices":
     "انقل تسجيلات دخولك إلى أجهزتك الأخرى",
-  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
-    "أدخل كلمة مرور Harbor مرة واحدة على هذا الجهاز. تُقفل تسجيلات دخولك إلى Stremio ومفاتيحك بها قبل مغادرتها، فلا يستطيع خادم Harbor قراءتها.",
-  "Enter password":
-    "أدخل كلمة المرور",
-  "Harbor password":
-    "كلمة مرور Harbor",
+  "Your recovery key":
+    "مفتاح الاسترداد",
+  "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
+    "احفظه في مدير كلمات مرور أو دوّنه. لا يستطيع Harbor عرضه مرة أخرى، وهو طريق العودة إذا لم تكن أي من أجهزتك متاحة.",
+  "I've saved it":
+    "حفظته",
+  "Approve from another device":
+    "الموافقة من جهاز آخر",
+  "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
+    "على جهاز يحتوي على تسجيلات دخولك، افتح الإعدادات › حساب Harbor › إضافة جهاز واكتب هذا الرمز:",
+  "Waiting for your other device…":
+    "بانتظار جهازك الآخر…",
+  "That recovery key didn't work.":
+    "لم ينجح مفتاح الاسترداد هذا.",
+  "No device is asking with that code yet. Check it and try again.":
+    "لا يوجد جهاز يطلب بهذا الرمز بعد. تحقق منه وحاول مرة أخرى.",
+  "Use recovery key":
+    "استخدام مفتاح الاسترداد",
+  "Add a device":
+    "إضافة جهاز",
+  "Type the code the new device shows.":
+    "اكتب الرمز الذي يعرضه الجهاز الجديد.",
+  "Code":
+    "الرمز",
+  "Sent. The other device finishes on its own.":
+    "تم الإرسال. سيُكمل الجهاز الآخر الأمر تلقائيًا.",
+  "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
+    "يقفل Harbor تسجيلات دخولك إلى Stremio ومفاتيحك بمفتاح لا تملكه إلا أجهزتك، فلا يستطيع خادم Harbor قراءتها.",
+  "This device needs your key":
+    "يحتاج هذا الجهاز إلى مفتاحك",
+  "Approve it from a device that already has your sign-ins, or use your recovery key.":
+    "وافق عليه من جهاز يحتوي على تسجيلات دخولك، أو استخدم مفتاح الاسترداد.",
+  "New recovery key":
+    "مفتاح استرداد جديد",
+  "Copy":
+    "نسخ",
+  "Done":
+    "تم",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     'يعرض "متابعة المشاهدة" فقط للملف الشخصي النشط. يرى كل ملف شخصي تقدّمه الخاص فقط، لذا يبقى ما تشاهده مخفيًا عن الملفات الشخصية الأخرى التي تشارك حساب Stremio هذا.',
   "Show pages": "صفحات المسلسلات",

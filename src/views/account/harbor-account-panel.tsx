@@ -54,7 +54,7 @@ export function HarborAccountPanel() {
   return (
     <Section title={t("Harbor account")} subtitle={t("Your handle across Harbor.")}>
       <AccountIdentityCard author={author} />
-      <VaultUnlockCard author={author} />
+      <VaultUnlockCard />
       <JoinDiscordCard />
       <AccountThemeCta />
       {authOpen && <AccountAuthForm onRecovery={setReveal} onClose={() => setAuthOpen(false)} />}

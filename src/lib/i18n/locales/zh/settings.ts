@@ -190,12 +190,44 @@ const settings: Record<string, string> = {
     "共用此 Stremio 账户的个人资料各自拥有自己的待看清单、已看标记和“继续观看”。账户中已有的内容都归主个人资料所有。Stremio 自己的应用仍会显示完整片库。",
   "Bring your sign-ins to your other devices":
     "将登录信息带到你的其他设备",
-  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
-    "请在此设备上输入一次 Harbor 密码。你的 Stremio 登录信息和密钥在发送前会用它加密，因此 Harbor 的服务器无法读取。",
-  "Enter password":
-    "输入密码",
-  "Harbor password":
-    "Harbor 密码",
+  "Your recovery key":
+    "你的恢复密钥",
+  "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
+    "请保存到密码管理器或抄写下来。Harbor 无法再次显示它；当你手边没有任何设备时，它是找回的途径。",
+  "I've saved it":
+    "我已保存",
+  "Approve from another device":
+    "从另一台设备批准",
+  "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
+    "在已有你登录信息的设备上，打开 设置 › Harbor 账户 › 添加设备，然后输入此代码：",
+  "Waiting for your other device…":
+    "正在等待你的另一台设备…",
+  "That recovery key didn't work.":
+    "该恢复密钥无效。",
+  "No device is asking with that code yet. Check it and try again.":
+    "还没有设备使用这个代码发出请求。请检查后重试。",
+  "Use recovery key":
+    "使用恢复密钥",
+  "Add a device":
+    "添加设备",
+  "Type the code the new device shows.":
+    "输入新设备上显示的代码。",
+  "Code":
+    "代码",
+  "Sent. The other device finishes on its own.":
+    "已发送。另一台设备会自动完成。",
+  "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
+    "Harbor 用只有你的设备才持有的密钥锁住你的 Stremio 登录信息和密钥，因此 Harbor 的服务器无法读取。",
+  "This device needs your key":
+    "此设备需要你的密钥",
+  "Approve it from a device that already has your sign-ins, or use your recovery key.":
+    "请在已有你登录信息的设备上批准，或使用恢复密钥。",
+  "New recovery key":
+    "新的恢复密钥",
+  "Copy":
+    "复制",
+  "Done":
+    "完成",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     "只显示当前个人资料的“继续观看”。每个个人资料只能看到自己的观看进度，因此与你共用此 Stremio 账号的其他个人资料无法得知你观看的内容。",
   "A subtle tvOS style light sweep across a poster when you hover it. Off by default; the card lift stays either way.":

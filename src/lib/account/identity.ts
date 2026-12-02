@@ -6,7 +6,6 @@ import {
   type RawUser,
 } from "@/lib/theme-auth";
 import { getJson, postJson } from "./client";
-import { rememberVaultKey } from "@/lib/profile-sync/vault-crypto";
 
 type AuthResult = { token: string; refresh: string; user: RawUser };
 type AuthResultWithCode = AuthResult & { recoveryCode: string };
@@ -19,7 +18,6 @@ export async function registerIdentity(
   const d = await postJson<AuthResultWithCode>("/identity/api/register", { username, password });
   if (!isCurrent()) throw new Error("Account changed");
   applyAuthResult(d);
-  void rememberVaultKey(password, d.user.id);
   return { recoveryCode: d.recoveryCode };
 }
 
@@ -28,7 +26,6 @@ export async function loginIdentity(username: string, password: string): Promise
   const d = await postJson<AuthResult>("/identity/api/login", { username, password });
   if (!isCurrent()) throw new Error("Account changed");
   applyAuthResult(d);
-  void rememberVaultKey(password, d.user.id);
 }
 
 export async function recoverIdentity(
@@ -44,7 +41,6 @@ export async function recoverIdentity(
   });
   if (!isCurrent()) throw new Error("Account changed");
   applyAuthResult(d);
-  void rememberVaultKey(password, d.user.id);
   return { recoveryCode: d.recoveryCode };
 }
 
@@ -59,7 +55,6 @@ export async function setAccountPassword(password: string): Promise<void> {
     { bearer: true },
   );
   applyServerUser(d.user);
-  void rememberVaultKey(password, d.user.id);
 }
 
 export async function fetchMe(): Promise<void> {

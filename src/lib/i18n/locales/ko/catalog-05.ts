@@ -500,12 +500,44 @@ const catalog05: Record<string, string> = {
     "이 Stremio 계정을 함께 쓰는 프로필은 각자 자신의 찜 목록, 시청 표시, 이어 보기를 갖습니다. 계정에 이미 있는 항목은 모두 기본 프로필에 남습니다. Stremio 자체 앱에서는 계속 전체 라이브러리가 표시됩니다.",
   "Bring your sign-ins to your other devices":
     "로그인 정보를 다른 기기로 가져가기",
-  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
-    "이 기기에서 Harbor 비밀번호를 한 번 입력하세요. Stremio 로그인 정보와 키는 전송 전에 이 비밀번호로 잠기므로 Harbor 서버는 읽을 수 없습니다.",
-  "Enter password":
-    "비밀번호 입력",
-  "Harbor password":
-    "Harbor 비밀번호",
+  "Your recovery key":
+    "복구 키",
+  "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
+    "비밀번호 관리자에 저장하거나 적어 두세요. Harbor는 다시 보여 줄 수 없으며, 기기가 하나도 없을 때 돌아올 수 있는 방법입니다.",
+  "I've saved it":
+    "저장했어요",
+  "Approve from another device":
+    "다른 기기에서 승인",
+  "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
+    "로그인 정보가 있는 기기에서 설정 › Harbor 계정 › 기기 추가를 열고 이 코드를 입력하세요:",
+  "Waiting for your other device…":
+    "다른 기기를 기다리는 중…",
+  "That recovery key didn't work.":
+    "그 복구 키는 맞지 않습니다.",
+  "No device is asking with that code yet. Check it and try again.":
+    "아직 그 코드로 요청한 기기가 없습니다. 확인 후 다시 시도하세요.",
+  "Use recovery key":
+    "복구 키 사용",
+  "Add a device":
+    "기기 추가",
+  "Type the code the new device shows.":
+    "새 기기에 표시된 코드를 입력하세요.",
+  "Code":
+    "코드",
+  "Sent. The other device finishes on its own.":
+    "보냈습니다. 다른 기기가 알아서 마무리합니다.",
+  "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
+    "Harbor는 Stremio 로그인 정보와 키를 내 기기만 가진 키로 잠그므로 Harbor 서버는 읽을 수 없습니다.",
+  "This device needs your key":
+    "이 기기에 키가 필요합니다",
+  "Approve it from a device that already has your sign-ins, or use your recovery key.":
+    "이미 로그인 정보가 있는 기기에서 승인하거나 복구 키를 사용하세요.",
+  "New recovery key":
+    "새 복구 키",
+  "Copy":
+    "복사",
+  "Done":
+    "완료",
   "Keep Dolby Vision, HDR10, HLG. Drop SDR.":
     "Dolby Vision, HDR10, HLG는 유지하고 SDR은 제외합니다.",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":

@@ -53,12 +53,44 @@ const catalog07: Record<string, string> = {
     "Profile korzystające z tego konta Stremio mają każdy własną listę do obejrzenia, znaczniki obejrzenia i „Oglądaj dalej”. Wszystko, co już jest na koncie, zostaje przy profilu głównym. Aplikacje Stremio nadal pokazują całą bibliotekę.",
   "Bring your sign-ins to your other devices":
     "Przenieś logowania na inne urządzenia",
-  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
-    "Wpisz raz hasło do Harbor na tym urządzeniu. Twoje logowania do Stremio i klucze są nim zabezpieczane, zanim opuszczą urządzenie, więc serwer Harbor nie może ich odczytać.",
-  "Enter password":
-    "Wpisz hasło",
-  "Harbor password":
-    "Hasło do Harbor",
+  "Your recovery key":
+    "Twój klucz odzyskiwania",
+  "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
+    "Zapisz go w menedżerze haseł albo zanotuj. Harbor nie może pokazać go ponownie, a to sposób na powrót, gdy żadne z Twoich urządzeń nie jest pod ręką.",
+  "I've saved it":
+    "Zapisałem go",
+  "Approve from another device":
+    "Zatwierdź na innym urządzeniu",
+  "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
+    "Na urządzeniu z Twoimi logowaniami otwórz Ustawienia › Konto Harbor › Dodaj urządzenie i wpisz ten kod:",
+  "Waiting for your other device…":
+    "Czekam na drugie urządzenie…",
+  "That recovery key didn't work.":
+    "Ten klucz odzyskiwania nie zadziałał.",
+  "No device is asking with that code yet. Check it and try again.":
+    "Żadne urządzenie nie prosi jeszcze z tym kodem. Sprawdź go i spróbuj ponownie.",
+  "Use recovery key":
+    "Użyj klucza odzyskiwania",
+  "Add a device":
+    "Dodaj urządzenie",
+  "Type the code the new device shows.":
+    "Wpisz kod wyświetlany przez nowe urządzenie.",
+  "Code":
+    "Kod",
+  "Sent. The other device finishes on its own.":
+    "Wysłano. Drugie urządzenie dokończy samo.",
+  "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
+    "Harbor zamyka Twoje logowania do Stremio i klucze kluczem, który mają tylko Twoje urządzenia, więc serwer Harbor nie może ich odczytać.",
+  "This device needs your key":
+    "To urządzenie potrzebuje Twojego klucza",
+  "Approve it from a device that already has your sign-ins, or use your recovery key.":
+    "Zatwierdź je na urządzeniu, które ma już Twoje logowania, albo użyj klucza odzyskiwania.",
+  "New recovery key":
+    "Nowy klucz odzyskiwania",
+  "Copy":
+    "Kopiuj",
+  "Done":
+    "Gotowe",
   "Keep Dolby Vision, HDR10, HLG. Drop SDR.": "Zachowaj Dolby Vision, HDR10 i HLG. Odrzuć SDR.",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
     "Miej Harbor zawsze pod ręką. Zamykaj aplikację do zasobnika systemowego zamiast ją wyłączać i steruj nią z menu zasobnika. Te ustawienia są również na bieżąco odzwierciedlane w menu zasobnika.",

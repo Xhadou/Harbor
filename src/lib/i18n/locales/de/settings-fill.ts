@@ -227,12 +227,44 @@ const settingsFill: Record<string, string> = {
     "Profile, die sich dieses Stremio-Konto teilen, bekommen jeweils eine eigene Merkliste, eigene Gesehen-Markierungen und ein eigenes „Weiterschauen“. Alles, was bereits im Konto ist, bleibt beim Hauptprofil. Stremios eigene Apps zeigen weiterhin die ganze Bibliothek.",
   "Bring your sign-ins to your other devices":
     "Anmeldungen auf deine anderen Geräte mitnehmen",
-  "Enter your Harbor password once on this device. Your Stremio sign-ins and keys are locked with it before they leave, so Harbor's server can't read them.":
-    "Gib dein Harbor-Passwort einmal auf diesem Gerät ein. Deine Stremio-Anmeldungen und Schlüssel werden damit verschlossen, bevor sie das Gerät verlassen, sodass der Harbor-Server sie nicht lesen kann.",
-  "Enter password":
-    "Passwort eingeben",
-  "Harbor password":
-    "Harbor-Passwort",
+  "Your recovery key":
+    "Dein Wiederherstellungsschlüssel",
+  "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
+    "Speichere ihn in einem Passwortmanager oder schreib ihn auf. Harbor kann ihn nicht noch einmal anzeigen, und er ist der Weg zurück, wenn keines deiner Geräte greifbar ist.",
+  "I've saved it":
+    "Ich habe ihn gespeichert",
+  "Approve from another device":
+    "Von einem anderen Gerät bestätigen",
+  "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
+    "Öffne auf einem Gerät mit deinen Anmeldungen Einstellungen › Harbor-Konto › Gerät hinzufügen und gib diesen Code ein:",
+  "Waiting for your other device…":
+    "Warte auf dein anderes Gerät…",
+  "That recovery key didn't work.":
+    "Dieser Wiederherstellungsschlüssel hat nicht funktioniert.",
+  "No device is asking with that code yet. Check it and try again.":
+    "Noch fragt kein Gerät mit diesem Code. Prüfe ihn und versuche es erneut.",
+  "Use recovery key":
+    "Wiederherstellungsschlüssel verwenden",
+  "Add a device":
+    "Gerät hinzufügen",
+  "Type the code the new device shows.":
+    "Gib den Code ein, den das neue Gerät anzeigt.",
+  "Code":
+    "Code",
+  "Sent. The other device finishes on its own.":
+    "Gesendet. Das andere Gerät schließt den Rest selbst ab.",
+  "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
+    "Harbor verschließt deine Stremio-Anmeldungen und Schlüssel mit einem Schlüssel, den nur deine Geräte haben, sodass der Harbor-Server sie nicht lesen kann.",
+  "This device needs your key":
+    "Dieses Gerät braucht deinen Schlüssel",
+  "Approve it from a device that already has your sign-ins, or use your recovery key.":
+    "Bestätige es von einem Gerät, das deine Anmeldungen schon hat, oder verwende deinen Wiederherstellungsschlüssel.",
+  "New recovery key":
+    "Neuer Wiederherstellungsschlüssel",
+  "Copy":
+    "Kopieren",
+  "Done":
+    "Fertig",
   "Keep your local time visible during fullscreen playback and choose how it looks.":
     "Deine Ortszeit während der Vollbildwiedergabe sichtbar halten und ihr Erscheinungsbild auswählen.",
   "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":
