@@ -1,3 +1,4 @@
+import { isMacDesktop } from "@/lib/platform";
 import type { WheelSample } from "@/lib/player/wheel-volume";
 import { memo, type ComponentProps, type RefObject } from "react";
 import { DrawCanvas, StrokesLayer, type Stroke } from "@/components/player/draw-canvas";
@@ -476,10 +477,11 @@ export const PlayerOverlayLayers = memo(function PlayerOverlayLayers(p: PlayerOv
         onDismissForeign={p.onDismissForeign}
       />
 
-      {p.streamPillVariant && !p.switcherOpen && (
+      {/* On macOS the pill stays mounted so it can leave the way it came. */}
+      {((p.streamPillVariant && !p.switcherOpen) || isMacDesktop()) && (
         <StreamCheckPill
-          variant={p.streamPillVariant}
-          visible
+          variant={p.streamPillVariant ?? "check"}
+          visible={!!p.streamPillVariant && !p.switcherOpen}
           compact={p.mpvEmbedWindowsActive}
           live={p.liveOverlay.isLive}
           onDismiss={
