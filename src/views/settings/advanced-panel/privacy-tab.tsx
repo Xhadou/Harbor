@@ -1,3 +1,4 @@
+import { HAS_MUSIC } from "@/lib/features/edition";
 import harborDiscord from "@/assets/harbor-discord.svg";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
@@ -88,15 +89,17 @@ function DiscordPresenceRow() {
               onChange={(discordShowTimestamp) => update({ discordShowTimestamp })}
             />
           )}
-          <ToggleRow
-            label={t("Show what you are listening to")}
-            sub={t(
-              "Share the track, artist and album art while music plays, with a Listen in Harbor button.",
-            )}
-            value={settings.discordMusicPresence}
-            onChange={(discordMusicPresence) => update({ discordMusicPresence })}
-          />
-          {settings.discordMusicPresence && settings.discordShowWhenPaused && (
+          {HAS_MUSIC && (
+            <ToggleRow
+              label={t("Show what you are listening to")}
+              sub={t(
+                "Share the track, artist and album art while music plays, with a Listen in Harbor button.",
+              )}
+              value={settings.discordMusicPresence}
+              onChange={(discordMusicPresence) => update({ discordMusicPresence })}
+            />
+          )}
+          {HAS_MUSIC && settings.discordMusicPresence && settings.discordShowWhenPaused && (
             <ToggleRow
               label={t("Hide music after pausing")}
               sub={t(

@@ -21,7 +21,9 @@ export function UpdatesPanel() {
 
   return (
     <>
-      <ExperimentalChangelog />
+      {/* The Mac's releases are built here and published on GitHub: no upstream test
+          builds, installer or build ratings. */}
+      {!isMacDesktop() && <ExperimentalChangelog />}
       {supportsInAppUpdates && (
         <Section
           title={t("Updates")}
@@ -37,13 +39,15 @@ export function UpdatesPanel() {
         >
           <UpdatesRow />
           <BetaChannelRow />
-          <ModifyInstallationRow />
+          {!isMacDesktop() && <ModifyInstallationRow />}
           {!experimentalInstalled && <RollbackRow />}
-          <BuildFeedback />
+          {!isMacDesktop() && <BuildFeedback />}
         </Section>
       )}
 
-      {(experimentalAccess || experimentalInstalled) && <ExperimentalBuildsSection />}
+      {!isMacDesktop() && (experimentalAccess || experimentalInstalled) && (
+        <ExperimentalBuildsSection />
+      )}
 
       <Section
         title={t("Backup & restore")}

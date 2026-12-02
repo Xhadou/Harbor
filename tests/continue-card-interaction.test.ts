@@ -159,6 +159,7 @@ function harness(
     "@/lib/local-cw": { localCwEntry: () => ({}) },
     "@/lib/manual-watched": { isManualWatchedDismissed: () => false },
     "@/lib/active-profile-id": { isNuvioProviderActive: () => false },
+    "@/lib/dock-menu": { registerDockCard: () => () => {} },
     // These tests press the card the way every platform but macOS draws it.
     "@/lib/platform": { isMacDesktop: () => false },
   };
