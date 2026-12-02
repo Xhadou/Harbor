@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { hideMacPointerUntilMoved } from "@/lib/player/mac-pointer";
 import { getSeekHovering, subscribeSeekHovering } from "@/lib/player/playback-clock";
 import {
   CHROME_HIDE_MS_PAUSED,
@@ -42,6 +43,9 @@ export function useChromeVisibility(params: {
   drawModeRef.current = drawMode;
   const pipModeRef = useRef(pipMode);
   pipModeRef.current = pipMode;
+  // Whether the mouse was last seen over the window; the Mac pointer is only
+  // hidden then, since hiding it is screen-wide.
+  const pointerInsideRef = useRef(true);
 
   const wakeChrome = useCallback(() => {
     setChromeVisible(true);
@@ -57,6 +61,9 @@ export function useChromeVisibility(params: {
     hideTimer.current = window.setTimeout(() => {
       setChromeVisible(false);
       setChromeHidden(true);
+      if (playingRef.current && !drawModeRef.current && pointerInsideRef.current) {
+        hideMacPointerUntilMoved();
+      }
     }, wait);
   }, [setChromeHidden]);
   const wakeChromeRef = useRef(wakeChrome);
@@ -73,10 +80,12 @@ export function useChromeVisibility(params: {
       if (hideTimer.current) window.clearTimeout(hideTimer.current);
       setChromeVisible(false);
       setChromeHidden(true);
+      if (playing && !drawModeRef.current && pointerInsideRef.current) hideMacPointerUntilMoved();
     } else {
       wakeChrome();
     }
     const onMove = () => {
+      pointerInsideRef.current = true;
       lastInputKeyboardRef.current = false;
       wakeChrome();
     };
@@ -125,6 +134,7 @@ export function useChromeVisibility(params: {
   useEffect(() => {
     const onLeave = (e: MouseEvent) => {
       if (e.relatedTarget) return;
+      pointerInsideRef.current = false;
       if (!playing || drawMode) return;
       if (anyMenuOpenRef.current || getSeekHovering()) return;
       if (hideTimer.current) window.clearTimeout(hideTimer.current);
@@ -141,8 +151,22 @@ export function useChromeVisibility(params: {
       setChromeVisible(false);
       setChromeHidden(true);
     };
+    // Coming back from another app leaves the controls hidden (see onBlur) but
+    // the arrow on screen until the mouse moves. Where the mouse is now is not
+    // known, so the last-seen position is not consulted.
+    const onReturn = () => {
+      if (document.visibilityState !== "visible") return;
+      if (!playingRef.current || drawModeRef.current || chromeVisibleRef.current) return;
+      hideMacPointerUntilMoved();
+    };
     window.addEventListener("blur", onBlur);
-    return () => window.removeEventListener("blur", onBlur);
+    window.addEventListener("focus", onReturn);
+    document.addEventListener("visibilitychange", onReturn);
+    return () => {
+      window.removeEventListener("blur", onBlur);
+      window.removeEventListener("focus", onReturn);
+      document.removeEventListener("visibilitychange", onReturn);
+    };
   }, [setChromeHidden]);
 
   useEffect(
