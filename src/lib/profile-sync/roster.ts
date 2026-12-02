@@ -199,8 +199,10 @@ export type PlanInput = {
 /**
  * A5. ADOPT, NEVER MERGE, ON FIRST PULL. The fabricated Guest primary has no content by
  * definition, so merging it plants a phantom "Guest 4821" on every device in the
- * household forever. A profile the user actually made before signing in is pushed up as
- * a new profile instead, so the worst case is a duplicate they can delete.
+ * household forever. It is instead mapped onto the account's primary and takes the
+ * server's identity, so nothing of it reaches the wire. Any other profile the user made
+ * before signing in is pushed up as a new profile, so the worst case is a duplicate they
+ * can delete.
  */
 export function planRoster(input: PlanInput): RosterPlan {
   const { local, server, firstPull, mapping } = input;
@@ -215,6 +217,17 @@ export function planRoster(input: PlanInput): RosterPlan {
   for (const p of local) {
     const sid = mapping[p.id];
     if (sid) localBySyncId.set(sid, p);
+  }
+
+  // A device signing in for the first time already has a primary: a fresh install makes
+  // one at launch. One Harbor account is one household, so that primary IS the account's
+  // primary. It takes the server's identity (fromWire overwrites name, avatar, kid) and
+  // keeps its local id, so whatever it already holds stays with it. Without this, every
+  // new device pushed a second, empty primary onto the account.
+  if (firstPull) {
+    const serverPrimary = live.find((p) => p.isPrimary && !localBySyncId.has(p.syncId));
+    const localPrimary = local.find((p) => p.isPrimary && !mapping[p.id]);
+    if (serverPrimary && localPrimary) localBySyncId.set(serverPrimary.syncId, localPrimary);
   }
 
   const replaceWith: LocalProfileLike[] = [];
