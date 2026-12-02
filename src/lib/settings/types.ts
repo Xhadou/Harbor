@@ -687,6 +687,8 @@ export type Settings = {
   /** Profiles sharing a Stremio login keep their own watchlist, watched marks and Continue
    * Watching. The cloud library stays shared; see lib/profile-library.ts. */
   libraryPerProfile: boolean;
+  /** The sound that goes with entering the app as a profile (lib/profile-entry-sound.ts). */
+  profileEntrySound: boolean;
   closeToTray: boolean;
   trayAlwaysOnTop: boolean;
   pauseMinimized: boolean;

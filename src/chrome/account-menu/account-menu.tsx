@@ -6,7 +6,7 @@ import { verifyProfilePassword } from "@/lib/profile-password";
 import { StatusDot, StatusPicker } from "@/chrome/sidebar/status-control";
 import { AccountMenuPanel } from "./account-menu-panel";
 import { ProfileAvatar, SubtitleText } from "./account-menu-parts";
-import { useAccountMenu } from "./use-account-menu";
+import { useAccountMenu, useMenuPresence } from "./use-account-menu";
 import { isPlaceholderName } from "@/lib/profiles";
 import { switchProfileUnderVeil } from "@/lib/profile-switch-veil";
 
@@ -79,6 +79,7 @@ export function AccountMenu({
             ? "start-0 w-64"
             : "start-0 end-0";
   const positionClass = `${vpos} ${hpos}`;
+  const presence = useMenuPresence(menuOpen);
 
   const avatar = (size: "md" | "lg") => (
     <span className="relative inline-flex shrink-0">
@@ -186,9 +187,11 @@ export function AccountMenu({
         />
       )}
 
-      {menuOpen && (
+      {presence && (
         <AccountMenuPanel
           ctrl={ctrl}
+          state={presence}
+          origin={`${placement === "up" ? "bottom" : "top"}-${align === "end" ? "end" : "start"}`}
           positionClass={positionClass}
           showHeader={trigger !== "row"}
           showSettings={showSettings}

@@ -192,6 +192,9 @@ const catalog: Record<string, string> = {
   "Keep Continue Watching private to each profile":
     "Jaga privasi Lanjutkan Menonton untuk setiap profil",
   "Keep each profile's library separate": "Pisahkan pustaka setiap profil",
+  "Sound when a profile opens": "Suara saat profil dibuka",
+  "Plays as the app opens from Who's watching, and when you switch profile.":
+    "Diputar saat aplikasi terbuka dari pemilihan profil dan saat Anda berganti profil.",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "Profil yang berbagi akun Stremio ini masing-masing mendapat daftar tontonan, tanda sudah ditonton, dan Lanjutkan Menonton sendiri. Semua yang sudah ada di akun tetap milik profil utama. Aplikasi Stremio sendiri tetap menampilkan seluruh pustaka.",
   "Bring your sign-ins to your other devices":

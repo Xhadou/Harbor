@@ -223,6 +223,9 @@ const settingsFill: Record<string, string> = {
   "Keep Continue Watching private to each profile":
     "„Weiterschauen“ für jedes Profil privat halten",
   "Keep each profile's library separate": "Bibliothek jedes Profils getrennt halten",
+  "Sound when a profile opens": "Ton beim Öffnen eines Profils",
+  "Plays as the app opens from Who's watching, and when you switch profile.":
+    "Wird abgespielt, wenn sich die App nach der Profilauswahl öffnet und wenn du das Profil wechselst.",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "Profile, die sich dieses Stremio-Konto teilen, bekommen jeweils eine eigene Merkliste, eigene Gesehen-Markierungen und ein eigenes „Weiterschauen“. Alles, was bereits im Konto ist, bleibt beim Hauptprofil. Stremios eigene Apps zeigen weiterhin die ganze Bibliothek.",
   "Bring your sign-ins to your other devices":

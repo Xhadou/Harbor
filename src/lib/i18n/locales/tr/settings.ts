@@ -1531,6 +1531,9 @@ const settings: Record<string, string> = {
   "Just change region": "Yalnızca bölgeyi değiştir",
   "Keep Continue Watching private to each profile": "İzlemeye Devam Et'i her profile özel tut",
   "Keep each profile's library separate": "Her profilin kitaplığını ayrı tut",
+  "Sound when a profile opens": "Profil açılırken ses",
+  "Plays as the app opens from Who's watching, and when you switch profile.":
+    "Uygulama profil seçiminden açılırken ve profil değiştirdiğinizde çalar.",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "Bu Stremio hesabını paylaşan profillerin her biri kendi izleme listesine, izlendi işaretlerine ve İzlemeye Devam Et satırına sahip olur. Hesapta zaten olan her şey ana profilde kalır. Stremio'nun kendi uygulamaları kitaplığın tamamını göstermeye devam eder.",
   "Bring your sign-ins to your other devices":

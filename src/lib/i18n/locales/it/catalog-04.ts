@@ -957,6 +957,9 @@ const catalog04: Record<string, string> = {
   "Keep Continue Watching private to each profile":
     "Mantieni privato per ogni profilo «Continua a guardare»",
   "Keep each profile's library separate": "Mantieni separata la libreria di ogni profilo",
+  "Sound when a profile opens": "Suono all'apertura di un profilo",
+  "Plays as the app opens from Who's watching, and when you switch profile.":
+    "Viene riprodotto quando l'app si apre dalla scelta del profilo e quando cambi profilo.",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "I profili che condividono questo account Stremio hanno ciascuno la propria watchlist, i propri segni di visto e il proprio «Continua a guardare». Tutto ciò che è già nell'account resta al profilo principale. Le app di Stremio continuano a mostrare l'intera libreria.",
   "Bring your sign-ins to your other devices":
