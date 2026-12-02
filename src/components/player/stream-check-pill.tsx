@@ -1,6 +1,13 @@
 import { Check, AlertCircle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
+import { isMacDesktop } from "@/lib/platform";
 import { useActiveKid } from "@/lib/profiles";
+
+/** How long the "does this look right" question stays when nobody answers it. */
+export const STREAM_CHECK_MS = 5500;
+/** The pill's leaving transition (index.css, .mac-stream-check). */
+const LEAVE_MS = 220;
 
 type Variant = "check" | "stalled" | "failed";
 
@@ -21,6 +28,17 @@ export function StreamCheckPill({
 }) {
   const t = useT();
   const kid = useActiveKid();
+  if (isMacDesktop()) {
+    return (
+      <MacStreamCheck
+        variant={variant}
+        visible={visible && !kid}
+        onDismiss={onDismiss}
+        onPickAnother={onPickAnother}
+        live={live}
+      />
+    );
+  }
   if (!visible || kid) return null;
 
   const copy = live
@@ -97,6 +115,105 @@ export function StreamCheckPill({
           {live ? t("Other sources") : t("Pick another")}
         </button>
       </div>
+    </div>
+  );
+}
+
+type Copy = { title: string; accent: string; icon: typeof Check };
+
+function copyFor(t: (key: string) => string, variant: Variant, live?: boolean): Copy {
+  if (variant === "check")
+    return {
+      title: live ? t("Is the channel playing right?") : t("Does this stream look right?"),
+      accent: "#fff",
+      icon: Check,
+    };
+  if (variant === "stalled")
+    return {
+      title: live ? t("Channel is taking a while") : t("Stream is taking a while"),
+      accent: "#f5a524",
+      icon: AlertCircle,
+    };
+  return {
+    title: live ? t("Channel won't load") : t("Stream failed to load"),
+    accent: "#ff5f57",
+    icon: AlertCircle,
+  };
+}
+
+/**
+ * macOS: one line in a frosted pill, the family of the volume pop-up. It comes and
+ * goes the same way, and the question closes itself after a while: a line drains to
+ * say when, and it waits while the pointer is on it (someone reaching for Pick
+ * another should not have it leave under the pointer).
+ */
+function MacStreamCheck({
+  variant,
+  visible,
+  onDismiss,
+  onPickAnother,
+  live,
+}: {
+  variant: Variant;
+  visible: boolean;
+  onDismiss: () => void;
+  onPickAnother: () => void;
+  live?: boolean;
+}) {
+  const t = useT();
+  // Kept through the leaving transition, then unmounted.
+  const [shown, setShown] = useState<Variant | null>(visible ? variant : null);
+  const [on, setOn] = useState(false);
+  const [held, setHeld] = useState(false);
+  const dismiss = useRef(onDismiss);
+  dismiss.current = onDismiss;
+
+  useEffect(() => {
+    if (visible) {
+      setShown(variant);
+      const frame = requestAnimationFrame(() => setOn(true));
+      return () => cancelAnimationFrame(frame);
+    }
+    setOn(false);
+    const timer = window.setTimeout(() => setShown(null), LEAVE_MS);
+    return () => window.clearTimeout(timer);
+  }, [visible, variant]);
+
+  const timed = shown === "check";
+  useEffect(() => {
+    if (!timed || !on || held) return;
+    const timer = window.setTimeout(() => dismiss.current(), STREAM_CHECK_MS);
+    return () => window.clearTimeout(timer);
+  }, [timed, on, held]);
+
+  if (!shown) return null;
+  const copy = copyFor(t, shown, live);
+  const Icon = copy.icon;
+  return (
+    <div
+      role="status"
+      className="mac-stream-check"
+      data-visible={on ? "" : undefined}
+      data-held={held ? "" : undefined}
+      onPointerEnter={() => setHeld(true)}
+      onPointerLeave={() => setHeld(false)}
+      style={{ "--mac-stream-check-accent": copy.accent } as React.CSSProperties}
+    >
+      <Icon size={15} strokeWidth={2.4} className="mac-stream-check-icon" aria-hidden />
+      <span className="mac-stream-check-title">{copy.title}</span>
+      <button type="button" className="mac-stream-check-quiet" onClick={onDismiss}>
+        {shown === "check" ? t("Looks good") : t("Dismiss")}
+      </button>
+      <button type="button" className="mac-stream-check-main" onClick={onPickAnother}>
+        {live ? t("Other sources") : t("Pick another")}
+      </button>
+      {timed && (
+        <span
+          className="mac-stream-check-timer"
+          aria-hidden
+          style={{ animationDuration: `${STREAM_CHECK_MS}ms` }}
+        />
+      )}
     </div>
   );
 }
