@@ -23,6 +23,7 @@ final class HarborNativeController {
     private(set) var chrome: ChromeButtons!
     private(set) var sidebar: SidebarHost!
     private(set) var trafficLights: TrafficLights!
+    private var fullScreenBar: FullScreenBar!
     private var lastLayout: LayoutPayload?
     /// The repeat of the layout report that follows a change to the sidebar, while it waits.
     private var settledReport: DispatchWorkItem?
@@ -45,6 +46,11 @@ final class HarborNativeController {
             layoutChanged: { [weak self] in self?.sidebarChanged() })
         chrome = ChromeButtons(window: window, emit: emit)
         trafficLights = TrafficLights(window: window)
+        fullScreenBar = FullScreenBar(window: window) { [weak self] height in
+            self?.sidebar.setFullScreenBar(height)
+            self?.chrome.setFullScreenBar(height)
+            emit("fullscreen-bar", FullScreenBarPayload(height: height))
+        }
         emitLayout(force: true)
         // The window is the only thing that knows whether it is full screen:
         // the green button, the View menu and Mission Control all change it

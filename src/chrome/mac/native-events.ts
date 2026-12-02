@@ -31,6 +31,8 @@ export type NativeEventPayloads = {
   layout: NativeLayout;
   /** The window entered or left macOS full screen, by any route. */
   fullscreen: { on: boolean };
+  /** Height in points of the title bar AppKit has slid in over a full screen window; 0 while hidden. */
+  "fullscreen-bar": { height: number };
   menu: { action: string };
 };
 
