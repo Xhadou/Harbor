@@ -6,7 +6,7 @@ import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { resetPosterDock, updatePosterDock } from "@/lib/poster-dock";
 import { Section, Segmented, ToggleRow } from "../../shared";
-import { SettingRow } from "../../kit";
+import { SettingRow, NotOnMac } from "../../kit";
 import { SButton } from "../../ui";
 import { POSTER_RADII, POSTER_SIZES, posterSizeKey, radiusKey } from "./poster-options";
 import { PreviewImage } from "../../preview-image";
@@ -269,7 +269,9 @@ export function PosterCardSection() {
                 )}
               </div>
             </SettingRow>
-            <PosterDockPreview transitionMs={settings.posterDockTransitionMs} />
+            <NotOnMac>
+              <PosterDockPreview transitionMs={settings.posterDockTransitionMs} />
+            </NotOnMac>
           </div>
         )}
       </Section>

@@ -2,7 +2,7 @@ import { Timer } from "../icons";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { STALL_WAIT_OPTIONS, stallWaitSec } from "@/lib/player/stall-wait";
-import { SettingGroup, SettingRow } from "../kit";
+import { SettingGroup, SettingRow, NotOnMac } from "../kit";
 import { RowDesc, RowTitle, Segmented, ToggleRow, useRegisterRowTitle } from "../shared";
 import { Dropdown } from "@/components/dropdown";
 import { mediaServerConnections } from "@/lib/media-server/connections";
@@ -40,7 +40,9 @@ export function PlayModeChoice() {
           onChange={(v) => update({ instantPlay: v === "instant" })}
         />
       </div>
-      <PressPlayPreview instant={settings.instantPlay} />
+      <NotOnMac>
+        <PressPlayPreview instant={settings.instantPlay} />
+      </NotOnMac>
     </div>
   );
 }

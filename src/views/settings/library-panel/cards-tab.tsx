@@ -109,6 +109,7 @@ export function CardsTab() {
           onChange={(v) => updateCard({ showCardBadges: v })}
         />
         <SettingsWorkbench
+          keepOnMac
           compact
           widePreview={layout === "tv"}
           widePreviewWidth={tvPreviewCardWidth + 40}
@@ -226,6 +227,7 @@ export function CardsTab() {
 
       <Section title={t("Scores")}>
         <SettingsWorkbench
+          keepOnMac
           compact
           widePreview={layout === "tv"}
           widePreviewWidth={tvPreviewCardWidth + 40}

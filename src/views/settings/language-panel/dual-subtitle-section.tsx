@@ -6,7 +6,7 @@ import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { ALL_LANGUAGE_NAMES } from "@/lib/subtitles/language";
 import { Section, Segmented } from "../shared";
-import { SettingRow, Nested } from "../kit";
+import { SettingRow, Nested, NotOnMac } from "../kit";
 
 function DualPreview({ placement, scale }: { placement: "top" | "bottom"; scale: number }) {
   const t = useT();
@@ -82,10 +82,12 @@ export function DualSubtitleSection() {
             desc={t("Which line sits where while both are on screen.")}
           >
             <div className="flex w-full flex-col gap-3">
-              <DualPreview
-                placement={settings.subSecondaryPlacement}
-                scale={settings.subSecondaryScale}
-              />
+              <NotOnMac>
+                <DualPreview
+                  placement={settings.subSecondaryPlacement}
+                  scale={settings.subSecondaryScale}
+                />
+              </NotOnMac>
               <Segmented
                 value={settings.subSecondaryPlacement}
                 options={places}

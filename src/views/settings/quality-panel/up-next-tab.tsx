@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
-import { SettingRow } from "../kit";
+import { SettingRow, NotOnMac } from "../kit";
 import { Section, Segmented, ToggleRow } from "../shared";
 import { UpNextPreview } from "./up-next-preview";
 
@@ -126,7 +126,9 @@ export function UpNextTab() {
             update({ nextEpisodeLeadSec: NEXT_EP_LEADS.find((o) => o.value === v)?.sec ?? -1 })
           }
         />
-        <UpNextPreview leadSec={settings.nextEpisodeLeadSec} />
+        <NotOnMac>
+          <UpNextPreview leadSec={settings.nextEpisodeLeadSec} />
+        </NotOnMac>
         <ToggleRow
           label={t("Auto-play next episode")}
           sub={t(
