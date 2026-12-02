@@ -1,3 +1,4 @@
+import type { WheelSample } from "@/lib/player/wheel-volume";
 import { memo, type ComponentProps, type RefObject } from "react";
 import { DrawCanvas, StrokesLayer, type Stroke } from "@/components/player/draw-canvas";
 import { cropTransform } from "./hooks/use-video-fill";
@@ -67,7 +68,7 @@ export type PlayerOverlayLayersProps = {
   pickAnotherOrGuide: () => void;
   playPauseToggle: () => void;
   toggleFullscreen: () => void;
-  onVolumeWheel: (deltaY: number) => void;
+  onVolumeWheel: (sample: WheelSample) => void;
   onVolumeFeedback: (volume: number, muted: boolean) => void;
   holdSpeed: HoldSpeed;
   isLocalSrc: boolean;

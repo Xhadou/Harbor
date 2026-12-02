@@ -1,3 +1,4 @@
+import { wheelSample, type WheelSample } from "@/lib/player/wheel-volume";
 import { useEffect, useRef } from "react";
 import type { HoldSpeed } from "./hooks/use-hold-speed";
 
@@ -13,7 +14,7 @@ export function DragClickStage(props: {
   pipMode: boolean;
   onClick: () => void;
   onDoubleClick: () => void;
-  onWheelVolume?: (deltaY: number) => void;
+  onWheelVolume?: (sample: WheelSample) => void;
   holdSpeed?: HoldSpeed;
 }) {
   const { drawMode, pipMode, onClick, onDoubleClick, onWheelVolume, holdSpeed } = props;
@@ -59,7 +60,7 @@ export function DragClickStage(props: {
       onWheel={(e) => {
         if (drawMode || pipMode) return;
         if (e.ctrlKey || e.metaKey) return;
-        onWheelVolume?.(e.deltaY);
+        onWheelVolume?.(wheelSample(e.nativeEvent));
       }}
       onPointerDown={holdSpeed?.onPointerDown}
       onPointerUp={holdSpeed?.onPointerUp}
