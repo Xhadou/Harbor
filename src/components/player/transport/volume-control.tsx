@@ -1,3 +1,4 @@
+import { WheelVolume, wheelSample } from "@/lib/player/wheel-volume";
 import { Minus, Plus, Volume2, VolumeX } from "lucide-react";
 import { useRef, useState } from "react";
 import type { PlayerCapabilities, PlayerSnapshot } from "@/lib/player/bridge";
@@ -74,11 +75,11 @@ export function VolumeControl({
     setPinned(false);
   };
 
+  const wheel = useRef(new WheelVolume());
   const onWheel = (e: React.WheelEvent) => {
     e.preventDefault();
-    const step = e.shiftKey ? 0.5 : 0.05;
-    const next = Math.max(0, Math.min(max, v + (e.deltaY < 0 ? step : -step)));
-    onVolume(Math.round(next * 100) / 100);
+    const next = wheel.current.feed(wheelSample(e.nativeEvent), v, max);
+    if (next !== null) onVolume(next);
   };
 
   const fillFraction = allowBoost ? fractionFromValue(v, boostMax) : v;

@@ -10813,3 +10813,95 @@ html[data-os="macos"] .mac-setup-list > li {
 html[data-os="macos"] .mac-setup-list > li + li {
   border-block-start: 0.5px solid var(--mac-hairline);
 }
+
+/* The player's volume pop-up on macOS: a small frosted pill, the size of the
+   system's own, in place of the glass card with a spaced-out label. It comes
+   and goes the same way (fade and a slight scale), and its bar follows a
+   scroll gesture smoothly instead of jumping. */
+html[data-os="macos"] .mac-volume-hud {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  inline-size: 232px;
+  block-size: 40px;
+  padding-inline: 14px;
+  border-radius: 999px;
+  background: rgb(28 28 32 / 0.62);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.16),
+    0 12px 32px -10px rgb(0 0 0 / 0.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  color: #fff;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.94;
+  transition:
+    opacity 220ms var(--ease-out, ease-out),
+    scale 220ms var(--ease-out, ease-out);
+}
+html[data-os="macos"] .mac-volume-hud[data-visible] {
+  opacity: 1;
+  scale: 1;
+}
+html[data-os="macos"] .mac-volume-hud[data-position="center"] {
+  inset-block-start: calc(50% - 20px);
+  inset-inline-start: calc(50% - 116px);
+}
+html[data-os="macos"] .mac-volume-hud[data-position="top"] {
+  inset-block-start: calc(var(--mac-fullscreen-bar, 0px) + 28px);
+  inset-inline-start: calc(50% - 116px);
+}
+html[data-os="macos"] .mac-volume-hud[data-position="top-left"] {
+  inset-block-start: calc(var(--mac-fullscreen-bar, 0px) + 28px);
+  inset-inline-start: 24px;
+}
+html[data-os="macos"] .mac-volume-hud[data-position="top-right"] {
+  inset-block-start: calc(var(--mac-fullscreen-bar, 0px) + 28px);
+  inset-inline-end: 24px;
+}
+html[data-os="macos"] .mac-volume-hud-icon {
+  flex: 0 0 auto;
+  opacity: 0.92;
+}
+html[data-os="macos"] .mac-volume-hud[data-boost] .mac-volume-hud-icon {
+  color: var(--mac-volume-boost);
+}
+html[data-os="macos"] .mac-volume-hud-track {
+  position: relative;
+  flex: 1 1 auto;
+  block-size: 5px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.2);
+  overflow: hidden;
+}
+html[data-os="macos"] .mac-volume-hud-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: 999px;
+  background: #fff;
+  transition:
+    inline-size 120ms linear,
+    background-color 200ms var(--ease-out, ease-out);
+}
+html[data-os="macos"] .mac-volume-hud[data-boost] .mac-volume-hud-fill {
+  background: var(--mac-volume-boost);
+}
+html[data-os="macos"] .mac-volume-hud-mark {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 1px;
+  background: rgb(0 0 0 / 0.45);
+}
+html[data-os="macos"] .mac-volume-hud-value {
+  flex: 0 0 auto;
+  min-inline-size: 38px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  opacity: 0.92;
+}
