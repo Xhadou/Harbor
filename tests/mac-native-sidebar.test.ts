@@ -24,12 +24,20 @@ import {
   withShowAllRow,
 } from "../src/chrome/mac/settings-sidebar";
 import {
-  isMacMainSection,
   MAC_MAIN_BAND,
-  MAC_MAIN_SECTIONS,
+  MAC_MORE_BAND,
   macSettingsBands,
   settingsBands,
 } from "../src/views/settings/groups";
+import {
+  MAC_MORE_SECTIONS,
+  MAC_PAGES,
+  macLandingTab,
+  macPageOf,
+  macReachable,
+  macTabId,
+} from "../src/views/settings/mac-pages";
+import { SECTION_TABS } from "../src/views/settings/tab-registry";
 
 const entry = (id: string, primary: boolean, gated = false) => ({
   item: { id, label: `nav.${id}`, view: id },
@@ -290,24 +298,68 @@ test("every Settings page has a symbol", () => {
   }
 });
 
-test("macOS Settings starts with its main pages and no heading", () => {
-  const bands = macSettingsBands(false);
-  assert.deepEqual(bands, [{ section: MAC_MAIN_BAND, sections: [...MAC_MAIN_SECTIONS] }]);
-  const every = settingsBands().flatMap((band) => band.sections);
-  for (const id of MAC_MAIN_SECTIONS) assert.ok(every.includes(id), `${id} is not a Settings page`);
+test("macOS Settings starts with its pages and no heading", () => {
+  assert.deepEqual(macSettingsBands(false), [
+    { section: MAC_MAIN_BAND, sections: MAC_PAGES.map((page) => page.id) },
+  ]);
+  for (const page of MAC_PAGES) assert.ok(SETTINGS_SYMBOLS[page.id], `${page.id} has no symbol`);
 });
 
-test("showing all settings lists every page once, main pages first", () => {
+test("More settings lists the folded pages once, after the Mac pages", () => {
   const bands = macSettingsBands(true);
   assert.equal(bands[0].section, MAC_MAIN_BAND);
-  const listed = bands.flatMap((band) => band.sections);
-  const every = settingsBands().flatMap((band) => band.sections);
-  assert.deepEqual([...listed].sort(), [...every].sort());
-  assert.equal(new Set(listed).size, listed.length);
-  for (const band of bands.slice(1)) {
-    assert.ok(band.sections.length > 0);
-    for (const id of band.sections) assert.equal(isMacMainSection(id), false);
+  assert.deepEqual(bands[1], { section: MAC_MORE_BAND, sections: [...MAC_MORE_SECTIONS] });
+  const every = settingsBands().flatMap((band) => band.sections as string[]);
+  for (const id of MAC_MORE_SECTIONS) assert.ok(every.includes(id), `${id} is not a Settings page`);
+});
+
+test("every Mac page tab is a tab its section really has, and none is listed twice", () => {
+  const seen = new Set<string>();
+  for (const page of MAC_PAGES) {
+    for (const tab of page.tabs) {
+      const ids = tab.tab === null ? [null] : typeof tab.tab === "string" ? [tab.tab] : tab.tab;
+      for (const id of ids) {
+        if (id !== null) {
+          const known = (SECTION_TABS[tab.section] ?? []).map((entry) => entry.id);
+          assert.ok(known.includes(id), `${page.id}: ${tab.section} has no tab ${id}`);
+        }
+        const key = `${tab.section}:${id}`;
+        assert.ok(!seen.has(key), `${key} is on two pages`);
+        seen.add(key);
+      }
+    }
   }
+});
+
+test("an open section and tab find their Mac page", () => {
+  assert.equal(macPageOf("player", "play")?.page.id, "general");
+  assert.equal(macPageOf("player", "engine")?.page.id, "playback");
+  assert.equal(macPageOf("account", "nuvio")?.page.id, "account");
+  assert.equal(macPageOf("trackers", "simkl")?.page.id, "trackers");
+  assert.equal(macPageOf("library", "providers")?.page.id, "advanced");
+  // A tab no page lists, or none yet, falls to the first page that uses the section.
+  assert.equal(macPageOf("library", null)?.page.id, "appearance");
+  assert.equal(macPageOf("tv", null), null);
+});
+
+test("a Mac reaches only the listed tabs and the folded pages", () => {
+  assert.equal(macReachable("player", "engine"), true);
+  assert.equal(macReachable("player", "xray"), false);
+  assert.equal(macReachable("player"), true);
+  assert.equal(macReachable("shaders", "anime4k"), true);
+  assert.equal(macReachable("tv"), false);
+  assert.equal(macReachable("basics"), false);
+  assert.equal(macReachable("trackers", "letterboxd"), true);
+  assert.equal(macLandingTab("advanced", "code"), "system");
+  assert.equal(macLandingTab("library"), "home");
+  assert.equal(macLandingTab("player", "upnext"), "upnext");
+});
+
+test("a page tab with a choice of ids takes the one its section offers", () => {
+  const stremio = MAC_PAGES.find((page) => page.id === "account")!.tabs[2];
+  assert.equal(macTabId(stremio, ["you", "nuvio"]), "nuvio");
+  assert.equal(macTabId(stremio, ["you", "stremio"]), "stremio");
+  assert.equal(macTabId(stremio, []), "stremio");
 });
 
 test("the show-all row sits under the pages and is never the open page", () => {

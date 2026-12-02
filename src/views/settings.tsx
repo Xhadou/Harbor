@@ -8,6 +8,8 @@ import { groupForSection, TOP_GROUPS } from "./settings/groups";
 import { requestTracker } from "./settings/tracker-request";
 import { SubTabsProvider, type SubTabReg } from "./settings/sub-tabs";
 import { SettingsSidebar } from "./settings/settings-sidebar";
+import { isMacDesktop } from "@/lib/platform";
+import { macLandingTab, macReachable } from "./settings/mac-pages";
 import {
   MacSettingsNav,
   settingsPageLabel,
@@ -545,7 +547,8 @@ export function Settings({ visible = true }: { visible?: boolean }) {
       );
     }
   }, [active, subReg]);
-  useEffect(() => {
+  // Before paint: a page opened on a tab is never drawn once on its first tab.
+  useLayoutEffect(() => {
     const want = pendingTab.current;
     if (!want || !subReg) return;
     if (subReg.tabs.some((tab) => tab.id === want)) {
@@ -553,6 +556,21 @@ export function Settings({ visible = true }: { visible?: boolean }) {
       if (subReg.value !== want) subReg.onChange(want);
     }
   }, [subReg]);
+
+  // macOS lists only some pages and tabs (mac-pages.ts). Whatever opens one it does not list
+  // (an old link, a tracker id) lands on the nearest one it does, before anything is painted.
+  useLayoutEffect(() => {
+    if (!isMacDesktop()) return;
+    if (!macReachable(active)) {
+      handleNav("player", undefined, "play");
+      return;
+    }
+    if (subReg && pendingTab.current === null && !macReachable(active, subReg.value)) {
+      const landing = macLandingTab(active);
+      if (landing && landing !== subReg.value) subReg.onChange(landing);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- handleNav is recreated each render
+  }, [active, subReg]);
 
   useEffect(() => {
     if (!pendingPage || active !== pendingPage.section) return;
@@ -662,7 +680,12 @@ export function Settings({ visible = true }: { visible?: boolean }) {
                 <div className="hset-content">
                   <h1 ref={titleRef} tabIndex={-1} className="hset-title">
                     {t(
-                      landingGroup?.label ?? settingsPageLabel(active, SECTION_META[active].label),
+                      landingGroup?.label ??
+                        settingsPageLabel(
+                          active,
+                          SECTION_META[active].label,
+                          subReg?.value ?? null,
+                        ),
                     )}
                   </h1>
                 </div>
@@ -689,6 +712,7 @@ export function Settings({ visible = true }: { visible?: boolean }) {
               <MacSettingsNav
                 visible={visible}
                 active={active}
+                activeTab={subReg?.value ?? null}
                 meta={SECTION_META}
                 query={query}
                 setQuery={setQuery}
@@ -707,7 +731,11 @@ export function Settings({ visible = true }: { visible?: boolean }) {
                   {/* The page that left still holds its tabs for the render that changes page;
                       the one that arrives puts up its own before anything is painted. Kept, the
                       strip changes its names with the title instead of leaving and arriving. */}
-                  <MacSettingsTabs reg={subReg ?? subRegRaw} />
+                  <MacSettingsTabs
+                    reg={subReg ?? subRegRaw}
+                    active={active}
+                    onOpen={selectFromRail}
+                  />
                   <Suspense
                     fallback={
                       <div
