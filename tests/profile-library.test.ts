@@ -53,7 +53,7 @@ function household(opts: { separate?: boolean; active?: string } = {}) {
   );
   storage.setItem(
     "harbor.settings.shared",
-    JSON.stringify({ libraryPerProfile: opts.separate ?? true }),
+    JSON.stringify({ libraryPerProfile: opts.separate ?? true, _libraryPerProfileV1: true }),
   );
   const dirty: string[] = [];
   const cw = load<CwProfile>("../src/lib/cw-profile.ts", {}, storage);

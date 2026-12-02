@@ -58,7 +58,10 @@ test("a large episode scan reads storage once and a fresh snapshot follows profi
       ],
     });
   h.data.set("harbor.profiles.v1", roster("alice"));
-  h.data.set("harbor.settings.shared", '{"cwPerProfile":true,"accountProvider":"stremio"}');
+  h.data.set(
+    "harbor.settings.shared",
+    '{"cwPerProfile":true,"libraryPerProfile":false,"_libraryPerProfileV1":true,"accountProvider":"stremio"}',
+  );
   h.data.set("harbor.resume.private.v1.alice", '{"kitsu:12|s1e1":{"ms":600000,"t":100}}');
   h.data.set("harbor.resume.private.v1.bob", '{"kitsu:12|s1e1":{"ms":120000,"t":200}}');
   h.data.set("harbor.manualwatched.v1.primary", '["kitsu:12|1|2"]');
