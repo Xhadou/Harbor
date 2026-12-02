@@ -34,6 +34,8 @@ export type NativeEventPayloads = {
   /** Height in points of the title bar AppKit has slid in over a full screen window; 0 while hidden. */
   "fullscreen-bar": { height: number };
   menu: { action: string };
+  /** A choice from the Dock icon's menu; `id` is the title for `resume`. */
+  dock: { action: "resume" | "search" | "settings"; id?: string };
 };
 
 export type NativeEventKind = keyof NativeEventPayloads;
@@ -60,7 +62,8 @@ export function onNativeEvent<K extends NativeEventKind>(
 export type NativeStateCommand =
   | "mac_native_sidebar_set"
   | "mac_native_toolbar_set"
-  | "mac_native_search_set";
+  | "mac_native_search_set"
+  | "mac_native_dock_set";
 
 export function pushNativeState(command: NativeStateCommand, payload: unknown): void {
   pushNativeJson(command, JSON.stringify(payload));

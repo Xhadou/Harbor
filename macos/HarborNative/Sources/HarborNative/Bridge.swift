@@ -24,6 +24,7 @@ final class HarborNativeController {
     private(set) var sidebar: SidebarHost!
     private(set) var trafficLights: TrafficLights!
     private var fullScreenBar: FullScreenBar!
+    private(set) var dockMenu: DockMenu!
     private var lastLayout: LayoutPayload?
     /// The repeat of the layout report that follows a change to the sidebar, while it waits.
     private var settledReport: DispatchWorkItem?
@@ -51,6 +52,7 @@ final class HarborNativeController {
             self?.chrome.setFullScreenBar(height)
             emit("fullscreen-bar", FullScreenBarPayload(height: height))
         }
+        dockMenu = DockMenu(emit: emit)
         emitLayout(force: true)
         // The window is the only thing that knows whether it is full screen:
         // the green button, the View menu and Mission Control all change it
@@ -178,7 +180,7 @@ func decodeJSON<T: Decodable>(_ type: T.Type, from json: UnsafePointer<CChar>) -
 }
 
 @_cdecl("harbor_native_abi_version")
-public func harborNativeABIVersion() -> Int32 { 1 }
+public func harborNativeABIVersion() -> Int32 { 2 }
 
 @_cdecl("harbor_native_install")
 public func harborNativeInstall(
@@ -215,4 +217,10 @@ public func harborNativeToolbarSet(_ json: UnsafePointer<CChar>) {
 public func harborNativeSearchSet(_ json: UnsafePointer<CChar>) {
     guard let payload = decodeJSON(SearchPayload.self, from: json) else { return }
     MainActor.assumeIsolated { HarborNativeController.shared?.setSearch(payload) }
+}
+
+@_cdecl("harbor_native_dock_set")
+public func harborNativeDockSet(_ json: UnsafePointer<CChar>) {
+    guard let payload = decodeJSON(DockPayload.self, from: json) else { return }
+    MainActor.assumeIsolated { HarborNativeController.shared?.dockMenu.apply(payload) }
 }
