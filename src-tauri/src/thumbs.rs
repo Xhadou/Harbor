@@ -223,6 +223,9 @@ pub(crate) fn locate_mpv() -> Option<PathBuf> {
     } else if cfg!(target_os = "macos") {
         if let Ok(exe) = std::env::current_exe() {
             if let Some(dir) = exe.parent() {
+                // The bundle keeps mpv in Contents/Helpers: from Contents/MacOS macOS took
+                // every launch of it for Harbor itself and added a Dock icon each time.
+                candidates.push(dir.join("../Helpers/mpv").to_string_lossy().into_owned());
                 candidates.push(dir.join("mpv").to_string_lossy().into_owned());
             }
         }
