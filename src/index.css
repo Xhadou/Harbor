@@ -8367,10 +8367,10 @@ html[data-os="macos"] .harbor-settings-shell:has(.hset-main[data-hset-wide]) {
 }
 html[data-os="macos"] .hset-title,
 html[data-os="macos"] .hset-heading > h1 {
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 700;
-  line-height: 32px;
-  letter-spacing: -0.4px;
+  line-height: 36px;
+  letter-spacing: -0.5px;
 }
 html[data-os="macos"] .hset-top-space,
 html[data-os="macos"] .hset-browse-toggle {
@@ -8447,7 +8447,8 @@ html[data-os="macos"] .hset-grid > .hset-rail > :not(.hset-rail-nav) {
   display: none;
 }
 
-/* Tabs of the open page. */
+/* Tabs of the open page, drawn as the app's other pages draw theirs (Library):
+   words on a hairline, the open one in full ink with a bar under it. */
 html[data-os="macos"] .hset-mac-tabs {
   position: sticky;
   inset-block-start: 0;
@@ -8455,22 +8456,19 @@ html[data-os="macos"] .hset-mac-tabs {
      are at 10), below menus and panels. */
   z-index: 20;
   display: flex;
-  align-self: flex-start;
   max-inline-size: 100%;
-  gap: 2px;
-  margin-block-end: 18px;
-  padding: 3px;
+  gap: 22px;
+  margin-block-end: 22px;
   overflow-x: auto;
   scrollbar-width: none;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--color-elevated) 88%, var(--color-canvas));
-  /* The strip stays put while the page scrolls, so the page must pass under
-     it and not round it: it stood as a see-through pill with rows showing
-     beside it and in the sliver above it. The page's own ground is laid
-     behind the strip across the whole width (a spread shadow, cut to a band),
-     which shows nothing at rest and covers what scrolls beneath. */
-  box-shadow: 0 0 0 100vmax var(--color-canvas);
-  clip-path: inset(-12px -100vmax -9px -100vmax);
+  box-shadow:
+    inset 0 -1px 0 var(--mac-hairline),
+    /* The strip stays put while the page scrolls, so the page passes under it:
+       the page's own ground is laid behind the strip across the whole width (a
+       spread shadow, cut to a band), which shows nothing at rest and covers what
+       scrolls beneath. */
+    0 0 0 100vmax var(--color-canvas);
+  clip-path: inset(-12px -100vmax 0 -100vmax);
 }
 html[data-os="macos"] .hset-mac-tabs::-webkit-scrollbar {
   display: none;
@@ -8481,24 +8479,32 @@ html[data-os="macos"] .hset-mac-tab {
   display: flex;
   align-items: center;
   gap: 6px;
-  block-size: 28px;
-  padding-inline: 12px;
-  border-radius: 7px;
+  block-size: 38px;
   color: var(--color-ink-muted);
-  font-size: 13px;
+  font-size: var(--mac-text-lead);
   font-weight: 500;
   white-space: nowrap;
-  transition:
-    background-color 120ms var(--ease-out),
-    color 120ms var(--ease-out);
+  transition: color 160ms var(--ease-out);
+}
+html[data-os="macos"] .hset-mac-tab::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 2px;
+  border-radius: 2px;
+  background: var(--color-ink);
+  scale: 0 1;
+  transition: scale 220ms var(--ease-out);
 }
 html[data-os="macos"] .hset-mac-tab:hover {
   color: var(--color-ink);
 }
 html[data-os="macos"] .hset-mac-tab[aria-selected="true"] {
-  background: var(--hset-mac-raised);
   color: var(--color-ink);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+}
+html[data-os="macos"] .hset-mac-tab[aria-selected="true"]::after {
+  scale: 1 1;
 }
 html[data-os="macos"] .hset-mac-tab-dot {
   inline-size: 6px;
@@ -8512,9 +8518,10 @@ html[data-os="macos"] .hset-mac-tab-dot {
    in the card sits inside it. */
 html[data-os="macos"] .harbor-settings-shell .harbor-settings-group {
   padding-inline: var(--hset-row-pad-inline);
-  border: 1px solid var(--hset-mac-card-edge);
-  border-radius: 12px;
-  background: var(--hset-mac-card);
+  /* A soft panel, as the app's other surfaces are: no outline. */
+  border: 0;
+  border-radius: var(--mac-radius-panel);
+  background: var(--mac-fill-well);
 }
 html[data-os="macos"] .harbor-settings-shell .harbor-settings-group:empty {
   display: none;
@@ -8542,15 +8549,15 @@ html[data-os="macos"] .harbor-settings-shell .harbor-settings-group .harbor-sett
   background: transparent;
 }
 html[data-os="macos"] .harbor-settings-shell .hset-row + .hset-row::before {
-  background: var(--hset-mac-card-edge);
+  background: var(--mac-hairline);
 }
 html[data-os="macos"] .harbor-settings-shell .harbor-settings-group > .hset-row:first-child {
-  border-start-start-radius: 11px;
-  border-start-end-radius: 11px;
+  border-start-start-radius: var(--mac-radius-panel);
+  border-start-end-radius: var(--mac-radius-panel);
 }
 html[data-os="macos"] .harbor-settings-shell .harbor-settings-group > .hset-row:last-child {
-  border-end-start-radius: 11px;
-  border-end-end-radius: 11px;
+  border-end-start-radius: var(--mac-radius-panel);
+  border-end-end-radius: var(--mac-radius-panel);
 }
 html[data-os="macos"] .harbor-settings-shell .hset-row[data-interactive]:hover {
   background: var(--hset-mac-well);
@@ -8618,9 +8625,10 @@ html[data-os="macos"] .harbor-settings-shell .harbor-settings-section > .harbor-
   padding-inline-start: var(--hset-row-pad-inline);
 }
 html[data-os="macos"] .harbor-settings-shell .hset-section-title {
-  font-size: 17px;
-  line-height: 22px;
-  letter-spacing: -0.2px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+  letter-spacing: -0.3px;
 }
 html[data-os="macos"] .harbor-settings-shell .hset-caption {
   margin-block-end: 16px;
