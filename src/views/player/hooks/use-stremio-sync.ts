@@ -18,6 +18,9 @@ const ANIME_SCHEME = /^(kitsu|mal|anilist|anidb):/;
 const TICK_MS = 30000;
 const BASE_REFRESH_MS = 30000;
 const MIN_POSITION_SEC = 6;
+// Stremio's own thresholds (stremio-core constants.rs): a video counts as watched past 70%
+// of it, and closing it past 90% (the credits) takes it out of Continue Watching.
+const WATCHED_RATIO = 0.7;
 const CREDITS_RATIO = 0.9;
 
 export function isFinaleEpisode(
@@ -432,12 +435,16 @@ async function writeLibraryItem(
   const durationShrunk =
     !src.episode && priorDuration > 0 && durationMs > 0 && durationMs < priorDuration * 0.7;
   const playedReal = snap.status !== "error" && !durationShrunk;
-  const nowFlagged = durationMs > 0 && watchedRatio > CREDITS_RATIO && playedReal;
+  const nowFlagged = durationMs > 0 && watchedRatio > WATCHED_RATIO && playedReal;
   const meaningfulResume =
-    playedReal && durationMs > 0 && offsetMs >= 45000 && watchedRatio < CREDITS_RATIO;
+    playedReal && durationMs > 0 && offsetMs >= 45000 && watchedRatio < WATCHED_RATIO;
+  const pastCredits = durationMs > 0 && watchedRatio > CREDITS_RATIO && playedReal;
+  // A film closed in its credits is done with: no progress left, so it leaves Continue
+  // Watching (a series moves on to its next episode elsewhere).
+  const filmDone = isTerminal && pastCredits && !isSeries;
   const effPrevFlagged = videoChanged || meaningfulResume ? 0 : prevFlagged;
   let finaleDone = false;
-  if (isTerminal && nowFlagged && isSeries && src.episode) {
+  if (isTerminal && pastCredits && isSeries && src.episode) {
     const metaIsTt = src.meta.id.startsWith("tt");
     finaleDone = isFinaleEpisode(src.meta.videos, {
       season: metaIsTt ? (src.episode.imdbSeason ?? src.episode.season) : src.episode.season,
@@ -448,7 +455,7 @@ async function writeLibraryItem(
   const state: StremioLibraryItemState = {
     lastWatched: now,
     timeWatched: offsetMs,
-    timeOffset: finaleDone ? 0 : offsetMs,
+    timeOffset: finaleDone || filmDone ? 0 : offsetMs,
     overallTimeWatched: prevOverall + (videoChanged ? prevTimeWatched : 0),
     timesWatched: nowFlagged && effPrevFlagged === 0 ? prevTimesWatched + 1 : prevTimesWatched,
     flaggedWatched: nowFlagged ? 1 : effPrevFlagged,
