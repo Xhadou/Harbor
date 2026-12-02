@@ -73,6 +73,9 @@ const settingsFill: Record<string, string> = {
     'Poster, logo và ảnh tiêu đề sẽ tải bằng ngôn ngữ khả dụng đầu tiên trong danh sách này, rồi lần lượt chuyển xuống dưới nếu không có. "Nguyên bản" dùng ngôn ngữ gốc của tiêu đề. Hãy đặt ngôn ngữ chính của bạn lên đầu. Cần khóa TMDB.',
   "Keep Continue Watching private to each profile": "Giữ Tiếp tục xem riêng tư cho từng hồ sơ",
   "Keep each profile's library separate": "Tách riêng thư viện của từng hồ sơ",
+  "Sound when a profile opens": "Âm thanh khi mở hồ sơ",
+  "Plays as the app opens from Who's watching, and when you switch profile.":
+    "Phát khi ứng dụng mở ra sau màn hình chọn hồ sơ và khi bạn chuyển hồ sơ.",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "Các hồ sơ dùng chung tài khoản Stremio này sẽ có danh sách xem, dấu đã xem và mục Xem tiếp riêng. Mọi thứ đã có trong tài khoản vẫn thuộc về hồ sơ chính. Ứng dụng Stremio vẫn hiển thị toàn bộ thư viện.",
   "Bring your sign-ins to your other devices":

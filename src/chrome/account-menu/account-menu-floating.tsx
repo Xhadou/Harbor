@@ -6,7 +6,7 @@ import { verifyProfilePassword } from "@/lib/profile-password";
 import { subscribeAccountMenuOpen, type AccountMenuAnchor } from "@/lib/social/account-menu-open";
 import { useView } from "@/lib/view";
 import { AccountMenuPanel } from "./account-menu-panel";
-import { useAccountMenu } from "./use-account-menu";
+import { useAccountMenu, useMenuPresence } from "./use-account-menu";
 import { switchProfileUnderVeil } from "@/lib/profile-switch-veil";
 
 export function AccountMenuFloating() {
@@ -52,17 +52,20 @@ export function AccountMenuFloating() {
     };
   }, [menuOpen, setMenuOpen]);
 
+  const presence = useMenuPresence(menuOpen);
   const top = anchor ? Math.min(anchor.bottom + 8, window.innerHeight - 120) : 84;
   const end = anchor ? Math.max(12, window.innerWidth - anchor.right) : 18;
 
   return (
     <>
-      {menuOpen &&
+      {presence &&
         createPortal(
           <div ref={panelRef} className="fixed z-[160] w-64" style={{ top, insetInlineEnd: end }}>
             <div className="relative">
               <AccountMenuPanel
                 ctrl={ctrl}
+                state={presence}
+                origin="top-end"
                 positionClass="top-0 start-0 w-64"
                 showHeader
                 showSettings
