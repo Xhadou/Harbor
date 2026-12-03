@@ -81,6 +81,18 @@ import { ColorPicker } from "@/views/settings/color-picker";
 import { KidToggle } from "./kid-toggle";
 import { KidsSetupPanel } from "./kids-setup-panel";
 import { PinEntry } from "./pin-entry";
+import {
+  PANEL_CARD,
+  PANEL_CARD_HOVER,
+  PANEL_CARD_ON,
+  PANEL_CHIP,
+  PANEL_CONFIRM,
+  PANEL_CORNER_BUTTON,
+  PANEL_INPUT,
+  PANEL_PRIMARY,
+  PANEL_QUIET,
+  PANEL_SECTION_LABEL,
+} from "@/components/panel-kit";
 import { isBackKey, navOwnsFocus } from "@/lib/keyboard-navigation/geometry";
 
 type SubView =
@@ -579,6 +591,7 @@ export function EditorView({
     return (
       <PinEntry
         key={subView.kind}
+        framed={false}
         title={
           editing ? t("Set a PIN for {name}", { name: trimmed || editing.name }) : t("Set a PIN")
         }
@@ -608,6 +621,7 @@ export function EditorView({
     return (
       <PinEntry
         key={subView.kind}
+        framed={false}
         title={t("Enter current PIN")}
         subtitle={t("Confirm your current PIN, then pick a new one.")}
         mode="verify"
@@ -632,6 +646,7 @@ export function EditorView({
     return (
       <PinEntry
         key={subView.kind}
+        framed={false}
         title={t("Remove profile PIN")}
         subtitle={t("Confirm your current PIN to remove protection.")}
         mode="verify"
@@ -665,6 +680,7 @@ export function EditorView({
     return (
       <PinEntry
         key={subView.kind}
+        framed={false}
         title={t("Enter PIN to delete")}
         subtitle={t(
           editing.kid?.parentPinHash && !editing.passwordHash
@@ -755,17 +771,19 @@ export function EditorView({
   return (
     <div
       data-profile-editor=""
-      className="flex w-full max-w-[680px] flex-col gap-5 animate-in fade-in slide-in-from-bottom-2 duration-300"
+      className="flex w-full flex-col gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300"
     >
-      <div className="flex flex-col items-center gap-1">
-        <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-ink">
+      {/* Stays at the top while the form scrolls, so the picker's close button in its
+          corner always sits on it rather than over the fields. */}
+      <div className="sticky -top-4 z-10 -mx-5 -mt-4 flex min-h-[60px] items-center border-b border-edge-soft bg-elevated/90 px-5 pe-14 backdrop-blur-xl">
+        <h1 className="text-[16px] font-semibold leading-tight text-ink">
           {editing ? t("Edit {name}", { name: editing.name }) : t("profile.new")}
         </h1>
       </div>
 
-      <div className="flex flex-col gap-4 border-b border-edge-soft pb-6">
+      <div className="flex flex-col gap-4 border-b border-edge-soft pb-4">
         <div className="hset-profile-editor-identity flex items-center gap-5">
-          <AvatarRing src={avatar} size={76} onClick={() => fileRef.current?.click()} />
+          <AvatarRing src={avatar} size={64} onClick={() => fileRef.current?.click()} />
           <input
             ref={fileRef}
             type="file"
@@ -774,8 +792,8 @@ export function EditorView({
             className="hidden"
           />
           <div className="hset-profile-editor-fields flex min-w-0 flex-1 flex-col gap-2.5">
-            <label className="flex flex-col gap-2 text-[14px] text-ink-muted">
-              {t("Display name")}
+            <label className="flex flex-col gap-1.5">
+              <span className={PANEL_SECTION_LABEL}>{t("Display name")}</span>
               <input
                 type="text"
                 value={name}
@@ -794,15 +812,11 @@ export function EditorView({
                 aria-label={t("Display name")}
                 placeholder={t("Display name")}
                 maxLength={32}
-                className="h-12 rounded-xl border border-edge bg-canvas px-4 text-[15.5px] font-medium text-ink outline-none transition-colors focus:border-ink-subtle"
+                className={`${PANEL_INPUT} font-medium`}
               />
             </label>
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                className="h-8 rounded-lg border border-edge-soft px-2.5 text-[14px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
-              >
+              <button type="button" onClick={() => fileRef.current?.click()} className={PANEL_CHIP}>
                 {t("Upload photo")}
               </button>
               {traktConnected && (
@@ -810,7 +824,7 @@ export function EditorView({
                   type="button"
                   onClick={() => void onUseTraktAvatar()}
                   disabled={loadingTraktAvatar}
-                  className="flex h-8 items-center gap-1.5 rounded-lg border border-edge-soft px-2.5 text-[14px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:opacity-60"
+                  className={PANEL_CHIP}
                 >
                   {loadingTraktAvatar ? (
                     <Loader2 size={12} className="animate-spin" />
@@ -825,7 +839,7 @@ export function EditorView({
                   type="button"
                   onClick={() => void onUseAnilistAvatar()}
                   disabled={loadingAnilistAvatar}
-                  className="flex h-8 items-center gap-1.5 rounded-lg border border-edge-soft px-2.5 text-[14px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:opacity-60"
+                  className={PANEL_CHIP}
                 >
                   {loadingAnilistAvatar ? (
                     <Loader2 size={12} className="animate-spin" />
@@ -846,7 +860,7 @@ export function EditorView({
                   type="button"
                   onClick={() => void onUseSimklAvatar()}
                   disabled={loadingSimklAvatar}
-                  className="flex h-8 items-center gap-1.5 rounded-lg border border-edge-soft px-2.5 text-[14px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:opacity-60"
+                  className={PANEL_CHIP}
                 >
                   {loadingSimklAvatar ? (
                     <Loader2 size={12} className="animate-spin" />
@@ -863,7 +877,7 @@ export function EditorView({
                     setAvatar(null);
                     setAvatarSource("removed");
                   }}
-                  className="h-8 rounded-lg border border-edge-soft px-2.5 text-[14px] font-medium text-ink-subtle transition-colors hover:border-danger/40 hover:text-danger"
+                  className={`${PANEL_CHIP} hover:text-danger`}
                 >
                   {t("common.remove")}
                 </button>
@@ -878,13 +892,13 @@ export function EditorView({
               }}
             />
             {traktAvatarError && (
-              <p className="text-[14px] text-amber-200/85">{traktAvatarError}</p>
+              <p className="text-[12.5px] text-amber-200/85">{traktAvatarError}</p>
             )}
             {anilistAvatarError && (
-              <p className="text-[14px] text-amber-200/85">{anilistAvatarError}</p>
+              <p className="text-[12.5px] text-amber-200/85">{anilistAvatarError}</p>
             )}
             {simklAvatarError && (
-              <p className="text-[14px] text-amber-200/85">{simklAvatarError}</p>
+              <p className="text-[12.5px] text-amber-200/85">{simklAvatarError}</p>
             )}
           </div>
         </div>
@@ -921,9 +935,7 @@ export function EditorView({
 
       {showAdvanced && !draftKid && isNuvio && !isPrimary && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
-            {t("Nuvio account")}
-          </span>
+          <span className={PANEL_SECTION_LABEL}>{t("Nuvio account")}</span>
           <div className="flex flex-col gap-1.5">
             <ShareOption
               active={usesPrimaryAddons}
@@ -945,9 +957,7 @@ export function EditorView({
 
       {showAdvanced && !draftKid && !isNuvio && canShare && primary && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
-            {t("Stremio account")}
-          </span>
+          <span className={PANEL_SECTION_LABEL}>{t("Stremio account")}</span>
           <div className="flex flex-col gap-1.5">
             <ShareOption
               active={shareWith === primary.id}
@@ -975,7 +985,7 @@ export function EditorView({
               sub={t("Sign in from the sidebar after saving. Library and addons stay separate.")}
             />
             {confirmingShare && (
-              <div className="flex items-center gap-2 rounded-lg border border-edge-soft bg-canvas/40 px-3 py-2 text-[14px]">
+              <div className={`flex items-center gap-2 px-3 py-2 text-[13px] ${PANEL_CARD}`}>
                 <span className="min-w-0 flex-1 leading-snug text-ink-subtle">
                   {t(
                     "Switch to sharing? This profile will use {name}'s library, watchlist and addons. Its own data is kept but hidden until you switch back.",
@@ -996,7 +1006,7 @@ export function EditorView({
                     resetImportChoice();
                     setConfirmingShare(false);
                   }}
-                  className="shrink-0 rounded-md bg-accent/20 px-2.5 py-1 font-semibold text-accent transition-colors hover:bg-accent/30"
+                  className={`shrink-0 ${PANEL_CONFIRM}`}
                 >
                   {t("common.confirm")}
                 </button>
@@ -1006,13 +1016,13 @@ export function EditorView({
               <button
                 type="button"
                 onClick={() => setImportExpanded(true)}
-                className="h-9 self-start rounded-lg border border-edge-soft px-3 text-[15px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                className={`${PANEL_CHIP} h-8 self-start`}
               >
                 {t("Import data from {name}", { name: primary.name })}
               </button>
             )}
             {importPanelOpen && importExpanded && (
-              <div className="mt-1 flex flex-col gap-2 rounded-xl border border-edge-soft bg-canvas/40 p-3">
+              <div className={`mt-1 flex flex-col gap-2 p-3 ${PANEL_CARD}`}>
                 <span className="text-[15px] font-semibold text-ink">
                   {t(isCreate ? "Start with data from {name}" : "Import data from {name}", {
                     name: primary?.name ?? "",
@@ -1115,7 +1125,7 @@ export function EditorView({
                           type="button"
                           disabled={!importAnySelected}
                           onClick={() => setConfirmingImport(true)}
-                          className="rounded-md bg-accent/20 px-2.5 py-1 font-semibold text-accent transition-colors hover:bg-accent/30 disabled:opacity-40"
+                          className={PANEL_CONFIRM}
                         >
                           {t("Import")}
                         </button>
@@ -1133,7 +1143,7 @@ export function EditorView({
                         <button
                           type="button"
                           onClick={applyImportToExisting}
-                          className="rounded-md bg-accent/20 px-2.5 py-1 font-semibold text-accent transition-colors hover:bg-accent/30"
+                          className={PANEL_CONFIRM}
                         >
                           {t("common.confirm")}
                         </button>
@@ -1149,10 +1159,8 @@ export function EditorView({
 
       {showAdvanced && !draftKid && editing && !isPrimary && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
-            {t("Primary profile")}
-          </span>
-          <div className="flex items-center gap-3 rounded-xl border border-edge-soft bg-elevated/30 p-3">
+          <span className={PANEL_SECTION_LABEL}>{t("Primary profile")}</span>
+          <div className={`flex items-center gap-3 p-3 ${PANEL_CARD}`}>
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent/12 text-accent">
               <Crown size={16} strokeWidth={2.2} />
             </span>
@@ -1170,7 +1178,7 @@ export function EditorView({
               <button
                 type="button"
                 onClick={() => setConfirmingPrimary(true)}
-                className="h-9 shrink-0 rounded-lg border border-edge-soft px-3 text-[15px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                className={`${PANEL_CHIP} h-8 shrink-0`}
               >
                 {t("Set as primary")}
               </button>
@@ -1189,7 +1197,7 @@ export function EditorView({
                     setPrimary(editing.id);
                     onDone();
                   }}
-                  className="rounded-md bg-accent/20 px-2 py-1 font-semibold text-accent transition-colors hover:bg-accent/30"
+                  className={PANEL_CONFIRM}
                 >
                   {t("common.confirm")}
                 </button>
@@ -1201,10 +1209,8 @@ export function EditorView({
 
       {showAdvanced && !draftKid && editing && isPrimary && transferTargets.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
-            {t("Primary profile")}
-          </span>
-          <div className="flex flex-col gap-2.5 rounded-xl border border-edge-soft bg-elevated/30 p-3">
+          <span className={PANEL_SECTION_LABEL}>{t("Primary profile")}</span>
+          <div className={`flex flex-col gap-2.5 p-3 ${PANEL_CARD}`}>
             <div className="flex items-center gap-3">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent/12 text-accent">
                 <Crown size={16} strokeWidth={2.2} />
@@ -1228,7 +1234,7 @@ export function EditorView({
                   setTransferSourcePin("");
                   setTransferTargetPin("");
                 }}
-                className="h-9 self-start rounded-lg border border-edge-soft px-3 text-[15px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                className={`${PANEL_CHIP} h-8 self-start`}
               >
                 {t("Transfer to another profile")}
               </button>
@@ -1293,7 +1299,7 @@ export function EditorView({
                             setTransferSourcePin(e.target.value.replace(/\D/g, "").slice(0, 4))
                           }
                           aria-label={t("Primary profile PIN")}
-                          className="h-10 w-32 rounded-lg border border-edge bg-canvas px-3 text-[15px] tracking-[0.3em] text-ink outline-none transition-colors focus:border-ink-subtle"
+                          className={`${PANEL_INPUT} w-32 tracking-[0.3em]`}
                         />
                       </label>
                     )}
@@ -1310,7 +1316,7 @@ export function EditorView({
                             setTransferTargetPin(e.target.value.replace(/\D/g, "").slice(0, 4))
                           }
                           aria-label={t("Target profile PIN")}
-                          className="h-10 w-32 rounded-lg border border-edge bg-canvas px-3 text-[15px] tracking-[0.3em] text-ink outline-none transition-colors focus:border-ink-subtle"
+                          className={`${PANEL_INPUT} w-32 tracking-[0.3em]`}
                         />
                       </label>
                     )}
@@ -1363,7 +1369,7 @@ export function EditorView({
                         setTransferBusy(false);
                       }
                     }}
-                    className="rounded-md bg-accent/20 px-2.5 py-1 font-semibold text-accent transition-colors hover:bg-accent/30 disabled:opacity-40"
+                    className={PANEL_CONFIRM}
                   >
                     {transferBusy ? t("Transferring...") : t("Transfer primary")}
                   </button>
@@ -1374,13 +1380,9 @@ export function EditorView({
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-3 pt-1">
+      <div className="flex items-center justify-between gap-3 border-t border-edge-soft pt-3">
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="h-11 rounded-xl border border-edge-soft px-4 text-[15px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
-          >
+          <button type="button" onClick={onCancel} className={`${PANEL_QUIET} h-9`}>
             {t("common.cancel")}
           </button>
           {editing &&
@@ -1390,7 +1392,7 @@ export function EditorView({
               <button
                 type="button"
                 onClick={() => setConfirmingDelete(true)}
-                className="flex items-center gap-1.5 text-[14px] font-medium text-ink-subtle transition-colors hover:text-red-300"
+                className="flex items-center gap-1.5 text-[13px] font-medium text-ink-subtle transition-colors hover:text-red-300"
               >
                 <Trash2 size={12} />
                 {t("Delete profile")}
@@ -1435,7 +1437,7 @@ export function EditorView({
           type="button"
           onClick={() => void submit()}
           disabled={!canSave || saving}
-          className="flex h-10 items-center gap-1.5 rounded-xl bg-ink px-5 text-[15px] font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          className={PANEL_PRIMARY}
         >
           {saving && <Loader2 size={16} className="animate-spin" />}
           <span>{editing ? t("Save changes") : t("Create profile")}</span>
@@ -1463,11 +1465,7 @@ function BlockedView({ onBack }: { onBack: () => void }) {
       <p className="text-[14px] text-ink-muted">
         {t("Only the primary profile can edit other profiles.")}
       </p>
-      <button
-        type="button"
-        onClick={onBack}
-        className="h-11 rounded-xl bg-ink px-5 text-[15px] font-semibold text-canvas"
-      >
+      <button type="button" onClick={onBack} className={PANEL_PRIMARY}>
         {t("common.back")}
       </button>
     </div>
@@ -1499,7 +1497,7 @@ function SecurityRow({
     <button
       type="button"
       onClick={onOpen}
-      className="flex items-center justify-between gap-3 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3.5 text-start transition-colors hover:border-edge hover:bg-canvas/60"
+      className={`flex items-center justify-between gap-3 px-3.5 py-3 text-start ${PANEL_CARD} ${PANEL_CARD_HOVER}`}
     >
       <div className="flex items-center gap-3">
         <span
@@ -1512,8 +1510,8 @@ function SecurityRow({
           {locked ? <Lock size={14} strokeWidth={2.4} /> : <Unlock size={14} strokeWidth={2.2} />}
         </span>
         <div className="flex flex-col gap-0.5">
-          <span className="text-[16px] font-semibold text-ink">{t("Security")}</span>
-          <span className="text-[14px] text-ink-subtle">
+          <span className="text-[14px] font-semibold text-ink">{t("Security")}</span>
+          <span className="text-[12.5px] text-ink-subtle">
             {canLockTabs
               ? `${pinLabel} · ${tabsLabel}`
               : locked
@@ -1555,30 +1553,30 @@ function SecurityView({
   const t = useT();
   const lockedCount = lockedTabs ? Object.values(lockedTabs).filter(Boolean).length : 0;
   return (
-    <div className="flex w-full max-w-[560px] flex-col gap-6 animate-in fade-in slide-in-from-bottom-2 duration-200">
-      <div className="flex items-center justify-between gap-3">
+    <div className="flex w-full flex-col gap-4 animate-in fade-in slide-in-from-bottom-2 duration-200">
+      <div className="flex items-start gap-2 border-b border-edge-soft pb-3 pe-10">
         <button
           type="button"
           onClick={onBack}
-          className="flex h-11 items-center gap-1.5 rounded-lg px-2 text-[15px] font-medium text-ink-muted transition-colors hover:bg-elevated/40 hover:text-ink"
+          aria-label={t("common.back")}
+          className={`${PANEL_CORNER_BUTTON} mt-0.5`}
         >
-          <ChevronLeft size={14} strokeWidth={2.2} className="dir-icon" />
-          {t("common.back")}
+          <ChevronLeft size={15} strokeWidth={2.2} className="dir-icon" />
         </button>
-      </div>
-      <div className="flex flex-col items-center gap-2">
-        <h1 className="text-[28px] font-semibold tracking-tight text-ink">
-          {canLockTabs ? t("PIN & sidebar locks") : t("Profile PIN")}
-        </h1>
-        <p className="text-center text-[16px] text-ink-muted">
-          {canLockTabs
-            ? t("Pick a PIN and which sidebar tabs require it.")
-            : t("Pick a 4-digit PIN to lock this profile.")}
-        </p>
+        <div className="min-w-0 flex-1 pt-0.5">
+          <h1 className="text-[16px] font-semibold leading-tight text-ink">
+            {canLockTabs ? t("PIN & sidebar locks") : t("Profile PIN")}
+          </h1>
+          <p className="mt-1 text-[12.5px] text-ink-subtle">
+            {canLockTabs
+              ? t("Pick a PIN and which sidebar tabs require it.")
+              : t("Pick a 4-digit PIN to lock this profile.")}
+          </p>
+        </div>
       </div>
 
       <div className="flex flex-col gap-3">
-        <div className="rounded-xl border border-edge-soft bg-canvas/40 p-4">
+        <div className={`p-3.5 ${PANEL_CARD}`}>
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <span
@@ -1595,34 +1593,26 @@ function SecurityView({
                 )}
               </span>
               <div className="flex flex-col gap-0.5">
-                <span className="text-[16px] font-semibold text-ink">{t("PIN")}</span>
-                <span className="text-[14px] text-ink-subtle">
+                <span className="text-[14px] font-semibold text-ink">{t("PIN")}</span>
+                <span className="text-[12.5px] text-ink-subtle">
                   {locked ? t("4-digit PIN is set.") : t("No PIN set.")}
                 </span>
               </div>
             </div>
             <div className="flex items-center gap-2">
               {!locked ? (
-                <button
-                  type="button"
-                  onClick={onSetPin}
-                  className="h-11 rounded-lg bg-ink px-3.5 text-[15px] font-semibold text-canvas transition-opacity hover:opacity-90"
-                >
+                <button type="button" onClick={onSetPin} className={PANEL_PRIMARY}>
                   {t("Set PIN")}
                 </button>
               ) : (
                 <>
-                  <button
-                    type="button"
-                    onClick={onChangePin}
-                    className="h-11 rounded-lg border border-edge-soft px-3.5 text-[15px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
-                  >
+                  <button type="button" onClick={onChangePin} className={`${PANEL_CHIP} h-8`}>
                     {t("Change")}
                   </button>
                   <button
                     type="button"
                     onClick={onRemovePin}
-                    className="h-11 rounded-lg border border-edge-soft px-3.5 text-[15px] font-medium text-ink-subtle transition-colors hover:border-danger/40 hover:text-danger"
+                    className={`${PANEL_CHIP} h-8 hover:text-danger`}
                   >
                     {editing ? t("common.remove") : t("Clear")}
                   </button>
@@ -1636,7 +1626,7 @@ function SecurityView({
           <button
             type="button"
             onClick={onOpenTabs}
-            className="flex items-center justify-between gap-3 rounded-xl border border-edge-soft bg-canvas/40 p-4 text-start transition-colors hover:border-edge hover:bg-canvas/60"
+            className={`flex items-center justify-between gap-3 p-3.5 text-start ${PANEL_CARD} ${PANEL_CARD_HOVER}`}
           >
             <div className="flex items-center gap-3">
               <span
@@ -1649,8 +1639,8 @@ function SecurityView({
                 <ShieldCheck size={14} strokeWidth={2.2} />
               </span>
               <div className="flex flex-col gap-0.5">
-                <span className="text-[16px] font-semibold text-ink">{t("Sidebar access")}</span>
-                <span className="text-[14px] text-ink-subtle">
+                <span className="text-[14px] font-semibold text-ink">{t("Sidebar access")}</span>
+                <span className="text-[12.5px] text-ink-subtle">
                   {lockedCount === 0
                     ? t("No locks. All sidebar tabs open without a PIN.")
                     : locked
@@ -1687,10 +1677,8 @@ function ImportRow({
       type="button"
       onClick={onClick}
       aria-pressed={checked}
-      className={`flex items-center gap-2.5 rounded-lg border px-3 text-start transition-colors ${
-        checked
-          ? "border-ink/40 bg-canvas/60"
-          : "border-edge-soft hover:border-edge hover:bg-canvas/40"
+      className={`flex items-center gap-2.5 rounded-lg px-3 text-start transition-colors ${
+        checked ? "bg-ink/[0.08] ring-1 ring-ink/30" : "ring-1 ring-edge-soft hover:bg-ink/[0.05]"
       } ${compact ? "py-1.5" : "py-2"}`}
     >
       <span
@@ -1700,7 +1688,7 @@ function ImportRow({
       >
         {checked && <Check size={10} strokeWidth={3} />}
       </span>
-      <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-ink">{label}</span>
+      <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-ink">{label}</span>
     </button>
   );
 }
@@ -1720,7 +1708,7 @@ function ConflictRow({
     { value: "replace", labelKey: "Replace" },
   ];
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl border border-edge-soft bg-elevated/30 p-2.5">
+    <div className={`flex items-center justify-between gap-3 p-2.5 ${PANEL_CARD}`}>
       <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-ink">{label}</span>
       <div className="flex shrink-0 items-center gap-1 rounded-lg bg-canvas/50 p-1">
         {options.map((o) => (
@@ -1730,7 +1718,7 @@ function ConflictRow({
             onClick={() => onChange(o.value)}
             aria-pressed={value === o.value}
             className={`rounded-md px-2 py-1 text-[14px] font-semibold transition-colors ${
-              value === o.value ? "bg-accent/20 text-accent" : "text-ink-muted hover:text-ink"
+              value === o.value ? "bg-ink/[0.12] text-ink" : "text-ink-muted hover:text-ink"
             }`}
           >
             {t(o.labelKey)}
@@ -1759,10 +1747,8 @@ function ShareOption({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`flex items-start gap-3 rounded-xl border px-3.5 py-3 text-start transition-colors ${
-        active
-          ? "border-ink/40 bg-canvas/60"
-          : "border-edge-soft hover:border-edge hover:bg-canvas/40"
+      className={`flex items-start gap-3 px-3.5 py-3 text-start ${
+        active ? PANEL_CARD_ON : `${PANEL_CARD} ${PANEL_CARD_HOVER}`
       }`}
     >
       <span
@@ -1774,8 +1760,8 @@ function ShareOption({
       </span>
       <span className={`mt-0.5 ${active ? "text-ink" : "text-ink-muted"}`}>{icon}</span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[16px] font-semibold text-ink">{title}</span>
-        <span className="text-[14px] leading-snug text-ink-subtle">{sub}</span>
+        <span className="text-[14px] font-semibold text-ink">{title}</span>
+        <span className="text-[12.5px] leading-snug text-ink-subtle">{sub}</span>
       </span>
     </button>
   );
@@ -1818,27 +1804,25 @@ function TabsView({
   const toggle = (key: LockableTab) => setTabs((prev) => ({ ...prev, [key]: !prev[key] }));
   const count = Object.values(tabs).filter(Boolean).length;
   return (
-    <div className="flex h-full max-h-[calc(100vh-7rem)] w-full max-w-[560px] flex-col gap-4 animate-in fade-in slide-in-from-bottom-2 duration-200">
-      <div className="flex items-center justify-between gap-3">
+    <div className="flex h-full max-h-[calc(100vh-7rem)] w-full flex-col gap-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
+      <div className="flex items-start gap-2 border-b border-edge-soft pb-3 pe-10">
         <button
           type="button"
           onClick={onBack}
-          className="flex h-11 items-center gap-1.5 rounded-lg px-2 text-[15px] font-medium text-ink-muted transition-colors hover:bg-elevated/40 hover:text-ink"
+          aria-label={t("common.back")}
+          className={`${PANEL_CORNER_BUTTON} mt-0.5`}
         >
-          <ChevronLeft size={14} strokeWidth={2.2} className="dir-icon" />
-          {t("common.back")}
+          <ChevronLeft size={15} strokeWidth={2.2} className="dir-icon" />
         </button>
-      </div>
-      <div className="flex flex-col items-center gap-1">
-        <span className="text-[13px] font-bold uppercase tracking-[0.32em] text-ink-subtle">
-          {t("Sidebar access")}
-        </span>
-        <h1 className="font-display text-[24px] font-medium tracking-tight text-ink">
-          {t("Lock sidebar tabs")}
-        </h1>
-        <p className="text-center text-[15px] text-ink-muted">
-          {t("Locks only activate once a PIN is set.")}
-        </p>
+        <div className="min-w-0 flex-1 pt-0.5">
+          <span className={PANEL_SECTION_LABEL}>{t("Sidebar access")}</span>
+          <h1 className="mt-1 text-[16px] font-semibold leading-tight text-ink">
+            {t("Lock sidebar tabs")}
+          </h1>
+          <p className="mt-1 text-[12.5px] text-ink-subtle">
+            {t("Locks only activate once a PIN is set.")}
+          </p>
+        </div>
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pe-1">
         {LOCKABLE_TABS.map((tab) => (
@@ -1847,10 +1831,8 @@ function TabsView({
             type="button"
             onClick={() => toggle(tab.key)}
             aria-pressed={tabs[tab.key]}
-            className={`flex shrink-0 items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-start transition-colors ${
-              tabs[tab.key]
-                ? "border-ink/40 bg-canvas/60"
-                : "border-edge-soft hover:border-edge hover:bg-canvas/40"
+            className={`flex shrink-0 items-center justify-between gap-3 px-3.5 py-2 text-start ${
+              tabs[tab.key] ? PANEL_CARD_ON : `${PANEL_CARD} ${PANEL_CARD_HOVER}`
             }`}
           >
             <div className="flex items-center gap-3">
@@ -1868,21 +1850,17 @@ function TabsView({
               >
                 <TabIcon iconKey={tab.iconKey} />
               </span>
-              <span className="text-[16px] font-medium text-ink">{t(tab.label)}</span>
+              <span className="text-[13.5px] font-medium text-ink">{t(tab.label)}</span>
             </div>
             {tabs[tab.key] && <Lock size={13} strokeWidth={2.2} className="text-ink-muted" />}
           </button>
         ))}
       </div>
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-[15px] text-ink-subtle">
+      <div className="flex items-center justify-between gap-3 border-t border-edge-soft pt-3">
+        <span className="text-[12.5px] text-ink-subtle">
           {count === 0 ? t("No tabs selected") : t("{n} selected", { n: count })}
         </span>
-        <button
-          type="button"
-          onClick={() => onSave(tabs)}
-          className="h-10 rounded-xl bg-ink px-5 text-[15px] font-semibold text-canvas transition-opacity hover:opacity-90"
-        >
+        <button type="button" onClick={() => onSave(tabs)} className={PANEL_PRIMARY}>
           {t("common.save")}
         </button>
       </div>
