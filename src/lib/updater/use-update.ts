@@ -348,6 +348,24 @@ export async function checkForUpdate(manual = false): Promise<void> {
       set({ status: "uptodate", version: null, notes: null, handoff: null });
       return;
     }
+    // On the Mac the release also carries a signed app archive (latest.json): the updater
+    // downloads it, swaps the app in place and relaunches, as Mac apps update. A release
+    // without one keeps the link to its page.
+    if (!release.handoff) {
+      try {
+        const { isMacDesktop } = await import("@/lib/platform");
+        if (isMacDesktop()) {
+          candidate = (await check({ timeout: 15_000 })) as UpdateHandle | null;
+          if (!currentRequest(request, selected)) return;
+          if (candidate && candidate.version === release.version) {
+            handle = candidate;
+            candidate = null;
+          }
+        }
+      } catch {
+        // No archive for this release, or the request failed: the page link still works.
+      }
+    }
     const dismissed = readDismissed();
     releaseDownloadUrl = release.url;
     set({

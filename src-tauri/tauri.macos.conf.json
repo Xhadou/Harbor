@@ -14,12 +14,7 @@
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
         "transparent": false,
-        "backgroundColor": [
-          0,
-          0,
-          0,
-          255
-        ],
+        "backgroundColor": [0, 0, 0, 255],
         "shadow": true,
         "resizable": true,
         "maximizable": true,
@@ -37,7 +32,8 @@
   },
   "plugins": {
     "updater": {
-      "endpoints": []
+      "endpoints": ["https://github.com/Xhadou/Harbor/releases/latest/download/latest.json"],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhGQjkzOTBBMjYxNUQ2OTUKUldTVjFoVW1Dam01ajJHVWZsMEVTdEQwbDZRY25MTzBtYXFnM056MHhCZi9KdVFXd3FOVS8vQkkK"
     }
   }
 }
