@@ -1,6 +1,7 @@
 import { ChevronLeft, Delete } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
+import { PANEL, PANEL_CORNER_BUTTON, PANEL_KEY, PANEL_RULE } from "@/components/panel-kit";
 
 type Stage = "enter" | "confirm";
 
@@ -156,31 +157,29 @@ export function PinEntry({
   return (
     <div
       onClick={focus}
-      className="flex w-full max-w-[420px] mx-auto flex-col gap-7 animate-in fade-in slide-in-from-bottom-2 duration-200"
+      className={`mx-auto flex w-full max-w-[320px] flex-col p-1.5 ${PANEL} animate-in fade-in slide-in-from-bottom-2 duration-200`}
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-start gap-2 px-1.5 pb-2.5 pt-1.5">
         <button
           type="button"
           onClick={onBack}
-          className="flex h-9 items-center gap-1.5 rounded-lg px-2 text-[12.5px] font-medium text-ink-muted transition-colors hover:bg-elevated/40 hover:text-ink"
+          className={`${PANEL_CORNER_BUTTON} mt-0.5`}
           aria-label={t("common.back")}
         >
-          <ChevronLeft size={14} strokeWidth={2.2} className="dir-icon" />
-          {t("common.back")}
+          <ChevronLeft size={15} strokeWidth={2.2} className="dir-icon" />
         </button>
+        <div className="min-w-0 flex-1 pt-0.5">
+          <span className="block text-[10.5px] font-bold uppercase tracking-[0.16em] text-ink-subtle rtl:tracking-normal">
+            {t("Profile PIN")}
+          </span>
+          <h1 className="mt-1 text-[14px] font-semibold leading-tight text-ink">{displayTitle}</h1>
+          <p className="mt-1 text-[11.5px] leading-[16px] text-ink-subtle">{displaySub}</p>
+        </div>
       </div>
-      <div className="flex flex-col items-center gap-2">
-        <span className="text-[11px] font-bold uppercase tracking-[0.32em] text-ink-subtle rtl:tracking-normal">
-          {t("Profile PIN")}
-        </span>
-        <h1 className="font-display text-[28px] font-medium tracking-tight text-ink">
-          {displayTitle}
-        </h1>
-        <p className="text-center text-[13.5px] text-ink-muted">{displaySub}</p>
-      </div>
+      <div className={PANEL_RULE} />
 
       <div
-        className={`flex flex-col items-center gap-5 ${
+        className={`flex flex-col items-center gap-4 py-3 ${
           shake ? "animate-[pin-shake_0.34s_ease]" : ""
         }`}
       >
@@ -213,30 +212,31 @@ export function PinEntry({
           {[0, 1, 2, 3].map((i) => (
             <span
               key={i}
-              className={`pointer-events-none h-3.5 w-3.5 rounded-full ring-1 transition-all ${
-                pin.length > i ? "scale-110 bg-ink ring-ink" : "bg-transparent ring-edge-soft"
+              className={`pointer-events-none h-3 w-3 rounded-full ring-1 transition-all ${
+                pin.length > i ? "scale-110 bg-ink ring-ink" : "bg-transparent ring-edge"
               }`}
             />
           ))}
         </button>
-        {error && <p className="text-[12.5px] font-medium text-red-300">{error}</p>}
+        {error && <p className="text-[12px] font-medium text-danger">{error}</p>}
         <div dir="ltr" className="grid grid-cols-3 gap-2.5 pt-1">
           {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
             <PinKey key={d} onClick={() => tap(d)} disabled={busy}>
               {d}
             </PinKey>
           ))}
-          <span className="h-12 w-12" />
+          <span className="h-11 w-11" />
           <PinKey onClick={() => tap("0")} disabled={busy}>
             0
           </PinKey>
           <PinKey onClick={backspace} disabled={busy || pin.length === 0} aria-label={t("Delete")}>
-            <Delete size={18} strokeWidth={1.8} />
+            <Delete size={17} strokeWidth={1.8} />
           </PinKey>
         </div>
       </div>
 
-      <p className="text-center text-[11.5px] text-ink-subtle">
+      <div className={PANEL_RULE} />
+      <p className="px-2.5 pb-1 pt-0.5 text-center text-[11px] text-ink-subtle">
         {t("Type on your keyboard or tap the digits above.")}
       </p>
       <style>{`
@@ -264,13 +264,7 @@ function PinKey({
   "aria-label"?: string;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="flex h-12 w-12 items-center justify-center rounded-full bg-canvas/55 text-[20px] font-medium tabular-nums text-ink ring-1 ring-edge-soft transition-all hover:bg-canvas/80 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
-      {...rest}
-    >
+    <button type="button" onClick={onClick} disabled={disabled} className={PANEL_KEY} {...rest}>
       {children}
     </button>
   );

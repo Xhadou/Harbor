@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useContext, useState, type ReactNode } from "react";
 import { ArrowLeft, Loader2 } from "@/views/settings/icons";
+import { PANEL_ACTION, PANEL_CORNER_BUTTON, PANEL_RULE } from "@/components/panel-kit";
 import { recoverIdentity } from "@/lib/account/identity";
 import { accountErrorMessage, type AccountErrorMessage } from "@/lib/account/error-messages";
-import { PasswordField, TextField } from "./fields";
+import { FieldLook, PasswordField, TextField } from "./fields";
 import { RECOVERY_KEY_LENGTH, RecoveryKeyInput } from "./recovery-key-input";
 import { useT } from "@/lib/i18n";
 import { Section } from "@/views/settings/shared";
@@ -17,13 +18,19 @@ export function AccountRecoverForm({
   onReset,
   inline = false,
   onBusyChange,
+  headingId,
+  trailing,
 }: {
   onBack: () => void;
   onReset: (newCode: string) => void;
   inline?: boolean;
   onBusyChange?: (busy: boolean) => void;
+  /** Inside a panel: the id the dialog is labelled by, and what sits at the header's end. */
+  headingId?: string;
+  trailing?: ReactNode;
 }) {
   const t = useT();
+  const panel = useContext(FieldLook) === "panel";
   const [mode, setMode] = useState<Mode>("key");
   const [username, setUsername] = useState("");
   const [key, setKey] = useState("");
@@ -72,6 +79,71 @@ export function AccountRecoverForm({
             "If this account has Discord linked, we'll DM you a code to reset your password without the recovery key.",
           )
         : t("We sent a 6-digit code to your Discord DMs. It expires in 10 minutes.");
+
+  if (panel && mode === "key") {
+    return (
+      <div className="flex flex-col">
+        <div className="flex items-start gap-2 px-1.5 pb-2.5 pt-1.5">
+          <button
+            type="button"
+            disabled={!!onBusyChange && busy}
+            onClick={onBack}
+            aria-label={t("Back")}
+            className={`${PANEL_CORNER_BUTTON} mt-0.5`}
+          >
+            <ArrowLeft size={15} strokeWidth={2} className="rtl:rotate-180" />
+          </button>
+          <div className="min-w-0 flex-1 pt-1">
+            <h2 id={headingId} className="text-[14px] font-semibold leading-tight text-ink">
+              {heading}
+            </h2>
+            <p className="mt-1 text-[11.5px] leading-[16px] text-ink-subtle">{subheading}</p>
+          </div>
+          {trailing}
+        </div>
+        <div className={PANEL_RULE} />
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submitKey();
+          }}
+          className="flex flex-col"
+        >
+          <div className="flex flex-col gap-3 px-2.5 pb-1.5 pt-1.5">
+            <TextField
+              label={t("Username")}
+              value={username}
+              onChange={setUsername}
+              placeholder={t("yourname")}
+              maxLength={24}
+              autoComplete="username"
+            />
+            <RecoveryKeyInput onChange={setKey} />
+            <PasswordField
+              label={t("New password")}
+              value={password}
+              onChange={setPassword}
+              placeholder={t("At least 8 characters")}
+              onEnter={submitKey}
+            />
+            {error && (
+              <p
+                role="alert"
+                className="rounded-lg bg-danger/10 px-3 py-2 text-[12.5px] leading-snug text-danger"
+              >
+                {error.kind === "built-in" ? t(error.key) : error.detail}
+              </p>
+            )}
+          </div>
+          <div className={PANEL_RULE} />
+          <button type="submit" disabled={!keyReady || busy} className={PANEL_ACTION}>
+            {busy && <Loader2 size={15} className="animate-spin" />}
+            {t("Reset password")}
+          </button>
+        </form>
+      </div>
+    );
+  }
 
   const content = (
     <div
