@@ -21,10 +21,10 @@ export function KidToggle({
     <div
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
-      className={`relative overflow-hidden rounded-2xl border p-4 transition-all duration-500 ${
+      className={`relative overflow-hidden rounded-xl border p-3.5 transition-all duration-500 ${
         on
           ? "border-[#6bc5ca]/60 shadow-[0_14px_36px_-14px_rgba(15,82,119,0.7)]"
-          : "border-edge-soft bg-canvas/40"
+          : "border-edge-soft bg-ink/[0.04]"
       }`}
     >
       {on && (
