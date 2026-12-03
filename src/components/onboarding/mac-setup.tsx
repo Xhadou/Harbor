@@ -61,6 +61,7 @@ export function MacSetup({ onFinish }: { onFinish: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-label={t("Set up Harbor")}
+        data-setup={closing ? "closing" : "open"}
         className="mac-dialog mac-setup-card flex flex-col overflow-hidden"
       >
         <div className="mac-setup-body flex min-h-0 flex-1 flex-col overflow-y-auto">

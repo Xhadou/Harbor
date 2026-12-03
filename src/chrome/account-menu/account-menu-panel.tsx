@@ -26,19 +26,22 @@ import {
   isNuvioProviderActive,
 } from "@/lib/active-profile-id";
 import { isPlaceholderName } from "@/lib/profiles";
+import {
+  PANEL,
+  PANEL_ACTION,
+  PANEL_ICON,
+  PANEL_LABEL,
+  PANEL_ROW,
+  PANEL_RULE,
+  PANEL_SUB_ROW,
+} from "@/components/panel-kit";
 
-// A row: inset from the panel's edge, with a rounded ground that comes up under the pointer.
-const ITEM =
-  "flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-start text-[13.5px] text-ink-muted transition-colors duration-150 ease-[var(--ease-out)] hover:bg-raised hover:text-ink active:bg-raised/70";
-const SUB_ITEM =
-  "flex w-full items-center gap-3 rounded-lg py-1.5 ps-[2.375rem] pe-2.5 text-start text-[13px] text-ink-subtle transition-colors duration-150 ease-[var(--ease-out)] hover:bg-raised hover:text-ink active:bg-raised/70";
-// The one thing the menu asks for (signing in) stands out from the rows as a soft button.
-const ACTION =
-  "mt-0.5 flex w-full items-center justify-center gap-2 rounded-lg bg-ink/[0.07] px-2.5 py-2 text-[13.5px] font-medium text-ink transition-colors duration-150 ease-[var(--ease-out)] hover:bg-ink/[0.12] active:bg-ink/[0.16]";
-const ICON = "shrink-0 text-ink-subtle";
-const RULE = "mx-2 my-1.5 h-px bg-edge-soft";
-const LABEL =
-  "px-2.5 pb-1 pt-1 text-[10.5px] font-bold uppercase tracking-[0.16em] text-ink-subtle";
+const ITEM = PANEL_ROW;
+const SUB_ITEM = PANEL_SUB_ROW;
+const ACTION = `mt-0.5 ${PANEL_ACTION}`;
+const ICON = PANEL_ICON;
+const RULE = PANEL_RULE;
+const LABEL = PANEL_LABEL;
 
 export function AccountMenuPanel({
   ctrl,
@@ -160,7 +163,8 @@ export function AccountMenuPanel({
     <div
       data-account-menu={state}
       data-menu-origin={origin}
-      className={`harbor-profile-dropdown absolute z-40 overflow-hidden rounded-2xl bg-elevated/90 p-1.5 ring-1 ring-edge backdrop-blur-xl shadow-[0_24px_60px_-18px_rgba(0,0,0,0.78),0_2px_10px_rgba(0,0,0,0.28)] ${positionClass}`}
+      data-menu-arrival={ctrl.menuArrival}
+      className={`harbor-profile-dropdown absolute z-40 p-1.5 ${PANEL} ${positionClass}`}
     >
       {showHeader && (
         <div className="flex items-center gap-3 px-2.5 pb-2.5 pt-2">

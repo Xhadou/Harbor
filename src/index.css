@@ -8323,9 +8323,35 @@ button.hset-rail-me:hover,
   grid-template-rows: 0fr;
   opacity: 0;
 }
+/* Back from the sign-in panel: the panel has already shrunk to the menu's outline, so the
+   menu takes its place without growing again and only its rows arrive. */
+[data-account-menu="open"][data-menu-arrival="return"] {
+  animation: none;
+}
+[data-account-menu="open"][data-menu-arrival="return"] [data-menu-row] {
+  animation-delay: calc(var(--row, 0) * 28ms);
+}
+[data-account-menu="open"][data-menu-arrival="return"] > :first-child:not([data-menu-row]) {
+  animation: account-menu-row 320ms var(--ease-out) backwards;
+}
+/* The sign-in panel (views/account/harbor-account-dialog). Opened from the menu it grows out
+   of it by script; opened from anywhere else it rises the way the menu does, from its middle. */
+[data-account-panel] {
+  transform-origin: center;
+  animation: account-menu-in 300ms cubic-bezier(0.2, 0.9, 0.25, 1.06) both;
+}
+[data-account-panel="closing"] {
+  pointer-events: none;
+  animation: account-menu-out 180ms cubic-bezier(0.4, 0, 0.9, 0.5) both;
+}
+[data-account-panel][data-morph] {
+  animation: none;
+}
 @media (prefers-reduced-motion: reduce) {
   [data-account-menu],
-  [data-account-menu] [data-menu-row] {
+  [data-account-menu] [data-menu-row],
+  [data-account-menu] > :first-child,
+  [data-account-panel] {
     animation: none;
   }
   [data-menu-fold] {
@@ -10925,6 +10951,97 @@ html[data-os="macos"] .mac-setup-list > li {
 }
 html[data-os="macos"] .mac-setup-list > li + li {
   border-block-start: 0.5px solid var(--mac-hairline);
+}
+
+/* First-run setup in the account menu's look (components/panel-kit): a translucent panel
+   with the menu's edge and shadow, soft buttons instead of coloured ones, fields as soft
+   wells, letter-spaced labels and an inset rule over the foot. It rises the way the menu
+   does and sinks the same way when setup finishes. */
+@keyframes mac-setup-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes mac-setup-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+html[data-os="macos"] .mac-setup-card.mac-dialog {
+  background: color-mix(in srgb, var(--color-elevated) 90%, transparent);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  box-shadow:
+    0 0 0 1px var(--color-edge),
+    0 24px 60px -18px rgb(0 0 0 / 0.78),
+    0 2px 10px rgb(0 0 0 / 0.28);
+  animation: mac-setup-in 340ms cubic-bezier(0.2, 0.9, 0.25, 1.04) both;
+}
+html[data-os="macos"] .mac-setup-card[data-setup="closing"] {
+  animation: mac-setup-out 300ms cubic-bezier(0.4, 0, 0.9, 0.5) both;
+}
+html[data-os="macos"] .mac-setup-card .mac-setup-foot {
+  position: relative;
+  padding: 10px 10px 10px 32px;
+  border-block-start: 0;
+}
+html[data-os="macos"] .mac-setup-card .mac-setup-foot::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 8px;
+  block-size: 1px;
+  background: var(--color-edge-soft);
+}
+html[data-os="macos"] .mac-setup-card :is(.mac-btn-main, .mac-btn-secondary):not(:disabled) {
+  background: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  box-shadow: none;
+  color: var(--color-ink);
+}
+html[data-os="macos"] .mac-setup-card .mac-btn-secondary:not(:disabled) {
+  background: color-mix(in srgb, var(--color-ink) 4%, transparent);
+  box-shadow: inset 0 0 0 1px var(--color-edge-soft);
+}
+html[data-os="macos"] .mac-setup-card :is(.mac-btn-main, .mac-btn-secondary):not(:disabled):hover {
+  background: color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+html[data-os="macos"] .mac-setup-card :is(.mac-btn-main, .mac-btn-secondary):not(:disabled):active {
+  background: color-mix(in srgb, var(--color-ink) 16%, transparent);
+}
+html[data-os="macos"] .mac-setup-card .mac-btn-quiet:hover {
+  background: var(--color-raised);
+}
+html[data-os="macos"] .mac-setup-card :is(.mac-field, .mac-field-box) {
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  box-shadow: inset 0 0 0 1px var(--color-edge-soft);
+}
+html[data-os="macos"] .mac-setup-card .mac-label {
+  color: var(--color-ink-subtle);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+html[data-os="macos"] .mac-setup-card :is(.mac-setup-account, .mac-setup-list) {
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  box-shadow: inset 0 0 0 1px var(--color-edge-soft);
+}
+html[data-os="macos"] .mac-setup-card .mac-setup-lang:hover {
+  background: var(--color-raised);
+}
+html[data-os="macos"] .mac-setup-card .mac-setup-lang[aria-checked="true"] {
+  background: color-mix(in srgb, var(--color-ink) 9%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-os="macos"] .mac-setup-card.mac-dialog {
+    animation: none;
+  }
 }
 
 /* The player's volume pop-up on macOS: a small frosted pill, the size of the

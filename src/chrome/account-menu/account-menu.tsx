@@ -79,7 +79,7 @@ export function AccountMenu({
             ? "start-0 w-64"
             : "start-0 end-0";
   const positionClass = `${vpos} ${hpos}`;
-  const presence = useMenuPresence(menuOpen);
+  const presence = useMenuPresence(menuOpen, ctrl.menuHandoff);
 
   const avatar = (size: "md" | "lg") => (
     <span className="relative inline-flex shrink-0">
@@ -204,6 +204,8 @@ export function AccountMenu({
         <HarborAccountDialog
           onClose={() => ctrl.setAuthOpen(false)}
           returnFocus={ctrl.authReturnFocus.current}
+          from={ctrl.authFrom}
+          onReturn={ctrl.returnToMenu}
         />
       )}
       {pendingSwitch && activeProfile?.kid?.parentPinHash && (
