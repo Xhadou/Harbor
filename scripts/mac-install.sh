@@ -8,8 +8,9 @@
 # install. `rsync --delete` removes files the new build no longer has, so no stale
 # file stays inside the signed bundle.
 #
-# The previous build is kept as a copy, `Harbor Mac (previous).app`, replaced on
-# each install. Never touches /Applications/Harbor.app (the upstream app).
+# The previous build is copied aside only until the new one passes its signature
+# check, then removed: no old copy is left behind. If the check fails, the copy stays
+# as `Harbor Mac (previous).app`. Never touches /Applications/Harbor.app (the upstream app).
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -35,4 +36,5 @@ else
   ditto "$BUILT" "$DEST"
 fi
 codesign --verify --deep --strict "$DEST"
-echo "Installed $DEST (previous build kept as $PREVIOUS)"
+rm -rf "$PREVIOUS"
+echo "Installed $DEST"

@@ -372,7 +372,6 @@ test("Harbor account access preserves local profile identity, avatar and profile
     assert.equal(document.querySelector("button")!.getAttribute("aria-label"), "Local captain");
     assert.equal(document.querySelector("img")!.getAttribute("src"), "/local-avatar.png");
     await f.open();
-    await f.click(f.button("Manage profiles"));
     await f.click(f.button("Edit this profile"));
     assert.deepEqual(f.picker, [{ kind: "edit", profileId: "local" }]);
     assert.equal(
@@ -380,7 +379,6 @@ test("Harbor account access preserves local profile identity, avatar and profile
       null,
     );
     await f.open();
-    await f.click(f.button("Manage profiles"));
     await f.click(f.button("New profile"));
     assert.deepEqual(f.picker[1], { kind: "create" });
     assert.equal(f.signOuts(), 0);
