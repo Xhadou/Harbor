@@ -16,7 +16,7 @@ const hook = registerHooks({
         format: "module",
         shortCircuit: true,
         source:
-          "export const authToken = () => globalThis.fixtureToken; export const currentAuthor = () => ({handle: 'fixture-owner'});",
+          "export const authToken = () => globalThis.fixtureToken; export const isAccountOwnerProfile = () => true; export const currentAuthor = () => ({handle: 'fixture-owner'});",
       };
     return url === endpoint
       ? {

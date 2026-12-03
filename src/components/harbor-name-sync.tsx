@@ -42,6 +42,7 @@ export function HarborNameSync() {
       },
       apply: (alias) => {
         const current = latest.current;
+        if (current.activeProfile?.isPrimary === false) return;
         if (!nameEquals(alias, current.displayName)) current.setDisplayName(alias);
         // Harbor author alias must ONLY ever sync to the primary Stremio/Harbor profile.
         // It must NEVER rename Nuvio cloud profiles or secondary family profiles.
@@ -49,7 +50,6 @@ export function HarborNameSync() {
         if (
           !isNuvio &&
           current.activeProfile &&
-          current.activeProfile.isPrimary !== false &&
           !current.activeProfile.kid &&
           !nameEquals(alias, current.activeProfile.name)
         ) {

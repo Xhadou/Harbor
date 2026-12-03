@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { currentAuthor, subscribeAuthor } from "@/lib/theme-auth";
+import { currentAuthor, isAccountOwnerProfile, subscribeAuthor } from "@/lib/theme-auth";
 import { fetchMyRatings, upsertRating } from "./ratings-api";
 import { mergeServerRatings } from "@/lib/ratings/store";
 import type { MyRating } from "@/lib/ratings/types";
@@ -37,7 +37,7 @@ export function useRatingsSync(): void {
     let cancelled = false;
     const load = async () => {
       const handle = currentAuthor()?.handle;
-      if (!handle || busy.current) return;
+      if (!handle || busy.current || !isAccountOwnerProfile()) return;
       busy.current = true;
       try {
         const server = await fetchMyRatings();

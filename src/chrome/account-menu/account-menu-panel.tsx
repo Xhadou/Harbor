@@ -227,14 +227,6 @@ export function AccountMenuPanel({
                   </span>
                   <div className="flex min-w-0 flex-1 items-center gap-2">
                     <span className="truncate font-medium text-ink">{p.name}</span>
-                    {p.profile_index === 1 && (
-                      <span
-                        className="shrink-0 text-[9px] font-bold uppercase leading-none tracking-[0.18em]"
-                        style={{ color: "#38bdf8" }}
-                      >
-                        {t("profile.primary")}
-                      </span>
-                    )}
                   </div>
                 </button>
               );
@@ -261,14 +253,6 @@ export function AccountMenuPanel({
                 </span>
                 <div className="flex min-w-0 flex-1 items-center gap-2">
                   <span className="truncate font-medium text-ink">{p.name}</span>
-                  {p.isPrimary && (
-                    <span
-                      className="shrink-0 text-[9px] font-bold uppercase leading-none tracking-[0.18em]"
-                      style={{ color: p.color }}
-                    >
-                      {t("profile.primary")}
-                    </span>
-                  )}
                 </div>
               </button>
             ))}

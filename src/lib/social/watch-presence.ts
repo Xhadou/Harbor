@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { subscribeActivity, type ActivityState } from "@/lib/discord/presence";
 import { socialPatch } from "./client";
-import { currentAuthor } from "@/lib/theme-auth";
+import { currentAuthor, isAccountOwnerProfile } from "@/lib/theme-auth";
 import { useSettings } from "@/lib/settings";
 
 const DEBOUNCE_MS = 2500;
@@ -60,7 +60,7 @@ function buildPayload(s: ActivityState): WatchingPayload | null {
 }
 
 async function push(payload: WatchingPayload | null): Promise<void> {
-  if (!currentAuthor()) return;
+  if (!currentAuthor() || !isAccountOwnerProfile()) return;
   await socialPatch("/social/me/profile", { watching: payload });
 }
 

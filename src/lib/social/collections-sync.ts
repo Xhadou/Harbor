@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { safeFetch } from "@/lib/safe-fetch";
-import { authToken, currentAuthor } from "@/lib/theme-auth";
+import { authToken, currentAuthor, isAccountOwnerProfile } from "@/lib/theme-auth";
 import { HARBOR_API_BASE } from "@/lib/config/endpoints";
 import {
   MAX_COLLECTIONS,
@@ -315,6 +315,9 @@ export function publishCollections(): Promise<Collection[]> {
   const profile = captureMembershipProfile();
   const token = authToken();
   if (!profile || !token) return Promise.reject(new Error("Sign in to publish your collections."));
+  // Publishing replaces the account's whole list, which is the primary profile's.
+  if (!isAccountOwnerProfile())
+    return Promise.reject(new Error("Switch to the primary profile to publish collections."));
   return queueCollectionPublication(profile, token, async () => {
     const snapshot = readPersistedCollectionSnapshot(profile);
     if ("status" in snapshot)
