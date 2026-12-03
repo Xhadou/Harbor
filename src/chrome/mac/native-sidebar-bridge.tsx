@@ -43,7 +43,7 @@ export function NativeSidebarBridge({
   const covered = useSyncExternalStore(...nativeChromeCoverStore);
   const visible = wanted && !covered;
   const { entries, customization, kid, settings } = useSidebarNavigation();
-  const { view, setView } = useView();
+  const { view, setView, goBack, canGoBack } = useView();
   const t = useT();
   const reminderCount = useUnseenReminderCount();
   const { go, pinModal } = useGatedNavigation();
@@ -108,9 +108,28 @@ export function NativeSidebarBridge({
   const accountAnchor = useRef<HTMLDivElement>(null);
 
   const { setOpen: setSearchOpen } = useSearchActions();
-  const latest = useRef({ entries, go, setView, toggleSidebar, setSearchOpen, settingsNav });
+  const leaveSettings = () => (canGoBack ? goBack() : setView("home"));
+  const latest = useRef({
+    entries,
+    go,
+    setView,
+    toggleSidebar,
+    setSearchOpen,
+    settingsNav,
+    view,
+    leaveSettings,
+  });
   useEffect(() => {
-    latest.current = { entries, go, setView, toggleSidebar, setSearchOpen, settingsNav };
+    latest.current = {
+      entries,
+      go,
+      setView,
+      toggleSidebar,
+      setSearchOpen,
+      settingsNav,
+      view,
+      leaveSettings,
+    };
   });
 
   useEffect(() => {
@@ -132,6 +151,11 @@ export function NativeSidebarBridge({
           return;
         }
         const target = findSidebarTarget(now.entries, id);
+        // The gear pressed again while Settings is open leaves it, as its Back button does.
+        if (target?.view === "settings" && now.view === "settings") {
+          now.leaveSettings();
+          return;
+        }
         if (target) now.go(target.view as View, target.gated);
       }),
       onNativeEvent("toolbar-toggle-sidebar", () => latest.current.toggleSidebar()),

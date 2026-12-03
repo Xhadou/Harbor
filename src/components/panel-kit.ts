@@ -30,3 +30,20 @@ export const PANEL_CORNER_BUTTON =
 // A digit on a PIN pad inside a panel.
 export const PANEL_KEY =
   "flex h-11 w-11 items-center justify-center rounded-full bg-ink/[0.06] text-[17px] font-medium tabular-nums text-ink ring-1 ring-edge-soft transition-[background-color,transform] duration-150 hover:bg-ink/[0.12] active:scale-95 active:bg-ink/[0.16] disabled:cursor-not-allowed disabled:opacity-40";
+// A card inside a panel: a soft ground and a hairline, for a choice or a row that opens more.
+export const PANEL_CARD = "rounded-xl bg-ink/[0.04] ring-1 ring-edge-soft";
+export const PANEL_CARD_HOVER = "transition-colors duration-150 hover:bg-ink/[0.07]";
+// The chosen one of several cards.
+export const PANEL_CARD_ON = "rounded-xl bg-ink/[0.08] ring-1 ring-ink/30";
+// A small secondary action (upload a photo, import, transfer).
+export const PANEL_CHIP =
+  "flex h-7 items-center gap-1.5 rounded-lg bg-ink/[0.06] px-2.5 text-[12.5px] font-medium text-ink-muted transition-colors duration-150 hover:bg-ink/[0.11] hover:text-ink disabled:opacity-60";
+// A section's label, without the row inset PANEL_LABEL carries.
+export const PANEL_SECTION_LABEL =
+  "text-[10.5px] font-bold uppercase tracking-[0.16em] text-ink-subtle rtl:tracking-normal";
+// The confirming half of an inline "Cancel / Confirm".
+export const PANEL_CONFIRM =
+  "rounded-md bg-ink/[0.1] px-2.5 py-1 text-[13px] font-semibold text-ink transition-colors duration-150 hover:bg-ink/[0.16] disabled:opacity-40";
+// The one action at the foot of a panel that is wider than a menu (Create profile, Save).
+export const PANEL_PRIMARY =
+  "flex h-9 items-center justify-center gap-1.5 rounded-lg bg-ink/[0.1] px-4 text-[13.5px] font-semibold text-ink transition-colors duration-150 hover:bg-ink/[0.16] active:bg-ink/[0.2] disabled:cursor-not-allowed disabled:opacity-40";

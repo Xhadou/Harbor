@@ -12,6 +12,7 @@ export function PinEntry({
   onComplete,
   onBack,
   verify,
+  framed = true,
 }: {
   title: string;
   subtitle: string;
@@ -19,6 +20,8 @@ export function PinEntry({
   onComplete: (pin: string) => Promise<boolean | void> | boolean | void;
   onBack: () => void;
   verify?: (pin: string) => Promise<boolean | { ok: boolean; message?: string }>;
+  /** False inside a panel that already frames it (the profile editor). */
+  framed?: boolean;
 }) {
   const t = useT();
   const [stage, setStage] = useState<Stage>("enter");
@@ -157,7 +160,7 @@ export function PinEntry({
   return (
     <div
       onClick={focus}
-      className={`mx-auto flex w-full max-w-[320px] flex-col p-1.5 ${PANEL} animate-in fade-in slide-in-from-bottom-2 duration-200`}
+      className={`mx-auto flex w-full max-w-[320px] flex-col ${framed ? `p-1.5 ${PANEL}` : ""} animate-in fade-in slide-in-from-bottom-2 duration-200`}
     >
       <div className="flex items-start gap-2 px-1.5 pb-2.5 pt-1.5">
         <button
