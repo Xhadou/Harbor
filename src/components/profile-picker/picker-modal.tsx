@@ -14,6 +14,7 @@ import { verifyProfilePassword } from "@/lib/profile-password";
 import { captureFocusReturn } from "@/lib/keyboard-navigation";
 import { isBackKey, isVisible } from "@/lib/keyboard-navigation/geometry";
 import { EditorView } from "./editor-view";
+import { PANEL, PANEL_CORNER_BUTTON } from "@/components/panel-kit";
 import { PasswordPrompt } from "./password-prompt";
 import { ProfileTile } from "./profile-tile";
 import { PinEntry } from "./pin-entry";
@@ -46,7 +47,6 @@ export function ProfilePickerModal() {
     setPickerView,
     selectProfile,
     closePicker,
-    sessionUnlockedIds,
   } = useProfiles();
   // Kept on screen after the switch is made, until the entry's colour covers the window.
   const [lingering, setLingering] = useState(false);
@@ -306,24 +306,24 @@ export function ProfilePickerModal() {
             }
           }
         }}
-        className={`relative flex max-h-[calc(100vh-3rem)] w-full ${isUnlock ? "max-w-[440px]" : "max-w-[860px]"} flex-col outline-none animate-picker-in ${showClose ? "rounded-xl bg-canvas ring-1 ring-edge-soft" : ""}`}
+        className={`relative flex max-h-[calc(100vh-3rem)] w-full ${isUnlock ? "max-w-[440px]" : showClose ? "max-w-[560px]" : "max-w-[860px]"} flex-col outline-none animate-picker-in ${showClose ? PANEL : ""}`}
       >
         <KawaiiBunny />
         {showClose && (
           <button
             type="button"
-            onClick={closePicker}
+            onClick={finishEditor}
             aria-label={t("common.close")}
-            className="absolute end-3 top-3 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-canvas/70 text-ink-muted ring-1 ring-edge-soft backdrop-blur transition-colors hover:bg-elevated hover:text-ink"
+            className={`absolute end-4 top-4 z-20 mt-0.5 ${PANEL_CORNER_BUTTON}`}
           >
-            <X size={16} strokeWidth={2.4} />
+            <X size={15} strokeWidth={2.2} />
           </button>
         )}
         <div
           ref={scrollRef}
           data-picker-key={pickerView.kind === "unlock" ? pickerView.profileId : undefined}
           data-picker-chosen={pickerView.kind === "unlock" && selectingId != null ? "" : undefined}
-          className={`flex min-h-0 w-full flex-1 flex-col items-center overflow-y-auto overscroll-contain px-4 py-8 sm:px-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+          className={`flex min-h-0 w-full flex-1 flex-col items-center overflow-y-auto overscroll-contain ${showClose ? "px-5 py-4" : "px-4 py-8 sm:px-10"} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
             pickerView.kind === "unlock"
               ? `[&>*]:transition-opacity [&>*]:duration-[360ms] ${selectingId != null ? "[&>*]:opacity-0" : ""}`
               : ""
@@ -339,15 +339,6 @@ export function ProfilePickerModal() {
                   setCameFromList(true);
                   setPickerView({ kind: "create" });
                 }}
-                onEdit={(profileIndex) => {
-                  setCameFromList(true);
-                  const target = nuvioState.profiles.find((p) => p.profile_index === profileIndex);
-                  if (target?.pin_enabled && !isNuvioProfileUnlocked(profileIndex)) {
-                    setPickerView({ kind: "unlock-for-edit", profileId: String(profileIndex) });
-                    return;
-                  }
-                  setPickerView({ kind: "edit", profileId: String(profileIndex) });
-                }}
                 onSelect={handleSelectNuvio}
               />
             ) : (
@@ -358,24 +349,11 @@ export function ProfilePickerModal() {
                   setCameFromList(true);
                   setPickerView({ kind: "create" });
                 }}
-                onEdit={(id) => {
-                  setCameFromList(true);
-                  const target = profiles.find((p) => p.id === id);
-                  if (target?.passwordHash && !sessionUnlockedIds.has(id)) {
-                    setPickerView({ kind: "unlock-for-edit", profileId: id });
-                    return;
-                  }
-                  setPickerView({ kind: "edit", profileId: id });
-                }}
                 onSelect={handleSelect}
               />
             ))}
           {pickerView.kind === "create" && (
-            <EditorView
-              mode={{ kind: "create" }}
-              onCancel={finishEditor}
-              onDone={() => closePicker()}
-            />
+            <EditorView mode={{ kind: "create" }} onCancel={finishEditor} onDone={finishEditor} />
           )}
           {pickerView.kind === "edit" &&
             (() => {
@@ -532,13 +510,11 @@ function ListView({
   selectingId,
   activeKid,
   onCreate,
-  onEdit,
   onSelect,
 }: {
   selectingId: string | null;
   activeKid?: ReturnType<typeof useActiveKid>;
   onCreate: () => void;
-  onEdit: (id: string) => void;
   onSelect: (id: string) => void;
 }) {
   const { profiles, activeProfile } = useProfiles();
@@ -564,7 +540,6 @@ function ListView({
       </div>
       <div className="flex flex-wrap items-start justify-center gap-x-10 gap-y-8">
         {profiles.map((p, i) => {
-          const canEditThis = !activeKid;
           const chosen = selectingId === p.id;
           const dimmed = selecting && !chosen;
           return (
@@ -585,11 +560,7 @@ function ListView({
                   : { animationDelay: `${140 + Math.min(i, 8) * 55}ms`, animationFillMode: "both" }
               }
             >
-              <ProfileTile
-                profile={p}
-                onSelect={() => onSelect(p.id)}
-                onEdit={canEditThis ? () => onEdit(p.id) : undefined}
-              />
+              <ProfileTile profile={p} onSelect={() => onSelect(p.id)} />
             </div>
           );
         })}
@@ -657,14 +628,12 @@ function NuvioListView({
   nuvioProfiles,
   activeKid,
   onCreate,
-  onEdit,
   onSelect,
 }: {
   selectingId: string | null;
   nuvioProfiles: NuvioProfile[];
   activeKid?: ReturnType<typeof useActiveKid>;
   onCreate: () => void;
-  onEdit: (profileIndex: number) => void;
   onSelect: (p: NuvioProfile) => void;
 }) {
   const t = useT();
@@ -694,7 +663,6 @@ function NuvioListView({
         {nuvioProfiles.map((p, i) => {
           const chosen = selectingId === String(p.profile_index);
           const dimmed = selecting && !chosen;
-          const canEditThis = !activeKid;
           return (
             <div
               key={p.profile_index}
@@ -713,11 +681,7 @@ function NuvioListView({
                   : { animationDelay: `${140 + Math.min(i, 8) * 55}ms`, animationFillMode: "both" }
               }
             >
-              <NuvioProfileTile
-                profile={p}
-                onSelect={() => onSelect(p)}
-                onEdit={canEditThis ? () => onEdit(p.profile_index) : undefined}
-              />
+              <NuvioProfileTile profile={p} onSelect={() => onSelect(p)} />
             </div>
           );
         })}
