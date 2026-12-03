@@ -4,7 +4,7 @@ import { ChevronDown, Plus, X } from "@/views/settings/icons";
 import { Lock, Pencil } from "lucide-react";
 import { loadPickerBg } from "@/lib/theme-storage";
 import { KawaiiBunny } from "./kawaii-bunny";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
 import { useProfiles, useActiveKid } from "@/lib/profiles";
@@ -85,6 +85,39 @@ export function ProfilePickerModal() {
   const t = useT();
   const scrollRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  // New profile grows out of the "+" it was opened from and goes back into it.
+  const growFrom = useRef<DOMRect | null>(null);
+  const editorExit = useRef<Animation[]>([]);
+  const [editorLeaving, setEditorLeaving] = useState(false);
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    const from = growFrom.current;
+    if (pickerView.kind !== "create") {
+      // Back on the list: drop the way-out's held frames before the list paints.
+      for (const a of editorExit.current) a.cancel();
+      editorExit.current = [];
+      setEditorLeaving(false);
+      // Spent: New profile opened later from elsewhere has no "+" to grow out of.
+      growFrom.current = null;
+      return;
+    }
+    if (!dialog || !from || !canMorph()) return;
+    const box = dialog.getBoundingClientRect();
+    const grow = { duration: 460, easing: "cubic-bezier(0.2, 0.9, 0.25, 1)" };
+    dialog.animate([{ clipPath: clipToTile(box, from) }, { clipPath: OPEN_CLIP }], grow);
+    scrollRef.current?.animate(
+      [
+        { opacity: 0, transform: "translateY(8px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      {
+        duration: 300,
+        delay: 170,
+        easing: "ease-out",
+        fill: "backwards",
+      },
+    );
+  }, [pickerView.kind]);
   const scrimRef = useRef<HTMLDivElement>(null);
   const [moreBelow, setMoreBelow] = useState(false);
   const [selectingId, setSelectingId] = useState<string | null>(null);
@@ -151,7 +184,74 @@ export function ProfilePickerModal() {
   if (!shown) return null;
 
   const goList = () => setPickerView({ kind: "list" });
-  const finishEditor = () => (cameFromList ? goList() : closePicker());
+  const startCreate = () => {
+    growFrom.current =
+      dialogRef.current?.querySelector("[data-add-profile]")?.getBoundingClientRect() ?? null;
+    // The list leaves as the panel grows: a still copy of it fades where it stood.
+    const list = scrollRef.current?.firstElementChild as HTMLElement | null | undefined;
+    if (list && growFrom.current && canMorph()) {
+      const at = list.getBoundingClientRect();
+      const ghost = list.cloneNode(true) as HTMLElement;
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.inert = true;
+      ghost.querySelector("[data-add-profile]")?.parentElement?.remove();
+      Object.assign(ghost.style, {
+        position: "fixed",
+        left: `${at.left}px`,
+        top: `${at.top}px`,
+        width: `${at.width}px`,
+        margin: "0",
+        pointerEvents: "none",
+        zIndex: "2147483000",
+      });
+      ghost.querySelectorAll<HTMLElement>("*").forEach((el) => (el.style.animation = "none"));
+      document.body.appendChild(ghost);
+      const fade = ghost.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 180,
+        easing: "ease-out",
+        fill: "forwards",
+      });
+      fade.onfinish = () => ghost.remove();
+      window.setTimeout(() => ghost.remove(), 400);
+    }
+    setCameFromList(true);
+    setPickerView({ kind: "create" });
+  };
+  // New profile, opened from its "+", shrinks back into it before the list returns.
+  const backToList = () => {
+    const dialog = dialogRef.current;
+    const tile = growFrom.current;
+    if (pickerView.kind !== "create" || !dialog || !tile || !canMorph()) {
+      goList();
+      return;
+    }
+    if (editorLeaving) return;
+    setEditorLeaving(true);
+    const box = dialog.getBoundingClientRect();
+    const shrink = {
+      duration: 340,
+      easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+      fill: "forwards" as const,
+    };
+    const outline = dialog.animate(
+      [{ clipPath: OPEN_CLIP }, { clipPath: clipToTile(box, tile) }],
+      shrink,
+    );
+    const fade = dialog.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 140,
+      delay: 200,
+      easing: "ease-in",
+      fill: "forwards",
+    });
+    const content = scrollRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 130,
+      easing: "ease-in",
+      fill: "forwards",
+    });
+    editorExit.current = [outline, fade, ...(content ? [content] : [])];
+    outline.onfinish = goList;
+  };
+  const finishEditor = () => (cameFromList ? backToList() : closePicker());
   const showClose = pickerView.kind === "create" || pickerView.kind === "edit";
   const isUnlock = pickerView.kind === "unlock" || pickerView.kind === "unlock-for-edit";
 
@@ -335,20 +435,14 @@ export function ProfilePickerModal() {
                 selectingId={selectingId}
                 nuvioProfiles={nuvioState.profiles}
                 activeKid={activeKid}
-                onCreate={() => {
-                  setCameFromList(true);
-                  setPickerView({ kind: "create" });
-                }}
+                onCreate={startCreate}
                 onSelect={handleSelectNuvio}
               />
             ) : (
               <ListView
                 selectingId={selectingId}
                 activeKid={activeKid}
-                onCreate={() => {
-                  setCameFromList(true);
-                  setPickerView({ kind: "create" });
-                }}
+                onCreate={startCreate}
                 onSelect={handleSelect}
               />
             ))}
@@ -588,6 +682,22 @@ function ListView({
   );
 }
 
+const OPEN_CLIP = "inset(-64px -64px -64px -64px round 80px)";
+
+const canMorph = () =>
+  typeof HTMLElement !== "undefined" &&
+  typeof HTMLElement.prototype.animate === "function" &&
+  !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+// The clip that shows only the "+" circle of a panel drawn at `box`.
+function clipToTile(box: DOMRect, tile: DOMRect) {
+  const top = tile.top - box.top;
+  const right = box.right - tile.right;
+  const bottom = box.bottom - tile.bottom;
+  const left = tile.left - box.left;
+  return `inset(${top}px ${right}px ${bottom}px ${left}px round ${tile.width / 2}px)`;
+}
+
 function AddProfileButton({ onClick }: { onClick: () => void }) {
   const t = useT();
   return (
@@ -597,7 +707,10 @@ function AddProfileButton({ onClick }: { onClick: () => void }) {
       className="group flex flex-col items-center gap-2 outline-none"
       aria-label={t("Add profile")}
     >
-      <span className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-edge text-ink-subtle transition-all duration-200 group-hover:scale-[1.04] group-hover:border-ink group-hover:text-ink">
+      <span
+        data-add-profile=""
+        className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-edge text-ink-subtle transition-all duration-200 group-hover:scale-[1.04] group-hover:border-ink group-hover:text-ink"
+      >
         <Plus size={28} strokeWidth={2.2} />
       </span>
       <span className="text-[14px] font-medium text-ink-muted transition-colors group-hover:text-ink">

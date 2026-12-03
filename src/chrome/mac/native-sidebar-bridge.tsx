@@ -136,6 +136,19 @@ export function NativeSidebarBridge({
     const stops = [
       onNativeEvent("sidebar-select", ({ id, from }) => {
         const now = latest.current;
+        // A press in the native sidebar happens outside the page, so the account menu's
+        // own outside-click never sees it: close the menu here.
+        accountAnchor.current
+          ?.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"][aria-expanded="true"]')
+          ?.click();
+        const target = findSidebarTarget(now.entries, id);
+        // The gear pressed again while Settings is open leaves it, as its Back button does,
+        // with Back's transition: the press is not noted as the origin of an opening.
+        if (target?.view === "settings" && now.view === "settings") {
+          now.setSearchOpen(false);
+          now.leaveSettings();
+          return;
+        }
         if (from) noteNativeOrigin(from);
         // Search results sit beside the sidebar, not over it; leaving the
         // page has to take them down.
@@ -148,12 +161,6 @@ export function NativeSidebarBridge({
         if (id === KIDS_PLAY_ID) {
           now.setView("kids");
           window.dispatchEvent(new CustomEvent("harbor:kids-play"));
-          return;
-        }
-        const target = findSidebarTarget(now.entries, id);
-        // The gear pressed again while Settings is open leaves it, as its Back button does.
-        if (target?.view === "settings" && now.view === "settings") {
-          now.leaveSettings();
           return;
         }
         if (target) now.go(target.view as View, target.gated);
