@@ -37,7 +37,8 @@ ditto "$BUILT" "$STAGE/Harbor Mac.app"
 ln -s /Applications "$STAGE/Applications"
 
 mkdir -p "$OUT_DIR"
-rm -f "$DMG"
+# Older images are already on their GitHub releases; only this one is kept here.
+rm -f "$OUT_DIR"/harbor-v*-macos-"$ARCH".dmg
 hdiutil create -quiet -volname "Harbor $VERSION" -srcfolder "$STAGE" -fs APFS -format ULFO "$DMG"
 if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
   codesign --sign "$APPLE_SIGNING_IDENTITY" --timestamp "$DMG"

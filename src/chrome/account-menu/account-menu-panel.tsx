@@ -1,7 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import {
-  Bell,
-  ChevronDown,
   Lock,
   LogIn,
   LogOut,
@@ -33,11 +31,9 @@ import {
   PANEL_LABEL,
   PANEL_ROW,
   PANEL_RULE,
-  PANEL_SUB_ROW,
 } from "@/components/panel-kit";
 
 const ITEM = PANEL_ROW;
-const SUB_ITEM = PANEL_SUB_ROW;
 const ACTION = `mt-0.5 ${PANEL_ACTION}`;
 const ICON = PANEL_ICON;
 const RULE = PANEL_RULE;
@@ -78,11 +74,8 @@ export function AccountMenuPanel({
     openPicker,
     requestSwitch,
     viewMyProfile,
-    openNotifications,
     openHarborAuth,
     signOutHarbor,
-    manageOpen,
-    setManageOpen,
     setMenuOpen,
     setAuthOpen,
     activeKid,
@@ -271,73 +264,48 @@ export function AccountMenuPanel({
               {t("View my profile")}
             </button>
           )}
-          {author && (
-            <button onClick={openNotifications} className={ITEM} {...row()}>
-              <Bell size={16} strokeWidth={2} className={ICON} />
-              {t("Notifications")}
-            </button>
-          )}
           <button
-            onClick={() => setManageOpen((o) => !o)}
-            aria-expanded={manageOpen}
+            onClick={() => {
+              openPicker({ kind: "list" });
+              setMenuOpen(false);
+            }}
             className={ITEM}
             {...row()}
           >
             <Users size={16} strokeWidth={2} className={ICON} />
-            {t("Manage profiles")}
-            <ChevronDown
-              size={15}
-              strokeWidth={2}
-              className={`ms-auto text-ink-subtle transition-transform duration-300 ease-[var(--ease-out)] ${manageOpen ? "rotate-180" : ""}`}
-            />
+            {t("profile.whoWatching")}
           </button>
-
-          {/* Always in the page, so it can open and close by its own height both ways. */}
-          <div data-menu-fold={manageOpen ? "open" : "shut"} inert={!manageOpen} className="grid">
-            <div className="min-h-0 overflow-hidden">
-              <div className="flex flex-col pb-0.5">
-                <button
-                  onClick={() => {
-                    openPicker({ kind: "list" });
-                    setMenuOpen(false);
-                  }}
-                  className={SUB_ITEM}
-                >
-                  <Users size={14} strokeWidth={2} className={ICON} />
-                  {t("profile.whoWatching")}
-                </button>
-                <button
-                  onClick={() => {
-                    if (isNuvio) {
-                      openPicker({
-                        kind: "edit",
-                        profileId: String(activeNuvioProfile?.profile_index ?? 1),
-                      });
-                    } else if (activeProfile) {
-                      openPicker({ kind: "edit", profileId: activeProfile.id });
-                    }
-                    setMenuOpen(false);
-                  }}
-                  className={SUB_ITEM}
-                >
-                  <Pencil size={14} strokeWidth={2} className={ICON} />
-                  {t("profile.editThis")}
-                </button>
-                {canAddProfiles && (
-                  <button
-                    onClick={() => {
-                      openPicker({ kind: "create" });
-                      setMenuOpen(false);
-                    }}
-                    className={SUB_ITEM}
-                  >
-                    <Plus size={14} strokeWidth={2} className={ICON} />
-                    {t("profile.new")}
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
+          <button
+            onClick={() => {
+              if (isNuvio) {
+                openPicker({
+                  kind: "edit",
+                  profileId: String(activeNuvioProfile?.profile_index ?? 1),
+                });
+              } else if (activeProfile) {
+                openPicker({ kind: "edit", profileId: activeProfile.id });
+              }
+              setMenuOpen(false);
+            }}
+            className={ITEM}
+            {...row()}
+          >
+            <Pencil size={16} strokeWidth={2} className={ICON} />
+            {t("profile.editThis")}
+          </button>
+          {canAddProfiles && (
+            <button
+              onClick={() => {
+                openPicker({ kind: "create" });
+                setMenuOpen(false);
+              }}
+              className={ITEM}
+              {...row()}
+            >
+              <Plus size={16} strokeWidth={2} className={ICON} />
+              {t("profile.new")}
+            </button>
+          )}
 
           {showSettings && onOpenSettings && (
             <button
