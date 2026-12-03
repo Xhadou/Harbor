@@ -920,7 +920,6 @@ function NuvioProfileTile({
   const fontName = size === "lg" ? "text-[14px]" : size === "md" ? "text-[12.5px]" : "text-[11px]";
   const avatarUrl = resolveNuvioAvatar(profile);
   const color = profile.avatar_color_hex || "#1E88E5";
-  const isPrimary = profile.profile_index === 1;
 
   return (
     <div className="group flex flex-col items-center gap-2">
@@ -967,11 +966,6 @@ function NuvioProfileTile({
       </div>
       <div className="flex flex-col items-center gap-0.5">
         <span className={`font-medium text-ink ${fontName}`}>{profile.name}</span>
-        {isPrimary && size !== "sm" && (
-          <span className="text-[9.5px] font-bold uppercase tracking-[0.18em]" style={{ color }}>
-            {t("profile.primary")}
-          </span>
-        )}
       </div>
     </div>
   );

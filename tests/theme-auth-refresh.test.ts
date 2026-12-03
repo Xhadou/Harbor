@@ -58,30 +58,26 @@ function harness() {
   return { auth, select, login, resolve, pending, values };
 }
 
-test("a token refresh cannot apply an old profile's credentials to a newly active account", async () => {
+test("a token refresh cannot apply an old account's credentials to a newly signed-in one", async () => {
   const h = harness();
   h.login("author-a");
   const refresh = h.auth.refreshToken();
   h.select("b");
+  assert.equal(h.auth.currentAuthor()?.id, "author-a", "every profile shares the sign-in");
   h.login("author-b");
   h.resolve(0, "old-a");
   assert.equal(await refresh, false);
   assert.equal(h.auth.authToken(), "fixture-access-author-b");
-  assert.equal(h.auth.currentAuthor()?.id, "author-b");
-  assert.equal(
-    JSON.parse(h.values.get("harbor.theme-session.a")!).token,
-    "fixture-renewed-old-a",
-    "rotation is retained only in the unchanged origin profile",
-  );
+  h.select("a");
+  assert.equal(h.auth.authToken(), "fixture-access-author-b");
 });
 
-test("refresh deduplicates one session but does not share another profile's in-flight request", async () => {
+test("an old account's completion does not clear the new one's pending refresh", async () => {
   const h = harness();
   h.login("author-a");
   const a = h.auth.refreshToken();
   const sameA = h.auth.refreshToken();
   assert.equal(h.pending.length, 1, "concurrent callers share the transport request");
-  h.select("b");
   h.login("author-b");
   const b = h.auth.refreshToken();
   assert.equal(h.pending.length, 2);
@@ -89,15 +85,18 @@ test("refresh deduplicates one session but does not share another profile's in-f
   assert.equal(await a, false);
   assert.equal(await sameA, false);
   const sameB = h.auth.refreshToken();
-  assert.equal(
-    h.pending.length,
-    2,
-    "old completion cannot clear the new session's pending refresh",
-  );
+  assert.equal(h.pending.length, 2);
   h.resolve(1, "b");
   assert.equal(await b, true);
   assert.equal(await sameB, true);
   assert.equal(h.auth.authToken(), "fixture-renewed-b");
+});
+
+test("only the primary profile's activity may be written to the account", () => {
+  const h = harness();
+  assert.equal(h.auth.isAccountOwnerProfile(), true);
+  h.select("b");
+  assert.equal(h.auth.isAccountOwnerProfile(), false);
 });
 
 test("a harmless author metadata update preserves a valid refresh", async () => {

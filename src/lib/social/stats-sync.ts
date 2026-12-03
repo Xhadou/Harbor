@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { authToken } from "@/lib/theme-auth";
+import { authToken, isAccountOwnerProfile } from "@/lib/theme-auth";
 import { socialPost } from "./client";
 import { computeWatchedBreakdown, isWatchedItem, type WatchedBreakdown } from "./watched-breakdown";
 
@@ -18,7 +18,7 @@ export async function pushStats(
   episodesWatched?: number | null,
   minutesWatched?: number | null,
 ): Promise<void> {
-  if (!authToken()) return;
+  if (!authToken() || !isAccountOwnerProfile()) return;
   const body: Record<string, number | boolean> = {};
   if (typeof watched === "number" && watched >= 0) body.watched = watched;
   if (typeof mangaRead === "number" && mangaRead >= 0) body.mangaRead = mangaRead;
