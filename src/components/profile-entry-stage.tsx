@@ -231,7 +231,7 @@ export function ProfileEntryStage() {
     const id = window.setTimeout(() => {
       prepareEntrySound(ENTRY_TIMELINES.launch, "launch");
       prepareEntrySound(ENTRY_TIMELINES.switch, "switch");
-    }, 1500);
+    }, 200);
     return () => window.clearTimeout(id);
   }, [settings.profileEntrySound]);
 
@@ -277,7 +277,11 @@ export function ProfileEntryStage() {
         under: req.under ?? null,
       });
       setCovering(true);
-      if (sound.current) playEntrySound(req.variant);
+      if (sound.current) {
+        // In case the entry came before the idle rendering below.
+        prepareEntrySound(timeline, req.variant);
+        playEntrySound(req.variant);
+      }
       const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
       at(timeline.commitAt, req.commit);
       at(timeline.commitAt + 60, () => req.onCovered?.());
