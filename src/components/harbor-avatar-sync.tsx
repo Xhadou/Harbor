@@ -18,7 +18,9 @@ export function HarborAvatarSync() {
     : (activeProfile?.avatar ?? settings.harborAvatar ?? null);
 
   useEffect(() => {
+    // The account's picture follows the primary profile only.
     if (!author || isNuvio) return;
+    if (activeProfile?.isPrimary === false) return;
     void pushAvatarToEcosystem(value);
   }, [author?.id, value, isNuvio]);
 

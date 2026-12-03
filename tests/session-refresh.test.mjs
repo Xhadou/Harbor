@@ -120,8 +120,7 @@ function fixture(options = {}) {
     document,
     flush,
     authenticated: authenticated.authenticatedFetch,
-    stored: (profile = "p1") =>
-      JSON.parse(storage.get(`harbor.theme-session.${profile}`) ?? "null"),
+    stored: () => JSON.parse(storage.get("harbor.theme-session.shared") ?? "null"),
     advance: async (ms) => {
       now += ms;
       // Snapshot: callbacks may schedule new timers that belong to the next tick.
@@ -162,18 +161,16 @@ test("rotation survives restart without refreshing again immediately", async () 
   assert.equal(restarted.sessionRefreshDelay(), 6 * HOUR);
 });
 
-test("profile switch keeps rotation in its original profile, never the new one", async () => {
+test("every profile shares the sign-in, and a switch mid-refresh keeps the rotation", async () => {
   const d = deferred();
   const h = fixture({ fetch: () => d.promise });
   const request = h.auth.refreshToken();
   h.switchProfile("p2");
+  assert.equal(h.auth.authToken(), "access-a");
   d.resolve(rotated());
   assert.equal(await request, false);
-  assert.equal(h.auth.authToken(), "access-b");
-  assert.equal(h.stored("p1").token, "renewed-a");
-  assert.equal(h.stored("p2").token, "access-b");
-  h.switchProfile("p1");
   assert.equal(h.auth.authToken(), "renewed-a");
+  assert.equal(h.stored().refresh, "rotated-a");
 });
 
 test("switch away and back does not make an old request scope current again", async () => {
@@ -187,21 +184,19 @@ test("switch away and back does not make an old request scope current again", as
   assert.equal(h.auth.authToken(), "renewed-a");
 });
 
-test("each profile can refresh independently while another is pending", async () => {
-  const a = deferred();
-  const b = deferred();
-  const h = fixture({
-    fetch: (_url, init) => (JSON.parse(init.body).refresh === "refresh-a" ? a.promise : b.promise),
-  });
+test("a second profile joins the pending refresh instead of spending the token twice", async () => {
+  const d = deferred();
+  const h = fixture({ fetch: () => d.promise });
   const first = h.auth.refreshToken();
   h.switchProfile("p2");
   const second = h.auth.refreshToken();
-  a.resolve(rotated("a"));
+  assert.equal(h.requests.length, 1);
+  d.resolve(rotated());
   assert.equal(await first, false);
-  const third = h.auth.refreshToken();
-  assert.equal(h.requests.length, 2);
-  b.resolve(rotated("b"));
-  assert.deepEqual(await Promise.all([second, third]), [true, true]);
+  assert.equal(await second, true);
+  const restarted = h.reload();
+  assert.equal(restarted.authToken(), "renewed-a");
+  assert.equal(restarted.sessionRefreshDelay(), 6 * HOUR);
 });
 
 test("logout clears locally immediately and revokes a late rotated token without restoring it", async () => {
@@ -465,15 +460,15 @@ test("aborting a waiting request does not retry it or cancel another caller's re
   assert.equal(h.requests.length, 2);
 });
 
-test("revoked origin does not sign out the profile selected during refresh", async () => {
+test("a revoked sign-in found during a profile switch signs every profile out", async () => {
   const d = deferred();
   const h = fixture({ fetch: () => d.promise });
   const pending = h.auth.refreshToken();
   h.switchProfile("p2");
   d.resolve(Response.json({ error: "refresh_invalid" }, { status: 401 }));
   assert.equal(await pending, false);
-  assert.equal(h.stored("p1"), null);
-  assert.equal(h.auth.currentAuthor().id, "b");
+  assert.equal(h.stored(), null);
+  assert.equal(h.auth.currentAuthor(), null);
 });
 
 test("retry backoff is capped and a runner notices request-initiated failures", async () => {

@@ -5,6 +5,8 @@ const API = `${HARBOR_API_BASE}/themes/api`;
 const ORIGIN = HARBOR_API_BASE;
 const LEGACY_SESSION_KEY = "harbor.theme-session";
 const SESSION_PREFIX = "harbor.theme-session.";
+// One Harbor sign-in for every profile.
+const SHARED_KEY = SESSION_PREFIX + "shared";
 const PROFILES_KEY = "harbor.profiles.v1";
 const REPAIR_FLAG = "harbor.theme-session.repaired.v2";
 
@@ -61,18 +63,28 @@ function primaryProfileId(): string {
   return (primary && typeof primary.id === "string" && primary.id) || activeProfileId();
 }
 function sessionKey(): string {
-  const id = activeProfileId();
-  return id ? SESSION_PREFIX + id : LEGACY_SESSION_KEY;
+  return isNuvioMode() ? SESSION_PREFIX + "nuvio" : SHARED_KEY;
 }
-function migrateLegacyGlobal(): void {
+/**
+ * Whether what the active profile does may be written to the Harbor account by itself.
+ * The sign-in is shared, but the account's name, picture, activity and ratings are the
+ * primary profile's: another person's watching must not be published as theirs.
+ */
+export function isAccountOwnerProfile(): boolean {
+  return isNuvioMode() || activeProfileId() === primaryProfileId();
+}
+/** Moves a sign-in kept the old way (one per profile, the primary's here) to the shared key. */
+function migrateSessions(): void {
+  if (isNuvioMode()) return;
   try {
-    const legacy = localStorage.getItem(LEGACY_SESSION_KEY);
-    if (!legacy) return;
-    const pid = primaryProfileId();
-    if (!pid) return;
-    const perKey = SESSION_PREFIX + pid;
-    if (!localStorage.getItem(perKey)) localStorage.setItem(perKey, legacy);
-    localStorage.removeItem(LEGACY_SESSION_KEY);
+    const primary = primaryProfileId();
+    const keys = primary ? [SESSION_PREFIX + primary, LEGACY_SESSION_KEY] : [LEGACY_SESSION_KEY];
+    for (const key of keys) {
+      const old = localStorage.getItem(key);
+      if (!old) continue;
+      if (!localStorage.getItem(SHARED_KEY)) localStorage.setItem(SHARED_KEY, old);
+      localStorage.removeItem(key);
+    }
   } catch {
     /* ignore */
   }
@@ -180,8 +192,8 @@ function repairCopiedSessions(): void {
   }
 }
 
-migrateLegacyGlobal();
 repairCopiedSessions();
+migrateSessions();
 let loadedProfile = activeProfileId();
 let session: Session | null = readSession();
 let sessionGeneration = 0;
@@ -205,7 +217,7 @@ export function reloadSession(force = false): void {
   if (!force && id === loadedProfile) return;
   sessionGeneration += 1;
   loadedProfile = id;
-  migrateLegacyGlobal();
+  migrateSessions();
   session = readSession();
   for (const fn of subs) fn();
 }
