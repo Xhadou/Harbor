@@ -1,5 +1,7 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import { KeyRound, Loader2, X } from "@/views/settings/icons";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { KeyRound, Loader2, LogIn, X } from "@/views/settings/icons";
+import { HarborMark } from "@/components/icons/harbor-mark";
+import { PANEL_ACTION, PANEL_RULE } from "@/components/panel-kit";
 import { ModalShell, useModalExit } from "@/components/modal-shell";
 import { loginIdentity, registerIdentity } from "@/lib/account/identity";
 import { accountErrorMessage, type AccountErrorMessage } from "@/lib/account/error-messages";
@@ -86,6 +88,8 @@ export function AccountAuthForm({
   embedded = false,
   onSignIn,
   onBusyChange,
+  headingId,
+  trailing,
 }: {
   onRecovery?: (code: string) => void;
   onClose?: () => void;
@@ -94,6 +98,9 @@ export function AccountAuthForm({
   embedded?: boolean;
   onSignIn?: () => void;
   onBusyChange?: (busy: boolean) => void;
+  /** Embedded only: the id the panel's dialog is labelled by, and what sits at the header's end. */
+  headingId?: string;
+  trailing?: ReactNode;
 }) {
   const t = useT();
   const { closing, close } = useModalExit(() => onClose?.());
@@ -185,6 +192,8 @@ export function AccountAuthForm({
         <div className="overflow-y-auto">
           <AccountRecoverForm
             inline={inline}
+            headingId={headingId}
+            trailing={trailing}
             onBusyChange={onBusyChange}
             onBack={() => setView("auth")}
             onReset={(code) => {
@@ -202,6 +211,152 @@ export function AccountAuthForm({
     mode === "register"
       ? t("One free account for your handle, themes, and sync.")
       : t("Sign in to pick up where you left off.");
+
+  const switcher = (compact: boolean) => (
+    <div
+      ref={switchRef}
+      className={
+        compact
+          ? "relative flex items-center gap-1 rounded-lg bg-ink/[0.05] p-0.5"
+          : "relative flex items-center gap-1 rounded-md bg-canvas p-1"
+      }
+    >
+      <span
+        ref={thumbRef}
+        aria-hidden
+        className={
+          compact
+            ? "pointer-events-none absolute rounded-md bg-ink/[0.13] opacity-0 shadow-[0_1px_2px_rgba(0,0,0,0.3)]"
+            : "pointer-events-none absolute rounded-[4px] bg-ink opacity-0"
+        }
+      />
+      {MODES.map((m, i) => (
+        <button
+          key={m.id}
+          type="button"
+          disabled={!!onBusyChange && busy}
+          aria-pressed={mode === m.id}
+          ref={(el) => {
+            modeRefs.current[i] = el;
+          }}
+          onClick={() => {
+            setMode(m.id);
+            setError(null);
+          }}
+          className={
+            compact
+              ? `relative z-10 h-7 flex-1 rounded-md text-[12.5px] font-medium transition-colors duration-200 ${
+                  mode === m.id ? "text-ink" : "text-ink-subtle hover:text-ink"
+                }`
+              : `relative z-10 h-11 flex-1 rounded-[4px] text-[15px] font-semibold transition-colors duration-200 ${
+                  mode === m.id ? "text-canvas" : "text-ink-muted hover:text-ink"
+                }`
+          }
+        >
+          {t(m.label)}
+        </button>
+      ))}
+    </div>
+  );
+
+  const fields = (
+    <>
+      <TextField
+        label={t("Username")}
+        value={username}
+        onChange={setUsername}
+        placeholder={t("yourname")}
+        maxLength={24}
+        hint={usernameHint ? t(usernameHint) : undefined}
+        tone={usernameHint ? "danger" : "muted"}
+        autoComplete="username"
+      />
+      <PasswordField
+        label={t("Password")}
+        value={password}
+        onChange={setPassword}
+        placeholder={mode === "register" ? t("At least 8 characters") : t("Your password")}
+        onEnter={submit}
+      />
+    </>
+  );
+
+  const recoveryNote = t(
+    "We'll show a one-time recovery key right after you sign up. Save it: it's the only way back in if you forget your password.",
+  );
+
+  if (embedded) {
+    // The panel look of the account menu: a header like the menu's, hairline rules, the
+    // fields in soft wells and the one thing it asks for as the soft button at the foot.
+    return (
+      <div className="flex flex-col">
+        <div className="flex items-center gap-3 px-2.5 pb-2.5 pt-2">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink/[0.07] text-ink">
+            <HarborMark className="h-[18px] w-[18px]" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2
+              id={headingId}
+              className="truncate text-[14px] font-semibold leading-tight text-ink"
+            >
+              {heading}
+            </h2>
+            <p className="mt-0.5 truncate text-[11.5px] text-ink-subtle">{subtitle}</p>
+          </div>
+          {trailing}
+        </div>
+        <div className={PANEL_RULE} />
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+          className="flex flex-col"
+        >
+          <div className="flex flex-col gap-3 px-2.5 pb-1 pt-1.5">
+            {switcher(true)}
+            {fields}
+            {mode === "signin" && (
+              <button
+                type="button"
+                disabled={!!onBusyChange && busy}
+                onClick={() => {
+                  setView("recover");
+                  setError(null);
+                }}
+                className="-mt-1.5 min-h-7 self-end rounded-md px-1 text-[12px] font-medium text-ink-subtle transition-colors hover:text-ink"
+              >
+                {t("Forgot password?")}
+              </button>
+            )}
+            {error && (
+              <p
+                role="alert"
+                className="rounded-lg bg-danger/10 px-3 py-2 text-[12.5px] leading-snug text-danger"
+              >
+                {error.kind === "built-in" ? t(error.key) : error.detail}
+              </p>
+            )}
+            {mode === "register" && (
+              <p className="flex items-start gap-2 text-[11.5px] leading-[16px] text-ink-subtle">
+                <KeyRound size={12} className="mt-0.5 shrink-0" />
+                {recoveryNote}
+              </p>
+            )}
+          </div>
+          <div className={PANEL_RULE} />
+          <button type="submit" disabled={!ready || busy} className={PANEL_ACTION}>
+            {busy ? (
+              <Loader2 size={15} className="animate-spin" />
+            ) : (
+              <LogIn size={15} strokeWidth={2} className="rtl:-scale-x-100" />
+            )}
+            {t(active.action)}
+          </button>
+        </form>
+      </div>
+    );
+  }
 
   return (
     <Shell
@@ -243,33 +398,7 @@ export function AccountAuthForm({
       >
         {!inline && !embedded && mode === "register" && <AccountValueProps />}
 
-        <div ref={switchRef} className="relative flex items-center gap-1 rounded-md bg-canvas p-1">
-          <span
-            ref={thumbRef}
-            aria-hidden
-            className="pointer-events-none absolute rounded-[4px] bg-ink opacity-0"
-          />
-          {MODES.map((m, i) => (
-            <button
-              key={m.id}
-              type="button"
-              disabled={!!onBusyChange && busy}
-              aria-pressed={mode === m.id}
-              ref={(el) => {
-                modeRefs.current[i] = el;
-              }}
-              onClick={() => {
-                setMode(m.id);
-                setError(null);
-              }}
-              className={`relative z-10 h-11 flex-1 rounded-[4px] text-[15px] font-semibold transition-colors duration-200 ${
-                mode === m.id ? "text-canvas" : "text-ink-muted hover:text-ink"
-              }`}
-            >
-              {t(m.label)}
-            </button>
-          ))}
-        </div>
+        {switcher(false)}
 
         <form
           onSubmit={(e) => {
@@ -278,23 +407,7 @@ export function AccountAuthForm({
           }}
           className="flex flex-col gap-4"
         >
-          <TextField
-            label={t("Username")}
-            value={username}
-            onChange={setUsername}
-            placeholder={t("yourname")}
-            maxLength={24}
-            hint={usernameHint ? t(usernameHint) : undefined}
-            tone={usernameHint ? "danger" : "muted"}
-            autoComplete="username"
-          />
-          <PasswordField
-            label={t("Password")}
-            value={password}
-            onChange={setPassword}
-            placeholder={mode === "register" ? t("At least 8 characters") : t("Your password")}
-            onEnter={submit}
-          />
+          {fields}
 
           {mode === "signin" && (
             <button
@@ -336,9 +449,7 @@ export function AccountAuthForm({
               }
             >
               <KeyRound size={13} className="mt-0.5 shrink-0" />
-              {t(
-                "We'll show a one-time recovery key right after you sign up. Save it: it's the only way back in if you forget your password.",
-              )}
+              {recoveryNote}
             </p>
           )}
 

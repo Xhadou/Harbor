@@ -1,10 +1,25 @@
-import { useId, useState, type ReactNode } from "react";
+import { createContext, useContext, useId, useState, type ReactNode } from "react";
+import { PANEL_INPUT } from "@/components/panel-kit";
 import { Eye, EyeOff } from "@/views/settings/icons";
 import { useT } from "@/lib/i18n";
 import { navOwnsFocus } from "@/lib/keyboard-navigation/geometry";
 
 export const inputClass =
   "h-12 w-full rounded-lg border border-edge-soft bg-canvas px-3.5 text-[16px] text-ink placeholder:text-ink-subtle transition-colors duration-150 focus:border-accent focus:outline-none";
+
+/**
+ * "panel" draws the fields the way the account menu's family of panels does (the sign-in
+ * panel); everywhere else keeps the default look. A context, so forms nested inside a panel
+ * (the password reset) pick it up without every caller passing it on.
+ */
+export const FieldLook = createContext<"default" | "panel">("default");
+
+const PANEL_FIELD_LABEL =
+  "text-[10.5px] font-bold uppercase tracking-[0.16em] text-ink-subtle rtl:tracking-normal";
+
+function useInputClass() {
+  return useContext(FieldLook) === "panel" ? PANEL_INPUT : inputClass;
+}
 
 export function Field({
   label,
@@ -19,15 +34,19 @@ export function Field({
   tone?: "muted" | "danger";
   children: ReactNode;
 }) {
+  const panel = useContext(FieldLook) === "panel";
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[15px] font-medium text-ink">
+      <label
+        htmlFor={id}
+        className={panel ? PANEL_FIELD_LABEL : "text-[15px] font-medium text-ink"}
+      >
         {label}
       </label>
       {children}
       {hint && (
         <span
-          className={`text-[13px] leading-5 ${tone === "danger" ? "text-danger" : "text-ink-muted"}`}
+          className={`${panel ? "text-[11.5px] leading-4" : "text-[13px] leading-5"} ${tone === "danger" ? "text-danger" : "text-ink-muted"}`}
         >
           {hint}
         </span>
@@ -62,6 +81,7 @@ export function TextField({
   onEnter?: () => void;
 }) {
   const id = useId();
+  const input = useInputClass();
   return (
     <Field id={id} label={label} hint={hint} tone={tone}>
       <input
@@ -82,7 +102,7 @@ export function TextField({
         autoCapitalize="off"
         spellCheck={false}
         inputMode={inputMode}
-        className={inputClass}
+        className={input}
       />
     </Field>
   );
@@ -106,6 +126,8 @@ export function PasswordField({
   const [reveal, setReveal] = useState(false);
   const id = useId();
   const t = useT();
+  const input = useInputClass();
+  const panel = useContext(FieldLook) === "panel";
   return (
     <Field id={id} label={label}>
       <div className="relative">
@@ -127,13 +149,13 @@ export function PasswordField({
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
-          className={`${inputClass} pe-11`}
+          className={`${input} ${panel ? "pe-9" : "pe-11"}`}
         />
         <button
           type="button"
           onClick={() => setReveal((r) => !r)}
           aria-label={reveal ? t("Hide password") : t("Show password")}
-          className="absolute inset-y-0 end-0 flex w-11 items-center justify-center text-ink-subtle transition-all duration-150 hover:text-ink active:scale-90"
+          className={`absolute inset-y-0 end-0 flex ${panel ? "w-9" : "w-11"} items-center justify-center text-ink-subtle transition-all duration-150 hover:text-ink active:scale-90`}
         >
           {reveal ? <EyeOff size={16} strokeWidth={2} /> : <Eye size={16} strokeWidth={2} />}
         </button>

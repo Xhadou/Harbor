@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import type { PanelSource } from "@/views/account/harbor-account-dialog";
 import { useAuth } from "@/lib/auth";
 import { useProfiles, useActiveKid, type Profile } from "@/lib/profiles";
 import type { NuvioProfile } from "@/lib/nuvio/nuvio-types";
@@ -32,11 +33,21 @@ export function useAccountMenu() {
   const [nuvioPinTarget, setNuvioPinTarget] = useState<NuvioProfile | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const authReturnFocus = useRef<HTMLElement | null>(null);
+  // The menu as it was when "Sign in to Harbor" was pressed: the sign-in panel grows out of it.
+  const [authFrom, setAuthFrom] = useState<PanelSource | null>(null);
+  // Set while the menu hands its place to the sign-in panel: it goes at once, not by its way out.
+  const menuHandoff = useRef(false);
+  // "return" when the menu comes back in place of the sign-in panel, which has already
+  // shrunk to its outline: only the rows arrive.
+  const [menuArrival, setMenuArrival] = useState<"grow" | "return">("grow");
 
   useEffect(() => setAuthOpen(false), [activeProfile?.id]);
 
   useEffect(() => {
-    if (!menuOpen) setManageOpen(false);
+    if (!menuOpen) {
+      setManageOpen(false);
+      setMenuArrival("grow");
+    }
   }, [menuOpen]);
 
   useEffect(() => {
@@ -119,9 +130,24 @@ export function useAccountMenu() {
     ) {
       authReturnFocus.current = focused;
     }
+    const menu = ref.current?.querySelector<HTMLElement>(
+      '.harbor-profile-dropdown[data-account-menu="open"]',
+    );
+    if (menu) {
+      menuHandoff.current = true;
+      setAuthFrom({ rect: menu.getBoundingClientRect(), snapshot: menuSnapshot(menu) });
+    } else {
+      setAuthFrom(null);
+    }
     setMenuOpen(false);
     setStatusOpen(false);
     setAuthOpen(true);
+  };
+
+  // The sign-in panel shrank back to the menu's outline: the menu takes its place again.
+  const returnToMenu = () => {
+    setMenuArrival("return");
+    setMenuOpen(true);
   };
 
   const signOutHarbor = () => {
@@ -165,7 +191,33 @@ export function useAccountMenu() {
     openNotifications,
     openHarborAuth,
     signOutHarbor,
+    authFrom,
+    menuHandoff,
+    menuArrival,
+    returnToMenu,
   };
+}
+
+/**
+ * A still copy of the open menu, for the sign-in panel to fade off as it grows: no animation
+ * hooks (it would replay the menu's arrival), no place in the page's layout, nothing to press.
+ */
+function menuSnapshot(menu: HTMLElement): HTMLElement {
+  const copy = menu.cloneNode(true) as HTMLElement;
+  copy.removeAttribute("data-account-menu");
+  copy.classList.remove("harbor-profile-dropdown");
+  copy.querySelectorAll("[data-menu-row]").forEach((row) => row.removeAttribute("data-menu-row"));
+  copy.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+  Object.assign(copy.style, {
+    position: "absolute",
+    inset: "0",
+    margin: "0",
+    width: "100%",
+    height: "100%",
+    boxShadow: "none",
+    animation: "none",
+  });
+  return copy;
 }
 
 export type AccountMenuController = ReturnType<typeof useAccountMenu>;
@@ -178,7 +230,10 @@ const MENU_LEAVES_MS = 190;
  * as long as its way out takes, then null. A menu taken out the moment it is closed has
  * no way out at all.
  */
-export function useMenuPresence(open: boolean): "open" | "closing" | null {
+export function useMenuPresence(
+  open: boolean,
+  handoff?: RefObject<boolean>,
+): "open" | "closing" | null {
   const [closing, setClosing] = useState(false);
   const wasOpen = useRef(open);
   useEffect(() => {
@@ -190,9 +245,14 @@ export function useMenuPresence(open: boolean): "open" | "closing" | null {
     // Never opened, or already gone: there is nothing to see out.
     if (!wasOpen.current) return;
     wasOpen.current = false;
+    // Handed to the sign-in panel, which covers its place and fades its rows itself.
+    if (handoff?.current) {
+      handoff.current = false;
+      return;
+    }
     setClosing(true);
     const id = window.setTimeout(() => setClosing(false), MENU_LEAVES_MS);
     return () => window.clearTimeout(id);
-  }, [open]);
+  }, [open, handoff]);
   return open ? "open" : closing ? "closing" : null;
 }
