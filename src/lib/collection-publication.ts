@@ -7,7 +7,7 @@ import {
   type Collection,
 } from "@/lib/collections";
 import { isMembershipProfileCurrent, type MembershipProfile } from "@/lib/membership-operations";
-import { authToken } from "@/lib/theme-auth";
+import { authToken, isAccountOwnerProfile } from "@/lib/theme-auth";
 import {
   notifyCommunityChanged,
   collectionsForAccount,
@@ -23,6 +23,8 @@ export async function setCollectionPublication(request: {
   token: string;
 }): Promise<void> {
   const { collectionId, shared, profile, token } = request;
+  if (!isAccountOwnerProfile())
+    throw new Error("Switch to the primary profile to publish collections.");
   return queueCollectionPublication(profile, token, async () => {
     if (!isMembershipProfileCurrent(profile) || !token || authToken() !== token) {
       throw new Error("The active profile or Harbor account changed. Reopen the share dialog.");

@@ -349,15 +349,17 @@ test("Harbor sign-in, sign-out and local-profile switching update the mounted su
     );
     assert.ok(subtitle().includes("Signed in to Harbor"));
     await f.switchProfile(1);
+    await f.render();
     assert.ok(subtitle().includes("Other local profile"));
     assert.ok(subtitle().includes("Signed in to Harbor"));
     await React.act(() => f.auth.logoutAuthor());
     assert.ok(subtitle().includes("Signed out of Harbor"));
     await f.switchProfile(0);
+    await f.render();
     assert.ok(subtitle().includes("Local captain"));
     assert.ok(
-      subtitle().includes("Signed in to Harbor"),
-      "each local profile retains its own Harbor session",
+      subtitle().includes("Signed out of Harbor"),
+      "signing out on one profile signs every profile out",
     );
   } finally {
     await f.close();
@@ -440,7 +442,7 @@ test("Settings sidebar follows Harbor authentication while preserving the local 
   }
 });
 
-test("a Harbor popup closes on profile switch without changing either profile's session", async () => {
+test("a Harbor popup closes on profile switch without changing the shared session", async () => {
   const f = await fixture(false, true);
   try {
     await f.click(f.button("Sign in to Harbor"));
@@ -448,7 +450,7 @@ test("a Harbor popup closes on profile switch without changing either profile's 
     await f.switchProfile(1);
     await f.render();
     assert.equal(document.querySelector("[role='dialog']"), null);
-    assert.equal(f.auth.currentAuthor()?.id, "second");
+    assert.equal(f.auth.currentAuthor(), null);
     assert.equal(f.signOuts(), 0);
     assert.equal(f.accountRequests.length, 0);
   } finally {

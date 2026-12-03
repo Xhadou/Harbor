@@ -57,14 +57,6 @@ export function ProfileTile({
       </div>
       <div className="flex flex-col items-center gap-0.5">
         <span className={`font-medium text-ink ${fontName}`}>{profile.name}</span>
-        {profile.isPrimary && size !== "sm" && (
-          <span
-            className="text-[9.5px] font-bold uppercase tracking-[0.18em]"
-            style={{ color: profile.color }}
-          >
-            {t("profile.primary")}
-          </span>
-        )}
       </div>
     </div>
   );

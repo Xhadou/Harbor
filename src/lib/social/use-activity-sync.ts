@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { currentAuthor, subscribeAuthor } from "@/lib/theme-auth";
+import { currentAuthor, isAccountOwnerProfile, subscribeAuthor } from "@/lib/theme-auth";
 import { useContinueWatching } from "@/lib/continue-watching";
 import { useMyRatings } from "@/lib/ratings/store";
 import { listImports, subscribeImports } from "@/lib/ratings/import/receipts";
@@ -42,7 +42,7 @@ export function useActivitySync(): void {
   }, []);
 
   useEffect(() => {
-    if (!currentAuthor()) return;
+    if (!currentAuthor() || !isAccountOwnerProfile()) return;
     if (lastRef.current && sameFeed(lastRef.current, feed)) return;
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
