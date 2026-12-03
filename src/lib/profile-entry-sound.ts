@@ -385,17 +385,32 @@ export function primeEntrySound(): void {
   audio();
 }
 
-/** Starts the sound now, time 0 being this moment. Silent if it has not finished rendering. */
+// Past this the entry is too far along for its sound to start.
+const LATEST_START = 0.7;
+
+/**
+ * Starts the sound, time 0 being this moment. If it is not rendered yet, or the audio
+ * output is still waking, it joins at the point the entry has reached by then.
+ */
 export function playEntrySound(variant: EntryVariant): void {
   const c = audio();
-  const buffer = rendered.get(variant);
-  if (!c || !buffer) return;
-  try {
+  if (!c) return;
+  const asked = performance.now();
+  const start = async () => {
+    await rendering.get(variant);
+    if (c.state !== "running") await c.resume();
+    const buffer = rendered.get(variant);
+    const late = (performance.now() - asked) / 1000;
+    if (!buffer || late > LATEST_START) return;
     const source = c.createBufferSource();
     source.buffer = buffer;
     source.connect(c.destination);
-    source.start(c.currentTime + 0.005);
-  } catch {
-    // The entry is still seen; it is only not heard.
-  }
+    source.start(c.currentTime + 0.005, late);
+  };
+  void start().catch(() => {
+    // The entry is still seen, only not heard. A context that failed is not reused.
+    if (ctx !== c) return;
+    ctx = null;
+    void c.close().catch(() => {});
+  });
 }
