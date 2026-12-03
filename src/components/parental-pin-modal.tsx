@@ -1,8 +1,11 @@
-import { Delete, X } from "lucide-react";
+import { Delete, Lock, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
 import { isVisible } from "@/lib/keyboard-navigation/geometry";
+import { PANEL, PANEL_CORNER_BUTTON, PANEL_KEY, PANEL_RULE } from "@/components/panel-kit";
+
+const LEAVE_MS = 180;
 
 type Mode =
   | { kind: "unlock"; onUnlock: () => void; onCancel: () => void }
@@ -25,6 +28,16 @@ export function ParentalPinModal({
   const [shake, setShake] = useState(false);
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  // It goes the way it came (data-account-panel), then tells its owner.
+  const [leaving, setLeaving] = useState(false);
+  const leavingRef = useRef(false);
+  const leave = (then: () => void) => {
+    if (leavingRef.current) return;
+    leavingRef.current = true;
+    setLeaving(true);
+    const reduce = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    window.setTimeout(then, reduce ? 0 : LEAVE_MS);
+  };
 
   const focus = () => inputRef.current?.focus();
 
@@ -49,7 +62,7 @@ export function ParentalPinModal({
         if (cancelled) return;
         setBusy(false);
         if (ok) {
-          mode.onUnlock();
+          leave(mode.onUnlock);
         } else {
           setError(t("Wrong PIN"));
           setPin("");
@@ -88,7 +101,7 @@ export function ParentalPinModal({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        mode.onCancel();
+        leave(mode.onCancel);
       }
     };
     window.addEventListener("keydown", onKey, true);
@@ -125,9 +138,11 @@ export function ParentalPinModal({
 
   return createPortal(
     <div
-      className="pointer-events-auto fixed inset-0 z-[280] flex items-center justify-center bg-black/72 backdrop-blur-md animate-in fade-in duration-200"
+      className={`pointer-events-auto fixed inset-0 z-[280] flex items-center justify-center bg-black/50 backdrop-blur-sm ${
+        leaving ? "animate-scrim-out" : "animate-scrim-in"
+      }`}
       onClick={(e) => {
-        if (e.target === e.currentTarget) mode.onCancel();
+        if (e.target === e.currentTarget) leave(mode.onCancel);
       }}
     >
       <div
@@ -155,9 +170,12 @@ export function ParentalPinModal({
             first.focus();
           }
         }}
-        className={`relative flex w-full max-w-[420px] flex-col gap-7 overflow-hidden rounded-3xl px-9 py-9 shadow-[0_30px_80px_-25px_rgba(0,0,0,0.85)] animate-in zoom-in-95 fade-in duration-200 ${
-          kids ? "text-white" : "modal-panel border border-edge-soft bg-elevated/95"
-        } ${shake ? "animate-[pin-shake_0.34s_ease]" : ""}`}
+        data-account-panel={leaving ? "closing" : "open"}
+        className={
+          kids
+            ? "relative flex w-full max-w-[420px] flex-col gap-7 overflow-hidden rounded-3xl px-9 py-9 text-white shadow-[0_30px_80px_-25px_rgba(0,0,0,0.85)]"
+            : `relative flex w-full max-w-[320px] flex-col p-1.5 ${PANEL}`
+        }
       >
         {kids && (
           <>
@@ -183,33 +201,59 @@ export function ParentalPinModal({
             />
           </>
         )}
-        <div className="relative flex items-start justify-between gap-4">
-          <div className="flex flex-col gap-0.5">
-            <h2
-              className={`text-[19px] font-medium tracking-tight ${kids ? "font-display text-[22px] font-bold text-white" : "text-ink"}`}
+        {kids ? (
+          <div className="relative flex items-start justify-between gap-4">
+            <div className="flex flex-col gap-0.5">
+              <h2
+                className={`text-[19px] font-medium tracking-tight ${kids ? "font-display text-[22px] font-bold text-white" : "text-ink"}`}
+              >
+                {headerLabel}
+              </h2>
+              <p
+                className={`text-[12.5px] leading-relaxed ${kids ? "text-white/85" : "text-ink-muted"}`}
+              >
+                {headerSub}
+              </p>
+            </div>
+            <button
+              onClick={() => leave(mode.onCancel)}
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${
+                kids
+                  ? "bg-white/15 text-white/85 hover:bg-white/25 hover:text-white"
+                  : "bg-canvas/40 text-ink-subtle hover:bg-canvas/60 hover:text-ink"
+              }`}
+              aria-label={t("Cancel")}
             >
-              {headerLabel}
-            </h2>
-            <p
-              className={`text-[12.5px] leading-relaxed ${kids ? "text-white/85" : "text-ink-muted"}`}
-            >
-              {headerSub}
-            </p>
+              <X size={16} />
+            </button>
           </div>
-          <button
-            onClick={mode.onCancel}
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${
-              kids
-                ? "bg-white/15 text-white/85 hover:bg-white/25 hover:text-white"
-                : "bg-canvas/40 text-ink-subtle hover:bg-canvas/60 hover:text-ink"
-            }`}
-            aria-label={t("Cancel")}
-          >
-            <X size={16} />
-          </button>
-        </div>
+        ) : (
+          <>
+            <div className="flex items-start gap-3 px-2.5 pb-2.5 pt-2">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink/[0.07] text-ink">
+                <Lock size={15} strokeWidth={2.2} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-[14px] font-semibold leading-tight text-ink">{headerLabel}</h2>
+                <p className="mt-1 text-[11.5px] leading-[16px] text-ink-subtle">{headerSub}</p>
+              </div>
+              <button
+                onClick={() => leave(mode.onCancel)}
+                className={PANEL_CORNER_BUTTON}
+                aria-label={t("Cancel")}
+              >
+                <X size={15} />
+              </button>
+            </div>
+            <div className={PANEL_RULE} />
+          </>
+        )}
 
-        <div className="relative flex flex-col items-center gap-5">
+        <div
+          className={`relative flex flex-col items-center ${kids ? "gap-5" : "gap-4 py-3"} ${
+            shake ? "animate-[pin-shake_0.34s_ease]" : ""
+          }`}
+        >
           <button
             type="button"
             onClick={focus}
@@ -239,20 +283,20 @@ export function ParentalPinModal({
             {[0, 1, 2, 3].map((i) => (
               <span
                 key={i}
-                className={`pointer-events-none h-4 w-4 rounded-full ring-1 transition-all ${
+                className={`pointer-events-none rounded-full ring-1 transition-all ${kids ? "h-4 w-4" : "h-3 w-3"} ${
                   pin.length > i
                     ? kids
                       ? "scale-110 bg-white ring-white"
                       : "scale-110 bg-ink ring-ink"
                     : kids
                       ? "bg-transparent ring-white/50"
-                      : "bg-transparent ring-edge-soft"
+                      : "bg-transparent ring-edge"
                 }`}
               />
             ))}
           </button>
           {error && (
-            <p className={`text-[12.5px] font-medium ${kids ? "text-amber-200" : "text-red-300"}`}>
+            <p className={`text-[12px] font-medium ${kids ? "text-amber-200" : "text-danger"}`}>
               {error}
             </p>
           )}
@@ -262,7 +306,7 @@ export function ParentalPinModal({
                 {d}
               </PinKey>
             ))}
-            <span className="h-12 w-12" />
+            <span className={kids ? "h-12 w-12" : "h-11 w-11"} />
             <PinKey onClick={() => tap("0")} disabled={busy} kids={kids}>
               0
             </PinKey>
@@ -277,8 +321,13 @@ export function ParentalPinModal({
           </div>
         </div>
 
+        {!kids && <div className={PANEL_RULE} />}
         <p
-          className={`relative text-center text-[11.5px] ${kids ? "text-white/70" : "text-ink-subtle"}`}
+          className={
+            kids
+              ? "relative text-center text-[11.5px] text-white/70"
+              : "px-2.5 pb-1 pt-0.5 text-center text-[11px] text-ink-subtle"
+          }
         >
           {t("Type on your keyboard or tap the digits above.")}
         </p>
@@ -315,11 +364,11 @@ function PinKey({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`flex h-12 w-12 items-center justify-center rounded-full text-[20px] font-semibold tabular-nums transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 ${
+      className={
         kids
-          ? "bg-white/15 text-white ring-1 ring-white/30 hover:bg-white/25"
-          : "bg-canvas/55 text-ink ring-1 ring-edge-soft hover:bg-canvas/80"
-      }`}
+          ? "flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-[20px] font-semibold tabular-nums text-white ring-1 ring-white/30 transition-all hover:bg-white/25 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+          : PANEL_KEY
+      }
       {...rest}
     >
       {children}

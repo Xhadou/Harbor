@@ -96,7 +96,6 @@ async function fixture(
         );
       },
     },
-    "./harbor-social-cover.css": {},
   };
   const add = (name: string, file: string) => (dependencies[name] = load(file, dependencies));
   // The Settings layout has application-only provider dependencies. Keep its
@@ -123,6 +122,7 @@ async function fixture(
   const shared = add("@/views/settings/shared", "views/settings/shared.tsx");
   dependencies["./shared"] = dependencies["../../../shared"] = shared;
   add("@/components/modal-shell", "components/modal-shell.tsx");
+  add("@/components/panel-kit", "components/panel-kit.ts");
   dependencies["../../../kit"] = add("@/views/settings/kit", "views/settings/kit.tsx");
   const auth = add("@/lib/theme-auth", "lib/theme-auth.ts");
   add("./authenticated-fetch", "lib/account/authenticated-fetch.ts");
@@ -131,17 +131,12 @@ async function fixture(
   add("@/lib/account/error-messages", "lib/account/error-messages.ts");
   add("@/components/icons/harbor-mark", "components/icons/harbor-mark.tsx");
   add("@/lib/visibility", "lib/visibility.ts");
-  add("./harbor-social-art", "views/account/harbor-social-art.tsx");
-  add("./harbor-social-cover", "views/account/harbor-social-cover.tsx");
   add("./fields", "views/account/fields.tsx");
   add("./recovery-key-input", "views/account/recovery-key-input.tsx");
   add("./account-recover-form", "views/account/account-recover-form.tsx");
   add("./account-value-props", "views/account/account-value-props.tsx");
   add("./account-auth-form", "views/account/account-auth-form.tsx");
-  add(
-    "@/views/settings/theme-panel/custom-themes-section/author-account-panel/recovery-reveal",
-    "views/settings/theme-panel/custom-themes-section/author-account-panel/recovery-reveal.tsx",
-  );
+  add("./recovery-code-panel", "views/account/recovery-code-panel.tsx");
   const { HarborAccountDialog } = load("views/account/harbor-account-dialog.tsx", dependencies);
   const { createRoot } = await import("react-dom/client");
   const root = createRoot(document.getElementById("root")!);
@@ -223,11 +218,8 @@ test("Harbor dialog defaults to sign in, labels the dialog and closes after real
     assert.ok(document.getElementById(dialog.getAttribute("aria-labelledby")!)?.textContent);
     assert.equal(f.button("Sign in").getAttribute("aria-pressed"), "true");
     assert.equal(document.querySelectorAll("[role='dialog']").length, 1);
-    const cover = dialog.querySelector(".harbor-social-cover svg");
-    assert.ok(cover);
     await f.input("Username", "captain");
     await f.input("Password", "password123");
-    assert.ok(dialog.querySelector(".harbor-social-cover svg") === cover);
     await f.click(document.querySelector("button[type='submit']")!);
     await f.settle();
     assert.equal(f.auth.currentAuthor()?.username, "captain");

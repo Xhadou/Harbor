@@ -1,4 +1,5 @@
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useContext, useRef, useState } from "react";
+import { FieldLook } from "./fields";
 import { ClipboardPaste } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { ROW_ACTION } from "@/views/settings/kit";
@@ -19,6 +20,7 @@ export function RecoveryKeyInput({
   inline?: boolean;
 }) {
   const t = useT();
+  const panel = useContext(FieldLook) === "panel";
   const [segs, setSegs] = useState<string[]>(() => Array(GROUPS).fill(""));
   const refs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -72,9 +74,11 @@ export function RecoveryKeyInput({
       <div className="flex items-center justify-between">
         <span
           className={
-            inline
-              ? "text-[16.5px] font-medium leading-6 text-ink"
-              : "text-[12.5px] font-semibold text-ink"
+            panel
+              ? "text-[10.5px] font-bold uppercase tracking-[0.16em] text-ink-subtle rtl:tracking-normal"
+              : inline
+                ? "text-[16.5px] font-medium leading-6 text-ink"
+                : "text-[12.5px] font-semibold text-ink"
           }
         >
           {t("Recovery key")}
@@ -118,7 +122,11 @@ export function RecoveryKeyInput({
                 total: GROUPS,
               })}
               placeholder="•••••"
-              className="h-11 w-full min-w-0 rounded-md border border-edge-soft bg-elevated/40 text-center font-mono text-[15px] uppercase tracking-[0.16em] text-ink transition-colors placeholder:text-ink-subtle/40 focus:border-edge focus:outline-none"
+              className={
+                panel
+                  ? "h-9 w-full min-w-0 rounded-lg bg-ink/[0.05] text-center font-mono text-[13px] uppercase tracking-[0.12em] text-ink ring-1 ring-edge-soft transition-[box-shadow,background-color] duration-150 placeholder:text-ink-subtle/40 focus:bg-ink/[0.07] focus:outline-none focus:ring-accent/70"
+                  : "h-11 w-full min-w-0 rounded-md border border-edge-soft bg-elevated/40 text-center font-mono text-[15px] uppercase tracking-[0.16em] text-ink transition-colors placeholder:text-ink-subtle/40 focus:border-edge focus:outline-none"
+              }
             />
             {i < GROUPS - 1 && (
               <span aria-hidden className="text-[13px] text-ink-subtle/60">
@@ -130,7 +138,11 @@ export function RecoveryKeyInput({
       </div>
       <span
         className={
-          inline ? "text-[15.5px] leading-[22px] text-ink-muted" : "text-[11.5px] text-ink-subtle"
+          inline
+            ? "text-[15.5px] leading-[22px] text-ink-muted"
+            : panel
+              ? "text-[11.5px] leading-[16px] text-ink-subtle"
+              : "text-[11.5px] text-ink-subtle"
         }
       >
         {t("The 20-character key from when you created your account. Paste it or type each block.")}
