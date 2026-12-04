@@ -69,6 +69,10 @@ export type UpdateState = {
   dismissed: string | null;
   panelOpen: boolean;
   handoff: HandoffPlan | null;
+  size: number | null;
+  errorStep: "check" | "download" | null;
+  retrying: boolean;
+  justUpdated: { version: string; from: string | null; notes: string | null } | null;
 };
 
 function readDismissed(channel = selectedUpdateChannel()): string | null {
@@ -97,6 +101,10 @@ let state: UpdateState = {
   dismissed: readDismissed(),
   panelOpen: false,
   handoff: null,
+  size: null,
+  errorStep: null,
+  retrying: false,
+  justUpdated: null,
 };
 
 type UpdateHandle = {
@@ -115,6 +123,7 @@ type DownloadEvent =
 
 let handle: UpdateHandle | null = null;
 let releaseDownloadUrl: string | null = null;
+let simulated: "ok" | "fail" | null = null;
 let experimentalRelease: ExperimentalRelease | null = null;
 let revision = 0;
 let checkedChannel = selectedUpdateChannel();
@@ -261,6 +270,7 @@ export async function checkForUpdate(manual = false): Promise<void> {
     experimentalVersion: null,
     manualCheck: manual,
     error: null,
+    errorStep: null,
   });
   let candidate: UpdateHandle | null = null;
   try {
@@ -366,8 +376,9 @@ export async function checkForUpdate(manual = false): Promise<void> {
             candidate = null;
           }
         }
-      } catch {
+      } catch (e) {
         // Download asks again, so one failed request does not send the user to the browser.
+        logFailure("check", e);
       }
     }
     const dismissed = readDismissed();
@@ -378,13 +389,16 @@ export async function checkForUpdate(manual = false): Promise<void> {
       channel: release.channel,
       notes: release.notes,
       handoff: release.handoff,
+      size: release.size,
       dismissed,
       panelOpen: manual || dismissed !== release.version,
     });
   } catch (e) {
+    logFailure("check", e);
     if (currentRequest(request, selected)) {
       set({
         status: "error",
+        errorStep: "check",
         error:
           selected === "experimental"
             ? t("Couldn't check experimental builds. Check your connection and try again.")
@@ -481,8 +495,68 @@ async function saveTransitionBackup(): Promise<void> {
   await invoke("handoff_save_backup", { content: JSON.stringify(backup) });
 }
 
+// The installed app's console goes nowhere, so the last failure is also kept where it can be read.
+function logFailure(step: string, error: unknown): void {
+  console.warn(`[update] ${step} failed`, error);
+  try {
+    localStorage.setItem(
+      "harbor.update.last-failure",
+      JSON.stringify({ step, error: String(error), at: new Date().toISOString() }),
+    );
+  } catch {
+    /* private mode */
+  }
+}
+
+function downloadFailed(error: unknown): void {
+  logFailure("download", error);
+  set({ status: "error", errorStep: "download", error: String(error) });
+}
+
+/** One press: checks again, and carries on to the download if that is what had failed. */
+export async function retryUpdate(): Promise<void> {
+  if (state.status !== "error" || state.retrying) return;
+  const download = state.errorStep === "download";
+  set({ retrying: true });
+  try {
+    await checkForUpdate(true);
+    if (download) await downloadUpdate();
+  } finally {
+    // A check that fails again must leave its card up rather than let it vanish.
+    set(state.status === "error" ? { retrying: false, panelOpen: true } : { retrying: false });
+  }
+}
+
+export function dismissJustUpdated(): void {
+  set({ justUpdated: null, panelOpen: false });
+}
+
+// Development builds never touch the installed app; ?simulate-update walks the card instead.
+function simulateDownload(): void {
+  let progress = 0;
+  const total = state.size ?? 0;
+  set({ status: "downloading", progress: 0, downloadedBytes: 0, totalBytes: total });
+  const timer = window.setInterval(() => {
+    progress = Math.min(1, progress + 0.02);
+    if (simulated === "fail" && progress > 0.45) {
+      window.clearInterval(timer);
+      simulated = "ok";
+      set({ status: "error", errorStep: "download", error: "Simulated: the connection dropped." });
+      return;
+    }
+    set({ progress, downloadedBytes: Math.round(total * progress) });
+    if (progress >= 1) {
+      window.clearInterval(timer);
+      set({ status: "downloaded" });
+    }
+  }, 100);
+}
+
 export async function downloadUpdate(): Promise<void> {
-  if (import.meta.env.DEV) return;
+  if (import.meta.env.DEV) {
+    if (simulated && state.status === "available") simulateDownload();
+    return;
+  }
   if (state.status !== "available") return;
   const request = revision;
   const selected = checkedChannel;
@@ -526,7 +600,7 @@ export async function downloadUpdate(): Promise<void> {
         clearStagedUpdate();
       }
     } catch (e) {
-      set({ status: "error", error: String(e) });
+      downloadFailed(e);
       if (!currentRequest(request, selected)) clearStagedUpdate();
     }
     return;
@@ -575,13 +649,16 @@ export async function downloadUpdate(): Promise<void> {
       clearStagedUpdate();
     }
   } catch (e) {
-    set({ status: "error", error: String(e) });
+    downloadFailed(e);
     if (!currentRequest(request, selected)) clearStagedUpdate();
   }
 }
 
 export async function installUpdate(): Promise<void> {
-  if (import.meta.env.DEV) return;
+  if (import.meta.env.DEV) {
+    if (simulated && state.status === "downloaded") set({ status: "installing" });
+    return;
+  }
   if (state.status !== "downloaded") return;
   const request = revision;
   const selected = checkedChannel;
@@ -654,9 +731,12 @@ export async function installUpdate(): Promise<void> {
   set({ status: "installing", error: null, installFailed: false });
   try {
     try {
+      const { getVersion } = await import("@tauri-apps/api/app");
       localStorage.setItem(
         PENDING_KEY,
         JSON.stringify({
+          from: await getVersion(),
+          notes: state.notes,
           version: handle.version,
           channel: state.channel,
           buildId: state.buildId,
@@ -684,6 +764,7 @@ export async function installUpdate(): Promise<void> {
     const { relaunch } = await import("@tauri-apps/plugin-process");
     await relaunch();
   } catch (e) {
+    logFailure("install", e);
     set({ status: "error", error: String(e), installFailed: true, panelOpen: true });
   }
 }
@@ -813,6 +894,8 @@ async function detectFailedUpdate(): Promise<boolean> {
     intent?: "update" | "return-beta";
     recoverable?: boolean;
     experimentalVersion?: string;
+    from?: string;
+    notes?: string | null;
   } | null = null;
   try {
     pending = JSON.parse(localStorage.getItem(PENDING_KEY) ?? "null");
@@ -834,6 +917,9 @@ async function detectFailedUpdate(): Promise<boolean> {
     } catch {
       /* ignore */
     }
+    set({
+      justUpdated: { version: current, from: pending.from ?? null, notes: pending.notes ?? null },
+    });
     return false;
   }
   set({
@@ -893,6 +979,8 @@ export function clearStagedUpdate(): void {
     error: null,
     panelOpen: false,
     handoff: null,
+    size: null,
+    errorStep: null,
     buildId: null,
     channel: selectedUpdateChannel(),
     dismissed: readDismissed(),
@@ -912,15 +1000,17 @@ export async function simulateUpdate(channel: "stable" | "beta" = "stable"): Pro
     [
       {
         tag_name: `v${version}-${channel}`,
-        body: "Simulated GitHub release. Downloads and installation are disabled in development.",
+        body: "- Simulated release.\n- Downloads and installation are not real in development.",
       },
     ],
     __APP_VERSION__,
     channel,
   );
   if (!release) return;
+  simulated ??= "ok";
   set({
     status: "available",
+    size: 205_455_854,
     version: release.version,
     notes: release.raw.body ?? null,
     channel: release.channel,
@@ -933,11 +1023,15 @@ export function startUpdateWatcher(): void {
   if (import.meta.env.DEV && new URLSearchParams(window.location.search).has("simulate-update")) {
     if (!started) {
       started = true;
-      void simulateUpdate(
-        new URLSearchParams(window.location.search).get("simulate-update") === "beta"
-          ? "beta"
-          : "stable",
-      );
+      const wanted = new URLSearchParams(window.location.search).get("simulate-update");
+      if (wanted === "done") {
+        set({
+          justUpdated: { version: __APP_VERSION__, from: null, notes: "- Simulated release." },
+        });
+        return;
+      }
+      simulated = wanted === "fail" ? "fail" : "ok";
+      void simulateUpdate(wanted === "beta" ? "beta" : "stable");
     }
     return;
   }

@@ -62,7 +62,7 @@ function decodeEntities(text: string): string {
   });
 }
 
-function cleanInline(text: string): string {
+export function cleanInline(text: string): string {
   return decodeEntities(
     text
       .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")

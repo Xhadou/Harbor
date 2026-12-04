@@ -48,7 +48,7 @@ test("floating bottom surfaces clear the dock", () => {
     "src/components/controller-connected-toast.tsx",
     "src/components/lists/list-toast.tsx",
     "src/components/episode-jumper.tsx",
-    "src/components/update/update-card.tsx",
+    "src/components/update/update-surface.tsx",
     "src/components/music/music-source-picker.tsx",
     "src/chrome/minui-dock.tsx",
   ];

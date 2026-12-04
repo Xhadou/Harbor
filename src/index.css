@@ -76,6 +76,51 @@
    app shell. A page converted to the Apple TV-style layout opts in with
    data-mac-bleed: its box then runs under the sidebar, and it uses the two
    lengths above itself so artwork passes under the glass while text does not. */
+/* The update surface (components/update): it arrives, its states cross-fade, and the sky
+   carries the installer window's dusk (scripts/mac-dmg/background.swift). */
+.harbor-update-in {
+  animation: harbor-update-in 450ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+}
+.harbor-update-swap-in {
+  animation: harbor-update-fade 320ms ease 80ms backwards;
+}
+.harbor-update-swap-out {
+  animation: harbor-update-fade 220ms ease reverse forwards;
+}
+@keyframes harbor-update-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@keyframes harbor-update-fade {
+  from {
+    opacity: 0;
+  }
+}
+.harbor-update-sky {
+  background:
+    radial-gradient(1px 1px at 20% 24%, #fff, transparent),
+    radial-gradient(1px 1px at 65% 14%, #fff, transparent),
+    radial-gradient(1px 1px at 82% 36%, #fff, transparent),
+    radial-gradient(1px 1px at 40% 44%, #fff8, transparent),
+    linear-gradient(#0f1832, #2c3563 38%, #8a6482 64%, #e0a878 72%, #e6d6c6 72.3%, #cdbfb6);
+}
+.harbor-update-sun {
+  background: #ffe6bd;
+  box-shadow: 0 0 26px 10px #ffc27999;
+}
+@media (prefers-reduced-motion: reduce) {
+  .harbor-update-in,
+  .harbor-update-swap-in,
+  .harbor-update-swap-out {
+    animation: none;
+  }
+  .harbor-update-swap-out {
+    opacity: 0;
+  }
+}
+
 html[data-os="macos"] [data-mac-bleed] {
   margin-inline-start: calc(-1 * var(--mac-sidebar-inset));
 }

@@ -1,263 +1,332 @@
-import { useEffect, useState } from "react";
-import {
-  ArrowUpCircle,
-  Check,
-  ChevronDown,
-  Download,
-  Loader2,
-  RefreshCw,
-  RotateCw,
-  X,
-} from "lucide-react";
+import { ChevronDown, Loader2, X } from "lucide-react";
+import type { ReactNode } from "react";
 import {
   closeUpdatePanel,
+  dismissJustUpdated,
+  dismissUpdate,
   downloadUpdate,
   installUpdate,
-  dismissUpdate,
-  checkForUpdate,
-  openManualDownload,
   openHandoffDownload,
-  useUpdate,
+  openManualDownload,
+  retryUpdate,
+  type UpdateState,
 } from "@/lib/updater/use-update";
-import { releaseNote, type ReleaseNote } from "@/lib/updater/release-notes";
+import { experimentalReleaseNote } from "@/lib/updater/experimental-notes";
+import { updateNotes } from "@/lib/updater/update-notes";
+import { isWindowsDesktop } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
 import { RichNote } from "./rich-notes";
-import { experimentalReleaseNote } from "@/lib/updater/experimental-notes";
+import { Swap } from "./update-surface";
 
-function mb(bytes: number): string {
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+export function mb(bytes: number): string {
+  return `${(bytes / 1024 / 1024).toFixed(0)} MB`;
 }
 
-export function UpdateCard() {
+/** The card's face. `done` is the one shown after Harbor has reopened on the new version. */
+export function UpdateCard({ u, done }: { u: UpdateState; done: UpdateState["justUpdated"] }) {
   const t = useT();
-  const u = useUpdate();
-  const [shown, setShown] = useState(false);
-  const [rich, setRich] = useState<ReleaseNote | null>(null);
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setShown(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
-  useEffect(() => {
-    let ok = true;
-    if (u.channel === "experimental") {
-      setRich(experimentalReleaseNote(u.version));
-    } else if (u.version) {
-      setRich(null);
-      releaseNote(u.version, u.channel).then((n) => ok && setRich(n));
-    } else {
-      setRich(null);
-    }
-    return () => {
-      ok = false;
-    };
-  }, [u.status, u.version, u.channel]);
-
-  const pct = Math.round(u.progress * 100);
-  const determinate = u.totalBytes > 0;
+  const status = done ? "done" : u.status;
+  const from = done ? done.from : __APP_VERSION__;
+  const to = done ? done.version : (u.experimentalVersion ?? u.version);
+  // Where the sun stands: at the old version, crossing with the download, or arrived.
+  const sun =
+    status === "downloading" || status === "error"
+      ? 14 + u.progress * 72
+      : status === "available"
+        ? 14
+        : 86;
 
   return (
-    <div
-      style={{
-        bottom:
-          "calc(1.25rem + var(--harbor-music-dock, 0px) + var(--harbor-viewport-bottom, 0px))",
-      }}
-      className={`fixed bottom-5 end-5 z-[120] w-[372px] max-w-[calc(100vw-2.5rem)] transition-all duration-300 ${
-        shown ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
-      }`}
-    >
-      <div className="overflow-hidden rounded-2xl border border-edge bg-elevated shadow-[0_24px_70px_rgba(0,0,0,0.5)]">
-        <div className="flex items-start gap-3 px-5 pt-4 pb-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
-            {u.status === "installing" ? (
-              <Loader2 size={22} className="animate-spin" />
-            ) : (
-              <ArrowUpCircle size={22} strokeWidth={2} />
-            )}
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col">
-            <span className="text-[15px] font-semibold text-ink">
-              {u.intent === "return-beta"
-                ? t("Return to beta")
-                : u.status === "downloaded"
-                  ? t("update.ready")
-                  : u.status === "installing"
-                    ? t("update.installing")
-                    : u.status === "downloading"
-                      ? t("update.downloading")
-                      : u.status === "error"
-                        ? u.installFailed
-                          ? t("Finish updating Harbor")
-                          : t("update.failed")
-                        : t("update.available")}
-            </span>
-            {u.version && (
-              <div className="flex items-center gap-2">
-                <span className="text-[12.5px] text-ink-subtle">
-                  {u.channel === "experimental" && u.experimentalVersion
-                    ? t("Experimental {version} · Build {buildId}", {
-                        version: u.experimentalVersion,
-                        buildId: u.buildId ?? "—",
-                      })
-                    : t("update.harborVersion", { version: u.version })}
-                </span>
-                {u.channel !== "experimental" && (
-                  <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-semibold text-accent">
-                    {u.channel === "beta" ? t("Beta") : t("Stable")}
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-          {u.status !== "installing" && (
-            <button
-              onClick={closeUpdatePanel}
-              aria-label={t(u.status === "downloading" ? "chrome.minimize" : "common.close")}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
-            >
-              {u.status === "downloading" ? (
-                <ChevronDown size={16} strokeWidth={2.2} />
-              ) : (
-                <X size={16} strokeWidth={2.2} />
-              )}
-            </button>
-          )}
-        </div>
-
-        {u.handoff && u.status !== "error" && (
-          <p className="mx-5 mb-2 text-[12px] leading-relaxed text-ink-subtle">
-            {u.handoff.verifiable
-              ? t(
-                  "This one also replaces Harbor's bundled players and tools, so it installs through Harbor Shipyard. Harbor closes, the installer finishes, then Harbor reopens.",
-                )
-              : t(
-                  "This one installs through Harbor Shipyard, but the update manifest carries no signature for it. Harbor will not run an installer it cannot verify. Download it and run it yourself.",
-                )}
-          </p>
+    <div className="w-[372px] max-w-[calc(100vw-2.5rem-2px)]">
+      <div
+        className="harbor-update-sky relative h-[132px]"
+        {...(status === "downloading"
+          ? {
+              role: "progressbar",
+              "aria-label": t("update.downloading"),
+              "aria-valuenow": Math.round(u.progress * 100),
+            }
+          : {})}
+      >
+        <div
+          aria-hidden
+          style={{ insetInlineStart: `calc(${sun}% - 11px)` }}
+          className={`harbor-update-sun absolute top-[84px] h-[22px] w-[22px] rounded-full transition-[inset-inline-start] duration-500 ease-linear motion-reduce:transition-none ${
+            status === "installing" || (status === "downloading" && !u.totalBytes)
+              ? "animate-pulse"
+              : ""
+          }`}
+        />
+        {from && from !== to && <Version className="start-4">{from}</Version>}
+        <Version className="end-4">{to}</Version>
+        {status !== "installing" && (
+          <button
+            type="button"
+            onClick={done ? dismissJustUpdated : closeUpdatePanel}
+            aria-label={t(status === "downloading" ? "chrome.minimize" : "common.close")}
+            className="absolute end-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/15 hover:text-white"
+          >
+            {status === "downloading" ? <ChevronDown size={16} /> : <X size={16} />}
+          </button>
         )}
-
-        {["available", "downloading", "downloaded"].includes(u.status) && (rich || u.notes) && (
-          <div className="mx-5 mb-1 max-h-[248px] overflow-y-auto rounded-xl border border-edge-soft/60 bg-canvas/40 px-3.5 py-3">
-            {rich ? (
-              <RichNote note={rich} />
-            ) : (
-              <p className="whitespace-pre-line text-[12.5px] leading-relaxed text-ink-muted">
-                {u.notes?.trim()}
-              </p>
-            )}
-          </div>
-        )}
-
-        {(u.status === "downloading" || u.status === "downloaded") && (
-          <div className="px-5 pb-1">
-            <div className="h-2 overflow-hidden rounded-full bg-raised">
-              <div
-                className={`h-full rounded-full bg-accent transition-[width] duration-300 ${
-                  u.status === "downloading" && !determinate ? "w-2/5 animate-pulse" : ""
-                }`}
-                style={determinate ? { width: `${Math.max(4, pct)}%` } : undefined}
-              />
-            </div>
-            <div className="mt-1.5 flex items-center justify-between text-[11.5px] text-ink-subtle">
-              <span>
-                {u.status === "downloaded"
-                  ? t("update.downloadComplete")
-                  : determinate
-                    ? t("update.of", {
-                        downloaded: mb(u.downloadedBytes),
-                        total: mb(u.totalBytes),
-                      })
-                    : t("update.fetching")}
-              </span>
-              {u.status === "downloading" && determinate && <span>{pct}%</span>}
-            </div>
-          </div>
-        )}
-
-        {u.status === "error" && (
-          <div className="mx-5 mb-1 rounded-xl border border-danger/40 bg-danger/10 px-3.5 py-3 text-[12.5px] leading-relaxed text-ink-muted">
-            {u.error ?? t("update.errorServer")}
-            {u.installFailed && u.channel !== "experimental" && u.intent !== "return-beta" && (
-              <span className="mt-1.5 block text-ink-subtle">
-                {t(
-                  "Download and run the installer to finish updating. If it keeps failing, run it as administrator once.",
-                )}
-              </span>
-            )}
-          </div>
-        )}
-
-        <div className="flex items-center justify-end gap-2 px-5 pb-4 pt-3">
-          {u.status === "available" && (
-            <>
-              <GhostButton onClick={dismissUpdate}>{t("update.later")}</GhostButton>
-              <PrimaryButton onClick={() => void downloadUpdate()}>
-                <Download size={16} strokeWidth={2.2} />{" "}
-                {u.handoff && !u.handoff.verifiable
-                  ? t("Download installer")
-                  : t("update.download")}
-              </PrimaryButton>
-            </>
-          )}
-          {u.status === "downloaded" && (
-            <>
-              <GhostButton onClick={dismissUpdate}>{t("update.later")}</GhostButton>
-              <PrimaryButton onClick={() => void installUpdate()}>
-                <RotateCw size={16} strokeWidth={2.2} />{" "}
-                {u.handoff ? t("Install and reopen") : t("update.installRestart")}
-              </PrimaryButton>
-            </>
-          )}
-          {u.status === "installing" && (
-            <span className="text-[12px] text-ink-subtle">
-              {u.handoff
-                ? t("Harbor is closing. Harbor Shipyard will finish and reopen it.")
-                : t("update.restartAuto")}
-            </span>
-          )}
-          {u.status === "error" && (
-            <>
-              <GhostButton onClick={closeUpdatePanel}>{t("common.close")}</GhostButton>
-              {u.intent === "return-beta" ? null : u.installFailed &&
-                u.channel !== "experimental" ? (
-                <PrimaryButton
-                  onClick={() => void (u.handoff ? openHandoffDownload() : openManualDownload())}
-                >
-                  <Download size={16} strokeWidth={2.2} /> {t("Download installer")}
-                </PrimaryButton>
-              ) : (
-                <PrimaryButton onClick={() => void checkForUpdate(true)}>
-                  <RefreshCw size={16} strokeWidth={2.2} /> {t("update.tryAgain")}
-                </PrimaryButton>
-              )}
-            </>
-          )}
-          {u.status === "downloading" && (
-            <span className="flex items-center gap-1.5 text-[12px] text-ink-subtle">
-              <Check size={14} strokeWidth={2.4} className="text-accent" /> {t("update.keepUsing")}
-            </span>
-          )}
-        </div>
+      </div>
+      <div className="p-[18px] pt-3.5">
+        <Swap k={status}>
+          <Body u={u} done={done} />
+        </Swap>
       </div>
     </div>
   );
 }
 
-function PrimaryButton({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
+function Version({ className, children }: { className: string; children: ReactNode }) {
+  return (
+    <span className={`absolute bottom-2 text-[11.5px] font-semibold text-[#2a2336] ${className}`}>
+      {children}
+    </span>
+  );
+}
+
+function Body({ u, done }: { u: UpdateState; done: UpdateState["justUpdated"] }) {
+  const t = useT();
+  const status = done ? "done" : u.status;
+  const experimental = !done && u.channel === "experimental";
+  const version = done ? done.version : u.version;
+  const title =
+    status === "done"
+      ? t("Up to date")
+      : u.intent === "return-beta"
+        ? t("Return to beta")
+        : status === "downloaded"
+          ? t("update.ready")
+          : status === "installing"
+            ? t("update.installing")
+            : status === "downloading"
+              ? t("update.downloading")
+              : status === "error"
+                ? u.installFailed
+                  ? t("Finish updating Harbor")
+                  : t("update.failed")
+                : t("update.available");
+  return (
+    <div className="flex flex-col gap-3">
+      <div>
+        <div className="text-[15px] font-semibold text-ink">{title}</div>
+        {version && (
+          <div className="flex items-center gap-2 text-[12.5px] text-ink-subtle">
+            <span>
+              {experimental && u.experimentalVersion
+                ? t("Experimental {version} · Build {buildId}", {
+                    version: u.experimentalVersion,
+                    buildId: u.buildId ?? "—",
+                  })
+                : t("update.harborVersion", { version })}
+              {status === "available" && u.size ? ` · ${mb(u.size)}` : ""}
+            </span>
+            {!done && u.channel === "beta" && (
+              <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-semibold text-accent">
+                {t("Beta")}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+
+      {!done && u.handoff && status !== "error" && (
+        <p className="text-[12px] leading-relaxed text-ink-subtle">
+          {u.handoff.verifiable
+            ? t(
+                "This one also replaces Harbor's bundled players and tools, so it installs through Harbor Shipyard. Harbor closes, the installer finishes, then Harbor reopens.",
+              )
+            : t(
+                "This one installs through Harbor Shipyard, but the update manifest carries no signature for it. Harbor will not run an installer it cannot verify. Download it and run it yourself.",
+              )}
+        </p>
+      )}
+
+      <UpdateNotes u={u} done={done} />
+
+      {status === "downloading" && (
+        <div className="text-center text-[12.5px] tabular-nums text-ink-subtle">
+          <div className="text-ink-muted">
+            {u.totalBytes > 0
+              ? `${t("update.of", {
+                  downloaded: mb(u.downloadedBytes),
+                  total: mb(u.totalBytes),
+                })} · ${Math.round(u.progress * 100)}%`
+              : t("update.fetching")}
+          </div>
+          <div className="mt-1">{t("update.keepUsing")}</div>
+        </div>
+      )}
+
+      {status === "installing" && (
+        <div className="flex items-center gap-2.5 text-[12.5px] text-ink-muted">
+          <Loader2 size={16} className="animate-spin text-accent" />
+          {u.handoff
+            ? t("Harbor is closing. Harbor Shipyard will finish and reopen it.")
+            : t("update.restartAuto")}
+        </div>
+      )}
+
+      {status === "error" && <Failure u={u} />}
+      <Actions u={u} done={!!done} />
+    </div>
+  );
+}
+
+/** What changed. An experimental build keeps its notes up while it downloads, for testers. */
+export function UpdateNotes({ u, done }: { u: UpdateState; done: UpdateState["justUpdated"] }) {
+  const experimental = !done && u.channel === "experimental";
+  const wanted =
+    !!done ||
+    u.status === "available" ||
+    (experimental && (u.status === "downloading" || u.status === "downloaded"));
+  if (!wanted) return null;
+  if (experimental) {
+    const rich = experimentalReleaseNote(u.version);
+    return (
+      <div className="max-h-[168px] overflow-y-auto">
+        {rich ? (
+          <RichNote note={rich} />
+        ) : (
+          <p className="whitespace-pre-line text-[12.5px] leading-relaxed text-ink-muted">
+            {u.notes?.trim()}
+          </p>
+        )}
+      </div>
+    );
+  }
+  const listed = updateNotes(done ? done.notes : u.notes);
+  if (!listed.length) return null;
+  return (
+    <ul className="flex max-h-[168px] flex-col gap-1.5 overflow-y-auto">
+      {listed.map((item, i) => (
+        <li key={i} className="flex gap-2.5 text-[13px] leading-snug text-ink">
+          <span aria-hidden className="mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+          <span className="min-w-0 break-words">{item}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Failure({ u }: { u: UpdateState }) {
+  const t = useT();
+  const download = u.errorStep === "download" && !u.installFailed;
+  return (
+    <div className="text-[12.5px] leading-relaxed text-ink-muted">
+      {download ? (
+        <>
+          <p>{t("The update didn't download. Check your connection, then retry.")}</p>
+          {u.error && (
+            <p className="mt-1 line-clamp-2 break-all text-[11.5px] text-ink-subtle">{u.error}</p>
+          )}
+        </>
+      ) : (
+        <p className="line-clamp-4 break-words">{u.error ?? t("update.errorServer")}</p>
+      )}
+      {u.installFailed &&
+        u.channel !== "experimental" &&
+        u.intent !== "return-beta" &&
+        isWindowsDesktop() && (
+          <p className="mt-1.5 text-ink-subtle">
+            {t(
+              "Download and run the installer to finish updating. If it keeps failing, run it as administrator once.",
+            )}
+          </p>
+        )}
+    </div>
+  );
+}
+
+function Actions({ u, done }: { u: UpdateState; done: boolean }) {
+  const t = useT();
+  if (done)
+    return (
+      <Row>
+        <Primary onClick={dismissJustUpdated}>{t("Done")}</Primary>
+      </Row>
+    );
+  if (u.status === "available")
+    return (
+      <Row>
+        <Ghost onClick={dismissUpdate}>{t("update.later")}</Ghost>
+        <Primary onClick={() => void downloadUpdate()}>
+          {u.handoff && !u.handoff.verifiable ? t("Download installer") : t("update.download")}
+        </Primary>
+      </Row>
+    );
+  if (u.status === "downloaded")
+    return (
+      <Row>
+        <Ghost onClick={dismissUpdate}>{t("update.later")}</Ghost>
+        <Primary onClick={() => void installUpdate()}>
+          {u.handoff ? t("Install and reopen") : t("update.installRestart")}
+        </Primary>
+      </Row>
+    );
+  if (u.status !== "error") return null;
+  const installer = u.installFailed && u.channel !== "experimental";
+  return (
+    <div className="flex flex-col gap-2.5">
+      <Row>
+        <Ghost onClick={closeUpdatePanel}>{t("common.close")}</Ghost>
+        {u.intent === "return-beta" ? null : installer ? (
+          <Primary onClick={() => void (u.handoff ? openHandoffDownload() : openManualDownload())}>
+            {t("Download installer")}
+          </Primary>
+        ) : (
+          <Primary onClick={() => void retryUpdate()} busy={u.retrying}>
+            {t("Retry")}
+          </Primary>
+        )}
+      </Row>
+      {u.errorStep === "download" && u.channel !== "experimental" && !u.handoff && (
+        <button
+          type="button"
+          onClick={() => void openManualDownload()}
+          className="self-center text-[12.5px] text-ink-muted underline underline-offset-4 hover:text-ink"
+        >
+          {t("Download from GitHub")}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function Row({ children }: { children: ReactNode }) {
+  return <div className="flex items-center gap-2">{children}</div>;
+}
+
+function Primary({
+  children,
+  onClick,
+  busy,
+}: {
+  children: ReactNode;
+  onClick: () => void;
+  busy?: boolean;
+}) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className="flex h-11 items-center gap-2 rounded-xl bg-accent px-4 text-[14px] font-semibold text-canvas transition-[filter] hover:brightness-105"
+      disabled={busy}
+      className="flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-accent px-4 text-[14px] font-semibold text-canvas transition-[filter] hover:brightness-105"
     >
+      {busy && <Loader2 size={15} className="animate-spin" />}
       {children}
     </button>
   );
 }
 
-function GhostButton({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
+function Ghost({ children, onClick }: { children: ReactNode; onClick: () => void }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className="flex h-11 items-center rounded-xl px-4 text-[14px] font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+      className="flex h-10 items-center whitespace-nowrap rounded-xl px-4 text-[14px] font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink"
     >
       {children}
     </button>
