@@ -103,10 +103,7 @@ type UpdateHandle = {
   version: string;
   body?: string;
   rawJson?: Record<string, unknown>;
-  download: (
-    onEvent: (e: DownloadEvent) => void,
-    options?: { timeout?: number },
-  ) => Promise<void>;
+  download: (onEvent: (e: DownloadEvent) => void, options?: { timeout?: number }) => Promise<void>;
   install: () => Promise<void>;
   close: () => Promise<void>;
 };
