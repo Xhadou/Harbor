@@ -36,6 +36,10 @@ const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in windo
 const DISMISS_KEY = "harbor.update.dismissed";
 const PENDING_KEY = "harbor.update.pending";
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
+const NATIVE_CHECK_TIMEOUT_MS = 15_000;
+// The plugin reuses the check's timeout for the whole download unless given another, which
+// cut a 200 MB archive off after 15 seconds.
+const NATIVE_DOWNLOAD_TIMEOUT_MS = 30 * 60 * 1000;
 
 export type UpdateStatus =
   | "idle"
@@ -99,7 +103,10 @@ type UpdateHandle = {
   version: string;
   body?: string;
   rawJson?: Record<string, unknown>;
-  download: (onEvent: (e: DownloadEvent) => void) => Promise<void>;
+  download: (
+    onEvent: (e: DownloadEvent) => void,
+    options?: { timeout?: number },
+  ) => Promise<void>;
   install: () => Promise<void>;
   close: () => Promise<void>;
 };
@@ -355,7 +362,7 @@ export async function checkForUpdate(manual = false): Promise<void> {
       try {
         const { isMacDesktop } = await import("@/lib/platform");
         if (isMacDesktop()) {
-          candidate = (await check({ timeout: 15_000 })) as UpdateHandle | null;
+          candidate = (await check({ timeout: NATIVE_CHECK_TIMEOUT_MS })) as UpdateHandle | null;
           if (!currentRequest(request, selected)) return;
           if (candidate && candidate.version === release.version) {
             handle = candidate;
@@ -363,7 +370,7 @@ export async function checkForUpdate(manual = false): Promise<void> {
           }
         }
       } catch {
-        // No archive for this release, or the request failed: the page link still works.
+        // Download asks again, so one failed request does not send the user to the browser.
       }
     }
     const dismissed = readDismissed();
@@ -527,26 +534,44 @@ export async function downloadUpdate(): Promise<void> {
     }
     return;
   }
-  if (!handle) {
+  const { isMacDesktop } = await import("@/lib/platform");
+  // A second click, or a new check, may have arrived while that loaded.
+  if (!currentRequest(request, selected) || state.status !== "available") return;
+  if (!handle && !(selected !== "experimental" && isMacDesktop())) {
     await openManualDownload();
     return;
   }
   set({ status: "downloading", progress: 0, downloadedBytes: 0, totalBytes: 0, error: null });
   try {
+    if (!handle) {
+      const found = (await check({ timeout: NATIVE_CHECK_TIMEOUT_MS })) as UpdateHandle | null;
+      if (!currentRequest(request, selected) || found?.version !== state.version) {
+        void found?.close().catch(() => {});
+        if (!currentRequest(request, selected)) return;
+        // This release carries no archive to install in place; its page is all there is.
+        set({ status: "available" });
+        await openManualDownload();
+        return;
+      }
+      handle = found!;
+    }
     let total = 0;
     let got = 0;
-    await handle.download((e) => {
-      if (!currentRequest(request, selected)) return;
-      if (e.event === "Started") {
-        total = e.data?.contentLength ?? 0;
-        set({ totalBytes: total });
-      } else if (e.event === "Progress") {
-        got += e.data?.chunkLength ?? 0;
-        set({ downloadedBytes: got, progress: total > 0 ? Math.min(1, got / total) : 0 });
-      } else if (e.event === "Finished") {
-        set({ progress: 1 });
-      }
-    });
+    await handle.download(
+      (e) => {
+        if (!currentRequest(request, selected)) return;
+        if (e.event === "Started") {
+          total = e.data?.contentLength ?? 0;
+          set({ totalBytes: total });
+        } else if (e.event === "Progress") {
+          got += e.data?.chunkLength ?? 0;
+          set({ downloadedBytes: got, progress: total > 0 ? Math.min(1, got / total) : 0 });
+        } else if (e.event === "Finished") {
+          set({ progress: 1 });
+        }
+      },
+      { timeout: NATIVE_DOWNLOAD_TIMEOUT_MS },
+    );
     if (currentRequest(request, selected)) set({ status: "downloaded", progress: 1 });
     else {
       set({ status: "idle" });
