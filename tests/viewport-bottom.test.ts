@@ -62,7 +62,7 @@ test("every floating bottom surface clears the zoom gap as well as the dock", ()
     "src/components/controller-connected-toast.tsx",
     "src/components/lists/list-toast.tsx",
     "src/components/episode-jumper.tsx",
-    "src/components/update/update-card.tsx",
+    "src/components/update/update-surface.tsx",
     "src/components/music/music-source-picker.tsx",
   ];
   for (const file of files) {
