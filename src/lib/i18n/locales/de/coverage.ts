@@ -1,4 +1,7 @@
 const coverage: Record<string, string> = {
+  "The update didn't download. Check your connection, then retry.":
+    "Das Update wurde nicht heruntergeladen. Prüfe deine Verbindung und versuche es erneut.",
+  "Download from GitHub": "Von GitHub herunterladen",
   "Waiting for {name}…": "Warte auf {name}…",
   "Keeping the source you were watching.": "Die Quelle, die du gerade ansiehst, wird beibehalten.",
   "Sound descriptions": "Geräuschbeschreibungen",

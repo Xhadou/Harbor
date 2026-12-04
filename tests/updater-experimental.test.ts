@@ -282,7 +282,11 @@ function harness(
     if (githubPlatform.startsWith("darwin")) {
       const arch = githubPlatform.endsWith("aarch64") ? "aarch64" : "x64";
       const name = `Harbor_${version}_${arch}.dmg`;
-      return [{ name, browser_download_url: `${base}${name}` }];
+      const archive = `harbor-${tag}-macos-arm64.app.tar.gz`;
+      return [
+        { name, browser_download_url: `${base}${name}`, size: 9 },
+        { name: archive, browser_download_url: `${base}${archive}`, size: 7 },
+      ];
     }
     return [];
   };
@@ -1464,4 +1468,52 @@ test("Mac still links to a release that has no in-app archive", async () => {
   await h.updater.downloadUpdate();
   assert.equal(h.updater.useUpdate().status, "available");
   assert.equal(h.calls.manual, 1);
+});
+
+test("Mac says how large the in-app download is", async () => {
+  const h = mac();
+  await h.updater.checkForUpdate(true);
+  assert.equal(h.updater.useUpdate().size, 7);
+});
+
+test("Retry after a failed download checks again and downloads without a second press", async () => {
+  const h = mac();
+  h.config.signatureFailure = true;
+  await h.updater.checkForUpdate(true);
+  await h.updater.downloadUpdate();
+  assert.equal(h.updater.useUpdate().status, "error");
+  assert.equal(h.updater.useUpdate().errorStep, "download");
+  h.config.signatureFailure = false;
+  await h.updater.retryUpdate();
+  assert.equal(h.updater.useUpdate().status, "downloaded");
+  assert.equal(h.updater.useUpdate().retrying, false);
+  assert.equal(h.calls.download, 2);
+});
+
+test("after the restart Harbor says what it updated to, once", async () => {
+  const h = mac();
+  h.localStorage.setItem(
+    "harbor.update.pending",
+    JSON.stringify({ version: "0.9.121", from: "0.9.120", notes: "- Fixed" }),
+  );
+  h.updater.startUpdateWatcher();
+  for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(h.updater.useUpdate().justUpdated, {
+    version: "0.9.121",
+    from: "0.9.120",
+    notes: "- Fixed",
+  });
+  assert.equal(h.localStorage.getItem("harbor.update.pending"), null);
+  h.updater.dismissJustUpdated();
+  assert.equal(h.updater.useUpdate().justUpdated, null);
+});
+
+test("a check that fails again on Retry keeps its card up", async () => {
+  const h = mac();
+  h.config.status = 403;
+  await h.updater.checkForUpdate(true);
+  await h.updater.retryUpdate();
+  assert.equal(h.updater.useUpdate().status, "error");
+  assert.equal(h.updater.useUpdate().panelOpen, true);
+  assert.equal(h.calls.download, 0);
 });

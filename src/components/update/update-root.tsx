@@ -1,18 +1,22 @@
 import { createPortal } from "react-dom";
-import { useEffect, useState } from "react";
-import { ArrowUpCircle, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUp, Check, RotateCw, X } from "lucide-react";
 import {
+  dismissJustUpdated,
   dismissUpdate,
   openUpdatePanel,
   startUpdateWatcher,
   updateAvailable,
   useUpdate,
+  type UpdateState,
 } from "@/lib/updater/use-update";
 import { isLinuxDesktop } from "@/lib/platform";
+import { useExitPresence } from "@/lib/use-exit-presence";
 import { useT } from "@/lib/i18n";
 import { UpdateCard } from "./update-card";
+import { UpdateSurface } from "./update-surface";
 
-const AUTO_DISMISS_MS = 12_000;
+const CONFIRMATION_MS = 12_000;
 
 function useChromeHidden(): boolean {
   const [hidden, setHidden] = useState(
@@ -30,74 +34,116 @@ function useChromeHidden(): boolean {
   return hidden;
 }
 
+type View = { u: UpdateState; done: UpdateState["justUpdated"]; face: "pill" | "card" | null };
+
+function viewOf(u: UpdateState, chromeHidden: boolean): View {
+  // A check that failed unasked must not take the place of the "updated" confirmation.
+  const failed = u.status === "error" && !(u.errorStep === "check" && u.justUpdated);
+  const offer = updateAvailable(u) || u.status === "installing" || failed;
+  const done = offer ? null : u.justUpdated;
+  // Explicit returns stay in their settings confirmation, never in an
+  // "update available" toast with the ordinary retry/manual-download actions.
+  if (u.intent === "return-beta" && !failed) return { u, done, face: null };
+  if (u.panelOpen && (offer || done)) return { u, done, face: "card" };
+  const waiting =
+    (updateAvailable(u) && u.version !== u.dismissed) ||
+    (failed && u.errorStep === "download") ||
+    !!done;
+  return { u, done, face: waiting && !chromeHidden ? "pill" : null };
+}
+
 export function UpdateRoot() {
-  const t = useT();
   const u = useUpdate();
   const chromeHidden = useChromeHidden();
-  const [autoHidden, setAutoHidden] = useState<string | null>(null);
 
   useEffect(() => {
     if (isLinuxDesktop()) return;
     startUpdateWatcher();
   }, []);
 
-  useEffect(() => {
-    setAutoHidden(null);
-  }, [u.version]);
+  // While a check runs the store has nothing to say; what was on screen stays there.
+  const checking =
+    u.status === "checking" || (u.retrying && (u.status === "idle" || u.status === "available"));
+  const live = viewOf(u, chromeHidden);
+  const held = useRef(live);
+  const view = checking
+    ? { ...held.current, u: { ...held.current.u, retrying: u.retrying } }
+    : live;
+  if (!checking) held.current = live;
 
-  const pillVisible =
-    !u.panelOpen &&
-    updateAvailable(u) &&
-    u.version !== u.dismissed &&
-    u.version !== autoHidden &&
-    !chromeHidden;
+  // And what leaves fades out as it was, though the store has already moved on.
+  const last = useRef(view);
+  if (view.face) last.current = view;
+  const { mounted, closing } = useExitPresence(!!view.face, 500);
 
+  const confirming = view.face === "pill" && !!view.done;
   useEffect(() => {
-    if (!pillVisible || u.status === "downloading") return;
-    const id = window.setTimeout(() => setAutoHidden(u.version), AUTO_DISMISS_MS);
+    if (!confirming) return;
+    const id = window.setTimeout(dismissJustUpdated, CONFIRMATION_MS);
     return () => window.clearTimeout(id);
-  }, [pillVisible, u.status, u.version]);
+  }, [confirming]);
 
-  if (isLinuxDesktop()) return null;
-  // Explicit returns stay in their settings confirmation, never in an
-  // "update available" toast with the ordinary retry/manual-download actions.
-  if (u.intent === "return-beta" && u.status !== "error") return null;
+  const shown = last.current;
+  if (isLinuxDesktop() || !mounted || !shown.face) return null;
+  return createPortal(
+    <UpdateSurface
+      face={shown.face}
+      closing={closing}
+      pill={<Pill u={shown.u} done={shown.done} />}
+      card={<UpdateCard u={shown.u} done={shown.done} />}
+    />,
+    document.body,
+  );
+}
 
-  if (u.panelOpen) return createPortal(<UpdateCard />, document.body);
-  if (!pillVisible) return null;
-
-  const label =
-    u.status === "downloading"
-      ? t("Downloading {pct}%", { pct: Math.round(u.progress * 100) })
+function Pill({ u, done }: { u: UpdateState; done: UpdateState["justUpdated"] }) {
+  const t = useT();
+  const percent = Math.round(u.progress * 100);
+  const label = done
+    ? t("Up to date")
+    : u.status === "downloading"
+      ? t("Downloading {pct}%", { pct: percent })
       : u.status === "downloaded"
         ? t("Restart to update")
-        : t("Update ready");
+        : u.status === "installing"
+          ? t("update.installing")
+          : u.status === "error"
+            ? t("update.failed")
+            : t("Update ready");
+  const Glyph = done ? Check : u.status === "downloaded" ? RotateCw : ArrowUp;
 
-  return createPortal(
-    <div className="fixed bottom-5 end-5 z-[120] flex items-center gap-1.5">
+  return (
+    <div className="flex h-11 w-max items-center whitespace-nowrap">
       <button
+        type="button"
         onClick={openUpdatePanel}
-        className="group flex h-11 items-center gap-2.5 rounded-full border border-accent/30 bg-elevated ps-3 pe-4 shadow-[0_14px_40px_rgba(0,0,0,0.42)] transition-transform hover:-translate-y-0.5"
+        className="flex h-full items-center gap-2.5 ps-2 pe-3"
       >
-        <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-accent/15 text-accent">
-          <ArrowUpCircle size={17} strokeWidth={2.3} />
-          {u.status === "available" && (
-            <span className="absolute inset-0 animate-ping rounded-full border border-accent/40" />
-          )}
+        <span
+          className="flex h-7 w-7 items-center justify-center rounded-full"
+          style={{
+            background: `conic-gradient(var(--color-accent) ${
+              u.status === "downloading" ? percent : 0
+            }%, var(--color-accent-soft) 0)`,
+          }}
+        >
+          <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-elevated text-accent">
+            <Glyph size={13} strokeWidth={2.6} />
+          </span>
         </span>
         <span className="text-[13.5px] font-semibold text-ink">{label}</span>
-        {u.version && <span className="text-[12px] text-ink-subtle">{u.version}</span>}
+        <span className="text-[12px] text-ink-subtle">{done ? done.version : u.version}</span>
       </button>
-      {u.status !== "downloading" && (
+      {u.status !== "downloading" && u.status !== "installing" && (
         <button
-          onClick={dismissUpdate}
+          type="button"
+          onClick={done ? dismissJustUpdated : dismissUpdate}
           aria-label={t("Dismiss")}
-          className="flex h-7 w-7 items-center justify-center rounded-full bg-elevated/90 text-ink-subtle shadow-md transition-colors hover:bg-raised hover:text-ink"
+          className="me-2 flex h-7 w-7 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
         >
           <X size={13} strokeWidth={2.4} />
         </button>
       )}
-    </div>,
-    document.body,
+    </div>
   );
 }
