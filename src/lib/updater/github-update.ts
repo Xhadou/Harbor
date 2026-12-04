@@ -169,5 +169,10 @@ export async function discoverGithubUpdate(
       };
     }
   }
-  return { version, channel, notes, url, handoff };
+  // What the Mac's in-app update fetches, so the card can say how large it is.
+  const archive = probe?.platformKey.startsWith("darwin-")
+    ? usableAssets(raw).find((entry) => /\.app\.tar\.gz$/i.test(entry.name!))
+    : undefined;
+  const size = handoff?.size ?? archive?.size ?? null;
+  return { version, channel, notes, url, handoff, size };
 }

@@ -110,18 +110,18 @@ test("installed notes open without an account or an available update", () => {
 test("experimental update notes remain visible during and after download", () => {
   const update = {
     channel: "experimental",
-    version: "0.999.4",
+    version: "0.999.9",
     notes: "Tester notes",
     progress: 0,
     totalBytes: 0,
   };
-  const app = component("src/components/update/update-card.tsx", {
-    "@/lib/updater/use-update": { useUpdate: () => update },
-  });
+  const app = component("src/components/update/update-card.tsx");
   for (const status of ["available", "downloading", "downloaded"]) {
     update.status = status;
     assert.ok(
-      nodes(app.render("UpdateCard")).some((n) => n.props?.children === "Tester notes"),
+      nodes(app.render("UpdateNotes", { u: update, done: null })).some(
+        (n) => n.props?.children === "Tester notes",
+      ),
       status,
     );
   }
