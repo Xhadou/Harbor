@@ -202,6 +202,9 @@ function harness(
     backupFailure: false,
     launchFailure: false,
     probeMissing: false,
+    nativeFailures: 0,
+    noArchive: false,
+    downloadOptions: null as unknown,
   };
   const recovery = {
     setItemWithRecovery: (key: string, value: string) => {
@@ -232,7 +235,8 @@ function harness(
     async close() {
       calls.close++;
     },
-    async download() {
+    async download(_onEvent?: unknown, options?: unknown) {
+      config.downloadOptions = options ?? null;
       calls.download++;
       if (config.downloadWait) await config.downloadWait;
       if (config.signatureFailure) throw new Error("Signature verification failed");
@@ -316,6 +320,11 @@ function harness(
         async check(init: unknown) {
           calls.headers.push(init);
           if (config.nativeWait) await config.nativeWait;
+          if (config.nativeFailures > 0) {
+            config.nativeFailures--;
+            throw new Error("error sending request");
+          }
+          if (config.noArchive) return null;
           if (options.versions) {
             const beta = Boolean(
               (init as { headers?: Record<string, string> } | undefined)?.headers?.[
@@ -360,6 +369,7 @@ function harness(
         },
       },
       "@/lib/config/endpoints": { HARBOR_API_BASE: "https://example.test" },
+      "@/lib/platform": { isMacDesktop: () => githubPlatform.startsWith("darwin") },
       "@/lib/i18n": { t: (s: string) => s },
       "./github-update": githubUpdate,
       "./channel": channel,
@@ -1414,4 +1424,44 @@ test("stable preferences exclude newer beta releases while beta preferences incl
   await simulation.updater.simulateUpdate("beta");
   assert.equal(simulation.updater.useUpdate().channel, "beta");
   assert.equal(simulation.updater.useUpdate().status, "available");
+});
+
+const mac = () => harness({ platform: "darwin-aarch64" });
+
+test("Mac download is not cut off by the update check's short timeout", async () => {
+  const h = mac();
+  await h.updater.checkForUpdate(true);
+  await h.updater.downloadUpdate();
+  assert.equal(h.updater.useUpdate().status, "downloaded");
+  const { timeout } = h.config.downloadOptions as { timeout: number };
+  assert.ok(timeout >= 30 * 60_000);
+});
+
+test("Mac asks the updater again on Download when its first answer failed", async () => {
+  const h = mac();
+  h.config.nativeFailures = 1;
+  await h.updater.checkForUpdate(true);
+  await h.updater.downloadUpdate();
+  assert.equal(h.updater.useUpdate().status, "downloaded");
+  assert.equal(h.calls.download, 1);
+  assert.equal(h.calls.manual, 0);
+});
+
+test("Mac shows an error, not the browser, while the updater keeps failing", async () => {
+  const h = mac();
+  h.config.nativeFailures = 2;
+  await h.updater.checkForUpdate(true);
+  await h.updater.downloadUpdate();
+  assert.equal(h.updater.useUpdate().status, "error");
+  assert.match(h.updater.useUpdate().error ?? "", /error sending request/);
+  assert.equal(h.calls.manual, 0);
+});
+
+test("Mac still links to a release that has no in-app archive", async () => {
+  const h = mac();
+  h.config.noArchive = true;
+  await h.updater.checkForUpdate(true);
+  await h.updater.downloadUpdate();
+  assert.equal(h.updater.useUpdate().status, "available");
+  assert.equal(h.calls.manual, 1);
 });
