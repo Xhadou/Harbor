@@ -133,17 +133,20 @@ function loadSection(opts: { roster: Array<{ id: string; shareStremioWith?: stri
   const mod = load<Section>(
     "../src/lib/layout-sync/vault-section.ts",
     {
-      "@/lib/profile-sync/scheduler": { markSectionDirty: () => {} },
       "@/lib/profile-sync/roster-store": { readLocalRoster: () => opts.roster },
-      "@/lib/profile-sync/vault-crypto": {},
+      "@/lib/profile-sync/sealed-section": {
+        makeSealedSection: () => ({ adapter: {}, schedule: () => {} }),
+      },
       "@/lib/profile-sync/vault-keys": {},
-      "@/lib/profile-sync/id-map": {},
-      "@/lib/profile-sync/status": {},
       "@/lib/settings/defaults": { DEFAULT: { rdKey: "", customJs: "", theme: "dark" } },
-      "@/lib/theme-auth": { subscribeAuthor: () => () => {} },
+      "@/lib/theme-auth": { currentAuthor: () => null },
       "./settings-fields": {
         SEALED_SETTING_FIELDS: ["rdKey", "customJs"],
-        pickKnownSettings: (v: Record<string, unknown> | undefined, d: object, allow: (f: string) => boolean) =>
+        pickKnownSettings: (
+          v: Record<string, unknown> | undefined,
+          d: object,
+          allow: (f: string) => boolean,
+        ) =>
           Object.fromEntries(
             Object.entries(v ?? {}).filter(([f]) => Object.hasOwn(d, f) && allow(f)),
           ),

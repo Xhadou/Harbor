@@ -1,0 +1,214 @@
+import { subscribeAuthor } from "@/lib/theme-auth";
+import { syncIdFor } from "./id-map";
+import { readLocalRoster } from "./roster-store";
+import { markSectionDirty } from "./scheduler";
+import { isStructurallyEmpty } from "./sections";
+import { getSyncStatus, subscribeSyncStatus } from "./status";
+import type { SectionAdapter, SectionKey } from "./types";
+import { isSealedVault, onVaultKeyChanged, openVault, sealVault } from "./vault-crypto";
+import { usableVaultKey, vaultAccountId } from "./vault-keys";
+
+/**
+ * A section the sync server stores but cannot read: what travels is this device's stores
+ * sealed with the account's vault key (vault-crypto.ts). The engine only ever sees
+ * ciphertext, so the merging a plain section does in its adapter happens here instead,
+ * after opening:
+ *
+ *  - what arrives is kept as it came (the inbox) until this device can open it. A new
+ *    device pulls before it has the key, and dropping the document then would leave it
+ *    without the data for good, since the engine has already recorded the revision;
+ *  - once opened it is merged into the local stores, never copied over them;
+ *  - the local stores are resealed and queued whenever they differ from the last seal.
+ */
+export type SealedSpec = {
+  section: SectionKey;
+  /** One document for the whole account instead of one per profile. */
+  account?: boolean;
+  /** What this device holds. Structurally empty means there is nothing to seal. */
+  readPlain: (profileId: string) => unknown;
+  /** Merges what another device sealed into this device's stores. */
+  applyPlain: (profileId: string, payload: unknown) => void;
+  /** Storage key prefix of the last seal; set only to keep one an older build wrote. */
+  cachePrefix?: string;
+  /** What the seal is bound to; set only to keep opening what an older build sealed. */
+  context?: (accountId: string, syncId: string) => string;
+};
+
+export type SealedSection = {
+  adapter: SectionAdapter;
+  /** Reseal when the local stores changed. `profileId` omitted: every profile. */
+  schedule: (profileId?: string, delayMs?: number) => void;
+  refresh: (profileId: string) => Promise<void>;
+  openInbox: (profileId: string) => Promise<void>;
+};
+
+const ACCOUNT_ID = "account";
+const all: Array<{ spec: SealedSpec; handle: SealedSection }> = [];
+
+/** Key order must not decide whether two payloads are the same. */
+function stable(value: unknown): string {
+  return JSON.stringify(value, (_k, v: unknown) => {
+    if (!v || typeof v !== "object" || Array.isArray(v)) return v;
+    const sorted: Record<string, unknown> = {};
+    for (const key of Object.keys(v as object).sort()) {
+      sorted[key] = (v as Record<string, unknown>)[key];
+    }
+    return sorted;
+  });
+}
+
+export function sealedCachePrefix(section: SectionKey): string {
+  return `harbor.sync.sealed.${section}.`;
+}
+
+export function sealedInboxPrefix(section: SectionKey): string {
+  return `harbor.sync.sealed-in.${section}.`;
+}
+
+export function makeSealedSection(spec: SealedSpec): SealedSection {
+  const cachePrefix = spec.cachePrefix ?? sealedCachePrefix(spec.section);
+  const inboxPrefix = sealedInboxPrefix(spec.section);
+  const slot = (profileId: string) => (spec.account ? ACCOUNT_ID : profileId);
+  const ids = () => (spec.account ? [""] : readLocalRoster().map((p) => p.id));
+
+  const readStored = (prefix: string, profileId: string) => {
+    try {
+      const raw = localStorage.getItem(prefix + slot(profileId));
+      const parsed = raw ? (JSON.parse(raw) as unknown) : null;
+      return isSealedVault(parsed) ? parsed : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const contextFor = (profileId: string): string | null => {
+    const account = vaultAccountId();
+    const syncId = spec.account ? ACCOUNT_ID : syncIdFor(profileId);
+    if (!account || !syncId) return null;
+    return spec.context ? spec.context(account, syncId) : `${account}|${syncId}|${spec.section}`;
+  };
+
+  // One at a time per document: a reseal racing an open would seal the stores from before
+  // the merge and queue that.
+  const chains = new Map<string, Promise<void>>();
+  const inOrder = (profileId: string, work: () => Promise<void>): Promise<void> => {
+    const id = slot(profileId);
+    const next = (chains.get(id) ?? Promise.resolve()).then(work, work);
+    chains.set(
+      id,
+      next.catch(() => {}),
+    );
+    return next;
+  };
+
+  const refresh = (profileId: string) =>
+    inOrder(profileId, async () => {
+      const key = await usableVaultKey();
+      const context = contextFor(profileId);
+      if (!key || !context) return;
+      // What arrived first: sealing over it would send the server a copy without it.
+      if (readStored(inboxPrefix, profileId)) return;
+      const plain = spec.readPlain(profileId);
+      if (isStructurallyEmpty(plain)) return;
+      const cached = readStored(cachePrefix, profileId);
+      if (cached) {
+        const before = await openVault(key, context, cached);
+        if (before != null && stable(before) === stable(plain)) return;
+      }
+      const sealed = await sealVault(key, context, plain);
+      try {
+        localStorage.setItem(cachePrefix + slot(profileId), JSON.stringify(sealed));
+      } catch {
+        return;
+      }
+      markSectionDirty(spec.section, spec.account ? undefined : profileId);
+    });
+
+  const openInbox = (profileId: string) =>
+    inOrder(profileId, async () => {
+      const waiting = readStored(inboxPrefix, profileId);
+      if (!waiting) return;
+      const key = await usableVaultKey();
+      const context = contextFor(profileId);
+      if (!key || !context) return;
+      const payload = await openVault(key, context, waiting);
+      localStorage.removeItem(inboxPrefix + slot(profileId));
+      // Sealed under a key this account no longer uses: nothing to take from it.
+      if (payload == null) return;
+      spec.applyPlain(profileId, payload);
+      // The server holds this exact document, so it is what the next reseal compares to.
+      try {
+        localStorage.setItem(cachePrefix + slot(profileId), JSON.stringify(waiting));
+      } catch {
+        /* the next reseal sends a fresh one */
+      }
+    }).then(() => refresh(profileId));
+
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const due = new Set<string>();
+  let dueAll = false;
+
+  const schedule = (profileId?: string, delayMs = 1500) => {
+    if (profileId === undefined) dueAll = true;
+    else due.add(profileId);
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      const list = dueAll ? ids() : [...due];
+      dueAll = false;
+      due.clear();
+      for (const id of list) void refresh(id);
+    }, delayMs);
+  };
+
+  const adapter: SectionAdapter = {
+    read: (profileId) => readStored(cachePrefix, profileId),
+    write: (profileId, value) => {
+      if (!isSealedVault(value)) return true;
+      try {
+        localStorage.setItem(inboxPrefix + slot(profileId), JSON.stringify(value));
+      } catch {
+        // Not kept, so not applied: withhold the revision and let the next pull retry.
+        return false;
+      }
+      void openInbox(profileId);
+      return true;
+    },
+  };
+
+  const handle: SealedSection = { adapter, schedule, refresh, openInbox };
+  all.push({ spec, handle });
+  return handle;
+}
+
+/** Opens what is waiting and reseals, for every sealed section. */
+export function settleSealedSections(): void {
+  for (const { spec, handle } of all) {
+    const ids = spec.account ? [""] : readLocalRoster().map((p) => p.id);
+    for (const id of ids) void handle.openInbox(id);
+    handle.schedule();
+  }
+}
+
+/**
+ * Everything that can make a waiting document openable or a seal stale without a store
+ * changing: the key arriving, the Harbor sign-in changing, a pull bringing profiles and
+ * the syncIds the seals are bound to. Returns a stop.
+ */
+export function startSealedTriggers(): () => void {
+  let lastPullAt = getSyncStatus().lastPullAt;
+  const offStatus = subscribeSyncStatus(() => {
+    const at = getSyncStatus().lastPullAt;
+    if (at === lastPullAt) return;
+    lastPullAt = at;
+    settleSealedSections();
+  });
+  const offKey = onVaultKeyChanged(settleSealedSections);
+  const offAuthor = subscribeAuthor(settleSealedSections);
+  settleSealedSections();
+  return () => {
+    offStatus();
+    offKey();
+    offAuthor();
+  };
+}

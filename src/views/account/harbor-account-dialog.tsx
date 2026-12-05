@@ -8,6 +8,7 @@ import { X } from "@/views/settings/icons";
 import { AccountAuthForm } from "./account-auth-form";
 import { FieldLook } from "./fields";
 import { RecoveryCodePanel } from "./recovery-code-panel";
+import { VaultKeyPanel } from "./vault-key-panel";
 
 const FOCUSABLE =
   'button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -69,6 +70,8 @@ export function HarborAccountDialog({
   callbacks.current = { onClose, onReturn };
   const [recoveryCode, setRecoveryCode] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // After a sign-in: the step that brings the account's key to this device, when it needs it.
+  const [keyStep, setKeyStep] = useState(false);
   const [leaving, setLeaving] = useState<Leaving | null>(null);
   // Decided once: a panel that grew out of the menu also goes back into it.
   const [morph] = useState(
@@ -82,7 +85,7 @@ export function HarborAccountDialog({
   const leave = (kind: Leaving) => setLeaving((now) => now ?? kind);
   // Nothing dismisses the panel while a request is out, or while the one-time code shows.
   const dismiss = () => {
-    if (!busy && !recoveryCode) leave("cancel");
+    if (!busy && !recoveryCode) leave(keyStep ? "done" : "cancel");
   };
   useEscape(dismiss, !leaving, dialogRef);
 
@@ -230,7 +233,7 @@ export function HarborAccountDialog({
       document.removeEventListener("focusin", onFocus);
       document.removeEventListener("keydown", onKey, true);
     };
-  }, [recoveryCode]);
+  }, [recoveryCode, keyStep]);
 
   const closeButton = (
     <button
@@ -303,13 +306,15 @@ export function HarborAccountDialog({
                     headingId={headingId}
                     onDone={() => leave("done")}
                   />
+                ) : keyStep ? (
+                  <VaultKeyPanel headingId={headingId} onDone={() => leave("done")} />
                 ) : (
                   <AccountAuthForm
                     embedded
                     initialMode="signin"
                     headingId={headingId}
                     trailing={closeButton}
-                    onSignIn={() => leave("done")}
+                    onSignIn={() => setKeyStep(true)}
                     onRecovery={setRecoveryCode}
                     onBusyChange={setBusy}
                   />
