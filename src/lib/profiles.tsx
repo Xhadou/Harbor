@@ -21,6 +21,8 @@ import { deleteProfileBgImage } from "./theme-storage";
 import { configureRosterStore } from "./profile-sync/roster-store";
 import { noteProfileDeleted } from "./profile-sync/roster-section";
 import { refuseProfileSelect } from "./profile-sync/profile-lock";
+import { subscribeSecretsReady } from "./secret-store";
+import { SHARED_LOGIN_REPAIRED_KEY, planSharedLoginRepair, stremioAccountOf } from "./shared-login";
 import type { LocalProfileLike } from "./profile-sync/types";
 import type { NuvioProfile } from "./nuvio/nuvio-types";
 import { loadNuvioState } from "./nuvio/nuvio-client";
@@ -166,8 +168,8 @@ function purgeProfileStorage(id: string): void {
 }
 
 /**
- * The wire carries no secrets and no shareStremioWith, so those come off the profile
- * being replaced rather than being dropped. A parentPinHash lost here would silently
+ * The wire carries no secrets, and no shareStremioWith on docs from older builds, so those
+ * come off the profile being replaced rather than being dropped. A parentPinHash lost here would silently
  * unlock a kid profile on the device that adopted the roster.
  */
 function adoptProfile(
@@ -1090,6 +1092,54 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
     return () => configureRosterStore(null);
   }, []);
 
+  // Keeps every profile that is on the primary's Stremio account on the primary's login.
+  // Runs again when a login arrives or the roster changes, because another device can
+  // still hand over a profile that was unlinked there.
+  const secretsReadyRef = useRef(false);
+  const repairSharedLogins = useCallback(() => {
+    if (isNuvioProviderActive()) return;
+    let firstPass = false;
+    try {
+      firstPass = secretsReadyRef.current && !localStorage.getItem(SHARED_LOGIN_REPAIRED_KEY);
+    } catch {
+      return;
+    }
+    const plan = planSharedLoginRepair(
+      profilesRef.current,
+      (id) => stremioAccountOf(localStorage.getItem(`harbor.auth.${id}`)),
+      firstPass,
+    );
+    if (firstPass) localStorage.setItem(SHARED_LOGIN_REPAIRED_KEY, "1");
+    for (const id of plan.dropSessions) localStorage.removeItem(`harbor.auth.${id}`);
+    if (Object.keys(plan.link).length > 0) {
+      setState((s) => ({
+        ...s,
+        profiles: s.profiles.map((p) =>
+          plan.link[p.id] ? { ...p, shareStremioWith: plan.link[p.id] } : p,
+        ),
+      }));
+    }
+    if (plan.dropSessions.length > 0) {
+      window.dispatchEvent(new CustomEvent("harbor:stremio-session-changed"));
+    }
+  }, []);
+
+  useEffect(() => {
+    const offSecrets = subscribeSecretsReady(() => {
+      secretsReadyRef.current = true;
+      repairSharedLogins();
+    });
+    window.addEventListener("harbor:stremio-session-adopted", repairSharedLogins);
+    return () => {
+      offSecrets();
+      window.removeEventListener("harbor:stremio-session-adopted", repairSharedLogins);
+    };
+  }, [repairSharedLogins]);
+
+  useEffect(() => {
+    repairSharedLogins();
+  }, [state.profiles, repairSharedLogins]);
+
   const setPrimary = useCallback<ProfilesValue["setPrimary"]>((id) => {
     if (isNuvioProviderActive() || id.startsWith("nuvio-")) {
       const match = id.match(/\d+/);
@@ -1266,11 +1316,7 @@ export function hidesSharedCw(
   active: Profile | null,
   profiles: Profile[],
 ): boolean {
-  return cwIsPrivate(
-    settings,
-    anyProfileSharesStremioWith(active, profiles),
-    !!active?.isPrimary,
-  );
+  return cwIsPrivate(settings, anyProfileSharesStremioWith(active, profiles), !!active?.isPrimary);
 }
 
 export function anyProfileSharesStremioWith(active: Profile | null, profiles: Profile[]): boolean {

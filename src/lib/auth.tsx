@@ -189,7 +189,7 @@ export function clearPrimaryStremioSession(): void {
 const Ctx = createContext<AuthValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const { profiles, activeProfile, updateProfile } = useProfiles();
+  const { profiles, activeProfile } = useProfiles();
   const sourceId = stremioSourceProfileId(activeProfile, profiles);
 
   const [session, setSession] = useState<Session | null>(() =>
@@ -230,23 +230,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("harbor:stremio-session-adopted", onAdopted);
   }, [sourceId]);
 
+  // A profile on a shared login signs in for the login's owner and stays linked to it:
+  // unlinking here would end the per-profile separation on every device.
   const commitSession = useCallback(
     (fresh: Session) => {
-      const prevSession = activeProfile ? readProfileSession(activeProfile.id) : null;
-      if (prevSession?.user?._id && prevSession.user._id !== fresh.user._id) {
-        purgeStremioAccountData(activeProfile?.id ?? "default");
-      }
       if (!activeProfile) {
         setSession(fresh);
         return;
       }
-      if (activeProfile.shareStremioWith) {
-        updateProfile(activeProfile.id, { shareStremioWith: null });
+      const targetId = sourceId ?? activeProfile.id;
+      const prevSession = readProfileSession(targetId);
+      if (prevSession?.user?._id && prevSession.user._id !== fresh.user._id) {
+        purgeStremioAccountData(targetId);
+        if (targetId !== activeProfile.id) purgeStremioAccountData(activeProfile.id);
       }
-      writeProfileSession(activeProfile.id, fresh);
+      writeProfileSession(targetId, fresh);
       setSession(fresh);
     },
-    [activeProfile, updateProfile],
+    [activeProfile, sourceId],
   );
 
   const signIn = useCallback(
@@ -279,14 +280,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(null);
       return;
     }
-    if (activeProfile.shareStremioWith) {
-      updateProfile(activeProfile.id, { shareStremioWith: null });
-    } else {
-      writeProfileSession(activeProfile.id, null);
-    }
+    // The login is one for every profile that shares it; using a different account for
+    // one profile is a choice made in the profile editor, not a side effect of this.
+    writeProfileSession(sourceId ?? activeProfile.id, null);
     purgeStremioAccountData(pid);
     setSession(null);
-  }, [activeProfile, updateProfile]);
+  }, [activeProfile, sourceId]);
 
   const value = useMemo<AuthValue>(
     () => ({
