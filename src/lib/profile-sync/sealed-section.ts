@@ -201,6 +201,10 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
     read: (profileId) => readStored(cachePrefix, profileId),
     write: (profileId, value) => {
       if (!isSealedVault(value)) return true;
+      // Every pull hands over the whole account again. The document this device sealed or
+      // last opened needs no second opening.
+      const known = readStored(cachePrefix, profileId);
+      if (known && known.iv === value.iv && known.ct === value.ct) return true;
       try {
         localStorage.setItem(inboxPrefix + slot(profileId), JSON.stringify(value));
       } catch {
