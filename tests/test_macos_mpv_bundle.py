@@ -102,6 +102,9 @@ class MacMpvBundleTests(unittest.TestCase):
             return ""
         if command == "codesign":
             return ""
+        if command == "swiftc":
+            write_binary(values[values.index("-o") + 1])
+            return ""
         if Path(command).name == "mpv" and values == ["--no-config", "--version"]:
             if self.launch_failure:
                 raise subprocess.CalledProcessError(1, args)
@@ -130,7 +133,8 @@ class MacMpvBundleTests(unittest.TestCase):
         before = self.mpv.read_bytes()
         staged = self.prepare()
         self.assertEqual({path.name for path in self.frameworks.iterdir()},
-                         {"libmpv.2.dylib", "libcli-only.dylib", "libnested.dylib", "link"})
+                         {"libmpv.2.dylib", "libcli-only.dylib", "libnested.dylib", "link",
+                          "HarborDockTile.docktileplugin"})
         shim = self.frameworks / "link" / "libmpv.dylib"
         self.assertTrue(shim.is_file())
         self.assertEqual(shim.read_bytes(), (self.frameworks / "libmpv.2.dylib").read_bytes())
@@ -141,7 +145,13 @@ class MacMpvBundleTests(unittest.TestCase):
         config = json.loads(self.config.read_text())
         self.assertEqual(config["bundle"]["externalBin"],
                          ["binaries/yt-dlp", "binaries/ffmpeg", "binaries/ffprobe"])
-        self.assertEqual(config["bundle"]["macOS"]["files"], {"Helpers/mpv": str(staged.resolve())})
+        plugin = self.frameworks / "HarborDockTile.docktileplugin"
+        self.assertEqual(config["bundle"]["macOS"]["files"], {
+            "Helpers/mpv": str(staged.resolve()),
+            "PlugIns/HarborDockTile.docktileplugin": str(plugin),
+        })
+        self.assertTrue((plugin / "Contents/MacOS/HarborDockTile").is_file())
+        self.assertTrue((plugin / "Contents/Info.plist").is_file())
         self.assertEqual(config["bundle"]["macOS"]["minimumSystemVersion"], "14.0")
         self.assertEqual({Path(path).name for path in config["bundle"]["macOS"]["frameworks"]},
                          {"libmpv.2.dylib", "libcli-only.dylib", "libnested.dylib"})

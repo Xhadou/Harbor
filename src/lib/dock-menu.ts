@@ -11,6 +11,24 @@ export type DockRecent = { id: string; title: string; subtitle?: string };
 
 type CardEntry = { title: string; subtitle?: string; play?: () => Promise<void> };
 
+export type QuitMenuLabels = { recentTitle: string; search: string; settings: string };
+
+export type QuitMenu = QuitMenuLabels & { profileId: string; recent: DockRecent[] };
+
+/**
+ * Builds what the Dock menu shows while Harbor is quit (DockTilePlugin.swift reads it).
+ * A profile with a PIN leaves no titles on disk. Home is not rebuilt on a profile
+ * switch and can still hold the previous profile's list, so once a PIN profile has
+ * been active, no titles are kept until Harbor restarts.
+ */
+export function createQuitMenu() {
+  let pinSeen = false;
+  return ({ hasPin, recent, ...rest }: QuitMenu & { hasPin: boolean }): QuitMenu => {
+    pinSeen ||= hasPin;
+    return { ...rest, recent: pinSeen ? [] : recent };
+  };
+}
+
 /** How many titles the Dock menu lists. */
 export const DOCK_RECENT_LIMIT = 5;
 
@@ -80,4 +98,22 @@ export async function playFromDock(
   if (!play) return false;
   await play();
   return true;
+}
+
+/** A choice made while Harbor was quit, as the Dock tile plug-in wrote it. */
+export type DockChoice = { action: string; id?: string; profileId?: string };
+
+/**
+ * What a launch from the quit menu does. A title opens its own profile, skipping the
+ * picker, only while that profile still has no PIN; Search and Settings wait for the
+ * user to pick. Null drops the choice.
+ */
+export function planDockLaunch(
+  { action, id, profileId }: DockChoice,
+  profiles: ReadonlyArray<{ id: string; passwordHash: string | null }>,
+): { selectProfileId: string | null; action: { action: string; id?: string } } | null {
+  if (action !== "resume") return { selectProfileId: null, action: { action } };
+  const profile = profiles.find((p) => p.id === profileId);
+  if (!id || !profile || profile.passwordHash) return null;
+  return { selectProfileId: profile.id, action: { action, id } };
 }

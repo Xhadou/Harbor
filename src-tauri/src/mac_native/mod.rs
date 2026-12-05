@@ -5,6 +5,7 @@
 //! C ABI, and Swift reports user actions through one callback that this module
 //! re-emits to the web app as `mac-native://<kind>` events.
 
+mod dock_file;
 pub mod menu;
 pub mod window_close;
 
@@ -12,7 +13,7 @@ use std::ffi::{c_char, c_void, CStr, CString};
 use std::sync::OnceLock;
 
 use serde_json::Value;
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Manager};
 
 const ABI_VERSION: i32 = 2;
 const EVENT_PREFIX: &str = "mac-native://";
@@ -109,6 +110,21 @@ pub fn mac_native_search_set(app: AppHandle, payload: String) -> Result<(), Stri
 #[tauri::command]
 pub fn mac_native_dock_set(app: AppHandle, payload: String) -> Result<(), String> {
     push(&app, payload, harbor_native_dock_set)
+}
+
+#[tauri::command]
+pub fn mac_native_dock_save(app: AppHandle, payload: String) -> Result<(), String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    dock_file::save_menu(&dir, &payload).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn mac_native_dock_take(app: AppHandle) -> Option<Value> {
+    let dir = app.path().app_data_dir().ok()?;
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .ok()?;
+    dock_file::take_choice(&dir, u64::try_from(now.as_millis()).ok()?)
 }
 
 #[cfg(test)]
