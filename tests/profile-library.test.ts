@@ -55,17 +55,14 @@ function household(opts: { separate?: boolean; active?: string } = {}) {
     "harbor.settings.shared",
     JSON.stringify({ libraryPerProfile: opts.separate ?? true, _libraryPerProfileV1: true }),
   );
-  const dirty: string[] = [];
+  // The sealed library section reseals from these notices; each is one profile's change.
+  const notices = { count: 0 };
   const cw = load<CwProfile>("../src/lib/cw-profile.ts", {}, storage);
   const lib = load<Library>(
     "../src/lib/profile-library.ts",
     {
       react: { useSyncExternalStore: () => 0 },
       "@/lib/cw-profile": cw,
-      "@/lib/profile-sync/scheduler": {
-        markSectionDirty: (section: string, profileId: string) =>
-          dirty.push(`${section}:${profileId}`),
-      },
       "@/lib/storage-recovery": {
         setItemWithRecovery: (k: string, v: string) => {
           storage.setItem(k, v);
@@ -81,7 +78,8 @@ function household(opts: { separate?: boolean; active?: string } = {}) {
     const roster = JSON.parse(storage.getItem("harbor.profiles.v1")!);
     storage.setItem("harbor.profiles.v1", JSON.stringify({ ...roster, activeId: id }));
   };
-  return { storage, cw, lib, cloud, dirty, become };
+  lib.subscribeLibOwners(() => void (notices.count += 1));
+  return { storage, cw, lib, cloud, notices, become };
 }
 
 test("with separation off every profile sees the whole shared library", () => {
@@ -104,7 +102,7 @@ test("a title one profile adds shows only for that profile", () => {
   const h = household({ active: "kid" });
   h.lib.recordLibraryOwnership(["tt2"], true);
   assert.equal(h.lib.ownsLibraryItem(["tt2"]), true);
-  assert.deepEqual(h.dirty, ["library:kid"]);
+  assert.equal(h.notices.count, 1);
   h.become("mum");
   assert.equal(h.lib.ownsLibraryItem(["tt2"]), false);
   h.become("dad");
@@ -118,7 +116,7 @@ test("adding a title the primary already has in the cloud keeps it for the prima
   assert.equal(h.lib.ownsLibraryItem(["tt3"]), true);
   h.become("mum");
   assert.equal(h.lib.ownsLibraryItem(["tt3"]), true);
-  assert.deepEqual(h.dirty.sort(), ["library:kid", "library:mum"]);
+  assert.equal(h.notices.count, 2, "the primary's pin and the kid's own record");
 });
 
 test("removing a shared title hides it here and leaves the cloud copy to the other profile", () => {

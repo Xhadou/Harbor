@@ -5,7 +5,14 @@ import { markSectionDirty } from "./scheduler";
 import { isStructurallyEmpty } from "./sections";
 import { getSyncStatus, subscribeSyncStatus } from "./status";
 import type { SectionAdapter, SectionKey } from "./types";
-import { isSealedVault, onVaultKeyChanged, openVault, sealVault } from "./vault-crypto";
+import {
+  fromBase64,
+  isSealedVault,
+  onVaultKeyChanged,
+  openVault,
+  sealVault,
+  toBase64,
+} from "./vault-crypto";
 import { usableVaultKey, vaultAccountId } from "./vault-keys";
 
 /**
@@ -28,6 +35,8 @@ export type SealedSpec = {
   readPlain: (profileId: string) => unknown;
   /** Merges what another device sealed into this device's stores. */
   applyPlain: (profileId: string, payload: unknown) => void;
+  /** Gzip before sealing, for the stores that grow (watched marks run to thousands of keys). */
+  compress?: boolean;
   /** Storage key prefix of the last seal; set only to keep one an older build wrote. */
   cachePrefix?: string;
   /** What the seal is bound to; set only to keep opening what an older build sealed. */
@@ -55,6 +64,33 @@ function stable(value: unknown): string {
     }
     return sorted;
   });
+}
+
+type Packed = { z: string };
+
+function isPacked(value: unknown): value is Packed {
+  return !!value && typeof value === "object" && typeof (value as Packed).z === "string";
+}
+
+/** Falls back to the payload as it is where the platform has no CompressionStream. */
+async function pack(payload: unknown): Promise<unknown> {
+  if (typeof CompressionStream === "undefined") return payload;
+  const stream = new Blob([JSON.stringify(payload)])
+    .stream()
+    .pipeThrough(new CompressionStream("gzip"));
+  return { z: toBase64(new Uint8Array(await new Response(stream).arrayBuffer())) } as Packed;
+}
+
+async function unpack(payload: unknown): Promise<unknown> {
+  if (!isPacked(payload)) return payload;
+  try {
+    const stream = new Blob([fromBase64(payload.z)])
+      .stream()
+      .pipeThrough(new DecompressionStream("gzip"));
+    return JSON.parse(await new Response(stream).text()) as unknown;
+  } catch {
+    return null;
+  }
 }
 
 export function sealedCachePrefix(section: SectionKey): string {
@@ -112,10 +148,10 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
       if (isStructurallyEmpty(plain)) return;
       const cached = readStored(cachePrefix, profileId);
       if (cached) {
-        const before = await openVault(key, context, cached);
+        const before = await unpack(await openVault(key, context, cached));
         if (before != null && stable(before) === stable(plain)) return;
       }
-      const sealed = await sealVault(key, context, plain);
+      const sealed = await sealVault(key, context, spec.compress ? await pack(plain) : plain);
       try {
         localStorage.setItem(cachePrefix + slot(profileId), JSON.stringify(sealed));
       } catch {
@@ -131,7 +167,7 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
       const key = await usableVaultKey();
       const context = contextFor(profileId);
       if (!key || !context) return;
-      const payload = await openVault(key, context, waiting);
+      const payload = await unpack(await openVault(key, context, waiting));
       localStorage.removeItem(inboxPrefix + slot(profileId));
       // Sealed under a key this account no longer uses: nothing to take from it.
       if (payload == null) return;

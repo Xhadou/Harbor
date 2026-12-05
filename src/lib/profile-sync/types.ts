@@ -18,6 +18,11 @@ export const PROFILE_SECTIONS = [
   "playerlayout",
   "library",
   "vault",
+  // Sealed like the vault: what a profile has in its library, is part-way through, and
+  // has watched. See layout-sync/private-sections.ts.
+  "sealed.library",
+  "sealed.watching",
+  "sealed.watched",
 ] as const;
 
 export const ACCOUNT_SECTIONS = [
@@ -26,6 +31,7 @@ export const ACCOUNT_SECTIONS = [
   "vaultkeys",
   "vaultlink",
   "devices",
+  "sealed.watchedby",
 ] as const;
 
 export type ProfileSectionKey = (typeof PROFILE_SECTIONS)[number];

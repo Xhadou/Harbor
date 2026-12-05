@@ -1,0 +1,308 @@
+// Concrete modules, never the @/lib/profile-sync barrel (see sections.ts).
+// The Continue Watching and watched stores are NOT imported here: they reach the settings
+// module, which imports this layer's sections, and that would close a cycle. They are told
+// by window event that storage changed, and private-triggers.ts watches them for changes.
+import {
+  LIB_OWNER_MAX,
+  mergeLibOwners,
+  normalizeLibOwners,
+  readLibOwners,
+  replaceLibOwners,
+} from "@/lib/profile-library";
+import { localIdFor, syncIdFor } from "@/lib/profile-sync/id-map";
+import {
+  capKeyedDoc,
+  mergeKeyed,
+  normalizeKeyedDoc,
+  normalizeShadow,
+  trackStore,
+  type KeyedDoc,
+  type Shadow,
+  type Stamp,
+} from "@/lib/profile-sync/keyed-merge";
+import { readLocalRoster } from "@/lib/profile-sync/roster-store";
+import { markSectionCleared } from "@/lib/profile-sync/scheduler";
+import { makeSealedSection } from "@/lib/profile-sync/sealed-section";
+import { isStructurallyEmpty } from "@/lib/profile-sync/sections";
+import type { SectionAdapter, SectionKey } from "@/lib/profile-sync/types";
+import { usableVaultKey } from "@/lib/profile-sync/vault-keys";
+import {
+  mergeWatchedBy,
+  normalizeWatchedBy,
+  type WatchedByMap,
+} from "@/lib/profile-sync/watched-by-merge";
+import { setItemWithRecovery } from "@/lib/storage-recovery";
+import { readWatchedByMap, replaceWatchedByMap } from "@/lib/watched-by";
+
+/**
+ * What makes a profile's page its own, for profiles that share one Stremio login: which
+ * titles it put in the library, what it is part-way through, what it has watched. Stremio
+ * has one library per account, so none of this can live there; it travels over the Harbor
+ * sign-in instead, sealed with the account's vault key, because it is a household's viewing
+ * history and the sync server is not the user's.
+ *
+ * Each store is merged per key with removals carried (keyed-merge.ts): two devices of one
+ * profile both add, and neither's copy is ever replaced whole.
+ */
+type Store = {
+  name: string;
+  /** A set stores keys only; a map stores a value per key. */
+  kind: "set" | "map";
+  read: (profileId: string) => Record<string, unknown>;
+  write: (profileId: string, next: Record<string, unknown>) => boolean;
+  /** The entry's own time, where entries carry one. */
+  stamp?: Stamp;
+  /** How many of the newest entries travel. */
+  cap: number;
+};
+
+const SHADOW_PREFIX = "harbor.sync.shadow.";
+
+function rawStore(
+  name: string,
+  prefix: string,
+  kind: Store["kind"],
+  cap: number,
+  stamp?: Stamp,
+): Store {
+  return {
+    name,
+    kind,
+    cap,
+    stamp,
+    read: (profileId) => {
+      try {
+        const raw = JSON.parse(localStorage.getItem(prefix + profileId) ?? "null") as unknown;
+        if (kind === "set") {
+          const out: Record<string, unknown> = {};
+          if (Array.isArray(raw))
+            for (const k of raw) if (typeof k === "string" && k) out[k] = true;
+          return out;
+        }
+        return raw && typeof raw === "object" && !Array.isArray(raw)
+          ? { ...(raw as Record<string, unknown>) }
+          : {};
+      } catch {
+        return {};
+      }
+    },
+    write: (profileId, next) =>
+      setItemWithRecovery(
+        prefix + profileId,
+        JSON.stringify(kind === "set" ? Object.keys(next) : next),
+      ),
+  };
+}
+
+const timeOf: Stamp = (v) => {
+  if (typeof v === "number") return v;
+  const t = (v as { t?: unknown } | null)?.t;
+  return typeof t === "number" ? t : undefined;
+};
+
+const LIBRARY: Store[] = [
+  {
+    name: "owners",
+    kind: "map",
+    cap: LIB_OWNER_MAX,
+    stamp: timeOf,
+    read: (profileId) => ({ ...readLibOwners(profileId) }),
+    write: (profileId, next) => replaceLibOwners(profileId, normalizeLibOwners(next)),
+  },
+];
+
+const WATCHING: Store[] = [
+  rawStore("cw", "harbor.localcw.private.v1.", "map", 60, timeOf),
+  rawStore("resume", "harbor.resume.private.v1.", "map", 500, timeOf),
+  rawStore("dismissed", "harbor.cw.dismissed.private.v1.", "map", 300, timeOf),
+];
+
+const WATCHED: Store[] = [
+  rawStore("flags", "harbor.watchedFlag.v1.", "set", 1500),
+  rawStore("movies", "harbor.moviewatched.v1.", "set", 1500),
+  rawStore("episodes", "harbor.manualwatched.v1.", "set", 3000),
+  rawStore("unwatched", "harbor.manualunwatched.v1.", "set", 500),
+  rawStore("meta", "harbor.manualwatched.meta.v1.", "map", 300),
+  rawStore("watchedAt", "harbor.manualwatched.at.v1.", "map", 3000, timeOf),
+  rawStore("unwatchedAt", "harbor.manualunwatched.at.v1.", "map", 500, timeOf),
+];
+
+function readShadow(store: Store, profileId: string): Shadow {
+  try {
+    return normalizeShadow(
+      JSON.parse(localStorage.getItem(`${SHADOW_PREFIX}${store.name}.${profileId}`) ?? "null"),
+    );
+  } catch {
+    return normalizeShadow(null);
+  }
+}
+
+function writeShadow(store: Store, profileId: string, before: Shadow, next: Shadow): void {
+  const encoded = JSON.stringify(next);
+  if (encoded === JSON.stringify(before)) return;
+  setItemWithRecovery(`${SHADOW_PREFIX}${store.name}.${profileId}`, encoded);
+}
+
+export function buildPrivatePayload(stores: Store[], profileId: string): Record<string, KeyedDoc> {
+  const out: Record<string, KeyedDoc> = {};
+  const now = Date.now();
+  for (const store of stores) {
+    const shadow = readShadow(store, profileId);
+    const tracked = trackStore(
+      store.read(profileId),
+      shadow,
+      now,
+      store.stamp,
+      store.kind === "map",
+    );
+    writeShadow(store, profileId, shadow, tracked.shadow);
+    const doc = capKeyedDoc(tracked.doc, store.cap);
+    if (!isStructurallyEmpty(doc)) out[store.name] = doc;
+  }
+  return out;
+}
+
+/** True when something on this device changed. */
+export function applyPrivatePayload(stores: Store[], profileId: string, payload: unknown): boolean {
+  if (!payload || typeof payload !== "object") return false;
+  const now = Date.now();
+  let touched = false;
+  for (const store of stores) {
+    const incoming = normalizeKeyedDoc((payload as Record<string, unknown>)[store.name]);
+    // A map entry that arrives without its value has nothing to store.
+    if (store.kind === "map") {
+      for (const [key, entry] of Object.entries(incoming.items)) {
+        if (entry.v == null) delete incoming.items[key];
+      }
+    }
+    if (isStructurallyEmpty(incoming)) continue;
+    const shadow = readShadow(store, profileId);
+    const merged = mergeKeyed(store.read(profileId), shadow, incoming, now, store.stamp);
+    if (merged.changed && !store.write(profileId, merged.next)) continue;
+    writeShadow(store, profileId, shadow, merged.shadow);
+    touched = touched || merged.changed;
+  }
+  return touched;
+}
+
+function isPrimary(profileId: string): boolean {
+  return readLocalRoster().find((p) => p.id === profileId)?.isPrimary === true;
+}
+
+/** Another device's Continue Watching was merged into storage; the stores re-read it. */
+export const PRIVATE_WATCHING_SYNCED = "harbor:profile-watching-synced";
+
+function emitWindow(name: string): void {
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(name));
+}
+
+const library = makeSealedSection({
+  section: "sealed.library",
+  compress: true,
+  readPlain: (profileId) => buildPrivatePayload(LIBRARY, profileId),
+  applyPlain: (profileId, payload) => {
+    applyPrivatePayload(LIBRARY, profileId, payload);
+  },
+});
+
+const watching = makeSealedSection({
+  section: "sealed.watching",
+  compress: true,
+  readPlain: (profileId) => buildPrivatePayload(WATCHING, profileId),
+  applyPlain: (profileId, payload) => {
+    if (!applyPrivatePayload(WATCHING, profileId, payload)) return;
+    emitWindow(PRIVATE_WATCHING_SYNCED);
+    emitWindow("harbor:continue-watching-updated");
+  },
+});
+
+/**
+ * The primary's watched marks are the Stremio account's own and are reconciled with the
+ * Stremio cloud; sending them this way as well would let one path undo the other.
+ */
+const watched = makeSealedSection({
+  section: "sealed.watched",
+  compress: true,
+  readPlain: (profileId) => (isPrimary(profileId) ? null : buildPrivatePayload(WATCHED, profileId)),
+  applyPlain: (profileId, payload) => {
+    if (isPrimary(profileId)) return;
+    if (applyPrivatePayload(WATCHED, profileId, payload)) emitWindow("harbor:watched-changed");
+  },
+});
+
+/** Who watched what. Profile ids differ per device, so they cross as syncIds. */
+const watchedBy = makeSealedSection({
+  section: "sealed.watchedby",
+  account: true,
+  compress: true,
+  readPlain: () => {
+    const out: WatchedByMap = {};
+    for (const [mediaId, entry] of Object.entries(readWatchedByMap())) {
+      const syncId = syncIdFor(entry.p);
+      if (syncId) out[mediaId] = { p: syncId, t: entry.t };
+    }
+    return out;
+  },
+  applyPlain: (_profileId, payload) => {
+    const incoming: WatchedByMap = {};
+    for (const [mediaId, entry] of Object.entries(normalizeWatchedBy(payload))) {
+      const localId = localIdFor(entry.p);
+      if (localId) incoming[mediaId] = { p: localId, t: entry.t };
+    }
+    const before = readWatchedByMap();
+    const merged = mergeWatchedBy(before, incoming);
+    if (JSON.stringify(merged) !== JSON.stringify(before)) replaceWatchedByMap(merged);
+  },
+});
+
+/**
+ * The same data as it travelled before it was sealed. Nothing is sent this way any more;
+ * what another device or an older build left there is taken in once, and then removed from
+ * the server by a device that can keep it sealed instead.
+ */
+function retirePlain(section: SectionKey, profileId?: string): void {
+  void usableVaultKey().then((key) => {
+    if (key) markSectionCleared(section, profileId);
+  });
+}
+
+const plainLibrarySection: SectionAdapter = {
+  read: () => null,
+  write: (profileId, value) => {
+    const incoming = normalizeLibOwners(value);
+    if (Object.keys(incoming).length === 0) return true;
+    replaceLibOwners(profileId, mergeLibOwners(readLibOwners(profileId), incoming));
+    library.schedule(profileId);
+    retirePlain("library", profileId);
+    return true;
+  },
+};
+
+const plainWatchedBySection: SectionAdapter = {
+  read: () => null,
+  write: (_profileId, value) => {
+    const incoming = normalizeWatchedBy(value);
+    if (Object.keys(incoming).length === 0) return true;
+    replaceWatchedByMap(mergeWatchedBy(readWatchedByMap(), incoming));
+    watchedBy.schedule();
+    retirePlain("watchedby");
+    return true;
+  },
+};
+
+export const privateSections: Record<string, SectionAdapter> = {
+  "sealed.library": library.adapter,
+  "sealed.watching": watching.adapter,
+  "sealed.watched": watched.adapter,
+  "sealed.watchedby": watchedBy.adapter,
+  library: plainLibrarySection,
+  watchedby: plainWatchedBySection,
+};
+
+/** Reseal after a store changed; see private-triggers.ts. `profileId` omitted: every profile. */
+export const privateSchedulers = {
+  library: library.schedule,
+  watching: watching.schedule,
+  watched: watched.schedule,
+  watchedBy: watchedBy.schedule,
+};
