@@ -34,6 +34,7 @@ async function fixture(
   fromMenu = false,
   deferred = false,
   configureDom?: (dom: JSDOM) => void,
+  needsKey = false,
 ) {
   const dom = new JSDOM("<button id='opener'>Account</button><div id='root'></div>", {
     url: "https://fixture.invalid",
@@ -137,6 +138,16 @@ async function fixture(
   add("./account-value-props", "views/account/account-value-props.tsx");
   add("./account-auth-form", "views/account/account-auth-form.tsx");
   add("./recovery-code-panel", "views/account/recovery-code-panel.tsx");
+  // The step after a sign-in. The real one asks the sync layer whether this device has the
+  // account's key; here it either has nothing to ask or stays up asking.
+  dependencies["./vault-key-panel"] = {
+    VaultKeyPanel: ({ onDone }: { onDone: () => void }) => {
+      React.useEffect(() => {
+        if (!needsKey) onDone();
+      }, []);
+      return needsKey ? React.createElement("button", { onClick: onDone }, "Not now") : null;
+    },
+  };
   const { HarborAccountDialog } = load("views/account/harbor-account-dialog.tsx", dependencies);
   const { createRoot } = await import("react-dom/client");
   const root = createRoot(document.getElementById("root")!);
@@ -227,6 +238,24 @@ test("Harbor dialog defaults to sign in, labels the dialog and closes after real
     assert.equal(f.closes(), 1);
     assert.equal(document.querySelector("[role='dialog']"), null);
     assert.equal(document.activeElement, f.opener);
+  } finally {
+    await f.close();
+  }
+});
+
+test("a device without the account's key is asked for it before the dialog closes", async () => {
+  const f = await fixture(false, false, false, undefined, true);
+  try {
+    await f.input("Username", "captain");
+    await f.input("Password", "password123");
+    await f.click(document.querySelector("button[type='submit']")!);
+    await f.settle();
+    assert.equal(f.auth.currentAuthor()?.username, "captain");
+    assert.equal(f.closes(), 0);
+    assert.equal(document.querySelector("button[type='submit']"), null, "the form is gone");
+    await f.click(f.button("Not now"));
+    await f.settle();
+    assert.equal(f.closes(), 1);
   } finally {
     await f.close();
   }
