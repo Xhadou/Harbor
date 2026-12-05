@@ -155,6 +155,12 @@ function purgeProfileStorage(id: string): void {
   }
   try {
     for (const prefix of PROFILE_KEY_PREFIXES) localStorage.removeItem(`${prefix}${id}`);
+    // What the sync layer keeps per profile (sealed copies, what is waiting to be opened,
+    // merge shadows) all ends in the profile's id.
+    for (let index = localStorage.length - 1; index >= 0; index -= 1) {
+      const key = localStorage.key(index);
+      if (key?.startsWith("harbor.sync.") && key.endsWith(`.${id}`)) localStorage.removeItem(key);
+    }
     localStorage.removeItem(`harbor.games.search-history.v1:${encodeURIComponent(id)}`);
     localStorage.removeItem(`harbor.league.pool:${encodeURIComponent(id)}`);
     const tftPrefix = `harbor.games.tft.teams:${encodeURIComponent(id)}:`;

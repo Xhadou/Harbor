@@ -434,6 +434,11 @@ if (typeof window !== "undefined") {
     cache.clear();
     emit();
   };
+  // Another device's entries were merged into storage by the sync layer.
+  window.addEventListener("harbor:profile-watching-synced", () => {
+    cache.clear();
+    emit();
+  });
   window.addEventListener("harbor:active-profile-changed", onProfileChange);
   window.addEventListener("harbor:profiles-updated", onProfileChange);
   window.addEventListener("harbor:nuvio-profile-changed", onProfileChange);

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import "@/lib/layout-sync/register";
+import { startPrivateTriggers } from "@/lib/layout-sync/private-triggers";
 import { startVaultTriggers } from "@/lib/layout-sync/vault-section";
 import { startSealedTriggers } from "./sealed-section";
 import { startSessionTriggers } from "./session-triggers";
@@ -17,11 +18,13 @@ export function ProfileSyncRunner() {
   useEffect(() => {
     const stop = startProfileSync();
     const stopVault = startVaultTriggers();
+    const stopPrivate = startPrivateTriggers();
     const stopSealed = startSealedTriggers();
     const stopSessions = startSessionTriggers();
     return () => {
       stopSessions();
       stopSealed();
+      stopPrivate();
       stopVault();
       stop();
     };
