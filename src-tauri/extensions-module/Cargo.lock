@@ -38,7 +38,7 @@ dependencies = [
 
 [[package]]
 name = "harbor-extensions-module"
-version = "1.0.20"
+version = "1.0.21"
 dependencies = [
  "dunce",
  "libc",
