@@ -28,7 +28,7 @@ type Step =
   | { kind: "add-device" }
   | { kind: "sent" };
 
-function deviceName(): string {
+export function deviceName(): string {
   const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
   if (/Mac/.test(ua)) return "Mac";
   if (/Windows/.test(ua)) return "Windows PC";
