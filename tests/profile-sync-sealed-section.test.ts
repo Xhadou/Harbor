@@ -34,7 +34,7 @@ const crypto_ = load<Crypto>(
 const KEY = crypto_.newVaultKey();
 
 /** One device: its own storage and stores, the account's key present or not. */
-function device(opts: { hasKey: boolean; store?: Record<string, number> }) {
+function device(opts: { hasKey: boolean; store?: Record<string, number>; compress?: boolean }) {
   const data = new Map<string, string>();
   const storage = {
     getItem: (k: string) => data.get(k) ?? null,
@@ -65,6 +65,7 @@ function device(opts: { hasKey: boolean; store?: Record<string, number> }) {
   );
   const section = mod.makeSealedSection({
     section: "watching" as never,
+    compress: opts.compress,
     readPlain: () => state.store,
     // Per title, the larger number wins.
     applyPlain: (_id, payload) => {
@@ -138,4 +139,22 @@ test("a document sealed for another profile or section is not applied", async ()
   b.section.adapter.write("other", a.section.adapter.read("kid"));
   await b.section.openInbox("other");
   assert.deepEqual(b.state.store, {});
+});
+
+test("a compressed section opens to the same contents and is smaller on the wire", async () => {
+  const store = Object.fromEntries(
+    Array.from({ length: 400 }, (_, i) => [`tt${1000 + i}|1|${i}`, 1]),
+  );
+  const plain = device({ hasKey: true, store });
+  const packed = device({ hasKey: true, store, compress: true });
+  await plain.section.refresh("kid");
+  await packed.section.refresh("kid");
+  const small = JSON.stringify(packed.section.adapter.read("kid")).length;
+  assert.ok(small < JSON.stringify(plain.section.adapter.read("kid")).length / 2);
+
+  const b = device({ hasKey: true, compress: true });
+  b.section.adapter.write("kid", packed.section.adapter.read("kid"));
+  await b.section.openInbox("kid");
+  assert.deepEqual(b.state.store, store);
+  assert.deepEqual(b.state.dirty, [], "an identical store is not sent back");
 });
