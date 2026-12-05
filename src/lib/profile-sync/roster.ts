@@ -61,6 +61,9 @@ export function toWire(
   updatedAt: number,
   syncIdOf: (localId: string) => string | undefined = () => undefined,
 ): WireProfile {
+  // A link whose target has no syncId yet is left out, which receivers read as "keep what
+  // you have". Sending null there would unlink the profile on every device.
+  const share = local.shareStremioWith ? syncIdOf(local.shareStremioWith) : null;
   return {
     syncId,
     name: local.name,
@@ -71,7 +74,7 @@ export function toWire(
     hideContent: local.hideContent ?? null,
     lockedTabs: local.lockedTabs ?? null,
     settingsLinked: local.settingsLinked !== false,
-    shareStremioWith: local.shareStremioWith ? (syncIdOf(local.shareStremioWith) ?? null) : null,
+    ...(share !== undefined && { shareStremioWith: share }),
     createdAt: local.createdAt,
     updatedAt,
     deletedAt: null,

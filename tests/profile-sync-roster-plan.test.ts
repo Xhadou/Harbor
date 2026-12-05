@@ -15,11 +15,7 @@ function loadRoster(): Roster {
     { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } },
   ).outputText;
   const module = { exports: {} };
-  new Function("require", "module", "exports", output)(
-    () => ({}),
-    module,
-    module.exports,
-  );
+  new Function("require", "module", "exports", output)(() => ({}), module, module.exports);
   return module.exports as Roster;
 }
 
@@ -147,4 +143,15 @@ test("a roster written before sharing travelled leaves the local choice alone", 
   });
   if (plan.kind !== "adopt") return assert.fail("expected adopt");
   assert.equal(plan.apply.replaceWith[0].shareStremioWith, undefined);
+});
+
+test("a link to a profile with no syncId yet is left out instead of sent as unlinked", () => {
+  const { buildRosterValue } = loadRoster();
+  const sent = buildRosterValue(
+    [local("mum", { isPrimary: true }), local("kid", { shareStremioWith: "mum" })],
+    { kid: "s-kid" },
+    [],
+  );
+  const kid = sent.profiles.find((p) => p.syncId === "s-kid");
+  assert.ok(kid && !("shareStremioWith" in kid));
 });
