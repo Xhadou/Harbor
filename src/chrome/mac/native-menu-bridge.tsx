@@ -1,16 +1,21 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
 import { reloadAppWindow } from "@/lib/app-reload";
 import { useSearchActions } from "@/lib/search-context";
 import { useTogether } from "@/lib/together/provider";
 import { useView } from "@/lib/view";
 import { CYCLE_SECTION_EVENT } from "@/chrome/tab-hotkeys";
-import { playFromDock } from "@/lib/dock-menu";
+import { planDockLaunch, playFromDock, type DockChoice } from "@/lib/dock-menu";
+import { useProfiles } from "@/lib/profiles";
 import { menuCommand } from "./menu-command";
 import { useDockMenuState } from "./native-dock-state";
-import { onNativeEvent, pushNativeState } from "./native-events";
+import { IS_TAURI, onNativeEvent, pushNativeState } from "./native-events";
 import { settingsSearchTarget } from "./settings-sidebar";
 import { useGatedNavigation, useSidebarToggle } from "./native-navigation";
 import { searchAllowed } from "./native-search-state";
+
+/** A cold start has Home's library still to load before the chosen card exists. */
+const LAUNCH_PLAY_WAIT_MS = 20_000;
 
 /**
  * Carries out the macOS menu bar's Harbor commands, and the Dock icon's menu. They are ignored while
@@ -47,6 +52,33 @@ export function NativeMenuBridge({ playerActive }: { playerActive: boolean }) {
 
   useDockMenuState(playerActive);
 
+  const { profiles, pickerOpen, selectProfile } = useProfiles();
+  const [launch, setLaunch] = useState<{ action: string; id?: string } | null>(null);
+  const runDock = useRef<(choice: { action: string; id?: string }, waitMs?: number) => void>(
+    () => {},
+  );
+  const atLaunch = useRef({ profiles, selectProfile });
+
+  // What was chosen from the Dock menu while Harbor was quit.
+  useEffect(() => {
+    if (!IS_TAURI) return;
+    void invoke<DockChoice | null>("mac_native_dock_take")
+      .then((choice) => {
+        if (!choice) return;
+        const plan = planDockLaunch(choice, atLaunch.current.profiles);
+        if (!plan) return;
+        if (plan.selectProfileId) atLaunch.current.selectProfile(plan.selectProfileId);
+        setLaunch(plan.action);
+      })
+      .catch((e) => console.warn("[harbor] mac_native_dock_take failed", e));
+  }, []);
+
+  useEffect(() => {
+    if (!launch || pickerOpen) return;
+    setLaunch(null);
+    runDock.current(launch, LAUNCH_PLAY_WAIT_MS);
+  }, [launch, pickerOpen]);
+
   useEffect(() => {
     const run = (action: string) => {
       const now = latest.current;
@@ -73,14 +105,16 @@ export function NativeMenuBridge({ playerActive }: { playerActive: boolean }) {
       else if (searchAllowed()) now.setOpen(true);
     };
     const offMenu = onNativeEvent("menu", ({ action }) => run(action));
-    const offDock = onNativeEvent("dock", ({ action, id }) => {
+    const chosen = ({ action, id }: { action: string; id?: string }, waitMs?: number) => {
       if (action === "search") run("find");
       else if (action === "settings") run("settings");
       else if (id && !latest.current.playerActive) {
         latest.current.setOpen(false);
-        void playFromDock(id, () => latest.current.navigate("home")).catch(() => {});
+        void playFromDock(id, () => latest.current.navigate("home"), waitMs).catch(() => {});
       }
-    });
+    };
+    runDock.current = chosen;
+    const offDock = onNativeEvent("dock", (choice) => chosen(choice));
     return () => {
       offMenu();
       offDock();
