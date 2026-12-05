@@ -158,3 +158,17 @@ test("a compressed section opens to the same contents and is smaller on the wire
   assert.deepEqual(b.state.store, store);
   assert.deepEqual(b.state.dirty, [], "an identical store is not sent back");
 });
+
+test("the same document arriving again on the next pull is not opened a second time", async () => {
+  const a = device({ hasKey: true, store: { film: 40 } });
+  await a.section.refresh("kid");
+  const sent = a.section.adapter.read("kid");
+  const b = device({ hasKey: true });
+  b.section.adapter.write("kid", sent);
+  await b.section.openInbox("kid");
+  b.section.adapter.write("kid", sent);
+  assert.equal(
+    [...b.data.keys()].some((k) => k.includes("sealed-in")),
+    false,
+  );
+});
