@@ -2,20 +2,13 @@
 // ProfileSyncRunner, which imports this layer's register module, so going through it
 // would close a cycle whose only protection is evaluation order.
 import { registerSection } from "@/lib/profile-sync/sections";
-import { mergeWatchedBy, normalizeWatchedBy } from "@/lib/profile-sync/watched-by-merge";
 import type { ProfileSectionKey, SectionAdapter } from "@/lib/profile-sync/types";
-import { readWatchedByMap, replaceWatchedByMap } from "@/lib/watched-by";
 import { DEFAULT as DEFAULT_SETTINGS } from "@/lib/settings/defaults";
 import { isPlainSyncedSetting, pickKnownSettings } from "./settings-fields";
 import { vaultSection } from "./vault-section";
 import { vaultKeysSection, vaultLinkSection } from "@/lib/profile-sync/vault-keys";
 import { devicesSection } from "@/lib/profile-sync/sessions";
-import {
-  mergeLibOwners,
-  normalizeLibOwners,
-  readLibOwners,
-  replaceLibOwners,
-} from "@/lib/profile-library";
+import { privateSections } from "./private-sections";
 import type { Settings } from "@/lib/settings";
 import { layoutWired, readSettingsFor, writeSettingsFor } from "./store";
 
@@ -55,30 +48,6 @@ function settingsSection(field: keyof Settings): SectionAdapter {
 }
 
 /**
- * The one section that merges per key instead of replacing whole. Two devices writing
- * different mediaIds never collide, and two writing the same one genuinely do have a
- * later watcher.
- */
-const watchedBySection: SectionAdapter = {
-  read: () => readWatchedByMap(),
-  write: (_profileId, value) => {
-    replaceWatchedByMap(normalizeWatchedBy(value));
-    return true;
-  },
-  merge: (local, incoming) => mergeWatchedBy(local, incoming),
-};
-
-/**
- * Which titles each profile put in its library, for profiles that share one Stremio login.
- * Merged per title like watchedby: one profile on two devices adds different titles.
- */
-const librarySection: SectionAdapter = {
-  read: (profileId) => readLibOwners(profileId),
-  write: (profileId, value) => replaceLibOwners(profileId, normalizeLibOwners(value)),
-  merge: (local, incoming) => mergeLibOwners(local, incoming),
-};
-
-/**
  * Every setting that is neither the machine's own, nor sealed, nor carried by a section
  * above. Replaced whole on pull like the other settings sections.
  */
@@ -100,8 +69,10 @@ export function registerLayoutSections(): void {
     if (!field) continue;
     registerSection(section as ProfileSectionKey, settingsSection(field));
   }
-  registerSection("watchedby", watchedBySection);
-  registerSection("library", librarySection);
+  // Library tags, Continue Watching, watched marks and who watched what: sealed.
+  for (const [section, adapter] of Object.entries(privateSections)) {
+    registerSection(section, adapter);
+  }
   registerSection("settings", plainSettingsSection);
   registerSection("vault", vaultSection);
   registerSection("vaultkeys", vaultKeysSection);

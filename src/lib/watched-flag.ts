@@ -189,6 +189,8 @@ function subscribe(fn: () => void): () => void {
   };
 }
 
+export const subscribeWatchedFlags = subscribe;
+
 export function useMetaWatched(
   metaId: string | undefined,
   type: string | undefined,

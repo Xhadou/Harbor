@@ -857,6 +857,8 @@ function subscribe(cb: () => void): () => void {
   };
 }
 
+export const subscribeCwDismiss = subscribe;
+
 export function useCwDismissVersion(): number {
   return useSyncExternalStore(
     subscribe,
@@ -870,6 +872,11 @@ if (typeof window !== "undefined") {
     loadDismissed();
     emit();
   };
+  // Another device's dismissals were merged into storage by the sync layer.
+  window.addEventListener("harbor:profile-watching-synced", () => {
+    loadedKey = null;
+    refresh();
+  });
   window.addEventListener("harbor:active-profile-changed", refresh);
   window.addEventListener("harbor:profiles-updated", refresh);
   window.addEventListener("harbor:nuvio-profile-changed", refresh);

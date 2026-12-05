@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from "react";
 import { separateLibraryScope } from "@/lib/cw-profile";
-import { markSectionDirty } from "@/lib/profile-sync/scheduler";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
 
 /**
@@ -125,12 +124,13 @@ export function recordLibraryOwnership(
     if (!entryFor(primaryMap, list) && profileOwns(primary, group, primary, list)) {
       const pinned: LibOwnerMap = { ...primaryMap };
       for (const id of list) pinned[id] = { on: true, t: t - 1 };
-      if (replaceLibOwners(primary, pinned)) markSectionDirty("library", primary);
+      replaceLibOwners(primary, pinned);
     }
   }
   const next: LibOwnerMap = { ...readLibOwners(scope.profileId) };
   for (const id of list) next[id] = { on, t };
-  if (replaceLibOwners(scope.profileId, next)) markSectionDirty("library", scope.profileId);
+  // The sealed library section reseals from the change notice replaceLibOwners sends.
+  replaceLibOwners(scope.profileId, next);
 }
 
 /**
