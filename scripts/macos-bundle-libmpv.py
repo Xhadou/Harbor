@@ -64,6 +64,9 @@ from macos_macho import (
 # first (`locate_mpv` in src-tauri/src/thumbs.rs).
 HELPER_MPV = "Helpers/mpv"
 
+# The Dock menu while Harbor is quit. Info.plist names it (NSDockTilePlugIn).
+DOCK_PLUGIN = "PlugIns/HarborDockTile.docktileplugin"
+
 # A build meant only for the Mac it is made on can lift the ceiling with
 # HARBOR_MACOS_MINIMUM_CEILING; release builds leave it unset.
 HIGHEST_ALLOWED_MINIMUM_MAJOR = int(os.environ.get("HARBOR_MACOS_MINIMUM_CEILING", "15"))
@@ -280,6 +283,7 @@ def write_config(
     external_bins: Iterable[str],
     triple: str,
     staged_mpv: Path,
+    dock_plugin: Path,
 ) -> None:
     identity = os.environ.get("APPLE_SIGNING_IDENTITY") or os.environ.get("APPLE_CERTIFICATE")
     config = {
@@ -294,7 +298,10 @@ def write_config(
                 # executable there for the app itself. mpv starts as a regular app, so
                 # each launch (the --version probe, every thumbnail session) put another
                 # "Harbor" icon in the Dock. From Contents/Helpers it is just "mpv".
-                "files": {HELPER_MPV: str(staged_mpv.resolve())},
+                "files": {
+                    HELPER_MPV: str(staged_mpv.resolve()),
+                    DOCK_PLUGIN: str(dock_plugin.resolve()),
+                },
                 "minimumSystemVersion": minimum,
                 "signingIdentity": None if identity else "-",
             },
@@ -385,9 +392,10 @@ def prepare(args: argparse.Namespace) -> None:
     minimum, raised_by = bundle_minimum(root, [*collected.values(), *staged])
     verify_supported_minimum(minimum, raised_by or "the collected library closure")
     base = json.loads((root / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))
+    dock_plugin = build_dock_plugin(root, destination, args.target, version_text(minimum))
     write_config(
         args.config.resolve(), collected.values(), version_text(minimum),
-        base["bundle"].get("externalBin", []), args.target, staged_mpv,
+        base["bundle"].get("externalBin", []), args.target, staged_mpv, dock_plugin,
     )
     print(
         f"[macos-bundle] collected {len(collected)} dynamic libraries from {source.resolve()} "
@@ -396,6 +404,38 @@ def prepare(args: argparse.Namespace) -> None:
     )
     if raised_by:
         print(f"[macos-bundle] {raised_by} raises minimumSystemVersion to {version_text(minimum)}")
+
+
+def build_dock_plugin(root: Path, destination: Path, target: str, minimum: str) -> Path:
+    """Compiles and signs the Dock tile plug-in; Tauri copies it in as it is."""
+    bundle = destination / Path(DOCK_PLUGIN).name
+    binary = bundle / "Contents" / "MacOS" / "HarborDockTile"
+    binary.parent.mkdir(parents=True)
+    architecture = {"aarch64-apple-darwin": "arm64", "x86_64-apple-darwin": "x86_64"}[target]
+    run(
+        "swiftc", "-O", "-parse-as-library", "-emit-library", "-Xlinker", "-bundle",
+        "-module-name", "HarborDockTile",
+        "-target", f"{architecture}-apple-macos{minimum}",
+        str(root / "macos" / "HarborDockTile" / "DockTilePlugin.swift"),
+        "-o", str(binary),
+        capture=False,
+    )
+    info = {
+        "CFBundleExecutable": "HarborDockTile",
+        "CFBundleIdentifier": "app.harbor.mac.docktile",
+        "CFBundleName": "HarborDockTile",
+        "CFBundlePackageType": "BNDL",
+        "CFBundleVersion": "1",
+        "NSPrincipalClass": "HarborDockTilePlugin",
+    }
+    with (bundle / "Contents" / "Info.plist").open("wb") as file:
+        plistlib.dump(info, file)
+    identity = os.environ.get("APPLE_SIGNING_IDENTITY") or "-"
+    command = ["codesign", "--force", "--options", "runtime", "--sign", identity]
+    if identity != "-":
+        command.append("--timestamp")
+    run(*command, str(bundle), capture=False)
+    return bundle
 
 
 def finalize(args: argparse.Namespace) -> None:

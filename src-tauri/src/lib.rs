@@ -1361,6 +1361,10 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             mac_native::mac_native_dock_set,
             #[cfg(target_os = "macos")]
+            mac_native::mac_native_dock_save,
+            #[cfg(target_os = "macos")]
+            mac_native::mac_native_dock_take,
+            #[cfg(target_os = "macos")]
             cursor_mac::mac_cursor_hide_until_moved,
             #[cfg(feature = "games")]
             games::games_pokemon,

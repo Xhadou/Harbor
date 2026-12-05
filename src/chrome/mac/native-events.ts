@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { registerOnPage, subscribe } from "./native-subscription";
 
-const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+export const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 // Events from the HarborNative Swift package, re-emitted by Rust
 // (src-tauri/src/mac_native/mod.rs) as `mac-native://<kind>`.
@@ -67,7 +67,8 @@ export type NativeStateCommand =
   | "mac_native_sidebar_set"
   | "mac_native_toolbar_set"
   | "mac_native_search_set"
-  | "mac_native_dock_set";
+  | "mac_native_dock_set"
+  | "mac_native_dock_save";
 
 export function pushNativeState(command: NativeStateCommand, payload: unknown): void {
   pushNativeJson(command, JSON.stringify(payload));
