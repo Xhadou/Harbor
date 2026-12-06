@@ -124,6 +124,29 @@ counts as done.
 - [Smashing Magazine: Designing for TV, part 2](https://smashingmagazine.com/2025/09/designing-tv-principles-patterns-practical-guidance/)
 - [Amazon Fire TV design guidelines](https://developer.amazon.com/docs/fire-tv/design-and-user-experience-guidelines.html)
 
+## Title page (built 2026-12-07)
+
+Follows the Mac's macOS title page (`views/detail.tsx`, `detail/title-plate.tsx`,
+`detail/mac-title-button.tsx`, `detail/pill.tsx`):
+
+- The backdrop over 78% of the screen, with the trailer muted behind it on Standard
+  and Premium. The poster stands in as a wash until the backdrop arrives.
+- The logo (the name in large type when there is none), the facts as pills, then
+  Play or "Resume S1:E3", Watchlist, and Trailer.
+- Watchlist is the Mac's: a Stremio library bookmark, plus the profile's owner record in
+  the vault's `sealed.library` for a profile that shares a login. Taking a title out
+  leaves the cloud copy while another profile on the login still has it.
+- Trailer plays full screen with sound, only on Standard and Premium, as the owner
+  chose for trailers.
+- Under the hero: the synopsis (four lines), then "Episodes" with the seasons beside
+  it and the season's episodes as the Mac's cards. Each card has its still, number,
+  watched tick, progress, air date and two lines of overview.
+- Sources slide in from the right over the page. Back closes them and returns focus to
+  what opened them.
+- Lite: no gradients over the picture, only a fade along its foot. Opening runs at a
+  6 ms median; moving through the episodes at 8 ms, 26 ms at the 90th percentile.
+- Not yet: "More like this", cast, a "Show more" for a long synopsis.
+
 ## Owner's decisions (2026-12-06)
 
 - Navigation: **slim left rail** that expands on focus; Back from content goes to it.

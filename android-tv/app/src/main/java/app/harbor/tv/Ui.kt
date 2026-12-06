@@ -228,87 +228,13 @@ internal fun PosterCard(title: String, poster: String?, progress: Float, width: 
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-fun DetailScreen(model: AppModel, d: Screen.Detail) {
-    val meta = model.meta
-    val playFocus = remember { FocusRequester() }
-    androidx.activity.compose.BackHandler(enabled = model.streamsFor != null) { model.streamsFor = null; model.streams = null }
-    LaunchedEffect(meta) { if (meta != null && model.streamsFor == null) runCatching { playFocus.requestFocus() } }
-    Box(Modifier.fillMaxSize()) {
-        Backdrop(meta?.background ?: d.poster)
-        Column(Modifier.fillMaxSize().padding(horizontal = Edge, vertical = 40.dp)) {
-            Text(d.name, style = H.title.copy(fontSize = 44.sp_()), maxLines = 2)
-            Spacer(Modifier.height(8.dp))
-            val line = listOfNotNull(
-                meta?.releaseInfo, meta?.runtime, meta?.imdbRating?.let { "★ $it" }, meta?.genres?.take(3)?.joinToString(", "),
-                "✓ Watched".takeIf { meta?.type == "movie" && model.movieWatched },
-            ).joinToString("   ·   ")
-            Text(line, style = H.body)
-            Spacer(Modifier.height(14.dp))
-            Text(meta?.description.orEmpty(), style = H.body.copy(color = H.text.copy(alpha = 0.85f)), maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth(0.5f))
-            Spacer(Modifier.height(22.dp))
-            val streams = model.streams
-            if (model.streamsFor != null) {
-                StreamList(model, streams, d.name)
-            } else if (meta != null && meta.type == "series" && meta.videos.isNotEmpty()) {
-                Episodes(model, meta, d, playFocus)
-            } else if (meta != null) {
-                FocusButton("Play", Modifier.focusRequester(playFocus)) { model.loadStreams(meta.type, meta.imdb_id ?: meta.id) }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-private fun Episodes(model: AppModel, meta: Meta, d: Screen.Detail, focus: FocusRequester) {
-    val seasons = meta.videos.map { it.season }.distinct().filter { it > 0 }.sorted()
-    val startSeason = d.resumeVideo?.split(":")?.getOrNull(1)?.toIntOrNull() ?: seasons.firstOrNull() ?: 1
-    var season by remember { mutableStateOf(startSeason) }
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        seasons.forEach { s -> FocusButton("Season $s") { season = s } }
-    }
-    Spacer(Modifier.height(16.dp))
-    val episodes = meta.videos.filter { it.season == season }.sortedBy { it.episode }
-    val resumeIndex = episodes.indexOfFirst { it.id == d.resumeVideo }.coerceAtLeast(0)
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
-        items(episodes.size, key = { episodes[it].id }) { i ->
-            val v = episodes[i]
-            EpisodeCard(v, "${v.season}:${v.episode}" in model.watchedEpisodes, Modifier.then(if (i == resumeIndex) Modifier.focusRequester(focus) else Modifier)) { model.loadStreams(meta.type, v.id) }
-        }
-    }
-}
-
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-private fun EpisodeCard(v: Video, watched: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    var focused by remember { mutableStateOf(false) }
-    val fx = LocalFx.current
-    val lift by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "ep")
-    Column(modifier.width(230.dp).graphicsLayer { scaleX = lift; scaleY = lift }) {
-        Box(
-            Modifier.fillMaxWidth().height(130.dp).clip(RoundedCornerShape(10.dp)).background(H.surface)
-                .onFocusChanged { focused = it.isFocused }.clickable(onClick = onClick),
-        ) {
-            if (v.thumbnail != null) AsyncImage(model = v.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            if (watched) Box(
-                Modifier.align(Alignment.TopEnd).padding(8.dp).size(26.dp).clip(CircleShape).background(H.light),
-                contentAlignment = Alignment.Center,
-            ) { Text("✓", style = H.label.copy(color = H.onLight, fontSize = 15.sp_())) }
-        }
-        Spacer(Modifier.height(6.dp))
-        Text("${v.episode}. ${v.label}", style = H.label.copy(color = if (focused) H.text else H.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-private fun StreamList(model: AppModel, streams: List<Stream>?, title: String) {
+internal fun StreamList(model: AppModel, streams: List<Stream>?, title: String, modifier: Modifier = Modifier) {
     val first = remember { FocusRequester() }
     LaunchedEffect(streams) { if (!streams.isNullOrEmpty()) runCatching { first.requestFocus() } }
     when {
         streams == null -> Text("Finding streams…", style = H.body)
         streams.isEmpty() -> Text("No streams from your addons for this title.", style = H.body)
-        else -> LazyColumn(Modifier.fillMaxWidth(0.62f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        else -> LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(streams.size) { i ->
                 val s = streams[i]
                 StreamRow(s, if (i == 0) Modifier.focusRequester(first) else Modifier) {

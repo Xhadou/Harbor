@@ -5,6 +5,19 @@ import androidx.annotation.OptIn
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -37,6 +50,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.schabi.newpipe.extractor.MediaFormat
 import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.downloader.Downloader
@@ -56,7 +70,9 @@ object Trailers {
 
     private val lock = Mutex()
     private var ready = false
-    private val found = HashMap<String, String?>()
+    /** A trailer's picture-only stream, and its best sound for when it is played full screen. */
+    class Picked(val video: String, val audio: String?)
+    private val found = HashMap<String, Picked?>()
 
     private object OkDownloader : Downloader() {
         override fun execute(request: Request): Response {
@@ -76,7 +92,13 @@ object Trailers {
      * kept for the session, so a slide that comes round again starts at once.
      */
     suspend fun picture(ytIds: List<String>, maxHeight: Int): String? {
-        for (id in ytIds) one(id, maxHeight)?.let { return it }
+        for (id in ytIds) one(id, maxHeight)?.let { return it.video }
+        return null
+    }
+
+    /** The picture and the sound of the first of [ytIds] that has both: the Trailer button's. */
+    suspend fun withSound(ytIds: List<String>, maxHeight: Int): Picked? {
+        for (id in ytIds) one(id, maxHeight)?.takeIf { it.audio != null }?.let { return it }
         return null
     }
 
@@ -106,14 +128,18 @@ object Trailers {
         return ids
     }
 
-    private suspend fun one(ytId: String, maxHeight: Int): String? = lock.withLock {
+    private suspend fun one(ytId: String, maxHeight: Int): Picked? = lock.withLock {
         found[ytId]?.let { return it }
         if (found.containsKey(ytId)) return null
         val url = withContext(Dispatchers.IO) {
             runCatching {
                 if (!ready) { NewPipe.init(OkDownloader); ready = true }
                 val info = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$ytId")
-                pick(info.videoOnlyStreams, maxHeight)?.content
+                val video = pick(info.videoOnlyStreams, maxHeight)?.content ?: return@runCatching null
+                // AAC first, as H.264 first: every TV decodes it.
+                val sounds = info.audioStreams.filter { it.isUrl }
+                val audio = (sounds.filter { it.format == MediaFormat.M4A }.ifEmpty { sounds }).maxByOrNull { it.averageBitrate }?.content
+                Picked(video, audio)
             }.onFailure { android.util.Log.w("HarborTV", "trailer $ytId: ${it.message}") }.getOrNull()
         }
         found[ytId] = url
@@ -233,5 +259,146 @@ private fun TextureView.cover(videoAspect: Float) {
     val m = android.graphics.Matrix()
     if (videoAspect > viewAspect) m.setScale(videoAspect / viewAspect, 1f, width / 2f, height / 2f)
     else m.setScale(1f, viewAspect / videoAspect, width / 2f, height / 2f)
+    setTransform(m)
+}
+
+/**
+ * The Trailer button's trailer, full screen and with its sound (the Mac's trailer overlay). It
+ * fades up from black, plays from the start, and goes back to the title page with Back:
+ * Center pauses, Left and Right skip ten seconds. Fades back out before it closes.
+ */
+@OptIn(UnstableApi::class)
+@Composable
+fun TrailerScreen(meta: Meta, onClose: () -> Unit) {
+    val fx = LocalFx.current
+    val context = LocalContext.current
+    val cover = remember { Animatable(0f) }
+    var leaving by remember { mutableStateOf(false) }
+    var shown by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    var aspect by remember { mutableStateOf(0f) }
+    var position by remember { mutableStateOf(0f) }
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val player = remember {
+        ExoPlayer.Builder(context)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(OkHttpDataSource.Factory(Net.client)))
+            .build()
+    }
+    LaunchedEffect(Unit) {
+        runCatching { focus.requestFocus() }
+        cover.animateTo(1f, tween(fx.fadeInMs))
+    }
+    LaunchedEffect(meta.id) {
+        val picked = Trailers.idsFor(meta).takeIf { it.isNotEmpty() }?.let { Trailers.withSound(it, fx.trailerHeight) }
+        if (picked == null) { failed = true; return@LaunchedEffect }
+        val sources = DefaultMediaSourceFactory(OkHttpDataSource.Factory(Net.client))
+        player.setMediaSource(
+            androidx.media3.exoplayer.source.MergingMediaSource(
+                sources.createMediaSource(MediaItem.fromUri(picked.video)),
+                sources.createMediaSource(MediaItem.fromUri(picked.audio!!)),
+            ),
+        )
+        player.prepare()
+        player.playWhenReady = true
+    }
+    LaunchedEffect(leaving) {
+        if (!leaving) return@LaunchedEffect
+        player.pause()
+        cover.animateTo(0f, tween(fx.fadeOutMs))
+        onClose()
+    }
+    // The line along the bottom: read twice a second, so nothing composes in between.
+    LaunchedEffect(shown) {
+        while (shown) {
+            val d = player.duration
+            if (d > 0) position = player.currentPosition.toFloat() / d
+            delay(500)
+        }
+    }
+    DisposableEffect(Unit) {
+        val listener = object : Player.Listener {
+            override fun onRenderedFirstFrame() { shown = true }
+            override fun onVideoSizeChanged(size: VideoSize) {
+                if (size.height > 0) aspect = size.width * size.pixelWidthHeightRatio / size.height
+            }
+            override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED) leaving = true }
+            override fun onPlayerError(error: PlaybackException) {
+                android.util.Log.w("HarborTV", "trailer ${meta.id}: ${error.errorCodeName}")
+                failed = true
+            }
+        }
+        player.addListener(listener)
+        onDispose { player.removeListener(listener); player.release() }
+    }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_STOP) player.pause() }
+        lifecycle.addObserver(obs)
+        onDispose { lifecycle.removeObserver(obs) }
+    }
+    androidx.activity.compose.BackHandler { leaving = true }
+    androidx.compose.foundation.layout.Box(
+        Modifier.fillMaxSize()
+            .fadeWith { cover.value }
+            .background(androidx.compose.ui.graphics.Color.Black)
+            .focusRequester(focus)
+            .focusable()
+            .onPreviewKeyEvent { e ->
+                if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                when (e.key) {
+                    Key.DirectionCenter, Key.Enter, Key.MediaPlayPause, Key.Spacebar -> { player.playWhenReady = !player.playWhenReady; true }
+                    Key.DirectionRight -> { player.seekTo((player.currentPosition + 10_000).coerceAtMost(player.duration.coerceAtLeast(0))); true }
+                    Key.DirectionLeft -> { player.seekTo((player.currentPosition - 10_000).coerceAtLeast(0)); true }
+                    Key.DirectionUp, Key.DirectionDown -> true
+                    else -> false
+                }
+            },
+    ) {
+        AndroidView(
+            factory = { ctx ->
+                TextureView(ctx).also { v ->
+                    player.setVideoTextureView(v)
+                    v.isFocusable = false
+                    v.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> v.fit(v.tag as? Float ?: 0f) }
+                }
+            },
+            update = { v ->
+                v.alpha = if (shown) cover.value else 0f
+                if (v.tag != aspect) { v.tag = aspect; v.fit(aspect) }
+            },
+            modifier = Modifier.fillMaxSize().clipToBounds().focusProperties { canFocus = false },
+        )
+        val words = when {
+            failed -> "This trailer can't be played here."
+            !shown -> "Loading the trailer…"
+            else -> null
+        }
+        if (words != null) {
+            androidx.tv.material3.Text(
+                words, style = H.body,
+                modifier = Modifier.align(androidx.compose.ui.Alignment.Center),
+            )
+        }
+        if (shown) {
+            androidx.compose.foundation.layout.Box(
+                Modifier.align(androidx.compose.ui.Alignment.BottomStart).fillMaxWidth().height(3.dp)
+                    .drawBehind { drawRect(H.light, size = androidx.compose.ui.geometry.Size(size.width * position, size.height)) },
+            )
+        }
+    }
+}
+
+private fun Modifier.fadeWith(alpha: () -> Float): Modifier = graphicsLayer {
+    this.alpha = alpha()
+    compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
+}
+
+/** Shows the whole picture, letterboxed, as a player does: the opposite of [cover]. */
+private fun TextureView.fit(videoAspect: Float) {
+    if (videoAspect <= 0f || width == 0 || height == 0) return
+    val viewAspect = width.toFloat() / height
+    val m = android.graphics.Matrix()
+    if (videoAspect > viewAspect) m.setScale(1f, viewAspect / videoAspect, width / 2f, height / 2f)
+    else m.setScale(videoAspect / viewAspect, 1f, width / 2f, height / 2f)
     setTransform(m)
 }
