@@ -140,6 +140,7 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
                 name = v["name"]?.jsonPrimitive?.contentOrNull.orEmpty(),
                 type = v["type"]?.jsonPrimitive?.contentOrNull ?: "movie",
                 poster = v["poster"]?.jsonPrimitive?.contentOrNull,
+                _mtime = isoOf(t),
                 state = LibState(timeOffset = pos, duration = dur, video_id = v["videoId"]?.jsonPrimitive?.contentOrNull),
             )
         }.sortedByDescending { it.first }.map { it.second }.distinctBy { it._id }
