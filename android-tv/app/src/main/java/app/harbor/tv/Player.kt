@@ -1,0 +1,715 @@
+package app.harbor.tv
+
+import androidx.annotation.OptIn
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Forward10
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Replay10
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.ui.PlayerView
+import androidx.tv.material3.ExperimentalTvMaterial3Api
+import androidx.tv.material3.Text
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import coil.transform.RoundedCornersTransformation
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/*
+ * The player, as the Mac's ten-foot player draws it (views/big-picture/player): the picture,
+ * and over it chrome that comes up on a key and goes away on its own while the film runs.
+ * The chrome is the title's logo and episode, the seek bar with the time left and when it
+ * ends, and the transport. Near the end of an episode Up Next counts down to the next one.
+ * ExoPlayer decodes; everything drawn over it is Compose.
+ */
+
+/** Chrome: up (controls, focus among them), peek (the seek bar alone, after a seek), down. */
+private enum class Phase { Up, Peek, Down }
+
+/** The Mac's timings (use-bp-player-chrome.ts). */
+private const val IDLE_UP_MS = 4_600L
+private const val PEEK_MS = 1_800L
+/** Presses on the seek bar gather into one seek this long after the last (bp-player-scrub.tsx). */
+private const val COMMIT_MS = 420L
+private const val STEP_MS = 10_000L
+/** An episode this short is a stub or a recap: it never moves on by itself (use-auto-next-episode.ts). */
+private const val STUB_MAX_MS = 150_000L
+
+private val PlayerEdge = 56.dp
+
+/** What the player is doing, read from ExoPlayer. The position is polled; the rest is pushed. */
+private class Clock {
+    var position by mutableLongStateOf(0L)
+    var duration by mutableLongStateOf(0L)
+    var buffered by mutableLongStateOf(0L)
+    var playing by mutableStateOf(false)
+    var buffering by mutableStateOf(true)
+    var ended by mutableStateOf(false)
+    var failed by mutableStateOf(false)
+}
+
+/**
+ * Left and Right on the seek bar, and on the remote while the chrome is away. A held button
+ * repeats every few frames, and a seek per repeat stutters the decoder, so presses gather
+ * into one seek. Held longer, each press goes further: 10 s, then 30 s after ten presses,
+ * then 60 s after twenty-six.
+ */
+private class Scrub(private val scope: CoroutineScope, private val player: ExoPlayer) {
+    var pending by mutableStateOf<Long?>(null)
+        private set
+    private var run = 0
+    private var commit: Job? = null
+
+    fun nudge(ahead: Boolean) {
+        val scale = when { run < 10 -> 1; run < 26 -> 3; else -> 6 }
+        run++
+        val base = pending ?: player.currentPosition
+        val duration = player.duration.takeIf { it > 0 } ?: return
+        pending = (base + (if (ahead) STEP_MS else -STEP_MS) * scale).coerceIn(0L, duration - 1_000L)
+        commit?.cancel()
+        commit = scope.launch { delay(COMMIT_MS); flush() }
+    }
+
+    fun flush() {
+        commit?.cancel()
+        pending?.let { player.seekTo(it) }
+        pending = null
+        run = 0
+    }
+}
+
+@OptIn(UnstableApi::class)
+@Composable
+fun PlayerScreen(model: AppModel, p: Screen.Play) {
+    val context = LocalContext.current
+    val fx = LocalFx.current
+    val scope = rememberCoroutineScope()
+    val startMs = remember {
+        val st = model.libraryItem(p.id)?.state
+        if (st != null && st.video_id == p.videoId && st.timeOffset > 0) st.timeOffset else 0L
+    }
+    val player = remember {
+        val http = OkHttpDataSource.Factory(Net.client)
+        val load = DefaultLoadControl.Builder()
+            .setBufferDurationsMs(15_000, 30_000, 1_500, 3_000)
+            .setTargetBufferBytes(24 * 1024 * 1024)
+            .build()
+        ExoPlayer.Builder(context)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http)))
+            .setLoadControl(load)
+            .build().apply {
+                setMediaItem(MediaItem.fromUri(p.url), startMs)
+                prepare()
+                playWhenReady = true
+            }
+    }
+    val clock = remember { Clock() }
+    val scrub = remember { Scrub(scope, player) }
+
+    // The series' episodes in order, and where this one sits among them.
+    val episodes = remember(model.meta) {
+        model.meta?.takeIf { it.type != "movie" }?.videos.orEmpty().filter { it.season > 0 }
+            .sortedWith(compareBy({ it.season }, { it.episode }))
+    }
+    val at = episodes.indexOfFirst { it.id == p.videoId }
+    val current = episodes.getOrNull(at)
+    val next = if (at >= 0) episodes.getOrNull(at + 1) else null
+    val prev = if (at > 0) episodes.getOrNull(at - 1) else null
+
+    var phase by remember { mutableStateOf(Phase.Up) }
+    val lastKey = remember { longArrayOf(System.currentTimeMillis()) }
+    var keptWatching by remember { mutableStateOf(false) }
+    val rootFocus = remember { FocusRequester() }
+    val playFocus = remember { FocusRequester() }
+    val keepFocus = remember { FocusRequester() }
+
+    fun wake() { phase = Phase.Up; lastKey[0] = System.currentTimeMillis() }
+    fun toggle() { if (player.isPlaying) player.pause() else { if (clock.ended) player.seekTo(0); player.play() } }
+    fun playNext() { next?.let { model.playEpisode(p, it) } }
+
+    DisposableEffect(Unit) {
+        val save = { model.saveProgress(p, player.currentPosition, player.duration.coerceAtLeast(0)) }
+        val listener = object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                clock.playing = isPlaying
+                if (!isPlaying) save()
+            }
+            override fun onPlaybackStateChanged(state: Int) {
+                clock.buffering = state == Player.STATE_BUFFERING || state == Player.STATE_IDLE
+                clock.ended = state == Player.STATE_ENDED
+                if (player.duration > 0) clock.duration = player.duration
+                if (state == Player.STATE_ENDED) {
+                    // The natural end: on to the next episode, unless asked to stay.
+                    if (next != null && !keptWatching && player.duration >= STUB_MAX_MS) playNext() else wake()
+                }
+            }
+            override fun onPlayerError(error: PlaybackException) {
+                android.util.Log.w("HarborTV", "playback failed: ${error.errorCodeName}")
+                clock.failed = true
+                wake()
+            }
+        }
+        player.addListener(listener)
+        onDispose { scrub.flush(); save(); player.removeListener(listener); player.release() }
+    }
+    // The clock, four times a second; only what reads it redraws.
+    LaunchedEffect(Unit) {
+        while (true) {
+            clock.position = player.currentPosition
+            clock.buffered = player.bufferedPosition
+            if (player.duration > 0) clock.duration = player.duration
+            delay(250)
+        }
+    }
+    // A killed app or a power cut keeps at most the last minute: pause and close save as well.
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000)
+            if (player.isPlaying) model.saveProgress(p, player.currentPosition, player.duration.coerceAtLeast(0))
+        }
+    }
+    // The chrome goes away on its own only while the film runs: a paused film is a title card.
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(200)
+            val idle = System.currentTimeMillis() - lastKey[0]
+            when (phase) {
+                Phase.Up -> if (clock.playing && scrub.pending == null && idle > IDLE_UP_MS) phase = Phase.Down
+                Phase.Peek -> if (scrub.pending == null && idle > PEEK_MS) phase = Phase.Down
+                Phase.Down -> {}
+            }
+        }
+    }
+    // Up puts focus on play/pause; away, the screen itself holds it so no hidden button takes a key.
+    LaunchedEffect(phase) {
+        if (phase == Phase.Up) runCatching { playFocus.requestFocus() } else runCatching { rootFocus.requestFocus() }
+    }
+
+    // Up Next: the last 4% of an episode, at least 15 s and at most 45 s (skip-pill-container.tsx).
+    val upNext by remember(next) {
+        derivedStateOf {
+            val d = clock.duration
+            val lead = (d * 0.04).toLong().coerceIn(15_000L, 45_000L)
+            val left = d - clock.position
+            next != null && !keptWatching && !clock.ended && d >= STUB_MAX_MS && left in 500L..lead
+        }
+    }
+    LaunchedEffect(upNext) { if (upNext) runCatching { keepFocus.requestFocus() } }
+
+    // Back: Up Next first (keep watching), then the chrome, then out of the player (the app's handler).
+    // Taken as a key, not with a BackHandler: Compose turns an unconsumed Back into a focus Exit, which
+    // moved focus from a control up to the focusable root and swallowed the press. The release of a
+    // press handled here is swallowed too, or it would reach the app's handler and close the player.
+    val backTaken = remember { booleanArrayOf(false) }
+    fun back(): Boolean = when {
+        upNext -> { keptWatching = true; runCatching { rootFocus.requestFocus() }; true }
+        phase != Phase.Down -> { scrub.flush(); phase = Phase.Down; true }
+        else -> false
+    }
+
+    fun media(e: KeyEvent): Boolean {
+        when (e.key) {
+            Key.MediaPlayPause, Key.MediaPlay, Key.MediaPause -> { toggle(); wake() }
+            Key.MediaFastForward -> { scrub.nudge(true); if (phase == Phase.Down) phase = Phase.Peek }
+            Key.MediaRewind -> { scrub.nudge(false); if (phase == Phase.Down) phase = Phase.Peek }
+            Key.MediaNext -> playNext()
+            else -> return false
+        }
+        return true
+    }
+
+    var rootHeight by remember { mutableStateOf(0f) }
+    Box(
+        Modifier.fillMaxSize().background(Color.Black)
+            .onSizeChanged { rootHeight = it.height.toFloat() }
+            .onPreviewKeyEvent { e ->
+                lastKey[0] = System.currentTimeMillis()
+                if (e.key == Key.Back) {
+                    if (e.type == KeyEventType.KeyDown) { if (e.nativeKeyEvent.repeatCount == 0) backTaken[0] = back(); return@onPreviewKeyEvent backTaken[0] }
+                    return@onPreviewKeyEvent backTaken[0].also { backTaken[0] = false }
+                }
+                e.type == KeyEventType.KeyDown && media(e)
+            }
+            .focusRequester(rootFocus)
+            // What no control took: with the chrome away, the remote's keys land here.
+            .onKeyEvent { e ->
+                if (e.type != KeyEventType.KeyDown) return@onKeyEvent (phase != Phase.Up && e.key in Arrows) || e.key in Selects
+                when {
+                    // With the chrome up, arrows are left alone: Compose moves focus among the
+                    // controls only for a key no handler consumed.
+                    phase == Phase.Up && e.key in Arrows -> false
+                    e.key == Key.DirectionUp || e.key == Key.DirectionDown -> { wake(); true }
+                    e.key == Key.DirectionLeft || e.key == Key.DirectionRight -> {
+                        scrub.nudge(e.key == Key.DirectionRight); phase = Phase.Peek; true
+                    }
+                    e.key in Selects -> { toggle(); wake(); true }
+                    else -> false
+                }
+            }
+            .focusable(),
+    ) {
+        AndroidView(
+            modifier = Modifier.fillMaxSize().focusProperties { canFocus = false },
+            factory = { ctx ->
+                PlayerView(ctx).apply {
+                    this.player = player
+                    useController = false
+                    isFocusable = false
+                    keepScreenOn = true
+                    setShutterBackgroundColor(android.graphics.Color.BLACK)
+                }
+            },
+        )
+
+        Spinner(visible = clock.buffering && !clock.failed && model.episodeLoading == null)
+
+        val shown = phase != Phase.Down
+        val alpha by animateFloatAsState(
+            if (shown) 1f else 0f,
+            tween(if (shown) fx.fadeInMs + 120 else fx.fadeOutMs + 160),
+            label = "chrome",
+        )
+        var chromeHeight by remember { mutableStateOf(0) }
+        if (shown || alpha > 0f) {
+            Chrome(
+                model, p, current, clock, scrub, up = phase == Phase.Up,
+                prev = prev, next = next,
+                playFocus = playFocus,
+                onToggle = { toggle(); wake() },
+                onPrev = { prev?.let { model.playEpisode(p, it) } },
+                onNext = ::playNext,
+                modifier = Modifier.align(Alignment.BottomStart)
+                    .onSizeChanged { chromeHeight = it.height }
+                    .graphicsLayer { this.alpha = alpha; compositingStrategy = CompositingStrategy.ModulateAlpha },
+            )
+        }
+
+        // The card rises with the chrome so the two never overlap, but stops at the top safe margin:
+        // the full chrome is taller than the room above the card. The identity sits left, the card right.
+        var cardHeight by remember { mutableStateOf(0) }
+        val room = with(LocalDensity.current) { (rootHeight - cardHeight - 40.dp.toPx() - 27.dp.toPx()).coerceAtLeast(0f) }
+        val lift by animateFloatAsState(if (shown) chromeHeight.toFloat().coerceAtMost(room) else 0f, tween(fx.fadeInMs + 120), label = "upNextLift")
+        if (next != null) UpNext(
+            next, model.meta, clock, visible = upNext,
+            loading = model.episodeLoading == next.id,
+            keepFocus = keepFocus,
+            onPlay = ::playNext,
+            onKeep = { keptWatching = true; runCatching { rootFocus.requestFocus() } },
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = PlayerEdge, bottom = 40.dp)
+                .onSizeChanged { cardHeight = it.height }
+                .graphicsLayer { translationY = -lift },
+        )
+
+        Notice(
+            when {
+                model.episodeFailed != null -> "No source found for the next episode. Back shows its sources."
+                clock.failed -> "This source can't be played here. Back to choose another."
+                model.episodeLoading != null && !upNext -> "Finding a source…"
+                else -> null
+            },
+        )
+    }
+}
+
+private val Arrows = setOf(Key.DirectionUp, Key.DirectionDown, Key.DirectionLeft, Key.DirectionRight)
+private val Selects = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
+
+/**
+ * The chrome along the foot of the picture, over a dark band that fades up into it: the
+ * title, the seek bar and times, and the transport. In peek only the seek bar shows.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun Chrome(
+    model: AppModel, p: Screen.Play, current: Video?, clock: Clock, scrub: Scrub, up: Boolean,
+    prev: Video?, next: Video?, playFocus: FocusRequester,
+    onToggle: () -> Unit, onPrev: () -> Unit, onNext: () -> Unit, modifier: Modifier,
+) {
+    val fx = LocalFx.current
+    Box(modifier.fillMaxWidth()) {
+        // A band, never the whole screen: Lite's GPU affords a gradient this size.
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Color.Transparent, 0.35f to Color(0x99000000), 1f to Color(0xE6000000))))
+        Column(Modifier.fillMaxWidth().padding(top = 96.dp, bottom = 44.dp)) {
+            AnimatedVisibility(up, enter = fadeIn(tween(fx.fadeInMs + 80)), exit = fadeOut(tween(fx.fadeOutMs + 80))) {
+                Identity(model, p, current, Modifier.padding(start = PlayerEdge, end = PlayerEdge, bottom = 18.dp))
+            }
+            SeekBar(clock, scrub, up, Modifier.padding(horizontal = PlayerEdge), onToggle)
+            AnimatedVisibility(up, enter = fadeIn(tween(fx.fadeInMs + 80)), exit = fadeOut(tween(fx.fadeOutMs + 80))) {
+                Row(
+                    Modifier.padding(start = PlayerEdge, end = PlayerEdge, top = 18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val series = prev != null || next != null
+                    if (series) Round(Icons.Filled.SkipPrevious, "Previous episode", enabled = prev != null, onClick = onPrev)
+                    Round(Icons.Filled.Replay10, "Back 10 seconds") { scrub.nudge(false) }
+                    Round(if (clock.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (clock.playing) "Pause" else "Play", primary = true, modifier = Modifier.focusRequester(playFocus), onClick = onToggle)
+                    Round(Icons.Filled.Forward10, "Forward 10 seconds") { scrub.nudge(true) }
+                    if (series) Round(Icons.Filled.SkipNext, "Next episode", enabled = next != null, onClick = onNext)
+                }
+            }
+        }
+    }
+}
+
+/** Loud then quiet: the logo (or the name), then the episode in small dim type (bp-player-identity.tsx). */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun Identity(model: AppModel, p: Screen.Play, current: Video?, modifier: Modifier) {
+    val context = LocalContext.current
+    val logo = model.meta?.logo ?: imdbOf(p.id)?.let { "https://images.metahub.space/logo/medium/$it/img" }
+    var failed by remember(logo) { mutableStateOf(false) }
+    Column(modifier.widthIn(max = 720.dp)) {
+        if (logo != null && !failed) {
+            val request = remember(logo) { ImageRequest.Builder(context).data(logo).size(720, 200).allowHardware(true).build() }
+            AsyncImage(
+                request, p.name, Modifier.heightIn(max = 72.dp).widthIn(max = 360.dp),
+                contentScale = ContentScale.Fit, alignment = Alignment.BottomStart, onError = { failed = true },
+            )
+        } else {
+            Text(p.name, style = H.label.copy(fontSize = 34.sp_(), fontWeight = FontWeight.SemiBold), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        if (current != null) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "S${current.season} E${current.episode.toString().padStart(2, '0')}  ·  ${current.label}",
+                style = H.label.copy(color = H.text.copy(alpha = 0.7f), fontSize = 16.sp_(), fontWeight = FontWeight.Medium),
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/**
+ * The seek bar. Focused, it shows plainly that it is: the track thickens, a ring runs round
+ * it and the knob comes up at the playhead. Left and Right gather into one seek (`Scrub`);
+ * while they gather, the bar shows where the seek will land and a mark stays where the film
+ * is. Under it: the time, and the time left with when it ends.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun SeekBar(clock: Clock, scrub: Scrub, up: Boolean, modifier: Modifier, onSelect: () -> Unit) {
+    val fx = LocalFx.current
+    var focused by remember { mutableStateOf(false) }
+    val lit by animateFloatAsState(if (focused && up) 1f else 0f, tween(fx.liftMs), label = "seekFocus")
+    val density = LocalDensity.current
+    Column(modifier.fillMaxWidth()) {
+        Canvas(
+            Modifier.fillMaxWidth().height(40.dp)
+                .onFocusChanged { focused = it.isFocused }
+                .onKeyEvent { e ->
+                    if (e.key != Key.DirectionLeft && e.key != Key.DirectionRight) return@onKeyEvent false
+                    if (e.type == KeyEventType.KeyDown) scrub.nudge(e.key == Key.DirectionRight)
+                    true
+                }
+                .clickable(interactionSource = null, indication = null, onClick = onSelect),
+        ) {
+            val d = clock.duration.toFloat()
+            val pos = (scrub.pending ?: clock.position).toFloat()
+            fun x(t: Float) = if (d > 0f) (t / d).coerceIn(0f, 1f) * size.width else 0f
+            val h = with(density) { (6.dp + 4.dp * lit).toPx() }
+            val top = (size.height - h) / 2f
+            val r = CornerRadius(h / 2f)
+            drawRoundRect(Color.White.copy(alpha = 0.2f), Offset(0f, top), Size(size.width, h), r)
+            drawRoundRect(Color.White.copy(alpha = 0.32f), Offset(0f, top), Size(x(maxOf(clock.buffered.toFloat(), pos)), h), r)
+            drawRoundRect(H.light, Offset(0f, top), Size(x(pos), h), r)
+            if (scrub.pending != null) {
+                val w = with(density) { 3.dp.toPx() }
+                drawRoundRect(Color(0xFF60A5FA), Offset(x(clock.position.toFloat()) - w / 2f, top - 4f), Size(w, h + 8f), CornerRadius(w / 2f))
+            }
+            if (lit > 0f) {
+                val gap = with(density) { 3.dp.toPx() }
+                val ring = with(density) { 2.dp.toPx() }
+                drawRoundRect(
+                    H.light.copy(alpha = 0.9f * lit), Offset(-gap, top - gap), Size(size.width + gap * 2, h + gap * 2),
+                    CornerRadius(h / 2f + gap), style = Stroke(ring),
+                )
+                drawCircle(H.light.copy(alpha = lit), radius = with(density) { 11.dp.toPx() } * (0.8f + 0.2f * lit), center = Offset(x(pos), size.height / 2f))
+            }
+        }
+        Times(clock, scrub)
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun Times(clock: Clock, scrub: Scrub) {
+    val pos = scrub.pending ?: clock.position
+    val left = (clock.duration - pos).coerceAtLeast(0L)
+    val style = H.label.copy(fontSize = 16.sp_(), fontWeight = FontWeight.SemiBold)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(clockText(pos), style = style.copy(color = if (scrub.pending != null) H.text else H.text.copy(alpha = 0.7f)))
+        Spacer(Modifier.weight(1f))
+        if (clock.duration > 0) {
+            Text("${clockText(left)} left", style = style.copy(color = H.text.copy(alpha = 0.7f)))
+            Spacer(Modifier.width(16.dp))
+            Text("Ends ${endsAt(left)}", style = style.copy(color = H.dim))
+        }
+    }
+}
+
+private fun clockText(ms: Long): String {
+    val s = (ms / 1000).coerceAtLeast(0)
+    return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60)
+}
+
+private fun endsAt(leftMs: Long): String =
+    java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(System.currentTimeMillis() + leftMs))
+
+/** A round transport button: dark glass, or light for play/pause; focus fills it light and lifts it. */
+@Composable
+private fun Round(icon: ImageVector, label: String, primary: Boolean = false, enabled: Boolean = true, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val fx = LocalFx.current
+    var focused by remember { mutableStateOf(false) }
+    val scale by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "round")
+    val size = if (primary) 64.dp else 52.dp
+    // Light only when focused, the primary one included: the lit button is the one that has focus.
+    val fill = when {
+        focused -> H.light
+        primary -> Color.White.copy(alpha = 0.24f)
+        else -> Color(0xB3000000)
+    }
+    val ink = if (focused) H.onLight else H.text
+    Box(
+        modifier.size(size)
+            .graphicsLayer { scaleX = scale; scaleY = scale; alpha = if (enabled) 1f else 0.35f }
+            .background(fill, CircleShape)
+            .then(if (!focused) Modifier.border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape) else Modifier)
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(enabled = enabled, interactionSource = null, indication = null, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(icon, label, Modifier.size(if (primary) 32.dp else 26.dp), colorFilter = ColorFilter.tint(ink))
+    }
+}
+
+/**
+ * Up Next (bp-up-next.tsx): the next episode's still, its name, a ring counting down to it,
+ * and Play now / Keep watching. Focus starts on Keep watching: a stray press then leaves the
+ * end of this episode alone, and Play now is one press away.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun UpNext(
+    ep: Video, meta: Meta?, clock: Clock, visible: Boolean, loading: Boolean, keepFocus: FocusRequester,
+    onPlay: () -> Unit, onKeep: () -> Unit, modifier: Modifier,
+) {
+    val fx = LocalFx.current
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val shown by animateFloatAsState(if (visible) 1f else 0f, tween(if (visible) fx.fadeInMs + 160 else fx.fadeOutMs + 120), label = "upNext")
+    if (!visible && shown == 0f) return
+    val lead = (clock.duration * 0.04).toLong().coerceIn(15_000L, 45_000L)
+    val left = ((clock.duration - clock.position).coerceAtLeast(0L) + 999) / 1000
+    Row(
+        modifier.width(560.dp)
+            .graphicsLayer {
+                alpha = shown; compositingStrategy = CompositingStrategy.ModulateAlpha
+                translationY = (1f - shown) * with(density) { 12.dp.toPx() }
+            }
+            .background(Color(0xF0141619), RoundedCornerShape(18.dp))
+            .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(18.dp))
+            .focusProperties { canFocus = visible }
+            .padding(18.dp),
+    ) {
+        val stillW = 176.dp
+        Box(Modifier.width(stillW).height(stillW * 9f / 16f).background(H.surface, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+            val still = ep.thumbnail ?: meta?.background
+            if (still != null) {
+                val px = with(density) { stillW.toPx().toInt() }
+                val radius = with(density) { 10.dp.toPx() }
+                val request = remember(still) {
+                    ImageRequest.Builder(context).data(still).size(px, px * 9 / 16)
+                        .transformations(RoundedCornersTransformation(radius)).allowHardware(true).build()
+                }
+                AsyncImage(request, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            }
+        }
+        Spacer(Modifier.width(18.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.Top) {
+                Text("UP NEXT", style = H.label.copy(color = H.dim, fontSize = 13.sp_(), fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp_f()), modifier = Modifier.padding(top = 2.dp))
+                Spacer(Modifier.weight(1f))
+                Countdown(left.toInt(), progress = if (lead > 0) 1f - (left * 1000f / lead).coerceIn(0f, 1f) else 0f)
+            }
+            Text(ep.label, style = H.label.copy(fontSize = 20.sp_()), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text("S${ep.season} · E${ep.episode}", style = H.body.copy(fontSize = 14.sp_()), maxLines = 1)
+            Spacer(Modifier.height(14.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                CardButton(if (loading) "Finding a source…" else "Play now", Icons.Filled.PlayArrow, primary = true, enabled = visible, onClick = onPlay)
+                CardButton("Keep watching", Icons.Filled.Close, primary = false, enabled = visible, modifier = Modifier.focusRequester(keepFocus), onClick = onKeep)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun CardButton(label: String, icon: ImageVector, primary: Boolean, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val fx = LocalFx.current
+    var focused by remember { mutableStateOf(false) }
+    val scale by animateFloatAsState(if (focused) 1f + (fx.lift - 1f) * 0.6f else 1f, tween(fx.liftMs), label = "pill")
+    val shape = RoundedCornerShape(10.dp)
+    val fill = when {
+        focused -> H.light
+        primary -> Color.White.copy(alpha = 0.24f)
+        else -> Color.Transparent
+    }
+    // Glass until focused, as the transport's play button: a white primary hid where focus was.
+    val ink = if (focused) H.onLight else H.text
+    Row(
+        modifier.graphicsLayer { scaleX = scale; scaleY = scale }
+            .background(fill, shape)
+            .then(if (!focused && !primary) Modifier.border(1.dp, Color.White.copy(alpha = 0.2f), shape) else Modifier)
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(enabled = enabled, interactionSource = null, indication = null, onClick = onClick)
+            .padding(start = 14.dp, end = 18.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(icon, null, Modifier.size(20.dp), colorFilter = ColorFilter.tint(ink))
+        Spacer(Modifier.width(8.dp))
+        Text(label, style = H.label.copy(color = ink, fontSize = 15.sp_()))
+    }
+}
+
+/** The seconds left, in a ring that closes as they run out. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun Countdown(seconds: Int, progress: Float) {
+    val sweep by animateFloatAsState(progress, tween(240), label = "countdown")
+    Box(Modifier.size(46.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = 3.5.dp.toPx()
+            drawCircle(Color.White.copy(alpha = 0.16f), radius = size.minDimension / 2f - w, style = Stroke(w))
+            drawArc(
+                Color(0xFF60A5FA), -90f, 360f * sweep, useCenter = false,
+                topLeft = Offset(w, w), size = Size(size.width - 2 * w, size.height - 2 * w), style = Stroke(w, cap = StrokeCap.Round),
+            )
+        }
+        Text("$seconds", style = H.label.copy(fontSize = 17.sp_(), fontWeight = FontWeight.Bold))
+    }
+}
+
+/** Buffering: a turning arc, after a moment so a quick stall doesn't flash it. */
+@Composable
+private fun Spinner(visible: Boolean) {
+    var late by remember { mutableStateOf(false) }
+    LaunchedEffect(visible) { late = false; if (visible) { delay(350); late = true } }
+    val fx = LocalFx.current
+    val shown by animateFloatAsState(if (visible && late) 1f else 0f, tween(fx.fadeInMs), label = "spinner")
+    if (shown == 0f) return
+    val turn = rememberInfiniteTransition(label = "spin")
+    val angle by turn.animateFloat(0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "angle")
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(56.dp).graphicsLayer { rotationZ = angle; alpha = shown }) {
+            val w = 4.dp.toPx()
+            drawArc(Color.White.copy(alpha = 0.85f), 0f, 100f, useCenter = false, topLeft = Offset(w, w), size = Size(size.width - 2 * w, size.height - 2 * w), style = Stroke(w, cap = StrokeCap.Round))
+        }
+    }
+}
+
+/** A line of news over the picture: an error, or that a source is being found. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun Notice(text: String?) {
+    val fx = LocalFx.current
+    var held by remember { mutableStateOf(text) }
+    if (text != null) held = text
+    val shown by animateFloatAsState(if (text != null) 1f else 0f, tween(if (text != null) fx.fadeInMs else fx.fadeOutMs), label = "notice")
+    if (shown == 0f) return
+    Box(Modifier.fillMaxSize().padding(top = 56.dp), contentAlignment = Alignment.TopCenter) {
+        Text(
+            held.orEmpty(), style = H.label.copy(fontSize = 17.sp_()),
+            modifier = Modifier.graphicsLayer { alpha = shown; compositingStrategy = CompositingStrategy.ModulateAlpha }
+                .background(Color(0xE6141619), RoundedCornerShape(50)).padding(horizontal = 22.dp, vertical = 10.dp),
+        )
+    }
+}
+
+private fun Double.sp_f() = androidx.compose.ui.unit.TextUnit(this.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp)

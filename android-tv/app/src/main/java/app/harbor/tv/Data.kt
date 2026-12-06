@@ -208,6 +208,8 @@ data class Stream(
     val url: String?,
     val infoHash: String?,
     val addon: String,
+    /** The addon's mark for streams of one release across episodes (Stremio's behaviorHints.bingeGroup). */
+    val bingeGroup: String? = null,
 ) {
     val playable: Boolean get() = url != null
     /** How well this stream suits this TV: what it can decode and show, then resolution. Higher is better. */
@@ -465,6 +467,7 @@ object Stremio {
                                 url = o["url"]?.jsonPrimitive?.contentOrNull,
                                 infoHash = o["infoHash"]?.jsonPrimitive?.contentOrNull,
                                 addon = addon.name,
+                                bingeGroup = (o["behaviorHints"] as? JsonObject)?.get("bingeGroup")?.jsonPrimitive?.contentOrNull,
                             )
                         }
                 }.getOrDefault(emptyList())

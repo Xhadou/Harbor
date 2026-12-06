@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 
 class MainActivity : ComponentActivity() {
@@ -29,7 +30,8 @@ class MainActivity : ComponentActivity() {
                         Screen.Unlock -> UnlockScreen(model)
                         is Screen.Pin -> PinScreen(model, s)
                         is Screen.Detail -> DetailScreen(model, s)
-                        is Screen.Play -> PlayerScreen(model, s)
+                        // Keyed: the next episode replaces the screen, and must get its own player.
+                        is Screen.Play -> key(s) { PlayerScreen(model, s) }
                     }
                 }
                 if (model.introShowing) Intro(model.introPosters, model.introSkipped, onArrived = { model.introArrived = true }) { model.introShowing = false }
