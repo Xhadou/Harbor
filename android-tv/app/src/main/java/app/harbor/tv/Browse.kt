@@ -231,7 +231,7 @@ private fun LazyListScope.metaRows(model: AppModel, rows: List<Row>, spot: Spot,
         Section(row.title, startIndex = spot.indexIn(row.title, row.items.map { it.id })) {
             items(row.items, key = { it.id }) { m ->
                 val key = "${row.title}/${m.id}"
-                PosterCard(m.name, m.poster, 0f, width, spot.modifier(key, first), { spot.left(key) }) {
+                PreviewCard(m, width, spot.modifier(key, first), { spot.left(key) }) {
                     model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
                 }
             }
@@ -321,13 +321,14 @@ private fun SettingRow(title: String, detail: String, action: String, modifier: 
 /**
  * How the page scrolls to the focused card. Android TV's own rule pulls every focused item to
  * 30% down the screen, which cut the hero's logo off while its Play button was already in view.
- * Here nothing moves while the item is wholly in view; otherwise it comes up near the top, with
- * room for its row's title above it.
+ * Here nothing moves while the item is wholly in view, with room under it for the line beneath a
+ * card (the title, and an opened preview's facts); otherwise it comes up near the top, with room
+ * for its row's title above it.
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 internal object PageScroll : androidx.compose.foundation.gestures.BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
-        if (offset >= 0f && offset + size <= containerSize) 0f else offset - containerSize * 0.14f
+        if (offset >= 0f && offset + size <= containerSize * 0.91f) 0f else offset - containerSize * 0.14f
 }
 
 /** Rows move only as far as the card needs, keeping the next card peeking in at the edge. */

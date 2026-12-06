@@ -429,7 +429,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
 }
 
 /** The id metahub draws backdrops and logos for (IMDb's), or null for other catalogs' ids. */
-private fun imdbOf(id: String): String? = id.substringBefore(':').takeIf { it.startsWith("tt") }
+internal fun imdbOf(id: String): String? = id.substringBefore(':').takeIf { it.startsWith("tt") }
 
 /** "S2 · E8" for an episode in progress, from its video id ("tt…:2:8"). */
 internal fun episodeLabel(item: LibItem): String? {
