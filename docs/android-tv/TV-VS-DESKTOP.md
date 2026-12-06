@@ -163,6 +163,29 @@ Follows the Mac's macOS title page (`views/detail.tsx`, `detail/title-plate.tsx`
 - Lite, Dexter: Resurrection, first walk into the rows (photos decoding) 10 ms median,
   30 ms at the 90th percentile; moving along loaded rows 9 ms, 24 ms.
 
+## Player (built 2026-12-07)
+
+Follows the Mac's player (`views/player.tsx`, `components/player/`), shaped for the remote:
+
+- Chrome over the picture: the logo (or the name), "S1 E02 · title", the seek bar with the
+  time, "X left" and "Ends h:mm", then Previous, −10, Play/Pause, +10, Next. A film has no
+  Previous or Next. Focus starts on Play/Pause; Up reaches the seek bar.
+- The chrome hides after 4.6 s of playing, as on the Mac. A paused film keeps it up. With it
+  hidden, Left/Right scrub and show only the bar for 1.8 s (the Mac's peek); Up/Down/OK bring it back.
+- Seek bar: focus thickens the track, rings it and shows a knob, so where focus is reads at a
+  glance. Presses gather into one seek 420 ms after the last. The step is 10 s, then 30 s after
+  10 presses and 60 s after 26, so holding Right crosses an episode in a few seconds. While a seek
+  is pending a blue mark stays at the real position.
+- Up Next (the Mac's `skip-pill-container.tsx`): in the last 4% of an episode, at least 15 s and
+  at most 45 s. The card shows the next episode's still, name and a countdown ring, with Play now
+  and Keep watching; focus starts on Keep watching. At the natural end the next episode plays. It
+  keeps the source family (the stream's `bingeGroup`, else the same addon, else the best stream),
+  as the Mac does. Episodes under 150 s never auto-advance.
+- Back: Up Next first (keep watching), then the chrome, then out to the title page.
+- Lite, X-Men: 6 ms median, 18 ms at the 90th percentile and 30 ms at the 99th, while waking,
+  scrubbing and hiding the chrome. Nothing is drawn while the chrome is hidden.
+- Not built yet: subtitles, audio and sources panels in the player (the Mac's rail).
+
 ## Owner's decisions (2026-12-06)
 
 - Navigation: **slim left rail** that expands on focus; Back from content goes to it.
