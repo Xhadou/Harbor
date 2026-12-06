@@ -170,8 +170,7 @@ fun HarborLoginScreen(model: AppModel) {
     var pass by remember { mutableStateOf("") }
     var show by remember { mutableStateOf(false) }
     val first = remember { FocusRequester() }
-    // Focusing the field opens the keyboard, which would draw over the opening; wait for it to finish.
-    LaunchedEffect(model.introShowing) { if (!model.introShowing) runCatching { first.requestFocus() } }
+    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     Row(Modifier.fillMaxSize().padding(horizontal = 96.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text("Harbor account", style = H.title.copy(fontSize = 48.sp_()))
