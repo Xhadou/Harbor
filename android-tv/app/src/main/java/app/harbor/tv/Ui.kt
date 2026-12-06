@@ -3,6 +3,7 @@ package app.harbor.tv
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +22,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -88,8 +99,7 @@ fun LoginScreen(model: AppModel) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     val first = remember { FocusRequester() }
-    // Focusing the field opens the keyboard, which would draw over the opening; wait for it to finish.
-    LaunchedEffect(model.introShowing) { if (!model.introShowing) runCatching { first.requestFocus() } }
+    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     Row(Modifier.fillMaxSize().padding(horizontal = 96.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text("Harbor", style = H.title.copy(fontSize = 56.sp_()))
@@ -110,14 +120,33 @@ fun LoginScreen(model: AppModel) {
 
 internal fun Int.sp_() = androidx.compose.ui.unit.TextUnit(this.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp)
 
+/**
+ * A text field for the remote. Focus lands on the box and only highlights it; OK starts editing, which is
+ * when the keyboard opens. Next/Done, Back or moving focus away ends editing and hands focus back to the box.
+ */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 internal fun Field(label: String, value: String, secret: Boolean, ime: ImeAction, modifier: Modifier, onChange: (String) -> Unit) {
     var focused by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf(false) }
+    val box = remember { FocusRequester() }
+    val input = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    fun stop(next: Boolean) {
+        editing = false
+        keyboard?.hide()
+        if (next) focusManager.moveFocus(FocusDirection.Down) else runCatching { box.requestFocus() }
+    }
+    LaunchedEffect(editing) { if (editing) runCatching { input.requestFocus() } }
     Box(
         modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-            .background(if (focused) H.surfaceHi else H.surface)
-            .onFocusChanged { focused = it.isFocused }
+            .background(if (focused || editing) H.surfaceHi else H.surface)
+            // Focus without editing must be plainly visible from the sofa: the fill alone barely changes.
+            .border(2.dp, if (focused) H.light.copy(alpha = if (editing) 0.45f else 0.9f) else Color.Transparent, RoundedCornerShape(12.dp))
+            .focusRequester(box)
+            .onFocusChanged { focused = it.hasFocus }
+            .clickable { editing = true }
             .padding(horizontal = 20.dp, vertical = 14.dp),
     ) {
         if (value.isEmpty()) Text(label, style = H.body)
@@ -126,10 +155,34 @@ internal fun Field(label: String, value: String, secret: Boolean, ime: ImeAction
             onValueChange = onChange,
             singleLine = true,
             textStyle = H.label,
-            cursorBrush = SolidColor(H.text),
+            cursorBrush = SolidColor(if (editing) H.text else Color.Transparent),
             visualTransformation = if (secret) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
             keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else KeyboardType.Email, imeAction = ime),
-            modifier = Modifier.fillMaxWidth(),
+            keyboardActions = KeyboardActions(onNext = { stop(next = true) }, onDone = { stop(next = false) }),
+            modifier = Modifier.fillMaxWidth()
+                .focusRequester(input)
+                .focusProperties { canFocus = editing }
+                .onFocusChanged { if (!it.isFocused && editing) editing = false }
+                // The keyboard takes the first Back itself and closes without telling the field, so the
+                // remote must still be able to leave: Up/Down end editing and move on, OK brings the keyboard
+                // back, and Back ends editing. Each key is swallowed whole so nothing else acts on it.
+                .onPreviewKeyEvent {
+                    if (!editing) return@onPreviewKeyEvent false
+                    val up = it.type == KeyEventType.KeyUp
+                    when (it.key) {
+                        Key.Back -> { if (up) stop(next = false); true }
+                        Key.DirectionDown, Key.DirectionUp -> {
+                            if (!up) {
+                                editing = false
+                                keyboard?.hide()
+                                focusManager.moveFocus(if (it.key == Key.DirectionDown) FocusDirection.Down else FocusDirection.Up)
+                            }
+                            true
+                        }
+                        Key.DirectionCenter, Key.Enter -> { if (up) keyboard?.show(); true }
+                        else -> false
+                    }
+                },
         )
     }
 }
