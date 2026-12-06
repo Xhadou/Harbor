@@ -14,6 +14,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Device.init(this)
+        intent.getStringExtra("tier")?.let { t -> Tier.entries.firstOrNull { it.name.equals(t, true) }?.let(Device::preview) }
         android.util.Log.i("HarborTV", Device.profile?.describe().orEmpty())
         watchFrames()
         setContent {

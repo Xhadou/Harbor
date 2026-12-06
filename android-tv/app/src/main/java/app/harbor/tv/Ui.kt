@@ -134,7 +134,7 @@ private fun Field(label: String, value: String, secret: Boolean, ime: ImeAction,
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun PosterCard(title: String, poster: String?, progress: Float, width: androidx.compose.ui.unit.Dp, onFocus: () -> Unit, onClick: () -> Unit) {
+private fun PosterCard(title: String, poster: String?, progress: Float, width: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
     val lift by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "lift")
@@ -149,6 +149,7 @@ private fun PosterCard(title: String, poster: String?, progress: Float, width: a
     Column(Modifier.width(width)) {
         Box(
             Modifier.fillMaxWidth().height(width * 1.5f)
+                .then(modifier)
                 .graphicsLayer { scaleX = lift; scaleY = lift; shadowElevation = if (fx.shadows && focused) 28f else 0f; ambientShadowColor = Color.Black; spotShadowColor = Color.Black }
                 .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
                 .clickable(onClick = onClick),
@@ -170,6 +171,13 @@ private fun PosterCard(title: String, poster: String?, progress: Float, width: a
 fun HomeScreen(model: AppModel) {
     val cardWidth = (LocalConfiguration.current.screenWidthDp / 7.4f).dp
     var hero by remember { mutableStateOf<Triple<String, String?, String?>?>(null) } // name, description, image
+    val firstCard = remember { FocusRequester() }
+    LaunchedEffect(model.rows.isNotEmpty(), model.continueWatching.isNotEmpty()) {
+        if (model.rows.isNotEmpty() || model.continueWatching.isNotEmpty()) {
+            // The card is composed a few frames after the data arrives; ask until it exists.
+            repeat(20) { if (runCatching { firstCard.requestFocus() }.isSuccess) return@LaunchedEffect; kotlinx.coroutines.delay(60) }
+        }
+    }
     Box(Modifier.fillMaxSize()) {
         if (LocalFx.current.homeBackdrop) Backdrop(hero?.third)
         Column(Modifier.fillMaxSize()) {
@@ -188,7 +196,7 @@ fun HomeScreen(model: AppModel) {
                 if (model.continueWatching.isNotEmpty()) item {
                     Section("Continue watching") {
                         items(model.continueWatching, key = { it._id }) { it0 ->
-                            PosterCard(it0.name, it0.poster, it0.progress, cardWidth, { hero = Triple(it0.name, null, it0.poster) }) {
+                            PosterCard(it0.name, it0.poster, it0.progress, cardWidth, if (it0._id == model.continueWatching.first()._id) Modifier.focusRequester(firstCard) else Modifier, { hero = Triple(it0.name, null, it0.poster) }) {
                                 model.openDetail(Screen.Detail(it0.type, it0._id.substringBefore(":"), it0.name, it0.poster, it0.state?.video_id))
                             }
                         }
@@ -197,7 +205,7 @@ fun HomeScreen(model: AppModel) {
                 items(model.rows, key = { it.title }) { row ->
                     Section(row.title) {
                         items(row.items, key = { it.id }) { m ->
-                            PosterCard(m.name, m.poster, 0f, cardWidth, { hero = Triple(m.name, m.description, m.background ?: m.poster) }) {
+                            PosterCard(m.name, m.poster, 0f, cardWidth, if (model.continueWatching.isEmpty() && row === model.rows.first() && m.id == row.items.first().id) Modifier.focusRequester(firstCard) else Modifier, { hero = Triple(m.name, m.description, m.background ?: m.poster) }) {
                                 model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
                             }
                         }
@@ -262,7 +270,7 @@ private fun Episodes(model: AppModel, meta: Meta, d: Screen.Detail, focus: Focus
     Spacer(Modifier.height(16.dp))
     val episodes = meta.videos.filter { it.season == season }.sortedBy { it.episode }
     val resumeIndex = episodes.indexOfFirst { it.id == d.resumeVideo }.coerceAtLeast(0)
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 12.dp)) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
         items(episodes.size, key = { episodes[it].id }) { i ->
             val v = episodes[i]
             EpisodeCard(v, Modifier.then(if (i == resumeIndex) Modifier.focusRequester(focus) else Modifier)) { model.loadStreams(meta.type, v.id) }
