@@ -107,6 +107,7 @@ data class Meta(
     val releaseInfo: String? = null,
     val imdbRating: String? = null,
     val runtime: String? = null,
+    val imdb_id: String? = null,
     val genres: List<String> = emptyList(),
     val videos: List<Video> = emptyList(),
 )
@@ -275,8 +276,23 @@ object Stremio {
             ?.jsonArray?.mapNotNull { runCatching { Parser.decodeFromJsonElement<Meta>(it) }.getOrNull() }
             ?: emptyList()
 
-    suspend fun meta(type: String, id: String): Meta =
-        Parser.decodeFromJsonElement(Parser.parseToJsonElement(Net.get("$CINEMETA/meta/$type/$id.json")).jsonObject["meta"]!!)
+    /** Meta from the addons that serve this id (TMDB-style library ids), then Cinemeta. */
+    suspend fun meta(addons: List<Addon>, type: String, id: String, name: String): Meta {
+        val bases = addons.filter { it.serves("meta", type, id) }.map { it.base } + CINEMETA
+        var last: Throwable? = null
+        for (base in bases) {
+            try {
+                return Parser.decodeFromJsonElement(Parser.parseToJsonElement(Net.get("$base/meta/$type/$id.json")).jsonObject["meta"]!!)
+            } catch (e: Exception) { last = e }
+        }
+        // Library ids like tmdb:movie:123 that no addon serves: find the same title in Cinemeta by name.
+        if (id.startsWith("tmdb:") && name.isNotBlank()) {
+            val q = java.net.URLEncoder.encode(name, "UTF-8").replace("+", "%20")
+            val hit = catalog(CINEMETA, type, "top/search=$q").firstOrNull { it.name.equals(name, ignoreCase = true) }
+            if (hit != null) return meta(emptyList(), type, hit.id, "")
+        }
+        throw last ?: IllegalStateException("No meta")
+    }
 
     /** Streams from every installed addon that serves this title, best first. */
     suspend fun streams(addons: List<Addon>, type: String, id: String, device: DeviceProfile): List<Stream> = coroutineScope {
