@@ -131,6 +131,16 @@ object VaultCrypto {
     /** The sealed sections that grow are gzipped before sealing (sealed-section.ts `pack`). */
     fun gunzip(bytes: ByteArray): String = GZIPInputStream(ByteArrayInputStream(bytes)).use { it.readBytes().toString(Charsets.UTF_8) }
 
+    fun gzip(text: String): ByteArray = java.io.ByteArrayOutputStream().also { out ->
+        java.util.zip.GZIPOutputStream(out).use { it.write(text.toByteArray(Charsets.UTF_8)) }
+    }.toByteArray()
+
+    /** vault-crypto.ts `sealVault`: `{ v: 2, kid, iv, ct }` over the JSON text, bound to `context`. */
+    fun sealVault(raw: ByteArray, context: String, plainJson: String): Map<String, Any> {
+        val sealed = aesSeal(raw, plainJson.toByteArray(Charsets.UTF_8), "harbor-vault-v2|$context")
+        return mapOf("v" to 2, "kid" to keyIdOf(raw), "iv" to sealed.iv, "ct" to sealed.ct)
+    }
+
     // ------------------------------------------------------------ recovery key
 
     /** The vault key, or null if the code is wrong or the wrap was altered. */
