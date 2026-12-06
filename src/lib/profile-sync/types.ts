@@ -166,6 +166,8 @@ export type LocalProfileLike = {
 export type RosterStore = {
   read: () => LocalProfileLike[];
   apply: (plan: RosterApply) => void;
+  /** Profiles a Harbor sign-out took off this device, kept to be given back at the next sign-in. */
+  stashed?: () => LocalProfileLike[];
 };
 
 export type RosterApply = {

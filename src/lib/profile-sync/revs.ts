@@ -99,6 +99,14 @@ export function bindAccount(accountId: string): void {
   setItemWithRecovery(ACCOUNT_KEY, accountId);
 }
 
+/**
+ * After a sign-out took the account's profiles off this device, the next sign-in must be a
+ * first pull: that is what adopts the account's roster instead of pushing this device's.
+ */
+export function unbindAccount(): void {
+  removeKey(ACCOUNT_KEY);
+}
+
 export function lastPullAt(): number {
   try {
     return Number(localStorage.getItem(LAST_PULL_KEY)) || 0;

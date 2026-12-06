@@ -62,6 +62,10 @@ function readKid(raw: unknown): LocalProfileLike["kid"] {
   };
 }
 
+export function readStashedRoster(): LocalProfileLike[] {
+  return store?.stashed?.() ?? [];
+}
+
 export function applyRoster(apply: RosterApply): boolean {
   if (!store) return false;
   store.apply(apply);

@@ -209,6 +209,8 @@ export type PlanInput = {
   server: WireProfile[];
   firstPull: boolean;
   mapping: Record<string, string>;
+  /** Profiles a Harbor sign-out removed from this device; they keep their old local ids. */
+  stashed?: LocalProfileLike[];
 };
 
 /**
@@ -232,6 +234,12 @@ export function planRoster(input: PlanInput): RosterPlan {
   for (const p of local) {
     const sid = mapping[p.id];
     if (sid) localBySyncId.set(sid, p);
+  }
+  // Coming back after a sign-out: the same local id finds the data the profile left on
+  // this device, and the stashed record carries its device-only password and parent PIN.
+  for (const p of input.stashed ?? []) {
+    const sid = mapping[p.id];
+    if (sid && !localBySyncId.has(sid)) localBySyncId.set(sid, p);
   }
 
   // A device signing in for the first time already has a primary: a fresh install makes
