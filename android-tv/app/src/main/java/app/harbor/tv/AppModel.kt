@@ -159,7 +159,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         rows = emptyList()
         stack.clear()
         stack.add(if (activeKey == null) Screen.Login else Screen.Home)
-        if (activeKey != null) loadHome()
+        if (activeKey == null) return
+        // The vault from launch can be hours old: what this profile watched elsewhere since
+        // is only in a fresh pull. The Stremio key is read before it, so a failed pull costs nothing.
+        viewModelScope.launch {
+            if (harbor.signedIn) runCatching { pullAccount() }
+            if (active == p) loadHome()
+        }
     }
 
     /** The profile whose Stremio login `p` uses: its own, or the one it shares. */
