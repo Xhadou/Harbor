@@ -197,7 +197,7 @@ fun HomeScreen(model: AppModel) {
                     Section("Continue watching") {
                         items(model.continueWatching, key = { it._id }) { it0 ->
                             PosterCard(it0.name, it0.poster, it0.progress, cardWidth, if (it0._id == model.continueWatching.first()._id) Modifier.focusRequester(firstCard) else Modifier, { hero = Triple(it0.name, null, it0.poster) }) {
-                                model.openDetail(Screen.Detail(it0.type, it0._id.substringBefore(":"), it0.name, it0.poster, it0.state?.video_id))
+                                model.openDetail(Screen.Detail(it0.type, it0._id, it0.name, it0.poster, it0.state?.video_id))
                             }
                         }
                     }
@@ -340,6 +340,10 @@ private fun StreamRow(s: Stream, modifier: Modifier, onClick: () -> Unit) {
 @Composable
 fun PlayerScreen(model: AppModel, p: Screen.Play) {
     val context = LocalContext.current
+    val startMs = remember {
+        val st = model.libraryItem(p.id)?.state
+        if (st != null && st.video_id == p.videoId && st.timeOffset > 0) st.timeOffset else 0L
+    }
     val player = remember {
         val http = OkHttpDataSource.Factory(Net.client)
         val load = DefaultLoadControl.Builder()
@@ -350,7 +354,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http)))
             .setLoadControl(load)
             .build().apply {
-                setMediaItem(MediaItem.fromUri(p.url))
+                setMediaItem(MediaItem.fromUri(p.url), startMs)
                 prepare()
                 playWhenReady = true
             }
