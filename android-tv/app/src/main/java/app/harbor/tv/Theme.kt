@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
@@ -76,4 +77,28 @@ fun FocusButton(label: String, modifier: Modifier = Modifier, onClick: () -> Uni
     ) {
         Text(label, style = H.label.copy(color = if (focused) H.onLight else H.text))
     }
+}
+
+/**
+ * Swaps `target`'s content with a fade-through: the old content fades out, then the new fades in.
+ * They never overlap, and the fade modulates each draw instead of using an offscreen layer:
+ * an overlapping crossfade cost the Mali-470 183 ms frames. Keys wait until the new content is in,
+ * so a second press can't act on the screen that is leaving.
+ */
+@Composable
+fun <T> FadeThrough(target: T, modifier: Modifier = Modifier, content: @Composable (T) -> Unit) {
+    val fx = LocalFx.current
+    var shown by remember { mutableStateOf(target) }
+    val alpha = remember { androidx.compose.animation.core.Animatable(1f) }
+    androidx.compose.runtime.LaunchedEffect(target) {
+        if (target == shown) { alpha.animateTo(1f, tween(fx.fadeInMs)); return@LaunchedEffect }
+        alpha.animateTo(0f, tween(fx.fadeOutMs, easing = androidx.compose.animation.core.FastOutLinearInEasing))
+        shown = target
+        alpha.animateTo(1f, tween(fx.fadeInMs, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
+    }
+    Box(
+        modifier
+            .graphicsLayer { this.alpha = alpha.value; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha }
+            .onPreviewKeyEvent { shown != target },
+    ) { content(shown) }
 }

@@ -74,7 +74,7 @@ import coil.compose.AsyncImage
 private val Edge = 48.dp
 
 @Composable
-private fun Backdrop(url: String?) {
+internal fun Backdrop(url: String?) {
     val fx = LocalFx.current
     Box(Modifier.fillMaxSize()) {
         if (url != null) {
@@ -194,7 +194,7 @@ internal fun Field(label: String, value: String, secret: Boolean, ime: ImeAction
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun PosterCard(title: String, poster: String?, progress: Float, width: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
+internal fun PosterCard(title: String, poster: String?, progress: Float, width: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
     val lift by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "lift")
@@ -223,72 +223,6 @@ private fun PosterCard(title: String, poster: String?, progress: Float, width: a
         }
         Spacer(Modifier.height(8.dp))
         Text(title, style = H.label.copy(color = if (focused) H.text else H.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-fun HomeScreen(model: AppModel) {
-    val cardWidth = (LocalConfiguration.current.screenWidthDp / 7.4f).dp
-    var hero by remember { mutableStateOf<Triple<String, String?, String?>?>(null) } // name, description, image
-    val firstCard = remember { FocusRequester() }
-    LaunchedEffect(model.rows.isNotEmpty(), model.continueWatching.isNotEmpty()) {
-        if (model.rows.isNotEmpty() || model.continueWatching.isNotEmpty()) {
-            // The card is composed a few frames after the data arrives; ask until it exists.
-            repeat(20) { if (runCatching { firstCard.requestFocus() }.isSuccess) return@LaunchedEffect; kotlinx.coroutines.delay(60) }
-        }
-    }
-    Box(Modifier.fillMaxSize()) {
-        if (LocalFx.current.homeBackdrop) Backdrop(hero?.third)
-        Column(Modifier.fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(start = Edge, end = Edge, top = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Harbor", style = H.title.copy(fontSize = 26.sp_()))
-                Spacer(Modifier.weight(1f))
-                Text(Device.profile?.tier?.name?.lowercase().orEmpty(), style = H.body.copy(fontSize = 13.sp_()), modifier = Modifier.padding(end = 20.dp))
-                model.active?.let { FocusButton(it.name, Modifier.padding(end = 12.dp)) { model.switchProfile() } }
-                // A login from the vault is the profile's own, signed out where it was signed in.
-                if (!model.vaultLogin) FocusButton("Sign out") { model.signOut() }
-            }
-            Column(Modifier.height(150.dp).padding(horizontal = Edge, vertical = 16.dp), verticalArrangement = Arrangement.Bottom) {
-                Text(hero?.first.orEmpty(), style = H.title.copy(fontSize = 34.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(6.dp))
-                Text(hero?.second.orEmpty(), style = H.body, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth(0.55f))
-            }
-            LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                if (model.update != null) item(key = "update") { UpdateCard(model, { runCatching { firstCard.requestFocus() } }, Modifier.padding(horizontal = Edge)) }
-                if (model.continueWatching.isNotEmpty()) item {
-                    Section("Continue watching") {
-                        items(model.continueWatching, key = { it._id }) { it0 ->
-                            PosterCard(it0.name, it0.poster, it0.progress, cardWidth, if (it0._id == model.continueWatching.first()._id) Modifier.focusRequester(firstCard) else Modifier, { hero = Triple(it0.name, null, it0.poster) }) {
-                                model.openDetail(Screen.Detail(it0.type, it0._id, it0.name, it0.poster, it0.state?.video_id))
-                            }
-                        }
-                    }
-                }
-                items(model.rows, key = { it.title }) { row ->
-                    Section(row.title) {
-                        items(row.items, key = { it.id }) { m ->
-                            PosterCard(m.name, m.poster, 0f, cardWidth, if (model.continueWatching.isEmpty() && row === model.rows.first() && m.id == row.items.first().id) Modifier.focusRequester(firstCard) else Modifier, { hero = Triple(m.name, m.description, m.background ?: m.poster) }) {
-                                model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-private fun Section(title: String, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
-    Column {
-        Text(title, style = H.label.copy(color = H.text), modifier = Modifier.padding(start = Edge, bottom = 10.dp))
-        LazyRow(
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Edge, vertical = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            content = content,
-        )
     }
 }
 

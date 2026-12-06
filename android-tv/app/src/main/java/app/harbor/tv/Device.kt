@@ -30,12 +30,17 @@ data class Fx(
     val introWall: Boolean,
     /** Those posters drift, as on the Mac. */
     val introScroll: Boolean,
+    /** The open rail fades off into the page instead of ending in a straight edge (a full-height gradient). */
+    val railEdge: Boolean,
+    /** Fade-through between screens: the old one out, then the new one in; they never overlap. */
+    val fadeOutMs: Int,
+    val fadeInMs: Int,
 )
 
 fun fxFor(tier: Tier): Fx = when (tier) {
-    Tier.LITE -> Fx(shadows = false, homeBackdrop = false, backdropGradients = false, crossfadeMs = 0, lift = 1.05f, liftMs = 150, imageScale = 1f, introWall = false, introScroll = false)
-    Tier.STANDARD -> Fx(shadows = false, homeBackdrop = true, backdropGradients = true, crossfadeMs = 220, lift = 1.07f, liftMs = 200, imageScale = 1f, introWall = true, introScroll = false)
-    Tier.PREMIUM -> Fx(shadows = true, homeBackdrop = true, backdropGradients = true, crossfadeMs = 360, lift = 1.08f, liftMs = 260, imageScale = 1.25f, introWall = true, introScroll = true)
+    Tier.LITE -> Fx(shadows = false, homeBackdrop = false, backdropGradients = false, crossfadeMs = 150, lift = 1.05f, liftMs = 150, imageScale = 1f, introWall = false, introScroll = false, railEdge = false, fadeOutMs = 110, fadeInMs = 160)
+    Tier.STANDARD -> Fx(shadows = false, homeBackdrop = true, backdropGradients = true, crossfadeMs = 220, lift = 1.07f, liftMs = 200, imageScale = 1f, introWall = true, introScroll = false, railEdge = true, fadeOutMs = 140, fadeInMs = 200)
+    Tier.PREMIUM -> Fx(shadows = true, homeBackdrop = true, backdropGradients = true, crossfadeMs = 360, lift = 1.08f, liftMs = 260, imageScale = 1.25f, introWall = true, introScroll = true, railEdge = true, fadeOutMs = 160, fadeInMs = 240)
 }
 
 class DeviceProfile(
