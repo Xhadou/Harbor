@@ -108,7 +108,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         streamsFor = videoId
         streams = null
         viewModelScope.launch {
-            streams = runCatching { Stremio.streams(addons, type, videoId) }.getOrDefault(emptyList())
+            val device = Device.profile
+            streams = runCatching { Stremio.streams(addons, type, videoId, device ?: error("no device profile")) }.getOrDefault(emptyList())
         }
     }
 

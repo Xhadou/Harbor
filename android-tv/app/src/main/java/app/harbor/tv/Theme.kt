@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +31,8 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import androidx.tv.material3.darkColorScheme
 
+val LocalFx = staticCompositionLocalOf { fxFor(Tier.LITE) }
+
 object H {
     val bg = Color(0xFF0A0B0C)
     val surface = Color(0xFF16181B)
@@ -45,8 +49,11 @@ object H {
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun HarborTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = darkColorScheme(background = H.bg, surface = H.surface, onSurface = H.text)) {
-        Box(Modifier.fillMaxSize().background(H.bg)) { content() }
+    val fx = Device.profile?.fx ?: fxFor(Tier.LITE)
+    CompositionLocalProvider(LocalFx provides fx) {
+        MaterialTheme(colorScheme = darkColorScheme(background = H.bg, surface = H.surface, onSurface = H.text)) {
+            Box(Modifier.fillMaxSize().background(H.bg)) { content() }
+        }
     }
 }
 
@@ -55,7 +62,8 @@ fun HarborTheme(content: @Composable () -> Unit) {
 @Composable
 fun FocusButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    val scale by animateFloatAsState(if (focused) 1.04f else 1f, tween(160), label = "btn")
+    val fx = LocalFx.current
+    val scale by animateFloatAsState(if (focused) 1f + (fx.lift - 1f) * 0.6f else 1f, tween(fx.liftMs), label = "btn")
     Box(
         modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }
