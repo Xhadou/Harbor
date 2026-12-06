@@ -20,15 +20,17 @@ class MainActivity : ComponentActivity() {
         setContent {
             HarborTheme {
                 BackHandler(enabled = model.stack.size > 1) { model.back() }
-                if (model.introArrived) when (val s = model.screen) {
-                    Screen.Login -> LoginScreen(model)
-                    Screen.Home -> HomeScreen(model)
-                    Screen.Who -> WhoScreen(model)
-                    Screen.HarborLogin -> HarborLoginScreen(model)
-                    Screen.Unlock -> UnlockScreen(model)
-                    is Screen.Pin -> PinScreen(model, s)
-                    is Screen.Detail -> DetailScreen(model, s)
-                    is Screen.Play -> PlayerScreen(model, s)
+                if (model.introArrived) FadeThrough(model.screen) { s ->
+                    when (s) {
+                        Screen.Login -> LoginScreen(model)
+                        Screen.Home -> BrowseScreen(model)
+                        Screen.Who -> WhoScreen(model)
+                        Screen.HarborLogin -> HarborLoginScreen(model)
+                        Screen.Unlock -> UnlockScreen(model)
+                        is Screen.Pin -> PinScreen(model, s)
+                        is Screen.Detail -> DetailScreen(model, s)
+                        is Screen.Play -> PlayerScreen(model, s)
+                    }
                 }
                 if (model.introShowing) Intro(model.introPosters, model.introSkipped, onArrived = { model.introArrived = true }) { model.introShowing = false }
             }

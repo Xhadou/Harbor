@@ -31,6 +31,12 @@ sealed interface Screen {
 
 class Row(val title: String, val items: List<Meta>)
 
+/** The rail's places. Home and the browse pages share one screen; the rail switches between them. */
+enum class Place(val label: String) { Search("Search"), Home("Home"), Movies("Movies"), Shows("Shows"), Library("My Library"), Settings("Settings") }
+
+/** Cinemeta's genres worth a row on Movies and Shows, in the order they are shown. */
+internal val PLACE_GENRES = listOf("Action", "Comedy", "Drama", "Thriller", "Sci-Fi", "Animation", "Crime", "Documentary")
+
 /** First try at once, then after 5 s, 20 s and a minute: long enough to ride out a slow spell. */
 private val SAVE_RETRY_WAITS_MS = longArrayOf(0, 5_000, 20_000, 60_000)
 
@@ -96,6 +102,37 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     var continueWatching by mutableStateOf<List<LibItem>>(emptyList())
     var rows by mutableStateOf<List<Row>>(emptyList())
+    /** The profile's saved titles, newest first, for My Library. */
+    var saved by mutableStateOf<List<Meta>>(emptyList())
+        private set
+
+    var place by mutableStateOf(Place.Home)
+    /** Per place: the card focus left from ("row/id") and the page's scroll, so Back returns to them. */
+    val returnTo = mutableMapOf<Place, String>()
+    val scrollOf = mutableMapOf<Place, Pair<Int, Int>>()
+    /** Movies' and Shows' rows, fetched the first time the page opens and kept for the session. */
+    var placeRows by mutableStateOf<Map<Place, List<Row>>>(emptyMap())
+        private set
+
+    /** Opens a rail place; Movies and Shows fetch their rows once. */
+    fun go(p: Place) {
+        place = p
+        val type = when (p) { Place.Movies -> "movie"; Place.Shows -> "series"; else -> return }
+        if (placeRows.containsKey(p)) return
+        placeRows = placeRows + (p to emptyList())
+        viewModelScope.launch {
+            val catalogs = listOf("Popular" to "top", "Top rated" to "imdbRating") + PLACE_GENRES.map { it to "top/genre=$it" }
+            // Every row at once; each lands as it arrives, in the page's order.
+            val loaded = catalogs.map { (title, id) ->
+                async(Dispatchers.Default) { Row(title, runCatching { Stremio.catalog(Stremio.CINEMETA, type, id) }.getOrDefault(emptyList())) }
+            }
+            val done = arrayOfNulls<Row>(loaded.size)
+            loaded.forEachIndexed { i, d ->
+                done[i] = d.await()
+                placeRows = placeRows + (p to done.filterNotNull().filter { it.items.isNotEmpty() })
+            }
+        }
+    }
     private var addons: List<Addon> = emptyList()
     private var library: List<LibItem> = emptyList()
 
@@ -190,6 +227,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         vaultLogin = own != null
         continueWatching = emptyList()
         rows = emptyList()
+        saved = emptyList()
+        place = Place.Home
+        returnTo.clear()
+        scrollOf.clear()
         stack.clear()
         stack.add(if (activeKey == null) Screen.Login else Screen.Home)
         if (activeKey == null) return
@@ -253,6 +294,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         prefs.edit().remove("authKey").apply()
         continueWatching = emptyList()
         rows = emptyList()
+        saved = emptyList()
+        place = Place.Home
         stack.clear()
         stack.add(Screen.Login)
     }
@@ -356,7 +399,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             addons = add.await()
             continueWatching = if (shelf?.privateWatching == true) shelf.privateContinue.take(20) else cloudContinue(shelf)
             android.util.Log.i("HarborTV", "continue watching ${continueWatching.size}")
-            val saved = library.filter { !it.removed && !it.temp && shelf?.owns(it._id) != false }.sortedByDescending { it._mtime }
+            saved = library.filter { !it.removed && !it.temp && shelf?.owns(it._id) != false }.sortedByDescending { it._mtime }
                 .map { Meta(id = it._id, type = it.type, name = it.name, poster = it.poster) }
             rows = listOf(Row("Your library", saved), Row("Popular movies", movies.await()), Row("Popular series", series.await()))
                 .filter { it.items.isNotEmpty() }
