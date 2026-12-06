@@ -1,5 +1,6 @@
 import { socialGet, socialPost } from "@/lib/social/client";
 import { authToken, refreshTokenValue } from "@/lib/theme-auth";
+import { isOwnBackendKey, ownGet, ownPost } from "./own-backend";
 import type { PushResponse, PushResult, PushWrite, SyncDoc, SyncStateResponse } from "./types";
 
 /**
@@ -127,10 +128,42 @@ export function resultKey(result: PushResult): string {
   return result.ok ? "" : result.current.key;
 }
 
+/**
+ * Both servers, or a failed pull. Half an answer is the dangerous case: a full state is
+ * authoritative that the account holds nothing under a key it does not list, so missing
+ * the own service's half would let this device push its vault over the account's.
+ */
 export async function fetchSyncState(signal?: AbortSignal): Promise<SyncStateResponse> {
-  return asState(await socialGet<unknown>(STATE_PATH, signal));
+  const [harbor, own] = await Promise.all([
+    socialGet<unknown>(STATE_PATH, signal).then(asState),
+    ownGet<unknown>(STATE_PATH, signal).then(asState),
+  ]);
+  return {
+    ...harbor,
+    docs: [
+      ...harbor.docs.filter((d) => !isOwnBackendKey(d.key)),
+      ...own.docs.filter((d) => isOwnBackendKey(d.key)),
+    ],
+  };
 }
 
+/** Each write to the server that keeps its section; results carry their keys so they can be merged. */
 export async function pushSyncWrites(writes: PushWrite[]): Promise<PushResponse> {
-  return asPushResponse(await socialPost<unknown>(PUSH_PATH, { writes }));
+  const own = writes.filter((w) => isOwnBackendKey(w.key));
+  const harbor = writes.filter((w) => !isOwnBackendKey(w.key));
+  const send = async (list: PushWrite[], post: typeof socialPost) => {
+    if (list.length === 0) return null;
+    const response = asPushResponse(await post<unknown>(PUSH_PATH, { writes: list }));
+    return {
+      ...response,
+      results: response.results.map((r, i) =>
+        resultKey(r) || !list[i] ? r : { ...r, key: list[i].key },
+      ),
+    };
+  };
+  const [a, b] = await Promise.all([send(harbor, socialPost), send(own, ownPost)]);
+  return {
+    serverTime: a?.serverTime ?? b?.serverTime ?? "",
+    results: [...(a?.results ?? []), ...(b?.results ?? [])],
+  };
 }

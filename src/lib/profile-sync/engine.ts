@@ -12,6 +12,7 @@ import {
 import { ACCOUNT_KEY, removeKey } from "./keys";
 import { knownSyncIds, localIdFor } from "./id-map";
 import { clearAllParked, clearParked, park } from "./parked";
+import { OWN_BACKEND_SECTIONS } from "./own-backend";
 import { MAX_PUSH_BYTES, MAX_WRITES_PER_PUSH, byteLength, sectionLimit } from "./limits";
 import {
   clearQueue,
@@ -99,6 +100,49 @@ function serialize(value: unknown): string {
 function resolveProfileId(scope: string, section: SectionKey): string | null {
   if (isAccountSection(section)) return scope === ACCOUNT_SCOPE ? "" : null;
   return localIdFor(scope);
+}
+
+const MOVED_KEY = "harbor.sync.own-backend.v1";
+
+/**
+ * Once per device: the sections that moved to the own service (own-backend.ts) were refused
+ * by Harbor's server until now, and each refusal parked this device's copy, which nothing
+ * sends again by itself. Send what this device holds now, and drop those parked copies:
+ * they were never a conflict with another device, only a server that would not store them.
+ */
+function requeueMovedSections(): void {
+  try {
+    if (localStorage.getItem(MOVED_KEY)) return;
+  } catch {
+    return;
+  }
+  const keys = [
+    ...registeredAccountSections()
+      .filter((s) => OWN_BACKEND_SECTIONS.has(s))
+      .map((s) => docKey(s, ACCOUNT_SCOPE)),
+    ...registeredProfileSections()
+      .filter((s) => OWN_BACKEND_SECTIONS.has(s))
+      .flatMap((s) => knownSyncIds().map((id) => docKey(s, id))),
+  ];
+  for (const key of keys) {
+    clearParked(key);
+    const parsed = parseDocKey(key);
+    const adapter = parsed && sectionAdapter(parsed.section);
+    const profileId = parsed && resolveProfileId(parsed.scope, parsed.section);
+    if (!parsed || !adapter || profileId == null) continue;
+    let value: unknown;
+    try {
+      value = adapter.read(profileId);
+    } catch {
+      continue;
+    }
+    if (!isStructurallyEmpty(value)) enqueueDirty(key);
+  }
+  try {
+    localStorage.setItem(MOVED_KEY, "1");
+  } catch {
+    /* tried again after the next pull */
+  }
 }
 
 function rankOf(key: string): number {
@@ -270,6 +314,7 @@ export async function runPull(signal?: AbortSignal): Promise<PullOutcome> {
   // first customisation until the next scheduled pull.
   settleRoster(state.docs);
   markHydrationAfterPull(state.docs, applied);
+  requeueMovedSections();
   bindAccount(account);
   markPulledNow();
   if (firstPull) setRosterFirstPull(false);

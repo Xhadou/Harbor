@@ -1,0 +1,12 @@
+name = "harbor-vault-sync"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+HARBOR_API = "https://harborcommunity.site/themes/api"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "harbor-vault-sync"
+# Filled in by `wrangler d1 create harbor-vault-sync` (see README.md).
+database_id = "00000000-0000-0000-0000-000000000000"
