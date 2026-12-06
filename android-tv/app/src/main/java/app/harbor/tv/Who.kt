@@ -106,6 +106,7 @@ fun WhoScreen(model: AppModel) {
                 FocusButton("Sign out of Harbor") { model.signOutHarbor() }
             }
         }
+        UpdateCard(model, { runCatching { first.requestFocus() } }, Modifier.padding(top = 32.dp))
     }
 }
 
@@ -171,7 +172,8 @@ fun HarborLoginScreen(model: AppModel) {
     var show by remember { mutableStateOf(false) }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
-    Row(Modifier.fillMaxSize().padding(horizontal = 96.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 96.dp), verticalArrangement = Arrangement.Center) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text("Harbor account", style = H.title.copy(fontSize = 48.sp_()))
             Spacer(Modifier.height(12.dp))
@@ -184,5 +186,7 @@ fun HarborLoginScreen(model: AppModel) {
             model.error?.let { Text(it, style = H.body.copy(color = Color(0xFFFF8A80))) }
             FocusButton(if (model.busy) "Signing in…" else "Sign in", Modifier.fillMaxWidth()) { model.signInHarbor(user, pass) }
         }
+    }
+    UpdateCard(model, { runCatching { first.requestFocus() } }, Modifier.padding(top = 32.dp))
     }
 }
