@@ -308,7 +308,10 @@ private fun StreamList(model: AppModel, streams: List<Stream>?, title: String) {
             items(streams.size) { i ->
                 val s = streams[i]
                 StreamRow(s, if (i == 0) Modifier.focusRequester(first) else Modifier) {
-                    s.url?.let { model.push(Screen.Play(it, title)) }
+                    s.url?.let { url ->
+                        val meta = model.meta
+                        model.push(Screen.Play(url, title, meta?.type ?: "movie", meta?.id ?: "", meta?.name ?: title, meta?.poster, model.streamsFor ?: meta?.id ?: ""))
+                    }
                 }
             }
         }
@@ -334,7 +337,7 @@ private fun StreamRow(s: Stream, modifier: Modifier, onClick: () -> Unit) {
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
-fun PlayerScreen(p: Screen.Play) {
+fun PlayerScreen(model: AppModel, p: Screen.Play) {
     val context = LocalContext.current
     val player = remember {
         val http = OkHttpDataSource.Factory(Net.client)
@@ -351,7 +354,14 @@ fun PlayerScreen(p: Screen.Play) {
                 playWhenReady = true
             }
     }
-    DisposableEffect(Unit) { onDispose { player.release() } }
+    DisposableEffect(Unit) {
+        val save = { model.saveProgress(p, player.currentPosition, player.duration.coerceAtLeast(0)) }
+        val listener = object : androidx.media3.common.Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) { if (!isPlaying) save() }
+        }
+        player.addListener(listener)
+        onDispose { save(); player.removeListener(listener); player.release() }
+    }
     AndroidView(
         modifier = Modifier.fillMaxSize().background(Color.Black),
         factory = { ctx -> PlayerView(ctx).apply { this.player = player; keepScreenOn = true; useController = true; controllerShowTimeoutMs = 3500 } },

@@ -198,6 +198,49 @@ object Stremio {
         return items.mapNotNull { runCatching { Parser.decodeFromJsonElement<LibItem>(it) }.getOrNull() }
     }
 
+    /**
+     * Saves where playback stopped. Edits the stored library item when there is one, so fields this app
+     * does not model survive; otherwise creates the item (same shape as src/lib/stremio.ts).
+     */
+    suspend fun saveProgress(authKey: String, type: String, id: String, name: String, poster: String?, videoId: String, offsetMs: Long, durationMs: Long) {
+        val now = java.time.Instant.now().toString()
+        val existing = call("datastoreGet", buildJsonObject {
+            put("authKey", authKey)
+            put("collection", "libraryItem")
+            put("ids", JsonArray(listOf(JsonPrimitive(id))))
+            put("all", false)
+        }).jsonArray.firstOrNull()?.jsonObject
+        val oldState = existing?.get("state")?.jsonObject ?: JsonObject(emptyMap())
+        val watchedNow = durationMs > 0 && offsetMs.toFloat() / durationMs >= 0.9f
+        val state = JsonObject(oldState + mapOf(
+            "lastWatched" to JsonPrimitive(now),
+            "timeOffset" to JsonPrimitive(if (watchedNow) 0 else offsetMs),
+            "duration" to JsonPrimitive(durationMs),
+            "video_id" to JsonPrimitive(videoId),
+            "timeWatched" to JsonPrimitive((oldState["timeWatched"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: 0L) + offsetMs),
+            "overallTimeWatched" to JsonPrimitive((oldState["overallTimeWatched"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: 0L) + offsetMs),
+        ))
+        val item = if (existing != null) JsonObject(existing + mapOf(
+            "removed" to JsonPrimitive(false), "temp" to JsonPrimitive(false), "_mtime" to JsonPrimitive(now), "state" to state,
+        )) else buildJsonObject {
+            put("_id", id); put("name", name); put("type", if (type == "series") "series" else "movie")
+            put("poster", poster?.let { JsonPrimitive(it) } ?: JsonNull)
+            put("posterShape", "poster"); put("removed", false); put("temp", true)
+            put("_ctime", now); put("_mtime", now)
+            put("state", JsonObject(mapOf(
+                "lastWatched" to JsonNull, "timeWatched" to JsonPrimitive(0), "timeOffset" to JsonPrimitive(0),
+                "overallTimeWatched" to JsonPrimitive(0), "timesWatched" to JsonPrimitive(0), "flaggedWatched" to JsonPrimitive(0),
+                "duration" to JsonPrimitive(0), "video_id" to JsonNull, "watched" to JsonNull, "lastVidReleased" to JsonNull, "noNotif" to JsonPrimitive(false),
+            ) + state))
+            put("behaviorHints", JsonObject(mapOf("defaultVideoId" to JsonNull, "featuredVideoId" to JsonNull, "hasScheduledVideos" to JsonPrimitive(false))))
+        }
+        call("datastorePut", buildJsonObject {
+            put("authKey", authKey)
+            put("collection", "libraryItem")
+            put("changes", JsonArray(listOf(item)))
+        })
+    }
+
     suspend fun addons(authKey: String): List<Addon> {
         val list = call("addonCollectionGet", buildJsonObject {
             put("authKey", authKey)
