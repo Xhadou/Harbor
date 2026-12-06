@@ -84,6 +84,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             val movies = async { runCatching { Stremio.catalog(Stremio.CINEMETA, "movie", "top") }.getOrDefault(emptyList()) }
             val series = async { runCatching { Stremio.catalog(Stremio.CINEMETA, "series", "top") }.getOrDefault(emptyList()) }
             library = lib.await()
+            android.util.Log.i("HarborTV", "library ${library.size} items, ${library.count { it.inProgress }} in progress, ${library.count { it.removed }} removed")
             addons = add.await()
             continueWatching = library.filter { it.inProgress }
                 .sortedByDescending { it._mtime }
