@@ -54,6 +54,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var introSkipped by mutableStateOf(false)
     var introArrived by mutableStateOf(false)
 
+    val version = Updates.currentVersion(app)
+    var update by mutableStateOf<TvRelease?>(null)
+    var updateStatus by mutableStateOf<UpdateStatus>(UpdateStatus.Idle)
+
     var busy by mutableStateOf(false)
     var error by mutableStateOf<String?>(null)
 
@@ -73,6 +77,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 .onSuccess(::saveIntroPool)
         }
         if (harbor.signedIn) refreshRoster()
+        checkForUpdate()
     }
 
     fun refreshRoster() {
@@ -152,6 +157,84 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         rows = emptyList()
         stack.clear()
         stack.add(Screen.Login)
+    }
+
+    private fun checkForUpdate() {
+        viewModelScope.launch {
+            // After the opening and the first screen have settled; the card is not worth a dropped frame.
+            kotlinx.coroutines.delay(5_000)
+            runCatching { Updates.latest(version) }
+                .onSuccess { r -> if (r != null && prefs.getString("updateLater", null) != r.version) update = r }
+                .onFailure { android.util.Log.w("HarborTV", "update check failed: $it") }
+        }
+    }
+
+    /** True while the card fades out, before the release is cleared and Home's row closes up. */
+    var updateLeaving by mutableStateOf(false)
+
+    /** Hides this version's card; a newer release shows it again. */
+    fun updateLater() {
+        val r = update ?: return
+        prefs.edit().putString("updateLater", r.version).apply()
+        updateLeaving = true
+        viewModelScope.launch {
+            kotlinx.coroutines.delay(300)
+            update = null
+            updateLeaving = false
+        }
+    }
+
+    fun startUpdate() {
+        val r = update ?: return
+        val app = getApplication<Application>()
+        if (updateStatus is UpdateStatus.Downloading || updateStatus is UpdateStatus.Installing) return
+        if (!Updates.canInstall(app)) {
+            updateStatus = if (Updates.askInstallPermission(app)) UpdateStatus.NeedsPermission
+            else UpdateStatus.Failed("This TV does not let apps install updates. Install it with adb instead.")
+            return
+        }
+        if (!listening) {
+            listening = true
+            androidx.core.content.ContextCompat.registerReceiver(
+                app, installStatus, android.content.IntentFilter(Updates.ACTION_STATUS), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+        }
+        updateStatus = UpdateStatus.Downloading(0, r.apkBytes)
+        viewModelScope.launch {
+            runCatching {
+                val apk = Updates.download(app, r) { done, total ->
+                    viewModelScope.launch { updateStatus = UpdateStatus.Downloading(done, total) }
+                }
+                updateStatus = UpdateStatus.Installing
+                withContext(Dispatchers.IO) { Updates.install(app, apk) }
+            }.onFailure { updateStatus = UpdateStatus.Failed("The update didn't download. Check the connection, then try again.") }
+        }
+    }
+
+    private var listening = false
+
+    /** Android's answer after an install attempt. Success replaces this app, so it never lands here. */
+    private val installStatus = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: android.content.Context, intent: android.content.Intent) {
+            when (intent.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, Int.MIN_VALUE)) {
+                // Android's own confirmation screen.
+                android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                    @Suppress("DEPRECATION")
+                    val confirm = intent.getParcelableExtra<android.content.Intent>(android.content.Intent.EXTRA_INTENT)
+                    confirm?.let { context.startActivity(it.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }
+                android.content.pm.PackageInstaller.STATUS_SUCCESS -> Unit
+                android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED -> updateStatus = UpdateStatus.Idle
+                else -> updateStatus = UpdateStatus.Failed(
+                    intent.getStringExtra(android.content.pm.PackageInstaller.EXTRA_STATUS_MESSAGE)?.takeIf { it.isNotBlank() }
+                        ?: "Android didn't install the update.",
+                )
+            }
+        }
+    }
+
+    override fun onCleared() {
+        if (listening) runCatching { getApplication<Application>().unregisterReceiver(installStatus) }
     }
 
     private fun saveIntroPool(metas: List<Meta>) {

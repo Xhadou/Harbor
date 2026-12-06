@@ -100,7 +100,8 @@ fun LoginScreen(model: AppModel) {
     var password by remember { mutableStateOf("") }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
-    Row(Modifier.fillMaxSize().padding(horizontal = 96.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 96.dp), verticalArrangement = Arrangement.Center) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text("Harbor", style = H.title.copy(fontSize = 56.sp_()))
             Spacer(Modifier.height(12.dp))
@@ -115,6 +116,8 @@ fun LoginScreen(model: AppModel) {
             }
             if (!model.harbor.signedIn) FocusButton("Use my Harbor profiles", Modifier.fillMaxWidth()) { model.push(Screen.HarborLogin) }
         }
+    }
+    UpdateCard(model, { runCatching { first.requestFocus() } }, Modifier.padding(top = 32.dp))
     }
 }
 
@@ -249,6 +252,7 @@ fun HomeScreen(model: AppModel) {
                 Text(hero?.second.orEmpty(), style = H.body, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth(0.55f))
             }
             LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                if (model.update != null) item(key = "update") { UpdateCard(model, { runCatching { firstCard.requestFocus() } }, Modifier.padding(horizontal = Edge)) }
                 if (model.continueWatching.isNotEmpty()) item {
                     Section("Continue watching") {
                         items(model.continueWatching, key = { it._id }) { it0 ->
