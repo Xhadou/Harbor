@@ -38,7 +38,9 @@ function device(srv: ReturnType<typeof server>) {
     "@tauri-apps/plugin-os": { version: () => "27.0.1" },
     "@/lib/build-info": { APP_VERSION: "1.0.9" },
     "@/lib/platform": { osClass: () => "macos", isAndroidTv: () => false },
-    "@/lib/storage-recovery": { setItemWithRecovery: (k: string, v: string) => storage.setItem(k, v) },
+    "@/lib/storage-recovery": {
+      setItemWithRecovery: (k: string, v: string) => storage.setItem(k, v),
+    },
     "@/lib/theme-auth": {
       currentAuthor: () => (signedIn ? { id: "acct" } : null),
       logoutAuthor: async () => {
@@ -165,7 +167,14 @@ test("an end is not undone by the ended device's own heartbeat written before it
   const a = device(srv);
   const now = Date.now();
   const base = { name: "Mac", app: "Harbor", os: "macOS", signedInAt: now - 1000 };
-  const ended = { id: "x", ...base, lastSeen: now - 500, updatedAt: now - 500, endedBy: "y", endedAt: now - 500 };
+  const ended = {
+    id: "x",
+    ...base,
+    lastSeen: now - 500,
+    updatedAt: now - 500,
+    endedBy: "y",
+    endedAt: now - 500,
+  };
   const heartbeat = { id: "x", ...base, lastSeen: now, updatedAt: now };
   const merged = a.s.mergeDevices({ sessions: { x: ended } }, { sessions: { x: heartbeat } });
   assert.equal(merged.sessions.x.endedBy, "y");
@@ -180,7 +189,10 @@ test("a write dated in the future does not win the merge", () => {
   const base = { name: "Mac", app: "Harbor", os: "macOS", signedInAt: now };
   const real = { id: "x", ...base, lastSeen: now, updatedAt: now };
   const forged = { id: "x", ...base, name: "Forged", lastSeen: now, updatedAt: now + 3600_000 };
-  assert.equal(a.s.mergeDevices({ sessions: { x: real } }, { sessions: { x: forged } }).sessions.x.name, "Mac");
+  assert.equal(
+    a.s.mergeDevices({ sessions: { x: real } }, { sessions: { x: forged } }).sessions.x.name,
+    "Mac",
+  );
 });
 
 test("a forged inactivity end cannot sign out a device that is in use", async () => {

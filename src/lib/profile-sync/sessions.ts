@@ -337,8 +337,7 @@ export async function settleEnds(): Promise<void> {
   if (mine?.endedBy) {
     // Idleness is judged from this device's own record, which nobody else can write.
     const idle = Date.now() - (own.lastActive ?? own.signedInAt) > limit;
-    const allowed =
-      mine.endReason === "inactive" ? idle : isOlder(order, mine.endedBy, own.id);
+    const allowed = mine.endReason === "inactive" ? idle : isOlder(order, mine.endedBy, own.id);
     if (allowed) {
       signingOut = true;
       try {
@@ -424,11 +423,7 @@ export function mergeDevices(local: unknown, incoming: unknown): DevicesDoc {
       y.updatedAt > future ? x : x.updatedAt > future ? y : y.updatedAt > x.updatedAt ? y : x;
     const other = later === x ? y : x;
     const result = { ...later };
-    if (
-      !result.endedBy &&
-      other.endedBy &&
-      (other.endedAt ?? 0) > (result.endRefusedAt ?? 0)
-    ) {
+    if (!result.endedBy && other.endedBy && (other.endedAt ?? 0) > (result.endRefusedAt ?? 0)) {
       result.endedBy = other.endedBy;
       result.endedAt = other.endedAt;
       result.endReason = other.endReason;
