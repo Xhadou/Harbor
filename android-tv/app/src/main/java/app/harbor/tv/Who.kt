@@ -106,6 +106,7 @@ fun WhoScreen(model: AppModel) {
                 FocusButton("Sign out of Harbor") { model.signOutHarbor() }
             }
         }
+        VaultStrip(model, Modifier.padding(top = 32.dp))
         UpdateCard(model, { runCatching { first.requestFocus() } }, Modifier.padding(top = 32.dp))
     }
 }

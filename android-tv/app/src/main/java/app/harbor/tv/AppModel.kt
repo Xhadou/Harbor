@@ -19,6 +19,8 @@ sealed interface Screen {
     data object Home : Screen
     data object Who : Screen
     data object HarborLogin : Screen
+    /** Getting the account's vault key: a code for another device, or the recovery key. */
+    data object Unlock : Screen
     /** `setting` = choosing a new PIN for the profile instead of unlocking it. */
     data class Pin(val profile: TvProfile, val setting: Boolean) : Screen
     data class Detail(val type: String, val id: String, val name: String, val poster: String?, val resumeVideo: String? = null) : Screen
@@ -37,6 +39,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var profiles by mutableStateOf(harbor.cachedRoster())
     var active by mutableStateOf<TvProfile?>(null)
     var rosterLoading by mutableStateOf(false)
+
+    val vault = Vault(prefs, harbor)
+    var vaultStatus by mutableStateOf(vault.status())
+    /** The Stremio login Home uses: the profile's own from the vault, else the one typed on this TV. */
+    private var activeKey: String? = authKey
+    /** True when that login came from the vault, so this TV has nothing of its own to sign out of. */
+    var vaultLogin by mutableStateOf(false)
+    /** The active profile shares a Stremio library and keeps its own Continue Watching apart from it. */
+    private var privateWatching = false
 
     // Who's watching comes first on every launch once Harbor has told us who lives here.
     val stack = mutableStateListOf<Screen>(
@@ -71,7 +82,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var streamsFor by mutableStateOf<String?>(null)
 
     init {
-        if (authKey != null) loadHome() else viewModelScope.launch {
+        if (screen == Screen.Home) loadHome() else viewModelScope.launch {
             // Cinemeta's top lists need no sign-in, so the opening has posters for next launch either way.
             runCatching { withContext(Dispatchers.Default) { Stremio.catalog(Stremio.CINEMETA, "movie", "top") } }
                 .onSuccess(::saveIntroPool)
@@ -83,7 +94,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun refreshRoster() {
         rosterLoading = true
         viewModelScope.launch {
-            runCatching { harbor.roster() }.onSuccess { profiles = it }
+            runCatching { pullAccount() }
                 .onFailure { android.util.Log.w("HarborTV", "roster failed: $it") }
             rosterLoading = false
         }
@@ -94,15 +105,25 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         busy = true
         error = null
         viewModelScope.launch {
-            runCatching { harbor.signIn(username.trim(), password); harbor.roster() }
-                .onSuccess { profiles = it; stack.clear(); stack.add(Screen.Who) }
+            runCatching { harbor.signIn(username.trim(), password); pullAccount() }
+                .onSuccess { stack.clear(); stack.add(Screen.Who) }
                 .onFailure { error = it.message ?: "Could not sign in to Harbor" }
             busy = false
         }
     }
 
+    /** Profiles and the vault's sealed documents, from one pull. */
+    private suspend fun pullAccount() {
+        val docs = harbor.state()
+        profiles = withContext(Dispatchers.Default) { harbor.roster(docs) }
+        vault.ingest(docs)
+        vaultStatus = vault.status()
+    }
+
     fun signOutHarbor() {
         harbor.signOut()
+        vault.forget()
+        vaultStatus = vault.status()
         profiles = emptyList()
         active = null
         stack.clear()
@@ -116,8 +137,28 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     fun enter(p: TvProfile) {
         active = p
+        val own = vault.stremioKey(sourceOf(p))
+        activeKey = own ?: authKey
+        vaultLogin = own != null
+        continueWatching = emptyList()
+        rows = emptyList()
         stack.clear()
-        stack.add(if (authKey == null) Screen.Login else Screen.Home)
+        stack.add(if (activeKey == null) Screen.Login else Screen.Home)
+        if (activeKey != null) loadHome()
+    }
+
+    /** The profile whose Stremio login `p` uses: its own, or the one it shares. */
+    private fun sourceOf(p: TvProfile): String =
+        p.shareWith?.takeIf { id -> profiles.any { it.syncId == id } } ?: p.syncId
+
+    fun cancelVaultLink() {
+        viewModelScope.launch { runCatching { vault.cancelLink() } }
+    }
+
+    /** The vault came open (code or recovery key): pull again so the profiles' sealed documents can be read. */
+    fun vaultUnlocked() {
+        vaultStatus = vault.status()
+        refreshRoster()
     }
 
     fun switchProfile() {
@@ -140,6 +181,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             runCatching { Stremio.login(email.trim(), password) }
                 .onSuccess {
                     authKey = it
+                    activeKey = it
+                    vaultLogin = false
                     prefs.edit().putString("authKey", it).apply()
                     stack.clear()
                     stack.add(Screen.Home)
@@ -152,6 +195,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     fun signOut() {
         authKey = null
+        activeKey = null
         prefs.edit().remove("authKey").apply()
         continueWatching = emptyList()
         rows = emptyList()
@@ -243,7 +287,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun loadHome() {
-        val key = authKey ?: return
+        val key = activeKey ?: return
+        val shelf = shelfFor(active)
+        privateWatching = shelf?.privateWatching == true
         viewModelScope.launch {
             // Parsed off the main thread: these land while the opening is still moving.
             val lib = async(Dispatchers.Default) { runCatching { Stremio.library(key) }.getOrDefault(emptyList()) }
@@ -253,10 +299,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             library = lib.await()
             android.util.Log.i("HarborTV", "library ${library.size} items, ${library.count { it.inProgress }} in progress, ${library.count { it.removed }} removed")
             addons = add.await()
-            continueWatching = library.filter { it.inProgress }
-                .sortedByDescending { it._mtime }
-                .take(20)
-            val saved = library.filter { !it.removed && !it.temp }.sortedByDescending { it._mtime }
+            continueWatching = if (shelf?.privateWatching == true) shelf.privateContinue.take(20)
+            else library.filter { it.inProgress && shelf?.owns(it._id) != false }.sortedByDescending { it._mtime }.take(20)
+            val saved = library.filter { !it.removed && !it.temp && shelf?.owns(it._id) != false }.sortedByDescending { it._mtime }
                 .map { Meta(id = it._id, type = it.type, name = it.name, poster = it.poster) }
             rows = listOf(Row("Your library", saved), Row("Popular movies", movies.await()), Row("Popular series", series.await()))
                 .filter { it.items.isNotEmpty() }
@@ -288,7 +333,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** Called when playback pauses or the player closes; failures are dropped so playback never stalls. */
     fun saveProgress(p: Screen.Play, offsetMs: Long, durationMs: Long) {
-        val key = authKey ?: return
+        val key = activeKey ?: return
+        // The shared cloud's Continue Watching is the primary's: writing there would put this
+        // profile's progress on theirs. Its own lives in the vault, which this TV only reads.
+        if (privateWatching) return
         if (offsetMs < 5_000 || durationMs <= 0) return
         GlobalScope.launch {
             if (runCatching { Stremio.saveProgress(key, p.type, p.id, p.name, p.poster, p.videoId, offsetMs, durationMs) }.isSuccess) {
@@ -298,8 +346,35 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun refreshContinue() {
-        continueWatching = library.filter { it.inProgress }.sortedByDescending { it._mtime }.take(20)
+        val shelf = shelfFor(active)
+        continueWatching = library.filter { it.inProgress && shelf?.owns(it._id) != false }.sortedByDescending { it._mtime }.take(20)
     }
 
-    fun libraryItem(id: String): LibItem? = library.firstOrNull { it._id == id }
+    /** Where playback resumes from: the profile's own progress when it keeps it apart. */
+    fun libraryItem(id: String): LibItem? =
+        if (privateWatching) continueWatching.firstOrNull { it._id == id } else library.firstOrNull { it._id == id }
+
+    /**
+     * What a profile sharing a Stremio login sees of it (profile-library.ts on the Mac): its
+     * own record for a title decides; without one, a title another sharer added is theirs and
+     * an untagged one is the primary's. Null for a profile with a login to itself. Without
+     * the vault key there are no records, so the primary keeps the library and the others
+     * start empty, until this TV is unlocked.
+     */
+    private class Shelf(val owns: (String) -> Boolean, val privateWatching: Boolean, val privateContinue: List<LibItem>)
+
+    private fun shelfFor(p: TvProfile?): Shelf? {
+        p ?: return null
+        val source = sourceOf(p)
+        val sharers = profiles.filter { it.syncId != p.syncId && sourceOf(it) == source }
+        if (sharers.isEmpty()) return null
+        val primary = (listOf(p) + sharers).firstOrNull { it.isPrimary }?.syncId
+        val mine = vault.owners(p.syncId)
+        val theirs = sharers.map { vault.owners(it.syncId) }
+        val owns = { id: String ->
+            mine[id]?.on ?: if (theirs.any { it[id]?.on == true }) false else p.syncId == primary
+        }
+        val private = !p.isPrimary
+        return Shelf(owns, private, if (private) vault.privateContinue(p.syncId) else emptyList())
+    }
 }
