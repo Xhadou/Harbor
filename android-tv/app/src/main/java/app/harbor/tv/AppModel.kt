@@ -31,6 +31,25 @@ sealed interface Screen {
 
 class Row(val title: String, val items: List<Meta>)
 
+/** First try at once, then after 5 s, 20 s and a minute: long enough to ride out a slow spell. */
+private val SAVE_RETRY_WAITS_MS = longArrayOf(0, 5_000, 20_000, 60_000)
+
+/**
+ * Runs `attempt` after each wait in turn until it succeeds, and stops once the save is no
+ * longer wanted (a newer one carries the newer position). A timed-out save on closing the
+ * player was otherwise lost: nothing came after it.
+ */
+internal suspend fun retrySave(waitsMs: LongArray, stillWanted: () -> Boolean, attempt: suspend () -> Boolean): Boolean {
+    for (wait in waitsMs) {
+        if (wait > 0) {
+            kotlinx.coroutines.delay(wait)
+            if (!stillWanted()) return false
+        }
+        if (attempt()) return true
+    }
+    return false
+}
+
 @OptIn(DelicateCoroutinesApi::class)
 class AppModel(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("harbor", 0)
@@ -368,29 +387,38 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Called when playback pauses or the player closes; failures are dropped so playback never stalls. */
+    /** Called when playback pauses or the player closes; it never stalls playback, and a save the network drops is tried again. */
     fun saveProgress(p: Screen.Play, offsetMs: Long, durationMs: Long) {
         val key = activeKey ?: return
         if (offsetMs < 5_000 || durationMs <= 0) return
+        val seq = ++saveSeq
         // The shared cloud's Continue Watching is the primary's: writing there would put this
         // profile's progress on theirs. Its own goes to the vault, where its Mac keeps it.
         val profile = active
         if (privateWatching && profile != null) {
-            savePrivateProgress(profile, p, offsetMs, durationMs)
+            savePrivateProgress(profile, p, offsetMs, durationMs, seq)
             return
         }
         val videos = meta?.takeIf { it.id == p.id || it.imdb_id == p.id }?.videos
         GlobalScope.launch {
-            if (runCatching { Stremio.saveProgress(key, p.type, p.id, p.name, p.poster, p.videoId, offsetMs, durationMs, videos) }.isSuccess) {
-                runCatching { library = Stremio.library(key); refreshContinue(); refreshWatched() }
+            val saved = retrying(seq) {
+                runCatching { Stremio.saveProgress(key, p.type, p.id, p.name, p.poster, p.videoId, offsetMs, durationMs, videos) }
+                    .onFailure { android.util.Log.w("HarborTV", "progress save failed: $it") }.isSuccess
             }
+            if (saved) runCatching { library = Stremio.library(key); refreshContinue(); refreshWatched() }
         }
     }
 
     private val vaultWrites = kotlinx.coroutines.sync.Mutex()
 
+    /** Counts saves asked for; a retry gives way once a newer one exists, since that carries the newer position. */
+    @Volatile private var saveSeq = 0L
+
+    private suspend fun retrying(seq: Long, attempt: suspend () -> Boolean): Boolean =
+        retrySave(SAVE_RETRY_WAITS_MS, stillWanted = { seq == saveSeq }, attempt = attempt)
+
     /** A LocalCwEntry and resume point (local-cw.ts, resume.ts) for the profile's own stores. */
-    private fun savePrivateProgress(profile: TvProfile, p: Screen.Play, offsetMs: Long, durationMs: Long) {
+    private fun savePrivateProgress(profile: TvProfile, p: Screen.Play, offsetMs: Long, durationMs: Long, seq: Long) {
         val now = System.currentTimeMillis()
         val series = p.type != "movie"
         // videoId is the title id plus ":season:episode" (or ":episode" for anime ids).
@@ -423,15 +451,20 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (watched && active == profile && meta?.id == p.id) {
             if (series) watchedEpisodes = watchedEpisodes + "$season:$episode" else movieWatched = true
         }
+        // Only a network failure is tried again; a locked vault or a refusal would only fail again.
         GlobalScope.launch {
-            vaultWrites.withLock {
-                val ok = runCatching { vault.recordWatching(profile.syncId, cw, resumeKey, resume, finishedMovie) }
-                    .onFailure { android.util.Log.w("HarborTV", "vault write failed: $it") }.getOrDefault(false)
-                android.util.Log.i("HarborTV", "vault watching write ${if (ok) "sent" else "not sent"}")
-                if (watched && !alreadyWatched(profile, p.id, season, episode)) {
-                    val sent = runCatching { vault.recordWatched(profile.syncId, p.id, season, episode) }
-                        .onFailure { android.util.Log.w("HarborTV", "vault watched write failed: $it") }.getOrDefault(false)
-                    android.util.Log.i("HarborTV", "vault watched write ${if (sent) "sent" else "not sent"}")
+            retrying(seq) {
+                vaultWrites.withLock {
+                    var reached = true
+                    val ok = runCatching { vault.recordWatching(profile.syncId, cw, resumeKey, resume, finishedMovie) }
+                        .onFailure { reached = false; android.util.Log.w("HarborTV", "vault write failed: $it") }.getOrDefault(false)
+                    android.util.Log.i("HarborTV", "vault watching write ${if (ok) "sent" else "not sent"}")
+                    if (reached && watched && !alreadyWatched(profile, p.id, season, episode)) {
+                        val sent = runCatching { vault.recordWatched(profile.syncId, p.id, season, episode) }
+                            .onFailure { reached = false; android.util.Log.w("HarborTV", "vault watched write failed: $it") }.getOrDefault(false)
+                        android.util.Log.i("HarborTV", "vault watched write ${if (sent) "sent" else "not sent"}")
+                    }
+                    reached
                 }
             }
         }
