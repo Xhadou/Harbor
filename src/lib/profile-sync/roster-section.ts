@@ -1,7 +1,7 @@
 import { setItemWithRecovery } from "@/lib/storage-recovery";
 import { readJson, removeKey } from "./keys";
 import { clearIdMap, dropLocalMapping, readIdMap, setMappings } from "./id-map";
-import { applyRoster, readLocalRoster, rosterWired } from "./roster-store";
+import { applyRoster, readLocalRoster, readStashedRoster, rosterWired } from "./roster-store";
 import { buildRosterValue, newSyncId, parseRoster, planRoster, toWire } from "./roster";
 import { registerSection } from "./sections";
 import type { RosterValue, WireProfile } from "./types";
@@ -129,6 +129,7 @@ function writeRosterValue(_profileId: string, value: unknown): boolean {
     server,
     firstPull: firstPullPending,
     mapping: readIdMap(),
+    stashed: readStashedRoster(),
   });
   if (plan.kind === "none") return true;
   if (plan.kind === "seed") {
