@@ -241,7 +241,7 @@ internal fun StreamList(model: AppModel, streams: List<Stream>?, title: String, 
                     s.url?.let { url ->
                         // Progress is saved under the library's own id, even when the meta came from another id.
                         val d = model.stack.lastOrNull { it is Screen.Detail } as? Screen.Detail
-                        model.push(Screen.Play(url, title, d?.type ?: "movie", d?.id ?: "", d?.name ?: title, d?.poster, model.streamsFor ?: d?.id ?: ""))
+                        model.push(Screen.Play(url, title, d?.type ?: "movie", d?.id ?: "", d?.name ?: title, d?.poster, model.streamsFor ?: d?.id ?: "", s.addon, s.bingeGroup))
                     }
                 }
             }
@@ -264,94 +264,6 @@ private fun StreamRow(s: Stream, modifier: Modifier, onClick: () -> Unit) {
         Text(s.name + if (s.playable) "" else "  (torrent, not supported yet)", style = H.label.copy(color = fg), maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(s.detail, style = H.body.copy(color = if (focused) H.onLight.copy(alpha = 0.7f) else H.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
-}
-
-/**
- * The player's controls, with the D-pad kept among them. Left to itself, Down from the
- * buttons hid the controls and focus fell out of the player into Compose (the screen has
- * nothing else to focus), so the remote could not bring them back (only Back worked) and the
- * seek bar was never reachable.
- */
-@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-private class RemotePlayerView(context: android.content.Context) : PlayerView(context) {
-    init {
-        // Holds focus itself while the controls are hidden, so the next key reaches it and shows them.
-        isFocusable = true
-        setControllerVisibilityListener(ControllerVisibilityListener { v -> if (v != VISIBLE) post { requestFocus() } })
-    }
-
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        post { requestFocus() }
-    }
-
-    // With the controls up, an arrow first goes to the focused control (the seek bar seeks on
-    // left/right), then moves focus among the controls. PlayerView's own handling hides the
-    // controls on any arrow a control doesn't use, so Down never reached the seek bar.
-    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
-        val direction = when (event.keyCode) {
-            android.view.KeyEvent.KEYCODE_DPAD_UP -> FOCUS_UP
-            android.view.KeyEvent.KEYCODE_DPAD_DOWN -> FOCUS_DOWN
-            android.view.KeyEvent.KEYCODE_DPAD_LEFT -> FOCUS_LEFT
-            android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> FOCUS_RIGHT
-            else -> return super.dispatchKeyEvent(event)
-        }
-        val from = findFocus()
-        if (!isControllerFullyVisible || from == null || from === this) return super.dispatchKeyEvent(event)
-        if (from.dispatchKeyEvent(event)) {
-            showController()
-            return true
-        }
-        if (event.action == android.view.KeyEvent.ACTION_DOWN) {
-            android.view.FocusFinder.getInstance().findNextFocus(this, from, direction)?.requestFocus(direction)
-            showController()
-        }
-        return true
-    }
-}
-
-@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-@Composable
-fun PlayerScreen(model: AppModel, p: Screen.Play) {
-    val context = LocalContext.current
-    val startMs = remember {
-        val st = model.libraryItem(p.id)?.state
-        if (st != null && st.video_id == p.videoId && st.timeOffset > 0) st.timeOffset else 0L
-    }
-    val player = remember {
-        val http = OkHttpDataSource.Factory(Net.client)
-        val load = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(15_000, 30_000, 1_500, 3_000)
-            .setTargetBufferBytes(24 * 1024 * 1024)
-            .build()
-        ExoPlayer.Builder(context)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http)))
-            .setLoadControl(load)
-            .build().apply {
-                setMediaItem(MediaItem.fromUri(p.url), startMs)
-                prepare()
-                playWhenReady = true
-            }
-    }
-    DisposableEffect(Unit) {
-        val save = { model.saveProgress(p, player.currentPosition, player.duration.coerceAtLeast(0)) }
-        val listener = object : androidx.media3.common.Player.Listener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) { if (!isPlaying) save() }
-        }
-        player.addListener(listener)
-        onDispose { save(); player.removeListener(listener); player.release() }
-    }
-    // A killed app or a power cut keeps at most the last minute: pause and close save as well.
-    LaunchedEffect(Unit) {
-        while (true) {
-            kotlinx.coroutines.delay(60_000)
-            if (player.isPlaying) model.saveProgress(p, player.currentPosition, player.duration.coerceAtLeast(0))
-        }
-    }
-    AndroidView(
-        modifier = Modifier.fillMaxSize().background(Color.Black),
-        factory = { ctx -> RemotePlayerView(ctx).apply { this.player = player; keepScreenOn = true; useController = true; controllerShowTimeoutMs = 3500 } },
-    )
 }
 
 /** The id metahub draws backdrops and logos for (IMDb's), or null for other catalogs' ids. */
