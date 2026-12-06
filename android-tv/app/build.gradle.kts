@@ -13,8 +13,8 @@ android {
         applicationId = "app.harbor.tv"
         minSdk = 24
         targetSdk = 34
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.3.1"
     }
 
     // In-app updates only install over an APK signed with the same key, so every
