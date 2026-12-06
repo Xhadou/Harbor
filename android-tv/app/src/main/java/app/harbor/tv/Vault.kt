@@ -23,6 +23,9 @@ enum class VaultStatus {
     Ready,
 }
 
+/** A profile's own watched marks (manual-watched.ts keys "id|season|episode"; film ids). */
+data class WatchedMarks(val episodes: Set<String>, val unwatched: Set<String>, val movies: Set<String>)
+
 /** A title's library record for one profile (profile-library.ts): the later record decides. */
 data class OwnerRecord(val on: Boolean, val t: Long)
 
@@ -120,12 +123,43 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
      * False when this TV can't seal for the account (vault locked) or the server kept refusing.
      */
     suspend fun recordWatching(syncId: String, cw: JsonObject, resumeKey: String, resume: JsonObject, finishedMovie: Boolean): Boolean {
-        val raw = usableKey() ?: return false
-        val account = harbor.accountId ?: return false
-        val key = "$syncId:sealed.watching"
-        val context = "$account|$syncId|sealed.watching"
         val id = cw["id"]?.jsonPrimitive?.contentOrNull ?: return false
         val t = cw["t"]?.jsonPrimitive?.longOrNull ?: System.currentTimeMillis()
+        return editSealed(syncId, "sealed.watching") { next ->
+            next["cw"] = withEntry(next["cw"], id, t, if (finishedMovie) null else cw)
+            next["resume"] = withEntry(next["resume"], resumeKey, t, if (finishedMovie) null else resume)
+        }
+    }
+
+    /**
+     * Ticks a finished episode (`season`/`episode`) or film as watched in the profile's own
+     * marks (manual-watched.ts, movie-watched.ts), the ones its Mac keeps for a profile that
+     * shares a Stremio login, and takes back an earlier "unwatched" for it.
+     */
+    suspend fun recordWatched(syncId: String, id: String, season: Int?, episode: Int?): Boolean {
+        val t = System.currentTimeMillis()
+        return editSealed(syncId, "sealed.watched") { next ->
+            if (season != null && episode != null) {
+                val key = "$id|$season|$episode"
+                next["episodes"] = withEntry(next["episodes"], key, t, JsonObject(emptyMap()), set = true)
+                next["unwatched"] = withEntry(next["unwatched"], key, t, null)
+                next["unwatchedAt"] = withEntry(next["unwatchedAt"], key, t, null)
+            } else {
+                next["movies"] = withEntry(next["movies"], id, t, JsonObject(emptyMap()), set = true)
+            }
+        }
+    }
+
+    /**
+     * Opens the profile's sealed section, lets `change` edit it, seals and sends it back,
+     * again on a conflict. False when this TV can't seal for the account (vault locked) or
+     * the server kept refusing.
+     */
+    private suspend fun editSealed(syncId: String, section: String, change: (MutableMap<String, JsonElement>) -> Unit): Boolean {
+        val raw = usableKey() ?: return false
+        val account = harbor.accountId ?: return false
+        val key = "$syncId:$section"
+        val context = "$account|$syncId|$section"
         var current: JsonObject? = harbor.state().firstOrNull { it.jsonObject["key"]?.jsonPrimitive?.contentOrNull == key }?.jsonObject
         repeat(4) {
             val rev = current?.get("rev")?.jsonPrimitive?.longOrNull ?: 0L
@@ -133,8 +167,7 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
             // A document this key can't open is someone's data: never write over it.
             val payload = if (sealed == null) JsonObject(emptyMap()) else openSealed(raw, context, sealed) as? JsonObject ?: return false
             val next = payload.toMutableMap()
-            next["cw"] = withEntry(payload["cw"], id, t, if (finishedMovie) null else cw)
-            next["resume"] = withEntry(payload["resume"], resumeKey, t, if (finishedMovie) null else resume)
+            change(next)
             val packed = buildJsonObject { put("z", VaultCrypto.toBase64(VaultCrypto.gzip(JsonObject(next).toString()))) }.toString()
             val doc = JsonObject(VaultCrypto.sealVault(raw, context, packed).mapValues { (_, v) -> if (v is Int) JsonPrimitive(v) else JsonPrimitive(v.toString()) })
             current = harbor.push(key, rev, doc) ?: run {
@@ -146,8 +179,11 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
         return false
     }
 
-    /** One keyed store with `key` written at `t`, or removed at `t` when `value` is null. */
-    private fun withEntry(store: JsonElement?, key: String, t: Long, value: JsonObject?): JsonObject {
+    /**
+     * One keyed store with `key` written at `t`, or removed at `t` when `value` is null. A set's
+     * entries carry only their time (keyed-merge.ts trackStore).
+     */
+    private fun withEntry(store: JsonElement?, key: String, t: Long, value: JsonObject?, set: Boolean = false): JsonObject {
         val o = store as? JsonObject
         val items = ((o?.get("items") as? JsonObject) ?: JsonObject(emptyMap())).toMutableMap()
         val gone = ((o?.get("gone") as? JsonObject) ?: JsonObject(emptyMap())).toMutableMap()
@@ -155,7 +191,7 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
             items.remove(key)
             gone[key] = JsonPrimitive(t)
         } else {
-            items[key] = buildJsonObject { put("t", t); put("v", value) }
+            items[key] = buildJsonObject { put("t", t); if (!set) put("v", value) }
             gone.remove(key)
         }
         return buildJsonObject { put("items", JsonObject(items)); put("gone", JsonObject(gone)) }
@@ -177,6 +213,16 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
             val on = v["on"]?.jsonPrimitive?.contentOrNull?.toBooleanStrictOrNull() ?: return@mapNotNull null
             id to OwnerRecord(on, v["t"]?.jsonPrimitive?.longOrNull ?: e["t"]?.jsonPrimitive?.longOrNull ?: 0L)
         }.toMap()
+
+    /** The profile's own watched marks, as raw keys per store; empty for the primary, whose marks are Stremio's. */
+    fun watchedMarks(syncId: String): WatchedMarks {
+        val payload = open(syncId, "sealed.watched")
+        return WatchedMarks(
+            episodes = items(payload, "episodes").keys,
+            unwatched = items(payload, "unwatched").keys,
+            movies = items(payload, "movies").keys + items(payload, "flags").keys,
+        )
+    }
 
     /** The profile's own Continue Watching (local-cw.ts entries), newest first, without finished or dismissed ones. */
     fun privateContinue(syncId: String): List<LibItem> {
@@ -285,7 +331,7 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
         private const val KEYS = "account:vaultkeys"
         private const val LINK = "account:vaultlink"
         private const val LINK_TTL_MS = 15 * 60_000L
-        private val SECTIONS = listOf("vault", "sealed.library", "sealed.watching")
+        private val SECTIONS = listOf("vault", "sealed.library", "sealed.watching", "sealed.watched")
         /** How long a shown code stays good; a new one is asked for a little before. */
         const val CODE_LIFETIME_MS = LINK_TTL_MS - 60_000L
     }
