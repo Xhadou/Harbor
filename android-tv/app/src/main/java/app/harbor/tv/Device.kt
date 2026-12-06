@@ -73,6 +73,11 @@ object Device {
         private set
     private var prefsKey = "tier_override"
 
+    /** For previews: `adb shell am start -n app.harbor.tv/.MainActivity --es tier premium`. Not saved. */
+    fun preview(tier: Tier) {
+        profile = profile?.copy(tier)
+    }
+
     fun init(context: Context) {
         if (profile != null) return
         val prefs = context.getSharedPreferences("harbor", 0)
