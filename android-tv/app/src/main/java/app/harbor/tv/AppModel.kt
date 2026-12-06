@@ -139,6 +139,19 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private var library: List<LibItem> = emptyList()
 
     var meta by mutableStateOf<Meta?>(null)
+    /** The open title's cast and More Like This, from TMDB; null until they arrive or without a key. */
+    var extras by mutableStateOf<TitleExtras?>(null)
+        private set
+    private class Page(val meta: Meta?, val extras: TitleExtras?)
+    /** Each title page on the stack, by its id, so Back can put the one underneath back as it was. */
+    private val pages = HashMap<String, Page>()
+    /** On a title page, the More Like This card that was opened, so Back lands on it. */
+    val relatedReturn = HashMap<String, String>()
+
+    /** The TMDB key the owner typed on their Mac: this profile's, else another of the account's. */
+    private fun tmdbKey(): String? =
+        active?.let { vault.sealedSetting(it.syncId, "tmdbKey") }
+            ?: profiles.firstNotNullOfOrNull { vault.sealedSetting(it.syncId, "tmdbKey") }
     /** The open title's watched episodes ("season:episode"), and whether a film is watched. */
     var watchedEpisodes by mutableStateOf<Set<String>>(emptySet())
         private set
@@ -268,6 +281,18 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun back(): Boolean {
         if (stack.size <= 1) return false
         stack.removeAt(stack.lastIndex)
+        // A title opened from another's More Like This: going back shows the first one's page again.
+        (stack.last() as? Screen.Detail)?.let { d ->
+            val kept = pages[d.id]
+            if (kept != null && meta?.id != kept.meta?.id) {
+                meta = kept.meta
+                extras = kept.extras
+                streams = null
+                streamsFor = null
+                refreshWatched()
+                refreshInLibrary()
+            }
+        }
         return true
     }
 
@@ -475,14 +500,30 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     fun openDetail(d: Screen.Detail) {
         meta = null
+        extras = null
         refreshWatched()
         streams = null
         streamsFor = null
+        // Only the pages still on the stack are kept.
+        val open = stack.filterIsInstance<Screen.Detail>().map { it.id }.toSet()
+        pages.keys.retainAll(open)
+        relatedReturn.keys.retainAll(open)
         push(d)
         refreshInLibrary()
         viewModelScope.launch {
-            runCatching { Stremio.meta(addons, d.type, d.id, d.name) }
-                .onSuccess { meta = it; refreshWatched(); refreshInLibrary() }
+            val key = withContext(Dispatchers.Default) { tmdbKey() }
+            // More Like This hands over TMDB ids; Cinemeta serves the page by its IMDb id.
+            val id = if (key != null && d.id.startsWith("tmdb:")) runCatching { Tmdb.imdbId(key, d.id) }.getOrNull() ?: d.id else d.id
+            runCatching { Stremio.meta(addons, d.type, id, d.name) }
+                .onSuccess {
+                    if ((stack.lastOrNull() as? Screen.Detail)?.id != d.id) return@onSuccess
+                    meta = it; pages[d.id] = Page(it, null); refreshWatched(); refreshInLibrary()
+                    if (key == null) return@onSuccess
+                    val more = runCatching { Tmdb.extras(key, it) }
+                        .onFailure { e -> android.util.Log.w("HarborTV", "tmdb extras failed: ${e.javaClass.simpleName}") }
+                        .getOrNull()
+                    if (more != null && meta?.id == it.id) { extras = more; pages[d.id] = Page(it, more) }
+                }
                 .onFailure { android.util.Log.w("HarborTV", "meta ${d.type}/${d.id} failed: $it") }
         }
     }

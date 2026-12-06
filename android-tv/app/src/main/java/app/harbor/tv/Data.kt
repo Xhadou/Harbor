@@ -121,7 +121,83 @@ data class Meta(
     val videos: List<Video> = emptyList(),
     /** YouTube trailers, best first, as Cinemeta lists them. */
     val trailerStreams: List<TrailerStream> = emptyList(),
+    /** The cast by name, as Cinemeta lists it: what the page shows when TMDB can't be asked. */
+    val cast: List<String> = emptyList(),
 )
+
+class CastMember(val name: String, val character: String, val photo: String?)
+
+/** What the title page adds from TMDB, as the Mac does: the cast, and More Like This. */
+class TitleExtras(val cast: List<CastMember>, val related: List<Meta>)
+
+/**
+ * TMDB, with the key the owner typed into Settings on their Mac (it reaches the TV sealed in
+ * the profile's vault). The same requests as the Mac's tmdb-details.ts: an IMDb id is found
+ * first, then the title with its credits, recommendations and similar titles in one call.
+ * Errors never carry the URL out, since it holds the key.
+ */
+object Tmdb {
+    private const val API = "https://api.themoviedb.org/3"
+    private const val IMG = "https://image.tmdb.org/t/p"
+    /** "tt123:movie" to "movie:550", so a title opened again needs one request, not two. */
+    private val found = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    private suspend fun json(key: String, path: String, query: String = ""): JsonObject? = runCatching {
+        Parser.parseToJsonElement(Net.get("$API/$path?api_key=$key$query")).jsonObject
+    }.getOrNull()
+
+    /** "movie:550" or "tv:1399" for a title, or null when TMDB doesn't know it. */
+    private suspend fun find(key: String, meta: Meta): String? {
+        Regex("^tmdb:(movie|tv):(\\d+)$").find(meta.id)?.let { return "${it.groupValues[1]}:${it.groupValues[2]}" }
+        val kind = if (meta.type == "movie") "movie" else "tv"
+        Regex("^tmdb:(\\d+)$").find(meta.id)?.let { return "$kind:${it.groupValues[1]}" }
+        val tt = (meta.imdb_id ?: meta.id).takeIf { it.startsWith("tt") }?.substringBefore(':') ?: return null
+        found["$tt:${meta.type}"]?.let { return it }
+        val hits = json(key, "find/$tt", "&external_source=imdb_id") ?: return null
+        val id = hits["${kind}_results"]?.jsonArray?.firstOrNull()?.jsonObject?.get("id")?.jsonPrimitive?.contentOrNull ?: return null
+        return "$kind:$id".also { found["$tt:${meta.type}"] = it }
+    }
+
+    suspend fun extras(key: String, meta: Meta): TitleExtras? {
+        val (kind, id) = find(key, meta)?.split(':') ?: return null
+        // A series' cast across all its seasons is aggregate_credits; a film's is credits.
+        val credits = if (kind == "tv") "aggregate_credits" else "credits"
+        val raw = json(key, "$kind/$id", "&append_to_response=$credits,recommendations,similar") ?: return null
+        val cast = raw[credits]?.jsonObject?.get("cast")?.jsonArray.orEmpty().mapNotNull { e ->
+            val c = e as? JsonObject ?: return@mapNotNull null
+            val name = c["name"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+            val character = c["character"]?.jsonPrimitive?.contentOrNull
+                ?: c["roles"]?.jsonArray?.mapNotNull { r -> r.jsonObject["character"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } }?.joinToString(", ")
+                ?: ""
+            CastMember(name, character, c["profile_path"]?.jsonPrimitive?.contentOrNull?.let { "$IMG/w185$it" })
+        }
+        fun metas(list: String) = raw[list]?.jsonObject?.get("results")?.jsonArray.orEmpty().mapNotNull { e ->
+            val r = e as? JsonObject ?: return@mapNotNull null
+            fun s(k: String) = r[k]?.jsonPrimitive?.contentOrNull
+            val rid = s("id") ?: return@mapNotNull null
+            val vote = r["vote_average"]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull() ?: 0.0
+            Meta(
+                id = "tmdb:$kind:$rid",
+                type = if (kind == "movie") "movie" else "series",
+                name = s("title") ?: s("name") ?: return@mapNotNull null,
+                poster = s("poster_path")?.let { "$IMG/w342$it" },
+                background = s("backdrop_path")?.let { "$IMG/w780$it" },
+                description = s("overview"),
+                releaseInfo = (s("release_date") ?: s("first_air_date"))?.take(4),
+                imdbRating = if (vote > 0) "%.1f".format(java.util.Locale.US, vote) else null,
+            )
+        }
+        // macOS shows one row: the recommendations, then the similar titles not already in it.
+        val related = (metas("recommendations") + metas("similar")).distinctBy { it.id }.filter { it.poster != null }
+        return TitleExtras(cast, related)
+    }
+
+    /** The IMDb id of a `tmdb:movie:N` / `tmdb:tv:N` title, so Cinemeta can serve its page. */
+    suspend fun imdbId(key: String, id: String): String? {
+        val (kind, n) = Regex("^tmdb:(movie|tv):(\\d+)$").find(id)?.destructured ?: return null
+        return json(key, "$kind/$n/external_ids")?.get("imdb_id")?.jsonPrimitive?.contentOrNull?.takeIf { it.startsWith("tt") }
+    }
+}
 
 @Serializable
 data class TrailerStream(val ytId: String = "", val title: String? = null)
