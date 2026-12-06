@@ -155,3 +155,47 @@ test("a link to a profile with no syncId yet is left out instead of sent as unli
   const kid = sent.profiles.find((p) => p.syncId === "s-kid");
   assert.ok(kid && !("shareStremioWith" in kid));
 });
+
+test("profiles a sign-out removed come back under their old ids, with their device-only locks", () => {
+  const plan = planRoster({
+    local: [local("stand-in", { isPrimary: true, bootstrap: true })],
+    server: [
+      wire("s-me", { name: "Pratyush", isPrimary: true }),
+      wire("s-kid", { name: "Kid", kid: { age: 7, curfewMinutes: null } }),
+    ],
+    firstPull: true,
+    mapping: { "old-me": "s-me", "old-kid": "s-kid" },
+    stashed: [
+      local("old-me", { isPrimary: true, passwordHash: "pw" }),
+      local("old-kid", { kid: { age: 7, curfewMinutes: null, parentPinHash: "pin" } }),
+    ],
+  });
+  assert.equal(plan.kind, "adopt");
+  if (plan.kind !== "adopt") return;
+  const ids = plan.apply.replaceWith.map((p) => p.id).sort();
+  assert.deepEqual(ids, ["old-kid", "old-me"]);
+  assert.equal(plan.apply.replaceWith.find((p) => p.id === "old-me")?.passwordHash, "pw");
+  assert.equal(plan.apply.replaceWith.find((p) => p.id === "old-kid")?.kid?.parentPinHash, "pin");
+  // The stand-in is dropped, not uploaded as a second primary.
+  assert.deepEqual(plan.apply.dropLocalIds, ["stand-in"]);
+  assert.deepEqual(plan.push, []);
+});
+
+test("a profile made while signed out is kept and uploaded next to the returning ones", () => {
+  const plan = planRoster({
+    local: [local("made-offline", { isPrimary: true })],
+    server: [wire("s-me", { name: "Pratyush", isPrimary: true })],
+    firstPull: true,
+    mapping: { "old-me": "s-me" },
+    stashed: [local("old-me", { isPrimary: true })],
+  });
+  assert.equal(plan.kind, "adopt");
+  if (plan.kind !== "adopt") return;
+  assert.ok(plan.apply.replaceWith.some((p) => p.id === "old-me" && p.isPrimary));
+  const offline = plan.apply.replaceWith.find((p) => p.id === "made-offline");
+  assert.equal(offline?.isPrimary, false);
+  assert.deepEqual(
+    plan.push.map((p) => p.id),
+    ["made-offline"],
+  );
+});
