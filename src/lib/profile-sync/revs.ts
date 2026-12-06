@@ -82,6 +82,13 @@ export function markSent(key: string, serialized: string): void {
   setItemWithRecovery(SENT_KEY, JSON.stringify(map));
 }
 
+export function forgetSent(key: string): void {
+  const map = readJson<SentMap>(SENT_KEY, {});
+  if (!(key in map)) return;
+  delete map[key];
+  setItemWithRecovery(SENT_KEY, JSON.stringify(map));
+}
+
 export function matchesSent(key: string, serialized: string): boolean {
   const known = sentHash(key);
   return known != null && known === hash(serialized);
