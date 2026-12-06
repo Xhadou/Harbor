@@ -78,8 +78,13 @@ data class LibItem(
     val progress: Float
         get() = state?.let { if (it.duration > 0) (it.timeOffset.toFloat() / it.duration).coerceIn(0f, 1f) else 0f } ?: 0f
 
+    // A title watched without adding it to the library is stored removed + temp (Stremio's own
+    // rule, and the Mac's isCwMember): it still belongs in Continue Watching.
     val inProgress: Boolean
-        get() = !removed && (state?.timeOffset ?: 0) > 0 && progress < 0.95f
+        get() = (!removed || temp) && (state?.timeOffset ?: 0) > 0 && progress < 0.95f
+
+    val mtimeMs: Long
+        get() = isoMs(_mtime)
 }
 
 @Serializable
@@ -315,3 +320,14 @@ object Stremio {
         }.awaitAll().flatten().sortedWith(compareByDescending<Stream> { it.playable }.thenByDescending { it.score(device) })
     }
 }
+
+// java.time needs API 26; minSdk is 24.
+private fun isoFormat(pattern: String) =
+    java.text.SimpleDateFormat(pattern, java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+
+fun isoMs(s: String): Long =
+    runCatching { isoFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").parse(s)!!.time }
+        .recoverCatching { isoFormat("yyyy-MM-dd'T'HH:mm:ss'Z'").parse(s)!!.time }
+        .getOrDefault(0L)
+
+fun isoOf(ms: Long): String = isoFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").format(java.util.Date(ms))
