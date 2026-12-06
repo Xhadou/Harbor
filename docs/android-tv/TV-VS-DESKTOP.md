@@ -1,0 +1,125 @@
+# Harbor TV: how a TV app differs from the Mac app
+
+Date: 2026-12-06. Direction set by the owner: the Mac app is done. The native
+Kotlin TV app (`android-tv/`) carries the Mac app's look and feel, but works
+the way streaming services build their TV apps. It is not a port of the Mac
+layout. It must stay fast and adapt to the TV it runs on (capability tiers,
+`Device.kt`).
+
+## What the streaming services do
+
+**Netflix** (TV redesign announced May 2025, rolled out 2025; a left-rail
+re-test began 2026-11-03):
+
+- Navigation is always one press away. Back from anywhere on a page jumps to
+  the menu.
+  - In the shipped design the menu is a top bar: Search, Home, Shows, Movies,
+    Games, My Netflix.
+  - The current test moves it to a slim icon rail on the left. The rail
+    expands into a panel when focus reaches it. The profile and Switch Profile
+    sit at the top, then Search, Home, Shows, Movies and My Netflix. Netflix's
+    stated reason is that more titles fit on screen.
+- Focus is a preview. Synopsis, runtime, Top 10 and cast show while you
+  browse, before any click. In the test, video for the focused title plays
+  large near the top of the screen, with the logo, genre, season count,
+  rating and synopsis over it. The test shows six tiles per row, with small
+  labels such as "New Season" and "#1 in Shows".
+- "My Netflix" is one hub for Continue Watching, My List and Remind Me.
+  Categories and New & Popular moved into rows and Search, out of the menu.
+- Rows react: a thumbs-up or a search adds a "because you…" row further down.
+
+**Platform guidelines** (Android TV, Fire TV, Smashing Magazine's 2025 TV
+series):
+
+- Layout:
+  - Design at 960×540 dp, with assets for 1080p.
+  - Keep a 5% safe margin, 48 dp at the sides and 27 dp at the top and bottom.
+    Artwork and backdrops still run to the edges.
+  - The last card in a row peeks in from the edge to show there is more.
+  - Keep density low: few actions per screen, short text, defaults instead
+    of questions.
+- Type: body text is at least about 24 px at 1080p, on a scale of 5–6 sizes.
+  When in doubt, go larger. Use a dark, muted palette with no pure white, and
+  keep colour for states.
+- Focus:
+  - It must be obvious at a glance. It is shown by scaling up, inverting the
+    colours or adding a border.
+  - Leave room for the scaled card so it doesn't overlap its neighbours.
+  - Every action can be reached with the D-pad. Focus follows the reading
+    order and never bounces between panels.
+- Navigation: Up and Down change rows, Left and Right move within a row.
+  - Left from the first card goes to the side menu. Prime Video and Fire TV use
+    a side menu for top-level places and a top row for filters.
+  - Smashing argues that a top bar costs many Up presses unless Back jumps
+    there.
+- Title page: title, metadata, a short description, one or two actions, then
+  related rows. A series puts its seasons and episodes in one place.
+- Player: the controls get out of the way. Focus starts on play or pause, and
+  Down goes to the scrubber. Holding Left or Right seeks faster. Holding OK can
+  open a context menu.
+- Search: typing "hey there" takes about 38 presses on a TV against 9 on a
+  phone.
+  - Offer a grid keyboard, voice and suggestions after the first letters.
+  - Treat typing as the fallback.
+- Hardware: TVs run a few generations behind phones, so design for the
+  weakest box. Here that is the Lite tier on the Mali-470.
+
+## Mac and TV: same app, different shape
+
+| Area          | Mac app                              | TV app should be                                                                         |
+| ------------- | ------------------------------------ | ---------------------------------------------------------------------------------------- |
+| Input         | Pointer, keyboard, hover             | D-pad only. Focus replaces hover. Back always has a meaning.                             |
+| Navigation    | Floating glass sidebar, many groups  | Slim left rail, about six places. It expands on focus. Back from content returns to it.  |
+| Home          | Hero plus many rows, trailers on hover | Focus-driven hero: backdrop, logo and facts for the focused card. Fewer, larger rows.  |
+| Title page    | Rich page, menus, recommendations    | One screen: logo, facts, Play/Resume, one secondary action; seasons beside episodes.      |
+| Search        | Type in a field                      | Grid keyboard, voice, suggestions and recent searches first.                             |
+| Settings      | Eleven pages                         | A handful of TV-relevant toggles. The rest stays on the Mac and comes through the vault. |
+| Player        | Full bar, many menus                 | Play/pause, scrubber, subtitles and audio, next episode. Nothing else on the bar.        |
+| Look          | Glass, motion both ways              | Same colours, type and motion intent, without blur or shadows (too slow on the Mali-470). |
+
+## Where the TV app is today (0.3.1)
+
+- Done:
+  - Harbor sign-in, Who's watching with PIN, the vault and per-profile library.
+  - Home with Continue Watching and catalog rows, the title page with episodes
+    and watched ticks, and playback with the remote fix.
+  - Progress sync, the update card and capability tiers.
+- Missing or desktop-shaped:
+  - **No navigation at all.** Home is the only place. There is no Search,
+    Movies, Shows, Library or Settings.
+  - The header shows the debug tier name and a "Sign out" button on Home.
+  - The hero is plain text above the rows and doesn't follow focus with logo
+    and facts.
+  - The title page has a Play button only: no Resume, no Watchlist, no
+    "more like this". Seasons are a row of buttons.
+  - No "my list" (library) view, and no search input.
+  - The player's seek bar has almost no focus cue, and there is no "next
+    episode".
+
+## Proposed order
+
+1. **Shell:** a left rail (Search, Home, Movies, Shows, My Library, profile
+   and Settings) and Back-to-rail. Clean up the Home header.
+2. **Home that previews on focus:** backdrop, logo and facts follow focus;
+   larger rows; the last card peeks in.
+3. **Title page, TV-shaped:** Resume or Play, Library toggle, a season list
+   beside the episodes, "More like this".
+4. **Search:** grid keyboard, voice, suggestions, recent searches.
+5. **My Library, Movies, Shows:** filtered rows and grids, reusing Home's
+   pieces.
+6. **Player polish:** a clear scrubber focus, hold-to-seek, next episode, a
+   subtitles and audio sheet.
+
+Each step is measured on the TV (`dumpsys gfxinfo`, release build) before it
+counts as done.
+
+## Sources
+
+- [Netflix: new TV layout (Tudum)](https://www.netflix.com/tudum/articles/netflix-new-tv-layout)
+- [Netflix Help: update to the TV experience](https://help.netflix.com/en/node/321880164349028)
+- [Engadget: Netflix overhauls its TV app](https://www.engadget.com/entertainment/streaming/netflix-overhauls-its-tv-app-with-a-fresh-ui-and-responsive-recommendations-121511958.html)
+- [What's on Netflix: left sidebar re-test](https://www.whats-on-netflix.com/news/netflix-tv-app-redesign-test-sidebar-menu/)
+- [Android: Design for TV](https://developer.android.com/design/ui/tv/guides/foundations/design-for-tv)
+- [Android: TV layouts](https://developer.android.com/design/ui/tv/guides/styles/layouts)
+- [Smashing Magazine: Designing for TV, part 2](https://smashingmagazine.com/2025/09/designing-tv-principles-patterns-practical-guidance/)
+- [Amazon Fire TV design guidelines](https://developer.amazon.com/docs/fire-tv/design-and-user-experience-guidelines.html)
