@@ -13,8 +13,23 @@ android {
         applicationId = "app.harbor.tv"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
+    }
+
+    // In-app updates only install over an APK signed with the same key, so every
+    // published release must use this one. The keystore and its password live
+    // outside the repo, in ~/.gradle/gradle.properties.
+    val releaseKeystore = providers.gradleProperty("HARBOR_TV_KEYSTORE").orNull
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = providers.gradleProperty("HARBOR_TV_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.gradleProperty("HARBOR_TV_KEY_ALIAS").get()
+                keyPassword = storePassword
+            }
+        }
     }
 
     buildTypes {
@@ -22,7 +37,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
+                ?: throw GradleException("Release signing key missing: set HARBOR_TV_KEYSTORE in ~/.gradle/gradle.properties")
         }
     }
     compileOptions {
