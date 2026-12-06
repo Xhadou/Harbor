@@ -119,15 +119,23 @@ data class Stream(
     val addon: String,
 ) {
     val playable: Boolean get() = url != null
+    /** Higher plays better on a 1080p, low-power box: 1080p, then 720p, then 4K; 8-bit H.264 over 10-bit HEVC; HDR/Dolby Vision last. */
     val rank: Int
         get() {
             val t = "$name $detail".lowercase()
-            return when {
-                "2160" in t || "4k" in t -> 4
-                "1080" in t -> 3
-                "720" in t -> 2
-                else -> 1
+            var score = when {
+                "1080" in t -> 40
+                "720" in t -> 30
+                "2160" in t || "4k" in t -> 20
+                else -> 10
             }
+            if ("hdr" in t || "dolby" in t || Regex("\\bdv\\b").containsMatchIn(t)) score -= 8
+            if ("remux" in t) score -= 4
+            // This class of box has an 8-bit decoder: 10-bit files show blocks, HEVC is the weaker path.
+            if ("10bit" in t || "10-bit" in t || "hi10" in t) score -= 7
+            if ("x265" in t || "hevc" in t || "h265" in t || "h.265" in t) score -= 3
+            if ("x264" in t || "h264" in t || "avc" in t || "h.264" in t) score += 3
+            return score
         }
 }
 
