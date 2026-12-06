@@ -37,6 +37,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        model.onForeground()
         // Back from the "install unknown apps" page: carry on if it was allowed.
         if (model.updateStatus == UpdateStatus.NeedsPermission && Updates.canInstall(this)) {
             model.updateStatus = UpdateStatus.Idle

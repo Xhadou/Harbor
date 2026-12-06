@@ -91,6 +91,21 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         checkForUpdate()
     }
 
+    private var startedOnce = false
+
+    /**
+     * Back in the app (the TV keeps it alive in the background): Home shows what the other
+     * devices did meanwhile. The first start already loads it.
+     */
+    fun onForeground() {
+        if (!startedOnce) { startedOnce = true; return }
+        if (screen != Screen.Home || activeKey == null) return
+        viewModelScope.launch {
+            if (harbor.signedIn) runCatching { pullAccount() }
+            loadHome()
+        }
+    }
+
     fun refreshRoster() {
         rosterLoading = true
         viewModelScope.launch {
@@ -299,8 +314,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             library = lib.await()
             android.util.Log.i("HarborTV", "library ${library.size} items, ${library.count { it.inProgress }} in progress, ${library.count { it.removed }} removed")
             addons = add.await()
-            continueWatching = if (shelf?.privateWatching == true) shelf.privateContinue.take(20)
-            else library.filter { it.inProgress && shelf?.owns(it._id) != false }.sortedByDescending { it._mtime }.take(20)
+            continueWatching = if (shelf?.privateWatching == true) shelf.privateContinue.take(20) else cloudContinue(shelf)
+            android.util.Log.i("HarborTV", "continue watching ${continueWatching.size}")
             val saved = library.filter { !it.removed && !it.temp && shelf?.owns(it._id) != false }.sortedByDescending { it._mtime }
                 .map { Meta(id = it._id, type = it.type, name = it.name, poster = it.poster) }
             rows = listOf(Row("Your library", saved), Row("Popular movies", movies.await()), Row("Popular series", series.await()))
@@ -347,12 +362,26 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     fun refreshContinue() {
         val shelf = shelfFor(active)
-        continueWatching = library.filter { it.inProgress && shelf?.owns(it._id) != false }.sortedByDescending { it._mtime }.take(20)
+        continueWatching = cloudContinue(shelf)
+    }
+
+    /**
+     * Continue Watching on the Stremio login's own cloud, as the Mac shows it: the cloud's
+     * in-progress titles, plus the profile's anime and local titles, which never reach the
+     * cloud and come only through the vault. Its tt/tmdb entries stay out: the cloud already
+     * holds those, and its copy decides (the Mac hides some the vault still lists).
+     */
+    private fun cloudContinue(shelf: Shelf?): List<LibItem> {
+        val cloud = library.filter { it.inProgress && shelf?.owns(it._id) != false }
+        val offCloud = active?.let { vault.privateContinue(it.syncId) }.orEmpty()
+            .filter { !it._id.startsWith("tt") && !it._id.startsWith("tmdb:") }
+        return (cloud + offCloud).sortedByDescending { it.mtimeMs }.distinctBy { it._id }.take(20)
     }
 
     /** Where playback resumes from: the profile's own progress when it keeps it apart. */
     fun libraryItem(id: String): LibItem? =
-        if (privateWatching) continueWatching.firstOrNull { it._id == id } else library.firstOrNull { it._id == id }
+        if (privateWatching) continueWatching.firstOrNull { it._id == id }
+        else library.firstOrNull { it._id == id } ?: continueWatching.firstOrNull { it._id == id }
 
     /**
      * What a profile sharing a Stremio login sees of it (profile-library.ts on the Mac): its
