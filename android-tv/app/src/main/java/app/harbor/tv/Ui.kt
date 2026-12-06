@@ -88,7 +88,8 @@ fun LoginScreen(model: AppModel) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    // Focusing the field opens the keyboard, which would draw over the opening; wait for it to finish.
+    LaunchedEffect(model.introShowing) { if (!model.introShowing) runCatching { first.requestFocus() } }
     Row(Modifier.fillMaxSize().padding(horizontal = 96.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text("Harbor", style = H.title.copy(fontSize = 56.sp_()))
