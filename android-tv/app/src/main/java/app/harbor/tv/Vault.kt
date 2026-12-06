@@ -151,6 +151,18 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
     }
 
     /**
+     * Puts titles in or out of the profile's share of a library it shares with others
+     * (profile-library.ts `recordLibraryOwnership`): one `{ on, t }` per id in the sealed
+     * library's owners map.
+     */
+    suspend fun recordOwnership(syncId: String, ids: Collection<String>, on: Boolean, t: Long = System.currentTimeMillis()): Boolean =
+        editSealed(syncId, "sealed.library") { next ->
+            var owners = next["owners"]
+            for (id in ids) owners = withEntry(owners, id, t, buildJsonObject { put("on", on); put("t", t) })
+            next["owners"] = owners ?: JsonObject(emptyMap())
+        }
+
+    /**
      * Opens the profile's sealed section, lets `change` edit it, seals and sends it back,
      * again on a conflict. False when this TV can't seal for the account (vault locked) or
      * the server kept refusing.
