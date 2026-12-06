@@ -130,16 +130,22 @@ private fun Field(label: String, value: String, secret: Boolean, ime: ImeAction,
 private fun PosterCard(title: String, poster: String?, progress: Float, width: androidx.compose.ui.unit.Dp, onFocus: () -> Unit, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val lift by animateFloatAsState(if (focused) 1.07f else 1f, tween(180), label = "lift")
+    val context = LocalContext.current
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val widthPx = with(density) { width.roundToPx() }
+    val request = remember(poster, widthPx) {
+        coil.request.ImageRequest.Builder(context).data(poster).size(widthPx, (widthPx * 1.5f).toInt())
+            .transformations(coil.transform.RoundedCornersTransformation(with(density) { 10.dp.toPx() }))
+            .allowHardware(true).crossfade(false).build()
+    }
     Column(Modifier.width(width)) {
         Box(
             Modifier.fillMaxWidth().height(width * 1.5f)
-                .graphicsLayer { scaleX = lift; scaleY = lift; shadowElevation = if (focused) 24f else 0f }
-                .clip(RoundedCornerShape(10.dp))
-                .background(H.surface)
+                .graphicsLayer { scaleX = lift; scaleY = lift }
                 .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
                 .clickable(onClick = onClick),
         ) {
-            if (poster != null) AsyncImage(model = poster, contentDescription = title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            if (poster != null) AsyncImage(model = request, contentDescription = title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             if (progress > 0f) {
                 Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(4.dp).background(Color(0x66000000))) {
                     Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(H.light))
@@ -157,7 +163,6 @@ fun HomeScreen(model: AppModel) {
     val cardWidth = (LocalConfiguration.current.screenWidthDp / 7.4f).dp
     var hero by remember { mutableStateOf<Triple<String, String?, String?>?>(null) } // name, description, image
     Box(Modifier.fillMaxSize()) {
-        Backdrop(hero?.third)
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(start = Edge, end = Edge, top = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Harbor", style = H.title.copy(fontSize = 26.sp_()))
