@@ -275,6 +275,44 @@ object Stremio {
         })
     }
 
+    /**
+     * Puts a title in the library or takes it out, as the Mac's watchlist does
+     * (`saveStremioBookmark` / `removeStremioBookmark`): a stored item keeps its progress and
+     * history; taken out, it is kept as removed + temp, like a title watched without saving it.
+     */
+    suspend fun setInLibrary(authKey: String, id: String, type: String, name: String, poster: String?, on: Boolean) {
+        val now = java.time.Instant.now().toString()
+        val existing = call("datastoreGet", buildJsonObject {
+            put("authKey", authKey)
+            put("collection", "libraryItem")
+            put("ids", JsonArray(listOf(JsonPrimitive(id))))
+            put("all", false)
+        }).jsonArray.firstOrNull()?.jsonObject
+        val item = when {
+            existing != null -> {
+                val removed = (existing["removed"] as? JsonPrimitive)?.contentOrNull?.toBooleanStrictOrNull() ?: false
+                if (!on && removed) return
+                JsonObject(existing + mapOf(
+                    "removed" to JsonPrimitive(!on), "temp" to JsonPrimitive(!on), "_mtime" to JsonPrimitive(now),
+                ))
+            }
+            !on -> return
+            else -> buildJsonObject {
+                put("_id", id); put("name", name); put("type", if (type == "movie") "movie" else "series")
+                put("poster", poster?.let { JsonPrimitive(it) } ?: JsonNull)
+                put("posterShape", "poster"); put("removed", false); put("temp", false)
+                put("_ctime", now); put("_mtime", now)
+                put("state", JsonObject(BLANK_STATE))
+                put("behaviorHints", JsonObject(mapOf("defaultVideoId" to JsonNull, "featuredVideoId" to JsonNull, "hasScheduledVideos" to JsonPrimitive(false))))
+            }
+        }
+        call("datastorePut", buildJsonObject {
+            put("authKey", authKey)
+            put("collection", "libraryItem")
+            put("changes", JsonArray(listOf(item)))
+        })
+    }
+
     /** Stremio's thresholds (stremio-core constants.rs): watched past 70%; a replay restarts the count. */
     const val WATCHED_RATIO = 0.7
     private const val REWATCH_RESUME_MS = 45_000L

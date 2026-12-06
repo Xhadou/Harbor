@@ -403,11 +403,73 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             addons = add.await()
             continueWatching = if (shelf?.privateWatching == true) shelf.privateContinue.take(20) else cloudContinue(shelf)
             android.util.Log.i("HarborTV", "continue watching ${continueWatching.size}")
-            saved = library.filter { !it.removed && !it.temp && shelf?.owns(it._id) != false }.sortedByDescending { it._mtime }
-                .map { Meta(id = it._id, type = it.type, name = it.name, poster = it.poster) }
+            refreshSaved(shelf)
             rows = listOf(Row("Your library", saved), Row("Popular movies", movies.await()), Row("Popular series", series.await()))
                 .filter { it.items.isNotEmpty() }
             saveIntroPool(movies.await() + series.await())
+        }
+    }
+
+    private fun refreshSaved(shelf: Shelf? = shelfFor(active)) {
+        saved = library.filter { !it.removed && !it.temp && shelf?.owns(it._id) != false }.sortedByDescending { it._mtime }
+            .map { Meta(id = it._id, type = it.type, name = it.name, poster = it.poster) }
+        refreshInLibrary()
+    }
+
+    /** Whether the open title is in this profile's library: the Mac's Watchlist button. */
+    var inLibrary by mutableStateOf(false)
+        private set
+
+    private fun refreshInLibrary() {
+        val d = stack.lastOrNull { it is Screen.Detail } as? Screen.Detail
+        val ids = listOfNotNull(d?.id, meta?.id, meta?.imdb_id).toSet()
+        inLibrary = ids.isNotEmpty() && saved.any { it.id in ids }
+    }
+
+    /**
+     * Adds the open title to the library or takes it out, as the Mac's Watchlist button does
+     * (watchlist.ts, profile-library.ts). A profile sharing a Stremio login records the change
+     * as its own in the vault; taking a title out leaves the shared cloud copy while another
+     * profile on the login still has it.
+     */
+    fun toggleLibrary() {
+        val m = meta ?: return
+        val key = activeKey ?: return
+        val on = !inLibrary
+        val forms = listOfNotNull(m.id, m.imdb_id).distinct()
+        val writeId = m.imdb_id?.takeIf { it.startsWith("tt") } ?: m.id
+        // Shown at once; the cloud and the vault follow.
+        saved = if (on) listOf(Meta(id = writeId, type = m.type, name = m.name, poster = m.poster)) + saved.filter { it.id !in forms }
+        else saved.filter { it.id !in forms }
+        inLibrary = on
+        val profile = active
+        val shared = shelfFor(profile) != null
+        viewModelScope.launch {
+            runCatching {
+                var keepCloud = false
+                if (shared && profile != null) {
+                    val t = System.currentTimeMillis()
+                    val group = profiles.filter { sourceOf(it) == sourceOf(profile) }
+                    val primary = group.firstOrNull { it.isPrimary }?.syncId
+                    val records = group.associate { it.syncId to vault.owners(it.syncId) }
+                    fun record(syncId: String) = forms.firstNotNullOfOrNull { records[syncId]?.get(it) }
+                    // An untagged title already in the cloud is the primary's: pinned to them
+                    // first, so this profile adding it doesn't take it from their library.
+                    val inCloud = library.any { it._id in forms && !it.removed }
+                    if (on && inCloud && primary != null && primary != profile.syncId && record(primary) == null &&
+                        group.none { it.syncId != primary && record(it.syncId)?.on == true }
+                    ) vault.recordOwnership(primary, forms, true, t - 1)
+                    if (!vault.recordOwnership(profile.syncId, forms, on, t)) android.util.Log.w("HarborTV", "library record not sealed")
+                    // Whether another profile on the login still has it (libraryHeldByOthers).
+                    keepCloud = !on && group.filter { it.syncId != profile.syncId }.any { other ->
+                        record(other.syncId)?.on ?: (other.syncId == primary &&
+                            group.none { it.syncId != other.syncId && it.syncId != profile.syncId && record(it.syncId)?.on == true })
+                    }
+                }
+                if (!keepCloud) Stremio.setInLibrary(key, writeId, m.type, m.name, m.poster, on)
+                library = Stremio.library(key)
+                refreshSaved()
+            }.onFailure { android.util.Log.w("HarborTV", "library change failed: $it") }
         }
     }
 
@@ -417,9 +479,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         streams = null
         streamsFor = null
         push(d)
+        refreshInLibrary()
         viewModelScope.launch {
             runCatching { Stremio.meta(addons, d.type, d.id, d.name) }
-                .onSuccess { meta = it; refreshWatched() }
+                .onSuccess { meta = it; refreshWatched(); refreshInLibrary() }
                 .onFailure { android.util.Log.w("HarborTV", "meta ${d.type}/${d.id} failed: $it") }
         }
     }
