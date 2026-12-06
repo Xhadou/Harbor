@@ -17,6 +17,7 @@ import { isWindowsDesktop } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
 import { RichNote } from "./rich-notes";
 import { Swap } from "./update-surface";
+import { useSmoothProgress } from "./use-smooth-progress";
 
 export function mb(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(0)} MB`;
@@ -28,10 +29,11 @@ export function UpdateCard({ u, done }: { u: UpdateState; done: UpdateState["jus
   const status = done ? "done" : u.status;
   const from = done ? done.from : __APP_VERSION__;
   const to = done ? done.version : (u.experimentalVersion ?? u.version);
+  const glide = useSmoothProgress(u.progress, status === "downloading");
   // Where the sun stands: at the old version, crossing with the download, or arrived.
   const sun =
     status === "downloading" || status === "error"
-      ? 14 + u.progress * 72
+      ? 14 + glide * 72
       : status === "available"
         ? 14
         : 86;
@@ -51,7 +53,7 @@ export function UpdateCard({ u, done }: { u: UpdateState; done: UpdateState["jus
         <div
           aria-hidden
           style={{ insetInlineStart: `calc(${sun}% - 11px)` }}
-          className={`harbor-update-sun absolute top-[84px] h-[22px] w-[22px] rounded-full transition-[inset-inline-start] duration-500 ease-linear motion-reduce:transition-none ${
+          className={`harbor-update-sun absolute top-[84px] h-[22px] w-[22px] rounded-full ${
             status === "installing" || (status === "downloading" && !u.totalBytes)
               ? "animate-pulse"
               : ""
