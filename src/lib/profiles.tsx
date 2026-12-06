@@ -19,6 +19,8 @@ import { deleteProfileBgImage } from "./theme-storage";
 // Concrete modules, not the barrel: it re-exports ProfileSyncRunner, and pulling the
 // whole sync layer in from the profile provider is how a cycle gets built by accident.
 import { configureRosterStore } from "./profile-sync/roster-store";
+import { readIdMap } from "./profile-sync/id-map";
+import { unbindAccount } from "./profile-sync/revs";
 import { noteProfileDeleted } from "./profile-sync/roster-section";
 import { refuseProfileSelect } from "./profile-sync/profile-lock";
 import { subscribeSecretsReady } from "./secret-store";
@@ -223,6 +225,8 @@ export type Profile = {
   kid: KidConfig | null;
   settingsLinked?: boolean;
   createdAt: number;
+  /** A stand-in made when a Harbor sign-out left no profile; the next sign-in drops it. */
+  bootstrap?: boolean;
 };
 
 type ProfilesState = {
@@ -597,6 +601,33 @@ function pickColor(existing: Profile[]): ProfileColor {
   const used = new Set(existing.map((p) => p.color));
   const free = PROFILE_COLORS.find((c) => !used.has(c));
   return free ?? PROFILE_COLORS[existing.length % PROFILE_COLORS.length];
+}
+
+/**
+ * Profiles a Harbor sign-out took off this device. They belong to the account and come back
+ * from it at the next sign-in; what they held only here (game notes, tracker sign-ins, a
+ * password, a parent PIN) stays where it was, under the same id, and is theirs again then.
+ */
+const SIGNED_OUT_KEY = "harbor.profiles.signed-out.v1";
+
+function readSignedOut(): Profile[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SIGNED_OUT_KEY) ?? "[]") as unknown;
+    return Array.isArray(parsed)
+      ? (parsed as Profile[]).filter((p) => typeof p?.id === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeSignedOut(list: Profile[]): void {
+  try {
+    if (list.length) persistCritical(SIGNED_OUT_KEY, JSON.stringify(list));
+    else localStorage.removeItem(SIGNED_OUT_KEY);
+  } catch {
+    /* the profiles then come back from the account without their device-only locks */
+  }
 }
 
 function newId(): string {
@@ -1083,10 +1114,16 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     configureRosterStore({
       read: () => profilesRef.current,
+      stashed: readSignedOut,
       apply: (plan) => {
         for (const id of plan.dropLocalIds) purgeProfileStorage(id);
+        const signedOut = readSignedOut();
+        const back = new Set(plan.replaceWith.map((p) => p.id));
+        if (signedOut.some((p) => back.has(p.id))) {
+          writeSignedOut(signedOut.filter((p) => !back.has(p.id)));
+        }
         setState((s) => {
-          const byId = new Map(s.profiles.map((p) => [p.id, p]));
+          const byId = new Map([...signedOut, ...s.profiles].map((p) => [p.id, p]));
           const profiles = plan.replaceWith.map((next) =>
             adoptProfile(next, byId.get(next.id), pickColor(s.profiles)),
           );
@@ -1096,6 +1133,50 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
       },
     });
     return () => configureRosterStore(null);
+  }, []);
+
+  // Signing out of Harbor takes the account's profiles off this device: they belong to the
+  // account and come back with the next sign-in. Profiles that never reached the account
+  // stay, since nothing could bring them back. No tombstones: the account keeps them all.
+  useEffect(() => {
+    const onSignedOut = () => {
+      if (isNuvioProviderActive()) return;
+      const synced = readIdMap();
+      const current = profilesRef.current;
+      const leaving = current.filter((p) => synced[p.id]);
+      if (leaving.length === 0) return;
+      const ids = new Set(leaving.map((p) => p.id));
+      writeSignedOut([...readSignedOut().filter((p) => !ids.has(p.id)), ...leaving]);
+      unbindAccount();
+      setState((s) => {
+        let profiles = s.profiles.filter((p) => !ids.has(p.id));
+        if (profiles.length === 0) {
+          const stand: Profile = {
+            id: newId(),
+            name: defaultPrimaryName(),
+            avatar: null,
+            color: PROFILE_COLORS[0],
+            isPrimary: true,
+            shareStremioWith: null,
+            passwordHash: null,
+            hideContent: null,
+            lockedTabs: null,
+            kid: null,
+            createdAt: Date.now(),
+            bootstrap: true,
+          };
+          profiles = [stand];
+        } else if (!profiles.some((p) => p.isPrimary)) {
+          const first = profiles.findIndex((p) => !p.kid);
+          const at = first < 0 ? 0 : first;
+          profiles = profiles.map((p, i) => (i === at ? { ...p, isPrimary: true, kid: null } : p));
+        }
+        const stillHere = profiles.some((p) => p.id === s.activeId);
+        return { profiles, activeId: stillHere ? s.activeId : profiles[0].id };
+      });
+    };
+    window.addEventListener("harbor:harbor-signed-out", onSignedOut);
+    return () => window.removeEventListener("harbor:harbor-signed-out", onSignedOut);
   }, []);
 
   // Keeps every profile that is on the primary's Stremio account on the primary's login.
