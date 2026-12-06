@@ -26,12 +26,16 @@ data class Fx(
     val lift: Float,
     val liftMs: Int,
     val imageScale: Float,
+    /** Posters behind the opening mark. */
+    val introWall: Boolean,
+    /** Those posters drift, as on the Mac. */
+    val introScroll: Boolean,
 )
 
 fun fxFor(tier: Tier): Fx = when (tier) {
-    Tier.LITE -> Fx(shadows = false, homeBackdrop = false, backdropGradients = false, crossfadeMs = 0, lift = 1.05f, liftMs = 150, imageScale = 1f)
-    Tier.STANDARD -> Fx(shadows = false, homeBackdrop = true, backdropGradients = true, crossfadeMs = 220, lift = 1.07f, liftMs = 200, imageScale = 1f)
-    Tier.PREMIUM -> Fx(shadows = true, homeBackdrop = true, backdropGradients = true, crossfadeMs = 360, lift = 1.08f, liftMs = 260, imageScale = 1.25f)
+    Tier.LITE -> Fx(shadows = false, homeBackdrop = false, backdropGradients = false, crossfadeMs = 0, lift = 1.05f, liftMs = 150, imageScale = 1f, introWall = false, introScroll = false)
+    Tier.STANDARD -> Fx(shadows = false, homeBackdrop = true, backdropGradients = true, crossfadeMs = 220, lift = 1.07f, liftMs = 200, imageScale = 1f, introWall = true, introScroll = false)
+    Tier.PREMIUM -> Fx(shadows = true, homeBackdrop = true, backdropGradients = true, crossfadeMs = 360, lift = 1.08f, liftMs = 260, imageScale = 1.25f, introWall = true, introScroll = true)
 }
 
 class DeviceProfile(
