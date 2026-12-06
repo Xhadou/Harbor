@@ -105,7 +105,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         streamsFor = null
         push(d)
         viewModelScope.launch {
-            runCatching { Stremio.meta(d.type, d.id) }.onSuccess { meta = it }
+            runCatching { Stremio.meta(addons, d.type, d.id, d.name) }
+                .onSuccess { meta = it }
+                .onFailure { android.util.Log.w("HarborTV", "meta ${d.type}/${d.id} failed: $it") }
         }
     }
 

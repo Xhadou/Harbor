@@ -252,7 +252,7 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
             } else if (meta != null && meta.type == "series" && meta.videos.isNotEmpty()) {
                 Episodes(model, meta, d, playFocus)
             } else if (meta != null) {
-                FocusButton("Play", Modifier.focusRequester(playFocus)) { model.loadStreams(meta.type, meta.id) }
+                FocusButton("Play", Modifier.focusRequester(playFocus)) { model.loadStreams(meta.type, meta.imdb_id ?: meta.id) }
             }
         }
     }
@@ -309,8 +309,9 @@ private fun StreamList(model: AppModel, streams: List<Stream>?, title: String) {
                 val s = streams[i]
                 StreamRow(s, if (i == 0) Modifier.focusRequester(first) else Modifier) {
                     s.url?.let { url ->
-                        val meta = model.meta
-                        model.push(Screen.Play(url, title, meta?.type ?: "movie", meta?.id ?: "", meta?.name ?: title, meta?.poster, model.streamsFor ?: meta?.id ?: ""))
+                        // Progress is saved under the library's own id, even when the meta came from another id.
+                        val d = model.stack.lastOrNull { it is Screen.Detail } as? Screen.Detail
+                        model.push(Screen.Play(url, title, d?.type ?: "movie", d?.id ?: "", d?.name ?: title, d?.poster, model.streamsFor ?: d?.id ?: ""))
                     }
                 }
             }
