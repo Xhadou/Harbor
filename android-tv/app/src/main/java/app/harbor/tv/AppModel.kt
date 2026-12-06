@@ -7,6 +7,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
@@ -14,11 +16,12 @@ sealed interface Screen {
     data object Login : Screen
     data object Home : Screen
     data class Detail(val type: String, val id: String, val name: String, val poster: String?, val resumeVideo: String? = null) : Screen
-    data class Play(val url: String, val title: String) : Screen
+    data class Play(val url: String, val title: String, val type: String, val id: String, val name: String, val poster: String?, val videoId: String) : Screen
 }
 
 class Row(val title: String, val items: List<Meta>)
 
+@OptIn(DelicateCoroutinesApi::class)
 class AppModel(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("harbor", 0)
     private var authKey: String? = prefs.getString("authKey", null)
@@ -89,7 +92,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             continueWatching = library.filter { it.inProgress }
                 .sortedByDescending { it._mtime }
                 .take(20)
-            rows = listOf(Row("Popular movies", movies.await()), Row("Popular series", series.await()))
+            val saved = library.filter { !it.removed && !it.temp }.sortedByDescending { it._mtime }
+                .map { Meta(id = it._id, type = it.type, name = it.name, poster = it.poster) }
+            rows = listOf(Row("Your library", saved), Row("Popular movies", movies.await()), Row("Popular series", series.await()))
                 .filter { it.items.isNotEmpty() }
         }
     }
@@ -112,6 +117,21 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             val device = Device.profile
             streams = runCatching { Stremio.streams(addons, type, videoId, device ?: error("no device profile")) }.getOrDefault(emptyList())
         }
+    }
+
+    /** Called when playback pauses or the player closes; failures are dropped so playback never stalls. */
+    fun saveProgress(p: Screen.Play, offsetMs: Long, durationMs: Long) {
+        val key = authKey ?: return
+        if (offsetMs < 5_000 || durationMs <= 0) return
+        GlobalScope.launch {
+            if (runCatching { Stremio.saveProgress(key, p.type, p.id, p.name, p.poster, p.videoId, offsetMs, durationMs) }.isSuccess) {
+                runCatching { library = Stremio.library(key); refreshContinue() }
+            }
+        }
+    }
+
+    fun refreshContinue() {
+        continueWatching = library.filter { it.inProgress }.sortedByDescending { it._mtime }.take(20)
     }
 
     fun libraryItem(id: String): LibItem? = library.firstOrNull { it._id == id }
