@@ -25,6 +25,7 @@ class MainActivity : ComponentActivity() {
                     Screen.Home -> HomeScreen(model)
                     Screen.Who -> WhoScreen(model)
                     Screen.HarborLogin -> HarborLoginScreen(model)
+                    Screen.Unlock -> UnlockScreen(model)
                     is Screen.Pin -> PinScreen(model, s)
                     is Screen.Detail -> DetailScreen(model, s)
                     is Screen.Play -> PlayerScreen(model, s)
