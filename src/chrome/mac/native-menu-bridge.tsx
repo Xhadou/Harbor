@@ -16,6 +16,8 @@ import { searchAllowed } from "./native-search-state";
 
 /** A cold start has Home's library still to load before the chosen card exists. */
 const LAUNCH_PLAY_WAIT_MS = 20_000;
+/** Search only needs the first view up, not a loaded library. */
+const LAUNCH_SEARCH_WAIT_MS = 8_000;
 
 /**
  * Carries out the macOS menu bar's Harbor commands, and the Dock icon's menu. They are ignored while
@@ -76,7 +78,7 @@ export function NativeMenuBridge({ playerActive }: { playerActive: boolean }) {
   useEffect(() => {
     if (!launch || pickerOpen) return;
     setLaunch(null);
-    runDock.current(launch, LAUNCH_PLAY_WAIT_MS);
+    runDock.current(launch, launch.action === "search" ? LAUNCH_SEARCH_WAIT_MS : LAUNCH_PLAY_WAIT_MS);
   }, [launch, pickerOpen]);
 
   useEffect(() => {
@@ -106,8 +108,15 @@ export function NativeMenuBridge({ playerActive }: { playerActive: boolean }) {
     };
     const offMenu = onNativeEvent("menu", ({ action }) => run(action));
     const chosen = ({ action, id }: { action: string; id?: string }, waitMs?: number) => {
-      if (action === "search") run("find");
-      else if (action === "settings") run("settings");
+      if (action === "search") {
+        // Right after a launch the view that offers search is not up yet; Settings needs no wait.
+        const until = Date.now() + (waitMs ?? 0);
+        const open = () => {
+          if (searchAllowed() || settingsSearchTarget() || Date.now() >= until) run("find");
+          else window.setTimeout(open, 100);
+        };
+        open();
+      } else if (action === "settings") run("settings");
       else if (id && !latest.current.playerActive) {
         latest.current.setOpen(false);
         void playFromDock(id, () => latest.current.navigate("home"), waitMs).catch(() => {});
