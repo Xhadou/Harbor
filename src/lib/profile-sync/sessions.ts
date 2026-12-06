@@ -5,7 +5,7 @@ import { setItemWithRecovery } from "@/lib/storage-recovery";
 import { currentAuthor, logoutAuthor } from "@/lib/theme-auth";
 import { readJson } from "./keys";
 import { forgetVaultKey } from "./vault-crypto";
-import { HARBOR_API_BASE } from "@/lib/config/endpoints";
+import { HARBOR_VAULT_SYNC_BASE } from "@/lib/config/endpoints";
 import { flushSyncNow, markSectionDirty } from "./scheduler";
 import { revOf } from "./revs";
 import { docKey } from "./sections";
@@ -391,7 +391,8 @@ export async function announceSignOut(token: string, account: string): Promise<v
   if (!markEnded(doc, own.id, own.id, "signed-out")) return;
   writeDoc(doc);
   const key = docKey("devices", ACCOUNT_SCOPE);
-  await fetch(`${HARBOR_API_BASE}/themes/api/sync/v1/push`, {
+  // The devices section lives on the own sync service (own-backend.ts), not Harbor's server.
+  await fetch(`${HARBOR_VAULT_SYNC_BASE}/sync/v1/push`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
     body: JSON.stringify({ writes: [{ key, baseRev: revOf(key), value: doc }] }),

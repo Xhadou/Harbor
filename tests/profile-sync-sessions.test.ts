@@ -52,7 +52,10 @@ function device(srv: ReturnType<typeof server>) {
       },
     },
     "./vault-crypto": { forgetVaultKey: () => (keyForgotten = true) },
-    "@/lib/config/endpoints": { HARBOR_API_BASE: "https://example.invalid" },
+    "@/lib/config/endpoints": {
+      HARBOR_API_BASE: "https://example.invalid",
+      HARBOR_VAULT_SYNC_BASE: "https://vault.example.invalid",
+    },
     "./scheduler": { flushSyncNow: () => {}, markSectionDirty: () => {} },
     "./revs": { revOf: () => 0 },
     "./sections": { docKey: (s: string) => `account:${s}` },
