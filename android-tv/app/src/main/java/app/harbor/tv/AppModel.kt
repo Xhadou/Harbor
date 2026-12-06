@@ -8,9 +8,11 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 sealed interface Screen {
     data object Login : Screen
@@ -46,6 +48,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     )
     val screen: Screen get() = stack.last()
 
+    /** Posters for the opening's wall, from the last Home that loaded, so it never waits on the network. */
+    val introPosters: List<String> = prefs.getString("introPosters", null)?.split('\n')?.filter { it.isNotBlank() }.orEmpty()
+    var introShowing by mutableStateOf(true)
+    var introSkipped by mutableStateOf(false)
+    var introArrived by mutableStateOf(false)
+
     var busy by mutableStateOf(false)
     var error by mutableStateOf<String?>(null)
 
@@ -59,7 +67,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var streamsFor by mutableStateOf<String?>(null)
 
     init {
-        if (authKey != null) loadHome()
+        if (authKey != null) loadHome() else viewModelScope.launch {
+            // Cinemeta's top lists need no sign-in, so the opening has posters for next launch either way.
+            runCatching { withContext(Dispatchers.Default) { Stremio.catalog(Stremio.CINEMETA, "movie", "top") } }
+                .onSuccess(::saveIntroPool)
+        }
         if (harbor.signedIn) refreshRoster()
     }
 
@@ -142,13 +154,19 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         stack.add(Screen.Login)
     }
 
+    private fun saveIntroPool(metas: List<Meta>) {
+        val pool = metas.mapNotNull { it.poster }.distinct().take(35)
+        if (pool.size >= 14) prefs.edit().putString("introPosters", pool.joinToString("\n")).apply()
+    }
+
     fun loadHome() {
         val key = authKey ?: return
         viewModelScope.launch {
-            val lib = async { runCatching { Stremio.library(key) }.getOrDefault(emptyList()) }
-            val add = async { runCatching { Stremio.addons(key) }.getOrDefault(emptyList()) }
-            val movies = async { runCatching { Stremio.catalog(Stremio.CINEMETA, "movie", "top") }.getOrDefault(emptyList()) }
-            val series = async { runCatching { Stremio.catalog(Stremio.CINEMETA, "series", "top") }.getOrDefault(emptyList()) }
+            // Parsed off the main thread: these land while the opening is still moving.
+            val lib = async(Dispatchers.Default) { runCatching { Stremio.library(key) }.getOrDefault(emptyList()) }
+            val add = async(Dispatchers.Default) { runCatching { Stremio.addons(key) }.getOrDefault(emptyList()) }
+            val movies = async(Dispatchers.Default) { runCatching { Stremio.catalog(Stremio.CINEMETA, "movie", "top") }.getOrDefault(emptyList()) }
+            val series = async(Dispatchers.Default) { runCatching { Stremio.catalog(Stremio.CINEMETA, "series", "top") }.getOrDefault(emptyList()) }
             library = lib.await()
             android.util.Log.i("HarborTV", "library ${library.size} items, ${library.count { it.inProgress }} in progress, ${library.count { it.removed }} removed")
             addons = add.await()
@@ -159,6 +177,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 .map { Meta(id = it._id, type = it.type, name = it.name, poster = it.poster) }
             rows = listOf(Row("Your library", saved), Row("Popular movies", movies.await()), Row("Popular series", series.await()))
                 .filter { it.items.isNotEmpty() }
+            saveIntroPool(movies.await() + series.await())
         }
     }
 
