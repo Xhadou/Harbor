@@ -26,7 +26,11 @@ sealed interface Screen {
     /** `setting` = choosing a new PIN for the profile instead of unlocking it. */
     data class Pin(val profile: TvProfile, val setting: Boolean) : Screen
     data class Detail(val type: String, val id: String, val name: String, val poster: String?, val resumeVideo: String? = null) : Screen
-    data class Play(val url: String, val title: String, val type: String, val id: String, val name: String, val poster: String?, val videoId: String) : Screen
+    /** A playback, and the source it came from, so the next episode can keep to the same release. */
+    data class Play(
+        val url: String, val title: String, val type: String, val id: String, val name: String, val poster: String?, val videoId: String,
+        val addon: String? = null, val bingeGroup: String? = null,
+    ) : Screen
 }
 
 class Row(val title: String, val items: List<Meta>)
@@ -535,6 +539,40 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val device = Device.profile
             streams = runCatching { Stremio.streams(addons, type, videoId, device ?: error("no device profile")) }.getOrDefault(emptyList())
+        }
+    }
+
+    /** The episode the player is finding a source for, while it looks. */
+    var episodeLoading by mutableStateOf<String?>(null)
+        private set
+    /** Set when no source could be found for the episode the player asked for. */
+    var episodeFailed by mutableStateOf<String?>(null)
+
+    /**
+     * Plays another episode of the series in place of the one playing (Up Next, or the
+     * player's next and previous buttons). As the Mac's auto-play does with "keep the same
+     * source" on: the same release first (bingeGroup), then the same addon, then the best.
+     * Back from it still goes to the title page, with that episode's sources ready.
+     */
+    fun playEpisode(from: Screen.Play, v: Video) {
+        if (episodeLoading != null) return
+        episodeLoading = v.id
+        episodeFailed = null
+        viewModelScope.launch {
+            val device = Device.profile
+            val list = if (device == null) emptyList()
+                else runCatching { Stremio.streams(addons, from.type, v.id, device) }.getOrDefault(emptyList())
+            episodeLoading = null
+            // Left the player while it looked: nothing to replace.
+            if (stack.lastOrNull() != from) return@launch
+            streamsFor = v.id
+            streams = list
+            val playable = list.filter { it.playable }
+            val pick = playable.firstOrNull { from.bingeGroup != null && it.bingeGroup == from.bingeGroup }
+                ?: playable.firstOrNull { it.addon == from.addon }
+                ?: playable.firstOrNull()
+            if (pick == null) { episodeFailed = v.id; return@launch }
+            stack[stack.lastIndex] = from.copy(url = pick.url!!, videoId = v.id, addon = pick.addon, bingeGroup = pick.bingeGroup)
         }
     }
 
