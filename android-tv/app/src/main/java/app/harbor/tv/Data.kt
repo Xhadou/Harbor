@@ -119,7 +119,12 @@ data class Meta(
     val imdb_id: String? = null,
     val genres: List<String> = emptyList(),
     val videos: List<Video> = emptyList(),
+    /** YouTube trailers, best first, as Cinemeta lists them. */
+    val trailerStreams: List<TrailerStream> = emptyList(),
 )
+
+@Serializable
+data class TrailerStream(val ytId: String = "", val title: String? = null)
 
 data class Stream(
     val name: String,
