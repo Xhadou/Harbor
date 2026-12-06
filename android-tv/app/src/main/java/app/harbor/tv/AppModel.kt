@@ -12,6 +12,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.put
 import kotlinx.coroutines.withContext
 
 sealed interface Screen {
@@ -355,13 +357,57 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Called when playback pauses or the player closes; failures are dropped so playback never stalls. */
     fun saveProgress(p: Screen.Play, offsetMs: Long, durationMs: Long) {
         val key = activeKey ?: return
-        // The shared cloud's Continue Watching is the primary's: writing there would put this
-        // profile's progress on theirs. Its own lives in the vault, which this TV only reads.
-        if (privateWatching) return
         if (offsetMs < 5_000 || durationMs <= 0) return
+        // The shared cloud's Continue Watching is the primary's: writing there would put this
+        // profile's progress on theirs. Its own goes to the vault, where its Mac keeps it.
+        val profile = active
+        if (privateWatching && profile != null) {
+            savePrivateProgress(profile, p, offsetMs, durationMs)
+            return
+        }
         GlobalScope.launch {
             if (runCatching { Stremio.saveProgress(key, p.type, p.id, p.name, p.poster, p.videoId, offsetMs, durationMs) }.isSuccess) {
                 runCatching { library = Stremio.library(key); refreshContinue() }
+            }
+        }
+    }
+
+    private val vaultWrites = kotlinx.coroutines.sync.Mutex()
+
+    /** A LocalCwEntry and resume point (local-cw.ts, resume.ts) for the profile's own stores. */
+    private fun savePrivateProgress(profile: TvProfile, p: Screen.Play, offsetMs: Long, durationMs: Long) {
+        val now = System.currentTimeMillis()
+        val series = p.type != "movie"
+        // videoId is the title id plus ":season:episode" (or ":episode" for anime ids).
+        val rest = p.videoId.removePrefix(p.id).removePrefix(":").split(':').mapNotNull { it.toIntOrNull() }
+        val (season, episode) = when {
+            !series -> null to null
+            rest.size >= 2 -> rest[rest.size - 2] to rest.last()
+            rest.size == 1 -> 1 to rest[0]
+            else -> null to null
+        }
+        val cw = kotlinx.serialization.json.buildJsonObject {
+            put("id", p.id); put("type", if (series) "series" else "movie"); put("name", p.name)
+            p.poster?.let { put("poster", it) }
+            put("source", "library")
+            season?.let { put("season", it) }; episode?.let { put("episode", it) }
+            if (series) put("videoId", p.videoId)
+            put("positionMs", offsetMs); put("durationMs", durationMs); put("t", now)
+        }
+        val resumeKey = if (season != null && episode != null) "${p.id}|s${season}e$episode" else p.id
+        val resume = kotlinx.serialization.json.buildJsonObject { put("ms", offsetMs); put("t", now) }
+        val finishedMovie = !series && offsetMs.toDouble() / durationMs >= 0.92
+        // Shown here at once; the vault write follows and can take a moment.
+        if (active == profile) {
+            val item = LibItem(_id = p.id, name = p.name, type = if (series) "series" else "movie", poster = p.poster, _mtime = isoOf(now),
+                state = LibState(timeOffset = offsetMs, duration = durationMs, video_id = p.videoId))
+            continueWatching = (if (finishedMovie) emptyList() else listOf(item)) + continueWatching.filter { it._id != p.id }
+        }
+        GlobalScope.launch {
+            vaultWrites.withLock {
+                val ok = runCatching { vault.recordWatching(profile.syncId, cw, resumeKey, resume, finishedMovie) }
+                    .onFailure { android.util.Log.w("HarborTV", "vault write failed: $it") }.getOrDefault(false)
+                android.util.Log.i("HarborTV", "vault watching write ${if (ok) "sent" else "not sent"}")
             }
         }
     }
