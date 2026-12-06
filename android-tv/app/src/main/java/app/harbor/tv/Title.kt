@@ -12,6 +12,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +38,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Movie
@@ -98,13 +101,21 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
     // What opened the sources, so closing them puts focus back on it.
     var opener by remember { mutableStateOf<FocusRequester?>(null) }
     var trailerOpen by remember { mutableStateOf(false) }
+    // Focus in the rows under the episodes, where the hero is scrolled away.
+    var below by remember { mutableStateOf(false) }
     val picking = model.streamsFor != null
 
     LaunchedEffect(meta?.id) {
-        if (meta != null && !picking) runCatching { playFocus.requestFocus() }
+        if (meta == null || picking) return@LaunchedEffect
+        // Coming back from a More Like This title, its card takes focus itself (below).
+        if (model.relatedReturn[d.id] != null) return@LaunchedEffect
+        runCatching { playFocus.requestFocus() }
     }
+    // Closing the sources or the trailer puts focus back on what opened them.
+    var overlaid by remember { mutableStateOf(false) }
     LaunchedEffect(picking, trailerOpen) {
-        if (!picking && !trailerOpen && meta != null) runCatching { (opener ?: playFocus).requestFocus() }
+        if (picking || trailerOpen) overlaid = true
+        else if (overlaid && meta != null) { overlaid = false; runCatching { (opener ?: playFocus).requestFocus() } }
     }
 
     val lib = model.libraryItem(d.id) ?: meta?.imdb_id?.let(model::libraryItem)
@@ -121,7 +132,7 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                 // on and leave nothing lit: only what is on the page takes focus.
                 Modifier.fillMaxSize().focusProperties { canFocus = false }.verticalScroll(rememberScrollState()),
             ) {
-                TitleHero(d, meta, paused = picking || trailerOpen) {
+                TitleHero(d, meta, paused = picking || trailerOpen || below || Previews.playing) {
                     Pills(meta, watched = meta?.type == "movie" && model.movieWatched)
                     Spacer(Modifier.height(32.dp))
                     if (meta != null) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -145,13 +156,46 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                         }
                     }
                 }
-                Column(Modifier.padding(start = TitleEdge, end = TitleEdge, top = 8.dp, bottom = 56.dp)) {
+                Column(Modifier.padding(start = TitleEdge, end = TitleEdge, top = 8.dp)) {
                     meta?.description?.takeIf { it.isNotBlank() }?.let { Synopsis(it) }
                     if (series && meta != null) {
                         Spacer(Modifier.height(40.dp))
                         Episodes(model, meta, episodes, start = next, lib = lib) { v, from ->
                             opener = from
                             model.loadStreams(meta.type, v.id)
+                        }
+                    }
+                }
+                // Below the episodes, as the Mac orders its rails: the cast, then More Like This.
+                // With focus down here the hero is out of sight, so its trailer rests.
+                Column(Modifier.onFocusChanged { below = it.hasFocus }.padding(bottom = 56.dp)) {
+                    val extras = model.extras?.takeIf { meta != null }
+                    val cast = extras?.cast?.takeIf { it.isNotEmpty() }
+                        ?: meta?.cast.orEmpty().map { CastMember(it, "", null) }
+                    if (cast.isNotEmpty()) {
+                        Spacer(Modifier.height(36.dp))
+                        TitleRow("Cast · ${cast.size.coerceAtMost(MaxCast)}") {
+                            items(cast.size.coerceAtMost(MaxCast)) { i -> CastCard(cast[i]) }
+                        }
+                    }
+                    val related = extras?.related.orEmpty()
+                    if (related.isNotEmpty()) {
+                        Spacer(Modifier.height(28.dp))
+                        val width = cardWidth()
+                        val start = related.indexOfFirst { it.id == model.relatedReturn[d.id] }
+                        TitleRow("More Like This", startIndex = start) {
+                            items(related, key = { it.id }) { m ->
+                                val me = remember { FocusRequester() }
+                                // Back from this card's title: focus lands on it again, as on the Mac.
+                                if (m.id == model.relatedReturn[d.id] && model.stack.lastOrNull() == d) LaunchedEffect(Unit) {
+                                    model.relatedReturn.remove(d.id)
+                                    runCatching { me.requestFocus() }.onFailure { runCatching { playFocus.requestFocus() } }
+                                }
+                                PreviewCard(m, width, Modifier.focusRequester(me), onFocus = {}) {
+                                    model.relatedReturn[d.id] = m.id
+                                    model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
+                                }
+                            }
                         }
                     }
                 }
@@ -318,15 +362,108 @@ private fun TitleButton(label: String, icon: ImageVector, primary: Boolean, modi
     }
 }
 
-/** The synopsis: four lines at most, in a measure that reads easily from the sofa. */
-@OptIn(ExperimentalTvMaterial3Api::class)
+/**
+ * The synopsis: four lines at most, in a measure that reads easily from the sofa. Where it runs
+ * longer, "Show more" under it opens the rest, as the Mac's `Synopsis` does; the text grows to
+ * its new height rather than jumping to it.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 private fun Synopsis(text: String) {
+    val fx = LocalFx.current
+    var expanded by remember(text) { mutableStateOf(false) }
+    var overflows by remember(text) { mutableStateOf(false) }
     Text(
         text, style = H.body.copy(color = H.text.copy(alpha = 0.72f), fontSize = 17.sp_(), lineHeight = 27.sp_()),
-        maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 820.dp),
+        maxLines = if (expanded) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
+        onTextLayout = { if (it.hasVisualOverflow) overflows = true },
+        modifier = Modifier.widthIn(max = 820.dp).animateContentSize(tween(fx.fadeInMs + 120)),
     )
+    if (overflows) {
+        Spacer(Modifier.height(10.dp))
+        val turn by animateFloatAsState(if (expanded) 180f else 0f, tween(fx.liftMs + 80), label = "showMore")
+        var focused by remember { mutableStateOf(false) }
+        val seen = remember { BringIntoViewRequester() }
+        // The text grows over the chip's own place: once it has, the page follows the chip.
+        LaunchedEffect(expanded) { delay(fx.fadeInMs + 160L); if (focused) seen.bringIntoView() }
+        Row(
+            Modifier.bringIntoViewRequester(seen)
+                .background(if (focused) H.light else Color.Transparent, RoundedCornerShape(50))
+                .onFocusChanged { focused = it.isFocused }
+                .clickable(interactionSource = null, indication = null) { expanded = !expanded }
+                .padding(start = 14.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val ink = if (focused) H.onLight else H.text.copy(alpha = 0.72f)
+            FadeThrough(if (expanded) "Show less" else "Show more") { Text(it, style = H.label.copy(color = ink, fontSize = 14.sp_())) }
+            Spacer(Modifier.width(4.dp))
+            Image(Icons.Filled.KeyboardArrowDown, null, Modifier.size(18.dp).graphicsLayer { rotationZ = turn }, colorFilter = ColorFilter.tint(ink))
+        }
+    }
 }
+
+/** How many of the cast the row holds: a series' cast across every season runs to hundreds. */
+private const val MaxCast = 24
+
+/** A row under the episodes, its cards running to the screen's edges as the Mac's rails do. */
+@OptIn(ExperimentalTvMaterial3Api::class, ExperimentalFoundationApi::class)
+@Composable
+private fun TitleRow(title: String, startIndex: Int = -1, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
+    Text(title, style = H.label.copy(fontSize = 24.sp_(), fontWeight = FontWeight.Medium), modifier = Modifier.padding(start = TitleEdge))
+    Spacer(Modifier.height(6.dp))
+    CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides RowScroll) {
+        LazyRow(
+            state = rememberLazyListState((startIndex - 1).coerceAtLeast(0)),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(horizontal = TitleEdge, vertical = 14.dp),
+            // Only the cards take focus, never the row itself.
+            modifier = Modifier.fillMaxWidth().focusProperties { canFocus = false },
+            content = content,
+        )
+    }
+}
+
+/**
+ * One of the cast, as the Mac's `CastCard`: the photo, the name, the part they play. Without a
+ * photo (or with only Cinemeta's names) their initials stand in. A card takes focus so the row
+ * can be walked; there is no person page on the TV to open.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun CastCard(c: CastMember) {
+    val fx = LocalFx.current
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    var focused by remember { mutableStateOf(false) }
+    val lift by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "cast")
+    val width = 104.dp
+    val widthPx = with(density) { (width.toPx() * fx.imageScale).toInt() }
+    val radius = with(density) { 10.dp.toPx() }
+    Column(Modifier.width(width)) {
+        Box(
+            Modifier.fillMaxWidth().height(width * 1.5f)
+                .graphicsLayer { scaleX = lift; scaleY = lift }
+                .background(H.surface, RoundedCornerShape(10.dp))
+                .onFocusChanged { focused = it.isFocused }
+                .focusable(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(initials(c.name), style = H.label.copy(color = H.dim, fontSize = 28.sp_()))
+            if (c.photo != null) {
+                val request = remember(c.photo, widthPx) {
+                    ImageRequest.Builder(context).data(c.photo).size(widthPx, widthPx * 3 / 2)
+                        .transformations(RoundedCornersTransformation(radius)).allowHardware(true).crossfade(fx.crossfadeMs).build()
+                }
+                AsyncImage(request, c.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(c.name, style = H.label.copy(color = if (focused) H.text else H.text.copy(alpha = 0.85f), fontSize = 14.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (c.character.isNotBlank()) Text(c.character, style = H.body.copy(fontSize = 12.sp_(), lineHeight = 16.sp_()), maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+private fun initials(name: String) = name.split(' ').filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1).uppercase() }
 
 /**
  * The series' episodes: the heading with the seasons beside it, as the Mac puts its season

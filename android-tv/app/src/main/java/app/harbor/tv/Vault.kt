@@ -214,6 +214,11 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
         (open(syncId, "vault") as? JsonObject)?.get("stremio")?.let { it as? JsonObject }
             ?.get("authKey")?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
 
+    /** A sealed setting of the profile, such as the TMDB key its Mac holds (vault-section.ts). */
+    fun sealedSetting(syncId: String, field: String): String? =
+        ((open(syncId, "vault") as? JsonObject)?.get("settings") as? JsonObject)?.get(field)
+            ?.let { it as? JsonPrimitive }?.contentOrNull?.takeIf { it.isNotBlank() }
+
     private fun items(payload: JsonElement?, store: String): Map<String, JsonObject> =
         ((payload as? JsonObject)?.get(store) as? JsonObject)?.get("items")?.let { it as? JsonObject }
             ?.mapNotNull { (k, v) -> (v as? JsonObject)?.let { k to it } }?.toMap().orEmpty()

@@ -145,7 +145,23 @@ Follows the Mac's macOS title page (`views/detail.tsx`, `detail/title-plate.tsx`
   what opened them.
 - Lite: no gradients over the picture, only a fade along its foot. Opening runs at a
   6 ms median; moving through the episodes at 8 ms, 26 ms at the 90th percentile.
-- Not yet: "More like this", cast, a "Show more" for a long synopsis.
+- "Show more" under a synopsis longer than four lines (the Mac's `detail/synopsis.tsx`).
+  Cinemeta's synopses rarely run that long, so it seldom shows.
+- Under the episodes, in the Mac's order: "Cast · N" (`detail/media-rails.tsx`,
+  `cast-card.tsx`), then one "More Like This" row joining TMDB's recommendations and
+  similar titles, as macOS does. The cards are the Home row cards, previews included.
+  - TMDB is asked with the key the owner typed on their Mac. It reaches the TV sealed in
+    the profile's `vault` section (`settings.tmdbKey`). The same requests as
+    `tmdb/tmdb-details.ts`: `find/{imdb}`, then the title with
+    `credits`/`aggregate_credits`, `recommendations`, `similar`.
+  - Without a key: the cast by name from Cinemeta, with initials for photos, as the Mac's
+    `DetailProviderCastRail`; no More Like This. The Mac's Trakt fallback isn't on the TV.
+  - A More Like This title opens by its IMDb id (TMDB `external_ids`), so Cinemeta serves
+    its page. Back returns to the first title with focus on the card that was opened.
+  - The cast row holds 24 at most: a series' cast across seasons runs to hundreds.
+  - With focus in these rows the hero is out of sight, so its trailer pauses.
+- Lite, Dexter: Resurrection, first walk into the rows (photos decoding) 10 ms median,
+  30 ms at the 90th percentile; moving along loaded rows 9 ms, 24 ms.
 
 ## Owner's decisions (2026-12-06)
 
