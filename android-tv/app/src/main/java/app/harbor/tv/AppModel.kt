@@ -81,6 +81,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private var library: List<LibItem> = emptyList()
 
     var meta by mutableStateOf<Meta?>(null)
+    /** The open title's watched episodes ("season:episode"), and whether a film is watched. */
+    var watchedEpisodes by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var movieWatched by mutableStateOf(false)
+        private set
     var streams by mutableStateOf<List<Stream>?>(null)
     var streamsFor by mutableStateOf<String?>(null)
 
@@ -327,6 +332,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             val movies = async(Dispatchers.Default) { runCatching { Stremio.catalog(Stremio.CINEMETA, "movie", "top") }.getOrDefault(emptyList()) }
             val series = async(Dispatchers.Default) { runCatching { Stremio.catalog(Stremio.CINEMETA, "series", "top") }.getOrDefault(emptyList()) }
             library = lib.await()
+            refreshWatched()
             android.util.Log.i("HarborTV", "library ${library.size} items, ${library.count { it.inProgress }} in progress, ${library.count { it.removed }} removed")
             addons = add.await()
             continueWatching = if (shelf?.privateWatching == true) shelf.privateContinue.take(20) else cloudContinue(shelf)
@@ -341,12 +347,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     fun openDetail(d: Screen.Detail) {
         meta = null
+        refreshWatched()
         streams = null
         streamsFor = null
         push(d)
         viewModelScope.launch {
             runCatching { Stremio.meta(addons, d.type, d.id, d.name) }
-                .onSuccess { meta = it }
+                .onSuccess { meta = it; refreshWatched() }
                 .onFailure { android.util.Log.w("HarborTV", "meta ${d.type}/${d.id} failed: $it") }
         }
     }
@@ -372,9 +379,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             savePrivateProgress(profile, p, offsetMs, durationMs)
             return
         }
+        val videos = meta?.takeIf { it.id == p.id || it.imdb_id == p.id }?.videos
         GlobalScope.launch {
-            if (runCatching { Stremio.saveProgress(key, p.type, p.id, p.name, p.poster, p.videoId, offsetMs, durationMs) }.isSuccess) {
-                runCatching { library = Stremio.library(key); refreshContinue() }
+            if (runCatching { Stremio.saveProgress(key, p.type, p.id, p.name, p.poster, p.videoId, offsetMs, durationMs, videos) }.isSuccess) {
+                runCatching { library = Stremio.library(key); refreshContinue(); refreshWatched() }
             }
         }
     }
@@ -410,13 +418,70 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 state = LibState(timeOffset = offsetMs, duration = durationMs, video_id = p.videoId))
             continueWatching = (if (finishedMovie) emptyList() else listOf(item)) + continueWatching.filter { it._id != p.id }
         }
+        // Past 70% it counts as watched (manual-watched.ts / movie-watched.ts on its Mac).
+        val watched = offsetMs.toDouble() / durationMs > Stremio.WATCHED_RATIO && (!series || (season != null && episode != null))
+        if (watched && active == profile && meta?.id == p.id) {
+            if (series) watchedEpisodes = watchedEpisodes + "$season:$episode" else movieWatched = true
+        }
         GlobalScope.launch {
             vaultWrites.withLock {
                 val ok = runCatching { vault.recordWatching(profile.syncId, cw, resumeKey, resume, finishedMovie) }
                     .onFailure { android.util.Log.w("HarborTV", "vault write failed: $it") }.getOrDefault(false)
                 android.util.Log.i("HarborTV", "vault watching write ${if (ok) "sent" else "not sent"}")
+                if (watched && !alreadyWatched(profile, p.id, season, episode)) {
+                    val sent = runCatching { vault.recordWatched(profile.syncId, p.id, season, episode) }
+                        .onFailure { android.util.Log.w("HarborTV", "vault watched write failed: $it") }.getOrDefault(false)
+                    android.util.Log.i("HarborTV", "vault watched write ${if (sent) "sent" else "not sent"}")
+                }
             }
         }
+    }
+
+    /** Whether the profile's own marks already hold this; spares a vault write every minute of the credits. */
+    private fun alreadyWatched(profile: TvProfile, id: String, season: Int?, episode: Int?): Boolean {
+        val marks = vault.watchedMarks(profile.syncId)
+        return if (season != null && episode != null) "$id|$season|$episode" in marks.episodes else id in marks.movies
+    }
+
+    /**
+     * The open title's watched state, as the Mac decides it (context-watched-state.ts): the
+     * profile's own mark for an episode wins either way; without one, the Stremio item's
+     * watched field. A profile keeping its progress apart doesn't read the shared item:
+     * those marks are the primary's.
+     */
+    private fun refreshWatched() {
+        val m = meta
+        if (m == null) {
+            watchedEpisodes = emptySet()
+            movieWatched = false
+            return
+        }
+        val ids = listOfNotNull(m.id, m.imdb_id).flatMap { id ->
+            val clean = id.replace(Regex("^(series|movie|tmdb):"), "")
+            listOf(id, clean, "tmdb:$clean", "series:$clean", "movie:$clean")
+        }.distinct()
+        val cloud = if (privateWatching) null else library.firstOrNull { it._id in ids }
+        val marks = active?.let { vault.watchedMarks(it.syncId) } ?: WatchedMarks(emptySet(), emptySet(), emptySet())
+        if (m.type == "movie") {
+            movieWatched = ids.any { it in marks.movies } ||
+                (cloud?.state?.let { it.flaggedWatched > 0 || it.timesWatched > 0 } ?: false)
+            watchedEpisodes = emptySet()
+            return
+        }
+        movieWatched = false
+        val fromCloud = WatchedBits.decode(cloud?.state?.watched, m.videos).orEmpty()
+        fun mark(season: Int, episode: Int): Boolean? {
+            for (id in ids) {
+                val k = "$id|$season|$episode"
+                if (k in marks.episodes) return true
+                if (k in marks.unwatched) return false
+            }
+            return null
+        }
+        watchedEpisodes = m.videos.map { "${it.season}:${it.episode}" }.distinct().filter { key ->
+            val (s, e) = key.split(':').map { it.toInt() }
+            mark(s, e) ?: (key in fromCloud)
+        }.toSet()
     }
 
     fun refreshContinue() {

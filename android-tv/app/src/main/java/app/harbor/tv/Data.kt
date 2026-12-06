@@ -61,6 +61,9 @@ data class LibState(
     val season: Int? = null,
     val episode: Int? = null,
     val flaggedWatched: Int = 0,
+    val timesWatched: Int = 0,
+    /** Stremio's watched-episodes field ("anchorVideoId:anchorLength:base64"), see WatchedBits. */
+    val watched: String? = null,
 )
 
 @Serializable
@@ -96,6 +99,7 @@ data class Video(
     val episode: Int = 0,
     val thumbnail: String? = null,
     val overview: String? = null,
+    val released: String? = null,
 ) {
     val label: String get() = title ?: name ?: "Episode $episode"
 }
@@ -205,10 +209,13 @@ object Stremio {
     }
 
     /**
-     * Saves where playback stopped. Edits the stored library item when there is one, so fields this app
-     * does not model survive; otherwise creates the item (same shape as src/lib/stremio.ts).
+     * Saves where playback stopped, with the Mac's rules (use-stremio-sync.ts, after
+     * stremio-core): past 70% the video counts as watched once (timesWatched, flaggedWatched)
+     * and a series episode is ticked in the item's watched field when `videos` is the series'
+     * episode list. Edits the stored library item when there is one, so fields this app does
+     * not model survive, and keeps its library membership: playing a title never adds it.
      */
-    suspend fun saveProgress(authKey: String, type: String, id: String, name: String, poster: String?, videoId: String, offsetMs: Long, durationMs: Long) {
+    suspend fun saveProgress(authKey: String, type: String, id: String, name: String, poster: String?, videoId: String, offsetMs: Long, durationMs: Long, videos: List<Video>?) {
         val now = java.time.Instant.now().toString()
         val existing = call("datastoreGet", buildJsonObject {
             put("authKey", authKey)
@@ -216,28 +223,44 @@ object Stremio {
             put("ids", JsonArray(listOf(JsonPrimitive(id))))
             put("all", false)
         }).jsonArray.firstOrNull()?.jsonObject
-        val oldState = existing?.get("state")?.jsonObject ?: JsonObject(emptyMap())
-        val watchedNow = durationMs > 0 && offsetMs.toFloat() / durationMs >= 0.9f
-        val state = JsonObject(oldState + mapOf(
+        val old = existing?.get("state") as? JsonObject ?: JsonObject(emptyMap())
+        fun num(k: String) = (old[k] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()?.toLong() ?: 0L
+        val ratio = if (durationMs > 0) offsetMs.toDouble() / durationMs else 0.0
+        val series = type != "movie"
+        val prevVideo = (old["video_id"] as? JsonPrimitive)?.contentOrNull
+        val videoChanged = prevVideo != null && prevVideo != videoId
+        val nowFlagged = ratio > WATCHED_RATIO
+        val meaningfulResume = offsetMs >= REWATCH_RESUME_MS && ratio < WATCHED_RATIO
+        val prevFlagged = if (videoChanged || meaningfulResume) 0L else num("flaggedWatched")
+        val timesWatched = if (nowFlagged && prevFlagged == 0L) num("timesWatched") + 1 else num("timesWatched")
+        val watched = (old["watched"] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotEmpty() }
+        // Anime ids keep their marks off the cloud, as on the Mac.
+        val ticked = if (nowFlagged && series && id.startsWith("tt") && !videos.isNullOrEmpty()) WatchedBits.withWatched(watched, videos, videoId) else null
+        val state = JsonObject(BLANK_STATE + old + mapOf(
             "lastWatched" to JsonPrimitive(now),
-            "timeOffset" to JsonPrimitive(if (watchedNow) 0 else offsetMs),
+            "timeOffset" to JsonPrimitive(if (ratio >= 0.9) 0 else offsetMs),
             "duration" to JsonPrimitive(durationMs),
             "video_id" to JsonPrimitive(videoId),
-            "timeWatched" to JsonPrimitive((oldState["timeWatched"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: 0L) + offsetMs),
-            "overallTimeWatched" to JsonPrimitive((oldState["overallTimeWatched"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: 0L) + offsetMs),
+            "timeWatched" to JsonPrimitive(offsetMs),
+            "overallTimeWatched" to JsonPrimitive(num("overallTimeWatched") + if (videoChanged) num("timeWatched") else 0L),
+            "timesWatched" to JsonPrimitive(timesWatched),
+            "flaggedWatched" to JsonPrimitive(if (nowFlagged) 1L else prevFlagged),
+            "watched" to (ticked ?: watched)?.let { JsonPrimitive(it) }.let { it ?: JsonNull },
         ))
+        // A title outside the library is kept as removed + temp, which Continue Watching still
+        // shows; one that was never finished stays out of the library (the Mac's rule).
+        var removed = (existing?.get("removed") as? JsonPrimitive)?.contentOrNull?.toBooleanStrictOrNull() ?: true
+        var temp = (existing?.get("temp") as? JsonPrimitive)?.contentOrNull?.toBooleanStrictOrNull() ?: true
+        if (temp && timesWatched == 0L) removed = true
+        if (removed) temp = true
         val item = if (existing != null) JsonObject(existing + mapOf(
-            "removed" to JsonPrimitive(false), "temp" to JsonPrimitive(false), "_mtime" to JsonPrimitive(now), "state" to state,
+            "removed" to JsonPrimitive(removed), "temp" to JsonPrimitive(temp), "_mtime" to JsonPrimitive(now), "state" to state,
         )) else buildJsonObject {
-            put("_id", id); put("name", name); put("type", if (type == "series") "series" else "movie")
+            put("_id", id); put("name", name); put("type", if (series) "series" else "movie")
             put("poster", poster?.let { JsonPrimitive(it) } ?: JsonNull)
-            put("posterShape", "poster"); put("removed", false); put("temp", true)
+            put("posterShape", "poster"); put("removed", removed); put("temp", temp)
             put("_ctime", now); put("_mtime", now)
-            put("state", JsonObject(mapOf(
-                "lastWatched" to JsonNull, "timeWatched" to JsonPrimitive(0), "timeOffset" to JsonPrimitive(0),
-                "overallTimeWatched" to JsonPrimitive(0), "timesWatched" to JsonPrimitive(0), "flaggedWatched" to JsonPrimitive(0),
-                "duration" to JsonPrimitive(0), "video_id" to JsonNull, "watched" to JsonNull, "lastVidReleased" to JsonNull, "noNotif" to JsonPrimitive(false),
-            ) + state))
+            put("state", state)
             put("behaviorHints", JsonObject(mapOf("defaultVideoId" to JsonNull, "featuredVideoId" to JsonNull, "hasScheduledVideos" to JsonPrimitive(false))))
         }
         call("datastorePut", buildJsonObject {
@@ -246,6 +269,16 @@ object Stremio {
             put("changes", JsonArray(listOf(item)))
         })
     }
+
+    /** Stremio's thresholds (stremio-core constants.rs): watched past 70%; a replay restarts the count. */
+    const val WATCHED_RATIO = 0.7
+    private const val REWATCH_RESUME_MS = 45_000L
+
+    private val BLANK_STATE: Map<String, JsonElement> = mapOf(
+        "lastWatched" to JsonNull, "timeWatched" to JsonPrimitive(0), "timeOffset" to JsonPrimitive(0),
+        "overallTimeWatched" to JsonPrimitive(0), "timesWatched" to JsonPrimitive(0), "flaggedWatched" to JsonPrimitive(0),
+        "duration" to JsonPrimitive(0), "video_id" to JsonNull, "watched" to JsonNull, "lastVidReleased" to JsonNull, "noNotif" to JsonPrimitive(false),
+    )
 
     suspend fun addons(authKey: String): List<Addon> {
         val list = call("addonCollectionGet", buildJsonObject {

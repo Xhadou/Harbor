@@ -14,11 +14,13 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -302,7 +304,10 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
         Column(Modifier.fillMaxSize().padding(horizontal = Edge, vertical = 40.dp)) {
             Text(d.name, style = H.title.copy(fontSize = 44.sp_()), maxLines = 2)
             Spacer(Modifier.height(8.dp))
-            val line = listOfNotNull(meta?.releaseInfo, meta?.runtime, meta?.imdbRating?.let { "★ $it" }, meta?.genres?.take(3)?.joinToString(", ")).joinToString("   ·   ")
+            val line = listOfNotNull(
+                meta?.releaseInfo, meta?.runtime, meta?.imdbRating?.let { "★ $it" }, meta?.genres?.take(3)?.joinToString(", "),
+                "✓ Watched".takeIf { meta?.type == "movie" && model.movieWatched },
+            ).joinToString("   ·   ")
             Text(line, style = H.body)
             Spacer(Modifier.height(14.dp))
             Text(meta?.description.orEmpty(), style = H.body.copy(color = H.text.copy(alpha = 0.85f)), maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth(0.5f))
@@ -334,14 +339,14 @@ private fun Episodes(model: AppModel, meta: Meta, d: Screen.Detail, focus: Focus
     LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
         items(episodes.size, key = { episodes[it].id }) { i ->
             val v = episodes[i]
-            EpisodeCard(v, Modifier.then(if (i == resumeIndex) Modifier.focusRequester(focus) else Modifier)) { model.loadStreams(meta.type, v.id) }
+            EpisodeCard(v, "${v.season}:${v.episode}" in model.watchedEpisodes, Modifier.then(if (i == resumeIndex) Modifier.focusRequester(focus) else Modifier)) { model.loadStreams(meta.type, v.id) }
         }
     }
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun EpisodeCard(v: Video, modifier: Modifier, onClick: () -> Unit) {
+private fun EpisodeCard(v: Video, watched: Boolean, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
     val lift by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "ep")
@@ -351,6 +356,10 @@ private fun EpisodeCard(v: Video, modifier: Modifier, onClick: () -> Unit) {
                 .onFocusChanged { focused = it.isFocused }.clickable(onClick = onClick),
         ) {
             if (v.thumbnail != null) AsyncImage(model = v.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            if (watched) Box(
+                Modifier.align(Alignment.TopEnd).padding(8.dp).size(26.dp).clip(CircleShape).background(H.light),
+                contentAlignment = Alignment.Center,
+            ) { Text("✓", style = H.label.copy(color = H.onLight, fontSize = 15.sp_())) }
         }
         Spacer(Modifier.height(6.dp))
         Text("${v.episode}. ${v.label}", style = H.label.copy(color = if (focused) H.text else H.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
