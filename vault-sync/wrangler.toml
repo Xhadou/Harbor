@@ -1,6 +1,8 @@
 name = "harbor-vault-sync"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
+# Harbor's API is itself a Worker on Cloudflare; without this, fetching it fails with error 1042.
+compatibility_flags = ["global_fetch_strictly_public"]
 
 [vars]
 HARBOR_API = "https://harborcommunity.site/themes/api"
@@ -8,5 +10,4 @@ HARBOR_API = "https://harborcommunity.site/themes/api"
 [[d1_databases]]
 binding = "DB"
 database_name = "harbor-vault-sync"
-# Filled in by `wrangler d1 create harbor-vault-sync` (see README.md).
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "f5e220d4-019b-4b03-880a-0c6a373d14f8"
