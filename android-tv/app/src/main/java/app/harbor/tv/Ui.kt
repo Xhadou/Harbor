@@ -428,6 +428,13 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         player.addListener(listener)
         onDispose { save(); player.removeListener(listener); player.release() }
     }
+    // A killed app or a power cut keeps at most the last minute: pause and close save as well.
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(60_000)
+            if (player.isPlaying) model.saveProgress(p, player.currentPosition, player.duration.coerceAtLeast(0))
+        }
+    }
     AndroidView(
         modifier = Modifier.fillMaxSize().background(Color.Black),
         factory = { ctx -> PlayerView(ctx).apply { this.player = player; keepScreenOn = true; useController = true; controllerShowTimeoutMs = 3500 } },
