@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
                     Screen.Login -> LoginScreen(model)
                     Screen.Home -> HomeScreen(model)
                     is Screen.Detail -> DetailScreen(model, s)
-                    is Screen.Play -> PlayerScreen(s)
+                    is Screen.Play -> PlayerScreen(model, s)
                 }
             }
         }
