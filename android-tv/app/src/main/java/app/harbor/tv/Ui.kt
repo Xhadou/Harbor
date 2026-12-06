@@ -1,0 +1,335 @@
+package app.harbor.tv
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.MediaItem
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.ui.PlayerView
+import androidx.tv.material3.ExperimentalTvMaterial3Api
+import androidx.tv.material3.Text
+import coil.compose.AsyncImage
+
+private val Edge = 48.dp
+
+@Composable
+private fun Backdrop(url: String?) {
+    Box(Modifier.fillMaxSize()) {
+        if (url != null) {
+            AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        }
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(0f to Color(0x990A0B0C), 0.55f to Color(0xE60A0B0C), 1f to H.bg),
+            ),
+        )
+        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color(0xCC0A0B0C), 0.6f to Color.Transparent)))
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+fun LoginScreen(model: AppModel) {
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    Row(Modifier.fillMaxSize().padding(horizontal = 96.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Harbor", style = H.title.copy(fontSize = 56.sp_()))
+            Spacer(Modifier.height(12.dp))
+            Text("Sign in with your Stremio account to bring your library and Continue Watching.", style = H.body)
+        }
+        Column(Modifier.weight(1f).padding(start = 48.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Field("Email", email, false, ImeAction.Next, Modifier.focusRequester(first)) { email = it }
+            Field("Password", password, true, ImeAction.Done, Modifier) { password = it }
+            model.error?.let { Text(it, style = H.body.copy(color = Color(0xFFFF8A80))) }
+            FocusButton(if (model.busy) "Signing in…" else "Sign in", Modifier.fillMaxWidth()) {
+                model.signIn(email, password)
+            }
+        }
+    }
+}
+
+private fun Int.sp_() = androidx.compose.ui.unit.TextUnit(this.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp)
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun Field(label: String, value: String, secret: Boolean, ime: ImeAction, modifier: Modifier, onChange: (String) -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    Box(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+            .background(if (focused) H.surfaceHi else H.surface)
+            .onFocusChanged { focused = it.isFocused }
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+    ) {
+        if (value.isEmpty()) Text(label, style = H.body)
+        BasicTextField(
+            value = value,
+            onValueChange = onChange,
+            singleLine = true,
+            textStyle = H.label,
+            cursorBrush = SolidColor(H.text),
+            visualTransformation = if (secret) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
+            keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else KeyboardType.Email, imeAction = ime),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun PosterCard(title: String, poster: String?, progress: Float, width: androidx.compose.ui.unit.Dp, onFocus: () -> Unit, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    val lift by animateFloatAsState(if (focused) 1.07f else 1f, tween(180), label = "lift")
+    Column(Modifier.width(width)) {
+        Box(
+            Modifier.fillMaxWidth().height(width * 1.5f)
+                .graphicsLayer { scaleX = lift; scaleY = lift; shadowElevation = if (focused) 24f else 0f }
+                .clip(RoundedCornerShape(10.dp))
+                .background(H.surface)
+                .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
+                .clickable(onClick = onClick),
+        ) {
+            if (poster != null) AsyncImage(model = poster, contentDescription = title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            if (progress > 0f) {
+                Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(4.dp).background(Color(0x66000000))) {
+                    Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(H.light))
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(title, style = H.label.copy(color = if (focused) H.text else H.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+fun HomeScreen(model: AppModel) {
+    val cardWidth = (LocalConfiguration.current.screenWidthDp / 7.4f).dp
+    var hero by remember { mutableStateOf<Triple<String, String?, String?>?>(null) } // name, description, image
+    Box(Modifier.fillMaxSize()) {
+        Backdrop(hero?.third)
+        Column(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxWidth().padding(start = Edge, end = Edge, top = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Harbor", style = H.title.copy(fontSize = 26.sp_()))
+                Spacer(Modifier.weight(1f))
+                FocusButton("Sign out") { model.signOut() }
+            }
+            Column(Modifier.height(150.dp).padding(horizontal = Edge, vertical = 16.dp), verticalArrangement = Arrangement.Bottom) {
+                Text(hero?.first.orEmpty(), style = H.title.copy(fontSize = 34.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(6.dp))
+                Text(hero?.second.orEmpty(), style = H.body, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth(0.55f))
+            }
+            LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                if (model.continueWatching.isNotEmpty()) item {
+                    Section("Continue watching") {
+                        items(model.continueWatching, key = { it._id }) { it0 ->
+                            PosterCard(it0.name, it0.poster, it0.progress, cardWidth, { hero = Triple(it0.name, null, it0.poster) }) {
+                                model.openDetail(Screen.Detail(it0.type, it0._id.substringBefore(":"), it0.name, it0.poster, it0.state?.video_id))
+                            }
+                        }
+                    }
+                }
+                items(model.rows, key = { it.title }) { row ->
+                    Section(row.title) {
+                        items(row.items, key = { it.id }) { m ->
+                            PosterCard(m.name, m.poster, 0f, cardWidth, { hero = Triple(m.name, m.description, m.background ?: m.poster) }) {
+                                model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun Section(title: String, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
+    Column {
+        Text(title, style = H.label.copy(color = H.text), modifier = Modifier.padding(start = Edge, bottom = 10.dp))
+        LazyRow(
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Edge, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            content = content,
+        )
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+fun DetailScreen(model: AppModel, d: Screen.Detail) {
+    val meta = model.meta
+    val playFocus = remember { FocusRequester() }
+    androidx.activity.compose.BackHandler(enabled = model.streamsFor != null) { model.streamsFor = null; model.streams = null }
+    LaunchedEffect(meta) { if (meta != null && model.streamsFor == null) runCatching { playFocus.requestFocus() } }
+    Box(Modifier.fillMaxSize()) {
+        Backdrop(meta?.background ?: d.poster)
+        Column(Modifier.fillMaxSize().padding(horizontal = Edge, vertical = 40.dp)) {
+            Text(d.name, style = H.title.copy(fontSize = 44.sp_()), maxLines = 2)
+            Spacer(Modifier.height(8.dp))
+            val line = listOfNotNull(meta?.releaseInfo, meta?.runtime, meta?.imdbRating?.let { "★ $it" }, meta?.genres?.take(3)?.joinToString(", ")).joinToString("   ·   ")
+            Text(line, style = H.body)
+            Spacer(Modifier.height(14.dp))
+            Text(meta?.description.orEmpty(), style = H.body.copy(color = H.text.copy(alpha = 0.85f)), maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth(0.5f))
+            Spacer(Modifier.height(22.dp))
+            val streams = model.streams
+            if (model.streamsFor != null) {
+                StreamList(model, streams, d.name)
+            } else if (meta != null && meta.type == "series" && meta.videos.isNotEmpty()) {
+                Episodes(model, meta, d, playFocus)
+            } else if (meta != null) {
+                FocusButton("Play", Modifier.focusRequester(playFocus)) { model.loadStreams(meta.type, meta.id) }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun Episodes(model: AppModel, meta: Meta, d: Screen.Detail, focus: FocusRequester) {
+    val seasons = meta.videos.map { it.season }.distinct().filter { it > 0 }.sorted()
+    val startSeason = d.resumeVideo?.split(":")?.getOrNull(1)?.toIntOrNull() ?: seasons.firstOrNull() ?: 1
+    var season by remember { mutableStateOf(startSeason) }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        seasons.forEach { s -> FocusButton("Season $s") { season = s } }
+    }
+    Spacer(Modifier.height(16.dp))
+    val episodes = meta.videos.filter { it.season == season }.sortedBy { it.episode }
+    val resumeIndex = episodes.indexOfFirst { it.id == d.resumeVideo }.coerceAtLeast(0)
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 12.dp)) {
+        items(episodes.size, key = { episodes[it].id }) { i ->
+            val v = episodes[i]
+            EpisodeCard(v, Modifier.then(if (i == resumeIndex) Modifier.focusRequester(focus) else Modifier)) { model.loadStreams(meta.type, v.id) }
+        }
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun EpisodeCard(v: Video, modifier: Modifier, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    val lift by animateFloatAsState(if (focused) 1.06f else 1f, tween(180), label = "ep")
+    Column(modifier.width(230.dp).graphicsLayer { scaleX = lift; scaleY = lift }) {
+        Box(
+            Modifier.fillMaxWidth().height(130.dp).clip(RoundedCornerShape(10.dp)).background(H.surface)
+                .onFocusChanged { focused = it.isFocused }.clickable(onClick = onClick),
+        ) {
+            if (v.thumbnail != null) AsyncImage(model = v.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        }
+        Spacer(Modifier.height(6.dp))
+        Text("${v.episode}. ${v.label}", style = H.label.copy(color = if (focused) H.text else H.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun StreamList(model: AppModel, streams: List<Stream>?, title: String) {
+    val first = remember { FocusRequester() }
+    LaunchedEffect(streams) { if (!streams.isNullOrEmpty()) runCatching { first.requestFocus() } }
+    when {
+        streams == null -> Text("Finding streams…", style = H.body)
+        streams.isEmpty() -> Text("No streams from your addons for this title.", style = H.body)
+        else -> LazyColumn(Modifier.fillMaxWidth(0.62f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(streams.size) { i ->
+                val s = streams[i]
+                StreamRow(s, if (i == 0) Modifier.focusRequester(first) else Modifier) {
+                    s.url?.let { model.push(Screen.Play(it, title)) }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun StreamRow(s: Stream, modifier: Modifier, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    Column(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+            .background(if (focused) H.light else H.surface)
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(enabled = s.playable, onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 10.dp),
+    ) {
+        val fg = if (focused) H.onLight else H.text
+        Text(s.name + if (s.playable) "" else "  (torrent, not supported yet)", style = H.label.copy(color = fg), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(s.detail, style = H.body.copy(color = if (focused) H.onLight.copy(alpha = 0.7f) else H.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+@Composable
+fun PlayerScreen(p: Screen.Play) {
+    val context = LocalContext.current
+    val player = remember {
+        val http = OkHttpDataSource.Factory(Net.client)
+        val load = DefaultLoadControl.Builder()
+            .setBufferDurationsMs(15_000, 30_000, 1_500, 3_000)
+            .setTargetBufferBytes(24 * 1024 * 1024)
+            .build()
+        ExoPlayer.Builder(context)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http)))
+            .setLoadControl(load)
+            .build().apply {
+                setMediaItem(MediaItem.fromUri(p.url))
+                prepare()
+                playWhenReady = true
+            }
+    }
+    DisposableEffect(Unit) { onDispose { player.release() } }
+    AndroidView(
+        modifier = Modifier.fillMaxSize().background(Color.Black),
+        factory = { ctx -> PlayerView(ctx).apply { this.player = player; keepScreenOn = true; useController = true; controllerShowTimeoutMs = 3500 } },
+    )
+}

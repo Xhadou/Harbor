@@ -1,0 +1,237 @@
+package app.harbor.tv
+
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+
+val Parser = Json {
+    ignoreUnknownKeys = true
+    coerceInputValues = true
+    isLenient = true
+    explicitNulls = false
+}
+
+object Net {
+    val client: OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(10, TimeUnit.SECONDS)
+        .readTimeout(25, TimeUnit.SECONDS)
+        .build()
+
+    suspend fun get(url: String): String = withContext(Dispatchers.IO) {
+        client.newCall(Request.Builder().url(url).build()).execute().use {
+            check(it.isSuccessful) { "HTTP ${it.code}" }
+            it.body!!.string()
+        }
+    }
+
+    suspend fun post(url: String, json: String): String = withContext(Dispatchers.IO) {
+        val body = json.toRequestBody("application/json".toMediaType())
+        client.newCall(Request.Builder().url(url).post(body).build()).execute().use {
+            it.body!!.string()
+        }
+    }
+}
+
+@Serializable
+data class LibState(
+    val timeOffset: Long = 0,
+    val duration: Long = 0,
+    val video_id: String? = null,
+    val season: Int? = null,
+    val episode: Int? = null,
+    val flaggedWatched: Int = 0,
+)
+
+@Serializable
+data class LibItem(
+    val _id: String,
+    val name: String = "",
+    val type: String = "",
+    val poster: String? = null,
+    val removed: Boolean = false,
+    val temp: Boolean = false,
+    val _mtime: String = "",
+    val state: LibState? = null,
+) {
+    /** Watched share, 0..1, for the progress line under a card. */
+    val progress: Float
+        get() = state?.let { if (it.duration > 0) (it.timeOffset.toFloat() / it.duration).coerceIn(0f, 1f) else 0f } ?: 0f
+
+    val inProgress: Boolean
+        get() = !removed && (state?.timeOffset ?: 0) > 0 && progress < 0.95f
+}
+
+@Serializable
+data class Video(
+    val id: String = "",
+    val title: String? = null,
+    val name: String? = null,
+    val season: Int = 0,
+    val episode: Int = 0,
+    val thumbnail: String? = null,
+    val overview: String? = null,
+) {
+    val label: String get() = title ?: name ?: "Episode $episode"
+}
+
+@Serializable
+data class Meta(
+    val id: String = "",
+    val type: String = "",
+    val name: String = "",
+    val poster: String? = null,
+    val background: String? = null,
+    val logo: String? = null,
+    val description: String? = null,
+    val releaseInfo: String? = null,
+    val imdbRating: String? = null,
+    val runtime: String? = null,
+    val genres: List<String> = emptyList(),
+    val videos: List<Video> = emptyList(),
+)
+
+data class Stream(
+    val name: String,
+    val detail: String,
+    val url: String?,
+    val infoHash: String?,
+    val addon: String,
+) {
+    val playable: Boolean get() = url != null
+    val rank: Int
+        get() {
+            val t = "$name $detail".lowercase()
+            return when {
+                "2160" in t || "4k" in t -> 4
+                "1080" in t -> 3
+                "720" in t -> 2
+                else -> 1
+            }
+        }
+}
+
+class Addon(val base: String, val name: String, private val resources: List<Resource>) {
+    class Resource(val name: String, val types: List<String>?, val prefixes: List<String>?)
+
+    fun serves(resource: String, type: String, id: String): Boolean = resources.any { r ->
+        r.name == resource &&
+            (r.types == null || type in r.types) &&
+            (r.prefixes == null || r.prefixes.any { id.startsWith(it) })
+    }
+}
+
+object Stremio {
+    private const val API = "https://api.strem.io/api"
+    const val CINEMETA = "https://v3-cinemeta.strem.io"
+
+    private suspend fun call(path: String, body: JsonObject): JsonElement {
+        val text = Net.post("$API/$path", body.toString())
+        val obj = Parser.parseToJsonElement(text).jsonObject
+        val error = obj["error"]
+        if (error != null && error !is JsonNull) {
+            throw IllegalStateException(error.jsonObject["message"]?.jsonPrimitive?.contentOrNull ?: "Request failed")
+        }
+        return obj["result"] ?: JsonNull
+    }
+
+    suspend fun login(email: String, password: String): String =
+        call("login", buildJsonObject {
+            put("email", email)
+            put("password", password)
+            put("facebook", false)
+        }).jsonObject["authKey"]!!.jsonPrimitive.content
+
+    suspend fun library(authKey: String): List<LibItem> {
+        val ids = call("datastoreMeta", buildJsonObject {
+            put("authKey", authKey)
+            put("collection", "libraryItem")
+        }).jsonArray.map { it.jsonArray[0].jsonPrimitive.content }
+        if (ids.isEmpty()) return emptyList()
+        val items = call("datastoreGet", buildJsonObject {
+            put("authKey", authKey)
+            put("collection", "libraryItem")
+            put("ids", JsonArray(ids.map { JsonPrimitive(it) }))
+            put("all", true)
+        }).jsonArray
+        return items.mapNotNull { runCatching { Parser.decodeFromJsonElement<LibItem>(it) }.getOrNull() }
+    }
+
+    suspend fun addons(authKey: String): List<Addon> {
+        val list = call("addonCollectionGet", buildJsonObject {
+            put("authKey", authKey)
+            put("update", true)
+        }).jsonObject["addons"]?.jsonArray ?: return emptyList()
+        return list.mapNotNull { el ->
+            runCatching {
+                val o = el.jsonObject
+                val url = o["transportUrl"]!!.jsonPrimitive.content
+                val m = o["manifest"]!!.jsonObject
+                val topTypes = m["types"]?.jsonArray?.map { it.jsonPrimitive.content }
+                val topPrefixes = m["idPrefixes"]?.jsonArray?.map { it.jsonPrimitive.content }
+                val resources = m["resources"]!!.jsonArray.map { r ->
+                    if (r is JsonPrimitive) {
+                        Addon.Resource(r.content, topTypes, topPrefixes)
+                    } else {
+                        val ro = r.jsonObject
+                        Addon.Resource(
+                            ro["name"]!!.jsonPrimitive.content,
+                            ro["types"]?.jsonArray?.map { it.jsonPrimitive.content } ?: topTypes,
+                            ro["idPrefixes"]?.jsonArray?.map { it.jsonPrimitive.content } ?: topPrefixes,
+                        )
+                    }
+                }
+                Addon(url.removeSuffix("/manifest.json"), m["name"]?.jsonPrimitive?.contentOrNull ?: "Addon", resources)
+            }.getOrNull()
+        }
+    }
+
+    suspend fun catalog(base: String, type: String, id: String): List<Meta> =
+        Parser.parseToJsonElement(Net.get("$base/catalog/$type/$id.json")).jsonObject["metas"]
+            ?.jsonArray?.mapNotNull { runCatching { Parser.decodeFromJsonElement<Meta>(it) }.getOrNull() }
+            ?: emptyList()
+
+    suspend fun meta(type: String, id: String): Meta =
+        Parser.decodeFromJsonElement(Parser.parseToJsonElement(Net.get("$CINEMETA/meta/$type/$id.json")).jsonObject["meta"]!!)
+
+    /** Streams from every installed addon that serves this title, best first. */
+    suspend fun streams(addons: List<Addon>, type: String, id: String): List<Stream> = coroutineScope {
+        addons.filter { it.serves("stream", type, id) }.map { addon ->
+            async {
+                runCatching {
+                    Parser.parseToJsonElement(Net.get("${addon.base}/stream/$type/$id.json"))
+                        .jsonObject["streams"]!!.jsonArray.map { s ->
+                            val o = s.jsonObject
+                            Stream(
+                                name = (o["name"]?.jsonPrimitive?.contentOrNull ?: addon.name).replace("\n", " "),
+                                detail = (o["title"] ?: o["description"])?.jsonPrimitive?.contentOrNull.orEmpty().replace("\n", " · "),
+                                url = o["url"]?.jsonPrimitive?.contentOrNull,
+                                infoHash = o["infoHash"]?.jsonPrimitive?.contentOrNull,
+                                addon = addon.name,
+                            )
+                        }
+                }.getOrDefault(emptyList())
+            }
+        }.awaitAll().flatten().sortedWith(compareByDescending<Stream> { it.playable }.thenByDescending { it.rank })
+    }
+}

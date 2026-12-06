@@ -1,0 +1,116 @@
+package app.harbor.tv
+
+import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
+
+sealed interface Screen {
+    data object Login : Screen
+    data object Home : Screen
+    data class Detail(val type: String, val id: String, val name: String, val poster: String?, val resumeVideo: String? = null) : Screen
+    data class Play(val url: String, val title: String) : Screen
+}
+
+class Row(val title: String, val items: List<Meta>)
+
+class AppModel(app: Application) : AndroidViewModel(app) {
+    private val prefs = app.getSharedPreferences("harbor", 0)
+    private var authKey: String? = prefs.getString("authKey", null)
+
+    val stack = mutableStateListOf<Screen>(if (authKey == null) Screen.Login else Screen.Home)
+    val screen: Screen get() = stack.last()
+
+    var busy by mutableStateOf(false)
+    var error by mutableStateOf<String?>(null)
+
+    var continueWatching by mutableStateOf<List<LibItem>>(emptyList())
+    var rows by mutableStateOf<List<Row>>(emptyList())
+    private var addons: List<Addon> = emptyList()
+    private var library: List<LibItem> = emptyList()
+
+    var meta by mutableStateOf<Meta?>(null)
+    var streams by mutableStateOf<List<Stream>?>(null)
+    var streamsFor by mutableStateOf<String?>(null)
+
+    init {
+        if (authKey != null) loadHome()
+    }
+
+    fun push(s: Screen) { stack.add(s) }
+    fun back(): Boolean {
+        if (stack.size <= 1) return false
+        stack.removeAt(stack.lastIndex)
+        return true
+    }
+
+    fun signIn(email: String, password: String) {
+        if (busy) return
+        busy = true
+        error = null
+        viewModelScope.launch {
+            runCatching { Stremio.login(email.trim(), password) }
+                .onSuccess {
+                    authKey = it
+                    prefs.edit().putString("authKey", it).apply()
+                    stack.clear()
+                    stack.add(Screen.Home)
+                    loadHome()
+                }
+                .onFailure { error = it.message ?: "Could not sign in" }
+            busy = false
+        }
+    }
+
+    fun signOut() {
+        authKey = null
+        prefs.edit().remove("authKey").apply()
+        continueWatching = emptyList()
+        rows = emptyList()
+        stack.clear()
+        stack.add(Screen.Login)
+    }
+
+    fun loadHome() {
+        val key = authKey ?: return
+        viewModelScope.launch {
+            val lib = async { runCatching { Stremio.library(key) }.getOrDefault(emptyList()) }
+            val add = async { runCatching { Stremio.addons(key) }.getOrDefault(emptyList()) }
+            val movies = async { runCatching { Stremio.catalog(Stremio.CINEMETA, "movie", "top") }.getOrDefault(emptyList()) }
+            val series = async { runCatching { Stremio.catalog(Stremio.CINEMETA, "series", "top") }.getOrDefault(emptyList()) }
+            library = lib.await()
+            addons = add.await()
+            continueWatching = library.filter { it.inProgress }
+                .sortedByDescending { it._mtime }
+                .take(20)
+            rows = listOf(Row("Popular movies", movies.await()), Row("Popular series", series.await()))
+                .filter { it.items.isNotEmpty() }
+        }
+    }
+
+    fun openDetail(d: Screen.Detail) {
+        meta = null
+        streams = null
+        streamsFor = null
+        push(d)
+        viewModelScope.launch {
+            runCatching { Stremio.meta(d.type, d.id) }.onSuccess { meta = it }
+        }
+    }
+
+    /** Streams for a title, or for one episode of a series (its video id). */
+    fun loadStreams(type: String, videoId: String) {
+        streamsFor = videoId
+        streams = null
+        viewModelScope.launch {
+            streams = runCatching { Stremio.streams(addons, type, videoId) }.getOrDefault(emptyList())
+        }
+    }
+
+    fun libraryItem(id: String): LibItem? = library.firstOrNull { it._id == id }
+}
