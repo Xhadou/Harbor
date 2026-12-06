@@ -97,13 +97,68 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
         val raw = usableKey() ?: return null
         val account = harbor.accountId ?: return null
         val sealed = docs["$syncId:$section"] as? JsonObject ?: return null
-        fun f(k: String) = sealed[k]?.jsonPrimitive?.contentOrNull
         // The profile vault keeps the binding the first vault build used; the sections add their name.
         val context = if (section == "vault") "$account|$syncId" else "$account|$syncId|$section"
+        return openSealed(raw, context, sealed)
+    }
+
+    /** What a sealed document of this account holds, for `context`; null when this key can't open it. */
+    private fun openSealed(raw: ByteArray, context: String, sealed: JsonObject): JsonElement? {
+        fun f(k: String) = sealed[k]?.jsonPrimitive?.contentOrNull
         val text = VaultCrypto.openVault(raw, context, f("kid") ?: return null, f("iv") ?: return null, f("ct") ?: return null) ?: return null
         val value = runCatching { Parser.parseToJsonElement(text) }.getOrNull() ?: return null
         val z = (value as? JsonObject)?.takeIf { it.size == 1 }?.get("z")?.jsonPrimitive?.contentOrNull ?: return value
         return runCatching { Parser.parseToJsonElement(VaultCrypto.gunzip(VaultCrypto.fromBase64(z))) }.getOrNull()
+    }
+
+    /**
+     * Puts one playback into the profile's own Continue Watching and resume point, the stores
+     * its Mac keeps for a profile that shares a Stremio login, and sends the document back.
+     * Same shape as private-sections.ts: per store `{ items: { key: { t, v } }, gone }`, which
+     * the Mac merges key by key (keyed-merge.ts), so its entries are never replaced whole.
+     * A finished film leaves Continue Watching as a removal, as it does on the Mac.
+     * False when this TV can't seal for the account (vault locked) or the server kept refusing.
+     */
+    suspend fun recordWatching(syncId: String, cw: JsonObject, resumeKey: String, resume: JsonObject, finishedMovie: Boolean): Boolean {
+        val raw = usableKey() ?: return false
+        val account = harbor.accountId ?: return false
+        val key = "$syncId:sealed.watching"
+        val context = "$account|$syncId|sealed.watching"
+        val id = cw["id"]?.jsonPrimitive?.contentOrNull ?: return false
+        val t = cw["t"]?.jsonPrimitive?.longOrNull ?: System.currentTimeMillis()
+        var current: JsonObject? = harbor.state().firstOrNull { it.jsonObject["key"]?.jsonPrimitive?.contentOrNull == key }?.jsonObject
+        repeat(4) {
+            val rev = current?.get("rev")?.jsonPrimitive?.longOrNull ?: 0L
+            val sealed = current?.get("value") as? JsonObject
+            // A document this key can't open is someone's data: never write over it.
+            val payload = if (sealed == null) JsonObject(emptyMap()) else openSealed(raw, context, sealed) as? JsonObject ?: return false
+            val next = payload.toMutableMap()
+            next["cw"] = withEntry(payload["cw"], id, t, if (finishedMovie) null else cw)
+            next["resume"] = withEntry(payload["resume"], resumeKey, t, if (finishedMovie) null else resume)
+            val packed = buildJsonObject { put("z", VaultCrypto.toBase64(VaultCrypto.gzip(JsonObject(next).toString()))) }.toString()
+            val doc = JsonObject(VaultCrypto.sealVault(raw, context, packed).mapValues { (_, v) -> if (v is Int) JsonPrimitive(v) else JsonPrimitive(v.toString()) })
+            current = harbor.push(key, rev, doc) ?: run {
+                docs = docs + (key to doc)
+                prefs.edit().putString(DOCS, JsonObject(docs).toString()).apply()
+                return true
+            }
+        }
+        return false
+    }
+
+    /** One keyed store with `key` written at `t`, or removed at `t` when `value` is null. */
+    private fun withEntry(store: JsonElement?, key: String, t: Long, value: JsonObject?): JsonObject {
+        val o = store as? JsonObject
+        val items = ((o?.get("items") as? JsonObject) ?: JsonObject(emptyMap())).toMutableMap()
+        val gone = ((o?.get("gone") as? JsonObject) ?: JsonObject(emptyMap())).toMutableMap()
+        if (value == null) {
+            items.remove(key)
+            gone[key] = JsonPrimitive(t)
+        } else {
+            items[key] = buildJsonObject { put("t", t); put("v", value) }
+            gone.remove(key)
+        }
+        return buildJsonObject { put("items", JsonObject(items)); put("gone", JsonObject(gone)) }
     }
 
     /** The profile's own Stremio sign-in, as its Mac sealed it. */
@@ -141,7 +196,7 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
                 type = v["type"]?.jsonPrimitive?.contentOrNull ?: "movie",
                 poster = v["poster"]?.jsonPrimitive?.contentOrNull,
                 _mtime = isoOf(t),
-                state = LibState(timeOffset = pos, duration = dur, video_id = v["videoId"]?.jsonPrimitive?.contentOrNull),
+                state = LibState(timeOffset = pos, duration = dur, video_id = v["videoId"]?.jsonPrimitive?.contentOrNull ?: id),
             )
         }.sortedByDescending { it.first }.map { it.second }.distinctBy { it._id }
     }
