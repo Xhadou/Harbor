@@ -84,6 +84,7 @@ mod window_placement;
 #[cfg(desktop)]
 #[cfg(target_os = "macos")]
 mod ytdlp_unpacked;
+#[cfg(desktop)]
 mod ytdlp_update;
 #[cfg(all(desktop, feature = "music"))]
 mod dj_deck;
@@ -108,6 +109,7 @@ mod installer_handoff;
 mod mac_native;
 #[cfg(desktop)]
 mod media_controls;
+#[cfg(desktop)]
 mod modal_overlay;
 #[cfg(desktop)]
 mod monitors;
@@ -131,6 +133,7 @@ mod pip;
 mod cursor_mac;
 #[cfg(target_os = "macos")]
 mod pip_mac;
+#[cfg(desktop)]
 mod pip_window;
 #[cfg(desktop)]
 mod profile_audio;
