@@ -1,0 +1,144 @@
+package app.harbor.tv
+
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageInstaller
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
+import okhttp3.Request
+import java.io.File
+
+/** A Harbor for TV release on GitHub that is newer than this install. */
+data class TvRelease(val version: String, val notes: List<String>, val apkUrl: String, val apkBytes: Long)
+
+sealed interface UpdateStatus {
+    data object Idle : UpdateStatus
+    data class Downloading(val done: Long, val total: Long) : UpdateStatus
+    /** Android has to be told once that Harbor may install apps. */
+    data object NeedsPermission : UpdateStatus
+    data object Installing : UpdateStatus
+    data class Failed(val message: String) : UpdateStatus
+}
+
+/**
+ * TV builds are released on the fork as `tv-v1.2.3` with the APK attached. The Mac's updater only reads
+ * `v1.2.3`, and upstream's release workflow only starts on `v*`, so neither picks these up.
+ */
+object Updates {
+    private const val API = "https://api.github.com/repos/Xhadou/Harbor/releases?per_page=30"
+    private val TAG = Regex("^tv-v(\\d+)\\.(\\d+)\\.(\\d+)$")
+    private val VERSION = Regex("^(\\d+)\\.(\\d+)\\.(\\d+)")
+    const val ACTION_STATUS = "app.harbor.tv.INSTALL_STATUS"
+
+    fun currentVersion(context: Context): String =
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "0.0.0"
+
+    private fun parts(v: String): List<Int>? = VERSION.find(v)?.groupValues?.drop(1)?.map { it.toInt() }
+
+    private fun newer(a: List<Int>, b: List<Int>): Boolean {
+        for (i in 0..2) if (a[i] != b[i]) return a[i] > b[i]
+        return false
+    }
+
+    /** The newest TV release above [current], or null. Parsed off the main thread. */
+    suspend fun latest(current: String): TvRelease? {
+        val now = parts(current) ?: return null
+        val body = Net.get(API)
+        return withContext(Dispatchers.Default) {
+            Parser.parseToJsonElement(body).jsonArray.mapNotNull { el ->
+                val o = el.jsonObject
+                if (o["draft"]?.jsonPrimitive?.booleanOrNull == true || o["prerelease"]?.jsonPrimitive?.booleanOrNull == true) return@mapNotNull null
+                val tag = o["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+                val version = TAG.matchEntire(tag)?.groupValues?.drop(1)?.map { it.toInt() } ?: return@mapNotNull null
+                if (!newer(version, now)) return@mapNotNull null
+                val apk = o["assets"]?.jsonArray?.map { it.jsonObject }
+                    ?.firstOrNull { it["name"]?.jsonPrimitive?.contentOrNull?.endsWith(".apk", true) == true } ?: return@mapNotNull null
+                val url = apk["browser_download_url"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+                version to TvRelease(
+                    version = version.joinToString("."),
+                    notes = notes(o["body"]?.jsonPrimitive?.contentOrNull.orEmpty()),
+                    apkUrl = url,
+                    apkBytes = apk["size"]?.jsonPrimitive?.longOrNull ?: 0L,
+                )
+            }.maxWithOrNull { a, b -> if (newer(a.first, b.first)) 1 else if (newer(b.first, a.first)) -1 else 0 }?.second
+        }
+    }
+
+    /** Up to three bullet points from the release body, read from across the room. */
+    private fun notes(body: String): List<String> {
+        val lines = body.lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
+        val bullets = lines.filter { it.startsWith("- ") || it.startsWith("* ") }.map { it.drop(2).trim() }
+        return (bullets.ifEmpty { lines }).map { it.replace(Regex("\\*\\*|__|`"), "") }.take(3)
+    }
+
+    suspend fun download(context: Context, release: TvRelease, onProgress: (Long, Long) -> Unit): File = withContext(Dispatchers.IO) {
+        val dir = File(context.cacheDir, "updates").apply { mkdirs() }
+        dir.listFiles()?.forEach { it.delete() }
+        val file = File(dir, "harbor-tv-${release.version}.apk")
+        Net.client.newCall(Request.Builder().url(release.apkUrl).build()).execute().use { res ->
+            check(res.isSuccessful) { "HTTP ${res.code}" }
+            val body = res.body!!
+            val total = body.contentLength().takeIf { it > 0 } ?: release.apkBytes
+            body.byteStream().use { input ->
+                file.outputStream().use { out ->
+                    val buf = ByteArray(64 * 1024)
+                    var done = 0L
+                    var reported = 0L
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        out.write(buf, 0, n)
+                        done += n
+                        // Every 256 KB is enough for a progress line and keeps the UI from recomposing per read.
+                        if (done - reported >= 256 * 1024) { reported = done; onProgress(done, total) }
+                    }
+                    onProgress(done, total)
+                }
+            }
+        }
+        file
+    }
+
+    fun canInstall(context: Context): Boolean =
+        Build.VERSION.SDK_INT < 26 || context.packageManager.canRequestPackageInstalls()
+
+    /** Opens the system page that allows Harbor to install apps. False when this TV has no such page. */
+    fun askInstallPermission(context: Context): Boolean = runCatching {
+        context.startActivity(
+            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }.isSuccess
+
+    /**
+     * Hands the APK to Android's installer. The result comes back as an [ACTION_STATUS] broadcast that
+     * AppModel listens for. Not an activity intent: on Android 9 the installer is still on top when it
+     * answers, so an activity intent stacked a second MainActivity with a fresh model over the first.
+     */
+    fun install(context: Context, apk: File) {
+        val installer = context.packageManager.packageInstaller
+        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+        val id = installer.createSession(params)
+        installer.openSession(id).use { session ->
+            apk.inputStream().use { input ->
+                session.openWrite("harbor-tv", 0, apk.length()).use { out ->
+                    input.copyTo(out)
+                    session.fsync(out)
+                }
+            }
+            val intent = Intent(ACTION_STATUS).setPackage(context.packageName)
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
+            session.commit(PendingIntent.getBroadcast(context, id, intent, flags).intentSender)
+        }
+    }
+}
