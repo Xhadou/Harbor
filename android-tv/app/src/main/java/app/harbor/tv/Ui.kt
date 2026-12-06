@@ -244,7 +244,8 @@ fun HomeScreen(model: AppModel) {
                 Spacer(Modifier.weight(1f))
                 Text(Device.profile?.tier?.name?.lowercase().orEmpty(), style = H.body.copy(fontSize = 13.sp_()), modifier = Modifier.padding(end = 20.dp))
                 model.active?.let { FocusButton(it.name, Modifier.padding(end = 12.dp)) { model.switchProfile() } }
-                FocusButton("Sign out") { model.signOut() }
+                // A login from the vault is the profile's own, signed out where it was signed in.
+                if (!model.vaultLogin) FocusButton("Sign out") { model.signOut() }
             }
             Column(Modifier.height(150.dp).padding(horizontal = Edge, vertical = 16.dp), verticalArrangement = Arrangement.Bottom) {
                 Text(hero?.first.orEmpty(), style = H.title.copy(fontSize = 34.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis)
