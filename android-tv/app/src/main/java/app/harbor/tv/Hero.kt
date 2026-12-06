@@ -6,6 +6,8 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,9 +28,12 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +63,9 @@ import androidx.compose.foundation.clickable
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import coil.compose.AsyncImage
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /** The Mac's hero turns over every 13 s (`ROTATE_MS` in hero-carousel.tsx). */
 private const val ROTATE_MS = 13_000
@@ -78,21 +86,44 @@ fun heroHeight(): Dp = (LocalConfiguration.current.screenHeightDp * 0.72f).dp
  * slide changes; the buttons stay put, so the one that has focus keeps it. Right from More info
  * goes to the next slide.
  */
-@OptIn(ExperimentalTvMaterial3Api::class)
+@OptIn(ExperimentalTvMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun HeroCarousel(slides: List<Meta>, edge: Dp, playFocus: Modifier, onFocus: () -> Unit, onPlay: (Meta) -> Unit, onInfo: (Meta) -> Unit) {
     if (slides.isEmpty()) return
     var index by remember { mutableIntStateOf(0) }
     if (index >= slides.size) index = 0
     val progress = remember { Animatable(0f) }
+    // The title whose trailer is on screen. As on the Mac, its slide holds until the trailer
+    // has finished, then carries on with the time that was left.
+    var trailerFor by remember { mutableStateOf<String?>(null) }
+    val meta = slides[index]
     LaunchedEffect(index, slides.size) {
         progress.snapTo(0f)
-        progress.animateTo(1f, tween(ROTATE_MS, easing = LinearEasing))
+        while (progress.value < 1f) {
+            snapshotFlow { trailerFor == slides[index].id }.first { !it }
+            coroutineScope {
+                val run = launch { progress.animateTo(1f, tween(((1f - progress.value) * ROTATE_MS).toInt().coerceAtLeast(1), easing = LinearEasing)) }
+                val hold = launch { snapshotFlow { trailerFor == slides[index].id }.first { it }; run.cancel() }
+                run.join()
+                hold.cancel()
+            }
+        }
         if (slides.size > 1) index = (index + 1) % slides.size
     }
-    val meta = slides[index]
-    Box(Modifier.fillMaxWidth().height(heroHeight())) {
-        FadeThrough(meta, Modifier.fillMaxSize()) { m -> HeroBackdrop(m) }
+    // Coming back up to the buttons brings the whole hero back, not just enough to show them.
+    val whole = remember { BringIntoViewRequester() }
+    val scope = rememberCoroutineScope()
+    Box(
+        Modifier.fillMaxWidth().height(heroHeight()).bringIntoViewRequester(whole)
+            .onFocusChanged { if (it.hasFocus) scope.launch { whole.bringIntoView() } },
+    ) {
+        FadeThrough(meta, Modifier.fillMaxSize()) { m ->
+            HeroBackdrop(m) {
+                key(m.id) {
+                    TrailerLayer(m, waitMs = 1_000, paused = Previews.playing) { on -> if (on) trailerFor = m.id else if (trailerFor == m.id) trailerFor = null }
+                }
+            }
+        }
         Column(Modifier.align(Alignment.BottomStart).padding(start = edge, bottom = 22.dp).fillMaxWidth()) {
             FadeThrough(meta) { m -> HeroWords(m) }
             Spacer(Modifier.height(18.dp))
@@ -101,8 +132,10 @@ fun HeroCarousel(slides: List<Meta>, edge: Dp, playFocus: Modifier, onFocus: () 
                 HeroButton(
                     "More info", Icons.Outlined.Info, primary = false,
                     Modifier.onFocusChanged { if (it.isFocused) onFocus() }.onPreviewKeyEvent {
+                        // On the press, not the release: the release of the Right that moved focus
+                        // here from Play arrives here too, and must not also turn the slide.
                         if (it.key == Key.DirectionRight && slides.size > 1) {
-                            if (it.type == KeyEventType.KeyUp) index = (index + 1) % slides.size
+                            if (it.type == KeyEventType.KeyDown) index = (index + 1) % slides.size
                             true
                         } else false
                     },
@@ -115,11 +148,12 @@ fun HeroCarousel(slides: List<Meta>, edge: Dp, playFocus: Modifier, onFocus: () 
 }
 
 @Composable
-private fun HeroBackdrop(m: Meta) {
+private fun HeroBackdrop(m: Meta, trailer: @Composable () -> Unit) {
     val fx = LocalFx.current
     Box(Modifier.fillMaxSize()) {
         // Lite draws the picture dimmed and no gradients: one layer, which its GPU can afford.
         AsyncImage(m.background, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = if (fx.backdropGradients) 1f else 0.5f)
+        trailer()
         if (fx.backdropGradients) {
             Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color(0xE60A0B0C), 0.55f to Color(0x330A0B0C), 1f to Color.Transparent)))
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to H.bg)))
