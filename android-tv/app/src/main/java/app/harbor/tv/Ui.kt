@@ -427,3 +427,64 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         factory = { ctx -> RemotePlayerView(ctx).apply { this.player = player; keepScreenOn = true; useController = true; controllerShowTimeoutMs = 3500 } },
     )
 }
+
+/** The id metahub draws backdrops and logos for (IMDb's), or null for other catalogs' ids. */
+private fun imdbOf(id: String): String? = id.substringBefore(':').takeIf { it.startsWith("tt") }
+
+/** "S2 · E8" for an episode in progress, from its video id ("tt…:2:8"). */
+internal fun episodeLabel(item: LibItem): String? {
+    val parts = item.state?.video_id?.split(':') ?: return null
+    val s = parts.getOrNull(parts.size - 2)?.toIntOrNull() ?: return null
+    val e = parts.lastOrNull()?.toIntOrNull() ?: return null
+    return if (item.type == "series") "S$s · E$e" else null
+}
+
+/**
+ * Continue Watching's card as the Mac draws it: the wide picture with the title's logo on it and
+ * the progress line along its foot, the episode under it. It lifts on focus like the posters.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+internal fun WideCard(item: LibItem, width: androidx.compose.ui.unit.Dp, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    val fx = LocalFx.current
+    val lift by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "wide")
+    val context = LocalContext.current
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val tt = imdbOf(item._id)
+    val picture = tt?.let { "https://images.metahub.space/background/medium/$it/img" } ?: item.poster
+    val logo = tt?.let { "https://images.metahub.space/logo/medium/$it/img" }
+    val widthPx = with(density) { (width.toPx() * fx.imageScale).toInt() }
+    val request = remember(picture, widthPx, fx.crossfadeMs) {
+        coil.request.ImageRequest.Builder(context).data(picture).size(widthPx, widthPx * 9 / 16)
+            .transformations(coil.transform.RoundedCornersTransformation(with(density) { 10.dp.toPx() }))
+            .allowHardware(true).crossfade(fx.crossfadeMs).build()
+    }
+    var logoFailed by remember(logo) { mutableStateOf(logo == null) }
+    Column(Modifier.width(width)) {
+        Box(
+            Modifier.fillMaxWidth().height(width * 9f / 16f)
+                .then(modifier)
+                .graphicsLayer { scaleX = lift; scaleY = lift }
+                .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
+                .clickable(onClick = onClick),
+        ) {
+            AsyncImage(model = request, contentDescription = item.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            if (!logoFailed) AsyncImage(
+                model = logo, contentDescription = null, contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
+                onError = { logoFailed = true },
+                modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 16.dp).fillMaxWidth(0.6f).height(width * 0.16f),
+            )
+            if (item.progress > 0f) {
+                Box(Modifier.align(Alignment.BottomStart).padding(horizontal = 14.dp, vertical = 8.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x66FFFFFF))) {
+                    Box(Modifier.fillMaxWidth(item.progress).fillMaxHeight().background(H.light))
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            listOfNotNull(item.name.takeIf { logoFailed }, episodeLabel(item)).joinToString("  ·  ").ifBlank { item.name },
+            style = H.label.copy(color = if (focused) H.text else H.dim), maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+    }
+}

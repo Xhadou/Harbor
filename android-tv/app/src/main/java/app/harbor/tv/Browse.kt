@@ -41,14 +41,12 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 
-/** The focused card's name, description and picture, shown above a page's rows. */
-private data class Hero(val name: String, val description: String?, val image: String?)
 
 /**
  * Home and the other rail places in one screen. Back from a page goes to the rail;
  * Back on the rail goes Home; Back on Home's rail leaves the app.
  */
-@OptIn(ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalComposeUiApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun BrowseScreen(model: AppModel) {
     val railEntry = remember { FocusRequester() }
@@ -89,7 +87,7 @@ fun BrowseScreen(model: AppModel) {
         // One restorer per page: it pins the card it remembers, and a pin carried over from the
         // page before is released twice when that page goes ("Release should only be called once").
         FadeThrough(model.place) { place ->
-            key(place) { Box(Modifier.fillMaxSize().padding(start = RailWidth).onFocusChanged { pageFocused = it.hasFocus }.focusRestorer { pageFirst }) {
+            key(place) { androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides PageScroll) { Box(Modifier.fillMaxSize().onFocusChanged { pageFocused = it.hasFocus }.focusRestorer { pageFirst }) {
                 when (place) {
                     Place.Home -> HomePage(model, pageFirst)
                     Place.Movies, Place.Shows -> ShelfPage(model, place, model.placeRows[place].orEmpty(), pageFirst)
@@ -97,7 +95,7 @@ fun BrowseScreen(model: AppModel) {
                     Place.Search -> SearchPage(model, pageFirst)
                     Place.Settings -> SettingsPage(model, pageFirst)
                 }
-            } }
+            } } }
         }
         Rail(model, railEntry, onOpen = { railOpen = it }) { p ->
             model.go(p)
@@ -107,31 +105,27 @@ fun BrowseScreen(model: AppModel) {
 }
 
 internal val Gutter = 40.dp
+/** Pages run under the closed rail, as the Mac's run under its sidebar; their words and rows start after it. */
+internal val PageEdge = RailWidth + Gutter
 
 @Composable
 private fun cardWidth() = (LocalConfiguration.current.screenWidthDp / 7.6f).dp
 
-@OptIn(ExperimentalTvMaterial3Api::class)
+/** Continue Watching's wide cards: about three and a half across, as on the Mac. */
 @Composable
-private fun HeroText(hero: Hero?) {
-    Column(Modifier.height(150.dp).padding(horizontal = Gutter, vertical = 16.dp), verticalArrangement = Arrangement.Bottom) {
-        Text(hero?.name.orEmpty(), style = H.title.copy(fontSize = 34.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(6.dp))
-        Text(hero?.description.orEmpty(), style = H.body, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth(0.55f))
-    }
-}
+private fun wideWidth() = ((LocalConfiguration.current.screenWidthDp - PageEdge.value) / 3.55f).dp
 
-@OptIn(ExperimentalTvMaterial3Api::class)
+@OptIn(ExperimentalTvMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-internal fun Section(title: String, edge: androidx.compose.ui.unit.Dp = Gutter, startIndex: Int = 0, content: LazyListScope.() -> Unit) {
+internal fun Section(title: String, edge: androidx.compose.ui.unit.Dp = PageEdge, startIndex: Int = 0, content: LazyListScope.() -> Unit) {
     Column {
-        Text(title, style = H.label.copy(color = H.text), modifier = Modifier.padding(start = edge, bottom = 10.dp))
-        LazyRow(
+        Text(title, style = H.label.copy(color = H.text, fontSize = 19.sp_()), modifier = Modifier.padding(start = edge, bottom = 6.dp))
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides RowScroll) { LazyRow(
             state = rememberLazyListState((startIndex - 1).coerceAtLeast(0)),
             contentPadding = PaddingValues(horizontal = edge, vertical = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             content = content,
-        )
+        ) }
     }
 }
 
@@ -157,46 +151,60 @@ private fun rememberPageList(model: AppModel, place: Place): androidx.compose.fo
     return state
 }
 
-/** A backdrop that follows focus, then the page's rows. */
-@Composable
-private fun Shelves(hero: Hero?, list: androidx.compose.foundation.lazy.LazyListState, rows: LazyListScope.() -> Unit) {
-    Box(Modifier.fillMaxSize()) {
-        if (LocalFx.current.homeBackdrop) Backdrop(hero?.image)
-        Column(Modifier.fillMaxSize()) {
-            HeroText(hero)
-            LazyColumn(Modifier.fillMaxSize(), state = list, verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(bottom = 40.dp), content = rows)
-        }
+private const val CONTINUE = "Continue watching"
+private const val HERO = "hero/play"
+
+private fun keysOf(hero: Boolean, continueWatching: List<LibItem>, rows: List<Row>): List<String> =
+    listOfNotNull(HERO.takeIf { hero }) + continueWatching.map { "$CONTINUE/${it._id}" } + rows.flatMap { r -> r.items.map { "${r.title}/${it.id}" } }
+
+/** The hero first, then the page's rows. */
+private fun LazyListScope.hero(model: AppModel, slides: List<Meta>, spot: Spot, first: FocusRequester) {
+    if (slides.isEmpty()) return
+    item(key = "hero") {
+        HeroCarousel(
+            slides, PageEdge, spot.modifier(HERO, first), onFocus = { spot.left(HERO) },
+            onPlay = { m ->
+                model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
+                // A film goes straight to its sources; a series opens on its episodes.
+                if (m.type == "movie") model.loadStreams(m.type, m.imdb_id ?: m.id)
+            },
+            onInfo = { m -> model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster)) },
+        )
     }
 }
 
-private const val CONTINUE = "Continue watching"
-
-private fun keysOf(continueWatching: List<LibItem>, rows: List<Row>): List<String> =
-    continueWatching.map { "$CONTINUE/${it._id}" } + rows.flatMap { r -> r.items.map { "${r.title}/${it.id}" } }
+/** Popular films and series in turn, as the Mac's Home hero mixes them. */
+private fun homeSlides(rows: List<Row>): List<Meta> {
+    val films = rows.firstOrNull { it.title == "Popular movies" }?.items.orEmpty()
+    val series = rows.firstOrNull { it.title == "Popular series" }?.items.orEmpty()
+    return heroSlides((0 until maxOf(films.size, series.size)).flatMap { listOfNotNull(films.getOrNull(it), series.getOrNull(it)) })
+}
 
 @Composable
 private fun HomePage(model: AppModel, first: FocusRequester) {
-    var hero by remember { mutableStateOf<Hero?>(null) }
     val width = cardWidth()
-    val spot = Spot(model, Place.Home, keysOf(model.continueWatching, model.rows))
-    Shelves(hero, rememberPageList(model, Place.Home)) {
-        if (model.update != null) item(key = "update") { UpdateCard(model, { runCatching { first.requestFocus() } }, Modifier.padding(horizontal = Gutter)) }
-        continueRow(model, spot, first, width, edge = Gutter) { hero = it }
-        metaRows(model, model.rows, spot, first, width) { hero = it }
+    val slides = remember(model.rows) { homeSlides(model.rows) }
+    val spot = Spot(model, Place.Home, keysOf(slides.isNotEmpty(), model.continueWatching, model.rows))
+    LazyColumn(Modifier.fillMaxSize(), state = rememberPageList(model, Place.Home), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(bottom = 40.dp)) {
+        hero(model, slides, spot, first)
+        if (model.update != null) item(key = "update") { UpdateCard(model, { runCatching { first.requestFocus() } }, Modifier.padding(horizontal = PageEdge)) }
+        continueRow(model, spot, first, PageEdge)
+        metaRows(model, model.rows, spot, first, width)
     }
 }
 
-private fun LazyListScope.continueRow(model: AppModel, spot: Spot, first: FocusRequester, width: androidx.compose.ui.unit.Dp, edge: androidx.compose.ui.unit.Dp, onHero: (Hero) -> Unit) {
+private fun LazyListScope.continueRow(model: AppModel, spot: Spot, first: FocusRequester, edge: androidx.compose.ui.unit.Dp) {
     if (model.continueWatching.isEmpty()) return
-    item(key = "continue") { ContinueSection(model, spot, first, width, edge, onHero) }
+    item(key = "continue") { ContinueSection(model, spot, first, edge) }
 }
 
 @Composable
-private fun ContinueSection(model: AppModel, spot: Spot, first: FocusRequester, width: androidx.compose.ui.unit.Dp, edge: androidx.compose.ui.unit.Dp, onHero: (Hero) -> Unit) {
+private fun ContinueSection(model: AppModel, spot: Spot, first: FocusRequester, edge: androidx.compose.ui.unit.Dp) {
+    val width = wideWidth()
     Section(CONTINUE, edge, spot.indexIn(CONTINUE, model.continueWatching.map { it._id })) {
         items(model.continueWatching, key = { it._id }) { c ->
             val key = "$CONTINUE/${c._id}"
-            PosterCard(c.name, c.poster, c.progress, width, spot.modifier(key, first), { spot.left(key); onHero(Hero(c.name, null, c.poster)) }) {
+            WideCard(c, width, spot.modifier(key, first), { spot.left(key) }) {
                 model.openDetail(Screen.Detail(c.type, c._id, c.name, c.poster, c.state?.video_id))
             }
         }
@@ -205,22 +213,25 @@ private fun ContinueSection(model: AppModel, spot: Spot, first: FocusRequester, 
 
 @Composable
 private fun ShelfPage(model: AppModel, place: Place, rows: List<Row>, first: FocusRequester) {
-    var hero by remember(place) { mutableStateOf<Hero?>(null) }
     val width = cardWidth()
     if (rows.isEmpty()) {
-        Text("Loading ${place.label.lowercase()}…", style = H.body, modifier = Modifier.padding(Gutter))
+        Text("Loading ${place.label.lowercase()}…", style = H.body, modifier = Modifier.padding(start = PageEdge, top = Gutter))
         return
     }
-    val spot = Spot(model, place, keysOf(emptyList(), rows))
-    Shelves(hero, rememberPageList(model, place)) { metaRows(model, rows, spot, first, width) { hero = it } }
+    val slides = remember(rows) { heroSlides(rows.first().items) }
+    val spot = Spot(model, place, keysOf(slides.isNotEmpty(), emptyList(), rows))
+    LazyColumn(Modifier.fillMaxSize(), state = rememberPageList(model, place), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(bottom = 40.dp)) {
+        hero(model, slides, spot, first)
+        metaRows(model, rows, spot, first, width)
+    }
 }
 
-private fun LazyListScope.metaRows(model: AppModel, rows: List<Row>, spot: Spot, first: FocusRequester, width: androidx.compose.ui.unit.Dp, onHero: (Hero) -> Unit) {
+private fun LazyListScope.metaRows(model: AppModel, rows: List<Row>, spot: Spot, first: FocusRequester, width: androidx.compose.ui.unit.Dp) {
     items(rows, key = { it.title }) { row ->
         Section(row.title, startIndex = spot.indexIn(row.title, row.items.map { it.id })) {
             items(row.items, key = { it.id }) { m ->
                 val key = "${row.title}/${m.id}"
-                PosterCard(m.name, m.poster, 0f, width, spot.modifier(key, first), { spot.left(key); onHero(Hero(m.name, m.description, m.background ?: m.poster)) }) {
+                PosterCard(m.name, m.poster, 0f, width, spot.modifier(key, first), { spot.left(key) }) {
                     model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
                 }
             }
@@ -240,7 +251,7 @@ private const val SAVED = "Saved"
 @Composable
 private fun LibraryPage(model: AppModel, first: FocusRequester) {
     val width = cardWidth()
-    val spot = Spot(model, Place.Library, keysOf(model.continueWatching, listOf(Row(SAVED, model.saved))))
+    val spot = Spot(model, Place.Library, keysOf(false, model.continueWatching, listOf(Row(SAVED, model.saved))))
     val saved = model.scrollOf[Place.Library]
     val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState(saved?.first ?: 0, saved?.second ?: 0)
     DisposableEffect(grid) { onDispose { model.scrollOf[Place.Library] = grid.firstVisibleItemIndex to grid.firstVisibleItemScrollOffset } }
@@ -248,13 +259,13 @@ private fun LibraryPage(model: AppModel, first: FocusRequester) {
         columns = GridCells.Adaptive(width + 16.dp),
         modifier = Modifier.fillMaxSize(),
         state = grid,
-        contentPadding = PaddingValues(start = Gutter, end = Gutter, bottom = 40.dp),
+        contentPadding = PaddingValues(start = PageEdge, end = Gutter, bottom = 40.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) { PageTitle(Place.Library.label) }
         if (model.continueWatching.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
-            ContinueSection(model, spot, first, width, edge = 0.dp) {}
+            ContinueSection(model, spot, first, edge = 0.dp)
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Text(
@@ -274,7 +285,7 @@ private fun LibraryPage(model: AppModel, first: FocusRequester) {
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun SearchPage(model: AppModel, first: FocusRequester) {
-    Column(Modifier.fillMaxSize().padding(horizontal = Gutter)) {
+    Column(Modifier.fillMaxSize().padding(start = PageEdge, end = Gutter)) {
         PageTitle(Place.Search.label)
         Text("Search is on its way.", style = H.body)
     }
@@ -283,7 +294,7 @@ private fun SearchPage(model: AppModel, first: FocusRequester) {
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun SettingsPage(model: AppModel, first: FocusRequester) {
-    Column(Modifier.fillMaxSize().padding(start = Gutter, end = Gutter), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().padding(start = PageEdge, end = Gutter), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         PageTitle(Place.Settings.label)
         model.active?.let { p ->
             SettingRow("Profile", p.name, "Switch profile", Modifier.focusRequester(first)) { model.switchProfile() }
@@ -304,5 +315,30 @@ private fun SettingRow(title: String, detail: String, action: String, modifier: 
             Text(detail, style = H.body)
         }
         FocusButton(action, modifier, onClick)
+    }
+}
+
+/**
+ * How the page scrolls to the focused card. Android TV's own rule pulls every focused item to
+ * 30% down the screen, which cut the hero's logo off while its Play button was already in view.
+ * Here nothing moves while the item is wholly in view; otherwise it comes up near the top, with
+ * room for its row's title above it.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+internal object PageScroll : androidx.compose.foundation.gestures.BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
+        if (offset >= 0f && offset + size <= containerSize) 0f else offset - containerSize * 0.14f
+}
+
+/** Rows move only as far as the card needs, keeping the next card peeking in at the edge. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+internal object RowScroll : androidx.compose.foundation.gestures.BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+        val margin = containerSize * 0.12f
+        return when {
+            offset + size > containerSize - margin -> offset + size - (containerSize - margin)
+            offset < margin -> offset - margin
+            else -> 0f
+        }
     }
 }

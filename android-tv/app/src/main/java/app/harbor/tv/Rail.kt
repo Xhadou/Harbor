@@ -71,7 +71,7 @@ private fun iconFor(p: Place): ImageVector = when (p) {
 }
 
 /**
- * The left rail: profile, the places, Settings at the foot. Icons only until it holds focus,
+ * The left rail: Search, the places, then the profile and Settings at the foot, as in the Mac sidebar. Icons only until it holds focus,
  * then a panel slides out over the page and the labels are uncovered with it. Only the panel's
  * position and a clip change while it moves, so nothing lays out again during the slide.
  * Entering it always lands on the open place.
@@ -113,12 +113,13 @@ fun Rail(model: AppModel, entry: FocusRequester, onOpen: (Boolean) -> Unit, onPi
                 .padding(vertical = 32.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            model.active?.let { p -> ProfileItem(p) { model.switchProfile() } }
-            Spacer(Modifier.height(18.dp))
+            // The Mac's sidebar order: Search on its own at the top, the places, then the profile and Settings at the foot.
             listOf(Place.Search, Place.Home, Place.Movies, Place.Shows, Place.Library).forEach { p ->
                 RailItem(iconFor(p), p.label, reveal, selected = model.place == p, if (model.place == p) Modifier.focusRequester(entry) else Modifier) { onPick(p) }
+                if (p == Place.Search) Spacer(Modifier.height(18.dp))
             }
             Spacer(Modifier.weight(1f))
+            model.active?.let { p -> ProfileItem(p) { model.switchProfile() } }
             RailItem(iconFor(Place.Settings), Place.Settings.label, reveal, selected = model.place == Place.Settings,
                 if (model.place == Place.Settings) Modifier.focusRequester(entry) else Modifier) { onPick(Place.Settings) }
         }
