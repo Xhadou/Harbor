@@ -35,12 +35,17 @@ data class Fx(
     /** Fade-through between screens: the old one out, then the new one in; they never overlap. */
     val fadeOutMs: Int,
     val fadeInMs: Int,
+    /** Tallest background trailer to fetch; 0 plays none (the owner's choice: trailers on Standard and Premium only). */
+    val trailerHeight: Int,
+    /** A poster opening wide into its preview, and closing back (the Mac's 680 and 560 ms at the top). */
+    val previewOpenMs: Int,
+    val previewCloseMs: Int,
 )
 
 fun fxFor(tier: Tier): Fx = when (tier) {
-    Tier.LITE -> Fx(shadows = false, homeBackdrop = false, backdropGradients = false, crossfadeMs = 150, lift = 1.05f, liftMs = 150, imageScale = 1f, introWall = false, introScroll = false, railEdge = false, fadeOutMs = 110, fadeInMs = 160)
-    Tier.STANDARD -> Fx(shadows = false, homeBackdrop = true, backdropGradients = true, crossfadeMs = 220, lift = 1.07f, liftMs = 200, imageScale = 1f, introWall = true, introScroll = false, railEdge = true, fadeOutMs = 140, fadeInMs = 200)
-    Tier.PREMIUM -> Fx(shadows = true, homeBackdrop = true, backdropGradients = true, crossfadeMs = 360, lift = 1.08f, liftMs = 260, imageScale = 1.25f, introWall = true, introScroll = true, railEdge = true, fadeOutMs = 160, fadeInMs = 240)
+    Tier.LITE -> Fx(shadows = false, homeBackdrop = false, backdropGradients = false, crossfadeMs = 150, lift = 1.05f, liftMs = 150, imageScale = 1f, introWall = false, introScroll = false, railEdge = false, fadeOutMs = 110, fadeInMs = 160, trailerHeight = 0, previewOpenMs = 420, previewCloseMs = 360)
+    Tier.STANDARD -> Fx(shadows = false, homeBackdrop = true, backdropGradients = true, crossfadeMs = 220, lift = 1.07f, liftMs = 200, imageScale = 1f, introWall = true, introScroll = false, railEdge = true, fadeOutMs = 140, fadeInMs = 200, trailerHeight = 720, previewOpenMs = 560, previewCloseMs = 460)
+    Tier.PREMIUM -> Fx(shadows = true, homeBackdrop = true, backdropGradients = true, crossfadeMs = 360, lift = 1.08f, liftMs = 260, imageScale = 1.25f, introWall = true, introScroll = true, railEdge = true, fadeOutMs = 160, fadeInMs = 240, trailerHeight = 1080, previewOpenMs = 680, previewCloseMs = 560)
 }
 
 class DeviceProfile(
@@ -85,7 +90,10 @@ object Device {
     /** For previews: `adb shell am start -n app.harbor.tv/.MainActivity --es tier premium`. Not saved. */
     fun preview(tier: Tier) {
         profile = profile?.copy(tier)
+        previewing = true
     }
+    /** A previewed tier is held: the emulator's slow frames would otherwise step it down at once. */
+    private var previewing = false
 
     fun init(context: Context) {
         if (profile != null) return
@@ -100,7 +108,7 @@ object Device {
     /** One step down when measured frames say the TV cannot keep up; remembered for next launch. */
     fun demote(context: Context): Boolean {
         val p = profile ?: return false
-        if (p.tier == Tier.LITE) return false
+        if (p.tier == Tier.LITE || previewing) return false
         val lower = Tier.entries[p.tier.ordinal - 1]
         context.getSharedPreferences("harbor", 0).edit().putString(prefsKey, lower.name).apply()
         profile = p.copy(lower)
