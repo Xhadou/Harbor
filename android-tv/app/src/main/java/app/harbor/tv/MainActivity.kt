@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             HarborTheme {
                 BackHandler(enabled = model.stack.size > 1) { model.back() }
-                when (val s = model.screen) {
+                if (model.introArrived) when (val s = model.screen) {
                     Screen.Login -> LoginScreen(model)
                     Screen.Home -> HomeScreen(model)
                     Screen.Who -> WhoScreen(model)
@@ -29,8 +29,18 @@ class MainActivity : ComponentActivity() {
                     is Screen.Detail -> DetailScreen(model, s)
                     is Screen.Play -> PlayerScreen(model, s)
                 }
+                if (model.introShowing) Intro(model.introPosters, model.introSkipped, onArrived = { model.introArrived = true }) { model.introShowing = false }
             }
         }
+    }
+
+    // While the opening plays, the first key only skips it: it must not also move focus or press a profile.
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        if (model.introShowing) {
+            if (event.action == android.view.KeyEvent.ACTION_DOWN) model.introSkipped = true
+            return true
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     /**
