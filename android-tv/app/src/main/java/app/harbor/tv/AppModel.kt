@@ -15,6 +15,10 @@ import kotlinx.coroutines.launch
 sealed interface Screen {
     data object Login : Screen
     data object Home : Screen
+    data object Who : Screen
+    data object HarborLogin : Screen
+    /** `setting` = choosing a new PIN for the profile instead of unlocking it. */
+    data class Pin(val profile: TvProfile, val setting: Boolean) : Screen
     data class Detail(val type: String, val id: String, val name: String, val poster: String?, val resumeVideo: String? = null) : Screen
     data class Play(val url: String, val title: String, val type: String, val id: String, val name: String, val poster: String?, val videoId: String) : Screen
 }
@@ -26,7 +30,20 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("harbor", 0)
     private var authKey: String? = prefs.getString("authKey", null)
 
-    val stack = mutableStateListOf<Screen>(if (authKey == null) Screen.Login else Screen.Home)
+    val harbor = HarborAccount(prefs)
+    val pins = PinStore(prefs)
+    var profiles by mutableStateOf(harbor.cachedRoster())
+    var active by mutableStateOf<TvProfile?>(null)
+    var rosterLoading by mutableStateOf(false)
+
+    // Who's watching comes first on every launch once Harbor has told us who lives here.
+    val stack = mutableStateListOf<Screen>(
+        when {
+            profiles.isNotEmpty() || harbor.signedIn -> Screen.Who
+            authKey == null -> Screen.Login
+            else -> Screen.Home
+        },
+    )
     val screen: Screen get() = stack.last()
 
     var busy by mutableStateOf(false)
@@ -43,6 +60,52 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     init {
         if (authKey != null) loadHome()
+        if (harbor.signedIn) refreshRoster()
+    }
+
+    fun refreshRoster() {
+        rosterLoading = true
+        viewModelScope.launch {
+            runCatching { harbor.roster() }.onSuccess { profiles = it }
+                .onFailure { android.util.Log.w("HarborTV", "roster failed: $it") }
+            rosterLoading = false
+        }
+    }
+
+    fun signInHarbor(username: String, password: String) {
+        if (busy) return
+        busy = true
+        error = null
+        viewModelScope.launch {
+            runCatching { harbor.signIn(username.trim(), password); harbor.roster() }
+                .onSuccess { profiles = it; stack.clear(); stack.add(Screen.Who) }
+                .onFailure { error = it.message ?: "Could not sign in to Harbor" }
+            busy = false
+        }
+    }
+
+    fun signOutHarbor() {
+        harbor.signOut()
+        profiles = emptyList()
+        active = null
+        stack.clear()
+        stack.add(if (authKey == null) Screen.Login else Screen.Home)
+    }
+
+    /** Picks a profile; one with a PIN asks for it first. */
+    fun choose(p: TvProfile) {
+        if (pins.has(p.syncId)) push(Screen.Pin(p, false)) else enter(p)
+    }
+
+    fun enter(p: TvProfile) {
+        active = p
+        stack.clear()
+        stack.add(if (authKey == null) Screen.Login else Screen.Home)
+    }
+
+    fun switchProfile() {
+        stack.clear()
+        stack.add(Screen.Who)
     }
 
     fun push(s: Screen) { stack.add(s) }
