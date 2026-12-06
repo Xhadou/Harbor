@@ -31,21 +31,32 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
 
-/** On Who's watching while the account has a vault key this TV lacks. In the layout, like the update card. */
+/**
+ * On Who's watching while the profiles' sign-ins can't reach this TV: the account has a vault
+ * key the TV lacks, or nobody has turned the vault on yet, which happens on the computer.
+ * In the layout, like the update card.
+ */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun VaultStrip(model: AppModel, modifier: Modifier = Modifier) {
-    if (model.vaultStatus != VaultStatus.Locked) return
+    val locked = model.vaultStatus == VaultStatus.Locked
+    if (!locked && (model.vaultStatus != VaultStatus.Off || !model.harbor.signedIn || model.profiles.isEmpty())) return
     Row(
         modifier.widthIn(max = 820.dp).background(H.surface, RoundedCornerShape(16.dp)).padding(horizontal = 22.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f, fill = false).padding(end = 20.dp)) {
-            Text("Your profiles' sign-ins are locked on this TV", style = H.label)
+            Text(if (locked) "Your profiles' sign-ins are locked on this TV" else "Your profiles' sign-ins aren't shared yet", style = H.label)
             Spacer(Modifier.height(4.dp))
-            Text("Approve it from your computer, or use your recovery key, to bring each profile's Stremio login and library here.", style = H.body, maxLines = 2)
+            Text(
+                if (locked) "Approve it from your computer, or use your recovery key, to bring each profile's Stremio login and library here."
+                else "On your computer, open Settings › Harbor account and turn on \"Bring your sign-ins to your other devices\".",
+                style = H.body,
+                maxLines = 2,
+            )
         }
-        FocusButton("Unlock") { model.push(Screen.Unlock) }
+        if (locked) FocusButton("Unlock") { model.push(Screen.Unlock) }
+        else FocusButton(if (model.rosterLoading) "Checking…" else "Check again") { if (!model.rosterLoading) model.refreshRoster() }
     }
 }
 
