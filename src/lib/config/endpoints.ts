@@ -30,7 +30,7 @@ export const HARBOR_SYNC_BASE = resolveBase(
 /** This fork's own sync service for the sections upstream's server won't store (vault-sync/). */
 export const HARBOR_VAULT_SYNC_BASE = resolveBase(
   import.meta.env.VITE_HARBOR_VAULT_SYNC_BASE,
-  "https://harbor-vault-sync.WORKERS_SUBDOMAIN.workers.dev",
+  "https://harbor-vault-sync.foreverwillin1.workers.dev",
 );
 
 export const HARBOR_RELAY_BASE = resolveBase(
