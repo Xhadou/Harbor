@@ -123,3 +123,10 @@ counts as done.
 - [Android: TV layouts](https://developer.android.com/design/ui/tv/guides/styles/layouts)
 - [Smashing Magazine: Designing for TV, part 2](https://smashingmagazine.com/2025/09/designing-tv-principles-patterns-practical-guidance/)
 - [Amazon Fire TV design guidelines](https://developer.amazon.com/docs/fire-tv/design-and-user-experience-guidelines.html)
+
+## Owner's decisions (2026-12-06)
+
+- Navigation: **slim left rail** that expands on focus; Back from content goes to it.
+- Places: Search, Home, **Movies, Shows, My Library, Settings on the TV**. Not Anime or Live TV.
+- Focus preview **by tier**: backdrop, logo and facts on every TV; a trailer after about 2 s only on Standard and Premium.
+- Search input: **own grid keyboard and voice**. Not the system keyboard.
