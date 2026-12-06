@@ -29,6 +29,7 @@ import {
   isHydrated,
   markHydrated,
   markPulledNow,
+  forgetSent,
   markSent,
   matchesSent,
   revOf,
@@ -102,7 +103,8 @@ function resolveProfileId(scope: string, section: SectionKey): string | null {
   return localIdFor(scope);
 }
 
-const MOVED_KEY = "harbor.sync.own-backend.v1";
+// v1 ran in 1.0.25 builds without forgetSent, so its requeue was dropped as already sent.
+const MOVED_KEY = "harbor.sync.own-backend.v2";
 
 /**
  * Once per device: the sections that moved to the own service (own-backend.ts) were refused
@@ -126,6 +128,9 @@ function requeueMovedSections(): void {
   ];
   for (const key of keys) {
     clearParked(key);
+    // Earlier pushes to Harbor's server left sent hashes equal to what this device holds,
+    // so without this prepareWrites drops the requeue as already sent.
+    forgetSent(key);
     const parsed = parseDocKey(key);
     const adapter = parsed && sectionAdapter(parsed.section);
     const profileId = parsed && resolveProfileId(parsed.scope, parsed.section);
