@@ -119,24 +119,37 @@ data class Stream(
     val addon: String,
 ) {
     val playable: Boolean get() = url != null
-    /** Higher plays better on a 1080p, low-power box: 1080p, then 720p, then 4K; 8-bit H.264 over 10-bit HEVC; HDR/Dolby Vision last. */
-    val rank: Int
-        get() {
-            val t = "$name $detail".lowercase()
-            var score = when {
-                "1080" in t -> 40
-                "720" in t -> 30
-                "2160" in t || "4k" in t -> 20
-                else -> 10
-            }
-            if ("hdr" in t || "dolby" in t || Regex("\\bdv\\b").containsMatchIn(t)) score -= 8
-            if ("remux" in t) score -= 4
-            // This class of box has an 8-bit decoder: 10-bit files show blocks, HEVC is the weaker path.
-            if ("10bit" in t || "10-bit" in t || "hi10" in t) score -= 7
-            if ("x265" in t || "hevc" in t || "h265" in t || "h.265" in t) score -= 3
-            if ("x264" in t || "h264" in t || "avc" in t || "h.264" in t) score += 3
-            return score
+    /** How well this stream suits this TV: what it can decode and show, then resolution. Higher is better. */
+    fun score(p: DeviceProfile): Int {
+        val t = "$name $detail".lowercase()
+        fun has(vararg k: String) = k.any { it in t }
+        val height = when {
+            has("2160", "4k", "uhd") -> 2160
+            has("1080") -> 1080
+            has("720") -> 720
+            else -> 480
         }
+        var score = when (height) { 2160 -> 60; 1080 -> 50; 720 -> 30; else -> 10 }
+        if (height > p.targetHeight) score -= 45
+        val hevc = has("x265", "hevc", "h265", "h.265")
+        val av1 = has("av1")
+        val ten = has("10bit", "10-bit", "hi10")
+        val dv = has("dolby vision", "dovi") || Regex("\\bdv\\b").containsMatchIn(t)
+        val hdr = has("hdr")
+        if (hevc && !p.hevc) score -= 40
+        if (av1 && !p.av1) score -= 40
+        if ((ten || hdr || dv) && hevc && !p.hevc10) score -= 25
+        // The Lite tier is a class of box whose 10-bit path shows blocks even when it claims support.
+        if (ten && p.tier == Tier.LITE) score -= 12
+        if (dv) score += if (p.dolbyVision && p.displayDolbyVision) 6 else -10
+        else if (hdr) score += if (p.displayHdr10) 5 else -8
+        if (has("x264", "h264", "avc", "h.264") && !hevc) score += 3
+        if (has("atmos", "ddp", "eac3", "e-ac3", "dd+")) score += if (p.passthroughEac3) 3 else 0
+        if (has("truehd") && !p.passthroughTrueHd) score -= 4
+        if (has("dts") && !has("dts-hd") && !p.passthroughDts) score -= 2
+        if (has("remux")) score += if (p.tier == Tier.PREMIUM) 2 else -5
+        return score
+    }
 }
 
 class Addon(val base: String, val name: String, private val resources: List<Resource>) {
@@ -223,7 +236,7 @@ object Stremio {
         Parser.decodeFromJsonElement(Parser.parseToJsonElement(Net.get("$CINEMETA/meta/$type/$id.json")).jsonObject["meta"]!!)
 
     /** Streams from every installed addon that serves this title, best first. */
-    suspend fun streams(addons: List<Addon>, type: String, id: String): List<Stream> = coroutineScope {
+    suspend fun streams(addons: List<Addon>, type: String, id: String, device: DeviceProfile): List<Stream> = coroutineScope {
         addons.filter { it.serves("stream", type, id) }.map { addon ->
             async {
                 runCatching {
@@ -240,6 +253,6 @@ object Stremio {
                         }
                 }.getOrDefault(emptyList())
             }
-        }.awaitAll().flatten().sortedWith(compareByDescending<Stream> { it.playable }.thenByDescending { it.rank })
+        }.awaitAll().flatten().sortedWith(compareByDescending<Stream> { it.playable }.thenByDescending { it.score(device) })
     }
 }

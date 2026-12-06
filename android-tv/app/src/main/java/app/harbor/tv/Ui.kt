@@ -62,16 +62,23 @@ private val Edge = 48.dp
 
 @Composable
 private fun Backdrop(url: String?) {
+    val fx = LocalFx.current
     Box(Modifier.fillMaxSize()) {
         if (url != null) {
-            AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            // Without gradients the picture is just dimmed: one layer, no overdraw on weak GPUs.
+            AsyncImage(
+                model = url, contentDescription = null, contentScale = ContentScale.Crop,
+                alpha = if (fx.backdropGradients) 1f else 0.28f, modifier = Modifier.fillMaxSize(),
+            )
         }
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(0f to Color(0x990A0B0C), 0.55f to Color(0xE60A0B0C), 1f to H.bg),
-            ),
-        )
-        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color(0xCC0A0B0C), 0.6f to Color.Transparent)))
+        if (fx.backdropGradients) {
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(0f to Color(0x990A0B0C), 0.55f to Color(0xE60A0B0C), 1f to H.bg),
+                ),
+            )
+            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color(0xCC0A0B0C), 0.6f to Color.Transparent)))
+        }
     }
 }
 
@@ -129,19 +136,20 @@ private fun Field(label: String, value: String, secret: Boolean, ime: ImeAction,
 @Composable
 private fun PosterCard(title: String, poster: String?, progress: Float, width: androidx.compose.ui.unit.Dp, onFocus: () -> Unit, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    val lift by animateFloatAsState(if (focused) 1.07f else 1f, tween(180), label = "lift")
+    val fx = LocalFx.current
+    val lift by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "lift")
     val context = LocalContext.current
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val widthPx = with(density) { width.roundToPx() }
-    val request = remember(poster, widthPx) {
+    val widthPx = with(density) { (width.toPx() * fx.imageScale).toInt() }
+    val request = remember(poster, widthPx, fx.crossfadeMs) {
         coil.request.ImageRequest.Builder(context).data(poster).size(widthPx, (widthPx * 1.5f).toInt())
             .transformations(coil.transform.RoundedCornersTransformation(with(density) { 10.dp.toPx() }))
-            .allowHardware(true).crossfade(false).build()
+            .allowHardware(true).crossfade(fx.crossfadeMs).build()
     }
     Column(Modifier.width(width)) {
         Box(
             Modifier.fillMaxWidth().height(width * 1.5f)
-                .graphicsLayer { scaleX = lift; scaleY = lift }
+                .graphicsLayer { scaleX = lift; scaleY = lift; shadowElevation = if (fx.shadows && focused) 28f else 0f; ambientShadowColor = Color.Black; spotShadowColor = Color.Black }
                 .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
                 .clickable(onClick = onClick),
         ) {
@@ -163,10 +171,12 @@ fun HomeScreen(model: AppModel) {
     val cardWidth = (LocalConfiguration.current.screenWidthDp / 7.4f).dp
     var hero by remember { mutableStateOf<Triple<String, String?, String?>?>(null) } // name, description, image
     Box(Modifier.fillMaxSize()) {
+        if (LocalFx.current.homeBackdrop) Backdrop(hero?.third)
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(start = Edge, end = Edge, top = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Harbor", style = H.title.copy(fontSize = 26.sp_()))
                 Spacer(Modifier.weight(1f))
+                Text(Device.profile?.tier?.name?.lowercase().orEmpty(), style = H.body.copy(fontSize = 13.sp_()), modifier = Modifier.padding(end = 20.dp))
                 FocusButton("Sign out") { model.signOut() }
             }
             Column(Modifier.height(150.dp).padding(horizontal = Edge, vertical = 16.dp), verticalArrangement = Arrangement.Bottom) {
@@ -264,7 +274,8 @@ private fun Episodes(model: AppModel, meta: Meta, d: Screen.Detail, focus: Focus
 @Composable
 private fun EpisodeCard(v: Video, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    val lift by animateFloatAsState(if (focused) 1.06f else 1f, tween(180), label = "ep")
+    val fx = LocalFx.current
+    val lift by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "ep")
     Column(modifier.width(230.dp).graphicsLayer { scaleX = lift; scaleY = lift }) {
         Box(
             Modifier.fillMaxWidth().height(130.dp).clip(RoundedCornerShape(10.dp)).background(H.surface)
