@@ -33,6 +33,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -78,7 +83,7 @@ private fun iconFor(p: Place): ImageVector = when (p) {
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun Rail(model: AppModel, entry: FocusRequester, onOpen: (Boolean) -> Unit, onPick: (Place) -> Unit) {
+fun Rail(model: AppModel, entry: FocusRequester, onOpen: (Boolean) -> Unit, onLeave: () -> Unit, onPick: (Place) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val fx = LocalFx.current
     val progress by animateFloatAsState(if (open) 1f else 0f, tween(fx.liftMs + 80), label = "rail")
@@ -109,6 +114,13 @@ fun Rail(model: AppModel, entry: FocusRequester, onOpen: (Boolean) -> Unit, onPi
                 }
                 .onFocusChanged { if (it.hasFocus != open) { open = it.hasFocus; onOpen(it.hasFocus) } }
                 .focusProperties { enter = { entry } }
+                // Right always goes back to the page. Left to focus search, it finds nothing: the
+                // page's first control (the hero's Play) lies under the open rail, not beside it.
+                .onPreviewKeyEvent {
+                    if (it.key != Key.DirectionRight) return@onPreviewKeyEvent false
+                    if (it.type == KeyEventType.KeyDown) onLeave()
+                    true
+                }
                 .focusGroup()
                 .padding(vertical = 32.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),

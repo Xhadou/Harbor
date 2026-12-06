@@ -33,7 +33,6 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,21 +55,30 @@ fun BrowseScreen(model: AppModel) {
     // The page takes focus once it has something to focus: at launch, and after each pick on the rail.
     var focusPage by remember { mutableIntStateOf(1) }
     var pageFocused by remember { mutableStateOf(false) }
+    val spots = remember { HashMap<Place, HashMap<String, FocusRequester>>() }
+    var shownPlace by remember { mutableStateOf<Place?>(null) }
     val ready = when (model.place) {
         Place.Home -> model.rows.isNotEmpty() || model.continueWatching.isNotEmpty()
         Place.Movies, Place.Shows -> !model.placeRows[model.place].isNullOrEmpty()
         Place.Library -> model.saved.isNotEmpty() || model.continueWatching.isNotEmpty()
         Place.Settings -> true
-        Place.Search -> false
+        Place.Search -> true
     }
     LaunchedEffect(focusPage, model.place, ready) {
         if (focusPage == 0 || !ready) return@LaunchedEffect
         // The first card is composed a few frames after its data; ask until it exists.
         // A request can be taken before the card is placed and do nothing, so check where focus went.
-        repeat(30) {
-            runCatching { pageFirst.requestFocus() }
+        repeat(40) {
+            // Not until the new place's page is on screen: during the fade the old one still is,
+            // and focus given to it is lost again when it goes.
+            if (shownPlace == model.place) {
+                // The card left last, asked for at this moment: the page does not recompose as focus
+                // moves, so the first card it was composed with can be an old one.
+                val left = spots[model.place]?.get(model.returnTo[model.place])
+                if (left == null || runCatching { left.requestFocus() }.isFailure) runCatching { pageFirst.requestFocus() }
+            }
             kotlinx.coroutines.delay(60)
-            if (pageFocused) { focusPage = 0; return@LaunchedEffect }
+            if (shownPlace == model.place && pageFocused) { focusPage = 0; return@LaunchedEffect }
         }
     }
 
@@ -84,10 +92,14 @@ fun BrowseScreen(model: AppModel) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        // One restorer per page: it pins the card it remembers, and a pin carried over from the
-        // page before is released twice when that page goes ("Release should only be called once").
+        // No focusRestorer: on coming back into a page it restored the lazy row itself, which drew
+        // no focus at all. The page's card is chosen by `spots` and `returnTo` instead.
         FadeThrough(model.place) { place ->
-            key(place) { androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides PageScroll) { Box(Modifier.fillMaxSize().onFocusChanged { pageFocused = it.hasFocus }.focusRestorer { pageFirst }) {
+            key(place) {
+                val own = remember { HashMap<String, FocusRequester>() }
+                spots[place] = own
+                androidx.compose.runtime.SideEffect { shownPlace = place }
+                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides PageScroll, LocalSpotRequesters provides own) { Box(Modifier.fillMaxSize().onFocusChanged { pageFocused = it.hasFocus }) {
                 when (place) {
                     Place.Home -> HomePage(model, pageFirst)
                     Place.Movies, Place.Shows -> ShelfPage(model, place, model.placeRows[place].orEmpty(), pageFirst)
@@ -95,9 +107,10 @@ fun BrowseScreen(model: AppModel) {
                     Place.Search -> SearchPage(model, pageFirst)
                     Place.Settings -> SettingsPage(model, pageFirst)
                 }
-            } } }
+            } }
+            }
         }
-        Rail(model, railEntry, onOpen = { railOpen = it }) { p ->
+        Rail(model, railEntry, onOpen = { railOpen = it }, onLeave = { focusPage++ }) { p ->
             model.go(p)
             focusPage++
         }
@@ -109,7 +122,7 @@ internal val Gutter = 40.dp
 internal val PageEdge = RailWidth + Gutter
 
 @Composable
-private fun cardWidth() = (LocalConfiguration.current.screenWidthDp / 7.6f).dp
+internal fun cardWidth() = (LocalConfiguration.current.screenWidthDp / 7.6f).dp
 
 /** Continue Watching's wide cards: about three and a half across, as on the Mac. */
 @Composable
@@ -133,14 +146,21 @@ internal fun Section(title: String, edge: androidx.compose.ui.unit.Dp = PageEdge
  * Which card a page hands focus to when it opens: the one left last time if it is still there,
  * else the first. Back from a title lands on the card that opened it, as on the Mac.
  */
-private class Spot(model: AppModel, val place: Place, keys: List<String>) {
+internal class Spot(model: AppModel, val place: Place, keys: List<String>, private val requesters: HashMap<String, FocusRequester>) {
     private val returns = model.returnTo
     val target: String? = returns[place]?.takeIf { it in keys } ?: keys.firstOrNull()
-    fun modifier(key: String, first: FocusRequester): Modifier = if (key == target) Modifier.focusRequester(first) else Modifier
+    /** Every card can be asked for by its key; the page's first card also answers to `first`. */
+    fun modifier(key: String, first: FocusRequester): Modifier {
+        val own = Modifier.focusRequester(requesters.getOrPut(key) { FocusRequester() })
+        return if (key == target) own.focusRequester(first) else own
+    }
     fun left(key: String) { returns[place] = key }
     /** The target's place in `row`, so the row opens scrolled to it. */
     fun indexIn(row: String, ids: List<String>): Int = target?.takeIf { it.startsWith("$row/") }?.let { ids.indexOf(it.removePrefix("$row/")) }?.coerceAtLeast(0) ?: 0
 }
+
+/** The focus requesters of the page's cards, by key, so the page can return to any of them. */
+internal val LocalSpotRequesters = androidx.compose.runtime.staticCompositionLocalOf { HashMap<String, FocusRequester>() }
 
 /** The page's vertical scroll, kept in the model while the page is away. */
 @Composable
@@ -184,7 +204,7 @@ private fun homeSlides(rows: List<Row>): List<Meta> {
 private fun HomePage(model: AppModel, first: FocusRequester) {
     val width = cardWidth()
     val slides = remember(model.rows) { homeSlides(model.rows) }
-    val spot = Spot(model, Place.Home, keysOf(slides.isNotEmpty(), model.continueWatching, model.rows))
+    val spot = Spot(model, Place.Home, keysOf(slides.isNotEmpty(), model.continueWatching, model.rows), LocalSpotRequesters.current)
     LazyColumn(Modifier.fillMaxSize(), state = rememberPageList(model, Place.Home), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(bottom = 40.dp)) {
         hero(model, slides, spot, first)
         if (model.update != null) item(key = "update") { UpdateCard(model, { runCatching { first.requestFocus() } }, Modifier.padding(horizontal = PageEdge)) }
@@ -219,7 +239,7 @@ private fun ShelfPage(model: AppModel, place: Place, rows: List<Row>, first: Foc
         return
     }
     val slides = remember(rows) { heroSlides(rows.first().items) }
-    val spot = Spot(model, place, keysOf(slides.isNotEmpty(), emptyList(), rows))
+    val spot = Spot(model, place, keysOf(slides.isNotEmpty(), emptyList(), rows), LocalSpotRequesters.current)
     LazyColumn(Modifier.fillMaxSize(), state = rememberPageList(model, place), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(bottom = 40.dp)) {
         hero(model, slides, spot, first)
         metaRows(model, rows, spot, first, width)
@@ -251,7 +271,7 @@ private const val SAVED = "Saved"
 @Composable
 private fun LibraryPage(model: AppModel, first: FocusRequester) {
     val width = cardWidth()
-    val spot = Spot(model, Place.Library, keysOf(false, model.continueWatching, listOf(Row(SAVED, model.saved))))
+    val spot = Spot(model, Place.Library, keysOf(false, model.continueWatching, listOf(Row(SAVED, model.saved))), LocalSpotRequesters.current)
     val saved = model.scrollOf[Place.Library]
     val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState(saved?.first ?: 0, saved?.second ?: 0)
     DisposableEffect(grid) { onDispose { model.scrollOf[Place.Library] = grid.firstVisibleItemIndex to grid.firstVisibleItemScrollOffset } }
@@ -279,15 +299,6 @@ private fun LibraryPage(model: AppModel, first: FocusRequester) {
                 model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
             }
         }
-    }
-}
-
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-private fun SearchPage(model: AppModel, first: FocusRequester) {
-    Column(Modifier.fillMaxSize().padding(start = PageEdge, end = Gutter)) {
-        PageTitle(Place.Search.label)
-        Text("Search is on its way.", style = H.body)
     }
 }
 
