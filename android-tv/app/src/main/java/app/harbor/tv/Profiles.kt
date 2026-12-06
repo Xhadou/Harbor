@@ -37,7 +37,7 @@ class HarborAccount(private val prefs: SharedPreferences) {
      * The fork's own sync service (vault-sync/): the sections upstream's server won't store,
      * the same protocol and the same Harbor sign-in. Mirrors own-backend.ts on the Mac.
      */
-    private val ownSync = "https://harbor-vault-sync.WORKERS_SUBDOMAIN.workers.dev"
+    private val ownSync = "https://harbor-vault-sync.foreverwillin1.workers.dev"
     private val ownSections = setOf(
         "library", "vault", "sealed.library", "sealed.watching", "sealed.watched",
         "vaultkeys", "vaultlink", "devices", "sealed.watchedby",
