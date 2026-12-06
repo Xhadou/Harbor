@@ -15,6 +15,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -84,11 +85,26 @@ object Trailers {
     /** Looks [meta]'s trailer up ahead of time, so an opening card plays it at once. */
     fun warm(meta: Meta, maxHeight: Int) {
         if (maxHeight == 0) return
-        val ids = idsOf(meta)
-        if (ids.isNotEmpty()) background.launch { picture(ids, maxHeight) }
+        background.launch { idsFor(meta).takeIf { it.isNotEmpty() }?.let { picture(it, maxHeight) } }
     }
 
-    fun idsOf(meta: Meta): List<String> = meta.trailerStreams.map { it.ytId }.filter { it.isNotBlank() }.distinct()
+    private val metaIds = HashMap<String, List<String>>()
+
+    /**
+     * The title's trailer ids. A catalog's entry may carry none (search results do not): then its
+     * full meta is asked for, as the Mac does (`fetchMeta` in hero.tsx).
+     */
+    suspend fun idsFor(meta: Meta): List<String> {
+        val own = meta.trailerStreams.map { it.ytId }.filter { it.isNotBlank() }.distinct()
+        if (own.isNotEmpty() || !meta.id.startsWith("tt")) return own
+        metaIds[meta.id]?.let { return it }
+        val ids = runCatching {
+            val full = Stremio.meta(emptyList(), meta.type, meta.id, meta.name)
+            full.trailerStreams.map { it.ytId }.filter { it.isNotBlank() }.distinct()
+        }.getOrDefault(emptyList())
+        metaIds[meta.id] = ids
+        return ids
+    }
 
     private suspend fun one(ytId: String, maxHeight: Int): String? = lock.withLock {
         found[ytId]?.let { return it }
@@ -122,8 +138,7 @@ object Trailers {
 @Composable
 fun TrailerLayer(meta: Meta, waitMs: Long, paused: Boolean = false, onShowing: (Boolean) -> Unit = {}) {
     val fx = LocalFx.current
-    val ytIds = remember(meta.id) { Trailers.idsOf(meta) }
-    if (fx.trailerHeight == 0 || ytIds.isEmpty()) return
+    if (fx.trailerHeight == 0) return
     val context = LocalContext.current
     val alpha = remember { Animatable(0f) }
     var url by remember { mutableStateOf<String?>(null) }
@@ -132,9 +147,10 @@ fun TrailerLayer(meta: Meta, waitMs: Long, paused: Boolean = false, onShowing: (
     val report = rememberUpdatedState(onShowing)
     val pausedNow = rememberUpdatedState(paused)
 
-    LaunchedEffect(ytIds) {
+    LaunchedEffect(meta.id) {
         delay(waitMs)
-        url = Trailers.picture(ytIds, fx.trailerHeight)
+        val ids = Trailers.idsFor(meta)
+        if (ids.isNotEmpty()) url = Trailers.picture(ids, fx.trailerHeight)
     }
     val player = remember {
         val load = DefaultLoadControl.Builder()
@@ -193,6 +209,7 @@ fun TrailerLayer(meta: Meta, waitMs: Long, paused: Boolean = false, onShowing: (
             TextureView(ctx).also { v ->
                 player.setVideoTextureView(v)
                 v.alpha = 0f
+                v.isFocusable = false
                 v.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> v.cover(v.tag as? Float ?: 0f) }
             }
         },
@@ -200,8 +217,9 @@ fun TrailerLayer(meta: Meta, waitMs: Long, paused: Boolean = false, onShowing: (
             v.alpha = alpha.value
             if (v.tag != aspect) { v.tag = aspect; v.cover(aspect) }
         },
-        // The scaled picture would otherwise draw past the hero, over the rows below.
-        modifier = Modifier.fillMaxSize().clipToBounds(),
+        // The scaled picture would otherwise draw past the hero, over the rows below. A view's
+        // holder takes part in focus; a picture never should, or focus vanishes into it.
+        modifier = Modifier.fillMaxSize().clipToBounds().focusProperties { canFocus = false },
     )
 }
 
