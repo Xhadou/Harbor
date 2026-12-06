@@ -40,7 +40,13 @@ final class DockTilePlugin: NSObject, NSDockTilePlugIn {
             .first?.appendingPathComponent(id)
     }
 
-    func setDockTile(_ dockTile: NSDockTile?) {}
+    /// The Dock's service sends the clicked item back a moment after dockMenu() returns,
+    /// and does not keep the menu alive: an unretained menu crashed it in
+    /// -[NSApplication _sendDockMenuCommand:withTag:...], so clicks did nothing.
+    private var shown: NSMenu?
+    private var tile: NSDockTile?
+
+    func setDockTile(_ dockTile: NSDockTile?) { tile = dockTile }
 
     func dockMenu() -> NSMenu? {
         guard let file = dataFolder?.appendingPathComponent("dock-menu.json"),
@@ -60,6 +66,7 @@ final class DockTilePlugin: NSObject, NSDockTilePlugIn {
         }
         menu.addItem(item(saved.search, Choice(action: "search")))
         menu.addItem(item(saved.settings, Choice(action: "settings")))
+        shown = menu
         return menu
     }
 
