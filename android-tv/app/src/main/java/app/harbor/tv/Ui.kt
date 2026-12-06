@@ -102,15 +102,16 @@ fun LoginScreen(model: AppModel) {
             FocusButton(if (model.busy) "Signing in…" else "Sign in", Modifier.fillMaxWidth()) {
                 model.signIn(email, password)
             }
+            if (!model.harbor.signedIn) FocusButton("Use my Harbor profiles", Modifier.fillMaxWidth()) { model.push(Screen.HarborLogin) }
         }
     }
 }
 
-private fun Int.sp_() = androidx.compose.ui.unit.TextUnit(this.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp)
+internal fun Int.sp_() = androidx.compose.ui.unit.TextUnit(this.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp)
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun Field(label: String, value: String, secret: Boolean, ime: ImeAction, modifier: Modifier, onChange: (String) -> Unit) {
+internal fun Field(label: String, value: String, secret: Boolean, ime: ImeAction, modifier: Modifier, onChange: (String) -> Unit) {
     var focused by remember { mutableStateOf(false) }
     Box(
         modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
@@ -185,6 +186,7 @@ fun HomeScreen(model: AppModel) {
                 Text("Harbor", style = H.title.copy(fontSize = 26.sp_()))
                 Spacer(Modifier.weight(1f))
                 Text(Device.profile?.tier?.name?.lowercase().orEmpty(), style = H.body.copy(fontSize = 13.sp_()), modifier = Modifier.padding(end = 20.dp))
+                model.active?.let { FocusButton(it.name, Modifier.padding(end = 12.dp)) { model.switchProfile() } }
                 FocusButton("Sign out") { model.signOut() }
             }
             Column(Modifier.height(150.dp).padding(horizontal = Edge, vertical = 16.dp), verticalArrangement = Arrangement.Bottom) {
