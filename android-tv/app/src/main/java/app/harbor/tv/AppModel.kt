@@ -43,6 +43,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var rosterLoading by mutableStateOf(false)
 
     val vault = Vault(prefs, harbor)
+    private val sessions = Sessions(prefs, harbor, Updates.currentVersion(app))
     var vaultStatus by mutableStateOf(vault.status())
     /** The Stremio login Home uses: the profile's own from the vault, else the one typed on this TV. */
     private var activeKey: String? = authKey
@@ -135,10 +136,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         profiles = withContext(Dispatchers.Default) { harbor.roster(docs) }
         vault.ingest(docs)
         vaultStatus = vault.status()
+        // Signed out from another device that was on the account first.
+        if (runCatching { sessions.settle(docs) }.getOrDefault(false)) signOutHarbor(announce = false)
     }
 
-    fun signOutHarbor() {
-        harbor.signOut()
+    fun signOutHarbor(announce: Boolean = true) {
+        // The other devices' lists drop this TV; the token it needs goes right after.
+        if (announce) GlobalScope.launch {
+            kotlinx.coroutines.withTimeoutOrNull(3_000) { sessions.announceSignOut() }
+            harbor.signOut()
+        } else harbor.signOut()
         vault.forget()
         vaultStatus = vault.status()
         profiles = emptyList()
