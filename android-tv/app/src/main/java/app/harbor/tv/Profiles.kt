@@ -2,6 +2,7 @@ package app.harbor.tv
 
 import android.content.SharedPreferences
 import java.security.MessageDigest
+import kotlinx.coroutines.async
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
@@ -32,6 +33,17 @@ data class TvProfile(
 /** Harbor's account server: the same sign-in and `profiles` roster the Mac app uses. */
 class HarborAccount(private val prefs: SharedPreferences) {
     private val api = "https://harborcommunity.site/themes/api"
+    /**
+     * The fork's own sync service (vault-sync/): the sections upstream's server won't store,
+     * the same protocol and the same Harbor sign-in. Mirrors own-backend.ts on the Mac.
+     */
+    private val ownSync = "https://harbor-vault-sync.WORKERS_SUBDOMAIN.workers.dev"
+    private val ownSections = setOf(
+        "library", "vault", "sealed.library", "sealed.watching", "sealed.watched",
+        "vaultkeys", "vaultlink", "devices", "sealed.watchedby",
+    )
+    private fun isOwn(key: String) = key.substringAfterLast(':') in ownSections
+    private fun keyOf(d: kotlinx.serialization.json.JsonElement) = d.jsonObject["key"]?.jsonPrimitive?.contentOrNull.orEmpty()
     private var token: String? = prefs.getString("harborToken", null)
     private var refresh: String? = prefs.getString("harborRefresh", null)
 
@@ -85,10 +97,16 @@ class HarborAccount(private val prefs: SharedPreferences) {
         r.use { check(it.isSuccessful) { "Harbor answered ${it.code}" }; it.body!!.string() }
     }
 
-    /** Every document on the account: the roster, and the vault's sealed ones. */
-    suspend fun state(): JsonArray {
-        val state = Parser.parseToJsonElement(authed("$api/sync/v1/state")).jsonObject
-        return state["docs"]?.jsonArray ?: error("Harbor sent an unexpected answer")
+    /**
+     * Every document on the account: the roster from Harbor, the vault's from the own service.
+     * Both or neither: half a state would read as "the account has no vault".
+     */
+    suspend fun state(): JsonArray = kotlinx.coroutines.coroutineScope {
+        suspend fun docs(base: String) =
+            Parser.parseToJsonElement(authed("$base/sync/v1/state")).jsonObject["docs"]?.jsonArray ?: error("Harbor sent an unexpected answer")
+        val harbor = async { docs(api) }
+        val own = async { docs(ownSync) }
+        JsonArray(harbor.await().filter { !isOwn(keyOf(it)) } + own.await().filter { isOwn(keyOf(it)) })
     }
 
     /**
@@ -100,7 +118,7 @@ class HarborAccount(private val prefs: SharedPreferences) {
             put("key", key); put("baseRev", baseRev)
             if (value == null) put("clear", true) else put("value", value)
         }
-        val body = Parser.parseToJsonElement(authed("$api/sync/v1/push", buildJsonObject { put("writes", buildJsonArray { add(write) }) }.toString())).jsonObject
+        val body = Parser.parseToJsonElement(authed("${if (isOwn(key)) ownSync else api}/sync/v1/push", buildJsonObject { put("writes", buildJsonArray { add(write) }) }.toString())).jsonObject
         val result = body["results"]?.jsonArray?.firstOrNull()?.jsonObject ?: error("Harbor sent an unexpected answer")
         if (result["ok"]?.jsonPrimitive?.contentOrNull == "true") return null
         return result["current"]?.jsonObject ?: error("Harbor refused the change")
