@@ -41,36 +41,49 @@ import coil.compose.AsyncImage
 
 internal fun parseColor(hex: String): Color = runCatching { Color(android.graphics.Color.parseColor(hex)) }.getOrDefault(Color(0xFF888888))
 
+/**
+ * A profile, as tvOS's profile picker draws them: the picture in a circle that lifts toward you
+ * when focused, with a soft shadow (a light ring on Lite), the others resting a little dimmer.
+ */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun ProfileTile(p: TvProfile, locked: Boolean, modifier: Modifier = Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val lift by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "tile")
+    val lift by animateFloatAsState(if (focused) 1.12f else 1f, tween(fx.liftMs + 40), label = "tile")
+    val rest by animateFloatAsState(if (focused) 1f else 0.62f, tween(fx.liftMs + 40), label = "tileRest")
     val context = LocalContext.current
-    val px = with(LocalDensity.current) { 150.dp.toPx().toInt() }
+    val size = 136.dp
+    val px = with(LocalDensity.current) { (size.toPx() * 1.12f).toInt() }
     // The picture is rounded as a bitmap, not clipped at draw time, which the weak GPUs cannot afford.
     val request = remember(p.avatarUri, px) {
         coil.request.ImageRequest.Builder(context).data(p.avatarUri).size(px, px)
             .transformations(coil.transform.CircleCropTransformation()).allowHardware(true).build()
     }
     Column(
-        modifier.width(170.dp).graphicsLayer { scaleX = lift; scaleY = lift }
+        modifier.width(176.dp)
             .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
-            .clickable(onClick = onClick),
+            .clickable(interactionSource = null, indication = null, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(150.dp).border(if (focused) 5.dp else 3.dp, if (focused) H.light else parseColor(p.color), CircleShape).padding(6.dp)) {
-            if (p.avatarUri != null) AsyncImage(request, p.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            else Box(Modifier.fillMaxSize().background(parseColor(p.color), CircleShape), contentAlignment = Alignment.Center) {
-                Text(p.name.take(1).uppercase(), style = H.title)
+        Box(
+            Modifier.size(size)
+                .graphicsLayer {
+                    scaleX = lift; scaleY = lift
+                    if (fx.shadows) { shadowElevation = (lift - 1f) / 0.12f * 24.dp.toPx(); shape = CircleShape; clip = false }
+                }
+                .then(if (!fx.shadows && focused) Modifier.border(3.dp, H.light, CircleShape) else Modifier),
+        ) {
+            if (p.avatarUri != null) AsyncImage(request, p.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = rest)
+            else Box(Modifier.fillMaxSize().background(parseColor(p.color).copy(alpha = rest), CircleShape), contentAlignment = Alignment.Center) {
+                Text(p.name.take(1).uppercase(), style = H.display)
             }
-            if (locked) Box(Modifier.align(Alignment.BottomEnd).size(34.dp).background(H.bg, CircleShape), contentAlignment = Alignment.Center) {
-                Text("PIN", style = H.label.copy(fontSize = 10.sp_()))
+            if (locked) Box(Modifier.align(Alignment.BottomEnd).size(34.dp).background(H.light, CircleShape), contentAlignment = Alignment.Center) {
+                Text("PIN", style = H.label.copy(color = H.onLight, fontSize = 10.sp_()))
             }
         }
-        Spacer(Modifier.height(12.dp))
-        Text(p.name, style = H.label.copy(color = if (focused) H.text else H.dim), maxLines = 1)
+        Spacer(Modifier.height(22.dp))
+        Text(p.name, style = H.label.copy(color = if (focused) H.text else H.dim, fontSize = 18.sp_()), maxLines = 1)
     }
 }
 
@@ -84,29 +97,29 @@ fun WhoScreen(model: AppModel) {
         repeat(20) { if (runCatching { first.requestFocus() }.isSuccess) return@LaunchedEffect; kotlinx.coroutines.delay(60) }
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 96.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Text("Who's watching?", style = H.title.copy(fontSize = 44.sp_()))
-        Spacer(Modifier.height(44.dp))
+        Text("Who's watching?", style = H.display.copy(fontSize = 40.sp_()))
+        Spacer(Modifier.height(56.dp))
         if (model.profiles.isEmpty()) {
             Text(if (model.rosterLoading) "Getting your profiles…" else "Harbor has no profiles for this account yet.", style = H.body)
             Spacer(Modifier.height(20.dp))
             FocusButton("Try again", Modifier.focusRequester(first)) { model.refreshRoster() }
         } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(36.dp)) {
                 model.profiles.forEachIndexed { i, p ->
                     ProfileTile(p, pinsVersion >= 0 && model.pins.has(p.syncId), if (i == 0) Modifier.focusRequester(first) else Modifier, { pointed = p }) { model.choose(p) }
                 }
             }
-            Spacer(Modifier.height(40.dp))
+            Spacer(Modifier.height(64.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 val target = pointed ?: model.profiles.first()
                 val hasPin = pinsVersion >= 0 && model.pins.has(target.syncId)
-                FocusButton(if (hasPin) "Remove ${target.name}'s PIN" else "Set a PIN for ${target.name}") {
+                PillButton(if (hasPin) "Remove ${target.name}'s PIN" else "Set a PIN for ${target.name}", null, primary = false, Modifier) {
                     if (hasPin) { model.pins.clear(target.syncId); pinsVersion++ } else model.push(Screen.Pin(target, true))
                 }
                 // A second press, as in Settings: one stray press shouldn't undo the sign-in.
                 var armed by remember { mutableStateOf(false) }
                 LaunchedEffect(armed) { if (armed) { kotlinx.coroutines.delay(4_000); armed = false } }
-                FocusButton(if (armed) "Press again to sign out" else "Sign out of Harbor") { if (armed) model.signOutHarbor() else armed = true }
+                PillButton(if (armed) "Press again to sign out" else "Sign out of Harbor", null, primary = false, Modifier) { if (armed) model.signOutHarbor() else armed = true }
             }
         }
         VaultStrip(model, Modifier.padding(top = 32.dp))

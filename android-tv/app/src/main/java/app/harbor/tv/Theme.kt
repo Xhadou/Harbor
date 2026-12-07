@@ -93,8 +93,8 @@ fun FocusButton(label: String, modifier: Modifier = Modifier, onClick: () -> Uni
             .clip(RoundedCornerShape(12.dp))
             .background(if (focused) H.light else H.surfaceHi)
             .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick)
-            .padding(horizontal = 24.dp, vertical = 12.dp),
+            .clickable(interactionSource = null, indication = null, onClick = onClick)
+            .padding(horizontal = 26.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(label, style = H.label.copy(color = if (focused) H.onLight else H.text))
@@ -134,19 +134,37 @@ fun FilterChip(label: String, chosen: Boolean, modifier: Modifier = Modifier, on
  * so a second press can't act on the screen that is leaving.
  */
 @Composable
-fun <T> FadeThrough(target: T, modifier: Modifier = Modifier, content: @Composable (T) -> Unit) {
+fun <T> FadeThrough(target: T, modifier: Modifier = Modifier, depth: Int = 0, content: @Composable (T) -> Unit) {
     val fx = LocalFx.current
     var shown by remember { mutableStateOf(target) }
     val alpha = remember { androidx.compose.animation.core.Animatable(1f) }
+    // Going in, the new screen settles from a little small; coming back, from a little large, as
+    // tvOS moves between levels. Scale and fade are a layer's own: nothing lays out again.
+    val zoom = remember { androidx.compose.animation.core.Animatable(1f) }
+    var lastDepth by remember { mutableStateOf(depth) }
     androidx.compose.runtime.LaunchedEffect(target) {
-        if (target == shown) { alpha.animateTo(1f, tween(fx.fadeInMs)); return@LaunchedEffect }
-        alpha.animateTo(0f, tween(fx.fadeOutMs, easing = androidx.compose.animation.core.FastOutLinearInEasing))
+        if (target == shown) { alpha.animateTo(1f, tween(fx.fadeInMs)); zoom.animateTo(1f, tween(fx.fadeInMs)); return@LaunchedEffect }
+        val forward = depth >= lastDepth
+        lastDepth = depth
+        val dir = if (forward) 1f else -1f
+        kotlinx.coroutines.coroutineScope {
+            launch { alpha.animateTo(0f, tween(fx.fadeOutMs, easing = androidx.compose.animation.core.FastOutLinearInEasing)) }
+            launch { zoom.animateTo(1f + 0.03f * dir, tween(fx.fadeOutMs, easing = androidx.compose.animation.core.FastOutLinearInEasing)) }
+        }
         shown = target
-        alpha.animateTo(1f, tween(fx.fadeInMs, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
+        zoom.snapTo(1f - 0.04f * dir)
+        kotlinx.coroutines.coroutineScope {
+            launch { alpha.animateTo(1f, tween(fx.fadeInMs, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) }
+            launch { zoom.animateTo(1f, tween(fx.fadeInMs + 160, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) }
+        }
     }
     Box(
         modifier
-            .graphicsLayer { this.alpha = alpha.value; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha }
+            .graphicsLayer {
+                this.alpha = alpha.value
+                scaleX = zoom.value; scaleY = zoom.value
+                compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
+            }
             .onPreviewKeyEvent { shown != target },
     ) { content(shown) }
 }
