@@ -62,6 +62,7 @@ fun BrowseScreen(model: AppModel) {
     val ready = when (model.place) {
         Place.Home -> model.rows.isNotEmpty() || model.continueWatching.isNotEmpty()
         Place.Movies, Place.Shows -> !model.placeRows[model.place].isNullOrEmpty()
+        Place.Discover -> !model.placeRows[model.place].isNullOrEmpty() || model.placeNote[model.place] != null
         Place.Library -> model.saved.isNotEmpty() || model.continueWatching.isNotEmpty()
         Place.Settings -> true
         Place.Search -> true
@@ -112,7 +113,7 @@ fun BrowseScreen(model: AppModel) {
                 androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides PageScroll, LocalSpotRequesters provides own) { Box(Modifier.fillMaxSize().onFocusChanged { pageFocused = it.hasFocus }) {
                 when (place) {
                     Place.Home -> HomePage(model, pageFirst)
-                    Place.Movies, Place.Shows -> ShelfPage(model, place, model.placeRows[place].orEmpty(), pageFirst)
+                    Place.Movies, Place.Shows, Place.Discover -> ShelfPage(model, place, model.placeRows[place].orEmpty(), pageFirst)
                     Place.Library -> LibraryPage(model, pageFirst)
                     Place.Search -> SearchPage(model, pageFirst)
                     Place.Settings -> SettingsPage(model, pageFirst)
@@ -293,23 +294,24 @@ private fun ComingSoonSection(model: AppModel, spot: Spot, first: FocusRequester
 private fun ShelfPage(model: AppModel, place: Place, rows: List<Row>, first: FocusRequester) {
     val width = cardWidth()
     if (rows.isEmpty()) {
-        Text("Loading ${place.label.lowercase()}…", style = H.body, modifier = Modifier.padding(start = PageEdge, top = Gutter))
+        Text(model.placeNote[place] ?: "Loading ${place.label.lowercase()}…", style = H.body, modifier = Modifier.padding(start = PageEdge, top = Gutter))
         return
     }
     val genre = model.pickedGenre[place]
-    val genres = remember(place, model.genresFor(place)) { listOf(ALL) + model.genresFor(place) }
+    // Discover has no genres to filter by, so no filter row.
+    val genres = remember(place, model.genresFor(place)) { model.genresFor(place).takeIf { it.isNotEmpty() }?.let { listOf(ALL) + it }.orEmpty() }
     val picked = genre?.let { model.genreTitles["${place.name}/$it"] }
     val slides = remember(rows, picked) { heroSlides((picked ?: rows.first().items)) }
     val perLine = gridColumns(width)
     val lines = remember(picked, perLine) { picked.orEmpty().chunked(perLine) }
     val gridRow = genre ?: ""
     val keys = listOfNotNull(HERO.takeIf { slides.isNotEmpty() }) + genres.map { "$FILTER/$it" } +
-        if (genre == null) rows.flatMap { r -> r.items.map { "${r.title}/${it.id}" } } else picked.orEmpty().map { "$gridRow/${it.id}" }
+        if (genre == null) rows.flatMap { r -> r.items.map { "${r.title}/${it.id}" } } + (if (place == Place.Discover) collectionRowKeys else emptyList()) else picked.orEmpty().map { "$gridRow/${it.id}" }
     val spot = Spot(model, place, keys, LocalSpotRequesters.current)
     // A page shown again keeps its filter row where it was.
     val chipStart = genres.indexOf(genre ?: ALL).coerceAtLeast(0)
     LazyColumn(Modifier.fillMaxSize(), state = rememberPageList(model, place), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(bottom = 40.dp)) {
-        item(key = "filters") {
+        if (genres.isNotEmpty()) item(key = "filters") {
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides RowScroll) {
                 LazyRow(
                     state = rememberLazyListState((chipStart - 2).coerceAtLeast(0)),
@@ -327,6 +329,12 @@ private fun ShelfPage(model: AppModel, place: Place, rows: List<Row>, first: Foc
         }
         hero(model, slides, spot, first)
         when {
+            // Discover has the curated collections after its first rows, as the Mac's has.
+            genre == null && place == Place.Discover -> {
+                metaRows(model, rows.take(3), spot, first, width)
+                item(key = "collections") { CollectionsRow(model, spot, first, width) }
+                metaRows(model, rows.drop(3), spot, first, width)
+            }
             genre == null -> metaRows(model, rows, spot, first, width)
             picked == null -> item(key = "loading") { Text("Loading $genre…", style = H.body, modifier = Modifier.padding(start = PageEdge)) }
             picked.isEmpty() -> item(key = "none") { Text("Nothing in $genre right now.", style = H.body, modifier = Modifier.padding(start = PageEdge)) }
