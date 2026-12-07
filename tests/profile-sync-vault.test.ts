@@ -128,12 +128,16 @@ test("no key on a device until it is set up, linked or recovered", () => {
 
 function loadSection(opts: {
   roster: Array<{ id: string; shareStremioWith?: string | null; isPrimary?: boolean }>;
-  signins?: Record<string, { t: number; v: string | null }>;
+  signins?: Record<string, Record<string, { t: number; v: string | null }>>;
+  sources?: Record<string, Record<string, { t: number; v: string }>>;
+  primaryKeys?: Record<string, string>;
 }) {
   const storage = memory();
   const settings = new Map<string, Record<string, unknown>>();
+  const own = new Map<string, Record<string, string>>();
   const events: string[] = [];
   const applied: unknown[] = [];
+  const primaryProfileId = () => opts.roster.find((p) => p.isPrimary)?.id ?? null;
   const mod = load<Section>(
     "../src/lib/layout-sync/vault-section.ts",
     {
@@ -145,13 +149,27 @@ function loadSection(opts: {
       "@/lib/settings/defaults": { DEFAULT: { rdKey: "", customJs: "", theme: "dark" } },
       "@/lib/theme-auth": { currentAuthor: () => null },
       "@/lib/profile-sync/account-signins": {
-        buildSignins: () => opts.signins,
-        applySignins: (incoming: unknown) => {
-          applied.push(incoming);
+        primaryProfileId,
+        buildSignins: (id: string) => opts.signins?.[id],
+        applySignins: (id: string, incoming: unknown) => {
+          applied.push(["signins", id, incoming]);
+          return false;
+        },
+        sourcesFor: (id: string) => opts.sources?.[id],
+        applySources: (id: string, incoming: unknown) => {
+          applied.push(["sources", id, incoming]);
           return false;
         },
         startSigninTriggers: () => () => {},
       },
+      "@/lib/profile-sync/profile-keys": {
+        isKeyField: (f: string) => f === "rdKey",
+        isOwnKeysEntry: () => false,
+        primaryKeys: () => opts.primaryKeys ?? {},
+        readOwnKeys: (id: string) => own.get(id) ?? {},
+        writeOwnKey: (id: string, f: string, v: string) => own.set(id, { ...own.get(id), [f]: v }),
+      },
+      "@/lib/secret-store": { subscribeSecretChanges: () => () => {} },
       "./settings-fields": {
         SEALED_SETTING_FIELDS: ["rdKey", "customJs"],
         pickKnownSettings: (
@@ -182,7 +200,7 @@ function loadSection(opts: {
       },
     },
   );
-  return { mod, storage, settings, events, applied };
+  return { mod, storage, settings, own, events, applied };
 }
 
 const session = { authKey: "stremio-key", user: { _id: "u1", email: "me@example.invalid" } };
@@ -223,13 +241,54 @@ test("a profile that shares another's Stremio login gets no session of its own",
   assert.equal(h.storage.getItem("harbor.auth.kid"), null);
 });
 
-test("the account's sign-ins travel in the primary profile's vault only", () => {
-  const signins = { "harbor.trakt.session.v1": { t: 5, v: "{}" } };
-  const h = loadSection({ roster: [{ id: "me", isPrimary: true }, { id: "kid" }], signins });
+test("every profile's vault carries its own sign-ins and choices", () => {
+  const trakt = { "harbor.trakt.session.v1": { t: 5, v: "{}" } };
+  const choice = { "harbor.trakt.session.v1": { t: 7, v: "own" } };
+  const h = loadSection({
+    roster: [{ id: "me", isPrimary: true }, { id: "kid" }],
+    signins: { me: trakt, kid: trakt },
+    sources: { kid: choice },
+  });
   h.settings.set("me", {});
   h.settings.set("kid", {});
-  assert.deepEqual(h.mod.buildVaultPayload("me"), { signins });
-  assert.deepEqual(h.mod.buildVaultPayload("kid"), {});
-  h.mod.applyVaultPayload("kid", { signins });
-  assert.deepEqual(h.applied, [signins]);
+  assert.deepEqual(h.mod.buildVaultPayload("me"), { signins: trakt });
+  assert.deepEqual(h.mod.buildVaultPayload("kid"), { signins: trakt, sources: choice });
+  h.mod.applyVaultPayload("kid", { signins: trakt, sources: choice });
+  assert.deepEqual(h.applied, [
+    ["signins", "kid", trakt],
+    ["sources", "kid", choice],
+  ]);
+});
+
+test("another profile's keys are its own ones, never the shared settings' ones", () => {
+  const h = loadSection({
+    roster: [{ id: "me", isPrimary: true }, { id: "kid" }],
+    primaryKeys: { rdKey: "rd-main" },
+  });
+  // Linked: the kid reads the primary's settings, which hold the primary's key.
+  h.settings.set("me", { rdKey: "rd-main", customJs: "x", theme: "dark" });
+  h.settings.set("kid", { rdKey: "rd-main", customJs: "x", theme: "dark" });
+  assert.deepEqual(h.mod.buildVaultPayload("me"), {
+    settings: { rdKey: "rd-main", customJs: "x" },
+  });
+  assert.deepEqual(h.mod.buildVaultPayload("kid"), { settings: { customJs: "x" } });
+  h.own.set("kid", { rdKey: "rd-kid" });
+  assert.deepEqual(h.mod.buildVaultPayload("kid"), {
+    settings: { customJs: "x", rdKey: "rd-kid" },
+  });
+});
+
+test("a key arriving for another profile goes to its own keys, unless it is the primary's", () => {
+  const h = loadSection({
+    roster: [{ id: "me", isPrimary: true }, { id: "kid" }, { id: "teen" }],
+    primaryKeys: { rdKey: "rd-main" },
+  });
+  h.settings.set("kid", { rdKey: "rd-main", customJs: "", theme: "dark" });
+  h.settings.set("teen", { rdKey: "rd-main", customJs: "", theme: "dark" });
+  h.mod.applyVaultPayload("kid", { settings: { rdKey: "rd-kid" } });
+  // An older build sent the shared settings' key for the profile: not its own.
+  h.mod.applyVaultPayload("teen", { settings: { rdKey: "rd-main" } });
+  assert.deepEqual(h.own.get("kid"), { rdKey: "rd-kid" });
+  assert.equal(h.own.get("teen"), undefined);
+  assert.equal(h.settings.get("kid")?.rdKey, "rd-main");
 });

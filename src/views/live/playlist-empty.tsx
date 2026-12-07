@@ -1,3 +1,4 @@
+import { CredentialSource } from "@/views/settings/shared";
 import { MediaStartPage } from "@/components/media-start-page";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CalendarRange, Globe2, Tv } from "lucide-react";
@@ -143,6 +144,8 @@ function Form({
             {t("Pick how you authenticate. Everything is stored locally.")}
           </p>
         </header>
+
+        <CredentialSource item="harbor.iptv.playlists.v1" kind="signin" />
 
         <div className="flex flex-col gap-2.5">
           {KIND_META.map((k) => {

@@ -124,6 +124,7 @@ export function useProviderKeys({
       ),
       field: (
         <KeyField
+          field="tmdbKey"
           label={t("TMDB · catalogs and rails")}
           badge={t("Recommended")}
           placeholder={t("v3 API key")}
@@ -154,6 +155,7 @@ export function useProviderKeys({
       logo: omdbLogo,
       field: (
         <KeyField
+          field="omdbKey"
           label={t("OMDb · Rotten Tomatoes scores")}
           placeholder={t("8-character key")}
           value={omdbDraft}
@@ -185,6 +187,7 @@ export function useProviderKeys({
       ),
       field: (
         <KeyField
+          field="tvdbKey"
           label={t("TheTVDB · episode data")}
           placeholder={t("subscriber API key")}
           value={tvdbDraft}
@@ -214,6 +217,7 @@ export function useProviderKeys({
       logo: mdblistLogo,
       field: (
         <KeyField
+          field="mdblistKey"
           label={t("MDBList · Letterboxd and Trakt scores")}
           placeholder={t("mdblist api key")}
           value={mdblistDraft}
@@ -244,6 +248,7 @@ export function useProviderKeys({
       logo: fanartLogo,
       field: (
         <KeyField
+          field="fanartKey"
           label={t("Fanart.tv · logos and backdrops")}
           placeholder={t("personal key")}
           value={fanartDraft}
@@ -269,6 +274,7 @@ export function useProviderKeys({
       logo: rpdbLogo,
       field: (
         <KeyField
+          field="rpdbKey"
           label={t("RPDB · scores baked into posters")}
           placeholder={t("rpdb key")}
           value={rpdbDraft}
@@ -332,6 +338,7 @@ export function useProviderKeys({
       value: settings.nytKey,
       field: (
         <KeyField
+          field="nytKey"
           label={t("New York Times · bestseller lists")}
           placeholder={t("NYT Books API key")}
           iconSrc={nytLogo}
@@ -363,6 +370,7 @@ export function useProviderKeys({
       value: settings.songIdAiKey,
       field: (
         <KeyField
+          field="songIdAiKey"
           label={t("Gemini · in-player song ID")}
           iconSrc={geminiLogo}
           placeholder={t("Gemini API key")}
@@ -393,6 +401,7 @@ export function useProviderKeys({
       logo: auddLogo,
       field: (
         <KeyField
+          field="auddKey"
           label={t("AudD · in-player song ID")}
           placeholder={t("AudD API token")}
           value={auddDraft}

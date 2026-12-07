@@ -16,6 +16,8 @@ import { useT } from "@/lib/i18n";
 import { ROW_DESC } from "./kit";
 import { consumeTracker } from "./tracker-request";
 import { useSubTabs } from "./sub-tabs";
+import { CredentialSource } from "./shared";
+import { useCredentialSource } from "@/lib/profile-sync/use-credential-source";
 
 const TraktPanel = lazy(() => import("./trakt-panel").then((m) => ({ default: m.TraktPanel })));
 const AnilistPanel = lazy(() =>
@@ -31,6 +33,30 @@ const PublicMetaDbPanel = lazy(() =>
 );
 
 type TrackerId = "trakt" | "simkl" | "anilist" | "mal" | "letterboxd" | "publicmetadb";
+
+/** The sign-in each tracker is stored as (account-signins.ts). */
+const SIGNIN: Record<TrackerId, string> = {
+  trakt: "harbor.trakt.session.v1",
+  simkl: "harbor.simkl.session.v1",
+  anilist: "harbor.anilist.session.v1",
+  mal: "harbor.mal.session.v1",
+  letterboxd: "harbor.letterboxd.session.v1",
+  publicmetadb: "harbor.publicmetadb.session.v1",
+};
+
+/**
+ * A profile other than the primary picks the primary's connection or its own. Using the
+ * primary's, the tracker's own panel stays hidden: its Disconnect would sign the primary out.
+ */
+function TrackerSource({ id, children }: { id: TrackerId; children: React.ReactNode }) {
+  const c = useCredentialSource(SIGNIN[id]);
+  return (
+    <>
+      <CredentialSource item={SIGNIN[id]} kind="signin" />
+      {c?.source !== "primary" && children}
+    </>
+  );
+}
 
 const TRACKERS: Array<{ id: TrackerId; name: string; logo: string; blurb: string }> = [
   {
@@ -114,12 +140,14 @@ export function TrackersPanel() {
             <div className="h-40 rounded-[10px] bg-elevated" aria-label={t("Loading settings")} />
           }
         >
-          {active === "trakt" && <TraktPanel />}
-          {active === "simkl" && <SimklPanel />}
-          {active === "anilist" && <AnilistPanel />}
-          {active === "mal" && <MalPanel />}
-          {active === "letterboxd" && <LetterboxdPanel />}
-          {active === "publicmetadb" && <PublicMetaDbPanel />}
+          <TrackerSource id={active}>
+            {active === "trakt" && <TraktPanel />}
+            {active === "simkl" && <SimklPanel />}
+            {active === "anilist" && <AnilistPanel />}
+            {active === "mal" && <MalPanel />}
+            {active === "letterboxd" && <LetterboxdPanel />}
+            {active === "publicmetadb" && <PublicMetaDbPanel />}
+          </TrackerSource>
         </Suspense>
       </SoftDiv>
     </>

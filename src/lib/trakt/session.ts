@@ -1,5 +1,6 @@
 import { activeProfileIsPrimary } from "@/lib/active-profile-id";
-import { readSharedSecret, subscribeSecretsReady, writeSharedSecret } from "@/lib/secret-store";
+import { readProfileSecret, writeProfileSecret } from "@/lib/profile-sync/account-signins";
+import { subscribeSecretsReady } from "@/lib/secret-store";
 import { clearPendingStops } from "./pending-sync";
 import { REFRESH_THRESHOLD_SEC } from "./config";
 import type { TraktSession } from "./types";
@@ -12,7 +13,7 @@ let loaded = false;
 
 function read(): TraktSession | null {
   try {
-    const raw = readSharedSecret(BASE_KEY);
+    const raw = readProfileSecret(BASE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as TraktSession;
       if (
@@ -55,7 +56,7 @@ function read(): TraktSession | null {
 
 function write(session: TraktSession | null): void {
   try {
-    writeSharedSecret(BASE_KEY, session ? JSON.stringify(session) : null);
+    writeProfileSecret(BASE_KEY, session ? JSON.stringify(session) : null);
   } catch {
     return;
   }

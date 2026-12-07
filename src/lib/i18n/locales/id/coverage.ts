@@ -770,6 +770,12 @@ const coverage: Record<string, string> = {
   "Increase the subtitle text size.": "Perbesar ukuran teks subtitle.",
   "Audio: {name}": "Audio: {name}",
   "Subtitle size: {size}": "Ukuran subtitle: {size}",
+  "Use {name}'s": "Pakai milik {name}",
+  "Use my own": "Pakai milik sendiri",
+  "Using {name}'s key.": "Memakai kunci milik {name}.",
+  "{name} hasn't added this key yet.": "{name} belum menambahkan kunci ini.",
+  "Using {name}'s connection.": "Memakai koneksi milik {name}.",
+  "{name} hasn't connected this yet.": "{name} belum menghubungkan ini.",
 };
 
 export default coverage;

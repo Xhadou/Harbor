@@ -4,6 +4,7 @@ import { applyOrderToItems, loadDisplayOrder } from "@/lib/addons-store/reorder"
 import { buildDebridClients } from "@/lib/debrid/registry";
 import type { DebridStore } from "@/lib/debrid/types";
 import { loadEffective } from "@/lib/settings/profile-store";
+import { resolveKeys } from "@/lib/profile-sync/profile-keys";
 import type { Settings } from "@/lib/settings";
 import { loadStreamPlugins, pluginAddons, setStreamPluginConfig } from "@/lib/streams/plugins";
 
@@ -41,7 +42,7 @@ function readActiveSource(): { profileId: string; linked: boolean } {
 
 export function readSettings(): Settings {
   const src = readActiveSource();
-  return loadEffective(src.profileId, src.linked);
+  return resolveKeys(loadEffective(src.profileId, src.linked), src.profileId);
 }
 
 function hasResources(a: Addon): boolean {

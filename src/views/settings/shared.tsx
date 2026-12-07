@@ -15,6 +15,10 @@ import { getDirection, isRtl } from "@/lib/keyboard-navigation/geometry";
 import { openUrl } from "@/lib/window";
 import { sourceTranslationKey, useT, useUiLanguage } from "@/lib/i18n";
 import { isMacDesktop } from "@/lib/platform";
+import { activeProfileId } from "@/lib/active-profile-id";
+import type { Source } from "@/lib/profile-sync/account-signins";
+import { isKeyField, primaryKeys, readOwnKeys } from "@/lib/profile-sync/profile-keys";
+import { useCredentialSource } from "@/lib/profile-sync/use-credential-source";
 import { HoverPreviewCard } from "./setting-preview";
 import { NewBadge } from "./new-badge";
 
@@ -322,6 +326,8 @@ export function KeyField({
   iconNode,
   headerExtra,
   badge,
+  field,
+  reread,
 }: {
   label: string;
   placeholder: string;
@@ -335,8 +341,17 @@ export function KeyField({
   iconNode?: React.ReactNode;
   headerExtra?: React.ReactNode;
   badge?: string;
+  /**
+   * The settings field this key is (or the sign-in it is stored as), so a profile other than
+   * the primary can use the primary's.
+   */
+  field?: string;
+  /** For a sign-in `field`: the value the profile uses after switching where it comes from. */
+  reread?: () => string;
 }) {
   const t = useT();
+  const credential = useCredentialSource(field ?? "");
+  const borrowed = !!field && credential?.source === "primary";
   const [reveal, setReveal] = useState(false);
   const [focused, setFocused] = useState(false);
   const fieldId = useId();
@@ -382,7 +397,7 @@ export function KeyField({
         </div>
         <div className="flex items-center gap-3">
           {headerExtra}
-          {value.length > 0 && !showSave && (
+          {value.length > 0 && !showSave && !borrowed && (
             <span className="flex items-center gap-2 text-[15.5px] font-medium text-ink-subtle transition-colors">
               <span className="h-2 w-2 rounded-full bg-success" />
               {t("Saved")}
@@ -390,8 +405,25 @@ export function KeyField({
           )}
         </div>
       </div>
+      {field && credential && (
+        <CredentialSource
+          item={field}
+          kind="key"
+          onSwitch={(v) => {
+            // The field shows what the profile now uses; nothing to save from the switch itself.
+            const next = !isKeyField(field)
+              ? (reread?.() ?? "")
+              : v === "primary"
+                ? (primaryKeys()[field] ?? "")
+                : (readOwnKeys(activeProfileId())[field] ?? "");
+            setInitialValue(next);
+            onChange(next);
+          }}
+        />
+      )}
       <div
         data-settings-row
+        style={borrowed ? { display: "none" } : undefined}
         className={`hset-field-well flex min-h-[56px] w-full items-center gap-2.5 rounded-[10px] border px-3 transition-colors ${
           focused ? "border-edge bg-raised" : "border-edge-soft bg-elevated"
         }`}
@@ -645,6 +677,52 @@ export function ToggleRow({
         </span>
       </RowControl>
     </button>
+  );
+}
+
+/**
+ * For a profile other than the primary: whether it uses the primary's sign-in or key, or
+ * its own. Nothing for the primary.
+ */
+export function CredentialSource({
+  item,
+  kind,
+  onSwitch,
+}: {
+  item: string;
+  kind: "key" | "signin";
+  onSwitch?: (v: Source) => void;
+}) {
+  const t = useT();
+  const c = useCredentialSource(item);
+  if (!c) return null;
+  const name = c.primaryName || t("Primary");
+  let note: string | null = null;
+  if (c.source === "primary") {
+    if (kind === "key")
+      note = c.primaryHas
+        ? t("Using {name}'s key.", { name })
+        : t("{name} hasn't added this key yet.", { name });
+    else
+      note = c.primaryHas
+        ? t("Using {name}'s connection.", { name })
+        : t("{name} hasn't connected this yet.", { name });
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      <Segmented
+        value={c.source}
+        options={[
+          { value: "primary", label: t("Use {name}'s", { name }) },
+          { value: "own", label: t("Use my own") },
+        ]}
+        onChange={(v) => {
+          c.set(v);
+          onSwitch?.(v);
+        }}
+      />
+      {note && <p className={`max-w-[70ch] ${ROW_DESC_BASE} text-ink-subtle`}>{note}</p>}
+    </div>
   );
 }
 
