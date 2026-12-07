@@ -1,5 +1,8 @@
 package app.harbor.tv
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material.icons.outlined.Info
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -208,12 +211,15 @@ internal fun StreamList(model: AppModel, streams: List<Stream>?, title: String, 
     val first = remember { FocusRequester() }
     LaunchedEffect(streams) { if (!streams.isNullOrEmpty()) runCatching { first.requestFocus() } }
     when {
-        streams == null -> Text("Finding streams…", style = H.body)
-        streams.isEmpty() -> Text("No streams from your addons for this title.", style = H.body)
+        streams == null -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Placeholders the shape of the rows to come, while the addons answer.
+            repeat(5) { Box(Modifier.fillMaxWidth().height(68.dp).shimmer()) }
+        }
+        streams.isEmpty() -> EmptyNote(androidx.compose.material.icons.Icons.Outlined.Info, "No sources", "None of your addons has a stream for this title.", Modifier.padding(top = 40.dp))
         else -> LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(streams.size) { i ->
                 val s = streams[i]
-                StreamRow(s, if (i == 0) Modifier.focusRequester(first) else Modifier) {
+                StreamRow(s, best = i == 0 && s.playable, if (i == 0) Modifier.focusRequester(first) else Modifier) {
                     s.url?.let { url ->
                         // Progress is saved under the library's own id, even when the meta came from another id.
                         val d = model.stack.lastOrNull { it is Screen.Detail } as? Screen.Detail
@@ -225,20 +231,69 @@ internal fun StreamList(model: AppModel, streams: List<Stream>?, title: String, 
     }
 }
 
+/**
+ * One source: its resolution in a block on the left; then where it comes from, what it carries
+ * (HDR, Atmos, codec) as small badges, the file's own name quietly under them; on the right its
+ * size and seeders, and "Instant" where a debrid service already holds it. The first, ranked best
+ * for this TV, says so.
+ */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun StreamRow(s: Stream, modifier: Modifier, onClick: () -> Unit) {
+private fun StreamRow(s: Stream, best: Boolean, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-            .background(if (focused) H.light else H.surface)
+    val fx = LocalFx.current
+    val tags = remember(s) { streamTags(s.name, s.detail) }
+    val lift by androidx.compose.animation.core.animateFloatAsState(if (focused) 1.02f else 1f, androidx.compose.animation.core.tween(fx.liftMs), label = "streamLift")
+    val fill by androidx.compose.animation.animateColorAsState(if (focused) H.light else H.surface, androidx.compose.animation.core.tween(fx.liftMs), label = "streamFill")
+    val fg = if (focused) H.onLight else H.text
+    val dim = if (focused) H.onLight.copy(alpha = 0.62f) else H.dim
+    Row(
+        modifier.fillMaxWidth()
+            .graphicsLayer { scaleX = lift; scaleY = lift }
+            .background(fill, RoundedCornerShape(14.dp))
             .onFocusChanged { focused = it.isFocused }
-            .clickable(enabled = s.playable, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 10.dp),
+            .clickable(enabled = s.playable, interactionSource = null, indication = null, onClick = onClick)
+            .padding(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        val fg = if (focused) H.onLight else H.text
-        Text(s.name + if (s.playable) "" else "  (torrent, not supported yet)", style = H.label.copy(color = fg), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(s.detail, style = H.body.copy(color = if (focused) H.onLight.copy(alpha = 0.7f) else H.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // The resolution, large: the first thing anyone choosing a source looks for.
+        Box(
+            Modifier.width(62.dp).height(44.dp)
+                .background(if (focused) H.onLight.copy(alpha = 0.08f) else androidx.compose.ui.graphics.Color(0x14FFFFFF), RoundedCornerShape(9.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(tags.resolution, style = H.label.copy(color = fg, fontSize = if (tags.resolution.length > 3) 14.sp_() else 17.sp_(), fontWeight = FontWeight.Bold), maxLines = 1)
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            if (best) Text(
+                "BEST FOR THIS TV", maxLines = 1,
+                style = H.caption.copy(color = fg, fontSize = 10.sp_(), fontWeight = FontWeight.Bold, letterSpacing = androidx.compose.ui.unit.TextUnit(1.2f, androidx.compose.ui.unit.TextUnitType.Sp)),
+                modifier = Modifier.padding(bottom = 2.dp),
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(streamSource(s.name) + if (s.playable) "" else " · torrent, not supported yet", style = H.label.copy(color = fg, fontSize = 15.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                tags.badges.forEach { b ->
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        b, maxLines = 1, softWrap = false,
+                        style = H.caption.copy(color = fg.copy(alpha = 0.86f), fontSize = 11.sp_(), fontWeight = FontWeight.SemiBold),
+                        modifier = Modifier.border(1.dp, fg.copy(alpha = 0.35f), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp),
+                    )
+                }
+            }
+            Spacer(Modifier.height(3.dp))
+            Text(s.detail.lineSequence().firstOrNull().orEmpty(), style = H.body.copy(color = dim, fontSize = 13.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(horizontalAlignment = Alignment.End) {
+            if (tags.instant) Text(
+                "Instant", maxLines = 1,
+                style = H.caption.copy(color = if (focused) H.onLight else androidx.compose.ui.graphics.Color(0xFF7EE2A8), fontSize = 12.sp_(), fontWeight = FontWeight.Bold),
+            )
+            val facts = listOfNotNull(tags.size, tags.seeders?.let { "$it seeders" }).joinToString("  ·  ")
+            if (facts.isNotEmpty()) Text(facts, style = H.caption.copy(color = dim, fontSize = 12.sp_()), maxLines = 1)
+        }
     }
 }
 
