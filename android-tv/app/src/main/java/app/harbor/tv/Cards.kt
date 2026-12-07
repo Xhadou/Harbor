@@ -2,6 +2,7 @@ package app.harbor.tv
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -112,6 +113,30 @@ private fun Sheen(focused: Boolean) {
     )
 }
 
+/**
+ * A card still waiting for its picture: the quiet panel with a faint band of light passing
+ * over it, so a slow picture reads as on its way rather than missing. One rounded rectangle and
+ * one gradient a frame, drawn only until the picture covers it.
+ */
+@Composable
+internal fun Modifier.shimmer(): Modifier {
+    val t by androidx.compose.animation.core.rememberInfiniteTransition(label = "shimmer").animateFloat(
+        0f, 1f, androidx.compose.animation.core.infiniteRepeatable(tween(1400, easing = androidx.compose.animation.core.LinearEasing)), label = "shimmerT",
+    )
+    return drawBehind {
+        val r = androidx.compose.ui.geometry.CornerRadius(CardRadius.toPx())
+        drawRoundRect(H.surface, cornerRadius = r)
+        val x = -size.width + t * size.width * 3f
+        drawRoundRect(
+            Brush.linearGradient(
+                0f to Color.Transparent, 0.5f to Color.White.copy(alpha = 0.06f), 1f to Color.Transparent,
+                start = androidx.compose.ui.geometry.Offset(x, 0f), end = androidx.compose.ui.geometry.Offset(x + size.width, size.height * 0.3f),
+            ),
+            cornerRadius = r,
+        )
+    }
+}
+
 /** How long the light takes to cross a focused card. */
 private const val GLINT_MS = 720
 
@@ -136,6 +161,8 @@ internal fun PosterTile(
             .transformations(RoundedCornersTransformation(radius)).allowHardware(true).crossfade(fx.crossfadeMs).build()
     }
     var loaded by remember(poster) { mutableStateOf(false) }
+    // No picture coming: the plain panel with the name, not a shimmer that never ends.
+    var missing by remember(poster) { mutableStateOf(poster == null) }
     Column(Modifier.width(width)) {
         Box(
             Modifier.fillMaxWidth().height(width * 1.5f)
@@ -144,10 +171,13 @@ internal fun PosterTile(
                 .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
                 .clickable(interactionSource = null, indication = null, onClick = onClick),
         ) {
-            if (!loaded) Box(Modifier.fillMaxSize().background(H.surface, CardShape).padding(12.dp), contentAlignment = Alignment.BottomStart) {
+            if (!loaded) Box(
+                Modifier.fillMaxSize().then(if (missing) Modifier.background(H.surface, CardShape) else Modifier.shimmer()).padding(12.dp),
+                contentAlignment = Alignment.BottomStart,
+            ) {
                 Text(name, style = H.label.copy(color = H.dim, fontSize = 14.sp_()), maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
-            if (poster != null) AsyncImage(request, name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onSuccess = { loaded = true })
+            if (poster != null) AsyncImage(request, name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onSuccess = { loaded = true }, onError = { missing = true })
             if (progress > 0f) ProgressLine(progress, Modifier.align(Alignment.BottomStart).padding(10.dp))
             Sheen(focused)
         }
@@ -181,16 +211,17 @@ internal fun LandscapeTile(
             .transformations(RoundedCornersTransformation(radius)).allowHardware(true).crossfade(fx.crossfadeMs).build()
     }
     var logoFailed by remember(logo) { mutableStateOf(logo == null) }
+    var pictureIn by remember(picture) { mutableStateOf(false) }
     Column(Modifier.width(width)) {
         Box(
             Modifier.fillMaxWidth().height(width * 9f / 16f)
                 .then(modifier)
                 .cardLift(focused)
-                .background(H.surface, CardShape)
+                .then(if (!pictureIn) Modifier.shimmer() else Modifier.background(H.surface, CardShape))
                 .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
                 .clickable(interactionSource = null, indication = null, onClick = onClick),
         ) {
-            AsyncImage(request, name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            AsyncImage(request, name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onSuccess = { pictureIn = true }, onError = { pictureIn = true })
             // The foot darkens under the logo so it reads on any picture; a small area, cheap on every tier.
             Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().fillMaxHeight(0.55f).background(Brush.verticalGradient(0f to Color.Transparent, 1f to Color(0xB3000000)), RoundedCornerShape(bottomStart = CardRadius, bottomEnd = CardRadius)))
             if (!logoFailed) {
