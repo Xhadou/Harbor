@@ -13,6 +13,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -264,7 +265,13 @@ private fun subtitlesIn(list: JsonElement?, addon: String): List<AddonSubtitle> 
         )
     }
 
-class Addon(val base: String, val name: String, private val resources: List<Resource>) {
+/**
+ * One of an addon's catalogs. `browsable`: it opens with no extra it insists on (a search or a
+ * list of ids), so it can be a row. `genres`: the genre filter it takes, if any.
+ */
+class Catalog(val type: String, val id: String, val name: String, val genres: List<String>, val browsable: Boolean)
+
+class Addon(val base: String, val name: String, private val resources: List<Resource>, val catalogs: List<Catalog> = emptyList()) {
     class Resource(val name: String, val types: List<String>?, val prefixes: List<String>?)
 
     fun serves(resource: String, type: String, id: String): Boolean = resources.any { r ->
@@ -504,9 +511,33 @@ object Stremio {
                         )
                     }
                 }
-                Addon(url.removeSuffix("/manifest.json"), m["name"]?.jsonPrimitive?.contentOrNull ?: "Addon", resources)
+                val catalogs = m["catalogs"]?.jsonArray.orEmpty().mapNotNull { c ->
+                    runCatching {
+                        val co = c.jsonObject
+                        val extra = co["extra"]?.jsonArray.orEmpty().map { it.jsonObject }
+                        val required = extra.filter { it["isRequired"]?.jsonPrimitive?.booleanOrNull == true }.map { it["name"]?.jsonPrimitive?.contentOrNull } +
+                            co["extraRequired"]?.jsonArray.orEmpty().map { it.jsonPrimitive.contentOrNull }
+                        val genre = extra.firstOrNull { it["name"]?.jsonPrimitive?.contentOrNull == "genre" }
+                        Catalog(
+                            type = co["type"]!!.jsonPrimitive.content, id = co["id"]!!.jsonPrimitive.content,
+                            name = co["name"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                            genres = genre?.get("options")?.jsonArray.orEmpty().mapNotNull { it.jsonPrimitive.contentOrNull },
+                            browsable = required.isEmpty(),
+                        )
+                    }.getOrNull()
+                }
+                Addon(url.removeSuffix("/manifest.json"), m["name"]?.jsonPrimitive?.contentOrNull ?: "Addon", resources, catalogs)
             }.getOrNull()
         }
+    }
+
+    /** A catalog's path with its extras, as addons expect them ("top/genre=Sci-Fi&skip=50"). */
+    fun catalogPath(id: String, genre: String? = null, skip: Int = 0): String {
+        val extras = listOfNotNull(
+            genre?.let { "genre=" + java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20") },
+            skip.takeIf { it > 0 }?.let { "skip=$it" },
+        )
+        return if (extras.isEmpty()) id else "$id/" + extras.joinToString("&")
     }
 
     suspend fun catalog(base: String, type: String, id: String): List<Meta> =

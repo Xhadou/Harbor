@@ -45,6 +45,15 @@ enum class Place(val label: String) { Search("Search"), Home("Home"), Movies("Mo
 /** Cinemeta's genres worth a row on Movies and Shows, in the order they are shown. */
 internal val PLACE_GENRES = listOf("Action", "Comedy", "Drama", "Thriller", "Sci-Fi", "Animation", "Crime", "Documentary")
 
+/** Cinemeta's genres, for when its manifest isn't among the profile's addons. */
+private val CINEMETA_GENRES = mapOf(
+    "movie" to listOf("Action", "Adventure", "Animation", "Biography", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "History", "Horror", "Mystery", "Romance", "Sci-Fi", "Sport", "Thriller", "War", "Western"),
+    "series" to listOf("Action", "Adventure", "Animation", "Biography", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "History", "Horror", "Mystery", "Romance", "Sci-Fi", "Sport", "Thriller", "War", "Western", "Reality-TV", "Talk-Show", "Game-Show"),
+)
+
+/** Addon catalogs shown as rows on Movies and Shows, at most. */
+private const val MAX_ADDON_ROWS = 8
+
 /** Sources the player tries by itself after the first fails, before it gives up. */
 private const val MAX_FALLBACKS = 3
 
@@ -130,22 +139,87 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Opens a rail place; Movies and Shows fetch their rows once. */
     fun go(p: Place) {
         place = p
-        val type = when (p) { Place.Movies -> "movie"; Place.Shows -> "series"; else -> return }
+        val type = typeOf(p) ?: return
         if (placeRows.containsKey(p)) return
         placeRows = placeRows + (p to emptyList())
+        val owner = active
         viewModelScope.launch {
-            val catalogs = listOf("Popular" to "top", "Top rated" to "imdbRating") + PLACE_GENRES.map { it to "top/genre=$it" }
+            val cinemeta = listOf("Popular" to "top", "Top rated" to "imdbRating").map { (t, id) -> Triple(t, Stremio.CINEMETA, id) }
+            val genres = PLACE_GENRES.map { Triple(it, Stremio.CINEMETA, Stremio.catalogPath("top", it)) }
+            val catalogs = cinemeta + addonCatalogs(type) + genres
             // Every row at once; each lands as it arrives, in the page's order.
-            val loaded = catalogs.map { (title, id) ->
-                async(Dispatchers.Default) { Row(title, runCatching { Stremio.catalog(Stremio.CINEMETA, type, id) }.getOrDefault(emptyList())) }
+            val loaded = catalogs.map { (title, base, id) ->
+                async(Dispatchers.Default) { Row(title, runCatching { Stremio.catalog(base, type, id) }.getOrDefault(emptyList())) }
             }
             val done = arrayOfNulls<Row>(loaded.size)
             loaded.forEachIndexed { i, d ->
                 done[i] = d.await()
-                placeRows = placeRows + (p to done.filterNotNull().filter { it.items.isNotEmpty() })
+                if (active != owner) return@launch
+                placeRows = placeRows + (p to done.filterNotNull().filter { it.items.isNotEmpty() }.distinctBy { it.title })
             }
         }
     }
+
+    private fun typeOf(p: Place) = when (p) { Place.Movies -> "movie"; Place.Shows -> "series"; else -> null }
+
+    /**
+     * The profile's addons' own catalogs of this type, as rows: what each addon chose to list
+     * (trending, new, a provider's titles). Cinemeta's are the page's own rows already; ones
+     * that need a search or a list of ids can't be a row. Named after their addon when two share
+     * a name.
+     */
+    private fun addonCatalogs(type: String): List<Triple<String, String, String>> {
+        val found = addons.filter { it.base != Stremio.CINEMETA && !it.base.contains("cinemeta") }.flatMap { a ->
+            a.catalogs.filter { it.type == type && it.browsable }.map { a to it }
+        }.take(MAX_ADDON_ROWS)
+        val clash = found.groupBy { it.second.name.lowercase() }.filterValues { it.size > 1 }.keys
+        return found.map { (a, c) ->
+            val title = c.name.ifBlank { a.name }.let { if (it.lowercase() in clash || it.isBlank()) "$it · ${a.name}" else it }
+            Triple(title, a.base, c.id)
+        }
+    }
+
+    /** The genres Movies and Shows filter by: Cinemeta's own list for the type, else the usual few. */
+    fun genresFor(p: Place): List<String> {
+        val type = typeOf(p) ?: return emptyList()
+        val cinemeta = addons.firstOrNull { it.base == Stremio.CINEMETA }?.catalogs?.firstOrNull { it.type == type && it.id == "top" }
+        return cinemeta?.genres?.takeIf { it.isNotEmpty() } ?: CINEMETA_GENRES[type].orEmpty()
+    }
+
+    /** Per place, the genre picked on the page's filter row; none for all of it. */
+    var pickedGenre by mutableStateOf<Map<Place, String>>(emptyMap())
+        private set
+    /** A picked genre's titles so far, by "place/genre", and whether its catalog has run out. */
+    var genreTitles by mutableStateOf<Map<String, List<Meta>>>(emptyMap())
+        private set
+    private val genreEnded = mutableSetOf<String>()
+    private val genreLoading = mutableSetOf<String>()
+
+    fun pickGenre(p: Place, genre: String?) {
+        pickedGenre = if (genre == null) pickedGenre - p else pickedGenre + (p to genre)
+        // Back to the top of the page: the old place in a list it no longer shows means nothing.
+        scrollOf.remove(p)
+        if (genre != null && genreTitles["${p.name}/$genre"] == null) moreOfGenre(p)
+    }
+
+    /** The next page of the picked genre, as the grid nears its end. */
+    fun moreOfGenre(p: Place) {
+        val type = typeOf(p) ?: return
+        val genre = pickedGenre[p] ?: return
+        val key = "${p.name}/$genre"
+        if (key in genreEnded || !genreLoading.add(key)) return
+        val have = genreTitles[key].orEmpty()
+        viewModelScope.launch {
+            val page = withContext(Dispatchers.Default) {
+                runCatching { Stremio.catalog(Stremio.CINEMETA, type, Stremio.catalogPath("top", genre, have.size)) }.getOrNull()
+            }
+            genreLoading.remove(key)
+            if (page == null) { if (have.isEmpty()) genreTitles = genreTitles + (key to emptyList()); return@launch }
+            if (page.isEmpty()) genreEnded += key
+            genreTitles = genreTitles + (key to (have + page).distinctBy { it.id })
+        }
+    }
+
     private var addons: List<Addon> = emptyList()
     private var library: List<LibItem> = emptyList()
 
@@ -263,6 +337,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         place = Place.Home
         returnTo.clear()
         scrollOf.clear()
+        // Movies and Shows carry the profile's addons' rows: fetched again for this one.
+        placeRows = emptyMap()
+        pickedGenre = emptyMap()
         search.reset()
         stack.clear()
         stack.add(if (activeKey == null) Screen.Login else Screen.Home)

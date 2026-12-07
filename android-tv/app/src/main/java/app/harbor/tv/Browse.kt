@@ -248,6 +248,15 @@ private fun NewEpisodesSection(model: AppModel, spot: Spot, first: FocusRequeste
     }
 }
 
+private const val FILTER = "filter"
+private const val ALL = "All"
+
+/**
+ * Movies and Shows: a row of genres over the page, as Prime Video and Fire TV put filters at
+ * the top. "All" is the page's rows, the addons' catalogs among them; a genre shows its titles
+ * in a grid that loads more on the way down.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun ShelfPage(model: AppModel, place: Place, rows: List<Row>, first: FocusRequester) {
     val width = cardWidth()
@@ -255,12 +264,63 @@ private fun ShelfPage(model: AppModel, place: Place, rows: List<Row>, first: Foc
         Text("Loading ${place.label.lowercase()}…", style = H.body, modifier = Modifier.padding(start = PageEdge, top = Gutter))
         return
     }
-    val slides = remember(rows) { heroSlides(rows.first().items) }
-    val spot = Spot(model, place, keysOf(slides.isNotEmpty(), emptyList(), rows), LocalSpotRequesters.current)
+    val genre = model.pickedGenre[place]
+    val genres = remember(place, model.genresFor(place)) { listOf(ALL) + model.genresFor(place) }
+    val picked = genre?.let { model.genreTitles["${place.name}/$it"] }
+    val slides = remember(rows, picked) { heroSlides((picked ?: rows.first().items)) }
+    val perLine = gridColumns(width)
+    val lines = remember(picked, perLine) { picked.orEmpty().chunked(perLine) }
+    val gridRow = genre ?: ""
+    val keys = listOfNotNull(HERO.takeIf { slides.isNotEmpty() }) + genres.map { "$FILTER/$it" } +
+        if (genre == null) rows.flatMap { r -> r.items.map { "${r.title}/${it.id}" } } else picked.orEmpty().map { "$gridRow/${it.id}" }
+    val spot = Spot(model, place, keys, LocalSpotRequesters.current)
+    // A page shown again keeps its filter row where it was.
+    val chipStart = genres.indexOf(genre ?: ALL).coerceAtLeast(0)
     LazyColumn(Modifier.fillMaxSize(), state = rememberPageList(model, place), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(bottom = 40.dp)) {
+        item(key = "filters") {
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides RowScroll) {
+                LazyRow(
+                    state = rememberLazyListState((chipStart - 2).coerceAtLeast(0)),
+                    contentPadding = PaddingValues(start = PageEdge, end = Gutter, top = 24.dp, bottom = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    items(genres, key = { it }) { g ->
+                        val key = "$FILTER/$g"
+                        FilterChip(g, chosen = g == (genre ?: ALL), modifier = spot.modifier(key, first).onFocusChanged { if (it.isFocused) spot.left(key) }) {
+                            model.pickGenre(place, g.takeIf { it != ALL })
+                        }
+                    }
+                }
+            }
+        }
         hero(model, slides, spot, first)
-        metaRows(model, rows, spot, first, width)
+        when {
+            genre == null -> metaRows(model, rows, spot, first, width)
+            picked == null -> item(key = "loading") { Text("Loading $genre…", style = H.body, modifier = Modifier.padding(start = PageEdge)) }
+            picked.isEmpty() -> item(key = "none") { Text("Nothing in $genre right now.", style = H.body, modifier = Modifier.padding(start = PageEdge)) }
+            else -> items(lines.size, key = { "line$genre/$it" }) { i ->
+                androidx.compose.foundation.layout.Row(Modifier.padding(start = PageEdge, end = Gutter, top = if (i == 0) 8.dp else 0.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    lines[i].forEach { m ->
+                        val key = "$gridRow/${m.id}"
+                        PosterCard(m.name, m.poster, 0f, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, {
+                            spot.left(key)
+                            // Two lines from the end, the next page is asked for.
+                            if (i >= lines.size - 2) model.moreOfGenre(place)
+                        }) {
+                            model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
+                        }
+                    }
+                }
+            }
+        }
     }
+}
+
+/** How many posters fit across a grid line beside the rail. */
+@Composable
+private fun gridColumns(width: androidx.compose.ui.unit.Dp): Int {
+    val room = LocalConfiguration.current.screenWidthDp - PageEdge.value - Gutter.value
+    return ((room + 16f) / (width.value + 16f)).toInt().coerceAtLeast(1)
 }
 
 private fun LazyListScope.metaRows(model: AppModel, rows: List<Row>, spot: Spot, first: FocusRequester, width: androidx.compose.ui.unit.Dp) {
