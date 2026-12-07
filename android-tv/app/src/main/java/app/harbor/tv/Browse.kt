@@ -41,6 +41,9 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -520,8 +523,9 @@ private fun LibraryPage(model: AppModel, first: FocusRequester) {
 private fun SettingsPage(model: AppModel, first: FocusRequester) = androidx.compose.runtime.CompositionLocalProvider(LocalSettingsReturn provides model.returnTo) {
     StageOf(null)
     // Scrolls: with every sign-in listed, the rows run past a 540 dp screen.
-    Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(start = PageEdge, end = Gutter, bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        PageTitle(Place.Settings.label)
+    Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(start = PageEdge - 20.dp, end = Gutter, bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Box(Modifier.padding(start = 20.dp)) { PageTitle(Place.Settings.label) }
+        SettingGroup("Account")
         model.active?.let { p ->
             SettingRow("Profile", p.name, "Switch profile", Modifier.focusRequester(first)) { model.switchProfile() }
         }
@@ -548,6 +552,7 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) = androidx.comp
                 confirm("share", "Use $mainName's"), Modifier, key = "stremio-share",
             ) { twice("share") { model.usePrimaryStremio() } }
         }
+        SettingGroup("Playback")
         val context = androidx.compose.ui.platform.LocalContext.current
         val macAuto = model.macAutoPlay()
         val following = model.tvSettings.autoPlay(model.active?.syncId ?: "device") == null
@@ -555,6 +560,8 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) = androidx.comp
             "Next episode", "Starts by itself when an episode ends" + if (following && macAuto != null) ", as on your Mac" else "",
             if (model.autoPlayNext()) "On" else "Off", Modifier,
         ) { model.setAutoPlayNext(!model.autoPlayNext()) }
+        SettingRow("Subtitle size", "For every video on this TV", model.tvSettings.subSize.label, Modifier) { model.tvSettings.nextSubSize() }
+        SettingGroup("Connections")
         val primaryName = model.otherThanPrimary()
         Tracker.entries.forEach { t ->
             val s = model.trackerSession(t)
@@ -572,7 +579,7 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) = androidx.comp
                 SettingRow("", "Or use $primaryName's ${t.label}", "Use $primaryName's", Modifier, key = "${t.label}-primary") { model.setSigninSource(t.key, "primary") }
             }
         }
-        SettingRow("Subtitle size", "For every video on this TV", model.tvSettings.subSize.label, Modifier) { model.tvSettings.nextSubSize() }
+        SettingGroup("This TV")
         val chosen = Device.chosen
         SettingRow(
             "Look", if (chosen == null) "Auto picks ${tierName(Device.auto)} for this TV" else "Lighter looks move more smoothly on older TVs",
@@ -581,13 +588,18 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) = androidx.comp
             // Auto, then each look from the lightest.
             Device.choose(context, if (chosen == null) Tier.LITE else Tier.entries.getOrNull(chosen.ordinal + 1))
         }
-        Spacer(Modifier.height(10.dp))
-        Text("Harbor TV ${model.version}", style = H.body)
+        Spacer(Modifier.height(18.dp))
+        Text("Harbor TV ${model.version}", style = H.caption.copy(color = H.faint), modifier = Modifier.padding(start = 20.dp))
     }
 }
 
 private fun tierName(t: Tier) = t.name.lowercase().replaceFirstChar { it.uppercase() }
 
+/**
+ * A setting, as tvOS lists them: the whole row is the control. Its name and a line about it on
+ * the left, its value (or what pressing does) on the right; focus fills the row white and lifts
+ * it. A row without an action is only read, and focus passes it by.
+ */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun SettingRow(title: String, detail: String, action: String?, modifier: Modifier, key: String = title, onClick: () -> Unit) {
@@ -595,15 +607,39 @@ private fun SettingRow(title: String, detail: String, action: String?, modifier:
     // lands on the row left, as cards do on the other pages.
     val requesters = LocalSpotRequesters.current
     val returns = LocalSettingsReturn.current
-    val spot = Modifier.focusRequester(requesters.getOrPut(key) { FocusRequester() })
-        .onFocusChanged { if (it.isFocused) returns[Place.Settings] = key }
-    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(0.7f), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+    val fx = LocalFx.current
+    var focused by remember { mutableStateOf(false) }
+    val lift by androidx.compose.animation.core.animateFloatAsState(if (focused) 1.02f else 1f, androidx.compose.animation.core.tween(fx.liftMs), label = "settingLift")
+    val fill by androidx.compose.animation.animateColorAsState(if (focused) H.light else androidx.compose.ui.graphics.Color.Transparent, androidx.compose.animation.core.tween(fx.liftMs), label = "settingFill")
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+    val focusable = action != null
+    androidx.compose.foundation.layout.Row(
+        Modifier.fillMaxWidth(0.72f)
+            .then(if (focusable) modifier.focusRequester(requesters.getOrPut(key) { FocusRequester() })
+                .onFocusChanged { focused = it.isFocused; if (it.isFocused) returns[Place.Settings] = key }
+                .graphicsLayer { scaleX = lift; scaleY = lift }
+                .background(fill, shape)
+                .clickable(interactionSource = null, indication = null, onClick = onClick) else Modifier)
+            .padding(horizontal = 20.dp, vertical = 13.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+    ) {
+        val ink = if (focused) H.onLight else H.text
         Column(Modifier.weight(1f)) {
-            Text(title, style = H.label.copy(fontSize = 18.sp_()))
-            Text(detail, style = H.body)
+            if (title.isNotEmpty()) Text(title, style = H.label.copy(color = ink, fontSize = 17.sp_()))
+            Text(detail, style = H.body.copy(color = if (focused) H.onLight.copy(alpha = 0.66f) else H.dim))
         }
-        if (action != null) FocusButton(action, modifier.then(spot), onClick)
+        if (action != null) {
+            androidx.compose.foundation.layout.Spacer(Modifier.width(24.dp))
+            Text(action, style = H.label.copy(color = if (focused) H.onLight else H.dim, fontSize = 16.sp_()), maxLines = 1)
+        }
     }
+}
+
+/** A heading over a group of settings. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun SettingGroup(title: String) {
+    Text(title, style = H.caption.copy(color = H.faint, fontSize = 14.sp_(), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), modifier = Modifier.padding(start = 20.dp, top = 22.dp, bottom = 2.dp))
 }
 
 private val LocalSettingsReturn = androidx.compose.runtime.staticCompositionLocalOf { mutableMapOf<Place, String>() }
