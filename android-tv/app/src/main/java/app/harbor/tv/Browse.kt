@@ -264,7 +264,7 @@ private fun FeaturePage(
     val onSpot: (Spotlight) -> Unit = remember { { s -> heroMode = false; spotlight = s; spotlights[place] = s } }
     val hero = heroMode && slides.isNotEmpty()
     // Each slide's place in its catalog, for the small capitals over its logo.
-    val ranks = remember(slides, rankRows) { slides.associate { m -> m.id to rankRows.firstNotNullOfOrNull { r -> r.items.indexOfFirst { it.id == m.id }.takeIf { it >= 0 }?.let { "No. ${it + 1} · ${r.title}" } } } }
+    val ranks = remember(slides, rankRows) { slides.associate { m -> m.id to rankRows.sortedByDescending { it.title.startsWith("Popular", true) }.firstNotNullOfOrNull { r -> r.items.indexOfFirst { it.id == m.id }.takeIf { it >= 0 }?.let { rankLabel(r.title, it) } } } }
     StageOf(
         image = if (hero) slide?.let { it.background ?: backdropOf(it.id) } else spotlight?.picture,
         trailer = if (hero) slide else spotlight?.trailer,
@@ -486,13 +486,17 @@ private fun gridColumns(width: androidx.compose.ui.unit.Dp): Int {
     return ((room + CardGap.value) / (width.value + CardGap.value)).toInt().coerceAtLeast(1)
 }
 
+/** "No. 3 · Popular movies" where a row is ranked; elsewhere only the row's name. */
+private fun rankLabel(row: String, i: Int): String =
+    if (Regex("(?i)^(popular|top|trending|featured)").containsMatchIn(row)) "No. ${i + 1} · $row" else row
+
 private fun LazyListScope.metaRows(model: AppModel, rows: List<Row>, spot: Spot, first: FocusRequester, width: androidx.compose.ui.unit.Dp, onSpot: (Spotlight) -> Unit) {
     items(rows, key = { it.title }) { row ->
         Box(Modifier.fadeAbove()) {
             Section(row.title, startIndex = spot.indexIn(row.title, row.items.map { it.id })) {
                 itemsIndexed(row.items, key = { _, m -> m.id }) { i, m ->
                     val key = "${row.title}/${m.id}"
-                    PreviewCard(m, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, label = false, onFocus = { spot.left(key); onSpot(m.spotlight().copy(eyebrow = "No. ${i + 1} · ${row.title}")) }) {
+                    PreviewCard(m, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, label = false, onFocus = { spot.left(key); onSpot(m.spotlight().copy(eyebrow = rankLabel(row.title, i))) }) {
                         model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
                     }
                 }
