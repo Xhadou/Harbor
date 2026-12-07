@@ -200,8 +200,19 @@ Follows the Mac's player (`views/player.tsx`, `components/player/`), shaped for 
 - An addon subtitle is added by re-preparing the video at the same spot (Media3 can't add one to
   a playing item); another source of the same video starts with it. No subtitle delay: Media3 has
   no setting for it.
-- Not yet: the Mac never sends its `settings` section unless a setting changes after the Harbor
-  sign-in, so on this account no device has it yet and the TV uses its own language.
+- The Mac used to send its `settings` section only after a setting changed, so no device had it.
+  Since 13d757d1f a Mac sends any section the server has never held on its next pull; until a Mac
+  build with that runs, the TV uses its own language.
+- Skip intro, recap and credits (the Mac's `skip-intro`): AniSkip for Kitsu anime, then SkipDB,
+  TheIntroDB (with the profile's sealed key if it has one) and IntroDB.app by IMDb id, merged in
+  that order and filtered as the Mac does (2 s to 6 min, credits only in the second half, ending
+  750 ms early). The chapter, ad and fingerprint sources need the file or the Mac's own data, so
+  the TV leaves them out. A pill at the bottom right reads "Skip intro", "Skip recap" or "Skip
+  credits", or "Next episode" for credits when there is one; it sits above the seek bar while the
+  chrome shows and takes focus while it is hidden, so OK skips. Back dismisses it. The profile's
+  `autoSkipIntro`, `autoSkipRecap`, `autoSkipOutro`, `showSkipButton` and `skipButtonHideSec`
+  come from its Mac; an automatic skip says so for a moment. Checked on Black Clover S2 E08:
+  intro 0:35 to 1:59, credits from 22:20.
 - Subtitles rise above the chrome while it shows, so the buttons never cover them.
 - Lite on the emulator, Black Clover: the panel costs what the chrome alone does (17 ms median,
   22 ms at the 99th percentile, the emulator's GPU setting both). English subtitles picked on
