@@ -294,14 +294,15 @@ internal fun WideCard(item: LibItem, width: androidx.compose.ui.unit.Dp, modifie
     )
 }
 
-/** A new episode: its own still where it has one, the show's logo on it, "New" in the corner. */
+/** An episode: its own still where it has one, the show's logo on it, `badge` ("New", a day) in the corner. */
 @Composable
-internal fun NewEpisodeCard(ep: NewEpisode, width: androidx.compose.ui.unit.Dp, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
+internal fun NewEpisodeCard(ep: NewEpisode, width: androidx.compose.ui.unit.Dp, modifier: Modifier, onFocus: () -> Unit, badge: String = "New", still: Boolean = true, onClick: () -> Unit) {
     val tt = imdbOf(ep.seriesId)
     WideTile(
-        picture = ep.still ?: tt?.let { "https://images.metahub.space/background/medium/$it/img" } ?: ep.poster,
+        // An episode not out yet has a still listed that isn't there: the show's backdrop instead.
+        picture = ep.still?.takeIf { still } ?: tt?.let { "https://images.metahub.space/background/medium/$it/img" } ?: ep.poster,
         logo = tt?.let { "https://images.metahub.space/logo/medium/$it/img" },
-        name = ep.seriesName, label = "S${ep.season} · E${ep.episode}  ${ep.title}", progress = 0f, badge = "New",
+        name = ep.seriesName, label = "S${ep.season} · E${ep.episode}  ${ep.title}", progress = 0f, badge = badge,
         width = width, modifier = modifier, onFocus = onFocus, onClick = onClick,
     )
 }

@@ -332,6 +332,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         continueWatching = emptyList()
         newEpisodes = emptyList()
         newEpisodesFound = emptyList()
+        comingSoon = emptyList()
         rows = emptyList()
         saved = emptyList()
         place = Place.Home
@@ -419,6 +420,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         continueWatching = emptyList()
         newEpisodes = emptyList()
         newEpisodesFound = emptyList()
+        comingSoon = emptyList()
         rows = emptyList()
         saved = emptyList()
         place = Place.Home
@@ -918,6 +920,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         private set
     private var newEpisodesFound by mutableStateOf<List<NewEpisode>>(emptyList())
 
+    /** Each watched or saved show's next episode due in the coming month, soonest first. */
+    var comingSoon by mutableStateOf<List<NewEpisode>>(emptyList())
+        private set
+
     /** How many new episodes a Continue Watching show has, for the count on its card. */
     fun newCount(id: String): Int = newEpisodesFound.count { it.seriesId == id }
 
@@ -943,6 +949,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val gone = newEpisodeFinder.dismissed(owner)
         newEpisodes = found.filter { it.key !in gone }
         android.util.Log.i("HarborTV", "new episodes ${newEpisodes.size} of ${found.size}")
+        // The library's shows join Continue Watching's for what's coming.
+        val savedShows = saved.filter { it.type == "series" }.map { LibItem(_id = it.id, name = it.name, type = it.type, poster = it.poster) }
+        val soon = runCatching { newEpisodeFinder.upcoming(shows + savedShows, System.currentTimeMillis()) }.getOrDefault(emptyList())
+        if (active?.syncId != owner) return
+        comingSoon = soon
+        android.util.Log.i("HarborTV", "coming soon ${soon.size}")
     }
 
     /** Takes an episode off the New episodes row for this profile. */
