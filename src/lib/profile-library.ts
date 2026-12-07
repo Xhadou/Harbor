@@ -127,6 +127,16 @@ export function recordLibraryOwnership(
       replaceLibOwners(primary, pinned);
     }
   }
+  // A title the cloud didn't hold is this profile's alone. Without a record saying the
+  // primary doesn't have it, removing it again would leave it untagged, so the primary's.
+  if (on && !alreadyInCloud && primary && primary !== scope.profileId) {
+    const primaryMap = readLibOwners(primary);
+    if (!entryFor(primaryMap, list)) {
+      const absent: LibOwnerMap = { ...primaryMap };
+      for (const id of list) absent[id] = { on: false, t: t - 1 };
+      replaceLibOwners(primary, absent);
+    }
+  }
   const next: LibOwnerMap = { ...readLibOwners(scope.profileId) };
   for (const id of list) next[id] = { on, t };
   // The sealed library section reseals from the change notice replaceLibOwners sends.

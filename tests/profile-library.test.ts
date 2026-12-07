@@ -102,7 +102,7 @@ test("a title one profile adds shows only for that profile", () => {
   const h = household({ active: "kid" });
   h.lib.recordLibraryOwnership(["tt2"], true);
   assert.equal(h.lib.ownsLibraryItem(["tt2"]), true);
-  assert.equal(h.notices.count, 1);
+  assert.equal(h.notices.count, 2, "the primary's absence and the kid's own record");
   h.become("mum");
   assert.equal(h.lib.ownsLibraryItem(["tt2"]), false);
   h.become("dad");
@@ -129,6 +129,18 @@ test("removing a shared title hides it here and leaves the cloud copy to the oth
   h.become("mum");
   h.lib.recordLibraryOwnership(["tt4"], false);
   assert.equal(h.lib.libraryHeldByOthers(["tt4"]), false, "nobody has it: the cloud copy can go");
+});
+
+test("a title one profile adds and removes again doesn't fall to the primary", () => {
+  const h = household({ active: "kid" });
+  h.lib.recordLibraryOwnership(["tt5"], true);
+  h.lib.recordLibraryOwnership(["tt5"], false);
+  assert.equal(h.lib.libraryHeldByOthers(["tt5"]), false, "the cloud copy can go");
+  h.become("mum");
+  assert.equal(h.lib.ownsLibraryItem(["tt5"]), false);
+  // The primary adding it later still makes it theirs.
+  h.lib.recordLibraryOwnership(["tt5"], true);
+  assert.equal(h.lib.ownsLibraryItem(["tt5"]), true);
 });
 
 test("any alias of a title matches its record", () => {
