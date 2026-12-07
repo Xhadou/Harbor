@@ -28,12 +28,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -140,6 +143,7 @@ class SearchState(private val prefs: SharedPreferences, private val scope: Corou
 
 private val LETTERS = listOf("abcdef", "ghijkl", "mnopqr", "stuvwx", "yz1234", "567890")
 private val KeySize = 46.dp
+private val ResultInset = 14.dp
 private const val KEY_FIRST = "key/a"
 
 /**
@@ -150,7 +154,10 @@ private const val KEY_FIRST = "key/a"
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 internal fun SearchPage(model: AppModel, first: FocusRequester) {
-    StageOf(null)
+    // The result in focus shows faintly behind the page, as the Library's do.
+    var behind by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(model.search.query.isBlank()) { if (model.search.query.isBlank()) behind = null }
+    StageOf(behind, dim = 0.7f)
     val s = model.search
     val context = LocalContext.current
     val voice = remember {
@@ -199,13 +206,14 @@ internal fun SearchPage(model: AppModel, first: FocusRequester) {
             Spacer(Modifier.height(6.dp))
             KeyCap("Clear", null, KeySize * 6 + 30.dp, Modifier) { s.set("") }
         }
-        Spacer(Modifier.width(40.dp))
+        // The results' rows keep a margin of their own, so a lifted first card is never cut.
+        Spacer(Modifier.width(40.dp - ResultInset))
         Box(Modifier.weight(1f).fillMaxHeight()) {
             val showing: Any = s.results ?: if (s.loading) "loading" else "start"
             FadeThrough(showing, Modifier.fillMaxSize()) { now ->
                 when (now) {
-                    "start" -> StartPane(model, s)
-                    "loading" -> Text("Searching…", style = H.body.copy(color = H.dim), modifier = Modifier.padding(top = 4.dp).arrive("loading", 1))
+                    "start" -> Box(Modifier.padding(start = ResultInset)) { StartPane(model, s) { behind = it } }
+                    "loading" -> Text("Searching…", style = H.body.copy(color = H.dim), modifier = Modifier.padding(start = ResultInset, top = 4.dp).arrive("loading", 1))
                     else -> {
                         @Suppress("UNCHECKED_CAST")
                         val rows = now as List<Row>
@@ -213,16 +221,16 @@ internal fun SearchPage(model: AppModel, first: FocusRequester) {
                             EmptyNote(Icons.Outlined.Search, "Nothing found", "No film or series matches “${s.query.trim()}”. Try fewer letters.", Modifier.padding(top = 60.dp))
                         } else {
                             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
-                                items(rows, key = { it.title }) { row ->
-                                    Section(row.title, edge = 0.dp, startIndex = spot.indexIn(row.title, row.items.map { it.id })) {
+                                itemsIndexed(rows, key = { _, r -> r.title }) { ri, row ->
+                                    Box(Modifier.arrive(rows, ri)) { Section(row.title, edge = ResultInset, startIndex = spot.indexIn(row.title, row.items.map { it.id })) {
                                         items(row.items, key = { it.id }) { m ->
                                             val key = "${row.title}/${m.id}"
-                                            PreviewCard(m, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, onFocus = { spot.left(key) }) {
+                                            PreviewCard(m, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, onFocus = { spot.left(key); behind = m.background ?: backdropOf(m.id) }) {
                                                 s.keep()
                                                 model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
                                             }
                                         }
-                                    }
+                                    } }
                                 }
                             }
                         }
@@ -233,25 +241,33 @@ internal fun SearchPage(model: AppModel, first: FocusRequester) {
     }
 }
 
-/** The query as typed, with a caret, over a rule; a hint while it is empty. */
+/** The query as typed, with a blinking caret after it, over a rule that lights while typing; a hint while it is empty. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun QueryLine(query: String) {
+    val blink by androidx.compose.animation.core.rememberInfiniteTransition(label = "caret").animateFloat(
+        1f, 0f, androidx.compose.animation.core.infiniteRepeatable(tween(530, easing = androidx.compose.animation.core.FastOutLinearInEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "caretA",
+    )
+    val lit by animateFloatAsState(if (query.isEmpty()) 0f else 1f, tween(LocalFx.current.liftMs + 100), label = "rule")
     Column {
-        Text(
-            if (query.isEmpty()) "Search films and series" else "$query|",
-            style = if (query.isEmpty()) H.body.copy(fontSize = 20.sp_()) else H.label.copy(fontSize = 24.sp_()),
-            maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.height(34.dp),
-        )
-        Box(Modifier.fillMaxWidth().height(2.dp).background(H.surfaceHi))
+        Row(Modifier.height(34.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                query.ifEmpty { "Search films and series" },
+                style = if (query.isEmpty()) H.body.copy(fontSize = 20.sp_(), color = H.dim) else H.label.copy(fontSize = 24.sp_()),
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+            )
+            if (query.isNotEmpty()) Box(Modifier.padding(start = 2.dp).width(2.dp).height(26.dp).graphicsLayer { alpha = blink }.background(H.light))
+        }
+        Box(Modifier.fillMaxWidth().height(2.dp).background(H.surfaceHi)) {
+            Box(Modifier.fillMaxWidth(lit.coerceAtLeast(0.001f)).fillMaxHeight().background(H.light.copy(alpha = 0.8f)))
+        }
     }
 }
 
 /** Before a search: the profile's recent searches, then genres to browse, as on the Mac. */
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun StartPane(model: AppModel, s: SearchState) {
+private fun StartPane(model: AppModel, s: SearchState, onBehind: (String?) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState())) {
         if (s.recent.isNotEmpty()) {
             Text("Recent searches", style = H.label.copy(fontSize = 19.sp_()))
@@ -277,7 +293,7 @@ private fun StartPane(model: AppModel, s: SearchState) {
                 contentPadding = PaddingValues(top = 14.dp, bottom = 24.dp, end = PageEdge),
             ) {
                 items(popular, key = { it.id }) { m ->
-                    PreviewCard(m, 112.dp, Modifier.holdMenu(model) { posterMenu(model, m, it) }, onFocus = {}) {
+                    PreviewCard(m, 112.dp, Modifier.holdMenu(model) { posterMenu(model, m, it) }, onFocus = { onBehind(m.background ?: backdropOf(m.id)) }) {
                         model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
                     }
                 }
