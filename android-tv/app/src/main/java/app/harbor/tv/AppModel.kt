@@ -578,8 +578,22 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** The audio and subtitles chosen in the player, carried to the next source and episode. */
+    /** The addon subtitle in use, kept for another source of the same video. */
     val trackPrefs = TrackPrefs()
+    private val trackMemory = TrackMemory(prefs)
+
+    /** The profile's audio and subtitle languages from its Mac; the primary's for a profile that has none synced. */
+    fun trackDefaults(): TrackDefaults {
+        val own = active?.let { vault.settings(it.syncId) }
+        return TrackDefaults.from(own ?: profiles.firstOrNull { it.isPrimary }?.let { vault.settings(it.syncId) })
+    }
+
+    /** Who choices are kept for: the profile, or this TV's own Stremio sign-in. */
+    private val trackOwner: String get() = active?.syncId ?: "device"
+
+    fun showTracks(show: String): ShowTracks? = trackMemory.get(trackOwner, show)
+
+    fun rememberTracks(show: String, change: (ShowTracks) -> ShowTracks) = trackMemory.put(trackOwner, show, change)
 
     /** Plays another source of what is playing, from where it is (the player's Source list). */
     fun switchSource(from: Screen.Play, s: Stream, atMs: Long) {
