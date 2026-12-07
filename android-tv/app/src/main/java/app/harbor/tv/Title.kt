@@ -83,7 +83,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** The title page's side margin: the Mac's `px-12`. */
-private val TitleEdge = 56.dp
+private val TitleEdge = PageEdge
 
 /**
  * A title's page, as the Mac draws it (views/detail.tsx on macOS): the backdrop across most of
@@ -125,16 +125,29 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
     val lastPlayed = (d.resumeVideo ?: lib?.state?.video_id)?.let { v -> episodes.firstOrNull { it.id == v } }
     val next = lastPlayed ?: episodes.firstOrNull { "${it.season}:${it.episode}" !in model.watchedEpisodes } ?: episodes.firstOrNull()
 
-    Box(Modifier.fillMaxSize().background(H.bg)) {
+    // Scrolled down to the episodes and rows, the picture sinks behind them, step by step.
+    val pageScroll = rememberScrollState()
+    val sinkPx = with(LocalDensity.current) { (LocalConfiguration.current.screenHeightDp * 0.45f).dp.toPx() }
+    val sunk by remember { androidx.compose.runtime.derivedStateOf { ((pageScroll.value / sinkPx).coerceIn(0f, 1f) * 8f).toInt() / 10f } }
+    // The title's picture is the stage's, so it stays put as the page opens over it from a card.
+    StageOf(
+        meta?.background ?: backdropOf(d.id),
+        dim = sunk,
+        trailer = meta?.takeIf { it.trailerStreams.isNotEmpty() || imdbOf(it.id) != null },
+        trailerWaitMs = 1_500L,
+        paused = picking || trailerOpen || below,
+    )
+    Box(Modifier.fillMaxSize()) {
         CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides PageScroll) {
             Column(
                 // A scrolling container is a focus target of its own, which a press could land
                 // on and leave nothing lit: only what is on the page takes focus.
-                Modifier.fillMaxSize().focusProperties { canFocus = false }.verticalScroll(rememberScrollState()),
+                Modifier.fillMaxSize().focusProperties { canFocus = false }.verticalScroll(pageScroll),
             ) {
-                TitleHero(d, meta, paused = picking || trailerOpen || below || Previews.playing) {
+                TitleHero(d, meta) {
                     Pills(meta, watched = meta?.type == "movie" && model.movieWatched, model)
-                    Spacer(Modifier.height(32.dp))
+                    meta?.description?.takeIf { it.isNotBlank() }?.let { Spacer(Modifier.height(16.dp)); Synopsis(it) }
+                    Spacer(Modifier.height(26.dp))
                     if (meta != null) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         // A new episode opened from Home is played from its start, not resumed.
                         val resuming = lastPlayed != null && (d.resumeVideo == null || d.resumeVideo == lib?.state?.video_id)
@@ -161,10 +174,10 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                         }
                     }
                 }
-                Column(Modifier.padding(start = TitleEdge, end = TitleEdge, top = 8.dp)) {
-                    meta?.description?.takeIf { it.isNotBlank() }?.let { Synopsis(it) }
+                // The episodes run to the screen's edges, as every row does; their heading keeps the margin.
+                Column(Modifier.padding(top = 8.dp)) {
                     if (series && meta != null) {
-                        Spacer(Modifier.height(40.dp))
+                        Spacer(Modifier.height(12.dp))
                         Episodes(model, meta, episodes, start = next, lib = lib) { v, from ->
                             opener = from
                             model.loadStreams(meta.type, v.id)
@@ -216,99 +229,24 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
 }
 
 /**
- * The top of the page: 78% of the screen, as the Mac's `78vh`. Until the backdrop arrives the
- * poster stands in as a soft wash of colour (`TitleHeroWash`), so the page never opens onto an
- * empty dark box. Coming back up to the buttons brings the whole of it back into view.
+ * The top of the page: nearly the whole screen, its words low on the left over the stage's
+ * picture, as the Apple TV app's title pages are laid out; the episodes' heading shows under
+ * it. Coming back up to the buttons brings the whole of it back into view.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TitleHero(d: Screen.Detail, meta: Meta?, paused: Boolean, below: @Composable () -> Unit) {
-    val fx = LocalFx.current
-    val context = LocalContext.current
-    val height = (LocalConfiguration.current.screenHeightDp * 0.78f).dp
+private fun TitleHero(d: Screen.Detail, meta: Meta?, below: @Composable () -> Unit) {
+    val height = (LocalConfiguration.current.screenHeightDp * 0.9f).dp
     val whole = remember { BringIntoViewRequester() }
     val scope = rememberCoroutineScope()
-    val backdrop = meta?.background ?: imdbOf(d.id)?.let { "https://images.metahub.space/background/medium/$it/img" }
-    var drawn by remember { mutableStateOf(false) }
-    var washGone by remember { mutableStateOf(false) }
-    LaunchedEffect(drawn) { if (drawn) { delay(fx.crossfadeMs + 120L); washGone = true } }
-
     Box(
         Modifier.fillMaxWidth().height(height).bringIntoViewRequester(whole)
             .onFocusChanged { if (it.hasFocus) scope.launch { whole.bringIntoView() } },
     ) {
-        // A poster a few pixels across, stretched: blurred for free, which Lite's GPU can afford.
-        if (!washGone && d.poster != null) {
-            val wash = remember(d.poster) { ImageRequest.Builder(context).data(d.poster).size(12, 18).allowHardware(true).build() }
-            AsyncImage(wash, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.55f)
-        }
-        if (backdrop != null) {
-            val request = remember(backdrop) { ImageRequest.Builder(context).data(backdrop).allowHardware(true).crossfade(fx.crossfadeMs).build() }
-            AsyncImage(
-                request, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
-                alpha = if (fx.backdropGradients) 1f else 0.5f,
-                onSuccess = { drawn = true },
-            )
-        }
-        var trailerOn by remember { mutableStateOf(false) }
-        if (meta != null) key(meta.id) { TrailerLayer(meta, waitMs = 1_500, paused = paused) { trailerOn = it } }
-        // A trailer's burnt-in captions sit in its lowest third, right behind the pills and buttons,
-        // and read through the backdrop's shade. While one plays, its foot fades fully into the page;
-        // the shade comes and goes with the trailer, so the backdrop keeps the Mac's look.
-        val captionShade by animateFloatAsState(if (trailerOn) 1f else 0f, tween(fx.crossfadeMs * 2), label = "captionShade")
-        if (captionShade > 0f) Box(
-            Modifier.fillMaxSize()
-                .graphicsLayer { alpha = captionShade; compositingStrategy = CompositingStrategy.ModulateAlpha }
-                .background(Brush.verticalGradient(0.48f to Color.Transparent, 0.64f to H.bg.copy(alpha = 0.85f), 0.72f to H.bg)),
-        )
-        if (fx.backdropGradients) {
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent, 0.55f to H.bg.copy(alpha = 0.55f), 1f to H.bg)))
-            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to H.bg.copy(alpha = 0.85f), 0.5f to H.bg.copy(alpha = 0.35f), 1f to Color.Transparent)))
-        }
-        // Lite's GPU can't afford gradients over the whole picture, but its foot still fades into
-        // the page: a band a fifth of the height, not a hard edge under the buttons.
-        else Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(height * 0.2f).background(Brush.verticalGradient(0f to Color.Transparent, 1f to H.bg)))
-        Column(Modifier.align(Alignment.BottomStart).padding(start = TitleEdge, end = TitleEdge, bottom = 40.dp)) {
-            TitlePlate(d.name, meta?.logo ?: imdbOf(d.id)?.let { "https://images.metahub.space/logo/medium/$it/img" })
-            Spacer(Modifier.height(24.dp))
+        Column(Modifier.align(Alignment.BottomStart).padding(start = TitleEdge, end = TitleEdge, bottom = 36.dp)) {
+            LogoOrName(d.name, meta?.logo ?: logoOf(d.id), maxHeight = 128.dp, maxWidth = 460.dp, style = H.display)
+            Spacer(Modifier.height(22.dp))
             below()
-        }
-    }
-}
-
-/**
- * The logo, or the name in large type where there is none (the Mac's `TitlePlate`). The name
- * waits a moment before showing, so a logo that is on its way doesn't flash the name first.
- */
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-private fun TitlePlate(name: String, logo: String?) {
-    val fx = LocalFx.current
-    val context = LocalContext.current
-    var ready by remember(logo) { mutableStateOf(false) }
-    var failed by remember(logo) { mutableStateOf(false) }
-    var settled by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { delay(700); settled = true }
-    val words = (logo == null || failed) && settled
-    val logoAlpha = animateFloatAsState(if (ready && !failed) 1f else 0f, tween(fx.fadeInMs * 2), label = "logo")
-    val nameAlpha = animateFloatAsState(if (words) 1f else 0f, tween(fx.fadeInMs * 2), label = "name")
-    Box(Modifier.heightIn(min = 112.dp).widthIn(max = 640.dp), contentAlignment = Alignment.BottomStart) {
-        if (words || nameAlpha.value > 0f) {
-            Text(
-                name, style = H.title.copy(fontSize = 56.sp_(), lineHeight = 58.sp_(), fontWeight = FontWeight.Medium),
-                maxLines = 2, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.graphicsLayer { alpha = nameAlpha.value; compositingStrategy = CompositingStrategy.ModulateAlpha },
-            )
-        }
-        if (logo != null && !failed) {
-            val request = remember(logo) { ImageRequest.Builder(context).data(logo).size(880, 248).allowHardware(true).build() }
-            AsyncImage(
-                request, name,
-                Modifier.heightIn(max = 112.dp).widthIn(max = 420.dp)
-                    .graphicsLayer { alpha = logoAlpha.value; compositingStrategy = CompositingStrategy.ModulateAlpha },
-                contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
-                onSuccess = { ready = true }, onError = { failed = true },
-            )
         }
     }
 }
@@ -341,7 +279,7 @@ private fun Pills(meta: Meta?, watched: Boolean, model: AppModel) {
 @Composable
 private fun Pill(content: @Composable () -> Unit) {
     Row(
-        Modifier.background(H.bg.copy(alpha = 0.85f), RoundedCornerShape(50)).padding(horizontal = 13.dp, vertical = 5.dp),
+        Modifier.background(Color(0x24FFFFFF), RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) { content() }
 }
@@ -349,7 +287,7 @@ private fun Pill(content: @Composable () -> Unit) {
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun PillText(s: String) {
-    Text(s, style = H.label.copy(color = H.text.copy(alpha = 0.78f), fontSize = 14.sp_(), fontWeight = FontWeight.Medium), maxLines = 1)
+    Text(s, style = H.label.copy(color = H.text.copy(alpha = 0.86f), fontSize = 14.sp_(), fontWeight = FontWeight.Medium), maxLines = 1)
 }
 
 /**
@@ -363,22 +301,23 @@ private fun TitleButton(label: String, icon: ImageVector, primary: Boolean, modi
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
     val scale by animateFloatAsState(if (focused) 1f + (fx.lift - 1f) * 0.6f else 1f, tween(fx.liftMs), label = "titleBtn")
-    val shape = RoundedCornerShape(10.dp)
-    val fill = when {
-        focused -> H.light
-        primary -> Color.White.copy(alpha = 0.9f)
-        else -> Color.White.copy(alpha = 0.16f)
-    }
+    val shape = RoundedCornerShape(12.dp)
+    val fill by androidx.compose.animation.animateColorAsState(
+        when {
+            focused -> H.light
+            primary -> H.light.copy(alpha = 0.88f)
+            else -> H.glass
+        }, tween(fx.liftMs), label = "titleFill",
+    )
     val ink = if (focused || primary) H.onLight else H.text
     Row(
         modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .background(fill, shape)
-            .then(if (!primary && !focused) Modifier.border(0.5.dp, Color.White.copy(alpha = 0.2f), shape) else Modifier)
             .onFocusChanged { focused = it.isFocused}
             .clickable(interactionSource = null, indication = null, onClick = onClick)
             .animateContentSize(tween(fx.liftMs + 40))
-            .padding(start = 18.dp, end = 22.dp, top = 11.dp, bottom = 11.dp),
+            .padding(start = 20.dp, end = 26.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FadeThrough(label to icon) { (l, i) ->
@@ -403,10 +342,10 @@ private fun Synopsis(text: String) {
     var expanded by remember(text) { mutableStateOf(false) }
     var overflows by remember(text) { mutableStateOf(false) }
     Text(
-        text, style = H.body.copy(color = H.text.copy(alpha = 0.72f), fontSize = 17.sp_(), lineHeight = 27.sp_()),
-        maxLines = if (expanded) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
+        text, style = H.body.copy(color = H.text.copy(alpha = 0.8f), fontSize = 16.sp_(), lineHeight = 24.sp_()),
+        maxLines = if (expanded) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis,
         onTextLayout = { if (it.hasVisualOverflow) overflows = true },
-        modifier = Modifier.widthIn(max = 820.dp).animateContentSize(tween(fx.fadeInMs + 120)),
+        modifier = Modifier.widthIn(max = 600.dp).animateContentSize(tween(fx.fadeInMs + 120)),
     )
     if (overflows) {
         Spacer(Modifier.height(10.dp))
@@ -438,13 +377,13 @@ private const val MaxCast = 24
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 private fun TitleRow(title: String, startIndex: Int = -1, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
-    Text(title, style = H.label.copy(fontSize = 24.sp_(), fontWeight = FontWeight.Medium), modifier = Modifier.padding(start = TitleEdge))
+    Text(title, style = H.headline, modifier = Modifier.padding(start = TitleEdge))
     Spacer(Modifier.height(6.dp))
     CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides RowScroll) {
         LazyRow(
             state = rememberLazyListState((startIndex - 1).coerceAtLeast(0)),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(horizontal = TitleEdge, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(CardGap),
+            contentPadding = PaddingValues(horizontal = TitleEdge, vertical = 16.dp),
             // Only the cards take focus, never the row itself.
             modifier = Modifier.fillMaxWidth().focusProperties { canFocus = false },
             content = content,
@@ -464,31 +403,34 @@ private fun CastCard(c: CastMember, onOpen: () -> Unit) {
     val density = LocalDensity.current
     var focused by remember { mutableStateOf(false) }
     val lift by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "cast")
-    val width = 104.dp
-    val widthPx = with(density) { (width.toPx() * fx.imageScale).toInt() }
-    val radius = with(density) { 10.dp.toPx() }
-    Column(Modifier.width(width)) {
+    val size = 96.dp
+    val px = with(density) { (size.toPx() * fx.imageScale * fx.lift).toInt() }
+    Column(Modifier.width(118.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
-            Modifier.fillMaxWidth().height(width * 1.5f)
-                .graphicsLayer { scaleX = lift; scaleY = lift }
-                .background(H.surface, RoundedCornerShape(10.dp))
+            Modifier.size(size)
+                .graphicsLayer {
+                    scaleX = lift; scaleY = lift
+                    if (fx.shadows) { shadowElevation = if (focused) 18.dp.toPx() else 0f; shape = androidx.compose.foundation.shape.CircleShape; clip = false }
+                }
+                .background(H.surface, androidx.compose.foundation.shape.CircleShape)
+                .then(if (!fx.shadows && focused) Modifier.border(2.dp, H.light, androidx.compose.foundation.shape.CircleShape) else Modifier)
                 .onFocusChanged { focused = it.isFocused }
                 // Opens their page when TMDB knows them; Cinemeta's bare names only take focus.
-                .then(if (c.id != null) Modifier.clickable(onClick = onOpen) else Modifier.focusable()),
+                .then(if (c.id != null) Modifier.clickable(interactionSource = null, indication = null, onClick = onOpen) else Modifier.focusable()),
             contentAlignment = Alignment.Center,
         ) {
-            Text(initials(c.name), style = H.label.copy(color = H.dim, fontSize = 28.sp_()))
+            Text(initials(c.name), style = H.label.copy(color = H.dim, fontSize = 26.sp_()))
             if (c.photo != null) {
-                val request = remember(c.photo, widthPx) {
-                    ImageRequest.Builder(context).data(c.photo).size(widthPx, widthPx * 3 / 2)
-                        .transformations(RoundedCornersTransformation(radius)).allowHardware(true).crossfade(fx.crossfadeMs).build()
+                val request = remember(c.photo, px) {
+                    ImageRequest.Builder(context).data(c.photo).size(px, px)
+                        .transformations(coil.transform.CircleCropTransformation()).allowHardware(true).crossfade(fx.crossfadeMs).build()
                 }
                 AsyncImage(request, c.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             }
         }
-        Spacer(Modifier.height(10.dp))
-        Text(c.name, style = H.label.copy(color = if (focused) H.text else H.text.copy(alpha = 0.85f), fontSize = 14.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (c.character.isNotBlank()) Text(c.character, style = H.body.copy(fontSize = 12.sp_(), lineHeight = 16.sp_()), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(12.dp))
+        Text(c.name, style = H.label.copy(color = if (focused) H.text else H.text.copy(alpha = 0.85f), fontSize = 14.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        if (c.character.isNotBlank()) Text(c.character, style = H.caption, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -503,8 +445,8 @@ private fun initials(name: String) = name.split(' ').filter { it.isNotBlank() }.
 private fun Episodes(model: AppModel, meta: Meta, all: List<Video>, start: Video?, lib: LibItem?, onPlay: (Video, FocusRequester) -> Unit) {
     val seasons = all.map { it.season }.distinct()
     var season by remember(meta.id) { mutableStateOf(start?.season ?: seasons.first()) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Episodes", style = H.label.copy(fontSize = 24.sp_(), fontWeight = FontWeight.Medium))
+    Row(Modifier.padding(start = TitleEdge), verticalAlignment = Alignment.CenterVertically) {
+        Text("Episodes", style = H.headline)
         Spacer(Modifier.width(28.dp))
         if (seasons.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             seasons.forEach { s -> SeasonChip("Season $s", selected = s == season) { season = s } }
@@ -518,8 +460,8 @@ private fun Episodes(model: AppModel, meta: Meta, all: List<Video>, start: Video
         CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides RowScroll) {
             LazyRow(
                 state = state,
-                horizontalArrangement = Arrangement.spacedBy(20.dp),
-                contentPadding = PaddingValues(vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(CardGap),
+                contentPadding = PaddingValues(start = TitleEdge, end = TitleEdge, top = 16.dp, bottom = 16.dp),
                 modifier = Modifier.fillMaxWidth().focusProperties { canFocus = false },
             ) {
                 items(list.size, key = { list[it].id }) { i ->
@@ -567,11 +509,10 @@ private fun EpisodeTile(v: Video, watched: Boolean, progress: Float, hold: Modif
     val density = LocalDensity.current
     val me = remember { FocusRequester() }
     var focused by remember { mutableStateOf(false) }
-    val lift by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "episode")
-    val width = 248.dp
+    val width = 260.dp
     val stillHeight = width * 9f / 16f
     val widthPx = with(density) { (width.toPx() * fx.imageScale).toInt() }
-    val radius = with(density) { 10.dp.toPx() }
+    val radius = with(density) { CardRadius.toPx() }
     val still = remember(v.thumbnail, widthPx) {
         ImageRequest.Builder(context).data(v.thumbnail).size(widthPx, widthPx * 9 / 16)
             .transformations(RoundedCornersTransformation(radius)).allowHardware(true).crossfade(fx.crossfadeMs).build()
@@ -580,12 +521,8 @@ private fun EpisodeTile(v: Video, watched: Boolean, progress: Float, hold: Modif
         Box(
             Modifier.fillMaxWidth().height(stillHeight)
                 .focusRequester(me)
-                .graphicsLayer {
-                    scaleX = lift; scaleY = lift
-                    shadowElevation = if (fx.shadows && focused) 24f else 0f
-                    ambientShadowColor = Color.Black; spotShadowColor = Color.Black
-                }
-                .background(H.surface, RoundedCornerShape(10.dp))
+                .cardLift(focused)
+                .background(H.surface, RoundedCornerShape(CardRadius))
                 .onFocusChanged { focused = it.isFocused}
                 .then(hold)
                 .clickable(interactionSource = null, indication = null) { onPlay(v, me) },
@@ -607,7 +544,7 @@ private fun EpisodeTile(v: Video, watched: Boolean, progress: Float, hold: Modif
                 }
             }
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(14.dp))
         Text(v.label, style = H.label.copy(color = if (focused) H.text else H.text.copy(alpha = 0.85f), fontSize = 15.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis)
         airDate(v.released)?.let { Text(it, style = H.body.copy(fontSize = 13.sp_()), maxLines = 1) }
         v.overview?.takeIf { it.isNotBlank() }?.let {

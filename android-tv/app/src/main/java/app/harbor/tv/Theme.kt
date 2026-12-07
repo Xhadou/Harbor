@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,17 +36,37 @@ import androidx.tv.material3.darkColorScheme
 
 val LocalFx = staticCompositionLocalOf { fxFor(Tier.LITE) }
 
+/** Inter, the Mac app's face, in the weights the TV uses (static cuts: variable fonts need API 26). */
+val Inter = FontFamily(
+    androidx.compose.ui.text.font.Font(R.font.inter_regular, FontWeight.Normal),
+    androidx.compose.ui.text.font.Font(R.font.inter_medium, FontWeight.Medium),
+    androidx.compose.ui.text.font.Font(R.font.inter_semibold, FontWeight.SemiBold),
+    androidx.compose.ui.text.font.Font(R.font.inter_bold, FontWeight.Bold),
+    androidx.compose.ui.text.font.Font(R.font.inter_extrabold, FontWeight.ExtraBold),
+)
+
+/**
+ * The TV's look, after the Apple TV app: near-black, white type in two strengths, and focus shown
+ * by lifting the thing itself rather than by outlines. Sizes are for a 960 dp wide screen.
+ */
 object H {
-    val bg = Color(0xFF0A0B0C)
-    val surface = Color(0xFF16181B)
-    val surfaceHi = Color(0xFF22252A)
-    val text = Color(0xFFF2F3F5)
-    val dim = Color(0xFF8E939C)
-    val light = Color(0xFFF4F5F7)
-    val onLight = Color(0xFF0A0B0C)
-    val title = TextStyle(fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 40.sp, color = text)
-    val body = TextStyle(fontSize = 15.sp, color = dim, lineHeight = 22.sp)
-    val label = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = text)
+    val bg = Color(0xFF0B0C0E)
+    val surface = Color(0xFF17191D)
+    val surfaceHi = Color(0xFF25282D)
+    val text = Color(0xFFF5F5F7)
+    /** Secondary words: white at about 60%, as tvOS sets its secondary label. */
+    val dim = Color(0xFF9C9FA6)
+    val faint = Color(0xFF63666D)
+    val light = Color(0xFFF5F5F7)
+    val onLight = Color(0xFF0B0C0E)
+    /** Glass: a control resting on artwork. */
+    val glass = Color(0x33FFFFFF)
+    val display = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 46.sp, lineHeight = 50.sp, letterSpacing = (-0.8).sp, color = text)
+    val title = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 40.sp, letterSpacing = (-0.5).sp, color = text)
+    val headline = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, lineHeight = 24.sp, letterSpacing = (-0.2).sp, color = text)
+    val body = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Normal, fontSize = 15.sp, color = dim, lineHeight = 22.sp)
+    val label = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = text)
+    val caption = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = 17.sp, color = dim)
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class)
@@ -53,7 +74,7 @@ object H {
 fun HarborTheme(content: @Composable () -> Unit) {
     val fx = Device.profile?.fx ?: fxFor(Tier.LITE)
     CompositionLocalProvider(LocalFx provides fx) {
-        MaterialTheme(colorScheme = darkColorScheme(background = H.bg, surface = H.surface, onSurface = H.text)) {
+        MaterialTheme(colorScheme = darkColorScheme(background = H.bg, surface = H.surface, onSurface = H.text), typography = interTypography()) {
             Box(Modifier.fillMaxSize().background(H.bg)) { content() }
         }
     }
@@ -127,5 +148,52 @@ fun <T> FadeThrough(target: T, modifier: Modifier = Modifier, content: @Composab
         modifier
             .graphicsLayer { this.alpha = alpha.value; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha }
             .onPreviewKeyEvent { shown != target },
+    ) { content(shown) }
+}
+
+/** Every Material text style in Inter, so text drawn without one of ours still matches. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+private fun interTypography(): androidx.tv.material3.Typography {
+    val t = androidx.tv.material3.Typography()
+    fun TextStyle.inter() = copy(fontFamily = Inter)
+    return t.copy(
+        displayLarge = t.displayLarge.inter(), displayMedium = t.displayMedium.inter(), displaySmall = t.displaySmall.inter(),
+        headlineLarge = t.headlineLarge.inter(), headlineMedium = t.headlineMedium.inter(), headlineSmall = t.headlineSmall.inter(),
+        titleLarge = t.titleLarge.inter(), titleMedium = t.titleMedium.inter(), titleSmall = t.titleSmall.inter(),
+        bodyLarge = t.bodyLarge.inter(), bodyMedium = t.bodyMedium.inter(), bodySmall = t.bodySmall.inter(),
+        labelLarge = t.labelLarge.inter(), labelMedium = t.labelMedium.inter(), labelSmall = t.labelSmall.inter(),
+    )
+}
+
+/**
+ * Swaps `target`'s content softly: the old fades out rising a little, the new fades in settling
+ * from below. Unlike [FadeThrough] it never holds a key back, so it can follow the focus as it
+ * runs along a row; a change mid-way just carries on toward the newest.
+ */
+@Composable
+fun <T> SoftSwap(target: T, modifier: Modifier = Modifier, content: @Composable (T) -> Unit) {
+    val fx = LocalFx.current
+    var shown by remember { mutableStateOf(target) }
+    val alpha = remember { androidx.compose.animation.core.Animatable(1f) }
+    val rise = remember { androidx.compose.animation.core.Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(target) {
+        if (target == shown) { alpha.animateTo(1f, tween(fx.fadeInMs)); rise.animateTo(0f, tween(fx.fadeInMs)); return@LaunchedEffect }
+        kotlinx.coroutines.coroutineScope {
+            launch { alpha.animateTo(0f, tween(fx.fadeOutMs, easing = androidx.compose.animation.core.FastOutLinearInEasing)) }
+            launch { rise.animateTo(-1f, tween(fx.fadeOutMs)) }
+        }
+        shown = target
+        rise.snapTo(1f)
+        kotlinx.coroutines.coroutineScope {
+            launch { alpha.animateTo(1f, tween(fx.fadeInMs + 60, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) }
+            launch { rise.animateTo(0f, tween(fx.fadeInMs + 120, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) }
+        }
+    }
+    Box(
+        modifier.graphicsLayer {
+            this.alpha = alpha.value
+            translationY = rise.value * 8.dp.toPx()
+            compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
+        },
     ) { content(shown) }
 }

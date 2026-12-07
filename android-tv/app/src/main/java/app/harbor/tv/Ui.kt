@@ -197,39 +197,10 @@ internal fun Field(label: String, value: String, secret: Boolean, ime: ImeAction
     }
 }
 
-@OptIn(ExperimentalTvMaterial3Api::class)
+/** A poster with its name under it, for grids. */
 @Composable
-internal fun PosterCard(title: String, poster: String?, progress: Float, width: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
-    var focused by remember { mutableStateOf(false) }
-    val fx = LocalFx.current
-    val lift by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "lift")
-    val context = LocalContext.current
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val widthPx = with(density) { (width.toPx() * fx.imageScale).toInt() }
-    val request = remember(poster, widthPx, fx.crossfadeMs) {
-        coil.request.ImageRequest.Builder(context).data(poster).size(widthPx, (widthPx * 1.5f).toInt())
-            .transformations(coil.transform.RoundedCornersTransformation(with(density) { 10.dp.toPx() }))
-            .allowHardware(true).crossfade(fx.crossfadeMs).build()
-    }
-    Column(Modifier.width(width)) {
-        Box(
-            Modifier.fillMaxWidth().height(width * 1.5f)
-                .then(modifier)
-                .graphicsLayer { scaleX = lift; scaleY = lift; shadowElevation = if (fx.shadows && focused) 28f else 0f; ambientShadowColor = Color.Black; spotShadowColor = Color.Black }
-                .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
-                .clickable(onClick = onClick),
-        ) {
-            if (poster != null) AsyncImage(model = request, contentDescription = title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            if (progress > 0f) {
-                Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(4.dp).background(Color(0x66000000))) {
-                    Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(H.light))
-                }
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(title, style = H.label.copy(color = if (focused) H.text else H.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
+internal fun PosterCard(title: String, poster: String?, progress: Float, width: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier, onFocus: () -> Unit, onClick: () -> Unit) =
+    PosterTile(title, poster, width, modifier, label = true, progress = progress, onFocus = onFocus, onClick = onClick)
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -274,6 +245,14 @@ private fun StreamRow(s: Stream, modifier: Modifier, onClick: () -> Unit) {
 /** The id metahub draws backdrops and logos for (IMDb's), or null for other catalogs' ids. */
 internal fun imdbOf(id: String): String? = id.substringBefore(':').takeIf { it.startsWith("tt") }
 
+/** "1 h 12 min left" for a film part-way through. */
+internal fun timeLeft(item: LibItem): String? {
+    val st = item.state ?: return null
+    if (st.duration <= 0 || st.timeOffset <= 0) return null
+    val min = ((st.duration - st.timeOffset) / 60_000).toInt().coerceAtLeast(1)
+    return if (min >= 60) "${min / 60} h ${min % 60} min left" else "$min min left"
+}
+
 /** "S2 · E8" for an episode in progress, from its video id ("tt…:2:8"). */
 internal fun episodeLabel(item: LibItem): String? {
     val parts = item.state?.video_id?.split(':') ?: return null
@@ -293,7 +272,7 @@ internal fun WideCard(item: LibItem, width: androidx.compose.ui.unit.Dp, modifie
     WideTile(
         picture = tt?.let { "https://images.metahub.space/background/medium/$it/img" } ?: item.poster,
         logo = tt?.let { "https://images.metahub.space/logo/medium/$it/img" },
-        name = item.name, label = episodeLabel(item), progress = item.progress,
+        name = item.name, label = episodeLabel(item) ?: timeLeft(item), progress = item.progress,
         badge = newCount.takeIf { it > 0 }?.let { "+$it" },
         width = width, modifier = modifier, onFocus = onFocus, onClick = onClick,
     )
@@ -312,54 +291,8 @@ internal fun NewEpisodeCard(ep: NewEpisode, width: androidx.compose.ui.unit.Dp, 
     )
 }
 
-@OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun WideTile(
     picture: String?, logo: String?, name: String, label: String?, progress: Float, badge: String?,
     width: androidx.compose.ui.unit.Dp, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit,
-) {
-    var focused by remember { mutableStateOf(false) }
-    val fx = LocalFx.current
-    val lift by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "wide")
-    val context = LocalContext.current
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val widthPx = with(density) { (width.toPx() * fx.imageScale).toInt() }
-    val request = remember(picture, widthPx, fx.crossfadeMs) {
-        coil.request.ImageRequest.Builder(context).data(picture).size(widthPx, widthPx * 9 / 16)
-            .transformations(coil.transform.RoundedCornersTransformation(with(density) { 10.dp.toPx() }))
-            .allowHardware(true).crossfade(fx.crossfadeMs).build()
-    }
-    var logoFailed by remember(logo) { mutableStateOf(logo == null) }
-    Column(Modifier.width(width)) {
-        Box(
-            Modifier.fillMaxWidth().height(width * 9f / 16f)
-                .then(modifier)
-                .graphicsLayer { scaleX = lift; scaleY = lift }
-                .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
-                .clickable(onClick = onClick),
-        ) {
-            AsyncImage(model = request, contentDescription = name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            if (!logoFailed) AsyncImage(
-                model = logo, contentDescription = null, contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
-                onError = { logoFailed = true },
-                modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 16.dp).fillMaxWidth(0.6f).height(width * 0.16f),
-            )
-            if (progress > 0f) {
-                Box(Modifier.align(Alignment.BottomStart).padding(horizontal = 14.dp, vertical = 8.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x66FFFFFF))) {
-                    Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(H.light))
-                }
-            }
-            badge?.let {
-                Text(
-                    it, style = H.label.copy(color = H.onLight, fontSize = 13.sp_()),
-                    modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).background(H.light, RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
-                )
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            listOfNotNull(name.takeIf { logoFailed }, label).joinToString("  ·  ").ifBlank { name },
-            style = H.label.copy(color = if (focused) H.text else H.dim), maxLines = 1, overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
+) = LandscapeTile(picture, logo, name, label, progress, badge, width, modifier, onFocus, onClick)
