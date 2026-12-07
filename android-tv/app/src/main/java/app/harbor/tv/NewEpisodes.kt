@@ -62,6 +62,30 @@ class NewEpisodes(private val prefs: SharedPreferences) {
         }.awaitAll().flatten().distinctBy { it.key }.sortedByDescending { it.released }.take(MAX_CARDS)
     }
 
+    /**
+     * Each show's next episode due within [SOON_MS], soonest first: Home's "Coming soon", the
+     * TV's form of the Mac's calendar. `shows` are LibItems (Continue Watching, the library).
+     */
+    suspend fun upcoming(shows: List<LibItem>, now: Long): List<NewEpisode> = coroutineScope {
+        val gate = Semaphore(4)
+        shows.filter { it.type == "series" && it._id.startsWith("tt") }.distinctBy { it._id }.take(MAX_SERIES).map { item ->
+            async(Dispatchers.Default) {
+                val found = gate.withPermit { videosOf(item, now) } ?: return@async null
+                found.metaVideos.asSequence()
+                    .filter { it.season > 0 }
+                    .mapNotNull { v -> v.released?.let(::isoMs)?.takeIf { it > now && it - now < SOON_MS }?.let { v to it } }
+                    .minByOrNull { it.second }
+                    ?.let { (v, rel) ->
+                        NewEpisode(
+                            key = "${item._id}:${v.season}:${v.episode}", seriesId = item._id, seriesName = item.name,
+                            videoId = v.id, season = v.season, episode = v.episode, title = v.label,
+                            still = v.thumbnail, poster = found.poster ?: item.poster, released = rel,
+                        )
+                    }
+            }
+        }.awaitAll().filterNotNull().sortedBy { it.released }
+    }
+
     private suspend fun videosOf(item: LibItem, now: Long): Found? {
         synchronized(metas) { metas[item._id] }?.takeIf { now - it.at < TTL_MS }?.let { return it }
         val meta = runCatching { withContext(Dispatchers.IO) { Stremio.meta(emptyList(), "series", item._id, item.name) } }.getOrNull() ?: return null
@@ -83,6 +107,21 @@ class NewEpisodes(private val prefs: SharedPreferences) {
         private const val RECENT_MS = 45 * 24 * 60 * 60 * 1000L
         private const val MAX_SERIES = 40
         private const val MAX_CARDS = 60
+        private const val SOON_MS = 30 * 24 * 60 * 60 * 1000L
+
+        /** When an episode comes, in a TV's few words: "Today", "Tomorrow", "Fri", "26 Dec". */
+        fun whenDue(released: Long, now: Long): String {
+            val zone = java.util.TimeZone.getDefault()
+            fun day(ms: Long) = (ms + zone.getOffset(ms)) / 86_400_000L
+            val days = day(released) - day(now)
+            val fmt = { p: String -> java.text.SimpleDateFormat(p, java.util.Locale.getDefault()).format(java.util.Date(released)) }
+            return when {
+                days <= 0 -> "Today"
+                days == 1L -> "Tomorrow"
+                days < 7 -> fmt("EEE")
+                else -> fmt("d MMM")
+            }
+        }
 
         /** When the show was last played: Stremio's lastWatched, else when its item last changed. */
         fun lastWatchedMs(item: LibItem): Long? =

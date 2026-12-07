@@ -106,6 +106,8 @@ series):
       recommendations, or Cinemeta's same genre without a key).
     - The rail's profile opens a menu of the other profiles; picking one fades the page through
       to theirs.
+    - A "Coming soon" row on Home: each followed show's next episode in the coming month, with
+      its day ("Sat", "14 Dec") in the corner; the TV's form of the Mac's calendar.
 - Not yet:
   - Measuring the player, skip pill and panel on the Hisense TV (Mali-470); so far they are
     measured on the emulator's Lite tier only.
