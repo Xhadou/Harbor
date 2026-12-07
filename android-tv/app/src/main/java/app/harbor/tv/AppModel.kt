@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 import kotlinx.coroutines.withContext
 
@@ -738,6 +739,32 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun autoPlayNext(): Boolean = tvSettings.autoPlay(trackOwner) ?: macAutoPlay() ?: true
 
     fun setAutoPlayNext(on: Boolean) = tvSettings.setAutoPlay(trackOwner, on)
+
+    private fun macString(field: String): String? = (macSettings()?.get(field) as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull
+
+    /** How the picture fills the screen: this TV's choice, else the profile's Mac (cropMode), else Fit. */
+    fun fit(): Fit = Fit.of(tvSettings.option(trackOwner, "fit")) ?: macFit()
+    private fun macFit() = Fit.of(macString("cropMode")) ?: Fit.Fit
+    // Back on the Mac's value, the TV follows the Mac again.
+    fun setFit(f: Fit) = tvSettings.setOption(trackOwner, "fit", f.key.takeIf { f != macFit() })
+
+    /** The sound profile: this TV's choice, else the Mac's audioProfile, else Flat. */
+    fun soundProfile(): SoundProfile = SoundProfile.of(tvSettings.option(trackOwner, "sound")) ?: macSound()
+    private fun macSound() = SoundProfile.of(macString("audioProfile")) ?: SoundProfile.Flat
+    fun setSoundProfile(s: SoundProfile) = tvSettings.setOption(trackOwner, "sound", s.key.takeIf { s != macSound() })
+
+    /** Loudness evened out: this TV's choice, else the Mac's audioNormalize, else off. */
+    fun evenLoudness(): Boolean = tvSettings.option(trackOwner, "even")?.toBooleanStrictOrNull() ?: macEven()
+    private fun macEven() = (macSettings()?.get("audioNormalize") as? kotlinx.serialization.json.JsonPrimitive)?.booleanOrNull ?: false
+    fun setEvenLoudness(on: Boolean) = tvSettings.setOption(trackOwner, "even", on.toString().takeIf { on != macEven() })
+
+    /** A show's speed, else the Mac's defaultPlaybackSpeed, else normal. */
+    fun speedFor(show: String): Float = tvSettings.speed(trackOwner, show)
+        ?: macString("defaultPlaybackSpeed")?.toFloatOrNull()?.takeIf { it in 0.25f..3f } ?: 1f
+    fun setSpeedFor(show: String, speed: Float) = tvSettings.setSpeed(trackOwner, show, speed)
+
+    /** The sleep timer, kept here so "end of next episode" outlives the episode's player. */
+    val sleepTimer = SleepTimer()
 
     /** TheIntroDB's key, if the profile's Mac holds one (sealed, like the TMDB key). */
     fun introDbKey(): String? = active?.let { vault.sealedSetting(it.syncId, "theIntroDbKey") }

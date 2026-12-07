@@ -44,5 +44,32 @@ class TvSettings(private val prefs: SharedPreferences) {
 
     private fun autoPlayKey(profile: String) = "autoplay.$profile"
 
+    /** Bumped on every change to the player's options, so what reads them redraws. */
+    private var optionsRev by mutableStateOf(0)
+
+    /** This TV's choice of an option for the profile (fit, sound, even), or null to follow its Mac. */
+    fun option(profile: String, name: String): String? {
+        optionsRev
+        return prefs.getString("$name.$profile", null)
+    }
+
+    /** Null forgets this TV's choice, so the option follows the profile's Mac again. */
+    fun setOption(profile: String, name: String, value: String?) {
+        val e = prefs.edit()
+        if (value == null) e.remove("$name.$profile") else e.putString("$name.$profile", value)
+        e.apply()
+        optionsRev++
+    }
+
+    /** A show's speed, as the Mac keeps one per show (player-prefs.ts rate). */
+    fun speed(profile: String, show: String): Float? =
+        prefs.getFloat("speed.$profile.$show", 0f).takeIf { it > 0f }
+
+    fun setSpeed(profile: String, show: String, speed: Float) {
+        val e = prefs.edit()
+        if (speed == 1f) e.remove("speed.$profile.$show") else e.putFloat("speed.$profile.$show", speed)
+        e.apply()
+    }
+
     private companion object { const val SUB_SIZE = "sub_size" }
 }
