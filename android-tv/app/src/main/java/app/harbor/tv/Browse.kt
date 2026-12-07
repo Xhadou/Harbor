@@ -533,8 +533,11 @@ private fun LazyListScope.metaRows(model: AppModel, rows: List<Row>, spot: Spot,
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun PageTitle(title: String) {
-    Text(title, style = H.title.copy(fontSize = 34.sp_()), modifier = Modifier.padding(top = 36.dp, bottom = 8.dp))
+private fun PageTitle(title: String, eyebrow: String? = null) {
+    Column(Modifier.padding(top = 36.dp, bottom = if (eyebrow != null) 18.dp else 8.dp).arrive(title, 0)) {
+        eyebrow?.let { Eyebrow(it); Spacer(Modifier.height(4.dp)) }
+        Text(title, style = H.title.copy(fontSize = 34.sp_()))
+    }
 }
 
 private const val SAVED = "Saved"
@@ -554,7 +557,7 @@ private fun LibraryPage(model: AppModel, first: FocusRequester) {
     val perLine = kotlin.math.round((room + CardGap.value) / (width.value + CardGap.value)).toInt().coerceAtLeast(1)
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides PageScroll) {
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 48.dp)) {
-        item(key = "title") { Box(Modifier.padding(start = PageEdge)) { PageTitle(Place.Library.label) } }
+        item(key = "title") { Box(Modifier.padding(start = PageEdge)) { PageTitle(Place.Library.label, model.active?.name) } }
         // The row runs to the screen's edges, as on Home, so a lifted card is never cut.
         if (model.continueWatching.isNotEmpty()) item(key = "continue") {
             ContinueSection(model, spot, first, edge = PageEdge) { focusedPicture = it.picture }
