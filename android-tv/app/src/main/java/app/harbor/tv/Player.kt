@@ -277,9 +277,13 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     fun playNext() { next?.let { model.playEpisode(p, it) } }
     // Off, the Up Next card still offers the episode but nothing starts by itself (the Mac's autoPlayNextEpisode).
     val autoPlay = remember { model.autoPlayNext() }
+    val anime = remember { AnimeWatch { ready -> model.animeProgress(p, ready) } }
 
     DisposableEffect(Unit) {
-        val save = { model.saveProgress(p, player.currentPosition, player.duration.coerceAtLeast(0)) }
+        val save = {
+            model.saveProgress(p, player.currentPosition, player.duration.coerceAtLeast(0))
+            anime.at(player.currentPosition, player.duration.coerceAtLeast(0))
+        }
         val scrobbler = Scrobbler { action, progress -> model.scrobble(p, action, progress) }
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -347,6 +351,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         while (true) {
             delay(60_000)
             if (player.isPlaying) model.saveProgress(p, player.currentPosition, player.duration.coerceAtLeast(0))
+            if (player.isPlaying) anime.at(player.currentPosition, player.duration.coerceAtLeast(0))
         }
     }
     // The chrome goes away on its own only while the film runs: a paused film is a title card.

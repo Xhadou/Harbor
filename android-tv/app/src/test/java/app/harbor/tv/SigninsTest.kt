@@ -60,8 +60,8 @@ class SigninsTest {
         tr.merge("me", mapOf(Tracker.Trakt.key to SigninEntry(200, null)), emptyMap())
         assertNull(tr.session("me", Tracker.Trakt))
         // Keys the TV doesn't use are left alone.
-        tr.merge("me", mapOf("harbor.mal.session.v1" to SigninEntry(300, "x")), emptyMap())
-        assertFalse(tr.entries("me").containsKey("harbor.mal.session.v1"))
+        tr.merge("me", mapOf("harbor.letterboxd.session.v1" to SigninEntry(300, "x")), emptyMap())
+        assertFalse(tr.entries("me").containsKey("harbor.letterboxd.session.v1"))
     }
 
     @Test fun eachProfileUsesItsOwnOrThePrimarys() {

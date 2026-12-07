@@ -134,8 +134,18 @@ series):
       follow the same choice. Playback sends start, pause and stop (watched from 90%,
       nothing under 150 s). The Mac carries its other sign-ins the same way (MyAnimeList,
       AniList, PublicMetaDB, Letterboxd, the sports key, IPTV playlists; Last.fm stays one
-      for the account); the TV uses only Trakt and Simkl. Nuvio, media servers, Plex and
-      the TVDB token stay per device.
+      for the account); the TV uses Trakt, Simkl, MyAnimeList and AniList. Nuvio, media
+      servers, Plex and the TVDB token stay per device.
+    - MyAnimeList and AniList progress, per profile with the same own-or-primary choice: the
+      connection comes only from the Mac through the vault (Settings says to connect it there;
+      Disconnect is two presses and travels). A Kitsu anime past 90 s goes to Watching when it
+      isn't on the list or is still planned; from 70% the episode is written as progress
+      (never backwards, completed at the last episode), or on a finished title counted as a
+      rewatch, its last episode completing it with one more rewatch, as the Mac's sync.ts.
+      AniList finds the later cour of a split franchise. The Mac's auto-sync and count-rewatches
+      settings are followed. MyAnimeList's token is refreshed through Harbor's proxy and written
+      back to the vault; one a service refuses is cleared on the TV only. Titles opened by IMDb
+      id aren't matched.
     - Stremio, per profile as on the Mac: a profile other than the primary (not a kid) uses
       the primary's login or its own, switched in Settings. The switch rewrites that profile
       in the account's roster, so every device follows. Its own login comes from its vault,
