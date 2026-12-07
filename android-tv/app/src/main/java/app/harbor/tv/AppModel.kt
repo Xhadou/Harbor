@@ -31,6 +31,10 @@ sealed interface Screen {
     data class Detail(val type: String, val id: String, val name: String, val poster: String?, val resumeVideo: String? = null) : Screen
     /** Someone from a title's cast, by TMDB id. */
     data class Person(val id: Long, val name: String, val photo: String?) : Screen
+    /** Every curated collection, by category. */
+    data object Collections : Screen
+    /** A TMDB collection: a saga's films. */
+    data class Collection(val id: Long, val name: String, val poster: String?) : Screen
     /** A playback, and the source it came from, so the next episode can keep to the same release. */
     data class Play(
         val url: String, val title: String, val type: String, val id: String, val name: String, val poster: String?, val videoId: String,
@@ -43,7 +47,7 @@ sealed interface Screen {
 class Row(val title: String, val items: List<Meta>)
 
 /** The rail's places. Home and the browse pages share one screen; the rail switches between them. */
-enum class Place(val label: String) { Search("Search"), Home("Home"), Movies("Movies"), Shows("Shows"), Library("My Library"), Settings("Settings") }
+enum class Place(val label: String) { Search("Search"), Home("Home"), Movies("Movies"), Shows("Shows"), Discover("Discover"), Library("My Library"), Settings("Settings") }
 
 /** Cinemeta's genres worth a row on Movies and Shows, in the order they are shown. */
 internal val PLACE_GENRES = listOf("Action", "Comedy", "Drama", "Thriller", "Sci-Fi", "Animation", "Crime", "Documentary")
@@ -139,9 +143,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var placeRows by mutableStateOf<Map<Place, List<Row>>>(emptyMap())
         private set
 
-    /** Opens a rail place; Movies and Shows fetch their rows once. */
+    /** Why a place has no rows, when it can't have any (Discover without a TMDB key). */
+    var placeNote by mutableStateOf<Map<Place, String>>(emptyMap())
+        private set
+
+    /** Opens a rail place; Movies, Shows and Discover fetch their rows once. */
     fun go(p: Place) {
         place = p
+        if (p == Place.Discover) return discover()
         val type = typeOf(p) ?: return
         if (placeRows.containsKey(p)) return
         placeRows = placeRows + (p to emptyList())
@@ -161,6 +170,77 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 placeRows = placeRows + (p to done.filterNotNull().filter { it.items.isNotEmpty() }.distinctBy { it.title })
             }
         }
+    }
+
+    /**
+     * Discover: TMDB's rails, as the Mac's Discover page has them (tmdb-catalogs.ts): what's in
+     * cinemas, trending, popular, top rated, on the air. A title shows in the first row that has
+     * it only; rows land in order, so one never loses a card it already showed.
+     */
+    private fun discover() {
+        val p = Place.Discover
+        if (placeRows.containsKey(p)) return
+        val key = tmdbKey()
+        if (key == null) { placeNote = placeNote + (p to "Discover needs the TMDB key from Harbor on your Mac."); return }
+        placeNote = placeNote - p
+        placeRows = placeRows + (p to emptyList())
+        val owner = active
+        val day = 86_400_000L
+        val now = System.currentTimeMillis()
+        val date = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+        val region = macString("region")?.takeIf { it.length == 2 } ?: "US"
+        val rows = listOf(
+            Triple("In cinemas", "discover/movie", "movie") to "&region=$region&with_release_type=3&release_date.gte=${date.format(java.util.Date(now - 75 * day))}" +
+                "&release_date.lte=${date.format(java.util.Date(now + 7 * day))}&with_runtime.gte=60&sort_by=popularity.desc",
+            Triple("Trending movies", "trending/movie/week", "movie") to "",
+            Triple("Trending shows", "trending/tv/week", "tv") to "",
+            Triple("Popular movies", "movie/popular", "movie") to "&region=$region",
+            Triple("Popular shows", "tv/popular", "tv") to "",
+            Triple("Top rated movies", "movie/top_rated", "movie") to "&region=$region",
+            Triple("Top rated shows", "tv/top_rated", "tv") to "",
+            Triple("On the air", "tv/on_the_air", "tv") to "",
+        )
+        viewModelScope.launch {
+            val loaded = rows.map { (r, query) ->
+                async(Dispatchers.Default) { r.first to runCatching { Tmdb.list(key, r.second, r.third, query) }.getOrNull().orEmpty() }
+            }
+            val done = mutableListOf<Row>()
+            val seen = HashSet<String>()
+            for (d in loaded) {
+                val (title, items) = d.await()
+                if (active != owner) return@launch
+                val fresh = items.filter { seen.add(it.id) }
+                if (fresh.isNotEmpty()) done += Row(title, fresh)
+                placeRows = placeRows + (p to done.toList())
+            }
+            // Nothing came back: say so, and try again the next time the page opens.
+            if (done.isEmpty()) { placeRows = placeRows - p; placeNote = placeNote + (p to "Couldn't reach TMDB. Try again in a moment.") }
+        }
+    }
+
+    /** Collections fetched, by TMDB id; null while one loads, absent when it failed or wasn't asked for. */
+    val collections = androidx.compose.runtime.mutableStateMapOf<Long, TmdbCollection?>()
+    /** The card left on each collection's page, so Back from a film lands on it. */
+    val collectionReturn = HashMap<Long, String>()
+    /** The card left on All collections. */
+    var collectionsReturn: String? = null
+
+    fun hasTmdbKey() = tmdbKey() != null
+
+    /** Fetches a collection once (its card's poster, its page's films). */
+    fun loadCollection(id: Long) {
+        if (collections.containsKey(id)) return
+        val key = tmdbKey() ?: return
+        collections[id] = null
+        viewModelScope.launch {
+            val got = withContext(Dispatchers.Default) { runCatching { Tmdb.collection(key, id) }.getOrNull() }
+            if (got != null) collections[id] = got else collections.remove(id)
+        }
+    }
+
+    fun openCollection(c: Screen.Collection) {
+        push(c)
+        loadCollection(c.id)
     }
 
     private fun typeOf(p: Place) = when (p) { Place.Movies -> "movie"; Place.Shows -> "series"; else -> null }
@@ -343,6 +423,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         scrollOf.clear()
         // Movies and Shows carry the profile's addons' rows: fetched again for this one.
         placeRows = emptyMap()
+        placeNote = emptyMap()
         pickedGenre = emptyMap()
         search.reset()
         stack.clear()

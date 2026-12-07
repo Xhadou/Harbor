@@ -130,6 +130,9 @@ data class Meta(
     val cast: List<String> = emptyList(),
 )
 
+/** A TMDB collection: a saga's films, oldest first. */
+class TmdbCollection(val id: Long, val name: String, val overview: String?, val poster: String?, val backdrop: String?, val parts: List<Meta>)
+
 /** `id` is TMDB's, for the person's page; Cinemeta's names have none. */
 class CastMember(val name: String, val character: String, val photo: String?, val id: Long? = null)
 
@@ -183,25 +186,49 @@ object Tmdb {
                 ?: ""
             CastMember(name, character, c["profile_path"]?.jsonPrimitive?.contentOrNull?.let { "$IMG/w185$it" }, c["id"]?.jsonPrimitive?.longOrNull)
         }
-        fun metas(list: String) = raw[list]?.jsonObject?.get("results")?.jsonArray.orEmpty().mapNotNull { e ->
-            val r = e as? JsonObject ?: return@mapNotNull null
-            fun s(k: String) = r[k]?.jsonPrimitive?.contentOrNull
-            val rid = s("id") ?: return@mapNotNull null
-            val vote = r["vote_average"]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull() ?: 0.0
-            Meta(
-                id = "tmdb:$kind:$rid",
-                type = if (kind == "movie") "movie" else "series",
-                name = s("title") ?: s("name") ?: return@mapNotNull null,
-                poster = s("poster_path")?.let { "$IMG/w342$it" },
-                background = s("backdrop_path")?.let { "$IMG/w780$it" },
-                description = s("overview"),
-                releaseInfo = (s("release_date") ?: s("first_air_date"))?.take(4),
-                imdbRating = if (vote > 0) "%.1f".format(java.util.Locale.US, vote) else null,
-            )
-        }
+        fun metas(list: String) = raw[list]?.jsonObject?.get("results")?.jsonArray.orEmpty().mapNotNull { titleMeta(it, kind) }
         // macOS shows one row: the recommendations, then the similar titles not already in it.
         val related = (metas("recommendations") + metas("similar")).distinctBy { it.id }.filter { it.poster != null }
         return TitleExtras(cast, related)
+    }
+
+    /** A title from one of TMDB's lists, as a card that opens its page; `kind` is "movie" or "tv". */
+    private fun titleMeta(e: JsonElement, kind: String): Meta? {
+        val r = e as? JsonObject ?: return null
+        fun s(k: String) = r[k]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
+        val rid = s("id") ?: return null
+        val vote = r["vote_average"]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull() ?: 0.0
+        return Meta(
+            id = "tmdb:$kind:$rid",
+            type = if (kind == "movie") "movie" else "series",
+            name = s("title") ?: s("name") ?: return null,
+            poster = s("poster_path")?.let { "$IMG/w342$it" },
+            background = s("backdrop_path")?.let { "$IMG/w780$it" },
+            description = s("overview"),
+            releaseInfo = (s("release_date") ?: s("first_air_date"))?.take(4),
+            imdbRating = if (vote > 0) "%.1f".format(java.util.Locale.US, vote) else null,
+        )
+    }
+
+    /** One page of a TMDB list (`trending/movie/week`, `discover/movie`, …), posterless titles left out. */
+    suspend fun list(key: String, path: String, kind: String, query: String = ""): List<Meta>? =
+        json(key, path, query)?.get("results")?.jsonArray?.mapNotNull { titleMeta(it, kind) }?.filter { it.poster != null }
+
+    private val collections = java.util.concurrent.ConcurrentHashMap<Long, TmdbCollection>()
+
+    /** A collection and its films in release order (tmdb-collection.ts); only an answer is kept. */
+    suspend fun collection(key: String, id: Long): TmdbCollection? {
+        collections[id]?.let { return it }
+        val raw = json(key, "collection/$id") ?: return null
+        fun s(k: String) = raw[k]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
+        val parts = raw["parts"]?.jsonArray.orEmpty().mapNotNull { e ->
+            val date = (e as? JsonObject)?.get("release_date")?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
+            titleMeta(e, "movie")?.let { it to (date ?: "zzz") }
+        }.sortedBy { it.second }.map { it.first }
+        return TmdbCollection(
+            id, s("name") ?: "", s("overview"),
+            s("poster_path")?.let { "$IMG/w342$it" }, s("backdrop_path")?.let { "$IMG/w1280$it" }, parts,
+        ).also { collections[id] = it }
     }
 
     private val people = java.util.concurrent.ConcurrentHashMap<Long, Person>()
