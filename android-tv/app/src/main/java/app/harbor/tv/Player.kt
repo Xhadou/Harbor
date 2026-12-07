@@ -493,7 +493,16 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             if (panelOpen) 0.5f else 0f,
             tween(if (panelOpen) fx.fadeInMs + 120 else fx.fadeOutMs + 120), label = "subRight",
         )
-        LaunchedEffect(subRight) { playerView?.subtitleView?.let { it.setPadding(0, 0, (it.width * subRight).toInt(), 0) } }
+        // The lines are laid out once in the half they end in (padding) and slid there (translation),
+        // not laid out again on every frame of the slide.
+        LaunchedEffect(subRight, panelOpen) {
+            playerView?.subtitleView?.let {
+                val pad = if (panelOpen || subRight > 0f) 0.5f else 0f
+                val right = (it.width * pad).toInt()
+                if (it.paddingRight != right) it.setPadding(0, 0, right, 0)
+                it.translationX = (pad - subRight) * it.width / 2f
+            }
+        }
         val subSize = model.tvSettings.subSize
         // A styled file's own sizes stand at Medium, as before; another size is asked for, so it wins.
         LaunchedEffect(subSize, playerView) {

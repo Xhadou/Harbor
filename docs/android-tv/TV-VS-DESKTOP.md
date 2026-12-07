@@ -108,9 +108,11 @@ series):
       to theirs.
     - A "Coming soon" row on Home: each followed show's next episode in the coming month, with
       its day ("Sat", "14 Dec") in the corner; the TV's form of the Mac's calendar.
+    - Rows scrolled sideways end at the closed rail's edge instead of passing under its icons.
+    - The player panel is built a few seconds into playback and kept, so opening it is only the
+      slide: on the Hisense its worst opening frame went from 130–400 ms to about 40 ms.
 - Not yet:
-  - Measuring the player, skip pill and panel on the Hisense TV (Mali-470); so far they are
-    measured on the emulator's Lite tier only.
+  - Measuring the skip pill on the Hisense TV (Mali-470); the player panel is measured there.
   - The Mac's settings reach the TV only once a Mac build with 13d757d1f has synced.
   - No chapter, ad or fingerprint skip sources.
   - The launcher row on the Hisense is unchecked: its own launcher may not show Play Next.

@@ -1,11 +1,8 @@
 package app.harbor.tv
 
 import android.net.Uri
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -42,6 +39,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
@@ -63,6 +61,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import java.util.Locale
 
 /*
@@ -329,6 +328,18 @@ private class Choice(
     val onPick: () -> Unit,
 )
 
+/** How long after the player opens the panel is built, off screen: the video is under way by then. */
+private const val PANEL_BUILD_MS = 4_000L
+
+/**
+ * Whether the panel is open. While it is closed its lists follow the rows in use, so it opens on
+ * them as a new panel would, with nothing to build on the press. Read in effects only.
+ */
+private val LocalPanelOpen = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.runtime.State<Boolean>> { androidx.compose.runtime.mutableStateOf(false) }
+
+/** Long enough for the panel to have slid away before what it shows changes under it. */
+private const val PANEL_SETTLE_MS = 600L
+
 /**
  * The panel. Focus stays in it while it is open; Back (the player's) closes it, and focus goes
  * back to the button that opened it. A choice takes effect and closes the panel, as on the Mac.
@@ -351,24 +362,36 @@ internal fun PlayerPanel(
     var tab by remember { mutableStateOf(PanelTab.Subtitles) }
     val tabFocus = remember { PanelTab.entries.associateWith { FocusRequester() } }
     val home = remember { FocusRequester() }
+    // Built a while after the video starts and then kept, closed or open: building it on the
+    // press cost the Lite TV 150–400 ms frames as the slide began. Opening is now only the slide.
+    var built by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { delay(PANEL_BUILD_MS); built = true }
     LaunchedEffect(visible) {
         if (!visible) return@LaunchedEffect
-        // The list's rows are laid out a frame after the panel: try until one takes focus.
-        repeat(10) { if (runCatching { home.requestFocus() }.isSuccess) return@LaunchedEffect; delay(16) }
+        built = true
+        // The list's rows are laid out a frame or two after: try until one takes focus.
+        repeat(20) { if (runCatching { home.requestFocus() }.isSuccess) return@LaunchedEffect; delay(16) }
         runCatching { tabFocus.getValue(tab).requestFocus() }
     }
+    val shown by animateFloatAsState(
+        if (visible) 1f else 0f, tween(if (visible) fx.fadeInMs + 120 else fx.fadeOutMs + 120), label = "panel",
+    )
+    if (!built) return
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
-        AnimatedVisibility(
-            visible,
-            enter = slideInHorizontally(tween(fx.fadeInMs + 120)) { it },
-            exit = slideOutHorizontally(tween(fx.fadeOutMs + 120)) { it },
-        ) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalPanelOpen provides open) {
             Column(
-                // Opaque: the chrome's words would read through anything less.
-                Modifier.fillMaxHeight().fillMaxWidth(0.5f).background(Color(0xFF101214))
-                    // Held only while open: on its way out, focus goes back to the button that opened it.
-                    // Before the group, so it is the group's own: after it, it would be each list's.
-                    .focusProperties { exit = { if (open.value) FocusRequester.Cancel else FocusRequester.Default } }
+                Modifier.fillMaxHeight().fillMaxWidth(0.5f)
+                    .graphicsLayer { translationX = (1f - shown) * size.width }
+                    // Closed, it is kept but not drawn.
+                    .drawWithContent { if (shown > 0f) drawContent() }
+                    // Opaque: the chrome's words would read through anything less.
+                    .background(Color(0xFF101214))
+                    // Held only while open: on its way out, focus goes back to the button that opened it;
+                    // closed, nothing moves into it. Before the group, so it is the group's own.
+                    .focusProperties {
+                        enter = { if (open.value) FocusRequester.Default else FocusRequester.Cancel }
+                        exit = { if (open.value) FocusRequester.Cancel else FocusRequester.Default }
+                    }
                     .focusGroup()
                     .padding(start = 36.dp, end = 36.dp, top = 40.dp, bottom = 28.dp),
             ) {
@@ -491,7 +514,15 @@ private fun SubtitlesBody(picker: TrackPicker, addonSubs: List<AddonSubtitle>?, 
     val langs = subs.map { it.lang }.distinct()
         .sortedWith(compareBy<String> { prefs.indexOf(it).let { i -> if (i < 0) prefs.size else i } }.thenBy { langName(it) })
     val inUseLang = subs.firstOrNull { it.choice.selected }?.lang
-    var shown by remember { mutableStateOf(inUseLang ?: if (picker.textOff) OFF else langs.firstOrNull() ?: OFF) }
+    val first = inUseLang ?: if (picker.textOff) OFF else langs.firstOrNull() ?: OFF
+    var shown by remember { mutableStateOf(first) }
+    val open = LocalPanelOpen.current
+    val firstNow = rememberUpdatedState(first)
+    LaunchedEffect(Unit) {
+        androidx.compose.runtime.snapshotFlow { open.value to firstNow.value }.collectLatest { (o, f) ->
+            if (!o) { delay(PANEL_SETTLE_MS); shown = f }
+        }
+    }
     val across = remember { FocusRequester() }
     val langChoices = listOf(Choice(OFF, "Off", selected = picker.textOff) { picker.off(); onClose() }) +
         langs.map { l ->
@@ -524,6 +555,13 @@ private fun ChoiceList(choices: List<Choice>, home: FocusRequester, up: FocusReq
     val at = choices.indexOfFirst { it.key == homeKey }.takeIf { it >= 0 }
         ?: choices.indexOfFirst { it.selected }.takeIf { it >= 0 } ?: 0
     val state = rememberLazyListState((at - 1).coerceAtLeast(0))
+    val open = LocalPanelOpen.current
+    val top = rememberUpdatedState((at - 1).coerceAtLeast(0))
+    LaunchedEffect(Unit) {
+        androidx.compose.runtime.snapshotFlow { open.value to top.value }.collectLatest { (o, t) ->
+            if (!o) { delay(PANEL_SETTLE_MS); if (state.firstVisibleItemIndex != t) state.scrollToItem(t) }
+        }
+    }
     CompositionLocalScroll {
         LazyColumn(
             state = state,
