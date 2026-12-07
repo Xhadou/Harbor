@@ -925,6 +925,8 @@ const coverage: Record<string, string> = {
   "{name} hasn't added this key yet.": "{name} aún no ha añadido esta clave.",
   "Using {name}'s connection.": "Se usa la conexión de {name}.",
   "{name} hasn't connected this yet.": "{name} aún no ha conectado esto.",
+  "Using {name}'s Stremio account.": "Usando la cuenta de Stremio de {name}.",
+  "{name} hasn't signed in to Stremio yet.": "{name} aún no ha iniciado sesión en Stremio.",
 };
 
 export default coverage;

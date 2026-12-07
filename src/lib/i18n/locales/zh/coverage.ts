@@ -887,6 +887,8 @@ const coverage: Record<string, string> = {
   "{name} hasn't added this key yet.": "{name} 尚未添加此密钥。",
   "Using {name}'s connection.": "正在使用 {name} 的连接。",
   "{name} hasn't connected this yet.": "{name} 尚未连接此项。",
+  "Using {name}'s Stremio account.": "正在使用 {name} 的 Stremio 账户。",
+  "{name} hasn't signed in to Stremio yet.": "{name} 尚未登录 Stremio。",
 };
 
 export default coverage;
