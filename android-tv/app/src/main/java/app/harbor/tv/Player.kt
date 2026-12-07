@@ -200,7 +200,20 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     }
     val clock = remember { Clock() }
     val scrub = remember { Scrub(scope, player) }
-    val picker = remember { TrackPicker(player, model.trackPrefs, p.videoId).also { pk -> seeded?.let(pk::seed) } }
+    val picker = remember {
+        val show = model.showTracks(p.id)
+        val anime = isAnime(p.id, model.meta?.takeIf { it.id == p.id || it.imdb_id == p.id }?.genres.orEmpty())
+        val defaults = model.trackDefaults()
+        val plan = trackPlan(defaults, show, anime)
+        android.util.Log.i("HarborTV", "tracks: audio ${plan.audio}, subtitles ${if (plan.textOff) "off" else plan.text.toString()}; " +
+            "${if (defaults.fromMac) "the Mac's languages" else "this TV's language"}${if (show != null) ", chosen for the show" else ""}")
+        TrackPicker(
+            player, model.trackPrefs, p.videoId,
+            plan = plan,
+            addonsFirst = show?.text != null && show.text != OFF_KEY,
+            remember = { change -> model.rememberTracks(p.id, change) },
+        ).also { pk -> seeded?.let(pk::seed) }
+    }
     var panelOpen by remember { mutableStateOf(false) }
     val panelFocus = remember { FocusRequester() }
     // The addons' subtitles, and any the stream came with, looked up once as playback starts.
@@ -209,7 +222,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         val carried = model.streams?.firstOrNull { it.url == p.url }?.subtitles.orEmpty()
         addonSubs = (carried + model.subtitlesFor(p.type, p.videoId)).distinctBy { it.url }
     }
-    // The audio and subtitles chosen for the last source or episode, put on this one.
+    // The show's last choice, else the profile's languages, put on this playback.
     LaunchedEffect(picker.tracks, addonSubs) { picker.carry(addonSubs) }
 
     // The series' episodes in order, and where this one sits among them.

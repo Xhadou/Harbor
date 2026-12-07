@@ -214,6 +214,9 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
         (open(syncId, "vault") as? JsonObject)?.get("stremio")?.let { it as? JsonObject }
             ?.get("authKey")?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
 
+    /** The profile's plain settings as its Mac syncs them (the `settings` section): never the machine's own. */
+    fun settings(syncId: String): JsonObject? = docs["$syncId:settings"] as? JsonObject
+
     /** A sealed setting of the profile, such as the TMDB key its Mac holds (vault-section.ts). */
     fun sealedSetting(syncId: String, field: String): String? =
         ((open(syncId, "vault") as? JsonObject)?.get("settings") as? JsonObject)?.get(field)
@@ -348,7 +351,7 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
         private const val KEYS = "account:vaultkeys"
         private const val LINK = "account:vaultlink"
         private const val LINK_TTL_MS = 15 * 60_000L
-        private val SECTIONS = listOf("vault", "sealed.library", "sealed.watching", "sealed.watched")
+        private val SECTIONS = listOf("vault", "sealed.library", "sealed.watching", "sealed.watched", "settings")
         /** How long a shown code stays good; a new one is asked for a little before. */
         const val CODE_LIFETIME_MS = LINK_TTL_MS - 60_000L
     }
