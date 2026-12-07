@@ -111,6 +111,20 @@ fun continueMenu(model: AppModel, item: LibItem, returnTo: FocusRequester): Card
     )
 }
 
+/** A card on the New episodes row. Either line takes it off the row. */
+fun newEpisodeMenu(model: AppModel, ep: NewEpisode, returnTo: FocusRequester): CardMenu =
+    CardMenu(
+        ep.seriesName, "S${ep.season} · E${ep.episode}  ${ep.title}",
+        listOf(
+            MenuAction("Dismiss", leaves = true) { model.dismissNewEpisode(ep) },
+            MenuAction("Mark as watched", leaves = true) {
+                model.setWatched("series", ep.seriesId, ep.seriesName, ep.poster, ep.season, ep.episode, true)
+                model.dismissNewEpisode(ep)
+            },
+        ),
+        returnTo,
+    )
+
 /** A poster: the Watchlist, and for a film its watched mark. */
 fun posterMenu(model: AppModel, m: Meta, returnTo: FocusRequester): CardMenu {
     val actions = mutableListOf<MenuAction>()

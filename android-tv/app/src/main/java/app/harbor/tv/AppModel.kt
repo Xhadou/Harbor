@@ -256,6 +256,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         activeKey = own ?: authKey
         vaultLogin = own != null
         continueWatching = emptyList()
+        newEpisodes = emptyList()
+        newEpisodesFound = emptyList()
         rows = emptyList()
         saved = emptyList()
         place = Place.Home
@@ -338,6 +340,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         activeKey = null
         prefs.edit().remove("authKey").apply()
         continueWatching = emptyList()
+        newEpisodes = emptyList()
+        newEpisodesFound = emptyList()
         rows = emptyList()
         saved = emptyList()
         place = Place.Home
@@ -763,10 +767,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             movieWatched = false
             return
         }
-        val ids = listOfNotNull(m.id, m.imdb_id).flatMap { id ->
-            val clean = id.replace(Regex("^(series|movie|tmdb):"), "")
-            listOf(id, clean, "tmdb:$clean", "series:$clean", "movie:$clean")
-        }.distinct()
+        val ids = idForms(listOfNotNull(m.id, m.imdb_id))
         val cloud = if (privateWatching) null else library.firstOrNull { it._id in ids }
         val marks = active?.let { vault.watchedMarks(it.syncId) } ?: WatchedMarks(emptySet(), emptySet(), emptySet())
         if (m.type == "movie") {
@@ -776,7 +777,17 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             return
         }
         movieWatched = false
-        val fromCloud = WatchedBits.decode(cloud?.state?.watched, m.videos).orEmpty()
+        watchedEpisodes = episodesWatched(ids, cloud, m.videos, marks)
+    }
+
+    private fun idForms(of: List<String>): List<String> = of.flatMap { id ->
+        val clean = id.replace(Regex("^(series|movie|tmdb):"), "")
+        listOf(id, clean, "tmdb:$clean", "series:$clean", "movie:$clean")
+    }.distinct()
+
+    /** A show's watched "season:episode" keys: the profile's own marks, else the cloud item's field. */
+    private fun episodesWatched(ids: List<String>, cloud: LibItem?, videos: List<Video>, marks: WatchedMarks): Set<String> {
+        val fromCloud = WatchedBits.decode(cloud?.state?.watched, videos).orEmpty()
         fun mark(season: Int, episode: Int): Boolean? {
             for (id in ids) {
                 val k = "$id|$season|$episode"
@@ -785,10 +796,50 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             }
             return null
         }
-        watchedEpisodes = m.videos.map { "${it.season}:${it.episode}" }.distinct().filter { key ->
+        return videos.map { "${it.season}:${it.episode}" }.distinct().filter { key ->
             val (s, e) = key.split(':').map { it.toInt() }
             mark(s, e) ?: (key in fromCloud)
         }.toSet()
+    }
+
+    private val newEpisodeFinder = NewEpisodes(prefs)
+    /** Episodes out since the profile last watched their show (Home's row), dismissed ones left out. */
+    var newEpisodes by mutableStateOf<List<NewEpisode>>(emptyList())
+        private set
+    private var newEpisodesFound by mutableStateOf<List<NewEpisode>>(emptyList())
+
+    /** How many new episodes a Continue Watching show has, for the count on its card. */
+    fun newCount(id: String): Int = newEpisodesFound.count { it.seriesId == id }
+
+    /** Found again whenever Continue Watching changes: a show just watched has nothing new. */
+    private fun followNewEpisodes() = viewModelScope.launch {
+        androidx.compose.runtime.snapshotFlow { continueWatching }.collectLatest { shows ->
+            kotlinx.coroutines.delay(800)
+            if (continueReady) findNewEpisodes(shows)
+        }
+    }
+
+    private suspend fun findNewEpisodes(shows: List<LibItem>) {
+        val owner = active?.syncId ?: return
+        val marks = vault.watchedMarks(owner)
+        val found = runCatching {
+            newEpisodeFinder.find(shows, System.currentTimeMillis()) { item, videos ->
+                val cloud = if (privateWatching) null else library.firstOrNull { it._id == item._id }
+                episodesWatched(idForms(listOf(item._id)), cloud, videos, marks)
+            }
+        }.getOrDefault(emptyList())
+        if (active?.syncId != owner) return
+        newEpisodesFound = found
+        val gone = newEpisodeFinder.dismissed(owner)
+        newEpisodes = found.filter { it.key !in gone }
+        android.util.Log.i("HarborTV", "new episodes ${newEpisodes.size} of ${found.size}")
+    }
+
+    /** Takes an episode off the New episodes row for this profile. */
+    fun dismissNewEpisode(ep: NewEpisode) {
+        val owner = active?.syncId ?: return
+        newEpisodeFinder.dismiss(owner, listOf(ep.key))
+        newEpisodes = newEpisodes.filter { it.key != ep.key }
     }
 
     fun refreshContinue() {
@@ -822,7 +873,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    init { followContinueOnLauncher() }
+    init { followContinueOnLauncher(); followNewEpisodes() }
 
     /** A title the launcher's row asked for, held until a profile is in. */
     private var pendingLink: TitleLink? = null

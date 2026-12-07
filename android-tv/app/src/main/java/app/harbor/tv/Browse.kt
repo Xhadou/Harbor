@@ -172,10 +172,12 @@ private fun rememberPageList(model: AppModel, place: Place): androidx.compose.fo
 }
 
 private const val CONTINUE = "Continue watching"
+private const val NEW = "New episodes"
 private const val HERO = "hero/play"
 
-private fun keysOf(hero: Boolean, continueWatching: List<LibItem>, rows: List<Row>): List<String> =
-    listOfNotNull(HERO.takeIf { hero }) + continueWatching.map { "$CONTINUE/${it._id}" } + rows.flatMap { r -> r.items.map { "${r.title}/${it.id}" } }
+private fun keysOf(hero: Boolean, continueWatching: List<LibItem>, rows: List<Row>, fresh: List<NewEpisode> = emptyList()): List<String> =
+    listOfNotNull(HERO.takeIf { hero }) + continueWatching.map { "$CONTINUE/${it._id}" } + fresh.map { "$NEW/${it.key}" } +
+        rows.flatMap { r -> r.items.map { "${r.title}/${it.id}" } }
 
 /** The hero first, then the page's rows. */
 private fun LazyListScope.hero(model: AppModel, slides: List<Meta>, spot: Spot, first: FocusRequester) {
@@ -204,11 +206,12 @@ private fun homeSlides(rows: List<Row>): List<Meta> {
 private fun HomePage(model: AppModel, first: FocusRequester) {
     val width = cardWidth()
     val slides = remember(model.rows) { homeSlides(model.rows) }
-    val spot = Spot(model, Place.Home, keysOf(slides.isNotEmpty(), model.continueWatching, model.rows), LocalSpotRequesters.current)
+    val spot = Spot(model, Place.Home, keysOf(slides.isNotEmpty(), model.continueWatching, model.rows, model.newEpisodes), LocalSpotRequesters.current)
     LazyColumn(Modifier.fillMaxSize(), state = rememberPageList(model, Place.Home), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(bottom = 40.dp)) {
         hero(model, slides, spot, first)
         if (model.update != null) item(key = "update") { UpdateCard(model, { runCatching { first.requestFocus() } }, Modifier.padding(horizontal = PageEdge)) }
         continueRow(model, spot, first, PageEdge)
+        if (model.newEpisodes.isNotEmpty()) item(key = "new") { NewEpisodesSection(model, spot, first) }
         metaRows(model, model.rows, spot, first, width)
     }
 }
@@ -224,8 +227,22 @@ private fun ContinueSection(model: AppModel, spot: Spot, first: FocusRequester, 
     Section(CONTINUE, edge, spot.indexIn(CONTINUE, model.continueWatching.map { it._id })) {
         items(model.continueWatching, key = { it._id }) { c ->
             val key = "$CONTINUE/${c._id}"
-            WideCard(c, width, spot.modifier(key, first).holdMenu(model) { continueMenu(model, c, it) }, { spot.left(key) }) {
+            WideCard(c, width, spot.modifier(key, first).holdMenu(model) { continueMenu(model, c, it) }, { spot.left(key) }, model.newCount(c._id)) {
                 model.openDetail(Screen.Detail(c.type, c._id, c.name, c.poster, c.state?.video_id))
+            }
+        }
+    }
+}
+
+/** Episodes out since their show was last watched; a card opens the show on that episode. */
+@Composable
+private fun NewEpisodesSection(model: AppModel, spot: Spot, first: FocusRequester) {
+    val width = wideWidth()
+    Section(NEW, PageEdge, spot.indexIn(NEW, model.newEpisodes.map { it.key })) {
+        items(model.newEpisodes, key = { it.key }) { ep ->
+            val key = "$NEW/${ep.key}"
+            NewEpisodeCard(ep, width, spot.modifier(key, first).holdMenu(model) { newEpisodeMenu(model, ep, it) }, { spot.left(key) }) {
+                model.openDetail(Screen.Detail("series", ep.seriesId, ep.seriesName, ep.poster, ep.videoId))
             }
         }
     }

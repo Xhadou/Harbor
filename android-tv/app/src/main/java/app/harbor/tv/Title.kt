@@ -136,7 +136,12 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                     Pills(meta, watched = meta?.type == "movie" && model.movieWatched)
                     Spacer(Modifier.height(32.dp))
                     if (meta != null) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        val label = if (series && lastPlayed != null) "Resume S${lastPlayed.season}:E${lastPlayed.episode}" else "Play"
+                        // A new episode opened from Home is played from its start, not resumed.
+                        val resuming = lastPlayed != null && (d.resumeVideo == null || d.resumeVideo == lib?.state?.video_id)
+                        val label = when {
+                            series && lastPlayed != null -> "${if (resuming) "Resume" else "Play"} S${lastPlayed.season}:E${lastPlayed.episode}"
+                            else -> "Play"
+                        }
                         TitleButton(label, Icons.Filled.PlayArrow, primary = true, Modifier.focusRequester(playFocus)) {
                             opener = playFocus
                             if (series && next != null) model.loadStreams(meta.type, next.id)

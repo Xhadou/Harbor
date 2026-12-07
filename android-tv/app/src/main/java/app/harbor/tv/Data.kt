@@ -64,6 +64,8 @@ data class LibState(
     val timesWatched: Int = 0,
     /** Stremio's watched-episodes field ("anchorVideoId:anchorLength:base64"), see WatchedBits. */
     val watched: String? = null,
+    /** When an episode or the film was last played (ISO), for new episodes since then. */
+    val lastWatched: String? = null,
 )
 
 @Serializable
