@@ -72,7 +72,7 @@ import java.util.Locale
  * languages down the side, that language's subtitles beside them.
  */
 
-internal enum class PanelTab(val label: String) { Subtitles("Subtitles"), Audio("Audio"), Source("Source") }
+internal enum class PanelTab(val label: String) { Subtitles("Subtitles"), Timing("Timing"), Audio("Audio"), Source("Source") }
 
 private const val OFF = "off"
 
@@ -340,6 +340,7 @@ internal fun PlayerPanel(
     visible: Boolean,
     picker: TrackPicker,
     addonSubs: List<AddonSubtitle>?,
+    delay: SubtitleDelay,
     streams: List<Stream>?,
     playing: Screen.Play,
     onSource: (Stream) -> Unit,
@@ -381,6 +382,7 @@ internal fun PlayerPanel(
                 FadeThrough(tab, Modifier.fillMaxSize()) { t ->
                     when (t) {
                         PanelTab.Subtitles -> SubtitlesBody(picker, addonSubs, home, tabFocus.getValue(t), onClose)
+                        PanelTab.Timing -> TimingBody(delay, picker.textOff, home, tabFocus.getValue(t))
                         PanelTab.Audio -> ChoiceList(audioChoices(picker, onClose), home, tabFocus.getValue(t), Modifier.fillMaxSize())
                         PanelTab.Source -> when {
                             streams == null -> Text("Finding sources…", style = H.body)
@@ -399,6 +401,41 @@ internal fun PlayerPanel(
                 }
             }
         }
+    }
+}
+
+/**
+ * Subtitles earlier or later than the picture, a quarter second a press. The panel stays open,
+ * so the lines can be watched moving into place; the offset holds for this playback.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun TimingBody(delay: SubtitleDelay, textOff: Boolean, home: FocusRequester, tab: FocusRequester) {
+    val step = "%.2f s".format(Locale.ROOT, SubtitleDelay.STEP_MS / 1000.0)
+    Column(Modifier.fillMaxSize()) {
+        Text(
+            if (delay.ms == 0L) "In sync" else "%+.2f s".format(Locale.ROOT, delay.ms / 1000.0),
+            style = H.label.copy(fontSize = 30.sp_(), fontWeight = FontWeight.Medium),
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            when {
+                textOff -> "Subtitles are off. This applies once they're on."
+                delay.ms > 0 -> "Subtitles come later than the picture."
+                delay.ms < 0 -> "Subtitles come earlier than the picture."
+                else -> "Subtitles as the file times them."
+            },
+            style = H.body,
+        )
+        Spacer(Modifier.height(18.dp))
+        ChoiceList(
+            listOf(
+                Choice("later", "Later", "Subtitles $step later") { delay.nudge(SubtitleDelay.STEP_MS) },
+                Choice("earlier", "Earlier", "Subtitles $step earlier") { delay.nudge(-SubtitleDelay.STEP_MS) },
+                Choice("sync", "Back in sync", "As the file times them") { delay.set(0) },
+            ),
+            home, tab, Modifier.fillMaxSize(),
+        )
     }
 }
 
