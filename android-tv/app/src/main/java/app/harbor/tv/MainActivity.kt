@@ -17,6 +17,8 @@ class MainActivity : ComponentActivity() {
         Device.init(this)
         intent.getStringExtra("tier")?.let { t -> Tier.entries.firstOrNull { it.name.equals(t, true) }?.let(Device::preview) }
         android.util.Log.i("HarborTV", Device.profile?.describe().orEmpty())
+        // Opened from the launcher's Play Next row.
+        if (savedInstanceState == null) model.openLink(PlayNext.parse(intent?.data))
         watchFrames()
         setContent {
             HarborTheme {
@@ -38,6 +40,12 @@ class MainActivity : ComponentActivity() {
                 if (model.introShowing) Intro(model.introPosters, model.introSkipped, onArrived = { model.introArrived = true }) { model.introShowing = false }
             }
         }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        model.openLink(PlayNext.parse(intent.data))
     }
 
     override fun onResume() {

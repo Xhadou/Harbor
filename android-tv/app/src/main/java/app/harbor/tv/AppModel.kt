@@ -11,6 +11,7 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.booleanOrNull
@@ -234,6 +235,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         } else harbor.signOut()
         vault.forget()
         vaultStatus = vault.status()
+        // The TV's home screen shows nothing of an account that left.
+        continueReady = false
+        GlobalScope.launch { PlayNext.publish(getApplication(), emptyList()) }
         profiles = emptyList()
         active = null
         stack.clear()
@@ -247,6 +251,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     fun enter(p: TvProfile) {
         active = p
+        continueReady = false
         val own = vault.stremioKey(sourceOf(p))
         activeKey = own ?: authKey
         vaultLogin = own != null
@@ -260,6 +265,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         stack.clear()
         stack.add(if (activeKey == null) Screen.Login else Screen.Home)
         if (activeKey == null) return
+        takeLink()
         // The vault from launch can be hours old: what this profile watched elsewhere since
         // is only in a fresh pull. The Stremio key is read before it, so a failed pull costs nothing.
         viewModelScope.launch {
@@ -438,6 +444,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             android.util.Log.i("HarborTV", "library ${library.size} items, ${library.count { it.inProgress }} in progress, ${library.count { it.removed }} removed")
             addons = add.await()
             continueWatching = if (shelf?.privateWatching == true) shelf.privateContinue.take(20) else cloudContinue(shelf)
+            continueReady = true
             android.util.Log.i("HarborTV", "continue watching ${continueWatching.size}")
             refreshSaved(shelf)
             rows = listOf(Row("Your library", saved), Row("Popular movies", movies.await()), Row("Popular series", series.await()))
@@ -800,6 +807,38 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val offCloud = active?.let { vault.privateContinue(it.syncId) }.orEmpty()
             .filter { !it._id.startsWith("tt") && !it._id.startsWith("tmdb:") }
         return (cloud + offCloud).sortedByDescending { it.mtimeMs }.distinctBy { it._id }.take(20)
+    }
+
+    /** Whether [continueWatching] is the active profile's, loaded: only then does the launcher's row follow it. */
+    private var continueReady = false
+
+    /** The launcher's Play Next row follows Continue Watching; a profile with a PIN shows nothing there, as on the Mac's Dock menu. */
+    private fun followContinueOnLauncher() = viewModelScope.launch {
+        androidx.compose.runtime.snapshotFlow { continueWatching }.collectLatest { list ->
+            kotlinx.coroutines.delay(1_500)
+            if (!continueReady) return@collectLatest
+            val locked = active?.let { pins.has(it.syncId) } == true
+            PlayNext.publish(getApplication(), if (locked) emptyList() else list)
+        }
+    }
+
+    init { followContinueOnLauncher() }
+
+    /** A title the launcher's row asked for, held until a profile is in. */
+    private var pendingLink: TitleLink? = null
+
+    fun openLink(link: TitleLink?) {
+        pendingLink = link ?: return
+        takeLink()
+    }
+
+    /** Opens the held title's page over Home, once there is a profile and a Home to go back to. */
+    private fun takeLink() {
+        val l = pendingLink ?: return
+        if (stack.firstOrNull() != Screen.Home || activeKey == null) return
+        pendingLink = null
+        while (stack.size > 1) stack.removeAt(stack.lastIndex)
+        openDetail(Screen.Detail(l.type, l.id, l.name, null, l.videoId))
     }
 
     /** The hold menu open over the page, if any. */
