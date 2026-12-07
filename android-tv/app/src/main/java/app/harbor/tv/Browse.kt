@@ -419,8 +419,11 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) {
         model.active?.let { p ->
             SettingRow("Profile", p.name, "Switch profile", Modifier.focusRequester(first)) { model.switchProfile() }
         }
-        if (model.harbor.signedIn) SettingRow("Harbor account", "Profiles, library and progress sync with your Mac", "Sign out of Harbor", if (model.active == null) Modifier.focusRequester(first) else Modifier) { model.signOutHarbor() }
-        if (!model.vaultLogin) SettingRow("Stremio", "Signed in on this TV", "Sign out", if (model.active == null && !model.harbor.signedIn) Modifier.focusRequester(first) else Modifier) { model.signOut() }
+        val harborFirst = if (model.active == null) Modifier.focusRequester(first) else Modifier
+        if (model.harbor.signedIn) SettingRow("Harbor account", "Profiles, library and progress sync with your Mac", "Sign out of Harbor", harborFirst) { model.signOutHarbor() }
+        // A TV signed in to Stremio alone otherwise has no way back to its Harbor profiles.
+        else SettingRow("Harbor account", "Bring your profiles, library and progress from your Mac", "Sign in", harborFirst) { model.push(Screen.HarborLogin) }
+        if (!model.vaultLogin) SettingRow("Stremio", "Signed in on this TV", "Sign out", Modifier) { model.signOut() }
         val context = androidx.compose.ui.platform.LocalContext.current
         val macAuto = model.macAutoPlay()
         val following = model.tvSettings.autoPlay(model.active?.syncId ?: "device") == null
