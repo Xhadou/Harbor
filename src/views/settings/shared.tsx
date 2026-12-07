@@ -72,7 +72,7 @@ export function useSettingsActiveContext() {
   return v;
 }
 
-const ROW_DESC_BASE = "text-[15.5px] font-normal leading-[22px] tracking-[-0.02px]";
+export const ROW_DESC_BASE = "text-[15.5px] font-normal leading-[22px] tracking-[-0.02px]";
 
 export const ROW_TITLE = "text-[16.5px] font-medium leading-[24px] tracking-[-0.1px] text-ink";
 export const ROW_DESC = `${ROW_DESC_BASE} text-ink-muted`;

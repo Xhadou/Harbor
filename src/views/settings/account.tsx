@@ -88,6 +88,11 @@ export function AccountStub() {
   ];
 
   const [tab, setTab] = useState<Tab>("you");
+  // Every profile but a kid's picks the primary's Stremio login or its own here, so it can
+  // open this tab; the primary's credentials stay behind the privilege (stremio-card.tsx).
+  const choosesStremio = !isNuvio && !isPrimary && !!activeProfile && !activeProfile.kid;
+  const managesStremio =
+    isPrimary || getSecondaryPrivileges(settings, isNuvio).canViewProviderAccount;
 
   useEffect(() => {
     const liveIsPrimary =
@@ -99,7 +104,11 @@ export function AccountStub() {
     const currentPrivs = getSecondaryPrivileges(settings, isNuvio);
     if (tab === "provider" && !currentPrivs.canViewAccountProvider) setTab("you");
     if (tab === "harbor" && !currentPrivs.canViewHarborAccount) setTab("you");
-    if ((tab === "stremio" || tab === "nuvio") && !currentPrivs.canViewProviderAccount)
+    if (
+      (tab === "stremio" || tab === "nuvio") &&
+      !currentPrivs.canViewProviderAccount &&
+      !choosesStremio
+    )
       setTab("you");
   }, [tab, isPrimary, isNuvio, forceTick]);
 
@@ -151,7 +160,7 @@ export function AccountStub() {
     }
 
     if (next === "stremio" || next === "nuvio") {
-      if (currentPrivs?.canViewProviderAccount) {
+      if (currentPrivs?.canViewProviderAccount || (next === "stremio" && choosesStremio)) {
         setTab(next);
         return;
       }
@@ -180,7 +189,12 @@ export function AccountStub() {
         {tab === "you" && <IdentityTab />}
         {tab === "profiles" && <ProfilesTab />}
         {tab === "harbor" && <HarborAccountPanel />}
-        {tab === "stremio" && <StremioTab />}
+        {tab === "stremio" && (
+          <StremioTab
+            manage={managesStremio}
+            own={!isPrimary && !activeProfile?.shareStremioWith}
+          />
+        )}
         {tab === "nuvio" && <NuvioTab />}
       </SoftDiv>
 
@@ -297,33 +311,37 @@ function ProfilesTab() {
   );
 }
 
-function StremioTab() {
+function StremioTab({ manage, own }: { manage: boolean; own: boolean }) {
   const t = useT();
   return (
     <>
-      <Section
-        title={t("Stremio install links")}
-        subtitle={t(
-          "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app. Every install also syncs to your Stremio account, so the official app remains the canonical home for your library.",
-        )}
-      >
-        <StremioDeeplinkRow />
-      </Section>
+      {manage && (
+        <Section
+          title={t("Stremio install links")}
+          subtitle={t(
+            "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app. Every install also syncs to your Stremio account, so the official app remains the canonical home for your library.",
+          )}
+        >
+          <StremioDeeplinkRow />
+        </Section>
+      )}
 
       <Section
         title={t("Stremio account")}
         subtitle={t("Library, watch progress, and addon collection sync from this account.")}
       >
-        <StremioCard />
+        <StremioCard showBorrowed={manage} />
       </Section>
-      <Section
-        title={t("Synced addons")}
-        subtitle={t(
-          "Harbor pulls your addon collection from Stremio. Manage individual addons in Streaming sources.",
-        )}
-      >
-        <SyncedAddonsCard />
-      </Section>
+      {(manage || own) && (
+        <Section
+          title={t("Synced addons")}
+          subtitle={t(
+            "Harbor pulls your addon collection from Stremio. Manage individual addons in Streaming sources.",
+          )}
+        >
+          <SyncedAddonsCard />
+        </Section>
+      )}
     </>
   );
 }
