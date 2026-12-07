@@ -181,10 +181,11 @@ private fun rememberPageList(model: AppModel, place: Place): androidx.compose.fo
 
 private const val CONTINUE = "Continue watching"
 private const val NEW = "New episodes"
+private const val SOON = "Coming soon"
 private const val HERO = "hero/play"
 
-private fun keysOf(hero: Boolean, continueWatching: List<LibItem>, rows: List<Row>, fresh: List<NewEpisode> = emptyList()): List<String> =
-    listOfNotNull(HERO.takeIf { hero }) + continueWatching.map { "$CONTINUE/${it._id}" } + fresh.map { "$NEW/${it.key}" } +
+private fun keysOf(hero: Boolean, continueWatching: List<LibItem>, rows: List<Row>, fresh: List<NewEpisode> = emptyList(), soon: List<NewEpisode> = emptyList()): List<String> =
+    listOfNotNull(HERO.takeIf { hero }) + continueWatching.map { "$CONTINUE/${it._id}" } + fresh.map { "$NEW/${it.key}" } + soon.map { "$SOON/${it.key}" } +
         rows.flatMap { r -> r.items.map { "${r.title}/${it.id}" } }
 
 /** The hero first, then the page's rows. */
@@ -214,12 +215,13 @@ private fun homeSlides(rows: List<Row>): List<Meta> {
 private fun HomePage(model: AppModel, first: FocusRequester) {
     val width = cardWidth()
     val slides = remember(model.rows) { homeSlides(model.rows) }
-    val spot = Spot(model, Place.Home, keysOf(slides.isNotEmpty(), model.continueWatching, model.rows, model.newEpisodes), LocalSpotRequesters.current)
+    val spot = Spot(model, Place.Home, keysOf(slides.isNotEmpty(), model.continueWatching, model.rows, model.newEpisodes, model.comingSoon), LocalSpotRequesters.current)
     LazyColumn(Modifier.fillMaxSize(), state = rememberPageList(model, Place.Home), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(bottom = 40.dp)) {
         hero(model, slides, spot, first)
         if (model.update != null) item(key = "update") { UpdateCard(model, { runCatching { first.requestFocus() } }, Modifier.padding(horizontal = PageEdge)) }
         continueRow(model, spot, first, PageEdge)
         if (model.newEpisodes.isNotEmpty()) item(key = "new") { NewEpisodesSection(model, spot, first) }
+        if (model.comingSoon.isNotEmpty()) item(key = "soon") { ComingSoonSection(model, spot, first) }
         metaRows(model, model.rows, spot, first, width)
     }
 }
@@ -264,6 +266,21 @@ private const val ALL = "All"
  * the top. "All" is the page's rows, the addons' catalogs among them; a genre shows its titles
  * in a grid that loads more on the way down.
  */
+/** The next episode of each show the profile follows, due in the coming month; the corner says when. */
+@Composable
+private fun ComingSoonSection(model: AppModel, spot: Spot, first: FocusRequester) {
+    val width = wideWidth()
+    val now = remember(model.comingSoon) { System.currentTimeMillis() }
+    Section(SOON, PageEdge, spot.indexIn(SOON, model.comingSoon.map { it.key })) {
+        items(model.comingSoon, key = { it.key }) { ep ->
+            val key = "$SOON/${ep.key}"
+            NewEpisodeCard(ep, width, spot.modifier(key, first), { spot.left(key) }, badge = NewEpisodes.whenDue(ep.released, now), still = false) {
+                model.openDetail(Screen.Detail("series", ep.seriesId, ep.seriesName, ep.poster))
+            }
+        }
+    }
+}
+
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun ShelfPage(model: AppModel, place: Place, rows: List<Row>, first: FocusRequester) {
