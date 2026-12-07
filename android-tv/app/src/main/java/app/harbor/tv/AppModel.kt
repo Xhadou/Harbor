@@ -920,8 +920,28 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun scrobble(p: Screen.Play, action: String, progress: Double) {
         val target = ScrobbleTarget.of(p.type, p.id, p.videoId) ?: return
         val owner = signinProfile
-        Tracker.entries.forEach { t ->
+        Tracker.entries.filterNot { it.anime }.forEach { t ->
             if (trackers.session(owner, t) != null) GlobalScope.launch { trackers.scrobble(owner, t, action, target, progress) }
+        }
+    }
+
+    private val animeLists by lazy { AnimeLists(prefs, trackers) }
+
+    /**
+     * Tells the profile's MyAnimeList and AniList about this anime episode: being watched, or
+     * `ready` (watched to 70%). Each follows its Mac's auto-sync and rewatch settings (on by default).
+     */
+    @OptIn(DelicateCoroutinesApi::class)
+    fun animeProgress(p: Screen.Play, ready: Boolean) {
+        val target = AnimeTarget.of(p.videoId) ?: return
+        val owner = signinProfile
+        val settings = macSettings()
+        fun on(k: String) = (settings?.get(k) as? kotlinx.serialization.json.JsonPrimitive)?.booleanOrNull ?: true
+        Tracker.entries.filter { it.anime }.forEach { t ->
+            val prefix = t.name.lowercase()
+            if (!on("${prefix}AutoSync") || trackers.session(owner, t) == null) return@forEach
+            val rewatches = on("${prefix}CountRewatches")
+            GlobalScope.launch { animeLists.push(owner, t, target, ready, rewatches) }
         }
     }
 

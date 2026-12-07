@@ -23,22 +23,30 @@ import okhttp3.RequestBody.Companion.toRequestBody
 
 /*
  * Trakt and Simkl on the TV: connected here with a code shown on screen (as the Mac's Settings
- * do), and told what's playing (the Mac's scrobble-hook.ts). Each profile uses its own or the
- * primary's (see Trackers). Tokens never go in a log.
+ * do), and told what's playing (the Mac's scrobble-hook.ts). MyAnimeList and AniList arrive
+ * only from the Mac, and are told an anime's episode progress (AnimeLists.kt). Each profile
+ * uses its own or the primary's (see Trackers). Tokens never go in a log.
  */
 
-enum class Tracker(val label: String, val site: String, val key: String) {
+/** `anime`: connected only on the Mac, and given list progress rather than scrobbles. */
+enum class Tracker(val label: String, val site: String, val key: String, val anime: Boolean = false) {
     Trakt("Trakt", "trakt.tv/activate", "harbor.trakt.session.v1"),
     Simkl("Simkl", "simkl.com/pin", "harbor.simkl.session.v1"),
+    Mal("MyAnimeList", "myanimelist.net", "harbor.mal.session.v1", anime = true),
+    AniList("AniList", "anilist.co", "harbor.anilist.session.v1", anime = true),
 }
 
 @Serializable
-data class TrackerSession(val access: String, val refresh: String? = null, val expiresAt: Long = 0, val username: String? = null)
+data class TrackerSession(
+    val access: String, val refresh: String? = null, val expiresAt: Long = 0, val username: String? = null,
+    /** AniList's account id, which its stored shape carries. */
+    val userId: Long? = null,
+)
 
 /** A sign-in as the vault carries it: when it last changed, and the Mac's stored value (null: disconnected). */
 data class SigninEntry(val t: Long, val v: String?)
 
-/** The Mac's stored shapes (trakt/session.ts, simkl/session.ts), times in seconds. */
+/** The Mac's stored shapes (trakt/, simkl/, mal/ and anilist/session.ts); Trakt's times in seconds, MAL's and AniList's in ms. */
 internal object MacSession {
     fun encode(t: Tracker, s: TrackerSession, nowMs: Long = System.currentTimeMillis()): String = when (t) {
         Tracker.Trakt -> buildJsonObject {
@@ -49,6 +57,20 @@ internal object MacSession {
             put("username", s.username)
         }
         Tracker.Simkl -> buildJsonObject { put("accessToken", s.access); put("username", s.username) }
+        Tracker.Mal -> buildJsonObject {
+            put("accessToken", s.access)
+            put("refreshToken", s.refresh.orEmpty())
+            put("createdAt", nowMs)
+            put("expiresAt", s.expiresAt)
+            put("userName", s.username ?: "unknown")
+        }
+        Tracker.AniList -> buildJsonObject {
+            put("accessToken", s.access)
+            put("createdAt", nowMs)
+            put("expiresAt", s.expiresAt)
+            put("userId", s.userId ?: 0)
+            put("userName", s.username ?: "unknown")
+        }
     }.toString()
 
     fun decode(t: Tracker, value: String): TrackerSession? = runCatching {
@@ -62,6 +84,14 @@ internal object MacSession {
                 TrackerSession(access, str("refreshToken"), (created + expiresIn) * 1000, str("username"))
             }
             Tracker.Simkl -> TrackerSession(access, username = str("username"))
+            // The Mac drops a session missing any of these (isAuthenticated also wants it unexpired).
+            Tracker.Mal -> TrackerSession(
+                access, str("refreshToken") ?: return null, o["expiresAt"]?.jsonPrimitive?.longOrNull ?: return null, str("userName"),
+            )
+            Tracker.AniList -> TrackerSession(
+                access, expiresAt = o["expiresAt"]?.jsonPrimitive?.longOrNull ?: return null, username = str("userName"),
+                userId = o["userId"]?.jsonPrimitive?.longOrNull ?: return null,
+            )
         }
     }.getOrNull()
 }
@@ -145,7 +175,7 @@ class Trackers(
     }
 
     /** Whose copy `profile` uses. */
-    private fun serving(profile: String, t: Tracker): String =
+    internal fun serving(profile: String, t: Tracker): String =
         if (source(profile, t.key) == "primary") primary() ?: profile else profile
 
     fun primaryHas(t: Tracker): Boolean = primary()?.let { p -> signins()[p]?.get(t.key)?.v != null } == true
@@ -191,7 +221,7 @@ class Trackers(
      * and holds the live token. Cleared here only, keeping its old time, so the newer one from
      * the vault replaces it (account-signins.ts expireQuietly).
      */
-    @Synchronized private fun save(owner: String, t: Tracker, s: TrackerSession?, quiet: Boolean = false) {
+    @Synchronized internal fun save(owner: String, t: Tracker, s: TrackerSession?, quiet: Boolean = false) {
         val all = signins().toMutableMap()
         val mine = (all[owner] ?: emptyMap()).toMutableMap()
         mine[t.key] = SigninEntry(if (quiet) mine[t.key]?.t ?: 0 else System.currentTimeMillis(), s?.let { MacSession.encode(t, it) })
@@ -266,6 +296,7 @@ class Trackers(
                 val user = o.str("user_code")!!
                 DeviceCode(t, user, t.site, user, o.num("interval")?.toInt() ?: 5, now + (o.num("expires_in") ?: 900) * 1000)
             }
+            Tracker.Mal, Tracker.AniList -> error("${t.label} is connected on the Mac")
         }
     }
 
@@ -294,6 +325,7 @@ class Trackers(
                         val o = if (code == 200) Parser.parseToJsonElement(body).jsonObject else null
                         if (o?.str("result") == "OK") o.str("access_token")?.let { TrackerSession(it) } else null
                     }
+                    Tracker.Mal, Tracker.AniList -> return "${d.tracker.label} is connected on the Mac."
                 }
             }.getOrNull() ?: continue
             if (source(profile, d.tracker.key) != "own") setSource(profile, d.tracker.key, "own")
@@ -310,6 +342,7 @@ class Trackers(
         Tracker.Simkl -> call("POST", simkl("/users/settings"), buildJsonObject { }, simklHeaders(s)).let { (code, body) ->
             if (code == 200) Parser.parseToJsonElement(body).jsonObject["user"]?.jsonObject?.str("name") else null
         }
+        Tracker.Mal, Tracker.AniList -> s.username
     }
 
     /**
@@ -317,6 +350,7 @@ class Trackers(
      * throws: a tracker that's down must not touch playback.
      */
     suspend fun scrobble(profile: String, t: Tracker, action: String, target: ScrobbleTarget, progress: Double) {
+        if (t.anime) return
         var s = session(profile, t) ?: return
         val owner = serving(profile, t)
         val p = progress.coerceIn(0.0, 100.0).let { Math.round(it * 100) / 100.0 }
@@ -338,6 +372,7 @@ class Trackers(
                     log(t, action, code)
                 }
                 Tracker.Simkl -> log(t, action, call("POST", simkl("/scrobble/$action"), body, simklHeaders(s)).first)
+                Tracker.Mal, Tracker.AniList -> Unit
             }
         }.onFailure { android.util.Log.w("HarborTV", "${t.label} $action failed: ${it.javaClass.simpleName}") }
     }
