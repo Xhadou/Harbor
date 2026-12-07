@@ -622,6 +622,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     if (on && inCloud && primary != null && primary != profile.syncId && record(primary) == null &&
                         group.none { it.syncId != primary && record(it.syncId)?.on == true }
                     ) vault.recordOwnership(primary, forms, true, t - 1)
+                    // A title the cloud didn't hold is this profile's alone: without a record of
+                    // that, taking it out again would leave it to the primary (untagged = theirs).
+                    if (on && !inCloud && primary != null && primary != profile.syncId && record(primary) == null)
+                        vault.recordOwnership(primary, forms, false, t - 1)
                     if (!vault.recordOwnership(profile.syncId, forms, on, t)) android.util.Log.w("HarborTV", "library record not sealed")
                     // Whether another profile on the login still has it (libraryHeldByOthers).
                     keepCloud = !on && group.filter { it.syncId != profile.syncId }.any { other ->
