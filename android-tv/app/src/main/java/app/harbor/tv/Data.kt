@@ -398,12 +398,15 @@ object Stremio {
         return obj["result"] ?: JsonNull
     }
 
-    suspend fun login(email: String, password: String): String =
-        call("login", buildJsonObject {
+    /** The key and, for sealing into a profile's vault, the account it belongs to (the Mac needs both). */
+    suspend fun login(email: String, password: String): StremioLogin {
+        val r = call("login", buildJsonObject {
             put("email", email)
             put("password", password)
             put("facebook", false)
-        }).jsonObject["authKey"]!!.jsonPrimitive.content
+        }).jsonObject
+        return StremioLogin(r["authKey"]!!.jsonPrimitive.content, r["user"] as? JsonObject)
+    }
 
     suspend fun library(authKey: String): List<LibItem> {
         val ids = call("datastoreMeta", buildJsonObject {
@@ -713,3 +716,5 @@ fun isoMs(s: String): Long =
         .getOrDefault(0L)
 
 fun isoOf(ms: Long): String = isoFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").format(java.util.Date(ms))
+
+data class StremioLogin(val authKey: String, val user: JsonObject?)

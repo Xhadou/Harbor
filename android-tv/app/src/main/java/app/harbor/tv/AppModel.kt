@@ -488,6 +488,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun back(): Boolean {
         if (stack.size <= 1) return false
         if (stack.last() is Screen.Link) cancelLink()
+        if (stack.last() == Screen.Login) ownLoginFor = null
         stack.removeAt(stack.lastIndex)
         fallbackNotice = null
         // A title opened from another's More Like This: going back shows the first one's page again.
@@ -511,11 +512,30 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         error = null
         viewModelScope.launch {
             runCatching { Stremio.login(email.trim(), password) }
-                .onSuccess {
-                    authKey = it
-                    activeKey = it
-                    vaultLogin = false
-                    prefs.edit().putString("authKey", it).apply()
+                .onSuccess { login ->
+                    val p = active
+                    val forOwn = ownLoginFor?.takeIf { p?.syncId == it }
+                    // A Harbor profile's sign-in is the profile's: sealed into its vault, where
+                    // its Mac finds it too. The TV's own key is for a TV without Harbor.
+                    val into = forOwn ?: p?.let(::sourceOf)
+                    val sealed = into != null && harbor.signedIn && login.user != null &&
+                        runCatching { vault.writeStremio(into, login.authKey, login.user) }.getOrDefault(false)
+                    if (forOwn != null && !sealed) {
+                        error = "Couldn't keep the sign-in with this profile. Check that this TV is linked to your Mac."
+                        return@onSuccess
+                    }
+                    ownLoginFor = null
+                    if (forOwn != null && p != null) {
+                        // Signed in: now the profile stops using the primary's login.
+                        applyShare(p, null)
+                        return@onSuccess
+                    }
+                    activeKey = login.authKey
+                    vaultLogin = sealed
+                    if (!sealed) {
+                        authKey = login.authKey
+                        prefs.edit().putString("authKey", login.authKey).apply()
+                    }
                     stack.clear()
                     stack.add(Screen.Home)
                     loadHome()
@@ -797,6 +817,63 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun otherThanPrimary(): String? {
         val main = profiles.firstOrNull { it.isPrimary } ?: return null
         return main.name.takeIf { active != null && active?.syncId != main.syncId }
+    }
+
+    /** Set while the Stremio sign-in screen signs this profile (a syncId) in to an account of its own. */
+    var ownLoginFor by mutableStateOf<String?>(null)
+    /** Why the last Stremio login change didn't go through, for Settings. */
+    var shareNote by mutableStateOf<String?>(null)
+
+    /**
+     * "primary" or "own": whose Stremio login the active profile uses, when it may choose (a
+     * profile other than the primary, not a kid, on a Harbor account). Null otherwise.
+     */
+    fun stremioSource(): String? {
+        val p = active ?: return null
+        if (p.isPrimary || p.kid || !harbor.signedIn || otherThanPrimary() == null) return null
+        return if (sourceOf(p) != p.syncId) "primary" else "own"
+    }
+
+    /** Its own Stremio login: the one sealed in its vault, else signed in here first. */
+    fun useOwnStremio() {
+        val p = active ?: return
+        shareNote = null
+        if (vault.stremioKey(p.syncId) != null) return changeShare(p, null)
+        when (vault.status()) {
+            VaultStatus.Ready -> { error = null; ownLoginFor = p.syncId; push(Screen.Login) }
+            VaultStatus.Locked -> push(Screen.Unlock)
+            else -> shareNote = "Turn on sync in Harbor on your Mac first"
+        }
+    }
+
+    fun usePrimaryStremio() {
+        val p = active ?: return
+        val main = profiles.firstOrNull { it.isPrimary } ?: return
+        shareNote = null
+        changeShare(p, main.syncId)
+    }
+
+    private fun changeShare(p: TvProfile, to: String?) {
+        if (busy) return
+        busy = true
+        viewModelScope.launch {
+            applyShare(p, to)
+            busy = false
+        }
+    }
+
+    private suspend fun applyShare(p: TvProfile, to: String?) {
+        runCatching { harbor.setShareWith(p.syncId, to) }
+            .onSuccess { list ->
+                profiles = list
+                // Home again, on the login the profile now uses.
+                list.firstOrNull { it.syncId == p.syncId }?.let(::enter)
+            }
+            .onFailure {
+                android.util.Log.w("HarborTV", "Stremio login change failed: ${it.javaClass.simpleName}")
+                shareNote = "Couldn't change it. Try again."
+                if (stack.lastOrNull() == Screen.Login) error = shareNote
+            }
     }
 
     /** "own" or "primary": where the active profile takes a sign-in or key from. */

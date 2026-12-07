@@ -284,6 +284,10 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
             k to SigninEntry(t, (o["v"] as? JsonPrimitive)?.takeIf { it.isString }?.content)
         }?.toMap().orEmpty()
 
+    /** Seals a Stremio sign-in made on this TV into the profile's vault, where its Mac takes it up too (vault-section.ts). */
+    suspend fun writeStremio(syncId: String, authKey: String, user: JsonObject): Boolean =
+        editSealed(syncId, "vault") { it["stremio"] = buildJsonObject { put("authKey", authKey); put("user", user) } }
+
     /** The profile's own Stremio sign-in, as its Mac sealed it. */
     fun stremioKey(syncId: String): String? =
         (open(syncId, "vault") as? JsonObject)?.get("stremio")?.let { it as? JsonObject }

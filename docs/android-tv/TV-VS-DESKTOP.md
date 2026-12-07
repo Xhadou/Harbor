@@ -136,6 +136,10 @@ series):
       AniList, PublicMetaDB, Letterboxd, the sports key, IPTV playlists; Last.fm stays one
       for the account); the TV uses only Trakt and Simkl. Nuvio, media servers, Plex and
       the TVDB token stay per device.
+    - Stremio, per profile as on the Mac: a profile other than the primary (not a kid) uses
+      the primary's login or its own, switched in Settings. The switch rewrites that profile
+      in the account's roster, so every device follows. Its own login comes from its vault,
+      or is signed in on the TV and sealed into the vault, where the Mac takes it up.
     - Skips from the file's own MKV chapters, read with a ranged request since Media3 doesn't
       expose them, after the skip services as on the Mac.
     - Signing out or disconnecting in Settings and on Who's watching asks for a second press.
