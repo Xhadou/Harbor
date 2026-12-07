@@ -470,6 +470,13 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         val lifted = if (shown && rootHeight > 0f) ((chromeHeight - band) / rootHeight).coerceIn(SUB_FLOOR, 0.6f) else SUB_FLOOR
         val subLift by animateFloatAsState(lifted, tween(if (shown) fx.fadeInMs + 120 else fx.fadeOutMs + 160), label = "subLift")
         LaunchedEffect(subLift) { playerView?.subtitleView?.setBottomPaddingFraction(subLift) }
+        // The panel covers the right half: subtitles move into the left half with it, so none
+        // runs underneath (the subtitle view lays its lines out inside its padding).
+        val subRight by animateFloatAsState(
+            if (panelOpen) 0.5f else 0f,
+            tween(if (panelOpen) fx.fadeInMs + 120 else fx.fadeOutMs + 120), label = "subRight",
+        )
+        LaunchedEffect(subRight) { playerView?.subtitleView?.let { it.setPadding(0, 0, (it.width * subRight).toInt(), 0) } }
         val subSize = model.tvSettings.subSize
         // A styled file's own sizes stand at Medium, as before; another size is asked for, so it wins.
         LaunchedEffect(subSize, playerView) {
