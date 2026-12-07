@@ -2,6 +2,15 @@ package app.harbor.tv
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
@@ -202,6 +211,10 @@ fun CardMenuPanel(model: AppModel) {
         runCatching { first.requestFocus() }
     }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
+        // The page dims behind the menu, so the choice in front reads as the only thing to do.
+        AnimatedVisibility(menu != null, enter = fadeIn(tween(fx.fadeInMs + 120)), exit = fadeOut(tween(fx.fadeOutMs + 120))) {
+            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color(0x33000000), 1f to Color(0xB3000000))))
+        }
         AnimatedVisibility(
             menu != null,
             enter = slideInHorizontally(tween(fx.fadeInMs + 120)) { it },
@@ -209,7 +222,9 @@ fun CardMenuPanel(model: AppModel) {
         ) {
             val m = shown ?: return@AnimatedVisibility
             Column(
-                Modifier.fillMaxHeight().fillMaxWidth(0.4f).background(Color(0xFF101214))
+                Modifier.fillMaxHeight().fillMaxWidth(0.4f)
+                    .background(Brush.horizontalGradient(0f to Color(0xE6101214), 0.25f to Color(0xFA101214), 1f to Color(0xFF0C0E10)))
+                    .drawBehind { drawRect(Color.White.copy(alpha = 0.08f), size = Size(1.dp.toPx(), size.height)) }
                     .focusGroup()
                     .focusProperties { exit = { if (open[0]) FocusRequester.Cancel else FocusRequester.Default } }
                     .onPreviewKeyEvent { e ->
@@ -228,15 +243,20 @@ fun CardMenuPanel(model: AppModel) {
                     .padding(horizontal = 36.dp, vertical = 40.dp),
                 verticalArrangement = Arrangement.Center,
             ) {
-                Text(m.title, style = H.label.copy(fontSize = 22.sp_(), fontWeight = FontWeight.Medium), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Eyebrow("Options", Modifier.arrive(m, 0))
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    m.title, Modifier.arrive(m, 0),
+                    style = H.label.copy(fontSize = 28.sp_(), fontWeight = FontWeight.SemiBold), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
                 m.detail?.let {
-                    Spacer(Modifier.height(4.dp))
-                    Text(it, style = H.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.height(6.dp))
+                    Text(it, Modifier.arrive(m, 1), style = H.body.copy(color = H.text.copy(alpha = 0.62f)), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(28.dp))
                 m.actions.forEachIndexed { i, a ->
-                    MenuRow(a.label, if (i == 0) Modifier.focusRequester(first) else Modifier) { close(a) }
-                    Spacer(Modifier.height(8.dp))
+                    MenuRow(a.label, Modifier.arrive(m, 2 + i).then(if (i == 0) Modifier.focusRequester(first) else Modifier)) { close(a) }
+                    Spacer(Modifier.height(6.dp))
                 }
             }
         }
@@ -246,14 +266,23 @@ fun CardMenuPanel(model: AppModel) {
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun MenuRow(label: String, modifier: Modifier, onClick: () -> Unit) {
+    val fx = LocalFx.current
     var focused by remember { mutableStateOf(false) }
-    Box(
+    val lift by animateFloatAsState(if (focused) 1f else 0f, tween(fx.fadeInMs), label = "menuRow")
+    Row(
         modifier.fillMaxWidth()
-            .background(if (focused) H.light else H.surface, RoundedCornerShape(12.dp))
+            .graphicsLayer { val k = 1f + 0.025f * lift; scaleX = k; scaleY = k }
+            .background(lerp(Color.White.copy(alpha = 0.06f), H.light, lift), RoundedCornerShape(14.dp))
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = null, indication = null, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 14.dp),
+            .padding(horizontal = 20.dp, vertical = 15.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, style = H.label.copy(color = if (focused) H.onLight else H.text), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            label, Modifier.weight(1f),
+            style = H.label.copy(color = lerp(H.text.copy(alpha = 0.86f), H.onLight, lift), fontWeight = FontWeight.Medium),
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+        Text("›", Modifier.graphicsLayer { alpha = lift; translationX = (1f - lift) * -8.dp.toPx() }, style = H.label.copy(color = H.onLight, fontSize = 22.sp_()))
     }
 }
