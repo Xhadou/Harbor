@@ -151,6 +151,40 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
     }
 
     /**
+     * Takes a watched mark back (manual-watched.ts `markUnwatched`, movie-watched.ts): an
+     * episode leaves the watched set and joins the unwatched one, with its time, which wins
+     * over Stremio's own tick; a film leaves both of its sets.
+     */
+    suspend fun recordUnwatched(syncId: String, id: String, season: Int?, episode: Int?): Boolean {
+        val t = System.currentTimeMillis()
+        return editSealed(syncId, "sealed.watched") { next ->
+            if (season != null && episode != null) {
+                val key = "$id|$season|$episode"
+                next["episodes"] = withEntry(next["episodes"], key, t, null)
+                next["watchedAt"] = withEntry(next["watchedAt"], key, t, null)
+                next["unwatched"] = withEntry(next["unwatched"], key, t, JsonObject(emptyMap()), set = true)
+                next["unwatchedAt"] = withEntry(next["unwatchedAt"], key, t, JsonPrimitive(t))
+            } else {
+                next["movies"] = withEntry(next["movies"], id, t, null)
+                next["flags"] = withEntry(next["flags"], id, t, null)
+            }
+        }
+    }
+
+    /**
+     * Takes titles off the profile's own Continue Watching (cw-dismiss.ts): a dismissal at
+     * `t` hides every entry not newer than it, so watching again brings the title back.
+     */
+    suspend fun recordDismissed(syncId: String, ids: Collection<String>, videoId: String?): Boolean {
+        val t = System.currentTimeMillis()
+        return editSealed(syncId, "sealed.watching") { next ->
+            var store = next["dismissed"]
+            for (id in ids) store = withEntry(store, id, t, buildJsonObject { put("t", t); videoId?.let { put("v", it) } })
+            next["dismissed"] = store ?: JsonObject(emptyMap())
+        }
+    }
+
+    /**
      * Puts titles in or out of the profile's share of a library it shares with others
      * (profile-library.ts `recordLibraryOwnership`): one `{ on, t }` per id in the sealed
      * library's owners map.
@@ -195,7 +229,7 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
      * One keyed store with `key` written at `t`, or removed at `t` when `value` is null. A set's
      * entries carry only their time (keyed-merge.ts trackStore).
      */
-    private fun withEntry(store: JsonElement?, key: String, t: Long, value: JsonObject?, set: Boolean = false): JsonObject {
+    private fun withEntry(store: JsonElement?, key: String, t: Long, value: JsonElement?, set: Boolean = false): JsonObject {
         val o = store as? JsonObject
         val items = ((o?.get("items") as? JsonObject) ?: JsonObject(emptyMap())).toMutableMap()
         val gone = ((o?.get("gone") as? JsonObject) ?: JsonObject(emptyMap())).toMutableMap()

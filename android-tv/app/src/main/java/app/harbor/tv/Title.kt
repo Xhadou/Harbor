@@ -191,7 +191,7 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                                     model.relatedReturn.remove(d.id)
                                     runCatching { me.requestFocus() }.onFailure { runCatching { playFocus.requestFocus() } }
                                 }
-                                PreviewCard(m, width, Modifier.focusRequester(me), onFocus = {}) {
+                                PreviewCard(m, width, Modifier.focusRequester(me).holdMenu(model) { posterMenu(model, m, it) }, onFocus = {}) {
                                     model.relatedReturn[d.id] = m.id
                                     model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
                                 }
@@ -506,7 +506,8 @@ private fun Episodes(model: AppModel, meta: Meta, all: List<Video>, start: Video
                 items(list.size, key = { list[it].id }) { i ->
                     val v = list[i]
                     val progress = lib?.state?.takeIf { it.video_id == v.id && it.duration > 0 }?.let { it.timeOffset.toFloat() / it.duration } ?: 0f
-                    EpisodeTile(v, "${v.season}:${v.episode}" in model.watchedEpisodes, progress, onPlay)
+                    val watched = "${v.season}:${v.episode}" in model.watchedEpisodes
+                    EpisodeTile(v, watched, progress, Modifier.holdMenu(model) { episodeMenu(model, meta, v, watched, it) }, onPlay)
                 }
             }
         }
@@ -541,7 +542,7 @@ private fun SeasonChip(label: String, selected: Boolean, onClick: () -> Unit) {
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun EpisodeTile(v: Video, watched: Boolean, progress: Float, onPlay: (Video, FocusRequester) -> Unit) {
+private fun EpisodeTile(v: Video, watched: Boolean, progress: Float, hold: Modifier, onPlay: (Video, FocusRequester) -> Unit) {
     val fx = LocalFx.current
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -567,6 +568,7 @@ private fun EpisodeTile(v: Video, watched: Boolean, progress: Float, onPlay: (Vi
                 }
                 .background(H.surface, RoundedCornerShape(10.dp))
                 .onFocusChanged { focused = it.isFocused}
+                .then(hold)
                 .clickable(interactionSource = null, indication = null) { onPlay(v, me) },
         ) {
             if (v.thumbnail != null) AsyncImage(still, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = if (watched) 0.55f else 1f)

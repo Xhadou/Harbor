@@ -224,7 +224,7 @@ private fun ContinueSection(model: AppModel, spot: Spot, first: FocusRequester, 
     Section(CONTINUE, edge, spot.indexIn(CONTINUE, model.continueWatching.map { it._id })) {
         items(model.continueWatching, key = { it._id }) { c ->
             val key = "$CONTINUE/${c._id}"
-            WideCard(c, width, spot.modifier(key, first), { spot.left(key) }) {
+            WideCard(c, width, spot.modifier(key, first).holdMenu(model) { continueMenu(model, c, it) }, { spot.left(key) }) {
                 model.openDetail(Screen.Detail(c.type, c._id, c.name, c.poster, c.state?.video_id))
             }
         }
@@ -251,7 +251,7 @@ private fun LazyListScope.metaRows(model: AppModel, rows: List<Row>, spot: Spot,
         Section(row.title, startIndex = spot.indexIn(row.title, row.items.map { it.id })) {
             items(row.items, key = { it.id }) { m ->
                 val key = "${row.title}/${m.id}"
-                PreviewCard(m, width, spot.modifier(key, first), { spot.left(key) }) {
+                PreviewCard(m, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, { spot.left(key) }) {
                     model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
                 }
             }
@@ -295,7 +295,7 @@ private fun LibraryPage(model: AppModel, first: FocusRequester) {
         }
         items(model.saved, key = { "s" + it.id }) { m ->
             val key = "$SAVED/${m.id}"
-            PosterCard(m.name, m.poster, 0f, width, spot.modifier(key, first), { spot.left(key) }) {
+            PosterCard(m.name, m.poster, 0f, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, { spot.left(key) }) {
                 model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
             }
         }

@@ -1,0 +1,229 @@
+package app.harbor.tv
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.ExperimentalTvMaterial3Api
+import androidx.tv.material3.Text
+
+/*
+ * Holding OK on a card opens a short menu beside the page: the TV's form of the Mac's
+ * right-click (Remove from Continue Watching, Mark as watched, the Watchlist).
+ */
+
+/** One line of the menu. `leaves`: the card goes away, so focus first steps to its neighbour. */
+class MenuAction(val label: String, val leaves: Boolean = false, val run: () -> Unit)
+
+class CardMenu(val title: String, val detail: String?, val actions: List<MenuAction>, val returnTo: FocusRequester)
+
+private val SelectKeys = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
+
+/**
+ * Holding OK opens the card's menu; a press still opens the card. The hold is the remote's
+ * key repeat, which starts about half a second in, and the release that ends it is kept from
+ * the card.
+ */
+internal fun Modifier.holdMenu(model: AppModel, menu: (FocusRequester) -> CardMenu): Modifier = composed {
+    val me = remember { FocusRequester() }
+    val held = remember { BooleanArray(1) }
+    focusRequester(me).onPreviewKeyEvent { e ->
+        if (e.key !in SelectKeys) return@onPreviewKeyEvent false
+        when (e.type) {
+            KeyEventType.KeyDown -> when {
+                e.nativeKeyEvent.repeatCount == 0 -> { held[0] = false; false }
+                held[0] -> true
+                else -> { held[0] = true; model.menu = menu(me); true }
+            }
+            KeyEventType.KeyUp -> if (held[0]) { held[0] = false; true } else false
+            else -> false
+        }
+    }
+}
+
+/** "S2 · E8" from a video id ("tt…:2:8"; "kitsu:42:8" is season 1). */
+internal fun seasonEpisode(id: String, videoId: String?): Pair<Int, Int>? {
+    val rest = videoId?.removePrefix(id)?.removePrefix(":")?.split(':')?.mapNotNull { it.toIntOrNull() } ?: return null
+    return when {
+        rest.size >= 2 -> rest[rest.size - 2] to rest.last()
+        rest.size == 1 -> 1 to rest[0]
+        else -> null
+    }
+}
+
+private fun watchlistAction(model: AppModel, m: Meta): MenuAction {
+    val on = model.inWatchlist(m.id)
+    return MenuAction(if (on) "Remove from Watchlist" else "Add to Watchlist") { model.setLibrary(m, !on) }
+}
+
+/** A Continue Watching card. Marking it watched also takes it off the row: it's finished. */
+fun continueMenu(model: AppModel, item: LibItem, returnTo: FocusRequester): CardMenu {
+    val ep = if (item.type == "movie") null else seasonEpisode(item._id, item.state?.video_id)
+    return CardMenu(
+        item.name, ep?.let { (s, e) -> "S$s · E$e" },
+        listOf(
+            MenuAction("Remove from Continue Watching", leaves = true) { model.removeFromContinue(item) },
+            MenuAction("Mark as watched", leaves = true) {
+                model.setWatched(item.type, item._id, item.name, item.poster, ep?.first, ep?.second, true)
+                model.removeFromContinue(item)
+            },
+            watchlistAction(model, Meta(id = item._id, type = item.type, name = item.name, poster = item.poster)),
+        ),
+        returnTo,
+    )
+}
+
+/** A poster: the Watchlist, and for a film its watched mark. */
+fun posterMenu(model: AppModel, m: Meta, returnTo: FocusRequester): CardMenu {
+    val actions = mutableListOf<MenuAction>()
+    // Taken out on My Library, the poster leaves the page.
+    actions += watchlistAction(model, m).let { a -> if (model.inWatchlist(m.id)) MenuAction(a.label, leaves = model.place == Place.Library, a.run) else a }
+    if (m.type == "movie") {
+        val watched = model.filmWatched(m.id)
+        actions += MenuAction(if (watched) "Mark as unwatched" else "Mark as watched") {
+            model.setWatched("movie", m.id, m.name, m.poster, null, null, !watched)
+        }
+    }
+    return CardMenu(m.name, null, actions, returnTo)
+}
+
+/** An episode on the title page. */
+fun episodeMenu(model: AppModel, meta: Meta, v: Video, watched: Boolean, returnTo: FocusRequester): CardMenu =
+    CardMenu(
+        meta.name, "S${v.season} · E${v.episode}  ${v.label}",
+        listOf(
+            MenuAction(if (watched) "Mark as unwatched" else "Mark as watched") {
+                model.setWatched(meta.type, meta.id, meta.name, meta.poster, v.season, v.episode, !watched)
+            },
+        ),
+        returnTo,
+    )
+
+/**
+ * The open menu, sliding in over the right of the screen like the sources. Back closes it and
+ * focus goes back to the card; a choice that takes the card away hands focus to its neighbour
+ * first, so the page never loses it.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class, ExperimentalComposeUiApi::class)
+@Composable
+fun CardMenuPanel(model: AppModel) {
+    val fx = LocalFx.current
+    val menu = model.menu
+    // Kept while it slides away.
+    var shown by remember { mutableStateOf<CardMenu?>(null) }
+    if (menu != null) shown = menu
+    val open = remember { BooleanArray(1) }
+    open[0] = menu != null
+    // The hold that opened the menu ends in a release here; only a fresh press chooses.
+    val armed = remember { BooleanArray(1) }
+    val first = remember { FocusRequester() }
+    val focus = LocalFocusManager.current
+
+    fun close(action: MenuAction?) {
+        val m = model.menu ?: return
+        open[0] = false
+        model.menu = null
+        runCatching { m.returnTo.requestFocus() }
+        if (action?.leaves == true && !focus.moveFocus(FocusDirection.Right)) focus.moveFocus(FocusDirection.Left)
+        action?.run?.invoke()
+    }
+
+    LaunchedEffect(menu) {
+        if (menu == null) return@LaunchedEffect
+        armed[0] = false
+        runCatching { first.requestFocus() }
+    }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
+        AnimatedVisibility(
+            menu != null,
+            enter = slideInHorizontally(tween(fx.fadeInMs + 120)) { it },
+            exit = slideOutHorizontally(tween(fx.fadeOutMs + 120)) { it },
+        ) {
+            val m = shown ?: return@AnimatedVisibility
+            Column(
+                Modifier.fillMaxHeight().fillMaxWidth(0.4f).background(Color(0xFF101214))
+                    .focusGroup()
+                    .focusProperties { exit = { if (open[0]) FocusRequester.Cancel else FocusRequester.Default } }
+                    .onPreviewKeyEvent { e ->
+                        when {
+                            // Back as a key, as in the player: Compose turns it into a focus exit,
+                            // which the panel holds. Closed on the release, so the app's own Back
+                            // handler never sees it.
+                            e.key == Key.Back -> { if (e.type == KeyEventType.KeyUp) close(null); true }
+                            e.key in SelectKeys -> {
+                                if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) armed[0] = true
+                                !armed[0]
+                            }
+                            else -> open[0] && (e.key == Key.DirectionLeft || e.key == Key.DirectionRight)
+                        }
+                    }
+                    .padding(horizontal = 36.dp, vertical = 40.dp),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(m.title, style = H.label.copy(fontSize = 22.sp_(), fontWeight = FontWeight.Medium), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                m.detail?.let {
+                    Spacer(Modifier.height(4.dp))
+                    Text(it, style = H.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Spacer(Modifier.height(24.dp))
+                m.actions.forEachIndexed { i, a ->
+                    MenuRow(a.label, if (i == 0) Modifier.focusRequester(first) else Modifier) { close(a) }
+                    Spacer(Modifier.height(8.dp))
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun MenuRow(label: String, modifier: Modifier, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    Box(
+        modifier.fillMaxWidth()
+            .background(if (focused) H.light else H.surface, RoundedCornerShape(12.dp))
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(interactionSource = null, indication = null, onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+    ) {
+        Text(label, style = H.label.copy(color = if (focused) H.onLight else H.text), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
