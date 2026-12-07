@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -73,19 +74,46 @@ internal fun Modifier.cardLift(focused: Boolean): Modifier {
         .then(if (!fx.shadows && focused) Modifier.border(2.dp, H.light.copy(alpha = 0.92f), CardShape) else Modifier)
 }
 
-/** Light catching the top of a lifted card: a sheen over its upper part, on tiers with gradients. */
+/**
+ * Light catching a lifted card: a soft sheen over its top, and once, as the focus lands, a band
+ * of light sweeping across it corner to corner, as tvOS's cards catch the light when they tilt.
+ * Drawn as one rounded rectangle on the card itself: no layer, no offscreen pass, on every tier.
+ */
 @Composable
 private fun Sheen(focused: Boolean) {
     val fx = LocalFx.current
-    if (!fx.backdropGradients) return
     val a by animateFloatAsState(if (focused) 1f else 0f, tween(fx.liftMs + 60), label = "sheen")
+    val sweep = remember { androidx.compose.animation.core.Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(focused) {
+        if (!focused) return@LaunchedEffect
+        sweep.snapTo(0f)
+        kotlinx.coroutines.delay(fx.liftMs / 2L)
+        sweep.animateTo(1f, tween(GLINT_MS, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+    }
     if (a <= 0f) return
     Box(
-        Modifier.fillMaxSize()
-            .graphicsLayer { alpha = a; compositingStrategy = CompositingStrategy.ModulateAlpha }
-            .background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.16f), 0.45f to Color.Transparent), CardShape),
+        Modifier.fillMaxSize().drawBehind {
+            val r = androidx.compose.ui.geometry.CornerRadius(CardRadius.toPx())
+            drawRoundRect(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.14f * a), 0.4f to Color.Transparent), cornerRadius = r)
+            val t = sweep.value
+            if (t in 0.001f..0.999f) {
+                // A diagonal band, a third of the card wide, from beyond its left edge to beyond its right.
+                val w = size.width; val h = size.height
+                val x = -w * 0.6f + t * w * 2.2f
+                drawRoundRect(
+                    Brush.linearGradient(
+                        0f to Color.Transparent, 0.5f to Color.White.copy(alpha = 0.22f * a), 1f to Color.Transparent,
+                        start = androidx.compose.ui.geometry.Offset(x, 0f), end = androidx.compose.ui.geometry.Offset(x + w * 0.45f, h * 0.45f),
+                    ),
+                    cornerRadius = r,
+                )
+            }
+        },
     )
 }
+
+/** How long the light takes to cross a focused card. */
+private const val GLINT_MS = 720
 
 /**
  * A poster. `label`: the name under it, for grids; rows leave it out, as the title's details

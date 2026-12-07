@@ -215,3 +215,37 @@ fun <T> SoftSwap(target: T, modifier: Modifier = Modifier, content: @Composable 
         },
     ) { content(shown) }
 }
+
+/** The gap between parts of one arrival: logo, then facts, then words, then buttons. */
+internal const val ARRIVE_STAGGER_MS = 70
+
+/**
+ * Part of a screen arriving in its turn, after the Apple TV app's entrances: it fades in and
+ * rises a little, `order` beats after the first part, each time `key` changes. Only the layer's
+ * alpha and position move, so it costs the same on every tier.
+ */
+@Composable
+internal fun Modifier.arrive(key: Any?, order: Int, rise: androidx.compose.ui.unit.Dp = 14.dp): Modifier {
+    val fx = LocalFx.current
+    val a = remember { androidx.compose.animation.core.Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(key) {
+        a.snapTo(0f)
+        kotlinx.coroutines.delay((order * ARRIVE_STAGGER_MS).toLong())
+        a.animateTo(1f, tween(fx.fadeInMs + 220, easing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f)))
+    }
+    return graphicsLayer {
+        alpha = a.value
+        translationY = (1f - a.value) * rise.toPx()
+        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
+    }
+}
+
+/** Small capitals over a title, as the Apple TV app labels what it features ("NO. 3 IN FILMS"). */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+internal fun Eyebrow(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text.uppercase(), modifier = modifier, maxLines = 1,
+        style = H.caption.copy(color = H.text.copy(alpha = 0.72f), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, fontSize = 12.sp_(), letterSpacing = androidx.compose.ui.unit.TextUnit(1.6f, androidx.compose.ui.unit.TextUnitType.Sp)),
+    )
+}

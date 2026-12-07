@@ -49,11 +49,13 @@ object Stage {
     var playing by mutableStateOf(false)
     /** Hold the trailer still: something opened over the stage. */
     var paused by mutableStateOf(false)
+    /** The picture moves in very slowly while it is on show, as a featured picture does on the Apple TV app. */
+    var drift by mutableStateOf(false)
 }
 
 /** Sets the stage while the calling screen is shown. */
 @Composable
-fun StageOf(image: String?, dim: Float = 0f, trailer: Meta? = null, trailerWaitMs: Long = 2_500L, paused: Boolean = false) {
+fun StageOf(image: String?, dim: Float = 0f, trailer: Meta? = null, trailerWaitMs: Long = 2_500L, paused: Boolean = false, drift: Boolean = false) {
     // Set during composition's apply, so the picture is asked for in the same frame as the page.
     androidx.compose.runtime.SideEffect {
         if (Stage.image != image) Stage.image = image
@@ -61,11 +63,12 @@ fun StageOf(image: String?, dim: Float = 0f, trailer: Meta? = null, trailerWaitM
         if (Stage.trailer?.id != trailer?.id) Stage.trailer = trailer
         Stage.trailerWaitMs = trailerWaitMs
         if (Stage.paused != paused) Stage.paused = paused
+        if (Stage.drift != drift) Stage.drift = drift
     }
 }
 
 /** A picture on the stage: it appears once it has loaded, so a slow picture never shows as a gap. */
-private class Layer(val url: String) { val alpha = Animatable(0f); var loaded by mutableStateOf(false) }
+private class Layer(val url: String) { val alpha = Animatable(0f); val zoom = Animatable(1f); var loaded by mutableStateOf(false) }
 
 /** The stage itself: drawn once, under every screen. */
 @Composable
@@ -103,6 +106,12 @@ fun StageLayer() {
                         layers.removeAll { it !== l }
                     }
                 }
+                // The slow move: one scale of one picture, a single textured quad a frame, cheap on every GPU.
+                LaunchedEffect(l.loaded, top, Stage.drift) {
+                    if (!l.loaded || !top) return@LaunchedEffect
+                    if (Stage.drift) l.zoom.animateTo(1.07f, tween(DRIFT_MS, easing = LinearEasing))
+                    else l.zoom.animateTo(1f, tween(fx.stageFadeMs * 2, easing = FastOutSlowInEasing))
+                }
                 val lite = !fx.backdropGradients
                 val request = remember(l.url, lite) {
                     ImageRequest.Builder(context).data(l.url).size(if (fx.imageScale > 1f) 1920 else 1280, if (fx.imageScale > 1f) 1080 else 720)
@@ -113,7 +122,11 @@ fun StageLayer() {
                     request, null,
                     Modifier.fillMaxSize().graphicsLayer {
                         // A slow drift while it comes in, as the Apple TV app's artwork settles.
-                        if (fx.stageDrift) { val s = 1.04f - 0.04f * l.alpha.value; scaleX = s; scaleY = s }
+                        val settle = if (fx.stageDrift) 0.04f * (1f - l.alpha.value) else 0f
+                        val s = l.zoom.value + settle
+                        scaleX = s; scaleY = s
+                        // Grows from the top right, where the picture is whole, not from under the words.
+                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.7f, 0.3f)
                     },
                     contentScale = ContentScale.Crop,
                     alpha = l.alpha.value,
@@ -145,18 +158,23 @@ fun StageLayer() {
 /** How long a picture must stay wanted before it is fetched: one move along a row is about 200 ms. */
 private const val STAGE_SETTLE_MS = 260L
 
+/** How long the slow move takes: long enough that it is felt more than seen. */
+private const val DRIFT_MS = 24_000
+
 /**
  * The stage's shade, painted into the picture: words sit on the left and rows along the foot,
  * so the picture gives way there, as the Apple TV app shades its artwork, and stays whole at the
  * top right. Lite's is darker all over, as its screens carry more words on less contrast.
  */
 private class StageShade(private val lite: Boolean) : coil.transform.Transformation {
-    override val cacheKey = "harbor.stageShade.v1.$lite"
+    override val cacheKey = "harbor.stageShade.v2.$lite"
     override suspend fun transform(input: android.graphics.Bitmap, size: coil.size.Size): android.graphics.Bitmap {
         val out = input.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
         val c = android.graphics.Canvas(out)
         val w = out.width.toFloat(); val h = out.height.toFloat()
-        val bg = 0x0B0C0E
+        // The page under the picture takes a little of the picture's own colour, as the Apple TV
+        // app tints its pages from the artwork, instead of every title fading into the same black.
+        val bg = tintOf(input)
         fun a(alpha: Float) = (((alpha * 255).toInt() shl 24) or bg)
         val p = android.graphics.Paint()
         if (lite) c.drawColor(a(0.28f))
@@ -166,4 +184,15 @@ private class StageShade(private val lite: Boolean) : coil.transform.Transformat
         c.drawRect(0f, 0f, w, h, p)
         return out
     }
+}
+
+/** The page's colour mixed with a fifth of the picture's average, darkened: a tint, never a colour. */
+private fun tintOf(b: android.graphics.Bitmap): Int {
+    val small = android.graphics.Bitmap.createScaledBitmap(if (b.config == android.graphics.Bitmap.Config.HARDWARE) b.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else b, 8, 8, true)
+    var r = 0; var g = 0; var bl = 0
+    for (x in 0 until 8) for (y in 0 until 8) { val c = small.getPixel(x, y); r += (c shr 16) and 255; g += (c shr 8) and 255; bl += c and 255 }
+    r /= 64; g /= 64; bl /= 64
+    // A quarter of the way to the picture's colour at 40 % strength: a 200 red lifts the page's 11 to about 28.
+    fun mix(base: Int, c: Int) = (base * 0.75f + c * 0.4f * 0.25f).toInt().coerceIn(0, 255)
+    return (mix(0x0B, r) shl 16) or (mix(0x0C, g) shl 8) or mix(0x0E, bl)
 }
