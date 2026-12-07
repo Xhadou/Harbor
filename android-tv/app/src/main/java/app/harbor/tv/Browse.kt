@@ -422,7 +422,7 @@ private fun LibraryPage(model: AppModel, first: FocusRequester) {
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun SettingsPage(model: AppModel, first: FocusRequester) {
+private fun SettingsPage(model: AppModel, first: FocusRequester) = androidx.compose.runtime.CompositionLocalProvider(LocalSettingsReturn provides model.returnTo) {
     Column(Modifier.fillMaxSize().padding(start = PageEdge, end = Gutter), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         PageTitle(Place.Settings.label)
         model.active?.let { p ->
@@ -448,7 +448,7 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) {
             // Sharing hides this profile's own library and addons until it switches back: asked twice.
             if (stremioChoice == "own") SettingRow(
                 if (model.vaultLogin) "Stremio" else "", model.shareNote ?: "Or use $mainName's. This profile's own library stays, hidden",
-                confirm("share", "Use $mainName's"), Modifier,
+                confirm("share", "Use $mainName's"), Modifier, key = "stremio-share",
             ) { twice("share") { model.usePrimaryStremio() } }
         }
         val context = androidx.compose.ui.platform.LocalContext.current
@@ -470,7 +470,7 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) {
             if (s == null) SettingRow(t.label, "Mark what you watch on ${t.label} as you watch it", "Connect", Modifier) { model.connect(t) }
             else SettingRow(t.label, "Connected" + (s.username?.let { " as $it" } ?: ""), confirm(t.name, "Disconnect"), Modifier) { twice(t.name) { model.disconnect(t) } }
             if (primaryName != null && model.primaryHas(t)) {
-                SettingRow("", "Or use $primaryName's ${t.label}", "Use $primaryName's", Modifier) { model.setSigninSource(t.key, "primary") }
+                SettingRow("", "Or use $primaryName's ${t.label}", "Use $primaryName's", Modifier, key = "${t.label}-primary") { model.setSigninSource(t.key, "primary") }
             }
         }
         SettingRow("Subtitle size", "For every video on this TV", model.tvSettings.subSize.label, Modifier) { model.tvSettings.nextSubSize() }
@@ -491,15 +491,23 @@ private fun tierName(t: Tier) = t.name.lowercase().replaceFirstChar { it.upperca
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun SettingRow(title: String, detail: String, action: String, modifier: Modifier, onClick: () -> Unit) {
+private fun SettingRow(title: String, detail: String, action: String, modifier: Modifier, key: String = title, onClick: () -> Unit) {
+    // Each row answers to its key, so coming back to Settings (Back from a sign-in it opened)
+    // lands on the row left, as cards do on the other pages.
+    val requesters = LocalSpotRequesters.current
+    val returns = LocalSettingsReturn.current
+    val spot = Modifier.focusRequester(requesters.getOrPut(key) { FocusRequester() })
+        .onFocusChanged { if (it.isFocused) returns[Place.Settings] = key }
     androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(0.7f), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, style = H.label.copy(fontSize = 18.sp_()))
             Text(detail, style = H.body)
         }
-        FocusButton(action, modifier, onClick)
+        FocusButton(action, modifier.then(spot), onClick)
     }
 }
+
+private val LocalSettingsReturn = androidx.compose.runtime.staticCompositionLocalOf { mutableMapOf<Place, String>() }
 
 /**
  * How the page scrolls to the focused card. Android TV's own rule pulls every focused item to
