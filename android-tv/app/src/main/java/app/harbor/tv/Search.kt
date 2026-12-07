@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -204,12 +205,12 @@ internal fun SearchPage(model: AppModel, first: FocusRequester) {
             FadeThrough(showing, Modifier.fillMaxSize()) { now ->
                 when (now) {
                     "start" -> StartPane(model, s)
-                    "loading" -> Text("Searching…", style = H.body)
+                    "loading" -> Text("Searching…", style = H.body.copy(color = H.dim), modifier = Modifier.padding(top = 4.dp).arrive("loading", 1))
                     else -> {
                         @Suppress("UNCHECKED_CAST")
                         val rows = now as List<Row>
                         if (rows.isEmpty()) {
-                            Text("Nothing found for “${s.query.trim()}”.", style = H.body)
+                            EmptyNote(Icons.Outlined.Search, "Nothing found", "No film or series matches “${s.query.trim()}”. Try fewer letters.", Modifier.padding(top = 60.dp))
                         } else {
                             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
                                 items(rows, key = { it.title }) { row ->

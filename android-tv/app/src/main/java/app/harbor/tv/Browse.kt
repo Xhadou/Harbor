@@ -45,6 +45,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Tv
+import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.layout.onPlaced
@@ -508,7 +509,7 @@ private fun PageTitle(title: String) {
 
 private const val SAVED = "Saved"
 
-@OptIn(ExperimentalTvMaterial3Api::class)
+@OptIn(ExperimentalTvMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun LibraryPage(model: AppModel, first: FocusRequester) {
     val width = cardWidth()
@@ -516,32 +517,38 @@ private fun LibraryPage(model: AppModel, first: FocusRequester) {
     StageOf(focusedPicture, dim = 0.62f)
     val spot = Spot(model, Place.Library, keysOf(false, model.continueWatching, listOf(Row(SAVED, model.saved))), LocalSpotRequesters.current)
     val saved = model.scrollOf[Place.Library]
-    val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState(saved?.first ?: 0, saved?.second ?: 0)
-    DisposableEffect(grid) { onDispose { model.scrollOf[Place.Library] = grid.firstVisibleItemIndex to grid.firstVisibleItemScrollOffset } }
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(width + 16.dp),
-        modifier = Modifier.fillMaxSize(),
-        state = grid,
-        contentPadding = PaddingValues(start = PageEdge, end = Gutter, bottom = 40.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(22.dp),
-    ) {
-        item(span = { GridItemSpan(maxLineSpan) }) { PageTitle(Place.Library.label) }
-        if (model.continueWatching.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
-            ContinueSection(model, spot, first, edge = 0.dp) { focusedPicture = it.picture }
+    val list = androidx.compose.foundation.lazy.rememberLazyListState(saved?.first ?: 0, saved?.second ?: 0)
+    DisposableEffect(list) { onDispose { model.scrollOf[Place.Library] = list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset } }
+    // As many posters to a line as fit at the size every other row uses.
+    val room = LocalConfiguration.current.screenWidthDp - PageEdge.value - Gutter.value
+    val perLine = kotlin.math.round((room + CardGap.value) / (width.value + CardGap.value)).toInt().coerceAtLeast(1)
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides PageScroll) {
+    LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 48.dp)) {
+        item(key = "title") { Box(Modifier.padding(start = PageEdge)) { PageTitle(Place.Library.label) } }
+        // The row runs to the screen's edges, as on Home, so a lifted card is never cut.
+        if (model.continueWatching.isNotEmpty()) item(key = "continue") {
+            ContinueSection(model, spot, first, edge = PageEdge) { focusedPicture = it.picture }
         }
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Text(
-                if (model.saved.isEmpty()) "Nothing saved yet. Titles you add to your library on any device show up here." else SAVED,
-                style = if (model.saved.isEmpty()) H.body else H.label, modifier = Modifier.padding(top = 8.dp),
-            )
-        }
-        items(model.saved, key = { "s" + it.id }) { m ->
-            val key = "$SAVED/${m.id}"
-            PosterCard(m.name, m.poster, 0f, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, { spot.left(key); focusedPicture = m.background ?: backdropOf(m.id) }) {
-                model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
+        item(key = "savedHead") {
+            if (model.saved.isEmpty()) EmptyNote(
+                androidx.compose.material.icons.Icons.Outlined.Bookmarks, "Nothing saved yet",
+                "Titles you add to your library on any device show up here.", Modifier.padding(top = 40.dp),
+            ) else Row(Modifier.padding(start = PageEdge, top = 18.dp, bottom = 14.dp), verticalAlignment = Alignment.Bottom) {
+                Text(SAVED, style = H.headline)
+                Text("  ${model.saved.size}", style = H.headline.copy(color = H.faint))
             }
         }
+        items(model.saved.chunked(perLine), key = { line -> "s" + line.first().id }) { line ->
+            Row(Modifier.padding(start = PageEdge, bottom = 26.dp), horizontalArrangement = Arrangement.spacedBy(CardGap)) {
+                line.forEach { m ->
+                    val key = "$SAVED/${m.id}"
+                    PosterCard(m.name, m.poster, 0f, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, { spot.left(key); focusedPicture = m.background ?: backdropOf(m.id) }) {
+                        model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
+                    }
+                }
+            }
+        }
+    }
     }
 }
 
@@ -676,6 +683,19 @@ private fun groupNote(g: String) = when (g) {
     "Playback" -> "What plays next and how subtitles look on this TV"
     "Connections" -> "Services that keep track of what you watch"
     else -> "How Harbor looks and moves on this TV"
+}
+
+/** An empty place: a faint large icon, what is missing, and where it would come from. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+internal fun EmptyNote(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, hint: String, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth().arrive(title, 0), horizontalAlignment = Alignment.CenterHorizontally) {
+        androidx.compose.foundation.Image(icon, null, Modifier.size(72.dp), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(H.faint))
+        Spacer(Modifier.height(16.dp))
+        Text(title, style = H.title.copy(fontSize = 22.sp_()))
+        Spacer(Modifier.height(6.dp))
+        Text(hint, style = H.body.copy(color = H.dim), textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.widthIn(max = 420.dp))
+    }
 }
 
 private fun tierName(t: Tier) = t.name.lowercase().replaceFirstChar { it.uppercase() }
