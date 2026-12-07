@@ -1,0 +1,202 @@
+package app.harbor.tv
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.ExperimentalTvMaterial3Api
+import androidx.tv.material3.Text
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import coil.transform.RoundedCornersTransformation
+
+/** Cards' corners: the Apple TV app's are soft but not round. */
+internal val CardRadius = 12.dp
+private val CardShape = RoundedCornerShape(CardRadius)
+
+/** The space between cards in a row: tvOS's 40 pt. */
+internal val CardGap = 20.dp
+
+/**
+ * How a card shows focus, after the Apple TV app: it lifts toward you (larger, with a soft
+ * shadow under it on tiers that can afford one) and catches the light along its top edge. No
+ * outline, except on Lite, whose GPU draws no shadow: a thin light edge tells it apart there.
+ */
+@Composable
+internal fun Modifier.cardLift(focused: Boolean): Modifier {
+    val fx = LocalFx.current
+    val lift by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "cardLift")
+    val density = LocalDensity.current
+    val elevation = with(density) { 22.dp.toPx() }
+    return this
+        .graphicsLayer {
+            scaleX = lift; scaleY = lift
+            if (fx.shadows) {
+                // Grows with the lift, so the card rises rather than a shadow switching on.
+                shadowElevation = elevation * ((lift - 1f) / (fx.lift - 1f)).coerceIn(0f, 1f)
+                shape = CardShape
+                clip = false
+                ambientShadowColor = Color.Black
+                spotShadowColor = Color.Black
+            }
+        }
+        .then(if (!fx.shadows && focused) Modifier.border(2.dp, H.light.copy(alpha = 0.92f), CardShape) else Modifier)
+}
+
+/** Light catching the top of a lifted card: a sheen over its upper part, on tiers with gradients. */
+@Composable
+private fun Sheen(focused: Boolean) {
+    val fx = LocalFx.current
+    if (!fx.backdropGradients) return
+    val a by animateFloatAsState(if (focused) 1f else 0f, tween(fx.liftMs + 60), label = "sheen")
+    if (a <= 0f) return
+    Box(
+        Modifier.fillMaxSize()
+            .graphicsLayer { alpha = a; compositingStrategy = CompositingStrategy.ModulateAlpha }
+            .background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.16f), 0.45f to Color.Transparent), CardShape),
+    )
+}
+
+/**
+ * A poster. `label`: the name under it, for grids; rows leave it out, as the title's details
+ * are shown above them. Until the picture comes the card shows the name on a quiet panel.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+internal fun PosterTile(
+    name: String, poster: String?, width: Dp, modifier: Modifier = Modifier, label: Boolean = false, sub: String? = null,
+    progress: Float = 0f, onFocus: () -> Unit = {}, onClick: () -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    val fx = LocalFx.current
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val widthPx = with(density) { (width.toPx() * fx.imageScale * fx.lift).toInt() }
+    val radius = with(density) { CardRadius.toPx() }
+    val request = remember(poster, widthPx) {
+        ImageRequest.Builder(context).data(poster).size(widthPx, (widthPx * 1.5f).toInt())
+            .transformations(RoundedCornersTransformation(radius)).allowHardware(true).crossfade(fx.crossfadeMs).build()
+    }
+    var loaded by remember(poster) { mutableStateOf(false) }
+    Column(Modifier.width(width)) {
+        Box(
+            Modifier.fillMaxWidth().height(width * 1.5f)
+                .then(modifier)
+                .cardLift(focused)
+                .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
+                .clickable(interactionSource = null, indication = null, onClick = onClick),
+        ) {
+            if (!loaded) Box(Modifier.fillMaxSize().background(H.surface, CardShape).padding(12.dp), contentAlignment = Alignment.BottomStart) {
+                Text(name, style = H.label.copy(color = H.dim, fontSize = 14.sp_()), maxLines = 3, overflow = TextOverflow.Ellipsis)
+            }
+            if (poster != null) AsyncImage(request, name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onSuccess = { loaded = true })
+            if (progress > 0f) ProgressLine(progress, Modifier.align(Alignment.BottomStart).padding(10.dp))
+            Sheen(focused)
+        }
+        if (label) {
+            Spacer(Modifier.height(12.dp))
+            Text(name, style = H.label.copy(color = if (focused) H.text else H.dim, fontSize = 14.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            sub?.let { Text(it, style = H.caption.copy(color = H.faint), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        }
+    }
+}
+
+/**
+ * A wide card: the title's picture with its logo on it, the progress along its foot, `caption`
+ * under it and `badge` ("+2", "New", a day) in its corner. Where there is no logo the name is
+ * set on the picture instead.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+internal fun LandscapeTile(
+    picture: String?, logo: String?, name: String, caption: String?, progress: Float, badge: String?,
+    width: Dp, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    val fx = LocalFx.current
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val widthPx = with(density) { (width.toPx() * fx.imageScale * fx.lift).toInt() }
+    val radius = with(density) { CardRadius.toPx() }
+    val request = remember(picture, widthPx) {
+        ImageRequest.Builder(context).data(picture).size(widthPx, widthPx * 9 / 16)
+            .transformations(RoundedCornersTransformation(radius)).allowHardware(true).crossfade(fx.crossfadeMs).build()
+    }
+    var logoFailed by remember(logo) { mutableStateOf(logo == null) }
+    Column(Modifier.width(width)) {
+        Box(
+            Modifier.fillMaxWidth().height(width * 9f / 16f)
+                .then(modifier)
+                .cardLift(focused)
+                .background(H.surface, CardShape)
+                .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
+                .clickable(interactionSource = null, indication = null, onClick = onClick),
+        ) {
+            AsyncImage(request, name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            // The foot darkens under the logo so it reads on any picture; a small area, cheap on every tier.
+            Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().fillMaxHeight(0.55f).background(Brush.verticalGradient(0f to Color.Transparent, 1f to Color(0xB3000000)), RoundedCornerShape(bottomStart = CardRadius, bottomEnd = CardRadius)))
+            if (!logoFailed) {
+                val logoRequest = remember(logo) { ImageRequest.Builder(context).data(logo).size(480, 180).allowHardware(true).build() }
+                AsyncImage(
+                    logoRequest, null, contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
+                    onError = { logoFailed = true },
+                    modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = if (progress > 0f) 20.dp else 14.dp)
+                        .fillMaxWidth(0.58f).height(width * 0.17f),
+                )
+            } else Text(
+                name, style = H.label.copy(fontSize = 16.sp_(), fontWeight = FontWeight.Bold), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, end = 14.dp, bottom = if (progress > 0f) 20.dp else 12.dp),
+            )
+            if (progress > 0f) ProgressLine(progress, Modifier.align(Alignment.BottomStart).padding(horizontal = 14.dp, vertical = 10.dp))
+            badge?.let {
+                Text(
+                    it, style = H.label.copy(color = H.onLight, fontSize = 12.sp_(), fontWeight = FontWeight.Bold),
+                    modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).background(H.light, RoundedCornerShape(6.dp)).padding(horizontal = 7.dp, vertical = 2.dp),
+                )
+            }
+            Sheen(focused)
+        }
+        if (caption != null) {
+            Spacer(Modifier.height(12.dp))
+            Text(caption, style = H.caption.copy(color = if (focused) H.text else H.dim, fontSize = 14.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** How far through: a thin white line on a faint track, rounded, as the Apple TV app draws it. */
+@Composable
+internal fun ProgressLine(progress: Float, modifier: Modifier) {
+    Box(modifier.fillMaxWidth().height(4.dp).background(Color(0x59FFFFFF), RoundedCornerShape(2.dp))) {
+        Box(Modifier.fillMaxWidth(progress.coerceIn(0.03f, 1f)).fillMaxHeight().background(H.light, RoundedCornerShape(2.dp)))
+    }
+}

@@ -148,6 +148,7 @@ private const val KEY_FIRST = "key/a"
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 internal fun SearchPage(model: AppModel, first: FocusRequester) {
+    StageOf(null)
     val s = model.search
     val context = LocalContext.current
     val voice = remember {
@@ -214,7 +215,7 @@ internal fun SearchPage(model: AppModel, first: FocusRequester) {
                                     Section(row.title, edge = 0.dp, startIndex = spot.indexIn(row.title, row.items.map { it.id })) {
                                         items(row.items, key = { it.id }) { m ->
                                             val key = "${row.title}/${m.id}"
-                                            PreviewCard(m, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, { spot.left(key) }) {
+                                            PreviewCard(m, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, onFocus = { spot.left(key) }) {
                                                 s.keep()
                                                 model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
                                             }

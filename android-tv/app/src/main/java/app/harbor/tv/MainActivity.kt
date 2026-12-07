@@ -23,7 +23,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             HarborTheme {
                 BackHandler(enabled = model.stack.size > 1) { model.back() }
+                // The artwork behind the browsing screens; screens without any leave it dark.
+                StageLayer()
                 if (model.introArrived) FadeThrough(model.screen) { s ->
+                    if (s !is Screen.Detail && s !is Screen.Person && s !is Screen.Collection && s != Screen.Home && s != Screen.Collections) StageOf(null)
                     when (s) {
                         Screen.Login -> LoginScreen(model)
                         Screen.Home -> BrowseScreen(model)
