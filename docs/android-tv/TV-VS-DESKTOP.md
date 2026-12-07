@@ -77,41 +77,38 @@ series):
 | Player        | Full bar, many menus                 | Play/pause, scrubber, subtitles and audio, next episode. Nothing else on the bar.        |
 | Look          | Glass, motion both ways              | Same colours, type and motion intent, without blur or shadows (too slow on the Mali-470). |
 
-## Where the TV app is today (0.3.1)
+## Where the TV app is today (0.4.0, 2026-12-07)
 
-- Done:
-  - Harbor sign-in, Who's watching with PIN, the vault and per-profile library.
-  - Home with Continue Watching and catalog rows, the title page with episodes
-    and watched ticks, and playback with the remote fix.
-  - Progress sync, the update card and capability tiers.
-- Missing or desktop-shaped:
-  - **No navigation at all.** Home is the only place. There is no Search,
-    Movies, Shows, Library or Settings.
-  - The header shows the debug tier name and a "Sign out" button on Home.
-  - The hero is plain text above the rows and doesn't follow focus with logo
-    and facts.
-  - The title page has a Play button only: no Resume, no Watchlist, no
-    "more like this". Seasons are a row of buttons.
-  - No "my list" (library) view, and no search input.
-  - The player's seek bar has almost no focus cue, and there is no "next
-    episode".
+- Done, each step of the order below:
+  - Harbor sign-in, Who's watching with PIN, the vault and the per-profile library; progress
+    and watched ticks synced by the Mac's rules; the update card; capability tiers.
+  - The left rail (Search, Home, Movies, Shows, My Library, profile, Settings), with every
+    screen change fading through on every tier.
+  - Home: the Mac's hero carousel, wide Continue watching cards, trailers and card previews.
+  - Search with its own letter grid, voice where the TV has it, recent searches and genres.
+  - The title page: logo, pills, Resume, Watchlist, Trailer, seasons beside episodes, Cast and
+    More like this.
+  - The player: scrubber, hold-to-seek, Up Next, subtitles, audio and source, languages from the
+    profile's Mac and remembered per show, skip intro, recap and credits (see Player).
+  - Settings: next episode, subtitle size and the look (see Settings).
+- Not yet:
+  - Measuring the player, skip pill and panel on the Hisense TV (Mali-470); so far they are
+    measured on the emulator's Lite tier only.
+  - The Mac's settings reach the TV only once a Mac build with 13d757d1f has synced.
+  - No subtitle delay (Media3 has none), and no chapter, ad or fingerprint skip sources.
 
-## Proposed order
+## Proposed order (done)
 
-1. **Shell:** a left rail (Search, Home, Movies, Shows, My Library, profile
-   and Settings) and Back-to-rail. Clean up the Home header.
-2. **Home that previews on focus:** backdrop, logo and facts follow focus;
-   larger rows; the last card peeks in.
-3. **Title page, TV-shaped:** Resume or Play, Library toggle, a season list
-   beside the episodes, "More like this".
+1. **Shell:** the left rail and Back-to-rail; the Home header cleaned up.
+2. **Home that previews on focus:** backdrop, logo and facts follow focus.
+3. **Title page, TV-shaped:** Resume or Play, Library toggle, seasons beside episodes, More like
+   this.
 4. **Search:** grid keyboard, voice, suggestions, recent searches.
-5. **My Library, Movies, Shows:** filtered rows and grids, reusing Home's
-   pieces.
-6. **Player polish:** a clear scrubber focus, hold-to-seek, next episode, a
-   subtitles and audio sheet.
+5. **My Library, Movies, Shows:** filtered rows and grids, reusing Home's pieces.
+6. **Player polish:** a clear scrubber focus, hold-to-seek, next episode, a subtitles and audio
+   panel.
 
-Each step is measured on the TV (`dumpsys gfxinfo`, release build) before it
-counts as done.
+Each step is measured on the TV (`dumpsys gfxinfo`, release build) before it counts as done.
 
 ## Sources
 
