@@ -39,6 +39,13 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.Tv
+import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
@@ -542,19 +549,23 @@ private fun LibraryPage(model: AppModel, first: FocusRequester) {
 @Composable
 private fun SettingsPage(model: AppModel, first: FocusRequester) = androidx.compose.runtime.CompositionLocalProvider(LocalSettingsReturn provides model.returnTo) {
     StageOf(null)
+    var group by remember { mutableStateOf("Account") }
+    // Signing out or disconnecting asks for a second press: one stray press on a remote
+    // shouldn't undo a sign-in only a phone or computer can redo.
+    var armed by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(armed) { if (armed != null) { kotlinx.coroutines.delay(4_000); armed = null } }
+    fun confirm(id: String, label: String) = if (armed == id) "Press again to ${label.replaceFirstChar { it.lowercase() }}" else label
+    fun twice(id: String, act: () -> Unit) { if (armed == id) { armed = null; act() } else armed = id }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
+    // tvOS's Settings: on the left, the picture and words of the group the focus is in.
+    SettingsAside(model, group, Modifier.weight(0.38f).fillMaxHeight())
     // Scrolls: with every sign-in listed, the rows run past a 540 dp screen.
-    Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(start = PageEdge - 20.dp, end = Gutter, bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Box(Modifier.padding(start = 20.dp)) { PageTitle(Place.Settings.label) }
-        SettingGroup("Account")
+    Column(Modifier.weight(0.62f).fillMaxHeight().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(top = 40.dp, end = Gutter, bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        SettingGroup("Account", { group = it }) {
         model.active?.let { p ->
             SettingRow("Profile", p.name, "Switch profile", Modifier.focusRequester(first)) { model.switchProfile() }
         }
-        // Signing out or disconnecting asks for a second press: one stray press on a remote
-        // shouldn't undo a sign-in only a phone or computer can redo.
-        var armed by remember { mutableStateOf<String?>(null) }
-        LaunchedEffect(armed) { if (armed != null) { kotlinx.coroutines.delay(4_000); armed = null } }
-        fun confirm(id: String, label: String) = if (armed == id) "Press again to ${label.replaceFirstChar { it.lowercase() }}" else label
-        fun twice(id: String, act: () -> Unit) { if (armed == id) { armed = null; act() } else armed = id }
         val harborFirst = if (model.active == null) Modifier.focusRequester(first) else Modifier
         if (model.harbor.signedIn) SettingRow("Harbor account", "Profiles, library and progress sync with your Mac", confirm("harbor", "Sign out of Harbor"), harborFirst) { twice("harbor") { model.signOutHarbor() } }
         // A TV signed in to Stremio alone otherwise has no way back to its Harbor profiles.
@@ -572,8 +583,8 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) = androidx.comp
                 confirm("share", "Use $mainName's"), Modifier, key = "stremio-share",
             ) { twice("share") { model.usePrimaryStremio() } }
         }
-        SettingGroup("Playback")
-        val context = androidx.compose.ui.platform.LocalContext.current
+        }
+        SettingGroup("Playback", { group = it }) {
         val macAuto = model.macAutoPlay()
         val following = model.tvSettings.autoPlay(model.active?.syncId ?: "device") == null
         SettingRow(
@@ -581,7 +592,8 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) = androidx.comp
             if (model.autoPlayNext()) "On" else "Off", Modifier,
         ) { model.setAutoPlayNext(!model.autoPlayNext()) }
         SettingRow("Subtitle size", "For every video on this TV", model.tvSettings.subSize.label, Modifier) { model.tvSettings.nextSubSize() }
-        SettingGroup("Connections")
+        }
+        SettingGroup("Connections", { group = it }) {
         val primaryName = model.otherThanPrimary()
         Tracker.entries.forEach { t ->
             val s = model.trackerSession(t)
@@ -599,7 +611,8 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) = androidx.comp
                 SettingRow("", "Or use $primaryName's ${t.label}", "Use $primaryName's", Modifier, key = "${t.label}-primary") { model.setSigninSource(t.key, "primary") }
             }
         }
-        SettingGroup("This TV")
+        }
+        SettingGroup("This TV", { group = it }) {
         val chosen = Device.chosen
         SettingRow(
             "Look", if (chosen == null) "Auto picks ${tierName(Device.auto)} for this TV" else "Lighter looks move more smoothly on older TVs",
@@ -608,9 +621,61 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) = androidx.comp
             // Auto, then each look from the lightest.
             Device.choose(context, if (chosen == null) Tier.LITE else Tier.entries.getOrNull(chosen.ordinal + 1))
         }
+        }
         Spacer(Modifier.height(18.dp))
         Text("Harbor TV ${model.version}", style = H.caption.copy(color = H.faint), modifier = Modifier.padding(start = 20.dp))
     }
+    }
+}
+
+/** The left of Settings: a large picture for the group in focus, its name, a line about it. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun SettingsAside(model: AppModel, group: String, modifier: Modifier) {
+    Column(modifier.padding(start = PageEdge, top = 40.dp, end = 32.dp)) {
+        PageTitle(Place.Settings.label)
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            SoftSwap(group) { g ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(bottom = 40.dp)) {
+                    val p = model.active
+                    if (g == "Account" && p != null) ProfileFace(p, 132.dp)
+                    else Box(
+                        Modifier.size(132.dp).background(
+                            androidx.compose.ui.graphics.Brush.verticalGradient(listOf(H.surfaceHi, H.surface)),
+                            androidx.compose.foundation.shape.RoundedCornerShape(30.dp),
+                        ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        androidx.compose.foundation.Image(
+                            groupIcon(g), null, Modifier.size(64.dp),
+                            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(H.text),
+                        )
+                    }
+                    Spacer(Modifier.height(22.dp))
+                    Text(g, style = H.title.copy(fontSize = 26.sp_()))
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        groupNote(g), style = H.body.copy(color = H.dim), maxLines = 3,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.widthIn(max = 260.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun groupIcon(g: String): androidx.compose.ui.graphics.vector.ImageVector = when (g) {
+    "Playback" -> androidx.compose.material.icons.Icons.Outlined.PlayCircle
+    "Connections" -> androidx.compose.material.icons.Icons.Outlined.Link
+    "This TV" -> androidx.compose.material.icons.Icons.Outlined.Tv
+    else -> androidx.compose.material.icons.Icons.Outlined.AccountCircle
+}
+
+private fun groupNote(g: String) = when (g) {
+    "Account" -> "Your profile, your Harbor account and the Stremio login it uses"
+    "Playback" -> "What plays next and how subtitles look on this TV"
+    "Connections" -> "Services that keep track of what you watch"
+    else -> "How Harbor looks and moves on this TV"
 }
 
 private fun tierName(t: Tier) = t.name.lowercase().replaceFirstChar { it.uppercase() }
@@ -655,11 +720,14 @@ private fun SettingRow(title: String, detail: String, action: String?, modifier:
     }
 }
 
-/** A heading over a group of settings. */
+/** A group of settings under its heading; it tells the page when the focus comes into it. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun SettingGroup(title: String) {
-    Text(title, style = H.caption.copy(color = H.faint, fontSize = 14.sp_(), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), modifier = Modifier.padding(start = 20.dp, top = 22.dp, bottom = 2.dp))
+private fun SettingGroup(title: String, onFocus: (String) -> Unit, rows: @Composable () -> Unit) {
+    Column(Modifier.onFocusChanged { if (it.hasFocus) onFocus(title) }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title.uppercase(), style = H.caption.copy(color = H.faint, fontSize = 12.sp_(), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, letterSpacing = androidx.compose.ui.unit.TextUnit(1.4f, androidx.compose.ui.unit.TextUnitType.Sp)), modifier = Modifier.padding(start = 20.dp, top = 22.dp, bottom = 2.dp))
+        rows()
+    }
 }
 
 private val LocalSettingsReturn = androidx.compose.runtime.staticCompositionLocalOf { mutableMapOf<Place, String>() }
