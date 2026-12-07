@@ -114,9 +114,11 @@ fun StageLayer() {
                 }
                 val lite = !fx.backdropGradients
                 val request = remember(l.url, lite) {
-                    ImageRequest.Builder(context).data(l.url).size(if (fx.imageScale > 1f) 1920 else 1280, if (fx.imageScale > 1f) 1080 else 720)
+                    val ambient = l.url.startsWith(AMBIENT)
+                    ImageRequest.Builder(context).data(l.url.removePrefix(AMBIENT))
+                        .size(if (ambient) 400 else if (fx.imageScale > 1f) 1920 else 1280, if (ambient) 600 else if (fx.imageScale > 1f) 1080 else 720)
                         // The shade is painted into the picture once, as it loads: free on every frame after.
-                        .transformations(StageShade(lite)).build()
+                        .transformations(if (ambient) AmbientWash(lite) else StageShade(lite)).build()
                 }
                 AsyncImage(
                     request, null,
@@ -183,6 +185,32 @@ private class StageShade(private val lite: Boolean) : coil.transform.Transformat
         p.shader = android.graphics.LinearGradient(0f, 0f, 0f, h, intArrayOf(a(0f), a(0.35f), a(0.8f), a(1f)), floatArrayOf(0.3f, 0.55f, 0.82f, 1f), android.graphics.Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, w, h, p)
         return out
+    }
+}
+
+/** Marks a stage picture to be shown as a wash of its colours: a poster, where a title has no wide picture. */
+private const val AMBIENT = "ambient:"
+
+/** A poster as the stage shows it: never stretched across the screen, only its colours, softly. */
+internal fun ambientOf(poster: String?): String? = poster?.takeIf { it.isNotBlank() }?.let { AMBIENT + it }
+
+/**
+ * A poster boiled down to a few patches of its colour and smoothed back up: the soft glow the
+ * Apple TV app puts behind a title it has no wide picture for. Made once as it loads, at a
+ * small size; the screen scales it up smoothly for free. Then the same shade as any picture.
+ */
+private class AmbientWash(private val lite: Boolean) : coil.transform.Transformation {
+    override val cacheKey = "harbor.ambientWash.v1.$lite"
+    override suspend fun transform(input: android.graphics.Bitmap, size: coil.size.Size): android.graphics.Bitmap {
+        val soft = if (input.config == android.graphics.Bitmap.Config.HARDWARE) input.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else input
+        // The poster's upper part, where its picture is, rather than the title printed at its foot.
+        val crop = android.graphics.Bitmap.createBitmap(soft, 0, 0, soft.width, (soft.height * 0.6f).toInt().coerceAtLeast(1))
+        val tiny = android.graphics.Bitmap.createScaledBitmap(crop, 6, 4, true)
+        val out = android.graphics.Bitmap.createScaledBitmap(tiny, 320, 180, true).copy(android.graphics.Bitmap.Config.ARGB_8888, true)
+        val c = android.graphics.Canvas(out)
+        // Darkened, so the wash reads as light falling on the page, never as a coloured panel.
+        c.drawColor(android.graphics.Color.argb(if (lite) 110 else 90, 0x0B, 0x0C, 0x0E))
+        return StageShade(lite).transform(out, size)
     }
 }
 
