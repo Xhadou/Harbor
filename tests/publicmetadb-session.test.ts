@@ -108,20 +108,22 @@ test("PMDB credentials persist without a debounce timer and restore on the next 
   assert.equal(h.timers.length, 0);
   await Promise.resolve();
   await Promise.resolve();
-  assert.equal(h.disk[`${BASE}.p1`], JSON.stringify(SESSION));
+  // One connection for the whole account: kept under the shared key.
+  assert.equal(h.disk[BASE], JSON.stringify(SESSION));
   const restarted = fixture(h.disk);
   assert.equal(restarted.session.getSession(), null);
   await restarted.secrets.loadSecrets();
   assert.deepEqual(restarted.session.getSession(), SESSION);
 });
 
-test("restoring PMDB credentials preserves profile isolation and explicit disconnect", async () => {
+test("a PMDB connection serves every profile and an explicit disconnect sticks", async () => {
   const h = fixture({ [`${BASE}.p1`]: JSON.stringify(SESSION) });
   await h.secrets.loadSecrets();
   assert.deepEqual(h.session.getSession(), SESSION);
+  // An older build's per-profile copy was adopted as the account's.
+  await h.secrets.flushSecrets();
+  assert.equal(h.disk[`${BASE}.p1`], undefined);
   h.selectProfile("p2");
-  assert.equal(h.session.getSession(), null);
-  h.selectProfile("p1");
   assert.deepEqual(h.session.getSession(), SESSION);
   h.session.setSession(null);
   await h.secrets.flushSecrets();

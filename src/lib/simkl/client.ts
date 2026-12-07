@@ -9,6 +9,7 @@ import {
 } from "./config";
 import { getSession, setSession } from "./session";
 import { simklRetryPolicy } from "./retry-policy";
+import { expireQuietly } from "@/lib/profile-sync/account-signins";
 
 export type SimklRequestOptions = {
   method?: "GET" | "POST" | "PUT" | "DELETE";
@@ -127,7 +128,7 @@ async function sendRequest<T>(
     // Simkl answers 401 for more than a dead token, and signing the listener out costs
     // a manual re-authorization, so ask a cheap authenticated read with the very same
     // token before ending the session. Anything inconclusive keeps the connection.
-    if (await tokenIsRejected(opts.token, assertOwner)) setSession(null);
+    if (await tokenIsRejected(opts.token, assertOwner)) expireQuietly(() => setSession(null));
     throw new SimklApiError(401, "unauthorized");
   }
 

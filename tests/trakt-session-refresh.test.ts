@@ -23,6 +23,7 @@ function harness(responses) {
     clears: 0,
   };
   const mocks = {
+    "@/lib/profile-sync/account-signins": { expireQuietly: (clear: () => void) => clear() },
     [path.join(root, "config.ts")]: {
       TRAKT_API_BASE: "https://api.trakt.tv",
       TRAKT_API_VERSION: "2",

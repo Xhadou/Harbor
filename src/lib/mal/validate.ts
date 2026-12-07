@@ -1,5 +1,6 @@
 import { getSession, setSession } from "./session";
 import { ensureRefreshed } from "./auth";
+import { expireQuietly } from "@/lib/profile-sync/account-signins";
 
 let inflight: Promise<void> | null = null;
 
@@ -28,10 +29,10 @@ async function run(): Promise<void> {
     });
     if (res.status === 401) {
       const refreshed = await ensureRefreshed();
-      if (!refreshed) setSession(null);
+      if (!refreshed) expireQuietly(() => setSession(null));
     }
   } catch {
     if (!navigator.onLine) return;
-    setSession(null);
+    expireQuietly(() => setSession(null));
   }
 }

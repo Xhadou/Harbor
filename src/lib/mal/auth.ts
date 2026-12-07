@@ -2,6 +2,7 @@ import { MAL_AUTHORIZE_URL, MAL_CLIENT_ID, MAL_TOKEN_PROXY } from "./config";
 import { getSession, setSession } from "./session";
 import type { MalSession } from "./types";
 import { activeProfileId } from "@/lib/active-profile-id";
+import { expireQuietly } from "@/lib/profile-sync/account-signins";
 
 function generateVerifier(): string {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
@@ -153,7 +154,7 @@ export async function refreshAccessToken(): Promise<MalSession | null> {
       }),
     });
     if (!res.ok) {
-      setSession(null);
+      expireQuietly(() => setSession(null));
       return null;
     }
     const data = (await res.json()) as {
@@ -173,7 +174,7 @@ export async function refreshAccessToken(): Promise<MalSession | null> {
     return next;
   } catch {
     if (!navigator.onLine) return null;
-    setSession(null);
+    expireQuietly(() => setSession(null));
     return null;
   }
 }
