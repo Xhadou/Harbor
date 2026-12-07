@@ -141,6 +141,8 @@ private class Clock {
     var buffering by mutableStateOf(true)
     var ended by mutableStateOf(false)
     var failed by mutableStateOf(false)
+    /** The first frame is on screen: the source plays. */
+    var started by mutableStateOf(false)
 }
 
 /**
@@ -270,14 +272,28 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                 }
             }
             override fun onTracksChanged(tracks: Tracks) { picker.onTracks(tracks) }
+            override fun onRenderedFirstFrame() { clock.started = true }
             override fun onPlayerError(error: PlaybackException) {
                 android.util.Log.w("HarborTV", "playback failed: ${error.errorCodeName}")
+                // The next source of the same video, by rank, before giving up.
+                if (model.fallBack(p, player.currentPosition)) return
+                model.fallbackNotice = null
                 clock.failed = true
                 wake()
             }
         }
         player.addListener(listener)
         onDispose { scrub.flush(); save(); player.removeListener(listener); player.release() }
+    }
+    // A source that shows no picture in 30 s is as good as dead (a stalled torrent, a slow
+    // debrid link): the next one, if there is one; otherwise it keeps waiting.
+    LaunchedEffect(Unit) {
+        delay(30_000)
+        if (!clock.started && !clock.failed) model.fallBack(p, player.currentPosition)
+    }
+    // "Trying the next one" stays until the new source shows, and a moment after.
+    LaunchedEffect(clock.started) {
+        if (clock.started && model.fallbackNotice != null) { delay(2_500); model.fallbackNotice = null }
     }
     // The clock, four times a second; only what reads it redraws.
     LaunchedEffect(Unit) {
@@ -540,6 +556,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             when {
                 model.episodeFailed != null -> "No source found for the next episode. Back shows its sources."
                 clock.failed -> "This source can't be played here. Back to choose another."
+                model.fallbackNotice != null -> model.fallbackNotice
                 model.episodeLoading != null && !upNext -> "Finding a source…"
                 skippedNotice != null -> skippedNotice
                 else -> null
