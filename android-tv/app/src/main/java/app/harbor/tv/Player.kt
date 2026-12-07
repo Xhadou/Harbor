@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -664,7 +665,7 @@ private fun Chrome(
     Box(modifier.fillMaxWidth()) {
         // A band, never the whole screen: Lite's GPU affords a gradient this size.
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Color.Transparent, 0.35f to Color(0x99000000), 1f to Color(0xE6000000))))
-        Column(Modifier.fillMaxWidth().padding(top = 96.dp, bottom = 44.dp)) {
+        Column(Modifier.fillMaxWidth().padding(top = 96.dp, bottom = 52.dp)) {
             AnimatedVisibility(up, enter = fadeIn(tween(fx.fadeInMs + 80)), exit = fadeOut(tween(fx.fadeOutMs + 80))) {
                 Identity(model, p, current, Modifier.padding(start = PlayerEdge, end = PlayerEdge, bottom = 18.dp))
             }
@@ -706,12 +707,13 @@ private fun Identity(model: AppModel, p: Screen.Play, current: Video?, modifier:
             Text(p.name, style = H.label.copy(fontSize = 34.sp_(), fontWeight = FontWeight.SemiBold), maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (current != null) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "S${current.season} E${current.episode.toString().padStart(2, '0')}  ·  ${current.label}",
-                style = H.label.copy(color = H.text.copy(alpha = 0.7f), fontSize = 16.sp_(), fontWeight = FontWeight.Medium),
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
+            Spacer(Modifier.height(12.dp))
+            Eyebrow("Season ${current.season} · Episode ${current.episode}")
+            // "Episode 8" says nothing the line above has not; only a real name is shown.
+            current.label.takeIf { it.isNotBlank() && !Regex("""(?i)^episode\s*\d+$""").matches(it.trim()) }?.let {
+                Spacer(Modifier.height(4.dp))
+                Text(it, style = H.label.copy(fontSize = 20.sp_(), fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }
@@ -792,12 +794,17 @@ private fun clockText(ms: Long): String {
 private fun endsAt(leftMs: Long): String =
     java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(System.currentTimeMillis() + leftMs))
 
-/** A round transport button: dark glass, or light for play/pause; focus fills it light and lifts it. */
+/**
+ * A round transport button: dark glass, or light for play/pause; focus fills it light and lifts
+ * it, and its name fades in beneath it, as tvOS names the focused control.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun Round(icon: ImageVector, label: String, primary: Boolean = false, enabled: Boolean = true, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val fx = LocalFx.current
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "round")
+    val named by animateFloatAsState(if (focused) 1f else 0f, tween(fx.fadeInMs), label = "roundName")
     val size = if (primary) 64.dp else 52.dp
     // Light only when focused, the primary one included: the lit button is the one that has focus.
     val fill = when {
@@ -806,16 +813,27 @@ private fun Round(icon: ImageVector, label: String, primary: Boolean = false, en
         else -> Color(0xB3000000)
     }
     val ink = if (focused) H.onLight else H.text
-    Box(
-        modifier.size(size)
-            .graphicsLayer { scaleX = scale; scaleY = scale; alpha = if (enabled) 1f else 0.35f }
-            .background(fill, CircleShape)
-            .then(if (!focused) Modifier.border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape) else Modifier)
-            .onFocusChanged { focused = it.isFocused }
-            .clickable(enabled = enabled, interactionSource = null, indication = null, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Image(icon, label, Modifier.size(if (primary) 32.dp else 26.dp), colorFilter = ColorFilter.tint(ink))
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+        Box(
+            modifier.size(size)
+                .graphicsLayer { scaleX = scale; scaleY = scale; alpha = if (enabled) 1f else 0.35f }
+                .background(fill, CircleShape)
+                .then(if (!focused) Modifier.border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape) else Modifier)
+                .onFocusChanged { focused = it.isFocused }
+                .clickable(enabled = enabled, interactionSource = null, indication = null, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(icon, label, Modifier.size(if (primary) 32.dp else 26.dp), colorFilter = ColorFilter.tint(ink))
+        }
+        // Drawn outside the button's own box, so naming it moves none of its neighbours.
+        if (named > 0f) Text(
+            label, maxLines = 1, softWrap = false,
+            style = H.label.copy(fontSize = 14.sp_(), fontWeight = FontWeight.Medium, color = H.text.copy(alpha = 0.9f)),
+            modifier = Modifier.wrapContentSize(unbounded = true).graphicsLayer {
+                alpha = named
+                translationY = 54.dp.toPx() - (1f - named) * 6.dp.toPx()
+            },
+        )
     }
 }
 
