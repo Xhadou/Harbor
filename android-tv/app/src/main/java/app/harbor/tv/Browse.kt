@@ -31,6 +31,8 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -142,6 +144,11 @@ internal fun Section(title: String, edge: androidx.compose.ui.unit.Dp = PageEdge
     Column {
         Text(title, style = H.label.copy(color = H.text, fontSize = 19.sp_()), modifier = Modifier.padding(start = edge, bottom = 6.dp))
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides RowScroll) { LazyRow(
+            // A row that starts under the closed rail ends at its edge: cards scrolled past go out
+            // of sight there instead of under its icons. A straight clip, cheap on every tier.
+            modifier = if (edge >= RailWidth) Modifier.drawWithContent {
+                clipRect(left = RailWidth.toPx(), top = -size.height, right = size.width * 2, bottom = size.height * 2) { this@drawWithContent.drawContent() }
+            } else Modifier,
             state = rememberLazyListState((startIndex - 1).coerceAtLeast(0)),
             contentPadding = PaddingValues(horizontal = edge, vertical = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
