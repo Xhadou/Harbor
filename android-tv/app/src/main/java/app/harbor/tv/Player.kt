@@ -378,7 +378,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     var segments by remember { mutableStateOf(emptyList<SkipSegment>()) }
     val lengthKnown = clock.duration > 0
     LaunchedEffect(lengthKnown) {
-        if (lengthKnown) segments = SkipTimes.fetch(p.id, p.videoId, clock.duration, model.introDbKey())
+        if (lengthKnown) segments = SkipTimes.fetch(p.id, p.videoId, clock.duration, model.introDbKey(), p.url)
     }
     val segment by remember { derivedStateOf { activeSegment(segments, clock.position) } }
     var dismissed by remember { mutableStateOf<SkipSegment?>(null) }
