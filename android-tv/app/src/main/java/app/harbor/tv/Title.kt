@@ -354,31 +354,34 @@ private fun Synopsis(text: String) {
     val fx = LocalFx.current
     var expanded by remember(text) { mutableStateOf(false) }
     var overflows by remember(text) { mutableStateOf(false) }
-    Text(
-        text, style = H.body.copy(color = H.text.copy(alpha = 0.8f), fontSize = 16.sp_(), lineHeight = 24.sp_()),
-        maxLines = if (expanded) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis,
-        onTextLayout = { if (it.hasVisualOverflow) overflows = true },
-        modifier = Modifier.widthIn(max = 600.dp).animateContentSize(tween(fx.fadeInMs + 120)),
-    )
-    if (overflows) {
-        Spacer(Modifier.height(10.dp))
-        val turn by animateFloatAsState(if (expanded) 180f else 0f, tween(fx.liftMs + 80), label = "showMore")
-        var focused by remember { mutableStateOf(false) }
-        val seen = remember { BringIntoViewRequester() }
-        // The text grows over the chip's own place: once it has, the page follows the chip.
-        LaunchedEffect(expanded) { delay(fx.fadeInMs + 160L); if (focused) seen.bringIntoView() }
-        Row(
-            Modifier.bringIntoViewRequester(seen)
-                .background(if (focused) H.light else Color.Transparent, RoundedCornerShape(50))
-                .onFocusChanged { focused = it.isFocused }
-                .clickable(interactionSource = null, indication = null) { expanded = !expanded }
-                .padding(start = 14.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val ink = if (focused) H.onLight else H.text.copy(alpha = 0.72f)
-            FadeThrough(if (expanded) "Show less" else "Show more") { Text(it, style = H.label.copy(color = ink, fontSize = 14.sp_())) }
-            Spacer(Modifier.width(4.dp))
-            Image(Icons.Filled.KeyboardArrowDown, null, Modifier.size(18.dp).graphicsLayer { rotationZ = turn }, colorFilter = ColorFilter.tint(ink))
+    // One column of its own: the caller may hold it in a Box, which would stack these.
+    androidx.compose.foundation.layout.Column {
+        Text(
+            text, style = H.body.copy(color = H.text.copy(alpha = 0.8f), fontSize = 16.sp_(), lineHeight = 24.sp_()),
+            maxLines = if (expanded) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis,
+            onTextLayout = { if (it.hasVisualOverflow) overflows = true },
+            modifier = Modifier.widthIn(max = 600.dp).animateContentSize(tween(fx.fadeInMs + 120)),
+        )
+        if (overflows) {
+            Spacer(Modifier.height(10.dp))
+            val turn by animateFloatAsState(if (expanded) 180f else 0f, tween(fx.liftMs + 80), label = "showMore")
+            var focused by remember { mutableStateOf(false) }
+            val seen = remember { BringIntoViewRequester() }
+            // The text grows over the chip's own place: once it has, the page follows the chip.
+            LaunchedEffect(expanded) { delay(fx.fadeInMs + 160L); if (focused) seen.bringIntoView() }
+            Row(
+                Modifier.bringIntoViewRequester(seen)
+                    .background(if (focused) H.light else Color.Transparent, RoundedCornerShape(50))
+                    .onFocusChanged { focused = it.isFocused }
+                    .clickable(interactionSource = null, indication = null) { expanded = !expanded }
+                    .padding(start = 14.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val ink = if (focused) H.onLight else H.text.copy(alpha = 0.72f)
+                FadeThrough(if (expanded) "Show less" else "Show more") { Text(it, style = H.label.copy(color = ink, fontSize = 14.sp_())) }
+                Spacer(Modifier.width(4.dp))
+                Image(Icons.Filled.KeyboardArrowDown, null, Modifier.size(18.dp).graphicsLayer { rotationZ = turn }, colorFilter = ColorFilter.tint(ink))
+            }
         }
     }
 }
@@ -481,7 +484,7 @@ private fun Episodes(model: AppModel, meta: Meta, all: List<Video>, start: Video
                     val v = list[i]
                     val progress = lib?.state?.takeIf { it.video_id == v.id && it.duration > 0 }?.let { it.timeOffset.toFloat() / it.duration } ?: 0f
                     val watched = "${v.season}:${v.episode}" in model.watchedEpisodes
-                    EpisodeTile(v, watched, progress, upNext = v.id == start?.id && !watched, Modifier.holdMenu(model) { episodeMenu(model, meta, v, watched, it) }, onPlay)
+                    EpisodeTile(v, watched, progress, upNext = v.id == start?.id && !watched, Modifier.holdMenu(model) { episodeMenu(model, meta, v, watched, it) }, onPlay, art = meta.background ?: backdropOf(meta.imdb_id ?: meta.id))
                 }
             }
         }
@@ -516,7 +519,7 @@ private fun SeasonChip(label: String, selected: Boolean, onClick: () -> Unit) {
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun EpisodeTile(v: Video, watched: Boolean, progress: Float, upNext: Boolean, hold: Modifier, onPlay: (Video, FocusRequester) -> Unit) {
+private fun EpisodeTile(v: Video, watched: Boolean, progress: Float, upNext: Boolean, hold: Modifier, onPlay: (Video, FocusRequester) -> Unit, art: String? = null) {
     val fx = LocalFx.current
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -526,8 +529,13 @@ private fun EpisodeTile(v: Video, watched: Boolean, progress: Float, upNext: Boo
     val stillHeight = width * 9f / 16f
     val widthPx = with(density) { (width.toPx() * fx.imageScale).toInt() }
     val radius = with(density) { CardRadius.toPx() }
-    val still = remember(v.thumbnail, widthPx) {
-        ImageRequest.Builder(context).data(v.thumbnail).size(widthPx, widthPx * 9 / 16)
+    // An episode without a still of its own shows the series' picture, darkened, with its number
+    // over it, so a new season is never a row of empty boxes.
+    var stillFailed by remember(v.thumbnail) { mutableStateOf(v.thumbnail == null) }
+    var pictureIn by remember(v.thumbnail) { mutableStateOf(false) }
+    val stand = stillFailed && art != null
+    val still = remember(v.thumbnail, art, stand, widthPx) {
+        ImageRequest.Builder(context).data(if (stand) art else v.thumbnail).size(widthPx, widthPx * 9 / 16)
             .transformations(RoundedCornersTransformation(radius)).allowHardware(true).crossfade(fx.crossfadeMs).build()
     }
     Column(Modifier.width(width)) {
@@ -540,7 +548,17 @@ private fun EpisodeTile(v: Video, watched: Boolean, progress: Float, upNext: Boo
                 .then(hold)
                 .clickable(interactionSource = null, indication = null) { onPlay(v, me) },
         ) {
-            if (v.thumbnail != null) AsyncImage(still, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = if (watched) 0.55f else 1f)
+            if (!pictureIn && (!stillFailed || stand)) Box(Modifier.matchParentSize().shimmer())
+            if (!stillFailed || stand) AsyncImage(
+                still, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                alpha = if (watched) 0.55f else 1f,
+                onSuccess = { pictureIn = true }, onError = { if (stand) pictureIn = true else stillFailed = true },
+            )
+            if (stand) Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(CardRadius)))
+            if (stillFailed) Text(
+                "${v.episode}", modifier = Modifier.align(Alignment.Center),
+                style = H.title.copy(fontSize = 44.sp_(), color = H.text.copy(alpha = if (watched) 0.5f else 0.92f)),
+            )
             // The episode to play next says so, in the corner the number sits in.
             Text(
                 if (upNext) "UP NEXT" else "E${v.episode}",

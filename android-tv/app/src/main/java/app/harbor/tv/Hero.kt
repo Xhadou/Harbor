@@ -103,12 +103,12 @@ internal fun factsOf(m: Meta) = listOfNotNull(
 ).joinToString("  ·  ")
 
 internal fun Meta.spotlight() = Spotlight(
-    id, name, logo ?: logoOf(imdb_id ?: id), background ?: backdropOf(imdb_id ?: id), factsOf(this), imdbRating?.takeIf { it.isNotBlank() },
+    id, name, logo ?: logoOf(imdb_id ?: id), background ?: backdropOf(imdb_id ?: id) ?: ambientOf(poster), factsOf(this), imdbRating?.takeIf { it.isNotBlank() },
     description?.takeIf { it.isNotBlank() }, this,
 )
 
 internal fun LibItem.spotlight() = Spotlight(
-    _id, name, logoOf(_id), backdropOf(_id) ?: poster,
+    _id, name, logoOf(_id), backdropOf(_id) ?: ambientOf(poster),
     listOfNotNull(if (type == "series") "Series" else "Film", episodeLabel(this), timeLeft(this)).joinToString("  ·  "),
     null, null, null,
 )
@@ -220,19 +220,19 @@ fun InfoPane(spot: Spotlight?, visible: Boolean, edge: Dp, modifier: Modifier = 
     val presence by animateFloatAsState(if (visible && spot != null) 1f else 0f, tween(fx.crossfadeMs + 140), label = "infoPresence")
     if (presence <= 0f || spot == null) return
     Box(
-        modifier.padding(start = edge, top = 26.dp, end = edge)
+        modifier.padding(start = edge, top = 22.dp, end = edge)
             .graphicsLayer { alpha = presence; translationY = (1f - presence) * 18.dp.toPx(); compositingStrategy = CompositingStrategy.ModulateAlpha },
     ) {
         SoftSwap(spot) { s ->
             Column(Modifier.widthIn(max = 540.dp)) {
                 // The label sits just over the logo, however tall the logo is.
-                Box(Modifier.height(112.dp).fillMaxWidth(), contentAlignment = Alignment.BottomStart) {
+                Box(Modifier.height(100.dp).fillMaxWidth(), contentAlignment = Alignment.BottomStart) {
                     Column {
                         s.eyebrow?.let { Eyebrow(it); Spacer(Modifier.height(10.dp)) }
-                        LogoOrName(s.name, s.logo, maxHeight = 86.dp, maxWidth = 360.dp, style = H.title)
+                        LogoOrName(s.name, s.logo, maxHeight = 74.dp, maxWidth = 360.dp, style = H.title)
                     }
                 }
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(10.dp))
                 FactsLine(s.facts, s.rating)
                 s.text?.let {
                     Spacer(Modifier.height(6.dp))
@@ -287,8 +287,15 @@ internal fun LogoOrName(name: String, logo: String?, maxHeight: Dp, maxWidth: Dp
     val logoAlpha by animateFloatAsState(if (ready && !failed) 1f else 0f, tween(fx.fadeInMs * 2), label = "logo")
     val nameAlpha by animateFloatAsState(if (words) 1f else 0f, tween(fx.fadeInMs * 2), label = "name")
     Box(Modifier.heightIn(max = maxHeight).widthIn(max = maxWidth), contentAlignment = Alignment.BottomStart) {
+        // A long name takes a size whose two lines fit in the logo's height, instead of running
+        // out of it over whatever sits below.
+        val fitted = remember(name, style, maxHeight) {
+            val most = maxHeight.value / 2.4f
+            fun sp(v: Float) = androidx.compose.ui.unit.TextUnit(v, androidx.compose.ui.unit.TextUnitType.Sp)
+            if (name.length > 16 && style.fontSize.isSp && style.fontSize.value > most) style.copy(fontSize = sp(most), lineHeight = sp(most * 1.12f)) else style
+        }
         if (nameAlpha > 0f) Text(
-            name, style = style, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            name, style = fitted, maxLines = 2, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.graphicsLayer { alpha = nameAlpha; compositingStrategy = CompositingStrategy.ModulateAlpha },
         )
         if (logo != null && !failed) {
