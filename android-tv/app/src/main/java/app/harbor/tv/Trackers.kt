@@ -23,9 +23,8 @@ import okhttp3.RequestBody.Companion.toRequestBody
 
 /*
  * Trakt and Simkl on the TV: connected here with a code shown on screen (as the Mac's Settings
- * do), and told what's playing (the Mac's scrobble-hook.ts). One connection serves the whole
- * account, every profile on every device: it travels in the primary profile's vault as the
- * Mac's account-signins.ts keeps it, newest change winning. Tokens never go in a log.
+ * do), and told what's playing (the Mac's scrobble-hook.ts). Each profile uses its own or the
+ * primary's (see Trackers). Tokens never go in a log.
  */
 
 enum class Tracker(val label: String, val site: String, val key: String) {
@@ -88,50 +87,103 @@ data class ScrobbleTarget(val imdb: String?, val tmdb: Long?, val movie: Boolean
 class DeviceCode(val tracker: Tracker, val userCode: String, val url: String, val deviceCode: String, val intervalSec: Int, val expiresAt: Long)
 
 /**
- * `changed` is told when a sign-in changed here in a way the other devices should hear of: a
- * connect, a refresh, a disconnect someone chose.
+ * Each profile's Trakt and Simkl, and where each profile takes them from: its own, or the
+ * primary profile's (account-signins.ts on the Mac). A profile using its own gets its own
+ * history and recommendations. Both travel in each profile's vault, newest change winning;
+ * `changed` is told which profile changed here, so its vault hears of it.
  */
-class Trackers(private val prefs: SharedPreferences, private val version: String, private val changed: () -> Unit = {}) {
-    /** Bumped on every connect and disconnect, so Settings redraws. */
+class Trackers(
+    private val prefs: SharedPreferences,
+    private val version: String,
+    private val primary: () -> String? = { null },
+    private val changed: (profile: String) -> Unit = {},
+) {
+    /** Bumped on every change, so Settings redraws. */
     private var rev by mutableIntStateOf(0)
 
-    init { adoptPerProfile() }
+    // ------------------------------------------------------------ stored
 
-    private fun read(): Map<String, SigninEntry> = runCatching {
-        Parser.parseToJsonElement(prefs.getString(SIGNINS, null) ?: return emptyMap()).jsonObject.mapNotNull { (k, e) ->
-            val o = e as? JsonObject ?: return@mapNotNull null
-            val t = o["t"]?.jsonPrimitive?.longOrNull ?: return@mapNotNull null
-            k to SigninEntry(t, o["v"]?.jsonPrimitive?.contentOrNull)
+    private fun readMap(key: String): Map<String, Map<String, SigninEntry>> = runCatching {
+        Parser.parseToJsonElement(prefs.getString(key, null) ?: return emptyMap()).jsonObject.mapNotNull { (p, m) ->
+            val inner = (m as? JsonObject)?.mapNotNull { (k, e) ->
+                val o = e as? JsonObject ?: return@mapNotNull null
+                val t = o["t"]?.jsonPrimitive?.longOrNull ?: return@mapNotNull null
+                k to SigninEntry(t, o["v"]?.jsonPrimitive?.contentOrNull)
+            }?.toMap() ?: return@mapNotNull null
+            p to inner
         }.toMap()
     }.getOrDefault(emptyMap())
 
-    private fun write(all: Map<String, SigninEntry>) {
-        val doc = buildJsonObject { all.forEach { (k, e) -> putJsonObject(k) { put("t", e.t); put("v", e.v) } } }
-        prefs.edit().putString(SIGNINS, doc.toString()).apply()
+    private fun writeMap(key: String, all: Map<String, Map<String, SigninEntry>>) {
+        val doc = buildJsonObject {
+            all.forEach { (p, m) -> putJsonObject(p) { m.forEach { (k, e) -> putJsonObject(k) { put("t", e.t); put("v", e.v) } } } }
+        }
+        prefs.edit().putString(key, doc.toString()).apply()
         rev++
     }
 
-    /** Each sign-in this TV has heard of, with when it changed. */
-    @Synchronized fun entries(): Map<String, SigninEntry> = read()
+    private fun signins(): Map<String, Map<String, SigninEntry>> { adoptEarlier(); return readMap(SIGNINS) }
+    private fun choices(): Map<String, Map<String, SigninEntry>> = readMap(SOURCES)
 
-    /**
-     * Takes every sign-in that changed later elsewhere. Returns whether this TV holds any that
-     * changed later here, which the vault should then hear of.
-     */
-    @Synchronized fun merge(incoming: Map<String, SigninEntry>): Boolean {
-        val mine = read().toMutableMap()
-        var took = false
-        for (t in Tracker.entries) {
-            val theirs = incoming[t.key] ?: continue
-            if ((mine[t.key]?.t ?: -1) < theirs.t) { mine[t.key] = theirs; took = true }
-        }
-        if (took) write(mine)
-        return Tracker.entries.any { t -> mine[t.key]?.let { it.t > (incoming[t.key]?.t ?: -1) } == true }
+    // ------------------------------------------------------------ choices
+
+    /** "own" or "primary": where `profile` takes `item` (a sign-in or a key's settings field) from. */
+    fun source(profile: String, item: String): String {
+        rev
+        val main = primary() ?: return "own"
+        if (profile == main) return "own"
+        // Without a choice: the primary's, as for every profile from before choices existed.
+        return choices()[profile]?.get(item)?.v?.takeIf { it == "own" || it == "primary" } ?: "primary"
     }
 
-    fun session(t: Tracker): TrackerSession? {
+    @Synchronized fun setSource(profile: String, item: String, v: String) {
+        if (source(profile, item) == v) return
+        val all = choices().toMutableMap()
+        all[profile] = (all[profile] ?: emptyMap()) + (item to SigninEntry(System.currentTimeMillis(), v))
+        writeMap(SOURCES, all)
+        changed(profile)
+    }
+
+    /** Whose copy `profile` uses. */
+    private fun serving(profile: String, t: Tracker): String =
+        if (source(profile, t.key) == "primary") primary() ?: profile else profile
+
+    fun primaryHas(t: Tracker): Boolean = primary()?.let { p -> signins()[p]?.get(t.key)?.v != null } == true
+
+    // ------------------------------------------------------------ sync
+
+    /** What the profile itself holds, and its choices, with when each changed. */
+    @Synchronized fun entries(profile: String): Map<String, SigninEntry> = signins()[profile].orEmpty()
+    @Synchronized fun choicesOf(profile: String): Map<String, SigninEntry> = choices()[profile].orEmpty()
+
+    /**
+     * Takes every sign-in and choice of the profile that changed later elsewhere. Returns
+     * whether this TV holds any that changed later here, which the vault should then hear of.
+     */
+    @Synchronized fun merge(profile: String, incoming: Map<String, SigninEntry>, incomingChoices: Map<String, SigninEntry>): Boolean {
+        fun one(key: String, theirs: Map<String, SigninEntry>, only: Set<String>?): Boolean {
+            val all = readMap(key).toMutableMap()
+            val mine = (all[profile] ?: emptyMap()).toMutableMap()
+            var took = false
+            for ((k, e) in theirs) {
+                if (only != null && k !in only) continue
+                if ((mine[k]?.t ?: -1) < e.t) { mine[k] = e; took = true }
+            }
+            if (took) { all[profile] = mine; writeMap(key, all) }
+            return mine.any { (k, e) -> (only == null || k in only) && e.t > (theirs[k]?.t ?: -1) }
+        }
+        adoptEarlier()
+        val signinsNewer = one(SIGNINS, incoming, Tracker.entries.map { it.key }.toSet())
+        val choicesNewer = one(SOURCES, incomingChoices, null)
+        return signinsNewer || choicesNewer
+    }
+
+    // ------------------------------------------------------------ the connections
+
+    /** The connection the profile uses: its own, or the primary's. */
+    fun session(profile: String, t: Tracker): TrackerSession? {
         rev
-        return read()[t.key]?.v?.let { MacSession.decode(t, it) }
+        return signins()[serving(profile, t)]?.get(t.key)?.v?.let { MacSession.decode(t, it) }
     }
 
     /**
@@ -139,32 +191,59 @@ class Trackers(private val prefs: SharedPreferences, private val version: String
      * and holds the live token. Cleared here only, keeping its old time, so the newer one from
      * the vault replaces it (account-signins.ts expireQuietly).
      */
-    @Synchronized private fun save(t: Tracker, s: TrackerSession?, quiet: Boolean = false) {
-        val all = read().toMutableMap()
-        val old = all[t.key]
-        all[t.key] = SigninEntry(if (quiet) old?.t ?: 0 else System.currentTimeMillis(), s?.let { MacSession.encode(t, it) })
-        write(all)
-        if (!quiet) changed()
+    @Synchronized private fun save(owner: String, t: Tracker, s: TrackerSession?, quiet: Boolean = false) {
+        val all = signins().toMutableMap()
+        val mine = (all[owner] ?: emptyMap()).toMutableMap()
+        mine[t.key] = SigninEntry(if (quiet) mine[t.key]?.t ?: 0 else System.currentTimeMillis(), s?.let { MacSession.encode(t, it) })
+        all[owner] = mine
+        writeMap(SIGNINS, all)
+        if (!quiet) changed(owner)
     }
 
-    fun disconnect(t: Tracker) = save(t, null)
+    /** Disconnects the profile's own connection; one it takes from the primary isn't its to end. */
+    fun disconnect(profile: String, t: Tracker) {
+        if (source(profile, t.key) == "own") save(profile, t, null)
+    }
 
-    /** Earlier builds kept a connection per profile on this TV; the first found serves the account, old enough that any from the vault wins. */
-    private fun adoptPerProfile() {
-        val old = prefs.all.keys.filter { it.startsWith("tracker.") }
-        if (old.isEmpty()) return
-        val all = read().toMutableMap()
-        for (t in Tracker.entries) {
-            if (all.containsKey(t.key)) continue
-            val s = old.filter { it.startsWith("tracker.${t.name.lowercase()}.") }.firstNotNullOfOrNull { k ->
-                prefs.getString(k, null)?.let { runCatching { Parser.decodeFromString<TrackerSession>(it) }.getOrNull() }
-            } ?: continue
-            all[t.key] = SigninEntry(1, MacSession.encode(t, s))
+    /**
+     * Connections kept before profiles chose: per profile (`tracker.<name>.<profile>`), each its
+     * profile's own, then for the whole account (today's first build), the primary's. Kept as the
+     * oldest possible change, so any from the vault wins.
+     */
+    @Volatile private var adopted = false
+
+    @Synchronized private fun adoptEarlier() {
+        if (adopted) return
+        val perProfile = prefs.all.keys.filter { it.startsWith("tracker.") }
+        val accountWide = prefs.getString(ACCOUNT_WIDE, null)
+        val main = primary()
+        if (perProfile.isEmpty() && accountWide == null) { adopted = true; return }
+        if (perProfile.isEmpty() && main == null) return
+        val all = readMap(SIGNINS).toMutableMap()
+        fun adopt(profile: String, t: Tracker, value: String?) {
+            if (value == null) return
+            val mine = (all[profile] ?: emptyMap()).toMutableMap()
+            if (mine.containsKey(t.key)) return
+            mine[t.key] = SigninEntry(1, value)
+            all[profile] = mine
+        }
+        for (k in perProfile) {
+            val t = Tracker.entries.firstOrNull { k.startsWith("tracker.${it.name.lowercase()}.") } ?: continue
+            val profile = k.removePrefix("tracker.${t.name.lowercase()}.").takeIf { it != "device" } ?: main ?: continue
+            val s = prefs.getString(k, null)?.let { runCatching { Parser.decodeFromString<TrackerSession>(it) }.getOrNull() }
+            adopt(profile, t, s?.let { MacSession.encode(t, it) })
+        }
+        if (accountWide != null && main != null) runCatching {
+            Parser.parseToJsonElement(accountWide).jsonObject.forEach { (k, e) ->
+                val t = Tracker.entries.firstOrNull { it.key == k } ?: return@forEach
+                adopt(main, t, (e as? JsonObject)?.get("v")?.jsonPrimitive?.contentOrNull)
+            }
         }
         val e = prefs.edit()
-        old.forEach { e.remove(it) }
+        perProfile.forEach { e.remove(it) }
+        if (main != null) e.remove(ACCOUNT_WIDE)
         e.apply()
-        write(all)
+        writeMap(SIGNINS, all)
     }
 
     /** The code to show, from the tracker. */
@@ -192,9 +271,9 @@ class Trackers(private val prefs: SharedPreferences, private val version: String
 
     /**
      * Asks until the code is typed in, runs out or is refused; on success the session is saved
-     * for the profile. Returns why not, or null when connected.
+     * as the profile's own (connecting here is choosing its own). Returns why not, or null when connected.
      */
-    suspend fun await(d: DeviceCode): String? {
+    suspend fun await(profile: String, d: DeviceCode): String? {
         var interval = d.intervalSec.coerceAtLeast(1)
         while (System.currentTimeMillis() < d.expiresAt) {
             delay(interval * 1000L)
@@ -217,7 +296,8 @@ class Trackers(private val prefs: SharedPreferences, private val version: String
                     }
                 }
             }.getOrNull() ?: continue
-            save(d.tracker, got.copy(username = runCatching { username(d.tracker, got) }.getOrNull()))
+            if (source(profile, d.tracker.key) != "own") setSource(profile, d.tracker.key, "own")
+            save(profile, d.tracker, got.copy(username = runCatching { username(d.tracker, got) }.getOrNull()))
             return null
         }
         return "The code ran out. Try again."
@@ -236,8 +316,9 @@ class Trackers(private val prefs: SharedPreferences, private val version: String
      * Tells the tracker a playback started, paused or stopped at `progress` percent. Never
      * throws: a tracker that's down must not touch playback.
      */
-    suspend fun scrobble(t: Tracker, action: String, target: ScrobbleTarget, progress: Double) {
-        var s = session(t) ?: return
+    suspend fun scrobble(profile: String, t: Tracker, action: String, target: ScrobbleTarget, progress: Double) {
+        var s = session(profile, t) ?: return
+        val owner = serving(profile, t)
         val p = progress.coerceIn(0.0, 100.0).let { Math.round(it * 100) / 100.0 }
         val body = buildJsonObject {
             put("progress", p)
@@ -251,9 +332,9 @@ class Trackers(private val prefs: SharedPreferences, private val version: String
         runCatching {
             when (t) {
                 Tracker.Trakt -> {
-                    if (s.refresh != null && s.expiresAt - System.currentTimeMillis() < TRAKT_REFRESH_MS) s = refreshTrakt(s) ?: s
+                    if (s.refresh != null && s.expiresAt - System.currentTimeMillis() < TRAKT_REFRESH_MS) s = refreshTrakt(owner, s) ?: s
                     var code = call("POST", "$TRAKT_API/scrobble/$action", body, traktHeaders(s)).first
-                    if (code == 401) refreshTrakt(s)?.let { code = call("POST", "$TRAKT_API/scrobble/$action", body, traktHeaders(it)).first }
+                    if (code == 401) refreshTrakt(owner, s)?.let { code = call("POST", "$TRAKT_API/scrobble/$action", body, traktHeaders(it)).first }
                     log(t, action, code)
                 }
                 Tracker.Simkl -> log(t, action, call("POST", simkl("/scrobble/$action"), body, simklHeaders(s)).first)
@@ -268,12 +349,12 @@ class Trackers(private val prefs: SharedPreferences, private val version: String
     }
 
     /** A new Trakt token for the old (it rotates); a refused one is cleared here only. */
-    private suspend fun refreshTrakt(s: TrackerSession): TrackerSession? {
+    private suspend fun refreshTrakt(owner: String, s: TrackerSession): TrackerSession? {
         val refresh = s.refresh ?: return null
         val (code, body) = call("POST", "$HARBOR/api/trakt/token", buildJsonObject { put("refresh_token", refresh); put("grant_type", "refresh_token") }, emptyMap())
-        if (code == 400 || code == 401) { save(Tracker.Trakt, null, quiet = true); return null }
+        if (code == 400 || code == 401) { save(owner, Tracker.Trakt, null, quiet = true); return null }
         if (code != 200) return null
-        return traktSession(body).copy(username = s.username).also { save(Tracker.Trakt, it) }
+        return traktSession(body).copy(username = s.username).also { save(owner, Tracker.Trakt, it) }
     }
 
     private fun traktSession(body: String): TrackerSession {
@@ -306,7 +387,10 @@ class Trackers(private val prefs: SharedPreferences, private val version: String
     private fun JsonObject.num(k: String) = this[k]?.jsonPrimitive?.longOrNull
 
     companion object {
-        private const val SIGNINS = "signins"
+        private const val SIGNINS = "signins.v2"
+        private const val SOURCES = "signinSources"
+        /** Today's first build kept one copy for the account (Trakt and Simkl only). */
+        private const val ACCOUNT_WIDE = "signins"
         private const val TRAKT_API = "https://api.trakt.tv"
         private const val TRAKT_CLIENT_ID = "wL17DxIVWSRSKgCXLJGnRvwT2c8vUcqUtxSo5u4Mt7Q"
         private const val HARBOR = "https://harborcommunity.site"

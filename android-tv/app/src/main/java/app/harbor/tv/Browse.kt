@@ -446,10 +446,20 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) {
             "Next episode", "Starts by itself when an episode ends" + if (following && macAuto != null) ", as on your Mac" else "",
             if (model.autoPlayNext()) "On" else "Off", Modifier,
         ) { model.setAutoPlayNext(!model.autoPlayNext()) }
+        val primaryName = model.otherThanPrimary()
         Tracker.entries.forEach { t ->
             val s = model.trackerSession(t)
+            // A profile other than the primary uses the primary's connection or its own (Trackers).
+            if (primaryName != null && model.signinSource(t.key) == "primary") {
+                val detail = if (s != null) "Using $primaryName's" + (s.username?.let { " ($it)" } ?: "") else "$primaryName hasn't connected it"
+                SettingRow(t.label, detail, "Use my own", Modifier) { model.setSigninSource(t.key, "own") }
+                return@forEach
+            }
             if (s == null) SettingRow(t.label, "Mark what you watch on ${t.label} as you watch it", "Connect", Modifier) { model.connect(t) }
-            else SettingRow(t.label, "Connected" + (s.username?.let { " as $it" } ?: "") + ", for every profile", confirm(t.name, "Disconnect"), Modifier) { twice(t.name) { model.disconnect(t) } }
+            else SettingRow(t.label, "Connected" + (s.username?.let { " as $it" } ?: ""), confirm(t.name, "Disconnect"), Modifier) { twice(t.name) { model.disconnect(t) } }
+            if (primaryName != null && model.primaryHas(t)) {
+                SettingRow("", "Or use $primaryName's ${t.label}", "Use $primaryName's", Modifier) { model.setSigninSource(t.key, "primary") }
+            }
         }
         SettingRow("Subtitle size", "For every video on this TV", model.tvSettings.subSize.label, Modifier) { model.tvSettings.nextSubSize() }
         val chosen = Device.chosen

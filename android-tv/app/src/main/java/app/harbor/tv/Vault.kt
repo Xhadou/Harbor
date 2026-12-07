@@ -250,22 +250,31 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
         return buildJsonObject { put("items", JsonObject(items)); put("gone", JsonObject(gone)) }
     }
 
-    /** The account's sign-ins to other services, in the primary's vault (account-signins.ts). */
-    fun signins(primarySyncId: String): Map<String, SigninEntry> =
-        parseSignins((open(primarySyncId, "vault") as? JsonObject)?.get("signins"))
+    /** The profile's own sign-ins to other services, as its vault carries them (account-signins.ts). */
+    fun signins(syncId: String): Map<String, SigninEntry> =
+        parseSignins((open(syncId, "vault") as? JsonObject)?.get("signins"))
+
+    /** Which sign-ins and keys the profile takes from the primary instead, with when each was chosen. */
+    fun sources(syncId: String): Map<String, SigninEntry> =
+        parseSignins((open(syncId, "vault") as? JsonObject)?.get("sources"))
 
     /**
-     * Puts each of `mine` that changed later than the vault's copy into the primary's vault,
-     * leaving its Stremio sign-in, settings and other sign-ins as they are.
+     * Puts each sign-in and choice of `mine` that changed later than the vault's copy into the
+     * profile's vault, leaving its Stremio sign-in, settings and the rest as they are.
      */
-    suspend fun writeSignins(primarySyncId: String, mine: Map<String, SigninEntry>): Boolean =
-        editSealedIf(primarySyncId, "vault") { next ->
-            val current = next["signins"] as? JsonObject
-            val theirs = parseSignins(current)
-            val newer = mine.filter { (k, e) -> e.t > (theirs[k]?.t ?: -1) }
-            if (newer.isEmpty()) return@editSealedIf false
-            next["signins"] = JsonObject((current ?: JsonObject(emptyMap())) + newer.mapValues { (_, e) -> buildJsonObject { put("t", e.t); put("v", e.v) } })
-            true
+    suspend fun writeSignins(syncId: String, mine: Map<String, SigninEntry>, choices: Map<String, SigninEntry>): Boolean =
+        editSealedIf(syncId, "vault") { next ->
+            fun merge(field: String, ours: Map<String, SigninEntry>): Boolean {
+                val current = next[field] as? JsonObject
+                val theirs = parseSignins(current)
+                val newer = ours.filter { (k, e) -> e.t > (theirs[k]?.t ?: -1) }
+                if (newer.isEmpty()) return false
+                next[field] = JsonObject((current ?: JsonObject(emptyMap())) + newer.mapValues { (_, e) -> buildJsonObject { put("t", e.t); put("v", e.v) } })
+                return true
+            }
+            val a = merge("signins", mine)
+            val b = merge("sources", choices)
+            a || b
         }
 
     private fun parseSignins(e: JsonElement?): Map<String, SigninEntry> =
