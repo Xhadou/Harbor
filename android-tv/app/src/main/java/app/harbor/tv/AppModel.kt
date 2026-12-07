@@ -408,6 +408,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         profiles = withContext(Dispatchers.Default) { harbor.roster(docs) }
         vault.ingest(docs)
         vaultStatus = vault.status()
+        mergeSignins()
         // Signed out from another device that was on the account first.
         if (runCatching { sessions.settle(docs) }.getOrDefault(false)) signOutHarbor(announce = false)
     }
@@ -769,7 +770,26 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    val trackers by lazy { Trackers(prefs, version) }
+    val trackers by lazy { Trackers(prefs, version) { sendSignins() } }
+
+    private val primarySyncId get() = profiles.firstOrNull { it.isPrimary }?.syncId
+
+    /** Takes the account's sign-ins from the primary's vault, newest winning, and sends back what changed later here. */
+    private fun mergeSignins() {
+        val primary = primarySyncId ?: return
+        if (vault.status() != VaultStatus.Ready) return
+        if (trackers.merge(vault.signins(primary))) sendSignins()
+    }
+
+    /** Puts this TV's newer sign-ins in the primary's vault; without the key they stay here until it opens. */
+    @OptIn(DelicateCoroutinesApi::class)
+    private fun sendSignins() {
+        val primary = primarySyncId ?: return
+        GlobalScope.launch {
+            val ok = runCatching { vault.writeSignins(primary, trackers.entries()) }.getOrDefault(false)
+            if (!ok) android.util.Log.w("HarborTV", "sign-ins not sealed")
+        }
+    }
 
     sealed interface LinkState {
         data object Asking : LinkState
@@ -780,23 +800,22 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         private set
     private var linkJob: kotlinx.coroutines.Job? = null
 
-    /** The profile's account on a tracker, connected on this TV. */
-    fun trackerSession(t: Tracker) = trackers.session(trackOwner, t)
-    fun disconnect(t: Tracker) = trackers.disconnect(trackOwner, t)
+    /** The account's connection to a tracker, made here or on another device. */
+    fun trackerSession(t: Tracker) = trackers.session(t)
+    fun disconnect(t: Tracker) = trackers.disconnect(t)
 
     /** Shows a code for the tracker and waits for it to be typed in; connected, the page goes. */
     fun connect(t: Tracker) {
         if (stack.lastOrNull() !is Screen.Link) push(Screen.Link(t))
         linkJob?.cancel()
         link = LinkState.Asking
-        val owner = trackOwner
         linkJob = viewModelScope.launch {
             val code = runCatching { trackers.deviceCode(t) }
                 .onFailure { android.util.Log.w("HarborTV", "${t.label} code failed: ${it.javaClass.simpleName}") }
                 .getOrNull()
             if (code == null) { link = LinkState.Failed("Couldn't reach ${t.label}. Try again in a moment."); return@launch }
             link = LinkState.Code(code)
-            val why = trackers.await(owner, code)
+            val why = trackers.await(code)
             if (why != null) { link = LinkState.Failed(why); return@launch }
             link = null
             if (stack.lastOrNull() == Screen.Link(t)) back()
@@ -805,13 +824,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     private fun cancelLink() { linkJob?.cancel(); linkJob = null; link = null }
 
-    /** Tells the profile's trackers what this playback did; each on its own, none waited for. */
+    /** Tells the account's trackers what this playback did; each on its own, none waited for. */
     @OptIn(DelicateCoroutinesApi::class)
     fun scrobble(p: Screen.Play, action: String, progress: Double) {
         val target = ScrobbleTarget.of(p.type, p.id, p.videoId) ?: return
-        val owner = trackOwner
         Tracker.entries.forEach { t ->
-            if (trackers.session(owner, t) != null) GlobalScope.launch { trackers.scrobble(owner, t, action, target, progress) }
+            if (trackers.session(t) != null) GlobalScope.launch { trackers.scrobble(t, action, target, progress) }
         }
     }
 
