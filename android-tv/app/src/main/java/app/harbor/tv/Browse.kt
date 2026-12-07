@@ -62,7 +62,7 @@ fun BrowseScreen(model: AppModel) {
     val ready = when (model.place) {
         Place.Home -> model.rows.isNotEmpty() || model.continueWatching.isNotEmpty()
         Place.Movies, Place.Shows -> !model.placeRows[model.place].isNullOrEmpty()
-        Place.Discover -> !model.placeRows[model.place].isNullOrEmpty() || model.placeNote[model.place] != null
+        Place.Discover, Place.Anime -> !model.placeRows[model.place].isNullOrEmpty() || model.placeNote[model.place] != null
         Place.Library -> model.saved.isNotEmpty() || model.continueWatching.isNotEmpty()
         Place.Settings -> true
         Place.Search -> true
@@ -113,7 +113,7 @@ fun BrowseScreen(model: AppModel) {
                 androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides PageScroll, LocalSpotRequesters provides own) { Box(Modifier.fillMaxSize().onFocusChanged { pageFocused = it.hasFocus }) {
                 when (place) {
                     Place.Home -> HomePage(model, pageFirst)
-                    Place.Movies, Place.Shows, Place.Discover -> ShelfPage(model, place, model.placeRows[place].orEmpty(), pageFirst)
+                    Place.Movies, Place.Shows, Place.Discover, Place.Anime -> ShelfPage(model, place, model.placeRows[place].orEmpty(), pageFirst)
                     Place.Library -> LibraryPage(model, pageFirst)
                     Place.Search -> SearchPage(model, pageFirst)
                     Place.Settings -> SettingsPage(model, pageFirst)
@@ -301,7 +301,8 @@ private fun ShelfPage(model: AppModel, place: Place, rows: List<Row>, first: Foc
     // Discover has no genres to filter by, so no filter row.
     val genres = remember(place, model.genresFor(place)) { model.genresFor(place).takeIf { it.isNotEmpty() }?.let { listOf(ALL) + it }.orEmpty() }
     val picked = genre?.let { model.genreTitles["${place.name}/$it"] }
-    val slides = remember(rows, picked) { heroSlides((picked ?: rows.first().items)) }
+    // Anime has no hero: MyAnimeList has posters only, and its ids open through Kitsu.
+    val slides = remember(rows, picked) { if (place == Place.Anime) emptyList() else heroSlides((picked ?: rows.first().items)) }
     val perLine = gridColumns(width)
     val lines = remember(picked, perLine) { picked.orEmpty().chunked(perLine) }
     val gridRow = genre ?: ""

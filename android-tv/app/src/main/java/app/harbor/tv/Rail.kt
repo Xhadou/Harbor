@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bookmarks
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Movie
@@ -73,6 +74,7 @@ private fun iconFor(p: Place): ImageVector = when (p) {
     Place.Movies -> Icons.Outlined.Movie
     Place.Shows -> Icons.Outlined.Tv
     Place.Discover -> Icons.Outlined.Explore
+    Place.Anime -> Icons.Outlined.AutoAwesome
     Place.Library -> Icons.Outlined.Bookmarks
     Place.Settings -> Icons.Outlined.Settings
 }
@@ -124,13 +126,14 @@ fun Rail(model: AppModel, entry: FocusRequester, onOpen: (Boolean) -> Unit, onLe
                     true
                 }
                 .focusGroup()
-                .padding(vertical = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+                // Tight enough for every place, the profile and Settings on a 540 dp tall screen.
+                .padding(vertical = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             // The Mac's sidebar order: Search on its own at the top, the places, then the profile and Settings at the foot.
-            listOf(Place.Search, Place.Home, Place.Movies, Place.Shows, Place.Discover, Place.Library).forEach { p ->
+            listOf(Place.Search, Place.Home, Place.Movies, Place.Shows, Place.Discover, Place.Anime, Place.Library).forEach { p ->
                 RailItem(iconFor(p), p.label, reveal, selected = model.place == p, if (model.place == p) Modifier.focusRequester(entry) else Modifier) { onPick(p) }
-                if (p == Place.Search) Spacer(Modifier.height(18.dp))
+                if (p == Place.Search) Spacer(Modifier.height(12.dp))
             }
             Spacer(Modifier.weight(1f))
             val profileFocus = remember { FocusRequester() }
@@ -166,12 +169,12 @@ private fun RailItem(icon: ImageVector, label: String, reveal: () -> Float, sele
         else -> H.dim
     }
     Row(
-        modifier.height(52.dp).width(RailWidth)
+        modifier.height(48.dp).width(RailWidth)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = null, indication = null, onClick = onClick)
             .openWidth()
             .padding(horizontal = 14.dp)
-            .clip(RoundedCornerShape(26.dp)).background(fill),
+            .clip(RoundedCornerShape(24.dp)).background(fill),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(56.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {

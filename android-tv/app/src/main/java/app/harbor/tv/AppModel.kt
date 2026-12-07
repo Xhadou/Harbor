@@ -49,7 +49,7 @@ sealed interface Screen {
 class Row(val title: String, val items: List<Meta>)
 
 /** The rail's places. Home and the browse pages share one screen; the rail switches between them. */
-enum class Place(val label: String) { Search("Search"), Home("Home"), Movies("Movies"), Shows("Shows"), Discover("Discover"), Library("My Library"), Settings("Settings") }
+enum class Place(val label: String) { Search("Search"), Home("Home"), Movies("Movies"), Shows("Shows"), Discover("Discover"), Anime("Anime"), Library("My Library"), Settings("Settings") }
 
 /** Cinemeta's genres worth a row on Movies and Shows, in the order they are shown. */
 internal val PLACE_GENRES = listOf("Action", "Comedy", "Drama", "Thriller", "Sci-Fi", "Animation", "Crime", "Documentary")
@@ -153,6 +153,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun go(p: Place) {
         place = p
         if (p == Place.Discover) return discover()
+        if (p == Place.Anime) return anime()
         val type = typeOf(p) ?: return
         if (placeRows.containsKey(p)) return
         placeRows = placeRows + (p to emptyList())
@@ -217,6 +218,31 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             }
             // Nothing came back: say so, and try again the next time the page opens.
             if (done.isEmpty()) { placeRows = placeRows - p; placeNote = placeNote + (p to "Couldn't reach TMDB. Try again in a moment.") }
+        }
+    }
+
+    /** Anime: MyAnimeList's lists, landing in order; the source takes four requests a second. */
+    private fun anime() {
+        val p = Place.Anime
+        if (placeRows.containsKey(p)) return
+        placeNote = placeNote - p
+        placeRows = placeRows + (p to emptyList())
+        val owner = active
+        viewModelScope.launch {
+            val loaded = Anime.ROWS.mapIndexed { i, (title, path) ->
+                async(Dispatchers.Default) {
+                    kotlinx.coroutines.delay(i * 300L)
+                    Row(title, runCatching { Anime.row(path) }.onFailure { android.util.Log.w("HarborTV", "anime row failed: ${it.javaClass.simpleName}") }.getOrDefault(emptyList()))
+                }
+            }
+            val done = mutableListOf<Row>()
+            for (d in loaded) {
+                val row = d.await()
+                if (active != owner) return@launch
+                if (row.items.isNotEmpty()) done += row
+                placeRows = placeRows + (p to done.toList())
+            }
+            if (done.isEmpty()) { placeRows = placeRows - p; placeNote = placeNote + (p to "Couldn't reach MyAnimeList. Try again in a moment.") }
         }
     }
 
@@ -815,6 +841,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         active?.let { vault.sealedSetting(it.syncId, field) } ?: profiles.firstNotNullOfOrNull { vault.sealedSetting(it.syncId, field) }
 
     fun openDetail(d: Screen.Detail) {
+        // An anime card from MyAnimeList opens as its Kitsu entry, which anime-kitsu and the addons know.
+        Regex("^mal:(\\d+)$").find(d.id)?.let { m ->
+            viewModelScope.launch {
+                val kitsu = Anime.kitsuOf(m.groupValues[1].toLong())
+                if (kitsu == null) { android.util.Log.w("HarborTV", "anime ${d.id} has no Kitsu entry"); return@launch }
+                openDetail(d.copy(id = "kitsu:$kitsu"))
+            }
+            return
+        }
         meta = null
         extras = null
         refreshWatched()
