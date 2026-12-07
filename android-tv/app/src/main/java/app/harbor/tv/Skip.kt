@@ -16,9 +16,9 @@ import java.util.concurrent.ConcurrentHashMap
 
 /*
  * Intros, recaps and credits to skip, from the same public services the Mac asks
- * (src/lib/skip-intro): AniSkip for Kitsu anime, SkipDB, TheIntroDB and IntroDB.app by IMDb id.
- * The Mac's chapter and ad sources need the file's chapters or its own fingerprints, which the TV
- * doesn't have.
+ * (src/lib/skip-intro): AniSkip for Kitsu anime, SkipDB, TheIntroDB and IntroDB.app by IMDb id,
+ * then the file's own chapters (Chapters.kt). The Mac's ad source needs its own fingerprints,
+ * which the TV doesn't have.
  */
 
 enum class SkipKind(val label: String) { Intro("Skip intro"), Recap("Skip recap"), Outro("Skip credits") }
@@ -79,7 +79,7 @@ object SkipTimes {
      * Every source at once; each failure only leaves its own part out. [titleId] is the title's id,
      * [videoId] the episode's ("tt1234:2:8", "kitsu:42:8"), [introDbKey] TheIntroDB's optional key.
      */
-    suspend fun fetch(titleId: String, videoId: String, durationMs: Long, introDbKey: String?): List<SkipSegment> {
+    suspend fun fetch(titleId: String, videoId: String, durationMs: Long, introDbKey: String?, url: String? = null): List<SkipSegment> {
         val key = "$videoId|${durationMs / 1000}"
         cache[key]?.let { return it }
         val rest = videoId.removePrefix(titleId).removePrefix(":").split(':').mapNotNull { it.toLongOrNull() }
@@ -93,7 +93,9 @@ object SkipTimes {
             val skipDb = async { if (imdb != null) skipDb(imdb, season, episode, sec) else emptyList() }
             val introDb = async { if (imdb != null) theIntroDb(imdb, season, episode, durationMs, introDbKey) else emptyList() }
             val introApp = async { if (imdb != null && season != null && episode != null) introDbApp(imdb, season, episode) else emptyList() }
-            mergeSegments(listOf(ani.await(), skipDb.await(), introDb.await(), introApp.await()))
+            val chapters = async { Chapters.segments(url, durationMs) }
+            // The services first, the file's own chapters last, in the Mac's order.
+            mergeSegments(listOf(ani.await(), skipDb.await(), introDb.await(), introApp.await(), chapters.await()))
         }
         return usableSegments(merged, durationMs).also { cache[key] = it }
     }
