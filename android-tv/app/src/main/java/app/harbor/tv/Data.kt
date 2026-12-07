@@ -210,6 +210,8 @@ data class Stream(
     val addon: String,
     /** The addon's mark for streams of one release across episodes (Stremio's behaviorHints.bingeGroup). */
     val bingeGroup: String? = null,
+    /** Subtitles the addon sends with the stream (Stremio's stream `subtitles`). */
+    val subtitles: List<AddonSubtitle> = emptyList(),
 ) {
     val playable: Boolean get() = url != null
     /** How well this stream suits this TV: what it can decode and show, then resolution. Higher is better. */
@@ -244,6 +246,21 @@ data class Stream(
         return score
     }
 }
+
+/** A subtitle file an addon offers: Stremio's `{ id, url, lang }`, `lang` most often ISO 639-2 ("eng"). */
+data class AddonSubtitle(val id: String, val url: String, val lang: String, val addon: String)
+
+private fun subtitlesIn(list: JsonElement?, addon: String): List<AddonSubtitle> =
+    (list as? JsonArray).orEmpty().mapNotNull { el ->
+        val o = el as? JsonObject ?: return@mapNotNull null
+        val url = o["url"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+        AddonSubtitle(
+            id = o["id"]?.jsonPrimitive?.contentOrNull ?: url,
+            url = url,
+            lang = o["lang"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+            addon = addon,
+        )
+    }
 
 class Addon(val base: String, val name: String, private val resources: List<Resource>) {
     class Resource(val name: String, val types: List<String>?, val prefixes: List<String>?)
@@ -468,11 +485,23 @@ object Stremio {
                                 infoHash = o["infoHash"]?.jsonPrimitive?.contentOrNull,
                                 addon = addon.name,
                                 bingeGroup = (o["behaviorHints"] as? JsonObject)?.get("bingeGroup")?.jsonPrimitive?.contentOrNull,
+                                subtitles = subtitlesIn(o["subtitles"], addon.name),
                             )
                         }
                 }.getOrDefault(emptyList())
             }
         }.awaitAll().flatten().sortedWith(compareByDescending<Stream> { it.playable }.thenByDescending { it.score(device) })
+    }
+
+    /** Subtitles from every installed addon that serves them for this title or episode. */
+    suspend fun subtitles(addons: List<Addon>, type: String, id: String): List<AddonSubtitle> = coroutineScope {
+        addons.filter { it.serves("subtitles", type, id) }.map { addon ->
+            async {
+                runCatching {
+                    subtitlesIn(Parser.parseToJsonElement(Net.get("${addon.base}/subtitles/$type/$id.json")).jsonObject["subtitles"], addon.name)
+                }.onFailure { android.util.Log.w("HarborTV", "subtitles from ${addon.name}: $it") }.getOrDefault(emptyList())
+            }
+        }.awaitAll().flatten().distinctBy { it.url }
     }
 }
 
