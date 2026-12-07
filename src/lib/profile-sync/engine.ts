@@ -11,7 +11,7 @@ import {
 } from "./client";
 import { ACCOUNT_KEY, removeKey } from "./keys";
 import { knownSyncIds, localIdFor } from "./id-map";
-import { clearAllParked, clearParked, park } from "./parked";
+import { clearAllParked, clearParked, park, readParked } from "./parked";
 import { OWN_BACKEND_SECTIONS } from "./own-backend";
 import { MAX_PUSH_BYTES, MAX_WRITES_PER_PUSH, byteLength, sectionLimit } from "./limits";
 import {
@@ -250,6 +250,32 @@ function markHydrationAfterPull(docs: SyncDoc[], applied: Set<string>): void {
 }
 
 /**
+ * A profile section the server has never held is queued from this device's copy, as the
+ * roster is (settleRoster). Without this a section only went up after a local change, so a
+ * Harbor sign-in carried nothing a profile had set before signing in: no device ever saw
+ * this Mac's settings. Absent on a full state GET means nothing can be overwritten. A parked
+ * key is left alone, so a section a server refuses is not resent on every pull. The own
+ * backend's sections (the vault and the sealed stores) keep their own triggers and
+ * requeueMovedSections.
+ */
+function seedAbsentSections(docs: SyncDoc[]): void {
+  const seen = new Set(docs.map((d) => d.key));
+  for (const section of registeredProfileSections()) {
+    if (OWN_BACKEND_SECTIONS.has(section)) continue;
+    const adapter = sectionAdapter(section);
+    if (!adapter) continue;
+    for (const syncId of knownSyncIds()) {
+      const key = docKey(section, syncId);
+      if (seen.has(key) || readParked(key)) continue;
+      const profileId = resolveProfileId(syncId, section);
+      if (profileId == null) continue;
+      const value = safeRead(adapter.read, profileId);
+      if (value !== undefined && !isStructurallyEmpty(value)) enqueueDirty(key);
+    }
+  }
+}
+
+/**
  * The roster is queued after every pull rather than only when it changed. prepareWrites
  * drops it again when it already matches the server, so the cost of being wrong is one
  * map lookup, and the cost of being right is that a newly seeded or newly adopted
@@ -319,6 +345,7 @@ export async function runPull(signal?: AbortSignal): Promise<PullOutcome> {
   // first customisation until the next scheduled pull.
   settleRoster(state.docs);
   markHydrationAfterPull(state.docs, applied);
+  seedAbsentSections(state.docs);
   requeueMovedSections();
   bindAccount(account);
   markPulledNow();
