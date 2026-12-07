@@ -341,7 +341,7 @@ internal fun NewEpisodeCard(ep: NewEpisode, width: androidx.compose.ui.unit.Dp, 
         // An episode not out yet has a still listed that isn't there: the show's backdrop instead.
         picture = ep.still?.takeIf { still } ?: tt?.let { "https://images.metahub.space/background/medium/$it/img" } ?: ep.poster,
         logo = tt?.let { "https://images.metahub.space/logo/medium/$it/img" },
-        name = ep.seriesName, label = "S${ep.season} · E${ep.episode}  ${ep.title}", progress = 0f, badge = badge,
+        name = ep.seriesName, label = "S${ep.season} · E${ep.episode}" + (ep.title.takeIf { it.isNotBlank() && !Regex("(?i)episode \\d+").matches(it.trim()) }?.let { "  $it" } ?: ""), progress = 0f, badge = badge,
         width = width, modifier = modifier, onFocus = onFocus, onClick = onClick,
     )
 }

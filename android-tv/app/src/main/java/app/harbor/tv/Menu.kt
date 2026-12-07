@@ -269,11 +269,13 @@ private fun MenuRow(label: String, modifier: Modifier, onClick: () -> Unit) {
     val fx = LocalFx.current
     var focused by remember { mutableStateOf(false) }
     val lift by animateFloatAsState(if (focused) 1f else 0f, tween(fx.fadeInMs), label = "menuRow")
+    val squish = pressSquish(focused)
     Row(
         modifier.fillMaxWidth()
-            .graphicsLayer { val k = 1f + 0.025f * lift; scaleX = k; scaleY = k }
+            .graphicsLayer { val k = (1f + 0.025f * lift) * squish.value; scaleX = k; scaleY = k }
             .background(lerp(Color.White.copy(alpha = 0.06f), H.light, lift), RoundedCornerShape(14.dp))
             .onFocusChanged { focused = it.isFocused }
+            .then(squish.keys)
             .clickable(interactionSource = null, indication = null, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically,

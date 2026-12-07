@@ -805,6 +805,7 @@ private fun Round(icon: ImageVector, label: String, primary: Boolean = false, en
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "round")
     val named by animateFloatAsState(if (focused) 1f else 0f, tween(fx.fadeInMs), label = "roundName")
+    val squish = pressSquish(focused)
     val size = if (primary) 64.dp else 52.dp
     // Light only when focused, the primary one included: the lit button is the one that has focus.
     val fill = when {
@@ -816,10 +817,11 @@ private fun Round(icon: ImageVector, label: String, primary: Boolean = false, en
     Box(Modifier.size(size), contentAlignment = Alignment.Center) {
         Box(
             modifier.size(size)
-                .graphicsLayer { scaleX = scale; scaleY = scale; alpha = if (enabled) 1f else 0.35f }
+                .graphicsLayer { scaleX = scale * squish.value; scaleY = scale * squish.value; alpha = if (enabled) 1f else 0.35f }
                 .background(fill, CircleShape)
                 .then(if (!focused) Modifier.border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape) else Modifier)
                 .onFocusChanged { focused = it.isFocused }
+                .then(squish.keys)
                 .clickable(enabled = enabled, interactionSource = null, indication = null, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
