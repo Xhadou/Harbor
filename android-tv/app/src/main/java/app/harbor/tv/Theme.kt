@@ -3,6 +3,7 @@ package app.harbor.tv
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -76,6 +77,32 @@ fun FocusButton(label: String, modifier: Modifier = Modifier, onClick: () -> Uni
         contentAlignment = Alignment.Center,
     ) {
         Text(label, style = H.label.copy(color = if (focused) H.onLight else H.text))
+    }
+}
+
+/**
+ * A filter on a page's filter row. The chosen one stays lit in outline; focus fills it, as it
+ * does a button. Focus only shows it: a press chooses.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+fun FilterChip(label: String, chosen: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    val fx = LocalFx.current
+    val scale by animateFloatAsState(if (focused) 1f + (fx.lift - 1f) * 0.6f else 1f, tween(fx.liftMs), label = "chip")
+    val shape = RoundedCornerShape(50)
+    Box(
+        modifier
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .clip(shape)
+            .background(if (focused) H.light else if (chosen) H.surfaceHi else H.surface)
+            .then(if (chosen && !focused) Modifier.border(1.5.dp, H.text.copy(alpha = 0.85f), shape) else Modifier)
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 9.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, style = H.label.copy(color = if (focused) H.onLight else if (chosen) H.text else H.dim, fontSize = 16.sp_()), maxLines = 1)
     }
 }
 
