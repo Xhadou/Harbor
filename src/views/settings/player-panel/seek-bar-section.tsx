@@ -72,6 +72,7 @@ export function SeekBarPanel() {
       />
 
       <KeyField
+        field="seekrApiKey"
         label={t("Seekr · preview thumbnails")}
         placeholder={t("sk_live_…")}
         value={seekrDraft}

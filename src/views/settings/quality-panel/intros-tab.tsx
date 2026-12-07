@@ -89,6 +89,7 @@ export function IntrosTab() {
         </SettingRow>
       )}
       <KeyField
+        field="theIntroDbKey"
         label={t("TheIntroDB · intro and credits timing")}
         iconSrc={introdbLogo}
         placeholder={t("Paste your TheIntroDB API key")}

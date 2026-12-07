@@ -919,6 +919,12 @@ const coverage: Record<string, string> = {
   "NYT Books API key": "Clave de API de NYT Books",
   "Choose whether Harbor prefers direct and debrid sources, peer-to-peer torrents, or shows both.":
     "Elige si Harbor prefiere fuentes directas y debrid, torrents entre pares o muestra ambas.",
+  "Use {name}'s": "Usar el de {name}",
+  "Use my own": "Usar el mío",
+  "Using {name}'s key.": "Se usa la clave de {name}.",
+  "{name} hasn't added this key yet.": "{name} aún no ha añadido esta clave.",
+  "Using {name}'s connection.": "Se usa la conexión de {name}.",
+  "{name} hasn't connected this yet.": "{name} aún no ha conectado esto.",
 };
 
 export default coverage;

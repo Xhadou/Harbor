@@ -7,10 +7,22 @@ import type { Settings } from "@/lib/settings";
 import { currentAuthor } from "@/lib/theme-auth";
 import {
   applySignins,
+  applySources,
   buildSignins,
+  primaryProfileId,
+  sourcesFor,
   startSigninTriggers,
   type Signins,
+  type SourceEntry,
 } from "@/lib/profile-sync/account-signins";
+import {
+  isKeyField,
+  isOwnKeysEntry,
+  primaryKeys,
+  readOwnKeys,
+  writeOwnKey,
+} from "@/lib/profile-sync/profile-keys";
+import { subscribeSecretChanges } from "@/lib/secret-store";
 import { SEALED_SETTING_FIELDS, pickKnownSettings } from "./settings-fields";
 import { readSettingsFor, writeSettingsFor } from "./store";
 
@@ -24,16 +36,11 @@ type VaultPayload = {
   stremio?: { authKey: string; user: unknown };
   /** Sealed settings that hold something. */
   settings?: Record<string, unknown>;
-  /**
-   * The account's sign-ins to other services (account-signins.ts), in the primary profile's
-   * vault only: they belong to the whole account, and every device has the primary.
-   */
+  /** The profile's own sign-ins to other services (account-signins.ts), newest change winning. */
   signins?: Signins;
+  /** Which sign-ins and keys the profile takes from the primary instead (not on the primary's). */
+  sources?: Record<string, SourceEntry>;
 };
-
-function isPrimary(profileId: string): boolean {
-  return readLocalRoster().find((x) => x.id === profileId)?.isPrimary === true;
-}
 
 function isEmptyValue(v: unknown): boolean {
   return (
@@ -60,18 +67,26 @@ export function buildVaultPayload(profileId: string): VaultPayload {
   const out: VaultPayload = {};
   const stremio = readStremio(profileId);
   if (stremio) out.stremio = stremio;
+  // Another profile's settings are often the primary's (linked); its keys are its own ones.
+  const primaryId = primaryProfileId();
+  const choosing = !!primaryId && primaryId !== profileId;
   const settings = readSettingsFor(profileId);
   if (settings) {
     const picked = pickKnownSettings(settings, DEFAULT_SETTINGS, (f) => SEALED.has(f));
     for (const [field, value] of Object.entries(picked)) {
-      if (isEmptyValue(value)) continue;
+      if (isEmptyValue(value) || (choosing && isKeyField(field))) continue;
       (out.settings ??= {})[field] = value;
     }
   }
-  if (isPrimary(profileId)) {
-    const signins = buildSignins();
-    if (signins) out.signins = signins;
+  if (choosing) {
+    for (const [field, value] of Object.entries(readOwnKeys(profileId))) {
+      if (value) (out.settings ??= {})[field] = value;
+    }
   }
+  const signins = buildSignins(profileId);
+  if (signins) out.signins = signins;
+  const sources = sourcesFor(profileId);
+  if (sources) out.sources = sources;
   return out;
 }
 
@@ -84,7 +99,9 @@ export function applyVaultPayload(profileId: string, payload: unknown): void {
   if (!payload || typeof payload !== "object") return;
   const p = payload as VaultPayload;
   // Newest wins for these, wherever they came from; a change here reseals what was sent.
-  if (p.signins && applySignins(p.signins)) scheduleVaultRefresh();
+  const tookSignins = p.signins ? applySignins(profileId, p.signins) : false;
+  const tookSources = p.sources ? applySources(profileId, p.sources) : false;
+  if (tookSignins || tookSources) scheduleVaultRefresh();
   const profile = readLocalRoster().find((x) => x.id === profileId);
   const sharesLogin = !!profile?.shareStremioWith;
   const s = p.stremio as { authKey?: unknown; user?: unknown } | undefined;
@@ -108,6 +125,18 @@ export function applyVaultPayload(profileId: string, payload: unknown): void {
     }
   }
   const incoming = pickKnownSettings(p.settings, DEFAULT_SETTINGS, (f) => SEALED.has(f));
+  if (primaryProfileId() && profileId !== primaryProfileId()) {
+    // Another profile's keys are its own ones. A key equal to the primary's is an older
+    // build's copy of the shared settings, not one the profile chose.
+    const own = readOwnKeys(profileId);
+    const theirs = primaryKeys();
+    for (const [field, value] of Object.entries(incoming)) {
+      if (!isKeyField(field)) continue;
+      delete (incoming as Record<string, unknown>)[field];
+      if (typeof value === "string" && value && !own[field] && value !== theirs[field])
+        writeOwnKey(profileId, field, value);
+    }
+  }
   const current = readSettingsFor(profileId) as unknown as Record<string, unknown> | null;
   if (!current) return;
   const patch: Record<string, unknown> = {};
@@ -148,8 +177,12 @@ export function startVaultTriggers(): () => void {
   window.addEventListener(STREMIO_SESSION_CHANGED, refresh);
   window.addEventListener("harbor:harbor-signed-out", onSignedOut);
   const stopSignins = startSigninTriggers(refresh);
+  const stopKeys = subscribeSecretChanges((key) => {
+    if (isOwnKeysEntry(key)) refresh();
+  });
   return () => {
     stopSignins();
+    stopKeys();
     window.removeEventListener(STREMIO_SESSION_CHANGED, refresh);
     window.removeEventListener("harbor:harbor-signed-out", onSignedOut);
   };

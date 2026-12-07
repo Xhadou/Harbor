@@ -1,4 +1,5 @@
-import { readSharedSecret, subscribeSecretsReady, writeSharedSecret } from "@/lib/secret-store";
+import { readProfileSecret, writeProfileSecret } from "@/lib/profile-sync/account-signins";
+import { subscribeSecretsReady } from "@/lib/secret-store";
 import type { PmdbSession } from "./types";
 
 const BASE_KEY = "harbor.publicmetadb.session.v1";
@@ -11,7 +12,7 @@ function read(): PmdbSession | null {
   try {
     // One connection for the whole account, as Trakt and Simkl have: a copy an older build
     // kept per profile is adopted (the active profile's first, then the main one's).
-    const raw = readSharedSecret(BASE_KEY);
+    const raw = readProfileSecret(BASE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as PmdbSession;
     if (typeof parsed?.apiKey !== "string") return null;
@@ -23,7 +24,7 @@ function read(): PmdbSession | null {
 
 function write(session: PmdbSession | null): void {
   try {
-    writeSharedSecret(BASE_KEY, session ? JSON.stringify(session) : null);
+    writeProfileSecret(BASE_KEY, session ? JSON.stringify(session) : null);
   } catch {
     return;
   }

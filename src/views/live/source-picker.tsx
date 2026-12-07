@@ -16,7 +16,11 @@ import { createPortal } from "react-dom";
 import { confirmDialog } from "@/lib/dialog";
 import { useT } from "@/lib/i18n";
 import type { IptvPlaylistSource } from "@/lib/iptv/types";
+import { useCredentialSource } from "@/lib/profile-sync/use-credential-source";
+import { CredentialSource } from "@/views/settings/shared";
 import { EMPTY_FORM, PlaylistForm, type PlaylistFormValue } from "./source-picker/playlist-form";
+
+const PLAYLISTS = "harbor.iptv.playlists.v1";
 
 type ActionsState = { id: string; copied: boolean };
 
@@ -52,6 +56,8 @@ export function SourcePicker({
   loading: boolean;
 }) {
   const t = useT();
+  // A profile using the primary's playlists picks among them; changing them is the primary's.
+  const borrowed = useCredentialSource(PLAYLISTS)?.source === "primary";
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"list" | "add" | "edit">("list");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -125,6 +131,9 @@ export function SourcePicker({
           <div className="absolute start-0 top-[calc(100%+8px)] z-[100] w-[340px] overflow-hidden rounded-2xl border border-edge-soft bg-elevated shadow-[0_18px_50px_-15px_rgba(0,0,0,0.6)]">
             {mode === "list" && (
               <>
+                <div className="border-b border-edge-soft/55 p-3 empty:hidden">
+                  <CredentialSource item={PLAYLISTS} kind="signin" />
+                </div>
                 <div className="max-h-[280px] overflow-y-auto py-1.5">
                   {sources.map((s, idx) => {
                     const isActive = s.id === activeId;
@@ -135,7 +144,8 @@ export function SourcePicker({
                         source={s}
                         index={idx}
                         total={sources.length}
-                        onMove={onMove ? (d) => onMove(s.id, d) : undefined}
+                        locked={borrowed}
+                        onMove={onMove && !borrowed ? (d) => onMove(s.id, d) : undefined}
                         onMoveTop={onMoveTop ? () => onMoveTop(s.id) : undefined}
                         isActive={isActive}
                         isMenuOpen={isOpen}
@@ -169,7 +179,7 @@ export function SourcePicker({
                     );
                   })}
                 </div>
-                <div className="border-t border-edge-soft/55 p-1.5">
+                <div className="border-t border-edge-soft/55 p-1.5" hidden={borrowed}>
                   <button
                     onClick={() => setMode("add")}
                     className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-start text-[13px] font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink"
@@ -244,6 +254,7 @@ function SourceRow({
   onCopy,
   onExport,
   onDelete,
+  locked,
 }: {
   source: IptvPlaylistSource;
   index: number;
@@ -261,6 +272,7 @@ function SourceRow({
   onCopy: () => void;
   onExport: () => void;
   onDelete: () => void;
+  locked?: boolean;
 }) {
   const t = useT();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -312,6 +324,7 @@ function SourceRow({
         )}
         <button
           ref={triggerRef}
+          hidden={locked}
           onClick={(e) => {
             e.stopPropagation();
             onToggleMenu();

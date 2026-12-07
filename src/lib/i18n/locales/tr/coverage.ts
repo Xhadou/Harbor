@@ -930,6 +930,12 @@ const coverage: Record<string, string> = {
   "Increase the subtitle text size.": "Altyazı metin boyutunu büyütür.",
   "Audio: {name}": "Ses: {name}",
   "Subtitle size: {size}": "Altyazı boyutu: {size}",
+  "Use {name}'s": "{name} hesabını kullan",
+  "Use my own": "Kendiminkini kullan",
+  "Using {name}'s key.": "{name} anahtarı kullanılıyor.",
+  "{name} hasn't added this key yet.": "{name} bu anahtarı henüz eklemedi.",
+  "Using {name}'s connection.": "{name} bağlantısı kullanılıyor.",
+  "{name} hasn't connected this yet.": "{name} bunu henüz bağlamadı.",
 };
 
 export default coverage;

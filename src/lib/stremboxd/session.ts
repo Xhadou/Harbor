@@ -1,3 +1,4 @@
+import { profileSecretKey } from "@/lib/profile-sync/account-signins";
 import { subscribeSecretsReady } from "@/lib/secret-store";
 import type { LetterboxdSession } from "./types";
 
@@ -9,7 +10,7 @@ let loaded = false;
 
 function read(): LetterboxdSession | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(profileSecretKey(STORAGE_KEY));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as LetterboxdSession;
     if (
@@ -28,8 +29,8 @@ function read(): LetterboxdSession | null {
 
 function write(session: LetterboxdSession | null): void {
   try {
-    if (session) localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-    else localStorage.removeItem(STORAGE_KEY);
+    if (session) localStorage.setItem(profileSecretKey(STORAGE_KEY), JSON.stringify(session));
+    else localStorage.removeItem(profileSecretKey(STORAGE_KEY));
   } catch {
     return;
   }

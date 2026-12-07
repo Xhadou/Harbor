@@ -1,5 +1,4 @@
 import { invoke } from "@tauri-apps/api/core";
-import { profilesForSessionAdoption } from "./active-profile-id";
 
 /** Sessions kept per profile in older builds (`<prefix>.<profileId>`); see `secretKeyForProfile`. */
 const SECRET_PREFIXES = [
@@ -64,6 +63,7 @@ const IMMEDIATE_KEY_PREFIXES = [
   "harbor.letterboxd.session.v1",
   "harbor.iptv.playlists.v1",
   "harbor.settings-secrets.v1",
+  "harbor.profile-keys.v1",
 ];
 
 function isImmediateKey(key: string): boolean {
@@ -270,6 +270,11 @@ export function secretKeys(): string[] {
 /** Fires once the persisted store is in memory, so session readers can re-read. */
 export const SECRETS_READY = "harbor:secrets-ready";
 
+/** Whether the store has been read; until then every key reads as missing. */
+export function secretsLoaded(): boolean {
+  return loaded;
+}
+
 export function subscribeSecretsReady(fn: () => void): () => void {
   if (loaded && rustAvailable) fn();
   if (typeof window !== "undefined") {
@@ -286,32 +291,6 @@ export function getSecret(key: string): string | null {
   } catch {
     return null;
   }
-}
-
-/**
- * Tracker sessions follow the account, not the profile: a connection made once serves
- * every profile on this device, so it lives under one shared key. Older builds stored a
- * session per profile — the first copy found (the active profile, then the main one) is
- * adopted, and a disconnect clears the rest so nothing resurrects it.
- */
-export function readSharedSecret(base: string): string | null {
-  const shared = getSecret(base);
-  if (shared) return shared;
-  for (const id of profilesForSessionAdoption()) {
-    const found = getSecret(`${base}.${id}`);
-    if (!found) continue;
-    setSecret(`${base}.${id}`, null);
-    setSecret(base, found);
-    return found;
-  }
-  return null;
-}
-
-/** Writes the shared session; a disconnect also removes every per-profile copy. */
-export function writeSharedSecret(base: string, value: string | null): void {
-  setSecret(base, value);
-  if (value !== null) return;
-  for (const id of profilesForSessionAdoption()) setSecret(`${base}.${id}`, null);
 }
 
 const changeListeners = new Set<(key: string, value: string | null) => void>();

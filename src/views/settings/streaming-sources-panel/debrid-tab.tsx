@@ -65,6 +65,7 @@ export function DebridTab({
       >
         {aioHealth && <AioStatusBanner snapshot={aioHealth} />}
         <KeyField
+          field="rdKey"
           label={t("Real-Debrid API token")}
           placeholder={t("API token")}
           value={rdDraft}
@@ -88,6 +89,7 @@ export function DebridTab({
           }
         />
         <KeyField
+          field="tbKey"
           label={t("TorBox API key")}
           placeholder={t("API key")}
           value={tbDraft}
@@ -111,6 +113,7 @@ export function DebridTab({
           }
         />
         <KeyField
+          field="adKey"
           label={t("AllDebrid API key")}
           placeholder={t("API key")}
           value={adDraft}
@@ -136,6 +139,7 @@ export function DebridTab({
           }
         />
         <KeyField
+          field="pmKey"
           label={t("Premiumize API key")}
           placeholder={t("API key")}
           value={pmDraft}
@@ -158,6 +162,7 @@ export function DebridTab({
           }
         />
         <KeyField
+          field="dlKey"
           label={t("Debrid-Link API key")}
           placeholder={t("API key")}
           value={dlDraft}

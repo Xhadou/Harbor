@@ -117,6 +117,14 @@ async function fixture(
     "./new-badge": { NewBadge: unused },
     "@/components/ui-icon": { UiIcon: unused },
     "@/components/hover-tooltip": { HoverTooltip: unused },
+    // Key fields' "use the primary's" choice: no profiles here, so never shown.
+    "@/lib/active-profile-id": { activeProfileId: () => "default" },
+    "@/lib/profile-sync/profile-keys": {
+      isKeyField: () => false,
+      primaryKeys: unused,
+      readOwnKeys: unused,
+    },
+    "@/lib/profile-sync/use-credential-source": { useCredentialSource: () => null },
   });
   dependencies["@/lib/i18n"].sourceTranslationKey = (key: string) => key;
   add("@/lib/keyboard-navigation", "lib/keyboard-navigation.ts");

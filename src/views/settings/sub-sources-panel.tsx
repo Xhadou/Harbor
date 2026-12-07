@@ -36,6 +36,7 @@ function SourceKeyField({
   onCommit,
   help,
   iconSrc,
+  field,
 }: {
   label: string;
   placeholder: string;
@@ -43,6 +44,7 @@ function SourceKeyField({
   onCommit: (v: string) => void;
   help: ReactNode;
   iconSrc?: string;
+  field?: string;
 }) {
   const [draft, setDraft] = useState(value);
   const [saved, setSaved] = useState(false);
@@ -73,6 +75,7 @@ function SourceKeyField({
       saved={saved}
       help={help}
       iconSrc={iconSrc}
+      field={field}
     />
   );
 }
@@ -150,6 +153,7 @@ export function SubSourcesPanel() {
                 iconSrc={openSubtitlesLogo}
                 placeholder={t("Paste your OpenSubtitles API key")}
                 value={settings.opensubtitlesApiKey ?? ""}
+                field="opensubtitlesApiKey"
                 onCommit={(v) => update({ opensubtitlesApiKey: v })}
                 help={
                   <>
@@ -213,6 +217,7 @@ export function SubSourcesPanel() {
                 iconSrc={subdlLogo}
                 placeholder={t("Paste your SUBDL API key")}
                 value={settings.subdlApiKey ?? ""}
+                field="subdlApiKey"
                 onCommit={(v) => update({ subdlApiKey: v })}
                 help={
                   <>
@@ -242,6 +247,7 @@ export function SubSourcesPanel() {
                 iconSrc={subsourceLogo}
                 placeholder={t("Paste your Subsource API key")}
                 value={settings.subsourceApiKey ?? ""}
+                field="subsourceApiKey"
                 onCommit={(v) => update({ subsourceApiKey: v })}
                 help={
                   <>

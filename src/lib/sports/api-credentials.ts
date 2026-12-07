@@ -1,4 +1,4 @@
-import { getSecret, setSecret } from "../secret-store";
+import { readProfileSecret, writeProfileSecret } from "@/lib/profile-sync/account-signins";
 
 const KEY = "harbor.sports.api-sports.v1";
 let revision = 0;
@@ -13,12 +13,12 @@ export function subscribeSportsApiCredentials(listener: () => void) {
 
 /** Uses Harbor's device-local credential store; never include this in metadata URLs. */
 export function readSportsApiKey(): string {
-  return getSecret(KEY)?.trim() ?? "";
+  return readProfileSecret(KEY)?.trim() ?? "";
 }
 
 export function saveSportsApiKey(value: string): void {
   const key = value.trim();
-  setSecret(KEY, key || null);
+  writeProfileSecret(KEY, key || null);
   if (readSportsApiKey() !== key) throw new Error("Could not save API credential");
   revision++;
   listeners.forEach((listener) => listener());

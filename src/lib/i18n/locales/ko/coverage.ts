@@ -697,6 +697,12 @@ const coverage: Record<string, string> = {
   "Increase the subtitle text size.": "자막 글자 크기를 키웁니다.",
   "Audio: {name}": "오디오: {name}",
   "Subtitle size: {size}": "자막 크기: {size}",
+  "Use {name}'s": "{name}의 것 사용",
+  "Use my own": "내 것 사용",
+  "Using {name}'s key.": "{name}의 키를 사용 중입니다.",
+  "{name} hasn't added this key yet.": "{name}이(가) 아직 이 키를 추가하지 않았습니다.",
+  "Using {name}'s connection.": "{name}의 연결을 사용 중입니다.",
+  "{name} hasn't connected this yet.": "{name}이(가) 아직 이것을 연결하지 않았습니다.",
 };
 
 export default coverage;

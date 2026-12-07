@@ -58,24 +58,6 @@ function harness({ store: initial = {}, roster = ROSTER, shared = null } = {}) {
   const module = { exports: {} };
   const require = (name) => {
     if (mocks[name]) return mocks[name];
-    // The store only imports the profile roster for session adoption.
-    if (name === "./active-profile-id") {
-      const rosterIds = (() => {
-        try {
-          const parsed = JSON.parse(roster);
-          return [
-            parsed.activeId,
-            ...parsed.profiles.filter((p) => p.isPrimary).map((p) => p.id),
-            ...parsed.profiles.map((p) => p.id),
-          ];
-        } catch {
-          return [];
-        }
-      })();
-      return {
-        profilesForSessionAdoption: () => [...new Set(rosterIds.filter(Boolean))],
-      };
-    }
     throw new Error(`Unexpected import: ${name}`);
   };
   new Function("require", "module", "exports", compiled)(require, module, module.exports);
@@ -128,76 +110,6 @@ test("keys outside the session set still batch behind the debounce", async () =>
     await h.api.flushSecrets();
     assert.ok(h.writes.length >= 1);
     assert.deepEqual(h.writes[h.writes.length - 1], { "harbor.theme.choice": "dark" });
-  } finally {
-    h.restore();
-  }
-});
-
-test("a session stored by another profile is adopted into the shared key", async () => {
-  const h = harness({
-    store: { "harbor.trakt.session.v1.p_main": '{"refreshToken":"from-main"}' },
-  });
-  try {
-    await h.api.loadSecrets();
-    const found = h.api.readSharedSecret("harbor.trakt.session.v1");
-    assert.equal(found, '{"refreshToken":"from-main"}');
-    await h.api.flushSecrets();
-    const secrets = h.api.getAllSecrets();
-    assert.equal(secrets["harbor.trakt.session.v1"], '{"refreshToken":"from-main"}');
-    assert.equal(
-      secrets["harbor.trakt.session.v1.p_main"],
-      undefined,
-      "the old copy moves, never duplicates",
-    );
-    assert.equal(h.timers.length, 0, "adoption is not a debounced write");
-  } finally {
-    h.restore();
-  }
-});
-
-test("the active profile's own session is preferred over the main profile's", async () => {
-  const h = harness({
-    store: {
-      "harbor.trakt.session.v1.p_second": '{"refreshToken":"from-second"}',
-      "harbor.trakt.session.v1.p_main": '{"refreshToken":"from-main"}',
-    },
-  });
-  try {
-    await h.api.loadSecrets();
-    assert.equal(
-      h.api.readSharedSecret("harbor.trakt.session.v1"),
-      '{"refreshToken":"from-second"}',
-    );
-    await h.api.flushSecrets();
-    const secrets = h.api.getAllSecrets();
-    assert.equal(
-      secrets["harbor.trakt.session.v1.p_main"],
-      '{"refreshToken":"from-main"}',
-      "the untouched copy stays",
-    );
-  } finally {
-    h.restore();
-  }
-});
-
-test("a disconnect clears the per-profile copies so nothing resurrects it", async () => {
-  const h = harness({
-    store: {
-      "harbor.simkl.session.v1": '{"accessToken":"shared"}',
-      "harbor.simkl.session.v1.p_main": '{"accessToken":"copy"}',
-      "harbor.simkl.session.v1.p_second": '{"accessToken":"copy"}',
-    },
-  });
-  try {
-    await h.api.loadSecrets();
-    h.api.writeSharedSecret("harbor.simkl.session.v1", null);
-    await h.api.flushSecrets();
-    const secrets = h.api.getAllSecrets();
-    assert.deepEqual(
-      Object.keys(secrets).filter((key) => key.startsWith("harbor.simkl.session")),
-      [],
-    );
-    assert.equal(h.api.readSharedSecret("harbor.simkl.session.v1"), null);
   } finally {
     h.restore();
   }
