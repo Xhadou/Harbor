@@ -582,11 +582,18 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val trackPrefs = TrackPrefs()
     private val trackMemory = TrackMemory(prefs)
 
-    /** The profile's audio and subtitle languages from its Mac; the primary's for a profile that has none synced. */
-    fun trackDefaults(): TrackDefaults {
-        val own = active?.let { vault.settings(it.syncId) }
-        return TrackDefaults.from(own ?: profiles.firstOrNull { it.isPrimary }?.let { vault.settings(it.syncId) })
-    }
+    /** The profile's synced settings from its Mac; the primary's for a profile that has none synced. */
+    private fun macSettings(): kotlinx.serialization.json.JsonObject? =
+        active?.let { vault.settings(it.syncId) } ?: profiles.firstOrNull { it.isPrimary }?.let { vault.settings(it.syncId) }
+
+    /** The profile's audio and subtitle languages from its Mac. */
+    fun trackDefaults(): TrackDefaults = TrackDefaults.from(macSettings())
+
+    /** The profile's skip settings from its Mac. */
+    fun skipSettings(): SkipSettings = SkipSettings.from(macSettings())
+
+    /** TheIntroDB's key, if the profile's Mac holds one (sealed, like the TMDB key). */
+    fun introDbKey(): String? = active?.let { vault.sealedSetting(it.syncId, "theIntroDbKey") }
 
     /** Who choices are kept for: the profile, or this TV's own Stremio sign-in. */
     private val trackOwner: String get() = active?.syncId ?: "device"
