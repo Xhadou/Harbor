@@ -1,5 +1,8 @@
-const SNOOZE_KEY = "harbor.feed.skipped";
-const BLOCK_KEY = "harbor.feed.blocked";
+import { tasteKey } from "@/lib/discover/taste-scope";
+
+/** Skipped and blocked titles are each profile's own; the device-wide keys held everyone's. */
+const snoozeKey = () => tasteKey("harbor.feed.skipped.", ["harbor.feed.skipped"]);
+const blockKey = () => tasteKey("harbor.feed.blocked.", ["harbor.feed.blocked"]);
 const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
 
 type SnoozeMap = Record<string, number>;
@@ -10,7 +13,7 @@ function norm(id: string): string {
 
 function readSnoozeMap(): SnoozeMap {
   try {
-    const raw = localStorage.getItem(SNOOZE_KEY);
+    const raw = localStorage.getItem(snoozeKey());
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return {};
@@ -22,7 +25,7 @@ function readSnoozeMap(): SnoozeMap {
 
 function writeSnoozeMap(map: SnoozeMap) {
   try {
-    localStorage.setItem(SNOOZE_KEY, JSON.stringify(map));
+    localStorage.setItem(snoozeKey(), JSON.stringify(map));
   } catch {
     /* ignore */
   }
@@ -30,7 +33,7 @@ function writeSnoozeMap(map: SnoozeMap) {
 
 function readBlocked(): Set<string> {
   try {
-    const raw = localStorage.getItem(BLOCK_KEY);
+    const raw = localStorage.getItem(blockKey());
     if (!raw) return new Set();
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return new Set();
@@ -42,7 +45,7 @@ function readBlocked(): Set<string> {
 
 function writeBlocked(set: Set<string>) {
   try {
-    localStorage.setItem(BLOCK_KEY, JSON.stringify([...set]));
+    localStorage.setItem(blockKey(), JSON.stringify([...set]));
   } catch {
     /* ignore */
   }

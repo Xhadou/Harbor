@@ -61,6 +61,9 @@ import { t, useT, useUiLanguage } from "@/lib/i18n";
 import { useSettings, type StreamingService } from "@/lib/settings";
 import { useContentDrag } from "@/lib/window-drag";
 import { trackEvent } from "@/lib/discover";
+import { tasteProfileId } from "@/lib/discover/taste-scope";
+import { primaryProfileId } from "@/lib/active-profile-id";
+import { ownsLibraryItem } from "@/lib/profile-library";
 import { publishResumeStates } from "@/lib/hover-preview/store";
 import { clearResume, readResumeEntry, saveResumeBatch } from "@/lib/resume";
 import { DOCK_RECENT_LIMIT, setDockRecent } from "@/lib/dock-menu";
@@ -186,9 +189,7 @@ export function Home({
   const { activeProfile, profiles } = useProfiles();
   const { settings, update } = useSettings();
   const isNuvioProvider = settings.accountProvider === "nuvio";
-  const hideSharedCw =
-    !isNuvioProvider &&
-    hidesSharedCw(settings, activeProfile, profiles);
+  const hideSharedCw = !isNuvioProvider && hidesSharedCw(settings, activeProfile, profiles);
   const heroFull = settings.heroFull;
   const contentDrag = useContentDrag();
   const t = useT();
@@ -595,6 +596,7 @@ export function Home({
   ]);
 
   const trackedRef = useRef<Set<string>>(new Set());
+  const importedFor = useRef("");
   useEffect(() => {
     if (isNuvioProvider || !authKey) {
       setItems([]);
@@ -611,10 +613,20 @@ export function Home({
           setItems(view);
           if (!hideSharedCw && !isNuvioProvider) absorbCloudAnimeCw(view);
           if (!isNuvioProvider) reconcileRemoteWatched(view);
-          const importKey = `harbor.discover.libImported.${user?._id ?? "anon"}`;
+          // The import feeds the active profile's taste, so each profile keeps its own marker.
+          // The marker from before that covered the login, and the taste it fed is the primary's.
+          const tasteProfile = tasteProfileId();
+          if (importedFor.current !== tasteProfile) {
+            importedFor.current = tasteProfile;
+            trackedRef.current.clear();
+          }
+          const loginKey = `harbor.discover.libImported.${user?._id ?? "anon"}`;
+          const importKey = `${loginKey}.${tasteProfile}`;
           let importedSince = 0;
           try {
-            importedSince = Number(localStorage.getItem(importKey) ?? 0) || 0;
+            const legacy =
+              tasteProfile === primaryProfileId() ? localStorage.getItem(loginKey) : null;
+            importedSince = Number(localStorage.getItem(importKey) ?? legacy ?? 0) || 0;
           } catch {}
           const resumeEntries: {
             id: string;
@@ -649,6 +661,8 @@ export function Home({
             }
             if ((i.removed && !i.temp) || trackedRef.current.has(i._id)) continue;
             trackedRef.current.add(i._id);
+            // On a shared login, another profile's titles aren't this one's taste.
+            if (!ownsLibraryItem([i._id])) continue;
             if (!Number.isFinite(mt) || Date.now() - mt > 14 * 864e5) continue;
             if (importedSince > 0 && mt <= importedSince) continue;
             const offset = i.state?.timeOffset ?? 0;
@@ -662,6 +676,7 @@ export function Home({
           saveResumeBatch(resumeEntries);
           try {
             localStorage.setItem(importKey, String(Date.now()));
+            if (tasteProfile === primaryProfileId()) localStorage.removeItem(loginKey);
           } catch {}
           void repairLibraryNames(authKey, libItems, user?._id ?? "", settings.tmdbKey);
         })
