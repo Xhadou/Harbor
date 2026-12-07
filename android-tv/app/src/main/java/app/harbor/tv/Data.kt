@@ -408,6 +408,66 @@ object Stremio {
         })
     }
 
+    /**
+     * Edits a title's stored library item: `change` gets its state and gives the fields to set.
+     * A title not stored yet is kept as removed + temp, so marking it doesn't put it in the
+     * library (the Mac's putWithState). Nothing is written when `change` gives null.
+     */
+    private suspend fun editState(
+        authKey: String, id: String, type: String, name: String, poster: String?, create: Boolean,
+        change: (JsonObject) -> Map<String, JsonElement>?,
+    ) {
+        val now = java.time.Instant.now().toString()
+        val existing = call("datastoreGet", buildJsonObject {
+            put("authKey", authKey)
+            put("collection", "libraryItem")
+            put("ids", JsonArray(listOf(JsonPrimitive(id))))
+            put("all", false)
+        }).jsonArray.firstOrNull()?.jsonObject
+        if (existing == null && !create) return
+        val old = JsonObject(BLANK_STATE + ((existing?.get("state") as? JsonObject) ?: JsonObject(emptyMap())))
+        val set = change(old) ?: return
+        val state = JsonObject(old + set)
+        val item = if (existing != null) JsonObject(existing + mapOf("_mtime" to JsonPrimitive(now), "state" to state))
+        else buildJsonObject {
+            put("_id", id); put("name", name); put("type", if (type == "movie") "movie" else "series")
+            put("poster", poster?.let { JsonPrimitive(it) } ?: JsonNull)
+            put("posterShape", "poster"); put("removed", true); put("temp", true)
+            put("_ctime", now); put("_mtime", now)
+            put("state", state)
+            put("behaviorHints", JsonObject(mapOf("defaultVideoId" to JsonNull, "featuredVideoId" to JsonNull, "hasScheduledVideos" to JsonPrimitive(false))))
+        }
+        call("datastorePut", buildJsonObject {
+            put("authKey", authKey)
+            put("collection", "libraryItem")
+            put("changes", JsonArray(listOf(item)))
+        })
+    }
+
+    /** Off Continue Watching, as the Mac's dismissal does for the cloud: the place is forgotten, the history kept. */
+    suspend fun clearProgress(authKey: String, id: String) =
+        editState(authKey, id, "", "", null, create = false) { mapOf("timeOffset" to JsonPrimitive(0)) }
+
+    /** A film watched or not (markMovieWatchedStremio). */
+    suspend fun setMovieWatched(authKey: String, id: String, name: String, poster: String?, on: Boolean) =
+        editState(authKey, id, "movie", name, poster, create = on) { old ->
+            val times = (old["timesWatched"] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()?.toLong() ?: 0L
+            mapOf("flaggedWatched" to JsonPrimitive(if (on) 1 else 0), "timesWatched" to JsonPrimitive(if (on) maxOf(1L, times) else 0L))
+        }
+
+    /**
+     * One episode ticked or unticked in the series' watched field (setEpisodesWatchedStremio).
+     * Nothing is written when the stored field can't be lined up with `videos`.
+     */
+    suspend fun setEpisodeWatched(authKey: String, id: String, name: String, poster: String?, videos: List<Video>, season: Int, episode: Int, on: Boolean) =
+        editState(authKey, id, "series", name, poster, create = on) { old ->
+            val field = (old["watched"] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotEmpty() }
+            val keys = WatchedBits.decode(field, videos, strict = true)?.toMutableSet() ?: return@editState null
+            val k = "$season:$episode"
+            if (if (on) !keys.add(k) else !keys.remove(k)) return@editState null
+            mapOf("watched" to (WatchedBits.encode(keys, videos)?.let { JsonPrimitive(it) } ?: return@editState null))
+        }
+
     /** Stremio's thresholds (stremio-core constants.rs): watched past 70%; a replay restarts the count. */
     const val WATCHED_RATIO = 0.7
     private const val REWATCH_RESUME_MS = 45_000L

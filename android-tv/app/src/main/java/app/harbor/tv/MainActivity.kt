@@ -34,6 +34,7 @@ class MainActivity : ComponentActivity() {
                         is Screen.Play -> key(s) { PlayerScreen(model, s) }
                     }
                 }
+                CardMenuPanel(model)
                 if (model.introShowing) Intro(model.introPosters, model.introSkipped, onArrived = { model.introArrived = true }) { model.introShowing = false }
             }
         }
