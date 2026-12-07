@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,6 +44,9 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -72,6 +76,15 @@ import coil.compose.AsyncImage
 internal val RailWidth = 28.dp
 private val RailOpenWidth = 296.dp
 
+/**
+ * The one highlight the rail draws: it slides from item to item as the focus moves, as tvOS's
+ * focus moves along its sidebar, instead of one item going dark while the next lights.
+ */
+private class RailPill {
+    val tops = androidx.compose.runtime.mutableStateMapOf<String, Pair<Float, Float>>()
+    var focused by mutableStateOf<String?>(null)
+}
+
 private fun iconFor(p: Place): ImageVector = when (p) {
     Place.Search -> Icons.Outlined.Search
     Place.Home -> Icons.Outlined.Home
@@ -95,9 +108,23 @@ fun Rail(model: AppModel, entry: FocusRequester, onOpen: (Boolean) -> Unit, onLe
     var open by remember { mutableStateOf(false) }
     val fx = LocalFx.current
     val progress by animateFloatAsState(if (open) 1f else 0f, tween(fx.liftMs + 140, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "rail")
+    val pill = remember { RailPill() }
+    val target = pill.focused?.let { pill.tops[it] }
+    val y = remember { androidx.compose.animation.core.Animatable(0f) }
+    val hgt = remember { androidx.compose.animation.core.Animatable(0f) }
+    val pillA by animateFloatAsState(if (target != null) 1f else 0f, tween(fx.liftMs), label = "pillA")
+    androidx.compose.runtime.LaunchedEffect(target) {
+        val t = target ?: return@LaunchedEffect
+        // Appearing, it starts where the focus is; after that it slides.
+        if (pillA == 0f) { y.snapTo(t.first); hgt.snapTo(t.second); return@LaunchedEffect }
+        kotlinx.coroutines.coroutineScope {
+            launch { y.animateTo(t.first, tween(fx.liftMs + 60, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+            launch { hgt.animateTo(t.second, tween(fx.liftMs + 60)) }
+        }
+    }
     Box(Modifier.fillMaxSize()) {
-        // The page dims behind the open panel, on tiers that can afford a layer over the whole screen.
-        if (fx.backdropGradients && progress > 0f) Box(
+        // The page dims behind the open panel: one flat translucent rectangle, on every tier.
+        if (progress > 0f) Box(
             Modifier.fillMaxSize()
                 .graphicsLayer { alpha = progress; compositingStrategy = CompositingStrategy.ModulateAlpha }
                 .background(Color(0x8C000000)),
@@ -108,7 +135,7 @@ fun Rail(model: AppModel, entry: FocusRequester, onOpen: (Boolean) -> Unit, onLe
         ) {
             Box(Modifier.fillMaxHeight().width(RailOpenWidth).background(Color(0xFF111215)))
             // The panel's edge fades into the page instead of ending in a line.
-            if (fx.railEdge) Box(
+            Box(
                 Modifier.fillMaxHeight().width(140.dp).padding(start = 0.dp).graphicsLayer { translationX = RailOpenWidth.toPx() }
                     .background(Brush.horizontalGradient(0f to Color(0xFF111215), 1f to Color.Transparent)),
             )
@@ -129,25 +156,37 @@ fun Rail(model: AppModel, entry: FocusRequester, onOpen: (Boolean) -> Unit, onLe
                     true
                 }
                 .focusGroup()
-                .padding(top = 30.dp, bottom = 26.dp),
+                .padding(top = 30.dp, bottom = 26.dp)
+                .drawBehind {
+                    if (pillA > 0f) drawRoundRect(
+                        H.light.copy(alpha = pillA), topLeft = androidx.compose.ui.geometry.Offset(20.dp.toPx(), y.value),
+                        size = androidx.compose.ui.geometry.Size((RailOpenWidth - 44.dp).toPx(), hgt.value),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(hgt.value / 2),
+                    )
+                },
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             val profileFocus = remember { FocusRequester() }
             model.active?.let { p ->
-                ProfileItem(p, Modifier.focusRequester(profileFocus)) {
+                ProfileItem(p, Modifier.focusRequester(profileFocus).railSpot(pill, "profile")) {
                     if (model.profiles.size > 1) model.menu = profileMenu(model, profileFocus) else model.switchProfile()
                 }
                 Spacer(Modifier.height(14.dp))
             }
             listOf(Place.Search, Place.Home, Place.Movies, Place.Shows, Place.Discover, Place.Anime, Place.Library).forEach { p ->
-                RailItem(iconFor(p), p.label, selected = model.place == p, if (model.place == p) Modifier.focusRequester(entry) else Modifier) { onPick(p) }
+                RailItem(iconFor(p), p.label, selected = model.place == p, (if (model.place == p) Modifier.focusRequester(entry) else Modifier).railSpot(pill, p.name)) { onPick(p) }
             }
             Spacer(Modifier.weight(1f))
             RailItem(iconFor(Place.Settings), Place.Settings.label, selected = model.place == Place.Settings,
-                if (model.place == Place.Settings) Modifier.focusRequester(entry) else Modifier) { onPick(Place.Settings) }
+                (if (model.place == Place.Settings) Modifier.focusRequester(entry) else Modifier).railSpot(pill, Place.Settings.name)) { onPick(Place.Settings) }
         }
     }
 }
+
+/** Tells the pill where this item is and when it has the focus. */
+private fun Modifier.railSpot(pill: RailPill, key: String): Modifier = this
+    .onPlaced { pill.tops[key] = it.positionInParent().y to it.size.height.toFloat() }
+    .onFocusChanged { if (it.isFocused) pill.focused = key else if (pill.focused == key) pill.focused = null }
 
 /**
  * Lays its content out at the open rail's width but reports the closed rail's, so the focus
@@ -166,17 +205,22 @@ private fun RailItem(icon: ImageVector, label: String, selected: Boolean, modifi
     val fx = LocalFx.current
     val fill by animateColorAsState(
         when {
-            focused -> H.light
+            focused -> Color.Transparent
             selected -> Color(0x1FFFFFFF)
             else -> Color.Transparent
         },
         tween(fx.liftMs), label = "railFill",
     )
-    val ink = when {
-        focused -> H.onLight
-        selected -> H.text
-        else -> H.dim
-    }
+    val ink by animateColorAsState(
+        when {
+            focused -> H.onLight
+            selected -> H.text
+            else -> H.dim
+        },
+        tween(fx.liftMs), label = "railInk",
+    )
+    // The icon grows a little with the focus, as tvOS's tab icons do.
+    val iconScale by animateFloatAsState(if (focused) 1.12f else 1f, tween(fx.liftMs), label = "railIcon")
     Row(
         modifier.height(46.dp).width(RailWidth)
             .onFocusChanged { focused = it.isFocused }
@@ -187,7 +231,7 @@ private fun RailItem(icon: ImageVector, label: String, selected: Boolean, modifi
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(52.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
-            Image(icon, label, Modifier.size(22.dp), colorFilter = ColorFilter.tint(ink))
+            Image(icon, label, Modifier.size(22.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale }, colorFilter = ColorFilter.tint(ink))
         }
         Text(label, style = H.label.copy(color = ink, fontSize = 17.sp_()), maxLines = 1)
     }
@@ -198,8 +242,7 @@ private fun RailItem(icon: ImageVector, label: String, selected: Boolean, modifi
 private fun ProfileItem(p: TvProfile, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val fill by animateColorAsState(if (focused) H.light else Color.Transparent, tween(fx.liftMs), label = "profFill")
-    val ink = if (focused) H.onLight else H.text
+    val ink by animateColorAsState(if (focused) H.onLight else H.text, tween(fx.liftMs), label = "profInk")
     val context = LocalContext.current
     val px = with(LocalDensity.current) { 40.dp.toPx().toInt() }
     val request = remember(p.avatarUri, px) {
@@ -212,7 +255,7 @@ private fun ProfileItem(p: TvProfile, modifier: Modifier, onClick: () -> Unit) {
             .clickable(interactionSource = null, indication = null, onClick = onClick)
             .openWidth()
             .padding(start = 20.dp)
-            .clip(RoundedCornerShape(29.dp)).background(fill),
+            .clip(RoundedCornerShape(29.dp)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(56.dp), contentAlignment = Alignment.Center) {

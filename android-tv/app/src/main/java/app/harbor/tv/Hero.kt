@@ -93,6 +93,8 @@ data class Spotlight(
     val text: String?,
     /** The title whose trailer may play behind, where it has one. */
     val trailer: Meta?,
+    /** Small capitals over the logo: where the card sits ("No. 3 · Popular movies", "New episode"). */
+    val eyebrow: String? = null,
 )
 
 internal fun factsOf(m: Meta) = listOfNotNull(
@@ -113,7 +115,9 @@ internal fun LibItem.spotlight() = Spotlight(
 
 internal fun NewEpisode.spotlight(due: String?) = Spotlight(
     key, seriesName, logoOf(seriesId), backdropOf(seriesId) ?: still,
-    listOfNotNull("S$season · E$episode", due).joinToString("  ·  "), null, title.takeIf { it.isNotBlank() }, null,
+    listOfNotNull("S$season · E$episode", due).joinToString("  ·  "), null,
+    // "Episode 11" says nothing the line above doesn't.
+    title.takeIf { it.isNotBlank() && !Regex("(?i)episode \\d+").matches(it.trim()) }, null,
 )
 
 /**
@@ -126,7 +130,7 @@ internal fun NewEpisode.spotlight(due: String?) = Spotlight(
 @Composable
 fun HeroCarousel(
     slides: List<Meta>, edge: Dp, playFocus: Modifier, shown: Boolean, onFocus: () -> Unit, onSlide: (Meta) -> Unit,
-    onPlay: (Meta) -> Unit, onInfo: (Meta) -> Unit, top: (@Composable () -> Unit)? = null,
+    onPlay: (Meta) -> Unit, onInfo: (Meta) -> Unit, top: (@Composable () -> Unit)? = null, eyebrow: (Meta) -> String? = { null },
 ) {
     if (slides.isEmpty()) return
     val fx = LocalFx.current
@@ -159,7 +163,7 @@ fun HeroCarousel(
             Modifier.align(Alignment.BottomStart).padding(start = edge, bottom = 34.dp).fillMaxWidth()
                 .graphicsLayer { alpha = presence; translationY = (1f - presence) * -24.dp.toPx(); compositingStrategy = CompositingStrategy.ModulateAlpha },
         ) {
-            SoftSwap(meta) { m -> HeroWords(m) }
+            SoftSwap(meta) { m -> HeroWords(m, eyebrow(m)) }
             Spacer(Modifier.height(22.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 PillButton("Play", Icons.Filled.PlayArrow, primary = true, playFocus.onFocusChanged { if (it.isFocused) onFocus() }) { onPlay(meta) }
@@ -184,17 +188,23 @@ fun HeroCarousel(
 /** Logo (or the name where there is none), the facts, two lines about it: fixed heights, so nothing under them moves. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun HeroWords(m: Meta) {
+private fun HeroWords(m: Meta, eyebrow: String?) {
+    // Each part comes in its turn: the label, the logo, the facts, the words.
     Column(Modifier.widthIn(max = 500.dp)) {
-        Box(Modifier.height(120.dp).fillMaxWidth(), contentAlignment = Alignment.BottomStart) {
-            LogoOrName(m.name, m.logo ?: logoOf(m.imdb_id ?: m.id), maxHeight = 120.dp, maxWidth = 430.dp, style = H.display)
+        Box(Modifier.height(150.dp).fillMaxWidth(), contentAlignment = Alignment.BottomStart) {
+            Column {
+                eyebrow?.let { Box(Modifier.arrive(m.id, 0, rise = 8.dp)) { Eyebrow(it) }; Spacer(Modifier.height(12.dp)) }
+                Box(Modifier.arrive(m.id, 1)) {
+                    LogoOrName(m.name, m.logo ?: logoOf(m.imdb_id ?: m.id), maxHeight = 120.dp, maxWidth = 430.dp, style = H.display)
+                }
+            }
         }
         Spacer(Modifier.height(18.dp))
-        FactsLine(factsOf(m), m.imdbRating?.takeIf { it.isNotBlank() })
+        Box(Modifier.arrive(m.id, 2)) { FactsLine(factsOf(m), m.imdbRating?.takeIf { it.isNotBlank() }) }
         Spacer(Modifier.height(10.dp))
         Text(
             m.description.orEmpty(), style = H.body.copy(color = H.text.copy(alpha = 0.78f), fontSize = 15.sp_(), lineHeight = 22.sp_()),
-            maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.height(44.dp),
+            maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.height(44.dp).arrive(m.id, 3),
         )
     }
 }
@@ -215,8 +225,12 @@ fun InfoPane(spot: Spotlight?, visible: Boolean, edge: Dp, modifier: Modifier = 
     ) {
         SoftSwap(spot) { s ->
             Column(Modifier.widthIn(max = 540.dp)) {
-                Box(Modifier.height(86.dp).fillMaxWidth(), contentAlignment = Alignment.BottomStart) {
-                    LogoOrName(s.name, s.logo, maxHeight = 86.dp, maxWidth = 360.dp, style = H.title)
+                // The label sits just over the logo, however tall the logo is.
+                Box(Modifier.height(112.dp).fillMaxWidth(), contentAlignment = Alignment.BottomStart) {
+                    Column {
+                        s.eyebrow?.let { Eyebrow(it); Spacer(Modifier.height(10.dp)) }
+                        LogoOrName(s.name, s.logo, maxHeight = 86.dp, maxWidth = 360.dp, style = H.title)
+                    }
                 }
                 Spacer(Modifier.height(14.dp))
                 FactsLine(s.facts, s.rating)
