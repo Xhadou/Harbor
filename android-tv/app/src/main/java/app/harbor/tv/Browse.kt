@@ -467,7 +467,9 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) = androidx.comp
                 SettingRow(t.label, detail, "Use my own", Modifier) { model.setSigninSource(t.key, "own") }
                 return@forEach
             }
-            if (s == null) SettingRow(t.label, "Mark what you watch on ${t.label} as you watch it", "Connect", Modifier) { model.connect(t) }
+            // MyAnimeList and AniList sign in only on the Mac: no code to type here.
+            if (s == null && t.anime) SettingRow(t.label, "Connect it in Harbor on your Mac to update your list as you watch", null, Modifier) {}
+            else if (s == null) SettingRow(t.label, "Mark what you watch on ${t.label} as you watch it", "Connect", Modifier) { model.connect(t) }
             else SettingRow(t.label, "Connected" + (s.username?.let { " as $it" } ?: ""), confirm(t.name, "Disconnect"), Modifier) { twice(t.name) { model.disconnect(t) } }
             if (primaryName != null && model.primaryHas(t)) {
                 SettingRow("", "Or use $primaryName's ${t.label}", "Use $primaryName's", Modifier, key = "${t.label}-primary") { model.setSigninSource(t.key, "primary") }
@@ -491,7 +493,7 @@ private fun tierName(t: Tier) = t.name.lowercase().replaceFirstChar { it.upperca
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun SettingRow(title: String, detail: String, action: String, modifier: Modifier, key: String = title, onClick: () -> Unit) {
+private fun SettingRow(title: String, detail: String, action: String?, modifier: Modifier, key: String = title, onClick: () -> Unit) {
     // Each row answers to its key, so coming back to Settings (Back from a sign-in it opened)
     // lands on the row left, as cards do on the other pages.
     val requesters = LocalSpotRequesters.current
@@ -503,7 +505,7 @@ private fun SettingRow(title: String, detail: String, action: String, modifier: 
             Text(title, style = H.label.copy(fontSize = 18.sp_()))
             Text(detail, style = H.body)
         }
-        FocusButton(action, modifier.then(spot), onClick)
+        if (action != null) FocusButton(action, modifier.then(spot), onClick)
     }
 }
 
