@@ -125,6 +125,22 @@ fun newEpisodeMenu(model: AppModel, ep: NewEpisode, returnTo: FocusRequester): C
         returnTo,
     )
 
+/**
+ * The rail's profile: the other profiles, one press away, as Netflix's rail switches profile
+ * without leaving the page. One with a PIN asks for it first; "Who's watching?" is the full screen.
+ */
+fun profileMenu(model: AppModel, returnTo: FocusRequester): CardMenu {
+    val me = model.active
+    val others = model.profiles.filter { it.syncId != me?.syncId }
+    return CardMenu(
+        "Switch profile", me?.let { "Watching as ${it.name}" },
+        others.map { p ->
+            MenuAction(p.name + if (model.pins.has(p.syncId)) "  · PIN" else "") { model.choose(p) }
+        } + MenuAction("Who's watching?") { model.switchProfile() },
+        returnTo,
+    )
+}
+
 /** A poster: the Watchlist, and for a film its watched mark. */
 fun posterMenu(model: AppModel, m: Meta, returnTo: FocusRequester): CardMenu {
     val actions = mutableListOf<MenuAction>()
