@@ -33,6 +33,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -423,7 +424,8 @@ private fun LibraryPage(model: AppModel, first: FocusRequester) {
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun SettingsPage(model: AppModel, first: FocusRequester) = androidx.compose.runtime.CompositionLocalProvider(LocalSettingsReturn provides model.returnTo) {
-    Column(Modifier.fillMaxSize().padding(start = PageEdge, end = Gutter), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    // Scrolls: with every sign-in listed, the rows run past a 540 dp screen.
+    Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(start = PageEdge, end = Gutter, bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         PageTitle(Place.Settings.label)
         model.active?.let { p ->
             SettingRow("Profile", p.name, "Switch profile", Modifier.focusRequester(first)) { model.switchProfile() }
