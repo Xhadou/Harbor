@@ -33,6 +33,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.Forward10
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -48,6 +49,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -75,6 +78,8 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -300,10 +305,6 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             }
         }
     }
-    // Up puts focus on play/pause; away, the screen itself holds it so no hidden button takes a key.
-    LaunchedEffect(phase) {
-        if (phase == Phase.Up) runCatching { playFocus.requestFocus() } else runCatching { rootFocus.requestFocus() }
-    }
 
     // Up Next: the last 4% of an episode, at least 15 s and at most 45 s (skip-pill-container.tsx).
     val upNext by remember(next) {
@@ -315,6 +316,65 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         }
     }
     LaunchedEffect(upNext) { if (upNext && !panelOpen) runCatching { keepFocus.requestFocus() } }
+
+    // Intros, recaps and credits (the Mac's skip-pill.tsx), looked up once the length is known.
+    val skipSettings = remember { model.skipSettings() }
+    var segments by remember { mutableStateOf(emptyList<SkipSegment>()) }
+    val lengthKnown = clock.duration > 0
+    LaunchedEffect(lengthKnown) {
+        if (lengthKnown) segments = SkipTimes.fetch(p.id, p.videoId, clock.duration, model.introDbKey())
+    }
+    val segment by remember { derivedStateOf { activeSegment(segments, clock.position) } }
+    var dismissed by remember { mutableStateOf<SkipSegment?>(null) }
+    val autoSkipped = remember { mutableSetOf<SkipSegment>() }
+    var skippedNotice by remember { mutableStateOf<String?>(null) }
+    // When the button came up, for the Mac's "hide after" setting.
+    var shownSince by remember { mutableStateOf(0L) }
+    LaunchedEffect(segment) { shownSince = System.currentTimeMillis() }
+    var pastHide by remember { mutableStateOf(false) }
+    LaunchedEffect(segment, skipSettings.hideAfterSec) {
+        pastHide = false
+        if (segment != null && skipSettings.hideAfterSec > 0) { delay(skipSettings.hideAfterSec * 1000L); pastHide = true }
+    }
+    val skipFocus = remember { FocusRequester() }
+    val outroNext = segment?.kind == SkipKind.Outro && next != null
+    fun skip(s: SkipSegment) {
+        if (s.kind == SkipKind.Outro && next != null) playNext()
+        else { player.seekTo(s.endMs); clock.position = s.endMs }
+    }
+    val skipShown = segment.let { s ->
+        s != null && s != dismissed && skipSettings.showButton && !skipSettings.auto(s.kind) && !pastHide && !panelOpen && !upNext && !clock.ended
+    }
+    // Auto-skip once per segment, as the Mac's settings ask; seeking back into it plays it.
+    LaunchedEffect(segment) {
+        val s = segment ?: return@LaunchedEffect
+        if (skipSettings.auto(s.kind) && autoSkipped.add(s)) {
+            skip(s)
+            skippedNotice = when (s.kind) { SkipKind.Intro -> "Skipped the intro"; SkipKind.Recap -> "Skipped the recap"; SkipKind.Outro -> "Skipped the credits" }
+            delay(2_000)
+            skippedNotice = null
+        }
+    }
+    // The button takes focus as it comes, so OK skips; with the controls up, play keeps it.
+    var skipFocused by remember { mutableStateOf(false) }
+    val skipShownNow by rememberUpdatedState(skipShown)
+    suspend fun focusSkip() {
+        // The pill attaches a frame or two after it is asked for.
+        repeat(10) { if (skipFocused) return; runCatching { skipFocus.requestFocus() }; withFrameNanos { } }
+    }
+    LaunchedEffect(skipShown) {
+        if (skipShown && phase != Phase.Up) focusSkip()
+        else if (!skipShown && skipFocused) runCatching { rootFocus.requestFocus() }
+    }
+    // Up puts focus on play/pause; away, the skip pill holds it while it shows, else the screen
+    // itself, so no hidden button takes a key.
+    LaunchedEffect(phase) {
+        when {
+            phase == Phase.Up -> runCatching { playFocus.requestFocus() }
+            skipShownNow -> focusSkip()
+            else -> runCatching { rootFocus.requestFocus() }
+        }
+    }
     // Closing the panel puts focus back on its button.
     val panelWasOpen = remember { booleanArrayOf(false) }
     LaunchedEffect(panelOpen) {
@@ -331,6 +391,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     val backTaken = remember { booleanArrayOf(false) }
     fun back(): Boolean = when {
         panelOpen -> { panelOpen = false; true }
+        skipShown && phase == Phase.Down -> { dismissed = segment; true }
         upNext -> { keptWatching = true; runCatching { rootFocus.requestFocus() }; true }
         phase != Phase.Down -> { scrub.flush(); phase = Phase.Down; true }
         else -> false
@@ -400,6 +461,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             label = "chrome",
         )
         var chromeHeight by remember { mutableStateOf(0) }
+        var barTop by remember { mutableStateOf(0f) }
         // Subtitles rise above the chrome while it shows, and settle back as it goes (the band's
         // empty top, where the gradient starts, doesn't count).
         val band = with(LocalDensity.current) { 96.dp.toPx() }
@@ -416,6 +478,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                 onNext = ::playNext,
                 panelFocus = panelFocus,
                 onPanel = { panelOpen = true },
+                onBarTop = { barTop = it },
                 modifier = Modifier.align(Alignment.BottomStart)
                     .onSizeChanged { chromeHeight = it.height }
                     .graphicsLayer { this.alpha = alpha; compositingStrategy = CompositingStrategy.ModulateAlpha },
@@ -438,6 +501,19 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                 .graphicsLayer { translationY = -lift },
         )
 
+        // With the controls up the pill sits just above the seek bar, beside the title, as on Netflix's TV app.
+        val pillRise = with(LocalDensity.current) { (rootHeight - barTop - 40.dp.toPx() + 20.dp.toPx()).coerceAtLeast(0f) }
+        val skipLift by animateFloatAsState(if (shown && barTop > 0f) pillRise else 0f, tween(if (shown) fx.fadeInMs + 120 else fx.fadeOutMs + 160), label = "skipLift")
+        SkipPill(
+            label = if (outroNext) "Next episode" else segment?.kind?.label,
+            visible = skipShown,
+            focus = skipFocus,
+            onFocused = { skipFocused = it },
+            onSkip = { segment?.let(::skip) },
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = PlayerEdge, bottom = 40.dp)
+                .graphicsLayer { translationY = -skipLift },
+        )
+
         PlayerPanel(
             visible = panelOpen, picker = picker, addonSubs = addonSubs,
             streams = model.streams.takeIf { model.streamsFor == p.videoId },
@@ -451,6 +527,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                 model.episodeFailed != null -> "No source found for the next episode. Back shows its sources."
                 clock.failed -> "This source can't be played here. Back to choose another."
                 model.episodeLoading != null && !upNext -> "Finding a source…"
+                skippedNotice != null -> skippedNotice
                 else -> null
             },
         )
@@ -469,7 +546,8 @@ private val Selects = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 private fun Chrome(
     model: AppModel, p: Screen.Play, current: Video?, clock: Clock, scrub: Scrub, up: Boolean,
     prev: Video?, next: Video?, playFocus: FocusRequester, panelFocus: FocusRequester,
-    onToggle: () -> Unit, onPrev: () -> Unit, onNext: () -> Unit, onPanel: () -> Unit, modifier: Modifier,
+    onToggle: () -> Unit, onPrev: () -> Unit, onNext: () -> Unit, onPanel: () -> Unit,
+    onBarTop: (Float) -> Unit, modifier: Modifier,
 ) {
     val fx = LocalFx.current
     Box(modifier.fillMaxWidth()) {
@@ -479,7 +557,7 @@ private fun Chrome(
             AnimatedVisibility(up, enter = fadeIn(tween(fx.fadeInMs + 80)), exit = fadeOut(tween(fx.fadeOutMs + 80))) {
                 Identity(model, p, current, Modifier.padding(start = PlayerEdge, end = PlayerEdge, bottom = 18.dp))
             }
-            SeekBar(clock, scrub, up, Modifier.padding(horizontal = PlayerEdge), onToggle)
+            SeekBar(clock, scrub, up, Modifier.padding(horizontal = PlayerEdge).onGloballyPositioned { onBarTop(it.positionInRoot().y) }, onToggle)
             AnimatedVisibility(up, enter = fadeIn(tween(fx.fadeInMs + 80)), exit = fadeOut(tween(fx.fadeOutMs + 80))) {
                 Row(
                     Modifier.padding(start = PlayerEdge, end = PlayerEdge, top = 18.dp),
@@ -687,6 +765,29 @@ private fun UpNext(
                 CardButton("Keep watching", Icons.Filled.Close, primary = false, enabled = visible, modifier = Modifier.focusRequester(keepFocus), onClick = onKeep)
             }
         }
+    }
+}
+
+/** "Skip intro" at the bottom right, as the Mac's skip pill: it rises in, and holds its label while it fades out. */
+@Composable
+private fun SkipPill(label: String?, visible: Boolean, focus: FocusRequester, onFocused: (Boolean) -> Unit, onSkip: () -> Unit, modifier: Modifier) {
+    val fx = LocalFx.current
+    val density = LocalDensity.current
+    var held by remember { mutableStateOf(label) }
+    if (visible && label != null) held = label
+    val shown by animateFloatAsState(if (visible) 1f else 0f, tween(if (visible) fx.fadeInMs + 160 else fx.fadeOutMs + 120), label = "skipPill")
+    if (!visible && shown == 0f) return
+    Box(
+        modifier.graphicsLayer {
+            alpha = shown; compositingStrategy = CompositingStrategy.ModulateAlpha
+            translationY = (1f - shown) * with(density) { 12.dp.toPx() }
+        }
+            .background(Color(0xF0141619), RoundedCornerShape(14.dp))
+            .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(14.dp))
+            .focusProperties { canFocus = visible }
+            .padding(8.dp),
+    ) {
+        CardButton(held.orEmpty(), Icons.Filled.FastForward, primary = true, enabled = visible, modifier = Modifier.focusRequester(focus).onFocusChanged { onFocused(it.isFocused) }, onClick = onSkip)
     }
 }
 
