@@ -250,6 +250,7 @@ internal fun langKey(code: String?): String {
     val c = code?.trim()?.lowercase()?.replace('_', '-').orEmpty()
     if (c.isEmpty() || c == "und" || c == "unknown") return "und"
     if (c == "pob" || c == "pt-br" || c == "ptbr") return "pt-BR"
+    if (c == "zht" || c == "zh-tw" || c == "zh-hant") return "zh-TW"
     val base = c.substringBefore('-')
     if (base.length == 2) return base
     if (base.length == 3) return ThreeToTwo[Bibliographic[base] ?: base] ?: base
@@ -260,6 +261,7 @@ internal fun langKey(code: String?): String {
 internal fun langName(key: String): String = when (key) {
     "und" -> "Unknown language"
     "pt-BR" -> "Portuguese (Brazil)"
+    "zh-TW" -> "Chinese (Traditional)"
     else -> Locale.forLanguageTag(key).getDisplayLanguage(Locale.getDefault())
         .takeIf { it.isNotBlank() && !it.equals(key, true) }?.replaceFirstChar { it.uppercase() } ?: key.uppercase()
 }

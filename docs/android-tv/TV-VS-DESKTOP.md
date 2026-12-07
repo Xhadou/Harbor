@@ -194,6 +194,9 @@ Follows the Mac's player (`views/player.tsx`, `components/player/`), shaped for 
   re-preparing the video at the same spot (Media3 can't add one to a playing item). No subtitle
   delay: Media3 has no setting for it.
 - Subtitles rise above the chrome while it shows, so the buttons never cover them.
+- Lite on the emulator, Black Clover: the panel costs what the chrome alone does (17 ms median,
+  22 ms at the 99th percentile, the emulator's GPU setting both). English subtitles picked on
+  S2 E08 came on by themselves on S2 E09.
 
 ## Owner's decisions (2026-12-06)
 
