@@ -595,7 +595,7 @@ private fun SourcesPanel(model: AppModel, d: Screen.Detail, visible: Boolean) {
         ) {
             Column(
                 // Opaque: at 97% the page's words read faintly through the list.
-                Modifier.fillMaxHeight().fillMaxWidth(0.46f).background(Color(0xFF101214))
+                Modifier.fillMaxHeight().fillMaxWidth(0.5f).background(Color(0xFF101214))
                     .focusGroup()
                     // Held only while open: on its way out, focus goes back to what opened it.
                     .focusProperties { exit = { if (open.value) FocusRequester.Cancel else FocusRequester.Default } }
