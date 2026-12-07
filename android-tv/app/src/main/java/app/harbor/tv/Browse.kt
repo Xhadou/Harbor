@@ -438,7 +438,19 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) {
         if (model.harbor.signedIn) SettingRow("Harbor account", "Profiles, library and progress sync with your Mac", confirm("harbor", "Sign out of Harbor"), harborFirst) { twice("harbor") { model.signOutHarbor() } }
         // A TV signed in to Stremio alone otherwise has no way back to its Harbor profiles.
         else SettingRow("Harbor account", "Bring your profiles, library and progress from your Mac", "Sign in", harborFirst) { model.push(Screen.HarborLogin) }
-        if (!model.vaultLogin) SettingRow("Stremio", "Signed in on this TV", confirm("stremio", "Sign out"), Modifier) { twice("stremio") { model.signOut() } }
+        // A profile other than the primary uses the primary's Stremio login or its own, as on the Mac.
+        val stremioChoice = model.stremioSource()
+        val mainName = model.otherThanPrimary()
+        if (stremioChoice == "primary") {
+            SettingRow("Stremio", model.shareNote ?: "Using $mainName's account", "Use my own", Modifier) { model.useOwnStremio() }
+        } else {
+            if (!model.vaultLogin) SettingRow("Stremio", "Signed in on this TV", confirm("stremio", "Sign out"), Modifier) { twice("stremio") { model.signOut() } }
+            // Sharing hides this profile's own library and addons until it switches back: asked twice.
+            if (stremioChoice == "own") SettingRow(
+                if (model.vaultLogin) "Stremio" else "", model.shareNote ?: "Or use $mainName's. This profile's own library stays, hidden",
+                confirm("share", "Use $mainName's"), Modifier,
+            ) { twice("share") { model.usePrimaryStremio() } }
+        }
         val context = androidx.compose.ui.platform.LocalContext.current
         val macAuto = model.macAutoPlay()
         val following = model.tvSettings.autoPlay(model.active?.syncId ?: "device") == null
