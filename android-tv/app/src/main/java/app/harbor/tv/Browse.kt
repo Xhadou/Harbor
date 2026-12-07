@@ -449,7 +449,7 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) {
         Tracker.entries.forEach { t ->
             val s = model.trackerSession(t)
             if (s == null) SettingRow(t.label, "Mark what you watch on ${t.label} as you watch it", "Connect", Modifier) { model.connect(t) }
-            else SettingRow(t.label, "Connected" + (s.username?.let { " as $it" } ?: ""), confirm(t.name, "Disconnect"), Modifier) { twice(t.name) { model.disconnect(t) } }
+            else SettingRow(t.label, "Connected" + (s.username?.let { " as $it" } ?: "") + ", for every profile", confirm(t.name, "Disconnect"), Modifier) { twice(t.name) { model.disconnect(t) } }
         }
         SettingRow("Subtitle size", "For every video on this TV", model.tvSettings.subSize.label, Modifier) { model.tvSettings.nextSubSize() }
         val chosen = Device.chosen

@@ -23,17 +23,49 @@ import okhttp3.RequestBody.Companion.toRequestBody
 
 /*
  * Trakt and Simkl on the TV: connected here with a code shown on screen (as the Mac's Settings
- * do), and told what's playing (the Mac's scrobble-hook.ts). Each profile connects its own
- * account; the tokens stay on this TV and never go in a log.
+ * do), and told what's playing (the Mac's scrobble-hook.ts). One connection serves the whole
+ * account, every profile on every device: it travels in the primary profile's vault as the
+ * Mac's account-signins.ts keeps it, newest change winning. Tokens never go in a log.
  */
 
-enum class Tracker(val label: String, val site: String) {
-    Trakt("Trakt", "trakt.tv/activate"),
-    Simkl("Simkl", "simkl.com/pin"),
+enum class Tracker(val label: String, val site: String, val key: String) {
+    Trakt("Trakt", "trakt.tv/activate", "harbor.trakt.session.v1"),
+    Simkl("Simkl", "simkl.com/pin", "harbor.simkl.session.v1"),
 }
 
 @Serializable
 data class TrackerSession(val access: String, val refresh: String? = null, val expiresAt: Long = 0, val username: String? = null)
+
+/** A sign-in as the vault carries it: when it last changed, and the Mac's stored value (null: disconnected). */
+data class SigninEntry(val t: Long, val v: String?)
+
+/** The Mac's stored shapes (trakt/session.ts, simkl/session.ts), times in seconds. */
+internal object MacSession {
+    fun encode(t: Tracker, s: TrackerSession, nowMs: Long = System.currentTimeMillis()): String = when (t) {
+        Tracker.Trakt -> buildJsonObject {
+            put("accessToken", s.access)
+            put("refreshToken", s.refresh.orEmpty())
+            put("createdAt", nowMs / 1000)
+            put("expiresIn", ((s.expiresAt - nowMs) / 1000).coerceAtLeast(0))
+            put("username", s.username)
+        }
+        Tracker.Simkl -> buildJsonObject { put("accessToken", s.access); put("username", s.username) }
+    }.toString()
+
+    fun decode(t: Tracker, value: String): TrackerSession? = runCatching {
+        val o = Parser.parseToJsonElement(value).jsonObject
+        fun str(k: String) = o[k]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
+        val access = str("accessToken") ?: return null
+        when (t) {
+            Tracker.Trakt -> {
+                val created = o["createdAt"]?.jsonPrimitive?.longOrNull ?: 0
+                val expiresIn = o["expiresIn"]?.jsonPrimitive?.longOrNull ?: 0
+                TrackerSession(access, str("refreshToken"), (created + expiresIn) * 1000, str("username"))
+            }
+            Tracker.Simkl -> TrackerSession(access, username = str("username"))
+        }
+    }.getOrNull()
+}
 
 /** What's playing, as the trackers name it: a film, or an episode of a show, by IMDb or TMDB id. */
 data class ScrobbleTarget(val imdb: String?, val tmdb: Long?, val movie: Boolean, val season: Int? = null, val episode: Int? = null) {
@@ -55,23 +87,85 @@ data class ScrobbleTarget(val imdb: String?, val tmdb: Long?, val movie: Boolean
 /** A code to type on another device, and how to keep asking whether it was. */
 class DeviceCode(val tracker: Tracker, val userCode: String, val url: String, val deviceCode: String, val intervalSec: Int, val expiresAt: Long)
 
-class Trackers(private val prefs: SharedPreferences, private val version: String) {
+/**
+ * `changed` is told when a sign-in changed here in a way the other devices should hear of: a
+ * connect, a refresh, a disconnect someone chose.
+ */
+class Trackers(private val prefs: SharedPreferences, private val version: String, private val changed: () -> Unit = {}) {
     /** Bumped on every connect and disconnect, so Settings redraws. */
     private var rev by mutableIntStateOf(0)
 
-    private fun key(profile: String, t: Tracker) = "tracker.${t.name.lowercase()}.$profile"
+    init { adoptPerProfile() }
 
-    fun session(profile: String, t: Tracker): TrackerSession? {
-        rev
-        return prefs.getString(key(profile, t), null)?.let { runCatching { Parser.decodeFromString<TrackerSession>(it) }.getOrNull() }
-    }
+    private fun read(): Map<String, SigninEntry> = runCatching {
+        Parser.parseToJsonElement(prefs.getString(SIGNINS, null) ?: return emptyMap()).jsonObject.mapNotNull { (k, e) ->
+            val o = e as? JsonObject ?: return@mapNotNull null
+            val t = o["t"]?.jsonPrimitive?.longOrNull ?: return@mapNotNull null
+            k to SigninEntry(t, o["v"]?.jsonPrimitive?.contentOrNull)
+        }.toMap()
+    }.getOrDefault(emptyMap())
 
-    private fun save(profile: String, t: Tracker, s: TrackerSession?) {
-        prefs.edit().apply { if (s == null) remove(key(profile, t)) else putString(key(profile, t), Parser.encodeToString(s)) }.apply()
+    private fun write(all: Map<String, SigninEntry>) {
+        val doc = buildJsonObject { all.forEach { (k, e) -> putJsonObject(k) { put("t", e.t); put("v", e.v) } } }
+        prefs.edit().putString(SIGNINS, doc.toString()).apply()
         rev++
     }
 
-    fun disconnect(profile: String, t: Tracker) = save(profile, t, null)
+    /** Each sign-in this TV has heard of, with when it changed. */
+    @Synchronized fun entries(): Map<String, SigninEntry> = read()
+
+    /**
+     * Takes every sign-in that changed later elsewhere. Returns whether this TV holds any that
+     * changed later here, which the vault should then hear of.
+     */
+    @Synchronized fun merge(incoming: Map<String, SigninEntry>): Boolean {
+        val mine = read().toMutableMap()
+        var took = false
+        for (t in Tracker.entries) {
+            val theirs = incoming[t.key] ?: continue
+            if ((mine[t.key]?.t ?: -1) < theirs.t) { mine[t.key] = theirs; took = true }
+        }
+        if (took) write(mine)
+        return Tracker.entries.any { t -> mine[t.key]?.let { it.t > (incoming[t.key]?.t ?: -1) } == true }
+    }
+
+    fun session(t: Tracker): TrackerSession? {
+        rev
+        return read()[t.key]?.v?.let { MacSession.decode(t, it) }
+    }
+
+    /**
+     * `quiet`: the tracker refused this TV's copy, often because another device refreshed first
+     * and holds the live token. Cleared here only, keeping its old time, so the newer one from
+     * the vault replaces it (account-signins.ts expireQuietly).
+     */
+    @Synchronized private fun save(t: Tracker, s: TrackerSession?, quiet: Boolean = false) {
+        val all = read().toMutableMap()
+        val old = all[t.key]
+        all[t.key] = SigninEntry(if (quiet) old?.t ?: 0 else System.currentTimeMillis(), s?.let { MacSession.encode(t, it) })
+        write(all)
+        if (!quiet) changed()
+    }
+
+    fun disconnect(t: Tracker) = save(t, null)
+
+    /** Earlier builds kept a connection per profile on this TV; the first found serves the account, old enough that any from the vault wins. */
+    private fun adoptPerProfile() {
+        val old = prefs.all.keys.filter { it.startsWith("tracker.") }
+        if (old.isEmpty()) return
+        val all = read().toMutableMap()
+        for (t in Tracker.entries) {
+            if (all.containsKey(t.key)) continue
+            val s = old.filter { it.startsWith("tracker.${t.name.lowercase()}.") }.firstNotNullOfOrNull { k ->
+                prefs.getString(k, null)?.let { runCatching { Parser.decodeFromString<TrackerSession>(it) }.getOrNull() }
+            } ?: continue
+            all[t.key] = SigninEntry(1, MacSession.encode(t, s))
+        }
+        val e = prefs.edit()
+        old.forEach { e.remove(it) }
+        e.apply()
+        write(all)
+    }
 
     /** The code to show, from the tracker. */
     suspend fun deviceCode(t: Tracker): DeviceCode {
@@ -100,7 +194,7 @@ class Trackers(private val prefs: SharedPreferences, private val version: String
      * Asks until the code is typed in, runs out or is refused; on success the session is saved
      * for the profile. Returns why not, or null when connected.
      */
-    suspend fun await(profile: String, d: DeviceCode): String? {
+    suspend fun await(d: DeviceCode): String? {
         var interval = d.intervalSec.coerceAtLeast(1)
         while (System.currentTimeMillis() < d.expiresAt) {
             delay(interval * 1000L)
@@ -123,7 +217,7 @@ class Trackers(private val prefs: SharedPreferences, private val version: String
                     }
                 }
             }.getOrNull() ?: continue
-            save(profile, d.tracker, got.copy(username = runCatching { username(d.tracker, got) }.getOrNull()))
+            save(d.tracker, got.copy(username = runCatching { username(d.tracker, got) }.getOrNull()))
             return null
         }
         return "The code ran out. Try again."
@@ -142,8 +236,8 @@ class Trackers(private val prefs: SharedPreferences, private val version: String
      * Tells the tracker a playback started, paused or stopped at `progress` percent. Never
      * throws: a tracker that's down must not touch playback.
      */
-    suspend fun scrobble(profile: String, t: Tracker, action: String, target: ScrobbleTarget, progress: Double) {
-        var s = session(profile, t) ?: return
+    suspend fun scrobble(t: Tracker, action: String, target: ScrobbleTarget, progress: Double) {
+        var s = session(t) ?: return
         val p = progress.coerceIn(0.0, 100.0).let { Math.round(it * 100) / 100.0 }
         val body = buildJsonObject {
             put("progress", p)
@@ -157,9 +251,9 @@ class Trackers(private val prefs: SharedPreferences, private val version: String
         runCatching {
             when (t) {
                 Tracker.Trakt -> {
-                    if (s.refresh != null && s.expiresAt - System.currentTimeMillis() < TRAKT_REFRESH_MS) s = refreshTrakt(profile, s) ?: s
+                    if (s.refresh != null && s.expiresAt - System.currentTimeMillis() < TRAKT_REFRESH_MS) s = refreshTrakt(s) ?: s
                     var code = call("POST", "$TRAKT_API/scrobble/$action", body, traktHeaders(s)).first
-                    if (code == 401) refreshTrakt(profile, s)?.let { code = call("POST", "$TRAKT_API/scrobble/$action", body, traktHeaders(it)).first }
+                    if (code == 401) refreshTrakt(s)?.let { code = call("POST", "$TRAKT_API/scrobble/$action", body, traktHeaders(it)).first }
                     log(t, action, code)
                 }
                 Tracker.Simkl -> log(t, action, call("POST", simkl("/scrobble/$action"), body, simklHeaders(s)).first)
@@ -173,13 +267,13 @@ class Trackers(private val prefs: SharedPreferences, private val version: String
         else android.util.Log.i("HarborTV", "${t.label} $action recorded")
     }
 
-    /** A new Trakt token for the old; a refused one disconnects (it can't come back by itself). */
-    private suspend fun refreshTrakt(profile: String, s: TrackerSession): TrackerSession? {
+    /** A new Trakt token for the old (it rotates); a refused one is cleared here only. */
+    private suspend fun refreshTrakt(s: TrackerSession): TrackerSession? {
         val refresh = s.refresh ?: return null
         val (code, body) = call("POST", "$HARBOR/api/trakt/token", buildJsonObject { put("refresh_token", refresh); put("grant_type", "refresh_token") }, emptyMap())
-        if (code == 400 || code == 401) { save(profile, Tracker.Trakt, null); return null }
+        if (code == 400 || code == 401) { save(Tracker.Trakt, null, quiet = true); return null }
         if (code != 200) return null
-        return traktSession(body).copy(username = s.username).also { save(profile, Tracker.Trakt, it) }
+        return traktSession(body).copy(username = s.username).also { save(Tracker.Trakt, it) }
     }
 
     private fun traktSession(body: String): TrackerSession {
@@ -212,6 +306,7 @@ class Trackers(private val prefs: SharedPreferences, private val version: String
     private fun JsonObject.num(k: String) = this[k]?.jsonPrimitive?.longOrNull
 
     companion object {
+        private const val SIGNINS = "signins"
         private const val TRAKT_API = "https://api.trakt.tv"
         private const val TRAKT_CLIENT_ID = "wL17DxIVWSRSKgCXLJGnRvwT2c8vUcqUtxSo5u4Mt7Q"
         private const val HARBOR = "https://harborcommunity.site"

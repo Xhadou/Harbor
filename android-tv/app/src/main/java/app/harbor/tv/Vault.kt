@@ -201,11 +201,17 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
      * again on a conflict. False when this TV can't seal for the account (vault locked) or
      * the server kept refusing.
      */
-    private suspend fun editSealed(syncId: String, section: String, change: (MutableMap<String, JsonElement>) -> Unit): Boolean {
+    private suspend fun editSealed(syncId: String, section: String, change: (MutableMap<String, JsonElement>) -> Unit): Boolean =
+        editSealedIf(syncId, section) { change(it); true }
+
+    /** As editSealed; `change` returning false means nothing to send. */
+    private suspend fun editSealedIf(syncId: String, section: String, change: (MutableMap<String, JsonElement>) -> Boolean): Boolean {
         val raw = usableKey() ?: return false
         val account = harbor.accountId ?: return false
         val key = "$syncId:$section"
-        val context = "$account|$syncId|$section"
+        // The profile vault keeps the first vault build's binding and isn't packed (vault-section.ts).
+        val whole = section == "vault"
+        val context = if (whole) "$account|$syncId" else "$account|$syncId|$section"
         var current: JsonObject? = harbor.state().firstOrNull { it.jsonObject["key"]?.jsonPrimitive?.contentOrNull == key }?.jsonObject
         repeat(4) {
             val rev = current?.get("rev")?.jsonPrimitive?.longOrNull ?: 0L
@@ -213,8 +219,9 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
             // A document this key can't open is someone's data: never write over it.
             val payload = if (sealed == null) JsonObject(emptyMap()) else openSealed(raw, context, sealed) as? JsonObject ?: return false
             val next = payload.toMutableMap()
-            change(next)
-            val packed = buildJsonObject { put("z", VaultCrypto.toBase64(VaultCrypto.gzip(JsonObject(next).toString()))) }.toString()
+            if (!change(next)) return true
+            val plain = JsonObject(next).toString()
+            val packed = if (whole) plain else buildJsonObject { put("z", VaultCrypto.toBase64(VaultCrypto.gzip(plain))) }.toString()
             val doc = JsonObject(VaultCrypto.sealVault(raw, context, packed).mapValues { (_, v) -> if (v is Int) JsonPrimitive(v) else JsonPrimitive(v.toString()) })
             current = harbor.push(key, rev, doc) ?: run {
                 docs = docs + (key to doc)
@@ -242,6 +249,31 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
         }
         return buildJsonObject { put("items", JsonObject(items)); put("gone", JsonObject(gone)) }
     }
+
+    /** The account's sign-ins to other services, in the primary's vault (account-signins.ts). */
+    fun signins(primarySyncId: String): Map<String, SigninEntry> =
+        parseSignins((open(primarySyncId, "vault") as? JsonObject)?.get("signins"))
+
+    /**
+     * Puts each of `mine` that changed later than the vault's copy into the primary's vault,
+     * leaving its Stremio sign-in, settings and other sign-ins as they are.
+     */
+    suspend fun writeSignins(primarySyncId: String, mine: Map<String, SigninEntry>): Boolean =
+        editSealedIf(primarySyncId, "vault") { next ->
+            val current = next["signins"] as? JsonObject
+            val theirs = parseSignins(current)
+            val newer = mine.filter { (k, e) -> e.t > (theirs[k]?.t ?: -1) }
+            if (newer.isEmpty()) return@editSealedIf false
+            next["signins"] = JsonObject((current ?: JsonObject(emptyMap())) + newer.mapValues { (_, e) -> buildJsonObject { put("t", e.t); put("v", e.v) } })
+            true
+        }
+
+    private fun parseSignins(e: JsonElement?): Map<String, SigninEntry> =
+        (e as? JsonObject)?.mapNotNull { (k, v) ->
+            val o = v as? JsonObject ?: return@mapNotNull null
+            val t = num(o["t"]) ?: return@mapNotNull null
+            k to SigninEntry(t, (o["v"] as? JsonPrimitive)?.takeIf { it.isString }?.content)
+        }?.toMap().orEmpty()
 
     /** The profile's own Stremio sign-in, as its Mac sealed it. */
     fun stremioKey(syncId: String): String? =
