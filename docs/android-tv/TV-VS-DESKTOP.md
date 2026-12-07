@@ -98,6 +98,14 @@ series):
       watched or unwatched, the Watchlist.
     - Continue Watching shows in the launcher's Play Next row; a program opens the title.
     - Subtitle timing in the player panel: earlier or later, a quarter second a press.
+    - New episodes since the profile last watched a show (the Mac's rule): a Home row, and a
+      count on the show's Continue Watching card. Hold OK on one to dismiss it.
+    - Movies and Shows: a genre row at the top; a genre shows its titles in a grid that loads
+      more on the way down. The profile's addons' own catalogs are rows on the page.
+    - A "Because you watched …" row on Home, from the title played last (TMDB's
+      recommendations, or Cinemeta's same genre without a key).
+    - The rail's profile opens a menu of the other profiles; picking one fades the page through
+      to theirs.
 - Not yet:
   - Measuring the player, skip pill and panel on the Hisense TV (Mali-470); so far they are
     measured on the emulator's Lite tier only.
