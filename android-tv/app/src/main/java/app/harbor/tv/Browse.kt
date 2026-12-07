@@ -44,6 +44,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.AccountCircle
@@ -420,7 +421,9 @@ private fun ShelfPage(model: AppModel, place: Place, rows: List<Row>, first: Foc
     val width = cardWidth()
     if (rows.isEmpty()) {
         StageOf(null)
-        Text(model.placeNote[place] ?: "Loading ${place.label.lowercase()}…", style = H.body, modifier = Modifier.padding(start = PageEdge, top = 48.dp))
+        val note = model.placeNote[place]
+        if (note != null) Text(note, style = H.body, modifier = Modifier.padding(start = PageEdge, top = 48.dp))
+        else Column(Modifier.padding(top = 120.dp), verticalArrangement = Arrangement.spacedBy(40.dp)) { repeat(2) { ShimmerRow(width) } }
         return
     }
     val genre = model.pickedGenre[place]
@@ -458,8 +461,8 @@ private fun GenreGrid(model: AppModel, place: Place, genres: List<String>, genre
         item(key = "filters") { FilterRow(model, place, genres, genre, spot, first) }
         item(key = "title") { Text(genre, style = H.title, modifier = Modifier.padding(start = PageEdge, top = 18.dp, bottom = 4.dp)) }
         when {
-            picked == null -> item(key = "loading") { Text("Loading $genre…", style = H.body, modifier = Modifier.padding(start = PageEdge)) }
-            picked.isEmpty() -> item(key = "none") { Text("Nothing in $genre right now.", style = H.body, modifier = Modifier.padding(start = PageEdge)) }
+            picked == null -> item(key = "loading") { ShimmerRow(width, Modifier.padding(top = 12.dp)) }
+            picked.isEmpty() -> item(key = "none") { EmptyNote(androidx.compose.material.icons.Icons.Outlined.SearchOff, "Nothing in $genre right now", "Try another genre, or come back later.", Modifier.padding(start = PageEdge, top = 24.dp)) }
             else -> items(lines.size, key = { "line$genre/$it" }) { i ->
                 androidx.compose.foundation.layout.Row(Modifier.padding(start = PageEdge, end = Gutter, top = 12.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(CardGap)) {
                     lines[i].forEach { m ->

@@ -1,11 +1,17 @@
 package app.harbor.tv
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -45,7 +51,10 @@ internal fun CollectionsRow(model: AppModel, spot: Spot, first: FocusRequester, 
             CollectionCard(model, c, width, spot.modifier(key, first), {
                 spot.left(key)
                 val found = model.collections[c.id]
-                onSpot(Spotlight(key, c.name, null, found?.backdrop, "Collection" + (found?.parts?.size?.let { "  ·  $it films" } ?: ""), null, found?.overview, null))
+                val years = found?.parts.orEmpty().mapNotNull { it.releaseInfo?.take(4)?.toIntOrNull() }
+                val span = if (years.isEmpty()) "" else if (years.min() == years.max()) "${years.min()}" else "${years.min()} – ${years.max()}"
+                val eyebrow = "Collection" + (found?.parts?.size?.let { " · $it ${if (it == 1) "film" else "films"}" } ?: "")
+                onSpot(Spotlight(key, c.name, null, found?.backdrop, span, null, found?.overview, null, eyebrow = eyebrow))
             })
         }
         item(key = ALL_COLLECTIONS) {
@@ -73,19 +82,26 @@ fun CollectionsScreen(model: AppModel) {
     val width = cardWidth()
     val rows = remember { COLLECTION_CATEGORIES.map { c -> c to COLLECTIONS_CATALOG.filter { c in it.cats } }.filter { it.second.isNotEmpty() } }
     val requesters = remember { HashMap<String, FocusRequester>() }
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(top = 48.dp, bottom = 40.dp)) {
-        item(key = "title") {
-            Column(Modifier.padding(start = PageEdge)) {
-                Text("Collections", style = H.title.copy(fontSize = 40.sp_()))
-                if (!model.hasTmdbKey()) Text("Posters and films need the TMDB key from Harbor on your Mac.", style = H.body.copy(color = H.dim))
+    // The focused saga's wide picture stands faintly behind the page.
+    var behind by remember { mutableStateOf<String?>(null) }
+    StageOf(behind, dim = 0.62f)
+    CompositionLocalScroll {
+        LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(top = 48.dp, bottom = 40.dp)) {
+            item(key = "title") {
+                Column(Modifier.padding(start = PageEdge).arrive("collections", 0)) {
+                    Eyebrow("${COLLECTIONS_CATALOG.size} sagas and series")
+                    Spacer(Modifier.height(6.dp))
+                    Text("Collections", style = H.title.copy(fontSize = 40.sp_()))
+                    if (!model.hasTmdbKey()) Text("Posters and films need the TMDB key from Harbor on your Mac.", style = H.body.copy(color = H.dim))
+                }
             }
-        }
-        items(rows, key = { it.first }) { (cat, list) ->
-            val back = model.collectionsReturn
-            Section(cat, startIndex = list.indexOfFirst { "$cat/${it.id}" == back }.coerceAtLeast(0)) {
-                items(list, key = { it.id }) { c ->
-                    val key = "$cat/${c.id}"
-                    CollectionCard(model, c, width, Modifier.focusRequester(requesters.getOrPut(key) { FocusRequester() }), {}) { model.collectionsReturn = key }
+            items(rows, key = { it.first }) { (cat, list) ->
+                val back = model.collectionsReturn
+                Section(cat, startIndex = list.indexOfFirst { "$cat/${it.id}" == back }.coerceAtLeast(0)) {
+                    items(list, key = { it.id }) { c ->
+                        val key = "$cat/${c.id}"
+                        CollectionCard(model, c, width, Modifier.focusRequester(requesters.getOrPut(key) { FocusRequester() }), { behind = model.collections[c.id]?.backdrop }) { model.collectionsReturn = key }
+                    }
                 }
             }
         }
@@ -105,37 +121,53 @@ fun CollectionScreen(model: AppModel, s: Screen.Collection) {
     val loading = model.collections.containsKey(s.id) && c == null
     val requesters = remember { HashMap<String, FocusRequester>() }
     val width = cardWidth()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 48.dp, bottom = 56.dp)) {
-        item {
-            Row(Modifier.padding(start = PageEdge, end = Gutter, bottom = 24.dp), verticalAlignment = Alignment.Top) {
-                val poster = c?.poster ?: s.poster
-                androidx.compose.foundation.layout.Box(Modifier.size(150.dp, 225.dp).clip(RoundedCornerShape(12.dp)).background(H.surface)) {
-                    if (poster != null) AsyncImage(poster, s.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                }
-                Spacer(Modifier.width(32.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(c?.name?.ifBlank { null } ?: s.name, style = H.title.copy(fontSize = 40.sp_()))
-                    c?.parts?.takeIf { it.isNotEmpty() }?.let { parts ->
-                        val years = parts.mapNotNull { it.releaseInfo?.toIntOrNull() }
-                        val span = if (years.isEmpty()) "" else if (years.min() == years.max()) "  ·  ${years.min()}" else "  ·  ${years.min()} – ${years.max()}"
-                        Text("${parts.size} ${if (parts.size == 1) "film" else "films"}$span", style = H.body.copy(color = H.dim))
+    // The saga's own wide picture stands behind the page, drifting in; a focused film's takes over.
+    var behind by remember { mutableStateOf<Meta?>(null) }
+    StageOf(behind?.let { it.background ?: backdropOf(it.id) } ?: c?.backdrop, dim = 0.5f, drift = behind == null)
+    // Nothing moves while the focused row is in view, so the header stays above the first row.
+    CompositionLocalScroll {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 36.dp, bottom = 56.dp)) {
+            item {
+                Row(Modifier.padding(start = PageEdge, end = Gutter, bottom = 12.dp), verticalAlignment = Alignment.Bottom) {
+                    val poster = c?.poster ?: s.poster
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.arrive(s.id, 0, rise = 24.dp).size(140.dp, 210.dp)
+                            .shadow(24.dp, RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp)).background(H.surface),
+                    ) {
+                        if (poster != null) AsyncImage(poster, s.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                     }
-                    c?.overview?.let { Text(it, style = H.body, maxLines = 5, overflow = TextOverflow.Ellipsis) }
-                    when {
-                        loading -> Text("Loading…", style = H.body.copy(color = H.dim))
-                        c == null -> Text("Its films need the TMDB key from Harbor on your Mac.", style = H.body.copy(color = H.dim))
-                        c.parts.isEmpty() -> Text("No films listed.", style = H.body.copy(color = H.dim))
+                    Spacer(Modifier.width(40.dp))
+                    Column(Modifier.widthIn(max = 900.dp).padding(bottom = 6.dp)) {
+                        val parts = c?.parts.orEmpty()
+                        val years = parts.mapNotNull { it.releaseInfo?.take(4)?.toIntOrNull() }
+                        val span = when {
+                            years.isEmpty() -> ""
+                            years.min() == years.max() -> " · ${years.min()}"
+                            else -> " · ${years.min()} – ${years.max()}"
+                        }
+                        val count = if (parts.isEmpty()) "" else " · ${parts.size} ${if (parts.size == 1) "film" else "films"}"
+                        Eyebrow("Collection$count$span", Modifier.arrive(s.id, 1).padding(bottom = 6.dp))
+                        Text(c?.name?.ifBlank { null } ?: s.name, Modifier.arrive(s.id, 1), style = H.title.copy(fontSize = 40.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        c?.overview?.let {
+                            Text(it, Modifier.arrive(s.id, 2).padding(top = 10.dp), style = H.body.copy(color = H.text.copy(alpha = 0.86f), lineHeight = 26.sp_()), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                        when {
+                            loading -> {}
+                            c == null -> Text("Its films need the TMDB key from Harbor on your Mac.", Modifier.padding(top = 10.dp), style = H.body.copy(color = H.dim))
+                            c.parts.isEmpty() -> Text("No films listed.", Modifier.padding(top = 10.dp), style = H.body.copy(color = H.dim))
+                        }
                     }
                 }
             }
-        }
-        if (!c?.parts.isNullOrEmpty()) item(key = "films") {
-            Section("Films") {
-                items(c!!.parts, key = { it.id }) { m ->
-                    val me = requesters.getOrPut(m.id) { FocusRequester() }
-                    PreviewCard(m, width, Modifier.focusRequester(me).holdMenu(model) { posterMenu(model, m, it) }, onFocus = {}) {
-                        model.collectionReturn[s.id] = m.id
-                        model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
+            if (loading) item(key = "loading") { ShimmerRow(width) }
+            if (!c?.parts.isNullOrEmpty()) item(key = "films") {
+                Section("Films") {
+                    items(c!!.parts, key = { it.id }) { m ->
+                        val me = requesters.getOrPut(m.id) { FocusRequester() }
+                        PreviewCard(m, width, Modifier.focusRequester(me).holdMenu(model) { posterMenu(model, m, it) }, onFocus = { behind = m }) {
+                            model.collectionReturn[s.id] = m.id
+                            model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
+                        }
                     }
                 }
             }

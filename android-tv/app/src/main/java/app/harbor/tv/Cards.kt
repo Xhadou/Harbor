@@ -6,7 +6,10 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -257,5 +260,19 @@ internal fun LandscapeTile(
 internal fun ProgressLine(progress: Float, modifier: Modifier) {
     Box(modifier.fillMaxWidth().height(4.dp).background(Color(0x59FFFFFF), RoundedCornerShape(2.dp))) {
         Box(Modifier.fillMaxWidth(progress.coerceIn(0.03f, 1f)).fillMaxHeight().background(H.light, RoundedCornerShape(2.dp)))
+    }
+}
+
+/**
+ * A row still on its way: a faint heading bar and a line of empty posters with the shimmer
+ * passing over them, in the place the real row will take, so a page never opens on bare words.
+ */
+@Composable
+internal fun ShimmerRow(width: Dp, modifier: Modifier = Modifier, count: Int = 8, edge: Dp = PageEdge) {
+    Column(modifier) {
+        Box(Modifier.padding(start = edge, bottom = 18.dp).size(180.dp, 22.dp).shimmer())
+        Row(Modifier.padding(start = edge), horizontalArrangement = Arrangement.spacedBy(CardGap)) {
+            repeat(count) { Box(Modifier.size(width, width * 1.5f).shimmer()) }
+        }
     }
 }
