@@ -7,6 +7,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,7 +72,10 @@ import java.util.Locale
  * languages down the side, that language's subtitles beside them.
  */
 
-internal enum class PanelTab(val label: String) { Subtitles("Subtitles"), Timing("Timing"), Audio("Audio"), Source("Source") }
+internal enum class PanelTab(val label: String) { Subtitles("Subtitles"), Timing("Timing"), Audio("Audio"), Source("Source"), Options("Options") }
+
+/** One row of the Options tab: OK steps it to its next value, and the panel stays open. */
+internal class OptionLine(val key: String, val title: String, val value: String, val detail: String, val enabled: Boolean = true, val onNext: () -> Unit)
 
 private const val OFF = "off"
 
@@ -356,6 +360,7 @@ internal fun PlayerPanel(
     playing: Screen.Play,
     onSource: (Stream) -> Unit,
     onClose: () -> Unit,
+    options: List<OptionLine> = emptyList(),
 ) {
     val fx = LocalFx.current
     val open = rememberUpdatedState(visible)
@@ -395,7 +400,8 @@ internal fun PlayerPanel(
                     .focusGroup()
                     .padding(start = 36.dp, end = 36.dp, top = 40.dp, bottom = 28.dp),
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Scrolls to the tab in focus: five don't fit across half the screen.
+                Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PanelTab.entries.forEach { t ->
                         // A tab is chosen by moving onto it, as TV tabs are: no press needed.
                         TabChip(t.label, selected = t == tab, Modifier.focusRequester(tabFocus.getValue(t))) { tab = t }
@@ -407,6 +413,10 @@ internal fun PlayerPanel(
                         PanelTab.Subtitles -> SubtitlesBody(picker, addonSubs, home, tabFocus.getValue(t), onClose)
                         PanelTab.Timing -> TimingBody(delay, picker.textOff, home, tabFocus.getValue(t))
                         PanelTab.Audio -> ChoiceList(audioChoices(picker, onClose), home, tabFocus.getValue(t), Modifier.fillMaxSize())
+                        PanelTab.Options -> ChoiceList(
+                            options.map { o -> Choice(o.key, "${o.title}  ·  ${o.value}", o.detail, enabled = o.enabled) { o.onNext() } },
+                            home, tabFocus.getValue(t), Modifier.fillMaxSize(),
+                        )
                         PanelTab.Source -> when {
                             streams == null -> Text("Finding sources…", style = H.body)
                             streams.isEmpty() -> Text("No other sources for this.", style = H.body)
