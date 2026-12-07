@@ -44,6 +44,9 @@ enum class Place(val label: String) { Search("Search"), Home("Home"), Movies("Mo
 /** Cinemeta's genres worth a row on Movies and Shows, in the order they are shown. */
 internal val PLACE_GENRES = listOf("Action", "Comedy", "Drama", "Thriller", "Sci-Fi", "Animation", "Crime", "Documentary")
 
+/** Sources the player tries by itself after the first fails, before it gives up. */
+private const val MAX_FALLBACKS = 3
+
 /** First try at once, then after 5 s, 20 s and a minute: long enough to ride out a slow spell. */
 private val SAVE_RETRY_WAITS_MS = longArrayOf(0, 5_000, 20_000, 60_000)
 
@@ -288,6 +291,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun back(): Boolean {
         if (stack.size <= 1) return false
         stack.removeAt(stack.lastIndex)
+        fallbackNotice = null
         // A title opened from another's More Like This: going back shows the first one's page again.
         (stack.last() as? Screen.Detail)?.let { d ->
             val kept = pages[d.id]
@@ -539,6 +543,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun loadStreams(type: String, videoId: String) {
         streamsFor = videoId
         streams = null
+        failedSources.remove(videoId)
         viewModelScope.launch {
             val device = Device.profile
             streams = runCatching { Stremio.streams(addons, type, videoId, device ?: error("no device profile")) }.getOrDefault(emptyList())
@@ -618,6 +623,27 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val url = s.url ?: return
         if (stack.lastOrNull() != from || url == from.url) return
         stack[stack.lastIndex] = from.copy(url = url, addon = s.addon, bingeGroup = s.bingeGroup, startMs = atMs)
+    }
+
+    /** Sources that failed to play, per video: the player's fallback passes over them. */
+    private val failedSources = mutableMapOf<String, MutableSet<String>>()
+    /** Said while the player moves on from a source that wouldn't play. */
+    var fallbackNotice by mutableStateOf<String?>(null)
+
+    /**
+     * After [from] failed (an error, or no picture for a while): the next source of the same
+     * video by rank that hasn't failed, from where it was. False when none is left or three
+     * have been tried, and the player says so instead.
+     */
+    fun fallBack(from: Screen.Play, atMs: Long): Boolean {
+        if (stack.lastOrNull() != from) return false
+        val failed = failedSources.getOrPut(from.videoId) { mutableSetOf() }.apply { add(from.url) }
+        if (failed.size > MAX_FALLBACKS) return false
+        val pick = streams?.takeIf { streamsFor == from.videoId }?.firstOrNull { it.playable && it.url !in failed } ?: return false
+        android.util.Log.i("HarborTV", "source failed; trying the next (${failed.size} failed)")
+        fallbackNotice = "That source didn't play. Trying the next one…"
+        stack[stack.lastIndex] = from.copy(url = pick.url!!, addon = pick.addon, bingeGroup = pick.bingeGroup, startMs = atMs.takeIf { it > 0 } ?: from.startMs)
+        return true
     }
 
     /** Subtitles the installed addons offer for a title or an episode. */
