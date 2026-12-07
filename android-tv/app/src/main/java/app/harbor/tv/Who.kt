@@ -103,7 +103,10 @@ fun WhoScreen(model: AppModel) {
                 FocusButton(if (hasPin) "Remove ${target.name}'s PIN" else "Set a PIN for ${target.name}") {
                     if (hasPin) { model.pins.clear(target.syncId); pinsVersion++ } else model.push(Screen.Pin(target, true))
                 }
-                FocusButton("Sign out of Harbor") { model.signOutHarbor() }
+                // A second press, as in Settings: one stray press shouldn't undo the sign-in.
+                var armed by remember { mutableStateOf(false) }
+                LaunchedEffect(armed) { if (armed) { kotlinx.coroutines.delay(4_000); armed = false } }
+                FocusButton(if (armed) "Press again to sign out" else "Sign out of Harbor") { if (armed) model.signOutHarbor() else armed = true }
             }
         }
         VaultStrip(model, Modifier.padding(top = 32.dp))

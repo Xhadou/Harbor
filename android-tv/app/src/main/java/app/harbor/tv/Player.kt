@@ -280,9 +280,13 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
 
     DisposableEffect(Unit) {
         val save = { model.saveProgress(p, player.currentPosition, player.duration.coerceAtLeast(0)) }
+        val scrobbler = Scrobbler { action, progress -> model.scrobble(p, action, progress) }
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 clock.playing = isPlaying
+                val dur = player.duration.coerceAtLeast(0)
+                if (isPlaying) scrobbler.playing(player.currentPosition, dur)
+                else if (player.playbackState != Player.STATE_ENDED) scrobbler.paused(player.currentPosition, dur)
                 if (!isPlaying) save()
             }
             override fun onPlaybackStateChanged(state: Int) {
@@ -290,6 +294,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                 clock.ended = state == Player.STATE_ENDED
                 if (player.duration > 0) clock.duration = player.duration
                 if (state == Player.STATE_ENDED) {
+                    scrobbler.finished(player.duration.coerceAtLeast(0), player.duration.coerceAtLeast(0))
                     // The natural end: on to the next episode, unless asked to stay or the sleep timer ends here.
                     val sleep = model.sleepTimer.episodeEnded()
                     if (sleep) sleepNotice = "Stopped by the sleep timer"
@@ -308,7 +313,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             }
         }
         player.addListener(listener)
-        onDispose { scrub.flush(); save(); player.removeListener(listener); player.release() }
+        onDispose { scrub.flush(); save(); scrobbler.finished(player.currentPosition, player.duration.coerceAtLeast(0)); player.removeListener(listener); player.release() }
     }
     // The sleep timer's countdown: when it runs out, a pause with the controls up, as a press would.
     LaunchedEffect(Unit) {

@@ -33,6 +33,8 @@ sealed interface Screen {
     data class Person(val id: Long, val name: String, val photo: String?) : Screen
     /** Every curated collection, by category. */
     data object Collections : Screen
+    /** Connecting Trakt or Simkl: a code to type on another device. */
+    data class Link(val tracker: Tracker) : Screen
     /** A TMDB collection: a saga's films. */
     data class Collection(val id: Long, val name: String, val poster: String?) : Screen
     /** A playback, and the source it came from, so the next episode can keep to the same release. */
@@ -460,6 +462,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun push(s: Screen) { stack.add(s) }
     fun back(): Boolean {
         if (stack.size <= 1) return false
+        if (stack.last() is Screen.Link) cancelLink()
         stack.removeAt(stack.lastIndex)
         fallbackNotice = null
         // A title opened from another's More Like This: going back shows the first one's page again.
@@ -737,6 +740,52 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val got = runCatching { Tmdb.person(key, p.id) }.getOrNull()
             if (got != null) people[p.id] = got else people.remove(p.id)
+        }
+    }
+
+    val trackers by lazy { Trackers(prefs, version) }
+
+    sealed interface LinkState {
+        data object Asking : LinkState
+        data class Code(val code: DeviceCode) : LinkState
+        data class Failed(val why: String) : LinkState
+    }
+    var link by mutableStateOf<LinkState?>(null)
+        private set
+    private var linkJob: kotlinx.coroutines.Job? = null
+
+    /** The profile's account on a tracker, connected on this TV. */
+    fun trackerSession(t: Tracker) = trackers.session(trackOwner, t)
+    fun disconnect(t: Tracker) = trackers.disconnect(trackOwner, t)
+
+    /** Shows a code for the tracker and waits for it to be typed in; connected, the page goes. */
+    fun connect(t: Tracker) {
+        if (stack.lastOrNull() !is Screen.Link) push(Screen.Link(t))
+        linkJob?.cancel()
+        link = LinkState.Asking
+        val owner = trackOwner
+        linkJob = viewModelScope.launch {
+            val code = runCatching { trackers.deviceCode(t) }
+                .onFailure { android.util.Log.w("HarborTV", "${t.label} code failed: ${it.javaClass.simpleName}") }
+                .getOrNull()
+            if (code == null) { link = LinkState.Failed("Couldn't reach ${t.label}. Try again in a moment."); return@launch }
+            link = LinkState.Code(code)
+            val why = trackers.await(owner, code)
+            if (why != null) { link = LinkState.Failed(why); return@launch }
+            link = null
+            if (stack.lastOrNull() == Screen.Link(t)) back()
+        }
+    }
+
+    private fun cancelLink() { linkJob?.cancel(); linkJob = null; link = null }
+
+    /** Tells the profile's trackers what this playback did; each on its own, none waited for. */
+    @OptIn(DelicateCoroutinesApi::class)
+    fun scrobble(p: Screen.Play, action: String, progress: Double) {
+        val target = ScrobbleTarget.of(p.type, p.id, p.videoId) ?: return
+        val owner = trackOwner
+        Tracker.entries.forEach { t ->
+            if (trackers.session(owner, t) != null) GlobalScope.launch { trackers.scrobble(owner, t, action, target, progress) }
         }
     }
 
