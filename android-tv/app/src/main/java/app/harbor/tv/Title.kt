@@ -133,7 +133,7 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                 Modifier.fillMaxSize().focusProperties { canFocus = false }.verticalScroll(rememberScrollState()),
             ) {
                 TitleHero(d, meta, paused = picking || trailerOpen || below || Previews.playing) {
-                    Pills(meta, watched = meta?.type == "movie" && model.movieWatched)
+                    Pills(meta, watched = meta?.type == "movie" && model.movieWatched, model)
                     Spacer(Modifier.height(32.dp))
                     if (meta != null) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         // A new episode opened from Home is played from its start, not resumed.
@@ -316,11 +316,22 @@ private fun TitlePlate(name: String, logo: String?) {
 /** The facts as the Mac's pills: year, IMDb rating, runtime, genres, and Watched for a film. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun Pills(meta: Meta?, watched: Boolean) {
+private fun Pills(meta: Meta?, watched: Boolean, model: AppModel) {
     Row(Modifier.height(32.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         if (meta == null) return@Row
         meta.releaseInfo?.takeIf { it.isNotBlank() }?.let { Pill { PillText(it) } }
         meta.imdbRating?.takeIf { it.isNotBlank() }?.let { r -> Pill { ImdbBadge(); Spacer(Modifier.width(6.dp)); PillText(r) } }
+        // The Mac's order after IMDb: Rotten Tomatoes, its audience, Letterboxd, Metacritic, Trakt.
+        model.ratings[(meta.imdb_id ?: meta.id).substringBefore(':')]?.let { r ->
+            if (model.ratingShown("showRtDetail")) r.rtCritics?.let { Pill { PillText("Rotten Tomatoes $it%") } }
+            if (model.ratingShown("showRtAudienceDetail")) r.rtAudience?.let { Pill { PillText("Audience $it%") } }
+            if (model.ratingShown("showLetterboxdDetail")) r.letterboxd?.let { Pill { PillText("Letterboxd %.1f".format(java.util.Locale.US, it)) } }
+            if (model.ratingShown("showMetacriticDetail")) r.metacritic?.let { m ->
+                val tint = when { m >= 61 -> Color(0xFF66CC33); m >= 40 -> Color(0xFFFFCC33); else -> Color(0xFFFF0000) }
+                Pill { Box(Modifier.size(8.dp).background(tint, RoundedCornerShape(2.dp))); Spacer(Modifier.width(6.dp)); PillText("Metacritic $m") }
+            }
+            if (model.ratingShown("showTraktDetail")) r.trakt?.let { Pill { PillText("Trakt $it%") } }
+        }
         meta.runtime?.takeIf { it.isNotBlank() }?.let { Pill { PillText(it) } }
         meta.genres.take(3).forEach { Pill { PillText(it) } }
         if (watched) Pill { PillText("✓ Watched") }

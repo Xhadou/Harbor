@@ -659,6 +659,31 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Rotten Tomatoes, Metacritic and the rest for titles opened, by IMDb id. */
+    val ratings = androidx.compose.runtime.mutableStateMapOf<String, TitleRatings>()
+
+    /** Which ratings the profile's Mac shows on a title page (its showXDetail toggles; all on by default). */
+    fun ratingShown(field: String): Boolean {
+        val s = macSettings()
+        fun on(k: String) = (s?.get(k) as? kotlinx.serialization.json.JsonPrimitive)?.booleanOrNull ?: true
+        return on("showDetailRatings") && on(field)
+    }
+
+    private fun loadRatings(m: Meta) {
+        val imdb = (m.imdb_id ?: m.id).substringBefore(':').takeIf { it.startsWith("tt") } ?: return
+        if (ratings.containsKey(imdb)) return
+        val omdb = sealed("omdbKey"); val mdb = sealed("mdblistKey")
+        if (omdb == null && mdb == null) { android.util.Log.i("HarborTV", "ratings: no OMDb or MDBList key from the Mac"); return }
+        viewModelScope.launch {
+            val got = runCatching { Ratings.fetch(omdb, mdb, imdb, m.type) }.getOrNull() ?: return@launch
+            if (!got.isEmpty) ratings[imdb] = got
+        }
+    }
+
+    /** A key the profile's Mac holds sealed: this profile's, else another of the account's. */
+    private fun sealed(field: String): String? =
+        active?.let { vault.sealedSetting(it.syncId, field) } ?: profiles.firstNotNullOfOrNull { vault.sealedSetting(it.syncId, field) }
+
     fun openDetail(d: Screen.Detail) {
         meta = null
         extras = null
@@ -679,6 +704,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 .onSuccess {
                     if ((stack.lastOrNull() as? Screen.Detail)?.id != d.id) return@onSuccess
                     meta = it; pages[d.id] = Page(it, null); refreshWatched(); refreshInLibrary()
+                    loadRatings(it)
                     if (key == null) return@onSuccess
                     val more = runCatching { Tmdb.extras(key, it) }
                         .onFailure { e -> android.util.Log.w("HarborTV", "tmdb extras failed: ${e.javaClass.simpleName}") }
