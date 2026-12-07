@@ -29,6 +29,8 @@ sealed interface Screen {
     /** `setting` = choosing a new PIN for the profile instead of unlocking it. */
     data class Pin(val profile: TvProfile, val setting: Boolean) : Screen
     data class Detail(val type: String, val id: String, val name: String, val poster: String?, val resumeVideo: String? = null) : Screen
+    /** Someone from a title's cast, by TMDB id. */
+    data class Person(val id: Long, val name: String, val photo: String?) : Screen
     /** A playback, and the source it came from, so the next episode can keep to the same release. */
     data class Play(
         val url: String, val title: String, val type: String, val id: String, val name: String, val poster: String?, val videoId: String,
@@ -638,6 +640,22 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 library = Stremio.library(key)
                 refreshSaved()
             }.onFailure { android.util.Log.w("HarborTV", "library change failed: $it") }
+        }
+    }
+
+    /** People's pages already fetched, by TMDB id; null while one loads, absent when it failed. */
+    val people = androidx.compose.runtime.mutableStateMapOf<Long, Person?>()
+    /** The card left on each person's page, so Back from a title lands on it. */
+    val personReturn = HashMap<Long, String>()
+
+    fun openPerson(p: Screen.Person) {
+        push(p)
+        if (people[p.id] != null) return
+        val key = tmdbKey() ?: return
+        people[p.id] = null
+        viewModelScope.launch {
+            val got = runCatching { Tmdb.person(key, p.id) }.getOrNull()
+            if (got != null) people[p.id] = got else people.remove(p.id)
         }
     }
 

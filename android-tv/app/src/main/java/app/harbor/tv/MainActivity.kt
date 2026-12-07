@@ -32,6 +32,7 @@ class MainActivity : ComponentActivity() {
                         Screen.Unlock -> UnlockScreen(model)
                         is Screen.Pin -> PinScreen(model, s)
                         is Screen.Detail -> DetailScreen(model, s)
+                        is Screen.Person -> PersonScreen(model, s)
                         // Keyed: the next episode replaces the screen, and must get its own player.
                         is Screen.Play -> key(s) { PlayerScreen(model, s) }
                     }

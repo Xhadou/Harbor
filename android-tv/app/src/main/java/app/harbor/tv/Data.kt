@@ -19,7 +19,9 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -128,7 +130,14 @@ data class Meta(
     val cast: List<String> = emptyList(),
 )
 
-class CastMember(val name: String, val character: String, val photo: String?)
+/** `id` is TMDB's, for the person's page; Cinemeta's names have none. */
+class CastMember(val name: String, val character: String, val photo: String?, val id: Long? = null)
+
+/** A person's page: who they are, and their work as rows of titles. */
+class Person(
+    val name: String, val photo: String?, val department: String?, val born: String?, val died: String?,
+    val place: String?, val bio: String?, val rows: List<Row>,
+)
 
 /** What the title page adds from TMDB, as the Mac does: the cast, and More Like This. */
 class TitleExtras(val cast: List<CastMember>, val related: List<Meta>)
@@ -172,7 +181,7 @@ object Tmdb {
             val character = c["character"]?.jsonPrimitive?.contentOrNull
                 ?: c["roles"]?.jsonArray?.mapNotNull { r -> r.jsonObject["character"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } }?.joinToString(", ")
                 ?: ""
-            CastMember(name, character, c["profile_path"]?.jsonPrimitive?.contentOrNull?.let { "$IMG/w185$it" })
+            CastMember(name, character, c["profile_path"]?.jsonPrimitive?.contentOrNull?.let { "$IMG/w185$it" }, c["id"]?.jsonPrimitive?.longOrNull)
         }
         fun metas(list: String) = raw[list]?.jsonObject?.get("results")?.jsonArray.orEmpty().mapNotNull { e ->
             val r = e as? JsonObject ?: return@mapNotNull null
@@ -193,6 +202,73 @@ object Tmdb {
         // macOS shows one row: the recommendations, then the similar titles not already in it.
         val related = (metas("recommendations") + metas("similar")).distinctBy { it.id }.filter { it.poster != null }
         return TitleExtras(cast, related)
+    }
+
+    private val people = java.util.concurrent.ConcurrentHashMap<Long, Person>()
+
+    /**
+     * A person and their work, as the Mac's person page (tmdb-people.ts, person-utils.ts):
+     * Known For first, then films, shows and the crew work. Cameos, archive footage and
+     * playing themselves are left out of the acting rows; each title shows once a row.
+     */
+    suspend fun person(key: String, id: Long): Person? {
+        people[id]?.let { return it }
+        val raw = json(key, "person/$id", "&append_to_response=combined_credits") ?: return null
+        fun s(o: JsonObject, k: String) = o[k]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
+        fun d(o: JsonObject, k: String) = o[k]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull() ?: 0.0
+        class Credit(val o: JsonObject, val meta: Meta, val tv: Boolean) {
+            val votes = d(o, "vote_count"); val popularity = d(o, "popularity")
+            val order = o["order"]?.jsonPrimitive?.intOrNull ?: 99
+            val episodes = o["episode_count"]?.jsonPrimitive?.intOrNull ?: 0
+            val character = s(o, "character").orEmpty(); val job = s(o, "job").orEmpty()
+        }
+        fun credits(list: String) = raw["combined_credits"]?.jsonObject?.get(list)?.jsonArray.orEmpty().mapNotNull { e ->
+            val o = e as? JsonObject ?: return@mapNotNull null
+            val kind = s(o, "media_type")?.takeIf { it == "movie" || it == "tv" } ?: return@mapNotNull null
+            val rid = s(o, "id") ?: return@mapNotNull null
+            val poster = s(o, "poster_path") ?: return@mapNotNull null
+            val vote = d(o, "vote_average")
+            Credit(o, Meta(
+                id = "tmdb:$kind:$rid", type = if (kind == "movie") "movie" else "series",
+                name = s(o, "title") ?: s(o, "name") ?: return@mapNotNull null,
+                poster = "$IMG/w342$poster", background = s(o, "backdrop_path")?.let { "$IMG/w780$it" },
+                description = s(o, "overview"), releaseInfo = (s(o, "release_date") ?: s(o, "first_air_date"))?.take(4),
+                imdbRating = if (vote > 0) "%.1f".format(java.util.Locale.US, vote) else null,
+            ), kind == "tv")
+        }
+        val cast = credits("cast").filter { !cameo(it.character, it.tv, it.episodes) }
+        val crew = credits("crew")
+        fun Credit.notable(): Double = if (!tv) votes * (if (order < 5) 1.25 else 1.0)
+            else if (episodes < 3) votes * 0.25
+            else votes * minOf(4.5, 1 + kotlin.math.log2(episodes / 2.0)) * (if (order < 5) 1.4 else 1.0)
+        fun List<Credit>.titles() = sortedByDescending { it.popularity }.distinctBy { it.meta.id }.map { it.meta }
+        val department = s(raw, "known_for_department")
+        val acting = department == null || department == "Acting"
+        val pool = if (acting) cast else crew.filter { s(it.o, "department") == department }
+        val known = pool.sortedByDescending { it.notable() }.distinctBy { it.meta.id }.take(12).map { it.meta }
+        fun jobs(vararg names: String) = crew.filter { it.job in names }.titles()
+        val rows = listOf(
+            Row("Known for", known),
+            Row("Films", cast.filter { !it.tv }.titles()),
+            Row("Shows", cast.filter { it.tv }.titles()),
+            Row("Directing", jobs("Director")),
+            Row("Writing", jobs("Writer", "Screenplay", "Story", "Teleplay", "Author", "Novel", "Original Story")),
+            Row("Producing", jobs("Producer", "Executive Producer")),
+        ).filter { it.items.isNotEmpty() }
+        return Person(
+            name = s(raw, "name") ?: return null,
+            photo = s(raw, "profile_path")?.let { "$IMG/h632$it" },
+            department = department, born = s(raw, "birthday"), died = s(raw, "deathday"),
+            place = s(raw, "place_of_birth"), bio = s(raw, "biography"), rows = rows,
+        ).also { people[id] = it }
+    }
+
+    /** The Mac's isCameoOrGuest: uncredited, archive footage, or playing themselves (unless a long-running show). */
+    internal fun cameo(character: String, tv: Boolean, episodes: Int): Boolean {
+        val c = character.lowercase()
+        if ("(uncredited)" in c || "archive footage" in c || "archival footage" in c) return true
+        val self = Regex("^(self|himself|herself|themselves)\\b").containsMatchIn(c.trim())
+        return self && !(tv && episodes >= 8)
     }
 
     /** The IMDb id of a `tmdb:movie:N` / `tmdb:tv:N` title, so Cinemeta can serve its page. */
