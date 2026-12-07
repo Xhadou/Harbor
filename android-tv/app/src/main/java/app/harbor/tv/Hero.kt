@@ -321,6 +321,7 @@ internal fun PillButton(label: String, icon: ImageVector?, primary: Boolean, mod
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
     val scale by animateFloatAsState(if (focused) 1f + (fx.lift - 1f) * 0.7f else 1f, tween(fx.liftMs), label = "pill")
+    val squish = pressSquish(focused)
     val fill by androidx.compose.animation.animateColorAsState(
         when {
             focused -> H.light
@@ -332,9 +333,10 @@ internal fun PillButton(label: String, icon: ImageVector?, primary: Boolean, mod
     val ink = if (focused || primary) H.onLight else H.text
     Row(
         modifier
-            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .graphicsLayer { scaleX = scale * squish.value; scaleY = scale * squish.value }
             .background(fill, RoundedCornerShape(12.dp))
             .onFocusChanged { focused = it.isFocused }
+            .then(squish.keys)
             .clickable(interactionSource = null, indication = null, onClick = onClick)
             .padding(start = if (icon != null) 20.dp else 26.dp, end = 26.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
