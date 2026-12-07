@@ -180,7 +180,10 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                     if (cast.isNotEmpty()) {
                         Spacer(Modifier.height(36.dp))
                         TitleRow("Cast · ${cast.size.coerceAtMost(MaxCast)}") {
-                            items(cast.size.coerceAtMost(MaxCast)) { i -> CastCard(cast[i]) }
+                            items(cast.size.coerceAtMost(MaxCast)) { i ->
+                                val c = cast[i]
+                                CastCard(c) { c.id?.let { model.openPerson(Screen.Person(it, c.name, c.photo)) } }
+                            }
                         }
                     }
                     val related = extras?.related.orEmpty()
@@ -440,12 +443,11 @@ private fun TitleRow(title: String, startIndex: Int = -1, content: androidx.comp
 
 /**
  * One of the cast, as the Mac's `CastCard`: the photo, the name, the part they play. Without a
- * photo (or with only Cinemeta's names) their initials stand in. A card takes focus so the row
- * can be walked; there is no person page on the TV to open.
+ * photo (or with only Cinemeta's names) their initials stand in. OK opens their page.
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun CastCard(c: CastMember) {
+private fun CastCard(c: CastMember, onOpen: () -> Unit) {
     val fx = LocalFx.current
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -460,7 +462,8 @@ private fun CastCard(c: CastMember) {
                 .graphicsLayer { scaleX = lift; scaleY = lift }
                 .background(H.surface, RoundedCornerShape(10.dp))
                 .onFocusChanged { focused = it.isFocused }
-                .focusable(),
+                // Opens their page when TMDB knows them; Cinemeta's bare names only take focus.
+                .then(if (c.id != null) Modifier.clickable(onClick = onOpen) else Modifier.focusable()),
             contentAlignment = Alignment.Center,
         ) {
             Text(initials(c.name), style = H.label.copy(color = H.dim, fontSize = 28.sp_()))
