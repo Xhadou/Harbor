@@ -189,6 +189,8 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     // Another source of the same video keeps the addon subtitle in use, in its first prepare.
     val seeded = remember { model.trackPrefs.textSub?.takeIf { model.trackPrefs.textVideo == p.videoId } }
     val subDelay = remember { SubtitleDelay() }
+    // Its own audio session, so the sound options have one to attach to from the start.
+    val session = remember { (context.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager).generateAudioSessionId() }
     val player = remember {
         val http = OkHttpDataSource.Factory(Net.client)
         val load = DefaultLoadControl.Builder()
@@ -202,6 +204,8 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                 val item = MediaItem.Builder().setUri(p.url)
                     .setSubtitleConfigurations(listOfNotNull(seeded?.let(TrackPicker::config))).build()
                 setMediaItem(item, startMs)
+                setAudioSessionId(session)
+                setPlaybackSpeed(model.speedFor(p.id))
                 prepare()
                 playWhenReady = true
             }
@@ -224,6 +228,24 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     }
     var panelOpen by remember { mutableStateOf(false) }
     val panelFocus = remember { FocusRequester() }
+    var sleepNotice by remember { mutableStateOf<String?>(null) }
+    // The Options tab's choices, put on the player as they change.
+    var speed by remember { mutableStateOf(player.playbackParameters.speed) }
+    var fit by remember { mutableStateOf(model.fit()) }
+    var sound by remember { mutableStateOf(model.soundProfile()) }
+    var even by remember { mutableStateOf(model.evenLoudness()) }
+    val effects = remember { SoundEffects(session) }
+    LaunchedEffect(sound, even) { effects.apply(sound, even) }
+    DisposableEffect(Unit) {
+        onDispose {
+            effects.release()
+            // Leaving the player ends the timer; the next episode or another source keeps it.
+            if (model.screen !is Screen.Play) model.sleepTimer.mode = SleepTimer.Off
+        }
+    }
+    // The sleep timer's minutes, as the Options tab shows them.
+    var sleepNow by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(sleepNotice) { if (sleepNotice != null) { delay(4_000); sleepNotice = null } }
     // The addons' subtitles, and any the stream came with, looked up once as playback starts.
     var addonSubs by remember { mutableStateOf<List<AddonSubtitle>?>(null) }
     LaunchedEffect(Unit) {
@@ -268,8 +290,10 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                 clock.ended = state == Player.STATE_ENDED
                 if (player.duration > 0) clock.duration = player.duration
                 if (state == Player.STATE_ENDED) {
-                    // The natural end: on to the next episode, unless asked to stay.
-                    if (autoPlay && next != null && !keptWatching && player.duration >= STUB_MAX_MS) playNext() else wake()
+                    // The natural end: on to the next episode, unless asked to stay or the sleep timer ends here.
+                    val sleep = model.sleepTimer.episodeEnded()
+                    if (sleep) sleepNotice = "Stopped by the sleep timer"
+                    if (!sleep && autoPlay && next != null && !keptWatching && player.duration >= STUB_MAX_MS) playNext() else wake()
                 }
             }
             override fun onTracksChanged(tracks: Tracks) { picker.onTracks(tracks) }
@@ -285,6 +309,14 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         }
         player.addListener(listener)
         onDispose { scrub.flush(); save(); player.removeListener(listener); player.release() }
+    }
+    // The sleep timer's countdown: when it runs out, a pause with the controls up, as a press would.
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1_000)
+            sleepNow = System.currentTimeMillis()
+            if (model.sleepTimer.due(sleepNow) && player.isPlaying) { player.pause(); sleepNotice = "Paused by the sleep timer"; wake() }
+        }
     }
     // A source that shows no picture in 30 s is as good as dead (a stalled torrent, a slow
     // debrid link): the next one, if there is one; otherwise it keeps waiting.
@@ -458,6 +490,10 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             }
             .focusable(),
     ) {
+        val fitNow = rememberUpdatedState(fit)
+        LaunchedEffect(fit, playerView) {
+            playerView?.let { v -> v.findViewById<android.view.View>(androidx.media3.ui.R.id.exo_content_frame)?.let { applyFit(v, it, fit, player.videoSize) } }
+        }
         AndroidView(
             modifier = Modifier.fillMaxSize().focusProperties { canFocus = false },
             factory = { ctx ->
@@ -467,6 +503,11 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                     isFocusable = false
                     keepScreenOn = true
                     setShutterBackgroundColor(android.graphics.Color.BLACK)
+                    // Every fit is a scale of the fitted frame: put again whenever it is laid out anew.
+                    val screen = this
+                    findViewById<android.view.View>(androidx.media3.ui.R.id.exo_content_frame)?.addOnLayoutChangeListener { frame, _, _, _, _, _, _, _, _ ->
+                        applyFit(screen, frame, fitNow.value, player.videoSize)
+                    }
                 }
             },
         )
@@ -560,6 +601,24 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             playing = p,
             onSource = { s -> model.switchSource(p, s, player.currentPosition) },
             onClose = { panelOpen = false },
+            options = listOf(
+                OptionLine("speed", "Speed", speedLabel(speed), "Kept for this show") {
+                    speed = SPEEDS[(SPEEDS.indexOf(speed).takeIf { it >= 0 }?.plus(1) ?: SPEEDS.indexOf(1f)) % SPEEDS.size]
+                    player.setPlaybackSpeed(speed); model.setSpeedFor(p.id, speed)
+                },
+                OptionLine("fit", "Picture", fit.label, "How the picture fills the screen") {
+                    fit = Fit.entries[(fit.ordinal + 1) % Fit.entries.size]; model.setFit(fit)
+                },
+                OptionLine("sound", "Sound", sound.label, if (SoundEffects.supported) "On this TV, not through a receiver passed the sound as is" else "Needs Android 9 or later", enabled = SoundEffects.supported) {
+                    sound = SoundProfile.entries[(sound.ordinal + 1) % SoundProfile.entries.size]; model.setSoundProfile(sound)
+                },
+                OptionLine("even", "Even loudness", if (even) "On" else "Off", "Quiet voices up, loud moments down", enabled = SoundEffects.supported) {
+                    even = !even; model.setEvenLoudness(even)
+                },
+                OptionLine("sleep", "Sleep timer", model.sleepTimer.mode.label, model.sleepTimer.detail(sleepNow)) {
+                    model.sleepTimer.next(episodic = p.type != "movie")
+                },
+            ),
         )
 
         Notice(
@@ -568,6 +627,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                 clock.failed -> "This source can't be played here. Back to choose another."
                 model.fallbackNotice != null -> model.fallbackNotice
                 model.episodeLoading != null && !upNext -> "Finding a source…"
+                sleepNotice != null -> sleepNotice
                 skippedNotice != null -> skippedNotice
                 else -> null
             },
