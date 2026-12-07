@@ -4,6 +4,8 @@ import android.content.SharedPreferences
 import java.security.MessageDigest
 import kotlinx.coroutines.async
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -25,6 +27,8 @@ data class TvProfile(
     val isPrimary: Boolean,
     /** The profile whose Stremio login this one uses (its syncId), if it shares one. */
     val shareWith: String? = null,
+    /** A kid profile: the Mac doesn't offer it a Stremio login of its own. */
+    val kid: Boolean = false,
 ) {
     /** Avatars are bundled with the app, the same files the Mac uses. */
     val avatarUri: String? get() = avatar?.takeIf { it.startsWith("/") }?.let { "file:///android_asset$it" }
@@ -43,6 +47,7 @@ class HarborAccount(private val prefs: SharedPreferences) {
         "vaultkeys", "vaultlink", "devices", "sealed.watchedby",
     )
     private fun isOwn(key: String) = key.substringAfterLast(':') in ownSections
+    private val ROSTER = "account:profiles"
     private fun keyOf(d: kotlinx.serialization.json.JsonElement) = d.jsonObject["key"]?.jsonPrimitive?.contentOrNull.orEmpty()
     private var token: String? = prefs.getString("harborToken", null)
     private var refresh: String? = prefs.getString("harborRefresh", null)
@@ -126,10 +131,30 @@ class HarborAccount(private val prefs: SharedPreferences) {
 
     /** The household's profiles from a fresh [state]; the last good copy is kept for offline launches. */
     fun roster(docs: JsonArray): List<TvProfile> {
-        val doc = docs.firstOrNull { it.jsonObject["key"]?.jsonPrimitive?.contentOrNull == "account:profiles" }
+        val doc = docs.firstOrNull { keyOf(it) == ROSTER }
         val list = parseRoster(doc?.jsonObject?.get("value"))
         prefs.edit().putString("roster", encodeRoster(list)).apply()
         return list
+    }
+
+    /**
+     * Points profile `syncId` at the Stremio login of `shareWith` (a syncId), or its own when null,
+     * as the Mac's profile editor does. Only that profile changes, stamped now, so every device
+     * adopts it (roster.ts takes the server's copy of each profile). Returns the roster as sent.
+     */
+    suspend fun setShareWith(syncId: String, shareWith: String?): List<TvProfile> {
+        var current: JsonObject = state().firstOrNull { keyOf(it) == ROSTER }?.jsonObject ?: error("The account has no profiles yet")
+        repeat(4) {
+            val rev = current["rev"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: 0L
+            val value = current["value"] as? JsonObject ?: error("Harbor sent an unexpected answer")
+            val doc = withShare(value, syncId, shareWith, System.currentTimeMillis()) ?: error("This profile is no longer on the account")
+            current = push(ROSTER, rev, doc) ?: run {
+                val roster = parseRoster(doc)
+                prefs.edit().putString("roster", encodeRoster(roster)).apply()
+                return roster
+            }
+        }
+        error("Harbor kept refusing the change")
     }
 
     fun cachedRoster(): List<TvProfile> = runCatching { parseRoster(Parser.parseToJsonElement(prefs.getString("roster", "")!!)) }.getOrDefault(emptyList())
@@ -150,12 +175,13 @@ class HarborAccount(private val prefs: SharedPreferences) {
                 color = o["color"]?.jsonPrimitive?.contentOrNull ?: "#888888",
                 isPrimary = o["isPrimary"]?.jsonPrimitive?.contentOrNull == "true",
                 shareWith = o["shareStremioWith"]?.jsonPrimitive?.contentOrNull?.takeIf { s -> s != "null" && s.isNotBlank() },
+                kid = o["kid"] is JsonObject,
             )
         }
     }
 
     private fun encodeRoster(list: List<TvProfile>): String = buildJsonArray {
-        list.forEach { p -> add(buildJsonObject { put("syncId", p.syncId); put("name", p.name); p.avatar?.let { put("avatar", it) }; put("color", p.color); put("isPrimary", p.isPrimary); p.shareWith?.let { put("shareStremioWith", it) } }) }
+        list.forEach { p -> add(buildJsonObject { put("syncId", p.syncId); put("name", p.name); p.avatar?.let { put("avatar", it) }; put("color", p.color); put("isPrimary", p.isPrimary); p.shareWith?.let { put("shareStremioWith", it) }; if (p.kid) put("kid", buildJsonObject {}) }) }
     }.toString()
 }
 
@@ -167,4 +193,19 @@ class PinStore(private val prefs: SharedPreferences) {
     fun check(id: String, pin: String) = prefs.getString("pin.$id", null) == hash(id, pin)
     fun set(id: String, pin: String) = prefs.edit().putString("pin.$id", hash(id, pin)).apply()
     fun clear(id: String) = prefs.edit().remove("pin.$id").apply()
+}
+
+/**
+ * The roster `value` with profile `syncId` linked to `shareWith`'s Stremio login (null: its own)
+ * and stamped `now`; every other field and profile as it was. Null when the profile isn't there.
+ */
+internal fun withShare(value: JsonObject, syncId: String, shareWith: String?, now: Long): JsonObject? {
+    val list = value["profiles"] as? JsonArray ?: return null
+    fun idOf(e: kotlinx.serialization.json.JsonElement) = (e as? JsonObject)?.get("syncId")?.jsonPrimitive?.contentOrNull
+    if (list.none { idOf(it) == syncId }) return null
+    val next = JsonArray(list.map { e ->
+        if (idOf(e) != syncId) e
+        else JsonObject(e.jsonObject + mapOf("shareStremioWith" to (shareWith?.let(::JsonPrimitive) ?: JsonNull), "updatedAt" to JsonPrimitive(now)))
+    })
+    return JsonObject(value + ("profiles" to next))
 }

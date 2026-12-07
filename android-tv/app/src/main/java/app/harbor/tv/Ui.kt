@@ -107,7 +107,12 @@ fun LoginScreen(model: AppModel) {
         Column(Modifier.weight(1f)) {
             Text("Harbor", style = H.title.copy(fontSize = 56.sp_()))
             Spacer(Modifier.height(12.dp))
-            Text("Sign in with your Stremio account to bring your library and Continue Watching.", style = H.body)
+            val forProfile = model.ownLoginFor?.let { id -> model.profiles.firstOrNull { it.syncId == id }?.name }
+            Text(
+                if (forProfile != null) "Sign in to $forProfile's own Stremio account. Its library and addons stay with this profile."
+                else "Sign in with your Stremio account to bring your library and Continue Watching.",
+                style = H.body,
+            )
         }
         Column(Modifier.weight(1f).padding(start = 48.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Field("Email", email, false, ImeAction.Next, Modifier.focusRequester(first)) { email = it }
@@ -116,7 +121,7 @@ fun LoginScreen(model: AppModel) {
             FocusButton(if (model.busy) "Signing in…" else "Sign in", Modifier.fillMaxWidth()) {
                 model.signIn(email, password)
             }
-            if (!model.harbor.signedIn) FocusButton("Use my Harbor profiles", Modifier.fillMaxWidth()) { model.push(Screen.HarborLogin) }
+            if (!model.harbor.signedIn && model.ownLoginFor == null) FocusButton("Use my Harbor profiles", Modifier.fillMaxWidth()) { model.push(Screen.HarborLogin) }
         }
     }
     UpdateCard(model, { runCatching { first.requestFocus() } }, Modifier.padding(top = 32.dp))
