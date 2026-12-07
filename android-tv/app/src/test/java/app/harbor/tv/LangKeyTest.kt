@@ -21,6 +21,13 @@ class LangKeyTest {
         assertEquals("pt", langKey("por"))
     }
 
+    @Test fun traditionalChineseStaysApart() {
+        assertEquals("zh-TW", langKey("zht"))
+        assertEquals("zh-TW", langKey("zh-Hant"))
+        assertEquals("zh", langKey("chi"))
+        assertEquals("Chinese (Traditional)", langName("zh-TW"))
+    }
+
     @Test fun missingLanguageIsUnknown() {
         assertEquals("und", langKey(null))
         assertEquals("und", langKey(""))
