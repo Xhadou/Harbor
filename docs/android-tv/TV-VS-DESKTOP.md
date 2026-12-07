@@ -189,10 +189,19 @@ Follows the Mac's player (`views/player.tsx`, `components/player/`), shaped for 
   and English first), each with its variants: tracks in the file and the subtitle addons' files.
   Audio names language, codec and channels. Source lists the title's streams with the one playing
   ticked; switching keeps the position. A choice closes the panel; Back closes it too.
-- Picks carry for the session: a new source or the next episode takes the same subtitle file, else
-  one in the same language, and the same audio language. An addon subtitle is added by
-  re-preparing the video at the same spot (Media3 can't add one to a playing item). No subtitle
-  delay: Media3 has no setting for it.
+- Where playback starts, by the Mac's rules (`track-preferences.ts`): what was chosen for the
+  show on this TV first (kept per profile across launches, the last 200 shows, as the Mac's
+  `player-prefs.ts`), then the profile's `preferredSubLangs`, `preferredAudioLangs` and
+  `subtitlesOffByDefault` from its synced `settings` section, else the TV's language and English.
+  Japanese is dropped for a title that isn't anime, and "Original" audio means Japanese for anime.
+  Subtitles start from the file's own tracks; an addon's subtitle starts by itself only in the
+  language chosen for the show, since the Mac only auto-picks one after checking its timing and
+  adding one prepares the video again. Nothing found: no subtitles, as on the Mac.
+- An addon subtitle is added by re-preparing the video at the same spot (Media3 can't add one to
+  a playing item); another source of the same video starts with it. No subtitle delay: Media3 has
+  no setting for it.
+- Not yet: the Mac never sends its `settings` section unless a setting changes after the Harbor
+  sign-in, so on this account no device has it yet and the TV uses its own language.
 - Subtitles rise above the chrome while it shows, so the buttons never cover them.
 - Lite on the emulator, Black Clover: the panel costs what the chrome alone does (17 ms median,
   22 ms at the 99th percentile, the emulator's GPU setting both). English subtitles picked on

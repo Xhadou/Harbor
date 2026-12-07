@@ -77,27 +77,31 @@ internal enum class PanelTab(val label: String) { Subtitles("Subtitles"), Audio(
 private const val OFF = "off"
 
 /**
- * The audio and subtitles last chosen, carried to the next source and the next episode for as
- * long as the app runs: a series watched with subtitles keeps them. Languages, not tracks: the
- * next file numbers its tracks its own way. An addon's subtitle is kept by its file while that
- * file is still offered, for another source of the same video.
+ * The addon's subtitle in use, and the video it was for, while the app runs: another source of
+ * the same video starts with it. Languages are remembered per show instead ([TrackMemory]).
  */
 class TrackPrefs {
-    /** A language key, or [OFF]. Null: as the player chooses. */
-    var text: String? = null
-    /** The addon's subtitle in use, and the video it was for. */
     var textSub: AddonSubtitle? = null
     var textVideo: String? = null
-    var audio: String? = null
 }
 
 /**
  * What the viewer asked for, held against ExoPlayer's tracks. Adding an addon's subtitle
  * prepares the video again, which builds new track groups and drops the choices made on the
  * old ones; each time the tracks change, the wanted audio and subtitle are put back.
+ *
+ * [plan] is where playback starts (the show's last choice, then the profile's languages);
+ * [remember] keeps a choice made in the panel for the show.
  */
 @androidx.annotation.OptIn(UnstableApi::class)
-internal class TrackPicker(private val player: ExoPlayer, private val prefs: TrackPrefs, private val videoId: String) {
+internal class TrackPicker(
+    private val player: ExoPlayer,
+    private val prefs: TrackPrefs,
+    private val videoId: String,
+    val plan: TrackPlan,
+    private val addonsFirst: Boolean,
+    private val remember: ((ShowTracks) -> ShowTracks) -> Unit,
+) {
     var tracks by mutableStateOf(player.currentTracks)
         private set
     private val added = mutableListOf<AddonSubtitle>()
@@ -110,49 +114,68 @@ internal class TrackPicker(private val player: ExoPlayer, private val prefs: Tra
     val textOff: Boolean get() = tracks.groups.none { it.type == C.TRACK_TYPE_TEXT && it.isSelected }
 
     fun pick(g: Tracks.Group, i: Int) {
-        val f = g.getTrackFormat(i)
-        if (g.type == C.TRACK_TYPE_AUDIO) { wantAudio = f.id; prefs.audio = langKey(f.language) }
-        else { wantText = f.id; prefs.text = langKey(f.language); prefs.textSub = null }
-        select(g, i)
+        val lang = langKey(g.getTrackFormat(i).language)
+        if (g.type == C.TRACK_TYPE_AUDIO) remember { it.copy(audio = lang) }
+        else { remember { it.copy(text = lang) }; prefs.textSub = null }
+        take(g, i)
     }
 
     fun off() {
-        prefs.text = OFF; prefs.textSub = null
-        wantText = OFF
-        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
-            .clearOverridesOfType(C.TRACK_TYPE_TEXT).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
+        remember { it.copy(text = OFF_KEY) }
+        prefs.textSub = null
+        textNone()
     }
 
     fun pick(s: AddonSubtitle) {
-        prefs.text = langKey(s.lang); prefs.textSub = s; prefs.textVideo = videoId
+        remember { it.copy(text = langKey(s.lang)) }
+        prefs.textSub = s; prefs.textVideo = videoId
+        take(s)
+    }
+
+    private fun take(g: Tracks.Group, i: Int) {
+        if (g.type == C.TRACK_TYPE_AUDIO) wantAudio = g.getTrackFormat(i).id else wantText = g.getTrackFormat(i).id
+        select(g, i)
+    }
+
+    private fun take(s: AddonSubtitle) {
         wantText = idOf(s)
         if (added.none { it.url == s.url }) { added += s; rebuild() } else reconcile()
+    }
+
+    private fun textNone() {
+        wantText = OFF
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .clearOverridesOfType(C.TRACK_TYPE_TEXT).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
     }
 
     private var audioCarried = false
     private var textCarried = false
 
     /**
-     * Puts the carried choices on this player, once each: audio when the file's tracks are known;
-     * subtitles from the file when it has the language, else from the addons once they answer.
+     * Puts the [plan] on this player, once each: audio in the first language the file has;
+     * subtitles in the first language found, from the file. The addons' subtitles are only
+     * looked at for the language chosen for the show: the Mac only takes one by itself once it
+     * has checked its timing, which the TV can't, and adding one prepares the video again.
+     * No language found: no subtitles, as on the Mac.
      */
     fun carry(addonSubs: List<AddonSubtitle>?) {
-        val groups = tracks.groups
-        if (groups.isEmpty()) return
+        if (tracks.groups.isEmpty()) return
         if (!audioCarried) {
             audioCarried = true
-            prefs.audio?.let { lang -> firstOf(C.TRACK_TYPE_AUDIO) { langKey(it.language) == lang }?.let { (g, i) -> wantAudio = g.getTrackFormat(i).id; select(g, i) } }
+            plan.audio.firstNotNullOfOrNull { lang -> firstOf(C.TRACK_TYPE_AUDIO) { langKey(it.language) == lang } }?.let { (g, i) -> take(g, i) }
         }
         if (textCarried) return
-        val lang = prefs.text ?: run { textCarried = true; return }
-        if (lang == OFF) { textCarried = true; off(); return }
-        val sameFile = prefs.textSub?.let { kept -> addonSubs?.firstOrNull { it.url == kept.url } }
-        if (sameFile != null) { textCarried = true; pick(sameFile); return }
-        val inFile = firstOf(C.TRACK_TYPE_TEXT) { langKey(it.language) == lang && it.selectionFlags and C.SELECTION_FLAG_FORCED == 0 }
-        if (inFile != null) { textCarried = true; pick(inFile.first, inFile.second); return }
-        if (addonSubs == null) return
+        if (plan.textOff) { textCarried = true; textNone(); return }
+        plan.text.forEachIndexed { n, lang ->
+            firstOf(C.TRACK_TYPE_TEXT) { langKey(it.language) == lang && it.selectionFlags and C.SELECTION_FLAG_FORCED == 0 }
+                ?.let { (g, i) -> textCarried = true; take(g, i); return }
+            if (n == 0 && addonsFirst) {
+                if (addonSubs == null) return
+                addonSubs.firstOrNull { langKey(it.lang) == lang }?.let { textCarried = true; take(it); return }
+            }
+        }
         textCarried = true
-        addonSubs.firstOrNull { langKey(it.lang) == lang }?.let { pick(it) }
+        textNone()
     }
 
     private fun firstOf(type: Int, match: (androidx.media3.common.Format) -> Boolean): Pair<Tracks.Group, Int>? {
@@ -249,8 +272,8 @@ private val ThreeToTwo: Map<String, String> by lazy {
 internal fun langKey(code: String?): String {
     val c = code?.trim()?.lowercase()?.replace('_', '-').orEmpty()
     if (c.isEmpty() || c == "und" || c == "unknown") return "und"
-    if (c == "pob" || c == "pt-br" || c == "ptbr") return "pt-BR"
-    if (c == "zht" || c == "zh-tw" || c == "zh-hant") return "zh-TW"
+    if (c == "pob" || c == "pt-br" || c == "ptbr" || c.contains("brazil")) return "pt-BR"
+    if (c == "zht" || c == "zh-tw" || c == "zh-hant" || c == "chinese (traditional)") return "zh-TW"
     val base = c.substringBefore('-')
     if (base.length == 2) return base
     if (base.length == 3) return ThreeToTwo[Bibliographic[base] ?: base] ?: base
@@ -267,7 +290,7 @@ internal fun langName(key: String): String = when (key) {
 }
 
 /** The languages that come first: the TV's own, then English. */
-private fun preferredLangs(): List<String> = listOf(langKey(Locale.getDefault().language), "en").distinct()
+internal fun preferredLangs(): List<String> = listOf(langKey(Locale.getDefault().language), "en").distinct()
 
 private fun codecName(mime: String?): String? = when (mime) {
     MimeTypes.AUDIO_AAC -> "AAC"
@@ -427,7 +450,7 @@ private fun SubtitlesBody(picker: TrackPicker, addonSubs: List<AddonSubtitle>?, 
         val nth = addonSubs.orEmpty().take(n + 1).count { langKey(it.lang) == lang }
         subs += Sub(lang, Choice("a${s.url}", "Subtitle $nth", s.addon, selected = inUse) { picker.pick(s); onClose() })
     }
-    val prefs = preferredLangs()
+    val prefs = (picker.plan.text + preferredLangs()).distinct()
     val langs = subs.map { it.lang }.distinct()
         .sortedWith(compareBy<String> { prefs.indexOf(it).let { i -> if (i < 0) prefs.size else i } }.thenBy { langName(it) })
     val inUseLang = subs.firstOrNull { it.choice.selected }?.lang
