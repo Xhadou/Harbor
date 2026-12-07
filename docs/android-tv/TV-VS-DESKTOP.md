@@ -91,11 +91,19 @@ series):
   - The player: scrubber, hold-to-seek, Up Next, subtitles, audio and source, languages from the
     profile's Mac and remembered per show, skip intro, recap and credits (see Player).
   - Settings: next episode, subtitle size and the look (see Settings).
+  - After 0.4.0:
+    - A source that won't play (an error, or no picture in 30 s) hands over to the next ranked
+      one, up to three times.
+    - Holding OK on a card or episode opens its menu: Remove from Continue Watching, Mark as
+      watched or unwatched, the Watchlist.
+    - Continue Watching shows in the launcher's Play Next row; a program opens the title.
+    - Subtitle timing in the player panel: earlier or later, a quarter second a press.
 - Not yet:
   - Measuring the player, skip pill and panel on the Hisense TV (Mali-470); so far they are
     measured on the emulator's Lite tier only.
   - The Mac's settings reach the TV only once a Mac build with 13d757d1f has synced.
-  - No subtitle delay (Media3 has none), and no chapter, ad or fingerprint skip sources.
+  - No chapter, ad or fingerprint skip sources.
+  - The launcher row on the Hisense is unchecked: its own launcher may not show Play Next.
 
 ## Proposed order (done)
 
