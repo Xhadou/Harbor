@@ -257,8 +257,11 @@ private fun TextureView.cover(videoAspect: Float) {
     if (videoAspect <= 0f || width == 0 || height == 0) return
     val viewAspect = width.toFloat() / height
     val m = android.graphics.Matrix()
-    if (videoAspect > viewAspect) m.setScale(videoAspect / viewAspect, 1f, width / 2f, height / 2f)
-    else m.setScale(1f, viewAspect / videoAspect, width / 2f, height / 2f)
+    // Most trailers are a wide film letterboxed into a 16:9 frame: the black bars are in the
+    // picture itself. Behind the page the trailer is scenery, so it is enlarged past the bars.
+    val z = LETTERBOX_ZOOM
+    if (videoAspect > viewAspect) m.setScale(videoAspect / viewAspect * z, z, width / 2f, height / 2f)
+    else m.setScale(z, viewAspect / videoAspect * z, width / 2f, height / 2f)
     setTransform(m)
 }
 
@@ -402,3 +405,6 @@ private fun TextureView.fit(videoAspect: Float) {
     else m.setScale(videoAspect / viewAspect, 1f, width / 2f, height / 2f)
     setTransform(m)
 }
+
+/** 2.39:1 in a 16:9 frame fills it at about 1.34×; 1.3 leaves a sliver at most. */
+private const val LETTERBOX_ZOOM = 1.3f

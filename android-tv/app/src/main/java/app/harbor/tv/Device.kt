@@ -47,9 +47,9 @@ data class Fx(
 )
 
 fun fxFor(tier: Tier): Fx = when (tier) {
-    Tier.LITE -> Fx(shadows = false, homeBackdrop = false, backdropGradients = false, crossfadeMs = 150, lift = 1.08f, liftMs = 170, imageScale = 1f, introWall = false, introScroll = false, railEdge = false, fadeOutMs = 110, fadeInMs = 160, trailerHeight = 0, previewOpenMs = 420, previewCloseMs = 360, stageFadeMs = 260)
-    Tier.STANDARD -> Fx(shadows = true, homeBackdrop = true, backdropGradients = true, crossfadeMs = 220, lift = 1.1f, liftMs = 220, imageScale = 1f, introWall = true, introScroll = false, railEdge = true, fadeOutMs = 140, fadeInMs = 200, trailerHeight = 720, previewOpenMs = 560, previewCloseMs = 460, stageFadeMs = 480, stageDrift = true)
-    Tier.PREMIUM -> Fx(shadows = true, homeBackdrop = true, backdropGradients = true, crossfadeMs = 360, lift = 1.1f, liftMs = 260, imageScale = 1.25f, introWall = true, introScroll = true, railEdge = true, fadeOutMs = 160, fadeInMs = 240, trailerHeight = 1080, previewOpenMs = 680, previewCloseMs = 560, stageFadeMs = 560, stageDrift = true)
+    Tier.LITE -> Fx(shadows = false, homeBackdrop = false, backdropGradients = false, crossfadeMs = 150, lift = 1.08f, liftMs = 170, imageScale = 1f, introWall = false, introScroll = false, railEdge = false, fadeOutMs = 120, fadeInMs = 200, trailerHeight = 0, previewOpenMs = 420, previewCloseMs = 360, stageFadeMs = 260)
+    Tier.STANDARD -> Fx(shadows = true, homeBackdrop = true, backdropGradients = true, crossfadeMs = 220, lift = 1.1f, liftMs = 220, imageScale = 1f, introWall = true, introScroll = false, railEdge = true, fadeOutMs = 160, fadeInMs = 280, trailerHeight = 720, previewOpenMs = 560, previewCloseMs = 460, stageFadeMs = 480, stageDrift = true)
+    Tier.PREMIUM -> Fx(shadows = true, homeBackdrop = true, backdropGradients = true, crossfadeMs = 360, lift = 1.1f, liftMs = 260, imageScale = 1.25f, introWall = true, introScroll = true, railEdge = true, fadeOutMs = 180, fadeInMs = 320, trailerHeight = 1080, previewOpenMs = 680, previewCloseMs = 560, stageFadeMs = 560, stageDrift = true)
 }
 
 class DeviceProfile(

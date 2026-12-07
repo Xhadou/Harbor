@@ -131,7 +131,8 @@ fun StageLayer() {
         val trailerShade by animateFloatAsState(if (Stage.playing) 1f else 0f, tween(fx.crossfadeMs * 2), label = "trailerShade")
         if (fx.backdropGradients && trailerShade > 0f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = trailerShade }) {
             Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to H.bg.copy(alpha = 0.92f), 0.38f to H.bg.copy(alpha = 0.55f), 0.7f to Color.Transparent)))
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.35f to Color.Transparent, 0.78f to H.bg.copy(alpha = 0.78f), 1f to H.bg)))
+            // Trailers burn their captions into their lowest third: that part fades fully into the page.
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.4f to Color.Transparent, 0.62f to H.bg.copy(alpha = 0.86f), 0.74f to H.bg)))
         }
         if (dim > 0f) Box(
             Modifier.fillMaxSize()
