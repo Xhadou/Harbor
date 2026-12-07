@@ -468,16 +468,20 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * as its own in the vault; taking a title out leaves the shared cloud copy while another
      * profile on the login still has it.
      */
-    fun toggleLibrary() {
-        val m = meta ?: return
+    fun toggleLibrary() { meta?.let { setLibrary(it, !inLibrary) } }
+
+    /** Whether a title is in this profile's library (the hold menu's Watchlist line). */
+    fun inWatchlist(id: String): Boolean = saved.any { it.id == id }
+
+    /** [toggleLibrary] for any title, such as a card's from the hold menu. */
+    fun setLibrary(m: Meta, on: Boolean) {
         val key = activeKey ?: return
-        val on = !inLibrary
         val forms = listOfNotNull(m.id, m.imdb_id).distinct()
         val writeId = m.imdb_id?.takeIf { it.startsWith("tt") } ?: m.id
         // Shown at once; the cloud and the vault follow.
         saved = if (on) listOf(Meta(id = writeId, type = m.type, name = m.name, poster = m.poster)) + saved.filter { it.id !in forms }
         else saved.filter { it.id !in forms }
-        inLibrary = on
+        refreshInLibrary()
         val profile = active
         val shared = shelfFor(profile) != null
         viewModelScope.launch {
@@ -796,6 +800,72 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val offCloud = active?.let { vault.privateContinue(it.syncId) }.orEmpty()
             .filter { !it._id.startsWith("tt") && !it._id.startsWith("tmdb:") }
         return (cloud + offCloud).sortedByDescending { it.mtimeMs }.distinctBy { it._id }.take(20)
+    }
+
+    /** The hold menu open over the page, if any. */
+    var menu by mutableStateOf<CardMenu?>(null)
+
+    /** Whether a film counts as watched for this profile: its own mark, else Stremio's (as [refreshWatched]). */
+    fun filmWatched(id: String): Boolean {
+        if (active?.let { id in vault.watchedMarks(it.syncId).movies } == true) return true
+        if (privateWatching) return false
+        return library.firstOrNull { it._id == id }?.state?.let { it.flaggedWatched > 0 || it.timesWatched > 0 } ?: false
+    }
+
+    /**
+     * Takes a title off Continue Watching, as the Mac's dismissal does: a profile keeping its
+     * progress apart (and anime or local titles, which never reach the cloud) records a
+     * dismissal in its vault; otherwise the cloud item forgets its place and keeps its history.
+     */
+    fun removeFromContinue(item: LibItem) {
+        continueWatching = continueWatching.filter { it._id != item._id }
+        val profile = active
+        val key = activeKey
+        val offCloud = !item._id.startsWith("tt") && !item._id.startsWith("tmdb:")
+        viewModelScope.launch {
+            runCatching {
+                if (profile != null && (privateWatching || offCloud)) {
+                    if (!vault.recordDismissed(profile.syncId, listOf(item._id), item.state?.video_id)) android.util.Log.w("HarborTV", "dismissal not sealed")
+                } else if (key != null) {
+                    Stremio.clearProgress(key, item._id)
+                    library = Stremio.library(key)
+                }
+            }.onFailure { android.util.Log.w("HarborTV", "continue watching removal failed: $it") }
+        }
+    }
+
+    /**
+     * A film, or one episode, marked watched or not (the Mac's Mark as watched). The profile's
+     * own marks, which win on every device, take it when the vault is open; the cloud's tick
+     * follows unless the profile keeps its watching apart. Anime ids stay off the cloud, as on
+     * the Mac.
+     */
+    fun setWatched(type: String, id: String, name: String, poster: String?, season: Int?, episode: Int?, on: Boolean) {
+        val episodic = season != null && episode != null
+        val open = meta?.takeIf { it.id == id || it.imdb_id == id }
+        if (open != null) {
+            if (episodic) watchedEpisodes = if (on) watchedEpisodes + "$season:$episode" else watchedEpisodes - "$season:$episode"
+            else movieWatched = on
+        }
+        val profile = active
+        val key = activeKey
+        val cloud = !privateWatching && id.startsWith("tt") && key != null
+        viewModelScope.launch {
+            runCatching {
+                if (profile != null) {
+                    val sealed = if (on) vault.recordWatched(profile.syncId, id, season, episode) else vault.recordUnwatched(profile.syncId, id, season, episode)
+                    if (!sealed) android.util.Log.w("HarborTV", "watched mark not sealed")
+                }
+                if (cloud && key != null) {
+                    if (episodic) {
+                        val videos = open?.videos ?: Stremio.meta(addons, type, id, name).videos
+                        Stremio.setEpisodeWatched(key, id, name, poster, videos, season!!, episode!!, on)
+                    } else Stremio.setMovieWatched(key, id, name, poster, on)
+                    library = Stremio.library(key)
+                }
+                if (meta?.let { it.id == id || it.imdb_id == id } == true) refreshWatched()
+            }.onFailure { android.util.Log.w("HarborTV", "watched mark failed: $it") }
+        }
     }
 
     /** Where playback resumes from: the profile's own progress when it keeps it apart. */
