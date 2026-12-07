@@ -530,8 +530,41 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             refreshSaved(shelf)
             rows = listOf(Row("Your library", saved), Row("Popular movies", movies.await()), Row("Popular series", series.await()))
                 .filter { it.items.isNotEmpty() }
+            becauseYouWatched(shelf)?.let { r -> if (activeKey == key) rows = listOf(r) + rows }
             saveIntroPool(movies.await() + series.await())
         }
+    }
+
+    /**
+     * "Because you watched …": titles like the one the profile watched last, as Netflix adds a
+     * row after a title is watched. TMDB's recommendations when the owner gave their Mac a key;
+     * else Cinemeta's best of that title's first genre. Titles already in the library are left out.
+     */
+    private suspend fun becauseYouWatched(shelf: Shelf?): Row? = withContext(Dispatchers.Default) {
+        val seed = lastWatched(shelf) ?: return@withContext null
+        val have = library.filter { !it.removed }.map { it._id }.toSet() + saved.map { it.id } + seed._id
+        val type = if (seed.type == "movie") "movie" else "series"
+        val key = tmdbKey()
+        val like = key?.let { runCatching { Tmdb.extras(it, Meta(id = seed._id, type = type, name = seed.name)) }.getOrNull()?.related }
+            ?.takeIf { it.size >= 4 }
+            ?: runCatching {
+                val genre = Stremio.meta(emptyList(), type, seed._id, seed.name).genres.firstOrNull() ?: return@runCatching emptyList()
+                Stremio.catalog(Stremio.CINEMETA, type, Stremio.catalogPath("top", genre))
+            }.getOrDefault(emptyList())
+        val items = like.filter { it.id !in have && it.imdb_id !in have }.take(20)
+        android.util.Log.i("HarborTV", "because you watched: ${items.size} titles (${if (key != null) "tmdb" else "cinemeta"})")
+        Row("Because you watched ${seed.name}", items).takeIf { items.size >= 4 }
+    }
+
+    /** The title this profile played last: its own Continue Watching, or the cloud items it owns. */
+    private fun lastWatched(shelf: Shelf?): LibItem? {
+        val played = if (shelf?.privateWatching == true) emptyList() else library.filter { item ->
+            val st = item.state ?: return@filter false
+            shelf?.owns(item._id) != false && item._id.startsWith("tt") &&
+                (st.timeOffset > 0 || st.timesWatched > 0 || st.flaggedWatched > 0 || !st.watched.isNullOrEmpty())
+        }
+        return (continueWatching.filter { it._id.startsWith("tt") } + played)
+            .maxByOrNull { NewEpisodes.lastWatchedMs(it) ?: 0L }
     }
 
     private fun refreshSaved(shelf: Shelf? = shelfFor(active)) {
