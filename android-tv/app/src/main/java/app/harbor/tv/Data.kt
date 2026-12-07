@@ -650,7 +650,9 @@ object Stremio {
 
     /** Meta from the addons that serve this id (TMDB-style library ids), then Cinemeta. */
     suspend fun meta(addons: List<Addon>, type: String, id: String, name: String): Meta {
-        val bases = addons.filter { it.serves("meta", type, id) }.map { it.base } + CINEMETA
+        // A Kitsu id with no anime addon installed still has its page: anime-kitsu serves it.
+        val bases = addons.filter { it.serves("meta", type, id) }.map { it.base } +
+            listOfNotNull(Anime.KITSU_META.takeIf { id.startsWith("kitsu:") }) + CINEMETA
         var last: Throwable? = null
         for (base in bases) {
             try {
