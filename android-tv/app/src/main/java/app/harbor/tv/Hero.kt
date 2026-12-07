@@ -220,7 +220,7 @@ fun InfoPane(spot: Spotlight?, visible: Boolean, edge: Dp, modifier: Modifier = 
     val presence by animateFloatAsState(if (visible && spot != null) 1f else 0f, tween(fx.crossfadeMs + 140), label = "infoPresence")
     if (presence <= 0f || spot == null) return
     Box(
-        modifier.padding(start = edge, top = 34.dp, end = edge)
+        modifier.padding(start = edge, top = 26.dp, end = edge)
             .graphicsLayer { alpha = presence; translationY = (1f - presence) * 18.dp.toPx(); compositingStrategy = CompositingStrategy.ModulateAlpha },
     ) {
         SoftSwap(spot) { s ->
@@ -235,7 +235,7 @@ fun InfoPane(spot: Spotlight?, visible: Boolean, edge: Dp, modifier: Modifier = 
                 Spacer(Modifier.height(14.dp))
                 FactsLine(s.facts, s.rating)
                 s.text?.let {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(6.dp))
                     Text(it, style = H.body.copy(color = H.text.copy(alpha = 0.72f)), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }

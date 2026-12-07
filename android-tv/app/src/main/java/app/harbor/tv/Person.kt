@@ -1,6 +1,13 @@
 package app.harbor.tv
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,39 +47,54 @@ fun PersonScreen(model: AppModel, s: Screen.Person) {
     val loading = model.people.containsKey(s.id) && person == null
     val requesters = remember { HashMap<String, FocusRequester>() }
     val width = cardWidth()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 48.dp, bottom = 56.dp)) {
-        item {
-            Row(Modifier.padding(start = PageEdge, end = Gutter, bottom = 24.dp), verticalAlignment = Alignment.Top) {
-                val photo = person?.photo ?: s.photo
-                androidx.compose.foundation.layout.Box(Modifier.size(150.dp, 225.dp).clip(RoundedCornerShape(12.dp)).background(H.surface)) {
-                    if (photo != null) AsyncImage(photo, s.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                }
-                Spacer(Modifier.width(32.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(person?.name ?: s.name, style = H.title.copy(fontSize = 40.sp_()))
-                    val facts = listOfNotNull(
-                        person?.department?.let(::departmentLabel),
-                        person?.born?.let { b -> lifeLabel(b, person.died) },
-                        person?.place,
-                    ).joinToString("  ·  ")
-                    if (facts.isNotEmpty()) Text(facts, style = H.body.copy(color = H.dim))
-                    person?.bio?.let { Text(it, style = H.body, maxLines = 5, overflow = TextOverflow.Ellipsis) }
-                    when {
-                        loading -> Text("Loading…", style = H.body.copy(color = H.dim))
-                        person == null -> Text("Their work needs the TMDB key from Harbor on your Mac.", style = H.body.copy(color = H.dim))
-                        person.rows.isEmpty() -> Text("No work on record.", style = H.body.copy(color = H.dim))
+    // Their best-known work stands behind the page, drifting in slowly, and gives way to the
+    // focused title's picture as the rows are browsed.
+    var behind by remember { mutableStateOf<Meta?>(null) }
+    val lead = person?.rows?.firstOrNull()?.items?.firstOrNull()
+    StageOf((behind ?: lead)?.let { it.background ?: backdropOf(it.id) }, dim = 0.55f, drift = behind == null)
+    // Nothing moves while the focused row is in view, so the header stays above the first row.
+    CompositionLocalScroll {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 36.dp, bottom = 56.dp)) {
+            item {
+                Row(Modifier.padding(start = PageEdge, end = Gutter, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val photo = person?.photo ?: s.photo
+                    // A round portrait with a thin ring, as the Apple TV app shows cast.
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.arrive(s.id, 0, rise = 24.dp).size(168.dp)
+                            .border(2.dp, Color.White.copy(alpha = 0.22f), CircleShape).padding(6.dp)
+                            .clip(CircleShape).background(H.surface),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (photo != null) AsyncImage(photo, s.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        else Text(s.name.take(1), style = H.title.copy(fontSize = 64.sp_(), color = H.dim))
+                    }
+                    Spacer(Modifier.width(40.dp))
+                    Column(Modifier.widthIn(max = 900.dp)) {
+                        person?.department?.let { Eyebrow(departmentLabel(it), Modifier.arrive(s.id, 1).padding(bottom = 6.dp)) }
+                        Text(person?.name ?: s.name, Modifier.arrive(s.id, 1), style = H.title.copy(fontSize = 40.sp_()))
+                        val facts = listOfNotNull(person?.born?.let { b -> lifeLabel(b, person.died) }, person?.place).joinToString("  ·  ")
+                        if (facts.isNotEmpty()) Text(facts, Modifier.arrive(s.id, 2).padding(top = 6.dp), style = H.body.copy(color = H.text.copy(alpha = 0.7f)))
+                        person?.bio?.let {
+                            Text(it, Modifier.arrive(s.id, 3).padding(top = 10.dp), style = H.body.copy(color = H.text.copy(alpha = 0.86f), lineHeight = 26.sp_()), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                        when {
+                            loading -> {}
+                            person == null -> Text("Their work needs the TMDB key from Harbor on your Mac.", Modifier.padding(top = 10.dp), style = H.body.copy(color = H.dim))
+                            person.rows.isEmpty() -> Text("No work on record.", Modifier.padding(top = 10.dp), style = H.body.copy(color = H.dim))
+                        }
                     }
                 }
             }
-        }
-        items(person?.rows.orEmpty(), key = { it.title }) { row ->
-            Section(row.title) {
-                items(row.items, key = { it.id }) { m ->
-                    val key = "${row.title}/${m.id}"
-                    val me = requesters.getOrPut(key) { FocusRequester() }
-                    PreviewCard(m, width, Modifier.focusRequester(me).holdMenu(model) { posterMenu(model, m, it) }, onFocus = {}) {
-                        model.personReturn[s.id] = key
-                        model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
+            if (loading) item(key = "loading") { ShimmerRow(width) }
+            items(person?.rows.orEmpty(), key = { it.title }) { row ->
+                Section(row.title) {
+                    items(row.items, key = { it.id }) { m ->
+                        val key = "${row.title}/${m.id}"
+                        val me = requesters.getOrPut(key) { FocusRequester() }
+                        PreviewCard(m, width, Modifier.focusRequester(me).holdMenu(model) { posterMenu(model, m, it) }, onFocus = { behind = m }) {
+                            model.personReturn[s.id] = key
+                            model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
+                        }
                     }
                 }
             }

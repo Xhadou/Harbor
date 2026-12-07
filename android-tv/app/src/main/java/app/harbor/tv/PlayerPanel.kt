@@ -602,7 +602,7 @@ private fun Modifier.onKey(key: Key, to: FocusRequester) = onPreviewKeyEvent { e
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun CompositionLocalScroll(content: @Composable () -> Unit) =
+internal fun CompositionLocalScroll(content: @Composable () -> Unit) =
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides PageScroll, content = content)
 
 @OptIn(ExperimentalTvMaterial3Api::class)
