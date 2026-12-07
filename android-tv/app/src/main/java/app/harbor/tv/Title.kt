@@ -144,15 +144,26 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                 // on and leave nothing lit: only what is on the page takes focus.
                 Modifier.fillMaxSize().focusProperties { canFocus = false }.verticalScroll(pageScroll),
             ) {
-                TitleHero(d, meta) {
-                    Pills(meta, watched = meta?.type == "movie" && model.movieWatched, model)
-                    meta?.description?.takeIf { it.isNotBlank() }?.let { Spacer(Modifier.height(16.dp)); Synopsis(it) }
+                val seasons = episodes.map { it.season }.distinct().size
+                val eyebrow = when {
+                    meta == null -> null
+                    series -> if (seasons > 1) "Series · $seasons seasons" else "Series"
+                    else -> listOfNotNull("Film", meta.genres.firstOrNull()).joinToString(" · ")
+                }
+                TitleHero(d, meta, eyebrow) {
+                    // Once the title has loaded, its parts come in turn: facts, words, buttons.
+                    Box(Modifier.arrive(meta?.id, 1)) { Pills(meta, watched = meta?.type == "movie" && model.movieWatched, model) }
+                    meta?.description?.takeIf { it.isNotBlank() }?.let { Spacer(Modifier.height(16.dp)); Box(Modifier.arrive(meta.id, 2)) { Synopsis(it) } }
                     Spacer(Modifier.height(26.dp))
-                    if (meta != null) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (meta != null) Row(Modifier.arrive(meta.id, 3), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         // A new episode opened from Home is played from its start, not resumed.
                         val resuming = lastPlayed != null && (d.resumeVideo == null || d.resumeVideo == lib?.state?.video_id)
+                        // Resuming says how much is left, as the Apple TV app's Play button does.
+                        val left = lib?.takeIf { it.inProgress }?.let { timeLeft(it) }
                         val label = when {
-                            series && lastPlayed != null -> "${if (resuming) "Resume" else "Play"} S${lastPlayed.season}:E${lastPlayed.episode}"
+                            series && lastPlayed != null -> "${if (resuming) "Resume" else "Play"} S${lastPlayed.season} · E${lastPlayed.episode}" +
+                                (if (resuming && left != null && lib?.state?.video_id == lastPlayed.id) "  ·  $left" else "")
+                            !series && left != null -> "Resume  ·  $left"
                             else -> "Play"
                         }
                         TitleButton(label, Icons.Filled.PlayArrow, primary = true, Modifier.focusRequester(playFocus)) {
@@ -235,7 +246,7 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TitleHero(d: Screen.Detail, meta: Meta?, below: @Composable () -> Unit) {
+private fun TitleHero(d: Screen.Detail, meta: Meta?, eyebrow: String?, below: @Composable () -> Unit) {
     val height = (LocalConfiguration.current.screenHeightDp * 0.9f).dp
     val whole = remember { BringIntoViewRequester() }
     val scope = rememberCoroutineScope()
@@ -244,7 +255,9 @@ private fun TitleHero(d: Screen.Detail, meta: Meta?, below: @Composable () -> Un
             .onFocusChanged { if (it.hasFocus) scope.launch { whole.bringIntoView() } },
     ) {
         Column(Modifier.align(Alignment.BottomStart).padding(start = TitleEdge, end = TitleEdge, bottom = 36.dp)) {
-            LogoOrName(d.name, meta?.logo ?: logoOf(d.id), maxHeight = 128.dp, maxWidth = 460.dp, style = H.display)
+            Box(Modifier.height(18.dp).arrive(eyebrow, 0, rise = 8.dp)) { eyebrow?.let { Eyebrow(it) } }
+            Spacer(Modifier.height(12.dp))
+            Box(Modifier.arrive(d.id, 0)) { LogoOrName(d.name, meta?.logo ?: logoOf(d.id), maxHeight = 128.dp, maxWidth = 460.dp, style = H.display) }
             Spacer(Modifier.height(22.dp))
             below()
         }
@@ -468,7 +481,7 @@ private fun Episodes(model: AppModel, meta: Meta, all: List<Video>, start: Video
                     val v = list[i]
                     val progress = lib?.state?.takeIf { it.video_id == v.id && it.duration > 0 }?.let { it.timeOffset.toFloat() / it.duration } ?: 0f
                     val watched = "${v.season}:${v.episode}" in model.watchedEpisodes
-                    EpisodeTile(v, watched, progress, Modifier.holdMenu(model) { episodeMenu(model, meta, v, watched, it) }, onPlay)
+                    EpisodeTile(v, watched, progress, upNext = v.id == start?.id && !watched, Modifier.holdMenu(model) { episodeMenu(model, meta, v, watched, it) }, onPlay)
                 }
             }
         }
@@ -503,7 +516,7 @@ private fun SeasonChip(label: String, selected: Boolean, onClick: () -> Unit) {
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun EpisodeTile(v: Video, watched: Boolean, progress: Float, hold: Modifier, onPlay: (Video, FocusRequester) -> Unit) {
+private fun EpisodeTile(v: Video, watched: Boolean, progress: Float, upNext: Boolean, hold: Modifier, onPlay: (Video, FocusRequester) -> Unit) {
     val fx = LocalFx.current
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -528,24 +541,23 @@ private fun EpisodeTile(v: Video, watched: Boolean, progress: Float, hold: Modif
                 .clickable(interactionSource = null, indication = null) { onPlay(v, me) },
         ) {
             if (v.thumbnail != null) AsyncImage(still, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = if (watched) 0.55f else 1f)
+            // The episode to play next says so, in the corner the number sits in.
             Text(
-                "E${v.episode}", style = H.label.copy(fontSize = 12.sp_()),
+                if (upNext) "UP NEXT" else "E${v.episode}",
+                style = H.label.copy(fontSize = 11.sp_(), color = if (upNext) H.onLight else H.text, fontWeight = FontWeight.Bold,
+                    letterSpacing = androidx.compose.ui.unit.TextUnit(if (upNext) 1f else 0f, androidx.compose.ui.unit.TextUnitType.Sp)),
                 modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
-                    .background(H.bg.copy(alpha = 0.95f), RoundedCornerShape(5.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
+                    .background(if (upNext) H.light else H.bg.copy(alpha = 0.85f), RoundedCornerShape(5.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
             )
-            if (watched) Text(
-                "✓ Watched", style = H.label.copy(color = Color(0xFF4ADE80), fontSize = 11.sp_()),
-                modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp)
-                    .background(H.bg.copy(alpha = 0.9f), RoundedCornerShape(5.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
-            )
-            if (progress > 0f && !watched) {
-                Box(Modifier.align(Alignment.BottomStart).padding(horizontal = 6.dp).fillMaxWidth().height(3.dp).background(Color(0x8C000000))) {
-                    Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight().background(H.light))
-                }
-            }
+            // Watched: a round white tick in the corner, the still dimmed under it.
+            if (watched) Box(
+                Modifier.align(Alignment.BottomEnd).padding(8.dp).size(24.dp).background(H.light, androidx.compose.foundation.shape.CircleShape),
+                contentAlignment = Alignment.Center,
+            ) { Image(Icons.Filled.Check, "Watched", Modifier.size(16.dp), colorFilter = ColorFilter.tint(H.onLight)) }
+            if (progress > 0f && !watched) ProgressLine(progress, Modifier.align(Alignment.BottomStart).padding(horizontal = 10.dp, vertical = 10.dp))
         }
         Spacer(Modifier.height(14.dp))
-        Text(v.label, style = H.label.copy(color = if (focused) H.text else H.text.copy(alpha = 0.85f), fontSize = 15.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(if (Regex("(?i)episode \\d+").matches(v.label.trim())) v.label else "${v.episode}. ${v.label}", style = H.label.copy(color = if (focused) H.text else H.text.copy(alpha = 0.85f), fontSize = 15.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis)
         airDate(v.released)?.let { Text(it, style = H.body.copy(fontSize = 13.sp_()), maxLines = 1) }
         v.overview?.takeIf { it.isNotBlank() }?.let {
             Spacer(Modifier.height(2.dp))
