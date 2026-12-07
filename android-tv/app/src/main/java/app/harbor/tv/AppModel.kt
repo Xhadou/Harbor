@@ -13,6 +13,7 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.put
 import kotlinx.coroutines.withContext
 
@@ -591,6 +592,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** The profile's skip settings from its Mac. */
     fun skipSettings(): SkipSettings = SkipSettings.from(macSettings())
+
+    val tvSettings = TvSettings(prefs)
+
+    /** The profile's Mac's auto-play setting, or null when none is synced. */
+    fun macAutoPlay(): Boolean? = (macSettings()?.get("autoPlayNextEpisode") as? kotlinx.serialization.json.JsonPrimitive)?.booleanOrNull
+
+    /** Whether the next episode starts by itself: this TV's choice, else the profile's Mac, else on. */
+    fun autoPlayNext(): Boolean = tvSettings.autoPlay(trackOwner) ?: macAutoPlay() ?: true
+
+    fun setAutoPlayNext(on: Boolean) = tvSettings.setAutoPlay(trackOwner, on)
 
     /** TheIntroDB's key, if the profile's Mac holds one (sealed, like the TMDB key). */
     fun introDbKey(): String? = active?.let { vault.sealedSetting(it.syncId, "theIntroDbKey") }

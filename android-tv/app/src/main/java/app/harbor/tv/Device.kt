@@ -86,6 +86,7 @@ object Device {
     var profile by mutableStateOf<DeviceProfile?>(null)
         private set
     private var prefsKey = "tier_override"
+    private const val CHOICE_KEY = "look_choice"
 
     /** For previews: `adb shell am start -n app.harbor.tv/.MainActivity --es tier premium`. Not saved. */
     fun preview(tier: Tier) {
@@ -95,22 +96,52 @@ object Device {
     /** A previewed tier is held: the emulator's slow frames would otherwise step it down at once. */
     private var previewing = false
 
+    /** The look picked in Settings; null: Auto, what the TV can take. */
+    var chosen by mutableStateOf<Tier?>(null)
+        private set
+    private var detectedTier = Tier.LITE
+    /** What Auto gives: the detected tier, or lower after slow frames. */
+    var auto by mutableStateOf(Tier.LITE)
+        private set
+
     fun init(context: Context) {
         if (profile != null) return
         val prefs = context.getSharedPreferences("harbor", 0)
         val detected = detect(context)
+        detectedTier = detected.tier
         val forced = prefs.getString(prefsKey, null)?.let { runCatching { Tier.valueOf(it) }.getOrNull() }
         // A saved demotion only ever lowers the tier: a TV that proved slow stays on the lighter look.
-        val tier = if (forced != null && forced.ordinal < detected.tier.ordinal) forced else detected.tier
-        profile = detected.copy(tier)
+        auto = if (forced != null && forced.ordinal < detected.tier.ordinal) forced else detected.tier
+        chosen = prefs.getString(CHOICE_KEY, null)?.let { runCatching { Tier.valueOf(it) }.getOrNull() }
+        profile = detected.copy(chosen ?: auto)
+    }
+
+    /**
+     * The look from Settings. A chosen look holds even if frames are slow; going back to Auto
+     * forgets past demotions, so the TV is measured afresh.
+     */
+    fun choose(context: Context, tier: Tier?) {
+        val p = profile ?: return
+        val prefs = context.getSharedPreferences("harbor", 0).edit()
+        if (tier == null) {
+            prefs.remove(CHOICE_KEY).remove(prefsKey)
+            auto = detectedTier
+        } else {
+            prefs.putString(CHOICE_KEY, tier.name)
+        }
+        prefs.apply()
+        chosen = tier
+        previewing = false
+        profile = p.copy(tier ?: auto)
     }
 
     /** One step down when measured frames say the TV cannot keep up; remembered for next launch. */
     fun demote(context: Context): Boolean {
         val p = profile ?: return false
-        if (p.tier == Tier.LITE || previewing) return false
+        if (p.tier == Tier.LITE || previewing || chosen != null) return false
         val lower = Tier.entries[p.tier.ordinal - 1]
         context.getSharedPreferences("harbor", 0).edit().putString(prefsKey, lower.name).apply()
+        auto = lower
         profile = p.copy(lower)
         return true
     }

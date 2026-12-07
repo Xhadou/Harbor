@@ -250,6 +250,8 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     fun wake() { phase = Phase.Up; lastKey[0] = System.currentTimeMillis() }
     fun toggle() { if (player.isPlaying) player.pause() else { if (clock.ended) player.seekTo(0); player.play() } }
     fun playNext() { next?.let { model.playEpisode(p, it) } }
+    // Off, the Up Next card still offers the episode but nothing starts by itself (the Mac's autoPlayNextEpisode).
+    val autoPlay = remember { model.autoPlayNext() }
 
     DisposableEffect(Unit) {
         val save = { model.saveProgress(p, player.currentPosition, player.duration.coerceAtLeast(0)) }
@@ -264,7 +266,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                 if (player.duration > 0) clock.duration = player.duration
                 if (state == Player.STATE_ENDED) {
                     // The natural end: on to the next episode, unless asked to stay.
-                    if (next != null && !keptWatching && player.duration >= STUB_MAX_MS) playNext() else wake()
+                    if (autoPlay && next != null && !keptWatching && player.duration >= STUB_MAX_MS) playNext() else wake()
                 }
             }
             override fun onTracksChanged(tracks: Tracks) { picker.onTracks(tracks) }
@@ -468,6 +470,11 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         val lifted = if (shown && rootHeight > 0f) ((chromeHeight - band) / rootHeight).coerceIn(SUB_FLOOR, 0.6f) else SUB_FLOOR
         val subLift by animateFloatAsState(lifted, tween(if (shown) fx.fadeInMs + 120 else fx.fadeOutMs + 160), label = "subLift")
         LaunchedEffect(subLift) { playerView?.subtitleView?.setBottomPaddingFraction(subLift) }
+        val subSize = model.tvSettings.subSize
+        // A styled file's own sizes stand at Medium, as before; another size is asked for, so it wins.
+        LaunchedEffect(subSize, playerView) {
+            playerView?.subtitleView?.apply { setApplyEmbeddedFontSizes(subSize == SubSize.Medium); setFractionalTextSize(subSize.fraction) }
+        }
         if (shown || alpha > 0f) {
             Chrome(
                 model, p, current, clock, scrub, up = phase == Phase.Up,
@@ -491,7 +498,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         val room = with(LocalDensity.current) { (rootHeight - cardHeight - 40.dp.toPx() - 27.dp.toPx()).coerceAtLeast(0f) }
         val lift by animateFloatAsState(if (shown) chromeHeight.toFloat().coerceAtMost(room) else 0f, tween(fx.fadeInMs + 120), label = "upNextLift")
         if (next != null) UpNext(
-            next, model.meta, clock, visible = upNext,
+            next, model.meta, clock, visible = upNext, countdown = autoPlay,
             loading = model.episodeLoading == next.id,
             keepFocus = keepFocus,
             onPlay = ::playNext,
@@ -716,7 +723,7 @@ private fun Round(icon: ImageVector, label: String, primary: Boolean = false, en
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun UpNext(
-    ep: Video, meta: Meta?, clock: Clock, visible: Boolean, loading: Boolean, keepFocus: FocusRequester,
+    ep: Video, meta: Meta?, clock: Clock, visible: Boolean, countdown: Boolean, loading: Boolean, keepFocus: FocusRequester,
     onPlay: () -> Unit, onKeep: () -> Unit, modifier: Modifier,
 ) {
     val fx = LocalFx.current
@@ -755,7 +762,7 @@ private fun UpNext(
             Row(verticalAlignment = Alignment.Top) {
                 Text("UP NEXT", style = H.label.copy(color = H.dim, fontSize = 13.sp_(), fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp_f()), modifier = Modifier.padding(top = 2.dp))
                 Spacer(Modifier.weight(1f))
-                Countdown(left.toInt(), progress = if (lead > 0) 1f - (left * 1000f / lead).coerceIn(0f, 1f) else 0f)
+                if (countdown) Countdown(left.toInt(), progress = if (lead > 0) 1f - (left * 1000f / lead).coerceIn(0f, 1f) else 0f)
             }
             Text(ep.label, style = H.label.copy(fontSize = 20.sp_()), maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text("S${ep.season} · E${ep.episode}", style = H.body.copy(fontSize = 14.sp_()), maxLines = 1)

@@ -218,6 +218,20 @@ Follows the Mac's player (`views/player.tsx`, `components/player/`), shaped for 
   22 ms at the 99th percentile, the emulator's GPU setting both). English subtitles picked on
   S2 E08 came on by themselves on S2 E09.
 
+## Settings (built 2026-12-07)
+
+Under the profile and account rows, three buttons that step through their values on OK:
+
+- Next episode, On or Off: whether the next episode starts by itself at the end. It starts from
+  the profile's Mac (`autoPlayNextEpisode`); a change here holds for this TV and profile only, as
+  the TV never writes the Mac's settings. Off, the Up Next card still offers the episode, without
+  its countdown, as the Mac's pill does.
+- Subtitle size, Small, Medium, Large or Extra large, for this TV: a TV is read from across the
+  room, so the Mac's size doesn't carry. Medium is Media3's default and leaves a styled file's
+  own sizes alone; another size replaces them.
+- Look, Auto, Lite, Standard or Premium. A chosen look holds even when frames are slow; Auto
+  forgets past step-downs and measures the TV again.
+
 ## Owner's decisions (2026-12-06)
 
 - Navigation: **slim left rail** that expands on focus; Back from content goes to it.

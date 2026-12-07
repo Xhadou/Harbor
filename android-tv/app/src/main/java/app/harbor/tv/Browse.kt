@@ -312,10 +312,28 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) {
         }
         if (model.harbor.signedIn) SettingRow("Harbor account", "Profiles, library and progress sync with your Mac", "Sign out of Harbor", if (model.active == null) Modifier.focusRequester(first) else Modifier) { model.signOutHarbor() }
         if (!model.vaultLogin) SettingRow("Stremio", "Signed in on this TV", "Sign out", if (model.active == null && !model.harbor.signedIn) Modifier.focusRequester(first) else Modifier) { model.signOut() }
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val macAuto = model.macAutoPlay()
+        val following = model.tvSettings.autoPlay(model.active?.syncId ?: "device") == null
+        SettingRow(
+            "Next episode", "Starts by itself when an episode ends" + if (following && macAuto != null) ", as on your Mac" else "",
+            if (model.autoPlayNext()) "On" else "Off", Modifier,
+        ) { model.setAutoPlayNext(!model.autoPlayNext()) }
+        SettingRow("Subtitle size", "For every video on this TV", model.tvSettings.subSize.label, Modifier) { model.tvSettings.nextSubSize() }
+        val chosen = Device.chosen
+        SettingRow(
+            "Look", if (chosen == null) "Auto picks ${tierName(Device.auto)} for this TV" else "Lighter looks move more smoothly on older TVs",
+            chosen?.let(::tierName) ?: "Auto", Modifier,
+        ) {
+            // Auto, then each look from the lightest.
+            Device.choose(context, if (chosen == null) Tier.LITE else Tier.entries.getOrNull(chosen.ordinal + 1))
+        }
         Spacer(Modifier.height(10.dp))
-        Text("Harbor TV ${model.version} · ${Device.profile?.tier?.name?.lowercase()?.replaceFirstChar { it.uppercase() } ?: ""} look for this TV", style = H.body)
+        Text("Harbor TV ${model.version}", style = H.body)
     }
 }
+
+private fun tierName(t: Tier) = t.name.lowercase().replaceFirstChar { it.uppercase() }
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
