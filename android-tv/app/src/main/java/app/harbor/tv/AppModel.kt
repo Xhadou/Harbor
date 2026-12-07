@@ -758,11 +758,18 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     // that, taking it out again would leave it to the primary (untagged = theirs).
                     if (on && !inCloud && primary != null && primary != profile.syncId && record(primary) == null)
                         vault.recordOwnership(primary, forms, false, t - 1)
-                    if (!vault.recordOwnership(profile.syncId, forms, on, t)) android.util.Log.w("HarborTV", "library record not sealed")
                     // Whether another profile on the login still has it (libraryHeldByOthers).
                     keepCloud = !on && group.filter { it.syncId != profile.syncId }.any { other ->
                         record(other.syncId)?.on ?: (other.syncId == primary &&
                             group.none { it.syncId != other.syncId && it.syncId != profile.syncId && record(it.syncId)?.on == true })
+                    }
+                    // Taken off the watchlist mid-watch, the cloud keeps it as removed + temp and it
+                    // stays in Continue Watching. An "off" record would hide it from this profile's
+                    // Continue Watching too, so it is written only when the cloud copy stays listed
+                    // for another profile and the record is all that keeps it out of this library.
+                    val watching = library.any { it._id in forms && it.inProgress }
+                    if (on || keepCloud || !watching) {
+                        if (!vault.recordOwnership(profile.syncId, forms, on, t)) android.util.Log.w("HarborTV", "library record not sealed")
                     }
                 }
                 if (!keepCloud) Stremio.setInLibrary(key, writeId, m.type, m.name, m.poster, on)
