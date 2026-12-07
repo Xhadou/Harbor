@@ -47,42 +47,72 @@ class SigninsTest {
         assertNull(MacSession.decode(Tracker.Trakt, "not json"))
     }
 
+    private val v = MacSession.encode(Tracker.Trakt, trakt)
+
     @Test fun newestWins() {
-        val tr = Trackers(Prefs(), "test")
-        val v = MacSession.encode(Tracker.Trakt, trakt)
+        val tr = Trackers(Prefs(), "test", { "me" })
         // Nothing here: the vault's connection is taken, nothing to send back.
-        assertFalse(tr.merge(mapOf(Tracker.Trakt.key to SigninEntry(100, v))))
-        assertEquals("acc", tr.session(Tracker.Trakt)?.access)
+        assertFalse(tr.merge("me", mapOf(Tracker.Trakt.key to SigninEntry(100, v)), emptyMap()))
+        assertEquals("acc", tr.session("me", Tracker.Trakt)?.access)
         // An older disconnect doesn't undo it; a newer one does.
-        tr.merge(mapOf(Tracker.Trakt.key to SigninEntry(50, null)))
-        assertEquals("acc", tr.session(Tracker.Trakt)?.access)
-        tr.merge(mapOf(Tracker.Trakt.key to SigninEntry(200, null)))
-        assertNull(tr.session(Tracker.Trakt))
+        tr.merge("me", mapOf(Tracker.Trakt.key to SigninEntry(50, null)), emptyMap())
+        assertEquals("acc", tr.session("me", Tracker.Trakt)?.access)
+        tr.merge("me", mapOf(Tracker.Trakt.key to SigninEntry(200, null)), emptyMap())
+        assertNull(tr.session("me", Tracker.Trakt))
         // Keys the TV doesn't use are left alone.
-        tr.merge(mapOf("harbor.mal.session.v1" to SigninEntry(300, "x")))
-        assertFalse(tr.entries().containsKey("harbor.mal.session.v1"))
+        tr.merge("me", mapOf("harbor.mal.session.v1" to SigninEntry(300, "x")), emptyMap())
+        assertFalse(tr.entries("me").containsKey("harbor.mal.session.v1"))
     }
 
-    @Test fun localChangesAreSent() {
-        var told = 0
-        val tr = Trackers(Prefs(), "test") { told++ }
-        tr.merge(mapOf(Tracker.Simkl.key to SigninEntry(100, """{"accessToken":"s","username":"me"}""")))
-        assertEquals(0, told)
-        tr.disconnect(Tracker.Simkl)
-        assertEquals(1, told)
+    @Test fun eachProfileUsesItsOwnOrThePrimarys() {
+        val tr = Trackers(Prefs(), "test", { "me" })
+        tr.merge("me", mapOf(Tracker.Trakt.key to SigninEntry(100, v)), emptyMap())
+        // No choice yet: the primary's, as for profiles from before choices.
+        assertEquals("acc", tr.session("kid", Tracker.Trakt)?.access)
+        tr.merge("kid", emptyMap(), mapOf(Tracker.Trakt.key to SigninEntry(5, "own")))
+        assertNull(tr.session("kid", Tracker.Trakt))
+        // An older choice doesn't undo a newer one.
+        tr.merge("kid", emptyMap(), mapOf(Tracker.Trakt.key to SigninEntry(4, "primary")))
+        assertEquals("own", tr.source("kid", Tracker.Trakt.key))
+        // The primary always uses its own; choices also cover the keys typed on the Mac.
+        assertEquals("own", tr.source("me", Tracker.Trakt.key))
+        tr.merge("kid", emptyMap(), mapOf("tmdbKey" to SigninEntry(6, "own")))
+        assertEquals("own", tr.source("kid", "tmdbKey"))
+    }
+
+    @Test fun aBorrowedConnectionIsntTheProfilesToEnd() {
+        val tr = Trackers(Prefs(), "test", { "me" })
+        tr.merge("me", mapOf(Tracker.Trakt.key to SigninEntry(100, v)), emptyMap())
+        tr.disconnect("kid", Tracker.Trakt)
+        assertEquals("acc", tr.session("me", Tracker.Trakt)?.access)
+    }
+
+    @Test fun localChangesAreSentForTheirProfile() {
+        val told = mutableListOf<String>()
+        val tr = Trackers(Prefs(), "test", { "me" }) { told += it }
+        tr.merge("kid", mapOf(Tracker.Simkl.key to SigninEntry(100, """{"accessToken":"s","username":"me"}""")), mapOf(Tracker.Simkl.key to SigninEntry(100, "own")))
+        assertEquals(emptyList<String>(), told)
+        tr.disconnect("kid", Tracker.Simkl)
+        assertEquals(listOf("kid"), told)
         // The vault still has the connection: this TV's later disconnect is to be sent.
-        assertTrue(tr.merge(mapOf(Tracker.Simkl.key to SigninEntry(100, """{"accessToken":"s","username":"me"}"""))))
-        assertNull(tr.session(Tracker.Simkl))
+        assertTrue(tr.merge("kid", mapOf(Tracker.Simkl.key to SigninEntry(100, """{"accessToken":"s","username":"me"}""")), emptyMap()))
+        assertNull(tr.session("kid", Tracker.Simkl))
+        tr.setSource("kid", Tracker.Simkl.key, "primary")
+        assertEquals(listOf("kid", "kid"), told)
     }
 
-    @Test fun adoptsAnEarlierPerProfileConnection() {
+    @Test fun adoptsEarlierConnections() {
         val prefs = Prefs()
-        prefs.map["tracker.trakt.profileA"] = Parser.encodeToString(TrackerSession.serializer(), trakt)
-        val tr = Trackers(prefs, "test")
-        assertEquals("acc", tr.session(Tracker.Trakt)?.access)
-        assertFalse(prefs.map.containsKey("tracker.trakt.profileA"))
-        // Any connection in the vault is newer than the adopted one.
-        tr.merge(mapOf(Tracker.Trakt.key to SigninEntry(2, null)))
-        assertNull(tr.session(Tracker.Trakt))
+        prefs.map["tracker.trakt.kid"] = Parser.encodeToString(TrackerSession.serializer(), trakt)
+        prefs.map["signins"] = """{"${Tracker.Simkl.key}":{"t":9,"v":"{\"accessToken\":\"s\",\"username\":null}"}}"""
+        val tr = Trackers(prefs, "test", { "me" })
+        tr.merge("kid", emptyMap(), mapOf(Tracker.Trakt.key to SigninEntry(5, "own")))
+        assertEquals("acc", tr.session("kid", Tracker.Trakt)?.access)
+        assertEquals("s", tr.session("me", Tracker.Simkl)?.access)
+        assertFalse(prefs.map.containsKey("tracker.trakt.kid"))
+        assertFalse(prefs.map.containsKey("signins"))
+        // Any connection in the vault is newer than an adopted one.
+        tr.merge("kid", mapOf(Tracker.Trakt.key to SigninEntry(2, null)), emptyMap())
+        assertNull(tr.session("kid", Tracker.Trakt))
     }
 }
