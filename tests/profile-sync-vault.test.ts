@@ -126,10 +126,14 @@ test("no key on a device until it is set up, linked or recovered", () => {
   assert.equal(mod.readVaultKey("acct"), null);
 });
 
-function loadSection(opts: { roster: Array<{ id: string; shareStremioWith?: string | null }> }) {
+function loadSection(opts: {
+  roster: Array<{ id: string; shareStremioWith?: string | null; isPrimary?: boolean }>;
+  signins?: Record<string, { t: number; v: string | null }>;
+}) {
   const storage = memory();
   const settings = new Map<string, Record<string, unknown>>();
   const events: string[] = [];
+  const applied: unknown[] = [];
   const mod = load<Section>(
     "../src/lib/layout-sync/vault-section.ts",
     {
@@ -140,6 +144,14 @@ function loadSection(opts: { roster: Array<{ id: string; shareStremioWith?: stri
       "@/lib/profile-sync/vault-keys": {},
       "@/lib/settings/defaults": { DEFAULT: { rdKey: "", customJs: "", theme: "dark" } },
       "@/lib/theme-auth": { currentAuthor: () => null },
+      "@/lib/profile-sync/account-signins": {
+        buildSignins: () => opts.signins,
+        applySignins: (incoming: unknown) => {
+          applied.push(incoming);
+          return false;
+        },
+        startSigninTriggers: () => () => {},
+      },
       "./settings-fields": {
         SEALED_SETTING_FIELDS: ["rdKey", "customJs"],
         pickKnownSettings: (
@@ -170,7 +182,7 @@ function loadSection(opts: { roster: Array<{ id: string; shareStremioWith?: stri
       },
     },
   );
-  return { mod, storage, settings, events };
+  return { mod, storage, settings, events, applied };
 }
 
 const session = { authKey: "stremio-key", user: { _id: "u1", email: "me@example.invalid" } };
@@ -209,4 +221,15 @@ test("a profile that shares another's Stremio login gets no session of its own",
   h.settings.set("kid", {});
   h.mod.applyVaultPayload("kid", { stremio: session });
   assert.equal(h.storage.getItem("harbor.auth.kid"), null);
+});
+
+test("the account's sign-ins travel in the primary profile's vault only", () => {
+  const signins = { "harbor.trakt.session.v1": { t: 5, v: "{}" } };
+  const h = loadSection({ roster: [{ id: "me", isPrimary: true }, { id: "kid" }], signins });
+  h.settings.set("me", {});
+  h.settings.set("kid", {});
+  assert.deepEqual(h.mod.buildVaultPayload("me"), { signins });
+  assert.deepEqual(h.mod.buildVaultPayload("kid"), {});
+  h.mod.applyVaultPayload("kid", { signins });
+  assert.deepEqual(h.applied, [signins]);
 });

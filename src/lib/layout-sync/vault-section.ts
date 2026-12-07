@@ -5,6 +5,12 @@ import { forgetVaultKeyOnSignOut } from "@/lib/profile-sync/vault-keys";
 import { DEFAULT as DEFAULT_SETTINGS } from "@/lib/settings/defaults";
 import type { Settings } from "@/lib/settings";
 import { currentAuthor } from "@/lib/theme-auth";
+import {
+  applySignins,
+  buildSignins,
+  startSigninTriggers,
+  type Signins,
+} from "@/lib/profile-sync/account-signins";
 import { SEALED_SETTING_FIELDS, pickKnownSettings } from "./settings-fields";
 import { readSettingsFor, writeSettingsFor } from "./store";
 
@@ -18,7 +24,16 @@ type VaultPayload = {
   stremio?: { authKey: string; user: unknown };
   /** Sealed settings that hold something. */
   settings?: Record<string, unknown>;
+  /**
+   * The account's sign-ins to other services (account-signins.ts), in the primary profile's
+   * vault only: they belong to the whole account, and every device has the primary.
+   */
+  signins?: Signins;
 };
+
+function isPrimary(profileId: string): boolean {
+  return readLocalRoster().find((x) => x.id === profileId)?.isPrimary === true;
+}
 
 function isEmptyValue(v: unknown): boolean {
   return (
@@ -53,6 +68,10 @@ export function buildVaultPayload(profileId: string): VaultPayload {
       (out.settings ??= {})[field] = value;
     }
   }
+  if (isPrimary(profileId)) {
+    const signins = buildSignins();
+    if (signins) out.signins = signins;
+  }
   return out;
 }
 
@@ -64,6 +83,8 @@ export function buildVaultPayload(profileId: string): VaultPayload {
 export function applyVaultPayload(profileId: string, payload: unknown): void {
   if (!payload || typeof payload !== "object") return;
   const p = payload as VaultPayload;
+  // Newest wins for these, wherever they came from; a change here reseals what was sent.
+  if (p.signins && applySignins(p.signins)) scheduleVaultRefresh();
   const profile = readLocalRoster().find((x) => x.id === profileId);
   const sharesLogin = !!profile?.shareStremioWith;
   const s = p.stremio as { authKey?: unknown; user?: unknown } | undefined;
@@ -126,7 +147,9 @@ export function startVaultTriggers(): () => void {
   };
   window.addEventListener(STREMIO_SESSION_CHANGED, refresh);
   window.addEventListener("harbor:harbor-signed-out", onSignedOut);
+  const stopSignins = startSigninTriggers(refresh);
   return () => {
+    stopSignins();
     window.removeEventListener(STREMIO_SESSION_CHANGED, refresh);
     window.removeEventListener("harbor:harbor-signed-out", onSignedOut);
   };

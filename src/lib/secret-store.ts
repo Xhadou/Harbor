@@ -314,6 +314,26 @@ export function writeSharedSecret(base: string, value: string | null): void {
   for (const id of profilesForSessionAdoption()) setSecret(`${base}.${id}`, null);
 }
 
+const changeListeners = new Set<(key: string, value: string | null) => void>();
+
+/** Called with each key written here and its new value (null: removed). Returns a stop. */
+export function subscribeSecretChanges(
+  fn: (key: string, value: string | null) => void,
+): () => void {
+  changeListeners.add(fn);
+  return () => changeListeners.delete(fn);
+}
+
+function announce(key: string, value: string | null): void {
+  for (const fn of changeListeners) {
+    try {
+      fn(key, value);
+    } catch {
+      void 0;
+    }
+  }
+}
+
 export function setSecret(key: string, value: string | null): void {
   if (rustAvailable) {
     if ((store[key] ?? null) === value && !changed.has(key)) return;
@@ -327,12 +347,15 @@ export function setSecret(key: string, value: string | null): void {
     } catch {
       void 0;
     }
+    announce(key, value);
     return;
   }
   try {
+    if ((rawGet(key) ?? null) === value) return;
     if (value == null) rawRemove(key);
     else rawSet(key, value);
   } catch {
     void 0;
   }
+  announce(key, value);
 }

@@ -1,6 +1,7 @@
 import { TRAKT_API_BASE, TRAKT_API_VERSION, TRAKT_CLIENT_ID, TRAKT_TOKEN_PROXY } from "./config";
 import { getSession, setSession } from "./session";
 import type { TraktSession } from "./types";
+import { expireQuietly } from "@/lib/profile-sync/account-signins";
 
 export type TraktRequestOptions = {
   method?: "GET" | "POST" | "PUT" | "DELETE";
@@ -66,7 +67,7 @@ async function refreshAccessToken(): Promise<TraktSession | null> {
     if (res.status === 400 || res.status === 401 || res.status === 403) {
       // A refresh token rotates on every use: a rejection means this one is spent.
       const latest = getSession();
-      if (latest?.refreshToken === current.refreshToken) setSession(null);
+      if (latest?.refreshToken === current.refreshToken) expireQuietly(() => setSession(null));
     }
     return null;
   }

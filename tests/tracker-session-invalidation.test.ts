@@ -21,8 +21,9 @@ function fixture() {
       activeProfileIsPrimary: () => true,
     },
     "@/lib/secret-store": {
-      getSecret: (key) => secrets.get(key) ?? null,
-      setSecret: (key, value) => (value == null ? secrets.delete(key) : secrets.set(key, value)),
+      readSharedSecret: (base) => secrets.get(base) ?? secrets.get(`${base}.p1`) ?? null,
+      writeSharedSecret: (base, value) =>
+        value == null ? secrets.delete(base) : secrets.set(base, value),
       subscribeSecretsReady: (fn) => {
         readyListeners.add(fn);
         return () => readyListeners.delete(fn);

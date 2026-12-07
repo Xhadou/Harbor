@@ -56,7 +56,11 @@ function harness(respond: () => Promise<Response>) {
   };
   const client = loadModule(
     "src/lib/trakt/client.ts",
-    { "./config": config, "./session": sessionMock },
+    {
+      "./config": config,
+      "./session": sessionMock,
+      "@/lib/profile-sync/account-signins": { expireQuietly: (clear: () => void) => clear() },
+    },
     { fetch: fetchStub },
   );
   const playback = loadModule("src/lib/trakt/playback.ts", {
