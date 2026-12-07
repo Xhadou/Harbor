@@ -280,18 +280,43 @@ internal fun episodeLabel(item: LibItem): String? {
 /**
  * Continue Watching's card as the Mac draws it: the wide picture with the title's logo on it and
  * the progress line along its foot, the episode under it. It lifts on focus like the posters.
+ * `newCount`: episodes out since the show was last watched, counted in the corner as on the Mac.
  */
+@Composable
+internal fun WideCard(item: LibItem, width: androidx.compose.ui.unit.Dp, modifier: Modifier, onFocus: () -> Unit, newCount: Int = 0, onClick: () -> Unit) {
+    val tt = imdbOf(item._id)
+    WideTile(
+        picture = tt?.let { "https://images.metahub.space/background/medium/$it/img" } ?: item.poster,
+        logo = tt?.let { "https://images.metahub.space/logo/medium/$it/img" },
+        name = item.name, label = episodeLabel(item), progress = item.progress,
+        badge = newCount.takeIf { it > 0 }?.let { "+$it" },
+        width = width, modifier = modifier, onFocus = onFocus, onClick = onClick,
+    )
+}
+
+/** A new episode: its own still where it has one, the show's logo on it, "New" in the corner. */
+@Composable
+internal fun NewEpisodeCard(ep: NewEpisode, width: androidx.compose.ui.unit.Dp, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
+    val tt = imdbOf(ep.seriesId)
+    WideTile(
+        picture = ep.still ?: tt?.let { "https://images.metahub.space/background/medium/$it/img" } ?: ep.poster,
+        logo = tt?.let { "https://images.metahub.space/logo/medium/$it/img" },
+        name = ep.seriesName, label = "S${ep.season} · E${ep.episode}  ${ep.title}", progress = 0f, badge = "New",
+        width = width, modifier = modifier, onFocus = onFocus, onClick = onClick,
+    )
+}
+
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-internal fun WideCard(item: LibItem, width: androidx.compose.ui.unit.Dp, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
+private fun WideTile(
+    picture: String?, logo: String?, name: String, label: String?, progress: Float, badge: String?,
+    width: androidx.compose.ui.unit.Dp, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit,
+) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
     val lift by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "wide")
     val context = LocalContext.current
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val tt = imdbOf(item._id)
-    val picture = tt?.let { "https://images.metahub.space/background/medium/$it/img" } ?: item.poster
-    val logo = tt?.let { "https://images.metahub.space/logo/medium/$it/img" }
     val widthPx = with(density) { (width.toPx() * fx.imageScale).toInt() }
     val request = remember(picture, widthPx, fx.crossfadeMs) {
         coil.request.ImageRequest.Builder(context).data(picture).size(widthPx, widthPx * 9 / 16)
@@ -307,21 +332,27 @@ internal fun WideCard(item: LibItem, width: androidx.compose.ui.unit.Dp, modifie
                 .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
                 .clickable(onClick = onClick),
         ) {
-            AsyncImage(model = request, contentDescription = item.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            AsyncImage(model = request, contentDescription = name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             if (!logoFailed) AsyncImage(
                 model = logo, contentDescription = null, contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
                 onError = { logoFailed = true },
                 modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 16.dp).fillMaxWidth(0.6f).height(width * 0.16f),
             )
-            if (item.progress > 0f) {
+            if (progress > 0f) {
                 Box(Modifier.align(Alignment.BottomStart).padding(horizontal = 14.dp, vertical = 8.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x66FFFFFF))) {
-                    Box(Modifier.fillMaxWidth(item.progress).fillMaxHeight().background(H.light))
+                    Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(H.light))
                 }
+            }
+            badge?.let {
+                Text(
+                    it, style = H.label.copy(color = H.onLight, fontSize = 13.sp_()),
+                    modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).background(H.light, RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
+                )
             }
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            listOfNotNull(item.name.takeIf { logoFailed }, episodeLabel(item)).joinToString("  ·  ").ifBlank { item.name },
+            listOfNotNull(name.takeIf { logoFailed }, label).joinToString("  ·  ").ifBlank { name },
             style = H.label.copy(color = if (focused) H.text else H.dim), maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
