@@ -1,0 +1,257 @@
+package app.harbor.tv
+
+import android.content.SharedPreferences
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+
+/*
+ * Trakt and Simkl on the TV: connected here with a code shown on screen (as the Mac's Settings
+ * do), and told what's playing (the Mac's scrobble-hook.ts). Each profile connects its own
+ * account; the tokens stay on this TV and never go in a log.
+ */
+
+enum class Tracker(val label: String, val site: String) {
+    Trakt("Trakt", "trakt.tv/activate"),
+    Simkl("Simkl", "simkl.com/pin"),
+}
+
+@Serializable
+data class TrackerSession(val access: String, val refresh: String? = null, val expiresAt: Long = 0, val username: String? = null)
+
+/** What's playing, as the trackers name it: a film, or an episode of a show, by IMDb or TMDB id. */
+data class ScrobbleTarget(val imdb: String?, val tmdb: Long?, val movie: Boolean, val season: Int? = null, val episode: Int? = null) {
+    companion object {
+        /** From a playback's ids: `tt123` or `tmdb:movie:5` for a film, `tt123:1:2` for an episode. */
+        fun of(type: String, id: String, videoId: String): ScrobbleTarget? {
+            val imdb = id.takeIf { it.startsWith("tt") }?.substringBefore(':') ?: videoId.takeIf { it.startsWith("tt") }?.substringBefore(':')
+            val tmdb = Regex("^tmdb:(?:movie|tv):(\\d+)").find(id)?.groupValues?.get(1)?.toLongOrNull()
+            if (imdb == null && tmdb == null) return null
+            if (type == "movie") return ScrobbleTarget(imdb, tmdb, movie = true)
+            val parts = videoId.split(':')
+            val season = parts.getOrNull(parts.size - 2)?.toIntOrNull() ?: return null
+            val episode = parts.lastOrNull()?.toIntOrNull() ?: return null
+            return ScrobbleTarget(imdb, tmdb, movie = false, season = season, episode = episode)
+        }
+    }
+}
+
+/** A code to type on another device, and how to keep asking whether it was. */
+class DeviceCode(val tracker: Tracker, val userCode: String, val url: String, val deviceCode: String, val intervalSec: Int, val expiresAt: Long)
+
+class Trackers(private val prefs: SharedPreferences, private val version: String) {
+    /** Bumped on every connect and disconnect, so Settings redraws. */
+    private var rev by mutableIntStateOf(0)
+
+    private fun key(profile: String, t: Tracker) = "tracker.${t.name.lowercase()}.$profile"
+
+    fun session(profile: String, t: Tracker): TrackerSession? {
+        rev
+        return prefs.getString(key(profile, t), null)?.let { runCatching { Parser.decodeFromString<TrackerSession>(it) }.getOrNull() }
+    }
+
+    private fun save(profile: String, t: Tracker, s: TrackerSession?) {
+        prefs.edit().apply { if (s == null) remove(key(profile, t)) else putString(key(profile, t), Parser.encodeToString(s)) }.apply()
+        rev++
+    }
+
+    fun disconnect(profile: String, t: Tracker) = save(profile, t, null)
+
+    /** The code to show, from the tracker. */
+    suspend fun deviceCode(t: Tracker): DeviceCode {
+        val now = System.currentTimeMillis()
+        return when (t) {
+            Tracker.Trakt -> {
+                val (code, body) = call("POST", "$TRAKT_API/oauth/device/code", buildJsonObject { put("client_id", TRAKT_CLIENT_ID) }, emptyMap())
+                check(code == 200) { "Trakt didn't give a code (HTTP $code)" }
+                val o = Parser.parseToJsonElement(body).jsonObject
+                DeviceCode(
+                    t, o.str("user_code")!!, o.str("verification_url")?.removePrefix("https://") ?: t.site, o.str("device_code")!!,
+                    o.num("interval")?.toInt() ?: 5, now + (o.num("expires_in") ?: 600) * 1000,
+                )
+            }
+            Tracker.Simkl -> {
+                val (code, body) = call("GET", simkl("/oauth/pin"), null, simklHeaders())
+                check(code == 200) { "Simkl didn't give a code (HTTP $code)" }
+                val o = Parser.parseToJsonElement(body).jsonObject
+                val user = o.str("user_code")!!
+                DeviceCode(t, user, t.site, user, o.num("interval")?.toInt() ?: 5, now + (o.num("expires_in") ?: 900) * 1000)
+            }
+        }
+    }
+
+    /**
+     * Asks until the code is typed in, runs out or is refused; on success the session is saved
+     * for the profile. Returns why not, or null when connected.
+     */
+    suspend fun await(profile: String, d: DeviceCode): String? {
+        var interval = d.intervalSec.coerceAtLeast(1)
+        while (System.currentTimeMillis() < d.expiresAt) {
+            delay(interval * 1000L)
+            val got = runCatching {
+                when (d.tracker) {
+                    Tracker.Trakt -> {
+                        val (code, body) = call("POST", "$HARBOR/api/trakt/device-token", buildJsonObject { put("code", d.deviceCode) }, emptyMap())
+                        when (code) {
+                            200 -> traktSession(body)
+                            429 -> { interval += 5; null }
+                            410 -> return "The code ran out. Try again."
+                            418 -> return "Trakt was told no."
+                            else -> null
+                        }
+                    }
+                    Tracker.Simkl -> {
+                        val (code, body) = call("GET", simkl("/oauth/pin/${d.deviceCode}"), null, simklHeaders())
+                        val o = if (code == 200) Parser.parseToJsonElement(body).jsonObject else null
+                        if (o?.str("result") == "OK") o.str("access_token")?.let { TrackerSession(it) } else null
+                    }
+                }
+            }.getOrNull() ?: continue
+            save(profile, d.tracker, got.copy(username = runCatching { username(d.tracker, got) }.getOrNull()))
+            return null
+        }
+        return "The code ran out. Try again."
+    }
+
+    private suspend fun username(t: Tracker, s: TrackerSession): String? = when (t) {
+        Tracker.Trakt -> call("GET", "$TRAKT_API/users/me", null, traktHeaders(s)).let { (code, body) ->
+            if (code == 200) Parser.parseToJsonElement(body).jsonObject.str("username") else null
+        }
+        Tracker.Simkl -> call("POST", simkl("/users/settings"), buildJsonObject { }, simklHeaders(s)).let { (code, body) ->
+            if (code == 200) Parser.parseToJsonElement(body).jsonObject["user"]?.jsonObject?.str("name") else null
+        }
+    }
+
+    /**
+     * Tells the tracker a playback started, paused or stopped at `progress` percent. Never
+     * throws: a tracker that's down must not touch playback.
+     */
+    suspend fun scrobble(profile: String, t: Tracker, action: String, target: ScrobbleTarget, progress: Double) {
+        var s = session(profile, t) ?: return
+        val p = progress.coerceIn(0.0, 100.0).let { Math.round(it * 100) / 100.0 }
+        val body = buildJsonObject {
+            put("progress", p)
+            val ids = buildJsonObject { target.imdb?.let { put("imdb", it) }; target.tmdb?.let { put("tmdb", it) } }
+            if (target.movie) putJsonObject("movie") { put("ids", ids) }
+            else {
+                putJsonObject("show") { put("ids", ids) }
+                putJsonObject("episode") { put("season", target.season); put("number", target.episode) }
+            }
+        }
+        runCatching {
+            when (t) {
+                Tracker.Trakt -> {
+                    if (s.refresh != null && s.expiresAt - System.currentTimeMillis() < TRAKT_REFRESH_MS) s = refreshTrakt(profile, s) ?: s
+                    var code = call("POST", "$TRAKT_API/scrobble/$action", body, traktHeaders(s)).first
+                    if (code == 401) refreshTrakt(profile, s)?.let { code = call("POST", "$TRAKT_API/scrobble/$action", body, traktHeaders(it)).first }
+                    log(t, action, code)
+                }
+                Tracker.Simkl -> log(t, action, call("POST", simkl("/scrobble/$action"), body, simklHeaders(s)).first)
+            }
+        }.onFailure { android.util.Log.w("HarborTV", "${t.label} $action failed: ${it.javaClass.simpleName}") }
+    }
+
+    private fun log(t: Tracker, action: String, code: Int) {
+        // 409 on a stop: already recorded, which is what was wanted.
+        if (code !in 200..299 && !(action == "stop" && code == 409)) android.util.Log.w("HarborTV", "${t.label} $action: HTTP $code")
+        else android.util.Log.i("HarborTV", "${t.label} $action recorded")
+    }
+
+    /** A new Trakt token for the old; a refused one disconnects (it can't come back by itself). */
+    private suspend fun refreshTrakt(profile: String, s: TrackerSession): TrackerSession? {
+        val refresh = s.refresh ?: return null
+        val (code, body) = call("POST", "$HARBOR/api/trakt/token", buildJsonObject { put("refresh_token", refresh); put("grant_type", "refresh_token") }, emptyMap())
+        if (code == 400 || code == 401) { save(profile, Tracker.Trakt, null); return null }
+        if (code != 200) return null
+        return traktSession(body).copy(username = s.username).also { save(profile, Tracker.Trakt, it) }
+    }
+
+    private fun traktSession(body: String): TrackerSession {
+        val o = Parser.parseToJsonElement(body).jsonObject
+        val created = o.num("created_at") ?: (System.currentTimeMillis() / 1000)
+        return TrackerSession(o.str("access_token")!!, o.str("refresh_token"), (created + (o.num("expires_in") ?: 0)) * 1000)
+    }
+
+    private fun traktHeaders(s: TrackerSession) = mapOf(
+        "trakt-api-version" to "2", "trakt-api-key" to TRAKT_CLIENT_ID, "Authorization" to "Bearer ${s.access}",
+    )
+
+    private fun simklHeaders(s: TrackerSession? = null) = buildMap {
+        put("simkl-api-key", SIMKL_CLIENT_ID)
+        put("User-Agent", "Harbor/$version (+$HARBOR)")
+        s?.let { put("Authorization", "Bearer ${it.access}") }
+    }
+
+    private fun simkl(path: String) = "$SIMKL_API$path?client_id=$SIMKL_CLIENT_ID&app-name=harbor&app-version=$version"
+
+    /** The status and body of a request; a JSON body when `json` is given. */
+    private suspend fun call(method: String, url: String, json: JsonObject?, headers: Map<String, String>): Pair<Int, String> = withContext(Dispatchers.IO) {
+        val b = Request.Builder().url(url)
+        headers.forEach { (k, v) -> b.header(k, v) }
+        if (json != null) b.method(method, json.toString().toRequestBody("application/json".toMediaType())) else b.method(method, null)
+        Net.client.newCall(b.build()).execute().use { it.code to (it.body?.string() ?: "") }
+    }
+
+    private fun JsonObject.str(k: String) = this[k]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
+    private fun JsonObject.num(k: String) = this[k]?.jsonPrimitive?.longOrNull
+
+    companion object {
+        private const val TRAKT_API = "https://api.trakt.tv"
+        private const val TRAKT_CLIENT_ID = "wL17DxIVWSRSKgCXLJGnRvwT2c8vUcqUtxSo5u4Mt7Q"
+        private const val HARBOR = "https://harborcommunity.site"
+        private const val SIMKL_API = "https://api.simkl.com"
+        private const val SIMKL_CLIENT_ID = "9609ef0a6051b6fdcf3290fd962fd65e0f8e969c942555410cffd37afca91997"
+        /** Refreshed when it has less than this left (the Mac's REFRESH_THRESHOLD_SEC). */
+        private const val TRAKT_REFRESH_MS = 14L * 24 * 3600 * 1000
+    }
+}
+
+/**
+ * One playback's scrobbles (scrobble-hook.ts): start when it plays, pause when it stops, and at
+ * the end a stop (watched) from 90% on, else a pause that other devices can resume from. Clips
+ * under 150 s aren't sent.
+ */
+class Scrobbler(private val send: (action: String, progress: Double) -> Unit) {
+    private var last: String? = null
+
+    private fun pct(pos: Long, dur: Long) = pos * 100.0 / dur
+
+    fun playing(pos: Long, dur: Long) {
+        if (dur < STUB_MS || last == "start") return
+        last = "start"; send("start", pct(pos, dur))
+    }
+
+    fun paused(pos: Long, dur: Long) {
+        if (dur < STUB_MS || last != "start") return
+        last = "pause"; send("pause", pct(pos, dur))
+    }
+
+    /** The end of this playback: the video ended, or the player was left. */
+    fun finished(pos: Long, dur: Long) {
+        if (dur < STUB_MS || last == null || last == "stop") return
+        val p = pct(pos, dur)
+        if (p >= WATCHED_PCT) { last = "stop"; send("stop", 100.0) }
+        else if (last == "start") { last = "pause"; send("pause", p) }
+    }
+
+    companion object {
+        private const val STUB_MS = 150_000L
+        const val WATCHED_PCT = 90.0
+    }
+}

@@ -427,11 +427,17 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) {
         model.active?.let { p ->
             SettingRow("Profile", p.name, "Switch profile", Modifier.focusRequester(first)) { model.switchProfile() }
         }
+        // Signing out or disconnecting asks for a second press: one stray press on a remote
+        // shouldn't undo a sign-in only a phone or computer can redo.
+        var armed by remember { mutableStateOf<String?>(null) }
+        LaunchedEffect(armed) { if (armed != null) { kotlinx.coroutines.delay(4_000); armed = null } }
+        fun confirm(id: String, label: String) = if (armed == id) "Press again to ${label.replaceFirstChar { it.lowercase() }}" else label
+        fun twice(id: String, act: () -> Unit) { if (armed == id) { armed = null; act() } else armed = id }
         val harborFirst = if (model.active == null) Modifier.focusRequester(first) else Modifier
-        if (model.harbor.signedIn) SettingRow("Harbor account", "Profiles, library and progress sync with your Mac", "Sign out of Harbor", harborFirst) { model.signOutHarbor() }
+        if (model.harbor.signedIn) SettingRow("Harbor account", "Profiles, library and progress sync with your Mac", confirm("harbor", "Sign out of Harbor"), harborFirst) { twice("harbor") { model.signOutHarbor() } }
         // A TV signed in to Stremio alone otherwise has no way back to its Harbor profiles.
         else SettingRow("Harbor account", "Bring your profiles, library and progress from your Mac", "Sign in", harborFirst) { model.push(Screen.HarborLogin) }
-        if (!model.vaultLogin) SettingRow("Stremio", "Signed in on this TV", "Sign out", Modifier) { model.signOut() }
+        if (!model.vaultLogin) SettingRow("Stremio", "Signed in on this TV", confirm("stremio", "Sign out"), Modifier) { twice("stremio") { model.signOut() } }
         val context = androidx.compose.ui.platform.LocalContext.current
         val macAuto = model.macAutoPlay()
         val following = model.tvSettings.autoPlay(model.active?.syncId ?: "device") == null
@@ -439,6 +445,11 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) {
             "Next episode", "Starts by itself when an episode ends" + if (following && macAuto != null) ", as on your Mac" else "",
             if (model.autoPlayNext()) "On" else "Off", Modifier,
         ) { model.setAutoPlayNext(!model.autoPlayNext()) }
+        Tracker.entries.forEach { t ->
+            val s = model.trackerSession(t)
+            if (s == null) SettingRow(t.label, "Mark what you watch on ${t.label} as you watch it", "Connect", Modifier) { model.connect(t) }
+            else SettingRow(t.label, "Connected" + (s.username?.let { " as $it" } ?: ""), confirm(t.name, "Disconnect"), Modifier) { twice(t.name) { model.disconnect(t) } }
+        }
         SettingRow("Subtitle size", "For every video on this TV", model.tvSettings.subSize.label, Modifier) { model.tvSettings.nextSubSize() }
         val chosen = Device.chosen
         SettingRow(
