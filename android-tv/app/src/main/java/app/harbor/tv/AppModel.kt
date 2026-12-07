@@ -30,6 +30,8 @@ sealed interface Screen {
     data class Play(
         val url: String, val title: String, val type: String, val id: String, val name: String, val poster: String?, val videoId: String,
         val addon: String? = null, val bingeGroup: String? = null,
+        /** Where to start, when it isn't the saved progress: another source of the same video keeps the place. */
+        val startMs: Long? = null,
     ) : Screen
 }
 
@@ -572,9 +574,23 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 ?: playable.firstOrNull { it.addon == from.addon }
                 ?: playable.firstOrNull()
             if (pick == null) { episodeFailed = v.id; return@launch }
-            stack[stack.lastIndex] = from.copy(url = pick.url!!, videoId = v.id, addon = pick.addon, bingeGroup = pick.bingeGroup)
+            stack[stack.lastIndex] = from.copy(url = pick.url!!, videoId = v.id, addon = pick.addon, bingeGroup = pick.bingeGroup, startMs = null)
         }
     }
+
+    /** The audio and subtitles chosen in the player, carried to the next source and episode. */
+    val trackPrefs = TrackPrefs()
+
+    /** Plays another source of what is playing, from where it is (the player's Source list). */
+    fun switchSource(from: Screen.Play, s: Stream, atMs: Long) {
+        val url = s.url ?: return
+        if (stack.lastOrNull() != from || url == from.url) return
+        stack[stack.lastIndex] = from.copy(url = url, addon = s.addon, bingeGroup = s.bingeGroup, startMs = atMs)
+    }
+
+    /** Subtitles the installed addons offer for a title or an episode. */
+    suspend fun subtitlesFor(type: String, videoId: String): List<AddonSubtitle> =
+        runCatching { Stremio.subtitles(addons, type, videoId) }.getOrDefault(emptyList())
 
     /** Called when playback pauses or the player closes; it never stalls playback, and a save the network drops is tried again. */
     fun saveProgress(p: Screen.Play, offsetMs: Long, durationMs: Long) {

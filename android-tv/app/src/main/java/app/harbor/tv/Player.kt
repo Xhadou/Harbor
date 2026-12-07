@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay10
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -84,6 +85,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
@@ -122,6 +124,8 @@ private const val STEP_MS = 10_000L
 private const val STUB_MAX_MS = 150_000L
 
 private val PlayerEdge = 56.dp
+/** Where subtitles sit with the chrome away: Media3's own default. */
+private const val SUB_FLOOR = androidx.media3.ui.SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION
 
 /** What the player is doing, read from ExoPlayer. The position is polled; the rest is pushed. */
 private class Clock {
@@ -171,9 +175,12 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     val fx = LocalFx.current
     val scope = rememberCoroutineScope()
     val startMs = remember {
+        p.startMs?.let { return@remember it }
         val st = model.libraryItem(p.id)?.state
         if (st != null && st.video_id == p.videoId && st.timeOffset > 0) st.timeOffset else 0L
     }
+    // Another source of the same video keeps the addon subtitle in use, in its first prepare.
+    val seeded = remember { model.trackPrefs.textSub?.takeIf { model.trackPrefs.textVideo == p.videoId } }
     val player = remember {
         val http = OkHttpDataSource.Factory(Net.client)
         val load = DefaultLoadControl.Builder()
@@ -184,13 +191,26 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http)))
             .setLoadControl(load)
             .build().apply {
-                setMediaItem(MediaItem.fromUri(p.url), startMs)
+                val item = MediaItem.Builder().setUri(p.url)
+                    .setSubtitleConfigurations(listOfNotNull(seeded?.let(TrackPicker::config))).build()
+                setMediaItem(item, startMs)
                 prepare()
                 playWhenReady = true
             }
     }
     val clock = remember { Clock() }
     val scrub = remember { Scrub(scope, player) }
+    val picker = remember { TrackPicker(player, model.trackPrefs, p.videoId).also { pk -> seeded?.let(pk::seed) } }
+    var panelOpen by remember { mutableStateOf(false) }
+    val panelFocus = remember { FocusRequester() }
+    // The addons' subtitles, and any the stream came with, looked up once as playback starts.
+    var addonSubs by remember { mutableStateOf<List<AddonSubtitle>?>(null) }
+    LaunchedEffect(Unit) {
+        val carried = model.streams?.firstOrNull { it.url == p.url }?.subtitles.orEmpty()
+        addonSubs = (carried + model.subtitlesFor(p.type, p.videoId)).distinctBy { it.url }
+    }
+    // The audio and subtitles chosen for the last source or episode, put on this one.
+    LaunchedEffect(picker.tracks, addonSubs) { picker.carry(addonSubs) }
 
     // The series' episodes in order, and where this one sits among them.
     val episodes = remember(model.meta) {
@@ -229,6 +249,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                     if (next != null && !keptWatching && player.duration >= STUB_MAX_MS) playNext() else wake()
                 }
             }
+            override fun onTracksChanged(tracks: Tracks) { picker.onTracks(tracks) }
             override fun onPlayerError(error: PlaybackException) {
                 android.util.Log.w("HarborTV", "playback failed: ${error.errorCodeName}")
                 clock.failed = true
@@ -260,7 +281,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             delay(200)
             val idle = System.currentTimeMillis() - lastKey[0]
             when (phase) {
-                Phase.Up -> if (clock.playing && scrub.pending == null && idle > IDLE_UP_MS) phase = Phase.Down
+                Phase.Up -> if (clock.playing && scrub.pending == null && !panelOpen && idle > IDLE_UP_MS) phase = Phase.Down
                 Phase.Peek -> if (scrub.pending == null && idle > PEEK_MS) phase = Phase.Down
                 Phase.Down -> {}
             }
@@ -280,7 +301,15 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             next != null && !keptWatching && !clock.ended && d >= STUB_MAX_MS && left in 500L..lead
         }
     }
-    LaunchedEffect(upNext) { if (upNext) runCatching { keepFocus.requestFocus() } }
+    LaunchedEffect(upNext) { if (upNext && !panelOpen) runCatching { keepFocus.requestFocus() } }
+    // Closing the panel puts focus back on its button.
+    val panelWasOpen = remember { booleanArrayOf(false) }
+    LaunchedEffect(panelOpen) {
+        if (panelOpen) panelWasOpen[0] = true
+        else if (panelWasOpen[0]) { panelWasOpen[0] = false; wake(); runCatching { panelFocus.requestFocus() } }
+    }
+    // The Source list: what the title page found for this video, or found now.
+    LaunchedEffect(panelOpen) { if (panelOpen && model.streamsFor != p.videoId) model.loadStreams(p.type, p.videoId) }
 
     // Back: Up Next first (keep watching), then the chrome, then out of the player (the app's handler).
     // Taken as a key, not with a BackHandler: Compose turns an unconsumed Back into a focus Exit, which
@@ -288,6 +317,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     // press handled here is swallowed too, or it would reach the app's handler and close the player.
     val backTaken = remember { booleanArrayOf(false) }
     fun back(): Boolean = when {
+        panelOpen -> { panelOpen = false; true }
         upNext -> { keptWatching = true; runCatching { rootFocus.requestFocus() }; true }
         phase != Phase.Down -> { scrub.flush(); phase = Phase.Down; true }
         else -> false
@@ -305,6 +335,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     }
 
     var rootHeight by remember { mutableStateOf(0f) }
+    var playerView by remember { mutableStateOf<PlayerView?>(null) }
     Box(
         Modifier.fillMaxSize().background(Color.Black)
             .onSizeChanged { rootHeight = it.height.toFloat() }
@@ -337,7 +368,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         AndroidView(
             modifier = Modifier.fillMaxSize().focusProperties { canFocus = false },
             factory = { ctx ->
-                PlayerView(ctx).apply {
+                PlayerView(ctx).also { playerView = it }.apply {
                     this.player = player
                     useController = false
                     isFocusable = false
@@ -356,6 +387,12 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             label = "chrome",
         )
         var chromeHeight by remember { mutableStateOf(0) }
+        // Subtitles rise above the chrome while it shows, and settle back as it goes (the band's
+        // empty top, where the gradient starts, doesn't count).
+        val band = with(LocalDensity.current) { 96.dp.toPx() }
+        val lifted = if (shown && rootHeight > 0f) ((chromeHeight - band) / rootHeight).coerceIn(SUB_FLOOR, 0.6f) else SUB_FLOOR
+        val subLift by animateFloatAsState(lifted, tween(if (shown) fx.fadeInMs + 120 else fx.fadeOutMs + 160), label = "subLift")
+        LaunchedEffect(subLift) { playerView?.subtitleView?.setBottomPaddingFraction(subLift) }
         if (shown || alpha > 0f) {
             Chrome(
                 model, p, current, clock, scrub, up = phase == Phase.Up,
@@ -364,6 +401,8 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                 onToggle = { toggle(); wake() },
                 onPrev = { prev?.let { model.playEpisode(p, it) } },
                 onNext = ::playNext,
+                panelFocus = panelFocus,
+                onPanel = { panelOpen = true },
                 modifier = Modifier.align(Alignment.BottomStart)
                     .onSizeChanged { chromeHeight = it.height }
                     .graphicsLayer { this.alpha = alpha; compositingStrategy = CompositingStrategy.ModulateAlpha },
@@ -384,6 +423,14 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = PlayerEdge, bottom = 40.dp)
                 .onSizeChanged { cardHeight = it.height }
                 .graphicsLayer { translationY = -lift },
+        )
+
+        PlayerPanel(
+            visible = panelOpen, picker = picker, addonSubs = addonSubs,
+            streams = model.streams.takeIf { model.streamsFor == p.videoId },
+            playing = p,
+            onSource = { s -> model.switchSource(p, s, player.currentPosition) },
+            onClose = { panelOpen = false },
         )
 
         Notice(
@@ -408,8 +455,8 @@ private val Selects = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 @Composable
 private fun Chrome(
     model: AppModel, p: Screen.Play, current: Video?, clock: Clock, scrub: Scrub, up: Boolean,
-    prev: Video?, next: Video?, playFocus: FocusRequester,
-    onToggle: () -> Unit, onPrev: () -> Unit, onNext: () -> Unit, modifier: Modifier,
+    prev: Video?, next: Video?, playFocus: FocusRequester, panelFocus: FocusRequester,
+    onToggle: () -> Unit, onPrev: () -> Unit, onNext: () -> Unit, onPanel: () -> Unit, modifier: Modifier,
 ) {
     val fx = LocalFx.current
     Box(modifier.fillMaxWidth()) {
@@ -432,6 +479,7 @@ private fun Chrome(
                     Round(if (clock.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (clock.playing) "Pause" else "Play", primary = true, modifier = Modifier.focusRequester(playFocus), onClick = onToggle)
                     Round(Icons.Filled.Forward10, "Forward 10 seconds") { scrub.nudge(true) }
                     if (series) Round(Icons.Filled.SkipNext, "Next episode", enabled = next != null, onClick = onNext)
+                    Round(Icons.Filled.Subtitles, "Subtitles, audio and source", modifier = Modifier.focusRequester(panelFocus), onClick = onPanel)
                 }
             }
         }

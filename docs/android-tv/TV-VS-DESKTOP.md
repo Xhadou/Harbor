@@ -184,7 +184,16 @@ Follows the Mac's player (`views/player.tsx`, `components/player/`), shaped for 
 - Back: Up Next first (keep watching), then the chrome, then out to the title page.
 - Lite, X-Men: 6 ms median, 18 ms at the 90th percentile and 30 ms at the 99th, while waking,
   scrubbing and hiding the chrome. Nothing is drawn while the chrome is hidden.
-- Not built yet: subtitles, audio and sources panels in the player (the Mac's rail).
+- Subtitles, audio and source (the Mac's player menus): one panel slides in from the right, opened
+  by the button after Next. Tabs select on focus. Subtitles lists Off, then languages (the TV's own
+  and English first), each with its variants: tracks in the file and the subtitle addons' files.
+  Audio names language, codec and channels. Source lists the title's streams with the one playing
+  ticked; switching keeps the position. A choice closes the panel; Back closes it too.
+- Picks carry for the session: a new source or the next episode takes the same subtitle file, else
+  one in the same language, and the same audio language. An addon subtitle is added by
+  re-preparing the video at the same spot (Media3 can't add one to a playing item). No subtitle
+  delay: Media3 has no setting for it.
+- Subtitles rise above the chrome while it shows, so the buttons never cover them.
 
 ## Owner's decisions (2026-12-06)
 
