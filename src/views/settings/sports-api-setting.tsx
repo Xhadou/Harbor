@@ -69,6 +69,8 @@ export function SportsApiSetting() {
           setSaveFailed(false);
         }}
         onSave={() => save(draft)}
+        field="harbor.sports.api-sports.v1"
+        reread={readSportsApiKey}
         saved={saved}
         headerExtra={
           draft.trim() ? (

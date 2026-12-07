@@ -1498,6 +1498,12 @@ const coverage: Record<string, string> = {
   "Increase the subtitle text size.": "सबटाइटल टेक्स्ट का आकार बढ़ाएं।",
   "Audio: {name}": "ऑडियो: {name}",
   "Subtitle size: {size}": "सबटाइटल आकार: {size}",
+  "Use {name}'s": "{name} का उपयोग करें",
+  "Use my own": "मेरा अपना उपयोग करें",
+  "Using {name}'s key.": "{name} की कुंजी उपयोग हो रही है।",
+  "{name} hasn't added this key yet.": "{name} ने अभी तक यह कुंजी नहीं जोड़ी है।",
+  "Using {name}'s connection.": "{name} का कनेक्शन उपयोग हो रहा है।",
+  "{name} hasn't connected this yet.": "{name} ने अभी तक इसे कनेक्ट नहीं किया है।",
 };
 
 export default coverage;

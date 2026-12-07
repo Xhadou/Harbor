@@ -88,6 +88,7 @@ export function AiSearchSection() {
         {tab === "openrouter" ? (
           <>
             <KeyField
+              field="aiSearchKey"
               label={t("AI Search · natural-language search")}
               placeholder={t("OpenRouter API key (sk-or-...)")}
               iconSrc={openrouterLogo}
@@ -121,6 +122,7 @@ export function AiSearchSection() {
         ) : (
           <>
             <KeyField
+              field="aiGroqKey"
               label={t("AI Search · Groq LPU inference")}
               placeholder={t("Groq API key (gsk-...)")}
               iconSrc={groqLogo}
@@ -245,6 +247,7 @@ export function AiSearchSection() {
         </SettingRow>
         {keenable ? (
           <KeyField
+            field="keenableKey"
             label={t("Keenable API key (optional)")}
             placeholder={t("API key")}
             iconSrc={keenableLogo}
@@ -262,6 +265,7 @@ export function AiSearchSection() {
           />
         ) : (
           <KeyField
+            field="jinaKey"
             label={t("Jina API key (optional)")}
             placeholder={t("jina_...")}
             iconSrc={jinaLogo}

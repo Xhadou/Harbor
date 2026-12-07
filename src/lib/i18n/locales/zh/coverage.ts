@@ -881,6 +881,12 @@ const coverage: Record<string, string> = {
   "Increase the subtitle text size.": "增大字幕文字大小。",
   "Audio: {name}": "音频：{name}",
   "Subtitle size: {size}": "字幕大小：{size}",
+  "Use {name}'s": "使用 {name} 的",
+  "Use my own": "使用我自己的",
+  "Using {name}'s key.": "正在使用 {name} 的密钥。",
+  "{name} hasn't added this key yet.": "{name} 尚未添加此密钥。",
+  "Using {name}'s connection.": "正在使用 {name} 的连接。",
+  "{name} hasn't connected this yet.": "{name} 尚未连接此项。",
 };
 
 export default coverage;

@@ -1313,6 +1313,12 @@ const coverage: Record<string, string> = {
   "Increase the subtitle text size.": "Aumenta la dimensione del testo dei sottotitoli.",
   "Audio: {name}": "Audio: {name}",
   "Subtitle size: {size}": "Dimensione sottotitoli: {size}",
+  "Use {name}'s": "Usa quello di {name}",
+  "Use my own": "Usa il mio",
+  "Using {name}'s key.": "Viene usata la chiave di {name}.",
+  "{name} hasn't added this key yet.": "{name} non ha ancora aggiunto questa chiave.",
+  "Using {name}'s connection.": "Viene usata la connessione di {name}.",
+  "{name} hasn't connected this yet.": "{name} non ha ancora collegato questo servizio.",
 };
 
 export default coverage;

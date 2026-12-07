@@ -1,4 +1,5 @@
-import { readSharedSecret, subscribeSecretsReady, writeSharedSecret } from "@/lib/secret-store";
+import { readProfileSecret, writeProfileSecret } from "@/lib/profile-sync/account-signins";
+import { subscribeSecretsReady } from "@/lib/secret-store";
 import { clearPendingWatches } from "./pending-sync";
 import type { SimklSession } from "./types";
 
@@ -10,7 +11,7 @@ let loaded = false;
 
 function read(): SimklSession | null {
   try {
-    const raw = readSharedSecret(BASE_KEY);
+    const raw = readProfileSecret(BASE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as SimklSession;
     if (typeof parsed?.accessToken !== "string") return null;
@@ -22,7 +23,7 @@ function read(): SimklSession | null {
 
 function write(session: SimklSession | null): void {
   try {
-    writeSharedSecret(BASE_KEY, session ? JSON.stringify(session) : null);
+    writeProfileSecret(BASE_KEY, session ? JSON.stringify(session) : null);
   } catch {
     return;
   }

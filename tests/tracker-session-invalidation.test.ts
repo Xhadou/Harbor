@@ -20,10 +20,12 @@ function fixture() {
       activeProfileId: () => "p1",
       activeProfileIsPrimary: () => true,
     },
-    "@/lib/secret-store": {
-      readSharedSecret: (base) => secrets.get(base) ?? secrets.get(`${base}.p1`) ?? null,
-      writeSharedSecret: (base, value) =>
+    "@/lib/profile-sync/account-signins": {
+      readProfileSecret: (base) => secrets.get(base) ?? secrets.get(`${base}.p1`) ?? null,
+      writeProfileSecret: (base, value) =>
         value == null ? secrets.delete(base) : secrets.set(base, value),
+    },
+    "@/lib/secret-store": {
       subscribeSecretsReady: (fn) => {
         readyListeners.add(fn);
         return () => readyListeners.delete(fn);

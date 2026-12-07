@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { profileSecretKey } from "@/lib/profile-sync/account-signins";
 import { subscribeSecretsReady } from "@/lib/secret-store";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
 
@@ -125,8 +126,15 @@ export function adoptLegacyPlaylists(legacy: StoredPlaylist[]): boolean {
 export function readPlaylists(): StoredPlaylist[] {
   ensureMigrated();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw == null) return [];
+    const raw = localStorage.getItem(profileSecretKey(STORAGE_KEY));
+    if (raw == null) {
+      // Another profile's lists, read before a switch, are not this one's.
+      if (cacheJson !== "[]") {
+        cache = [];
+        cacheJson = "[]";
+      }
+      return [];
+    }
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
     const lists = parsed as StoredPlaylist[];
@@ -162,7 +170,7 @@ export function writePlaylists(playlists: StoredPlaylist[]): boolean {
   cacheJson = JSON.stringify(playlists);
   let persisted = false;
   try {
-    persisted = setItemWithRecovery(STORAGE_KEY, cacheJson);
+    persisted = setItemWithRecovery(profileSecretKey(STORAGE_KEY), cacheJson);
   } catch (e) {
     console.warn("[playlists] storage write failed", e);
   }

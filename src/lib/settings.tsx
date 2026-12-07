@@ -40,6 +40,14 @@ import { configureLayoutStore } from "./layout-sync/store";
 import { SYNCED_SETTINGS_FIELDS } from "./layout-sync/sections";
 import { isPlainSyncedSetting, isSealedSetting } from "./layout-sync/settings-fields";
 import { scheduleVaultRefresh } from "./layout-sync/vault-section";
+import { subscribeSources } from "./profile-sync/account-signins";
+import {
+  isOwnKeysEntry,
+  mirrorResolvedKeys,
+  resolveKeys,
+  routeKeyPatch,
+} from "./profile-sync/profile-keys";
+import { SECRETS_READY, subscribeSecretChanges } from "./secret-store";
 import { startTrayMenuBridge, type TrayMenuBridge } from "./tray-menu-bridge";
 
 export type {
@@ -98,6 +106,30 @@ export function SettingsProvider({
     return s;
   });
   const [settingsReady, setSettingsReady] = useState(false);
+  // Bumped when a key the active profile reads changes outside its settings: its own keys,
+  // the primary's, or where it takes them from (profile-keys.ts).
+  const [keysRev, setKeysRev] = useState(0);
+  const resolved = useMemo(
+    () => resolveKeys(settings, sourceRef.current.profileId),
+    [settings, keysRev],
+  );
+  useEffect(() => {
+    const bump = () => setKeysRev((r) => r + 1);
+    const stopSecrets = subscribeSecretChanges((key) => {
+      if (
+        isOwnKeysEntry(key) ||
+        (key.startsWith("harbor.settings-secrets.v1.") && !key.endsWith(".mirror"))
+      )
+        bump();
+    });
+    const stopSources = subscribeSources(bump);
+    window.addEventListener(SECRETS_READY, bump);
+    return () => {
+      stopSecrets();
+      stopSources();
+      window.removeEventListener(SECRETS_READY, bump);
+    };
+  }, []);
   const settingsReadyRef = useRef(settingsReady);
   useEffect(() => {
     settingsReadyRef.current = settingsReady;
@@ -207,6 +239,7 @@ export function SettingsProvider({
         sourceRef.current.profileId,
         sourceRef.current.linked,
       );
+      mirrorResolvedKeys(resolved, sourceRef.current.profileId);
       void writeSettingsFile(json);
     } catch (e) {
       if (e instanceof DOMException && (e.name === "QuotaExceededError" || e.code === 22)) {
@@ -216,7 +249,7 @@ export function SettingsProvider({
         }
       }
     }
-  }, [settings, settingsReady]);
+  }, [settings, resolved, settingsReady]);
 
   // Apply the saved frame rate once per launch on Linux, so a vpy written by an
   // older choice matches the setting. Never launches SVP; failures stay silent.
@@ -311,8 +344,8 @@ export function SettingsProvider({
   }, [settings.posterBaseUrl]);
 
   useEffect(() => {
-    setMdblistBatchKey(settings.mdblistKey);
-  }, [settings.mdblistKey]);
+    setMdblistBatchKey(resolved.mdblistKey);
+  }, [resolved.mdblistKey]);
 
   useEffect(() => {
     if (typeof document === "undefined" || !("fonts" in document)) return;
@@ -565,7 +598,10 @@ export function SettingsProvider({
   }, []);
 
   const update = useCallback((patch: Partial<Settings>) => {
-    setSettings((s) => ({ ...s, ...patch }));
+    // A profile other than the primary keeps its own keys apart from the (often shared) settings.
+    const rest = routeKeyPatch(patch, sourceRef.current.profileId);
+    if (rest !== patch) setKeysRev((r) => r + 1);
+    setSettings((s) => ({ ...s, ...rest }));
     // The write-side trigger for account sync. Without it a layout change is persisted
     // locally and never queued, so the section only ever travels device-to-server by
     // accident. Marking on the patch rather than diffing the whole blob keeps this off
@@ -681,7 +717,7 @@ export function SettingsProvider({
 
   const value = useMemo(
     () => ({
-      settings,
+      settings: resolved,
       torrentEnginePolicyPending,
       torrentEnginePolicyError,
       update,
@@ -690,7 +726,7 @@ export function SettingsProvider({
       setSettingsLinked,
     }),
     [
-      settings,
+      resolved,
       torrentEnginePolicyPending,
       torrentEnginePolicyError,
       update,
