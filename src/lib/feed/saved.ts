@@ -1,10 +1,16 @@
-const KEY = "harbor.feed.saved";
+import { tasteKey } from "@/lib/discover/taste-scope";
+
+/** Saved titles are each profile's own; the device-wide key held everyone's before that. */
+const KEY_PREFIX = "harbor.feed.saved.";
+const DEVICE_KEY = "harbor.feed.saved";
+
+const key = () => tasteKey(KEY_PREFIX, [DEVICE_KEY]);
 
 type Entry = { id: string; savedAt: number };
 
 function read(): Entry[] {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(key());
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
@@ -15,7 +21,7 @@ function read(): Entry[] {
 
 function write(list: Entry[]) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(list));
+    localStorage.setItem(key(), JSON.stringify(list));
   } catch {
     /* ignore */
   }

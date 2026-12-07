@@ -60,3 +60,17 @@ export function onTasteProfileChange(fn: (previous: string) => void): void {
   };
   for (const event of scopeEvents) window.addEventListener(event, check);
 }
+
+const migratedPrefixes = new Set<string>();
+
+/**
+ * The active profile's key in a store kept per profile (`prefix` + profile id). The first
+ * call for a prefix moves the device-wide value to the primary first.
+ */
+export function tasteKey(prefix: string, legacyKeys: string[]): string {
+  if (!migratedPrefixes.has(prefix)) {
+    migratedPrefixes.add(prefix);
+    migrateDeviceTaste(legacyKeys, prefix);
+  }
+  return prefix + tasteProfileId();
+}
