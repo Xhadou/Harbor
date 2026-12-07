@@ -242,7 +242,17 @@ private fun TitleHero(d: Screen.Detail, meta: Meta?, paused: Boolean, below: @Co
                 onSuccess = { drawn = true },
             )
         }
-        if (meta != null) key(meta.id) { TrailerLayer(meta, waitMs = 1_500, paused = paused) }
+        var trailerOn by remember { mutableStateOf(false) }
+        if (meta != null) key(meta.id) { TrailerLayer(meta, waitMs = 1_500, paused = paused) { trailerOn = it } }
+        // A trailer's burnt-in captions sit in its lowest third, right behind the pills and buttons,
+        // and read through the backdrop's shade. While one plays, its foot fades fully into the page;
+        // the shade comes and goes with the trailer, so the backdrop keeps the Mac's look.
+        val captionShade by animateFloatAsState(if (trailerOn) 1f else 0f, tween(fx.crossfadeMs * 2), label = "captionShade")
+        if (captionShade > 0f) Box(
+            Modifier.fillMaxSize()
+                .graphicsLayer { alpha = captionShade; compositingStrategy = CompositingStrategy.ModulateAlpha }
+                .background(Brush.verticalGradient(0.48f to Color.Transparent, 0.64f to H.bg.copy(alpha = 0.85f), 0.72f to H.bg)),
+        )
         if (fx.backdropGradients) {
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent, 0.55f to H.bg.copy(alpha = 0.55f), 1f to H.bg)))
             Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to H.bg.copy(alpha = 0.85f), 0.5f to H.bg.copy(alpha = 0.35f), 1f to Color.Transparent)))
@@ -614,7 +624,8 @@ private fun SourcesPanel(model: AppModel, d: Screen.Detail, visible: Boolean) {
             exit = slideOutHorizontally(tween(fx.fadeOutMs + 120)) { it },
         ) {
             Column(
-                Modifier.fillMaxHeight().fillMaxWidth(0.46f).background(Color(0xF7101214))
+                // Opaque: at 97% the page's words read faintly through the list.
+                Modifier.fillMaxHeight().fillMaxWidth(0.46f).background(Color(0xFF101214))
                     .focusGroup()
                     // Held only while open: on its way out, focus goes back to what opened it.
                     .focusProperties { exit = { if (open.value) FocusRequester.Cancel else FocusRequester.Default } }
