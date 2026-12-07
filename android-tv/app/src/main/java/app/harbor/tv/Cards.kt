@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,12 +63,13 @@ internal val CardGap = 20.dp
 @Composable
 internal fun Modifier.cardLift(focused: Boolean): Modifier {
     val fx = LocalFx.current
+    val squish = pressSquish(focused)
     val lift by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "cardLift")
     val density = LocalDensity.current
     val elevation = with(density) { 22.dp.toPx() }
     return this
         .graphicsLayer {
-            scaleX = lift; scaleY = lift
+            scaleX = lift * squish.value; scaleY = lift * squish.value
             if (fx.shadows) {
                 // Grows with the lift, so the card rises rather than a shadow switching on.
                 shadowElevation = elevation * ((lift - 1f) / (fx.lift - 1f)).coerceIn(0f, 1f)
@@ -76,6 +80,33 @@ internal fun Modifier.cardLift(focused: Boolean): Modifier {
             }
         }
         .then(if (!fx.shadows && focused) Modifier.border(2.dp, H.light.copy(alpha = 0.92f), CardShape) else Modifier)
+        .then(squish.keys)
+}
+
+/** A press felt in the hand: the scale while OK is held, and the key listener that drives it. */
+internal class Squish(val value: Float, val keys: Modifier)
+
+/**
+ * The focused thing dips a little while OK is held and springs back as it is let go, as a
+ * tvOS card gives under a click. It only watches the key, never takes it: the click, and a hold
+ * that opens a menu, go on exactly as before. Put `keys` before the clickable in the chain.
+ */
+@Composable
+internal fun pressSquish(focused: Boolean): Squish {
+    var pressed by remember { mutableStateOf(false) }
+    // A hold that opens a menu takes the focus before the key comes up: let go of the dip then.
+    androidx.compose.runtime.LaunchedEffect(focused) { if (!focused) pressed = false }
+    val v by animateFloatAsState(
+        if (pressed) 0.95f else 1f,
+        if (pressed) tween(90) else androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 700f),
+        label = "squish",
+    )
+    val keys = Modifier.onPreviewKeyEvent { e ->
+        val select = e.key == androidx.compose.ui.input.key.Key.DirectionCenter || e.key == androidx.compose.ui.input.key.Key.Enter || e.key == androidx.compose.ui.input.key.Key.NumPadEnter
+        if (select) pressed = e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown
+        false
+    }
+    return Squish(v, keys)
 }
 
 /**
