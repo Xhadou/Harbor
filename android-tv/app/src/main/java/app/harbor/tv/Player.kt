@@ -188,13 +188,14 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     }
     // Another source of the same video keeps the addon subtitle in use, in its first prepare.
     val seeded = remember { model.trackPrefs.textSub?.takeIf { model.trackPrefs.textVideo == p.videoId } }
+    val subDelay = remember { SubtitleDelay() }
     val player = remember {
         val http = OkHttpDataSource.Factory(Net.client)
         val load = DefaultLoadControl.Builder()
             .setBufferDurationsMs(15_000, 30_000, 1_500, 3_000)
             .setTargetBufferBytes(24 * 1024 * 1024)
             .build()
-        ExoPlayer.Builder(context)
+        ExoPlayer.Builder(context, delayedTextRenderers(context, subDelay))
             .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http)))
             .setLoadControl(load)
             .build().apply {
@@ -545,7 +546,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         )
 
         PlayerPanel(
-            visible = panelOpen, picker = picker, addonSubs = addonSubs,
+            visible = panelOpen, picker = picker, addonSubs = addonSubs, delay = subDelay,
             streams = model.streams.takeIf { model.streamsFor == p.videoId },
             playing = p,
             onSource = { s -> model.switchSource(p, s, player.currentPosition) },
