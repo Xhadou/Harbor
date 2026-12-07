@@ -82,6 +82,13 @@ fun BrowseScreen(model: AppModel) {
         }
     }
 
+    // A profile picked from the rail's menu: its page takes focus, as at launch.
+    val profile = model.active?.syncId
+    var lastProfile by remember { mutableStateOf(profile) }
+    LaunchedEffect(profile) {
+        if (profile != lastProfile) { lastProfile = profile; focusPage++ }
+    }
+
     BackHandler(enabled = !railOpen || model.place != Place.Home) {
         if (!railOpen) runCatching { railEntry.requestFocus() }
         else {
@@ -94,8 +101,9 @@ fun BrowseScreen(model: AppModel) {
     Box(Modifier.fillMaxSize()) {
         // No focusRestorer: on coming back into a page it restored the lazy row itself, which drew
         // no focus at all. The page's card is chosen by `spots` and `returnTo` instead.
-        FadeThrough(model.place) { place ->
-            key(place) {
+        // Keyed by the profile too: switching from the rail fades the page through to the new one's.
+        FadeThrough(model.place to model.active?.syncId) { (place, profile) ->
+            key(place, profile) {
                 val own = remember { HashMap<String, FocusRequester>() }
                 spots[place] = own
                 androidx.compose.runtime.SideEffect { shownPlace = place }

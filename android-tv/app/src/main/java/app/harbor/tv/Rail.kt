@@ -131,7 +131,12 @@ fun Rail(model: AppModel, entry: FocusRequester, onOpen: (Boolean) -> Unit, onLe
                 if (p == Place.Search) Spacer(Modifier.height(18.dp))
             }
             Spacer(Modifier.weight(1f))
-            model.active?.let { p -> ProfileItem(p) { model.switchProfile() } }
+            val profileFocus = remember { FocusRequester() }
+            model.active?.let { p ->
+                ProfileItem(p, Modifier.focusRequester(profileFocus)) {
+                    if (model.profiles.size > 1) model.menu = profileMenu(model, profileFocus) else model.switchProfile()
+                }
+            }
             RailItem(iconFor(Place.Settings), Place.Settings.label, reveal, selected = model.place == Place.Settings,
                 if (model.place == Place.Settings) Modifier.focusRequester(entry) else Modifier) { onPick(Place.Settings) }
         }
@@ -182,7 +187,7 @@ private fun RailItem(icon: ImageVector, label: String, reveal: () -> Float, sele
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun ProfileItem(p: TvProfile, onClick: () -> Unit) {
+private fun ProfileItem(p: TvProfile, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
     val fill by animateColorAsState(if (focused) H.light else Color.Transparent, tween(fx.liftMs), label = "profFill")
@@ -194,7 +199,7 @@ private fun ProfileItem(p: TvProfile, onClick: () -> Unit) {
             .transformations(coil.transform.CircleCropTransformation()).allowHardware(true).build()
     }
     Row(
-        Modifier.height(56.dp).width(RailWidth)
+        modifier.height(56.dp).width(RailWidth)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = null, indication = null, onClick = onClick)
             .openWidth()
