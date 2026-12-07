@@ -3,11 +3,11 @@ package app.harbor.tv
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,23 +28,19 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -55,11 +51,11 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.clickable
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import coil.compose.AsyncImage
@@ -75,61 +71,99 @@ const val HERO_SLIDES = 8
 /** Titles worth a slide: the hero is drawn from the backdrop, so a title without one is left out. */
 fun heroSlides(metas: List<Meta>): List<Meta> = metas.filter { it.background != null }.take(HERO_SLIDES)
 
-/** The hero's height: most of the screen, as the Mac's runs nearly the window's height. */
+/** The hero's height: nearly the whole screen, so only the first row's top shows under it. */
 @Composable
-fun heroHeight(): Dp = (LocalConfiguration.current.screenHeightDp * 0.72f).dp
+fun heroHeight(): Dp = (LocalConfiguration.current.screenHeightDp * 0.80f).dp
+
+/** metahub's pictures by IMDb id: the wide backdrop and the transparent logo. */
+internal fun backdropOf(id: String): String? = imdbOf(id)?.let { "https://images.metahub.space/background/large/$it/img" }
+internal fun logoOf(id: String): String? = imdbOf(id)?.let { "https://images.metahub.space/logo/medium/$it/img" }
 
 /**
- * The Mac's hero carousel for the TV: the featured title's backdrop across the whole width
- * (under the closed rail too), its logo, two lines of synopsis, the facts with the IMDb badge,
- * Play and More info, and the slide markers. The backdrop and the words fade through when the
- * slide changes; the buttons stay put, so the one that has focus keeps it. Right from More info
- * goes to the next slide.
+ * What the top of a page says about the card the focus is on, after the Apple TV app: the
+ * title's logo, one line of facts, a few lines about it; and the picture the stage shows behind.
  */
-@OptIn(ExperimentalTvMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
+data class Spotlight(
+    val key: String,
+    val name: String,
+    val logo: String?,
+    val picture: String?,
+    val facts: String,
+    val rating: String?,
+    val text: String?,
+    /** The title whose trailer may play behind, where it has one. */
+    val trailer: Meta?,
+)
+
+internal fun factsOf(m: Meta) = listOfNotNull(
+    m.releaseInfo?.takeIf { it.isNotBlank() }, m.runtime?.takeIf { it.isNotBlank() },
+    m.genres.take(2).joinToString(", ").ifBlank { null },
+).joinToString("  ·  ")
+
+internal fun Meta.spotlight() = Spotlight(
+    id, name, logo ?: logoOf(imdb_id ?: id), background ?: backdropOf(imdb_id ?: id), factsOf(this), imdbRating?.takeIf { it.isNotBlank() },
+    description?.takeIf { it.isNotBlank() }, this,
+)
+
+internal fun LibItem.spotlight() = Spotlight(
+    _id, name, logoOf(_id), backdropOf(_id) ?: poster,
+    listOfNotNull(if (type == "series") "Series" else "Film", episodeLabel(this), timeLeft(this)).joinToString("  ·  "),
+    null, null, null,
+)
+
+internal fun NewEpisode.spotlight(due: String?) = Spotlight(
+    key, seriesName, logoOf(seriesId), backdropOf(seriesId) ?: still,
+    listOfNotNull("S$season · E$episode", due).joinToString("  ·  "), null, title.takeIf { it.isNotBlank() }, null,
+)
+
+/**
+ * The featured carousel at the top of a page: the slide's logo, its facts and a line about it,
+ * Play and More info, the slide markers. The picture itself is on the stage behind the page.
+ * The words change with a soft fade and lift; the buttons stay put, so the one that has focus
+ * keeps it. Right from More info goes to the next slide. `top`: what sits above it (filters).
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-fun HeroCarousel(slides: List<Meta>, edge: Dp, playFocus: Modifier, onFocus: () -> Unit, onPlay: (Meta) -> Unit, onInfo: (Meta) -> Unit) {
+fun HeroCarousel(
+    slides: List<Meta>, edge: Dp, playFocus: Modifier, shown: Boolean, onFocus: () -> Unit, onSlide: (Meta) -> Unit,
+    onPlay: (Meta) -> Unit, onInfo: (Meta) -> Unit, top: (@Composable () -> Unit)? = null,
+) {
     if (slides.isEmpty()) return
+    val fx = LocalFx.current
     var index by remember { mutableIntStateOf(0) }
     if (index >= slides.size) index = 0
     val progress = remember { Animatable(0f) }
-    // The title whose trailer is on screen. As on the Mac, its slide holds until the trailer
-    // has finished, then carries on with the time that was left.
-    var trailerFor by remember { mutableStateOf<String?>(null) }
     val meta = slides[index]
-    LaunchedEffect(index, slides.size) {
+    LaunchedEffect(meta.id) { onSlide(meta) }
+    LaunchedEffect(index, slides.size, shown) {
+        if (!shown) return@LaunchedEffect
         progress.snapTo(0f)
+        // As on the Mac, a slide whose trailer is playing holds until it has finished.
+        fun playing() = Stage.playing && Stage.trailer?.id == slides[index].id
         while (progress.value < 1f) {
-            snapshotFlow { trailerFor == slides[index].id }.first { !it }
+            snapshotFlow { playing() }.first { !it }
             coroutineScope {
                 val run = launch { progress.animateTo(1f, tween(((1f - progress.value) * ROTATE_MS).toInt().coerceAtLeast(1), easing = LinearEasing)) }
-                val hold = launch { snapshotFlow { trailerFor == slides[index].id }.first { it }; run.cancel() }
+                val hold = launch { snapshotFlow { playing() }.first { it }; run.cancel() }
                 run.join()
                 hold.cancel()
             }
         }
         if (slides.size > 1) index = (index + 1) % slides.size
     }
-    // Coming back up to the buttons brings the whole hero back, not just enough to show them.
-    val whole = remember { BringIntoViewRequester() }
-    val scope = rememberCoroutineScope()
-    Box(
-        Modifier.fillMaxWidth().height(heroHeight()).bringIntoViewRequester(whole)
-            .onFocusChanged { if (it.hasFocus) scope.launch { whole.bringIntoView() } },
-    ) {
-        FadeThrough(meta, Modifier.fillMaxSize()) { m ->
-            HeroBackdrop(m) {
-                key(m.id) {
-                    TrailerLayer(m, waitMs = 1_000, paused = Previews.playing) { on -> if (on) trailerFor = m.id else if (trailerFor == m.id) trailerFor = null }
-                }
-            }
-        }
-        Column(Modifier.align(Alignment.BottomStart).padding(start = edge, bottom = 22.dp).fillMaxWidth()) {
-            FadeThrough(meta) { m -> HeroWords(m) }
-            Spacer(Modifier.height(18.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                HeroButton("Play", Icons.Filled.PlayArrow, primary = true, playFocus.onFocusChanged { if (it.isFocused) onFocus() }) { onPlay(meta) }
-                HeroButton(
+    // Leaving for the rows, the words go up and out; coming back, they settle in again.
+    val presence by animateFloatAsState(if (shown) 1f else 0f, tween(fx.crossfadeMs + 140), label = "heroPresence")
+    Box(Modifier.fillMaxWidth().height(heroHeight())) {
+        top?.let { Box(Modifier.align(Alignment.TopStart).padding(top = 28.dp)) { it() } }
+        Column(
+            Modifier.align(Alignment.BottomStart).padding(start = edge, bottom = 34.dp).fillMaxWidth()
+                .graphicsLayer { alpha = presence; translationY = (1f - presence) * -24.dp.toPx(); compositingStrategy = CompositingStrategy.ModulateAlpha },
+        ) {
+            SoftSwap(meta) { m -> HeroWords(m) }
+            Spacer(Modifier.height(22.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                PillButton("Play", Icons.Filled.PlayArrow, primary = true, playFocus.onFocusChanged { if (it.isFocused) onFocus() }) { onPlay(meta) }
+                PillButton(
                     "More info", Icons.Outlined.Info, primary = false,
                     Modifier.onFocusChanged { if (it.isFocused) onFocus() }.onPreviewKeyEvent {
                         // On the press, not the release: the release of the Right that moved focus
@@ -140,111 +174,167 @@ fun HeroCarousel(slides: List<Meta>, edge: Dp, playFocus: Modifier, onFocus: () 
                         } else false
                     },
                 ) { onInfo(meta) }
+                Spacer(Modifier.weight(1f))
+                if (slides.size > 1) Markers(slides.size, index, { progress.value }, Modifier.padding(end = edge))
             }
-            Spacer(Modifier.height(20.dp))
-            if (slides.size > 1) Markers(slides.size, index, { progress.value }, Modifier.align(Alignment.CenterHorizontally).padding(end = edge))
         }
     }
 }
 
-@Composable
-private fun HeroBackdrop(m: Meta, trailer: @Composable () -> Unit) {
-    val fx = LocalFx.current
-    Box(Modifier.fillMaxSize()) {
-        // Lite draws the picture dimmed and no gradients: one layer, which its GPU can afford.
-        AsyncImage(m.background, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = if (fx.backdropGradients) 1f else 0.5f)
-        trailer()
-        if (fx.backdropGradients) {
-            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color(0xE60A0B0C), 0.55f to Color(0x330A0B0C), 1f to Color.Transparent)))
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to H.bg)))
-        }
-    }
-}
-
-/** Logo (or the name when there is none), synopsis, facts: fixed heights, so the buttons below never move. */
+/** Logo (or the name where there is none), the facts, two lines about it: fixed heights, so nothing under them moves. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun HeroWords(m: Meta) {
-    val context = LocalContext.current
-    Column(Modifier.widthIn(max = 520.dp)) {
-        Box(Modifier.height(96.dp).fillMaxWidth(0.9f), contentAlignment = Alignment.BottomStart) {
-            if (m.logo != null) {
-                val request = remember(m.logo) {
-                    coil.request.ImageRequest.Builder(context).data(m.logo).size(720, 270).allowHardware(true).build()
-                }
-                AsyncImage(request, m.name, Modifier.heightIn(max = 96.dp).widthIn(max = 380.dp), contentScale = ContentScale.Fit, alignment = Alignment.BottomStart)
-            } else {
-                Text(m.name, style = H.title.copy(fontSize = 40.sp_()), maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
+    Column(Modifier.widthIn(max = 500.dp)) {
+        Box(Modifier.height(120.dp).fillMaxWidth(), contentAlignment = Alignment.BottomStart) {
+            LogoOrName(m.name, m.logo ?: logoOf(m.imdb_id ?: m.id), maxHeight = 120.dp, maxWidth = 430.dp, style = H.display)
         }
-        Spacer(Modifier.height(14.dp))
-        Text(m.description.orEmpty(), style = H.body.copy(color = H.text.copy(alpha = 0.85f), fontSize = 16.sp_(), lineHeight = 23.sp_()), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.height(46.dp))
+        Spacer(Modifier.height(18.dp))
+        FactsLine(factsOf(m), m.imdbRating?.takeIf { it.isNotBlank() })
         Spacer(Modifier.height(10.dp))
-        Facts(m)
+        Text(
+            m.description.orEmpty(), style = H.body.copy(color = H.text.copy(alpha = 0.78f), fontSize = 15.sp_(), lineHeight = 22.sp_()),
+            maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.height(44.dp),
+        )
     }
 }
 
-/** "2025– · 53 min · Crime, Drama" then the IMDb badge and rating, as the Mac's hero writes them. */
+/**
+ * The top of a page while focus is in its rows: what the focused card is. It fades with the
+ * focus between cards, never holding a key back, so moving fast along a row stays fast.
+ */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-internal fun Facts(m: Meta) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(24.dp)) {
-        val line = listOfNotNull(m.releaseInfo, m.runtime, m.genres.take(2).joinToString(", ").ifBlank { null }).joinToString("  ·  ")
-        Text(line, style = H.body.copy(color = H.text.copy(alpha = 0.8f), fontSize = 15.sp_()), maxLines = 1)
-        m.imdbRating?.takeIf { it.isNotBlank() }?.let { r ->
-            Spacer(Modifier.width(14.dp))
-            ImdbBadge()
-            Spacer(Modifier.width(6.dp))
-            Text(r, style = H.label.copy(fontSize = 15.sp_()))
+fun InfoPane(spot: Spotlight?, visible: Boolean, edge: Dp, modifier: Modifier = Modifier) {
+    val fx = LocalFx.current
+    val presence by animateFloatAsState(if (visible && spot != null) 1f else 0f, tween(fx.crossfadeMs + 140), label = "infoPresence")
+    if (presence <= 0f || spot == null) return
+    Box(
+        modifier.padding(start = edge, top = 34.dp, end = edge)
+            .graphicsLayer { alpha = presence; translationY = (1f - presence) * 18.dp.toPx(); compositingStrategy = CompositingStrategy.ModulateAlpha },
+    ) {
+        SoftSwap(spot) { s ->
+            Column(Modifier.widthIn(max = 540.dp)) {
+                Box(Modifier.height(86.dp).fillMaxWidth(), contentAlignment = Alignment.BottomStart) {
+                    LogoOrName(s.name, s.logo, maxHeight = 86.dp, maxWidth = 360.dp, style = H.title)
+                }
+                Spacer(Modifier.height(14.dp))
+                FactsLine(s.facts, s.rating)
+                s.text?.let {
+                    Spacer(Modifier.height(8.dp))
+                    Text(it, style = H.body.copy(color = H.text.copy(alpha = 0.72f)), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
         }
     }
 }
+
+/** "2025  ·  53 min  ·  Crime, Drama", then the IMDb badge and rating. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+internal fun FactsLine(facts: String, rating: String?) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(22.dp)) {
+        if (facts.isNotBlank()) Text(facts, style = H.label.copy(color = H.text.copy(alpha = 0.82f), fontWeight = FontWeight.Medium), maxLines = 1)
+        rating?.let { r ->
+            if (facts.isNotBlank()) Spacer(Modifier.width(14.dp))
+            ImdbBadge()
+            Spacer(Modifier.width(6.dp))
+            Text(r, style = H.label)
+        }
+    }
+}
+
+/** Kept for the callers that write facts from a whole meta. */
+@Composable
+internal fun Facts(m: Meta) = FactsLine(factsOf(m), m.imdbRating?.takeIf { it.isNotBlank() })
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 internal fun ImdbBadge() {
-    Box(Modifier.clip(RoundedCornerShape(3.dp)).background(Color(0xFFF5C518)).padding(horizontal = 4.dp, vertical = 1.dp)) {
-        Text("IMDb", style = H.label.copy(color = Color.Black, fontSize = 11.sp_(), fontWeight = FontWeight.Black))
+    Box(Modifier.background(Color(0xFFF5C518), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp)) {
+        Text("IMDb", style = H.label.copy(color = Color.Black, fontSize = 11.sp_(), fontWeight = FontWeight.ExtraBold))
     }
 }
 
-/** The Mac's two hero buttons: Play filled, More info quiet. Focus fills a button light and lifts it. */
+/**
+ * A title's logo, or its name set large where it has none. The name waits a moment, so a logo on
+ * its way doesn't flash the name first; either fades in.
+ */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun HeroButton(label: String, icon: ImageVector, primary: Boolean, modifier: Modifier, onClick: () -> Unit) {
+internal fun LogoOrName(name: String, logo: String?, maxHeight: Dp, maxWidth: Dp, style: TextStyle) {
+    val fx = LocalFx.current
+    val context = LocalContext.current
+    var ready by remember(logo) { mutableStateOf(false) }
+    var failed by remember(logo) { mutableStateOf(logo == null) }
+    var settled by remember(logo) { mutableStateOf(logo == null) }
+    LaunchedEffect(logo) { if (logo != null) { kotlinx.coroutines.delay(600); settled = true } }
+    val words = failed && settled || (failed && logo == null)
+    val logoAlpha by animateFloatAsState(if (ready && !failed) 1f else 0f, tween(fx.fadeInMs * 2), label = "logo")
+    val nameAlpha by animateFloatAsState(if (words) 1f else 0f, tween(fx.fadeInMs * 2), label = "name")
+    Box(Modifier.heightIn(max = maxHeight).widthIn(max = maxWidth), contentAlignment = Alignment.BottomStart) {
+        if (nameAlpha > 0f) Text(
+            name, style = style, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.graphicsLayer { alpha = nameAlpha; compositingStrategy = CompositingStrategy.ModulateAlpha },
+        )
+        if (logo != null && !failed) {
+            val request = remember(logo) { coil.request.ImageRequest.Builder(context).data(logo).size(860, 320).allowHardware(true).build() }
+            AsyncImage(
+                request, name,
+                Modifier.heightIn(max = maxHeight).widthIn(max = maxWidth)
+                    .graphicsLayer { alpha = logoAlpha; compositingStrategy = CompositingStrategy.ModulateAlpha },
+                contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
+                onSuccess = { ready = true }, onError = { failed = true },
+            )
+        }
+    }
+}
+
+/**
+ * A button on artwork, after the Apple TV app: Play white, the others glass; focus fills a
+ * button white and lifts it.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+internal fun PillButton(label: String, icon: ImageVector?, primary: Boolean, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val scale by androidx.compose.animation.core.animateFloatAsState(if (focused) 1f + (fx.lift - 1f) * 0.6f else 1f, tween(fx.liftMs), label = "heroBtn")
-    val fill = when {
-        focused -> H.light
-        primary -> H.light.copy(alpha = 0.82f)
-        else -> Color(0x5C2A2D33)
-    }
+    val scale by animateFloatAsState(if (focused) 1f + (fx.lift - 1f) * 0.7f else 1f, tween(fx.liftMs), label = "pill")
+    val fill by androidx.compose.animation.animateColorAsState(
+        when {
+            focused -> H.light
+            primary -> H.light.copy(alpha = 0.88f)
+            else -> H.glass
+        },
+        tween(fx.liftMs), label = "pillFill",
+    )
     val ink = if (focused || primary) H.onLight else H.text
     Row(
         modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }
-            .clip(RoundedCornerShape(10.dp)).background(fill)
+            .background(fill, RoundedCornerShape(12.dp))
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = null, indication = null, onClick = onClick)
-            .padding(start = 18.dp, end = 22.dp, top = 11.dp, bottom = 11.dp),
+            .padding(start = if (icon != null) 20.dp else 26.dp, end = 26.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Image(icon, null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(ink))
-        Spacer(Modifier.width(8.dp))
+        if (icon != null) {
+            Image(icon, null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(ink))
+            Spacer(Modifier.width(9.dp))
+        }
         Text(label, style = H.label.copy(color = ink, fontSize = 16.sp_()))
     }
 }
 
-/** The slide markers: the one on show is long and fills as its time runs, as on the Mac. */
+/** The slide markers: the one on show is long and fills as its time runs. */
 @Composable
 private fun Markers(count: Int, active: Int, progress: () -> Float, modifier: Modifier) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
         repeat(count) { i ->
-            val w by animateDpAsState(if (i == active) 40.dp else 16.dp, tween(LocalFx.current.liftMs + 80), label = "marker")
+            val w by animateDpAsState(if (i == active) 34.dp else 7.dp, tween(LocalFx.current.liftMs + 120), label = "marker")
             Box(
-                Modifier.width(w).height(4.dp).clip(RoundedCornerShape(2.dp)).background(H.text.copy(alpha = 0.3f))
-                    .drawBehind { if (i == active) drawRect(H.text, size = Size(size.width * progress(), size.height)) },
+                Modifier.width(w).height(7.dp).background(H.text.copy(alpha = 0.32f), RoundedCornerShape(4.dp))
+                    .drawBehind { if (i == active) drawRoundRect(H.text, size = Size(size.width * progress(), size.height), cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2)) },
             )
         }
     }

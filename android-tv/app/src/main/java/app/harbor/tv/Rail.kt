@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -64,9 +65,12 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import coil.compose.AsyncImage
 
-/** The rail's width while it holds no focus; pages start right of it. */
-internal val RailWidth = 84.dp
-private val RailOpenWidth = 260.dp
+/**
+ * The rail's width while it holds no focus. Closed it draws nothing, as the Apple TV app's
+ * sidebar hides; this strip at the screen's left edge is only where Left from a page finds it.
+ */
+internal val RailWidth = 28.dp
+private val RailOpenWidth = 296.dp
 
 private fun iconFor(p: Place): ImageVector = when (p) {
     Place.Search -> Icons.Outlined.Search
@@ -80,69 +84,66 @@ private fun iconFor(p: Place): ImageVector = when (p) {
 }
 
 /**
- * The left rail: Search, the places, then the profile and Settings at the foot, as in the Mac sidebar. Icons only until it holds focus,
- * then a panel slides out over the page and the labels are uncovered with it. Only the panel's
- * position and a clip change while it moves, so nothing lays out again during the slide.
- * Entering it always lands on the open place.
+ * The sidebar, after tvOS 18's: out of sight until Left from a page's first card or Back asks
+ * for it, then a panel slides in over the page, which dims behind it. The profile at its top,
+ * Search, the places, Settings at its foot. Only positions and fades change while it moves, so
+ * nothing lays out again. Entering it always lands on the open place.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun Rail(model: AppModel, entry: FocusRequester, onOpen: (Boolean) -> Unit, onLeave: () -> Unit, onPick: (Place) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val progress by animateFloatAsState(if (open) 1f else 0f, tween(fx.liftMs + 80), label = "rail")
-    val reveal: () -> Float = { progress }
-    Box(Modifier.fillMaxHeight().width(RailOpenWidth + 120.dp)) {
-        Box(
-            Modifier.fillMaxHeight().width(RailOpenWidth)
-                .graphicsLayer { translationX = -(1f - progress) * size.width }
-                .background(if (progress > 0f) H.bg else Color.Transparent),
+    val progress by animateFloatAsState(if (open) 1f else 0f, tween(fx.liftMs + 140, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "rail")
+    Box(Modifier.fillMaxSize()) {
+        // The page dims behind the open panel, on tiers that can afford a layer over the whole screen.
+        if (fx.backdropGradients && progress > 0f) Box(
+            Modifier.fillMaxSize()
+                .graphicsLayer { alpha = progress; compositingStrategy = CompositingStrategy.ModulateAlpha }
+                .background(Color(0x8C000000)),
         )
-        // A short fade off the open panel's edge instead of a straight line; never over the whole page.
-        if (fx.railEdge && progress > 0f) Box(
-            Modifier.fillMaxHeight().width(120.dp).padding(start = 0.dp).align(Alignment.TopStart)
-                .graphicsLayer {
-                    translationX = RailOpenWidth.toPx() - (1f - progress) * RailOpenWidth.toPx()
-                    alpha = progress
-                    compositingStrategy = CompositingStrategy.ModulateAlpha
-                }
-                .background(Brush.horizontalGradient(0f to H.bg, 1f to Color.Transparent)),
-        )
+        if (progress > 0f) Box(
+            Modifier.fillMaxHeight().width(RailOpenWidth + 140.dp)
+                .graphicsLayer { translationX = -(1f - progress) * (RailOpenWidth + 140.dp).toPx() },
+        ) {
+            Box(Modifier.fillMaxHeight().width(RailOpenWidth).background(Color(0xFF111215)))
+            // The panel's edge fades into the page instead of ending in a line.
+            if (fx.railEdge) Box(
+                Modifier.fillMaxHeight().width(140.dp).padding(start = 0.dp).graphicsLayer { translationX = RailOpenWidth.toPx() }
+                    .background(Brush.horizontalGradient(0f to Color(0xFF111215), 1f to Color.Transparent)),
+            )
+        }
         Column(
             Modifier.fillMaxHeight().width(RailWidth)
-                .drawWithContent {
-                    // Closed, the clip ends where the labels start (item padding + icon box), so none of a label shows.
-                    val closed = (14 + 56).dp.toPx()
-                    val right = closed + reveal() * (RailOpenWidth.toPx() - closed)
-                    clipRect(right = right) { this@drawWithContent.drawContent() }
+                .graphicsLayer {
+                    alpha = progress
+                    translationX = -(1f - progress) * 48.dp.toPx()
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
                 }
                 .onFocusChanged { if (it.hasFocus != open) { open = it.hasFocus; onOpen(it.hasFocus) } }
                 .focusProperties { enter = { entry } }
-                // Right always goes back to the page. Left to focus search, it finds nothing: the
-                // page's first control (the hero's Play) lies under the open rail, not beside it.
+                // Right always goes back to the page.
                 .onPreviewKeyEvent {
                     if (it.key != Key.DirectionRight) return@onPreviewKeyEvent false
                     if (it.type == KeyEventType.KeyDown) onLeave()
                     true
                 }
                 .focusGroup()
-                // Tight enough for every place, the profile and Settings on a 540 dp tall screen.
-                .padding(vertical = 22.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
+                .padding(top = 30.dp, bottom = 26.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            // The Mac's sidebar order: Search on its own at the top, the places, then the profile and Settings at the foot.
-            listOf(Place.Search, Place.Home, Place.Movies, Place.Shows, Place.Discover, Place.Anime, Place.Library).forEach { p ->
-                RailItem(iconFor(p), p.label, reveal, selected = model.place == p, if (model.place == p) Modifier.focusRequester(entry) else Modifier) { onPick(p) }
-                if (p == Place.Search) Spacer(Modifier.height(12.dp))
-            }
-            Spacer(Modifier.weight(1f))
             val profileFocus = remember { FocusRequester() }
             model.active?.let { p ->
                 ProfileItem(p, Modifier.focusRequester(profileFocus)) {
                     if (model.profiles.size > 1) model.menu = profileMenu(model, profileFocus) else model.switchProfile()
                 }
+                Spacer(Modifier.height(14.dp))
             }
-            RailItem(iconFor(Place.Settings), Place.Settings.label, reveal, selected = model.place == Place.Settings,
+            listOf(Place.Search, Place.Home, Place.Movies, Place.Shows, Place.Discover, Place.Anime, Place.Library).forEach { p ->
+                RailItem(iconFor(p), p.label, selected = model.place == p, if (model.place == p) Modifier.focusRequester(entry) else Modifier) { onPick(p) }
+            }
+            Spacer(Modifier.weight(1f))
+            RailItem(iconFor(Place.Settings), Place.Settings.label, selected = model.place == Place.Settings,
                 if (model.place == Place.Settings) Modifier.focusRequester(entry) else Modifier) { onPick(Place.Settings) }
         }
     }
@@ -150,41 +151,43 @@ fun Rail(model: AppModel, entry: FocusRequester, onOpen: (Boolean) -> Unit, onLe
 
 /**
  * Lays its content out at the open rail's width but reports the closed rail's, so the focus
- * system sees each item as rail-wide (Left from a card finds it) while the label can still be drawn.
+ * system sees each item as a strip at the screen's edge (Left from a card finds it) while the
+ * whole item can still be drawn.
  */
 private fun Modifier.openWidth(): Modifier = layout { measurable, constraints ->
-    val p = measurable.measure(Constraints.fixed(RailOpenWidth.roundToPx(), constraints.maxHeight))
+    val p = measurable.measure(Constraints.fixed((RailOpenWidth - 24.dp).roundToPx(), constraints.maxHeight))
     layout(constraints.maxWidth, p.height) { p.place(0, 0) }
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun RailItem(icon: ImageVector, label: String, reveal: () -> Float, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun RailItem(icon: ImageVector, label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val fill by animateColorAsState(if (focused) H.light else Color.Transparent, tween(fx.liftMs), label = "railFill")
+    val fill by animateColorAsState(
+        when {
+            focused -> H.light
+            selected -> Color(0x1FFFFFFF)
+            else -> Color.Transparent
+        },
+        tween(fx.liftMs), label = "railFill",
+    )
     val ink = when {
         focused -> H.onLight
         selected -> H.text
         else -> H.dim
     }
     Row(
-        modifier.height(48.dp).width(RailWidth)
+        modifier.height(46.dp).width(RailWidth)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = null, indication = null, onClick = onClick)
             .openWidth()
-            .padding(horizontal = 14.dp)
-            .clip(RoundedCornerShape(24.dp)).background(fill),
+            .padding(start = 20.dp)
+            .clip(RoundedCornerShape(23.dp)).background(fill),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(56.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
-            Image(icon, label, Modifier.size(26.dp), colorFilter = ColorFilter.tint(ink))
-            // The open place, marked while the rail is closed; it fades as the labels come out.
-            if (selected) Box(
-                Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp).size(4.dp)
-                    .graphicsLayer { alpha = 1f - reveal(); compositingStrategy = CompositingStrategy.ModulateAlpha }
-                    .background(H.text, CircleShape),
-            )
+        Box(Modifier.width(52.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
+            Image(icon, label, Modifier.size(22.dp), colorFilter = ColorFilter.tint(ink))
         }
         Text(label, style = H.label.copy(color = ink, fontSize = 17.sp_()), maxLines = 1)
     }
@@ -204,12 +207,12 @@ private fun ProfileItem(p: TvProfile, modifier: Modifier, onClick: () -> Unit) {
             .transformations(coil.transform.CircleCropTransformation()).allowHardware(true).build()
     }
     Row(
-        modifier.height(56.dp).width(RailWidth)
+        modifier.height(58.dp).width(RailWidth)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = null, indication = null, onClick = onClick)
             .openWidth()
-            .padding(horizontal = 14.dp)
-            .clip(RoundedCornerShape(28.dp)).background(fill),
+            .padding(start = 20.dp)
+            .clip(RoundedCornerShape(29.dp)).background(fill),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(56.dp), contentAlignment = Alignment.Center) {
@@ -220,7 +223,7 @@ private fun ProfileItem(p: TvProfile, modifier: Modifier, onClick: () -> Unit) {
         }
         Column {
             Text(p.name, style = H.label.copy(color = ink, fontSize = 17.sp_()), maxLines = 1)
-            Text("Switch profile", style = H.body.copy(color = ink.copy(alpha = 0.7f), fontSize = 13.sp_()), maxLines = 1)
+            Text("Switch profile", style = H.caption.copy(color = ink.copy(alpha = 0.7f)), maxLines = 1)
         }
     }
 }

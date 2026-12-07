@@ -37,12 +37,16 @@ private val ROW_COLLECTIONS get() = COLLECTIONS_CATALOG.take(20)
 internal val collectionRowKeys get() = ROW_COLLECTIONS.map { "$COLLECTIONS/${it.id}" } + "$COLLECTIONS/$ALL_COLLECTIONS"
 
 @Composable
-internal fun CollectionsRow(model: AppModel, spot: Spot, first: FocusRequester, width: Dp) {
+internal fun CollectionsRow(model: AppModel, spot: Spot, first: FocusRequester, width: Dp, onSpot: (Spotlight) -> Unit = {}) {
     val list = ROW_COLLECTIONS
     Section(COLLECTIONS, startIndex = spot.indexIn(COLLECTIONS, list.map { it.id.toString() } + ALL_COLLECTIONS)) {
         items(list, key = { it.id }) { c ->
             val key = "$COLLECTIONS/${c.id}"
-            CollectionCard(model, c, width, spot.modifier(key, first), { spot.left(key) })
+            CollectionCard(model, c, width, spot.modifier(key, first), {
+                spot.left(key)
+                val found = model.collections[c.id]
+                onSpot(Spotlight(key, c.name, null, found?.backdrop, "Collection" + (found?.parts?.size?.let { "  ·  $it films" } ?: ""), null, found?.overview, null))
+            })
         }
         item(key = ALL_COLLECTIONS) {
             val key = "$COLLECTIONS/$ALL_COLLECTIONS"
