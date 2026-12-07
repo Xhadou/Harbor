@@ -344,10 +344,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** On a title page, the More Like This card that was opened, so Back lands on it. */
     val relatedReturn = HashMap<String, String>()
 
-    /** The TMDB key the owner typed on their Mac: this profile's, else another of the account's. */
-    private fun tmdbKey(): String? =
-        active?.let { vault.sealedSetting(it.syncId, "tmdbKey") }
-            ?: profiles.firstNotNullOfOrNull { vault.sealedSetting(it.syncId, "tmdbKey") }
+    /** The TMDB key typed on a Mac, as the profile takes it (macKey). */
+    private fun tmdbKey(): String? = macKey("tmdbKey")
     /** The open title's watched episodes ("season:episode"), and whether a film is watched. */
     var watchedEpisodes by mutableStateOf<Set<String>>(emptySet())
         private set
@@ -770,26 +768,41 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    val trackers by lazy { Trackers(prefs, version) { sendSignins() } }
+    val trackers by lazy { Trackers(prefs, version, { primarySyncId }) { profile -> sendSignins(profile) } }
 
     private val primarySyncId get() = profiles.firstOrNull { it.isPrimary }?.syncId
 
-    /** Takes the account's sign-ins from the primary's vault, newest winning, and sends back what changed later here. */
+    /** Whose sign-ins are in use: the active profile's, else the primary's (no one chosen yet). */
+    private val signinProfile: String get() = active?.syncId ?: primarySyncId ?: "device"
+
+    /** Takes each profile's sign-ins and choices from its vault, newest winning, and sends back what changed later here. */
     private fun mergeSignins() {
-        val primary = primarySyncId ?: return
         if (vault.status() != VaultStatus.Ready) return
-        if (trackers.merge(vault.signins(primary))) sendSignins()
+        for (p in profiles) {
+            if (trackers.merge(p.syncId, vault.signins(p.syncId), vault.sources(p.syncId))) sendSignins(p.syncId)
+        }
     }
 
-    /** Puts this TV's newer sign-ins in the primary's vault; without the key they stay here until it opens. */
+    /** Puts the profile's newer sign-ins and choices in its vault; without the key they stay here until it opens. */
     @OptIn(DelicateCoroutinesApi::class)
-    private fun sendSignins() {
-        val primary = primarySyncId ?: return
+    private fun sendSignins(profile: String) {
+        if (profiles.none { it.syncId == profile }) return
         GlobalScope.launch {
-            val ok = runCatching { vault.writeSignins(primary, trackers.entries()) }.getOrDefault(false)
+            val ok = runCatching { vault.writeSignins(profile, trackers.entries(profile), trackers.choicesOf(profile)) }.getOrDefault(false)
             if (!ok) android.util.Log.w("HarborTV", "sign-ins not sealed")
         }
     }
+
+    /** For Settings: the primary profile's name, when the active profile isn't the primary (else null). */
+    fun otherThanPrimary(): String? {
+        val main = profiles.firstOrNull { it.isPrimary } ?: return null
+        return main.name.takeIf { active != null && active?.syncId != main.syncId }
+    }
+
+    /** "own" or "primary": where the active profile takes a sign-in or key from. */
+    fun signinSource(item: String) = trackers.source(signinProfile, item)
+    fun setSigninSource(item: String, v: String) = trackers.setSource(signinProfile, item, v)
+    fun primaryHas(t: Tracker) = trackers.primaryHas(t)
 
     sealed interface LinkState {
         data object Asking : LinkState
@@ -800,22 +813,23 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         private set
     private var linkJob: kotlinx.coroutines.Job? = null
 
-    /** The account's connection to a tracker, made here or on another device. */
-    fun trackerSession(t: Tracker) = trackers.session(t)
-    fun disconnect(t: Tracker) = trackers.disconnect(t)
+    /** The connection the active profile uses: its own, or the primary's. */
+    fun trackerSession(t: Tracker) = trackers.session(signinProfile, t)
+    fun disconnect(t: Tracker) = trackers.disconnect(signinProfile, t)
 
     /** Shows a code for the tracker and waits for it to be typed in; connected, the page goes. */
     fun connect(t: Tracker) {
         if (stack.lastOrNull() !is Screen.Link) push(Screen.Link(t))
         linkJob?.cancel()
         link = LinkState.Asking
+        val owner = signinProfile
         linkJob = viewModelScope.launch {
             val code = runCatching { trackers.deviceCode(t) }
                 .onFailure { android.util.Log.w("HarborTV", "${t.label} code failed: ${it.javaClass.simpleName}") }
                 .getOrNull()
             if (code == null) { link = LinkState.Failed("Couldn't reach ${t.label}. Try again in a moment."); return@launch }
             link = LinkState.Code(code)
-            val why = trackers.await(code)
+            val why = trackers.await(owner, code)
             if (why != null) { link = LinkState.Failed(why); return@launch }
             link = null
             if (stack.lastOrNull() == Screen.Link(t)) back()
@@ -828,8 +842,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     @OptIn(DelicateCoroutinesApi::class)
     fun scrobble(p: Screen.Play, action: String, progress: Double) {
         val target = ScrobbleTarget.of(p.type, p.id, p.videoId) ?: return
+        val owner = signinProfile
         Tracker.entries.forEach { t ->
-            if (trackers.session(t) != null) GlobalScope.launch { trackers.scrobble(t, action, target, progress) }
+            if (trackers.session(owner, t) != null) GlobalScope.launch { trackers.scrobble(owner, t, action, target, progress) }
         }
     }
 
@@ -854,9 +869,19 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** A key the profile's Mac holds sealed: this profile's, else another of the account's. */
-    private fun sealed(field: String): String? =
-        active?.let { vault.sealedSetting(it.syncId, field) } ?: profiles.firstNotNullOfOrNull { vault.sealedSetting(it.syncId, field) }
+    private fun sealed(field: String): String? = macKey(field)
+
+    /**
+     * A key typed on a Mac: the profile's own, or the primary's when it takes the primary's
+     * (profile-keys.ts). Before a profile is chosen, the primary's. Without a primary, any
+     * profile's, as before profiles chose.
+     */
+    private fun macKey(field: String): String? {
+        val main = primarySyncId ?: return profiles.firstNotNullOfOrNull { vault.sealedSetting(it.syncId, field) }
+        val p = active?.syncId
+        val from = if (p == null || trackers.source(p, field) == "primary") main else p
+        return vault.sealedSetting(from, field)
+    }
 
     fun openDetail(d: Screen.Detail) {
         // An anime card from MyAnimeList opens as its Kitsu entry, which anime-kitsu and the addons know.
@@ -994,7 +1019,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val sleepTimer = SleepTimer()
 
     /** TheIntroDB's key, if the profile's Mac holds one (sealed, like the TMDB key). */
-    fun introDbKey(): String? = active?.let { vault.sealedSetting(it.syncId, "theIntroDbKey") }
+    fun introDbKey(): String? = macKey("theIntroDbKey")
 
     /** Who choices are kept for: the profile, or this TV's own Stremio sign-in. */
     private val trackOwner: String get() = active?.syncId ?: "device"

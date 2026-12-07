@@ -125,13 +125,17 @@ series):
     - Anime on the rail: MyAnimeList's rows from a Jikan mirror, franchises folded to their first
       entry; a card opens as its Kitsu entry (ARM maps the ids), served by anime-kitsu when no
       anime addon is installed.
-    - Trakt and Simkl: one connection for the whole account, as on the Mac. It is made on the
-      TV with a code typed on another device, or arrives from the Mac through the primary
-      profile's vault; a disconnect anywhere disconnects everywhere (newest change wins).
-      Playback sends start, pause and stop (watched from 90%, nothing under 150 s). The Mac
-      carries its other sign-ins the same way (MyAnimeList, AniList, PublicMetaDB, Letterboxd,
-      Last.fm, the sports key, IPTV playlists); the TV uses only Trakt and Simkl. Nuvio,
-      media servers, Plex and the TVDB token stay per device.
+    - Trakt and Simkl, per profile as on the Mac: each profile other than the primary uses
+      the primary's connection or its own, chosen in Settings (profiles from before the
+      choice start on the primary's). A connection is made on the TV with a code typed on
+      another device, or arrives from the Mac through that profile's vault; a disconnect
+      anywhere disconnects that profile everywhere (newest change wins). A profile using
+      the primary's can't disconnect it. The keys typed on the Mac (TMDB, TheIntroDB…)
+      follow the same choice. Playback sends start, pause and stop (watched from 90%,
+      nothing under 150 s). The Mac carries its other sign-ins the same way (MyAnimeList,
+      AniList, PublicMetaDB, Letterboxd, the sports key, IPTV playlists; Last.fm stays one
+      for the account); the TV uses only Trakt and Simkl. Nuvio, media servers, Plex and
+      the TVDB token stay per device.
     - Skips from the file's own MKV chapters, read with a ranged request since Media3 doesn't
       expose them, after the skip services as on the Mac.
     - Signing out or disconnecting in Settings and on Who's watching asks for a second press.
