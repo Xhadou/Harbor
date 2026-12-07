@@ -111,10 +111,32 @@ series):
     - Rows scrolled sideways end at the closed rail's edge instead of passing under its icons.
     - The player panel is built a few seconds into playback and kept, so opening it is only the
       slide: on the Hisense its worst opening frame went from 130–400 ms to about 40 ms.
+  - After 0.5.0 (the leftover features, behaviour first; the look comes in the UI pass after):
+    - The player's Options tab: speed (remembered per show), picture fit (Fit, Fill, Stretch and
+      forced shapes), the Mac's sound profiles and loudness evening through Android's dynamics
+      processor, and a sleep timer (a time, or the end of this or the next episode).
+    - Person pages from the title page's cast: TMDB's Known for, films, shows and crew rows,
+      cameos and archive footage left out as on the Mac.
+    - Rotten Tomatoes (critics and audience), Letterboxd, Metacritic and Trakt on the title
+      page, with the OMDb and MDBList keys from the profile's Mac.
+    - Discover on the rail: TMDB's in cinemas, trending, popular, top rated and on the air,
+      each title in its first row only; a Collections row and an All collections page (the
+      Mac's curated list) open a saga's films in release order.
+    - Anime on the rail: MyAnimeList's rows from a Jikan mirror, franchises folded to their first
+      entry; a card opens as its Kitsu entry (ARM maps the ids), served by anime-kitsu when no
+      anime addon is installed.
+    - Trakt and Simkl: each profile connects its own account in Settings with a code typed on
+      another device; playback sends start, pause and stop (watched from 90%, nothing under
+      150 s). The tokens stay on the TV.
+    - Skips from the file's own MKV chapters, read with a ranged request since Media3 doesn't
+      expose them, after the skip services as on the Mac.
+    - Signing out or disconnecting in Settings and on Who's watching asks for a second press.
 - Not yet:
   - Measuring the skip pill on the Hisense TV (Mali-470); the player panel is measured there.
   - The Mac's settings reach the TV only once a Mac build with 13d757d1f has synced.
-  - No chapter, ad or fingerprint skip sources.
+  - No ad or fingerprint skip sources (the Mac's own data).
+  - Trakt and Simkl scrobbling is unit-tested but not yet run against a connected account.
+  - Sound profiles are applied (DynamicsProcessing is created) but not yet checked by ear.
   - The launcher row on the Hisense is unchecked: its own launcher may not show Play Next.
 
 ## Proposed order (done)
@@ -222,9 +244,9 @@ Follows the Mac's player (`views/player.tsx`, `components/player/`), shaped for 
   build with that runs, the TV uses its own language.
 - Skip intro, recap and credits (the Mac's `skip-intro`): AniSkip for Kitsu anime, then SkipDB,
   TheIntroDB (with the profile's sealed key if it has one) and IntroDB.app by IMDb id, merged in
-  that order and filtered as the Mac does (2 s to 6 min, credits only in the second half, ending
-  750 ms early). The chapter, ad and fingerprint sources need the file or the Mac's own data, so
-  the TV leaves them out. A pill at the bottom right reads "Skip intro", "Skip recap" or "Skip
+  that order, then the file's MKV chapters (by name, or for untitled anime themes by place and
+  length), and filtered as the Mac does (2 s to 6 min, credits only in the second half, ending
+  750 ms early). The ad and fingerprint sources need the Mac's own data, so the TV leaves them out. A pill at the bottom right reads "Skip intro", "Skip recap" or "Skip
   credits", or "Next episode" for credits when there is one; it sits above the seek bar while the
   chrome shows and takes focus while it is hidden, so OK skips. Back dismisses it. The profile's
   `autoSkipIntro`, `autoSkipRecap`, `autoSkipOutro`, `showSkipButton` and `skipButtonHideSec`
@@ -253,5 +275,6 @@ Under the profile and account rows, three buttons that step through their values
 
 - Navigation: **slim left rail** that expands on focus; Back from content goes to it.
 - Places: Search, Home, **Movies, Shows, My Library, Settings on the TV**. Not Anime or Live TV.
+  (2026-12-07: Discover and Anime added at the owner's request; Live TV and Sports stay off.)
 - Focus preview **by tier**: backdrop, logo and facts on every TV; a trailer after about 2 s only on Standard and Premium.
 - Search input: **own grid keyboard and voice**. Not the system keyboard.
