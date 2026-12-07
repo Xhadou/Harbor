@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { subscribeSecretsReady } from "@/lib/secret-store";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
 
 export type StoredPlaylist = {
@@ -180,6 +181,14 @@ export function subscribePlaylists(cb: () => void): () => void {
 // Hydrate the module cache at import time so usePlaylists() consumers render the
 // stored playlists without depending on a one-time migration flag being tripped.
 readPlaylists();
+
+// Playlists another device added or removed arrive through the vault (account-signins.ts).
+if (typeof window !== "undefined") {
+  subscribeSecretsReady(() => {
+    readPlaylists();
+    notify();
+  });
+}
 
 export function usePlaylists(): StoredPlaylist[] {
   return useSyncExternalStore(

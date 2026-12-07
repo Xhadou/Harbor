@@ -1,3 +1,4 @@
+import { subscribeSecretsReady } from "@/lib/secret-store";
 import type { LetterboxdSession } from "./types";
 
 const STORAGE_KEY = "harbor.letterboxd.session.v1";
@@ -58,3 +59,11 @@ export function subscribeLetterboxdSession(fn: () => void): () => void {
     subscribers.delete(fn);
   };
 }
+
+// Re-read once the secret store lands, and when another device's connection arrives
+// (account-signins.ts): a copy cached before then would be stale.
+subscribeSecretsReady(() => {
+  loaded = false;
+  cached = null;
+  for (const fn of subscribers) fn();
+});

@@ -35,6 +35,7 @@ function harness(responses = []) {
       },
     },
     "@/lib/active-profile-id": { activeProfileId: () => state.profile },
+    "@/lib/profile-sync/account-signins": { expireQuietly: (clear) => clear() },
     [path.join(root, "session.ts")]: {
       getSession: () => state.session,
       setSession: (value) => {

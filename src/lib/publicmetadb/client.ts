@@ -1,6 +1,7 @@
 import { safeFetch } from "@/lib/safe-fetch";
 import { activeProfileId } from "@/lib/active-profile-id";
 import { getSession, setSession } from "./session";
+import { expireQuietly } from "@/lib/profile-sync/account-signins";
 
 export const PMDB_BASE_URL = "https://publicmetadb.com";
 
@@ -114,7 +115,7 @@ export async function pmdbRequest<T>(path: string, opts: PmdbRequestOptions = {}
     }
 
     if (res.status === 401 && usesSession) {
-      setSession(null);
+      expireQuietly(() => setSession(null));
       throw new PmdbApiError(401, "Unauthorized - PublicMetaDB API key invalid or expired");
     }
 

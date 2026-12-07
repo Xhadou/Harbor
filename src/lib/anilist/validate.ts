@@ -1,6 +1,7 @@
 import { AnilistApiError } from "./client";
 import { fetchViewer } from "./queries";
 import { getSession, setSession } from "./session";
+import { expireQuietly } from "@/lib/profile-sync/account-signins";
 
 let inflight: Promise<void> | null = null;
 
@@ -27,6 +28,6 @@ async function run(): Promise<void> {
       e.isAuthenticationError &&
       getSession()?.accessToken === session.accessToken
     )
-      setSession(null);
+      expireQuietly(() => setSession(null));
   }
 }
