@@ -395,6 +395,14 @@ private const val ALL = "All"
 @Composable
 private fun FilterRow(model: AppModel, place: Place, genres: List<String>, genre: String?, spot: Spot, first: FocusRequester) {
     val chipStart = genres.indexOf(genre ?: ALL).coerceAtLeast(0)
+    // Picking a genre swaps the page under the chip, which takes the focus with it; the new
+    // page's row hands it straight back to the chip that was pressed.
+    val requesters = LocalSpotRequesters.current
+    LaunchedEffect(Unit) {
+        val key = pickedChip ?: return@LaunchedEffect
+        pickedChip = null
+        repeat(20) { if (requesters[key] != null && runCatching { requesters[key]?.requestFocus() }.isSuccess) return@LaunchedEffect; kotlinx.coroutines.delay(32) }
+    }
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides RowScroll) {
         LazyRow(
             state = rememberLazyListState((chipStart - 2).coerceAtLeast(0)),
@@ -404,12 +412,16 @@ private fun FilterRow(model: AppModel, place: Place, genres: List<String>, genre
             items(genres, key = { it }) { g ->
                 val key = "$FILTER/$g"
                 FilterChip(g, chosen = g == (genre ?: ALL), modifier = spot.modifier(key, first).onFocusChanged { if (it.isFocused) spot.left(key) }) {
+                    if (g != (genre ?: ALL)) pickedChip = key
                     model.pickGenre(place, g.takeIf { it != ALL })
                 }
             }
         }
     }
 }
+
+/** The chip just pressed, for the page it brings to give focus back to. */
+private var pickedChip: String? = null
 
 /**
  * Movies, Shows, Discover and Anime: a feature page like Home, with the genres over its
@@ -450,16 +462,26 @@ private fun ShelfPage(model: AppModel, place: Place, rows: List<Row>, first: Foc
 /** A genre's titles, a grid under the filters; the stage shows the focused title faintly behind. */
 @Composable
 private fun GenreGrid(model: AppModel, place: Place, genres: List<String>, genre: String, picked: List<Meta>?, first: FocusRequester) {
-    val width = cardWidth()
-    val perLine = gridColumns(width)
+    val perLine = gridColumns(cardWidth())
+    // The posters share the line out evenly, so the grid ends at the same edge as the rows do.
+    val room = LocalConfiguration.current.screenWidthDp - PageEdge.value - Gutter.value
+    val width = ((room - CardGap.value * (perLine - 1)) / perLine).dp
     val lines = remember(picked, perLine) { picked.orEmpty().chunked(perLine) }
     val keys = genres.map { "$FILTER/$it" } + picked.orEmpty().map { "$genre/${it.id}" }
     val spot = Spot(model, place, keys, LocalSpotRequesters.current)
     var focusedMeta by remember { mutableStateOf<Meta?>(null) }
-    StageOf(focusedMeta?.let { it.background ?: backdropOf(it.id) }, dim = 0.62f)
+    // Before a title has focus, the genre's first title stands behind, drifting in.
+    val behind = focusedMeta ?: picked?.firstOrNull()
+    StageOf(behind?.let { it.background ?: backdropOf(it.id) }, dim = 0.62f, drift = focusedMeta == null)
     LazyColumn(Modifier.fillMaxSize(), state = rememberPageList(model, place), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(top = 28.dp, bottom = 40.dp)) {
         item(key = "filters") { FilterRow(model, place, genres, genre, spot, first) }
-        item(key = "title") { Text(genre, style = H.title, modifier = Modifier.padding(start = PageEdge, top = 18.dp, bottom = 4.dp)) }
+        item(key = "title") {
+            Column(Modifier.padding(start = PageEdge, top = 18.dp, bottom = 4.dp).arrive(genre, 0)) {
+                Eyebrow(place.label)
+                Spacer(Modifier.height(4.dp))
+                Text(genre, style = H.title)
+            }
+        }
         when {
             picked == null -> item(key = "loading") { ShimmerRow(width, Modifier.padding(top = 12.dp)) }
             picked.isEmpty() -> item(key = "none") { EmptyNote(androidx.compose.material.icons.Icons.Outlined.SearchOff, "Nothing in $genre right now", "Try another genre, or come back later.", Modifier.padding(start = PageEdge, top = 24.dp)) }
@@ -486,7 +508,8 @@ private fun GenreGrid(model: AppModel, place: Place, genres: List<String>, genre
 @Composable
 private fun gridColumns(width: androidx.compose.ui.unit.Dp): Int {
     val room = LocalConfiguration.current.screenWidthDp - PageEdge.value - Gutter.value
-    return ((room + CardGap.value) / (width.value + CardGap.value)).toInt().coerceAtLeast(1)
+    // The nearest count: the grid then sizes its posters to fill the line.
+    return kotlin.math.round((room + CardGap.value) / (width.value + CardGap.value)).toInt().coerceAtLeast(1)
 }
 
 /** "No. 3 · Popular movies" where a row is ranked; elsewhere only the row's name. */
