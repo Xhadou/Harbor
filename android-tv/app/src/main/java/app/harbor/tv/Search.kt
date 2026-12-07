@@ -9,6 +9,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -137,7 +138,7 @@ class SearchState(private val prefs: SharedPreferences, private val scope: Corou
 }
 
 private val LETTERS = listOf("abcdef", "ghijkl", "mnopqr", "stuvwx", "yz1234", "567890")
-private val KeySize = 50.dp
+private val KeySize = 46.dp
 private const val KEY_FIRST = "key/a"
 
 /**
@@ -202,7 +203,7 @@ internal fun SearchPage(model: AppModel, first: FocusRequester) {
             val showing: Any = s.results ?: if (s.loading) "loading" else "start"
             FadeThrough(showing, Modifier.fillMaxSize()) { now ->
                 when (now) {
-                    "start" -> StartPane(s)
+                    "start" -> StartPane(model, s)
                     "loading" -> Text("Searching…", style = H.body)
                     else -> {
                         @Suppress("UNCHECKED_CAST")
@@ -249,8 +250,8 @@ private fun QueryLine(query: String) {
 /** Before a search: the profile's recent searches, then genres to browse, as on the Mac. */
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun StartPane(s: SearchState) {
-    Column(Modifier.fillMaxSize()) {
+private fun StartPane(model: AppModel, s: SearchState) {
+    Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState())) {
         if (s.recent.isNotEmpty()) {
             Text("Recent searches", style = H.label.copy(fontSize = 19.sp_()))
             Spacer(Modifier.height(12.dp))
@@ -263,6 +264,23 @@ private fun StartPane(s: SearchState) {
         Spacer(Modifier.height(12.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PLACE_GENRES.forEach { g -> FocusButton(g) { s.browse(g) } }
+        }
+        // Something to land on before a word is typed, as the Apple TV app's search opens on what's popular: Home's first row.
+        val first = model.rows.firstOrNull()
+        val popular = first?.items.orEmpty().take(12)
+        if (first != null && popular.isNotEmpty()) {
+            Spacer(Modifier.height(30.dp))
+            Text(first.title, style = H.label.copy(fontSize = 19.sp_()))
+            androidx.compose.foundation.lazy.LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(CardGap),
+                contentPadding = PaddingValues(top = 14.dp, bottom = 24.dp, end = PageEdge),
+            ) {
+                items(popular, key = { it.id }) { m ->
+                    PreviewCard(m, 112.dp, Modifier.holdMenu(model) { posterMenu(model, m, it) }, onFocus = {}) {
+                        model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
+                    }
+                }
+            }
         }
     }
 }

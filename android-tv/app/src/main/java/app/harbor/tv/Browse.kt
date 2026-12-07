@@ -245,6 +245,8 @@ private fun FeaturePage(
         image = if (hero) slide?.let { it.background ?: backdropOf(it.id) } else spotlight?.picture,
         trailer = if (hero) slide else spotlight?.trailer,
         trailerWaitMs = if (hero) 1_000L else 2_500L,
+        // The rows carry captions over the picture: it steps back a little once the focus is in them.
+        dim = if (hero) 0f else 0.3f,
     )
     val list = rememberPageList(model, place)
     // Back up to the carousel: the whole of it comes back, from the top.
