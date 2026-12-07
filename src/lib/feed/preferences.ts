@@ -1,6 +1,13 @@
 import type { MetaType } from "@/lib/cinemeta";
+import {
+  migrateDeviceTaste,
+  onTasteProfileChange,
+  tasteProfileId,
+} from "@/lib/discover/taste-scope";
 
-const STORAGE_KEY = "harbor.feed-prefs.v2";
+/** Votes are kept per profile; these device-wide keys held everyone's before that. */
+const KEY_PREFIX = "harbor.feed-prefs.v2.";
+const DEVICE_KEY = "harbor.feed-prefs.v2";
 const LEGACY_KEY = "harbor.feed-prefs.v1";
 
 export type FeedVote = "up" | "down";
@@ -19,7 +26,13 @@ type Stored = {
 };
 
 let cache: Stored | null = null;
+let cacheProfileId = "";
 const listeners = new Set<() => void>();
+
+onTasteProfileChange(() => {
+  cache = null;
+  listeners.forEach((l) => l());
+});
 
 function migrate(raw: string): Stored {
   const parsed = JSON.parse(raw) as { votes?: Record<string, unknown>; updatedAt?: number };
@@ -45,9 +58,12 @@ function migrate(raw: string): Stored {
 }
 
 function load(): Stored {
-  if (cache) return cache;
+  const profileId = tasteProfileId();
+  if (cache && cacheProfileId === profileId) return cache;
+  cacheProfileId = profileId;
+  migrateDeviceTaste([DEVICE_KEY, LEGACY_KEY], KEY_PREFIX);
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_KEY);
+    const raw = localStorage.getItem(KEY_PREFIX + profileId);
     cache = raw ? migrate(raw) : { votes: {}, updatedAt: 0 };
   } catch {
     cache = { votes: {}, updatedAt: 0 };
@@ -58,7 +74,7 @@ function load(): Stored {
 function persist() {
   if (!cache) return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
+    localStorage.setItem(KEY_PREFIX + cacheProfileId, JSON.stringify(cache));
   } catch {}
   listeners.forEach((l) => l());
 }
