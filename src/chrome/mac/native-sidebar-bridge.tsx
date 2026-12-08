@@ -40,7 +40,12 @@ export function NativeSidebarBridge({
 }) {
   // Read on every render: skipping the hook while `wanted` is false changes the
   // hook order the first time the sidebar hides, which crashes the app.
-  const covered = useSyncExternalStore(...nativeChromeCoverStore);
+  const coverLayer = useSyncExternalStore(...nativeChromeCoverStore);
+  const { activeProfile, pickerOpen } = useProfiles();
+  // The picker covers the chrome from an effect, after this bridge's first payload has
+  // gone out; at launch that showed the sidebar for a moment before the picker. Its open
+  // state is known on the first render, so it hides the sidebar from the start.
+  const covered = coverLayer || pickerOpen;
   const visible = wanted && !covered;
   const { entries, customization, kid, settings } = useSidebarNavigation();
   const { view, setView, goBack, canGoBack } = useView();
@@ -48,7 +53,6 @@ export function NativeSidebarBridge({
   const reminderCount = useUnseenReminderCount();
   const { go, pinModal } = useGatedNavigation();
   const toggleSidebar = useSidebarToggle();
-  const { activeProfile } = useProfiles();
   const { locked } = useParental();
   const collapsed = settings.sidebarCollapsed;
   // Non-null while Settings is on screen: its pages take the list's place.
