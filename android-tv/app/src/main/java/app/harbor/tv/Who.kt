@@ -1,6 +1,7 @@
 package app.harbor.tv
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -205,9 +206,9 @@ fun PinScreen(model: AppModel, s: Screen.Pin) {
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                PinKey("Back", Modifier, small = true) { model.back() }
+                PinKey("Cancel", Modifier, small = true) { model.back() }
                 PinKey("0", Modifier) { press("0") }
-                PinKey("Del", Modifier, small = true) { entry = entry.dropLast(1) }
+                PinKey("Delete", Modifier, icon = androidx.compose.material.icons.Icons.AutoMirrored.Outlined.Backspace) { entry = entry.dropLast(1) }
             }
         }
     }
@@ -229,23 +230,25 @@ internal fun ProfileGlow(glow: Color) {
     )
 }
 
-/** A key of the PIN pad: a round glass key that fills white and lifts with the focus. */
+/** A key of the PIN pad: a round glass key that fills white and lifts, with its shadow, with the focus. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun PinKey(label: String, modifier: Modifier, small: Boolean = false, onClick: () -> Unit) {
+private fun PinKey(label: String, modifier: Modifier, small: Boolean = false, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val lift by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "pinKey")
     val fill by androidx.compose.animation.animateColorAsState(if (focused) H.light else H.glass, tween(fx.liftMs), label = "pinFill")
     Box(
         modifier.size(54.dp)
-            .graphicsLayer { scaleX = lift; scaleY = lift }
+            // The same lift and shadow as every control; a round key grows a little further.
+            .controlLift(focused, round = true, by = 1f)
             .background(fill, CircleShape)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = null, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = H.label.copy(color = if (focused) H.onLight else H.text, fontSize = if (small) 13.sp_() else 21.sp_()))
+        val ink = if (focused) H.onLight else H.text
+        if (icon != null) androidx.compose.foundation.Image(icon, label, Modifier.size(22.dp), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(ink))
+        else Text(label, style = H.label.copy(color = ink, fontSize = if (small) 13.sp_() else 21.sp_()))
     }
 }
 
@@ -275,21 +278,11 @@ fun HarborLoginScreen(model: AppModel) {
     var show by remember { mutableStateOf(false) }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
-    Column(Modifier.fillMaxSize().padding(horizontal = 96.dp), verticalArrangement = Arrangement.Center) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text("Harbor account", style = H.title.copy(fontSize = 48.sp_()))
-            Spacer(Modifier.height(12.dp))
-            Text("Sign in with the username and password you use in Harbor on your computer to bring your profiles here.", style = H.body)
-        }
-        Column(Modifier.weight(1f).padding(start = 48.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Field("Username", user, false, ImeAction.Next, Modifier.focusRequester(first)) { user = it }
-            Field("Password", pass, !show, ImeAction.Done, Modifier) { pass = it }
-            FocusButton(if (show) "Hide password" else "Show password", Modifier.fillMaxWidth()) { show = !show }
-            model.error?.let { Text(it, style = H.body.copy(color = Color(0xFFFF8A80))) }
-            FocusButton(if (model.busy) "Signing in…" else "Sign in", Modifier.fillMaxWidth()) { model.signInHarbor(user, pass) }
-        }
-    }
-    UpdateCard(model, { runCatching { first.requestFocus() } }, Modifier.padding(top = 32.dp))
+    SignInPage("Your Harbor account", "Use the username and password from Harbor on your computer.", model, first) {
+        Field("Username", user, false, ImeAction.Next, Modifier.focusRequester(first)) { user = it }
+        Field("Password", pass, !show, ImeAction.Done, Modifier) { pass = it }
+        SignInError(model.error)
+        FocusButton(if (model.busy) "Signing in…" else "Sign in", Modifier.fillMaxWidth(), primary = true) { model.signInHarbor(user, pass) }
+        FocusButton(if (show) "Hide password" else "Show password", Modifier.fillMaxWidth()) { show = !show }
     }
 }

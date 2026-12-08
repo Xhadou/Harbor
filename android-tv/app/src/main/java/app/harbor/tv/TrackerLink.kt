@@ -32,35 +32,26 @@ fun LinkScreen(model: AppModel, s: Screen.Link) {
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     val state = model.link
     val code = (state as? AppModel.LinkState.Code)?.code
-    Column(Modifier.fillMaxSize().padding(horizontal = 96.dp), verticalArrangement = Arrangement.Center) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Connect ${s.tracker.label}", style = H.title.copy(fontSize = 48.sp_()))
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    "On your phone or computer, go to ${code?.url ?: s.tracker.site} and type this code. " +
-                        "What this profile watches is marked on ${s.tracker.label} from then on.",
-                    style = H.body,
-                )
+    // Laid out as the sign-in pages are: what to do, then the code, large, to read from the sofa.
+    SignInPage("Connect ${s.tracker.label}", "On your phone or computer, go to ${code?.url ?: s.tracker.site} and enter this code.", model, first) {
+        Text(
+            code?.userCode ?: "• • • •",
+            style = H.title.copy(fontSize = 44.sp_(), fontFamily = FontFamily.Monospace, letterSpacing = androidx.compose.ui.unit.TextUnit(6f, androidx.compose.ui.unit.TextUnitType.Sp)),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(16.dp)).padding(vertical = 22.dp),
+        )
+        when (state) {
+            is AppModel.LinkState.Failed -> {
+                SignInError(state.why)
+                FocusButton("Try again", Modifier.fillMaxWidth().focusRequester(first), primary = true) { model.connect(s.tracker) }
+                FocusButton("Cancel", Modifier.fillMaxWidth()) { model.back() }
             }
-            Column(Modifier.weight(1f).padding(start = 48.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            else -> {
                 Text(
-                    code?.userCode ?: "…",
-                    style = H.title.copy(fontSize = 40.sp_(), fontFamily = FontFamily.Monospace),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().background(H.surface, RoundedCornerShape(16.dp)).padding(vertical = 22.dp),
+                    if (code == null) "Asking ${s.tracker.label} for a code…" else "Waiting for the code. What this profile watches is marked on ${s.tracker.label} from then on.",
+                    style = H.body.copy(color = H.text.copy(alpha = 0.6f)), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
                 )
-                when (state) {
-                    is AppModel.LinkState.Failed -> {
-                        Text(state.why, style = H.body.copy(color = Color(0xFFFF8A80)))
-                        FocusButton("Try again", Modifier.fillMaxWidth().focusRequester(first)) { model.connect(s.tracker) }
-                        FocusButton("Cancel", Modifier.fillMaxWidth()) { model.back() }
-                    }
-                    else -> {
-                        Text(if (code == null) "Asking ${s.tracker.label} for a code…" else "Waiting for you to type it…", style = H.body)
-                        FocusButton("Cancel", Modifier.fillMaxWidth().focusRequester(first)) { model.back() }
-                    }
-                }
+                FocusButton("Cancel", Modifier.fillMaxWidth().focusRequester(first)) { model.back() }
             }
         }
     }
