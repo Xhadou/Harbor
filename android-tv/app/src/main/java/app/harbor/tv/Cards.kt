@@ -98,46 +98,24 @@ internal fun pressSquish(focused: Boolean): Squish {
 }
 
 /**
- * Light catching a lifted card: a soft sheen over its top, and once, as the focus lands, a band
- * of light sweeping across it corner to corner, as tvOS's cards catch the light when they tilt.
- * Drawn as one rounded rectangle on the card itself: no layer, no offscreen pass, on every tier.
+ * A lifted card's edge catching the light: one hairline, a little brighter along the top, and
+ * nothing laid over the artwork. The lift and its shadow say where the focus is; a wash or a
+ * band of light passing over the picture only fogs it. One stroked rounded rectangle, no layer.
  */
 @Composable
 private fun Sheen(focused: Boolean) {
     val fx = LocalFx.current
     val a by animateFloatAsState(if (focused) 1f else 0f, tween(fx.liftMs + 60), label = "sheen")
-    val sweep = remember { androidx.compose.animation.core.Animatable(0f) }
-    androidx.compose.runtime.LaunchedEffect(focused) {
-        if (!focused) return@LaunchedEffect
-        sweep.snapTo(0f)
-        kotlinx.coroutines.delay(fx.liftMs / 2L)
-        sweep.animateTo(1f, tween(GLINT_MS, easing = androidx.compose.animation.core.FastOutSlowInEasing))
-    }
     if (a <= 0f) return
     Box(
         Modifier.fillMaxSize().drawBehind {
             val r = androidx.compose.ui.geometry.CornerRadius(CardRadius.toPx())
-            drawRoundRect(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.14f * a), 0.4f to Color.Transparent), cornerRadius = r)
-            // The card's edge catches the light: a hairline, brightest along the top, not a ring.
             val hair = 1.dp.toPx()
             drawRoundRect(
-                Brush.verticalGradient(0f to Color.White.copy(alpha = 0.55f * a), 0.5f to Color.White.copy(alpha = 0.16f * a), 1f to Color.White.copy(alpha = 0.26f * a)),
+                Brush.verticalGradient(0f to Color.White.copy(alpha = 0.3f * a), 0.35f to Color.White.copy(alpha = 0.07f * a), 1f to Color.White.copy(alpha = 0.1f * a)),
                 topLeft = androidx.compose.ui.geometry.Offset(hair / 2, hair / 2), size = androidx.compose.ui.geometry.Size(size.width - hair, size.height - hair),
                 cornerRadius = r, style = androidx.compose.ui.graphics.drawscope.Stroke(hair),
             )
-            val t = sweep.value
-            if (t in 0.001f..0.999f) {
-                // A diagonal band, a third of the card wide, from beyond its left edge to beyond its right.
-                val w = size.width; val h = size.height
-                val x = -w * 0.6f + t * w * 2.2f
-                drawRoundRect(
-                    Brush.linearGradient(
-                        0f to Color.Transparent, 0.5f to Color.White.copy(alpha = 0.22f * a), 1f to Color.Transparent,
-                        start = androidx.compose.ui.geometry.Offset(x, 0f), end = androidx.compose.ui.geometry.Offset(x + w * 0.45f, h * 0.45f),
-                    ),
-                    cornerRadius = r,
-                )
-            }
         },
     )
 }
@@ -166,8 +144,6 @@ internal fun Modifier.shimmer(): Modifier {
     }
 }
 
-/** How long the light takes to cross a focused card. */
-private const val GLINT_MS = 720
 
 /**
  * A poster. `label`: the name under it, for grids; rows leave it out, as the title's details

@@ -57,6 +57,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.utf16CodePoint
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -144,6 +145,12 @@ class SearchState(private val prefs: SharedPreferences, private val scope: Corou
 private val LETTERS = listOf("abcdef", "ghijkl", "mnopqr", "stuvwx", "yz1234", "567890")
 private val KeySize = 42.dp
 private val ResultInset = 14.dp
+private val KeysWidth = KeySize * 6 + 6.dp * 5
+/** The gap between the keys and what is beside them. */
+private val KeysGap = 40.dp
+/** How far under the results' top edge the line in focus rests: room above it for its section's name. */
+private val ResultRest = 46.dp
+private const val RESULTS_ACROSS = 4
 private const val KEY_FIRST = "key/a"
 
 /**
@@ -186,7 +193,7 @@ internal fun SearchPage(model: AppModel, first: FocusRequester) {
                 }
             },
     ) {
-        Column(Modifier.width(KeySize * 6 + 6.dp * 5)) {
+        Column(Modifier.width(KeysWidth)) {
             QueryLine(s.query)
             Spacer(Modifier.height(18.dp))
             LETTERS.forEach { line ->
@@ -207,7 +214,7 @@ internal fun SearchPage(model: AppModel, first: FocusRequester) {
             KeyCap("Clear", null, KeySize * 6 + 30.dp, Modifier) { s.set("") }
         }
         // The results' rows keep a margin of their own, so a lifted first card is never cut.
-        Spacer(Modifier.width(40.dp - ResultInset))
+        Spacer(Modifier.width(KeysGap - ResultInset))
         Box(Modifier.weight(1f).fillMaxHeight()) {
             val showing: Any = s.results ?: if (s.loading) "loading" else "start"
             FadeThrough(showing, Modifier.fillMaxSize()) { now ->
@@ -220,18 +227,53 @@ internal fun SearchPage(model: AppModel, first: FocusRequester) {
                         if (rows.isEmpty()) {
                             EmptyNote(Icons.Outlined.Search, "Nothing found", "No film or series matches “${s.query.trim()}”. Try fewer letters.", Modifier.padding(top = 60.dp))
                         } else {
-                            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
-                                itemsIndexed(rows, key = { _, r -> r.title }) { ri, row ->
-                                    Box(Modifier.arrive(rows, ri)) { Section(row.title, edge = ResultInset, startIndex = spot.indexIn(row.title, row.items.map { it.id })) {
-                                        items(row.items, key = { it.id }) { m ->
-                                            val key = "${row.title}/${m.id}"
-                                            PreviewCard(m, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, onFocus = { spot.left(key); behind = m.background ?: backdropOf(m.id) }) {
-                                                s.keep()
-                                                model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
-                                            }
-                                        }
-                                    } }
-                                }
+                            ResultGrid(model, rows, spot, first, onKeep = s::keep) { behind = it }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * What was found, as Netflix sets results beside its keys: a grid of posters under each kind's
+ * name, moving a whole line at a time. The line in focus always rests on the same line, with its
+ * kind's name over it, and what has gone above fades out, so nothing stops half cut.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun ResultGrid(model: AppModel, rows: List<Row>, spot: Spot, first: FocusRequester, onKeep: () -> Unit, onBehind: (String?) -> Unit) {
+    val screen = androidx.compose.ui.platform.LocalConfiguration.current
+    val room = screen.screenWidthDp - PageEdge.value - KeysWidth.value - KeysGap.value - Gutter.value
+    val width = ((room - CardGap.value * (RESULTS_ACROSS - 1)) / RESULTS_ACROSS).dp
+    val rest = with(androidx.compose.ui.platform.LocalDensity.current) { ResultRest.toPx() }
+    val scroll = remember(rest) {
+        object : androidx.compose.foundation.gestures.BringIntoViewSpec {
+            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = offset - rest
+        }
+    }
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides scroll) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = (screen.screenHeightDp * 0.5f).dp)) {
+            rows.forEachIndexed { ri, row ->
+                val lines = row.items.chunked(RESULTS_ACROSS)
+                item(key = "head/${row.title}") {
+                    Text(
+                        row.title, style = H.headline.copy(color = H.text.copy(alpha = 0.8f)),
+                        // Its height sets the first line on the line every focused line comes to.
+                        modifier = Modifier.fadeAbove(gone = -0.05f, whole = 0f).arrive(rows, ri).padding(start = ResultInset, bottom = 15.dp),
+                    )
+                }
+                items(lines.size, key = { "${row.title}/line$it" }) { i ->
+                    Row(
+                        Modifier.fadeAbove(gone = -0.02f, whole = 0.04f).arrive(rows, ri + i).padding(start = ResultInset, end = Gutter, top = 12.dp, bottom = 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(CardGap),
+                    ) {
+                        lines[i].forEach { m ->
+                            val key = "${row.title}/${m.id}"
+                            PreviewCard(m, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, onFocus = { spot.left(key); onBehind(m.background ?: backdropOf(m.id)) }) {
+                                onKeep()
+                                model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
                             }
                         }
                     }
@@ -302,20 +344,20 @@ private fun StartPane(model: AppModel, s: SearchState, onBehind: (String?) -> Un
     }
 }
 
-/** One key of the grid: quiet until focused, then filled light and lifted, like the rail's items. */
+/** One key of the grid: quiet glass until focused, then filled light and lifted off the grid. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun KeyCap(label: String, icon: ImageVector?, width: Dp, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val scale by animateFloatAsState(if (focused) 1f + (fx.lift - 1f) * 0.8f else 1f, tween(fx.liftMs), label = "key")
+    val fill by androidx.compose.animation.animateColorAsState(if (focused) H.light else Color.White.copy(alpha = 0.07f), tween(fx.liftMs), label = "keyFill")
     val ink = if (focused) H.onLight else H.text
     Box(
         modifier
             .width(width).height(KeySize)
-            .graphicsLayer { scaleX = scale; scaleY = scale }
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (focused) H.light else H.surface)
+            // A wide key lifts by less, so every key rises the same few pixels.
+            .controlLift(focused, by = if (width > KeySize * 1.5f) 0.35f else 1.2f)
+            .background(fill, RoundedCornerShape(9.dp))
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = null, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
