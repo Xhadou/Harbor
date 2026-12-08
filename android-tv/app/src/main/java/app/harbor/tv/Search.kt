@@ -32,6 +32,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Backspace
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.runtime.Composable
@@ -306,6 +307,35 @@ private fun QueryLine(query: String) {
     }
 }
 
+/**
+ * A recent search or a genre: as light as the keyboard's keys at rest (faint glass, words in
+ * a regular weight), so the start pane doesn't outweigh the keys; focus fills it white and lifts
+ * it as it does any control. A recent search carries a small clock, to say it is one.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun SearchChip(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    val fx = LocalFx.current
+    val fill by androidx.compose.animation.animateColorAsState(if (focused) H.light else Color.White.copy(alpha = 0.07f), tween(fx.liftMs), label = "chipFill")
+    val ink = if (focused) H.onLight else H.text.copy(alpha = 0.86f)
+    Row(
+        Modifier
+            .controlLift(focused, by = 0.5f)
+            .background(fill, RoundedCornerShape(50))
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(interactionSource = null, indication = null, onClick = onClick)
+            .padding(start = if (icon != null) 14.dp else 20.dp, end = 20.dp, top = 9.dp, bottom = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) {
+            androidx.compose.foundation.Image(icon, null, Modifier.size(17.dp), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(ink.copy(alpha = if (focused) 0.7f else 0.5f)))
+            Spacer(Modifier.width(7.dp))
+        }
+        Text(label, style = H.body.copy(color = ink, fontSize = 16.sp_()), maxLines = 1)
+    }
+}
+
 /** Before a search: the profile's recent searches, then genres to browse, as on the Mac. */
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -315,14 +345,14 @@ private fun StartPane(model: AppModel, s: SearchState, onBehind: (String?) -> Un
             Text("Recent searches", style = H.label.copy(fontSize = 19.sp_()))
             Spacer(Modifier.height(12.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                s.recent.forEach { q -> FocusButton(q) { s.set(q) } }
+                s.recent.forEach { q -> SearchChip(q, androidx.compose.material.icons.Icons.Outlined.History) { s.set(q) } }
             }
             Spacer(Modifier.height(30.dp))
         }
         Text("Browse by genre", style = H.label.copy(fontSize = 19.sp_()))
         Spacer(Modifier.height(12.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            PLACE_GENRES.forEach { g -> FocusButton(g) { s.browse(g) } }
+            PLACE_GENRES.forEach { g -> SearchChip(g) { s.browse(g) } }
         }
         // Something to land on before a word is typed, as the Apple TV app's search opens on what's popular: Home's first row.
         val first = model.rows.firstOrNull()
