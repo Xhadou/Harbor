@@ -206,8 +206,8 @@ Follows the Mac's macOS title page (`views/detail.tsx`, `detail/title-plate.tsx`
   what opened them.
 - Lite: no gradients over the picture, only a fade along its foot. Opening runs at a
   6 ms median; moving through the episodes at 8 ms, 26 ms at the 90th percentile.
-- "Show more" under a synopsis longer than four lines (the Mac's `detail/synopsis.tsx`).
-  Cinemeta's synopses rarely run that long, so it seldom shows.
+- The page ends with About, as the Apple TV app's title pages do: the whole synopsis and the
+  facts and ratings on panels. It replaced the Mac's "Show more" (`detail/synopsis.tsx`).
 - Under the episodes, in the Mac's order: "Cast · N" (`detail/media-rails.tsx`,
   `cast-card.tsx`), then one "More Like This" row joining TMDB's recommendations and
   similar titles, as macOS does. The cards are the Home row cards, previews included.
