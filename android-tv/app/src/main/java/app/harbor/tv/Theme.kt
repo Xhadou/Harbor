@@ -81,10 +81,13 @@ fun HarborTheme(content: @Composable () -> Unit) {
 /** A button that fills light when focused, like the selected row in Harbor on the Mac. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-fun FocusButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun FocusButton(label: String, modifier: Modifier = Modifier, primary: Boolean = false, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val fill by androidx.compose.animation.animateColorAsState(if (focused) H.light else H.glass, tween(fx.liftMs), label = "btnFill")
+    // The primary one a little brighter at rest, as a pill button's is; focus fills either.
+    val fill by androidx.compose.animation.animateColorAsState(
+        if (focused) H.light else if (primary) Color.White.copy(alpha = 0.3f) else H.glass, tween(fx.liftMs), label = "btnFill",
+    )
     Box(
         modifier
             .controlLift(focused)
