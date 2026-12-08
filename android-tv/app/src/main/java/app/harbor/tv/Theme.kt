@@ -105,7 +105,7 @@ fun FocusButton(label: String, modifier: Modifier = Modifier, onClick: () -> Uni
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-fun FilterChip(label: String, chosen: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun FilterChip(label: String, chosen: Boolean, modifier: Modifier = Modifier, pad: androidx.compose.ui.unit.Dp = 18.dp, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
     val shape = RoundedCornerShape(50)
@@ -118,7 +118,7 @@ fun FilterChip(label: String, chosen: Boolean, modifier: Modifier = Modifier, on
             .background(fill, shape)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = null, indication = null, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 8.dp),
+            .padding(horizontal = pad, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(label, style = H.label.copy(color = if (focused) H.onLight else if (chosen) H.text else H.text.copy(alpha = 0.62f), fontSize = 16.sp_()), maxLines = 1, softWrap = false)
