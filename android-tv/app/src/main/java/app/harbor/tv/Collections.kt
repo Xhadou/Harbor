@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,6 +17,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -115,7 +120,7 @@ fun CollectionsScreen(model: AppModel) {
 }
 
 /** A collection's page: its poster, name and overview, then its films in release order. */
-@OptIn(ExperimentalTvMaterial3Api::class)
+@OptIn(ExperimentalTvMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun CollectionScreen(model: AppModel, s: Screen.Collection) {
     val c = model.collections[s.id]
@@ -125,49 +130,55 @@ fun CollectionScreen(model: AppModel, s: Screen.Collection) {
     // The saga's own wide picture stands behind the page, drifting in; a focused film's takes over.
     var behind by remember { mutableStateOf<Meta?>(null) }
     StageOf(behind?.let { it.background ?: backdropOf(it.id) } ?: c?.backdrop, dim = 0.5f, drift = behind == null)
-    // Nothing moves while the focused row is in view, so the header stays above the first row.
-    CompositionLocalScroll {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 36.dp, bottom = 56.dp)) {
-            item {
-                Row(Modifier.padding(start = PageEdge, end = Gutter, bottom = 12.dp), verticalAlignment = Alignment.Bottom) {
-                    val poster = c?.poster ?: s.poster
-                    androidx.compose.foundation.layout.Box(
-                        Modifier.arrive(s.id, 0, rise = 24.dp).size(140.dp, 210.dp)
-                            .shadow(24.dp, RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp)).background(H.surface),
-                    ) {
-                        if (poster != null) AsyncImage(poster, s.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    // A page of stops, as a person's: the header and the films fit on the screen together, and
+    // the films never move the page by themselves.
+    val scroll = rememberScrollState()
+    val page = remember(scroll) { StopPage(scroll) }
+    CompositionLocalProvider(LocalBringIntoViewSpec provides Still) {
+        Column(Modifier.fillMaxSize().focusProperties { canFocus = false }.verticalScroll(scroll).onPlaced { page.content = it }.padding(top = 36.dp)) {
+            Row(Modifier.padding(start = PageEdge, end = Gutter, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                val poster = c?.poster ?: s.poster
+                // As tall as a person's portrait, so the two pages sit alike.
+                androidx.compose.foundation.layout.Box(
+                    Modifier.arrive(s.id, 0, rise = 24.dp).size(112.dp, 168.dp)
+                        .focusShadow { 0.8f }.clip(RoundedCornerShape(CardRadius)).background(H.surface),
+                ) {
+                    if (poster != null) AsyncImage(poster, s.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                }
+                Spacer(Modifier.width(40.dp))
+                Column(Modifier.widthIn(max = 900.dp)) {
+                    val parts = c?.parts.orEmpty()
+                    val years = parts.mapNotNull { it.releaseInfo?.take(4)?.toIntOrNull() }
+                    val span = when {
+                        years.isEmpty() -> ""
+                        years.min() == years.max() -> " · ${years.min()}"
+                        else -> " · ${years.min()} – ${years.max()}"
                     }
-                    Spacer(Modifier.width(40.dp))
-                    Column(Modifier.widthIn(max = 900.dp).padding(bottom = 6.dp)) {
-                        val parts = c?.parts.orEmpty()
-                        val years = parts.mapNotNull { it.releaseInfo?.take(4)?.toIntOrNull() }
-                        val span = when {
-                            years.isEmpty() -> ""
-                            years.min() == years.max() -> " · ${years.min()}"
-                            else -> " · ${years.min()} – ${years.max()}"
-                        }
-                        val count = if (parts.isEmpty()) "" else " · ${parts.size} ${if (parts.size == 1) "film" else "films"}"
-                        Eyebrow("Collection$count$span", Modifier.arrive(s.id, 1).padding(bottom = 6.dp))
-                        Text(c?.name?.ifBlank { null } ?: s.name, Modifier.arrive(s.id, 1), style = H.title.copy(fontSize = 40.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        c?.overview?.let {
-                            Text(it, Modifier.arrive(s.id, 2).padding(top = 10.dp), style = H.body.copy(color = H.text.copy(alpha = 0.86f), lineHeight = 26.sp_()), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        }
-                        when {
-                            loading -> {}
-                            c == null -> Text("Its films need the TMDB key from Harbor on your Mac.", Modifier.padding(top = 10.dp), style = H.body.copy(color = H.dim))
-                            c.parts.isEmpty() -> Text("No films listed.", Modifier.padding(top = 10.dp), style = H.body.copy(color = H.dim))
-                        }
+                    val count = if (parts.isEmpty()) "" else " · ${parts.size} ${if (parts.size == 1) "film" else "films"}"
+                    Eyebrow("Collection$count$span", Modifier.arrive(s.id, 1).padding(bottom = 6.dp))
+                    Text(c?.name?.ifBlank { null } ?: s.name, Modifier.arrive(s.id, 1), style = H.title.copy(fontSize = 40.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    c?.overview?.let {
+                        Text(it, Modifier.arrive(s.id, 2).padding(top = 10.dp), style = H.body.copy(color = H.text.copy(alpha = 0.86f), lineHeight = 26.sp_()), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                    when {
+                        loading -> {}
+                        c == null -> Text("Its films need the TMDB key from Harbor on your Mac.", Modifier.padding(top = 10.dp), style = H.body.copy(color = H.dim))
+                        c.parts.isEmpty() -> Text("No films listed.", Modifier.padding(top = 10.dp), style = H.body.copy(color = H.dim))
                     }
                 }
             }
-            if (loading) item(key = "loading") { ShimmerRow(width) }
-            if (!c?.parts.isNullOrEmpty()) item(key = "films") {
-                Section("Films") {
-                    items(c!!.parts, key = { it.id }) { m ->
-                        val me = requesters.getOrPut(m.id) { FocusRequester() }
-                        PreviewCard(m, width, Modifier.focusRequester(me).holdMenu(model) { posterMenu(model, m, it) }, onFocus = { behind = m }) {
-                            model.collectionReturn[s.id] = m.id
-                            model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
+            if (loading) ShimmerRow(width)
+            if (!c?.parts.isNullOrEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                Stop(page, top = true) {
+                    val start = c!!.parts.indexOfFirst { it.id == model.collectionReturn[s.id] }
+                    TitleRow("Films", startIndex = start) {
+                        items(c.parts, key = { it.id }) { m ->
+                            val me = requesters.getOrPut(m.id) { FocusRequester() }
+                            PreviewCard(m, width, Modifier.focusRequester(me).holdMenu(model) { posterMenu(model, m, it) }, onFocus = { behind = m }) {
+                                model.collectionReturn[s.id] = m.id
+                                model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
+                            }
                         }
                     }
                 }

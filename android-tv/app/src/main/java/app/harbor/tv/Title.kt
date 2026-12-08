@@ -141,7 +141,7 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
         trailerWaitMs = 1_500L,
         paused = picking || trailerOpen || below,
     )
-    val page = remember(pageScroll) { TitlePage(pageScroll) }
+    val page = remember(pageScroll) { StopPage(pageScroll) }
     val screenHeight = LocalConfiguration.current.screenHeightDp
     Box(Modifier.fillMaxSize()) {
         // The page moves only to its stops: the top, then each part under it in turn ([Stop]).
@@ -210,10 +210,22 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                     if (cast.isNotEmpty()) {
                         Spacer(Modifier.height(26.dp))
                         Stop(page) {
-                            TitleRow("Cast") {
+                            // Back from a person's page lands on their card again, as More Like This does.
+                            val back = model.relatedReturn[d.id]?.removePrefix(CAST_RETURN)
+                            TitleRow("Cast", startIndex = cast.indexOfFirst { it.id?.toString() == back }) {
                                 items(cast.size.coerceAtMost(MaxCast)) { i ->
                                     val c = cast[i]
-                                    CastCard(c) { c.id?.let { model.openPerson(Screen.Person(it, c.name, c.photo)) } }
+                                    val me = remember { FocusRequester() }
+                                    if (c.id != null && model.relatedReturn[d.id] == "$CAST_RETURN${c.id}" && model.stack.lastOrNull() == d) LaunchedEffect(Unit) {
+                                        model.relatedReturn.remove(d.id)
+                                        runCatching { me.requestFocus() }.onFailure { runCatching { playFocus.requestFocus() } }
+                                    }
+                                    CastCard(c, Modifier.focusRequester(me)) {
+                                        c.id?.let {
+                                            model.relatedReturn[d.id] = "$CAST_RETURN$it"
+                                            model.openPerson(Screen.Person(it, c.name, c.photo))
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -255,48 +267,6 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
     }
 }
 
-/** The title page's scroll and where its content lies, for the parts that come to rest in it. */
-private class TitlePage(val scroll: androidx.compose.foundation.ScrollState) {
-    var content: androidx.compose.ui.layout.LayoutCoordinates? = null
-}
-
-/** On the title page a focused card moves nothing by itself: the page goes only to its stops. */
-@OptIn(ExperimentalFoundationApi::class)
-private object Still : androidx.compose.foundation.gestures.BringIntoViewSpec {
-    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = 0f
-}
-
-/**
- * A part of the page under the top (the episodes, the cast, More Like This, About). When the
- * focus comes into it the page settles with its heading on one line near the top of the screen,
- * every time, and what is above it has faded out by then: the page is never left resting with
- * a row or a line of words cut in half. `rest`: how far down the screen its top comes to.
- */
-@Composable
-private fun Stop(page: TitlePage, rest: androidx.compose.ui.unit.Dp = 46.dp, content: @Composable () -> Unit) {
-    val fx = LocalFx.current
-    val scope = rememberCoroutineScope()
-    val density = LocalDensity.current
-    val restPx = with(density) { rest.toPx() }
-    val band = with(density) { 70.dp.toPx() }
-    val y = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
-    Column(
-        Modifier
-            // Measured against the page's own content, not the screen: the screen is scaled
-            // while the page opens, and a place read then would be wrong for good.
-            .onPlaced { me -> page.content?.takeIf { it.isAttached }?.let { y.floatValue = it.localPositionOf(me, androidx.compose.ui.geometry.Offset.Zero).y } }
-            .onFocusChanged {
-                if (it.hasFocus) scope.launch {
-                    page.scroll.animateScrollTo((y.floatValue - restPx).toInt().coerceAtLeast(0), tween(fx.liftMs + 280, easing = Settle))
-                }
-            }
-            .graphicsLayer {
-                alpha = ((y.floatValue - page.scroll.value + band) / (restPx + band)).coerceIn(0f, 1f)
-                compositingStrategy = CompositingStrategy.ModulateAlpha
-            },
-    ) { content() }
-}
-
 /**
  * The top of the page: nearly the whole screen, its words low on the left over the stage's
  * picture, as the Apple TV app's title pages are laid out; the episodes' heading shows under
@@ -304,15 +274,11 @@ private fun Stop(page: TitlePage, rest: androidx.compose.ui.unit.Dp = 46.dp, con
  * words fade out as they leave.
  */
 @Composable
-private fun TitleHero(d: Screen.Detail, meta: Meta?, eyebrow: String?, page: TitlePage, below: @Composable () -> Unit) {
+private fun TitleHero(d: Screen.Detail, meta: Meta?, eyebrow: String?, page: StopPage, below: @Composable () -> Unit) {
     val fx = LocalFx.current
     val height = (LocalConfiguration.current.screenHeightDp * 0.9f).dp
-    val scope = rememberCoroutineScope()
     val fade = with(LocalDensity.current) { (height * 0.3f).toPx() }
-    Box(
-        Modifier.fillMaxWidth().height(height)
-            .onFocusChanged { if (it.hasFocus) scope.launch { page.scroll.animateScrollTo(0, tween(fx.liftMs + 280, easing = Settle)) } },
-    ) {
+    Box(Modifier.fillMaxWidth().height(height).stopTop(page)) {
         Column(
             Modifier.align(Alignment.BottomStart).padding(start = TitleEdge, end = TitleEdge, bottom = 34.dp)
                 .graphicsLayer { alpha = (1f - page.scroll.value / fade).coerceIn(0f, 1f); compositingStrategy = CompositingStrategy.ModulateAlpha },
@@ -443,6 +409,9 @@ private fun Synopsis(text: String) {
     )
 }
 
+/** What the title page keeps for a cast card left for a person's page, beside a related title's id. */
+private const val CAST_RETURN = "cast:"
+
 /** How many of the cast the row holds: a series' cast across every season runs to hundreds. */
 private const val MaxCast = 24
 
@@ -452,7 +421,7 @@ private const val MaxCast = 24
  */
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-private fun TitleRow(title: String, startIndex: Int = -1, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
+internal fun TitleRow(title: String, startIndex: Int = -1, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
     val fx = LocalFx.current
     var inRow by remember { mutableStateOf(false) }
     val lit by animateFloatAsState(if (inRow) 1f else 0f, tween(fx.liftMs + 80), label = "titleRowLit")
@@ -527,12 +496,12 @@ private fun About(meta: Meta, episodes: List<Video>, model: AppModel) {
 
 /** One of About's panels: glass at rest, lifted and a little brighter with the focus. */
 @Composable
-private fun Panel(width: androidx.compose.ui.unit.Dp, content: @Composable () -> Unit) {
+internal fun Panel(width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp = 212.dp, content: @Composable () -> Unit) {
     val fx = LocalFx.current
     var focused by remember { mutableStateOf(false) }
     val fill by androidx.compose.animation.animateColorAsState(Color.White.copy(alpha = if (focused) 0.2f else 0.1f), tween(fx.liftMs), label = "panelFill")
     Column(
-        Modifier.width(width).height(212.dp)
+        Modifier.width(width).height(height)
             .controlLift(focused, by = 0.5f)
             .background(fill, RoundedCornerShape(CardRadius))
             .onFocusChanged { focused = it.isFocused }
@@ -547,7 +516,7 @@ private fun Panel(width: androidx.compose.ui.unit.Dp, content: @Composable () ->
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun CastCard(c: CastMember, onOpen: () -> Unit) {
+private fun CastCard(c: CastMember, modifier: Modifier = Modifier, onOpen: () -> Unit) {
     val fx = LocalFx.current
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -556,7 +525,7 @@ private fun CastCard(c: CastMember, onOpen: () -> Unit) {
     val px = with(density) { (size.toPx() * fx.imageScale * fx.lift).toInt() }
     Column(Modifier.width(118.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
-            Modifier.size(size)
+            modifier.size(size)
                 // A portrait has no edge to light, so it grows further than a card does.
                 .controlLift(focused, round = true, by = 1.8f)
                 .background(H.surface, androidx.compose.foundation.shape.CircleShape)
