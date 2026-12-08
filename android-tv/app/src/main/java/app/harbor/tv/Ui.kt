@@ -217,7 +217,8 @@ internal fun StreamList(model: AppModel, streams: List<Stream>?, title: String, 
             repeat(5) { Box(Modifier.fillMaxWidth().height(68.dp).shimmer()) }
         }
         streams.isEmpty() -> EmptyNote(androidx.compose.material.icons.Icons.Outlined.Info, "No sources", "None of your addons has a stream for this title.", Modifier.padding(top = 40.dp))
-        else -> LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Room round the rows for the focused one's lift and shadow, inside the list's own edges.
+        else -> LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 24.dp)) {
             items(streams.size) { i ->
                 val s = streams[i]
                 StreamRow(s, best = i == 0 && s.playable, if (i == 0) Modifier.focusRequester(first) else Modifier) {
@@ -244,13 +245,12 @@ private fun StreamRow(s: Stream, best: Boolean, modifier: Modifier, onClick: () 
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
     val tags = remember(s) { streamTags(s.name, s.detail) }
-    val lift by androidx.compose.animation.core.animateFloatAsState(if (focused) 1.02f else 1f, androidx.compose.animation.core.tween(fx.liftMs), label = "streamLift")
-    val fill by androidx.compose.animation.animateColorAsState(if (focused) H.light else H.surface, androidx.compose.animation.core.tween(fx.liftMs), label = "streamFill")
+    val fill by androidx.compose.animation.animateColorAsState(if (focused) H.light else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.06f), androidx.compose.animation.core.tween(fx.liftMs), label = "streamFill")
     val fg = if (focused) H.onLight else H.text
     val dim = if (focused) H.onLight.copy(alpha = 0.62f) else H.dim
     Row(
         modifier.fillMaxWidth()
-            .graphicsLayer { scaleX = lift; scaleY = lift }
+            .controlLift(focused, by = 0.25f)
             .background(fill, RoundedCornerShape(14.dp))
             .onFocusChanged { focused = it.isFocused }
             .clickable(enabled = s.playable, interactionSource = null, indication = null, onClick = onClick)
@@ -279,7 +279,7 @@ private fun StreamRow(s: Stream, best: Boolean, modifier: Modifier, onClick: () 
                     Text(
                         b, maxLines = 1, softWrap = false,
                         style = H.caption.copy(color = fg.copy(alpha = 0.86f), fontSize = 11.sp_(), fontWeight = FontWeight.SemiBold),
-                        modifier = Modifier.border(1.dp, fg.copy(alpha = 0.35f), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp),
+                        modifier = Modifier.background(fg.copy(alpha = 0.13f), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp),
                     )
                 }
             }
