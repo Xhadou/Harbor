@@ -100,8 +100,6 @@ fun StageLayer() {
                 LaunchedEffect(l.loaded, top) {
                     if (!l.loaded) return@LaunchedEffect
                     if (top) {
-                        // Lite has no overlapping fades: the picture under it goes first, then this one comes in.
-                        if (!fx.backdropGradients) layers.filter { it !== l }.forEach { it.alpha.snapTo(0f) }
                         l.alpha.animateTo(1f, tween(fx.stageFadeMs, easing = LinearEasing))
                         layers.removeAll { it !== l }
                     }
@@ -112,13 +110,12 @@ fun StageLayer() {
                     if (Stage.drift) l.zoom.animateTo(1.07f, tween(DRIFT_MS, easing = LinearEasing))
                     else l.zoom.animateTo(1f, tween(fx.stageFadeMs * 2, easing = FastOutSlowInEasing))
                 }
-                val lite = !fx.backdropGradients
-                val request = remember(l.url, lite) {
+                val request = remember(l.url) {
                     val ambient = l.url.startsWith(AMBIENT)
                     ImageRequest.Builder(context).data(l.url.removePrefix(AMBIENT))
                         .size(if (ambient) 400 else if (fx.imageScale > 1f) 1920 else 1280, if (ambient) 600 else if (fx.imageScale > 1f) 1080 else 720)
                         // The shade is painted into the picture once, as it loads: free on every frame after.
-                        .transformations(if (ambient) AmbientWash(lite) else StageShade(lite)).build()
+                        .transformations(if (ambient) AmbientWash() else StageShade()).build()
                 }
                 AsyncImage(
                     request, null,
@@ -164,27 +161,79 @@ private const val STAGE_SETTLE_MS = 260L
 private const val DRIFT_MS = 24_000
 
 /**
- * The stage's shade, painted into the picture: words sit on the left and rows along the foot,
- * so the picture gives way there, as the Apple TV app shades its artwork, and stays whole at the
- * top right. Lite's is darker all over, as its screens carry more words on less contrast.
+ * The stage's shade, painted into the picture once as it loads, so it costs nothing per frame.
+ * Words sit on the left and rows along the foot: there the picture is softened (a blurred copy
+ * of itself, as tvOS lays a material under text) and darkened toward the page's colour, so type
+ * reads on any artwork, however bright or busy; the top right stays whole. The same on every
+ * tier: it is made on the CPU, and the screen only ever draws the finished picture.
  */
-private class StageShade(private val lite: Boolean) : coil.transform.Transformation {
-    override val cacheKey = "harbor.stageShade.v2.$lite"
+private class StageShade : coil.transform.Transformation {
+    override val cacheKey = "harbor.stageShade.v4"
     override suspend fun transform(input: android.graphics.Bitmap, size: coil.size.Size): android.graphics.Bitmap {
-        val out = input.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
+        val src = if (input.config == android.graphics.Bitmap.Config.HARDWARE) input.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else input
+        val out = src.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
         val c = android.graphics.Canvas(out)
         val w = out.width.toFloat(); val h = out.height.toFloat()
+        val all = android.graphics.RectF(0f, 0f, w, h)
+        val soft = softened(src)
+        val smooth = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
+        val keep = android.graphics.Paint().apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN) }
+        // The softened copy, kept where a mask says: fully at the start of the fade, gone at its end.
+        fun softWhere(x0: Float, y0: Float, x1: Float, y1: Float, stops: FloatArray) {
+            val layer = c.saveLayer(all, null)
+            c.drawBitmap(soft, null, all, smooth)
+            keep.shader = android.graphics.LinearGradient(x0, y0, x1, y1, intArrayOf(-0x1000000, -0x1000000, 0), stops, android.graphics.Shader.TileMode.CLAMP)
+            c.drawRect(all, keep)
+            c.restoreToCount(layer)
+        }
+        softWhere(0f, 0f, w, 0f, floatArrayOf(0f, 0.2f, 0.5f))
+        softWhere(0f, h, 0f, 0f, floatArrayOf(0f, 0.14f, 0.36f))
         // The page under the picture takes a little of the picture's own colour, as the Apple TV
         // app tints its pages from the artwork, instead of every title fading into the same black.
-        val bg = tintOf(input)
+        val bg = tintOf(src)
         fun a(alpha: Float) = (((alpha * 255).toInt() shl 24) or bg)
         val p = android.graphics.Paint()
-        if (lite) c.drawColor(a(0.28f))
-        p.shader = android.graphics.LinearGradient(0f, 0f, w, 0f, intArrayOf(a(0.9f), a(0.55f), a(0f)), floatArrayOf(0f, 0.38f, 0.72f), android.graphics.Shader.TileMode.CLAMP)
-        c.drawRect(0f, 0f, w, h, p)
-        p.shader = android.graphics.LinearGradient(0f, 0f, 0f, h, intArrayOf(a(0f), a(0.35f), a(0.8f), a(1f)), floatArrayOf(0.3f, 0.55f, 0.82f, 1f), android.graphics.Shader.TileMode.CLAMP)
-        c.drawRect(0f, 0f, w, h, p)
+        p.shader = android.graphics.LinearGradient(0f, 0f, w, 0f, intArrayOf(a(0.86f), a(0.6f), a(0f)), floatArrayOf(0f, 0.36f, 0.72f), android.graphics.Shader.TileMode.CLAMP)
+        c.drawRect(all, p)
+        p.shader = android.graphics.LinearGradient(0f, 0f, 0f, h, intArrayOf(a(0.4f), a(0f), a(0f), a(0.42f), a(0.86f), a(1f)), floatArrayOf(0f, 0.2f, 0.32f, 0.58f, 0.84f, 1f), android.graphics.Shader.TileMode.CLAMP)
+        c.drawRect(all, p)
         return out
+    }
+}
+
+/**
+ * A picture blurred: shrunk to an eighth, box-blurred three times there (near enough a Gaussian),
+ * and left small. Drawn back up with filtering it is smooth; the whole of it takes a few
+ * milliseconds, once per picture.
+ */
+private fun softened(src: android.graphics.Bitmap): android.graphics.Bitmap {
+    val w = (src.width / 8).coerceAtLeast(8); val h = (src.height / 8).coerceAtLeast(8)
+    val small = android.graphics.Bitmap.createScaledBitmap(src, w, h, true).copy(android.graphics.Bitmap.Config.ARGB_8888, true)
+    val px = IntArray(w * h)
+    small.getPixels(px, 0, w, 0, 0, w, h)
+    val tmp = IntArray(w * h)
+    repeat(3) { boxBlur(px, tmp, w, h, 5, true); boxBlur(tmp, px, w, h, 5, false) }
+    small.setPixels(px, 0, w, 0, 0, w, h)
+    return small
+}
+
+/** One pass of a box blur along a line, with the edges held, by a running sum. */
+private fun boxBlur(src: IntArray, dst: IntArray, w: Int, h: Int, r: Int, horizontal: Boolean) {
+    val lines = if (horizontal) h else w
+    val len = if (horizontal) w else h
+    val n = 2 * r + 1
+    for (line in 0 until lines) {
+        fun at(i: Int): Int { val k = i.coerceIn(0, len - 1); return if (horizontal) src[line * w + k] else src[k * w + line] }
+        var sr = 0; var sg = 0; var sb = 0
+        for (i in -r..r) { val c = at(i); sr += (c shr 16) and 255; sg += (c shr 8) and 255; sb += c and 255 }
+        for (i in 0 until len) {
+            val v = -0x1000000 or ((sr / n) shl 16) or ((sg / n) shl 8) or (sb / n)
+            if (horizontal) dst[line * w + i] = v else dst[i * w + line] = v
+            val out = at(i - r); val inn = at(i + r + 1)
+            sr += ((inn shr 16) and 255) - ((out shr 16) and 255)
+            sg += ((inn shr 8) and 255) - ((out shr 8) and 255)
+            sb += (inn and 255) - (out and 255)
+        }
     }
 }
 
@@ -199,8 +248,8 @@ internal fun ambientOf(poster: String?): String? = poster?.takeIf { it.isNotBlan
  * Apple TV app puts behind a title it has no wide picture for. Made once as it loads, at a
  * small size; the screen scales it up smoothly for free. Then the same shade as any picture.
  */
-private class AmbientWash(private val lite: Boolean) : coil.transform.Transformation {
-    override val cacheKey = "harbor.ambientWash.v1.$lite"
+private class AmbientWash : coil.transform.Transformation {
+    override val cacheKey = "harbor.ambientWash.v3"
     override suspend fun transform(input: android.graphics.Bitmap, size: coil.size.Size): android.graphics.Bitmap {
         val soft = if (input.config == android.graphics.Bitmap.Config.HARDWARE) input.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else input
         // The poster's upper part, where its picture is, rather than the title printed at its foot.
@@ -209,8 +258,8 @@ private class AmbientWash(private val lite: Boolean) : coil.transform.Transforma
         val out = android.graphics.Bitmap.createScaledBitmap(tiny, 320, 180, true).copy(android.graphics.Bitmap.Config.ARGB_8888, true)
         val c = android.graphics.Canvas(out)
         // Darkened, so the wash reads as light falling on the page, never as a coloured panel.
-        c.drawColor(android.graphics.Color.argb(if (lite) 110 else 90, 0x0B, 0x0C, 0x0E))
-        return StageShade(lite).transform(out, size)
+        c.drawColor(android.graphics.Color.argb(96, 0x0B, 0x0C, 0x0E))
+        return StageShade().transform(out, size)
     }
 }
 

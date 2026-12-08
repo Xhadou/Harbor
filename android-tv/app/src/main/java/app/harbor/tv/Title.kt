@@ -130,8 +130,11 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
     val sinkPx = with(LocalDensity.current) { (LocalConfiguration.current.screenHeightDp * 0.45f).dp.toPx() }
     val sunk by remember { androidx.compose.runtime.derivedStateOf { ((pageScroll.value / sinkPx).coerceIn(0f, 1f) * 8f).toInt() / 10f } }
     // The title's picture is the stage's, so it stays put as the page opens over it from a card.
+    // Until the title's own picture is known, the one already on the stage stays (the card's,
+    // where it opened from one), so the page never opens over a gap.
+    val held = remember { Stage.image }
     StageOf(
-        meta?.background ?: backdropOf(d.id),
+        meta?.background ?: backdropOf(d.id) ?: held,
         dim = sunk,
         trailer = meta?.takeIf { it.trailerStreams.isNotEmpty() || imdbOf(it.id) != null },
         trailerWaitMs = 1_500L,
@@ -161,6 +164,7 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                         // Resuming says how much is left, as the Apple TV app's Play button does.
                         val left = lib?.takeIf { it.inProgress }?.let { timeLeft(it) }
                         val label = when {
+                            model.resuming == d.id -> "Resuming…"
                             series && lastPlayed != null -> "${if (resuming) "Resume" else "Play"} S${lastPlayed.season} · E${lastPlayed.episode}" +
                                 (if (resuming && left != null && lib?.state?.video_id == lastPlayed.id) "  ·  $left" else "")
                             !series && left != null -> "Resume  ·  $left"
@@ -257,7 +261,7 @@ private fun TitleHero(d: Screen.Detail, meta: Meta?, eyebrow: String?, below: @C
         Column(Modifier.align(Alignment.BottomStart).padding(start = TitleEdge, end = TitleEdge, bottom = 36.dp)) {
             Box(Modifier.height(18.dp).arrive(eyebrow, 0, rise = 8.dp)) { eyebrow?.let { Eyebrow(it) } }
             Spacer(Modifier.height(12.dp))
-            Box(Modifier.arrive(d.id, 0)) { LogoOrName(d.name, meta?.logo ?: logoOf(d.id), maxHeight = 128.dp, maxWidth = 460.dp, style = H.display) }
+            Box(Modifier.arrive(d.id, 0)) { LogoOrName(d.name, meta?.logo ?: logoOf(d.id), maxHeight = 110.dp, maxWidth = 400.dp, style = H.display, pending = meta == null) }
             Spacer(Modifier.height(22.dp))
             below()
         }
@@ -313,19 +317,18 @@ private fun PillText(s: String) {
 private fun TitleButton(label: String, icon: ImageVector, primary: Boolean, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val scale by animateFloatAsState(if (focused) 1f + (fx.lift - 1f) * 0.6f else 1f, tween(fx.liftMs), label = "titleBtn")
     val shape = RoundedCornerShape(12.dp)
     val fill by androidx.compose.animation.animateColorAsState(
         when {
             focused -> H.light
-            primary -> H.light.copy(alpha = 0.88f)
+            primary -> Color.White.copy(alpha = 0.3f)
             else -> H.glass
         }, tween(fx.liftMs), label = "titleFill",
     )
-    val ink = if (focused || primary) H.onLight else H.text
+    val ink = if (focused) H.onLight else H.text
     Row(
         modifier
-            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .controlLift(focused)
             .background(fill, shape)
             .onFocusChanged { focused = it.isFocused}
             .clickable(interactionSource = null, indication = null, onClick = onClick)
@@ -418,18 +421,13 @@ private fun CastCard(c: CastMember, onOpen: () -> Unit) {
     val context = LocalContext.current
     val density = LocalDensity.current
     var focused by remember { mutableStateOf(false) }
-    val lift by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "cast")
     val size = 96.dp
     val px = with(density) { (size.toPx() * fx.imageScale * fx.lift).toInt() }
     Column(Modifier.width(118.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier.size(size)
-                .graphicsLayer {
-                    scaleX = lift; scaleY = lift
-                    if (fx.shadows) { shadowElevation = if (focused) 18.dp.toPx() else 0f; shape = androidx.compose.foundation.shape.CircleShape; clip = false }
-                }
+                .controlLift(focused, round = true, by = 1f)
                 .background(H.surface, androidx.compose.foundation.shape.CircleShape)
-                .then(if (!fx.shadows && focused) Modifier.border(2.dp, H.light, androidx.compose.foundation.shape.CircleShape) else Modifier)
                 .onFocusChanged { focused = it.isFocused }
                 // Opens their page when TMDB knows them; Cinemeta's bare names only take focus.
                 .then(if (c.id != null) Modifier.clickable(interactionSource = null, indication = null, onClick = onOpen) else Modifier.focusable()),
