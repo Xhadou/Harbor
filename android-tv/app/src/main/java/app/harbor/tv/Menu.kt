@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -179,7 +180,8 @@ fun episodeMenu(model: AppModel, meta: Meta, v: Video, watched: Boolean, returnT
     )
 
 /**
- * The open menu, sliding in over the right of the screen like the sources. Back closes it and
+ * The open menu: a small sheet resting off the right edge over a dimmed page, as tall as its
+ * choices, as tvOS shows what can be done with a thing. Back closes it and
  * focus goes back to the card; a choice that takes the card away hands focus to its neighbour
  * first, so the page never loses it.
  */
@@ -213,20 +215,21 @@ fun CardMenuPanel(model: AppModel) {
         runCatching { first.requestFocus() }
     }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
-        // The page dims behind the menu, so the choice in front reads as the only thing to do.
-        AnimatedVisibility(menu != null, enter = fadeIn(tween(fx.fadeInMs + 120)), exit = fadeOut(tween(fx.fadeOutMs + 120))) {
-            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color(0x33000000), 1f to Color(0xB3000000))))
-        }
+        // The page dims behind the menu, so the choice in front reads as the only thing to do. One
+        // flat colour: every tier affords it.
+        val dim by animateFloatAsState(if (menu != null) 1f else 0f, tween(if (menu != null) fx.fadeInMs + 120 else fx.fadeOutMs + 120), label = "menuDim")
+        if (dim > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.58f * dim)))
         AnimatedVisibility(
             menu != null,
-            enter = slideInHorizontally(tween(fx.fadeInMs + 120)) { it },
-            exit = slideOutHorizontally(tween(fx.fadeOutMs + 120)) { it },
+            // Slid only, never faded: a fade would cut the sheet's shadow at its layer's edge.
+            enter = slideInHorizontally(tween(fx.fadeInMs + 160, easing = Settle)) { it },
+            exit = slideOutHorizontally(tween(fx.fadeOutMs + 140, easing = Leave)) { it },
         ) {
             val m = shown ?: return@AnimatedVisibility
             Column(
-                Modifier.fillMaxHeight().fillMaxWidth(0.4f)
-                    .background(Brush.horizontalGradient(0f to Color(0xE6101214), 0.25f to Color(0xFA101214), 1f to Color(0xFF0C0E10)))
-                    .drawBehind { drawRect(Color.White.copy(alpha = 0.08f), size = Size(1.dp.toPx(), size.height)) }
+                Modifier.padding(start = 40.dp, end = 32.dp).width(372.dp)
+                    .focusShadow { 1f }
+                    .background(Color(0xFF15171A), RoundedCornerShape(24.dp))
                     .focusGroup()
                     .focusProperties { exit = { if (open[0]) FocusRequester.Cancel else FocusRequester.Default } }
                     .onPreviewKeyEvent { e ->
@@ -242,51 +245,46 @@ fun CardMenuPanel(model: AppModel) {
                             else -> open[0] && (e.key == Key.DirectionLeft || e.key == Key.DirectionRight)
                         }
                     }
-                    .padding(horizontal = 36.dp, vertical = 40.dp),
-                verticalArrangement = Arrangement.Center,
+                    .padding(start = 14.dp, end = 14.dp, top = 22.dp, bottom = 14.dp),
             ) {
-                Eyebrow("Options", Modifier.arrive(m, 0))
-                Spacer(Modifier.height(8.dp))
                 Text(
-                    m.title, Modifier.arrive(m, 0),
-                    style = H.label.copy(fontSize = 28.sp_(), fontWeight = FontWeight.SemiBold), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    m.title, Modifier.padding(horizontal = 12.dp).arrive(m, 0),
+                    style = H.label.copy(fontSize = 22.sp_(), fontWeight = FontWeight.SemiBold), maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
                 m.detail?.let {
-                    Spacer(Modifier.height(6.dp))
-                    Text(it, Modifier.arrive(m, 1), style = H.body.copy(color = H.text.copy(alpha = 0.62f)), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.height(4.dp))
+                    Text(it, Modifier.padding(horizontal = 12.dp).arrive(m, 1), style = H.body.copy(color = H.text.copy(alpha = 0.62f), fontSize = 14.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Spacer(Modifier.height(28.dp))
+                Spacer(Modifier.height(16.dp))
                 m.actions.forEachIndexed { i, a ->
                     MenuRow(a.label, Modifier.arrive(m, 2 + i).then(if (i == 0) Modifier.focusRequester(first) else Modifier)) { close(a) }
-                    Spacer(Modifier.height(6.dp))
+                    if (i < m.actions.lastIndex) Spacer(Modifier.height(4.dp))
                 }
             }
         }
     }
 }
 
+/** One of the menu's choices: plain words on the sheet, filled light and lifted with the focus. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun MenuRow(label: String, modifier: Modifier, onClick: () -> Unit) {
     val fx = LocalFx.current
     var focused by remember { mutableStateOf(false) }
-    val lift by animateFloatAsState(if (focused) 1f else 0f, tween(fx.fadeInMs), label = "menuRow")
-    val squish = pressSquish(focused)
+    val lift by animateFloatAsState(if (focused) 1f else 0f, tween(fx.liftMs), label = "menuRow")
     Row(
         modifier.fillMaxWidth()
-            .graphicsLayer { val k = (1f + 0.025f * lift) * squish.value; scaleX = k; scaleY = k }
-            .background(lerp(Color.White.copy(alpha = 0.06f), H.light, lift), RoundedCornerShape(14.dp))
+            .controlLift(focused, by = 0.3f)
+            .background(lerp(Color.Transparent, H.light, lift), RoundedCornerShape(12.dp))
             .onFocusChanged { focused = it.isFocused }
-            .then(squish.keys)
             .clickable(interactionSource = null, indication = null, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 15.dp),
+            .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             label, Modifier.weight(1f),
-            style = H.label.copy(color = lerp(H.text.copy(alpha = 0.86f), H.onLight, lift), fontWeight = FontWeight.Medium),
+            style = H.label.copy(color = lerp(H.text.copy(alpha = 0.86f), H.onLight, lift), fontSize = 17.sp_(), fontWeight = FontWeight.Medium),
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        Text("›", Modifier.graphicsLayer { alpha = lift; translationX = (1f - lift) * -8.dp.toPx() }, style = H.label.copy(color = H.onLight, fontSize = 22.sp_()))
     }
 }
