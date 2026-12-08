@@ -279,23 +279,37 @@ private const val AMBIENT = "ambient:"
 internal fun ambientOf(poster: String?): String? = poster?.takeIf { it.isNotBlank() }?.let { AMBIENT + it }
 
 /**
- * A poster boiled down to a few patches of its colour and smoothed back up: the soft glow the
- * Apple TV app puts behind a title it has no wide picture for. Made once as it loads, at a
- * small size; the screen scales it up smoothly for free. Then the same shade as any picture.
+ * A poster boiled down to its colours and smoothed back up: the soft glow the Apple TV app puts
+ * behind a title it has no wide picture for. Shrunk by halves (so every pixel counts, not the
+ * few a single big step samples), blurred hard while tiny, and grown back in two steps with a
+ * blur between, so no ramp between samples shows as a block. Made once as it loads, at a small
+ * size; the screen scales it up smoothly for free. Then the same shade as any picture.
  */
 private class AmbientWash : coil.transform.Transformation {
-    override val cacheKey = "harbor.ambientWash.v3"
+    override val cacheKey = "harbor.ambientWash.v4"
     override suspend fun transform(input: android.graphics.Bitmap, size: coil.size.Size): android.graphics.Bitmap {
-        val soft = if (input.config == android.graphics.Bitmap.Config.HARDWARE) input.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else input
+        val src = if (input.config == android.graphics.Bitmap.Config.HARDWARE) input.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else input
         // The poster's upper part, where its picture is, rather than the title printed at its foot.
-        val crop = android.graphics.Bitmap.createBitmap(soft, 0, 0, soft.width, (soft.height * 0.6f).toInt().coerceAtLeast(1))
-        val tiny = android.graphics.Bitmap.createScaledBitmap(crop, 6, 4, true)
-        val out = android.graphics.Bitmap.createScaledBitmap(tiny, 320, 180, true).copy(android.graphics.Bitmap.Config.ARGB_8888, true)
-        val c = android.graphics.Canvas(out)
+        var b = android.graphics.Bitmap.createBitmap(src, 0, 0, src.width, (src.height * 0.6f).toInt().coerceAtLeast(1))
+        while (b.width > 80 && b.height > 48) b = android.graphics.Bitmap.createScaledBitmap(b, b.width / 2, b.height / 2, true)
+        val small = blurred(android.graphics.Bitmap.createScaledBitmap(b, 40, 24, true), radius = 6)
+        val mid = blurred(android.graphics.Bitmap.createScaledBitmap(small, 160, 96, true), radius = 4)
+        val out = android.graphics.Bitmap.createScaledBitmap(mid, 320, 180, true).copy(android.graphics.Bitmap.Config.ARGB_8888, true)
         // Darkened, so the wash reads as light falling on the page, never as a coloured panel.
-        c.drawColor(android.graphics.Color.argb(96, 0x0B, 0x0C, 0x0E))
+        android.graphics.Canvas(out).drawColor(android.graphics.Color.argb(96, 0x0B, 0x0C, 0x0E))
         return StageShade().transform(out, size)
     }
+}
+
+/** A small picture box-blurred three times each way (near enough a Gaussian), in place on a copy. */
+private fun blurred(b: android.graphics.Bitmap, radius: Int): android.graphics.Bitmap {
+    val out = b.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
+    val w = out.width; val h = out.height
+    val px = IntArray(w * h); val tmp = IntArray(w * h)
+    out.getPixels(px, 0, w, 0, 0, w, h)
+    repeat(3) { boxBlur(px, tmp, w, h, radius, true); boxBlur(tmp, px, w, h, radius, false) }
+    out.setPixels(px, 0, w, 0, 0, w, h)
+    return out
 }
 
 /** The page's colour mixed with a fifth of the picture's average, darkened: a tint, never a colour. */
