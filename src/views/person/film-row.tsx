@@ -79,15 +79,22 @@ function FilmCard({
     <button
       onClick={() => openMeta(meta)}
       onContextMenu={(e) => openContextMenu(e, { kind: "meta", meta })}
+      data-opens-page
       className="group flex w-full min-w-0 flex-col gap-2.5 text-start"
     >
-      <Poster
-        src={poster.src}
-        onError={poster.onError}
-        seed={`${credit.mediaType}-${credit.id}`}
-        ratio="portrait"
-        className="rounded-xl shadow-[0_0_0_rgba(0,0,0,0)] transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] group-hover:-translate-y-2 group-hover:shadow-[0_24px_44px_-14px_rgba(0,0,0,0.6)]"
-      />
+      {/* The lift is on the wrapper, so the page opens from where the poster is drawn. */}
+      <div
+        data-opens-page-picture
+        className="transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] group-hover:-translate-y-2"
+      >
+        <Poster
+          src={poster.src}
+          onError={poster.onError}
+          seed={`${credit.mediaType}-${credit.id}`}
+          ratio="portrait"
+          className="rounded-xl shadow-[0_0_0_rgba(0,0,0,0)] transition-shadow duration-300 group-hover:shadow-[0_24px_44px_-14px_rgba(0,0,0,0.6)]"
+        />
+      </div>
       <div className="flex flex-col gap-0.5">
         <p className="line-clamp-2 text-[13px] font-medium leading-snug text-ink">{credit.title}</p>
         {showRating && <RatingLine credit={credit} imdbRating={imdbRatings?.get(meta.id)} />}

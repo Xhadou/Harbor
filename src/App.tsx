@@ -1727,15 +1727,20 @@ function Shell({ onReady }: { onReady?: () => void }) {
   const wrappedAlive = useIdleEvict(wrappedTop, false, stackRoot === "wrapped");
   const queueAlive = useKeepAlive(queueTop, queueTop);
   const serviceAlive = useKeepAlive(serviceTop, serviceTop && !!service);
-  // Keep a detail page mounted while Settings, its own source picker or the player is open.
+  // Keep a detail page mounted while Settings, its own source picker, the player or a
+  // person's page is open: Back closes into the card that was pressed on it.
   // Otherwise the keep-alive timer drops it after 1.5s, and returning refetches the whole
   // title from its addons and draws its top section in again.
   const detailAlive = useKeepAlive(
     detailTop,
     !!meta,
-    topKind === "settings" || topKind === "picker" || topKind === "player",
+    topKind === "settings" || topKind === "picker" || topKind === "player" || personTop,
   );
-  const personAlive = useKeepAlive(personTop, personId !== null);
+  const personAlive = useKeepAlive(
+    personTop,
+    personId !== null,
+    topKind === "settings" || topKind === "picker" || topKind === "player" || detailTop,
+  );
   const profileAlive = useKeepAlive(profileTop, profileHandle !== null);
   const feedAlive = useKeepAlive(feedTop, feedOpen, stackKinds.includes("feed"));
   const groupsAlive = useKeepAlive(groupsTop, groupsOpen, stackKinds.includes("groups"));

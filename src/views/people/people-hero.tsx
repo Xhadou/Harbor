@@ -80,11 +80,17 @@ export function PeopleHero({
             {t(EYEBROW[source])}
           </span>
 
-          <div className={`flex items-end gap-6 ${REVEAL}`} style={revealAt(40)}>
+          <div
+            data-opens-page-card
+            className={`flex items-end gap-6 ${REVEAL}`}
+            style={revealAt(40)}
+          >
             <button
               type="button"
               onClick={() => onOpenPerson(person.id)}
               aria-label={t("View {name}", { name: person.name })}
+              data-opens-page
+              data-opens-page-picture
               className="relative h-[188px] w-[128px] shrink-0 overflow-hidden rounded-lg bg-elevated/60 shadow-[0_26px_50px_-16px_rgba(0,0,0,0.6)] ring-1 ring-edge-soft no-press transition-[scale,box-shadow] duration-250 ease-out motion-safe:hover:scale-[1.02] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               {face ? (
@@ -107,6 +113,7 @@ export function PeopleHero({
               <button
                 type="button"
                 onClick={() => onOpenPerson(person.id)}
+                data-opens-page
                 className="text-start font-display text-[clamp(40px,5.5vw,76px)] font-medium leading-[0.95] tracking-tight text-ink underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 {person.name}

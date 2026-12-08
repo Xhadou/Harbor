@@ -836,6 +836,7 @@ export function ViewProvider({ children }: { children: ReactNode }) {
     const opening = pageOpening(openingPageKey(from), () => openingPageKey(stackRef.current));
     const isPicker = (stack: Frame[]) => stack[stack.length - 1]?.kind === "picker";
     const isSettings = (stack: Frame[]) => stack[stack.length - 1]?.kind === "settings";
+    const isPerson = (stack: Frame[]) => stack[stack.length - 1]?.kind === "person";
     const fromPicker = isPicker(from);
     const fromSettings = isSettings(from);
     commitWithPageTransition(
@@ -851,9 +852,16 @@ export function ViewProvider({ children }: { children: ReactNode }) {
         else if (changed && (fromPicker || isPicker(stackRef.current)))
           document.documentElement.classList.add(PICKER_CHANGE_CLASS);
         const toSettings = isSettings(stackRef.current);
-        if (changed && fromSettings !== toSettings) {
+        // A person's page opened or left with nothing to grow from or close into (a
+        // director's name, a menu) takes the same slow fade as Settings.
+        const deeper = stackRef.current.length > from.length;
+        const personInOrOut =
+          (deeper && isPerson(stackRef.current)) ||
+          (stackRef.current.length < from.length && isPerson(from));
+        if (changed && (fromSettings !== toSettings || personInOrOut)) {
           document.documentElement.classList.add(SETTINGS_CHANGE_CLASS);
-          document.documentElement.setAttribute(SETTINGS_DIRECTION, toSettings ? "open" : "close");
+          const opening = fromSettings !== toSettings ? toSettings : deeper;
+          document.documentElement.setAttribute(SETTINGS_DIRECTION, opening ? "open" : "close");
         }
         return changed;
       },
