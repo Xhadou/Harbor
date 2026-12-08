@@ -64,6 +64,7 @@ export function PersonRankRow({
   return (
     <li className="scroll-mt-40">
       <div
+        data-opens-page-card
         className={`group relative transition-colors ease-out motion-reduce:transition-none ${frame}`}
         style={{ containerType: "inline-size" }}
       >
@@ -79,6 +80,8 @@ export function PersonRankRow({
                 name: person.name,
                 rank: String(person.rank),
               })}
+              data-opens-page
+              data-opens-page-picture
               className={`relative z-10 -ms-3 shrink-0 overflow-hidden rounded-lg bg-elevated/60 ring-1 ring-edge-soft/60 no-press transition-[scale,box-shadow] duration-250 ease-out motion-safe:group-hover:scale-[1.04] motion-safe:group-hover:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.55)] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${faceSize}`}
             >
               {photo ? (
@@ -103,6 +106,7 @@ export function PersonRankRow({
             <button
               type="button"
               onClick={() => onOpenPerson(person.id)}
+              data-opens-page
               className={`truncate text-start font-display font-medium leading-tight text-ink underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 tier === "featured" ? "text-[20px]" : "text-[16px]"
               }`}

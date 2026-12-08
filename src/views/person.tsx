@@ -51,6 +51,9 @@ export function PersonView({ personId }: { personId: number }) {
   const initialCached = tmdbPersonCached(personId);
   const [person, setPerson] = useState<PersonDetail | null>(initialCached ?? null);
   const [loading, setLoading] = useState(!initialCached);
+  // Fetched after the page opened, what arrives has its own entrance; cached, it is there.
+  const [fetched] = useState(!initialCached);
+  const arrives = fetched && person ? "rise" : undefined;
   const departmentKey = person?.knownForDepartment
     ? tmdbDepartmentLabelKey(person.knownForDepartment)
     : undefined;
@@ -170,14 +173,21 @@ export function PersonView({ personId }: { personId: number }) {
           </div>
         )}
 
-        <div className="relative flex flex-col gap-12 px-12 pb-12 pt-28 lg:flex-row lg:items-center lg:gap-14">
+        <div
+          data-page-top
+          className="relative flex flex-col gap-12 px-12 pb-12 pt-28 lg:flex-row lg:items-center lg:gap-14"
+        >
           <div className="w-64 shrink-0 lg:w-72">
             <div className="overflow-hidden rounded-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)]">
               <Poster src={photo} seed={String(personId)} ratio="portrait" />
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-1 flex-col gap-5 pb-2">
+          <div
+            key={person ? "ready" : "loading"}
+            data-arrives={arrives}
+            className="flex min-w-0 flex-1 flex-col gap-5 pb-2"
+          >
             <div className="flex items-center gap-3">
               {person?.knownForDepartment && (
                 <span className="text-[12.5px] font-medium uppercase tracking-[0.22em] text-ink-subtle">
@@ -227,7 +237,11 @@ export function PersonView({ personId }: { personId: number }) {
         </div>
       </div>
 
-      <div className="relative z-10 flex flex-col gap-14 px-12 pb-24 pt-6">
+      <div
+        key={person ? "ready" : "loading"}
+        data-arrives={arrives}
+        className="relative z-10 flex flex-col gap-14 px-12 pb-24 pt-6"
+      >
         {loading && (
           <div className="h-[260px] animate-pulse rounded-2xl border border-edge-soft bg-elevated/30" />
         )}

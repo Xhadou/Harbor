@@ -47,9 +47,11 @@ export function CastCard({ cast }: { cast: CastEntry }) {
         })
       }
       data-person-card
+      data-opens-page={isResolved ? "" : undefined}
       className={`group flex w-full min-w-0 flex-col gap-2.5 text-start ${isResolved ? "" : "cursor-default"}`}
     >
       <div
+        data-opens-page-picture
         className={`relative transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] ${isResolved ? "group-hover:-translate-y-2" : ""}`}
       >
         <Poster

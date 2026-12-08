@@ -24,14 +24,20 @@ function CollaboratorCard({ person }: { person: Collaborator }) {
   return (
     <button
       onClick={() => openPerson(person.id)}
+      data-opens-page
       className="group flex w-full min-w-0 flex-col gap-2.5 text-start"
     >
-      <Poster
-        src={person.profilePath ? `${IMG}/w342${person.profilePath}` : undefined}
-        seed={String(person.id)}
-        ratio="portrait"
-        className="rounded-xl shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] group-hover:-translate-y-1.5 group-hover:shadow-[0_22px_44px_-14px_rgba(0,0,0,0.6)]"
-      />
+      <div
+        data-opens-page-picture
+        className="transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] group-hover:-translate-y-1.5"
+      >
+        <Poster
+          src={person.profilePath ? `${IMG}/w342${person.profilePath}` : undefined}
+          seed={String(person.id)}
+          ratio="portrait"
+          className="rounded-xl shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)] transition-shadow duration-300 group-hover:shadow-[0_22px_44px_-14px_rgba(0,0,0,0.6)]"
+        />
+      </div>
       <div className="flex flex-col gap-0.5 px-0.5">
         <span className="line-clamp-1 text-[13.5px] font-semibold text-ink">{person.name}</span>
         <span className="line-clamp-1 text-[11.5px] text-ink-subtle">

@@ -46,6 +46,7 @@ export function PersonTopMatch({
       <button
         type="button"
         onClick={open}
+        data-opens-page
         onContextMenu={(event) =>
           openContext(event, {
             kind: "actions",
@@ -71,7 +72,10 @@ export function PersonTopMatch({
         aria-label={t("Explore {name}", { name: person.name })}
         className="group flex w-full items-center gap-5 p-4 text-start transition-colors duration-150 hover:bg-raised active:scale-[0.997]"
       >
-        <div className="h-[112px] w-[112px] shrink-0 overflow-hidden rounded-full ring-1 ring-edge-soft">
+        <div
+          data-opens-page-picture
+          className="h-[112px] w-[112px] shrink-0 overflow-hidden rounded-full ring-1 ring-edge-soft"
+        >
           <img
             src={`https://image.tmdb.org/t/p/h632${person.profile}`}
             alt=""
