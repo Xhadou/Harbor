@@ -199,6 +199,7 @@ export function SpotlightSection({
       <button
         type="button"
         onClick={() => personId != null && openPerson(personId)}
+        data-opens-page
         disabled={personId == null}
         style={{ gridColumn: "span 2" }}
         className="harbor-spot-card group relative h-[var(--row-poster-height,216px)] w-full min-w-[280px] shrink-0 overflow-hidden rounded-xl border border-edge-soft text-start transition-transform duration-300 hover:-translate-y-0.5"
