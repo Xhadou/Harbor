@@ -341,6 +341,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private class Page(val meta: Meta?, val extras: TitleExtras?)
     /** Each title page on the stack, by its id, so Back can put the one underneath back as it was. */
     private val pages = HashMap<String, Page>()
+    /**
+     * The details of the title with this id, when its page is the one open (or under the player).
+     * By the page's id first: a title opened by a TMDB id is served by its IMDb one, so the two differ.
+     */
+    fun metaFor(id: String): Meta? = pages[id]?.meta ?: meta?.takeIf { it.id == id || it.imdb_id == id }
+
     /** On a title page, the More Like This card that was opened, so Back lands on it. */
     val relatedReturn = HashMap<String, String>()
 
@@ -489,9 +495,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (stack.size <= 1) return false
         if (stack.last() is Screen.Link) cancelLink()
         if (stack.last() == Screen.Login) ownLoginFor = null
-        stack.removeAt(stack.lastIndex)
+        val left = stack.removeAt(stack.lastIndex)
         fallbackNotice = null
         resuming = null
+        // Out of a film that played: back to its page, not to the list it was chosen from. A source
+        // that never showed a picture leaves the list up, to choose another.
+        if (left is Screen.Play && left.url == shownUrl) { streams = null; streamsFor = null }
         // A title opened from another's More Like This: going back shows the first one's page again.
         (stack.last() as? Screen.Detail)?.let { d ->
             val kept = pages[d.id]
@@ -1031,7 +1040,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private val sourceMemory = SourceMemory(prefs)
 
     /** The player says a source has shown its first picture: Continue Watching carries on from it. */
-    fun rememberSource(p: Screen.Play) = sourceMemory.put(trackOwner, p.id, LastSource(p.videoId, p.url, p.addon, p.bingeGroup))
+    fun rememberSource(p: Screen.Play) {
+        shownUrl = p.url
+        sourceMemory.put(trackOwner, p.id, LastSource(p.videoId, p.url, p.addon, p.bingeGroup))
+    }
+
+    /** The source whose picture last reached the screen: leaving it, there is nothing left to choose. */
+    private var shownUrl: String? = null
 
     /** The title a Continue Watching card is carrying on with, while its sources are asked for. */
     var resuming by mutableStateOf<String?>(null)

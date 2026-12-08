@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -51,6 +52,8 @@ object Stage {
     var paused by mutableStateOf(false)
     /** The picture moves in very slowly while it is on show, as a featured picture does on the Apple TV app. */
     var drift by mutableStateOf(false)
+    /** Kept but not drawn: a screen that covers everything (the player) is on top. */
+    var hidden by mutableStateOf(false)
 }
 
 /** Sets the stage while the calling screen is shown. */
@@ -64,6 +67,20 @@ fun StageOf(image: String?, dim: Float = 0f, trailer: Meta? = null, trailerWaitM
         Stage.trailerWaitMs = trailerWaitMs
         if (Stage.paused != paused) Stage.paused = paused
         if (Stage.drift != drift) Stage.drift = drift
+    }
+}
+
+/**
+ * Leaves the stage's picture where it is, held still, for a screen that covers it: the player.
+ * The way back then finds the title's artwork in place instead of waiting for it again. No
+ * trailer is kept under it: one film at a time has the decoder.
+ */
+@Composable
+fun StageHeld() {
+    androidx.compose.runtime.SideEffect {
+        if (Stage.trailer != null) Stage.trailer = null
+        if (!Stage.paused) Stage.paused = true
+        if (Stage.drift) Stage.drift = false
     }
 }
 
@@ -93,7 +110,7 @@ fun StageLayer() {
         while (layers.size > 3) layers.removeAt(0)
     }
     val dim by animateFloatAsState(Stage.dim, tween(fx.crossfadeMs * 2, easing = FastOutSlowInEasing), label = "stageDim")
-    Box(Modifier.fillMaxSize().background(H.bg)) {
+    Box(Modifier.fillMaxSize().drawWithContent { if (!Stage.hidden) drawContent() }.background(H.bg)) {
         layers.forEach { l ->
             key(l.url) {
                 val top = l === layers.lastOrNull()
@@ -110,13 +127,7 @@ fun StageLayer() {
                     if (Stage.drift) l.zoom.animateTo(1.07f, tween(DRIFT_MS, easing = LinearEasing))
                     else l.zoom.animateTo(1f, tween(fx.stageFadeMs * 2, easing = FastOutSlowInEasing))
                 }
-                val request = remember(l.url) {
-                    val ambient = l.url.startsWith(AMBIENT)
-                    ImageRequest.Builder(context).data(l.url.removePrefix(AMBIENT))
-                        .size(if (ambient) 400 else if (fx.imageScale > 1f) 1920 else 1280, if (ambient) 600 else if (fx.imageScale > 1f) 1080 else 720)
-                        // The shade is painted into the picture once, as it loads: free on every frame after.
-                        .transformations(if (ambient) AmbientWash() else StageShade()).build()
-                }
+                val request = remember(l.url) { stageRequest(context, l.url, fx) }
                 AsyncImage(
                     request, null,
                     Modifier.fillMaxSize().graphicsLayer {
@@ -152,6 +163,30 @@ fun StageLayer() {
                 .background(H.bg.copy(alpha = 0.86f)),
         )
     }
+}
+
+private fun stageRequest(context: android.content.Context, url: String, fx: Fx): ImageRequest {
+    val ambient = url.startsWith(AMBIENT)
+    return ImageRequest.Builder(context).data(url.removePrefix(AMBIENT))
+        .size(if (ambient) 400 else if (fx.imageScale > 1f) 1920 else 1280, if (ambient) 600 else if (fx.imageScale > 1f) 1080 else 720)
+        // The shade is painted into the picture once, as it loads: free on every frame after.
+        .transformations(if (ambient) AmbientWash() else StageShade()).build()
+}
+
+/**
+ * The stage's picture once more, over something that is not ready to be seen: the player keeps
+ * the title's artwork up, darkened, until its first frame is on screen, then lets it go. The
+ * stage's own request, so the picture comes from memory; one quad, its darkening a colour filter.
+ */
+@Composable
+internal fun StageCurtain(image: String?, visible: Boolean) {
+    val fx = LocalFx.current
+    val context = LocalContext.current
+    val alpha by animateFloatAsState(if (visible) 1f else 0f, tween(if (visible) 0 else fx.stageFadeMs + 240, easing = LinearEasing), label = "curtain")
+    if (image == null || alpha == 0f) return
+    val request = remember(image) { stageRequest(context, image, fx) }
+    val darker = remember { androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix().apply { setToScale(0.56f, 0.56f, 0.56f, 1f) }) }
+    AsyncImage(request, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = alpha, colorFilter = darker)
 }
 
 /** How long a picture must stay wanted before it is fetched: one move along a row is about 200 ms. */
