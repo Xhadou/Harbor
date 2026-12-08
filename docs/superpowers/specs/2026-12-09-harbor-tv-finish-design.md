@@ -43,9 +43,11 @@ finish: how focus looks, how screens open and close, how pages scroll, how words
 
 ### Foundations
 
-- **Focus:** a lift with a soft shadow and a fine lit edge, on every tier. The shadow is a small
-  blurred bitmap made once and drawn nine-sliced under the focused card (one focused card at a
-  time, so a handful of quads). No `shadowElevation`, no outline.
+- **Focus:** a lift with a soft shadow, on every tier. The shadow is a small blurred bitmap made
+  once and drawn nine-sliced under the focused card (one focused card at a time, so a handful of
+  quads). No `shadowElevation`, no outline, and nothing laid over the artwork: the owner found the
+  wash and sweeping glint over a focused card cheap (2026-12-09), so only a faint hairline edge
+  is left.
 - **Opening a title:** the screen change is anchored on the card pressed: the page leaving grows
   toward that card, a copy of the card's picture pushes through and dissolves, and the page
   arriving settles from the same point. Back runs the same in reverse into the card left.
@@ -77,9 +79,15 @@ finish: how focus looks, how screens open and close, how pages scroll, how words
 
 ### Remaining screens
 
-- Settings rows use the width; Search results fade under the keyboard's edge instead of being
-  cut; Library, Who's watching, the hold menu, person and collection pages take the shared
-  focus look and stops.
+- Settings rows use the width; Library, Who's watching and the hold menu take the shared focus
+  look.
+- Search results are a grid four across beside the keyboard that moves a line at a time; recent
+  searches and genres are light chips, as faint as the keys at rest.
+- Person and collection pages move in stops as the title page does (`Stops.kt`, shared): the top
+  stays while the focus is in the first row. A person's page ends with About (the whole
+  biography and their facts on panels); Back from it lands on their cast card.
+- Sign-in, Harbor account and tracker-link screens share one centred page laid out as Who's
+  watching is; the PIN pad's keys take the shared lift.
 
 ## Left to the builder
 
