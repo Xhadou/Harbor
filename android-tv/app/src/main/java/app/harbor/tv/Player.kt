@@ -139,6 +139,8 @@ private class Clock {
     var duration by mutableLongStateOf(0L)
     var buffered by mutableLongStateOf(0L)
     var playing by mutableStateOf(false)
+    /** Asked to play, whether or not it has anything to show yet: what the play button answers to. */
+    var wanted by mutableStateOf(true)
     var buffering by mutableStateOf(true)
     var ended by mutableStateOf(false)
     var failed by mutableStateOf(false)
@@ -274,7 +276,8 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     val keepFocus = remember { FocusRequester() }
 
     fun wake() { phase = Phase.Up; lastKey[0] = System.currentTimeMillis() }
-    fun toggle() { if (player.isPlaying) player.pause() else { if (clock.ended) player.seekTo(0); player.play() } }
+    // By what was asked for, not by what is running: a press while it buffers pauses it too.
+    fun toggle() { if (player.playWhenReady && !clock.ended) player.pause() else { if (clock.ended) player.seekTo(0); player.play() } }
     fun playNext() { next?.let { model.playEpisode(p, it) } }
     // Off, the Up Next card still offers the episode but nothing starts by itself (the Mac's autoPlayNextEpisode).
     val autoPlay = remember { model.autoPlayNext() }
@@ -294,6 +297,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                 else if (player.playbackState != Player.STATE_ENDED) scrobbler.paused(player.currentPosition, dur)
                 if (!isPlaying) save()
             }
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) { clock.wanted = playWhenReady }
             override fun onPlaybackStateChanged(state: Int) {
                 clock.buffering = state == Player.STATE_BUFFERING || state == Player.STATE_IDLE
                 clock.ended = state == Player.STATE_ENDED
@@ -523,6 +527,10 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             },
         )
 
+        // The title's artwork holds the screen until there is a picture to show, as Netflix opens a film.
+        val artwork = remember { model.metaFor(p.id)?.background ?: backdropOf(p.id) ?: Stage.image }
+        StageCurtain(artwork, visible = !clock.started)
+
         Spinner(visible = clock.buffering && !clock.failed && model.episodeLoading == null)
 
         val shown = phase != Phase.Down
@@ -542,14 +550,14 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         // The panel covers the right half: subtitles move into the left half with it, so none
         // runs underneath (the subtitle view lays its lines out inside its padding).
         val subRight by animateFloatAsState(
-            if (panelOpen) 0.5f else 0f,
+            if (panelOpen) PANEL_WIDTH else 0f,
             tween(if (panelOpen) fx.fadeInMs + 120 else fx.fadeOutMs + 120), label = "subRight",
         )
         // The lines are laid out once in the half they end in (padding) and slid there (translation),
         // not laid out again on every frame of the slide.
         LaunchedEffect(subRight, panelOpen) {
             playerView?.subtitleView?.let {
-                val pad = if (panelOpen || subRight > 0f) 0.5f else 0f
+                val pad = if (panelOpen || subRight > 0f) PANEL_WIDTH else 0f
                 val right = (it.width * pad).toInt()
                 if (it.paddingRight != right) it.setPadding(0, 0, right, 0)
                 it.translationX = (pad - subRight) * it.width / 2f
@@ -679,7 +687,9 @@ private fun Chrome(
                     val series = prev != null || next != null
                     if (series) Round(Icons.Filled.SkipPrevious, "Previous episode", enabled = prev != null, onClick = onPrev)
                     Round(Icons.Filled.Replay10, "Back 10 seconds") { scrub.nudge(false) }
-                    Round(if (clock.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (clock.playing) "Pause" else "Play", primary = true, modifier = Modifier.focusRequester(playFocus), onClick = onToggle)
+                    // What a press would do: still Pause while a running film waits on its buffer.
+                    val running = clock.wanted && !clock.ended
+                    Round(if (running) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (running) "Pause" else "Play", primary = true, modifier = Modifier.focusRequester(playFocus), onClick = onToggle)
                     Round(Icons.Filled.Forward10, "Forward 10 seconds") { scrub.nudge(true) }
                     if (series) Round(Icons.Filled.SkipNext, "Next episode", enabled = next != null, onClick = onNext)
                     Round(Icons.Filled.Subtitles, "Subtitles, audio and source", modifier = Modifier.focusRequester(panelFocus), onClick = onPanel)
@@ -693,19 +703,10 @@ private fun Chrome(
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun Identity(model: AppModel, p: Screen.Play, current: Video?, modifier: Modifier) {
-    val context = LocalContext.current
-    val logo = model.meta?.logo ?: imdbOf(p.id)?.let { "https://images.metahub.space/logo/medium/$it/img" }
-    var failed by remember(logo) { mutableStateOf(false) }
+    // Read with the title's details, so a logo that arrives with them late still shows.
+    val logo = model.meta.let { model.metaFor(p.id)?.logo } ?: logoOf(p.id)
     Column(modifier.widthIn(max = 720.dp)) {
-        if (logo != null && !failed) {
-            val request = remember(logo) { ImageRequest.Builder(context).data(logo).size(720, 200).allowHardware(true).build() }
-            AsyncImage(
-                request, p.name, Modifier.heightIn(max = 72.dp).widthIn(max = 360.dp),
-                contentScale = ContentScale.Fit, alignment = Alignment.BottomStart, onError = { failed = true },
-            )
-        } else {
-            Text(p.name, style = H.label.copy(fontSize = 34.sp_(), fontWeight = FontWeight.SemiBold), maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
+        LogoOrName(p.name, logo, maxHeight = 64.dp, maxWidth = 340.dp, style = H.label.copy(fontSize = 34.sp_(), fontWeight = FontWeight.SemiBold))
         if (current != null) {
             Spacer(Modifier.height(12.dp))
             Eyebrow("Season ${current.season} · Episode ${current.episode}")
@@ -719,17 +720,19 @@ private fun Identity(model: AppModel, p: Screen.Play, current: Video?, modifier:
 }
 
 /**
- * The seek bar. Focused, it shows plainly that it is: the track thickens, a ring runs round
- * it and the knob comes up at the playhead. Left and Right gather into one seek (`Scrub`);
- * while they gather, the bar shows where the seek will land and a mark stays where the film
- * is. Under it: the time, and the time left with when it ends.
+ * The seek bar, after tvOS: with the focus (or a seek under way) the track thickens and the knob
+ * comes up at the playhead; nothing is drawn round it. Left and Right gather into one seek
+ * (`Scrub`); while they gather, the bar shows where the seek will land and a mark stays where
+ * the film is. Under it the time travels with the playhead, and the time left with when it ends
+ * stays at the far end.
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun SeekBar(clock: Clock, scrub: Scrub, up: Boolean, modifier: Modifier, onSelect: () -> Unit) {
     val fx = LocalFx.current
     var focused by remember { mutableStateOf(false) }
-    val lit by animateFloatAsState(if (focused && up) 1f else 0f, tween(fx.liftMs), label = "seekFocus")
+    val lit by animateFloatAsState(if (focused && up) 1f else 0f, tween(fx.liftMs + 40, easing = Settle), label = "seekFocus")
+    val seeking by animateFloatAsState(if (scrub.pending != null) 1f else 0f, tween(fx.liftMs), label = "seeking")
     val density = LocalDensity.current
     Column(modifier.fillMaxWidth()) {
         Canvas(
@@ -745,40 +748,67 @@ private fun SeekBar(clock: Clock, scrub: Scrub, up: Boolean, modifier: Modifier,
             val d = clock.duration.toFloat()
             val pos = (scrub.pending ?: clock.position).toFloat()
             fun x(t: Float) = if (d > 0f) (t / d).coerceIn(0f, 1f) * size.width else 0f
-            val h = with(density) { (6.dp + 4.dp * lit).toPx() }
+            val grown = maxOf(lit, seeking)
+            val h = with(density) { (5.dp + 5.dp * grown).toPx() }
             val top = (size.height - h) / 2f
             val r = CornerRadius(h / 2f)
-            drawRoundRect(Color.White.copy(alpha = 0.2f), Offset(0f, top), Size(size.width, h), r)
-            drawRoundRect(Color.White.copy(alpha = 0.32f), Offset(0f, top), Size(x(maxOf(clock.buffered.toFloat(), pos)), h), r)
+            drawRoundRect(Color.White.copy(alpha = 0.2f + 0.08f * grown), Offset(0f, top), Size(size.width, h), r)
+            drawRoundRect(Color.White.copy(alpha = 0.34f), Offset(0f, top), Size(x(maxOf(clock.buffered.toFloat(), pos)), h), r)
             drawRoundRect(H.light, Offset(0f, top), Size(x(pos), h), r)
             if (scrub.pending != null) {
                 val w = with(density) { 3.dp.toPx() }
                 drawRoundRect(Color(0xFF60A5FA), Offset(x(clock.position.toFloat()) - w / 2f, top - 4f), Size(w, h + 8f), CornerRadius(w / 2f))
             }
-            if (lit > 0f) {
-                val gap = with(density) { 3.dp.toPx() }
-                val ring = with(density) { 2.dp.toPx() }
-                drawRoundRect(
-                    H.light.copy(alpha = 0.9f * lit), Offset(-gap, top - gap), Size(size.width + gap * 2, h + gap * 2),
-                    CornerRadius(h / 2f + gap), style = Stroke(ring),
-                )
-                drawCircle(H.light.copy(alpha = lit), radius = with(density) { 11.dp.toPx() } * (0.8f + 0.2f * lit), center = Offset(x(pos), size.height / 2f))
+            if (grown > 0f) {
+                val knob = with(density) { (5.dp + 7.dp * grown).toPx() }
+                val centre = Offset(x(pos), size.height / 2f)
+                // Its own small shadow, so it reads over the lit track as something resting on it.
+                drawCircle(Color.Black.copy(alpha = 0.3f * grown), radius = knob + with(density) { 2.5.dp.toPx() }, center = centre.copy(y = centre.y + with(density) { 1.5.dp.toPx() }))
+                drawCircle(H.light.copy(alpha = grown), radius = knob, center = centre)
             }
         }
-        Times(clock, scrub)
+        Times(clock, scrub) { seeking }
     }
 }
 
+/**
+ * The time, under the playhead and moving with it, and what is left at the far end. During a
+ * seek the time shows where it will land, larger and brighter, with how far that is from here.
+ */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun Times(clock: Clock, scrub: Scrub) {
-    val pos = scrub.pending ?: clock.position
+private fun Times(clock: Clock, scrub: Scrub, seeking: () -> Float) {
+    val pending = scrub.pending
+    val pos = pending ?: clock.position
     val left = (clock.duration - pos).coerceAtLeast(0L)
     val style = H.label.copy(fontSize = 16.sp_(), fontWeight = FontWeight.SemiBold)
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(clockText(pos), style = style.copy(color = if (scrub.pending != null) H.text else H.text.copy(alpha = 0.7f)))
-        Spacer(Modifier.weight(1f))
-        if (clock.duration > 0) {
+    var room by remember { mutableStateOf(0) }
+    var mine by remember { mutableStateOf(0) }
+    var whole by remember { mutableStateOf(0) }
+    var theirs by remember { mutableStateOf(0) }
+    val gap = with(LocalDensity.current) { 20.dp.toPx() }
+    Box(Modifier.fillMaxWidth().onSizeChanged { room = it.width }) {
+        Row(
+            Modifier.onSizeChanged { whole = it.width }.graphicsLayer {
+                val d = clock.duration
+                val at = if (d > 0) ((scrub.pending ?: clock.position).toFloat() / d).coerceIn(0f, 1f) * room else 0f
+                // Under the playhead, but never off the bar's start nor into the times at its end.
+                // The time itself is what sits under the knob; how far the seek goes trails after it.
+                translationX = (at - mine / 2f).coerceIn(0f, (room - theirs - gap - whole).coerceAtLeast(0f))
+                val s = 1f + 0.14f * seeking()
+                scaleX = s; scaleY = s
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f)
+            },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(clockText(pos), style = style.copy(color = if (pending != null) H.text else H.text.copy(alpha = 0.78f)), modifier = Modifier.onSizeChanged { mine = it.width })
+            if (pending != null) {
+                val by = pending - clock.position
+                Spacer(Modifier.width(8.dp))
+                Text((if (by < 0) "\u2212" else "+") + clockText(kotlin.math.abs(by)), style = style.copy(color = H.text.copy(alpha = 0.55f), fontSize = 14.sp_()))
+            }
+        }
+        if (clock.duration > 0) Row(Modifier.align(Alignment.CenterEnd).onSizeChanged { theirs = it.width }, verticalAlignment = Alignment.CenterVertically) {
             Text("${clockText(left)} left", style = style.copy(color = H.text.copy(alpha = 0.7f)))
             Spacer(Modifier.width(16.dp))
             Text("Ends ${endsAt(left)}", style = style.copy(color = H.dim))

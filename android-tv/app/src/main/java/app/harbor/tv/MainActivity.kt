@@ -25,9 +25,16 @@ class MainActivity : ComponentActivity() {
                 BackHandler(enabled = model.stack.size > 1) { model.back() }
                 // The artwork behind the browsing screens; screens without any leave it dark.
                 StageLayer()
+                // Under the player the stage keeps its picture but stops being drawn, once the player
+                // has the screen; it is back the moment the player is left, under its fade.
+                val playing = model.screen is Screen.Play
+                androidx.compose.runtime.LaunchedEffect(playing) {
+                    if (playing) { kotlinx.coroutines.delay(1_000); Stage.hidden = true } else Stage.hidden = false
+                }
                 // Titles, people and collections open out of the card pressed; the rest from the middle.
                 if (model.introArrived) ScreenSwitch(model.screen, depth = model.stack.size, fromCard = { it is Screen.Detail || it is Screen.Person || it is Screen.Collection }) { s ->
-                    if (s !is Screen.Detail && s !is Screen.Person && s !is Screen.Collection && s != Screen.Home && s != Screen.Collections) StageOf(null)
+                    if (s is Screen.Play) StageHeld()
+                    else if (s !is Screen.Detail && s !is Screen.Person && s !is Screen.Collection && s != Screen.Home && s != Screen.Collections) StageOf(null)
                     when (s) {
                         Screen.Login -> LoginScreen(model)
                         Screen.Home -> BrowseScreen(model)

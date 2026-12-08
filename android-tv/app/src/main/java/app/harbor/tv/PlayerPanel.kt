@@ -8,6 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -332,6 +334,9 @@ private class Choice(
     val onPick: () -> Unit,
 )
 
+/** How much of the screen's width the panel takes; subtitles keep to the rest while it is open. */
+internal const val PANEL_WIDTH = 0.53f
+
 /** How long after the player opens the panel is built, off screen: the video is under way by then. */
 private const val PANEL_BUILD_MS = 4_000L
 
@@ -384,13 +389,15 @@ internal fun PlayerPanel(
     if (!built) return
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
         androidx.compose.runtime.CompositionLocalProvider(LocalPanelOpen provides open) {
+            // A sheet resting off the picture's edge, as the title page's sources do, not a wall.
             Column(
-                Modifier.fillMaxHeight().fillMaxWidth(0.5f)
-                    .graphicsLayer { translationX = (1f - shown) * size.width }
+                Modifier.fillMaxHeight().fillMaxWidth(PANEL_WIDTH).padding(top = 18.dp, end = 18.dp, bottom = 18.dp)
+                    .graphicsLayer { translationX = (1f - shown) * (size.width + 18.dp.toPx()) }
                     // Closed, it is kept but not drawn.
                     .drawWithContent { if (shown > 0f) drawContent() }
+                    .focusShadow { shown }
                     // Opaque: the chrome's words would read through anything less.
-                    .background(Color(0xFF101214))
+                    .background(Color(0xFF15171A), RoundedCornerShape(24.dp))
                     // Held only while open: on its way out, focus goes back to the button that opened it;
                     // closed, nothing moves into it. Before the group, so it is the group's own.
                     .focusProperties {
@@ -398,16 +405,20 @@ internal fun PlayerPanel(
                         exit = { if (open.value) FocusRequester.Cancel else FocusRequester.Default }
                     }
                     .focusGroup()
-                    .padding(start = 36.dp, end = 36.dp, top = 40.dp, bottom = 28.dp),
+                    .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 14.dp),
             ) {
-                // Scrolls to the tab in focus: five don't fit across half the screen.
-                Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // All five fit; with larger type they scroll to the one in focus. The room inside
+                // is for the focused tab's lift and shadow, which the scroll would cut.
+                Row(
+                    Modifier.fadeEdges(start = 8.dp, end = 8.dp).horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 8.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
                     PanelTab.entries.forEach { t ->
                         // A tab is chosen by moving onto it, as TV tabs are: no press needed.
                         TabChip(t.label, selected = t == tab, Modifier.focusRequester(tabFocus.getValue(t))) { tab = t }
                     }
                 }
-                Spacer(Modifier.height(22.dp))
+                Spacer(Modifier.height(6.dp))
                 FadeThrough(tab, Modifier.fillMaxSize()) { t ->
                     when (t) {
                         PanelTab.Subtitles -> SubtitlesBody(picker, addonSubs, home, tabFocus.getValue(t), onClose)
@@ -418,8 +429,8 @@ internal fun PlayerPanel(
                             home, tabFocus.getValue(t), Modifier.fillMaxSize(),
                         )
                         PanelTab.Source -> when {
-                            streams == null -> Text("Finding sources…", style = H.body)
-                            streams.isEmpty() -> Text("No other sources for this.", style = H.body)
+                            streams == null -> Text("Finding sources…", style = H.body, modifier = Modifier.padding(start = 10.dp, top = 8.dp))
+                            streams.isEmpty() -> Text("No other sources for this.", style = H.body, modifier = Modifier.padding(start = 10.dp, top = 8.dp))
                             else -> ChoiceList(
                                 streams.mapIndexed { i, s ->
                                     Choice(
@@ -449,6 +460,7 @@ private fun TimingBody(delay: SubtitleDelay, textOff: Boolean, home: FocusReques
         Text(
             if (delay.ms == 0L) "In sync" else "%+.2f s".format(Locale.ROOT, delay.ms / 1000.0),
             style = H.label.copy(fontSize = 30.sp_(), fontWeight = FontWeight.Medium),
+            modifier = Modifier.padding(start = 10.dp, top = 8.dp),
         )
         Spacer(Modifier.height(4.dp))
         Text(
@@ -458,9 +470,9 @@ private fun TimingBody(delay: SubtitleDelay, textOff: Boolean, home: FocusReques
                 delay.ms < 0 -> "Subtitles come earlier than the picture."
                 else -> "Subtitles as the file times them."
             },
-            style = H.body,
+            style = H.body, modifier = Modifier.padding(start = 10.dp),
         )
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(10.dp))
         ChoiceList(
             listOf(
                 Choice("later", "Later", "Subtitles $step later") { delay.nudge(SubtitleDelay.STEP_MS) },
@@ -544,15 +556,15 @@ private fun SubtitlesBody(picker: TrackPicker, addonSubs: List<AddonSubtitle>?, 
     Row(Modifier.fillMaxSize()) {
         ChoiceList(
             langChoices, home, tab,
-            Modifier.width(210.dp).fillMaxHeight().then(if (shown != OFF) Modifier.onKeyRight(across) else Modifier),
+            Modifier.width(214.dp).fillMaxHeight().then(if (shown != OFF) Modifier.onKeyRight(across) else Modifier),
             homeKey = shown, onFocus = { shown = it.key },
         )
-        Spacer(Modifier.width(18.dp))
+        Spacer(Modifier.width(6.dp))
         FadeThrough(shown, Modifier.weight(1f).fillMaxHeight().onKeyLeft(home)) { l ->
             when {
-                l == OFF && langs.isEmpty() && addonSubs == null -> Text("Looking for subtitles…", style = H.body)
-                l == OFF && langs.isEmpty() -> Text("No subtitles for this, from the file or your addons.", style = H.body)
-                l == OFF -> Text("Subtitles are off.", style = H.body)
+                l == OFF && langs.isEmpty() && addonSubs == null -> Text("Looking for subtitles…", style = H.body, modifier = Modifier.padding(start = 10.dp, top = 18.dp))
+                l == OFF && langs.isEmpty() -> Text("No subtitles for this, from the file or your addons.", style = H.body, modifier = Modifier.padding(start = 10.dp, top = 18.dp))
+                l == OFF -> Text("Subtitles are off.", style = H.body, modifier = Modifier.padding(start = 10.dp, top = 18.dp))
                 else -> ChoiceList(subs.filter { it.lang == l }.map { it.choice }, across, tab, Modifier.fillMaxSize())
             }
         }
@@ -575,17 +587,21 @@ private fun ChoiceList(choices: List<Choice>, home: FocusRequester, up: FocusReq
     CompositionLocalScroll {
         LazyColumn(
             state = state,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            // Room for the focused row's lift and shadow, which the list would cut at its edges.
+            contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 26.dp),
             // Only the rows take focus, never the list itself.
             modifier = modifier.focusProperties { canFocus = false },
         ) {
             items(choices.size, key = { choices[it].key }) { i ->
                 val c = choices[i]
+                // The tick's column only where the list has a choice to mark: options have none.
+                val marks = choices.any { it.selected || it.holds }
                 val mods = Modifier
                     .then(if (i == at) Modifier.focusRequester(home) else Modifier)
                     // Up from the top goes to the tab in use, not to whichever tab is nearest.
                     .then(if (i == 0) Modifier.focusProperties { this.up = up } else Modifier)
-                ChoiceRow(c, mods) { onFocus(c) }
+                ChoiceRow(c, marks, mods) { onFocus(c) }
             }
         }
     }
@@ -607,25 +623,28 @@ internal fun CompositionLocalScroll(content: @Composable () -> Unit) =
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun ChoiceRow(c: Choice, modifier: Modifier, onFocus: () -> Unit) {
+private fun ChoiceRow(c: Choice, marks: Boolean, modifier: Modifier, onFocus: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val scale by animateFloatAsState(if (focused) 1f + (fx.lift - 1f) * 0.35f else 1f, tween(fx.liftMs), label = "choice")
+    val fill by androidx.compose.animation.animateColorAsState(if (focused) H.light else Color.Transparent, tween(fx.liftMs), label = "choiceFill")
     val ink = if (focused) H.onLight else H.text
     Row(
         modifier.fillMaxWidth()
-            .graphicsLayer { scaleX = scale; scaleY = scale; alpha = if (c.enabled) 1f else 0.45f }
-            .background(if (focused) H.light else Color.Transparent, RoundedCornerShape(12.dp))
+            .graphicsLayer { alpha = if (c.enabled) 1f else 0.45f; compositingStrategy = CompositingStrategy.ModulateAlpha }
+            .controlLift(focused, by = 0.25f)
+            .background(fill, RoundedCornerShape(12.dp))
             .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
             .clickable(enabled = c.enabled, interactionSource = null, indication = null, onClick = c.onPick)
-            .padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
+            .padding(start = if (marks) 12.dp else 16.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
-            if (c.selected) Image(Icons.Filled.Check, "In use", Modifier.size(20.dp), colorFilter = ColorFilter.tint(if (focused) H.onLight else H.light))
-            else if (c.holds) Box(Modifier.size(7.dp).background(if (focused) H.onLight else H.light, CircleShape))
+        if (marks) {
+            Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
+                if (c.selected) Image(Icons.Filled.Check, "In use", Modifier.size(20.dp), colorFilter = ColorFilter.tint(if (focused) H.onLight else H.light))
+                else if (c.holds) Box(Modifier.size(7.dp).background(if (focused) H.onLight else H.light, CircleShape))
+            }
+            Spacer(Modifier.width(10.dp))
         }
-        Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(c.title, style = H.label.copy(color = ink, fontSize = 17.sp_(), fontWeight = if (c.selected) FontWeight.SemiBold else FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (c.detail.isNotBlank()) Text(c.detail, style = H.body.copy(color = if (focused) H.onLight.copy(alpha = 0.7f) else H.dim, fontSize = 14.sp_()), maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -634,24 +653,7 @@ private fun ChoiceRow(c: Choice, modifier: Modifier, onFocus: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalTvMaterial3Api::class)
+/** A tab, as a page's filter: chosen by moving onto it, as TV tabs are. */
 @Composable
-private fun TabChip(label: String, selected: Boolean, modifier: Modifier, onFocus: () -> Unit) {
-    var focused by remember { mutableStateOf(false) }
-    val fx = LocalFx.current
-    val scale by animateFloatAsState(if (focused) 1f + (fx.lift - 1f) * 0.6f else 1f, tween(fx.liftMs), label = "tab")
-    val fill = when {
-        focused -> H.light
-        selected -> H.surfaceHi
-        else -> Color.Transparent
-    }
-    Box(
-        modifier.graphicsLayer { scaleX = scale; scaleY = scale }
-            .background(fill, RoundedCornerShape(50))
-            .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
-            .clickable(interactionSource = null, indication = null, onClick = onFocus)
-            .padding(horizontal = 18.dp, vertical = 9.dp),
-    ) {
-        Text(label, style = H.label.copy(color = if (focused) H.onLight else if (selected) H.text else H.dim, fontSize = 16.sp_()))
-    }
-}
+private fun TabChip(label: String, selected: Boolean, modifier: Modifier, onFocus: () -> Unit) =
+    FilterChip(label, chosen = selected, modifier = modifier.onFocusChanged { if (it.isFocused) onFocus() }, pad = 15.dp, onClick = onFocus)
