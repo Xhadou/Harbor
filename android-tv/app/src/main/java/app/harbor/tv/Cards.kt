@@ -4,7 +4,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import coil.compose.AsyncImage
@@ -56,30 +56,18 @@ private val CardShape = RoundedCornerShape(CardRadius)
 internal val CardGap = 20.dp
 
 /**
- * How a card shows focus, after the Apple TV app: it lifts toward you (larger, with a soft
- * shadow under it on tiers that can afford one) and catches the light along its top edge. No
- * outline, except on Lite, whose GPU draws no shadow: a thin light edge tells it apart there.
+ * How a card shows focus, after the Apple TV app: it lifts toward you, larger, with a soft
+ * shadow falling under it, and catches the light along its edge. No outline, on any tier: the
+ * shadow is [focusShadow]'s baked one, which every GPU affords.
  */
 @Composable
 internal fun Modifier.cardLift(focused: Boolean): Modifier {
     val fx = LocalFx.current
     val squish = pressSquish(focused)
-    val lift by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "cardLift")
-    val density = LocalDensity.current
-    val elevation = with(density) { 22.dp.toPx() }
+    val lift = animateFloatAsState(if (focused) 1f else 0f, tween(fx.liftMs + 40, easing = Settle), label = "cardLift")
     return this
-        .graphicsLayer {
-            scaleX = lift * squish.value; scaleY = lift * squish.value
-            if (fx.shadows) {
-                // Grows with the lift, so the card rises rather than a shadow switching on.
-                shadowElevation = elevation * ((lift - 1f) / (fx.lift - 1f)).coerceIn(0f, 1f)
-                shape = CardShape
-                clip = false
-                ambientShadowColor = Color.Black
-                spotShadowColor = Color.Black
-            }
-        }
-        .then(if (!fx.shadows && focused) Modifier.border(2.dp, H.light.copy(alpha = 0.92f), CardShape) else Modifier)
+        .graphicsLayer { val s = (1f + (fx.lift - 1f) * lift.value) * squish.value; scaleX = s; scaleY = s }
+        .drawBehind { focusShadow(lift.value) }
         .then(squish.keys)
 }
 
@@ -130,6 +118,13 @@ private fun Sheen(focused: Boolean) {
         Modifier.fillMaxSize().drawBehind {
             val r = androidx.compose.ui.geometry.CornerRadius(CardRadius.toPx())
             drawRoundRect(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.14f * a), 0.4f to Color.Transparent), cornerRadius = r)
+            // The card's edge catches the light: a hairline, brightest along the top, not a ring.
+            val hair = 1.dp.toPx()
+            drawRoundRect(
+                Brush.verticalGradient(0f to Color.White.copy(alpha = 0.55f * a), 0.5f to Color.White.copy(alpha = 0.16f * a), 1f to Color.White.copy(alpha = 0.26f * a)),
+                topLeft = androidx.compose.ui.geometry.Offset(hair / 2, hair / 2), size = androidx.compose.ui.geometry.Size(size.width - hair, size.height - hair),
+                cornerRadius = r, style = androidx.compose.ui.graphics.drawscope.Stroke(hair),
+            )
             val t = sweep.value
             if (t in 0.001f..0.999f) {
                 // A diagonal band, a third of the card wide, from beyond its left edge to beyond its right.
@@ -197,11 +192,13 @@ internal fun PosterTile(
     var loaded by remember(poster) { mutableStateOf(false) }
     // No picture coming: the plain panel with the name, not a shimmer that never ends.
     var missing by remember(poster) { mutableStateOf(poster == null) }
-    Column(Modifier.width(width)) {
+    // The lifted card and its shadow lie over its neighbours, whichever side they are on.
+    Column(Modifier.width(width).zIndex(if (focused) 1f else 0f)) {
         Box(
             Modifier.fillMaxWidth().height(width * 1.5f)
                 .then(modifier)
                 .cardLift(focused)
+                .morphSource(focused, request)
                 .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
                 .clickable(interactionSource = null, indication = null, onClick = onClick),
         ) {
@@ -246,11 +243,12 @@ internal fun LandscapeTile(
     }
     var logoFailed by remember(logo) { mutableStateOf(logo == null) }
     var pictureIn by remember(picture) { mutableStateOf(false) }
-    Column(Modifier.width(width)) {
+    Column(Modifier.width(width).zIndex(if (focused) 1f else 0f)) {
         Box(
             Modifier.fillMaxWidth().height(width * 9f / 16f)
                 .then(modifier)
                 .cardLift(focused)
+                .morphSource(focused, request)
                 .then(if (!pictureIn) Modifier.shimmer() else Modifier.background(H.surface, CardShape))
                 .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
                 .clickable(interactionSource = null, indication = null, onClick = onClick),
@@ -259,7 +257,7 @@ internal fun LandscapeTile(
             // The foot darkens under the logo so it reads on any picture; a small area, cheap on every tier.
             Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().fillMaxHeight(0.55f).background(Brush.verticalGradient(0f to Color.Transparent, 1f to Color(0xB3000000)), RoundedCornerShape(bottomStart = CardRadius, bottomEnd = CardRadius)))
             if (!logoFailed) {
-                val logoRequest = remember(logo) { ImageRequest.Builder(context).data(logo).size(480, 180).allowHardware(true).build() }
+                val logoRequest = remember(logo) { ImageRequest.Builder(context).data(logo).size(480, 180).transformations(TrimMargins()).allowHardware(true).build() }
                 AsyncImage(
                     logoRequest, null, contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
                     onError = { logoFailed = true },

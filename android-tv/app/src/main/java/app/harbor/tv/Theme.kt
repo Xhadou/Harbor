@@ -3,7 +3,6 @@ package app.harbor.tv
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,7 +18,6 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.graphics.Color
@@ -86,12 +84,11 @@ fun HarborTheme(content: @Composable () -> Unit) {
 fun FocusButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val scale by animateFloatAsState(if (focused) 1f + (fx.lift - 1f) * 0.6f else 1f, tween(fx.liftMs), label = "btn")
+    val fill by androidx.compose.animation.animateColorAsState(if (focused) H.light else H.glass, tween(fx.liftMs), label = "btnFill")
     Box(
         modifier
-            .graphicsLayer { scaleX = scale; scaleY = scale }
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (focused) H.light else H.surfaceHi)
+            .controlLift(focused)
+            .background(fill, RoundedCornerShape(12.dp))
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = null, indication = null, onClick = onClick)
             .padding(horizontal = 26.dp, vertical = 12.dp),
@@ -102,28 +99,29 @@ fun FocusButton(label: String, modifier: Modifier = Modifier, onClick: () -> Uni
 }
 
 /**
- * A filter on a page's filter row. The chosen one stays lit in outline; focus fills it, as it
- * does a button. Focus only shows it: a press chooses.
+ * A filter on a page's filter row, after tvOS's segmented bars: the ones not chosen are plain
+ * words, the chosen one rests on glass, and focus fills whichever it is on, as it does a button.
+ * Focus only shows it: a press chooses.
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun FilterChip(label: String, chosen: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val scale by animateFloatAsState(if (focused) 1f + (fx.lift - 1f) * 0.6f else 1f, tween(fx.liftMs), label = "chip")
     val shape = RoundedCornerShape(50)
+    val fill by androidx.compose.animation.animateColorAsState(
+        if (focused) H.light else if (chosen) Color.White.copy(alpha = 0.2f) else Color.Transparent, tween(fx.liftMs), label = "chipFill",
+    )
     Box(
         modifier
-            .graphicsLayer { scaleX = scale; scaleY = scale }
-            .clip(shape)
-            .background(if (focused) H.light else if (chosen) H.surfaceHi else H.surface)
-            .then(if (chosen && !focused) Modifier.border(1.5.dp, H.text.copy(alpha = 0.85f), shape) else Modifier)
+            .controlLift(focused)
+            .background(fill, shape)
             .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 9.dp),
+            .clickable(interactionSource = null, indication = null, onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = H.label.copy(color = if (focused) H.onLight else if (chosen) H.text else H.dim, fontSize = 16.sp_()), maxLines = 1)
+        Text(label, style = H.label.copy(color = if (focused) H.onLight else if (chosen) H.text else H.text.copy(alpha = 0.62f), fontSize = 16.sp_()), maxLines = 1, softWrap = false)
     }
 }
 

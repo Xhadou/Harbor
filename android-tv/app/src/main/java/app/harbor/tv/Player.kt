@@ -307,7 +307,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                 }
             }
             override fun onTracksChanged(tracks: Tracks) { picker.onTracks(tracks) }
-            override fun onRenderedFirstFrame() { clock.started = true }
+            override fun onRenderedFirstFrame() { clock.started = true; model.rememberSource(p) }
             override fun onPlayerError(error: PlaybackException) {
                 android.util.Log.w("HarborTV", "playback failed: ${error.errorCodeName}")
                 // The next source of the same video, by rank, before giving up.
@@ -803,25 +803,22 @@ private fun endsAt(leftMs: Long): String =
 private fun Round(icon: ImageVector, label: String, primary: Boolean = false, enabled: Boolean = true, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val fx = LocalFx.current
     var focused by remember { mutableStateOf(false) }
-    val scale by animateFloatAsState(if (focused) fx.lift else 1f, tween(fx.liftMs), label = "round")
     val named by animateFloatAsState(if (focused) 1f else 0f, tween(fx.fadeInMs), label = "roundName")
-    val squish = pressSquish(focused)
     val size = if (primary) 64.dp else 52.dp
     // Light only when focused, the primary one included: the lit button is the one that has focus.
     val fill = when {
         focused -> H.light
-        primary -> Color.White.copy(alpha = 0.24f)
-        else -> Color(0xB3000000)
+        primary -> Color.White.copy(alpha = 0.26f)
+        else -> Color.White.copy(alpha = 0.14f)
     }
     val ink = if (focused) H.onLight else H.text
     Box(Modifier.size(size), contentAlignment = Alignment.Center) {
         Box(
             modifier.size(size)
-                .graphicsLayer { scaleX = scale * squish.value; scaleY = scale * squish.value; alpha = if (enabled) 1f else 0.35f }
+                .graphicsLayer { alpha = if (enabled) 1f else 0.35f; compositingStrategy = CompositingStrategy.ModulateAlpha }
+                .controlLift(focused, round = true, by = 1f)
                 .background(fill, CircleShape)
-                .then(if (!focused) Modifier.border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape) else Modifier)
                 .onFocusChanged { focused = it.isFocused }
-                .then(squish.keys)
                 .clickable(enabled = enabled, interactionSource = null, indication = null, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
@@ -863,8 +860,8 @@ private fun UpNext(
                 alpha = shown; compositingStrategy = CompositingStrategy.ModulateAlpha
                 translationY = (1f - shown) * with(density) { 12.dp.toPx() }
             }
-            .background(Color(0xF0141619), RoundedCornerShape(18.dp))
-            .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(18.dp))
+            .focusShadow { shown }
+            .background(Color(0xF216181B), RoundedCornerShape(18.dp))
             .focusProperties { canFocus = visible }
             .padding(18.dp),
     ) {
@@ -913,8 +910,8 @@ private fun SkipPill(label: String?, visible: Boolean, focus: FocusRequester, on
             alpha = shown; compositingStrategy = CompositingStrategy.ModulateAlpha
             translationY = (1f - shown) * with(density) { 12.dp.toPx() }
         }
-            .background(Color(0xF0141619), RoundedCornerShape(14.dp))
-            .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(14.dp))
+            .focusShadow { shown }
+            .background(Color(0xF216181B), RoundedCornerShape(14.dp))
             .focusProperties { canFocus = visible }
             .padding(8.dp),
     ) {
@@ -927,19 +924,17 @@ private fun SkipPill(label: String?, visible: Boolean, focus: FocusRequester, on
 private fun CardButton(label: String, icon: ImageVector, primary: Boolean, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val fx = LocalFx.current
     var focused by remember { mutableStateOf(false) }
-    val scale by animateFloatAsState(if (focused) 1f + (fx.lift - 1f) * 0.6f else 1f, tween(fx.liftMs), label = "pill")
     val shape = RoundedCornerShape(10.dp)
     val fill = when {
         focused -> H.light
-        primary -> Color.White.copy(alpha = 0.24f)
-        else -> Color.Transparent
+        primary -> Color.White.copy(alpha = 0.26f)
+        else -> Color.White.copy(alpha = 0.12f)
     }
     // Glass until focused, as the transport's play button: a white primary hid where focus was.
     val ink = if (focused) H.onLight else H.text
     Row(
-        modifier.graphicsLayer { scaleX = scale; scaleY = scale }
+        modifier.controlLift(focused)
             .background(fill, shape)
-            .then(if (!focused && !primary) Modifier.border(1.dp, Color.White.copy(alpha = 0.2f), shape) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .clickable(enabled = enabled, interactionSource = null, indication = null, onClick = onClick)
             .padding(start = 14.dp, end = 18.dp, top = 10.dp, bottom = 10.dp),

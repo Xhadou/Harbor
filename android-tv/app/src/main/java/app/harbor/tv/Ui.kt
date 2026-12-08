@@ -153,10 +153,11 @@ internal fun Field(label: String, value: String, secret: Boolean, ime: ImeAction
     }
     LaunchedEffect(editing) { if (editing) runCatching { input.requestFocus() } }
     Box(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-            .background(if (focused || editing) H.surfaceHi else H.surface)
-            // Focus without editing must be plainly visible from the sofa: the fill alone barely changes.
-            .border(2.dp, if (focused) H.light.copy(alpha = if (editing) 0.45f else 0.9f) else Color.Transparent, RoundedCornerShape(12.dp))
+        // Focus lifts the field and lights it; editing turns it to a quiet well with the caret in it,
+        // so "on it" and "typing in it" are told apart from the sofa without an outline.
+        modifier.fillMaxWidth()
+            .controlLift(focused && !editing, by = 0.35f)
+            .background(if (editing) H.surface else if (focused) Color.White.copy(alpha = 0.26f) else H.glass, RoundedCornerShape(12.dp))
             .focusRequester(box)
             .onFocusChanged { focused = it.hasFocus }
             .clickable { editing = true }

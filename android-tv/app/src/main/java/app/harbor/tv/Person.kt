@@ -58,10 +58,10 @@ fun PersonScreen(model: AppModel, s: Screen.Person) {
             item {
                 Row(Modifier.padding(start = PageEdge, end = Gutter, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     val photo = person?.photo ?: s.photo
-                    // A round portrait with a thin ring, as the Apple TV app shows cast.
+                    // A round portrait resting a little off the page, as the Apple TV app shows cast.
                     androidx.compose.foundation.layout.Box(
                         Modifier.arrive(s.id, 0, rise = 24.dp).size(168.dp)
-                            .border(2.dp, Color.White.copy(alpha = 0.22f), CircleShape).padding(6.dp)
+                            .focusShadow(round = true) { 0.8f }
                             .clip(CircleShape).background(H.surface),
                         contentAlignment = Alignment.Center,
                     ) {

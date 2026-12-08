@@ -93,8 +93,6 @@ data class Spotlight(
     val text: String?,
     /** The title whose trailer may play behind, where it has one. */
     val trailer: Meta?,
-    /** Small capitals over the logo: where the card sits ("No. 3 · Popular movies", "New episode"). */
-    val eyebrow: String? = null,
 )
 
 internal fun factsOf(m: Meta) = listOfNotNull(
@@ -158,7 +156,7 @@ fun HeroCarousel(
     // Leaving for the rows, the words go up and out; coming back, they settle in again.
     val presence by animateFloatAsState(if (shown) 1f else 0f, tween(fx.crossfadeMs + 140), label = "heroPresence")
     Box(Modifier.fillMaxWidth().height(heroHeight())) {
-        top?.let { Box(Modifier.align(Alignment.TopStart).padding(top = 28.dp)) { it() } }
+        top?.let { Box(Modifier.align(Alignment.TopStart)) { it() } }
         Column(
             Modifier.align(Alignment.BottomStart).padding(start = edge, bottom = 34.dp).fillMaxWidth()
                 .graphicsLayer { alpha = presence; translationY = (1f - presence) * -24.dp.toPx(); compositingStrategy = CompositingStrategy.ModulateAlpha },
@@ -195,7 +193,7 @@ private fun HeroWords(m: Meta, eyebrow: String?) {
             Column {
                 eyebrow?.let { Box(Modifier.arrive(m.id, 0, rise = 8.dp)) { Eyebrow(it) }; Spacer(Modifier.height(12.dp)) }
                 Box(Modifier.arrive(m.id, 1)) {
-                    LogoOrName(m.name, m.logo ?: logoOf(m.imdb_id ?: m.id), maxHeight = 120.dp, maxWidth = 430.dp, style = H.display)
+                    LogoOrName(m.name, m.logo ?: logoOf(m.imdb_id ?: m.id), maxHeight = 104.dp, maxWidth = 380.dp, style = H.display)
                 }
             }
         }
@@ -210,33 +208,34 @@ private fun HeroWords(m: Meta, eyebrow: String?) {
 }
 
 /**
- * The top of a page while focus is in its rows: what the focused card is. It fades with the
- * focus between cards, never holding a key back, so moving fast along a row stays fast.
+ * Over the rows while the focus is in them: what the focused card is. Its foot rests just above
+ * the focused row's heading, however much it has to say, so the words belong to the row under
+ * them instead of hanging at the top of the screen. It fades with the focus between cards,
+ * never holding a key back, so moving fast along a row stays fast. `brief`: one line about the
+ * title instead of two, on a page whose filters share the room above.
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-fun InfoPane(spot: Spotlight?, visible: Boolean, edge: Dp, modifier: Modifier = Modifier) {
+fun InfoPane(spot: Spotlight?, visible: Boolean, edge: Dp, modifier: Modifier = Modifier, brief: Boolean = false) {
     val fx = LocalFx.current
     val presence by animateFloatAsState(if (visible && spot != null) 1f else 0f, tween(fx.crossfadeMs + 140), label = "infoPresence")
     if (presence <= 0f || spot == null) return
+    val line = (LocalConfiguration.current.screenHeightDp * FocusLine).dp
     Box(
-        modifier.padding(start = edge, top = 22.dp, end = edge)
+        modifier.fillMaxWidth().height(line - RowHeadRoom - 20.dp).padding(start = edge, end = edge)
             .graphicsLayer { alpha = presence; translationY = (1f - presence) * 18.dp.toPx(); compositingStrategy = CompositingStrategy.ModulateAlpha },
+        contentAlignment = Alignment.BottomStart,
     ) {
         SoftSwap(spot) { s ->
-            Column(Modifier.widthIn(max = 540.dp)) {
-                // The label sits just over the logo, however tall the logo is.
-                Box(Modifier.height(100.dp).fillMaxWidth(), contentAlignment = Alignment.BottomStart) {
-                    Column {
-                        s.eyebrow?.let { Eyebrow(it); Spacer(Modifier.height(10.dp)) }
-                        LogoOrName(s.name, s.logo, maxHeight = 74.dp, maxWidth = 360.dp, style = H.title)
-                    }
+            Column(Modifier.widthIn(max = 560.dp)) {
+                LogoOrName(s.name, s.logo, maxHeight = 72.dp, maxWidth = 300.dp, style = H.title)
+                if (s.facts.isNotBlank() || s.rating != null) {
+                    Spacer(Modifier.height(12.dp))
+                    FactsLine(s.facts, s.rating)
                 }
-                Spacer(Modifier.height(10.dp))
-                FactsLine(s.facts, s.rating)
                 s.text?.let {
                     Spacer(Modifier.height(6.dp))
-                    Text(it, style = H.body.copy(color = H.text.copy(alpha = 0.72f)), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(it, style = H.body.copy(color = H.text.copy(alpha = 0.74f)), maxLines = if (brief) 1 else 2, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -271,19 +270,50 @@ internal fun ImdbBadge() {
 }
 
 /**
+ * A logo cut down to its own ink. The logos come centred on a wide transparent sheet, so drawn
+ * as they come they sit small and inset from the margin every line under them starts at. Trimmed,
+ * a logo starts on that margin and fills the room it is given. Done once as the image loads.
+ */
+internal class TrimMargins : coil.transform.Transformation {
+    override val cacheKey = "harbor.trimMargins.v1"
+    override suspend fun transform(input: android.graphics.Bitmap, size: coil.size.Size): android.graphics.Bitmap {
+        val src = if (input.config == android.graphics.Bitmap.Config.HARDWARE) input.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else input
+        if (!src.hasAlpha()) return src
+        val w = src.width; val h = src.height
+        val px = IntArray(w * h)
+        src.getPixels(px, 0, w, 0, 0, w, h)
+        var l = w; var t = h; var r = -1; var b = -1
+        for (y in 0 until h) {
+            val row = y * w
+            for (x in 0 until w) if ((px[row + x] ushr 24) > 24) {
+                if (x < l) l = x
+                if (x > r) r = x
+                if (y < t) t = y
+                if (y > b) b = y
+            }
+        }
+        if (r < l || b < t || (l == 0 && t == 0 && r == w - 1 && b == h - 1)) return src
+        return android.graphics.Bitmap.createBitmap(src, l, t, r - l + 1, b - t + 1)
+    }
+}
+
+/**
  * A title's logo, or its name set large where it has none. The name waits a moment, so a logo on
  * its way doesn't flash the name first; either fades in.
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-internal fun LogoOrName(name: String, logo: String?, maxHeight: Dp, maxWidth: Dp, style: TextStyle) {
+internal fun LogoOrName(name: String, logo: String?, maxHeight: Dp, maxWidth: Dp, style: TextStyle, pending: Boolean = false) {
     val fx = LocalFx.current
     val context = LocalContext.current
     var ready by remember(logo) { mutableStateOf(false) }
     var failed by remember(logo) { mutableStateOf(logo == null) }
     var settled by remember(logo) { mutableStateOf(logo == null) }
+    /** The logo's width over its height, once it is in. */
+    var shape by remember(logo) { mutableStateOf<Float?>(null) }
     LaunchedEffect(logo) { if (logo != null) { kotlinx.coroutines.delay(600); settled = true } }
-    val words = failed && settled || (failed && logo == null)
+    // `pending`: the title's details are still on their way and may bring a logo, so the name waits.
+    val words = !pending && (failed && settled || (failed && logo == null))
     val logoAlpha by animateFloatAsState(if (ready && !failed) 1f else 0f, tween(fx.fadeInMs * 2), label = "logo")
     val nameAlpha by animateFloatAsState(if (words) 1f else 0f, tween(fx.fadeInMs * 2), label = "name")
     Box(Modifier.heightIn(max = maxHeight).widthIn(max = maxWidth), contentAlignment = Alignment.BottomStart) {
@@ -299,13 +329,21 @@ internal fun LogoOrName(name: String, logo: String?, maxHeight: Dp, maxWidth: Dp
             modifier = Modifier.graphicsLayer { alpha = nameAlpha; compositingStrategy = CompositingStrategy.ModulateAlpha },
         )
         if (logo != null && !failed) {
-            val request = remember(logo) { coil.request.ImageRequest.Builder(context).data(logo).size(860, 320).allowHardware(true).build() }
+            val request = remember(logo) { coil.request.ImageRequest.Builder(context).data(logo).size(860, 320).transformations(TrimMargins()).allowHardware(true).build() }
+            // As large as its room allows, in its own shape: a wide logo runs the width, a tall
+            // one the height, and what sits over it (a label) rests on the logo itself.
+            val w = shape?.let { minOf(maxWidth, maxHeight * it) } ?: 0.dp
             AsyncImage(
                 request, name,
-                Modifier.heightIn(max = maxHeight).widthIn(max = maxWidth)
+                Modifier.size(w, shape?.let { w / it } ?: 0.dp)
                     .graphicsLayer { alpha = logoAlpha; compositingStrategy = CompositingStrategy.ModulateAlpha },
                 contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
-                onSuccess = { ready = true }, onError = { failed = true },
+                onSuccess = {
+                    val d = it.result.drawable
+                    if (d.intrinsicWidth > 0 && d.intrinsicHeight > 0) shape = d.intrinsicWidth.toFloat() / d.intrinsicHeight
+                    ready = true
+                },
+                onError = { failed = true },
             )
         }
     }
@@ -320,23 +358,22 @@ internal fun LogoOrName(name: String, logo: String?, maxHeight: Dp, maxWidth: Dp
 internal fun PillButton(label: String, icon: ImageVector?, primary: Boolean, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val scale by animateFloatAsState(if (focused) 1f + (fx.lift - 1f) * 0.7f else 1f, tween(fx.liftMs), label = "pill")
-    val squish = pressSquish(focused)
+    // Glass until it has the focus, the primary one a little brighter: on tvOS the white button
+    // is the focused one, and a white primary left nothing to say where the focus was.
     val fill by androidx.compose.animation.animateColorAsState(
         when {
             focused -> H.light
-            primary -> H.light.copy(alpha = 0.88f)
+            primary -> Color.White.copy(alpha = 0.3f)
             else -> H.glass
         },
         tween(fx.liftMs), label = "pillFill",
     )
-    val ink = if (focused || primary) H.onLight else H.text
+    val ink = if (focused) H.onLight else H.text
     Row(
         modifier
-            .graphicsLayer { scaleX = scale * squish.value; scaleY = scale * squish.value }
+            .controlLift(focused, by = 0.7f)
             .background(fill, RoundedCornerShape(12.dp))
             .onFocusChanged { focused = it.isFocused }
-            .then(squish.keys)
             .clickable(interactionSource = null, indication = null, onClick = onClick)
             .padding(start = if (icon != null) 20.dp else 26.dp, end = 26.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

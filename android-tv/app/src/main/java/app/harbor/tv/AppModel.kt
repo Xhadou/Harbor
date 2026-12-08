@@ -491,6 +491,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (stack.last() == Screen.Login) ownLoginFor = null
         stack.removeAt(stack.lastIndex)
         fallbackNotice = null
+        resuming = null
         // A title opened from another's More Like This: going back shows the first one's page again.
         (stack.last() as? Screen.Detail)?.let { d ->
             val kept = pages[d.id]
@@ -1027,8 +1028,50 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private val sourceMemory = SourceMemory(prefs)
+
+    /** The player says a source has shown its first picture: Continue Watching carries on from it. */
+    fun rememberSource(p: Screen.Play) = sourceMemory.put(trackOwner, p.id, LastSource(p.videoId, p.url, p.addon, p.bingeGroup))
+
+    /** The title a Continue Watching card is carrying on with, while its sources are asked for. */
+    var resuming by mutableStateOf<String?>(null)
+        private set
+
+    /**
+     * A Continue Watching card pressed: straight back into it. The title's page opens and, behind
+     * its Play button's "Resuming…", the sources are asked for; the one last played from (or the
+     * same release, for the next episode) starts at once. Where this TV never played it, or that
+     * source is gone, the page opens on its list of sources instead, as Play does.
+     */
+    fun resume(c: LibItem) {
+        val videoId = c.state?.video_id ?: c._id
+        val d = Screen.Detail(c.type, c._id, c.name, c.poster, c.state?.video_id)
+        openDetail(d)
+        val last = sourceMemory.get(trackOwner, c._id)
+        if (last == null || stack.lastOrNull() != d) { loadStreams(c.type, videoId); return }
+        resuming = c._id
+        viewModelScope.launch {
+            val device = Device.profile
+            val list = if (device == null) emptyList()
+                else runCatching { Stremio.streams(addons, c.type, videoId, device) }.getOrDefault(emptyList())
+            // Left the page, or pressed Play, while it looked: nothing to start.
+            if (resuming != c._id || stack.lastOrNull() != d) return@launch
+            resuming = null
+            failedSources.remove(videoId)
+            val pick = resumePick(list, last)
+            if (pick == null) { streamsFor = videoId; streams = list; return@launch }
+            val play = Screen.Play(pick.url!!, c.name, c.type, c._id, c.name, c.poster, videoId, pick.addon, pick.bingeGroup)
+            push(play)
+            // The list is for the player's own Source panel and its fallback, and for Back. Set once
+            // the player has the screen, so the page doesn't slide its sources in as it leaves.
+            kotlinx.coroutines.delay(700)
+            if (stack.lastOrNull() == play || (stack.lastOrNull() as? Screen.Play)?.videoId == videoId) { streamsFor = videoId; streams = list }
+        }
+    }
+
     /** Streams for a title, or for one episode of a series (its video id). */
     fun loadStreams(type: String, videoId: String) {
+        resuming = null
         streamsFor = videoId
         streams = null
         failedSources.remove(videoId)

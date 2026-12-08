@@ -142,7 +142,7 @@ class SearchState(private val prefs: SharedPreferences, private val scope: Corou
 }
 
 private val LETTERS = listOf("abcdef", "ghijkl", "mnopqr", "stuvwx", "yz1234", "567890")
-private val KeySize = 46.dp
+private val KeySize = 42.dp
 private val ResultInset = 14.dp
 private const val KEY_FIRST = "key/a"
 
@@ -174,7 +174,7 @@ internal fun SearchPage(model: AppModel, first: FocusRequester) {
     val width = cardWidth()
 
     Row(
-        Modifier.fillMaxSize().padding(start = PageEdge, top = 40.dp)
+        Modifier.fillMaxSize().padding(start = PageEdge, top = 68.dp)
             // A keyboard plugged into the TV types straight into the query.
             .onPreviewKeyEvent {
                 if (it.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false

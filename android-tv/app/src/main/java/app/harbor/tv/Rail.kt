@@ -123,6 +123,7 @@ fun Rail(model: AppModel, entry: FocusRequester, onOpen: (Boolean) -> Unit, onLe
         }
     }
     Box(Modifier.fillMaxSize()) {
+        Hint(model) { progress }
         // The page dims behind the open panel: one flat translucent rectangle, on every tier.
         if (progress > 0f) Box(
             Modifier.fillMaxSize()
@@ -268,5 +269,44 @@ private fun ProfileItem(p: TvProfile, modifier: Modifier, onClick: () -> Unit) {
             Text(p.name, style = H.label.copy(color = ink, fontSize = 17.sp_()), maxLines = 1)
             Text("Switch profile", style = H.caption.copy(color = ink.copy(alpha = 0.7f)), maxLines = 1)
         }
+    }
+}
+
+/** Where the closed sidebar's pill ends, so a page's own top line (its filters) can start after it. */
+internal object RailHint { var end by mutableStateOf(0.dp) }
+
+/**
+ * The closed sidebar's mark at the top left, as the Apple TV app leaves one: whose profile is
+ * on and which place is open. It says the sidebar is there (Left or Back brings it out) and
+ * names the page under it; as the sidebar opens it gives way to it.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun Hint(model: AppModel, open: () -> Float) {
+    val p = model.active
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val px = with(density) { 26.dp.toPx().toInt() }
+    val request = remember(p?.avatarUri, px) {
+        coil.request.ImageRequest.Builder(context).data(p?.avatarUri).size(px, px)
+            .transformations(coil.transform.CircleCropTransformation()).allowHardware(true).build()
+    }
+    Row(
+        Modifier.padding(start = PageEdge - 6.dp, top = 16.dp).height(36.dp)
+            .onPlaced { RailHint.end = with(density) { (it.positionInParent().x + it.size.width).toDp() } }
+            .graphicsLayer {
+                alpha = 1f - open(); translationX = -open() * 30.dp.toPx()
+                compositingStrategy = CompositingStrategy.ModulateAlpha
+            }
+            .background(Color.White.copy(alpha = 0.13f), RoundedCornerShape(50))
+            .padding(start = 5.dp, end = 15.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (p?.avatarUri != null) AsyncImage(request, null, Modifier.size(26.dp), contentScale = ContentScale.Crop)
+        else Box(Modifier.size(26.dp).background(p?.let { parseColor(it.color) } ?: H.surfaceHi, CircleShape), contentAlignment = Alignment.Center) {
+            Text(p?.name?.take(1)?.uppercase() ?: "H", style = H.label.copy(fontSize = 12.sp_()))
+        }
+        Spacer(Modifier.width(9.dp))
+        SoftSwap(model.place.label) { Text(it, style = H.label.copy(fontSize = 14.sp_(), color = H.text.copy(alpha = 0.92f)), maxLines = 1) }
     }
 }
