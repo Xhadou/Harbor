@@ -52,7 +52,7 @@ internal fun parseColor(hex: String): Color = runCatching { Color(android.graphi
 private fun ProfileTile(p: TvProfile, locked: Boolean, modifier: Modifier = Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val lift by animateFloatAsState(if (focused) 1.12f else 1f, tween(fx.liftMs + 40), label = "tile")
+    val lift by animateFloatAsState(if (focused) 1f else 0f, tween(fx.liftMs + 40, easing = Settle), label = "tile")
     val rest by animateFloatAsState(if (focused) 1f else 0.62f, tween(fx.liftMs + 40), label = "tileRest")
     val context = LocalContext.current
     val size = 136.dp
@@ -70,11 +70,8 @@ private fun ProfileTile(p: TvProfile, locked: Boolean, modifier: Modifier = Modi
     ) {
         Box(
             Modifier.size(size)
-                .graphicsLayer {
-                    scaleX = lift; scaleY = lift
-                    if (fx.shadows) { shadowElevation = (lift - 1f) / 0.12f * 24.dp.toPx(); shape = CircleShape; clip = false }
-                }
-                .then(if (!fx.shadows && focused) Modifier.border(3.dp, H.light, CircleShape) else Modifier),
+                .graphicsLayer { val s = 1f + 0.12f * lift; scaleX = s; scaleY = s }
+                .focusShadow(round = true) { lift },
         ) {
             if (p.avatarUri != null) AsyncImage(request, p.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = rest)
             else Box(Modifier.fillMaxSize().background(parseColor(p.color).copy(alpha = rest), CircleShape), contentAlignment = Alignment.Center) {

@@ -109,6 +109,8 @@ fun continueMenu(model: AppModel, item: LibItem, returnTo: FocusRequester): Card
     return CardMenu(
         item.name, ep?.let { (s, e) -> "S$s · E$e" },
         listOf(
+            // A press on the card resumes; this is the way to its page (episodes, sources, cast).
+            MenuAction("Go to ${if (item.type == "movie") "film" else "show"}") { model.openDetail(Screen.Detail(item.type, item._id, item.name, item.poster, item.state?.video_id)) },
             MenuAction("Remove from Continue Watching", leaves = true) { model.removeFromContinue(item) },
             MenuAction("Mark as watched", leaves = true) {
                 model.setWatched(item.type, item._id, item.name, item.poster, ep?.first, ep?.second, true)

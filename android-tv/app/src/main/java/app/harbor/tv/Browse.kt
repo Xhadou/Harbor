@@ -150,6 +150,13 @@ fun BrowseScreen(model: AppModel) {
 
 internal val Gutter = 40.dp
 /**
+ * How far down the screen a feature page holds its focused row's cards. Scrolling to a focused
+ * card measures it as drawn, lifted: it is the lifted card's top that comes to this line.
+ */
+internal const val FocusLine = 0.5f
+/** From the top of a row's heading to the top of its focused, lifted card. */
+internal val RowHeadRoom = 45.dp
+/**
  * Where a page's words and rows start: the side of tvOS's safe area (80 pt at 1080p). The rail
  * is hidden until it is wanted, so pages run full width under it.
  */
@@ -192,15 +199,17 @@ internal fun Section(title: String, edge: androidx.compose.ui.unit.Dp = PageEdge
 /**
  * A row that has gone up past the line the focused row sits on fades away, so the rows never
  * run under the words at the top. Read while drawing only: moving composes nothing.
+ * `gone` and `whole`: how far down the screen its top is when it has faded out, and when it is
+ * all there (a feature page's rows by default; a grid's lines pass much nearer the top).
  */
 @Composable
-internal fun Modifier.fadeAbove(): Modifier {
+internal fun Modifier.fadeAbove(gone: Float = 0.12f, whole: Float = 0.36f): Modifier {
     val y = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val screen = with(androidx.compose.ui.platform.LocalDensity.current) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
     return this
         .onPlaced { y.floatValue = it.positionInParent().y }
         .graphicsLayer {
-            alpha = ((y.floatValue - screen * 0.12f) / (screen * 0.24f)).coerceIn(0f, 1f)
+            alpha = ((y.floatValue - screen * gone) / (screen * (whole - gone))).coerceIn(0f, 1f)
             compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
         }
 }
@@ -280,7 +289,7 @@ private fun FeaturePage(
     val screen = LocalConfiguration.current.screenHeightDp
     val scroll = remember { FeatureScroll { heroMode } }
     Box(Modifier.fillMaxSize()) {
-        InfoPane(spotlight, visible = !hero, edge = PageEdge)
+        InfoPane(spotlight, visible = !hero, edge = PageEdge, brief = slides.isEmpty() && top != null)
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides scroll) {
             LazyColumn(
                 Modifier.fillMaxSize(), state = list, verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -302,9 +311,10 @@ private fun FeaturePage(
                         )
                     }
                 } else {
-                    // No carousel (Anime): the top is the focused card's from the start.
-                    item(key = "top") { Spacer(Modifier.height((screen * 0.36f).dp)) }
-                    if (top != null) item(key = "filters") { top() }
+                    // No carousel (Anime): the top is the focused card's from the start. The
+                    // filters sit at the head of the room the words take, so the first row
+                    // starts on the focus line like every row after it.
+                    item(key = "top") { Box(Modifier.fillMaxWidth().height((screen * FocusLine).dp - RowHeadRoom - 4.dp)) { top?.invoke() } }
                 }
                 rows(onSpot)
             }
@@ -320,7 +330,7 @@ private fun FeaturePage(
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 private class FeatureScroll(private val heroMode: () -> Boolean) : androidx.compose.foundation.gestures.BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
-        if (heroMode()) 0f else offset - containerSize * 0.5f
+        if (heroMode()) 0f else offset - containerSize * FocusLine
 }
 
 /** Popular films and series in turn, as the Mac's Home hero mixes them. */
@@ -350,8 +360,9 @@ private fun ContinueSection(model: AppModel, spot: Spot, first: FocusRequester, 
     Section(CONTINUE, edge, spot.indexIn(CONTINUE, model.continueWatching.map { it._id })) {
         items(model.continueWatching, key = { it._id }) { c ->
             val key = "$CONTINUE/${c._id}"
-            WideCard(c, width, spot.modifier(key, first).holdMenu(model) { continueMenu(model, c, it) }, { spot.left(key); onSpot(c.spotlight().copy(eyebrow = "In progress · ${(c.progress * 100).toInt().coerceIn(1, 99)} %")) }, model.newCount(c._id)) {
-                model.openDetail(Screen.Detail(c.type, c._id, c.name, c.poster, c.state?.video_id))
+            // A press carries straight on; the title's page is in the menu a held OK opens.
+            WideCard(c, width, spot.modifier(key, first).holdMenu(model) { continueMenu(model, c, it) }, { spot.left(key); onSpot(c.spotlight()) }, model.newCount(c._id)) {
+                model.resume(c)
             }
         }
     }
@@ -364,7 +375,7 @@ private fun NewEpisodesSection(model: AppModel, spot: Spot, first: FocusRequeste
     Section(NEW, PageEdge, spot.indexIn(NEW, model.newEpisodes.map { it.key })) {
         items(model.newEpisodes, key = { it.key }) { ep ->
             val key = "$NEW/${ep.key}"
-            NewEpisodeCard(ep, width, spot.modifier(key, first).holdMenu(model) { newEpisodeMenu(model, ep, it) }, { spot.left(key); onSpot(ep.spotlight("New").copy(eyebrow = "New episode")) }) {
+            NewEpisodeCard(ep, width, spot.modifier(key, first).holdMenu(model) { newEpisodeMenu(model, ep, it) }, { spot.left(key); onSpot(ep.spotlight("New")) }) {
                 model.openDetail(Screen.Detail("series", ep.seriesId, ep.seriesName, ep.poster, ep.videoId))
             }
         }
@@ -380,7 +391,7 @@ private fun ComingSoonSection(model: AppModel, spot: Spot, first: FocusRequester
         items(model.comingSoon, key = { it.key }) { ep ->
             val key = "$SOON/${ep.key}"
             val due = NewEpisodes.whenDue(ep.released, now)
-            NewEpisodeCard(ep, width, spot.modifier(key, first), { spot.left(key); onSpot(ep.spotlight(due).copy(eyebrow = due?.let { "Coming $it" } ?: "Coming soon")) }, badge = due, still = false) {
+            NewEpisodeCard(ep, width, spot.modifier(key, first), { spot.left(key); onSpot(ep.spotlight(due)) }, badge = due, still = false) {
                 model.openDetail(Screen.Detail("series", ep.seriesId, ep.seriesName, ep.poster))
             }
         }
@@ -406,8 +417,11 @@ private fun FilterRow(model: AppModel, place: Place, genres: List<String>, genre
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides RowScroll) {
         LazyRow(
             state = rememberLazyListState((chipStart - 2).coerceAtLeast(0)),
-            contentPadding = PaddingValues(start = PageEdge, end = Gutter, top = 4.dp, bottom = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            // The filters start after the sidebar's pill, on its line, and fade out under it as
+            // they scroll; the padding is room for a chip's lift and shadow inside that fade.
+            modifier = Modifier.padding(start = RailHint.end + 4.dp).fadeEdges(start = 22.dp, end = 40.dp),
+            contentPadding = PaddingValues(start = 14.dp, end = Gutter, top = 16.dp, bottom = 22.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             items(genres, key = { it }) { g ->
                 val key = "$FILTER/$g"
@@ -460,6 +474,7 @@ private fun ShelfPage(model: AppModel, place: Place, rows: List<Row>, first: Foc
 }
 
 /** A genre's titles, a grid under the filters; the stage shows the focused title faintly behind. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun GenreGrid(model: AppModel, place: Place, genres: List<String>, genre: String, picked: List<Meta>?, first: FocusRequester) {
     val perLine = gridColumns(cardWidth())
@@ -473,20 +488,18 @@ private fun GenreGrid(model: AppModel, place: Place, genres: List<String>, genre
     // Before a title has focus, the genre's first title stands behind, drifting in.
     val behind = focusedMeta ?: picked?.firstOrNull()
     StageOf(behind?.let { it.background ?: backdropOf(it.id) }, dim = 0.62f, drift = focusedMeta == null)
-    LazyColumn(Modifier.fillMaxSize(), state = rememberPageList(model, place), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(top = 28.dp, bottom = 40.dp)) {
-        item(key = "filters") { FilterRow(model, place, genres, genre, spot, first) }
-        item(key = "title") {
-            Column(Modifier.padding(start = PageEdge, top = 18.dp, bottom = 4.dp).arrive(genre, 0)) {
-                Eyebrow(place.label)
-                Spacer(Modifier.height(4.dp))
-                Text(genre, style = H.title)
-            }
-        }
+    val screen = LocalConfiguration.current.screenHeightDp
+    // The pill names the place and the lit filter the genre, so the grid needs no title of its
+    // own: its first line sits on the line every focused line comes to.
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides GridScroll) {
+    LazyColumn(Modifier.fillMaxSize(), state = rememberPageList(model, place), contentPadding = PaddingValues(bottom = (screen * 0.42f).dp)) {
+        // The filters leave with the first line: gone by the time they are a little off the top.
+        item(key = "filters") { Box(Modifier.height((screen * GridLine).dp - 2.dp).fadeAbove(gone = -0.08f, whole = 0f)) { FilterRow(model, place, genres, genre, spot, first) } }
         when {
             picked == null -> item(key = "loading") { ShimmerRow(width, Modifier.padding(top = 12.dp)) }
             picked.isEmpty() -> item(key = "none") { EmptyNote(androidx.compose.material.icons.Icons.Outlined.SearchOff, "Nothing in $genre right now", "Try another genre, or come back later.", Modifier.padding(start = PageEdge, top = 24.dp)) }
             else -> items(lines.size, key = { "line$genre/$it" }) { i ->
-                androidx.compose.foundation.layout.Row(Modifier.padding(start = PageEdge, end = Gutter, top = 12.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(CardGap)) {
+                androidx.compose.foundation.layout.Row(Modifier.gridFade().padding(start = PageEdge, end = Gutter, top = 12.dp, bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(CardGap)) {
                     lines[i].forEach { m ->
                         val key = "$genre/${m.id}"
                         PreviewCard(m, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, label = true, onFocus = {
@@ -501,6 +514,7 @@ private fun GenreGrid(model: AppModel, place: Place, genres: List<String>, genre
                 }
             }
         }
+    }
     }
 }
 
@@ -520,23 +534,14 @@ private fun LazyListScope.metaRows(model: AppModel, rows: List<Row>, spot: Spot,
     items(rows, key = { it.title }) { row ->
         Box(Modifier.fadeAbove()) {
             Section(row.title, startIndex = spot.indexIn(row.title, row.items.map { it.id })) {
-                itemsIndexed(row.items, key = { _, m -> m.id }) { i, m ->
+                items(row.items, key = { m -> m.id }) { m ->
                     val key = "${row.title}/${m.id}"
-                    PreviewCard(m, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, label = false, onFocus = { spot.left(key); onSpot(m.spotlight().copy(eyebrow = rankLabel(row.title, i))) }) {
+                    PreviewCard(m, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, label = false, onFocus = { spot.left(key); onSpot(m.spotlight()) }) {
                         model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
                     }
                 }
             }
         }
-    }
-}
-
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-private fun PageTitle(title: String, eyebrow: String? = null) {
-    Column(Modifier.padding(top = 36.dp, bottom = if (eyebrow != null) 18.dp else 8.dp).arrive(title, 0)) {
-        eyebrow?.let { Eyebrow(it); Spacer(Modifier.height(4.dp)) }
-        Text(title, style = H.title.copy(fontSize = 34.sp_()))
     }
 }
 
@@ -555,24 +560,26 @@ private fun LibraryPage(model: AppModel, first: FocusRequester) {
     // As many posters to a line as fit at the size every other row uses.
     val room = LocalConfiguration.current.screenWidthDp - PageEdge.value - Gutter.value
     val perLine = kotlin.math.round((room + CardGap.value) / (width.value + CardGap.value)).toInt().coerceAtLeast(1)
-    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides PageScroll) {
-    LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 48.dp)) {
-        item(key = "title") { Box(Modifier.padding(start = PageEdge)) { PageTitle(Place.Library.label, model.active?.name) } }
+    val screen = LocalConfiguration.current.screenHeightDp
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides GridScroll) {
+    // The sidebar's pill names the page; the rows start under it, the first on the line every
+    // focused line comes to. Room under the last line lets it rise there too.
+    LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(top = (screen * GridLine).dp - RowHeadRoom, bottom = (screen * 0.42f).dp)) {
         // The row runs to the screen's edges, as on Home, so a lifted card is never cut.
         if (model.continueWatching.isNotEmpty()) item(key = "continue") {
-            ContinueSection(model, spot, first, edge = PageEdge) { focusedPicture = it.picture }
+            Box(Modifier.gridFade()) { ContinueSection(model, spot, first, edge = PageEdge) { focusedPicture = it.picture } }
         }
         item(key = "savedHead") {
             if (model.saved.isEmpty()) EmptyNote(
                 androidx.compose.material.icons.Icons.Outlined.Bookmarks, "Nothing saved yet",
                 "Titles you add to your library on any device show up here.", Modifier.padding(top = 40.dp),
-            ) else Row(Modifier.padding(start = PageEdge, top = 18.dp, bottom = 14.dp), verticalAlignment = Alignment.Bottom) {
+            ) else Row(Modifier.gridFade().padding(start = PageEdge, top = 18.dp, bottom = 14.dp), verticalAlignment = Alignment.Bottom) {
                 Text(SAVED, style = H.headline)
                 Text("  ${model.saved.size}", style = H.headline.copy(color = H.faint))
             }
         }
         items(model.saved.chunked(perLine), key = { line -> "s" + line.first().id }) { line ->
-            Row(Modifier.padding(start = PageEdge, bottom = 26.dp), horizontalArrangement = Arrangement.spacedBy(CardGap)) {
+            Row(Modifier.gridFade().padding(start = PageEdge, bottom = 26.dp), horizontalArrangement = Arrangement.spacedBy(CardGap)) {
                 line.forEach { m ->
                     val key = "$SAVED/${m.id}"
                     PosterCard(m.name, m.poster, 0f, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, { spot.left(key); focusedPicture = m.background ?: backdropOf(m.id) }) {
@@ -600,8 +607,23 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) = androidx.comp
     androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
     // tvOS's Settings: on the left, the picture and words of the group the focus is in.
     SettingsAside(model, group, Modifier.weight(0.38f).fillMaxHeight())
-    // Scrolls: with every sign-in listed, the rows run past a 540 dp screen.
-    Column(Modifier.weight(0.62f).fillMaxHeight().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(top = 40.dp, end = Gutter, bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    // Scrolls: with every sign-in listed, the rows run past a 540 dp screen. The page behind is
+    // one flat colour, so a row running off the top or the foot is faded into it by two narrow
+    // strips of that colour drawn over the list: no layer, and nothing is ever cut by the edge.
+    Column(
+        Modifier.weight(0.62f).fillMaxHeight()
+            .drawWithContent {
+                drawContent()
+                val band = 44.dp.toPx()
+                drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(H.bg, H.bg.copy(alpha = 0f)), endY = band), size = androidx.compose.ui.geometry.Size(size.width, band))
+                drawRect(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(listOf(H.bg.copy(alpha = 0f), H.bg), startY = size.height - band, endY = size.height),
+                    topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - band), size = androidx.compose.ui.geometry.Size(size.width, band),
+                )
+            }
+            .verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(top = 48.dp, end = Gutter, bottom = 56.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         SettingGroup("Account", { group = it }) {
         model.active?.let { p ->
             SettingRow("Profile", p.name, "Switch profile", Modifier.focusRequester(first)) { model.switchProfile() }
@@ -673,7 +695,6 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) = androidx.comp
 @Composable
 private fun SettingsAside(model: AppModel, group: String, modifier: Modifier) {
     Column(modifier.padding(start = PageEdge, top = 40.dp, end = 32.dp)) {
-        PageTitle(Place.Settings.label)
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             SoftSwap(group) { g ->
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(bottom = 40.dp)) {
@@ -752,7 +773,7 @@ private fun SettingRow(title: String, detail: String, action: String?, modifier:
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
     val focusable = action != null
     androidx.compose.foundation.layout.Row(
-        Modifier.fillMaxWidth(0.72f)
+        Modifier.fillMaxWidth()
             .then(if (focusable) modifier.focusRequester(requesters.getOrPut(key) { FocusRequester() })
                 .onFocusChanged { focused = it.isFocused; if (it.isFocused) returns[Place.Settings] = key }
                 .graphicsLayer { scaleX = lift; scaleY = lift }
@@ -797,6 +818,23 @@ internal object PageScroll : androidx.compose.foundation.gestures.BringIntoViewS
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
         if (offset >= 0f && offset + size <= containerSize * 0.91f) 0f else offset - containerSize * 0.14f
 }
+
+/** How far down the screen a grid page holds the line of cards the focus is in. */
+internal const val GridLine = 0.2f
+
+/**
+ * How a grid page (the Library, a genre) scrolls: a whole line at a time. The line the focus is
+ * in always comes to rest on the same line under the sidebar's pill, and what has gone above it
+ * fades out ([gridFade]), so nothing is ever left half cut at the top of the screen.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+internal object GridScroll : androidx.compose.foundation.gestures.BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = offset - containerSize * GridLine
+}
+
+/** A grid page's line or heading fading out as it passes up under the sidebar's pill. */
+@Composable
+internal fun Modifier.gridFade(): Modifier = fadeAbove(gone = 0.03f, whole = 0.1f)
 
 /** Rows move only as far as the card needs, keeping the next card peeking in at the edge. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)

@@ -53,8 +53,9 @@ internal fun CollectionsRow(model: AppModel, spot: Spot, first: FocusRequester, 
                 val found = model.collections[c.id]
                 val years = found?.parts.orEmpty().mapNotNull { it.releaseInfo?.take(4)?.toIntOrNull() }
                 val span = if (years.isEmpty()) "" else if (years.min() == years.max()) "${years.min()}" else "${years.min()} – ${years.max()}"
-                val eyebrow = "Collection" + (found?.parts?.size?.let { " · $it ${if (it == 1) "film" else "films"}" } ?: "")
-                onSpot(Spotlight(key, c.name, null, found?.backdrop, span, null, found?.overview, null, eyebrow = eyebrow))
+                // What it is leads its facts: "Collection · 5 films · 2008 – 2019".
+                val facts = listOfNotNull("Collection", found?.parts?.size?.let { "$it ${if (it == 1) "film" else "films"}" }, span.ifBlank { null }).joinToString("  ·  ")
+                onSpot(Spotlight(key, c.name, null, found?.backdrop, facts, null, found?.overview, null))
             })
         }
         item(key = ALL_COLLECTIONS) {
