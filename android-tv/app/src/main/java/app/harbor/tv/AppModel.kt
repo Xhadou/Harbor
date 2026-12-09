@@ -492,6 +492,23 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun push(s: Screen) { stack.add(s) }
+    /** When the remote was last pressed, anywhere in the app (set by the activity). */
+    var lastPressAt = android.os.SystemClock.uptimeMillis()
+    private var autoRun = 0
+    private var autoRunAt = 0L
+
+    /**
+     * An episode has ended and the next would start by itself. After the third in a row with no
+     * press of the remote since, false: the player asks whether anyone is still watching first,
+     * as Netflix does, so a show left on doesn't play on all night.
+     */
+    fun mayPlayOn(): Boolean {
+        if (lastPressAt > autoRunAt) autoRun = 0
+        autoRun++
+        autoRunAt = android.os.SystemClock.uptimeMillis()
+        return autoRun < STILL_WATCHING_AFTER
+    }
+
     fun back(): Boolean {
         if (stack.size <= 1) return false
         if (stack.last() is Screen.Link) cancelLink()
@@ -1555,3 +1572,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return Shelf(owns, private, if (private) vault.privateContinue(p.syncId) else emptyList())
     }
 }
+
+/** Episodes in a row, with no press of the remote, before the player asks whether anyone is still watching. */
+const val STILL_WATCHING_AFTER = 3
