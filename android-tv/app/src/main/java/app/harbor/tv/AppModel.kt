@@ -352,6 +352,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** The TMDB key typed on a Mac, as the profile takes it (macKey). */
     private fun tmdbKey(): String? = macKey("tmdbKey")
+    init { Trailers.tmdbKey = { runCatching { tmdbKey() }.getOrNull() } }
     /** The open title's watched episodes ("season:episode"), and whether a film is watched. */
     var watchedEpisodes by mutableStateOf<Set<String>>(emptySet())
         private set
@@ -1028,7 +1029,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     meta = it; pages[d.id] = Page(it, null); refreshWatched(); refreshInLibrary()
                     loadRatings(it)
                     if (key == null) return@onSuccess
-                    val more = runCatching { Tmdb.extras(key, it) }
+                    val more = runCatching { Tmdb.extras(key, it, macString("region")?.takeIf { r -> r.length == 2 } ?: "US") }
                         .onFailure { e -> android.util.Log.w("HarborTV", "tmdb extras failed: ${e.javaClass.simpleName}") }
                         .getOrNull()
                     if (more != null && meta?.id == it.id) { extras = more; pages[d.id] = Page(it, more) }

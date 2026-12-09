@@ -103,7 +103,7 @@ internal fun pressSquish(focused: Boolean): Squish {
  * band of light passing over the picture only fogs it. One stroked rounded rectangle, no layer.
  */
 @Composable
-private fun Sheen(focused: Boolean) {
+internal fun Sheen(focused: Boolean) {
     val fx = LocalFx.current
     val a by animateFloatAsState(if (focused) 1f else 0f, tween(fx.liftMs + 60), label = "sheen")
     if (a <= 0f) return

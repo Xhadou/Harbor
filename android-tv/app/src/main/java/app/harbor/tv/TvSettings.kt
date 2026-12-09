@@ -71,5 +71,17 @@ class TvSettings(private val prefs: SharedPreferences) {
         e.apply()
     }
 
-    private companion object { const val SUB_SIZE = "sub_size" }
+    /** Trailers that play by themselves on this TV: the hero's, an opened card's, a title page's. */
+    var trailers by mutableStateOf(prefs.getString(TRAILERS, null)?.let { s -> TrailerMode.entries.firstOrNull { it.name == s } } ?: TrailerMode.Sound)
+        private set
+
+    init { Trailers.mode = trailers }
+
+    fun nextTrailers() {
+        trailers = TrailerMode.entries[(trailers.ordinal + 1) % TrailerMode.entries.size]
+        Trailers.mode = trailers
+        prefs.edit().putString(TRAILERS, trailers.name).apply()
+    }
+
+    private companion object { const val SUB_SIZE = "sub_size"; const val TRAILERS = "trailers" }
 }
