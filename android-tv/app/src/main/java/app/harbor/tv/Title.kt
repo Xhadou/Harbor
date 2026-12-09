@@ -141,7 +141,9 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
     StageOf(
         meta?.background ?: backdropOf(d.id) ?: held,
         dim = sunk,
-        trailer = meta?.takeIf { it.trailerStreams.isNotEmpty() || imdbOf(it.id) != null },
+        // Let go, not only paused, while a trailer plays full screen: one video decoder at a
+        // time, which the oldest TVs may be limited to. It starts again on the way back.
+        trailer = meta?.takeIf { (it.trailerStreams.isNotEmpty() || imdbOf(it.id) != null) && !trailerOpen && clip == null },
         trailerWaitMs = 1_500L,
         paused = picking || trailerOpen || clip != null || below || scrolled,
     )
@@ -257,7 +259,11 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                     }
                     // Trailers & More, after More Like This as Netflix orders them: every trailer,
                     // teaser and clip TMDB lists, each played full screen with its sound.
-                    val clips = extras?.clips.orEmpty()
+                    // The title's own trailer (Cinemeta's, the one the Trailer button plays) leads.
+                    val clips = extras?.clips.orEmpty().let { all ->
+                        val own = meta?.trailerStreams.orEmpty().map { it.ytId }.toSet()
+                        all.sortedBy { if (it.ytId in own) 0 else 1 }
+                    }
                     if (clips.isNotEmpty() && meta != null) {
                         Spacer(Modifier.height(22.dp))
                         Stop(page) {

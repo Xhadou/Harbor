@@ -162,23 +162,45 @@ object Trailers {
 
     /**
      * The title's trailer ids. A catalog's entry may carry none (search results do not): then its
-     * full meta is asked for, as the Mac does (`fetchMeta` in hero.tsx); and a title known only
-     * to TMDB (its lists' cards), or one Cinemeta has no trailer for, asks TMDB for its videos.
+     * full meta is asked for, as the Mac does (`fetchMeta` in hero.tsx). A title known only to
+     * TMDB (its lists' cards) is looked up by its IMDb id too, since Cinemeta's trailer is the
+     * title's own where TMDB's newest is often a re-release's; failing both, TMDB's trailers.
      */
     suspend fun idsFor(meta: Meta): List<String> {
         val own = meta.trailerStreams.map { it.ytId }.filter { it.isNotBlank() }.distinct()
         if (own.isNotEmpty()) return own
         metaIds[meta.id]?.let { return it }
         val tt = imdbOf(meta.imdb_id ?: meta.id)
+            ?: tmdbKey()?.let { key -> runCatching { Tmdb.imdbId(key, meta.id) }.getOrNull() }
         val cinemeta = if (tt == null) emptyList() else runCatching {
             val full = Stremio.meta(emptyList(), meta.type, tt, meta.name)
             full.trailerStreams.map { it.ytId }.filter { it.isNotBlank() }.distinct()
         }.getOrDefault(emptyList())
-        val ids = cinemeta.ifEmpty {
-            tmdbKey()?.let { key -> runCatching { Tmdb.videos(key, meta).filter { it.kind == "Trailer" || it.kind == "Teaser" }.map { it.ytId }.take(4) }.getOrNull() }.orEmpty()
-        }
+        val ids = cinemeta.ifEmpty { tmdbTrailers(meta) }
         metaIds[meta.id] = ids
         return ids
+    }
+
+    private suspend fun tmdbTrailers(meta: Meta): List<String> =
+        tmdbKey()?.let { key -> runCatching { Tmdb.videos(key, meta).filter { it.kind == "Trailer" || it.kind == "Teaser" }.map { it.ytId }.take(4) }.getOrNull() }.orEmpty()
+
+    /**
+     * The trailer to play by itself for [meta]: its own ids first; where YouTube serves none of
+     * them here (a trailer blocked in this country), TMDB's other trailers for the title.
+     */
+    suspend fun resolve(meta: Meta, maxHeight: Int, sound: Boolean): Picked? {
+        val ids = idsFor(meta)
+        if (ids.isNotEmpty()) forBackground(ids, maxHeight, sound)?.let { return it }
+        val more = tmdbTrailers(meta).filter { it !in ids }
+        return if (more.isEmpty()) null else forBackground(more, maxHeight, sound)
+    }
+
+    /** As [resolve], for the Trailer button: picture and sound, or nothing. */
+    suspend fun resolveWithSound(meta: Meta, maxHeight: Int): Picked? {
+        val ids = idsFor(meta)
+        if (ids.isNotEmpty()) withSound(ids, maxHeight)?.let { return it }
+        val more = tmdbTrailers(meta).filter { it !in ids }
+        return if (more.isEmpty()) null else withSound(more, maxHeight)
     }
 
     private suspend fun one(ytId: String, maxHeight: Int): Picked? = lock.withLock {
@@ -235,8 +257,7 @@ fun TrailerLayer(meta: Meta, waitMs: Long, paused: Boolean = false, corner: andr
 
     LaunchedEffect(meta.id) {
         delay(waitMs)
-        val ids = Trailers.idsFor(meta)
-        if (ids.isNotEmpty()) picked = Trailers.forBackground(ids, fx.trailerHeight, sound)
+        picked = Trailers.resolve(meta, fx.trailerHeight, sound)
     }
     val player = remember {
         val load = DefaultLoadControl.Builder()
@@ -370,7 +391,7 @@ fun TrailerScreen(meta: Meta, ids: List<String>? = null, onClose: () -> Unit) {
         cover.animateTo(1f, tween(fx.fadeInMs))
     }
     LaunchedEffect(meta.id) {
-        val picked = (ids ?: Trailers.idsFor(meta)).takeIf { it.isNotEmpty() }?.let { Trailers.withSound(it, fx.trailerHeight) }
+        val picked = if (ids != null) Trailers.withSound(ids, fx.trailerHeight) else Trailers.resolveWithSound(meta, fx.trailerHeight)
         if (picked == null) { failed = true; return@LaunchedEffect }
         player.setMediaSource(Trailers.source(picked, withSound = true))
         player.prepare()
