@@ -190,15 +190,16 @@ Each step is measured on the TV (`dumpsys gfxinfo`, release build) before it cou
 Follows the Mac's macOS title page (`views/detail.tsx`, `detail/title-plate.tsx`,
 `detail/mac-title-button.tsx`, `detail/pill.tsx`):
 
-- The backdrop over 78% of the screen, with the trailer muted behind it on Standard
-  and Premium. The poster stands in as a wash until the backdrop arrives.
+- The backdrop over 78% of the screen, with the trailer behind it, with its sound, on
+  every tier (since 2026-12-09). The poster stands in as a wash until the backdrop arrives.
 - The logo (the name in large type when there is none), the facts as pills, then
   Play or "Resume S1:E3", Watchlist, and Trailer.
 - Watchlist is the Mac's: a Stremio library bookmark, plus the profile's owner record in
   the vault's `sealed.library` for a profile that shares a login. Taking a title out
   leaves the cloud copy while another profile on the login still has it.
-- Trailer plays full screen with sound, only on Standard and Premium, as the owner
-  chose for trailers.
+- Trailer plays full screen with sound, on every tier.
+- The age rating sits in a thin outline beside the facts (TMDB `release_dates` or
+  `content_ratings`, the owner's region, else the US).
 - Under the hero: the synopsis (four lines), then "Episodes" with the seasons beside
   it and the season's episodes as the Mac's cards. Each card has its still, number,
   watched tick, progress, air date and two lines of overview.
@@ -220,7 +221,11 @@ Follows the Mac's macOS title page (`views/detail.tsx`, `detail/title-plate.tsx`
   - A More Like This title opens by its IMDb id (TMDB `external_ids`), so Cinemeta serves
     its page. Back returns to the first title with focus on the card that was opened.
   - The cast row holds 24 at most: a series' cast across seasons runs to hundreds.
-  - With focus in these rows the hero is out of sight, so its trailer pauses.
+  - With focus in these rows the hero is out of sight, so its trailer pauses; so does any
+    scroll down to the episodes, its sound falling away first.
+  - After More Like This, as Netflix orders them: **Trailers & More**, every YouTube trailer,
+    teaser and clip TMDB lists (`videos`), ranked as the Mac's `tmdb-trailers.ts`, each
+    played full screen with sound; Back lands on the card again.
 - Lite, Dexter: Resurrection, first walk into the rows (photos decoding) 10 ms median,
   30 ms at the 90th percentile; moving along loaded rows 9 ms, 24 ms.
 
@@ -299,4 +304,8 @@ Under the profile and account rows, three buttons that step through their values
 - Places: Search, Home, **Movies, Shows, My Library, Settings on the TV**. Not Anime or Live TV.
   (2026-12-07: Discover and Anime added at the owner's request; Live TV and Sports stay off.)
 - Focus preview **by tier**: backdrop, logo and facts on every TV; a trailer after about 2 s only on Standard and Premium.
+  (2026-12-09, replaced: trailers play on every tier, with their sound and no mute control on
+  the page; a rested poster opens in place to 16:9 and plays its trailer inside; Settings
+  holds "Trailers while browsing: With sound / Muted / Off". After three episodes in a row with
+  no press, the player asks "Are you still watching?". Anime's sidebar mark is a torii.)
 - Search input: **own grid keyboard and voice**. Not the system keyboard.
