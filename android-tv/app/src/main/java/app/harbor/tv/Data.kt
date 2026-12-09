@@ -143,7 +143,14 @@ class Person(
 )
 
 /** What the title page adds from TMDB, as the Mac does: the cast, and More Like This. */
-class TitleExtras(val cast: List<CastMember>, val related: List<Meta>)
+/**
+ * What TMDB adds to a title page: the cast, related titles, its trailers, teasers and clips
+ * (Trailers & More), and its age rating where the owner's region has one.
+ */
+class TitleExtras(val cast: List<CastMember>, val related: List<Meta>, val clips: List<Clip> = emptyList(), val rating: String? = null)
+
+/** One of a title's videos on YouTube: "Official Trailer", "Teaser", a clip. */
+data class Clip(val ytId: String, val name: String, val kind: String)
 
 /**
  * TMDB, with the key the owner typed into Settings on their Mac (it reaches the TV sealed in
@@ -173,11 +180,12 @@ object Tmdb {
         return "$kind:$id".also { found["$tt:${meta.type}"] = it }
     }
 
-    suspend fun extras(key: String, meta: Meta): TitleExtras? {
+    suspend fun extras(key: String, meta: Meta, region: String = "US"): TitleExtras? {
         val (kind, id) = find(key, meta)?.split(':') ?: return null
         // A series' cast across all its seasons is aggregate_credits; a film's is credits.
         val credits = if (kind == "tv") "aggregate_credits" else "credits"
-        val raw = json(key, "$kind/$id", "&append_to_response=$credits,recommendations,similar") ?: return null
+        val ratings = if (kind == "tv") "content_ratings" else "release_dates"
+        val raw = json(key, "$kind/$id", "&append_to_response=$credits,recommendations,similar,videos,$ratings") ?: return null
         val cast = raw[credits]?.jsonObject?.get("cast")?.jsonArray.orEmpty().mapNotNull { e ->
             val c = e as? JsonObject ?: return@mapNotNull null
             val name = c["name"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
@@ -189,7 +197,45 @@ object Tmdb {
         fun metas(list: String) = raw[list]?.jsonObject?.get("results")?.jsonArray.orEmpty().mapNotNull { titleMeta(it, kind) }
         // macOS shows one row: the recommendations, then the similar titles not already in it.
         val related = (metas("recommendations") + metas("similar")).distinctBy { it.id }.filter { it.poster != null }
-        return TitleExtras(cast, related)
+        return TitleExtras(cast, related, clips(raw["videos"]?.jsonObject), rating(raw[ratings]?.jsonObject, kind, region))
+    }
+
+    /**
+     * A title's YouTube videos, best first, as the Mac ranks them (tmdb-trailers.ts): official
+     * trailers, trailers, official teasers, teasers, then clips and the rest; newest first within each.
+     */
+    private fun clips(videos: JsonObject?): List<Clip> {
+        val order = listOf("Trailer", "Teaser", "Clip", "Featurette", "Behind the Scenes", "Bloopers")
+        class V(val clip: Clip, val official: Boolean, val published: String)
+        return videos?.get("results")?.jsonArray.orEmpty().mapNotNull { e ->
+            val o = e as? JsonObject ?: return@mapNotNull null
+            fun s(k: String) = o[k]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
+            if (s("site") != "YouTube") return@mapNotNull null
+            val kind = s("type")?.takeIf { it in order } ?: return@mapNotNull null
+            V(Clip(s("key") ?: return@mapNotNull null, s("name") ?: kind, kind), o["official"]?.jsonPrimitive?.booleanOrNull == true, s("published_at").orEmpty())
+        }.sortedWith(
+            compareBy<V> { order.indexOf(it.clip.kind) * 2 + if (it.official) 0 else 1 }.thenByDescending { it.published },
+        ).map { it.clip }.distinctBy { it.ytId }
+    }
+
+    /** The title's age rating in [region], else in the US: "PG-13", "TV-MA", "UA". */
+    private fun rating(raw: JsonObject?, kind: String, region: String): String? {
+        val all = raw?.get("results")?.jsonArray.orEmpty().mapNotNull { it as? JsonObject }
+        fun of(country: String): String? {
+            val r = all.firstOrNull { it["iso_3166_1"]?.jsonPrimitive?.contentOrNull == country } ?: return null
+            if (kind == "tv") return r["rating"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
+            // A film's dates by kind of release: the cinema one first (3), then any.
+            val dates = r["release_dates"]?.jsonArray.orEmpty().mapNotNull { it as? JsonObject }
+                .sortedBy { if (it["type"]?.jsonPrimitive?.intOrNull == 3) 0 else 1 }
+            return dates.firstNotNullOfOrNull { it["certification"]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { c -> c.isNotBlank() } }
+        }
+        return of(region) ?: of("US")
+    }
+
+    /** A title's videos alone, for a card's trailer where the title's own meta carries none. */
+    suspend fun videos(key: String, meta: Meta): List<Clip> {
+        val (kind, id) = find(key, meta)?.split(':') ?: return emptyList()
+        return clips(json(key, "$kind/$id/videos"))
     }
 
     /** A title from one of TMDB's lists, as a card that opens its page; `kind` is "movie" or "tv". */
