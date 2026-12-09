@@ -36,6 +36,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -124,7 +128,7 @@ internal fun NewEpisode.spotlight(due: String?) = Spotlight(
  * The words change with a soft fade and lift; the buttons stay put, so the one that has focus
  * keeps it. Right from More info goes to the next slide. `top`: what sits above it (filters).
  */
-@OptIn(ExperimentalTvMaterial3Api::class)
+@OptIn(ExperimentalTvMaterial3Api::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun HeroCarousel(
     slides: List<Meta>, edge: Dp, playFocus: Modifier, shown: Boolean, onFocus: () -> Unit, onSlide: (Meta) -> Unit,
@@ -136,6 +140,7 @@ fun HeroCarousel(
     if (index >= slides.size) index = 0
     val progress = remember { Animatable(0f) }
     val meta = slides[index]
+    val play = remember { FocusRequester() }
     LaunchedEffect(meta.id) { onSlide(meta) }
     LaunchedEffect(index, slides.size, shown) {
         if (!shown) return@LaunchedEffect
@@ -163,8 +168,13 @@ fun HeroCarousel(
         ) {
             SoftSwap(meta) { m -> HeroWords(m, eyebrow(m)) }
             Spacer(Modifier.height(22.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                PillButton("Play", Icons.Filled.PlayArrow, primary = true, playFocus.onFocusChanged { if (it.isFocused) onFocus() }) { onPlay(meta) }
+            // Coming back to the hero from anywhere (the rows, the sidebar, the filters above),
+            // the focus lands on Play, never on More info because it happened to be nearer.
+            Row(
+                Modifier.focusProperties { enter = { play } }.focusGroup(),
+                horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PillButton("Play", Icons.Filled.PlayArrow, primary = true, playFocus.focusRequester(play).onFocusChanged { if (it.isFocused) onFocus() }) { onPlay(meta) }
                 PillButton(
                     "More info", Icons.Outlined.Info, primary = false,
                     Modifier.onFocusChanged { if (it.isFocused) onFocus() }.onPreviewKeyEvent {
