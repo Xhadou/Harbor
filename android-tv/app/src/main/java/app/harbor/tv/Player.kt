@@ -271,6 +271,8 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     var phase by remember { mutableStateOf(Phase.Up) }
     val lastKey = remember { longArrayOf(System.currentTimeMillis()) }
     var keptWatching by remember { mutableStateOf(false) }
+    // Are you still watching?: up instead of the next episode after a few in a row untouched.
+    var asking by remember { mutableStateOf(false) }
     val rootFocus = remember { FocusRequester() }
     val playFocus = remember { FocusRequester() }
     val keepFocus = remember { FocusRequester() }
@@ -307,7 +309,9 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                     // The natural end: on to the next episode, unless asked to stay or the sleep timer ends here.
                     val sleep = model.sleepTimer.episodeEnded()
                     if (sleep) sleepNotice = "Stopped by the sleep timer"
-                    if (!sleep && autoPlay && next != null && !keptWatching && player.duration >= STUB_MAX_MS) playNext() else wake()
+                    if (!sleep && autoPlay && next != null && !keptWatching && player.duration >= STUB_MAX_MS) {
+                        if (model.mayPlayOn()) playNext() else asking = true
+                    } else wake()
                 }
             }
             override fun onTracksChanged(tracks: Tracks) { picker.onTracks(tracks) }
@@ -415,6 +419,8 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     LaunchedEffect(segment) {
         val s = segment ?: return@LaunchedEffect
         if (skipSettings.auto(s.kind) && autoSkipped.add(s)) {
+            // Skipping the credits starts the next episode: that too waits on the question.
+            if (s.kind == SkipKind.Outro && next != null && !model.mayPlayOn()) { player.pause(); keptWatching = true; asking = true; return@LaunchedEffect }
             skip(s)
             skippedNotice = when (s.kind) { SkipKind.Intro -> "Skipped the intro"; SkipKind.Recap -> "Skipped the recap"; SkipKind.Outro -> "Skipped the credits" }
             delay(2_000)
@@ -456,6 +462,8 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     // press handled here is swallowed too, or it would reach the app's handler and close the player.
     val backTaken = remember { booleanArrayOf(false) }
     fun back(): Boolean = when {
+        // Back from the question leaves the player, as its second button does.
+        asking -> { asking = false; false }
         panelOpen -> { panelOpen = false; true }
         skipShown && phase == Phase.Down -> { dismissed = segment; true }
         upNext -> { keptWatching = true; runCatching { rootFocus.requestFocus() }; true }
@@ -640,6 +648,12 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             ),
         )
 
+        StillWatching(
+            visible = asking, show = model.meta?.name, next = next,
+            onContinue = { asking = false; keptWatching = false; playNext() },
+            onDone = { asking = false; model.back() },
+        )
+
         Notice(
             when {
                 model.episodeFailed != null -> "No source found for the next episode. Back shows its sources."
@@ -651,6 +665,46 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                 else -> null
             },
         )
+    }
+}
+
+/**
+ * Are you still watching?: after a few episodes have played on with no press of the remote, the
+ * next waits behind a calm question over the darkened picture. Continuing plays it; the other
+ * button, or Back, goes back to browsing. The darkening is one flat colour, cheap on any TV.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun StillWatching(visible: Boolean, show: String?, next: Video?, onContinue: () -> Unit, onDone: () -> Unit) {
+    val fx = LocalFx.current
+    val focus = remember { FocusRequester() }
+    var held by remember { mutableStateOf(false) }
+    // As the episode ends the player's own root may take the focus back: asked again until it lands.
+    LaunchedEffect(visible) {
+        if (!visible) return@LaunchedEffect
+        delay(fx.fadeInMs.toLong())
+        repeat(20) { if (held) return@LaunchedEffect; runCatching { focus.requestFocus() }; delay(60) }
+    }
+    AnimatedVisibility(visible, enter = fadeIn(tween(fx.fadeInMs + 240)), exit = fadeOut(tween(fx.fadeOutMs + 120))) {
+        Box(Modifier.fillMaxSize().background(Color(0xD9000000)), contentAlignment = Alignment.CenterStart) {
+            Column(Modifier.padding(start = PlayerEdge, end = PlayerEdge).widthIn(max = 620.dp)) {
+                show?.let { Eyebrow(it); Spacer(Modifier.height(14.dp)) }
+                Text("Are you still watching?", style = H.display.copy(fontSize = 40.sp_()))
+                next?.let { v ->
+                    Spacer(Modifier.height(12.dp))
+                    val name = (v.name ?: v.title)?.takeIf { it.isNotBlank() && !Regex("(?i)episode \\d+").matches(it.trim()) }
+                    Text(
+                        listOfNotNull("Next: S${v.season} · E${v.episode}", name).joinToString("  ·  "),
+                        style = H.body.copy(color = H.text.copy(alpha = 0.72f)), maxLines = 1,
+                    )
+                }
+                Spacer(Modifier.height(30.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    PillButton("Continue watching", Icons.Filled.PlayArrow, primary = true, Modifier.focusRequester(focus).onFocusChanged { held = it.isFocused }, onContinue)
+                    PillButton("Back to browsing", null, primary = false, Modifier, onDone)
+                }
+            }
+        }
     }
 }
 
@@ -1031,3 +1085,4 @@ private fun Notice(text: String?) {
 }
 
 private fun Double.sp_f() = androidx.compose.ui.unit.TextUnit(this.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp)
+

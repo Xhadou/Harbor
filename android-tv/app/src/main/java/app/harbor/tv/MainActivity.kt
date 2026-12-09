@@ -76,6 +76,8 @@ class MainActivity : ComponentActivity() {
 
     // While the opening plays, the first key only skips it: it must not also move focus or press a profile.
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        // Someone is there: Are you still watching? counts from the last press.
+        if (event.action == android.view.KeyEvent.ACTION_DOWN) model.lastPressAt = android.os.SystemClock.uptimeMillis()
         if (model.introShowing) {
             if (event.action == android.view.KeyEvent.ACTION_DOWN) model.introSkipped = true
             return true
