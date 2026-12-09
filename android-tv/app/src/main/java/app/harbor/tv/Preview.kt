@@ -1,6 +1,5 @@
 package app.harbor.tv
 
-import android.os.SystemClock
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -45,18 +44,12 @@ import kotlinx.coroutines.launch
 
 /**
  * When a rested poster opens (the Mac's `lib/card-preview/policy.ts`, timed for a remote). The
- * Mac waits 3 s for a resting pointer, which on a D-pad reads as nothing happening; Netflix's TV
- * cards open as focus lands and their video follows within about a second, which reviewers
- * called restless. Between the two: a short rest, so moving along a row opens nothing on the
- * way, and once one card has been open the next opens almost at once.
+ * owner chose 2 s on every card (2026-12-09): long enough that reading along a row opens nothing,
+ * and the same on the next card, so a row never starts opening card after card on its own.
  */
 object Previews {
-    /** How long focus rests on a card before the first one opens. */
-    private const val REST_MS = 700L
-    /** The wait on the next card while one is, or has just been, open (`PREVIEW_HANDOFF_MS`). */
-    private const val HANDOFF_MS = 350L
-    /** How long after a card closes the next still counts as the next (`PREVIEW_WARM_MS`). */
-    private const val WARM_MS = 1_200L
+    /** How long focus rests on a card before it opens. */
+    const val REST_MS = 2_000L
     /** When the trailer is looked up, well before the card opens (`PREVIEW_LOOKUP_MS`). */
     const val LOOKUP_MS = 200L
     /** From the card opening to its trailer being fetched: the film comes in as the card settles. */
@@ -66,10 +59,6 @@ object Previews {
     var playing by mutableStateOf(false)
     /** The card open now, if any: the stage steps further back behind it. */
     var opened by mutableStateOf<String?>(null)
-    private var lastOpenAt = Long.MIN_VALUE / 2
-
-    fun touch() { lastOpenAt = SystemClock.uptimeMillis() }
-    fun waitMs(): Long = if (SystemClock.uptimeMillis() - lastOpenAt <= WARM_MS) HANDOFF_MS else REST_MS
 }
 
 /**
@@ -105,18 +94,15 @@ private fun OpeningCard(meta: Meta, wideUrl: String, width: Dp, modifier: Modifi
 
     LaunchedEffect(focused) {
         if (!focused) {
-            if (open) Previews.touch()
             open = false
             return@LaunchedEffect
         }
-        val wait = Previews.waitMs()
         delay(Previews.LOOKUP_MS)
         if (Trailers.mode != TrailerMode.Off) Trailers.warm(meta, fx.trailerHeight)
-        delay(wait - Previews.LOOKUP_MS)
+        delay(Previews.REST_MS - Previews.LOOKUP_MS)
         open = true
         // At the row's end the opened card is wider than the room left: the row makes way.
         scope.launch { whole.bringIntoView(with(density) { Rect(0f, 0f, wide.toPx(), height.toPx()) }) }
-        while (true) { Previews.touch(); delay(500) }
     }
     LaunchedEffect(open) {
         if (open) Previews.opened = meta.id
