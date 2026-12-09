@@ -323,8 +323,16 @@ private fun StreamRow(s: Stream, best: Boolean, modifier: Modifier, onClick: () 
     }
 }
 
-/** The id metahub draws backdrops and logos for (IMDb's), or null for other catalogs' ids. */
-internal fun imdbOf(id: String): String? = id.substringBefore(':').takeIf { it.startsWith("tt") }
+/**
+ * What was found for a title the library keeps by another catalog's id (`tmdb:…`, `kitsu:…`):
+ * its IMDb id where it has one, else its own wide picture and logo. Without it such a title has
+ * no backdrop behind the rows and no logo on its card.
+ */
+internal data class Art(val imdb: String?, val background: String?, val logo: String?)
+internal val Arts = androidx.compose.runtime.mutableStateMapOf<String, Art>()
+
+/** The id metahub draws backdrops and logos for (IMDb's): the id itself, or the one found for it. */
+internal fun imdbOf(id: String): String? = id.substringBefore(':').takeIf { it.startsWith("tt") } ?: Arts[id]?.imdb
 
 /** "1 h 12 min left" for a film part-way through. */
 internal fun timeLeft(item: LibItem): String? {
@@ -351,8 +359,8 @@ internal fun episodeLabel(item: LibItem): String? {
 internal fun WideCard(item: LibItem, width: androidx.compose.ui.unit.Dp, modifier: Modifier, onFocus: () -> Unit, newCount: Int = 0, onClick: () -> Unit) {
     val tt = imdbOf(item._id)
     WideTile(
-        picture = tt?.let { "https://images.metahub.space/background/medium/$it/img" } ?: item.poster,
-        logo = tt?.let { "https://images.metahub.space/logo/medium/$it/img" },
+        picture = tt?.let { "https://images.metahub.space/background/medium/$it/img" } ?: Arts[item._id]?.background ?: item.poster,
+        logo = logoOf(item._id),
         name = item.name, label = episodeLabel(item) ?: timeLeft(item), progress = item.progress,
         badge = newCount.takeIf { it > 0 }?.let { "+$it" },
         width = width, modifier = modifier, onFocus = onFocus, onClick = onClick,
@@ -365,8 +373,8 @@ internal fun NewEpisodeCard(ep: NewEpisode, width: androidx.compose.ui.unit.Dp, 
     val tt = imdbOf(ep.seriesId)
     WideTile(
         // An episode not out yet has a still listed that isn't there: the show's backdrop instead.
-        picture = ep.still?.takeIf { still } ?: tt?.let { "https://images.metahub.space/background/medium/$it/img" } ?: ep.poster,
-        logo = tt?.let { "https://images.metahub.space/logo/medium/$it/img" },
+        picture = ep.still?.takeIf { still } ?: tt?.let { "https://images.metahub.space/background/medium/$it/img" } ?: Arts[ep.seriesId]?.background ?: ep.poster,
+        logo = logoOf(ep.seriesId),
         name = ep.seriesName, label = "S${ep.season} · E${ep.episode}" + (ep.title.takeIf { it.isNotBlank() && !Regex("(?i)episode \\d+").matches(it.trim()) }?.let { "  $it" } ?: ""), progress = 0f, badge = badge,
         width = width, modifier = modifier, onFocus = onFocus, onClick = onClick,
     )

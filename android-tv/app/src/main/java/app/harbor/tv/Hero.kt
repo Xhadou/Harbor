@@ -76,8 +76,8 @@ fun heroSlides(metas: List<Meta>): List<Meta> = metas.filter { it.background != 
 fun heroHeight(): Dp = (LocalConfiguration.current.screenHeightDp * 0.80f).dp
 
 /** metahub's pictures by IMDb id: the wide backdrop and the transparent logo. */
-internal fun backdropOf(id: String): String? = imdbOf(id)?.let { "https://images.metahub.space/background/large/$it/img" }
-internal fun logoOf(id: String): String? = imdbOf(id)?.let { "https://images.metahub.space/logo/medium/$it/img" }
+internal fun backdropOf(id: String): String? = imdbOf(id)?.let { "https://images.metahub.space/background/large/$it/img" } ?: Arts[id]?.background
+internal fun logoOf(id: String): String? = imdbOf(id)?.let { "https://images.metahub.space/logo/medium/$it/img" } ?: Arts[id]?.logo
 
 /**
  * What the top of a page says about the card the focus is on, after the Apple TV app: the

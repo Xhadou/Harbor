@@ -1458,7 +1458,30 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    init { followContinueOnLauncher(); followNewEpisodes() }
+    init { followContinueOnLauncher(); followNewEpisodes(); followArt() }
+
+    /**
+     * A title the library keeps by another catalog's id gets its IMDb id (or its own pictures)
+     * looked up once, so its card shows its logo and the stage its backdrop like any other.
+     */
+    private fun followArt() = viewModelScope.launch {
+        androidx.compose.runtime.snapshotFlow {
+            continueWatching.map { Triple(it.type, it._id, it.name) } +
+                (newEpisodes + comingSoon).map { Triple("series", it.seriesId, it.seriesName) }
+        }.collectLatest { titles ->
+            for ((type, id, name) in titles.distinctBy { it.second }) {
+                if (id.substringBefore(':').startsWith("tt") || id in Arts) continue
+                withContext(Dispatchers.IO) { artOf(type, id, name) }?.let { Arts[id] = it }
+            }
+        }
+    }
+
+    private suspend fun artOf(type: String, id: String, name: String): Art? {
+        tmdbKey()?.let { key -> runCatching { Tmdb.imdbId(key, id) }.getOrNull()?.let { return Art(it, null, null) } }
+        val m = runCatching { Stremio.meta(addons, type, id, name) }.getOrNull() ?: return null
+        val tt = m.imdb_id?.takeIf { it.startsWith("tt") } ?: m.id.substringBefore(':').takeIf { it.startsWith("tt") }
+        return Art(tt, m.background, m.logo).takeIf { tt != null || m.background != null }
+    }
 
     /** A title the launcher's row asked for, held until a profile is in. */
     private var pendingLink: TitleLink? = null
