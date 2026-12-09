@@ -44,21 +44,23 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * When a rested poster opens (the Mac's `lib/card-preview/policy.ts`, timed for a remote: the
- * Mac waits 3 s for a resting pointer, which on a D-pad reads as nothing happening). Moving along
- * a row at a reading pace opens nothing; once one card has been open the next opens sooner.
+ * When a rested poster opens (the Mac's `lib/card-preview/policy.ts`, timed for a remote). The
+ * Mac waits 3 s for a resting pointer, which on a D-pad reads as nothing happening; Netflix's TV
+ * cards open as focus lands and their video follows within about a second, which reviewers
+ * called restless. Between the two: a short rest, so moving along a row opens nothing on the
+ * way, and once one card has been open the next opens almost at once.
  */
 object Previews {
     /** How long focus rests on a card before the first one opens. */
-    private const val REST_MS = 1_200L
+    private const val REST_MS = 700L
     /** The wait on the next card while one is, or has just been, open (`PREVIEW_HANDOFF_MS`). */
-    private const val HANDOFF_MS = 600L
+    private const val HANDOFF_MS = 350L
     /** How long after a card closes the next still counts as the next (`PREVIEW_WARM_MS`). */
     private const val WARM_MS = 1_200L
     /** When the trailer is looked up, well before the card opens (`PREVIEW_LOOKUP_MS`). */
-    const val LOOKUP_MS = 300L
-    /** From the card being open to its trailer starting: long enough to see the picture first. */
-    const val TRAILER_AFTER_MS = 700L
+    const val LOOKUP_MS = 200L
+    /** From the card opening to its trailer being fetched: the film comes in as the card settles. */
+    const val TRAILER_AFTER_MS = 450L
 
     /** A card's trailer is on screen. */
     var playing by mutableStateOf(false)
