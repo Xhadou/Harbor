@@ -155,10 +155,14 @@ fun StageLayer() {
         // A trailer has no shade painted in: while one plays, the same shade is drawn over it.
         val trailerShade by animateFloatAsState(if (Stage.playing) 1f else 0f, tween(fx.crossfadeMs * 2), label = "trailerShade")
         // One small picture of the shade, stretched: a single textured quad, which every GPU
-        // here draws cheaply, where two full-screen gradients cost the oldest one dearly.
+        // here draws cheaply, where two full-screen gradients cost the oldest one dearly. The
+        // picture's own shade, in its own colour: the trailer takes the picture's place and
+        // nothing else changes, the rows still sitting on the film instead of on a black band.
+        val tint = Stage.image?.let { ShadeTints[it] } ?: H.bg.toArgb()
+        val shade = remember(tint) { trailerShade(tint) }
         if (trailerShade > 0f) Box(
             Modifier.fillMaxSize().drawBehind {
-                drawImage(TrailerShade, dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt()), alpha = trailerShade, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low)
+                drawImage(shade, dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt()), alpha = trailerShade, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low)
             },
         )
         if (dim > 0f) Box(
@@ -174,7 +178,7 @@ private fun stageRequest(context: android.content.Context, url: String, fx: Fx):
     return ImageRequest.Builder(context).data(url.removePrefix(AMBIENT))
         .size(if (ambient) 400 else if (fx.imageScale > 1f) 1920 else 1280, if (ambient) 600 else if (fx.imageScale > 1f) 1080 else 720)
         // The shade is painted into the picture once, as it loads: free on every frame after.
-        .transformations(if (ambient) AmbientWash() else StageShade()).build()
+        .transformations(if (ambient) AmbientWash(url) else StageShade(url)).build()
 }
 
 /**
@@ -194,13 +198,12 @@ internal fun StageCurtain(image: String?, visible: Boolean) {
 }
 
 /**
- * The shade over a playing trailer, as the stage's pictures have theirs painted in: dark at the
- * left where the words are, and the lowest third fading fully into the page, since trailers burn
- * their captions in there. Small, and smooth once stretched with filtering.
+ * The shade over a playing trailer: the stage picture's own ([StageShade]'s stops, in its
+ * colour `tint`), so the film sits under the words and the rows exactly as its picture did.
+ * Small, and smooth once stretched with filtering.
  */
-private val TrailerShade: androidx.compose.ui.graphics.ImageBitmap by lazy {
+private fun trailerShade(tint: Int): androidx.compose.ui.graphics.ImageBitmap {
     val w = 96; val h = 54
-    val bg = H.bg
     val px = IntArray(w * h)
     fun ramp(t: Float, vararg stops: Pair<Float, Float>): Float {
         if (t <= stops.first().first) return stops.first().second
@@ -210,13 +213,14 @@ private val TrailerShade: androidx.compose.ui.graphics.ImageBitmap by lazy {
         }
         return stops.last().second
     }
+    val rgb = tint and 0xFFFFFF
     for (y in 0 until h) for (x in 0 until w) {
-        val across = ramp(x / (w - 1f), 0f to 0.92f, 0.38f to 0.55f, 0.7f to 0f)
-        val down = ramp(y / (h - 1f), 0.4f to 0f, 0.62f to 0.86f, 0.74f to 1f)
+        val across = ramp(x / (w - 1f), 0f to 0.86f, 0.36f to 0.6f, 0.72f to 0f)
+        val down = ramp(y / (h - 1f), 0f to 0.4f, 0.2f to 0f, 0.32f to 0f, 0.58f to 0.42f, 0.84f to 0.86f, 1f to 1f)
         val a = 1f - (1f - across) * (1f - down)
-        px[y * w + x] = bg.copy(alpha = a).toArgb()
+        px[y * w + x] = ((a * 255).toInt().coerceIn(0, 255) shl 24) or rgb
     }
-    android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
+    return android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
 }
 
 /** How long a picture must stay wanted before it is fetched: one move along a row is about 200 ms. */
@@ -232,7 +236,11 @@ private const val DRIFT_MS = 24_000
  * reads on any artwork, however bright or busy; the top right stays whole. The same on every
  * tier: it is made on the CPU, and the screen only ever draws the finished picture.
  */
-private class StageShade : coil.transform.Transformation {
+/** The colour each stage picture's shade fades into, by its stage url, for the trailer's shade to match. */
+private val ShadeTints = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+/** `url`: the stage's name for the picture, under which its shade's colour is kept. */
+private class StageShade(private val url: String) : coil.transform.Transformation {
     override val cacheKey = "harbor.stageShade.v4"
     override suspend fun transform(input: android.graphics.Bitmap, size: coil.size.Size): android.graphics.Bitmap {
         val src = if (input.config == android.graphics.Bitmap.Config.HARDWARE) input.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else input
@@ -256,6 +264,7 @@ private class StageShade : coil.transform.Transformation {
         // The page under the picture takes a little of the picture's own colour, as the Apple TV
         // app tints its pages from the artwork, instead of every title fading into the same black.
         val bg = tintOf(src)
+        ShadeTints[url] = bg
         fun a(alpha: Float) = (((alpha * 255).toInt() shl 24) or bg)
         val p = android.graphics.Paint()
         p.shader = android.graphics.LinearGradient(0f, 0f, w, 0f, intArrayOf(a(0.86f), a(0.6f), a(0f)), floatArrayOf(0f, 0.36f, 0.72f), android.graphics.Shader.TileMode.CLAMP)
@@ -315,7 +324,7 @@ internal fun ambientOf(poster: String?): String? = poster?.takeIf { it.isNotBlan
  * blur between, so no ramp between samples shows as a block. Made once as it loads, at a small
  * size; the screen scales it up smoothly for free. Then the same shade as any picture.
  */
-private class AmbientWash : coil.transform.Transformation {
+private class AmbientWash(private val url: String) : coil.transform.Transformation {
     override val cacheKey = "harbor.ambientWash.v4"
     override suspend fun transform(input: android.graphics.Bitmap, size: coil.size.Size): android.graphics.Bitmap {
         val src = if (input.config == android.graphics.Bitmap.Config.HARDWARE) input.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else input
@@ -327,7 +336,7 @@ private class AmbientWash : coil.transform.Transformation {
         val out = android.graphics.Bitmap.createScaledBitmap(mid, 320, 180, true).copy(android.graphics.Bitmap.Config.ARGB_8888, true)
         // Darkened, so the wash reads as light falling on the page, never as a coloured panel.
         android.graphics.Canvas(out).drawColor(android.graphics.Color.argb(96, 0x0B, 0x0C, 0x0E))
-        return StageShade().transform(out, size)
+        return StageShade(url).transform(out, size)
     }
 }
 
