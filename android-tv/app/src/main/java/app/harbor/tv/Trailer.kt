@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.focusProperties
@@ -59,14 +60,21 @@ import org.schabi.newpipe.extractor.downloader.Response
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.VideoStream
 
+/** How trailers play on their own while browsing (Settings): with their sound, without, or not at all. */
+enum class TrailerMode(val label: String) { Sound("With sound"), Muted("Muted"), Off("Off") }
+
 /**
  * Trailers, as the Mac plays them behind its hero: Stremio gives a YouTube id, and the Mac asks
- * yt-dlp for a picture-only stream. Here NewPipeExtractor does the same. Only the picture is
- * fetched, since the Mac's background trailers play muted.
+ * yt-dlp for a stream. Here NewPipeExtractor does the same. The picture comes as one stream and
+ * the sound as another; on a TV the trailers that play by themselves play with their sound, as
+ * Netflix's and the Apple TV app's do, and a remote has no spare button to unmute them with.
  */
 object Trailers {
     /** Seconds skipped at the start: trailers open on a ratings card (`heroTrailerLeadIn` on the Mac). */
     const val LEAD_IN_MS = 7_000L
+
+    /** This TV's choice, kept by [TvSettings]; read by every trailer that plays by itself. */
+    var mode by mutableStateOf(TrailerMode.Sound)
 
     private val lock = Mutex()
     private var ready = false
@@ -96,6 +104,43 @@ object Trailers {
         return null
     }
 
+    /**
+     * For a trailer that plays by itself: with [sound], the first of [ytIds] that has both
+     * picture and sound, else the first with a picture at all, played silent rather than not.
+     */
+    suspend fun forBackground(ytIds: List<String>, maxHeight: Int, sound: Boolean): Picked? {
+        if (sound) withSound(ytIds, maxHeight)?.let { return it }
+        return picture(ytIds, maxHeight)?.let { Picked(it, null) }
+    }
+
+    /** The picture, with the sound laid alongside where there is one. */
+    @OptIn(UnstableApi::class)
+    fun source(picked: Picked, withSound: Boolean): androidx.media3.exoplayer.source.MediaSource {
+        val sources = DefaultMediaSourceFactory(OkHttpDataSource.Factory(Net.client))
+        val video = sources.createMediaSource(MediaItem.fromUri(picked.video))
+        val audio = picked.audio?.takeIf { withSound } ?: return video
+        return androidx.media3.exoplayer.source.MergingMediaSource(video, sources.createMediaSource(MediaItem.fromUri(audio)))
+    }
+
+    /**
+     * A trailer taken off the screen mid-sentence: its sound falls away over a moment instead of
+     * stopping dead, then its player is let go. The picture has already gone with its view.
+     */
+    @OptIn(UnstableApi::class)
+    fun fadeAndRelease(player: ExoPlayer) {
+        if (player.volume <= 0.01f || !player.isPlaying) { player.release(); return }
+        background.launch {
+            val from = player.volume
+            val steps = 12
+            for (i in 1..steps) { player.volume = from * (1f - i / steps.toFloat()); delay(SOUND_OUT_MS / steps) }
+            player.release()
+        }
+    }
+
+    /** How long a trailer's sound takes to come up, and to fall away. */
+    const val SOUND_IN_MS = 900
+    const val SOUND_OUT_MS = 320L
+
     /** The picture and the sound of the first of [ytIds] that has both: the Trailer button's. */
     suspend fun withSound(ytIds: List<String>, maxHeight: Int): Picked? {
         for (id in ytIds) one(id, maxHeight)?.takeIf { it.audio != null }?.let { return it }
@@ -112,18 +157,26 @@ object Trailers {
 
     private val metaIds = HashMap<String, List<String>>()
 
+    /** The profile's TMDB key, where its Mac has one: set by the model. */
+    var tmdbKey: () -> String? = { null }
+
     /**
      * The title's trailer ids. A catalog's entry may carry none (search results do not): then its
-     * full meta is asked for, as the Mac does (`fetchMeta` in hero.tsx).
+     * full meta is asked for, as the Mac does (`fetchMeta` in hero.tsx); and a title known only
+     * to TMDB (its lists' cards), or one Cinemeta has no trailer for, asks TMDB for its videos.
      */
     suspend fun idsFor(meta: Meta): List<String> {
         val own = meta.trailerStreams.map { it.ytId }.filter { it.isNotBlank() }.distinct()
-        if (own.isNotEmpty() || !meta.id.startsWith("tt")) return own
+        if (own.isNotEmpty()) return own
         metaIds[meta.id]?.let { return it }
-        val ids = runCatching {
-            val full = Stremio.meta(emptyList(), meta.type, meta.id, meta.name)
+        val tt = imdbOf(meta.imdb_id ?: meta.id)
+        val cinemeta = if (tt == null) emptyList() else runCatching {
+            val full = Stremio.meta(emptyList(), meta.type, tt, meta.name)
             full.trailerStreams.map { it.ytId }.filter { it.isNotBlank() }.distinct()
         }.getOrDefault(emptyList())
+        val ids = cinemeta.ifEmpty {
+            tmdbKey()?.let { key -> runCatching { Tmdb.videos(key, meta).filter { it.kind == "Trailer" || it.kind == "Teaser" }.map { it.ytId }.take(4) }.getOrNull() }.orEmpty()
+        }
         metaIds[meta.id] = ids
         return ids
     }
@@ -154,21 +207,28 @@ object Trailers {
 }
 
 /**
- * A title's trailer over its picture, as the Mac plays them behind the hero and in an opened card:
- * after [waitMs] it fetches the picture, plays it muted from [Trailers.LEAD_IN_MS] once through,
- * fading in on the first frame and back out to the artwork at the end. [onShowing] says when it
- * is on screen. While [paused] it holds still: the hero's waits while a card's plays.
- * Draws nothing on a tier without trailers.
+ * A title's trailer over its picture, as Netflix plays them in its billboard and an opened card:
+ * after [waitMs] it fetches the trailer and plays it from [Trailers.LEAD_IN_MS] once through,
+ * the picture fading in on its first frame and back out to the artwork at the end. Its sound
+ * (where [Trailers.mode] keeps it) comes up slowly once the picture is in, and falls away
+ * before anything stops it: while [paused] it holds still and silent; taken away, it fades out.
+ * [onShowing] says when it is on screen; `corner` rounds it to a card's. Draws nothing where
+ * trailers are turned off.
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun TrailerLayer(meta: Meta, waitMs: Long, paused: Boolean = false, onShowing: (Boolean) -> Unit = {}) {
+fun TrailerLayer(meta: Meta, waitMs: Long, paused: Boolean = false, corner: androidx.compose.ui.unit.Dp = 0.dp, onShowing: (Boolean) -> Unit = {}) {
     val fx = LocalFx.current
-    if (fx.trailerHeight == 0) return
+    val cornerPx = with(androidx.compose.ui.platform.LocalDensity.current) { corner.toPx() }
+    val mode = Trailers.mode
+    if (mode == TrailerMode.Off) return
+    val sound = mode == TrailerMode.Sound
     val context = LocalContext.current
     val alpha = remember { Animatable(0f) }
-    var url by remember { mutableStateOf<String?>(null) }
+    val volume = remember { Animatable(0f) }
+    var picked by remember { mutableStateOf<Trailers.Picked?>(null) }
     var shown by remember { mutableStateOf(false) }
+    var ended by remember { mutableStateOf(false) }
     var aspect by remember { mutableStateOf(0f) }
     val report = rememberUpdatedState(onShowing)
     val pausedNow = rememberUpdatedState(paused)
@@ -176,26 +236,34 @@ fun TrailerLayer(meta: Meta, waitMs: Long, paused: Boolean = false, onShowing: (
     LaunchedEffect(meta.id) {
         delay(waitMs)
         val ids = Trailers.idsFor(meta)
-        if (ids.isNotEmpty()) url = Trailers.picture(ids, fx.trailerHeight)
+        if (ids.isNotEmpty()) picked = Trailers.forBackground(ids, fx.trailerHeight, sound)
     }
     val player = remember {
         val load = DefaultLoadControl.Builder()
             .setBufferDurationsMs(4_000, 12_000, 1_000, 2_000)
             .build()
         ExoPlayer.Builder(context)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(OkHttpDataSource.Factory(Net.client)))
             .setLoadControl(load)
-            .build().apply { volume = 0f }
+            .build().apply { this.volume = 0f }
     }
-    LaunchedEffect(url) {
-        val u = url ?: return@LaunchedEffect
-        player.setMediaItem(MediaItem.fromUri(u), Trailers.LEAD_IN_MS)
+    LaunchedEffect(picked) {
+        val p = picked ?: return@LaunchedEffect
+        player.setMediaSource(Trailers.source(p, sound), Trailers.LEAD_IN_MS)
         player.prepare()
         player.playWhenReady = !paused
     }
-    LaunchedEffect(paused, url) {
-        if (url != null && player.playbackState != Player.STATE_ENDED) player.playWhenReady = !paused
+    // Paused, the sound goes first and the picture stops after it; let go, it plays and comes up.
+    LaunchedEffect(paused, picked) {
+        if (picked == null || ended) return@LaunchedEffect
+        if (paused) {
+            volume.animateTo(0f, tween(Trailers.SOUND_OUT_MS.toInt()))
+            player.playWhenReady = false
+        } else player.playWhenReady = true
     }
+    LaunchedEffect(shown, paused) {
+        if (shown && !paused && sound) volume.animateTo(1f, tween(Trailers.SOUND_IN_MS))
+    }
+    LaunchedEffect(Unit) { snapshotFlow { volume.value }.collect { player.volume = it } }
     LaunchedEffect(shown) {
         report.value(shown)
         alpha.animateTo(if (shown) 1f else 0f, tween(fx.crossfadeMs * 2))
@@ -207,7 +275,7 @@ fun TrailerLayer(meta: Meta, waitMs: Long, paused: Boolean = false, onShowing: (
                 if (size.height > 0) aspect = size.width * size.pixelWidthHeightRatio / size.height
             }
             override fun onPlaybackStateChanged(state: Int) {
-                if (state == Player.STATE_ENDED) shown = false
+                if (state == Player.STATE_ENDED) { ended = true; shown = false }
             }
             override fun onPlayerError(error: PlaybackException) {
                 android.util.Log.w("HarborTV", "trailer ${meta.id}: ${error.errorCodeName}")
@@ -215,7 +283,7 @@ fun TrailerLayer(meta: Meta, waitMs: Long, paused: Boolean = false, onShowing: (
             }
         }
         player.addListener(listener)
-        onDispose { player.removeListener(listener); player.release(); report.value(false) }
+        onDispose { player.removeListener(listener); player.clearVideoSurface(); Trailers.fadeAndRelease(player); report.value(false) }
     }
     // Paused while the app is away, so a trailer never plays to an empty room.
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -223,7 +291,7 @@ fun TrailerLayer(meta: Meta, waitMs: Long, paused: Boolean = false, onShowing: (
         val obs = LifecycleEventObserver { _, e ->
             when (e) {
                 Lifecycle.Event.ON_STOP -> player.playWhenReady = false
-                Lifecycle.Event.ON_START -> if (player.playbackState != Player.STATE_ENDED) player.playWhenReady = !pausedNow.value
+                Lifecycle.Event.ON_START -> if (!ended) player.playWhenReady = !pausedNow.value
                 else -> {}
             }
         }
@@ -237,6 +305,15 @@ fun TrailerLayer(meta: Meta, waitMs: Long, paused: Boolean = false, onShowing: (
                 v.alpha = 0f
                 v.isFocusable = false
                 v.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> v.cover(v.tag as? Float ?: 0f) }
+                // In a card the picture keeps the card's corners: the view's own outline clip,
+                // which the renderer does for a rounded rectangle without a mask.
+                if (cornerPx > 0f) {
+                    v.outlineProvider = object : android.view.ViewOutlineProvider() {
+                        override fun getOutline(view: android.view.View, outline: android.graphics.Outline) =
+                            outline.setRoundRect(0, 0, view.width, view.height, cornerPx)
+                    }
+                    v.clipToOutline = true
+                }
             }
         },
         update = { v ->
@@ -269,10 +346,11 @@ private fun TextureView.cover(videoAspect: Float) {
  * The Trailer button's trailer, full screen and with its sound (the Mac's trailer overlay). It
  * fades up from black, plays from the start, and goes back to the title page with Back:
  * Center pauses, Left and Right skip ten seconds. Fades back out before it closes.
+ * `ids`: one clip of Trailers & More, instead of the title's own trailer.
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun TrailerScreen(meta: Meta, onClose: () -> Unit) {
+fun TrailerScreen(meta: Meta, ids: List<String>? = null, onClose: () -> Unit) {
     val fx = LocalFx.current
     val context = LocalContext.current
     val cover = remember { Animatable(0f) }
@@ -292,15 +370,9 @@ fun TrailerScreen(meta: Meta, onClose: () -> Unit) {
         cover.animateTo(1f, tween(fx.fadeInMs))
     }
     LaunchedEffect(meta.id) {
-        val picked = Trailers.idsFor(meta).takeIf { it.isNotEmpty() }?.let { Trailers.withSound(it, fx.trailerHeight) }
+        val picked = (ids ?: Trailers.idsFor(meta)).takeIf { it.isNotEmpty() }?.let { Trailers.withSound(it, fx.trailerHeight) }
         if (picked == null) { failed = true; return@LaunchedEffect }
-        val sources = DefaultMediaSourceFactory(OkHttpDataSource.Factory(Net.client))
-        player.setMediaSource(
-            androidx.media3.exoplayer.source.MergingMediaSource(
-                sources.createMediaSource(MediaItem.fromUri(picked.video)),
-                sources.createMediaSource(MediaItem.fromUri(picked.audio!!)),
-            ),
-        )
+        player.setMediaSource(Trailers.source(picked, withSound = true))
         player.prepare()
         player.playWhenReady = true
     }
@@ -406,5 +478,8 @@ private fun TextureView.fit(videoAspect: Float) {
     setTransform(m)
 }
 
-/** 2.39:1 in a 16:9 frame fills it at about 1.34×; 1.3 leaves a sliver at most. */
-private const val LETTERBOX_ZOOM = 1.3f
+/**
+ * 2.39:1 in a 16:9 frame fills it at about 1.34×. At 1.3 a sliver of bar stayed along the top
+ * of the screen, a hard dark line over the page; 1.36 takes it all, with a little to spare.
+ */
+private const val LETTERBOX_ZOOM = 1.36f

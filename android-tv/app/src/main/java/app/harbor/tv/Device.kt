@@ -35,7 +35,7 @@ data class Fx(
     /** Fade-through between screens: the old one out, then the new one in; they never overlap. */
     val fadeOutMs: Int,
     val fadeInMs: Int,
-    /** Tallest background trailer to fetch; 0 plays none (the owner's choice: trailers on Standard and Premium only). */
+    /** Tallest trailer to fetch. Every tier plays them (the owner's choice, 2026-12-09): a hardware decoder and one textured quad, which the oldest TV here affords. */
     val trailerHeight: Int,
     /** A poster opening wide into its preview, and closing back (the Mac's 680 and 560 ms at the top). */
     val previewOpenMs: Int,
@@ -47,7 +47,7 @@ data class Fx(
 )
 
 fun fxFor(tier: Tier): Fx = when (tier) {
-    Tier.LITE -> Fx(shadows = false, homeBackdrop = false, backdropGradients = false, crossfadeMs = 150, lift = 1.1f, liftMs = 170, imageScale = 1f, introWall = false, introScroll = false, railEdge = false, fadeOutMs = 120, fadeInMs = 200, trailerHeight = 0, previewOpenMs = 420, previewCloseMs = 360, stageFadeMs = 260)
+    Tier.LITE -> Fx(shadows = false, homeBackdrop = false, backdropGradients = false, crossfadeMs = 150, lift = 1.1f, liftMs = 170, imageScale = 1f, introWall = false, introScroll = false, railEdge = false, fadeOutMs = 120, fadeInMs = 200, trailerHeight = 720, previewOpenMs = 420, previewCloseMs = 360, stageFadeMs = 260)
     Tier.STANDARD -> Fx(shadows = true, homeBackdrop = true, backdropGradients = true, crossfadeMs = 220, lift = 1.1f, liftMs = 220, imageScale = 1f, introWall = true, introScroll = false, railEdge = true, fadeOutMs = 160, fadeInMs = 280, trailerHeight = 720, previewOpenMs = 560, previewCloseMs = 460, stageFadeMs = 480, stageDrift = true)
     Tier.PREMIUM -> Fx(shadows = true, homeBackdrop = true, backdropGradients = true, crossfadeMs = 360, lift = 1.1f, liftMs = 260, imageScale = 1.25f, introWall = true, introScroll = true, railEdge = true, fadeOutMs = 180, fadeInMs = 320, trailerHeight = 1080, previewOpenMs = 680, previewCloseMs = 560, stageFadeMs = 560, stageDrift = true)
 }

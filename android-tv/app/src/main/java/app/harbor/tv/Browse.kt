@@ -277,10 +277,12 @@ private fun FeaturePage(
     val ranks = remember(slides, rankRows) { slides.associate { m -> m.id to rankRows.sortedByDescending { it.title.startsWith("Popular", true) }.firstNotNullOfOrNull { r -> r.items.indexOfFirst { it.id == m.id }.takeIf { it >= 0 }?.let { rankLabel(r.title, it) } } } }
     StageOf(
         image = if (hero) slide?.let { it.background ?: backdropOf(it.id) } else spotlight?.picture,
-        trailer = if (hero) slide else spotlight?.trailer,
-        trailerWaitMs = if (hero) 1_000L else 2_500L,
-        // The rows carry captions over the picture: it steps back a little once the focus is in them.
-        dim = if (hero) 0f else 0.3f,
+        // In the rows an opened card plays the trailer itself: one film and one sound at a time.
+        trailer = if (hero) slide else null,
+        trailerWaitMs = 1_000L,
+        // The rows carry captions over the picture: it steps back a little once the focus is in
+        // them, and further while a card is open, so the eye goes to the card.
+        dim = if (hero) 0f else if (Previews.opened != null) 0.55f else 0.3f,
         drift = hero,
     )
     val list = rememberPageList(model, place)
@@ -536,7 +538,7 @@ private fun LazyListScope.metaRows(model: AppModel, rows: List<Row>, spot: Spot,
             Section(row.title, startIndex = spot.indexIn(row.title, row.items.map { it.id })) {
                 items(row.items, key = { m -> m.id }) { m ->
                     val key = "${row.title}/${m.id}"
-                    PreviewCard(m, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, label = false, onFocus = { spot.left(key); onSpot(m.spotlight()) }) {
+                    PreviewCard(m, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, label = false, opens = true, onFocus = { spot.left(key); onSpot(m.spotlight()) }) {
                         model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
                     }
                 }
@@ -654,6 +656,11 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) = androidx.comp
             if (model.autoPlayNext()) "On" else "Off", Modifier,
         ) { model.setAutoPlayNext(!model.autoPlayNext()) }
         SettingRow("Subtitle size", "For every video on this TV", model.tvSettings.subSize.label, Modifier) { model.tvSettings.nextSubSize() }
+        SettingRow(
+            "Trailers while browsing",
+            if (model.tvSettings.trailers == TrailerMode.Off) "The Trailer button on a title still plays one" else "In the hero, an opened card and behind a title",
+            model.tvSettings.trailers.label, Modifier,
+        ) { model.tvSettings.nextTrailers() }
         }
         SettingGroup("Connections", { group = it }) {
         val primaryName = model.otherThanPrimary()
@@ -734,7 +741,7 @@ private fun groupIcon(g: String): androidx.compose.ui.graphics.vector.ImageVecto
 
 private fun groupNote(g: String) = when (g) {
     "Account" -> "Your profile, your Harbor account and the Stremio login it uses"
-    "Playback" -> "What plays next and how subtitles look on this TV"
+    "Playback" -> "What plays next, how subtitles look, and trailers on this TV"
     "Connections" -> "Services that keep track of what you watch"
     else -> "How Harbor looks and moves on this TV"
 }

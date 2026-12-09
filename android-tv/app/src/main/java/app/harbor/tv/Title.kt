@@ -102,6 +102,8 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
     // What opened the sources, so closing them puts focus back on it.
     var opener by remember { mutableStateOf<FocusRequester?>(null) }
     var trailerOpen by remember { mutableStateOf(false) }
+    // A clip of Trailers & More playing full screen.
+    var clip by remember { mutableStateOf<Clip?>(null) }
     // Focus in the rows under the episodes, where the hero is scrolled away.
     var below by remember { mutableStateOf(false) }
     val picking = model.streamsFor != null
@@ -114,8 +116,8 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
     }
     // Closing the sources or the trailer puts focus back on what opened them.
     var overlaid by remember { mutableStateOf(false) }
-    LaunchedEffect(picking, trailerOpen) {
-        if (picking || trailerOpen) overlaid = true
+    LaunchedEffect(picking, trailerOpen, clip) {
+        if (picking || trailerOpen || clip != null) overlaid = true
         else if (overlaid && meta != null) { overlaid = false; runCatching { (opener ?: playFocus).requestFocus() } }
     }
 
@@ -134,12 +136,14 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
     // Until the title's own picture is known, the one already on the stage stays (the card's,
     // where it opened from one), so the page never opens over a gap.
     val held = remember { Stage.image }
+    // Down at the episodes the page is being read: the trailer's sound falls away and it holds.
+    val scrolled by remember { androidx.compose.runtime.derivedStateOf { pageScroll.value > 8 } }
     StageOf(
         meta?.background ?: backdropOf(d.id) ?: held,
         dim = sunk,
         trailer = meta?.takeIf { it.trailerStreams.isNotEmpty() || imdbOf(it.id) != null },
         trailerWaitMs = 1_500L,
-        paused = picking || trailerOpen || below,
+        paused = picking || trailerOpen || clip != null || below || scrolled,
     )
     val page = remember(pageScroll) { StopPage(pageScroll) }
     val screenHeight = LocalConfiguration.current.screenHeightDp
@@ -184,8 +188,7 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                             if (model.inLibrary) Icons.Filled.Check else Icons.Outlined.Add,
                             primary = false, Modifier,
                         ) { model.toggleLibrary() }
-                        // A trailer is played only where the tier plays them, as the owner chose.
-                        if (fx.trailerHeight > 0 && meta.trailerStreams.isNotEmpty()) {
+                        if (meta.trailerStreams.isNotEmpty()) {
                             TitleButton("Trailer", Icons.Outlined.Movie, primary = false, Modifier.focusRequester(trailerFocus)) {
                                 opener = trailerFocus
                                 trailerOpen = true
@@ -252,6 +255,20 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                             }
                         }
                     }
+                    // Trailers & More, after More Like This as Netflix orders them: every trailer,
+                    // teaser and clip TMDB lists, each played full screen with its sound.
+                    val clips = extras?.clips.orEmpty()
+                    if (clips.isNotEmpty() && meta != null) {
+                        Spacer(Modifier.height(22.dp))
+                        Stop(page) {
+                            TitleRow("Trailers & More") {
+                                items(clips, key = { it.ytId }) { c ->
+                                    val me = remember { FocusRequester() }
+                                    ClipCard(c, Modifier.focusRequester(me)) { opener = me; clip = c }
+                                }
+                            }
+                        }
+                    }
                     if (meta != null) {
                         Spacer(Modifier.height(22.dp))
                         Stop(page) { About(meta, episodes, model) }
@@ -264,6 +281,7 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
 
         SourcesPanel(model, d, visible = picking)
         if (trailerOpen && meta != null) TrailerScreen(meta) { trailerOpen = false }
+        clip?.let { c -> if (meta != null) key(c.ytId) { TrailerScreen(meta, listOf(c.ytId)) { clip = null } } }
     }
 }
 
@@ -308,10 +326,12 @@ private fun TitleFacts(meta: Meta?, watched: Boolean, model: AppModel) {
     ).joinToString("  ·  ")
     val imdb = meta.imdbRating?.takeIf { it.isNotBlank() }
     val scores = scoresOf(meta, model)
+    val age = model.extras?.rating
     val ink = H.label.copy(color = H.text.copy(alpha = 0.86f), fontSize = 15.sp_(), fontWeight = FontWeight.Medium)
     Column {
         Row(Modifier.height(22.dp), verticalAlignment = Alignment.CenterVertically) {
             if (words.isNotBlank()) Text(words, style = ink, maxLines = 1)
+            age?.let { if (words.isNotBlank()) Spacer(Modifier.width(14.dp)); AgeMark(it) }
             // With no other ratings to stand beside, IMDb's sits on the facts' own line.
             if (scores.isEmpty() && imdb != null) {
                 if (words.isNotBlank()) Spacer(Modifier.width(16.dp))
@@ -338,6 +358,34 @@ private fun TitleFacts(meta: Meta?, watched: Boolean, model: AppModel) {
             }
         }
     }
+}
+
+/** The age rating, as a TV app sets it: the letters in a thin outline, quiet beside the facts. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun AgeMark(rating: String) {
+    Box(
+        Modifier.border(1.dp, H.text.copy(alpha = 0.55f), RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(rating, style = H.label.copy(color = H.text.copy(alpha = 0.9f), fontSize = 12.sp_(), fontWeight = FontWeight.SemiBold), maxLines = 1)
+    }
+}
+
+/**
+ * One of Trailers & More: the video's own frame, its name on it as a wide card names a title
+ * without a logo. YouTube's large thumbnail is 4:3 with the film's bars in it; cropped to the
+ * card, the bars are what goes.
+ */
+@Composable
+private fun ClipCard(c: Clip, modifier: Modifier, onOpen: () -> Unit) {
+    val width = ((LocalConfiguration.current.screenWidthDp - PageEdge.value) / 3.45f).dp
+    LandscapeTile(
+        picture = "https://i.ytimg.com/vi/${c.ytId}/hqdefault.jpg", logo = null, name = c.name,
+        // No line under it: the name says what it is, and a line under some cards only left the row ragged.
+        caption = null, progress = 0f, badge = null,
+        width = width, modifier = modifier, onFocus = {}, onClick = onOpen,
+    )
 }
 
 /** One of the other ratings: whose it is, the score, and Metacritic's colour for it. */

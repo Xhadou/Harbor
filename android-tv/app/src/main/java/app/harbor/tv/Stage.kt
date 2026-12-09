@@ -20,7 +20,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
@@ -152,11 +154,13 @@ fun StageLayer() {
         DisposableEffect(Unit) { onDispose { Stage.playing = false } }
         // A trailer has no shade painted in: while one plays, the same shade is drawn over it.
         val trailerShade by animateFloatAsState(if (Stage.playing) 1f else 0f, tween(fx.crossfadeMs * 2), label = "trailerShade")
-        if (fx.backdropGradients && trailerShade > 0f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = trailerShade }) {
-            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to H.bg.copy(alpha = 0.92f), 0.38f to H.bg.copy(alpha = 0.55f), 0.7f to Color.Transparent)))
-            // Trailers burn their captions into their lowest third: that part fades fully into the page.
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.4f to Color.Transparent, 0.62f to H.bg.copy(alpha = 0.86f), 0.74f to H.bg)))
-        }
+        // One small picture of the shade, stretched: a single textured quad, which every GPU
+        // here draws cheaply, where two full-screen gradients cost the oldest one dearly.
+        if (trailerShade > 0f) Box(
+            Modifier.fillMaxSize().drawBehind {
+                drawImage(TrailerShade, dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt()), alpha = trailerShade, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low)
+            },
+        )
         if (dim > 0f) Box(
             Modifier.fillMaxSize()
                 .graphicsLayer { alpha = dim; compositingStrategy = CompositingStrategy.ModulateAlpha }
@@ -187,6 +191,32 @@ internal fun StageCurtain(image: String?, visible: Boolean) {
     val request = remember(image) { stageRequest(context, image, fx) }
     val darker = remember { androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix().apply { setToScale(0.56f, 0.56f, 0.56f, 1f) }) }
     AsyncImage(request, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = alpha, colorFilter = darker)
+}
+
+/**
+ * The shade over a playing trailer, as the stage's pictures have theirs painted in: dark at the
+ * left where the words are, and the lowest third fading fully into the page, since trailers burn
+ * their captions in there. Small, and smooth once stretched with filtering.
+ */
+private val TrailerShade: androidx.compose.ui.graphics.ImageBitmap by lazy {
+    val w = 96; val h = 54
+    val bg = H.bg
+    val px = IntArray(w * h)
+    fun ramp(t: Float, vararg stops: Pair<Float, Float>): Float {
+        if (t <= stops.first().first) return stops.first().second
+        for (i in 1 until stops.size) {
+            val (x1, a1) = stops[i]; val (x0, a0) = stops[i - 1]
+            if (t <= x1) return a0 + (a1 - a0) * (t - x0) / (x1 - x0)
+        }
+        return stops.last().second
+    }
+    for (y in 0 until h) for (x in 0 until w) {
+        val across = ramp(x / (w - 1f), 0f to 0.92f, 0.38f to 0.55f, 0.7f to 0f)
+        val down = ramp(y / (h - 1f), 0.4f to 0f, 0.62f to 0.86f, 0.74f to 1f)
+        val a = 1f - (1f - across) * (1f - down)
+        px[y * w + x] = bg.copy(alpha = a).toArgb()
+    }
+    android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
 }
 
 /** How long a picture must stay wanted before it is fetched: one move along a row is about 200 ms. */
