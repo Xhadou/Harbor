@@ -119,6 +119,12 @@ const STAGE_FORMAT = 1;
 
 const args = new Set(process.argv.slice(2));
 const mode = args.has("--dev") ? "dev" : args.has("--check") ? "check" : "stage";
+
+// The Mac edition ships no extension runtime (scripts/tauri-args.mjs), so there is none to build.
+if (process.env.HARBOR_EDITION === "mac" && mode !== "check") {
+  console.log("[capstan] not part of the Mac edition, skipping");
+  process.exit(0);
+}
 const force = args.has("--force");
 const noBuild = args.has("--no-build");
 const at = process.argv.indexOf("--target");

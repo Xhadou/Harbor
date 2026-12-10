@@ -123,6 +123,11 @@ const plugins: Record<string, string> = {
   "Small scripts that find streams, manga and books on sites Harbor does not know about, installed from repositories you choose.":
     "छोटी स्क्रिप्ट जो उन साइटों पर स्ट्रीम, मांगा और किताबें ढूँढती हैं जिन्हें Harbor नहीं जानता, आपकी चुनी हुई रिपॉज़िटरी से इंस्टॉल की गईं।",
   "Remove all": "सभी हटाएँ",
+  "This does not look like a plugin repository.": "यह प्लगइन रिपॉज़िटरी जैसा नहीं लगता।",
+  "Paste the manifest link of a repository you trust. Harbor installs nothing until you choose to.":
+    "किसी भरोसेमंद रिपॉज़िटरी का मैनिफ़ेस्ट लिंक पेस्ट करें। जब तक आप न चुनें, Harbor कुछ भी इंस्टॉल नहीं करता।",
+  "This version of Harbor does not run Android extensions.":
+    "Harbor का यह संस्करण Android एक्सटेंशन नहीं चलाता।",
 };
 
 export default plugins;

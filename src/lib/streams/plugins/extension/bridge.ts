@@ -1,3 +1,4 @@
+import { HAS_ANDROID_EXTENSIONS } from "@/lib/features/edition";
 import { invoke } from "@tauri-apps/api/core";
 
 export type BridgeProvider = {
@@ -98,7 +99,7 @@ let providerCache: { at: number; list: BridgeProvider[] } | null = null;
 let providerInflight: Promise<BridgeProvider[]> | null = null;
 
 export function extensionsSupported(): boolean {
-  return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+  return HAS_ANDROID_EXTENSIONS && typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 }
 
 let warming: Promise<unknown> | null = null;

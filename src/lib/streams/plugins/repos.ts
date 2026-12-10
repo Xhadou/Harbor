@@ -1,3 +1,4 @@
+import { HAS_ANDROID_EXTENSIONS } from "@/lib/features/edition";
 import { safeFetch } from "@/lib/safe-fetch";
 import { assertSafeUrl } from "@/lib/manga/plugins/host-http";
 import {
@@ -87,6 +88,8 @@ export async function fetchStreamRepoManifest(url: string): Promise<ParsedStream
   const target = assertSafeUrl(url);
   const parsed = await fetchRepoJson(target);
   const repo = parseStreamRepoManifest(parsed, target);
+  if (!HAS_ANDROID_EXTENSIONS && repo.format === "android-extension")
+    throw new PluginError("android-extensions");
   return repo.lists?.length ? resolveLists(repo) : repo;
 }
 

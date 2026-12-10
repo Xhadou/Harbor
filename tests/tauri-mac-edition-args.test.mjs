@@ -16,8 +16,11 @@ test("other platforms, other commands and an explicit full edition are left alon
 });
 
 test("the Cargo flags go after the divider, ahead of any already there", () => {
+  const config = '{"bundle":{"resources":{"resources/capstan/":null}}}';
   assert.deepEqual(addMacEditionArgs(["build", "--bundles", "app"]), [
     "build",
+    "--config",
+    config,
     "--bundles",
     "app",
     "--",
@@ -27,6 +30,8 @@ test("the Cargo flags go after the divider, ahead of any already there", () => {
   ]);
   assert.deepEqual(addMacEditionArgs(["dev", "--", "--locked", "--", "--app-flag"]), [
     "dev",
+    "--config",
+    config,
     "--",
     "--no-default-features",
     "--features",

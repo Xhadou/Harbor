@@ -1,3 +1,4 @@
+import { HAS_ANDROID_EXTENSIONS } from "@/lib/features/edition";
 import type { PluginKind, PluginView } from "@/lib/plugins";
 import { pluginErrorCode } from "@/lib/streams/plugins";
 
@@ -29,14 +30,18 @@ export function errorText(t: T, e: unknown): string {
       return t("That link did not answer.");
     case "not-a-repo":
     case "ebook-repo":
-      return t(
-        "This does not look like a plugin repository. Harbor reads its own plugin manifests, provider-script manifests and Android extension repositories.",
-      );
+      return HAS_ANDROID_EXTENSIONS
+        ? t(
+            "This does not look like a plugin repository. Harbor reads its own plugin manifests, provider-script manifests and Android extension repositories.",
+          )
+        : t("This does not look like a plugin repository.");
     case "manga-repo":
       return t("This is a manga repository. Add it from the Manga page.");
     case "stremio-addon":
       return t("This is a Stremio addon manifest. Add it from the Addons page instead.");
     case "android-extensions":
+      if (!HAS_ANDROID_EXTENSIONS)
+        return t("This version of Harbor does not run Android extensions.");
       return t(
         "That is an app link, not a web address. Open the repository in a browser and paste the https link to its JSON file.",
       );

@@ -118,6 +118,11 @@ const plugins: Record<string, string> = {
   "Small scripts that find streams, manga and books on sites Harbor does not know about, installed from repositories you choose.":
     "在 Harbor 不了解的网站上查找播放源、漫画和书籍的小脚本，从你选择的仓库安装。",
   "Remove all": "全部移除",
+  "This does not look like a plugin repository.": "这似乎不是插件仓库。",
+  "Paste the manifest link of a repository you trust. Harbor installs nothing until you choose to.":
+    "粘贴你信任的仓库的清单链接。在你选择之前，Harbor 不会安装任何内容。",
+  "This version of Harbor does not run Android extensions.":
+    "此版本的 Harbor 不运行 Android 扩展。",
 };
 
 export default plugins;

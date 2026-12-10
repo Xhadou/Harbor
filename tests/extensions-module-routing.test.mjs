@@ -14,6 +14,7 @@ function bridge(invoke) {
   const module = { exports: {} };
   new Function("require", "module", "exports", compiled)(
     (name) => {
+      if (name === "@/lib/features/edition") return { HAS_ANDROID_EXTENSIONS: true };
       assert.equal(name, "@tauri-apps/api/core");
       return { invoke };
     },

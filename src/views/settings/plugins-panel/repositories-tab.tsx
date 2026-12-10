@@ -1,3 +1,4 @@
+import { HAS_ANDROID_EXTENSIONS } from "@/lib/features/edition";
 import { useEffect, useState } from "react";
 import { Link2, Loader2, Package } from "../icons";
 import { useT } from "@/lib/i18n";
@@ -60,9 +61,15 @@ export function RepositoriesTab() {
     <>
       <Section
         title={t("Add a repository")}
-        subtitle={t(
-          "Paste the manifest link of a repository you trust. Harbor reads its own plugin repositories, provider-script repositories and Android extension repositories as they are, and installs nothing until you choose to.",
-        )}
+        subtitle={
+          HAS_ANDROID_EXTENSIONS
+            ? t(
+                "Paste the manifest link of a repository you trust. Harbor reads its own plugin repositories, provider-script repositories and Android extension repositories as they are, and installs nothing until you choose to.",
+              )
+            : t(
+                "Paste the manifest link of a repository you trust. Harbor installs nothing until you choose to.",
+              )
+        }
       >
         <SettingRow
           wide

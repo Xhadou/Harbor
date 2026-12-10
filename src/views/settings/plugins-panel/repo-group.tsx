@@ -1,3 +1,4 @@
+import { HAS_ANDROID_EXTENSIONS } from "@/lib/features/edition";
 import { PackageOpen } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, RefreshCw, Trash2 } from "../icons";
@@ -22,9 +23,11 @@ function foreignText(t: (k: string) => string, kind: RepoView["foreign"]): strin
       "This is a Paperback (iOS) repo, which Harbor can't use. For desktop sources, connect a Suwayomi server from the Servers section.",
     );
   }
-  return t(
-    "This does not look like a plugin repository. Harbor reads its own plugin manifests, provider-script manifests and Android extension repositories.",
-  );
+  return HAS_ANDROID_EXTENSIONS
+    ? t(
+        "This does not look like a plugin repository. Harbor reads its own plugin manifests, provider-script manifests and Android extension repositories.",
+      )
+    : t("This does not look like a plugin repository.");
 }
 
 type Confirm = "remove" | "remove-all" | null;

@@ -11,5 +11,7 @@ export const HAS_GAMES = !lean;
 export const HAS_MUSIC = !lean;
 export const HAS_MANGA = !lean;
 export const HAS_EBOOK = !lean;
+/** CloudStream and Aniyomi extensions, and the Java runtime they need. */
+export const HAS_ANDROID_EXTENSIONS = !lean;
 /** The looks other than the default one, with their artwork and seasonal pages. */
 export const HAS_THEMES = !lean;

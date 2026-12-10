@@ -28,6 +28,7 @@ test("disabled native installation stops before touching the filesystem or invok
   let plugins = false;
   const native = load("native", {
     "@tauri-apps/api/core": { invoke: async () => calls++ },
+    "@/lib/features/edition": { HAS_ANDROID_EXTENSIONS: true },
     "@/lib/features/install": { readInstallFeatures: async () => ({ plugins }) },
     "./extension/bridge": { extensionsSupported: () => true },
     "./types": {
@@ -47,6 +48,28 @@ test("disabled native installation stops before touching the filesystem or invok
   await native.requireAndroidExtensions();
   plugins = false;
   await assert.rejects(native.requireAndroidExtensions(), { code: "installation-disabled" });
+});
+
+test("an edition without Android extensions refuses before asking what is installed", async () => {
+  let calls = 0;
+  const native = load("native", {
+    "@tauri-apps/api/core": { invoke: async () => calls++ },
+    "@/lib/features/edition": { HAS_ANDROID_EXTENSIONS: false },
+    "@/lib/features/install": { readInstallFeatures: async () => calls++ },
+    "./extension/bridge": { extensionsSupported: () => false },
+    "./types": {
+      PluginError: class extends Error {
+        constructor(code) {
+          super(code);
+          this.code = code;
+        }
+      },
+    },
+  });
+  await assert.rejects(native.installNativeArchive(new Uint8Array([1]), "test.cs3"), {
+    code: "android-extensions",
+  });
+  assert.equal(calls, 0);
 });
 
 test("blocking an existing Android plugin leaves health and saved settings untouched", async () => {
