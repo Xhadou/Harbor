@@ -138,6 +138,7 @@ export const MAC_MORE_SECTIONS: readonly SectionId[] = [
   "awardIcons",
   "webhooks",
   "relay",
+  "licenses",
 ];
 
 /** The tab id a page tab stands for, given the tabs its section offers now. */
