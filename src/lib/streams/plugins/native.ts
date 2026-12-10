@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { HAS_ANDROID_EXTENSIONS } from "@/lib/features/edition";
 import { readInstallFeatures } from "@/lib/features/install";
 import { extensionsSupported, forgetBridgeProviders } from "./extension/bridge";
 import { PluginError, type NativeExtensionRef } from "./types";
@@ -6,6 +7,7 @@ import { PluginError, type NativeExtensionRef } from "./types";
 const ARCHIVE_DIR = "extension-archives";
 
 export async function requireAndroidExtensions(): Promise<void> {
+  if (!HAS_ANDROID_EXTENSIONS) throw new PluginError("android-extensions");
   if (!extensionsSupported()) throw new PluginError("desktop-only");
   if (!(await readInstallFeatures()).plugins) throw new PluginError("installation-disabled");
 }

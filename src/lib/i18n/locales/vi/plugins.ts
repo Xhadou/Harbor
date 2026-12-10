@@ -120,6 +120,11 @@ const plugins: Record<string, string> = {
   "Small scripts that find streams, manga and books on sites Harbor does not know about, installed from repositories you choose.":
     "Những tập lệnh nhỏ tìm luồng phát, manga và sách trên các trang mà Harbor không biết, cài từ các kho lưu trữ bạn chọn.",
   "Remove all": "Gỡ tất cả",
+  "This does not look like a plugin repository.": "Đây có vẻ không phải kho plugin.",
+  "Paste the manifest link of a repository you trust. Harbor installs nothing until you choose to.":
+    "Dán liên kết manifest của kho mà bạn tin cậy. Harbor không cài đặt gì cho đến khi bạn chọn.",
+  "This version of Harbor does not run Android extensions.":
+    "Phiên bản Harbor này không chạy tiện ích mở rộng Android.",
 };
 
 export default plugins;
