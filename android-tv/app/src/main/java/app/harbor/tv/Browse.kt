@@ -690,6 +690,7 @@ private fun SettingsPage(model: AppModel, first: FocusRequester) = androidx.comp
             // Auto, then each look from the lightest.
             Device.choose(context, if (chosen == null) Tier.LITE else Tier.entries.getOrNull(chosen.ordinal + 1))
         }
+        SettingRow("Licences", "Open-source software in Harbor TV and its source", "Open", Modifier) { model.push(Screen.Licences) }
         }
         Spacer(Modifier.height(18.dp))
         Text("Harbor TV ${model.version}", style = H.caption.copy(color = H.faint), modifier = Modifier.padding(start = 20.dp))

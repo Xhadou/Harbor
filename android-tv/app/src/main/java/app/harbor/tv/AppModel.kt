@@ -33,6 +33,8 @@ sealed interface Screen {
     data class Person(val id: Long, val name: String, val photo: String?) : Screen
     /** Every curated collection, by category. */
     data object Collections : Screen
+    /** Settings > Licences. */
+    data object Licences : Screen
     /** Connecting Trakt or Simkl: a code to type on another device. */
     data class Link(val tracker: Tracker) : Screen
     /** A TMDB collection: a saga's films. */
