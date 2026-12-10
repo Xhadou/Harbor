@@ -51,6 +51,11 @@ chmod -R u+w src-tauri/binaries src-tauri/resources/capstan "$OUT/resources" 2>/
 find "$OUT" -maxdepth 1 -type f ! -perm -u+w -exec chmod u+w {} + 2>/dev/null || true
 rm -rf "$OUT/bundle/macos"
 
+# The app ships GPL software: write the notices for what this build takes, before the frontend is
+# built, so Settings and the app's Resources carry the same file.
+python3 scripts/mac-third-party.py notices --frameworks "$FRAMEWORKS" --out src/assets/licenses/mac-app.txt
+NOTICES='{"bundle":{"resources":{"THIRD-PARTY-NOTICES.txt":null,"../src/assets/licenses/mac-app.txt":"licenses/THIRD-PARTY-NOTICES.txt"}}}'
+
 export HARBOR_MACOS_FRAMEWORKS_DIR="$FRAMEWORKS"
 export HARBOR_MACOS_LIB_DIR="$FRAMEWORKS/link"
 
@@ -58,6 +63,7 @@ export HARBOR_MACOS_LIB_DIR="$FRAMEWORKS/link"
 # the app opens here even when a library was built against a newer point SDK.
 pnpm tauri build --bundles app --target "$TARGET" \
   --config "$FRAMEWORKS/tauri-libmpv.json" \
+  --config "$NOTICES" \
   --config "{\"bundle\":{\"macOS\":{\"minimumSystemVersion\":\"$HOST_OS\"}}}"
 
 # Staging rewrote the mpv sidecar, and Homebrew-built ffmpeg and ffprobe ones, to
