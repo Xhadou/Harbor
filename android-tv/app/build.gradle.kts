@@ -1,3 +1,7 @@
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.ResolvedComponentResult
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -78,4 +82,100 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.4")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+}
+
+/**
+ * The APK carries GPL code, so it must carry the terms. They are written at build time from the
+ * libraries that go into it, so the list cannot fall behind; a library with no licence recorded
+ * here stops the build. Settings > Licences shows the files this writes.
+ */
+abstract class LicenceNotices : DefaultTask() {
+    @get:Input abstract val libraries: SetProperty<String>
+    @get:Input abstract val version: Property<String>
+    @get:InputFiles abstract val texts: ConfigurableFileCollection
+    @get:OutputDirectory abstract val outputDirectory: DirectoryProperty
+
+    private val apache = "Apache License 2.0"
+
+    private fun licenceOf(id: String): String = when {
+        id.startsWith("com.github.teamnewpipe:NewPipeExtractor:", ignoreCase = true) -> "GNU GPL, version 3 or later"
+        id.startsWith("com.github.teamnewpipe:nanojson:", ignoreCase = true) -> apache
+        id.startsWith("com.android.tools:desugar_jdk_libs") -> "GNU GPL, version 2, with the Classpath Exception"
+        id.startsWith("org.mozilla:") -> "Mozilla Public License 2.0"
+        id.startsWith("org.jsoup:") -> "MIT License"
+        id.startsWith("com.google.protobuf:") -> "BSD 3-Clause License"
+        listOf("androidx.", "org.jetbrains", "com.squareup.", "io.coil-kt:", "com.google.accompanist:", "com.google.guava:", "com.google.code.findbugs:")
+            .any { id.startsWith(it) } -> apache
+        else -> throw GradleException("No licence recorded for $id: add it to LicenceNotices in app/build.gradle.kts")
+    }
+
+    @TaskAction
+    fun write() {
+        val dir = outputDirectory.get().asFile.resolve("licences")
+        dir.deleteRecursively()
+        dir.mkdirs()
+        val byName = texts.files.associateBy { it.name }
+        // The texts are hard-wrapped for a terminal; a line that runs on is rejoined so the TV wraps it once.
+        val runsOn = Regex("(?<=[^\\n]{55,200}\\S)[ \\t]*\\n(?=[A-Za-z(\"'])")
+        fun text(name: String) = byName.getValue(name).readText().replace("\r\n", "\n").replace(runsOn, " ")
+        val v = version.get()
+        val list = libraries.get().filterNot { it.substringBeforeLast(':').endsWith("-bom") }.sorted()
+        val documents = listOf(
+            "About Harbor TV" to """
+                |Harbor TV $v
+                |
+                |This app includes NewPipeExtractor, which is under the GNU General Public License, so Harbor TV is distributed under the GNU GPL, version 3 or later. Harbor's own code is under the MIT License.
+                |
+                |It comes with no warranty, to the extent the law allows. You may copy, change and share it under the terms of the GPL.
+                |
+                |The source code for this version is at:
+                |github.com/Xhadou/Harbor/releases/tag/tv-v$v
+                |
+                |This product uses the TMDB API but is not endorsed or certified by TMDB.
+                |""".trimMargin(),
+            "Libraries in this app" to list.groupBy(::licenceOf).toSortedMap().entries.joinToString("\n\n") { (licence, ids) ->
+                licence + "\n" + ids.joinToString("\n")
+            } + "\n\nSIL Open Font License 1.1\nInter, the typeface",
+            "GNU GPL 3.0" to text("GPL-3.0-or-later.txt"),
+            "GNU GPL 2.0, Classpath Exception" to text("GPL-2.0-classpath-exception.txt"),
+            "Apache License 2.0" to text("Apache-2.0.txt"),
+            "Mozilla Public License 2.0" to text("MPL-2.0.txt"),
+            "Harbor (MIT)" to text("Harbor.txt"),
+            "jsoup (MIT)" to text("MIT-jsoup.txt"),
+            "Protocol Buffers (BSD)" to text("BSD-3-protobuf.txt"),
+            "Inter typeface (OFL)" to text("LICENSE-OFL-Inter.txt"),
+        )
+        documents.forEachIndexed { i, (title, body) -> dir.resolve("%02d %s.txt".format(i, title)).writeText(body) }
+    }
+}
+
+/** Every library in the resolved graph under [root], as group:name:version. */
+fun modulesUnder(root: ResolvedComponentResult): Set<String> {
+    val seen = mutableSetOf<ResolvedComponentResult>()
+    val queue = mutableListOf(root)
+    val found = mutableSetOf<String>()
+    while (queue.isNotEmpty()) {
+        val next = queue.removeLast()
+        if (!seen.add(next)) continue
+        (next.id as? ModuleComponentIdentifier)?.let { found.add("${it.group}:${it.module}:${it.version}") }
+        next.dependencies.filterIsInstance<ResolvedDependencyResult>().forEach { queue.add(it.selected) }
+    }
+    return found
+}
+
+androidComponents.onVariants { variant ->
+    val name = variant.name.replaceFirstChar { it.uppercase() }
+    val notices = tasks.register<LicenceNotices>("licenceNotices$name") {
+        libraries.addAll(variant.runtimeConfiguration.incoming.resolutionResult.rootComponent.map(::modulesUnder))
+        // The desugared Java library is compiled into the APK without being on the runtime classpath.
+        libraries.addAll(configurations.getByName("coreLibraryDesugaring").incoming.resolutionResult.rootComponent.map { root ->
+            modulesUnder(root).filter { it.startsWith("com.android.tools:desugar_jdk_libs_nio:") }.toSet()
+        })
+        version.set(android.defaultConfig.versionName)
+        texts.from(
+            rootProject.fileTree("third-party"),
+            listOf("GPL-3.0-or-later.txt", "Apache-2.0.txt", "Harbor.txt").map { rootProject.file("../src/assets/licenses/$it") },
+        )
+    }
+    variant.sources.assets?.addGeneratedSourceDirectory(notices, LicenceNotices::outputDirectory)
 }
