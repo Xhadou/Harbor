@@ -15,3 +15,5 @@ export const HAS_EBOOK = !lean;
 export const HAS_ANDROID_EXTENSIONS = !lean;
 /** The looks other than the default one, with their artwork and seasonal pages. */
 export const HAS_THEMES = !lean;
+/** The download made by scripts/mac-build.sh, which carries GPL software. */
+export const IS_MAC_EDITION = lean;

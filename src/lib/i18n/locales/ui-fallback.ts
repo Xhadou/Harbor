@@ -757,6 +757,9 @@ const uiFallback: Record<string, string> = {
   "Letterboxd asked for a second step. Enter the six digit code, then connect again.":
     "Letterboxd asked for a second step. Enter the six digit code, then connect again.",
   "Licence texts": "Licence texts",
+  "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Harbor's own code is under the MIT License.":
+    "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Harbor's own code is under the MIT License.",
+  "Source code for this version": "Source code for this version",
   "Lift subtitles clear of a letterbox bar or a burned-in logo.":
     "Lift subtitles clear of a letterbox bar or a burned-in logo.",
   Lineups: "Lineups",

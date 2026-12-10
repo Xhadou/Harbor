@@ -152,3 +152,6 @@ macos/HarborNative/.build/
 
 # headless browser preview output
 .playwright-mcp/
+
+# Written by scripts/mac-build.sh from what that build ships
+src/assets/licenses/mac-app.txt

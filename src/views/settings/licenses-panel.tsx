@@ -3,8 +3,10 @@ import { ArrowUpRight, Check, Download } from "./icons";
 import { openUrl } from "@/lib/window";
 import { useT } from "@/lib/i18n";
 import { APP_VERSION } from "@/lib/build-info";
+import { IS_MAC_EDITION } from "@/lib/features/edition";
 import { Section } from "./shared";
 import { ROW_DESC } from "./kit";
+import { SButton } from "./ui";
 import { AssetDownloadFeedback, useAssetDownload, type AssetDownload } from "./asset-download";
 import harborWordmark from "@/assets/harbor-wordmark.svg";
 import crowdinLogo from "@/assets/crowdin-mark.png";
@@ -693,6 +695,19 @@ const DEPS: Dep[] = [
 
 const LICENSES: LicenseDoc[] = [
   {
+    id: "gpl3",
+    title: "GNU General Public License v3.0",
+    used: "The terms the Mac app is distributed under, as it includes mpv, FFmpeg and other GPL software.",
+    file: "GPL-3.0-or-later",
+  },
+  {
+    // Written by scripts/mac-build.sh from what that build ships.
+    id: "mac-app",
+    title: "Mac app notices",
+    used: "Every component in this build, with its version, its notices and where to get the source.",
+    file: "mac-app",
+  },
+  {
     id: "miku-visualizer",
     title: "Hatsune Miku · MikuMikuDance",
     used: "music.miku.adaptation",
@@ -789,8 +804,22 @@ export function LicensesPanel() {
           <span className="hset-attr-version">{APP_VERSION}</span>
         </span>
         <p className="hset-attr-license">
-          {t("Harbor is free and open source software, released under the MIT License.")}
+          {IS_MAC_EDITION
+            ? t(
+                "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Harbor's own code is under the MIT License.",
+              )
+            : t("Harbor is free and open source software, released under the MIT License.")}
         </p>
+        {IS_MAC_EDITION && (
+          <SButton
+            className="justify-self-start"
+            onClick={() =>
+              void openUrl(`https://github.com/Xhadou/Harbor/releases/tag/v${APP_VERSION}`)
+            }
+          >
+            {t("Source code for this version")}
+          </SButton>
+        )}
       </div>
 
       <Section
@@ -869,9 +898,11 @@ export function LicensesPanel() {
           "The full text of every licence covering software distributed with Harbor. Select any entry to save a copy.",
         )}
       >
-        {LICENSES.map((doc) => (
-          <LicenseRow key={doc.id} doc={doc} download={download} onSave={save} />
-        ))}
+        {LICENSES.filter((doc) => LICENSE_TEXT[`../../assets/licenses/${doc.file}.txt`]).map(
+          (doc) => (
+            <LicenseRow key={doc.id} doc={doc} download={download} onSave={save} />
+          ),
+        )}
         <AssetDownloadFeedback status={download.status} />
       </Section>
 

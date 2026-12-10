@@ -47,6 +47,12 @@ const manifest = {
 fs.writeFileSync(path.join(out, "latest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 EOF
 
+# GPL: the source goes out beside every download (scripts/mac-third-party.py). The name does not
+# end in .app.tar.gz or .dmg, so the app's update check passes over it.
+SOURCE="$OUT/harbor-v$VERSION-macos-source.tar"
+python3 scripts/mac-third-party.py source --frameworks src-tauri/target/mac-frameworks --out "$SOURCE"
+
 echo "$OUT/$NAME"
 echo "$OUT/$NAME.sig"
 echo "$OUT/latest.json"
+echo "$SOURCE"
