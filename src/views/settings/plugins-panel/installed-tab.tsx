@@ -1,3 +1,4 @@
+import { HAS_ANDROID_EXTENSIONS } from "@/lib/features/edition";
 import { useState } from "react";
 import { Loader2, Puzzle, RefreshCw } from "../icons";
 import { useT } from "@/lib/i18n";
@@ -90,15 +91,17 @@ export function InstalledTab({ onAddRepository }: { onAddRepository: () => void 
           onChange={(v) => update({ pluginsEnabled: v })}
           newId="plugins:use-plugins"
         />
-        <ToggleRow
-          label={t("Use plugins outside the Plugins page")}
-          sub={t(
-            "Let Android extensions, which stand up rows of their own, be asked from Home, Discover, Catalogs, search and the Play button too. A plugin with no rows of its own has nowhere else to be found, so it is asked either way.",
-          )}
-          value={settings.pluginsOutsideTab}
-          onChange={(v) => update({ pluginsOutsideTab: v })}
-          newId="plugins:outside-tab"
-        />
+        {HAS_ANDROID_EXTENSIONS && (
+          <ToggleRow
+            label={t("Use plugins outside the Plugins page")}
+            sub={t(
+              "Let Android extensions, which stand up rows of their own, be asked from Home, Discover, Catalogs, search and the Play button too. A plugin with no rows of its own has nowhere else to be found, so it is asked either way.",
+            )}
+            value={settings.pluginsOutsideTab}
+            onChange={(v) => update({ pluginsOutsideTab: v })}
+            newId="plugins:outside-tab"
+          />
+        )}
         <ToggleRow
           label={t("Group by repository")}
           sub={t(

@@ -31,9 +31,9 @@ python3 scripts/macos-bundle-libmpv.py prepare \
   --config "$FRAMEWORKS/tauri-libmpv.json" \
   --target "$TARGET"
 
-# Stage the Java runtime now. The build stages it again and then finds it current; left to the
-# build, a restage would put read-only files back after the step below had made them writable.
-node scripts/capstan-stage.mjs
+# The full edition stages a Java runtime for Android extensions; the Mac edition skips it. Staged
+# here so that a restage during the build can't put read-only files back after the step below.
+HARBOR_EDITION="${HARBOR_EDITION:-mac}" node scripts/capstan-stage.mjs
 
 # The fetched sidecars and the staged Java runtime contain read-only files. The
 # build copies them next to the binary and cannot overwrite its own earlier

@@ -40,7 +40,8 @@ export function addWhisperFeature(args) {
 }
 
 // The Mac edition leaves Games and Music out of the native side as well as the
-// frontend (vite.config.ts reads the same HARBOR_EDITION). Plugins stay.
+// frontend (vite.config.ts reads the same HARBOR_EDITION). Plugins stay, but not
+// the Android extension runtime: its resource folder is struck from the bundle.
 export function shouldBuildMacEdition(platform, args, env) {
   const command = args[0];
   return (
@@ -53,10 +54,17 @@ export function shouldBuildMacEdition(platform, args, env) {
   );
 }
 
+// A null in a merged config removes the key (JSON Merge Patch).
+const WITHOUT_EXTENSION_RUNTIME = JSON.stringify({
+  bundle: { resources: { "resources/capstan/": null } },
+});
+
 // Cargo's own flags go after the `--` that ends the Tauri options.
 export function addMacEditionArgs(args) {
   const cargo = ["--no-default-features", "--features", "plugins"];
-  const divider = args.indexOf("--");
-  if (divider < 0) return [...args, "--", ...cargo];
-  return [...args.slice(0, divider + 1), ...cargo, ...args.slice(divider + 1)];
+  const [command, ...rest] = args;
+  const tauri = [command, "--config", WITHOUT_EXTENSION_RUNTIME, ...rest];
+  const divider = tauri.indexOf("--");
+  if (divider < 0) return [...tauri, "--", ...cargo];
+  return [...tauri.slice(0, divider + 1), ...cargo, ...tauri.slice(divider + 1)];
 }
