@@ -2,6 +2,9 @@ name = "harbor-service"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
+[vars]
+SIMKL_CLIENT_ID = "ab7b56df643be93916033e3d14b8a18ef4a1615fbce7d6fa114382536e46215c"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "harbor-service"
