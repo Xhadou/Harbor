@@ -50,7 +50,7 @@ pnpm run setup
 sh scripts/mac-build.sh
 ```
 
-The app lands in `src-tauri/target/<your-target>/release/bundle/macos/Harbor.app`. It links the mpv Homebrew installed, so it is only promised to run on your macOS version or newer. If the build stops in `android-extension-compat` with unresolved Kotlin references, run `sh android-extension-compat/tools/deps.sh` once and build again.
+The app lands in `src-tauri/target/<your-target>/release/bundle/macos/Harbor.app`. It links the mpv Homebrew installed, so it is only promised to run on your macOS version or newer.
 
 **Status.** A personal build: not notarised, no published releases, and only macOS is tested on this branch. Working notes, measurements and known gaps are in [`docs/mac-fork/BASELINE.md`](docs/mac-fork/BASELINE.md).
 
