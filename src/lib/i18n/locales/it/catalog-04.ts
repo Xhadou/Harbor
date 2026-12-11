@@ -116,8 +116,8 @@ const catalog04: Record<string, string> = {
     "Harbor controlla automaticamente ogni poche ore.",
   "Harbor checks harborcommunity.site for new versions and installs them in place.":
     "Harbor cerca nuove versioni su harborcommunity.site e le installa direttamente.",
-  "Harbor checks harborcommunity.site for new versions and installs them in place. Nothing installs until you choose to, and a dismissed update never nags you again.":
-    "Harbor cerca nuove versioni su harborcommunity.site e le installa direttamente. Non viene installato nulla finché non decidi tu e un aggiornamento ignorato non ti verrà più proposto.",
+  "Harbor checks for new versions and installs them in place. Nothing installs until you choose to, and a dismissed update never nags you again.":
+    "Harbor cerca nuove versioni e le installa direttamente. Non viene installato nulla finché non decidi tu e un aggiornamento ignorato non ti verrà più proposto.",
   "Harbor could not find these": "Harbor non ha trovato questi elementi",
   "Harbor could not open its web server. Try again, or set this up on the TV.":
     "Harbor non è riuscito ad aprire il proprio server web. Riprova oppure esegui la configurazione sulla TV.",
@@ -962,66 +962,42 @@ const catalog04: Record<string, string> = {
     "Viene riprodotto quando l'app si apre dalla scelta del profilo e quando cambi profilo.",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "I profili che condividono questo account Stremio hanno ciascuno la propria watchlist, i propri segni di visto e il proprio «Continua a guardare». Tutto ciò che è già nell'account resta al profilo principale. Le app di Stremio continuano a mostrare l'intera libreria.",
-  "Bring your sign-ins to your other devices":
-    "Porta i tuoi accessi sugli altri dispositivi",
-  "Active sessions":
-    "Sessioni attive",
-  "online":
-    "online",
-  "Device name":
-    "Nome del dispositivo",
-  "Sign out all newer sessions":
-    "Disconnetti tutte le sessioni più recenti",
+  "Bring your sign-ins to your other devices": "Porta i tuoi accessi sugli altri dispositivi",
+  "Active sessions": "Sessioni attive",
+  online: "online",
+  "Device name": "Nome del dispositivo",
+  "Sign out all newer sessions": "Disconnetti tutte le sessioni più recenti",
   "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
     "Disconnette ogni dispositivo che ha effettuato l'accesso dopo questo. Solo un dispositivo arrivato prima può disconnetterne un altro.",
-  "No other devices are signed in.":
-    "Nessun altro dispositivo ha effettuato l'accesso.",
-  "Signed in before this device":
-    "Accesso effettuato prima di questo dispositivo",
-  "Automatically sign out old sessions":
-    "Disconnetti automaticamente le sessioni vecchie",
-  "If inactive for":
-    "Se inattiva per",
-  "1 month":
-    "1 mese",
-  "Your recovery key":
-    "La tua chiave di recupero",
+  "No other devices are signed in.": "Nessun altro dispositivo ha effettuato l'accesso.",
+  "Signed in before this device": "Accesso effettuato prima di questo dispositivo",
+  "Automatically sign out old sessions": "Disconnetti automaticamente le sessioni vecchie",
+  "If inactive for": "Se inattiva per",
+  "1 month": "1 mese",
+  "Your recovery key": "La tua chiave di recupero",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
     "Salvala in un gestore di password o scrivila. Harbor non può mostrarla di nuovo ed è il modo per rientrare se nessuno dei tuoi dispositivi è a portata.",
-  "I've saved it":
-    "L'ho salvata",
-  "Approve from another device":
-    "Approva da un altro dispositivo",
+  "I've saved it": "L'ho salvata",
+  "Approve from another device": "Approva da un altro dispositivo",
   "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
     "Su un dispositivo con i tuoi accessi, apri Impostazioni › Account Harbor › Aggiungi un dispositivo e digita questo codice:",
-  "Waiting for your other device…":
-    "In attesa dell'altro dispositivo…",
-  "That recovery key didn't work.":
-    "Quella chiave di recupero non ha funzionato.",
+  "Waiting for your other device…": "In attesa dell'altro dispositivo…",
+  "That recovery key didn't work.": "Quella chiave di recupero non ha funzionato.",
   "No device is asking with that code yet. Check it and try again.":
     "Nessun dispositivo sta chiedendo con quel codice. Controllalo e riprova.",
-  "Use recovery key":
-    "Usa la chiave di recupero",
-  "Add a device":
-    "Aggiungi un dispositivo",
-  "Type the code the new device shows.":
-    "Digita il codice mostrato dal nuovo dispositivo.",
-  "Code":
-    "Codice",
-  "Sent. The other device finishes on its own.":
-    "Inviato. L'altro dispositivo finisce da solo.",
+  "Use recovery key": "Usa la chiave di recupero",
+  "Add a device": "Aggiungi un dispositivo",
+  "Type the code the new device shows.": "Digita il codice mostrato dal nuovo dispositivo.",
+  Code: "Codice",
+  "Sent. The other device finishes on its own.": "Inviato. L'altro dispositivo finisce da solo.",
   "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
     "Harbor blocca i tuoi accessi a Stremio e le tue chiavi con una chiave che hanno solo i tuoi dispositivi, quindi il server di Harbor non può leggerli.",
-  "This device needs your key":
-    "Questo dispositivo ha bisogno della tua chiave",
+  "This device needs your key": "Questo dispositivo ha bisogno della tua chiave",
   "Approve it from a device that already has your sign-ins, or use your recovery key.":
     "Approvalo da un dispositivo che ha già i tuoi accessi, oppure usa la chiave di recupero.",
-  "New recovery key":
-    "Nuova chiave di recupero",
-  "Copy":
-    "Copia",
-  "Done":
-    "Fatto",
+  "New recovery key": "Nuova chiave di recupero",
+  Copy: "Copia",
+  Done: "Fatto",
   "Keep Dolby Vision, HDR10, HLG. Drop SDR.": "Mantieni Dolby Vision, HDR10 e HLG. Escludi SDR.",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
     "Tieni Harbor a portata di clic. Quando lo chiudi, riducilo nell'area di notifica invece di uscire e controllalo dal relativo menu. Anche queste impostazioni vengono aggiornate in tempo reale nel menu dell'area di notifica.",

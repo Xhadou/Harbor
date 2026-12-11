@@ -161,8 +161,8 @@ const settingsRefinements: Record<string, string> = {
     "Pilih tata letak beranda, pratinjau, dan bahasa judul.",
   "Cinemeta supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.":
     "Cinemeta menyediakan judul dan deskripsi. Nonaktifkan jika addon metadata yang terpasang menyediakannya.",
-  "Claim your @handle, share your themes, and make a profile of your own.":
-    "Dapatkan @handle Anda, bagikan tema, dan buat profil Anda sendiri.",
+  "Keep your settings and profiles in sync across your devices.":
+    "Jaga pengaturan dan profil Anda tetap tersinkron di semua perangkat.",
   "Clear code": "Hapus kode",
   "Clear this code?": "Hapus kode ini?",
   "Clear {name}": "Bersihkan {name}",

@@ -41,8 +41,8 @@ const sync: Record<string, string> = {
   "Invite link": "招待リンク",
   "Link copied": "リンクをコピーしました",
   "Copy invite link": "招待リンクをコピー",
-  "Anyone who opens this link gets the relay URL and room code set automatically. Works in the browser too: no install required for the joiner.":
-    "このリンクを開くと、リレーURLとルームコードが自動的に設定されます。ブラウザでも利用でき、参加者によるインストールは不要です。",
+  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
+    "このリンクをHarborで開くと、リレーURLとルームコードが自動的に設定されます。",
   "Trakt sources": "Traktのソース",
   "Trakt anticipated": "Traktの期待作",
   "Synced to Trakt": "Traktに同期済み",

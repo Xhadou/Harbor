@@ -198,7 +198,7 @@ const settingsFill: Record<string, string> = {
   "How episodes are grouped for shows and anime. TVDB is the default: it gives the arc, DVD, and absolute orderings anime fans expect, with no key needed. TMDB keeps the plain aired order. Either way, every episode still plays and marks watched the same.":
     "Comment les épisodes sont regroupés pour les séries et les anime. TVDB est le choix par défaut : il propose les classements par arc, DVD et ordre absolu attendus par les fans d’anime, sans nécessiter de clé. TMDB conserve l’ordre de diffusion simple. Dans les deux cas, chaque épisode se lit et est marqué comme vu de la même manière.",
   "How long to wait first": "Délai d’attente initial",
-  "https://sync.harborcommunity.site": "https://sync.harborcommunity.site",
+  "https://sync.example.com": "https://sync.example.com",
   "Icon packs and single-award art from the community":
     "Packs d’icônes et illustrations de récompenses individuelles créés par la communauté",
   "Identity matches from content hashing and the community database always apply on their own. Timing worked out from the audio only offers a fix until it has earned trust. Turn this on to let those audio-derived fixes apply automatically too.":
@@ -227,66 +227,42 @@ const settingsFill: Record<string, string> = {
     "Joué quand l'application s'ouvre après le choix du profil et quand vous changez de profil.",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "Les profils qui partagent ce compte Stremio ont chacun leur propre liste, leurs marques « vu » et leur « Reprendre la lecture ». Tout ce qui est déjà dans le compte reste au profil principal. Les applications Stremio continuent d'afficher toute la bibliothèque.",
-  "Bring your sign-ins to your other devices":
-    "Emporter vos connexions sur vos autres appareils",
-  "Active sessions":
-    "Sessions actives",
-  "online":
-    "en ligne",
-  "Device name":
-    "Nom de l'appareil",
-  "Sign out all newer sessions":
-    "Déconnecter toutes les sessions plus récentes",
+  "Bring your sign-ins to your other devices": "Emporter vos connexions sur vos autres appareils",
+  "Active sessions": "Sessions actives",
+  online: "en ligne",
+  "Device name": "Nom de l'appareil",
+  "Sign out all newer sessions": "Déconnecter toutes les sessions plus récentes",
   "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
     "Déconnecte chaque appareil connecté après celui-ci. Seul un appareil arrivé avant peut en déconnecter un autre.",
-  "No other devices are signed in.":
-    "Aucun autre appareil n'est connecté.",
-  "Signed in before this device":
-    "Connecté avant cet appareil",
-  "Automatically sign out old sessions":
-    "Déconnecter automatiquement les anciennes sessions",
-  "If inactive for":
-    "Si inactive depuis",
-  "1 month":
-    "1 mois",
-  "Your recovery key":
-    "Votre clé de récupération",
+  "No other devices are signed in.": "Aucun autre appareil n'est connecté.",
+  "Signed in before this device": "Connecté avant cet appareil",
+  "Automatically sign out old sessions": "Déconnecter automatiquement les anciennes sessions",
+  "If inactive for": "Si inactive depuis",
+  "1 month": "1 mois",
+  "Your recovery key": "Votre clé de récupération",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
     "Enregistrez-la dans un gestionnaire de mots de passe ou notez-la. Harbor ne peut pas la réafficher, et c'est le moyen de revenir si aucun de vos appareils n'est disponible.",
-  "I've saved it":
-    "Je l'ai enregistrée",
-  "Approve from another device":
-    "Approuver depuis un autre appareil",
+  "I've saved it": "Je l'ai enregistrée",
+  "Approve from another device": "Approuver depuis un autre appareil",
   "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
     "Sur un appareil qui a vos connexions, ouvrez Réglages › Compte Harbor › Ajouter un appareil et saisissez ce code :",
-  "Waiting for your other device…":
-    "En attente de votre autre appareil…",
-  "That recovery key didn't work.":
-    "Cette clé de récupération n'a pas fonctionné.",
+  "Waiting for your other device…": "En attente de votre autre appareil…",
+  "That recovery key didn't work.": "Cette clé de récupération n'a pas fonctionné.",
   "No device is asking with that code yet. Check it and try again.":
     "Aucun appareil ne demande avec ce code pour l'instant. Vérifiez-le et réessayez.",
-  "Use recovery key":
-    "Utiliser la clé de récupération",
-  "Add a device":
-    "Ajouter un appareil",
-  "Type the code the new device shows.":
-    "Saisissez le code affiché par le nouvel appareil.",
-  "Code":
-    "Code",
-  "Sent. The other device finishes on its own.":
-    "Envoyé. L'autre appareil termine tout seul.",
+  "Use recovery key": "Utiliser la clé de récupération",
+  "Add a device": "Ajouter un appareil",
+  "Type the code the new device shows.": "Saisissez le code affiché par le nouvel appareil.",
+  Code: "Code",
+  "Sent. The other device finishes on its own.": "Envoyé. L'autre appareil termine tout seul.",
   "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
     "Harbor verrouille vos connexions Stremio et vos clés avec une clé que seuls vos appareils possèdent, donc le serveur de Harbor ne peut pas les lire.",
-  "This device needs your key":
-    "Cet appareil a besoin de votre clé",
+  "This device needs your key": "Cet appareil a besoin de votre clé",
   "Approve it from a device that already has your sign-ins, or use your recovery key.":
     "Approuvez-le depuis un appareil qui a déjà vos connexions, ou utilisez votre clé de récupération.",
-  "New recovery key":
-    "Nouvelle clé de récupération",
-  "Copy":
-    "Copier",
-  "Done":
-    "Terminé",
+  "New recovery key": "Nouvelle clé de récupération",
+  Copy: "Copier",
+  Done: "Terminé",
   "Keep your local time visible during fullscreen playback and choose how it looks.":
     "Afficher votre heure locale pendant la lecture en plein écran et choisir son apparence.",
   "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":

@@ -8,11 +8,11 @@ import {
   type ParsedInvite,
 } from "../src/lib/together/invite";
 
-test("shared invites use the hosted apex and reach the native invite parser", () => {
+test("desktop invites are native deep links that the invite parser reads back", () => {
   const relay = "wss://relay.example.test/base?region=eu&version=11";
-  const shared = new URL(buildInviteUrl(relay, "abc234"));
-  assert.equal(shared.origin, "https://harborcommunity.site");
-  assert.deepEqual(parseTogetherDeepLink(`harbor://together?${shared.searchParams}`), {
+  const shared = buildInviteUrl(relay, "abc234");
+  assert.ok(shared.startsWith("harbor://together?"));
+  assert.deepEqual(parseTogetherDeepLink(shared), {
     relayUrl: relay,
     roomCode: "ABC234",
   });

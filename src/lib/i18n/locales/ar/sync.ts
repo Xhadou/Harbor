@@ -42,8 +42,8 @@ const sync: Record<string, string> = {
   "Invite link": "رابط الدعوة",
   "Link copied": "تم نسخ الرابط",
   "Copy invite link": "نسخ رابط الدعوة",
-  "Anyone who opens this link gets the relay URL and room code set automatically. Works in the browser too: no install required for the joiner.":
-    "أي شخص يفتح هذا الرابط يحصل على عنوان المُرحِّل ورمز الغرفة تلقائيًا. يعمل في المتصفح أيضًا: لا حاجة إلى تثبيت بالنسبة للمنضمّ.",
+  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
+    "أي شخص يفتح هذا الرابط في Harbor يحصل على عنوان المُرحِّل ورمز الغرفة تلقائيًا.",
 
   Trakt: "Trakt",
   "Trakt sources": "مصادر Trakt",

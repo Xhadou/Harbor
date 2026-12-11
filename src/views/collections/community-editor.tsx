@@ -33,12 +33,7 @@ import {
   MAX_COLLECTION_DESCRIPTION,
   MAX_COLLECTION_ITEMS,
   MAX_COLLECTION_NAME,
-  MAX_COLLECTION_TAGS,
-  MAX_TAG_LENGTH,
-  normalizeTag,
   saveCollectionDraft,
-  setCollectionBackground,
-  setCollectionCover,
   useCollection,
   type Collection,
   type CollectionDraft,
@@ -46,19 +41,10 @@ import {
   type CollectionItemType,
 } from "@/lib/collections";
 import { randomUuid } from "@/lib/uuid";
-import {
-  fileToCollectionBackground,
-  fileToCollectionCover,
-  publishCollections,
-  removeCollectionBackground,
-  removeCollectionCover,
-  uploadCollectionBackground,
-  uploadCollectionCover,
-} from "@/lib/social/collections-sync";
+import { fileToCollectionBackground, fileToCollectionCover } from "@/lib/social/collections-sync";
 import { alertDialog } from "@/lib/dialog";
 import { createPortal } from "react-dom";
 import { useNativeBack } from "@/chrome/mac/native-back";
-import { authToken } from "@/lib/theme-auth";
 
 type Hit = { id: string; type: CollectionItemType; name: string; poster?: string };
 
@@ -80,12 +66,9 @@ function draftOf(collection: Collection | null): CollectionDraft {
   };
 }
 
-/** A new image waiting for Save, or `null` for one removed. */
-type PendingImages = { cover?: File | null; bg?: File | null };
-
 /**
  * Edits a collection as a draft: nothing is written until Save, which writes
- * it in one step (and then, when signed in, uploads its images and publishes).
+ * it in one step.
  * `id` null is a new collection, made only when it is saved. Leaving with
  * changes asks first.
  */
@@ -108,13 +91,10 @@ export function CommunityCollectionEditor({
   const [draftId] = useState(() => id ?? randomUuid());
   const [initial] = useState(() => draftOf(collection));
   const [draft, setDraft] = useState<CollectionDraft>(initial);
-  const pending = useRef<PendingImages>({});
-  const [saving, setSaving] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
   const edit = (patch: Partial<CollectionDraft>) => setDraft((d) => ({ ...d, ...patch }));
   const requestLeave = () => {
-    if (saving) return;
     if (dirty) setConfirmLeave(true);
     else onBack();
   };
@@ -126,7 +106,6 @@ export function CommunityCollectionEditor({
   const [searching, setSearching] = useState(false);
   const [typeFilter, setTypeFilter] = useState<"all" | CollectionItemType>("all");
   const [confirmClear, setConfirmClear] = useState(false);
-  const [tagInput, setTagInput] = useState("");
   const clearTimerRef = useRef<number | null>(null);
   const itemElsRef = useRef<Map<string, HTMLDivElement>>(new Map());
   const dragCleanupRef = useRef<(() => void) | null>(null);
@@ -244,43 +223,17 @@ export function CommunityCollectionEditor({
 
   const memberIds = new Set(draft.items.map((it) => it.id));
   const atItemMax = draft.items.length >= MAX_COLLECTION_ITEMS;
-  const tags = draft.tags ?? [];
-  const tagsFull = tags.length >= MAX_COLLECTION_TAGS;
 
   const typeLabel = (ty: CollectionItemType) =>
     ty === "movie" ? t("Movie") : ty === "series" ? t("Series") : t("Manga");
 
   const save = async () => {
-    if (saving) return;
     const name = draft.name.trim() || t("Untitled collection");
     if (!saveCollectionDraft(draftId, { ...draft, name })) {
       await alertDialog(
         t("You have reached {max} collections. Remove one to make room.", { max: MAX_COLLECTIONS }),
       );
       return;
-    }
-    setSaving(true);
-    const images = pending.current;
-    pending.current = {};
-    try {
-      if (authToken()) {
-        await publishCollections();
-        if (images.cover) {
-          const { url } = await uploadCollectionCover(draftId, images.cover);
-          if (url) setCollectionCover(draftId, url);
-        } else if (images.cover === null) await removeCollectionCover(draftId).catch(() => {});
-        if (images.bg) {
-          const { url } = await uploadCollectionBackground(draftId, images.bg);
-          if (url) setCollectionBackground(draftId, url);
-        } else if (images.bg === null) await removeCollectionBackground(draftId).catch(() => {});
-        if (images.cover || images.bg) await publishCollections();
-      }
-    } catch {
-      await alertDialog(
-        t("Saved on your device, but it couldn't be uploaded for others to see. Try again."),
-      );
-    } finally {
-      setSaving(false);
     }
     onSaved(draftId);
   };
@@ -312,24 +265,6 @@ export function CommunityCollectionEditor({
     if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
     clearTimerRef.current = window.setTimeout(() => setConfirmClear(false), 2500);
   };
-
-  const addTag = () => {
-    const tag = normalizeTag(tagInput);
-    if (!tag) return;
-    setDraft((d) => {
-      const current = d.tags ?? [];
-      if (current.length >= MAX_COLLECTION_TAGS) return d;
-      if (current.some((x) => x.toLowerCase() === tag.toLowerCase())) return d;
-      return { ...d, tags: [...current, tag] };
-    });
-    setTagInput("");
-  };
-
-  const removeTag = (tag: string) =>
-    setDraft((d) => ({
-      ...d,
-      tags: (d.tags ?? []).filter((x) => x.toLowerCase() !== tag.toLowerCase()),
-    }));
 
   // Pointer-based sortable. The Tauri webview does not reliably fire native HTML5
   // drag, so we drive it with pointer events: the grabbed card follows the finger
@@ -490,15 +425,11 @@ export function CommunityCollectionEditor({
             <button
               type="button"
               onClick={() => void save()}
-              disabled={saving || (!!id && !dirty)}
+              disabled={!!id && !dirty}
               className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[14px] font-semibold text-canvas transition-opacity duration-200 hover:opacity-90 disabled:cursor-default disabled:opacity-40"
             >
-              {saving ? (
-                <Loader2 size={16} strokeWidth={2.2} className="animate-spin" />
-              ) : (
-                <Check size={16} strokeWidth={2.4} />
-              )}
-              {saving ? t("Saving…") : t("Save")}
+              <Check size={16} strokeWidth={2.4} />
+              {t("Save")}
             </button>
           </div>
         </header>
@@ -776,11 +707,9 @@ export function CommunityCollectionEditor({
                 canUpload
                 onUpload={async (file) => {
                   const local = await fileToCollectionCover(file);
-                  pending.current.cover = file;
                   edit({ coverImage: local });
                 }}
                 onRemove={async () => {
-                  pending.current.cover = null;
                   edit({ coverImage: undefined });
                 }}
               />
@@ -791,11 +720,9 @@ export function CommunityCollectionEditor({
                 canUpload
                 onUpload={async (file) => {
                   const local = await fileToCollectionBackground(file);
-                  pending.current.bg = file;
                   edit({ bgImage: local });
                 }}
                 onRemove={async () => {
-                  pending.current.bg = null;
                   edit({ bgImage: undefined });
                 }}
               />
@@ -811,63 +738,6 @@ export function CommunityCollectionEditor({
                 placeholder={t("What ties these together? A studio, a mood, a marathon night.")}
                 className="w-full resize-none rounded-2xl border border-edge-soft bg-elevated/40 px-4 py-3 text-[14px] leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-subtle focus:border-ink-subtle"
               />
-            </section>
-
-            <section className="flex flex-col gap-2.5">
-              <label className="text-[13px] font-semibold text-ink">{t("Tags")}</label>
-              <p className="text-[12px] text-ink-subtle">
-                {t("Add up to {max} tags so people can find this in the community.", {
-                  max: MAX_COLLECTION_TAGS,
-                })}
-              </p>
-              {tags.length > 0 && (
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-edge-soft bg-raised px-3 py-1 text-[12px] text-ink"
-                    >
-                      {tag}
-                      <button
-                        type="button"
-                        onClick={() => removeTag(tag)}
-                        aria-label={t("Remove tag")}
-                        className="flex h-4 w-4 items-center justify-center rounded-full text-ink-subtle transition-colors hover:text-danger"
-                      >
-                        <X size={12} strokeWidth={2.4} />
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              )}
-              {tagsFull ? (
-                <p className="text-[12px] text-ink-subtle">{t("Tag limit reached")}</p>
-              ) : (
-                <div className="flex items-center gap-2 pt-1">
-                  <input
-                    value={tagInput}
-                    maxLength={MAX_TAG_LENGTH}
-                    onChange={(e) => setTagInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        addTag();
-                      }
-                    }}
-                    placeholder={t("Add a tag")}
-                    spellCheck={false}
-                    className="h-11 w-full max-w-xs rounded-full border border-edge-soft bg-elevated/50 px-4 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-subtle focus:border-ink-subtle"
-                  />
-                  <button
-                    type="button"
-                    onClick={addTag}
-                    className="inline-flex h-11 items-center gap-1.5 rounded-full border border-edge bg-canvas/80 px-4 text-[14px] font-semibold text-ink transition-colors hover:border-ink-subtle hover:bg-canvas/95"
-                  >
-                    <Plus size={16} strokeWidth={2} />
-                    {t("Add")}
-                  </button>
-                </div>
-              )}
             </section>
           </aside>
         </div>

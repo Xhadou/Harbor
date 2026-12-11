@@ -6,8 +6,6 @@ import { Section } from "@/views/settings/shared";
 import { RecoveryReveal } from "@/views/settings/theme-panel/custom-themes-section/author-account-panel/recovery-reveal";
 import { AccountAuthForm } from "./account-auth-form";
 import { AccountIdentityCard } from "./account-identity-card";
-import { AccountThemeCta } from "./account-theme-cta";
-import { JoinDiscordCard } from "./join-discord-card";
 import { VaultUnlockCard } from "./vault-unlock-card";
 import { ActiveSessions } from "./active-sessions";
 import { SignedOutHero } from "./signed-out-hero";
@@ -53,12 +51,10 @@ export function HarborAccountPanel() {
   }
 
   return (
-    <Section title={t("Harbor account")} subtitle={t("Your handle across Harbor.")}>
+    <Section title={t("Harbor account")}>
       <AccountIdentityCard author={author} />
       <VaultUnlockCard />
       <ActiveSessions />
-      <JoinDiscordCard />
-      <AccountThemeCta />
       {authOpen && <AccountAuthForm onRecovery={setReveal} onClose={() => setAuthOpen(false)} />}
       {reveal && <RecoveryReveal code={reveal} onDone={() => setReveal(null)} />}
     </Section>

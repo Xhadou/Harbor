@@ -716,8 +716,8 @@ const catalogAC: Record<string, string> = {
   "Any source": "कोई भी स्रोत",
   "Any streamer": "कोई भी स्ट्रीमिंग सेवा",
   "Anyone can find and join from search": "कोई भी खोजकर शामिल हो सकता है",
-  "Anyone who opens this link gets the relay URL and room code set automatically. Works in the browser too: no install required for the joiner.":
-    "इस लिंक को खोलने वाले किसी भी व्यक्ति के लिए रिले URL और रूम कोड अपने-आप सेट हो जाते हैं। यह ब्राउज़र में भी काम करता है: शामिल होने वाले को कुछ इंस्टॉल करने की ज़रूरत नहीं है।",
+  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
+    "इस लिंक को Harbor में खोलने वाले किसी भी व्यक्ति के लिए रिले URL और रूम कोड अपने-आप सेट हो जाते हैं।",
   "Anyone with the link can open this collection once your Harbor server is live.":
     "आपका Harbor सर्वर लाइव होने पर लिंक वाला कोई भी व्यक्ति इस संग्रह को खोल सकता है।",
   "Anything matching your Custom calendar: tracked people, genres, providers, countries.":
@@ -2222,8 +2222,8 @@ const catalogAC: Record<string, string> = {
   "Curated for popularity and reliability. No paid placements. Install anything else by URL on the Browse tab.":
     "लोकप्रियता और विश्वसनीयता के आधार पर चुने गए। कोई सशुल्क प्लेसमेंट नहीं। बाकी कुछ भी ब्राउज़ टैब में URL से इंस्टॉल करें।",
   "Curated sets and sagas": "चुने हुए सेट और सागा",
-  "Curated, themed sets you can make beautiful and share by link. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
-    "सलीके से चुने गए, थीम वाले कलेक्शन, जिन्हें आप खूबसूरती से सजाकर लिंक के ज़रिए शेयर कर सकते हैं। Studio Ghibli की शेल्फ़, बेहतरीन डकैती वाली फ़िल्में या बारिश भरे वीकेंड के लिए मैराथन।",
+  "Curated, themed sets you can make beautiful. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
+    "सलीके से चुने गए, थीम वाले कलेक्शन, जिन्हें आप खूबसूरती से सजा सकते हैं। Studio Ghibli की शेल्फ़, बेहतरीन डकैती वाली फ़िल्में या बारिश भरे वीकेंड के लिए मैराथन।",
   CuriosityStream: "CuriosityStream",
   "Currency is gaining strength": "मुद्रा मज़बूत हो रही है",
   Current: "वर्तमान",

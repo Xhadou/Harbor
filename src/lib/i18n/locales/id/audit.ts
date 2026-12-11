@@ -113,8 +113,8 @@ const audit: Record<string, string> = {
   "Annie Award": "Annie Award",
   "Annie Awards": "Annie Awards",
   "Any of your {count} tracked people": "Siapa pun dari {count} orang yang Anda pantau",
-  "Anyone who opens this link gets the relay URL and room code set automatically. Works in the browser too: no install required for the joiner.":
-    "Saat seseorang membuka tautan ini, URL relay dan kode ruang akan diatur secara otomatis. Juga berfungsi di browser: orang yang bergabung tidak perlu menginstal apa pun.",
+  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
+    "Siapa pun yang membuka tautan ini di Harbor akan otomatis mendapatkan URL relay dan kode ruang.",
   "Applies when you play something. Only visibly changes the picture when the video is being scaled.":
     "Berlaku saat Anda memutar sesuatu. Gambar hanya akan tampak berubah ketika ukuran video sedang disesuaikan.",
   "Apply SVP to": "Terapkan SVP pada",
@@ -278,8 +278,8 @@ const audit: Record<string, string> = {
   "Cross-referencing titles and episodes": "Mencocokkan judul dan episode",
   "Crunchyroll (detail logo)": "Crunchyroll (logo terperinci)",
   "Cult Classics": "Karya Klasik dengan Penggemar Fanatik",
-  "Curated, themed sets you can make beautiful and share by link. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
-    "Kumpulan tematik pilihan yang bisa Anda percantik dan bagikan lewat tautan. Rak Studio Ghibli, film perampokan terbaik, atau maraton untuk akhir pekan saat hujan.",
+  "Curated, themed sets you can make beautiful. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
+    "Kumpulan tematik pilihan yang bisa Anda percantik. Rak Studio Ghibli, film perampokan terbaik, atau maraton untuk akhir pekan yang hujan.",
   "Custom CSS is too large.": "CSS kustom terlalu besar.",
   "Custom HTML is too large.": "HTML kustom terlalu besar.",
   "Custom award name (e.g. My Festival)": "Nama penghargaan kustom (mis. Festival Saya)",

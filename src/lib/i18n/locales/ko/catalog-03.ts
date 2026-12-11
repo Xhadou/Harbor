@@ -217,8 +217,8 @@ const catalog03: Record<string, string> = {
   "Curated for popularity and reliability. No paid placements. Install anything else by URL on the Browse tab.":
     "인기도와 안정성을 기준으로 엄선했습니다. 유료 노출은 없습니다. 그 밖의 항목은 탐색 탭에서 URL로 설치할 수 있습니다.",
   "Curated sets and sagas": "엄선된 컬렉션과 시리즈",
-  "Curated, themed sets you can make beautiful and share by link. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
-    "직접 꾸미고 링크로 공유할 수 있는 엄선된 테마 컬렉션입니다. 스튜디오 지브리 작품 모음, 최고의 강도 영화, 비 오는 주말을 위한 정주행 목록 등을 만들어 보세요.",
+  "Curated, themed sets you can make beautiful. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
+    "직접 꾸밀 수 있는 엄선된 테마 컬렉션입니다. 스튜디오 지브리 작품 모음, 최고의 강도 영화, 비 오는 주말을 위한 정주행 목록 등을 만들어 보세요.",
   CuriosityStream: "CuriosityStream",
   Current: "현재",
   "Current folder": "현재 폴더",

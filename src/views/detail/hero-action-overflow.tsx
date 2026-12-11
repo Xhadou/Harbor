@@ -16,11 +16,8 @@ import {
   TraktMenuItems,
 } from "./overflow-sync-items";
 import { UiIcon } from "@/components/ui-icon";
-import { RatingModal } from "@/components/ratings/rating-modal";
 import { ReminderMenu, type ReminderSeed } from "@/components/reminder-button";
-import { useRating } from "@/lib/ratings/store";
 import { useReminder } from "@/lib/reminders";
-import type { RatingTarget } from "@/lib/ratings/types";
 
 const CIRCLES_SAVED_ESTIMATE = 132;
 
@@ -86,7 +83,6 @@ export function HeroActionOverflow({
   canDrop = false,
   onDrop,
   layout = "stock",
-  rate = null,
   reminder = null,
 }: {
   meta: Meta;
@@ -108,8 +104,6 @@ export function HeroActionOverflow({
   /** "mac": the title page's one More menu. Watchlist stays a button beside
    * it, so it is not repeated here, and the sync services come last. */
   layout?: "stock" | "mac";
-  /** Lists rating in the menu, for a row that has no rate button. */
-  rate?: RatingTarget | null;
   /** Lists the reminder in the menu, for a row that has no reminder button. */
   reminder?: ReminderSeed | null;
 }) {
@@ -119,9 +113,7 @@ export function HeroActionOverflow({
   const btnRef = useRef<HTMLButtonElement | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const [listMenu, setListMenu] = useState(false);
-  const [rating, setRating] = useState(false);
   const [reminderMenu, setReminderMenu] = useState(false);
-  const score = useRating(rate?.itemKey ?? "")?.score ?? 0;
   const reminderOn = !!useReminder(reminder?.id ?? "");
   const mac = layout === "mac";
 
@@ -223,17 +215,6 @@ export function HeroActionOverflow({
                 {syncItems}
                 <div className="mac-menu-separator my-1 h-px bg-edge-soft" />
               </>
-            )}
-            {rate && (
-              <Item
-                icon={<UiIcon name="rate" className="h-3.5 w-3.5" />}
-                label={score ? t("Your rating {n}/10", { n: score }) : t("Rate this")}
-                active={score > 0}
-                onClick={() => {
-                  setMenu(null);
-                  setRating(true);
-                }}
-              />
             )}
             {listItem && (
               <Item
@@ -344,7 +325,6 @@ export function HeroActionOverflow({
           </SoftDiv>,
           document.body,
         )}
-      {rate && rating && <RatingModal target={rate} onClose={() => setRating(false)} />}
       {reminder && (
         <ReminderMenu
           seed={reminder}

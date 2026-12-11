@@ -161,8 +161,8 @@ const settingsRefinements: Record<string, string> = {
     "Ana sayfa düzeninizi, önizlemeleri ve yapım adlarının dilini seçin.",
   "Cinemeta supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.":
     "Cinemeta, yapım adlarını ve açıklamaları sağlar. Bunları yüklü bir meta veri eklentisi sağlıyorsa kapatın.",
-  "Claim your @handle, share your themes, and make a profile of your own.":
-    "@kullanıcı adınızı alın, temalarınızı paylaşın ve kendinize özel bir profil oluşturun.",
+  "Keep your settings and profiles in sync across your devices.":
+    "Ayarlarınızı ve profillerinizi tüm cihazlarınızda eşitlenmiş tutun.",
   "Clear code": "Kodu temizle",
   "Clear this code?": "Bu kod temizlensin mi?",
   "Clear {name}": "{name} temizle",

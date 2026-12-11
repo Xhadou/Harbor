@@ -107,8 +107,8 @@ const coverage: Record<string, string> = {
   Creating: "Oluşturuluyor",
   Creator: "Oluşturan",
   Crew: "Yapım ekibi",
-  "Curated, themed sets you can make beautiful and share by link. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
-    "Özenle seçip temalandırabileceğiniz, şık bir şekilde düzenleyip bağlantıyla paylaşabileceğiniz seçkiler. Bir Studio Ghibli rafı, en iyi soygun filmleri veya yağmurlu bir hafta sonu maratonu.",
+  "Curated, themed sets you can make beautiful. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
+    "Özenle seçip şık bir şekilde düzenleyebileceğiniz temalı seçkiler. Bir Studio Ghibli rafı, en iyi soygun filmleri veya yağmurlu bir hafta sonu maratonu.",
   "Cursor size": "İmleç boyutu",
   Customize: "Özelleştir",
   DVR: "DVR",
@@ -172,8 +172,8 @@ const coverage: Record<string, string> = {
   General: "Genel",
   Genre: "Tür",
   Get: "Al",
-  "Give it a cover, a background, and the titles you want to show off. Then share the link.":
-    "Bir kapak ve arka plan ekleyip sergilemek istediğiniz içerikleri seçin. Ardından bağlantıyı paylaşın.",
+  "Give it a cover, a background, and the titles you want to show off.":
+    "Bir kapak ve arka plan ekleyip sergilemek istediğiniz içerikleri seçin.",
   Grand: "Büyük",
   Grouped: "Gruplandırılmış",
   Groups: "Gruplar",
@@ -294,8 +294,8 @@ const coverage: Record<string, string> = {
   On: "Açık",
   "On the poster": "Afişte",
   "On-screen keyboard": "Ekran klavyesi",
-  "One free account for your handle, themes, and sync.":
-    "Kullanıcı adınız, temalarınız ve senkronizasyon için tek bir ücretsiz hesap.",
+  "Keep your settings and profiles in sync across your devices.":
+    "Ayarlarınızı ve profillerinizi tüm cihazlarınızda eşitlenmiş tutun.",
   "One switch serves Harbor on your network. Scan a code below with your phone, or open an address on any device on the same Wi-Fi.":
     "Tek bir anahtarla Harbor'ı ağınızda kullanıma açın. Telefonunuzla aşağıdaki kodlardan birini tarayın veya aynı Wi-Fi'daki herhangi bir cihazda adreslerden birini açın.",
   Ongoing: "Devam ediyor",

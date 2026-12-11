@@ -1,5 +1,4 @@
 import { ROOM_CODE_LENGTH } from "./protocol";
-import { HARBOR_RELAY_BASE } from "@/lib/config/endpoints";
 import { migratePublicRelayUrl } from "./relay-version";
 
 const RELAY_PARAM = "harbor-relay";
@@ -9,8 +8,6 @@ export type ParsedInvite = {
   relayUrl: string;
   roomCode: string;
 };
-
-export const WEB_JOIN_BASE = HARBOR_RELAY_BASE;
 
 // Native launch URLs can arrive before the Together provider has mounted.
 let pendingInvite: ParsedInvite | null = null;
@@ -71,16 +68,17 @@ export function parseTogetherDeepLink(input: string): ParsedInvite | null {
   }
 }
 
+/** The web build links to its own page; the desktop app to the `harbor://together` deep link. */
 export function buildInviteUrl(relayUrl: string, roomCode: string, origin?: string): string {
-  const local =
+  const web =
     typeof window !== "undefined" && !("__TAURI_INTERNALS__" in window)
       ? window.location.origin
-      : WEB_JOIN_BASE;
-  const base = origin ?? local;
+      : null;
+  const base = origin ?? web;
   const params = new URLSearchParams();
   params.set(RELAY_PARAM, relayUrl);
   params.set(ROOM_PARAM, roomCode.toUpperCase());
-  return `${base}/?${params.toString()}`;
+  return base ? `${base}/?${params.toString()}` : `harbor://together?${params.toString()}`;
 }
 
 export function parseInviteFromLocation(): ParsedInvite | null {

@@ -15,8 +15,8 @@ const social: Record<string, string> = {
   "Add {title} to AniList": "{title} adlı yapımı AniList'e ekle",
   "Add {title} to Simkl": "{title} adlı yapımı Simkl'a ekle",
   "AniList rows": "AniList şeritleri",
-  "Anyone who opens this link gets the relay URL and room code set automatically. Works in the browser too: no install required for the joiner.":
-    "Bu bağlantıyı açan herkesin aktarıcı URL'si ve oda kodu otomatik olarak ayarlanır. Tarayıcıda da çalışır: katılan kişinin kurulum yapması gerekmez.",
+  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
+    "Bu bağlantıyı Harbor'da açan herkesin aktarıcı URL'si ve oda kodu otomatik olarak ayarlanır.",
   "Bring your lists with you": "Listelerinizi yanınızda getirin",
   Chat: "Sohbet",
   "Close invite link panel": "Davet bağlantısı panelini kapat",

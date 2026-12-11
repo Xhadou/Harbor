@@ -39,8 +39,8 @@ const catalog09: Record<string, string> = {
   "One Piece, Naruto and more worlds": "One Piece, Naruto i inne światy",
   "One choice that sets how hard your computer works to make video look its best. Pick the one that matches your machine. Takes effect on the next thing you play.":
     "Jedno ustawienie określające, jak intensywnie komputer ma pracować nad uzyskaniem najlepszego obrazu. Wybierz opcję pasującą do swojego sprzętu. Zmiana zacznie obowiązywać przy następnym odtwarzanym materiale.",
-  "One free account for your handle, themes, and sync.":
-    "Jedno bezpłatne konto, a w nim Twój identyfikator, motywy i synchronizacja.",
+  "Keep your settings and profiles in sync across your devices.":
+    "Synchronizuj ustawienia i profile na wszystkich swoich urządzeniach.",
   "One last thing on Cloudflare's side": "Jeszcze jedna rzecz po stronie Cloudflare",
   "One line for the picker (optional)": "Jeden wiersz w selektorze (opcjonalnie)",
   "One line shown under the name.": "Jeden wiersz wyświetlany pod nazwą.",

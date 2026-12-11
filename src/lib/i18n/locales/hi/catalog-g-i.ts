@@ -72,8 +72,8 @@ const catalogGI: Record<string, string> = {
   "Give each addon": "हर ऐडऑन को दें",
   "Give each score a home: on poster cards, on the detail page, or both. Flip the switch in each column.":
     "हर स्कोर को जगह दें: पोस्टर कार्ड पर, विवरण पेज पर या दोनों जगह। हर कॉलम में संबंधित स्विच टॉगल करें।",
-  "Give it a cover, a background, and the titles you want to show off. Then share the link.":
-    "इसे कवर, बैकग्राउंड और वे शीर्षक दें जिन्हें आप दिखाना चाहते हैं। फिर लिंक शेयर करें।",
+  "Give it a cover, a background, and the titles you want to show off.":
+    "इसे कवर, बैकग्राउंड और वे शीर्षक दें जिन्हें आप दिखाना चाहते हैं।",
   "Give to any charity below or subscribe to ElfHosted, and the badge lands on your profile.":
     "नीचे दी गई किसी भी चैरिटी को दान दें या ElfHosted की सदस्यता लें, और बैज आपकी प्रोफ़ाइल पर आ जाएगा।",
   'Giving "two weeks\' notice" at a job means:': 'नौकरी में "दो हफ़्ते का नोटिस" देने का मतलब है:',
@@ -230,8 +230,8 @@ const catalogGI: Record<string, string> = {
   "Harbor checks automatically every few hours.": "Harbor हर कुछ घंटों में अपने आप जाँच करता है।",
   "Harbor checks harborcommunity.site for new versions and installs them in place.":
     "Harbor नए वर्ज़न के लिए harborcommunity.site की जाँच करता है और उन्हें सीधे इंस्टॉल कर देता है।",
-  "Harbor checks harborcommunity.site for new versions and installs them in place. Nothing installs until you choose to, and a dismissed update never nags you again.":
-    "Harbor नए वर्ज़न के लिए harborcommunity.site की जाँच करता है और उन्हें सीधे इंस्टॉल कर देता है। आपके चुने बिना कुछ भी इंस्टॉल नहीं होता और खारिज किया गया अपडेट आपको फिर कभी परेशान नहीं करता।",
+  "Harbor checks for new versions and installs them in place. Nothing installs until you choose to, and a dismissed update never nags you again.":
+    "Harbor नए वर्ज़न की जाँच करता है और उन्हें सीधे इंस्टॉल कर देता है। आपके चुने बिना कुछ भी इंस्टॉल नहीं होता और खारिज किया गया अपडेट आपको फिर कभी परेशान नहीं करता।",
   "Harbor could not find these": "Harbor इन्हें नहीं ढूँढ पाया",
   "Harbor could not open its web server. Try again, or set this up on the TV.":
     "Harbor अपना वेब सर्वर नहीं खोल पाया। फिर से कोशिश करें या इसे TV पर सेट अप करें।",
@@ -1071,7 +1071,7 @@ const catalogGI: Record<string, string> = {
   "https://...manifest.json or stremio://...": "https://...manifest.json या stremio://...",
   "https://posters.example.com or a pattern with {id}":
     "https://posters.example.com या {id} वाला पैटर्न",
-  "https://sync.harborcommunity.site": "https://sync.harborcommunity.site",
+  "https://sync.example.com": "https://sync.example.com",
   "huge ({width}×{height}px)": "बहुत बड़ी ({width}×{height}px)",
   "if the first page is 0. Use this when the URL counts pages.":
     "अगर पहला पेज 0 है। इसका इस्तेमाल तब करें जब URL में पेज नंबर दिया जाता हो।",

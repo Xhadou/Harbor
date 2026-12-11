@@ -40,7 +40,7 @@ const settingsFill: Record<string, string> = {
   "Check the shared database first. When this exact subtitle has already been synced by someone else, yours snaps into place with no analysis.":
     "最初に共有データベースを確認します。同じ字幕がすでにほかのユーザーによって同期されていれば、解析せずにすぐ適用されます。",
   "Community sync server": "コミュニティ同期サーバー",
-  "https://sync.harborcommunity.site": "https://sync.harborcommunity.site",
+  "https://sync.example.com": "https://sync.example.com",
   "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
     "空欄にするとHarbor公式のコミュニティサーバーを使用します。独自サーバーを使う場合はURLを入力してください。下のプライベートモードを有効にすると、どちらの場合も通信をすべて停止します。",
   "Private mode": "プライベートモード",
@@ -78,66 +78,43 @@ const settingsFill: Record<string, string> = {
     "プロフィール選択からアプリが開くときと、プロフィールを切り替えるときに再生されます。",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "このStremioアカウントを共有するプロフィールは、それぞれ自分のウォッチリスト、視聴済みの印、「続きを見る」を持ちます。アカウントにすでにあるものはすべてメインのプロフィールに残ります。Stremio自体のアプリでは引き続きライブラリ全体が表示されます。",
-  "Bring your sign-ins to your other devices":
-    "サインイン情報をほかのデバイスに引き継ぐ",
-  "Active sessions":
-    "アクティブなセッション",
-  "online":
-    "オンライン",
-  "Device name":
-    "デバイス名",
-  "Sign out all newer sessions":
-    "新しいセッションをすべてサインアウト",
+  "Bring your sign-ins to your other devices": "サインイン情報をほかのデバイスに引き継ぐ",
+  "Active sessions": "アクティブなセッション",
+  online: "オンライン",
+  "Device name": "デバイス名",
+  "Sign out all newer sessions": "新しいセッションをすべてサインアウト",
   "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
     "このデバイスより後にサインインしたすべてのデバイスをサインアウトします。先にサインインしていたデバイスだけが、ほかのデバイスをサインアウトできます。",
-  "No other devices are signed in.":
-    "ほかにサインインしているデバイスはありません。",
-  "Signed in before this device":
-    "このデバイスより前にサインイン",
-  "Automatically sign out old sessions":
-    "古いセッションを自動でサインアウト",
-  "If inactive for":
-    "非アクティブな期間",
-  "1 month":
-    "1か月",
-  "Your recovery key":
-    "リカバリーキー",
+  "No other devices are signed in.": "ほかにサインインしているデバイスはありません。",
+  "Signed in before this device": "このデバイスより前にサインイン",
+  "Automatically sign out old sessions": "古いセッションを自動でサインアウト",
+  "If inactive for": "非アクティブな期間",
+  "1 month": "1か月",
+  "Your recovery key": "リカバリーキー",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
     "パスワードマネージャーに保存するか書き留めてください。Harborは再表示できません。手元にデバイスが一台もないときに戻るための手段です。",
-  "I've saved it":
-    "保存しました",
-  "Approve from another device":
-    "別のデバイスで承認",
+  "I've saved it": "保存しました",
+  "Approve from another device": "別のデバイスで承認",
   "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
     "サインイン済みのデバイスで、設定 › Harborアカウント › デバイスを追加 を開き、このコードを入力してください:",
-  "Waiting for your other device…":
-    "もう一方のデバイスを待っています…",
-  "That recovery key didn't work.":
-    "そのリカバリーキーは使えませんでした。",
+  "Waiting for your other device…": "もう一方のデバイスを待っています…",
+  "That recovery key didn't work.": "そのリカバリーキーは使えませんでした。",
   "No device is asking with that code yet. Check it and try again.":
     "そのコードでリクエストしているデバイスはまだありません。確認してもう一度お試しください。",
-  "Use recovery key":
-    "リカバリーキーを使う",
-  "Add a device":
-    "デバイスを追加",
-  "Type the code the new device shows.":
-    "新しいデバイスに表示されたコードを入力してください。",
-  "Code":
-    "コード",
+  "Use recovery key": "リカバリーキーを使う",
+  "Add a device": "デバイスを追加",
+  "Type the code the new device shows.": "新しいデバイスに表示されたコードを入力してください。",
+  Code: "コード",
   "Sent. The other device finishes on its own.":
     "送信しました。もう一方のデバイスで自動的に完了します。",
   "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
     "HarborはStremioのサインイン情報とキーを、あなたのデバイスだけが持つキーでロックします。Harborのサーバーは読み取れません。",
-  "This device needs your key":
-    "このデバイスにはキーが必要です",
+  "This device needs your key": "このデバイスにはキーが必要です",
   "Approve it from a device that already has your sign-ins, or use your recovery key.":
     "サインイン済みのデバイスで承認するか、リカバリーキーを使ってください。",
-  "New recovery key":
-    "新しいリカバリーキー",
-  "Copy":
-    "コピー",
-  "Done":
-    "完了",
+  "New recovery key": "新しいリカバリーキー",
+  Copy: "コピー",
+  Done: "完了",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     "「視聴を続ける」には、現在のプロフィールの項目だけを表示します。各プロフィールには自分の進捗だけが表示されるため、このStremioアカウントを共有するほかのプロフィールには視聴内容が表示されません。",
   "Show pages": "作品ページ",

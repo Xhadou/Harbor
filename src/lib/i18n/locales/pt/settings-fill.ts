@@ -46,7 +46,7 @@ const settingsFill: Record<string, string> = {
   "Check the shared database first. When this exact subtitle has already been synced by someone else, yours snaps into place with no analysis.":
     "Consulta primeiro o banco de dados compartilhado. Quando esta legenda exata já tiver sido sincronizada por outra pessoa, a sua se encaixa no lugar sem nenhuma análise.",
   "Community sync server": "Servidor de sincronização da comunidade",
-  "https://sync.harborcommunity.site": "https://sync.harborcommunity.site",
+  "https://sync.example.com": "https://sync.example.com",
   "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
     "Deixe em branco para usar o próprio servidor da comunidade do Harbor. Insira uma URL para apontar para o seu próprio servidor. O modo privado abaixo interrompe todo contato de qualquer forma.",
   "Private mode": "Modo privado",
@@ -87,64 +87,41 @@ const settingsFill: Record<string, string> = {
     "Os perfis que partilham esta conta Stremio têm cada um a sua própria lista, marcas de visto e «Continuar a ver». Tudo o que já está na conta fica com o perfil principal. As apps do próprio Stremio continuam a mostrar a biblioteca inteira.",
   "Bring your sign-ins to your other devices":
     "Levar os seus inícios de sessão para os outros dispositivos",
-  "Active sessions":
-    "Sessões ativas",
-  "online":
-    "online",
-  "Device name":
-    "Nome do dispositivo",
-  "Sign out all newer sessions":
-    "Terminar todas as sessões mais recentes",
+  "Active sessions": "Sessões ativas",
+  online: "online",
+  "Device name": "Nome do dispositivo",
+  "Sign out all newer sessions": "Terminar todas as sessões mais recentes",
   "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
     "Termina a sessão de cada dispositivo que entrou depois deste. Só um dispositivo que chegou antes pode terminar a sessão de outro.",
-  "No other devices are signed in.":
-    "Não há outros dispositivos com sessão iniciada.",
-  "Signed in before this device":
-    "Entrou antes deste dispositivo",
-  "Automatically sign out old sessions":
-    "Terminar automaticamente sessões antigas",
-  "If inactive for":
-    "Se inativa durante",
-  "1 month":
-    "1 mês",
-  "Your recovery key":
-    "A sua chave de recuperação",
+  "No other devices are signed in.": "Não há outros dispositivos com sessão iniciada.",
+  "Signed in before this device": "Entrou antes deste dispositivo",
+  "Automatically sign out old sessions": "Terminar automaticamente sessões antigas",
+  "If inactive for": "Se inativa durante",
+  "1 month": "1 mês",
+  "Your recovery key": "A sua chave de recuperação",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
     "Guarde-a num gestor de palavras-passe ou escreva-a. O Harbor não a pode mostrar outra vez, e é o caminho de volta se nenhum dos seus dispositivos estiver por perto.",
-  "I've saved it":
-    "Já a guardei",
-  "Approve from another device":
-    "Aprovar noutro dispositivo",
+  "I've saved it": "Já a guardei",
+  "Approve from another device": "Aprovar noutro dispositivo",
   "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
     "Num dispositivo com as suas sessões, abra Definições › Conta Harbor › Adicionar dispositivo e escreva este código:",
-  "Waiting for your other device…":
-    "À espera do seu outro dispositivo…",
-  "That recovery key didn't work.":
-    "Essa chave de recuperação não funcionou.",
+  "Waiting for your other device…": "À espera do seu outro dispositivo…",
+  "That recovery key didn't work.": "Essa chave de recuperação não funcionou.",
   "No device is asking with that code yet. Check it and try again.":
     "Ainda nenhum dispositivo pede com esse código. Verifique-o e tente outra vez.",
-  "Use recovery key":
-    "Usar chave de recuperação",
-  "Add a device":
-    "Adicionar dispositivo",
-  "Type the code the new device shows.":
-    "Escreva o código que o novo dispositivo mostra.",
-  "Code":
-    "Código",
-  "Sent. The other device finishes on its own.":
-    "Enviado. O outro dispositivo termina sozinho.",
+  "Use recovery key": "Usar chave de recuperação",
+  "Add a device": "Adicionar dispositivo",
+  "Type the code the new device shows.": "Escreva o código que o novo dispositivo mostra.",
+  Code: "Código",
+  "Sent. The other device finishes on its own.": "Enviado. O outro dispositivo termina sozinho.",
   "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
     "O Harbor tranca as suas sessões do Stremio e as suas chaves com uma chave que só os seus dispositivos têm, por isso o servidor do Harbor não as consegue ler.",
-  "This device needs your key":
-    "Este dispositivo precisa da sua chave",
+  "This device needs your key": "Este dispositivo precisa da sua chave",
   "Approve it from a device that already has your sign-ins, or use your recovery key.":
     "Aprove-o num dispositivo que já tenha as suas sessões, ou use a chave de recuperação.",
-  "New recovery key":
-    "Nova chave de recuperação",
-  "Copy":
-    "Copiar",
-  "Done":
-    "Concluído",
+  "New recovery key": "Nova chave de recuperação",
+  Copy: "Copiar",
+  Done: "Concluído",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     "Mostra o Continuar Assistindo apenas para o perfil ativo. Cada perfil vê somente o próprio progresso, então o que você assiste fica oculto dos outros perfis que compartilham esta conta Stremio.",
   "Show pages": "Páginas de séries",

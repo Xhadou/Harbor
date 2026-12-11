@@ -21,7 +21,7 @@ export function SignedOutHero({ onSignIn }: { onSignIn: (mode: "register" | "sig
               {t("A little more you.")}
             </h3>
             <p className="max-w-[34ch] text-[16px] leading-[25px] text-ink-muted">
-              {t("Claim your @handle, share your themes, and make a profile of your own.")}
+              {t("Keep your settings and profiles in sync across your devices.")}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">

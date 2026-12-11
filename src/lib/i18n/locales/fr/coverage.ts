@@ -160,8 +160,8 @@ const coverage: Record<string, string> = {
   Creator: "Créateur",
   Crew: "Équipe technique",
   "Critically Acclaimed": "Plébiscités par la critique",
-  "Curated, themed sets you can make beautiful and share by link. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
-    "Des sélections thématiques que vous pouvez embellir et partager par lien. Une étagère Studio Ghibli, les meilleurs films de braquage, un marathon pour un week-end pluvieux.",
+  "Curated, themed sets you can make beautiful. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
+    "Des sélections thématiques que vous pouvez embellir. Une étagère Studio Ghibli, les meilleurs films de braquage, un marathon pour un week-end pluvieux.",
   "Currency is gaining strength": "La devise se renforce",
   "Cursor size": "Taille du curseur",
   Customize: "Personnaliser",
@@ -254,8 +254,8 @@ const coverage: Record<string, string> = {
   "Get a discount for paying early": "Obtenir une réduction en payant à l’avance",
   "Get all your past payments refunded":
     "Obtenir le remboursement de tous vos paiements antérieurs",
-  "Give it a cover, a background, and the titles you want to show off. Then share the link.":
-    "Ajoutez une couverture, un arrière-plan et les titres que vous voulez mettre en avant. Partagez ensuite le lien.",
+  "Give it a cover, a background, and the titles you want to show off.":
+    "Ajoutez une couverture, un arrière-plan et les titres que vous voulez mettre en avant.",
   'Giving "two weeks\' notice" at a job means:':
     "Donner un « préavis de deux semaines » pour quitter un emploi signifie :",
   Grand: "Grandiose",
@@ -440,8 +440,8 @@ const coverage: Record<string, string> = {
   "On right now": "En direct maintenant",
   "On the poster": "Sur l’affiche",
   "On-screen keyboard": "Clavier à l’écran",
-  "One free account for your handle, themes, and sync.":
-    "Un compte gratuit pour votre identifiant, vos thèmes et la synchronisation.",
+  "Keep your settings and profiles in sync across your devices.":
+    "Gardez vos réglages et vos profils synchronisés sur tous vos appareils.",
   "One switch serves Harbor on your network. Scan a code below with your phone, or open an address on any device on the same Wi-Fi.":
     "Un seul interrupteur rend Harbor accessible sur votre réseau. Scannez un code ci-dessous avec votre téléphone ou ouvrez une adresse sur n’importe quel appareil connecté au même Wi-Fi.",
   Ongoing: "En cours",
