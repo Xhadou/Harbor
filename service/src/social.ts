@@ -199,12 +199,17 @@ async function summary(request: Request, env: Env, user: UserRow, viewer: string
     shareActivity: prefs.shareActivity !== false,
     friendsVisibility: FRIEND_VISIBILITY.has(prefs.friendsVisibility ?? "") ? prefs.friendsVisibility : "everyone",
   };
+  const activityPublic = !hidden && prefs.shareActivity !== false;
+  const visibility = base.friendsVisibility;
+  const friendsPublic = !hidden && (owner || visibility === "everyone" || (visibility === "friends" && friendStatus === "friends"));
   if (hidden) {
-    return { ...base, counts: { watched: 0, friends: 0, badges: 0, hoursWatched: 0 } };
+    return { ...base, activityPublic, friendsPublic, counts: { watched: 0, friends: 0, badges: 0, hoursWatched: 0 } };
   }
   const watching = now - profile.watching_at < WATCHING_MS ? parse<Record<string, unknown>>(profile.watching) : null;
   return {
     ...base,
+    activityPublic,
+    friendsPublic,
     presence,
     slogan: profile.slogan || undefined,
     description: profile.description || undefined,

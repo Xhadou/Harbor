@@ -29,6 +29,9 @@ export async function openMyProfile(fallbackHandle?: string | null): Promise<boo
   let handle = (currentAuthor()?.handle || fallbackHandle || "").trim();
   if (!handle) {
     await fetchMe().catch(() => {});
+    // A session the service no longer accepts is dropped by the refresh above: that is a
+    // signed-out account (send them to sign in), not a profile switch.
+    if (!currentAuthor() && actor.profileId === captureSocialActor().profileId) return false;
     assertSocialActor(actor);
     handle = (currentAuthor()?.handle || "").trim();
   }
