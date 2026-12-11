@@ -36,7 +36,7 @@ test("coerceMacSettings trims the sidebar once and respects later choices", () =
     { ...base, navCustomization: { order: [], hidden: ["live", "manga"], renamed: {} } },
     "macos",
   );
-  assert.deepEqual(first.navCustomization.hidden, ["live", "manga", "music", "games", "ebook"]);
+  assert.deepEqual(first.navCustomization.hidden, ["live", "manga", "music", "ebook"]);
   assert.equal((first as { _macNavTrimV1?: boolean })._macNavTrimV1, true);
   for (const id of MAC_NAV_TRIM) assert.ok(first.navCustomization.hidden.includes(id));
 

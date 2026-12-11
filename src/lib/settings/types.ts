@@ -490,11 +490,6 @@ export type Settings = {
   songIdAiKey: string;
   songIdAiModel: string;
   aiSearchKey: string;
-  steamSearchShortcut: boolean;
-  gameAgeRatingAgency: "ESRB" | "PEGI";
-  gameArtworkSelection: "first" | "random" | "manual";
-  gameArtworkScreenshots: boolean;
-  gameArtworkCoverIcon: boolean;
   aiSearchModel: string;
   aiSearchProvider: "openrouter" | "groq";
   aiGroqKey: string;
@@ -779,8 +774,7 @@ export type Settings = {
     | "custom"
     | "simkl"
     | "simkl-anticipated"
-    | "anime"
-    | "games";
+    | "anime";
   simklHomeRailsEnabled: boolean;
   simklUpNextRailEnabled: boolean;
   simklTrendingRailEnabled: boolean;
@@ -835,8 +829,6 @@ export type Settings = {
   iptvForceProxy: boolean;
   iptvEpgOffsetHours: number;
   sidebarCollapsed: boolean;
-  showQuickGameLibrary: boolean;
-  gamesOpenInLibrary: boolean;
   wrappedButton: boolean;
   libraryHero: boolean;
   libraryHiddenTabs: string[];

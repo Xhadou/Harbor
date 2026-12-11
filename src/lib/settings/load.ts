@@ -350,16 +350,9 @@ function parseStoredSettingsRaw(raw: string | null): {
       parsed.songIdAiModel = DEFAULT.songIdAiModel;
     }
     if (parsed.aiSearchModel) parsed.aiSearchModel = migrateModelId(parsed.aiSearchModel);
-    if (typeof parsed.steamSearchShortcut !== "boolean")
-      parsed.steamSearchShortcut = DEFAULT.steamSearchShortcut;
-    if (!["first", "random", "manual"].includes(parsed.gameArtworkSelection as string))
-      parsed.gameArtworkSelection = DEFAULT.gameArtworkSelection;
-    if (typeof parsed.gameArtworkScreenshots !== "boolean")
-      parsed.gameArtworkScreenshots = DEFAULT.gameArtworkScreenshots;
-    if (typeof parsed.gameArtworkCoverIcon !== "boolean")
-      parsed.gameArtworkCoverIcon = DEFAULT.gameArtworkCoverIcon;
-    if (parsed.gameAgeRatingAgency !== "ESRB" && parsed.gameAgeRatingAgency !== "PEGI")
-      parsed.gameAgeRatingAgency = DEFAULT.gameAgeRatingAgency;
+    // A calendar source that is no longer offered opens on the default one.
+    if ((parsed.calendarSource as string | undefined) === "games")
+      parsed.calendarSource = DEFAULT.calendarSource;
     if (parsed.aiSearchProvider !== "groq" && parsed.aiSearchProvider !== "openrouter") {
       parsed.aiSearchProvider = parsed.aiSearchModel
         ? providerTabFor(parsed.aiSearchModel)
@@ -524,7 +517,6 @@ function parseStoredSettingsRaw(raw: string | null): {
       ),
       ...posterCards,
       animePreferImdbStreams: parsed.animePreferImdbStreams !== false,
-      showQuickGameLibrary: parsed.showQuickGameLibrary === true,
       topbarAppearance: sanitizeTopbarAppearance(
         parsed.topbarAppearance,
         parsed.transparentTopBar,

@@ -44,12 +44,10 @@ function searchHarness() {
     "@/lib/use-exit-presence": { useExitPresence: () => state },
     "@/lib/platform": { isMacDesktop: () => false },
     "@/lib/use-window-fullscreen": { useWindowFullscreen: () => false },
-    "@/lib/games/steam-store-search": { steamStoreQuery: () => null },
     "./use-collection-hits": { useCollectionHits: () => [] },
     "./person-top-match": { matchPersonForQuery: () => null },
     "@/lib/search-display-state": { getSearchDisplayState: () => ({ currentResults: null }) },
     "@/lib/torrent/magnet": { isMagnetInput: () => false, isDirectVideoUrl: () => false },
-    "@/lib/features/install": { useInstallFeatures: () => ({ games: false }) },
     "@/chrome/mac/native-search-state": { useNativeSearchActive: () => false },
   };
   const source = readFileSync(
