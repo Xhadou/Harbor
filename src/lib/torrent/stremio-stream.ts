@@ -148,7 +148,8 @@ export function localTorrentAllowed(): boolean {
 export function torrentsDisabled(): boolean {
   try {
     const raw = localStorage.getItem("harbor.settings");
-    if (!raw) return false;
+    // Nothing saved yet is a fresh install, where torrents are off (settings/defaults.ts).
+    if (!raw) return true;
     return (JSON.parse(raw) as { torrentsDisabled?: boolean }).torrentsDisabled === true;
   } catch {
     return false;

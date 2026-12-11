@@ -288,7 +288,7 @@ export const DEFAULT: Settings = {
   showQualityInfo: false,
   stremioServerTranscode: false,
   directTorrentStream: true,
-  torrentsDisabled: false,
+  torrentsDisabled: true,
   torrentFullDownload: false,
   keepStreamDownloadsInBackground: false,
   deferTorrentEngine: false,
