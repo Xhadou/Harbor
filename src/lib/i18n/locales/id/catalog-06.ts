@@ -1000,6 +1000,21 @@ const catalog: Record<string, string> = {
   "Organize downloads into folders by movie or series name":
     "Atur unduhan ke dalam folder berdasarkan nama film atau serial",
   "Origin country": "Negara asal",
+  "Report this profile": "Laporkan profil ini",
+  "Offensive name or picture": "Nama atau gambar yang menyinggung",
+  "Offensive text": "Teks yang menyinggung",
+  "Pretending to be someone else": "Menyamar sebagai orang lain",
+  Harassment: "Pelecehan",
+  Spam: "Spam",
+  "Something else": "Alasan lain",
+  "Thanks. The report was sent.": "Terima kasih. Laporan terkirim.",
+  "It is reviewed by hand. You will not get a reply.":
+    "Laporan ditinjau secara manual. Kamu tidak akan mendapat balasan.",
+  "Why are you reporting @{handle}?": "Mengapa kamu melaporkan @{handle}?",
+  "Anything we should know (optional)": "Hal lain yang perlu kami ketahui (opsional)",
+  "The report could not be sent. Check your connection and sign-in, then try again.":
+    "Laporan tidak dapat dikirim. Periksa koneksi dan status masuk kamu, lalu coba lagi.",
+  "Send report": "Kirim laporan",
 };
 
 export default catalog;

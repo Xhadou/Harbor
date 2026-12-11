@@ -964,6 +964,20 @@ const catalog06: Record<string, string> = {
     "켬: 북마크한 콘텐츠만 표시합니다. 끔: Stremio에서 재생할 때 추가된 콘텐츠도 유지합니다.",
   Onboarding: "시작 안내",
   "Onboarding & hints": "시작 안내 및 도움말",
+  "Report this profile": "이 프로필 신고",
+  "Offensive name or picture": "부적절한 이름 또는 사진",
+  "Offensive text": "부적절한 텍스트",
+  "Pretending to be someone else": "다른 사람을 사칭",
+  Harassment: "괴롭힘",
+  Spam: "스팸",
+  "Something else": "기타",
+  "Thanks. The report was sent.": "감사합니다. 신고가 전송되었습니다.",
+  "It is reviewed by hand. You will not get a reply.": "직접 검토합니다. 답변은 받지 못합니다.",
+  "Why are you reporting @{handle}?": "@{handle} 님을 신고하는 이유는 무엇인가요?",
+  "Anything we should know (optional)": "알려 주실 내용이 있다면 적어 주세요 (선택)",
+  "The report could not be sent. Check your connection and sign-in, then try again.":
+    "신고를 보내지 못했습니다. 연결과 로그인 상태를 확인한 후 다시 시도해 주세요.",
+  "Send report": "신고 보내기",
 };
 
 export default catalog06;

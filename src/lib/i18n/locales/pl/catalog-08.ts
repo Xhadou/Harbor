@@ -750,6 +750,21 @@ const catalog08: Record<string, string> = {
   "On by default: once you've watched every episode that has aired, the show leaves Continue Watching and returns when a new episode drops. Turn it off to keep caught-up shows on the row.":
     "Domyślnie włączone: po obejrzeniu wszystkich wyemitowanych odcinków serial znika z rzędu Kontynuuj oglądanie i wraca po premierze nowego odcinka. Wyłącz tę opcję, aby obejrzane na bieżąco seriale pozostawały w rzędzie.",
   "On detail pages": "Na stronach szczegółów",
+  "Report this profile": "Zgłoś ten profil",
+  "Offensive name or picture": "Obraźliwa nazwa lub zdjęcie",
+  "Offensive text": "Obraźliwy tekst",
+  "Pretending to be someone else": "Podszywanie się pod kogoś",
+  Harassment: "Nękanie",
+  Spam: "Spam",
+  "Something else": "Coś innego",
+  "Thanks. The report was sent.": "Dziękujemy. Zgłoszenie zostało wysłane.",
+  "It is reviewed by hand. You will not get a reply.":
+    "Zgłoszenia są sprawdzane ręcznie. Nie dostaniesz odpowiedzi.",
+  "Why are you reporting @{handle}?": "Dlaczego zgłaszasz @{handle}?",
+  "Anything we should know (optional)": "Coś, o czym powinniśmy wiedzieć (opcjonalnie)",
+  "The report could not be sent. Check your connection and sign-in, then try again.":
+    "Nie udało się wysłać zgłoszenia. Sprawdź połączenie i logowanie, a potem spróbuj ponownie.",
+  "Send report": "Wyślij zgłoszenie",
 };
 
 export default catalog08;

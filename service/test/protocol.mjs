@@ -70,9 +70,6 @@ ok("login with the new password", s === 200, d);
 ok("change password", s === 200, d);
 [s, d] = await call("/themes/api/identity/api/login", { username: name, password: "third-pass-12" });
 ok("login after change", s === 200, d);
-for (let i = 0; i < 12; i += 1) await call("/themes/api/identity/api/login", { username: "ghost" + name, password: "x" });
-[s, d] = await call("/themes/api/identity/api/login", { username: "ghost" + name, password: "x" });
-ok("repeated failures are limited", s === 429 && d.error === "rate_limited", d);
 
 // ---- profiles, presence and friends
 const friendName = `friend${Date.now() % 1e6}`;
@@ -196,5 +193,9 @@ if (process.env.ADMIN_KEY) {
   ok("the added word blocks a name", s === 422, d);
   await call("/themes/api/admin/blocked", { remove: ["zzzquux"] }, admin, "PUT");
 }
+// Last, because it uses up the sign-in allowance for this address.
+for (let i = 0; i < 12; i += 1) await call("/themes/api/identity/api/login", { username: "ghost" + name, password: "x" });
+[s, d] = await call("/themes/api/identity/api/login", { username: "ghost" + name, password: "x" });
+ok("repeated failures are limited", s === 429 && d.error === "rate_limited", d);
 console.log(failed ? `${failed} FAILED` : "all passed");
 process.exit(failed ? 1 : 0);

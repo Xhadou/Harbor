@@ -969,6 +969,21 @@ const misc: Record<string, string> = {
   "Tag limit reached": "タグの上限に達しました",
   "Add a tag": "タグを追加",
   "Paused on Trakt": "Traktで一時停止中",
+  "Report this profile": "このプロフィールを報告",
+  "Offensive name or picture": "不適切な名前または画像",
+  "Offensive text": "不適切なテキスト",
+  "Pretending to be someone else": "他人へのなりすまし",
+  Harassment: "嫌がらせ",
+  Spam: "スパム",
+  "Something else": "その他",
+  "Thanks. The report was sent.": "ありがとうございます。報告を送信しました。",
+  "It is reviewed by hand. You will not get a reply.":
+    "報告は手作業で確認されます。返信はありません。",
+  "Why are you reporting @{handle}?": "@{handle} を報告する理由は？",
+  "Anything we should know (optional)": "お知らせしたいこと（任意）",
+  "The report could not be sent. Check your connection and sign-in, then try again.":
+    "報告を送信できませんでした。接続とサインインを確認して、もう一度お試しください。",
+  "Send report": "報告を送信",
 };
 
 export default misc;
