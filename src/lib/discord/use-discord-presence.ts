@@ -2,7 +2,6 @@ import { useEffect, useSyncExternalStore } from "react";
 import { useSettings } from "@/lib/settings";
 import { useView, type MetaFilter } from "@/lib/view";
 import { useTogether } from "@/lib/together/provider";
-import { buildInviteUrl } from "@/lib/together/invite";
 import { SERVICES } from "@/lib/providers/streaming";
 import { awardTypeLabel } from "@/lib/providers/wikidata";
 import { awardSourceMeta } from "@/lib/anime-awards";
@@ -18,9 +17,7 @@ import {
   type BrowsePresence,
 } from "./presence";
 import { useActivityHint } from "./activity-hint";
-import { HARBOR_API_BASE, HARBOR_RELAY_BASE } from "@/lib/config/endpoints";
-
-const JOIN_BASE = HARBOR_RELAY_BASE;
+import { HARBOR_API_BASE } from "@/lib/config/endpoints";
 
 const AWARD_IMG = `${HARBOR_API_BASE}/discord/awards`;
 const NORMAL_AWARD_IMG: Record<string, string> = {
@@ -95,7 +92,6 @@ export function useDiscordPresence(): void {
   const hint = useActivityHint();
   const manga = useSyncExternalStore(subscribeMangaReading, getMangaReading, getMangaReading);
   const { snapshot } = useTogether();
-  const relayUrl = settings.togetherRelayUrl;
 
   useEffect(() => {
     configureDiscord({
@@ -200,11 +196,10 @@ export function useDiscordPresence(): void {
       setPartyPresence(null);
       return;
     }
-    const joinUrl = relayUrl ? buildInviteUrl(relayUrl, snapshot.room, JOIN_BASE) : undefined;
+    // No join button: Discord buttons only open web pages, and invites are harbor:// links.
     setPartyPresence({
       id: snapshot.room,
       size: Math.max(1, snapshot.participants.length),
-      joinUrl,
     });
-  }, [snapshot.state, snapshot.room, snapshot.participants.length, relayUrl]);
+  }, [snapshot.state, snapshot.room, snapshot.participants.length]);
 }

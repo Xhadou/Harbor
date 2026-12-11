@@ -4,10 +4,6 @@ import { mangaDiscordCover, onMangaCoverResolved } from "./manga-cover";
 
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
-// Discord strips buttons that link to its own invites: discord.gg makes it
-// reject the whole activity (presence vanishes), discord.com/invite is dropped
-// silently. A community-invite button needs a redirect on a domain we own.
-const STATIC_BUTTONS = [{ label: "Harbor Website", url: "https://harborcommunity.site" }];
 /** How long a paused song keeps its presence before it clears. */
 const MUSIC_PAUSED_HIDE_MS = 3500;
 
@@ -157,8 +153,8 @@ function computeBase(): Base {
     // artist in two of them reads as a duplicate.
     const state = music.paused ? `Paused · ${music.artist}` : music.artist;
     const buttons = music.trackUrl
-      ? [{ label: "Listen in Harbor", url: music.trackUrl }, ...STATIC_BUTTONS]
-      : STATIC_BUTTONS;
+      ? [{ label: "Listen in Harbor", url: music.trackUrl }]
+      : undefined;
     return {
       payload: {
         details: music.title,
@@ -170,7 +166,6 @@ function computeBase(): Base {
         largeText: music.album && Array.from(music.album).length >= 2 ? music.album : undefined,
         // Asset URLs have a stricter 256-character limit than activity buttons.
         largeUrl: [music.albumUrl, music.trackUrl].find((url) => url && url.length <= 256),
-        smallUrl: STATIC_BUTTONS[0].url,
         startTs: live && config.showTimestamp ? nowSec - Math.floor(music.positionSec) : undefined,
         endTs: live && config.showTimestamp ? nowSec + Math.floor(remaining) : undefined,
         activityType: "listening",
@@ -255,8 +250,8 @@ function compute(): Computed {
     payload.state = context ?? "In the lobby";
     payload.buttons =
       party.joinUrl && config.showPartyJoin
-        ? [{ label: "Join the Watch Party", url: party.joinUrl }, ...STATIC_BUTTONS]
-        : STATIC_BUTTONS;
+        ? [{ label: "Join the Watch Party", url: party.joinUrl }]
+        : undefined;
     const live = typeof payload.startTs === "number";
     return {
       payload,
@@ -264,7 +259,7 @@ function compute(): Computed {
     };
   }
   if (!base) return { payload: null, key: "clear" };
-  return { payload: { buttons: STATIC_BUTTONS, ...base.payload }, key: base.key };
+  return { payload: { ...base.payload }, key: base.key };
 }
 
 function flush(): void {
