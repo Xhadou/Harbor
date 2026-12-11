@@ -631,6 +631,21 @@ const misc: Record<string, string> = {
     "· Aucune extension de streaming n’est encore installée (Torrentio, MediaFusion, Comet).",
   "· This title is too new and no source has it cached yet.":
     "· Ce titre est trop récent et aucune source ne l’a encore mis en cache.",
+  "Report this profile": "Signaler ce profil",
+  "Offensive name or picture": "Nom ou image offensant",
+  "Offensive text": "Texte offensant",
+  "Pretending to be someone else": "Usurpe l'identité de quelqu'un",
+  Harassment: "Harcèlement",
+  Spam: "Spam",
+  "Something else": "Autre chose",
+  "Thanks. The report was sent.": "Merci. Le signalement a été envoyé.",
+  "It is reviewed by hand. You will not get a reply.":
+    "Il est examiné à la main. Vous ne recevrez pas de réponse.",
+  "Why are you reporting @{handle}?": "Pourquoi signalez-vous @{handle} ?",
+  "Anything we should know (optional)": "Quelque chose à nous dire (facultatif)",
+  "The report could not be sent. Check your connection and sign-in, then try again.":
+    "Le signalement n'a pas pu être envoyé. Vérifiez votre connexion et votre session, puis réessayez.",
+  "Send report": "Envoyer le signalement",
 };
 
 export default misc;

@@ -592,6 +592,21 @@ const misc: Record<string, string> = {
   "· This title is too new and no source has it cached yet.":
     "· Dieser Titel ist zu neu und noch bei keiner Quelle im Cache verfügbar.",
   "· currently hidden": "· derzeit ausgeblendet",
+  "Report this profile": "Dieses Profil melden",
+  "Offensive name or picture": "Anstößiger Name oder anstößiges Bild",
+  "Offensive text": "Anstößiger Text",
+  "Pretending to be someone else": "Gibt sich als jemand anderes aus",
+  Harassment: "Belästigung",
+  Spam: "Spam",
+  "Something else": "Etwas anderes",
+  "Thanks. The report was sent.": "Danke. Die Meldung wurde gesendet.",
+  "It is reviewed by hand. You will not get a reply.":
+    "Sie wird von Hand geprüft. Du bekommst keine Antwort.",
+  "Why are you reporting @{handle}?": "Warum meldest du @{handle}?",
+  "Anything we should know (optional)": "Etwas, das wir wissen sollten (optional)",
+  "The report could not be sent. Check your connection and sign-in, then try again.":
+    "Die Meldung konnte nicht gesendet werden. Prüfe deine Verbindung und Anmeldung und versuche es erneut.",
+  "Send report": "Meldung senden",
 };
 
 export default misc;

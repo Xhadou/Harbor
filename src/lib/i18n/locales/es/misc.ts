@@ -559,6 +559,20 @@ const misc: Record<string, string> = {
   "Your Discovery Queue": "Tu cola de descubrimiento",
   "Your Stremio library + addons sync in untouched.":
     "Tu biblioteca y tus complementos de Stremio se sincronizan sin cambios.",
+  "Report this profile": "Denunciar este perfil",
+  "Offensive name or picture": "Nombre o imagen ofensivos",
+  "Offensive text": "Texto ofensivo",
+  "Pretending to be someone else": "Se hace pasar por otra persona",
+  Harassment: "Acoso",
+  Spam: "Spam",
+  "Something else": "Otro motivo",
+  "Thanks. The report was sent.": "Gracias. Se envió la denuncia.",
+  "It is reviewed by hand. You will not get a reply.": "Se revisa a mano. No recibirás respuesta.",
+  "Why are you reporting @{handle}?": "¿Por qué denuncias a @{handle}?",
+  "Anything we should know (optional)": "Algo que debamos saber (opcional)",
+  "The report could not be sent. Check your connection and sign-in, then try again.":
+    "No se pudo enviar la denuncia. Revisa tu conexión y tu sesión, e inténtalo de nuevo.",
+  "Send report": "Enviar denuncia",
 };
 
 export default misc;

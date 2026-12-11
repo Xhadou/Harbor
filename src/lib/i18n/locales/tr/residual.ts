@@ -403,6 +403,20 @@ const residual: Record<string, string> = {
     "{site} kısa süre içinde erişilebilir olacak. Şu anda dağıtım yapılıyor. Belgeleri yayımlandığında yenileyin.",
   "{total} found across 1 source": "1 kaynakta toplam {total} sonuç bulundu",
   "{total} found across {n} sources": "{n} kaynakta toplam {total} sonuç bulundu",
+  "Report this profile": "Bu profili bildir",
+  "Offensive name or picture": "Saldırgan ad veya resim",
+  "Offensive text": "Saldırgan metin",
+  "Pretending to be someone else": "Başka biri gibi davranıyor",
+  Harassment: "Taciz",
+  Spam: "Spam",
+  "Something else": "Başka bir şey",
+  "Thanks. The report was sent.": "Teşekkürler. Bildirim gönderildi.",
+  "It is reviewed by hand. You will not get a reply.": "El ile incelenir. Yanıt almayacaksın.",
+  "Why are you reporting @{handle}?": "@{handle} kullanıcısını neden bildiriyorsun?",
+  "Anything we should know (optional)": "Bilmemiz gereken bir şey (isteğe bağlı)",
+  "The report could not be sent. Check your connection and sign-in, then try again.":
+    "Bildirim gönderilemedi. Bağlantını ve oturumunu kontrol edip tekrar dene.",
+  "Send report": "Bildirimi gönder",
 };
 
 export default residual;

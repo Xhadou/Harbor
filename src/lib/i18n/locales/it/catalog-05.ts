@@ -1219,6 +1219,21 @@ const catalog05: Record<string, string> = {
   "Open Languages": "Apri Lingue",
   "Open Library settings": "Apri le impostazioni della Libreria",
   "Open MAL profile": "Apri il profilo MAL",
+  "Report this profile": "Segnala questo profilo",
+  "Offensive name or picture": "Nome o immagine offensivi",
+  "Offensive text": "Testo offensivo",
+  "Pretending to be someone else": "Si spaccia per qualcun altro",
+  Harassment: "Molestie",
+  Spam: "Spam",
+  "Something else": "Altro",
+  "Thanks. The report was sent.": "Grazie. La segnalazione è stata inviata.",
+  "It is reviewed by hand. You will not get a reply.":
+    "Viene esaminata a mano. Non riceverai una risposta.",
+  "Why are you reporting @{handle}?": "Perché segnali @{handle}?",
+  "Anything we should know (optional)": "Qualcosa che dovremmo sapere (facoltativo)",
+  "The report could not be sent. Check your connection and sign-in, then try again.":
+    "Impossibile inviare la segnalazione. Controlla la connessione e l'accesso, poi riprova.",
+  "Send report": "Invia segnalazione",
 };
 
 export default catalog05;

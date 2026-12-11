@@ -1018,6 +1018,20 @@ const misc: Record<string, string> = {
   "Tag limit reached": "تم بلوغ حدّ الوسوم",
   "Add a tag": "أضِف وسمًا",
   "Paused on Trakt": "متوقّف مؤقتًا على Trakt",
+  "Report this profile": "الإبلاغ عن هذا الملف الشخصي",
+  "Offensive name or picture": "اسم أو صورة مسيئة",
+  "Offensive text": "نص مسيء",
+  "Pretending to be someone else": "انتحال شخصية شخص آخر",
+  Harassment: "مضايقة",
+  Spam: "محتوى مزعج",
+  "Something else": "سبب آخر",
+  "Thanks. The report was sent.": "شكرًا. تم إرسال البلاغ.",
+  "It is reviewed by hand. You will not get a reply.": "تتم مراجعته يدويًا. لن تصلك إجابة.",
+  "Why are you reporting @{handle}?": "لماذا تبلّغ عن @{handle}؟",
+  "Anything we should know (optional)": "أي شيء يجب أن نعرفه (اختياري)",
+  "The report could not be sent. Check your connection and sign-in, then try again.":
+    "تعذّر إرسال البلاغ. تحقّق من اتصالك وتسجيل الدخول ثم حاول مجددًا.",
+  "Send report": "إرسال البلاغ",
 };
 
 export default misc;

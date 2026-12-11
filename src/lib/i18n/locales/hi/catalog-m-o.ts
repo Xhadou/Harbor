@@ -1389,6 +1389,21 @@ const catalogMO: Record<string, string> = {
   "or use one of our avatars": "या हमारे अवतारों में से कोई चुनें",
   "out of 5": "5 में से",
   oversized: "बहुत बड़े",
+  "Report this profile": "इस प्रोफ़ाइल की शिकायत करें",
+  "Offensive name or picture": "आपत्तिजनक नाम या तस्वीर",
+  "Offensive text": "आपत्तिजनक टेक्स्ट",
+  "Pretending to be someone else": "किसी और का रूप धारण करना",
+  Harassment: "उत्पीड़न",
+  Spam: "स्पैम",
+  "Something else": "कुछ और",
+  "Thanks. The report was sent.": "धन्यवाद। शिकायत भेज दी गई।",
+  "It is reviewed by hand. You will not get a reply.":
+    "इसकी जाँच हाथ से की जाती है। आपको जवाब नहीं मिलेगा।",
+  "Why are you reporting @{handle}?": "आप @{handle} की शिकायत क्यों कर रहे हैं?",
+  "Anything we should know (optional)": "कुछ और जो हमें पता होना चाहिए (वैकल्पिक)",
+  "The report could not be sent. Check your connection and sign-in, then try again.":
+    "शिकायत नहीं भेजी जा सकी। अपना कनेक्शन और साइन-इन जाँचें, फिर दोबारा कोशिश करें।",
+  "Send report": "शिकायत भेजें",
 };
 
 export default catalogMO;

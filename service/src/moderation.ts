@@ -42,12 +42,17 @@ export function isBlocked(text: string, extra: string[] = []): boolean {
   const flat = squash(text);
   if (!flat) return false;
   if ([...STEMS, ...extra].some((s) => flat.includes(s))) return true;
-  const set = new Set(parts(text));
+  // A whole name written with digits ("a55") is one part for this purpose, as well as its pieces.
+  const set = new Set([...parts(text), flat]);
   return WORDS.some((w) => set.has(w));
 }
 
+/** Words that make a name that also has "harbor" in it look like the service's own staff. */
+const ROLES = ["admin", "mod", "staff", "support", "official", "team", "help", "security", "dev", "service"];
+
 export function isReserved(name: string): boolean {
   const flat = squash(name);
+  if (flat.includes("harbor") && ROLES.some((r) => flat.includes(r))) return true;
   return RESERVED.includes(flat) || RESERVED.some((r) => r.length >= 5 && flat.startsWith(r) && flat.length <= r.length + 3);
 }
 
