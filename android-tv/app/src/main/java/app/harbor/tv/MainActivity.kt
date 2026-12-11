@@ -8,6 +8,11 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val model: AppModel by viewModels()
@@ -20,6 +25,7 @@ class MainActivity : ComponentActivity() {
         // Opened from the launcher's Play Next row.
         if (savedInstanceState == null) model.openLink(PlayNext.parse(intent?.data))
         watchFrames()
+        countWatching()
         setContent {
             HarborTheme {
                 BackHandler(enabled = model.stack.size > 1) { model.back() }
@@ -42,6 +48,7 @@ class MainActivity : ComponentActivity() {
                         Screen.HarborLogin -> HarborLoginScreen(model)
                         Screen.Unlock -> UnlockScreen(model)
                         is Screen.Pin -> PinScreen(model, s)
+                        Screen.TimeUp -> TimeUpScreen(model)
                         is Screen.Detail -> DetailScreen(model, s)
                         is Screen.Person -> PersonScreen(model, s)
                         is Screen.Collection -> CollectionScreen(model, s)
@@ -55,6 +62,18 @@ class MainActivity : ComponentActivity() {
                 MorphFlight()
                 CardMenuPanel(model)
                 if (model.introShowing) Intro(model.introPosters, model.introSkipped, onArrived = { model.introArrived = true }) { model.introShowing = false }
+            }
+        }
+    }
+
+    /** A kid profile's daily limit counts the time its player is in front of someone. */
+    private fun countWatching() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (true) {
+                    delay(1_000)
+                    if (model.screen is Screen.Play) model.watchedASecond()
+                }
             }
         }
     }

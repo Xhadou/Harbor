@@ -11,6 +11,8 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
@@ -26,8 +28,10 @@ sealed interface Screen {
     data object HarborLogin : Screen
     /** Getting the account's vault key: a code for another device, or the recovery key. */
     data object Unlock : Screen
-    /** `setting` = choosing a new PIN for the profile instead of unlocking it. */
-    data class Pin(val profile: TvProfile, val setting: Boolean) : Screen
+    /** `setting` = choosing a new PIN for the profile instead of unlocking it; `parent` = the parent PIN holding a kid profile is asked for. */
+    data class Pin(val profile: TvProfile, val setting: Boolean, val parent: ParentAsk? = null) : Screen
+    /** A kid profile has watched its day's limit. */
+    data object TimeUp : Screen
     data class Detail(val type: String, val id: String, val name: String, val poster: String?, val resumeVideo: String? = null) : Screen
     /** Someone from a title's cast, by TMDB id. */
     data class Person(val id: Long, val name: String, val photo: String?) : Screen
@@ -46,6 +50,12 @@ sealed interface Screen {
         /** Where to start, when it isn't the saved progress: another source of the same video keeps the place. */
         val startMs: Long? = null,
     ) : Screen
+}
+
+/** What a grown-up's PIN is being asked for. */
+sealed interface ParentAsk {
+    data class SwitchTo(val to: TvProfile) : ParentAsk
+    data object KeepWatching : ParentAsk
 }
 
 class Row(val title: String, val items: List<Meta>)
@@ -153,6 +163,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** Opens a rail place; Movies, Shows and Discover fetch their rows once. */
     fun go(p: Place) {
+        if (kid && p != Place.Home) return
         place = p
         if (p == Place.Discover) return discover()
         if (p == Place.Anime) return anime()
@@ -381,6 +392,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      */
     fun onForeground() {
         if (!startedOnce) { startedOnce = true; return }
+        // A new day gives the watching back.
+        if (screen == Screen.TimeUp && !timeUp()) active?.let { enter(it) }
         if (screen != Screen.Home || activeKey == null) return
         viewModelScope.launch {
             if (harbor.signedIn) runCatching { pullAccount() }
@@ -413,6 +426,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private suspend fun pullAccount() {
         val docs = harbor.state()
         profiles = withContext(Dispatchers.Default) { harbor.roster(docs) }
+        // The profile that is on takes the changes too (a new daily limit).
+        active = active?.let { a -> profiles.firstOrNull { it.syncId == a.syncId } ?: a }
         vault.ingest(docs)
         vaultStatus = vault.status()
         mergeSignins()
@@ -437,14 +452,71 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         stack.add(if (authKey == null) Screen.Login else Screen.Home)
     }
 
-    /** Picks a profile; one with a PIN asks for it first. */
+    /** A kid profile is on: only its own pages, with no way out of them but the parent PIN. */
+    val kid: Boolean get() = active?.kid == true
+
+    /** What the sidebar calls a place. */
+    fun nameOf(p: Place): String = if (kid && p == Place.Home) "Kids" else p.label
+
+    /** The kid profile a parent PIN keeps this TV on: the one that is on, or was last. */
+    fun heldBy(): TvProfile? {
+        val on = active ?: prefs.getString("lastProfile", null)?.let { id -> profiles.firstOrNull { it.syncId == id } }
+        return on?.takeIf { it.kid && vault.parentPin(it.syncId) != null }
+    }
+
+    /** Picks a profile. Leaving a held kid profile asks for the parent PIN; then the profile's own, if it has one. */
     fun choose(p: TvProfile) {
+        val held = heldBy()
+        if (held != null && needsParentPin(held, p, vault.parentPin(held.syncId))) push(Screen.Pin(held, false, ParentAsk.SwitchTo(p)))
+        else open(p)
+    }
+
+    private fun open(p: TvProfile) {
         if (pins.has(p.syncId)) push(Screen.Pin(p, false)) else enter(p)
+    }
+
+    fun parentPinRight(held: TvProfile, pin: String): Boolean = vault.parentPin(held.syncId) == parentPinHash(pin)
+
+    fun parentAllowed(held: TvProfile, ask: ParentAsk) {
+        back()
+        when (ask) {
+            is ParentAsk.SwitchTo -> open(ask.to)
+            ParentAsk.KeepWatching -> {
+                saveCurfew(held.syncId, curfewOf(held.syncId).copy(unlocked = true))
+                enter(active ?: held)
+            }
+        }
+    }
+
+    private fun today() = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+    private fun curfewOf(id: String) = CurfewRecord.read(prefs.getString("curfew.$id", null), today())
+    private fun saveCurfew(id: String, r: CurfewRecord) = prefs.edit().putString("curfew.$id", r.write()).apply()
+
+    fun timeUp(p: TvProfile? = active): Boolean = p != null && p.kid && curfewReached(p.curfewMinutes, curfewOf(p.syncId))
+
+    /** Each second the player is on screen counts toward a kid's day; at the limit playback closes. */
+    fun watchedASecond() {
+        val p = active?.takeIf { it.kid && it.curfewMinutes != null } ?: return
+        val r = curfewOf(p.syncId)
+        if (r.unlocked) return
+        saveCurfew(p.syncId, r.copy(seconds = r.seconds + 1))
+        if (!timeUp(p)) return
+        menu = null
+        resuming = null
+        fallbackNotice = null
+        streams = null
+        streamsFor = null
+        stack.clear()
+        stack.add(Screen.TimeUp)
     }
 
     fun enter(p: TvProfile) {
         active = p
+        prefs.edit().putString("lastProfile", p.syncId).apply()
         continueReady = false
+        kidHero = emptyList()
+        // The TV's home screen would offer the last grown-up's titles to a child.
+        if (p.kid) GlobalScope.launch { PlayNext.publish(getApplication(), emptyList()) }
         val own = vault.stremioKey(sourceOf(p))
         activeKey = own ?: authKey
         vaultLogin = own != null
@@ -463,14 +535,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         pickedGenre = emptyMap()
         search.reset()
         stack.clear()
-        stack.add(if (activeKey == null) Screen.Login else Screen.Home)
+        stack.add(if (activeKey == null) Screen.Login else if (timeUp(p)) Screen.TimeUp else Screen.Home)
         if (activeKey == null) return
         takeLink()
         // The vault from launch can be hours old: what this profile watched elsewhere since
         // is only in a fresh pull. The Stremio key is read before it, so a failed pull costs nothing.
         viewModelScope.launch {
             if (harbor.signedIn) runCatching { pullAccount() }
-            if (active == p) loadHome()
+            if (active?.syncId == p.syncId) loadHome()
         }
     }
 
@@ -678,6 +750,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val key = activeKey ?: return
         val shelf = shelfFor(active)
         privateWatching = shelf?.privateWatching == true
+        if (kid) return loadKidHome(key, shelf)
         viewModelScope.launch {
             // Parsed off the main thread: these land while the opening is still moving.
             val lib = async(Dispatchers.Default) { runCatching { Stremio.library(key) }.getOrDefault(emptyList()) }
@@ -696,6 +769,53 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 .filter { it.items.isNotEmpty() }
             becauseYouWatched(shelf)?.let { r -> if (activeKey == key) rows = listOf(r) + rows }
             saveIntroPool(movies.await() + series.await())
+        }
+    }
+
+    /** The Kids hero's titles: the Mac's own kids lists, never the grown-ups' popular ones. */
+    var kidHero by mutableStateOf<List<Meta>>(emptyList())
+        private set
+
+    /**
+     * The Mac's Kids page: TMDB's PG-and-family lists when there is a key, else Cinemeta's
+     * family and funny-cartoon films. No library, Continue Watching or recommendations rows.
+     */
+    private fun loadKidHome(key: String, shelf: Shelf?) {
+        val owner = active?.syncId
+        viewModelScope.launch {
+            val lib = async(Dispatchers.Default) { runCatching { Stremio.library(key) }.getOrDefault(emptyList()) }
+            val add = async(Dispatchers.Default) { runCatching { Stremio.addons(key) }.getOrDefault(emptyList()) }
+            val shelves = async(Dispatchers.Default) { kidPages(tmdbKey()) }
+            library = lib.await()
+            addons = add.await()
+            refreshWatched()
+            // Kept for the title page's Resume; the Kids page shows no row of it.
+            continueWatching = if (shelf?.privateWatching == true) shelf.privateContinue.take(20) else cloudContinue(shelf)
+            val (hero, found) = shelves.await()
+            if (active?.syncId != owner) return@launch
+            kidHero = hero
+            rows = found
+        }
+    }
+
+    private suspend fun kidPages(key: String?): Pair<List<Meta>, List<Row>> = coroutineScope {
+        val day = today()
+        if (key != null) {
+            val pool = KID_HERO.map { q -> async { runCatching { Tmdb.list(key, "discover/movie", "movie", q) { kidSafeTmdb(it, day) } }.getOrNull().orEmpty() } }
+                .awaitAll().flatten().distinctBy { it.id }.filter { it.background != null }
+            // Ten of them, a different ten each day.
+            val from = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR) * 10
+            val hero = if (pool.size <= 10) pool else List(10) { pool[(from + it) % pool.size] }
+            val rows = KID_ROWS.map { r -> async { Row(r.title, runCatching { Tmdb.list(key, "discover/${r.kind}", r.kind, r.query) { kidSafeTmdb(it, day) } }.getOrNull().orEmpty()) } }
+                .awaitAll()
+            hero to kidShelves(rows, hero.map { it.id }.toSet())
+        } else {
+            val year = day.take(4).toInt()
+            val (animation, family) = listOf("Animation", "Family").map { genre ->
+                async { kidCinemeta(runCatching { Stremio.catalog(Stremio.CINEMETA, "movie", Stremio.catalogPath("top", genre)) }.getOrDefault(emptyList()), year) }
+            }.awaitAll()
+            val hero = animation.filter { it.background != null }.take(5)
+            hero to kidShelves(listOf(Row("Animated Movies", animation), Row("Family Movies", family)), hero.map { it.id }.toSet())
         }
     }
 
@@ -1046,9 +1166,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 .onSuccess {
                     if ((stack.lastOrNull() as? Screen.Detail)?.id != d.id) return@onSuccess
                     meta = it; pages[d.id] = Page(it, null); refreshWatched(); refreshInLibrary()
-                    loadRatings(it)
+                    if (!kid) loadRatings(it)
                     if (key == null) return@onSuccess
-                    val more = runCatching { Tmdb.extras(key, it, macString("region")?.takeIf { r -> r.length == 2 } ?: "US") }
+                    val safeOn = if (kid) today() else null
+                    val more = runCatching { Tmdb.extras(key, it, macString("region")?.takeIf { r -> r.length == 2 } ?: "US", safeOn) }
                         .onFailure { e -> android.util.Log.w("HarborTV", "tmdb extras failed: ${e.javaClass.simpleName}") }
                         .getOrNull()
                     if (more != null && meta?.id == it.id) { extras = more; pages[d.id] = Page(it, more) }
@@ -1084,23 +1205,43 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         openDetail(d)
         val last = sourceMemory.get(trackOwner, c._id)
         if (last == null || stack.lastOrNull() != d) { loadStreams(c.type, videoId); return }
-        resuming = c._id
+        start(d, videoId) { resumePick(it, last) }
+    }
+
+    /**
+     * Play on a title's page: the list of sources, except for a kid profile, which starts the
+     * best one at once as the Mac's Kids page does.
+     */
+    fun play(type: String, videoId: String) {
+        val d = stack.lastOrNull() as? Screen.Detail
+        if (!kid || d == null) return loadStreams(type, videoId)
+        val last = sourceMemory.get(trackOwner, d.id)
+        start(d, videoId) { list -> resumePick(list, last?.takeIf { it.videoId == videoId }) ?: list.firstOrNull { it.playable } }
+    }
+
+    /** Asks for the sources and plays the one `choose` takes; with none to take, their list comes up. */
+    private fun start(d: Screen.Detail, videoId: String, choose: (List<Stream>) -> Stream?) {
+        resuming = d.id
         viewModelScope.launch {
             val device = Device.profile
+            // A kids list card carries a TMDB id; the addons serve the IMDb one.
+            val key = withContext(Dispatchers.Default) { tmdbKey() }
+            val id = if (key != null && videoId.startsWith("tmdb:")) runCatching { Tmdb.imdbId(key, videoId) }.getOrNull() ?: videoId else videoId
             val list = if (device == null) emptyList()
-                else runCatching { Stremio.streams(addons, c.type, videoId, device) }.getOrDefault(emptyList())
+                else runCatching { Stremio.streams(addons, d.type, id, device) }.getOrDefault(emptyList())
             // Left the page, or pressed Play, while it looked: nothing to start.
-            if (resuming != c._id || stack.lastOrNull() != d) return@launch
+            if (resuming != d.id || stack.lastOrNull() != d) return@launch
             resuming = null
-            failedSources.remove(videoId)
-            val pick = resumePick(list, last)
-            if (pick == null) { streamsFor = videoId; streams = list; return@launch }
-            val play = Screen.Play(pick.url!!, c.name, c.type, c._id, c.name, c.poster, videoId, pick.addon, pick.bingeGroup)
+            failedSources.remove(id)
+            val pick = choose(list)
+            if (pick == null) { streamsFor = id; streams = list; return@launch }
+            val name = meta?.name?.takeIf { it.isNotBlank() } ?: d.name
+            val play = Screen.Play(pick.url!!, name, d.type, d.id, name, d.poster, id, pick.addon, pick.bingeGroup)
             push(play)
             // The list is for the player's own Source panel and its fallback, and for Back. Set once
             // the player has the screen, so the page doesn't slide its sources in as it leaves.
             kotlinx.coroutines.delay(700)
-            if (stack.lastOrNull() == play || (stack.lastOrNull() as? Screen.Play)?.videoId == videoId) { streamsFor = videoId; streams = list }
+            if (stack.lastOrNull() == play || (stack.lastOrNull() as? Screen.Play)?.videoId == id) { streamsFor = id; streams = list }
         }
     }
 
@@ -1396,7 +1537,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private fun followNewEpisodes() = viewModelScope.launch {
         androidx.compose.runtime.snapshotFlow { continueWatching }.collectLatest { shows ->
             kotlinx.coroutines.delay(800)
-            if (continueReady) findNewEpisodes(shows)
+            if (continueReady && !kid) findNewEpisodes(shows)
         }
     }
 
@@ -1455,7 +1596,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         androidx.compose.runtime.snapshotFlow { continueWatching }.collectLatest { list ->
             kotlinx.coroutines.delay(1_500)
             if (!continueReady) return@collectLatest
-            val locked = active?.let { pins.has(it.syncId) } == true
+            val locked = kid || active?.let { pins.has(it.syncId) } == true
             PlayNext.publish(getApplication(), if (locked) emptyList() else list)
         }
     }
@@ -1498,6 +1639,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val l = pendingLink ?: return
         if (stack.firstOrNull() != Screen.Home || activeKey == null) return
         pendingLink = null
+        // A link from the TV's home screen may be any title: a kid profile opens none from outside.
+        if (kid) return
         while (stack.size > 1) stack.removeAt(stack.lastIndex)
         openDetail(Screen.Detail(l.type, l.id, l.name, null, l.videoId))
     }

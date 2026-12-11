@@ -27,8 +27,10 @@ data class TvProfile(
     val isPrimary: Boolean,
     /** The profile whose Stremio login this one uses (its syncId), if it shares one. */
     val shareWith: String? = null,
-    /** A kid profile: the Mac doesn't offer it a Stremio login of its own. */
+    /** A kid profile: held to the Kids pages (Kids.kt), and the Mac doesn't offer it a Stremio login of its own. */
     val kid: Boolean = false,
+    /** A kid profile's daily watching limit, if it has one. */
+    val curfewMinutes: Int? = null,
 ) {
     /** Avatars are bundled with the app, the same files the Mac uses. A profile still naming a
      *  removed one shows its initial, as the Mac does. */
@@ -159,32 +161,41 @@ class HarborAccount(private val prefs: SharedPreferences) {
     }
 
     fun cachedRoster(): List<TvProfile> = runCatching { parseRoster(Parser.parseToJsonElement(prefs.getString("roster", "")!!)) }.getOrDefault(emptyList())
-
-    private fun parseRoster(v: kotlinx.serialization.json.JsonElement?): List<TvProfile> {
-        val arr: JsonArray = when (v) {
-            is JsonObject -> v["profiles"]?.jsonArray
-            is JsonArray -> v
-            else -> null
-        } ?: return emptyList()
-        return arr.mapNotNull {
-            val o = it.jsonObject
-            if (o["deletedAt"]?.jsonPrimitive?.contentOrNull?.let { d -> d != "null" } == true) return@mapNotNull null
-            TvProfile(
-                syncId = o["syncId"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null,
-                name = o["name"]?.jsonPrimitive?.contentOrNull ?: "Profile",
-                avatar = o["avatar"]?.jsonPrimitive?.contentOrNull?.takeIf { a -> a != "null" },
-                color = o["color"]?.jsonPrimitive?.contentOrNull ?: "#888888",
-                isPrimary = o["isPrimary"]?.jsonPrimitive?.contentOrNull == "true",
-                shareWith = o["shareStremioWith"]?.jsonPrimitive?.contentOrNull?.takeIf { s -> s != "null" && s.isNotBlank() },
-                kid = o["kid"] is JsonObject,
-            )
-        }
-    }
-
-    private fun encodeRoster(list: List<TvProfile>): String = buildJsonArray {
-        list.forEach { p -> add(buildJsonObject { put("syncId", p.syncId); put("name", p.name); p.avatar?.let { put("avatar", it) }; put("color", p.color); put("isPrimary", p.isPrimary); p.shareWith?.let { put("shareStremioWith", it) }; if (p.kid) put("kid", buildJsonObject {}) }) }
-    }.toString()
 }
+
+/** The household's profiles from a `profiles` document (or the copy kept of one). */
+internal fun parseRoster(v: kotlinx.serialization.json.JsonElement?): List<TvProfile> {
+    val arr: JsonArray = when (v) {
+        is JsonObject -> v["profiles"]?.jsonArray
+        is JsonArray -> v
+        else -> null
+    } ?: return emptyList()
+    return arr.mapNotNull {
+        val o = it.jsonObject
+        if (o["deletedAt"]?.jsonPrimitive?.contentOrNull?.let { d -> d != "null" } == true) return@mapNotNull null
+        val kid = o["kid"] as? JsonObject
+        TvProfile(
+            syncId = o["syncId"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null,
+            name = o["name"]?.jsonPrimitive?.contentOrNull ?: "Profile",
+            avatar = o["avatar"]?.jsonPrimitive?.contentOrNull?.takeIf { a -> a != "null" },
+            color = o["color"]?.jsonPrimitive?.contentOrNull ?: "#888888",
+            isPrimary = o["isPrimary"]?.jsonPrimitive?.contentOrNull == "true",
+            shareWith = o["shareStremioWith"]?.jsonPrimitive?.contentOrNull?.takeIf { s -> s != "null" && s.isNotBlank() },
+            kid = kid != null,
+            curfewMinutes = kid?.get("curfewMinutes")?.jsonPrimitive?.contentOrNull?.toIntOrNull(),
+        )
+    }
+}
+
+internal fun encodeRoster(list: List<TvProfile>): String = buildJsonArray {
+    list.forEach { p ->
+        add(buildJsonObject {
+            put("syncId", p.syncId); put("name", p.name); p.avatar?.let { put("avatar", it) }; put("color", p.color); put("isPrimary", p.isPrimary)
+            p.shareWith?.let { put("shareStremioWith", it) }
+            if (p.kid) put("kid", buildJsonObject { p.curfewMinutes?.let { put("curfewMinutes", it) } })
+        })
+    }
+}.toString()
 
 /** A profile PIN lives on this TV only: the server never carries one (see profile-sync/types.ts). */
 class PinStore(private val prefs: SharedPreferences) {
