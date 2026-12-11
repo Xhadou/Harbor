@@ -1254,7 +1254,7 @@ mod tests {
             "tray_popup_publish",
             "tray_set_prefs",
             "harbor_scan_folder",
-            "games_launch_custom",
+            "install_features",
             "unknown",
         ] {
             assert!(!app_command_allowed(LABEL, LABEL, command));
@@ -1283,7 +1283,7 @@ mod tests {
                 "tray_popup_publish",
                 "tray_set_prefs",
                 "harbor_scan_folder",
-                "games_launch_custom",
+                "install_features",
                 "unknown",
             ] {
                 assert!(app_command_allowed(label, label, command));
