@@ -517,7 +517,7 @@ export function PlayPicker({
       (!addonQuorum.queriedAddonIds.length && !!previousPlayback.addonId));
 
   const kidProfile = useActiveKid();
-  const p2pAutoConsent = settings.p2pAutoConsent || !!kidProfile;
+  const p2pAutoConsent = settings.p2pAutoConsent;
   const autoCandidates = useAutoCandidates({
     filteredPicker,
     previousPlayback,

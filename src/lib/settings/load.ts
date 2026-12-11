@@ -483,6 +483,8 @@ function parseStoredSettingsRaw(raw: string | null): {
     const settings: Settings = {
       ...DEFAULT,
       ...parsed,
+      // Off for a fresh install only: settings saved without the choice keep torrents on.
+      torrentsDisabled: parsed.torrentsDisabled ?? false,
       anilistSyncIndicator:
         typeof parsed.anilistSyncIndicator === "boolean"
           ? parsed.anilistSyncIndicator
