@@ -116,7 +116,9 @@ function ReportModal({ handle, onClose }: { handle: string; onClose: () => void 
             </div>
             {phase === "failed" && (
               <p className="px-5 pt-2 text-[12.5px] text-danger">
-                {t("The report could not be sent. Check your connection and sign-in, then try again.")}
+                {t(
+                  "The report could not be sent. Check your connection and sign-in, then try again.",
+                )}
               </p>
             )}
             <div className="flex justify-end gap-2 px-5 py-5">
