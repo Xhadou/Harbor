@@ -12,10 +12,9 @@ export type PlayOnPayload = {
   resume?: boolean;
   fromInstance?: string;
   fromName?: string;
-  theme?: string | null;
 };
 
-export type PlayOnAction = "playMeta" | "queueMeta" | "setTheme";
+export type PlayOnAction = "playMeta" | "queueMeta";
 
 export type PlayOnResult = { ok: true } | { ok: false; reason: string };
 
@@ -23,12 +22,9 @@ export type PlayOnConfigValue = boolean | string | string[];
 
 export type PlayOnConfigDoc = Record<string, PlayOnConfigValue>;
 
-export type PlayOnConfigTheme = { id: string; name: string; tokens: Record<string, string> | null };
-
 export type PlayOnConfig = {
   settings: PlayOnConfigDoc;
   playerlayout: PlayOnConfigDoc;
-  theme: PlayOnConfigTheme | null;
 };
 
 export type PlayOnConfigResult =
@@ -170,7 +166,6 @@ export function sendConfigToInstance(
       if (self?.name) command.fromName = self.name;
       if (Object.keys(config.settings).length > 0) command.settings = config.settings;
       if (Object.keys(config.playerlayout).length > 0) command.playerlayout = config.playerlayout;
-      if (config.theme) command.theme = config.theme;
       const frame: Record<string, unknown> = { t: "cmd", id, command };
       if (token) frame.token = token;
       return frame;
@@ -184,7 +179,6 @@ export function sendConfigToInstance(
 }
 
 function configEmpty(config: PlayOnConfig): boolean {
-  if (config.theme) return false;
   if (Object.keys(config.settings).length > 0) return false;
   return Object.keys(config.playerlayout).length === 0;
 }
@@ -224,7 +218,6 @@ async function flushConfig(): Promise<PlayOnConfigReport[]> {
       platform: peer.platform,
       version: peer.version,
       commandable: true,
-      theme: null,
       isSelf: false,
     };
     const result = await sendConfigToInstance(target, config, self);

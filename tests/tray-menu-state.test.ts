@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 // @ts-expect-error Node test types are intentionally outside the browser-only tsconfig.
 import test from "node:test";
 import { JSDOM } from "jsdom";
-import { DEFAULT_THEME } from "../src/lib/theme.ts";
+import { DEFAULT_TOKENS } from "../src/lib/theme.ts";
 
 const colorStyle = new JSDOM().window.document.createElement("span").style;
 const supportsColor = (value: string) => {
@@ -12,69 +12,36 @@ const supportsColor = (value: string) => {
   return colorStyle.color !== "";
 };
 
-test("tray catalog includes available featured and parked themes without duplicate ids", async () => {
-  const { getTrayThemes } = await import("../src/lib/theme.ts");
-  assert.equal(typeof getTrayThemes, "function");
-  const themes = getTrayThemes();
-  assert.equal(themes.find((theme) => theme.id === "minui-dark")?.name, "MinUI Dark");
-  assert.equal(themes.find((theme) => theme.id === "kawaii")?.name, "Kawaii");
-  assert.equal(themes.find((theme) => theme.id === "feishin")?.name, "Feishin");
-  assert.equal(new Set(themes.map((theme) => theme.id)).size, themes.length);
-});
-
-test("tray colors prefer valid computed overrides and fall back to the active palette", async () => {
+test("tray colors prefer valid computed overrides and fall back to the default palette", async () => {
   const { resolveTrayTokens } = await import("../src/lib/tray-menu-state.ts");
   const tokens = resolveTrayTokens(
-    { ...DEFAULT_THEME, preset: "nord" },
     { "--color-ink": "rgb(240, 241, 242)", "--color-accent": "invalid" },
     supportsColor,
   );
   assert.equal(tokens["--color-ink"], "rgb(240, 241, 242)");
-  assert.equal(tokens["--color-accent"], "#88c0d0");
-  assert.equal(tokens["--color-canvas"], "#2e3440");
+  assert.equal(tokens["--color-accent"], DEFAULT_TOKENS["--color-accent"]);
+  assert.equal(tokens["--color-canvas"], DEFAULT_TOKENS["--color-canvas"]);
 });
 
-test("tray colors preserve the user's palette and reject unresolved or inherited colors", async () => {
+test("tray colors reject unresolved, inherited and external colors", async () => {
   const { resolveTrayTokens } = await import("../src/lib/tray-menu-state.ts");
   const tokens = resolveTrayTokens(
     {
-      ...DEFAULT_THEME,
-      preset: "custom",
-      customColors: {
-        canvas: "#fafafa",
-        surface: "#ffffff",
-        elevated: "#eeeeee",
-        raised: "#dddddd",
-        ink: "#111111",
-        inkMuted: "#333333",
-        inkSubtle: "#555555",
-        edge: "#777777",
-        accent: "#123456",
-        danger: "#990000",
-      },
+      "--color-accent": "var(--missing)",
+      "--color-ink": "currentColor",
+      "--color-surface": "inherit",
+      "--color-canvas": "url(https://example.com)",
     },
-    { "--color-accent": "var(--missing)", "--color-ink": "currentColor" },
     supportsColor,
   );
-  assert.equal(tokens["--color-canvas"], "#fafafa");
-  assert.equal(tokens["--color-accent"], "#123456");
-  assert.equal(tokens["--color-ink"], "#111111");
-  assert.equal(tokens["--color-edge-soft"], "#77777740");
-});
-
-test("invalid custom colors use Harbor's real defaults rather than an empty popup palette", async () => {
-  const { resolveTrayTokens } = await import("../src/lib/tray-menu-state.ts");
-  const tokens = resolveTrayTokens(
-    { ...DEFAULT_THEME, preset: "custom", customColors: null },
-    { "--color-surface": "inherit", "--color-canvas": "url(https://example.com)" },
-    supportsColor,
-  );
+  assert.equal(tokens["--color-accent"], DEFAULT_TOKENS["--color-accent"]);
+  assert.equal(tokens["--color-ink"], DEFAULT_TOKENS["--color-ink"]);
   assert.equal(tokens["--color-canvas"], "oklch(0.18 0.004 260)");
   assert.equal(tokens["--color-surface"], "oklch(0.22 0.004 260)");
   assert.equal(Object.keys(tokens).length, 12);
 });
 
-test("long translated labels and user theme names expand menus within native width limits", async () => {
+test("long translated labels and the theme entry expand menus within native width limits", async () => {
   const { trayMenuWidths } = await import("../src/lib/tray-menu-state.ts");
   const labels = {
     show: "Show Harbor",
@@ -138,10 +105,8 @@ test("tray row highlight stays visible when a theme's elevated tone matches the 
   );
 });
 
-test("main tray bridge publishes theme and CSS changes, syncs custom themes, and disposes observers", async (context) => {
+test("main tray bridge publishes the fixed palette and CSS changes, and disposes observers", async (context) => {
   const { startTrayMenuBridge } = await import("../src/lib/tray-menu-bridge.ts");
-  const { saveCustomTheme, removeCustomTheme } = await import("../src/lib/custom-themes.ts");
-  const { resolveTokens } = await import("../src/lib/theme.ts");
   const dom = new JSDOM("<!doctype html><html dir='ltr'><head></head><body></body></html>", {
     url: "https://harbor.test",
   });
@@ -186,10 +151,7 @@ test("main tray bridge publishes theme and CSS changes, syncs custom themes, and
   console.warn = (message, ...args) => {
     if (!String(message).includes("tray color canvas unavailable")) originalWarn(message, ...args);
   };
-  let settings = {
-    theme: { ...DEFAULT_THEME, preset: "nord" },
-  } as import("../src/lib/settings/types.ts").Settings;
-  const bridge = startTrayMenuBridge(() => settings);
+  const bridge = startTrayMenuBridge();
   const settle = async () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     for (const [id, callback] of frames) {
@@ -201,7 +163,7 @@ test("main tray bridge publishes theme and CSS changes, syncs custom themes, and
   try {
     assert.ok(bridge);
     await settle();
-    assert.equal(snapshots.at(-1)?.themeId, "nord");
+    assert.equal(snapshots.at(-1)?.themeId, "cool-grey");
     assert.equal(snapshots.at(-1)?.labels.closeToTray, "Close to Tray");
     assert.equal(snapshots.at(-1)?.labels.alwaysOnTop, "Always on Top");
     assert.equal(snapshots.at(-1)?.labels.pauseMinimized, "Pause When Minimized");
@@ -240,30 +202,13 @@ test("main tray bridge publishes theme and CSS changes, syncs custom themes, and
       },
     );
 
-    settings = {
-      ...settings,
-      theme: { ...settings.theme, preset: "minui-dark" as typeof settings.theme.preset },
-    };
     dom.window.document.documentElement.style.setProperty("--color-accent", "#098765");
     dom.window.document.documentElement.dir = "rtl";
     bridge?.refresh();
     await settle();
-    assert.equal(snapshots.at(-1)?.themeId, "minui-dark");
+    assert.equal(snapshots.at(-1)?.themeId, "cool-grey");
     assert.equal(snapshots.at(-1)?.tokens["--color-accent"], "#098765");
     assert.equal(snapshots.at(-1)?.direction, "rtl");
-
-    saveCustomTheme({
-      id: "user:tray-test",
-      name: "Tray test",
-      blurb: "",
-      swatch: ["#000000", "#111111", "#ffffff"],
-      tokens: resolveTokens(DEFAULT_THEME),
-    });
-    await settle();
-    assert.equal(
-      snapshots.at(-1)?.themes.find((theme) => theme.id === "user:tray-test")?.name,
-      "Tray test",
-    );
 
     const style = dom.window.document.createElement("style");
     style.id = "harbor-custom-css";
@@ -274,22 +219,12 @@ test("main tray bridge publishes theme and CSS changes, syncs custom themes, and
     assert.equal(snapshots.at(-1)?.tokens["--color-accent"], "#224466");
 
     Object.defineProperty(dom.window.document, "hidden", { configurable: true, value: true });
-    settings = { ...settings, theme: { ...settings.theme, preset: "user:deleted" } };
     bridge?.refresh();
     await new Promise((resolve) => setTimeout(resolve, 0));
-    assert.equal(snapshots.at(-1)?.themeId, "cool-grey");
     assert.equal(
       frames.size,
       0,
       "hidden main windows must not depend on suspended animation frames",
-    );
-
-    settings = { ...settings, theme: { ...settings.theme, preset: "custom", customColors: null } };
-    bridge?.refresh();
-    await settle();
-    assert.equal(
-      snapshots.at(-1)?.themes.some((theme) => theme.id === "custom"),
-      true,
     );
 
     bridge?.dispose();
@@ -300,7 +235,6 @@ test("main tray bridge publishes theme and CSS changes, syncs custom themes, and
     assert.equal(snapshots.length, count);
   } finally {
     bridge?.dispose();
-    removeCustomTheme("user:tray-test");
     console.warn = originalWarn;
     for (const [key, descriptor] of previous) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor);

@@ -7,39 +7,17 @@ import { usePlaylists } from "@/lib/iptv/playlists-store";
 import { SportsAccessGate } from "@/views/sports/access-gate";
 import { SportsEventSkeleton } from "@/views/sports/sports-skeletons";
 import { SportsReminderLoop } from "@/components/sports-reminder-loop";
-import {
-  Component,
-  memo,
-  Suspense,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ErrorInfo,
-  type ReactNode,
-} from "react";
+import { memo, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { lazyView as lazy } from "@/lib/lazy-view";
 import { startIdleAway } from "@/lib/social/idle-away";
 import { requestAppBack } from "@/lib/app-back";
-import { FloatingBack } from "@/chrome/floating-back";
 import { ensureStaticHeroArt } from "@/lib/providers/anime-hero-art-static";
 import { ensureCuratedLogos } from "@/lib/curated-logos";
 import { ensureAwardMaster } from "@/lib/anime-awards-source";
-import { WindowControls } from "@/chrome/window-controls";
 import { HybridTitleBar } from "@/chrome/hybrid-title-bar";
 import { WindowResizeEdges } from "@/chrome/window-resize-edges";
-import { MinUIDock } from "@/chrome/minui-dock";
 import { Sidebar } from "@/chrome/sidebar";
-import { DraculaSidebar } from "@/chrome/dracula-sidebar";
-import { NordSidebar } from "@/chrome/nord-sidebar";
-import { ForestSidebar } from "@/chrome/forest-sidebar";
-import { RoyalTopbar } from "@/chrome/royal-topbar";
-import { SideRail } from "@/chrome/siderail";
-import { StremioRail } from "@/chrome/stremio-rail";
-import { TopDock } from "@/chrome/topdock";
-import { CinematicOverlay } from "@/chrome/cinematic-overlay";
-import { Topbar, TogetherButton } from "@/chrome/topbar";
+import { Topbar } from "@/chrome/topbar";
 import { TabHotkeys } from "@/chrome/tab-hotkeys";
 import { startMaintenance, subscribeMemoryPressure } from "@/lib/maintenance";
 import { MiddleClickScroll } from "@/lib/use-middle-click-scroll";
@@ -56,16 +34,13 @@ import {
 import { synchronizeMediaServer } from "@/lib/media-server/sync";
 import { setNativeMemoryActive } from "@/lib/native-memory";
 import { useOverlayPinned } from "@/lib/overlay-pin";
-import { isMacDesktop, isMobileWeb, isRemoteRoute, osClass } from "@/lib/platform";
-import { macLayout } from "@/lib/mac-chrome";
+import { isMacDesktop, isMobileWeb, isRemoteRoute } from "@/lib/platform";
 import { NativeMenuBridge } from "@/chrome/mac/native-menu-bridge";
 import { WindowClosedBridge } from "@/chrome/mac/window-closed-bridge";
 import { NativeSidebarBridge } from "@/chrome/mac/native-sidebar-bridge";
 import { NativeToolbarBridge } from "@/chrome/mac/native-toolbar-bridge";
 import { sidebarVisible } from "@/chrome/mac/sidebar-items";
 import { makeSafeTauriUnlisten } from "@/lib/tauri-unlisten";
-import { activeLayout } from "@/lib/theme";
-import { useThemePreview } from "@/lib/theme-preview";
 import { DevErrorTrigger } from "@/components/dev-error-trigger";
 import { ErrorView } from "@/components/error-view";
 import { HarborErrorBoundary } from "@/components/error-boundary";
@@ -81,6 +56,7 @@ import { InstallerViewportRoot } from "@/components/installer-viewport";
 import { UpdateRoot } from "@/components/update/update-root";
 import { VoyageRoot } from "@/components/voyage/voyage-root";
 import { CustomCodeMount } from "@/components/custom-code-mount";
+import { AccountMenuFloating } from "@/chrome/account-menu/account-menu-floating";
 import { MemoryHud } from "@/components/memory-hud";
 import { Profiled } from "@/components/profiled";
 import { OfflineBanner } from "@/chrome/offline-banner";
@@ -160,7 +136,6 @@ import { openNotificationCenter } from "@/lib/social/notification-open";
 import { anchorFromElement, openAccountMenu } from "@/lib/social/account-menu-open";
 import { getUnreadCount, subscribeUnread } from "@/lib/social/unread-bridge";
 import { fetchMe } from "@/lib/account/identity";
-import { ThemeChromeBridge } from "@/components/theme-chrome-bridge";
 import type { MetaType } from "@/lib/cinemeta";
 import { profileMediaMeta } from "@/lib/social/profile-media-meta";
 import { useDiscordPresence } from "@/lib/discord/use-discord-presence";
@@ -172,13 +147,13 @@ import { Home } from "@/views/home";
 // Shell re-renders on its own state (idle-evict timers, memory pressure, immersive).
 // Memoizing the view stops that from cascading into a full re-render of the home feed, which the
 // profiler measured rendering ~18 times a second while the user was on other tabs.
-// The seasonal festival wraps Home; an edition without the extra themes mounts Home itself.
-const HomeRoot: typeof SpooktoberHome = HAS_THEMES ? SpooktoberHome : Home;
+// The seasonal festival wraps Home; an edition without the seasonal pages mounts Home itself.
+const HomeRoot: typeof SpooktoberHome = HAS_SEASONAL ? SpooktoberHome : Home;
 const MemoSpooktoberHome = memo(HomeRoot);
 
 const MangaFavorites = HAS_MANGA ? MangaFavoritesProvider : NoMangaFavorites;
 import { useInstallFeatures, useInstallFeaturesReady } from "@/lib/features/install";
-import { HAS_EBOOK, HAS_MANGA, HAS_MUSIC, HAS_THEMES } from "@/lib/features/edition";
+import { HAS_EBOOK, HAS_MANGA, HAS_MUSIC, HAS_SEASONAL } from "@/lib/features/edition";
 import { ParentalProvider } from "@/lib/parental";
 import { TraktProvider } from "@/lib/trakt/provider";
 import { AnilistProvider } from "@/lib/anilist/provider";
@@ -196,7 +171,6 @@ import { enterBigPicture, useBigPicture } from "@/lib/big-picture";
 import { moveMainToMonitor } from "@/lib/monitors";
 import { BpErrorBoundary } from "@/views/big-picture/bp-error-boundary";
 import { shouldAutoStartBigPicture, shouldOfferBigPicture } from "@/views/big-picture/bp-logic";
-import { BigPictureEntryButton } from "@/views/big-picture/bp-entry-button";
 import { releaseBigPictureFullscreen } from "@/views/big-picture/use-bp-fullscreen";
 import { getNavFocusTarget } from "@/lib/keyboard-navigation/geometry";
 import { SFX } from "@/lib/sfx";
@@ -224,27 +198,6 @@ const MusicSurprisePrompt = lazy(() =>
 const MusicVideoMini = lazy(() =>
   importMusicVideoMini().then((m) => ({ default: m.MusicVideoMini })),
 );
-
-class ThemeErrorBoundary extends Component<
-  { fallback: ReactNode; children: ReactNode; onError?: () => void },
-  { error: boolean }
-> {
-  state = { error: false };
-  static getDerivedStateFromError() {
-    return { error: true };
-  }
-  componentDidCatch(err: unknown, info: ErrorInfo) {
-    console.error(
-      "[Harbor] Theme render failed, falling back to default chrome",
-      err,
-      info.componentStack,
-    );
-    this.props.onError?.();
-  }
-  render() {
-    return this.state.error ? this.props.fallback : this.props.children;
-  }
-}
 
 const importAnime = () => import("@/views/anime");
 const importCalendar = () => import("@/views/calendar");
@@ -360,8 +313,6 @@ const OnboardingModal = lazy(() =>
 const BigPictureShell = lazy(() =>
   import("@/views/big-picture/bp-shell").then((m) => ({ default: m.BigPictureShell })),
 );
-const importMidnightShell = () => import("@/themes/midnight/MidnightShell");
-let MidnightShellLazy = lazy(importMidnightShell);
 
 function useViewPreloader(tmdbKey: string) {
   const keyRef = useRef(tmdbKey);
@@ -987,7 +938,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
   const { activeProfile } = useProfiles();
   const activeProfileForMusic = activeProfile?.id ?? null;
   const kid = activeProfile?.kid ?? null;
-  const preview = useThemePreview();
   useEffect(() => {
     void ensureCuratedLogos();
     const id = window.setTimeout(() => {
@@ -1004,17 +954,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
       false,
     );
   }, [settings.streamCacheDir, settings.streamCacheRetentionHours, settings.streamCacheMaxGb]);
-  const baseLayout = useMemo(
-    () => (preview ? preview.layout : activeLayout(settings.theme)),
-    [preview, settings.theme],
-  );
-  const layout = macLayout(kid ? "sidebar" : baseLayout, osClass());
-  const themeHasTopbar =
-    layout === "sidebar" ||
-    layout === "dracula" ||
-    layout === "nord" ||
-    layout === "forest" ||
-    layout === "stremio";
   useViewPreloader(settings.tmdbKey);
 
   useEffect(() => {
@@ -1747,82 +1686,8 @@ function Shell({ onReady }: { onReady?: () => void }) {
       className="relative flex h-full"
     >
       <div data-harbor-native-backdrop className="relative flex h-full min-w-0 flex-1">
-        {!settingsTop &&
-          !playerActive &&
-          !standaloneLive &&
-          !pickerTop &&
-          layout === "sidebar" &&
-          !isMacDesktop() && <Sidebar />}
-        {!settingsTop && !playerActive && !standaloneLive && !pickerTop && layout === "dracula" && (
-          <DraculaSidebar />
-        )}
-        {!settingsTop && !playerActive && !standaloneLive && !pickerTop && layout === "nord" && (
-          <NordSidebar />
-        )}
-        {!settingsTop && !playerActive && !standaloneLive && !pickerTop && layout === "forest" && (
-          <ForestSidebar />
-        )}
-        {!settingsTop && !playerActive && !standaloneLive && !pickerTop && layout === "stremio" && (
-          <StremioRail />
-        )}
-        {!settingsTop && !playerActive && !pickerTop && layout === "midnight" && !immersive && (
-          <ThemeErrorBoundary
-            key={settings.theme.preset}
-            fallback={<TopDock />}
-            onError={() => {
-              MidnightShellLazy = lazy(importMidnightShell);
-            }}
-          >
-            <Suspense fallback={null}>
-              <MidnightShellLazy />
-            </Suspense>
-          </ThemeErrorBoundary>
-        )}
-        {!settingsTop && !playerActive && !pickerTop && layout === "topdock" && !immersive && (
-          <TopDock />
-        )}
-        {!settingsTop && !playerActive && !pickerTop && layout === "cinematic" && !immersive && (
-          <CinematicOverlay />
-        )}
-        {!settingsTop && !playerActive && !pickerTop && layout === "royal" && !immersive && (
-          <RoyalTopbar />
-        )}
-        {!settingsTop && !playerActive && !pickerTop && layout === "rail" && !immersive && (
-          <SideRail />
-        )}
-        {!playerActive && !pickerTop && layout === "minui" && !immersive && <MinUIDock />}
-        {!playerActive &&
-          !pickerTop &&
-          (layout === "topdock" || layout === "midnight") &&
-          !immersive && (
-            <div className="contents">
-              <FloatingBack offsetTop={92} />
-            </div>
-          )}
-        {!playerActive && !pickerTop && layout === "cinematic" && !immersive && (
-          <div className="contents">
-            <FloatingBack offsetTop={92} />
-          </div>
-        )}
-        {!playerActive && !pickerTop && layout === "royal" && !immersive && (
-          <div className="contents">
-            <FloatingBack offsetTop={92} />
-          </div>
-        )}
-        {!playerActive && !pickerTop && layout === "rail" && !immersive && (
-          <div className="contents">
-            <FloatingBack offsetLeft={settings.sidebarCollapsed ? 88 : 220} offsetTop={28} />
-          </div>
-        )}
-        {!playerActive && !pickerTop && layout === "custom" && !immersive && (
-          <div className="contents">
-            <FloatingBack offsetLeft={20} offsetTop={20} />
-          </div>
-        )}
-        {!playerActive && !pickerTop && layout === "custom" && !immersive && (
-          <div className="fixed end-3 top-3 z-[120]">
-            <WindowControls />
-          </div>
+        {!settingsTop && !playerActive && !standaloneLive && !pickerTop && !isMacDesktop() && (
+          <Sidebar />
         )}
         {HAS_MUSIC && musicEnabled && (
           <Suspense fallback={null}>
@@ -1954,12 +1819,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
               <Suspense fallback={null}>
                 <MusicView
                   active={musicTop}
-                  shellBackAvailable={
-                    canGoBack &&
-                    !chromeHidden &&
-                    !immersive &&
-                    (themeHasTopbar || layout === "minui")
-                  }
+                  shellBackAvailable={canGoBack && !chromeHidden && !immersive}
                 />
               </Suspense>
             </div>
@@ -2180,12 +2040,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
               <Suspense
                 fallback={
                   <SportsEventSkeleton
-                    shellBackAvailable={
-                      canGoBack &&
-                      !chromeHidden &&
-                      !immersive &&
-                      (themeHasTopbar || layout === "minui")
-                    }
+                    shellBackAvailable={canGoBack && !chromeHidden && !immersive}
                   />
                 }
               >
@@ -2194,12 +2049,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
                     key={`match-${matchDetailGame.source ?? "espn"}-${matchDetailGame.league}-${matchDetailGame.id}-${matchDetailEventGames ? "event" : "match"}`}
                     game={matchDetailGame}
                     eventGames={matchDetailEventGames}
-                    shellBackAvailable={
-                      canGoBack &&
-                      !chromeHidden &&
-                      !immersive &&
-                      (themeHasTopbar || layout === "minui")
-                    }
+                    shellBackAvailable={canGoBack && !chromeHidden && !immersive}
                   />
                 </SportsAccessGate>
               </Suspense>
@@ -2274,11 +2124,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
               </Suspense>
             </div>
           )}
-          {pickerTop && !themeHasTopbar && (
-            <div className="fixed end-3 top-3 z-[120]">
-              <WindowControls />
-            </div>
-          )}
           {!immersive && !settingsTop && (
             <div
               aria-hidden
@@ -2286,26 +2131,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
               className="pointer-events-none absolute inset-x-0 top-0 z-30 h-24 bg-gradient-to-b from-canvas/85 via-canvas/40 to-transparent"
             />
           )}
-          {!immersive &&
-            (themeHasTopbar || (settingsTop && layout !== "minui" && layout !== "custom")) && (
-              <Topbar />
-            )}
-          {!immersive && !playerActive && !pickerTop && layout === "custom" && (
-            <div aria-hidden className="harbor-chrome-proxy fixed end-3 top-3 z-[40]">
-              <TogetherButton />
-            </div>
-          )}
-          {!immersive && !playerActive && !pickerTop && !bigPicture && layout === "custom" && (
-            <div className="harbor-bp-proxy">
-              <BigPictureEntryButton hidden={chromeHidden} />
-            </div>
-          )}
-          {!immersive && layout === "rail" && !settingsTop && (
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-0 z-10 h-20 bg-gradient-to-b from-canvas/90 via-canvas/40 to-transparent"
-            />
-          )}
+          {!immersive && <Topbar />}
         </div>
       </div>
       {shownPlayer && (
@@ -2329,7 +2155,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
         </BpErrorBoundary>
       )}
       <CustomCodeMount />
-      <ThemeChromeBridge />
+      <AccountMenuFloating />
       <WebhookLoopMount />
       <SportsReminderLoop />
       <MemoryHud />

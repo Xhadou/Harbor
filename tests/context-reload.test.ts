@@ -95,11 +95,6 @@ test("root Refresh and the original File menu reload the same window without nav
       useProfiles: () => ({ activeProfile: { id: "fixture" } }),
       useActiveKid: empty,
     },
-    "@/lib/theme": { activeLayout: () => "sidebar", getThemeById: empty },
-    "@/lib/theme-preview": {
-      usePreviewNavCustomization: (value: unknown) => value,
-      useThemePreview: empty,
-    },
     "@/lib/social/open-my-profile": { openMyProfile: empty },
     "@/lib/social/open-profile": { canOpenProfile: () => true },
     "@/lib/theme-auth": { currentAuthor: empty, subscribeAuthor: () => empty },
@@ -227,11 +222,6 @@ test("person and eBook page sharing follows the captured page and preserves navi
     "@/lib/profiles": {
       useProfiles: () => ({ activeProfile: { id: "fixture" } }),
       useActiveKid: empty,
-    },
-    "@/lib/theme": { activeLayout: () => "sidebar", getThemeById: empty },
-    "@/lib/theme-preview": {
-      usePreviewNavCustomization: (value: unknown) => value,
-      useThemePreview: empty,
     },
     "@/lib/social/open-my-profile": { openMyProfile: empty },
     "@/lib/social/open-profile": { canOpenProfile: () => true },

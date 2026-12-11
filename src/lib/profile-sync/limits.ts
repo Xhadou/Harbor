@@ -5,7 +5,6 @@ const DEFAULT_LIMIT = 96 * KB;
 
 const SECTION_LIMIT: Partial<Record<SectionKey, number>> = {
   settings: 32 * KB,
-  theme: 8 * KB,
   playerlayout: 16 * KB,
 };
 

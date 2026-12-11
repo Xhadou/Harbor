@@ -50,7 +50,6 @@ test("floating bottom surfaces clear the dock", () => {
     "src/components/episode-jumper.tsx",
     "src/components/update/update-surface.tsx",
     "src/components/music/music-source-picker.tsx",
-    "src/chrome/minui-dock.tsx",
   ];
   for (const file of files)
     assert.ok(read(file).includes(DOCK), file + " floats at the bottom without clearing the dock");

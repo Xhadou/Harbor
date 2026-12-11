@@ -1,18 +1,9 @@
 import { useEffect } from "react";
-import {
-  parseProfileTheme,
-  profileThemeScope,
-  stripProfileTheme,
-  type ProfileTheme,
-  type ProfileThemeScope,
-} from "@/lib/profile-theme";
 import type { ProfileSummary } from "../profile-types";
 import { CANVAS_DEFAULT, validColor, validFont, validImage } from "./customization-types";
 
 export type ResolvedCustom = {
   allowed: boolean;
-  theme: ProfileTheme;
-  themeScope: ProfileThemeScope;
   font: string;
   fontHref: string;
   background: string;
@@ -24,6 +15,15 @@ export type ResolvedCustom = {
   hideTopBanner: boolean;
   hideCardTitles: boolean;
 };
+
+// Profiles saved while profile themes existed carry the old marker comment in their custom
+// CSS. It styles nothing now, so it is dropped instead of showing up in the owner's editor.
+const LEGACY_THEME_MARKER = /\/\*\s*harbor-profile-theme:[^*]*\*\//g;
+
+export function stripLegacyThemeMarker(css?: string | null): string {
+  if (!css) return "";
+  return css.replace(LEGACY_THEME_MARKER, "").trimStart();
+}
 
 const SCRIM = "color-mix(in oklab, var(--color-canvas) 62%, transparent)";
 
@@ -42,17 +42,11 @@ export function resolveCustomization(s: ProfileSummary): ResolvedCustom {
   } else if (bgColor) {
     background = bgColor;
   }
-  // A profile theme is colour-only, so it stays visible even when the owner keeps the rest
-  // of their customization private; the marker itself carries no user CSS.
-  const theme = parseProfileTheme(s.customCss);
-  const themeScope = profileThemeScope(theme);
   const html = s.customHtml || "";
-  const css = stripProfileTheme(s.customCss);
+  const css = stripLegacyThemeMarker(s.customCss);
   const hasCanvas = allowed && (html.trim().length > 0 || css.trim().length > 0);
   return {
     allowed,
-    theme,
-    themeScope,
     font,
     fontHref,
     background,
