@@ -108,6 +108,8 @@ export function SimklProvider({ children }: { children: ReactNode }) {
           setConnectState({ kind: "success", session: final });
         } else if (result.kind === "expired") {
           setConnectState({ kind: "expired" });
+        } else {
+          setConnectState({ kind: "error", message: result.message });
         }
       });
     } catch (e) {

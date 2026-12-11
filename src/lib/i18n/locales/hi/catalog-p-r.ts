@@ -105,7 +105,7 @@ const catalogPR: Record<string, string> = {
   "Paste the manifest URL the configure page gave you": "कॉन्फ़िगर पेज से मिला मैनिफ़ेस्ट URL पेस्ट करें",
   "Paste the manifest URL, or click Install on the addon's configuration page above.":
     "मैनिफ़ेस्ट URL पेस्ट करें या ऊपर ऐडऑन के कॉन्फ़िगरेशन पेज पर Install पर क्लिक करें।",
-  "Paste the text from AniList": "AniList से टेक्स्ट पेस्ट करें",
+  "Paste the address or token from AniList": "AniList से पता या टोकन चिपकाएँ",
   "Paste this code into Harbor to open the collection.": "कलेक्शन खोलने के लिए यह कोड Harbor में पेस्ट करें।",
   "Paste your API token first.": "पहले अपना API टोकन पेस्ट करें।",
   "Paste your OpenSubtitles API key": "अपनी OpenSubtitles API की पेस्ट करें",

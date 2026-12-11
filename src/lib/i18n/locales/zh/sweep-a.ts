@@ -586,8 +586,8 @@ const sweepA: Record<string, string> = {
   'A bill is set up via "direct debit". The biller can:': "账单设置了“自动扣款”。收款方可以：",
   "A blend of the sources above by percentile. Degrades gracefully when one is missing.":
     "按百分位数混合上述来源。缺少其中一个来源时也能平稳降级。",
-  "A browser tab opened on AniList. Approve Harbor there, then copy the text it shows and paste it below.":
-    "已在浏览器标签页中打开 AniList。请在那里授权 Harbor，然后复制显示的文本并粘贴到下方。",
+  "A browser tab opened on AniList. Approve Harbor there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
+    "浏览器已打开 AniList 标签页。请在那里批准 Harbor，然后复制该标签页顶部的地址（如果显示了令牌，则复制令牌）并粘贴到下方。",
   "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
     "已在浏览器标签页中打开 MyAnimeList。请在那里授权 Harbor，然后复制代码或页面 URL 并粘贴到下方。",
   'A charge on your bank app sits as "pending" for a day. The merchant is:':

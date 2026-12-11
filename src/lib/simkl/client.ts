@@ -9,6 +9,7 @@ import {
 } from "./config";
 import { getSession, setSession } from "./session";
 import { simklRetryPolicy } from "./retry-policy";
+import { sessionFromTokens, simklOauth } from "./oauth";
 import { expireQuietly } from "@/lib/profile-sync/account-signins";
 
 export type SimklRequestOptions = {
@@ -62,27 +63,47 @@ async function doFetch(path: string, opts: SimklRequestOptions): Promise<Respons
 
 const RETRY_STATUSES = new Set([429, 500, 502, 503]);
 
+// A token lasts 7 days; it is renewed in its last one.
+const RENEW_WITHIN_MS = 24 * 3600 * 1000;
+
+let renewing: { refreshToken: string; done: Promise<void> } | null = null;
+
 /**
- * Whether Simkl itself refuses this token, asked with a read that cannot change
- * anything. Only a rejection here signs the listener out.
+ * A new access token for the session's grant. The refresh token stays the same, so the
+ * Mac and TV can both hold it, but each renewal ends the other's access token.
  */
-async function tokenIsRejected(
-  token: string | undefined,
-  assertOwner: () => void,
-): Promise<boolean> {
-  // A call that carried no token proves nothing: Simkl answers 401 `user_token_failed`
-  // for anonymous requests too, and a session the app had not read yet must not be
-  // thrown away because one startup call arrived before it.
-  if (!token) return false;
-  try {
-    const check = await doFetch("/users/settings", { token, method: "POST" });
-    assertOwner();
-    return check.status === 401 || check.status === 403;
-  } catch {
-    // An account change rethrows through assertOwner; anything else is inconclusive.
-    assertOwner();
-    return false;
-  }
+function renewSession(): Promise<void> {
+  const current = getSession();
+  if (!current) return Promise.resolve();
+  if (renewing?.refreshToken === current.refreshToken) return renewing.done;
+  const run = async () => {
+    const reply = await simklOauth("/oauth2/token", {
+      grant_type: "refresh_token",
+      refresh_token: current.refreshToken,
+    }).catch(() => null);
+    if (!reply || getSession()?.refreshToken !== current.refreshToken) return;
+    if (reply.data.error === "invalid_grant") {
+      expireQuietly(() => setSession(null));
+      return;
+    }
+    const next = reply.status === 200 ? sessionFromTokens(reply.data, current) : null;
+    if (next) setSession(next);
+  };
+  const done = run().finally(() => {
+    if (renewing?.done === done) renewing = null;
+  });
+  renewing = { refreshToken: current.refreshToken, done };
+  return done;
+}
+
+/**
+ * After a 401: the token to try the call with again, or null. One already stored in place of
+ * the refused one (renewed by another call, or by the TV) is used before renewing.
+ */
+async function replacementFor(refused: string | undefined): Promise<string | null> {
+  if (getSession()?.accessToken === refused) await renewSession();
+  const token = getSession()?.accessToken;
+  return token && token !== refused ? token : null;
 }
 
 async function sendRequest<T>(
@@ -90,6 +111,7 @@ async function sendRequest<T>(
   opts: SimklRequestOptions,
   assertOwner: () => void,
   usesSession: boolean,
+  retried = false,
 ): Promise<T> {
   let res: Response;
   for (let attempt = 0; ; attempt += 1) {
@@ -125,10 +147,12 @@ async function sendRequest<T>(
   }
 
   if (res.status === 401 && usesSession) {
-    // Simkl answers 401 for more than a dead token, and signing the listener out costs
-    // a manual re-authorization, so ask a cheap authenticated read with the very same
-    // token before ending the session. Anything inconclusive keeps the connection.
-    if (await tokenIsRejected(opts.token, assertOwner)) expireQuietly(() => setSession(null));
+    const token = retried ? null : await replacementFor(opts.token);
+    if (token) {
+      // A token from a different account's session is never tried for this one.
+      assertOwner();
+      return sendRequest<T>(path, { ...opts, token }, assertOwner, usesSession, true);
+    }
     throw new SimklApiError(401, "unauthorized");
   }
 
@@ -203,16 +227,26 @@ export function simklRequest<T>(path: string, opts: SimklRequestOptions = {}): P
   if (usesSession && !request.token) {
     return Promise.reject(new SimklApiError(0, "no connected Simkl session"));
   }
+  // The grant is the account: a renewal keeps it, a disconnect or another sign-in does not.
   const assertOwner = () => {
-    if (usesSession && (activeProfileId() !== profile || getSession() !== session)) {
+    if (
+      usesSession &&
+      (activeProfileId() !== profile || getSession()?.refreshToken !== session?.refreshToken)
+    ) {
       throw new DOMException("SIMKL request cancelled after account change", "AbortError");
     }
   };
   const run = async (): Promise<T> => {
     assertOwner();
-    const blocked = currentCooldown(request.token);
+    let current = request;
+    if (usesSession) {
+      if ((getSession()?.expiresAt ?? 0) - Date.now() < RENEW_WITHIN_MS) await renewSession();
+      assertOwner();
+      current = { ...request, token: getSession()?.accessToken };
+    }
+    const blocked = currentCooldown(current.token);
     if (blocked) throw new SimklApiError(blocked.status, blocked.body, blocked.until);
-    return sendRequest<T>(path, request, assertOwner, usesSession);
+    return sendRequest<T>(path, current, assertOwner, usesSession);
   };
   const result = queueTail.then(run, run);
   queueTail = result.then(

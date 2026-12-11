@@ -9,8 +9,8 @@ const appFill: Record<string, string> = {
     "1 Titel muss überprüft werden: Hilf uns, ihn zu identifizieren.",
   "24/7": "24/7",
   "4 digits": "4 Ziffern",
-  "A browser tab opened on AniList. Approve Harbor there, then copy the text it shows and paste it below.":
-    "Ein Browser-Tab mit AniList wurde geöffnet. Autorisiere dort Harbor, kopiere dann den angezeigten Text und füge ihn unten ein.",
+  "A browser tab opened on AniList. Approve Harbor there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
+    "Im Browser hat sich ein Tab mit AniList geöffnet. Bestätige dort Harbor, kopiere dann die Adresse oben im Tab (oder den Token, falls einer angezeigt wird) und füge sie unten ein.",
   "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
     "Ein Browser-Tab mit MyAnimeList wurde geöffnet. Genehmige dort den Zugriff für Harbor, kopiere dann den Code oder die Seiten-URL und füge ihn unten ein.",
   "A grown-up can enter the parent PIN to keep watching.":
@@ -615,7 +615,7 @@ const appFill: Record<string, string> = {
   "PIN set": "PIN festgelegt",
   "Parent PIN": "Eltern-PIN",
   "Paste the code or page URL": "Füge den Code oder die Seiten-URL ein",
-  "Paste the text from AniList": "Text aus AniList einfügen",
+  "Paste the address or token from AniList": "Adresse oder Token von AniList einfügen",
   "Pausing after {n} more": "Pause nach {n} weiteren Folgen",
   "Pausing in {time}": "Pause in {time}",
   "Pausing when this one ends": "Pausieren, wenn dieser Titel endet",

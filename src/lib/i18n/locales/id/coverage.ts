@@ -170,8 +170,8 @@ const coverage: Record<string, string> = {
     'Tagihan disiapkan melalui "debit langsung". Penagih dapat:',
   "A blend of the sources above by percentile. Degrades gracefully when one is missing.":
     "Gabungan sumber di atas berdasarkan persentil. Tetap berfungsi dengan baik jika salah satunya tidak tersedia.",
-  "A browser tab opened on AniList. Approve Harbor there, then copy the text it shows and paste it below.":
-    "Tab browser dibuka di AniList. Setujui Harbor di sana, lalu salin teks yang ditampilkan dan tempelkan di bawah.",
+  "A browser tab opened on AniList. Approve Harbor there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
+    "Tab browser terbuka di AniList. Setujui Harbor di sana, lalu salin alamat di bagian atas tab itu (atau token, jika ditampilkan) dan tempel di bawah.",
   "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
     "Tab browser dibuka di MyAnimeList. Setujui Harbor di sana, lalu salin kode atau URL halaman dan tempelkan di bawah.",
   'A charge on your bank app sits as "pending" for a day. The merchant is:':

@@ -170,8 +170,8 @@ const catalog01: Record<string, string> = {
   "A Short Tonight: {genre} Under 90": "Krótki film na dziś: {genre}, poniżej 90 minut",
   "A TOP 10 corner ribbon on the Top 10 rail posters. The watchlist marker auto-moves to the opposite corner so nothing overlaps.":
     "Narożna wstęga TOP 10 na plakatach w sekcji Top 10. Znacznik listy do obejrzenia automatycznie przenosi się do przeciwległego rogu, aby elementy się nie nakładały.",
-  "A browser tab opened on AniList. Approve Harbor there, then copy the text it shows and paste it below.":
-    "W przeglądarce otwarto kartę AniList. Zatwierdź tam dostęp Harbor, a następnie skopiuj wyświetlony tekst i wklej go poniżej.",
+  "A browser tab opened on AniList. Approve Harbor there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
+    "W przeglądarce otworzyła się karta z AniList. Zatwierdź tam Harbor, a potem skopiuj adres z góry tej karty (lub token, jeśli jest pokazany) i wklej go poniżej.",
   "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
     "W przeglądarce otwarto kartę MyAnimeList. Zatwierdź tam Harbor, a następnie skopiuj kod lub adres URL strony i wklej go poniżej.",
   "A classic neural edge-directed luma doubler. Very high quality, heavy on the GPU. More neurons means sharper and slower.":

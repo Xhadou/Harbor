@@ -85,8 +85,8 @@ const miscA: Record<string, string> = {
     'Bir fatura için "otomatik ödeme talimatı" verilmiş. Faturayı düzenleyen taraf şunu yapabilir:',
   "A blend of the sources above by percentile. Degrades gracefully when one is missing.":
     "Yukarıdaki kaynakların yüzdelik dilime göre harmanlanmış hâli. Kaynaklardan biri eksik olduğunda sorunsuz çalışmaya devam eder.",
-  "A browser tab opened on AniList. Approve Harbor there, then copy the text it shows and paste it below.":
-    "AniList'te bir tarayıcı sekmesi açıldı. Harbor'a orada izin verin, ardından gösterilen metni kopyalayıp aşağıya yapıştırın.",
+  "A browser tab opened on AniList. Approve Harbor there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
+    "Tarayıcıda AniList sekmesi açıldı. Orada Harbor'u onaylayın, ardından sekmenin üstündeki adresi (varsa jetonu) kopyalayıp aşağıya yapıştırın.",
   "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
     "MyAnimeList'te bir tarayıcı sekmesi açıldı. Harbor'a orada izin verin, ardından kodu veya sayfa URL'sini kopyalayıp aşağıya yapıştırın.",
   'A charge on your bank app sits as "pending" for a day. The merchant is:':

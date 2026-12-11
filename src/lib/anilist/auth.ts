@@ -1,28 +1,25 @@
-import {
-  ANILIST_AUTHORIZE_URL,
-  ANILIST_CLIENT_ID,
-  ANILIST_PIN_REDIRECT_URI,
-  ANILIST_TOKEN_EXCHANGE_URL,
-} from "./config";
+import { ANILIST_AUTHORIZE_URL, ANILIST_CLIENT_ID } from "./config";
 import { fetchViewer } from "./queries";
 import { setSession } from "./session";
 import type { AnilistSession } from "./types";
 
+// AniList tokens last a year and cannot be renewed.
 const DEFAULT_TOKEN_TTL_SEC = 31536000;
 
+/**
+ * The implicit grant: AniList hands the token to the person's browser, so Harbor needs no
+ * secret and no server to exchange a code. They paste what it gave them back here.
+ */
 export function buildAuthorizeUrl(): string {
-  const params = new URLSearchParams({
-    client_id: ANILIST_CLIENT_ID,
-    redirect_uri: ANILIST_PIN_REDIRECT_URI,
-    response_type: "code",
-  });
+  const params = new URLSearchParams({ client_id: ANILIST_CLIENT_ID, response_type: "token" });
   return `${ANILIST_AUTHORIZE_URL}?${params.toString()}`;
 }
 
-export function extractAnilistCode(input: string): string {
+/** The token from the address AniList sent the browser to, or from the token on its own. */
+export function extractAnilistToken(input: string): string {
   const trimmed = input.trim();
   if (!trimmed) return "";
-  const fromUrl = /[?&#]code=([^&\s#]+)/.exec(trimmed);
+  const fromUrl = /(?:^|[?&#])access_token=([^&\s#]+)/.exec(trimmed);
   if (fromUrl) {
     try {
       return decodeURIComponent(fromUrl[1]).trim();
@@ -33,35 +30,33 @@ export function extractAnilistCode(input: string): string {
   return trimmed.replace(/^["'\s]+|["'\s]+$/g, "");
 }
 
-export async function completeAuthorization(pastedCode: string): Promise<AnilistSession> {
-  const code = extractAnilistCode(pastedCode);
-  if (!code) throw new Error("Paste the code from AniList to continue");
-  const accessToken = await exchangeCode(code);
-  const viewer = await fetchViewer(accessToken);
+/** When the token ends: its own claim, else the address's `expires_in`, else a year. */
+function tokenLifetimeEndsAt(token: string, pasted: string, now: number): number {
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    if (typeof payload.exp === "number") return payload.exp * 1000;
+  } catch {
+    // Not a readable token: fall through.
+  }
+  const seconds = Number(/[?&#]expires_in=(\d+)/.exec(pasted)?.[1]);
+  return now + (seconds > 0 ? seconds : DEFAULT_TOKEN_TTL_SEC) * 1000;
+}
+
+export async function completeAuthorization(pasted: string): Promise<AnilistSession> {
+  const accessToken = extractAnilistToken(pasted);
+  if (!accessToken) throw new Error("Paste the address or token from AniList to continue");
+  const viewer = await fetchViewer(accessToken).catch(() => {
+    throw new Error("AniList did not accept that token. Authorize again and paste the newest one.");
+  });
   const now = Date.now();
   const session: AnilistSession = {
     accessToken,
     createdAt: now,
-    expiresAt: now + DEFAULT_TOKEN_TTL_SEC * 1000,
+    expiresAt: tokenLifetimeEndsAt(accessToken, pasted, now),
     userId: viewer.id,
     userName: viewer.name,
     avatar: viewer.avatar,
   };
   setSession(session);
   return session;
-}
-
-async function exchangeCode(code: string): Promise<string> {
-  const isTauri = "__TAURI__" in window || "__TAURI_INTERNALS__" in window;
-  const post = isTauri ? (await import("@tauri-apps/plugin-http")).fetch : fetch;
-  const res = await post(ANILIST_TOKEN_EXCHANGE_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ code }),
-  });
-  if (!res.ok)
-    throw new Error("AniList rejected that code. Authorize again and paste the newest one.");
-  const json = (await res.json()) as { access_token?: string };
-  if (!json.access_token) throw new Error("AniList did not return a token. Try authorizing again.");
-  return json.access_token;
 }

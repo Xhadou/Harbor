@@ -54,8 +54,8 @@ const extra: Record<string, string> = {
   "24/7": "24/7",
   "4 digits": "4 chữ số",
   "5s": "5s",
-  "A browser tab opened on AniList. Approve Harbor there, then copy the text it shows and paste it below.":
-    "Một thẻ trình duyệt đã mở trên AniList. Hãy phê duyệt Harbor tại đó, rồi sao chép nội dung hiển thị và dán vào bên dưới.",
+  "A browser tab opened on AniList. Approve Harbor there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
+    "Một tab trình duyệt đã mở trên AniList. Hãy phê duyệt Harbor ở đó, rồi sao chép địa chỉ ở đầu tab (hoặc token nếu có hiển thị) và dán vào bên dưới.",
   "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
     "Một thẻ trình duyệt đã mở trên MyAnimeList. Hãy phê duyệt Harbor tại đó, rồi sao chép mã hoặc URL của trang và dán vào bên dưới.",
   "A debrid service is connected. You'll get instant, high-quality streams.":
@@ -562,7 +562,7 @@ const extra: Record<string, string> = {
   "Parent PIN": "PIN phụ huynh",
   Pass: "Bỏ qua",
   "Paste the code or page URL": "Dán mã hoặc URL trang",
-  "Paste the text from AniList": "Dán văn bản từ AniList",
+  "Paste the address or token from AniList": "Dán địa chỉ hoặc token từ AniList",
   "Peers, speed and progress while a torrent streams. Sits clear of the exit button, top left.":
     "Hiển thị máy ngang hàng, tốc độ và tiến trình khi phát torrent. Nằm ở góc trên bên trái, không che nút thoát.",
   "Pick a display and body pairing, or upload your own font to use across Harbor.":

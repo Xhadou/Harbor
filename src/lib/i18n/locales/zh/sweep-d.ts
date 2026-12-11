@@ -976,7 +976,7 @@ const sweepD: Record<string, string> = {
   "Paste it into Harbor.": "将其粘贴到 Harbor 中。",
   "Paste JSON": "粘贴 JSON",
   "Paste the code or page URL": "粘贴代码或页面 URL",
-  "Paste the text from AniList": "粘贴来自 AniList 的文本",
+  "Paste the address or token from AniList": "粘贴来自 AniList 的地址或令牌",
   "Paste the URL into the box above and send a test.": "将 URL 粘贴到上方输入框，然后发送测试。",
   "Paste the URL with": "粘贴 URL，并使用",
   "Paste your key": "粘贴你的密钥",

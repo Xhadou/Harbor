@@ -991,7 +991,7 @@ const miscB: Record<string, string> = {
   "Paste the code or page URL": "Kodu veya sayfa URL'sini yapıştırın",
   "Paste the manifest URL, or click Install on the addon's configuration page above.":
     "Manifest URL'sini yapıştırın veya yukarıdaki eklenti yapılandırma sayfasında Yükle'ye tıklayın.",
-  "Paste the text from AniList": "AniList'teki metni yapıştırın",
+  "Paste the address or token from AniList": "AniList'ten adresi veya jetonu yapıştırın",
   "Paste this code into Harbor to open the collection.":
     "Koleksiyonu açmak için bu kodu Harbor'a yapıştırın.",
   "Paste your OpenSubtitles API key": "OpenSubtitles API anahtarınızı yapıştırın",

@@ -646,8 +646,8 @@ const coverage: Record<string, string> = {
   "A Live TV program is about to start": "실시간 TV 프로그램이 곧 시작됨",
   "A TOP 10 corner ribbon on the Top 10 rail posters. The watchlist marker auto-moves to the opposite corner so nothing overlaps.":
     "Top 10 레일 포스터 모서리에 표시되는 TOP 10 리본입니다. 겹치지 않도록 시청 목록 표시가 반대쪽 모서리로 자동 이동합니다.",
-  "A browser tab opened on AniList. Approve Harbor there, then copy the text it shows and paste it below.":
-    "브라우저의 새 탭에서 AniList가 열렸습니다. 그곳에서 Harbor를 승인한 다음, 표시되는 텍스트를 복사하여 아래에 붙여넣으세요.",
+  "A browser tab opened on AniList. Approve Harbor there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
+    "브라우저에서 AniList 탭이 열렸습니다. 그곳에서 Harbor를 승인한 뒤, 해당 탭 상단의 주소(토큰이 표시되면 토큰)를 복사해 아래에 붙여넣으세요.",
   "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
     "브라우저의 새 탭에서 MyAnimeList가 열렸습니다. 그곳에서 Harbor를 승인한 다음, 코드 또는 페이지 URL을 복사하여 아래에 붙여넣으세요.",
   "A classic neural edge-directed luma doubler. Very high quality, heavy on the GPU. More neurons means sharper and slower.":

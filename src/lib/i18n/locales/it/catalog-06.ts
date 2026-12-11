@@ -280,7 +280,7 @@ const catalog06: Record<string, string> = {
     "Incolla l'URL del manifest fornito dalla pagina di configurazione",
   "Paste the manifest URL, or click Install on the addon's configuration page above.":
     "Incolla l'URL del manifest oppure fai clic su Installa nella pagina di configurazione dell'Add-on qui sopra.",
-  "Paste the text from AniList": "Incolla il testo da AniList",
+  "Paste the address or token from AniList": "Incolla l'indirizzo o il token di AniList",
   "Paste this code into Harbor to open the collection.":
     "Incolla questo codice in Harbor per aprire la raccolta.",
   "Paste your API token first.": "Prima incolla il token API.",

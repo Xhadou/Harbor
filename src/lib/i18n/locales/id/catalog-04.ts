@@ -147,7 +147,7 @@ const catalog: Record<string, string> = {
     "Tempel URL manifes yang diberikan halaman konfigurasi",
   "Paste the manifest URL, or click Install on the addon's configuration page above.":
     "Tempel URL manifes, atau klik Instal di halaman konfigurasi addon di atas.",
-  "Paste the text from AniList": "Tempel teks dari AniList",
+  "Paste the address or token from AniList": "Tempel alamat atau token dari AniList",
   "Paste this code into Harbor to open the collection.":
     "Tempel kode ini ke Harbor untuk membuka koleksi.",
   "Paste your API token first.": "Tempel token API Anda terlebih dahulu.",

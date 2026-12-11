@@ -75,9 +75,9 @@ const appFill: Record<string, string> = {
   Verifying: "جارٍ التحقق",
   "Authorize Harbor on AniList": "تفويض Harbor على AniList",
   "Opening AniList...": "جارٍ فتح AniList...",
-  "A browser tab opened on AniList. Approve Harbor there, then copy the text it shows and paste it below.":
-    "فُتحت علامة تبويب في المتصفح على AniList. وافق على Harbor هناك، ثم انسخ النص الظاهر والصقه في الأسفل.",
-  "Paste the text from AniList": "الصق النص من AniList",
+  "A browser tab opened on AniList. Approve Harbor there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
+    "فُتحت علامة تبويب في المتصفح على AniList. وافق على Harbor هناك، ثم انسخ العنوان من أعلى تلك العلامة (أو الرمز المميز إن ظهر) والصقه أدناه.",
+  "Paste the address or token from AniList": "الصق العنوان أو الرمز المميز من AniList",
   "Open AniList again": "افتح AniList مرة أخرى",
   "Checking with AniList...": "جارٍ التحقق مع AniList...",
   "Connected as {username}": "متصل باسم {username}",

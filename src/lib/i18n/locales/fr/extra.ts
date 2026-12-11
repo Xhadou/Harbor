@@ -11,8 +11,8 @@ const extra: Record<string, string> = {
   "24/7": "24 h/24, 7 j/7",
   "4 digits": "4 chiffres",
   "5s": "5 s",
-  "A browser tab opened on AniList. Approve Harbor there, then copy the text it shows and paste it below.":
-    "Un onglet du navigateur s’est ouvert sur AniList. Autorisez-y Harbor, puis copiez le texte affiché et collez-le ci-dessous.",
+  "A browser tab opened on AniList. Approve Harbor there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
+    "Un onglet du navigateur s'est ouvert sur AniList. Autorisez Harbor, puis copiez l'adresse en haut de cet onglet (ou le jeton, s'il en affiche un) et collez-la ci-dessous.",
   "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
     "Un onglet du navigateur s’est ouvert sur MyAnimeList. Autorisez-y Harbor, puis copiez le code ou l’URL de la page et collez-le ci-dessous.",
   "A debrid service is connected. You'll get instant, high-quality streams.":
@@ -522,7 +522,7 @@ const extra: Record<string, string> = {
   "Parent PIN": "PIN parental",
   Pass: "Passe",
   "Paste the code or page URL": "Collez le code ou l’URL de la page",
-  "Paste the text from AniList": "Collez le texte provenant d’AniList",
+  "Paste the address or token from AniList": "Collez l'adresse ou le jeton d'AniList",
   "Peers, speed and progress while a torrent streams. Sits clear of the exit button, top left.":
     "Pairs, vitesse et progression pendant la diffusion d’un torrent. S’affichent en haut à gauche, à l’écart du bouton de sortie.",
   "Pick a display and body pairing, or upload your own font to use across Harbor.":

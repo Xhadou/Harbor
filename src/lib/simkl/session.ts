@@ -1,6 +1,7 @@
 import { readProfileSecret, writeProfileSecret } from "@/lib/profile-sync/account-signins";
 import { subscribeSecretsReady } from "@/lib/secret-store";
 import { clearPendingWatches } from "./pending-sync";
+import { SIMKL_CLIENT_ID } from "./config";
 import type { SimklSession } from "./types";
 
 const BASE_KEY = "harbor.simkl.session.v1";
@@ -14,8 +15,12 @@ function read(): SimklSession | null {
     const raw = readProfileSecret(BASE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as SimklSession;
-    if (typeof parsed?.accessToken !== "string") return null;
-    return parsed;
+    const usable =
+      parsed?.app === SIMKL_CLIENT_ID &&
+      typeof parsed.accessToken === "string" &&
+      typeof parsed.refreshToken === "string" &&
+      typeof parsed.expiresAt === "number";
+    return usable ? parsed : null;
   } catch {
     return null;
   }

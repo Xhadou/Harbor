@@ -54,8 +54,8 @@ const extra: Record<string, string> = {
   "24/7": "24時間365日",
   "4 digits": "4桁",
   "5s": "5秒",
-  "A browser tab opened on AniList. Approve Harbor there, then copy the text it shows and paste it below.":
-    "ブラウザでAniListのタブが開きました。そこでHarborを承認し、表示されたテキストをコピーして下に貼り付けてください。",
+  "A browser tab opened on AniList. Approve Harbor there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
+    "ブラウザで AniList のタブが開きました。そこで Harbor を承認し、そのタブ上部のアドレス（トークンが表示されていればそれ）をコピーして、下に貼り付けてください。",
   "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
     "ブラウザでMyAnimeListのタブが開きました。そこでHarborを承認し、コードまたはページのURLをコピーして下に貼り付けてください。",
   "A debrid service is connected. You'll get instant, high-quality streams.":
@@ -632,7 +632,7 @@ const extra: Record<string, string> = {
   "Parent PIN": "保護者用PIN",
   Pass: "パスワード",
   "Paste the code or page URL": "コードまたはページのURLを貼り付け",
-  "Paste the text from AniList": "AniListのテキストを貼り付け",
+  "Paste the address or token from AniList": "AniList のアドレスまたはトークンを貼り付け",
   Pause: "一時停止",
   peer: "ピア",
   peers: "ピア",

@@ -161,8 +161,8 @@ const catalog01: Record<string, string> = {
     "Il pagamento di una bolletta avviene tramite addebito diretto. Il fornitore può:",
   "A blend of the sources above by percentile. Degrades gracefully when one is missing.":
     "Una combinazione delle fonti indicate sopra basata sui percentili. Se ne manca una, continua a funzionare senza problemi.",
-  "A browser tab opened on AniList. Approve Harbor there, then copy the text it shows and paste it below.":
-    "Si è aperta una scheda del browser su AniList. Autorizza Harbor, poi copia il testo mostrato e incollalo qui sotto.",
+  "A browser tab opened on AniList. Approve Harbor there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
+    "Si è aperta una scheda del browser su AniList. Approva Harbor lì, poi copia l'indirizzo in alto nella scheda (o il token, se ne mostra uno) e incollalo qui sotto.",
   "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
     "Si è aperta una scheda del browser su MyAnimeList. Autorizza Harbor, poi copia il codice o l'URL della pagina e incollalo qui sotto.",
   'A charge on your bank app sits as "pending" for a day. The merchant is:':

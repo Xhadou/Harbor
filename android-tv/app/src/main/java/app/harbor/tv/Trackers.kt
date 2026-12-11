@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -18,7 +20,9 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.FormBody
 import okhttp3.Request
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 
 /*
@@ -46,6 +50,9 @@ data class TrackerSession(
 /** This fork's own Trakt app (src/lib/trakt/config.ts has the same). It has no secret. */
 private const val TRAKT_CLIENT_ID = "CQlkYr2ZizfUEaa4MAnW_dGxMbtwG_Vhwbr8UwN66FQ"
 
+/** This fork's own Simkl app (src/lib/simkl/config.ts has the same). It has no secret. */
+private const val SIMKL_CLIENT_ID = "ab7b56df643be93916033e3d14b8a18ef4a1615fbce7d6fa114382536e46215c"
+
 /** A sign-in as the vault carries it: when it last changed, and the Mac's stored value (null: disconnected). */
 data class SigninEntry(val t: Long, val v: String?)
 
@@ -60,7 +67,13 @@ internal object MacSession {
             put("expiresIn", ((s.expiresAt - nowMs) / 1000).coerceAtLeast(0))
             put("username", s.username)
         }
-        Tracker.Simkl -> buildJsonObject { put("accessToken", s.access); put("username", s.username) }
+        Tracker.Simkl -> buildJsonObject {
+            put("app", SIMKL_CLIENT_ID)
+            put("accessToken", s.access)
+            put("refreshToken", s.refresh.orEmpty())
+            put("expiresAt", s.expiresAt)
+            put("username", s.username)
+        }
         Tracker.Mal -> buildJsonObject {
             put("accessToken", s.access)
             put("refreshToken", s.refresh.orEmpty())
@@ -89,7 +102,13 @@ internal object MacSession {
                 val expiresIn = o["expiresIn"]?.jsonPrimitive?.longOrNull ?: 0
                 TrackerSession(access, str("refreshToken"), (created + expiresIn) * 1000, str("username"))
             }
-            Tracker.Simkl -> TrackerSession(access, username = str("username"))
+            Tracker.Simkl -> {
+                // Tokens issued to another Simkl app don't work with ours (session.ts).
+                if (str("app") != SIMKL_CLIENT_ID) return null
+                TrackerSession(
+                    access, str("refreshToken") ?: return null, o["expiresAt"]?.jsonPrimitive?.longOrNull ?: return null, str("username"),
+                )
+            }
             // The Mac drops a session missing any of these (isAuthenticated also wants it unexpired).
             Tracker.Mal -> TrackerSession(
                 access, str("refreshToken") ?: return null, o["expiresAt"]?.jsonPrimitive?.longOrNull ?: return null, str("userName"),
@@ -122,6 +141,9 @@ data class ScrobbleTarget(val imdb: String?, val tmdb: Long?, val movie: Boolean
 /** A code to type on another device, and how to keep asking whether it was. */
 class DeviceCode(val tracker: Tracker, val userCode: String, val url: String, val deviceCode: String, val intervalSec: Int, val expiresAt: Long)
 
+private fun overNetwork(r: Request): Pair<Int, String> =
+    Net.client.newCall(r).execute().use { it.code to (it.body?.string() ?: "") }
+
 /**
  * Each profile's Trakt and Simkl, and where each profile takes them from: its own, or the
  * primary profile's (account-signins.ts on the Mac). A profile using its own gets its own
@@ -132,6 +154,7 @@ class Trackers(
     private val prefs: SharedPreferences,
     private val version: String,
     private val primary: () -> String? = { null },
+    private val send: (Request) -> Pair<Int, String> = ::overNetwork,
     private val changed: (profile: String) -> Unit = {},
 ) {
     /** Bumped on every change, so Settings redraws. */
@@ -296,11 +319,12 @@ class Trackers(
                 )
             }
             Tracker.Simkl -> {
-                val (code, body) = call("GET", simkl("/oauth/pin"), null, simklHeaders())
+                val (code, o) = simklOauth("/oauth2/device", "scope" to "media:read media:write")
                 check(code == 200) { "Simkl didn't give a code (HTTP $code)" }
-                val o = Parser.parseToJsonElement(body).jsonObject
-                val user = o.str("user_code")!!
-                DeviceCode(t, user, t.site, user, o.num("interval")?.toInt() ?: 5, now + (o.num("expires_in") ?: 900) * 1000)
+                DeviceCode(
+                    t, o.str("user_code")!!, o.str("verification_uri")?.removePrefix("https://") ?: t.site, o.str("device_code")!!,
+                    o.num("interval")?.toInt() ?: 5, now + (o.num("expires_in") ?: 900) * 1000,
+                )
             }
             Tracker.Mal, Tracker.AniList -> error("${t.label} is connected on the Mac")
         }
@@ -327,9 +351,19 @@ class Trackers(
                         }
                     }
                     Tracker.Simkl -> {
-                        val (code, body) = call("GET", simkl("/oauth/pin/${d.deviceCode}"), null, simklHeaders())
-                        val o = if (code == 200) Parser.parseToJsonElement(body).jsonObject else null
-                        if (o?.str("result") == "OK") o.str("access_token")?.let { TrackerSession(it) } else null
+                        val (code, o) = simklOauth(
+                            "/oauth2/token",
+                            "grant_type" to "urn:ietf:params:oauth:grant-type:device_code", "device_code" to d.deviceCode,
+                        )
+                        when {
+                            code == 200 -> {
+                                if ("media:write" !in o.str("scope").orEmpty()) return "Simkl didn't allow recording what you watch."
+                                simklSession(o)
+                            }
+                            o.str("error") == "expired_token" -> return "The code ran out. Try again."
+                            o.str("error") == "invalid_client" -> return "Simkl doesn't recognise this app."
+                            else -> { if (o.str("error") == "slow_down") interval += 5; null }
+                        }
                     }
                     Tracker.Mal, Tracker.AniList -> return "${d.tracker.label} is connected on the Mac."
                 }
@@ -377,7 +411,7 @@ class Trackers(
                     if (code == 401) refreshTrakt(owner, s)?.let { code = call("POST", "$TRAKT_API/scrobble/$action", body, traktHeaders(it)).first }
                     log(t, action, code)
                 }
-                Tracker.Simkl -> log(t, action, call("POST", simkl("/scrobble/$action"), body, simklHeaders(s)).first)
+                Tracker.Simkl -> log(t, action, simklPost(owner, s, "/scrobble/$action", body))
                 Tracker.Mal, Tracker.AniList -> Unit
             }
         }.onFailure { android.util.Log.w("HarborTV", "${t.label} $action failed: ${it.javaClass.simpleName}") }
@@ -402,6 +436,45 @@ class Trackers(
         return traktSession(body).copy(username = s.username).also { save(owner, Tracker.Trakt, it) }
     }
 
+    /** A call as the profile's Simkl, renewing its week-long token when due or refused. */
+    internal suspend fun simklPost(owner: String, s: TrackerSession, path: String, body: JsonObject): Int {
+        suspend fun post(with: TrackerSession) = call("POST", simkl(path), body, simklHeaders(with)).first
+        val live = if (s.expiresAt - System.currentTimeMillis() < RENEW_MS) renewSimkl(owner, s) ?: s else s
+        val code = post(live)
+        if (code != 401) return code
+        return renewSimkl(owner, live)?.let { post(it) } ?: code
+    }
+
+    private val simklRenewing = Mutex()
+
+    /**
+     * A new access token on the same grant, which ends the one the Mac holds. If the stored
+     * token already differs from `s` (the Mac or another call renewed it), that one is used.
+     */
+    private suspend fun renewSimkl(owner: String, s: TrackerSession): TrackerSession? = simklRenewing.withLock {
+        val held = signins()[owner]?.get(Tracker.Simkl.key)?.v?.let { MacSession.decode(Tracker.Simkl, it) } ?: return null
+        if (held.access != s.access) return held
+        val refresh = held.refresh ?: return null
+        val (code, o) = simklOauth("/oauth2/token", "grant_type" to "refresh_token", "refresh_token" to refresh)
+        if (o.str("error") == "invalid_grant") { save(owner, Tracker.Simkl, null, quiet = true); return null }
+        if (code != 200) return null
+        simklSession(o, held).also { save(owner, Tracker.Simkl, it) }
+    }
+
+    private fun simklSession(o: JsonObject, held: TrackerSession? = null) = TrackerSession(
+        o.str("access_token")!!, o.str("refresh_token") ?: held?.refresh,
+        System.currentTimeMillis() + (o.num("expires_in") ?: 0) * 1000, held?.username,
+    )
+
+    /** Simkl's sign-in calls: form-encoded, never with a token. */
+    private suspend fun simklOauth(path: String, vararg fields: Pair<String, String>): Pair<Int, JsonObject> {
+        val form = FormBody.Builder().add("client_id", SIMKL_CLIENT_ID)
+        fields.forEach { (k, v) -> form.add(k, v) }
+        val (code, body) = exchange("POST", "$SIMKL_API$path", form.build(), mapOf("User-Agent" to "Harbor/$version"))
+        val o = runCatching { Parser.parseToJsonElement(body).jsonObject }.getOrNull()
+        return code to (o ?: JsonObject(emptyMap()))
+    }
+
     private fun traktSession(body: String): TrackerSession {
         val o = Parser.parseToJsonElement(body).jsonObject
         val created = o.num("created_at") ?: (System.currentTimeMillis() / 1000)
@@ -414,19 +487,22 @@ class Trackers(
 
     private fun simklHeaders(s: TrackerSession? = null) = buildMap {
         put("simkl-api-key", SIMKL_CLIENT_ID)
-        put("User-Agent", "Harbor/$version (+$HARBOR)")
+        put("User-Agent", "Harbor/$version")
         s?.let { put("Authorization", "Bearer ${it.access}") }
     }
 
     private fun simkl(path: String) = "$SIMKL_API$path?client_id=$SIMKL_CLIENT_ID&app-name=harbor&app-version=$version"
 
     /** The status and body of a request; a JSON body when `json` is given. */
-    private suspend fun call(method: String, url: String, json: JsonObject?, headers: Map<String, String>): Pair<Int, String> = withContext(Dispatchers.IO) {
-        val b = Request.Builder().url(url)
-        headers.forEach { (k, v) -> b.header(k, v) }
-        if (json != null) b.method(method, json.toString().toRequestBody("application/json".toMediaType())) else b.method(method, null)
-        Net.client.newCall(b.build()).execute().use { it.code to (it.body?.string() ?: "") }
-    }
+    private suspend fun call(method: String, url: String, json: JsonObject?, headers: Map<String, String>): Pair<Int, String> =
+        exchange(method, url, json?.toString()?.toRequestBody("application/json".toMediaType()), headers)
+
+    private suspend fun exchange(method: String, url: String, body: RequestBody?, headers: Map<String, String>): Pair<Int, String> =
+        withContext(Dispatchers.IO) {
+            val b = Request.Builder().url(url)
+            headers.forEach { (k, v) -> b.header(k, v) }
+            send(b.method(method, body).build())
+        }
 
     private fun JsonObject.str(k: String) = this[k]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
     private fun JsonObject.num(k: String) = this[k]?.jsonPrimitive?.longOrNull
@@ -439,9 +515,9 @@ class Trackers(
         private const val TRAKT_API = "https://api.trakt.tv"
         /** Sign-in calls only; everything else stays on the API host. */
         private const val TRAKT_AUTH = "https://auth.trakt.tv"
-        private const val HARBOR = "https://harborcommunity.site"
         private const val SIMKL_API = "https://api.simkl.com"
-        private const val SIMKL_CLIENT_ID = "9609ef0a6051b6fdcf3290fd962fd65e0f8e969c942555410cffd37afca91997"
+        /** Simkl's token lasts 7 days and is renewed in its last one. */
+        private const val RENEW_MS = 24L * 3600 * 1000
         /**
          * Refreshed in its last day. A token lasts 7 days, and each refresh spends the refresh
          * token the profile's other devices hold.

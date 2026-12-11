@@ -1,6 +1,11 @@
 package app.harbor.tv
 
 import android.content.SharedPreferences
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.builtins.serializer
+import okhttp3.Request
+import okio.Buffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -42,7 +47,10 @@ class SigninsTest {
         val now = 1_900_000_000_000
         val back = MacSession.decode(Tracker.Trakt, MacSession.encode(Tracker.Trakt, trakt, now))
         assertEquals(trakt, back)
-        assertEquals(TrackerSession("s", username = null), MacSession.decode(Tracker.Simkl, """{"accessToken":"s","username":null}"""))
+        val simkl = TrackerSession("acc", "ref", expiresAt = 2_000_000_000_000, username = "me")
+        assertEquals(simkl, MacSession.decode(Tracker.Simkl, MacSession.encode(Tracker.Simkl, simkl, now)))
+        // Tokens from before this fork had its own Simkl app.
+        assertNull(MacSession.decode(Tracker.Simkl, """{"accessToken":"s","username":null}"""))
         assertNull(MacSession.decode(Tracker.Trakt, """{"username":"x"}"""))
         // Tokens from before this fork had its own Trakt app.
         assertNull(MacSession.decode(Tracker.Trakt, """{"accessToken":"a","refreshToken":"r","createdAt":1,"expiresIn":2}"""))
@@ -106,7 +114,8 @@ class SigninsTest {
     @Test fun adoptsEarlierConnections() {
         val prefs = Prefs()
         prefs.map["tracker.trakt.kid"] = Parser.encodeToString(TrackerSession.serializer(), trakt)
-        prefs.map["signins"] = """{"${Tracker.Simkl.key}":{"t":9,"v":"{\"accessToken\":\"s\",\"username\":null}"}}"""
+        val earlier = MacSession.encode(Tracker.Simkl, TrackerSession("s", "r", expiresAt = 5))
+        prefs.map["signins"] = """{"${Tracker.Simkl.key}":{"t":9,"v":${Parser.encodeToString(String.serializer(), earlier)}}}"""
         val tr = Trackers(prefs, "test", { "me" })
         tr.merge("kid", emptyMap(), mapOf(Tracker.Trakt.key to SigninEntry(5, "own")))
         assertEquals("acc", tr.session("kid", Tracker.Trakt)?.access)
@@ -116,5 +125,97 @@ class SigninsTest {
         // Any connection in the vault is newer than an adopted one.
         tr.merge("kid", mapOf(Tracker.Trakt.key to SigninEntry(2, null)), emptyMap())
         assertNull(tr.session("kid", Tracker.Trakt))
+    }
+
+    // ------------------------------------------------------------ Simkl's sign-in
+
+    private class Sent(val path: String, val token: String?, val form: String)
+
+    private val sent = mutableListOf<Sent>()
+    private val told = mutableListOf<String>()
+
+    private fun simklTrackers(answer: (Sent) -> Pair<Int, String>) = Trackers(Prefs(), "test", { "me" }, { r: Request ->
+        val body = r.body?.let { b -> Buffer().also { b.writeTo(it) }.readUtf8() } ?: ""
+        val s = Sent(r.url.encodedPath, r.header("Authorization")?.removePrefix("Bearer "), body)
+        sent += s
+        answer(s)
+    }) { told += it }
+
+    private fun connected(tr: Trackers, access: String = "access-1", expiresIn: Long = 7 * DAY): TrackerSession {
+        val s = TrackerSession(access, "refresh-1", expiresAt = System.currentTimeMillis() + expiresIn, username = "me")
+        tr.save("me", Tracker.Simkl, s)
+        told.clear()
+        return s
+    }
+
+    private fun tokens(access: String, scope: String = "media:read media:write") =
+        200 to """{"access_token":"$access","refresh_token":"refresh-1","expires_in":604800,"token_type":"Bearer","scope":"$scope"}"""
+
+    @Test fun simklConnectsWithACodeThatMayReadAndWrite() = runTest {
+        var asked = 0
+        val tr = simklTrackers {
+            when (it.path) {
+                "/oauth2/device" -> 200 to """{"device_code":"device","user_code":"ABCD-EFGH","verification_uri":"https://simkl.com/pin","expires_in":900,"interval":5}"""
+                "/oauth2/token" -> if (++asked < 3) 400 to """{"error":"authorization_pending"}""" else tokens("access-1")
+                else -> 200 to """{"user":{"name":"me"}}"""
+            }
+        }
+        val code = tr.deviceCode(Tracker.Simkl)
+        assertEquals("ABCD-EFGH", code.userCode)
+        assertEquals("simkl.com/pin", code.url)
+        assertTrue(sent[0].form, "scope=media%3Aread%20media%3Awrite" in sent[0].form)
+        assertNull(tr.await("me", code))
+        assertTrue(sent[1].form, "device_code=device" in sent[1].form && "grant-type%3Adevice_code" in sent[1].form)
+        val s = tr.session("me", Tracker.Simkl)!!
+        assertEquals(listOf("access-1", "refresh-1", "me"), listOf(s.access, s.refresh, s.username))
+        assertTrue(s.expiresAt > System.currentTimeMillis() + 6 * DAY)
+    }
+
+    @Test fun simklRefusesAReadOnlyGrant() = runTest {
+        val tr = simklTrackers { tokens("access-1", scope = "media:read") }
+        val why = tr.await("me", DeviceCode(Tracker.Simkl, "ABCD-EFGH", "simkl.com/pin", "device", 1, System.currentTimeMillis() + 60_000))
+        assertTrue(why != null)
+        assertNull(tr.session("me", Tracker.Simkl))
+    }
+
+    @Test fun simklRenewsATokenInItsLastDayFirst() = runTest {
+        val tr = simklTrackers { if (it.path == "/oauth2/token") tokens("access-2") else 201 to "{}" }
+        val s = connected(tr, expiresIn = DAY / 2)
+        assertEquals(201, tr.simklPost("me", s, "/scrobble/start", buildJsonObject { }))
+        assertEquals(listOf("/oauth2/token" to null, "/scrobble/start" to "access-2"), sent.map { it.path to it.token })
+        assertEquals("access-2", tr.session("me", Tracker.Simkl)?.access)
+        assertEquals("me", tr.session("me", Tracker.Simkl)?.username)
+        assertEquals(listOf("me"), told)
+    }
+
+    @Test fun simklRenewsOnceWhenRefused() = runTest {
+        val tr = simklTrackers { if (it.path == "/oauth2/token") tokens("access-2") else (if (it.token == "access-2") 201 else 401) to "{}" }
+        assertEquals(201, tr.simklPost("me", connected(tr), "/scrobble/stop", buildJsonObject { }))
+        assertEquals(1, sent.count { it.path == "/oauth2/token" })
+    }
+
+    @Test fun simklUsesATokenTheMacAlreadyRenewed() = runTest {
+        val tr = simklTrackers { (if (it.token == "from-the-mac") 201 else 401) to "{}" }
+        val old = connected(tr)
+        connected(tr, access = "from-the-mac")
+        assertEquals(201, tr.simklPost("me", old, "/scrobble/stop", buildJsonObject { }))
+        assertEquals(0, sent.count { it.path == "/oauth2/token" })
+    }
+
+    @Test fun aSpentSimklGrantIsClearedHereOnly() = runTest {
+        val tr = simklTrackers { if (it.path == "/oauth2/token") 400 to """{"error":"invalid_grant"}""" else 401 to "{}" }
+        assertEquals(401, tr.simklPost("me", connected(tr), "/scrobble/stop", buildJsonObject { }))
+        assertNull(tr.session("me", Tracker.Simkl))
+        assertEquals(emptyList<String>(), told)
+    }
+
+    @Test fun aSimklRenewalThatCouldNotBeMadeKeepsTheConnection() = runTest {
+        val tr = simklTrackers { (if (it.path == "/oauth2/token") 502 else 401) to "{}" }
+        assertEquals(401, tr.simklPost("me", connected(tr), "/scrobble/stop", buildJsonObject { }))
+        assertEquals("access-1", tr.session("me", Tracker.Simkl)?.access)
+    }
+
+    private companion object {
+        const val DAY = 24L * 3600 * 1000
     }
 }

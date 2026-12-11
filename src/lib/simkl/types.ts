@@ -1,10 +1,17 @@
 export type SimklSession = {
+  /** The Simkl app that issued these tokens; another app's don't work with ours. */
+  app: string;
   accessToken: string;
+  refreshToken: string;
+  /** When the access token stops working, in ms. */
+  expiresAt: number;
   username: string | null;
 };
 
 export type SimklPin = {
   userCode: string;
+  /** What this device asks with while the code is being typed in. Never shown. */
+  deviceCode: string;
   verificationUrl: string;
   deepLinkUrl: string;
   expiresIn: number;
