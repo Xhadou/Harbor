@@ -30,8 +30,9 @@ data class TvProfile(
     /** A kid profile: the Mac doesn't offer it a Stremio login of its own. */
     val kid: Boolean = false,
 ) {
-    /** Avatars are bundled with the app, the same files the Mac uses. */
-    val avatarUri: String? get() = avatar?.takeIf { it.startsWith("/") }?.let { "file:///android_asset$it" }
+    /** Avatars are bundled with the app, the same files the Mac uses. A profile still naming one of
+     *  the removed smiley faces shows its initial, as the Mac does. */
+    val avatarUri: String? get() = avatar?.takeIf { it.startsWith("/") && !it.startsWith("/avatars/harbor_face_") }?.let { "file:///android_asset$it" }
 }
 
 /** Harbor's account server: the same sign-in and `profiles` roster the Mac app uses. */
