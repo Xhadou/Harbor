@@ -54,66 +54,42 @@ const catalog07: Record<string, string> = {
     "Odtwarzany, gdy aplikacja otwiera się po wyborze profilu oraz przy przełączaniu profilu.",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "Profile korzystające z tego konta Stremio mają każdy własną listę do obejrzenia, znaczniki obejrzenia i „Oglądaj dalej”. Wszystko, co już jest na koncie, zostaje przy profilu głównym. Aplikacje Stremio nadal pokazują całą bibliotekę.",
-  "Bring your sign-ins to your other devices":
-    "Przenieś logowania na inne urządzenia",
-  "Active sessions":
-    "Aktywne sesje",
-  "online":
-    "online",
-  "Device name":
-    "Nazwa urządzenia",
-  "Sign out all newer sessions":
-    "Wyloguj wszystkie nowsze sesje",
+  "Bring your sign-ins to your other devices": "Przenieś logowania na inne urządzenia",
+  "Active sessions": "Aktywne sesje",
+  online: "online",
+  "Device name": "Nazwa urządzenia",
+  "Sign out all newer sessions": "Wyloguj wszystkie nowsze sesje",
   "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
     "Wylogowuje każde urządzenie, które zalogowało się po tym. Tylko urządzenie, które było wcześniej, może wylogować inne.",
-  "No other devices are signed in.":
-    "Żadne inne urządzenie nie jest zalogowane.",
-  "Signed in before this device":
-    "Zalogowano przed tym urządzeniem",
-  "Automatically sign out old sessions":
-    "Automatycznie wylogowuj stare sesje",
-  "If inactive for":
-    "Jeśli nieaktywna przez",
-  "1 month":
-    "1 miesiąc",
-  "Your recovery key":
-    "Twój klucz odzyskiwania",
+  "No other devices are signed in.": "Żadne inne urządzenie nie jest zalogowane.",
+  "Signed in before this device": "Zalogowano przed tym urządzeniem",
+  "Automatically sign out old sessions": "Automatycznie wylogowuj stare sesje",
+  "If inactive for": "Jeśli nieaktywna przez",
+  "1 month": "1 miesiąc",
+  "Your recovery key": "Twój klucz odzyskiwania",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
     "Zapisz go w menedżerze haseł albo zanotuj. Harbor nie może pokazać go ponownie, a to sposób na powrót, gdy żadne z Twoich urządzeń nie jest pod ręką.",
-  "I've saved it":
-    "Zapisałem go",
-  "Approve from another device":
-    "Zatwierdź na innym urządzeniu",
+  "I've saved it": "Zapisałem go",
+  "Approve from another device": "Zatwierdź na innym urządzeniu",
   "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
     "Na urządzeniu z Twoimi logowaniami otwórz Ustawienia › Konto Harbor › Dodaj urządzenie i wpisz ten kod:",
-  "Waiting for your other device…":
-    "Czekam na drugie urządzenie…",
-  "That recovery key didn't work.":
-    "Ten klucz odzyskiwania nie zadziałał.",
+  "Waiting for your other device…": "Czekam na drugie urządzenie…",
+  "That recovery key didn't work.": "Ten klucz odzyskiwania nie zadziałał.",
   "No device is asking with that code yet. Check it and try again.":
     "Żadne urządzenie nie prosi jeszcze z tym kodem. Sprawdź go i spróbuj ponownie.",
-  "Use recovery key":
-    "Użyj klucza odzyskiwania",
-  "Add a device":
-    "Dodaj urządzenie",
-  "Type the code the new device shows.":
-    "Wpisz kod wyświetlany przez nowe urządzenie.",
-  "Code":
-    "Kod",
-  "Sent. The other device finishes on its own.":
-    "Wysłano. Drugie urządzenie dokończy samo.",
+  "Use recovery key": "Użyj klucza odzyskiwania",
+  "Add a device": "Dodaj urządzenie",
+  "Type the code the new device shows.": "Wpisz kod wyświetlany przez nowe urządzenie.",
+  Code: "Kod",
+  "Sent. The other device finishes on its own.": "Wysłano. Drugie urządzenie dokończy samo.",
   "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
     "Harbor zamyka Twoje logowania do Stremio i klucze kluczem, który mają tylko Twoje urządzenia, więc serwer Harbor nie może ich odczytać.",
-  "This device needs your key":
-    "To urządzenie potrzebuje Twojego klucza",
+  "This device needs your key": "To urządzenie potrzebuje Twojego klucza",
   "Approve it from a device that already has your sign-ins, or use your recovery key.":
     "Zatwierdź je na urządzeniu, które ma już Twoje logowania, albo użyj klucza odzyskiwania.",
-  "New recovery key":
-    "Nowy klucz odzyskiwania",
-  "Copy":
-    "Kopiuj",
-  "Done":
-    "Gotowe",
+  "New recovery key": "Nowy klucz odzyskiwania",
+  Copy: "Kopiuj",
+  Done: "Gotowe",
   "Keep Dolby Vision, HDR10, HLG. Drop SDR.": "Zachowaj Dolby Vision, HDR10 i HLG. Odrzuć SDR.",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
     "Miej Harbor zawsze pod ręką. Zamykaj aplikację do zasobnika systemowego zamiast ją wyłączać i steruj nią z menu zasobnika. Te ustawienia są również na bieżąco odzwierciedlane w menu zasobnika.",
@@ -252,8 +228,8 @@ const catalog07: Record<string, string> = {
   "Leave Big Picture": "Opuść Big Picture",
   "Leave Big Picture and open settings": "Opuść tryb Big Picture i otwórz ustawienia",
   "Leave a comment. No links.": "Dodaj komentarz. Bez linków.",
-  "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
-    "Pozostaw to pole puste, aby używać serwera społeczności Harbor. Wpisz URL, aby zamiast niego używać własnego serwera. Poniższy tryb prywatny w obu przypadkach blokuje wszelką komunikację.",
+  "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
+    "Zostaw puste, aby wyłączyć. Wpisz adres URL, aby użyć własnego serwera. Tryb prywatny poniżej w obu przypadkach wstrzymuje cały kontakt.",
   "Leave empty to use your RPDB key above. Or paste":
     "Pozostaw puste, aby użyć powyższego klucza RPDB. Możesz też wkleić",
   "Leave everything below it alone. Scroll down, click {b1}, then {b2}. Copy the long string it shows you (you only see it once) and bring it back here.":
@@ -266,8 +242,8 @@ const catalog07: Record<string, string> = {
     "Pozostaw wyraźny aktualnie oglądany odcinek i rozmywaj tylko kolejne.",
   "Leave the show?": "Opuścić serial?",
   "Leave the video": "Opuść odtwarzacz",
-  "Leave this blank to use Harbor's own community server, or enter the address of a server you run yourself.":
-    "Pozostaw to pole puste, aby użyć własnego serwera społeczności Harbor, lub wpisz adres samodzielnie uruchomionego serwera.",
+  "Leave this blank to keep it off, or enter the address of a server you run yourself.":
+    "Zostaw puste, aby wyłączyć, albo wpisz adres własnego serwera.",
   "Leave what you're watching?": "Opuścić oglądany materiał?",
   "Leave without saving?": "Opuścić bez zapisywania?",
   Left: "Do lewej",

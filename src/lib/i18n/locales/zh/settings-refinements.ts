@@ -279,8 +279,8 @@ const settingsRefinements: Record<string, string> = {
   "Harbor on your other devices: the web app, the phone remote, and the manga reader remote.":
     "在其他设备上使用 Harbor：网页版、手机遥控器和漫画阅读器遥控器。",
   "Harbor profile showing watch statistics": "显示观看统计的 Harbor 个人资料",
-  "Harbor uses its own community server. You can point it at a server you run yourself.":
-    "Harbor 使用自己的社区服务器。你也可以将其设置为使用自行运行的服务器。",
+  "No server is set, so nothing is looked up or shared. You can point it at a server you run yourself.":
+    "未设置服务器，因此不会查询或共享任何内容。你可以指向自己运行的服务器。",
   "Harbor's built-in peer-to-peer engine, its self-test, and any streaming server you point it at.":
     "Harbor 内置的点对点引擎、自检以及你配置的播放服务器。",
   "Harbor's licence, the projects it is built on, and the people and services that make it possible.":

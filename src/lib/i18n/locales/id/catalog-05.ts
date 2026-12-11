@@ -197,66 +197,43 @@ const catalog: Record<string, string> = {
     "Diputar saat aplikasi terbuka dari pemilihan profil dan saat Anda berganti profil.",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "Profil yang berbagi akun Stremio ini masing-masing mendapat daftar tontonan, tanda sudah ditonton, dan Lanjutkan Menonton sendiri. Semua yang sudah ada di akun tetap milik profil utama. Aplikasi Stremio sendiri tetap menampilkan seluruh pustaka.",
-  "Bring your sign-ins to your other devices":
-    "Bawa info masuk Anda ke perangkat lain",
-  "Active sessions":
-    "Sesi aktif",
-  "online":
-    "online",
-  "Device name":
-    "Nama perangkat",
-  "Sign out all newer sessions":
-    "Keluarkan semua sesi yang lebih baru",
+  "Bring your sign-ins to your other devices": "Bawa info masuk Anda ke perangkat lain",
+  "Active sessions": "Sesi aktif",
+  online: "online",
+  "Device name": "Nama perangkat",
+  "Sign out all newer sessions": "Keluarkan semua sesi yang lebih baru",
   "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
     "Mengeluarkan setiap perangkat yang masuk setelah perangkat ini. Hanya perangkat yang lebih dulu ada yang dapat mengeluarkan perangkat lain.",
-  "No other devices are signed in.":
-    "Tidak ada perangkat lain yang masuk.",
-  "Signed in before this device":
-    "Masuk sebelum perangkat ini",
-  "Automatically sign out old sessions":
-    "Keluarkan sesi lama secara otomatis",
-  "If inactive for":
-    "Jika tidak aktif selama",
-  "1 month":
-    "1 bulan",
-  "Your recovery key":
-    "Kunci pemulihan Anda",
+  "No other devices are signed in.": "Tidak ada perangkat lain yang masuk.",
+  "Signed in before this device": "Masuk sebelum perangkat ini",
+  "Automatically sign out old sessions": "Keluarkan sesi lama secara otomatis",
+  "If inactive for": "Jika tidak aktif selama",
+  "1 month": "1 bulan",
+  "Your recovery key": "Kunci pemulihan Anda",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
     "Simpan di pengelola kata sandi atau tuliskan. Harbor tidak bisa menampilkannya lagi, dan ini jalan kembali jika tidak ada perangkat Anda yang tersedia.",
-  "I've saved it":
-    "Sudah saya simpan",
-  "Approve from another device":
-    "Setujui dari perangkat lain",
+  "I've saved it": "Sudah saya simpan",
+  "Approve from another device": "Setujui dari perangkat lain",
   "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
     "Di perangkat yang memiliki info masuk Anda, buka Pengaturan › Akun Harbor › Tambah perangkat lalu ketik kode ini:",
-  "Waiting for your other device…":
-    "Menunggu perangkat Anda yang lain…",
-  "That recovery key didn't work.":
-    "Kunci pemulihan itu tidak berhasil.",
+  "Waiting for your other device…": "Menunggu perangkat Anda yang lain…",
+  "That recovery key didn't work.": "Kunci pemulihan itu tidak berhasil.",
   "No device is asking with that code yet. Check it and try again.":
     "Belum ada perangkat yang meminta dengan kode itu. Periksa lalu coba lagi.",
-  "Use recovery key":
-    "Gunakan kunci pemulihan",
-  "Add a device":
-    "Tambah perangkat",
-  "Type the code the new device shows.":
-    "Ketik kode yang ditampilkan perangkat baru.",
-  "Code":
-    "Kode",
+  "Use recovery key": "Gunakan kunci pemulihan",
+  "Add a device": "Tambah perangkat",
+  "Type the code the new device shows.": "Ketik kode yang ditampilkan perangkat baru.",
+  Code: "Kode",
   "Sent. The other device finishes on its own.":
     "Terkirim. Perangkat lain akan menyelesaikannya sendiri.",
   "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
     "Harbor mengunci info masuk Stremio dan kunci Anda dengan kunci yang hanya dimiliki perangkat Anda, jadi server Harbor tidak bisa membacanya.",
-  "This device needs your key":
-    "Perangkat ini memerlukan kunci Anda",
+  "This device needs your key": "Perangkat ini memerlukan kunci Anda",
   "Approve it from a device that already has your sign-ins, or use your recovery key.":
     "Setujui dari perangkat yang sudah memiliki info masuk Anda, atau gunakan kunci pemulihan.",
-  "New recovery key":
-    "Kunci pemulihan baru",
-  "Copy":
-    "Salin",
-  "Done":
-    "Selesai",
+  "New recovery key": "Kunci pemulihan baru",
+  Copy: "Salin",
+  Done: "Selesai",
   "Keep Dolby Vision, HDR10, HLG. Drop SDR.": "Pertahankan Dolby Vision, HDR10, HLG. Hapus SDR.",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
     "Agar Harbor selalu mudah diakses, tutup ke baki sistem alih-alih keluar, lalu kontrol dari menu baki. Pengaturan ini juga langsung dicerminkan di menu baki.",
@@ -402,8 +379,8 @@ const catalog: Record<string, string> = {
   "Leave Big Picture": "Keluar dari Big Picture",
   "Leave Big Picture and open settings": "Keluar dari Big Picture dan buka Pengaturan",
   "Leave a comment. No links.": "Tulis komentar. Tanpa tautan.",
-  "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
-    "Kosongkan untuk menggunakan server komunitas Harbor. Masukkan URL untuk menggunakan server Anda sendiri. Mode privat di bawah akan menghentikan semua koneksi dalam kedua kasus.",
+  "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
+    "Kosongkan agar tetap nonaktif. Masukkan URL untuk memakai server milikmu sendiri. Mode privat di bawah menghentikan semua kontak pada kedua kasus.",
   "Leave empty to use your RPDB key above. Or paste":
     "Kosongkan untuk menggunakan kunci RPDB Anda di atas. Atau tempel",
   "Leave everything below it alone. Scroll down, click {b1}, then {b2}. Copy the long string it shows you (you only see it once) and bring it back here.":
@@ -416,8 +393,8 @@ const catalog: Record<string, string> = {
     "Biarkan episode yang sedang Anda tonton tetap jelas dan buramkan hanya episode setelahnya.",
   "Leave the show?": "Keluar dari acara?",
   "Leave the video": "Keluar dari video",
-  "Leave this blank to use Harbor's own community server, or enter the address of a server you run yourself.":
-    "Kosongkan untuk menggunakan server komunitas Harbor, atau masukkan alamat server yang Anda jalankan sendiri.",
+  "Leave this blank to keep it off, or enter the address of a server you run yourself.":
+    "Kosongkan agar tetap nonaktif, atau masukkan alamat server milikmu sendiri.",
   "Leave what you're watching?": "Berhenti menonton?",
   "Leave without saving?": "Keluar tanpa menyimpan?",
   Left: "Kiri",

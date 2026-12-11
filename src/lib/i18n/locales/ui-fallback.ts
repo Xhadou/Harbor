@@ -651,8 +651,8 @@ const uiFallback: Record<string, string> = {
     "Harbor signs out and stops updating your progress. Your list on MyAnimeList is left as it is.",
   "Harbor tries HTTP, HTTPS, reverse proxies, and the provider's default port. Credentials are stored separately.":
     "Harbor tries HTTP, HTTPS, reverse proxies, and the provider's default port. Credentials are stored separately.",
-  "Harbor uses its own community server. You can point it at a server you run yourself.":
-    "Harbor uses its own community server. You can point it at a server you run yourself.",
+  "No server is set, so nothing is looked up or shared. You can point it at a server you run yourself.":
+    "No server is set, so nothing is looked up or shared. You can point it at a server you run yourself.",
   "Head to head": "Head to head",
   "Heads-up time": "Heads-up time",
   "Hide email address": "Hide email address",

@@ -884,8 +884,8 @@ const sweep: Record<string, string> = {
   "Leave Big Picture and open settings": "Sair do Big Picture e abrir as configurações",
   "Leave setup": "Sair da configuração",
   "Leave setup?": "Sair da configuração?",
-  "Leave this blank to use Harbor's own community server, or enter the address of a server you run yourself.":
-    "Deixe em branco para usar o servidor da comunidade do Harbor ou informe o endereço de um servidor seu.",
+  "Leave this blank to keep it off, or enter the address of a server you run yourself.":
+    "Deixe em branco para manter desativado ou insira o endereço de um servidor seu.",
   "Let the TV keep its own theme": "Deixar a TV com o tema dela",
   Letterboxd: "Letterboxd",
   "Letterboxd connection": "Conexão com o Letterboxd",

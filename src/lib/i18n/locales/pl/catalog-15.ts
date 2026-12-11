@@ -475,8 +475,7 @@ const catalog15: Record<string, string> = {
     "Dodatki odpowiedziały na zapytanie „{q}”, ale żadnego wyniku nie można tutaj otworzyć.",
   "Your avatar, banner, and how the whole profile is styled.":
     "Twój awatar, baner i wygląd całego profilu.",
-  "Your avatar, name, and handle across Harbor.":
-    "Twój awatar, nazwa i identyfikator w całym Harbor.",
+  "Your avatar and name across Harbor.": "Twój awatar i nazwa w całym Harbor.",
   "Your award pack": "Twój zestaw nagród",
   "Your badge pack": "Twój zestaw odznak",
   "Your browser's storage is full. Remove custom icons or delete profiles to free up space, then try again.":

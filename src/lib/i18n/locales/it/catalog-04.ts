@@ -1141,8 +1141,8 @@ const catalog04: Record<string, string> = {
   "Leave Big Picture": "Esci da Big Picture",
   "Leave Big Picture and open settings": "Esci da Big Picture e apri le Impostazioni",
   "Leave a comment. No links.": "Lascia un commento. Niente link.",
-  "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
-    "Lascia vuoto per usare il server della community di Harbor. In alternativa, inserisci un URL per usare il tuo server. La modalità privata qui sotto impedisce ogni contatto in entrambi i casi.",
+  "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
+    "Lascia vuoto per tenerlo disattivato. Inserisci un URL per usare un server che gestisci tu. La modalità privata qui sotto interrompe ogni contatto in entrambi i casi.",
   "Leave everything below it alone. Scroll down, click {b1}, then {b2}. Copy the long string it shows you (you only see it once) and bring it back here.":
     "Lascia invariato tutto ciò che trovi sotto. Scorri verso il basso, fai clic su {b1}, poi su {b2}. Copia la lunga stringa visualizzata, che vedrai una sola volta, e riportala qui.",
   "Leave group": "Abbandona il gruppo",
@@ -1153,8 +1153,8 @@ const catalog04: Record<string, string> = {
     "Lascia ben visibile l'episodio a cui sei arrivato e sfoca solo quelli successivi.",
   "Leave the show?": "Abbandonare la serie?",
   "Leave the video": "Esci dal video",
-  "Leave this blank to use Harbor's own community server, or enter the address of a server you run yourself.":
-    "Lascia vuoto per usare il server della community di Harbor oppure inserisci l'indirizzo di un server gestito da te.",
+  "Leave this blank to keep it off, or enter the address of a server you run yourself.":
+    "Lascia vuoto per tenerlo disattivato, oppure inserisci l'indirizzo di un server che gestisci tu.",
   "Leave what you're watching?": "Vuoi interrompere la visione?",
   Left: "Sinistra",
   "Left edge": "Bordo sinistro",

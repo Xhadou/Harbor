@@ -297,8 +297,8 @@ const settingsRefinements: Record<string, string> = {
   "Harbor on your other devices: the web app, the phone remote, and the manga reader remote.":
     "他のデバイスでも Harbor を利用できます。Web アプリ、スマートフォンのリモコン、漫画リーダーのリモコンがあります。",
   "Harbor profile showing watch statistics": "視聴統計を表示したHarborプロフィール",
-  "Harbor uses its own community server. You can point it at a server you run yourself.":
-    "Harborは独自のコミュニティサーバーを使用します。自分で運用するサーバーに変更することもできます。",
+  "No server is set, so nothing is looked up or shared. You can point it at a server you run yourself.":
+    "サーバーが設定されていないため、検索も共有も行われません。自分で運用するサーバーを指定することもできます。",
   "Harbor's built-in peer-to-peer engine, its self-test, and any streaming server you point it at.":
     "Harbor 内蔵の P2P エンジン、その自己診断、接続先の配信サーバーを設定します。",
   "Harbor's licence, the projects it is built on, and the people and services that make it possible.":

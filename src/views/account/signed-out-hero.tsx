@@ -1,4 +1,3 @@
-import harborScreenshot from "@/assets/settings-preview/harbor-profile.png";
 import stremioLogo from "@/assets/stremio.png";
 import nuvioLogo from "@/assets/nuvio.png";
 import { useT } from "@/lib/i18n";
@@ -37,21 +36,6 @@ export function SignedOutHero({ onSignIn }: { onSignIn: (mode: "register" | "sig
             </button>
           </div>
         </div>
-        <figure className="m-0 min-w-0">
-          <div className="relative aspect-[1005/405] overflow-hidden rounded-[12px] bg-canvas">
-            <img
-              src={harborScreenshot}
-              alt={t("Harbor profile showing watch statistics")}
-              width={1221}
-              height={849}
-              draggable={false}
-              className="pointer-events-none absolute left-[-21.4925%] top-[-15.8025%] block h-auto w-[121.4925%] max-w-none select-none"
-            />
-          </div>
-          <figcaption className="mt-3 text-[15px] leading-[22px] text-ink-muted">
-            {t("Your profile")}
-          </figcaption>
-        </figure>
       </div>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-edge-soft py-6">
         <img

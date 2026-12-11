@@ -9416,7 +9416,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "own server",
       "sync endpoint",
       "point to server",
-      "sync.harborcommunity.site",
     ],
   },
   {

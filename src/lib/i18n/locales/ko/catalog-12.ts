@@ -34,8 +34,7 @@ const catalog12: Record<string, string> = {
     '애드온이 "{q}"에 응답했지만 여기서 열 수 있는 결과가 없습니다.',
   "Your avatar, banner, and how the whole profile is styled.":
     "아바타와 배너, 프로필 전체의 스타일입니다.",
-  "Your avatar, name, and handle across Harbor.":
-    "Harbor 전반에 표시되는 아바타, 이름 및 핸들입니다.",
+  "Your avatar and name across Harbor.": "Harbor 전체에서 사용하는 아바타와 이름입니다.",
   "Your award pack": "내 어워드 팩",
   "Your badge pack": "내 배지 팩",
   "Your browser's storage is full. Remove custom icons or delete profiles to free up space, then try again.":

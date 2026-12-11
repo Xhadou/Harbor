@@ -1653,8 +1653,7 @@ const personalization: Record<string, string> = {
   "Your Trakt watchlist": "Trakt izleme listeniz",
   "Your account hasn't picked its free {code} address yet. Cloudflare only asks the first time. Quick to set up.":
     "Hesabınız henüz ücretsiz {code} adresini seçmemiş. Cloudflare bunu yalnızca ilk seferde sorar. Kurulumu çok kısa sürer.",
-  "Your avatar, name, and handle across Harbor.":
-    "Harbor genelinde avatarınız, adınız ve kullanıcı adınız.",
+  "Your avatar and name across Harbor.": "Harbor genelinde avatarınız ve adınız.",
   "Your canvas runs in a sandbox with no scripts, so use HTML and CSS for layout and art.":
     "Tuvaliniz, komut dosyalarının çalışmadığı korumalı bir alandadır. Düzen ve görseller için HTML ile CSS kullanın.",
   "Your color": "Renginiz",

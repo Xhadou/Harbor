@@ -1,6 +1,5 @@
 const settingsFill: Record<string, string> = {
-  "Your avatar, name, and handle across Harbor.":
-    "صورتك الرمزية واسمك ومُعرِّفك في جميع أنحاء Harbor.",
+  "Your avatar and name across Harbor.": "صورتك الرمزية واسمك في كل أنحاء Harbor.",
   'Adds an "Ask AI" button to search, so you can type things like a plain-language request.':
     'يضيف زر "اسأل الذكاء الاصطناعي" إلى البحث، لتكتب طلبك بلغة بسيطة ومباشرة.',
   "Get a key at": "احصل على مفتاح من",
@@ -46,8 +45,8 @@ const settingsFill: Record<string, string> = {
     "يتحقّق أولًا من قاعدة البيانات المشتركة. وعندما تكون هذه الترجمة بالتحديد قد تمّت مزامنتها من قِبل شخص آخر، تنضبط ترجمتك في مكانها دون أي تحليل.",
   "Community sync server": "خادم مزامنة المجتمع",
   "https://sync.example.com": "https://sync.example.com",
-  "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
-    "اتركه فارغًا لاستخدام خادم المجتمع الخاص بـ Harbor. أدخِل عنوان URL للإشارة إلى خادمك الخاص بدلًا من ذلك. ويوقف الوضع الخاص أدناه كل اتصال في كلتا الحالتين.",
+  "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
+    "اتركه فارغًا لإبقائه متوقفًا. أدخل عنوان URL لاستخدام خادم تديره بنفسك. يوقف الوضع الخاص أدناه كل اتصال في الحالتين.",
   "Private mode": "الوضع الخاص",
   "Never contact the community server in either direction. Nothing is looked up and nothing is contributed from this device.":
     "لا يتّصل بخادم المجتمع في أيّ اتجاه على الإطلاق. لا يُجرى أي استعلام ولا تُرسَل أي مساهمة من هذا الجهاز.",

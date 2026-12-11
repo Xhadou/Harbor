@@ -305,8 +305,8 @@ const settingsRefinements: Record<string, string> = {
     "Harbor auf deinen anderen Geräten: Web-App, Handyfernbedienung und Manga-Leser-Fernbedienung.",
   "Harbor profile showing watch statistics":
     "Harbor-Profil mit Statistiken zu angesehenen Inhalten",
-  "Harbor uses its own community server. You can point it at a server you run yourself.":
-    "Harbor nutzt seinen eigenen Community-Server. Du kannst stattdessen einen selbst betriebenen Server eintragen.",
+  "No server is set, so nothing is looked up or shared. You can point it at a server you run yourself.":
+    "Kein Server festgelegt, daher wird nichts abgefragt oder geteilt. Du kannst einen eigenen Server angeben.",
   "Harbor's built-in peer-to-peer engine, its self-test, and any streaming server you point it at.":
     "Harbors integrierte Peer-to-Peer-Engine, ihr Selbsttest und deine eingerichteten Streamingserver.",
   "Harbor's licence, the projects it is built on, and the people and services that make it possible.":

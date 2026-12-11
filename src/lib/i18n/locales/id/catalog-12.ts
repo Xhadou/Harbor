@@ -65,8 +65,7 @@ const catalog: Record<string, string> = {
     'Addon Anda memberikan hasil untuk "{q}", tetapi tidak ada hasil yang dapat dibuka di sini.',
   "Your avatar, banner, and how the whole profile is styled.":
     "Avatar, banner, dan gaya seluruh profil Anda.",
-  "Your avatar, name, and handle across Harbor.":
-    "Avatar, nama, dan nama pengguna Anda di seluruh Harbor.",
+  "Your avatar and name across Harbor.": "Avatar dan namamu di seluruh Harbor.",
   "Your award pack": "Paket penghargaan Anda",
   "Your badge pack": "Paket lencana Anda",
   "Your bank locked the account": "Bank Anda mengunci rekening",

@@ -288,8 +288,8 @@ const settingsRefinements: Record<string, string> = {
   "Harbor on your other devices: the web app, the phone remote, and the manga reader remote.":
     "Harbor على أجهزتك الأخرى: تطبيق الويب، والتحكم عبر الهاتف، والتحكم بقارئ المانغا.",
   "Harbor profile showing watch statistics": "ملف شخصي في Harbor يعرض إحصاءات المشاهدة",
-  "Harbor uses its own community server. You can point it at a server you run yourself.":
-    "يستخدم Harbor خادم المجتمع الخاص به. يمكنك توجيهه إلى خادم تديره بنفسك.",
+  "No server is set, so nothing is looked up or shared. You can point it at a server you run yourself.":
+    "لم يتم تعيين خادم، لذا لا يُبحث عن شيء ولا يُشارك شيء. يمكنك توجيهه إلى خادم تديره بنفسك.",
   "Harbor's built-in peer-to-peer engine, its self-test, and any streaming server you point it at.":
     "محرك الند للند المدمج في Harbor، واختباره الذاتي، وأي خادم بث تختاره.",
   "Harbor's licence, the projects it is built on, and the people and services that make it possible.":

@@ -271,8 +271,8 @@ const settingsFill: Record<string, string> = {
     "Préserve la mémoire du Web. Harbor serait bien plus pauvre sans elle.",
   "Keeps watching through playback and gently re-nudges the timing if the subtitle slips out of sync partway through.":
     "Poursuit la surveillance pendant la lecture et réajuste doucement la synchronisation si les sous-titres se décalent en cours de route.",
-  "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
-    "Laissez ce champ vide pour utiliser le serveur communautaire de Harbor. Saisissez une URL pour utiliser votre propre serveur à la place. Le mode privé ci-dessous bloque tout contact dans les deux cas.",
+  "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
+    "Laissez vide pour le garder désactivé. Saisissez une URL pour utiliser un serveur que vous gérez. Le mode privé ci-dessous coupe tout contact dans les deux cas.",
   "Let structural tiers auto-apply": "Appliquer automatiquement les niveaux structurels",
   "Liquid Glass": "Verre liquide",
   "Liquid glass": "Verre liquide",
@@ -498,8 +498,7 @@ const settingsFill: Record<string, string> = {
   "X-Ray needs a TMDB key": "X-Ray nécessite une clé TMDB",
   "X-Ray reads the cast and their photos from TMDB. Without a TMDB key there is no cast to match against. Add your free key under Library & metadata.":
     "X-Ray récupère les membres de la distribution et leurs photos depuis TMDB. Sans clé TMDB, aucune distribution ne peut servir de référence. Ajoutez votre clé gratuite dans Bibliothèque et métadonnées.",
-  "Your avatar, name, and handle across Harbor.":
-    "Votre avatar, votre nom et votre identifiant dans Harbor.",
+  "Your avatar and name across Harbor.": "Votre avatar et votre nom dans tout Harbor.",
   "Your own private {name}, bundled with Debridge": "Votre {name} privé, fourni avec Debridge",
   "Your Stremio library": "Votre médiathèque Stremio",
   "{count} added": "{count} ajoutés",

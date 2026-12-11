@@ -793,8 +793,8 @@ const sweep: Record<string, string> = {
   "Leave Big Picture and open settings": "Thoát chế độ Màn hình lớn và mở Cài đặt",
   "Leave setup": "Thoát thiết lập",
   "Leave setup?": "Thoát thiết lập?",
-  "Leave this blank to use Harbor's own community server, or enter the address of a server you run yourself.":
-    "Để trống để dùng máy chủ cộng đồng của Harbor hoặc nhập địa chỉ máy chủ do bạn tự vận hành.",
+  "Leave this blank to keep it off, or enter the address of a server you run yourself.":
+    "Để trống để tắt, hoặc nhập địa chỉ máy chủ do bạn tự chạy.",
   "Let the TV keep its own theme": "Giữ nguyên giao diện riêng của TV",
   "Letterboxd connection": "Kết nối Letterboxd",
   "Letterboxd, Trakt, Metacritic, and audience scores.":

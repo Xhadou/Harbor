@@ -293,8 +293,8 @@ const settingsRefinements: Record<string, string> = {
   "Harbor on your other devices: the web app, the phone remote, and the manga reader remote.":
     "Harbor trên các thiết bị khác: ứng dụng web, điều khiển bằng điện thoại và điều khiển trình đọc manga.",
   "Harbor profile showing watch statistics": "Hồ sơ Harbor hiển thị thống kê xem",
-  "Harbor uses its own community server. You can point it at a server you run yourself.":
-    "Harbor dùng máy chủ cộng đồng riêng. Bạn có thể đổi sang máy chủ do chính mình vận hành.",
+  "No server is set, so nothing is looked up or shared. You can point it at a server you run yourself.":
+    "Chưa đặt máy chủ nào, nên không có gì được tra cứu hay chia sẻ. Bạn có thể trỏ tới máy chủ do bạn tự chạy.",
   "Harbor's built-in peer-to-peer engine, its self-test, and any streaming server you point it at.":
     "Bộ máy ngang hàng tích hợp của Harbor, tính năng tự kiểm tra và máy chủ phát trực tuyến bạn chỉ định.",
   "Harbor's licence, the projects it is built on, and the people and services that make it possible.":
