@@ -1,0 +1,8 @@
+name = "harbor-service"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "harbor-service"
+database_id = "50fda432-be01-4e2c-8798-6096a83755d7"

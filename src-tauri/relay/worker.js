@@ -56,13 +56,16 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === "/" || url.pathname === "/health") {
       return new Response(
-        JSON.stringify({ ok: true, version: WORKER_VERSION, hosts: [...PROXY_HOSTS] }),
+        JSON.stringify({ ok: true, version: WORKER_VERSION, hosts: env.NO_PROXY ? [] : [...PROXY_HOSTS] }),
         {
           headers: { "content-type": "application/json", "access-control-allow-origin": "*" },
         },
       );
     }
-    if (url.pathname === "/proxy") return handleProxy(req, url);
+    if (url.pathname === "/proxy") {
+      // Set NO_PROXY on a relay that should only carry rooms.
+      return env.NO_PROXY ? new Response("not found", { status: 404 }) : handleProxy(req, url);
+    }
     const m = url.pathname.match(ALLOWED_PATH);
     if (!m) return new Response("not found", { status: 404 });
     if (req.headers.get("upgrade") !== "websocket") {
