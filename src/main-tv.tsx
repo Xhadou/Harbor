@@ -1,6 +1,5 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { hydrateCustomThemes } from "@/lib/custom-themes";
 import { applyOsDataset } from "@/lib/platform";
 import { getUiLanguage } from "@/lib/i18n/store";
 import { ensureUiLocale } from "@/lib/i18n/load-locale";
@@ -27,7 +26,7 @@ applyOsDataset();
 
 async function mount() {
   performance.mark("harbor:mount-start");
-  await Promise.all([loadSecrets(), hydrateCustomThemes().catch(() => {})]);
+  await loadSecrets();
   performance.mark("harbor:secrets-done");
   // Only the selected language, and only if it is not the one compiled in.
   // The other catalogs never enter this entry's graph.

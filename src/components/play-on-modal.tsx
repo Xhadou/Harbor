@@ -26,7 +26,6 @@ import {
   probeInstance,
   stopAdvertisingHarbor,
   sweepHarborInstances,
-  themeLabel,
   type HarborIdentity,
   type HarborInstance,
   type HarborReach,
@@ -41,12 +40,11 @@ export function PlayOnModal() {
   const request = usePlayOnRequest();
   const { settings } = useSettings();
   const commandable = settings.serveWebUi || settings.remoteControlEnabled;
-  const themeId = settings.theme.preset;
 
   useEffect(() => {
     if (!isTauri) return;
-    void advertiseHarbor({ commandable, theme: themeId });
-  }, [commandable, themeId]);
+    void advertiseHarbor({ commandable });
+  }, [commandable]);
 
   useEffect(() => {
     if (!isTauri) return;
@@ -58,7 +56,7 @@ export function PlayOnModal() {
   return (
     <>
       <PlayOnReceiver />
-      {request ? <PlayOnPanel request={request} themeId={themeId} /> : null}
+      {request ? <PlayOnPanel request={request} /> : null}
       <PlayOnPairHost />
     </>
   );
@@ -87,7 +85,7 @@ function QueueButton({
   );
 }
 
-function PlayOnPanel({ request, themeId }: { request: PlayOnRequest; themeId: string }) {
+function PlayOnPanel({ request }: { request: PlayOnRequest }) {
   const t = useT();
   const { openPicker } = useView();
   const [identity, setIdentity] = useState<HarborIdentity | null>(null);
@@ -169,9 +167,8 @@ function PlayOnPanel({ request, themeId }: { request: PlayOnRequest; themeId: st
       resume: true,
       fromInstance: identity?.id,
       fromName: identity?.name,
-      theme: themeId,
     }),
-    [request, identity, themeId],
+    [request, identity],
   );
 
   const clearRow = useCallback((id: string) => {
@@ -226,7 +223,6 @@ function PlayOnPanel({ request, themeId }: { request: PlayOnRequest; themeId: st
   const localDetail = [
     platformLabel(identity?.platform ?? ""),
     `Harbor ${identity?.version || APP_VERSION}`,
-    themeLabel(themeId),
   ]
     .filter(Boolean)
     .join(" / ");
@@ -266,7 +262,6 @@ function PlayOnPanel({ request, themeId }: { request: PlayOnRequest; themeId: st
             name={localName}
             platform={identity?.platform ?? ""}
             detail={localDetail}
-            theme={themeId}
             state="self"
             onActivate={playHere}
             activateLabel={t("Play here")}
@@ -291,7 +286,6 @@ function PlayOnPanel({ request, themeId }: { request: PlayOnRequest; themeId: st
                 name={label}
                 platform={peer.platform}
                 detail={describeInstance(peer)}
-                theme={peer.theme}
                 state={state}
                 status={status}
                 stagger={entry.stagger}

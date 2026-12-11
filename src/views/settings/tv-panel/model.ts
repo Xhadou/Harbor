@@ -6,7 +6,7 @@ import {
   type TvChoice,
 } from "./model-lists.ts";
 
-export type TvWire = "settings" | "theme" | "playerlayout";
+export type TvWire = "settings" | "playerlayout";
 
 export type TvValue = boolean | string | string[];
 

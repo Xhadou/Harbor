@@ -1,14 +1,13 @@
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { subscribeCustomThemes } from "./custom-themes";
 import { t } from "./i18n";
 import { subscribe as subscribeLanguage } from "./i18n/store";
 import { subscribeUiCatalog } from "./i18n/translate";
 import { isWindowsDesktop } from "./platform";
-import type { Settings } from "./settings/types";
-import { DEFAULT_THEME, getTrayThemes, isLightColor, resolveTokens } from "./theme";
+import { DEFAULT_TOKENS, isLightColor } from "./theme";
 import {
   resolveTrayTokens,
+  TRAY_DEFAULT_THEME_ID,
   TRAY_HOVER_TOKEN,
   TRAY_MENU_FONT,
   TRAY_TOKEN_KEYS,
@@ -26,7 +25,7 @@ function label(key: string, englishFallback: string): string {
   return translated === key ? englishFallback : translated;
 }
 
-export function startTrayMenuBridge(readSettings: () => Settings): TrayMenuBridge | null {
+export function startTrayMenuBridge(): TrayMenuBridge | null {
   if (
     !("__TAURI_INTERNALS__" in window) ||
     !isWindowsDesktop() ||
@@ -39,7 +38,7 @@ export function startTrayMenuBridge(readSettings: () => Settings): TrayMenuBridg
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 1;
   const context = canvas.getContext("2d", { alpha: false, willReadFrequently: true });
-  const defaults = resolveTokens(DEFAULT_THEME);
+  const defaults = DEFAULT_TOKENS;
   let disposed = false;
   let queued = false;
   let frame = 0;
@@ -101,14 +100,11 @@ export function startTrayMenuBridge(readSettings: () => Settings): TrayMenuBridg
     frame = 0;
     queued = false;
     if (disposed) return;
-    const settings = readSettings();
     const style = getComputedStyle(root);
     const computed = Object.fromEntries(
       TRAY_TOKEN_KEYS.map((key) => [key, style.getPropertyValue(key)]),
     );
-    const tokens = resolveTrayTokens(settings.theme, computed, (value) =>
-      CSS.supports("color", value),
-    );
+    const tokens = resolveTrayTokens(computed, (value) => CSS.supports("color", value));
     solidSurfaces(tokens);
     tokens[TRAY_HOVER_TOKEN] = hoverToken(tokens);
     const labels: TrayLabels = {
@@ -121,16 +117,12 @@ export function startTrayMenuBridge(readSettings: () => Settings): TrayMenuBridg
       quit: t("Quit Harbor"),
       error: t("Could not apply this change. Try again."),
     };
-    const themes = getTrayThemes();
-    if (settings.theme.customColors || settings.theme.preset === "custom") {
-      themes.push({ id: "custom", name: t("Custom") });
-    }
+    // The look is fixed, so the native menu's theme list holds the one entry it needs.
+    const themes = [{ id: TRAY_DEFAULT_THEME_ID, name: t("Default") }];
     if (context) context.font = TRAY_MENU_FONT;
     const measure = (text: string) => context?.measureText(text).width ?? text.length * 8;
     const display: TrayDisplay = {
-      themeId: themes.some((theme) => theme.id === settings.theme.preset)
-        ? settings.theme.preset
-        : DEFAULT_THEME.preset,
+      themeId: TRAY_DEFAULT_THEME_ID,
       themes,
       tokens,
       labels,
@@ -201,7 +193,6 @@ export function startTrayMenuBridge(readSettings: () => Settings): TrayMenuBridg
     }
     refresh();
   };
-  const stopThemes = subscribeCustomThemes(refresh);
   const stopLanguage = subscribeLanguage(refresh);
   const stopCatalog = subscribeUiCatalog(refresh);
   document.addEventListener("visibilitychange", onVisibility);
@@ -215,7 +206,6 @@ export function startTrayMenuBridge(readSettings: () => Settings): TrayMenuBridg
       if (frame) cancelAnimationFrame(frame);
       rootObserver.disconnect();
       headObserver.disconnect();
-      stopThemes();
       stopLanguage();
       stopCatalog();
       document.removeEventListener("visibilitychange", onVisibility);

@@ -1,10 +1,9 @@
 import { addonBaseUrl } from "@/lib/addon-url";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, LayoutGrid, List } from "lucide-react";
+import { LayoutGrid, List } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useSettings } from "@/lib/settings";
 import { useScrollMemory, useView } from "@/lib/view";
-import { layoutHasGlobalBack } from "@/lib/theme";
 import type { Meta } from "@/lib/cinemeta";
 import { tmdbDiscover, tmdbCollection } from "@/lib/providers/tmdb";
 import { fetchTraktList } from "@/lib/trakt/lists";
@@ -232,7 +231,6 @@ export function FolderHubView({
   sourceId: string;
   active?: boolean;
 }) {
-  const { goBack } = useView();
   const { settings, update } = useSettings();
   const { authKey } = useAuth();
   const t = useT();
@@ -306,15 +304,6 @@ export function FolderHubView({
 
       <div className="relative z-10 flex w-full flex-col gap-10 px-10 pb-24 pt-24 md:px-12">
         <div className="flex items-center gap-4">
-          {!layoutHasGlobalBack() && (
-            <button
-              onClick={() => goBack()}
-              aria-label={t("Back")}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-elevated text-ink-muted transition-colors hover:text-ink"
-            >
-              <ArrowLeft size={18} strokeWidth={2.2} />
-            </button>
-          )}
           <h1 className="mac-page-title line-clamp-1 font-display text-[32px] font-medium leading-none tracking-tight text-ink drop-shadow-sm">
             {folder.title}
           </h1>

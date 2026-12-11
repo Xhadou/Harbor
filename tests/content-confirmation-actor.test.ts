@@ -10,7 +10,7 @@ import { ConfirmableAction } from "../src/components/context-menu/action-items.t
 import { executeContextAction } from "../src/lib/context-actions.ts";
 import { composeQuotedBody, parseQuotedBody } from "../src/lib/ratings/quote.ts";
 
-for (const kind of ["group", "theme"] as const) {
+for (const kind of ["group"] as const) {
   test(`${kind} comment confirmation rejects an actor change even when the displayed handle is unchanged`, async () => {
     const dom = new JSDOM("<!doctype html><div id='root'></div>", {
       url: "https://fixture.invalid",
@@ -88,10 +88,7 @@ for (const kind of ["group", "theme"] as const) {
       "./comment-composer": { CommentComposer: noop },
       "../time-ago": { timeAgo: () => "just now" },
     };
-    const path =
-      kind === "group"
-        ? "../src/views/group/post-item.tsx"
-        : "../src/views/settings/theme-panel/custom-themes-section/community-store/comments/comment-item.tsx";
+    const path = "../src/views/group/post-item.tsx";
     const output = ts.transpileModule(readFileSync(new URL(path, import.meta.url), "utf8"), {
       compilerOptions: {
         jsx: ts.JsxEmit.ReactJSX,
@@ -108,10 +105,9 @@ for (const kind of ["group", "theme"] as const) {
     const root = createRoot(document.getElementById("root")!);
     const item = {
       id: "fixture-comment",
-      themeId: "fixture-theme",
       groupId: "fixture-group",
       body: "Fixture body",
-      author: kind === "group" ? { handle: "writer", alias: "Writer" } : "Writer",
+      author: { handle: "writer", alias: "Writer" },
       authorHandle: "writer",
       canDelete: true,
       createdAt: "2026-09-11",
@@ -120,22 +116,9 @@ for (const kind of ["group", "theme"] as const) {
       pinned: false,
       likeCount: 0,
     };
-    const props =
-      kind === "group"
-        ? { post: item, groupId: item.groupId, onChanged: unexpected, onRemoved: noop }
-        : {
-            comment: item,
-            onDelete: async () => {
-              writes++;
-            },
-            signedIn: true,
-          };
+    const props = { post: item, groupId: item.groupId, onChanged: unexpected, onRemoved: noop };
     try {
-      await React.act(() =>
-        root.render(
-          React.createElement(kind === "group" ? exports.PostItem : exports.CommentItem, props),
-        ),
-      );
+      await React.act(() => root.render(React.createElement(exports.PostItem, props)));
       const source = targetFactory();
       const action = source.actions().find((row) => row.confirmation);
       assert.ok(action?.confirmation);

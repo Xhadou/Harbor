@@ -19,8 +19,6 @@ import { openMyProfile } from "@/lib/social/open-my-profile";
 import { canOpenProfile } from "@/lib/social/open-profile";
 import { currentAuthor, subscribeAuthor } from "@/lib/theme-auth";
 import { captureSocialActor, assertSocialActor } from "@/lib/social/action-actor";
-import { activeLayout, getThemeById, type ChromeNavId } from "@/lib/theme";
-import { usePreviewNavCustomization, useThemePreview } from "@/lib/theme-preview";
 import { useView, type PlayerSrc, type View } from "@/lib/view";
 import { capturePlaybackActor, isPlaybackActorCurrent } from "@/lib/playback-history";
 import {
@@ -30,7 +28,7 @@ import {
 } from "@/lib/app-back";
 import { ContextNavigationIcon } from "./context-navigation-icon";
 import { useAvailableNavItems } from "./nav-items";
-import { resolveContextNavigation, resolveSidebarNavigation } from "./navigation-policy";
+import { resolveSidebarNavigation } from "./navigation-policy";
 
 const navigationListeners = new Set<() => void>();
 function notifyPageNavigation() {
@@ -47,7 +45,7 @@ export function useSidebarNavigation() {
   const { settings } = useSettings();
   const { locked, hiddenTabs } = useParental();
   const kid = useActiveKid();
-  const customization = usePreviewNavCustomization(settings.navCustomization);
+  const customization = settings.navCustomization;
   const items = useAvailableNavItems();
   const policy = {
     kid: !!kid,
@@ -129,12 +127,8 @@ export function usePageContextTarget({ includePlayer = false } = {}): ContextMen
   const sectionBack = useSyncExternalStore(subscribeBackHandlers, hasBackHandlers, () => false);
   const { activeProfile } = useProfiles();
   const author = useSyncExternalStore(subscribeAuthor, currentAuthor, () => null);
-  const preview = useThemePreview();
   const t = useT();
   const { settings, customization, policy, kid, locked } = navigation;
-  const layout = preview?.layout ?? activeLayout(settings.theme);
-  const customChrome =
-    layout === "custom" ? getThemeById(settings.theme.preset)?.chrome : undefined;
   const available = view.topKind !== "picker" && (view.player ? includePlayer : !view.chromeHidden);
   const page =
     view.topKind === "person"
@@ -173,16 +167,9 @@ export function usePageContextTarget({ includePlayer = false } = {}): ContextMen
           emitListToast(t("Link copied"));
         },
       });
-    const entries = resolveContextNavigation(navigation.items, customization, policy, customChrome);
+    const entries = resolveSidebarNavigation(navigation.items, customization, policy);
     const destinations: ContextAction[] = entries.map(({ item, gated }) => {
-      const customIcon = customChrome?.icons?.[item.id as ChromeNavId];
-      const icon = (
-        <ContextNavigationIcon
-          item={item}
-          active={view.view === item.view}
-          customIcon={customIcon}
-        />
-      );
+      const icon = <ContextNavigationIcon item={item} active={view.view === item.view} />;
       return {
         id: `page:go:${item.id}`,
         label: t(item.label),
@@ -265,7 +252,6 @@ export function usePageContextTarget({ includePlayer = false } = {}): ContextMen
     () => notifyPageNavigation(),
     [
       customization,
-      settings.theme,
       settings.hideContent,
       settings.showPlaylistsTab,
       policy.hiddenTabs,
@@ -275,7 +261,6 @@ export function usePageContextTarget({ includePlayer = false } = {}): ContextMen
       view.canGoBack,
       localBack,
       available,
-      customChrome,
       activeProfile?.id,
       author,
       t,

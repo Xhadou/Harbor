@@ -2,12 +2,7 @@ import { Check, Laptop, Monitor, Smartphone, Tv } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { usePairedHarbors } from "@/lib/lan-trust";
-import {
-  themeSwatch,
-  type HarborDeviceState,
-  type HarborInstance,
-  type HarborTrust,
-} from "./play-on-lan";
+import { type HarborDeviceState, type HarborInstance, type HarborTrust } from "./play-on-lan";
 
 export function usePairedIds(): ReadonlySet<string> {
   const rows = usePairedHarbors();
@@ -113,45 +108,18 @@ function PlatformGlyph({ platform, size }: { platform: string; size: number }) {
   return <Smartphone size={size} strokeWidth={stroke} />;
 }
 
-function ThemeTile({
-  platform,
-  theme,
-  done,
-}: {
-  platform: string;
-  theme: string | null | undefined;
-  done: boolean;
-}) {
-  const swatch = useMemo(() => themeSwatch(theme), [theme]);
-  const glyph = done ? (
-    <Check size={19} strokeWidth={2.4} />
-  ) : (
-    <PlatformGlyph platform={platform} size={19} />
-  );
-  if (done || !swatch) {
-    return (
-      <span
-        className={`flex size-11 shrink-0 items-center justify-center rounded-lg ${
-          done ? "bg-accent-soft text-accent" : "bg-elevated text-ink-muted"
-        }`}
-      >
-        {glyph}
-      </span>
-    );
-  }
+function PlatformTile({ platform, done }: { platform: string; done: boolean }) {
   return (
     <span
-      className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-lg ring-1 ring-edge-soft"
-      style={{
-        background: `linear-gradient(155deg, ${swatch[1]}, ${swatch[0]})`,
-        color: swatch[2],
-      }}
+      className={`flex size-11 shrink-0 items-center justify-center rounded-lg ${
+        done ? "bg-accent-soft text-accent" : "bg-elevated text-ink-muted"
+      }`}
     >
-      {glyph}
-      <span
-        className="absolute inset-x-0 bottom-0 h-[3px]"
-        style={{ background: swatch[2], opacity: 0.6 }}
-      />
+      {done ? (
+        <Check size={19} strokeWidth={2.4} />
+      ) : (
+        <PlatformGlyph platform={platform} size={19} />
+      )}
     </span>
   );
 }
@@ -198,7 +166,6 @@ export type HarborDeviceCardProps = {
   name: string;
   platform: string;
   detail: string;
-  theme?: string | null;
   state: HarborDeviceState;
   note?: string;
   status?: CardStatus;
@@ -228,7 +195,6 @@ export function HarborDeviceCard({
   name,
   platform,
   detail,
-  theme,
   state,
   note,
   status,
@@ -277,7 +243,7 @@ export function HarborDeviceCard({
 
   const body = (
     <>
-      <ThemeTile platform={platform} theme={theme} done={done} />
+      <PlatformTile platform={platform} done={done} />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex flex-wrap items-center gap-2">
           <span

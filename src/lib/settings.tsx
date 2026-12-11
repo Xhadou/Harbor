@@ -9,10 +9,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { applyTheme, isKnownPreset, nextColorTheme } from "@/lib/theme";
+import { applyTheme } from "@/lib/theme";
 import { applyAppIcon } from "@/lib/app-icon";
-import { getCustomThemes, subscribeCustomThemes } from "@/lib/custom-themes";
-import { loadBgImage, saveBgImage } from "@/lib/theme-storage";
 import { effectiveTmdbLanguage, setTmdbLanguage } from "@/lib/providers/tmdb/tmdb-client";
 import { setPosterBaseUrl, setPosterLanguage } from "@/lib/providers/rpdb";
 import { setMdblistBatchKey } from "@/lib/providers/mdblist-batch";
@@ -152,26 +150,6 @@ export function SettingsProvider({
   setTmdbLanguage(settings.tmdbLanguage);
   setPosterLanguage(settings.tmdbImageLangs, settings.tmdbLanguage, settings.uiLanguage);
 
-  const lastSavedImageRef = useRef<{ profileId: string; image: string | null }>({
-    profileId: sourceRef.current.profileId,
-    image: null,
-  });
-
-  useEffect(() => {
-    let cancelled = false;
-    const activeId = sourceRef.current.profileId;
-    void loadBgImage(activeId).then((img) => {
-      if (cancelled || !img) return;
-      lastSavedImageRef.current = { profileId: activeId, image: img };
-      setSettings((s) =>
-        s.theme.backgroundImage ? s : { ...s, theme: { ...s.theme, backgroundImage: img } },
-      );
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   useEffect(() => {
     let cancelled = false;
     const started = { profileId: sourceRef.current.profileId, linked: sourceRef.current.linked };
@@ -217,19 +195,6 @@ export function SettingsProvider({
   useEffect(() => {
     setSettings((s) => (isRemovedBuiltinAvatar(s.harborAvatar) ? { ...s, harborAvatar: null } : s));
   }, []);
-
-  useEffect(() => {
-    const activeId = sourceRef.current.profileId;
-    const img = settings.theme.backgroundImage;
-    if (
-      lastSavedImageRef.current.profileId === activeId &&
-      lastSavedImageRef.current.image === img
-    ) {
-      return;
-    }
-    lastSavedImageRef.current = { profileId: activeId, image: img };
-    void saveBgImage(img, activeId);
-  }, [settings.theme.backgroundImage]);
 
   useEffect(() => {
     if (!settingsReady) return;
@@ -308,8 +273,8 @@ export function SettingsProvider({
   }, [settings.tmdbImageLangs]);
 
   useEffect(() => {
-    applyTheme(settings.theme);
-  }, [settings.theme]);
+    applyTheme();
+  }, []);
 
   useEffect(() => {
     document.documentElement.style.setProperty("--poster-radius", `${settings.posterRadius}px`);
@@ -538,22 +503,7 @@ export function SettingsProvider({
           pauseUnfocused: p.pauseUnfocused ?? s.pauseUnfocused,
         }));
       }).then(track);
-      const cycle = listen("harbor://cycle-theme", () => {
-        setSettings((s) => ({
-          ...s,
-          theme: { ...s.theme, preset: nextColorTheme(s.theme.preset) },
-        }));
-      }).then(track);
-      const theme = listen<string>("harbor://set-theme", (e) => {
-        const id = e.payload;
-        if (
-          !id ||
-          (!isKnownPreset(id) && !(id === "custom" && settingsRef.current.theme.customColors))
-        )
-          return;
-        setSettings((s) => ({ ...s, theme: { ...s.theme, preset: id as typeof s.theme.preset } }));
-      }).then(track);
-      void Promise.all([prefs, cycle, theme])
+      void prefs
         .then(() => {
           if (!cancelled) setTrayListenersReady(true);
         })
@@ -567,7 +517,7 @@ export function SettingsProvider({
 
   useEffect(() => {
     if (!settingsReady || !trayPrefsReady || !trayListenersReady) return;
-    const bridge = startTrayMenuBridge(() => settingsRef.current);
+    const bridge = startTrayMenuBridge();
     trayBridgeRef.current = bridge;
     return () => {
       bridge?.dispose();
@@ -577,25 +527,7 @@ export function SettingsProvider({
 
   useEffect(() => {
     trayBridgeRef.current?.refresh();
-  }, [settings.theme, settings.customCss, settings.uiLanguage, settings.region]);
-
-  useEffect(() => {
-    let unsub: (() => void) | undefined;
-    let cancelled = false;
-    void import("@tauri-apps/api/core").then(({ invoke }) => {
-      if (cancelled) return;
-      const push = () => {
-        const themes = getCustomThemes().map((t) => ({ id: t.id, name: t.name }));
-        void invoke("tray_set_custom_themes", { themes }).catch(() => {});
-      };
-      push();
-      unsub = subscribeCustomThemes(push);
-    });
-    return () => {
-      cancelled = true;
-      unsub?.();
-    };
-  }, []);
+  }, [settings.customCss, settings.uiLanguage, settings.region]);
 
   const update = useCallback((patch: Partial<Settings>) => {
     // A profile other than the primary keeps its own keys apart from the (often shared) settings.
@@ -667,23 +599,6 @@ export function SettingsProvider({
       settingsRef.current = next;
       setSettings(next);
     }
-
-    lastSavedImageRef.current = { profileId, image: null };
-    settingsRef.current = {
-      ...settingsRef.current,
-      theme: { ...settingsRef.current.theme, backgroundImage: null },
-    };
-    setSettings((s) => ({ ...s, theme: { ...s.theme, backgroundImage: null } }));
-
-    void loadBgImage(profileId).then((img) => {
-      if (sourceRef.current.profileId !== profileId) return;
-      lastSavedImageRef.current = { profileId, image: img };
-      settingsRef.current = {
-        ...settingsRef.current,
-        theme: { ...settingsRef.current.theme, backgroundImage: img },
-      };
-      setSettings((s) => ({ ...s, theme: { ...s.theme, backgroundImage: img } }));
-    });
   }, []);
 
   useEffect(() => {

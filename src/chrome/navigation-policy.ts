@@ -77,22 +77,3 @@ export function resolveSidebarNavigation<T extends NavigationItem>(
     gated: !!item.pinGated && policy.locked,
   }));
 }
-
-/** Custom chrome chooses shortcuts; access and explicit visibility still come from navigation policy. */
-export function resolveContextNavigation<T extends NavigationItem>(
-  items: T[],
-  config: NavigationCustomization,
-  policy: NavigationPolicy,
-  chrome?: { items: readonly string[]; labels?: Record<string, string | undefined> },
-) {
-  const available = resolveSidebarNavigation(items, config, policy);
-  if (!chrome) return available;
-  const byId = new Map(available.map((entry) => [entry.item.id, entry]));
-  const order = [...new Set([...chrome.items, ...available.map((entry) => entry.item.id)])];
-  return order.flatMap((id) => {
-    const entry = byId.get(id);
-    if (!entry) return [];
-    const label = chrome.labels?.[id]?.trim();
-    return [{ ...entry, item: label ? { ...entry.item, label } : entry.item }];
-  });
-}

@@ -30,7 +30,6 @@ import { SectionCards } from "./settings/section-cards";
 import { LicensesPanel } from "./settings/licenses-panel";
 import { IconsPanel } from "./settings/icons-panel";
 import "./settings/tv-panel/store";
-import { useThemeLibraryOpen } from "./settings/theme-panel/library-open-store";
 import { BackToTop } from "@/components/back-to-top";
 import { resetOmdbBudget } from "@/lib/providers/omdb";
 import { useSettings } from "@/lib/settings";
@@ -296,8 +295,8 @@ const SECTION_META: Record<SectionId, { label: string; sub: string }> = {
     sub: "Use a game controller to browse Harbor and control playback. Tune the sticks and see the button map.",
   },
   theme: {
-    label: "Theme & appearance",
-    sub: "Color presets, custom backgrounds, and the font pair Harbor renders in.",
+    label: "Appearance",
+    sub: "The logo and app icon, poster size, ambience and the window.",
   },
   badges: {
     label: "Stream badges",
@@ -474,7 +473,6 @@ export function Settings({ visible = true }: { visible?: boolean }) {
       window.removeEventListener("resize", schedule);
     };
   }, [
-    settings.theme,
     settings.hybridTitleBar,
     settings.useNativeTitleBar,
     settings.customCss,
@@ -629,8 +627,6 @@ export function Settings({ visible = true }: { visible?: boolean }) {
     setTimeout(() => setSavedKey((s) => (s === which ? null : s)), 1400);
   };
 
-  const themeLibOpen = useThemeLibraryOpen();
-  const wide = active === "theme" && themeLibOpen;
   const activeGroup = groupForSection(active);
   const landingGroup = landing ? (TOP_GROUPS.find((g) => g.id === landing) ?? null) : null;
   useEffect(() => preloadRemainingSections(), []);
@@ -647,11 +643,7 @@ export function Settings({ visible = true }: { visible?: boolean }) {
     return () => window.clearTimeout(tid);
   }, [activeGroup]);
 
-  useEffect(() => {
-    if (themeLibOpen) scrollRef.current?.scrollTo({ top: 0 });
-  }, [themeLibOpen]);
-
-  const chromeHidden = wide || (active === "relay" && relayMode !== "panel");
+  const chromeHidden = active === "relay" && relayMode !== "panel";
 
   return (
     <SettingsActiveContext.Provider value={{ setActive: handleNav, openPage }}>
@@ -725,7 +717,6 @@ export function Settings({ visible = true }: { visible?: boolean }) {
                 inert={compact && browseOpen}
                 className="hset-main"
                 data-leave="at-once"
-                data-hset-wide={wide ? "" : undefined}
               >
                 <div className="hset-content">
                   {/* The page that left still holds its tabs for the render that changes page;
