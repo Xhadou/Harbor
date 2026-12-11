@@ -37,7 +37,7 @@ This branch, `mac-native`, reshapes [Harbor](https://github.com/Harborofficial/H
 - **Settings in the sidebar.** Opening Settings swaps the sidebar for its 32 pages in 10 groups, the way System Settings lists its panes, with compact system-style controls.
 - **One page layout.** Pages without an artwork hero share one title style, one left edge and one control size. Heroes keep their size when the interface is zoomed.
 - **System scrollbars and motion.** Scrollbars float over the content and show only while scrolling. Pages fade in when they change.
-- **A shorter sidebar.** Music, Games, Manga and eBook start hidden. Settings › Get started › Sidebar brings each one back.
+- **A shorter sidebar.** Music, Manga and eBook start hidden. Settings › Get started › Sidebar brings each one back.
 
 **Requirements:** macOS 26 or later.
 

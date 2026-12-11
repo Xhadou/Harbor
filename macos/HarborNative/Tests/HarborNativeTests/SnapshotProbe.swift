@@ -51,7 +51,6 @@ final class SnapshotProbe: XCTestCase {
                     item("calendar", "Calendar", "calendar", "library", badge: 3),
                     item("catalogs", "Catalogs", "square.grid.2x2", "more"),
                     item("music", "Music", "music.note", "more"),
-                    item("games", "Games", "gamecontroller", "more"),
                     item("manga", "Manga", "book.pages", "more"),
                     item("ebook", "eBook", "book", "more"),
                     item("addons", "Addons", "puzzlepiece", "more"),

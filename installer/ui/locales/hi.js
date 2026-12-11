@@ -217,7 +217,5 @@ Object.assign(HI, {
   "Not in this build": "इस निर्माण में नहीं",
   "Plugins tab only; the extension runtime is not part of this build":
     "केवल प्लगइन्स टैब; एक्सटेंशन रनटाइम इस बिल्ड का हिस्सा नहीं है",
-  "Games tab only; the engine is not part of this build":
-    "केवल गेम्स टैब; इंजन इस निर्माण का हिस्सा नहीं है",
   "Tab only": "केवल टैब",
 });

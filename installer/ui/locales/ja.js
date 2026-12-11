@@ -218,7 +218,5 @@ Object.assign(JA, {
   "Not in this build": "このビルドには含まれていません",
   "Plugins tab only; the extension runtime is not part of this build":
     "「プラグイン」タブのみ。拡張機能ランタイムはこのビルドの一部ではありません",
-  "Games tab only; the engine is not part of this build":
-    "「ゲーム」タブのみ。エンジンはこのビルドの一部ではありません",
   "Tab only": "タブのみ",
 });
