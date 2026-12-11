@@ -17,27 +17,6 @@ import {
   type BrowsePresence,
 } from "./presence";
 import { useActivityHint } from "./activity-hint";
-import { HARBOR_API_BASE } from "@/lib/config/endpoints";
-
-const AWARD_IMG = `${HARBOR_API_BASE}/discord/awards`;
-const NORMAL_AWARD_IMG: Record<string, string> = {
-  oscar: "oscar.png",
-  emmy: "emmy.png",
-  golden_globe: "golden-globe.png",
-  bafta: "bafta.png",
-  critics_choice: "critics-choice.png",
-  sag: "sag.png",
-  cannes: "cannestrophy.png",
-  venice: "venice.png",
-  berlin: "berlin.png",
-};
-const ANIME_AWARD_IMG: Record<string, string> = {
-  crunchyroll: "crunchyroll-awards.png",
-  taaf: "taaf-icon.png",
-  jmaf: "jmaf-icon.png",
-  r_anime: "r-anime-icon.png",
-  animation_kobe: "animation-kobe.png",
-};
 
 const STATIC_LABELS: Record<string, BrowsePresence> = {
   home: { details: "Browsing Harbor" },
@@ -139,22 +118,18 @@ export function useDiscordPresence(): void {
     }
     if (topKind === "award" && awardType) {
       const label = awardTypeLabel(awardType, 2);
-      const file = NORMAL_AWARD_IMG[awardType];
       setBrowsePresence({
         details: `Browsing ${label}`,
         state: "Awards",
-        largeImage: file ? `${AWARD_IMG}/${file}?v=2` : undefined,
         largeText: label,
       });
       return;
     }
     if (topKind === "anime-award" && animeAwardSource) {
       const name = awardSourceMeta(animeAwardSource)?.name;
-      const file = ANIME_AWARD_IMG[animeAwardSource];
       setBrowsePresence({
         details: name ? `Browsing ${name}` : "Browsing anime awards",
         state: "Awards",
-        largeImage: file ? `${AWARD_IMG}/${file}?v=2` : undefined,
         largeText: name ?? "Anime awards",
       });
       return;
