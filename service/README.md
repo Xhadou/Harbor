@@ -71,5 +71,5 @@ signed in can report a profile (`POST /social/report`); reports are rows in `rep
   `delete` (removes the account and everything stored for it), or `dismiss` (closes the report).
   The owner gets a notification for hide, reset and rename.
 - A daily job (`src/cleanup.ts`, cron in `wrangler.toml`) deletes profile reports 30 days after they
-  were sent if they were dealt with or dismissed, and 90 days after if nobody looked at them.
-  `POST /admin/cleanup` runs it on demand, optionally with `{"closedDays","openDays"}`.
+  were sent if they were dealt with or dismissed, and 90 days after if nobody looked at them. Bug
+  reports and rating-prompt answers go after 90 days. `POST /admin/cleanup` runs it on demand.
