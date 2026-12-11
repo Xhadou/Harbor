@@ -1,3 +1,8 @@
+> **Legacy.** This Worker only serves the already-released apps (Mac 1.0.31 and earlier, TV 0.9.1 and
+> earlier), which sign in to Harbor's old community server and use this Worker for their sealed
+> sections. The apps built from this source use `service/` instead. Delete the deployed Worker once
+> those releases are no longer in use.
+
 # harbor-vault-sync
 
 Stores the Harbor sections that upstream's sync server does not know (the account vault,

@@ -127,7 +127,7 @@
       }
     },
     "updater": {
-      "endpoints": ["https://harborcommunity.site/updates/latest.json"],
+      "endpoints": ["https://github.com/Xhadou/Harbor/releases/latest/download/latest.json"],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQ1NzhDMkEzMDU4RkJFQzQKUldURXZvOEZvOEo0Ulh3bmpxUEtrOE1wZnViN3dDUER1L3hNMzdnSDlaNWptTGM3NWdmczFiWlQK",
       "windows": {
         "installMode": "passive"
