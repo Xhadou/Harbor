@@ -2,6 +2,8 @@ export interface Env {
   DB: D1Database;
   /** Secret that signs access tokens (`wrangler secret put TOKEN_KEY`). */
   TOKEN_KEY: string;
+  /** Harbor's TheTVDB project key (`wrangler secret put TVDB_KEY`). */
+  TVDB_KEY: string;
   /** Optional: where bug reports are also posted as GitHub issues is left to the owner. */
 }
 
