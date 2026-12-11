@@ -113,3 +113,14 @@ CREATE TABLE IF NOT EXISTS notifications (
   read INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS notifications_account ON notifications (account, at DESC);
+
+-- Moderation: a hidden profile is not served or found; extra blocked words are added without a deploy.
+CREATE TABLE IF NOT EXISTS moderation (
+  account TEXT PRIMARY KEY,
+  hidden INTEGER NOT NULL DEFAULT 1,
+  note TEXT,
+  at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS blocked_terms (
+  term TEXT PRIMARY KEY
+);

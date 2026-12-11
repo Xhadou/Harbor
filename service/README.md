@@ -57,3 +57,16 @@ data was last refreshed. To refresh by hand:
 A refresh that finds too little data stops without replacing anything. `/api/imdb/parental/<tt>`
 answers with no categories: IMDb publishes no parents' guide data, so the app uses Common Sense Media
 for it. Open question: IMDb's dataset terms allow personal, non-commercial use only.
+
+## Moderation
+
+Usernames and profile text are checked against a built-in list (`src/moderation.ts`); words are
+added or removed without a deploy with `PUT /admin/blocked` `{"add":[...],"remove":[...]}`. Anyone
+signed in can report a profile (`POST /social/report`); reports are rows in `reports` with kind
+`profile`. All admin calls send `Authorization: Bearer <ADMIN_KEY>`:
+
+- `GET /admin/reports?status=open` lists reports (with a snapshot of the profile when it was reported).
+- `POST /admin/profile {"handle","action"}` where action is `hide`, `unhide`, `reset` (clears name,
+  text, picture, status, activity), `rename` (gives the account a new generated username) or
+  `delete` (removes the account and everything stored for it), or `dismiss` (closes the report).
+  The owner gets a notification for hide, reset and rename.
