@@ -16,7 +16,8 @@ test("other platforms, other commands and an explicit full edition are left alon
 });
 
 test("the Cargo flags go after the divider, ahead of any already there", () => {
-  const config = '{"bundle":{"resources":{"resources/capstan/":null}}}';
+  const config =
+    '{"bundle":{"resources":{"resources/capstan/":null,"resources/harbor-stream-blocker/":null}}}';
   assert.deepEqual(addMacEditionArgs(["build", "--bundles", "app"]), [
     "build",
     "--config",
