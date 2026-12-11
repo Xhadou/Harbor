@@ -54,8 +54,8 @@ const extra: Record<string, string> = {
   "24/7": "24/7",
   "4 digits": "4 цифры",
   "5s": "5s",
-  "A browser tab opened on AniList. Approve Harbor there, then copy the text it shows and paste it below.":
-    "Открылась вкладка браузера с AniList. Подтвердите доступ для Harbor, затем скопируйте показанный текст и вставьте его ниже.",
+  "A browser tab opened on AniList. Approve Harbor there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
+    "В браузере открылась вкладка AniList. Подтвердите там Harbor, затем скопируйте адрес из верхней части вкладки (или токен, если он показан) и вставьте его ниже.",
   "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
     "Открылась вкладка браузера с MyAnimeList. Подтвердите доступ для Harbor, затем скопируйте код или URL страницы и вставьте его ниже.",
   "A debrid service is connected. You'll get instant, high-quality streams.":
@@ -635,7 +635,7 @@ const extra: Record<string, string> = {
   "Parent PIN": "Родительский PIN",
   Pass: "Пароль",
   "Paste the code or page URL": "Вставьте код или URL страницы",
-  "Paste the text from AniList": "Вставьте текст из AniList",
+  "Paste the address or token from AniList": "Вставьте адрес или токен из AniList",
   Pause: "Пауза",
   peer: "пир",
   peers: "пиров",

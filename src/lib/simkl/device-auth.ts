@@ -1,60 +1,72 @@
 import { simklRequest } from "./client";
 import { setSession } from "./session";
+import { SIMKL_SCOPE, sessionFromTokens, simklOauth } from "./oauth";
 import type { SimklPin, SimklSession } from "./types";
 
 export async function requestPin(): Promise<SimklPin> {
-  interface PinResponse {
-    user_code: string;
-    verification_url: string;
-    expires_in: number;
-    interval: number;
+  const { status, data } = await simklOauth("/oauth2/device", { scope: SIMKL_SCOPE });
+  if (status !== 200 || typeof data.device_code !== "string") {
+    throw new Error(`Simkl did not give a code (HTTP ${status})`);
   }
-  const data = await simklRequest<PinResponse>("/oauth/pin", { authed: false });
+  const verificationUrl = String(data.verification_uri);
   return {
-    userCode: data.user_code,
-    verificationUrl: data.verification_url,
-    deepLinkUrl: `https://simkl.com/pin/${data.user_code}`,
-    expiresIn: data.expires_in,
-    pollIntervalSec: data.interval,
+    userCode: String(data.user_code),
+    deviceCode: data.device_code,
+    verificationUrl,
+    deepLinkUrl: String(data.verification_uri_complete ?? verificationUrl),
+    expiresIn: Number(data.expires_in) || 900,
+    pollIntervalSec: Number(data.interval ?? 5),
   };
 }
 
-export type PollResult = { kind: "authorized"; session: SimklSession } | { kind: "expired" };
+export type PollResult =
+  | { kind: "authorized"; session: SimklSession }
+  | { kind: "expired" }
+  | { kind: "error"; message: string };
 
 export type PollHandle = { cancel: () => void };
 
-async function pollOnce(userCode: string): Promise<SimklSession | null> {
-  try {
-    interface PollResponse {
-      result?: string;
-      access_token?: string;
+type PollStep = PollResult | { kind: "wait"; slower: boolean };
+
+async function pollOnce(deviceCode: string): Promise<PollStep> {
+  const reply = await simklOauth("/oauth2/token", {
+    grant_type: "urn:ietf:params:oauth:grant-type:device_code",
+    device_code: deviceCode,
+  }).catch(() => null);
+  if (!reply) return { kind: "wait", slower: false };
+  const { status, data } = reply;
+  if (status === 200) {
+    const session = sessionFromTokens(data);
+    if (session && String(data.scope ?? "").includes("media:write")) {
+      return { kind: "authorized", session };
     }
-    const data = await simklRequest<PollResponse>(`/oauth/pin/${userCode}`, { authed: false });
-    if (data.result === "OK" && data.access_token) {
-      return { accessToken: data.access_token, username: null };
-    }
-    return null;
-  } catch {
-    return null;
+    return { kind: "error", message: "Simkl did not allow Harbor to record what you watch." };
   }
+  if (data.error === "expired_token") return { kind: "expired" };
+  if (data.error === "invalid_client") {
+    return { kind: "error", message: "Simkl does not recognise this app." };
+  }
+  return { kind: "wait", slower: data.error === "slow_down" };
 }
 
 export function pollForToken(pin: SimklPin, onUpdate: (result: PollResult) => void): PollHandle {
   let cancelled = false;
   const startedAt = Date.now();
+  let intervalSec = pin.pollIntervalSec;
   (async () => {
     while (!cancelled) {
       if ((Date.now() - startedAt) / 1000 >= pin.expiresIn) {
-        if (!cancelled) onUpdate({ kind: "expired" });
+        onUpdate({ kind: "expired" });
         return;
       }
-      const session = await pollOnce(pin.userCode);
+      const step = await pollOnce(pin.deviceCode);
       if (cancelled) return;
-      if (session) {
-        onUpdate({ kind: "authorized", session });
+      if (step.kind !== "wait") {
+        onUpdate(step);
         return;
       }
-      await new Promise((r) => setTimeout(r, pin.pollIntervalSec * 1000));
+      if (step.slower) intervalSec += 5;
+      await new Promise((r) => setTimeout(r, intervalSec * 1000));
     }
   })();
   return {

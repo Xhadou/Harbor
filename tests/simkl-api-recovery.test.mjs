@@ -9,6 +9,15 @@ const root = fileURLToPath(new URL("../src/lib/simkl/", import.meta.url));
 const compiled = new Map();
 const json = (value, status = 200, headers = {}) =>
   new Response(JSON.stringify(value), { status, headers });
+// A connected account: a token with days left, and the grant that renews it.
+const account = (name, over = {}) => ({
+  app: "test-client",
+  accessToken: `${name}-token`,
+  refreshToken: `${name}-refresh`,
+  expiresAt: Date.parse("2026-10-05T12:00:00Z"),
+  username: name,
+  ...over,
+});
 
 function harness(responses = []) {
   const calls = [];
@@ -16,7 +25,7 @@ function harness(responses = []) {
   const state = {
     now: Date.parse("2026-09-30T12:00:00Z"),
     profile: "first",
-    session: { accessToken: "first-token", username: "first" },
+    session: account("first"),
     clears: 0,
     onWait: null,
   };
@@ -239,7 +248,7 @@ test("daily user quota fails promptly, blocks only that token, and expires at th
   assert.equal(h.calls.length, 1);
   assert.deepEqual(h.waits, []);
   const previous = h.state.session;
-  h.state.session = { accessToken: "other-token", username: "other" };
+  h.state.session = account("other");
   assert.equal(api.isSimklBlocked(), false);
   assert.deepEqual(await api.simklRequest("/sync/activities"), { other: true });
   h.state.session = previous;
@@ -261,7 +270,7 @@ test("app quota and long server cooldowns reject queued calls without long-runni
     assert.ok(results.every((x) => x.status === "rejected" && x.reason.status === status));
     assert.equal(h.calls.length, 1);
     assert.deepEqual(h.waits, []);
-    h.state.session = { accessToken: "second-token", username: "second" };
+    h.state.session = account("second");
     assert.equal(api.isSimklBlocked(), true);
   }
 });
@@ -276,7 +285,7 @@ test("malformed Retry-After values fall back without overflowing timers", () => 
 test("account or profile changes cancel both a retry and queued writes without sending them to another account", async () => {
   for (const change of [
     (s) => {
-      s.session = { accessToken: "second-token" };
+      s.session = account("second");
     },
     (s) => {
       s.profile = "second";
@@ -301,7 +310,7 @@ test("account or profile changes cancel both a retry and queued writes without s
 test("late unauthorized responses cannot clear a replacement session", async () => {
   const h = harness([
     () => {
-      h.state.session = { accessToken: "replacement-token" };
+      h.state.session = account("replacement");
       return json({}, 401);
     },
   ]);
@@ -315,7 +324,7 @@ test("late unauthorized responses cannot clear a replacement session", async () 
 test("public and explicit-token requests do not borrow or clear the connected session", async () => {
   const h = harness([json({ public: true }), json({}, 401)]);
   const api = h.load("client.ts");
-  await api.simklRequest("/oauth/pin", { authed: false });
+  await api.simklRequest("/anime/1", { authed: false });
   await assert.rejects(
     api.simklRequest("/users/settings", { authed: false, token: "pending-token" }),
     { status: 401 },
@@ -344,7 +353,7 @@ test("calls made before the session is readable cannot disconnect the account", 
     api.simklRequest("/sync/all-items/all/watching"),
   ]);
   assert.ok(early.every((result) => result.status === "rejected" && result.reason.status === 0));
-  h.state.session = { accessToken: "restored-token", username: "listener" };
+  h.state.session = account("restored");
   assert.equal(h.calls.length, 0, "nothing was sent while the session was unreadable");
   assert.equal(h.state.clears, 0);
   assert.deepEqual(await api.simklRequest("/sync/activities"), { recovered: true });
@@ -352,14 +361,14 @@ test("calls made before the session is readable cannot disconnect the account", 
 });
 
 test("ordinary 401, 412 and 204 behavior is preserved", async () => {
-  // The request is refused and so is the verification read, so the token really is dead.
-  const unauthorized = harness([json({}, 401), json({}, 401)]);
+  // The request is refused and so is the renewal, so the grant really is dead.
+  const unauthorized = harness([json({}, 401), json({ error: "invalid_grant" }, 400)]);
   await assert.rejects(unauthorized.load("client.ts").simklRequest("/sync/activities"), {
     status: 401,
   });
   assert.equal(unauthorized.state.session, null);
   assert.equal(unauthorized.calls.length, 2);
-  assert.equal(unauthorized.calls[1].url.pathname, "/users/settings");
+  assert.equal(unauthorized.calls[1].url.pathname, "/oauth2/token");
   const blocked = harness([json({ error: "client_id_failed" }, 412)]);
   const api = blocked.load("client.ts");
   await assert.rejects(api.simklRequest("/sync/activities"), { status: 412 });
@@ -372,21 +381,25 @@ test("ordinary 401, 412 and 204 behavior is preserved", async () => {
   );
 });
 
-test("a refused request whose token still reads keeps the connection", async () => {
-  // Simkl answers 401 for more than a dead token; one refusal must not cost the login.
-  const h = harness([json({}, 401), json({ user: { id: 1 } })]);
+test("a refused request whose renewal Simkl cannot answer keeps the connection", async () => {
+  // A 401 is not always a dead grant; one refusal must not cost the login.
+  const h = harness([json({}, 401), json({ error: "unavailable" }, 503)]);
   await assert.rejects(h.load("client.ts").simklRequest("/sync/activities"), { status: 401 });
   assert.equal(h.state.clears, 0);
   assert.equal(h.state.session.accessToken, "first-token");
   assert.deepEqual(
     h.calls.map((x) => x.url.pathname),
-    ["/sync/activities", "/users/settings"],
+    ["/sync/activities", "/oauth2/token"],
   );
-  assert.equal(h.calls[1].init.headers.Authorization, "Bearer first-token");
+  assert.match(String(h.calls[1].init.body), /refresh_token=first-refresh/);
+  assert.equal(h.calls[1].init.headers.Authorization, undefined);
 });
 
-test("an inconclusive verification keeps the connection", async () => {
-  const h = harness([json({}, 401), json({ error: "unavailable" }, 503)]);
+test("a renewal that cannot be made at all keeps the connection", async () => {
+  const offline = () => {
+    throw new Error("offline");
+  };
+  const h = harness([json({}, 401), offline]);
   await assert.rejects(h.load("client.ts").simklRequest("/sync/activities"), { status: 401 });
   assert.equal(h.state.clears, 0);
   assert.equal(h.state.session.accessToken, "first-token");

@@ -12,8 +12,8 @@ const catalogAC: Record<string, string> = {
     'एक बिल "डायरेक्ट डेबिट" के ज़रिए सेट किया गया है। बिल जारी करने वाला क्या कर सकता है:',
   "A blend of the sources above by percentile. Degrades gracefully when one is missing.":
     "ऊपर दिए गए स्रोतों का पर्सेंटाइल के अनुसार मिश्रण। कोई एक उपलब्ध न हो, तो भी सुचारू रूप से काम करता है।",
-  "A browser tab opened on AniList. Approve Harbor there, then copy the text it shows and paste it below.":
-    "AniList पर एक ब्राउज़र टैब खुला है। वहाँ Harbor को अनुमति दें, फिर दिखाई देने वाला टेक्स्ट कॉपी करके नीचे पेस्ट करें।",
+  "A browser tab opened on AniList. Approve Harbor there, then copy the address from the top of that tab (or the token, if it shows one) and paste it below.":
+    "ब्राउज़र में AniList का एक टैब खुला है। वहाँ Harbor को मंज़ूरी दें, फिर उस टैब के ऊपर से पता (या टोकन, अगर दिखे) कॉपी करें और नीचे चिपकाएँ।",
   "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
     "MyAnimeList पर एक ब्राउज़र टैब खुला है। वहाँ Harbor को अनुमति दें, फिर कोड या पेज URL कॉपी करके नीचे पेस्ट करें।",
   'A charge on your bank app sits as "pending" for a day. The merchant is:':

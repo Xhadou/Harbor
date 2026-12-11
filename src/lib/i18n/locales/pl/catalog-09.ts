@@ -398,7 +398,7 @@ const catalog09: Record<string, string> = {
     "Wklej adres URL manifestu podany na stronie konfiguracji",
   "Paste the manifest URL, or click Install on the addon's configuration page above.":
     "Wklej adres URL manifestu lub kliknij Instaluj na stronie konfiguracji dodatku powyżej.",
-  "Paste the text from AniList": "Wklej tekst z AniList",
+  "Paste the address or token from AniList": "Wklej adres lub token z AniList",
   "Paste this code into Harbor to open the collection.":
     "Wklej ten kod w Harbor, aby otworzyć kolekcję.",
   "Paste your API token first.": "Najpierw wklej token API.",
