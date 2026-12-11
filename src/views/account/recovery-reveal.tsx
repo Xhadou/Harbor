@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, Copy } from "../../../icons";
+import { Check, Copy } from "@/views/settings/icons";
 import { useT } from "@/lib/i18n";
 import { useModalExit } from "@/components/modal-shell";
-import { ROW_ACTION, ROW_ACTION_PRIMARY } from "../../../kit";
-import { ROW_DESC } from "../../../shared";
+import { ROW_ACTION, ROW_ACTION_PRIMARY } from "@/views/settings/kit";
+import { ROW_DESC } from "@/views/settings/shared";
 
 export function RecoveryReveal({ code, onDone }: { code: string; onDone: () => void }) {
   const t = useT();

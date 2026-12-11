@@ -16,7 +16,6 @@ function loadBackup(overrides: Record<string, unknown>): BackupModule {
   const mocks: Record<string, unknown> = {
     "@/lib/download-text": empty,
     "@/lib/profile-sync/backup-payload": { buildSyncBackup: () => ({}) },
-    "@/lib/theme-storage": empty,
     "@/lib/profiles": { readAllProfilesIdentity: () => [] },
     "@/lib/active-profile-id": { activeProfileId: () => "local" },
     "@/lib/secret-store": empty,

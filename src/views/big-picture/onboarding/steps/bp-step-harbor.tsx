@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Palette, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import type { BpOnboardStepProps } from "../../bp-onboarding-frame";
 import { useBpT } from "../../bp-i18n";
 import { BpHarborSync } from "../bp-harbor-sync";
@@ -36,11 +36,6 @@ export function BpStepHarbor({ setSatisfied }: BpOnboardStepProps) {
     <BpDecisionScroll>
       <BpHarborSync />
       <div className="flex shrink-0 flex-wrap gap-[clamp(10px,1vw,18px)]">
-        <Note
-          icon={<Palette size={24} strokeWidth={2} />}
-          title={t("Themes and lists")}
-          body={t("Publish a theme, share a list, keep both when you reinstall.")}
-        />
         <Note
           icon={<Users size={24} strokeWidth={2} />}
           title={t("Friends")}

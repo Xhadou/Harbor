@@ -17,8 +17,6 @@ import { ImageTile, LogoTile, VideoTile, type GalleryVideo } from "./media-galle
 
 type Tab = "videos" | "backdrops" | "posters" | "logos";
 
-const BACKDROP_DIM = 0.5;
-
 export function MediaGallery({
   detail,
   trailerCandidates,
@@ -32,7 +30,7 @@ export function MediaGallery({
   logo?: string;
   metaId: string;
 }) {
-  const { settings, update } = useSettings();
+  const { settings } = useSettings();
   const videos = useMemo(
     () => collectVideos(detail, trailerCandidates),
     [detail, trailerCandidates],
@@ -109,14 +107,6 @@ export function MediaGallery({
         .catch(() => flash(t("Download failed")));
     },
     [slug, settings.trailerQuality, flash],
-  );
-
-  const setBackdrop = useCallback(
-    (url: string) => {
-      update({ theme: { ...settings.theme, backgroundImage: url, backgroundDim: BACKDROP_DIM } });
-      flash(t("Set as theme backdrop"));
-    },
-    [settings.theme, update, flash],
   );
 
   const pinnedLogo = useTitleLogo(metaId);
@@ -224,7 +214,6 @@ export function MediaGallery({
                 onSetShowBackdrop={() => setShowBackdrop(src)}
                 onOpen={() => setLightbox({ images: backdrops, index: i, kind: "backdrops" })}
                 onDownload={() => downloadImage(src, "backdrop", i)}
-                onSetBackdrop={() => setBackdrop(src)}
               />
             ))}
           </MediaRail>
@@ -270,7 +259,6 @@ export function MediaGallery({
             index={lightbox.index}
             onClose={() => setLightbox(null)}
             onDownload={(url, i) => downloadImage(url, lightbox.kind.slice(0, -1), i)}
-            onSetBackdrop={lightbox.kind === "backdrops" ? setBackdrop : undefined}
           />,
           document.body,
         )}

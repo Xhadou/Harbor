@@ -9,7 +9,6 @@ import fanartLogo from "@/assets/addon-logos/fanarttv.svg";
 import { useAuth } from "@/lib/auth";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
-import { getThemeById } from "@/lib/theme";
 import { ROW_ACTION } from "./kit";
 import { MacSidebarSection } from "./mac-sidebar-section";
 import { Section, useSettingsActiveContext } from "./shared";
@@ -21,8 +20,6 @@ const ENGINE_LABEL: Record<string, string> = {
   html5: "HTML5",
   mpv: "mpv",
 };
-
-const THEME_SWATCH = ["var(--color-surface)", "var(--color-raised)", "var(--color-accent)"];
 
 function Chevron() {
   return (
@@ -59,7 +56,6 @@ export function BasicsPanel() {
   const metaDone = metaKeys.filter((k) => k.on).length;
   const langs = settings.preferredLanguages;
   const engine = ENGINE_LABEL[settings.playerEngine] ?? settings.playerEngine;
-  const themeName = getThemeById(settings.theme.preset)?.name ?? t("Custom theme");
 
   return (
     <>
@@ -181,30 +177,8 @@ export function BasicsPanel() {
 
       <SportsAccessRow />
 
-      <Section title={t("Make it yours")} subtitle={t("Colors, posters, fonts and wallpaper.")}>
-        <SRow
-          title={t("Theme and appearance")}
-          description={t("Currently using {name}. Pick another preset or build your own.", {
-            name: themeName,
-          })}
-          onClick={() => setActive("theme")}
-          trailing={
-            <>
-              <span className="flex h-8 w-14 shrink-0">
-                {THEME_SWATCH.map((c, i) => (
-                  <span
-                    key={c}
-                    style={{ background: c }}
-                    className={`h-full flex-1 ${i === 0 ? "rounded-s-[6px]" : ""} ${
-                      i === THEME_SWATCH.length - 1 ? "rounded-e-[6px]" : ""
-                    }`}
-                  />
-                ))}
-              </span>
-              <Chevron />
-            </>
-          }
-        />
+      <Section title={t("Make it yours")}>
+        <SRow title={t("Appearance")} onClick={() => setActive("theme")} trailing={<Chevron />} />
       </Section>
 
       <MacSidebarSection />

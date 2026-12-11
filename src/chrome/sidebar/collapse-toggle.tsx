@@ -2,13 +2,7 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 
-export function CollapseToggle({
-  collapsed,
-  retainLabels = false,
-}: {
-  collapsed: boolean;
-  retainLabels?: boolean;
-}) {
+export function CollapseToggle({ collapsed }: { collapsed: boolean }) {
   const { update } = useSettings();
   const t = useT();
   const label = collapsed ? t("Expand sidebar") : t("Collapse sidebar");
@@ -31,7 +25,7 @@ export function CollapseToggle({
           <PanelLeftClose size={17} strokeWidth={1.8} className="dir-icon" />
         )}
       </span>
-      {(!collapsed || retainLabels) && (
+      {!collapsed && (
         <span
           data-harbor-sidebar-label
           aria-hidden={collapsed || undefined}

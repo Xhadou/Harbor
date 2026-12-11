@@ -9,7 +9,6 @@ import { TvStatusHeader } from "./status-header";
 import { TvDevicesSection } from "./devices-section";
 import { TvMirrorSection } from "./mirror-section";
 import { TvSubLookSection } from "./look-section";
-import { TvThemeSection } from "./theme-section";
 import { TvOnDeviceSection } from "./on-tv-section";
 import { pullTvNow, registerTvSyncSections, useTvBundle } from "./store";
 
@@ -60,7 +59,6 @@ export function TvPanel() {
         )}
         {tab === "look" && (
           <>
-            <TvThemeSection profileId={profileId} active={bundle.theme} />
             <TvSubLookSection profileId={profileId} doc={bundle.playerlayout} />
           </>
         )}

@@ -3,8 +3,6 @@ import { useSettings } from "@/lib/settings";
 import { MAC_ABSENT_SETTINGS } from "@/lib/mac-chrome";
 import { isMacDesktop } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
-import { activeLayout } from "@/lib/theme";
-import { useView } from "@/lib/view";
 import {
   matchesSettingsSearch,
   rankSettingsSearch,
@@ -927,19 +925,15 @@ const NAV_GROUPS: Array<{ heading: string | null; items: NavItem[] }> = [
     items: [
       {
         id: "theme",
-        label: "Theme & appearance",
+        label: "Appearance",
         Icon: IconTheme,
         keywords: [
           "theme",
-          "color",
-          "font",
-          "layout",
-          "wallpaper",
-          "card",
-          "minui",
-          "aurora",
-          "velvet",
-          "custom",
+          "look",
+          "logo",
+          "app icon",
+          "poster size",
+          "window",
           "tvos",
           "apple tv",
           "tv ui",
@@ -963,7 +957,6 @@ const NAV_GROUPS: Array<{ heading: string | null; items: NavItem[] }> = [
           "nuvio",
           "badge pack",
           "import badges",
-          "community badges",
         ],
       },
       {
@@ -1303,26 +1296,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "play on",
       "other harbor",
       "which tv",
-    ],
-  },
-  {
-    label: "Theme on the TV",
-    section: "tv",
-    tab: "look",
-    anchorTitle: "Theme on the TV",
-    keywords: [
-      "tv theme",
-      "big picture theme",
-      "tv colors",
-      "tv colours",
-      "tv palette",
-      "nord",
-      "dracula",
-      "tokyo night",
-      "noir",
-      "match this computer",
-      "same theme on tv",
-      "copy my theme",
     ],
   },
   {
@@ -3022,86 +2995,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
   },
 
   {
-    label: "Theme preset",
-    section: "theme",
-    tab: "theme",
-    anchorTitle: "Theme",
-    keywords: [
-      "theme",
-      "color",
-      "preset",
-      "cool grey",
-      "warm gold",
-      "deep purple",
-      "sunset orange",
-      "rose pink",
-      "custom theme",
-      "palette",
-      "dark",
-      "appearance",
-      "tvos",
-      "apple tv",
-      "tv ui",
-      "big screen",
-    ],
-  },
-  {
-    label: "Background image / wallpaper",
-    section: "theme",
-    tab: "theme",
-    anchorTitle: "Background image",
-    keywords: [
-      "background",
-      "wallpaper",
-      "image",
-      "choose image",
-      "replace",
-      "remove",
-      "dim overlay",
-    ],
-  },
-  {
-    label: "Typography & custom fonts",
-    section: "theme",
-    tab: "type",
-    anchorTitle: "Typography",
-    keywords: [
-      "different font",
-      "change font",
-      "typeface",
-      "use a different font",
-      "typography",
-      "font",
-      "display font",
-      "body font",
-      "serif",
-      "sans",
-      "font pair",
-      "custom font",
-      "fraunces",
-      "inter",
-      "upload font",
-    ],
-  },
-  {
-    label: "Theme Studio / your themes",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "theme studio",
-      "put the menu on top",
-      "top dock navigation",
-      "move the menu",
-      "custom theme",
-      "editor",
-      "browse theme library",
-      "import theme",
-      "your themes",
-      "card css",
-    ],
-  },
-  {
     label: "Window title bar",
     section: "theme",
     tab: "window",
@@ -3468,9 +3361,9 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["language", "audio language", "subtitle language", "preferred languages"],
   },
   {
-    label: "Theme & appearance",
+    label: "Appearance",
     section: "basics",
-    keywords: ["theme", "appearance", "recolor", "fonts", "poster size", "wallpaper", "customize"],
+    keywords: ["theme", "appearance", "logo", "app icon", "poster size", "customize"],
   },
   {
     label: "Harbor identity",
@@ -6858,158 +6751,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "torrent server",
       "11470",
     ],
-  },
-  {
-    label: "Theme",
-    section: "theme",
-    tab: "theme",
-    anchorTitle: "Theme",
-    keywords: [
-      "color theme",
-      "theme presets",
-      "palette",
-      "appearance",
-      "look",
-      "dark theme",
-      "skins",
-    ],
-  },
-  {
-    label: "Custom theme",
-    section: "theme",
-    tab: "theme",
-    anchorTitle: "Theme",
-    keywords: [
-      "custom palette",
-      "build your own colors",
-      "theme editor",
-      "hand tuned colors",
-      "diy theme",
-    ],
-  },
-  {
-    label: "Background image",
-    section: "theme",
-    tab: "theme",
-    anchorTitle: "Background image",
-    keywords: [
-      "wallpaper",
-      "backdrop image",
-      "custom background",
-      "background photo",
-      "app background",
-    ],
-  },
-  {
-    label: "Choose image",
-    section: "theme",
-    tab: "theme",
-    anchorTitle: "Background image",
-    keywords: [
-      "upload wallpaper",
-      "pick image",
-      "replace image",
-      "jpeg png webp",
-      "set background",
-    ],
-  },
-  {
-    label: "Remove",
-    section: "theme",
-    tab: "theme",
-    anchorTitle: "Background image",
-    keywords: ["remove background", "clear wallpaper", "delete image", "no background"],
-  },
-  {
-    label: "Dim overlay",
-    section: "theme",
-    tab: "theme",
-    anchorTitle: "Background image",
-    keywords: [
-      "dim slider",
-      "darken background",
-      "readability",
-      "overlay strength",
-      "background dim",
-    ],
-  },
-  {
-    label: "Typography",
-    section: "theme",
-    tab: "type",
-    anchorTitle: "Typography",
-    keywords: ["fonts", "font pairing", "display font", "body font", "typeface", "lettering"],
-  },
-  {
-    label: "Upload a font",
-    section: "theme",
-    tab: "type",
-    anchorTitle: "Typography",
-    keywords: ["custom font", "ttf otf woff woff2", "install font", "own font", "add font"],
-  },
-  {
-    label: "Your themes",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: ["theme studio", "community themes", "custom themes", "import themes", "my themes"],
-  },
-  {
-    label: "Theme Library",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "browse themes",
-      "theme gallery",
-      "apply theme",
-      "one click theme",
-      "library",
-      "featured themes",
-    ],
-  },
-  {
-    label: "Build a Theme",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "theme studio",
-      "create theme",
-      "make your own theme",
-      "no code theming",
-      "open studio",
-    ],
-  },
-  {
-    label: "Import a Theme",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: ["import theme file", "harborstyle", "shared theme", "drop theme", "choose file"],
-  },
-  {
-    label: "Edit colors",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "accent colour",
-      "accent color",
-      "change accent",
-      "highlight colour",
-      "customize theme colors",
-      "tweak palette",
-      "color editor",
-      "adjust theme",
-    ],
-  },
-  {
-    label: "Copy theme",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: ["export theme", "share theme", "copy theme text", "send theme"],
   },
   {
     label: "Poster card style",
@@ -10549,342 +10290,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
-    label: "Browse the community theme store",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "theme store",
-      "download themes",
-      "more themes",
-      "get more themes",
-      "other peoples themes",
-      "themes made by other people",
-      "theme marketplace",
-      "theme shop",
-      "discover themes",
-      "new themes",
-      "staff pick",
-      "free themes",
-      "top authors",
-      "are community themes safe",
-    ],
-  },
-  {
-    label: "Sort and filter community themes",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "sort themes",
-      "most downloaded",
-      "top rated themes",
-      "newest themes",
-      "filter themes",
-      "popular themes",
-      "sidebar theme",
-      "top dock",
-      "side rail",
-      "stremio rail",
-      "floating dock",
-      "cinematic layout",
-      "theme layout style",
-    ],
-  },
-  {
-    label: "Find themes by mood",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "dark and moody",
-      "cozy theme",
-      "warm theme",
-      "vibrant theme",
-      "colourful theme",
-      "colorful theme",
-      "minimal theme",
-      "bright theme",
-      "calm theme",
-      "pastel theme",
-      "vibe",
-      "aesthetic",
-    ],
-  },
-  {
-    label: "Rate or comment on a theme",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "rate a theme",
-      "star rating",
-      "review a theme",
-      "leave a comment",
-      "theme comments",
-      "reply to a comment",
-      "give feedback",
-      "five stars",
-      "write a review",
-      "delete my comment",
-      "bbcode",
-    ],
-  },
-  {
-    label: "Theme author account (sign in or out)",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "theme account",
-      "sign in to publish",
-      "create an author account",
-      "register",
-      "author login",
-      "publish under my name",
-      "community account",
-      "store account",
-      "sign out of themes",
-      "theme username",
-    ],
-  },
-  {
-    label: "Reset or change your theme author password",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "forgot my password",
-      "recovery code",
-      "reset password",
-      "lost password",
-      "cant sign in",
-      "locked out",
-      "backup code",
-      "change password",
-      "new password",
-      "recovery key",
-    ],
-  },
-  {
-    label: "Your photo on the theme store",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "author photo",
-      "profile picture on themes",
-      "community photo",
-      "use my photo",
-      "remove my picture",
-      "avatar on the theme store",
-      "change author avatar",
-      "my face",
-    ],
-  },
-  {
-    label: "Publish a theme to the community",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "share my theme",
-      "publish a theme",
-      "upload a theme",
-      "submit a theme",
-      "put my theme online",
-      "list my theme",
-      "cover image",
-      "screenshots",
-      "tagline",
-      "submit for review",
-      "preview image",
-      "theme thumbnail",
-      "let others use my theme",
-    ],
-  },
-  {
-    label: "Update a theme you published",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "update my theme",
-      "push a new version",
-      "publish an update",
-      "changelog",
-      "what changed",
-      "edit my listing",
-      "unlist my theme",
-      "make my theme private",
-      "delete my published theme",
-      "version history",
-      "how many downloads",
-      "my published themes",
-    ],
-  },
-  {
-    label: "Claim a theme you uploaded",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "claim a theme",
-      "owner token",
-      "lost my theme",
-      "uploaded on another computer",
-      "transfer my theme",
-      "i made this theme",
-      "prove i own it",
-      "take ownership",
-      "theme link or id",
-      "reclaim",
-    ],
-  },
-  {
-    label: "Theme author notifications",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "notifications",
-      "bell",
-      "new comment on my theme",
-      "someone rated my theme",
-      "mark all read",
-      "unread",
-      "alerts about my themes",
-      "who commented",
-    ],
-  },
-  {
-    label: "Theme API cheat sheet",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "cheat sheet",
-      "css tokens",
-      "colour tokens",
-      "color tokens",
-      "selectors",
-      "theming docs",
-      "how do i write a theme",
-      "css classes",
-      "api reference",
-      "custom css help",
-      "harborstyle format",
-      "window.harbor",
-    ],
-  },
-  {
-    label: "Beta themes (experimental ports)",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "beta themes",
-      "experimental themes",
-      "app ports",
-      "looks like another app",
-      "clone theme",
-      "unfinished themes",
-      "work in progress",
-      "test themes",
-      "1 to 1 port",
-    ],
-  },
-  {
-    label: "Update your saved themes",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "theme update",
-      "new version of a theme",
-      "update all themes",
-      "outdated theme",
-      "theme out of date",
-      "update available",
-      "refresh my themes",
-      "upgrade theme",
-    ],
-  },
-  {
-    label: "Remove or download a saved theme",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "delete a theme",
-      "remove a theme",
-      "uninstall theme",
-      "get rid of a theme",
-      "save a theme to a file",
-      "download theme file",
-      "harborstyle file",
-      "export a theme to disk",
-      "back up my theme",
-    ],
-  },
-  {
-    label: "Search your theme library",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "find a theme i saved",
-      "search my themes",
-      "filter my themes",
-      "templates",
-      "starter theme",
-      "remix a theme",
-      "built in themes",
-      "my saved themes",
-      "which themes do i have",
-    ],
-  },
-  {
-    label: "Badge and icon packs from the community",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "badge packs",
-      "icon packs",
-      "quality badge art",
-      "download a badge pack",
-      "install a pack",
-      "4k badge icons",
-      "stream badge icons",
-      "community packs",
-      "badge bundles",
-      "award packs",
-      "trophy icons",
-      "report a pack",
-    ],
-  },
-  {
-    label: "Publish a badge or award pack",
-    section: "theme",
-    tab: "library",
-    anchorTitle: "Your themes",
-    keywords: [
-      "share a badge pack",
-      "make a badge pack",
-      "upload an icon pack",
-      "publish a pack",
-      "my own badge art",
-      "award pack",
-      "custom trophies",
-      "naming guide",
-      "submit a pack",
-      "icon slots",
-      "zip of icons",
-      "rename my files",
-    ],
-  },
-  {
     label: "Lock player controls",
     section: "hotkeys",
     tab: "keys",
@@ -11060,9 +10465,6 @@ const NAV_FIELD_INPUT =
 const NAV_FIELD_CLEAR =
   "animate-badge-pop harbor-press-pop ms-1.5 grid h-11 w-11 shrink-0 place-items-center rounded-lg text-ink-subtle transition-colors hover:bg-raised hover:text-ink";
 
-const NAV_BACK =
-  "harbor-press-pop grid h-11 w-11 shrink-0 place-items-center rounded-[10px] text-ink-muted transition-colors hover:bg-elevated hover:text-ink";
-
 const NAV_OPTION_ROW =
   "group relative flex min-h-[64px] w-full items-center gap-[10px] ps-[14px] pe-[10px] py-[9px] text-start text-ink-muted transition-colors hover:bg-elevated hover:text-ink";
 
@@ -11197,34 +10599,6 @@ function SearchField({
   );
 }
 
-function BackButton() {
-  const t = useT();
-  const { goBack, canGoBack, setView } = useView();
-  return (
-    <button
-      type="button"
-      onClick={() => (canGoBack ? goBack() : setView("home"))}
-      aria-label={t("Back")}
-      className={NAV_BACK}
-    >
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="dir-icon"
-        aria-hidden
-      >
-        <path d="M15 5l-7 7 7 7" />
-      </svg>
-    </button>
-  );
-}
-
 export function SettingsTools({
   query,
   setQuery,
@@ -11236,9 +10610,6 @@ export function SettingsTools({
   onSubmit: (id: SectionId, anchor?: string, tab?: string) => void;
   inputRef?: RefObject<HTMLInputElement | null>;
 }) {
-  const { settings } = useSettings();
-  const navLayout = activeLayout(settings.theme);
-  const showBack = navLayout === "custom";
   const { matches, optionMatches } = useNavSearch(query.trim().toLowerCase());
   const submit = () => {
     if (matches && matches.length > 0) {
@@ -11254,7 +10625,6 @@ export function SettingsTools({
   };
   return (
     <div data-tv-nav-zone className="hset-tools">
-      {showBack && <BackButton />}
       <SearchField query={query} setQuery={setQuery} onSubmit={submit} inputRef={inputRef} />
     </div>
   );
@@ -11278,8 +10648,6 @@ export function SettingsNav({
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
   const t = useT();
   const isNew = useSettingsNew();
-  const navLayout = activeLayout(settings.theme);
-  const showBack = navLayout === "custom" || navLayout === "minui";
   const [ownQuery, setOwnQuery] = useState("");
   const hoisted = queryProp !== undefined;
   const query = hoisted ? queryProp : ownQuery;
@@ -11361,10 +10729,7 @@ export function SettingsNav({
         : null,
     playerLayout: null,
     controllers: settings.controllerSupportEnabled ? "on" : null,
-    theme:
-      settings.theme.preset === "cool-grey" && settings.theme.fontPair === "sentient-switzer"
-        ? null
-        : "•",
+    theme: null,
     badges: null,
     awardIcons: null,
     webhooks: webhookActive ? "live" : null,
@@ -11426,7 +10791,6 @@ export function SettingsNav({
     >
       {!hoisted && (
         <div className="flex shrink-0 items-center gap-2 px-3 pb-2 pt-2">
-          {showBack && <BackButton />}
           <SearchField query={query} setQuery={setQuery} onSubmit={submit} />
         </div>
       )}

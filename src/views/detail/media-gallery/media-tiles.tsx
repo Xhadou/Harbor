@@ -1,4 +1,4 @@
-import { Check, Download, ImagePlus, RotateCcw } from "lucide-react";
+import { Check, Download, RotateCcw } from "lucide-react";
 import { Play } from "@/components/icons/play-filled";
 import { HoverTooltip } from "@/components/hover-tooltip";
 import { t } from "@/lib/i18n";
@@ -85,7 +85,6 @@ export function ImageTile({
   ratio,
   onOpen,
   onDownload,
-  onSetBackdrop,
   onSetShowBackdrop,
   onSetPoster,
   posterPinned = false,
@@ -96,7 +95,6 @@ export function ImageTile({
   ratio: "landscape" | "portrait";
   onOpen: () => void;
   onDownload: () => void;
-  onSetBackdrop?: () => void;
   onSetShowBackdrop?: () => void;
   onSetPoster?: () => void;
   posterPinned?: boolean;
@@ -152,13 +150,6 @@ export function ImageTile({
             }
             label={backdropPinned ? t("Reset to default backdrop") : t("Set as show backdrop")}
             onClick={onSetShowBackdrop}
-          />
-        )}
-        {onSetBackdrop && (
-          <TileButton
-            icon={<ImagePlus size={15} strokeWidth={2.2} />}
-            label={t("Set as theme backdrop")}
-            onClick={onSetBackdrop}
           />
         )}
         <TileButton

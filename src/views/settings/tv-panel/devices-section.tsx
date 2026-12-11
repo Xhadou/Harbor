@@ -20,7 +20,6 @@ import {
   platformLabel,
   probeInstance,
   sweepHarborInstances,
-  themeLabel,
   type HarborIdentity,
   type HarborInstance,
   type HarborReach,
@@ -35,7 +34,6 @@ export function TvDevicesSection() {
   const t = useT();
   const { settings } = useSettings();
   const commandable = settings.serveWebUi || settings.remoteControlEnabled;
-  const themeId = settings.theme.preset;
 
   const [me, setMe] = useState<HarborIdentity | null>(null);
   const [peers, setPeers] = useState<HarborInstance[]>([]);
@@ -93,9 +91,7 @@ export function TvDevicesSection() {
 
   const selfName = me?.name?.trim() || t("This computer");
   const selfDetail = me
-    ? [platformLabel(me.platform), `Harbor ${me.version}`, themeLabel(themeId)]
-        .filter(Boolean)
-        .join(" / ")
+    ? [platformLabel(me.platform), `Harbor ${me.version}`].filter(Boolean).join(" / ")
     : t("Reading this device");
 
   const count = peers.length;
@@ -108,18 +104,12 @@ export function TvDevicesSection() {
         : t("{n} other Harbors", { n: count });
 
   return (
-    <Section
-      title={TV_DEVICES_TITLE}
-      subtitle={t(
-        "Every Harbor that announces itself on this network appears here as it answers, with the theme it is wearing.",
-      )}
-    >
+    <Section title={TV_DEVICES_TITLE}>
       <div className="flex flex-col gap-2.5">
         <HarborDeviceCard
           name={selfName}
           platform={me?.platform ?? "windows"}
           detail={selfDetail}
-          theme={themeId}
           state="self"
           note={
             commandable
@@ -144,7 +134,6 @@ export function TvDevicesSection() {
               name={label}
               platform={peer.platform}
               detail={`${describeInstance(peer)} / ${peer.host}`}
-              theme={peer.theme}
               state={state}
               note={
                 paired

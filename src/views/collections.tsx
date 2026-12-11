@@ -1,14 +1,13 @@
-import { ArrowLeft, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Search } from "@/components/icons/search-icon";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BackToTop } from "@/components/back-to-top";
 import { CollectionCard } from "@/components/collection-card";
 import { HarborLoader } from "@/components/harbor-loader";
 import { COLLECTION_CATEGORIES, COLLECTIONS_CATALOG } from "@/lib/collections-catalog";
-import { layoutHasGlobalBack } from "@/lib/theme";
 import { tmdbSearchCollections, type CollectionHit } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
-import { useScrollMemory, useView } from "@/lib/view";
+import { useScrollMemory } from "@/lib/view";
 import { useSessionState } from "@/lib/session-state";
 import { useT } from "@/lib/i18n";
 import { useCategoryFeed } from "./collections/use-category-feed";
@@ -22,7 +21,6 @@ function stripSuffix(name: string): string {
 export function CollectionsView() {
   const t = useT();
   const { settings } = useSettings();
-  const { goBack } = useView();
   const scrollRef = useRef<HTMLElement>(null);
   useScrollMemory("collections", scrollRef);
 
@@ -133,15 +131,6 @@ export function CollectionsView() {
     <main ref={scrollRef} className="absolute inset-0 z-30 overflow-y-auto bg-canvas">
       <div className="mx-auto flex w-full max-w-[1700px] flex-col px-12 pb-24">
         <div data-tv-chrome-offset className="flex items-center gap-5 pt-24">
-          {!layoutHasGlobalBack() && (
-            <button
-              onClick={goBack}
-              aria-label={t("Back")}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-edge-soft bg-elevated/60 text-ink transition-colors hover:bg-raised"
-            >
-              <ArrowLeft size={19} strokeWidth={2.2} className="dir-icon" />
-            </button>
-          )}
           <div className="flex flex-col">
             <h1 className="mac-page-title font-display text-[44px] font-medium leading-[1.02] tracking-tight text-ink">
               {t("Collections")}

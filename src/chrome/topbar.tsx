@@ -30,8 +30,6 @@ import { useSettings } from "@/lib/settings";
 import { usePlaylists } from "@/lib/iptv/playlists-store";
 import { useTogether } from "@/lib/together/provider";
 import { useSelfIdentity } from "@/lib/together/use-self-identity";
-import { activeLayout } from "@/lib/theme";
-import { useThemePreview } from "@/lib/theme-preview";
 import { useView } from "@/lib/view";
 import { useWindowFullscreen } from "@/lib/use-window-fullscreen";
 import { close, minimize, toggleMaximize, useMaximized } from "@/lib/window";
@@ -81,7 +79,6 @@ export function Topbar({ connecting = false }: { connecting?: boolean } = {}) {
   const kid = useActiveKid();
   const t = useT();
   const [closeConfirm, setCloseConfirm] = useState(false);
-  const preview = useThemePreview();
   const fullscreen = useWindowFullscreen();
   const maxed = useMaximized();
   const [scrolled, setScrolled] = useState(false);
@@ -100,7 +97,6 @@ export function Topbar({ connecting = false }: { connecting?: boolean } = {}) {
     return () => document.removeEventListener("scroll", onScroll, true);
   }, []);
   if (chromeHidden && !connecting) return null;
-  const layout = kid ? "sidebar" : preview ? preview.layout : activeLayout(settings.theme);
   const onLiveRoot = topKind === "live" && liveHasSources;
   const sidebarHidden = connecting || view === "settings" || onLiveRoot || topKind === "picker";
   const inSettings = view === "settings";
@@ -109,11 +105,9 @@ export function Topbar({ connecting = false }: { connecting?: boolean } = {}) {
   const hideSearch = mac || searchHiddenFor({ view, topKind, connecting, kid: !!kid });
   const sidebarOffset = mac
     ? "ps-12"
-    : layout === "stremio"
-      ? "ps-[80px]"
-      : settings.sidebarCollapsed
-        ? "ps-[84px]"
-        : "ps-[84px] lg:ps-[260px]";
+    : settings.sidebarCollapsed
+      ? "ps-[84px]"
+      : "ps-[84px] lg:ps-[260px]";
   const searchWidth = canGoBack
     ? "w-[14rem] sm:w-[18rem] lg:w-[22rem] xl:w-[24rem]"
     : "w-[14rem] sm:w-[20rem] lg:w-[24rem] xl:w-[28rem] hover:w-[18rem] sm:hover:w-[24rem] lg:hover:w-[28rem] xl:hover:w-[34rem] focus-within:w-[18rem] sm:focus-within:w-[24rem] lg:focus-within:w-[28rem] xl:focus-within:w-[34rem]";

@@ -3,7 +3,6 @@ import { shouldHandleGlobalKeyboardEvent } from "@/lib/hotkeys";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { applyNavCustomization, useAvailableNavItems } from "./nav-items";
-import { usePreviewNavCustomization } from "@/lib/theme-preview";
 
 /** Asks for the next (1) or previous (-1) section; the macOS Go menu sends it. */
 export const CYCLE_SECTION_EVENT = "harbor:cycle-section";
@@ -11,10 +10,7 @@ export const CYCLE_SECTION_EVENT = "harbor:cycle-section";
 export function TabHotkeys() {
   const { settings } = useSettings();
   const { view, setView } = useView();
-  const items = applyNavCustomization(
-    useAvailableNavItems(),
-    usePreviewNavCustomization(settings.navCustomization),
-  );
+  const items = applyNavCustomization(useAvailableNavItems(), settings.navCustomization);
   const enabled = settings.tabHotkeys !== false;
   const order = items
     .map((item) => item.view)

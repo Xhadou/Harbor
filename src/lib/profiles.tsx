@@ -14,7 +14,6 @@ import {
 import { anyTabLocked, type HiddenTabs } from "./lockable-tabs";
 import type { ContentFilters } from "./settings";
 import { isRemovedBuiltinAvatar } from "./avatars/catalog";
-import { deleteProfileBgImage } from "./theme-storage";
 // Concrete modules, not the barrel: it re-exports ProfileSyncRunner, and pulling the
 // whole sync layer in from the profile provider is how a cycle gets built by accident.
 import { configureRosterStore } from "./profile-sync/roster-store";
@@ -1078,7 +1077,6 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
       // up, and it reappears on the two devices that deleted it.
       noteProfileDeleted(id);
       purgeProfileStorage(id);
-      void deleteProfileBgImage(id);
       setState((s) => {
         const profiles = s.profiles
           .filter((p) => p.id !== id)

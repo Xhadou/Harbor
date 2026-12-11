@@ -38,11 +38,9 @@ import {
   PANEL_DRAG_CLICK_PX,
   REDUCED_MS,
   STAGGER_STEP_MS,
-  TOPBAR_INSET_PX,
 } from "@/lib/hover-preview/timing";
 import { useSearchOpen } from "@/lib/search-context";
 import { useSettings } from "@/lib/settings";
-import { activeLayout } from "@/lib/theme";
 import { useView } from "@/lib/view";
 import { PreviewBody } from "./hover-preview/marquee";
 import { useMedia, type Scene } from "./hover-preview/scene";
@@ -55,9 +53,6 @@ export function HoverPreview() {
   const menu = useContextMenu();
   const finePointer = useMedia("(hover: hover) and (pointer: fine)");
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
-  // Who draws the peek is decided once, in lib/hover-preview/ownership.ts, and read the same way by
-  // the layouts that replace this panel - so the setting is honoured and two cards never stack.
-  const layout = activeLayout(settings.theme);
 
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -76,7 +71,6 @@ export function HoverPreview() {
         hoverPeekOwner({
           hoverPreviewEnabled: settings.hoverPreviewEnabled,
           cardHoverStyle: settings.cardHoverStyle,
-          layout,
         }) === "harbor",
       finePointer,
       viewClear: view.player === null && view.picker === null && !view.chromeHidden,
@@ -86,7 +80,6 @@ export function HoverPreview() {
   }, [
     settings.hoverPreviewEnabled,
     settings.cardHoverStyle,
-    layout,
     finePointer,
     view.player,
     view.picker,
@@ -126,16 +119,12 @@ export function HoverPreview() {
       const payload = snap.payload;
       if (snap.openSeq !== prev.openSeq) {
         const width = panelWidthFor(settingsRef.current.posterScale);
-        const layout = activeLayout(settingsRef.current.theme);
         layerKeyRef.current += 1;
         setScene({
           seq: snap.openSeq,
           width,
           crownH: crownHeightFor(width),
-          topInset:
-            layout === "topdock" || layout === "royal" || layout === "midnight"
-              ? TOPBAR_INSET_PX
-              : GUTTER_PX,
+          topInset: GUTTER_PX,
           pos: null,
           height: 0,
           nextHeight: 0,

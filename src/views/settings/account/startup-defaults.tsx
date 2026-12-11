@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { Clock } from "../icons";
 import { useProfiles } from "@/lib/profiles";
-import { PickerBackground } from "./picker-background";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
-import { ROW_DESC, Segmented, ToggleRow } from "../shared";
+import { Segmented, ToggleRow } from "../shared";
 import { SettingGroup, SettingRow } from "../kit";
 import { isNuvioProviderActive } from "@/lib/active-profile-id";
 import { loadNuvioState } from "@/lib/nuvio/nuvio-client";
@@ -65,14 +64,6 @@ export function StartupDefaults() {
           value={settings.profileEntrySound}
           onChange={(v) => update({ profileEntrySound: v })}
         />
-      </SettingGroup>
-      <SettingGroup label={t("Who's watching background")}>
-        <p className={`max-w-[70ch] ${ROW_DESC}`}>
-          {t(
-            "Shown behind the profile picker only. It does not change the app theme or wallpaper.",
-          )}
-        </p>
-        <PickerBackground />
       </SettingGroup>
     </>
   );

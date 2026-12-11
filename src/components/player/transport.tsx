@@ -170,8 +170,7 @@ export function Transport({
   const t = useT();
   const { settings } = useSettings();
   const kid = useActiveKid();
-  const isStremioLayout =
-    resolveChromeTheme(settings.theme, settings.playerChromeTheme) === "stremio";
+  const isStremioLayout = resolveChromeTheme(settings.playerChromeTheme) === "stremio";
   const playing = snap.status === "playing";
   const showEpisodeNav = hasPrevEp || hasNextEp;
   const [audioMenuOpen, setAudioMenuOpen] = useState(false);
