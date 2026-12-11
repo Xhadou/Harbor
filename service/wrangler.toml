@@ -2,6 +2,11 @@ name = "harbor-service"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
+[assets]
+directory = "./imdb-data"
+binding = "ASSETS"
+run_worker_first = true
+
 [vars]
 SIMKL_CLIENT_ID = "ab7b56df643be93916033e3d14b8a18ef4a1615fbce7d6fa114382536e46215c"
 

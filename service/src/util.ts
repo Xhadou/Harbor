@@ -6,6 +6,8 @@ export interface Env {
   TVDB_KEY: string;
   /** Harbor's Simkl app id; public, and the same one the apps sign in with. */
   SIMKL_CLIENT_ID: string;
+  /** The static IMDb rating files (imdb-data/). */
+  ASSETS: { fetch(request: Request): Promise<Response> };
   /** Optional: where bug reports are also posted as GitHub issues is left to the owner. */
 }
 
@@ -16,10 +18,10 @@ export const CORS = {
   "Access-Control-Max-Age": "86400",
 };
 
-export function json(body: unknown, status = 200): Response {
+export function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...CORS },
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...CORS, ...headers },
   });
 }
 

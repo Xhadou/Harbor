@@ -42,3 +42,18 @@ node test/protocol.mjs                              # BASE=https://... runs it a
 ```sh
 npx wrangler d1 execute harbor-service --remote --command "SELECT id, kind, at, body FROM reports ORDER BY id DESC LIMIT 20"
 ```
+
+## IMDb ratings
+
+`/api/imdb/title/<tt>` and `/api/imdb/episodes/<tt>` read static files built from IMDb's published
+dataset files (`title.ratings.tsv.gz`, `title.episode.tsv.gz` from datasets.imdbws.com). They are not
+committed. To refresh the numbers (IMDb updates the files daily; monthly is plenty):
+
+    curl -O https://datasets.imdbws.com/title.ratings.tsv.gz && curl -O https://datasets.imdbws.com/title.episode.tsv.gz
+    gunzip -f title.*.tsv.gz
+    node scripts/build-imdb.mjs title.ratings.tsv title.episode.tsv
+    npx wrangler deploy
+
+`/api/imdb/parental/<tt>` answers with no categories: IMDb publishes no parents' guide data, so the
+app uses Common Sense Media for it. Open question: IMDb's dataset terms allow personal,
+non-commercial use only.
