@@ -12,6 +12,7 @@ import type {
   ProfileSummary,
   SocialEntry,
 } from "./profile-types";
+import { PROFILE_UNSUPPORTED_PARTS } from "./social-flags";
 
 const BASE = `${HARBOR_API_BASE}/themes/api/social`;
 
@@ -76,10 +77,7 @@ export class ProfileApiError extends Error {
 }
 
 function foldHandle(s: string): string {
-  return s
-    .replace(/[‎‏‪-‮⁦-⁩]/g, "")
-    .trim()
-    .toLowerCase();
+  return s.replace(/[‎‏‪-‮⁦-⁩]/g, "").trim().toLowerCase();
 }
 
 function sameHandle(mine: string | null | undefined, viewing: string): boolean {
@@ -161,7 +159,15 @@ export async function setCommentLike(
 }
 
 export async function saveSettings(input: ProfileSettingsInput): Promise<ProfileSummary> {
-  const res = await mutate("/me/profile", "PATCH", input);
+  // The account service stores none of the audio, Minecraft or custom url fields.
+  const stored: Partial<ProfileSettingsInput> = { ...input };
+  if (!PROFILE_UNSUPPORTED_PARTS) {
+    delete stored.audioUrl;
+    delete stored.minecraftName;
+    delete stored.minecraftBg;
+    delete stored.customUrl;
+  }
+  const res = await mutate("/me/profile", "PATCH", stored);
   return (await res.json()) as ProfileSummary;
 }
 
