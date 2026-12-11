@@ -223,7 +223,5 @@ Object.assign(DE, {
   "Not in this build": "Nicht in diesem Build",
   "Plugins tab only; the extension runtime is not part of this build":
     "Nur Registerkarte „Plugins“; Die Erweiterungslaufzeit ist nicht Teil dieses Builds",
-  "Games tab only; the engine is not part of this build":
-    "Nur Registerkarte „Spiele“; Der Motor ist nicht Teil dieses Builds",
   "Tab only": "Nur Tab",
 });

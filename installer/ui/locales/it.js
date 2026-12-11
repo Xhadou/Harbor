@@ -220,7 +220,5 @@ Object.assign(IT, {
   "Not in this build": "Non in questa build",
   "Plugins tab only; the extension runtime is not part of this build":
     "Solo scheda Plugin; il runtime dell'estensione non fa parte di questa build",
-  "Games tab only; the engine is not part of this build":
-    "Solo scheda Giochi; il motore non fa parte di questa build",
   "Tab only": "Solo scheda",
 });

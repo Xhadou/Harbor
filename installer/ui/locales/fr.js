@@ -224,7 +224,5 @@ Object.assign(FR, {
   "Not in this build": "Pas dans cette version",
   "Plugins tab only; the extension runtime is not part of this build":
     "Onglet Plugins uniquement ; le runtime de l'extension ne fait pas partie de cette version",
-  "Games tab only; the engine is not part of this build":
-    "Onglet Jeux uniquement ; le moteur ne fait pas partie de cette version",
   "Tab only": "Onglet uniquement",
 });

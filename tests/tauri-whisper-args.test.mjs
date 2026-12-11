@@ -15,10 +15,10 @@ test("regular Windows desktop Tauri commands enable Whisper automatically", () =
 });
 
 test("existing Cargo feature flags are preserved without duplicating Whisper", () => {
-  assert.deepEqual(addWhisperFeature(["dev", "--features", "games,music"]), [
+  assert.deepEqual(addWhisperFeature(["dev", "--features", "plugins,music"]), [
     "dev",
     "--features",
-    "games,music,asr-whisper",
+    "plugins,music,asr-whisper",
   ]);
   assert.deepEqual(addWhisperFeature(["dev", "--features=plugins"]), [
     "dev",

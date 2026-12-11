@@ -24,7 +24,6 @@ const nav = load("src/chrome/nav-items.tsx", {
   "@/lib/features/install": {
     useInstallFeatures: () => ({
       plugins: true,
-      games: true,
       music: true,
       ebook: true,
       manga: true,
@@ -38,7 +37,6 @@ const navWithPlugins = load("src/chrome/nav-items.tsx", {
   "@/lib/features/install": {
     useInstallFeatures: () => ({
       plugins: true,
-      games: true,
       music: true,
       ebook: true,
       manga: true,
@@ -55,7 +53,6 @@ test("navigation destinations respect the current installation's available featu
     "@/lib/features/install": {
       useInstallFeatures: () => ({
         plugins: false,
-        games: false,
         music: false,
         ebook: false,
         manga: false,
@@ -65,8 +62,7 @@ test("navigation destinations respect the current installation's available featu
     "@/lib/streams/plugins/available": { usePluginCataloguesAvailable: () => true },
   });
   const available = limited.useAvailableNavItems().map((item) => item.id);
-  for (const id of ["plugins", "games", "music", "ebook", "manga"])
-    assert.ok(!available.includes(id));
+  for (const id of ["plugins", "music", "ebook", "manga"]) assert.ok(!available.includes(id));
   assert.ok(available.includes("home"));
 });
 

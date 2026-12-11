@@ -218,7 +218,5 @@ Object.assign(ID, {
   "Not in this build": "Tidak dalam bangunan ini",
   "Plugins tab only; the extension runtime is not part of this build":
     "Hanya tab plugin; runtime ekstensi bukan bagian dari build ini",
-  "Games tab only; the engine is not part of this build":
-    "Hanya tab permainan; mesin bukan bagian dari build ini",
   "Tab only": "Hanya tab",
 });

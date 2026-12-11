@@ -57,7 +57,6 @@ export function useCalendarData({
     };
 
     const dispatch = () => {
-      if (source === "games") return stop();
       if (source === "library") {
         if (!authKey) return stop();
         return run(
@@ -181,7 +180,7 @@ export function useCalendarData({
   ]);
 
   useEffect(() => {
-    if (!simklConnected || source === "games" || source === "simkl-anticipated" || loading) return;
+    if (!simklConnected || source === "simkl-anticipated" || loading) return;
     const timer = window.setTimeout(() => {
       void import("@/lib/calendar-sources")
         .then(({ fetchSimklPremieresCalendar }) => fetchSimklPremieresCalendar(year, month))

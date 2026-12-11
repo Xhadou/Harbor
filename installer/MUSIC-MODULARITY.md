@@ -8,7 +8,7 @@ The separate native Music process owns local MPV playback, two decks, audio DSP/
 
 ## Component build
 
-Run `pnpm shipyard:modules` to build the sidecar core, the separate Music module, the optional Games engine and Extensions runtime, and a **single** Shipyard installer. The core is compiled with `--no-default-features --features games,plugins,music,music-sidecar,tauri/custom-protocol`; this excludes the legacy native MPV Music engine and legacy Spotify audio output player from Harbor. The official Shipyard release workflow uses the same command. `pnpm shipyard` remains the local legacy-Music fallback.
+Run `pnpm shipyard:modules` to build the sidecar core, the separate Music module, the Extensions runtime, and a **single** Shipyard installer. The core is compiled with `--no-default-features --features plugins,music,music-sidecar,tauri/custom-protocol`; this excludes the legacy native MPV Music engine and legacy Spotify audio output player from Harbor. The official Shipyard release workflow uses the same command. `pnpm shipyard` remains the local legacy-Music fallback.
 
 The packaging process sets `HARBOR_MUSIC_CORE_EXE`, `HARBOR_MUSIC_MODULE_DIR` and `HARBOR_MUSIC_MODULE_EXPERIMENTAL=1`. Both inputs and the Music manifest must match Harbor's version and ABI. The payload verifier compares hashes, confirms the optional module exists, and rejects a second Harbor executable.
 
@@ -32,6 +32,6 @@ A full Windows app-level regression with YouTube Music, local folders, DJ decks,
 
 ## Native extraction groundwork
 
-Games and Extensions now have independent Cargo features (`games` and `plugins`), enabled by default. A `--no-default-features` core excludes their Rust modules and command registrations as well as Music; Games-only dependencies are optional. The Music sidecar build explicitly retains Games and Extensions. The installation marker also blocks Games commands and its startup preparation when Games is disabled.
+Extensions has an independent Cargo feature (`plugins`), enabled by default. A `--no-default-features` core excludes its Rust modules and command registrations as well as Music. The Music sidecar build explicitly retains Extensions.
 
-Games currently has a compile-time boundary, not a separately installable native module. Extensions now has its own native runtime module; see EXTENSIONS-MODULARITY.md. Further Games and Music extraction must supply versioned module interfaces, startup/shutdown and event forwarding while preserving existing data paths. Shared video services remain in core. No additional full Harbor executable is packaged.
+Extensions now has its own native runtime module; see EXTENSIONS-MODULARITY.md. Further Music extraction must supply versioned module interfaces, startup/shutdown and event forwarding while preserving existing data paths. Shared video services remain in core. No additional full Harbor executable is packaged.

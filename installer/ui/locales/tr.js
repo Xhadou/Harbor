@@ -219,7 +219,5 @@ Object.assign(TR, {
   "Not in this build": "Bu yapıda değil",
   "Plugins tab only; the extension runtime is not part of this build":
     "Yalnızca Eklentiler sekmesi; uzantı çalışma zamanı bu yapının parçası değil",
-  "Games tab only; the engine is not part of this build":
-    "Yalnızca Oyunlar sekmesi; motor bu yapının bir parçası değil",
   "Tab only": "Yalnızca sekme",
 });

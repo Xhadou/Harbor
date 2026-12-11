@@ -212,6 +212,5 @@ Object.assign(ZH, {
   "Not in this build": "不在这个版本中",
   "Plugins tab only; the extension runtime is not part of this build":
     "仅插件选项卡；扩展运行时不是此构建的一部分",
-  "Games tab only; the engine is not part of this build": "仅游戏选项卡；引擎不属于此构建的一部分",
   "Tab only": "仅选项卡",
 });
