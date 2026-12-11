@@ -296,8 +296,8 @@ const settingsRefinements: Record<string, string> = {
   "Harbor on your other devices: the web app, the phone remote, and the manga reader remote.":
     "Harbor на других устройствах: веб-приложение, пульт на телефоне и пульт для чтения манги.",
   "Harbor profile showing watch statistics": "Профиль Harbor со статистикой просмотров",
-  "Harbor uses its own community server. You can point it at a server you run yourself.":
-    "Harbor использует собственный сервер сообщества. Вы можете указать сервер, которым управляете сами.",
+  "No server is set, so nothing is looked up or shared. You can point it at a server you run yourself.":
+    "Сервер не задан, поэтому ничего не запрашивается и не передаётся. Можно указать собственный сервер.",
   "Harbor's built-in peer-to-peer engine, its self-test, and any streaming server you point it at.":
     "Встроенный P2P-движок Harbor, его самопроверка и настроенные серверы воспроизведения.",
   "Harbor's licence, the projects it is built on, and the people and services that make it possible.":

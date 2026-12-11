@@ -296,8 +296,8 @@ const settingsRefinements: Record<string, string> = {
   "Harbor on your other devices: the web app, the phone remote, and the manga reader remote.":
     "Diğer cihazlarınızdaki Harbor: web uygulaması, telefon kumandası ve manga okuyucu kumandası.",
   "Harbor profile showing watch statistics": "İzleme istatistiklerini gösteren Harbor profili",
-  "Harbor uses its own community server. You can point it at a server you run yourself.":
-    "Harbor kendi topluluk sunucusunu kullanır. Bunun yerine kendin yönettiğin bir sunucuyu kullanacak şekilde ayarlayabilirsin.",
+  "No server is set, so nothing is looked up or shared. You can point it at a server you run yourself.":
+    "Sunucu ayarlanmadığı için hiçbir şey sorgulanmaz veya paylaşılmaz. Kendi çalıştırdığınız bir sunucuyu belirtebilirsiniz.",
   "Harbor's built-in peer-to-peer engine, its self-test, and any streaming server you point it at.":
     "Harbor'ın yerleşik eşler arası motoru, öz sınaması ve yönlendirdiğiniz yayın sunucuları.",
   "Harbor's licence, the projects it is built on, and the people and services that make it possible.":

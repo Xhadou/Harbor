@@ -1,6 +1,5 @@
 const settingsFill: Record<string, string> = {
-  "Your avatar, name, and handle across Harbor.":
-    "Seu avatar, nome e identificador em todo o Harbor.",
+  "Your avatar and name across Harbor.": "Seu avatar e seu nome em todo o Harbor.",
   'Adds an "Ask AI" button to search, so you can type things like a plain-language request.':
     'Adiciona um botão "Perguntar à IA" à busca, para você digitar pedidos em linguagem simples.',
   "Get a key at": "Obtenha uma chave em",
@@ -47,8 +46,8 @@ const settingsFill: Record<string, string> = {
     "Consulta primeiro o banco de dados compartilhado. Quando esta legenda exata já tiver sido sincronizada por outra pessoa, a sua se encaixa no lugar sem nenhuma análise.",
   "Community sync server": "Servidor de sincronização da comunidade",
   "https://sync.example.com": "https://sync.example.com",
-  "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
-    "Deixe em branco para usar o próprio servidor da comunidade do Harbor. Insira uma URL para apontar para o seu próprio servidor. O modo privado abaixo interrompe todo contato de qualquer forma.",
+  "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
+    "Deixe em branco para manter desativado. Insira um URL para usar um servidor seu. O modo privado abaixo interrompe todo contato nos dois casos.",
   "Private mode": "Modo privado",
   "Never contact the community server in either direction. Nothing is looked up and nothing is contributed from this device.":
     "Nunca entra em contato com o servidor da comunidade em nenhuma direção. Nada é consultado e nada é compartilhado a partir deste dispositivo.",

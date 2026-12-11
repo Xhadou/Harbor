@@ -298,8 +298,8 @@ const settingsRefinements: Record<string, string> = {
   "Harbor on your other devices: the web app, the phone remote, and the manga reader remote.":
     "Harbor na innych urządzeniach: aplikacja internetowa, pilot w telefonie i pilot czytnika mangi.",
   "Harbor profile showing watch statistics": "Profil Harbor ze statystykami oglądania",
-  "Harbor uses its own community server. You can point it at a server you run yourself.":
-    "Harbor używa własnego serwera społeczności. Możesz wskazać serwer, który prowadzisz samodzielnie.",
+  "No server is set, so nothing is looked up or shared. You can point it at a server you run yourself.":
+    "Nie ustawiono serwera, więc nic nie jest wyszukiwane ani udostępniane. Możesz wskazać własny serwer.",
   "Harbor's built-in peer-to-peer engine, its self-test, and any streaming server you point it at.":
     "Wbudowany silnik peer-to-peer Harbor, jego autotest i skonfigurowane serwery strumieniowania.",
   "Harbor's licence, the projects it is built on, and the people and services that make it possible.":

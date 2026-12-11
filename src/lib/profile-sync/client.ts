@@ -5,9 +5,8 @@ import type { PushResponse, PushResult, PushWrite, SyncDoc, SyncStateResponse } 
 
 /**
  * These paths hang off the authenticated themes API that socialGet/socialPost already
- * carry a bearer for. They deliberately do NOT use HARBOR_SYNC_BASE from
- * lib/config/endpoints: sync.harborcommunity.site is the anonymous subtitle autosync crowd
- * database keyed on content hashes, it has no auth and no backup, and the name is a trap.
+ * carry a bearer for. They deliberately do NOT use the subtitle autosync crowd server in
+ * lib/config/endpoints: that one is anonymous, keyed on content hashes, with no auth and no backup.
  */
 const STATE_PATH = "/sync/v1/state";
 const PUSH_PATH = "/sync/v1/push";

@@ -273,8 +273,8 @@ const settingsFill: Record<string, string> = {
     "Hält das Gedächtnis des Internets lebendig. Harbor wäre ohne es ärmer.",
   "Keeps watching through playback and gently re-nudges the timing if the subtitle slips out of sync partway through.":
     "Bleibt während der Wiedergabe aktiv und passt die Synchronisierung behutsam erneut an, falls die Untertitel zwischendurch asynchron werden.",
-  "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
-    "Leer lassen, um den Harbor-Community-Server zu verwenden. Gib stattdessen eine URL ein, um deinen eigenen Server zu nutzen. Der private Modus unten verhindert in beiden Fällen jeglichen Kontakt.",
+  "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
+    "Leer lassen, um es ausgeschaltet zu lassen. Gib eine URL ein, um einen eigenen Server zu nutzen. Der private Modus unten beendet in beiden Fällen jeden Kontakt.",
   "Let structural tiers auto-apply": "Strukturebenen automatisch anwenden lassen",
   "Liquid Glass": "Liquid Glass",
   "Liquid glass": "Liquid Glass",
@@ -499,8 +499,7 @@ const settingsFill: Record<string, string> = {
   "X-Ray reads the cast and their photos from TMDB. Without a TMDB key there is no cast to match against. Add your free key under Library & metadata.":
     "X-Ray lädt die Besetzung und deren Fotos von TMDB. Ohne TMDB-Schlüssel gibt es keine Besetzung für den Abgleich. Füge deinen kostenlosen Schlüssel unter „Mediathek & Metadaten“ hinzu.",
   "Your Stremio library": "Deine Stremio-Mediathek",
-  "Your avatar, name, and handle across Harbor.":
-    "Dein Avatar, dein Name und dein Benutzername in ganz Harbor.",
+  "Your avatar and name across Harbor.": "Dein Avatar und dein Name in ganz Harbor.",
   "Your own private {name}, bundled with Debridge": "Dein privates {name}, zusammen mit Debridge",
   "cancel anytime": "jederzeit kündbar",
   "https://sync.example.com": "https://sync.example.com",

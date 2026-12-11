@@ -501,66 +501,42 @@ const catalog05: Record<string, string> = {
     "프로필 선택 화면에서 앱이 열릴 때와 프로필을 전환할 때 재생됩니다.",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "이 Stremio 계정을 함께 쓰는 프로필은 각자 자신의 찜 목록, 시청 표시, 이어 보기를 갖습니다. 계정에 이미 있는 항목은 모두 기본 프로필에 남습니다. Stremio 자체 앱에서는 계속 전체 라이브러리가 표시됩니다.",
-  "Bring your sign-ins to your other devices":
-    "로그인 정보를 다른 기기로 가져가기",
-  "Active sessions":
-    "활성 세션",
-  "online":
-    "온라인",
-  "Device name":
-    "기기 이름",
-  "Sign out all newer sessions":
-    "더 최근 세션 모두 로그아웃",
+  "Bring your sign-ins to your other devices": "로그인 정보를 다른 기기로 가져가기",
+  "Active sessions": "활성 세션",
+  online: "온라인",
+  "Device name": "기기 이름",
+  "Sign out all newer sessions": "더 최근 세션 모두 로그아웃",
   "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
     "이 기기 이후에 로그인한 모든 기기를 로그아웃합니다. 먼저 로그인한 기기만 다른 기기를 로그아웃할 수 있습니다.",
-  "No other devices are signed in.":
-    "로그인한 다른 기기가 없습니다.",
-  "Signed in before this device":
-    "이 기기보다 먼저 로그인함",
-  "Automatically sign out old sessions":
-    "오래된 세션 자동 로그아웃",
-  "If inactive for":
-    "비활성 기간",
-  "1 month":
-    "1개월",
-  "Your recovery key":
-    "복구 키",
+  "No other devices are signed in.": "로그인한 다른 기기가 없습니다.",
+  "Signed in before this device": "이 기기보다 먼저 로그인함",
+  "Automatically sign out old sessions": "오래된 세션 자동 로그아웃",
+  "If inactive for": "비활성 기간",
+  "1 month": "1개월",
+  "Your recovery key": "복구 키",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
     "비밀번호 관리자에 저장하거나 적어 두세요. Harbor는 다시 보여 줄 수 없으며, 기기가 하나도 없을 때 돌아올 수 있는 방법입니다.",
-  "I've saved it":
-    "저장했어요",
-  "Approve from another device":
-    "다른 기기에서 승인",
+  "I've saved it": "저장했어요",
+  "Approve from another device": "다른 기기에서 승인",
   "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
     "로그인 정보가 있는 기기에서 설정 › Harbor 계정 › 기기 추가를 열고 이 코드를 입력하세요:",
-  "Waiting for your other device…":
-    "다른 기기를 기다리는 중…",
-  "That recovery key didn't work.":
-    "그 복구 키는 맞지 않습니다.",
+  "Waiting for your other device…": "다른 기기를 기다리는 중…",
+  "That recovery key didn't work.": "그 복구 키는 맞지 않습니다.",
   "No device is asking with that code yet. Check it and try again.":
     "아직 그 코드로 요청한 기기가 없습니다. 확인 후 다시 시도하세요.",
-  "Use recovery key":
-    "복구 키 사용",
-  "Add a device":
-    "기기 추가",
-  "Type the code the new device shows.":
-    "새 기기에 표시된 코드를 입력하세요.",
-  "Code":
-    "코드",
-  "Sent. The other device finishes on its own.":
-    "보냈습니다. 다른 기기가 알아서 마무리합니다.",
+  "Use recovery key": "복구 키 사용",
+  "Add a device": "기기 추가",
+  "Type the code the new device shows.": "새 기기에 표시된 코드를 입력하세요.",
+  Code: "코드",
+  "Sent. The other device finishes on its own.": "보냈습니다. 다른 기기가 알아서 마무리합니다.",
   "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
     "Harbor는 Stremio 로그인 정보와 키를 내 기기만 가진 키로 잠그므로 Harbor 서버는 읽을 수 없습니다.",
-  "This device needs your key":
-    "이 기기에 키가 필요합니다",
+  "This device needs your key": "이 기기에 키가 필요합니다",
   "Approve it from a device that already has your sign-ins, or use your recovery key.":
     "이미 로그인 정보가 있는 기기에서 승인하거나 복구 키를 사용하세요.",
-  "New recovery key":
-    "새 복구 키",
-  "Copy":
-    "복사",
-  "Done":
-    "완료",
+  "New recovery key": "새 복구 키",
+  Copy: "복사",
+  Done: "완료",
   "Keep Dolby Vision, HDR10, HLG. Drop SDR.":
     "Dolby Vision, HDR10, HLG는 유지하고 SDR은 제외합니다.",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
@@ -699,8 +675,8 @@ const catalog05: Record<string, string> = {
   "Leave Big Picture": "빅 픽처 종료",
   "Leave Big Picture and open settings": "Big Picture를 종료하고 설정 열기",
   "Leave a comment. No links.": "댓글을 남겨 주세요. 링크는 입력할 수 없습니다.",
-  "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
-    "비워 두면 Harbor의 커뮤니티 서버를 사용합니다. 자체 서버를 사용하려면 URL을 입력하세요. 아래의 비공개 모드를 켜면 어느 쪽이든 모든 통신이 차단됩니다.",
+  "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
+    "비워 두면 꺼진 상태로 유지됩니다. URL을 입력하면 직접 운영하는 서버를 사용합니다. 어느 쪽이든 아래 비공개 모드는 모든 연결을 중단합니다.",
   "Leave empty to use your RPDB key above. Or paste":
     "위의 RPDB 키를 사용하려면 비워 두세요. 또는 다음을 붙여넣으세요",
   "Leave everything below it alone. Scroll down, click {b1}, then {b2}. Copy the long string it shows you (you only see it once) and bring it back here.":
@@ -713,8 +689,8 @@ const catalog05: Record<string, string> = {
     "현재 시청 중인 에피소드는 선명하게 유지하고 이후 에피소드만 흐리게 표시합니다.",
   "Leave the show?": "프로그램에서 나갈까요?",
   "Leave the video": "영상에서 나가기",
-  "Leave this blank to use Harbor's own community server, or enter the address of a server you run yourself.":
-    "Harbor 자체 커뮤니티 서버를 사용하려면 비워 두고, 직접 운영하는 서버를 사용하려면 주소를 입력하세요.",
+  "Leave this blank to keep it off, or enter the address of a server you run yourself.":
+    "비워 두면 꺼진 상태로 유지되고, 직접 운영하는 서버의 주소를 입력할 수도 있습니다.",
   "Leave what you're watching?": "시청을 종료할까요?",
   Left: "왼쪽",
   "Left edge": "왼쪽 가장자리",
