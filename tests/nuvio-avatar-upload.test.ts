@@ -55,52 +55,21 @@ test("custom avatars prefer Nuvio Storage", async () => {
   }
 });
 
-test("storage rejection falls back to the public image host chain", async () => {
+test("a rejected upload sends the picture nowhere else", async () => {
   setNuvioState();
 
   const calls: string[] = [];
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url: any) => {
-    const value = String(url);
-    calls.push(value);
-    if (value.includes("/storage/v1/object/avatars/")) {
-      return new Response("storage denied", { status: 403 });
-    }
-    if (value.includes("catbox.moe")) {
-      return new Response("https://files.catbox.moe/fallback.webp", { status: 200 });
-    }
-    return new Response("unavailable", { status: 500 });
-  };
-
-  try {
-    const png = new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" });
-    const uploaded = await uploadNuvioCustomAvatar(png, 2);
-    assert.equal(uploaded, "https://files.catbox.moe/fallback.webp");
-    assert.ok(calls.some((url) => url.includes("/storage/v1/object/avatars/")));
-    assert.ok(calls.some((url) => url.includes("catbox.moe")));
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
-});
-
-test("returns null when storage and every public host fail", async () => {
-  setNuvioState();
-
-  const calls: string[] = [];
-  const originalFetch = globalThis.fetch;
-  globalThis.fetch = async (url: any) => {
-    const value = String(url);
-    calls.push(value);
-    return new Response("unavailable", { status: 500 });
+    calls.push(String(url));
+    return new Response("storage denied", { status: 403 });
   };
 
   try {
     const png = new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" });
     assert.equal(await uploadNuvioCustomAvatar(png, 2), null);
-    assert.ok(calls.some((url) => url.includes("/storage/v1/object/avatars/")));
-    assert.ok(calls.some((url) => url.includes("catbox.moe")));
-    assert.ok(calls.some((url) => url.includes("tmpfiles.org")));
-    assert.ok(calls.some((url) => url.includes("freeimage.host")));
+    assert.ok(calls.length > 0);
+    assert.ok(calls.every((url) => url.includes("/storage/v1/object/avatars/")));
   } finally {
     globalThis.fetch = originalFetch;
   }
