@@ -45,15 +45,15 @@ npx wrangler d1 execute harbor-service --remote --command "SELECT id, kind, at, 
 
 ## IMDb ratings
 
-`/api/imdb/title/<tt>` and `/api/imdb/episodes/<tt>` read static files built from IMDb's published
-dataset files (`title.ratings.tsv.gz`, `title.episode.tsv.gz` from datasets.imdbws.com). They are not
-committed. To refresh the numbers (IMDb updates the files daily; monthly is plenty):
+`/api/imdb/title/<tt>` and `/api/imdb/episodes/<tt>` read pieces built from IMDb's published dataset
+files (datasets.imdbws.com) and kept in the `imdb_shards` table. `.github/workflows/imdb-refresh.yml`
+refreshes them every Monday by running `scripts/refresh-imdb.mjs`, which downloads the files, rebuilds
+the pieces and uploads them to `PUT /admin/imdb`. That endpoint needs the `ADMIN_KEY` Worker secret;
+the same value is the repository secret `SERVICE_ADMIN_KEY`. `GET /api/imdb/status` shows when the
+data was last refreshed. To refresh by hand:
 
-    curl -O https://datasets.imdbws.com/title.ratings.tsv.gz && curl -O https://datasets.imdbws.com/title.episode.tsv.gz
-    gunzip -f title.*.tsv.gz
-    node scripts/build-imdb.mjs title.ratings.tsv title.episode.tsv
-    npx wrangler deploy
+    BASE=https://<service> ADMIN_KEY=<key> node scripts/refresh-imdb.mjs
 
-`/api/imdb/parental/<tt>` answers with no categories: IMDb publishes no parents' guide data, so the
-app uses Common Sense Media for it. Open question: IMDb's dataset terms allow personal,
-non-commercial use only.
+A refresh that finds too little data stops without replacing anything. `/api/imdb/parental/<tt>`
+answers with no categories: IMDb publishes no parents' guide data, so the app uses Common Sense Media
+for it. Open question: IMDb's dataset terms allow personal, non-commercial use only.

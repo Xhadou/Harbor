@@ -6,8 +6,8 @@ export interface Env {
   TVDB_KEY: string;
   /** Harbor's Simkl app id; public, and the same one the apps sign in with. */
   SIMKL_CLIENT_ID: string;
-  /** The static IMDb rating files (imdb-data/). */
-  ASSETS: { fetch(request: Request): Promise<Response> };
+  /** Lets the weekly refresh upload IMDb ratings; only the scheduled job knows it. */
+  ADMIN_KEY: string;
   /** Optional: where bug reports are also posted as GitHub issues is left to the owner. */
 }
 

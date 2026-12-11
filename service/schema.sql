@@ -53,3 +53,9 @@ CREATE TABLE IF NOT EXISTS simkl_ratings (
   rating REAL,
   at INTEGER NOT NULL
 );
+
+-- IMDb ratings, split over fixed-size pieces (see scripts/refresh-imdb.mjs); refreshed weekly.
+CREATE TABLE IF NOT EXISTS imdb_shards (
+  key TEXT PRIMARY KEY,
+  body TEXT NOT NULL
+);
