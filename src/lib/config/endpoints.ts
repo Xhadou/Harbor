@@ -3,29 +3,27 @@ function resolveBase(raw: string | undefined, fallback: string): string {
   return value.replace(/\/+$/, "");
 }
 
+/** Harbor's own service (service/): accounts, sync, and what the apps ask a server for. */
 export const HARBOR_API_BASE = resolveBase(
   import.meta.env.VITE_HARBOR_API_BASE,
-  "https://harborcommunity.site",
+  "https://harbor-service.foreverwillin1.workers.dev",
 );
 
 export const HARBOR_MAL_BASE = resolveBase(import.meta.env.VITE_HARBOR_MAL_BASE, HARBOR_API_BASE);
 
 export const HARBOR_TVDB_BASE = resolveBase(import.meta.env.VITE_HARBOR_TVDB_BASE, HARBOR_API_BASE);
 
-export const HARBOR_BUGS_BASE = resolveBase(
-  import.meta.env.VITE_HARBOR_BUGS_BASE,
-  "https://bugs.harborcommunity.site",
-);
+export const HARBOR_BUGS_BASE = resolveBase(import.meta.env.VITE_HARBOR_BUGS_BASE, HARBOR_API_BASE);
 
 export const HARBOR_SYNC_BASE = resolveBase(
   import.meta.env.VITE_HARBOR_SYNC_BASE,
   "https://sync.harborcommunity.site",
 );
 
-/** This fork's own sync service for the sections upstream's server won't store (vault-sync/). */
+/** The sync documents live on the same service as the accounts. */
 export const HARBOR_VAULT_SYNC_BASE = resolveBase(
   import.meta.env.VITE_HARBOR_VAULT_SYNC_BASE,
-  "https://harbor-vault-sync.foreverwillin1.workers.dev",
+  HARBOR_API_BASE,
 );
 
 export const HARBOR_RELAY_BASE = resolveBase(

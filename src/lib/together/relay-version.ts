@@ -1,8 +1,9 @@
 export const REQUIRED_RELAY_VERSION = 11;
-export const HARBOR_PUBLIC_RELAY = "wss://pub.harborcommunity.site";
+export const HARBOR_PUBLIC_RELAY = "wss://harbor-relay.foreverwillin1.workers.dev";
+const PREVIOUS_PUBLIC_RELAYS = /^(?:(?:wss?|https?):\/\/)?pub\.(?:harborcommunity|harbor)\.site\/?$/i;
 
 export function migratePublicRelayUrl(url: string): string {
-  return /^(?:(?:wss?|https?):\/\/)?pub\.harbor\.site\/?$/i.test(url.trim())
+  return PREVIOUS_PUBLIC_RELAYS.test(url.trim())
     ? HARBOR_PUBLIC_RELAY
     : url;
 }
@@ -17,5 +18,5 @@ export function isPublicRelay(url: string): boolean {
     .toLowerCase()
     .replace(/^(wss?|https?):\/\//, "")
     .replace(/\/.*$/, "");
-  return host === "pub.harborcommunity.site";
+  return host === "harbor-relay.foreverwillin1.workers.dev";
 }

@@ -1,0 +1,16 @@
+# Harbor's public Watch Together relay: the same Worker the app deploys for people who run their
+# own (src-tauri/relay/worker.js), with the search proxy switched off. Rooms only.
+name = "harbor-relay"
+main = "../../src-tauri/relay/worker.js"
+compatibility_date = "2026-05-01"
+
+[vars]
+NO_PROXY = "1"
+
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
