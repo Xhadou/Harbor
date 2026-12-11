@@ -972,6 +972,21 @@ const misc: Record<string, string> = {
   "Remove tag": "Удалить тег",
   "Tag limit reached": "Достигнут лимит тегов",
   "Add a tag": "Добавить тег",
+  "Report this profile": "Пожаловаться на этот профиль",
+  "Offensive name or picture": "Оскорбительное имя или фото",
+  "Offensive text": "Оскорбительный текст",
+  "Pretending to be someone else": "Выдаёт себя за другого человека",
+  Harassment: "Преследование",
+  Spam: "Спам",
+  "Something else": "Другое",
+  "Thanks. The report was sent.": "Спасибо. Жалоба отправлена.",
+  "It is reviewed by hand. You will not get a reply.":
+    "Жалобы проверяются вручную. Ответа вы не получите.",
+  "Why are you reporting @{handle}?": "Почему вы жалуетесь на @{handle}?",
+  "Anything we should know (optional)": "Что-то, о чём нам стоит знать (необязательно)",
+  "The report could not be sent. Check your connection and sign-in, then try again.":
+    "Не удалось отправить жалобу. Проверьте подключение и вход в аккаунт и попробуйте снова.",
+  "Send report": "Отправить жалобу",
 };
 
 export default misc;

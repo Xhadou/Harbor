@@ -532,6 +532,21 @@ const misc: Record<string, string> = {
   "Remove tag": "Xóa thẻ",
   "Tag limit reached": "Đã đạt giới hạn thẻ",
   "Add a tag": "Thêm thẻ",
+  "Report this profile": "Báo cáo hồ sơ này",
+  "Offensive name or picture": "Tên hoặc ảnh xúc phạm",
+  "Offensive text": "Nội dung xúc phạm",
+  "Pretending to be someone else": "Mạo danh người khác",
+  Harassment: "Quấy rối",
+  Spam: "Spam",
+  "Something else": "Lý do khác",
+  "Thanks. The report was sent.": "Cảm ơn bạn. Báo cáo đã được gửi.",
+  "It is reviewed by hand. You will not get a reply.":
+    "Báo cáo được xem xét thủ công. Bạn sẽ không nhận được phản hồi.",
+  "Why are you reporting @{handle}?": "Vì sao bạn báo cáo @{handle}?",
+  "Anything we should know (optional)": "Điều gì đó chúng tôi nên biết (không bắt buộc)",
+  "The report could not be sent. Check your connection and sign-in, then try again.":
+    "Không gửi được báo cáo. Hãy kiểm tra kết nối và đăng nhập rồi thử lại.",
+  "Send report": "Gửi báo cáo",
 };
 
 export default misc;

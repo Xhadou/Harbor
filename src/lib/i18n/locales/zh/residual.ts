@@ -244,6 +244,20 @@ const residual: Record<string, string> = {
   "Keep editing": "继续编辑",
   "Harbor test message ({service}). If you can read this, your webhook is wired up.":
     "Harbor 测试消息（{service}）。如果你能读到此消息，说明 webhook 已配置成功。",
+  "Report this profile": "举报此个人资料",
+  "Offensive name or picture": "冒犯性的名称或图片",
+  "Offensive text": "冒犯性的文字",
+  "Pretending to be someone else": "冒充他人",
+  Harassment: "骚扰",
+  Spam: "垃圾信息",
+  "Something else": "其他原因",
+  "Thanks. The report was sent.": "谢谢。举报已发送。",
+  "It is reviewed by hand. You will not get a reply.": "举报由人工审核，你不会收到回复。",
+  "Why are you reporting @{handle}?": "你为什么要举报 @{handle}？",
+  "Anything we should know (optional)": "有什么我们应该知道的（可选）",
+  "The report could not be sent. Check your connection and sign-in, then try again.":
+    "无法发送举报。请检查网络连接和登录状态，然后重试。",
+  "Send report": "发送举报",
 };
 
 export default residual;

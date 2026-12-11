@@ -978,6 +978,21 @@ const misc: Record<string, string> = {
   "Tag limit reached": "Limite de tags atingido",
   "Add a tag": "Adicionar uma tag",
   "Paused on Trakt": "Pausado no Trakt",
+  "Report this profile": "Denunciar este perfil",
+  "Offensive name or picture": "Nome ou imagem ofensivos",
+  "Offensive text": "Texto ofensivo",
+  "Pretending to be someone else": "Finge ser outra pessoa",
+  Harassment: "Assédio",
+  Spam: "Spam",
+  "Something else": "Outro motivo",
+  "Thanks. The report was sent.": "Obrigado. A denúncia foi enviada.",
+  "It is reviewed by hand. You will not get a reply.":
+    "Ela é analisada manualmente. Você não receberá resposta.",
+  "Why are you reporting @{handle}?": "Por que você está denunciando @{handle}?",
+  "Anything we should know (optional)": "Algo que devemos saber (opcional)",
+  "The report could not be sent. Check your connection and sign-in, then try again.":
+    "Não foi possível enviar a denúncia. Verifique sua conexão e seu login e tente de novo.",
+  "Send report": "Enviar denúncia",
 };
 
 export default misc;
