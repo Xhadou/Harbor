@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -42,6 +43,9 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
@@ -85,7 +89,7 @@ fun LicencesScreen() {
                 else assets.open("$DIR/$file").bufferedReader().use { it.readText() }.split(Regex("\\n[ \\t\\f]*\\n")).filter { it.isNotBlank() }
             }
             // Keyed, so each document opens at its beginning.
-            key(file) { DocumentText(paragraphs, onLeft = { rows[file]?.requestFocus() }) { reading = it } }
+            key(file) { DocumentText(paragraphs, tmdbLogo = file.startsWith("00 "), onLeft = { rows[file]?.requestFocus() }) { reading = it } }
         }
     }
     LaunchedEffect(Unit) { runCatching { rows[shown]?.requestFocus() } }
@@ -117,7 +121,7 @@ private fun DocumentRow(name: String, kept: Boolean, modifier: Modifier, onFocus
 /** One document, read a stretch at a time with Up and Down. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun DocumentText(paragraphs: List<String>, onLeft: () -> Unit, onReading: (Boolean) -> Unit) {
+private fun DocumentText(paragraphs: List<String>, tmdbLogo: Boolean, onLeft: () -> Unit, onReading: (Boolean) -> Unit) {
     val state = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val fx = LocalFx.current
@@ -141,5 +145,9 @@ private fun DocumentText(paragraphs: List<String>, onLeft: () -> Unit, onReading
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         items(paragraphs) { Text(it, style = H.body.copy(color = H.text.copy(alpha = if (focused) 0.92f else 0.7f))) }
+        // The first document ends with TMDB's notice, which they ask to be shown with their logo.
+        if (tmdbLogo) item {
+            Image(painterResource(R.drawable.tmdb_logo), contentDescription = "TMDB", Modifier.size(72.dp).clip(RoundedCornerShape(14.dp)))
+        }
     }
 }
