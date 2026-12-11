@@ -33,7 +33,7 @@ export function UpdatesPanel() {
                   "Harbor checks its releases on GitHub for new versions. Nothing downloads until you choose to, and a dismissed update never nags you again.",
                 )
               : t(
-                  "Harbor checks harborcommunity.site for new versions and installs them in place. Nothing installs until you choose to, and a dismissed update never nags you again.",
+                  "Harbor checks for new versions and installs them in place. Nothing installs until you choose to, and a dismissed update never nags you again.",
                 )
           }
         >

@@ -92,8 +92,8 @@ const coverage: Record<string, string> = {
   Creating: "Đang tạo",
   Creator: "Người sáng tạo",
   Crew: "Đoàn làm phim",
-  "Curated, themed sets you can make beautiful and share by link. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
-    "Các bộ sưu tập tuyển chọn theo chủ đề mà bạn có thể trình bày đẹp mắt và chia sẻ qua liên kết. Một kệ phim Studio Ghibli, những phim trộm cướp hay nhất, hay một danh sách phim để xem liên tục vào cuối tuần mưa.",
+  "Curated, themed sets you can make beautiful. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
+    "Các bộ sưu tập tuyển chọn theo chủ đề mà bạn có thể trình bày đẹp mắt. Một kệ phim Studio Ghibli, những phim trộm cướp hay nhất, hay một danh sách phim để xem liên tục vào cuối tuần mưa.",
   Customize: "Tùy chỉnh",
   DVR: "DVR",
   "Delete this collection?": "Xóa bộ sưu tập này?",
@@ -142,8 +142,8 @@ const coverage: Record<string, string> = {
   General: "Chung",
   Genre: "Thể loại",
   Get: "Nhận",
-  "Give it a cover, a background, and the titles you want to show off. Then share the link.":
-    "Thêm ảnh bìa, ảnh nền và các tựa phim bạn muốn giới thiệu. Sau đó chia sẻ liên kết.",
+  "Give it a cover, a background, and the titles you want to show off.":
+    "Thêm ảnh bìa, ảnh nền và các tựa phim bạn muốn giới thiệu.",
   Grand: "Lớn",
   Grouped: "Đã nhóm",
   Groups: "Nhóm",
@@ -209,8 +209,8 @@ const coverage: Record<string, string> = {
   Now: "Bây giờ",
   Offline: "Ngoại tuyến",
   On: "Bật",
-  "One free account for your handle, themes, and sync.":
-    "Một tài khoản miễn phí cho tên hiển thị, giao diện và đồng bộ.",
+  "Keep your settings and profiles in sync across your devices.":
+    "Giữ cài đặt và hồ sơ của bạn đồng bộ trên mọi thiết bị.",
   Ongoing: "Đang phát hành",
   Online: "Trực tuyến",
   "Only me": "Chỉ mình tôi",

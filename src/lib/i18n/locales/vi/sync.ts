@@ -39,8 +39,8 @@ const sync: Record<string, string> = {
   "Invite link": "Liên kết mời",
   "Link copied": "Đã sao chép liên kết",
   "Copy invite link": "Sao chép liên kết mời",
-  "Anyone who opens this link gets the relay URL and room code set automatically. Works in the browser too: no install required for the joiner.":
-    "Bất kỳ ai mở liên kết này đều được tự động thiết lập URL relay và mã phòng. Cũng dùng được trên trình duyệt: người tham gia không cần cài đặt.",
+  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
+    "Bất kỳ ai mở liên kết này trong Harbor đều được tự động thiết lập URL relay và mã phòng.",
   "Trakt sources": "Nguồn Trakt",
   "Synced to Trakt": "Đã đồng bộ với Trakt",
   "Live sync": "Đồng bộ trực tiếp",

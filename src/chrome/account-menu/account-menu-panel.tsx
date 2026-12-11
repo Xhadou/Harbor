@@ -1,14 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import {
-  Lock,
-  LogIn,
-  LogOut,
-  Pencil,
-  Plus,
-  Settings as SettingsIcon,
-  UserRound,
-  Users,
-} from "lucide-react";
+import { Lock, LogIn, LogOut, Pencil, Plus, Settings as SettingsIcon, Users } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { getSecondaryPrivileges } from "@/lib/profiles/privileges";
@@ -73,7 +64,6 @@ export function AccountMenuPanel({
     author,
     openPicker,
     requestSwitch,
-    viewMyProfile,
     openHarborAuth,
     signOutHarbor,
     setMenuOpen,
@@ -257,12 +247,6 @@ export function AccountMenuPanel({
         <div className="flex flex-col">
           {(showHeader || otherStremioProfiles.length > 0 || otherNuvioProfiles.length > 0) && (
             <div className={RULE} />
-          )}
-          {isPrimary && author && (
-            <button onClick={viewMyProfile} className={ITEM} {...row()}>
-              <UserRound size={16} strokeWidth={2} className={ICON} />
-              {t("View my profile")}
-            </button>
           )}
           <button
             onClick={() => {

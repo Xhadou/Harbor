@@ -847,8 +847,8 @@ const catalog01: Record<string, string> = {
   "Any source": "Qualsiasi fonte",
   "Any streamer": "Qualsiasi servizio di streaming",
   "Anyone can find and join from search": "Chiunque può trovarla e partecipare dalla ricerca",
-  "Anyone who opens this link gets the relay URL and room code set automatically. Works in the browser too: no install required for the joiner.":
-    "Chiunque apra questo link riceve automaticamente l'URL del relay e il codice della stanza. Funziona anche nel browser: chi partecipa non deve installare nulla.",
+  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
+    "Chiunque apra questo link in Harbor riceve automaticamente l'URL del relay e il codice della stanza.",
   "Anyone with the link can open this collection once your Harbor server is live.":
     "Chiunque abbia il link potrà aprire questa raccolta quando il tuo server Harbor sarà online.",
   "Anything matching your Custom calendar: tracked people, genres, providers, countries.":

@@ -70,8 +70,8 @@ const catalog: Record<string, string> = {
   "Any streamer": "Layanan streaming apa saja",
   "Anyone can find and join from search":
     "Siapa pun dapat menemukan dan bergabung melalui pencarian",
-  "Anyone who opens this link gets the relay URL and room code set automatically. Works in the browser too: no install required for the joiner.":
-    "Siapa pun yang membuka tautan ini akan otomatis mendapatkan URL relay dan kode ruang. Juga berfungsi di browser: orang yang bergabung tidak perlu menginstal apa pun.",
+  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
+    "Siapa pun yang membuka tautan ini di Harbor akan otomatis mendapatkan URL relay dan kode ruang.",
   "Anyone with the link can open this collection once your Harbor server is live.":
     "Siapa pun yang memiliki tautan dapat membuka koleksi ini setelah server Harbor Anda aktif.",
   "Anything matching your Custom calendar: tracked people, genres, providers, countries.":

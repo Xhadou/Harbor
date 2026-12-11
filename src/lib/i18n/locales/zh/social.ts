@@ -104,8 +104,8 @@ const social: Record<string, string> = {
     "进入房间后，您可以复制一个链接，让任何人立即加入：只需点击一次，即可同时设置中继 URL 和房间码。",
   "Invite link": "邀请链接",
   "Copy invite link": "复制邀请链接",
-  "Anyone who opens this link gets the relay URL and room code set automatically. Works in the browser too: no install required for the joiner.":
-    "任何打开此链接的人都会自动设置中继 URL 和房间码。浏览器中也可使用：加入者无需安装。",
+  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
+    "任何在 Harbor 中打开此链接的人都会自动设置中继 URL 和房间码。",
   "Play Together": "一起观看",
   "Failed to post comment": "发表评论失败",
   "Write a comment...": "发表评论…",
@@ -172,11 +172,11 @@ const social: Record<string, string> = {
   Together: "一起看",
   "Watch Together relay": "一起看中继",
   "Community collections are coming soon": "社区合集即将推出",
-  "Curated, themed sets you can make beautiful and share by link. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
-    "创建精美的主题精选集，并通过链接分享。比如吉卜力工作室作品合集、最佳劫案电影，或雨天周末马拉松片单。",
+  "Curated, themed sets you can make beautiful. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
+    "创建精美的主题精选集。比如吉卜力工作室作品合集、最佳劫案电影，或雨天周末马拉松片单。",
   "From the community": "来自社区",
-  "Give it a cover, a background, and the titles you want to show off. Then share the link.":
-    "添加封面、背景和你想展示的作品，然后分享链接。",
+  "Give it a cover, a background, and the titles you want to show off.":
+    "添加封面、背景和你想展示的作品。",
   "What ties these together? A studio, a mood, a marathon night.":
     "是什么将这些作品联系在一起？同一个工作室、同一种氛围，或是一场刷片之夜。",
   "Make it bigger for a TV across the room, smaller for a desk monitor.":

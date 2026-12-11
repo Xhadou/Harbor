@@ -209,7 +209,7 @@ export function AccountAuthForm({
   const heading = mode === "register" ? t("Create your Harbor account") : t("Sign in to Harbor");
   const subtitle =
     mode === "register"
-      ? t("One free account for your handle, themes, and sync.")
+      ? t("Keep your settings and profiles in sync across your devices.")
       : t("Sign in to pick up where you left off.");
 
   const switcher = (compact: boolean) => (

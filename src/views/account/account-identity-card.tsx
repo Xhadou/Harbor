@@ -1,17 +1,14 @@
-import { useId, useState } from "react";
-import { Loader2, LogOut, Pencil } from "@/views/settings/icons";
+import { useState } from "react";
+import { Loader2, LogOut } from "@/views/settings/icons";
 import { HarborMark } from "@/components/icons/harbor-mark";
 import { logoutAuthor, type Author } from "@/lib/theme-auth";
 import { useT } from "@/lib/i18n";
-import { ROW_ACTION, ROW_ACTION_DANGER } from "@/views/settings/kit";
+import { ROW_ACTION_DANGER } from "@/views/settings/kit";
 import { VerifiedBadge } from "./verified-badge";
-import { HandleClaimCard } from "./handle-claim-card";
 
 export function AccountIdentityCard({ author }: { author: Author }) {
   const t = useT();
-  const handleEditorId = useId();
   const [signingOut, setSigningOut] = useState(false);
-  const [editing, setEditing] = useState(!author.handle);
 
   const signOut = async () => {
     setSigningOut(true);
@@ -46,16 +43,6 @@ export function AccountIdentityCard({ author }: { author: Author }) {
         <span className="flex max-w-full flex-wrap items-center gap-2.5">
           <button
             type="button"
-            onClick={() => setEditing((v) => !v)}
-            aria-expanded={editing}
-            aria-controls={handleEditorId}
-            className={ROW_ACTION}
-          >
-            <Pencil size={16} strokeWidth={2.2} />
-            {author.handle ? t("Change handle") : t("Claim a handle")}
-          </button>
-          <button
-            type="button"
             onClick={signOut}
             disabled={signingOut}
             aria-busy={signingOut}
@@ -66,15 +53,6 @@ export function AccountIdentityCard({ author }: { author: Author }) {
           </button>
         </span>
       </div>
-
-      {editing && (
-        <div
-          id={handleEditorId}
-          className="animate-lift-in w-full max-w-[560px] border-t border-edge-soft pt-6"
-        >
-          <HandleClaimCard author={author} />
-        </div>
-      )}
     </div>
   );
 }

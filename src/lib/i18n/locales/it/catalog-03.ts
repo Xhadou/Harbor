@@ -949,8 +949,8 @@ const catalog03: Record<string, string> = {
   "Font name can only use letters, numbers, and spaces.":
     "Il nome del carattere può contenere solo lettere, numeri e spazi.",
   "Font tokens": "Token dei caratteri",
-  "For Application URL anything works, for example https://harborcommunity.site. TMDB never visits it.":
-    "Come URL dell'applicazione va bene qualsiasi indirizzo, ad esempio https://harborcommunity.site. TMDB non lo visiterà mai.",
+  "For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.":
+    "Come URL dell'applicazione va bene qualsiasi indirizzo, ad esempio https://github.com/Xhadou/Harbor. TMDB non lo visiterà mai.",
   "For Everyone": "Per tutti",
   "For a link or image you usually want an attribute:":
     "Per un link o un'immagine, di solito serve un attributo:",
@@ -1185,8 +1185,8 @@ const catalog03: Record<string, string> = {
   "Give each addon": "Assegna a ogni Add-on",
   "Give each score a home: on poster cards, on the detail page, or both. Flip the switch in each column.":
     "Dai a ogni punteggio il suo spazio: sulle schede delle locandine, nella pagina dei dettagli o in entrambi i punti. Usa l'interruttore di ogni colonna.",
-  "Give it a cover, a background, and the titles you want to show off. Then share the link.":
-    "Aggiungi una copertina, uno sfondo e i titoli che vuoi mettere in mostra. Poi condividi il link.",
+  "Give it a cover, a background, and the titles you want to show off.":
+    "Aggiungi una copertina, uno sfondo e i titoli che vuoi mettere in mostra.",
   "Give to any charity below or subscribe to ElfHosted, and the badge lands on your profile.":
     "Fai una donazione a una delle organizzazioni qui sotto o abbonati a ElfHosted e il badge apparirà sul tuo profilo.",
   'Giving "two weeks\' notice" at a job means:':

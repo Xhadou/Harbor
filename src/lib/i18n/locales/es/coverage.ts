@@ -93,8 +93,8 @@ const coverage: Record<string, string> = {
   Creating: "Creando",
   Creator: "Creador",
   Crew: "Equipo",
-  "Curated, themed sets you can make beautiful and share by link. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
-    "Colecciones temáticas seleccionadas que puedes embellecer y compartir mediante un enlace. Una sección de Studio Ghibli, las mejores películas de robos o un maratón para un fin de semana lluvioso.",
+  "Curated, themed sets you can make beautiful. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
+    "Colecciones temáticas seleccionadas que puedes embellecer. Una sección de Studio Ghibli, las mejores películas de robos o un maratón para un fin de semana lluvioso.",
   Customize: "Personalizar",
   DVR: "DVR",
   "Delete this collection?": "¿Eliminar esta colección?",
@@ -143,8 +143,8 @@ const coverage: Record<string, string> = {
   General: "General",
   Genre: "Género",
   Get: "Obtener",
-  "Give it a cover, a background, and the titles you want to show off. Then share the link.":
-    "Agrega una portada, un fondo y los títulos que quieras destacar. Luego comparte el enlace.",
+  "Give it a cover, a background, and the titles you want to show off.":
+    "Agrega una portada, un fondo y los títulos que quieras destacar.",
   Grand: "Majestuoso",
   Grouped: "Agrupados",
   Groups: "Grupos",
@@ -210,8 +210,8 @@ const coverage: Record<string, string> = {
   Now: "Ahora",
   Offline: "Sin conexión",
   On: "Activado",
-  "One free account for your handle, themes, and sync.":
-    "Una cuenta gratuita para tu nombre de usuario, temas y sincronización.",
+  "Keep your settings and profiles in sync across your devices.":
+    "Mantén tus ajustes y perfiles sincronizados en todos tus dispositivos.",
   Ongoing: "En curso",
   Online: "En línea",
   "Only me": "Solo yo",

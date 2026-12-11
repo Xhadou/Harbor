@@ -161,8 +161,8 @@ const settingsRefinements: Record<string, string> = {
     "Escolha o layout da página inicial, as prévias e o idioma dos títulos.",
   "Cinemeta supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.":
     "O Cinemeta fornece títulos e descrições. Desative quando um complemento de metadados instalado já fornecer esses dados.",
-  "Claim your @handle, share your themes, and make a profile of your own.":
-    "Escolha seu @identificador, compartilhe seus temas e crie um perfil do seu jeito.",
+  "Keep your settings and profiles in sync across your devices.":
+    "Mantenha suas configurações e perfis sincronizados em todos os seus dispositivos.",
   "Clear code": "Limpar código",
   "Clear this code?": "Limpar este código?",
   "Clear {name}": "Limpar {name}",

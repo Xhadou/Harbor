@@ -92,8 +92,8 @@ const repairs: Record<string, string> = {
   "Export your Harbor setup to a single file — pick exactly what goes in. Restore brings back only what the file contains. Your Stremio sign-in is always left out.":
     "Экспортируйте настройки Harbor в один файл и выберите, что именно сохранить. При восстановлении вернутся только данные из файла. Вход в Stremio никогда не включается.",
   "Fill in the details, then Subscribe": "Заполните данные и нажмите Subscribe",
-  "For Application URL anything works, for example https://harborcommunity.site. TMDB never visits it.":
-    "В поле Application URL подойдёт любой адрес, например https://harborcommunity.site. TMDB не будет его открывать.",
+  "For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.":
+    "В поле Application URL подойдёт любой адрес, например https://github.com/Xhadou/Harbor. TMDB не будет его открывать.",
   "Free forever for personal use. No payment, ever.":
     "Бесплатно навсегда для личного использования. Оплата не требуется.",
   "Fresh tomato for 60%+, splat for under.": "Свежий помидор при 60%+, клякса – ниже.",
@@ -305,8 +305,8 @@ const repairs: Record<string, string> = {
   "Open relay settings": "Открыть настройки ретранслятора",
   "Once you're in a room you can copy a link that joins anyone instantly: it sets the relay URL and the room code in one click.":
     "Когда вы в комнате, можно скопировать ссылку для мгновенного подключения: она задаёт URL ретранслятора и код комнаты в один клик.",
-  "Anyone who opens this link gets the relay URL and room code set automatically. Works in the browser too: no install required for the joiner.":
-    "У всех, кто откроет эту ссылку, URL ретранслятора и код комнаты подставятся автоматически. Работает и в браузере: гостю ничего устанавливать не нужно.",
+  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
+    "У всех, кто откроет эту ссылку в Harbor, URL релея и код комнаты подставятся автоматически.",
   "Get a relay": "Получить ретранслятор",
   "Chinese (Simplified)": "Китайский (упрощённый)",
   Indonesian: "Индонезийский",

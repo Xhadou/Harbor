@@ -1143,8 +1143,8 @@ const catalog05: Record<string, string> = {
   "One Piece, Naruto and more worlds": "One Piece, Naruto e tanti altri mondi",
   "One choice that sets how hard your computer works to make video look its best. Pick the one that matches your machine. Takes effect on the next thing you play.":
     "Un'unica scelta stabilisce quanto deve lavorare il computer per ottimizzare la qualità video. Scegli quella adatta al tuo dispositivo. Avrà effetto dal prossimo contenuto riprodotto.",
-  "One free account for your handle, themes, and sync.":
-    "Un account gratuito per nome utente, temi e sincronizzazione.",
+  "Keep your settings and profiles in sync across your devices.":
+    "Mantieni impostazioni e profili sincronizzati su tutti i tuoi dispositivi.",
   "One last thing on Cloudflare's side": "Un'ultima cosa da fare su Cloudflare",
   "One line for the picker (optional)": "Una riga per il selettore (facoltativa)",
   "One line shown under the name.": "Una riga visualizzata sotto il nome.",

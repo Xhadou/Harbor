@@ -96,7 +96,7 @@ export function UpdatesRow() {
       : u.status === "checking"
         ? isMacDesktop()
           ? t("Checking GitHub for a newer build.")
-          : t("Checking harborcommunity.site for a newer build.")
+          : t("Checking…")
         : u.status === "downloading"
           ? t("Downloading {pct}%", { pct: Math.round(u.progress * 100) })
           : u.status === "downloaded"
