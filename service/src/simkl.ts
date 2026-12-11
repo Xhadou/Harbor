@@ -11,7 +11,7 @@ const DAILY_LOOKUPS = 400;
 const PER_REQUEST = 6;
 const MAX_SPECS = 120;
 const FRESH_MS = 7 * 24 * 3600 * 1000;
-const SPEC = /^(imdb:tt\d{5,10}|mal:\d{1,9}|anidb:\d{1,9})$/;
+const SPEC = /^(imdb:tt\d{5,10}|(mal|anidb|anilist|kitsu|simkl):\d{1,9})$/;
 
 type Stored = { spec: string; rating: number | null; at: number };
 
