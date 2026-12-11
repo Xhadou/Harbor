@@ -28,23 +28,6 @@ export const AVATAR_CATALOG: AvatarGroup[] = [
     ],
   },
   {
-    group: "Face",
-    items: [
-      { id: "harbor_face_01", name: "Red" },
-      { id: "harbor_face_02", name: "Orange" },
-      { id: "harbor_face_03", name: "Gold" },
-      { id: "harbor_face_04", name: "Green" },
-      { id: "harbor_face_05", name: "Teal" },
-      { id: "harbor_face_06", name: "Blue" },
-      { id: "harbor_face_07", name: "Indigo" },
-      { id: "harbor_face_08", name: "Purple" },
-      { id: "harbor_face_09", name: "Pink" },
-      { id: "harbor_face_10", name: "Rose" },
-      { id: "harbor_face_11", name: "Slate" },
-      { id: "harbor_face_12", name: "Graphite" },
-    ],
-  },
-  {
     group: "Misc",
     items: [
       { id: "harbor_misc_01", name: "Dreamer" },
