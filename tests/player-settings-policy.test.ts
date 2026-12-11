@@ -8,10 +8,7 @@ import { createRoot } from "react-dom/client";
 import { JSDOM } from "jsdom";
 import { findAction } from "../src/lib/context-actions.ts";
 import * as backHandlers from "../src/lib/back-intercept.ts";
-import {
-  resolveContextNavigation,
-  resolveSidebarNavigation,
-} from "../src/chrome/navigation-policy.ts";
+import { resolveSidebarNavigation } from "../src/chrome/navigation-policy.ts";
 
 function compile(source: string) {
   return ts.transpileModule(source, {
@@ -83,11 +80,6 @@ test("player menu Settings retains PIN-aware navigation and discards old-session
     "@/lib/social/open-profile": { canOpenProfile: () => true },
     "@/lib/theme-auth": { currentAuthor: () => null, subscribeAuthor: () => noop },
     "@/lib/social/action-actor": { captureSocialActor: () => actor, assertSocialActor: noop },
-    "@/lib/theme": { activeLayout: () => "sidebar", getThemeById: () => null },
-    "@/lib/theme-preview": {
-      useThemePreview: () => null,
-      usePreviewNavCustomization: (value: unknown) => value,
-    },
     "@/lib/view": { useView: view },
     "@/lib/playback-history": {
       capturePlaybackActor: () => actor,
@@ -105,7 +97,7 @@ test("player menu Settings retains PIN-aware navigation and discards old-session
         { id: "kids", view: "kids", label: "Kids" },
       ],
     },
-    "./navigation-policy": { resolveSidebarNavigation, resolveContextNavigation },
+    "./navigation-policy": { resolveSidebarNavigation },
   };
   const exports: any = {};
   new Function(

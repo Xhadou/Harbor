@@ -5,7 +5,6 @@ import test from "node:test";
 
 import {
   coerceMacSettings,
-  MAC_COLORS,
   MAC_NAV_TRIM,
   macBindingLabel,
   macDefaultBinding,
@@ -84,31 +83,6 @@ test("coerceMacSettings opens title pages at the top once, then respects the swi
   const elsewhere = { ...base, resumeDetailScroll: true };
   assert.equal(coerceMacSettings(elsewhere, "linux"), elsewhere);
   assert.equal("resumeDetailScroll" in coerceMacSettings(base, "macos"), false);
-});
-
-test("coerceMacSettings pins the one dark look on macOS", () => {
-  const theme = {
-    preset: "cool-grey",
-    backgroundImage: "bg.png",
-    backgroundDim: 0.65,
-    fontPair: "sentient-switzer",
-    customFontId: "abc",
-    customColors: null,
-  };
-  const input = { useNativeTitleBar: true, hybridTitleBar: false, theme };
-  const out = coerceMacSettings(input, "macos");
-  assert.deepEqual(out.theme, {
-    preset: "custom",
-    backgroundImage: null,
-    backgroundDim: 0.65,
-    fontPair: "system",
-    customFontId: null,
-    customColors: MAC_COLORS,
-  });
-  assert.equal(input.theme.preset, "cool-grey");
-  assert.equal(coerceMacSettings(input, "windows"), input);
-  // Already pinned: nothing to change, same object back.
-  assert.equal(coerceMacSettings(out, "macos"), out);
 });
 
 test("coerceMacSettings puts a saved interface zoom back to 100% on macOS only", () => {

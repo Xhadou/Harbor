@@ -320,11 +320,6 @@ async function fixture({
       "@/lib/social/open-my-profile": { openMyProfile: empty },
       "@/lib/social/open-profile": { canOpenProfile: () => true },
       "@/lib/social/action-actor": { captureSocialActor: empty, assertSocialActor: empty },
-      "@/lib/theme": { activeLayout: () => "sidebar", getThemeById: empty },
-      "@/lib/theme-preview": {
-        usePreviewNavCustomization: (value: unknown) => value,
-        useThemePreview: empty,
-      },
       "@/lib/app-back": back,
       "@/lib/back-intercept": backHandlers,
       "./context-navigation-icon": { ContextNavigationIcon: empty },

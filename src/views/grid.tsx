@@ -1,19 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft } from "lucide-react";
 import { BackToTop } from "@/components/back-to-top";
 import { PickCard } from "@/components/pick-card";
 import { TV_CARD_MIN } from "@/components/row";
 import type { Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
-import { layoutHasGlobalBack } from "@/lib/theme";
 import { useSettings } from "@/lib/settings";
 import { isMacDesktop } from "@/lib/platform";
-import { useScrollMemory, useView, type GridSpec } from "@/lib/view";
+import { useScrollMemory, type GridSpec } from "@/lib/view";
 
 const PAGE_CAP = 40;
 
 export function GridView({ grid }: { grid: GridSpec }) {
-  const { goBack } = useView();
   const { settings } = useSettings();
   const t = useT();
   const scrollRef = useRef<HTMLElement>(null);
@@ -141,15 +138,6 @@ export function GridView({ grid }: { grid: GridSpec }) {
       ) : (
         <div className="flex w-full flex-col gap-8 px-12 pb-24 pt-24">
           <div className="flex items-center gap-4">
-            {!layoutHasGlobalBack() && (
-              <button
-                onClick={goBack}
-                aria-label={t("Back")}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-elevated text-ink-muted transition-colors hover:text-ink"
-              >
-                <ArrowLeft size={18} strokeWidth={2.2} />
-              </button>
-            )}
             <h1 className="mac-page-title font-display text-[30px] font-medium leading-none tracking-tight text-ink">
               {grid.title}
             </h1>

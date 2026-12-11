@@ -6,13 +6,7 @@ import { useActiveKid } from "@/lib/profiles";
 import { SFX } from "@/lib/sfx";
 import { shouldOfferBigPicture } from "@/views/big-picture/bp-logic";
 
-export function SidebarBigPictureEntry({
-  collapsed,
-  retainLabels = false,
-}: {
-  collapsed: boolean;
-  retainLabels?: boolean;
-}) {
+export function SidebarBigPictureEntry({ collapsed }: { collapsed: boolean }) {
   const { settings } = useSettings();
   const t = useT();
   const kid = useActiveKid();
@@ -42,7 +36,7 @@ export function SidebarBigPictureEntry({
       <span data-harbor-sidebar-icon className="inline-flex shrink-0">
         <Monitor size={17} strokeWidth={1.8} className="shrink-0" />
       </span>
-      {(!collapsed || retainLabels) && (
+      {!collapsed && (
         <span
           data-harbor-sidebar-label
           aria-hidden={collapsed || undefined}

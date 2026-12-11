@@ -127,18 +127,7 @@ test("edit mode publishes changes and restores the root marker on exit", () => {
   assert.equal(document.documentElement.dataset.navEditing, undefined);
 });
 
-const layouts = [
-  "sidebar",
-  "siderail",
-  "nord-sidebar",
-  "dracula-sidebar",
-  "forest-sidebar",
-  "stremio-rail",
-  "topdock",
-  "royal-topbar",
-  "cinematic-overlay",
-  "minui-dock",
-];
+const layouts = ["sidebar"];
 for (const name of layouts) {
   test(`${name} retains available navigation, keyboard menus, and checked activation`, () => {
     const source = read(`src/chrome/${name}.tsx`);

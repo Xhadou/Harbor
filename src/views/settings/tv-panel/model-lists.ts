@@ -78,19 +78,3 @@ export const TV_SERVICES_DEFAULT: string[] = [
   "starz",
   "shudder",
 ];
-
-export const TV_BUILTIN_THEME_IDS: string[] = [
-  "cool-grey",
-  "nord",
-  "stremio",
-  "crunch",
-  "tokyo-night",
-  "dracula",
-  "forest",
-  "noir",
-  "aurora",
-  "minui",
-  "elegantfin",
-  "velvet",
-  "feishin",
-];

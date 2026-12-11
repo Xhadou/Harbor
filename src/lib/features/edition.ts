@@ -1,4 +1,4 @@
-// What this build carries. The Mac edition leaves three sections out of the app
+// What this build carries. The Mac edition leaves its optional sections out of the app
 // altogether (vite.config.ts decides which build that is); every other build,
 // and the test runner, carries everything.
 //
@@ -12,7 +12,7 @@ export const HAS_MANGA = !lean;
 export const HAS_EBOOK = !lean;
 /** CloudStream and Aniyomi extensions, and the Java runtime they need. */
 export const HAS_ANDROID_EXTENSIONS = !lean;
-/** The looks other than the default one, with their artwork and seasonal pages. */
-export const HAS_THEMES = !lean;
+/** The seasonal pages, with their artwork. */
+export const HAS_SEASONAL = !lean;
 /** The download made by scripts/mac-build.sh, which carries GPL software. */
 export const IS_MAC_EDITION = lean;

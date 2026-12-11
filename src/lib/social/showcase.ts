@@ -48,15 +48,6 @@ export async function setShowcase(input: SetShowcaseInput): Promise<ProfileSumma
   return summary;
 }
 
-export async function setThemeShowcase(themeId: string): Promise<ProfileSummary> {
-  const summary = await socialPost<ProfileSummary>("/social/profile/showcase", {
-    kind: "theme",
-    themeId,
-  });
-  setLocal(undefined);
-  return summary;
-}
-
 export async function clearShowcase(): Promise<ProfileSummary> {
   const summary = await socialPost<ProfileSummary>("/social/profile/showcase", { clear: true });
   setLocal(undefined);

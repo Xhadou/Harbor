@@ -38,7 +38,6 @@ import { PROFILE_UNSUPPORTED_PARTS } from "./social-flags";
 import { ProfileMedia } from "./profile-media";
 import { LocationSelect } from "./location-select";
 import { CustomizationPanel } from "./customization/customization-panel";
-import { ProfileThemePicker } from "./profile-theme-picker";
 import { AboutEditor } from "./customization/about-editor";
 import { useCustomUrlAvailability, type UrlStatus } from "./use-customurl-availability";
 import type {
@@ -598,8 +597,6 @@ export function ProfileSettings({
 
                     {PROFILE_UNSUPPORTED_PARTS && (
                       <>
-                        <ProfileThemePicker summary={summary} onSaved={onSaved} />
-
                         <ActionRow
                           title={t("Customize profile")}
                           desc={t("Custom font, page background, and a freeform HTML/CSS canvas")}

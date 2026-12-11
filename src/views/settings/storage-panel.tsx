@@ -475,11 +475,7 @@ export function StoragePanel() {
           </SettingGroup>
 
           <p className={`max-w-[70ch] ${ROW_DESC}`}>
-            {HAS_MANGA
-              ? t(
-                  "Downloaded themes are managed in Theme & appearance. Video and manga downloads are managed on the Downloads page.",
-                )
-              : t("Video downloads are managed on the Downloads page.")}
+            {t("Video downloads are managed on the Downloads page.")}
           </p>
         </Section>
       )}

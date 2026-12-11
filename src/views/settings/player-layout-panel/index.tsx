@@ -40,7 +40,7 @@ import { useT } from "@/lib/i18n";
 import { CONTENT_ADVISORY_NUDGE, useOnboarding } from "@/lib/onboarding";
 
 function themeIdFromSettings(settings: ReturnType<typeof useSettings>["settings"]): ThemeId {
-  return resolveChromeTheme(settings.theme, settings.playerChromeTheme);
+  return resolveChromeTheme(settings.playerChromeTheme);
 }
 
 export function PlayerLayoutPanel() {

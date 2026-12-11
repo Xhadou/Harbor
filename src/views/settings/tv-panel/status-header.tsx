@@ -24,11 +24,7 @@ function BlockedBanner({ blocked }: { blocked: TvWireName[] }) {
           {t("Affected settings:")}{" "}
           <span className="font-medium text-ink">
             {blocked
-              .map((wire) =>
-                t(
-                  wire === "settings" ? "TV options" : wire === "theme" ? "Theme" : "Player layout",
-                ),
-              )
+              .map((wire) => t(wire === "settings" ? "TV options" : "Player layout"))
               .join(", ")}
           </span>
           .

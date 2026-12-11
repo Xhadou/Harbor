@@ -1,172 +1,42 @@
 import { SoftDiv } from "@/components/soft-swap";
 import { AppWindow, Frame, Move, PanelTop, PanelTopDashed } from "./icons";
-import { useEffect, useState, type ReactNode, useRef } from "react";
-import { getCustomThemes, subscribeCustomThemes } from "@/lib/custom-themes";
+import { useState, type ReactNode } from "react";
 import { useSettings } from "@/lib/settings";
 import { isMacDesktop } from "@/lib/platform";
-import { HAS_THEMES } from "@/lib/features/edition";
-import {
-  FEATURED_CUSTOM_THEMES,
-  getThemeById,
-  THEME_PRESETS,
-  type ThemeSettings,
-} from "@/lib/theme";
-import { nextBackgroundImage } from "@/lib/theme-background";
 import { useT } from "@/lib/i18n";
-import { ROW_DESC, Section, Segmented, ToggleRow } from "./shared";
+import { Section, Segmented, ToggleRow } from "./shared";
 import { SettingGroup, SettingRow } from "./kit";
 import { useSubTabs } from "./sub-tabs";
-import { BackgroundPicker } from "./theme-panel/background-picker";
-import { ColorThemeBody } from "./theme-panel/color-theme-body";
-import { CustomThemesSection } from "./theme-panel/custom-themes-section";
-import { subscribeThemeEditorRequest } from "./theme-panel/theme-editor-store";
-import {
-  consumeThemeLibraryRequest,
-  requestThemeLibrary,
-  subscribeThemeLibraryRequest,
-  useThemeLibraryOpen,
-} from "./theme-panel/library-open-store";
-import { MarketCta } from "./theme-panel/custom-themes-section/community-store/market/market-cta";
-import type { IconThumb } from "./theme-panel/custom-themes-section/community-store/market/icon-fan";
 import { AmbienceSection, DisplaySection } from "./theme-panel/display-section";
-import { FontGrid } from "./theme-panel/font-grid";
 import { LogoPicker } from "./theme-panel/logo-picker";
 import { StartupArtworkSettings } from "./theme-panel/startup-artwork";
 import { HybridBarArt, TitleBarArt, WindowControlArt } from "./theme-panel/window-control-art";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
-type Tab =
-  | "theme"
-  | "library"
-  | "mylibrary"
-  | "logo"
-  | "type"
-  | "interface"
-  | "ambience"
-  | "window";
+type Tab = "logo" | "interface" | "ambience" | "window";
 
 export function ThemePanel() {
   const t = useT();
-  // An edition with one look has nothing to pick on the theme, library and font tabs.
-  const [tab, setTab] = useState<Tab>(HAS_THEMES ? "theme" : "logo");
-  const libraryOpen = useThemeLibraryOpen();
-  const [themeCount, setThemeCount] = useState(() => getCustomThemes().length);
-  useEffect(() => subscribeCustomThemes(() => setThemeCount(getCustomThemes().length)), []);
-
-  useEffect(() => {
-    if (!HAS_THEMES) return;
-    const req = consumeThemeLibraryRequest();
-    if (req) {
-      setTab("library");
-      requestThemeLibrary(req);
-    }
-    return subscribeThemeLibraryRequest(() =>
-      setTab((current) => (current === "mylibrary" ? current : "library")),
-    );
-  }, []);
-
-  useEffect(
-    () => (HAS_THEMES ? subscribeThemeEditorRequest(() => setTab("theme")) : undefined),
-    [],
-  );
+  const [tab, setTab] = useState<Tab>("logo");
 
   const tabs = [
-    ...(HAS_THEMES
-      ? [
-          { id: "theme" as const, label: t("Theme") },
-          { id: "library" as const, label: t("Your themes"), count: themeCount },
-          { id: "mylibrary" as const, label: t("My library") },
-        ]
-      : []),
     { id: "logo" as const, label: t("Logo & icon") },
-    ...(HAS_THEMES ? [{ id: "type" as const, label: t("Typography") }] : []),
     { id: "interface" as const, label: t("Interface") },
     { id: "ambience" as const, label: t("Ambience") },
     ...(isTauri ? [{ id: "window" as const, label: t("Window") }] : []),
   ];
 
-  const active: Tab = HAS_THEMES && libraryOpen && tab !== "mylibrary" ? "library" : tab;
-
-  const wasLibraryOpen = useRef(false);
-  useEffect(() => {
-    if (wasLibraryOpen.current && !libraryOpen && tab === "mylibrary") setTab("library");
-    wasLibraryOpen.current = libraryOpen;
-  }, [libraryOpen, tab]);
-
-  useSubTabs(HAS_THEMES && libraryOpen && tab !== "mylibrary" ? [] : tabs, tab, (id) =>
-    setTab(id as Tab),
-  );
+  useSubTabs(tabs, tab, (id) => setTab(id as Tab));
 
   return (
     <>
-      <SoftDiv key={active} className="harbor-cascade flex flex-col gap-10">
-        {HAS_THEMES && active === "theme" && <ThemeTab />}
-        {HAS_THEMES && active === "library" && <LibraryTab />}
-        {HAS_THEMES && active === "mylibrary" && <LibraryTab startOpenTab="library" />}
-        {active === "logo" && <LogoTab />}
-        {HAS_THEMES && active === "type" && <TypographyTab />}
-        {active === "interface" && <DisplaySection />}
-        {active === "ambience" && <AmbienceSection />}
-        {active === "window" && <WindowTab />}
+      <SoftDiv key={tab} className="harbor-cascade flex flex-col gap-10">
+        {tab === "logo" && <LogoTab />}
+        {tab === "interface" && <DisplaySection />}
+        {tab === "ambience" && <AmbienceSection />}
+        {tab === "window" && <WindowTab />}
       </SoftDiv>
-    </>
-  );
-}
-
-function ThemeTab() {
-  const t = useT();
-  const { settings, update } = useSettings();
-  const theme = settings.theme;
-
-  const setTheme = (patch: Partial<ThemeSettings>) => {
-    update({ theme: { ...theme, ...patch } });
-  };
-
-  return (
-    <>
-      <ThemeCommunityCta />
-
-      <Section title={t("Theme")} bare>
-        <p className={`mb-3 max-w-[70ch] ${ROW_DESC}`}>
-          {t("Pick a look. Every color and surface updates instantly.")}
-        </p>
-        <ColorThemeBody
-          activePreset={theme.preset}
-          fontPair={theme.fontPair}
-          customColors={theme.customColors}
-          restoreTheme={theme}
-          onSelect={(id) =>
-            setTheme({
-              preset: id,
-              backgroundImage: nextBackgroundImage(
-                theme.backgroundImage,
-                getThemeById(theme.preset),
-                getThemeById(id),
-              ),
-            })
-          }
-          onSaveCustom={(c) => setTheme({ preset: "custom", customColors: c })}
-          onClearCustom={() =>
-            setTheme({
-              customColors: null,
-              preset: theme.preset === "custom" ? "cool-grey" : theme.preset,
-            })
-          }
-        />
-      </Section>
-
-      <Section
-        title={t("Background image")}
-        subtitle={t("Drop a wallpaper behind the app. The dim slider keeps text readable.")}
-      >
-        <BackgroundPicker
-          imageData={theme.backgroundImage}
-          dim={theme.backgroundDim}
-          onImageChange={(d) => setTheme({ backgroundImage: d })}
-          onDimChange={(d) => setTheme({ backgroundDim: d })}
-        />
-      </Section>
     </>
   );
 }
@@ -180,45 +50,6 @@ function LogoTab() {
       </Section>
       <StartupArtworkSettings />
     </>
-  );
-}
-
-function LibraryTab({ startOpenTab }: { startOpenTab?: "library" } = {}) {
-  const t = useT();
-  const libraryOpen = useThemeLibraryOpen();
-  return (
-    <Section title={t("Your themes")} bare>
-      {!libraryOpen && (
-        <p className={`mb-4 max-w-[70ch] ${ROW_DESC}`}>
-          {t("Make your own in the Theme Studio, or import one a friend shared.")}
-        </p>
-      )}
-      <CustomThemesSection startOpenTab={startOpenTab} />
-    </Section>
-  );
-}
-
-function TypographyTab() {
-  const t = useT();
-  const { settings, update } = useSettings();
-  const theme = settings.theme;
-
-  const setTheme = (patch: Partial<ThemeSettings>) => {
-    update({ theme: { ...theme, ...patch } });
-  };
-
-  return (
-    <Section title={t("Typography")} bare>
-      <p className={`mb-3 max-w-[70ch] ${ROW_DESC}`}>
-        {t("Pick a display and body pairing, or upload your own font to use across Harbor.")}
-      </p>
-      <FontGrid
-        pairValue={theme.fontPair}
-        customValue={theme.customFontId ?? null}
-        onPickPair={(f) => setTheme({ fontPair: f, customFontId: null })}
-        onPickCustom={(id) => setTheme({ customFontId: id })}
-      />
-    </Section>
   );
 }
 
@@ -257,24 +88,6 @@ function WindowTab() {
         </Section>
       )}
     </>
-  );
-}
-
-const COMMUNITY_PREVIEW: IconThumb[] = [...FEATURED_CUSTOM_THEMES, ...Object.values(THEME_PRESETS)]
-  .filter((tp) => tp.previewImage)
-  .slice(0, 5)
-  .map((tp) => ({ src: tp.previewImage, alt: tp.name }));
-
-function ThemeCommunityCta() {
-  const t = useT();
-  return (
-    <MarketCta
-      variant="browse"
-      label={t("Browse community themes")}
-      sublabel={t("Fresh looks shared by the Harbor community")}
-      preview={COMMUNITY_PREVIEW}
-      onClick={() => requestThemeLibrary({ tab: "community" })}
-    />
   );
 }
 

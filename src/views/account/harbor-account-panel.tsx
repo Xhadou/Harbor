@@ -3,7 +3,7 @@ import { fetchMe } from "@/lib/account/identity";
 import { currentAuthor, subscribeAuthor } from "@/lib/theme-auth";
 import { useT } from "@/lib/i18n";
 import { Section } from "@/views/settings/shared";
-import { RecoveryReveal } from "@/views/settings/theme-panel/custom-themes-section/author-account-panel/recovery-reveal";
+import { RecoveryReveal } from "./recovery-reveal";
 import { AccountAuthForm } from "./account-auth-form";
 import { AccountIdentityCard } from "./account-identity-card";
 import { VaultUnlockCard } from "./vault-unlock-card";

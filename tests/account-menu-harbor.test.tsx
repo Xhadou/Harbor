@@ -523,16 +523,16 @@ test("dropdown login supplies its permanent profile trigger as the dialog focus 
   }
 });
 
-test("floating login retains the original theme trigger after its menu item disappears", async () => {
+test("floating login retains the original opener after its menu item disappears", async () => {
   const f = await fixture(false, false);
   try {
     await f.renderFloating();
     const trigger = document.createElement("button");
-    trigger.textContent = "Theme profile";
+    trigger.textContent = "Opener";
     document.body.append(trigger);
     await f.openFloating(trigger);
     await f.click(f.button("Sign in to Harbor"));
-    assert.ok(f.dialogReturnFocus() === trigger, "the dialog receives the connected theme trigger");
+    assert.ok(f.dialogReturnFocus() === trigger, "the dialog receives the connected opener");
     assert.equal(trigger.isConnected, true);
   } finally {
     await f.close();

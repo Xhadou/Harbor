@@ -29,7 +29,6 @@ export function Sidebar() {
 
   const { mark: customMark, wordmark: customWordmark } = useHarborLogo();
   const collapsed = settings.sidebarCollapsed;
-  const retainLabels = (settings.theme.preset as string) === "elegantfin" && !kid;
   const hybridBar =
     typeof window !== "undefined" &&
     "__TAURI_INTERNALS__" in window &&
@@ -74,7 +73,7 @@ export function Sidebar() {
             </span>
           )}
           {!hybridBar &&
-            (!collapsed || retainLabels) &&
+            !collapsed &&
             (customWordmark ? (
               <img
                 src={customWordmark}
@@ -133,7 +132,6 @@ export function Sidebar() {
           view={view}
           setView={setView}
           collapsed={collapsed}
-          retainLabels={retainLabels}
           onPinNav={(v) => setPendingPinView(v)}
         />
         <div data-harbor-sidebar-footer className={`relative p-2 ${collapsed ? "" : "lg:p-4"}`}>
@@ -141,8 +139,8 @@ export function Sidebar() {
             <NavHiddenTray orientation="vertical" compact={collapsed} />
           </div>
           <div className={`flex flex-col gap-1 pb-1 ${collapsed ? "items-center" : ""}`}>
-            <SidebarBigPictureEntry collapsed={collapsed} retainLabels={retainLabels} />
-            <CollapseToggle collapsed={collapsed} retainLabels={retainLabels} />
+            <SidebarBigPictureEntry collapsed={collapsed} />
+            <CollapseToggle collapsed={collapsed} />
           </div>
           {locked ? (
             <div
@@ -153,7 +151,7 @@ export function Sidebar() {
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-edge-soft bg-elevated/50 text-ink-subtle">
                 <Lock size={17} />
               </div>
-              {(!collapsed || retainLabels) && (
+              {!collapsed && (
                 <div
                   data-harbor-sidebar-label
                   aria-hidden={collapsed || undefined}
@@ -195,13 +193,11 @@ function ScrollableNav({
   view,
   setView,
   collapsed,
-  retainLabels,
   onPinNav,
 }: {
   view: View;
   setView: (v: View) => void;
   collapsed: boolean;
-  retainLabels: boolean;
   onPinNav: (v: View) => void;
 }) {
   const kid = useActiveKid();
@@ -265,7 +261,6 @@ function ScrollableNav({
               key={item.id}
               {...item}
               collapsed={collapsed}
-              retainLabels={retainLabels}
               big={!!kid}
               active={view === item.view}
               onClick={() => setView(item.view)}
@@ -277,7 +272,6 @@ function ScrollableNav({
               label="Play"
               big
               collapsed={collapsed}
-              retainLabels={retainLabels}
               active={false}
               onClick={() => {
                 setView("kids");
@@ -300,7 +294,6 @@ function ScrollableNav({
                 {...item}
                 gated={gated}
                 collapsed={collapsed}
-                retainLabels={retainLabels}
                 active={view === item.view}
                 onClick={() => (gated ? onPinNav(item.view) : setView(item.view))}
               />
@@ -371,7 +364,6 @@ function NavItem({
   onClick,
   gated,
   collapsed,
-  retainLabels = false,
   big,
   view,
 }: {
@@ -382,7 +374,6 @@ function NavItem({
   onClick?: () => void;
   gated?: boolean;
   collapsed?: boolean;
-  retainLabels?: boolean;
   big?: boolean;
   view?: View;
 }) {
@@ -436,7 +427,7 @@ function NavItem({
             </span>
           )}
         </span>
-        {(!collapsed || retainLabels) && (
+        {!collapsed && (
           <span
             data-harbor-sidebar-label
             aria-hidden={collapsed || undefined}
