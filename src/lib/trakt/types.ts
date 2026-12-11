@@ -4,6 +4,8 @@ export type TraktSession = {
   createdAt: number;
   expiresIn: number;
   username: string | null;
+  /** The client id of the Trakt app that issued the tokens; no other app can use them. */
+  app: string;
 };
 
 export type DeviceCode = {

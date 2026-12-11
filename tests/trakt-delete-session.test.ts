@@ -52,7 +52,7 @@ function harness(respond: () => Promise<Response>) {
     TRAKT_API_BASE: "https://trakt.test",
     TRAKT_API_VERSION: "2",
     TRAKT_CLIENT_ID: "client-id",
-    TRAKT_TOKEN_PROXY: "https://trakt.test/token",
+    TRAKT_AUTH_BASE: "https://trakt.test",
   };
   const client = loadModule(
     "src/lib/trakt/client.ts",

@@ -44,6 +44,8 @@ class SigninsTest {
         assertEquals(trakt, back)
         assertEquals(TrackerSession("s", username = null), MacSession.decode(Tracker.Simkl, """{"accessToken":"s","username":null}"""))
         assertNull(MacSession.decode(Tracker.Trakt, """{"username":"x"}"""))
+        // Tokens from before this fork had its own Trakt app.
+        assertNull(MacSession.decode(Tracker.Trakt, """{"accessToken":"a","refreshToken":"r","createdAt":1,"expiresIn":2}"""))
         assertNull(MacSession.decode(Tracker.Trakt, "not json"))
     }
 

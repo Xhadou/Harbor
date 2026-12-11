@@ -43,6 +43,9 @@ data class TrackerSession(
     val userId: Long? = null,
 )
 
+/** This fork's own Trakt app (src/lib/trakt/config.ts has the same). It has no secret. */
+private const val TRAKT_CLIENT_ID = "CQlkYr2ZizfUEaa4MAnW_dGxMbtwG_Vhwbr8UwN66FQ"
+
 /** A sign-in as the vault carries it: when it last changed, and the Mac's stored value (null: disconnected). */
 data class SigninEntry(val t: Long, val v: String?)
 
@@ -50,6 +53,7 @@ data class SigninEntry(val t: Long, val v: String?)
 internal object MacSession {
     fun encode(t: Tracker, s: TrackerSession, nowMs: Long = System.currentTimeMillis()): String = when (t) {
         Tracker.Trakt -> buildJsonObject {
+            put("app", TRAKT_CLIENT_ID)
             put("accessToken", s.access)
             put("refreshToken", s.refresh.orEmpty())
             put("createdAt", nowMs / 1000)
@@ -79,6 +83,8 @@ internal object MacSession {
         val access = str("accessToken") ?: return null
         when (t) {
             Tracker.Trakt -> {
+                // Tokens issued to another Trakt app don't work with ours (session.ts).
+                if (str("app") != TRAKT_CLIENT_ID) return null
                 val created = o["createdAt"]?.jsonPrimitive?.longOrNull ?: 0
                 val expiresIn = o["expiresIn"]?.jsonPrimitive?.longOrNull ?: 0
                 TrackerSession(access, str("refreshToken"), (created + expiresIn) * 1000, str("username"))
@@ -311,7 +317,7 @@ class Trackers(
             val got = runCatching {
                 when (d.tracker) {
                     Tracker.Trakt -> {
-                        val (code, body) = call("POST", "$HARBOR/api/trakt/device-token", buildJsonObject { put("code", d.deviceCode) }, emptyMap())
+                        val (code, body) = call("POST", "$TRAKT_AUTH/oauth/device/token", buildJsonObject { put("code", d.deviceCode); put("client_id", TRAKT_CLIENT_ID) }, emptyMap())
                         when (code) {
                             200 -> traktSession(body)
                             429 -> { interval += 5; null }
@@ -386,7 +392,11 @@ class Trackers(
     /** A new Trakt token for the old (it rotates); a refused one is cleared here only. */
     private suspend fun refreshTrakt(owner: String, s: TrackerSession): TrackerSession? {
         val refresh = s.refresh ?: return null
-        val (code, body) = call("POST", "$HARBOR/api/trakt/token", buildJsonObject { put("refresh_token", refresh); put("grant_type", "refresh_token") }, emptyMap())
+        val request = buildJsonObject {
+            put("refresh_token", refresh); put("client_id", TRAKT_CLIENT_ID)
+            put("redirect_uri", "urn:ietf:wg:oauth:2.0:oob"); put("grant_type", "refresh_token")
+        }
+        val (code, body) = call("POST", "$TRAKT_AUTH/oauth/token", request, emptyMap())
         if (code == 400 || code == 401) { save(owner, Tracker.Trakt, null, quiet = true); return null }
         if (code != 200) return null
         return traktSession(body).copy(username = s.username).also { save(owner, Tracker.Trakt, it) }
@@ -429,7 +439,6 @@ class Trackers(
         private const val TRAKT_API = "https://api.trakt.tv"
         /** Sign-in calls only; everything else stays on the API host. */
         private const val TRAKT_AUTH = "https://auth.trakt.tv"
-        private const val TRAKT_CLIENT_ID = "wL17DxIVWSRSKgCXLJGnRvwT2c8vUcqUtxSo5u4Mt7Q"
         private const val HARBOR = "https://harborcommunity.site"
         private const val SIMKL_API = "https://api.simkl.com"
         private const val SIMKL_CLIENT_ID = "9609ef0a6051b6fdcf3290fd962fd65e0f8e969c942555410cffd37afca91997"

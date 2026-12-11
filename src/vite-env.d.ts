@@ -12,7 +12,6 @@ interface ImportMetaEnv {
   readonly VITE_HARBOR_BUGS_BASE?: string;
   readonly VITE_HARBOR_SYNC_BASE?: string;
   readonly VITE_HARBOR_RELAY_BASE?: string;
-  readonly VITE_HARBOR_TRAKT_BASE?: string;
   readonly VITE_HARBOR_MAL_BASE?: string;
   readonly VITE_HARBOR_TVDB_BASE?: string;
 }

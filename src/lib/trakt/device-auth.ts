@@ -1,9 +1,4 @@
-import {
-  TRAKT_API_BASE,
-  TRAKT_AUTH_BASE,
-  TRAKT_CLIENT_ID,
-  TRAKT_DEVICE_TOKEN_PROXY,
-} from "./config";
+import { TRAKT_API_BASE, TRAKT_AUTH_BASE, TRAKT_CLIENT_ID } from "./config";
 import { setSession } from "./session";
 import type { DeviceCode, TraktSession, TraktUserMe } from "./types";
 
@@ -45,12 +40,10 @@ export type PollResult =
   | { kind: "error"; message: string };
 
 async function pollOnce(deviceCode: string): Promise<PollResult> {
-  const res = await fetch(TRAKT_DEVICE_TOKEN_PROXY, {
+  const res = await fetch(`${TRAKT_AUTH_BASE}/oauth/device/token`, {
     method: "POST",
     headers: baseHeaders(),
-    body: JSON.stringify({
-      code: deviceCode,
-    }),
+    body: JSON.stringify({ code: deviceCode, client_id: TRAKT_CLIENT_ID }),
   });
   if (res.status === 200) {
     const data = (await res.json()) as {
@@ -65,6 +58,7 @@ async function pollOnce(deviceCode: string): Promise<PollResult> {
       createdAt: data.created_at,
       expiresIn: data.expires_in,
       username: null,
+      app: TRAKT_CLIENT_ID,
     };
     return { kind: "authorized", session };
   }
