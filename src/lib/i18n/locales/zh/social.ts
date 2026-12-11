@@ -38,8 +38,8 @@ const social: Record<string, string> = {
   "with a WebSocket upgrade: opens a Watch Together room. State is held in a Durable Object, no persistence beyond the active session.":
     "通过 WebSocket 升级打开“一起看”房间。状态保存在 Durable Object 中，仅在活动会话期间保留。",
   "Use community corrections": "使用社区修正",
-  "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
-    "留空则使用 Harbor 自有的社区服务器。也可输入 URL，改用你自己的服务器。无论选择哪种方式，下方的隐私模式都会阻止一切连接。",
+  "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
+    "留空即保持关闭。输入网址则使用你自己运行的服务器。无论哪种情况，下方的隐私模式都会停止所有联系。",
   "Never contact the community server in either direction. Nothing is looked up and nothing is contributed from this device.":
     "绝不以任何方式连接社区服务器。此设备不会查询或贡献任何内容。",
   "Downloaded from community": "从社区下载",
@@ -154,8 +154,8 @@ const social: Record<string, string> = {
   "Fresh looks shared by the Harbor community": "Harbor 社区分享的全新外观",
   "Harbor's own community server": "Harbor 自有社区服务器",
   "How Watch Together and the window buttons are drawn.": "“一起看”和窗口按钮的显示方式。",
-  "Leave this blank to use Harbor's own community server, or enter the address of a server you run yourself.":
-    "留空即可使用 Harbor 自有的社区服务器，也可以输入你自行运行的服务器地址。",
+  "Leave this blank to keep it off, or enter the address of a server you run yourself.":
+    "留空即保持关闭，或输入你自己运行的服务器地址。",
   "Paste a wss:// URL that a friend or your community shared with you.":
     "粘贴朋友或社区与你分享的 wss:// URL。",
   "Paste any YouTube link. Watch, share, shorts or embed all work.":

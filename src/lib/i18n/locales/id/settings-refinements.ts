@@ -297,8 +297,8 @@ const settingsRefinements: Record<string, string> = {
   "Harbor on your other devices: the web app, the phone remote, and the manga reader remote.":
     "Harbor di perangkat lain: aplikasi web, remote ponsel, dan remote pembaca manga.",
   "Harbor profile showing watch statistics": "Profil Harbor yang menampilkan statistik tontonan",
-  "Harbor uses its own community server. You can point it at a server you run yourself.":
-    "Harbor menggunakan server komunitasnya sendiri. Anda dapat mengarahkannya ke server yang Anda kelola sendiri.",
+  "No server is set, so nothing is looked up or shared. You can point it at a server you run yourself.":
+    "Belum ada server, jadi tidak ada yang dicari atau dibagikan. Kamu bisa mengarahkannya ke server milikmu sendiri.",
   "Harbor's built-in peer-to-peer engine, its self-test, and any streaming server you point it at.":
     "Mesin peer-to-peer bawaan Harbor, uji mandirinya, dan server streaming yang Anda gunakan.",
   "Harbor's licence, the projects it is built on, and the people and services that make it possible.":

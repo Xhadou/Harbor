@@ -280,8 +280,8 @@ const settingsFill: Record<string, string> = {
     "Mantiene viva la memoria de la web. Harbor sería más pobre sin ella.",
   "Keeps watching through playback and gently re-nudges the timing if the subtitle slips out of sync partway through.":
     "Sigue supervisando durante la reproducción y reajusta suavemente la sincronización si los subtítulos se desincronizan a mitad del contenido.",
-  "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
-    "Déjalo en blanco para usar el servidor comunitario de Harbor. También puedes ingresar una URL para usar tu propio servidor. El modo privado de abajo impide cualquier conexión en ambos casos.",
+  "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
+    "Déjalo en blanco para mantenerlo desactivado. Introduce una URL para usar un servidor propio. El modo privado de abajo detiene todo contacto en ambos casos.",
   "Let structural tiers auto-apply": "Aplicar automáticamente los niveles estructurales",
   "Liquid glass": "Cristal líquido",
   "Liquid Glass": "Cristal líquido",
@@ -508,7 +508,7 @@ const settingsFill: Record<string, string> = {
   "X-Ray needs a TMDB key": "X-Ray necesita una clave de TMDB",
   "X-Ray reads the cast and their photos from TMDB. Without a TMDB key there is no cast to match against. Add your free key under Library & metadata.":
     "X-Ray obtiene de TMDB el reparto y sus fotos. Sin una clave de TMDB, no hay un reparto con el cual comparar. Agrega tu clave gratuita en Biblioteca y metadatos.",
-  "Your avatar, name, and handle across Harbor.": "Tu avatar, nombre e identificador en Harbor.",
+  "Your avatar and name across Harbor.": "Tu avatar y tu nombre en todo Harbor.",
   "Your own private {name}, bundled with Debridge":
     "Tu instancia privada de {name}, incluida con Debridge",
   "Your Stremio library": "Tu biblioteca de Stremio",

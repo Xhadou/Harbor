@@ -1,6 +1,5 @@
 const settingsFill: Record<string, string> = {
-  "Your avatar, name, and handle across Harbor.":
-    "Harbor全体で使用するアバター、名前、ハンドルネームです。",
+  "Your avatar and name across Harbor.": "Harbor全体で使うアイコンと名前。",
   'Adds an "Ask AI" button to search, so you can type things like a plain-language request.':
     "検索に「AIに聞く」ボタンを追加し、自然な言葉でリクエストを入力できるようにします。",
   "Get a key at": "キーの取得先",
@@ -41,8 +40,8 @@ const settingsFill: Record<string, string> = {
     "最初に共有データベースを確認します。同じ字幕がすでにほかのユーザーによって同期されていれば、解析せずにすぐ適用されます。",
   "Community sync server": "コミュニティ同期サーバー",
   "https://sync.example.com": "https://sync.example.com",
-  "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
-    "空欄にするとHarbor公式のコミュニティサーバーを使用します。独自サーバーを使う場合はURLを入力してください。下のプライベートモードを有効にすると、どちらの場合も通信をすべて停止します。",
+  "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
+    "空欄のままにするとオフになります。URLを入力すると、自分で運用するサーバーを使います。どちらの場合も、下のプライベートモードで通信を完全に止められます。",
   "Private mode": "プライベートモード",
   "Never contact the community server in either direction. Nothing is looked up and nothing is contributed from this device.":
     "コミュニティサーバーとの送受信を一切行いません。このデバイスから検索も投稿も行われません。",

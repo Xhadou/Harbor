@@ -1,6 +1,5 @@
 const settingsFill: Record<string, string> = {
-  "Your avatar, name, and handle across Harbor.":
-    "Ảnh đại diện, tên và tên người dùng của bạn trên Harbor.",
+  "Your avatar and name across Harbor.": "Ảnh đại diện và tên của bạn trên Harbor.",
   'Adds an "Ask AI" button to search, so you can type things like a plain-language request.':
     'Thêm nút "Hỏi AI" vào phần tìm kiếm để bạn có thể nhập yêu cầu bằng ngôn ngữ tự nhiên.',
   "Get a key at": "Lấy khóa tại",
@@ -41,8 +40,8 @@ const settingsFill: Record<string, string> = {
     "Kiểm tra cơ sở dữ liệu dùng chung trước. Nếu phụ đề chính xác này đã được người khác đồng bộ, phụ đề của bạn sẽ khớp ngay mà không cần phân tích.",
   "Community sync server": "Máy chủ đồng bộ cộng đồng",
   "https://sync.example.com": "https://sync.example.com",
-  "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
-    "Để trống để dùng máy chủ cộng đồng của Harbor. Nhập URL nếu muốn dùng máy chủ riêng. Chế độ riêng tư bên dưới sẽ chặn mọi kết nối trong cả hai trường hợp.",
+  "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
+    "Để trống để tắt. Nhập URL để dùng máy chủ do bạn tự chạy. Chế độ riêng tư bên dưới sẽ ngừng mọi liên lạc trong cả hai trường hợp.",
   "Private mode": "Chế độ riêng tư",
   "Never contact the community server in either direction. Nothing is looked up and nothing is contributed from this device.":
     "Không bao giờ liên hệ với máy chủ cộng đồng theo bất kỳ chiều nào. Thiết bị này sẽ không tra cứu hay đóng góp bất kỳ dữ liệu nào.",

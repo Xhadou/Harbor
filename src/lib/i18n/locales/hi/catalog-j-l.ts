@@ -66,66 +66,42 @@ const catalogJL: Record<string, string> = {
     "प्रोफ़ाइल चुनने के बाद ऐप खुलते समय और प्रोफ़ाइल बदलते समय बजती है।",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "इस Stremio खाते को साझा करने वाली प्रोफ़ाइलों को अपनी अलग वॉचलिस्ट, देखे गए निशान और कंटिन्यू वॉचिंग मिलते हैं। खाते में पहले से मौजूद सब कुछ मुख्य प्रोफ़ाइल के पास रहता है। Stremio के अपने ऐप अब भी पूरी लाइब्रेरी दिखाते हैं।",
-  "Bring your sign-ins to your other devices":
-    "अपने साइन-इन अपने दूसरे डिवाइस पर ले जाएँ",
-  "Active sessions":
-    "सक्रिय सत्र",
-  "online":
-    "ऑनलाइन",
-  "Device name":
-    "डिवाइस का नाम",
-  "Sign out all newer sessions":
-    "सभी नए सत्रों से साइन आउट करें",
+  "Bring your sign-ins to your other devices": "अपने साइन-इन अपने दूसरे डिवाइस पर ले जाएँ",
+  "Active sessions": "सक्रिय सत्र",
+  online: "ऑनलाइन",
+  "Device name": "डिवाइस का नाम",
+  "Sign out all newer sessions": "सभी नए सत्रों से साइन आउट करें",
   "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
     "इस डिवाइस के बाद साइन इन करने वाले हर डिवाइस को साइन आउट करता है। केवल पहले से मौजूद डिवाइस ही किसी दूसरे को साइन आउट कर सकता है।",
-  "No other devices are signed in.":
-    "कोई दूसरा डिवाइस साइन इन नहीं है।",
-  "Signed in before this device":
-    "इस डिवाइस से पहले साइन इन किया",
-  "Automatically sign out old sessions":
-    "पुराने सत्र अपने आप साइन आउट करें",
-  "If inactive for":
-    "अगर इतने समय से निष्क्रिय",
-  "1 month":
-    "1 महीना",
-  "Your recovery key":
-    "आपकी रिकवरी कुंजी",
+  "No other devices are signed in.": "कोई दूसरा डिवाइस साइन इन नहीं है।",
+  "Signed in before this device": "इस डिवाइस से पहले साइन इन किया",
+  "Automatically sign out old sessions": "पुराने सत्र अपने आप साइन आउट करें",
+  "If inactive for": "अगर इतने समय से निष्क्रिय",
+  "1 month": "1 महीना",
+  "Your recovery key": "आपकी रिकवरी कुंजी",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
     "इसे पासवर्ड मैनेजर में सहेजें या लिख लें। Harbor इसे दोबारा नहीं दिखा सकता, और अगर आपका कोई डिवाइस पास न हो तो यही वापस आने का रास्ता है।",
-  "I've saved it":
-    "मैंने सहेज ली",
-  "Approve from another device":
-    "दूसरे डिवाइस से मंज़ूरी दें",
+  "I've saved it": "मैंने सहेज ली",
+  "Approve from another device": "दूसरे डिवाइस से मंज़ूरी दें",
   "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
     "जिस डिवाइस पर आपके साइन-इन हैं, वहाँ सेटिंग्स › Harbor खाता › डिवाइस जोड़ें खोलें और यह कोड टाइप करें:",
-  "Waiting for your other device…":
-    "आपके दूसरे डिवाइस का इंतज़ार है…",
-  "That recovery key didn't work.":
-    "यह रिकवरी कुंजी काम नहीं आई।",
+  "Waiting for your other device…": "आपके दूसरे डिवाइस का इंतज़ार है…",
+  "That recovery key didn't work.": "यह रिकवरी कुंजी काम नहीं आई।",
   "No device is asking with that code yet. Check it and try again.":
     "अभी कोई डिवाइस इस कोड से नहीं माँग रहा। कोड जाँचें और फिर से कोशिश करें।",
-  "Use recovery key":
-    "रिकवरी कुंजी इस्तेमाल करें",
-  "Add a device":
-    "डिवाइस जोड़ें",
-  "Type the code the new device shows.":
-    "नया डिवाइस जो कोड दिखा रहा है, वह टाइप करें।",
-  "Code":
-    "कोड",
-  "Sent. The other device finishes on its own.":
-    "भेज दिया। दूसरा डिवाइस बाकी काम खुद पूरा कर लेगा।",
+  "Use recovery key": "रिकवरी कुंजी इस्तेमाल करें",
+  "Add a device": "डिवाइस जोड़ें",
+  "Type the code the new device shows.": "नया डिवाइस जो कोड दिखा रहा है, वह टाइप करें।",
+  Code: "कोड",
+  "Sent. The other device finishes on its own.": "भेज दिया। दूसरा डिवाइस बाकी काम खुद पूरा कर लेगा।",
   "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
     "Harbor आपके Stremio साइन-इन और कुंजियाँ ऐसी कुंजी से लॉक करता है जो सिर्फ़ आपके डिवाइसों के पास है, इसलिए Harbor का सर्वर उन्हें पढ़ नहीं सकता।",
-  "This device needs your key":
-    "इस डिवाइस को आपकी कुंजी चाहिए",
+  "This device needs your key": "इस डिवाइस को आपकी कुंजी चाहिए",
   "Approve it from a device that already has your sign-ins, or use your recovery key.":
     "इसे ऐसे डिवाइस से मंज़ूरी दें जिस पर पहले से आपके साइन-इन हैं, या अपनी रिकवरी कुंजी इस्तेमाल करें।",
-  "New recovery key":
-    "नई रिकवरी कुंजी",
-  "Copy":
-    "कॉपी करें",
-  "Done":
-    "हो गया",
+  "New recovery key": "नई रिकवरी कुंजी",
+  Copy: "कॉपी करें",
+  Done: "हो गया",
   "Keep Dolby Vision, HDR10, HLG. Drop SDR.": "Dolby Vision, HDR10, HLG रखें। SDR हटाएँ।",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
     "Harbor को एक क्लिक की दूरी पर रखें। पूरी तरह बंद करने के बजाय इसे सिस्टम ट्रे में भेजें और ट्रे मेन्यू से कंट्रोल करें। ये बदलाव ट्रे मेन्यू में भी तुरंत दिखाई देते हैं।",
@@ -266,8 +242,8 @@ const catalogJL: Record<string, string> = {
   "Leave Big Picture": "बिग पिक्चर से बाहर निकलें",
   "Leave Big Picture and open settings": "बिग पिक्चर से बाहर निकलकर सेटिंग्स खोलें",
   "Leave a comment. No links.": "टिप्पणी लिखें। कोई लिंक नहीं।",
-  "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
-    "Harbor का अपना कम्युनिटी सर्वर इस्तेमाल करने के लिए इसे खाली छोड़ें। इसके बजाय अपना सर्वर इस्तेमाल करने के लिए उसका URL डालें। नीचे दिया गया प्राइवेट मोड दोनों ही स्थितियों में हर तरह का संपर्क रोक देता है।",
+  "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
+    "बंद रखने के लिए खाली छोड़ें। अपना सर्वर इस्तेमाल करने के लिए URL दर्ज करें। नीचे का निजी मोड दोनों स्थितियों में हर संपर्क रोक देता है।",
   "Leave empty to use your RPDB key above. Or paste":
     "ऊपर दी गई अपनी RPDB कुंजी इस्तेमाल करने के लिए खाली छोड़ें। या पेस्ट करें",
   "Leave everything below it alone. Scroll down, click {b1}, then {b2}. Copy the long string it shows you (you only see it once) and bring it back here.":
@@ -280,8 +256,8 @@ const catalogJL: Record<string, string> = {
     "जिस एपिसोड तक आप पहुँच चुके हैं, उसे धुँधला न करें और केवल उसके बाद वाले एपिसोड धुँधले करें।",
   "Leave the show?": "शो छोड़ना है?",
   "Leave the video": "वीडियो से बाहर निकलें",
-  "Leave this blank to use Harbor's own community server, or enter the address of a server you run yourself.":
-    "Harbor का अपना कम्युनिटी सर्वर इस्तेमाल करने के लिए इसे खाली छोड़ें, या अपने चलाए जा रहे सर्वर का पता डालें।",
+  "Leave this blank to keep it off, or enter the address of a server you run yourself.":
+    "बंद रखने के लिए खाली छोड़ें, या अपने चलाए सर्वर का पता दर्ज करें।",
   "Leave what you're watching?": "क्या आप जो देख रहे हैं उसे छोड़ना चाहते हैं?",
   "Leave without saving?": "बिना सेव किए छोड़ें?",
   Left: "बायाँ",

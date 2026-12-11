@@ -339,8 +339,8 @@ const miscB: Record<string, string> = {
   "Leave setup?": "Kurulumdan çıkılsın mı?",
   "Leave the show?": "Yayından ayrılmak istiyor musunuz?",
   "Leave the video": "Videodan ayrıl",
-  "Leave this blank to use Harbor's own community server, or enter the address of a server you run yourself.":
-    "Harbor'ın kendi topluluk sunucusunu kullanmak için burayı boş bırakın veya kendi çalıştırdığınız sunucunun adresini girin.",
+  "Leave this blank to keep it off, or enter the address of a server you run yourself.":
+    "Kapalı tutmak için boş bırakın veya kendi çalıştırdığınız sunucunun adresini girin.",
   "Leave what you're watching?": "İzlediğiniz içerikten çıkmak istiyor musunuz?",
   Left: "Sol",
   "Left edge": "Sol kenar",

@@ -1628,8 +1628,8 @@ const settings: Record<string, string> = {
   "Lead with the show name instead of the episode title at the top of the player.":
     "Oynatıcının üst kısmında bölüm başlığı yerine dizi adını öne alın.",
   "Leave a comment. No links.": "Yorum yapın. Bağlantı eklemeyin.",
-  "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
-    "Harbor'ın kendi topluluk sunucusunu kullanmak için boş bırakın. Bunun yerine kendi sunucunuzu kullanmak için bir URL girin. Aşağıdaki özel mod her iki durumda da tüm iletişimi durdurur.",
+  "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
+    "Kapalı tutmak için boş bırakın. Kendi çalıştırdığınız sunucuyu kullanmak için bir URL girin. Aşağıdaki özel mod, her iki durumda da tüm teması durdurur.",
   "Leave everything below it alone. Scroll down, click {b1}, then {b2}. Copy the long string it shows you (you only see it once) and bring it back here.":
     "Altındaki ayarlara dokunmayın. Aşağı kaydırıp {b1}, ardından {b2} seçeneğine tıklayın. Gösterilen uzun metni kopyalayıp buraya dönün. Bu metni yalnızca bir kez görebilirsiniz.",
   "Leave group": "Gruptan ayrıl",

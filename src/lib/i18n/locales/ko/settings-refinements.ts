@@ -292,8 +292,8 @@ const settingsRefinements: Record<string, string> = {
   "Harbor on your other devices: the web app, the phone remote, and the manga reader remote.":
     "다른 기기에서 사용하는 Harbor: 웹 앱, 휴대폰 리모컨, 만화 리더 리모컨.",
   "Harbor profile showing watch statistics": "시청 통계가 표시된 Harbor 프로필",
-  "Harbor uses its own community server. You can point it at a server you run yourself.":
-    "Harbor는 자체 커뮤니티 서버를 사용합니다. 직접 운영하는 서버를 사용하도록 설정할 수도 있습니다.",
+  "No server is set, so nothing is looked up or shared. You can point it at a server you run yourself.":
+    "서버가 설정되지 않아 조회하거나 공유하는 내용이 없습니다. 직접 운영하는 서버를 지정할 수 있습니다.",
   "Harbor's built-in peer-to-peer engine, its self-test, and any streaming server you point it at.":
     "Harbor의 내장 P2P 엔진, 자체 검사, 연결할 스트리밍 서버를 설정합니다.",
   "Harbor's licence, the projects it is built on, and the people and services that make it possible.":

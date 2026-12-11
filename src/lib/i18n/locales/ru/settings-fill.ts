@@ -1,5 +1,5 @@
 const settingsFill: Record<string, string> = {
-  "Your avatar, name, and handle across Harbor.": "Ваш аватар, имя и ник во всём Harbor.",
+  "Your avatar and name across Harbor.": "Ваш аватар и имя во всём Harbor.",
   'Adds an "Ask AI" button to search, so you can type things like a plain-language request.':
     "Добавляет в поиск кнопку «Спросить ИИ», чтобы можно было писать запрос обычным языком.",
   "Get a key at": "Получить ключ на",
@@ -46,8 +46,8 @@ const settingsFill: Record<string, string> = {
     "Сначала проверять общую базу. Если эти же субтитры уже кто-то синхронизировал, ваши встанут на место без анализа.",
   "Community sync server": "Сервер синхронизации сообщества",
   "https://sync.example.com": "https://sync.example.com",
-  "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
-    "Оставьте пустым, чтобы использовать сервер сообщества самого Harbor. Укажите URL, чтобы обращаться к своему серверу. Приватный режим ниже в любом случае отключает все обращения.",
+  "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
+    "Оставьте пустым, чтобы функция была выключена. Введите URL, чтобы использовать собственный сервер. Приватный режим ниже в любом случае прекращает всякий обмен.",
   "Private mode": "Приватный режим",
   "Never contact the community server in either direction. Nothing is looked up and nothing is contributed from this device.":
     "Никогда не обращаться к серверу сообщества ни в ту, ни в другую сторону. С этого устройства ничего не запрашивается и ничего не отправляется.",

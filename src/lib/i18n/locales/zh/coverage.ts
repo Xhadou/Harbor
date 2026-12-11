@@ -321,8 +321,8 @@ const coverage: Record<string, string> = {
   "Movie's too new. Subtitles haven't been published yet.": "电影太新，字幕尚未发布。",
   "Next and Previous follow your queue": "“下一项”和“上一项”将按你的队列顺序跳转",
   "Settings for this profile (shared or independent)": "此个人资料的设置（共享或独立）",
-  "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
-    "留空则使用 Harbor 自有的社区服务器。也可输入 URL，改用你自己的服务器。无论选择哪种方式，下方的隐私模式都会阻止一切连接。",
+  "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
+    "留空即保持关闭。输入网址则使用你自己运行的服务器。无论哪种情况，下方的隐私模式都会停止所有联系。",
   "Channel categories": "频道分类",
   "Blur episode artwork, titles, and descriptions for episodes you have not watched yet, on both shows and anime. Hover an episode to peek.":
     "在剧集和动漫中，模糊尚未观看剧集的剧照、标题和简介。将鼠标悬停在某一集上可预览。",

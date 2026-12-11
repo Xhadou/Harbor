@@ -1173,8 +1173,7 @@ const catalog09: Record<string, string> = {
     "I tuoi Add-on hanno restituito risultati per «{q}», ma nessuno può essere aperto qui.",
   "Your avatar, banner, and how the whole profile is styled.":
     "Il tuo avatar, il banner e lo stile dell'intero profilo.",
-  "Your avatar, name, and handle across Harbor.":
-    "Il tuo avatar, il tuo nome e il tuo handle su Harbor.",
+  "Your avatar and name across Harbor.": "Il tuo avatar e il tuo nome in tutto Harbor.",
   "Your award pack": "Il tuo pacchetto di premi",
   "Your badge pack": "Il tuo pacchetto di distintivi",
   "Your bank locked the account": "La banca ha bloccato il conto",

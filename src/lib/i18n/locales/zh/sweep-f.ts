@@ -1115,7 +1115,7 @@ const sweepF: Record<string, string> = {
   "Your AniList": "您的 AniList",
   "Your AniList is empty": "您的 AniList 为空",
   "Your AniList: {name}": "您的 AniList：{name}",
-  "Your avatar, name, and handle across Harbor.": "你在 Harbor 中使用的头像、名称和账号名。",
+  "Your avatar and name across Harbor.": "你在 Harbor 中使用的头像和名称。",
   'Your boss says "submit your timesheet by Friday". You\'re recording:':
     "老板说“周五前提交工时表”。你需要记录：",
   "Your business profit": "你的经营利润",

@@ -665,7 +665,7 @@ const catalogVZ: Record<string, string> = {
     'आपके ऐडऑन ने "{q}" के लिए नतीजे दिए, लेकिन उनमें से कुछ भी यहाँ नहीं खुलता।',
   "Your avatar, banner, and how the whole profile is styled.":
     "आपका अवतार, बैनर और पूरी प्रोफ़ाइल की शैली।",
-  "Your avatar, name, and handle across Harbor.": "पूरे Harbor में आपका अवतार, नाम और हैंडल।",
+  "Your avatar and name across Harbor.": "पूरे Harbor में आपका अवतार और नाम।",
   "Your award pack": "आपका अवॉर्ड पैक",
   "Your badge pack": "आपका बैज पैक",
   "Your bank locked the account": "आपके बैंक ने अकाउंट लॉक कर दिया",

@@ -648,13 +648,13 @@ const audit: Record<string, string> = {
   "Launch straight into Big Picture when Harbor starts. Press Esc at any time to leave.":
     "Langsung buka Big Picture saat Harbor dijalankan. Tekan Esc kapan saja untuk keluar.",
   "Learn Lagoon": "Learn Lagoon",
-  "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
-    "Kosongkan untuk menggunakan server komunitas Harbor. Masukkan URL untuk menggunakan server Anda sendiri. Mode privat di bawah akan menghentikan semua komunikasi dalam kedua kasus.",
+  "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
+    "Kosongkan agar tetap nonaktif. Masukkan URL untuk memakai server milikmu sendiri. Mode privat di bawah menghentikan semua kontak pada kedua kasus.",
   "Leave everything below it alone. Scroll down, click {b1}, then {b2}. Copy the long string it shows you (you only see it once) and bring it back here.":
     "Biarkan semua yang ada di bawahnya apa adanya. Gulir ke bawah, klik {b1}, lalu {b2}. Salin string panjang yang ditampilkan (hanya dapat dilihat sekali), lalu masukkan di sini.",
   "Leave the show?": "Tinggalkan tayangan ini?",
-  "Leave this blank to use Harbor's own community server, or enter the address of a server you run yourself.":
-    "Kosongkan untuk menggunakan server komunitas milik Harbor sendiri, atau masukkan alamat server yang Anda jalankan sendiri.",
+  "Leave this blank to keep it off, or enter the address of a server you run yourself.":
+    "Kosongkan agar tetap nonaktif, atau masukkan alamat server milikmu sendiri.",
   "Leftover installers from past updates, cached trailers, and casting scratch files. Harbor clears old ones on launch, keeping only the most recent installer.":
     "Penginstal sisa pembaruan sebelumnya, trailer yang tersimpan di cache, dan file sementara untuk casting. Harbor menghapus file lama saat diluncurkan dan hanya menyimpan penginstal terbaru.",
   "Less bass": "Bass lebih rendah",

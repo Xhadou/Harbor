@@ -5354,7 +5354,7 @@ html[data-os="macos"] .harbor-lazy-cull {
 
 .hset-account-welcome {
   display: grid;
-  grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.4fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 32px 48px;
   padding-block: 16px 32px;
