@@ -1,4 +1,10 @@
-import { TRAKT_API_BASE, TRAKT_API_VERSION, TRAKT_CLIENT_ID, TRAKT_TOKEN_PROXY } from "./config";
+import {
+  TRAKT_API_BASE,
+  TRAKT_API_VERSION,
+  TRAKT_AUTH_BASE,
+  TRAKT_CLIENT_ID,
+  TRAKT_REDIRECT_URI,
+} from "./config";
 import { getSession, setSession } from "./session";
 import type { TraktSession } from "./types";
 import { expireQuietly } from "@/lib/profile-sync/account-signins";
@@ -31,25 +37,19 @@ function baseHeaders(): HeadersInit {
   };
 }
 
-/**
- * The Harbor token proxy is not Trakt: it only accepts `Content-Type` (anything else
- * fails its CORS preflight, which silently killed every refresh while the device-token
- * login, which sends just this header, kept working).
- */
-function proxyHeaders(): HeadersInit {
-  return { "Content-Type": "application/json" };
-}
-
 async function refreshAccessToken(): Promise<TraktSession | null> {
   const current = getSession();
   if (!current) return null;
   let res: Response;
   try {
-    res = await fetch(TRAKT_TOKEN_PROXY, {
+    // The sign-in host's CORS preflight allows Content-Type but not the trakt-api headers.
+    res = await fetch(`${TRAKT_AUTH_BASE}/oauth/token`, {
       method: "POST",
-      headers: proxyHeaders(),
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         refresh_token: current.refreshToken,
+        client_id: TRAKT_CLIENT_ID,
+        redirect_uri: TRAKT_REDIRECT_URI,
         grant_type: "refresh_token",
       }),
     });
@@ -61,9 +61,9 @@ async function refreshAccessToken(): Promise<TraktSession | null> {
   // Signing in elsewhere while it is pending must not replace that new session.
   if (getSession() !== current) return null;
   if (!res.ok) {
-    // Only Trakt's own refusal ends the connection. A proxy hiccup, a rate limit or a
-    // server error must not sign the listener out of their tracker and lose the
-    // refresh token, which is the only thing that can restore it silently.
+    // Only Trakt's own refusal ends the connection. A rate limit or a server error must not
+    // sign the listener out of their tracker and lose the refresh token, which is the only
+    // thing that can restore it silently.
     if (res.status === 400 || res.status === 401 || res.status === 403) {
       // A refresh token rotates on every use: a rejection means this one is spent.
       const latest = getSession();
@@ -84,6 +84,7 @@ async function refreshAccessToken(): Promise<TraktSession | null> {
     createdAt: data.created_at,
     expiresIn: data.expires_in,
     username: current.username,
+    app: current.app,
   };
   setSession(next);
   return next;

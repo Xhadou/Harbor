@@ -28,7 +28,8 @@ function harness(responses) {
       TRAKT_API_BASE: "https://api.trakt.tv",
       TRAKT_API_VERSION: "2",
       TRAKT_CLIENT_ID: "test-client",
-      TRAKT_TOKEN_PROXY: "https://harbor.test/api/trakt/token",
+      TRAKT_AUTH_BASE: "https://auth.trakt.test",
+      TRAKT_REDIRECT_URI: "urn:ietf:wg:oauth:2.0:oob",
       TRAKT_VERIFY_URL: "https://trakt.tv/activate",
       REFRESH_THRESHOLD_SEC: 14 * 24 * 60 * 60,
       WRITE_MIN_INTERVAL_MS: 1000,
@@ -87,7 +88,7 @@ test("a transport failure during refresh keeps the session", async () => {
     await assert.rejects(h.load("client.ts").traktRequest("/sync/watchlist"), { status: 401 });
     assert.equal(h.state.clears, 0);
     assert.equal(h.state.session.refreshToken, "refresh-1");
-    assert.equal(h.calls[1].url, "https://harbor.test/api/trakt/token");
+    assert.equal(h.calls[1].url, "https://auth.trakt.test/oauth/token");
   } finally {
     h.restore();
   }
@@ -145,7 +146,7 @@ test("a session replaced mid-refresh is never cleared by the old answer", async 
   }
 });
 
-test("the token proxy is called without Trakt API headers its preflight refuses", async () => {
+test("a refresh sends the app's id, no secret, and no header its preflight refuses", async () => {
   // Sending trakt-api-version/trakt-api-key here made the browser block the refresh with
   // a CORS preflight failure while the device-token login kept working, so a token could
   // never be renewed.
@@ -161,9 +162,15 @@ test("the token proxy is called without Trakt API headers its preflight refuses"
   ]);
   try {
     assert.deepEqual(await h.load("client.ts").traktRequest("/sync/watchlist"), { ok: true });
-    const proxy = h.calls[1];
-    assert.equal(proxy.url, "https://harbor.test/api/trakt/token");
-    assert.deepEqual(Object.keys(proxy.init.headers).sort(), ["Content-Type"]);
+    const refresh = h.calls[1];
+    assert.equal(refresh.url, "https://auth.trakt.test/oauth/token");
+    assert.deepEqual(Object.keys(refresh.init.headers).sort(), ["Content-Type"]);
+    assert.deepEqual(JSON.parse(refresh.init.body), {
+      refresh_token: "refresh-1",
+      client_id: "test-client",
+      redirect_uri: "urn:ietf:wg:oauth:2.0:oob",
+      grant_type: "refresh_token",
+    });
     const api = h.calls[2];
     assert.equal(api.init.headers["trakt-api-key"], "test-client");
     assert.equal(api.init.headers["trakt-api-version"], "2");

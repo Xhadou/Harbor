@@ -1,8 +1,7 @@
-import { activeProfileIsPrimary } from "@/lib/active-profile-id";
 import { readProfileSecret, writeProfileSecret } from "@/lib/profile-sync/account-signins";
 import { subscribeSecretsReady } from "@/lib/secret-store";
 import { clearPendingStops } from "./pending-sync";
-import { REFRESH_THRESHOLD_SEC } from "./config";
+import { REFRESH_THRESHOLD_SEC, TRAKT_CLIENT_ID } from "./config";
 import type { TraktSession } from "./types";
 
 const BASE_KEY = "harbor.trakt.session.v1";
@@ -14,41 +13,15 @@ let loaded = false;
 function read(): TraktSession | null {
   try {
     const raw = readProfileSecret(BASE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as TraktSession;
-      if (
-        typeof parsed?.accessToken === "string" &&
-        typeof parsed?.refreshToken === "string" &&
-        typeof parsed?.createdAt === "number" &&
-        typeof parsed?.expiresIn === "number"
-      ) {
-        return parsed;
-      }
-    }
-    const settingsRaw = activeProfileIsPrimary() ? localStorage.getItem("harbor.settings") : null;
-    if (settingsRaw) {
-      const s = JSON.parse(settingsRaw);
-      if (
-        typeof s?.traktAccessToken === "string" &&
-        typeof s?.traktRefreshToken === "string" &&
-        typeof s?.traktExpiresAt === "number"
-      ) {
-        const now = Date.now();
-        const expiresInSec = Math.floor((s.traktExpiresAt - now) / 1000);
-        const session: TraktSession = {
-          accessToken: s.traktAccessToken,
-          refreshToken: s.traktRefreshToken,
-          createdAt: Math.floor(now / 1000),
-          expiresIn: Math.max(0, expiresInSec),
-          username: s.traktUsername ?? null,
-        };
-        if (session.expiresIn > 0) {
-          write(session);
-          return session;
-        }
-      }
-    }
-    return null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as TraktSession;
+    const usable =
+      parsed?.app === TRAKT_CLIENT_ID &&
+      typeof parsed.accessToken === "string" &&
+      typeof parsed.refreshToken === "string" &&
+      typeof parsed.createdAt === "number" &&
+      typeof parsed.expiresIn === "number";
+    return usable ? parsed : null;
   } catch {
     return null;
   }
