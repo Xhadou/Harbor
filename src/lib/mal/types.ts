@@ -1,4 +1,6 @@
 export type MalSession = {
+  /** The MyAnimeList app that issued these tokens; another app's can't be renewed with ours. */
+  app: string;
   accessToken: string;
   refreshToken: string;
   createdAt: number;

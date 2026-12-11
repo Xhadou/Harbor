@@ -57,6 +57,17 @@ class SigninsTest {
         assertNull(MacSession.decode(Tracker.Trakt, "not json"))
     }
 
+    @Test fun aMalConnectionMustBelongToThisBuildsApp() {
+        val mal = TrackerSession("acc", "ref", expiresAt = 9_000, username = "me")
+        val ours = MacSession.encode(Tracker.Mal, mal, 0, malApp = "ours")
+        assertEquals(mal, MacSession.decode(Tracker.Mal, ours, malApp = "ours"))
+        // Another MyAnimeList app's tokens can't be renewed with ours.
+        assertNull(MacSession.decode(Tracker.Mal, ours, malApp = "theirs"))
+        assertNull(MacSession.decode(Tracker.Mal, """{"accessToken":"a","refreshToken":"r","createdAt":1,"expiresAt":9,"userName":"me"}""", malApp = "ours"))
+        // A build given no client id uses no connection at all.
+        assertNull(MacSession.decode(Tracker.Mal, MacSession.encode(Tracker.Mal, mal, 0, malApp = ""), malApp = ""))
+    }
+
     private val v = MacSession.encode(Tracker.Trakt, trakt)
 
     @Test fun newestWins() {

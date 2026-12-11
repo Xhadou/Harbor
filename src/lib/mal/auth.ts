@@ -1,4 +1,4 @@
-import { MAL_AUTHORIZE_URL, MAL_CLIENT_ID, MAL_TOKEN_PROXY } from "./config";
+import { MAL_AUTHORIZE_URL, MAL_CLIENT_ID, MAL_REDIRECT_URI, MAL_TOKEN_URL } from "./config";
 import { getSession, setSession } from "./session";
 import type { MalSession } from "./types";
 import { activeProfileId } from "@/lib/active-profile-id";
@@ -47,6 +47,7 @@ function getPendingAuthorization(): PendingAuthorization | null {
 }
 
 export function buildAuthorizeUrl(): string {
+  if (!MAL_CLIENT_ID) throw new Error("MyAnimeList is not set up in this build.");
   const verifier = generateVerifier();
   const state = generateVerifier();
   pendingAuthorization = { verifier, state, profileId: activeProfileId(), createdAt: Date.now() };
@@ -57,6 +58,7 @@ export function buildAuthorizeUrl(): string {
   const params = new URLSearchParams({
     response_type: "code",
     client_id: MAL_CLIENT_ID,
+    redirect_uri: MAL_REDIRECT_URI,
     code_challenge: verifier,
     code_challenge_method: "plain",
     state,
@@ -86,6 +88,15 @@ async function tauriFetch(input: string, init?: RequestInit): Promise<Response> 
   return fetch(input, init);
 }
 
+/** MyAnimeList's token endpoint, which an app without a secret asks directly. */
+function tokenRequest(fields: Record<string, string>): Promise<Response> {
+  return tauriFetch(MAL_TOKEN_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ client_id: MAL_CLIENT_ID, ...fields }).toString(),
+  });
+}
+
 export async function completeAuthorization(
   pastedCode: string,
   requireState = false,
@@ -108,6 +119,7 @@ export async function completeAuthorization(
 
   const now = Date.now();
   const session: MalSession = {
+    app: MAL_CLIENT_ID,
     accessToken: tokenData.access_token,
     refreshToken: tokenData.refresh_token,
     createdAt: now,
@@ -122,14 +134,11 @@ async function exchangeCode(
   code: string,
   codeVerifier: string,
 ): Promise<{ access_token: string; refresh_token: string; expires_in: number }> {
-  const res = await tauriFetch(MAL_TOKEN_PROXY, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      grant_type: "authorization_code",
-      code,
-      code_verifier: codeVerifier,
-    }),
+  const res = await tokenRequest({
+    grant_type: "authorization_code",
+    code,
+    code_verifier: codeVerifier,
+    redirect_uri: MAL_REDIRECT_URI,
   });
 
   if (!res.ok) {
@@ -145,13 +154,9 @@ export async function refreshAccessToken(): Promise<MalSession | null> {
   const current = getSession();
   if (!current?.refreshToken) return null;
   try {
-    const res = await tauriFetch(MAL_TOKEN_PROXY, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        grant_type: "refresh_token",
-        refresh_token: current.refreshToken,
-      }),
+    const res = await tokenRequest({
+      grant_type: "refresh_token",
+      refresh_token: current.refreshToken,
     });
     if (!res.ok) {
       expireQuietly(() => setSession(null));
@@ -164,6 +169,7 @@ export async function refreshAccessToken(): Promise<MalSession | null> {
     };
     const now = Date.now();
     const next: MalSession = {
+      app: current.app,
       accessToken: data.access_token,
       refreshToken: data.refresh_token,
       createdAt: now,

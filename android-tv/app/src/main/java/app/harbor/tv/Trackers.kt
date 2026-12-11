@@ -58,7 +58,7 @@ data class SigninEntry(val t: Long, val v: String?)
 
 /** The Mac's stored shapes (trakt/, simkl/, mal/ and anilist/session.ts); Trakt's times in seconds, MAL's and AniList's in ms. */
 internal object MacSession {
-    fun encode(t: Tracker, s: TrackerSession, nowMs: Long = System.currentTimeMillis()): String = when (t) {
+    fun encode(t: Tracker, s: TrackerSession, nowMs: Long = System.currentTimeMillis(), malApp: String = BuildConfig.MAL_CLIENT_ID): String = when (t) {
         Tracker.Trakt -> buildJsonObject {
             put("app", TRAKT_CLIENT_ID)
             put("accessToken", s.access)
@@ -75,6 +75,7 @@ internal object MacSession {
             put("username", s.username)
         }
         Tracker.Mal -> buildJsonObject {
+            put("app", malApp)
             put("accessToken", s.access)
             put("refreshToken", s.refresh.orEmpty())
             put("createdAt", nowMs)
@@ -90,7 +91,7 @@ internal object MacSession {
         }
     }.toString()
 
-    fun decode(t: Tracker, value: String): TrackerSession? = runCatching {
+    fun decode(t: Tracker, value: String, malApp: String = BuildConfig.MAL_CLIENT_ID): TrackerSession? = runCatching {
         val o = Parser.parseToJsonElement(value).jsonObject
         fun str(k: String) = o[k]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
         val access = str("accessToken") ?: return null
@@ -109,8 +110,9 @@ internal object MacSession {
                     access, str("refreshToken") ?: return null, o["expiresAt"]?.jsonPrimitive?.longOrNull ?: return null, str("username"),
                 )
             }
-            // The Mac drops a session missing any of these (isAuthenticated also wants it unexpired).
-            Tracker.Mal -> TrackerSession(
+            // The Mac drops a session missing any of these (isAuthenticated also wants it unexpired),
+            // and one from another MyAnimeList app, whose tokens this app's id can't renew (mal/session.ts).
+            Tracker.Mal -> if (malApp.isEmpty() || str("app") != malApp) return null else TrackerSession(
                 access, str("refreshToken") ?: return null, o["expiresAt"]?.jsonPrimitive?.longOrNull ?: return null, str("userName"),
             )
             Tracker.AniList -> TrackerSession(
