@@ -1,7 +1,6 @@
-import { Copy, Link2, UserRound, UserCheck, UserPlus, UserMinus, UserX } from "lucide-react";
+import { Copy, UserRound, UserCheck, UserPlus, UserMinus, UserX } from "lucide-react";
 import type { ContextMenuTarget } from "@/lib/context-menu";
 import type { ContextAction } from "@/lib/context-actions";
-import { HARBOR_API_BASE } from "@/lib/config/endpoints";
 import { canOpenProfile, requestOpenProfile } from "@/lib/social/open-profile";
 import { t } from "@/lib/i18n";
 import { copyContextText } from "@/components/context-menu/content-actions";
@@ -127,17 +126,6 @@ export function userContextTarget(
         group: "copy",
         run: () => copyContextText(handle),
       },
-      ...(valid
-        ? [
-            {
-              id: "user:copy-link",
-              label: t("Copy profile link"),
-              icon: <Link2 size={14} />,
-              group: "copy",
-              run: () => copyContextText(`${HARBOR_API_BASE}/u/${encodeURIComponent(handle)}`),
-            },
-          ]
-        : []),
     ],
   };
 }
