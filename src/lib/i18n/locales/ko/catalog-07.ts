@@ -368,7 +368,7 @@ const catalog07: Record<string, string> = {
     "설정 페이지에서 제공한 매니페스트 URL을 붙여넣으세요",
   "Paste the manifest URL, or click Install on the addon's configuration page above.":
     "매니페스트 URL을 붙여넣거나 위의 애드온 구성 페이지에서 설치를 클릭하세요.",
-  "Paste the text from AniList": "AniList의 텍스트 붙여넣기",
+  "Paste the address or token from AniList": "AniList의 주소 또는 토큰 붙여넣기",
   "Paste this code into Harbor to open the collection.":
     "이 코드를 Harbor에 붙여 넣어 컬렉션을 여세요.",
   "Paste your API token first.": "먼저 API 토큰을 붙여 넣으세요.",
