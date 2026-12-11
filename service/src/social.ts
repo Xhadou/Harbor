@@ -1,4 +1,5 @@
 import { accountOf } from "./auth";
+import { checkText } from "./moderation";
 import { type Env, HttpError, b64url, fromB64url, json, randomToken, readJson } from "./util";
 
 /**
@@ -105,6 +106,11 @@ async function userByHandle(env: Env, handle: string): Promise<UserRow | null> {
 
 async function userById(env: Env, id: string): Promise<UserRow | null> {
   return env.DB.prepare("SELECT id, username, username_key, created FROM users WHERE id = ?").bind(id).first<UserRow>();
+}
+
+async function isHidden(env: Env, account: string): Promise<boolean> {
+  const row = await env.DB.prepare("SELECT hidden FROM moderation WHERE account = ?").bind(account).first<{ hidden: number }>();
+  return row?.hidden === 1;
 }
 
 async function profileOf(env: Env, account: string): Promise<ProfileRow> {
@@ -270,6 +276,10 @@ function watchingPayload(value: unknown): Record<string, unknown> | null {
 async function patchProfile(request: Request, env: Env, account: string): Promise<Response> {
   const body = await readJson(request);
   await allow(env, `patch:${account}`, 600, 24 * 3600 * 1000);
+  await checkText(
+    env,
+    ...["alias", "displayName", "slogan", "description", "location", "pronouns"].map((k) => (typeof body[k] === "string" ? (body[k] as string) : "")),
+  );
   const current = await profileOf(env, account);
   const prefs = parse<Prefs>(current.prefs);
   const text = (key: string, field: "alias" | "slogan" | "description" | "location" | "pronouns", max: number, sets: string[], binds: unknown[]) => {
@@ -396,7 +406,7 @@ type Card = { handle: string; alias: string; avatarUrl?: string; slogan?: string
 
 async function cardOf(request: Request, env: Env, id: string): Promise<Card | null> {
   const user = await userById(env, id);
-  if (!user) return null;
+  if (!user || (await isHidden(env, id))) return null;
   const profile = await profileOf(env, id);
   const { presence, online } = presenceOf(profile, Date.now());
   return {
@@ -447,7 +457,7 @@ async function requestFriend(request: Request, env: Env, account: string): Promi
   const body = await readJson(request);
   await allow(env, `friendreq:${account}`, 40, 24 * 3600 * 1000);
   const target = await userByHandle(env, clean(body.handle, 64));
-  if (!target) throw new HttpError(404, "not_found");
+  if (!target || (await isHidden(env, target.id))) throw new HttpError(404, "not_found");
   if (target.id === account) throw new HttpError(400, "validation");
   const existing = await edgeBetween(env, account, target.id);
   if (existing) {
@@ -521,6 +531,40 @@ async function searchUsers(request: Request, env: Env, account: string): Promise
     if (card) users.push({ handle: card.handle, alias: card.alias, avatarUrl: card.avatarUrl, verified: false, online: card.online });
   }
   return json({ users });
+}
+
+const REPORT_REASONS = new Set(["offensive-name", "offensive-content", "impersonation", "harassment", "spam", "other"]);
+
+/** A person reports a profile; the report waits for the operator (see admin.ts). */
+async function reportProfile(request: Request, env: Env, account: string): Promise<Response> {
+  const body = await readJson(request, 4 * 1024);
+  await allow(env, `report:${account}`, 10, 24 * 3600 * 1000);
+  const target = await userByHandle(env, clean(body.handle, 64));
+  if (!target) throw new HttpError(404, "not_found");
+  if (target.id === account) throw new HttpError(400, "validation");
+  const reason = typeof body.reason === "string" && REPORT_REASONS.has(body.reason) ? body.reason : "other";
+  const key = `${account}>${target.id}`;
+  const open = await env.DB.prepare("SELECT 1 AS x FROM reports WHERE kind = 'profile' AND json_extract(body, '$.key') = ? AND json_extract(body, '$.status') = 'open'")
+    .bind(key)
+    .first();
+  if (open) return json({ ok: true, duplicate: true });
+  const profile = await profileOf(env, target.id);
+  await env.DB.prepare("INSERT INTO reports (kind, at, body) VALUES ('profile', ?, ?)")
+    .bind(
+      new Date().toISOString(),
+      JSON.stringify({
+        key,
+        status: "open",
+        reporter: account,
+        handle: target.username_key,
+        reason,
+        details: clean(body.details, 500),
+        // What the page said when it was reported, in case it changes afterwards.
+        snapshot: { username: target.username, alias: profile.alias, slogan: profile.slogan, description: profile.description },
+      }),
+    )
+    .run();
+  return json({ ok: true }, 201);
 }
 
 async function notificationsOf(env: Env, account: string): Promise<Response> {
@@ -604,7 +648,7 @@ export async function social(request: Request, env: Env, path: string): Promise<
   if (rest[0] === "u" && rest[1] && rest[1] !== "me" && method === "GET") {
     const viewer = await optionalAccount(request, env);
     const user = await userByHandle(env, rest[1]);
-    if (!user) throw new HttpError(404, "not_found");
+    if (!user || (viewer !== user.id && (await isHidden(env, user.id)))) throw new HttpError(404, "not_found");
     if (!rest[2]) return json(await summary(request, env, user, viewer));
     if (rest[2] === "activity") return activityOf(env, user, viewer, Number(url.searchParams.get("limit")) || 24);
     if (rest[2] === "friends") return json((await canSee(env, user, viewer, "friends")) ? await friendsOf(request, env, user.id, viewer) : []);
@@ -629,6 +673,7 @@ export async function social(request: Request, env: Env, path: string): Promise<
   if (method === "POST" && rest[0] === "friends" && rest[1] && (rest[2] === "accept" || rest[2] === "decline")) {
     return answerFriend(env, account, decodeURIComponent(rest[1]), rest[2] === "accept");
   }
+  if (method === "POST" && path === "/social/report") return reportProfile(request, env, account);
   if (method === "GET" && path === "/social/users/search") return searchUsers(request, env, account);
   if (method === "GET" && path === "/social/me/notifications") return notificationsOf(env, account);
   if (method === "POST" && path === "/social/me/notifications/read") {

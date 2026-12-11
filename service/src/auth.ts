@@ -1,3 +1,4 @@
+import { checkUsername } from "./moderation";
 import { type Env, HttpError, b64url, fromB64url, json, randomToken, readJson, sameText, sha256, sign, str, verify } from "./util";
 
 const ACCESS_MS = 60 * 60 * 1000;
@@ -149,6 +150,7 @@ export async function register(request: Request, env: Env): Promise<Response> {
   const password = str(body.password, 400);
   if (username.length < 3) throw new HttpError(422, "validation", "too-short");
   if (!USERNAME.test(username)) throw new HttpError(422, "validation", "invalid");
+  await checkUsername(env, username);
   checkPassword(password);
   const ip = `signup:${clientAddress(request)}`;
   await checkRate(env, ip, 10);
