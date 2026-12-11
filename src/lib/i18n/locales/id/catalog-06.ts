@@ -473,8 +473,8 @@ const catalog: Record<string, string> = {
     "Subtitle tidak ditemukan. Coba judul lain di atas, atau sesuaikan musim dan episode.",
   "No such captain": "Kapten tersebut tidak ada",
   "No tabs selected": "Tidak ada tab yang dipilih",
-  "No telemetry, no servers, no bundled keys.":
-    "Tanpa telemetri, tanpa server, tanpa kunci bawaan.",
+  "No ads, no tracking. Your data stays on your device unless you turn on sync.":
+    "Tanpa iklan, tanpa pelacakan. Datamu tetap di perangkatmu kecuali kamu mengaktifkan sinkronisasi.",
   "No themes match your filter.": "Tidak ada tema yang cocok dengan filter Anda.",
   "No themes match your search.": "Tidak ada tema yang cocok dengan pencarian Anda.",
   "No themes to share yet": "Belum ada tema untuk dibagikan",

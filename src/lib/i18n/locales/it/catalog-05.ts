@@ -863,8 +863,8 @@ const catalog05: Record<string, string> = {
     "Nessun sottotitolo trovato. Prova un altro titolo qui sopra oppure cambia stagione ed episodio.",
   "No such captain": "Nessun capitano",
   "No tabs selected": "Nessuna scheda selezionata",
-  "No telemetry, no servers, no bundled keys.":
-    "Nessuna telemetria, nessun server, nessuna chiave integrata.",
+  "No ads, no tracking. Your data stays on your device unless you turn on sync.":
+    "Niente pubblicità, niente tracciamento. I tuoi dati restano sul dispositivo, a meno che tu non attivi la sincronizzazione.",
   "No themes match your search.": "Nessun tema corrisponde alla ricerca.",
   "No themes to share yet": "Ancora nessun tema da condividere",
   "No threads for this title yet.": "Ancora nessuna discussione per questo titolo.",

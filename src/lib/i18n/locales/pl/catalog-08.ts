@@ -510,7 +510,8 @@ const catalog08: Record<string, string> = {
     "Nie znaleziono napisów. Spróbuj wybrać inny tytuł powyżej albo zmień sezon i odcinek.",
   "No such captain": "Nie ma takiego kapitana",
   "No tabs selected": "Nie wybrano żadnych kart",
-  "No telemetry, no servers, no bundled keys.": "Bez telemetrii, serwerów i dołączonych kluczy.",
+  "No ads, no tracking. Your data stays on your device unless you turn on sync.":
+    "Bez reklam i śledzenia. Twoje dane zostają na urządzeniu, chyba że włączysz synchronizację.",
   "No themes match your filter.": "Żaden motyw nie pasuje do filtra.",
   "No themes match your search.": "Żaden motyw nie pasuje do wyszukiwania.",
   "No themes to share yet": "Nie masz jeszcze motywów do udostępnienia",

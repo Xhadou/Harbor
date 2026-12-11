@@ -33,7 +33,9 @@ export function WelcomeStep() {
           {t("Trending, in theaters, what's on every streamer.")}
         </Bullet>
         <Bullet title={t("Yours")}>{t("Your Stremio library + addons sync in untouched.")}</Bullet>
-        <Bullet title={t("Quiet")}>{t("No telemetry, no servers, no bundled keys.")}</Bullet>
+        <Bullet title={t("Quiet")}>
+          {t("No ads, no tracking. Your data stays on your device unless you turn on sync.")}
+        </Bullet>
       </div>
     </div>
   );
