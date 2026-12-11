@@ -8,7 +8,7 @@ import { universeLogo } from "@/lib/manga/universe-logo";
 import { searchMangaEverywhere } from "@/lib/manga/api";
 import { MANGA_UNIVERSES, type MangaUniverse } from "@/lib/manga/universes";
 
-const AMES = '"QR Ames Beta", var(--font-display), serif';
+const TITLE_FONT = "var(--font-display), serif";
 const NEUTRAL = "linear-gradient(135deg, oklch(0.3 0.02 260), oklch(0.21 0.02 260))";
 const CYCLE_MS = 7000;
 const MASK = "linear-gradient(to right, transparent, black 62%)";
@@ -182,7 +182,7 @@ function UniverseCard({
       ) : (
         <span
           className="absolute inset-x-6 top-1/2 -translate-y-1/2 text-center text-[28px] font-semibold uppercase leading-[1.05] tracking-tight text-white drop-shadow-[0_3px_16px_rgba(0,0,0,0.9)]"
-          style={{ fontFamily: AMES }}
+          style={{ fontFamily: TITLE_FONT }}
         >
           {universe.name}
         </span>
@@ -256,7 +256,7 @@ export function MangaUniverses({
       <div className="flex flex-col gap-1.5">
         <h1
           className="text-[34px] font-medium tracking-tight text-ink"
-          style={{ fontFamily: AMES }}
+          style={{ fontFamily: TITLE_FONT }}
         >
           {t("Universes")}
         </h1>
