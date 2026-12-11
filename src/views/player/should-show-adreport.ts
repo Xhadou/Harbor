@@ -1,11 +1,9 @@
-export function shouldShowAdReport(opts: {
+// Ad reports are no longer collected (see lib/ad-report/submit.ts), so the button never shows.
+export function shouldShowAdReport(_opts: {
   enabled: boolean;
   alwaysShow: boolean;
   isDirectStream: boolean;
   recentRelease: boolean;
 }): boolean {
-  if (opts.isDirectStream) return false;
-  if (opts.alwaysShow) return true;
-  if (!opts.enabled) return false;
-  return opts.recentRelease;
+  return false;
 }

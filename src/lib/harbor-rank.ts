@@ -1,7 +1,5 @@
-import { evictLocalPrefix, idbCacheGet, idbCacheSet } from "@/lib/idb-cache";
+import { evictLocalPrefix, idbCacheGet } from "@/lib/idb-cache";
 import type { KnownForEntry } from "./rankings";
-import { safeFetch } from "./safe-fetch";
-import { HARBOR_API_BASE } from "./config/endpoints";
 
 export type RankSource =
   | "harbor"
@@ -117,8 +115,8 @@ export const HARBOR_RANK_WEIGHTS: ScoreComponents = {
   roles: 0.12,
 };
 
-const FEED_BASE = `${HARBOR_API_BASE}/rank`;
-const STALE_MS = 6 * 60 * 60 * 1000;
+// The rankings were published by a Harbor service that no longer runs. Only the snapshots saved
+// on this device are read; nothing is requested.
 const MANIFEST_KEY = "harbor.rank.manifest.v1";
 
 evictLocalPrefix("harbor.rank.", (key) => key === MANIFEST_KEY);
@@ -131,29 +129,9 @@ function snapshotKey(source: RankSource, dept: PeopleDept, country: string | nul
   return `harbor.rank.${listKey(source, dept, country)}.v1`;
 }
 
-function listUrl(source: RankSource, dept: PeopleDept, country: string | null): string {
-  return `${FEED_BASE}/${source}-${dept.toLowerCase()}-${country ?? "all"}.json`;
-}
-
-function buildResult(source: RankSource, raw: unknown): RankListResult | null {
-  const list = Array.isArray(raw)
-    ? raw
-    : Array.isArray((raw as { list?: unknown } | null)?.list)
-      ? (raw as { list: unknown[] }).list
-      : null;
-  if (!list) return null;
-  if (source === "harbor") {
-    return { source: "harbor", list: list as HarborRankExplanation[] };
-  }
-  return { source, list: list as PersonRankEntry[] };
-}
-
 type MemEntry = { at: number; result: RankListResult };
 
-let manifestMem: { at: number; manifest: RankManifest } | null = null;
-let manifestInflight: Promise<RankManifest | null> | null = null;
 const listMem = new Map<string, MemEntry>();
-const listInflight = new Map<string, Promise<RankListResult | null>>();
 
 function readManifestSnapshot(): RankManifest | null {
   try {
@@ -168,60 +146,11 @@ function readManifestSnapshot(): RankManifest | null {
 }
 
 export async function fetchRankManifest(): Promise<RankManifest | null> {
-  if (manifestMem && Date.now() - manifestMem.at < STALE_MS) return manifestMem.manifest;
-  if (manifestInflight) return manifestInflight;
-  const cached = readManifestSnapshot();
-  manifestInflight = (async () => {
-    try {
-      const res = await safeFetch(`${FEED_BASE}/manifest.json`, { cache: "no-cache" });
-      if (!res.ok) return cached;
-      const j = (await res.json()) as RankManifest;
-      if (!j?.sources || !Array.isArray(j.departments)) return cached;
-      manifestMem = { at: Date.now(), manifest: j };
-      try {
-        localStorage.setItem(MANIFEST_KEY, JSON.stringify(manifestMem));
-      } catch {
-        // ignore
-      }
-      return j;
-    } catch {
-      return cached;
-    } finally {
-      manifestInflight = null;
-    }
-  })();
-  return manifestInflight;
+  return readManifestSnapshot();
 }
 
-const featuredMem = new Map<string, { at: number; list: FeaturedPerson[] }>();
-const featuredInflight = new Map<string, Promise<FeaturedPerson[]>>();
-
-export async function fetchFeaturedPeople(file: string): Promise<FeaturedPerson[]> {
-  if (!/^[a-z0-9-]+\.json$/.test(file)) return [];
-  const mem = featuredMem.get(file);
-  if (mem && Date.now() - mem.at < STALE_MS) return mem.list;
-  const existing = featuredInflight.get(file);
-  if (existing) return existing;
-  const run = (async () => {
-    try {
-      const res = await safeFetch(`${FEED_BASE}/${file}`, { cache: "no-cache" });
-      if (!res.ok) return [];
-      if ((res.headers.get("content-type") ?? "").includes("html")) return [];
-      const raw = await res.json();
-      if (!Array.isArray(raw)) return [];
-      const list = raw.filter(
-        (p): p is FeaturedPerson => typeof p?.id === "number" && typeof p?.name === "string",
-      );
-      featuredMem.set(file, { at: Date.now(), list });
-      return list;
-    } catch {
-      return [];
-    } finally {
-      featuredInflight.delete(file);
-    }
-  })();
-  featuredInflight.set(file, run);
-  return run;
+export async function fetchFeaturedPeople(_file: string): Promise<FeaturedPerson[]> {
+  return [];
 }
 
 export function peekRankSnapshot(
@@ -257,25 +186,10 @@ export async function fetchRankList(
 ): Promise<RankListResult | null> {
   const key = listKey(source, dept, country);
   const mem = listMem.get(key);
-  if (mem && Date.now() - mem.at < STALE_MS) return mem.result;
-  const existing = listInflight.get(key);
-  if (existing) return existing;
-  const run = (async () => {
-    try {
-      const res = await safeFetch(listUrl(source, dept, country), { cache: "no-cache" });
-      if (!res.ok) return null;
-      if ((res.headers.get("content-type") ?? "").includes("html")) return null;
-      const result = buildResult(source, await res.json());
-      if (!result) return null;
-      listMem.set(key, { at: Date.now(), result });
-      void idbCacheSet(snapshotKey(source, dept, country), { at: Date.now(), data: result });
-      return result;
-    } catch {
-      return null;
-    } finally {
-      listInflight.delete(key);
-    }
-  })();
-  listInflight.set(key, run);
-  return run;
+  if (mem) return mem.result;
+  const entry = await idbCacheGet(snapshotKey(source, dept, country)).catch(() => null);
+  const result = (entry?.data as RankListResult | undefined) ?? null;
+  if (!result?.list) return null;
+  if (!listMem.has(key)) listMem.set(key, { at: entry!.at, result });
+  return result;
 }

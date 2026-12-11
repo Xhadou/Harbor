@@ -12,10 +12,8 @@ use tauri::Emitter;
 use tauri::Manager;
 
 #[cfg(feature = "asr-whisper")]
-const MODEL_URLS: &[&str] = &[
-    "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.bin",
-    "https://harborcommunity.site/models/ggml-tiny.bin",
-];
+const MODEL_URLS: &[&str] =
+    &["https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.bin"];
 #[cfg(feature = "asr-whisper")]
 const MODEL_SHA256: &str = "be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21";
 const MODEL_FILE: &str = "ggml-tiny.bin";

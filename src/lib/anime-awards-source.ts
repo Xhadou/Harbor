@@ -1,7 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { safeFetch } from "@/lib/safe-fetch";
 import type { AwardSourceId, AwardWin } from "@/lib/anime-awards";
-import { HARBOR_API_BASE } from "@/lib/config/endpoints";
 
 type MasterIds = {
   imdb?: string;
@@ -22,8 +20,6 @@ type MasterWin = {
 
 type MasterEntry = { title: string; ids: MasterIds | null; wins: MasterWin[] };
 type Master = { updatedAt?: string; entries?: MasterEntry[] };
-
-const URL = `${HARBOR_API_BASE}/anime-awards.json`;
 
 let idIndex: Map<string, AwardWin[]> | null = null;
 let loading: Promise<void> | null = null;
@@ -62,15 +58,10 @@ function build(master: Master | null): Map<string, AwardWin[]> {
   return idx;
 }
 
+// The award list came from a Harbor service that no longer runs, so the index is built empty and
+// no award badges show, as when that list could not be fetched.
 async function load(): Promise<void> {
-  let master: Master | null = null;
-  try {
-    const res = await safeFetch(URL);
-    master = res.ok ? ((await res.json()) as Master) : null;
-  } catch {
-    master = null;
-  }
-  idIndex = build(master);
+  idIndex = build(null);
   version += 1;
   for (const l of listeners) l();
 }

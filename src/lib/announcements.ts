@@ -38,15 +38,24 @@ function markSeen(id: string): void {
   }
 }
 
-async function fetchAnnouncement(): Promise<Announcement | null> {
-  try {
-    const res = await safeFetch(URL);
-    if (!res.ok) return null;
-    const j = (await res.json()) as Announcement;
-    return j?.id && j.active ? j : null;
-  } catch {
-    return null;
-  }
+let request: Promise<Announcement | null> | null = null;
+
+// One request per launch, shared by every scope. Only an answer with an id, a title and
+// `active: true` shows anything; an empty or inactive answer shows nothing.
+function fetchAnnouncement(): Promise<Announcement | null> {
+  request ??= (async () => {
+    try {
+      const res = await safeFetch(URL);
+      if (!res.ok) return null;
+      const j = (await res.json()) as Partial<Announcement> | null;
+      return j && typeof j.id === "string" && j.id && j.title && j.active === true
+        ? (j as Announcement)
+        : null;
+    } catch {
+      return null;
+    }
+  })();
+  return request;
 }
 
 export function useAnnouncement(scope: AnnouncementScope = "anime") {
