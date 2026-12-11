@@ -8,7 +8,6 @@ const MARKER: &str = "harbor-install.json";
 #[serde(rename_all = "camelCase")]
 pub struct InstallFeatures {
     plugins: bool,
-    games: bool,
     music: bool,
     ebook: bool,
     manga: bool,
@@ -45,7 +44,6 @@ pub fn install_features() -> InstallFeatures {
     let on = |key: &str| !disabled.iter().any(|off| off == key);
     InstallFeatures {
         plugins: cfg!(feature = "plugins") && on("plugins"),
-        games: cfg!(feature = "games") && on("games"),
         music: cfg!(feature = "music") && on("music"),
         ebook: on("ebook"),
         manga: on("manga"),
@@ -59,11 +57,6 @@ pub(crate) fn require_plugins() -> Result<(), String> {
     } else {
         Err("Plugins are disabled for this installation. Use Modify installation in Settings to enable them.".into())
     }
-}
-
-#[cfg(desktop)]
-pub(crate) fn games_enabled() -> bool {
-    install_features().games
 }
 
 #[cfg(desktop)]
