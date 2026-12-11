@@ -31,7 +31,6 @@ export const AVATAR_CATALOG: AvatarGroup[] = [
     group: "Misc",
     items: [
       { id: "harbor_misc_01", name: "Dreamer" },
-      { id: "harbor_misc_02", name: "Rebel" },
       { id: "harbor_misc_03", name: "Techie" },
       { id: "harbor_misc_04", name: "Zen Master" },
       { id: "harbor_misc_05", name: "Ninja" },
