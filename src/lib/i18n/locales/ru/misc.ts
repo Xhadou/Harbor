@@ -858,7 +858,8 @@ const misc: Record<string, string> = {
     "В тренде, в кино и что идёт на каждом сервисе.",
   "Your Stremio library + addons sync in untouched.":
     "Ваша библиотека Stremio и дополнения синхронизируются без изменений.",
-  "No telemetry, no servers, no bundled keys.": "Без телеметрии, без серверов, без вшитых ключей.",
+  "No ads, no tracking. Your data stays on your device unless you turn on sync.":
+    "Без рекламы и слежки. Ваши данные остаются на устройстве, пока вы не включите синхронизацию.",
   "Built for Adventure!": "Создан для приключений!",
   "Harbor curated": "Подборка Harbor",
   "Hero, Top 10, Trending, In Theaters, per-service rails. Your addons append underneath.":
