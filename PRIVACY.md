@@ -73,8 +73,9 @@ that are not allowed. Anyone signed in can report a profile from its page. A rep
 sent it, which profile it is about, the reason, any note you add, and a copy of what the profile
 said at that moment, so it can still be judged if the text changes. Reports are read by hand by
 the person who runs Harbor. A profile can then be hidden, cleared, or renamed, or the account
-deleted, and the owner is told in the app. Reports are used for nothing else. We do not delete
-them on a schedule; ask in an issue (see "Your choices") to have yours removed.
+deleted, and the owner is told in the app. Reports are used for nothing else. A report is
+deleted automatically 30 days after it was sent if it was dealt with or dismissed, and after 90
+days if nobody has looked at it. To have one removed sooner, ask in an issue (see "Your choices").
 
 **Watch Together (optional).** Harbor's public relay, also run by us on Cloudflare, passes play,
 pause, seek, chat and presence between the people in a room, which is a six-character code. It
