@@ -140,6 +140,8 @@ abstract class LicenceNotices : DefaultTask() {
                 |github.com/Xhadou/Harbor/releases/tag/tv-v$v
                 |
                 |This product uses the TMDB API but is not endorsed or certified by TMDB.
+                |
+                |Metadata provided by TheTVDB. Please consider adding missing information or subscribing: thetvdb.com
                 |""".trimMargin(),
             "Libraries in this app" to list.groupBy(::licenceOf).toSortedMap().entries.joinToString("\n\n") { (licence, ids) ->
                 licence + "\n" + ids.joinToString("\n")
