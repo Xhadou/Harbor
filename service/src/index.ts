@@ -1,0 +1,40 @@
+import { accountOf, changePassword, login, logout, me, recover, refresh, register } from "./auth";
+import { content } from "./content";
+import { bugReport, feedback } from "./reports";
+import { push, state } from "./sync";
+import { CORS, type Env, HttpError, json } from "./util";
+
+/**
+ * Harbor's own service: accounts, the sync documents, and what the apps ask a server for.
+ * The apps use the paths the Harbor community service used (`/themes/api/...`), so they only
+ * needed a new address; both spellings below reach the same code.
+ */
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/^\/themes\/api(?=\/)/, "").replace(/\/+$/, "") || "/";
+    const post = request.method === "POST";
+    try {
+      if (path === "/health") return json({ ok: true });
+      const file = request.method === "GET" ? content(path) : null;
+      if (file) return file;
+      if (post && path === "/v1/reports") return await bugReport(request, env);
+      if (post && path === "/v1/feedback") return await feedback(request, env);
+      if (post && (path === "/identity/api/register" || path === "/auth/register")) return await register(request, env);
+      if (post && (path === "/identity/api/login" || path === "/auth/login")) return await login(request, env);
+      if (post && (path === "/identity/api/recover" || path === "/auth/recover")) return await recover(request, env);
+      if (post && path === "/identity/api/token/refresh") return await refresh(request, env);
+      if (post && path === "/auth/logout") return await logout(request, env);
+      if (post && path === "/auth/change-password") return await changePassword(request, env);
+      if (request.method === "GET" && path === "/identity/api/me") return await me(request, env);
+      if (request.method === "GET" && path === "/sync/v1/state") return await state(env, await accountOf(request, env));
+      if (post && path === "/sync/v1/push") return await push(request, env, await accountOf(request, env));
+      return json({ error: "not_found" }, 404);
+    } catch (e) {
+      if (e instanceof HttpError) return e.toResponse();
+      console.error("harbor-service", e);
+      return json({ error: "server_error" }, 500);
+    }
+  },
+} satisfies ExportedHandler<Env>;
