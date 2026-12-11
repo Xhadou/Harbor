@@ -14,7 +14,6 @@ export const PROFILE_SECTIONS = [
   "page.kids",
   "page.discover",
   "settings",
-  "theme",
   "playerlayout",
   "library",
   "vault",

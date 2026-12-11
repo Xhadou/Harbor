@@ -1,6 +1,5 @@
 import type { CalendarPosterSize } from "@/lib/calendar";
 import type { ControllerCursorId } from "@/lib/gamepad/cursor";
-import type { ThemeSettings } from "@/lib/theme";
 import type { CustomList } from "@/lib/lists/types";
 import type { SourceRow } from "@/lib/custom-sources";
 import type { CustomStreamFilter } from "@/lib/streams/custom-filters";
@@ -608,7 +607,6 @@ export type Settings = {
   songCardStyle: "compact" | "cinematic";
   songCardDetails: boolean;
   hideContent: ContentFilters;
-  theme: ThemeSettings;
   customLogoMark: string;
   customLogoWordmark: string;
   customAppIcon: string;

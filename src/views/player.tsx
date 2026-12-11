@@ -169,7 +169,7 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
   const bigPictureActive = useBigPicture().active;
   const isKid = useActiveKid() != null;
   const t = useT();
-  const chromeTheme = resolveChromeTheme(settings.theme, settings.playerChromeTheme);
+  const chromeTheme = resolveChromeTheme(settings.playerChromeTheme);
   useEffect(() => {
     const root = document.documentElement;
     if (!settings.playerMenuBlack) {
@@ -1471,7 +1471,7 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
         src={src}
         positionMs={Math.max(0, snap.positionSec * 1000)}
         playing={playing}
-        theme={resolveChromeTheme(settings.theme, settings.playerChromeTheme)}
+        theme={resolveChromeTheme(settings.playerChromeTheme)}
         replace={replacePlayerSrc}
       />
     ),

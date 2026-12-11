@@ -2,7 +2,6 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { StrictMode, Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "@/App";
-import { hydrateCustomThemes } from "@/lib/custom-themes";
 import { getUiLanguage } from "@/lib/i18n/store";
 import { ensureUiLocale } from "@/lib/i18n/load-locale";
 import { applyOsDataset, isMacDesktop } from "@/lib/platform";
@@ -290,7 +289,6 @@ async function mount() {
   await Promise.all([
     awardsReady,
     loadSecrets(),
-    hydrateCustomThemes().catch(() => {}),
     ensureUiLocale(getUiLanguage()),
     HAS_MUSIC && musicEnabled && !isHdrOverlay && !isModal && !isCaptions && !isPip && !isVideoPip
       ? import("@/lib/music/player").then(({ initializeMusic }) => initializeMusic())

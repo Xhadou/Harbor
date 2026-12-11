@@ -33,7 +33,7 @@ test("a machine's own settings stay on it", () => {
 });
 
 test("everyday preferences do travel", () => {
-  for (const field of ["theme", "preferredSubLangs", "autoSkipIntro", "hotkeys", "accountProvider"]) {
+  for (const field of ["preferredSubLangs", "autoSkipIntro", "hotkeys", "accountProvider"]) {
     assert.equal(isPlainSyncedSetting(field), true, field);
   }
 });
@@ -45,10 +45,10 @@ test("incoming settings keep only known fields of the expected type", () => {
       preferredSubLangs: "not-an-array",
       fieldFromTheFuture: 1,
       mpvHwdec: "videotoolbox",
-      theme: DEFAULT.theme,
+      hotkeys: DEFAULT.hotkeys,
     },
     defaults,
     isPlainSyncedSetting,
   );
-  assert.deepEqual(Object.keys(picked).sort(), ["autoSkipIntro", "theme"]);
+  assert.deepEqual(Object.keys(picked).sort(), ["autoSkipIntro", "hotkeys"]);
 });
