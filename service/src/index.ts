@@ -2,7 +2,7 @@ import { accountOf, changePassword, login, logout, me, recover, refresh, registe
 import { content } from "./content";
 import { bugReport, feedback } from "./reports";
 import { ratings } from "./simkl";
-import { imdb } from "./imdb";
+import { imdb, uploadImdb } from "./imdb";
 import { push, state } from "./sync";
 import { artwork, images, passthrough } from "./tvdb";
 import { CORS, type Env, HttpError, json } from "./util";
@@ -23,7 +23,8 @@ export default {
       const file = request.method === "GET" ? content(path) : null;
       if (file) return file;
       if (request.method === "GET" && path.startsWith("/api/tvdb/v4/")) return await passthrough(request, env, path.slice("/api/tvdb/v4/".length));
-      if (request.method === "GET" && path.startsWith("/api/imdb/")) return await imdb(request, env, path);
+      if (request.method === "PUT" && path === "/admin/imdb") return await uploadImdb(request, env);
+      if (request.method === "GET" && path.startsWith("/api/imdb/")) return await imdb(env, path);
       if (request.method === "GET" && path === "/api/simkl/ratings") return await ratings(request, env);
       if (request.method === "GET" && path === "/api/tvdb/images") return await images(request, env);
       if (request.method === "GET" && path === "/api/tvdb/artwork") return await artwork(request, env);
