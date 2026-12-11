@@ -20,6 +20,7 @@ import {
   type ReactNode,
 } from "react";
 import { lazyView as lazy } from "@/lib/lazy-view";
+import { startIdleAway } from "@/lib/social/idle-away";
 import { requestAppBack } from "@/lib/app-back";
 import { FloatingBack } from "@/chrome/floating-back";
 import { ensureStaticHeroArt } from "@/lib/providers/anime-hero-art-static";
@@ -104,10 +105,13 @@ import { MangaSyncToast } from "@/components/manga/manga-sync-toast";
 import { TogetherLeaveForLiveModal } from "@/components/together-leave-for-live-modal";
 import { ThemeBackdrop } from "@/components/theme-backdrop";
 import { TopRankModal } from "@/components/top-rank-modal";
-import { AuthProvider } from "@/lib/auth";
+import { AuthProvider, useAuth } from "@/lib/auth";
+import { listMangaProgress } from "@/lib/manga-progress";
 import { ProfilesProvider, useProfiles } from "@/lib/profiles";
 import { ProfileSyncRunner } from "@/lib/profile-sync";
-import { currentAuthor } from "@/lib/theme-auth";
+import { syncProfileStats } from "@/lib/social/stats-sync";
+import { useActivitySync } from "@/lib/social/use-activity-sync";
+import { authToken, currentAuthor } from "@/lib/theme-auth";
 import { startSessionRefresh } from "@/lib/account/session-refresh-runner";
 import { useAutoDownloadRunner } from "@/lib/auto-download/runner";
 import { RemindersRunner } from "@/lib/reminders-runner";
@@ -118,6 +122,8 @@ import { PlayOnModal } from "@/components/play-on-modal";
 import { ControllerConnectedToast } from "@/components/controller-connected-toast";
 import { GamepadRunner } from "@/components/gamepad-runner";
 import { ProfileIdentitySync } from "@/lib/profile-identity-sync";
+import { HarborAvatarSync } from "@/components/harbor-avatar-sync";
+import { HarborNameSync } from "@/components/harbor-name-sync";
 import { SettingsProfileBridge } from "@/lib/settings-profile-bridge";
 import { TrackerProfileBridge } from "@/lib/tracker-profile-bridge";
 import { ProfilePickerModal } from "@/components/profile-picker/picker-modal";
@@ -158,6 +164,7 @@ import { ThemeChromeBridge } from "@/components/theme-chrome-bridge";
 import type { MetaType } from "@/lib/cinemeta";
 import { profileMediaMeta } from "@/lib/social/profile-media-meta";
 import { useDiscordPresence } from "@/lib/discord/use-discord-presence";
+import { useWatchShare } from "@/lib/social/watch-presence";
 import { usePluginCataloguesAvailable } from "@/lib/streams/plugins/available";
 import { SpooktoberHome } from "@/views/spooktober/spooktober-home";
 import { Home } from "@/views/home";
@@ -535,6 +542,8 @@ export function App({ onReady }: { onReady?: () => void }) {
                                               <TopRankModalProvider>
                                                 <HarborErrorBoundary>
                                                   <ProfileIdentitySync />
+                                                  <HarborAvatarSync />
+                                                  <HarborNameSync />
                                                   <SettingsProfileBridge />
                                                   <TrackerProfileBridge />
                                                   {/* Carries profiles, layouts and the rest over the Harbor
@@ -580,11 +589,16 @@ export function App({ onReady }: { onReady?: () => void }) {
                                                   <TogetherLeaveForLiveModal />
                                                   <AfterFirstPaint>
                                                     <TogetherLocationPublisher />
+                                                    <IdleAwayRunner />
                                                     <SessionRefreshRunner />
                                                     <StremioLeachedExpungeRunner />
                                                     <NuvioSyncLoopRunner />
                                                     <RemoteHostMount />
                                                     <RemoteOpenBridge />
+                                                  </AfterFirstPaint>
+                                                  <AfterFirstPaint delayMs={1500}>
+                                                    <StatsSyncRunner />
+                                                    <ActivitySyncRunner />
                                                   </AfterFirstPaint>
                                                   <AfterFirstPaint>
                                                     <MediaServerSyncRunner />
@@ -598,6 +612,7 @@ export function App({ onReady }: { onReady?: () => void }) {
                                                   <ControllerConnectedToast />
                                                   <AfterFirstPaint>
                                                     <DiscordPresence />
+                                                    <WatchPresenceRunner />
                                                   </AfterFirstPaint>
                                                   <Profiled id="startup.context-menu">
                                                     <ContextMenu />
@@ -664,6 +679,11 @@ function TogetherFloater() {
 
 function AutoDownloadRunner() {
   useAutoDownloadRunner();
+  return null;
+}
+
+function ActivitySyncRunner() {
+  useActivitySync();
   return null;
 }
 
@@ -763,6 +783,44 @@ function NuvioSyncLoopRunner() {
   return null;
 }
 
+function IdleAwayRunner() {
+  useEffect(() => startIdleAway(), []);
+  return null;
+}
+
+const STATS_SYNC_FIRST_MS = 4000;
+const STATS_SYNC_EVERY_MS = 600000;
+const STATS_SYNC_MIN_GAP_MS = 120000;
+
+function StatsSyncRunner() {
+  const { authKey } = useAuth();
+  const { activeId } = useProfiles();
+  useEffect(() => {
+    if (!authToken()) return;
+    const pid = activeId ?? "default";
+    let last = 0;
+    let alive = true;
+    const run = (force: boolean) => {
+      if (!alive || !authToken()) return;
+      const now = performance.now();
+      if (!force && now - last < STATS_SYNC_MIN_GAP_MS) return;
+      last = now;
+      syncProfileStats(authKey, HAS_MANGA ? listMangaProgress(pid).length : 0).catch(() => {});
+    };
+    const first = window.setTimeout(() => run(true), STATS_SYNC_FIRST_MS);
+    const every = window.setInterval(() => run(false), STATS_SYNC_EVERY_MS);
+    const onFocus = () => run(false);
+    window.addEventListener("focus", onFocus);
+    return () => {
+      alive = false;
+      window.clearTimeout(first);
+      window.clearInterval(every);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [authKey, activeId]);
+  return null;
+}
+
 function TogetherLocationPublisher() {
   const { topKind, meta, personId, picker, player, service, addonDetailId } = useView();
   const { snapshot, sendPresence } = useTogether();
@@ -845,6 +903,11 @@ function TogetherLocationPublisher() {
 
 function DiscordPresence() {
   useDiscordPresence();
+  return null;
+}
+
+function WatchPresenceRunner() {
+  useWatchShare();
   return null;
 }
 

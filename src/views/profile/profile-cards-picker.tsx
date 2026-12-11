@@ -7,13 +7,13 @@ import { useT } from "@/lib/i18n";
 import { useEscape } from "@/components/modal-shell";
 import {
   CARD_LABELS,
-  CARD_ORDER_DEFAULT,
   effectiveOrder,
   moveCard,
   sanitizeLayout,
   type CardKey,
 } from "@/lib/profile-card-layout";
 import type { ProfileSummary } from "./profile-types";
+import { profileCards } from "./social-flags";
 
 const iconBtn =
   "grid h-11 w-11 shrink-0 place-items-center rounded-md text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:opacity-30";
@@ -84,7 +84,7 @@ export function ProfileCardsPicker({
   const t = useT();
   useEscape(onClose);
   const [order, setOrder] = useState<CardKey[]>(() =>
-    effectiveOrder(sanitizeLayout(summary.cardLayout), CARD_ORDER_DEFAULT),
+    effectiveOrder(sanitizeLayout(summary.cardLayout), profileCards()),
   );
   const [hidden, setHidden] = useState<string[]>(
     () => sanitizeLayout(summary.cardLayout).hidden ?? [],

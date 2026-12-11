@@ -198,8 +198,7 @@ export function Topbar({ connecting = false }: { connecting?: boolean } = {}) {
               <RecordingPill />
               {settings.navbarSleepTimer && <SleepTimerButton />}
               <DownloadsButton />
-              {/* Its feed comes from a community service the Mac build does not use. */}
-              {!kid && !mac && <NotificationCenter />}
+              {!kid && <NotificationCenter />}
               {!kid && <BookmarksButton />}
               {!onLiveRoot && !kid && <TogetherButton />}
             </div>
