@@ -27,6 +27,7 @@ import { SEALED_SETTING_FIELDS, pickKnownSettings } from "./settings-fields";
 import { readSettingsFor, writeSettingsFor } from "./store";
 
 const STREMIO_PREFIX = "harbor.auth.";
+const PARENT_PIN_PREFIX = "harbor.parentpin.v1.";
 const SEALED = new Set<string>(SEALED_SETTING_FIELDS);
 
 export const STREMIO_SESSION_ADOPTED = "harbor:stremio-session-adopted";
@@ -40,7 +41,13 @@ type VaultPayload = {
   signins?: Signins;
   /** Which sign-ins and keys the profile takes from the primary instead (not on the primary's). */
   sources?: Record<string, SourceEntry>;
+  /** A kid profile's parent PIN hash, for the devices that enforce it (the TV). */
+  parentPin?: ParentPin;
 };
+
+type ParentPin = { t: number; v: string | null };
+/** `seen` is this device's own hash when it was last looked at; `pin` is what travels. */
+type ParentPinState = { seen: string | null; pin?: ParentPin };
 
 function isEmptyValue(v: unknown): boolean {
   return (
@@ -61,6 +68,40 @@ function readStremio(profileId: string): VaultPayload["stremio"] {
   } catch {
     return undefined;
   }
+}
+
+/**
+ * The parent PIN to seal for a profile. Only a change made on this device stamps a new
+ * time, so a device without the PIN passes on what it received instead of erasing it, and
+ * two devices with different PINs never overwrite each other back and forth.
+ */
+function parentPinState(profileId: string): ParentPinState {
+  const hash = readLocalRoster().find((x) => x.id === profileId)?.kid?.parentPinHash ?? null;
+  let state: ParentPinState = { seen: null };
+  try {
+    const raw = localStorage.getItem(PARENT_PIN_PREFIX + profileId);
+    if (raw) state = JSON.parse(raw) as ParentPinState;
+  } catch {
+    /* read as never looked at */
+  }
+  if (hash === state.seen) return state;
+  const next = { seen: hash, pin: { t: Math.max(Date.now(), (state.pin?.t ?? 0) + 1), v: hash } };
+  writeParentPinState(profileId, next);
+  return next;
+}
+
+function writeParentPinState(profileId: string, state: ParentPinState): void {
+  try {
+    localStorage.setItem(PARENT_PIN_PREFIX + profileId, JSON.stringify(state));
+  } catch {
+    /* the next look stamps it again */
+  }
+}
+
+function applyParentPin(profileId: string, incoming: ParentPin): void {
+  const state = parentPinState(profileId);
+  if (typeof incoming.t !== "number" || incoming.t <= (state.pin?.t ?? 0)) return;
+  writeParentPinState(profileId, { seen: state.seen, pin: { t: incoming.t, v: incoming.v } });
 }
 
 export function buildVaultPayload(profileId: string): VaultPayload {
@@ -87,6 +128,8 @@ export function buildVaultPayload(profileId: string): VaultPayload {
   if (signins) out.signins = signins;
   const sources = sourcesFor(profileId);
   if (sources) out.sources = sources;
+  const parentPin = parentPinState(profileId).pin;
+  if (parentPin) out.parentPin = parentPin;
   return out;
 }
 
@@ -102,6 +145,7 @@ export function applyVaultPayload(profileId: string, payload: unknown): void {
   const tookSignins = p.signins ? applySignins(profileId, p.signins) : false;
   const tookSources = p.sources ? applySources(profileId, p.sources) : false;
   if (tookSignins || tookSources) scheduleVaultRefresh();
+  if (p.parentPin) applyParentPin(profileId, p.parentPin);
   const profile = readLocalRoster().find((x) => x.id === profileId);
   const sharesLogin = !!profile?.shareStremioWith;
   const s = p.stremio as { authKey?: unknown; user?: unknown } | undefined;
@@ -175,6 +219,8 @@ export function startVaultTriggers(): () => void {
     if (id) forgetVaultKeyOnSignOut(id, (accountId) => currentAuthor()?.id === accountId);
   };
   window.addEventListener(STREMIO_SESSION_CHANGED, refresh);
+  // A parent PIN set or removed in the profile editor.
+  window.addEventListener("harbor:profiles-updated", refresh);
   window.addEventListener("harbor:harbor-signed-out", onSignedOut);
   const stopSignins = startSigninTriggers(refresh);
   const stopKeys = subscribeSecretChanges((key) => {
@@ -184,6 +230,7 @@ export function startVaultTriggers(): () => void {
     stopSignins();
     stopKeys();
     window.removeEventListener(STREMIO_SESSION_CHANGED, refresh);
+    window.removeEventListener("harbor:profiles-updated", refresh);
     window.removeEventListener("harbor:harbor-signed-out", onSignedOut);
   };
 }

@@ -127,7 +127,12 @@ test("no key on a device until it is set up, linked or recovered", () => {
 });
 
 function loadSection(opts: {
-  roster: Array<{ id: string; shareStremioWith?: string | null; isPrimary?: boolean }>;
+  roster: Array<{
+    id: string;
+    shareStremioWith?: string | null;
+    isPrimary?: boolean;
+    kid?: { parentPinHash: string | null };
+  }>;
   signins?: Record<string, Record<string, { t: number; v: string | null }>>;
   sources?: Record<string, Record<string, { t: number; v: string }>>;
   primaryKeys?: Record<string, string>;
@@ -291,4 +296,38 @@ test("a key arriving for another profile goes to its own keys, unless it is the 
   assert.deepEqual(h.own.get("kid"), { rdKey: "rd-kid" });
   assert.equal(h.own.get("teen"), undefined);
   assert.equal(h.settings.get("kid")?.rdKey, "rd-main");
+});
+
+type Kid = { parentPinHash: string | null };
+const pinOf = (payload: unknown) =>
+  (payload as { parentPin?: { t: number; v: string | null } }).parentPin;
+
+test("a kid profile's vault carries the parent PIN, and its removal", () => {
+  const kid: Kid = { parentPinHash: "hash-1" };
+  const h = loadSection({ roster: [{ id: "tiya", kid }] });
+  const first = pinOf(h.mod.buildVaultPayload("tiya"))!;
+  assert.equal(first.v, "hash-1");
+  assert.deepEqual(pinOf(h.mod.buildVaultPayload("tiya")), first, "unchanged, so no reseal");
+  kid.parentPinHash = null;
+  const removed = pinOf(h.mod.buildVaultPayload("tiya"))!;
+  assert.equal(removed.v, null);
+  assert.ok(removed.t > first.t, "newer than the PIN it removes");
+});
+
+test("a profile that never had a parent PIN seals none", () => {
+  const h = loadSection({ roster: [{ id: "tiya", kid: { parentPinHash: null } }] });
+  assert.deepEqual(h.mod.buildVaultPayload("tiya"), {});
+});
+
+test("a device without the parent PIN passes on the one it received", () => {
+  const h = loadSection({ roster: [{ id: "tiya", kid: { parentPinHash: null } }] });
+  h.mod.applyVaultPayload("tiya", { parentPin: { t: 5, v: "hash-1" } });
+  assert.deepEqual(h.mod.buildVaultPayload("tiya"), { parentPin: { t: 5, v: "hash-1" } });
+});
+
+test("a parent PIN changed here outlasts an older one that arrives", () => {
+  const kid: Kid = { parentPinHash: "hash-new" };
+  const h = loadSection({ roster: [{ id: "tiya", kid }] });
+  h.mod.applyVaultPayload("tiya", { parentPin: { t: 5, v: "hash-old" } });
+  assert.equal(pinOf(h.mod.buildVaultPayload("tiya"))!.v, "hash-new");
 });
