@@ -5,13 +5,11 @@ import {
   Loader2,
   MapPin,
   Settings2,
-  Share2,
   UserMinus,
   UserPlus,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ConfirmableAction } from "@/components/context-menu/action-items";
-import { ShareModal } from "./share-modal";
 import { countryFlagSrc } from "@/components/flag";
 import { acceptFriend, removeFriend, sendFriendRequest } from "@/lib/social/friends";
 import { PRESENCE_META, useMyPresence } from "@/lib/social/presence";
@@ -24,12 +22,7 @@ import {
   publishFriendStatus,
   subscribeFriendStatus,
 } from "./context-targets";
-import {
-  sanitizeStatLayout,
-  STAT_ORDER,
-  watchMinutes,
-  type StatKey,
-} from "@/lib/profile-card-layout";
+import { sanitizeStatLayout, watchMinutes, type StatKey } from "@/lib/profile-card-layout";
 import { countryName } from "./flags";
 import { saveSlogan } from "./profile-api";
 import { orderShownBadges } from "./badge-catalog";
@@ -44,7 +37,7 @@ import {
 } from "./profile-bits";
 import { StatusBubble } from "./status-bubble";
 import type { ProfileSummary } from "./profile-types";
-import { HARBOR_API_BASE } from "@/lib/config/endpoints";
+import { PROFILE_UNSUPPORTED_PARTS, profileStats } from "./social-flags";
 
 type HeroBadge = { id: string; name: string; iconUrl?: string };
 
@@ -93,11 +86,11 @@ export function ProfileHero({
   const openUserContext = (event: React.MouseEvent) =>
     openContext(event, userContextTarget(p.handle, friendContextActions(p.handle, relationship)));
   const nameFont = userFont ? { fontFamily: `"${userFont}", var(--font-display)` } : undefined;
-  const nameBadges = orderShownBadges(badges ?? [], p.shownBadges)
-    .filter((b) => b.iconUrl)
-    .slice(0, 6);
-  const [sharing, setSharing] = useState(false);
-  const shareUrl = `${HARBOR_API_BASE}/u/${p.customUrl || p.handle}`;
+  const nameBadges = PROFILE_UNSUPPORTED_PARTS
+    ? orderShownBadges(badges ?? [], p.shownBadges)
+        .filter((b) => b.iconUrl)
+        .slice(0, 6)
+    : [];
   const myStatus = useMyPresence();
   const meta = PRESENCE_META[myStatus];
   const dotClass = p.isOwner ? meta.dot : p.online ? "bg-success" : "bg-ink-subtle";
@@ -115,7 +108,7 @@ export function ProfileHero({
   const presenceText = p.isOwner ? meta.text : p.online ? "text-success" : "";
   const hiddenStats = new Set(sanitizeStatLayout(p.statLayout).hidden);
   const showStat = (k: StatKey) => !hiddenStats.has(k);
-  const shownCount = STAT_ORDER.filter(showStat).length;
+  const shownCount = profileStats().filter(showStat).length;
   const statCols = STAT_GRID[shownCount] || "grid-cols-3 sm:grid-cols-6";
   return (
     <header className="relative w-full overflow-hidden">
@@ -146,7 +139,7 @@ export function ProfileHero({
             }}
           />
         )}
-        {p.isOwner && !p.bannerUrl && !hideBanner && onEdit && (
+        {PROFILE_UNSUPPORTED_PARTS && p.isOwner && !p.bannerUrl && !hideBanner && onEdit && (
           <button
             onClick={onEdit}
             className="absolute end-4 top-24 inline-flex items-center gap-1.5 rounded-full bg-elevated/70 px-3 py-1.5 text-[12px] font-medium text-ink ring-1 ring-edge-soft backdrop-blur transition-colors hover:bg-elevated"
@@ -222,18 +215,14 @@ export function ProfileHero({
           <div className="flex shrink-0 items-center gap-2">
             {p.isOwner && onEdit ? (
               <>
-                <button
-                  onClick={openFeed}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-md bg-surface px-4 text-[14px] font-medium text-ink ring-1 ring-edge transition-colors hover:bg-raised"
-                >
-                  <Activity size={18} /> {t("Activity")}
-                </button>
-                <button
-                  onClick={() => setSharing(true)}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-md bg-surface px-4 text-[14px] font-medium text-ink ring-1 ring-edge transition-colors hover:bg-raised"
-                >
-                  <Share2 size={18} /> {t("Share")}
-                </button>
+                {PROFILE_UNSUPPORTED_PARTS && (
+                  <button
+                    onClick={openFeed}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-md bg-surface px-4 text-[14px] font-medium text-ink ring-1 ring-edge transition-colors hover:bg-raised"
+                  >
+                    <Activity size={18} /> {t("Activity")}
+                  </button>
+                )}
                 <EditProfileHint enabled={p.isOwner}>
                   <button
                     onClick={onEdit}
@@ -254,20 +243,6 @@ export function ProfileHero({
             )}
           </div>
         </div>
-        {sharing && (
-          <ShareModal
-            target={{
-              heading: t("Share profile"),
-              linkLabel: t("Profile link"),
-              url: shareUrl,
-              cardUrl: `${shareUrl}/card.png`,
-              text: t("{name} on Harbor", { name: p.alias }),
-              name: p.alias,
-            }}
-            onClose={() => setSharing(false)}
-          />
-        )}
-
         <div className={`mt-5 grid gap-2 sm:gap-3 ${statCols}`}>
           {showStat("watchTime") && <WatchTimePill totalMinutes={watchMinutes(p.counts)} />}
           {showStat("episodes") && (
@@ -287,7 +262,7 @@ export function ProfileHero({
           {showStat("friends") && (
             <StatPill value={compactNumber(p.counts.friends)} label={t("Friends")} />
           )}
-          {showStat("badges") && (
+          {PROFILE_UNSUPPORTED_PARTS && showStat("badges") && (
             <StatPill value={compactNumber(p.counts.badges)} label={t("Badges")} />
           )}
         </div>

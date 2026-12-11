@@ -9,6 +9,7 @@ import { markAvatarSynced } from "@/lib/account/avatar-sync";
 import { currentAuthor } from "@/lib/theme-auth";
 import { Avatar } from "./profile-bits";
 import type { ProfileSummary } from "./profile-types";
+import { PROFILE_UNSUPPORTED_PARTS } from "./social-flags";
 
 async function fileToWebp(file: File, max: number, t: ReturnType<typeof useT>): Promise<Blob> {
   const url = URL.createObjectURL(file);
@@ -169,50 +170,57 @@ export function ProfileMedia({
         />
       </div>
 
-      <div className="space-y-2">
-        <span className="text-[13px] font-medium text-ink">{t("Profile background")}</span>
-        <div className="relative aspect-[3/1] w-full overflow-hidden rounded-lg bg-elevated ring-1 ring-edge-soft">
-          {bannerUrl ? (
-            <img src={bannerUrl} alt="" className="h-full w-full object-cover" draggable={false} />
-          ) : (
-            <div
-              className="h-full w-full"
-              style={{
-                background:
-                  "linear-gradient(135deg, var(--color-elevated), var(--color-surface) 55%, var(--color-canvas))",
-              }}
-            />
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => bannerRef.current?.click()}
-            disabled={bannerBusy}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-elevated px-3 text-[13px] font-medium text-ink ring-1 ring-edge-soft hover:bg-raised disabled:opacity-50"
-          >
-            <ImageIcon size={20} />{" "}
-            {bannerBusy ? t("Saving") : bannerUrl ? t("Change banner") : t("Add banner")}
-          </button>
-          {bannerUrl && (
+      {PROFILE_UNSUPPORTED_PARTS && (
+        <div className="space-y-2">
+          <span className="text-[13px] font-medium text-ink">{t("Profile background")}</span>
+          <div className="relative aspect-[3/1] w-full overflow-hidden rounded-lg bg-elevated ring-1 ring-edge-soft">
+            {bannerUrl ? (
+              <img
+                src={bannerUrl}
+                alt=""
+                className="h-full w-full object-cover"
+                draggable={false}
+              />
+            ) : (
+              <div
+                className="h-full w-full"
+                style={{
+                  background:
+                    "linear-gradient(135deg, var(--color-elevated), var(--color-surface) 55%, var(--color-canvas))",
+                }}
+              />
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={clearBanner}
+              onClick={() => bannerRef.current?.click()}
               disabled={bannerBusy}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium text-ink-muted transition-colors hover:text-danger disabled:opacity-50"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-elevated px-3 text-[13px] font-medium text-ink ring-1 ring-edge-soft hover:bg-raised disabled:opacity-50"
             >
-              <Trash2 size={15} /> {t("Remove")}
+              <ImageIcon size={20} />{" "}
+              {bannerBusy ? t("Saving") : bannerUrl ? t("Change banner") : t("Add banner")}
             </button>
-          )}
+            {bannerUrl && (
+              <button
+                type="button"
+                onClick={clearBanner}
+                disabled={bannerBusy}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium text-ink-muted transition-colors hover:text-danger disabled:opacity-50"
+              >
+                <Trash2 size={15} /> {t("Remove")}
+              </button>
+            )}
+          </div>
+          <input
+            ref={bannerRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="hidden"
+            onChange={(e) => void pickBanner(e.target.files?.[0])}
+          />
         </div>
-        <input
-          ref={bannerRef}
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          className="hidden"
-          onChange={(e) => void pickBanner(e.target.files?.[0])}
-        />
-      </div>
+      )}
 
       {error && <p className="text-[13px] text-danger">{error}</p>}
     </div>

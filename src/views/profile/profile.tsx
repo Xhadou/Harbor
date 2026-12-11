@@ -3,7 +3,6 @@ import { Check } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { socialPatch } from "@/lib/social/client";
 import {
-  CARD_ORDER_DEFAULT,
   canCommentOnRating,
   effectiveOrder,
   isCardShown,
@@ -59,6 +58,7 @@ import { ProfileViewAll } from "./profile-view-all";
 import { RecentActivity } from "./recent-activity";
 import { Showcase } from "./showcase";
 import { useProfile } from "./use-profile";
+import { PROFILE_UNSUPPORTED_PARTS, profileCards } from "./social-flags";
 import { CanvasCard } from "./customization/canvas-frame";
 import { resolveCustomization, useFontLink } from "./customization/apply";
 import { profileThemeBackground } from "@/lib/profile-theme";
@@ -388,7 +388,7 @@ export function ProfileView({
       />
     ),
   };
-  const presentCards = CARD_ORDER_DEFAULT.filter((k) => cardNodes[k] != null);
+  const presentCards = profileCards().filter((k) => cardNodes[k] != null);
   const orderedCards = effectiveOrder(layout, presentCards);
 
   const resolvedHandle =
@@ -458,15 +458,17 @@ export function ProfileView({
           {locked ? (
             <div className="space-y-6" ref={commentsRef}>
               <ProfilePrivate alias={summary.alias} />
-              <CommentsSection
-                handle={handle}
-                isOwner={summary.isOwner}
-                signedIn={!!authKey}
-                onOpenAuthor={onOpenProfile}
-                onOpenMeta={onOpenMeta}
-                seedQuote={quoteSeed}
-                ownerAvatar={summary.avatarUrl}
-              />
+              {PROFILE_UNSUPPORTED_PARTS && (
+                <CommentsSection
+                  handle={handle}
+                  isOwner={summary.isOwner}
+                  signedIn={!!authKey}
+                  onOpenAuthor={onOpenProfile}
+                  onOpenMeta={onOpenMeta}
+                  seedQuote={quoteSeed}
+                  ownerAvatar={summary.avatarUrl}
+                />
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
@@ -501,14 +503,18 @@ export function ProfileView({
                 })}
               </div>
               <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-                <ProfileAudioCard audioUrl={summary.audioUrl} />
-                <MinecraftCard
-                  name={summary.minecraftName}
-                  background={summary.minecraftBg}
-                  hideTitle={c.hideCardTitles}
-                />
+                {PROFILE_UNSUPPORTED_PARTS && (
+                  <>
+                    <ProfileAudioCard audioUrl={summary.audioUrl} />
+                    <MinecraftCard
+                      name={summary.minecraftName}
+                      background={summary.minecraftBg}
+                      hideTitle={c.hideCardTitles}
+                    />
+                  </>
+                )}
                 <WatchNowCard watching={summary.watching} />
-                {summary.isOwner && settings.showSimklCard ? (
+                {!PROFILE_UNSUPPORTED_PARTS ? null : summary.isOwner && settings.showSimklCard ? (
                   <SimklCard isOwner hideTitle={c.hideCardTitles} published={summary.simkl} />
                 ) : !summary.isOwner && summary.simkl ? (
                   <SimklCard
@@ -517,7 +523,8 @@ export function ProfileView({
                     published={summary.simkl}
                   />
                 ) : null}
-                {summary.isOwner && settings.showLetterboxdCard ? (
+                {!PROFILE_UNSUPPORTED_PARTS ? null : summary.isOwner &&
+                  settings.showLetterboxdCard ? (
                   <LetterboxdCard
                     isOwner
                     hideTitle={c.hideCardTitles}
@@ -537,12 +544,16 @@ export function ProfileView({
                   total={summary.counts.friends}
                   visibilityPrivate={!summary.isOwner && !summary.friendsPublic}
                 />
-                <GroupsPanel isOwner={summary.isOwner} handle={handle} />
-                <SocialsPanel
-                  socials={summary.socials}
-                  isOwner={summary.isOwner}
-                  onSaved={patchSummary}
-                />
+                {PROFILE_UNSUPPORTED_PARTS && (
+                  <>
+                    <GroupsPanel isOwner={summary.isOwner} handle={handle} />
+                    <SocialsPanel
+                      socials={summary.socials}
+                      isOwner={summary.isOwner}
+                      onSaved={patchSummary}
+                    />
+                  </>
+                )}
               </aside>
             </div>
           )}
