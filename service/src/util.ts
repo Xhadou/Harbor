@@ -4,6 +4,8 @@ export interface Env {
   TOKEN_KEY: string;
   /** Harbor's TheTVDB project key (`wrangler secret put TVDB_KEY`). */
   TVDB_KEY: string;
+  /** Harbor's Simkl app id; public, and the same one the apps sign in with. */
+  SIMKL_CLIENT_ID: string;
   /** Optional: where bug reports are also posted as GitHub issues is left to the owner. */
 }
 
