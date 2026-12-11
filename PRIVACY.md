@@ -98,9 +98,10 @@ people in the swarm can see your internet address. The TV app does not use torre
 address.
 
 **Reports and announcements.** If you send a bug report, our service keeps what you wrote and the
-app's diagnostic details (app version, system, recent errors); attachments are not kept. If you
+app's diagnostic details (app version, system, recent errors); attachments are not kept. They are
+deleted automatically 90 days after they are sent. If you
 submit the rating prompt, the app sends its version, build and your rating, with no account or
-device identifier. The app also asks our service at launch for announcements, which sees your
+device identifier. Those answers are deleted after 90 days too. The app also asks our service at launch for announcements, which sees your
 internet address.
 
 Each service above has its own privacy policy for what it does with data it receives.

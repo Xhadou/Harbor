@@ -1,36 +1,36 @@
 import { adminOnly } from "./moderation";
-import { type Env, json, readJson } from "./util";
+import { type Env, json } from "./util";
 
 /**
- * How long profile reports are kept, counted from when they were sent: a report that was dealt
- * with or dismissed goes after 30 days, one nobody has looked at after 90. PRIVACY.md says this.
+ * How long things are kept, counted from when they were sent; PRIVACY.md says the same.
+ * Profile reports: dealt with or dismissed after 30 days, unlooked-at after 90.
+ * Bug reports and the rating prompt's answers: 90 days.
  */
 export const CLOSED_DAYS = 30;
 export const OPEN_DAYS = 90;
+export const OTHER_DAYS = 90;
 
 const DAY = 24 * 60 * 60 * 1000;
 
-export async function cleanup(env: Env, closedDays = CLOSED_DAYS, openDays = OPEN_DAYS): Promise<{ reports: number; attempts: number }> {
+export async function cleanup(env: Env): Promise<{ reports: number; others: number; attempts: number }> {
   const now = Date.now();
-  const closed = new Date(now - closedDays * DAY).toISOString();
-  const open = new Date(now - openDays * DAY).toISOString();
+  const iso = (days: number) => new Date(now - days * DAY).toISOString();
   const reports = await env.DB.prepare(
     `DELETE FROM reports WHERE kind = 'profile' AND (
        (json_extract(body, '$.status') != 'open' AND at <= ?) OR at <= ?)`,
   )
-    .bind(closed, open)
+    .bind(iso(CLOSED_DAYS), iso(OPEN_DAYS))
     .run();
+  const others = await env.DB.prepare("DELETE FROM reports WHERE kind IN ('bug', 'feedback') AND at <= ?").bind(iso(OTHER_DAYS)).run();
   // Counters for rate limits that ran out long ago (the Simkl daily counters are kept).
   const attempts = await env.DB.prepare("DELETE FROM attempts WHERE until < ? AND key NOT LIKE 'simkl:%'")
     .bind(now - DAY)
     .run();
-  return { reports: reports.meta.changes ?? 0, attempts: attempts.meta.changes ?? 0 };
+  return { reports: reports.meta.changes ?? 0, others: others.meta.changes ?? 0, attempts: attempts.meta.changes ?? 0 };
 }
 
-/** The same job on demand, with shorter limits if given (the test uses this). */
+/** The same job on demand. */
 export async function runCleanup(request: Request, env: Env): Promise<Response> {
   await adminOnly(request, env);
-  const body = await readJson(request, 1024).catch(() => ({}) as Record<string, unknown>);
-  const days = (v: unknown, fallback: number) => (typeof v === "number" && v >= 0 && v <= 3650 ? v : fallback);
-  return json(await cleanup(env, days(body.closedDays, CLOSED_DAYS), days(body.openDays, OPEN_DAYS)));
+  return json(await cleanup(env));
 }
