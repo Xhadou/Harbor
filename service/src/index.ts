@@ -2,6 +2,7 @@ import { accountOf, changePassword, login, logout, me, recover, refresh, registe
 import { content } from "./content";
 import { bugReport, feedback } from "./reports";
 import { push, state } from "./sync";
+import { artwork, images, passthrough } from "./tvdb";
 import { CORS, type Env, HttpError, json } from "./util";
 
 /**
@@ -19,6 +20,9 @@ export default {
       if (path === "/health") return json({ ok: true });
       const file = request.method === "GET" ? content(path) : null;
       if (file) return file;
+      if (request.method === "GET" && path.startsWith("/api/tvdb/v4/")) return await passthrough(request, env, path.slice("/api/tvdb/v4/".length));
+      if (request.method === "GET" && path === "/api/tvdb/images") return await images(request, env);
+      if (request.method === "GET" && path === "/api/tvdb/artwork") return await artwork(request, env);
       if (post && path === "/v1/reports") return await bugReport(request, env);
       if (post && path === "/v1/feedback") return await feedback(request, env);
       if (post && (path === "/identity/api/register" || path === "/auth/register")) return await register(request, env);
