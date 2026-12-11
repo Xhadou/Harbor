@@ -186,6 +186,10 @@ if (process.env.ADMIN_KEY) {
   ok("the old name no longer signs in", s === 401, d);
   [s, d] = await call("/themes/api/identity/api/login", { username: renamed, password: "third-pass-12" });
   ok("the new name signs in", s === 200, d);
+  [s, d] = await call("/themes/api/admin/cleanup", { closedDays: 0, openDays: 90 }, admin);
+  ok("cleanup removes closed reports and keeps new open ones", s === 200 && d.reports >= 1, d);
+  [s, d] = await call("/themes/api/admin/reports?status=done", null, admin);
+  ok("the closed report is gone", s === 200 && !d.reports.some((r) => r.handle === name.toLowerCase()), d);
   [s, d] = await call("/themes/api/admin/blocked", { add: ["zzzquux"] }, admin, "PUT");
   ok("a word is added without a deploy", s === 200, d);
   [s, d] = await call("/themes/api/identity/api/register", { username: "my_zzzquux_1", password: "longenough1" });
