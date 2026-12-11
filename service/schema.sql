@@ -46,3 +46,10 @@ CREATE TABLE IF NOT EXISTS reports (
   at TEXT NOT NULL,
   body TEXT NOT NULL
 );
+
+-- Simkl community scores looked up for the apps' cards, kept so each title is asked about once.
+CREATE TABLE IF NOT EXISTS simkl_ratings (
+  spec TEXT PRIMARY KEY,
+  rating REAL,
+  at INTEGER NOT NULL
+);
