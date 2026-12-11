@@ -5,7 +5,7 @@ import test from "node:test";
 // @ts-expect-error Node test types are intentionally outside the browser-only tsconfig.
 import { spawn, execFileSync } from "node:child_process";
 // @ts-expect-error Node test types are intentionally outside the browser-only tsconfig.
-import { mkdtempSync, unlinkSync, rmdirSync, readFileSync, readdirSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 // @ts-expect-error Node test types are intentionally outside the browser-only tsconfig.
 import { tmpdir } from "node:os";
 // @ts-expect-error Node test types are intentionally outside the browser-only tsconfig.
@@ -46,7 +46,12 @@ test(
   async () => {
     const fixtureDir = mkdtempSync(join(tmpdir(), "harbor-subtitle-native-"));
     const fixture = join(fixtureDir, "fixture.mp4");
-    const pipe = `\\\\.\\pipe\\harbor-subtitle-test-${crypto.randomUUID()}`;
+    // Elsewhere a pipe name is only a relative path, which would leave a socket in the
+    // working directory, so the socket lives in the fixture folder that is removed below.
+    const pipe =
+      process.platform === "win32"
+        ? `\\\\.\\pipe\\harbor-subtitle-test-${crypto.randomUUID()}`
+        : join(fixtureDir, "mpv.sock");
     const child = spawn(
       binary,
       [
@@ -282,8 +287,7 @@ test(
         child.kill();
         await exited;
       }
-      unlinkSync(fixture);
-      rmdirSync(fixtureDir);
+      rmSync(fixtureDir, { recursive: true, force: true });
     }
   },
 );
