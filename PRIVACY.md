@@ -38,17 +38,22 @@ sends what is needed to keep it up to date: the title, the episode and how far y
 - Others you set up in Settings, such as Nuvio or Last.fm.
 
 **Harbor account and sync (optional).** Signing in to a Harbor account lets your profiles follow
-you between a Mac and a TV. Two services take part:
+you between a Mac and a TV. The account service is run by us on Cloudflare. It keeps:
 
-- The **Harbor community service** at harborcommunity.site, run by the original Harbor project and
-  not by us, holds the account and the profile list. The profile list is readable by that service:
-  each profile's name, chosen picture, whether it is a kids profile, and a kids profile's age
-  setting and daily limit.
-- **Our own sync service**, hosted on Cloudflare, stores the rest of your profile as sealed
-  documents: settings, sign-ins, library, watch history and a parent PIN hash. They are encrypted
-  with a key held only by your devices, so we cannot read them. The service sees your account's
-  identifier, the size and timing of updates, and the addresses of requests. Cloudflare processes
-  these requests on our behalf.
+- Your username, and your password as a salted one-way hash. We never see the password. Also a
+  one-way hash of your recovery code, and a record of each device that is signed in.
+- Your synced profiles: each profile's name, chosen picture, whether it is a kids profile, and a
+  kids profile's age setting and daily limit, which we can read; and your settings and layouts,
+  which we can also read. Your sign-ins to other services, library, watch history and parent PIN
+  hash are sealed on your device with a key that stays on your devices, so we cannot read them.
+- Technical details any service sees: your internet address and the size and timing of requests.
+  Failed sign-in attempts are counted for a short time to slow down guessing.
+
+**Watch Together (optional).** Harbor's public relay, also run by us on Cloudflare, passes play,
+pause, seek, chat and presence between the people in a room, which is a six-character code. It
+does not store what passes through it and it does not carry video: each person streams their own
+copy. The people in a room see the names and pictures you chose for it. You can use your own relay
+instead.
 
 **Catalogues, artwork and ratings.** To show titles, Harbor asks services such as Cinemeta, TMDB,
 OMDb, MDBList, TVDB and Kitsu about the titles you browse. If you enter your own key for one of
@@ -64,9 +69,11 @@ people in the swarm can see your internet address. The TV app does not use torre
 **Updates.** The apps ask GitHub whether a newer release exists, so GitHub sees your internet
 address.
 
-**Feedback and themes.** If you submit the rating prompt, the app sends its version, build and
-your rating, with no account or device identifier. Browsing the theme store or reading
-announcements asks the Harbor community service for files, and it sees your internet address.
+**Reports and announcements.** If you send a bug report, our service keeps what you wrote and the
+app's diagnostic details (app version, system, recent errors); attachments are not kept. If you
+submit the rating prompt, the app sends its version, build and your rating, with no account or
+device identifier. The app also asks our service at launch for announcements, which sees your
+internet address.
 
 Each service above has its own privacy policy for what it does with data it receives.
 
@@ -82,11 +89,10 @@ services you connect are meant for adults.
 - Disconnect any service in Settings. Signing out of Harbor sets synced profiles aside on the
   device; they come back if you sign in again.
 - Switch off optional features you do not want, such as torrents or sync.
-- To have the sealed documents on our sync service deleted, open an issue at
+- To have your Harbor account and everything stored for it deleted, open an issue at
   <https://github.com/Xhadou/Harbor/issues> and give your account's name. Do not post passwords,
   tokens or other private details; ask there for a private way to send what is needed. For
-  your Harbor account and profile list, ask the Harbor community service. For Stremio, Trakt,
-  Simkl, MyAnimeList or AniList data, use those services.
+  Stremio, Trakt, Simkl, MyAnimeList or AniList data, use those services.
 
 ## Changes
 
