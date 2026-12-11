@@ -123,7 +123,7 @@ export function MangaHero({
               </span>
               <h1
                 className="text-[48px] font-medium leading-[1.02] tracking-tight text-ink drop-shadow-[0_2px_22px_rgba(0,0,0,0.55)]"
-                style={{ fontFamily: '"QR Ames Beta", var(--font-display), serif' }}
+                style={{ fontFamily: "var(--font-display), serif" }}
               >
                 {current.title}
               </h1>

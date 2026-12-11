@@ -465,7 +465,7 @@ export function MangaDetail({
               <div className="flex flex-col gap-1.5">
                 <h1
                   className="text-[40px] font-medium leading-[1.05] tracking-tight text-ink drop-shadow-[0_2px_18px_rgba(0,0,0,0.5)]"
-                  style={{ fontFamily: '"QR Ames Beta", var(--font-display), serif' }}
+                  style={{ fontFamily: "var(--font-display), serif" }}
                 >
                   {detail?.title ?? t("Untitled")}
                 </h1>
