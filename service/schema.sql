@@ -59,3 +59,57 @@ CREATE TABLE IF NOT EXISTS imdb_shards (
   key TEXT PRIMARY KEY,
   body TEXT NOT NULL
 );
+
+-- Public profile pages, presence and friends. A person's page is their username.
+CREATE TABLE IF NOT EXISTS profiles (
+  account TEXT PRIMARY KEY,
+  alias TEXT,
+  slogan TEXT,
+  description TEXT,
+  location TEXT,
+  pronouns TEXT,
+  presence TEXT NOT NULL DEFAULT 'online',
+  seen INTEGER NOT NULL DEFAULT 0,
+  watching TEXT,
+  watching_at INTEGER NOT NULL DEFAULT 0,
+  stats TEXT,
+  prefs TEXT,
+  avatar TEXT,
+  avatar_at INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS activity (
+  account TEXT NOT NULL,
+  key TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  meta_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  poster TEXT,
+  subtitle TEXT,
+  rating REAL,
+  at INTEGER NOT NULL,
+  PRIMARY KEY (account, key)
+);
+
+-- One row per pair: a asked b; status is 'pending' until b accepts, then 'friends'.
+CREATE TABLE IF NOT EXISTS friends (
+  id TEXT PRIMARY KEY,
+  a TEXT NOT NULL,
+  b TEXT NOT NULL,
+  status TEXT NOT NULL,
+  at INTEGER NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS friends_pair ON friends (a, b);
+CREATE INDEX IF NOT EXISTS friends_b ON friends (b, status);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id TEXT PRIMARY KEY,
+  account TEXT NOT NULL,
+  type TEXT NOT NULL,
+  actor TEXT,
+  entity_id TEXT,
+  title TEXT NOT NULL,
+  at INTEGER NOT NULL,
+  read INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS notifications_account ON notifications (account, at DESC);
