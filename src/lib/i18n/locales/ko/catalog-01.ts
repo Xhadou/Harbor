@@ -667,8 +667,8 @@ const catalog01: Record<string, string> = {
   "Any source": "모든 소스",
   "Any streamer": "모든 스트리밍 서비스",
   "Anyone can find and join from search": "누구나 검색으로 찾아 가입할 수 있음",
-  "Anyone who opens this link gets the relay URL and room code set automatically. Works in the browser too: no install required for the joiner.":
-    "이 링크를 열면 릴레이 URL과 방 코드가 자동으로 설정됩니다. 브라우저에서도 작동하므로 참여자는 설치할 필요가 없습니다.",
+  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
+    "이 링크를 Harbor에서 열면 릴레이 URL과 방 코드가 자동으로 설정됩니다.",
   "Anyone with the link can open this collection once your Harbor server is live.":
     "Harbor 서버가 가동되면 링크가 있는 누구나 이 컬렉션을 열 수 있습니다.",
   "Anything matching your Custom calendar: tracked people, genres, providers, countries.":

@@ -40,7 +40,7 @@ const settingsFill: Record<string, string> = {
   "Check the shared database first. When this exact subtitle has already been synced by someone else, yours snaps into place with no analysis.":
     "Kiểm tra cơ sở dữ liệu dùng chung trước. Nếu phụ đề chính xác này đã được người khác đồng bộ, phụ đề của bạn sẽ khớp ngay mà không cần phân tích.",
   "Community sync server": "Máy chủ đồng bộ cộng đồng",
-  "https://sync.harborcommunity.site": "https://sync.harborcommunity.site",
+  "https://sync.example.com": "https://sync.example.com",
   "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
     "Để trống để dùng máy chủ cộng đồng của Harbor. Nhập URL nếu muốn dùng máy chủ riêng. Chế độ riêng tư bên dưới sẽ chặn mọi kết nối trong cả hai trường hợp.",
   "Private mode": "Chế độ riêng tư",
@@ -78,66 +78,42 @@ const settingsFill: Record<string, string> = {
     "Phát khi ứng dụng mở ra sau màn hình chọn hồ sơ và khi bạn chuyển hồ sơ.",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "Các hồ sơ dùng chung tài khoản Stremio này sẽ có danh sách xem, dấu đã xem và mục Xem tiếp riêng. Mọi thứ đã có trong tài khoản vẫn thuộc về hồ sơ chính. Ứng dụng Stremio vẫn hiển thị toàn bộ thư viện.",
-  "Bring your sign-ins to your other devices":
-    "Mang thông tin đăng nhập sang các thiết bị khác",
-  "Active sessions":
-    "Phiên đang hoạt động",
-  "online":
-    "trực tuyến",
-  "Device name":
-    "Tên thiết bị",
-  "Sign out all newer sessions":
-    "Đăng xuất mọi phiên mới hơn",
+  "Bring your sign-ins to your other devices": "Mang thông tin đăng nhập sang các thiết bị khác",
+  "Active sessions": "Phiên đang hoạt động",
+  online: "trực tuyến",
+  "Device name": "Tên thiết bị",
+  "Sign out all newer sessions": "Đăng xuất mọi phiên mới hơn",
   "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
     "Đăng xuất mọi thiết bị đăng nhập sau thiết bị này. Chỉ thiết bị có mặt trước mới đăng xuất được thiết bị khác.",
-  "No other devices are signed in.":
-    "Không có thiết bị nào khác đang đăng nhập.",
-  "Signed in before this device":
-    "Đã đăng nhập trước thiết bị này",
-  "Automatically sign out old sessions":
-    "Tự động đăng xuất phiên cũ",
-  "If inactive for":
-    "Nếu không hoạt động trong",
-  "1 month":
-    "1 tháng",
-  "Your recovery key":
-    "Khóa khôi phục của bạn",
+  "No other devices are signed in.": "Không có thiết bị nào khác đang đăng nhập.",
+  "Signed in before this device": "Đã đăng nhập trước thiết bị này",
+  "Automatically sign out old sessions": "Tự động đăng xuất phiên cũ",
+  "If inactive for": "Nếu không hoạt động trong",
+  "1 month": "1 tháng",
+  "Your recovery key": "Khóa khôi phục của bạn",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
     "Lưu nó vào trình quản lý mật khẩu hoặc ghi lại. Harbor không thể hiển thị lại, và đây là cách quay lại nếu không có thiết bị nào của bạn bên cạnh.",
-  "I've saved it":
-    "Tôi đã lưu",
-  "Approve from another device":
-    "Phê duyệt từ thiết bị khác",
+  "I've saved it": "Tôi đã lưu",
+  "Approve from another device": "Phê duyệt từ thiết bị khác",
   "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
     "Trên thiết bị có thông tin đăng nhập của bạn, mở Cài đặt › Tài khoản Harbor › Thêm thiết bị và nhập mã này:",
-  "Waiting for your other device…":
-    "Đang chờ thiết bị kia của bạn…",
-  "That recovery key didn't work.":
-    "Khóa khôi phục đó không dùng được.",
+  "Waiting for your other device…": "Đang chờ thiết bị kia của bạn…",
+  "That recovery key didn't work.": "Khóa khôi phục đó không dùng được.",
   "No device is asking with that code yet. Check it and try again.":
     "Chưa có thiết bị nào yêu cầu bằng mã đó. Hãy kiểm tra và thử lại.",
-  "Use recovery key":
-    "Dùng khóa khôi phục",
-  "Add a device":
-    "Thêm thiết bị",
-  "Type the code the new device shows.":
-    "Nhập mã mà thiết bị mới đang hiển thị.",
-  "Code":
-    "Mã",
-  "Sent. The other device finishes on its own.":
-    "Đã gửi. Thiết bị kia sẽ tự hoàn tất.",
+  "Use recovery key": "Dùng khóa khôi phục",
+  "Add a device": "Thêm thiết bị",
+  "Type the code the new device shows.": "Nhập mã mà thiết bị mới đang hiển thị.",
+  Code: "Mã",
+  "Sent. The other device finishes on its own.": "Đã gửi. Thiết bị kia sẽ tự hoàn tất.",
   "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
     "Harbor khóa thông tin đăng nhập Stremio và các khóa của bạn bằng một khóa chỉ các thiết bị của bạn có, nên máy chủ của Harbor không đọc được.",
-  "This device needs your key":
-    "Thiết bị này cần khóa của bạn",
+  "This device needs your key": "Thiết bị này cần khóa của bạn",
   "Approve it from a device that already has your sign-ins, or use your recovery key.":
     "Phê duyệt từ một thiết bị đã có thông tin đăng nhập của bạn, hoặc dùng khóa khôi phục.",
-  "New recovery key":
-    "Khóa khôi phục mới",
-  "Copy":
-    "Sao chép",
-  "Done":
-    "Xong",
+  "New recovery key": "Khóa khôi phục mới",
+  Copy: "Sao chép",
+  Done: "Xong",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     "Chỉ hiển thị Tiếp tục xem cho hồ sơ đang hoạt động. Mỗi hồ sơ chỉ thấy tiến độ riêng, nên nội dung bạn xem sẽ được ẩn khỏi các hồ sơ khác dùng chung tài khoản Stremio này.",
   "Show pages": "Trang phim",

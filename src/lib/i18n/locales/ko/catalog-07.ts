@@ -9,8 +9,8 @@ const catalog07: Record<string, string> = {
   "One Piece, Naruto and more worlds": "원피스, 나루토 등 다양한 세계",
   "One choice that sets how hard your computer works to make video look its best. Pick the one that matches your machine. Takes effect on the next thing you play.":
     "컴퓨터가 최상의 화질을 구현하는 데 사용할 성능 수준을 한 번에 설정합니다. 사용 중인 기기에 맞는 옵션을 선택하세요. 다음 재생부터 적용됩니다.",
-  "One free account for your handle, themes, and sync.":
-    "핸들, 테마 및 동기화를 위한 무료 계정 하나.",
+  "Keep your settings and profiles in sync across your devices.":
+    "모든 기기에서 설정과 프로필을 동기화하세요.",
   "One last thing on Cloudflare's side": "Cloudflare에서 마지막으로 할 일",
   "One line for the picker (optional)": "선택 도구에 표시할 한 줄 설명(선택 사항)",
   "One line shown under the name.": "이름 아래에 표시되는 한 줄입니다.",

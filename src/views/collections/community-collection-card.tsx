@@ -1,13 +1,11 @@
 import { SoftDiv } from "@/components/soft-swap";
-import { Pencil, Trash2, PanelTopOpen, Share2, UserRound } from "lucide-react";
+import { Pencil, Trash2, PanelTopOpen } from "lucide-react";
 import { UiIcon } from "@/components/ui-icon";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
 import { posterPlate } from "@/components/poster";
 import { getCollection, type Collection } from "@/lib/collections";
-import { CommunityShareButton } from "./community-share-button";
-import { CommunityShareModal } from "./community-share-modal";
 import { AddToPageMenu } from "./add-to-page-menu";
 import { useContextTarget } from "@/lib/context-menu";
 import {
@@ -15,10 +13,6 @@ import {
   isMembershipProfileCurrent,
   type MembershipProfile,
 } from "@/lib/membership-operations";
-import { authToken } from "@/lib/theme-auth";
-import { CollectionMirrorUnavailableError } from "@/lib/collection-publication";
-import { collectionAuthorHandle } from "@/lib/collection-author";
-import { canOpenProfile, requestOpenProfile } from "@/lib/social/open-profile";
 
 function coverFor(collection: Collection): string | undefined {
   return collection.coverImage || collection.items.find((it) => it.poster)?.poster;
@@ -42,42 +36,34 @@ export function CommunityCollectionCard({
 }) {
   const t = useT();
   const [confirming, setConfirming] = useState(false);
-  const [deleteContext, setDeleteContext] = useState<{
-    profile: MembershipProfile;
-    token: string | null;
-  } | null>(null);
+  const [deleteProfile, setDeleteProfile] = useState<MembershipProfile | null>(null);
   const [deleteError, setDeleteError] = useState("");
   const [deleting, setDeleting] = useState(false);
-  const [localOnlyAvailable, setLocalOnlyAvailable] = useState(false);
   const beginDelete = () => {
-    const profile = captureMembershipProfile();
-    setDeleteContext(profile ? { profile, token: authToken() } : null);
+    setDeleteProfile(captureMembershipProfile());
     setDeleteError("");
-    setLocalOnlyAvailable(!authToken() && !collection.sourceHandle && !collection.sourceId);
     setConfirming(true);
   };
-  const confirmDelete = async (localOnly = false) => {
-    if (!deleteContext || deleting) return;
+  // Collections live on this device (and in profile sync); there is no published copy to check.
+  const confirmDelete = async () => {
+    if (!deleteProfile || deleting) return;
     setDeleting(true);
     setDeleteError("");
     try {
-      await onDelete(collection.id, deleteContext.profile, deleteContext.token, localOnly);
+      await onDelete(collection.id, deleteProfile, null, true);
       setConfirming(false);
     } catch (error) {
-      if (error instanceof CollectionMirrorUnavailableError) setLocalOnlyAvailable(true);
       setDeleteError(error instanceof Error ? t(error.message) : t("Could not delete collection."));
     } finally {
       setDeleting(false);
     }
   };
-  const [sharing, setSharing] = useState(false);
   const [pageMenu, setPageMenu] = useState(false);
   const coverRef = useRef<HTMLButtonElement>(null);
   const cover = coverFor(collection);
   const count = collection.items.length;
   const contextRef = useContextTarget<HTMLButtonElement>(() => {
     const profile = captureMembershipProfile();
-    const authorHandle = collectionAuthorHandle(collection);
     return {
       kind: "actions",
       id: `collection:${collection.id}`,
@@ -92,18 +78,6 @@ export function CommunityCollectionCard({
           restoreFocus: false,
           group: "collection",
         },
-        ...(authorHandle && canOpenProfile(authorHandle)
-          ? [
-              {
-                id: `collection:author:${collection.id}`,
-                icon: <UserRound size={16} />,
-                label: t("Open author profile"),
-                run: () => requestOpenProfile(authorHandle),
-                restoreFocus: false,
-                group: "collection",
-              },
-            ]
-          : []),
         {
           id: `collection:edit:${collection.id}`,
           icon: <Pencil size={16} />,
@@ -117,14 +91,6 @@ export function CommunityCollectionCard({
           icon: <PanelTopOpen size={16} />,
           label: t("Add to page"),
           run: () => setPageMenu(true),
-          restoreFocus: false,
-          group: "collection",
-        },
-        {
-          id: `collection:share:${collection.id}`,
-          icon: <Share2 size={16} />,
-          label: t("Share"),
-          run: () => setSharing(true),
           restoreFocus: false,
           group: "collection",
         },
@@ -188,7 +154,6 @@ export function CommunityCollectionCard({
         >
           <Pencil size={14} strokeWidth={2} />
         </button>
-        <CommunityShareButton collectionId={collection.id} variant="icon" />
         <button
           type="button"
           onClick={(e) => {
@@ -209,9 +174,6 @@ export function CommunityCollectionCard({
         open={pageMenu}
         onClose={() => setPageMenu(false)}
       />
-      {sharing && (
-        <CommunityShareModal collectionId={collection.id} onClose={() => setSharing(false)} />
-      )}
       {confirming &&
         createPortal(
           <SoftDiv
@@ -234,17 +196,6 @@ export function CommunityCollectionCard({
               onClick={(event) => event.stopPropagation()}
             >
               <p className="text-[13.5px] font-medium text-ink">{t("Delete this collection?")}</p>
-              <p className="text-xs text-ink-muted">
-                {collection.sourceHandle || collection.sourceId
-                  ? t("Only your saved copy is deleted. The original remains available.")
-                  : localOnlyAvailable
-                    ? t(
-                        "Local-only deletion removes this collection from this device. Any copy in your Harbor account remains unchanged; its current status has not been verified.",
-                      )
-                    : t(
-                        "Harbor will check your account and remove this collection there if it exists, then remove the local collection. Other account collections are preserved.",
-                      )}
-              </p>
               {deleteError && (
                 <p role="alert" className="text-xs text-danger">
                   {deleteError}
@@ -260,27 +211,13 @@ export function CommunityCollectionCard({
                 >
                   {t("Cancel")}
                 </button>
-                {localOnlyAvailable && deleteContext?.token && (
-                  <button
-                    type="button"
-                    disabled={deleting}
-                    onClick={() => void confirmDelete()}
-                    className="h-9 rounded-full border border-edge px-4 text-[13px] font-semibold text-ink-muted"
-                  >
-                    {t("Retry account check")}
-                  </button>
-                )}
                 <button
                   type="button"
-                  onClick={() => void confirmDelete(localOnlyAvailable)}
-                  disabled={deleting || !deleteContext}
+                  onClick={() => void confirmDelete()}
+                  disabled={deleting || !deleteProfile}
                   className="h-9 rounded-full bg-danger px-4 text-[13px] font-semibold text-white transition-transform hover:scale-[1.03]"
                 >
-                  {deleting
-                    ? t("Deleting…")
-                    : localOnlyAvailable
-                      ? t("Delete local copy only")
-                      : t("Delete")}
+                  {deleting ? t("Deleting…") : t("Delete")}
                 </button>
               </div>
             </div>

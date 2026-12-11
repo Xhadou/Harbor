@@ -157,8 +157,8 @@ const settingsRefinements: Record<string, string> = {
     "اختر تخطيط الصفحة الرئيسية والمعاينات ولغة العناوين.",
   "Cinemeta supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.":
     "يوفّر Cinemeta العناوين والأوصاف. أوقفه عندما توفّرها إضافة بيانات وصفية مثبّتة بدلًا منه.",
-  "Claim your @handle, share your themes, and make a profile of your own.":
-    "احجز معرّفك @handle وشارك سماتك وأنشئ ملفك الشخصي.",
+  "Keep your settings and profiles in sync across your devices.":
+    "حافظ على مزامنة إعداداتك وملفاتك الشخصية عبر أجهزتك.",
   "Clear code": "مسح الشفرة",
   "Clear this code?": "هل تريد مسح هذه الشفرة؟",
   "Clear {name}": "مسح {name}",

@@ -161,7 +161,7 @@ const library: Record<string, string> = {
   "Auto-sync subtitles": "自动同步字幕",
   "Community sync": "社区同步",
   "Community sync server": "社区同步服务器",
-  "https://sync.harborcommunity.site": "https://sync.harborcommunity.site",
+  "https://sync.example.com": "https://sync.example.com",
   'Posters, logos, and title art load in the first available language from this list, falling back down the order. "Original" uses the title\'s own language. Put your main language first. Needs a TMDB key.':
     "海报、徽标和标题图将按此列表中的语言顺序，使用首个可用语言加载，并依次回退。“原始语言”会使用作品标题本身的语言。请将你的主要语言放在首位。需要 TMDB 密钥。",
   "When you reopen a show you were already browsing, jump straight back to your spot (usually the episode list) instead of starting at the top. The jump happens before the page shows, so there is no flash.":
@@ -788,8 +788,8 @@ const library: Record<string, string> = {
   "Make your first collection": "创建你的第一个合集",
   "Name this collection": "为此合集命名",
   "New collection": "新建合集",
-  "One free account for your handle, themes, and sync.":
-    "一个免费账号，涵盖你的用户名、主题和同步功能。",
+  "Keep your settings and profiles in sync across your devices.":
+    "让你的设置和个人资料在所有设备间保持同步。",
   "Saved from @{handle}. You can share their link, but only they can list it in the community.":
     "已从 @{handle} 保存。你可以分享对方的链接，但只有对方能将其列入社区。",
   "Saved to your collections": "已保存到你的合集",

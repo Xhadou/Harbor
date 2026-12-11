@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore, type MouseEvent } from "react";
-import { ArrowLeft, Lock, RefreshCw, Share2, UserRound } from "lucide-react";
+import { ArrowLeft, Lock, RefreshCw, Share2 } from "lucide-react";
 import { UiIcon } from "@/components/ui-icon";
 import { ParentalPinModal } from "@/components/parental-pin-modal";
 import { copyText } from "@/components/player/copy-link-button";
@@ -15,10 +15,6 @@ import { useT } from "@/lib/i18n";
 import { useParental } from "@/lib/parental";
 import { useActiveKid, useProfiles } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
-import { openMyProfile } from "@/lib/social/open-my-profile";
-import { canOpenProfile } from "@/lib/social/open-profile";
-import { currentAuthor, subscribeAuthor } from "@/lib/theme-auth";
-import { captureSocialActor, assertSocialActor } from "@/lib/social/action-actor";
 import { activeLayout, getThemeById, type ChromeNavId } from "@/lib/theme";
 import { usePreviewNavCustomization, useThemePreview } from "@/lib/theme-preview";
 import { useView, type PlayerSrc, type View } from "@/lib/view";
@@ -128,7 +124,6 @@ export function usePageContextTarget({ includePlayer = false } = {}): ContextMen
   );
   const sectionBack = useSyncExternalStore(subscribeBackHandlers, hasBackHandlers, () => false);
   const { activeProfile } = useProfiles();
-  const author = useSyncExternalStore(subscribeAuthor, currentAuthor, () => null);
   const preview = useThemePreview();
   const t = useT();
   const { settings, customization, policy, kid, locked } = navigation;
@@ -203,42 +198,6 @@ export function usePageContextTarget({ includePlayer = false } = {}): ContextMen
         },
       };
     });
-    const isNuvioActive = settings?.accountProvider === "nuvio";
-    const isPrimary = activeProfile ? activeProfile.isPrimary !== false : true;
-    const canOpen = isNuvioActive
-      ? typeof localStorage !== "undefined" &&
-        Boolean(localStorage.getItem("harbor.nuvio.state.v1")?.includes('"access_token"'))
-      : !!author;
-    if (
-      isPrimary &&
-      !kid &&
-      !locked &&
-      (isNuvioActive || !author?.handle || canOpenProfile(author.handle))
-    ) {
-      const actor = captureSocialActor();
-      rows.push({
-        id: "page:my-profile",
-        label: t("Open my profile"),
-        icon: <UserRound size={14} />,
-        disabled: !canOpen,
-        reason: !canOpen
-          ? isNuvioActive
-            ? t("Sign in to Nuvio to open your profile.")
-            : t("Sign in to Harbor to open your profile.")
-          : undefined,
-        group: "pages",
-        restoreFocus: false,
-        run: async () => {
-          assertSocialActor(actor);
-          if (!(await openMyProfile()))
-            throw new Error(
-              isNuvioActive
-                ? t("Sign in to Nuvio to open your profile.")
-                : t("Sign in to Harbor to open your profile."),
-            );
-        },
-      });
-    }
     if (destinations.length)
       rows.push({
         id: "page:go-to",
@@ -277,7 +236,6 @@ export function usePageContextTarget({ includePlayer = false } = {}): ContextMen
       available,
       customChrome,
       activeProfile?.id,
-      author,
       t,
     ],
   );

@@ -151,8 +151,8 @@ const settingsRefinements: Record<string, string> = {
   "Choose your home layout, previews, and language for titles.": "选择主页布局、预览和标题语言。",
   "Cinemeta supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.":
     "Cinemeta 提供标题和简介。如果已安装的元数据插件提供这些内容，可将其关闭。",
-  "Claim your @handle, share your themes, and make a profile of your own.":
-    "认领你的 @用户名、分享主题，打造自己的个人资料。",
+  "Keep your settings and profiles in sync across your devices.":
+    "让你的设置和个人资料在所有设备间保持同步。",
   "Clear code": "清除代码",
   "Clear this code?": "清除此代码？",
   "Clear {name}": "清除{name}",

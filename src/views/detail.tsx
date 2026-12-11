@@ -223,13 +223,11 @@ import { useAnimeAnilistDetails } from "./detail/use-anime-anilist-details";
 import { useAnimeCharacters } from "./detail/use-anime-characters";
 import { TraktComments } from "./detail/trakt-comments";
 import { LetterboxdPanel } from "./detail/letterboxd-panel";
-import { RateButton } from "@/components/ratings/rate-button";
 import {
   chainedPrimaryRating,
   detailImdbRating,
   fetchDetailImdbRating,
 } from "@/lib/detail-imdb-rating";
-import { ratingTarget } from "@/lib/ratings/types";
 import { LetterboxdReviews } from "./detail/letterboxd-reviews";
 import { AnilistComments } from "./detail/anilist-comments";
 import { stremioIdToTraktTarget } from "@/lib/trakt/ids";
@@ -2909,14 +2907,6 @@ export function DetailView({
                       canDownload={meta.type === "movie"}
                       showSync
                       listItem={listSeed}
-                      rate={
-                        liveContext
-                          ? null
-                          : ratingTarget(
-                              { id: meta.id, name: title || meta.name, poster: poster },
-                              isAnime ? "anime" : isSeries ? "series" : "movie",
-                            )
-                      }
                       reminder={
                         meta.type === "series" || isAnime
                           ? { id: meta.id, type: "series", name: title || meta.name, poster }
@@ -3021,18 +3011,6 @@ export function DetailView({
                         <Ban size={17} strokeWidth={2.1} />
                         {t("Drop show")}
                       </button>
-                    )}
-                    {!liveContext && (
-                      <RateButton
-                        target={ratingTarget(
-                          {
-                            id: meta.id,
-                            name: title || meta.name,
-                            poster: poster,
-                          },
-                          isAnime ? "anime" : isSeries ? "series" : "movie",
-                        )}
-                      />
                     )}
                     {actionStage >= 1 ? (
                       <HeroActionOverflow

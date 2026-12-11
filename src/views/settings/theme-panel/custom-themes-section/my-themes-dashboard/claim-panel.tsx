@@ -89,7 +89,7 @@ export function ClaimPanel({
             label={t("Theme link or ID")}
             value={themeId}
             onChange={setThemeId}
-            placeholder="harborcommunity.site/themes/api/t/..."
+            placeholder="https://…/themes/api/t/..."
           />
           <TextField
             label={t("Owner token")}

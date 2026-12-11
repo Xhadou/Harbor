@@ -93,8 +93,8 @@ const coverage: Record<string, string> = {
   Creating: "作成中",
   Creator: "作者",
   Crew: "スタッフ",
-  "Curated, themed sets you can make beautiful and share by link. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
-    "美しく仕上げてリンクで共有できる、テーマ別の厳選コレクションです。Studio Ghibliの棚、傑作強盗映画、雨の週末向けマラソンなどを作れます。",
+  "Curated, themed sets you can make beautiful. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
+    "美しく仕上げられる、テーマ別の厳選コレクションです。Studio Ghibliの棚、傑作強盗映画、雨の週末向けマラソンなどを作れます。",
   Customize: "カスタマイズ",
   DVR: "DVR",
   "Delete this collection?": "このコレクションを削除しますか？",
@@ -143,8 +143,8 @@ const coverage: Record<string, string> = {
   General: "一般",
   Genre: "ジャンル",
   Get: "入手",
-  "Give it a cover, a background, and the titles you want to show off. Then share the link.":
-    "見せたい作品にカバーと背景を設定して、リンクを共有しましょう。",
+  "Give it a cover, a background, and the titles you want to show off.":
+    "見せたい作品にカバーと背景を設定しましょう。",
   Grand: "壮大",
   Grouped: "グループ化済み",
   Groups: "グループ",
@@ -210,8 +210,8 @@ const coverage: Record<string, string> = {
   Now: "現在",
   Offline: "オフライン",
   On: "オン",
-  "One free account for your handle, themes, and sync.":
-    "ハンドル名、テーマ、同期に使える無料アカウントは1つです。",
+  "Keep your settings and profiles in sync across your devices.":
+    "設定とプロフィールをすべてのデバイスで同期しましょう。",
   Ongoing: "連載中",
   Online: "オンライン",
   "Only me": "自分のみ",

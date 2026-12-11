@@ -1,5 +1,5 @@
-import { ArrowLeft, Pencil, Rows3, PanelTopOpen, Share2, UserRound } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Pencil, Rows3, PanelTopOpen } from "lucide-react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { posterPlate } from "@/components/poster";
 import { ResultPoster } from "@/components/search/result-poster";
@@ -14,20 +14,10 @@ import {
   type CollectionItemType,
 } from "@/lib/collections";
 import type { MetaType } from "@/lib/cinemeta";
-import { CommunityShareButton } from "./community-share-button";
 import { AddToPageMenu } from "./add-to-page-menu";
-import { Avatar } from "@/components/together-modal/avatar";
-import { useSelfAvatar } from "@/views/profile/use-self-avatar";
-import { fetchSummary } from "@/views/profile/profile-api";
-import type { ProfileSummary } from "@/views/profile/profile-types";
-import { currentAuthor } from "@/lib/theme-auth";
-import { UserHoverCard } from "@/views/profile/user-hover-card";
-import { canOpenProfile, requestOpenProfile } from "@/lib/social/open-profile";
-import { collectionAuthorHandle } from "@/lib/collection-author";
 import { MetaContextButton } from "@/components/context-menu/meta-context-button";
 import { useContextTarget } from "@/lib/context-menu";
 import { captureMembershipProfile, isMembershipProfileCurrent } from "@/lib/membership-operations";
-import { CommunityShareModal } from "./community-share-modal";
 
 const TYPE_DOT: Record<CollectionItemType, string> = {
   movie: "bg-sky-400",
@@ -52,46 +42,17 @@ export function CommunityCollectionPage({
   const collection = useCollection(id);
   const nativeBack = useNativeBack(onBack);
   const { openMeta, openManga } = useView();
-  const self = useSelfAvatar();
-  const savedCollection = !!(collection?.sourceHandle || collection?.sourceId);
-  const authorHandle = collection
-    ? (collectionAuthorHandle(collection) ?? (savedCollection ? null : self.handle))
-    : null;
-  const [authorProfile, setAuthorProfile] = useState<ProfileSummary | null>(null);
-  useEffect(() => {
-    if (!savedCollection || !authorHandle) return;
-    const controller = new AbortController();
-    void fetchSummary(authorHandle, controller.signal)
-      .then((profile) => {
-        if (!controller.signal.aborted) setAuthorProfile(profile);
-      })
-      .catch(() => {});
-    return () => controller.abort();
-  }, [savedCollection, authorHandle]);
   const scrollRef = useRef<HTMLElement>(null);
   const pageBtnRef = useRef<HTMLButtonElement>(null);
   const [pageMenu, setPageMenu] = useState(false);
-  const [sharing, setSharing] = useState(false);
   const headerContextRef = useContextTarget<HTMLElement>(() => {
     const profile = captureMembershipProfile();
-    const authorHandle = collection ? collectionAuthorHandle(collection) : null;
     return {
       kind: "actions",
       id: `collection:${id}`,
       label: collection?.name ?? t("Collection"),
       isValid: () => isMembershipProfileCurrent(profile) && !!getCollection(id),
       actions: () => [
-        ...(authorHandle && canOpenProfile(authorHandle)
-          ? [
-              {
-                id: `collection:author:${id}`,
-                icon: <UserRound size={16} />,
-                label: t("Open author profile"),
-                run: () => requestOpenProfile(authorHandle),
-                restoreFocus: false,
-              },
-            ]
-          : []),
         {
           id: `collection:edit:${id}`,
           icon: <Pencil size={16} />,
@@ -104,13 +65,6 @@ export function CommunityCollectionPage({
           icon: <PanelTopOpen size={16} />,
           label: t("Add to page"),
           run: () => setPageMenu(true),
-          restoreFocus: false,
-        },
-        {
-          id: `collection:share:${id}`,
-          icon: <Share2 size={16} />,
-          label: t("Share"),
-          run: () => setSharing(true),
           restoreFocus: false,
         },
       ],
@@ -160,12 +114,6 @@ export function CommunityCollectionPage({
   const backdropSharp = !!collection.bgImage;
   const count = collection.items.length;
   const numbered = !!collection.numbered;
-  const originalAuthor =
-    authorProfile?.handle.toLowerCase() === authorHandle ? authorProfile : null;
-  const authorName = savedCollection
-    ? originalAuthor?.alias || authorHandle || ""
-    : (currentAuthor()?.username ?? authorHandle ?? "");
-  const authorAvatar = savedCollection ? originalAuthor?.avatarUrl : self.avatar;
   const typeLabel = (ty: CollectionItemType) =>
     ty === "movie" ? t("Movie") : ty === "series" ? t("Series") : t("Manga");
   const typeFilters: { id: "all" | CollectionItemType; label: string; count: number }[] = [
@@ -243,7 +191,6 @@ export function CommunityCollectionPage({
               <Pencil size={15} strokeWidth={2} />
               {t("Edit")}
             </button>
-            <CommunityShareButton collectionId={id} variant="pill" />
           </div>
           <AddToPageMenu
             collectionId={id}
@@ -261,19 +208,6 @@ export function CommunityCollectionPage({
             {collection.name}
           </h1>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            {authorHandle && (
-              <UserHoverCard handle={authorHandle}>
-                <button
-                  type="button"
-                  onClick={() => requestOpenProfile(authorHandle)}
-                  aria-label={t("Open {alias} profile", { alias: authorName })}
-                  className="inline-flex items-center gap-2 rounded-full border border-edge-soft bg-elevated/60 py-1 ps-1 pe-3 backdrop-blur-md transition-colors hover:bg-raised"
-                >
-                  <Avatar name={authorName} src={authorAvatar} size={24} />
-                  <span className="text-[13px] font-semibold text-ink">@{authorHandle}</span>
-                </button>
-              </UserHoverCard>
-            )}
             <span className="text-[13px] tabular-nums text-ink-subtle">
               {count === 1 ? t("{n} title", { n: count }) : t("{n} titles", { n: count })}
             </span>
@@ -399,7 +333,6 @@ export function CommunityCollectionPage({
           onClose={() => setMatchItem(null)}
         />
       )}
-      {sharing && <CommunityShareModal collectionId={id} onClose={() => setSharing(false)} />}
     </main>
   );
 }

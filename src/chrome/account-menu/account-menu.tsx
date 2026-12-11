@@ -3,7 +3,6 @@ import { ParentalPinModal } from "@/components/parental-pin-modal";
 import { useT } from "@/lib/i18n";
 import { useAccountAvatarInputs, useIsNuvioAccount } from "./account-avatar";
 import { verifyProfilePassword } from "@/lib/profile-password";
-import { StatusDot, StatusPicker } from "@/chrome/sidebar/status-control";
 import { AccountMenuPanel } from "./account-menu-panel";
 import { ProfileAvatar, SubtitleText } from "./account-menu-parts";
 import { useAccountMenu, useMenuPresence } from "./use-account-menu";
@@ -38,12 +37,8 @@ export function AccountMenu({
     user,
     activeProfile,
     author,
-    status,
     menuOpen,
     setMenuOpen,
-    statusOpen,
-    toggleStatus,
-    pickStatus,
     pendingSwitch,
     setPendingSwitch,
     selectProfile,
@@ -65,7 +60,6 @@ export function AccountMenu({
         user?.fullname ??
         user?.email?.split("@")[0] ??
         t("profile.fallback"));
-  const showStatus = !!author && !kid;
 
   const vpos = placement === "up" ? "bottom-full mb-1.5" : "top-full mt-2";
   const hpos =
@@ -84,17 +78,6 @@ export function AccountMenu({
   const avatar = (size: "md" | "lg") => (
     <span className="relative inline-flex shrink-0">
       <ProfileAvatar {...avatarInputs} size={size} />
-      {showStatus && (
-        <span className="pointer-events-auto">
-          <StatusDot
-            status={status}
-            onActivate={(e) => {
-              e.stopPropagation();
-              toggleStatus();
-            }}
-          />
-        </span>
-      )}
     </span>
   );
 
@@ -175,16 +158,6 @@ export function AccountMenu({
           {avatar("md")}
           <span className="hidden max-w-[8rem] truncate sm:inline">{name}</span>
         </button>
-      )}
-
-      {statusOpen && showStatus && (
-        <StatusPicker
-          current={status}
-          collapsed={collapsed}
-          placement={placement}
-          align={align}
-          onPick={pickStatus}
-        />
       )}
 
       {presence && (

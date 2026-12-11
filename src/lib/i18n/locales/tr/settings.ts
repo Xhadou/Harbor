@@ -1213,8 +1213,8 @@ const settings: Record<string, string> = {
     "Harbor birkaç saatte bir otomatik olarak kontrol eder.",
   "Harbor checks harborcommunity.site for new versions and installs them in place.":
     "Harbor yeni sürümleri harborcommunity.site üzerinden kontrol eder ve mevcut kurulumun üzerine yükler.",
-  "Harbor checks harborcommunity.site for new versions and installs them in place. Nothing installs until you choose to, and a dismissed update never nags you again.":
-    "Harbor, harborcommunity.site üzerinden yeni sürümleri kontrol eder ve mevcut kurulumun üzerine yükler. Siz onaylamadan hiçbir şey yüklenmez ve reddettiğiniz bir güncelleme için bir daha bildirim almazsınız.",
+  "Harbor checks for new versions and installs them in place. Nothing installs until you choose to, and a dismissed update never nags you again.":
+    "Harbor yeni sürümleri kontrol eder ve mevcut kurulumun üzerine yükler. Siz onaylamadan hiçbir şey yüklenmez ve reddettiğiniz bir güncelleme için bir daha bildirim almazsınız.",
   "Harbor couldn't analyze the audio for this source. Try again or adjust it manually.":
     "Harbor bu kaynağın sesini analiz edemedi. Tekrar deneyin veya elle ayarlayın.",
   "Harbor couldn't find a reliable timing correction for this subtitle.":
@@ -1536,64 +1536,42 @@ const settings: Record<string, string> = {
     "Uygulama profil seçiminden açılırken ve profil değiştirdiğinizde çalar.",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "Bu Stremio hesabını paylaşan profillerin her biri kendi izleme listesine, izlendi işaretlerine ve İzlemeye Devam Et satırına sahip olur. Hesapta zaten olan her şey ana profilde kalır. Stremio'nun kendi uygulamaları kitaplığın tamamını göstermeye devam eder.",
-  "Bring your sign-ins to your other devices":
-    "Oturum açma bilgilerini diğer cihazlarına taşı",
-  "Active sessions":
-    "Etkin oturumlar",
-  "online":
-    "çevrimiçi",
-  "Device name":
-    "Cihaz adı",
-  "Sign out all newer sessions":
-    "Tüm yeni oturumları kapat",
+  "Bring your sign-ins to your other devices": "Oturum açma bilgilerini diğer cihazlarına taşı",
+  "Active sessions": "Etkin oturumlar",
+  online: "çevrimiçi",
+  "Device name": "Cihaz adı",
+  "Sign out all newer sessions": "Tüm yeni oturumları kapat",
   "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
     "Bundan sonra oturum açan her cihazın oturumunu kapatır. Yalnızca daha önce gelen bir cihaz başka birinin oturumunu kapatabilir.",
-  "No other devices are signed in.":
-    "Oturum açmış başka cihaz yok.",
-  "Signed in before this device":
-    "Bu cihazdan önce oturum açtı",
-  "Automatically sign out old sessions":
-    "Eski oturumları otomatik kapat",
-  "If inactive for":
-    "Şu süre etkin değilse",
-  "1 month":
-    "1 ay",
-  "Your recovery key":
-    "Kurtarma anahtarın",
+  "No other devices are signed in.": "Oturum açmış başka cihaz yok.",
+  "Signed in before this device": "Bu cihazdan önce oturum açtı",
+  "Automatically sign out old sessions": "Eski oturumları otomatik kapat",
+  "If inactive for": "Şu süre etkin değilse",
+  "1 month": "1 ay",
+  "Your recovery key": "Kurtarma anahtarın",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
     "Bir şifre yöneticisine kaydet ya da not al. Harbor onu bir daha gösteremez ve hiçbir cihazın yanında değilken geri dönmenin yolu odur.",
-  "I've saved it":
-    "Kaydettim",
-  "Approve from another device":
-    "Başka bir cihazdan onayla",
+  "I've saved it": "Kaydettim",
+  "Approve from another device": "Başka bir cihazdan onayla",
   "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
     "Oturumlarının olduğu bir cihazda Ayarlar › Harbor hesabı › Cihaz ekle'yi aç ve bu kodu yaz:",
-  "Waiting for your other device…":
-    "Diğer cihazın bekleniyor…",
-  "That recovery key didn't work.":
-    "Bu kurtarma anahtarı işe yaramadı.",
+  "Waiting for your other device…": "Diğer cihazın bekleniyor…",
+  "That recovery key didn't work.": "Bu kurtarma anahtarı işe yaramadı.",
   "No device is asking with that code yet. Check it and try again.":
     "Henüz bu kodla isteyen bir cihaz yok. Kontrol edip tekrar dene.",
-  "Use recovery key":
-    "Kurtarma anahtarını kullan",
-  "Add a device":
-    "Cihaz ekle",
-  "Type the code the new device shows.":
-    "Yeni cihazın gösterdiği kodu yaz.",
-  "Code":
-    "Kod",
+  "Use recovery key": "Kurtarma anahtarını kullan",
+  "Add a device": "Cihaz ekle",
+  "Type the code the new device shows.": "Yeni cihazın gösterdiği kodu yaz.",
+  Code: "Kod",
   "Sent. The other device finishes on its own.":
     "Gönderildi. Diğer cihaz gerisini kendisi tamamlar.",
   "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
     "Harbor, Stremio oturumlarını ve anahtarlarını yalnızca senin cihazlarının sahip olduğu bir anahtarla kilitler; bu yüzden Harbor'un sunucusu onları okuyamaz.",
-  "This device needs your key":
-    "Bu cihazın anahtarına ihtiyacı var",
+  "This device needs your key": "Bu cihazın anahtarına ihtiyacı var",
   "Approve it from a device that already has your sign-ins, or use your recovery key.":
     "Oturumlarına zaten sahip bir cihazdan onayla ya da kurtarma anahtarını kullan.",
-  "New recovery key":
-    "Yeni kurtarma anahtarı",
-  "Done":
-    "Bitti",
+  "New recovery key": "Yeni kurtarma anahtarı",
+  Done: "Bitti",
   "Keep Dolby Vision, HDR10, HLG. Drop SDR.": "Dolby Vision, HDR10 ve HLG'yi koru. SDR'yi çıkar.",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
     "Harbor her zaman bir tık uzağınızda olsun. Çıkmak yerine sistem tepsisine kapatın ve tepsi menüsünden kontrol edin. Bu ayarlar tepsi menüsüne de anında yansır.",

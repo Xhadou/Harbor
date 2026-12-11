@@ -108,8 +108,8 @@ const coverage: Record<string, string> = {
   Creating: "Wird erstellt",
   Creator: "Ersteller",
   Crew: "Filmteam",
-  "Curated, themed sets you can make beautiful and share by link. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
-    "Kuratierte Themensammlungen, die du ansprechend gestalten und per Link teilen kannst. Ein Studio-Ghibli-Regal, die besten Heist-Filme oder ein Marathon für ein verregnetes Wochenende.",
+  "Curated, themed sets you can make beautiful. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
+    "Kuratierte Themensammlungen, die du ansprechend gestalten kannst. Ein Studio-Ghibli-Regal, die besten Heist-Filme oder ein Marathon für ein verregnetes Wochenende.",
   "Cursor size": "Cursorgröße",
   Customize: "Anpassen",
   DVR: "DVR",
@@ -173,8 +173,8 @@ const coverage: Record<string, string> = {
   General: "Allgemein",
   Genre: "Genre",
   Get: "Abrufen",
-  "Give it a cover, a background, and the titles you want to show off. Then share the link.":
-    "Gib dem Ganzen ein Cover, einen Hintergrund und die Titel, die du präsentieren möchtest. Teile dann den Link.",
+  "Give it a cover, a background, and the titles you want to show off.":
+    "Gib dem Ganzen ein Cover, einen Hintergrund und die Titel, die du präsentieren möchtest.",
   Grand: "Groß",
   Grouped: "Gruppiert",
   Groups: "Gruppen",
@@ -295,8 +295,8 @@ const coverage: Record<string, string> = {
   On: "Ein",
   "On the poster": "Auf dem Poster",
   "On-screen keyboard": "Bildschirmtastatur",
-  "One free account for your handle, themes, and sync.":
-    "Ein kostenloses Konto für deinen Benutzernamen, Designs und die Synchronisierung.",
+  "Keep your settings and profiles in sync across your devices.":
+    "Halte deine Einstellungen und Profile auf all deinen Geräten synchron.",
   "One switch serves Harbor on your network. Scan a code below with your phone, or open an address on any device on the same Wi-Fi.":
     "Ein Schalter stellt Harbor in deinem Netzwerk bereit. Scanne unten einen Code mit deinem Smartphone oder öffne eine Adresse auf einem beliebigen Gerät im selben WLAN.",
   Online: "Online",

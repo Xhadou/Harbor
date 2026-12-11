@@ -159,8 +159,8 @@ const settingsRefinements: Record<string, string> = {
     "Chọn bố cục trang chủ, bản xem trước và ngôn ngữ tên phim.",
   "Cinemeta supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.":
     "Cinemeta cung cấp tên và mô tả. Tắt khi một tiện ích siêu dữ liệu đã cài đặt cung cấp các thông tin này.",
-  "Claim your @handle, share your themes, and make a profile of your own.":
-    "Đăng ký @tên_người_dùng, chia sẻ giao diện và tạo hồ sơ riêng.",
+  "Keep your settings and profiles in sync across your devices.":
+    "Giữ cài đặt và hồ sơ của bạn đồng bộ trên mọi thiết bị.",
   "Clear code": "Xóa mã",
   "Clear this code?": "Xóa mã này?",
   "Clear {name}": "Xóa {name}",

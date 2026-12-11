@@ -80,8 +80,8 @@ const catalog02: Record<string, string> = {
   "Any streamer": "Dowolny serwis streamingowy",
   "Anyone can find and join from search":
     "Każdy może znaleźć grupę i dołączyć do niej przez wyszukiwarkę",
-  "Anyone who opens this link gets the relay URL and room code set automatically. Works in the browser too: no install required for the joiner.":
-    "U każdej osoby, która otworzy ten link, adres URL przekaźnika i kod pokoju zostaną ustawione automatycznie. Działa również w przeglądarce, osoba dołączająca nie musi niczego instalować.",
+  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
+    "U każdej osoby, która otworzy ten link w Harbor, adres URL przekaźnika i kod pokoju zostaną ustawione automatycznie.",
   "Anyone with the link can open this collection once your Harbor server is live.":
     "Gdy Twój serwer Harbor będzie działać, każda osoba mająca link będzie mogła otworzyć tę kolekcję.",
   "Anything matching your Custom calendar: tracked people, genres, providers, countries.":

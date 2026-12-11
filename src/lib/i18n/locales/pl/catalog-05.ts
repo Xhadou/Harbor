@@ -382,8 +382,8 @@ const catalog05: Record<string, string> = {
   "Font name can only use letters, numbers, and spaces.":
     "Nazwa czcionki może zawierać tylko litery, cyfry i spacje.",
   "Font tokens": "Tokeny czcionek",
-  "For Application URL anything works, for example https://harborcommunity.site. TMDB never visits it.":
-    "W polu Application URL możesz wpisać dowolny adres, na przykład https://harborcommunity.site. TMDB nigdy go nie odwiedza.",
+  "For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.":
+    "W polu Application URL możesz wpisać dowolny adres, na przykład https://github.com/Xhadou/Harbor. TMDB nigdy go nie odwiedza.",
   "For Everyone": "Dla każdego",
   "For a link or image you usually want an attribute:":
     "W przypadku linku lub obrazu zwykle potrzebny jest atrybut:",
@@ -610,8 +610,8 @@ const catalog05: Record<string, string> = {
   "Give each addon": "Przypisz każdemu dodatkowi",
   "Give each score a home: on poster cards, on the detail page, or both. Flip the switch in each column.":
     "Wybierz miejsce dla każdej oceny: na kartach z plakatami, na stronie szczegółów lub w obu miejscach. Użyj przełącznika w każdej kolumnie.",
-  "Give it a cover, a background, and the titles you want to show off. Then share the link.":
-    "Dodaj okładkę, tło i tytuły, którymi chcesz się pochwalić. Następnie udostępnij link.",
+  "Give it a cover, a background, and the titles you want to show off.":
+    "Dodaj okładkę, tło i tytuły, którymi chcesz się pochwalić.",
   "Give to any charity below or subscribe to ElfHosted, and the badge lands on your profile.":
     "Wpłać datek na dowolną z poniższych organizacji charytatywnych lub zasubskrybuj ElfHosted, a odznaka pojawi się na Twoim profilu.",
   Glass: "Szkło",

@@ -1119,8 +1119,8 @@ const catalog02: Record<string, string> = {
   "Curated for popularity and reliability. No paid placements. Install anything else by URL on the Browse tab.":
     "Selezionati per popolarità e affidabilità. Nessun posizionamento a pagamento. Installa qualsiasi altro Add-on tramite URL nella scheda Esplora.",
   "Curated sets and sagas": "Raccolte e saghe selezionate",
-  "Curated, themed sets you can make beautiful and share by link. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
-    "Raccolte curate e a tema da rendere uniche e condividere tramite link. Uno scaffale dedicato allo Studio Ghibli, i migliori film sulle rapine o una maratona per un weekend di pioggia.",
+  "Curated, themed sets you can make beautiful. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
+    "Raccolte curate e a tema da rendere uniche. Uno scaffale dedicato allo Studio Ghibli, i migliori film sulle rapine o una maratona per un weekend di pioggia.",
   CuriosityStream: "CuriosityStream",
   "Currency is gaining strength": "La valuta si rafforza",
   Current: "Attuale",

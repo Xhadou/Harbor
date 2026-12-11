@@ -187,8 +187,8 @@ const catalog: Record<string, string> = {
   "Give each addon": "Berikan setiap addon",
   "Give each score a home: on poster cards, on the detail page, or both. Flip the switch in each column.":
     "Tentukan tempat untuk setiap skor: di kartu poster, halaman detail, atau keduanya. Aktifkan sakelar di setiap kolom.",
-  "Give it a cover, a background, and the titles you want to show off. Then share the link.":
-    "Tambahkan sampul, latar belakang, dan judul yang ingin Anda pamerkan. Lalu bagikan tautannya.",
+  "Give it a cover, a background, and the titles you want to show off.":
+    "Tambahkan sampul, latar belakang, dan judul yang ingin Anda pamerkan.",
   "Give to any charity below or subscribe to ElfHosted, and the badge lands on your profile.":
     "Berdonasilah ke badan amal di bawah atau berlangganan ElfHosted, dan lencana akan muncul di profil Anda.",
   'Giving "two weeks\' notice" at a job means:':
@@ -351,8 +351,8 @@ const catalog: Record<string, string> = {
     "Harbor memeriksa secara otomatis setiap beberapa jam.",
   "Harbor checks harborcommunity.site for new versions and installs them in place.":
     "Harbor memeriksa versi baru di harborcommunity.site dan menginstalnya langsung.",
-  "Harbor checks harborcommunity.site for new versions and installs them in place. Nothing installs until you choose to, and a dismissed update never nags you again.":
-    "Harbor memeriksa versi baru di harborcommunity.site dan menginstalnya langsung. Tidak ada yang diinstal sampai Anda memilihnya, dan pembaruan yang diabaikan tidak akan mengganggu Anda lagi.",
+  "Harbor checks for new versions and installs them in place. Nothing installs until you choose to, and a dismissed update never nags you again.":
+    "Harbor memeriksa versi baru dan menginstalnya langsung. Tidak ada yang diinstal sampai Anda memilihnya, dan pembaruan yang diabaikan tidak akan mengganggu Anda lagi.",
   "Harbor could not find these": "Harbor tidak dapat menemukan item berikut",
   "Harbor could not open its web server. Try again, or set this up on the TV.":
     "Harbor tidak dapat membuka server webnya. Coba lagi, atau siapkan ini di TV.",

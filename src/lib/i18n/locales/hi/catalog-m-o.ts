@@ -1052,7 +1052,8 @@ const catalogMO: Record<string, string> = {
   "One Piece, Naruto and more worlds": "One Piece, Naruto और ऐसी कई दुनियाएँ",
   "One choice that sets how hard your computer works to make video look its best. Pick the one that matches your machine. Takes effect on the next thing you play.":
     "एक विकल्प तय करता है कि वीडियो को बेहतरीन दिखाने के लिए आपका कंप्यूटर कितनी मेहनत करे। अपनी मशीन के अनुकूल विकल्प चुनें। यह अगली बार कुछ चलाने पर लागू होगा।",
-  "One free account for your handle, themes, and sync.": "आपके हैंडल, थीम और सिंक के लिए एक मुफ़्त अकाउंट।",
+  "Keep your settings and profiles in sync across your devices.":
+    "अपनी सेटिंग्स और प्रोफ़ाइल को अपने सभी डिवाइस पर सिंक रखें।",
   "One last thing on Cloudflare's side": "Cloudflare की तरफ़ से एक आखिरी काम",
   "One line for the picker (optional)": "पिकर के लिए एक पंक्ति (वैकल्पिक)",
   "One line shown under the name.": "नाम के नीचे दिखाई देने वाली एक पंक्ति।",

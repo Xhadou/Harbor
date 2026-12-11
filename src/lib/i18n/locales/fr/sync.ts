@@ -10,8 +10,8 @@ const sync: Record<string, string> = {
   "Add {title} to AniList": "Ajouter {title} à AniList",
   "Add {title} to Simkl": "Ajouter {title} à Simkl",
   "AniList rows": "Rangées AniList",
-  "Anyone who opens this link gets the relay URL and room code set automatically. Works in the browser too: no install required for the joiner.":
-    "Toute personne qui ouvre ce lien reçoit automatiquement l’URL du relais et le code de la salle. Cela fonctionne aussi dans le navigateur, sans installation pour la personne qui rejoint.",
+  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
+    "Toute personne qui ouvre ce lien dans Harbor reçoit automatiquement l’URL du relais et le code de la salle.",
   "Bring your lists with you": "Emportez vos listes avec vous",
   "Close invite link panel": "Fermer le panneau du lien d’invitation",
   "Connect Trakt in settings first": "Connectez d’abord Trakt dans les paramètres",

@@ -91,8 +91,8 @@ const coverage: Record<string, string> = {
   Creating: "Создание",
   Creator: "Создатель",
   Crew: "Съёмочная группа",
-  "Curated, themed sets you can make beautiful and share by link. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
-    "Тематические подборки, которые можно красиво оформить и поделиться ссылкой. Полка Studio Ghibli, лучшие фильмы об ограблениях, марафон на дождливые выходные.",
+  "Curated, themed sets you can make beautiful. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
+    "Тематические подборки, которые можно красиво оформить. Полка Studio Ghibli, лучшие фильмы об ограблениях, марафон на дождливые выходные.",
   Customize: "Настроить",
   DVR: "DVR",
   "Delete this collection?": "Удалить эту коллекцию?",
@@ -141,8 +141,8 @@ const coverage: Record<string, string> = {
   General: "Общее",
   Genre: "Жанр",
   Get: "Получить",
-  "Give it a cover, a background, and the titles you want to show off. Then share the link.":
-    "Добавьте обложку, фон и наименования, которые хотите показать. Затем поделитесь ссылкой.",
+  "Give it a cover, a background, and the titles you want to show off.":
+    "Добавьте обложку, фон и наименования, которые хотите показать.",
   Grand: "Гран",
   Grouped: "Сгруппировано",
   Groups: "Группы",
@@ -208,8 +208,8 @@ const coverage: Record<string, string> = {
   Now: "Сейчас",
   Offline: "Не в сети",
   On: "Вкл",
-  "One free account for your handle, themes, and sync.":
-    "Один бесплатный аккаунт для никнейма, тем и синхронизации.",
+  "Keep your settings and profiles in sync across your devices.":
+    "Синхронизируйте настройки и профили на всех своих устройствах.",
   Ongoing: "Выходит",
   Online: "В сети",
   "Only me": "Только я",

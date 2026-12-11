@@ -772,8 +772,8 @@ const catalog: Record<string, string> = {
   "One Piece, Naruto and more worlds": "One Piece, Naruto, dan dunia lainnya",
   "One choice that sets how hard your computer works to make video look its best. Pick the one that matches your machine. Takes effect on the next thing you play.":
     "Satu pilihan untuk menentukan seberapa keras komputer Anda bekerja agar video tampil sebaik mungkin. Pilih yang sesuai dengan komputer Anda. Berlaku pada tayangan berikutnya yang Anda putar.",
-  "One free account for your handle, themes, and sync.":
-    "Satu akun gratis untuk nama pengguna, tema, dan sinkronisasi Anda.",
+  "Keep your settings and profiles in sync across your devices.":
+    "Jaga pengaturan dan profil Anda tetap tersinkron di semua perangkat.",
   "One last thing on Cloudflare's side": "Satu langkah terakhir di sisi Cloudflare",
   "One line for the picker (optional)": "Satu baris untuk pemilih (opsional)",
   "One line shown under the name.": "Satu baris yang ditampilkan di bawah nama.",

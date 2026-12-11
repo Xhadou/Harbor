@@ -45,7 +45,7 @@ const settingsFill: Record<string, string> = {
   "Check the shared database first. When this exact subtitle has already been synced by someone else, yours snaps into place with no analysis.":
     "Сначала проверять общую базу. Если эти же субтитры уже кто-то синхронизировал, ваши встанут на место без анализа.",
   "Community sync server": "Сервер синхронизации сообщества",
-  "https://sync.harborcommunity.site": "https://sync.harborcommunity.site",
+  "https://sync.example.com": "https://sync.example.com",
   "Leave blank to use Harbor's own community server. Enter a URL to point at your own server instead. Private mode below stops all contact either way.":
     "Оставьте пустым, чтобы использовать сервер сообщества самого Harbor. Укажите URL, чтобы обращаться к своему серверу. Приватный режим ниже в любом случае отключает все обращения.",
   "Private mode": "Приватный режим",
@@ -84,66 +84,42 @@ const settingsFill: Record<string, string> = {
     "Звучит, когда приложение открывается после выбора профиля и при смене профиля.",
   "Profiles that share this Stremio account each get their own watchlist, watched marks and Continue Watching. Everything already in the account stays with the main profile. Stremio's own apps still show the whole library.":
     "Профили, использующие этот аккаунт Stremio, получают собственный список, отметки о просмотре и «Продолжить просмотр». Всё, что уже есть в аккаунте, остаётся у основного профиля. Приложения Stremio по-прежнему показывают всю библиотеку.",
-  "Bring your sign-ins to your other devices":
-    "Перенести входы на другие устройства",
-  "Active sessions":
-    "Активные сеансы",
-  "online":
-    "в сети",
-  "Device name":
-    "Название устройства",
-  "Sign out all newer sessions":
-    "Завершить все более новые сеансы",
+  "Bring your sign-ins to your other devices": "Перенести входы на другие устройства",
+  "Active sessions": "Активные сеансы",
+  online: "в сети",
+  "Device name": "Название устройства",
+  "Sign out all newer sessions": "Завершить все более новые сеансы",
   "Signs out every device that signed in after this one. Only a device that was here first can sign another out.":
     "Выходит из аккаунта на каждом устройстве, вошедшем после этого. Завершить чужой сеанс может только устройство, которое было здесь раньше.",
-  "No other devices are signed in.":
-    "Других устройств с входом нет.",
-  "Signed in before this device":
-    "Вошло раньше этого устройства",
-  "Automatically sign out old sessions":
-    "Автоматически завершать старые сеансы",
-  "If inactive for":
-    "Если неактивен",
-  "1 month":
-    "1 месяц",
-  "Your recovery key":
-    "Ваш ключ восстановления",
+  "No other devices are signed in.": "Других устройств с входом нет.",
+  "Signed in before this device": "Вошло раньше этого устройства",
+  "Automatically sign out old sessions": "Автоматически завершать старые сеансы",
+  "If inactive for": "Если неактивен",
+  "1 month": "1 месяц",
+  "Your recovery key": "Ваш ключ восстановления",
   "Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around.":
     "Сохраните его в менеджере паролей или запишите. Harbor не сможет показать его снова, и это способ вернуться, если ни одного вашего устройства нет под рукой.",
-  "I've saved it":
-    "Я сохранил его",
-  "Approve from another device":
-    "Подтвердить на другом устройстве",
+  "I've saved it": "Я сохранил его",
+  "Approve from another device": "Подтвердить на другом устройстве",
   "On a device that has your sign-ins, open Settings › Harbor account › Add a device and type this code:":
     "На устройстве с вашими входами откройте Настройки › Аккаунт Harbor › Добавить устройство и введите этот код:",
-  "Waiting for your other device…":
-    "Ждём ваше другое устройство…",
-  "That recovery key didn't work.":
-    "Этот ключ восстановления не подошёл.",
+  "Waiting for your other device…": "Ждём ваше другое устройство…",
+  "That recovery key didn't work.": "Этот ключ восстановления не подошёл.",
   "No device is asking with that code yet. Check it and try again.":
     "С таким кодом пока никто не запрашивает. Проверьте его и попробуйте снова.",
-  "Use recovery key":
-    "Использовать ключ восстановления",
-  "Add a device":
-    "Добавить устройство",
-  "Type the code the new device shows.":
-    "Введите код, который показывает новое устройство.",
-  "Code":
-    "Код",
-  "Sent. The other device finishes on its own.":
-    "Отправлено. Другое устройство завершит всё само.",
+  "Use recovery key": "Использовать ключ восстановления",
+  "Add a device": "Добавить устройство",
+  "Type the code the new device shows.": "Введите код, который показывает новое устройство.",
+  Code: "Код",
+  "Sent. The other device finishes on its own.": "Отправлено. Другое устройство завершит всё само.",
   "Harbor locks your Stremio sign-ins and keys with a key only your devices hold, so Harbor's server can't read them.":
     "Harbor запирает ваши входы в Stremio и ключи ключом, который есть только у ваших устройств, поэтому сервер Harbor не может их прочитать.",
-  "This device needs your key":
-    "Этому устройству нужен ваш ключ",
+  "This device needs your key": "Этому устройству нужен ваш ключ",
   "Approve it from a device that already has your sign-ins, or use your recovery key.":
     "Подтвердите его на устройстве, где уже есть ваши входы, или используйте ключ восстановления.",
-  "New recovery key":
-    "Новый ключ восстановления",
-  "Copy":
-    "Копировать",
-  "Done":
-    "Готово",
+  "New recovery key": "Новый ключ восстановления",
+  Copy: "Копировать",
+  Done: "Готово",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     "Показывать «Продолжить просмотр» только для активного профиля. Каждый профиль видит лишь свой прогресс, поэтому ваши просмотры скрыты от других профилей этого аккаунта Stremio.",
   "Show pages": "Страницы сериалов",

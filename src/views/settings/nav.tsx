@@ -7899,13 +7899,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["music on discord", "now playing status", "listening presence", "track on discord"],
   },
   {
-    label: "Watch party join button",
-    section: "advanced",
-    tab: "privacy",
-    anchorTitle: "Discord Rich Presence",
-    keywords: ["join button", "watch party invite", "room link", "party join"],
-  },
-  {
     label: "API budget",
     section: "library",
     tab: "providers",
@@ -8068,21 +8061,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "join harbor",
       "new account",
       "free account",
-    ],
-  },
-  {
-    label: "Claim your handle",
-    section: "account",
-    tab: "harbor",
-    anchorTitle: "Harbor account",
-    keywords: [
-      "handle",
-      "@handle",
-      "claim handle",
-      "change handle",
-      "username",
-      "public handle",
-      "find me",
     ],
   },
   {

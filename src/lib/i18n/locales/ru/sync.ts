@@ -43,8 +43,8 @@ const sync: Record<string, string> = {
   "Invite link": "Ссылка-приглашение",
   "Link copied": "Ссылка скопирована",
   "Copy invite link": "Копировать ссылку-приглашение",
-  "Anyone who opens this link gets the relay URL and room code set automatically. Works in the browser too: no install required for the joiner.":
-    "У всех, кто откроет эту ссылку, URL релея и код комнаты подставятся автоматически. Работает и в браузере: гостю ничего устанавливать не нужно.",
+  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
+    "У всех, кто откроет эту ссылку в Harbor, URL релея и код комнаты подставятся автоматически.",
   "Trakt sources": "Источники Trakt",
   "Trakt anticipated": "Ожидаемое на Trakt",
   "Synced to Trakt": "Синхронизировано с Trakt",

@@ -231,8 +231,8 @@ const coverage: Record<string, string> = {
   Crew: "क्रू",
   Crime: "अपराध",
   "Critically Acclaimed": "समीक्षकों द्वारा प्रशंसित",
-  "Curated, themed sets you can make beautiful and share by link. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
-    "सलीके से चुने गए, थीम वाले कलेक्शन, जिन्हें आप खूबसूरती से सजाकर लिंक के ज़रिए शेयर कर सकते हैं। Studio Ghibli की शेल्फ़, बेहतरीन डकैती वाली फ़िल्में या बारिश भरे वीकेंड के लिए मैराथन।",
+  "Curated, themed sets you can make beautiful. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
+    "सलीके से चुने गए, थीम वाले कलेक्शन, जिन्हें आप खूबसूरती से सजा सकते हैं। Studio Ghibli की शेल्फ़, बेहतरीन डकैती वाली फ़िल्में या बारिश भरे वीकेंड के लिए मैराथन।",
   "Currency is gaining strength": "मुद्रा मज़बूत हो रही है",
   "Cursor size": "कर्सर का आकार",
   "Cursor speed": "कर्सर की गति",
@@ -352,8 +352,8 @@ const coverage: Record<string, string> = {
   Get: "पाएँ",
   "Get a discount for paying early": "जल्दी भुगतान करने पर छूट पाएँ",
   "Get all your past payments refunded": "अपने सभी पिछले भुगतानों का रिफ़ंड पाएँ",
-  "Give it a cover, a background, and the titles you want to show off. Then share the link.":
-    "इसे कवर, बैकग्राउंड और वे शीर्षक दें जिन्हें आप दिखाना चाहते हैं। फिर लिंक शेयर करें।",
+  "Give it a cover, a background, and the titles you want to show off.":
+    "इसे कवर, बैकग्राउंड और वे शीर्षक दें जिन्हें आप दिखाना चाहते हैं।",
   'Giving "two weeks\' notice" at a job means:': 'नौकरी में "दो हफ़्ते का नोटिस" देने का मतलब है:',
   "Go Back": "वापस जाएँ",
   Grand: "भव्य",
@@ -576,7 +576,8 @@ const coverage: Record<string, string> = {
     "चालू करने पर शीर्षक आपकी मेटाडेटा भाषा में दिखते हैं (डिफ़ॉल्ट रूप से अंग्रेज़ी)। बंद करने पर शीर्षक अंग्रेज़ी में रहते हैं।",
   "On the poster": "पोस्टर पर",
   "On-screen keyboard": "ऑन-स्क्रीन कीबोर्ड",
-  "One free account for your handle, themes, and sync.": "आपके हैंडल, थीम और सिंक के लिए एक मुफ़्त अकाउंट।",
+  "Keep your settings and profiles in sync across your devices.":
+    "अपनी सेटिंग्स और प्रोफ़ाइल को अपने सभी डिवाइस पर सिंक रखें।",
   "One switch serves Harbor on your network. Scan a code below with your phone, or open an address on any device on the same Wi-Fi.":
     "एक स्विच आपके नेटवर्क पर Harbor उपलब्ध कराता है। नीचे दिया गया कोड अपने फ़ोन से स्कैन करें या उसी Wi-Fi नेटवर्क से जुड़े किसी भी डिवाइस पर दिया गया पता खोलें।",
   Ongoing: "जारी",

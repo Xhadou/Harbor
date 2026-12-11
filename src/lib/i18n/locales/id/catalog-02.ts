@@ -449,8 +449,8 @@ const catalog: Record<string, string> = {
   "Cult Classics": "Klasik Kultus",
   "Curated for popularity and reliability. No paid placements. Install anything else by URL on the Browse tab.":
     "Dikurasi berdasarkan popularitas dan keandalan. Tanpa penempatan berbayar. Instal yang lain melalui URL di tab Jelajahi.",
-  "Curated, themed sets you can make beautiful and share by link. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
-    "Kumpulan tematik pilihan yang bisa Anda percantik dan bagikan lewat tautan. Rak Studio Ghibli, film perampokan terbaik, atau maraton untuk akhir pekan yang hujan.",
+  "Curated, themed sets you can make beautiful. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
+    "Kumpulan tematik pilihan yang bisa Anda percantik. Rak Studio Ghibli, film perampokan terbaik, atau maraton untuk akhir pekan yang hujan.",
   CuriosityStream: "CuriosityStream",
   "Currency is gaining strength": "Mata uang menguat",
   Current: "Saat ini",
