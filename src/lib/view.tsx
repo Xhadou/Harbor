@@ -51,7 +51,6 @@ export type View =
   | "movies"
   | "shows"
   | "music"
-  | "games"
   | "kids"
   | "library"
   | "collections-hub"
@@ -236,7 +235,6 @@ export type Frame =
   | { kind: "movies" }
   | { kind: "shows" }
   | { kind: "music" }
-  | { kind: "games" }
   | { kind: "kids" }
   | { kind: "library" }
   | { kind: "live" }
@@ -314,7 +312,6 @@ export type SettingsSection = SectionId;
 
 type ViewValue = {
   sportsEvent: EsportsMatch | null;
-  openGames: () => void;
   openSportsEvent: (event?: EsportsMatch) => void;
   matchDetailGame: SportsGame | null;
   matchDetailEventGames: SportsGame[] | undefined;
@@ -510,8 +507,6 @@ function frameKey(f: Frame): string {
       return "shows";
     case "music":
       return "music";
-    case "games":
-      return "games";
     case "kids":
       return "kids";
     case "library":
@@ -714,7 +709,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       if (f.kind === "movies") return "movies";
       if (f.kind === "shows") return "shows";
       if (f.kind === "music") return "music";
-      if (f.kind === "games") return "games";
       if (f.kind === "kids") return "kids";
       if (f.kind === "library") return "library";
       if (f.kind === "collections-hub") return "collections-hub";
@@ -1066,11 +1060,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
           rowScrollMem.current.clear();
           return [{ kind: "music" }];
         }
-        if (v === "games") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "games" }];
-        }
         if (v === "kids") {
           scrollMem.current.clear();
           rowScrollMem.current.clear();
@@ -1413,10 +1402,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
     [setNavStack],
   );
 
-  const openGames = useCallback(() => {
-    setNavStack((cur) => (cur.at(-1)?.kind === "games" ? cur : pushFrame(cur, { kind: "games" })));
-  }, [setNavStack]);
-
   const openSportsEvent = useCallback(
     (event?: EsportsMatch) => {
       setNavStack((cur) =>
@@ -1724,7 +1709,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       matchDetailEventGames,
       openMatchDetail,
       sportsEvent,
-      openGames,
       openSportsEvent,
       filter,
       openFilter,
@@ -1809,7 +1793,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       matchDetailEventGames,
       openMatchDetail,
       sportsEvent,
-      openGames,
       openSportsEvent,
       stackKinds,
       awardType,

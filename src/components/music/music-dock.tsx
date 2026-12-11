@@ -100,7 +100,6 @@ function useDockInset(
   ref: RefObject<HTMLElement | null>,
   visible: boolean,
   collapsed: boolean,
-  gamesActive: boolean,
 ): number {
   const [inset, setInset] = useState(0);
   useEffect(() => {
@@ -115,13 +114,7 @@ function useDockInset(
         if (child === dock) break;
         if (child instanceof HTMLElement && child.tagName === "ASIDE") rail = child;
       }
-      // Games swaps navigation in one reserved column. Themes without a main
-      // sidebar keep their normal full-width player, including on leaving Games.
-      const gamesRail =
-        gamesActive && rail
-          ? root.querySelector<HTMLElement>(".games-workspace .games-library-sidebar")
-          : null;
-      const measured = gamesRail ?? rail;
+      const measured = rail;
       if (observed === measured) return;
       observed = measured;
       sizeObserver?.disconnect();
@@ -134,7 +127,7 @@ function useDockInset(
       const apply = () => {
         const position = getComputedStyle(measured).position;
         const outOfFlow = position === "fixed" || position === "absolute";
-        setInset(gamesActive && rail ? measured.offsetWidth : outOfFlow ? 0 : measured.offsetWidth);
+        setInset(outOfFlow ? 0 : measured.offsetWidth);
       };
       apply();
       sizeObserver = new ResizeObserver(apply);
@@ -142,12 +135,12 @@ function useDockInset(
     };
     attach();
     const treeObserver = new MutationObserver(attach);
-    treeObserver.observe(root, { childList: true, subtree: gamesActive });
+    treeObserver.observe(root, { childList: true });
     return () => {
       treeObserver.disconnect();
       sizeObserver?.disconnect();
     };
-  }, [ref, visible, collapsed, gamesActive]);
+  }, [ref, visible, collapsed]);
   return inset;
 }
 
@@ -302,7 +295,7 @@ export function MusicDock() {
     setScrub(null);
   }, [current?.id]);
   const visible = Boolean(current) && topKind !== "player" && topKind !== "picker";
-  const inset = useDockInset(dockRef, visible, collapsed, topKind === "games");
+  const inset = useDockInset(dockRef, visible, collapsed);
   const stuckError = player.error && !player.error.startsWith("music.cast.") ? player.error : null;
   const stuckKey = `${player.current?.connectorId ?? ""}:${player.current?.id ?? ""}`;
   const hasNext = player.queueIndex >= 0 && player.queueIndex < player.queue.length - 1;

@@ -55,7 +55,7 @@ test("Music availability stays pending until the native installation is read", a
   await flush();
   assert.equal(api.useInstallFeaturesReady(), true);
   assert.equal(api.getInstallFeatures().music, false);
-  assert.equal(api.getInstallFeatures().games, true);
+  assert.equal(api.getInstallFeatures().plugins, true);
   assert.equal(notifications, 1);
   unsubscribe();
 });

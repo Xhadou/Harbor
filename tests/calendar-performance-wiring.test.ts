@@ -38,7 +38,7 @@ test("calendar view uses the light core module and defers Simkl premiere warmup"
   assert.doesNotMatch(view, /from ["']@\/lib\/calendar["']/);
   assert.match(
     hook,
-    /if \(!simklConnected \|\| source === "games" \|\| source === "simkl-anticipated" \|\| loading\) return;/,
+    /if \(!simklConnected \|\| source === "simkl-anticipated" \|\| loading\) return;/,
   );
   assert.match(hook, /setTimeout\(\(\) => \{/);
   assert.doesNotMatch(webhookLoop, /^import .*webhook-engine/m);

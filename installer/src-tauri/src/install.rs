@@ -83,7 +83,7 @@ fn safe_rel(name: &str) -> Option<PathBuf> {
 /// The one list of optional features. Everything else in the payload is core. Keys are stored
 /// in the install marker and, for the tabs, read back by the app itself.
 #[cfg(feature = "payload")]
-pub(crate) const FEATURES: [&str; 5] = ["plugins", "games", "music", "ebook", "manga"];
+pub(crate) const FEATURES: [&str; 4] = ["plugins", "music", "ebook", "manga"];
 
 /// Keeps only the known feature keys, in FEATURES order, so a marker written by a newer or
 /// modified setup cannot smuggle unknown keys into the install.
@@ -105,8 +105,6 @@ fn component_of(rel: &Path) -> Option<&'static str> {
     let second = parts.next().and_then(|s| s.to_str()).unwrap_or("");
     if first.eq_ignore_ascii_case("capstan") {
         Some("plugins")
-    } else if first.eq_ignore_ascii_case("resources") && second.eq_ignore_ascii_case("pokemon-engine") {
-        Some("games")
     } else if first.eq_ignore_ascii_case("components") && second.eq_ignore_ascii_case("music") {
         Some("music")
     } else {
@@ -173,8 +171,6 @@ fn bucket_for(name: &str) -> &'static str {
         "ytdlp"
     } else if n.contains("capstan") {
         "plugins"
-    } else if n.contains("pokemon") {
-        "games"
     } else if n.contains("fonts") || n.contains("notices") {
         "support"
     } else {
@@ -1475,11 +1471,10 @@ mod feature_selection_tests {
 
     #[test]
     fn core_entries_are_never_filtered() {
-        let disabled = keys(&["plugins", "games"]);
+        let disabled = keys(&["plugins", "music"]);
         assert!(entry_allowed(Path::new("harbor.exe"), &disabled));
         assert!(entry_allowed(Path::new("libmpv-2.dll"), &disabled));
         assert!(entry_allowed(Path::new("uninstall.exe"), &disabled));
-        assert!(entry_allowed(Path::new("resources/pokemon-notes.txt"), &disabled));
     }
 
     #[test]
@@ -1584,15 +1579,7 @@ mod feature_selection_tests {
     #[test]
     fn optional_components_follow_their_keys() {
         assert!(!entry_allowed(Path::new("capstan/capstan.jar"), &keys(&["plugins"])));
-        assert!(entry_allowed(Path::new("capstan/capstan.jar"), &keys(&["games"])));
+        assert!(entry_allowed(Path::new("capstan/capstan.jar"), &keys(&["music"])));
         assert!(entry_allowed(Path::new("capstan/capstan.jar"), &[]));
-        assert!(!entry_allowed(
-            Path::new("resources/pokemon-engine/Harbor.PokemonEngine.exe"),
-            &keys(&["games"])
-        ));
-        assert!(entry_allowed(
-            Path::new("resources/pokemon-engine/Harbor.PokemonEngine.exe"),
-            &keys(&["plugins"])
-        ));
     }
 }
