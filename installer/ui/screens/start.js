@@ -32,8 +32,8 @@ const LINKS = [
   {
     icon: "globe",
     lead: "Website",
-    value: "harborcommunity.site",
-    url: "https://harborcommunity.site",
+    value: "github.com/Xhadou/Harbor",
+    url: "https://github.com/Xhadou/Harbor",
   },
   {
     icon: "branch",

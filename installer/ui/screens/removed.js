@@ -100,7 +100,9 @@ export function render(mount, ctx) {
       back.type = "button";
       back.className = "hb-rm-link";
       back.textContent = t("Download Harbor again");
-      back.addEventListener("click", () => openExternal("https://harborcommunity.site"));
+      back.addEventListener("click", () =>
+        openExternal("https://github.com/Xhadou/Harbor/releases"),
+      );
       mount.appendChild(back);
 
       ctx.setFooter({ nextEnabled: true, onNext: () => closeWindow() });
