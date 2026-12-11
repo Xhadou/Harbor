@@ -216,7 +216,5 @@ Object.assign(KO, {
   "Not in this build": "이 빌드에는 없습니다",
   "Plugins tab only; the extension runtime is not part of this build":
     "플러그인 탭만 해당; 확장 런타임은 이 빌드의 일부가 아닙니다.",
-  "Games tab only; the engine is not part of this build":
-    "게임 탭에만 해당. 엔진은 이 빌드의 일부가 아닙니다",
   "Tab only": "탭만",
 });

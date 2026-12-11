@@ -218,7 +218,5 @@ Object.assign(VI, {
   "Not in this build": "Không có trong bản dựng này",
   "Plugins tab only; the extension runtime is not part of this build":
     "Chỉ tab plugin; thời gian chạy tiện ích mở rộng không phải là một phần của bản dựng này",
-  "Games tab only; the engine is not part of this build":
-    "Chỉ tab trò chơi; động cơ không phải là một phần của công trình này",
   "Tab only": "Chỉ tab",
 });
