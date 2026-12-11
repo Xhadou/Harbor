@@ -1,8 +1,10 @@
 import { accountOf, changePassword, login, logout, me, recover, refresh, register } from "./auth";
+import { listReports, moderate } from "./admin";
 import { content } from "./content";
 import { bugReport, feedback } from "./reports";
 import { ratings } from "./simkl";
 import { imdb, uploadImdb } from "./imdb";
+import { setBlocked } from "./moderation";
 import { social } from "./social";
 import { push, state } from "./sync";
 import { artwork, images, passthrough } from "./tvdb";
@@ -25,6 +27,9 @@ export default {
       if (file) return file;
       if (request.method === "GET" && path.startsWith("/api/tvdb/v4/")) return await passthrough(request, env, path.slice("/api/tvdb/v4/".length));
       if (request.method === "PUT" && path === "/admin/imdb") return await uploadImdb(request, env);
+      if (request.method === "GET" && path === "/admin/reports") return await listReports(request, env);
+      if (post && path === "/admin/profile") return await moderate(request, env);
+      if (request.method === "PUT" && path === "/admin/blocked") return await setBlocked(request, env);
       if (request.method === "GET" && path.startsWith("/api/imdb/")) return await imdb(env, path);
       if (request.method === "GET" && path === "/api/simkl/ratings") return await ratings(request, env);
       if (request.method === "GET" && path === "/api/tvdb/images") return await images(request, env);

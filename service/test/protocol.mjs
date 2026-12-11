@@ -144,5 +144,53 @@ ok("avatar removed", s === 200 && !d.avatarUrl, d);
 [s, d] = await call(`${A}/friends/remove`, { handle: friendName }, recovered.token);
 [s, d] = await call(`${A}/friends`, null, buddy.token);
 ok("unfriend", d.friends.length === 0, d);
+
+// ---- moderation and reports
+for (const bad of ["fuck_you99", "N1gg3r", "s.h.i.t", "admin", "Harbor_Support", "a55"]) {
+  [s, d] = await call("/themes/api/identity/api/register", { username: bad, password: "longenough1" });
+  ok(`name refused: ${bad}`, s === 422 && ["reserved", "profanity", "invalid", "too-short"].includes(d.message), d);
+}
+for (const fine of ["grape.fan", "Nazir_77", "torpedo", "spicegirl", "classic_cinema"]) {
+  [s, d] = await call("/themes/api/identity/api/register", { username: fine + (Date.now() % 1e5), password: "longenough1" });
+  ok(`name allowed: ${fine}`, s === 201, d);
+}
+[s, d] = await call(`${A}/me/profile`, { slogan: "what the f u c k" }, buddy.token, "PATCH");
+ok("profile text is checked", s === 422 && d.error === "blocked_text", d);
+[s, d] = await call(`${A}/report`, { handle: name, reason: "offensive-content", details: "rude slogan" });
+ok("report needs sign-in", s === 401, d);
+[s, d] = await call(`${A}/report`, { handle: friendName, reason: "spam" }, buddy.token);
+ok("cannot report yourself", s === 400, d);
+[s, d] = await call(`${A}/report`, { handle: name, reason: "offensive-content", details: "rude slogan" }, buddy.token);
+ok("report", s === 201, d);
+[s, d] = await call(`${A}/report`, { handle: name, reason: "spam" }, buddy.token);
+ok("a second open report is not duplicated", s === 200 && d.duplicate === true, d);
+if (process.env.ADMIN_KEY) {
+  const admin = process.env.ADMIN_KEY;
+  [s, d] = await call("/themes/api/admin/reports", null, "wrong");
+  ok("admin list needs the key", s === 401, d);
+  [s, d] = await call("/themes/api/admin/reports", null, admin);
+  ok("admin sees the report", s === 200 && d.reports.some((r) => r.handle === name.toLowerCase() && r.reason === "offensive-content"), d);
+  [s, d] = await call("/themes/api/admin/profile", { handle: name, action: "hide" }, admin);
+  ok("hide", s === 200, d);
+  [s, d] = await call(`${A}/u/${name}`, null, buddy.token);
+  ok("a hidden profile is not found", s === 404, d);
+  [s, d] = await call(`${A}/u/${name}`, null, recovered.token);
+  ok("the owner still sees it", s === 200, d);
+  [s, d] = await call(`${A}/me/notifications`, null, recovered.token);
+  ok("the owner is told", d.notifications.some((n) => n.type === "moderation"), d);
+  [s, d] = await call("/themes/api/admin/profile", { handle: name, action: "unhide" }, admin);
+  [s, d] = await call("/themes/api/admin/profile", { handle: name, action: "rename" }, admin);
+  ok("rename", s === 200 && /^user[a-z0-9]+$/.test(d.username), d);
+  const renamed = d.username;
+  [s, d] = await call("/themes/api/identity/api/login", { username: name, password: "third-pass-12" });
+  ok("the old name no longer signs in", s === 401, d);
+  [s, d] = await call("/themes/api/identity/api/login", { username: renamed, password: "third-pass-12" });
+  ok("the new name signs in", s === 200, d);
+  [s, d] = await call("/themes/api/admin/blocked", { add: ["zzzquux"] }, admin, "PUT");
+  ok("a word is added without a deploy", s === 200, d);
+  [s, d] = await call("/themes/api/identity/api/register", { username: "my_zzzquux_1", password: "longenough1" });
+  ok("the added word blocks a name", s === 422, d);
+  await call("/themes/api/admin/blocked", { remove: ["zzzquux"] }, admin, "PUT");
+}
 console.log(failed ? `${failed} FAILED` : "all passed");
 process.exit(failed ? 1 : 0);

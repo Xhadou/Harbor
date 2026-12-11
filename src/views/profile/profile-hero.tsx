@@ -27,6 +27,7 @@ import { countryName } from "./flags";
 import { saveSlogan } from "./profile-api";
 import { orderShownBadges } from "./badge-catalog";
 import { EditProfileHint } from "./edit-profile-hint";
+import { ReportProfileButton } from "./report-profile-modal";
 import {
   Avatar,
   compactNumber,
@@ -234,11 +235,14 @@ export function ProfileHero({
               </>
             ) : (
               !p.isOwner && (
-                <FriendButton
-                  handle={p.handle}
-                  initial={p.friendStatus ?? "none"}
-                  edgeId={p.friendEdgeId}
-                />
+                <>
+                  <FriendButton
+                    handle={p.handle}
+                    initial={p.friendStatus ?? "none"}
+                    edgeId={p.friendEdgeId}
+                  />
+                  <ReportProfileButton handle={p.handle} />
+                </>
               )
             )}
           </div>
