@@ -180,7 +180,8 @@ object Tmdb {
         return "$kind:$id".also { found["$tt:${meta.type}"] = it }
     }
 
-    suspend fun extras(key: String, meta: Meta, region: String = "US"): TitleExtras? {
+    /** `kidsOn` (today's date) keeps the related titles to what a kid profile may be shown. */
+    suspend fun extras(key: String, meta: Meta, region: String = "US", kidsOn: String? = null): TitleExtras? {
         val (kind, id) = find(key, meta)?.split(':') ?: return null
         // A series' cast across all its seasons is aggregate_credits; a film's is credits.
         val credits = if (kind == "tv") "aggregate_credits" else "credits"
@@ -194,7 +195,8 @@ object Tmdb {
                 ?: ""
             CastMember(name, character, c["profile_path"]?.jsonPrimitive?.contentOrNull?.let { "$IMG/w185$it" }, c["id"]?.jsonPrimitive?.longOrNull)
         }
-        fun metas(list: String) = raw[list]?.jsonObject?.get("results")?.jsonArray.orEmpty().mapNotNull { titleMeta(it, kind) }
+        fun metas(list: String) = raw[list]?.jsonObject?.get("results")?.jsonArray.orEmpty()
+            .filter { kidsOn == null || (it is JsonObject && kidSafeTmdb(it, kidsOn)) }.mapNotNull { titleMeta(it, kind) }
         // macOS shows one row: the recommendations, then the similar titles not already in it.
         val related = (metas("recommendations") + metas("similar")).distinctBy { it.id }.filter { it.poster != null }
         return TitleExtras(cast, related, clips(raw["videos"]?.jsonObject), rating(raw[ratings]?.jsonObject, kind, region))
@@ -257,8 +259,9 @@ object Tmdb {
     }
 
     /** One page of a TMDB list (`trending/movie/week`, `discover/movie`, …), posterless titles left out. */
-    suspend fun list(key: String, path: String, kind: String, query: String = ""): List<Meta>? =
-        json(key, path, query)?.get("results")?.jsonArray?.mapNotNull { titleMeta(it, kind) }?.filter { it.poster != null }
+    suspend fun list(key: String, path: String, kind: String, query: String = "", keep: (JsonObject) -> Boolean = { true }): List<Meta>? =
+        json(key, path, query)?.get("results")?.jsonArray?.filter { it is JsonObject && keep(it) }
+            ?.mapNotNull { titleMeta(it, kind) }?.filter { it.poster != null }
 
     private val collections = java.util.concurrent.ConcurrentHashMap<Long, TmdbCollection>()
 

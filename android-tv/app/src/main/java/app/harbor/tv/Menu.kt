@@ -76,7 +76,8 @@ internal fun Modifier.holdMenu(model: AppModel, menu: (FocusRequester) -> CardMe
     val me = remember { FocusRequester() }
     val held = remember { BooleanArray(1) }
     focusRequester(me).onPreviewKeyEvent { e ->
-        if (e.key !in SelectKeys) return@onPreviewKeyEvent false
+        // A kid profile gets no hold menu: the Watchlist and watched marks stay with the grown-ups.
+        if (e.key !in SelectKeys || model.kid) return@onPreviewKeyEvent false
         when (e.type) {
             KeyEventType.KeyDown -> when {
                 e.nativeKeyEvent.repeatCount == 0 -> { held[0] = false; false }

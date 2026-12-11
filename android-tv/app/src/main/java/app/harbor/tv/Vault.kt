@@ -293,6 +293,9 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
         (open(syncId, "vault") as? JsonObject)?.get("stremio")?.let { it as? JsonObject }
             ?.get("authKey")?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
 
+    /** The hash of the PIN a grown-up set on the Mac to hold a kid profile, if any. */
+    fun parentPin(syncId: String): String? = parentPinOf(open(syncId, "vault"))
+
     /** The profile's plain settings as its Mac syncs them (the `settings` section): never the machine's own. */
     fun settings(syncId: String): JsonObject? = docs["$syncId:settings"] as? JsonObject
 

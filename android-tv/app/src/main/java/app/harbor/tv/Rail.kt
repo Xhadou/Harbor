@@ -195,11 +195,13 @@ fun Rail(model: AppModel, entry: FocusRequester, onOpen: (Boolean) -> Unit, onLe
                 }
                 Spacer(Modifier.height(14.dp))
             }
-            listOf(Place.Search, Place.Home, Place.Movies, Place.Shows, Place.Discover, Place.Anime, Place.Library).forEach { p ->
-                RailItem(iconFor(p), p.label, selected = model.place == p, (if (model.place == p) Modifier.focusRequester(entry) else Modifier).railSpot(pill, p.name)) { onPick(p) }
+            // A kid profile has its one page and the way to ask for another profile.
+            val places = if (model.kid) listOf(Place.Home) else listOf(Place.Search, Place.Home, Place.Movies, Place.Shows, Place.Discover, Place.Anime, Place.Library)
+            places.forEach { p ->
+                RailItem(iconFor(p), model.nameOf(p), selected = model.place == p, (if (model.place == p) Modifier.focusRequester(entry) else Modifier).railSpot(pill, p.name)) { onPick(p) }
             }
             Spacer(Modifier.weight(1f))
-            RailItem(iconFor(Place.Settings), Place.Settings.label, selected = model.place == Place.Settings,
+            if (!model.kid) RailItem(iconFor(Place.Settings), Place.Settings.label, selected = model.place == Place.Settings,
                 (if (model.place == Place.Settings) Modifier.focusRequester(entry) else Modifier).railSpot(pill, Place.Settings.name)) { onPick(Place.Settings) }
         }
     }
@@ -328,6 +330,6 @@ private fun Hint(model: AppModel, open: () -> Float) {
             Text(p?.name?.take(1)?.uppercase() ?: "H", style = H.label.copy(fontSize = 12.sp_()))
         }
         Spacer(Modifier.width(9.dp))
-        SoftSwap(model.place.label) { Text(it, style = H.label.copy(fontSize = 14.sp_(), color = H.text.copy(alpha = 0.92f)), maxLines = 1) }
+        SoftSwap(model.nameOf(model.place)) { Text(it, style = H.label.copy(fontSize = 14.sp_(), color = H.text.copy(alpha = 0.92f)), maxLines = 1) }
     }
 }
