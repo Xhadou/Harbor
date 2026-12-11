@@ -90,7 +90,7 @@ export const TopRankCard = memo(function TopRankCard({ meta, rank }: { meta: Met
           fontSize: "calc(100cqw * 230 / 228)",
           lineHeight: 1,
           letterSpacing: "-0.01em",
-          WebkitTextStroke: "2.6px var(--color-ink-muted)",
+          WebkitTextStroke: "5px var(--color-ink-muted)",
           WebkitMaskImage:
             "linear-gradient(to right, transparent 0, #000 12%, #000 54%, transparent 82%)",
           maskImage:
@@ -100,10 +100,10 @@ export const TopRankCard = memo(function TopRankCard({ meta, rank }: { meta: Met
         <span dir="ltr" className="flex">
           {rank >= 10 ? (
             <>
-              <span style={{ WebkitTextStroke: "2.6px var(--color-ink-muted)" }}>1</span>
+              <span style={{ WebkitTextStroke: "5px var(--color-ink-muted)" }}>1</span>
               <span
                 style={{
-                  WebkitTextStroke: "2.6px var(--color-ink-muted)",
+                  WebkitTextStroke: "5px var(--color-ink-muted)",
                   color: "var(--color-canvas)",
                   marginInlineStart: "-0.2em",
                 }}
@@ -175,16 +175,16 @@ export const AnimeRankCard = memo(function AnimeRankCard({
         style={{
           fontSize: "calc(100cqw * 240 / 228)",
           letterSpacing: "-0.02em",
-          WebkitTextStroke: "2.6px var(--color-ink-muted)",
+          WebkitTextStroke: "5px var(--color-ink-muted)",
         }}
       >
         <span dir="ltr">
           {rank >= 10 ? (
             <>
-              <span style={{ WebkitTextStroke: "2.6px var(--color-ink-muted)" }}>1</span>
+              <span style={{ WebkitTextStroke: "5px var(--color-ink-muted)" }}>1</span>
               <span
                 style={{
-                  WebkitTextStroke: "2.6px var(--color-ink-muted)",
+                  WebkitTextStroke: "5px var(--color-ink-muted)",
                   color: "var(--color-canvas)",
                   marginInlineStart: "-0.2em",
                 }}
