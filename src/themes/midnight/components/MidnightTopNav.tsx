@@ -63,7 +63,6 @@ const BROWSING_KINDS: ReadonlySet<Frame["kind"]> = new Set<Frame["kind"]>([
   "live",
   "sports",
   "vod",
-  "games",
   "music",
   "people",
   "grid",

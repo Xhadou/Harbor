@@ -259,7 +259,7 @@ export function ModifyInstallationRow() {
             "Harbor Setup isn't on this PC. Continuing downloads the full installer again and opens it, where you can change which features are installed.",
           )
         : t(
-            "Add or remove optional features — extensions, games, and the Music, eBook and Manga tabs. Changing them opens Harbor Setup.",
+            "Add or remove optional features — extensions and the Music, eBook and Manga tabs. Changing them opens Harbor Setup.",
           );
 
   return (

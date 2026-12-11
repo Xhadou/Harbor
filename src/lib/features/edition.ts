@@ -1,4 +1,4 @@
-// What this build carries. The Mac edition leaves four sections out of the app
+// What this build carries. The Mac edition leaves three sections out of the app
 // altogether (vite.config.ts decides which build that is); every other build,
 // and the test runner, carries everything.
 //
@@ -7,7 +7,6 @@
 // build, where a setting read at run time would only hide it.
 const lean = typeof __HARBOR_LEAN_EDITION__ !== "undefined" && __HARBOR_LEAN_EDITION__;
 
-export const HAS_GAMES = !lean;
 export const HAS_MUSIC = !lean;
 export const HAS_MANGA = !lean;
 export const HAS_EBOOK = !lean;

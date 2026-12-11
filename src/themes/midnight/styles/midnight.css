@@ -655,29 +655,6 @@
 }
 
 /* ==========================================================================
-   Games View Integration & Systematic Overlap Prevention
-   ========================================================================== */
-
-/* 1. Keep top capsule visible in Games view (overrides generic [data-games-library] hiding rule) */
-[data-games-layout="midnight"][data-games-library]:not([data-games-navigation])
-  .midnight-top-chrome,
-[data-theme-layout="midnight"]
-  [data-games-library]:not([data-games-navigation])
-  .midnight-top-chrome {
-  visibility: visible;
-  opacity: 1;
-  pointer-events: none;
-  translate: none;
-  transition-delay: 0s;
-}
-
-/* 2. Games library sidebar offset below the 80px Midnight top-dock band */
-[data-games-layout="midnight"] .games-library-sidebar {
-  margin-block-start: 80px;
-  height: calc(100% - 80px - var(--harbor-dock-gap, 0px));
-}
-
-/* ==========================================================================
    Hover Preview Island
    Portaled to <body>, so it is scoped by the document-level theme attribute.
    ========================================================================== */
