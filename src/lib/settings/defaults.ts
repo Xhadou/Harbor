@@ -2,7 +2,6 @@ import {
   DEFAULT_CONTROLLER_CURSOR_HIDE_MS,
   DEFAULT_CONTROLLER_CURSOR_SIZE,
 } from "@/lib/gamepad/cursor";
-import { DEFAULT_THEME } from "@/lib/theme";
 import { DEFAULT_FULLSCREEN_CLOCK_SIZE_PX } from "@/lib/local-time";
 import { AUTO_DISPLAY } from "@/lib/monitors";
 import type { Settings, SecondaryProfilePrivileges } from "./types";
@@ -496,7 +495,6 @@ export const DEFAULT: Settings = {
     sports: false,
     adult: true,
   },
-  theme: DEFAULT_THEME,
   customLogoMark: "",
   customLogoWordmark: "",
   customAppIcon: "",

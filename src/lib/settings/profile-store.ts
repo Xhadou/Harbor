@@ -16,9 +16,7 @@ export function sourceKeyFor(profileId: string, linked: boolean): string {
 }
 
 export function serializeSettings(settings: Settings): string {
-  const { backgroundImage: _drop, ...themeRest } = settings.theme;
-  void _drop;
-  return JSON.stringify({ ...settings, theme: themeRest });
+  return JSON.stringify(settings);
 }
 
 export function seedSharedFromLegacy(): void {

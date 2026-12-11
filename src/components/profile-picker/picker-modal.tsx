@@ -2,8 +2,6 @@ import { SoftDiv } from "@/components/soft-swap";
 import { useCoverNativeChrome } from "@/chrome/mac/use-native-chrome-cover";
 import { ChevronDown, Plus, X } from "@/views/settings/icons";
 import { Lock, Pencil } from "lucide-react";
-import { loadPickerBg } from "@/lib/theme-storage";
-import { KawaiiBunny } from "./kawaii-bunny";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
@@ -163,24 +161,6 @@ export function ProfilePickerModal() {
     };
   }, [pickerView.kind, pickerOpen]);
 
-  const [bg, setBg] = useState<{ image: string | null; dim: number }>({ image: null, dim: 55 });
-  useEffect(() => {
-    if (!pickerOpen) return;
-    let alive = true;
-    const mode = isNuvio ? "nuvio" : "stremio";
-    const reload = () => {
-      void loadPickerBg(mode).then((v) => {
-        if (alive) setBg(v);
-      });
-    };
-    reload();
-    window.addEventListener("harbor:picker-bg-changed", reload);
-    return () => {
-      alive = false;
-      window.removeEventListener("harbor:picker-bg-changed", reload);
-    };
-  }, [pickerOpen, isNuvio]);
-
   if (!shown) return null;
 
   const goList = () => setPickerView({ kind: "list" });
@@ -333,30 +313,10 @@ export function ProfilePickerModal() {
       data-tauri-drag-region
       onPointerDownCapture={settings.profileEntrySound ? primeEntrySound : undefined}
       onKeyDownCapture={settings.profileEntrySound ? primeEntrySound : undefined}
-      className={`fixed inset-0 z-[180] flex items-center justify-center ${
-        bg.image ? "bg-black" : "bg-canvas"
-      } ${arrivesAtOnce ? "" : "animate-picker-scrim"}`}
+      className={`fixed inset-0 z-[180] flex items-center justify-center bg-canvas ${
+        arrivesAtOnce ? "" : "animate-picker-scrim"
+      }`}
     >
-      {bg.image && (
-        <>
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{
-              backgroundImage: `url(${bg.image})`,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-            }}
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background: `linear-gradient(to bottom, rgb(0 0 0 / ${bg.dim / 100 + 0.14}) 0%, rgb(0 0 0 / ${bg.dim / 100}) 38%, rgb(0 0 0 / ${Math.min(0.94, bg.dim / 100 + 0.22)}) 100%)`,
-            }}
-          />
-        </>
-      )}
       <div
         ref={dialogRef}
         role="dialog"
@@ -408,7 +368,6 @@ export function ProfilePickerModal() {
         }}
         className={`relative flex max-h-[calc(100vh-3rem)] w-full ${isUnlock ? "max-w-[440px]" : showClose ? "max-w-[560px]" : "max-w-[860px]"} flex-col outline-none animate-picker-in ${showClose ? PANEL : ""}`}
       >
-        <KawaiiBunny />
         {showClose && (
           <button
             type="button"

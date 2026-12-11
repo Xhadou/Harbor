@@ -15,10 +15,6 @@ const searchHotkeySource = readFileSync(
   "utf8",
 );
 const topbarSource = readFileSync(new URL("../src/chrome/topbar.tsx", import.meta.url), "utf8");
-const royalTopbarSource = readFileSync(
-  new URL("../src/chrome/royal-topbar.tsx", import.meta.url),
-  "utf8",
-);
 const settingsNavSource = readFileSync(
   new URL("../src/views/settings/nav.tsx", import.meta.url),
   "utf8",
@@ -31,7 +27,6 @@ const settingsSidebarSource = readFileSync(
   new URL("../src/views/settings/settings-sidebar.tsx", import.meta.url),
   "utf8",
 );
-const themeSource = readFileSync(new URL("../src/lib/theme.ts", import.meta.url), "utf8");
 const globalStylesSource = readFileSync(new URL("../src/index.css", import.meta.url), "utf8");
 
 test("TV focus waits for navigation intent before applying page defaults", () => {
@@ -144,7 +139,7 @@ test("keyboard navigation handles Back before applying the global eligibility gu
   assert.ok(globalGuard > backHandler, "Back handling must precede the global eligibility guard");
 });
 
-test("vertical theme nav zones participate in sidebar edge navigation", () => {
+test("vertical nav zones participate in sidebar edge navigation", () => {
   const sidebarHelper = navigationSource.match(
     /function isInSidebar[\s\S]*?function isInTopChrome/,
   )?.[0];
@@ -153,7 +148,6 @@ test("vertical theme nav zones participate in sidebar edge navigation", () => {
   assert.match(sidebarHelper, /data-harbor-sidebar/);
   assert.match(sidebarHelper, /data-tv-nav-zone/);
   assert.match(sidebarHelper, /data-tv-top-chrome/);
-  assert.match(themeSource, /<aside class="fsh-rail" data-tv-nav-zone/);
 });
 
 test("sidebar entry and exit follow physical position in LTR and RTL", () => {
@@ -209,7 +203,7 @@ test("settings search separates navigation focus from explicit text mode", () =>
 });
 
 test("every global search listener uses the shared keyboard eligibility guard", () => {
-  for (const source of [searchHotkeySource, topbarSource, royalTopbarSource]) {
+  for (const source of [searchHotkeySource, topbarSource]) {
     assert.match(source, /if \(!shouldHandleGlobalKeyboardEvent\(e\)\) return;/);
   }
 });

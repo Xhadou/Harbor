@@ -1,4 +1,4 @@
-import { DEFAULT_THEME, resolveTokens, type ThemeSettings } from "./theme";
+import { DEFAULT_TOKENS } from "./theme";
 
 export type TrayThemeEntry = { id: string; name: string };
 
@@ -23,6 +23,9 @@ export type TrayDisplay = {
   menuWidth: number;
   themeWidth: number;
 };
+
+/** The id the native menu already knows for the one remaining entry. */
+export const TRAY_DEFAULT_THEME_ID = "cool-grey";
 
 export const TRAY_MENU_FONT = "13px system-ui";
 
@@ -50,12 +53,9 @@ export const TRAY_TOKEN_KEYS = [
 ] as const;
 
 export function resolveTrayTokens(
-  theme: ThemeSettings,
   computed: Partial<Record<string, string>>,
   supportsColor: (value: string) => boolean,
 ): Record<string, string> {
-  const defaults = resolveTokens(DEFAULT_THEME);
-  const active = resolveTokens(theme);
   const valid = (value: string | undefined): value is string =>
     !!value?.trim() &&
     !/^(?:inherit|initial|unset|revert(?:-layer)?|currentcolor)$/i.test(value.trim()) &&
@@ -64,8 +64,7 @@ export function resolveTrayTokens(
   return Object.fromEntries(
     TRAY_TOKEN_KEYS.map((key) => {
       const value = computed[key]?.trim();
-      const fallback = active[key];
-      return [key, valid(value) ? value : valid(fallback) ? fallback : defaults[key]];
+      return [key, valid(value) ? value : DEFAULT_TOKENS[key]];
     }),
   );
 }

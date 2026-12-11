@@ -27,33 +27,7 @@ type MacCoercible = {
   resumeDetailScroll?: boolean;
   _macDetailTopV1?: boolean;
   uiScale?: number;
-  theme?: {
-    preset: string;
-    backgroundImage: string | null;
-    fontPair: string;
-    customFontId?: string | null;
-    customColors: unknown;
-  };
 };
-
-function pinnedTheme<T extends NonNullable<MacCoercible["theme"]>>(theme: T): T {
-  if (
-    theme.preset === "custom" &&
-    theme.customColors === MAC_COLORS &&
-    theme.backgroundImage === null &&
-    theme.fontPair === "system"
-  ) {
-    return theme;
-  }
-  return {
-    ...theme,
-    preset: "custom",
-    backgroundImage: null,
-    fontPair: "system",
-    customFontId: null,
-    customColors: MAC_COLORS,
-  };
-}
 
 /** Destinations the Mac sidebar starts without. Hidden once; Settings can bring any back. */
 export const MAC_NAV_TRIM: readonly string[] = ["music", "manga", "ebook"];
@@ -61,7 +35,6 @@ export const MAC_NAV_TRIM: readonly string[] = ["music", "manga", "ebook"];
 export function coerceMacSettings<T extends MacCoercible>(settings: T, os: OsClass): T {
   if (os !== "macos") return settings;
   const wantsFullHero = "heroFull" in settings && settings.heroFull !== true;
-  const theme = settings.theme ? pinnedTheme(settings.theme) : undefined;
   const nav = settings._macNavTrimV1 ? undefined : settings.navCustomization;
   // A title page opens at its top. Off once; the switch in Settings turns
   // "reopen where I left it" back on and the flag keeps it on.
@@ -73,7 +46,6 @@ export function coerceMacSettings<T extends MacCoercible>(settings: T, os: OsCla
     settings.useNativeTitleBar &&
     !settings.hybridTitleBar &&
     !wantsFullHero &&
-    theme === settings.theme &&
     !nav &&
     !opensAtTop &&
     !zoomed
@@ -87,7 +59,6 @@ export function coerceMacSettings<T extends MacCoercible>(settings: T, os: OsCla
     ...(wantsFullHero ? { heroFull: true } : null),
     ...(opensAtTop ? { resumeDetailScroll: false, _macDetailTopV1: true } : null),
     ...(zoomed ? { uiScale: 1 } : null),
-    ...(theme ? { theme } : null),
     // The flag travels with the saved settings, so a destination the owner turns
     // back on afterwards is not hidden again.
     ...(nav

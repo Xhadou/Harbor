@@ -1764,7 +1764,6 @@ export function DetailView({
     [liveAwards, meta.name, releaseYearNum],
   );
   const heroAwardSummary = pickHeroAwards(awardSummary(awards));
-  const awardsInDescription = (settings.theme.preset as string) === "elegantfin";
   const renderHeroAwards = () => {
     if (isAnime) {
       const animeName =
@@ -1786,18 +1785,16 @@ export function DetailView({
     return null;
   };
   const awardsNode = renderHeroAwards();
-  const heroAwardsInline = awardsInDescription ? awardsNode : null;
-  const heroAwardsCorner = awardsInDescription ? null : awardsNode;
+  const heroAwardsCorner = awardsNode;
   const heroAccolades = (
     <AccoladeBadges imdbId={detail?.imdbId ?? (meta.id.startsWith("tt") ? meta.id : null)} />
   );
   const mangaAdaptationPoster = anilistExtra?.adaptations?.find(
     (n) => n.mediaType === "manga" && n.poster,
   )?.poster;
-  const mangaAwardCorner =
-    isAnime && !awardsInDescription ? (
-      <MangaAwardCorner title={title || meta.name} fallbackPoster={mangaAdaptationPoster} />
-    ) : null;
+  const mangaAwardCorner = isAnime ? (
+    <MangaAwardCorner title={title || meta.name} fallbackPoster={mangaAdaptationPoster} />
+  ) : null;
   const isSeries =
     detail?.kind != null
       ? detail.kind === "tv"
@@ -2699,7 +2696,7 @@ export function DetailView({
   );
 
   const hasHeroProviders = isAnime ? streamers.length > 0 : watchProviders.length > 0;
-  const hasHeroAside = !!(heroAwardsInline || hasHeroProviders);
+  const hasHeroAside = hasHeroProviders;
   const heroGridColumns =
     overview && hasHeroAside ? "xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]" : "";
 
@@ -2751,18 +2748,9 @@ export function DetailView({
           <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-canvas/85 via-canvas/35 to-transparent" />
 
           <div className="mac-pad absolute inset-x-0 bottom-0 px-12 pb-14">
-            <div
-              ref={meta.type === "movie" && !liveContext ? movieContextRef : undefined}
-              className={awardsInDescription ? "max-w-3xl" : undefined}
-            >
+            <div ref={meta.type === "movie" && !liveContext ? movieContextRef : undefined}>
               {tagline && !loading && !detectingAnime && (
-                <p
-                  className={`mb-4 text-[14px] font-medium uppercase tracking-[0.2em] ${
-                    awardsInDescription
-                      ? "text-white/85 [text-shadow:0_1px_12px_rgba(0,0,0,0.7)]"
-                      : "max-w-3xl text-ink-subtle"
-                  }`}
-                >
+                <p className="mb-4 max-w-3xl text-[14px] font-medium uppercase tracking-[0.2em] text-ink-subtle">
                   {tagline}
                 </p>
               )}
@@ -2796,31 +2784,25 @@ export function DetailView({
                   )}
                 </div>
               )}
-              {awardsInDescription ? (
-                <div className="mac-title-facts mt-6 flex flex-wrap items-center gap-3 text-[13px] font-medium text-ink-muted">
+              <div className="relative mt-6">
+                <div
+                  className={`mac-title-facts flex flex-wrap items-center gap-3 text-[13px] font-medium text-ink-muted ${
+                    heroAwardsCorner || mangaAwardCorner ? "pe-[240px]" : "max-w-3xl"
+                  }`}
+                >
                   {heroPills}
                 </div>
-              ) : (
-                <div className="relative mt-6">
-                  <div
-                    className={`mac-title-facts flex flex-wrap items-center gap-3 text-[13px] font-medium text-ink-muted ${
-                      heroAwardsCorner || mangaAwardCorner ? "pe-[240px]" : "max-w-3xl"
-                    }`}
-                  >
-                    {heroPills}
+                {(heroAwardsCorner || mangaAwardCorner) && (
+                  <div className="absolute end-0 bottom-0 flex translate-y-4 flex-col items-end gap-1.5">
+                    {mangaAwardCorner}
+                    {heroAwardsCorner}
                   </div>
-                  {(heroAwardsCorner || mangaAwardCorner) && (
-                    <div className="absolute end-0 bottom-0 flex translate-y-4 flex-col items-end gap-1.5">
-                      {mangaAwardCorner}
-                      {heroAwardsCorner}
-                    </div>
-                  )}
-                </div>
-              )}
+                )}
+              </div>
               <MovieReleaseCountdowns detail={detail} />
               <div
                 ref={actionRowRef}
-                className={`mac-title-actions mt-9 flex ${awardsInDescription ? "" : "w-fit max-w-full "}items-center gap-3 [&>*]:shrink-0`}
+                className="mac-title-actions mt-9 flex w-fit max-w-full items-center gap-3 [&>*]:shrink-0"
               >
                 {upcoming ? (
                   <UpcomingCta detail={detail} onTry={() => smartPlay()} />
@@ -3174,7 +3156,6 @@ export function DetailView({
               <div className="flex min-w-0 flex-col gap-6">
                 {isAnime && streamers.length > 0 && <StreamingLinks streamers={streamers} />}
                 {!isAnime && watchProviders.length > 0 && <WatchOn providers={watchProviders} />}
-                {heroAwardsInline}
               </div>
             )}
           </div>

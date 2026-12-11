@@ -1,6 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
 import { REMOTE_PROTO, REMOTE_WS_PATH, WEB_PORT } from "@/lib/remote/protocol";
-import { getThemeById } from "@/lib/theme";
 
 export type HarborIdentity = {
   id: string;
@@ -17,7 +16,6 @@ export type HarborInstance = {
   platform: string;
   version: string;
   commandable: boolean;
-  theme: string | null;
   isSelf: boolean;
 };
 
@@ -51,37 +49,7 @@ export function platformLabel(platform: string): string {
 export function describeInstance(instance: HarborInstance): string {
   const bits = [platformLabel(instance.platform)];
   if (instance.version) bits.push(`Harbor ${instance.version}`);
-  const theme = themeLabel(instance.theme ?? "");
-  if (theme) bits.push(theme);
   return bits.join(" / ");
-}
-
-function titleCase(id: string): string {
-  return id
-    .split(/[-_]/)
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
-
-export function themeLabel(id: string): string {
-  const clean = id.trim();
-  if (!clean) return "";
-  const known = getThemeById(clean);
-  if (known?.name) return known.name;
-  return titleCase(clean.startsWith("user:") ? clean.slice(5) : clean);
-}
-
-export type ThemeSwatch = readonly [string, string, string];
-
-export function themeSwatch(id: string | null | undefined): ThemeSwatch | null {
-  const clean = (id ?? "").trim();
-  if (!clean) return null;
-  const known = getThemeById(clean);
-  const raw = known?.swatch;
-  if (!Array.isArray(raw) || raw.length !== 3) return null;
-  if (!raw.every((entry) => typeof entry === "string" && entry.length > 0)) return null;
-  return [raw[0], raw[1], raw[2]] as const;
 }
 
 export function deviceStateOf(
@@ -113,7 +81,6 @@ export async function harborIdentity(): Promise<HarborIdentity | null> {
 
 export async function advertiseHarbor(opts: {
   commandable: boolean;
-  theme?: string | null;
   port?: number;
 }): Promise<boolean> {
   if (!isTauri) return false;
@@ -121,7 +88,6 @@ export async function advertiseHarbor(opts: {
     await invoke<string>("harbor_lan_advertise", {
       port: opts.port ?? WEB_PORT,
       commandable: opts.commandable,
-      theme: opts.theme ?? null,
     });
     return true;
   } catch {
@@ -200,7 +166,6 @@ function changedFrom(prev: HarborInstance | undefined, next: HarborInstance): bo
   if (!prev) return true;
   return (
     prev.commandable !== next.commandable ||
-    prev.theme !== next.theme ||
     prev.host !== next.host ||
     prev.port !== next.port ||
     prev.name !== next.name ||

@@ -1,7 +1,5 @@
 import { downloadText } from "@/lib/download-text";
 import { buildSyncBackup, type SyncBackup } from "@/lib/profile-sync/backup-payload";
-import { loadBgImage, saveBgImage } from "@/lib/theme-storage";
-import { readAllProfilesIdentity } from "@/lib/profiles";
 import { activeProfileId } from "@/lib/active-profile-id";
 import {
   flushSecrets,
@@ -25,7 +23,6 @@ const FORMAT = "harbor-backup";
 const VERSION = 1;
 
 export type BackupSectionKey =
-  | "theme"
   | "homeLayout"
   | "settings"
   | "addons"
@@ -60,18 +57,6 @@ type BackupSection = {
  * the broader `harbor.discover.` (feedDiscover).
  */
 export const BACKUP_SECTIONS: readonly BackupSection[] = [
-  {
-    key: "theme",
-    label: "Theme & backgrounds",
-    description: "Your chosen theme, custom themes, uploaded fonts, and the background image.",
-    patterns: [
-      "harbor.theme",
-      "harbor.custom-themes.v1",
-      "harbor.theme-uploads.v1",
-      "harbor.theme-client-id",
-      "harbor.theme-unseen.v1",
-    ],
-  },
   {
     key: "homeLayout",
     label: "Home layout",
@@ -261,7 +246,7 @@ export function isSectionKey(value: unknown): value is BackupSectionKey {
 /** The section a localStorage key belongs to; "other" is the catch-all. */
 export function sectionOf(key: string): BackupSectionKey {
   // A key that holds a credential is placed first, whatever broader prefix it also has
-  // (`harbor.theme-session` under Theme, `harbor.settings-secrets.v1` under Settings).
+  // (`harbor.settings-secrets.v1` under Settings).
   for (const section of CREDENTIAL_SECTIONS) {
     if (section.patterns.some((p) => key.startsWith(p))) return section.key;
   }
@@ -297,9 +282,6 @@ export type Backup = {
   data: Record<string, string>;
   /** Which sections this backup contains. Absent on legacy files (= everything). */
   sections?: BackupSectionKey[];
-  bgImages?: Record<string, string>;
-  /** @deprecated legacy single-image field from before per-profile backgrounds; still read on restore */
-  bgImage?: string | null;
   /**
    * A resolved snapshot of everything account sync owns, so the server side never
    * becomes the only copy of a household's customisation. That is the standing wound on
@@ -352,14 +334,6 @@ export async function buildBackup(selected?: BackupSectionKey[]): Promise<Backup
       else data[PLAYLISTS_KEY] = plain;
     }
   }
-  const includeBg = !sectionSet || sectionSet.has("theme");
-  const bgImages: Record<string, string> = {};
-  if (includeBg) {
-    for (const { id } of readAllProfilesIdentity()) {
-      const image = await loadBgImage(id);
-      if (image) bgImages[id] = image;
-    }
-  }
   return {
     format: FORMAT,
     version: VERSION,
@@ -370,7 +344,6 @@ export async function buildBackup(selected?: BackupSectionKey[]): Promise<Backup
     sections: sectionSet
       ? (ALL_SECTION_KEYS.filter((k) => sectionSet.has(k)) as BackupSectionKey[])
       : [...ALL_SECTION_KEYS],
-    ...(Object.keys(bgImages).length > 0 ? { bgImages } : {}),
   };
 }
 
@@ -501,15 +474,12 @@ export function parseBackup(text: string): ParsedBackup {
   if (Object.keys(data).length === 0 && !sealed) {
     return { ok: false, error: "This backup contained nothing restorable." };
   }
-  const sections = Array.isArray(b.sections)
-    ? (b.sections.filter(isSectionKey) as BackupSectionKey[])
-    : undefined;
-  const bgImages: Record<string, string> = {};
-  if (b.bgImages && typeof b.bgImages === "object") {
-    for (const [id, value] of Object.entries(b.bgImages)) {
-      if (typeof value === "string") bgImages[id] = value;
-    }
-  }
+  // Files made before the look became fixed may list a section that no longer exists. A file
+  // that listed only that section still names a section, so it must not read as a full backup.
+  const listed = Array.isArray(b.sections) ? (b.sections as unknown[]) : undefined;
+  const known = listed?.filter(isSectionKey) as BackupSectionKey[] | undefined;
+  const sections =
+    known && known.length === 0 && listed && listed.length > 0 ? ["other" as const] : known;
   return {
     ok: true,
     backup: {
@@ -519,8 +489,6 @@ export function parseBackup(text: string): ParsedBackup {
       exportedAt: typeof b.exportedAt === "string" ? b.exportedAt : "",
       data,
       ...(sections && sections.length > 0 ? { sections } : {}),
-      ...(Object.keys(bgImages).length > 0 ? { bgImages } : {}),
-      ...(typeof b.bgImage === "string" || b.bgImage === null ? { bgImage: b.bgImage } : {}),
       ...(sealed ? { sealed } : {}),
     },
   };
@@ -653,25 +621,6 @@ export async function applyBackup(backup: Backup): Promise<void> {
       setSecret(secretKeyForProfile(k, targetProfile), v);
     } catch {
       /* keep restoring the rest even if one entry is rejected */
-    }
-  }
-  const restoresTheme =
-    backup.sections == null || backup.sections.length === 0 || backup.sections.includes("theme");
-  if (restoresTheme) {
-    if (backup.bgImages) {
-      for (const [id, image] of Object.entries(backup.bgImages)) {
-        try {
-          await saveBgImage(image, id);
-        } catch {
-          /* background restore is best-effort */
-        }
-      }
-    } else if (backup.bgImage !== undefined) {
-      try {
-        await saveBgImage(backup.bgImage);
-      } catch {
-        /* background restore is best-effort */
-      }
     }
   }
   await flushSecrets();

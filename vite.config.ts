@@ -145,7 +145,7 @@ function macEditionDiet(): Plugin {
 export default defineConfig(({ mode }) => {
   const android = mode === "android" || process.env.HARBOR_TARGET === "android";
   const devHost = process.env.TAURI_DEV_HOST;
-  // The Mac edition ships without Music, Manga, Ebooks and the extra themes
+  // The Mac edition ships without Music, Manga, Ebooks and the seasonal pages
   // (src/lib/features/edition.ts). A build made on a Mac is that edition unless
   // HARBOR_EDITION says otherwise; the native side follows in scripts/tauri.mjs.
   const edition = process.env.HARBOR_EDITION ?? (process.platform === "darwin" ? "mac" : "full");

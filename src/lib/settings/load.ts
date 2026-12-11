@@ -1,10 +1,3 @@
-import {
-  DEFAULT_THEME,
-  FONT_PAIRS,
-  isKnownPreset,
-  type CustomColors,
-  type ThemeSettings,
-} from "@/lib/theme";
 import { languageName } from "@/lib/subtitles/language";
 import { ORIGINAL_AUDIO_LANG } from "@/lib/player/audio-language";
 import { sanitizeSeekStep } from "@/lib/seek-step";
@@ -103,58 +96,6 @@ function legacySeekStep(direction: "back" | "forward"): number | undefined {
   } catch {
     return undefined;
   }
-}
-
-function sanitizeCustomColors(c: unknown): CustomColors | null {
-  if (!c || typeof c !== "object") return null;
-  const obj = c as Partial<CustomColors>;
-  const keys: Array<keyof CustomColors> = [
-    "canvas",
-    "surface",
-    "elevated",
-    "raised",
-    "ink",
-    "inkMuted",
-    "inkSubtle",
-    "edge",
-    "accent",
-    "danger",
-  ];
-  const out = {} as CustomColors;
-  for (const k of keys) {
-    const v = obj[k];
-    if (typeof v !== "string" || !HEX_RE.test(v)) return null;
-    out[k] = v;
-  }
-  return out;
-}
-
-export function sanitizeTheme(t: Partial<ThemeSettings> | undefined): ThemeSettings {
-  if (!t) return DEFAULT_THEME;
-  const isBuiltIn =
-    typeof t.preset === "string" && t.preset !== "custom" && isKnownPreset(t.preset);
-  const isUserPreset = typeof t.preset === "string" && t.preset.startsWith("user:");
-  const isPreset = isBuiltIn || isUserPreset;
-  const isCustom = t.preset === "custom";
-  const fontOk = typeof t.fontPair === "string" && t.fontPair in FONT_PAIRS;
-  const dimOk = typeof t.backgroundDim === "number" && t.backgroundDim >= 0 && t.backgroundDim <= 1;
-  const imgOk =
-    t.backgroundImage == null ||
-    (typeof t.backgroundImage === "string" && t.backgroundImage.length < 3_000_000);
-  const customColors = sanitizeCustomColors(t.customColors);
-  const preset: ThemeSettings["preset"] = isPreset
-    ? (t.preset as ThemeSettings["preset"])
-    : isCustom && customColors
-      ? "custom"
-      : DEFAULT_THEME.preset;
-  return {
-    preset,
-    fontPair: fontOk ? (t.fontPair as ThemeSettings["fontPair"]) : DEFAULT_THEME.fontPair,
-    backgroundDim: dimOk ? (t.backgroundDim as number) : DEFAULT_THEME.backgroundDim,
-    backgroundImage: imgOk ? (t.backgroundImage ?? null) : null,
-    customColors,
-    customFontId: typeof t.customFontId === "string" ? t.customFontId : null,
-  };
 }
 
 let cachedKey: string | null = null;
@@ -629,7 +570,6 @@ function parseStoredSettingsRaw(raw: string | null): {
         parsed.seekForwardStepShortSec,
         DEFAULT.seekForwardStepShortSec,
       ),
-      theme: sanitizeTheme(parsed.theme),
       animeTitleLanguage:
         parsed.animeTitleLanguage === "romaji" || parsed.animeTitleLanguage === "native"
           ? parsed.animeTitleLanguage
