@@ -49,6 +49,25 @@ you between a Mac and a TV. The account service is run by us on Cloudflare. It k
 - Technical details any service sees: your internet address and the size and timing of requests.
   Failed sign-in attempts are counted for a short time to slow down guessing.
 
+**Public profile, status and friends (with a Harbor account).** Every Harbor account has a profile
+page, and its address is the account's username, so **a username is public**: anyone can open the
+page, and anyone signed in can find the username by searching. The page can show the following,
+all of which we store and can read:
+
+- A display name, a short line about you, a longer description, a location and pronouns, if you
+  fill them in, and a picture if you add one.
+- Your presence (online, away, do not disturb), and the title, episode and picture of what you are
+  watching now. This is kept for a few minutes after the last update and then ignored.
+- Counts: titles watched, movies, episodes, hours watched and manga read; and a short list of your
+  recent activity (title, picture, and when you watched, finished, rated or favourited it).
+- Your friends list and the requests sent to you, with a notification for each request.
+
+In Settings you can make your profile private (only friends see it), switch your activity off, and
+choose who sees your friends list: everyone, friends or only you. Friends are added by request and
+need to be accepted. Your profile, status and friends are separate from the sealed data above; we
+do not read your library or watch history, only what the profile page shows. Pictures on the page
+are accepted only from a short list of artwork sites.
+
 **Watch Together (optional).** Harbor's public relay, also run by us on Cloudflare, passes play,
 pause, seek, chat and presence between the people in a room, which is a six-character code. It
 does not store what passes through it and it does not carry video: each person streams their own
