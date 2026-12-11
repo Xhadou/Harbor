@@ -1,5 +1,4 @@
 import { DEFAULT_AI_MODEL, migrateModelId, supportsSampling } from "@/lib/ai-models";
-import { HARBOR_API_BASE } from "@/lib/config/endpoints";
 import { LANGUAGES, type UiLanguage } from "@/lib/i18n";
 import { safeFetch } from "@/lib/safe-fetch";
 
@@ -248,7 +247,7 @@ export async function translateWithAi(
     "Content-Type": "application/json",
   };
   if (!ai.groq) {
-    headers["HTTP-Referer"] = HARBOR_API_BASE;
+    headers["HTTP-Referer"] = "https://github.com/Xhadou/Harbor";
     headers["X-Title"] = "Harbor";
   }
   const res = await fetch(ai.groq ? GROQ_URL : OPENROUTER_URL, {

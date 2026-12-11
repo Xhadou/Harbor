@@ -534,7 +534,7 @@ export function parseBrackets(wikitext: string): LiquipediaBracket[] {
   });
 }
 
-const AGENT = "HarborEsports/1.0 (https://harborcommunity.site; bugs@harborcommunity.site)";
+const AGENT = "HarborEsports/1.0 (https://github.com/Xhadou/Harbor)";
 
 /**
  * Api-User-Agent is MediaWiki's own channel for platforms that own the User-Agent header. Harbor's
