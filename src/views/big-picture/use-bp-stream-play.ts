@@ -95,7 +95,7 @@ export function useBpStreamPlay(params: {
   const autoFiredRef = useRef(false);
   const isAnimeMetaId = ANIME_ID_RE.test(meta.id);
   const seasonLock = settings.seasonSourceLock && (meta.type === "series" || isAnimeMetaId);
-  const p2pAutoConsent = settings.p2pAutoConsent || !!kid;
+  const p2pAutoConsent = settings.p2pAutoConsent;
   const season = isAnimeMetaId ? null : (episode?.season ?? null);
   const episodeNo = isAnimeMetaId ? null : (episode?.episode ?? null);
 
