@@ -1,8 +1,3 @@
-import {
-  listNotifications,
-  markNotificationsRead,
-  type ThemeNotification,
-} from "@/lib/theme-store";
 import { t } from "@/lib/i18n";
 import { badgeIconUrl } from "@/views/profile/badge-catalog";
 import { socialGet, socialPost } from "./client";
@@ -40,28 +35,6 @@ function ms(x: string | number | undefined): number {
   if (typeof x === "number") return x;
   if (typeof x === "string") return Date.parse(x) || 0;
   return 0;
-}
-
-function themeToCenter(n: ThemeNotification): CenterNotif {
-  const name = n.themeName || t("Your theme");
-  const count = String(n.count);
-  let title = t("{actor} commented on {name}", {
-    actor: n.actor || t("Someone"),
-    name,
-  });
-  if (n.type === "downloads") title = t("{name} hit {count} downloads", { name, count });
-  else if (n.type === "stars")
-    title = t("{name} reached {count} five-star ratings", { name, count });
-  return {
-    id: `t:${n.id}`,
-    source: "theme",
-    kind: n.type,
-    title,
-    cover: n.cover || undefined,
-    count: n.count ?? undefined,
-    createdAt: ms(n.createdAt),
-    read: !!n.read,
-  };
 }
 
 function socialToCenter(n: SocialNotif): CenterNotif {
@@ -116,23 +89,17 @@ function socialToCenter(n: SocialNotif): CenterNotif {
 export async function fetchAllNotifications(
   signal?: AbortSignal,
 ): Promise<{ items: CenterNotif[]; unread: number }> {
-  const [theme, social] = await Promise.all([
-    listNotifications().catch(() => ({ notifications: [] as ThemeNotification[], unread: 0 })),
-    socialGet<{ notifications: SocialNotif[]; unread: number }>(
-      "/social/me/notifications",
-      signal,
-    ).catch(() => ({ notifications: [] as SocialNotif[], unread: 0 })),
-  ]);
-  const items = [
-    ...(theme.notifications || []).map(themeToCenter),
-    ...(social.notifications || []).map(socialToCenter),
-  ].sort((a, b) => b.createdAt - a.createdAt);
-  return { items, unread: (theme.unread || 0) + (social.unread || 0) };
+  // Theme notifications came from the old community server; the account service has none.
+  const social = await socialGet<{ notifications: SocialNotif[]; unread: number }>(
+    "/social/me/notifications",
+    signal,
+  ).catch(() => ({ notifications: [] as SocialNotif[], unread: 0 }));
+  const items = (social.notifications || [])
+    .map(socialToCenter)
+    .sort((a, b) => b.createdAt - a.createdAt);
+  return { items, unread: social.unread || 0 };
 }
 
 export async function markAllNotificationsRead(): Promise<void> {
-  await Promise.all([
-    markNotificationsRead().catch(() => {}),
-    socialPost("/social/me/notifications/read", {}).catch(() => {}),
-  ]);
+  await socialPost("/social/me/notifications/read", {}).catch(() => {});
 }

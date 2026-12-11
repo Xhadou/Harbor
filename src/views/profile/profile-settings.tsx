@@ -34,6 +34,7 @@ import { FavoritesPicker } from "./favorites-picker";
 import { ShownBadgesPicker, pickableBadges } from "./shown-badges-picker";
 import { HeroStatsPicker } from "./hero-stats-picker";
 import { ProfileCardsPicker } from "./profile-cards-picker";
+import { PROFILE_UNSUPPORTED_PARTS } from "./social-flags";
 import { ProfileMedia } from "./profile-media";
 import { LocationSelect } from "./location-select";
 import { CustomizationPanel } from "./customization/customization-panel";
@@ -346,7 +347,8 @@ export function ProfileSettings({
   const set = <K extends keyof ProfileSettingsInput>(k: K, v: ProfileSettingsInput[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
 
-  const urlBlocked = urlStatus === "taken" || urlStatus === "invalid";
+  const urlBlocked =
+    PROFILE_UNSUPPORTED_PARTS && (urlStatus === "taken" || urlStatus === "invalid");
 
   const togglePrivate = async () => {
     const next = !form.private;
@@ -540,37 +542,41 @@ export function ProfileSettings({
                       </Field>
                     </div>
 
-                    <Field label={t("Custom url")} hint="harborcommunity.site/u/">
-                      <div className="relative">
-                        <input
-                          value={form.customUrl}
-                          maxLength={24}
-                          onChange={(e) => set("customUrl", e.target.value.toLowerCase())}
-                          className={`${inputCls} pe-28 ${urlBlocked ? "ring-danger" : ""}`}
-                          placeholder="your-handle"
-                          autoCapitalize="off"
-                          spellCheck={false}
-                        />
-                        <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center">
-                          <UrlStatusPill status={urlStatus} />
-                        </span>
-                      </div>
-                    </Field>
+                    {PROFILE_UNSUPPORTED_PARTS && (
+                      <>
+                        <Field label={t("Custom url")} hint="harborcommunity.site/u/">
+                          <div className="relative">
+                            <input
+                              value={form.customUrl}
+                              maxLength={24}
+                              onChange={(e) => set("customUrl", e.target.value.toLowerCase())}
+                              className={`${inputCls} pe-28 ${urlBlocked ? "ring-danger" : ""}`}
+                              placeholder="your-handle"
+                              autoCapitalize="off"
+                              spellCheck={false}
+                            />
+                            <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center">
+                              <UrlStatusPill status={urlStatus} />
+                            </span>
+                          </div>
+                        </Field>
 
-                    <Field
-                      label={t("Profile song")}
-                      hint={t("YouTube, SoundCloud or Spotify link")}
-                    >
-                      <input
-                        value={form.audioUrl}
-                        maxLength={400}
-                        onChange={(e) => set("audioUrl", e.target.value.trim())}
-                        className={inputCls}
-                        placeholder="https://youtu.be/..."
-                        spellCheck={false}
-                      />
-                      <SongTimes url={form.audioUrl} onChange={(u) => set("audioUrl", u)} />
-                    </Field>
+                        <Field
+                          label={t("Profile song")}
+                          hint={t("YouTube, SoundCloud or Spotify link")}
+                        >
+                          <input
+                            value={form.audioUrl}
+                            maxLength={400}
+                            onChange={(e) => set("audioUrl", e.target.value.trim())}
+                            className={inputCls}
+                            placeholder="https://youtu.be/..."
+                            spellCheck={false}
+                          />
+                          <SongTimes url={form.audioUrl} onChange={(u) => set("audioUrl", u)} />
+                        </Field>
+                      </>
+                    )}
 
                     <Field label={t("About")}>
                       <AboutEditor
@@ -590,20 +596,24 @@ export function ProfileSettings({
 
                     <ProfileMedia summary={summary} onSaved={onSaved} />
 
-                    <ProfileThemePicker summary={summary} onSaved={onSaved} />
+                    {PROFILE_UNSUPPORTED_PARTS && (
+                      <>
+                        <ProfileThemePicker summary={summary} onSaved={onSaved} />
 
-                    <ActionRow
-                      title={t("Customize profile")}
-                      desc={t("Custom font, page background, and a freeform HTML/CSS canvas")}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setCustomizing(true)}
-                        className={`${cardBtn} gap-1.5`}
-                      >
-                        <Palette size={16} /> {t("Customize")}
-                      </button>
-                    </ActionRow>
+                        <ActionRow
+                          title={t("Customize profile")}
+                          desc={t("Custom font, page background, and a freeform HTML/CSS canvas")}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setCustomizing(true)}
+                            className={`${cardBtn} gap-1.5`}
+                          >
+                            <Palette size={16} /> {t("Customize")}
+                          </button>
+                        </ActionRow>
+                      </>
+                    )}
 
                     {onArrange && (
                       <ActionRow
@@ -631,46 +641,50 @@ export function ProfileSettings({
                     />
 
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <ShowcaseCard
-                        title={t("Favourites")}
-                        desc={t("Show your favourite games, books and music on your profile")}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setPickingFav("game")}
-                          className={cardBtn}
-                        >
-                          {t("Games")}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setPickingFav("book")}
-                          className={cardBtn}
-                        >
-                          {t("Books")}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setPickingFav("music")}
-                          className={cardBtn}
-                        >
-                          {t("Music")}
-                        </button>
-                      </ShowcaseCard>
-
-                      {canPickBadges && (
-                        <ShowcaseCard
-                          title={t("Shown badges")}
-                          desc={t("Choose which badges appear by your name, and their order")}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => setPickingBadges(true)}
-                            className={cardBtn}
+                      {PROFILE_UNSUPPORTED_PARTS && (
+                        <>
+                          <ShowcaseCard
+                            title={t("Favourites")}
+                            desc={t("Show your favourite games, books and music on your profile")}
                           >
-                            {t("Choose")}
-                          </button>
-                        </ShowcaseCard>
+                            <button
+                              type="button"
+                              onClick={() => setPickingFav("game")}
+                              className={cardBtn}
+                            >
+                              {t("Games")}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPickingFav("book")}
+                              className={cardBtn}
+                            >
+                              {t("Books")}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPickingFav("music")}
+                              className={cardBtn}
+                            >
+                              {t("Music")}
+                            </button>
+                          </ShowcaseCard>
+
+                          {PROFILE_UNSUPPORTED_PARTS && canPickBadges && (
+                            <ShowcaseCard
+                              title={t("Shown badges")}
+                              desc={t("Choose which badges appear by your name, and their order")}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => setPickingBadges(true)}
+                                className={cardBtn}
+                              >
+                                {t("Choose")}
+                              </button>
+                            </ShowcaseCard>
+                          )}
+                        </>
                       )}
 
                       <ShowcaseCard
@@ -701,22 +715,24 @@ export function ProfileSettings({
                         </button>
                       </ShowcaseCard>
 
-                      <ShowcaseCard
-                        title={t("Minecraft")}
-                        desc={
-                          form.minecraftName
-                            ? t("Showing {name}", { name: form.minecraftName })
-                            : t("Show a Minecraft card with your username")
-                        }
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setPickingMinecraft(true)}
-                          className={cardBtn}
+                      {PROFILE_UNSUPPORTED_PARTS && (
+                        <ShowcaseCard
+                          title={t("Minecraft")}
+                          desc={
+                            form.minecraftName
+                              ? t("Showing {name}", { name: form.minecraftName })
+                              : t("Show a Minecraft card with your username")
+                          }
                         >
-                          {t("Choose")}
-                        </button>
-                      </ShowcaseCard>
+                          <button
+                            type="button"
+                            onClick={() => setPickingMinecraft(true)}
+                            className={cardBtn}
+                          >
+                            {t("Choose")}
+                          </button>
+                        </ShowcaseCard>
+                      )}
                     </div>
                   </div>
                 )}
@@ -840,69 +856,75 @@ export function ProfileSettings({
                       </button>
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 rounded-xl bg-elevated px-4 py-3.5 ring-1 ring-edge-soft">
-                      <div className="min-w-0">
-                        <div className="text-[13.5px] font-medium text-ink">
-                          {t("Show your Simkl card")}
+                    {PROFILE_UNSUPPORTED_PARTS && (
+                      <>
+                        <div className="flex items-center justify-between gap-3 rounded-xl bg-elevated px-4 py-3.5 ring-1 ring-edge-soft">
+                          <div className="min-w-0">
+                            <div className="text-[13.5px] font-medium text-ink">
+                              {t("Show your Simkl card")}
+                            </div>
+                            <div className="mt-0.5 text-[12.5px] leading-relaxed text-ink-subtle">
+                              {t(
+                                "Off by default. Shows your Simkl avatar, name and watch stats on your profile for anyone who visits. Manage the connection itself in Settings, Simkl.",
+                              )}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={settings.showSimklCard}
+                            aria-label={t("Show your Simkl card")}
+                            onClick={() => {
+                              const next = !settings.showSimklCard;
+                              updateSettings({ showSimklCard: next });
+                              if (!next)
+                                void socialPatch("/social/me/profile", { simkl: null }).catch(
+                                  () => {},
+                                );
+                            }}
+                            style={{ minHeight: 0 }}
+                            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${settings.showSimklCard ? "bg-accent" : "bg-edge"}`}
+                          >
+                            <span
+                              className={`block h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${settings.showSimklCard ? "translate-x-5" : "translate-x-0"}`}
+                            />
+                          </button>
                         </div>
-                        <div className="mt-0.5 text-[12.5px] leading-relaxed text-ink-subtle">
-                          {t(
-                            "Off by default. Shows your Simkl avatar, name and watch stats on your profile for anyone who visits. Manage the connection itself in Settings, Simkl.",
-                          )}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={settings.showSimklCard}
-                        aria-label={t("Show your Simkl card")}
-                        onClick={() => {
-                          const next = !settings.showSimklCard;
-                          updateSettings({ showSimklCard: next });
-                          if (!next)
-                            void socialPatch("/social/me/profile", { simkl: null }).catch(() => {});
-                        }}
-                        style={{ minHeight: 0 }}
-                        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${settings.showSimklCard ? "bg-accent" : "bg-edge"}`}
-                      >
-                        <span
-                          className={`block h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${settings.showSimklCard ? "translate-x-5" : "translate-x-0"}`}
-                        />
-                      </button>
-                    </div>
 
-                    <div className="flex items-center justify-between gap-3 rounded-xl bg-elevated px-4 py-3.5 ring-1 ring-edge-soft">
-                      <div className="min-w-0">
-                        <div className="text-[13.5px] font-medium text-ink">
-                          {t("Show your Letterboxd card")}
+                        <div className="flex items-center justify-between gap-3 rounded-xl bg-elevated px-4 py-3.5 ring-1 ring-edge-soft">
+                          <div className="min-w-0">
+                            <div className="text-[13.5px] font-medium text-ink">
+                              {t("Show your Letterboxd card")}
+                            </div>
+                            <div className="mt-0.5 text-[12.5px] leading-relaxed text-ink-subtle">
+                              {t(
+                                "Off by default. Shows your Letterboxd name, lists and film counts on your profile for anyone who visits. Manage the connection itself in Settings, Letterboxd.",
+                              )}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={settings.showLetterboxdCard}
+                            aria-label={t("Show your Letterboxd card")}
+                            onClick={() => {
+                              const next = !settings.showLetterboxdCard;
+                              updateSettings({ showLetterboxdCard: next });
+                              if (!next)
+                                void socialPatch("/social/me/profile", { letterboxd: null }).catch(
+                                  () => {},
+                                );
+                            }}
+                            style={{ minHeight: 0 }}
+                            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${settings.showLetterboxdCard ? "bg-accent" : "bg-edge"}`}
+                          >
+                            <span
+                              className={`block h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${settings.showLetterboxdCard ? "translate-x-5" : "translate-x-0"}`}
+                            />
+                          </button>
                         </div>
-                        <div className="mt-0.5 text-[12.5px] leading-relaxed text-ink-subtle">
-                          {t(
-                            "Off by default. Shows your Letterboxd name, lists and film counts on your profile for anyone who visits. Manage the connection itself in Settings, Letterboxd.",
-                          )}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={settings.showLetterboxdCard}
-                        aria-label={t("Show your Letterboxd card")}
-                        onClick={() => {
-                          const next = !settings.showLetterboxdCard;
-                          updateSettings({ showLetterboxdCard: next });
-                          if (!next)
-                            void socialPatch("/social/me/profile", { letterboxd: null }).catch(
-                              () => {},
-                            );
-                        }}
-                        style={{ minHeight: 0 }}
-                        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${settings.showLetterboxdCard ? "bg-accent" : "bg-edge"}`}
-                      >
-                        <span
-                          className={`block h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${settings.showLetterboxdCard ? "translate-x-5" : "translate-x-0"}`}
-                        />
-                      </button>
-                    </div>
+                      </>
+                    )}
                   </div>
                 )}
               </div>

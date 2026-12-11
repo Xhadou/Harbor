@@ -7,11 +7,11 @@ import { useT } from "@/lib/i18n";
 import { useEscape } from "@/components/modal-shell";
 import {
   STAT_LABELS,
-  STAT_ORDER,
   sanitizeStatLayout,
   watchMinutes,
   type StatKey,
 } from "@/lib/profile-card-layout";
+import { profileStats } from "./social-flags";
 import { compactNumber, formatWatchTime } from "./profile-bits";
 import type { ProfileCounts, ProfileSummary } from "./profile-types";
 
@@ -89,17 +89,17 @@ export function HeroStatsPicker({
   useEscape(onClose);
   const [hidden, setHidden] = useState<StatKey[]>(() => {
     const saved = sanitizeStatLayout((summary as { statLayout?: unknown }).statLayout).hidden ?? [];
-    return STAT_ORDER.filter((k) => saved.includes(k));
+    return profileStats().filter((k) => saved.includes(k));
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const shown = STAT_ORDER.filter((k) => !hidden.includes(k));
+  const shown = profileStats().filter((k) => !hidden.includes(k));
 
   const toggle = (key: StatKey) => {
     setHidden((cur) => {
       if (cur.includes(key)) return cur.filter((k) => k !== key);
-      if (STAT_ORDER.length - cur.length <= 1) return cur;
+      if (profileStats().length - cur.length <= 1) return cur;
       return [...cur, key];
     });
   };
@@ -146,7 +146,7 @@ export function HeroStatsPicker({
             )}
           </p>
           <div className="grid grid-cols-3 gap-2.5">
-            {STAT_ORDER.map((k) => {
+            {profileStats().map((k) => {
               const visible = !hidden.includes(k);
               return (
                 <StatTile
@@ -165,7 +165,7 @@ export function HeroStatsPicker({
 
         <div className="flex items-center justify-between gap-3 border-t border-edge-soft px-6 py-4">
           <span className="text-[13px] tabular-nums text-ink-subtle">
-            {t("{count} of {total} showing", { count: shown.length, total: STAT_ORDER.length })}
+            {t("{count} of {total} showing", { count: shown.length, total: profileStats().length })}
           </span>
           <div className="flex items-center gap-3">
             <button
