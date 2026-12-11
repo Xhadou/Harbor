@@ -539,6 +539,21 @@ test("floating login retains the original theme trigger after its menu item disa
   }
 });
 
+test("a Harbor profile destination requiring authentication uses the same popup focus target", async () => {
+  const f = await fixture(true, true);
+  try {
+    await f.render("pill");
+    const trigger = document.querySelector<HTMLButtonElement>("button[aria-haspopup='menu']")!;
+    await f.open();
+    await f.click(f.button("View my profile"));
+    assert.ok(document.querySelector("[aria-label='Harbor account'][role='dialog']"));
+    assert.ok(f.dialogReturnFocus() === trigger, "the fallback retains its profile trigger");
+    assert.equal(f.signOuts(), 0);
+  } finally {
+    await f.close();
+  }
+});
+
 test("pressing a floating menu action does not dismiss it before the click", async () => {
   const f = await fixture(false, false);
   try {
