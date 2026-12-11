@@ -893,7 +893,8 @@ const misc: Record<string, string> = {
     "الرائج، وما يُعرض في السينما، وما هو متاح على كل منصّة بث.",
   "Your Stremio library + addons sync in untouched.":
     "تتزامن مكتبة Stremio وإضافاتك كما هي دون تغيير.",
-  "No telemetry, no servers, no bundled keys.": "لا قياس عن بُعد، ولا خوادم، ولا مفاتيح مُضمَّنة.",
+  "No ads, no tracking. Your data stays on your device unless you turn on sync.":
+    "بلا إعلانات ولا تتبّع. تبقى بياناتك على جهازك ما لم تفعّل المزامنة.",
 
   "Built for Adventure!": "صُنع للمغامرة!",
 

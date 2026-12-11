@@ -431,8 +431,8 @@ const misc: Record<string, string> = {
     "Thịnh hành, đang chiếu rạp và nội dung trên mọi dịch vụ phát trực tuyến.",
   "Your Stremio library + addons sync in untouched.":
     "Thư viện Stremio và tiện ích bổ sung của bạn được đồng bộ nguyên vẹn.",
-  "No telemetry, no servers, no bundled keys.":
-    "Không thu thập dữ liệu từ xa, không máy chủ, không khóa đi kèm.",
+  "No ads, no tracking. Your data stays on your device unless you turn on sync.":
+    "Không quảng cáo, không theo dõi. Dữ liệu của bạn ở lại trên thiết bị trừ khi bạn bật đồng bộ.",
   "Built for Adventure!": "Được tạo ra cho cuộc phiêu lưu!",
   "Hero, Top 10, Trending, In Theaters, per-service rails. Your addons append underneath.":
     "Nổi bật, Top 10, Thịnh hành, Đang chiếu rạp và các hàng theo từng dịch vụ. Tiện ích bổ sung của bạn sẽ được thêm bên dưới.",

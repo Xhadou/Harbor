@@ -5869,7 +5869,7 @@
   "No Suwayomi server at this address": "此地址没有 Suwayomi 服务器",
   "no tab locks": "没有锁定的标签页",
   "No tabs selected": "未选择标签页",
-  "No telemetry, no servers, no bundled keys.": "无遥测、无服务器、不内置密钥。",
+  "No ads, no tracking. Your data stays on your device unless you turn on sync.": "无广告，无追踪。除非开启同步，否则你的数据只保存在设备上。",
   "No themes match your filter.": "没有符合筛选条件的主题。",
   "No themes match your search.": "没有与你的搜索匹配的主题。",
   "No themes to share yet": "暂无可分享的主题",
