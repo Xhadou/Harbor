@@ -1,7 +1,4 @@
 import { useEffect, useState } from "react";
-import { safeFetch } from "@/lib/safe-fetch";
-import { authToken } from "@/lib/theme-auth";
-import { HARBOR_API_BASE } from "@/lib/config/endpoints";
 
 export type PresenceStatus = "online" | "away" | "dnd" | "offline";
 
@@ -58,16 +55,6 @@ export function subscribeStatus(fn: () => void): () => void {
   };
 }
 
-async function savePresence(next: PresenceStatus): Promise<void> {
-  const token = authToken();
-  if (!token) return;
-  await safeFetch(`${HARBOR_API_BASE}/themes/api/social/me/profile`, {
-    method: "PATCH",
-    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-    body: JSON.stringify({ presence: next }),
-  });
-}
-
 export function resolvePresence(value: unknown, online = false): PresenceStatus {
   if (value === "online" || value === "away" || value === "dnd" || value === "offline") {
     return value;
@@ -88,8 +75,8 @@ export function setStatus(next: PresenceStatus): void {
   } catch {
     /* ignore */
   }
+  // The status stays on this device: Harbor's service has no presence endpoint.
   for (const fn of subs) fn();
-  void savePresence(next).catch(() => {});
 }
 
 export function useMyPresence(): PresenceStatus {

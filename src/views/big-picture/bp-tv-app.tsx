@@ -2,8 +2,6 @@ import { Suspense, lazy, useEffect, type ComponentType, type ReactNode } from "r
 import { CurfewGuard } from "@/components/curfew-guard";
 import { GamepadRunner } from "@/components/gamepad-runner";
 import { TogetherLeaveForLiveModal } from "@/components/together-leave-for-live-modal";
-import { HarborAvatarSync } from "@/components/harbor-avatar-sync";
-import { HarborNameSync } from "@/components/harbor-name-sync";
 import { ProfileIdentitySync } from "@/lib/profile-identity-sync";
 import { ProfileSyncRunner } from "@/lib/profile-sync";
 import { SettingsProfileBridge } from "@/lib/settings-profile-bridge";
@@ -108,8 +106,6 @@ function BpTvRoot() {
           tracker sessions kept the previous profile's tokens, and CURFEW WAS NOT
           ENFORCED on the one device children actually use. */}
       <ProfileIdentitySync />
-      <HarborAvatarSync />
-      <HarborNameSync />
       <SettingsProfileBridge />
       <TrackerProfileBridge />
       <ProfileSyncRunner />
