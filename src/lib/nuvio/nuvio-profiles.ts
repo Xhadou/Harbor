@@ -10,7 +10,6 @@ import {
   isNuvioSignedIn,
   getNuvioAccountId,
 } from "./nuvio-client";
-import { safeFetch } from "@/lib/safe-fetch";
 import { pushAvatarToEcosystem } from "@/lib/account/avatar-sync";
 import {
   fetchNuvioAddons,
@@ -295,71 +294,11 @@ export async function pushNuvioProfiles(payloads: ProfilePushPayload[]): Promise
 const NUVIO_AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 const NUVIO_AVATAR_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 
-async function uploadAvatarToPublicHost(blob: Blob, filename: string): Promise<string | null> {
-  try {
-    const fd = new FormData();
-    fd.append("reqtype", "fileupload");
-    fd.append("fileToUpload", blob, filename);
-    const res = await safeFetch("https://catbox.moe/user/api.php", {
-      method: "POST",
-      body: fd,
-    });
-    if (res.ok) {
-      const text = (await res.text()).trim();
-      if (text.startsWith("http://") || text.startsWith("https://")) return text;
-    }
-  } catch (err) {
-    console.warn("[nuvio] Catbox avatar upload failed, trying tmpfiles", err);
-  }
-
-  try {
-    const fd = new FormData();
-    fd.append("file", blob, filename);
-    const res = await safeFetch("https://tmpfiles.org/api/v1/upload", {
-      method: "POST",
-      body: fd,
-    });
-    if (res.ok) {
-      const json = (await res.json()) as { status?: string; data?: { url?: string } };
-      if (json?.status === "success" && json.data?.url) {
-        return json.data.url.replace("tmpfiles.org/", "tmpfiles.org/dl/");
-      }
-    }
-  } catch (err) {
-    console.warn("[nuvio] Tmpfiles avatar upload failed, trying freeimage", err);
-  }
-
-  try {
-    const fd = new FormData();
-    fd.append("key", "6d207e02198a847aa98d0a2a901485a5");
-    fd.append("action", "upload");
-    fd.append("source", blob, filename);
-    const res = await safeFetch("https://freeimage.host/api/1/upload", {
-      method: "POST",
-      body: fd,
-    });
-    if (res.ok) {
-      const data = (await res.json()) as { image?: { url?: string } };
-      const uploadedUrl = data?.image?.url;
-      if (
-        uploadedUrl &&
-        (uploadedUrl.startsWith("http://") || uploadedUrl.startsWith("https://"))
-      ) {
-        return uploadedUrl;
-      }
-    }
-  } catch (err) {
-    console.warn("[nuvio] Freeimage avatar upload failed", err);
-  }
-
-  return null;
-}
-
 /**
- * Uploads a custom avatar (Base64 data URL, local path, or Blob) to Nuvio Storage,
- * falling back to the public image hosts when storage rejects it. External http(s)
- * URLs are passed through unchanged; binary uploads must be a supported image type
- * and stay within the size limit.
+ * Uploads a custom avatar (Base64 data URL, local path, or Blob) to Nuvio Storage and
+ * nowhere else: when storage rejects it, the picture stays on this device. External
+ * http(s) URLs are passed through unchanged; binary uploads must be a supported image
+ * type and stay within the size limit.
  */
 export async function uploadNuvioCustomAvatar(
   input: string | Blob,
@@ -461,8 +400,7 @@ export async function uploadNuvioCustomAvatar(
     }
   }
 
-  console.warn("[nuvio] Avatar upload fell back to a public image host");
-  return uploadAvatarToPublicHost(blob, filename);
+  return null;
 }
 
 /**
