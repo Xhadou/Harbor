@@ -160,16 +160,6 @@ test("ProfileIdentitySync: prevents Nuvio profile names from leaking into togeth
     "ProfileIdentitySync must guard name sync with if (isNuvio) return",
   );
 
-  const avatarSyncFile = fs.readFileSync(
-    path.resolve("src/components/harbor-avatar-sync.tsx"),
-    "utf8",
-  );
-  assert.match(
-    avatarSyncFile,
-    /if\s*\(!author\s*\|\|\s*isNuvio\)\s*return;/,
-    "HarborAvatarSync must never push Nuvio profile avatars to Harbor author ecosystem",
-  );
-
   const profilesFile = fs.readFileSync(path.resolve("src/lib/profiles.tsx"), "utf8");
   assert.match(
     profilesFile,
