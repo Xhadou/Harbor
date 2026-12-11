@@ -1,5 +1,6 @@
 import { accountOf, changePassword, login, logout, me, recover, refresh, register } from "./auth";
 import { listReports, moderate } from "./admin";
+import { cleanup, runCleanup } from "./cleanup";
 import { content } from "./content";
 import { bugReport, feedback } from "./reports";
 import { ratings } from "./simkl";
@@ -28,6 +29,7 @@ export default {
       if (request.method === "GET" && path.startsWith("/api/tvdb/v4/")) return await passthrough(request, env, path.slice("/api/tvdb/v4/".length));
       if (request.method === "PUT" && path === "/admin/imdb") return await uploadImdb(request, env);
       if (request.method === "GET" && path === "/admin/reports") return await listReports(request, env);
+      if (post && path === "/admin/cleanup") return await runCleanup(request, env);
       if (post && path === "/admin/profile") return await moderate(request, env);
       if (request.method === "PUT" && path === "/admin/blocked") return await setBlocked(request, env);
       if (request.method === "GET" && path.startsWith("/api/imdb/")) return await imdb(env, path);
@@ -53,5 +55,9 @@ export default {
       console.error("harbor-service", e);
       return json({ error: "server_error" }, 500);
     }
+  },
+  /** Runs daily (see wrangler.toml): old profile reports and spent rate-limit counters go. */
+  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(cleanup(env).then((r) => console.log("harbor-service cleanup", JSON.stringify(r))));
   },
 } satisfies ExportedHandler<Env>;
