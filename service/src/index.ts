@@ -3,6 +3,7 @@ import { content } from "./content";
 import { bugReport, feedback } from "./reports";
 import { ratings } from "./simkl";
 import { imdb, uploadImdb } from "./imdb";
+import { social } from "./social";
 import { push, state } from "./sync";
 import { artwork, images, passthrough } from "./tvdb";
 import { CORS, type Env, HttpError, json } from "./util";
@@ -39,6 +40,8 @@ export default {
       if (request.method === "GET" && path === "/identity/api/me") return await me(request, env);
       if (request.method === "GET" && path === "/sync/v1/state") return await state(env, await accountOf(request, env));
       if (post && path === "/sync/v1/push") return await push(request, env, await accountOf(request, env));
+      const found = await social(request, env, path);
+      if (found) return found;
       return json({ error: "not_found" }, 404);
     } catch (e) {
       if (e instanceof HttpError) return e.toResponse();
