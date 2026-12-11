@@ -100,6 +100,10 @@ test("root Refresh and the original File menu reload the same window without nav
       usePreviewNavCustomization: (value: unknown) => value,
       useThemePreview: empty,
     },
+    "@/lib/social/open-my-profile": { openMyProfile: empty },
+    "@/lib/social/open-profile": { canOpenProfile: () => true },
+    "@/lib/theme-auth": { currentAuthor: empty, subscribeAuthor: () => empty },
+    "@/lib/social/action-actor": { captureSocialActor: empty, assertSocialActor: empty },
     "@/lib/app-back": back,
     "@/lib/back-intercept": backIntercept,
     "@/lib/app-reload": reload,
@@ -137,14 +141,14 @@ test("root Refresh and the original File menu reload the same window without nav
     const footer = contextNavigationFooter(target.actions(), []);
     assert.deepEqual(
       footer.map((row) => row.id),
-      ["page:go-to", "page:refresh"],
+      ["page:my-profile", "page:go-to", "page:refresh"],
     );
-    assert.equal(footer[1].label, "Refresh");
-    assert.equal(footer[1].shortcut, "Ctrl+R");
-    assert.notEqual(footer[0].group, footer[1].group);
+    assert.equal(footer[2].label, "Refresh");
+    assert.equal(footer[2].shortcut, "Ctrl+R");
+    assert.notEqual(footer[1].group, footer[2].group);
     assert.equal(target.actions().find((row) => row.id === "page:back").disabled, true);
     assert.equal(
-      footer[0].children?.some((row) => row.id === "page:refresh"),
+      footer[1].children?.some((row) => row.id === "page:refresh"),
       false,
     );
     await executeContextAction(target, "page:refresh");
@@ -229,6 +233,10 @@ test("person and eBook page sharing follows the captured page and preserves navi
       usePreviewNavCustomization: (value: unknown) => value,
       useThemePreview: empty,
     },
+    "@/lib/social/open-my-profile": { openMyProfile: empty },
+    "@/lib/social/open-profile": { canOpenProfile: () => true },
+    "@/lib/theme-auth": { currentAuthor: empty, subscribeAuthor: () => empty },
+    "@/lib/social/action-actor": { captureSocialActor: empty, assertSocialActor: empty },
     "@/lib/playback-history": { capturePlaybackActor: empty, isPlaybackActorCurrent: () => true },
     "@/lib/app-back": back,
     "@/lib/back-intercept": backIntercept,
@@ -256,7 +264,7 @@ test("person and eBook page sharing follows the captured page and preserves navi
     assert.ok(share(), "the actual person page exposes its existing official share action");
     assert.deepEqual(
       contextNavigationFooter(target.actions(), []).map((row) => row.id),
-      ["page:go-to", "page:refresh"],
+      ["page:my-profile", "page:go-to", "page:refresh"],
       "page sharing must not enter the navigation footer of a clicked card or image",
     );
     const personTarget = target;

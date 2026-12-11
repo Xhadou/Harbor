@@ -6,6 +6,8 @@ import { dismissNotifs, isDismissed, subscribeDismissed } from "./dismissed-noti
 import { setUnreadCount } from "./unread-bridge";
 import { useProfiles } from "@/lib/profiles";
 
+const POLL_MS = 60000;
+
 export function useNotificationCenter() {
   const { activeId } = useProfiles(),
     profile = activeId ?? "default";
@@ -46,8 +48,27 @@ export function useNotificationCenter() {
     }
   }, []);
 
-  // Account notifications and friend requests came from a Harbor social service that no longer
-  // runs, so the centre does not poll; it shows this device's own notices.
+  useEffect(() => {
+    if (!authed) {
+      setItems([]);
+      setPending([]);
+      setUnread(0);
+      return;
+    }
+    void refresh();
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      void refresh();
+    }, POLL_MS);
+    const onVis = () => {
+      if (!document.hidden) void refresh();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [authed, refresh]);
 
   const markRead = useCallback(async () => {
     if (!unread) return;

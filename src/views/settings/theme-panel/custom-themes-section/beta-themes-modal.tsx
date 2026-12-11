@@ -6,7 +6,6 @@ import { BETA_THEMES, type ThemeCredit, type ThemePreset } from "@/lib/theme";
 import { isBackKey } from "@/lib/keyboard-navigation/geometry";
 import { useT } from "@/lib/i18n";
 import { openUrl } from "@/lib/window";
-import { HARBOR_API_BASE } from "@/lib/config/endpoints";
 import { requestOpenProfile } from "@/lib/social/open-profile";
 import { fetchSummary } from "@/views/profile/profile-api";
 import { Avatar, VerifiedCheck } from "@/views/profile/profile-bits";
@@ -265,7 +264,6 @@ function ThemeCredit({
         <button
           type="button"
           onClick={() => onOpenProfile(harbor)}
-          title={`${HARBOR_API_BASE}/u/${harbor}`}
           className="flex items-center gap-1.5 rounded-full text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <Avatar src={profile?.avatarUrl} size={22} alias={name} />
