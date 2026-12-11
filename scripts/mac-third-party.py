@@ -92,8 +92,12 @@ def texts_in(folder: Path) -> list[str]:
     return out
 
 
-def rust_packages() -> list[tuple[str, str, str, Path]]:
-    """The crates linked into this Mac build: this target, the Mac edition's features."""
+def rust_packages(kinds: tuple[str | None, ...] = (None,)) -> list[tuple[str, str, str, Path]]:
+    """The crates linked into this Mac build: this target, the Mac edition's features.
+
+    `kinds` is the kinds of dependency to follow; None is the ordinary one, which reaches the
+    app, and "build" adds what only runs while it is built.
+    """
     meta = json.loads(
         run(
             "cargo", "metadata", "--format-version", "1", "--offline", "--locked",
@@ -108,8 +112,7 @@ def rust_packages() -> list[tuple[str, str, str, Path]]:
         if node in seen:
             continue
         seen.add(node)
-        # Build and test helpers never reach the app.
-        queue += [d["pkg"] for d in nodes[node]["deps"] if any(k["kind"] is None for k in d["dep_kinds"])]
+        queue += [d["pkg"] for d in nodes[node]["deps"] if any(k["kind"] in kinds for k in d["dep_kinds"])]
     own = meta["resolve"]["root"]
     return sorted(
         (p["name"], p["version"], p["license"] or "see the license text", Path(p["manifest_path"]).parent)
@@ -150,9 +153,8 @@ def write_notices(frameworks: Path, out: Path) -> None:
         "SOURCE CODE. The matching source is offered for download, at no charge, beside the app:\n\n"
         f"  {REPO}/releases/tag/v{v}\n\n"
         f"  - Harbor itself: the tag v{v} ({REPO}/tree/v{v}), with the scripts that build it\n"
-        f"  - The native libraries and tools: harbor-v{v}-macos-source.tar on that page\n"
-        "  - Rust crates: the exact versions in src-tauri/Cargo.lock, from https://crates.io\n"
-        "  - JavaScript packages: the exact versions in pnpm-lock.yaml, from https://npmjs.com\n",
+        f"  - The libraries, tools, Rust crates and JavaScript packages: harbor-v{v}-macos-source.tar\n"
+        "    on that page\n",
         rule("Native libraries and tools (built by Homebrew)"),
     ]
     texts: dict[str, list[str]] = {}
@@ -242,6 +244,36 @@ def sources_of(text: str) -> list[Path]:
     return out
 
 
+def packed(folder: Path, name: str) -> Path:
+    """`folder` as a .tar.gz in the cache, without any dependencies installed inside it."""
+    path = CACHE / name
+    if not path.is_file():
+        with tarfile.open(f"{path}.part", "w:gz") as tar:
+            tar.add(folder, name.removesuffix(".tar.gz"), filter=lambda i: None if {"node_modules", ".git", "target"} & set(i.name.split("/")[1:]) else i)
+        os.replace(f"{path}.part", path)
+    return path
+
+
+def add_packages(tar: tarfile.TarFile, root: str) -> None:
+    """The Rust crates and JavaScript packages, from the copies the build used."""
+    crates = rust_packages((None, "build"))
+    for name, ver, _, folder in crates:
+        if folder.is_relative_to(ROOT):
+            continue  # kept in the repository, so already in the release's tag
+        published = folder.parents[1].parent / "cache" / folder.parent.name / f"{name}-{ver}.crate"
+        if "registry/src" in folder.as_posix():
+            if not published.is_file():
+                sys.exit(f"[third-party] no downloaded crate for {name} {ver}: run `cargo fetch` and try again")
+            tar.add(published, f"{root}/rust/{published.name}")
+        else:
+            tar.add(packed(folder, f"{name}-{ver}.tar.gz"), f"{root}/rust/{name}-{ver}.tar.gz")
+    scripts = js_packages()
+    for name, ver, _, folder in scripts:
+        file = f"{name.replace('/', '+')}-{ver}.tar.gz"
+        tar.add(packed(folder, file), f"{root}/javascript/{file}")
+    print(f"[third-party] {len(crates)} Rust crates, {len(scripts)} JavaScript packages")
+
+
 def write_source(frameworks: Path, out: Path) -> None:
     v = version()
     ytdlp = run(f"src-tauri/binaries/yt-dlp-{host_target()}", "--version").strip()
@@ -250,8 +282,9 @@ def write_source(frameworks: Path, out: Path) -> None:
     readme = CACHE / "README.txt"
     CACHE.mkdir(parents=True, exist_ok=True)
     readme.write_text(
-        f"Source for the native parts of Harbor {v} for Mac.\n\n"
-        "Each folder holds one component: the source its Homebrew package was built from, any\n"
+        f"Source for what is built into Harbor {v} for Mac.\n\n"
+        "rust/ and javascript/ hold the packages as published, at the versions the app was built\n"
+        "with. Each other folder holds one component: the source its Homebrew package was built from, any\n"
         "patches, and the recipe (.rb) with the build commands. `brew install --build-from-source`\n"
         "builds a recipe. Harbor's own source and build scripts (scripts/mac-build.sh) are at\n"
         f"{REPO}/tree/v{v}.\n"
@@ -270,6 +303,7 @@ def write_source(frameworks: Path, out: Path) -> None:
         meta = json.loads(download("https://pypi.org/pypi/mutagen/json", None).read_text())
         sdist = next(f for f in meta["urls"] if f["packagetype"] == "sdist")
         tar.add(download(sdist["url"], sdist["digests"]["sha256"]), f"{root}/yt-dlp-{ytdlp}/{sdist['filename']}")
+        add_packages(tar, root)
     print(f"[third-party] source -> {out} ({out.stat().st_size >> 20} MB)")
 
 
