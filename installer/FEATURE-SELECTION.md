@@ -7,14 +7,13 @@ choice.
 Feasibility is covered by two facts established from the current tree:
 
 - **Components** staged as separate payload files can be truly not installed:
-  the extension runtime (`capstan/`, ~40 MB packed / ~56 MB on disk) and the
-  games engine (`resources/pokemon-engine/`, currently not staged at all).
-  The app already degrades gracefully when either is absent.
+  the extension runtime (`capstan/`, ~40 MB packed / ~56 MB on disk).
+  The app already degrades gracefully when it is absent.
 - **UI features** (Music, eBook, Manga) are React views compiled into
   `harbor.exe`. The installer cannot remove them from disk; a toggle can only
   hide their tabs. Their views are lazy chunks and cost nothing unless opened.
 
-All five rows default to on, so a build with no selection behaves exactly like
+All four rows default to on, so a build with no selection behaves exactly like
 today's installer.
 
 ## Feature model
@@ -25,7 +24,6 @@ the install marker and the app's runtime gating.
 | Key       | What it controls                                                   | Payload prefix skipped when off |
 | --------- | ------------------------------------------------------------------ | ------------------------------- |
 | `plugins` | Extension support (Capstan JVM runtime + jars) and the Plugins tab | `capstan/`                      |
-| `games`   | Games tab and the local Pokémon engine                             | `resources/pokemon-engine/`     |
 | `music`   | Music tab, dock and related entry points                           | none (UI in `harbor.exe`)       |
 | `ebook`   | eBook tab                                                          | none                            |
 | `manga`   | Manga tab                                                          | none                            |
@@ -68,14 +66,8 @@ Rules:
 
 ### 1. Payload staging — `installer/scripts/make-payload.mjs`
 
-- Stage `src-tauri/resources/pokemon-engine/` as `resources/pokemon-engine/`
-  (recursive copy, mirroring how fonts are copied). This is the path
-  `pokemon_bank::engine_path` already resolves via `resource_dir()`.
-- Gate it like Capstan: fail the build when the directory is missing or empty
-  unless `HARBOR_POKEMON_OPTIONAL=1` is set. CI builds the engine before the
-  payload step (`tauri-build.yml`), so the failure only hits checkout builds.
-- Optional: extend `scripts/verify-managed-payload.mjs` to assert the engine
-  is present when staging succeeded.
+- Stage Capstan as `capstan/`, failing the build when it is missing unless
+  `HARBOR_CAPSTAN_OPTIONAL=1` is set.
 
 ### 2. Extraction filter — `installer/src-tauri/src/install.rs`
 
@@ -85,9 +77,8 @@ Rules:
   fn entry_allowed(rel: &Path, disabled: &[String]) -> bool
   ```
 
-  Skips entries whose first segments match `capstan/` or
-  `resources/pokemon-engine/` when the matching key is disabled; everything
-  else passes.
+  Skips entries whose first segment matches `capstan/` when the matching key
+  is disabled; everything else passes.
 
 - `extract_payload` takes the disabled list and skips disallowed entries.
   The `shipped` set keeps only extracted files, so the existing `prune_stale`
@@ -102,8 +93,8 @@ Rules:
   - New command `installed_features(dest) -> Vec<String>` reads the current
     marker so the Repair/Update screen can seed the toggles from what is
     actually installed (missing marker or key → empty list).
-- `install_facts`: add buckets `plugins` (`capstan` names) and `games`
-  (`pokemon-engine` names) to `bucket_for`, so the Components screen can show
+- `install_facts`: add the bucket `plugins` (`capstan` names) to
+  `bucket_for`, so the Components screen can show
   per-feature sizes and compute the selected total live.
 
 ### 3. Update and repair carry-over
@@ -128,13 +119,11 @@ silently re-add removed components.
 
 ### 4. Installer UI — `installer/ui/`
 
-- State: `features: { plugins: true, games: true, music: true, ebook: true,
-  manga: true }` in `app.js`; `installing.js` passes the disabled list to
+- State: `features: { plugins: true, music: true, ebook: true, manga: true }` in `app.js`; `installing.js` passes the disabled list to
   `runInstall` / `runRepair`.
 - `screens/welcome.js` ("What gets installed") grows two groups below the
   existing core rows:
-  - **Optional components** — Extension support (`plugins`), Games (`games`),
-    and the native Music playback module (`music`); sizes come from payload
+  - **Optional components** — Extension support (`plugins`) and the native Music playback module (`music`); sizes come from payload
     facts in modular builds. Removing Music preserves personal music data.
   - **Optional tabs** — eBook and Manga, which only control tab visibility.
     Rows are toggle buttons following the existing `hb-welcome-row` markup;
@@ -152,7 +141,7 @@ silently re-add removed components.
 
 - New module `src-tauri/src/install_features.rs`:
   `install_features() -> InstallFeatures` reads `<exe dir>/harbor-install.json`
-  (same lookup as `installer_handoff.rs`), maps `disabledFeatures` to five
+  (same lookup as `installer_handoff.rs`), maps `disabledFeatures` to four
   booleans, all true when the marker or key is absent, and always true on
   macOS/Linux. Register it in `lib.rs`.
 - Keep the struct independent of `installer_handoff.rs`'s private
@@ -166,8 +155,6 @@ silently re-add removed components.
   loaded, so nothing flickers off).
 - `src/chrome/nav-items.tsx`:
   - `useAvailableNavItems` also filters `music`, `ebook`, `manga` by feature.
-  - Replace the `GAMES_IN_NAV` constant with `features.games && GAMES_IN_NAV`
-    (the constant stays as the compile-time kill switch).
   - `plugins` keeps its existing `usePluginCataloguesAvailable` gate; both
     must pass.
 - `src/App.tsx`: gate the lazy layers (`musicTop`, `mangaAlive`, `ebookAlive`)
@@ -179,22 +166,14 @@ silently re-add removed components.
   soundtrack rows, Spooktober playlist links, the anime hero's "Read the
   Manga/eBook" button, and the search overlay's Music row/filter
   (`search-overlay.tsx`, `search-filter-bar.tsx`).
-- Settings: Quick library remains available under Theme & Appearance → Interface
-  while either Games or Music is installed. Its dock runs in Music-only mode
-  when Games is disabled and hides the Games/Music switch; with both installed,
-  the switch returns. Game-only settings stay hidden: Open Games in your
-  library, game metadata under Library → Providers, the Steam search shortcut,
-  the Calendar Games source, and Games in navigation editing. Stored values are
-  left in place and return when Games is enabled again. Plugin settings are not
-  affected.
 
 ## Compatibility and edge cases
 
 - **Legacy marker / no marker** → everything on. Nothing changes for NSIS
   installs, macOS, Linux or Flatpak.
 - **NSIS reinstall over a managed install** writes all files back while the
-  marker keeps the choice; the app stays gated, but `capstan/` and the engine
-  reappear on disk. Accepted limitation of v1: feature choice is a managed
+  marker keeps the choice; the app stays gated, but `capstan/` reappears on
+  disk. Accepted limitation of v1: feature choice is a managed
   installer capability. Document it; revisit if NSIS ever gets components.
 - **Download size does not shrink.** One embedded zip means the setup exe
   stays the same size; only disk usage changes. Per-feature payloads are out
@@ -213,9 +192,8 @@ silently re-add removed components.
 ## Phases
 
 1. **Components, end to end** — payload staging, extraction filter, marker,
-   `run_install`/`installed_features`, facts buckets, welcome rows for
-   `plugins` and `games`, update/repair carry-over, app-side `games` tab
-   gating. Self-contained and user-visible on its own.
+   `run_install`/`installed_features`, facts buckets, the welcome row for
+   `plugins`, update/repair carry-over. Self-contained and user-visible on its own.
 2. **Tabs** — `music`/`ebook`/`manga` rows plus all frontend gating
    (nav, layers, search, entry points, central guard).
 3. **Polish** — locale keys, README/website copy, marker docs, optional
@@ -227,7 +205,7 @@ point sweep and manual update/repair verification.
 ## Testing
 
 - Rust unit tests in `install.rs`: `entry_allowed` mapping (including nested
-  paths and `resources/pokemon-engine` vs unrelated `resources` files),
+  paths),
   marker round-trip, all-off and partial selections, unknown keys ignored.
 - `node installer/serve.mjs` preview for the welcome toggles (non-native mode
   has no install to run; verify state wiring through `HarborInstaller.state`).

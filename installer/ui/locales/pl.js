@@ -220,7 +220,5 @@ Object.assign(PL, {
   "Not in this build": "Nie w tej konstrukcji",
   "Plugins tab only; the extension runtime is not part of this build":
     "Tylko zakładka Wtyczki; środowisko wykonawcze rozszerzenia nie jest częścią tej kompilacji",
-  "Games tab only; the engine is not part of this build":
-    "Tylko zakładka Gry; silnik nie jest częścią tej wersji",
   "Tab only": "Tylko zakładka",
 });

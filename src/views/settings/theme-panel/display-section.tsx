@@ -1,11 +1,9 @@
 import { fillStyle, SliderReset } from "@/components/slider";
 import { DEFAULT } from "@/lib/settings/defaults";
 import { Dropdown } from "@/components/dropdown";
-import { GamesIcon } from "@/components/icons/games-icon";
 import {
   Droplet,
   Image,
-  Library,
   MousePointer2,
   Moon,
   Palette,
@@ -21,8 +19,6 @@ import {
 } from "../icons";
 import type { ReactNode } from "react";
 import { useSettings } from "@/lib/settings";
-import { useInstallFeatures } from "@/lib/features/install";
-import { quickLibraryAvailable } from "@/lib/features/quick-library";
 import { useT } from "@/lib/i18n";
 import { isMacDesktop } from "@/lib/platform";
 import { Section, ToggleRow } from "../shared";
@@ -120,9 +116,6 @@ export function AmbienceSection() {
 export function DisplaySection() {
   const t = useT();
   const { settings, update } = useSettings();
-  const features = useInstallFeatures();
-  const gamesEnabled = features.games;
-  const libraryAvailable = quickLibraryAvailable(features.games, features.music);
   const glassBlur = Number.isFinite(settings.defaultLiquidGlassBlur)
     ? settings.defaultLiquidGlassBlur
     : 8;
@@ -160,32 +153,6 @@ export function DisplaySection() {
                 }
               />
             </SettingRow>
-          </SettingGroup>
-        </Section>
-      )}
-      {libraryAvailable && (
-        <Section title={t("music.library")}>
-          <SettingGroup>
-            <ToggleRow
-              label={t("games.dock.settingTitle")}
-              sub={t("games.dock.settingNote")}
-              value={settings.showQuickGameLibrary}
-              onChange={(value) => update({ showQuickGameLibrary: value })}
-              leading={<Library size={18} />}
-            />
-          </SettingGroup>
-        </Section>
-      )}
-      {gamesEnabled && (
-        <Section title={t("Games")}>
-          <SettingGroup>
-            <ToggleRow
-              label={t("games.home.libraryFirstTitle")}
-              sub={t("games.home.libraryFirstNote")}
-              value={settings.gamesOpenInLibrary}
-              onChange={(value) => update({ gamesOpenInLibrary: value })}
-              leading={<GamesIcon size={18} />}
-            />
           </SettingGroup>
         </Section>
       )}

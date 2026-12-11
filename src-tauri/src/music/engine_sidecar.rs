@@ -1,5 +1,5 @@
 //! Lightweight Music engine facade for builds that keep native playback in the
-//! optional components/music/harbor-music-module.exe, like Games/Plugins.
+//! optional components/music/harbor-music-module.exe, like Plugins.
 use super::{audio::MusicAudioSettings, m3u, MusicStream, MusicTrack};
 use serde::{Deserialize, Serialize};
 use serde_json::json;

@@ -10,7 +10,6 @@ import {
   type NavItem,
   type NavCustomization,
 } from "@/chrome/nav-items";
-import { useInstallFeatures } from "@/lib/features/install";
 import { useT } from "@/lib/i18n";
 import type { ThemeLayout } from "@/lib/theme";
 import { NavRow } from "./nav-editor/nav-row";
@@ -27,14 +26,13 @@ export function NavEditor({
   onChange: (value: NavCustomization) => void;
 }) {
   const t = useT();
-  const gamesEnabled = useInstallFeatures().games;
   const [dragId, setDragId] = useState<string | null>(null);
   const [drop, setDrop] = useState<{ id: string; pos: "before" | "after" } | null>(null);
 
   const byId = new Map<string, NavItem>(NAV_ITEMS.map((it) => [it.id, it]));
   const rows = effectiveNavOrder(cfg).flatMap((id) => {
     const item = byId.get(id);
-    return item && (item.id !== "games" || gamesEnabled) ? [item] : [];
+    return item ? [item] : [];
   });
   const renamable = !ICON_ONLY.has(layout);
   const hasChanges =

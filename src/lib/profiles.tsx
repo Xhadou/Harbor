@@ -1,7 +1,6 @@
 import { cwIsPrivate } from "@/lib/cw-profile";
 import { isNuvioProviderActive } from "@/lib/active-profile-id";
 import { persistCritical } from "./storage-recovery";
-import { purgeGameNotes } from "./games/game-notes";
 import {
   createContext,
   useCallback,
@@ -105,12 +104,7 @@ export const DEFAULT_KID: KidConfig = { age: 7, curfewMinutes: null, parentPinHa
 // sync roster apply both purge, and a key that only one of them knows about is a leak
 // that outlives the profile.
 const PROFILE_KEY_PREFIXES = [
-  "harbor.games.sims.folder:",
-  "harbor.games.ffxiv.center:",
-  "harbor.games.eve.route:",
   "harbor.auth.",
-  "harbor.games.search-view:",
-  "harbor.games.download-notified.v1.",
   "harbor.theme-session.",
   "harbor.localcw.v1.",
   "harbor.localcw.private.v1.",
@@ -151,24 +145,12 @@ const PROFILE_KEY_PREFIXES = [
 
 function purgeProfileStorage(id: string): void {
   try {
-    purgeGameNotes(id);
-  } catch {
-    /* Keep the existing profile cleanup best-effort. */
-  }
-  try {
     for (const prefix of PROFILE_KEY_PREFIXES) localStorage.removeItem(`${prefix}${id}`);
     // What the sync layer keeps per profile (sealed copies, what is waiting to be opened,
     // merge shadows) all ends in the profile's id.
     for (let index = localStorage.length - 1; index >= 0; index -= 1) {
       const key = localStorage.key(index);
       if (key?.startsWith("harbor.sync.") && key.endsWith(`.${id}`)) localStorage.removeItem(key);
-    }
-    localStorage.removeItem(`harbor.games.search-history.v1:${encodeURIComponent(id)}`);
-    localStorage.removeItem(`harbor.league.pool:${encodeURIComponent(id)}`);
-    const tftPrefix = `harbor.games.tft.teams:${encodeURIComponent(id)}:`;
-    for (let index = localStorage.length - 1; index >= 0; index--) {
-      const key = localStorage.key(index);
-      if (key?.startsWith(tftPrefix)) localStorage.removeItem(key);
     }
   } catch {
     /* ignore */
@@ -605,7 +587,7 @@ function pickColor(existing: Profile[]): ProfileColor {
 
 /**
  * Profiles a Harbor sign-out took off this device. They belong to the account and come back
- * from it at the next sign-in; what they held only here (game notes, tracker sign-ins, a
+ * from it at the next sign-in; what they held only here (tracker sign-ins, a
  * password, a parent PIN) stays where it was, under the same id, and is theirs again then.
  */
 const SIGNED_OUT_KEY = "harbor.profiles.signed-out.v1";
