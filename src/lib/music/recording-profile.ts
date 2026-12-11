@@ -37,12 +37,7 @@ const numericId = (value: unknown) =>
   typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : null;
 const uuid = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
 const nameKey = (value: string) =>
-  value
-    .normalize("NFKC")
-    .toLowerCase()
-    .replace(/[’‘]/g, "'")
-    .replace(/\s+/g, " ")
-    .trim();
+  value.normalize("NFKC").toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
 const key = (value: string) =>
   nameKey(value)
     .replace(/[^\p{L}\p{N}]+/gu, " ")
@@ -154,7 +149,7 @@ async function json(url: string, signal: AbortSignal): Promise<Obj> {
         signal: controller.signal,
         headers: {
           Accept: "application/json",
-          ...(musicBrainz ? { "User-Agent": "Harbor/0.9 (https://harborcommunity.site)" } : {}),
+          ...(musicBrainz ? { "User-Agent": "Harbor/0.9 (https://github.com/Xhadou/Harbor)" } : {}),
         },
       });
       if (!response.ok) {

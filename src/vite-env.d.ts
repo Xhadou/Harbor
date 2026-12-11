@@ -10,9 +10,7 @@ declare const __HARBOR_LEAN_EDITION__: boolean | undefined;
 interface ImportMetaEnv {
   readonly VITE_HARBOR_API_BASE?: string;
   readonly VITE_HARBOR_BUGS_BASE?: string;
-  readonly VITE_HARBOR_SYNC_BASE?: string;
   readonly VITE_HARBOR_RELAY_BASE?: string;
-  readonly VITE_HARBOR_MAL_BASE?: string;
   readonly VITE_HARBOR_TVDB_BASE?: string;
 }
 
