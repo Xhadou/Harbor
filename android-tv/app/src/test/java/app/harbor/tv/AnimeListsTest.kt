@@ -12,6 +12,12 @@ class AnimeListsTest {
     private fun plan(entry: ListEntry?, total: Int, ep: Int, rewatches: Boolean = true, finishedAt: Int? = null) =
         ListPlan.progress(entry, total, ep, rewatches, finishedAt)
 
+    @Test fun malRenewalAsksMalDirectlyWithoutASecret() {
+        val form = malRefreshForm("ours", "old-refresh")
+        val sent = okio.Buffer().also { form.writeTo(it) }.readUtf8()
+        assertEquals("client_id=ours&grant_type=refresh_token&refresh_token=old-refresh", sent)
+    }
+
     @Test fun targets() {
         assertEquals(AnimeTarget(42, 8), AnimeTarget.of("kitsu:42:8"))
         assertEquals(AnimeTarget(42, 1), AnimeTarget.of("kitsu:42"))
@@ -119,10 +125,10 @@ class AnimeListsTest {
 
     @Test fun macShapes() {
         val mal = TrackerSession("a", "r", expiresAt = 2_000_000_000_000, username = "me")
-        assertEquals(mal, MacSession.decode(Tracker.Mal, MacSession.encode(Tracker.Mal, mal)))
-        val raw = """{"accessToken":"a","refreshToken":"r","createdAt":1,"expiresAt":2000000000000,"userName":"me"}"""
-        assertEquals(mal, MacSession.decode(Tracker.Mal, raw))
-        assertNull(MacSession.decode(Tracker.Mal, """{"accessToken":"a","createdAt":1,"expiresAt":2,"userName":"me"}"""))
+        assertEquals(mal, MacSession.decode(Tracker.Mal, MacSession.encode(Tracker.Mal, mal, malApp = "ours"), malApp = "ours"))
+        val raw = """{"app":"ours","accessToken":"a","refreshToken":"r","createdAt":1,"expiresAt":2000000000000,"userName":"me"}"""
+        assertEquals(mal, MacSession.decode(Tracker.Mal, raw, malApp = "ours"))
+        assertNull(MacSession.decode(Tracker.Mal, """{"app":"ours","accessToken":"a","createdAt":1,"expiresAt":2,"userName":"me"}""", malApp = "ours"))
         val ani = TrackerSession("t", expiresAt = 2_000_000_000_000, username = "me", userId = 7)
         assertEquals(ani, MacSession.decode(Tracker.AniList, MacSession.encode(Tracker.AniList, ani)))
         assertEquals(ani, MacSession.decode(Tracker.AniList, """{"accessToken":"t","createdAt":1,"expiresAt":2000000000000,"userId":7,"userName":"me","avatar":null}"""))
