@@ -9,8 +9,6 @@ import { useT } from "@/lib/i18n";
 import { useSourceAlerts } from "@/hooks/use-source-alerts";
 import { markSourceAlertsRead } from "@/lib/games/source-alerts";
 
-const POLL_MS = 60000;
-
 export function useNotificationCenter() {
   const { activeId } = useProfiles(),
     profile = activeId ?? "default",
@@ -53,27 +51,8 @@ export function useNotificationCenter() {
     }
   }, []);
 
-  useEffect(() => {
-    if (!authed) {
-      setItems([]);
-      setPending([]);
-      setUnread(0);
-      return;
-    }
-    void refresh();
-    const id = window.setInterval(() => {
-      if (document.hidden) return;
-      void refresh();
-    }, POLL_MS);
-    const onVis = () => {
-      if (!document.hidden) void refresh();
-    };
-    document.addEventListener("visibilitychange", onVis);
-    return () => {
-      window.clearInterval(id);
-      document.removeEventListener("visibilitychange", onVis);
-    };
-  }, [authed, refresh]);
+  // Account notifications and friend requests came from a Harbor social service that no longer
+  // runs, so the centre does not poll; it shows this device's own notices.
 
   const markRead = useCallback(async () => {
     try {
