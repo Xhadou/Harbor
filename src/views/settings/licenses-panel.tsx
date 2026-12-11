@@ -295,7 +295,8 @@ const METADATA: Credit[] = [
   },
   {
     name: "TheTVDB",
-    blurb: "Episode ordering, air dates and series artwork.",
+    blurb:
+      "Episode ordering, air dates and series artwork. Metadata provided by TheTVDB. Please consider adding missing information or subscribing.",
     url: "https://thetvdb.com",
     logo: tvdbLogo,
   },
