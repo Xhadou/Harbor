@@ -23,7 +23,7 @@ for (const refreshStatus of [200, 400])
         name === "./config"
           ? {
               TRAKT_API_BASE: "https://fixture.invalid",
-              TRAKT_TOKEN_PROXY: "https://fixture.invalid/token",
+              TRAKT_AUTH_BASE: "https://fixture.invalid",
             }
           : {
               getSession: () => session,
@@ -76,7 +76,7 @@ for (const status of [401, 429])
         name === "./config"
           ? {
               TRAKT_API_BASE: "https://fixture.invalid",
-              TRAKT_TOKEN_PROXY: "https://fixture.invalid/token",
+              TRAKT_AUTH_BASE: "https://fixture.invalid",
             }
           : {
               getSession: () => ({

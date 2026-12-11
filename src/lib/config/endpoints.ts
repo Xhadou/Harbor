@@ -8,11 +8,6 @@ export const HARBOR_API_BASE = resolveBase(
   "https://harborcommunity.site",
 );
 
-export const HARBOR_TRAKT_BASE = resolveBase(
-  import.meta.env.VITE_HARBOR_TRAKT_BASE,
-  HARBOR_API_BASE,
-);
-
 export const HARBOR_MAL_BASE = resolveBase(import.meta.env.VITE_HARBOR_MAL_BASE, HARBOR_API_BASE);
 
 export const HARBOR_TVDB_BASE = resolveBase(import.meta.env.VITE_HARBOR_TVDB_BASE, HARBOR_API_BASE);
