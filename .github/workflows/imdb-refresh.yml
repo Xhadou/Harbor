@@ -1,0 +1,25 @@
+name: Refresh IMDb ratings
+
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: service/scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node service/scripts/refresh-imdb.mjs
+        env:
+          BASE: https://harbor-service.foreverwillin1.workers.dev
+          ADMIN_KEY: ${{ secrets.SERVICE_ADMIN_KEY }}
