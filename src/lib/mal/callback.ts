@@ -5,7 +5,7 @@ export function isMalCallback(input: string): boolean {
   try {
     const url = new URL(input);
     return (
-      url.protocol === "harbor:" &&
+      url.protocol === "harbor-mac:" &&
       url.hostname === "mal" &&
       (!url.pathname || url.pathname === "/") &&
       !url.username &&

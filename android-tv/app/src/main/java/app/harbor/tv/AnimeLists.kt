@@ -154,6 +154,10 @@ class AnimeWatch(private val send: (ready: Boolean) -> Unit) {
     companion object { private const val MIN_MS = 90_000L }
 }
 
+/** MyAnimeList's renewal: its token endpoint, asked directly with the app's public id and no secret. */
+internal fun malRefreshForm(clientId: String, refresh: String): FormBody =
+    FormBody.Builder().add("client_id", clientId).add("grant_type", "refresh_token").add("refresh_token", refresh).build()
+
 class AnimeLists(private val prefs: SharedPreferences, private val trackers: Trackers) {
     private val ids = ConcurrentHashMap<Long, Pair<Long?, Long?>>()
     private val inflight = ConcurrentHashMap.newKeySet<String>()
@@ -249,8 +253,8 @@ class AnimeLists(private val prefs: SharedPreferences, private val trackers: Tra
         // Another push refreshed it while this one waited.
         if (cur.access != old.access && cur.expiresAt > System.currentTimeMillis()) return cur
         val refresh = cur.refresh ?: return null
-        val json = buildJsonObject { put("grant_type", "refresh_token"); put("refresh_token", refresh) }
-        val (code, body) = http("POST", MAL_TOKEN, json.toString().toRequestBody(JSON), null)
+        if (BuildConfig.MAL_CLIENT_ID.isEmpty()) return null
+        val (code, body) = http("POST", MAL_TOKEN, malRefreshForm(BuildConfig.MAL_CLIENT_ID, refresh), null)
         if (code == 400 || code == 401) {
             android.util.Log.w("HarborTV", "MyAnimeList refresh refused: HTTP $code")
             trackers.save(owner, Tracker.Mal, null, quiet = true)
@@ -416,8 +420,7 @@ class AnimeLists(private val prefs: SharedPreferences, private val trackers: Tra
     companion object {
         private const val FINISHED = "animeLists.finished.v1"
         private const val MAL_API = "https://api.myanimelist.net/v2"
-        /** Harbor's proxy holds MyAnimeList's client secret (mal/config.ts MAL_TOKEN_PROXY). */
-        private const val MAL_TOKEN = "https://harborcommunity.site/api/mal/token"
+        private const val MAL_TOKEN = "https://myanimelist.net/v1/oauth2/token"
         private const val ANILIST = "https://graphql.anilist.co"
         private val JSON = "application/json".toMediaType()
 

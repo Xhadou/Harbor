@@ -124,7 +124,7 @@
     "deep-link": {
       "mobile": [],
       "desktop": {
-        "schemes": ["harbor", "stremio"]
+        "schemes": ["harbor", "harbor-mac", "stremio"]
       }
     },
     "updater": {

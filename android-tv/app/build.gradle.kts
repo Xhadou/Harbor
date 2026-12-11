@@ -19,6 +19,11 @@ android {
         targetSdk = 34
         versionCode = 10
         versionName = "0.9.0"
+        // MyAnimeList's terms ask that this app's client id not be disclosed, so it comes from
+        // ~/.gradle/gradle.properties and is never kept in the source. Without it MyAnimeList
+        // is not used in that build.
+        val malClientId = providers.gradleProperty("HARBOR_MAL_CLIENT_ID").getOrElse("").trim()
+        buildConfigField("String", "MAL_CLIENT_ID", "\"$malClientId\"")
     }
 
     // In-app updates only install over an APK signed with the same key, so every
@@ -52,7 +57,10 @@ android {
         isCoreLibraryDesugaringEnabled = true
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 }
 
 dependencies {

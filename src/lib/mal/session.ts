@@ -1,5 +1,6 @@
 import { readProfileSecret, writeProfileSecret } from "@/lib/profile-sync/account-signins";
 import { subscribeSecretsReady } from "@/lib/secret-store";
+import { MAL_CLIENT_ID } from "./config";
 import type { MalSession } from "./types";
 
 const BASE_KEY = "harbor.mal.session.v1";
@@ -16,6 +17,8 @@ function read(): MalSession | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as MalSession;
     if (
+      !MAL_CLIENT_ID ||
+      parsed?.app !== MAL_CLIENT_ID ||
       typeof parsed?.accessToken !== "string" ||
       typeof parsed?.refreshToken !== "string" ||
       typeof parsed?.createdAt !== "number" ||

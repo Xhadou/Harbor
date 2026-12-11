@@ -25,6 +25,7 @@ function fixture() {
       writeProfileSecret: (base, value) =>
         value == null ? secrets.delete(base) : secrets.set(base, value),
     },
+    "./config": { MAL_CLIENT_ID: "fixture-app" },
     "@/lib/secret-store": {
       subscribeSecretsReady: (fn) => {
         readyListeners.add(fn);
@@ -54,6 +55,7 @@ function fixture() {
 }
 
 const SESSION = JSON.stringify({
+  app: "fixture-app",
   accessToken: "access-1",
   refreshToken: "refresh-1",
   createdAt: Math.floor(Date.now() / 1000),
