@@ -39,7 +39,7 @@ export function addWhisperFeature(args) {
   return result;
 }
 
-// The Mac edition leaves Games and Music out of the native side as well as the
+// The Mac edition leaves Music out of the native side as well as the
 // frontend (vite.config.ts reads the same HARBOR_EDITION). Plugins stay, but two
 // resource folders are struck from the bundle: the Android extension runtime, and
 // the stream blocker, which only the Windows webview loads (privacy.rs).

@@ -8,17 +8,15 @@
 
   Examples:
     powershell -File scripts/build-shipyard-modules.ps1
-    powershell -File scripts/build-shipyard-modules.ps1 -SkipGames
-    powershell -File scripts/build-shipyard-modules.ps1 -SkipFrontend -SkipGames -SkipPlugins
+    powershell -File scripts/build-shipyard-modules.ps1 -SkipPlugins
+    powershell -File scripts/build-shipyard-modules.ps1 -SkipFrontend -SkipPlugins
 #>
 [CmdletBinding()]
 param(
   [switch]$SkipFrontend,
   [switch]$SkipCore,
   [switch]$SkipMusic,
-  [switch]$SkipGames,
   [switch]$SkipPlugins,
-  [switch]$RebuildGames,
   [switch]$RebuildPlugins,
   [ValidateSet('stable', 'beta')]
   [string]$Channel,
@@ -34,10 +32,6 @@ $coreExe = Join-Path $coreDir 'release\harbor.exe'
 $musicStage = Join-Path $repo 'src-tauri\target\shipyard-modules\music'
 $musicExe = Join-Path $musicStage 'harbor-music-module.exe'
 $musicManifest = Join-Path $musicStage 'music-module.json'
-$gamesStage = Join-Path $repo 'src-tauri\resources\pokemon-engine'
-$gamesExe = Join-Path $gamesStage 'Harbor.PokemonEngine.exe'
-$pokemonSource = Join-Path $repo 'src-tauri\target\shipyard-modules\pokemon-source'
-$pokemonArtifacts = Join-Path $repo 'src-tauri\target\shipyard-modules\pokemon-artifacts'
 $capstanStage = Join-Path $repo 'src-tauri\resources\capstan'
 $capstanJar = Join-Path $capstanStage 'capstan.jar'
 $capstanModule = Join-Path $capstanStage 'harbor-extensions-module.exe'
@@ -73,7 +67,6 @@ $env:HARBOR_CHANNEL = $channel
 Write-Host "Shipyard components:"
 Write-Host ("  Core:     sidecar Music ({0})" -f $(if ($SkipCore) { 'reuse' } else { 'build' }))
 Write-Host ("  Music:    {0}" -f $(if ($SkipMusic) { 'skip' } else { 'build' }))
-Write-Host ("  Games:    {0}" -f $(if ($SkipGames) { 'skip' } else { 'build or reuse' }))
 Write-Host ("  Plugins:  {0}" -f $(if ($SkipPlugins) { 'skip' } else { 'stage or reuse' }))
 
 # The frontend build also runs the extension staging step. Do not let it silently
@@ -115,7 +108,7 @@ if (-not $SkipCore) {
     Invoke-Tool 'cargo' @(
       'build', '--manifest-path', 'src-tauri/Cargo.toml', '--locked',
       '--release', '--no-default-features', '--features',
-      'games,plugins,music,music-sidecar,asr-whisper,tauri/custom-protocol', '--bin', 'harbor'
+      'plugins,music,music-sidecar,asr-whisper,tauri/custom-protocol', '--bin', 'harbor'
     )
   } finally {
     $env:CARGO_TARGET_DIR = $oldTarget
@@ -123,25 +116,6 @@ if (-not $SkipCore) {
 }
 if (-not (Test-Path -LiteralPath $coreExe)) {
   throw "No sidecar core at $coreExe"
-}
-
-if (-not $SkipGames) {
-  Step 'Game engine'
-  if ((Test-Path -LiteralPath $gamesExe) -and -not $RebuildGames) {
-    Write-Host "Using staged game engine: $gamesStage" -ForegroundColor Yellow
-  } else {
-    $sdks = & dotnet --list-sdks 2>$null
-    if ($LASTEXITCODE -ne 0 -or -not $sdks) {
-      throw 'The game engine needs the .NET SDK. Install it, or pass -SkipGames.'
-    }
-    Invoke-Tool 'node' @(
-      'tools/pokemon-engine/build.mjs', '--fetch-source', $pokemonSource,
-      '--output', $gamesStage, '--artifacts', $pokemonArtifacts
-    )
-  }
-  if (-not (Test-Path -LiteralPath $gamesExe)) {
-    throw "Game engine did not stage at $gamesStage"
-  }
 }
 
 if (-not $SkipPlugins) {
@@ -173,8 +147,7 @@ Step 'Package and build Shipyard'
 $saved = @{}
 foreach ($name in @(
   'HARBOR_MUSIC_CORE_EXE', 'HARBOR_MUSIC_MODULE_EXPERIMENTAL', 'HARBOR_MUSIC_MODULE_DIR',
-  'HARBOR_SKIP_MUSIC', 'HARBOR_SKIP_GAMES', 'HARBOR_SKIP_PLUGINS',
-  'HARBOR_CAPSTAN_OPTIONAL', 'HARBOR_POKEMON_OPTIONAL'
+  'HARBOR_SKIP_MUSIC', 'HARBOR_SKIP_PLUGINS', 'HARBOR_CAPSTAN_OPTIONAL'
 )) {
   $saved[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
 }
@@ -188,9 +161,7 @@ try {
     Set-Env 'HARBOR_MUSIC_MODULE_DIR' $musicStage
     Set-Env 'HARBOR_SKIP_MUSIC' $null
   }
-  Set-Env 'HARBOR_SKIP_GAMES' $(if ($SkipGames) { '1' } else { $null })
   Set-Env 'HARBOR_SKIP_PLUGINS' $(if ($SkipPlugins) { '1' } else { $null })
-  if ($SkipGames) { Set-Env 'HARBOR_POKEMON_OPTIONAL' '1' }
   if ($SkipPlugins) { Set-Env 'HARBOR_CAPSTAN_OPTIONAL' '1' }
 
   $arguments = @(

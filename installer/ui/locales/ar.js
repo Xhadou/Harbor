@@ -237,7 +237,5 @@ Object.assign(AR, {
   "Not in this build": "ليس في هذا البناء",
   "Plugins tab only; the extension runtime is not part of this build":
     "علامة التبويب الإضافات فقط؛ وقت تشغيل الامتداد ليس جزءًا من هذا الإصدار",
-  "Games tab only; the engine is not part of this build":
-    'علامة التبويب "الألعاب" فقط؛ المحرك ليس جزءًا من هذا البناء',
   "Tab only": "علامة التبويب فقط",
 });

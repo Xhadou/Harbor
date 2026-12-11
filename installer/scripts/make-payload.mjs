@@ -29,7 +29,6 @@ const BUILD_UNINSTALLER =
 
 const experimentalCore = process.env.HARBOR_MUSIC_CORE_EXE;
 const skipPlugins = process.env.HARBOR_SKIP_PLUGINS === "1";
-const skipGames = process.env.HARBOR_SKIP_GAMES === "1";
 const skipMusic = process.env.HARBOR_SKIP_MUSIC === "1";
 if (experimentalCore && process.env.HARBOR_MUSIC_MODULE_EXPERIMENTAL !== "1") {
   throw new Error("Alternate Harbor Music Core is allowed only in experimental module packaging");
@@ -67,9 +66,6 @@ if (!capstanStaged && !skipPlugins && !process.env.HARBOR_CAPSTAN_OPTIONAL) {
   process.exit(1);
 }
 
-// The game engine is optional at build time the same way: ship it when it is staged, refuse to
-// forget it silently, and let an explicit env var declare a build without it.
-const POKEMON = join(APP, "resources", "pokemon-engine");
 const MOONSHINE = join(APP, "resources", "moonshine");
 const moonshineStaged = existsSync(join(MOONSHINE, "moonshine-worker.exe"));
 if (!moonshineStaged && process.env.HARBOR_MOONSHINE_OPTIONAL !== "1") {
@@ -77,16 +73,6 @@ if (!moonshineStaged && process.env.HARBOR_MOONSHINE_OPTIONAL !== "1") {
     "The self-contained Moonshine worker is not staged. Run scripts/build-moonshine-worker.ps1 or explicitly set HARBOR_MOONSHINE_OPTIONAL=1 for a developer-only build.",
   );
 }
-const pokemonStaged = !skipGames && existsSync(join(POKEMON, "Harbor.PokemonEngine.exe"));
-if (!pokemonStaged && !skipGames && !process.env.HARBOR_POKEMON_OPTIONAL) {
-  console.error("No game engine is staged, so this installer would ship tab-only games.\n");
-  console.error("  " + POKEMON + "\n");
-  console.error(
-    "Build tools/pokemon-engine first, or set HARBOR_POKEMON_OPTIONAL=1 to ship without it.",
-  );
-  process.exit(1);
-}
-
 const missing = FILES.filter(([src]) => !existsSync(src)).map(([src]) => src);
 if (missing.length) {
   console.error("Missing inputs.\n");
@@ -173,16 +159,6 @@ if (capstanStaged) {
   console.error("EXTENSIONS SKIPPED BY REQUEST: no capstan component in this payload.");
 } else {
   console.error("SHIPPING WITHOUT EXTENSION SUPPORT: no runtime staged at " + CAPSTAN);
-}
-
-if (pokemonStaged) {
-  mkdirSync(join(STAGE, "resources"), { recursive: true });
-  cpSync(POKEMON, join(STAGE, "resources", "pokemon-engine"), { recursive: true });
-  total += treeBytes(POKEMON);
-} else if (skipGames) {
-  console.error("GAME ENGINE SKIPPED BY REQUEST: no pokemon-engine component in this payload.");
-} else {
-  console.error("SHIPPING WITHOUT THE GAME ENGINE: no engine staged at " + POKEMON);
 }
 
 if (moonshineStaged) {

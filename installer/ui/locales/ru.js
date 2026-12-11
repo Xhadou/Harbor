@@ -242,7 +242,5 @@ Object.assign(RU, {
   "Not in this build": "Нет в этой сборке",
   "Plugins tab only; the extension runtime is not part of this build":
     "Только вкладка «Плагины»; среда выполнения расширения не является частью этой сборки",
-  "Games tab only; the engine is not part of this build":
-    "Только вкладка «Игры»; двигатель не является частью этой сборки",
   "Tab only": "Только вкладка",
 });
