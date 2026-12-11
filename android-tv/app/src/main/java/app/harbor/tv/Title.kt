@@ -174,7 +174,7 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                         // Resuming says how much is left, as the Apple TV app's Play button does.
                         val left = lib?.takeIf { it.inProgress }?.let { timeLeft(it) }
                         val label = when {
-                            model.resuming == d.id -> "Resuming…"
+                            model.resuming == d.id -> if (lastPlayed == null && left == null) "Starting…" else "Resuming…"
                             series && lastPlayed != null -> "${if (resuming) "Resume" else "Play"} S${lastPlayed.season} · E${lastPlayed.episode}" +
                                 (if (resuming && left != null && lib?.state?.video_id == lastPlayed.id) "  ·  $left" else "")
                             !series && left != null -> "Resume  ·  $left"
@@ -182,10 +182,10 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                         }
                         TitleButton(label, Icons.Filled.PlayArrow, primary = true, Modifier.focusRequester(playFocus)) {
                             opener = playFocus
-                            if (series && next != null) model.loadStreams(meta.type, next.id)
-                            else model.loadStreams(meta.type, meta.imdb_id ?: meta.id)
+                            if (series && next != null) model.play(meta.type, next.id)
+                            else model.play(meta.type, meta.imdb_id ?: meta.id)
                         }
-                        TitleButton(
+                        if (!model.kid) TitleButton(
                             if (model.inLibrary) "In Watchlist" else "Add to Watchlist",
                             if (model.inLibrary) Icons.Filled.Check else Icons.Outlined.Add,
                             primary = false, Modifier,
@@ -202,7 +202,7 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                 if (series && meta != null) Stop(page, rest = 28.dp) {
                     Episodes(model, meta, episodes, start = next, lib = lib) { v, from ->
                         opener = from
-                        model.loadStreams(meta.type, v.id)
+                        model.play(meta.type, v.id)
                     }
                 }
                 // Below the episodes, as the Mac orders its rails: the cast, then More Like This;
@@ -212,7 +212,8 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                     val extras = model.extras?.takeIf { meta != null }
                     val cast = extras?.cast?.takeIf { it.isNotEmpty() }
                         ?: meta?.cast.orEmpty().map { CastMember(it, "", null) }
-                    if (cast.isNotEmpty()) {
+                    // A kid profile's page ends with what to watch next, as the Mac's does: no people, clips or facts.
+                    if (cast.isNotEmpty() && !model.kid) {
                         Spacer(Modifier.height(26.dp))
                         Stop(page) {
                             // Back from a person's page lands on their card again, as More Like This does.
@@ -264,7 +265,7 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                         val own = meta?.trailerStreams.orEmpty().map { it.ytId }.toSet()
                         all.sortedBy { if (it.ytId in own) 0 else 1 }
                     }
-                    if (clips.isNotEmpty() && meta != null) {
+                    if (clips.isNotEmpty() && meta != null && !model.kid) {
                         Spacer(Modifier.height(22.dp))
                         Stop(page) {
                             TitleRow("Trailers & More") {
@@ -275,7 +276,7 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                             }
                         }
                     }
-                    if (meta != null) {
+                    if (meta != null && !model.kid) {
                         Spacer(Modifier.height(22.dp))
                         Stop(page) { About(meta, episodes, model) }
                     }

@@ -124,7 +124,8 @@ fun WhoScreen(model: AppModel) {
                 }
             }
             Spacer(Modifier.height(64.dp))
-            Row(Modifier.arrive(Unit, 3 + model.profiles.size), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            // Held on a child's profile, nothing here may take a lock off or sign the TV out.
+            if (model.heldBy() == null) Row(Modifier.arrive(Unit, 3 + model.profiles.size), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 val target = pointed ?: model.profiles.first()
                 val hasPin = pinsVersion >= 0 && model.pins.has(target.syncId)
                 PillButton(if (hasPin) "Remove ${target.name}'s PIN" else "Set a PIN for ${target.name}", null, primary = false, Modifier) {
@@ -158,7 +159,9 @@ fun PinScreen(model: AppModel, s: Screen.Pin) {
         if (entry.length < 4) return
         val pin = entry
         entry = ""
-        if (!s.setting) {
+        if (s.parent != null) {
+            if (model.parentPinRight(s.profile, pin)) model.parentAllowed(s.profile, s.parent) else { message = "That PIN is not right"; wrong++ }
+        } else if (!s.setting) {
             if (model.pins.check(s.profile.syncId, pin)) model.enter(s.profile) else { message = "That PIN is not right"; wrong++ }
         } else if (firstEntry == null) firstEntry = pin
         else if (firstEntry == pin) { model.pins.set(s.profile.syncId, pin); model.back() }
@@ -178,6 +181,7 @@ fun PinScreen(model: AppModel, s: Screen.Pin) {
         Spacer(Modifier.height(14.dp))
         Text(
             when {
+                s.parent != null -> "A grown-up: enter the parent PIN"
                 !s.setting -> "Enter ${s.profile.name}'s PIN"
                 firstEntry == null -> "Choose a PIN for ${s.profile.name}"
                 else -> "Enter it once more"
@@ -210,6 +214,32 @@ fun PinScreen(model: AppModel, s: Screen.Pin) {
                 PinKey("0", Modifier) { press("0") }
                 PinKey("Delete", Modifier, icon = androidx.compose.material.icons.Icons.AutoMirrored.Outlined.Backspace) { entry = entry.dropLast(1) }
             }
+        }
+    }
+}
+
+/** The day's watching is used up: the Mac's lock, with its two ways on. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+fun TimeUpScreen(model: AppModel) {
+    val p = model.active ?: return
+    val held = model.heldBy()
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { repeat(20) { if (runCatching { first.requestFocus() }.isSuccess) return@LaunchedEffect; kotlinx.coroutines.delay(60) } }
+    ProfileGlow(parseColor(p.color))
+    Column(Modifier.fillMaxSize().padding(horizontal = 160.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        ProfileFace(p, 96.dp, Modifier.arrive(Unit, 0))
+        Spacer(Modifier.height(22.dp))
+        Text("Time's up!", style = H.display.copy(fontSize = 44.sp_()), modifier = Modifier.arrive(Unit, 1))
+        Spacer(Modifier.height(12.dp))
+        Text(
+            "Thanks for watching with Harbor. " + if (held != null) "A grown-up can enter the parent PIN to keep watching." else "Ask a grown-up to switch profiles.",
+            style = H.body.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center), modifier = Modifier.arrive(Unit, 2),
+        )
+        Spacer(Modifier.height(34.dp))
+        Row(Modifier.arrive(Unit, 3), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            if (held != null) PillButton("Parent PIN", null, primary = true, Modifier.focusRequester(first)) { model.push(Screen.Pin(held, false, ParentAsk.KeepWatching)) }
+            PillButton("Switch profile", null, primary = held == null, if (held == null) Modifier.focusRequester(first) else Modifier) { model.switchProfile() }
         }
     }
 }
