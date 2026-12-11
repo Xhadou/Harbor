@@ -51,14 +51,13 @@ function servePublicMediapipe() {
 // Source that belongs only to the sections the Mac edition leaves out (see
 // src/lib/features/edition.ts). lib/manga/plugins stays: stream plugins share its host.
 const LEFT_OUT_OF_MAC_EDITION =
-  /\/src\/(?:views|lib|components|hooks|assets)\/(?:games|music|ebook|dj|spooktober)\/|\/src\/(?:views|components)\/manga\/|\/src\/lib\/manga\/(?!plugins\/)/;
+  /\/src\/(?:views|lib|components|hooks|assets)\/(?:music|ebook|dj|spooktober)\/|\/src\/(?:views|components)\/manga\/|\/src\/lib\/manga\/(?!plugins\/)/;
 
 // Files under public/ that only those sections load, plus three nothing loads at all
 // (ort/ is a second copy of what lib/face bundles itself; nosources.png and chest-open.png
 // have no reference left). The no-SIMD MediaPipe build is for engines older than any the
 // Mac edition runs on.
 const PUBLIC_LEFT_OUT_OF_MAC_EDITION = [
-  "games",
   "spooktober",
   "pdfjs",
   "flipbook",
@@ -74,9 +73,9 @@ const PUBLIC_LEFT_OUT_OF_MAC_EDITION = [
   "mp-wasm/vision_wasm_nosimd_internal.wasm",
 ];
 
-// The string tables of those sections, in every language: locales/en/games.ts and the like.
+// The string tables of those sections, in every language: locales/en/music.ts and the like.
 const STRINGS_LEFT_OUT_OF_MAC_EDITION =
-  /\/src\/lib\/i18n\/locales\/[a-z]+\/(?:games?|music|ebook|manga|dj)(?:-[a-z0-9-]+)?\.ts$/;
+  /\/src\/lib\/i18n\/locales\/[a-z]+\/(?:music|ebook|manga|dj)(?:-[a-z0-9-]+)?\.ts$/;
 
 /**
  * Deletes every file in `dir` that nothing in the built output mentions. A file with a
@@ -146,7 +145,7 @@ function macEditionDiet(): Plugin {
 export default defineConfig(({ mode }) => {
   const android = mode === "android" || process.env.HARBOR_TARGET === "android";
   const devHost = process.env.TAURI_DEV_HOST;
-  // The Mac edition ships without Games, Music, Manga, Ebooks and the extra themes
+  // The Mac edition ships without Music, Manga, Ebooks and the extra themes
   // (src/lib/features/edition.ts). A build made on a Mac is that edition unless
   // HARBOR_EDITION says otherwise; the native side follows in scripts/tauri.mjs.
   const edition = process.env.HARBOR_EDITION ?? (process.platform === "darwin" ? "mac" : "full");
@@ -196,10 +195,7 @@ export default defineConfig(({ mode }) => {
       : {
           build: {
             rollupOptions: {
-              // retro-player.html is the emulator's pop-out window, which is part of Games.
-              input: lean
-                ? { main: "index.html", tray: "tray.html" }
-                : { main: "index.html", retro: "retro-player.html", tray: "tray.html" },
+              input: { main: "index.html", tray: "tray.html" },
               // In the Mac edition nothing may run on behalf of a section that was left
               // out. Without this, a module of that section that is still imported
               // somewhere keeps whatever it does at load (stores, listeners) and all the
@@ -237,19 +233,9 @@ export default defineConfig(({ mode }) => {
       },
       proxy: Object.fromEntries(
         [
-          "mcp-api.op.gg",
           "store.steampowered.com",
-          "api.steampowered.com",
-          "steamcommunity.com",
-          "partner.steamgames.com",
-          "help.steampowered.com",
-          "worldofwarcraft.blizzard.com",
-          "api.warframe.com",
           "www.youtube.com",
-          "www.pcgamingwiki.com",
           "kick.com",
-          "prosettings.net",
-          "www.speedrun.com",
           "graphql.anilist.co",
           "openlibrary.org",
           "covers.openlibrary.org",
@@ -261,7 +247,7 @@ export default defineConfig(({ mode }) => {
           {
             target: `https://${host}`,
             changeOrigin: true,
-            ...(["www.youtube.com", "kick.com", "prosettings.net"].includes(host)
+            ...(["www.youtube.com", "kick.com"].includes(host)
               ? {
                   configure(proxy: HttpProxy.ProxyServer) {
                     proxy.on("proxyReq", (request) => {
@@ -275,34 +261,6 @@ export default defineConfig(({ mode }) => {
                         "sec-fetch-dest",
                       ])
                         request.removeHeader(name);
-                    });
-                  },
-                }
-              : {}),
-            ...(host === "steamcommunity.com"
-              ? {
-                  configure(proxy: HttpProxy.ProxyServer) {
-                    proxy.on("proxyRes", (response, request) => {
-                      // Keep canonical achievement redirects (440 → TF2) inside the dev proxy.
-                      if (
-                        !/^\/stats\/[^/]+\/achievements\/?(?:\?|$)/.test(request.url ?? "") ||
-                        !response.headers.location
-                      )
-                        return;
-                      try {
-                        const destination = new URL(
-                          response.headers.location,
-                          "https://steamcommunity.com",
-                        );
-                        if (
-                          destination.origin === "https://steamcommunity.com" &&
-                          /^\/stats\/[^/]+\/achievements\/?$/.test(destination.pathname)
-                        ) {
-                          response.headers.location = `/api-proxy/steamcommunity.com${destination.pathname}${destination.search}`;
-                        }
-                      } catch {
-                        /* Leave malformed or unrelated upstream redirects unchanged. */
-                      }
                     });
                   },
                 }

@@ -1,10 +1,5 @@
 import { startNuvioMutationRetry } from "@/lib/nuvio/nuvio-sync";
 import { useNuvioSyncLoop } from "@/lib/nuvio/nuvio-sync-runtime";
-import { GAMES_IN_NAV } from "@/chrome/nav-items";
-import { GameAccessProvider } from "@/views/games/game-access-context";
-import { GameLibraryDock } from "@/views/games/game-library-dock";
-import { GameDockWelcome } from "@/views/games/game-dock-welcome";
-import { GameRouteLoading } from "@/views/games/game-route-loading";
 import { hasBackHandlers } from "@/lib/back-intercept";
 import { useLeavingPlayer } from "@/lib/player-leave";
 import { useSportsEnabled } from "@/lib/sports/enabled";
@@ -122,8 +117,6 @@ import { authToken, currentAuthor } from "@/lib/theme-auth";
 import { startSessionRefresh } from "@/lib/account/session-refresh-runner";
 import { useAutoDownloadRunner } from "@/lib/auto-download/runner";
 import { RemindersRunner } from "@/lib/reminders-runner";
-import { GameDownloadNotificationsRunner } from "@/lib/games/download-notifications-runner";
-import { GameSourceAlertsRunner } from "@/lib/games/source-alerts-runner";
 import { MangaTrackingRunner } from "@/lib/manga-tracking";
 import { RemoteHostMount } from "@/lib/remote/host-mount";
 import { RemoteOpenBridge } from "@/lib/remote/remote-open-bridge";
@@ -178,20 +171,16 @@ import { usePluginCataloguesAvailable } from "@/lib/streams/plugins/available";
 import { SpooktoberHome } from "@/views/spooktober/spooktober-home";
 import { Home } from "@/views/home";
 
-// Shell re-renders on its own state (idle-evict timers, memory pressure, immersive, games nav).
+// Shell re-renders on its own state (idle-evict timers, memory pressure, immersive).
 // Memoizing the view stops that from cascading into a full re-render of the home feed, which the
 // profiler measured rendering ~18 times a second while the user was on other tabs.
 // The seasonal festival wraps Home; an edition without the extra themes mounts Home itself.
 const HomeRoot: typeof SpooktoberHome = HAS_THEMES ? SpooktoberHome : Home;
 const MemoSpooktoberHome = memo(HomeRoot);
 
-// Without Games the shell needs no game access around it, only its own children.
-const GamesAccess: typeof GameAccessProvider = HAS_GAMES
-  ? GameAccessProvider
-  : ({ children }) => <>{children}</>;
 const MangaFavorites = HAS_MANGA ? MangaFavoritesProvider : NoMangaFavorites;
 import { useInstallFeatures, useInstallFeaturesReady } from "@/lib/features/install";
-import { HAS_EBOOK, HAS_GAMES, HAS_MANGA, HAS_MUSIC, HAS_THEMES } from "@/lib/features/edition";
+import { HAS_EBOOK, HAS_MANGA, HAS_MUSIC, HAS_THEMES } from "@/lib/features/edition";
 import { ParentalProvider } from "@/lib/parental";
 import { TraktProvider } from "@/lib/trakt/provider";
 import { AnilistProvider } from "@/lib/anilist/provider";
@@ -288,8 +277,6 @@ const importSettings = () => import("@/views/settings");
 const importShows = () => import("@/views/shows");
 const importMusic = (): Promise<typeof import("@/views/music")> =>
   HAS_MUSIC ? import("@/views/music") : absent();
-const importGames = (): Promise<typeof import("@/views/games")> =>
-  HAS_GAMES ? import("@/views/games") : absent();
 const importManga = (): Promise<typeof import("@/views/manga")> =>
   HAS_MANGA ? import("@/views/manga") : absent();
 const importEBook = (): Promise<typeof import("@/views/ebook")> =>
@@ -360,7 +347,6 @@ const Settings = lazy(() => importSettings().then((m) => ({ default: m.Settings 
 const Shows = lazy(() => importShows().then((m) => ({ default: m.Shows })));
 const LibraryView = lazy(() => importLibrary().then((m) => ({ default: m.LibraryView })));
 const MusicView = lazy(() => importMusic().then((m) => ({ default: m.MusicView })));
-const GamesView = lazy(() => importGames().then((m) => ({ default: m.GamesView })));
 const LiveView = lazy(() => importLive().then((m) => ({ default: m.LiveView })));
 const MatchDetailView = lazy(() =>
   importMatchDetail().then((m) => ({ default: m.MatchDetailView })),
@@ -623,10 +609,6 @@ export function App({ onReady }: { onReady?: () => void }) {
                                                     <NuvioMutationRetryRunner />
                                                     <AutoDownloadRunner />
                                                     <RemindersRunner />
-                                                    {HAS_GAMES && (
-                                                      <GameDownloadNotificationsRunner />
-                                                    )}
-                                                    {HAS_GAMES && <GameSourceAlertsRunner />}
                                                     {HAS_MANGA && <MangaTrackingRunner />}
                                                   </AfterFirstPaint>
                                                   <PlayOnModal />
@@ -1002,8 +984,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
     openPerson,
     peopleInit,
     openPlayer,
-    openGames,
-    openSportsEvent,
     stackKinds,
     chromeHidden,
   } = useView();
@@ -1595,12 +1575,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
   const installFeaturesReady = useInstallFeaturesReady();
   const musicEnabled = installFeaturesReady && installFeatures.music;
   const musicTop = topKind === "music" && musicEnabled;
-  const gamesTop = topKind === "games" && installFeatures.games;
-  const [gamesNavigationOpen, setGamesNavigationOpen] = useState(false);
-
-  useEffect(() => {
-    if (!gamesTop) setGamesNavigationOpen(false);
-  }, [gamesTop]);
   const libraryTop = topKind === "library";
   const collectionsHubTop = topKind === "collections-hub";
   const sportsEnabled = useSportsEnabled();
@@ -1617,17 +1591,9 @@ function Shell({ onReady }: { onReady?: () => void }) {
   // links or search results either; the choice lives in harbor-install.json, not here.
   useEffect(() => {
     if (!installFeatures.music && topKind === "music") setView("home");
-    if (!installFeatures.games && topKind === "games") setView("home");
     if (!installFeatures.manga && topKind === "manga") setView("home");
     if (!installFeatures.ebook && topKind === "ebook") setView("home");
-  }, [
-    installFeatures.music,
-    installFeatures.games,
-    installFeatures.manga,
-    installFeatures.ebook,
-    topKind,
-    setView,
-  ]);
+  }, [installFeatures.music, installFeatures.manga, installFeatures.ebook, topKind, setView]);
   const liveTop = topKind === "live";
   const liveHasSources = usePlaylists().length > 0;
   const standaloneLive = liveTop && liveHasSources;
@@ -1715,15 +1681,10 @@ function Shell({ onReady }: { onReady?: () => void }) {
   const animeAlive = useIdleEvict(animeTop, false, stackRoot === "anime");
   const discoverAlive = useIdleEvict(discoverTop, false, stackRoot === "discover");
   const musicAlive = useIdleEvict(musicTop, false, stackRoot === "music");
-  const gamesAlive = useIdleEvict(gamesTop, stackKinds.includes("games"));
   const catalogsAlive = useIdleEvict(catalogsTop, false, stackRoot === "catalogs");
   const pluginsAlive = useIdleEvict(pluginsTop, false, stackRoot === "plugins");
   const addonsAlive = useIdleEvict(addonsTop, false, stackRoot === "addons");
-  const calendarAlive = useIdleEvict(
-    calendarTop,
-    stackKinds.includes("calendar") && stackKinds.includes("games"),
-    stackRoot === "calendar",
-  );
+  const calendarAlive = useIdleEvict(calendarTop, false, stackRoot === "calendar");
   const wrappedAlive = useIdleEvict(wrappedTop, false, stackRoot === "wrapped");
   const queueAlive = useKeepAlive(queueTop, queueTop);
   const serviceAlive = useKeepAlive(serviceTop, serviceTop && !!service);
@@ -1788,259 +1749,446 @@ function Shell({ onReady }: { onReady?: () => void }) {
   const ebookAlive = useIdleEvict(ebookTop, false, stackRoot === "ebook");
   const peopleAlive = useIdleEvict(peopleTop, false, stackRoot === "people");
 
-  const quickLibraryVisible =
-    !kid && !kidsTop && !playerActive && !pickerTop && !bigPicture && !immersive && !chromeHidden;
   return (
-    <GamesAccess
-      profile={activeProfile?.id ?? "default"}
-      enabled={installFeatures.games && !kid && !bigPicture && !playerActive}
-      gamesActive={gamesTop}
-      onNavigate={openGames}
-      onLeave={goBack}
+    <div
+      data-harbor-shell
+      data-kids={kidsTop || kid ? "on" : undefined}
+      className="relative flex h-full"
     >
-      <div
-        data-harbor-shell
-        data-games-library={gamesTop ? "" : undefined}
-        data-games-layout={gamesTop ? layout : undefined}
-        data-games-navigation={gamesTop && gamesNavigationOpen ? "" : undefined}
-        onClickCapture={(event) => {
-          if (
-            gamesTop &&
-            gamesNavigationOpen &&
-            (event.target as Element).closest('[data-harbor-nav="games"]')
-          ) {
-            event.preventDefault();
-            event.stopPropagation();
-            setGamesNavigationOpen(false);
-            requestAnimationFrame(() =>
-              document
-                .querySelector<HTMLButtonElement>(
-                  ".games-library-sidebar:not(.is-collapsed) .games-library-home, .games-library-sidebar.is-collapsed .games-library-collapse",
-                )
-                ?.focus({ preventScroll: true }),
-            );
-          }
-        }}
-        data-kids={kidsTop || kid ? "on" : undefined}
-        className="relative flex h-full"
-      >
-        <div data-harbor-native-backdrop className="relative flex h-full min-w-0 flex-1">
-          {!settingsTop &&
-            !playerActive &&
-            !standaloneLive &&
-            !pickerTop &&
-            layout === "sidebar" &&
-            !isMacDesktop() && <Sidebar />}
-          {!settingsTop &&
-            !playerActive &&
-            !standaloneLive &&
-            !pickerTop &&
-            layout === "dracula" && <DraculaSidebar />}
-          {!settingsTop && !playerActive && !standaloneLive && !pickerTop && layout === "nord" && (
-            <NordSidebar />
-          )}
-          {!settingsTop &&
-            !playerActive &&
-            !standaloneLive &&
-            !pickerTop &&
-            layout === "forest" && <ForestSidebar />}
-          {!settingsTop &&
-            !playerActive &&
-            !standaloneLive &&
-            !pickerTop &&
-            layout === "stremio" && <StremioRail />}
-          {!settingsTop && !playerActive && !pickerTop && layout === "midnight" && !immersive && (
-            <ThemeErrorBoundary
-              key={settings.theme.preset}
-              fallback={<TopDock />}
-              onError={() => {
-                MidnightShellLazy = lazy(importMidnightShell);
-              }}
-            >
-              <Suspense fallback={null}>
-                <MidnightShellLazy />
-              </Suspense>
-            </ThemeErrorBoundary>
-          )}
-          {!settingsTop && !playerActive && !pickerTop && layout === "topdock" && !immersive && (
-            <TopDock />
-          )}
-          {!settingsTop && !playerActive && !pickerTop && layout === "cinematic" && !immersive && (
-            <CinematicOverlay />
-          )}
-          {!settingsTop && !playerActive && !pickerTop && layout === "royal" && !immersive && (
-            <RoyalTopbar />
-          )}
-          {!settingsTop && !playerActive && !pickerTop && layout === "rail" && !immersive && (
-            <SideRail />
-          )}
-          {!playerActive && !pickerTop && layout === "minui" && !immersive && <MinUIDock />}
-          {!playerActive &&
-            !pickerTop &&
-            (layout === "topdock" || layout === "midnight") &&
-            !immersive && (
-              <div className={gamesTop ? "games-library-back" : "contents"}>
-                <FloatingBack offsetTop={92} />
-              </div>
-            )}
-          {!playerActive && !pickerTop && layout === "cinematic" && !immersive && (
-            <div className={gamesTop ? "games-library-back" : "contents"}>
-              <FloatingBack offsetTop={92} />
-            </div>
-          )}
-          {!playerActive && !pickerTop && layout === "royal" && !immersive && (
-            <div className={gamesTop ? "games-library-back" : "contents"}>
-              <FloatingBack offsetTop={92} />
-            </div>
-          )}
-          {!playerActive && !pickerTop && layout === "rail" && !immersive && (
-            <div className={gamesTop ? "games-library-back" : "contents"}>
-              <FloatingBack offsetLeft={settings.sidebarCollapsed ? 88 : 220} offsetTop={28} />
-            </div>
-          )}
-          {!playerActive && !pickerTop && layout === "custom" && !immersive && (
-            <div className={gamesTop ? "games-library-back" : "contents"}>
-              <FloatingBack offsetLeft={20} offsetTop={20} />
-            </div>
-          )}
-          {!playerActive && !pickerTop && layout === "custom" && !immersive && (
-            <div className="fixed end-3 top-3 z-[120]">
-              <WindowControls />
-            </div>
-          )}
-          {HAS_MUSIC && musicEnabled && (
-            <Suspense fallback={null}>
-              <MusicDock />
-              <MusicVideoMini />
-              <MusicSurprisePrompt />
-            </Suspense>
-          )}
-          {!playerActive && !isMacDesktop() && <WindowResizeEdges />}
-          {!playerActive && !pickerTop && !immersive && !chromeHidden && <QueueBasket />}
-          <HybridTitleBar suppressed={playerActive || immersive || chromeHidden} />
-          {isMacDesktop() && (
-            <>
-              <NativeToolbarBridge playerActive={playerActive} immersive={immersive} />
-              <NativeMenuBridge playerActive={playerActive} />
-              <WindowClosedBridge />
-              <NativeSidebarBridge
-                pickerTop={pickerTop}
-                playerTop={playerActive}
-                visible={sidebarVisible({
-                  playerActive,
-                  standaloneLive,
-                  pickerTop,
-                  immersive,
-                  chromeHidden,
-                })}
-              />
-            </>
-          )}
-          <div
-            className={`mac-stage relative flex min-h-0 min-w-0 flex-1 flex-col ${playerActive ? "invisible" : ""}`}
-            // macOS: pages sit beside the floating sidebar unless they opt in to
-            // run under it with `data-mac-bleed` (see index.css). A margin, so
-            // absolutely positioned pages are held clear of it as well.
-            style={isMacDesktop() ? { marginInlineStart: "var(--mac-sidebar-inset)" } : undefined}
+      <div data-harbor-native-backdrop className="relative flex h-full min-w-0 flex-1">
+        {!settingsTop &&
+          !playerActive &&
+          !standaloneLive &&
+          !pickerTop &&
+          layout === "sidebar" &&
+          !isMacDesktop() && <Sidebar />}
+        {!settingsTop && !playerActive && !standaloneLive && !pickerTop && layout === "dracula" && (
+          <DraculaSidebar />
+        )}
+        {!settingsTop && !playerActive && !standaloneLive && !pickerTop && layout === "nord" && (
+          <NordSidebar />
+        )}
+        {!settingsTop && !playerActive && !standaloneLive && !pickerTop && layout === "forest" && (
+          <ForestSidebar />
+        )}
+        {!settingsTop && !playerActive && !standaloneLive && !pickerTop && layout === "stremio" && (
+          <StremioRail />
+        )}
+        {!settingsTop && !playerActive && !pickerTop && layout === "midnight" && !immersive && (
+          <ThemeErrorBoundary
+            key={settings.theme.preset}
+            fallback={<TopDock />}
+            onError={() => {
+              MidnightShellLazy = lazy(importMidnightShell);
+            }}
           >
-            {homeAlive && (
-              <div {...parkLayerProps(homeTop)} data-mac-bleed>
-                <Profiled id="view.home">
-                  <MemoSpooktoberHome active={homeTop} onReady={onReady} />
+            <Suspense fallback={null}>
+              <MidnightShellLazy />
+            </Suspense>
+          </ThemeErrorBoundary>
+        )}
+        {!settingsTop && !playerActive && !pickerTop && layout === "topdock" && !immersive && (
+          <TopDock />
+        )}
+        {!settingsTop && !playerActive && !pickerTop && layout === "cinematic" && !immersive && (
+          <CinematicOverlay />
+        )}
+        {!settingsTop && !playerActive && !pickerTop && layout === "royal" && !immersive && (
+          <RoyalTopbar />
+        )}
+        {!settingsTop && !playerActive && !pickerTop && layout === "rail" && !immersive && (
+          <SideRail />
+        )}
+        {!playerActive && !pickerTop && layout === "minui" && !immersive && <MinUIDock />}
+        {!playerActive &&
+          !pickerTop &&
+          (layout === "topdock" || layout === "midnight") &&
+          !immersive && (
+            <div className="contents">
+              <FloatingBack offsetTop={92} />
+            </div>
+          )}
+        {!playerActive && !pickerTop && layout === "cinematic" && !immersive && (
+          <div className="contents">
+            <FloatingBack offsetTop={92} />
+          </div>
+        )}
+        {!playerActive && !pickerTop && layout === "royal" && !immersive && (
+          <div className="contents">
+            <FloatingBack offsetTop={92} />
+          </div>
+        )}
+        {!playerActive && !pickerTop && layout === "rail" && !immersive && (
+          <div className="contents">
+            <FloatingBack offsetLeft={settings.sidebarCollapsed ? 88 : 220} offsetTop={28} />
+          </div>
+        )}
+        {!playerActive && !pickerTop && layout === "custom" && !immersive && (
+          <div className="contents">
+            <FloatingBack offsetLeft={20} offsetTop={20} />
+          </div>
+        )}
+        {!playerActive && !pickerTop && layout === "custom" && !immersive && (
+          <div className="fixed end-3 top-3 z-[120]">
+            <WindowControls />
+          </div>
+        )}
+        {HAS_MUSIC && musicEnabled && (
+          <Suspense fallback={null}>
+            <MusicDock />
+            <MusicVideoMini />
+            <MusicSurprisePrompt />
+          </Suspense>
+        )}
+        {!playerActive && !isMacDesktop() && <WindowResizeEdges />}
+        {!playerActive && !pickerTop && !immersive && !chromeHidden && <QueueBasket />}
+        <HybridTitleBar suppressed={playerActive || immersive || chromeHidden} />
+        {isMacDesktop() && (
+          <>
+            <NativeToolbarBridge playerActive={playerActive} immersive={immersive} />
+            <NativeMenuBridge playerActive={playerActive} />
+            <WindowClosedBridge />
+            <NativeSidebarBridge
+              pickerTop={pickerTop}
+              playerTop={playerActive}
+              visible={sidebarVisible({
+                playerActive,
+                standaloneLive,
+                pickerTop,
+                immersive,
+                chromeHidden,
+              })}
+            />
+          </>
+        )}
+        <div
+          className={`mac-stage relative flex min-h-0 min-w-0 flex-1 flex-col ${playerActive ? "invisible" : ""}`}
+          // macOS: pages sit beside the floating sidebar unless they opt in to
+          // run under it with `data-mac-bleed` (see index.css). A margin, so
+          // absolutely positioned pages are held clear of it as well.
+          style={isMacDesktop() ? { marginInlineStart: "var(--mac-sidebar-inset)" } : undefined}
+        >
+          {homeAlive && (
+            <div {...parkLayerProps(homeTop)} data-mac-bleed>
+              <Profiled id="view.home">
+                <MemoSpooktoberHome active={homeTop} onReady={onReady} />
+              </Profiled>
+            </div>
+          )}
+          {settingsAlive && (
+            <div {...layerProps(settingsTop)}>
+              <Suspense fallback={null}>
+                <Settings visible={settingsTop} />
+              </Suspense>
+            </div>
+          )}
+          {animeAlive && (
+            <div {...layerProps(animeTop)}>
+              <Suspense fallback={null}>
+                <AnimeView active={animeTop} />
+              </Suspense>
+            </div>
+          )}
+          {discoverAlive && (
+            <div {...parkLayerProps(discoverTop)}>
+              <Suspense fallback={null}>
+                <Profiled id="view.discover">
+                  <Discover active={discoverTop} />
                 </Profiled>
-              </div>
-            )}
-            {settingsAlive && (
-              <div {...layerProps(settingsTop)}>
-                <Suspense fallback={null}>
-                  <Settings visible={settingsTop} />
-                </Suspense>
-              </div>
-            )}
-            {animeAlive && (
-              <div {...layerProps(animeTop)}>
-                <Suspense fallback={null}>
-                  <AnimeView active={animeTop} />
-                </Suspense>
-              </div>
-            )}
-            {discoverAlive && (
-              <div {...parkLayerProps(discoverTop)}>
-                <Suspense fallback={null}>
-                  <Profiled id="view.discover">
-                    <Discover active={discoverTop} />
-                  </Profiled>
-                </Suspense>
-              </div>
-            )}
-            {catalogsAlive && (
-              <div {...layerProps(catalogsTop)}>
-                <Suspense fallback={null}>
-                  <Profiled id="view.catalogs">
-                    <Catalogs active={catalogsTop} />
-                  </Profiled>
-                </Suspense>
-              </div>
-            )}
-            {pluginsAlive && (
-              <div {...layerProps(pluginsTop)}>
-                <Suspense fallback={null}>
-                  <PluginsView active={pluginsTop} />
-                </Suspense>
-              </div>
-            )}
-            {addonsAlive && (
-              <div {...layerProps(addonsTop)}>
-                <Suspense fallback={null}>
-                  <AddonsView active={addonsTop} />
-                </Suspense>
-              </div>
-            )}
-            {calendarAlive && (
-              <div {...layerProps(calendarTop)}>
-                <Suspense fallback={null}>
-                  <CalendarView
-                    active={calendarTop}
-                    gamesAllowed={!kid && GAMES_IN_NAV && installFeatures.games}
+              </Suspense>
+            </div>
+          )}
+          {catalogsAlive && (
+            <div {...layerProps(catalogsTop)}>
+              <Suspense fallback={null}>
+                <Profiled id="view.catalogs">
+                  <Catalogs active={catalogsTop} />
+                </Profiled>
+              </Suspense>
+            </div>
+          )}
+          {pluginsAlive && (
+            <div {...layerProps(pluginsTop)}>
+              <Suspense fallback={null}>
+                <PluginsView active={pluginsTop} />
+              </Suspense>
+            </div>
+          )}
+          {addonsAlive && (
+            <div {...layerProps(addonsTop)}>
+              <Suspense fallback={null}>
+                <AddonsView active={addonsTop} />
+              </Suspense>
+            </div>
+          )}
+          {calendarAlive && (
+            <div {...layerProps(calendarTop)}>
+              <Suspense fallback={null}>
+                <CalendarView active={calendarTop} />
+              </Suspense>
+            </div>
+          )}
+          {wrappedAlive && (
+            <div {...layerProps(wrappedTop)}>
+              <Suspense fallback={null}>
+                <WrappedView active={wrappedTop} />
+              </Suspense>
+            </div>
+          )}
+          {moviesAlive && (
+            <div {...layerProps(moviesTop)}>
+              <Suspense fallback={null}>
+                <Profiled id="view.movies">
+                  <Movies active={moviesTop} />
+                </Profiled>
+              </Suspense>
+            </div>
+          )}
+          {kidsAlive && (
+            <div {...layerProps(kidsTop)}>
+              <Suspense fallback={null}>
+                <Kids active={kidsTop} />
+              </Suspense>
+            </div>
+          )}
+          {showsAlive && (
+            <div {...layerProps(showsTop)}>
+              <Suspense fallback={null}>
+                <Shows active={showsTop} />
+              </Suspense>
+            </div>
+          )}
+          {HAS_MUSIC && musicAlive && (
+            <div className={layer(musicTop)}>
+              <Suspense fallback={null}>
+                <MusicView
+                  active={musicTop}
+                  shellBackAvailable={
+                    canGoBack &&
+                    !chromeHidden &&
+                    !immersive &&
+                    (themeHasTopbar || layout === "minui")
+                  }
+                />
+              </Suspense>
+            </div>
+          )}
+          {libraryAlive && (
+            <div {...layerProps(libraryTop)}>
+              <Suspense fallback={null}>
+                <LibraryView active={libraryTop} />
+              </Suspense>
+            </div>
+          )}
+          {collectionsHubAlive && (
+            <div {...layerProps(collectionsHubTop)}>
+              <Suspense fallback={null}>
+                <CommunityCollectionsView active={collectionsHubTop} />
+              </Suspense>
+            </div>
+          )}
+          {liveAlive && (
+            <div {...layerProps(liveTop)}>
+              <Suspense fallback={null}>
+                <LiveView active={liveTop} />
+              </Suspense>
+            </div>
+          )}
+          {vodAlive && (
+            <div {...layerProps(vodTop)}>
+              <Suspense fallback={null}>
+                <PlaylistVodView active={vodTop} />
+              </Suspense>
+            </div>
+          )}
+          {sportsAlive && (
+            <div className={parkLayer(sportsTop)}>
+              <Suspense fallback={null}>
+                <SportsView active={sportsTop} />
+              </Suspense>
+            </div>
+          )}
+          {downloadsAlive && (
+            <div {...layerProps(downloadsTop)}>
+              <Suspense fallback={null}>
+                <DownloadsView active={downloadsTop} />
+              </Suspense>
+            </div>
+          )}
+          {HAS_MANGA && mangaAlive && (
+            <div {...layerProps(mangaTop)}>
+              <Suspense fallback={null}>
+                <MangaView />
+              </Suspense>
+            </div>
+          )}
+          {HAS_EBOOK && ebookAlive && (
+            <div {...layerProps(ebookTop)}>
+              <Suspense fallback={null}>
+                <EBookView />
+              </Suspense>
+            </div>
+          )}
+          {peopleAlive && (
+            <div {...layerProps(peopleTop)}>
+              <Suspense fallback={null}>
+                <PeopleView init={peopleInit} />
+              </Suspense>
+            </div>
+          )}
+          {queueAlive && (
+            <div {...layerProps(queueTop)}>
+              <Suspense fallback={null}>
+                <QueueView />
+              </Suspense>
+            </div>
+          )}
+          {serviceAlive && service && (
+            <div {...layerProps(serviceTop)}>
+              <Suspense fallback={null}>
+                <ServiceView key={service} service={service} />
+              </Suspense>
+            </div>
+          )}
+          {detailAlive && meta && (
+            <div {...layerProps(detailTop)}>
+              <Suspense fallback={null}>
+                {kid ? (
+                  <KidsDetailView
+                    key={`kid-meta-${meta.id}`}
+                    meta={meta}
+                    episodeHint={metaEpisodeHint ?? undefined}
                   />
-                </Suspense>
-              </div>
-            )}
-            {wrappedAlive && (
-              <div {...layerProps(wrappedTop)}>
-                <Suspense fallback={null}>
-                  <WrappedView active={wrappedTop} />
-                </Suspense>
-              </div>
-            )}
-            {moviesAlive && (
-              <div {...layerProps(moviesTop)}>
-                <Suspense fallback={null}>
-                  <Profiled id="view.movies">
-                    <Movies active={moviesTop} />
-                  </Profiled>
-                </Suspense>
-              </div>
-            )}
-            {kidsAlive && (
-              <div {...layerProps(kidsTop)}>
-                <Suspense fallback={null}>
-                  <Kids active={kidsTop} />
-                </Suspense>
-              </div>
-            )}
-            {showsAlive && (
-              <div {...layerProps(showsTop)}>
-                <Suspense fallback={null}>
-                  <Shows active={showsTop} />
-                </Suspense>
-              </div>
-            )}
-            {HAS_MUSIC && musicAlive && (
-              <div className={layer(musicTop)}>
-                <Suspense fallback={null}>
-                  <MusicView
-                    active={musicTop}
+                ) : (
+                  <DetailView
+                    key={`meta-${meta.id}`}
+                    meta={meta}
+                    liveContext={metaLiveContext}
+                    episodeHint={metaEpisodeHint ?? undefined}
+                  />
+                )}
+              </Suspense>
+            </div>
+          )}
+          {personAlive && personId !== null && (
+            <div {...layerProps(personTop)}>
+              <Suspense fallback={null}>
+                <PersonView key={`person-${personId}`} personId={personId} />
+              </Suspense>
+            </div>
+          )}
+          {profileAlive && profileHandle !== null && (
+            <div {...layerProps(profileTop)}>
+              <Suspense fallback={null}>
+                <ProfileView
+                  key={`profile-${settings.accountProvider}-${profileHandle}`}
+                  handle={profileHandle}
+                  onOpenProfile={requestOpenProfile}
+                  onOpenMeta={(id, kind, hint) => {
+                    if (kind === "manga") {
+                      openManga(id);
+                      return;
+                    }
+                    openMeta(profileMediaMeta(id, kind, hint));
+                  }}
+                />
+              </Suspense>
+            </div>
+          )}
+          {feedAlive && (
+            <div {...layerProps(feedTop)}>
+              <Suspense fallback={null}>
+                <FeedView onOpenProfile={requestOpenProfile} />
+              </Suspense>
+            </div>
+          )}
+          {groupsAlive && (
+            <div {...layerProps(groupsTop)}>
+              <Suspense fallback={null}>
+                <GroupsView />
+              </Suspense>
+            </div>
+          )}
+          {groupAlive && groupId !== null && (
+            <div {...layerProps(groupTop)}>
+              <Suspense fallback={null}>
+                <GroupView
+                  key={`group-${groupId}`}
+                  id={groupId}
+                  onOpenProfile={requestOpenProfile}
+                />
+              </Suspense>
+            </div>
+          )}
+          {listAlive && listHandle !== null && listId !== null && (
+            <div {...layerProps(listTop)}>
+              <Suspense fallback={null}>
+                <SharedListView
+                  key={`list-${listHandle}-${listId}`}
+                  handle={listHandle}
+                  listId={listId}
+                  onOpenProfile={requestOpenProfile}
+                  onOpenMeta={(id, kind, hint) => {
+                    if (kind === "manga") {
+                      openManga(id);
+                      return;
+                    }
+                    openMeta(profileMediaMeta(id, kind, hint));
+                  }}
+                />
+              </Suspense>
+            </div>
+          )}
+          {collectionAlive && collectionId !== null && (
+            <div {...layerProps(collectionTop)}>
+              <Suspense fallback={null}>
+                <CollectionView key={`collection-${collectionId}`} collectionId={collectionId} />
+              </Suspense>
+            </div>
+          )}
+          {addonCollectionAlive && addonCollectionMeta && (
+            <div {...layerProps(addonCollectionTop)}>
+              <Suspense fallback={null}>
+                <AddonCollectionView
+                  key={`addon-collection-${addonCollectionMeta.id}`}
+                  meta={addonCollectionMeta}
+                />
+              </Suspense>
+            </div>
+          )}
+          {episodeDetailAlive && episodeDetail && (
+            <div {...layerProps(episodeDetailTop)}>
+              <Suspense fallback={null}>
+                <EpisodeDetailView
+                  key={`episode-${episodeDetail.seriesId}-${episodeDetail.season}-${episodeDetail.episode}`}
+                  seriesId={episodeDetail.seriesId}
+                  season={episodeDetail.season}
+                  episode={episodeDetail.episode}
+                  seriesMeta={episodeDetail.seriesMeta}
+                  playback={episodeDetail.playback}
+                />
+              </Suspense>
+            </div>
+          )}
+          {filterAlive && filter && (
+            <div {...layerProps(filterTop)}>
+              <Suspense fallback={null}>
+                <FilterView key={filterReactKey(filter)} filter={filter} />
+              </Suspense>
+            </div>
+          )}
+          {brandsAlive && brands && (
+            <div className={layer(brandsTop)}>
+              <Suspense fallback={null}>
+                <BrandsView key={`brands-${brands}`} brand={brands} />
+              </Suspense>
+            </div>
+          )}
+          {matchDetailAlive && matchDetailGame && (
+            <div className={layer(matchDetailTop)}>
+              <Suspense
+                fallback={
+                  <SportsEventSkeleton
                     shellBackAvailable={
                       canGoBack &&
                       !chromeHidden &&
@@ -2048,433 +2196,155 @@ function Shell({ onReady }: { onReady?: () => void }) {
                       (themeHasTopbar || layout === "minui")
                     }
                   />
-                </Suspense>
-              </div>
-            )}
-            {HAS_GAMES && gamesAlive && (
-              <div {...layerProps(gamesTop)}>
-                <Suspense fallback={<GameRouteLoading />}>
-                  <GameDockWelcome
-                    eligible={gamesTop && quickLibraryVisible && !gamesNavigationOpen}
-                  />
-                  <GamesView
-                    harborNavigationOpen={gamesNavigationOpen}
-                    onHarborNavigationChange={setGamesNavigationOpen}
+                }
+              >
+                <SportsAccessGate active={matchDetailTop}>
+                  <MatchDetailView
+                    key={`match-${matchDetailGame.source ?? "espn"}-${matchDetailGame.league}-${matchDetailGame.id}-${matchDetailEventGames ? "event" : "match"}`}
+                    game={matchDetailGame}
+                    eventGames={matchDetailEventGames}
                     shellBackAvailable={
                       canGoBack &&
                       !chromeHidden &&
                       !immersive &&
-                      (themeHasTopbar ||
-                        [
-                          "minui",
-                          "topdock",
-                          "midnight",
-                          "cinematic",
-                          "royal",
-                          "rail",
-                          "custom",
-                        ].includes(layout))
+                      (themeHasTopbar || layout === "minui")
                     }
-                    cloudKeys={{
-                      rd: settings.rdKey,
-                      tb: settings.tbKey,
-                      pm: settings.pmKey,
-                      ad: settings.adKey,
-                    }}
-                    openSourceSettings={() => openSettings("streaming")}
-                    key={activeProfile?.id ?? "default"}
-                    active={gamesTop}
-                    profileId={activeProfile?.id ?? "default"}
-                    openEsports={sportsEnabled ? openSportsEvent : undefined}
-                    openSports={sportsEnabled ? () => openSportsEvent() : undefined}
-                    openMedia={(target) => {
-                      if (target.kind === "book") openEBook(target.id);
-                      else
-                        openMeta({
-                          id: target.id,
-                          type: target.kind,
-                          name: target.name,
-                          poster: target.poster,
-                        });
-                    }}
                   />
-                </Suspense>
-              </div>
-            )}
-            {libraryAlive && (
-              <div {...layerProps(libraryTop)}>
-                <Suspense fallback={null}>
-                  <LibraryView active={libraryTop} />
-                </Suspense>
-              </div>
-            )}
-            {collectionsHubAlive && (
-              <div {...layerProps(collectionsHubTop)}>
-                <Suspense fallback={null}>
-                  <CommunityCollectionsView active={collectionsHubTop} />
-                </Suspense>
-              </div>
-            )}
-            {liveAlive && (
-              <div {...layerProps(liveTop)}>
-                <Suspense fallback={null}>
-                  <LiveView active={liveTop} />
-                </Suspense>
-              </div>
-            )}
-            {vodAlive && (
-              <div {...layerProps(vodTop)}>
-                <Suspense fallback={null}>
-                  <PlaylistVodView active={vodTop} />
-                </Suspense>
-              </div>
-            )}
-            {sportsAlive && (
-              <div className={parkLayer(sportsTop)}>
-                <Suspense fallback={null}>
-                  <SportsView active={sportsTop} />
-                </Suspense>
-              </div>
-            )}
-            {downloadsAlive && (
-              <div {...layerProps(downloadsTop)}>
-                <Suspense fallback={null}>
-                  <DownloadsView active={downloadsTop} />
-                </Suspense>
-              </div>
-            )}
-            {HAS_MANGA && mangaAlive && (
-              <div {...layerProps(mangaTop)}>
-                <Suspense fallback={null}>
-                  <MangaView />
-                </Suspense>
-              </div>
-            )}
-            {HAS_EBOOK && ebookAlive && (
-              <div {...layerProps(ebookTop)}>
-                <Suspense fallback={null}>
-                  <EBookView />
-                </Suspense>
-              </div>
-            )}
-            {peopleAlive && (
-              <div {...layerProps(peopleTop)}>
-                <Suspense fallback={null}>
-                  <PeopleView init={peopleInit} />
-                </Suspense>
-              </div>
-            )}
-            {queueAlive && (
-              <div {...layerProps(queueTop)}>
-                <Suspense fallback={null}>
-                  <QueueView />
-                </Suspense>
-              </div>
-            )}
-            {serviceAlive && service && (
-              <div {...layerProps(serviceTop)}>
-                <Suspense fallback={null}>
-                  <ServiceView key={service} service={service} />
-                </Suspense>
-              </div>
-            )}
-            {detailAlive && meta && (
-              <div {...layerProps(detailTop)}>
-                <Suspense fallback={null}>
-                  {kid ? (
-                    <KidsDetailView
-                      key={`kid-meta-${meta.id}`}
-                      meta={meta}
-                      episodeHint={metaEpisodeHint ?? undefined}
-                    />
-                  ) : (
-                    <DetailView
-                      key={`meta-${meta.id}`}
-                      meta={meta}
-                      liveContext={metaLiveContext}
-                      episodeHint={metaEpisodeHint ?? undefined}
-                    />
-                  )}
-                </Suspense>
-              </div>
-            )}
-            {personAlive && personId !== null && (
-              <div {...layerProps(personTop)}>
-                <Suspense fallback={null}>
-                  <PersonView key={`person-${personId}`} personId={personId} />
-                </Suspense>
-              </div>
-            )}
-            {profileAlive && profileHandle !== null && (
-              <div {...layerProps(profileTop)}>
-                <Suspense fallback={null}>
-                  <ProfileView
-                    key={`profile-${settings.accountProvider}-${profileHandle}`}
-                    handle={profileHandle}
-                    onOpenProfile={requestOpenProfile}
-                    onOpenMeta={(id, kind, hint) => {
-                      if (kind === "manga") {
-                        openManga(id);
-                        return;
-                      }
-                      openMeta(profileMediaMeta(id, kind, hint));
-                    }}
-                  />
-                </Suspense>
-              </div>
-            )}
-            {feedAlive && (
-              <div {...layerProps(feedTop)}>
-                <Suspense fallback={null}>
-                  <FeedView onOpenProfile={requestOpenProfile} />
-                </Suspense>
-              </div>
-            )}
-            {groupsAlive && (
-              <div {...layerProps(groupsTop)}>
-                <Suspense fallback={null}>
-                  <GroupsView />
-                </Suspense>
-              </div>
-            )}
-            {groupAlive && groupId !== null && (
-              <div {...layerProps(groupTop)}>
-                <Suspense fallback={null}>
-                  <GroupView
-                    key={`group-${groupId}`}
-                    id={groupId}
-                    onOpenProfile={requestOpenProfile}
-                  />
-                </Suspense>
-              </div>
-            )}
-            {listAlive && listHandle !== null && listId !== null && (
-              <div {...layerProps(listTop)}>
-                <Suspense fallback={null}>
-                  <SharedListView
-                    key={`list-${listHandle}-${listId}`}
-                    handle={listHandle}
-                    listId={listId}
-                    onOpenProfile={requestOpenProfile}
-                    onOpenMeta={(id, kind, hint) => {
-                      if (kind === "manga") {
-                        openManga(id);
-                        return;
-                      }
-                      openMeta(profileMediaMeta(id, kind, hint));
-                    }}
-                  />
-                </Suspense>
-              </div>
-            )}
-            {collectionAlive && collectionId !== null && (
-              <div {...layerProps(collectionTop)}>
-                <Suspense fallback={null}>
-                  <CollectionView key={`collection-${collectionId}`} collectionId={collectionId} />
-                </Suspense>
-              </div>
-            )}
-            {addonCollectionAlive && addonCollectionMeta && (
-              <div {...layerProps(addonCollectionTop)}>
-                <Suspense fallback={null}>
-                  <AddonCollectionView
-                    key={`addon-collection-${addonCollectionMeta.id}`}
-                    meta={addonCollectionMeta}
-                  />
-                </Suspense>
-              </div>
-            )}
-            {episodeDetailAlive && episodeDetail && (
-              <div {...layerProps(episodeDetailTop)}>
-                <Suspense fallback={null}>
-                  <EpisodeDetailView
-                    key={`episode-${episodeDetail.seriesId}-${episodeDetail.season}-${episodeDetail.episode}`}
-                    seriesId={episodeDetail.seriesId}
-                    season={episodeDetail.season}
-                    episode={episodeDetail.episode}
-                    seriesMeta={episodeDetail.seriesMeta}
-                    playback={episodeDetail.playback}
-                  />
-                </Suspense>
-              </div>
-            )}
-            {filterAlive && filter && (
-              <div {...layerProps(filterTop)}>
-                <Suspense fallback={null}>
-                  <FilterView key={filterReactKey(filter)} filter={filter} />
-                </Suspense>
-              </div>
-            )}
-            {brandsAlive && brands && (
-              <div className={layer(brandsTop)}>
-                <Suspense fallback={null}>
-                  <BrandsView key={`brands-${brands}`} brand={brands} />
-                </Suspense>
-              </div>
-            )}
-            {matchDetailAlive && matchDetailGame && (
-              <div className={layer(matchDetailTop)}>
-                <Suspense
-                  fallback={
-                    <SportsEventSkeleton
-                      shellBackAvailable={
-                        canGoBack &&
-                        !chromeHidden &&
-                        !immersive &&
-                        (themeHasTopbar || layout === "minui")
-                      }
-                    />
-                  }
-                >
-                  <SportsAccessGate active={matchDetailTop}>
-                    <MatchDetailView
-                      key={`match-${matchDetailGame.source ?? "espn"}-${matchDetailGame.league}-${matchDetailGame.id}-${matchDetailEventGames ? "event" : "match"}`}
-                      game={matchDetailGame}
-                      eventGames={matchDetailEventGames}
-                      shellBackAvailable={
-                        canGoBack &&
-                        !chromeHidden &&
-                        !immersive &&
-                        (themeHasTopbar || layout === "minui")
-                      }
-                    />
-                  </SportsAccessGate>
-                </Suspense>
-              </div>
-            )}
-            {gridAlive && grid && (
-              <div {...layerProps(gridTop)}>
-                <Suspense fallback={null}>
-                  <GridView key={`grid-${grid.title}`} grid={grid} />
-                </Suspense>
-              </div>
-            )}
-            {folderHubAlive && folderHub && (
-              <div {...layerProps(folderHubTop)}>
-                <Suspense fallback={null}>
-                  <FolderHubView
-                    key={`folder-hub-${folderHub.sourceId}-${folderHub.folder.id}`}
-                    folder={folderHub.folder}
-                    sourceId={folderHub.sourceId}
-                    active={folderHubTop}
-                  />
-                </Suspense>
-              </div>
-            )}
-            {collectionsIndexAlive && (
-              <div {...layerProps(collectionsIndexTop)}>
-                <Suspense fallback={null}>
-                  <CollectionsView />
-                </Suspense>
-              </div>
-            )}
-            {awardAlive && awardType && (
-              <div {...layerProps(awardTop)}>
-                <Suspense fallback={null}>
-                  <AwardView key={`award-${awardType}`} awardType={awardType} />
-                </Suspense>
-              </div>
-            )}
-            {animeAwardAlive && animeAwardSource && (
-              <div {...layerProps(animeAwardTop)}>
-                <Suspense fallback={null}>
-                  <AnimeAwardView
-                    key={`anime-award-${animeAwardSource}`}
-                    sourceId={animeAwardSource}
-                  />
-                </Suspense>
-              </div>
-            )}
-            {curatedListAlive && curatedListId && (
-              <div {...layerProps(curatedListTop)}>
-                <Suspense fallback={null}>
-                  <CuratedListView key={`curated-list-${curatedListId}`} listId={curatedListId} />
-                </Suspense>
-              </div>
-            )}
-            {pickerAlive && picker && (
-              <div {...layerProps(pickerTop)}>
-                <Suspense fallback={null}>
-                  <PlayPicker
-                    key={`picker-${picker.pickerRevision ?? 0}-${picker.meta.id}-${picker.episode?.season ?? ""}-${picker.episode?.episode ?? ""}-${picker.attempt ?? 0}-${picker.intent ?? "play"}-${picker.seasonEpisodes?.length ?? 0}-${picker.contextRequestId ?? ""}-${picker.continuation?.id ?? ""}-${picker.queueItemId ?? ""}`}
-                    meta={picker.meta}
-                    queueItemId={picker.queueItemId}
-                    episode={picker.episode}
-                    autoPlay={picker.intent === "download" ? false : picker.autoPlay}
-                    attempt={picker.attempt}
-                    intent={picker.intent}
-                    seasonEpisodes={picker.seasonEpisodes}
-                    resume={picker.resume}
-                    continuation={picker.continuation}
-                    playerActive={playerActive}
-                  />
-                </Suspense>
-              </div>
-            )}
-            {pickerTop && !themeHasTopbar && (
-              <div className="fixed end-3 top-3 z-[120]">
-                <WindowControls />
-              </div>
-            )}
-            {!immersive && !settingsTop && (
-              <div
-                aria-hidden
-                data-mac-bleed="absolute"
-                className="pointer-events-none absolute inset-x-0 top-0 z-30 h-24 bg-gradient-to-b from-canvas/85 via-canvas/40 to-transparent"
-              />
-            )}
-            {!immersive &&
-              (themeHasTopbar || (settingsTop && layout !== "minui" && layout !== "custom")) && (
-                <Topbar />
-              )}
-            {!immersive && !playerActive && !pickerTop && layout === "custom" && (
-              <div aria-hidden className="harbor-chrome-proxy fixed end-3 top-3 z-[40]">
-                <TogetherButton />
-              </div>
-            )}
-            {!immersive && !playerActive && !pickerTop && !bigPicture && layout === "custom" && (
-              <div className="harbor-bp-proxy">
-                <BigPictureEntryButton hidden={chromeHidden} />
-              </div>
-            )}
-            {!immersive && layout === "rail" && !settingsTop && (
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-x-0 top-0 z-10 h-20 bg-gradient-to-b from-canvas/90 via-canvas/40 to-transparent"
-              />
-            )}
-          </div>
-        </div>
-        {HAS_GAMES && <GameLibraryDock visible={quickLibraryVisible && !gamesTop} />}
-        {shownPlayer && (
-          <Suspense fallback={null}>
-            <PlayerView
-              key={
-                shownPlayer.meta.id.startsWith("iptv:")
-                  ? "player-live"
-                  : `player-${shownPlayer.meta.id}`
-              }
-              src={shownPlayer}
-              leaving={!player}
+                </SportsAccessGate>
+              </Suspense>
+            </div>
+          )}
+          {gridAlive && grid && (
+            <div {...layerProps(gridTop)}>
+              <Suspense fallback={null}>
+                <GridView key={`grid-${grid.title}`} grid={grid} />
+              </Suspense>
+            </div>
+          )}
+          {folderHubAlive && folderHub && (
+            <div {...layerProps(folderHubTop)}>
+              <Suspense fallback={null}>
+                <FolderHubView
+                  key={`folder-hub-${folderHub.sourceId}-${folderHub.folder.id}`}
+                  folder={folderHub.folder}
+                  sourceId={folderHub.sourceId}
+                  active={folderHubTop}
+                />
+              </Suspense>
+            </div>
+          )}
+          {collectionsIndexAlive && (
+            <div {...layerProps(collectionsIndexTop)}>
+              <Suspense fallback={null}>
+                <CollectionsView />
+              </Suspense>
+            </div>
+          )}
+          {awardAlive && awardType && (
+            <div {...layerProps(awardTop)}>
+              <Suspense fallback={null}>
+                <AwardView key={`award-${awardType}`} awardType={awardType} />
+              </Suspense>
+            </div>
+          )}
+          {animeAwardAlive && animeAwardSource && (
+            <div {...layerProps(animeAwardTop)}>
+              <Suspense fallback={null}>
+                <AnimeAwardView
+                  key={`anime-award-${animeAwardSource}`}
+                  sourceId={animeAwardSource}
+                />
+              </Suspense>
+            </div>
+          )}
+          {curatedListAlive && curatedListId && (
+            <div {...layerProps(curatedListTop)}>
+              <Suspense fallback={null}>
+                <CuratedListView key={`curated-list-${curatedListId}`} listId={curatedListId} />
+              </Suspense>
+            </div>
+          )}
+          {pickerAlive && picker && (
+            <div {...layerProps(pickerTop)}>
+              <Suspense fallback={null}>
+                <PlayPicker
+                  key={`picker-${picker.pickerRevision ?? 0}-${picker.meta.id}-${picker.episode?.season ?? ""}-${picker.episode?.episode ?? ""}-${picker.attempt ?? 0}-${picker.intent ?? "play"}-${picker.seasonEpisodes?.length ?? 0}-${picker.contextRequestId ?? ""}-${picker.continuation?.id ?? ""}-${picker.queueItemId ?? ""}`}
+                  meta={picker.meta}
+                  queueItemId={picker.queueItemId}
+                  episode={picker.episode}
+                  autoPlay={picker.intent === "download" ? false : picker.autoPlay}
+                  attempt={picker.attempt}
+                  intent={picker.intent}
+                  seasonEpisodes={picker.seasonEpisodes}
+                  resume={picker.resume}
+                  continuation={picker.continuation}
+                  playerActive={playerActive}
+                />
+              </Suspense>
+            </div>
+          )}
+          {pickerTop && !themeHasTopbar && (
+            <div className="fixed end-3 top-3 z-[120]">
+              <WindowControls />
+            </div>
+          )}
+          {!immersive && !settingsTop && (
+            <div
+              aria-hidden
+              data-mac-bleed="absolute"
+              className="pointer-events-none absolute inset-x-0 top-0 z-30 h-24 bg-gradient-to-b from-canvas/85 via-canvas/40 to-transparent"
             />
-          </Suspense>
-        )}
-        {bigPicture && (
-          <BpErrorBoundary>
-            <Suspense fallback={null}>
-              <BigPictureShell />
-            </Suspense>
-          </BpErrorBoundary>
-        )}
-        <CustomCodeMount />
-        <ThemeChromeBridge />
-        <WebhookLoopMount />
-        <SportsReminderLoop />
-        <MemoryHud />
-        <TabHotkeys />
-        {!player && <OfflineBanner />}
+          )}
+          {!immersive &&
+            (themeHasTopbar || (settingsTop && layout !== "minui" && layout !== "custom")) && (
+              <Topbar />
+            )}
+          {!immersive && !playerActive && !pickerTop && layout === "custom" && (
+            <div aria-hidden className="harbor-chrome-proxy fixed end-3 top-3 z-[40]">
+              <TogetherButton />
+            </div>
+          )}
+          {!immersive && !playerActive && !pickerTop && !bigPicture && layout === "custom" && (
+            <div className="harbor-bp-proxy">
+              <BigPictureEntryButton hidden={chromeHidden} />
+            </div>
+          )}
+          {!immersive && layout === "rail" && !settingsTop && (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 z-10 h-20 bg-gradient-to-b from-canvas/90 via-canvas/40 to-transparent"
+            />
+          )}
+        </div>
       </div>
-    </GamesAccess>
+      {shownPlayer && (
+        <Suspense fallback={null}>
+          <PlayerView
+            key={
+              shownPlayer.meta.id.startsWith("iptv:")
+                ? "player-live"
+                : `player-${shownPlayer.meta.id}`
+            }
+            src={shownPlayer}
+            leaving={!player}
+          />
+        </Suspense>
+      )}
+      {bigPicture && (
+        <BpErrorBoundary>
+          <Suspense fallback={null}>
+            <BigPictureShell />
+          </Suspense>
+        </BpErrorBoundary>
+      )}
+      <CustomCodeMount />
+      <ThemeChromeBridge />
+      <WebhookLoopMount />
+      <SportsReminderLoop />
+      <MemoryHud />
+      <TabHotkeys />
+      {!player && <OfflineBanner />}
+    </div>
   );
 }
 
