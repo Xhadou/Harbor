@@ -433,8 +433,11 @@ class Trackers(
         private const val HARBOR = "https://harborcommunity.site"
         private const val SIMKL_API = "https://api.simkl.com"
         private const val SIMKL_CLIENT_ID = "9609ef0a6051b6fdcf3290fd962fd65e0f8e969c942555410cffd37afca91997"
-        /** Refreshed when it has less than this left (the Mac's REFRESH_THRESHOLD_SEC). */
-        private const val TRAKT_REFRESH_MS = 14L * 24 * 3600 * 1000
+        /**
+         * Refreshed in its last day. A token lasts 7 days, and each refresh spends the refresh
+         * token the profile's other devices hold.
+         */
+        private const val TRAKT_REFRESH_MS = 24L * 3600 * 1000
     }
 }
 
