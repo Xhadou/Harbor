@@ -4,10 +4,10 @@ PackageIdentifier: HarborStremio.Harbor
 PackageVersion: 0.9.21
 PackageLocale: en-US
 Publisher: Harbor
-PublisherUrl: https://harborcommunity.site/
+PublisherUrl: https://github.com/Xhadou/Harbor
 PublisherSupportUrl: https://github.com/harborstremio/harbor/issues
 PackageName: Harbor
-PackageUrl: https://harborcommunity.site/
+PackageUrl: https://github.com/Xhadou/Harbor
 License: MIT
 LicenseUrl: https://github.com/harborstremio/harbor/blob/main/LICENSE
 Copyright: Copyright (c) Harbor contributors
