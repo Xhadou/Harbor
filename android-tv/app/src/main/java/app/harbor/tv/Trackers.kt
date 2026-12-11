@@ -30,7 +30,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 
 /** `anime`: connected only on the Mac, and given list progress rather than scrobbles. */
 enum class Tracker(val label: String, val site: String, val key: String, val anime: Boolean = false) {
-    Trakt("Trakt", "trakt.tv/activate", "harbor.trakt.session.v1"),
+    Trakt("Trakt", "auth.trakt.tv/activate", "harbor.trakt.session.v1"),
     Simkl("Simkl", "simkl.com/pin", "harbor.simkl.session.v1"),
     Mal("MyAnimeList", "myanimelist.net", "harbor.mal.session.v1", anime = true),
     AniList("AniList", "anilist.co", "harbor.anilist.session.v1", anime = true),
@@ -281,7 +281,7 @@ class Trackers(
         val now = System.currentTimeMillis()
         return when (t) {
             Tracker.Trakt -> {
-                val (code, body) = call("POST", "$TRAKT_API/oauth/device/code", buildJsonObject { put("client_id", TRAKT_CLIENT_ID) }, emptyMap())
+                val (code, body) = call("POST", "$TRAKT_AUTH/oauth/device/code", buildJsonObject { put("client_id", TRAKT_CLIENT_ID) }, emptyMap())
                 check(code == 200) { "Trakt didn't give a code (HTTP $code)" }
                 val o = Parser.parseToJsonElement(body).jsonObject
                 DeviceCode(
@@ -427,6 +427,8 @@ class Trackers(
         /** Today's first build kept one copy for the account (Trakt and Simkl only). */
         private const val ACCOUNT_WIDE = "signins"
         private const val TRAKT_API = "https://api.trakt.tv"
+        /** Sign-in calls only; everything else stays on the API host. */
+        private const val TRAKT_AUTH = "https://auth.trakt.tv"
         private const val TRAKT_CLIENT_ID = "wL17DxIVWSRSKgCXLJGnRvwT2c8vUcqUtxSo5u4Mt7Q"
         private const val HARBOR = "https://harborcommunity.site"
         private const val SIMKL_API = "https://api.simkl.com"
