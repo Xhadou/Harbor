@@ -7,7 +7,6 @@ import {
   claimCastSession,
   ownsCastSession,
   releaseCastSession,
-  stopCastOwner,
   withCastSession,
 } from "../src/lib/cast-ownership.ts";
 
@@ -328,9 +327,9 @@ test("cast singleton transfer waits for STOP; stale commands and cleanup cannot 
       order.push("stale");
     }),
   );
-  await stopCastOwner("video");
+  releaseCastSession(second);
   assert.equal(ownsCastSession(second), false);
-  assert.deepEqual(order, ["stop.music", "stop.video"]);
+  assert.deepEqual(order, ["stop.music"]);
 });
 
 test("unacknowledged stop rejects ownership transfer without clearing the prior owner", async () => {

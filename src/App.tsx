@@ -458,8 +458,8 @@ export function App({ onReady }: { onReady?: () => void }) {
                                               <SettingsProfileBridge />
                                               <TrackerProfileBridge />
                                               {/* Carries profiles, layouts and the rest over the Harbor
-                                                      sign-in. It was only mounted in the TV app, so a desktop
-                                                      sign-in restored nothing. */}
+                                                  sign-in. It was only mounted in the TV app, so a desktop
+                                                  sign-in restored nothing. */}
                                               <ProfileSyncRunner />
                                               <AnilistAvatarSync />
                                               <MalAvatarSync />

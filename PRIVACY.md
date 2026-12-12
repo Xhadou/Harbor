@@ -58,7 +58,7 @@ all of which we store and can read:
   fill them in, and a picture if you add one.
 - Your presence (online, away, do not disturb), and the title, episode and picture of what you are
   watching now. This is kept for a few minutes after the last update and then ignored.
-- Counts: titles watched, movies, episodes, hours watched and manga read; and a short list of your
+- Counts: titles watched, movies, episodes and hours watched; and a short list of your
   recent activity (title, picture, and when you watched, finished, rated or favourited it).
 - Your friends list and the requests sent to you, with a notification for each request.
 - Collections you send to a friend. You choose the collection and the friend (only people on your
