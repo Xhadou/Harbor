@@ -19,7 +19,8 @@ export type RequestEntry = {
   bytes: number;
 };
 
-// Hosts where the label before the suffix names the account, not the service.
+// Hosts whose leading labels name an account, a device or a tunnel rather than a service.
+// Only the shared suffix is kept.
 const ACCOUNT_HOST_SUFFIXES = [
   "elfhosted.com",
   "workers.dev",
@@ -30,39 +31,236 @@ const ACCOUNT_HOST_SUFFIXES = [
   "railway.app",
   "deno.dev",
   "code.run",
+  "trycloudflare.com",
+  "cfargotunnel.com",
+  "ngrok.io",
+  "ngrok.app",
+  "ngrok.dev",
+  "ngrok-free.app",
+  "ngrok-free.dev",
+  "loca.lt",
+  "localtunnel.me",
+  "serveo.net",
+  "ts.net",
+  "duckdns.org",
+  "ddns.net",
+  "no-ip.org",
+  "dynu.net",
+  "github.io",
+  "pages.dev",
+  "herokuapp.com",
+  "glitch.me",
+  "replit.app",
+  "repl.co",
+];
+const PRIVATE_HOST_SUFFIXES = [
+  ".local",
+  ".lan",
+  ".home.arpa",
+  ".internal",
+  ".localdomain",
+  ".home",
 ];
 
-function looksSecret(segment: string): boolean {
-  if (segment.length > 20) return true;
-  // Config blobs, emails, user:pass pairs, percent-encoded text and @handles.
-  if (/[=|,;:@%~+]/.test(segment)) return true;
-  if (/^[0-9a-f]{16,}$/i.test(segment)) return true;
-  if (segment.length >= 16 && /\d/.test(segment) && /[A-Za-z]/.test(segment)) return true;
+// Path parts the app's own services use for structure. Anything else could be an account
+// name, an IPTV login or an add-on key, so it is masked.
+const STRUCTURAL_SEGMENTS = new Set(
+  [
+    "api",
+    "apis",
+    "rest",
+    "graphql",
+    "sparql",
+    "v1",
+    "v2",
+    "v3",
+    "v4",
+    "catalog",
+    "catalogs",
+    "addon_catalog",
+    "meta",
+    "stream",
+    "streams",
+    "subtitles",
+    "subtitle",
+    "manifest.json",
+    "configure",
+    "search",
+    "find",
+    "discover",
+    "trending",
+    "popular",
+    "images",
+    "image",
+    "img",
+    "t",
+    "p",
+    "w",
+    "original",
+    "w45",
+    "w92",
+    "w154",
+    "w185",
+    "w300",
+    "w342",
+    "w500",
+    "w780",
+    "w1280",
+    "h632",
+    "movie",
+    "movies",
+    "tv",
+    "series",
+    "show",
+    "shows",
+    "anime",
+    "episode",
+    "episodes",
+    "season",
+    "seasons",
+    "person",
+    "people",
+    "title",
+    "titles",
+    "film",
+    "collection",
+    "collections",
+    "genre",
+    "genres",
+    "keyword",
+    "keywords",
+    "list",
+    "lists",
+    "users",
+    "user",
+    "sync",
+    "scrobble",
+    "history",
+    "ratings",
+    "calendars",
+    "calendar",
+    "oauth",
+    "auth",
+    "token",
+    "login",
+    "account",
+    "logo",
+    "logos",
+    "poster",
+    "posters",
+    "background",
+    "backdrop",
+    "fanart",
+    "banner",
+    "thumb",
+    "thumbnail",
+    "assets",
+    "static",
+    "cdn",
+    "public",
+    "favicon.ico",
+    "download",
+    "d",
+    "dl",
+    "file",
+    "files",
+    "torrents",
+    "torrent",
+    "magnet",
+    "magnets",
+    "unrestrict",
+    "links",
+    "link",
+    "wiki",
+    "wikipedia",
+    "commons",
+    "vi",
+    "embed",
+    "oembed",
+    "watch",
+    "video",
+    "videos",
+    "live",
+    "player_api.php",
+    "get.php",
+    "xmltv.php",
+    "epg.xml",
+    "items",
+    "system",
+    "sessions",
+    "stats.json",
+    "status",
+    "health",
+    "info",
+    "events",
+    "event",
+    "schedule",
+    "news",
+    "sports",
+    "data",
+    "json",
+    "hls",
+    "proxy",
+    "api-proxy",
+    "src",
+    "node_modules",
+    "@vite",
+    "@fs",
+    "@react-refresh",
+  ].map((word) => word.toLowerCase()),
+);
+
+function looksSecret(label: string): boolean {
+  if (label.length > 20) return true;
+  if (/[=|,;:@%~+]/.test(label)) return true;
+  if (/^[0-9a-f]{16,}$/i.test(label)) return true;
+  if (label.length >= 16 && /\d/.test(label) && /[A-Za-z]/.test(label)) return true;
   return false;
 }
 
-function maskHost(hostname: string, port: string): string {
-  const withPort = (h: string) => (port ? `${h}:${port}` : h);
-  if (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]")
-    return withPort(hostname);
-  if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname)) {
-    const lan = /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(hostname);
-    return withPort(lan ? "<lan-ip>" : "<ip>");
-  }
-  if (hostname.startsWith("[")) return withPort("<ip>");
-  for (const suffix of ACCOUNT_HOST_SUFFIXES) {
-    if (hostname.endsWith(`.${suffix}`)) return withPort(`<account>.${suffix}`);
-  }
-  return withPort(
-    hostname
-      .split(".")
-      .map((label) => (looksSecret(label) ? ":id" : label))
-      .join("."),
+function maskSegment(segment: string): string {
+  if (/^\d{1,4}$/.test(segment)) return segment;
+  return STRUCTURAL_SEGMENTS.has(segment.toLowerCase()) ? segment : ":id";
+}
+
+function isLoopback(hostname: string): boolean {
+  return (
+    hostname === "localhost" ||
+    hostname.endsWith(".localhost") ||
+    /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+    hostname === "[::1]"
   );
 }
 
+function maskHost(hostname: string, port: string): string {
+  // Only the local streaming server's port is worth showing; elsewhere it can single out a
+  // home server.
+  if (isLoopback(hostname)) return port ? `localhost:${port}` : "localhost";
+  if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname)) {
+    const lan =
+      /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|169\.254\.|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(
+        hostname,
+      );
+    return lan ? "<lan-ip>" : "<ip>";
+  }
+  if (hostname.startsWith("[")) {
+    return /^\[(?:f[cd]|fe[89ab])/i.test(hostname) ? "<lan-ip>" : "<ip>";
+  }
+  if (!hostname.includes(".") || PRIVATE_HOST_SUFFIXES.some((suffix) => hostname.endsWith(suffix)))
+    return "<lan-host>";
+  for (const suffix of ACCOUNT_HOST_SUFFIXES) {
+    if (hostname === suffix) return suffix;
+    if (hostname.endsWith(`.${suffix}`)) return `<account>.${suffix}`;
+  }
+  return hostname
+    .split(".")
+    .map((label) => (looksSecret(label) ? ":id" : label))
+    .join(".");
+}
+
 /** Reduces an address to its host and first path part. Query strings, fragments, user
- * names and passwords never leave this function, and secret-looking parts become `:id`. */
+ * names, passwords and ports never leave this function; a path part that is not a known
+ * structural word becomes `:id`. */
 export function shortenRequestUrl(raw: string): { host: string; path: string } {
   let url: URL;
   try {
@@ -76,10 +274,8 @@ export function shortenRequestUrl(raw: string): { host: string; path: string } {
   const host = scheme + maskHost(url.hostname, url.port);
   const segments = url.pathname.split("/").filter(Boolean);
   if (segments.length === 0) return { host, path: "/" };
-  // Only the first part is kept, so whatever follows a /key/ or /token/ part never shows.
-  const first = looksSecret(segments[0]) ? ":id" : segments[0];
   const more = segments.length > 1 ? "/…" : "";
-  return { host, path: `/${first}${more}` };
+  return { host, path: `/${maskSegment(segments[0])}${more}` };
 }
 
 export class RequestRing {
@@ -108,6 +304,38 @@ export class RequestRing {
       if (entry) out.push(entry);
     }
     return out;
+  }
+}
+
+/** URLs the app is fetching from the web view itself. The page's own timing entry for such a
+ * fetch would repeat the app's entry, so the observer skips one match per expected URL. */
+export class PendingFetches {
+  private readonly counts = new Map<string, number>();
+  private readonly order: string[] = [];
+  private readonly limit: number;
+
+  constructor(limit: number) {
+    this.limit = limit;
+  }
+
+  expect(url: string): void {
+    this.counts.set(url, (this.counts.get(url) ?? 0) + 1);
+    this.order.push(url);
+    if (this.order.length > this.limit) this.release(this.order.shift()!);
+  }
+
+  take(url: string): boolean {
+    if (!this.counts.has(url)) return false;
+    this.release(url);
+    const index = this.order.indexOf(url);
+    if (index >= 0) this.order.splice(index, 1);
+    return true;
+  }
+
+  private release(url: string): void {
+    const count = this.counts.get(url) ?? 0;
+    if (count <= 1) this.counts.delete(url);
+    else this.counts.set(url, count - 1);
   }
 }
 
@@ -145,9 +373,12 @@ export class LongTaskTally {
 }
 
 export type RequestLogInput = {
-  entries: RequestEntry[];
-  dropped: number;
-  capacity: number;
+  /** App requests (safeFetch), newest first. */
+  app: RequestEntry[];
+  /** What the page loaded itself, newest first. */
+  page: RequestEntry[];
+  dropped: { app: number; page: number };
+  capacity: { app: number; page: number };
   appVersion: string;
   os: string;
   now: number;
@@ -187,8 +418,9 @@ function line(e: RequestEntry): string {
   ].join("  ");
 }
 
-/** The plain-text export. Entries come in newest first. */
+/** The plain-text export. */
 export function formatRequestLog(input: RequestLogInput): string {
+  const entries = input.app.concat(input.page).sort((a, b) => b.at - a.at);
   const out: string[] = [];
   out.push("Harbor request log");
   out.push(`App: ${input.appVersion}`);
@@ -208,21 +440,24 @@ export function formatRequestLog(input: RequestLogInput): string {
     out.push(`Native calls seen by the page: ${input.ipc.count}, ${input.ipc.ms}ms in total`);
   }
   out.push(
-    `Requests kept: ${input.entries.length} (the last ${input.capacity}; ${input.dropped} older ones dropped)`,
+    `App requests kept: ${input.app.length} (the last ${input.capacity.app}; ${input.dropped.app} older ones dropped)`,
   );
   out.push(
-    "Addresses are shortened to the host and the first path part; query strings are removed.",
+    `Page loads kept: ${input.page.length} (the last ${input.capacity.page}; ${input.dropped.page} older ones dropped)`,
+  );
+  out.push(
+    "Addresses are shortened to the host and the first path part; query strings are removed and unknown parts show as :id.",
   );
   out.push("Columns: time (UTC), duration, status, route, method or type, size, address.");
   out.push("");
 
-  if (input.entries.length === 0) {
+  if (entries.length === 0) {
     out.push("(no requests recorded yet)");
     return out.join("\n");
   }
 
   out.push(`SLOWEST ${SLOWEST}`);
-  const slowest = input.entries
+  const slowest = entries
     .slice()
     .sort((a, b) => b.ms - a.ms)
     .slice(0, SLOWEST);
@@ -232,7 +467,7 @@ export function formatRequestLog(input: RequestLogInput): string {
   out.push("PER HOST (slowest p95 first)");
   out.push("  count  median     p95  failures  host");
   const byHost = new Map<string, { times: number[]; failures: number }>();
-  for (const e of input.entries) {
+  for (const e of entries) {
     let bucket = byHost.get(e.host);
     if (!bucket) {
       bucket = { times: [], failures: 0 };
@@ -260,12 +495,14 @@ export function formatRequestLog(input: RequestLogInput): string {
   out.push("");
 
   out.push("ALL REQUESTS (newest first)");
-  for (const e of input.entries) out.push(`  ${line(e)}`);
+  for (const e of entries) out.push(`  ${line(e)}`);
   return out.join("\n");
 }
 
-const CAPACITY = 400;
-const ring = new RequestRing(CAPACITY);
+// Separate rings, so a screen full of posters cannot push the app's own requests out.
+const appRing = new RequestRing(300);
+const pageRing = new RequestRing(300);
+const pendingFetches = new PendingFetches(200);
 const longTasks = new LongTaskTally(60);
 const ipc = { count: 0, ms: 0 };
 let longTasksSupported = false;
@@ -280,7 +517,15 @@ export function recordRequest(
   bytes = -1,
 ): void {
   const { host, path } = shortenRequestUrl(url);
-  ring.push({ at: startedAt, ms: Date.now() - startedAt, via, kind, host, path, status, bytes });
+  appRing.push({ at: startedAt, ms: Date.now() - startedAt, via, kind, host, path, status, bytes });
+}
+
+/** Call before the web view fetches `url` for the app, so the page entry is not counted twice. */
+export function expectPageFetch(url: string): void {
+  if (!started) return;
+  try {
+    pendingFetches.expect(new URL(url, location.href).href);
+  } catch {}
 }
 
 type ResourceEntry = PerformanceResourceTiming & { responseStatus?: number };
@@ -296,8 +541,11 @@ function onResources(list: PerformanceObserverEntryList): void {
       ipc.ms += Math.round(entry.duration);
       continue;
     }
+    const initiator = entry.initiatorType;
+    if ((initiator === "fetch" || initiator === "xmlhttprequest") && pendingFetches.take(name))
+      continue;
     const { host, path } = shortenRequestUrl(name);
-    ring.push({
+    pageRing.push({
       at: Math.round(origin + entry.startTime),
       ms: entry.duration,
       via: "page",
@@ -350,9 +598,10 @@ export async function buildRequestLogText(): Promise<string> {
   ]);
   const os = await readOsInfo().catch(() => ({ os: "unknown", osVersion: "" }));
   return formatRequestLog({
-    entries: ring.newestFirst(),
-    dropped: ring.dropped,
-    capacity: ring.capacity,
+    app: appRing.newestFirst(),
+    page: pageRing.newestFirst(),
+    dropped: { app: appRing.dropped, page: pageRing.dropped },
+    capacity: { app: appRing.capacity, page: pageRing.capacity },
     appVersion: `${APP_VERSION} (${BUILD_ID})`,
     os: os.osVersion ? `${os.os} ${os.osVersion}` : os.os,
     now: Date.now(),

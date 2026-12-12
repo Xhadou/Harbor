@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   LongTaskTally,
+  PendingFetches,
   RequestRing,
   formatRequestLog,
   shortenRequestUrl,
@@ -21,7 +22,61 @@ test("shortening keeps the host and the first path part and drops queries and fr
   );
   assert.equal(show("https://api.themoviedb.org/3"), "api.themoviedb.org/3");
   assert.equal(show("https://example.com/"), "example.com/");
-  assert.equal(show("http://127.0.0.1:11470/stats.json"), "http://127.0.0.1:11470/stats.json");
+  assert.equal(show("http://127.0.0.1:11470/stats.json"), "http://localhost:11470/stats.json");
+  assert.equal(show("http://localhost:11470/"), "http://localhost:11470/");
+  assert.equal(show("https://api.trakt.tv/sync/history"), "api.trakt.tv/sync/…");
+  assert.equal(show("https://example.com/2024/x"), "example.com/2024/…");
+});
+
+test("only known structural path words survive; names, logins and short keys are masked", () => {
+  const cases: Array<[string, string, string[]]> = [
+    ["https://letterboxd.com/janedoe/films/", "letterboxd.com/:id/…", ["janedoe"]],
+    ["https://addon.example/aB3-dE5_fG7h/manifest.json", "addon.example/:id/…", ["aB3-dE5_fG7h"]],
+    ["https://addon.example/my_api_key_1/manifest.json", "addon.example/:id/…", ["my_api_key_1"]],
+    [
+      "http://iptv.example:8080/john123/pass456/1234.ts",
+      "http://iptv.example/:id/…",
+      ["john123", "pass456", "8080"],
+    ],
+    ["https://host.example/123456/x", "host.example/:id/…", ["123456"]],
+  ];
+  for (const [raw, expected, secrets] of cases) {
+    const out = show(raw);
+    assert.equal(out, expected, raw);
+    for (const secret of secrets) assert.ok(!out.includes(secret), `${raw} -> ${out}`);
+  }
+});
+
+test("device, private and tunnel host names never show", () => {
+  const cases: Array<[string, string]> = [
+    ["http://janes-macbook.local:8096/Items", "http://<lan-host>/Items"],
+    ["http://nas.lan/x", "http://<lan-host>/:id"],
+    ["http://media.home.arpa/x", "http://<lan-host>/:id"],
+    ["http://mediabox:8096/x", "http://<lan-host>/:id"],
+    ["http://10.0.0.5:8096/x", "http://<lan-ip>/:id"],
+    ["http://172.20.1.1/x", "http://<lan-ip>/:id"],
+    ["http://100.101.102.103/x", "http://<lan-ip>/:id"],
+    ["http://[fd12:3456::1]:8096/x", "http://<lan-ip>/:id"],
+    ["http://[2001:db8::7]/x", "http://<ip>/:id"],
+    ["http://[::1]:11470/stats.json", "http://localhost:11470/stats.json"],
+    [
+      "https://quiet-river-1234.trycloudflare.com/manifest.json",
+      "<account>.trycloudflare.com/manifest.json",
+    ],
+    ["https://abcd-12-34.ngrok-free.app/x", "<account>.ngrok-free.app/:id"],
+    ["https://myname.loca.lt/x", "<account>.loca.lt/:id"],
+    ["https://box.tail1234.ts.net/x", "<account>.ts.net/:id"],
+    ["https://janedoe.duckdns.org/x", "<account>.duckdns.org/:id"],
+  ];
+  for (const [raw, expected] of cases) assert.equal(show(raw), expected, raw);
+});
+
+test("user info, ports and very long addresses are dropped", () => {
+  assert.equal(show("https://jane:pw@api.example.com:8443/v1/x"), "api.example.com/v1/…");
+  const long = `https://cdn.example.com/${"a".repeat(5000)}/${"b".repeat(5000)}?k=${"c".repeat(5000)}`;
+  const out = show(long);
+  assert.equal(out, "cdn.example.com/:id/…");
+  assert.ok(out.length < 40);
 });
 
 test("no token, key, password or email in a URL survives shortening", () => {
@@ -81,6 +136,20 @@ const entry = (over: Partial<RequestEntry>): RequestEntry => ({
   ...over,
 });
 
+test("a page fetch the app already logged is skipped once per expected request", () => {
+  const pending = new PendingFetches(2);
+  pending.expect("https://a.example/x");
+  pending.expect("https://a.example/x");
+  assert.equal(pending.take("https://a.example/x"), true);
+  assert.equal(pending.take("https://a.example/x"), true);
+  assert.equal(pending.take("https://a.example/x"), false);
+  pending.expect("https://a.example/1");
+  pending.expect("https://a.example/2");
+  pending.expect("https://a.example/3");
+  assert.equal(pending.take("https://a.example/1"), false, "oldest is released past the limit");
+  assert.equal(pending.take("https://a.example/3"), true);
+});
+
 test("the ring keeps the newest entries, newest first, and counts what it dropped", () => {
   const ring = new RequestRing(3);
   for (let i = 1; i <= 5; i += 1) ring.push(entry({ ms: i }));
@@ -119,11 +188,15 @@ test("the summary lists the slowest, per-host p95 and failures, then everything 
   }
   entries.push(entry({ ms: 5000, host: "slow.example", status: "timeout", at: entry({}).at + 50 }));
   entries.push(entry({ ms: 30, host: "slow.example", status: "503", at: entry({}).at + 60 }));
-  entries.push(entry({ ms: 12, host: "img.example", via: "page", kind: "img", status: "" }));
+  const page = [
+    entry({ ms: 14, host: "late.example", via: "page", kind: "img", at: entry({}).at + 55 }),
+    entry({ ms: 12, host: "img.example", via: "page", kind: "img", status: "" }),
+  ];
   const text = formatRequestLog({
-    entries: entries.slice().reverse(),
-    dropped: 0,
-    capacity: 400,
+    app: entries.slice().reverse(),
+    page,
+    dropped: { app: 3, page: 7 },
+    capacity: { app: 300, page: 300 },
     appVersion: "1.2.3",
     os: "macos 26.1",
     now: Date.UTC(2026, 11, 13, 10, 5, 0),
@@ -143,14 +216,24 @@ test("the summary lists the slowest, per-host p95 and failures, then everything 
   assert.match(perHost, /\s2\s+\S+\s+5000ms\s+2\s+slow\.example/);
   const all = text.slice(text.indexOf("ALL REQUESTS"));
   assert.ok(all.indexOf("slow.example") < all.indexOf("a.example"));
+  // App requests and page loads are merged by time.
+  const order = all
+    .split("\n")
+    .slice(1)
+    .map((l) => l.trim().split(/\s+/).pop());
+  assert.deepEqual(order.slice(0, 3), ["slow.example/x", "late.example/x", "slow.example/x"]);
+  assert.equal(order.at(-1), "img.example/x");
+  assert.match(text, /App requests kept: 22 \(the last 300; 3 older ones dropped\)/);
+  assert.match(text, /Page loads kept: 2 \(the last 300; 7 older ones dropped\)/);
   assert.ok(!text.includes("?"));
 });
 
 test("an unsupported long-task observer and an empty log read plainly", () => {
   const text = formatRequestLog({
-    entries: [],
-    dropped: 0,
-    capacity: 400,
+    app: [],
+    page: [],
+    dropped: { app: 0, page: 0 },
+    capacity: { app: 300, page: 300 },
     appVersion: "dev",
     os: "unknown",
     now: 0,

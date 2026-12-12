@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { fetch as tauriFetchImpl } from "@tauri-apps/plugin-http";
 import { TrackerBlockedError, isBlockedUrl, noteBlocked } from "./privacy/blocklist";
 import { bridgeOutcome, recordBridge } from "./fetch-bridge-stats";
-import { recordRequest } from "./request-log";
+import { expectPageFetch, recordRequest } from "./request-log";
 import {
   allowDirectHost,
   classifyDirectFailure,
@@ -54,6 +54,18 @@ function lengthOf(res: Response): number {
     // Logging must never fail a request.
     return -1;
   }
+}
+
+/** Exact size for Base64 bodies; for text only the server's content-length, since the
+ * string length counts UTF-16 units, not bytes. */
+function bridgeBytes(resp: HarborFetchResponse, responseType?: "base64"): number {
+  if (responseType === "base64" && typeof resp.body === "string") {
+    const padding = resp.body.endsWith("==") ? 2 : resp.body.endsWith("=") ? 1 : 0;
+    return Math.floor((resp.body.length * 3) / 4) - padding;
+  }
+  const header = resp.headers?.["content-length"] ?? resp.headers?.["Content-Length"];
+  const value = header ? Number(header) : NaN;
+  return Number.isFinite(value) ? value : -1;
 }
 
 function countCrossing(kind: BridgeKind, url: string): void {
@@ -270,14 +282,13 @@ async function invokeHarborFetch(
   return request.then(
     (resp) => {
       recordBridge("harborFetch", input, Date.now() - started, "ok");
-      const length = resp.body?.length ?? 0;
       recordRequest(
         "bridge",
         init?.method ?? "GET",
         input,
         started,
         String(resp.status),
-        responseType === "base64" ? Math.floor((length * 3) / 4) : length,
+        bridgeBytes(resp, responseType),
       );
       return resp;
     },
@@ -475,6 +486,7 @@ function directAttempt(host: string, input: string, init?: RequestInit): Promise
     clearTimeout(timer);
     caller?.removeEventListener("abort", relay);
   };
+  expectPageFetch(input);
   return fetch(input, { ...init, signal: controller.signal }).then(
     (res) => {
       release();
@@ -535,6 +547,7 @@ function webStringFetch(input: string, init?: RequestInit): Promise<Response> {
   const rewritten = rewriteForWeb(input, init);
   const started = Date.now();
   const method = init?.method ?? "GET";
+  expectPageFetch(rewritten.url);
   return fetch(rewritten.url, rewritten.init).then(
     (res) => {
       recordRequest("webview", method, input, started, String(res.status), lengthOf(res));
