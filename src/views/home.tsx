@@ -95,6 +95,7 @@ import {
   isAnimeCwItem,
   isCwMember,
   libraryIfChanged,
+  localCwFlaggedWatched,
   type LibraryItem,
 } from "@/lib/stremio";
 import { useTrakt } from "@/lib/trakt/provider";
@@ -104,7 +105,7 @@ import { peekTraktWatched } from "@/lib/trakt/watched-keys";
 import { recentlyPlayed, subscribePlayback, type WatchedSet } from "@/lib/playback-history";
 import { collapseWatchedKeys, isTitleWatched } from "@/lib/watched-title";
 import { useWatchedFlagIds } from "@/lib/watched-flag";
-import { useMovieWatchedIds } from "@/lib/movie-watched";
+import { isMovieWatchedLocal, useMovieWatchedIds } from "@/lib/movie-watched";
 import { detectAnimeForCw, useDetectedAnimeVersion } from "@/lib/anime-detect";
 import { buildSimklHomeRows } from "@/lib/simkl/home-rails";
 import {
@@ -727,6 +728,7 @@ export function Home({
   }, []);
 
   const localCwVer = useSyncExternalStore(subscribeLocalCw, localCwVersion);
+  const movieWatchedIds = useMovieWatchedIds();
   const manualWatchedVer = useSyncExternalStore(subscribeManualWatched, manualWatchedVersion);
   const animeDetectVer = useDetectedAnimeVersion();
   const stremioWatchedIds = useMemo(() => {
@@ -755,7 +757,7 @@ export function Home({
             (e.season != null && e.episode != null
               ? `${e.id}:${e.season}:${e.episode}`
               : undefined),
-          flaggedWatched: e.durationMs > 0 && e.positionMs / e.durationMs >= 0.9 ? 1 : 0,
+          flaggedWatched: localCwFlaggedWatched(e, e.type === "movie" && isMovieWatchedLocal(e.id)),
           lastWatched: new Date(e.t).toISOString(),
         },
         upNext: e.type === "series" && e.positionMs === 0,
@@ -766,7 +768,14 @@ export function Home({
         _mtime: new Date(e.t).toISOString(),
         local: true,
       }));
-  }, [localCwVer, hideSharedCw, activeProfile?.id, isNuvioProvider, settings.cwSources]);
+  }, [
+    localCwVer,
+    movieWatchedIds,
+    hideSharedCw,
+    activeProfile?.id,
+    isNuvioProvider,
+    settings.cwSources,
+  ]);
   const continueWatching = useMemo(() => {
     const disabledSources = new Set<string>();
     if (!settings.cwSources.simkl) disabledSources.add("simkl");
@@ -1064,7 +1073,6 @@ export function Home({
   ]);
 
   const watchedFlags = useWatchedFlagIds();
-  const movieWatchedIds = useMovieWatchedIds();
   const heroWatched = useMemo(() => {
     const traktKeys = collapseWatchedKeys(traktWatched);
     return (m: Meta) =>
