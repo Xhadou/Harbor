@@ -590,7 +590,7 @@ export function SeriesEpisodes({
     mwVersion,
     settings,
   });
-  const markSeason = useMarkSeason({ meta, active, enrichedEpisodes, simklConnected });
+  const markSeason = useMarkSeason({ meta, enrichedEpisodes, imdbId });
   const downloadEpisodes = useMemo(
     () =>
       enrichedEpisodes.map((ep) => ({
