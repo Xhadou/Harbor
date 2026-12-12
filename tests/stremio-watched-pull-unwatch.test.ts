@@ -15,6 +15,7 @@ import {
   reconcileRemoteWatched,
   resetReconciledStremioWatched,
 } from "../src/lib/stremio-watched-pull.ts";
+import { isWatchedFlagged, setWatchedFlag } from "../src/lib/watched-flag.ts";
 
 const MARKED = Date.parse("2026-12-01T10:00:00Z");
 const LATER = "2026-12-02T10:00:00.000Z";
@@ -53,6 +54,25 @@ test("a film unwatched on another device after the local mark is unmarked here",
   markAt("tt1", MARKED);
   reconcileRemoteWatched([item("tt1", "movie", LATER)]);
   assert.equal(isMovieWatchedLocal("tt1"), false);
+});
+
+test("un-setting a film also clears its watched flag, so no card still says Watched", () => {
+  fresh();
+  markAt("tt1", MARKED);
+  setWatchedFlag("tt1", true);
+  assert.equal(isWatchedFlagged("tt1"), true);
+  reconcileRemoteWatched([item("tt1", "movie", LATER)]);
+  assert.equal(isMovieWatchedLocal("tt1"), false);
+  assert.equal(isWatchedFlagged("tt1"), false);
+});
+
+test("a kept mark keeps its watched flag too", () => {
+  fresh();
+  markAt("tt1", MARKED);
+  setWatchedFlag("tt1", true);
+  reconcileRemoteWatched([item("tt1", "movie", WITHIN_GRACE)]);
+  assert.equal(isMovieWatchedLocal("tt1"), true);
+  assert.equal(isWatchedFlagged("tt1"), true);
 });
 
 test("an unwatched record a minute after the mark is Harbor's own progress write and is kept", () => {
