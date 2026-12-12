@@ -1147,6 +1147,8 @@ export function ViewProvider({ children }: { children: ReactNode }) {
         setNavStack((s) => (s.length > 1 ? s.slice(0, -1) : s));
         return;
       }
+      // A manga entry saved before the section was removed has no detail page to open.
+      if (m.type === "manga") return;
       if (m.isCollection) {
         setNavStack((cur) => {
           const t = cur[cur.length - 1];

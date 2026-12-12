@@ -1333,6 +1333,8 @@ function Shell({ onReady }: { onReady?: () => void }) {
               openEBook(id);
               return;
             }
+            // A shared manga link has nowhere to open now that the section is gone.
+            if (type === "manga") return;
             const hint = parseDeepLinkEpisode(videoId);
             openMeta(
               { id, type: type as MetaType, name: "" },
