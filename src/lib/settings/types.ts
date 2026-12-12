@@ -787,9 +787,6 @@ export type Settings = {
   }>;
   downloadDir: string;
   downloadCreateFolders: boolean;
-  ebookDownloadDir: string;
-  ebookDownloadCreateFolders: boolean;
-  nytKey: string;
   sportsApiKey: string;
   stremioDeeplinkInstall: boolean;
   iptvPlaylists: Array<{

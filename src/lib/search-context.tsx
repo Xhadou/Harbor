@@ -35,7 +35,6 @@ import {
   isAnimeTwin,
   prioritizedTopMatch,
 } from "@/lib/search-top-match";
-import { searchEBooks, type EBook } from "@/lib/ebook/api";
 import { searchSportsEvents, type SportsEventHit } from "@/lib/sports/search-events";
 import { anilistCharacterSearch, type CharacterHit } from "@/lib/anilist/character";
 import { gatherCatalogAddons, type Addon } from "@/lib/addons";
@@ -303,9 +302,6 @@ export function SearchProvider({ children }: { children: ReactNode }) {
               [],
             )
           : Promise.resolve([]);
-      const ebookPromise: Promise<EBook[]> = placeShown("ebook")
-        ? guard(searchEBooks(trimmed), [])
-        : Promise.resolve([]);
       const sportsPromise: Promise<SportsEventHit[]> = placeShown("sports")
         ? guard(searchSportsEvents(trimmed), [])
         : Promise.resolve([]);
@@ -355,7 +351,6 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       let tmdbResult: SearchResults | null = null;
       const acc = {
         anime: [] as Awaited<typeof animePromise>,
-        ebooks: [] as EBook[],
         sports: [] as SportsEventHit[],
         characters: [] as CharacterHit[],
         addon: { movies: [], series: [] } as Awaited<typeof addonPromise>,
@@ -372,7 +367,6 @@ export function SearchProvider({ children }: { children: ReactNode }) {
           series: [],
           liveTv: [],
           anime: [],
-          ebooks: [],
           sports: [],
           characters: [],
           addonGroups: [],
@@ -452,7 +446,6 @@ export function SearchProvider({ children }: { children: ReactNode }) {
           series: mergedSeries,
           liveTv,
           anime: acc.anime,
-          ebooks: acc.ebooks,
           sports: acc.sports,
           characters: acc.characters,
           addonGroups: dedupedGroups,
@@ -465,10 +458,6 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       });
       void animePromise.then((a) => {
         acc.anime = a;
-        publish();
-      });
-      void ebookPromise.then((b) => {
-        acc.ebooks = b;
         publish();
       });
       void sportsPromise.then((s) => {

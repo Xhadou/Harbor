@@ -1331,6 +1331,10 @@ const coverage: Record<string, string> = {
     "Harbor sugli altri dispositivi: app web e telecomando sul telefono.",
   "Looking for Harbor in your browser or the phone remote? They moved to the Remotes page.":
     "Cerchi Harbor nel browser o il telecomando sul telefono? Ora sono nella pagina Telecomandi.",
+  "Download a movie or episode and it will appear here with its progress and offline status.":
+    "Scarica un film o un episodio e apparirà qui con l'avanzamento e lo stato offline.",
+  "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
+    "Piccoli script che trovano stream su siti che Harbor non conosce, installati da repository che scegli tu.",
 };
 
 export default coverage;

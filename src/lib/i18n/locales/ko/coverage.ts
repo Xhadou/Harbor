@@ -715,6 +715,10 @@ const coverage: Record<string, string> = {
     "다른 기기에서 사용하는 Harbor: 웹 앱과 휴대폰 리모컨.",
   "Looking for Harbor in your browser or the phone remote? They moved to the Remotes page.":
     "브라우저용 Harbor 또는 휴대폰 리모컨을 찾고 계신가요? 이제 리모컨 페이지에서 이용할 수 있습니다.",
+  "Download a movie or episode and it will appear here with its progress and offline status.":
+    "영화 또는 에피소드를 다운로드하면 진행률과 오프라인 상태가 여기에 표시됩니다.",
+  "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
+    "Harbor가 모르는 사이트에서 스트림을 찾는 작은 스크립트로, 직접 선택한 저장소에서 설치합니다.",
 };
 
 export default coverage;

@@ -21,7 +21,6 @@ const OWNED_CONTENT = [
   "[data-harbor-player]",
   "[data-harbor-image-viewer]",
   "[data-title-backdrop]",
-  "[data-ebook-page]",
   "[data-bp-root]",
   "[data-bp-focusable]",
   "[data-context-page-exclude]",

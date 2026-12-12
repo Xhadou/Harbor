@@ -14,7 +14,6 @@ import esportsArena from "./pt/esports-arena";
 import sportsHub from "./pt/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
-import ebookSources from "./pt/ebook-sources";
 import settingsRefinements from "./pt/settings-refinements";
 import experimentalUpdates from "./pt/experimental-updates";
 import coverage from "./pt/coverage";
@@ -80,7 +79,6 @@ const pt: Record<string, string> = {
   ...videoCast,
   ...contextActionsFallback,
 
-  ...ebookSources,
   ...coverage,
   ...subtitles,
   ...chrome,

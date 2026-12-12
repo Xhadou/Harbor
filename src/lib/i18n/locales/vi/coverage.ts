@@ -681,6 +681,10 @@ const coverage: Record<string, string> = {
     "Harbor trên các thiết bị khác: ứng dụng web và điều khiển bằng điện thoại.",
   "Looking for Harbor in your browser or the phone remote? They moved to the Remotes page.":
     "Bạn đang tìm Harbor trong trình duyệt hoặc điều khiển từ xa trên điện thoại? Chúng đã được chuyển sang trang Điều khiển từ xa.",
+  "Download a movie or episode and it will appear here with its progress and offline status.":
+    "Tải xuống một phim hoặc tập phim để xem tiến trình và trạng thái ngoại tuyến tại đây.",
+  "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
+    "Những tập lệnh nhỏ tìm luồng phát trên các trang mà Harbor không biết, cài từ các kho lưu trữ bạn chọn.",
 };
 
 export default coverage;

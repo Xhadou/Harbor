@@ -67,15 +67,15 @@ test("reading navigation and history retain the exact docked stream session", ()
   const library = navigateUnderPreview(initial, () => [{ kind: "library" }]);
   assert.equal(library.at(-1), dock);
   assert.deepEqual(previewPageStack(library), [{ kind: "library" }]);
-  const book = navigateUnderPreview(library, (pages) => [
-    ...pages,
-    { kind: "ebook", ebookId: "book" },
-  ]);
-  assert.equal(book.at(-1), dock);
-  const back = navigateUnderPreview(book, (pages) => pages.slice(0, -1));
+  const downloads = navigateUnderPreview(library, (pages) => [...pages, { kind: "downloads" }]);
+  assert.equal(downloads.at(-1), dock);
+  const back = navigateUnderPreview(downloads, (pages) => pages.slice(0, -1));
   assert.deepEqual(back, library);
-  const forward = navigateUnderPreview(back, (pages) => [...pages, previewPageStack(book).at(-1)!]);
-  assert.deepEqual(forward, book);
+  const forward = navigateUnderPreview(back, (pages) => [
+    ...pages,
+    previewPageStack(downloads).at(-1)!,
+  ]);
+  assert.deepEqual(forward, downloads);
   assert.equal(
     navigateUnderPreview(forward, (pages) => pages),
     forward,

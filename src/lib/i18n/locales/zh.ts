@@ -14,7 +14,6 @@ import esportsArena from "./zh/esports-arena";
 import sportsHub from "./zh/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
-import ebookSources from "./zh/ebook-sources";
 import settingsRefinements from "./zh/settings-refinements";
 import coverage from "./zh/coverage";
 import subtitles from "./zh/subtitles";
@@ -59,7 +58,6 @@ const zh: Record<string, string> = {
   ...videoCast,
   ...contextActionsFallback,
 
-  ...ebookSources,
   ...coverage,
   ...subtitles,
   ...sweepA,
