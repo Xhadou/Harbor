@@ -629,6 +629,7 @@ pub fn run() {
             subsync::moonshine::moonshine_model_remove,
             subsync::moonshine::moonshine_transcribe_windows,
             subsync::playback_vad::subsync_playback_speech,
+            subsync::drift_vad::vad_speech_window,
             subsync::asr::asr_verify,
             sub_extract::subtitle_extract,
             sub_extract::subtitle_extract_ass,

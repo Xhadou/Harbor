@@ -5,6 +5,7 @@ mod cache_subtitles;
 pub mod playback_vad;
 pub mod embedded_reference;
 pub(crate) mod correlate;
+pub mod drift_vad;
 mod extract;
 pub mod moviehash;
 
