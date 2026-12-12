@@ -235,13 +235,17 @@ async function clearTitleContinueWatching(
 
 // The Trakt, Simkl and PublicMetaDB backfills rebuild Continue Watching from this cache, so a
 // title marked watched by hand has to leave it too. With an episode scope only the entry for
-// one of those episodes goes, so marking an old episode never removes the show's next-up card.
+// one of those episodes (or one naming no episode) goes, so marking an old episode never removes
+// the show's next-up card.
 function dropExternalPlayback(ids: string[], scope?: WatchedEpisode[]): void {
   const identity = new Set(ids);
   for (const item of listExternalCw()) {
     if (!matchesDropIdentity(item, identity)) continue;
+    // An entry that names no episode is the title's own resume, so any mark of it clears it.
+    const names = item.state?.season != null || item.state?.episode != null;
     if (
       scope &&
+      names &&
       !scope.some(
         ({ season, episode }) => item.state?.season === season && item.state?.episode === episode,
       )

@@ -232,6 +232,24 @@ test("watched marks travel for a sharing profile and never for the primary", () 
   assert.equal(b.storage.getItem("harbor.manualwatched.v1.t-mum"), null);
 });
 
+test("a film another device removes loses its mark time here, and a film that stays keeps it", () => {
+  const a = mac();
+  const b = tv();
+  a.storage.setItem("harbor.moviewatched.v1.m-kid", JSON.stringify(["tt9", "tt8"]));
+  b.receive("sealed.watched", "t-kid", a.send("sealed.watched", "m-kid"));
+  b.storage.setItem("harbor.moviewatched.at.v1.t-kid", JSON.stringify({ tt9: 111, tt8: 222 }));
+
+  a.storage.setItem("harbor.moviewatched.v1.m-kid", JSON.stringify(["tt8"]));
+  b.receive("sealed.watched", "t-kid", a.send("sealed.watched", "m-kid"));
+  assert.deepEqual(b.json("harbor.moviewatched.v1.t-kid"), ["tt8"]);
+  assert.deepEqual(b.json("harbor.moviewatched.at.v1.t-kid"), { tt8: 222 });
+
+  // The last film going leaves no empty times store behind.
+  a.storage.setItem("harbor.moviewatched.v1.m-kid", JSON.stringify([]));
+  b.receive("sealed.watched", "t-kid", a.send("sealed.watched", "m-kid"));
+  assert.equal(b.storage.getItem("harbor.moviewatched.at.v1.t-kid"), null);
+});
+
 test("library tags are merged per title, the later record winning", () => {
   const a = mac();
   const b = tv();
