@@ -3,9 +3,10 @@ import { subscribeActivity, type ActivityState } from "@/lib/discord/presence";
 import { socialPatch } from "./client";
 import { currentAuthor, isAccountOwnerProfile } from "@/lib/theme-auth";
 import { useSettings } from "@/lib/settings";
+import { createPresenceGate } from "./presence-gate";
 
 const DEBOUNCE_MS = 2500;
-const HEARTBEAT_MS = 240000;
+const KEEPALIVE_CHECK_MS = 60000;
 
 type WatchingPayload = {
   kind: "watching" | "party";
@@ -22,15 +23,10 @@ type WatchingPayload = {
   durationSec?: number;
 };
 
-function dedupeKey(p: WatchingPayload | null): string {
-  return p ? JSON.stringify(p, (k, v) => (k === "positionAt" ? undefined : v)) : "null";
-}
-
 let enabled = false;
 let current: WatchingPayload | null = null;
 let startedAt = 0;
-let lastSentKey = "";
-let hasShared = false;
+const gate = createPresenceGate();
 let debounceTimer: number | null = null;
 
 function buildPayload(s: ActivityState): WatchingPayload | null {
@@ -64,19 +60,10 @@ async function push(payload: WatchingPayload | null): Promise<void> {
   await socialPatch("/social/me/profile", { watching: payload });
 }
 
-function send(force = false): void {
+function send(): void {
   const payload = current ? { ...current, startedAt: startedAt || undefined } : null;
-  const key = dedupeKey(payload);
-  if (!force && key === lastSentKey) return;
-  if (payload === null && !hasShared) {
-    lastSentKey = key;
-    return;
-  }
-  lastSentKey = key;
-  if (payload) hasShared = true;
-  void push(payload).catch(() => {
-    lastSentKey = "";
-  });
+  if (!gate.check(payload, Date.now())) return;
+  void push(payload).catch(() => gate.failed());
 }
 
 function onActivity(s: ActivityState): void {
@@ -102,8 +89,8 @@ export function useWatchShare(): void {
     }
     const offActivity = subscribeActivity(onActivity);
     const beat = window.setInterval(() => {
-      if (current) send(true);
-    }, HEARTBEAT_MS);
+      if (current) send();
+    }, KEEPALIVE_CHECK_MS);
     return () => {
       offActivity();
       window.clearInterval(beat);

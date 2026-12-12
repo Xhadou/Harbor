@@ -83,18 +83,25 @@ function socialToCenter(n: SocialNotif): CenterNotif {
   };
 }
 
-export async function fetchAllNotifications(
-  signal?: AbortSignal,
-): Promise<{ items: CenterNotif[]; unread: number }> {
+export type NotificationFeed = { items: CenterNotif[]; unread: number };
+
+export function toNotificationFeed(social: {
+  notifications?: SocialNotif[];
+  unread?: number;
+}): NotificationFeed {
+  const items = (social.notifications || [])
+    .map(socialToCenter)
+    .sort((a, b) => b.createdAt - a.createdAt);
+  return { items, unread: social.unread || 0 };
+}
+
+export async function fetchAllNotifications(signal?: AbortSignal): Promise<NotificationFeed> {
   // Theme notifications came from the old community server; the account service has none.
   const social = await socialGet<{ notifications: SocialNotif[]; unread: number }>(
     "/social/me/notifications",
     signal,
   ).catch(() => ({ notifications: [] as SocialNotif[], unread: 0 }));
-  const items = (social.notifications || [])
-    .map(socialToCenter)
-    .sort((a, b) => b.createdAt - a.createdAt);
-  return { items, unread: social.unread || 0 };
+  return toNotificationFeed(social);
 }
 
 export async function markAllNotificationsRead(): Promise<void> {

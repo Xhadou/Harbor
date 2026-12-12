@@ -1,12 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { currentAuthor, subscribeAuthor } from "@/lib/theme-auth";
-import { acceptFriend, declineFriend, fetchPendingRequests, type PendingRequest } from "./friends";
-import { fetchAllNotifications, markAllNotificationsRead, type CenterNotif } from "./notifications";
+import { acceptFriend, declineFriend, type PendingRequest } from "./friends";
+import { markAllNotificationsRead, type CenterNotif } from "./notifications";
+import {
+  fetchNotificationState,
+  forgetMissingPollRoute,
+  msUntilNextPoll,
+  windowIsActive,
+} from "./notification-poll";
 import { dismissNotifs, isDismissed, subscribeDismissed } from "./dismissed-notifications";
 import { setUnreadCount } from "./unread-bridge";
 import { useProfiles } from "@/lib/profiles";
 
-const POLL_MS = 60000;
+// Coming back to the window refreshes at once, unless it just did.
+const POLL_REFOCUS_MIN_MS = 30_000;
 
 export function useNotificationCenter() {
   const { activeId } = useProfiles(),
@@ -35,14 +42,13 @@ export function useNotificationCenter() {
     acRef.current = ac;
     setLoading(true);
     try {
-      const [feed, reqs] = await Promise.all([
-        fetchAllNotifications(ac.signal),
-        fetchPendingRequests(ac.signal).catch(() => [] as PendingRequest[]),
-      ]);
+      const state = await fetchNotificationState(ac.signal);
       if (ac.signal.aborted) return;
-      setItems(feed.items);
-      setUnread(feed.unread);
-      setPending(reqs);
+      setItems(state.items);
+      setUnread(state.unread);
+      setPending(state.pending);
+    } catch {
+      // A failed poll keeps what is shown; the next one tries again.
     } finally {
       if (!ac.signal.aborted) setLoading(false);
     }
@@ -55,18 +61,34 @@ export function useNotificationCenter() {
       setUnread(0);
       return;
     }
-    void refresh();
-    const id = window.setInterval(() => {
-      if (document.hidden) return;
+    forgetMissingPollRoute();
+    let lastAt = Date.now();
+    let timer = 0;
+    const run = () => {
+      lastAt = Date.now();
       void refresh();
-    }, POLL_MS);
-    const onVis = () => {
-      if (!document.hidden) void refresh();
+      arm();
     };
-    document.addEventListener("visibilitychange", onVis);
+    // One timer for the whole hook; it is re-armed whenever the window gains or loses use,
+    // so the interval always matches the window's current state.
+    const arm = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(run, msUntilNextPoll(lastAt, Date.now(), windowIsActive(document)));
+    };
+    void refresh();
+    arm();
+    const onActivity = () => {
+      if (windowIsActive(document) && Date.now() - lastAt >= POLL_REFOCUS_MIN_MS) run();
+      else arm();
+    };
+    document.addEventListener("visibilitychange", onActivity);
+    window.addEventListener("focus", onActivity);
+    window.addEventListener("blur", arm);
     return () => {
-      window.clearInterval(id);
-      document.removeEventListener("visibilitychange", onVis);
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onActivity);
+      window.removeEventListener("focus", onActivity);
+      window.removeEventListener("blur", arm);
     };
   }, [authed, refresh]);
 
