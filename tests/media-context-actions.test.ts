@@ -228,6 +228,29 @@ test("skipping an unsafe provider keeps confirmed safe changes and reports it", 
   );
 });
 
+test("marking a movie watched also takes it out of Continue Watching", async () => {
+  const h = harness();
+  const result = await h.actions.setContextWatched(movie, true, { imdbId: "tt999" });
+  assert.equal(result.outcomes[0]?.status, "updated");
+  const cleared = (provider: string) =>
+    h.calls.filter((c) => c.provider === provider).map((c) => c.value[0]);
+  assert.deepEqual(cleared("clear-local-cw"), ["tt123", "tt999"]);
+  assert.deepEqual(cleared("clear-resume"), ["tt123", "tt999"]);
+});
+
+test("marking a movie unwatched leaves its Continue Watching entry alone", async () => {
+  const h = harness();
+  await h.actions.setContextWatched(movie, false);
+  assert.equal(
+    h.calls.some((c) => c.provider === "clear-local-cw"),
+    false,
+  );
+  assert.equal(
+    h.calls.some((c) => c.provider === "clear-resume"),
+    false,
+  );
+});
+
 test("a confirmation-required provider write makes no changes until it is confirmed", async () => {
   const h = harness();
   h.failures.add("watched-confirm");

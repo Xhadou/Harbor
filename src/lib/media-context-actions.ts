@@ -378,7 +378,16 @@ export async function setContextWatched(
           setMovieWatchedLocalAcknowledged(options.imdbId, watched);
           setWatchedFlagAcknowledged(options.imdbId, watched);
         }
-        if (watched) savePlayback(meta.id, { title: meta.name, parsedTitle: meta.name });
+        if (watched) {
+          savePlayback(meta.id, { title: meta.name, parsedTitle: meta.name });
+          // A part-played film keeps its own saved progress, and Home builds a card from that
+          // alone (it counts a film as finished only past 90%), so marking it watched by hand
+          // has to drop the progress too or the card stays.
+          for (const id of new Set([meta.id, options.imdbId].filter((x): x is string => !!x))) {
+            clearLocalCw(id, { acknowledged: true });
+            clearResume(id, undefined, undefined, { acknowledged: true });
+          }
+        }
       } else {
         setManualWatchedManyAcknowledged(meta.id, episodes, watched);
         if (options.imdbId && options.imdbId !== meta.id && watched) {
