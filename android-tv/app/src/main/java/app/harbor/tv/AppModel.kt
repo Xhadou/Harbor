@@ -1662,19 +1662,29 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      */
     fun removeFromContinue(item: LibItem) {
         continueWatching = continueWatching.filter { it._id != item._id }
+        viewModelScope.launch {
+            runCatching { dropFromContinue(item) }
+                .onFailure { android.util.Log.w("HarborTV", "continue watching removal failed: $it") }
+        }
+    }
+
+    /** The write behind [removeFromContinue]: the vault's dismissal or the cloud item forgetting its place. */
+    private suspend fun dropFromContinue(item: LibItem) {
         val profile = active
         val key = activeKey
         val offCloud = !item._id.startsWith("tt") && !item._id.startsWith("tmdb:")
-        viewModelScope.launch {
-            runCatching {
-                if (profile != null && (privateWatching || offCloud)) {
-                    if (!vault.recordDismissed(profile.syncId, listOf(item._id), item.state?.video_id)) android.util.Log.w("HarborTV", "dismissal not sealed")
-                } else if (key != null) {
-                    Stremio.clearProgress(key, item._id)
-                    library = Stremio.library(key)
-                }
-            }.onFailure { android.util.Log.w("HarborTV", "continue watching removal failed: $it") }
+        if (profile != null && (privateWatching || offCloud)) {
+            if (!vault.recordDismissed(profile.syncId, listOf(item._id), item.state?.video_id)) android.util.Log.w("HarborTV", "dismissal not sealed")
+        } else if (key != null) {
+            Stremio.clearProgress(key, item._id)
+            library = Stremio.library(key)
         }
+    }
+
+    /** Continue Watching as the last home load built it, from the stores as they are now. */
+    private fun rebuildContinue() {
+        val shelf = shelfFor(active)
+        continueWatching = if (shelf?.privateWatching == true) shelf.privateContinue.take(20) else cloudContinue(shelf)
     }
 
     /**
@@ -1690,6 +1700,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             if (episodic) watchedEpisodes = if (on) watchedEpisodes + "$season:$episode" else watchedEpisodes - "$season:$episode"
             else movieWatched = on
         }
+        // A card built from saved progress alone outlives the mark, so a title marked watched
+        // leaves Continue Watching here, whichever menu marked it: a film always, a series when
+        // the saved place is this episode (another episode's place is still worth resuming).
+        val card = if (on) continueWatching.firstOrNull { it._id == id && (!episodic || seasonEpisode(id, it.state?.video_id) == season to episode) } else null
+        if (card != null) continueWatching = continueWatching.filter { it._id != id }
         val profile = active
         val key = activeKey
         val cloud = !privateWatching && id.startsWith("tt") && key != null
@@ -1705,7 +1720,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         Stremio.setEpisodeWatched(key, id, name, poster, videos, season!!, episode!!, on)
                     } else Stremio.setMovieWatched(key, id, name, poster, on)
                     library = Stremio.library(key)
-                }
+                } else if (card != null) dropFromContinue(card)
+                if (on) rebuildContinue()
                 if (meta?.let { it.id == id || it.imdb_id == id } == true) refreshWatched()
             }.onFailure { android.util.Log.w("HarborTV", "watched mark failed: $it") }
         }
