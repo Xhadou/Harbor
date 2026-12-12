@@ -42,9 +42,12 @@ test("detail page clears watched state on profile switch and isolates Nuvio prof
   assert.match(detail, /profileTick/);
 });
 
-test("useMarkSeason pushes and deletes watched items to Nuvio cloud for the active slot", () => {
-  assert.match(useMarkSeason, /pushWatchedItemToNuvio\(slot, items\)/);
-  assert.match(useMarkSeason, /deleteWatchedItemFromNuvio\(slot, keys\)/);
+test("useMarkSeason reaches Nuvio cloud for the active slot through the shared watched flow", () => {
+  assert.match(useMarkSeason, /setContextWatched\(meta, watched, \{ imdbId, episodes: season \}\)/);
+  assert.doesNotMatch(useMarkSeason, /@\/lib\/nuvio/);
+  const providerActions = read("../src/lib/media-provider-actions.ts");
+  assert.match(providerActions, /pushWatchedItemToNuvio\(slot, itemsToPush\)/);
+  assert.match(providerActions, /deleteWatchedItemFromNuvio\(slot, keysToDelete\)/);
 });
 
 test("disconnecting Nuvio redirects to account provider settings tab", () => {
@@ -133,10 +136,6 @@ test("CW tray retains next up episode and protects against unwanted removal upon
     mediaActions,
     /deleteEpisodeWatchProgressFromNuvio\(\s*slot,\s*primaryId,\s*ep\.season,\s*ep\.episode\s*\)/,
   );
-  assert.match(
-    useMarkSeason,
-    /deleteEpisodeWatchProgressFromNuvio\([\s\S]*?slot[\s\S]*?primaryId[\s\S]*?ep\.seasonNumber[\s\S]*?ep\.episodeNumber[\s\S]*?\)/,
-  );
 });
 
 test("dismissedNextUpKeys syncs to Nuvio Cloud, isolates profile slots, and prevents resurrecting dismissed series", () => {
@@ -222,7 +221,6 @@ test("local-cw strictly isolates Nuvio profile slots, blocks cross-contamination
 
 test("unscoped local CW calls are eliminated from nuvio-sync and useMarkSeason", () => {
   const nuvioSync = read("../src/lib/nuvio/nuvio-sync.ts");
-  const useMarkSeason = read("../src/views/detail/series-episodes/use-mark-season.ts");
   assert.doesNotMatch(
     nuvioSync,
     /saveLocalCw\(midwayEntry, `nuvio-\${profileIndex}`\);\s*saveLocalCw\(midwayEntry\);/,

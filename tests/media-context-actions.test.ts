@@ -20,6 +20,11 @@ function harness() {
     ],
   };
   const failures = new Set<string>();
+  let external: Array<{
+    _id: string;
+    altIds?: string[];
+    state?: { season?: number; episode?: number };
+  }> = [];
   const step =
     (provider: string) =>
     async (...value: unknown[]) => {
@@ -60,7 +65,11 @@ function harness() {
     "./resume": {
       clearResume: (...value: unknown[]) => calls.push({ provider: "clear-resume", value }),
     },
-    "./feed/external-cw": { listExternalCw: () => [], removeExternalCwItem: () => {} },
+    "./feed/external-cw": {
+      listExternalCw: () => external,
+      removeExternalCwItem: (item: { _id: string }) =>
+        calls.push({ provider: "remove-external", value: [item._id] }),
+    },
     "./tracker-status-events": { notifyTrackerStatusChanged: () => {} },
     "./watchlist": {
       setLocalWatchlistAcknowledged: step("local-watchlist"),
@@ -72,7 +81,10 @@ function harness() {
       setManualWatchedManyAcknowledged: step("local-episodes"),
       recordManualWatchedMeta: () => {},
     },
-    "./playback-history": { savePlayback: () => {} },
+    "./playback-history": {
+      savePlayback: (...value: unknown[]) => calls.push({ provider: "save-playback", value }),
+      clearPlayback: (...value: unknown[]) => calls.push({ provider: "clear-playback", value }),
+    },
     "./watch-events": { recordWatchEvent: () => {} },
     "./media-provider-actions": {
       dropProviderWrites: () => [
@@ -131,6 +143,9 @@ function harness() {
     failures,
     setFull: (next: Meta) => {
       full = next;
+    },
+    setExternal: (next: typeof external) => {
+      external = next;
     },
     switchProfile: () => {
       profile = { activeId: "other", settingsLinked: false };
@@ -441,4 +456,66 @@ test("verified anime unwatch clears only the mapped IMDb episode alias", async (
       ["tt123", [{ season: 2, episode: 1 }], false],
     ],
   );
+});
+
+test("marking a movie watched drops its cached external playback so a backfill cannot revive it", async () => {
+  const h = harness();
+  h.setExternal([{ _id: "tt123" }, { _id: "tmdb:55", altIds: ["tt999"] }, { _id: "tt777" }]);
+  await h.actions.setContextWatched(movie, true, { imdbId: "tt999" });
+  assert.deepEqual(
+    h.calls.filter((c) => c.provider === "remove-external").map((c) => c.value[0]),
+    ["tt123", "tmdb:55"],
+  );
+});
+
+test("unmarking a movie keeps its cached external playback", async () => {
+  const h = harness();
+  h.setExternal([{ _id: "tt123" }]);
+  await h.actions.setContextWatched(movie, false);
+  assert.equal(
+    h.calls.some((c) => c.provider === "remove-external"),
+    false,
+  );
+});
+
+test("marking a whole series watched drops its cached external playback", async () => {
+  const h = harness();
+  h.setExternal([{ _id: "tt123", state: { season: 1, episode: 2 } }, { _id: "tt777" }]);
+  await h.actions.setContextWatched(series, true);
+  assert.deepEqual(
+    h.calls.filter((c) => c.provider === "remove-external").map((c) => c.value[0]),
+    ["tt123"],
+  );
+});
+
+test("marking one episode watched drops external playback only for that episode", async () => {
+  const h = harness();
+  h.setExternal([{ _id: "tt123", state: { season: 1, episode: 4 } }]);
+  await h.actions.setContextWatched(series, true, { episode: { season: 1, episode: 3 } });
+  assert.equal(
+    h.calls.some((c) => c.provider === "remove-external"),
+    false,
+  );
+  await h.actions.setContextWatched(series, true, { episodes: [{ season: 1, episode: 4 }] });
+  assert.deepEqual(
+    h.calls.filter((c) => c.provider === "remove-external").map((c) => c.value[0]),
+    ["tt123"],
+  );
+});
+
+test("unmarking a movie clears its recently played entry, marking it saves one", async () => {
+  const h = harness();
+  await h.actions.setContextWatched(movie, false);
+  assert.deepEqual(h.calls.find((c) => c.provider === "clear-playback")?.value, ["tt123"]);
+  assert.equal(
+    h.calls.some((c) => c.provider === "save-playback"),
+    false,
+  );
+  const marked = harness();
+  await marked.actions.setContextWatched(movie, true);
+  assert.equal(
+    marked.calls.some((c) => c.provider === "clear-playback"),
+    false,
+  );
+  assert.ok(marked.calls.some((c) => c.provider === "save-playback"));
 });

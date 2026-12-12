@@ -17,7 +17,7 @@ import {
 import { setMovieWatchedLocalAcknowledged } from "./movie-watched";
 import { setWatchedFlagAcknowledged } from "./watched-flag";
 import { setManualWatchedManyAcknowledged, recordManualWatchedMeta } from "./manual-watched";
-import { savePlayback } from "./playback-history";
+import { clearPlayback, savePlayback } from "./playback-history";
 import { recordWatchEvent } from "./watch-events";
 import {
   dropProviderWrites,
@@ -233,6 +233,24 @@ async function clearTitleContinueWatching(
   }
 }
 
+// The Trakt, Simkl and PublicMetaDB backfills rebuild Continue Watching from this cache, so a
+// title marked watched by hand has to leave it too. With an episode scope only the entry for
+// one of those episodes goes, so marking an old episode never removes the show's next-up card.
+function dropExternalPlayback(ids: string[], scope?: WatchedEpisode[]): void {
+  const identity = new Set(ids);
+  for (const item of listExternalCw()) {
+    if (!matchesDropIdentity(item, identity)) continue;
+    if (
+      scope &&
+      !scope.some(
+        ({ season, episode }) => item.state?.season === season && item.state?.episode === episode,
+      )
+    )
+      continue;
+    removeExternalCwItem(item);
+  }
+}
+
 export async function dropContextTitle(
   input: WatchlistInput,
   options: { animeId?: string | null } = {},
@@ -378,6 +396,7 @@ export async function setContextWatched(
           setMovieWatchedLocalAcknowledged(options.imdbId, watched);
           setWatchedFlagAcknowledged(options.imdbId, watched);
         }
+        if (!watched) clearPlayback(meta.id);
         if (watched) {
           savePlayback(meta.id, { title: meta.name, parsedTitle: meta.name });
           // A part-played film keeps its own saved progress, and Home builds a card from that
@@ -429,6 +448,11 @@ export async function setContextWatched(
           }
         }
       }
+      if (watched)
+        dropExternalPlayback(
+          [meta.id, options.imdbId, options.syncMetaId].filter((id): id is string => !!id),
+          isMovie ? undefined : options.episode ? [options.episode] : options.episodes,
+        );
       if (watched)
         recordWatchEvent({
           id: meta.id,

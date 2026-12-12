@@ -29,8 +29,10 @@ import {
   isAnimeCwItem,
   isCwMember,
   library,
+  localCwFlaggedWatched,
   type LibraryItem,
 } from "@/lib/stremio";
+import { isMovieWatchedLocal, useMovieWatchedIds } from "@/lib/movie-watched";
 
 const CW_CAP = 20;
 const SETTLE_MS = 150;
@@ -66,7 +68,7 @@ function localItems(
         season: e.season,
         episode: e.episode,
         video_id: e.videoId,
-        flaggedWatched: e.durationMs > 0 && e.positionMs / e.durationMs >= 0.9 ? 1 : 0,
+        flaggedWatched: localCwFlaggedWatched(e, e.type === "movie" && isMovieWatchedLocal(e.id)),
         lastWatched: new Date(e.t).toISOString(),
       },
       removed: false,
@@ -82,8 +84,7 @@ export function useBpAnimeCwBase(): BpAnimeCwBase {
   const { settings } = useSettings();
   const { activeProfile, profiles } = useProfiles();
   const isNuvio = settings.accountProvider === "nuvio" || isNuvioProviderActive();
-  const hideSharedCw =
-    !isNuvio && hidesSharedCw(settings, activeProfile, profiles);
+  const hideSharedCw = !isNuvio && hidesSharedCw(settings, activeProfile, profiles);
   const cwVersion = useCwDismissVersion();
   const animeIdsVersion = useSyncExternalStore(subscribeAnimeCwIds, animeCwIdsVersion);
   const animeDetectVer = useDetectedAnimeVersion();
@@ -136,10 +137,12 @@ export function useBpAnimeCwBase(): BpAnimeCwBase {
     return loadAnimeAddonRows(authKey, setAddonRows);
   }, [authKey]);
 
+  const movieWatchedIds = useMovieWatchedIds();
   const localAnimeCw = useMemo<LibraryItem[]>(() => {
     void localCwVer;
+    void movieWatchedIds;
     return localItems(hideSharedCw, cwSources);
-  }, [localCwVer, hideSharedCw, activeProfile?.id, cwSources]);
+  }, [localCwVer, movieWatchedIds, hideSharedCw, activeProfile?.id, cwSources]);
 
   const pool = useMemo(
     () => [

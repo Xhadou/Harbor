@@ -102,8 +102,10 @@ import {
   isAnimeCwItem,
   isCwMember,
   library,
+  localCwFlaggedWatched,
   type LibraryItem,
 } from "@/lib/stremio";
+import { isMovieWatchedLocal, useMovieWatchedIds } from "@/lib/movie-watched";
 import {
   clearLocalCw,
   listLocalCw,
@@ -140,8 +142,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
   const t = useT();
   const { settings, update } = useSettings();
   const { activeProfile, profiles } = useProfiles();
-  const hideSharedCw =
-    hidesSharedCw(settings, activeProfile, profiles);
+  const hideSharedCw = hidesSharedCw(settings, activeProfile, profiles);
   const [editMode, setEditMode] = useState(false);
   usePageEditRequest("anime", () => setEditMode(true));
   const contentDrag = useContentDrag();
@@ -430,8 +431,10 @@ export function AnimeView({ active = true }: { active?: boolean }) {
   );
   const animeIdsVersion = useSyncExternalStore(subscribeAnimeCwIds, animeCwIdsVersion);
   const localCwVer = useSyncExternalStore(subscribeLocalCw, localCwVersion);
+  const movieWatchedIds = useMovieWatchedIds();
   const localAnimeCw = useMemo<LibraryItem[]>(() => {
     void localCwVer;
+    void movieWatchedIds;
     return listLocalCw(hideSharedCw)
       .filter((e) => localCwSourceEnabled(e, settings.cwSources))
       .filter((e) => ANIME_CLOUD_ID.test(e.id) || e.isAnime)
@@ -448,7 +451,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
           season: e.season,
           episode: e.episode,
           video_id: e.videoId,
-          flaggedWatched: e.durationMs > 0 && e.positionMs / e.durationMs >= 0.9 ? 1 : 0,
+          flaggedWatched: localCwFlaggedWatched(e, e.type === "movie" && isMovieWatchedLocal(e.id)),
           lastWatched: new Date(e.t).toISOString(),
         },
         removed: false,
@@ -457,7 +460,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
         _mtime: new Date(e.t).toISOString(),
         local: true,
       }));
-  }, [localCwVer, hideSharedCw, activeProfile?.id, settings.cwSources]);
+  }, [localCwVer, movieWatchedIds, hideSharedCw, activeProfile?.id, settings.cwSources]);
   const continueWatching = useMemo(() => {
     return dedupeAnimeCw(
       [

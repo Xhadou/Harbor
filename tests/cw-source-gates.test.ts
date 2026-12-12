@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
+import { localCwFlaggedWatched } from "../src/lib/stremio.ts";
 import { hookHarness } from "./helpers/hook-harness.ts";
 
 const item = (id: string, external?: string) => ({
@@ -12,7 +14,12 @@ const item = (id: string, external?: string) => ({
   _mtime: "2026-10-01T00:00:00Z",
   state: { timeOffset: 100000, duration: 1000000, season: 1, episode: 1 },
 });
-function harness(bigPicture: boolean, sources: any, privateProfile = false) {
+function harness(
+  bigPicture: boolean,
+  sources: any,
+  privateProfile = false,
+  extra: { local?: any[]; movieWatched?: Set<string> } = {},
+) {
   const settings = { cwSources: { publicmetadb: false, ...sources }, cwPerProfile: privateProfile };
   let enabled = false;
   const masks: any[] = [];
@@ -31,6 +38,8 @@ function harness(bigPicture: boolean, sources: any, privateProfile = false) {
     episode: 1,
     t: Date.now(),
   }));
+  local.push(...(extra.local ?? []));
+  const movieWatched = extra.movieWatched ?? new Set<string>();
   const noop = () => {};
   const mocks = {
     "@/lib/auth": { useAuth: () => ({ authKey: null }) },
@@ -62,9 +71,12 @@ function harness(bigPicture: boolean, sources: any, privateProfile = false) {
       episodeFromVideoId: () => null,
       library: async () => [],
       isAnimeCwItem: () => true,
-      localCwFlaggedWatched: () => 0,
+      localCwFlaggedWatched,
     },
-    "@/lib/movie-watched": { isMovieWatchedLocal: () => false },
+    "@/lib/movie-watched": {
+      isMovieWatchedLocal: (id: string) => movieWatched.has(id),
+      useMovieWatchedIds: () => movieWatched,
+    },
     "@/lib/addons-anime-filter": { loadAnimeAddonRows: () => noop },
     "@/lib/anime-cw-absorb": { absorbCloudAnimeCw: noop },
     "@/lib/anime-detect": { detectAnimeForCw: noop, useDetectedAnimeVersion: () => 0 },
@@ -120,6 +132,9 @@ function harness(bigPicture: boolean, sources: any, privateProfile = false) {
     },
     get enabled() {
       return enabled;
+    },
+    render() {
+      return h.render();
     },
     ids() {
       const result = h.render();
@@ -203,4 +218,38 @@ test("identity warmer receives only enabled, visible sources and retains merged 
     (privateHarness.warmed.at(-1) ?? []).map((i) => i._id ?? i.id),
     ["kitsu:301"],
   );
+});
+
+test("Big Picture anime flags a film marked watched under 70% like Home does", () => {
+  const entry = (id: string, positionMs: number) => ({
+    id,
+    type: "movie",
+    name: id,
+    isAnime: true,
+    source: "local",
+    positionMs,
+    durationMs: 1000000,
+    season: undefined,
+    episode: undefined,
+    t: Date.now(),
+  });
+  const h = harness(true, { library: false, local: true, simkl: false, trakt: false }, false, {
+    local: [entry("kitsu:400", 500000), entry("kitsu:401", 500000), entry("kitsu:402", 950000)],
+    movieWatched: new Set(["kitsu:400"]),
+  });
+  const flagged = Object.fromEntries(
+    h.render().raw.map((i: any) => [i._id, i.state.flaggedWatched]),
+  );
+  assert.equal(flagged["kitsu:400"], 1, "marked watched at 50%");
+  assert.equal(flagged["kitsu:401"], 0, "not marked, at 50%");
+  assert.equal(flagged["kitsu:402"], 1, "past 90%");
+});
+
+test("the anime page flags a film marked watched under 70% like Home does", () => {
+  const source = readFileSync(new URL("../src/views/anime.tsx", import.meta.url), "utf8");
+  assert.match(
+    source,
+    /flaggedWatched: localCwFlaggedWatched\(e, e\.type === "movie" && isMovieWatchedLocal\(e\.id\)\)/,
+  );
+  assert.doesNotMatch(source, /e\.positionMs \/ e\.durationMs >= 0\.9/);
 });
