@@ -7,7 +7,6 @@ import {
   LayoutGrid,
   Loader2,
   Lock,
-  Palette,
   ShieldCheck,
   UserRound,
   Users,
@@ -29,23 +28,18 @@ import { setPrivate } from "@/lib/social/privacy";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { saveSettings } from "./profile-api";
-import { FavoritesPicker } from "./favorites-picker";
-import { ShownBadgesPicker, pickableBadges } from "./shown-badges-picker";
 import { HeroStatsPicker } from "./hero-stats-picker";
 import { ProfileCardsPicker } from "./profile-cards-picker";
 import { PROFILE_UNSUPPORTED_PARTS } from "./social-flags";
 import { ProfileMedia } from "./profile-media";
 import { LocationSelect } from "./location-select";
-import { CustomizationPanel } from "./customization/customization-panel";
-import { AboutEditor } from "./customization/about-editor";
+import { AboutEditor } from "./about-editor";
 import { useCustomUrlAvailability, type UrlStatus } from "./use-customurl-availability";
 import type {
-  Badge,
   FriendsVisibility,
   ProfileSettingsInput,
   ProfileSummary,
 } from "./profile-types";
-import type { FavoriteKind } from "./use-favorites";
 
 function Field({
   label,
@@ -288,13 +282,11 @@ const SECTIONS: Array<{ id: SectionId; label: string; icon: typeof UserRound }> 
 
 export function ProfileSettings({
   summary,
-  badges,
   onClose,
   onSaved,
   onArrange,
 }: {
   summary: ProfileSummary;
-  badges?: Badge[];
   onClose: () => void;
   onSaved: (next: ProfileSummary) => void;
   onArrange?: () => void;
@@ -322,15 +314,9 @@ export function ProfileSettings({
   const [section, setSection] = useState<SectionId>("general");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pickingFav, setPickingFav] = useState<FavoriteKind | null>(null);
-  const [pickingBadges, setPickingBadges] = useState(false);
   const [pickingStats, setPickingStats] = useState(false);
   const [pickingCards, setPickingCards] = useState(false);
   const [pickingMinecraft, setPickingMinecraft] = useState(false);
-  const [customizing, setCustomizing] = useState(false);
-  const badgeOptions = pickableBadges(badges ?? []);
-  const canPickBadges =
-    badgeOptions.length > 0 || summary.verified || summary.hideVerified === true;
   const bodyRef = useRef<HTMLDivElement>(null);
   const urlStatus = useCustomUrlAvailability(
     form.customUrl,
@@ -392,16 +378,6 @@ export function ProfileSettings({
       setSaving(false);
     }
   };
-
-  if (customizing) {
-    return (
-      <CustomizationPanel
-        summary={summary}
-        onClose={() => setCustomizing(false)}
-        onSaved={onSaved}
-      />
-    );
-  }
 
   const friendsVisibilityOpts: Array<{ id: FriendsVisibility; label: string; icon: typeof Globe }> =
     [
@@ -594,23 +570,6 @@ export function ProfileSettings({
 
                     <ProfileMedia summary={summary} onSaved={onSaved} />
 
-                    {PROFILE_UNSUPPORTED_PARTS && (
-                      <>
-                        <ActionRow
-                          title={t("Customize profile")}
-                          desc={t("Custom font, page background, and a freeform HTML/CSS canvas")}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => setCustomizing(true)}
-                            className={`${cardBtn} gap-1.5`}
-                          >
-                            <Palette size={16} /> {t("Customize")}
-                          </button>
-                        </ActionRow>
-                      </>
-                    )}
-
                     {onArrange && (
                       <ActionRow
                         title={t("Arrange cards")}
@@ -637,52 +596,6 @@ export function ProfileSettings({
                     />
 
                     <div className="grid gap-3 sm:grid-cols-2">
-                      {PROFILE_UNSUPPORTED_PARTS && (
-                        <>
-                          <ShowcaseCard
-                            title={t("Favourites")}
-                            desc={t("Show your favourite games, books and music on your profile")}
-                          >
-                            <button
-                              type="button"
-                              onClick={() => setPickingFav("game")}
-                              className={cardBtn}
-                            >
-                              {t("Games")}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setPickingFav("book")}
-                              className={cardBtn}
-                            >
-                              {t("Books")}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setPickingFav("music")}
-                              className={cardBtn}
-                            >
-                              {t("Music")}
-                            </button>
-                          </ShowcaseCard>
-
-                          {PROFILE_UNSUPPORTED_PARTS && canPickBadges && (
-                            <ShowcaseCard
-                              title={t("Shown badges")}
-                              desc={t("Choose which badges appear by your name, and their order")}
-                            >
-                              <button
-                                type="button"
-                                onClick={() => setPickingBadges(true)}
-                                className={cardBtn}
-                              >
-                                {t("Choose")}
-                              </button>
-                            </ShowcaseCard>
-                          )}
-                        </>
-                      )}
-
                       <ShowcaseCard
                         title={t("Hero stats")}
                         desc={t("Choose which stats show in the row at the top of your profile")}
@@ -859,27 +772,6 @@ export function ProfileSettings({
           </div>
         </div>
       </div>
-      {pickingFav && (
-        <FavoritesPicker
-          kind={pickingFav}
-          initial={{
-            game: summary.favorites?.game ?? [],
-            book: summary.favorites?.book ?? [],
-            music: summary.favorites?.music ?? [],
-          }}
-          onClose={() => setPickingFav(null)}
-          onSaved={onSaved}
-        />
-      )}
-      {pickingBadges && (
-        <ShownBadgesPicker
-          badges={badges ?? []}
-          current={summary.shownBadges ?? []}
-          hideVerified={summary.hideVerified === true}
-          onClose={() => setPickingBadges(false)}
-          onSaved={onSaved}
-        />
-      )}
       {pickingStats && (
         <HeroStatsPicker
           summary={summary}

@@ -79,8 +79,6 @@ const PROXY_HOSTS = new Set([
   "www.wikidata.org",
   "api.deepseek.com",
   "api.deezer.com",
-  "api.igdb.com",
-  "images.igdb.com",
   "store.steampowered.com",
   "www.youtube.com",
   "kick.com",

@@ -120,7 +120,7 @@ test("root Refresh and the original File menu reload the same window without nav
     "@/lib/window": { close: empty, openUrl: empty },
     "@/lib/fullscreen-state": { toggleWindowFullscreen: empty },
     "@/lib/updater/use-update": { checkForUpdate: empty },
-    "@/lib/config/endpoints": { HARBOR_BUGS_BASE: "https://fixture.invalid" },
+    "@/lib/updater/release-links": { ISSUES_URL: "https://fixture.invalid/issues/new" },
   };
   const page = load("src/chrome/context-page-navigation.tsx", dependencies);
   const { HybridMenuBar } = load("src/chrome/hybrid-menu-bar.tsx", dependencies);

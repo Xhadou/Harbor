@@ -25,12 +25,6 @@ const ACCEPTED_KEYS = [
   "cardLayout",
 ];
 
-// Sent by the profile favourites, which are hidden while PROFILE_UNSUPPORTED_PARTS is false.
-// The service does not store them yet. Delete this entry together with that feature.
-const HIDDEN_UNSTORED: Record<string, string[]> = {
-  "src/views/profile/use-favorites.ts": ["favorites", "clearFavorites"],
-};
-
 const repo = new URL("..", import.meta.url).pathname;
 
 function sourceFiles(dir: string): string[] {
@@ -178,8 +172,6 @@ test("every profile PATCH the client can make sends only keys the service stores
   const problems: string[] = [];
   const checked = new Set<string>();
   for (const { file, keys, at } of payloads) {
-    const exception = HIDDEN_UNSTORED[file];
-    if (exception) continue;
     if (!keys) {
       problems.push(`${file}: the payload is not an object literal (${at})`);
       continue;
@@ -200,19 +192,8 @@ test("every profile PATCH the client can make sends only keys the service stores
       "src/views/profile/profile-api.ts",
       "src/views/profile/profile-cards-picker.tsx",
       "src/views/profile/profile.tsx",
-      "src/views/profile/use-favorites.ts",
     ],
     "a file now writes to /me/profile; add it here once its payload keys are checked below",
   );
-  for (const file of files)
-    if (!HIDDEN_UNSTORED[file]) assert.ok(checked.has(file), `${file}: no payload was found`);
-});
-
-test("the hidden unstored exceptions are still in the files they name", () => {
-  for (const [file, keys] of Object.entries(HIDDEN_UNSTORED)) {
-    const source = readFileSync(join(repo, file), "utf8");
-    assert.ok(source.includes("me/profile"), `${file} no longer writes to /me/profile`);
-    for (const key of keys) assert.ok(source.includes(key), `${file} no longer sends ${key}`);
-    assert.ok(!keys.some((key) => ACCEPTED_KEYS.includes(key)));
-  }
+  for (const file of files) assert.ok(checked.has(file), `${file}: no payload was found`);
 });

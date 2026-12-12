@@ -510,14 +510,3 @@ export async function changeAuthorPassword(
   await postAuth("change-password", { oldPassword, newPassword }, token);
 }
 
-export async function checkUsernameAvailable(
-  username: string,
-  signal?: AbortSignal,
-): Promise<boolean> {
-  const r = await safeFetch(`${API}/auth/username-available?u=${encodeURIComponent(username)}`, {
-    signal,
-  });
-  if (!r.ok) throw new Error("check failed");
-  const d = await r.json();
-  return d.available === true;
-}

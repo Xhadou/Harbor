@@ -1,5 +1,4 @@
 import { Check, Plus } from "lucide-react";
-import { ShowcaseIcon } from "@/components/icons/harbor-glyphs";
 import { useState, type RefObject } from "react";
 import {
   createListWithItem,
@@ -10,7 +9,6 @@ import {
 } from "@/lib/custom-lists";
 import { useT } from "@/lib/i18n";
 import { AnchoredMenu } from "@/components/anchored-menu";
-import { clearShowcase, setShowcase, useShowcaseMetaId } from "@/lib/social/showcase";
 import { CreateListModal } from "./create-list-modal";
 import { emitListToast } from "./list-toast";
 import { captureMembershipProfile, type MembershipProfile } from "@/lib/membership-operations";
@@ -35,37 +33,10 @@ export function AddToListMenu({
     profile: MembershipProfile | null;
   } | null>(null);
   const [createError, setCreateError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const showcaseMetaId = useShowcaseMetaId();
-  const isShowcase = showcaseMetaId === item.id;
 
   const toggle = (listId: string, name: string) => {
     const nowIn = toggleInList(listId, item);
     emitListToast(nowIn ? t('Added to "{name}"', { name }) : t('Removed from "{name}"', { name }));
-  };
-
-  const toggleShowcase = async () => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      if (isShowcase) {
-        await clearShowcase();
-        emitListToast(t("Removed from showcase"));
-      } else {
-        await setShowcase({
-          metaId: item.id,
-          title: item.name ?? item.id,
-          posterUrl: item.poster,
-          kind: "pinned",
-        });
-        emitListToast(t("Set as your showcase"));
-      }
-      onClose();
-    } catch {
-      emitListToast(t("Could not update showcase"));
-    } finally {
-      setBusy(false);
-    }
   };
 
   return (
@@ -109,16 +80,6 @@ export function AddToListMenu({
             })}
           </div>
           <div className="border-t border-edge-soft">
-            <button
-              onClick={toggleShowcase}
-              disabled={busy}
-              className="flex min-h-[44px] w-full items-center gap-2.5 px-3 py-2 text-start text-[13px] font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink disabled:opacity-60"
-            >
-              <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center">
-                <ShowcaseIcon size={16} className={isShowcase ? "text-accent" : undefined} />
-              </span>
-              {isShowcase ? t("Remove from showcase") : t("Set as showcase")}
-            </button>
             <button
               onClick={() => {
                 setCreateError("");

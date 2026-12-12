@@ -61,7 +61,6 @@ import jinaLogo from "@/assets/ai-logos/jina.png";
 import auddLogo from "@/assets/addon-logos/auddio.webp";
 import discordLogo from "@/assets/service-logos/discord.png";
 import telegramLogo from "@/assets/service-logos/telegram.png";
-import igdbLogo from "@/assets/service-logos/igdb.svg";
 import espnLogo from "@/assets/service-logos/espn.png";
 import cloudflareLogo from "@/assets/cloudflare.png";
 import svpLogo from "@/assets/service-logos/svp.png";
@@ -347,12 +346,6 @@ const METADATA: Credit[] = [
     blurb: "Metascores shown on detail pages.",
     url: "https://www.metacritic.com",
     logo: metacriticLogo,
-  },
-  {
-    name: "IGDB",
-    blurb: "Game metadata, artwork and release dates.",
-    url: "https://www.igdb.com",
-    logo: igdbLogo,
   },
   {
     name: "ESPN",
