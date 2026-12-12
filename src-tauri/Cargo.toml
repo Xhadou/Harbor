@@ -98,7 +98,7 @@ tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
 tauri-plugin-window-state = "2"
 notify-rust = "4"
-# native-tls means schannel on Windows and Security.framework on macOS, but it
+# native-tls means Security.framework on macOS, but it
 # means a cross-compiled OpenSSL on Android. Keep `default-features = false` on
 # both halves or Cargo turns reqwest's defaults back on for every target.
 reqwest = { version = "0.12", default-features = false, features = ["native-tls"] }
@@ -107,11 +107,6 @@ futures = "0.3"
 
 [target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
-
-[target.'cfg(target_os = "linux")'.dependencies]
-gtk = { version = "0.18", features = ["v3_24"] }
-zbus = { version = "5", default-features = false, features = ["tokio"] }
-libpulse-binding = "2.30"
 
 
 # Whole-program optimisation for the build that ships: the linker sees every crate at

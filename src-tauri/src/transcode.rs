@@ -74,7 +74,7 @@ pub fn locate_ffmpeg() -> Option<std::path::PathBuf> {
                 );
             }
         }
-        for path in crate::binary_lookup::linux_binary_candidates("ffmpeg") {
+        for path in crate::binary_lookup::path_binary_candidates("ffmpeg") {
             owned.push(path.to_string_lossy().into_owned());
         }
     }

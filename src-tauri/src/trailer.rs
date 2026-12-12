@@ -92,15 +92,10 @@ struct DownloadMetadata {
     height: Option<u64>,
 }
 
-fn cached_info(
-    path: &Path,
-    size: u64,
-    stream_url: Option<String>,
-    meta: &DownloadMetadata,
-) -> TrailerInfo {
+fn cached_info(path: &Path, size: u64, meta: &DownloadMetadata) -> TrailerInfo {
     TrailerInfo {
         file_path: path.to_string_lossy().to_string(),
-        stream_url,
+        stream_url: None,
         quality: meta
             .height
             .map(|height| format!("{height}p"))
@@ -329,63 +324,11 @@ pub(crate) async fn run_yt_dlp(
     timeout: Duration,
     label: &str,
 ) -> Result<YtDlpOutput, String> {
-    #[cfg(target_os = "linux")]
-    {
-        let run = async {
-            let system_failure = {
-                let mut command = tokio::process::Command::new("yt-dlp");
-                command.args(&args).kill_on_drop(true);
-                match command.output().await {
-                    Ok(output) => {
-                        let output = YtDlpOutput {
-                            success: output.status.success(),
-                            exit_code: output.status.code(),
-                            stdout: output.stdout,
-                            stderr: output.stderr,
-                        };
-                        if output.success {
-                            eprintln!("[harbor::trailer] system yt-dlp completed {label}");
-                            return Ok(output);
-                        }
-                        yt_dlp_failure("system", label, &output)
-                    }
-                    Err(error) => format!("system yt-dlp {label} could not start: {error}"),
-                }
-            };
-            eprintln!("[harbor::trailer] {system_failure}; trying bundled yt-dlp");
-
-            let bundled = match ytdlp_sidecar(app, label) {
-                Ok(command) => collect_sidecar_output(command, args, label).await,
-                Err(error) => Err(error),
-            };
-            match bundled {
-                Ok(output) => {
-                    if output.success {
-                        eprintln!("[harbor::trailer] bundled yt-dlp completed {label}");
-                        Ok(output)
-                    } else {
-                        Err(format!(
-                            "{system_failure}; {}",
-                            yt_dlp_failure("bundled", label, &output)
-                        ))
-                    }
-                }
-                Err(bundled_failure) => Err(format!("{system_failure}; {bundled_failure}")),
-            }
-        };
-        return tokio::time::timeout(timeout, run)
-            .await
-            .map_err(|_| format!("yt-dlp {label} timed out after {}s", timeout.as_secs()))?;
-    }
-
-    #[cfg(not(target_os = "linux"))]
-    {
-        let command = ytdlp_sidecar(app, label)?;
-        let output = tokio::time::timeout(timeout, collect_sidecar_output(command, args, label))
-            .await
-            .map_err(|_| format!("yt-dlp {label} timed out"))??;
-        Ok(output)
-    }
+    let command = ytdlp_sidecar(app, label)?;
+    let output = tokio::time::timeout(timeout, collect_sidecar_output(command, args, label))
+        .await
+        .map_err(|_| format!("yt-dlp {label} timed out"))??;
+    Ok(output)
 }
 
 fn download_args(format: &str, output: &str, url: &str, ffmpeg: Option<&Path>) -> Vec<String> {
@@ -744,7 +687,6 @@ pub async fn fetch_trailer(
     video_id: String,
     quality: Option<String>,
     app: tauri::AppHandle,
-    proxy_state: tauri::State<'_, crate::stream_proxy::ProxyState>,
 ) -> Result<TrailerInfo, String> {
     let quality = normalize_quality(quality);
     let safe_id = sanitize_id(&video_id)?;
@@ -755,8 +697,7 @@ pub async fn fetch_trailer(
         if meta.len() > 1024 {
             if let Ok(json) = std::fs::read(file_path.with_extension("json")) {
                 if let Ok(metadata) = serde_json::from_slice::<DownloadMetadata>(&json) {
-                    let stream_url = trailer_stream_url(&proxy_state, &file_path).await?;
-                    return Ok(cached_info(&file_path, meta.len(), stream_url, &metadata));
+                    return Ok(cached_info(&file_path, meta.len(), &metadata));
                 }
             }
         }
@@ -846,28 +787,8 @@ pub async fn fetch_trailer(
         }
     }
     sweep_cache();
-    let stream_url = trailer_stream_url(&proxy_state, &file_path).await?;
 
-    Ok(cached_info(&file_path, size_bytes, stream_url, &metadata))
-}
-
-#[cfg(target_os = "linux")]
-async fn trailer_stream_url(
-    proxy_state: &crate::stream_proxy::ProxyState,
-    path: &Path,
-) -> Result<Option<String>, String> {
-    proxy_state
-        .register_local_file(path.to_path_buf())
-        .await
-        .map(Some)
-}
-
-#[cfg(not(target_os = "linux"))]
-async fn trailer_stream_url(
-    _proxy_state: &crate::stream_proxy::ProxyState,
-    _path: &Path,
-) -> Result<Option<String>, String> {
-    Ok(None)
+    Ok(cached_info(&file_path, size_bytes, &metadata))
 }
 
 #[cfg(test)]

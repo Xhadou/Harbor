@@ -1,6 +1,3 @@
-#[cfg(not(target_os = "macos"))]
-use tauri::Manager;
-
 #[cfg(target_os = "macos")]
 fn set_macos_dock_icon(image_bytes: Option<Vec<u8>>) -> Result<(), String> {
     let _mtm = objc2_foundation::MainThreadMarker::new()
@@ -48,32 +45,11 @@ pub async fn set_app_icon(
     app: tauri::AppHandle,
     image_bytes: Option<Vec<u8>>,
 ) -> Result<(), String> {
-    #[cfg(target_os = "macos")]
-    {
-        let (tx, rx) = tokio::sync::oneshot::channel();
-        app.run_on_main_thread(move || {
-            let _ = tx.send(set_macos_dock_icon(image_bytes));
-        })
-        .map_err(|e| format!("run_on_main_thread failed: {e}"))?;
-        rx.await
-            .map_err(|e| format!("app icon result channel closed: {e}"))?
-    }
-    #[cfg(not(target_os = "macos"))]
-    {
-        let window = app
-            .get_webview_window("main")
-            .ok_or_else(|| "main window is unavailable".to_string())?;
-        let icon = if let Some(bytes) = image_bytes {
-            tauri::image::Image::from_bytes(&bytes)
-                .map_err(|e| format!("failed to decode app icon: {e}"))?
-        } else {
-            app.default_window_icon()
-                .cloned()
-                .ok_or_else(|| "default app icon is unavailable".to_string())?
-        };
-        window
-            .set_icon(icon)
-            .map_err(|e| format!("failed to set app icon: {e}"))?;
-        Ok(())
-    }
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    app.run_on_main_thread(move || {
+        let _ = tx.send(set_macos_dock_icon(image_bytes));
+    })
+    .map_err(|e| format!("run_on_main_thread failed: {e}"))?;
+    rx.await
+        .map_err(|e| format!("app icon result channel closed: {e}"))?
 }

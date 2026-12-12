@@ -192,25 +192,17 @@ impl ThumbsState {
 
 pub(crate) fn locate_mpv() -> Option<PathBuf> {
     let mut candidates: Vec<String> = Vec::new();
-    if cfg!(target_os = "macos") {
-        if let Ok(exe) = std::env::current_exe() {
-            if let Some(dir) = exe.parent() {
-                // The bundle keeps mpv in Contents/Helpers: from Contents/MacOS macOS took
-                // every launch of it for Harbor itself and added a Dock icon each time.
-                candidates.push(dir.join("../Helpers/mpv").to_string_lossy().into_owned());
-                candidates.push(dir.join("mpv").to_string_lossy().into_owned());
-            }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            // The bundle keeps mpv in Contents/Helpers: from Contents/MacOS macOS took
+            // every launch of it for Harbor itself and added a Dock icon each time.
+            candidates.push(dir.join("../Helpers/mpv").to_string_lossy().into_owned());
+            candidates.push(dir.join("mpv").to_string_lossy().into_owned());
         }
-        candidates.push("/opt/homebrew/bin/mpv".into());
-        candidates.push("/usr/local/bin/mpv".into());
-        candidates.push("mpv".into());
-    } else {
-        candidates.extend(
-            crate::binary_lookup::linux_binary_candidates("mpv")
-                .into_iter()
-                .map(|path| path.to_string_lossy().into_owned()),
-        );
     }
+    candidates.push("/opt/homebrew/bin/mpv".into());
+    candidates.push("/usr/local/bin/mpv".into());
+    candidates.push("mpv".into());
     for c in candidates {
         let p = PathBuf::from(&c);
         let mut cmd = std::process::Command::new(&p);
