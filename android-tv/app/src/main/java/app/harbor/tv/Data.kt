@@ -89,7 +89,8 @@ data class LibItem(
     // A title watched without adding it to the library is stored removed + temp (Stremio's own
     // rule, and the Mac's isCwMember): it still belongs in Continue Watching.
     val inProgress: Boolean
-        get() = (!removed || temp) && (state?.timeOffset ?: 0) > 0 && progress < 0.95f
+        get() = (!removed || temp) && (state?.timeOffset ?: 0) > 0 &&
+            if (type == "movie") !movieDoneWith(state!!.timeOffset, state.duration, state.flaggedWatched > 0) else progress < 0.95f
 
     val mtimeMs: Long
         get() = isoMs(_mtime)
@@ -612,24 +613,39 @@ object Stremio {
     suspend fun clearProgress(authKey: String, id: String) =
         editState(authKey, id, "", "", null, create = false) { mapOf("timeOffset" to JsonPrimitive(0)) }
 
-    /** A film watched or not (markMovieWatchedStremio). */
+    /**
+     * A film watched or not (markMovieWatchedStremio). Marked watched, its place is forgotten
+     * too: a card built from saved progress alone would otherwise stay on Continue Watching.
+     */
     suspend fun setMovieWatched(authKey: String, id: String, name: String, poster: String?, on: Boolean) =
         editState(authKey, id, "movie", name, poster, create = on) { old ->
             val times = (old["timesWatched"] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()?.toLong() ?: 0L
-            mapOf("flaggedWatched" to JsonPrimitive(if (on) 1 else 0), "timesWatched" to JsonPrimitive(if (on) maxOf(1L, times) else 0L))
+            buildMap {
+                put("flaggedWatched", JsonPrimitive(if (on) 1 else 0))
+                put("timesWatched", JsonPrimitive(if (on) maxOf(1L, times) else 0L))
+                if (on) put("timeOffset", JsonPrimitive(0))
+            }
         }
 
     /**
      * One episode ticked or unticked in the series' watched field (setEpisodesWatchedStremio).
-     * Nothing is written when the stored field can't be lined up with `videos`.
+     * The tick is not written when the stored field can't be lined up with `videos`. Ticked, an
+     * episode the saved place belongs to forgets it, so its card leaves Continue Watching.
      */
     suspend fun setEpisodeWatched(authKey: String, id: String, name: String, poster: String?, videos: List<Video>, season: Int, episode: Int, on: Boolean) =
         editState(authKey, id, "series", name, poster, create = on) { old ->
+            val set = mutableMapOf<String, JsonElement>()
             val field = (old["watched"] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotEmpty() }
-            val keys = WatchedBits.decode(field, videos, strict = true)?.toMutableSet() ?: return@editState null
-            val k = "$season:$episode"
-            if (if (on) !keys.add(k) else !keys.remove(k)) return@editState null
-            mapOf("watched" to (WatchedBits.encode(keys, videos)?.let { JsonPrimitive(it) } ?: return@editState null))
+            WatchedBits.decode(field, videos, strict = true)?.toMutableSet()?.let { keys ->
+                val k = "$season:$episode"
+                val changed = if (on) keys.add(k) else keys.remove(k)
+                if (changed) WatchedBits.encode(keys, videos)?.let { set["watched"] = JsonPrimitive(it) }
+            }
+            val savedVideo = (old["video_id"] as? JsonPrimitive)?.contentOrNull
+            if (on && seasonEpisode(id, savedVideo) == season to episode &&
+                ((old["timeOffset"] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() ?: 0.0) > 0
+            ) set["timeOffset"] = JsonPrimitive(0)
+            set.takeIf { it.isNotEmpty() }
         }
 
     /** Stremio's thresholds (stremio-core constants.rs): watched past 70%; a replay restarts the count. */

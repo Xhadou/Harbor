@@ -116,7 +116,6 @@ fun continueMenu(model: AppModel, item: LibItem, returnTo: FocusRequester): Card
             MenuAction("Remove from Continue Watching", leaves = true) { model.removeFromContinue(item) },
             MenuAction("Mark as watched", leaves = true) {
                 model.setWatched(item.type, item._id, item.name, item.poster, ep?.first, ep?.second, true)
-                model.removeFromContinue(item)
             },
             watchlistAction(model, Meta(id = item._id, type = item.type, name = item.name, poster = item.poster)),
         ),
