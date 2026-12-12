@@ -153,11 +153,20 @@ test("a sign-in that finishes on the profile it started under sets the session",
 test("a sign-in started under a profile on a shared login still sets the session of the profile that owns it", async () => {
   const h = await mount([{ id: "p1" }, { id: "p2", shareStremioWith: "p1" }], "p2");
   try {
+    saveLogin("p1", "old");
+    localStorage.setItem("harbor.moviewatched.v1.p1", '["tt1"]');
+    localStorage.setItem("harbor.moviewatched.v1", '["tt9"]');
     const started = h.auth().signIn("a@example.test", "pw");
     await h.switchTo("p1");
     await h.finishLogin(user("shared"));
     await started;
     assert.equal(h.auth().user?._id, "shared", "p1 is on screen and reads that login");
+    assert.equal(localStorage.getItem("harbor.moviewatched.v1.p1"), null);
+    assert.equal(
+      localStorage.getItem("harbor.moviewatched.v1"),
+      null,
+      "p1 is on screen and its caches belong to the old account",
+    );
   } finally {
     h.done();
   }

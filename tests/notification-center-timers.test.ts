@@ -309,3 +309,23 @@ test("a poll whose pending call fails leaves the friend requests on screen", asy
     h.done();
   }
 });
+
+test("a poll that answers no friend requests empties the list on screen", async () => {
+  poll.forgetMissingPollRoute();
+  poll.forgetPollBackoff();
+  const request = { edgeId: "e1", from: { handle: "sam", alias: "Sam" }, createdAt: "2026-01-01" };
+  let round = 0;
+  const h = await mount({
+    poll: () =>
+      new Response(
+        JSON.stringify({ notifications: [], unread: 0, pending: round++ === 0 ? [request] : [] }),
+      ),
+  });
+  try {
+    assert.equal(h.pending().length, 1);
+    await h.advance(2 * MIN);
+    assert.equal(h.pending().length, 0, "an empty answer replaces the list");
+  } finally {
+    h.done();
+  }
+});
