@@ -1367,8 +1367,6 @@ pub fn run() {
             installer_handoff::handoff_launch,
             installer_handoff::handoff_confirm,
             installer_handoff::handoff_save_backup,
-            installer_handoff::modify_probe,
-            installer_handoff::modify_open,
             install_features::install_features,
             native_module::native_module_call,
             power::power_inhibit,

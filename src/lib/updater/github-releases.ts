@@ -2,7 +2,6 @@ import { safeFetch } from "@/lib/safe-fetch";
 import type { ReleaseNote } from "./release-notes";
 import type { VersionEntry } from "./versions";
 import {
-  installerForVersion,
   newestReleases,
   parseGithubRelease,
   type GithubRelease,
@@ -112,29 +111,6 @@ export async function githubReleaseNote(
   } catch {
     return null;
   }
-}
-
-export type GithubInstaller = {
-  version: string;
-  url: string;
-  signatureUrl: string;
-  size: number | null;
-  notes: string | null;
-};
-
-export async function githubInstallerFor(
-  version: string,
-  channel?: "beta" | "stable",
-): Promise<GithubInstaller | null> {
-  const release = installerForVersion(await loadReleases(), version, channel);
-  if (!release?.win || !release.winSig) return null;
-  return {
-    version: release.version,
-    url: release.win,
-    signatureUrl: release.winSig,
-    size: release.winSize,
-    notes: release.summary,
-  };
 }
 
 export async function githubVersionHistory(): Promise<VersionEntry[]> {

@@ -1,9 +1,6 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { HARBOR_API_BASE } from "@/lib/config/endpoints";
 import { safeFetch } from "@/lib/safe-fetch";
-import type { UpdateChannel } from "./channel";
-import { githubInstallerFor } from "./github-releases";
-import { payloadVersionFor } from "./installer-plan";
 
 export type HandoffProbe = {
   supported: boolean;
@@ -130,91 +127,4 @@ export type StagedProbe = { found: boolean; version: string; path: string };
 
 export function probeStagedVersion(version: string): Promise<StagedProbe> {
   return invoke<StagedProbe>("handoff_probe_staged", { version });
-}
-
-export type ModifyProbe = {
-  found: boolean;
-  version: string;
-  path: string;
-};
-
-export async function probeModify(): Promise<ModifyProbe | null> {
-  try {
-    return await invoke<ModifyProbe>("modify_probe");
-  } catch {
-    return null;
-  }
-}
-
-/** Opens the staged copy of Harbor Setup; the app closes first with the same flush an update
- * uses, so nothing is lost while the installer works. */
-export function openModify(path?: string): Promise<void> {
-  return invoke<void>("modify_open", { path: path ?? null });
-}
-
-function sameVersion(a: string | null | undefined, b: string): boolean {
-  return (a ?? "").trim().replace(/^v/i, "") === b.trim().replace(/^v/i, "");
-}
-
-/** The setup entry for changing features. Only the installed version is acceptable: one setup
- * per release serves both, and an unsigned entry is never offered. */
-export async function readModifyPlan(
-  channel: UpdateChannel = "stable",
-): Promise<HandoffPlan | null> {
-  const probe = await probeHandoff();
-  if (!probe?.supported || !probe.managed) return null;
-  const { getVersion } = await import("@tauri-apps/api/app");
-  const installedVersion = await getVersion();
-  let manifest: Manifest | null = null;
-  try {
-    const res = await safeFetch(`${HARBOR_API_BASE}/updates/latest.json`, {
-      cache: "no-store",
-      headers: { "x-harbor-channel": channel },
-    });
-    if (res.ok) manifest = (await res.json()) as Manifest;
-  } catch {
-    manifest = null;
-  }
-  if (manifest && sameVersion(manifest.version, installedVersion)) {
-    const entry = manifest.installer?.[probe.platformKey];
-    const signature = typeof entry?.signature === "string" ? entry.signature.trim() : "";
-    const payloadVersion = Number(entry?.payloadVersion ?? 0);
-    if (
-      entry?.url &&
-      signature &&
-      Number.isFinite(payloadVersion) &&
-      payloadVersion >= probe.payloadVersion
-    ) {
-      return {
-        version: manifest.version ?? installedVersion,
-        notes: manifest.notes ?? null,
-        url: entry.url,
-        signature,
-        size: typeof entry.size === "number" && entry.size > 0 ? entry.size : null,
-        payloadVersion,
-        verifiable: true,
-      };
-    }
-  }
-  if (channel === "experimental") return null;
-  try {
-    const release = await githubInstallerFor(installedVersion, channel);
-    if (!release) return null;
-    const res = await safeFetch(release.signatureUrl, { cache: "no-store" });
-    if (!res.ok) return null;
-    const signature = (await res.text()).trim();
-    const payloadVersion = payloadVersionFor(release.version);
-    if (!signature || payloadVersion === null || payloadVersion < probe.payloadVersion) return null;
-    return {
-      version: release.version,
-      notes: release.notes,
-      url: release.url,
-      signature,
-      size: release.size,
-      payloadVersion,
-      verifiable: true,
-    };
-  } catch {
-    return null;
-  }
 }
