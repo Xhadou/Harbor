@@ -219,14 +219,29 @@ test("local-cw strictly isolates Nuvio profile slots, blocks cross-contamination
   );
 });
 
-test("unscoped local CW calls are eliminated from nuvio-sync and useMarkSeason", () => {
-  const nuvioSync = read("../src/lib/nuvio/nuvio-sync.ts");
-  assert.doesNotMatch(
-    nuvioSync,
-    /saveLocalCw\(midwayEntry, `nuvio-\${profileIndex}`\);\s*saveLocalCw\(midwayEntry\);/,
-  );
-  assert.doesNotMatch(useMarkSeason, /saveLocalCw\(nextCw\);\s*saveLocalCw\(nextCw, `nuvio-/);
-  assert.doesNotMatch(useMarkSeason, /saveLocalCw\(resetCw\);\s*saveLocalCw\(resetCw, `nuvio-/);
+/** The argument text of every call to `name(` in the source, found by balancing parentheses. */
+function callArguments(source: string, name: string): string[] {
+  const found: string[] = [];
+  for (const match of source.matchAll(new RegExp(`(?<![\\w.])${name}\\(`, "g"))) {
+    let depth = 1;
+    let i = match.index! + match[0].length;
+    const from = i;
+    for (; i < source.length && depth > 0; i++) {
+      if (source[i] === "(") depth++;
+      else if (source[i] === ")") depth--;
+    }
+    found.push(source.slice(from, i - 1));
+  }
+  return found;
+}
+
+test("every local CW write in nuvio-sync is scoped to the Nuvio profile slot, and useMarkSeason makes none", () => {
+  const calls = callArguments(read("../src/lib/nuvio/nuvio-sync.ts"), "saveLocalCw");
+  assert.ok(calls.length >= 5, `expected the Nuvio CW writes to be found, got ${calls.length}`);
+  for (const args of calls)
+    assert.match(args.trim(), /,\s*`nuvio-\$\{profileIndex\}`,?$/, args.slice(0, 80));
+  assert.deepEqual(callArguments(useMarkSeason, "saveLocalCw"), []);
+  assert.deepEqual(callArguments(useMarkSeason, "clearLocalCw"), []);
 });
 
 test("stremio module exports expungeLeachedNuvioItemsFromStremio to sanitize leached cloud entries", () => {

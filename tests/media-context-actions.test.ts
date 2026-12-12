@@ -503,6 +503,21 @@ test("marking one episode watched drops external playback only for that episode"
   );
 });
 
+test("marking one episode watched also drops the same title's external entry that has no episode", async () => {
+  const h = harness();
+  h.setExternal([
+    { _id: "tt123" },
+    { _id: "tt123", state: { season: 1, episode: 4 } },
+    { _id: "tt777" },
+  ]);
+  await h.actions.setContextWatched(series, true, { episode: { season: 1, episode: 3 } });
+  assert.deepEqual(
+    h.calls.filter((c) => c.provider === "remove-external").map((c) => c.value[0]),
+    ["tt123"],
+  );
+  assert.equal(h.calls.filter((c) => c.provider === "remove-external").length, 1);
+});
+
 test("unmarking a movie clears its recently played entry, marking it saves one", async () => {
   const h = harness();
   await h.actions.setContextWatched(movie, false);

@@ -34,13 +34,18 @@ function load(path: string, mocks: Record<string, unknown>) {
 // The real setContextWatched runs here; only the storage and provider edges are recorded.
 function harness() {
   const calls: Call[] = [];
+  const toasts: Array<{ text: string; tone: unknown }> = [];
+  const failing = new Set<string>();
   const record =
     (provider: string) =>
     (...value: unknown[]) => {
       calls.push({ provider, value });
     };
   const actionMocks: Record<string, unknown> = {
-    "./i18n": { t: (key: string) => key },
+    "./i18n": {
+      t: (key: string, vars?: Record<string, string>) =>
+        key.replace(/\{(\w+)\}/g, (_, name: string) => vars?.[name] ?? ""),
+    },
     "./cinemeta": { meta: async () => null },
     "./aired": { airedOnly: (eps: unknown[]) => eps },
     "./membership-operations": {
@@ -70,7 +75,10 @@ function harness() {
       watchedProviderWrites: (_meta: unknown, watched: boolean, options: unknown) =>
         ["Trakt", "Simkl", "PublicMetaDB", "Stremio", "Nuvio"].map((provider) => ({
           provider,
-          run: async () => record(`provider:${provider}`)(watched, options),
+          run: async () => {
+            record(`provider:${provider}`)(watched, options);
+            if (failing.has(provider)) throw new Error("Fixture failure");
+          },
         })),
     },
   };
@@ -79,11 +87,15 @@ function harness() {
     react: { useCallback: (fn: unknown) => fn },
     "@/lib/media-context-actions": actions,
     "@/lib/resume": { clearResume: record("season-clear-resume") },
+    "@/lib/i18n": { t: (key: string) => key },
+    "@/components/lists/list-toast": {
+      emitListToast: (text: string, tone: unknown) => toasts.push({ text, tone }),
+    },
     "../helpers": {
       airedOnly: (eps: Array<{ airDate: string }>) => eps.filter((e) => e.airDate < "2100"),
     },
   }) as SeasonModule;
-  return { season, calls };
+  return { season, calls, toasts, failing };
 }
 
 const providers = ["Trakt", "Simkl", "PublicMetaDB", "Stremio", "Nuvio"];
@@ -144,11 +156,41 @@ test("a season with nothing to mark changes nothing", async () => {
   assert.deepEqual(h.calls, []);
 });
 
-test("a season toggle that cannot be completed reports nothing and throws nothing", async () => {
+test("a season toggle that cannot be completed toasts the failure and throws nothing", async () => {
   const h = harness();
   await assert.doesNotReject(
     h.season.setSeasonWatched({ ...series, type: "channel" } as unknown as Meta, episodes, true),
   );
+  assert.equal(h.toasts.length, 1);
+  assert.equal(h.toasts[0].tone, "error");
+});
+
+test("a provider that does not confirm the season write is toasted by name", async () => {
+  const h = harness();
+  h.failing.add("Trakt");
+  await h.season.setSeasonWatched(series, episodes, true, "tt999");
+  assert.equal(h.toasts.length, 1);
+  assert.equal(h.toasts[0].tone, "error");
+  assert.match(h.toasts[0].text, /Trakt/);
+  assert.match(h.toasts[0].text, /Updated: Harbor/);
+});
+
+test("a click during a write on the same title says so instead of being dropped", async () => {
+  const h = harness();
+  const first = h.season.setSeasonWatched(series, episodes, true);
+  const second = h.season.setSeasonWatched(series, episodes, false);
+  await Promise.all([first, second]);
+  assert.deepEqual(
+    h.toasts.map((toast) => toast.text),
+    ["This title is already being updated."],
+  );
+  assert.equal(h.toasts[0].tone, "error");
+});
+
+test("a season marked cleanly shows no failure toast", async () => {
+  const h = harness();
+  await h.season.setSeasonWatched(series, episodes, true);
+  assert.deepEqual(h.toasts, []);
 });
 
 test("the season toggle no longer talks to providers itself", () => {

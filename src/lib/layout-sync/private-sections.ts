@@ -55,15 +55,24 @@ type Store = {
   write: (profileId: string, next: Record<string, unknown>) => boolean;
   /** The entry's own time, where entries carry one. */
   stamp?: Stamp;
+  /** Runs after a merge changed the store, with what it now holds. */
+  afterWrite?: (profileId: string, next: Record<string, unknown>) => void;
 };
 
 const SHADOW_PREFIX = "harbor.sync.shadow.";
 
-function rawStore(name: string, prefix: string, kind: Store["kind"], stamp?: Stamp): Store {
+function rawStore(
+  name: string,
+  prefix: string,
+  kind: Store["kind"],
+  stamp?: Stamp,
+  afterWrite?: Store["afterWrite"],
+): Store {
   return {
     name,
     kind,
     stamp,
+    afterWrite,
     read: (profileId) => {
       try {
         const stored = localStorage.getItem(prefix + profileId);
@@ -117,9 +126,32 @@ const WATCHING: Store[] = [
   rawStore("dismissed", "harbor.cw.dismissed.private.v1.", "map", timeOf),
 ];
 
+// When each film was marked sits beside the set (movie-watched.ts) and is not synced itself, so
+// a film another device removed would leave its time behind to be read against a later mark.
+// The watched flags travel as a store of their own, with their own removal records.
+const MOVIE_TIMES_PREFIX = "harbor.moviewatched.at.v1.";
+
+function dropRemovedMovieTimes(profileId: string, next: Record<string, unknown>): void {
+  try {
+    const raw = localStorage.getItem(MOVIE_TIMES_PREFIX + profileId);
+    if (raw == null) return;
+    const times = JSON.parse(raw) as unknown;
+    if (!times || typeof times !== "object" || Array.isArray(times)) return;
+    const kept: Record<string, unknown> = {};
+    for (const [id, at] of Object.entries(times)) {
+      if (id in next || `movie:${id}` in next || `tmdb:${id}` in next) kept[id] = at;
+    }
+    if (Object.keys(kept).length === Object.keys(times).length) return;
+    if (Object.keys(kept).length === 0) localStorage.removeItem(MOVIE_TIMES_PREFIX + profileId);
+    else setItemWithRecovery(MOVIE_TIMES_PREFIX + profileId, JSON.stringify(kept));
+  } catch {
+    // A times store that cannot be read has nothing to drop.
+  }
+}
+
 const WATCHED: Store[] = [
   rawStore("flags", "harbor.watchedFlag.v1.", "set"),
-  rawStore("movies", "harbor.moviewatched.v1.", "set"),
+  rawStore("movies", "harbor.moviewatched.v1.", "set", undefined, dropRemovedMovieTimes),
   rawStore("episodes", "harbor.manualwatched.v1.", "set"),
   rawStore("unwatched", "harbor.manualunwatched.v1.", "set"),
   rawStore("meta", "harbor.manualwatched.meta.v1.", "map"),
@@ -178,6 +210,7 @@ export function applyPrivatePayload(stores: Store[], profileId: string, payload:
     const shadow = readShadow(store, profileId);
     const merged = mergeKeyed(store.read(profileId), shadow, incoming, now, store.stamp);
     if (merged.changed && !store.write(profileId, merged.next)) continue;
+    if (merged.changed) store.afterWrite?.(profileId, merged.next);
     writeShadow(store, profileId, shadow, merged.shadow);
     touched = touched || merged.changed;
   }
