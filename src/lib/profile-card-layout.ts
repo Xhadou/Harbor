@@ -1,10 +1,9 @@
-export type CardKey = "about" | "lists" | "badges" | "activity";
+export type CardKey = "about" | "badges" | "activity";
 
-export const CARD_ORDER_DEFAULT: CardKey[] = ["about", "lists", "badges", "activity"];
+export const CARD_ORDER_DEFAULT: CardKey[] = ["about", "badges", "activity"];
 
 export const CARD_LABELS: Record<CardKey, string> = {
   about: "About",
-  lists: "Lists",
   badges: "Badges",
   activity: "Recent activity",
 };

@@ -159,7 +159,15 @@ test("the activity the client publishes carries only what is watched", () => {
     ] as never,
     watchEvents: [{ id: "tt3", type: "movie", name: "Three", at: 6 }] as never,
   });
-  assert.deepEqual(feed.map((item) => item.kind).sort(), ["finished", "finished", "watched"]);
+  // Newest first; a title watched to the end is "finished", a partly watched one "watched".
+  assert.deepEqual(
+    feed.map((item) => `${item.kind}:${item.metaId}`),
+    ["finished:tt3", "finished:tt1", "watched:tt2"],
+  );
+  const published = new Set(["kind", "metaId", "mediaType", "title", "poster", "subtitle", "at"]);
+  for (const item of feed) {
+    for (const field of Object.keys(item)) assert.ok(published.has(field), `unexpected ${field}`);
+  }
 });
 
 test("Report a Bug in the title bar menu opens the project's issue form", () => {

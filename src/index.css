@@ -3421,23 +3421,6 @@ html[data-os="macos"] .harbor-search-scrim-out {
   animation: harbor-rise-in 200ms var(--ease-out) backwards;
 }
 
-@keyframes harbor-check-ring {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes harbor-check-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes harbor-view-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-}
-
 @keyframes harbor-detail-fade {
   from {
     opacity: 0;
@@ -3835,17 +3818,6 @@ html[data-os="macos"] .harbor-search-scrim-out {
   background: #3e4451;
 }
 
-@keyframes harborFontIn {
-  from {
-    opacity: 0;
-    transform: translateY(5px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @keyframes harbor-studio-in {
   from {
     opacity: 0;
@@ -3908,28 +3880,6 @@ html[data-os="macos"] .harbor-search-scrim-out {
   .harbor-studio-body,
   .harbor-studio-pop {
     animation: none;
-  }
-}
-
-@keyframes editorIn {
-  from {
-    opacity: 0;
-    transform: scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes editorOut {
-  from {
-    opacity: 1;
-    transform: none;
-  }
-  to {
-    opacity: 0;
-    transform: scale(0.99);
   }
 }
 

@@ -14,7 +14,7 @@ test("settings saved while the Simkl and Letterboxd profile cards existed still 
 
 test("a card layout saved with the removed Collections card keeps its other cards", () => {
   assert.deepEqual(sanitizeLayout({ order: ["lists", "about", "activity"], hidden: ["lists"] }), {
-    order: ["lists", "about", "activity"],
-    hidden: ["lists"],
+    order: ["about", "activity"],
+    hidden: [],
   });
 });
