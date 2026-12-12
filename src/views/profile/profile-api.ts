@@ -5,8 +5,6 @@ import { assertSocialActor, captureSocialActor } from "@/lib/social/action-actor
 import type {
   ActivityItem,
   Badge,
-  Comment,
-  CommentPage,
   Friend,
   ProfileSettingsInput,
   ProfileSummary,
@@ -107,53 +105,6 @@ export function fetchActivity(handle: string, signal?: AbortSignal) {
     `/u/${encodeURIComponent(handle)}/activity?limit=24`,
     signal,
   ).catch(() => []);
-}
-
-export function fetchComments(handle: string, cursor?: string, signal?: AbortSignal) {
-  const q = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
-  return getJson<CommentPage>(`/u/${encodeURIComponent(handle)}/comments${q}`, signal);
-}
-
-export async function postComment(
-  handle: string,
-  body: string,
-  parentId?: string,
-): Promise<Comment> {
-  const res = await mutate(
-    `/u/${encodeURIComponent(handle)}/comments`,
-    "POST",
-    parentId ? { body, parentId } : { body },
-  );
-  return (await res.json()) as Comment;
-}
-
-export async function deleteComment(handle: string, id: string): Promise<void> {
-  await mutate(`/u/${encodeURIComponent(handle)}/comments/${encodeURIComponent(id)}`, "DELETE");
-}
-
-export async function setCommentLike(
-  handle: string,
-  id: string,
-  liked: boolean,
-): Promise<{ likeCount: number; liked: boolean }> {
-  const res = await mutate(
-    `/u/${encodeURIComponent(handle)}/comments/${encodeURIComponent(id)}/like`,
-    liked ? "POST" : "DELETE",
-  );
-  const result: unknown = await res.json();
-  if (
-    !result ||
-    typeof result !== "object" ||
-    !("likeCount" in result) ||
-    !("liked" in result) ||
-    typeof result.liked !== "boolean" ||
-    typeof result.likeCount !== "number" ||
-    !Number.isSafeInteger(result.likeCount) ||
-    result.likeCount < 0 ||
-    result.liked !== liked
-  )
-    throw new Error("The comment update could not be confirmed. Refresh its current state.");
-  return { liked: result.liked, likeCount: result.likeCount };
 }
 
 export async function saveSettings(input: ProfileSettingsInput): Promise<ProfileSummary> {

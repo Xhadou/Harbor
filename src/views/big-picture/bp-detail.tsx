@@ -6,7 +6,6 @@ import { useHideAnimeMetas } from "@/lib/anime-hide";
 import { useInLocalLibrary } from "@/lib/local-library";
 import { useTitleMediaServers } from "@/hooks/use-title-media-servers";
 import { useSettings } from "@/lib/settings";
-import { ratingTarget } from "@/lib/ratings/types";
 import type { AwardType } from "@/lib/providers/wikidata";
 import { useBpDetail } from "./use-bp-detail";
 import { bpEpisodeAt, useBpEpisodeIds } from "./bp-episode-ids";
@@ -31,7 +30,6 @@ import {
 } from "./bp-play-request";
 import { BpPageMessage } from "./bp-page-message";
 import { runBpBack } from "./bp-back";
-import { BpRateDialog } from "./bp-rate-dialog";
 import { BpListDialog } from "./bp-list-dialog";
 import { BpSeasonMenu } from "./bp-season-menu";
 import { BpStatusDialog } from "./bp-status-dialog";
@@ -200,7 +198,6 @@ export function BpDetail({
       if (trailerYtId) setTrailer(trailerYtId);
     },
     onDownload: () => setDownload(true),
-    onRate: () => setDialog("rate"),
     onLists: () => setDialog("lists"),
     trackers,
     onTracker: setDialog,
@@ -357,15 +354,6 @@ export function BpDetail({
         {trailer && <BpTrailer ytId={trailer} title={meta.name} onClose={() => setTrailer(null)} />}
       </div>
 
-      {dialog === "rate" && (
-        <BpRateDialog
-          target={ratingTarget(
-            { id: meta.id, name: title, poster },
-            meta.type === "anime" ? "anime" : isSeries ? "series" : "movie",
-          )}
-          onClose={() => setDialog(null)}
-        />
-      )}
       {dialog === "lists" && (
         <BpListDialog
           item={{ id: meta.id, type: meta.type, name: title, poster }}

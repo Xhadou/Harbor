@@ -48,15 +48,6 @@ export async function refreshSession(): Promise<void> {
   if (!(await refreshToken())) throw new Error("Session refresh failed.");
 }
 
-export async function setAccountPassword(password: string): Promise<void> {
-  const d = await postJson<{ user: RawUser }>(
-    "/identity/api/password/set",
-    { password },
-    { bearer: true },
-  );
-  applyServerUser(d.user);
-}
-
 export async function fetchMe(): Promise<void> {
   const d = await getJson<{ user: RawUser }>("/identity/api/me", { bearer: true }).catch(
     () => null,

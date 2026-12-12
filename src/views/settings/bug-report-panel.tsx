@@ -1,7 +1,6 @@
-import { AlertTriangle, AtSign, Award, FileText, User } from "./icons";
+import { AlertTriangle, AtSign, Award, User } from "./icons";
 import { GitHubIcon } from "@/components/github-icon";
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { invoke } from "@tauri-apps/api/core";
 import { useAuth } from "@/lib/auth";
 import { loadInstalled } from "@/lib/addon-store";
 import { userAddons } from "@/lib/addons";
@@ -17,11 +16,9 @@ import { usePlaylists } from "@/lib/iptv/playlists-store";
 import { useT } from "@/lib/i18n";
 import { SettingRow } from "./kit";
 import { Section, ToggleRow } from "./shared";
-import { SButton } from "./ui";
 import { usePageActions } from "./page-actions";
 import { ContributorCard } from "./bug-report/contributor-card";
 import { DiagnosticsCard } from "./bug-report/diagnostics-card";
-import { FileDrop } from "./bug-report/file-drop";
 import { SeverityPicker } from "./bug-report/severity-picker";
 import { SuccessCard } from "./bug-report/success-card";
 
@@ -44,7 +41,6 @@ export function BugReportPanel() {
   const [steps, setSteps] = useState("");
   const [expected, setExpected] = useState("");
   const [actual, setActual] = useState("");
-  const [files, setFiles] = useState<File[]>([]);
   const [reporterName, setReporterName] = useState("");
   const [reporterGithub, setReporterGithub] = useState("");
   const [reporterContact, setReporterContact] = useState("");
@@ -125,7 +121,6 @@ export function BugReportPanel() {
           reporterGithub: reporterGithub.trim().replace(/^@/, ""),
           reporterContact: reporterContact.trim(),
           consentCredit,
-          files,
         },
         diag,
       );
@@ -143,7 +138,6 @@ export function BugReportPanel() {
     setSteps("");
     setExpected("");
     setActual("");
-    setFiles([]);
     setError(null);
     setSubmittedId(null);
   };
@@ -265,22 +259,6 @@ export function BugReportPanel() {
       </Section>
 
       <Section
-        title={t("Attachments")}
-        subtitle={t(
-          "Add screenshots, a short recording, or a player log to help explain the problem.",
-        )}
-      >
-        <FileDrop files={files} onChange={setFiles} />
-      </Section>
-
-      <Section
-        title={t("Player log")}
-        subtitle={t("If a stream or the video player misbehaves, the log usually names the cause.")}
-      >
-        <ExportLogButton />
-      </Section>
-
-      <Section
         title={t("Contact & credit")}
         subtitle={t(
           "Optional. Leave your contact details if we may follow up, and choose whether you want public credit.",
@@ -344,52 +322,6 @@ export function BugReportPanel() {
         </div>
       )}
     </>
-  );
-}
-
-function ExportLogButton() {
-  const t = useT();
-  const [state, setState] = useState<"idle" | "exporting" | "done" | "error">("idle");
-  const [detail, setDetail] = useState<string | null>(null);
-
-  const run = async () => {
-    setState("exporting");
-    setDetail(null);
-    try {
-      await invoke<string>("mpv_export_log");
-      setState("done");
-      setDetail(t("Saved to Downloads as harbor-mpv-log.txt. Attach it above."));
-    } catch (e) {
-      setState("error");
-      setDetail(e instanceof Error ? e.message : String(e));
-    }
-  };
-
-  const done = state === "done" && detail;
-
-  return (
-    <SettingRow
-      icon={<FileText size={18} strokeWidth={1.9} />}
-      label={t("Export player log")}
-      desc={
-        done
-          ? detail
-          : t(
-              "Writes the last playback session to your Downloads folder so you can attach it above.",
-            )
-      }
-      warn={
-        state === "error" && detail ? t("Export failed: {error}", { error: detail }) : undefined
-      }
-    >
-      <SButton onClick={() => void run()} disabled={state === "exporting"}>
-        {state === "exporting"
-          ? t("Exporting…")
-          : state === "done"
-            ? t("Export again")
-            : t("Export log")}
-      </SButton>
-    </SettingRow>
   );
 }
 

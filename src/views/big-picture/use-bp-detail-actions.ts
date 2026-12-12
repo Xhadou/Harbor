@@ -8,7 +8,6 @@ import {
   ListVideo,
   Plus,
   RotateCw,
-  Star,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -29,7 +28,6 @@ import {
 import { stremioMovieWatched } from "@/lib/stremio-watched";
 import { cloudWatchedIsActiveProfile } from "@/lib/active-profile-id";
 import { ensureNotifyPermission, removeReminder, setReminder, useReminder } from "@/lib/reminders";
-import { useRating } from "@/lib/ratings/store";
 import { pushWatched } from "@/lib/trakt/history";
 import { useTrakt } from "@/lib/trakt/provider";
 import { useBpT } from "./bp-i18n";
@@ -57,7 +55,6 @@ export function useBpDetailActions(params: {
   onSources: () => void;
   onDownload: () => void;
   onTrailer: () => void;
-  onRate: () => void;
   onLists: () => void;
   trackers: BpTracker[];
   onTracker: (key: string) => void;
@@ -67,7 +64,6 @@ export function useBpDetailActions(params: {
   const { settings } = useSettings();
   const saved = useInWatchlist(meta.id, [imdbId]);
   const reminder = useReminder(isSeries ? meta.id : undefined);
-  const rating = useRating(meta.id);
   const isMovie = meta.type === "movie";
   const trakt = useTrakt();
   useDownloads();
@@ -160,16 +156,6 @@ export function useBpDetailActions(params: {
       },
     });
   }
-
-  out.push({
-    key: "rate",
-    label: rating?.score ? t("Your rating {n}/10", { n: rating.score }) : t("Rate this"),
-    icon: Star,
-    filled: !!rating?.score,
-    active: !!rating?.score,
-    badge: rating?.score ? String(rating.score) : undefined,
-    onPress: params.onRate,
-  });
 
   out.push({
     key: "lists",

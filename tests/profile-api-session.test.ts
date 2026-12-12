@@ -26,7 +26,7 @@ const hook = registerHooks({
       : next(url, context);
   },
 });
-const { setCommentLike, deleteComment } = await import("../src/views/profile/profile-api.ts");
+const { saveSlogan } = await import("../src/views/profile/profile-api.ts");
 hook.deregister();
 let status: number;
 let body: unknown;
@@ -43,33 +43,7 @@ beforeEach(() => {
   };
 });
 
-test("comment liking accepts only an acknowledged state and targets the exact escaped comment", async () => {
-  assert.deepEqual(await setCommentLike("profile/a", "comment/b", true), body);
-  assert.match(requests[0].url, /\/u\/profile%2Fa\/comments\/comment%2Fb\/like$/);
-  assert.equal(requests[0].method, "POST");
-  for (const invalid of [
-    { liked: false, likeCount: 1 },
-    { liked: true, likeCount: -1 },
-    { liked: true },
-    null,
-  ]) {
-    body = invalid;
-    await assert.rejects(setCommentLike("a", "b", true), /confirmed/);
-  }
-  body = { liked: false, likeCount: 0 };
-  assert.deepEqual(await setCommentLike("a", "b", false), body);
-  assert.equal(requests.at(-1)?.method, "DELETE");
-});
-
-test("failed comment deletion and liking propagate server rejection rather than acknowledge success", async () => {
-  status = 403;
-  await assert.rejects(deleteComment("owner", "comment/id"));
-  assert.match(requests[0].url, /\/u\/owner\/comments\/comment%2Fid$/);
-  assert.equal(requests[0].method, "DELETE");
-  await assert.rejects(setCommentLike("owner", "comment/id", true));
-});
-
-test("comment deletion refreshes a rejected session once and retries the same target with the new credentials", async () => {
+test("a profile save refreshes a rejected session once and retries the same target with the new credentials", async () => {
   let refreshes = 0;
   const seen = [];
   globalThis.commentRefresh = async () => {
@@ -79,13 +53,13 @@ test("comment deletion refreshes a rejected session once and retries the same ta
   };
   globalThis.commentFetch = async (url, init) => {
     seen.push({ url, method: init.method, auth: init.headers.authorization });
-    return new Response(null, { status: seen.length === 1 ? 401 : 204 });
+    return new Response(seen.length === 1 ? null : "{}", { status: seen.length === 1 ? 401 : 200 });
   };
-  await deleteComment("owner", "comment/id");
+  await saveSlogan("hello");
   assert.equal(refreshes, 1);
   assert.deepEqual(
     seen.map((entry) => entry.method),
-    ["DELETE", "DELETE"],
+    ["PATCH", "PATCH"],
   );
   assert.equal(seen[0].url, seen[1].url);
   assert.deepEqual(
@@ -101,11 +75,11 @@ test("repeated 401 and 403 responses remain actionable failures and cannot loop 
     return true;
   };
   status = 401;
-  await assert.rejects(deleteComment("owner", "comment/id"), /sign in/i);
+  await assert.rejects(saveSlogan("hello"), /sign in/i);
   assert.equal(requests.length, 2);
   assert.equal(refreshes, 1);
   status = 403;
-  await assert.rejects(deleteComment("owner", "comment/id"), /permission/i);
+  await assert.rejects(saveSlogan("hello"), /permission/i);
   assert.equal(refreshes, 1);
 });
 
@@ -122,7 +96,7 @@ test("changing account before or during 401 refresh never sends a retry as the n
       globalThis.commentAuth.author = "different";
       return true;
     };
-    await assert.rejects(deleteComment("owner", "comment/id"), /profile changed/i);
+    await assert.rejects(saveSlogan("hello"), /profile changed/i);
     assert.equal(calls, 1);
   }
 });
