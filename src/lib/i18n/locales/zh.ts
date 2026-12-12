@@ -23,6 +23,7 @@ import sweepC from "./zh/sweep-c";
 import sweepD from "./zh/sweep-d";
 import sweepE from "./zh/sweep-e";
 import sweepF from "./zh/sweep-f";
+import newStrings from "./zh/new-strings";
 import residual from "./zh/residual";
 import core from "./zh/core";
 import playback from "./zh/playback";
@@ -63,6 +64,7 @@ const zh: Record<string, string> = {
   ...sweepD,
   ...sweepE,
   ...sweepF,
+  ...newStrings,
   ...residual,
   ...core,
   ...playback,
