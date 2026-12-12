@@ -6,7 +6,9 @@ const DIAGNOSTICS_LIMIT = 24 * 1024;
 async function limited(env: Env, request: Request, kind: string, max: number): Promise<void> {
   const key = `${kind}:${request.headers.get("CF-Connecting-IP") ?? "unknown"}`;
   const now = Date.now();
-  const row = await env.DB.prepare("SELECT n, until FROM attempts WHERE key = ?").bind(key).first<{ n: number; until: number }>();
+  const row = await env.DB.prepare("SELECT n, until FROM attempts WHERE key = ?")
+    .bind(key)
+    .first<{ n: number; until: number }>();
   if (row && row.until > now && row.n >= max) throw rateLimited(row.until);
   await env.DB.prepare(
     `INSERT INTO attempts (key, n, until) VALUES (?, 1, ?)
@@ -54,7 +56,8 @@ export async function feedback(request: Request, env: Env): Promise<Response> {
   await limited(env, request, "feedback", 20);
   const body = await readJson(request, 2048);
   const rating = Number(body.rating);
-  if (!Number.isFinite(rating) || rating < 0 || rating > 10) throw new HttpError(422, "validation", "invalid");
+  if (!Number.isFinite(rating) || rating < 0 || rating > 10)
+    throw new HttpError(422, "validation", "invalid");
   await keep(env, "feedback", {
     version: String(body.version ?? "").slice(0, 40),
     build: String(body.build ?? "").slice(0, 80),
