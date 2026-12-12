@@ -20,6 +20,7 @@ function loadBackup(overrides: Record<string, unknown>): BackupModule {
     "@/lib/active-profile-id": { activeProfileId: () => "local" },
     "@/lib/secret-store": empty,
     "@/lib/storage-recovery": empty,
+    "@/lib/removed-feature-keys": { isRemovedFeatureKey: () => false },
     "@/lib/local-library": empty,
     "@/lib/backup-seal": seal,
     ...overrides,

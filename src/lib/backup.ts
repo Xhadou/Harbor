@@ -9,6 +9,7 @@ import {
   setSecret,
 } from "@/lib/secret-store";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
+import { isRemovedFeatureKey } from "@/lib/removed-feature-keys";
 import { localLibraryReady, readLocalLibrary, restoreLocalLibrary } from "@/lib/local-library";
 import {
   isSealedEntries,
@@ -295,6 +296,7 @@ function isPortable(key: string): boolean {
   if (key.startsWith("harbor.update.")) return false;
   if (key === "harbor.auth" || key.startsWith("harbor.auth.")) return false;
   if (key === "harbor.together.clientId") return false;
+  if (isRemovedFeatureKey(key)) return false;
   return true;
 }
 
