@@ -227,6 +227,8 @@ export function markMovieWatchedStremio(
   return putWithState(authKey, meta, canonicalId, (_base, prev) => ({
     flaggedWatched: watched ? 1 : 0,
     timesWatched: watched ? Math.max(1, prev.timesWatched) : 0,
+    // A mark at 70-90% would otherwise leave progress that keeps the film in Continue Watching.
+    ...(watched ? { timeOffset: 0 } : {}),
   }));
 }
 
