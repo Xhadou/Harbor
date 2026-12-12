@@ -257,38 +257,6 @@ export async function startDeepLinkBridge(): Promise<() => void> {
         }
       }),
     );
-    let lastCap = "";
-    let lastCapAt = 0;
-    const forwardLinuxBrowserInstall = async (e: { payload: string }) => {
-      const u = e.payload;
-      if (typeof u !== "string" || !u) return;
-      if (receiveMalCallback(u)) return;
-      if (routeTogetherInvite(u)) return;
-      const open = parseStremioOpen(u) || parseHarborOpen(u);
-      if (open) {
-        emitDeepLinkOpen(open);
-        return;
-      }
-      const list = parseHarborList(u);
-      if (list) {
-        emitDeepLinkOpenList(list);
-        return;
-      }
-      if (isProfileEditUrl(u)) {
-        emitOpenProfileEdit();
-        return;
-      }
-      const now = Date.now();
-      if (u === lastCap && now - lastCapAt < 2500) return;
-      lastCap = u;
-      lastCapAt = now;
-      emitDeepLinkInstall(u);
-      const { invoke } = await import("@tauri-apps/api/core");
-      invoke("browser_close").catch(() => {});
-    };
-    const unlistenBrowserCap = makeSafeTauriUnlisten(
-      await listen<string>("harbor://browser-stremio-capture", forwardLinuxBrowserInstall),
-    );
     const unlistenOpenFile = makeSafeTauriUnlisten(
       await listen<string>("harbor:open-file", (e) => {
         if (typeof e.payload === "string" && e.payload) emitOpenLocalFile(e.payload);
@@ -329,7 +297,6 @@ export async function startDeepLinkBridge(): Promise<() => void> {
         unlistenNotificationClick();
       } catch {}
       try {
-        unlistenBrowserCap();
       } catch {}
       try {
         unlistenOpenFile();
