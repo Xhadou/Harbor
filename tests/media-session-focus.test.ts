@@ -348,30 +348,3 @@ test("terminal video snapshots clear the session and late clock ticks cannot reo
     }
   }
 });
-
-test("Windows SMTC activation is not repeated for timeline-only updates", () => {
-  const rust = readFileSync(new URL("../src-tauri/src/media_controls.rs", import.meta.url), "utf8");
-  const begin = rust.indexOf("    pub fn update(", rust.indexOf("mod win {"));
-  const end = rust.indexOf("    pub fn seeked(", begin);
-  assert.ok(begin > 0 && end > begin, "Windows SMTC update function must exist");
-  const update = rust.slice(begin, end);
-
-  assert.match(
-    update,
-    /if guard\.is_none\(\)\s*\{\s*smtc\.SetIsEnabled\(true\)\?/,
-    "only newly published or explicitly cleared sessions should be enabled",
-  );
-  assert.equal((update.match(/SetIsEnabled\(true\)/g) ?? []).length, 1);
-  assert.match(update, /if status_changed\s*\{\s*smtc\.SetPlaybackStatus\(/);
-  assert.match(update, /if metadata_changed\s*\{\s*let du = smtc\.DisplayUpdater\(\)/);
-  assert.match(
-    update,
-    /if timeline_changed\s*\{\s*update_timeline\(/,
-    "existing sessions must still receive timeline updates",
-  );
-  assert.match(
-    rust,
-    /pub fn clear\(\)[\s\S]*?smtc\.SetIsEnabled\(false\)/,
-    "explicit clear should release the SMTC session",
-  );
-});

@@ -46,7 +46,6 @@ import {
   routeKeyPatch,
 } from "./profile-sync/profile-keys";
 import { SECRETS_READY, subscribeSecretChanges } from "./secret-store";
-import { startTrayMenuBridge, type TrayMenuBridge } from "./tray-menu-bridge";
 
 export type {
   ContentCategory,
@@ -136,9 +135,6 @@ export function SettingsProvider({
   const [torrentEnginePolicyError, setTorrentEnginePolicyError] = useState(false);
   const settingsRef = useRef(settings);
   const svpAppliedTargetRef = useRef<string | null>(null);
-  const trayBridgeRef = useRef<TrayMenuBridge | null>(null);
-  const [trayPrefsReady, setTrayPrefsReady] = useState(false);
-  const [trayListenersReady, setTrayListenersReady] = useState(false);
   useEffect(() => {
     settingsRef.current = settings;
   }, [settings]);
@@ -395,12 +391,7 @@ export function SettingsProvider({
     void import("@/lib/privacy/blocklist").then(({ setTrackerBlocking }) => {
       setTrackerBlocking(settings.blockTrackers);
     });
-    if (settingsReady && "__TAURI_INTERNALS__" in window) {
-      void import("@tauri-apps/api/core")
-        .then(({ invoke }) => invoke("privacy_set_enabled", { enabled: settings.blockTrackers }))
-        .catch((error) => console.warn("Stream blocker preference could not be applied", error));
-    }
-  }, [settings.blockTrackers, settingsReady]);
+  }, [settings.blockTrackers]);
 
   useEffect(() => {
     void import("@/lib/snapshots").then(({ setSnapshotRetentionDays }) => {
@@ -459,11 +450,7 @@ export function SettingsProvider({
           pauseMinimized: settings.pauseMinimized,
           pauseUnfocused: settings.pauseUnfocused,
         },
-      })
-        .then(() => {
-          if (!cancelled) setTrayPrefsReady(true);
-        })
-        .catch((e) => console.warn("[harbor] tray_set_prefs failed", e));
+      }).catch((e) => console.warn("[harbor] tray_set_prefs failed", e));
     });
     return () => {
       cancelled = true;
@@ -503,31 +490,13 @@ export function SettingsProvider({
           pauseUnfocused: p.pauseUnfocused ?? s.pauseUnfocused,
         }));
       }).then(track);
-      void prefs
-        .then(() => {
-          if (!cancelled) setTrayListenersReady(true);
-        })
-        .catch((error) => console.warn("[harbor] tray listeners failed", error));
+      void prefs.catch((error) => console.warn("[harbor] tray listeners failed", error));
     });
     return () => {
       cancelled = true;
       unlisteners.forEach((u) => u());
     };
   }, []);
-
-  useEffect(() => {
-    if (!settingsReady || !trayPrefsReady || !trayListenersReady) return;
-    const bridge = startTrayMenuBridge();
-    trayBridgeRef.current = bridge;
-    return () => {
-      bridge?.dispose();
-      trayBridgeRef.current = null;
-    };
-  }, [settingsReady, trayPrefsReady, trayListenersReady]);
-
-  useEffect(() => {
-    trayBridgeRef.current?.refresh();
-  }, [settings.customCss, settings.uiLanguage, settings.region]);
 
   const update = useCallback((patch: Partial<Settings>) => {
     // A profile other than the primary keeps its own keys apart from the (often shared) settings.

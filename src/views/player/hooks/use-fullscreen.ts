@@ -52,9 +52,6 @@ export function useFullscreen() {
       window.dispatchEvent(new Event("harbor:mpv-refresh-geom"));
       try {
         const { invoke } = await import("@tauri-apps/api/core");
-        if (document.documentElement.dataset.mpvEmbed === "1") {
-          await invoke("webview_reapply_transparency").catch(() => {});
-        }
         await invoke("mpv_force_below").catch(() => {});
         await invoke("hdr_overlay_sync").catch(() => {});
       } catch {

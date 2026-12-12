@@ -23,9 +23,6 @@ export type ParsedRelease = {
   publishedAt: string | null;
   date: string | null;
   summary: string | null;
-  win: string | null;
-  winSig: string | null;
-  winSize: number | null;
   mac: string | null;
 };
 
@@ -161,12 +158,6 @@ export function parseGithubRelease(raw: GithubRelease): ParsedRelease | null {
   const note = parseReleaseBody(raw.body, raw.name);
   const publishedAt = raw.published_at ?? null;
   const assets = usableAssets(raw.assets);
-  const win = pickInstaller(
-    assets,
-    (name) => /\.exe$/i.test(name) && !/uninstall/i.test(name),
-    (name) => /shipyard/i.test(name),
-  );
-  const winSig = win ? (assets.find((asset) => asset.name === `${win.name}.sig`) ?? null) : null;
   const mac = pickInstaller(
     assets,
     (name) => /\.dmg$/i.test(name),
@@ -179,9 +170,6 @@ export function parseGithubRelease(raw: GithubRelease): ParsedRelease | null {
     publishedAt,
     date: publishedAt && /^\d{4}-\d{2}-\d{2}/.test(publishedAt) ? publishedAt.slice(0, 10) : null,
     summary: note.intro ?? null,
-    win: win?.browser_download_url ?? null,
-    winSig: winSig?.browser_download_url ?? null,
-    winSize: typeof win?.size === "number" && win.size > 0 ? win.size : null,
     mac: mac?.browser_download_url ?? null,
   };
 }

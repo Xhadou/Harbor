@@ -5,7 +5,6 @@ import {
   subscribeNativeMemory,
   type RamTier,
 } from "./native-memory";
-import { pulseWebviewMemoryLow } from "./webview-memory";
 
 type Evictor = (aggressive: boolean) => void;
 
@@ -88,7 +87,6 @@ function setPressure(high: boolean): void {
   }
   if (high) {
     runMaintenance(true);
-    pulseWebviewMemoryLow();
   }
 }
 

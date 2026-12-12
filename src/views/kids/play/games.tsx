@@ -270,16 +270,6 @@ function GamePlayer({ game, onBack }: { game: Game; onBack: () => void }) {
     return () => document.removeEventListener("fullscreenchange", onFs);
   }, []);
 
-  useEffect(() => {
-    let restore = () => {};
-    void import("@tauri-apps/api/core").then(({ invoke, isTauri }) => {
-      if (!isTauri()) return;
-      void invoke("harbor_set_context_menu", { enabled: false }).catch(() => {});
-      restore = () => void invoke("harbor_set_context_menu", { enabled: true }).catch(() => {});
-    });
-    return () => restore();
-  }, []);
-
   const focusGame = () => {
     window.setTimeout(() => frameRef.current?.focus(), 60);
   };
