@@ -14,6 +14,7 @@ import {
 } from "@/lib/movie-watched";
 import { detectAnimeForCw, isDetectedAnime } from "@/lib/anime-detect";
 import { cloudWatchedIsActiveProfile } from "@/lib/active-profile-id";
+import { setWatchedFlag } from "@/lib/watched-flag";
 
 const reconciled = new Set<string>();
 const lastPullMtime = new Map<string, number>();
@@ -70,6 +71,8 @@ export function reconcileRemoteWatched(items: LibraryItem[]): void {
         const markedAt = movieWatchedMarkTime(i._id);
         if (markedAt !== undefined && remoteMtimeMs(i) > markedAt + UNWATCH_GRACE_MS) {
           setMovieWatchedLocal(i._id, false);
+          // Cards OR the movie set with this flag, so it has to go too.
+          setWatchedFlag(i._id, false);
         }
       }
       continue;
