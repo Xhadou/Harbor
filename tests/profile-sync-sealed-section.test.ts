@@ -279,7 +279,8 @@ test("a scheduled reseal waits for the browser to be idle, for at most five seco
 test("without idle callbacks a scheduled reseal still runs", async () => {
   const a = device({ hasKey: true, store: { film: 40 } });
   a.section.schedule("kid", 0);
-  await pause();
+  // Sealing is real crypto work, so wait for the result instead of a fixed pause.
+  for (let i = 0; i < 100 && a.state.dirty.length === 0; i++) await pause(20);
   assert.deepEqual(a.state.dirty, ["watching:kid"]);
 });
 
