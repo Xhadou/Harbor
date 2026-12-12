@@ -352,9 +352,12 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
             if ((dismissed[key] ?: dismissed[id] ?: -1L) >= t) return@mapNotNull null
             val pos = num(v["positionMs"]) ?: 0L
             val dur = num(v["durationMs"]) ?: 0L
-            if (pos <= 0 || positionFinished(pos, dur)) return@mapNotNull null
+            if (pos <= 0) return@mapNotNull null
             val type = v["type"]?.jsonPrimitive?.contentOrNull ?: "movie"
-            if (type == "movie" && movieDoneWith(pos, dur, (filmMarks[id] ?: filmMarks[key] ?: -1L) >= t)) return@mapNotNull null
+            // Films follow the film rule (done at 90%, or marked watched); an episode keeps its card until 92%.
+            if (type == "movie") {
+                if (movieDoneWith(pos, dur, (filmMarks[id] ?: filmMarks[key] ?: -1L) >= t)) return@mapNotNull null
+            } else if (dur > 0 && pos.toDouble() / dur >= 0.92) return@mapNotNull null
             t to LibItem(
                 _id = id,
                 name = v["name"]?.jsonPrimitive?.contentOrNull.orEmpty(),
