@@ -42,7 +42,7 @@ export function useNotificationCenter() {
     acRef.current = ac;
     setLoading(true);
     try {
-      const state = await fetchNotificationState(ac.signal);
+      const state = await fetchNotificationState(ac.signal, Date.now(), windowIsActive(document));
       if (ac.signal.aborted) return;
       setItems(state.items);
       setUnread(state.unread);
