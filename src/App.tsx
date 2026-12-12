@@ -1279,12 +1279,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
   }, [setView, goBack, setSearchOpen, kid, settings.bigPictureButton]);
 
   useEffect(() => {
-    if (topKind !== "live") {
-      void import("@/lib/multiview/bridge").then(({ mvStopAll }) => mvStopAll().catch(() => {}));
-    }
-  }, [topKind]);
-
-  useEffect(() => {
     void import("@/lib/addon-store").then(({ seedDefaultAddonsIfFirstRun }) =>
       seedDefaultAddonsIfFirstRun(),
     );
