@@ -1438,7 +1438,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
         val resumeKey = if (season != null && episode != null) "${p.id}|s${season}e$episode" else p.id
         val resume = kotlinx.serialization.json.buildJsonObject { put("ms", offsetMs); put("t", now) }
-        val finishedMovie = !series && offsetMs.toDouble() / durationMs >= 0.92
+        val finishedMovie = !series && positionFinished(offsetMs, durationMs)
         // Shown here at once; the vault write follows and can take a moment.
         if (active == profile) {
             val item = LibItem(_id = p.id, name = p.name, type = if (series) "series" else "movie", poster = p.poster, _mtime = isoOf(now),
