@@ -102,7 +102,7 @@ def rust_packages(kinds: tuple[str | None, ...] = (None,)) -> list[tuple[str, st
         run(
             "cargo", "metadata", "--format-version", "1", "--offline", "--locked",
             "--manifest-path", "src-tauri/Cargo.toml", "--filter-platform", host_target(),
-            "--no-default-features", "--features", "plugins",
+            "--no-default-features", "--features", "plugins,silero-vad",
         )
     )  # fmt: skip
     nodes = {n["id"]: n for n in meta["resolve"]["nodes"]}

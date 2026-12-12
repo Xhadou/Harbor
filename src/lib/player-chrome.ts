@@ -45,8 +45,7 @@ export type PlayerControlId =
   | "pip"
   | "cast"
   | "more-menu"
-  | "fullscreen"
-  | "window-controls";
+  | "fullscreen";
 
 export type PanelId = "avatars" | "chat" | "episodes";
 export type PanelCorner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
@@ -179,7 +178,6 @@ export const DEFAULT_DEFAULT_CONFIG: PlayerChromeConfig = {
     { id: "back", slot: "top-left", order: 0 },
     { id: "title-info", slot: "top-left", order: 10 },
     { id: "local-time", slot: "top-right", order: 90 },
-    { id: "window-controls", slot: "top-right", order: 100 },
     { id: "time-start", slot: "seek-leading", order: 0 },
     { id: "time-end", slot: "seek-trailing", order: 0 },
     { id: "volume", slot: "bottom-left", order: 0 },
@@ -272,7 +270,6 @@ export const DEFAULT_STREMIO_CONFIG: PlayerChromeConfig = {
     { id: "title-info", slot: "top-left", order: 10 },
     { id: "fullscreen", slot: "top-right", order: 0 },
     { id: "local-time", slot: "top-right", order: 90 },
-    { id: "window-controls", slot: "top-right", order: 100 },
     { id: "play-pause", slot: "bottom-left", order: 0 },
     { id: "volume", slot: "bottom-left", order: 10 },
     { id: "time-start", slot: "bottom-left", order: 20 },
@@ -353,11 +350,6 @@ export const CONTROL_META: Record<
   cast: { label: "Cast", group: "actions", defaultSlot: "bottom-right" },
   "more-menu": { label: "More", group: "menus", defaultSlot: "bottom-right" },
   fullscreen: { label: "Fullscreen", group: "transport", defaultSlot: "bottom-right" },
-  "window-controls": {
-    label: "Window buttons (minimize, maximize, close)",
-    group: "actions",
-    defaultSlot: "top-right",
-  },
 };
 
 export type ThemeId = "default" | "stremio";

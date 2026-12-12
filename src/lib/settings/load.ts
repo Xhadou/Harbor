@@ -180,6 +180,8 @@ function parseStoredSettingsRaw(raw: string | null): {
       scrapersAcknowledged?: boolean;
       /** Removed: the Harbor-drawn hybrid title bar. */
       hybridTitleBar?: unknown;
+      /** Removed: the choice between the system title bar and Harbor's own. */
+      useNativeTitleBar?: unknown;
       _scrapersV2?: boolean;
       _animeRowsV1?: boolean;
       _tennisWtaV1?: boolean;
@@ -324,6 +326,7 @@ function parseStoredSettingsRaw(raw: string | null): {
     delete parsed.scrapersAcknowledged;
     delete parsed._scrapersV2;
     delete parsed.hybridTitleBar;
+    delete parsed.useNativeTitleBar;
     for (const key of REMOVED_SONG_ID_KEYS) delete (parsed as Record<string, unknown>)[key];
     if (!parsed._liquidGlassOptIn) {
       parsed.liquidGlass = false;

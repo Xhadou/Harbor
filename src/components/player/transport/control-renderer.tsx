@@ -77,7 +77,6 @@ import { CastButton } from "./cast-button";
 import { SeekStepBtn } from "./seek-step-btn";
 import { EpisodeNavBtn } from "./episode-nav-btn";
 import { TimeStart, TimeEnd } from "./time-display";
-import { WindowControlButtons } from "./window-control-buttons";
 import { TitleWordmark } from "./title-wordmark";
 
 export type ControlContext = {
@@ -695,7 +694,5 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
         </BigButton>
       );
     }
-    case "window-controls":
-      return <WindowControlButtons t={t} />;
   }
 }

@@ -14,7 +14,6 @@ import { useEffect, useState } from "react";
 import { useMultiviewStore, type Layout } from "@/lib/multiview/store";
 import type { EpgIndex, IptvChannel, IptvPlaylist, IptvPlaylistSource } from "@/lib/iptv/types";
 import { useT } from "@/lib/i18n";
-import { WindowControls } from "@/chrome/window-controls";
 import { exitWindowFullscreen, toggleWindowFullscreen } from "@/lib/fullscreen-state";
 import { useWindowFullscreen } from "@/lib/use-window-fullscreen";
 import { Grid } from "./multiview/grid";
@@ -184,7 +183,6 @@ export function MultiviewView({
           >
             {collapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
           </button>
-          {hideControls && <WindowControls />}
         </div>
       </div>
 

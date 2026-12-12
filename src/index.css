@@ -519,13 +519,8 @@ body {
   background-color: #d1eaed;
   opacity: 1;
 }
-[data-kids="on"] .harbor-win-control,
 [data-kids="on"] .harbor-together-btn:not(.harbor-wt-tab) {
   background-color: #d1eaed;
-}
-[data-kids="on"] .harbor-win-close:hover {
-  background-color: #e5484d;
-  color: #ffffff;
 }
 
 main[data-kids="on"]::-webkit-scrollbar {
@@ -3062,21 +3057,15 @@ html[data-os="macos"] :is(.harbor-scroll, .guide-scroll) {
   background-image: linear-gradient(var(--color-elevated), var(--color-elevated));
 }
 
-[data-cleannav="on"] .harbor-win-control,
 [data-cleannav="on"] .harbor-together-btn,
 [data-cleannav="on"] .harbor-navbtn {
   background-color: transparent;
   box-shadow: none;
 }
-[data-cleannav="on"] .harbor-win-control:hover,
 [data-cleannav="on"] .harbor-together-btn:hover,
 [data-cleannav="on"] .harbor-navbtn:hover {
   background-color: color-mix(in oklch, var(--color-elevated) 60%, transparent);
 }
-[data-cleannav="on"] .harbor-win-close:hover {
-  background-color: #e5484d;
-}
-[data-cleannav="on"] .harbor-win-control > svg,
 [data-cleannav="on"] .harbor-together-btn > svg,
 [data-cleannav="on"] .harbor-navbtn > svg {
   width: 18px;

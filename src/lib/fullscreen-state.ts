@@ -15,6 +15,7 @@ let suppressNextExit = false;
 let marathonReenter = false;
 let borderlessActive = false;
 let borderlessSaved: BorderlessSaved | null = null;
+let decoratedBeforeBorderless = false;
 const subs = new Set<() => void>();
 
 export function suppressFullscreenExitOnce(): void {
@@ -120,6 +121,7 @@ async function enterBorderless(): Promise<boolean> {
           ? { maximized: false, x: pos.x, y: pos.y, w: size.width, h: size.height }
           : borderlessSaved;
     }
+    decoratedBeforeBorderless = await win.isDecorated().catch(() => false);
     await win.setDecorations(false).catch(() => {});
     await win
       .setPosition(new PhysicalPosition(monitor.position.x, monitor.position.y))
@@ -171,7 +173,7 @@ async function exitBorderless(): Promise<boolean> {
     const { currentMonitor, getCurrentWindow, PhysicalPosition, PhysicalSize } =
       await import("@tauri-apps/api/window");
     const win = getCurrentWindow();
-    await win.setDecorations(loadStoredSettings().useNativeTitleBar === true).catch(() => {});
+    await win.setDecorations(decoratedBeforeBorderless).catch(() => {});
     if (!saved) return true;
     if (saved.maximized) {
       return setMaximized(true);
