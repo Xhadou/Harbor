@@ -6,6 +6,7 @@ import {
   fromB64url,
   json,
   randomToken,
+  rateLimited,
   readJson,
   sameText,
   sha256,
@@ -73,7 +74,7 @@ async function checkRate(env: Env, key: string, max: number): Promise<void> {
   const row = await env.DB.prepare("SELECT n, until FROM attempts WHERE key = ?")
     .bind(key)
     .first<{ n: number; until: number }>();
-  if (row && row.until > Date.now() && row.n >= max) throw new HttpError(429, "rate_limited");
+  if (row && row.until > Date.now() && row.n >= max) throw rateLimited(row.until);
 }
 
 async function noteFailure(env: Env, key: string, windowMs: number): Promise<void> {

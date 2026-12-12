@@ -1,11 +1,17 @@
 // Run against `npx wrangler dev --port 8788 --var TOKEN_KEY:local-test-key` after
 // `npx wrangler d1 execute harbor-service --local --file schema.sql` (see README.md).
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 const B = process.env.BASE ?? "http://127.0.0.1:8788";
 let failed = 0;
 const ok = (name, cond, got) => {
   if (!cond) failed += 1;
   console.log(cond ? "PASS" : "FAIL", name, cond ? "" : JSON.stringify(got));
 };
+// Set when the server runs with `--var COUNT_QUERIES:1`: how many D1 queries the last answer cost.
+let queries = null;
 const call = async (path, body, token, method) => {
   const r = await fetch(B + path, {
     method: method ?? (body ? "POST" : "GET"),
@@ -15,7 +21,35 @@ const call = async (path, body, token, method) => {
     },
     body: body && JSON.stringify(body),
   });
+  queries = r.headers.has("x-harbor-queries") ? Number(r.headers.get("x-harbor-queries")) : null;
   return [r.status, await r.json().catch(() => null)];
+};
+// LOCAL_DB_DIR is the `--persist-to` directory of the local server under test. It lets the suite
+// write rows the API cannot (many friends at once, a stale `seen`); never set it for a deployment.
+const DB_DIR = process.env.LOCAL_DB_DIR;
+const sql = (text) => {
+  const file = join(mkdtempSync(join(tmpdir(), "harbor-seed-")), "seed.sql");
+  writeFileSync(file, text);
+  try {
+    execFileSync(
+      "npx",
+      [
+        "wrangler",
+        "d1",
+        "execute",
+        "harbor-service",
+        "--local",
+        "--persist-to",
+        DB_DIR,
+        "--file",
+        file,
+      ],
+      { cwd: new URL("..", import.meta.url).pathname, stdio: "pipe" },
+    );
+  } catch (e) {
+    console.error(String(e.stdout), String(e.stderr));
+    throw e;
+  }
 };
 const name = `tester${Date.now() % 1e6}`;
 // Optional: BASE_NO_KEY is a second local server on the same database started without
@@ -38,6 +72,18 @@ if (process.env.BASE_NO_KEY) {
     password: "longenough1",
   });
   ok("and leaves no half-made account behind", rs === 201, rd);
+}
+{
+  const r = await fetch(`${B}/themes/api/social/me/profile`, {
+    method: "OPTIONS",
+    headers: { Origin: "https://example.test", "Access-Control-Request-Method": "PATCH" },
+  });
+  const methods = (r.headers.get("access-control-allow-methods") ?? "").split(/\s*,\s*/);
+  ok(
+    "the preflight allows PATCH, PUT and DELETE",
+    r.status === 204 && ["GET", "POST", "PATCH", "PUT", "DELETE"].every((m) => methods.includes(m)),
+    [r.status, methods],
+  );
 }
 let [s, d] = await call("/themes/api/identity/api/register", {
   username: "ab",
@@ -578,9 +624,159 @@ ok(
 );
 [s, d] = await call(`${A}/profile/avatar/remove`, {}, recovered.token);
 ok("avatar removed", s === 200 && !d.avatarUrl, d);
+// Every 429 says when to try again.
+{
+  let last;
+  for (let i = 0; i < 40 && last?.status !== 429; i += 1) {
+    const form = new FormData();
+    form.set("avatar", new Blob([png]), "a.png");
+    last = await fetch(`${B}${A}/profile/avatar`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${recovered.token}` },
+      body: form,
+    });
+    await last.arrayBuffer();
+  }
+  const wait = Number(last.headers.get("retry-after"));
+  ok(
+    "a social limit answers 429 with Retry-After",
+    last.status === 429 && Number.isInteger(wait) && wait > 0 && wait <= 86400,
+    [last.status, last.headers.get("retry-after")],
+  );
+}
 [s, d] = await call(`${A}/friends/remove`, { handle: friendName }, recovered.token);
 [s, d] = await call(`${A}/friends`, null, buddy.token);
 ok("unfriend", d.friends.length === 0, d);
+
+// ---- the combined poll
+[s, d] = await call(`${A}/me/poll`);
+ok("the poll needs sign-in", s === 401, d);
+{
+  const [, notes] = await call(`${A}/me/notifications`, null, recovered.token);
+  const [, pend] = await call(`${A}/friends/pending`, null, recovered.token);
+  [s, d] = await call(`${A}/me/poll`, null, recovered.token);
+  ok(
+    "the poll carries what both old routes answer",
+    s === 200 &&
+      JSON.stringify(d.notifications) === JSON.stringify(notes.notifications) &&
+      d.unread === notes.unread &&
+      JSON.stringify(d.pending) === JSON.stringify(pend.pending),
+    d,
+  );
+}
+[s, d] = await call(
+  `${A}/me/profile`,
+  { private: false, shareActivity: true },
+  recovered.token,
+  "PATCH",
+);
+
+// ---- many friends and requests: one answer must not cost a query per person (a request may
+// make 50), and must not carry anyone's picture. Needs LOCAL_DB_DIR to write the rows.
+if (!DB_DIR) {
+  console.log(
+    "SKIP many friends and the poll touching seen (set LOCAL_DB_DIR to the --persist-to directory)",
+  );
+} else {
+  const me = first.user.id;
+  const run = Date.now() % 1e6;
+  // A statement may not be longer than 100 KB, so the picture is built by SQLite: 170,000 characters.
+  const bigPicture = "' || hex(zeroblob(85000)) || '";
+  const rows = [];
+  const person = (id, uname, i, status) => {
+    const avatar = i % 4 === 0 ? `('${bigPicture}')` : "NULL";
+    rows.push(
+      `INSERT INTO users (id, username, username_key, salt, hash, iterations, recovery, created) VALUES ('${id}', '${uname}', '${uname.toLowerCase()}', '', '', 0, '', '2026-01-01T00:00:00.000Z');`,
+      `INSERT INTO profiles (account, alias, slogan, presence, seen, avatar, avatar_at) VALUES ('${id}', 'Seed ${i}', 'hello', 'online', ${i % 2 ? 0 : Date.now()}, ${avatar}, ${i % 4 === 0 ? 5 : 0});`,
+    );
+    if (status === "friends") {
+      const [a, b] = i % 2 ? [me, id] : [id, me];
+      rows.push(
+        `INSERT INTO friends (id, a, b, status, at) VALUES ('e-${id}', '${a}', '${b}', 'friends', ${i});`,
+      );
+    } else {
+      rows.push(
+        `INSERT INTO friends (id, a, b, status, at) VALUES ('e-${id}', '${id}', '${me}', 'pending', ${1_000_000 + i});`,
+      );
+    }
+  };
+  for (let i = 0; i < 40; i += 1) person(`seedf-${run}-${i}`, `Sf${run}x${i}`, i, "friends");
+  for (let i = 0; i < 40; i += 1) person(`seedr-${run}-${i}`, `Sr${run}x${i}`, i, "pending");
+  rows.push(`INSERT INTO moderation (account, hidden, at) VALUES ('seedf-${run}-39', 1, 0);`);
+  rows.push(
+    `INSERT INTO friends (id, a, b, status, at) VALUES ('m-${run}', '${buddy.user.id}', 'seedf-${run}-1', 'friends', 1);`,
+  );
+  sql(rows.join("\n"));
+
+  [s, d] = await call(`${A}/friends`, null, recovered.token);
+  ok(
+    "40 friends are listed (a hidden one left out)",
+    s === 200 && d.friends?.length === 39 && d.friends.every((f) => f.handle && f.alias),
+    [s, d.error, d.friends?.length],
+  );
+  const cards = d.friends ?? [];
+  if (queries === null)
+    console.log("SKIP query budgets (start the server with --var COUNT_QUERIES:1)");
+  else ok("a friends list costs a handful of queries, not some per friend", queries <= 6, queries);
+  ok(
+    "cards carry a picture link only for those with a picture, never the picture",
+    cards.length === 39 &&
+      cards.every((f) => !("avatar" in f)) &&
+      cards.filter((f) => f.avatarUrl).length === 10 &&
+      cards.find((f) => f.handle === `sf${run}x0`)?.avatarUrl.includes(`/avatar/sf${run}x0?v=5`) &&
+      JSON.stringify(cards).length < 39 * 700,
+    [cards.filter((f) => f.avatarUrl).length, JSON.stringify(cards).length],
+  );
+  ok(
+    "presence comes from how recently each was seen",
+    cards.find((f) => f.handle === `sf${run}x2`)?.online === true &&
+      cards.find((f) => f.handle === `sf${run}x3`)?.online === false &&
+      cards.find((f) => f.handle === `sf${run}x3`)?.presence === "offline",
+    cards.slice(0, 4),
+  );
+  [s, d] = await call(`${A}/u/${name}/friends`, null, buddy.token);
+  if (queries !== null)
+    ok("another person's list costs a handful of queries", queries <= 8, queries);
+  ok(
+    "a viewer sees the list with who they share",
+    s === 200 &&
+      d.length === 39 &&
+      d
+        .filter((f) => f.mutual)
+        .map((f) => f.handle)
+        .join() === `sf${run}x1`,
+    [s, d.length, d.error],
+  );
+  [s, d] = await call(`${A}/friends/pending`, null, recovered.token);
+  if (queries !== null) ok("the requests cost a handful of queries", queries <= 4, queries);
+  ok(
+    "40 requests are listed, newest first, within 100",
+    s === 200 &&
+      d.pending.length === 40 &&
+      d.pending[0].from.handle === `sr${run}x39` &&
+      d.pending[0].edgeId === `e-seedr-${run}-39` &&
+      !d.pending[0].from.avatarUrl &&
+      d.pending.find((p) => p.from.handle === `sr${run}x0`)?.from.avatarUrl &&
+      typeof d.pending[0].createdAt === "string",
+    [s, d.error, d.pending?.length],
+  );
+  [s, d] = await call(`${A}/users/search?q=sf${run}x`, null, recovered.token);
+  ok("search returns eight people", s === 200 && d.users?.length === 8, [
+    s,
+    d.error,
+    d.users?.length,
+  ]);
+  if (queries !== null) ok("a search costs a handful of queries", queries <= 8, queries);
+  // Presence on the page depends on `seen`; the poll must keep it fresh while the app is open.
+  sql(`UPDATE profiles SET seen = 1 WHERE account = '${me}';`);
+  [s, d] = await call(`${A}/u/${name}`);
+  ok("a stale account shows offline", d.online === false, d.online);
+  [s, d] = await call(`${A}/me/poll`, null, recovered.token);
+  ok("polling with many requests answers", s === 200 && d.pending.length === 40, [s, d.error]);
+  if (queries !== null) ok("a poll costs a handful of queries", queries <= 6, queries);
+  [s, d] = await call(`${A}/u/${name}`);
+  ok("and the poll marks the account as seen", d.online === true, d.online);
+}
 
 // ---- moderation and reports
 for (const bad of ["fuck_you99", "N1gg3r", "s.h.i.t", "admin", "Harbor_Support", "a55"]) {

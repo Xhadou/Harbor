@@ -1,4 +1,4 @@
-import { type Env, HttpError, json, readJson } from "./util";
+import { type Env, HttpError, json, rateLimited, readJson } from "./util";
 
 const TEXT_LIMIT = 4000;
 const DIAGNOSTICS_LIMIT = 24 * 1024;
@@ -7,7 +7,7 @@ async function limited(env: Env, request: Request, kind: string, max: number): P
   const key = `${kind}:${request.headers.get("CF-Connecting-IP") ?? "unknown"}`;
   const now = Date.now();
   const row = await env.DB.prepare("SELECT n, until FROM attempts WHERE key = ?").bind(key).first<{ n: number; until: number }>();
-  if (row && row.until > now && row.n >= max) throw new HttpError(429, "rate_limited");
+  if (row && row.until > now && row.n >= max) throw rateLimited(row.until);
   await env.DB.prepare(
     `INSERT INTO attempts (key, n, until) VALUES (?, 1, ?)
      ON CONFLICT(key) DO UPDATE SET n = CASE WHEN until > ? THEN n + 1 ELSE 1 END,
