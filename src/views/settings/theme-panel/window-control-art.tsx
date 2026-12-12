@@ -59,16 +59,15 @@ export function TitleBarArt() {
 // Drawings of the window's own buttons for the preview above: nothing here is clickable.
 function WinControls() {
   const t = useT();
-  const win = osClass() === "windows";
   return (
     <div className="flex h-full items-stretch">
-      <WinBtn label={t("chrome.minimize")} win={win} glyph={"\uE921"}>
+      <WinBtn label={t("chrome.minimize")}>
         <path d="M3 6.5h7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
       </WinBtn>
-      <WinBtn label={t("chrome.maximize")} win={win} glyph={"\uE922"}>
+      <WinBtn label={t("chrome.maximize")}>
         <rect x="3" y="3" width="7" height="7" stroke="currentColor" strokeWidth="1.4" rx="1.2" />
       </WinBtn>
-      <WinBtn label={t("common.close")} win={win} glyph={"\uE8BB"}>
+      <WinBtn label={t("common.close")}>
         <path
           d="M3.5 3.5l6 6M9.5 3.5l-6 6"
           stroke="currentColor"
@@ -80,35 +79,15 @@ function WinControls() {
   );
 }
 
-function WinBtn({
-  label,
-  children,
-  win,
-  glyph,
-}: {
-  label: string;
-  children: ReactNode;
-  win: boolean;
-  glyph: string;
-}) {
+function WinBtn({ label, children }: { label: string; children: ReactNode }) {
   return (
     <span
       aria-label={label}
       className="flex h-full w-[46px] items-center justify-center text-ink-muted"
     >
-      {win ? (
-        <span
-          aria-hidden
-          className="leading-none"
-          style={{ fontFamily: '"Segoe Fluent Icons", "Segoe MDL2 Assets"', fontSize: "10px" }}
-        >
-          {glyph}
-        </span>
-      ) : (
-        <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-          {children}
-        </svg>
-      )}
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+        {children}
+      </svg>
     </span>
   );
 }

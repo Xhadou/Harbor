@@ -69,9 +69,9 @@ export function SecondaryPrivilegesCard() {
       {/* 2. Configure Startup Defaults */}
       <ToggleRow
         leading={<Clock size={18} strokeWidth={2} />}
-        label={t("Allow configuring startup defaults & background")}
+        label={t("Allow configuring the profile prompt")}
         sub={t(
-          "Allows secondary profiles to configure the default startup profile ('Start as'), prompt interval, and Who's watching background.",
+          "Allows secondary profiles to change when Harbor asks who is watching and whether the profile sound plays.",
         )}
         value={privs.canManageStartup}
         onChange={(v) => updatePriv("canManageStartup", v)}
