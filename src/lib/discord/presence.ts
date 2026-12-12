@@ -4,9 +4,6 @@ import { mangaDiscordCover, onMangaCoverResolved } from "./manga-cover";
 
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
-/** How long a paused song keeps its presence before it clears. */
-const MUSIC_PAUSED_HIDE_MS = 3500;
-
 type DiscordConfig = {
   enabled: boolean;
   hideTitle: boolean;
@@ -15,21 +12,6 @@ type DiscordConfig = {
   showPoster: boolean;
   showTimestamp: boolean;
   showPartyJoin: boolean;
-  showMusic: boolean;
-  hideMusicWhenPaused: boolean;
-};
-
-export type MusicPresence = {
-  title: string;
-  artist: string;
-  album?: string;
-  artwork?: string;
-  paused: boolean;
-  positionSec: number;
-  durationSec: number;
-  trackUrl?: string;
-  artistUrl?: string;
-  albumUrl?: string;
 };
 
 export type PlaybackPresence = {
@@ -70,11 +52,8 @@ let config: DiscordConfig = {
   showPoster: true,
   showTimestamp: true,
   showPartyJoin: true,
-  showMusic: true,
-  hideMusicWhenPaused: true,
 };
 let playback: PlaybackPresence | null = null;
-let music: MusicPresence | null = null;
 let reading: MangaReadingState = null;
 let browse: BrowsePresence | null = null;
 let party: PartyPresence | null = null;
@@ -82,8 +61,6 @@ let lastEnabledSent: boolean | null = null;
 let lastKey = "";
 let lastStartTs: number | null = null;
 let flushTimer: number | null = null;
-let musicPausedAt: number | null = null;
-let musicHideTimer: number | null = null;
 
 async function call(cmd: string, args?: Record<string, unknown>): Promise<void> {
   if (!IS_TAURI) return;
@@ -131,48 +108,6 @@ function computeBase(): Base {
         paused: playback.paused,
       },
       key: `play:${playback.title}|${state ?? ""}|${playback.paused}|${playback.posterUrl ?? ""}|${live ? "ts" : "nots"}`,
-    };
-  }
-  if (music && config.showMusic && !party && !pausedMusicHidden()) {
-    if (config.hideTitle) {
-      return {
-        payload: {
-          details: "Listening to something",
-          state: music.paused ? "Paused" : undefined,
-          activityType: "listening",
-          paused: music.paused,
-        },
-        key: `music:hide:${music.paused}`,
-      };
-    }
-    const nowSec = Math.floor(Date.now() / 1000);
-    const remaining = music.durationSec - music.positionSec;
-    const live = !music.paused && music.durationSec > 0 && remaining > 0;
-    // Discord renders details, state and the large-image text as three lines, so each line
-    // carries one credit: the song, the artist, then the album. Repeating the album and
-    // artist in two of them reads as a duplicate.
-    const state = music.paused ? `Paused · ${music.artist}` : music.artist;
-    const buttons = music.trackUrl
-      ? [{ label: "Listen in Harbor", url: music.trackUrl }]
-      : undefined;
-    return {
-      payload: {
-        details: music.title,
-        detailsUrl: music.trackUrl,
-        state,
-        stateUrl: music.artistUrl ?? music.trackUrl,
-        posterUrl: config.showPoster ? music.artwork : undefined,
-        // Discord requires asset hover text to contain at least two characters.
-        largeText: music.album && Array.from(music.album).length >= 2 ? music.album : undefined,
-        // Asset URLs have a stricter 256-character limit than activity buttons.
-        largeUrl: [music.albumUrl, music.trackUrl].find((url) => url && url.length <= 256),
-        startTs: live && config.showTimestamp ? nowSec - Math.floor(music.positionSec) : undefined,
-        endTs: live && config.showTimestamp ? nowSec + Math.floor(remaining) : undefined,
-        activityType: "listening",
-        paused: music.paused,
-        buttons,
-      },
-      key: `music:${music.title}|${state}|${music.artwork ?? ""}|${live ? "ts" : "nots"}`,
     };
   }
   if (reading) {
@@ -291,67 +226,13 @@ function schedule(): void {
   }, 800);
 }
 
-/** A discrete change (a new song) must not sit behind the debounce. */
-function flushNow(): void {
-  if (flushTimer != null) {
-    window.clearTimeout(flushTimer);
-    flushTimer = null;
-  }
-  flush();
-}
-
 // An async AniList cover lookup landing after the first send must re-flush so
 // the poster shows without waiting for the next page turn.
 onMangaCoverResolved(schedule);
 
-function clearMusicHideTimer(): void {
-  if (musicHideTimer != null) {
-    window.clearTimeout(musicHideTimer);
-    musicHideTimer = null;
-  }
-}
-
-/**
- * Arms the one-shot hide from the pause itself, so the presence clears on time even when no
- * other state changes while the song sits paused.
- */
-function armMusicHideTimer(): void {
-  if (music?.paused !== true || musicPausedAt == null || !config.hideMusicWhenPaused) {
-    clearMusicHideTimer();
-    return;
-  }
-  if (musicHideTimer != null) return;
-  const wait = Math.max(0, MUSIC_PAUSED_HIDE_MS - (Date.now() - musicPausedAt));
-  musicHideTimer = window.setTimeout(() => {
-    musicHideTimer = null;
-    // Flush at the deadline itself: the debounce would add up to another 800ms, and this
-    // timer is already the precise moment the presence is supposed to go.
-    flush();
-  }, wait + 50);
-}
-
-/** True once a paused song should no longer occupy the presence. */
-function pausedMusicHidden(): boolean {
-  if (!music || !music.paused) return false;
-  if (!config.showWhenPaused) return true;
-  return (
-    config.hideMusicWhenPaused &&
-    musicPausedAt != null &&
-    Date.now() - musicPausedAt >= MUSIC_PAUSED_HIDE_MS
-  );
-}
-
 export function configureDiscord(next: DiscordConfig): void {
   config = next;
   lastKey = "";
-  // Turning the setting on while a song is already paused starts its grace period now;
-  // turning it off releases the pause so the song can show again.
-  if (next.hideMusicWhenPaused) {
-    if (music?.paused === true && musicPausedAt == null) musicPausedAt = Date.now();
-  } else {
-    musicPausedAt = null;
-  }
-  armMusicHideTimer();
   schedule();
 }
 
@@ -376,22 +257,6 @@ export function setPlaybackPresence(p: PlaybackPresence | null): void {
   playback = p;
   schedule();
   emitActivity();
-}
-
-export function setMusicPresence(m: MusicPresence | null): void {
-  const wasPaused = music?.paused === true;
-  const isPaused = m?.paused === true;
-  const changedTrack =
-    m != null && (music == null || music.title !== m.title || music.artist !== m.artist);
-  music = m;
-  // The grace period starts when the song becomes paused (or a different paused song
-  // arrives); a repeated publish of the same paused state must not restart the clock.
-  if (!isPaused) musicPausedAt = null;
-  else if (!wasPaused || changedTrack) musicPausedAt = Date.now();
-  armMusicHideTimer();
-  // A track change is a discrete moment; the debounce would leave Discord a step behind.
-  if (changedTrack) flushNow();
-  else schedule();
 }
 
 export function setReadingPresence(r: MangaReadingState): void {

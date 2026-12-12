@@ -31,7 +31,7 @@ const SETTINGS_ID = "settings";
 const GROUPS: Record<NativeSidebarSectionId, readonly string[]> = {
   browse: ["home", "discover", "movies", "shows", "kids", "anime", "live", "sports", "vod"],
   library: ["library", "collections", "downloads", "calendar"],
-  more: ["catalogs", "music", "manga", "ebook", "addons", "plugins"],
+  more: ["catalogs", "manga", "ebook", "addons", "plugins"],
 };
 const SECTION_ORDER: readonly NativeSidebarSectionId[] = ["browse", "library", "more"];
 

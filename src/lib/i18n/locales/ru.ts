@@ -7,7 +7,6 @@ import floatingPlayer from "./ru/floating-player";
 import mediaStart from "./ru/media-start";
 import spooktober from "./ru/spooktober";
 import listenTogether from "./ru/listen-together";
-import music from "./ru/music";
 import sportsConsent from "./ru/sports-consent";
 import sportsStatistics from "./ru/sports-statistics";
 import sportsApi from "./ru/sports-api";
@@ -84,7 +83,6 @@ const ru: Record<string, string> = {
   ...mediaStart,
   ...spooktober,
   ...videoCast,
-  ...music,
   ...contextActionsFallback,
 
   ...ebookSources,

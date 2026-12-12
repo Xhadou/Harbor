@@ -146,7 +146,7 @@ export function useCastPick(params: {
         }
         if (device.kind !== "dlna") {
           setCastIncompatError(
-            t(device.kind === "airplay" ? "music.cast.airplay" : "video.cast.protocol"),
+            t(device.kind === "airplay" ? "video.cast.airplay" : "video.cast.protocol"),
           );
           return;
         }

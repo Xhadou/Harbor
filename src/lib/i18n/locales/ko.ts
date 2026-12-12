@@ -7,7 +7,6 @@ import floatingPlayer from "./ko/floating-player";
 import mediaStart from "./ko/media-start";
 import spooktober from "./ko/spooktober";
 import listenTogether from "./ko/listen-together";
-import music from "./ko/music";
 import sportsConsent from "./ko/sports-consent";
 import sportsStatistics from "./ko/sports-statistics";
 import sportsApi from "./ko/sports-api";
@@ -57,7 +56,6 @@ const ko: Record<string, string> = {
   ...mediaStart,
   ...spooktober,
   ...videoCast,
-  ...music,
   ...contextActionsFallback,
 
   ...ebookSources,

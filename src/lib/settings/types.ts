@@ -97,15 +97,6 @@ export type CardAwardDisplay = "tabs" | "badge" | "none";
 
 export type StreamPriorityEntry = { key: string; name: string };
 
-export type MusicSpeedPreset = {
-  id: string;
-  name: string;
-  speed: number;
-  pitch: number;
-  reverb: number;
-  keepPitch: boolean;
-};
-
 export type AccountProvider = "stremio" | "nuvio";
 
 export type TvCardOptions = {
@@ -307,8 +298,6 @@ export type Settings = {
   discordShowPoster: boolean;
   discordShowTimestamp: boolean;
   discordShowPartyJoin: boolean;
-  discordMusicPresence: boolean;
-  discordHideMusicWhenPaused: boolean;
   playerEngine: "auto" | "html5" | "mpv";
   /** Play in the user's own external mpv, with IPC to keep progress synced. */
   playerExternalMpv: boolean;
@@ -610,10 +599,6 @@ export type Settings = {
   customLogoMark: string;
   customLogoWordmark: string;
   customAppIcon: string;
-  musicArtworkAppIcon: boolean;
-  musicSeekThumb: boolean;
-  musicSeekThumbHover: boolean;
-  musicSpeedPresets: MusicSpeedPreset[];
   homeMode: "harbor" | "classic";
   classicCatalogSource: "all" | "stremio" | "nuvio";
   nuvioAddonMode: "separate" | "combined";

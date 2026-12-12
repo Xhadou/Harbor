@@ -108,17 +108,13 @@ export function PortHoverCard({
     if (!el) return;
     const panel = document.querySelector("[data-voyage-panel]")?.getBoundingClientRect() ?? null;
     const rtl = document.documentElement.dir === "rtl";
-    const style = getComputedStyle(document.documentElement);
-    const dock =
-      (parseFloat(style.getPropertyValue("--harbor-music-dock")) || 0) +
-      (parseFloat(style.getPropertyValue("--harbor-viewport-bottom")) || 0);
     setSpot(
       placeBeside(
         anchor,
         el.offsetHeight,
         panel,
         window.innerWidth,
-        window.innerHeight - dock,
+        window.innerHeight,
         rtl,
         el.offsetWidth,
       ),

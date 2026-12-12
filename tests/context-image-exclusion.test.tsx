@@ -7,8 +7,8 @@ import * as React from "react";
 import * as jsx from "react/jsx-runtime";
 import { createRoot } from "react-dom/client";
 
-// Exercise the production builders/components while isolating music providers,
-// native saving, and the third-party WebGL reader from these menu contracts.
+// Exercise the production components while isolating the third-party WebGL reader from
+// these menu contracts.
 function load(relative: string, dependencies: Record<string, any>) {
   const output = ts.transpileModule(readFileSync(new URL(relative, import.meta.url), "utf8"), {
     compilerOptions: {
@@ -31,86 +31,7 @@ function load(relative: string, dependencies: Record<string, any>) {
 
 const icons = new Proxy({}, { get: () => () => null });
 const nothing = () => {};
-const navigation = { goToArtist: nothing, goToAlbum: nothing };
 const translate = (key: string) => key;
-const common = {
-  react: React,
-  "react/jsx-runtime": jsx,
-  "@/components/icons/music-icons": icons,
-  "lucide-react": icons,
-  "@/components/anchored-menu": { AnchoredMenu: () => null },
-  "@/lib/i18n": { useT: () => translate },
-  "@/lib/music/artwork-save": {
-    saveArtwork: () => assert.fail("no image saving from a context menu"),
-  },
-};
-
-test("music track menus retain playback and text copying without a save-artwork command", async () => {
-  const { useMusicTrackMenuItems } = load("../src/components/music/music-track-menu.tsx", {
-    ...common,
-    "@/components/icons/more-like-this-icon": { MoreLikeThisIcon: () => null },
-    "@/lib/music/navigation": {},
-    "@/lib/music/playback-origin": {
-      getMusicPlaybackOrigin: () => null,
-      musicOriginName: () => "",
-      musicTitleTarget: () => ({ kind: "album" }),
-    },
-    "@/lib/music/player": { getMusicState: () => ({ current: null }) },
-    "@/lib/music/use-track-liked": { useMusicTrackLiked: () => false },
-    "./use-artist-credits": { useArtistCredits: () => [] },
-    "./music-navigate": { useMusicNavigate: () => navigation },
-  });
-  let played = 0;
-  const items = useMusicTrackMenuItems(
-    {
-      id: "fixture",
-      title: "Fixture",
-      artist: "Artist",
-      artwork: "https://images.example.org/art.jpg",
-    },
-    { onPlay: () => played++ },
-  );
-  assert.deepEqual(
-    items.map((item: any) => item.id),
-    ["play", "next", "similar", "copy"],
-  );
-  await items[0].run();
-  assert.equal(played, 1);
-});
-
-test("music album, artist and playlist menus omit image saving without losing their normal actions", async () => {
-  const { musicItemMenuItems } = load("../src/components/music/music-item-menu.tsx", {
-    ...common,
-    "@/components/music/music-cover-card": {
-      coverCardTitle: (item: any) => item.title || item.name,
-    },
-    "@/components/music/music-navigate": { useMusicNavigate: () => navigation },
-    "@/components/music/music-playlist-picker": {},
-    "@/components/music/music-track-menu": {},
-    "@/lib/music/player": {},
-    "@/lib/music/pinned-playlists": {},
-  });
-  for (const kind of ["album", "artist", "playlist"]) {
-    let opened = 0;
-    const items = musicItemMenuItems({
-      t: translate,
-      item: {
-        kind,
-        id: "fixture",
-        name: "Fixture",
-        title: "Fixture",
-        artwork: "https://images.example.org/art.jpg",
-      },
-      onOpen: () => opened++,
-    });
-    assert.deepEqual(
-      items.map((item: any) => item.id),
-      ["open"],
-    );
-    await items[0].run();
-    assert.equal(opened, 1);
-  }
-});
 
 test("book-view reader pages remain a trusted reader target without image actions or a viewer portal", async () => {
   const dom = new JSDOM("<div id='root'></div>", { url: "http://localhost/" });

@@ -8,7 +8,6 @@ export const NAV_SYMBOLS: Record<NavItemId, string> = {
   plugins: "puzzlepiece.extension",
   movies: "film",
   shows: "tv",
-  music: "music.note",
   kids: "popcorn",
   anime: "sparkles.tv",
   manga: "book.pages",

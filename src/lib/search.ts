@@ -23,14 +23,6 @@ import type { CharacterHit } from "@/lib/anilist/character";
 import type { EBook } from "@/lib/ebook/api";
 import type { SportsEventHit } from "@/lib/sports/search-events";
 
-export type MusicSearchHit = {
-  id: string;
-  kind: "artist" | "album" | "track";
-  title: string;
-  subtitle: string;
-  artwork?: string;
-};
-
 export type SearchPerson = {
   id: number;
   name: string;
@@ -92,7 +84,6 @@ export type SearchResults = {
   liveTv: LiveTvHit[];
   anime: AnimeHit[];
   manga: MangaSummary[];
-  music: MusicSearchHit[];
   ebooks: EBook[];
   sports: SportsEventHit[];
   characters: CharacterHit[];
@@ -305,7 +296,6 @@ export async function searchAll(
       liveTv: [],
       anime: [],
       manga: [],
-      music: [],
       ebooks: [],
       sports: [],
       characters: [],
@@ -325,7 +315,6 @@ export async function searchAll(
       liveTv: [],
       anime: [],
       manga: [],
-      music: [],
       ebooks: [],
       sports: [],
       characters: [],
@@ -355,7 +344,6 @@ export async function searchAll(
       liveTv: [],
       anime: [],
       manga: [],
-      music: [],
       ebooks: [],
       sports: [],
       characters: [],
@@ -475,7 +463,6 @@ export async function searchAll(
     liveTv: [],
     anime: [],
     manga: [],
-    music: [],
     ebooks: [],
     sports: [],
     characters: [],

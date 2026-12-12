@@ -709,12 +709,6 @@ const LICENSES: LicenseDoc[] = [
     file: "mac-app",
   },
   {
-    id: "miku-visualizer",
-    title: "Hatsune Miku · MikuMikuDance",
-    used: "music.miku.adaptation",
-    file: "miku-visualizer",
-  },
-  {
     id: "harbor",
     title: "Harbor, MIT License",
     used: "The licence Harbor itself is released under.",
@@ -905,10 +899,6 @@ export function LicensesPanel() {
           ),
         )}
         <AssetDownloadFeedback status={download.status} />
-      </Section>
-
-      <Section title={t("music.legal.personalTitle")}>
-        <p className={"max-w-[74ch] " + ROW_DESC}>{t("music.legal.personal")}</p>
       </Section>
 
       <Section title={t("Independence")}>

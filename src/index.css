@@ -3944,10 +3944,8 @@ html:not([data-input-modality="pointer"])
       [data-profile-picker][role="dialog"][tabindex="-1"],
       [data-harbor-player][tabindex="-1"],
       .hset-title[tabindex="-1"],
-      .music-library-playlist-hero[tabindex="-1"],
       [data-search-overlay] input,
       [data-settings-search-field] input,
-      .music-genre-search input,
       [data-plugins-search] input
     )
   ) {
@@ -4469,7 +4467,7 @@ html[data-os="macos"] .harbor-lazy-cull {
   overflow-x: hidden;
   overflow-y: auto;
   background: var(--color-canvas);
-  padding-block: 8px calc(48px + var(--harbor-dock-gap, 0px));
+  padding-block: 8px 48px;
   padding-inline: var(--hset-pad-inline);
   scroll-padding-block: 16px;
 }
@@ -4484,7 +4482,6 @@ html[data-os="macos"] .harbor-lazy-cull {
 }
 
 .hset-main:has(.hset-footer) {
-  margin-block-end: var(--harbor-dock-gap, 0px);
   padding-block-end: 0;
   scroll-padding-block-end: calc(var(--hset-footer-h) + 16px);
 }
@@ -5021,7 +5018,6 @@ html[data-os="macos"] .harbor-lazy-cull {
 
 .hset-footer {
   position: sticky;
-  /* The settings scrollport already ends above the music dock. */
   inset-block-end: 0;
   z-index: 5;
   display: flex;
@@ -6193,7 +6189,7 @@ html:not([data-input-modality="pointer"]) [data-settings-search-field]:has(input
   gap: 0;
   inline-size: 100%;
   min-block-size: 0;
-  padding: 0 0 calc(16px + var(--harbor-dock-gap, 0px));
+  padding: 0 0 16px;
   background: var(--hset-sidebar-bg);
   overflow: hidden;
 }
@@ -7154,44 +7150,6 @@ button.hset-rail-me:hover,
 [data-search-overlay] [data-tv-search-editing-focused="true"],
 [data-search-overlay] [data-tv-search-nav-focused="true"] {
   outline: none !important;
-}
-
-.music-eq-bars {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 18px;
-}
-.music-eq-bars i {
-  width: 3px;
-  height: 30%;
-  border-radius: 1px;
-  background: var(--color-accent);
-  animation: music-eq-bounce 900ms ease-in-out infinite;
-}
-.music-eq-bars i:nth-child(2) {
-  animation-delay: -600ms;
-}
-.music-eq-bars i:nth-child(3) {
-  animation-delay: -300ms;
-}
-.music-eq-bars i:nth-child(4) {
-  animation-delay: -800ms;
-}
-@keyframes music-eq-bounce {
-  0%,
-  100% {
-    height: 22%;
-  }
-  50% {
-    height: 92%;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .music-eq-bars i {
-    animation: none;
-    height: 55%;
-  }
 }
 
 /* Keep positioning untransformed so collision measurements remain stable. */

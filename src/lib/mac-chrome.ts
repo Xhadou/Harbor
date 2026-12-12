@@ -30,7 +30,7 @@ type MacCoercible = {
 };
 
 /** Destinations the Mac sidebar starts without. Hidden once; Settings can bring any back. */
-export const MAC_NAV_TRIM: readonly string[] = ["music", "manga", "ebook"];
+export const MAC_NAV_TRIM: readonly string[] = ["manga", "ebook"];
 
 export function coerceMacSettings<T extends MacCoercible>(settings: T, os: OsClass): T {
   if (os !== "macos") return settings;
@@ -111,8 +111,6 @@ export const MAC_ABSENT_SETTINGS: ReadonlySet<string> = new Set([
   // Closing the window always leaves the Mac app running (`mac_native::window_close`).
   "Close to the system tray",
   "System tray",
-  // A profile's song plays through the music section, which the Mac edition is built without.
-  "Profile songs",
   // A Mac has no taskbar for a separate player window to cover.
   "Cover the taskbar",
   // Only one service names songs on a Mac, so there is nothing to choose.

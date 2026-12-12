@@ -1,4 +1,3 @@
-import { HAS_MUSIC } from "@/lib/features/edition";
 import harborDiscord from "@/assets/harbor-discord.svg";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
@@ -87,26 +86,6 @@ function DiscordPresenceRow() {
               sub={t("Display the live progress bar showing how far into the title you are.")}
               value={settings.discordShowTimestamp}
               onChange={(discordShowTimestamp) => update({ discordShowTimestamp })}
-            />
-          )}
-          {HAS_MUSIC && (
-            <ToggleRow
-              label={t("Show what you are listening to")}
-              sub={t(
-                "Share the track, artist and album art while music plays, with a Listen in Harbor button.",
-              )}
-              value={settings.discordMusicPresence}
-              onChange={(discordMusicPresence) => update({ discordMusicPresence })}
-            />
-          )}
-          {HAS_MUSIC && settings.discordMusicPresence && settings.discordShowWhenPaused && (
-            <ToggleRow
-              label={t("Hide music after pausing")}
-              sub={t(
-                "Clear the music presence a few seconds after pausing instead of leaving 'Paused' visible. It comes back when playback resumes.",
-              )}
-              value={settings.discordHideMusicWhenPaused}
-              onChange={(discordHideMusicWhenPaused) => update({ discordHideMusicWhenPaused })}
             />
           )}
           <p className={`max-w-[70ch] ${ROW_DESC}`}>

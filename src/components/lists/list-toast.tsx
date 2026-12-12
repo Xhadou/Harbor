@@ -35,7 +35,7 @@ export function ListToastHost() {
     <div
       role={toast.tone === "error" ? "alert" : "status"}
       style={{
-        bottom: "calc(1.5rem + var(--harbor-music-dock, 0px) + var(--harbor-viewport-bottom, 0px))",
+        bottom: "calc(1.5rem)",
       }}
       className="pointer-events-none fixed bottom-6 left-1/2 z-[260] -translate-x-1/2 animate-popover-in"
     >

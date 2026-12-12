@@ -9,7 +9,7 @@
 }
 .voyage-info-content {
   position: relative;
-  max-height: calc(100dvh - var(--harbor-dock-gap, 0px) - 24px);
+  max-height: calc(100dvh - 24px);
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: inherit;

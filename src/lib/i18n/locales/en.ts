@@ -6,7 +6,6 @@ import warhammerUniverse from "./en/warhammer-universe";
 import floatingPlayer from "./en/floating-player";
 import mediaStart from "./en/media-start";
 import spooktober from "./en/spooktober";
-import music from "./en/music";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./en/settings-refinements";
@@ -48,7 +47,6 @@ const en: Record<string, string> = {
   ...mediaStart,
   ...spooktober,
   ...videoCast,
-  ...music,
   ...warhammerUniverse,
   Soccer: "Football",
   "Build identity. Useful when filing a bug report.":

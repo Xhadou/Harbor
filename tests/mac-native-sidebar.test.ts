@@ -50,7 +50,7 @@ const opts = { renamed: {}, kid: false, reminderCount: 0, customOrder: false };
 test("every nav item has a symbol", () => {
   const source = readFileSync(new URL("../src/chrome/nav-items.tsx", import.meta.url), "utf8");
   const ids = [...source.matchAll(/^\s{4}id: "([a-z]+)",$/gm)].map((m) => m[1]);
-  assert.equal(ids.length, 20);
+  assert.equal(ids.length, 19);
   for (const id of ids) {
     const symbol = (NAV_SYMBOLS as Record<string, string>)[id];
     assert.ok(typeof symbol === "string" && symbol.length > 0, id);
@@ -59,7 +59,7 @@ test("every nav item has a symbol", () => {
 
 test("maps entries into Apple TV-style groups with translated titles", () => {
   const { items, sections } = buildNativeSidebar(
-    [entry("home", true), entry("library", false), entry("music", false)],
+    [entry("home", true), entry("library", false), entry("manga", false)],
     "home",
     t,
     opts,
@@ -82,9 +82,9 @@ test("maps entries into Apple TV-style groups with translated titles", () => {
       gated: false,
     },
     {
-      id: "music",
-      title: "T:nav.music",
-      symbol: "music.note",
+      id: "manga",
+      title: "T:nav.manga",
+      symbol: "book.pages",
       section: "more",
       active: false,
       gated: false,
@@ -107,7 +107,6 @@ const harborDefaultOrder = [
   "anime",
   "manga",
   "ebook",
-  "music",
   "live",
   "calendar",
   "library",
@@ -121,7 +120,7 @@ test("without a custom order, each group uses the designed order", () => {
   const ids = (section: string) => items.filter((i) => i.section === section).map((i) => i.id);
   assert.deepEqual(ids("browse"), ["home", "discover", "movies", "shows", "anime", "live"]);
   assert.deepEqual(ids("library"), ["library", "collections", "downloads", "calendar"]);
-  assert.deepEqual(ids("more"), ["catalogs", "music", "manga", "ebook", "addons", "plugins"]);
+  assert.deepEqual(ids("more"), ["catalogs", "manga", "ebook", "addons", "plugins"]);
 });
 
 test("a custom navigation order is kept inside each group", () => {
@@ -375,7 +374,7 @@ test("a Settings search lists matching pages, then matching settings, each row n
   const sidebar = buildSettingsResults(
     [{ page: "account", title: "Account" }],
     [
-      { page: "account", title: "Profile songs" },
+      { page: "account", title: "Accent color" },
       { page: "player", title: "Sound profile" },
     ],
     { pages: "Pages", options: "Settings" },
@@ -388,7 +387,7 @@ test("a Settings search lists matching pages, then matching settings, each row n
     sidebar.items.map((item) => [item.id, item.title, item.section, item.active]),
     [
       ["settings-page:result:0", "Account", "results-pages", false],
-      ["settings-page:result:1", "Profile songs", "results-options", false],
+      ["settings-page:result:1", "Accent color", "results-options", false],
       ["settings-page:result:2", "Sound profile", "results-options", false],
     ],
   );

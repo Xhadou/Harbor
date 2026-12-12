@@ -9,8 +9,7 @@ import { firstScreenPainted } from "@/lib/first-screen";
 import { loadLottie } from "@/lib/lottie-lazy";
 import { loadSecrets } from "@/lib/secret-store";
 import { moveSecretsOutOfStoredSettings } from "@/lib/settings/secret-fields";
-import { getInstallFeatures, loadInstallFeatures } from "@/lib/features/install";
-import { HAS_MUSIC } from "@/lib/features/edition";
+import { loadInstallFeatures } from "@/lib/features/install";
 import { initSubtitleCache } from "@/lib/subtitles/subtitle-cache";
 import { hdrOverlayEmitAction } from "@/lib/hdr-overlay";
 import "@/index.css";
@@ -35,11 +34,6 @@ const PipApp = lazy(() => import("@/views/pip").then((module) => ({ default: mod
 const VideoPipApp = lazy(() =>
   import("@/views/video-pip").then((module) => ({ default: module.VideoPipApp })),
 );
-
-// Loaded only when a DJ window is actually opened; not part of the core entry graph.
-const importDjDeck = (): Promise<typeof import("@/views/dj-deck-app")> =>
-  HAS_MUSIC ? import("@/views/dj-deck-app") : new Promise(() => {});
-const DjDeckApp = lazy(() => importDjDeck().then((module) => ({ default: module.DjDeckApp })));
 
 // The awards table is 2.6 MB of data that has to be in place before the first card is drawn.
 // Asked for here, it is fetched and parsed beside this script, not as part of it.
@@ -86,14 +80,6 @@ function detectModalOverlay(): boolean {
   return false;
 }
 
-function detectDjDeck(): boolean {
-  if (new URLSearchParams(window.location.search).get("harbor-dj") === "1") return true;
-  try {
-    if (getCurrentWindow().label === "harbor-dj") return true;
-  } catch {}
-  return false;
-}
-
 function detectCaptions(): boolean {
   if (new URLSearchParams(window.location.search).get("harbor-captions") === "1") return true;
   try {
@@ -117,16 +103,6 @@ const isVideoPip = detectVideoPip();
 const isModal = detectModalOverlay();
 const isHdrOverlay = detectHdrOverlay();
 const isCaptions = detectCaptions();
-const isDjDeck = detectDjDeck();
-if (isDjDeck) {
-  window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" || (event.ctrlKey && event.key.toLowerCase() === "w")) {
-      void import("@tauri-apps/api/window")
-        .then(({ getCurrentWindow }) => getCurrentWindow().close())
-        .catch(() => {});
-    }
-  });
-}
 const isRemote = detectRemoteMode();
 applyOsDataset();
 // Ask for the window now: the splash is on the page already. Waiting for the page to finish
@@ -262,10 +238,10 @@ function MainRoot() {
   return <App onReady={markAppReady} />;
 }
 
-/** PIP, modal, captions, HDR overlay, DJ deck and the detached player all load this same
+/** PIP, modal, captions, HDR overlay and the detached player all load this same
  *  index.html and share its localStorage. Opening one must not evict caches the main window
  *  is in the middle of using. */
-const isAuxWindow = isPip || isVideoPip || isModal || isHdrOverlay || isCaptions || isDjDeck;
+const isAuxWindow = isPip || isVideoPip || isModal || isHdrOverlay || isCaptions;
 
 async function mount() {
   // Must run before anything writes: on a full localStorage every setItem throws, and the
@@ -273,7 +249,6 @@ async function mount() {
   // the boot splash never clears. Cleaning up from inside a component is too late.
   if (!isAuxWindow) proactiveStorageCleanup();
   await loadInstallFeatures();
-  const musicEnabled = HAS_MUSIC && getInstallFeatures().music;
   if (
     "__TAURI_INTERNALS__" in window &&
     !isHdrOverlay &&
@@ -281,24 +256,15 @@ async function mount() {
     !isCaptions &&
     !isPip &&
     !isVideoPip &&
-    !isDjDeck &&
     !isRemote
   ) {
     returnPreferencesReady = completeBetaReturnPreferences(__APP_VERSION__);
   }
-  await Promise.all([
-    awardsReady,
-    loadSecrets(),
-    ensureUiLocale(getUiLanguage()),
-    HAS_MUSIC && musicEnabled && !isHdrOverlay && !isModal && !isCaptions && !isPip && !isVideoPip
-      ? import("@/lib/music/player").then(({ initializeMusic }) => initializeMusic())
-      : Promise.resolve(),
-  ]);
+  await Promise.all([awardsReady, loadSecrets(), ensureUiLocale(getUiLanguage())]);
   // Keys an older build left in stored copies of the settings move to the secret store.
   if (!isAuxWindow && "__TAURI_INTERNALS__" in window) moveSecretsOutOfStoredSettings();
-  if (!isHdrOverlay && !isModal && !isCaptions && !isDjDeck) void initSubtitleCache();
-  if (!isHdrOverlay && !isModal && !isCaptions && !isPip && !isVideoPip && !isDjDeck)
-    startTaskbarProgress();
+  if (!isHdrOverlay && !isModal && !isCaptions) void initSubtitleCache();
+  if (!isHdrOverlay && !isModal && !isCaptions && !isPip && !isVideoPip) startTaskbarProgress();
   // The loading animation's player is fetched on first use; fetch it once the launch is over
   // so the first loader a page shows starts moving at once.
   if (!isAuxWindow) window.setTimeout(() => void loadLottie().catch(() => {}), 4000);
@@ -310,10 +276,6 @@ async function mount() {
         <Suspense fallback={null}>
           {isHdrOverlay ? (
             <HdrOverlayApp />
-          ) : isDjDeck ? (
-            musicEnabled ? (
-              <DjDeckApp />
-            ) : null
           ) : isCaptions ? (
             <CaptionsApp />
           ) : isModal ? (

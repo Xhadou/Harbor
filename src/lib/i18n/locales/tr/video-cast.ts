@@ -4,6 +4,9 @@ const videoCast: Record<string, string> = {
   "video.cast.localPicture": "Video bu bilgisayarda kalır",
   "video.cast.speakerHelp": "Sesi hoparlörden ayarlayın. Ağ sesi görüntünün gerisinde kalabilir.",
   "video.cast.return": "Sesi bu bilgisayara geri getir",
+  "video.cast.airplay": "Harbor’da AirPlay 2 ses desteği yoktur.",
+  "video.cast.loading": "Hoparlöre bağlanılıyor…",
+  "video.cast.stop": "Yayını durdur",
   "video.cast.stopping": "Hoparlör durduruluyor…",
   "video.cast.noPlayer": "Hoparlör seçmeden önce video oynatın.",
   "video.cast.volume":
