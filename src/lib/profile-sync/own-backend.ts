@@ -6,10 +6,9 @@ import type { SectionKey } from "./types";
 
 /**
  * Sections upstream's sync server does not know. It answers a write to one of them with
- * "nothing here at revision 0" and stores nothing, so they live on this fork's own small
- * service instead (vault-sync/, a Cloudflare Worker with the same protocol). It takes the
- * same Harbor sign-in, which it checks against Harbor, and holds only what the vault
- * sealed plus the link and device lists.
+ * "nothing here at revision 0" and stores nothing, so they live on this fork's own
+ * service instead (service/, a Cloudflare Worker with the same protocol). It takes the
+ * same Harbor sign-in and holds only what the vault sealed plus the link and device lists.
  */
 export const OWN_BACKEND_SECTIONS: ReadonlySet<SectionKey> = new Set<SectionKey>([
   "library",
