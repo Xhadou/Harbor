@@ -14,12 +14,7 @@ import {
 
 export type BpCollectionSource = "all" | "mine" | "tvdb" | "tmdb";
 
-export const BP_COLLECTION_SOURCES: BpCollectionSource[] = [
-  "all",
-  "mine",
-  "tmdb",
-  "tvdb",
-];
+export const BP_COLLECTION_SOURCES: BpCollectionSource[] = ["all", "mine", "tmdb", "tvdb"];
 
 export type BpCollectionOpen =
   | { kind: "tmdb"; collectionId: number; name: string; image: string | null }

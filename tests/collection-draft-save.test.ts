@@ -78,9 +78,7 @@ test("saving a draft of an existing collection replaces its fields and keeps the
   storage.setItem("harbor.profiles.v1", JSON.stringify({ activeId: null, profiles: [] }));
   storage.setItem(
     "harbor.collections.v1",
-    JSON.stringify([
-      { id: "c1", name: "Old", items: [], createdAt: 1, updatedAt: 1 },
-    ]),
+    JSON.stringify([{ id: "c1", name: "Old", items: [], createdAt: 1, updatedAt: 1 }]),
   );
   collections.saveCollectionDraft("c1", { name: "New", items: [], description: "" });
   const [saved] = collections.readCollections();
