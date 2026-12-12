@@ -20,7 +20,6 @@ import {
 } from "@/lib/social/stats-sync";
 import { useProfiles } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
-import { extractCollections, type CommunityCollection } from "@/lib/social/collections-sync";
 import { currentAuthor } from "@/lib/theme-auth";
 import { useScrollMemory, useView } from "@/lib/view";
 import { pushBackHandler } from "@/lib/back-intercept";
@@ -32,7 +31,6 @@ import { BadgesRow } from "./badges-row";
 import { CommentsSection } from "./comments-section";
 import { FriendsPanel } from "./friends-panel";
 import { GroupsPanel } from "./groups-panel";
-import { SocialsPanel } from "./socials-panel";
 import { AboutCard } from "./about-card";
 import { FavoritesCard } from "./favorites-card";
 import { FavoritesPicker } from "./favorites-picker";
@@ -45,14 +43,11 @@ import { ImportModal } from "@/views/ratings/import/import-modal";
 import { WatchNowCard } from "./watch-now-card";
 import { ProfileAudioCard } from "./profile-audio-card";
 import { MinecraftCard } from "./minecraft-card";
-import { SimklCard } from "./simkl-card";
-import { LetterboxdCard } from "./letterboxd-card";
 import { ProfileHero } from "./profile-hero";
 import { ProfileSettings } from "./profile-settings";
 import { ScrollToTop } from "./scroll-to-top";
 import { ProfileSkeleton } from "./profile-skeleton";
 import { ProfileEmpty, ProfileError, ProfilePrivate } from "./profile-states";
-import { MyListsShowcase } from "./my-lists-showcase";
 import { ProfileViewAll } from "./profile-view-all";
 import { RecentActivity } from "./recent-activity";
 import { Showcase } from "./showcase";
@@ -70,7 +65,7 @@ export function ProfileView({
   onOpenProfile?: (handle: string) => void;
   onOpenMeta?: (metaId: string, kind?: string, hint?: { name?: string; poster?: string }) => void;
 }) {
-  const { goBack, openCollections } = useView();
+  const { goBack } = useView();
   const t = useT();
   const { authKey, user } = useAuth();
   const { activeProfile } = useProfiles();
@@ -100,7 +95,7 @@ export function ProfileView({
   const scrollRef = useRef<HTMLDivElement>(null);
   const [editing, setEditing] = useState(false);
   const [pickingFav, setPickingFav] = useState<FavoriteKind | null>(null);
-  const [expanded, setExpanded] = useState<null | "lists" | "badges" | "activity">(null);
+  const [expanded, setExpanded] = useState<null | "badges" | "activity">(null);
   const [showRatings, setShowRatings] = useState(false);
   const [quoteSeed, setQuoteSeed] = useState<{ quote: RatingQuote; nonce: number } | null>(null);
   const commentsRef = useRef<HTMLDivElement>(null);
@@ -255,12 +250,6 @@ export function ProfileView({
   }
 
   const c = resolveCustomization(summary);
-  // The collections this person shares; the owner's own response also holds
-  // the private ones, which stay off the card.
-  const sharedCollections: CommunityCollection[] = extractCollections(summary)
-    .filter((collection) => collection.shared === true)
-    .map((collection) => ({ ...collection, handle, displayName: summary.alias || handle }));
-
   const layout = sanitizeLayout(summary.cardLayout);
   const hiddenSet = new Set(layout.hidden ?? []);
   const applyLayout = (order: CardKey[], hidden: string[]) => {
@@ -312,16 +301,6 @@ export function ProfileView({
         onOpen={onOpenMeta}
         isOwner={summary.isOwner}
         onCleared={patchSummary}
-      />
-    ),
-    lists: (
-      <MyListsShowcase
-        collections={sharedCollections}
-        isOwner={summary.isOwner}
-        onOpenMeta={onOpenMeta}
-        onViewAll={() => setExpanded("lists")}
-        onOpenCollections={openCollections}
-        handle={handle}
       />
     ),
     favgames:
@@ -493,25 +472,6 @@ export function ProfileView({
                 </>
               )}
               <WatchNowCard watching={summary.watching} />
-              {!PROFILE_UNSUPPORTED_PARTS ? null : summary.isOwner && settings.showSimklCard ? (
-                <SimklCard isOwner hideTitle={c.hideCardTitles} published={summary.simkl} />
-              ) : !summary.isOwner && summary.simkl ? (
-                <SimklCard isOwner={false} hideTitle={c.hideCardTitles} published={summary.simkl} />
-              ) : null}
-              {!PROFILE_UNSUPPORTED_PARTS ? null : summary.isOwner &&
-                settings.showLetterboxdCard ? (
-                <LetterboxdCard
-                  isOwner
-                  hideTitle={c.hideCardTitles}
-                  published={summary.letterboxd}
-                />
-              ) : !summary.isOwner && summary.letterboxd ? (
-                <LetterboxdCard
-                  isOwner={false}
-                  hideTitle={c.hideCardTitles}
-                  published={summary.letterboxd}
-                />
-              ) : null}
               <FriendsPanel
                 friends={summary.isOwner || summary.friendsPublic ? friends : []}
                 onOpen={onOpenProfile}
@@ -520,14 +480,7 @@ export function ProfileView({
                 visibilityPrivate={!summary.isOwner && !summary.friendsPublic}
               />
               {PROFILE_UNSUPPORTED_PARTS && (
-                <>
-                  <GroupsPanel isOwner={summary.isOwner} handle={handle} />
-                  <SocialsPanel
-                    socials={summary.socials}
-                    isOwner={summary.isOwner}
-                    onSaved={patchSummary}
-                  />
-                </>
+                <GroupsPanel isOwner={summary.isOwner} handle={handle} />
               )}
             </aside>
           </div>
@@ -535,10 +488,8 @@ export function ProfileView({
         {expanded && (
           <ProfileViewAll
             section={expanded}
-            lists={sharedCollections}
             badges={badges}
             activity={activity}
-            isOwner={summary.isOwner}
             onOpenMeta={onOpenMeta}
             onClose={() => setExpanded(null)}
           />

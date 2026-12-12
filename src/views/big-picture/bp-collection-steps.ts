@@ -1,6 +1,5 @@
 import { COLLECTIONS_CATALOG, type CatalogCollection } from "@/lib/collections-catalog";
 import type { Collection, CollectionItem } from "@/lib/collections";
-import { fetchCommunityCollections, type CommunityCollection } from "@/lib/social/collections-sync";
 import { searchTvdbCollectionsOrNull } from "@/lib/providers/tvdb-collections";
 import { tmdbCollectionsFeed } from "@/lib/providers/tmdb";
 import type { CategoryHit } from "@/views/collections/use-category-feed";
@@ -13,12 +12,11 @@ import {
   resolveBpCollection,
 } from "./use-bp-collections";
 
-export type BpCollectionSource = "all" | "mine" | "community" | "tvdb" | "tmdb";
+export type BpCollectionSource = "all" | "mine" | "tvdb" | "tmdb";
 
 export const BP_COLLECTION_SOURCES: BpCollectionSource[] = [
   "all",
   "mine",
-  "community",
   "tmdb",
   "tvdb",
 ];
@@ -55,14 +53,13 @@ const MIN_PARTS = 2;
 
 const TVDB_SEEDS = COLLECTIONS_CATALOG.map((c) => c.name);
 
-type Phase = "community" | "curated" | "tvdb" | "feed";
+type Phase = "curated" | "tvdb" | "feed";
 
 // The open ended TMDB search runs last so the finite sources are all reachable
 // by scrolling rather than buried behind 500 pages of it.
 const PHASES: Record<BpCollectionSource, Phase[]> = {
-  all: ["community", "curated", "tvdb", "feed"],
+  all: ["curated", "tvdb", "feed"],
   mine: [],
-  community: ["community"],
   tvdb: ["tvdb"],
   tmdb: ["curated", "feed"],
 };
@@ -79,7 +76,6 @@ export type Ctx = {
   name: number;
   seen: Set<string>;
   tvdbMore: boolean;
-  communityFailed: boolean;
   tvdbFailed: boolean;
 };
 
@@ -96,7 +92,6 @@ export function makeCtx(source: BpCollectionSource, category: string, key: strin
     name: 0,
     seen: new Set(),
     tvdbMore: false,
-    communityFailed: false,
     tvdbFailed: false,
   };
 }
@@ -106,32 +101,24 @@ function firstPoster(items: CollectionItem[]): string | null {
   return null;
 }
 
-export function ownedEntry(
-  c: Collection,
-  source: "mine" | "community",
-  byline: string | null,
-): BpCollectionEntry {
+export function ownedEntry(c: Collection): BpCollectionEntry {
   const shown = c.items.filter((it) => it.type !== "manga");
   return {
-    key: `${source}:${byline ?? ""}:${c.id}`,
-    source,
+    key: `mine::${c.id}`,
+    source: "mine",
     name: c.name,
     image: c.coverImage ?? c.bgImage ?? firstPoster(c.items),
     count: c.items.length,
-    byline,
+    byline: null,
     open: {
       kind: "items",
       name: c.name,
-      byline,
+      byline: null,
       image: c.bgImage ?? c.coverImage ?? null,
       items: shown,
       hidden: c.items.length - shown.length,
     },
   };
-}
-
-function communityEntry(c: CommunityCollection): BpCollectionEntry {
-  return ownedEntry(c, "community", c.displayName || c.handle);
 }
 
 export function tmdbEntry(
@@ -163,16 +150,6 @@ function fresh(ctx: Ctx, list: BpCollectionEntry[]): BpCollectionEntry[] {
     out.push(e);
   }
   return out;
-}
-
-async function stepCommunity(ctx: Ctx): Promise<BpCollectionEntry[]> {
-  ctx.at += 1;
-  const list = await fetchCommunityCollections().catch(() => null);
-  if (!list) {
-    ctx.communityFailed = true;
-    return [];
-  }
-  return fresh(ctx, list.map(communityEntry));
 }
 
 async function stepTvdb(ctx: Ctx): Promise<BpCollectionEntry[]> {
@@ -270,7 +247,6 @@ async function stepTmdbFeed(ctx: Ctx): Promise<BpCollectionEntry[]> {
 
 export function step(ctx: Ctx): Promise<BpCollectionEntry[]> {
   const phase = ctx.phases[ctx.at];
-  if (phase === "community") return stepCommunity(ctx);
   if (phase === "curated") return stepCurated(ctx);
   if (phase === "tvdb") return stepTvdb(ctx);
   if (phase === "feed") return stepTmdbFeed(ctx);

@@ -28,35 +28,25 @@ export function CommunityCollectionCard({
   collection: Collection;
   onOpen: (id: string) => void;
   onEdit: (id: string) => void;
-  onDelete: (
-    id: string,
-    profile: MembershipProfile,
-    token: string | null,
-    localOnly?: boolean,
-  ) => Promise<void>;
+  onDelete: (id: string, profile: MembershipProfile) => void;
 }) {
   const t = useT();
   const [confirming, setConfirming] = useState(false);
   const [deleteProfile, setDeleteProfile] = useState<MembershipProfile | null>(null);
   const [deleteError, setDeleteError] = useState("");
-  const [deleting, setDeleting] = useState(false);
   const beginDelete = () => {
     setDeleteProfile(captureMembershipProfile());
     setDeleteError("");
     setConfirming(true);
   };
-  // Collections live on this device (and in profile sync); there is no published copy to check.
-  const confirmDelete = async () => {
-    if (!deleteProfile || deleting) return;
-    setDeleting(true);
+  const confirmDelete = () => {
+    if (!deleteProfile) return;
     setDeleteError("");
     try {
-      await onDelete(collection.id, deleteProfile, null, true);
+      onDelete(collection.id, deleteProfile);
       setConfirming(false);
     } catch (error) {
       setDeleteError(error instanceof Error ? t(error.message) : t("Could not delete collection."));
-    } finally {
-      setDeleting(false);
     }
   };
   const [pageMenu, setPageMenu] = useState(false);
@@ -192,9 +182,9 @@ export function CommunityCollectionCard({
           <SoftDiv
             data-arrives=""
             className="fixed inset-0 z-[230] flex items-center justify-center bg-canvas/85 p-4 backdrop-blur-md"
-            onClick={() => !deleting && setConfirming(false)}
+            onClick={() => setConfirming(false)}
             onKeyDown={(event) => {
-              if (event.key === "Escape" && !deleting) {
+              if (event.key === "Escape") {
                 event.preventDefault();
                 event.stopPropagation();
                 setConfirming(false);
@@ -219,18 +209,17 @@ export function CommunityCollectionCard({
                   autoFocus
                   type="button"
                   onClick={() => setConfirming(false)}
-                  disabled={deleting}
                   className="h-9 rounded-full border border-edge px-4 text-[13px] font-semibold text-ink-muted transition-colors hover:text-ink"
                 >
                   {t("Cancel")}
                 </button>
                 <button
                   type="button"
-                  onClick={() => void confirmDelete()}
-                  disabled={deleting || !deleteProfile}
+                  onClick={confirmDelete}
+                  disabled={!deleteProfile}
                   className="h-9 rounded-full bg-danger px-4 text-[13px] font-semibold text-white transition-transform hover:scale-[1.03]"
                 >
-                  {deleting ? t("Deleting…") : t("Delete")}
+                  {t("Delete")}
                 </button>
               </div>
             </div>
