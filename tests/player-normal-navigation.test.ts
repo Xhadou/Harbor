@@ -170,6 +170,29 @@ test("Settings and ordinary routes use the existing view stack without a player 
   }
 });
 
+test("openMeta pushes a detail page for films, shows and anime but not for a saved manga entry", async () => {
+  const h = harness();
+  const { ViewProvider, useView } = h.load("src/lib/view.tsx");
+  let view: any;
+  function Probe() {
+    view = useView();
+    return null;
+  }
+  try {
+    await React.act(() => h.root.render(jsx.jsx(ViewProvider, { children: jsx.jsx(Probe, {}) })));
+    const start = view.topKind;
+    await React.act(() => view.openMeta({ id: "manga-1", type: "manga", name: "Saved manga" }));
+    assert.equal(view.topKind, start, "a manga meta must not push a detail view");
+    for (const type of ["movie", "series", "anime"]) {
+      await React.act(() => view.setView("library"));
+      await React.act(() => view.openMeta({ id: `${type}-1`, type, name: type }));
+      assert.equal(view.topKind, "meta", `${type} opens its detail page`);
+    }
+  } finally {
+    await h.dispose();
+  }
+});
+
 test("card and row actions stay stable across navigation while view consumers update", async () => {
   const h = harness();
   try {
