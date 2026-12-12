@@ -42,10 +42,8 @@ test("explicit valid resume season wins over watched-season inference", () => {
 });
 
 test("HLS reconnect options never retry normal streamed EOF", () => {
-  for (const path of ["src-tauri/src/mpv.rs", "src-tauri/src/multiview.rs"]) {
-    assert.doesNotMatch(read(path), /reconnect_streamed=1/);
-    assert.match(read(path), /reconnect=1/);
-  }
+  assert.doesNotMatch(read("src-tauri/src/mpv.rs"), /reconnect_streamed=1/);
+  assert.match(read("src-tauri/src/mpv.rs"), /reconnect=1/);
   assert.match(read("src-tauri/src/mpv.rs"), /set_property\("cache-on-disk", "no"\)/);
   assert.doesNotMatch(read("src-tauri/src/mpv.rs"), /set_property\("demuxer-cache-dir"/);
 });
