@@ -9603,11 +9603,11 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["background controller", "controller when unfocused", "gamepad background"],
   },
   {
-    label: "Start as",
+    label: "Who's watching prompt",
     section: "account",
     tab: "stremio",
     anchorTitle: "Startup & default",
-    keywords: ["default profile", "start as", "skip whos watching", "auto select profile"],
+    keywords: ["whos watching", "profile prompt", "ask which profile", "profile picker"],
   },
   {
     label: "Subtitle indicator dot",
