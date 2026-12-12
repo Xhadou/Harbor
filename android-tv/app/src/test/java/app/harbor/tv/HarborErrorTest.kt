@@ -41,6 +41,11 @@ class HarborErrorTest {
         assertEquals("Something went wrong. Try again.", apiFailure(400, "").message)
     }
 
+    @Test fun anErrorFieldThatIsNotAStringFallsBackToTheStatus() {
+        assertEquals("Too many attempts in a row. Wait a minute, then try again.", apiFailure(429, """{"error":{"code":1}}""").message)
+        assertEquals("Something went wrong. Try again.", apiFailure(400, """{"error":[1],"message":{"a":1}}""").message)
+    }
+
     @Test fun validationUsesItsReason() {
         assertEquals("Your password needs to be at least 8 characters.", apiFailure(422, """{"error":"validation","message":"password_too_short"}""").message)
         assertEquals("That name is too short. Use at least 3 characters.", apiFailure(422, """{"error":"validation","message":"too-short"}""").message)

@@ -1,8 +1,8 @@
 package app.harbor.tv
 
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -68,8 +68,8 @@ internal fun accountMessage(code: String?, reason: String?, status: Int): String
  */
 internal fun apiFailure(status: Int, body: String): HarborException {
     val o = runCatching { Parser.parseToJsonElement(body) }.getOrNull() as? JsonObject
-    val code = o?.get("error")?.jsonPrimitive?.contentOrNull
-    val reason = o?.get("message")?.jsonPrimitive?.contentOrNull
+    val code = (o?.get("error") as? JsonPrimitive)?.contentOrNull
+    val reason = (o?.get("message") as? JsonPrimitive)?.contentOrNull
     return HarborException(status, code, accountMessage(code, reason, status))
 }
 
