@@ -145,8 +145,6 @@ export type MpvRect = PlayerEmbedRect;
 export type MpvOptions = {
   anime4k: boolean;
   hdrToSdr: boolean;
-  rtxHdr?: boolean;
-  rtxVsr?: boolean;
   embed?: boolean;
   anime4kShaders?: string[];
   d3d11Flip?: boolean;
@@ -163,8 +161,6 @@ function mpvReuseConfigKey(options: MpvOptions | undefined, hdrToSdr: boolean): 
   return JSON.stringify({
     anime4k: options?.anime4k === true,
     hdrToSdr,
-    rtxHdr: options?.rtxHdr === true,
-    rtxVsr: options?.rtxVsr === true,
     embed: options?.embed === true,
     anime4kShaders: options?.anime4kShaders ?? [],
     d3d11Flip: options?.d3d11Flip === true,
@@ -1351,8 +1347,6 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
             subtitles: [],
             anime4k: opts.anime4k,
             hdrToSdr,
-            rtxHdr: opts.rtxHdr === true,
-            rtxVsr: opts.rtxVsr === true,
             embed: opts.embed === true,
             anime4kShaders: opts.anime4kShaders ?? [],
             d3d11Flip: opts.d3d11Flip === true,

@@ -15,7 +15,7 @@ export type ShaderCatalogEntry = {
   files: string[];
   variants?: ShaderVariant[];
   companionProps?: Record<string, string>;
-  conflictsWith?: Array<"hdrToSdr" | "rtxHdr">;
+  conflictsWith?: Array<"hdrToSdr">;
   verify?: boolean;
   demo?: { before: string; after: string; credit: string };
 };
@@ -253,7 +253,7 @@ export const SHADER_CATALOG: ShaderCatalogEntry[] = [
       "target-prim": "bt.2020",
       "target-trc": "pq",
     },
-    conflictsWith: ["hdrToSdr", "rtxHdr"],
+    conflictsWith: ["hdrToSdr"],
     verify: true,
     demo: demoFor("hdr-toys", "natural-harmonia-gropius"),
   },

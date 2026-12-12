@@ -29,8 +29,6 @@ export const DEVICE_SETTING_FIELDS = [
   "playerExternalMpvArgs",
   "pipBehavior",
   "playerHdrToSdr",
-  "playerRtxHdr",
-  "playerRtxVsr",
   "playerMacEdr",
   "playerDisplayPanel",
   "playerMotionInterp",

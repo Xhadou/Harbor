@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { isLinuxDesktop, isMacDesktop } from "@/lib/platform";
 import { applyMotionInterp } from "@/lib/player/motion-interp";
-import { applyRtxVideo, resetRtxVideoState } from "@/lib/player/rtx-video";
 import {
   applySubPos,
   applySubStyle,
@@ -111,29 +110,12 @@ export function useSubStyleApply(params: {
     });
   }, [liftPct]);
 
-  useEffect(() => () => resetRtxVideoState(), [bridgeKey]);
-
   useEffect(() => {
     if (engine !== "mpv") return;
     if ((isMacDesktop() || isLinuxDesktop()) && settings.playerMpvEmbed) return;
     if (!bridgeReady) return;
-    if (!mediaReady || !sourceGamma) {
-      void applyRtxVideo(
-        { hdr: false, vsr: false, svpActive, hdrToSdr: settings.playerHdrToSdr },
-        bridgeKey,
-      );
-      return;
-    }
+    if (!mediaReady || !sourceGamma) return;
     void applyMotionInterp(settings.playerMotionInterp && !svpActive);
-    void applyRtxVideo(
-      {
-        hdr: settings.playerRtxHdr,
-        vsr: settings.playerRtxVsr,
-        svpActive,
-        hdrToSdr: settings.playerHdrToSdr,
-      },
-      bridgeKey,
-    );
   }, [
     engine,
     bridgeReady,
@@ -144,8 +126,6 @@ export function useSubStyleApply(params: {
     settings.playerMpvEmbed,
     settings.playerMotionInterp,
     settings.playerHdrToSdr,
-    settings.playerRtxHdr,
-    settings.playerRtxVsr,
   ]);
 
   return liftPct;

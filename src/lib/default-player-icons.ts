@@ -49,8 +49,6 @@ export const DEFAULT_PLAYER_ICONS: CustomIconMap = {
   "aspect-menu": B + "aspect.svg",
   "anime4k-menu": B + "anime4k.svg",
   "shader-menu": B + "shader.svg",
-  "rtx-hdr-toggle": B + "rtx-hdr.svg",
-  "rtx-vsr-toggle": B + "rtx-vsr.svg",
   screenshot: B + "screenshot.svg",
   "song-id": B + "song-id.svg",
   volume: B + "volume.svg",

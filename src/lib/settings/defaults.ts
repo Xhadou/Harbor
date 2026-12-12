@@ -270,8 +270,6 @@ export const DEFAULT: Settings = {
   autoPreDownloadNotifications: true,
   autoPreDownloadNextEpisodeEnabledAt: 0,
   playerHdrToSdr: true,
-  playerRtxHdr: false,
-  playerRtxVsr: false,
   playerMacEdr: false,
   playerDisplayPanel: "auto",
   playerMotionInterp: false,

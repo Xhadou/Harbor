@@ -1075,7 +1075,6 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     bridgeRef,
     snap,
     metaId: src.meta.id,
-    svpActive,
     drawMode,
     setDrawMode,
     closePlayer,
