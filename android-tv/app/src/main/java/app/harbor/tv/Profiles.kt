@@ -37,6 +37,34 @@ data class TvProfile(
     val avatarUri: String? get() = avatar?.takeIf { it.startsWith("/") && !it.startsWith("/avatars/harbor_face_") && it != "/avatars/harbor_misc_02.webp" }?.let { "file:///android_asset$it" }
 }
 
+/** The session a renewal answered with. */
+internal class Renewed(val token: String, val refresh: String)
+
+/**
+ * Asks `send` (the HTTP call: status and body for a request body, throwing an IOException when the
+ * server can't be reached) to trade `refresh` for a new session. Null when the server refused it
+ * for good; a network failure or a busy server throws a retryable [HarborException], and neither
+ * is a refusal. The server may rotate the secret; when it does not send a new one the old stays.
+ * If a rotation's reply is lost on the way, the next renewal presents a secret the server has
+ * already retired and is refused for good: nothing on this side can tell.
+ */
+internal suspend fun requestRenewal(refresh: String, send: suspend (body: String) -> Pair<Int, String>): Renewed? {
+    val body = buildJsonObject { put("refresh", refresh) }.toString()
+    val (code, text) = try {
+        send(body)
+    } catch (e: java.io.IOException) {
+        throw networkFailure()
+    }
+    if (code !in 200..299) {
+        val failure = apiFailure(code, text)
+        if (failure.retryable) throw failure
+        return null
+    }
+    val d = runCatching { Parser.parseToJsonElement(text).jsonObject }.getOrNull() ?: throw unexpectedAnswer()
+    val t = d["token"]?.jsonPrimitive?.contentOrNull ?: throw unexpectedAnswer()
+    return Renewed(t, d["refresh"]?.jsonPrimitive?.contentOrNull ?: refresh)
+}
+
 /** Harbor's account server: the same sign-in and `profiles` roster the Mac app uses. */
 class HarborAccount(private val prefs: SharedPreferences) {
     private val api = "https://harbor-service.foreverwillin1.workers.dev"
@@ -75,51 +103,43 @@ class HarborAccount(private val prefs: SharedPreferences) {
         }
         val d = runCatching { Parser.parseToJsonElement(text).jsonObject }.getOrNull()
         val t = d?.get("token")?.jsonPrimitive?.contentOrNull ?: throw apiFailure(code, text)
+        // Reset first: a renewal still on its way for the earlier session must not store over this one.
+        renewals.reset()
         token = t
         refresh = d["refresh"]?.jsonPrimitive?.contentOrNull
-        renewals.reset()
         prefs.edit().putString("harborToken", t).putString("harborRefresh", refresh)
             .putString("harborUser", d["user"]?.jsonObject?.get("username")?.jsonPrimitive?.contentOrNull ?: username)
             .putString("harborUserId", d["user"]?.jsonObject?.get("id")?.jsonPrimitive?.contentOrNull).apply()
     }
 
     fun signOut() {
-        token = null; refresh = null
         renewals.reset()
+        token = null; refresh = null
         prefs.edit().remove("harborToken").remove("harborRefresh").remove("harborUser").remove("harborUserId").remove("roster").apply()
     }
 
     /**
      * Trades the refresh secret for a new token. False when the server refused it for good (the
-     * session is over); a failure to reach the server, or a busy one, throws a retryable
-     * [HarborException] and leaves the session as it was.
+     * session is over) or when the session changed meanwhile; a failure to reach the server, or a
+     * busy one, throws a retryable [HarborException] and leaves the session as it was.
      */
-    private suspend fun renew(): Boolean {
+    private suspend fun renew(started: Long): Boolean {
         val r = refresh ?: return false
-        val body = buildJsonObject { put("refresh", r) }.toString()
-        val (code, text) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            val req = Request.Builder().url("$api/identity/api/token/refresh")
-                .post(body.toRequestBody("application/json".toMediaType())).build()
-            try {
+        val renewed = requestRenewal(r) { body ->
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val req = Request.Builder().url("$api/identity/api/token/refresh")
+                    .post(body.toRequestBody("application/json".toMediaType())).build()
                 Net.client.newCall(req).execute().use { it.code to it.body?.string().orEmpty() }
-            } catch (e: java.io.IOException) {
-                throw networkFailure()
             }
+        } ?: return false
+        return renewals.commitIf(started) {
+            token = renewed.token
+            refresh = renewed.refresh
+            prefs.edit().putString("harborToken", renewed.token).putString("harborRefresh", renewed.refresh).apply()
         }
-        if (code !in 200..299) {
-            val failure = apiFailure(code, text)
-            if (failure.retryable) throw failure
-            return false
-        }
-        val d = runCatching { Parser.parseToJsonElement(text).jsonObject }.getOrNull() ?: throw unexpectedAnswer()
-        val t = d["token"]?.jsonPrimitive?.contentOrNull ?: throw unexpectedAnswer()
-        token = t
-        refresh = d["refresh"]?.jsonPrimitive?.contentOrNull ?: r
-        prefs.edit().putString("harborToken", t).putString("harborRefresh", refresh).apply()
-        return true
     }
 
-    private val renewals = Renewals { renew() }
+    private val renewals = Renewals { renew(it) }
 
     private suspend fun authed(url: String, json: String? = null): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         suspend fun once(): okhttp3.Response {

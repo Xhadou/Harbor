@@ -59,6 +59,14 @@ internal fun pruneRemovals(payload: JsonObject, now: Long): JsonObject = JsonObj
     if (kept.size == gone.size) v else JsonObject(store + ("gone" to JsonObject(kept.toMap())))
 })
 
+/**
+ * What a sealed write sends: the payload with its removal records aged, then, if it still does
+ * not fit `budget` by `sizeOf`, trimmed. Aging comes first so records that were due to go never
+ * cost an entry. Null when even the trimmed payload does not fit.
+ */
+internal fun fitForSend(payload: JsonObject, now: Long, budget: Int, sizeOf: (JsonObject) -> Int): Trimmed? =
+    trimToBudget(pruneRemovals(payload, now), budget, sizeOf)
+
 /** One playback into the profile's Continue Watching and resume point; a finished film leaves both. */
 internal fun editWatching(next: MutableMap<String, JsonElement>, id: String, cw: JsonObject, resumeKey: String, resume: JsonObject, finishedMovie: Boolean, t: Long) {
     next["cw"] = keyedWith(next["cw"], id, t, if (finishedMovie) null else cw)

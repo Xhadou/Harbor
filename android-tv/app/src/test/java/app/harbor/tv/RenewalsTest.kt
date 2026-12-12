@@ -82,4 +82,44 @@ class RenewalsTest {
         assertTrue(renewals.after401(began))
         assertEquals(2, calls)
     }
+
+    // A renewal started before a sign-in or sign-out belongs to a session that is gone.
+
+    @Test fun aRenewalFinishingAfterAResetStoresNothing() = runTest {
+        var stored = "old"
+        lateinit var renewals: Renewals
+        renewals = Renewals(now = { 1_000L }) { epoch ->
+            delay(100)
+            renewals.commitIf(epoch) { stored = "renewed" }
+        }
+        val began = renewals.generation
+        val result = async { renewals.after401(began) }
+        delay(50)
+        renewals.reset()
+        assertFalse(result.await())
+        assertEquals("old", stored)
+        assertEquals(began, renewals.generation)
+    }
+
+    @Test fun aRefusalFinishingAfterAResetIsNotRemembered() = runTest {
+        var calls = 0
+        val renewals = Renewals(now = { 1_000L }) { calls++; delay(100); false }
+        val result = async { renewals.after401(renewals.generation) }
+        delay(50)
+        renewals.reset()
+        assertFalse(result.await())
+        // the new session is not held to the old one's refusal: a renewal is tried at once
+        assertFalse(renewals.after401(renewals.generation))
+        assertEquals(2, calls)
+    }
+
+    @Test fun aRenewalStartedAfterAResetStores() = runTest {
+        var stored = "old"
+        lateinit var renewals: Renewals
+        renewals = Renewals(now = { 1_000L }) { epoch -> renewals.commitIf(epoch) { stored = "renewed" } }
+        renewals.reset()
+        assertTrue(renewals.after401(renewals.generation))
+        assertEquals("renewed", stored)
+        assertEquals(1L, renewals.generation)
+    }
 }
