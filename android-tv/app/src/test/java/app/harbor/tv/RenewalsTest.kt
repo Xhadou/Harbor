@@ -36,13 +36,49 @@ class RenewalsTest {
         assertEquals(2, calls)
     }
 
-    @Test fun aFailedRenewalIsReportedAndNotRemembered() = runTest {
+    @Test fun aDefinitiveFailureIsRememberedForAWhile() = runTest {
+        var clock = 1_000L
+        var calls = 0
+        val renewals = Renewals(now = { clock }) { calls++; false }
+        assertFalse(renewals.after401(renewals.generation))
+        clock += 5_000
+        // the next saves against the same dead session do not each try to renew it
+        assertFalse(renewals.after401(renewals.generation))
+        assertFalse(renewals.after401(renewals.generation))
+        assertEquals(1, calls)
+    }
+
+    @Test fun aRememberedFailureIsTriedAgainOnceItHasAged() = runTest {
+        var clock = 1_000L
         var ok = false
         var calls = 0
-        val renewals = Renewals { calls++; ok }
-        val began = renewals.generation
-        assertFalse(renewals.after401(began))
+        val renewals = Renewals(now = { clock }) { calls++; ok }
+        assertFalse(renewals.after401(renewals.generation))
+        clock += Renewals.REMEMBER_FAILURE_MS + 1
         ok = true
+        assertTrue(renewals.after401(renewals.generation))
+        assertEquals(2, calls)
+    }
+
+    @Test fun aSignInForgetsAFailedRenewal() = runTest {
+        var ok = false
+        var calls = 0
+        val renewals = Renewals(now = { 1_000L }) { calls++; ok }
+        assertFalse(renewals.after401(renewals.generation))
+        renewals.reset()
+        ok = true
+        assertTrue(renewals.after401(renewals.generation))
+        assertEquals(2, calls)
+    }
+
+    @Test fun aNetworkFailureWhileRenewingPassesOnAndIsNotRemembered() = runTest {
+        var down = true
+        var calls = 0
+        val renewals = Renewals(now = { 1_000L }) { calls++; if (down) throw networkFailure(); true }
+        val began = renewals.generation
+        val e = runCatching { renewals.after401(began) }.exceptionOrNull() as HarborException
+        assertTrue(e.retryable)
+        down = false
         assertTrue(renewals.after401(began))
         assertEquals(2, calls)
     }

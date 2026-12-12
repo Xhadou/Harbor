@@ -126,8 +126,7 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
         val id = cw["id"]?.jsonPrimitive?.contentOrNull ?: return false
         val t = cw["t"]?.jsonPrimitive?.longOrNull ?: System.currentTimeMillis()
         return editSealed(syncId, "sealed.watching") { next ->
-            next["cw"] = withEntry(next["cw"], id, t, if (finishedMovie) null else cw)
-            next["resume"] = withEntry(next["resume"], resumeKey, t, if (finishedMovie) null else resume)
+            editWatching(next, id, cw, resumeKey, resume, finishedMovie, t)
         }
     }
 
@@ -138,16 +137,7 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
      */
     suspend fun recordWatched(syncId: String, id: String, season: Int?, episode: Int?): Boolean {
         val t = System.currentTimeMillis()
-        return editSealed(syncId, "sealed.watched") { next ->
-            if (season != null && episode != null) {
-                val key = "$id|$season|$episode"
-                next["episodes"] = withEntry(next["episodes"], key, t, JsonObject(emptyMap()), set = true)
-                next["unwatched"] = withEntry(next["unwatched"], key, t, null)
-                next["unwatchedAt"] = withEntry(next["unwatchedAt"], key, t, null)
-            } else {
-                next["movies"] = withEntry(next["movies"], id, t, JsonObject(emptyMap()), set = true)
-            }
-        }
+        return editSealed(syncId, "sealed.watched") { next -> editWatched(next, id, season, episode, t) }
     }
 
     /**
@@ -157,18 +147,7 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
      */
     suspend fun recordUnwatched(syncId: String, id: String, season: Int?, episode: Int?): Boolean {
         val t = System.currentTimeMillis()
-        return editSealed(syncId, "sealed.watched") { next ->
-            if (season != null && episode != null) {
-                val key = "$id|$season|$episode"
-                next["episodes"] = withEntry(next["episodes"], key, t, null)
-                next["watchedAt"] = withEntry(next["watchedAt"], key, t, null)
-                next["unwatched"] = withEntry(next["unwatched"], key, t, JsonObject(emptyMap()), set = true)
-                next["unwatchedAt"] = withEntry(next["unwatchedAt"], key, t, JsonPrimitive(t))
-            } else {
-                next["movies"] = withEntry(next["movies"], id, t, null)
-                next["flags"] = withEntry(next["flags"], id, t, null)
-            }
-        }
+        return editSealed(syncId, "sealed.watched") { next -> editUnwatched(next, id, season, episode, t) }
     }
 
     /**
@@ -177,11 +156,7 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
      */
     suspend fun recordDismissed(syncId: String, ids: Collection<String>, videoId: String?): Boolean {
         val t = System.currentTimeMillis()
-        return editSealed(syncId, "sealed.watching") { next ->
-            var store = next["dismissed"]
-            for (id in ids) store = withEntry(store, id, t, buildJsonObject { put("t", t); videoId?.let { put("v", it) } })
-            next["dismissed"] = store ?: JsonObject(emptyMap())
-        }
+        return editSealed(syncId, "sealed.watching") { next -> editDismissed(next, ids, videoId, t) }
     }
 
     /**
@@ -190,11 +165,7 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
      * library's owners map.
      */
     suspend fun recordOwnership(syncId: String, ids: Collection<String>, on: Boolean, t: Long = System.currentTimeMillis()): Boolean =
-        editSealed(syncId, "sealed.library") { next ->
-            var owners = next["owners"]
-            for (id in ids) owners = withEntry(owners, id, t, buildJsonObject { put("on", on); put("t", t) })
-            next["owners"] = owners ?: JsonObject(emptyMap())
-        }
+        editSealed(syncId, "sealed.library") { next -> editOwnership(next, ids, on, t) }
 
     /**
      * Opens the profile's sealed section, lets `change` edit it, seals and sends it back,
@@ -227,11 +198,15 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
             val payload = if (sealed == null) JsonObject(emptyMap()) else openSealed(raw, context, sealed) as? JsonObject ?: return false
             val next = payload.toMutableMap()
             if (!change(next)) return true
+            // Removal records older than 90 days, or beyond the newest 5000, go on every write (keyed-merge.ts).
+            val edited = pruneRemovals(JsonObject(next), System.currentTimeMillis())
             val budget = SyncLimits.budget(key)
-            var doc = seal(JsonObject(next))
+            var doc = seal(edited)
             if (bytes(doc) > budget) {
                 // The oldest history goes first; what is refused outright is not sent in vain.
-                val fit = trimToBudget(JsonObject(next), budget) { bytes(seal(it)) } ?: throw tooLarge()
+                // As on the Mac, what is left out here is only left out of the cloud copy: no removal
+                // record is written for it, which would delete the entry on every other device.
+                val fit = trimToBudget(edited, budget) { bytes(seal(it)) } ?: throw tooLarge()
                 android.util.Log.w("HarborTV", "$key over its size limit: ${fit.dropped} oldest entries left out")
                 doc = seal(fit.payload)
             }
@@ -242,24 +217,6 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
             }
         }
         throw keptRefusing()
-    }
-
-    /**
-     * One keyed store with `key` written at `t`, or removed at `t` when `value` is null. A set's
-     * entries carry only their time (keyed-merge.ts trackStore).
-     */
-    private fun withEntry(store: JsonElement?, key: String, t: Long, value: JsonElement?, set: Boolean = false): JsonObject {
-        val o = store as? JsonObject
-        val items = ((o?.get("items") as? JsonObject) ?: JsonObject(emptyMap())).toMutableMap()
-        val gone = ((o?.get("gone") as? JsonObject) ?: JsonObject(emptyMap())).toMutableMap()
-        if (value == null) {
-            items.remove(key)
-            gone[key] = JsonPrimitive(t)
-        } else {
-            items[key] = buildJsonObject { put("t", t); if (!set) put("v", value) }
-            gone.remove(key)
-        }
-        return buildJsonObject { put("items", JsonObject(items)); put("gone", JsonObject(gone)) }
     }
 
     /** The profile's own sign-ins to other services, as its vault carries them (account-signins.ts). */
@@ -316,13 +273,9 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
         ((open(syncId, "vault") as? JsonObject)?.get("settings") as? JsonObject)?.get(field)
             ?.let { it as? JsonPrimitive }?.contentOrNull?.takeIf { it.isNotBlank() }
 
-    private fun items(payload: JsonElement?, store: String): Map<String, JsonObject> =
-        ((payload as? JsonObject)?.get(store) as? JsonObject)?.get("items")?.let { it as? JsonObject }
-            ?.mapNotNull { (k, v) -> (v as? JsonObject)?.let { k to it } }?.toMap().orEmpty()
-
     /** Which titles the profile put in (or took out of) the library it shares. */
     fun owners(syncId: String): Map<String, OwnerRecord> =
-        items(open(syncId, "sealed.library"), "owners").mapNotNull { (id, e) ->
+        storeItems(open(syncId, "sealed.library"), "owners").mapNotNull { (id, e) ->
             val v = e["v"] as? JsonObject ?: return@mapNotNull null
             val on = v["on"]?.jsonPrimitive?.contentOrNull?.toBooleanStrictOrNull() ?: return@mapNotNull null
             id to OwnerRecord(on, v["t"]?.jsonPrimitive?.longOrNull ?: e["t"]?.jsonPrimitive?.longOrNull ?: 0L)
@@ -332,42 +285,15 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
     fun watchedMarks(syncId: String): WatchedMarks {
         val payload = open(syncId, "sealed.watched")
         return WatchedMarks(
-            episodes = items(payload, "episodes").keys,
-            unwatched = items(payload, "unwatched").keys,
-            movies = items(payload, "movies").keys + items(payload, "flags").keys,
+            episodes = storeItems(payload, "episodes").keys,
+            unwatched = storeItems(payload, "unwatched").keys,
+            movies = storeItems(payload, "movies").keys + storeItems(payload, "flags").keys,
         )
     }
 
     /** The profile's own Continue Watching (local-cw.ts entries), newest first, without finished or dismissed ones. */
-    fun privateContinue(syncId: String): List<LibItem> {
-        val payload = open(syncId, "sealed.watching")
-        val dismissed = items(payload, "dismissed").mapValues { (_, e) -> num(e["t"]) ?: 0L }
-        // A film marked watched hides its saved place unless it was played again after the mark.
-        val marks = open(syncId, "sealed.watched")
-        val filmMarks = (items(marks, "movies") + items(marks, "flags")).mapValues { (_, e) -> num(e["t"]) ?: 0L }
-        return items(payload, "cw").mapNotNull { (key, e) ->
-            val v = e["v"] as? JsonObject ?: return@mapNotNull null
-            val id = v["id"]?.jsonPrimitive?.contentOrNull ?: key
-            val t = num(v["t"]) ?: num(e["t"]) ?: 0L
-            if ((dismissed[key] ?: dismissed[id] ?: -1L) >= t) return@mapNotNull null
-            val pos = num(v["positionMs"]) ?: 0L
-            val dur = num(v["durationMs"]) ?: 0L
-            if (pos <= 0) return@mapNotNull null
-            val type = v["type"]?.jsonPrimitive?.contentOrNull ?: "movie"
-            // Films follow the film rule (done at 90%, or marked watched); an episode keeps its card until 92%.
-            if (type == "movie") {
-                if (movieDoneWith(pos, dur, (filmMarks[id] ?: filmMarks[key] ?: -1L) >= t)) return@mapNotNull null
-            } else if (dur > 0 && pos.toDouble() / dur >= 0.92) return@mapNotNull null
-            t to LibItem(
-                _id = id,
-                name = v["name"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-                type = type,
-                poster = v["poster"]?.jsonPrimitive?.contentOrNull,
-                _mtime = isoOf(t),
-                state = LibState(timeOffset = pos, duration = dur, video_id = v["videoId"]?.jsonPrimitive?.contentOrNull ?: id),
-            )
-        }.sortedByDescending { it.first }.map { it.second }.distinctBy { it._id }
-    }
+    fun privateContinue(syncId: String): List<LibItem> =
+        privateContinueOf(open(syncId, "sealed.watching")) { open(syncId, "sealed.watched") }
 
     private fun num(e: JsonElement?): Long? = (e as? JsonPrimitive)?.let { it.longOrNull ?: it.doubleOrNull?.toLong() }
 

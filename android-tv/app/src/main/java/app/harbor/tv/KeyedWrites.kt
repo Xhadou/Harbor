@@ -1,0 +1,150 @@
+package app.harbor.tv
+
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.put
+
+/*
+ * The edits the TV makes to a profile's sealed sections, and the read of its private Continue
+ * Watching, kept apart from the vault's sealing and sending so they can be checked on their own.
+ * The stores are the Mac's keyed stores (keyed-merge.ts): `{ items: { key: { t, v } }, gone }`.
+ */
+
+private const val DAY_MS = 24L * 60 * 60 * 1000
+
+/** How long a removal record is kept (GONE_KEEP_MS in keyed-merge.ts). */
+internal const val GONE_KEEP_MS = 90 * DAY_MS
+
+/** However recent, no more removal records than this stay or travel (GONE_MAX in keyed-merge.ts). */
+internal const val GONE_MAX = 5000
+
+private fun JsonElement?.millis(): Long? = (this as? JsonPrimitive)?.let { it.longOrNull ?: it.doubleOrNull?.toLong() }
+
+/**
+ * One keyed store with `key` written at `t`, or removed at `t` when `value` is null. A set's
+ * entries carry only their time (keyed-merge.ts trackStore).
+ */
+internal fun keyedWith(store: JsonElement?, key: String, t: Long, value: JsonElement?, set: Boolean = false): JsonObject {
+    val o = store as? JsonObject
+    val items = ((o?.get("items") as? JsonObject) ?: JsonObject(emptyMap())).toMutableMap()
+    val gone = ((o?.get("gone") as? JsonObject) ?: JsonObject(emptyMap())).toMutableMap()
+    if (value == null) {
+        items.remove(key)
+        gone[key] = JsonPrimitive(t)
+    } else {
+        items[key] = buildJsonObject { put("t", t); if (!set) put("v", value) }
+        gone.remove(key)
+    }
+    return buildJsonObject { put("items", JsonObject(items)); put("gone", JsonObject(gone)) }
+}
+
+/**
+ * The payload with every store's removal records aged as the Mac ages them (pruneGone in
+ * keyed-merge.ts): none older than 90 days at `now`, and the newest 5000 at most. Records
+ * that are not a time are dropped, as the Mac's normalisation does. Fields that are not
+ * keyed stores are left alone.
+ */
+internal fun pruneRemovals(payload: JsonObject, now: Long): JsonObject = JsonObject(payload.mapValues { (_, v) ->
+    val store = v as? JsonObject ?: return@mapValues v
+    val gone = store["gone"] as? JsonObject ?: return@mapValues v
+    val fresh = gone.entries.mapNotNull { (k, e) -> e.millis()?.takeIf { it >= now - GONE_KEEP_MS }?.let { k to e } }
+    val kept = if (fresh.size > GONE_MAX) fresh.sortedByDescending { it.second.millis() }.take(GONE_MAX) else fresh
+    if (kept.size == gone.size) v else JsonObject(store + ("gone" to JsonObject(kept.toMap())))
+})
+
+/** One playback into the profile's Continue Watching and resume point; a finished film leaves both. */
+internal fun editWatching(next: MutableMap<String, JsonElement>, id: String, cw: JsonObject, resumeKey: String, resume: JsonObject, finishedMovie: Boolean, t: Long) {
+    next["cw"] = keyedWith(next["cw"], id, t, if (finishedMovie) null else cw)
+    next["resume"] = keyedWith(next["resume"], resumeKey, t, if (finishedMovie) null else resume)
+}
+
+/** A finished episode (`season`/`episode`) or film ticked watched; an earlier "unwatched" for it is taken back. */
+internal fun editWatched(next: MutableMap<String, JsonElement>, id: String, season: Int?, episode: Int?, t: Long) {
+    if (season != null && episode != null) {
+        val key = "$id|$season|$episode"
+        next["episodes"] = keyedWith(next["episodes"], key, t, JsonObject(emptyMap()), set = true)
+        next["unwatched"] = keyedWith(next["unwatched"], key, t, null)
+        next["unwatchedAt"] = keyedWith(next["unwatchedAt"], key, t, null)
+    } else {
+        next["movies"] = keyedWith(next["movies"], id, t, JsonObject(emptyMap()), set = true)
+    }
+}
+
+/**
+ * A watched mark taken back: an episode leaves the watched set and joins the unwatched one,
+ * with its time, which wins over Stremio's own tick; a film leaves both of its sets.
+ */
+internal fun editUnwatched(next: MutableMap<String, JsonElement>, id: String, season: Int?, episode: Int?, t: Long) {
+    if (season != null && episode != null) {
+        val key = "$id|$season|$episode"
+        next["episodes"] = keyedWith(next["episodes"], key, t, null)
+        next["watchedAt"] = keyedWith(next["watchedAt"], key, t, null)
+        next["unwatched"] = keyedWith(next["unwatched"], key, t, JsonObject(emptyMap()), set = true)
+        next["unwatchedAt"] = keyedWith(next["unwatchedAt"], key, t, JsonPrimitive(t))
+    } else {
+        next["movies"] = keyedWith(next["movies"], id, t, null)
+        next["flags"] = keyedWith(next["flags"], id, t, null)
+    }
+}
+
+/** A dismissal at `t` for each id: it hides every entry not newer than it. */
+internal fun editDismissed(next: MutableMap<String, JsonElement>, ids: Collection<String>, videoId: String?, t: Long) {
+    var store = next["dismissed"]
+    for (id in ids) store = keyedWith(store, id, t, buildJsonObject { put("t", t); videoId?.let { put("v", it) } })
+    next["dismissed"] = store ?: JsonObject(emptyMap())
+}
+
+/** Titles put in or out of the profile's share of a shared library: one `{ on, t }` per id. */
+internal fun editOwnership(next: MutableMap<String, JsonElement>, ids: Collection<String>, on: Boolean, t: Long) {
+    var owners = next["owners"]
+    for (id in ids) owners = keyedWith(owners, id, t, buildJsonObject { put("on", on); put("t", t) })
+    next["owners"] = owners ?: JsonObject(emptyMap())
+}
+
+/** The entries of one store of a sealed payload, by key. */
+internal fun storeItems(payload: JsonElement?, store: String): Map<String, JsonObject> =
+    ((payload as? JsonObject)?.get(store) as? JsonObject)?.get("items")?.let { it as? JsonObject }
+        ?.mapNotNull { (k, v) -> (v as? JsonObject)?.let { k to it } }?.toMap().orEmpty()
+
+/**
+ * The profile's own Continue Watching (local-cw.ts entries), newest first, without finished or
+ * dismissed ones. `watched` is the profile's sealed watched marks; it is asked for only when a
+ * film's mark has to be looked up, so a list of episodes opens nothing more.
+ */
+internal fun privateContinueOf(watching: JsonElement?, watched: () -> JsonElement?): List<LibItem> {
+    val dismissed = storeItems(watching, "dismissed").mapValues { (_, e) -> e["t"].millis() ?: 0L }
+    // A film marked watched hides its saved place unless it was played again after the mark.
+    val filmMarks by lazy {
+        val marks = watched()
+        (storeItems(marks, "movies") + storeItems(marks, "flags")).mapValues { (_, e) -> e["t"].millis() ?: 0L }
+    }
+    return storeItems(watching, "cw").mapNotNull { (key, e) ->
+        val v = e["v"] as? JsonObject ?: return@mapNotNull null
+        val id = v["id"]?.jsonPrimitive?.contentOrNull ?: key
+        val t = v["t"].millis() ?: e["t"].millis() ?: 0L
+        if ((dismissed[key] ?: dismissed[id] ?: -1L) >= t) return@mapNotNull null
+        val pos = v["positionMs"].millis() ?: 0L
+        val dur = v["durationMs"].millis() ?: 0L
+        if (pos <= 0) return@mapNotNull null
+        val type = v["type"]?.jsonPrimitive?.contentOrNull ?: "movie"
+        // Films follow the film rule (done at 90%, or marked watched); an episode keeps its card until 92%.
+        if (type == "movie") {
+            if (movieDoneWith(pos, dur, (filmMarks[id] ?: filmMarks[key] ?: -1L) >= t)) return@mapNotNull null
+        } else if (episodeDoneWith(pos, dur)) return@mapNotNull null
+        t to LibItem(
+            _id = id,
+            name = v["name"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+            type = type,
+            poster = v["poster"]?.jsonPrimitive?.contentOrNull,
+            _mtime = isoOf(t),
+            state = LibState(timeOffset = pos, duration = dur, video_id = v["videoId"]?.jsonPrimitive?.contentOrNull ?: id),
+        )
+    }.sortedByDescending { it.first }.map { it.second }.distinctBy { it._id }
+}

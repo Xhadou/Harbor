@@ -19,3 +19,10 @@ fun movieDoneWith(timeOffset: Long, duration: Long, flaggedWatched: Boolean): Bo
     val ratio = if (duration > 0) timeOffset.toDouble() / duration else 0.0
     return flaggedWatched && ratio < CW_WATCHED_RATIO
 }
+
+/** An episode card of the profile's own Continue Watching stays until this share of its length (a little past the 90% a title is finished). */
+const val CW_EPISODE_DONE_RATIO = 0.92
+
+/** Whether a saved episode place is past the point its card leaves the profile's own Continue Watching. */
+fun episodeDoneWith(timeOffset: Long, duration: Long): Boolean =
+    duration > 0 && timeOffset.toDouble() / duration >= CW_EPISODE_DONE_RATIO
