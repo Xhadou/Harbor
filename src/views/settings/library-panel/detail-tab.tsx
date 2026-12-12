@@ -13,7 +13,7 @@ export function DetailTab() {
   return (
     <>
       <Section
-        title={isMacDesktop() ? t("Title pages") : t("Show pages")}
+        title={t("Title pages")}
         subtitle={t("How a show or movie detail page behaves when you open it.")}
       >
         <ToggleRow
