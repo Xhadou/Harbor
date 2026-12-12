@@ -43,6 +43,23 @@ node test/protocol.mjs                              # BASE=https://... runs it a
 npx wrangler d1 execute harbor-service --remote --command "SELECT id, kind, at, body FROM reports ORDER BY id DESC LIMIT 20"
 ```
 
+## People rankings
+
+The People page reads `/rank/manifest.json` and `/rank/<source>-<department>-all.json` (public,
+cached an hour), kept in the `rank_lists` table. `.github/workflows/rankings-refresh.yml` rebuilds
+them every Monday with `scripts/refresh-rankings.mjs`: TMDB's popular and trending people, split
+into Acting, Directing, Production and Writing (100 each), plus a consensus of the two, with each
+person's movement against the previous week. `PUT /admin/rankings` stores them (`ADMIN_KEY`; an
+empty text removes a list). The job needs the repository secrets `SERVICE_ADMIN_KEY` and
+`TMDB_API_KEY`. The old Harbor Rank, Rising Stars, Contenders and country lists are not built: they
+needed award and rating data we do not have, so the manifest does not name them and the app does
+not show them. To run by hand:
+
+    BASE=https://<service> ADMIN_KEY=<key> TMDB_KEY=<key> node scripts/refresh-rankings.mjs
+
+A run that finds too little data stops without replacing anything. Lists are only ever people TMDB
+already publishes (a name, a picture path and known-for titles).
+
 ## IMDb ratings
 
 `/api/imdb/title/<tt>` and `/api/imdb/episodes/<tt>` read pieces built from IMDb's published dataset
