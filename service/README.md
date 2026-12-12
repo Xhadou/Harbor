@@ -150,6 +150,10 @@ signed in can report a profile (`POST /social/report`); reports are rows in `rep
   notifications, picture and place in friend lists and counts are left out for everyone else until
   it is unhidden. It still sees its own page, but its picture is not served to anyone (the picture
   route is public) until then.
+- A notice that names a person ("<name> sent you a friend request", "... accepted your friend
+  request", "... sent you a collection: <name>") is worded when it is read, from that person's
+  current alias (or username), so a rename, reset or a changed display name shows at once and the
+  old name is not shown again. Notices without a person (the operator's) keep their stored text.
 - A daily job (`src/cleanup.ts`, cron in `wrangler.toml`) deletes profile reports 30 days after they
   were sent if they were dealt with or dismissed, and 90 days after if nobody looked at them. Bug
   reports and rating-prompt answers go after 90 days. Collections sent to a friend (`shares`) and
