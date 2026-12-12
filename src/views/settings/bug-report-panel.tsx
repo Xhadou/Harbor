@@ -1,6 +1,7 @@
-import { AlertTriangle, AtSign, Award, User } from "./icons";
+import { AlertTriangle, AtSign, Award, FileText, User } from "./icons";
 import { GitHubIcon } from "@/components/github-icon";
 import { useEffect, useId, useState, type ReactNode } from "react";
+import { invoke } from "@tauri-apps/api/core";
 import { useAuth } from "@/lib/auth";
 import { loadInstalled } from "@/lib/addon-store";
 import { userAddons } from "@/lib/addons";
@@ -16,6 +17,7 @@ import { usePlaylists } from "@/lib/iptv/playlists-store";
 import { useT } from "@/lib/i18n";
 import { SettingRow } from "./kit";
 import { Section, ToggleRow } from "./shared";
+import { SButton } from "./ui";
 import { usePageActions } from "./page-actions";
 import { ContributorCard } from "./bug-report/contributor-card";
 import { DiagnosticsCard } from "./bug-report/diagnostics-card";
@@ -259,6 +261,13 @@ export function BugReportPanel() {
       </Section>
 
       <Section
+        title={t("Player log")}
+        subtitle={t("If a stream or the video player misbehaves, the log usually names the cause.")}
+      >
+        <ExportLogButton />
+      </Section>
+
+      <Section
         title={t("Contact & credit")}
         subtitle={t(
           "Optional. Leave your contact details if we may follow up, and choose whether you want public credit.",
@@ -322,6 +331,46 @@ export function BugReportPanel() {
         </div>
       )}
     </>
+  );
+}
+
+function ExportLogButton() {
+  const t = useT();
+  const [state, setState] = useState<"idle" | "exporting" | "done" | "error">("idle");
+  const [detail, setDetail] = useState<string | null>(null);
+
+  const run = async () => {
+    setState("exporting");
+    setDetail(null);
+    try {
+      await invoke<string>("mpv_export_log");
+      setState("done");
+      setDetail(t("Saved to Downloads as harbor-mpv-log.txt"));
+    } catch (e) {
+      setState("error");
+      setDetail(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const done = state === "done" && detail;
+
+  return (
+    <SettingRow
+      icon={<FileText size={18} strokeWidth={1.9} />}
+      label={t("Export player log")}
+      desc={done ? detail : undefined}
+      warn={
+        state === "error" && detail ? t("Export failed: {error}", { error: detail }) : undefined
+      }
+    >
+      <SButton onClick={() => void run()} disabled={state === "exporting"}>
+        {state === "exporting"
+          ? t("Exporting…")
+          : state === "done"
+            ? t("Export again")
+            : t("Export log")}
+      </SButton>
+    </SettingRow>
   );
 }
 

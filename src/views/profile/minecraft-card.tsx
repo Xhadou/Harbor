@@ -22,13 +22,7 @@ function safeBg(url?: string): string | null {
   return u;
 }
 
-export function MinecraftCard({
-  name,
-  background,
-}: {
-  name?: string;
-  background?: string;
-}) {
+export function MinecraftCard({ name, background }: { name?: string; background?: string }) {
   const t = useT();
   const [pose, setPose] = useState(POSES[0]);
   const [failed, setFailed] = useState(false);

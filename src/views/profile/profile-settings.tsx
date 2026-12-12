@@ -35,11 +35,7 @@ import { ProfileMedia } from "./profile-media";
 import { LocationSelect } from "./location-select";
 import { AboutEditor } from "./about-editor";
 import { useCustomUrlAvailability, type UrlStatus } from "./use-customurl-availability";
-import type {
-  FriendsVisibility,
-  ProfileSettingsInput,
-  ProfileSummary,
-} from "./profile-types";
+import type { FriendsVisibility, ProfileSettingsInput, ProfileSummary } from "./profile-types";
 
 function Field({
   label,
@@ -764,7 +760,6 @@ export function ProfileSettings({
                         />
                       </button>
                     </div>
-
                   </div>
                 )}
               </div>

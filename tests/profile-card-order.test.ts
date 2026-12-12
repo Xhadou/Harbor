@@ -29,7 +29,16 @@ test("the owner still sees hidden cards while arranging them", () => {
 
 test("a layout saved with cards that no longer exist keeps the cards that do", () => {
   const layout = sanitizeLayout({
-    order: ["comments", "ratings", "about", "canvas", "showcase", "favgames", "activity", "favmusic"],
+    order: [
+      "comments",
+      "ratings",
+      "about",
+      "canvas",
+      "showcase",
+      "favgames",
+      "activity",
+      "favmusic",
+    ],
     hidden: ["comments", "favbooks", "activity"],
   });
   assert.deepEqual(layout, { order: ["about", "activity"], hidden: ["activity"] });

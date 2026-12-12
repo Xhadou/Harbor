@@ -1,12 +1,4 @@
-import {
-  Check,
-  ImagePlus,
-  Loader2,
-  MapPin,
-  Settings2,
-  UserMinus,
-  UserPlus,
-} from "lucide-react";
+import { Check, ImagePlus, Loader2, MapPin, Settings2, UserMinus, UserPlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ConfirmableAction } from "@/components/context-menu/action-items";
 import { countryFlagSrc } from "@/components/flag";
