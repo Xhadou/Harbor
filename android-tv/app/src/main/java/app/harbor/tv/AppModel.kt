@@ -81,6 +81,9 @@ private const val MAX_FALLBACKS = 3
 /** First try at once, then after 5 s, 20 s and a minute: long enough to ride out a slow spell. */
 private val SAVE_RETRY_WAITS_MS = longArrayOf(0, 5_000, 20_000, 60_000)
 
+/** A failure worth another try: Harbor refusing for good (too large, bad request) would only fail again. */
+internal fun Throwable.canRetry(): Boolean = (this as? HarborException)?.retryable ?: true
+
 /**
  * Runs `attempt` after each wait in turn until it succeeds, and stops once the save is no
  * longer wanted (a newer one carries the newer position). A timed-out save on closing the
@@ -1453,11 +1456,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 vaultWrites.withLock {
                     var reached = true
                     val ok = runCatching { vault.recordWatching(profile.syncId, cw, resumeKey, resume, finishedMovie) }
-                        .onFailure { reached = false; android.util.Log.w("HarborTV", "vault write failed: $it") }.getOrDefault(false)
+                        .onFailure { reached = !it.canRetry(); android.util.Log.w("HarborTV", "vault write failed: $it") }.getOrDefault(false)
                     android.util.Log.i("HarborTV", "vault watching write ${if (ok) "sent" else "not sent"}")
                     if (reached && watched && !alreadyWatched(profile, p.id, season, episode)) {
                         val sent = runCatching { vault.recordWatched(profile.syncId, p.id, season, episode) }
-                            .onFailure { reached = false; android.util.Log.w("HarborTV", "vault watched write failed: $it") }.getOrDefault(false)
+                            .onFailure { reached = !it.canRetry(); android.util.Log.w("HarborTV", "vault watched write failed: $it") }.getOrDefault(false)
                         android.util.Log.i("HarborTV", "vault watched write ${if (sent) "sent" else "not sent"}")
                     }
                     reached

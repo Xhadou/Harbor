@@ -1,0 +1,101 @@
+package app.harbor.tv
+
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/**
+ * A refusal or failure from Harbor's servers, with `message` already fit to show.
+ * `status` is 0 when the servers were not reached at all.
+ */
+class HarborException(val status: Int, val code: String?, message: String) : Exception(message) {
+    /** Passing trouble (no connection, a busy or restarting server); the same request may get through later. */
+    val retryable: Boolean get() = status == 0 || status == 408 || status == 409 || status == 429 || status >= 500
+}
+
+// The wording of src/lib/account/error-messages.ts, for the codes the service sends.
+private val BY_CODE = mapOf(
+    "username_taken" to "That username is already taken. Try a different one.",
+    "bad_credentials" to "That username and password don't match. Check both and try again.",
+    "banned" to "This account has been suspended. Reach out to support if you think that's wrong.",
+    "rate_limited" to "Too many attempts in a row. Wait a minute, then try again.",
+    "auth_required" to "Please sign in again to continue.",
+    "recovery_invalid" to "That username and recovery key don't match.",
+    "refresh_invalid" to "Your session expired. Sign in again.",
+    "slow_down" to "You're doing that too fast. Wait a moment and try again.",
+    "blocked_text" to "That text isn't allowed. Try different wording.",
+    "password_too_short" to "Your password needs to be at least 8 characters.",
+    "challenge_invalid" to "That verification attempt expired. Start it again.",
+    "too_large" to TOO_LARGE,
+    "too_many_writes" to "That is too much to sync at once. Try again in a moment.",
+)
+
+private val BY_REASON = mapOf(
+    "password_too_short" to "Your password needs to be at least 8 characters.",
+    "too-short" to "That name is too short. Use at least 3 characters.",
+    "invalid" to "That name has characters that aren't allowed. Stick to letters, numbers, and underscores.",
+    "reserved" to "That name is reserved. Pick a different one.",
+    "taken" to "That name is already taken. Try another.",
+    "profanity" to "Please choose a different name.",
+    "max-length" to "That name is too long.",
+)
+
+private const val TOO_LARGE = "That is too much to sync. Older entries were dropped, but it still did not fit."
+private const val VALIDATION = "Please check the details you entered and try again."
+private const val NETWORK = "Couldn't reach Harbor. Check your connection and try again."
+private const val UNAVAILABLE = "Harbor isn't answering right now. Try again in a moment."
+private const val GENERIC = "Something went wrong. Try again."
+
+/** What to tell the user for a service `{error}` code (and `message` reason), else for the HTTP status alone. */
+internal fun accountMessage(code: String?, reason: String?, status: Int): String {
+    if (code == "validation") return BY_REASON[reason] ?: VALIDATION
+    BY_REASON[reason]?.let { return it }
+    BY_CODE[code]?.let { return it }
+    return when {
+        status == 429 -> BY_CODE.getValue("rate_limited")
+        status == 401 -> BY_CODE.getValue("auth_required")
+        status == 413 -> TOO_LARGE
+        status == 408 || status >= 500 -> UNAVAILABLE
+        else -> GENERIC
+    }
+}
+
+/**
+ * The failure behind a non-success answer. `body` is JSON `{error, message?}` from the service,
+ * but may be anything: Cloudflare answers with an HTML page when it refuses or the service is down.
+ */
+internal fun apiFailure(status: Int, body: String): HarborException {
+    val o = runCatching { Parser.parseToJsonElement(body) }.getOrNull() as? JsonObject
+    val code = o?.get("error")?.jsonPrimitive?.contentOrNull
+    val reason = o?.get("message")?.jsonPrimitive?.contentOrNull
+    return HarborException(status, code, accountMessage(code, reason, status))
+}
+
+internal fun networkFailure() = HarborException(0, "network", NETWORK)
+
+internal fun unexpectedAnswer() = HarborException(0, "unexpected", GENERIC)
+
+/** Every attempt met a newer revision of the document: others keep writing it. */
+internal fun keptRefusing() = HarborException(409, "conflict", "Harbor kept refusing the change. Try again in a moment.")
+
+/** Nothing left to give up and the document still doesn't fit. */
+internal fun tooLarge() = HarborException(413, "too_large", TOO_LARGE)
+
+/**
+ * One renewal at a time. Several requests refused together (a state pull asks two servers at once)
+ * must not each renew: every renewal issues a fresh secret, and a stale reply stored last ends
+ * the session at its next renewal. A request refused after another one has already renewed
+ * simply uses the new token.
+ */
+internal class Renewals(private val renew: suspend () -> Boolean) {
+    private val lock = Mutex()
+    @Volatile var generation = 0L
+        private set
+
+    /** True when the token is fresh to try again: renewed now, or already renewed since `began` (the generation the request was sent under). */
+    suspend fun after401(began: Long): Boolean = lock.withLock {
+        if (generation != began) true else renew().also { if (it) generation++ }
+    }
+}
