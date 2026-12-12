@@ -102,6 +102,7 @@ function fixture(options = {}) {
   const client = load("src/lib/account/client.ts");
   modules["./client"] = client;
   const identity = load("src/lib/account/identity.ts");
+  modules["./rate-limit"] = load("src/lib/social/rate-limit.ts");
   const social = load("src/lib/social/client.ts");
   const runner = load("src/lib/account/session-refresh-runner.ts");
   const flush = async () => {
