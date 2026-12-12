@@ -20,7 +20,6 @@ export const MAC_COLORS = {
 
 type MacCoercible = {
   useNativeTitleBar: boolean;
-  hybridTitleBar: boolean;
   heroFull?: boolean;
   resumeDetailScroll?: boolean;
   _macDetailTopV1?: boolean;
@@ -36,19 +35,12 @@ export function coerceMacSettings<T extends MacCoercible>(settings: T, os: OsCla
   // The Mac app has no interface zoom: rows size themselves to the window instead
   // (`macRowFit`), so a scale saved by an earlier build is put back to 100%.
   const zoomed = "uiScale" in settings && settings.uiScale !== 1;
-  if (
-    settings.useNativeTitleBar &&
-    !settings.hybridTitleBar &&
-    !wantsFullHero &&
-    !opensAtTop &&
-    !zoomed
-  ) {
+  if (settings.useNativeTitleBar && !wantsFullHero && !opensAtTop && !zoomed) {
     return settings;
   }
   return {
     ...settings,
     useNativeTitleBar: true,
-    hybridTitleBar: false,
     ...(wantsFullHero ? { heroFull: true } : null),
     ...(opensAtTop ? { resumeDetailScroll: false, _macDetailTopV1: true } : null),
     ...(zoomed ? { uiScale: 1 } : null),

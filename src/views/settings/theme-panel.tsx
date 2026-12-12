@@ -1,5 +1,5 @@
 import { SoftDiv } from "@/components/soft-swap";
-import { AppWindow, Frame, Move, PanelTop, PanelTopDashed } from "./icons";
+import { AppWindow, Frame, Move, PanelTop } from "./icons";
 import { useState, type ReactNode } from "react";
 import { useSettings } from "@/lib/settings";
 import { isMacDesktop } from "@/lib/platform";
@@ -10,7 +10,7 @@ import { useSubTabs } from "./sub-tabs";
 import { AmbienceSection, DisplaySection } from "./theme-panel/display-section";
 import { LogoPicker } from "./theme-panel/logo-picker";
 import { StartupArtworkSettings } from "./theme-panel/startup-artwork";
-import { HybridBarArt, TitleBarArt, WindowControlArt } from "./theme-panel/window-control-art";
+import { TitleBarArt, WindowControlArt } from "./theme-panel/window-control-art";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -70,7 +70,6 @@ function WindowTab() {
             <NativeTitleBarRow />
           </SettingGroup>
           <SettingGroup label={t("Harbor's own bar")}>
-            <HybridBarRow />
             <TopbarAppearanceRow />
             {settings.topbarAppearance !== "transparent" && <TopbarScrollBlurRow />}
           </SettingGroup>
@@ -116,34 +115,6 @@ function NativeTitleBarRow() {
       preview={
         <ArtPreview caption={t("Use the native window title bar")}>
           <TitleBarArt />
-        </ArtPreview>
-      }
-    />
-  );
-}
-
-function HybridBarRow() {
-  const t = useT();
-  const { settings, update } = useSettings();
-  const nativeOn = settings.useNativeTitleBar;
-  const on = settings.hybridTitleBar && !nativeOn;
-  return (
-    <ToggleRow
-      label={t("Native-style hybrid bar")}
-      sub={t(
-        "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.",
-      )}
-      lockReason={
-        nativeOn
-          ? t("Turn off the native window title bar above to use Harbor's hybrid bar instead.")
-          : undefined
-      }
-      value={on}
-      onChange={(hybridTitleBar) => update({ hybridTitleBar })}
-      leading={<PanelTopDashed size={18} strokeWidth={2} />}
-      preview={
-        <ArtPreview caption={t("Native-style hybrid bar")}>
-          <HybridBarArt />
         </ArtPreview>
       }
     />

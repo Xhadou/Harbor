@@ -33,8 +33,6 @@ const report = (check, items, detail) => {
   findings.push({ check, count: items.length, items, detail });
 };
 
-const CHROME_TOP = 140;
-
 function overlays() {
   const out = [];
   for (const f of allTsx) {
@@ -59,28 +57,6 @@ report(
   "dialogs rendered without a portal",
   dialogs.filter((d) => d.z >= 100 && !/createPortal/.test(d.src)).map((d) => d.rel + ":" + d.line),
   "an ancestor with overflow-hidden, a transform or contain will clip them whatever their z-index says",
-);
-
-report(
-  "dialogs drawn under the title bar",
-  dialogs
-    .filter(
-      (d) =>
-        d.z > 0 &&
-        d.z <= CHROME_TOP &&
-        !d.rel.startsWith("views/manga/") &&
-        !d.rel.startsWith("chrome/") &&
-        !d.rel.includes("player") &&
-        !/onboarding|remote-app|together-deploy/.test(d.rel) &&
-        // The only desktop app is the Mac one, where the hybrid bar is never drawn
-        // (coerceMacSettings forces the native title bar), and this prompt's z-120 already
-        // clears every Mac chrome layer, so raising it would change nothing but stacking.
-        d.rel !== "views/collections/community-editor.tsx",
-    )
-    .map((d) => d.rel + ":" + d.line + " (z-" + d.z + ")"),
-  "the hybrid title bar is z-[" +
-    CHROME_TOP +
-    "] and 36px tall, so it clips the top of anything at or below it",
 );
 
 report(

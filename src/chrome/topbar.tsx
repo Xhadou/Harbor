@@ -111,8 +111,6 @@ export function Topbar({ connecting = false }: { connecting?: boolean } = {}) {
     ? "w-[14rem] sm:w-[18rem] lg:w-[22rem] xl:w-[24rem]"
     : "w-[14rem] sm:w-[20rem] lg:w-[24rem] xl:w-[28rem] hover:w-[18rem] sm:hover:w-[24rem] lg:hover:w-[28rem] xl:hover:w-[34rem] focus-within:w-[18rem] sm:focus-within:w-[24rem] lg:focus-within:w-[28rem] xl:focus-within:w-[34rem]";
   const dragProps = IS_TAURI && !fullscreen ? { "data-tauri-drag-region": true } : {};
-  const hybridBar =
-    IS_TAURI && !settings.useNativeTitleBar && settings.hybridTitleBar && !fullscreen;
   return (
     <header
       data-cleannav={settings.topbarAppearance === "transparent" ? "on" : undefined}
@@ -140,9 +138,7 @@ export function Topbar({ connecting = false }: { connecting?: boolean } = {}) {
         {...dragProps}
         data-harbor-topbar-content
         style={mac ? { marginInlineStart: "var(--mac-sidebar-inset)" } : undefined}
-        className={`relative z-10 grid h-full grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:px-8 ${
-          hybridBar ? "pt-11" : ""
-        }`}
+        className="relative z-10 grid h-full grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:px-8"
       >
         <div
           {...dragProps}
@@ -179,7 +175,7 @@ export function Topbar({ connecting = false }: { connecting?: boolean } = {}) {
           // the bar still drags the window like the columns beside it.
           className={`pointer-events-auto min-w-0 max-w-full transition-[width] duration-200 ease-out ${searchWidth} ${mac ? "h-full" : ""}`}
         >
-          {!hideSearch && !hybridBar && <SearchPill />}
+          {!hideSearch && <SearchPill />}
         </div>
         <div
           {...dragProps}
@@ -195,7 +191,7 @@ export function Topbar({ connecting = false }: { connecting?: boolean } = {}) {
               {!onLiveRoot && !kid && <TogetherButton />}
             </div>
           )}
-          {IS_TAURI && !settings.useNativeTitleBar && !settings.hybridTitleBar && (
+          {IS_TAURI && !settings.useNativeTitleBar && (
             <div className="ms-1 flex shrink-0 items-center gap-2">
               <Control label={t("chrome.minimize")} onClick={minimize}>
                 <WindowControlGlyph kind="minimize" />

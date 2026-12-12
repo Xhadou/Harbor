@@ -29,11 +29,6 @@ export function Sidebar() {
 
   const { mark: customMark, wordmark: customWordmark } = useHarborLogo();
   const collapsed = settings.sidebarCollapsed;
-  const hybridBar =
-    typeof window !== "undefined" &&
-    "__TAURI_INTERNALS__" in window &&
-    !settings.useNativeTitleBar &&
-    settings.hybridTitleBar;
 
   return (
     <>
@@ -56,24 +51,21 @@ export function Sidebar() {
           data-harbor-sidebar-brand
           className={`flex shrink-0 items-center justify-center gap-0.5 px-3 text-ink ${
             collapsed ? "" : "lg:justify-start lg:px-7"
-          } ${hybridBar ? "h-12" : "h-20"}`}
+          } h-20`}
         >
-          {!hybridBar && (
-            <span data-harbor-sidebar-mark className="inline-flex shrink-0">
-              {customMark ? (
-                <img
-                  src={customMark}
-                  alt=""
-                  draggable={false}
-                  className={`h-9 w-9 shrink-0 object-contain ${collapsed ? "" : "lg:h-10 lg:w-10"}`}
-                />
-              ) : (
-                <HarborMark className={`h-9 w-9 shrink-0 ${collapsed ? "" : "lg:h-10 lg:w-10"}`} />
-              )}
-            </span>
-          )}
-          {!hybridBar &&
-            !collapsed &&
+          <span data-harbor-sidebar-mark className="inline-flex shrink-0">
+            {customMark ? (
+              <img
+                src={customMark}
+                alt=""
+                draggable={false}
+                className={`h-9 w-9 shrink-0 object-contain ${collapsed ? "" : "lg:h-10 lg:w-10"}`}
+              />
+            ) : (
+              <HarborMark className={`h-9 w-9 shrink-0 ${collapsed ? "" : "lg:h-10 lg:w-10"}`} />
+            )}
+          </span>
+          {!collapsed &&
             (customWordmark ? (
               <img
                 src={customWordmark}
