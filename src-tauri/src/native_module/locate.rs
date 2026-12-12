@@ -10,12 +10,11 @@ struct Manifest {
     sha256: String,
 }
 
-// Where the staged directory can be, on every platform Harbor ships to. resource_dir() is the
-// answer for an installed app: the executable's own directory on Windows, /usr/lib/<app> or the
-// AppImage mount on Linux, Contents/Resources inside the bundle on macOS. The rest are walked
-// because that function resolves to a path that does not exist when the app runs from a cargo
-// target directory, which is every macOS and Linux dev run. macOS keeps resources one level up
-// from the executable rather than beside it, so those two spellings are listed by hand.
+// Where the staged directory can be. resource_dir() is the answer for an installed app:
+// Contents/Resources inside the bundle. The rest are walked because that function resolves to a
+// path that does not exist when the app runs from a cargo target directory, which is every dev
+// run. macOS keeps resources one level up from the executable rather than beside it, so those
+// two spellings are listed by hand.
 fn roots(app: &AppHandle, spec: &ModuleSpec) -> Vec<PathBuf> {
     let mut roots: Vec<PathBuf> = Vec::new();
     if let Ok(res) = app.path().resource_dir() {

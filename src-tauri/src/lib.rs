@@ -40,7 +40,7 @@ mod web_server;
 
 // Desktop-only. Each of these either drives a window, drives a tray or menu,
 // links libmpv, or exists purely to serve one of those. `desktop` is a cfg
-// alias emitted by tauri-build, so on Windows, macOS and Linux the predicate
+// alias emitted by tauri-build, so on macOS the predicate
 // is a compile-time true and the compiler sees exactly the tree it saw before.
 #[cfg(desktop)]
 mod airplay;
@@ -101,14 +101,8 @@ mod monitors;
 mod mpv;
 #[cfg(desktop)]
 mod mpv_preload;
-#[cfg(target_os = "linux")]
-mod linux_gamescope;
-#[cfg(target_os = "linux")]
-mod mpv_render_linux;
 #[cfg(target_os = "macos")]
 mod mpv_render_mac;
-#[cfg(desktop)]
-mod multiview;
 #[cfg(desktop)]
 mod pip;
 #[cfg(target_os = "macos")]
@@ -125,8 +119,6 @@ mod roku;
 mod shaders;
 #[cfg(desktop)]
 mod song_id;
-#[cfg(target_os = "linux")]
-mod song_id_gemini;
 
 // Release builds register the single-instance plugin (see `run`); dev builds
 // leave it out so they can run beside the installed app, and only name it here.
@@ -182,7 +174,6 @@ pub(crate) fn shutdown_services(app: &tauri::AppHandle) {
     release_stremio_scheme(app);
     native_module::shutdown();
     thumbs::shutdown(app);
-    multiview::shutdown(app);
     dvr::shutdown(app);
     stream_proxy::shutdown(app);
     cast_server::stop();
@@ -197,9 +188,6 @@ pub(crate) fn shutdown_services(app: &tauri::AppHandle) {
 pub static CLOSE_FLUSH_DONE: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 #[cfg(desktop)]
-// A Mac puts its window away on close instead of ending the app (`mac_native::window_close`).
-#[cfg(not(target_os = "macos"))]
-static CLOSE_IN_PROGRESS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 #[cfg(desktop)]
 #[tauri::command]
 fn harbor_flush_done() {
@@ -389,8 +377,6 @@ pub fn run() {
 
 #[cfg(desktop)]
 pub fn run() {
-    #[cfg(target_os = "linux")]
-    linux_gamescope::prepare();
     let context = tauri::generate_context!();
     context_review::prepare(context.config()).expect("unsafe context review configuration");
     if !cfg!(feature = "context-review") {
@@ -401,10 +387,6 @@ pub fn run() {
             }
         }
     }
-    #[cfg(target_os = "linux")]
-    svp::prime_svp_env();
-    #[cfg(target_os = "linux")]
-    mpv_render_linux::configure_linux_graphics();
     let _ = rustls::crypto::ring::default_provider().install_default();
     if !cfg!(feature = "context-review") {
         trailer::sweep_cache();
@@ -423,7 +405,6 @@ pub fn run() {
     let fullscreen_state = fullscreen::FullscreenState::new();
     let thumbs_state = thumbs::ThumbsState::new();
     let dvr_state = dvr::DvrState::new();
-    let multiview_state = multiview::MultiviewState::new();
     let modal_overlay_state = modal_overlay::ModalOverlayState::new();
     let app_builder = tauri::Builder::default();
     // Dev builds can run alongside installed Harbor and other dev instances.
@@ -487,7 +468,6 @@ pub fn run() {
         .manage(fullscreen_state)
         .manage(thumbs_state)
         .manage(dvr_state)
-        .manage(multiview_state)
         .manage(modal_overlay_state)
         .manage(discord_rp::DiscordState::new())
         .manage(download::DownloadState::new());
@@ -532,15 +512,6 @@ pub fn run() {
                     crate::ytdlp_update::warm(&handle).await;
                 });
             }
-            #[cfg(target_os = "linux")]
-            {
-                if !cfg!(feature = "context-review") && std::env::var_os("FLATPAK_ID").is_none() {
-                    use tauri_plugin_deep_link::DeepLinkExt;
-                    if let Err(e) = app.deep_link().register_all() {
-                        eprintln!("[harbor::deep-link] register_all failed: {:?}", e);
-                    }
-                }
-            }
             display_fit::install(app.handle());
             install_reveal_failsafe(app.handle());
             ensure_window_on_screen(&app.handle());
@@ -568,7 +539,6 @@ pub fn run() {
                     }
                 });
             }
-            media_controls::ensure_started_on_setup(&app.handle());
             {
                 let handle = app.handle().clone();
                 std::thread::spawn(move || discord_rp::run_loop(handle));
@@ -583,37 +553,6 @@ pub fn run() {
         .on_window_event(|window, event| {
             use tauri::Manager;
 
-            #[cfg(target_os = "linux")]
-            if window.label() == pip_window::PIP_LABEL {
-                if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                    // Keep GTK/Tauri from destroying the host before mpv is
-                    // retargeted back to the main window.
-                    api.prevent_close();
-
-                    let app = window.app_handle().clone();
-                    tauri::async_runtime::spawn(async move {
-                        let state = app.state::<pip_window::PipWindowState>();
-
-                        match pip_window::pip_window_exit(app.clone(), state).await {
-                            Ok(()) => {
-                                // Also handles an already-inactive but visible stale window.
-                                if let Some(pip) =
-                                    app.get_webview_window(pip_window::PIP_LABEL)
-                                {
-                                    let _ = pip.hide();
-                                }
-                            }
-                            Err(error) => {
-                                eprintln!(
-                                    "[harbor::pip] failed to restore video after PiP close: {error}"
-                                );
-                            }
-                        }
-                    });
-                }
-                return;
-            }
-
             if window.label() != "main" {
                 return;
             }
@@ -622,28 +561,6 @@ pub fn run() {
                 tauri::WindowEvent::CloseRequested { api, .. } => {
                     api.prevent_close();
                     mac_native::window_close::put_away(window);
-                }
-                #[cfg(not(target_os = "macos"))]
-                tauri::WindowEvent::CloseRequested { api, .. } => {
-                    if tray::close_to_tray() {
-                        api.prevent_close();
-                        let _ = window.hide();
-                    } else if !CLOSE_IN_PROGRESS.swap(true, std::sync::atomic::Ordering::SeqCst) {
-                        use tauri::Emitter;
-                        api.prevent_close();
-                        CLOSE_FLUSH_DONE.store(false, std::sync::atomic::Ordering::SeqCst);
-                        let _ = window.emit("harbor://app-closing", ());
-                        let w = window.clone();
-                        std::thread::spawn(move || {
-                            for _ in 0..24 {
-                                if CLOSE_FLUSH_DONE.load(std::sync::atomic::Ordering::SeqCst) {
-                                    break;
-                                }
-                                std::thread::sleep(std::time::Duration::from_millis(50));
-                            }
-                            let _ = w.destroy();
-                        });
-                    }
                 }
                 tauri::WindowEvent::Focused(focused) => {
                     use tauri::Emitter;
@@ -845,13 +762,6 @@ pub fn run() {
             dvr::dvr_list,
             dvr::dvr_default_dir,
             dvr::dvr_reveal,
-            multiview::multiview_open,
-            multiview::multiview_prespawn,
-            multiview::multiview_geometry,
-            multiview::multiview_audio_focus,
-            multiview::multiview_close,
-            multiview::multiview_visibility,
-            multiview::multiview_stop_all,
             http_fetch::harbor_fetch,
             http_fetch::clear_thumb_cache,
             http_fetch::thumb_cache_size,

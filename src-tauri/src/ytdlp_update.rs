@@ -392,8 +392,6 @@ impl FileStamp {
                 metadata.ctime_nsec(),
             )
         };
-        #[cfg(not(unix))]
-        let identity = (0, 0, 0, 0);
         Self {
             length: metadata.len(),
             modified: metadata.modified().ok(),
@@ -607,8 +605,6 @@ async fn atomic_write(path: &Path, bytes: &[u8], executable: bool) -> Result<(),
             .await
             .map_err(|_| ())?;
     }
-    #[cfg(not(unix))]
-    let _ = executable;
     tokio::fs::rename(&temporary.0, path).await.map_err(|_| ())
 }
 
@@ -660,11 +656,7 @@ fn now_seconds() -> u64 {
 
 fn platform_asset() -> Option<&'static str> {
     match (std::env::consts::OS, std::env::consts::ARCH) {
-        ("windows", "x86_64") => Some("yt-dlp.exe"),
-        ("windows", "aarch64") => Some("yt-dlp_arm64.exe"),
         ("macos", "x86_64" | "aarch64") => Some("yt-dlp_macos"),
-        ("linux", "x86_64") => Some("yt-dlp_linux"),
-        ("linux", "aarch64") => Some("yt-dlp_linux_aarch64"),
         _ => None,
     }
 }

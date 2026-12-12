@@ -166,8 +166,6 @@ struct MpvSession {
     preload: Arc<crate::mpv_preload::PreloadSelection>,
     mpv: Arc<Mpv>,
     is_live: bool,
-    #[cfg(target_os = "linux")]
-    embedded: bool,
 }
 
 impl MpvState {
@@ -179,52 +177,12 @@ impl MpvState {
 
     /// The live handle, so the render target can be moved to another window without
     /// restarting playback. A second session would re-open the stream and seek.
-    #[cfg(any(target_os = "macos", target_os = "linux"))]
+    #[cfg(target_os = "macos")]
     pub(crate) async fn ctx_addr(&self) -> Option<usize> {
         let guard = self.inner.lock().await;
         guard
             .as_ref()
             .map(|session| session.mpv.ctx.as_ptr() as usize)
-    }
-
-    /// Preserve the exact selected video track while Linux moves the libmpv
-    /// render context between the main and detached PiP windows.
-    #[cfg(target_os = "linux")]
-    pub(crate) async fn selected_video_track(&self) -> Result<Option<String>, String> {
-        let mpv = {
-            let guard = self.inner.lock().await;
-            guard
-                .as_ref()
-                .map(|session| session.mpv.clone())
-                .ok_or_else(|| "mpv not started".to_string())?
-        };
-
-        let vid = mpv
-            .get_property::<String>("vid")
-            .map_err(|error| format!("get vid before render retarget: {error}"))?;
-
-        if vid == "no" {
-            return Ok(None);
-        }
-
-        vid.parse::<u64>()
-            .map_err(|_| format!("unexpected mpv video track id: {vid}"))?;
-
-        Ok(Some(vid))
-    }
-
-    #[cfg(target_os = "linux")]
-    pub(crate) async fn restore_video_track(&self, vid: &str) -> Result<(), String> {
-        let mpv = {
-            let guard = self.inner.lock().await;
-            guard
-                .as_ref()
-                .map(|session| session.mpv.clone())
-                .ok_or_else(|| "mpv not started".to_string())?
-        };
-
-        mpv.set_property("vid", vid)
-            .map_err(|error| format!("restore vid after render retarget: {error}"))
     }
 
     pub(crate) async fn active_file_path(&self) -> Result<Option<String>, String> {
@@ -321,9 +279,6 @@ fn force_c_numeric_locale() {
     }
 }
 
-#[cfg(not(unix))]
-fn force_c_numeric_locale() {}
-
 #[tauri::command]
 pub async fn mpv_probe(_app: AppHandle) -> MpvProbe {
     force_c_numeric_locale();
@@ -350,14 +305,6 @@ pub async fn mpv_probe(_app: AppHandle) -> MpvProbe {
             error: Some(format!("libmpv init failed: {}", e)),
         },
     }
-}
-
-#[cfg(target_os = "linux")]
-pub(crate) fn supports_vapoursynth_filter() -> bool {
-    force_c_numeric_locale();
-    Mpv::new()
-        .and_then(|mpv| mpv.set_property("vf", "vapoursynth"))
-        .is_ok()
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -450,19 +397,6 @@ pub(crate) fn stream_http_options(
     (user_agent, header_fields)
 }
 
-// The PulseAudio client name is also how song_id identifies our playback on
-// Linux. Flatpak instances can share a sandbox PID, so PID alone cannot
-// distinguish their streams. A stable, per-process UUID avoids that collision.
-#[cfg(target_os = "linux")]
-pub(crate) fn audio_client_name() -> &'static str {
-    use std::sync::OnceLock;
-
-    static NAME: OnceLock<String> = OnceLock::new();
-    NAME.get_or_init(|| format!("Harbor {}", uuid::Uuid::new_v4().simple()))
-        .as_str()
-}
-
-#[cfg(not(target_os = "linux"))]
 pub(crate) fn audio_client_name() -> &'static str {
     "Harbor"
 }
@@ -472,7 +406,7 @@ fn apply_pre_init(
     args: &MpvStartArgs,
     embed_hwnd: Option<&str>,
 ) -> Result<(), String> {
-    // Property sets here are best-effort. Some builds of mpv (e.g. Flatpak's
+    // Property sets here are best-effort. Some builds of mpv (e.g. a
     // meson build without Lua) omit optional properties like `osc`. Treat
     // PROPERTY_NOT_FOUND as non-fatal so the player still initializes.
     let set = |k: &str, v: &str| {
@@ -515,18 +449,11 @@ fn apply_pre_init(
     if on_mac_embed {
         set("hwdec", "videotoolbox-copy");
         set("force-window", "no");
-    } else if cfg!(target_os = "linux") {
-        set("hwdec", "auto-safe");
-        if args.embed.unwrap_or(false) {
-            set("force-window", "no");
-        } else {
-            set("force-window", "yes");
-        }
     } else {
         set("hwdec", "auto-safe");
         set("force-window", "immediate");
     }
-    if args.embed.unwrap_or(false) && (cfg!(target_os = "macos") || cfg!(target_os = "linux")) {
+    if args.embed.unwrap_or(false) && cfg!(target_os = "macos") {
         // libmpv normally wakes the render callback ahead of the target
         // presentation time and blocks inside render() until that time. Both
         // platform render APIs run on the application UI thread, so that wait
@@ -537,8 +464,8 @@ fn apply_pre_init(
     set("input-media-keys", "no");
     set("input-cursor", "no");
     // `osc` is provided by mpv's optional on-screen-controller script. Some
-    // libmpv builds, including the Flatpak build, do not ship that script, so
-    // its option is unavailable. Harbor supplies its own controls either way.
+    // libmpv builds do not ship that script, so its option is
+    // unavailable. Harbor supplies its own controls either way.
     let _ = set("osc", "no");
     set("osd-level", "0");
     set("cursor-autohide", "200");
@@ -794,22 +721,6 @@ pub async fn mpv_start(
             });
             let _ = rx.recv_timeout(std::time::Duration::from_millis(4000));
         }
-        #[cfg(target_os = "linux")]
-        {
-            let (tx, rx) = std::sync::mpsc::sync_channel::<()>(1);
-            let _ = app.run_on_main_thread(move || {
-                let _ = crate::mpv_render_linux::uninstall();
-                let _ = prev.mpv.command("quit", &[]);
-                drop(prev);
-                let _ = tx.send(());
-            });
-            let _ = rx.recv_timeout(std::time::Duration::from_millis(4000));
-        }
-        #[cfg(all(not(target_os = "macos"), not(target_os = "linux")))]
-        {
-            let _ = prev.mpv.command("quit", &[]);
-            drop(prev);
-        }
     }
 
     let embed_hwnd = if want_embed {
@@ -862,7 +773,7 @@ pub async fn mpv_start(
         let level = std::ffi::CString::new("v").unwrap();
         libmpv2_sys::mpv_request_log_messages(mpv.ctx.as_ptr(), level.as_ptr());
     }
-    let use_render_api = (cfg!(target_os = "macos") || cfg!(target_os = "linux")) && want_embed;
+    let use_render_api = cfg!(target_os = "macos") && want_embed;
     if !use_render_api {
         let vo = match args.renderer.as_deref() {
             Some("gpu") => "gpu",
@@ -915,40 +826,6 @@ pub async fn mpv_start(
         }
     }
 
-    #[cfg(target_os = "linux")]
-    if use_render_api {
-        let window = app
-            .get_webview_window("main")
-            .ok_or_else(|| "main window missing for render API install".to_string())?;
-        let mpv_ctx_addr: usize = mpv.ctx.as_ptr() as usize;
-        let (tx, rx) = std::sync::mpsc::sync_channel::<Result<(), String>>(1);
-        let _ = app.run_on_main_thread(move || {
-            let res = (|| {
-                let p = std::ptr::NonNull::new(mpv_ctx_addr as *mut libmpv2_sys::mpv_handle)
-                    .ok_or_else(|| "null mpv ctx".to_string())?;
-                crate::mpv_render_linux::prepare(p)?;
-                let gtk_window = window
-                    .gtk_window()
-                    .map_err(|e| format!("gtk_window: {:?}", e))?;
-                let vbox = window
-                    .default_vbox()
-                    .map_err(|e| format!("default_vbox: {:?}", e))?;
-                crate::mpv_render_linux::install(&gtk_window, &vbox)
-            })();
-            let _ = tx.send(res);
-        });
-        match rx.recv_timeout(std::time::Duration::from_millis(3000)) {
-            Ok(Ok(())) => eprintln!("[harbor::mpv_linux] install OK"),
-            Ok(Err(e)) => {
-                eprintln!("[harbor::mpv_linux] install failed: {}", e);
-                return Err(format!("linux render install: {}", e));
-            }
-            Err(e) => {
-                eprintln!("[harbor::mpv_linux] install timed out: {:?}", e);
-                return Err("linux render install timeout".into());
-            }
-        }
-    }
     let is_live = args.is_live.unwrap_or(false);
     if is_live {
         let _ = mpv.set_property("cache", "yes");
@@ -1098,8 +975,6 @@ pub async fn mpv_start(
         preload,
         mpv: mpv_arc,
         is_live,
-        #[cfg(target_os = "linux")]
-        embedded: use_render_api,
     });
     drop(g);
 
@@ -1169,8 +1044,6 @@ fn spawn_event_loop(
         });
         let mut last_timepos: Option<std::time::Instant> = None;
         let _ = embedded;
-        #[cfg(not(target_os = "macos"))]
-        let _ = mac_edr;
         let mut error_backoff = EventErrorBackoff::default();
         loop {
             let timeout = 0.5;
@@ -1661,68 +1534,13 @@ pub async fn mpv_set_geometry(
     {
         return Ok(());
     }
-    #[cfg(target_os = "macos")]
-    {
-        app.run_on_main_thread(move || {
-            if let Err(error) = crate::mpv_render_mac::resize_to(geom) {
-                eprintln!("[harbor::mpv] macOS resize rejected: {error}");
-            }
-        })
-        .map_err(|error| format!("failed to schedule macOS mpv resize: {error}"))?;
-        return Ok(());
-    }
-    #[cfg(target_os = "linux")]
-    {
-        let embedded = {
-            let g = _state.inner.lock().await;
-            g.as_ref().map(|s| s.embedded).unwrap_or(false)
-        };
-        if embedded {
-            // GLArea fills the full window via GTK expand flags, so
-            // geometry tracking is redundant. We still dispatch to the
-            // main thread as a rendering tickle for the GLArea.
-            let _ = app.run_on_main_thread(move || {
-                let _ = crate::mpv_render_linux::resize_to(geom);
-            });
-            return Ok(());
+    app.run_on_main_thread(move || {
+        if let Err(error) = crate::mpv_render_mac::resize_to(geom) {
+            eprintln!("[harbor::mpv] macOS resize rejected: {error}");
         }
-    }
-    #[cfg(not(target_os = "macos"))]
-    let _ = app;
-
-    // Separate window: mpv owns its own placement. The `geom` here is the embed
-    // rect measured inside Harbor's layout, which must never be pushed onto the
-    // standalone VO window (it sized it to a fraction of the chosen monitor).
-    // The window is fixed on its display via the pre-init `screen` option instead.
-    #[cfg(target_os = "linux")]
-    {
-        let separate = {
-            let g = _state.inner.lock().await;
-            g.as_ref().map(|s| !s.embedded).unwrap_or(false)
-        };
-        if separate {
-            return Ok(());
-        }
-    }
-
-    #[cfg(not(target_os = "macos"))]
-    {
-        let mpv = {
-            let g = _state.inner.lock().await;
-            g.as_ref()
-                .map(|s| s.mpv.clone())
-                .ok_or_else(|| "mpv not started".to_string())?
-        };
-        let geo = format!(
-            "{}x{}+{}+{}",
-            geom.css_width as i32,
-            geom.css_height as i32,
-            geom.css_left as i32,
-            geom.css_top as i32
-        );
-        mpv.set_property("geometry", geo.as_str())
-            .map_err(|e| format!("geometry: {}", e))
-    }
+    })
+    .map_err(|error| format!("failed to schedule macOS mpv resize: {error}"))?;
+    Ok(())
 }
 
 #[tauri::command]
@@ -2676,22 +2494,6 @@ pub async fn mpv_stop(app: AppHandle, state: State<'_, MpvState>) -> Result<(), 
             });
             let _ = rx.recv_timeout(std::time::Duration::from_millis(4000));
         }
-        #[cfg(target_os = "linux")]
-        {
-            let (tx, rx) = std::sync::mpsc::sync_channel::<()>(1);
-            let _ = app.run_on_main_thread(move || {
-                let _ = crate::mpv_render_linux::uninstall();
-                let _ = session.mpv.command("quit", &[]);
-                drop(session);
-                let _ = tx.send(());
-            });
-            let _ = rx.recv_timeout(std::time::Duration::from_millis(4000));
-        }
-        #[cfg(all(not(target_os = "macos"), not(target_os = "linux")))]
-        {
-            let _ = session.mpv.command("quit", &[]);
-            drop(session);
-        }
     }
     let _ = app;
     Ok(())
@@ -2741,11 +2543,6 @@ fn get_main_hwnd_str(app: &AppHandle) -> Option<String> {
         return None;
     }
     Some(v.to_string())
-}
-
-#[cfg(not(target_os = "macos"))]
-fn get_main_hwnd_str(_app: &AppHandle) -> Option<String> {
-    None
 }
 
 #[cfg(test)]

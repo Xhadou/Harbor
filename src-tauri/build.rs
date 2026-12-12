@@ -5,7 +5,7 @@ fn main() {
 
     // Branch on the *target* OS, not the host. In a build script `cfg!(target_os)`
     // reflects the machine running the build, which breaks cross-compilation
-    // (e.g. a macOS host building for Linux would take the macOS branch).
+    // (e.g. a macOS host building for Android would take the macOS branch).
     // `CARGO_CFG_TARGET_OS` is the platform we're actually building for.
     let target_os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
 
@@ -78,47 +78,6 @@ fn main() {
         println!("cargo:rustc-link-arg=-Wl,-rpath,/usr/lib/swift");
         println!("cargo:rerun-if-changed=../macos/HarborNative/Sources");
         println!("cargo:rerun-if-changed=../macos/HarborNative/Package.swift");
-    }
-
-    if target_os == "linux" {
-        let mut found = false;
-        if let Ok(out) = std::process::Command::new("pkg-config")
-            .args(["--variable=libdir", "mpv"])
-            .output()
-        {
-            if out.status.success() {
-                let dir = String::from_utf8_lossy(&out.stdout).trim().to_string();
-                if !dir.is_empty() && std::path::Path::new(&dir).exists() {
-                    println!("cargo:rustc-link-search=native={}", dir);
-                    found = true;
-                }
-            }
-        }
-        if !found {
-            for dir in [
-                "/usr/lib/x86_64-linux-gnu",
-                "/usr/lib/aarch64-linux-gnu",
-                "/usr/lib",
-                "/usr/lib64",
-                "/usr/local/lib",
-            ] {
-                let p = std::path::Path::new(dir);
-                if p.join("libmpv.so").exists()
-                    || p.join("libmpv.so.2").exists()
-                    || p.join("libmpv.so.1").exists()
-                {
-                    println!("cargo:rustc-link-search=native={}", dir);
-                    found = true;
-                    break;
-                }
-            }
-        }
-        if !found {
-            panic!("libmpv not found. Install it: apt install libmpv-dev (Debian/Ubuntu), dnf install mpv-libs-devel (Fedora), or pacman -S mpv (Arch).");
-        }
-        println!("cargo:rustc-link-arg=-Wl,-rpath,$ORIGIN");
-        println!("cargo:rustc-link-arg=-Wl,-rpath,$ORIGIN/lib");
-        println!("cargo:rustc-link-arg=-Wl,-rpath,$ORIGIN/../lib");
     }
 
     let _ = manifest;

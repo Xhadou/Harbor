@@ -3,12 +3,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use tauri::Emitter;
 
 // Waiting for a click response blocks its thread until the OS notification
-// server reports the toast closed. That's bounded on Windows (winrt_notification
-// auto-dismisses after its display duration), but some minimal Linux D-Bus
-// notification daemons never send a close signal, so a burst of clickable
-// notifications there could otherwise grow threads without limit. Cap how many
-// waiter threads can be outstanding at once; once the cap is hit, further
-// notifications still show, just without click-to-open for that one.
+// server reports the toast closed, so a burst of clickable notifications could
+// otherwise grow threads without limit. Cap how many waiter threads can be
+// outstanding at once; once the cap is hit, further notifications still show,
+// just without click-to-open for that one.
 const MAX_PENDING_CLICK_WAITS: usize = 32;
 static PENDING_CLICK_WAITS: AtomicUsize = AtomicUsize::new(0);
 

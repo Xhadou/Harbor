@@ -13,7 +13,7 @@ pub struct PipWindowState {
 
 /// Moves the render target to `label`'s window without touching the mpv core, so the
 /// decoder, the buffers and the position all survive the move.
-#[cfg(any(target_os = "macos", target_os = "linux"))]
+#[cfg(target_os = "macos")]
 async fn retarget_render(app: &AppHandle, label: &str) -> Result<(), String> {
     let mpv_state = app.state::<crate::mpv::MpvState>();
     let ctx_addr = mpv_state
@@ -21,65 +21,26 @@ async fn retarget_render(app: &AppHandle, label: &str) -> Result<(), String> {
         .await
         .ok_or_else(|| "no running mpv session".to_string())?;
 
-    #[cfg(target_os = "linux")]
-    let selected_video_track = mpv_state.selected_video_track().await?;
-
     let window = app
         .get_webview_window(label)
         .ok_or_else(|| format!("{label} window missing"))?;
 
-    #[cfg(target_os = "macos")]
-    {
-        let ns_window_ptr = window
-            .ns_window()
-            .map_err(|e| format!("ns_window: {e:?}"))? as i64;
-        let edr = crate::mpv::mac_edr_active();
-        let (tx, rx) = std::sync::mpsc::sync_channel::<Result<(), String>>(1);
-        let _ = app.run_on_main_thread(move || {
-            let res = match std::ptr::NonNull::new(ctx_addr as *mut libmpv2_sys::mpv_handle) {
-                // install replaces any stale embed itself, so the old host is released here.
-                Some(p) => crate::mpv_render_mac::install(p, ns_window_ptr, edr),
-                None => Err("null mpv ctx".into()),
-            };
-            let _ = tx.send(res);
-        });
-        return match rx.recv_timeout(std::time::Duration::from_millis(3000)) {
-            Ok(result) => result,
-            Err(e) => Err(format!("mac render retarget timeout: {e:?}")),
+    let ns_window_ptr = window
+        .ns_window()
+        .map_err(|e| format!("ns_window: {e:?}"))? as i64;
+    let edr = crate::mpv::mac_edr_active();
+    let (tx, rx) = std::sync::mpsc::sync_channel::<Result<(), String>>(1);
+    let _ = app.run_on_main_thread(move || {
+        let res = match std::ptr::NonNull::new(ctx_addr as *mut libmpv2_sys::mpv_handle) {
+            // install replaces any stale embed itself, so the old host is released here.
+            Some(p) => crate::mpv_render_mac::install(p, ns_window_ptr, edr),
+            None => Err("null mpv ctx".into()),
         };
-    }
-
-    #[cfg(target_os = "linux")]
-    {
-        let (tx, rx) = std::sync::mpsc::sync_channel::<Result<(), String>>(1);
-        let _ = app.run_on_main_thread(move || {
-            let res = (|| {
-                let p = std::ptr::NonNull::new(ctx_addr as *mut libmpv2_sys::mpv_handle)
-                    .ok_or_else(|| "null mpv ctx".to_string())?;
-                // The GL area lives where the webview was, so the old host is restored
-                // before the new one takes it over.
-                crate::mpv_render_linux::uninstall()?;
-                crate::mpv_render_linux::prepare(p)?;
-                let gtk_window = window
-                    .gtk_window()
-                    .map_err(|e| format!("gtk_window: {e:?}"))?;
-                let vbox = window
-                    .default_vbox()
-                    .map_err(|e| format!("default_vbox: {e:?}"))?;
-                crate::mpv_render_linux::install(&gtk_window, &vbox)
-            })();
-            let _ = tx.send(res);
-        });
-        match rx.recv_timeout(std::time::Duration::from_millis(3000)) {
-            Ok(result) => result?,
-            Err(e) => return Err(format!("linux render retarget timeout: {e:?}")),
-        }
-
-        if let Some(vid) = selected_video_track.as_deref() {
-            mpv_state.restore_video_track(vid).await?;
-        }
-
-        return Ok(());
+        let _ = tx.send(res);
+    });
+    match rx.recv_timeout(std::time::Duration::from_millis(3000)) {
+        Ok(result) => result,
+        Err(e) => Err(format!("mac render retarget timeout: {e:?}")),
     }
 }
 
@@ -88,8 +49,7 @@ async fn ensure_pip_window(app: &AppHandle) -> Result<(), String> {
         return Ok(());
     }
     let app_clone = app.clone();
-    // WebView2 creation must not run inside the UI event loop: it can deadlock that loop,
-    // including the tray and every other Harbor window.
+    // The window is built on a blocking worker, not inside the UI event loop.
     tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
         let url = WebviewUrl::App("index.html?harbor-video-pip=1".into());
         let builder = WebviewWindowBuilder::new(&app_clone, PIP_LABEL, url)
@@ -152,12 +112,9 @@ pub async fn pip_window_enter(
     place_bottom_right(&pip)?;
     pip.show().map_err(|e| format!("show: {e}"))?;
 
-    #[cfg(any(target_os = "macos", target_os = "linux"))]
-    {
-        if let Err(error) = retarget_render(&app, PIP_LABEL).await {
-            let _ = pip.hide();
-            return Err(error);
-        }
+    if let Err(error) = retarget_render(&app, PIP_LABEL).await {
+        let _ = pip.hide();
+        return Err(error);
     }
 
     state.active.store(true, Ordering::SeqCst);
@@ -177,7 +134,6 @@ pub async fn pip_window_exit(
         return Ok(());
     }
 
-    #[cfg(any(target_os = "macos", target_os = "linux"))]
     if let Err(error) = retarget_render(&app, "main").await {
         state.active.store(true, Ordering::SeqCst);
         return Err(error);
@@ -213,7 +169,7 @@ pub async fn pip_window_fit(
     if !state.active.load(Ordering::SeqCst) {
         return Ok(());
     }
-    // The GL area and the mac view both follow their window's own resize.
+    // The mac view follows its window's own resize.
     let _ = &app;
     Ok(())
 }

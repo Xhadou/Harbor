@@ -60,15 +60,11 @@ impl DvrState {
 }
 
 pub(crate) fn locate_mpv() -> Option<PathBuf> {
-    let candidates = if cfg!(target_os = "macos") {
-        vec![
-            PathBuf::from("/opt/homebrew/bin/mpv"),
-            PathBuf::from("/usr/local/bin/mpv"),
-            PathBuf::from("mpv"),
-        ]
-    } else {
-        crate::binary_lookup::linux_binary_candidates("mpv")
-    };
+    let candidates = [
+        PathBuf::from("/opt/homebrew/bin/mpv"),
+        PathBuf::from("/usr/local/bin/mpv"),
+        PathBuf::from("mpv"),
+    ];
     for c in candidates {
         let mut cmd = std::process::Command::new(&c);
         cmd.arg("--version");
@@ -364,13 +360,6 @@ pub async fn dvr_reveal(_app: AppHandle, path: String) -> Result<(), String> {
     let p = Path::new(&path);
     let parent = p.parent().unwrap_or(p);
     let target = parent.to_string_lossy().to_string();
-    #[cfg(target_os = "macos")]
-    {
-        let _ = std::process::Command::new("open").arg(&target).spawn();
-    }
-    #[cfg(target_os = "linux")]
-    {
-        let _ = std::process::Command::new("xdg-open").arg(&target).spawn();
-    }
+    let _ = std::process::Command::new("open").arg(&target).spawn();
     Ok(())
 }

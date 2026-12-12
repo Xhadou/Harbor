@@ -1,7 +1,5 @@
 use tauri::{LogicalSize, PhysicalPosition, WebviewWindow};
 use tauri::Manager;
-#[cfg(not(target_os = "macos"))]
-use tauri_plugin_window_state::AppHandleExt;
 
 const CONFIG_MIN_W: f64 = 960.0;
 const CONFIG_MIN_H: f64 = 600.0;
@@ -11,40 +9,6 @@ const MARGIN: f64 = 0.94;
 const DEFAULT_W: f64 = 1280.0;
 const DEFAULT_H: f64 = 800.0;
 
-fn clamp_origin(current: f64, visible_start: f64, visible_len: f64, window_len: f64) -> f64 {
-    let max = visible_start + (visible_len - window_len).max(0.0);
-    current.clamp(visible_start, max)
-}
-
-/// True when the window-state plugin has a non-default saved geometry for the
-/// `main` window. The window-state restore runs before `install` (explicitly
-/// after the maximize guard on Windows, during creation elsewhere) and only
-/// ever persists a state that differs from `WindowState::default()`, so when
-/// this returns true the restore already happened and fitting must not run.
-#[cfg(not(target_os = "macos"))]
-fn has_saved_window_state(app: &tauri::AppHandle) -> bool {
-    let Ok(dir) = app.path().app_config_dir() else {
-        return false;
-    };
-    let Ok(text) = std::fs::read_to_string(dir.join(app.filename())) else {
-        return false;
-    };
-    let Ok(states) = serde_json::from_str::<serde_json::Map<String, serde_json::Value>>(&text) else {
-        return false;
-    };
-    let Some(state) = states.get("main") else {
-        return false;
-    };
-    let number = |key: &str| state.get(key).and_then(serde_json::Value::as_f64).unwrap_or(0.0);
-    let flag = |key: &str| state.get(key).and_then(serde_json::Value::as_bool).unwrap_or(false);
-    number("width") > 0.0
-        || number("height") > 0.0
-        || number("x") != 0.0
-        || number("y") != 0.0
-        || flag("maximized")
-}
-
-#[cfg(target_os = "macos")]
 fn macos_screen_insets(window: &WebviewWindow) -> Option<(f64, f64, f64, f64)> {
     let _mtm = objc2_foundation::MainThreadMarker::new()?;
     let ns_window_ptr = window.ns_window().ok()? as i64;
@@ -103,11 +67,8 @@ pub fn fit_to_monitor(window: &WebviewWindow) {
         return;
     };
 
-    #[cfg(target_os = "macos")]
     let (top_inset, bottom_inset, left_inset, right_inset) =
         macos_screen_insets(window).unwrap_or((0.0, 0.0, 0.0, 0.0));
-    #[cfg(not(target_os = "macos"))]
-    let (top_inset, bottom_inset, left_inset, right_inset) = (0.0, 0.0, 0.0, 0.0);
 
     let vis_w = (mon_w - left_inset - right_inset).max(FLOOR_W);
     let vis_h = (mon_h - top_inset - bottom_inset).max(FLOOR_H);
@@ -121,37 +82,10 @@ pub fn fit_to_monitor(window: &WebviewWindow) {
         let _ = window.set_min_size(Some(LogicalSize::new(min_w, min_h)));
     }
 
-    #[cfg(target_os = "macos")]
     let want_w = DEFAULT_W.min(usable_w).max(min_w);
-    #[cfg(target_os = "macos")]
     let want_h = DEFAULT_H.min(usable_h).max(min_h);
 
-    #[cfg(not(target_os = "macos"))]
-    let (want_w, want_h) = {
-        let inner = window.inner_size().ok();
-        let cur_w = inner.map(|i| i.width as f64 / scale).unwrap_or(DEFAULT_W);
-        let cur_h = inner.map(|i| i.height as f64 / scale).unwrap_or(DEFAULT_H);
-        (cur_w.min(usable_w).max(min_w), cur_h.min(usable_h).max(min_h))
-    };
-
-    let resized = {
-        #[cfg(target_os = "macos")]
-        {
-            true
-        }
-        #[cfg(not(target_os = "macos"))]
-        {
-            let Ok(inner) = window.inner_size() else {
-                return;
-            };
-            let cur_w = inner.width as f64 / scale;
-            let cur_h = inner.height as f64 / scale;
-            (want_w - cur_w).abs() >= 1.0 || (want_h - cur_h).abs() >= 1.0
-        }
-    };
-    if resized {
-        let _ = window.set_size(LogicalSize::new(want_w, want_h));
-    }
+    let _ = window.set_size(LogicalSize::new(want_w, want_h));
 
     let visible_left = mon_pos.x as f64 + left_inset * scale;
     let visible_top = mon_pos.y as f64 + top_inset * scale;
@@ -159,54 +93,22 @@ pub fn fit_to_monitor(window: &WebviewWindow) {
     let visible_height = vis_h * scale;
     let window_width = want_w * scale;
     let window_height = want_h * scale;
-    let (left, top) = if resized {
-        (
-            visible_left + ((visible_width - window_width).max(0.0) / 2.0),
-            visible_top + ((visible_height - window_height).max(0.0) / 2.0),
-        )
-    } else {
-        let Ok(position) = window.outer_position() else {
-            return;
-        };
-        (
-            clamp_origin(position.x as f64, visible_left, visible_width, window_width),
-            clamp_origin(
-                position.y as f64,
-                visible_top,
-                visible_height,
-                window_height,
-            ),
-        )
-    };
+    let left = visible_left + ((visible_width - window_width).max(0.0) / 2.0);
+    let top = visible_top + ((visible_height - window_height).max(0.0) / 2.0);
     let target = PhysicalPosition::new(left.round() as i32, top.round() as i32);
-    if resized || window.outer_position().ok() != Some(target) {
-        let _ = window.set_position(target);
-    }
+    let _ = window.set_position(target);
 }
 
 pub fn install(app: &tauri::AppHandle) {
     let Some(window) = app.get_webview_window("main") else {
         return;
     };
-    #[cfg(target_os = "macos")]
-    {
-        let _ = window.set_fullscreen(false);
-        let win = window.clone();
-        let _ = app.run_on_main_thread(move || {
-            let _ = win.unmaximize();
-            fit_to_monitor(&win);
-        });
-    }
-    #[cfg(not(target_os = "macos"))]
-    {
-        // Only fit on the very first launch, when there is no saved geometry yet.
-        // Once the user has a saved position/size, restoration already ran and
-        // fitting would clobber it.
-        if has_saved_window_state(app) {
-            return;
-        }
-        fit_to_monitor(&window);
-    }
+    let _ = window.set_fullscreen(false);
+    let win = window.clone();
+    let _ = app.run_on_main_thread(move || {
+        let _ = win.unmaximize();
+        fit_to_monitor(&win);
+    });
 }
 
 #[cfg(test)]
@@ -234,12 +136,5 @@ mod tests {
         let usable = (mon_w * super::MARGIN).max(super::FLOOR_W);
         let min_w = super::CONFIG_MIN_W.min(usable).max(super::FLOOR_W);
         assert_eq!(min_w, super::FLOOR_W);
-    }
-
-    #[test]
-    fn clamps_an_existing_window_inside_the_visible_frame() {
-        assert_eq!(super::clamp_origin(-20.0, 24.0, 1000.0, 900.0), 24.0);
-        assert_eq!(super::clamp_origin(300.0, 24.0, 1000.0, 900.0), 124.0);
-        assert_eq!(super::clamp_origin(80.0, 24.0, 1000.0, 900.0), 80.0);
     }
 }

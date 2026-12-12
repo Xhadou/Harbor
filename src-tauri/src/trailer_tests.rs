@@ -375,7 +375,7 @@ fn completed_metadata_reports_actual_resolution_instead_of_requested_quality() {
         stderr: vec![],
     };
     let metadata = download_metadata(&output).unwrap();
-    let info = cached_info(Path::new("trailer.mp4"), 2048, None, &metadata);
+    let info = cached_info(Path::new("trailer.mp4"), 2048, &metadata);
     assert_eq!(info.quality, "360p");
     assert_eq!(info.duration_seconds, 123);
     assert_eq!(info.title, "Trailer");
