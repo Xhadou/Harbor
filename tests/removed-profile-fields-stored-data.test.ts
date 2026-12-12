@@ -18,3 +18,10 @@ test("a card layout saved with the removed Collections card keeps its other card
     hidden: [],
   });
 });
+
+test("settings saved with the removed hybrid title bar drop it and keep everything else", () => {
+  const before = parseStoredSettings(JSON.stringify({ volume: 73 })).settings;
+  const { settings } = parseStoredSettings(JSON.stringify({ hybridTitleBar: true, volume: 73 }));
+  assert.equal("hybridTitleBar" in settings, false);
+  assert.deepEqual(settings, before);
+});

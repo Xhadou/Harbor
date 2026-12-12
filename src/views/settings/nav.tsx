@@ -9084,20 +9084,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
-    label: "Native-style hybrid bar",
-    section: "theme",
-    tab: "window",
-    anchorTitle: "Window title bar",
-    keywords: [
-      "hybrid title bar",
-      "window buttons",
-      "traffic lights",
-      "native style",
-      "corner buttons",
-      "macos dots",
-    ],
-  },
-  {
     label: "Frost the top bar on scroll",
     section: "theme",
     tab: "window",

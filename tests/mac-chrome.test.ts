@@ -12,19 +12,19 @@ import {
 } from "../src/lib/mac-chrome";
 
 test("coerceMacSettings forces native title bar on macOS", () => {
-  const input = { useNativeTitleBar: false, hybridTitleBar: true, other: 1 };
+  const input = { useNativeTitleBar: false, other: 1 };
   const out = coerceMacSettings(input, "macos");
-  assert.deepEqual(out, { useNativeTitleBar: true, hybridTitleBar: false, other: 1 });
-  assert.deepEqual(input, { useNativeTitleBar: false, hybridTitleBar: true, other: 1 });
+  assert.deepEqual(out, { useNativeTitleBar: true, other: 1 });
+  assert.deepEqual(input, { useNativeTitleBar: false, other: 1 });
 });
 
 test("coerceMacSettings leaves other platforms alone", () => {
-  const input = { useNativeTitleBar: false, hybridTitleBar: true };
+  const input = { useNativeTitleBar: false };
   assert.equal(coerceMacSettings(input, "windows"), input);
 });
 
 test("coerceMacSettings keeps the same object when nothing changes", () => {
-  const input = { useNativeTitleBar: true, hybridTitleBar: false };
+  const input = { useNativeTitleBar: true };
   assert.equal(coerceMacSettings(input, "macos"), input);
 });
 
@@ -41,15 +41,15 @@ test("macFullscreenMode never strips the system frame on macOS", () => {
 });
 
 test("coerceMacSettings turns on the full-bleed hero on macOS when the setting exists", () => {
-  const input = { useNativeTitleBar: true, hybridTitleBar: false, heroFull: false };
+  const input = { useNativeTitleBar: true, heroFull: false };
   assert.deepEqual(coerceMacSettings(input, "macos"), { ...input, heroFull: true });
   assert.equal(coerceMacSettings(input, "linux"), input);
-  const without = { useNativeTitleBar: true, hybridTitleBar: false };
+  const without = { useNativeTitleBar: true };
   assert.equal("heroFull" in coerceMacSettings(without, "macos"), false);
 });
 
 test("coerceMacSettings opens title pages at the top once, then respects the switch", () => {
-  const base = { useNativeTitleBar: true, hybridTitleBar: false };
+  const base = { useNativeTitleBar: true };
   const first = coerceMacSettings({ ...base, resumeDetailScroll: true }, "macos");
   assert.equal(first.resumeDetailScroll, false);
   assert.equal((first as { _macDetailTopV1?: boolean })._macDetailTopV1, true);
@@ -64,10 +64,10 @@ test("coerceMacSettings opens title pages at the top once, then respects the swi
 });
 
 test("coerceMacSettings puts a saved interface zoom back to 100% on macOS only", () => {
-  const zoomed = { useNativeTitleBar: true, hybridTitleBar: false, uiScale: 0.8 };
+  const zoomed = { useNativeTitleBar: true, uiScale: 0.8 };
   assert.equal(coerceMacSettings(zoomed, "macos").uiScale, 1);
   assert.equal(coerceMacSettings(zoomed, "windows"), zoomed);
-  const plain = { useNativeTitleBar: true, hybridTitleBar: false, uiScale: 1 };
+  const plain = { useNativeTitleBar: true, uiScale: 1 };
   assert.equal(coerceMacSettings(plain, "macos"), plain);
 });
 

@@ -170,8 +170,6 @@ test("the activity the client publishes carries only what is watched", () => {
   }
 });
 
-test("Report a Bug in the title bar menu opens the project's issue form", () => {
+test("bug reports open the project's issue form", () => {
   assert.equal(ISSUES_URL, "https://github.com/Xhadou/Harbor/issues/new");
-  const menu = readFileSync(join(repo, "src/chrome/hybrid-menu-bar.tsx"), "utf8");
-  assert.match(menu, /t\("Report a Bug"\), onClick: \(\) => openUrl\(ISSUES_URL\)/);
 });

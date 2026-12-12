@@ -86,7 +86,6 @@ export const DEVICE_SETTING_FIELDS = [
   "pauseMinimized",
   "pauseUnfocused",
   "useNativeTitleBar",
-  "hybridTitleBar",
   "dragAnywhere",
   "sidebarCollapsed",
   "tvNavigation",

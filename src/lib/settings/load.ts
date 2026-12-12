@@ -177,6 +177,8 @@ function parseStoredSettingsRaw(raw: string | null): {
       _streamSortAddonV1?: boolean;
       scrapers?: unknown;
       scrapersAcknowledged?: boolean;
+      /** Removed: the Harbor-drawn hybrid title bar. */
+      hybridTitleBar?: unknown;
       _scrapersV2?: boolean;
       _animeRowsV1?: boolean;
       _tennisWtaV1?: boolean;
@@ -326,6 +328,7 @@ function parseStoredSettingsRaw(raw: string | null): {
     delete parsed.scrapers;
     delete parsed.scrapersAcknowledged;
     delete parsed._scrapersV2;
+    delete parsed.hybridTitleBar;
     if (!parsed._liquidGlassOptIn) {
       parsed.liquidGlass = false;
       parsed.experimentalLiquidGlassEnabled = false;

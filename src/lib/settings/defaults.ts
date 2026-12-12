@@ -508,7 +508,6 @@ export const DEFAULT: Settings = {
   fullscreenClockShowEndTime: true,
   fullscreenClockWindowed: false,
   fullscreenClockSizePx: DEFAULT_FULLSCREEN_CLOCK_SIZE_PX,
-  hybridTitleBar: false,
   topbarScrollBlur: false,
   topbarAppearance: "transparent",
   dragAnywhere: false,

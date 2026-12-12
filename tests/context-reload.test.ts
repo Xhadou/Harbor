@@ -4,7 +4,6 @@ import test from "node:test";
 import * as backIntercept from "../src/lib/back-intercept.ts";
 import * as React from "react";
 import * as jsxRuntime from "react/jsx-runtime";
-import * as ReactDOM from "react-dom";
 import { createRoot } from "react-dom/client";
 import * as icons from "lucide-react";
 import { JSDOM } from "jsdom";
@@ -37,7 +36,7 @@ function load(file: string, dependencies: Record<string, unknown>, nativeWindow?
   return module.exports as any;
 }
 
-test("root Refresh and the original File menu reload the same window without navigating or synthesizing keys", async () => {
+test("root Refresh reloads the same window without navigating or synthesizing keys", async () => {
   const dom = new JSDOM("<!doctype html><div id='root'></div>", {
     url: "https://fixture.invalid/settings",
   });
@@ -76,12 +75,9 @@ test("root Refresh and the original File menu reload the same window without nav
   const parental = { locked: false, hiddenTabs: {} };
   const dependencies = {
     react: React,
-    "@/components/soft-swap": { SoftDiv: "div", SoftSwap: "div" },
     "react/jsx-runtime": jsxRuntime,
-    "react-dom": ReactDOM,
     "lucide-react": icons,
     "@/components/ui-icon": { UiIcon: empty },
-    "@/components/icons/harbor-mark": { HarborMark: empty },
     "@/components/parental-pin-modal": { ParentalPinModal: empty },
     "@/lib/i18n": { useT: () => identity },
     "@/lib/settings": { useSettings: () => ({ settings, update: empty }) },
@@ -116,18 +112,12 @@ test("root Refresh and the original File menu reload the same window without nav
         { id: "settings", view: "settings", label: "Settings" },
       ],
     },
-    "@/lib/build-info": { APP_VERSION: "fixture" },
-    "@/lib/window": { close: empty, openUrl: empty },
-    "@/lib/fullscreen-state": { toggleWindowFullscreen: empty },
-    "@/lib/updater/use-update": { checkForUpdate: empty },
-    "@/lib/updater/release-links": { ISSUES_URL: "https://fixture.invalid/issues/new" },
   };
   const page = load("src/chrome/context-page-navigation.tsx", dependencies);
-  const { HybridMenuBar } = load("src/chrome/hybrid-menu-bar.tsx", dependencies);
   let target: ReturnType<typeof page.usePageContextTarget>;
   function Probe() {
     target = page.usePageContextTarget();
-    return React.createElement(HybridMenuBar);
+    return null;
   }
   const root = createRoot(dom.window.document.getElementById("root")!);
   try {
@@ -148,23 +138,13 @@ test("root Refresh and the original File menu reload the same window without nav
     );
     await executeContextAction(target, "page:refresh");
     assert.equal(reloads, 1);
-    const file = [...dom.window.document.querySelectorAll("button")].find(
-      (button) => button.textContent === "File",
-    )!;
-    await React.act(async () => file.click());
-    const originalReload = [...dom.window.document.querySelectorAll("button")].find(
-      (button) => button.textContent === "ReloadCtrl+R",
-    )!;
-    assert.ok(originalReload);
-    await React.act(async () => originalReload.click());
-    assert.equal(reloads, 2);
     assert.equal(keys, 0);
     assert.equal(navigations, 0);
     view.topKind = "home";
     await React.act(async () => root.render(React.createElement(Probe)));
     await assert.rejects(executeContextAction(oldTarget, "page:refresh"), /no longer available/);
     await executeContextAction(target, "page:refresh");
-    assert.equal(reloads, 3);
+    assert.equal(reloads, 2);
   } finally {
     await React.act(async () => root.unmount());
     dom.window.close();

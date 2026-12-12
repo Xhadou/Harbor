@@ -626,7 +626,6 @@ export type Settings = {
   fullscreenClockShowEndTime: boolean;
   fullscreenClockWindowed: boolean;
   fullscreenClockSizePx: number;
-  hybridTitleBar: boolean;
   topbarScrollBlur: boolean;
   topbarAppearance: "transparent" | "glass" | "filled";
   dragAnywhere: boolean;
