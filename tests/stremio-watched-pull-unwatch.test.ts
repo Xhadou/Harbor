@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import "./_localstorage-stub.ts";
 import type { LibraryItem } from "../src/lib/stremio.ts";
+import { cloudWatchedIsActiveProfile } from "../src/lib/active-profile-id.ts";
 import {
   clearMovieWatched,
   isMovieWatchedLocal,
@@ -17,6 +18,8 @@ import {
 
 const MARKED = Date.parse("2026-12-01T10:00:00Z");
 const LATER = "2026-12-02T10:00:00.000Z";
+const WITHIN_GRACE = new Date(MARKED + 60_000).toISOString();
+const PAST_GRACE = new Date(MARKED + 10 * 60_000).toISOString();
 const EARLIER = "2026-11-30T10:00:00.000Z";
 
 function item(id: string, type: string, mtime: string, flagged = 0, times = 0): LibraryItem {
@@ -50,6 +53,57 @@ test("a film unwatched on another device after the local mark is unmarked here",
   markAt("tt1", MARKED);
   reconcileRemoteWatched([item("tt1", "movie", LATER)]);
   assert.equal(isMovieWatchedLocal("tt1"), false);
+});
+
+test("an unwatched record a minute after the mark is Harbor's own progress write and is kept", () => {
+  fresh();
+  markAt("tt1", MARKED);
+  reconcileRemoteWatched([item("tt1", "movie", WITHIN_GRACE)]);
+  assert.equal(isMovieWatchedLocal("tt1"), true);
+});
+
+test("an unwatched record ten minutes after the mark is an unwatch elsewhere", () => {
+  fresh();
+  markAt("tt1", MARKED);
+  reconcileRemoteWatched([item("tt1", "movie", PAST_GRACE)]);
+  assert.equal(isMovieWatchedLocal("tt1"), false);
+});
+
+test("a record with no state, or none of the watch counts, says nothing and keeps the mark", () => {
+  fresh();
+  markAt("tt1", MARKED);
+  markAt("tt2", MARKED);
+  const noState = { _id: "tt1", type: "movie", name: "a", _mtime: LATER } as unknown as LibraryItem;
+  const emptyState = { ...noState, _id: "tt2", state: {} } as unknown as LibraryItem;
+  reconcileRemoteWatched([noState, emptyState]);
+  assert.equal(isMovieWatchedLocal("tt1"), true);
+  assert.equal(isMovieWatchedLocal("tt2"), true);
+});
+
+test("a record whose _mtime cannot be read never un-sets a mark", () => {
+  fresh();
+  markAt("tt1", MARKED);
+  reconcileRemoteWatched([item("tt1", "movie", "not a date")]);
+  assert.equal(isMovieWatchedLocal("tt1"), true);
+});
+
+test("with a separate library, a non-primary profile ignores the cloud's unwatch", () => {
+  fresh();
+  localStorage.setItem(
+    "harbor.profiles.v1",
+    JSON.stringify({
+      activeId: "p2",
+      profiles: [
+        { id: "p1", isPrimary: true },
+        { id: "p2", shareStremioWith: "p1" },
+      ],
+    }),
+  );
+  markAt("tt1", MARKED);
+  assert.equal(cloudWatchedIsActiveProfile(), false);
+  reconcileRemoteWatched([item("tt1", "movie", LATER)]);
+  assert.equal(isMovieWatchedLocal("tt1"), true);
+  localStorage.removeItem("harbor.profiles.v1");
 });
 
 test("an unwatched record older than the local mark leaves the mark alone", () => {
