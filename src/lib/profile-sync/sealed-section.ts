@@ -58,6 +58,8 @@ export type SealedSection = {
   adapter: SectionAdapter;
   /** Reseal when the local stores changed. `profileId` omitted: every profile. */
   schedule: (profileId?: string, delayMs?: number) => void;
+  /** Cancels a reseal that is waiting. */
+  stop: () => void;
   refresh: (profileId: string) => Promise<void>;
   openInbox: (profileId: string) => Promise<void>;
 };
@@ -209,28 +211,50 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
 
   // Sealing reads stores, serialises, compresses and encrypts the whole document: let the
   // browser pick a quiet moment (after five seconds at the latest) rather than a busy one.
-  const whenIdle = (run: () => void) => {
-    if (typeof requestIdleCallback === "function") requestIdleCallback(run, { timeout: 5000 });
-    else setTimeout(run, 0);
+  // Returns what cancels it.
+  const whenIdle = (run: () => void): (() => void) => {
+    if (typeof requestIdleCallback === "function") {
+      const handle = requestIdleCallback(run, { timeout: 5000 });
+      return () => cancelIdleCallback(handle);
+    }
+    const handle = setTimeout(run, 0);
+    return () => clearTimeout(handle);
   };
 
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let cancelIdle: (() => void) | null = null;
   const due = new Set<string>();
   let dueAll = false;
+
+  // What is due is read when the idle moment comes, so a change made while one is waiting
+  // joins it instead of queueing a second.
+  const runDue = () => {
+    cancelIdle = null;
+    const list = dueAll ? ids() : [...due];
+    dueAll = false;
+    due.clear();
+    for (const id of list) void refresh(id);
+  };
 
   const schedule = (profileId?: string, delayMs = 1500) => {
     if (profileId === undefined) dueAll = true;
     else due.add(profileId);
+    if (cancelIdle) return;
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
       timer = null;
-      const list = dueAll ? ids() : [...due];
-      dueAll = false;
-      due.clear();
-      whenIdle(() => {
-        for (const id of list) void refresh(id);
-      });
+      cancelIdle = whenIdle(runDue);
     }, delayMs);
+  };
+
+  /** Drops what is waiting: the sync stopped, so nothing should be sealed for it. */
+  const stop = () => {
+    if (timer) clearTimeout(timer);
+    timer = null;
+    cancelIdle?.();
+    cancelIdle = null;
+    dueAll = false;
+    due.clear();
   };
 
   const adapter: SectionAdapter = {
@@ -252,7 +276,7 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
     },
   };
 
-  const handle: SealedSection = { adapter, schedule, refresh, openInbox };
+  const handle: SealedSection = { adapter, schedule, stop, refresh, openInbox };
   all.push({ spec, handle });
   return handle;
 }
@@ -286,5 +310,6 @@ export function startSealedTriggers(): () => void {
     offStatus();
     offKey();
     offAuthor();
+    for (const { handle } of all) handle.stop();
   };
 }
