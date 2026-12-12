@@ -123,6 +123,17 @@ async function userByHandle(env: Env, handle: string): Promise<UserRow | null> {
     .first<UserRow>();
 }
 
+/**
+ * The account a handle names, for someone acting on it. A hidden account answers exactly like a
+ * handle nobody has (404 not_found), so its username cannot be found out; it still reaches itself.
+ */
+async function visibleUser(env: Env, handle: string, viewer: string): Promise<UserRow> {
+  const user = await userByHandle(env, handle);
+  if (!user || (user.id !== viewer && (await isHidden(env, user.id))))
+    throw new HttpError(404, "not_found");
+  return user;
+}
+
 async function userById(env: Env, id: string): Promise<UserRow | null> {
   return env.DB.prepare("SELECT id, username, username_key, created FROM users WHERE id = ?")
     .bind(id)
@@ -705,8 +716,7 @@ async function answerFriend(
 
 async function removeFriend(request: Request, env: Env, account: string): Promise<Response> {
   const body = await readJson(request);
-  const target = await userByHandle(env, clean(body.handle, 64));
-  if (!target) throw new HttpError(404, "not_found");
+  const target = await visibleUser(env, clean(body.handle, 64), account);
   const edge = await edgeBetween(env, account, target.id);
   if (edge) {
     await env.DB.prepare("DELETE FROM friends WHERE id = ?").bind(edge.id).run();
@@ -761,8 +771,7 @@ const REPORT_REASONS = new Set([
 async function reportProfile(request: Request, env: Env, account: string): Promise<Response> {
   const body = await readJson(request, 4 * 1024);
   await allow(env, `report:${account}`, 10, 24 * 3600 * 1000);
-  const target = await userByHandle(env, clean(body.handle, 64));
-  if (!target) throw new HttpError(404, "not_found");
+  const target = await visibleUser(env, clean(body.handle, 64), account);
   if (target.id === account) throw new HttpError(400, "validation");
   const reason =
     typeof body.reason === "string" && REPORT_REASONS.has(body.reason) ? body.reason : "other";

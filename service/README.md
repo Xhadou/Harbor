@@ -149,7 +149,10 @@ signed in can report a profile (`POST /social/report`); reports are rows in `rep
   did not exist, a request it sent earlier cannot be accepted (and it cannot accept one), and its
   notifications, picture and place in friend lists and counts are left out for everyone else until
   it is unhidden. It still sees its own page, but its picture is not served to anyone (the picture
-  route is public) until then.
+  route is public) until then. Every route that takes a username (page and its lists, friend
+  request, remove, report, sending a collection, picture, search) answers a hidden one exactly like
+  a name nobody has (404 `not_found`), so a hidden username cannot be told from a free one. A
+  friend who is hidden cannot be removed until they are unhidden; the friendship is left as it is.
 - A notice that names a person ("<name> sent you a friend request", "... accepted your friend
   request", "... sent you a collection: <name>") is worded when it is read, from that person's
   current alias (or username), so a rename, reset or a changed display name shows at once and the

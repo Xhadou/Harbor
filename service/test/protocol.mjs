@@ -853,7 +853,16 @@ ok("avatar removed", s === 200 && !d.avatarUrl, d);
       (await buddyInbox()).notifications.length === buddyBefore,
       null,
     );
-    await call(`${A}/friends/remove`, { handle: stranger }, buddy.token);
+    // Nobody can remove a friend who is hidden (it answers like a handle nobody has) until it is
+    // unhidden; the friendship is left as it was.
+    [s, d] = await call(`${A}/friends/remove`, { handle: stranger }, buddy.token);
+    ok("a hidden friend cannot be removed", s === 404 && d.error === "not_found", d);
+    [s, d] = await call(`${A}/u/${friendName}`, null, outsider.token);
+    ok("and is still a friend", d.friendStatus === "friends", d);
+    await hide(false);
+    [s, d] = await call(`${A}/friends/remove`, { handle: stranger }, buddy.token);
+    ok("removed once visible again", s === 200 && d.ok === true, d);
+    await hide(true);
     [s, d] = await call(`${A}/friends/request`, { handle: friendName }, outsider.token);
     ok("a hidden sender cannot send a request", s === 404 && d.error === "not_found", d);
     [s, d] = await call(`${A}/friends/pending`, null, buddy.token);
@@ -866,6 +875,71 @@ ok("avatar removed", s === 200 && !d.avatarUrl, d);
     // No edge was made: the account's own page says there is none.
     [s, d] = await call(`${A}/u/${friendName}`, null, outsider.token);
     ok("it left no edge", s === 200 && d.friendStatus === "none", d);
+
+    // A signed-in person cannot tell a hidden username from one that does not exist: every route
+    // that takes a handle answers the same for both (status and body).
+    {
+      const madeUp = `ghost${Date.now() % 1e6}`;
+      const both = async (label, run) => {
+        const hiddenAnswer = await run(stranger);
+        const missingAnswer = await run(madeUp);
+        ok(
+          `a hidden handle answers like a missing one: ${label}`,
+          hiddenAnswer[0] === 404 && JSON.stringify(hiddenAnswer) === JSON.stringify(missingAnswer),
+          [hiddenAnswer, missingAnswer],
+        );
+      };
+      await both("friend request", (h) =>
+        call(`${A}/friends/request`, { handle: h }, recovered.token),
+      );
+      await both("friend remove", (h) =>
+        call(`${A}/friends/remove`, { handle: h }, recovered.token),
+      );
+      await both("report", (h) =>
+        call(`${A}/report`, { handle: h, reason: "spam" }, recovered.token),
+      );
+      await both("collection send", (h) =>
+        call(`${A}/collections/send`, { handle: h, collection: shared }, recovered.token),
+      );
+      for (const part of ["", "/activity", "/friends", "/badges", "/comments"])
+        await both(`page${part || " summary"}`, (h) =>
+          call(`${A}/u/${h}${part}`, null, recovered.token),
+        );
+      await both("page for someone signed out", (h) => call(`${A}/u/${h}`));
+      await both("picture", (h) =>
+        fetch(`${B}${A}/avatar/${h}`).then(async (r) => [r.status, await r.json()]),
+      );
+      [s, d] = await call(`${A}/users/search?q=${stranger.toLowerCase()}`, null, recovered.token);
+      const [ms, md] = await call(`${A}/users/search?q=${madeUp}`, null, recovered.token);
+      ok(
+        "a hidden handle answers like a missing one: search",
+        s === 200 && ms === 200 && JSON.stringify(d) === JSON.stringify(md),
+        [d, md],
+      );
+      // Nothing was recorded against the hidden account.
+      if (admin) {
+        [s, d] = await call("/themes/api/admin/reports", null, admin);
+        ok(
+          "and no report was made about it",
+          s === 200 && !d.reports.some((r) => r.handle === stranger.toLowerCase()),
+          d,
+        );
+      }
+      // A visible handle still works on each of them.
+      [s, d] = await call(`${A}/report`, { handle: friendName, reason: "spam" }, recovered.token);
+      ok("a visible handle can still be reported", s === 201, d);
+      [s, d] = await call(`${A}/friends/remove`, { handle: friendName }, recovered.token);
+      ok("a visible friend can still be removed", s === 200 && d.ok === true, d);
+      [s, d] = await call(`${A}/friends/request`, { handle: friendName }, recovered.token);
+      ok("and asked again", s === 200 && d.edge?.status === "pending", d);
+      [s, d] = await call(`${A}/friends/${d.edge.id}/accept`, {}, buddy.token);
+      ok("and accepted", s === 200 && d.edge?.status === "friends", d);
+      // The hidden account acting on itself keeps working as before.
+      [s, d] = await call(`${A}/friends/remove`, { handle: friendName }, outsider.token);
+      ok("the hidden account's own removal still answers ok", s === 200 && d.ok === true, d);
+      [s, d] = await call(`${A}/report`, { handle: friendName, reason: "spam" }, outsider.token);
+      ok("and its own report still goes through", s === 201, d);
+    }
 
     // A request that was open when it was hidden cannot be accepted by it either.
     await hide(false);
