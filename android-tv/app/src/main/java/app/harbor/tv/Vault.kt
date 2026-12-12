@@ -330,6 +330,9 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
     fun privateContinue(syncId: String): List<LibItem> {
         val payload = open(syncId, "sealed.watching")
         val dismissed = items(payload, "dismissed").mapValues { (_, e) -> num(e["t"]) ?: 0L }
+        // A film marked watched hides its saved place unless it was played again after the mark.
+        val marks = open(syncId, "sealed.watched")
+        val filmMarks = (items(marks, "movies") + items(marks, "flags")).mapValues { (_, e) -> num(e["t"]) ?: 0L }
         return items(payload, "cw").mapNotNull { (key, e) ->
             val v = e["v"] as? JsonObject ?: return@mapNotNull null
             val id = v["id"]?.jsonPrimitive?.contentOrNull ?: key
@@ -338,10 +341,12 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
             val pos = num(v["positionMs"]) ?: 0L
             val dur = num(v["durationMs"]) ?: 0L
             if (pos <= 0 || (dur > 0 && pos.toDouble() / dur >= 0.92)) return@mapNotNull null
+            val type = v["type"]?.jsonPrimitive?.contentOrNull ?: "movie"
+            if (type == "movie" && movieDoneWith(pos, dur, (filmMarks[id] ?: filmMarks[key] ?: -1L) >= t)) return@mapNotNull null
             t to LibItem(
                 _id = id,
                 name = v["name"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-                type = v["type"]?.jsonPrimitive?.contentOrNull ?: "movie",
+                type = type,
                 poster = v["poster"]?.jsonPrimitive?.contentOrNull,
                 _mtime = isoOf(t),
                 state = LibState(timeOffset = pos, duration = dur, video_id = v["videoId"]?.jsonPrimitive?.contentOrNull ?: id),
