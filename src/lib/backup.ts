@@ -152,6 +152,7 @@ export const BACKUP_SECTIONS: readonly BackupSection[] = [
       "harbor.watchedby.v1",
       "harbor.watchevents.v1",
       "harbor.moviewatched.v1",
+      "harbor.moviewatched.at.v1",
       "harbor.manualwatched",
       "harbor.manualunwatched",
       "harbor.hiddenepisodes.v1",

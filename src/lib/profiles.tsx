@@ -127,6 +127,7 @@ const PROFILE_KEY_PREFIXES = [
   "harbor.anilist.synced.v1.",
   "harbor.mal.synced.v1.",
   "harbor.moviewatched.v1.",
+  "harbor.moviewatched.at.v1.",
   "harbor.watchedFlag.v1.",
   "harbor.manualwatched.v1.",
   "harbor.manualunwatched.v1.",
