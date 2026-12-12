@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { safeFetch } from "@/lib/safe-fetch";
-import { authToken } from "@/lib/theme-auth";
+import { authToken, currentAuthor, subscribeAuthor } from "@/lib/theme-auth";
 import { HARBOR_API_BASE } from "@/lib/config/endpoints";
 import { createRateLimitBackoff, retryAfterDelayMs } from "./rate-limit";
 
@@ -61,6 +61,22 @@ export function subscribeStatus(fn: () => void): () => void {
 
 const statusBackoff = createRateLimitBackoff();
 let statusRetry: ReturnType<typeof setTimeout> | undefined;
+let stopWatchingAccount: (() => void) | undefined;
+
+// The wait belongs to the account the service limited. Another account, or none, starts clean;
+// a token refresh for the same account does not.
+function holdStatusForAccount(): void {
+  const owner = currentAuthor()?.id ?? null;
+  stopWatchingAccount?.();
+  stopWatchingAccount = subscribeAuthor(() => {
+    if ((currentAuthor()?.id ?? null) === owner) return;
+    stopWatchingAccount?.();
+    stopWatchingAccount = undefined;
+    statusBackoff.clear();
+    clearTimeout(statusRetry);
+    statusRetry = undefined;
+  });
+}
 
 // A 429 holds the save back for the time the service asked; what goes out afterwards is the
 // status as it is then, so changes made during the wait are not sent one by one.
@@ -82,6 +98,7 @@ async function savePresence(next: PresenceStatus): Promise<void> {
   if (response.status === 429) {
     const delay = retryAfterDelayMs(response.headers.get("retry-after"));
     statusBackoff.note(delay, Date.now());
+    holdStatusForAccount();
     retryStatusAfter(delay);
   }
 }
