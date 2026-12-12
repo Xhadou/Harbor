@@ -56,8 +56,7 @@
 .sh-event-skeleton-page {
   height: 100%;
   overflow: auto;
-  padding: 94px 32px calc(42px + var(--harbor-dock-gap, 0px));
-  scroll-padding-bottom: var(--harbor-dock-gap, 0px);
+  padding: 94px 32px 42px;
   background: var(--color-canvas);
   color: var(--color-ink);
   container-type: inline-size;

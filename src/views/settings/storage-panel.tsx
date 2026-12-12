@@ -45,7 +45,6 @@ const FAMILIES = [
   "harbor.ebook.",
   "harbor.cinemeta.",
   "harbor.awards.",
-  "harbor.music.",
   "harbor.addon.",
 ];
 
@@ -54,7 +53,6 @@ const FAMILY_NAMES: Record<string, string> = {
   "harbor.ebook.": "eBook data",
   "harbor.cinemeta.": "Cinemeta meta",
   "harbor.awards.": "Awards cache",
-  "harbor.music.": "Music preferences",
   "harbor.addon.": "Addon data",
 };
 

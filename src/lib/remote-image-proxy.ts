@@ -76,7 +76,7 @@ function isDead(url: string): boolean {
   return false;
 }
 const inflight = new Map<string, Promise<ProxyImageResult | null>>();
-// Legacy poster blobs share a database with pinned music; only this prefix is disposable.
+// Legacy poster blobs share a database with other cached data; only this prefix is disposable.
 const POSTER_PREFIX = "season-poster:v1:";
 const POSTER_TTL = 7 * 24 * 60 * 60_000;
 let legacyPruned = false;

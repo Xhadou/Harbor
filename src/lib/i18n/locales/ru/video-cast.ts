@@ -5,6 +5,9 @@ const videoCast: Record<string, string> = {
   "video.cast.speakerHelp":
     "Регулируйте громкость на колонке. Сетевой звук может отставать от изображения.",
   "video.cast.return": "Вернуть звук на этот компьютер",
+  "video.cast.airplay": "Аудио AirPlay 2 не поддерживается в Harbor.",
+  "video.cast.loading": "Подключение к колонке…",
+  "video.cast.stop": "Остановить трансляцию",
   "video.cast.stopping": "Остановка колонки…",
   "video.cast.noPlayer": "Запустите видео перед выбором колонки.",
   "video.cast.volume":

@@ -3158,23 +3158,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["stremio", "email", "sign out", "logout", "re-authenticate", "login", "account"],
   },
   {
-    label: "Profile songs",
-    section: "account",
-    tab: "you",
-    anchorTitle: "Profile songs",
-    keywords: [
-      "profile song",
-      "profile music",
-      "autoplay music",
-      "mute profile",
-      "soundcloud",
-      "spotify",
-      "youtube music",
-      "stop music",
-      "audio",
-    ],
-  },
-  {
     label: "Synced addons",
     section: "account",
     tab: "nuvio",
@@ -7564,13 +7547,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["progress bar discord", "timestamp", "elapsed time", "how far in"],
   },
   {
-    label: "Show what you are listening to",
-    section: "advanced",
-    tab: "privacy",
-    anchorTitle: "Discord Rich Presence",
-    keywords: ["music on discord", "now playing status", "listening presence", "track on discord"],
-  },
-  {
     label: "API budget",
     section: "library",
     tab: "providers",
@@ -9419,19 +9395,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
-    label: "Use the album art as the app icon while music plays",
-    section: "theme",
-    tab: "logo",
-    anchorTitle: "Logo & app icon",
-    keywords: [
-      "album art icon",
-      "now playing icon",
-      "cover art taskbar",
-      "song artwork icon",
-      "spotify style icon",
-    ],
-  },
-  {
     label: "App icon",
     section: "theme",
     tab: "logo",
@@ -9968,13 +9931,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     tab: "look",
     anchorTitle: "Sync indicator",
     keywords: ["sync indicator", "subtitle offset display", "timing feedback", "offset readout"],
-  },
-  {
-    label: "When you open a profile",
-    section: "account",
-    tab: "you",
-    anchorTitle: "Profile songs",
-    keywords: ["profile open", "on profile switch", "profile startup", "what happens on switch"],
   },
   {
     label: "Cache folder",

@@ -7,9 +7,6 @@
   color: var(--color-ink);
   container-type: inline-size;
   scroll-padding-top: 100px;
-  /* The music dock floats over this scroller, so the last card needs room to clear it. */
-  padding-bottom: var(--harbor-dock-gap, 0px);
-  scroll-padding-bottom: var(--harbor-dock-gap, 0px);
 }
 .sh-masthead {
   padding: 104px 40px 24px;
@@ -2001,8 +1998,7 @@
   overflow: auto;
   background: var(--color-canvas);
   color: var(--color-ink);
-  padding: 94px 32px calc(42px + var(--harbor-dock-gap, 0px));
-  scroll-padding-bottom: var(--harbor-dock-gap, 0px);
+  padding: 94px 32px 42px;
   container-type: inline-size;
 }
 .sh-pill-rail {
@@ -2846,7 +2842,7 @@
 }
 .sh-back-top {
   position: fixed;
-  bottom: calc(24px + var(--harbor-music-dock, 0px) + var(--harbor-viewport-bottom, 0px));
+  bottom: calc(24px);
   inset-inline-end: 24px;
   z-index: 35;
   display: flex;

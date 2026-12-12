@@ -93,7 +93,6 @@ export const DEVICE_SETTING_FIELDS = [
   "preferredMediaServerId",
   "customFonts",
   "customAppIcon",
-  "musicArtworkAppIcon",
   "closeToTray",
   "trayAlwaysOnTop",
   "pauseMinimized",

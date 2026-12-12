@@ -5,6 +5,9 @@ const videoCast: Record<string, string> = {
   "video.cast.speakerHelp":
     "Ajuste o volume no altifalante. O áudio de rede pode atrasar-se em relação à imagem.",
   "video.cast.return": "Devolver o áudio a este computador",
+  "video.cast.airplay": "O áudio AirPlay 2 não é compatível com o Harbor.",
+  "video.cast.loading": "Conectando ao alto-falante…",
+  "video.cast.stop": "Parar transmissão",
   "video.cast.stopping": "A parar o altifalante…",
   "video.cast.noPlayer": "Inicie um vídeo antes de escolher um altifalante.",
   "video.cast.volume":

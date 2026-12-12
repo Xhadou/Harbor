@@ -24,7 +24,6 @@ const nav = load("src/chrome/nav-items.tsx", {
   "@/lib/features/install": {
     useInstallFeatures: () => ({
       plugins: true,
-      music: true,
       ebook: true,
       manga: true,
     }),
@@ -37,7 +36,6 @@ const navWithPlugins = load("src/chrome/nav-items.tsx", {
   "@/lib/features/install": {
     useInstallFeatures: () => ({
       plugins: true,
-      music: true,
       ebook: true,
       manga: true,
     }),
@@ -53,7 +51,6 @@ test("navigation destinations respect the current installation's available featu
     "@/lib/features/install": {
       useInstallFeatures: () => ({
         plugins: false,
-        music: false,
         ebook: false,
         manga: false,
       }),
@@ -62,12 +59,12 @@ test("navigation destinations respect the current installation's available featu
     "@/lib/streams/plugins/available": { usePluginCataloguesAvailable: () => true },
   });
   const available = limited.useAvailableNavItems().map((item) => item.id);
-  for (const id of ["plugins", "music", "ebook", "manga"]) assert.ok(!available.includes(id));
+  for (const id of ["plugins", "ebook", "manga"]) assert.ok(!available.includes(id));
   assert.ok(available.includes("home"));
 });
 
-test("customization retains Music and the Sports availability gate", () => {
-  assert.ok(nav.NAV_ITEMS.some((item) => item.id === "music"));
+test("customization retains Manga and the Sports availability gate", () => {
+  assert.ok(nav.NAV_ITEMS.some((item) => item.id === "manga"));
   assert.ok(nav.NAV_ITEMS.some((item) => item.id === "sports"));
   assert.ok(!nav.useAvailableNavItems().some((item) => item.id === "sports"));
 });
@@ -77,17 +74,23 @@ test("the Plugins tab appears only once a plugin can stand up rows of its own", 
   assert.ok(navWithPlugins.useAvailableNavItems().some((item) => item.id === "plugins"));
 });
 test("hide and restore do not discard order or renamed labels", () => {
-  const original = { order: ["music", "home"], hidden: [], renamed: { music: "My music" } };
-  const hidden = nav.toggleNavHidden(original, "music");
-  assert.ok(!nav.applyNavCustomization(nav.NAV_ITEMS, hidden).some((item) => item.id === "music"));
-  const restored = nav.toggleNavHidden(hidden, "music");
+  const original = {
+    order: ["catalogs", "home"],
+    hidden: [],
+    renamed: { catalogs: "My catalogs" },
+  };
+  const hidden = nav.toggleNavHidden(original, "catalogs");
+  assert.ok(
+    !nav.applyNavCustomization(nav.NAV_ITEMS, hidden).some((item) => item.id === "catalogs"),
+  );
+  const restored = nav.toggleNavHidden(hidden, "catalogs");
   assert.deepEqual(restored, original);
-  assert.equal(nav.applyNavCustomization(nav.NAV_ITEMS, restored)[0].label, "My music");
+  assert.equal(nav.applyNavCustomization(nav.NAV_ITEMS, restored)[0].label, "My catalogs");
 });
 test("move preserves hidden and renamed items and only changes order", () => {
-  const original = { ...cfg(), hidden: ["manga"], renamed: { music: "My music" } };
-  const moved = nav.moveNavItem(original, "music", "home", "before");
-  assert.equal(moved.order[0], "music");
+  const original = { ...cfg(), hidden: ["manga"], renamed: { catalogs: "My catalogs" } };
+  const moved = nav.moveNavItem(original, "catalogs", "home", "before");
+  assert.equal(moved.order[0], "catalogs");
   assert.deepEqual(moved.hidden, original.hidden);
   assert.deepEqual(moved.renamed, original.renamed);
   assert.equal(new Set(moved.order).size, nav.NAV_ITEMS.length);
@@ -105,15 +108,15 @@ function migrate(parsed) {
   return parsed;
 }
 test("settings repair no longer wipes saved hidden tabs", () => {
-  const settings = migrate({ navCustomization: { ...cfg(), hidden: ["music", "calendar"] } });
-  assert.deepEqual(settings.navCustomization.hidden, ["music", "calendar"]);
+  const settings = migrate({ navCustomization: { ...cfg(), hidden: ["catalogs", "calendar"] } });
+  assert.deepEqual(settings.navCustomization.hidden, ["catalogs", "calendar"]);
 });
 test("legacy Live TV and manga switches migrate once without duplicate hides", () => {
   const settings = migrate({
     hideContent: { liveTv: true, manga: true, adult: true, sports: true },
-    navCustomization: { ...cfg(), hidden: ["manga", "music"] },
+    navCustomization: { ...cfg(), hidden: ["manga", "catalogs"] },
   });
-  assert.deepEqual(settings.navCustomization.hidden, ["manga", "music", "live"]);
+  assert.deepEqual(settings.navCustomization.hidden, ["manga", "catalogs", "live"]);
   assert.deepEqual(settings.hideContent, { adult: true, sports: true });
   settings.navCustomization.hidden = [];
   assert.deepEqual(migrate(settings).navCustomization.hidden, []);

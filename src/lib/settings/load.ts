@@ -174,7 +174,6 @@ function parseStoredSettingsRaw(raw: string | null): {
       _animeTitleLanguageV1?: boolean;
       /** Legacy: the preference used to live in the Simkl panel. */
       simklAnimeTitleLanguage?: "english" | "romaji" | "native";
-      _musicSeekThumbV1?: boolean;
       _rememberLastStreamOnV1?: boolean;
       _streamSortAddonV1?: boolean;
       scrapers?: unknown;
@@ -264,11 +263,6 @@ function parseStoredSettingsRaw(raw: string | null): {
     if (!parsed._anilistSyncOnV1) {
       parsed.anilistAutoSync = true;
       parsed._anilistSyncOnV1 = true;
-    }
-    if (!parsed._musicSeekThumbV1) {
-      parsed.musicSeekThumb = true;
-      parsed.musicSeekThumbHover = true;
-      parsed._musicSeekThumbV1 = true;
     }
     if (!parsed._rememberLastStreamOnV1) {
       parsed.rememberLastStream = true;

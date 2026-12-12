@@ -50,7 +50,6 @@ export type View =
   | "calendar"
   | "movies"
   | "shows"
-  | "music"
   | "kids"
   | "library"
   | "collections-hub"
@@ -234,7 +233,6 @@ export type Frame =
   | { kind: "queue" }
   | { kind: "movies" }
   | { kind: "shows" }
-  | { kind: "music" }
   | { kind: "kids" }
   | { kind: "library" }
   | { kind: "live" }
@@ -505,8 +503,6 @@ function frameKey(f: Frame): string {
       return "movies";
     case "shows":
       return "shows";
-    case "music":
-      return "music";
     case "kids":
       return "kids";
     case "library":
@@ -708,7 +704,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       if (f.kind === "wrapped") return "wrapped";
       if (f.kind === "movies") return "movies";
       if (f.kind === "shows") return "shows";
-      if (f.kind === "music") return "music";
       if (f.kind === "kids") return "kids";
       if (f.kind === "library") return "library";
       if (f.kind === "collections-hub") return "collections-hub";
@@ -1054,11 +1049,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
           scrollMem.current.clear();
           rowScrollMem.current.clear();
           return [{ kind: "shows" }];
-        }
-        if (v === "music") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "music" }];
         }
         if (v === "kids") {
           scrollMem.current.clear();

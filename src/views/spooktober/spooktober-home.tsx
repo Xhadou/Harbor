@@ -1,12 +1,6 @@
 import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Home } from "@/views/home";
 import { isSpooktoberSeason, nextSpooktoberDateCheck } from "@/lib/spooktober-season";
-import { useView } from "@/lib/view";
-import {
-  SPOOKTOBER_PLAYLIST_EVENT,
-  takeSpooktoberPlaylistRequest,
-  type SpooktoberPlaylistRequest,
-} from "@/lib/spooktober-navigation";
 import { SpooktoberInvitation } from "./spooktober-entry";
 import { SpooktoberLoadingScene } from "./spooktober-loading";
 import { useOnboarding } from "@/lib/onboarding";
@@ -16,8 +10,8 @@ const Festival = lazy(() =>
   import("./spooktober-view").then((module) => ({ default: module.SpooktoberView })),
 );
 
-// Memoized so this wrapper's own re-renders — it consumes the view context for `setView` — do not
-// drag the whole home feed with them. Every navigation re-rendered it, and the feed costs ~110ms.
+// Memoized so this wrapper's own re-renders do not drag the whole home feed with them; the
+// feed costs ~110ms.
 const MemoHome = memo(Home);
 
 export function SpooktoberHome({
@@ -27,7 +21,6 @@ export function SpooktoberHome({
   active?: boolean;
   onReady?: () => void;
 }) {
-  const { setView } = useView();
   const { isDismissed, dismiss } = useOnboarding();
   const { settings, update } = useSettings();
   const banner = settings.spooktoberBanner ?? "small";
@@ -35,10 +28,8 @@ export function SpooktoberHome({
   const [screen, setScreen] = useState<"home" | "festival">("home");
   const [festivalOpened, setFestivalOpened] = useState(false);
   const [entryToken, setEntryToken] = useState(0);
-  const [playlistRequest, setPlaylistRequest] = useState<SpooktoberPlaylistRequest | null>(null);
   const close = useCallback(() => {
     setScreen("home");
-    setPlaylistRequest(null);
     requestAnimationFrame(() =>
       document
         .querySelector<HTMLButtonElement>("[data-spooktober-invitation]")
@@ -67,19 +58,6 @@ export function SpooktoberHome({
       ) : undefined,
     [available, banner, isDismissed, dismiss, update, openFestival, prepareFestival],
   );
-  useEffect(() => {
-    const receive = () => {
-      const request = takeSpooktoberPlaylistRequest();
-      if (!request) return;
-      setPlaylistRequest(request);
-      setFestivalOpened(true);
-      setScreen("festival");
-      setView("home");
-    };
-    window.addEventListener(SPOOKTOBER_PLAYLIST_EVENT, receive);
-    receive();
-    return () => window.removeEventListener(SPOOKTOBER_PLAYLIST_EVENT, receive);
-  }, [setView]);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const check = () => {
@@ -128,7 +106,6 @@ export function SpooktoberHome({
             <Festival
               active={active && screen === "festival"}
               onBack={close}
-              playlistRequest={playlistRequest}
               entryToken={entryToken}
             />
           </Suspense>

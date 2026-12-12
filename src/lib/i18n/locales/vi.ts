@@ -7,7 +7,6 @@ import floatingPlayer from "./vi/floating-player";
 import mediaStart from "./vi/media-start";
 import spooktober from "./vi/spooktober";
 import listenTogether from "./vi/listen-together";
-import music from "./vi/music";
 import sportsConsent from "./vi/sports-consent";
 import sportsStatistics from "./vi/sports-statistics";
 import sportsApi from "./vi/sports-api";
@@ -77,7 +76,6 @@ const vi: Record<string, string> = {
   ...mediaStart,
   ...spooktober,
   ...videoCast,
-  ...music,
   ...contextActionsFallback,
 
   ...ebookSources,

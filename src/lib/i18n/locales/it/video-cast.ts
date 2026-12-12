@@ -5,6 +5,9 @@ const videoCast: Record<string, string> = {
   "video.cast.speakerHelp":
     "Regola il volume sull’altoparlante. L’audio di rete può essere in ritardo rispetto al video.",
   "video.cast.return": "Riporta l’audio su questo computer",
+  "video.cast.airplay": "L’audio AirPlay 2 non è supportato in Harbor.",
+  "video.cast.loading": "Connessione all’altoparlante…",
+  "video.cast.stop": "Interrompi trasmissione",
   "video.cast.stopping": "Arresto dell’altoparlante…",
   "video.cast.noPlayer": "Avvia un video prima di scegliere un altoparlante.",
   "video.cast.volume":

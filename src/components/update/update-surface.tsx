@@ -37,8 +37,7 @@ export function UpdateSurface({
   return (
     <div
       style={{
-        bottom:
-          "calc(1.25rem + var(--harbor-music-dock, 0px) + var(--harbor-viewport-bottom, 0px))",
+        bottom: "calc(1.25rem)",
         ...size,
         borderRadius: face === "card" ? 18 : 23,
       }}
