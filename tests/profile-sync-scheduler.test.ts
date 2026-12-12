@@ -10,7 +10,10 @@ type Scheduler = typeof import("../src/lib/profile-sync/scheduler.ts");
 type Outcome = { ok: true; accepted: number; rejected: number } | { ok: false; reason: string };
 
 /** The scheduler over a fake clock: every timer it sets is recorded, none fires by itself. */
-function load(outcomes: Outcome[], options: { lastPullAt?: () => number } = {}) {
+function load(
+  outcomes: Outcome[],
+  options: { lastPullAt?: () => number; pulls?: Outcome[]; queued?: () => number } = {},
+) {
   const timers: number[] = [];
   const live = new Map<number, () => void>();
   const listeners = new Map<string, () => void>();
@@ -33,7 +36,7 @@ function load(outcomes: Outcome[], options: { lastPullAt?: () => number } = {}) 
       rateLimitRemaining: () => 0,
       runPull: async () => {
         calls.pull += 1;
-        return { ok: false, reason: "auth" };
+        return options.pulls?.shift() ?? { ok: false, reason: "auth" };
       },
       runPush: async () => outcomes.shift() ?? { ok: true, accepted: 0, rejected: 0 },
     },
@@ -42,7 +45,7 @@ function load(outcomes: Outcome[], options: { lastPullAt?: () => number } = {}) 
     "./queue": {
       enqueueClear: () => {},
       enqueueDirty: () => {},
-      queueSize: () => 0,
+      queueSize: options.queued ?? (() => 0),
       queuedSince: () => null,
     },
     "./revs": { lastPullAt: options.lastPullAt ?? (() => 0) },
@@ -82,6 +85,8 @@ function load(outcomes: Outcome[], options: { lastPullAt?: () => number } = {}) 
       live.delete(id);
       fn?.();
     },
+    /** The delays of the timers still waiting. */
+    pending: () => [...live.keys()].map((id) => timers[id - 1]),
     emit: (name: string) => listeners.get(name)?.(),
   };
 }
@@ -134,7 +139,7 @@ test("the 15 minute pull does not run while the window is hidden, and the next t
   s.fire();
   await settle();
   assert.equal(s.calls.pull, 1, "hidden: no pull");
-  assert.equal(s.timers.at(-1), PULL_INTERVAL, "and no timer left running");
+  assert.deepEqual(s.pending(), [], "and no timer left running");
 
   s.document.visibilityState = "visible";
   s.emit("visibilitychange");
@@ -161,6 +166,7 @@ test("a pull skipped while hidden is made up on showing, even when the last one 
   // Showing again with nothing skipped and nothing stale pulls nothing.
   s.emit("visibilitychange");
   assert.equal(s.timers.length, 4);
+  assert.deepEqual(s.pending(), [PULL_INTERVAL]);
   s.scheduler.stopProfileSync();
 });
 
@@ -181,5 +187,26 @@ test("a local change while offline waits for the retry step instead of the debou
   assert.equal(await attempt(s), null);
   const after = mark();
   assert.ok(after <= 5_000, `a push that went through clears the wait, got ${after}`);
+  s.scheduler.stopProfileSync();
+});
+
+test("a pull that got through lets a waiting push go at once", async () => {
+  const s = load([network, ok], {
+    pulls: [{ ok: true, accepted: 0, rejected: 0 }],
+    queued: () => 1,
+  });
+  s.scheduler.startProfileSync();
+  assert.equal(await attempt(s), 30_000, "the push cannot reach the server");
+  s.scheduler.markSectionDirty("settings" as never);
+  const waits = s.timers.at(-1)!;
+  assert.ok(waits > 29_000, "and waits out its step");
+
+  s.scheduler.requestSyncPull();
+  s.fire();
+  await settle();
+  assert.equal(s.calls.pull, 1);
+  const flush = s.pending().filter((delay) => delay <= 5_000);
+  assert.equal(flush.length, 1, "the flush after the pull is not held back by the backoff");
+  assert.ok(flush[0] <= 5_000);
   s.scheduler.stopProfileSync();
 });

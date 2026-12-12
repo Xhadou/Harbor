@@ -41,6 +41,12 @@ function refreshQueueStatus(): void {
   patchSyncStatus({ queued: queueSize(), queuedSince: queuedSince() });
 }
 
+/** The server was reached, so the wait a failed push asked for no longer applies. */
+function clearPushBackoff(): void {
+  pushFailures = 0;
+  retryAt = 0;
+}
+
 export function scheduleFlush(delay = DEBOUNCE_MS): void {
   if (!started) return;
   const now = Date.now();
@@ -60,8 +66,7 @@ async function flush(): Promise<void> {
     const outcome = await runPush();
     if (outcome.ok) {
       lastPushAt = Date.now();
-      pushFailures = 0;
-      retryAt = 0;
+      clearPushBackoff();
     } else if (outcome.reason === "network") {
       const retry = Math.min(PUSH_RETRY_MS * 2 ** pushFailures, PUSH_RETRY_MAX_MS);
       retryAt = Date.now() + retry;
@@ -115,6 +120,7 @@ async function pull(): Promise<void> {
   }
   if (ok) {
     pullFailures = 0;
+    clearPushBackoff();
     // A6 reconnect order: pull first, then push only what still differs.
     if (queueSize() > 0) scheduleFlush(0);
     schedulePull(PULL_INTERVAL_MS);
@@ -178,6 +184,7 @@ export function restoreParkedSection(section: SectionKey, profileId?: string): b
     return false;
   }
   clearParked(key);
+  clearPushBackoff();
   enqueueDirty(key);
   refreshQueueStatus();
   scheduleFlush(0);
