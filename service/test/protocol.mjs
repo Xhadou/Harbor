@@ -772,6 +772,10 @@ if (!DB_DIR) {
   [s, d] = await call(`${A}/u/${name}`);
   ok("a stale account shows offline", d.online === false, d.online);
   [s, d] = await call(`${A}/me/poll`, null, recovered.token);
+  ok("a poll without active=1 answers", s === 200 && d.pending.length === 40, [s, d.error]);
+  [s, d] = await call(`${A}/u/${name}`);
+  ok("and does not mark the account as seen", d.online === false, d.online);
+  [s, d] = await call(`${A}/me/poll?active=1`, null, recovered.token);
   ok("polling with many requests answers", s === 200 && d.pending.length === 40, [s, d.error]);
   if (queries !== null) ok("a poll costs a handful of queries", queries <= 6, queries);
   [s, d] = await call(`${A}/u/${name}`);

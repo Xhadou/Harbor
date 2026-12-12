@@ -43,14 +43,17 @@ const request = {
 
 function server(routes: Record<string, () => Response>) {
   const calls: string[] = [];
+  const queries: string[] = [];
   const real = globalThis.fetch;
   globalThis.fetch = (async (input: unknown) => {
-    const path = new URL(String(input)).pathname.replace(/^.*(?=\/social\/)/, "");
+    const url = new URL(String(input));
+    const path = url.pathname.replace(/^.*(?=\/social\/)/, "");
     calls.push(path);
+    queries.push(url.search);
     const route = routes[path];
     return route ? route() : new Response(JSON.stringify({ error: "Not found" }), { status: 404 });
   }) as typeof fetch;
-  return { calls, restore: () => (globalThis.fetch = real) };
+  return { calls, queries, restore: () => (globalThis.fetch = real) };
 }
 
 const ok = (body: unknown) => () => new Response(JSON.stringify(body), { status: 200 });
@@ -67,6 +70,19 @@ test("a server with the poll route answers in one call", async () => {
     assert.equal(state.items.length, 1);
     assert.equal(state.items[0].id, "s:n1");
     assert.equal(state.pending[0].edgeId, "e1");
+  } finally {
+    s.restore();
+  }
+});
+
+test("the poll says the window is in use only when it is", async () => {
+  forgetMissingPollRoute();
+  const s = server({ "/social/me/poll": ok({ notifications: [], unread: 0, pending: [] }) });
+  try {
+    await fetchNotificationState(undefined, 1, true);
+    await fetchNotificationState(undefined, 2, false);
+    await fetchNotificationState(undefined, 3);
+    assert.deepEqual(s.queries, ["?active=1", "", ""]);
   } finally {
     s.restore();
   }

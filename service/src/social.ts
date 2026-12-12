@@ -1040,9 +1040,10 @@ export async function social(request: Request, env: Env, path: string): Promise<
     return searchUsers(request, env, account);
   if (method === "GET" && path === "/social/me/notifications")
     return json(await notificationsOf(env, account));
-  // What the apps' poll used to ask for in two calls; it also keeps the account showing as online.
+  // What the apps' poll used to ask for in two calls. Only a poll sent with ?active=1, by a
+  // window that is in use, keeps the account showing as online; a hidden app polls without it.
   if (method === "GET" && path === "/social/me/poll") {
-    await touch(env, account);
+    if (new URL(request.url).searchParams.get("active") === "1") await touch(env, account);
     const [notes, pending] = await Promise.all([
       notificationsOf(env, account),
       pendingList(request, env, account),

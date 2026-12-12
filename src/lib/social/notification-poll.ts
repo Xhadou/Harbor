@@ -38,9 +38,12 @@ function pollRouteWorthAsking(now: number): boolean {
   return pollMissingSince === null || now - pollMissingSince >= POLL_ROUTE_RETRY_MS;
 }
 
+// Only a poll made while the window is in use marks the account online; a hidden window still
+// polls for notifications without showing the person as present.
 export async function fetchNotificationState(
   signal?: AbortSignal,
   now = Date.now(),
+  active = false,
 ): Promise<NotificationState> {
   if (pollRouteWorthAsking(now)) {
     try {
@@ -48,7 +51,7 @@ export async function fetchNotificationState(
         notifications?: SocialNotif[];
         unread?: number;
         pending?: PendingRequest[];
-      }>("/social/me/poll", signal);
+      }>(active ? "/social/me/poll?active=1" : "/social/me/poll", signal);
       pollMissingSince = null;
       return { ...toNotificationFeed(body), pending: body.pending ?? [] };
     } catch (error) {

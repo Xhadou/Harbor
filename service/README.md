@@ -62,7 +62,7 @@ Two optional switches let the suite check things it cannot do through the API. S
 `--var COUNT_QUERIES:1` and every answer carries `X-Harbor-Queries`, the number of D1 queries it cost
 (a request may make 50 on the free plan; the suite holds the friends, requests, search and poll answers
 to a handful). Run the suite with `LOCAL_DB_DIR=<the --persist-to directory>` and it seeds 40 friends
-and 40 requests straight into that local database, and checks the poll keeps the account online. Without
+and 40 requests straight into that local database, and checks the active poll keeps the account online and a plain one does not. Without
 them those checks are skipped. Never set either against a deployment.
 
 ## Friends and the poll
@@ -71,8 +71,9 @@ The friends list, the requests list and people search each read their rows in a 
 queries however many people there are, and never read anyone's picture (a card only says whether
 there is one and links to `/social/avatar/<name>`). `GET /social/me/poll` answers
 `{notifications, unread, pending}`, the bodies of `/social/me/notifications` and
-`/social/friends/pending` together in one call, and marks the account as seen so friends do not show it
-offline while an app is open. The two older routes still answer for apps already out. Every 429 carries
+`/social/friends/pending` together in one call. With `?active=1`, which an app sends only while its
+window is focused and visible, it also marks the account as seen so friends do not show it offline;
+a poll without it (a hidden app) fetches the same answer and leaves presence alone. The two older routes still answer for apps already out. Every 429 carries
 `Retry-After` in seconds.
 
 ## Reading reports
