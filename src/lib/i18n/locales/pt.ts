@@ -46,6 +46,7 @@ import controllers from "./pt/controllers";
 
 import bpSources from "./pt/bp-sources";
 import used from "./pt/used";
+import newStrings from "./pt/new-strings";
 import sweep from "./pt/sweep";
 import sourceCoverage from "./pt/source-coverage";
 import wired from "./pt/wired";
@@ -105,6 +106,7 @@ const pt: Record<string, string> = {
   ...controllers,
   ...bpSources,
   ...used,
+  ...newStrings,
   ...sweep,
   ...sourceCoverage,
   ...wired,
