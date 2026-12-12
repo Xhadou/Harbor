@@ -26,7 +26,8 @@ export function countQueries(env: Env): { env: Env; count: () => number } {
   const db = new Proxy(env.DB, {
     get(target, key) {
       const value = Reflect.get(target, key, target);
-      if (key !== "prepare" && key !== "exec") return typeof value === "function" ? value.bind(target) : value;
+      if (key !== "prepare" && key !== "exec")
+        return typeof value === "function" ? value.bind(target) : value;
       return (...args: unknown[]) => {
         n += 1;
         return (value as (...a: unknown[]) => unknown).apply(target, args);
@@ -39,7 +40,12 @@ export function countQueries(env: Env): { env: Env; count: () => number } {
 export function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...CORS, ...headers },
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+      ...CORS,
+      ...headers,
+    },
   });
 }
 
@@ -56,8 +62,13 @@ export class HttpError extends Error {
   }
   toResponse(): Response {
     const headers: Record<string, string> = {};
-    if (this.status === 429) headers["Retry-After"] = String(Math.max(1, Math.ceil(this.retryAfter ?? 60)));
-    return json(this.detail ? { error: this.code, message: this.detail } : { error: this.code }, this.status, headers);
+    if (this.status === 429)
+      headers["Retry-After"] = String(Math.max(1, Math.ceil(this.retryAfter ?? 60)));
+    return json(
+      this.detail ? { error: this.code, message: this.detail } : { error: this.code },
+      this.status,
+      headers,
+    );
   }
 }
 
@@ -90,10 +101,13 @@ export async function sha256(text: string): Promise<string> {
 }
 
 async function hmacKey(secret: string): Promise<CryptoKey> {
-  return crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, [
-    "sign",
-    "verify",
-  ]);
+  return crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign", "verify"],
+  );
 }
 
 export async function sign(secret: string, text: string): Promise<string> {
@@ -103,7 +117,12 @@ export async function sign(secret: string, text: string): Promise<string> {
 
 export async function verify(secret: string, text: string, signature: string): Promise<boolean> {
   try {
-    return await crypto.subtle.verify("HMAC", await hmacKey(secret), fromB64url(signature), enc.encode(text));
+    return await crypto.subtle.verify(
+      "HMAC",
+      await hmacKey(secret),
+      fromB64url(signature),
+      enc.encode(text),
+    );
   } catch {
     return false;
   }
@@ -117,12 +136,16 @@ export function sameText(a: string, b: string): boolean {
   return diff === 0;
 }
 
-export async function readJson(request: Request, limit = 64 * 1024): Promise<Record<string, unknown>> {
+export async function readJson(
+  request: Request,
+  limit = 64 * 1024,
+): Promise<Record<string, unknown>> {
   const text = await request.text();
   if (text.length > limit) throw new HttpError(413, "too_large");
   try {
     const body = JSON.parse(text) as unknown;
-    if (body && typeof body === "object" && !Array.isArray(body)) return body as Record<string, unknown>;
+    if (body && typeof body === "object" && !Array.isArray(body))
+      return body as Record<string, unknown>;
   } catch {
     /* falls through */
   }
