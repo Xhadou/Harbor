@@ -82,17 +82,21 @@ async function flush(): Promise<void> {
 /**
  * A flush on pagehide cannot be awaited, so the request may die with the process. That is
  * why the queue is persisted: the write is not lost, it goes up on next launch.
+ *
+ * A rate limit or the wait after a push that could not reach the server holds this back too:
+ * hiding the window is no reason to ask a server again that has just refused. The flush that
+ * is already waiting for that time stays where it is.
  */
 export function flushSyncNow(): void {
+  const now = Date.now();
+  if (rateLimitRemaining(now) > 0 || retryAt > now) return;
   window.clearTimeout(flushTimer);
-  if (rateLimitRemaining(Date.now()) > 0) return;
   void flush();
 }
 
 function schedulePull(delay: number): void {
   if (!started) return;
   window.clearTimeout(pullTimer);
-  pullSkipped = false;
   pullTimer = window.setTimeout(() => {
     // A pull someone asked for now (delay 0) always runs; the timed ones wait for the window.
     if (delay > 0 && document.visibilityState === "hidden") {
@@ -109,6 +113,8 @@ async function pull(): Promise<void> {
     return;
   }
   busy = true;
+  // Owed until a pull actually runs: a pull that had to wait, or was skipped, still is.
+  pullSkipped = false;
   let ok = false;
   let reason: string | null = null;
   try {

@@ -3,7 +3,7 @@ import { syncIdFor } from "./id-map";
 import { byteLength, sectionLimit } from "./limits";
 import { readLocalRoster } from "./roster-store";
 import { markSectionDirty } from "./scheduler";
-import { isStructurallyEmpty } from "./sections";
+import { docKey, isStructurallyEmpty } from "./sections";
 import { getSyncStatus, setNotSyncing, subscribeSyncStatus } from "./status";
 import type { SectionAdapter, SectionKey } from "./types";
 import {
@@ -169,7 +169,9 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
         sealVault(key, context, spec.compress ? await pack(payload) : payload);
       const sizeOf = async (payload: unknown) => byteLength(JSON.stringify(await seal(payload)));
       const budget = Math.floor(sectionLimit(spec.section) * BUDGET_SHARE);
-      const status = `${spec.section}:${slot(profileId)}`;
+      // The engine marks a document the server refuses under this same key, so one document
+      // that is both trimmed here and refused there is counted once.
+      const status = docKey(spec.section, syncIdFor(profileId) ?? "");
       let sealed = await seal(plain);
       if (byteLength(JSON.stringify(sealed)) > budget) {
         // The server refuses the whole document, so the oldest history stays behind.
