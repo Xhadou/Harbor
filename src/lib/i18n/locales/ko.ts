@@ -17,6 +17,7 @@ import contextActionsFallback from "./context-actions-fallback";
 import settingsRefinements from "./ko/settings-refinements";
 import coverage from "./ko/coverage";
 import subtitles from "./ko/subtitles";
+import newStrings from "./ko/new-strings";
 import catalog01 from "./ko/catalog-01";
 import catalog02 from "./ko/catalog-02";
 import catalog03 from "./ko/catalog-03";
@@ -56,6 +57,7 @@ const ko: Record<string, string> = {
 
   ...coverage,
   ...subtitles,
+  ...newStrings,
   ...catalog01,
   ...catalog02,
   ...catalog03,

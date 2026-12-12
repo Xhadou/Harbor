@@ -47,6 +47,7 @@ import sweep from "./ja/sweep";
 import sync from "./ja/sync";
 import together from "./ja/together";
 import used from "./ja/used";
+import newStrings from "./ja/new-strings";
 import questions from "./ja/questions";
 import wired from "./ja/wired";
 import plugins from "./ja/plugins";
@@ -81,6 +82,7 @@ const ja: Record<string, string> = {
   ...profileFill,
   ...settingsFill,
   ...used,
+  ...newStrings,
   ...extra,
   ...addons,
   ...awards,
