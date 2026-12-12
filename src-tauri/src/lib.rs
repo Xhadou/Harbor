@@ -16,7 +16,6 @@ mod diagnostics;
 mod download;
 mod download_file_policy;
 mod download_files;
-mod ebook_tts;
 mod fonts;
 mod gamepad;
 mod http_fetch;
@@ -1357,9 +1356,6 @@ pub fn run() {
             fonts::install_sub_font,
             fonts::remove_sub_font,
             fonts::list_sub_fonts,
-            ebook_tts::ebook_tts_synthesize,
-            ebook_tts::ebook_tts_cancel,
-            ebook_tts::ebook_tts_voices,
             harbor_flush_done,
             harbor_page_started,
             harbor_startup_ready,
