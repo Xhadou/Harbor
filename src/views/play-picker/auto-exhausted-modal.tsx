@@ -6,6 +6,7 @@ import { parseKitsuId } from "@/lib/providers/kitsu";
 import { splitFranchiseDisplaySeason } from "@/lib/streams/anime-identity-core";
 import { useT } from "@/lib/i18n";
 import { openUrl } from "@/lib/window";
+import { ISSUES_URL } from "@/lib/updater/release-links";
 
 export function AutoExhaustedModal({
   meta,
@@ -41,7 +42,7 @@ export function AutoExhaustedModal({
     `Streams tried: ${triedCount}\n` +
     `\nWhat happened: Harbor could not find a working stream automatically.\n` +
     `\n(Add any extra detail here)`;
-  const reportUrl = `https://github.com/harborstremio/harbor/issues/new?title=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const reportUrl = `${ISSUES_URL}?title=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   const screenRef = useRef<HTMLElement>(null);
   useLeaveSoftly(screenRef);
   return (
