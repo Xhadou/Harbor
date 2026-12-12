@@ -5,6 +5,9 @@ const videoCast: Record<string, string> = {
   "video.cast.speakerHelp":
     "스피커에서 볼륨을 조절하세요. 네트워크 오디오가 영상보다 늦을 수 있습니다.",
   "video.cast.return": "오디오를 이 컴퓨터로 돌리기",
+  "video.cast.airplay": "Harbor는 AirPlay 2 오디오를 지원하지 않습니다.",
+  "video.cast.loading": "스피커에 연결 중…",
+  "video.cast.stop": "캐스트 중지",
   "video.cast.stopping": "스피커 중지 중…",
   "video.cast.noPlayer": "스피커를 선택하기 전에 동영상을 재생하세요.",
   "video.cast.volume": "스피커에서 볼륨을 조절하세요. 컴퓨터 볼륨과 증폭은 적용되지 않습니다.",

@@ -2,7 +2,7 @@
   position: fixed;
   z-index: 40;
   inset-inline-end: 24px;
-  bottom: calc(88px + var(--harbor-music-dock, 0px) + var(--harbor-viewport-bottom, 0px));
+  bottom: calc(88px);
   display: inline-flex;
   align-items: center;
   gap: 12px;

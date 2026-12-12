@@ -3529,8 +3529,7 @@ function EBookDetails({
       {showScrollTop && !reading && (
         <div
           style={{
-            bottom:
-              "calc(1.75rem + var(--harbor-music-dock, 0px) + var(--harbor-viewport-bottom, 0px))",
+            bottom: "calc(1.75rem)",
           }}
           className="animate-in fade-in slide-in-from-bottom-3 fixed bottom-7 end-7 z-[60]"
         >

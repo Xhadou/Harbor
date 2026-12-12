@@ -31,7 +31,6 @@ const animation = (load: () => Promise<{ default: object }>) => () =>
 const lotHome = animation(() => import("@/assets/lottie/nav/home.json"));
 const lotCatalogs = animation(() => import("@/assets/lottie/nav/catalogs.json"));
 const lotMovies = animation(() => import("@/assets/lottie/nav/movies.json"));
-const lotMusic = animation(() => import("@/assets/lottie/nav/music.json"));
 const lotShows = animation(() => import("@/assets/lottie/nav/shows.json"));
 const lotAnime = animation(() => import("@/assets/lottie/nav/anime.json"));
 const lotManga = animation(() => import("@/assets/lottie/nav/manga.json"));
@@ -66,7 +65,6 @@ export type NavItemId =
   | "plugins"
   | "movies"
   | "shows"
-  | "music"
   | "kids"
   | "anime"
   | "manga"
@@ -192,18 +190,6 @@ const NAV_ITEMS_ALL: NavItem[] = [
     parentalKey: "anime",
   },
   {
-    id: "music",
-    label: "nav.music",
-    render: (_active, hovered) => (
-      <NavLottie
-        data={lotMusic}
-        hovered={hovered}
-        fallback={<NavGlyph name="music" className="h-[26px] w-[26px] p-[2px]" />}
-      />
-    ),
-    view: "music",
-  },
-  {
     id: "live",
     label: "nav.live",
     render: (active, hovered) => (
@@ -313,7 +299,6 @@ export function useAvailableNavItems(): NavItem[] {
     (item) =>
       (item.id !== "sports" || sportsEnabled) &&
       (item.id !== "plugins" || (pluginCatalogs && features.plugins)) &&
-      (item.id !== "music" || features.music) &&
       (item.id !== "ebook" || features.ebook) &&
       (item.id !== "manga" || features.manga),
   );

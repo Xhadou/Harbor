@@ -5,6 +5,9 @@ const videoCast: Record<string, string> = {
   "video.cast.speakerHelp":
     "Atur volume pada speaker. Audio jaringan dapat tertinggal dari gambar.",
   "video.cast.return": "Kembalikan audio ke komputer ini",
+  "video.cast.airplay": "Audio AirPlay 2 tidak didukung di Harbor.",
+  "video.cast.loading": "Menghubungkan ke speaker…",
+  "video.cast.stop": "Hentikan casting",
   "video.cast.stopping": "Menghentikan speaker…",
   "video.cast.noPlayer": "Putar video sebelum memilih speaker.",
   "video.cast.volume": "Atur volume pada speaker. Volume dan penguatan komputer tidak berlaku.",

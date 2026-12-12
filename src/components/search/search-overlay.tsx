@@ -15,7 +15,6 @@ import { MOVIE_GENRES, TV_GENRES } from "@/lib/feed/tags";
 import { warmAnimeResolution } from "@/lib/anime-detect";
 import { AnimeRow } from "./anime-row";
 import { MangaRow } from "./manga-row";
-import { MusicRow } from "./music-row";
 import { EBookRow } from "./ebook-row";
 import { SportsRow } from "./sports-row";
 import { CharacterGroup } from "./character-group";
@@ -29,7 +28,6 @@ import { PeopleRow } from "./people-row";
 import { collectionForTitle, useCollectionHits } from "./use-collection-hits";
 import { MetaList } from "./meta-list";
 import { SearchFilterBar, type SearchFilter, type SearchFilterKey } from "./search-filter-bar";
-import { requestMusicSearch } from "@/lib/music/navigation";
 import { AddonHits } from "./addon-hits";
 import { AddonResults } from "./addon-results";
 import { MagnetCard } from "./magnet-card";
@@ -74,7 +72,7 @@ export function SearchOverlay() {
   const resultsBodyRef = useRef<HTMLDivElement>(null);
   const scrollMemory = useRef({ key: "", top: 0 });
   const backdropGesture = useRef<(() => void) | null>(null);
-  const { openFilter, openMeta, openPerson, setView } = useView();
+  const { openFilter, openMeta, openPerson } = useView();
   const [explore, setExplore] = useState<ExploreFrame[]>([]);
   const t = useT();
   const [guideOpen, setGuideOpen] = useState(false);
@@ -334,7 +332,6 @@ export function SearchOverlay() {
         live: currentResults.liveTv.length,
         anime: currentResults.anime.length,
         manga: currentResults.manga.length,
-        music: currentResults.music.length,
         ebooks: currentResults.ebooks.length,
         sports: currentResults.sports.length,
       }
@@ -515,11 +512,6 @@ export function SearchOverlay() {
                   commit();
                   openPerson(id);
                 }}
-                onOpenMusic={(q) => {
-                  commit();
-                  requestMusicSearch(q);
-                  setView("music");
-                }}
               />
             ) : (
               <>
@@ -682,10 +674,6 @@ export function SearchOverlay() {
                       />
                       <MangaRow
                         items={showKind("manga") ? currentResults.manga : []}
-                        onClose={commit}
-                      />
-                      <MusicRow
-                        items={showKind("music") ? currentResults.music : []}
                         onClose={commit}
                       />
                       <EBookRow

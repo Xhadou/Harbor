@@ -31,7 +31,6 @@ export function searchHiddenFor(input: {
     input.kid ||
     input.connecting ||
     input.topKind === "picker" ||
-    input.view === "music" ||
     input.view === "addons" ||
     input.view === "settings"
   );

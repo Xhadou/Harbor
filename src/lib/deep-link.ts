@@ -2,12 +2,6 @@ import { makeSafeTauriUnlisten } from "@/lib/tauri-unlisten";
 import { focusWindow } from "@/lib/window";
 import { emitTogetherInvite, parseTogetherDeepLink } from "@/lib/together/invite";
 import { isMalCallback, receiveMalCallback } from "@/lib/mal/callback";
-import {
-  isMusicDeepLink,
-  parseMusicDeepLink,
-  takeMusicBounce,
-  type MusicDeepLink,
-} from "@/lib/music/deep-link";
 
 const EVENT = "harbor:deeplink-install";
 const OPEN_EVENT = "harbor:deeplink-open";
@@ -21,8 +15,6 @@ export type DeepLinkList = { handle: string; listId: string };
 type DeepLinkListDetail = { list: DeepLinkList };
 
 let pendingUrl: string | null = null;
-let pendingMusic: MusicDeepLink | null = null;
-const musicListeners = new Set<(music: MusicDeepLink) => void>();
 
 export function emitDeepLinkInstall(rawUrl: string): void {
   pendingUrl = rawUrl;
@@ -76,28 +68,6 @@ export function onDeepLinkOpenList(handler: (list: DeepLinkList) => void): () =>
   };
   window.addEventListener(OPEN_LIST_EVENT, listener);
   return () => window.removeEventListener(OPEN_LIST_EVENT, listener);
-}
-
-export function emitDeepLinkOpenMusic(music: MusicDeepLink): void {
-  if (musicListeners.size === 0) pendingMusic = music;
-  else musicListeners.forEach((listener) => listener(music));
-}
-
-export function onDeepLinkOpenMusic(handler: (music: MusicDeepLink) => void): () => void {
-  musicListeners.add(handler);
-  const music = pendingMusic;
-  pendingMusic = null;
-  if (music) handler(music);
-  return () => {
-    musicListeners.delete(handler);
-  };
-}
-
-function routeMusic(url: string): boolean {
-  const music = parseMusicDeepLink(url);
-  if (!music) return false;
-  emitDeepLinkOpenMusic(music);
-  return true;
 }
 
 function routeTogetherInvite(url: string): boolean {
@@ -181,7 +151,8 @@ export function parseHarborList(url: string): DeepLinkList | null {
 
 function shouldForward(url: string): boolean {
   if (url.startsWith("harbor://mal")) return false;
-  if (isMusicDeepLink(url)) return false;
+  // Links to the music section an older build shared are not install links.
+  if (url.startsWith("harbor://music/")) return false;
   if (url.startsWith("harbor://together")) return false;
   if (url.startsWith("harbor://")) return true;
   if (url.startsWith("stremio://")) {
@@ -221,8 +192,6 @@ export async function startDeepLinkBridge(): Promise<() => void> {
   const isTauri =
     typeof window !== "undefined" && ("__TAURI__" in window || "__TAURI_INTERNALS__" in window);
   if (!isTauri) {
-    const bounce = takeMusicBounce();
-    if (bounce) window.location.replace(bounce);
     return () => {};
   }
   try {
@@ -242,7 +211,6 @@ export async function startDeepLinkBridge(): Promise<() => void> {
           emitDeepLinkOpenList(list);
           continue;
         }
-        if (routeMusic(u)) continue;
         if (isProfileEditUrl(u)) {
           emitOpenProfileEdit();
           continue;
@@ -268,7 +236,6 @@ export async function startDeepLinkBridge(): Promise<() => void> {
           emitDeepLinkOpenList(list);
           return;
         }
-        if (routeMusic(u)) return;
         if (isProfileEditUrl(u)) {
           emitOpenProfileEdit();
           return;
@@ -304,7 +271,6 @@ export async function startDeepLinkBridge(): Promise<() => void> {
         emitDeepLinkOpenList(list);
         return;
       }
-      if (routeMusic(u)) return;
       if (isProfileEditUrl(u)) {
         emitOpenProfileEdit();
         return;
@@ -342,7 +308,7 @@ export async function startDeepLinkBridge(): Promise<() => void> {
             fresh.push(u);
             continue;
           }
-          if (parseTogetherDeepLink(u) || parseMusicDeepLink(u) || !seen[u]) fresh.push(u);
+          if (parseTogetherDeepLink(u) || !seen[u]) fresh.push(u);
           seen[u] = now;
         }
         saveLaunchSeen(seen);

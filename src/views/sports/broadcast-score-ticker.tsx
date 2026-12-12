@@ -242,8 +242,8 @@ export function ScoreTicker({
           type="button"
           onClick={() => setPaused((value) => !value)}
           aria-pressed={paused}
-          aria-label={t(paused ? "common.play" : "music.pause")}
-          title={t(paused ? "common.play" : "music.pause")}
+          aria-label={t(paused ? "common.play" : "Pause")}
+          title={t(paused ? "common.play" : "Pause")}
         >
           {paused ? <Play size={14} /> : <Pause size={14} />}
         </button>

@@ -267,16 +267,10 @@ test("F6 blocks the native default without stopping custom shortcut propagation"
   assert.match(navigationSource, /window.removeEventListener\("keydown", swallowF6\)/);
 });
 
-test("search focus overrides coexist with Music styles and reduced-motion support", () => {
+test("search focus overrides cover the search overlay", () => {
   assert.match(globalStylesSource, /\[data-search-overlay\] input/);
   assert.match(
     globalStylesSource,
     /\[data-search-overlay\] \[data-tv-search-editing-focused="true"\],\s*\[data-search-overlay\] \[data-tv-search-nav-focused="true"\] \{\s*outline: none !important;\s*\}/,
-  );
-  assert.match(globalStylesSource, /\.music-eq-bars \{/);
-  assert.match(globalStylesSource, /@keyframes music-eq-bounce/);
-  assert.match(
-    globalStylesSource,
-    /@media \(prefers-reduced-motion: reduce\) \{\s*\.music-eq-bars i \{\s*animation: none;/,
   );
 });

@@ -5,6 +5,9 @@ const videoCast: Record<string, string> = {
   "video.cast.speakerHelp":
     "Adjust volume on the speaker. Network audio may lag behind the picture.",
   "video.cast.return": "Return audio to this computer",
+  "video.cast.airplay": "AirPlay 2 audio is not supported in Harbor.",
+  "video.cast.loading": "Connecting to speaker…",
+  "video.cast.stop": "Stop casting",
   "video.cast.stopping": "Stopping speaker…",
   "video.cast.noPlayer": "Start a video before choosing a speaker.",
   "video.cast.volume": "Adjust volume on the speaker. Computer volume and boost do not apply.",

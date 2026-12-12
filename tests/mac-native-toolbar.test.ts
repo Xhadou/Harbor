@@ -42,7 +42,7 @@ test("search field follows the web app's own search availability", () => {
 test("global search is hidden on views with their own search, in settings, pickers and kid mode", () => {
   const base = { view: "home", topKind: "home", connecting: false, kid: false };
   assert.equal(searchHiddenFor(base), false);
-  for (const view of ["music", "addons", "settings"]) {
+  for (const view of ["addons", "settings"]) {
     assert.equal(searchHiddenFor({ ...base, view }), true, view);
   }
   assert.equal(searchHiddenFor({ ...base, topKind: "picker" }), true);

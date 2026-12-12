@@ -94,7 +94,7 @@ export function SpeakerAudioBar({
           <p className="text-[12px] text-ink-muted" role="status">
             {t(
               phase === "connecting"
-                ? "music.cast.loading"
+                ? "video.cast.loading"
                 : phase === "stopping"
                   ? "video.cast.stopping"
                   : phase === "error"
@@ -138,7 +138,7 @@ export function SpeakerAudioBar({
           className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-[12px] text-ink-muted hover:bg-raised disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-accent"
         >
           <Square size={12} />
-          {t("music.cast.stop")}
+          {t("video.cast.stop")}
         </button>
       </div>
     </section>

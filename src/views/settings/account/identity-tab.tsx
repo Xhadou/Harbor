@@ -27,8 +27,6 @@ import {
   ROW_ACTION_PRIMARY,
 } from "../kit";
 import { Section } from "../shared";
-import { ProfileAudioSetting } from "../profile-audio-setting";
-import { HAS_MUSIC } from "@/lib/features/edition";
 import { AvatarRing } from "./avatar-ring";
 import { resizeAvatar } from "./avatar-utils";
 import { pushAvatarToEcosystem } from "@/lib/account/avatar-sync";
@@ -344,9 +342,6 @@ export function IdentityTab() {
           </div>
         </SettingRow>
       </Section>
-
-      {/* A profile's song plays through the music section, which this edition may not have. */}
-      {HAS_MUSIC && <ProfileAudioSetting />}
 
       <SettingsModal
         open={colorOpen}

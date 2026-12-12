@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { MOVIE_GENRES, TV_GENRES } from "@/lib/feed/tags";
-import { useFilmSoundtrack } from "@/lib/providers/musicbrainz-soundtrack";
 import { tmdbCompanyIdByName, type TmdbDetail } from "@/lib/providers/tmdb";
 import { useCriticism } from "@/lib/providers/podcast-criticism";
 import { useAdaptationFamily } from "@/lib/providers/wikidata-graph";
@@ -11,7 +10,6 @@ import { AdaptationRow } from "./adaptation-row";
 import { CriticismRow } from "./criticism-row";
 import { productionRows } from "./production-rows";
 import { useProductionFacts } from "./use-production-facts";
-import { SoundtrackRow } from "./soundtrack-row";
 
 const ANIME_ROW_BY_GENRE: Record<string, string> = {
   Action: "genre-action",
@@ -39,7 +37,6 @@ export function InfoBlock({ detail, isAnime = false }: { detail: TmdbDetail; isA
   const t = useT();
   const { openFilter, setView } = useView();
   const adaptation = useAdaptationFamily(isAnime ? undefined : (detail.imdbId ?? undefined));
-  const soundtrack = useFilmSoundtrack(detail.imdbId ?? undefined);
   const production = useProductionFacts(
     !isAnime && detail.kind === "movie" && detail.year
       ? {
@@ -155,9 +152,6 @@ export function InfoBlock({ detail, isAnime = false }: { detail: TmdbDetail; isA
       : null,
     adaptation
       ? { label: t("Based on"), kind: "node", node: <AdaptationRow family={adaptation} /> }
-      : null,
-    soundtrack
-      ? { label: t("Soundtrack"), kind: "node", node: <SoundtrackRow album={soundtrack} /> }
       : null,
     genreChips.length > 0 ? { label: t("Genres"), kind: "chips", chips: genreChips } : null,
     fmtMoney(detail.budget) != null

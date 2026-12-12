@@ -59,11 +59,6 @@ const JUMP_TARGETS: Jump[] = [
   { view: "library", label: "My Library", parentalKey: "library", icon: <LibraryIcon /> },
   { view: "addons", label: "Addons", parentalKey: "addons", icon: <AddonsIcon /> },
   {
-    view: "music",
-    label: "Music",
-    icon: <NavGlyph name="music" className="h-[26px] w-[26px] p-[2px]" />,
-  },
-  {
     view: "manga",
     label: "Manga",
     parentalKey: "anime",
