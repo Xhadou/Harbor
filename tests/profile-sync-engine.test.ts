@@ -142,3 +142,37 @@ test("a batch the server refuses as too large shows the write it set aside", asy
   engine.resetSyncState();
   assert.equal(status.getSyncStatus().notSyncing, 0);
 });
+
+test("a conflict that finds no document keeps this device's section and resends it at revision 0", async () => {
+  const { engine, sections, queue, revs, parked, server } = load();
+  const written: unknown[] = [];
+  sections.registerSection("settings", {
+    read: () => ({ theme: "dark" }),
+    write: (_id, v) => (written.push(v), true),
+  });
+  revs.markHydrated("s1:settings");
+  revs.setRev("s1:settings", 5);
+  queue.enqueueDirty("s1:settings");
+  // The document was cleared on the server since this device last saw revision 5.
+  server.push = async (writes) => ({
+    serverTime: "",
+    results: writes.map((w) => ({
+      key: w.key,
+      ok: false as const,
+      current: { key: w.key, rev: 0, at: "", value: null },
+    })),
+  });
+  assert.deepEqual(await engine.runPush(), { ok: true, accepted: 0, rejected: 1 });
+  assert.deepEqual(written, [], "nothing is written over the section");
+  assert.equal(parked.readParked("s1:settings"), null, "nothing lost to park");
+  assert.equal(revs.revOf("s1:settings"), 0);
+
+  server.push = async (writes) => ({
+    serverTime: "",
+    results: writes.map((w) => ({ key: w.key, ok: true as const, rev: 1 })),
+  });
+  await engine.runPush();
+  assert.deepEqual(server.sent.at(-1), [
+    { key: "s1:settings", baseRev: 0, value: { theme: "dark" } },
+  ]);
+});
