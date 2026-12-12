@@ -260,7 +260,7 @@ function stagedPlanHash() {
 }
 
 // resources/capstan is a bundled resource in tauri.conf.json, and the tracked .gitkeep is what
-// keeps the path present in a checkout that never stages (the Flatpak build, for one). Staging
+// keeps the path present in a checkout that never stages. Staging
 // wipes the directory, so the marker is written back to leave tracked files untouched.
 function keepStageMarker() {
   writeFileSync(join(dest, ".gitkeep"), "");
