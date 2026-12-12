@@ -2,7 +2,7 @@ import { useT } from "@/lib/i18n";
 import { ExperimentalChangelog } from "@/components/update/experimental-changelog";
 import { isLinuxDesktop, isMacDesktop } from "@/lib/platform";
 import { Section } from "./shared";
-import { BetaChannelRow, ModifyInstallationRow, UpdatesRow } from "./advanced-panel";
+import { BetaChannelRow, UpdatesRow } from "./advanced-panel";
 import { RollbackRow } from "./rollback-row";
 import { BuildFeedback } from "./build-feedback";
 import { BackupRow } from "./backup-row";
@@ -39,7 +39,6 @@ export function UpdatesPanel() {
         >
           <UpdatesRow />
           <BetaChannelRow />
-          {!isMacDesktop() && <ModifyInstallationRow />}
           {!experimentalInstalled && <RollbackRow />}
           {!isMacDesktop() && <BuildFeedback />}
         </Section>

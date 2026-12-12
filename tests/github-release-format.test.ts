@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 // @ts-expect-error Node test types are intentionally outside the browser-only tsconfig.
 import test from "node:test";
 import {
-  installerForVersion,
   newestReleases,
   normalizeReleaseTag,
   parseGithubRelease,
@@ -128,51 +127,6 @@ test("builds a version entry with installers from release assets", () => {
     "This release adds a redesigned Season Explorer with TVDB anime support.",
   );
   assert.equal(parsed?.note.title, "Harbor v1.0.1 Beta");
-});
-
-test("Modify selects the installed version, never a newer release", () => {
-  const beta = parseGithubRelease({
-    tag_name: "v1.0.1-beta",
-    name: "Harbor v1.0.1 Beta",
-    body: BETA_BODY,
-    assets: [
-      {
-        name: "harbor-shipyard-v1.0.1-beta.exe",
-        browser_download_url: "https://example.com/beta.exe",
-      },
-      {
-        name: "harbor-shipyard-v1.0.1-beta.exe.sig",
-        browser_download_url: "https://example.com/beta.exe.sig",
-      },
-    ],
-  });
-  const stable = parseGithubRelease({
-    tag_name: "v1.0.0",
-    name: "Harbor 1.0.0",
-    body: STABLE_BODY,
-    assets: [
-      {
-        name: "harbor-shipyard-v1.0.0-stable.exe",
-        browser_download_url: "https://example.com/stable.exe",
-      },
-    ],
-  });
-  const stable101 = parseGithubRelease({
-    tag_name: "v1.0.1",
-    name: "Harbor 1.0.1",
-    body: BETA_BODY,
-    assets: [
-      {
-        name: "harbor-shipyard-v1.0.1-stable.exe",
-        browser_download_url: "https://example.com/stable-1.0.1.exe",
-      },
-    ],
-  });
-  assert.ok(beta && stable && stable101);
-  assert.equal(installerForVersion([beta, stable], "1.0.0")?.version, "1.0.0");
-  assert.equal(installerForVersion([beta, stable], "0.9.128"), null);
-  assert.equal(installerForVersion([beta, stable101], "1.0.1", "stable")?.channel, "stable");
-  assert.equal(installerForVersion([beta, stable101], "1.0.1", "beta")?.channel, "beta");
 });
 
 test("ignores utility releases and keeps the newest release per version", () => {

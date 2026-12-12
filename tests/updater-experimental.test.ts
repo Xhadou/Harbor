@@ -1242,8 +1242,6 @@ test("the GitHub installer signature is fetched only when staging", async () => 
           return { ok: true, status: 200, text: async () => "test-signature" };
         },
       },
-      "./github-releases": { githubInstallerFor: async () => null },
-      "./installer-plan": { payloadVersionFor: () => 1 },
     },
     {},
   );

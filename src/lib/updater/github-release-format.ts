@@ -186,20 +186,6 @@ export function parseGithubRelease(raw: GithubRelease): ParsedRelease | null {
   };
 }
 
-export function installerForVersion(
-  releases: ParsedRelease[],
-  version: string,
-  channel?: "beta" | "stable",
-): ParsedRelease | null {
-  const matching = releases.filter((release) => release.version === version);
-  if (!matching.length) return null;
-  return (
-    (channel ? matching.find((release) => release.channel === channel) : undefined) ??
-    matching.find((release) => release.channel === "stable") ??
-    matching[0]
-  );
-}
-
 export function newestReleases(releases: ParsedRelease[]): ParsedRelease[] {
   const newest = new Map<string, ParsedRelease>();
   for (const release of releases) {
