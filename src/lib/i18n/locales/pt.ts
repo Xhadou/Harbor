@@ -15,7 +15,7 @@ import sportsHub from "./pt/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./pt/settings-refinements";
-import experimentalUpdates from "./pt/experimental-updates";
+import updateChannel from "./pt/update-channel";
 import coverage from "./pt/coverage";
 import subtitles from "./pt/subtitles";
 import chrome from "./pt/chrome";
@@ -115,7 +115,7 @@ const pt: Record<string, string> = {
   ...wiringSweep2,
   ...wiringSweep3,
   ...wiringSweep4,
-  ...experimentalUpdates,
+  ...updateChannel,
   ...settingsRefinements,
   ...plugins,
   ...brands,

@@ -6,15 +6,10 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
 import * as githubFormat from "../src/lib/updater/github-release-format.ts";
-import * as experimental from "../src/lib/updater/experimental.ts";
-import ar from "../src/lib/i18n/locales/ar/experimental-updates.ts";
-import pt from "../src/lib/i18n/locales/pt/experimental-updates.ts";
-import ru from "../src/lib/i18n/locales/ru/experimental-updates.ts";
 
 type Updater = typeof import("../src/lib/updater/use-update");
 type Channels = typeof import("../src/lib/updater/channel");
 type BackupModule = typeof import("../src/lib/backup");
-type ExperimentalAccess = typeof import("../src/lib/updater/experimental-access");
 
 // Execute the real store with mocked native boundaries. No network requests,
 // app installs, real storage writes, or existing subtitle-test helpers.
@@ -61,22 +56,6 @@ function storage() {
   };
 }
 
-function manifest() {
-  return {
-    channel: "experimental",
-    version: "0.9.123",
-    experimentalVersion: "0.0.1",
-    buildId: "abc1234",
-    notes: "Test fixes",
-    platforms: {
-      "darwin-aarch64": {
-        url: "https://example.test/0.9.123/Harbor.app.tar.gz",
-        signature: "signed-mac-artifact",
-      },
-    },
-  };
-}
-
 function deferred<T>() {
   let resolve!: (value: T) => void;
   let reject!: (reason: Error) => void;
@@ -113,9 +92,8 @@ function harness(
     manualUrls: [] as string[],
   };
   const config = {
-    access: "allowed" as "allowed" | "denied" | "unavailable",
     writable: true,
-    raw: manifest() as unknown,
+    raw: null as unknown,
     status: 200,
     nativeRaw: null as unknown,
     nativeMissing: false,
@@ -266,12 +244,6 @@ function harness(
       "@/lib/i18n": { t: (s: string) => s },
       "./github-update": githubUpdate,
       "./channel": channel,
-      "./experimental": experimental,
-      "./experimental-access": {
-        currentExperimentalAccess: () => config.access === "allowed",
-        subscribeExperimentalAccess: () => () => {},
-        verifyExperimentalAccess: async () => config.access,
-      },
       "@tauri-apps/api/app": {
         async getVersion() {
           return options.version ?? "0.9.121";
@@ -308,7 +280,6 @@ function harness(
       fetch: async (url: string, init: { headers?: unknown }) => {
         calls.fetchUrls.push(url);
         calls.fetchHeaders.push(init.headers);
-        if (url.includes("/experimental/")) throw new TypeError("CORS blocked immutable history");
         if (config.nativeWait) await config.nativeWait;
         return {
           ok: config.status >= 200 && config.status < 300,
@@ -331,9 +302,8 @@ function harness(
 const mac = () => harness({ platform: "darwin-aarch64" });
 
 test("development builds leave installed-release update state untouched", async () => {
-  for (const channel of ["stable", "beta", "experimental"] as const) {
+  for (const channel of ["stable", "beta"] as const) {
     const h = harness({ dev: true, beta: channel === "beta" });
-    if (channel === "experimental") h.updater.setExperimentalUpdates(true);
     const pending = JSON.stringify({ version: "999.0.0", channel });
     h.localStorage.setItem("harbor.update.pending", pending);
     h.updater.startUpdateWatcher();
@@ -398,92 +368,15 @@ test("account requests use native-aware transport and retry with the refreshed t
   );
 });
 
-test("verification distinguishes rejected sessions from network failures without trusting cached badges", async () => {
-  for (const status of [401, 403, 500, undefined]) {
-    const access = load<ExperimentalAccess>(
-      "src/lib/updater/experimental-access.ts",
-      {
-        react: {},
-        "@/lib/account/client": {
-          getJson: async () => {
-            throw Object.assign(new Error("test"), { status });
-          },
-        },
-        "@/lib/theme-auth": {
-          currentAuthor: () => ({ badges: [{ name: "dev" }] }),
-          applyServerUser() {},
-          subscribeAuthor() {},
-        },
-      },
-      {},
-    );
-    assert.equal(
-      await access.verifyExperimentalAccess(),
-      status === 401 || status === 403 ? "denied" : "unavailable",
-    );
-  }
-});
-
-test("isolated context review never starts normal or experimental update requests", async () => {
+test("isolated context review never starts update requests", async () => {
   const h = harness({ contextReview: true });
   h.updater.startUpdateWatcher();
-  await h.updater.checkForUpdate(true);
-  h.updater.setExperimentalUpdates(true);
   await h.updater.checkForUpdate(true);
   assert.deepEqual(h.calls.headers, []);
   assert.deepEqual(h.calls.fetchUrls, []);
   assert.deepEqual(h.calls.nativeFetchUrls, []);
   assert.equal(h.calls.download, 0);
   assert.equal(h.calls.install, 0);
-});
-
-test("experimental access recognizes only the approved Harbor account badges", () => {
-  let author: { badges?: Array<{ name: string }> } | null = null;
-  const access = load<ExperimentalAccess>(
-    "src/lib/updater/experimental-access.ts",
-    {
-      react: { useSyncExternalStore: (_subscribe: unknown, snapshot: () => unknown) => snapshot() },
-      "@/lib/account/client": { getJson: async () => ({ user: author }) },
-      "@/lib/theme-auth": {
-        applyServerUser() {},
-        currentAuthor: () => author,
-        subscribeAuthor: () => () => {},
-      },
-    },
-    {},
-  );
-
-  for (const name of ["tester", "moderator", "admin", "dev", " Dev "]) {
-    assert.equal(access.hasExperimentalAccess({ badges: [{ name }] } as never), true);
-  }
-  for (const name of ["beta", "contri", "developer", "hod", "verified", ""]) {
-    assert.equal(access.hasExperimentalAccess({ badges: [{ name }] } as never), false);
-  }
-  assert.equal(access.hasExperimentalAccess(null), false);
-  assert.equal(access.currentExperimentalAccess(), false);
-  author = { badges: [{ name: "tester" }] };
-  assert.equal(access.currentExperimentalAccess(), true);
-});
-
-test("experimental enrollment and checks fail closed without badge access", async () => {
-  const h = mac();
-  h.config.access = "denied";
-  assert.equal(h.updater.setExperimentalUpdates(true), false);
-  assert.equal(h.channel.selectedUpdateChannel(), "stable");
-
-  h.config.access = "allowed";
-  assert.equal(h.updater.setExperimentalUpdates(true), true);
-  h.config.access = "unavailable";
-  await h.updater.checkForUpdate(true);
-  assert.equal(h.updater.useUpdate().status, "error");
-  assert.equal(h.calls.fetchUrls.length, 0);
-  assert.equal(h.channel.selectedUpdateChannel(), "experimental");
-
-  h.config.access = "denied";
-  await h.updater.checkForUpdate(true);
-  assert.equal(h.calls.install, 0);
-  assert.equal(h.channel.selectedUpdateChannel(), "stable");
-  assert.equal(h.updater.useUpdate().channel, "stable");
 });
 
 test("normal channels discover GitHub releases without the old manifest headers", async () => {
@@ -543,17 +436,15 @@ test("GitHub discovery offers beta when no stable release exists and handles an 
   assert.equal(quiet.updater.useUpdate().status, "uptodate");
 });
 
-test("consent is durable, restores the previous normal channel, and fails closed on storage failure", () => {
+test("the channel preference is durable and fails closed on storage failure", () => {
   const h = harness({ beta: true });
   assert.equal(h.channel.selectedUpdateChannel(), "beta");
-  assert.ok(h.updater.setExperimentalUpdates(true));
-  h.localStorage.setItem("harbor.settings", '{"betaUpdates":false}');
-  assert.equal(h.channel.selectedUpdateChannel(), "experimental");
-  assert.ok(h.updater.setExperimentalUpdates(false));
-  assert.equal(h.channel.selectedUpdateChannel(), "beta");
+  assert.ok(h.updater.setUpdateChannel("stable"));
+  h.localStorage.setItem("harbor.settings", '{"betaUpdates":true}');
+  assert.equal(h.channel.selectedUpdateChannel(), "stable");
   h.config.writable = false;
-  assert.equal(h.updater.setExperimentalUpdates(true), false);
-  assert.equal(h.channel.selectedUpdateChannel(), "beta");
+  assert.equal(h.updater.setUpdateChannel("beta"), false);
+  assert.equal(h.channel.selectedUpdateChannel(), "stable");
   for (const value of [
     "not-json",
     "{}",
@@ -564,10 +455,23 @@ test("consent is durable, restores the previous normal channel, and fails closed
   }
 });
 
-test("explicit stable exit never invokes the legacy inferred-beta fallback", async () => {
+test("a stored experimental preference reads as the normal channel it kept", async () => {
+  for (const normal of ["stable", "beta"] as const) {
+    const h = harness({ versions: { stable: "1.0.0", beta: "1.0.1" }, version: "0.9.999" });
+    h.localStorage.setItem(
+      h.channel.UPDATE_CHANNEL_KEY,
+      JSON.stringify({ channel: "experimental", normal }),
+    );
+    assert.equal(h.channel.selectedUpdateChannel(), normal);
+    await h.updater.checkForUpdate(true);
+    assert.equal(h.updater.useUpdate().status, "available");
+    assert.equal(h.updater.useUpdate().channel, normal);
+  }
+});
+
+test("explicit stable choice never invokes the legacy inferred-beta fallback", async () => {
   const h = harness();
-  h.updater.setExperimentalUpdates(true);
-  h.updater.setExperimentalUpdates(false);
+  h.updater.setUpdateChannel("stable");
   h.config.nativeMissing = true;
   await h.updater.checkForUpdate();
   assert.deepEqual(h.calls.headers, []);
@@ -594,91 +498,6 @@ test("background checks keep a downloaded Mac update ready until install", async
   assert.equal(h.calls.relaunch, 1);
 });
 
-test("experimental rejects stable fallback, empty feed, missing platforms and malformed metadata", async () => {
-  const invalid: unknown[] = [
-    null,
-    { version: "0.9.123", platforms: manifest().platforms },
-    { ...manifest(), channel: "beta" },
-    { ...manifest(), buildId: "" },
-    { ...manifest(), experimentalVersion: "0.0.0" },
-    { ...manifest(), experimentalVersion: "1.0.0" },
-    { ...manifest(), version: "0.9.123-exp.2" },
-    { ...manifest(), platforms: {} },
-    { ...manifest(), installer: [] },
-    { ...manifest(), url: "https://example.test/other.exe" },
-  ];
-  for (const raw of invalid) {
-    const h = mac();
-    h.updater.setExperimentalUpdates(true);
-    h.config.raw = raw;
-    await h.updater.checkForUpdate(true);
-    await h.updater.downloadUpdate();
-    await h.updater.installUpdate();
-    assert.equal(h.updater.useUpdate().status, "unavailable");
-    assert.equal(h.calls.headers.length, 0);
-    assert.equal(h.calls.install + h.calls.download, 0);
-  }
-  for (const status of [204, 404, 503]) {
-    const h = mac();
-    h.updater.setExperimentalUpdates(true);
-    h.config.status = status;
-    await h.updater.checkForUpdate();
-    assert.equal(h.updater.useUpdate().status, "unavailable");
-  }
-});
-
-test("manifest validation uses exact architecture, HTTPS, signatures and unchanged version formula", () => {
-  const valid = manifest();
-  assert.ok(experimental.parseExperimentalRelease(valid, "darwin-aarch64"));
-  assert.equal(
-    experimental.parseExperimentalRelease({ ...valid, withdrawn: true }, "darwin-aarch64"),
-    null,
-  );
-  for (const platform of ["darwin-x86_64", "windows-x86_64", "linux-x86_64", "android-aarch64"]) {
-    assert.equal(experimental.parseExperimentalRelease(valid, platform), null);
-  }
-  for (const url of [
-    "http://example.test/file.tar.gz",
-    "https://user:secret@example.test/file.tar.gz",
-    "https://example.test/file.tar.gz#fragment",
-    "not-a-url",
-  ]) {
-    const bad = manifest();
-    bad.platforms["darwin-aarch64"].url = url;
-    assert.equal(experimental.parseExperimentalRelease(bad, "darwin-aarch64"), null);
-  }
-  const unsigned = manifest();
-  unsigned.platforms["darwin-aarch64"].signature = " ";
-  assert.equal(experimental.parseExperimentalRelease(unsigned, "darwin-aarch64"), null);
-  assert.equal(experimental.experimentalPayloadVersion("0.9.123"), 9123);
-  assert.equal(experimental.experimentalPayloadVersion("0.999.1"), 999001);
-  assert.equal(experimental.experimentalChannelVersion("0.0.1"), 1);
-  for (const version of ["0.1000.1", "0.9.1000", "0.09.123", "0.9.123-beta", "0.9.123.1"]) {
-    assert.equal(experimental.experimentalPayloadVersion(version), null);
-  }
-});
-
-test("a newer experimental build cannot install on the Mac", async () => {
-  const h = mac();
-  h.updater.setExperimentalUpdates(true);
-  await h.updater.checkForUpdate(true);
-  assert.equal(h.updater.useUpdate().status, "unavailable");
-  await h.updater.downloadUpdate();
-  await h.updater.installUpdate();
-  assert.equal(h.calls.headers.length, 0);
-  assert.equal(h.calls.download + h.calls.install, 0);
-});
-
-test("same or older experimental builds are not offered as downgrades", async () => {
-  for (const version of ["0.9.123", "0.9.124"]) {
-    const h = harness({ platform: "darwin-aarch64", version });
-    h.updater.setExperimentalUpdates(true);
-    await h.updater.checkForUpdate();
-    assert.equal(h.updater.useUpdate().status, "uptodate");
-    assert.equal(h.calls.headers.length, 0);
-  }
-});
-
 test("manual downloads open GitHub without guessing another platform's asset", async () => {
   for (const platform of ["darwin-x86_64", "darwin-aarch64", "linux-x86_64"]) {
     const h = harness({ platform });
@@ -698,21 +517,6 @@ test("a Mac release without an in-app archive opens its exact disk image", async
   ]);
 });
 
-test("switching channels invalidates a late experimental manifest check", async () => {
-  const h = harness();
-  h.updater.setExperimentalUpdates(true);
-  const wait = deferred<void>();
-  h.config.nativeWait = wait.promise;
-  const check = h.updater.checkForUpdate();
-  while (!h.calls.fetchUrls.length) await Promise.resolve();
-  assert.ok(h.updater.setExperimentalUpdates(false));
-  wait.resolve();
-  await check;
-  assert.equal(h.updater.useUpdate().status, "idle");
-  assert.equal(h.updater.useUpdate().channel, "stable");
-  assert.equal(h.calls.install, 0);
-});
-
 test("channel changes are blocked during a download; external changes invalidate its completion", async () => {
   const h = mac();
   await h.updater.checkForUpdate();
@@ -720,7 +524,7 @@ test("channel changes are blocked during a download; external changes invalidate
   h.config.downloadWait = wait.promise;
   const download = h.updater.downloadUpdate();
   while (h.calls.download === 0) await Promise.resolve();
-  assert.equal(h.updater.setExperimentalUpdates(true), false);
+  assert.equal(h.updater.setUpdateChannel("beta"), false);
   assert.equal(h.channel.selectedUpdateChannel(), "stable");
   h.channel.writeUpdateChannel("beta");
   wait.resolve();
@@ -751,7 +555,7 @@ test("switching after download or during native preparation prevents stale insta
 
 test("backups neither enroll another device nor erase this device's channel or staged state", async () => {
   const h = harness();
-  h.updater.setExperimentalUpdates(true);
+  h.updater.setUpdateChannel("beta");
   h.localStorage.setItem("harbor.update.pending", "local-pending");
   const empty = {};
   const backup = load<BackupModule>(
@@ -795,42 +599,8 @@ test("backups neither enroll another device nor erase this device's channel or s
   assert.ok(parsed.ok);
   if (parsed.ok) assert.deepEqual(parsed.backup.data, { "harbor.example": "value" });
   await backup.applyBackup(imported);
-  assert.equal(h.channel.selectedUpdateChannel(), "experimental");
+  assert.equal(h.channel.selectedUpdateChannel(), "beta");
   assert.equal(h.localStorage.getItem("harbor.update.pending"), "local-pending");
-});
-
-test("experimental copy has matching translation keys and interpolation tokens", () => {
-  for (const translated of [pt, ru])
-    assert.deepEqual(Object.keys(translated).sort(), Object.keys(ar).sort());
-  for (const translated of [ar, pt, ru]) {
-    for (const [key, value] of Object.entries(translated)) {
-      assert.deepEqual(value.match(/\{\w+\}/g)?.sort() ?? [], key.match(/\{\w+\}/g)?.sort() ?? []);
-    }
-  }
-});
-
-test("experimental settings live between updates and backup, with search pointing to that page", () => {
-  const source = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
-  const updates = source("src/views/settings/updates-panel.tsx");
-  const advanced = source("src/views/settings/advanced-panel/system-tab.tsx");
-  const navigation = source("src/views/settings/nav.tsx");
-  const experimentalSection = source("src/views/settings/experimental-builds-section.tsx");
-  const placement = updates.indexOf("<ExperimentalBuildsSection />");
-
-  assert.equal(updates.match(/<ExperimentalBuildsSection\s*\/>/g)?.length, 1);
-  assert.ok(updates.indexOf('title={t("Updates")}') < placement);
-  assert.ok(placement < updates.indexOf('title={t("Backup & restore")}'));
-  assert.ok(!advanced.includes("ExperimentalBuildsSection"));
-  assert.match(
-    navigation,
-    /label:\s*"Experimental builds",\s*section:\s*"updates",\s*anchorTitle:\s*"Experimental builds"/,
-  );
-  assert.ok(!experimentalSection.includes("Open updates & backup"));
-  assert.ok(
-    !source("src/views/settings/advanced-panel/update-rows.tsx").includes(
-      "experimental builds in Advanced",
-    ),
-  );
 });
 
 test("GitHub discovery compares numeric versions and ignores drafts, utilities and older releases", () => {

@@ -1,7 +1,7 @@
 import { Download, FlaskConical, Loader2, RotateCw } from "../icons";
 import { useId, useState } from "react";
 import { useSettings } from "@/lib/settings";
-import { readChannelPreference, selectedUpdateChannel } from "@/lib/updater/channel";
+import { readChannelPreference } from "@/lib/updater/channel";
 import {
   checkForUpdate,
   setUpdateChannel,
@@ -26,8 +26,7 @@ export function BetaChannelRow() {
   const descriptionId = useId();
   const preference = readChannelPreference();
   const on = preference ? preference.normal === "beta" : settings.betaUpdates;
-  const experimental = selectedUpdateChannel() === "experimental";
-  const locked = experimental || u.status === "downloading" || u.status === "installing";
+  const locked = u.status === "downloading" || u.status === "installing";
   return (
     <fieldset
       disabled={locked}
@@ -60,9 +59,7 @@ export function BetaChannelRow() {
       />
       {locked && (
         <p id={descriptionId} className="px-4 py-2 text-[12px] text-ink-subtle">
-          {experimental
-            ? t("Leave experimental builds before changing your normal update channel.")
-            : t("Finish the current download or installation before changing channels.")}
+          {t("Finish the current download or installation before changing channels.")}
         </p>
       )}
       {error && (
@@ -92,15 +89,11 @@ export function UpdatesRow() {
             ? t("Installing. Harbor will restart.")
             : u.status === "available"
               ? t("A new version is ready to download.")
-              : u.status === "unavailable"
-                ? u.error
-                : u.status === "uptodate"
-                  ? u.channel === "experimental"
-                    ? t("No newer experimental build is available for this device.")
-                    : t("You're on the latest version.")
-                  : u.status === "error" && u.manualCheck
-                    ? t("Couldn't reach the update server. Try again in a moment.")
-                    : t("Harbor checks automatically every few hours.");
+              : u.status === "uptodate"
+                ? t("You're on the latest version.")
+                : u.status === "error" && u.manualCheck
+                  ? t("Couldn't reach the update server. Try again in a moment.")
+                  : t("Harbor checks automatically every few hours.");
   return (
     <SettingRow
       icon={
@@ -113,15 +106,11 @@ export function UpdatesRow() {
       label={
         <span className="inline-flex min-w-0 flex-wrap items-center gap-2">
           <span className="min-w-0">
-            {ready && u.channel === "experimental" && u.experimentalVersion
-              ? `${t("Experimental")} ${u.experimentalVersion}`
-              : ready && u.version
-                ? t("Harbor {version} available", { version: u.version })
-                : `Harbor ${__APP_VERSION__}`}
+            {ready && u.version
+              ? t("Harbor {version} available", { version: u.version })
+              : `Harbor ${__APP_VERSION__}`}
           </span>
-          {u.channel === "experimental" ? (
-            <span className={`${QUAL} bg-accent-soft text-accent`}>{t("Experimental")}</span>
-          ) : IS_BETA_BUILD ? (
+          {IS_BETA_BUILD ? (
             <span className={`${QUAL} bg-accent-soft text-accent`}>{t("Beta")}</span>
           ) : null}
         </span>

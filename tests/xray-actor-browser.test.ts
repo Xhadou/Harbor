@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
 import * as jsx from "react/jsx-runtime";
-import { experimentalReleaseNote } from "../src/lib/updater/experimental-notes.ts";
 import { XrayRailCard, XrayTile } from "../src/components/player/xray/xray-actor-card.tsx";
 
 // Execute production component logic with only hooks and external boundaries stubbed.
@@ -36,8 +35,6 @@ function component(path, overrides = {}) {
     react: hooks,
     "react/jsx-runtime": jsx,
     "@/lib/i18n": { useT: () => (s) => s },
-    "@/lib/build-info": { APP_VERSION: "0.999.4" },
-    "@/lib/updater/experimental-notes": { experimentalReleaseNote },
     "@/lib/queue": { useQueue: () => [] },
     ...overrides,
   };
@@ -67,65 +64,6 @@ function nodes(tree) {
   if (Array.isArray(tree)) return tree.flatMap(nodes);
   return [tree, ...nodes(tree.props?.children)];
 }
-
-test("installed experimental notes are exact-version, organized and offline", () => {
-  const note = experimentalReleaseNote("0.999.4");
-  assert.equal(note.title, "Harbor Experimental 0.0.4");
-  assert.ok(note.sections.some((s) => s.heading === "Please test"));
-  assert.match(JSON.stringify(note), /X-Ray/);
-  for (const version of [
-    null,
-    undefined,
-    "dev",
-    "0.9.124",
-    "0.9.125",
-    "0.999.3",
-    "0.999.5",
-    "__proto__",
-    "constructor",
-  ]) {
-    assert.equal(experimentalReleaseNote(version), null);
-  }
-});
-
-test("installed notes open without an account or an available update", () => {
-  const app = component("src/components/update/experimental-changelog.tsx");
-  const before = nodes(app.render("ExperimentalChangelog"));
-  const button = before.find((n) => n.type === "button");
-  assert.equal(button.props.children, "View experimental changelog");
-  button.props.onClick({ currentTarget: { focus() {} } });
-  const dialog = nodes(app.render("ExperimentalChangelog")).find((n) => n.props?.note);
-  assert.equal(dialog.props.note.title, "Harbor Experimental 0.0.4");
-  dialog.props.onClose();
-  assert.equal(
-    nodes(app.render("ExperimentalChangelog")).some((n) => n.props?.note),
-    false,
-  );
-  const beta = component("src/components/update/experimental-changelog.tsx", {
-    "@/lib/build-info": { APP_VERSION: "0.9.125" },
-  });
-  assert.equal(beta.render("ExperimentalChangelog"), null);
-});
-
-test("experimental update notes remain visible during and after download", () => {
-  const update = {
-    channel: "experimental",
-    version: "0.999.9",
-    notes: "Tester notes",
-    progress: 0,
-    totalBytes: 0,
-  };
-  const app = component("src/components/update/update-card.tsx");
-  for (const status of ["available", "downloading", "downloaded"]) {
-    update.status = status;
-    assert.ok(
-      nodes(app.render("UpdateNotes", { u: update, done: null })).some(
-        (n) => n.props?.children === "Tester notes",
-      ),
-      status,
-    );
-  }
-});
 
 for (const Card of [XrayRailCard, XrayTile]) {
   test(`${Card.name} opens the exact actor only on activation`, () => {
@@ -178,20 +116,11 @@ test("X-Ray rail, scene and cast grid all forward actor activation", () => {
   assert.match(source("xray-overlay"), /initialPerson=\{person\}/);
 });
 
-test("notes and actor browser register with Harbor's Back navigation", () => {
-  for (const file of [
-    "src/components/update/experimental-changelog.tsx",
-    "src/components/player/cast-modal.tsx",
-  ]) {
-    const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
-    assert.match(source, /data-tv-focus-scope/);
-    assert.match(source, /data-tv-modal-close/);
-  }
-  const updates = readFileSync(
-    new URL("../src/views/settings/updates-panel.tsx", import.meta.url),
+test("the actor browser registers with Harbor's Back navigation", () => {
+  const source = readFileSync(
+    new URL("../src/components/player/cast-modal.tsx", import.meta.url),
     "utf8",
   );
-  assert.ok(
-    updates.indexOf("<ExperimentalChangelog />") < updates.indexOf("{supportsInAppUpdates &&"),
-  );
+  assert.match(source, /data-tv-focus-scope/);
+  assert.match(source, /data-tv-modal-close/);
 });

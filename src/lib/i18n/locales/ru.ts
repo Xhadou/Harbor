@@ -16,7 +16,7 @@ import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./ru/settings-refinements";
 import gap from "./ru/gap";
-import experimentalUpdates from "./ru/experimental-updates";
+import updateChannel from "./ru/update-channel";
 import coverage from "./ru/coverage";
 import subtitles from "./ru/subtitles";
 import uiFallback from "./ui-fallback";
@@ -125,7 +125,7 @@ const ru: Record<string, string> = {
   ...surfaces3,
   ...surfaces4,
   ...surfaces5,
-  ...experimentalUpdates,
+  ...updateChannel,
   ...settingsRefinements,
   ...plugins,
   ...brands,

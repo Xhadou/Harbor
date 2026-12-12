@@ -11,7 +11,6 @@ import {
 import { settingsAnchor, type SectionId } from "./shared";
 import { TOP_GROUPS } from "./groups";
 import { markSectionSeen, useSettingsNew } from "./settings-new";
-import { useExperimentalAccess } from "@/lib/updater/experimental-access";
 import { useStreamPluginCount } from "@/lib/plugins";
 
 type IconProps = { size?: number; strokeWidth?: number };
@@ -2994,12 +2993,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
 
-  {
-    label: "Experimental builds",
-    section: "updates",
-    anchorTitle: "Experimental builds",
-    keywords: ["experimental", "developer builds", "test builds", "preview", "early fixes"],
-  },
   {
     label: "Updates & rollback",
     section: "updates",
@@ -10212,7 +10205,6 @@ setSettingsSearchVocabulary([
 
 export function useNavSearch(trimmed: string) {
   const t = useT();
-  const experimentalAccess = useExperimentalAccess();
   const matches = useMemo<NavItem[] | null>(() => {
     if (!trimmed) return null;
     const out: NavItem[] = [];
@@ -10235,7 +10227,6 @@ export function useNavSearch(trimmed: string) {
     const mac = isMacDesktop();
     return SETTINGS_OPTIONS.filter(
       (o) =>
-        (o.label !== "Experimental builds" || experimentalAccess) &&
         !(mac && MAC_ABSENT_SETTINGS.has(o.label)) &&
         matchesSettingsSearch(
           trimmed,
@@ -10248,7 +10239,7 @@ export function useNavSearch(trimmed: string) {
         rankSettingsSearch(trimmed, a.label, a.keywords ?? []) -
         rankSettingsSearch(trimmed, b.label, b.keywords ?? []),
     );
-  }, [experimentalAccess, t, trimmed]);
+  }, [t, trimmed]);
   return { matches, optionMatches };
 }
 

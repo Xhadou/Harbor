@@ -1,21 +1,13 @@
 import { useSyncExternalStore } from "react";
 import { check } from "@tauri-apps/plugin-updater";
 import { isContextReview } from "@/lib/context-review";
-import { HARBOR_API_BASE } from "@/lib/config/endpoints";
 import { t } from "@/lib/i18n";
 import {
-  normalUpdateChannel,
   selectedUpdateChannel,
   writeUpdateChannel,
   UPDATE_CHANNEL_KEY,
   type UpdateChannel,
 } from "./channel";
-import { parseExperimentalRelease } from "./experimental";
-import {
-  currentExperimentalAccess,
-  subscribeExperimentalAccess,
-  verifyExperimentalAccess,
-} from "./experimental-access";
 
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 const DISMISS_KEY = "harbor.update.dismissed";
@@ -34,13 +26,10 @@ export type UpdateStatus =
   | "downloaded"
   | "installing"
   | "uptodate"
-  | "unavailable"
   | "error";
 
 export type UpdateState = {
   channel: UpdateChannel;
-  buildId: string | null;
-  experimentalVersion: string | null;
   status: UpdateStatus;
   version: string | null;
   notes: string | null;
@@ -58,9 +47,8 @@ export type UpdateState = {
   justUpdated: { version: string; from: string | null; notes: string | null } | null;
 };
 
-function readDismissed(channel = selectedUpdateChannel()): string | null {
+function readDismissed(): string | null {
   try {
-    if (channel === "experimental") return localStorage.getItem(`${DISMISS_KEY}.experimental`);
     return localStorage.getItem(DISMISS_KEY);
   } catch {
     return null;
@@ -69,8 +57,6 @@ function readDismissed(channel = selectedUpdateChannel()): string | null {
 
 let state: UpdateState = {
   channel: selectedUpdateChannel(),
-  buildId: null,
-  experimentalVersion: null,
   status: "idle",
   version: null,
   notes: null,
@@ -137,88 +123,14 @@ function currentRequest(request: number, channel: UpdateChannel): boolean {
   return request === revision && channel === selectedUpdateChannel();
 }
 
-function revokeExperimentalAccess(): void {
-  if (selectedUpdateChannel() !== "experimental" && state.channel !== "experimental") return;
-  if (selectedUpdateChannel() === "experimental") {
-    writeUpdateChannel(normalUpdateChannel());
-  }
-  revision += 1;
-  releaseDownloadUrl = null;
-  checkedChannel = selectedUpdateChannel();
-  if (handle) {
-    void handle.close().catch(() => {});
-    handle = null;
-  }
-  set({
-    channel: selectedUpdateChannel(),
-    buildId: null,
-    experimentalVersion: null,
-    status: "idle",
-    version: null,
-    notes: null,
-    progress: 0,
-    downloadedBytes: 0,
-    totalBytes: 0,
-    error: null,
-    installFailed: false,
-    manualCheck: false,
-    dismissed: readDismissed(),
-    panelOpen: false,
-  });
-}
-
-async function verifyExperimentalAction(
-  request: number,
-  selected: UpdateChannel,
-): Promise<boolean> {
-  const access = await verifyExperimentalAccess();
-  if (access === "denied") {
-    revokeExperimentalAccess();
-    return false;
-  }
-  if (!currentRequest(request, selected)) return false;
-  if (access === "unavailable") {
-    set({
-      status: "error",
-      error: t("Couldn't verify your Harbor account access. Check your connection and try again."),
-    });
-    return false;
-  }
-  return true;
-}
-
 export function updateChannelLocked(): boolean {
   return state.status === "downloading" || state.status === "installing";
 }
 
 export function setUpdateChannel(channel: UpdateChannel): boolean {
-  if (channel === "experimental" && !currentExperimentalAccess()) return false;
   if (updateChannelLocked() || !writeUpdateChannel(channel)) return false;
   clearStagedUpdate();
   return true;
-}
-
-export function setExperimentalUpdates(enabled: boolean): boolean {
-  return setUpdateChannel(enabled ? "experimental" : normalUpdateChannel());
-}
-
-async function readExperimentalManifest(path = "latest-experimental.json"): Promise<unknown> {
-  // AbortSignal.timeout is unavailable in older supported macOS WebViews.
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15_000);
-  try {
-    // Immutable history has no guaranteed browser CORS headers. Use native HTTP
-    // for that recheck without changing normal-channel routes or proxying it.
-    const manifestFetch =
-      path === "latest-experimental.json" ? fetch : (await import("@tauri-apps/plugin-http")).fetch;
-    const response = await manifestFetch(`${HARBOR_API_BASE}/updates/${path}`, {
-      cache: "no-store",
-      signal: controller.signal,
-    });
-    return response.ok && response.status !== 204 ? await response.json().catch(() => null) : null;
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 export async function checkForUpdate(manual = false): Promise<void> {
@@ -244,34 +156,12 @@ export async function checkForUpdate(manual = false): Promise<void> {
   set({
     status: "checking",
     channel: selected,
-    experimentalVersion: null,
     manualCheck: manual,
     error: null,
     errorStep: null,
   });
   let candidate: UpdateHandle | null = null;
   try {
-    if (selected === "experimental") {
-      if (!(await verifyExperimentalAction(request, selected))) return;
-      const [platform, raw] = await Promise.all([platformKey(), readExperimentalManifest()]);
-      if (!currentRequest(request, selected)) return;
-      const release = platform ? parseExperimentalRelease(raw, platform) : null;
-      if (release) {
-        const { getVersion } = await import("@tauri-apps/api/app");
-        const installedVersion = await getVersion();
-        if (!currentRequest(request, selected)) return;
-        if (cmpVersion(release.version, installedVersion) <= 0) {
-          set({ status: "uptodate" });
-          return;
-        }
-      }
-      // Experimental builds only ever installed through the Windows installer, which is gone.
-      set({
-        status: "unavailable",
-        error: t("No verified experimental build is available for this device yet."),
-      });
-      return;
-    }
     const { discoverGithubUpdate } = await import("./github-update");
     const { getVersion } = await import("@tauri-apps/api/app");
     const release = await discoverGithubUpdate(await getVersion(), await platformKey(), selected);
@@ -311,14 +201,7 @@ export async function checkForUpdate(manual = false): Promise<void> {
   } catch (e) {
     logFailure("check", e);
     if (currentRequest(request, selected)) {
-      set({
-        status: "error",
-        errorStep: "check",
-        error:
-          selected === "experimental"
-            ? t("Couldn't check experimental builds. Check your connection and try again.")
-            : String(e),
-      });
+      set({ status: "error", errorStep: "check", error: String(e) });
     }
   } finally {
     if (candidate) void candidate.close().catch(() => {});
@@ -409,7 +292,7 @@ export async function downloadUpdate(): Promise<void> {
   const { isMacDesktop } = await import("@/lib/platform");
   // A second click, or a new check, may have arrived while that loaded.
   if (!currentRequest(request, selected) || state.status !== "available") return;
-  if (!handle && !(selected !== "experimental" && isMacDesktop())) {
+  if (!handle && !isMacDesktop()) {
     await openManualDownload();
     return;
   }
@@ -479,7 +362,6 @@ export async function installUpdate(): Promise<void> {
           notes: state.notes,
           version: handle.version,
           channel: state.channel,
-          buildId: state.buildId,
           at: Date.now(),
         }),
       );
@@ -520,11 +402,6 @@ function cmpVersion(a: string, b: string): number {
 }
 
 export async function openManualDownload(): Promise<void> {
-  // Experimental downloads must go through signature verification in the app.
-  if (selectedUpdateChannel() === "experimental" || state.channel === "experimental") {
-    await checkForUpdate(true);
-    return;
-  }
   if (import.meta.env.DEV) return;
   const { openUrl } = await import("@/lib/window");
   openUrl(releaseDownloadUrl || "https://github.com/Xhadou/Harbor/releases");
@@ -592,10 +469,7 @@ export function closeUpdatePanel(): void {
 export function dismissUpdate(): void {
   if (state.version) {
     try {
-      localStorage.setItem(
-        state.channel === "experimental" ? `${DISMISS_KEY}.experimental` : DISMISS_KEY,
-        state.version,
-      );
+      localStorage.setItem(DISMISS_KEY, state.version);
     } catch {
       /* private mode */
     }
@@ -615,7 +489,6 @@ export function clearStagedUpdate(): void {
   set({
     status: "idle",
     version: null,
-    experimentalVersion: null,
     notes: null,
     progress: 0,
     downloadedBytes: 0,
@@ -624,7 +497,6 @@ export function clearStagedUpdate(): void {
     panelOpen: false,
     size: null,
     errorStep: null,
-    buildId: null,
     channel: selectedUpdateChannel(),
     dismissed: readDismissed(),
     installFailed: false,
@@ -681,10 +553,6 @@ export function startUpdateWatcher(): void {
   if (import.meta.env.DEV || isContextReview()) return;
   if (started || !IS_TAURI) return;
   started = true;
-  subscribeExperimentalAccess(() => {
-    if (!currentExperimentalAccess()) revokeExperimentalAccess();
-  });
-  if (!currentExperimentalAccess()) revokeExperimentalAccess();
   window.addEventListener("storage", (event) => {
     if (event.key !== UPDATE_CHANNEL_KEY && event.key !== null) return;
     // An auxiliary window may change consent while a native download is in

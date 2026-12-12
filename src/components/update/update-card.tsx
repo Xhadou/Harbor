@@ -10,10 +10,8 @@ import {
   retryUpdate,
   type UpdateState,
 } from "@/lib/updater/use-update";
-import { experimentalReleaseNote } from "@/lib/updater/experimental-notes";
 import { updateNotes } from "@/lib/updater/update-notes";
 import { useT } from "@/lib/i18n";
-import { RichNote } from "./rich-notes";
 import { Swap } from "./update-surface";
 import { useSmoothProgress } from "./use-smooth-progress";
 
@@ -26,7 +24,7 @@ export function UpdateCard({ u, done }: { u: UpdateState; done: UpdateState["jus
   const t = useT();
   const status = done ? "done" : u.status;
   const from = done ? done.from : __APP_VERSION__;
-  const to = done ? done.version : (u.experimentalVersion ?? u.version);
+  const to = done ? done.version : u.version;
   const glide = useSmoothProgress(u.progress, status === "downloading");
   // Where the sun stands: at the old version, crossing with the download, or arrived.
   const sun =
@@ -90,7 +88,6 @@ function Version({ className, children }: { className: string; children: ReactNo
 function Body({ u, done }: { u: UpdateState; done: UpdateState["justUpdated"] }) {
   const t = useT();
   const status = done ? "done" : u.status;
-  const experimental = !done && u.channel === "experimental";
   const version = done ? done.version : u.version;
   const title =
     status === "done"
@@ -113,12 +110,7 @@ function Body({ u, done }: { u: UpdateState; done: UpdateState["justUpdated"] })
         {version && (
           <div className="flex items-center gap-2 text-[12.5px] text-ink-subtle">
             <span>
-              {experimental && u.experimentalVersion
-                ? t("Experimental {version} · Build {buildId}", {
-                    version: u.experimentalVersion,
-                    buildId: u.buildId ?? "—",
-                  })
-                : t("update.harborVersion", { version })}
+              {t("update.harborVersion", { version })}
               {status === "available" && u.size ? ` · ${mb(u.size)}` : ""}
             </span>
             {!done && u.channel === "beta" && (
@@ -159,28 +151,9 @@ function Body({ u, done }: { u: UpdateState; done: UpdateState["justUpdated"] })
   );
 }
 
-/** What changed. An experimental build keeps its notes up while it downloads, for testers. */
+/** What changed. */
 export function UpdateNotes({ u, done }: { u: UpdateState; done: UpdateState["justUpdated"] }) {
-  const experimental = !done && u.channel === "experimental";
-  const wanted =
-    !!done ||
-    u.status === "available" ||
-    (experimental && (u.status === "downloading" || u.status === "downloaded"));
-  if (!wanted) return null;
-  if (experimental) {
-    const rich = experimentalReleaseNote(u.version);
-    return (
-      <div className="max-h-[168px] overflow-y-auto">
-        {rich ? (
-          <RichNote note={rich} />
-        ) : (
-          <p className="whitespace-pre-line text-[12.5px] leading-relaxed text-ink-muted">
-            {u.notes?.trim()}
-          </p>
-        )}
-      </div>
-    );
-  }
+  if (!done && u.status !== "available") return null;
   const listed = updateNotes(done ? done.notes : u.notes);
   if (!listed.length) return null;
   return (
@@ -237,7 +210,7 @@ function Actions({ u, done }: { u: UpdateState; done: boolean }) {
       </Row>
     );
   if (u.status !== "error") return null;
-  const installer = u.installFailed && u.channel !== "experimental";
+  const installer = u.installFailed;
   return (
     <div className="flex flex-col gap-2.5">
       <Row>
@@ -250,7 +223,7 @@ function Actions({ u, done }: { u: UpdateState; done: boolean }) {
           </Primary>
         )}
       </Row>
-      {u.errorStep === "download" && u.channel !== "experimental" && (
+      {u.errorStep === "download" && (
         <button
           type="button"
           onClick={() => void openManualDownload()}
