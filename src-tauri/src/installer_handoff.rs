@@ -404,9 +404,8 @@ fn spawn_setup(
 }
 
 /*
- * Modify installation. An update leaves the setup it ran in a temp folder; when its signature is
- * still there the copy can be verified and used again, so changing features stays offline.
- * Without a usable copy the app asks before downloading the full installer once more.
+ * Staged setups. An update leaves the setup it ran in a temp folder; when its signature is
+ * still there the copy can be verified and used again without downloading it a second time.
  */
 
 /// Parses "harbor-update-<version>-<uuid>" back to the version it was staged for. The uuid is a
