@@ -22,6 +22,8 @@ function harness(answer: (call: number) => Response) {
     return id;
   }) as unknown as typeof setTimeout;
   globalThis.clearTimeout = ((id: number) => void timers.delete(id)) as typeof clearTimeout;
+  let author: { id: string } | null = { id: "a" };
+  const authorListeners = new Set<() => void>();
   const dependencies: Record<string, unknown> = {
     react: { useEffect: () => {}, useState: () => [] },
     "@/lib/safe-fetch": {
@@ -30,7 +32,14 @@ function harness(answer: (call: number) => Response) {
         return answer(sent.length);
       },
     },
-    "@/lib/theme-auth": { authToken: () => "token" },
+    "@/lib/theme-auth": {
+      authToken: () => (author ? "token" : null),
+      currentAuthor: () => author,
+      subscribeAuthor: (fn: () => void) => {
+        authorListeners.add(fn);
+        return () => authorListeners.delete(fn);
+      },
+    },
     "@/lib/config/endpoints": { HARBOR_API_BASE: "https://example.test" },
     "./rate-limit": rateLimit,
   };
@@ -66,6 +75,10 @@ function harness(answer: (call: number) => Response) {
       clock = target;
     },
     pendingTimers: () => timers.size,
+    setAuthor: (next: { id: string } | null) => {
+      author = next;
+      for (const fn of authorListeners) fn();
+    },
     done: () => {
       Date.now = realNow;
       globalThis.setTimeout = realSetTimeout;
@@ -113,6 +126,59 @@ test("a status change that is not rate limited is sent at once and leaves no tim
     await flush();
     assert.equal(h.sent.length, 1);
     assert.equal(h.pendingTimers(), 0);
+  } finally {
+    h.done();
+  }
+});
+
+const limitedFirst = (call: number) =>
+  call === 1
+    ? new Response("{}", { status: 429, headers: { "Retry-After": "120" } })
+    : new Response("{}", { status: 200 });
+
+test("signing out drops the status retry and the wait", async () => {
+  const h = harness(limitedFirst);
+  try {
+    h.presence.setStatus("away");
+    await flush();
+    assert.equal(h.pendingTimers(), 1);
+    h.setAuthor(null);
+    assert.equal(h.pendingTimers(), 0);
+    await h.advance(60 * 60_000);
+    assert.equal(h.sent.length, 1, "nothing is sent for the account that left");
+  } finally {
+    h.done();
+  }
+});
+
+test("a different account's status change is not held back by the previous account's wait", async () => {
+  const h = harness(limitedFirst);
+  try {
+    h.presence.setStatus("away");
+    await flush();
+    h.setAuthor({ id: "b" });
+    assert.equal(h.pendingTimers(), 0);
+    h.presence.setStatus("dnd");
+    await flush();
+    assert.deepEqual(h.sent.at(-1), { at: 0, presence: "dnd" });
+    assert.equal(h.sent.length, 2);
+  } finally {
+    h.done();
+  }
+});
+
+test("a token refresh for the same account keeps the wait", async () => {
+  const h = harness(limitedFirst);
+  try {
+    h.presence.setStatus("away");
+    await flush();
+    h.setAuthor({ id: "a" });
+    assert.equal(h.pendingTimers(), 1);
+    h.presence.setStatus("dnd");
+    await flush();
+    assert.equal(h.sent.length, 1, "still waiting");
+    await h.advance(120_000);
+    assert.deepEqual(h.sent.at(-1), { at: 120_000, presence: "dnd" });
   } finally {
     h.done();
   }
