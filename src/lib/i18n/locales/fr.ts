@@ -19,6 +19,7 @@ import inventory from "./fr/inventory";
 import wired from "./fr/wired";
 import sweep from "./fr/sweep";
 import used from "./fr/used";
+import newStrings from "./fr/new-strings";
 import extra from "./fr/extra";
 import appFill from "./fr/app-fill";
 import profileFill from "./fr/profile-fill";
@@ -75,6 +76,7 @@ const fr: Record<string, string> = {
   ...wired,
   ...sweep,
   ...used,
+  ...newStrings,
   ...extra,
   ...appFill,
   ...profileFill,
