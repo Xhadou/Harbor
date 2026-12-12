@@ -25,6 +25,7 @@ import profileFill from "./ar/profile-fill";
 import appFill from "./ar/app-fill";
 import used from "./ar/used";
 import sweep from "./ar/sweep";
+import newStrings from "./ar/new-strings";
 import wired from "./ar/wired";
 
 import chrome from "./ar/chrome";
@@ -84,6 +85,7 @@ const ar: Record<string, string> = {
   ...profileFill,
   ...appFill,
   ...used,
+  ...newStrings,
   ...sweep,
   ...wired,
 

@@ -38,6 +38,7 @@ import queueBasket from "./tr/queue-basket";
 import liveWeb from "./tr/live-web";
 
 import nytTv from "./tr/nyt-tv";
+import newStrings from "./tr/new-strings";
 
 const tr: Record<string, string> = {
   "Show content ratings?": "İçerik derecelendirmeleri gösterilsin mi?",
@@ -86,6 +87,7 @@ const tr: Record<string, string> = {
   ...reviews,
   ...queueBasket,
   ...liveWeb,
+  ...newStrings,
 };
 
 export default tr;

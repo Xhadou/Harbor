@@ -50,6 +50,7 @@ import plurals from "./ru/plurals";
 import bpSources from "./ru/bp-sources";
 import used from "./ru/used";
 import sweep from "./ru/sweep";
+import newStrings from "./ru/new-strings";
 import ageGate from "./ru/age-gate";
 import repairs from "./ru/repairs";
 import wired from "./ru/wired";
@@ -113,6 +114,7 @@ const ru: Record<string, string> = {
   ...plurals,
   ...bpSources,
   ...used,
+  ...newStrings,
   ...sweep,
   ...ageGate,
   ...repairs,
