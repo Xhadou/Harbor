@@ -18,8 +18,7 @@ Offering things like a native player, a stream ranking engine, Wikidata, watch p
 [![Tauri][badge-tauri]][tauri] &nbsp;
 [![React][badge-react]][react] &nbsp;
 [![Rust core][badge-rust]][rust] &nbsp;
-[![Platforms][badge-platforms]][releases] &nbsp;
-[![Linux packages][badge-linux-packages]][linux-packages]
+[![Platforms][badge-platforms]][releases]
 
 <br/>
 
@@ -68,9 +67,6 @@ The app lands in `src-tauri/target/<your-target>/release/bundle/macos/Harbor.app
 > **Mobile and TV apps are on the horizon.** Follow our [community Discord](https://discord.gg/yvafyeZmXh) for updates on their progress and availability.
 > <br/>
 
-> [!NOTE]
-> Unofficial Linux `.deb`, `.rpm`, and Flatpak packages are maintained at [Thunderhawkk/harbor-linux](https://github.com/Thunderhawkk/harbor-linux). Official Linux packages are coming soon.
-
 ATTENTION: HARBOR DOES NOT AND WILL NOT ASK YOU FOR DONATIONS! If someone claims to be us and asks you for donations, IT IS NOT US. Have an issue? Open it on GitHub so everyone can see the report and follow its resolution. Want to donate to a good cause? Consider the National Pediatric Cancer Foundation (https://nationalpcf.org/), Electronic Frontier Foundation (https://www.eff.org/), or St. Jude's (https://www.stjude.org/). You can also find a charity at https://www.charitynavigator.org/.
 <br/>
 <br/>
@@ -91,7 +87,7 @@ HARBOR IS AN OPEN CONCEPT AND NOT AN ENTITY. WE DO NOT PROFIT OR ACCEPT MONEY FO
   - [The player](#the-player)
   - [Casting](#casting)
   - [Together: watch parties](#together-watch-parties)
-  - [Live TV and Multiview](#live-tv-and-multiview)
+  - [Live TV](#live-tv)
   - [Anime](#anime)
   - [Addons](#addons)
   - [Themes and customization](#themes-and-customization)
@@ -126,7 +122,7 @@ HARBOR IS AN OPEN CONCEPT AND NOT AN ENTITY. WE DO NOT PROFIT OR ACCEPT MONEY FO
 - **Robust Appstore.** Harbor allows you to configure and install addons without leaving the desktop client by allowing you to natively install third-party addons via a built-in viewport. Easily manage your installed addons and browse for new ones in a bespoke experience that merges the Stremio Community Addons API with the [Stremio-addons.net](https://stremio-addons.net) API, giving you wide coverage and custom recommendations.
 - **Stremio-addons.net Integration.** The first platform with direct community ratings, top trending, and manifest feed to the [Stremio-addons.net](https://stremio-addons.net) API
 - **Watch together, on your own relay.** A synced watch party with live on-screen cursors and drawing, on a relay that deploys to your own Cloudflare account in one click. No central server.
-- **Live TV and Multiview.** Bring M3U or Xtream playlists and get a real EPG grid guide, favorites, catch-up, and up to four channels at once in a grid. Missed the show? Play a rerun or record the next episode using built-in DVR. Switch channels in the live player at any time with the TV Guide.
+- **Live TV.** Bring M3U or Xtream playlists and get a real EPG grid guide, favorites, and catch-up. Missed the show? Play a rerun or record the next episode using built-in DVR. Switch channels in the live player at any time with the TV Guide.
 - **Stream switcher.** Switch streams in the player if a source is bad, without leaving playback to search results again. Start the next episode from the player controls or the full "Next Up" sidebar.
 - **Casts across the room.** DLNA/UPnP, Chromecast, AirPlay, and Roku via a bundled Rust cast server and a web cast receiver.
 - **Your home servers, in one player.** Connect Plex, Jellyfin, or Emby to browse their libraries, choose a server copy alongside local files and online streams, and keep progress in sync.
@@ -185,12 +181,8 @@ Eleven themes and seven font pairings, a live theme studio for every token, cust
 </td>
 </tr>
 <tr>
-<td width="50%" align="center">
-<img src="/docs/media/multiview.png" width="100%"><br/>
-<sub><b>Multiview</b> &middot; one, two, three, or 2x2 streams at once, with independent audio focus per tile.</sub>
-</td>
-<td width="50%" align="center">
-<img src="/docs/media/together.jpg" width="100%"><br/>
+<td colspan="2" align="center">
+<img src="/docs/media/together.jpg" width="80%"><br/>
 <sub><b>Together</b> &middot; synced playback, a live chat overlay, on screen cursors, and collaborative drawing.</sub>
 </td>
 </tr>
@@ -215,7 +207,7 @@ Harbor is organized into ten primary rooms, each with its own cinematic hero and
 | **Movies**     | A CinemaHero banner &middot; Top 10 Today numerals &middot; 15+ paginating rails: trending, in theaters, mood rows, all time greats, hidden gems, quick watches under 90 minutes, decade rows, world cinema rows, documentaries                                                                                                                                |
 | **Shows**      | A PeekHero banner &middot; Continue Watching for in progress series &middot; 18+ rails: on tonight, premiered this month, network rows (HBO, Apple TV+, AMC, FX and more), limited series, prestige drama, K-drama, British television                                                                                                                         |
 | **Anime**      | An award winner first hero with a personalized Top Picks panel &middot; a genre "tune picks" filter &middot; Continue Watching scoped to Kitsu/MAL &middot; 18 spec driven rails by era, genre, and ranking, with award badges on winners                                                                                                                      |
-| **Live TV**    | M3U and Xtream playlists as a real EPG grid guide &middot; categories and favorites &middot; a channel picker &middot; top network rows by region &middot; catchup &middot; and Multiview (several channels at once)                                                                                                                                           |
+| **Live TV**    | M3U and Xtream playlists as a real EPG grid guide &middot; categories and favorites &middot; a channel picker &middot; top network rows by region &middot; and catchup                                                                                                                                                                                         |
 | **Calendar**   | A month grid across five sources (All/TMDB, Library, Trakt watchlist, Trakt anticipated, Custom) &middot; filter pills with live counts &middot; a day modal with posters and synopses                                                                                                                                                                         |
 | **My Library** | Watchlist, History, Local files, library repair, and a full Trakt library browser when connected                                                                                                                                                                                                                                                               |
 | **Addons**     | Discover, Browse, and Installed tabs &middot; the [stremio-addons.net](https://stremio-addons.net) community index &middot; add by URL &middot; configurable addon setup viewport &middot; addon detail pages with related and recommended &middot; an adult age gate                                                                                          |
@@ -313,7 +305,7 @@ Send any playback across the room through a bundled Rust cast server and a web c
 
 <p align="right"><a href="#readme-top">&#9650; back to top</a></p>
 
-### Live TV and Multiview
+### Live TV
 
 | Area             | Detail                                                                                                                                                                    |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -323,7 +315,6 @@ Send any playback across the room through a bundled Rust cast server and a web c
 | **Top networks** | Auto generated curated network rows by region (US, UK, Brazil and more), with HD preferring channel scoring                                                               |
 | **EPG guide**    | A horizontal timeline grid with a Now indicator and per program blocks; ended programs with catchup are replayable                                                        |
 | **Catchup**      | Auto detected timeshift across default, append, shift, flussonic, and Xtream methods                                                                                      |
-| **Multiview**    | One, two, three, or 2x2 streams at once; per tile channel swap, audio focus, and auto reconnect; native video geometry synced to the window layout                        |
 
 <p align="right"><a href="#readme-top">&#9650; back to top</a></p>
 
@@ -429,16 +420,12 @@ Harbor is built to keep your data on your machine.
 
 ## Install
 
-Download the latest build for macOS from the [Releases page](https://github.com/Xhadou/Harbor/releases), use the [unofficial Linux packages](https://github.com/Thunderhawkk/harbor-linux), or open Harbor in your browser.
+Download the latest build for macOS from the [Releases page](https://github.com/Xhadou/Harbor/releases), or open Harbor in your browser.
 
-| Platform  | Format                                                                                          |
-| --------- | ----------------------------------------------------------------------------------------------- |
-| **macOS** | `.dmg` (macOS 15.0 or newer, Apple silicon)                                                     |
-| **Web**   | Open in any modern browser, nothing to install                                                  |
-| **Linux** | [Unofficial `.deb`, `.rpm`, and Flatpak packages](https://github.com/Thunderhawkk/harbor-linux) |
-
-> [!NOTE]
-> Linux packages above are community-maintained. Official Harbor Linux packages are coming soon.
+| Platform  | Format                                         |
+| --------- | ---------------------------------------------- |
+| **macOS** | `.dmg` (macOS 15.0 or newer, Apple silicon)    |
+| **Web**   | Open in any modern browser, nothing to install |
 
 > [!NOTE]
 > **First launch on macOS.** Harbor's macOS builds carry an ad-hoc code signature rather than an Apple Developer ID, so Gatekeeper reports it as coming from an unidentified developer and some antivirus tools flag the download. Drag Harbor to Applications, then either run `xattr -dr com.apple.quarantine /Applications/Harbor.app` in Terminal, or open **System Settings > Privacy & Security** and choose **Open Anyway**. If you would rather not trust a binary, [build from source](#build-from-source).
@@ -478,7 +465,7 @@ Harbor is a Tauri 2 app: a React + TypeScript frontend and a Rust shell, with th
 - [`wasm-pack`](https://rustwasm.github.io/wasm-pack/) (only needed to rebuild the WASM stream core)
 
 > [!IMPORTANT]
-> Before your first build, run `pnpm run setup`. It fetches the native sidecars (yt-dlp, ffmpeg, ffprobe) and bundled fonts into `src-tauri/`. These are platform specific and not committed, so a fresh clone will not build without this step. On Linux, extracting the ffmpeg static build needs `tar` and `xz`.
+> Before your first build, run `pnpm run setup`. It fetches the native sidecars (yt-dlp, ffmpeg, ffprobe) and bundled fonts into `src-tauri/`. These are platform specific and not committed, so a fresh clone will not build without this step.
 
 <details>
 <summary><b>Run in development</b></summary>
@@ -510,7 +497,7 @@ pnpm run setup
 pnpm tauri build
 ```
 
-Bundles are emitted for macOS and Linux (dmg, deb, rpm, and AppImage).
+Bundles are emitted for macOS (app and dmg).
 
 </details>
 
@@ -598,11 +585,10 @@ Directional, not a set of promises. Priorities shift with feedback.
 - [x] Native libmpv player with trickplay and skip segments
 - [x] Rust stream ranking core (`harbor-core`) compiled to WASM
 - [x] Watch parties with cursors and drawing on a self hosted relay
-- [x] Live TV EPG guide and Multiview
+- [x] Live TV EPG guide
 - [x] First class anime room with Kitsu and AniZip
 - [x] Theme studio with custom layouts
 - [x] macOS and web launch builds
-- [ ] Official Linux packages
 - [ ] Expanded casting device matrix (AirPlay 2, more Roku and Chromecast targets)
 - [ ] More translations
 - [ ] A growing theme gallery
@@ -690,7 +676,6 @@ Thank you to everyone, named and unnamed, whose open work Harbor builds upon.
 <!-- reference links -->
 
 [releases]: https://github.com/Xhadou/Harbor/releases
-[linux-packages]: https://github.com/AdityaHebballe/harbor-linux-builds
 [issues]: https://github.com/Xhadou/Harbor/issues
 [discussions]: https://github.com/Xhadou/Harbor/discussions
 [license]: ./LICENSE
@@ -706,4 +691,3 @@ Thank you to everyone, named and unnamed, whose open work Harbor builds upon.
 [badge-react]: https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=white&labelColor=1a1a1a
 [badge-rust]: https://img.shields.io/badge/core-Rust%20to%20WASM-DEA584?style=for-the-badge&logo=rust&logoColor=white&labelColor=1a1a1a
 [badge-platforms]: https://img.shields.io/badge/macOS%20%C2%B7%20Web-8a8a8a?style=for-the-badge&labelColor=1a1a1a
-[badge-linux-packages]: https://img.shields.io/badge/Linux-packages-8a8a8a?style=for-the-badge&labelColor=1a1a1a

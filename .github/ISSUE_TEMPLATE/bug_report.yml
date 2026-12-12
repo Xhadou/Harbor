@@ -84,7 +84,7 @@ body:
     attributes:
       label: System
       description: Enter your operating system and version. Add the CPU architecture only if you know it.
-      placeholder: Windows 11 24H2
+      placeholder: macOS 26.1
     validations:
       required: true
 

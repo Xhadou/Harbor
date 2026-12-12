@@ -12,7 +12,7 @@
 
 ## Platform Impact
 
-<!-- Note behavior verified on Windows, macOS, Linux, and TV-style input. Write "None" when not applicable. -->
+<!-- Note behavior verified on macOS and TV-style input. Write "None" when not applicable. -->
 
 ## UI Changes
 

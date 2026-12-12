@@ -8,11 +8,10 @@
   (both gitignored) and writing them restarts the dev server, killing hot reload.
   `tsc -b` belongs only in the `build` scripts, where emitting is intended.
 - Run `cargo check --manifest-path src-tauri/Cargo.toml` after Rust changes.
-- Run `pnpm tauri:build:linux-system` (`tauri build --config src-tauri/tauri.linux-system.conf.json`) to build the full Linux binary.
 - Test platform-specific changes on the affected platform when possible.
 - Do not leave warnings or errors introduced by the task unresolved.
 - If a repository-wide check fails on untouched files, record the baseline and do not reformat or refactor unrelated files.
-  Current formatting baseline: only generated and vendored content (`.json`, `public/`, `src/assets/`, `android-extension-compat/spec/`, `flatpak/`, `src-tauri/vendor/`) is unformatted; the CI format gate skips those paths.
+  Current formatting baseline: only generated and vendored content (`.json`, `public/`, `src/assets/`, `android-extension-compat/spec/`, `src-tauri/vendor/`) is unformatted; the CI format gate skips those paths.
 
 ## Project Snapshot
 
@@ -24,7 +23,7 @@ The frontend owns the interface and user interactions. Rust owns native integrat
 
 - Correctness and reliability.
 - Smooth playback and responsive navigation.
-- Consistent behavior across macOS, Linux, and TV-style input.
+- Consistent behavior across macOS and TV-style input.
 - Simple and maintainable code.
 
 When trade-offs are required, prefer predictable behavior over clever or temporary solutions.
