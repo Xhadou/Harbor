@@ -1,5 +1,7 @@
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { savePlayback } from "@/lib/playback-history";
+import { clearLocalCw } from "@/lib/local-cw";
+import { clearResume } from "@/lib/resume";
 import { pushWatched } from "@/lib/trakt/history";
 import { markEpisodeWatched } from "@/lib/trakt/resolve";
 import { stremioIdToTraktTarget } from "@/lib/trakt/ids";
@@ -39,6 +41,11 @@ export async function markMovieWatched(
     setWatchedFlag(imdb, true);
   }
   savePlayback(meta.id, { title: meta.name, parsedTitle: meta.name });
+  // Saved progress would keep a Continue Watching card for a film marked watched by hand.
+  for (const id of new Set([meta.id, imdb].filter((x): x is string => !!x))) {
+    clearLocalCw(id);
+    clearResume(id);
+  }
   recordWatchEvent({
     id: meta.id,
     type: "movie",

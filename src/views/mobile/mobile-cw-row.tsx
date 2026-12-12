@@ -41,8 +41,10 @@ import {
   isCwMember,
   library,
   libraryMetaType,
+  localCwFlaggedWatched,
   type LibraryItem,
 } from "@/lib/stremio";
+import { isMovieWatchedLocal } from "@/lib/movie-watched";
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;
 
@@ -60,7 +62,7 @@ function localToLibraryItem(e: LocalCwEntry): LibraryItem {
       season: e.season,
       episode: e.episode,
       video_id: e.videoId,
-      flaggedWatched: e.durationMs > 0 && e.positionMs / e.durationMs >= 0.9 ? 1 : 0,
+      flaggedWatched: localCwFlaggedWatched(e, e.type === "movie" && isMovieWatchedLocal(e.id)),
       lastWatched: new Date(e.t).toISOString(),
     },
     removed: false,
@@ -113,9 +115,7 @@ export function useMobileCw(limit = 14): LibraryItem[] {
   const { settings } = useSettings();
   const { activeProfile, profiles } = useProfiles();
   const isNuvioProvider = settings.accountProvider === "nuvio" || isNuvioProviderActive();
-  const hideSharedCw =
-    !isNuvioProvider &&
-    hidesSharedCw(settings, activeProfile, profiles);
+  const hideSharedCw = !isNuvioProvider && hidesSharedCw(settings, activeProfile, profiles);
   const hideAnime = useHideAnime();
   const externalCw = useExternalCw(
     Boolean(
