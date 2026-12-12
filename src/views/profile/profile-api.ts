@@ -10,9 +10,7 @@ import type {
   Friend,
   ProfileSettingsInput,
   ProfileSummary,
-  SocialEntry,
 } from "./profile-types";
-import { PROFILE_UNSUPPORTED_PARTS } from "./social-flags";
 
 const BASE = `${HARBOR_API_BASE}/themes/api/social`;
 
@@ -159,24 +157,21 @@ export async function setCommentLike(
 }
 
 export async function saveSettings(input: ProfileSettingsInput): Promise<ProfileSummary> {
-  // The account service stores none of the audio, Minecraft or custom url fields.
-  const stored: Partial<ProfileSettingsInput> = { ...input };
-  if (!PROFILE_UNSUPPORTED_PARTS) {
-    delete stored.audioUrl;
-    delete stored.minecraftName;
-    delete stored.minecraftBg;
-    delete stored.customUrl;
-  }
-  const res = await mutate("/me/profile", "PATCH", stored);
+  // The account service stores none of the audio, Minecraft or custom url fields, so they are not sent.
+  const res = await mutate("/me/profile", "PATCH", {
+    alias: input.alias,
+    description: input.description,
+    location: input.location,
+    pronouns: input.pronouns,
+    slogan: input.slogan,
+    shareActivity: input.shareActivity,
+    friendsVisibility: input.friendsVisibility,
+    private: input.private,
+  });
   return (await res.json()) as ProfileSummary;
 }
 
 export async function saveSlogan(slogan: string): Promise<ProfileSummary> {
   const res = await mutate("/me/profile", "PATCH", { slogan });
-  return (await res.json()) as ProfileSummary;
-}
-
-export async function saveSocials(socials: SocialEntry[]): Promise<ProfileSummary> {
-  const res = await mutate("/me/profile", "PATCH", { socials });
   return (await res.json()) as ProfileSummary;
 }

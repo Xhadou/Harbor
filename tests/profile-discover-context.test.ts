@@ -223,47 +223,6 @@ test("shared-list page posters retain their stable media identity", async () => 
   }
 });
 
-test("profile View all list posters keep title context inside their modal", async () => {
-  const h = await fixture();
-  try {
-    const { ProfileViewAll } = componentLoader({
-      "./profile-bits": { timeAgo: () => "" },
-      "./recent-activity": { ACTIVITY_VERB: {}, ActivityGlyph: () => null },
-      "./my-lists-showcase": { CollectionActions: () => null },
-    })("src/views/profile/profile-view-all.tsx");
-    await h.render(
-      React.createElement(ProfileViewAll, {
-        section: "lists",
-        lists: [
-          {
-            id: "owned-by-another",
-            name: "Other list",
-            items: [
-              {
-                id: "tt-viewall",
-                type: "series",
-                name: "View all",
-                poster: "https://fixture.invalid/list.png",
-              },
-            ],
-          },
-        ],
-        badges: [],
-        activity: [],
-        onOpenMeta() {},
-        onClose() {},
-      }),
-    );
-    await h.rightClick(document.querySelector("img")!);
-    const target = h.menu().state?.target;
-    assert.equal(target?.kind, "meta");
-    assert.equal(target?.kind === "meta" && target.meta.id, "tt-viewall");
-    assert.equal(target?.kind === "meta" && target.membership, undefined);
-  } finally {
-    await h.close();
-  }
-});
-
 test("profile media IDs use the existing navigation type conventions", () => {
   const { profileMediaMeta } = componentLoader()("src/lib/social/profile-media-meta.ts");
   for (const [id, kind, expected] of [
@@ -326,59 +285,6 @@ test("expanded public ratings bind both poster and title without changing the di
       assert.equal(target?.kind, "meta");
       assert.equal(target?.kind === "meta" && target.meta.id, "tt-public");
       assert.equal(target?.kind === "meta" && target.membership, undefined);
-    }
-  } finally {
-    await h.close();
-  }
-});
-
-test("profile My Lists posters use shared title semantics, preserve manga, and do not inherit another person's membership", async () => {
-  const h = await fixture();
-  try {
-    const { MyListsShowcase } = componentLoader({
-      "@/views/collections/community-share-button": { CommunityShareButton: () => null },
-      "@/views/collections/community-hub": { SaveCollectionButton: () => null },
-    })("src/views/profile/my-lists-showcase.tsx");
-    const items = [
-      {
-        id: "kitsu:345",
-        type: "anime",
-        name: "Anime fixture",
-        poster: "https://fixture.invalid/anime.png",
-      },
-      {
-        id: "manga:67",
-        type: "manga",
-        name: "Manga fixture",
-        poster: "https://fixture.invalid/manga.png",
-      },
-    ];
-    await h.render(
-      React.createElement(MyListsShowcase, {
-        collections: [
-          {
-            id: "other-owner-collection",
-            name: "Other collection",
-            items,
-            shared: true,
-            handle: "other-owner",
-            displayName: "Other owner",
-          },
-        ],
-        handle: "other-owner",
-        isOwner: false,
-        onOpenMeta() {},
-      }),
-    );
-    for (const [index, img] of Array.from(document.querySelectorAll("img")).entries()) {
-      await h.rightClick(img);
-      const target = h.menu().state?.target;
-      assert.equal(target?.kind, "meta");
-      if (target?.kind !== "meta") throw new Error("Expected title target");
-      assert.equal(target.meta.id, items[index].id);
-      assert.equal(target.meta.type, index === 0 ? "series" : "manga");
-      assert.equal(target.membership, undefined);
-      assert.equal(target.image?.src, items[index].poster);
     }
   } finally {
     await h.close();

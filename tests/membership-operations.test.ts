@@ -241,6 +241,66 @@ test("saving a community collection is acknowledged, idempotent at capacity, and
   );
 });
 
+test("an already-saved friend collection stays idempotent after the original grows past the cap", () => {
+  const key = "harbor.collections.profile-a";
+  storage.values.set(
+    key,
+    JSON.stringify([
+      { id: "saved", name: "Saved", sourceHandle: "creator", sourceId: "original", items: [] },
+    ]),
+  );
+  const before = storage.values.get(key);
+  const result = collections.saveCommunityCollectionWithResult(
+    {
+      handle: "creator",
+      id: "original",
+      name: "Larger now",
+      items: Array.from({ length: collections.MAX_COLLECTION_ITEMS + 1 }, (_, i) => ({
+        id: `tt${i}`,
+        name: "Fixture",
+        type: "movie" as const,
+      })),
+    },
+    profile,
+  );
+  assert.equal(result.result.status, "already-present");
+  assert.equal(result.id, "saved");
+  assert.equal(storage.values.get(key), before);
+});
+
+test("deleting a collection removes only that one, whatever else is stored on it", () => {
+  const key = "harbor.collections.profile-a";
+  storage.values.set(key, JSON.stringify([container("gone", [savedItem]), container("kept", [])]));
+  collections.deleteCollectionOrThrow("gone", profile);
+  const left = JSON.parse(storage.values.get(key)!);
+  assert.deepEqual(
+    left.map((entry: { id: string }) => entry.id),
+    ["kept"],
+  );
+});
+
+test("deleting a collection that is gone, unsaveable, or for another profile changes nothing", () => {
+  const key = "harbor.collections.profile-a";
+  storage.values.set(key, JSON.stringify([container("c", [savedItem])]));
+  const before = storage.values.get(key);
+  assert.throws(
+    () => collections.deleteCollectionOrThrow("missing", profile),
+    /This collection no longer exists/,
+  );
+  storage.failure = new DOMException("Full", "QuotaExceededError");
+  assert.throws(
+    () => collections.deleteCollectionOrThrow("c", profile),
+    /Could not save the collection deletion/,
+  );
+  storage.failure = null;
+  storage.values.set(profilesKey, JSON.stringify({ ...profiles, activeId: "profile-b" }));
+  assert.throws(
+    () => collections.deleteCollectionOrThrow("c", profile),
+    /active profile or Harbor account changed/,
+  );
+  assert.equal(storage.values.get(key), before);
+});
+
 for (const store of stores) {
   const seed = (containers: object[]) => storage.values.set(store.key, JSON.stringify(containers));
   const snapshot = () => JSON.parse(storage.values.get(store.key)!);

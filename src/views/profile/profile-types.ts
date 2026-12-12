@@ -1,17 +1,7 @@
 import type { FeaturedList } from "@/lib/social/featured-lists";
-import type { SocialKey } from "@/lib/social/socials";
 import type { RatingsSummary } from "@/lib/ratings/types";
 import type { FavoriteMedia } from "@/lib/providers/favorites-types";
 import type { PresenceStatus } from "@/lib/social/presence";
-
-export type SocialEntry = { service: SocialKey; value: string };
-
-export type ResolvedSocial = SocialEntry & {
-  label: string;
-  brand: string;
-  url: string | null;
-  iconPath: string;
-};
 
 export type BadgeTier = "bronze" | "silver" | "gold" | "prismatic";
 
@@ -85,9 +75,6 @@ export type ProfileSummary = {
     book?: FavoriteMedia[];
     music?: FavoriteMedia[];
   };
-  simkl?: SimklPublished | null;
-  letterboxd?: LetterboxdPublished | null;
-  socials?: ResolvedSocial[];
   audioUrl?: string;
   minecraftName?: string;
   minecraftBg?: string;
@@ -111,35 +98,6 @@ export type ProfileSummary = {
   canvasHeight?: number;
   hideTopBanner?: boolean;
   hideCardTitles?: boolean;
-};
-
-export type SimklPublished = {
-  username: string | null;
-  displayName: string | null;
-  avatar: string | null;
-  profileUrl: string | null;
-  accountType: string | null;
-  stats: {
-    moviesCompleted: number;
-    showsCompleted: number;
-    totalCompleted: number;
-    lastWatchedAt: string | null;
-  } | null;
-};
-
-export type LetterboxdPublishedList = {
-  id: string;
-  name: string;
-  filmCount?: number;
-};
-
-export type LetterboxdPublished = {
-  username: string | null;
-  displayName: string | null;
-  profileUrl: string | null;
-  listCount: number;
-  filmCount: number;
-  lists: LetterboxdPublishedList[];
 };
 
 export type Friend = {

@@ -1,24 +1,15 @@
-import { BookmarkPlus, Check, GalleryVerticalEnd, Plus } from "lucide-react";
+import { GalleryVerticalEnd, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { useScrollMemory } from "@/lib/view";
 import { NativeBackScope } from "@/chrome/mac/native-back";
 import { BackToTop } from "@/components/back-to-top";
-import {
-  MAX_COLLECTIONS,
-  saveCommunityCollectionWithResult,
-  useCollections,
-} from "@/lib/collections";
-import { useCurrentHandle } from "./community-share-button";
-import type { CommunityCollection } from "@/lib/social/collections-sync";
-import { deleteCollectionAcknowledged } from "@/lib/collection-publication";
+import { MAX_COLLECTIONS, deleteCollectionOrThrow, useCollections } from "@/lib/collections";
 import { CommunityCollectionCard } from "./community-collection-card";
 import { CommunityCollectionEditor } from "./community-editor";
 import { CommunityCollectionPage } from "./community-collection-page";
 import { commitWithPageTransition } from "@/lib/page-transition";
 import { pageOpening } from "@/lib/page-opening";
-import { captureMembershipProfile } from "@/lib/membership-operations";
-import { membershipFailureMessage } from "@/lib/membership-actions";
 
 type Screen =
   | { kind: "grid" }
@@ -108,13 +99,6 @@ function HubGrid({
     onEdit(null);
   };
 
-  const remove: React.ComponentProps<typeof CommunityCollectionCard>["onDelete"] = (
-    id,
-    profile,
-    token,
-    localOnly,
-  ) => deleteCollectionAcknowledged({ collectionId: id, profile, token, localOnly });
-
   return (
     <main
       ref={scrollRef}
@@ -178,7 +162,7 @@ function HubGrid({
                   collection={collection}
                   onOpen={onOpen}
                   onEdit={onEdit}
-                  onDelete={remove}
+                  onDelete={deleteCollectionOrThrow}
                 />
               ))}
             </div>
@@ -213,54 +197,6 @@ function EmptyCollections({ onCreate }: { onCreate: () => void }) {
         <Plus size={17} strokeWidth={2.2} />
         {t("New collection")}
       </button>
-    </div>
-  );
-}
-
-export function SaveCollectionButton({ collection }: { collection: CommunityCollection }) {
-  const t = useT();
-  const [error, setError] = useState("");
-  const collections = useCollections();
-  const currentHandle = useCurrentHandle();
-  const saved = collections.some(
-    (c) => c.sourceHandle === collection.handle && c.sourceId === collection.id,
-  );
-  const isOwn = !!currentHandle && currentHandle.toLowerCase() === collection.handle.toLowerCase();
-  if (isOwn) return null;
-  return (
-    <div className="flex flex-col items-end gap-1">
-      <button
-        type="button"
-        onClick={() => {
-          const profile = captureMembershipProfile();
-          if (!profile) {
-            setError(t("The active profile changed. Open the menu again."));
-            return;
-          }
-          const result = saveCommunityCollectionWithResult(collection, profile);
-          setError(
-            result.result.status === "error" ? t(membershipFailureMessage(result.result)) : "",
-          );
-        }}
-        disabled={saved}
-        className={`inline-flex h-11 items-center gap-2 rounded-full px-5 text-[13px] font-semibold transition-opacity duration-200 ease-out ${
-          saved
-            ? "cursor-default border border-edge-soft bg-elevated/60 text-ink-muted"
-            : "bg-ink text-canvas hover:opacity-90"
-        }`}
-      >
-        {saved ? (
-          <Check size={17} strokeWidth={2.4} />
-        ) : (
-          <BookmarkPlus size={17} strokeWidth={2.2} />
-        )}
-        {saved ? t("Saved to your collections") : t("Save to my collections")}
-      </button>
-      {error && (
-        <p role="alert" className="max-w-xs text-xs text-danger">
-          {error}
-        </p>
-      )}
     </div>
   );
 }

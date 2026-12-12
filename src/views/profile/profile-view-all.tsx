@@ -3,38 +3,28 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Poster } from "@/components/poster";
 import { useT } from "@/lib/i18n";
-import type { CollectionItem } from "@/lib/collections";
-import type { CommunityCollection } from "@/lib/social/collections-sync";
-import { CollectionActions } from "./my-lists-showcase";
 import { timeAgo } from "./profile-bits";
 import { ACTIVITY_VERB, ActivityGlyph } from "./recent-activity";
 import type { ActivityItem, Badge } from "./profile-types";
 import { useProfileTitle } from "./use-profile-title";
-import { profileMediaMeta } from "@/lib/social/profile-media-meta";
-import { useTitleContext } from "@/components/context-menu/use-title-context";
 
-type Section = "lists" | "badges" | "activity";
+type Section = "badges" | "activity";
 
 const TITLES: Record<Section, string> = {
-  lists: "Collections",
   badges: "Badges",
   activity: "Recent activity",
 };
 
 export function ProfileViewAll({
   section,
-  lists,
   badges,
   activity,
-  isOwner,
   onOpenMeta,
   onClose,
 }: {
   section: Section;
-  lists: CommunityCollection[];
   badges: Badge[];
   activity: ActivityItem[];
-  isOwner?: boolean;
   onOpenMeta?: (metaId: string, kind?: string, hint?: { name?: string; poster?: string }) => void;
   onClose: () => void;
 }) {
@@ -77,9 +67,6 @@ export function ProfileViewAll({
           </button>
         </header>
         <div className="flex-1 overflow-y-auto px-7 py-6">
-          {section === "lists" && (
-            <ListsSection lists={lists} onOpenMeta={onOpenMeta} isOwner={isOwner} />
-          )}
           {section === "badges" && <BadgesSection badges={badges} />}
           {section === "activity" && (
             <ActivitySection activity={activity} onOpenMeta={onOpenMeta} />
@@ -96,83 +83,6 @@ function Empty({ label }: { label: string }) {
     <div className="flex h-40 items-center justify-center text-[13.5px] text-ink-muted">
       {label}
     </div>
-  );
-}
-
-function ListsSection({
-  lists,
-  onOpenMeta,
-  isOwner,
-}: {
-  lists: CommunityCollection[];
-  onOpenMeta?: (id: string, kind?: string, hint?: { name?: string; poster?: string }) => void;
-  isOwner?: boolean;
-}) {
-  const t = useT();
-  const shown = lists.filter((l) => l.items.length > 0);
-  if (shown.length === 0) return <Empty label={t("No shared collections yet")} />;
-  return (
-    <div className="space-y-8">
-      {shown.map((collection) => (
-        <div key={collection.id}>
-          <div className="mb-3 flex items-center gap-2">
-            <h3 className="font-display text-[18px] text-ink">
-              {collection.name || t("Untitled collection")}
-            </h3>
-            <span className="text-[12px] tabular-nums text-ink-subtle">
-              {collection.items.length}
-            </span>
-            <div className="ml-auto flex items-center gap-2">
-              <CollectionActions collection={collection} isOwner={isOwner} />
-            </div>
-          </div>
-          {collection.description && (
-            <p className="mb-3 max-w-2xl text-[13px] leading-relaxed text-ink-muted">
-              {collection.description}
-            </p>
-          )}
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-x-4 gap-y-5">
-            {collection.items.map((item) => (
-              <ListItem key={item.id} item={item} onOpenMeta={onOpenMeta} />
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function ListItem({
-  item,
-  onOpenMeta,
-}: {
-  item: CollectionItem;
-  onOpenMeta?: (id: string, kind?: string, hint?: { name?: string; poster?: string }) => void;
-}) {
-  const media = useProfileTitle(item.id, item.name, item.poster, item.type);
-  const onContextMenu = useTitleContext(
-    profileMediaMeta(item.id, item.type, { name: media.title, poster: media.poster }),
-    media.poster,
-  );
-  return (
-    <button
-      ref={media.ref}
-      onContextMenu={onContextMenu}
-      onClick={() => onOpenMeta?.(item.id, item.type, { name: media.title, poster: media.poster })}
-      disabled={!onOpenMeta}
-      className="group text-start disabled:cursor-default"
-    >
-      <Poster
-        src={media.poster || undefined}
-        seed={item.name || item.id}
-        ratio="portrait"
-        className="rounded-md ring-1 ring-edge-soft transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] motion-safe:group-hover:will-change-transform motion-safe:group-hover:-translate-y-1"
-        lazy
-      />
-      {media.title && (
-        <div className="mt-1.5 line-clamp-2 text-[12px] text-ink-muted">{media.title}</div>
-      )}
-    </button>
   );
 }
 

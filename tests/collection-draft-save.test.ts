@@ -79,13 +79,12 @@ test("saving a draft of an existing collection replaces its fields and keeps the
   storage.setItem(
     "harbor.collections.v1",
     JSON.stringify([
-      { id: "c1", name: "Old", items: [], shared: true, createdAt: 1, updatedAt: 1 },
+      { id: "c1", name: "Old", items: [], createdAt: 1, updatedAt: 1 },
     ]),
   );
   collections.saveCollectionDraft("c1", { name: "New", items: [], description: "" });
   const [saved] = collections.readCollections();
   assert.equal(saved.name, "New");
-  assert.equal(saved.shared, true, "sharing is not the editor's to change");
   assert.equal(saved.description, undefined);
   assert.equal(saved.createdAt, 1);
 });

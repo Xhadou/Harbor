@@ -11,6 +11,7 @@ import { persistableAddonOrigin, persistableVideos, type Meta } from "@/lib/cine
 import {
   isMembershipItemInput,
   captureMembershipProfile,
+  isMembershipProfileCurrent,
   performMembershipOperation,
   performContainerOperation,
   readMembershipSnapshot,
@@ -101,11 +102,9 @@ export type Collection = {
   coverImage?: string;
   bgImage?: string;
   tags?: string[];
-  shared?: boolean;
   // Show sequential rank numbers (1, 2, 3...) on the cards. Opt-in per collection.
   numbered?: boolean;
-  // Set when this collection was saved from someone else's community collection.
-  // Such copies can only ever share the original's link, never be re-listed.
+  // Set when this collection was saved from one a friend sent; where the copy came from.
   sourceHandle?: string;
   sourceId?: string;
   items: CollectionItem[];
@@ -142,30 +141,19 @@ export function deleteCollectionWithResult(
   return result;
 }
 
-export function setCollectionSharedWithResult(
-  id: string,
-  shared: boolean,
-  profile: MembershipProfile,
-  expectedRaw: string | null,
-) {
+/** Deletes one collection from what is saved for `profile`; the message of the error it throws is shown to the person. */
+export function deleteCollectionOrThrow(id: string, profile: MembershipProfile): void {
+  if (!isMembershipProfileCurrent(profile))
+    throw new Error("The active profile or Harbor account changed. Reopen the collection action.");
   const snapshot = readPersistedCollectionSnapshot(profile);
-  if ("status" in snapshot) return snapshot;
-  if (snapshot.raw !== expectedRaw) return { status: "error", reason: "unsaved-changes" } as const;
-  const collection = snapshot.containers.find((entry) => entry.id === id);
-  if (!collection) return { status: "error", reason: "missing-source" } as const;
-  if (collection.sourceHandle || collection.sourceId)
-    return { status: "error", reason: "invalid-data" } as const;
-  collection.shared = shared;
-  collection.updatedAt = Date.now();
-  const payload = JSON.stringify(snapshot.containers);
-  try {
-    localStorage.setItem(snapshot.key, payload);
-  } catch {
-    return { status: "error", reason: "storage-failed" } as const;
-  }
-  mirrorMembershipSnapshot(snapshot.key, snapshot.containers);
-  for (const subscriber of subs) subscriber();
-  return { status: "updated" } as const;
+  if ("status" in snapshot)
+    throw new Error(
+      "Could not read saved collections safely. Reopen the menu after resolving storage changes.",
+    );
+  if (!snapshot.containers.some((entry) => entry.id === id))
+    throw new Error("This collection no longer exists.");
+  if (deleteCollectionWithResult(id, profile, snapshot.raw).status === "error")
+    throw new Error("Could not save the collection deletion. Your local collection was preserved.");
 }
 
 function inferType(id: string): "movie" | "series" {
@@ -324,7 +312,6 @@ function read(): Collection[] {
         coverImage: absCollectionImage(typeof e.coverImage === "string" ? e.coverImage : undefined),
         bgImage: absCollectionImage(typeof e.bgImage === "string" ? e.bgImage : undefined),
         tags: tags.length ? tags : undefined,
-        shared: e.shared === true ? true : undefined,
         numbered: e.numbered === true ? true : undefined,
         sourceHandle: typeof e.sourceHandle === "string" ? e.sourceHandle : undefined,
         sourceId: typeof e.sourceId === "string" ? e.sourceId : undefined,
@@ -789,16 +776,6 @@ export function removeCollectionTag(collectionId: string, tag: string): void {
   const next = c.tags.filter((t) => t.toLowerCase() !== tag.toLowerCase());
   if (next.length === c.tags.length) return;
   c.tags = next.length ? next : undefined;
-  c.updatedAt = Date.now();
-  write(collections);
-}
-
-export function setCollectionShared(collectionId: string, shared: boolean): void {
-  const collections = read();
-  const c = collections.find((x) => x.id === collectionId);
-  if (!c) return;
-  if (!!c.shared === shared) return;
-  c.shared = shared ? true : undefined;
   c.updatedAt = Date.now();
   write(collections);
 }

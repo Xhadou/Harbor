@@ -36,7 +36,7 @@ import {
   type CollectionItemType,
 } from "@/lib/collections";
 import { randomUuid } from "@/lib/uuid";
-import { fileToCollectionBackground, fileToCollectionCover } from "@/lib/social/collections-sync";
+import { fileToCollectionBackground, fileToCollectionCover } from "@/lib/collection-images";
 import { alertDialog } from "@/lib/dialog";
 import { createPortal } from "react-dom";
 import { useNativeBack } from "@/chrome/mac/native-back";

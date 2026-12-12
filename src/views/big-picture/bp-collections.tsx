@@ -38,7 +38,6 @@ const PLACEHOLDERS = 8;
 const SOURCE_LABELS: Record<BpCollectionSource, string> = {
   all: "All",
   mine: "Mine",
-  community: "Community",
   tmdb: "TMDB",
   tvdb: "TVDB",
 };
@@ -83,14 +82,9 @@ function endMessage(
   empty: boolean,
   feed: BpCollectionFeed,
 ): string {
-  const broke = feed.communityFailed || feed.tvdbFailed;
+  const broke = feed.tvdbFailed;
   if (empty) {
     if (source === "mine") return t("You have not made a collection yet.");
-    if (source === "community") {
-      return feed.communityFailed
-        ? t("Community collections are unavailable right now.")
-        : t("Nobody has shared a collection yet.");
-    }
     if (source === "tvdb" && feed.tvdbFailed) {
       return t("TVDB lists are unavailable right now.");
     }
@@ -101,7 +95,6 @@ function endMessage(
       ? t("That's every TVDB list we could reach. Some are unavailable right now.")
       : t("That's every TVDB list we could find.");
   }
-  if (source === "community") return t("That's every shared collection right now.");
   if (source === "mine") return t("That's all of your collections.");
   if (source === "all" && broke) {
     return t("That's everything we could reach. Some sources are unavailable right now.");

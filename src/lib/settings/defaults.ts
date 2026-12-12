@@ -463,8 +463,6 @@ export const DEFAULT: Settings = {
   localEpisodeSortDesc: false,
   localReviewDismissedCount: 0,
   smoothScroll: false,
-  showSimklCard: false,
-  showLetterboxdCard: false,
   externalContinueWatching: false,
   cwSources: { library: true, trakt: false, simkl: false, local: true, publicmetadb: false },
   cwClearProviderProgress: false,

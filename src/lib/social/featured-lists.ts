@@ -1,7 +1,6 @@
 import { safeFetch } from "@/lib/safe-fetch";
-import { authToken, currentAuthor } from "@/lib/theme-auth";
+import { authToken } from "@/lib/theme-auth";
 import { readLists, type CustomList } from "@/lib/custom-lists";
-import { bakeDefaultPosters } from "./featured-posters";
 import { HARBOR_API_BASE } from "@/lib/config/endpoints";
 
 export { likeList, unlikeList } from "./list-likes";
@@ -127,32 +126,6 @@ export async function fetchSharedList(
 ): Promise<FeaturedList | null> {
   const lists = await fetchFeaturedLists(handle, signal);
   return lists.find((l) => l.id === listId) ?? null;
-}
-
-export async function saveFeaturedLists(
-  lists: FeaturedList[],
-  clear = false,
-): Promise<FeaturedList[]> {
-  const baked = lists.length > 0 ? await bakeDefaultPosters(lists) : lists;
-  const body: Record<string, unknown> = { featuredLists: baked };
-  if (clear) body.clearFeaturedLists = true;
-  const res = await safeFetch(`${BASE}/me/profile`, {
-    method: "PATCH",
-    headers: { ...authHeaders(), "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`save featured lists ${res.status}`);
-  const echoed = readFeatured(await res.json());
-  return echoed.length || lists.length === 0 ? echoed : lists;
-}
-
-export async function unfeatureListByName(name: string): Promise<void> {
-  const handle = currentAuthor()?.handle;
-  const target = normalizeListName(name);
-  if (!handle || !target) return;
-  const served = await fetchFeaturedLists(handle);
-  const kept = served.filter((l) => normalizeListName(l.name) !== target);
-  if (kept.length !== served.length) await saveFeaturedLists(kept, true);
 }
 
 export function listShareUrl(handle: string, listId: string): string {
