@@ -17,8 +17,8 @@ android {
         applicationId = "app.harbor.tv"
         minSdk = 24
         targetSdk = 34
-        versionCode = 13
-        versionName = "0.9.3"
+        versionCode = 14
+        versionName = "0.9.4"
         // MyAnimeList's terms ask that this app's client id not be disclosed, so it comes from
         // ~/.gradle/gradle.properties and is never kept in the source. Without it MyAnimeList
         // is not used in that build.
