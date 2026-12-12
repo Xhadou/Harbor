@@ -15,10 +15,10 @@ import { generalShaderKey, shaderCompanionOptions } from "@/lib/player/shader-ch
 import type { PlayerSrc } from "@/lib/view";
 import type { Settings } from "@/lib/settings";
 import { setPlaybackClock, setPlaybackStatus } from "@/lib/player/playback-clock";
-import { isLinuxDesktop, isMacDesktop, isWindowsDesktop } from "@/lib/platform";
+import { isMacDesktop } from "@/lib/platform";
 import { isLivePlaybackSrc } from "@/lib/player/live-src";
 import { readEmbedRect } from "@/lib/player/embed-rect";
-import { svpEnsureRunning, svpStatus } from "@/lib/svp";
+import { svpEnsureRunning } from "@/lib/svp";
 import { isSvpActiveForMedia } from "@/lib/player/svp-policy";
 import { ensureNativeMemory } from "@/lib/native-memory";
 import { pickBridge } from "../player-utils";
@@ -69,8 +69,7 @@ export function usePlayerBridge(params: {
   const [engine, setEngine] = useState<"html5" | "mpv">("html5");
   const [autoFallbackTried, setAutoFallbackTried] = useState(false);
 
-  const hdrOpaqueWindow = isWindowsDesktop() && settings.playerHdrOpaqueWindow;
-  const embedActive = settings.playerMpvEmbed && !hdrOpaqueWindow;
+  const embedActive = settings.playerMpvEmbed;
   const anime4kWanted = anime4kWantedFor(settings, src);
   // mpv only compiles a shader chain whose files it can open, and it drops the
   // rest without a word. Presets that name a kernel the installed pack predates
@@ -114,30 +113,7 @@ export function usePlayerBridge(params: {
   const anime4kOn = anime4kWanted && anime4kPack === true;
   const anime4kPending = anime4kPack === null;
   const svpRequested = isSvpActiveForMedia(settings, src.meta);
-  const [svpRuntimeReady, setSvpRuntimeReady] = useState<boolean | null>(
-    isLinuxDesktop() && svpRequested ? null : true,
-  );
-  useEffect(() => {
-    if (!svpRequested || !isLinuxDesktop()) {
-      setSvpRuntimeReady(true);
-      return;
-    }
-    let active = true;
-    setSvpRuntimeReady(null);
-    void svpStatus()
-      .then((status) => {
-        if (active)
-          setSvpRuntimeReady(status.supported && status.ready && status.loadable !== false);
-      })
-      .catch(() => {
-        if (active) setSvpRuntimeReady(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [svpRequested, settings.svpVpyPath]);
-  const svpPending = svpRequested && svpRuntimeReady === null;
-  const svpOn = svpRequested && svpRuntimeReady === true;
+  const svpOn = svpRequested;
   useEffect(() => {
     if (svpOn) void svpEnsureRunning().catch(() => {});
   }, [svpOn]);
@@ -148,7 +124,7 @@ export function usePlayerBridge(params: {
   const bridgeKey = `${chosenEngine}|${anime4kOn}|${embedActive}|${anime4kOn ? settings.playerAnime4kShaders.join(",") : ""}|${generalShaderKey(settings)}|${svpOn}|${svpOn ? settings.svpVpyPath : ""}|${externalMpv ? `ext:${settings.playerExternalMpvPath}:${settings.playerExternalMpvArgs}` : ""}`;
   const [bridgeReady, setBridgeReady] = useState(false);
   useEffect(() => {
-    if (svpPending || anime4kPending) return;
+    if (anime4kPending) return;
     const host = videoMountRef.current;
     if (!host) return;
     let cancelled = false;
@@ -164,7 +140,6 @@ export function usePlayerBridge(params: {
         anime4k: anime4kOn,
         hdrToSdr: settings.playerHdrToSdr,
         embed: embedActive,
-        d3d11Flip: settings.playerD3d11Flip,
         renderer: settings.mpvRenderer,
         forceYuv420p: settings.mpvForceYuv420p,
         anime4kShaders: fullShaderChain(
@@ -173,11 +148,6 @@ export function usePlayerBridge(params: {
           (settings.playerAnime4kOverride as Anime4kChoice) || "auto",
         ),
         macEdr: isMacDesktop() && embedActive && settings.playerMacEdr && !settings.playerHdrToSdr,
-        separateDisplay:
-          settings.playerSeparateDisplay.mode === "explicit"
-            ? settings.playerSeparateDisplay.monitor
-            : null,
-        separateCoverTaskbar: settings.playerSeparateCoverTaskbar,
         extraOptions: [
           mergeMpvOptions(settings, svpOn, { anime4k: anime4kOn }),
           shaderCompanionOptions(settings),
@@ -218,7 +188,7 @@ export function usePlayerBridge(params: {
       setPlaybackStatus("idle");
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bridgeKey, svpPending, anime4kPending]);
+  }, [bridgeKey, anime4kPending]);
 
   useEffect(() => {
     if (engine !== "html5") return;

@@ -10,7 +10,6 @@ import {
   useUpdate,
   type UpdateState,
 } from "@/lib/updater/use-update";
-import { isLinuxDesktop } from "@/lib/platform";
 import { useExitPresence } from "@/lib/use-exit-presence";
 import { useT } from "@/lib/i18n";
 import { UpdateCard } from "./update-card";
@@ -54,7 +53,6 @@ export function UpdateRoot() {
   const chromeHidden = useChromeHidden();
 
   useEffect(() => {
-    if (isLinuxDesktop()) return;
     startUpdateWatcher();
   }, []);
 
@@ -81,7 +79,7 @@ export function UpdateRoot() {
   }, [confirming]);
 
   const shown = last.current;
-  if (isLinuxDesktop() || !mounted || !shown.face) return null;
+  if (!mounted || !shown.face) return null;
   return createPortal(
     <UpdateSurface
       face={shown.face}

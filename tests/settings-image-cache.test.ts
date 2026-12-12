@@ -5,7 +5,6 @@ import ts from "typescript";
 import { sanitizeSeekStep } from "../src/lib/seek-step.ts";
 import * as language from "../src/lib/subtitles/language.ts";
 import * as controllerCursor from "../src/lib/gamepad/cursor.ts";
-import * as monitors from "../src/lib/monitors.ts";
 import * as relayVersion from "../src/lib/together/relay-version.ts";
 
 function fixture() {
@@ -33,7 +32,6 @@ function fixture() {
     },
     "@/lib/player/buffer-profile": { sanitizeBufferSize: identity },
     "@/lib/gamepad/cursor": controllerCursor,
-    "@/lib/monitors": monitors,
     "@/lib/together/relay-version": relayVersion,
     "@/lib/iptv/playlists-store": {
       readPlaylists: () => playlists,

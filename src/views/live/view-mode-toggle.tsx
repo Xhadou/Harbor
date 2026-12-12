@@ -1,9 +1,9 @@
 import { Grid2x2, Home, LayoutGrid, ListTree } from "lucide-react";
 import { useT } from "@/lib/i18n";
-import { isMacDesktop, isWindowsDesktop } from "@/lib/platform";
+import { isMacDesktop } from "@/lib/platform";
 
 export function supportsMultiview(): boolean {
-  return isWindowsDesktop() || isMacDesktop();
+  return isMacDesktop();
 }
 
 export type ViewMode = "home" | "grid" | "guide" | "multiview";

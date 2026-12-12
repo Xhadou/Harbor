@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
-import { isWindowsDesktop } from "@/lib/platform";
 import { FolderOpen } from "../icons";
 import { SettingGroup, SettingRow } from "../kit";
 import { ToggleRow } from "../shared";
@@ -58,7 +57,6 @@ export function ExternalPlayerSection() {
       const picked = await open({
         multiple: false,
         directory: false,
-        filters: isWindowsDesktop() ? [{ name: "mpv", extensions: ["exe"] }] : undefined,
       });
       if (typeof picked === "string") update({ playerExternalMpvPath: picked });
     } catch (e) {
@@ -87,9 +85,7 @@ export function ExternalPlayerSection() {
             <span className="flex w-full flex-wrap items-center gap-2.5">
               <DraftField
                 value={settings.playerExternalMpvPath}
-                placeholder={
-                  isWindowsDesktop() ? "C:\\Program Files\\mpv\\mpv.exe" : "/usr/bin/mpv"
-                }
+                placeholder="/usr/bin/mpv"
                 label={t("mpv location")}
                 onCommit={(v) => update({ playerExternalMpvPath: v })}
               />

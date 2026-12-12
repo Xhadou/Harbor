@@ -53,7 +53,6 @@ export function useFullscreen() {
       try {
         const { invoke } = await import("@tauri-apps/api/core");
         await invoke("mpv_force_below").catch(() => {});
-        await invoke("hdr_overlay_sync").catch(() => {});
       } catch {
         /* not tauri */
       }

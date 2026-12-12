@@ -38,7 +38,6 @@ import type { Settings } from "./types";
 import { putSecrets, readSettingsSecrets } from "./secret-fields";
 import { SECRETS_READY } from "@/lib/secret-store";
 import { adoptLegacyPlaylists, readPlaylists } from "@/lib/iptv/playlists-store";
-import { sanitizeDisplaySelection } from "@/lib/monitors";
 import { migratePublicRelayUrl } from "@/lib/together/relay-version";
 
 const HEX_RE = /^#[0-9a-f]{6}$/i;
@@ -456,12 +455,6 @@ function parseStoredSettingsRaw(raw: string | null): {
       endScreenLeadSec: sanitizeEndScreenLead(parsed.endScreenLeadSec),
       endScreenCountdownSec: sanitizeEndScreenCountdown(parsed.endScreenCountdownSec),
       endScreenOnZero: parsed.endScreenOnZero === "play" ? "play" : "close",
-      bigPictureDisplay: sanitizeDisplaySelection(parsed.bigPictureDisplay),
-      playerSeparateDisplay: sanitizeDisplaySelection(parsed.playerSeparateDisplay),
-      playerSeparateCoverTaskbar:
-        typeof parsed.playerSeparateCoverTaskbar === "boolean"
-          ? parsed.playerSeparateCoverTaskbar
-          : DEFAULT.playerSeparateCoverTaskbar,
       fullscreenClockEnabled:
         typeof parsed.fullscreenClockEnabled === "boolean"
           ? parsed.fullscreenClockEnabled

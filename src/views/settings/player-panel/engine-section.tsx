@@ -1,6 +1,6 @@
 import { AlertTriangle } from "../icons";
 import { useEffect, useState } from "react";
-import { isMacDesktop, isWindowsDesktop } from "@/lib/platform";
+import { isMacDesktop } from "@/lib/platform";
 import { probeMpv, type MpvProbe } from "@/lib/player/mpv";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
@@ -9,9 +9,7 @@ import { ToggleRow } from "../shared";
 import { BandwidthInput } from "./bandwidth-section";
 import { ChoiceBlock, Tag } from "./choice";
 import { DesktopOnlyBlock, isTauri } from "./internals";
-import { HdrModePicker } from "./hdr-mode";
 import { DisplayPanelSelector } from "./display-panel-selector";
-import { DisplayPickerRow } from "./display-picker";
 import { ExternalPlayerSection } from "./external-player-section";
 
 export function PlayerEnginePanel() {
@@ -111,64 +109,28 @@ export function PlayerEnginePanel() {
               )}
               value={settings.playerMpvEmbed}
               onChange={(v) => update({ playerMpvEmbed: v })}
-              lockReason={
-                settings.playerHdrOpaqueWindow
-                  ? t(
-                      "True HDR, separate window is selected. That mode always plays in its own window, so mpv cannot be embedded. Choose a different HDR mode to change this.",
-                    )
-                  : undefined
-              }
             />
-            {(!settings.playerMpvEmbed || settings.playerHdrOpaqueWindow) && (
-              <>
-                <DisplayPickerRow
-                  label={t("Separate window display")}
-                  desc={t(
-                    "Which monitor the separate mpv window opens on. Harbor's own window stays where it is.",
-                  )}
-                  newId="player:separate-display"
-                  value={settings.playerSeparateDisplay}
-                  onChange={(playerSeparateDisplay) => update({ playerSeparateDisplay })}
-                />
-                {/* A Mac has no taskbar: a window on another display never covers the menu bar. */}
-                {!isMacDesktop() && (
-                  <ToggleRow
-                    label={t("Cover the taskbar")}
-                    sub={t(
-                      "Span the whole screen including the taskbar. Turn off to keep the taskbar visible on that monitor.",
-                    )}
-                    value={settings.playerSeparateCoverTaskbar}
-                    onChange={(v) => update({ playerSeparateCoverTaskbar: v })}
-                    newId="player:cover-taskbar"
-                  />
-                )}
-              </>
-            )}
           </SettingGroup>
         )}
 
-        {isWindowsDesktop() ? (
-          <HdrModePicker />
-        ) : (
-          <SettingGroup label={t("HDR")}>
+        <SettingGroup label={t("HDR")}>
+          <ToggleRow
+            label={t("HDR-to-SDR tonemapping")}
+            sub={t("Maps HDR sources to SDR using bt.2446a. Recommended on SDR displays.")}
+            value={settings.playerHdrToSdr}
+            onChange={(v) => update({ playerHdrToSdr: v })}
+          />
+          {isMacDesktop() && (
             <ToggleRow
-              label={t("HDR-to-SDR tonemapping")}
-              sub={t("Maps HDR sources to SDR using bt.2446a. Recommended on SDR displays.")}
-              value={settings.playerHdrToSdr}
-              onChange={(v) => update({ playerHdrToSdr: v })}
+              label={t("True HDR, embedded")}
+              sub={macEdrSub}
+              lockReason={settings.playerHdrToSdr ? macEdrSub : undefined}
+              value={settings.playerMacEdr}
+              onChange={(v) => update({ playerMacEdr: v })}
             />
-            {isMacDesktop() && (
-              <ToggleRow
-                label={t("True HDR, embedded")}
-                sub={macEdrSub}
-                lockReason={settings.playerHdrToSdr ? macEdrSub : undefined}
-                value={settings.playerMacEdr}
-                onChange={(v) => update({ playerMacEdr: v })}
-              />
-            )}
-            <DisplayPanelSelector />
-          </SettingGroup>
-        )}
+          )}
+          <DisplayPanelSelector />
+        </SettingGroup>
 
         <SettingGroup label={t("Casting")}>
           <SettingRow
@@ -184,19 +146,6 @@ export function PlayerEnginePanel() {
         <SettingGroup label={t("Connection")}>
           <BandwidthInput />
         </SettingGroup>
-
-        {isWindowsDesktop() && (
-          <SettingGroup label={t("Picture")}>
-            <ToggleRow
-              label={t("Line-free video mode")}
-              sub={t(
-                "Forces a compatibility present mode that removes a thin bright line some monitors show at the screen edge. Side effects: 4K playback can drop to a slideshow and HDR content looks dimmer, because this mode bypasses the HDR display path. Leave off unless you see that line. Restart playback to apply.",
-              )}
-              value={settings.playerD3d11Flip}
-              onChange={(v) => update({ playerD3d11Flip: v })}
-            />
-          </SettingGroup>
-        )}
       </div>
     </DesktopOnlyBlock>
   );

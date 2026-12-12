@@ -11,7 +11,6 @@ import {
 } from "@/lib/download/downloads-store";
 import { buildDefaultFilename, extensionFromUrl } from "@/lib/download/filename";
 import { useSettings } from "@/lib/settings";
-import { isWindowsDesktop } from "@/lib/platform";
 import type { PlayEpisode } from "@/lib/view";
 
 export type DownloadStatus =
@@ -68,11 +67,10 @@ export function useVideoDownload({ url, meta, episode, headers }: Args) {
     setLocalError(null);
     const defaultFilename = buildDefaultFilename(meta, episode, url);
     const ext = extensionFromUrl(url);
-    const sep = isWindowsDesktop() ? "\\" : "/";
     const settingsDir = settings.downloadDir.trim();
     const dir = settingsDir || (await downloadDir().catch(() => "")) || "";
     const defaultPath = dir
-      ? `${dir}${dir.endsWith(sep) ? "" : sep}${defaultFilename}`
+      ? `${dir}${dir.endsWith("/") ? "" : "/"}${defaultFilename}`
       : defaultFilename;
     let path: string | null = null;
     try {

@@ -1,8 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import { isPlayerInteractionLocked } from "@/lib/player/interaction-lock";
-import { isWindowsDesktop } from "@/lib/platform";
 
 const isTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -11,8 +8,6 @@ let lastActionAt = 0;
 let lastPositionSec: number | null = null;
 let lastPositionAt = 0;
 let lastPlaying = false;
-let windowFocused = typeof document === "undefined" || document.hasFocus();
-let requestedSession: Parameters<typeof updateMediaControls> | null = null;
 let pendingCommand: Promise<unknown> = Promise.resolve();
 
 // Serialize native updates so a late update cannot re-enable an explicitly cleared session.
@@ -29,46 +24,8 @@ function withdrawSession(): void {
   if (wasPublished) send("media_controls_clear");
 }
 
-/** Keep track of focus for video media-key policy, not session lifetime. */
-export function startMediaSessionWindowTracking(): () => void {
-  if (!isTauri() || !isWindowsDesktop()) return () => {};
-  let live = true;
-  let revision = 0;
-  let unlisten: (() => void) | undefined;
-  const setFocused = (focused: boolean) => {
-    windowFocused = focused;
-  };
-  void listen<{ focused: boolean; minimized: boolean }>("harbor://window-activity", (event) => {
-    if (!live) return;
-    revision++;
-    setFocused(event.payload.focused && !event.payload.minimized);
-  })
-    .then(async (stop) => {
-      if (!live) {
-        stop();
-        return;
-      }
-      unlisten = stop;
-      const observed = revision;
-      const focused = await getCurrentWindow().isFocused();
-      if (live && revision === observed) setFocused(focused);
-    })
-    .catch(() => {});
-  return () => {
-    live = false;
-    unlisten?.();
-  };
-}
-
-export function mediaKeyGate(source: "video" | "music" = "video"): boolean {
+export function mediaKeyGate(): boolean {
   if (isPlayerInteractionLocked()) return false;
-  // Only the owner of the published session should respond to OS media commands.
-  if (isTauri() && isWindowsDesktop()) {
-    if (!requestedSession || requestedSession[7] !== source) return false;
-    // Avoid resuming an unfocused paused video unexpectedly. Music remains
-    // controllable when paused or minimized, as in a normal desktop player.
-    if (source === "video" && !windowFocused && !requestedSession[0]) return false;
-  }
   const now = Date.now();
   if (now - lastActionAt < 350) return false;
   lastActionAt = now;
@@ -87,17 +44,6 @@ export function updateMediaControls(
   album?: string | null,
 ): void {
   if (!isTauri()) return;
-  requestedSession = [
-    playing,
-    title,
-    subtitle,
-    artUrl,
-    durationSec,
-    positionSec,
-    volume,
-    mediaType,
-    album,
-  ];
   // A paused session must remain published when the window loses focus.
   const art = artUrl ?? null;
   const dur =
@@ -123,7 +69,7 @@ export function updateMediaControls(
     } else if (playing) {
       const elapsed = (now - lastPositionAt) / 1000;
       const expected = lastPositionSec + elapsed;
-      if (Math.abs(pos - expected) > 1.2 || (isWindowsDesktop() && now - lastPositionAt >= 5_000)) {
+      if (Math.abs(pos - expected) > 1.2) {
         positionDrift = true;
       }
     } else {
@@ -159,12 +105,10 @@ export function notifyMediaSeeked(positionSec: number): void {
   if (!isTauri() || !Number.isFinite(positionSec)) return;
   lastPositionSec = Math.max(0, positionSec);
   lastPositionAt = Date.now();
-  if (requestedSession) requestedSession[5] = lastPositionSec;
   if (lastState) send("media_controls_seeked", { positionSec });
 }
 
 export function clearMediaControls(): void {
   if (!isTauri()) return;
-  requestedSession = null;
   withdrawSession();
 }

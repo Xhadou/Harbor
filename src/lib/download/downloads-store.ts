@@ -6,7 +6,6 @@ import type { Meta } from "@/lib/cinemeta";
 import type { PlayEpisode, PlayerStreamRef } from "@/lib/view";
 import { buildDefaultFilename, sanitizeName } from "./filename";
 import { startDownload, type DownloadHandle } from "./video-download";
-import { isWindowsDesktop } from "@/lib/platform";
 import {
   localEngineStreamRef,
   pauseTorrentUsage,
@@ -114,9 +113,7 @@ function patch(id: string, next: Partial<DownloadItem>) {
   rebuild();
 }
 
-function sep(): string {
-  return isWindowsDesktop() ? "\\" : "/";
-}
+const SEP = "/";
 
 async function resolveDir(): Promise<string> {
   try {
@@ -142,7 +139,7 @@ async function pathTaken(path: string): Promise<boolean> {
 
 async function uniquePath(path: string): Promise<string> {
   if (!(await pathTaken(path))) return path;
-  const s = sep();
+  const s = SEP;
   const slash = path.lastIndexOf(s);
   const dir = slash >= 0 ? path.slice(0, slash + 1) : "";
   const file = slash >= 0 ? path.slice(slash + 1) : path;
@@ -288,7 +285,7 @@ export async function enqueueDownload(args: EnqueueArgs): Promise<string> {
       const settings = raw ? (JSON.parse(raw) as { downloadCreateFolders?: boolean }) : null;
       if (settings?.downloadCreateFolders && dir) {
         const folderName = sanitizeName(meta.name || "download");
-        dir = `${dir}${dir.endsWith(sep()) ? "" : sep()}${folderName}`;
+        dir = `${dir}${dir.endsWith(SEP) ? "" : SEP}${folderName}`;
         await mkdir(dir, { recursive: true }).catch(() => {});
       }
     } catch {}
@@ -296,7 +293,7 @@ export async function enqueueDownload(args: EnqueueArgs): Promise<string> {
   const filename = buildDefaultFilename(meta, episode, url, streamLabel);
   const path =
     destinationPath ??
-    (await uniquePath(dir ? `${dir}${dir.endsWith(sep()) ? "" : sep()}${filename}` : filename));
+    (await uniquePath(dir ? `${dir}${dir.endsWith(SEP) ? "" : SEP}${filename}` : filename));
   const id = randomId();
   const item: DownloadItem = {
     id,
@@ -502,8 +499,7 @@ function filePaths(item: DownloadItem): string[] {
 }
 
 function pathKey(path: string): string {
-  const normalized = path.replace(/\\/g, "/");
-  return isWindowsDesktop() ? normalized.toLowerCase() : normalized;
+  return path.replace(/\\/g, "/");
 }
 
 async function checkFileOwnership(id: string, paths: string[], protectedPaths: string[]) {

@@ -176,7 +176,6 @@ export type PlayerOverlayLayersProps = {
   foreignNotice: Room["foreignNotice"];
   onDismissForeign: () => void;
   streamPillVariant: Pill["variant"] | null;
-  mpvEmbedWindowsActive: boolean;
   setStreamCheckOpen: (v: boolean) => void;
   dismissStreamPill: () => void;
   dvrOpen: boolean;
@@ -482,7 +481,6 @@ export const PlayerOverlayLayers = memo(function PlayerOverlayLayers(p: PlayerOv
         <StreamCheckPill
           variant={p.streamPillVariant ?? "check"}
           visible={!!p.streamPillVariant && !p.switcherOpen}
-          compact={p.mpvEmbedWindowsActive}
           live={p.liveOverlay.isLive}
           onDismiss={
             p.streamPillVariant === "check"

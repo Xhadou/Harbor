@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { message } from "@tauri-apps/plugin-dialog";
 import { t } from "@/lib/i18n";
-import { isLinuxDesktop, isMacDesktop, isWindowsDesktop } from "@/lib/platform";
+import { isMacDesktop } from "@/lib/platform";
 import type { Settings } from "@/lib/settings";
 import { takePreparedSubtitle } from "@/lib/subtitles/prepared-registry";
 import { isSafeProviderSubtitleUrl } from "@/lib/subtitles/provider-url";
@@ -50,7 +50,7 @@ type ExternalPlayerState = {
 
 /** Whether videos play in the user's own mpv. Harbor can only start it on desktop. */
 export function externalMpvEnabled(settings: Pick<Settings, "playerExternalMpv">): boolean {
-  return settings.playerExternalMpv && (isWindowsDesktop() || isMacDesktop() || isLinuxDesktop());
+  return settings.playerExternalMpv && isMacDesktop();
 }
 
 /** Cuts the mpv options text into separate options at each space, but it keeps text inside quotes together. */

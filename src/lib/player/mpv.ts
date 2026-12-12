@@ -14,8 +14,7 @@ import {
 import { markAddedSub } from "@/lib/subtitles/added-subs";
 import { generatedOfferLanguageCode } from "@/lib/subtitles/language";
 import { mpvFailureSnapshot } from "./mpv-failure";
-import { isLinuxDesktop, isMacDesktop, isWindowsDesktop } from "@/lib/platform";
-import type { MonitorInfo } from "@/lib/monitors";
+import { isMacDesktop } from "@/lib/platform";
 import { makeSafeTauriUnlisten } from "@/lib/tauri-unlisten";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { autoBufferProfile, formatMpvBytes, isBlockedDiskCacheOptionLine } from "./buffer-profile";
@@ -23,7 +22,6 @@ import { getTotalPhysBytes } from "@/lib/native-memory";
 import type { SubtitleLoadMetadata } from "@/lib/subtitles/types";
 import type { SubCue } from "@/lib/subtitles/parser";
 import {
-  invalidateMpvSubtitleFpsContext,
   markMpvSubtitleFpsSessionRecreated,
   resetMpvSubtitleFpsForTransition,
 } from "./mpv-properties";
@@ -54,14 +52,6 @@ export type MpvProbe = {
 };
 
 let mpvProbePromise: Promise<MpvProbe> | null = null;
-
-type RetainedMpv = {
-  configKey: string;
-  isLive: boolean;
-  startupProfile: "standard" | "high-bitrate";
-};
-let retainedMpv: RetainedMpv | null = null;
-let retainedMpvRelease: Promise<void> | null = null;
 
 export function probeMpv(): Promise<MpvProbe> {
   if (mpvProbePromise) return mpvProbePromise;
@@ -147,29 +137,12 @@ export type MpvOptions = {
   hdrToSdr: boolean;
   embed?: boolean;
   anime4kShaders?: string[];
-  d3d11Flip?: boolean;
   macEdr?: boolean;
   renderer?: "gpu-next" | "gpu";
   forceYuv420p?: boolean;
   extraOptions?: string;
-  separateDisplay?: MonitorInfo | null;
-  separateCoverTaskbar?: boolean;
   getEmbedRect?: () => Promise<MpvRect | null> | MpvRect | null;
 };
-
-function mpvReuseConfigKey(options: MpvOptions | undefined, hdrToSdr: boolean): string {
-  return JSON.stringify({
-    anime4k: options?.anime4k === true,
-    hdrToSdr,
-    embed: options?.embed === true,
-    anime4kShaders: options?.anime4kShaders ?? [],
-    d3d11Flip: options?.d3d11Flip === true,
-    macEdr: options?.macEdr === true,
-    renderer: options?.renderer ?? "gpu-next",
-    forceYuv420p: options?.forceYuv420p === true,
-    extraOptions: options?.extraOptions ?? "",
-  });
-}
 
 const AUDIO_PROFILE_AF: Record<string, string> = {
   bass: "lavfi=[bass=g=7:f=110:w=0.6]",
@@ -321,12 +294,6 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
   let observedMediaPath: string | null = null;
   let mediaRevision = 0;
   let selectInitialTracks: PlayerSource["selectInitialTracks"];
-  // A session adopted across player teardown never replays its initial audio
-  // device enumeration, so its first list event is a change, not a baseline.
-  let adoptedRetainedSession = false;
-  // Timestamp of the last user-issued seek, so an in-flight output reload does
-  // not re-seek (and rewind) after the viewer's own seek.
-  let lastUserSeekAt = 0;
   let suppressEndFileUntil = 0;
   let svpFilterFailed = false;
   let secondarySid: string | null = null;
@@ -523,7 +490,7 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
   };
 
   const ensureGeometryTracking = async (opts: MpvOptions) => {
-    if (!opts.embed || !opts.getEmbedRect || geomKickHandler != null || isLinuxDesktop()) return;
+    if (!opts.embed || !opts.getEmbedRect || geomKickHandler != null) return;
 
     let lastRect: MpvRect | null = null;
     let lastCollapsed: boolean | null = null;
@@ -643,8 +610,6 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
       /* noop */
     }
 
-    // A retained Windows mpv child was hidden when the previous player view
-    // unmounted. Reapplying geometry also makes that native surface visible.
     await tick();
   };
 
@@ -662,196 +627,6 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
     const next: PlayerSnapshot = { ...snap };
     listeners.forEach((l) => l(next));
   };
-
-  // mpv's WASAPI output re-roots to the OS default audio device via its own
-  // hotplug notification. For device-topology changes (e.g. HDMI <-> Bluetooth,
-  // which differ in sample rate and format) that internal reload is unreliable
-  // and can leave audio routed to a now-unavailable endpoint, producing silence
-  // until the stream is restarted. When `audio-device-list` changes (mpv fires
-  // a property-change on every hotplug / default-device switch) we re-assert the
-  // device and force an `ao-reload`, which re-initializes the audio output onto
-  // the current default device — the same re-init a stream restart performs.
-  // Defer device-change recovery until mpv confirms resume. Focus/visibility
-  // alone must not force an immediate reset while paused: the device may still
-  // be healthy, so that recovery waits for the next resume instead.
-  let audioDeviceReloadTimer: number | null = null;
-  // mpv fires `audio-device-list` on every WASAPI notification, including state
-  // churn on devices we are not using (e.g. SteelSeries Sonar virtual endpoints
-  // reacting to app activation). Only a change in the endpoint set itself means
-  // the output may need re-binding, and only once the change settles: an
-  // endpoint that drops and reappears within the debounce window has not changed
-  // the usable outputs, while a lasting change (unplug, connect, topology
-  // switch) still reloads so playback never keeps a dead output.
-  let lastAudioDeviceListSig: string | null = null;
-  let observedAudioDeviceListSig: string | null = null;
-  const audioDeviceListSig = (data: unknown): string | null => {
-    if (!Array.isArray(data)) return null;
-    const names = data
-      .map((d) => String((d as Record<string, unknown>)?.name ?? ""))
-      .filter(Boolean)
-      .sort();
-    return names.join("\n");
-  };
-  // A real endpoint change survives a pause and is applied from play() before
-  // audio starts. A speculative wake reset is only useful while audio is
-  // already running, so a pause cancels it. Applying either one from play()
-  // keeps the output re-init off the first audio callback, which is where it
-  // used to underrun and desynchronise.
-  let pendingAudioDeviceChange = false;
-  let pendingAudioDeviceReload = false;
-  let forceAudioDeviceReload = false;
-  let audioDeviceReloadGeneration = 0;
-  const clearAudioDeviceReload = () => {
-    if (audioDeviceReloadTimer != null) window.clearTimeout(audioDeviceReloadTimer);
-    audioDeviceReloadTimer = null;
-    pendingAudioDeviceChange = false;
-    pendingAudioDeviceReload = false;
-    forceAudioDeviceReload = false;
-    audioDeviceReloadGeneration += 1;
-  };
-
-  const performAudioDeviceReload = async (allowPaused: boolean): Promise<boolean> => {
-    // The reload outlives its media: playback can move to another episode (or
-    // fail) while an await is in flight, so the continuation bails unless the
-    // same load is still current.
-    const reloadLoadId = mediaLoadId;
-    const reloadRevision = mediaRevision;
-    const reloadBeganAt = Date.now();
-    const generation = audioDeviceReloadGeneration;
-    const stillCurrent = () =>
-      mpvStarted &&
-      generation === audioDeviceReloadGeneration &&
-      reloadLoadId === mediaLoadId &&
-      reloadRevision === mediaRevision;
-    const canReload = () =>
-      stillCurrent() &&
-      (allowPaused
-        ? snap.status === "playing" || snap.status === "paused"
-        : observedPaused !== true && snap.status === "playing");
-    if (!canReload()) return false;
-
-    // Remember the selected audio track so we can restore it after the
-    // output reload deselects it (mpv drops the track on ao init failure).
-    const prevAid = snap.audioTracks.find((t) => t.selected)?.id ?? null;
-    await applyAudioDevice(appliedAudioDevice ?? "auto", () => stillCurrent() && canReload()).catch(
-      () => {},
-    );
-    if (!stillCurrent() || !canReload()) return false;
-    await invoke("mpv_command", { cmd: ["ao-reload"] }).catch(() => {});
-    if (!stillCurrent() || !canReload()) return false;
-    if (prevAid) {
-      await invoke("mpv_set_property", { name: "aid", value: prevAid }).catch(() => {});
-    }
-    // dynaudnorm keeps ~15s of audio buffered in its analysis window, and
-    // an output reload re-anchors playback to the head of that buffer —
-    // that far ahead of video — so mpv holds audio ("delaying audio start")
-    // while video plays on silently. A same-position exact seek restarts
-    // A/V in sync immediately. Skip it when the viewer seeks during the
-    // reload, or when the reload runs before resume and there is no audio
-    // buffer to re-anchor yet.
-    if (
-      !allowPaused &&
-      stillCurrent() &&
-      snap.audioNormalize &&
-      !currentIsLive &&
-      lastUserSeekAt <= reloadBeganAt &&
-      (snap.status === "playing" || snap.status === "paused")
-    ) {
-      const pos = await invoke<number | null>("mpv_get_property", {
-        name: "time-pos",
-      }).catch(() => null);
-      if (typeof pos === "number" && Number.isFinite(pos) && lastUserSeekAt <= reloadBeganAt) {
-        invoke("mpv_command", { cmd: ["seek", pos, "absolute+exact"] }).catch(() => {});
-      }
-    }
-    return true;
-  };
-
-  const scheduleAudioDeviceReload = (forced = false, deviceChanged = true) => {
-    if (!isWindowsDesktop()) return;
-    if (!mpvStarted) return;
-    if (snap.status !== "playing" && snap.status !== "paused") return;
-    if (forced) forceAudioDeviceReload = true;
-    if (deviceChanged) pendingAudioDeviceChange = true;
-    pendingAudioDeviceReload = pendingAudioDeviceChange || forceAudioDeviceReload;
-    if (!pendingAudioDeviceReload) return;
-    if (observedPaused === true || snap.status === "paused") {
-      // A speculative wake reset must not survive a pause; a real endpoint
-      // change does, and play() applies it before audio starts.
-      if (!pendingAudioDeviceChange) {
-        forceAudioDeviceReload = false;
-        pendingAudioDeviceReload = false;
-      }
-      return;
-    }
-    if (audioDeviceReloadTimer != null) window.clearTimeout(audioDeviceReloadTimer);
-    const generation = audioDeviceReloadGeneration;
-    const isCurrentMedia = () => mpvStarted && generation === audioDeviceReloadGeneration;
-    const canSchedule = () =>
-      isCurrentMedia() && observedPaused !== true && snap.status === "playing";
-    audioDeviceReloadTimer = window.setTimeout(() => {
-      audioDeviceReloadTimer = null;
-      if (!canSchedule()) {
-        // Paused before the timer fired: keep a real endpoint change for the
-        // next play, but drop a speculative wake reset.
-        forceAudioDeviceReload = false;
-        pendingAudioDeviceReload = pendingAudioDeviceChange;
-        return;
-      }
-      const mustReload = forceAudioDeviceReload;
-      const deviceRequest = pendingAudioDeviceChange;
-      forceAudioDeviceReload = false;
-      if (!mustReload && !deviceRequest) {
-        pendingAudioDeviceReload = false;
-        return;
-      }
-      // A list change that has settled back to the signature we last acted on
-      // is churn, not a device change, and must not force the output reload.
-      if (!mustReload && observedAudioDeviceListSig === lastAudioDeviceListSig) {
-        pendingAudioDeviceChange = false;
-        pendingAudioDeviceReload = false;
-        return;
-      }
-      lastAudioDeviceListSig = observedAudioDeviceListSig;
-      pendingAudioDeviceChange = false;
-      pendingAudioDeviceReload = false;
-      void performAudioDeviceReload(false)
-        .then((reloaded) => {
-          if (!reloaded && isCurrentMedia() && deviceRequest) {
-            pendingAudioDeviceChange = true;
-            pendingAudioDeviceReload = true;
-          }
-        })
-        .catch(() => {});
-    }, 300);
-  };
-
-  // Windows may silently release the audio endpoint after sleep. Avoid a
-  // speculative output reset while paused; real device changes still recover
-  // through audio-device-list and are applied by play() before audio starts.
-  const onVisibilityRestore = () => {
-    if (document.visibilityState !== "visible") return;
-    if (snap.status !== "playing") return;
-    scheduleAudioDeviceReload(true, false);
-  };
-  if (typeof document !== "undefined") {
-    document.addEventListener("visibilitychange", onVisibilityRestore);
-  }
-
-  const FOCUS_RELOAD_MIN_ABSENT_MS = 60_000;
-  let lastWindowBlur = Date.now();
-  const onWindowBlur = () => {
-    lastWindowBlur = Date.now();
-  };
-  const onWindowFocusRestore = () => {
-    if (snap.status !== "playing") return;
-    if (Date.now() - lastWindowBlur < FOCUS_RELOAD_MIN_ABSENT_MS) return;
-    scheduleAudioDeviceReload(true, false);
-  };
-  if (typeof window !== "undefined") {
-    window.addEventListener("blur", onWindowBlur);
-    window.addEventListener("focus", onWindowFocusRestore);
-  }
 
   const parseTracks = (list: Array<Record<string, unknown>>) => {
     const audio: TrackInfo[] = [];
@@ -989,7 +764,6 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
       return;
     }
     if (raw.event === "player-failure") {
-      clearAudioDeviceReload();
       const reason = String((raw as { reason?: unknown }).reason ?? "");
       snap = mpvFailureSnapshot(snap, reason);
       mediaRevision += 1;
@@ -1015,33 +789,11 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
         // here, or the output reload lands on top of the resumed audio.
       }
       if (name === "eof-reached" && data === true) {
-        clearAudioDeviceReload();
         snap.status = "ended";
         traceFrameDrops("eof");
       }
       if (name === "volume" && typeof data === "number") snap.volume = data / 100;
       if (name === "mute" && typeof data === "boolean") snap.muted = data;
-      if (name === "audio-device-list") {
-        const sig = audioDeviceListSig(data);
-        if (sig == null) {
-          // No usable list payload; keep the legacy always-reload behavior.
-          scheduleAudioDeviceReload(true);
-        } else if (sig !== observedAudioDeviceListSig) {
-          observedAudioDeviceListSig = sig;
-          if (lastAudioDeviceListSig == null) {
-            // First enumeration after we started mpv is the baseline. A session
-            // adopted across player teardown never replays that enumeration, so
-            // its first event is a real change and must reload instead.
-            if (adoptedRetainedSession) {
-              scheduleAudioDeviceReload();
-            } else {
-              lastAudioDeviceListSig = sig;
-            }
-          } else if (sig !== lastAudioDeviceListSig) {
-            scheduleAudioDeviceReload();
-          }
-        }
-      }
       if (name === "track-list" && Array.isArray(data)) {
         const list = data as Array<Record<string, unknown>>;
         pendingTracks["track-list"] = list;
@@ -1093,7 +845,6 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
       const reason = (raw as { reason?: string }).reason?.toLowerCase();
       if (reason === "stop" || reason === "quit" || reason === "redirect") return;
       if (Date.now() < suppressEndFileUntil) return;
-      clearAudioDeviceReload();
       if (reason && reason !== "eof") {
         snap.status = "error";
         snap.errorCode = "decode";
@@ -1118,7 +869,6 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
       }
       snap.status = observedPaused === true ? "paused" : "playing";
       snap.buffering = false; // Playback recovered, including when the user remains paused.
-      if (snap.status === "playing" && pendingAudioDeviceReload) scheduleAudioDeviceReload();
       if (!snap.firstFrameReady) seedFirstFrameAt = Date.now();
       snap.firstFrameReady = true;
       if (currentIsLive === false && currentStartupProfile && steadyBufferLoadId !== mediaLoadId) {
@@ -1223,7 +973,6 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
       host = null;
     },
     async load(src: PlayerSource) {
-      clearAudioDeviceReload();
       cancelSeedSubtitles();
       const activeLoadId = ++mediaLoadId;
       if (activeTraceId && activeTraceId !== src.traceId) {
@@ -1231,24 +980,9 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
       }
       activeTraceId = src.traceId ?? null;
       markPlaybackTrace(activeTraceId, "bridge-load");
-      if (retainedMpvRelease) await retainedMpvRelease;
       const nextIsLive = src.isLive === true;
-      const nextStartupProfile =
-        src.startupProfile ?? currentStartupProfile ?? retainedMpv?.startupProfile ?? "standard";
-      const reuseConfigKey = mpvReuseConfigKey(mpvOptions, hdrToSdr);
-      const canRetain = isWindowsDesktop() && mpvOptions?.embed === true;
-      if (
-        !mpvStarted &&
-        canRetain &&
-        retainedMpv?.configKey === reuseConfigKey &&
-        retainedMpv.isLive === nextIsLive
-      ) {
-        mpvStarted = true;
-        adoptedRetainedSession = true;
-        currentIsLive = nextIsLive;
-        currentStartupProfile = nextStartupProfile;
-        retainedMpv = null;
-      } else if (mpvStarted && currentIsLive != null && currentIsLive !== nextIsLive) {
+      const nextStartupProfile = src.startupProfile ?? currentStartupProfile ?? "standard";
+      if (mpvStarted && currentIsLive != null && currentIsLive !== nextIsLive) {
         mpvStarted = false;
       }
       expectedMediaPath = src.url;
@@ -1339,7 +1073,6 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
             mpvStarted = false;
           }
         }
-        retainedMpv = null;
         await invoke("mpv_start", {
           args: {
             url: src.url,
@@ -1349,7 +1082,6 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
             hdrToSdr,
             embed: opts.embed === true,
             anime4kShaders: opts.anime4kShaders ?? [],
-            d3d11Flip: opts.d3d11Flip === true,
             macEdr: opts.macEdr === true,
             isLive: src.isLive === true,
             startupProfile: nextStartupProfile,
@@ -1357,14 +1089,11 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
             renderer: opts.renderer ?? "gpu-next",
             forceYuv420p: opts.forceYuv420p === true,
             extraOptions: opts.extraOptions || undefined,
-            separateDisplay: opts.embed === true ? null : (opts.separateDisplay ?? null),
-            separateCoverTaskbar: opts.separateCoverTaskbar ?? true,
           },
         });
         preparedSubtitleCleanups.clearBefore(activeLoadId);
         markPlaybackTrace(activeTraceId, "loadfile-accepted");
         mpvStarted = true;
-        adoptedRetainedSession = false;
         currentIsLive = nextIsLive;
         currentStartupProfile = nextStartupProfile;
         queueSeedSubtitles(src.subtitles, activeLoadId);
@@ -1385,27 +1114,6 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
     },
     async play(options?: { preserveMuted?: boolean; reason?: string }) {
       tracePlayback(`play source=${options?.reason ?? "unspecified"}`);
-      // mpv has not started the audio callback yet, so reinitialising a device
-      // that changed while paused cannot underrun the stream. Do it before
-      // unpausing; doing it after resume is what produced the A/V desync.
-      // Only do this while mpv is still paused. If it is already playing, the
-      // scheduled reload owns the change and running it here would interrupt
-      // the audio that is currently flowing.
-      if (pendingAudioDeviceReload && mpvStarted && snap.status === "paused") {
-        const deviceRequest = pendingAudioDeviceChange;
-        pendingAudioDeviceChange = false;
-        pendingAudioDeviceReload = false;
-        forceAudioDeviceReload = false;
-        if (audioDeviceReloadTimer != null) {
-          window.clearTimeout(audioDeviceReloadTimer);
-          audioDeviceReloadTimer = null;
-        }
-        const reloaded = await performAudioDeviceReload(true).catch(() => false);
-        if (!reloaded && deviceRequest) {
-          pendingAudioDeviceChange = true;
-          pendingAudioDeviceReload = true;
-        }
-      }
       await invoke("mpv_set_property", { name: "pause", value: false }).catch(() => {});
     },
     pause(reason = "unspecified") {
@@ -1414,7 +1122,6 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
       invoke("mpv_set_property", { name: "pause", value: true }).catch(() => {});
     },
     seek(sec, precision: PlayerSeekPrecision = "exact") {
-      lastUserSeekAt = Date.now();
       snap.subText = "";
       snap.subStartSec = 0;
       snap.secondarySubText = "";
@@ -1559,7 +1266,7 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
       invoke("mpv_set_property", { name, value }).catch(() => {});
     },
     setAnime4kShaders(shaders) {
-      const sep = isWindowsDesktop() ? ";" : ":";
+      const sep = ":";
       const value = shaders
         .filter(Boolean)
         .map((s) => s.replace(/\\/g, "/"))
@@ -1626,7 +1333,7 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
             ["target-prim", "auto"],
             ["target-contrast", "auto"],
           ];
-      if (isWindowsDesktop() || isMacDesktop()) {
+      if (isMacDesktop()) {
         properties.push(["target-colorspace-hint", "yes"]);
       }
       for (const [name, value] of properties) {
@@ -1686,7 +1393,6 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
     destroy() {
       cancelSeedSubtitles();
       mediaLoadId += 1;
-      clearAudioDeviceReload();
       stopGeometryTracking?.();
       stopGeometryTracking = null;
       mediaRevision += 1;
@@ -1695,39 +1401,8 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
       clearPreparedSubtitles();
       finishPlaybackTrace(activeTraceId, "aborted");
       activeTraceId = null;
-      const keepNativeSession =
-        mpvStarted && currentIsLive != null && isWindowsDesktop() && mpvOptions?.embed === true;
-      if (keepNativeSession) {
-        invalidateMpvSubtitleFpsContext();
-        const retained: RetainedMpv = {
-          configKey: mpvReuseConfigKey(mpvOptions, hdrToSdr),
-          isLive: currentIsLive!,
-          startupProfile: currentStartupProfile ?? "standard",
-        };
-        const release = invoke<boolean>("mpv_release_media")
-          .then(async (kept) => {
-            if (kept) {
-              retainedMpv = retained;
-              return;
-            }
-            retainedMpv = null;
-            markMpvSubtitleFpsSessionRecreated();
-            await invoke("mpv_stop").catch(() => {});
-          })
-          .catch(async () => {
-            retainedMpv = null;
-            markMpvSubtitleFpsSessionRecreated();
-            await invoke("mpv_stop").catch(() => {});
-          });
-        retainedMpvRelease = release;
-        void release.finally(() => {
-          if (retainedMpvRelease === release) retainedMpvRelease = null;
-        });
-      } else {
-        retainedMpv = null;
-        markMpvSubtitleFpsSessionRecreated();
-        invoke("mpv_stop").catch(() => {});
-      }
+      markMpvSubtitleFpsSessionRecreated();
+      invoke("mpv_stop").catch(() => {});
       if (geomKickHandler) {
         window.removeEventListener("resize", geomKickHandler);
         window.removeEventListener("harbor:mpv-refresh-geom", geomKickHandler);
@@ -1753,9 +1428,6 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
         }
       }
       geomTauriUnlisten = [];
-      document.removeEventListener("visibilitychange", onVisibilityRestore);
-      window.removeEventListener("blur", onWindowBlur);
-      window.removeEventListener("focus", onWindowFocusRestore);
       mpvStarted = false;
       currentIsLive = null;
       currentStartupProfile = null;

@@ -7,7 +7,7 @@ import {
   sendNotification as tauriSendNotification,
 } from "@tauri-apps/plugin-notification";
 import { emitDeepLinkOpen, parseHarborOpen } from "@/lib/deep-link";
-import { isLinuxDesktop, isMacDesktop, isWeb, isWindowsDesktop } from "@/lib/platform";
+import { isMacDesktop, isWeb } from "@/lib/platform";
 import { ensureNotifyPermission } from "@/lib/reminders";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
 import { focusWindow } from "@/lib/window";
@@ -473,7 +473,7 @@ async function fetchPosterBytes(url: string): Promise<number[] | undefined> {
 }
 
 function isDesktopTauri(): boolean {
-  return isWindowsDesktop() || isMacDesktop() || isLinuxDesktop();
+  return isMacDesktop();
 }
 
 export async function ensureDesktopNotifyPermission(): Promise<boolean> {
