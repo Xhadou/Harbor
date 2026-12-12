@@ -8,7 +8,6 @@ export interface Env {
   SIMKL_CLIENT_ID: string;
   /** Lets the weekly refresh upload IMDb ratings; only the scheduled job knows it. */
   ADMIN_KEY: string;
-  /** Optional: where bug reports are also posted as GitHub issues is left to the owner. */
   /** Local tests only (`--var COUNT_QUERIES:1`): answers carry how many D1 queries they cost. */
   COUNT_QUERIES?: string;
 }
@@ -20,18 +19,53 @@ export const CORS = {
   "Access-Control-Max-Age": "86400",
 };
 
-/** The same Env whose database counts the statements prepared through it, for the tests' query budget. */
+/**
+ * The same Env whose database counts the D1 queries it runs, for the tests' query budget. A query
+ * is one execution (run, first, all, raw, exec) or one statement of a batch, which is how D1 counts
+ * toward the per-request limit; preparing a statement that is never run costs nothing.
+ */
 export function countQueries(env: Env): { env: Env; count: () => number } {
   let n = 0;
+  // batch() needs the real statements back, not the counting wrappers.
+  const real = new WeakMap<object, object>();
+  const wrap = (statement: D1PreparedStatement): D1PreparedStatement => {
+    const counted = new Proxy(statement, {
+      get(target, key) {
+        const value = Reflect.get(target, key, target);
+        if (typeof value !== "function") return value;
+        if (key === "bind")
+          return (...args: unknown[]) => wrap(value.apply(target, args) as D1PreparedStatement);
+        if (key === "run" || key === "first" || key === "all" || key === "raw")
+          return (...args: unknown[]) => {
+            n += 1;
+            return value.apply(target, args);
+          };
+        return value.bind(target);
+      },
+    });
+    real.set(counted, statement);
+    return counted;
+  };
   const db = new Proxy(env.DB, {
     get(target, key) {
       const value = Reflect.get(target, key, target);
-      if (key !== "prepare" && key !== "exec")
-        return typeof value === "function" ? value.bind(target) : value;
-      return (...args: unknown[]) => {
-        n += 1;
-        return (value as (...a: unknown[]) => unknown).apply(target, args);
-      };
+      if (typeof value !== "function") return value;
+      if (key === "prepare")
+        return (...args: unknown[]) => wrap(value.apply(target, args) as D1PreparedStatement);
+      if (key === "batch")
+        return (statements: D1PreparedStatement[]) => {
+          n += statements.length;
+          return value.call(
+            target,
+            statements.map((s) => real.get(s) ?? s),
+          );
+        };
+      if (key === "exec")
+        return (...args: unknown[]) => {
+          n += 1;
+          return value.apply(target, args);
+        };
+      return value.bind(target);
     },
   });
   return { env: { ...env, DB: db }, count: () => n };

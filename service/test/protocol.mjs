@@ -1,5 +1,17 @@
+// Protocol tests for the Harbor service. Local only: never point BASE at the production URL.
+//
 // Run against `npx wrangler dev --port 8788 --var TOKEN_KEY:local-test-key` after
 // `npx wrangler d1 execute harbor-service --local --file schema.sql` (see README.md).
+// Use a fresh local database each time: sign-ups are limited to 10 an hour per address.
+//
+// Optional switches (the checks behind them print SKIP, or are not run, when a switch is off):
+//   BASE_NO_KEY=http://127.0.0.1:8789   a second local server on the same database started
+//       WITHOUT `--var TOKEN_KEY`: checks sign-up, refresh, logout, /me and sync answer 500
+//       `server_misconfigured` there and leave no account or session behind.
+//   LOCAL_DB_DIR=<the --persist-to directory>   seeds 40 friends and 40 requests directly, and
+//       lets the hidden-account checks work without ADMIN_KEY.
+//   ADMIN_KEY=<the server's --var ADMIN_KEY:...>   runs the moderation and ranking checks.
+//   Start the server with `--var COUNT_QUERIES:1` (the exact value 1) to also check query budgets.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -52,26 +64,55 @@ const sql = (text) => {
   }
 };
 const name = `tester${Date.now() % 1e6}`;
-// Optional: BASE_NO_KEY is a second local server on the same database started without
-// TOKEN_KEY. Signing up there must fail cleanly and leave no account behind.
 if (process.env.BASE_NO_KEY) {
+  const noKey = process.env.BASE_NO_KEY;
+  const at = async (path, body, token) => {
+    const r = await fetch(`${noKey}/themes/api${path}`, {
+      method: body ? "POST" : "GET",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: body && JSON.stringify(body),
+    });
+    return [r.status, await r.json().catch(() => null)];
+  };
   const early = `nokey${Date.now() % 1e6}`;
-  const r = await fetch(`${process.env.BASE_NO_KEY}/themes/api/identity/api/register`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username: early, password: "longenough1" }),
-  });
-  const body = await r.json().catch(() => null);
-  ok(
-    "sign-up without a signing key says so",
-    r.status === 500 && body?.error === "server_misconfigured",
-    [r.status, body],
-  );
+  let [ns, nd] = await at("/identity/api/register", { username: early, password: "longenough1" });
+  ok("sign-up without a signing key says so", ns === 500 && nd?.error === "server_misconfigured", [
+    ns,
+    nd,
+  ]);
   const [rs, rd] = await call("/themes/api/identity/api/register", {
     username: early,
     password: "longenough1",
   });
   ok("and leaves no half-made account behind", rs === 201, rd);
+  // The same database, so this account and its session are real; only the server lacks the key.
+  [ns, nd] = await at("/identity/api/login", { username: early, password: "longenough1" });
+  ok("sign-in without a signing key says so", ns === 500 && nd?.error === "server_misconfigured", [
+    ns,
+    nd,
+  ]);
+  [ns, nd] = await at("/identity/api/token/refresh", { refresh: rd.refresh });
+  ok("renewal without a signing key says so", ns === 500 && nd?.error === "server_misconfigured", [
+    ns,
+    nd,
+  ]);
+  const [ks, kd] = await call("/themes/api/identity/api/token/refresh", { refresh: rd.refresh });
+  ok("and the session it asked about is untouched", ks === 200 && kd.token, [ks, kd]);
+  [ns, nd] = await at("/identity/api/me", null, rd.token);
+  ok(
+    "a lookup is not mistaken for signed out",
+    ns === 500 && nd?.error === "server_misconfigured",
+    [ns, nd],
+  );
+  [ns, nd] = await at("/auth/logout", {}, rd.token);
+  ok("logout does not say ok", ns === 500 && nd?.error === "server_misconfigured", [ns, nd]);
+  [ns, nd] = await at("/sync/v1/state", null, rd.token);
+  ok("sync does not say signed out", ns === 500 && nd?.error === "server_misconfigured", [ns, nd]);
+  [ns, nd] = await call("/themes/api/identity/api/me", null, rd.token);
+  ok("logout without a key ended nothing", ns === 200, [ns, nd]);
 }
 {
   const r = await fetch(`${B}/themes/api/social/me/profile`, {
@@ -165,6 +206,30 @@ ok("unknown refresh", s === 401 && d.error === "refresh_invalid", d);
   );
   const after = await renew(o2[1].refresh);
   ok("and the session it belonged to is ended", after[0] === 401, after);
+  // Renewals of one credential that overlap: the stored credential changes under all but the
+  // first writer, which answers 409 refresh_conflict (a later reader may instead use the
+  // credential just replaced, which still works for its grace window). Overlap is a race, so it
+  // is tried on a few fresh sessions until a conflict shows up.
+  let raced = null;
+  for (let round = 0; round < 6 && !raced; round += 1) {
+    const racer = await signIn();
+    const answers = await Promise.all(Array.from({ length: 10 }, () => renew(racer.refresh)));
+    if (answers.some(([status]) => status === 409)) raced = { racer, answers };
+  }
+  const conflicts = raced?.answers.filter(([status]) => status === 409) ?? [];
+  ok(
+    "overlapping renewals: one wins, the others get refresh_conflict",
+    !!raced &&
+      raced.answers.some(([status]) => status === 200) &&
+      conflicts.every(([, body]) => body?.error === "refresh_conflict") &&
+      raced.answers.every(([status]) => status === 200 || status === 409),
+    raced?.answers.map(([status, body]) => [status, body?.error]) ?? "no overlap in 6 rounds",
+  );
+  if (raced) {
+    // The conflict is not a stale credential: it must not end the session.
+    const survivor = await renew(raced.racer.refresh);
+    ok("a conflict leaves the session usable", survivor[0] === 200 && survivor[1].token, survivor);
+  }
 }
 [s, d] = await call("/sync/v1/state", null, rotated.token);
 ok("empty state", s === 200 && d.docs.length === 0, d);
@@ -624,6 +689,125 @@ ok(
 );
 [s, d] = await call(`${A}/profile/avatar/remove`, {}, recovered.token);
 ok("avatar removed", s === 200 && !d.avatarUrl, d);
+// ---- who sees what: private profiles in search, hidden accounts, the friends list choice
+// `recovered` (private, friends with `buddy`) owns the profile; `outsider` knows no one.
+{
+  const handle = name.toLowerCase();
+  const found = (res, h) => res.users?.some((u) => u.handle === h);
+  [s, d] = await call(`${A}/users/search?q=${handle}`, null, outsider.token);
+  ok("search hides a private profile from a stranger", s === 200 && !found(d, handle), d);
+  [s, d] = await call(`${A}/users/search?q=${handle}`, null, recovered.token);
+  ok("but the owner still finds their own", s === 200 && found(d, handle), d);
+  [s, d] = await call(`${A}/users/search?q=${friendName.toLowerCase()}`, null, outsider.token);
+  ok("a profile that is not private is found", s === 200 && found(d, friendName.toLowerCase()), d);
+  [s, d] = await call(`${A}/users/search?q=${handle}`);
+  ok("search needs sign-in", s === 401, d);
+
+  // The friends list choice. Private is off meanwhile so that only the choice decides.
+  await call(`${A}/me/profile`, { private: false }, recovered.token, "PATCH");
+  const listOf = async (viewer) => (await call(`${A}/u/${handle}/friends`, null, viewer))[1];
+  const sees = (list) =>
+    Array.isArray(list) && list.some((f) => f.handle === friendName.toLowerCase());
+  [s, d] = await call(
+    `${A}/me/profile`,
+    { friendsVisibility: "only_me" },
+    recovered.token,
+    "PATCH",
+  );
+  ok("friends list can be set to only me", s === 200 && d.friendsVisibility === "only_me", d);
+  ok("only_me: the owner sees the list", sees(await listOf(recovered.token)), null);
+  ok("only_me: a friend sees nothing", (await listOf(buddy.token)).length === 0, null);
+  ok("only_me: a stranger sees nothing", (await listOf(outsider.token)).length === 0, null);
+  ok("only_me: nor does someone not signed in", (await listOf()).length === 0, null);
+  [s, d] = await call(`${A}/u/${handle}`, null, buddy.token);
+  ok("only_me: the page says the list is not public to a friend", d.friendsPublic === false, d);
+  [s, d] = await call(`${A}/u/${handle}`, null, recovered.token);
+  ok("only_me: but is for the owner", d.friendsPublic === true, d);
+  [s, d] = await call(`${A}/friends`, null, recovered.token);
+  ok("only_me: the owner's own friends route is unaffected", d.friends.length === 1, d);
+  await call(`${A}/me/profile`, { friendsVisibility: "friends" }, recovered.token, "PATCH");
+  ok("friends: a friend sees the list", sees(await listOf(buddy.token)), null);
+  ok("friends: a stranger does not", (await listOf(outsider.token)).length === 0, null);
+  await call(
+    `${A}/me/profile`,
+    { friendsVisibility: "everyone", private: true },
+    recovered.token,
+    "PATCH",
+  );
+  ok("everyone: a friend sees the list again", sees(await listOf(buddy.token)), null);
+  ok(
+    "a private profile still hides it from a stranger",
+    (await listOf(outsider.token)).length === 0,
+    null,
+  );
+
+  // A hidden account (a moderator's decision, see admin.ts): `outsider` is hidden for a while.
+  const admin = process.env.ADMIN_KEY;
+  if (!admin && !DB_DIR) {
+    console.log("SKIP hidden accounts (set ADMIN_KEY or LOCAL_DB_DIR)");
+  } else {
+    const hide = async (on) => {
+      if (admin)
+        await call(
+          "/themes/api/admin/profile",
+          { handle: stranger, action: on ? "hide" : "unhide" },
+          admin,
+        );
+      else
+        sql(
+          on
+            ? `INSERT INTO moderation (account, hidden, at) VALUES ('${outsider.user.id}', 1, 0) ON CONFLICT(account) DO UPDATE SET hidden = 1;`
+            : `DELETE FROM moderation WHERE account = '${outsider.user.id}';`,
+        );
+    };
+    // Friends with `buddy` first, so there is a list to leave them out of.
+    [s, d] = await call(`${A}/friends/request`, { handle: stranger }, buddy.token);
+    [s, d] = await call(`${A}/friends/${d.edge.id}/accept`, {}, outsider.token);
+    ok("a not yet hidden account befriends", s === 200 && d.edge.status === "friends", d);
+    const buddyList = async (viewer) =>
+      (await call(`${A}/u/${friendName}/friends`, null, viewer))[1];
+    ok(
+      "and is listed among the friends",
+      (await buddyList(recovered.token)).some((f) => f.handle === stranger.toLowerCase()),
+      null,
+    );
+    await hide(true);
+    [s, d] = await call(`${A}/u/${stranger}`, null, recovered.token);
+    ok("a hidden account is not found by others", s === 404, d);
+    [s, d] = await call(`${A}/u/${stranger}`, null, outsider.token);
+    ok("but sees its own page", s === 200 && d.isOwner === true, d);
+    [s, d] = await call(`${A}/users/search?q=${stranger.toLowerCase()}`, null, buddy.token);
+    ok("search leaves it out", s === 200 && !found(d, stranger.toLowerCase()), d);
+    [s, d] = await call(`${A}/users/search?q=${friendName.toLowerCase()}`, null, outsider.token);
+    ok("it can still search for others", s === 200 && found(d, friendName.toLowerCase()), d);
+    ok(
+      "a friend's list leaves it out",
+      !(await buddyList(recovered.token)).some((f) => f.handle === stranger.toLowerCase()),
+      null,
+    );
+    [s, d] = await call(`${A}/friends`, null, buddy.token);
+    ok(
+      "so does the friend's own list",
+      !d.friends.some((f) => f.handle === stranger.toLowerCase()),
+      d,
+    );
+    [s, d] = await call(`${A}/friends/request`, { handle: stranger }, recovered.token);
+    ok("nobody can ask it to be a friend", s === 404, d);
+    await call(`${A}/friends/remove`, { handle: stranger }, buddy.token);
+    [s, d] = await call(`${A}/friends/request`, { handle: friendName }, outsider.token);
+    ok("it can still send a request", s === 200 && d.edge?.status === "pending", d);
+    [s, d] = await call(`${A}/friends/pending`, null, buddy.token);
+    ok(
+      "which the receiver does not see",
+      !d.pending.some((p) => p.from.handle === stranger.toLowerCase()),
+      d,
+    );
+    await call(`${A}/friends/remove`, { handle: friendName }, outsider.token);
+    await hide(false);
+    [s, d] = await call(`${A}/u/${stranger}`, null, recovered.token);
+    ok("unhidden, it is found again", s === 200, d);
+  }
+}
 // Every 429 says when to try again.
 {
   let last;
