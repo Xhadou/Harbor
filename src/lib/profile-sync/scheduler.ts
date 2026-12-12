@@ -20,6 +20,9 @@ const PUSH_FLOOR_MS = 5000;
 const PULL_INTERVAL_MS = 15 * 60000;
 const FOREGROUND_STALE_MS = 5 * 60000;
 const PULL_BACKOFF_MS = [8000, 30000, 120000, 600000];
+/** A push that could not reach the server: 30 s, doubling to a 10 minute ceiling. */
+const PUSH_RETRY_MS = 30000;
+const PUSH_RETRY_MAX_MS = 10 * 60000;
 
 let started = false;
 let busy = false;
@@ -27,6 +30,7 @@ let flushTimer = 0;
 let pullTimer = 0;
 let lastPushAt = 0;
 let pullFailures = 0;
+let pushFailures = 0;
 const cleanups: Array<() => void> = [];
 
 function refreshQueueStatus(): void {
@@ -50,8 +54,13 @@ async function flush(): Promise<void> {
   busy = true;
   try {
     const outcome = await runPush();
-    if (outcome.ok) lastPushAt = Date.now();
-    else if (outcome.reason === "network") scheduleFlush(30000);
+    if (outcome.ok) {
+      lastPushAt = Date.now();
+      pushFailures = 0;
+    } else if (outcome.reason === "network") {
+      scheduleFlush(Math.min(PUSH_RETRY_MS * 2 ** pushFailures, PUSH_RETRY_MAX_MS));
+      pushFailures = Math.min(pushFailures + 1, 8);
+    }
   } finally {
     busy = false;
     refreshQueueStatus();
