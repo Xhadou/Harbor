@@ -10,7 +10,7 @@ import { setBlocked } from "./moderation";
 import { social } from "./social";
 import { push, state } from "./sync";
 import { artwork, images, passthrough } from "./tvdb";
-import { CORS, type Env, HttpError, json } from "./util";
+import { CORS, type Env, HttpError, countQueries, json } from "./util";
 
 /**
  * Harbor's own service: accounts, the sync documents, and what the apps ask a server for.
@@ -19,48 +19,57 @@ import { CORS, type Env, HttpError, json } from "./util";
  */
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
-    const url = new URL(request.url);
-    const path = url.pathname.replace(/^\/themes\/api(?=\/)/, "").replace(/\/+$/, "") || "/";
-    const post = request.method === "POST";
-    try {
-      if (path === "/health") return json({ ok: true });
-      const file = request.method === "GET" ? content(path) : null;
-      if (file) return file;
-      if (request.method === "GET" && path.startsWith("/api/tvdb/v4/")) return await passthrough(request, env, path.slice("/api/tvdb/v4/".length));
-      if (request.method === "PUT" && path === "/admin/imdb") return await uploadImdb(request, env);
-      if (request.method === "PUT" && path === "/admin/rankings") return await uploadRankings(request, env);
-      if (request.method === "GET" && path.startsWith("/rank/")) return await rankFile(env, path);
-      if (request.method === "GET" && path === "/admin/reports") return await listReports(request, env);
-      if (post && path === "/admin/cleanup") return await runCleanup(request, env);
-      if (post && path === "/admin/profile") return await moderate(request, env);
-      if (request.method === "PUT" && path === "/admin/blocked") return await setBlocked(request, env);
-      if (request.method === "GET" && path.startsWith("/api/imdb/")) return await imdb(env, path);
-      if (request.method === "GET" && path === "/api/simkl/ratings") return await ratings(request, env);
-      if (request.method === "GET" && path === "/api/tvdb/images") return await images(request, env);
-      if (request.method === "GET" && path === "/api/tvdb/artwork") return await artwork(request, env);
-      if (post && path === "/v1/reports") return await bugReport(request, env);
-      if (post && path === "/v1/feedback") return await feedback(request, env);
-      if (post && (path === "/identity/api/register" || path === "/auth/register")) return await register(request, env);
-      if (post && (path === "/identity/api/login" || path === "/auth/login")) return await login(request, env);
-      if (post && (path === "/identity/api/recover" || path === "/auth/recover")) return await recover(request, env);
-      if (post && path === "/identity/api/token/refresh") return await refresh(request, env);
-      if (post && path === "/auth/logout") return await logout(request, env);
-      if (post && path === "/auth/change-password") return await changePassword(request, env);
-      if (request.method === "GET" && path === "/identity/api/me") return await me(request, env);
-      if (request.method === "GET" && path === "/sync/v1/state") return await state(env, await accountOf(request, env));
-      if (post && path === "/sync/v1/push") return await push(request, env, await accountOf(request, env));
-      const found = await social(request, env, path);
-      if (found) return found;
-      return json({ error: "not_found" }, 404);
-    } catch (e) {
-      if (e instanceof HttpError) return e.toResponse();
-      console.error("harbor-service", e);
-      return json({ error: "server_error" }, 500);
-    }
+    if (!env.COUNT_QUERIES) return handle(request, env);
+    const counted = countQueries(env);
+    const res = await handle(request, counted.env);
+    const out = new Response(res.body, res);
+    out.headers.set("X-Harbor-Queries", String(counted.count()));
+    return out;
   },
   /** Runs daily (see wrangler.toml): old profile reports and spent rate-limit counters go. */
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(cleanup(env).then((r) => console.log("harbor-service cleanup", JSON.stringify(r))));
   },
 } satisfies ExportedHandler<Env>;
+
+async function handle(request: Request, env: Env): Promise<Response> {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/^\/themes\/api(?=\/)/, "").replace(/\/+$/, "") || "/";
+  const post = request.method === "POST";
+  try {
+    if (path === "/health") return json({ ok: true });
+    const file = request.method === "GET" ? content(path) : null;
+    if (file) return file;
+    if (request.method === "GET" && path.startsWith("/api/tvdb/v4/")) return await passthrough(request, env, path.slice("/api/tvdb/v4/".length));
+    if (request.method === "PUT" && path === "/admin/imdb") return await uploadImdb(request, env);
+    if (request.method === "PUT" && path === "/admin/rankings") return await uploadRankings(request, env);
+    if (request.method === "GET" && path.startsWith("/rank/")) return await rankFile(env, path);
+    if (request.method === "GET" && path === "/admin/reports") return await listReports(request, env);
+    if (post && path === "/admin/cleanup") return await runCleanup(request, env);
+    if (post && path === "/admin/profile") return await moderate(request, env);
+    if (request.method === "PUT" && path === "/admin/blocked") return await setBlocked(request, env);
+    if (request.method === "GET" && path.startsWith("/api/imdb/")) return await imdb(env, path);
+    if (request.method === "GET" && path === "/api/simkl/ratings") return await ratings(request, env);
+    if (request.method === "GET" && path === "/api/tvdb/images") return await images(request, env);
+    if (request.method === "GET" && path === "/api/tvdb/artwork") return await artwork(request, env);
+    if (post && path === "/v1/reports") return await bugReport(request, env);
+    if (post && path === "/v1/feedback") return await feedback(request, env);
+    if (post && (path === "/identity/api/register" || path === "/auth/register")) return await register(request, env);
+    if (post && (path === "/identity/api/login" || path === "/auth/login")) return await login(request, env);
+    if (post && (path === "/identity/api/recover" || path === "/auth/recover")) return await recover(request, env);
+    if (post && path === "/identity/api/token/refresh") return await refresh(request, env);
+    if (post && path === "/auth/logout") return await logout(request, env);
+    if (post && path === "/auth/change-password") return await changePassword(request, env);
+    if (request.method === "GET" && path === "/identity/api/me") return await me(request, env);
+    if (request.method === "GET" && path === "/sync/v1/state") return await state(env, await accountOf(request, env));
+    if (post && path === "/sync/v1/push") return await push(request, env, await accountOf(request, env));
+    const found = await social(request, env, path);
+    if (found) return found;
+    return json({ error: "not_found" }, 404);
+  } catch (e) {
+    if (e instanceof HttpError) return e.toResponse();
+    console.error("harbor-service", e);
+    return json({ error: "server_error" }, 500);
+  }
+}

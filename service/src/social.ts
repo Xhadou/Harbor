@@ -1,6 +1,15 @@
 import { accountOf } from "./auth";
 import { checkText } from "./moderation";
-import { type Env, HttpError, b64url, fromB64url, json, randomToken, readJson } from "./util";
+import {
+  type Env,
+  HttpError,
+  b64url,
+  fromB64url,
+  json,
+  randomToken,
+  rateLimited,
+  readJson,
+} from "./util";
 
 /**
  * Public profile pages, presence and friends. A person's page is their username. Only what the
@@ -41,9 +50,12 @@ type ProfileRow = {
   watching_at: number;
   stats: string | null;
   prefs: string | null;
-  avatar: string | null;
+  /** Whether a picture is stored; the picture itself is only read to serve it (`serveAvatar`). */
+  has_avatar: number;
   avatar_at: number;
 };
+const PROFILE_COLUMNS =
+  "account, alias, slogan, description, location, pronouns, presence, seen, watching, watching_at, stats, prefs, avatar IS NOT NULL AS has_avatar, avatar_at";
 type Prefs = {
   private?: boolean;
   shareActivity?: boolean;
@@ -58,7 +70,10 @@ type Stats = {
   minutesWatched?: number;
 };
 
-const CONTROL = new RegExp("[\\u0000-\\u001f\\u007f\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]", "g");
+const CONTROL = new RegExp(
+  "[\\u0000-\\u001f\\u007f\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]",
+  "g",
+);
 const clean = (value: unknown, max: number): string =>
   typeof value === "string" ? value.replace(CONTROL, "").trim().slice(0, max) : "";
 
@@ -77,14 +92,18 @@ function safePoster(value: unknown): string | undefined {
     const url = new URL(value);
     if (url.protocol !== "https:") return undefined;
     const host = url.hostname.toLowerCase();
-    return POSTER_HOSTS.some((h) => host === h || host.endsWith(`.${h}`)) ? url.toString() : undefined;
+    return POSTER_HOSTS.some((h) => host === h || host.endsWith(`.${h}`))
+      ? url.toString()
+      : undefined;
   } catch {
     return undefined;
   }
 }
 
 function count(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 10_000_000 ? Math.floor(value) : undefined;
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 10_000_000
+    ? Math.floor(value)
+    : undefined;
 }
 
 async function optionalAccount(request: Request, env: Env): Promise<string | null> {
@@ -97,29 +116,38 @@ async function optionalAccount(request: Request, env: Env): Promise<string | nul
 }
 
 async function userByHandle(env: Env, handle: string): Promise<UserRow | null> {
-  return env.DB.prepare("SELECT id, username, username_key, created FROM users WHERE username_key = ?")
+  return env.DB.prepare(
+    "SELECT id, username, username_key, created FROM users WHERE username_key = ?",
+  )
     .bind(decodeURIComponent(handle).trim().toLowerCase())
     .first<UserRow>();
 }
 
 async function userById(env: Env, id: string): Promise<UserRow | null> {
-  return env.DB.prepare("SELECT id, username, username_key, created FROM users WHERE id = ?").bind(id).first<UserRow>();
+  return env.DB.prepare("SELECT id, username, username_key, created FROM users WHERE id = ?")
+    .bind(id)
+    .first<UserRow>();
 }
 
 async function isHidden(env: Env, account: string): Promise<boolean> {
-  const row = await env.DB.prepare("SELECT hidden FROM moderation WHERE account = ?").bind(account).first<{ hidden: number }>();
+  const row = await env.DB.prepare("SELECT hidden FROM moderation WHERE account = ?")
+    .bind(account)
+    .first<{ hidden: number }>();
   return row?.hidden === 1;
 }
 
 async function profileOf(env: Env, account: string): Promise<ProfileRow> {
-  const row = await env.DB.prepare("SELECT * FROM profiles WHERE account = ?").bind(account).first<ProfileRow>();
+  const select = `SELECT ${PROFILE_COLUMNS} FROM profiles WHERE account = ?`;
+  const row = await env.DB.prepare(select).bind(account).first<ProfileRow>();
   if (row) return row;
   await env.DB.prepare("INSERT OR IGNORE INTO profiles (account) VALUES (?)").bind(account).run();
-  return (await env.DB.prepare("SELECT * FROM profiles WHERE account = ?").bind(account).first<ProfileRow>()) as ProfileRow;
+  return (await env.DB.prepare(select).bind(account).first<ProfileRow>()) as ProfileRow;
 }
 
 async function touch(env: Env, account: string): Promise<void> {
-  await env.DB.prepare("INSERT INTO profiles (account, seen) VALUES (?, ?) ON CONFLICT(account) DO UPDATE SET seen = excluded.seen")
+  await env.DB.prepare(
+    "INSERT INTO profiles (account, seen) VALUES (?, ?) ON CONFLICT(account) DO UPDATE SET seen = excluded.seen",
+  )
     .bind(account, Date.now())
     .run();
 }
@@ -128,40 +156,61 @@ async function touch(env: Env, account: string): Promise<void> {
 async function allow(env: Env, key: string, limit: number, windowMs: number): Promise<void> {
   const now = Date.now();
   const bucket = `social:${key}:${Math.floor(now / windowMs)}`;
-  await env.DB.prepare("INSERT INTO attempts (key, n, until) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET n = n + 1")
+  await env.DB.prepare(
+    "INSERT INTO attempts (key, n, until) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET n = n + 1",
+  )
     .bind(bucket, now + windowMs)
     .run();
-  const row = await env.DB.prepare("SELECT n FROM attempts WHERE key = ?").bind(bucket).first<{ n: number }>();
-  if ((row?.n ?? 0) > limit) throw new HttpError(429, "rate_limited");
+  const row = await env.DB.prepare("SELECT n FROM attempts WHERE key = ?")
+    .bind(bucket)
+    .first<{ n: number }>();
+  if ((row?.n ?? 0) > limit) throw rateLimited((Math.floor(now / windowMs) + 1) * windowMs);
 }
 
-export function avatarUrl(request: Request, handle: string, row: Pick<ProfileRow, "avatar_at" | "avatar"> | null): string | undefined {
-  if (!row?.avatar) return undefined;
-  return `${new URL(request.url).origin}/themes/api/social/avatar/${encodeURIComponent(handle)}?v=${row.avatar_at}`;
+function avatarUrl(
+  request: Request,
+  handle: string,
+  hasAvatar: boolean,
+  version: number,
+): string | undefined {
+  if (!hasAvatar) return undefined;
+  return `${new URL(request.url).origin}/themes/api/social/avatar/${encodeURIComponent(handle)}?v=${version}`;
 }
 
 type Edge = { id: string; a: string; b: string; status: string };
 
 async function edgeBetween(env: Env, x: string, y: string): Promise<Edge | null> {
-  return env.DB.prepare("SELECT id, a, b, status FROM friends WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)")
+  return env.DB.prepare(
+    "SELECT id, a, b, status FROM friends WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)",
+  )
     .bind(x, y, y, x)
     .first<Edge>();
 }
 
 async function friendCount(env: Env, account: string): Promise<number> {
-  const row = await env.DB.prepare("SELECT count(*) AS n FROM friends WHERE status = 'friends' AND (a = ? OR b = ?)")
+  const row = await env.DB.prepare(
+    "SELECT count(*) AS n FROM friends WHERE status = 'friends' AND (a = ? OR b = ?)",
+  )
     .bind(account, account)
     .first<{ n: number }>();
   return row?.n ?? 0;
 }
 
-function presenceOf(profile: ProfileRow, now: number): { presence: string; online: boolean } {
+function presenceOf(
+  profile: Pick<ProfileRow, "presence" | "seen">,
+  now: number,
+): { presence: string; online: boolean } {
   const fresh = now - profile.seen < ONLINE_MS;
   const presence = fresh && PRESENCE.has(profile.presence) ? profile.presence : "offline";
   return { presence, online: presence !== "offline" };
 }
 
-async function summary(request: Request, env: Env, user: UserRow, viewer: string | null): Promise<Record<string, unknown>> {
+async function summary(
+  request: Request,
+  env: Env,
+  user: UserRow,
+  viewer: string | null,
+): Promise<Record<string, unknown>> {
   const profile = await profileOf(env, user.id);
   const prefs = parse<Prefs>(profile.prefs);
   const owner = viewer === user.id;
@@ -188,7 +237,7 @@ async function summary(request: Request, env: Env, user: UserRow, viewer: string
   const base = {
     handle,
     alias,
-    avatarUrl: avatarUrl(request, handle, profile),
+    avatarUrl: avatarUrl(request, handle, profile.has_avatar === 1, profile.avatar_at),
     verified: false,
     featured: false,
     level: hidden ? 1 : level,
@@ -201,15 +250,29 @@ async function summary(request: Request, env: Env, user: UserRow, viewer: string
     friendEdgeId: edge?.id,
     private: prefs.private === true,
     shareActivity: prefs.shareActivity !== false,
-    friendsVisibility: FRIEND_VISIBILITY.has(prefs.friendsVisibility ?? "") ? prefs.friendsVisibility : "everyone",
+    friendsVisibility: FRIEND_VISIBILITY.has(prefs.friendsVisibility ?? "")
+      ? prefs.friendsVisibility
+      : "everyone",
   };
   const activityPublic = !hidden && prefs.shareActivity !== false;
   const visibility = base.friendsVisibility;
-  const friendsPublic = !hidden && (owner || visibility === "everyone" || (visibility === "friends" && friendStatus === "friends"));
+  const friendsPublic =
+    !hidden &&
+    (owner ||
+      visibility === "everyone" ||
+      (visibility === "friends" && friendStatus === "friends"));
   if (hidden) {
-    return { ...base, activityPublic, friendsPublic, counts: { watched: 0, friends: 0, badges: 0, hoursWatched: 0 } };
+    return {
+      ...base,
+      activityPublic,
+      friendsPublic,
+      counts: { watched: 0, friends: 0, badges: 0, hoursWatched: 0 },
+    };
   }
-  const watching = now - profile.watching_at < WATCHING_MS ? parse<Record<string, unknown>>(profile.watching) : null;
+  const watching =
+    now - profile.watching_at < WATCHING_MS
+      ? parse<Record<string, unknown>>(profile.watching)
+      : null;
   return {
     ...base,
     activityPublic,
@@ -239,7 +302,10 @@ function layout(value: unknown, keys: string[]): Record<string, string[]> | unde
   const out: Record<string, string[]> = {};
   for (const key of keys) {
     const list = (value as Record<string, unknown>)[key];
-    if (Array.isArray(list)) out[key] = list.filter((x): x is string => typeof x === "string" && x.length <= 40).slice(0, 40);
+    if (Array.isArray(list))
+      out[key] = list
+        .filter((x): x is string => typeof x === "string" && x.length <= 40)
+        .slice(0, 40);
   }
   return out;
 }
@@ -275,11 +341,19 @@ async function patchProfile(request: Request, env: Env, account: string): Promis
   await allow(env, `patch:${account}`, 600, 24 * 3600 * 1000);
   await checkText(
     env,
-    ...["alias", "displayName", "slogan", "description", "location", "pronouns"].map((k) => (typeof body[k] === "string" ? (body[k] as string) : "")),
+    ...["alias", "displayName", "slogan", "description", "location", "pronouns"].map((k) =>
+      typeof body[k] === "string" ? (body[k] as string) : "",
+    ),
   );
   const current = await profileOf(env, account);
   const prefs = parse<Prefs>(current.prefs);
-  const text = (key: string, field: "alias" | "slogan" | "description" | "location" | "pronouns", max: number, sets: string[], binds: unknown[]) => {
+  const text = (
+    key: string,
+    field: "alias" | "slogan" | "description" | "location" | "pronouns",
+    max: number,
+    sets: string[],
+    binds: unknown[],
+  ) => {
     if (typeof body[key] === "string") {
       sets.push(`${field} = ?`);
       binds.push(clean(body[key], max) || null);
@@ -306,22 +380,25 @@ async function patchProfile(request: Request, env: Env, account: string): Promis
     binds.push(watching ? JSON.stringify(watching) : null, watching ? Date.now() : 0);
   }
   let changedPrefs = false;
-  if (typeof body.private === "boolean") (prefs.private = body.private), (changedPrefs = true);
-  if (typeof body.shareActivity === "boolean") (prefs.shareActivity = body.shareActivity), (changedPrefs = true);
+  if (typeof body.private === "boolean") ((prefs.private = body.private), (changedPrefs = true));
+  if (typeof body.shareActivity === "boolean")
+    ((prefs.shareActivity = body.shareActivity), (changedPrefs = true));
   if (typeof body.friendsVisibility === "string" && FRIEND_VISIBILITY.has(body.friendsVisibility)) {
     prefs.friendsVisibility = body.friendsVisibility;
     changedPrefs = true;
   }
   const stat = layout(body.statLayout, ["hidden"]);
-  if (stat) (prefs.statLayout = stat), (changedPrefs = true);
+  if (stat) ((prefs.statLayout = stat), (changedPrefs = true));
   const card = layout(body.cardLayout, ["order", "hidden"]);
-  if (card) (prefs.cardLayout = card), (changedPrefs = true);
+  if (card) ((prefs.cardLayout = card), (changedPrefs = true));
   if (changedPrefs) {
     sets.push("prefs = ?");
     binds.push(JSON.stringify(prefs));
   }
   await profileOf(env, account);
-  await env.DB.prepare(`UPDATE profiles SET ${sets.join(", ")} WHERE account = ?`).bind(...binds, account).run();
+  await env.DB.prepare(`UPDATE profiles SET ${sets.join(", ")} WHERE account = ?`)
+    .bind(...binds, account)
+    .run();
   const user = (await userById(env, account)) as UserRow;
   return json(await summary(request, env, user, account));
 }
@@ -335,7 +412,9 @@ async function postStats(request: Request, env: Env, account: string): Promise<R
     const n = count(body[key]);
     if (n !== undefined) stats[key] = n;
   }
-  await env.DB.prepare("UPDATE profiles SET stats = ?, seen = ? WHERE account = ?").bind(JSON.stringify(stats), Date.now(), account).run();
+  await env.DB.prepare("UPDATE profiles SET stats = ?, seen = ? WHERE account = ?")
+    .bind(JSON.stringify(stats), Date.now(), account)
+    .run();
   return json({ ok: true });
 }
 
@@ -351,18 +430,34 @@ async function postActivity(request: Request, env: Env, account: string): Promis
     const kind = typeof item.kind === "string" && ACTIVITY_KINDS.has(item.kind) ? item.kind : null;
     const metaId = clean(item.metaId, 64);
     const title = clean(item.title, 200);
-    const at = typeof item.at === "number" && Number.isFinite(item.at) && item.at > 0 && item.at < 4e12 ? Math.floor(item.at) : undefined;
+    const at =
+      typeof item.at === "number" && Number.isFinite(item.at) && item.at > 0 && item.at < 4e12
+        ? Math.floor(item.at)
+        : undefined;
     if (!kind || !metaId || !title || at === undefined) continue;
     const key = `${kind}:${metaId}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    const rating = typeof item.rating === "number" && item.rating >= 0 && item.rating <= 10 ? item.rating : null;
-    rows.push([account, key, kind, metaId, title, safePoster(item.poster) ?? null, clean(item.subtitle, 60) || null, rating, at]);
+    const rating =
+      typeof item.rating === "number" && item.rating >= 0 && item.rating <= 10 ? item.rating : null;
+    rows.push([
+      account,
+      key,
+      kind,
+      metaId,
+      title,
+      safePoster(item.poster) ?? null,
+      clean(item.subtitle, 60) || null,
+      rating,
+      at,
+    ]);
   }
   await env.DB.batch([
     env.DB.prepare("DELETE FROM activity WHERE account = ?").bind(account),
     ...rows.map((r) =>
-      env.DB.prepare("INSERT INTO activity (account, key, kind, meta_id, title, poster, subtitle, rating, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(...r),
+      env.DB.prepare(
+        "INSERT INTO activity (account, key, kind, meta_id, title, poster, subtitle, rating, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      ).bind(...r),
     ),
     env.DB.prepare("UPDATE profiles SET seen = ? WHERE account = ?").bind(Date.now(), account),
   ]);
@@ -370,21 +465,44 @@ async function postActivity(request: Request, env: Env, account: string): Promis
 }
 
 /** What a viewer may see of someone's lists: the owner always; others per the person's choices. */
-async function canSee(env: Env, user: UserRow, viewer: string | null, kind: "activity" | "friends"): Promise<boolean> {
+async function canSee(
+  env: Env,
+  user: UserRow,
+  viewer: string | null,
+  kind: "activity" | "friends",
+): Promise<boolean> {
   if (viewer === user.id) return true;
   const prefs = parse<Prefs>((await profileOf(env, user.id)).prefs);
   const friend = viewer ? (await edgeBetween(env, viewer, user.id))?.status === "friends" : false;
   if (prefs.private === true && !friend) return false;
   if (kind === "activity") return prefs.shareActivity !== false;
-  const visibility = FRIEND_VISIBILITY.has(prefs.friendsVisibility ?? "") ? prefs.friendsVisibility : "everyone";
+  const visibility = FRIEND_VISIBILITY.has(prefs.friendsVisibility ?? "")
+    ? prefs.friendsVisibility
+    : "everyone";
   return visibility === "everyone" || (visibility === "friends" && friend);
 }
 
-async function activityOf(env: Env, user: UserRow, viewer: string | null, limit: number): Promise<Response> {
+async function activityOf(
+  env: Env,
+  user: UserRow,
+  viewer: string | null,
+  limit: number,
+): Promise<Response> {
   if (!(await canSee(env, user, viewer, "activity"))) return json([]);
-  const { results } = await env.DB.prepare("SELECT key, kind, meta_id, title, poster, subtitle, rating, at FROM activity WHERE account = ? ORDER BY at DESC LIMIT ?")
+  const { results } = await env.DB.prepare(
+    "SELECT key, kind, meta_id, title, poster, subtitle, rating, at FROM activity WHERE account = ? ORDER BY at DESC LIMIT ?",
+  )
     .bind(user.id, Math.min(Math.max(limit, 1), 30))
-    .all<{ key: string; kind: string; meta_id: string; title: string; poster: string | null; subtitle: string | null; rating: number | null; at: number }>();
+    .all<{
+      key: string;
+      kind: string;
+      meta_id: string;
+      title: string;
+      poster: string | null;
+      subtitle: string | null;
+      rating: number | null;
+      at: number;
+    }>();
   return json(
     results.map((r) => ({
       id: r.key,
@@ -399,47 +517,94 @@ async function activityOf(env: Env, user: UserRow, viewer: string | null, limit:
   );
 }
 
-type Card = { handle: string; alias: string; avatarUrl?: string; slogan?: string; online: boolean; presence: string; status: string; mutual?: boolean };
+type Card = {
+  handle: string;
+  alias: string;
+  avatarUrl?: string;
+  slogan?: string;
+  online: boolean;
+  presence: string;
+  status: string;
+  mutual?: boolean;
+};
 
-async function cardOf(request: Request, env: Env, id: string): Promise<Card | null> {
-  const user = await userById(env, id);
-  if (!user || (await isHidden(env, id))) return null;
-  const profile = await profileOf(env, id);
-  const { presence, online } = presenceOf(profile, Date.now());
+/**
+ * What a card needs, read in one query for any number of people (a request may make 50 queries,
+ * so nothing here runs per person). The picture is not read, only whether there is one.
+ */
+type CardRow = {
+  id: string;
+  username: string;
+  username_key: string;
+  alias: string | null;
+  slogan: string | null;
+  presence: string | null;
+  seen: number | null;
+  has_avatar: number | null;
+  avatar_at: number | null;
+};
+const CARD_COLUMNS =
+  "u.id, u.username, u.username_key, p.alias, p.slogan, p.presence, p.seen, p.avatar IS NOT NULL AS has_avatar, p.avatar_at";
+/** Joins a user's profile and moderation row; a profile that was never made counts as offline. */
+const CARD_JOINS =
+  "LEFT JOIN profiles p ON p.account = u.id LEFT JOIN moderation m ON m.account = u.id";
+const NOT_HIDDEN = "COALESCE(m.hidden, 0) != 1";
+
+function cardFrom(request: Request, row: CardRow): Card {
+  const { presence, online } = presenceOf(
+    { presence: row.presence ?? "online", seen: row.seen ?? 0 },
+    Date.now(),
+  );
   return {
-    handle: user.username_key,
-    alias: profile.alias || user.username,
-    avatarUrl: avatarUrl(request, user.username_key, profile),
-    slogan: profile.slogan || undefined,
+    handle: row.username_key,
+    alias: row.alias || row.username,
+    avatarUrl: avatarUrl(request, row.username_key, row.has_avatar === 1, row.avatar_at ?? 0),
+    slogan: row.slogan || undefined,
     online,
     presence,
     status: presence,
   };
 }
 
-async function friendsOf(request: Request, env: Env, account: string, viewer: string | null): Promise<Card[]> {
-  const { results } = await env.DB.prepare("SELECT a, b FROM friends WHERE status = 'friends' AND (a = ? OR b = ?) LIMIT 500")
-    .bind(account, account)
-    .all<{ a: string; b: string }>();
-  const mine = viewer && viewer !== account ? new Set((await friendIds(env, viewer))) : null;
-  const cards: Card[] = [];
-  for (const edge of results) {
-    const id = edge.a === account ? edge.b : edge.a;
-    const card = await cardOf(request, env, id);
-    if (card) cards.push(mine ? { ...card, mutual: mine.has(id) } : card);
-  }
-  return cards;
+async function friendsOf(
+  request: Request,
+  env: Env,
+  account: string,
+  viewer: string | null,
+): Promise<Card[]> {
+  const { results } = await env.DB.prepare(
+    `SELECT ${CARD_COLUMNS} FROM friends f JOIN users u ON u.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END ${CARD_JOINS}
+     WHERE f.status = 'friends' AND (f.a = ?1 OR f.b = ?1) AND ${NOT_HIDDEN} LIMIT 500`,
+  )
+    .bind(account)
+    .all<CardRow>();
+  const mine = viewer && viewer !== account ? new Set(await friendIds(env, viewer)) : null;
+  return results.map((row) => {
+    const card = cardFrom(request, row);
+    return mine ? { ...card, mutual: mine.has(row.id) } : card;
+  });
 }
 
 async function friendIds(env: Env, account: string): Promise<string[]> {
-  const { results } = await env.DB.prepare("SELECT a, b FROM friends WHERE status = 'friends' AND (a = ? OR b = ?)")
+  const { results } = await env.DB.prepare(
+    "SELECT a, b FROM friends WHERE status = 'friends' AND (a = ? OR b = ?)",
+  )
     .bind(account, account)
     .all<{ a: string; b: string }>();
   return results.map((e) => (e.a === account ? e.b : e.a));
 }
 
-async function notify(env: Env, account: string, type: string, actor: string, entityId: string, title: string): Promise<void> {
-  await env.DB.prepare("INSERT INTO notifications (id, account, type, actor, entity_id, title, at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+async function notify(
+  env: Env,
+  account: string,
+  type: string,
+  actor: string,
+  entityId: string,
+  title: string,
+): Promise<void> {
+  await env.DB.prepare(
+    "INSERT INTO notifications (id, account, type, actor, entity_id, title, at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+  )
     .bind(randomToken(12), account, type, actor, entityId, title, Date.now())
     .run();
 }
@@ -459,46 +624,73 @@ async function requestFriend(request: Request, env: Env, account: string): Promi
   const existing = await edgeBetween(env, account, target.id);
   if (existing) {
     if (existing.status === "pending" && existing.b === account) {
-      await env.DB.prepare("UPDATE friends SET status = 'friends' WHERE id = ?").bind(existing.id).run();
+      await env.DB.prepare("UPDATE friends SET status = 'friends' WHERE id = ?")
+        .bind(existing.id)
+        .run();
       return json({ edge: { id: existing.id, status: "friends" } });
     }
     return json({ edge: { id: existing.id, status: existing.status } });
   }
   const id = randomToken(12);
-  await env.DB.prepare("INSERT INTO friends (id, a, b, status, at) VALUES (?, ?, ?, 'pending', ?)").bind(id, account, target.id, Date.now()).run();
-  await notify(env, target.id, "friend-request", account, id, `${await nameOf(env, account)} sent you a friend request`);
+  await env.DB.prepare("INSERT INTO friends (id, a, b, status, at) VALUES (?, ?, ?, 'pending', ?)")
+    .bind(id, account, target.id, Date.now())
+    .run();
+  await notify(
+    env,
+    target.id,
+    "friend-request",
+    account,
+    id,
+    `${await nameOf(env, account)} sent you a friend request`,
+  );
   return json({ edge: { id, status: "pending" } });
 }
 
-async function pendingFor(request: Request, env: Env, account: string): Promise<Response> {
-  const { results } = await env.DB.prepare("SELECT id, a, at FROM friends WHERE b = ? AND status = 'pending' ORDER BY at DESC LIMIT 100")
+async function pendingList(request: Request, env: Env, account: string) {
+  const { results } = await env.DB.prepare(
+    `SELECT f.id AS edge_id, f.at AS edge_at, ${CARD_COLUMNS} FROM friends f JOIN users u ON u.id = f.a ${CARD_JOINS}
+     WHERE f.b = ? AND f.status = 'pending' AND ${NOT_HIDDEN} ORDER BY f.at DESC LIMIT 100`,
+  )
     .bind(account)
-    .all<{ id: string; a: string; at: number }>();
-  const pending = [];
-  for (const edge of results) {
-    const card = await cardOf(request, env, edge.a);
-    if (card) {
-      pending.push({
-        edgeId: edge.id,
-        from: { handle: card.handle, alias: card.alias, avatarUrl: card.avatarUrl },
-        slogan: card.slogan,
-        createdAt: new Date(edge.at).toISOString(),
-      });
-    }
-  }
-  return json({ pending });
+    .all<CardRow & { edge_id: string; edge_at: number }>();
+  return results.map((row) => {
+    const card = cardFrom(request, row);
+    return {
+      edgeId: row.edge_id,
+      from: { handle: card.handle, alias: card.alias, avatarUrl: card.avatarUrl },
+      slogan: card.slogan,
+      createdAt: new Date(row.edge_at).toISOString(),
+    };
+  });
 }
 
-async function answerFriend(env: Env, account: string, edgeId: string, accept: boolean): Promise<Response> {
-  const edge = await env.DB.prepare("SELECT id, a, b, status FROM friends WHERE id = ?").bind(edgeId).first<Edge>();
-  if (!edge || edge.b !== account || edge.status !== "pending") throw new HttpError(404, "not_found");
-  await env.DB.prepare("DELETE FROM notifications WHERE account = ? AND entity_id = ?").bind(account, edgeId).run();
+async function answerFriend(
+  env: Env,
+  account: string,
+  edgeId: string,
+  accept: boolean,
+): Promise<Response> {
+  const edge = await env.DB.prepare("SELECT id, a, b, status FROM friends WHERE id = ?")
+    .bind(edgeId)
+    .first<Edge>();
+  if (!edge || edge.b !== account || edge.status !== "pending")
+    throw new HttpError(404, "not_found");
+  await env.DB.prepare("DELETE FROM notifications WHERE account = ? AND entity_id = ?")
+    .bind(account, edgeId)
+    .run();
   if (!accept) {
     await env.DB.prepare("DELETE FROM friends WHERE id = ?").bind(edgeId).run();
     return json({ ok: true });
   }
   await env.DB.prepare("UPDATE friends SET status = 'friends' WHERE id = ?").bind(edgeId).run();
-  await notify(env, edge.a, "friend-accepted", account, edgeId, `${await nameOf(env, account)} accepted your friend request`);
+  await notify(
+    env,
+    edge.a,
+    "friend-accepted",
+    account,
+    edgeId,
+    `${await nameOf(env, account)} accepted your friend request`,
+  );
   return json({ edge: { id: edgeId, status: "friends" } });
 }
 
@@ -516,21 +708,39 @@ async function removeFriend(request: Request, env: Env, account: string): Promis
 
 async function searchUsers(request: Request, env: Env, account: string): Promise<Response> {
   await allow(env, `search:${account}`, 120, 3600 * 1000);
-  const q = new URL(request.url).searchParams.get("q")?.replace(/^@/, "").trim().toLowerCase() ?? "";
+  const q =
+    new URL(request.url).searchParams.get("q")?.replace(/^@/, "").trim().toLowerCase() ?? "";
   if (q.length < 2 || q.length > 32) return json({ users: [] });
   const like = `${q.replace(/[\\%_]/g, "\\$&")}%`;
-  const { results } = await env.DB.prepare("SELECT id FROM users WHERE username_key LIKE ? ESCAPE '\\' ORDER BY username_key LIMIT 8").bind(like).all<{ id: string }>();
+  const { results } = await env.DB.prepare(
+    `SELECT ${CARD_COLUMNS}, p.prefs FROM users u ${CARD_JOINS}
+     WHERE u.username_key LIKE ? ESCAPE '\\' AND ${NOT_HIDDEN} ORDER BY u.username_key LIMIT 8`,
+  )
+    .bind(like)
+    .all<CardRow & { prefs: string | null }>();
   const users = [];
   for (const row of results) {
-    const prefs = parse<Prefs>((await profileOf(env, row.id)).prefs);
-    if (prefs.private === true && row.id !== account) continue;
-    const card = await cardOf(request, env, row.id);
-    if (card) users.push({ handle: card.handle, alias: card.alias, avatarUrl: card.avatarUrl, verified: false, online: card.online });
+    if (parse<Prefs>(row.prefs).private === true && row.id !== account) continue;
+    const card = cardFrom(request, row);
+    users.push({
+      handle: card.handle,
+      alias: card.alias,
+      avatarUrl: card.avatarUrl,
+      verified: false,
+      online: card.online,
+    });
   }
   return json({ users });
 }
 
-const REPORT_REASONS = new Set(["offensive-name", "offensive-content", "impersonation", "harassment", "spam", "other"]);
+const REPORT_REASONS = new Set([
+  "offensive-name",
+  "offensive-content",
+  "impersonation",
+  "harassment",
+  "spam",
+  "other",
+]);
 
 /** A person reports a profile; the report waits for the operator (see admin.ts). */
 async function reportProfile(request: Request, env: Env, account: string): Promise<Response> {
@@ -539,9 +749,12 @@ async function reportProfile(request: Request, env: Env, account: string): Promi
   const target = await userByHandle(env, clean(body.handle, 64));
   if (!target) throw new HttpError(404, "not_found");
   if (target.id === account) throw new HttpError(400, "validation");
-  const reason = typeof body.reason === "string" && REPORT_REASONS.has(body.reason) ? body.reason : "other";
+  const reason =
+    typeof body.reason === "string" && REPORT_REASONS.has(body.reason) ? body.reason : "other";
   const key = `${account}>${target.id}`;
-  const open = await env.DB.prepare("SELECT 1 AS x FROM reports WHERE kind = 'profile' AND json_extract(body, '$.key') = ? AND json_extract(body, '$.status') = 'open'")
+  const open = await env.DB.prepare(
+    "SELECT 1 AS x FROM reports WHERE kind = 'profile' AND json_extract(body, '$.key') = ? AND json_extract(body, '$.status') = 'open'",
+  )
     .bind(key)
     .first();
   if (open) return json({ ok: true, duplicate: true });
@@ -557,7 +770,12 @@ async function reportProfile(request: Request, env: Env, account: string): Promi
         reason,
         details: clean(body.details, 500),
         // What the page said when it was reported, in case it changes afterwards.
-        snapshot: { username: target.username, alias: profile.alias, slogan: profile.slogan, description: profile.description },
+        snapshot: {
+          username: target.username,
+          alias: profile.alias,
+          slogan: profile.slogan,
+          description: profile.description,
+        },
       }),
     )
     .run();
@@ -569,11 +787,15 @@ const MAX_SHARE_ITEMS = 100;
 const MAX_SHARE_BYTES = 64 * 1024;
 
 /** The parts of a collection that travel to a friend; everything is text with fixed limits. */
-async function shareBody(env: Env, raw: unknown): Promise<{ name: string; body: string; count: number }> {
+async function shareBody(
+  env: Env,
+  raw: unknown,
+): Promise<{ name: string; body: string; count: number }> {
   const c = (raw ?? {}) as Record<string, unknown>;
   const name = clean(c.name, 80);
   const description = clean(c.description, 500);
-  if (!name || !Array.isArray(c.items) || c.items.length > MAX_SHARE_ITEMS) throw new HttpError(422, "validation");
+  if (!name || !Array.isArray(c.items) || c.items.length > MAX_SHARE_ITEMS)
+    throw new HttpError(422, "validation");
   await checkText(env, name, description);
   const items: Record<string, unknown>[] = [];
   for (const entry of c.items) {
@@ -590,7 +812,12 @@ async function shareBody(env: Env, raw: unknown): Promise<{ name: string; body: 
     items.push(item);
   }
   if (!items.length) throw new HttpError(422, "validation");
-  const body = JSON.stringify({ name, description: description || undefined, numbered: c.numbered === true, items });
+  const body = JSON.stringify({
+    name,
+    description: description || undefined,
+    numbered: c.numbered === true,
+    items,
+  });
   if (body.length > MAX_SHARE_BYTES) throw new HttpError(413, "too_large");
   return { name, body, count: items.length };
 }
@@ -599,7 +826,8 @@ async function sendCollection(request: Request, env: Env, account: string): Prom
   const body = await readJson(request);
   await allow(env, `share:${account}`, 30, 24 * 3600 * 1000);
   const target = await userByHandle(env, clean(body.handle, 64));
-  if (!target || target.id === account || (await isHidden(env, target.id))) throw new HttpError(404, "not_found");
+  if (!target || target.id === account || (await isHidden(env, target.id)))
+    throw new HttpError(404, "not_found");
   const edge = await edgeBetween(env, account, target.id);
   if (edge?.status !== "friends") throw new HttpError(403, "not_friends");
   await allow(env, `share:${account}:${target.id}`, 10, 24 * 3600 * 1000);
@@ -607,22 +835,41 @@ async function sendCollection(request: Request, env: Env, account: string): Prom
   if (!source) throw new HttpError(422, "validation");
   const copy = await shareBody(env, body.collection);
   const id = randomToken(12);
-  await env.DB.prepare("INSERT INTO shares (id, sender, recipient, source_id, body, at) VALUES (?, ?, ?, ?, ?, ?)")
+  await env.DB.prepare(
+    "INSERT INTO shares (id, sender, recipient, source_id, body, at) VALUES (?, ?, ?, ?, ?, ?)",
+  )
     .bind(id, account, target.id, source, copy.body, Date.now())
     .run();
-  await notify(env, target.id, "collection-share", account, id, `${await nameOf(env, account)} sent you a collection: ${copy.name}`);
+  await notify(
+    env,
+    target.id,
+    "collection-share",
+    account,
+    id,
+    `${await nameOf(env, account)} sent you a collection: ${copy.name}`,
+  );
   return json({ id }, 201);
 }
 
-async function readShare(request: Request, env: Env, account: string, id: string): Promise<Response> {
-  const row = await env.DB.prepare("SELECT id, sender, source_id, body, at FROM shares WHERE id = ? AND recipient = ?")
+async function readShare(
+  request: Request,
+  env: Env,
+  account: string,
+  id: string,
+): Promise<Response> {
+  const row = await env.DB.prepare(
+    "SELECT id, sender, source_id, body, at FROM shares WHERE id = ? AND recipient = ?",
+  )
     .bind(id, account)
     .first<{ id: string; sender: string; source_id: string; body: string; at: number }>();
   const from = row ? await userById(env, row.sender) : null;
   if (!row || !from || (await isHidden(env, row.sender))) throw new HttpError(404, "not_found");
   return json({
     id: row.id,
-    from: { handle: from.username_key, alias: (await profileOf(env, from.id)).alias || from.username },
+    from: {
+      handle: from.username_key,
+      alias: (await profileOf(env, from.id)).alias || from.username,
+    },
     collection: { ...parse<Record<string, unknown>>(row.body), id: row.source_id },
     sentAt: new Date(row.at).toISOString(),
   });
@@ -632,16 +879,29 @@ async function readShare(request: Request, env: Env, account: string, id: string
 async function discardShare(env: Env, account: string, id: string): Promise<Response> {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM shares WHERE id = ? AND recipient = ?").bind(id, account),
-    env.DB.prepare("DELETE FROM notifications WHERE account = ? AND entity_id = ?").bind(account, id),
+    env.DB.prepare("DELETE FROM notifications WHERE account = ? AND entity_id = ?").bind(
+      account,
+      id,
+    ),
   ]);
   return json({ ok: true });
 }
 
-async function notificationsOf(env: Env, account: string): Promise<Response> {
-  const { results } = await env.DB.prepare("SELECT id, type, actor, entity_id, title, at, read FROM notifications WHERE account = ? ORDER BY at DESC LIMIT 50")
+async function notificationsOf(env: Env, account: string) {
+  const { results } = await env.DB.prepare(
+    "SELECT id, type, actor, entity_id, title, at, read FROM notifications WHERE account = ? ORDER BY at DESC LIMIT 50",
+  )
     .bind(account)
-    .all<{ id: string; type: string; actor: string | null; entity_id: string | null; title: string; at: number; read: number }>();
-  return json({
+    .all<{
+      id: string;
+      type: string;
+      actor: string | null;
+      entity_id: string | null;
+      title: string;
+      at: number;
+      read: number;
+    }>();
+  return {
     notifications: results.map((n) => ({
       id: n.id,
       type: n.type,
@@ -653,14 +913,15 @@ async function notificationsOf(env: Env, account: string): Promise<Response> {
       title: n.title,
     })),
     unread: results.filter((n) => n.read === 0).length,
-  });
+  };
 }
 
 function imageType(bytes: Uint8Array): string | null {
   const ascii = (from: number, to: number) => String.fromCharCode(...bytes.slice(from, to));
   if (bytes.length > 12 && ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "image/webp";
   if (bytes.length > 8 && bytes[0] === 0x89 && ascii(1, 4) === "PNG") return "image/png";
-  if (bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  if (bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)
+    return "image/jpeg";
   return null;
 }
 
@@ -682,14 +943,20 @@ async function uploadAvatar(request: Request, env: Env, account: string): Promis
 
 async function removeAvatar(request: Request, env: Env, account: string): Promise<Response> {
   await profileOf(env, account);
-  await env.DB.prepare("UPDATE profiles SET avatar = NULL, avatar_at = 0 WHERE account = ?").bind(account).run();
+  await env.DB.prepare("UPDATE profiles SET avatar = NULL, avatar_at = 0 WHERE account = ?")
+    .bind(account)
+    .run();
   const user = (await userById(env, account)) as UserRow;
   return json(await summary(request, env, user, account));
 }
 
 async function serveAvatar(env: Env, handle: string): Promise<Response> {
   const user = await userByHandle(env, handle);
-  const row = user ? await profileOf(env, user.id) : null;
+  const row = user
+    ? await env.DB.prepare("SELECT avatar FROM profiles WHERE account = ?")
+        .bind(user.id)
+        .first<{ avatar: string | null }>()
+    : null;
   if (!row?.avatar) return json({ error: "not_found" }, 404);
   const bytes = fromB64url(row.avatar);
   const type = imageType(bytes);
@@ -718,40 +985,70 @@ export async function social(request: Request, env: Env, path: string): Promise<
   if (rest[0] === "u" && rest[1] && rest[1] !== "me" && method === "GET") {
     const viewer = await optionalAccount(request, env);
     const user = await userByHandle(env, rest[1]);
-    if (!user || (viewer !== user.id && (await isHidden(env, user.id)))) throw new HttpError(404, "not_found");
+    if (!user || (viewer !== user.id && (await isHidden(env, user.id))))
+      throw new HttpError(404, "not_found");
     if (!rest[2]) return json(await summary(request, env, user, viewer));
-    if (rest[2] === "activity") return activityOf(env, user, viewer, Number(url.searchParams.get("limit")) || 24);
-    if (rest[2] === "friends") return json((await canSee(env, user, viewer, "friends")) ? await friendsOf(request, env, user.id, viewer) : []);
+    if (rest[2] === "activity")
+      return activityOf(env, user, viewer, Number(url.searchParams.get("limit")) || 24);
+    if (rest[2] === "friends")
+      return json(
+        (await canSee(env, user, viewer, "friends"))
+          ? await friendsOf(request, env, user.id, viewer)
+          : [],
+      );
     if (rest[2] === "badges") return json([]);
     if (rest[2] === "comments") return json({ total: 0, comments: [] });
     return null;
   }
 
   const account = await accountOf(request, env);
-  if (method === "PATCH" && path === "/social/me/profile") return patchProfile(request, env, account);
+  if (method === "PATCH" && path === "/social/me/profile")
+    return patchProfile(request, env, account);
   if (method === "POST" && path === "/social/u/me/stats") return postStats(request, env, account);
   if (method === "POST" && path === "/social/activity") return postActivity(request, env, account);
-  if (method === "POST" && path === "/social/profile/avatar") return uploadAvatar(request, env, account);
-  if (method === "POST" && path === "/social/profile/avatar/remove") return removeAvatar(request, env, account);
+  if (method === "POST" && path === "/social/profile/avatar")
+    return uploadAvatar(request, env, account);
+  if (method === "POST" && path === "/social/profile/avatar/remove")
+    return removeAvatar(request, env, account);
   if (method === "GET" && path === "/social/friends") {
     await touch(env, account);
     return json({ friends: await friendsOf(request, env, account, null) });
   }
-  if (method === "GET" && path === "/social/friends/pending") return pendingFor(request, env, account);
-  if (method === "POST" && path === "/social/friends/request") return requestFriend(request, env, account);
-  if (method === "POST" && path === "/social/friends/remove") return removeFriend(request, env, account);
-  if (method === "POST" && rest[0] === "friends" && rest[1] && (rest[2] === "accept" || rest[2] === "decline")) {
+  if (method === "GET" && path === "/social/friends/pending")
+    return json({ pending: await pendingList(request, env, account) });
+  if (method === "POST" && path === "/social/friends/request")
+    return requestFriend(request, env, account);
+  if (method === "POST" && path === "/social/friends/remove")
+    return removeFriend(request, env, account);
+  if (
+    method === "POST" &&
+    rest[0] === "friends" &&
+    rest[1] &&
+    (rest[2] === "accept" || rest[2] === "decline")
+  ) {
     return answerFriend(env, account, decodeURIComponent(rest[1]), rest[2] === "accept");
   }
-  if (method === "POST" && path === "/social/collections/send") return sendCollection(request, env, account);
+  if (method === "POST" && path === "/social/collections/send")
+    return sendCollection(request, env, account);
   if (rest[0] === "collections" && rest[1] === "share" && rest[2]) {
     const id = decodeURIComponent(rest[2]);
     if (method === "GET" && !rest[3]) return readShare(request, env, account, id);
     if (method === "POST" && rest[3] === "discard") return discardShare(env, account, id);
   }
   if (method === "POST" && path === "/social/report") return reportProfile(request, env, account);
-  if (method === "GET" && path === "/social/users/search") return searchUsers(request, env, account);
-  if (method === "GET" && path === "/social/me/notifications") return notificationsOf(env, account);
+  if (method === "GET" && path === "/social/users/search")
+    return searchUsers(request, env, account);
+  if (method === "GET" && path === "/social/me/notifications")
+    return json(await notificationsOf(env, account));
+  // What the apps' poll used to ask for in two calls; it also keeps the account showing as online.
+  if (method === "GET" && path === "/social/me/poll") {
+    await touch(env, account);
+    const [notes, pending] = await Promise.all([
+      notificationsOf(env, account),
+      pendingList(request, env, account),
+    ]);
+    return json({ ...notes, pending });
+  }
   if (method === "POST" && path === "/social/me/notifications/read") {
     await env.DB.prepare("UPDATE notifications SET read = 1 WHERE account = ?").bind(account).run();
     return json({ ok: true });

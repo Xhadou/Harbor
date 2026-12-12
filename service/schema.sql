@@ -113,6 +113,8 @@ CREATE TABLE IF NOT EXISTS notifications (
   read INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS notifications_account ON notifications (account, at DESC);
+-- Deleting what a friend edge or a shared collection left behind looks notifications up by entity.
+CREATE INDEX IF NOT EXISTS notifications_entity ON notifications (entity_id);
 
 -- A collection one friend sent to another: a copy, kept 30 days or until the receiver answers.
 CREATE TABLE IF NOT EXISTS shares (

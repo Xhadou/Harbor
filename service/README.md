@@ -28,7 +28,22 @@ cd relay && npx wrangler deploy
 
 `TOKEN_KEY` signs access tokens; changing it signs everyone out of their current access token
 (refresh tokens still work). Without it every sign-in call answers 500 `{"error":"server_misconfigured"}`
-(and the log says so once) without creating accounts or sessions.
+(and the log says so once) without creating accounts or sessions. Logout and account lookups
+(`/identity/api/me`, and every call that needs a signed-in account) answer the same 500
+`server_misconfigured` too, where they used to answer `ok` or 401, so a missing key is not mistaken
+for a signed-out device.
+
+### Updating a database that is already deployed
+
+`schema.sql` is for a new database. Changes after that come as idempotent files in `migrations/`
+(each safe to run twice); apply the new ones once, by hand, after reviewing them:
+
+```sh
+npx wrangler d1 execute harbor-service --remote --file migrations/0001_notifications_entity_index.sql
+```
+
+`0001` adds the index that unfriending and answering a request need to find their notifications
+without reading the whole table.
 
 ## Test
 
@@ -42,6 +57,23 @@ To also check sign-up without a signing key, start a second local server on the 
 without `--var TOKEN_KEY` (for example `--port 8789 --inspector-port 9330`) and run
 `BASE_NO_KEY=http://127.0.0.1:8789 node test/protocol.mjs`. Sign-ups are limited to 10 an hour per
 address, so run the suite on a fresh local database (`--persist-to <dir>`) each time.
+
+Two optional switches let the suite check things it cannot do through the API. Start the server with
+`--var COUNT_QUERIES:1` and every answer carries `X-Harbor-Queries`, the number of D1 queries it cost
+(a request may make 50 on the free plan; the suite holds the friends, requests, search and poll answers
+to a handful). Run the suite with `LOCAL_DB_DIR=<the --persist-to directory>` and it seeds 40 friends
+and 40 requests straight into that local database, and checks the poll keeps the account online. Without
+them those checks are skipped. Never set either against a deployment.
+
+## Friends and the poll
+
+The friends list, the requests list and people search each read their rows in a fixed number of
+queries however many people there are, and never read anyone's picture (a card only says whether
+there is one and links to `/social/avatar/<name>`). `GET /social/me/poll` answers
+`{notifications, unread, pending}`, the bodies of `/social/me/notifications` and
+`/social/friends/pending` together in one call, and marks the account as seen so friends do not show it
+offline while an app is open. The two older routes still answer for apps already out. Every 429 carries
+`Retry-After` in seconds.
 
 ## Reading reports
 
