@@ -13,8 +13,8 @@
  *
  * ----------------------------------------------------------------------------
  * SOURCES - PLEASE VERIFY THESE URLS. They are "latest/rolling" upstream builds,
- * so they are intentionally NOT checksum pinned (unlike fetch-libmpv/fetch-fonts,
- * which pin a fixed asset). They also could NOT be test-downloaded in the
+ * so they are intentionally NOT checksum pinned (unlike fetch-fonts,
+ * which pins a fixed asset). They also could NOT be test-downloaded in the
  * environment that wrote this script. VERIFY EACH ONE AT RUNTIME.
  * ----------------------------------------------------------------------------
  *

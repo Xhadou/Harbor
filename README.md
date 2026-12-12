@@ -64,7 +64,7 @@ The app lands in `src-tauri/target/<your-target>/release/bundle/macos/Harbor.app
 
 > [!IMPORTANT]
 > Harbor is a media player and a client for the open Stremio addon protocol. It hosts, indexes, and ships no media, and it bundles no content addons. Use it with your own media and sources you are authorized to access. See the [Disclaimer](#disclaimer).
-> Harbor is not for-profit and is a passion project. Please leave an issue if you have feedback or a bug, so we can better address you. It is HIGHLY recommended that you build your OWN Harbor from the latest source when available, as our bundled releases will not include windows/os certification/sig (it is a free project) so to avoid any popups we suggest building it yourself. We will try to push updates frequently but we are sometimes segmented by our timezones so it may take some time for your bugs to be rolled into the update endpoint and for us to test it! Thank you for trying it out and helping us make it a better project!
+> Harbor is not for-profit and is a passion project. Please leave an issue if you have feedback or a bug, so we can better address you. It is HIGHLY recommended that you build your OWN Harbor from the latest source when available, as our bundled releases are not code signed (it is a free project) so to avoid any popups we suggest building it yourself. We will try to push updates frequently but we are sometimes segmented by our timezones so it may take some time for your bugs to be rolled into the update endpoint and for us to test it! Thank you for trying it out and helping us make it a better project!
 > **Mobile and TV apps are on the horizon.** Follow our [community Discord](https://discord.gg/yvafyeZmXh) for updates on their progress and availability.
 > <br/>
 
@@ -429,14 +429,13 @@ Harbor is built to keep your data on your machine.
 
 ## Install
 
-Download the latest build for macOS or Windows from the [Releases page](https://github.com/Xhadou/Harbor/releases), use the [unofficial Linux packages](https://github.com/Thunderhawkk/harbor-linux), or open Harbor in your browser.
+Download the latest build for macOS from the [Releases page](https://github.com/Xhadou/Harbor/releases), use the [unofficial Linux packages](https://github.com/Thunderhawkk/harbor-linux), or open Harbor in your browser.
 
-| Platform    | Format                                                                                          |
-| ----------- | ----------------------------------------------------------------------------------------------- |
-| **macOS**   | `.dmg` (macOS 15.0 or newer, Apple silicon)                                                     |
-| **Windows** | Harbor Shipyard installer (current user install), or `winget install HarborStremio.Harbor`      |
-| **Web**     | Open in any modern browser, nothing to install                                                  |
-| **Linux**   | [Unofficial `.deb`, `.rpm`, and Flatpak packages](https://github.com/Thunderhawkk/harbor-linux) |
+| Platform  | Format                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------- |
+| **macOS** | `.dmg` (macOS 15.0 or newer, Apple silicon)                                                     |
+| **Web**   | Open in any modern browser, nothing to install                                                  |
+| **Linux** | [Unofficial `.deb`, `.rpm`, and Flatpak packages](https://github.com/Thunderhawkk/harbor-linux) |
 
 > [!NOTE]
 > Linux packages above are community-maintained. Official Harbor Linux packages are coming soon.
@@ -479,7 +478,7 @@ Harbor is a Tauri 2 app: a React + TypeScript frontend and a Rust shell, with th
 - [`wasm-pack`](https://rustwasm.github.io/wasm-pack/) (only needed to rebuild the WASM stream core)
 
 > [!IMPORTANT]
-> Before your first build, run `pnpm run setup`. It fetches the native sidecars (libmpv, mpv, yt-dlp, ffmpeg, ffprobe) and bundled fonts into `src-tauri/`. These are platform specific and not committed, so a fresh clone will not build without this step. On Linux, extracting the ffmpeg static build needs `tar` and `xz`; on Windows, extracting mpv needs [7-Zip](https://www.7-zip.org/) (`7z` on `PATH`).
+> Before your first build, run `pnpm run setup`. It fetches the native sidecars (yt-dlp, ffmpeg, ffprobe) and bundled fonts into `src-tauri/`. These are platform specific and not committed, so a fresh clone will not build without this step. On Linux, extracting the ffmpeg static build needs `tar` and `xz`.
 
 <details>
 <summary><b>Run in development</b></summary>
@@ -508,11 +507,10 @@ pnpm dev
 ```bash
 pnpm install
 pnpm run setup
-pnpm tauri build --no-bundle   # the app binary
-pnpm shipyard                  # Harbor Shipyard, the Windows installer
+pnpm tauri build
 ```
 
-Bundles are emitted for macOS and Linux (dmg, deb, rpm, and AppImage). Windows installs through Harbor Shipyard.
+Bundles are emitted for macOS and Linux (dmg, deb, rpm, and AppImage).
 
 </details>
 
@@ -603,7 +601,7 @@ Directional, not a set of promises. Priorities shift with feedback.
 - [x] Live TV EPG guide and Multiview
 - [x] First class anime room with Kitsu and AniZip
 - [x] Theme studio with custom layouts
-- [x] macOS, Windows, and web launch builds
+- [x] macOS and web launch builds
 - [ ] Official Linux packages
 - [ ] Expanded casting device matrix (AirPlay 2, more Roku and Chromecast targets)
 - [ ] More translations
@@ -707,5 +705,5 @@ Thank you to everyone, named and unnamed, whose open work Harbor builds upon.
 [badge-tauri]: https://img.shields.io/badge/Tauri-2-24C8DB?style=for-the-badge&logo=tauri&logoColor=white&labelColor=1a1a1a
 [badge-react]: https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=white&labelColor=1a1a1a
 [badge-rust]: https://img.shields.io/badge/core-Rust%20to%20WASM-DEA584?style=for-the-badge&logo=rust&logoColor=white&labelColor=1a1a1a
-[badge-platforms]: https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Web-8a8a8a?style=for-the-badge&labelColor=1a1a1a
+[badge-platforms]: https://img.shields.io/badge/macOS%20%C2%B7%20Web-8a8a8a?style=for-the-badge&labelColor=1a1a1a
 [badge-linux-packages]: https://img.shields.io/badge/Linux-packages-8a8a8a?style=for-the-badge&labelColor=1a1a1a
