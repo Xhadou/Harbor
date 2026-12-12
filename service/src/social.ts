@@ -907,10 +907,37 @@ async function discardShare(env: Env, account: string, id: string): Promise<Resp
   return json({ ok: true });
 }
 
+/**
+ * The text of a notice that names a person is built here, from that person's name now, so a
+ * rename or a changed alias shows at once and the old name is never kept. The wording is the one
+ * `requestFriend`, `answerFriend` and `sendCollection` used to store. A notice without a person
+ * (the operator's) and one whose row it needs is gone keep the text stored with them.
+ */
+function noticeTitle(n: {
+  type: string;
+  title: string;
+  username: string | null;
+  alias: string | null;
+  share_name: string | null;
+}): string {
+  if (n.username === null) return n.title;
+  const name = n.alias || n.username;
+  if (n.type === "friend-request") return `${name} sent you a friend request`;
+  if (n.type === "friend-accepted") return `${name} accepted your friend request`;
+  if (n.type === "collection-share" && n.share_name !== null)
+    return `${name} sent you a collection: ${n.share_name}`;
+  return n.title;
+}
+
 async function notificationsOf(env: Env, account: string) {
   const { results } = await env.DB.prepare(
-    `SELECT n.id, n.type, n.actor, n.entity_id, n.title, n.at, n.read FROM notifications n
+    `SELECT n.id, n.type, n.actor, n.entity_id, n.title, n.at, n.read, u.username, p.alias,
+       CASE WHEN json_valid(s.body) THEN json_extract(s.body, '$.name') END AS share_name
+     FROM notifications n
      LEFT JOIN moderation m ON m.account = n.actor
+     LEFT JOIN users u ON u.id = n.actor
+     LEFT JOIN profiles p ON p.account = n.actor
+     LEFT JOIN shares s ON n.type = 'collection-share' AND s.id = n.entity_id AND s.recipient = n.account
      WHERE n.account = ? AND ${NOT_HIDDEN} ORDER BY n.at DESC LIMIT 50`,
   )
     .bind(account)
@@ -922,6 +949,9 @@ async function notificationsOf(env: Env, account: string) {
       title: string;
       at: number;
       read: number;
+      username: string | null;
+      alias: string | null;
+      share_name: string | null;
     }>();
   return {
     notifications: results.map((n) => ({
@@ -932,7 +962,7 @@ async function notificationsOf(env: Env, account: string) {
       actorId: n.actor ?? undefined,
       entityType: n.type === "friend-request" ? "friendEdge" : undefined,
       entityId: n.entity_id ?? undefined,
-      title: n.title,
+      title: noticeTitle(n),
     })),
     unread: results.filter((n) => n.read === 0).length,
   };

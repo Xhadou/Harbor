@@ -9,7 +9,8 @@
 //       WITHOUT `--var TOKEN_KEY`: checks sign-up, refresh, logout, /me and sync answer 500
 //       `server_misconfigured` there and leave no account or session behind.
 //   LOCAL_DB_DIR=<the --persist-to directory>   seeds 40 friends and 40 requests directly, and
-//       lets the hidden-account checks work without ADMIN_KEY.
+//       lets the hidden-account checks work without ADMIN_KEY. The checks that names in
+//       notifications follow a rename need it too (they use the real admin routes with ADMIN_KEY).
 //   ADMIN_KEY=<the server's --var ADMIN_KEY:...>   runs the moderation and ranking checks.
 //   Start the server with `--var COUNT_QUERIES:1` (the exact value 1) to also check query budgets.
 import { execFileSync } from "node:child_process";
@@ -890,6 +891,158 @@ ok("avatar removed", s === 200 && !d.avatarUrl, d);
     ok("its picture is served again", (await avatarOf()) === 200, null);
     ok("and its old notification is back", fromHidden(await inbox()), null);
     await call(`${A}/friends/${requestEdge}/decline`, {}, recovered.token);
+  }
+}
+// ---- names in notifications follow a rename (the title is built when it is read)
+{
+  const admin = process.env.ADMIN_KEY;
+  if (!DB_DIR) {
+    console.log("SKIP names in notifications (set LOCAL_DB_DIR; ADMIN_KEY uses the real routes)");
+  } else {
+    const n = Date.now() % 1e6;
+    // Three more sign-ups than the 10 an hour one address may make: start the count again.
+    sql("DELETE FROM attempts WHERE key LIKE 'signup:%';");
+    const make = async (username) => {
+      const [status, body] = await call("/themes/api/identity/api/register", {
+        username,
+        password: "longenough1",
+      });
+      ok(`${username} signs up`, status === 201, body);
+      return body;
+    };
+    const setAlias = (who, body) => call(`${A}/me/profile`, body, who.token, "PATCH");
+    // `sender` shares a collection with `reader` and `asker` asks `reader` to be friends, so the
+    // reader holds one notice of each kind that names a person and keeps both unanswered.
+    const sender = await make(`nmsnd${n}`);
+    const reader = await make(`nmrdr${n}`);
+    const asker = await make(`nmask${n}`);
+    const oldAlias = `Oldalias${n}`;
+    const askerAlias = `Askalias${n}`;
+    [s, d] = await setAlias(sender, { alias: oldAlias });
+    ok("the sender picks an alias", s === 200 && d.alias === oldAlias, d);
+    await setAlias(asker, { alias: askerAlias });
+    [s, d] = await call(`${A}/friends/request`, { handle: `nmrdr${n}` }, sender.token);
+    [s, d] = await call(`${A}/friends/${d.edge.id}/accept`, {}, reader.token);
+    ok("the reader accepts", s === 200, d);
+    [s, d] = await call(
+      `${A}/collections/send`,
+      { handle: `nmrdr${n}`, collection: shared },
+      sender.token,
+    );
+    ok("the sender shares a collection", s === 201, d);
+    const shareNoteId = d.id;
+    [s, d] = await call(`${A}/friends/request`, { handle: `nmrdr${n}` }, asker.token);
+    const askEdge = d.edge?.id;
+    const inboxOf = async (who) => (await call(`${A}/me/notifications`, null, who.token))[1];
+    const pollOf = async (who) => (await call(`${A}/me/poll`, null, who.token))[1];
+    const titles = (list) => list.notifications.map((x) => x.title).sort();
+    const expected = (senderName, askerName) =>
+      [
+        `${askerName} sent you a friend request`,
+        `${senderName} sent you a collection: ${shared.name}`,
+      ].sort();
+    const is = (list, senderName, askerName) =>
+      JSON.stringify(titles(list)) === JSON.stringify(expected(senderName, askerName));
+    let inbox = await inboxOf(reader);
+    ok("the titles read as they always did", is(inbox, oldAlias, askerAlias), titles(inbox));
+    const share = inbox.notifications.find((x) => x.type === "collection-share");
+    const ask = inbox.notifications.find((x) => x.type === "friend-request");
+    ok(
+      "and keep their fields",
+      share?.read === false &&
+        share.actorId === sender.user.id &&
+        share.entityId === shareNoteId &&
+        typeof share.createdAt === "string" &&
+        ask?.actorId === asker.user.id &&
+        ask.entityType === "friendEdge" &&
+        ask.entityId === askEdge &&
+        inbox.unread === 2,
+      inbox,
+    );
+    ok(
+      "the sender's acceptance notice names the reader",
+      (await inboxOf(sender)).notifications.some(
+        (x) => x.title === `nmrdr${n} accepted your friend request`,
+      ),
+      await inboxOf(sender),
+    );
+
+    // The sender changes their own display name: first as alias, then as displayName.
+    const ownAlias = `Ownalias${n}`;
+    await setAlias(sender, { alias: ownAlias });
+    inbox = await inboxOf(reader);
+    ok("a changed alias shows in the list", is(inbox, ownAlias, askerAlias), titles(inbox));
+    ok("the old alias is nowhere in it", !JSON.stringify(inbox).includes(oldAlias), inbox);
+    let poll = await pollOf(reader);
+    ok(
+      "the poll agrees",
+      is(poll, ownAlias, askerAlias) && !JSON.stringify(poll).includes(oldAlias),
+      poll,
+    );
+    const viaName = `Vianame${n}`;
+    await setAlias(sender, { displayName: viaName });
+    ok("so does the displayName spelling", is(await inboxOf(reader), viaName, askerAlias), null);
+    // The reader's own new name shows in what the sender was told.
+    await setAlias(reader, { alias: `Readalias${n}` });
+    ok(
+      "the reader's new alias shows in the sender's notice",
+      (await inboxOf(sender)).notifications.some(
+        (x) => x.title === `Readalias${n} accepted your friend request`,
+      ),
+      await inboxOf(sender),
+    );
+
+    // The operator renames or resets an account: the name it had does not come back.
+    await setAlias(sender, { alias: oldAlias });
+    let renamed;
+    if (admin) {
+      [s, d] = await call(
+        "/themes/api/admin/profile",
+        { handle: `nmsnd${n}`, action: "rename" },
+        admin,
+      );
+      ok("the operator renames the sender", s === 200 && d.username, d);
+      renamed = d.username;
+    } else {
+      renamed = `user${n}ab`;
+      sql(
+        `UPDATE users SET username = '${renamed}', username_key = '${renamed}' WHERE id = '${sender.user.id}'; UPDATE profiles SET alias = NULL WHERE account = '${sender.user.id}'; INSERT INTO notifications (id, account, type, actor, entity_id, title, at) VALUES ('mod-${n}', '${sender.user.id}', 'moderation', NULL, NULL, 'Your username was changed to ${renamed} because it broke the rules. Sign in with the new name.', ${Date.now()});`,
+      );
+    }
+    inbox = await inboxOf(reader);
+    ok("after a rename the titles use the new name", is(inbox, renamed, askerAlias), titles(inbox));
+    poll = await pollOf(reader);
+    ok(
+      "the old alias and username are nowhere in the list or the poll",
+      ![inbox, poll].some((x) => {
+        const text = JSON.stringify(x);
+        return text.includes(oldAlias) || text.includes(`nmsnd${n}`);
+      }),
+      [inbox, poll],
+    );
+    const modNotes = (await inboxOf(sender)).notifications.filter((x) => x.type === "moderation");
+    ok(
+      "a notice without a person keeps its text",
+      modNotes.length === 1 &&
+        modNotes[0].title ===
+          `Your username was changed to ${renamed} because it broke the rules. Sign in with the new name.` &&
+        modNotes[0].actorId === undefined,
+      modNotes,
+    );
+    // A reset clears the alias, so the title falls back to the username.
+    if (admin) {
+      [s, d] = await call(
+        "/themes/api/admin/profile",
+        { handle: `nmask${n}`, action: "reset" },
+        admin,
+      );
+      ok("the operator resets the asker", s === 200, d);
+    } else {
+      sql(`UPDATE profiles SET alias = NULL WHERE account = '${asker.user.id}';`);
+    }
+    inbox = await inboxOf(reader);
+    ok("after a reset the title uses the username", is(inbox, renamed, `nmask${n}`), titles(inbox));
+    ok("and the cleared alias is gone", !JSON.stringify(inbox).includes(askerAlias), inbox);
   }
 }
 // Every 429 says when to try again.
