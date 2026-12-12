@@ -76,7 +76,9 @@ const hi: Record<string, string> = {
   ...reviews,
   ...queueBasket,
   ...liveWeb,
+  ...newStrings,
 };
 
 export default hi;
 import videoCast from "./hi/video-cast";
+import newStrings from "./hi/new-strings";
