@@ -106,8 +106,7 @@ export function useBpCollectionFeed(
   const owned = useCollections();
 
   const mine = useMemo(
-    () =>
-      source === "all" || source === "mine" ? owned.map(ownedEntry) : [],
+    () => (source === "all" || source === "mine" ? owned.map(ownedEntry) : []),
     [owned, source],
   );
 
