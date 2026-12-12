@@ -14,6 +14,17 @@ class ContinueRuleTest {
         assertTrue(movieDoneWith((hour * 0.97).toLong(), hour, flaggedWatched = true))
     }
 
+    @Test fun aPositionIsFinishedFromNinetyPercent() {
+        assertTrue(positionFinished((hour * 0.91).toLong(), hour))
+        assertTrue(positionFinished((hour * 0.9).toLong(), hour))
+        assertFalse(positionFinished((hour * 0.89).toLong(), hour))
+        assertFalse(positionFinished(60_000, 0))
+    }
+
+    @Test fun aFilmAtNinetyOnePercentIsDone() {
+        assertTrue(movieDoneWith((hour * 0.91).toLong(), hour, flaggedWatched = false))
+    }
+
     @Test fun aFilmPlayedHalfwayStays() {
         assertFalse(movieDoneWith(hour / 2, hour, flaggedWatched = false))
     }

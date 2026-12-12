@@ -352,7 +352,7 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
             if ((dismissed[key] ?: dismissed[id] ?: -1L) >= t) return@mapNotNull null
             val pos = num(v["positionMs"]) ?: 0L
             val dur = num(v["durationMs"]) ?: 0L
-            if (pos <= 0 || (dur > 0 && pos.toDouble() / dur >= 0.92)) return@mapNotNull null
+            if (pos <= 0 || positionFinished(pos, dur)) return@mapNotNull null
             val type = v["type"]?.jsonPrimitive?.contentOrNull ?: "movie"
             if (type == "movie" && movieDoneWith(pos, dur, (filmMarks[id] ?: filmMarks[key] ?: -1L) >= t)) return@mapNotNull null
             t to LibItem(
