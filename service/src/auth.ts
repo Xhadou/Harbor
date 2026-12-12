@@ -1,5 +1,18 @@
 import { checkUsername } from "./moderation";
-import { type Env, HttpError, b64url, fromB64url, json, randomToken, readJson, sameText, sha256, sign, str, verify } from "./util";
+import {
+  type Env,
+  HttpError,
+  b64url,
+  fromB64url,
+  json,
+  randomToken,
+  readJson,
+  sameText,
+  sha256,
+  sign,
+  str,
+  verify,
+} from "./util";
 
 const ACCESS_MS = 60 * 60 * 1000;
 const REFRESH_MS = 120 * 24 * 60 * 60 * 1000;
@@ -38,8 +51,14 @@ export function publicUser(row: Pick<UserRow, "id" | "username">) {
 }
 
 async function derive(password: string, salt: Uint8Array, iterations: number): Promise<string> {
-  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations }, key, 256);
+  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, [
+    "deriveBits",
+  ]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt, iterations },
+    key,
+    256,
+  );
   return b64url(new Uint8Array(bits));
 }
 
@@ -51,7 +70,9 @@ function clientAddress(request: Request): string {
 
 /** At most `max` failures per `windowMs` for one key; the next one waits for the window to end. */
 async function checkRate(env: Env, key: string, max: number): Promise<void> {
-  const row = await env.DB.prepare("SELECT n, until FROM attempts WHERE key = ?").bind(key).first<{ n: number; until: number }>();
+  const row = await env.DB.prepare("SELECT n, until FROM attempts WHERE key = ?")
+    .bind(key)
+    .first<{ n: number; until: number }>();
   if (row && row.until > Date.now() && row.n >= max) throw new HttpError(429, "rate_limited");
 }
 
@@ -72,34 +93,65 @@ async function clearFailures(env: Env, key: string): Promise<void> {
 
 // ------------------------------------------------------------------ tokens
 
+let warnedNoKey = false;
+
+/** The signing key; without one nothing can be signed or checked, so every token call stops here. */
+function tokenKey(env: Env): string {
+  if (env.TOKEN_KEY) return env.TOKEN_KEY;
+  if (!warnedNoKey) {
+    warnedNoKey = true;
+    console.error(
+      "harbor-service: TOKEN_KEY is not set; sign-in is unavailable (wrangler secret put TOKEN_KEY)",
+    );
+  }
+  throw new HttpError(500, "server_misconfigured");
+}
+
 export async function accessToken(env: Env, account: string, sid: string): Promise<string> {
-  const payload = b64url(enc.encode(JSON.stringify({ a: account, s: sid, e: Date.now() + ACCESS_MS })));
-  return `v1.${payload}.${await sign(env.TOKEN_KEY, `v1.${payload}`)}`;
+  const key = tokenKey(env);
+  const payload = b64url(
+    enc.encode(JSON.stringify({ a: account, s: sid, e: Date.now() + ACCESS_MS })),
+  );
+  return `v1.${payload}.${await sign(key, `v1.${payload}`)}`;
 }
 
 /** The account a request is signed in as; 401 when the token is absent, forged or past its end. */
 export async function accountOf(request: Request, env: Env): Promise<string> {
+  const key = tokenKey(env);
   const header = request.headers.get("Authorization") ?? "";
   const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
   const parts = token.split(".");
   if (parts.length !== 3 || parts[0] !== "v1") throw new HttpError(401, "auth_required");
-  if (!(await verify(env.TOKEN_KEY, `v1.${parts[1]}`, parts[2]))) throw new HttpError(401, "auth_required");
+  if (!(await verify(key, `v1.${parts[1]}`, parts[2]))) throw new HttpError(401, "auth_required");
   try {
-    const claim = JSON.parse(new TextDecoder().decode(fromB64url(parts[1]))) as { a?: unknown; e?: unknown };
-    if (typeof claim.a === "string" && typeof claim.e === "number" && claim.e > Date.now()) return claim.a;
+    const claim = JSON.parse(new TextDecoder().decode(fromB64url(parts[1]))) as {
+      a?: unknown;
+      e?: unknown;
+    };
+    if (typeof claim.a === "string" && typeof claim.e === "number" && claim.e > Date.now())
+      return claim.a;
   } catch {
     /* falls through */
   }
   throw new HttpError(401, "auth_required");
 }
 
-async function openSession(env: Env, account: string) {
+/** A session's credentials, signed before anything is stored so a missing key leaves no rows. */
+async function newSession(env: Env, account: string) {
   const sid = randomToken(12);
   const secret = randomToken(32);
+  return { sid, secret, account, token: await accessToken(env, account, sid) };
+}
+
+async function storeSession(env: Env, s: Awaited<ReturnType<typeof newSession>>) {
   await env.DB.prepare("INSERT INTO sessions (sid, account, hash, expires) VALUES (?, ?, ?, ?)")
-    .bind(sid, account, await sha256(secret), Date.now() + REFRESH_MS)
+    .bind(s.sid, s.account, await sha256(s.secret), Date.now() + REFRESH_MS)
     .run();
-  return { token: await accessToken(env, account, sid), refresh: `${sid}.${secret}` };
+  return { token: s.token, refresh: `${s.sid}.${s.secret}` };
+}
+
+async function openSession(env: Env, account: string) {
+  return storeSession(env, await newSession(env, account));
 }
 
 async function userById(env: Env, id: string): Promise<UserRow | null> {
@@ -138,7 +190,9 @@ async function storeCredentials(env: Env, id: string, password: string, renewCod
     return null;
   }
   const code = newRecoveryCode();
-  await env.DB.prepare("UPDATE users SET salt = ?, hash = ?, iterations = ?, recovery = ? WHERE id = ?")
+  await env.DB.prepare(
+    "UPDATE users SET salt = ?, hash = ?, iterations = ?, recovery = ? WHERE id = ?",
+  )
     .bind(b64url(salt), hash, ITERATIONS, await sha256(normalizeCode(code)), id)
     .run();
   return code;
@@ -155,20 +209,39 @@ export async function register(request: Request, env: Env): Promise<Response> {
   const ip = `signup:${clientAddress(request)}`;
   await checkRate(env, ip, 10);
   const key = username.toLowerCase();
-  const taken = await env.DB.prepare("SELECT 1 AS x FROM users WHERE username_key = ?").bind(key).first();
+  const taken = await env.DB.prepare("SELECT 1 AS x FROM users WHERE username_key = ?")
+    .bind(key)
+    .first();
   if (taken) throw new HttpError(409, "username_taken");
   const id = crypto.randomUUID();
+  const pending = await newSession(env, id);
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const code = newRecoveryCode();
   const insert = await env.DB.prepare(
     "INSERT INTO users (id, username, username_key, salt, hash, iterations, recovery, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
   )
-    .bind(id, username, key, b64url(salt), await derive(password, salt, ITERATIONS), ITERATIONS, await sha256(normalizeCode(code)), new Date().toISOString())
+    .bind(
+      id,
+      username,
+      key,
+      b64url(salt),
+      await derive(password, salt, ITERATIONS),
+      ITERATIONS,
+      await sha256(normalizeCode(code)),
+      new Date().toISOString(),
+    )
     .run();
   if (!insert.meta.changes) throw new HttpError(409, "username_taken");
+  let session;
+  try {
+    session = await storeSession(env, pending);
+  } catch (e) {
+    // Without a session the new account could never be used, and its name would stay taken.
+    await env.DB.prepare("DELETE FROM users WHERE id = ?").bind(id).run();
+    throw e;
+  }
   // Counted as it happens, so one address cannot fill the table with accounts.
   await noteFailure(env, ip, 60 * 60 * 1000);
-  const session = await openSession(env, id);
   return json({ ...session, user: publicUser({ id, username }), recoveryCode: code }, 201);
 }
 
@@ -179,7 +252,9 @@ export async function login(request: Request, env: Env): Promise<Response> {
   if (!username || !password) throw new HttpError(401, "bad_credentials");
   const keys = [`login:ip:${clientAddress(request)}`, `login:user:${username.toLowerCase()}`];
   for (const k of keys) await checkRate(env, k, 10);
-  const row = await env.DB.prepare("SELECT * FROM users WHERE username_key = ?").bind(username.toLowerCase()).first<UserRow>();
+  const row = await env.DB.prepare("SELECT * FROM users WHERE username_key = ?")
+    .bind(username.toLowerCase())
+    .first<UserRow>();
   // Unknown names cost the same work, so the answer time does not say which names exist.
   const salt = row ? fromB64url(row.salt) : new Uint8Array(16);
   const got = await derive(password, salt, row?.iterations ?? ITERATIONS);
@@ -200,16 +275,19 @@ export async function recover(request: Request, env: Env): Promise<Response> {
   checkPassword(password);
   const keys = [`recover:ip:${clientAddress(request)}`, `recover:user:${username.toLowerCase()}`];
   for (const k of keys) await checkRate(env, k, 5);
-  const row = await env.DB.prepare("SELECT * FROM users WHERE username_key = ?").bind(username.toLowerCase()).first<UserRow>();
+  const row = await env.DB.prepare("SELECT * FROM users WHERE username_key = ?")
+    .bind(username.toLowerCase())
+    .first<UserRow>();
   if (!row || !code || !sameText(await sha256(code), row.recovery)) {
     for (const k of keys) await noteFailure(env, k, 60 * 60 * 1000);
     throw new HttpError(401, "recovery_invalid");
   }
   for (const k of keys) await clearFailures(env, k);
+  const pending = await newSession(env, row.id);
   const fresh = await storeCredentials(env, row.id, password, true);
   // Everything signed in before is signed out: the code was needed because a password was lost.
   await env.DB.prepare("DELETE FROM sessions WHERE account = ?").bind(row.id).run();
-  const session = await openSession(env, row.id);
+  const session = await storeSession(env, pending);
   return json({ ...session, user: publicUser(row), recoveryCode: fresh });
 }
 
@@ -236,15 +314,22 @@ export async function refresh(request: Request, env: Env): Promise<Response> {
   }
   const user = await userById(env, row.account);
   if (!user) throw new HttpError(401, "refresh_invalid");
-  let next = `${sid}.${secret}`;
-  if (current) {
-    const fresh = randomToken(32);
-    await env.DB.prepare("UPDATE sessions SET hash = ?, prev_hash = ?, prev_until = ?, expires = ? WHERE sid = ? AND hash = ?")
-      .bind(await sha256(fresh), row.hash, Date.now() + GRACE_MS, Date.now() + REFRESH_MS, sid, row.hash)
-      .run();
-    next = `${sid}.${fresh}`;
-  }
-  return json({ token: await accessToken(env, row.account, sid), refresh: next, user: publicUser(user) });
+  const token = await accessToken(env, row.account, sid);
+  const fresh = randomToken(32);
+  // A retry with the previous credential (its answer was lost) also gets a fresh one, and the
+  // credential it presented stays previous for the rest of its window; the unused one from the
+  // lost answer is dropped. Handing the previous one back would leave the device with a
+  // credential that stops working when the window closes.
+  const prevHash = current ? row.hash : row.prev_hash;
+  const prevUntil = current ? Date.now() + GRACE_MS : row.prev_until;
+  const r = await env.DB.prepare(
+    "UPDATE sessions SET hash = ?, prev_hash = ?, prev_until = ?, expires = ? WHERE sid = ? AND hash = ?",
+  )
+    .bind(await sha256(fresh), prevHash, prevUntil, Date.now() + REFRESH_MS, sid, row.hash)
+    .run();
+  // Another renewal changed the session first; the credential made here was never stored.
+  if (!r.meta.changes) throw new HttpError(409, "refresh_conflict");
+  return json({ token, refresh: `${sid}.${fresh}`, user: publicUser(user) });
 }
 
 export async function me(request: Request, env: Env): Promise<Response> {
@@ -254,11 +339,12 @@ export async function me(request: Request, env: Env): Promise<Response> {
 }
 
 export async function logout(request: Request, env: Env): Promise<Response> {
+  const key = tokenKey(env);
   const header = request.headers.get("Authorization") ?? "";
   const parts = header.slice(7).trim().split(".");
   try {
     const claim = JSON.parse(new TextDecoder().decode(fromB64url(parts[1]))) as { s?: unknown };
-    if (typeof claim.s === "string" && (await verify(env.TOKEN_KEY, `v1.${parts[1]}`, parts[2]))) {
+    if (typeof claim.s === "string" && (await verify(key, `v1.${parts[1]}`, parts[2]))) {
       await env.DB.prepare("DELETE FROM sessions WHERE sid = ?").bind(claim.s).run();
     }
   } catch {

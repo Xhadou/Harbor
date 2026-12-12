@@ -27,7 +27,8 @@ cd relay && npx wrangler deploy
 ```
 
 `TOKEN_KEY` signs access tokens; changing it signs everyone out of their current access token
-(refresh tokens still work).
+(refresh tokens still work). Without it every sign-in call answers 500 `{"error":"server_misconfigured"}`
+(and the log says so once) without creating accounts or sessions.
 
 ## Test
 
@@ -36,6 +37,11 @@ npx wrangler d1 execute harbor-service --local --file schema.sql
 npx wrangler dev --port 8788 --var TOKEN_KEY:local-test-key &
 node test/protocol.mjs                              # BASE=https://... runs it against a deployment
 ```
+
+To also check sign-up without a signing key, start a second local server on the same database
+without `--var TOKEN_KEY` (for example `--port 8789 --inspector-port 9330`) and run
+`BASE_NO_KEY=http://127.0.0.1:8789 node test/protocol.mjs`. Sign-ups are limited to 10 an hour per
+address, so run the suite on a fresh local database (`--persist-to <dir>`) each time.
 
 ## Reading reports
 
