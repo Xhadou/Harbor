@@ -4,7 +4,6 @@ import { downloadText } from "@/lib/download-text";
 import { getCuesAnySource, subtitleDownloadError } from "@/lib/subtitles/extract";
 import { invoke } from "@tauri-apps/api/core";
 import { toSrt } from "@/lib/subtitles/serialize";
-import { isWindowsDesktop } from "@/lib/platform";
 import { isAssTrack, isImageSubTrack } from "@/lib/player/sub-format";
 import { hasCustomMpvSubtitleStyle } from "@/lib/player/mpv-tuning";
 import { clearImportedSubs } from "@/lib/player/imported-subs";
@@ -47,8 +46,6 @@ import { useVideoDownload } from "./use-video-download";
 import { useWebviewMemory } from "./use-webview-memory";
 import { useCaptionsPopoutOpen } from "@/lib/player/captions-popout-state";
 import { sdhSafeForLanguage } from "@/lib/subtitles/sdh-filter";
-
-const HDR_NATIVE_GAMMAS = new Set(["pq", "hlg"]);
 
 export function usePlayerMedia(params: {
   src: PlayerSrc;
@@ -233,25 +230,10 @@ export function usePlayerMedia(params: {
     prepareLiveSync,
   ]);
 
-  // Whether the video actually renders inside Harbor's webview. This mirrors the
-  // `embedActive` value the player bridge sends to mpv (use-player-bridge.ts):
-  // embedded only when mpv is set to embed AND HDR is not forcing its own opaque
-  // window. "True HDR, separate window" keeps playerMpvEmbed on but moves the
-  // video to a separate VO window, so keying only off playerMpvEmbed drew the
-  // HTML subtitle overlay on the Harbor window while mpv played elsewhere.
-  const videoInHarborWebview =
-    engine === "mpv"
-      ? settings.playerMpvEmbed && !(isWindowsDesktop() && settings.playerHdrOpaqueWindow)
-      : false;
-  const subEmbed = engine === "mpv" && videoInHarborWebview;
-  const mpvNativeWindow = engine === "mpv" && !videoInHarborWebview;
-  const hdrNativeSurface =
-    engine === "mpv" &&
-    isWindowsDesktop() &&
-    !settings.playerHdrToSdr &&
-    HDR_NATIVE_GAMMAS.has(snap.hdrGamma) &&
-    (settings.playerHdrOpaqueWindow ||
-      (settings.playerMpvEmbed && settings.playerHdrStage !== "off"));
+  // Whether the video renders inside Harbor's webview, mirroring the `embedActive`
+  // value the player bridge sends to mpv (use-player-bridge.ts).
+  const subEmbed = engine === "mpv" && settings.playerMpvEmbed;
+  const mpvNativeWindow = engine === "mpv" && !settings.playerMpvEmbed;
   const selectedSubTrack = snap.subtitleTracks.find((t) => t.selected) ?? null;
   const subAssOverridden = settings.subAssOverride !== "no" && settings.subAssOverride !== "scale";
   const selectedAssSub = isAssTrack(selectedSubTrack);
@@ -263,11 +245,7 @@ export function usePlayerMedia(params: {
   // the HTML cue overlay cannot interpret those options.
   const customNativeSubStyle = subEmbed && hasCustomMpvSubtitleStyle(settings.mpvExtraOptions);
   const subNativeRender =
-    hdrNativeSurface ||
-    subAssNative ||
-    mpvNativeWindow ||
-    customNativeSubStyle ||
-    (subEmbed && selectedImageSub);
+    subAssNative || mpvNativeWindow || customNativeSubStyle || (subEmbed && selectedImageSub);
   const assNativeActive = selectedAssSub && (subNativeRender || !subEmbed);
   const imageNativeActive = selectedImageSub && (subNativeRender || !subEmbed);
   const assNormalizeScale = useAssNormalize({
@@ -311,13 +289,12 @@ export function usePlayerMedia(params: {
   });
   const captionsPopout = useCaptionsPopoutOpen();
   useEffect(() => {
-    if (!subEmbed && !hdrNativeSurface && !mpvNativeWindow) return;
+    if (!subEmbed && !mpvNativeWindow) return;
     if (!bridgeReady) return;
     bridgeRef.current?.setSubVisible(subNativeRender && !captionsPopout);
   }, [
     subEmbed,
     mpvNativeWindow,
-    hdrNativeSurface,
     subNativeRender,
     selectedSubTrack?.id,
     bridgeReady,
@@ -335,7 +312,7 @@ export function usePlayerMedia(params: {
     sourceUrl: src.url,
     lang: settings.secondarySubLang,
     nativeReady: engine === "mpv" && bridgeReady && mpvMediaReadyForStyle,
-    nativeRender: hdrNativeSurface && !captionsPopout,
+    nativeRender: false,
     bridgeKey,
     placement: settings.subSecondaryPlacement,
     marginY: settings.subMarginY,

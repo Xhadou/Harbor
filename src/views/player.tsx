@@ -108,7 +108,6 @@ import { useSportsDockSurface } from "./player/hooks/use-sports-dock-surface";
 import { useVideoFill } from "./player/hooks/use-video-fill";
 import { useLivePictureEq } from "./player/hooks/use-live-picture-eq";
 import { useAnime4k } from "./player/hooks/use-anime4k";
-import { useHdrStage } from "./player/hooks/use-hdr-stage";
 import { useSdrBoostGate } from "./player/hooks/use-sdr-boost-gate";
 import { PlayerOverlayLayers, type PlayerOverlayLayersProps } from "./player/player-overlay-layers";
 import { StillWatchingPrompt } from "./player/still-watching-prompt";
@@ -116,7 +115,6 @@ import { SourceErrorCard } from "./player/source-error-card";
 import { EndScreen } from "./player/end-screen";
 import { useEndScreen } from "./player/hooks/use-end-screen";
 import { LeaveConfirmModal } from "@/components/player/leave-confirm-modal";
-import { HdrStageBridge } from "./player/hdr-stage-bridge";
 import { setSkipSegmentsView } from "@/lib/skip-intro/segment-store";
 import { markStreamDead, STUB_TTL_MS } from "@/lib/dead-streams";
 import type { VolumeIndicatorState } from "@/components/player/volume-indicator";
@@ -130,8 +128,6 @@ import { PlayerInteractionLockControls } from "@/components/player/player-intera
 import { usePlayerInteractionLock } from "./player/hooks/use-player-interaction-lock";
 import { isNextAired } from "@/lib/cw-resurface";
 import { exitAnyFullscreen } from "@/lib/fullscreen-state";
-
-let hdrFallbackNoticeShown = false;
 
 /** `leaving`: closed, and kept a moment to fade out over the page (lib/player-leave.ts). */
 export function PlayerView({ src, leaving = false }: { src: PlayerSrc; leaving?: boolean }) {
@@ -389,7 +385,6 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     binding: screenLockBinding,
     lock: lockScreen,
     unlock: unlockScreen,
-    wakeControls: wakeScreenLockControls,
   } = usePlayerInteractionLock();
 
   const { adjacent, swappingEp, goToEpisode } = useEpisodeNavigation({
@@ -1347,36 +1342,15 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     enabled: settings.mpvTweaks?.["inverse-tone-mapping"] === "yes",
   });
 
-  const { requested: hdrStageRequested, confirmed: hdrStageActive } = useHdrStage({
-    sourceKey: src.url,
-    engine,
-    embedActive,
-    hdrGamma: snap.hdrGamma,
-    playerHdrStage: docked ? "off" : settings.playerHdrStage,
-    playerHdrToSdr: settings.playerHdrToSdr,
-    onFallback: () => {
-      if (hdrFallbackNoticeShown) return;
-      hdrFallbackNoticeShown = true;
-      showSyncToast(
-        "error",
-        t("For reliable HDR on this display, switch to True HDR, separate window in Settings."),
-      );
-    },
-  });
   // Mirrors where StageOverlays renders the panel, so it never sits open while hidden.
-  const shortcutsAvailable = !docked && !pipMode && !hdrStageActive;
+  const shortcutsAvailable = !docked && !pipMode;
   shortcutsAvailableRef.current = shortcutsAvailable;
   const closeShortcuts = shortcuts.close;
   useEffect(() => {
     if (!shortcutsAvailable) closeShortcuts();
   }, [closeShortcuts, shortcutsAvailable]);
 
-  const { mpvEmbedWindowsActive, stageBg } = embedFlags(
-    engine,
-    embedActive,
-    snap.videoWidth,
-    snap.videoHeight,
-  );
+  const { stageBg } = embedFlags(engine, embedActive, snap.videoWidth, snap.videoHeight);
   const { loaderActive } = useEverPlayed({
     url: src.url,
     status: snap.status,
@@ -1601,7 +1575,6 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     foreignNotice,
     onDismissForeign: () => setForeignNotice(null),
     streamPillVariant,
-    mpvEmbedWindowsActive,
     setStreamCheckOpen,
     dismissStreamPill,
     dvrOpen,
@@ -1746,7 +1719,7 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
           }}
         />
       )}
-      {!docked && !hdrStageActive && <PlayerOverlayLayers {...overlayProps} />}
+      {!docked && <PlayerOverlayLayers {...overlayProps} />}
       {endScreen.open && (
         <EndScreen
           mode={endScreen.mode}
@@ -1773,7 +1746,7 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
           onDismiss={endScreen.dismiss}
         />
       )}
-      {!docked && !hdrStageActive && (
+      {!docked && (
         <PlayerInteractionLockControls
           enabled={screenLockEnabled}
           locked={screenLocked}
@@ -1815,53 +1788,6 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
         />
       )}
       {!tenFoot && <LeaveConfirmModal />}
-      <HdrStageBridge
-        active={hdrStageRequested}
-        payload={{
-          snap,
-          src,
-          shellId: settings.playerShellId,
-          engine,
-          visible: showChrome,
-          fullscreen,
-          resolvedImdbId,
-          tmdbKey: settings.tmdbKey ?? null,
-          canChangeEpisode,
-          hasPrevEp: hasPrevEpisodeNow,
-          hasNextEp: hasNextEpisodeNow,
-          pipMode,
-          screenLocked,
-          screenLockEnabled,
-          screenLockControlsVisible,
-          hotkeys: settings.hotkeys,
-        }}
-        handlers={{
-          playPause: playPauseToggle,
-          fullscreen: toggleFullscreen,
-          seek: seekTo,
-          seekStep,
-          rememberSub: rememberSubChoice,
-          setSubtitleTrack: (id) => bridgeRef.current?.setSubtitleTrack(id),
-          setSecondarySubtitleTrack: (id) => bridgeRef.current?.setSecondarySubtitleTrack(id),
-          addSubtitle: (url, lang, title, select, metadata) =>
-            bridgeRef.current?.addSubtitle(url, lang, title, select, metadata) ??
-            Promise.resolve(false),
-          pip: togglePipMode,
-          cast: () => cast.openCastMenu(null),
-          back: backFromPlayer,
-          prevEp: playPrev,
-          nextEp: playNext,
-          pickAnother: pickAnotherOrGuide,
-          screenshot: () => frameGrab.trigger(),
-          menuOpen: setAnyMenuOpen,
-          activity: () => {
-            wakeChrome();
-            if (screenLocked) wakeScreenLockControls();
-          },
-          lock: lockScreen,
-          unlock: unlockScreen,
-        }}
-      />
     </main>
   );
 }

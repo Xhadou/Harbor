@@ -123,8 +123,6 @@ export function mpvBridgeHarness(prefs = { volume: 0.35, muted: false }, options
     "./mpv-failure": failures,
     "./pause-trace": pauseTrace,
     "@/lib/platform": {
-      isWindowsDesktop: () => true,
-      isLinuxDesktop: () => false,
       isMacDesktop: () => false,
     },
     "@/lib/tauri-unlisten": { makeSafeTauriUnlisten: (fn: unknown) => fn },

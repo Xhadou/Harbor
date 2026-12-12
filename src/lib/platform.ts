@@ -42,16 +42,8 @@ export function applyOsDataset(): void {
   document.documentElement.dataset.os = osClass();
 }
 
-export function isLinuxDesktop(): boolean {
-  return osClass() === "linux";
-}
-
 export function isMacDesktop(): boolean {
   return osClass() === "macos";
-}
-
-export function isWindowsDesktop(): boolean {
-  return osClass() === "windows";
 }
 
 export function isAndroid(): boolean {

@@ -1,5 +1,5 @@
 import { useT } from "@/lib/i18n";
-import { isLinuxDesktop, isMacDesktop } from "@/lib/platform";
+import { isMacDesktop } from "@/lib/platform";
 import { Section } from "./shared";
 import { BetaChannelRow, UpdatesRow } from "./advanced-panel";
 import { RollbackRow } from "./rollback-row";
@@ -11,7 +11,7 @@ const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window
 
 export function UpdatesPanel() {
   const t = useT();
-  const supportsInAppUpdates = isTauri && !isLinuxDesktop();
+  const supportsInAppUpdates = isTauri;
 
   return (
     <>

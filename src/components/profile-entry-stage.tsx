@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AvatarImage } from "@/components/avatar-image";
 import { useCoverNativeChrome } from "@/chrome/mac/use-native-chrome-cover";
-import { isLinuxDesktop } from "@/lib/platform";
 import {
   ENTRY_TIMELINES,
   discDuration,
@@ -127,7 +126,7 @@ function learnPicture(src: string): void {
 /**
  * Where the light can be drawn: in a worker (best: the page's own work cannot hold it
  * up), on the page, or not at all, in which case the entry is the dark and the avatar
- * only. Linux is never asked: its web view can say yes and then draw in software.
+ * only.
  */
 type LightHome = "worker" | "page" | "none";
 let lightHome: LightHome = "none";
@@ -137,11 +136,6 @@ let lightAsked = false;
 function findLightHome(): void {
   if (lightAsked) return;
   lightAsked = true;
-  try {
-    if (isLinuxDesktop()) return;
-  } catch {
-    return;
-  }
   const onPage = () => {
     try {
       if (document.createElement("canvas").getContext("webgl2")) lightHome = "page";

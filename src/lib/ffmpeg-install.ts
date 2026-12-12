@@ -1,9 +1,9 @@
-import { isLinuxDesktop, isMacDesktop, isWeb } from "@/lib/platform";
+import { isMacDesktop, isWeb } from "@/lib/platform";
 
 export function ffmpegInstallStep(): string {
   const userAgent = typeof navigator === "undefined" ? "" : navigator.userAgent;
   const isMac = isMacDesktop() || (isWeb() && /Mac/.test(userAgent));
-  const isLinux = isLinuxDesktop() || (isWeb() && /Linux/.test(userAgent));
+  const isLinux = isWeb() && /Linux/.test(userAgent);
 
   if (isMac) return "Open a terminal and run: brew install ffmpeg";
   if (isLinux) {

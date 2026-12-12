@@ -161,13 +161,11 @@ import {
   isVisible,
 } from "@/lib/keyboard-navigation";
 import { enterBigPicture, useBigPicture } from "@/lib/big-picture";
-import { moveMainToMonitor } from "@/lib/monitors";
 import { BpErrorBoundary } from "@/views/big-picture/bp-error-boundary";
 import { shouldAutoStartBigPicture, shouldOfferBigPicture } from "@/views/big-picture/bp-logic";
 import { releaseBigPictureFullscreen } from "@/views/big-picture/use-bp-fullscreen";
 import { getNavFocusTarget } from "@/lib/keyboard-navigation/geometry";
 import { SFX } from "@/lib/sfx";
-import { startMediaSessionWindowTracking } from "@/lib/media-session";
 import { QueueBasket } from "@/components/queue-basket/queue-basket";
 
 const importAnime = () => import("@/views/anime");
@@ -938,16 +936,8 @@ function Shell({ onReady }: { onReady?: () => void }) {
       kidProfileActive: kid !== null,
     });
     if (!go) return;
-    // Move Harbor onto the chosen monitor before entering Big Picture, so the
-    // fullscreen that follows binds to that display. Automatic skips the move
-    // and leaves the window where the window-state plugin restored it.
-    const display = settings.bigPictureDisplay;
-    if (display.mode === "explicit") {
-      void moveMainToMonitor(display.monitor).then(() => enterBigPicture());
-      return;
-    }
     enterBigPicture();
-  }, [settings.bigPictureAutoStart, settings.bigPictureDisplay, kid]);
+  }, [settings.bigPictureAutoStart, kid]);
 
   useKeyboardNavigation({
     enabled: settings.tvNavigation && !player && !picker && !bigPicture,
@@ -1476,8 +1466,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
     inert: !top,
     "data-layer-inactive": !top ? "" : undefined,
   });
-
-  useEffect(() => startMediaSessionWindowTracking(), []);
 
   const overlayPinned = useOverlayPinned();
   // The section at the bottom of the stack is the one Back returns to (see useIdleEvict). Held

@@ -100,7 +100,6 @@ function harness(initial: DownloadItem[] = []) {
         };
       },
     },
-    "@/lib/platform": { isWindowsDesktop: () => true },
     "@/lib/torrent/local-engine": {
       localEngineStreamRef: () => null,
       pauseTorrentUsage: () => {},

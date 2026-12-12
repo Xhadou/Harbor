@@ -11,7 +11,6 @@ import { loadSecrets } from "@/lib/secret-store";
 import { moveSecretsOutOfStoredSettings } from "@/lib/settings/secret-fields";
 import { loadInstallFeatures } from "@/lib/features/install";
 import { initSubtitleCache } from "@/lib/subtitles/subtitle-cache";
-import { hdrOverlayEmitAction } from "@/lib/hdr-overlay";
 import "@/index.css";
 import "flag-icons/css/flag-icons.min.css";
 import { startTaskbarProgress } from "@/lib/download/taskbar-progress";
@@ -25,9 +24,6 @@ const CaptionsApp = lazy(() =>
 );
 const ModalOverlayApp = lazy(() =>
   import("@/views/modal-overlay-app").then((module) => ({ default: module.ModalOverlayApp })),
-);
-const HdrOverlayApp = lazy(() =>
-  import("@/views/hdr-overlay-app").then((module) => ({ default: module.HdrOverlayApp })),
 );
 const PipApp = lazy(() => import("@/views/pip").then((module) => ({ default: module.PipApp })));
 const VideoPipApp = lazy(() =>
@@ -86,19 +82,9 @@ function detectCaptions(): boolean {
   return false;
 }
 
-function detectHdrOverlay(): boolean {
-  if (new URLSearchParams(window.location.search).get("harbor-overlay") === "1") return true;
-  try {
-    const w = getCurrentWindow();
-    if (w.label === "harbor-hdr-overlay") return true;
-  } catch {}
-  return false;
-}
-
 const isPip = detectPipMode();
 const isVideoPip = detectVideoPip();
 const isModal = detectModalOverlay();
-const isHdrOverlay = detectHdrOverlay();
 const isCaptions = detectCaptions();
 const isRemote = detectRemoteMode();
 applyOsDataset();
@@ -115,7 +101,7 @@ if (isRemote) {
   document.body.style.userSelect = "auto";
   document.body.style.cursor = "auto";
 }
-if (isModal || isHdrOverlay || isVideoPip) {
+if (isModal || isVideoPip) {
   document.documentElement.style.background = "transparent";
   document.body.style.background = "transparent";
   document.body.style.backgroundColor = "transparent";
@@ -131,8 +117,6 @@ if (import.meta.env.DEV)
     isPip,
     "modal =",
     isModal,
-    "hdr =",
-    isHdrOverlay,
     "remote =",
     isRemote,
     "label =",
@@ -144,7 +128,7 @@ if (import.meta.env.DEV)
       }
     })(),
   );
-if (import.meta.env.DEV && !isPip && !isVideoPip && !isModal && !isHdrOverlay && !isRemote) {
+if (import.meta.env.DEV && !isPip && !isVideoPip && !isModal && !isRemote) {
   void import("./lib/streams/__fixtures__/verify").then((m) => m.logVerificationReport());
 }
 function revealRoot() {
@@ -224,10 +208,10 @@ function MainRoot() {
   return <App onReady={markAppReady} />;
 }
 
-/** PIP, modal, captions, HDR overlay and the detached player all load this same
+/** PIP, modal, captions and the detached player all load this same
  *  index.html and share its localStorage. Opening one must not evict caches the main window
  *  is in the middle of using. */
-const isAuxWindow = isPip || isVideoPip || isModal || isHdrOverlay || isCaptions;
+const isAuxWindow = isPip || isVideoPip || isModal || isCaptions;
 
 async function mount() {
   // Must run before anything writes: on a full localStorage every setItem throws, and the
@@ -238,8 +222,8 @@ async function mount() {
   await Promise.all([awardsReady, loadSecrets(), ensureUiLocale(getUiLanguage())]);
   // Keys an older build left in stored copies of the settings move to the secret store.
   if (!isAuxWindow && "__TAURI_INTERNALS__" in window) moveSecretsOutOfStoredSettings();
-  if (!isHdrOverlay && !isModal && !isCaptions) void initSubtitleCache();
-  if (!isHdrOverlay && !isModal && !isCaptions && !isPip && !isVideoPip) startTaskbarProgress();
+  if (!isModal && !isCaptions) void initSubtitleCache();
+  if (!isModal && !isCaptions && !isPip && !isVideoPip) startTaskbarProgress();
   // The loading animation's player is fetched on first use; fetch it once the launch is over
   // so the first loader a page shows starts moving at once.
   if (!isAuxWindow) window.setTimeout(() => void loadLottie().catch(() => {}), 4000);
@@ -249,9 +233,7 @@ async function mount() {
         // One boundary around the window's app and StartupReady, so the splash is taken
         // down when the app is on screen and not while its script is still arriving.
         <Suspense fallback={null}>
-          {isHdrOverlay ? (
-            <HdrOverlayApp />
-          ) : isCaptions ? (
+          {isCaptions ? (
             <CaptionsApp />
           ) : isModal ? (
             <ModalOverlayApp />
@@ -260,7 +242,7 @@ async function mount() {
           ) : (
             <PipApp />
           )}
-          {!isHdrOverlay && <StartupReady />}
+          <StartupReady />
         </Suspense>
       ) : (
         <MainRoot />
@@ -269,10 +251,5 @@ async function mount() {
   );
 }
 void mount().catch(() => {
-  if (isHdrOverlay) {
-    void hdrOverlayEmitAction("hdr-stage://dead", {
-      stageId: new URLSearchParams(window.location.search).get("stageId"),
-    });
-  }
   console.error("[harbor] application startup failed");
 });

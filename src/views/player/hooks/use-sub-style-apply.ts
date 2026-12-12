@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { isLinuxDesktop, isMacDesktop } from "@/lib/platform";
+import { isMacDesktop } from "@/lib/platform";
 import { applyMotionInterp } from "@/lib/player/motion-interp";
 import {
   applySubPos,
@@ -112,7 +112,7 @@ export function useSubStyleApply(params: {
 
   useEffect(() => {
     if (engine !== "mpv") return;
-    if ((isMacDesktop() || isLinuxDesktop()) && settings.playerMpvEmbed) return;
+    if (isMacDesktop() && settings.playerMpvEmbed) return;
     if (!bridgeReady) return;
     if (!mediaReady || !sourceGamma) return;
     void applyMotionInterp(settings.playerMotionInterp && !svpActive);

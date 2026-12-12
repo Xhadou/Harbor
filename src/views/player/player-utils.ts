@@ -2,8 +2,7 @@ import { createHtml5Bridge } from "@/lib/player/html5";
 import { createMpvBridge, probeMpv, type MpvRect } from "@/lib/player/mpv";
 import { createExternalMpvBridge, type ExternalMpvOptions } from "@/lib/player/external-mpv";
 import type { PlayerBridge } from "@/lib/player/bridge";
-import type { MonitorInfo } from "@/lib/monitors";
-import { isLinuxDesktop, isMacDesktop, isWindowsDesktop } from "@/lib/platform";
+import { isMacDesktop } from "@/lib/platform";
 
 export const SYNC_DRIFT_TOLERANCE_S = 0.6;
 export const SYNC_SUPPRESS_MS = 1400;
@@ -34,16 +33,11 @@ export function embedFlags(
   mpvEmbed: boolean,
   videoWidth: number,
   videoHeight: number,
-): { mpvEmbedWindowsActive: boolean; stageBg: string } {
+): { stageBg: string } {
   const embedOn = engine === "mpv" && mpvEmbed;
-  const mpvEmbedWindowsActive = embedOn && isWindowsDesktop();
   const hasFrame = videoWidth > 0 && videoHeight > 0;
   const macShowing = embedOn && isMacDesktop() && hasFrame;
-  const linuxShowing = embedOn && isLinuxDesktop() && hasFrame;
-  return {
-    mpvEmbedWindowsActive,
-    stageBg: mpvEmbedWindowsActive || macShowing || linuxShowing ? "" : "bg-black",
-  };
+  return { stageBg: macShowing ? "" : "bg-black" };
 }
 
 export function formatNames(names: string[]): string {
@@ -61,13 +55,10 @@ export async function pickBridge(
     hdrToSdr: boolean;
     embed?: boolean;
     anime4kShaders?: string[];
-    d3d11Flip?: boolean;
     macEdr?: boolean;
     renderer?: "gpu-next" | "gpu";
     forceYuv420p?: boolean;
     extraOptions?: string;
-    separateDisplay?: MonitorInfo | null;
-    separateCoverTaskbar?: boolean;
     getEmbedRect?: () => Promise<MpvRect | null> | MpvRect | null;
     /** Set when playback runs in the user's own external mpv instead of the one inside Harbor. */
     external?: ExternalMpvOptions | null;

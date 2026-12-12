@@ -3,7 +3,6 @@ import {
   DEFAULT_CONTROLLER_CURSOR_SIZE,
 } from "@/lib/gamepad/cursor";
 import { DEFAULT_FULLSCREEN_CLOCK_SIZE_PX } from "@/lib/local-time";
-import { AUTO_DISPLAY } from "@/lib/monitors";
 import type { Settings, SecondaryProfilePrivileges } from "./types";
 
 export const STORAGE_KEY = "harbor.settings";
@@ -277,8 +276,6 @@ export const DEFAULT: Settings = {
   playerAnime4kAnimeOnly: true,
   playerAnime4kIndicator: true,
   playerMpvEmbed: true,
-  playerSeparateDisplay: AUTO_DISPLAY,
-  playerSeparateCoverTaskbar: true,
   playerP2pChip: true,
   showQualityInfo: false,
   stremioServerTranscode: false,
@@ -401,7 +398,6 @@ export const DEFAULT: Settings = {
   aiWebSearch: false,
   aiWebSource: "jina",
   keenableKey: "",
-  playerD3d11Flip: true,
   mpvExtraOptions: "",
   mpvQuality: "balanced",
   mpvHwdec: "auto",
@@ -422,20 +418,17 @@ export const DEFAULT: Settings = {
   seekBackStepShortSec: 3,
   seekForwardStepShortSec: 3,
   shareWatchPresence: false,
-  playerHdrOpaqueWindow: false,
   playerEscExitsFullscreen: true,
   playerConfirmLeave: true,
   tvNavigation: true,
   playerTvNavigation: false,
   bigPictureButton: true,
   bigPictureAutoStart: false,
-  bigPictureDisplay: AUTO_DISPLAY,
   bigPictureSound: "cinematic",
   bigPictureMosaic: true,
   bigPictureBackdropZoom: true,
   tabHotkeys: true,
   bigPictureOverscan: null,
-  playerHdrStage: "auto",
   opensubtitlesApiKey: "",
   theIntroDbKey: "",
   jimakuToken: "",

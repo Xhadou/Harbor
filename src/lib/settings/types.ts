@@ -9,7 +9,6 @@ import type { FullscreenClockFormat, FullscreenClockStyle } from "@/lib/local-ti
 import type { SubtitleOffsetPosition, SubtitleOffsetSize } from "@/lib/player/subtitle-offset";
 import type { BufferSizeId } from "@/lib/player/buffer-profile";
 import type { UiLanguage } from "@/lib/i18n/languages";
-import type { DisplaySelection } from "@/lib/monitors";
 
 export type StreamingService =
   | "netflix"
@@ -335,10 +334,6 @@ export type Settings = {
   playerAnime4kAnimeOnly: boolean;
   playerAnime4kIndicator: boolean;
   playerMpvEmbed: boolean;
-  /** Where the separate mpv window opens. Windows only; see src/lib/monitors.ts. */
-  playerSeparateDisplay: DisplaySelection;
-  /** Fill the whole monitor (cover the taskbar) for the separate mpv window. */
-  playerSeparateCoverTaskbar: boolean;
   playerP2pChip: boolean;
   showQualityInfo: boolean;
   stremioServerTranscode: boolean;
@@ -480,7 +475,6 @@ export type Settings = {
   aiWebSearch: boolean;
   aiWebSource: "jina" | "keenable";
   keenableKey: string;
-  playerD3d11Flip: boolean;
   mpvExtraOptions: string;
   mpvQuality: "balanced" | "performance" | "quality";
   mpvHwdec: "auto" | "on" | "off";
@@ -501,15 +495,12 @@ export type Settings = {
   seekBackStepShortSec: number;
   seekForwardStepShortSec: number;
   shareWatchPresence: boolean;
-  playerHdrOpaqueWindow: boolean;
   playerEscExitsFullscreen: boolean;
   playerConfirmLeave: boolean;
   tvNavigation: boolean;
   playerTvNavigation: boolean;
   bigPictureButton: boolean;
   bigPictureAutoStart: boolean;
-  /** Which monitor Big Picture opens on at startup. Windows only. */
-  bigPictureDisplay: DisplaySelection;
   bigPictureSound: "none" | "glass" | "modern" | "retro" | "cinematic";
   bigPictureMosaic: boolean;
   bigPictureBackdropZoom: boolean;
@@ -526,7 +517,6 @@ export type Settings = {
    * every desktop window a crop margin it never had.
    */
   bigPictureOverscan: number | null;
-  playerHdrStage: "auto" | "off" | "always";
   opensubtitlesApiKey: string;
   theIntroDbKey: string;
   jimakuToken: string;
