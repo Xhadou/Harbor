@@ -503,7 +503,7 @@ object Stremio {
         val ticked = if (nowFlagged && series && id.startsWith("tt") && !videos.isNullOrEmpty()) WatchedBits.withWatched(watched, videos, videoId) else null
         val state = JsonObject(BLANK_STATE + old + mapOf(
             "lastWatched" to JsonPrimitive(now),
-            "timeOffset" to JsonPrimitive(if (ratio >= 0.9) 0 else offsetMs),
+            "timeOffset" to JsonPrimitive(if (ratio >= CW_FINISHED_RATIO) 0 else offsetMs),
             "duration" to JsonPrimitive(durationMs),
             "video_id" to JsonPrimitive(videoId),
             "timeWatched" to JsonPrimitive(offsetMs),
