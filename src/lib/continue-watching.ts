@@ -3,6 +3,7 @@ import { useAuth } from "@/lib/auth";
 import { useProfiles, hidesSharedCw } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
 import { listLocalCw, localCwSourceEnabled, subscribeLocalCw } from "@/lib/local-cw";
+import { isMovieWatchedLocal } from "@/lib/movie-watched";
 import { animeCwIdsVersion, subscribeAnimeCwIds } from "@/lib/anime-cw-ids";
 import { dedupeAnimeCw, warmCwAnimeIdentities } from "@/lib/cw-anime-identity";
 import { isCwDismissed, useCwDismissVersion } from "@/lib/cw-dismiss";
@@ -15,6 +16,7 @@ import {
   episodeFromVideoId,
   isCwMember,
   library,
+  localCwFlaggedWatched,
   resumeSourceForItem,
   type ExternalCwSource,
   type LibraryItem,
@@ -54,7 +56,7 @@ export function localToLibraryItem(e: ReturnType<typeof listLocalCw>[number]): L
       video_id:
         e.videoId ??
         (e.season != null && e.episode != null ? `${e.id}:${e.season}:${e.episode}` : undefined),
-      flaggedWatched: e.durationMs > 0 && e.positionMs / e.durationMs >= 0.9 ? 1 : 0,
+      flaggedWatched: localCwFlaggedWatched(e, e.type === "movie" && isMovieWatchedLocal(e.id)),
       lastWatched: new Date(e.t).toISOString(),
     },
     removed: false,
@@ -120,9 +122,7 @@ export function useContinueWatching(excludeId?: string, limit = 12): CwCard[] {
   const { settings } = useSettings();
   const { activeProfile, profiles } = useProfiles();
   const isNuvioProvider = settings.accountProvider === "nuvio";
-  const hideSharedCw =
-    !isNuvioProvider &&
-    hidesSharedCw(settings, activeProfile, profiles);
+  const hideSharedCw = !isNuvioProvider && hidesSharedCw(settings, activeProfile, profiles);
   const cwSources = settings.cwSources;
   useEffect(() => {
     setExternalCwSources({
