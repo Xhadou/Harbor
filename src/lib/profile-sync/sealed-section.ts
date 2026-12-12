@@ -161,7 +161,8 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
       if (isStructurallyEmpty(plain)) return;
       const cached = readStored(cachePrefix, profileId);
       const before = cached ? await unpack(await openVault(key, context, cached)) : null;
-      if (before != null && stable(before) === stable(plain)) return;
+      const beforeKey = before != null ? stable(before) : null;
+      if (beforeKey !== null && beforeKey === stable(plain)) return;
       const seal = async (payload: unknown) =>
         sealVault(key, context, spec.compress ? await pack(payload) : payload);
       const sizeOf = async (payload: unknown) => byteLength(JSON.stringify(await seal(payload)));
@@ -173,7 +174,7 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
         const fit = spec.fit ? await spec.fit(plain, budget, sizeOf) : null;
         setNotSyncing(status, true);
         if (!fit) return;
-        if (before != null && stable(before) === stable(fit.payload)) return;
+        if (beforeKey !== null && beforeKey === stable(fit.payload)) return;
         sealed = await seal(fit.payload);
       } else {
         setNotSyncing(status, false);
@@ -206,6 +207,13 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
       }
     }).then(() => refresh(profileId));
 
+  // Sealing reads stores, serialises, compresses and encrypts the whole document: let the
+  // browser pick a quiet moment (after five seconds at the latest) rather than a busy one.
+  const whenIdle = (run: () => void) => {
+    if (typeof requestIdleCallback === "function") requestIdleCallback(run, { timeout: 5000 });
+    else setTimeout(run, 0);
+  };
+
   let timer: ReturnType<typeof setTimeout> | null = null;
   const due = new Set<string>();
   let dueAll = false;
@@ -219,7 +227,9 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
       const list = dueAll ? ids() : [...due];
       dueAll = false;
       due.clear();
-      for (const id of list) void refresh(id);
+      whenIdle(() => {
+        for (const id of list) void refresh(id);
+      });
     }, delayMs);
   };
 
