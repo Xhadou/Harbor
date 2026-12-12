@@ -1082,7 +1082,10 @@ test("backups neither enroll another device nor erase this device's channel or s
         flushSecrets: async () => {},
       },
       "@/lib/storage-recovery": h.recovery,
-      "@/lib/removed-feature-keys": { isRemovedFeatureKey: () => false },
+      "@/lib/removed-feature-keys": {
+        isRemovedFeatureKey: () => false,
+        REMOVED_FEATURES_PURGED_KEY: "harbor.removed-features.purged.v1",
+      },
       "@/lib/local-library": {
         localLibraryReady: async () => {},
         readLocalLibrary: () => ({}),

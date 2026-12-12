@@ -50,6 +50,7 @@ test("a backup ignores keys of removed features on restore", async () => {
       "harbor.ratings.v1.p_a": "{}",
       "harbor.ratingposters.v1": "{}",
       "harbor.favorites.v1.p_a": "[]",
+      [REMOVED_FEATURES_PURGED_KEY]: "1",
     },
   });
   const parsed = parseBackup(text);

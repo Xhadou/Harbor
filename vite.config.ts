@@ -216,12 +216,9 @@ export default defineConfig(({ mode }) => {
       },
       proxy: Object.fromEntries(
         [
-          "store.steampowered.com",
           "www.youtube.com",
           "kick.com",
           "graphql.anilist.co",
-          "openlibrary.org",
-          "covers.openlibrary.org",
           "www.googleapis.com",
           "www.wikidata.org",
           "api.deepseek.com",
