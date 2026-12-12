@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { subscribeActivity, type ActivityState } from "@/lib/discord/presence";
 import { socialPatch } from "./client";
-import { currentAuthor, isAccountOwnerProfile } from "@/lib/theme-auth";
+import { currentAuthor, isAccountOwnerProfile, subscribeAuthor } from "@/lib/theme-auth";
 import { useSettings } from "@/lib/settings";
 import { createPresenceGate } from "./presence-gate";
 import { rateLimitDelayOf } from "./rate-limit";
@@ -29,6 +29,7 @@ let current: WatchingPayload | null = null;
 let startedAt = 0;
 const gate = createPresenceGate();
 let debounceTimer: number | null = null;
+let blockTimer: number | null = null;
 
 function buildPayload(s: ActivityState): WatchingPayload | null {
   const partySize = s.party ? Math.max(1, s.party.size) : 0;
@@ -61,12 +62,33 @@ async function push(payload: WatchingPayload | null): Promise<void> {
   await socialPatch("/social/me/profile", { watching: payload });
 }
 
+function clearBlockTimer(): void {
+  if (blockTimer != null) window.clearTimeout(blockTimer);
+  blockTimer = null;
+}
+
+// While a 429 wait is running the gate refuses everything, and nothing else wakes the sender
+// when playback has stopped. One timer sends whatever the state is once the wait is over.
+function sendWhenUnblocked(): void {
+  const wait = gate.blockedFor(Date.now());
+  if (wait <= 0) return;
+  clearBlockTimer();
+  blockTimer = window.setTimeout(() => {
+    blockTimer = null;
+    if (currentAuthor()) send();
+  }, wait);
+}
+
 function send(): void {
   const payload = current ? { ...current, startedAt: startedAt || undefined } : null;
-  if (!gate.check(payload, Date.now())) return;
-  void push(payload).catch((error: unknown) =>
-    gate.failed(rateLimitDelayOf(error) ?? undefined, Date.now()),
-  );
+  if (!gate.check(payload, Date.now())) {
+    sendWhenUnblocked();
+    return;
+  }
+  void push(payload).catch((error: unknown) => {
+    gate.failed(rateLimitDelayOf(error) ?? undefined, Date.now());
+    sendWhenUnblocked();
+  });
 }
 
 function onActivity(s: ActivityState): void {
@@ -91,11 +113,16 @@ export function useWatchShare(): void {
       return;
     }
     const offActivity = subscribeActivity(onActivity);
+    const offAuthor = subscribeAuthor(() => {
+      if (!currentAuthor()) clearBlockTimer();
+    });
     const beat = window.setInterval(() => {
       if (current) send();
     }, KEEPALIVE_CHECK_MS);
     return () => {
       offActivity();
+      offAuthor();
+      clearBlockTimer();
       window.clearInterval(beat);
     };
   }, [on]);

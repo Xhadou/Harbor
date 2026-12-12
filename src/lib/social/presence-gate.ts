@@ -41,6 +41,10 @@ export function createPresenceGate() {
       if (payload) hasShared = true;
       return true;
     },
+    /** How much of a rate-limit wait is left at `now`. */
+    blockedFor(now: number): number {
+      return Math.max(0, blockedUntil - now);
+    },
     /**
      * The send did not reach the service: the next check sends again, once any wait the
      * service asked for (a 429's Retry-After) is over.

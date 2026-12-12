@@ -119,3 +119,14 @@ test("a failure with no rate limit is retried at once, as before", () => {
   gate.failed(undefined, 1000);
   assert.equal(gate.check(watching(1, 1001), 1001), true);
 });
+
+test("the gate reports how long a rate-limit wait still has to run", () => {
+  const gate = createPresenceGate();
+  assert.equal(gate.blockedFor(0), 0);
+  gate.check(watching(0, 0), 0);
+  gate.failed(2 * MIN, 1000);
+  assert.equal(gate.blockedFor(1000), 2 * MIN);
+  assert.equal(gate.blockedFor(2 * MIN), 1000);
+  assert.equal(gate.blockedFor(2 * MIN + 1000), 0);
+  assert.equal(gate.blockedFor(10 * MIN), 0);
+});
