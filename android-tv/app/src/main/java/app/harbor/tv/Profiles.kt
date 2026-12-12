@@ -69,7 +69,7 @@ internal suspend fun requestRenewal(refresh: String, send: suspend (body: String
 class HarborAccount(private val prefs: SharedPreferences) {
     private val api = "https://harbor-service.foreverwillin1.workers.dev"
     /**
-     * The fork's own sync service (vault-sync/): the sections upstream's server won't store,
+     * The fork's own sync service (service/): the sections upstream's server won't store,
      * the same protocol and the same Harbor sign-in. Mirrors own-backend.ts on the Mac.
      */
     private val ownSync = api
