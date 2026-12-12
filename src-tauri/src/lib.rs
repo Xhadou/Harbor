@@ -86,8 +86,6 @@ mod external_player;
 mod fullscreen;
 #[cfg(desktop)]
 mod harbor_lan;
-#[cfg(desktop)]
-mod hdr_overlay;
 mod install_features;
 #[cfg(target_os = "macos")]
 mod mac_native;
@@ -95,8 +93,6 @@ mod mac_native;
 mod media_controls;
 #[cfg(desktop)]
 mod modal_overlay;
-#[cfg(desktop)]
-mod monitors;
 #[cfg(desktop)]
 mod mpv;
 #[cfg(desktop)]
@@ -451,7 +447,6 @@ pub fn run() {
                 .with_denylist(&[
                     #[cfg(target_os = "macos")]
                     "main",
-                    "harbor-hdr-overlay",
                     "harbor-cf-solver",
                 ])
                 .with_state_flags(
@@ -603,8 +598,6 @@ pub fn run() {
             mac_native::mac_native_dock_take,
             #[cfg(target_os = "macos")]
             cursor_mac::mac_cursor_hide_until_moved,
-            monitors::list_monitors,
-            monitors::move_main_to_monitor,
             crash_report::take_startup_crash_report,
             fonts::install_sub_font,
             fonts::remove_sub_font,
@@ -703,8 +696,6 @@ pub fn run() {
             mpv::mpv_set_geometry,
             mpv::mpv_force_below,
             mpv::mpv_export_log,
-            mpv::mpv_set_hdr_stage,
-            mpv::display_hdr_active,
             mpv::mpv_on_pip_changed,
             mpv::mpv_screenshot_data_url,
             mpv::mpv_save_screenshot,
@@ -724,18 +715,10 @@ pub fn run() {
             modal_overlay::modal_overlay_emit_action,
             modal_overlay::modal_overlay_sync,
             modal_overlay::modal_overlay_get_pending,
-            hdr_overlay::hdr_overlay_open,
-            hdr_overlay::hdr_overlay_show,
-            hdr_overlay::hdr_overlay_close,
-            hdr_overlay::hdr_overlay_hide,
-            hdr_overlay::hdr_overlay_sync,
-            hdr_overlay::hdr_overlay_emit_props,
-            hdr_overlay::hdr_overlay_emit_action,
             mpv::mpv_sub_add,
             mpv::mpv_sub_remove,
             mpv::sub_download,
             mpv::mpv_stop,
-            mpv::mpv_release_media,
             mpv::mpv_restore_media_surface,
             pip::pip_open,
             pip::pip_get_session,

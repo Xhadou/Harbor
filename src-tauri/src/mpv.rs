@@ -46,7 +46,6 @@ pub struct MpvStartArgs {
     pub hdr_to_sdr: Option<bool>,
     pub embed: Option<bool>,
     pub anime4k_shaders: Option<Vec<String>>,
-    pub d3d11_flip: Option<bool>,
     pub mac_edr: Option<bool>,
     pub is_live: Option<bool>,
     pub startup_profile: Option<String>,
@@ -54,7 +53,6 @@ pub struct MpvStartArgs {
     pub extra_options: Option<String>,
     pub renderer: Option<String>,
     pub force_yuv420p: Option<bool>,
-    pub separate_display: Option<crate::monitors::MonitorInfo>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
@@ -1568,17 +1566,6 @@ pub async fn mpv_force_below(_app: AppHandle) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub async fn mpv_set_hdr_stage(_app: AppHandle, active: bool) -> Result<(), String> {
-    let _ = active;
-    Ok(())
-}
-
-#[tauri::command]
-pub async fn display_hdr_active(_app: AppHandle) -> Result<bool, String> {
-    Ok(false)
-}
-
-#[tauri::command]
 pub async fn mpv_save_screenshot(
     state: State<'_, MpvState>,
     path: String,
@@ -2497,13 +2484,6 @@ pub async fn mpv_stop(app: AppHandle, state: State<'_, MpvState>) -> Result<(), 
     }
     let _ = app;
     Ok(())
-}
-
-#[tauri::command]
-pub async fn mpv_release_media(app: AppHandle, state: State<'_, MpvState>) -> Result<bool, String> {
-    let _ = app;
-    let _ = state;
-    Ok(false)
 }
 
 #[tauri::command]
