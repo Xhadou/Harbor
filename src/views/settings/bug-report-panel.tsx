@@ -1,4 +1,4 @@
-import { AlertTriangle, AtSign, Award, FileText, User } from "./icons";
+import { Activity, AlertTriangle, AtSign, Award, FileText, User } from "./icons";
 import { GitHubIcon } from "@/components/github-icon";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
@@ -13,6 +13,9 @@ import {
   type Severity,
 } from "@/lib/bug-report";
 import { useSettings } from "@/lib/settings";
+import { copyText } from "@/lib/clipboard-text";
+import { saveTextFileWithPath } from "@/lib/download-text";
+import { buildRequestLogText } from "@/lib/request-log";
 import { usePlaylists } from "@/lib/iptv/playlists-store";
 import { useT } from "@/lib/i18n";
 import { SettingRow } from "./kit";
@@ -268,6 +271,15 @@ export function BugReportPanel() {
       </Section>
 
       <Section
+        title={t("Request log")}
+        subtitle={t(
+          "If titles, artwork or episode images load slowly, this log shows which requests were slow.",
+        )}
+      >
+        <RequestLogRow />
+      </Section>
+
+      <Section
         title={t("Contact & credit")}
         subtitle={t(
           "Optional. Leave your contact details if we may follow up, and choose whether you want public credit.",
@@ -370,6 +382,63 @@ function ExportLogButton() {
             ? t("Export again")
             : t("Export log")}
       </SButton>
+    </SettingRow>
+  );
+}
+
+function RequestLogRow() {
+  const t = useT();
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+
+  const run = async (action: "copy" | "save") => {
+    setBusy(true);
+    setNote(null);
+    setFailed(null);
+    try {
+      const text = await buildRequestLogText();
+      if (action === "copy") {
+        if (await copyText(text)) setNote(t("Request log copied."));
+        else setFailed(t("Could not copy the request log."));
+      } else {
+        const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+        const { saved } = await saveTextFileWithPath(
+          `harbor-request-log-${stamp}.txt`,
+          text,
+          ["txt"],
+          "Text",
+          { nativeFailure: "throw" },
+        );
+        if (saved) setNote(t("Request log saved."));
+      }
+    } catch (e) {
+      setFailed(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <SettingRow
+      icon={<Activity size={18} strokeWidth={1.9} />}
+      label={t("Request timing log")}
+      desc={
+        note ??
+        t(
+          "How long recent requests took, slowest first. It stays on this device until you send it to someone, and addresses are shortened so keys and account details are left out.",
+        )
+      }
+      warn={failed ? t("Export failed: {error}", { error: failed }) : undefined}
+    >
+      <div className="flex flex-wrap items-center gap-2.5">
+        <SButton onClick={() => void run("copy")} disabled={busy}>
+          {t("Copy request log")}
+        </SButton>
+        <SButton onClick={() => void run("save")} disabled={busy}>
+          {t("Save request log…")}
+        </SButton>
+      </div>
     </SettingRow>
   );
 }

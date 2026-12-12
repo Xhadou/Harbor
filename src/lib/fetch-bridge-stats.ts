@@ -43,7 +43,7 @@ function emptyOutcomes(): Record<BridgeOutcome, number> {
   return { ok: 0, error: 0, timeout: 0, abort: 0 };
 }
 
-function percentile(sorted: number[], fraction: number): number {
+export function percentile(sorted: number[], fraction: number): number {
   if (sorted.length === 0) return 0;
   const index = Math.min(sorted.length - 1, Math.max(0, Math.ceil(fraction * sorted.length) - 1));
   return Math.round(sorted[index]);

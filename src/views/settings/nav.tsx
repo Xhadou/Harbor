@@ -7064,6 +7064,25 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
+    label: "Request log",
+    section: "bug",
+    anchorTitle: "Request log",
+    keywords: ["network log", "slow loading", "slow images", "request timing", "app is slow"],
+  },
+  {
+    label: "Request timing log",
+    section: "bug",
+    anchorTitle: "Request log",
+    keywords: [
+      "copy request log",
+      "save request log",
+      "network timing",
+      "slow artwork",
+      "slow thumbnails",
+      "export network log",
+    ],
+  },
+  {
     label: "Contact & credit",
     section: "bug",
     anchorTitle: "Contact & credit",

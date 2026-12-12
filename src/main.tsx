@@ -15,6 +15,7 @@ import "@/index.css";
 import "flag-icons/css/flag-icons.min.css";
 import { startTaskbarProgress } from "@/lib/download/taskbar-progress";
 import { proactiveStorageCleanup } from "@/lib/storage-recovery";
+import { startRequestLog } from "@/lib/request-log";
 
 // The small windows (captions, overlays, picture in picture) load this same page. Each is
 // fetched by the window that shows it, because between them they import the whole player
@@ -218,6 +219,7 @@ async function mount() {
   // first unguarded one during the initial render kills the tree before onReady fires, so
   // the boot splash never clears. Cleaning up from inside a component is too late.
   if (!isAuxWindow) proactiveStorageCleanup();
+  if (!isAuxWindow) startRequestLog();
   await loadInstallFeatures();
   await Promise.all([awardsReady, loadSecrets(), ensureUiLocale(getUiLanguage())]);
   // Keys an older build left in stored copies of the settings move to the secret store.
