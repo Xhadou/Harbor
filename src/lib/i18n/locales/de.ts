@@ -17,6 +17,7 @@ import contextActionsFallback from "./context-actions-fallback";
 import settingsRefinements from "./de/settings-refinements";
 import sweep from "./de/sweep";
 import used from "./de/used";
+import newStrings from "./de/new-strings";
 import surfaces from "./de/surfaces";
 import surfaces2 from "./de/surfaces2";
 import surfaces3 from "./de/surfaces3";
@@ -76,6 +77,7 @@ const de: Record<string, string> = {
 
   ...sweep,
   ...used,
+  ...newStrings,
   ...surfaces,
   ...surfaces2,
   ...surfaces3,
