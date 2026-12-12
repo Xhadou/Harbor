@@ -123,6 +123,27 @@ ok("private profile shows nothing to strangers", d.private === true && d.counts.
 ok("private profile shows to friends", d.counts.watched === 12, d);
 [s, d] = await call(`${A}/users/search?q=${friendName.slice(0, 8)}`, null, recovered.token);
 ok("search finds by prefix", d.users.some((u) => u.handle === friendName.toLowerCase()), d);
+// ---- people rankings (a throwaway list, never the real ones)
+[s, d] = await call("/admin/rankings", { lists: { "selftest-acting-all": "[]" } }, "wrong-key", "PUT");
+ok("rankings upload needs the admin key", s === 401, d);
+if (process.env.ADMIN_KEY) {
+  const list = JSON.stringify([{ id: 1, rank: 1, name: "Test Person" }]);
+  [s, d] = await call("/admin/rankings", { lists: { "selftest-acting-all": list } }, process.env.ADMIN_KEY, "PUT");
+  ok("rankings upload", s === 200 && d.stored === 1, d);
+  [s, d] = await call("/rank/selftest-acting-all.json");
+  ok("a ranking is public", s === 200 && d[0].name === "Test Person", d);
+  [s, d] = await call("/admin/rankings", { lists: { "bad key!": "[]" } }, process.env.ADMIN_KEY, "PUT");
+  ok("odd list names are refused", s === 400, d);
+  [s, d] = await call("/admin/rankings", { lists: { "selftest-acting-all": "{not json" } }, process.env.ADMIN_KEY, "PUT");
+  ok("a list that is not JSON is refused", s === 400, d);
+  [s, d] = await call("/admin/rankings", { lists: { "selftest-acting-all": "" } }, process.env.ADMIN_KEY, "PUT");
+  ok("an empty text removes it", s === 200, d);
+  [s, d] = await call("/rank/selftest-acting-all.json");
+  ok("and it is gone", s === 404, d);
+}
+[s, d] = await call("/rank/..%2Fusers.json");
+ok("ranking names are checked", s === 404, d);
+
 // ---- collections sent to a friend
 const shared = { id: "col-1", name: "Rainy day films", description: "For when it pours", items: [
   { id: "tt0111161", type: "movie", name: "The Shawshank Redemption", poster: "https://image.tmdb.org/t/p/w342/x.jpg" },

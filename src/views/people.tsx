@@ -50,7 +50,7 @@ export function PeopleView({ init }: { init: PeopleInit }) {
 
   const [source, setSource] = useSessionState<RankSource>(
     "people.source",
-    init?.source ?? "harbor",
+    init?.source ?? "trending",
   );
   const [dept, setDept] = useSessionState<PeopleDept>("people.department", init?.dept ?? "Acting");
   const [country, setCountry] = useSessionState<string | null>("people.country", null);
@@ -73,7 +73,11 @@ export function PeopleView({ init }: { init: PeopleInit }) {
       if (cancelled || !m) return;
       setManifest(m);
       if (m.countries) setCountries(m.countries);
-      if (Array.isArray(m.sources) && m.sources.length > 0) setSources(m.sources);
+      if (Array.isArray(m.sources) && m.sources.length > 0) {
+        setSources(m.sources);
+        // A list the service does not publish (such as the old Harbor Rank) moves to one it does.
+        setSource((now) => (m.sources.includes(now) ? now : m.sources[0]));
+      }
     });
     return () => {
       cancelled = true;

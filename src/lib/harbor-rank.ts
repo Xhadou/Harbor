@@ -1,5 +1,7 @@
-import { evictLocalPrefix, idbCacheGet } from "@/lib/idb-cache";
+import { evictLocalPrefix, idbCacheGet, idbCacheSet } from "@/lib/idb-cache";
 import type { KnownForEntry } from "./rankings";
+import { safeFetch } from "./safe-fetch";
+import { HARBOR_API_BASE } from "./config/endpoints";
 
 export type RankSource =
   | "harbor"
@@ -115,9 +117,12 @@ export const HARBOR_RANK_WEIGHTS: ScoreComponents = {
   roles: 0.12,
 };
 
-// The rankings were published by a Harbor service that no longer runs. Only the snapshots saved
-// on this device are read; nothing is requested.
-const MANIFEST_KEY = "harbor.rank.manifest.v1";
+// Harbor's own service publishes the lists once a week (service/scripts/refresh-rankings.mjs).
+// A copy kept on this device is used when the service cannot be reached, for up to two weeks.
+const FEED_BASE = `${HARBOR_API_BASE}/rank`;
+const STALE_MS = 6 * 60 * 60 * 1000;
+const KEEP_MS = 14 * 24 * 60 * 60 * 1000;
+const MANIFEST_KEY = "harbor.rank.manifest.v2";
 
 evictLocalPrefix("harbor.rank.", (key) => key === MANIFEST_KEY);
 
@@ -126,19 +131,37 @@ function listKey(source: RankSource, dept: PeopleDept, country: string | null): 
 }
 
 function snapshotKey(source: RankSource, dept: PeopleDept, country: string | null): string {
-  return `harbor.rank.${listKey(source, dept, country)}.v1`;
+  return `harbor.rank.${listKey(source, dept, country)}.v2`;
+}
+
+function listUrl(source: RankSource, dept: PeopleDept, country: string | null): string {
+  return `${FEED_BASE}/${source}-${dept.toLowerCase()}-${country ?? "all"}.json`;
+}
+
+function buildResult(source: RankSource, raw: unknown): RankListResult | null {
+  const list = Array.isArray(raw)
+    ? raw
+    : Array.isArray((raw as { list?: unknown } | null)?.list)
+      ? (raw as { list: unknown[] }).list
+      : null;
+  if (!list) return null;
+  if (source === "harbor") return { source: "harbor", list: list as HarborRankExplanation[] };
+  return { source, list: list as PersonRankEntry[] };
 }
 
 type MemEntry = { at: number; result: RankListResult };
 
+let manifestMem: { at: number; manifest: RankManifest } | null = null;
+let manifestInflight: Promise<RankManifest | null> | null = null;
 const listMem = new Map<string, MemEntry>();
+const listInflight = new Map<string, Promise<RankListResult | null>>();
 
 function readManifestSnapshot(): RankManifest | null {
   try {
     const raw = localStorage.getItem(MANIFEST_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { at: number; manifest: RankManifest };
-    if (!parsed?.manifest?.sources) return null;
+    if (!parsed?.manifest?.sources || Date.now() - parsed.at > KEEP_MS) return null;
     return parsed.manifest;
   } catch {
     return null;
@@ -146,9 +169,32 @@ function readManifestSnapshot(): RankManifest | null {
 }
 
 export async function fetchRankManifest(): Promise<RankManifest | null> {
-  return readManifestSnapshot();
+  if (manifestMem && Date.now() - manifestMem.at < STALE_MS) return manifestMem.manifest;
+  if (manifestInflight) return manifestInflight;
+  const cached = readManifestSnapshot();
+  manifestInflight = (async () => {
+    try {
+      const res = await safeFetch(`${FEED_BASE}/manifest.json`, { cache: "no-cache" });
+      if (!res.ok) return cached;
+      const j = (await res.json()) as RankManifest;
+      if (!j?.sources || !Array.isArray(j.departments)) return cached;
+      manifestMem = { at: Date.now(), manifest: j };
+      try {
+        localStorage.setItem(MANIFEST_KEY, JSON.stringify(manifestMem));
+      } catch {
+        // ignore
+      }
+      return j;
+    } catch {
+      return cached;
+    } finally {
+      manifestInflight = null;
+    }
+  })();
+  return manifestInflight;
 }
 
+/** No born-today list is built, so the manifest names none. */
 export async function fetchFeaturedPeople(_file: string): Promise<FeaturedPerson[]> {
   return [];
 }
@@ -174,12 +220,15 @@ function warmRankSnapshot(source: RankSource, dept: PeopleDept, country: string 
   void idbCacheGet(snapshotKey(source, dept, country))
     .then((entry) => {
       const result = (entry?.data as RankListResult | undefined) ?? null;
-      if (result?.list && !listMem.has(key)) listMem.set(key, { at: entry!.at, result });
+      if (result?.list && entry && Date.now() - entry.at < KEEP_MS && !listMem.has(key)) {
+        listMem.set(key, { at: entry.at, result });
+      }
     })
     .finally(() => warming.delete(key));
 }
 
-export async function fetchRankList(
+/** The copy kept on this device, for when the service cannot be reached. */
+async function savedList(
   source: RankSource,
   dept: PeopleDept,
   country: string | null,
@@ -189,7 +238,42 @@ export async function fetchRankList(
   if (mem) return mem.result;
   const entry = await idbCacheGet(snapshotKey(source, dept, country)).catch(() => null);
   const result = (entry?.data as RankListResult | undefined) ?? null;
-  if (!result?.list) return null;
-  if (!listMem.has(key)) listMem.set(key, { at: entry!.at, result });
+  if (!result?.list || !entry || Date.now() - entry.at >= KEEP_MS) return null;
+  listMem.set(key, { at: entry.at, result });
   return result;
+}
+
+export async function fetchRankList(
+  source: RankSource,
+  dept: PeopleDept,
+  country: string | null,
+): Promise<RankListResult | null> {
+  const key = listKey(source, dept, country);
+  const mem = listMem.get(key);
+  if (mem && Date.now() - mem.at < STALE_MS) return mem.result;
+  const existing = listInflight.get(key);
+  if (existing) return existing;
+  const run = (async () => {
+    try {
+      // Only the lists the service says it has are asked for.
+      const manifest = await fetchRankManifest();
+      if (!manifest) return await savedList(source, dept, country);
+      if (!manifest.sources.includes(source)) return null;
+      const res = await safeFetch(listUrl(source, dept, country), { cache: "no-cache" });
+      if (!res.ok || (res.headers.get("content-type") ?? "").includes("html")) {
+        return await savedList(source, dept, country);
+      }
+      const result = buildResult(source, await res.json());
+      if (!result) return await savedList(source, dept, country);
+      listMem.set(key, { at: Date.now(), result });
+      void idbCacheSet(snapshotKey(source, dept, country), { at: Date.now(), data: result });
+      return result;
+    } catch {
+      return await savedList(source, dept, country);
+    } finally {
+      listInflight.delete(key);
+    }
+  })();
+  listInflight.set(key, run);
+  return run;
 }

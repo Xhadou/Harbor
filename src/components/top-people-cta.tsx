@@ -1,22 +1,22 @@
 import { ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
-import { fetchRankList, peekRankSnapshot, type HarborRankExplanation } from "@/lib/harbor-rank";
+import { fetchRankList, peekRankSnapshot, type PersonRankEntry } from "@/lib/harbor-rank";
 import { useT } from "@/lib/i18n";
 import { useView } from "@/lib/view";
 
 export function TopPeopleCta({ title }: { title?: string }) {
   const { openPeople } = useView();
   const t = useT();
-  const [people, setPeople] = useState<HarborRankExplanation[]>([]);
+  const [people, setPeople] = useState<PersonRankEntry[]>([]);
 
   useEffect(() => {
     let cancelled = false;
-    const snap = peekRankSnapshot("harbor", "Acting", null);
-    if (snap && snap.source === "harbor") {
+    const snap = peekRankSnapshot("trending", "Acting", null);
+    if (snap && snap.source === "trending") {
       setPeople(snap.list.filter((p) => p.profilePath).slice(0, 6));
     }
-    fetchRankList("harbor", "Acting", null).then((r) => {
-      if (cancelled || !r || r.source !== "harbor") return;
+    fetchRankList("trending", "Acting", null).then((r) => {
+      if (cancelled || !r || r.source !== "trending") return;
       setPeople(r.list.filter((p) => p.profilePath).slice(0, 6));
     });
     return () => {
@@ -38,7 +38,7 @@ export function TopPeopleCta({ title }: { title?: string }) {
             {title ?? t("Top People")}
           </h2>
           <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-muted transition-colors group-hover:text-ink motion-reduce:transition-none">
-            {t("The all-time greats")}
+            {t("Trending")}
             <ArrowRight
               size={16}
               className="dir-icon transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 motion-reduce:transition-none"

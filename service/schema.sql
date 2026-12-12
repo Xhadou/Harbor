@@ -135,3 +135,9 @@ CREATE TABLE IF NOT EXISTS moderation (
 CREATE TABLE IF NOT EXISTS blocked_terms (
   term TEXT PRIMARY KEY
 );
+
+-- People rankings, built weekly from TMDB by scripts/refresh-rankings.mjs: one row per list.
+CREATE TABLE IF NOT EXISTS rank_lists (
+  key TEXT PRIMARY KEY,
+  body TEXT NOT NULL
+);

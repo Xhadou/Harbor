@@ -107,8 +107,9 @@ address.
 app's diagnostic details (app version, system, recent errors); attachments are not kept. They are
 deleted automatically 90 days after they are sent. If you
 submit the rating prompt, the app sends its version, build and your rating, with no account or
-device identifier. Those answers are deleted after 90 days too. The app also asks our service at launch for announcements, which sees your
-internet address.
+device identifier. Those answers are deleted after 90 days too. The app also asks our service at launch for announcements, and when you open People for the
+weekly people rankings (public lists built from TMDB); these requests carry no account, and the
+service sees your internet address.
 
 Each service above has its own privacy policy for what it does with data it receives.
 
