@@ -258,6 +258,26 @@ const residual: Record<string, string> = {
   "The report could not be sent. Check your connection and sign-in, then try again.":
     "无法发送举报。请检查网络连接和登录状态，然后重试。",
   "Send report": "发送举报",
+  "Send to a friend": "发送给好友",
+  "You are not friends with them anymore.": "你们已不再是好友。",
+  "You have sent a lot of collections today. Try again tomorrow.":
+    "你今天发送的收藏集太多了，请明天再试。",
+  "This collection's name or description is not allowed.":
+    "此收藏集的名称或描述不被允许。",
+  "Sign in to Harbor to send collections to friends.":
+    "登录 Harbor 后才能向好友发送收藏集。",
+  "Add a movie or show to this collection first.": "请先向此收藏集添加电影或剧集。",
+  "Could not load your friends.": "无法加载你的好友。",
+  "You have no friends yet. Add someone from their profile first.":
+    "你还没有好友。请先从对方的个人主页添加。",
+  "They get a copy. Changes you make later do not reach them.":
+    "对方会收到一份副本。你之后所做的更改不会同步给对方。",
+  "A friend sent you a collection": "好友向你发送了一个收藏集",
+  "From @{handle}": "来自 @{handle}",
+  "This collection is no longer available.": "此收藏集已不可用。",
+  "Saved to your collections.": "已保存到你的收藏集。",
+  "You already have this collection.": "你已经有这个收藏集了。",
+  "Could not save the collection.": "无法保存收藏集。",
 };
 
 export default residual;

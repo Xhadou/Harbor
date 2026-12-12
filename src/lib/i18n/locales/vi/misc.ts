@@ -547,6 +547,29 @@ const misc: Record<string, string> = {
   "The report could not be sent. Check your connection and sign-in, then try again.":
     "Không gửi được báo cáo. Hãy kiểm tra kết nối và đăng nhập rồi thử lại.",
   "Send report": "Gửi báo cáo",
+  "Send to a friend": "Gửi cho bạn bè",
+  "You are not friends with them anymore.":
+    "Bạn không còn là bạn bè với họ nữa.",
+  "You have sent a lot of collections today. Try again tomorrow.":
+    "Hôm nay bạn đã gửi quá nhiều bộ sưu tập. Hãy thử lại vào ngày mai.",
+  "This collection's name or description is not allowed.":
+    "Tên hoặc mô tả của bộ sưu tập này không được phép.",
+  "Sign in to Harbor to send collections to friends.":
+    "Đăng nhập Harbor để gửi bộ sưu tập cho bạn bè.",
+  "Add a movie or show to this collection first.": "Hãy thêm một bộ phim hoặc series vào bộ sưu tập này trước.",
+  "Could not load your friends.": "Không tải được danh sách bạn bè của bạn.",
+  "You have no friends yet. Add someone from their profile first.":
+    "Bạn chưa có bạn bè nào. Hãy thêm ai đó từ trang cá nhân của họ trước.",
+  "They get a copy. Changes you make later do not reach them.":
+    "Họ nhận được một bản sao. Những thay đổi bạn thực hiện sau đó sẽ không đến với họ.",
+  "A friend sent you a collection":
+    "Một người bạn đã gửi cho bạn một bộ sưu tập",
+  "From @{handle}": "Từ @{handle}",
+  "This collection is no longer available.":
+    "Bộ sưu tập này không còn khả dụng.",
+  "Saved to your collections.": "Đã lưu vào bộ sưu tập của bạn.",
+  "You already have this collection.": "Bạn đã có bộ sưu tập này rồi.",
+  "Could not save the collection.": "Không lưu được bộ sưu tập.",
 };
 
 export default misc;

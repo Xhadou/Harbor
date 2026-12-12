@@ -978,6 +978,28 @@ const catalog06: Record<string, string> = {
   "The report could not be sent. Check your connection and sign-in, then try again.":
     "신고를 보내지 못했습니다. 연결과 로그인 상태를 확인한 후 다시 시도해 주세요.",
   "Send report": "신고 보내기",
+  "Send to a friend": "친구에게 보내기",
+  "You are not friends with them anymore.":
+    "더 이상 이 사람과 친구가 아닙니다.",
+  "You have sent a lot of collections today. Try again tomorrow.":
+    "오늘 컬렉션을 너무 많이 보냈습니다. 내일 다시 시도해 주세요.",
+  "This collection's name or description is not allowed.":
+    "이 컬렉션의 이름 또는 설명은 사용할 수 없습니다.",
+  "Sign in to Harbor to send collections to friends.":
+    "친구에게 컬렉션을 보내려면 Harbor에 로그인하세요.",
+  "Add a movie or show to this collection first.": "먼저 이 컬렉션에 영화나 시리즈를 추가해 주세요.",
+  "Could not load your friends.": "친구를 불러오지 못했습니다.",
+  "You have no friends yet. Add someone from their profile first.":
+    "아직 친구가 없습니다. 먼저 상대의 프로필에서 친구를 추가해 주세요.",
+  "They get a copy. Changes you make later do not reach them.":
+    "상대는 사본을 받습니다. 나중에 내가 바꾼 내용은 상대에게 전달되지 않습니다.",
+  "A friend sent you a collection": "친구가 컬렉션을 보냈습니다",
+  "From @{handle}": "@{handle} 님이 보냄",
+  "This collection is no longer available.":
+    "이 컬렉션은 더 이상 사용할 수 없습니다.",
+  "Saved to your collections.": "내 컬렉션에 저장했습니다.",
+  "You already have this collection.": "이미 가지고 있는 컬렉션입니다.",
+  "Could not save the collection.": "컬렉션을 저장하지 못했습니다.",
 };
 
 export default catalog06;
