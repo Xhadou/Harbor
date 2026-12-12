@@ -189,9 +189,11 @@ async function edgeBetween(env: Env, x: string, y: string): Promise<Edge | null>
 
 async function friendCount(env: Env, account: string): Promise<number> {
   const row = await env.DB.prepare(
-    "SELECT count(*) AS n FROM friends WHERE status = 'friends' AND (a = ? OR b = ?)",
+    `SELECT count(*) AS n FROM friends f
+     LEFT JOIN moderation m ON m.account = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END
+     WHERE f.status = 'friends' AND (f.a = ?1 OR f.b = ?1) AND ${NOT_HIDDEN}`,
   )
-    .bind(account, account)
+    .bind(account)
     .first<{ n: number }>();
   return row?.n ?? 0;
 }
@@ -549,6 +551,8 @@ const CARD_COLUMNS =
 const CARD_JOINS =
   "LEFT JOIN profiles p ON p.account = u.id LEFT JOIN moderation m ON m.account = u.id";
 const NOT_HIDDEN = "COALESCE(m.hidden, 0) != 1";
+const NOT_PRIVATE =
+  "COALESCE(CASE WHEN json_valid(p.prefs) THEN json_extract(p.prefs, '$.private') END, 0) != 1";
 
 function cardFrom(request: Request, row: CardRow): Card {
   const { presence, online } = presenceOf(
@@ -619,7 +623,8 @@ async function requestFriend(request: Request, env: Env, account: string): Promi
   const body = await readJson(request);
   await allow(env, `friendreq:${account}`, 40, 24 * 3600 * 1000);
   const target = await userByHandle(env, clean(body.handle, 64));
-  if (!target || (await isHidden(env, target.id))) throw new HttpError(404, "not_found");
+  if (!target || (await isHidden(env, target.id)) || (await isHidden(env, account)))
+    throw new HttpError(404, "not_found");
   if (target.id === account) throw new HttpError(400, "validation");
   const existing = await edgeBetween(env, account, target.id);
   if (existing) {
@@ -675,6 +680,10 @@ async function answerFriend(
     .first<Edge>();
   if (!edge || edge.b !== account || edge.status !== "pending")
     throw new HttpError(404, "not_found");
+  // A hidden account's request stays as it is (it returns if the account is unhidden), and a hidden
+  // account cannot answer with a notification to the person who asked.
+  if (accept && ((await isHidden(env, edge.a)) || (await isHidden(env, account))))
+    throw new HttpError(404, "not_found");
   await env.DB.prepare("DELETE FROM notifications WHERE account = ? AND entity_id = ?")
     .bind(account, edgeId)
     .run();
@@ -712,15 +721,21 @@ async function searchUsers(request: Request, env: Env, account: string): Promise
     new URL(request.url).searchParams.get("q")?.replace(/^@/, "").trim().toLowerCase() ?? "";
   if (q.length < 2 || q.length > 32) return json({ users: [] });
   const like = `${q.replace(/[\\%_]/g, "\\$&")}%`;
+  // Same rule as canSee/summary: a private profile is found by its owner and its friends only, and
+  // a hidden account only by itself. Decided in the query so that rows left out do not use up the 8.
   const { results } = await env.DB.prepare(
-    `SELECT ${CARD_COLUMNS}, p.prefs FROM users u ${CARD_JOINS}
-     WHERE u.username_key LIKE ? ESCAPE '\\' AND ${NOT_HIDDEN} ORDER BY u.username_key LIMIT 8`,
+    `SELECT ${CARD_COLUMNS} FROM users u ${CARD_JOINS}
+     WHERE u.username_key LIKE ?1 ESCAPE '\\'
+       AND (u.id = ?2 OR (${NOT_HIDDEN}
+         AND (${NOT_PRIVATE} OR EXISTS (
+           SELECT 1 FROM friends f WHERE f.status = 'friends'
+             AND ((f.a = u.id AND f.b = ?2) OR (f.b = u.id AND f.a = ?2))))))
+     ORDER BY u.username_key LIMIT 8`,
   )
-    .bind(like)
-    .all<CardRow & { prefs: string | null }>();
+    .bind(like, account)
+    .all<CardRow>();
   const users = [];
   for (const row of results) {
-    if (parse<Prefs>(row.prefs).private === true && row.id !== account) continue;
     const card = cardFrom(request, row);
     users.push({
       handle: card.handle,
@@ -826,7 +841,12 @@ async function sendCollection(request: Request, env: Env, account: string): Prom
   const body = await readJson(request);
   await allow(env, `share:${account}`, 30, 24 * 3600 * 1000);
   const target = await userByHandle(env, clean(body.handle, 64));
-  if (!target || target.id === account || (await isHidden(env, target.id)))
+  if (
+    !target ||
+    target.id === account ||
+    (await isHidden(env, target.id)) ||
+    (await isHidden(env, account))
+  )
     throw new HttpError(404, "not_found");
   const edge = await edgeBetween(env, account, target.id);
   if (edge?.status !== "friends") throw new HttpError(403, "not_friends");
@@ -889,7 +909,9 @@ async function discardShare(env: Env, account: string, id: string): Promise<Resp
 
 async function notificationsOf(env: Env, account: string) {
   const { results } = await env.DB.prepare(
-    "SELECT id, type, actor, entity_id, title, at, read FROM notifications WHERE account = ? ORDER BY at DESC LIMIT 50",
+    `SELECT n.id, n.type, n.actor, n.entity_id, n.title, n.at, n.read FROM notifications n
+     LEFT JOIN moderation m ON m.account = n.actor
+     WHERE n.account = ? AND ${NOT_HIDDEN} ORDER BY n.at DESC LIMIT 50`,
   )
     .bind(account)
     .all<{
@@ -953,7 +975,10 @@ async function removeAvatar(request: Request, env: Env, account: string): Promis
 async function serveAvatar(env: Env, handle: string): Promise<Response> {
   const user = await userByHandle(env, handle);
   const row = user
-    ? await env.DB.prepare("SELECT avatar FROM profiles WHERE account = ?")
+    ? await env.DB.prepare(
+        `SELECT p.avatar FROM profiles p LEFT JOIN moderation m ON m.account = p.account
+         WHERE p.account = ? AND ${NOT_HIDDEN}`,
+      )
         .bind(user.id)
         .first<{ avatar: string | null }>()
     : null;

@@ -665,12 +665,12 @@ ok("a discarded one is gone", s === 404, d);
 [s, d] = await call(`${A}/me/notifications`, null, recovered.token);
 ok("its notice is gone too", !d.notifications.some((n) => n.type === "collection-share"), d);
 const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
-const up = async (bytes) => {
+const up = async (bytes, token = recovered.token) => {
   const form = new FormData();
   form.set("avatar", new Blob([bytes]), "a.png");
   const r = await fetch(`${B}${A}/profile/avatar`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${recovered.token}` },
+    headers: { Authorization: `Bearer ${token}` },
     body: form,
   });
   return [r.status, await r.json().catch(() => null)];
@@ -698,6 +698,8 @@ ok("avatar removed", s === 200 && !d.avatarUrl, d);
   ok("search hides a private profile from a stranger", s === 200 && !found(d, handle), d);
   [s, d] = await call(`${A}/users/search?q=${handle}`, null, recovered.token);
   ok("but the owner still finds their own", s === 200 && found(d, handle), d);
+  [s, d] = await call(`${A}/users/search?q=${handle}`, null, buddy.token);
+  ok("and an accepted friend of the owner finds it", s === 200 && found(d, handle), d);
   [s, d] = await call(`${A}/users/search?q=${friendName.toLowerCase()}`, null, outsider.token);
   ok("a profile that is not private is found", s === 200 && found(d, friendName.toLowerCase()), d);
   [s, d] = await call(`${A}/users/search?q=${handle}`);
@@ -771,6 +773,23 @@ ok("avatar removed", s === 200 && !d.avatarUrl, d);
       (await buddyList(recovered.token)).some((f) => f.handle === stranger.toLowerCase()),
       null,
     );
+    // What the account did while it was not hidden: a request to `recovered` (still pending, with
+    // a notification), a picture, and a friend count that included it.
+    [s, d] = await call(`${A}/friends/request`, { handle: name }, outsider.token);
+    ok("a not yet hidden account asks recovered", s === 200 && d.edge?.status === "pending", d);
+    const requestEdge = d.edge?.id;
+    [s, d] = await up(png, outsider.token);
+    ok("and has a picture", s === 200 && d.avatarUrl, d);
+    const avatarOf = async () =>
+      await fetch(`${B}${A}/avatar/${stranger.toLowerCase()}`).then((r) => r.status);
+    ok("which is served", (await avatarOf()) === 200, null);
+    const friendCountOf = async () =>
+      (await call(`${A}/u/${friendName}`, null, recovered.token))[1];
+    ok("it counts among the friend's friends", (await friendCountOf()).counts.friends === 2, null);
+    const inbox = async () => (await call(`${A}/me/notifications`, null, recovered.token))[1];
+    const fromHidden = (list) => list.notifications.some((n) => n.actorId === outsider.user.id);
+    const before = await inbox();
+    ok("its request notifies recovered", fromHidden(before) && before.unread > 0, before);
     await hide(true);
     [s, d] = await call(`${A}/u/${stranger}`, null, recovered.token);
     ok("a hidden account is not found by others", s === 404, d);
@@ -778,13 +797,17 @@ ok("avatar removed", s === 200 && !d.avatarUrl, d);
     ok("but sees its own page", s === 200 && d.isOwner === true, d);
     [s, d] = await call(`${A}/users/search?q=${stranger.toLowerCase()}`, null, buddy.token);
     ok("search leaves it out", s === 200 && !found(d, stranger.toLowerCase()), d);
+    [s, d] = await call(`${A}/users/search?q=${stranger.toLowerCase()}`, null, outsider.token);
+    ok("but not for itself", s === 200 && found(d, stranger.toLowerCase()), d);
     [s, d] = await call(`${A}/users/search?q=${friendName.toLowerCase()}`, null, outsider.token);
     ok("it can still search for others", s === 200 && found(d, friendName.toLowerCase()), d);
+    ok("its picture is not served", (await avatarOf()) === 404, null);
     ok(
       "a friend's list leaves it out",
       !(await buddyList(recovered.token)).some((f) => f.handle === stranger.toLowerCase()),
       null,
     );
+    ok("and so does the friend's count", (await friendCountOf()).counts.friends === 1, null);
     [s, d] = await call(`${A}/friends`, null, buddy.token);
     ok(
       "so does the friend's own list",
@@ -793,20 +816,80 @@ ok("avatar removed", s === 200 && !d.avatarUrl, d);
     );
     [s, d] = await call(`${A}/friends/request`, { handle: stranger }, recovered.token);
     ok("nobody can ask it to be a friend", s === 404, d);
+
+    // Notifications it caused before it was hidden disappear, and are not counted.
+    const during = await inbox();
+    ok("its old notification is not listed", !fromHidden(during), during);
+    ok("nor counted as unread", during.unread === before.unread - 1, [
+      before.unread,
+      during.unread,
+    ]);
+    [s, d] = await call(`${A}/me/poll`, null, recovered.token);
+    ok(
+      "the poll agrees: not listed, not counted, no request",
+      s === 200 &&
+        !fromHidden(d) &&
+        d.unread === during.unread &&
+        !d.pending.some((p) => p.from.handle === stranger.toLowerCase()),
+      d,
+    );
+    [s, d] = await call(`${A}/friends/${requestEdge}/accept`, {}, recovered.token);
+    ok("a request from it cannot be accepted", s === 404, d);
+    [s, d] = await call(`${A}/friends`, null, recovered.token);
+    ok("and leaves no friend", !d.friends.some((f) => f.handle === stranger.toLowerCase()), d);
+
+    // It cannot reach its friend: no collection, and no request once the friendship is gone.
+    const buddyInbox = async () => (await call(`${A}/me/notifications`, null, buddy.token))[1];
+    const buddyBefore = (await buddyInbox()).notifications.length;
+    [s, d] = await call(
+      `${A}/collections/send`,
+      { handle: friendName, collection: shared },
+      outsider.token,
+    );
+    ok("a hidden sender cannot send a collection", s === 404 && d.error === "not_found", d);
+    ok(
+      "and the friend is not told",
+      (await buddyInbox()).notifications.length === buddyBefore,
+      null,
+    );
     await call(`${A}/friends/remove`, { handle: stranger }, buddy.token);
     [s, d] = await call(`${A}/friends/request`, { handle: friendName }, outsider.token);
-    // Pins today's behaviour; a moderation-hidden sender is not blocked yet; flip this check when it is.
-    ok("it can still send a request", s === 200 && d.edge?.status === "pending", d);
+    ok("a hidden sender cannot send a request", s === 404 && d.error === "not_found", d);
     [s, d] = await call(`${A}/friends/pending`, null, buddy.token);
     ok(
       "which the receiver does not see",
       !d.pending.some((p) => p.from.handle === stranger.toLowerCase()),
       d,
     );
-    await call(`${A}/friends/remove`, { handle: friendName }, outsider.token);
+    ok("and is not told of", (await buddyInbox()).notifications.length === buddyBefore, null);
+    // No edge was made: the account's own page says there is none.
+    [s, d] = await call(`${A}/u/${friendName}`, null, outsider.token);
+    ok("it left no edge", s === 200 && d.friendStatus === "none", d);
+
+    // A request that was open when it was hidden cannot be accepted by it either.
+    await hide(false);
+    [s, d] = await call(`${A}/friends/request`, { handle: stranger }, buddy.token);
+    const askedEdge = d.edge?.id;
+    await hide(true);
+    const askedBefore = (await buddyInbox()).notifications.length;
+    [s, d] = await call(`${A}/friends/${askedEdge}/accept`, {}, outsider.token);
+    ok("a hidden account cannot accept a request", s === 404, d);
+    ok(
+      "and the sender is not told",
+      (await buddyInbox()).notifications.length === askedBefore,
+      null,
+    );
+    [s, d] = await call(`${A}/friends`, null, buddy.token);
+    ok("nor made a friend", !d.friends.some((f) => f.handle === stranger.toLowerCase()), d);
+    [s, d] = await call(`${A}/u/${friendName}`, null, outsider.token);
+    ok("the request is still only a request", d.friendStatus === "incoming", d);
+    await call(`${A}/friends/remove`, { handle: stranger }, buddy.token);
     await hide(false);
     [s, d] = await call(`${A}/u/${stranger}`, null, recovered.token);
     ok("unhidden, it is found again", s === 200, d);
+    ok("its picture is served again", (await avatarOf()) === 200, null);
+    ok("and its old notification is back", fromHidden(await inbox()), null);
+    await call(`${A}/friends/${requestEdge}/decline`, {}, recovered.token);
   }
 }
 // Every 429 says when to try again.

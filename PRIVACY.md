@@ -51,7 +51,8 @@ you between a Mac and a TV. The account service is run by us on Cloudflare. It k
 
 **Public profile, status and friends (with a Harbor account).** Every Harbor account has a profile
 page, and its address is the account's username, so **a username is public**: anyone can open the
-page, and anyone signed in can find the username by searching. The page can show the following,
+page, and anyone signed in can find the username by searching (a private profile is found only by its
+friends). The page can show the following,
 all of which we store and can read:
 
 - A display name, a short line about you, a longer description, a location and pronouns, if you
