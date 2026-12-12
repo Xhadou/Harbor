@@ -459,6 +459,17 @@ function onRejected(prepared: Prepared, current: SyncDoc): void {
   if (!adapter) return;
   const key = prepared.write.key;
   const mine = "value" in prepared.write ? prepared.write.value : undefined;
+  // The server holds no document here (it was cleared): nothing to take in, and writing
+  // the null would blank this section. A rejected clear is done already; a value goes
+  // again at revision 0, the only base that recreates a document.
+  if (current.value == null) {
+    setRev(key, current.rev);
+    dropFromQueue(key);
+    if (mine === undefined) return;
+    forgetSent(key);
+    enqueueDirty(key);
+    return;
+  }
   const next = adapter.merge
     ? adapter.merge(adapter.read(prepared.profileId), current.value)
     : current.value;
