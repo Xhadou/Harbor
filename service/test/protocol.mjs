@@ -796,10 +796,18 @@ ok("avatar removed", s === 200 && !d.avatarUrl, d);
     ok("a hidden account is not found by others", s === 404, d);
     [s, d] = await call(`${A}/u/${stranger}`, null, outsider.token);
     ok("but sees its own page", s === 200 && d.isOwner === true, d);
+    ok("which has no picture link while it is hidden", !("avatarUrl" in d), d);
+    [s, d] = await call(`${A}/me/profile`, {}, outsider.token, "PATCH");
+    ok("nor does an edit of its own profile answer one", s === 200 && !("avatarUrl" in d), d);
     [s, d] = await call(`${A}/users/search?q=${stranger.toLowerCase()}`, null, buddy.token);
     ok("search leaves it out", s === 200 && !found(d, stranger.toLowerCase()), d);
     [s, d] = await call(`${A}/users/search?q=${stranger.toLowerCase()}`, null, outsider.token);
     ok("but not for itself", s === 200 && found(d, stranger.toLowerCase()), d);
+    ok(
+      "and its search card has no picture link",
+      !("avatarUrl" in d.users.find((u) => u.handle === stranger.toLowerCase())),
+      d,
+    );
     [s, d] = await call(`${A}/users/search?q=${friendName.toLowerCase()}`, null, outsider.token);
     ok("it can still search for others", s === 200 && found(d, friendName.toLowerCase()), d);
     ok("its picture is not served", (await avatarOf()) === 404, null);
@@ -963,6 +971,14 @@ ok("avatar removed", s === 200 && !d.avatarUrl, d);
     [s, d] = await call(`${A}/u/${stranger}`, null, recovered.token);
     ok("unhidden, it is found again", s === 200, d);
     ok("its picture is served again", (await avatarOf()) === 200, null);
+    [s, d] = await call(`${A}/u/${stranger}`, null, outsider.token);
+    ok("and its own page links the picture again", s === 200 && d.avatarUrl, d);
+    [s, d] = await call(`${A}/users/search?q=${stranger.toLowerCase()}`, null, outsider.token);
+    ok(
+      "so does its search card",
+      d.users.find((u) => u.handle === stranger.toLowerCase())?.avatarUrl,
+      d,
+    );
     ok("and its old notification is back", fromHidden(await inbox()), null);
     await call(`${A}/friends/${requestEdge}/decline`, {}, recovered.token);
   }
