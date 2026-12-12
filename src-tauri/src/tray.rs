@@ -56,16 +56,6 @@ pub struct CustomThemeEntry {
     pub name: String,
 }
 
-#[cfg(windows)]
-pub(crate) fn current_prefs() -> TrayPrefs {
-    TrayPrefs {
-        close_to_tray: CLOSE_TO_TRAY.load(Ordering::Relaxed),
-        always_on_top: ALWAYS_ON_TOP.load(Ordering::Relaxed),
-        pause_minimized: PAUSE_MINIMIZED.load(Ordering::Relaxed),
-        pause_unfocused: PAUSE_UNFOCUSED.load(Ordering::Relaxed),
-    }
-}
-
 fn show_main(app: &AppHandle) -> Result<(), String> {
     let window = app
         .get_webview_window("main")
@@ -79,8 +69,6 @@ fn show_main(app: &AppHandle) -> Result<(), String> {
     window
         .set_focus()
         .map_err(|error| format!("focus Harbor: {error}"))?;
-    #[cfg(windows)]
-    crate::force_show_foreground(&window);
     Ok(())
 }
 
@@ -134,8 +122,6 @@ fn toggle(app: &AppHandle, pref: Pref) -> Result<(), String> {
     };
     app.emit("harbor://tray-prefs", patch)
         .map_err(|error| error.to_string())?;
-    #[cfg(windows)]
-    crate::tray_popup::prefs_changed(app)?;
     Ok(())
 }
 
@@ -152,8 +138,6 @@ pub fn tray_set_prefs(app: AppHandle, prefs: TrayPrefs) -> Result<(), String> {
         let _ = items.pause_minimized.set_checked(prefs.pause_minimized);
         let _ = items.pause_unfocused.set_checked(prefs.pause_unfocused);
     }
-    #[cfg(windows)]
-    crate::tray_popup::prefs_changed(&app)?;
     Ok(())
 }
 
@@ -327,17 +311,6 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
             }
         })
         .on_tray_icon_event(|tray, event| {
-            #[cfg(windows)]
-            if let TrayIconEvent::Click {
-                button: MouseButton::Right,
-                button_state: MouseButtonState::Up,
-                rect,
-                ..
-            } = &event
-            {
-                crate::tray_popup::request_open(tray.app_handle(), *rect);
-                return;
-            }
             let restore = matches!(
                 event,
                 TrayIconEvent::Click {
@@ -389,11 +362,6 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
     }
 
     let tray = builder.build(app)?;
-    #[cfg(windows)]
-    if let Err(error) = crate::tray_popup::initialize(app, &tray) {
-        eprintln!("[harbor::tray] custom menu unavailable: {error}");
-    }
-    #[cfg(not(windows))]
     let _ = tray;
     Ok(())
 }

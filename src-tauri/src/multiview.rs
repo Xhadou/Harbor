@@ -6,23 +6,20 @@ use tauri::{AppHandle, Manager, State};
 use tokio::process::{Child, Command};
 use tokio::sync::{Mutex, Semaphore};
 
-#[cfg(windows)]
-const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-
 pub const MAX_SLOTS: u32 = 4;
-#[cfg(any(windows, test))]
+#[cfg(test)]
 const IPC_QUEUE_CAPACITY: usize = 64;
-#[cfg(any(windows, test))]
+#[cfg(test)]
 const MAX_IPC_BUFFER_BYTES: usize = 1_048_576;
 
-#[cfg(any(windows, test))]
+#[cfg(test)]
 #[derive(Debug, PartialEq)]
 enum MultiviewIpcEvent {
     Error(String),
     Playing,
 }
 
-#[cfg(any(windows, test))]
+#[cfg(test)]
 fn classify_ipc_event(text: &str) -> Option<MultiviewIpcEvent> {
     let value = serde_json::from_str::<serde_json::Value>(text).ok()?;
     match value.get("event").and_then(|event| event.as_str())? {
@@ -36,7 +33,7 @@ fn classify_ipc_event(text: &str) -> Option<MultiviewIpcEvent> {
     }
 }
 
-#[cfg(any(windows, test))]
+#[cfg(test)]
 fn consume_ipc_lines<F>(pending: &mut Vec<u8>, chunk: &[u8], mut consume: F) -> bool
 where
     F: FnMut(&str),
@@ -123,47 +120,14 @@ fn slot_title(slot: u32) -> String {
 }
 
 fn pipe_path(slot: u32) -> String {
-    #[cfg(windows)]
-    {
-        format!("\\\\.\\pipe\\harbor-mv-{}-{}", slot, std::process::id())
-    }
-    #[cfg(not(windows))]
-    {
-        format!("/tmp/harbor-mv-{}-{}.sock", slot, std::process::id())
-    }
+    format!("/tmp/harbor-mv-{}-{}.sock", slot, std::process::id())
 }
 
 fn main_hwnd(app: &AppHandle) -> Result<isize, String> {
-    #[cfg(windows)]
-    {
-        let win = app
-            .get_webview_window("main")
-            .ok_or_else(|| "main window missing".to_string())?;
-        let hwnd = win.hwnd().map_err(|e| format!("hwnd: {e}"))?;
-        Ok(hwnd.0 as isize)
-    }
-    #[cfg(not(windows))]
-    {
-        let _ = app;
-        Err("Multiview is currently Windows-only".into())
-    }
+    let _ = app;
+    Err("Multiview is currently Windows-only".into())
 }
 
-#[cfg(windows)]
-fn client_scale(parent: isize, css_view_w: f64, css_view_h: f64) -> (f64, f64, i32, i32) {
-    use windows::Win32::Foundation::{HWND, RECT};
-    use windows::Win32::UI::WindowsAndMessaging::GetClientRect;
-    let mut rc = RECT::default();
-    let ok = unsafe { GetClientRect(HWND(parent as *mut _), &mut rc).is_ok() };
-    let (cw, ch) = (rc.right, rc.bottom);
-    if ok && cw > 0 && ch > 0 && css_view_w > 0.5 && css_view_h > 0.5 {
-        (cw as f64 / css_view_w, ch as f64 / css_view_h, cw, ch)
-    } else {
-        (1.0, 1.0, 0, 0)
-    }
-}
-
-#[cfg(not(windows))]
 fn client_scale(_parent: isize, _css_view_w: f64, _css_view_h: f64) -> (f64, f64, i32, i32) {
     (1.0, 1.0, 0, 0)
 }
@@ -207,175 +171,19 @@ async fn on_main<R: Send + 'static>(app: &AppHandle, f: impl FnOnce() -> R + Sen
     rx.await.expect("main-thread dispatcher channel closed")
 }
 
-#[cfg(windows)]
-fn find_child_by_pid_and_title(parent: isize, want_pid: u32, title: &str) -> Option<isize> {
-    use windows::core::BOOL;
-    use windows::Win32::Foundation::{HWND, LPARAM};
-    use windows::Win32::UI::WindowsAndMessaging::{
-        EnumChildWindows, GetWindowTextW, GetWindowThreadProcessId,
-    };
-    struct Ctx {
-        want_pid: u32,
-        want_title: Vec<u16>,
-        found: isize,
-    }
-    let mut ctx = Ctx {
-        want_pid,
-        want_title: title.encode_utf16().collect(),
-        found: 0,
-    };
-    unsafe extern "system" fn proc(hwnd: HWND, lparam: LPARAM) -> BOOL {
-        let ctx = &mut *(lparam.0 as *mut Ctx);
-        let mut pid: u32 = 0;
-        GetWindowThreadProcessId(hwnd, Some(&mut pid));
-        if pid != ctx.want_pid {
-            return BOOL(1);
-        }
-        let mut buf = [0u16; 256];
-        let n = GetWindowTextW(hwnd, &mut buf);
-        if n > 0 && &buf[..n as usize] == ctx.want_title.as_slice() {
-            ctx.found = hwnd.0 as isize;
-            return BOOL(0);
-        }
-        BOOL(1)
-    }
-    unsafe {
-        let _ = EnumChildWindows(
-            Some(HWND(parent as *mut _)),
-            Some(proc),
-            LPARAM(&mut ctx as *mut Ctx as isize),
-        );
-    }
-    if ctx.found != 0 {
-        Some(ctx.found)
-    } else {
-        None
-    }
-}
-
-#[cfg(not(windows))]
 fn find_child_by_pid_and_title(_parent: isize, _want_pid: u32, _title: &str) -> Option<isize> {
     None
 }
 
-#[cfg(windows)]
-pub(crate) fn place_child(hwnd_raw: isize, _parent_raw: isize, x: i32, y: i32, w: i32, h: i32) {
-    use windows::Win32::Foundation::HWND;
-    use windows::Win32::Graphics::Gdi::{CreateRoundRectRgn, SetWindowRgn};
-    use windows::Win32::UI::WindowsAndMessaging::{SetWindowPos, HWND_TOP, SWP_NOACTIVATE};
-    let hwnd = HWND(hwnd_raw as *mut _);
-    let w = w.max(1);
-    let h = h.max(1);
-    unsafe {
-        let _ = SetWindowPos(hwnd, Some(HWND_TOP), x, y, w, h, SWP_NOACTIVATE);
-        let rgn = CreateRoundRectRgn(0, 0, w + 1, h + 1, 18, 18);
-        if !rgn.is_invalid() {
-            let _ = SetWindowRgn(hwnd, Some(rgn), true);
-        }
-    }
-}
-
-#[cfg(windows)]
-fn move_child_only(hwnd_raw: isize, x: i32, y: i32) {
-    use windows::Win32::Foundation::HWND;
-    use windows::Win32::UI::WindowsAndMessaging::{
-        SetWindowPos, HWND_TOP, SWP_NOACTIVATE, SWP_NOSIZE,
-    };
-    let hwnd = HWND(hwnd_raw as *mut _);
-    unsafe {
-        let _ = SetWindowPos(
-            hwnd,
-            Some(HWND_TOP),
-            x,
-            y,
-            0,
-            0,
-            SWP_NOSIZE | SWP_NOACTIVATE,
-        );
-    }
-}
-
-#[cfg(not(windows))]
 pub(crate) fn place_child(_hwnd_raw: isize, _parent_raw: isize, _x: i32, _y: i32, _w: i32, _h: i32) {}
 
-#[cfg(not(windows))]
 fn move_child_only(_hwnd_raw: isize, _x: i32, _y: i32) {}
 
-#[cfg(windows)]
-fn kill_pid(pid: u32) {
-    use windows::Win32::Foundation::CloseHandle;
-    use windows::Win32::System::Threading::{OpenProcess, TerminateProcess, PROCESS_TERMINATE};
-    if pid == 0 {
-        return;
-    }
-    unsafe {
-        if let Ok(h) = OpenProcess(PROCESS_TERMINATE, false, pid) {
-            let _ = TerminateProcess(h, 0);
-            let _ = CloseHandle(h);
-        }
-    }
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        let _ = std::process::Command::new("taskkill")
-            .args(["/F", "/T", "/PID", &pid.to_string()])
-            .creation_flags(CREATE_NO_WINDOW)
-            .stdin(std::process::Stdio::null())
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .status();
-    }
-}
-
-#[cfg(not(windows))]
 fn kill_pid(_pid: u32) {}
 
-#[cfg(windows)]
-fn kill_orphan_mpv_for_slot(parent: isize, slot: u32, keep_pid: Option<u32>) {
-    use windows::core::BOOL;
-    use windows::Win32::Foundation::{HWND, LPARAM};
-    use windows::Win32::UI::WindowsAndMessaging::{
-        EnumChildWindows, GetWindowTextW, GetWindowThreadProcessId,
-    };
-    struct Ctx {
-        want: Vec<u16>,
-        keep: u32,
-        kills: Vec<u32>,
-    }
-    let mut ctx = Ctx {
-        want: slot_title(slot).encode_utf16().collect(),
-        keep: keep_pid.unwrap_or(0),
-        kills: Vec::new(),
-    };
-    unsafe extern "system" fn proc(hwnd: HWND, lparam: LPARAM) -> BOOL {
-        let ctx = &mut *(lparam.0 as *mut Ctx);
-        let mut buf = [0u16; 256];
-        let n = GetWindowTextW(hwnd, &mut buf);
-        if n > 0 && &buf[..n as usize] == ctx.want.as_slice() {
-            let mut pid: u32 = 0;
-            GetWindowThreadProcessId(hwnd, Some(&mut pid));
-            if pid != 0 && pid != ctx.keep {
-                ctx.kills.push(pid);
-            }
-        }
-        BOOL(1)
-    }
-    unsafe {
-        let _ = EnumChildWindows(
-            Some(HWND(parent as *mut _)),
-            Some(proc),
-            LPARAM(&mut ctx as *mut Ctx as isize),
-        );
-    }
-    for pid in ctx.kills {
-        kill_pid(pid);
-    }
-}
-
-#[cfg(not(windows))]
 fn kill_orphan_mpv_for_slot(_parent: isize, _slot: u32, _keep_pid: Option<u32>) {}
 
-#[cfg(any(windows, test))]
+#[cfg(test)]
 async fn write_ipc_messages<W>(
     mut writer: W,
     mut messages: tokio::sync::mpsc::Receiver<String>,
@@ -407,94 +215,6 @@ async fn write_ipc_messages<W>(
     }
 }
 
-#[cfg(windows)]
-async fn connect_ipc(
-    app: &AppHandle,
-    slot: u32,
-    pipe: &str,
-) -> Option<tokio::sync::mpsc::Sender<String>> {
-    use tauri::Emitter;
-    use tokio::io::AsyncReadExt;
-    use tokio::net::windows::named_pipe::ClientOptions;
-    let stream = {
-        let mut retries = 20;
-        loop {
-            match ClientOptions::new().open(pipe) {
-                Ok(s) => break Some(s),
-                Err(_) if retries > 0 => {
-                    tokio::time::sleep(Duration::from_millis(250)).await;
-                    retries -= 1;
-                }
-                Err(_) => break None,
-            }
-        }
-    }?;
-    let (mut reader, writer) = tokio::io::split(stream);
-    let (tx, rx) = tokio::sync::mpsc::channel::<String>(16);
-    let (event_tx, mut event_rx) =
-        tokio::sync::mpsc::channel::<MultiviewIpcEvent>(IPC_QUEUE_CAPACITY);
-    let (shutdown_tx, shutdown_rx) = tokio::sync::watch::channel(false);
-    let app_for_events = app.clone();
-
-    tauri::async_runtime::spawn(async move {
-        let mut buf = [0u8; 8192];
-        let mut pending = Vec::with_capacity(16_384);
-        let mut last_oversized_log = None;
-        'read: loop {
-            match reader.read(&mut buf).await {
-                Ok(0) | Err(_) => break,
-                Ok(n) => {
-                    let mut events = Vec::new();
-                    let oversized = consume_ipc_lines(&mut pending, &buf[..n], |line| {
-                        if let Some(event) = classify_ipc_event(line) {
-                            events.push(event);
-                        }
-                    });
-                    if oversized
-                        && last_oversized_log
-                            .map(|last: std::time::Instant| {
-                                last.elapsed() >= Duration::from_secs(5)
-                            })
-                            .unwrap_or(true)
-                    {
-                        eprintln!("[harbor::multiview] discarding oversized IPC message");
-                        last_oversized_log = Some(std::time::Instant::now());
-                    }
-                    for event in events {
-                        if event_tx.send(event).await.is_err() {
-                            break 'read;
-                        }
-                    }
-                }
-            }
-        }
-        let _ = shutdown_tx.send(true);
-    });
-
-    tauri::async_runtime::spawn(async move {
-        while let Some(event) = event_rx.recv().await {
-            match event {
-                MultiviewIpcEvent::Error(reason) => {
-                    let _ = app_for_events.emit(
-                        "multiview-slot-error",
-                        serde_json::json!({ "slot": slot, "reason": reason }),
-                    );
-                }
-                MultiviewIpcEvent::Playing => {
-                    let _ = app_for_events.emit(
-                        "multiview-slot-playing",
-                        serde_json::json!({ "slot": slot }),
-                    );
-                }
-            }
-        }
-    });
-
-    tauri::async_runtime::spawn(write_ipc_messages(writer, rx, shutdown_rx));
-    Some(tx)
-}
-
-#[cfg(not(windows))]
 async fn connect_ipc(
     _app: &AppHandle,
     _slot: u32,
@@ -544,11 +264,8 @@ fn spawn_mpv(
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
-    #[cfg(windows)]
-    cmd.creation_flags(CREATE_NO_WINDOW);
     crate::proc_guard::configure_command(&mut cmd);
     let child = cmd.spawn().map_err(|e| format!("spawn mpv: {e}"))?;
-    crate::proc_guard::adopt(&child);
     Ok(child)
 }
 

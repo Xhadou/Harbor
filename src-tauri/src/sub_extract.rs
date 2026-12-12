@@ -1,6 +1,4 @@
 use std::collections::HashMap;
-#[cfg(windows)]
-use std::os::windows::process::CommandExt;
 use std::time::Duration;
 
 const EXTRACT_TIMEOUT: Duration = Duration::from_secs(90);
@@ -38,10 +36,6 @@ pub async fn subtitle_extract(
         .arg("-f")
         .arg("srt")
         .arg("-");
-    #[cfg(windows)]
-    {
-        cmd.creation_flags(0x0800_0000);
-    }
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());
@@ -128,10 +122,6 @@ pub async fn subtitle_extract_ass(
         .arg("-f")
         .arg("ass")
         .arg("-");
-    #[cfg(windows)]
-    {
-        cmd.creation_flags(0x0800_0000);
-    }
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());

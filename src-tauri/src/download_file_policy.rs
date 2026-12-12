@@ -19,15 +19,7 @@ pub fn inspect_download_file(path: &Path) -> Result<Option<(PathBuf, bool)>, Str
 }
 
 pub fn same_file_path(left: &Path, right: &Path) -> bool {
-    #[cfg(windows)]
-    {
-        left.to_string_lossy()
-            .eq_ignore_ascii_case(&right.to_string_lossy())
-    }
-    #[cfg(not(windows))]
-    {
-        left == right
-    }
+    left == right
 }
 
 pub fn remove_download_file(path: &Path, playing: Option<&Path>) -> Result<(), String> {

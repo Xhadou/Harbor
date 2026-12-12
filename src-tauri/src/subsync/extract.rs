@@ -118,8 +118,6 @@ pub async fn speech_intervals(
     cmd.stdout(std::process::Stdio::null());
     cmd.stderr(std::process::Stdio::piped());
     cmd.kill_on_drop(true);
-    #[cfg(windows)]
-    cmd.creation_flags(0x0800_0000 | 0x0000_4000);
 
     let output = tokio::time::timeout(Duration::from_secs(HARD_TIMEOUT_SECS), cmd.output())
         .await

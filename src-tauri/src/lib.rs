@@ -21,13 +21,8 @@ mod http_redirect;
 mod local_lib;
 mod log_privacy;
 mod media_server;
-#[cfg(windows)]
-mod native_context_menu;
-#[cfg(windows)]
-mod native_context_policy;
 mod playback_redirect;
 mod power;
-mod privacy;
 mod process_output;
 mod proc_guard;
 mod proc_mem;
@@ -76,8 +71,6 @@ mod desktop_notify;
 mod discord_rp;
 #[cfg(desktop)]
 mod display_fit;
-#[cfg(windows)]
-mod window_placement;
 #[cfg(desktop)]
 #[cfg(target_os = "macos")]
 mod ytdlp_unpacked;
@@ -132,7 +125,7 @@ mod roku;
 mod shaders;
 #[cfg(desktop)]
 mod song_id;
-#[cfg(any(windows, target_os = "linux"))]
+#[cfg(target_os = "linux")]
 mod song_id_gemini;
 
 // Release builds register the single-instance plugin (see `run`); dev builds
@@ -153,12 +146,6 @@ mod thumbs;
 mod trailer;
 #[cfg(desktop)]
 mod tray;
-#[cfg(windows)]
-mod tray_popup;
-#[cfg(desktop)]
-mod webview_helpers;
-#[cfg(windows)]
-mod win_graphics;
 
 // http_fetch calls crate::cf_solver on the challenge path, and the real solver
 // needs a hidden webview window that Android does not have. Rather than edit
@@ -213,44 +200,6 @@ pub static CLOSE_FLUSH_DONE: std::sync::atomic::AtomicBool =
 // A Mac puts its window away on close instead of ending the app (`mac_native::window_close`).
 #[cfg(not(target_os = "macos"))]
 static CLOSE_IN_PROGRESS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-// Maximised windows are clamped to the work area so they never cover the taskbar.
-// Fullscreen must cover it, so the clamp is lifted while fullscreen is active.
-#[cfg(desktop)]
-static MAXGUARD_CLAMP: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
-
-#[cfg(desktop)]
-fn desktop_invoke_handler<F>(
-    handler: F,
-) -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync + 'static
-where
-    F: Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync + 'static,
-{
-    move |invoke| {
-        // Plugin commands use capabilities; local app commands need this explicit popup boundary.
-        #[cfg(windows)]
-        {
-            let webview = invoke.message.webview_ref();
-            if !tray_popup::app_command_allowed(
-                webview.window().label(),
-                webview.label(),
-                invoke.message.command(),
-            ) {
-                invoke
-                    .resolver
-                    .reject("Command unavailable to the tray menu");
-                return true;
-            }
-        }
-        handler(invoke)
-    }
-}
-
-#[cfg(desktop)]
-#[tauri::command]
-fn set_maximize_clamp(enabled: bool) {
-    MAXGUARD_CLAMP.store(enabled, std::sync::atomic::Ordering::Relaxed);
-}
-
 #[cfg(desktop)]
 #[tauri::command]
 fn harbor_flush_done() {
@@ -328,522 +277,6 @@ async fn save_text_file(path: String, contents: String) -> Result<(), String> {
     std::fs::write(&target, contents.as_bytes()).map_err(|e| format!("write file: {}", e))
 }
 
-/// The tray popup is a plain surface with no frame of its own. The window
-/// style still carries a caption, so the shell paints one whenever the window
-/// is activated. Owning the non-client calculation keeps the client area over
-/// the whole window and leaves nothing for the shell to paint.
-#[cfg(windows)]
-const HARBOR_TRAY_SUBCLASS_ID: usize = 0x4842_5452;
-
-#[cfg(windows)]
-unsafe extern "system" fn tray_subclass_proc(
-    hwnd: windows::Win32::Foundation::HWND,
-    msg: u32,
-    wparam: windows::Win32::Foundation::WPARAM,
-    lparam: windows::Win32::Foundation::LPARAM,
-    _id: usize,
-    _data: usize,
-) -> windows::Win32::Foundation::LRESULT {
-    use windows::Win32::UI::Shell::DefSubclassProc;
-    use windows::Win32::UI::WindowsAndMessaging::{WM_NCACTIVATE, WM_NCCALCSIZE, WM_NCPAINT};
-    match msg {
-        // Leaving the proposed rectangle unchanged makes the whole window client
-        // area, for both RECT and NCCALCSIZE_PARAMS forms of this message.
-        WM_NCCALCSIZE | WM_NCPAINT => return windows::Win32::Foundation::LRESULT(0),
-        WM_NCACTIVATE => return windows::Win32::Foundation::LRESULT(1),
-        _ => {}
-    }
-    DefSubclassProc(hwnd, msg, wparam, lparam)
-}
-
-#[cfg(all(test, windows))]
-#[test]
-fn tray_frame_messages_preserve_the_client_area_without_painting_a_caption() {
-    use windows::Win32::Foundation::{HWND, LPARAM, RECT, WPARAM};
-    use windows::Win32::UI::WindowsAndMessaging::{
-        NCCALCSIZE_PARAMS, WM_NCACTIVATE, WM_NCCALCSIZE, WM_NCPAINT,
-    };
-    unsafe {
-        let mut rect = RECT {
-            left: 10,
-            top: 20,
-            right: 530,
-            bottom: 470,
-        };
-        let mut params = NCCALCSIZE_PARAMS::default();
-        params.rgrc[0] = rect;
-        for (extended, pointer) in [
-            (0, (&mut rect as *mut RECT) as isize),
-            (1, (&mut params as *mut NCCALCSIZE_PARAMS) as isize),
-        ] {
-            assert_eq!(
-                tray_subclass_proc(
-                    HWND::default(),
-                    WM_NCCALCSIZE,
-                    WPARAM(extended),
-                    LPARAM(pointer),
-                    0,
-                    0,
-                )
-                .0,
-                0
-            );
-        }
-        assert_eq!(rect.top, 20);
-        assert_eq!(params.rgrc[0].top, 20);
-        assert_eq!(params.rgrc[0].right, 530);
-        for (message, expected) in [(WM_NCPAINT, 0), (WM_NCACTIVATE, 1)] {
-            for active in [0, 1] {
-                assert_eq!(
-                    tray_subclass_proc(HWND::default(), message, WPARAM(active), LPARAM(0), 0, 0).0,
-                    expected
-                );
-            }
-        }
-    }
-}
-
-/// Gives the tray popup a client area that covers the whole window.
-#[cfg(windows)]
-pub(crate) fn install_tray_subclass(window: &tauri::WebviewWindow) {
-    use windows::Win32::UI::Shell::SetWindowSubclass;
-    use windows::Win32::UI::WindowsAndMessaging::{
-        SetWindowPos, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
-    };
-    let Ok(hwnd) = window.hwnd() else {
-        return;
-    };
-    // SetWindowSubclass must run on the thread that owns the window. Popup
-    // creation runs on a worker to avoid blocking WebView2's event loop.
-    let handle = hwnd.0 as isize;
-    if let Err(error) = window.run_on_main_thread(move || unsafe {
-        let hwnd = windows::Win32::Foundation::HWND(handle as *mut _);
-        if !SetWindowSubclass(hwnd, Some(tray_subclass_proc), HARBOR_TRAY_SUBCLASS_ID, 0).as_bool()
-        {
-            eprintln!("[harbor::tray] install window subclass failed");
-            return;
-        }
-        if let Err(error) = SetWindowPos(
-            hwnd,
-            None,
-            0,
-            0,
-            0,
-            0,
-            SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOACTIVATE | SWP_NOSIZE | SWP_NOZORDER,
-        ) {
-            eprintln!("[harbor::tray] refresh window frame: {error}");
-        }
-    }) {
-        eprintln!("[harbor::tray] schedule window subclass: {error}");
-    }
-}
-
-/// Keeps a window from taking activation, so showing it leaves the foreground
-/// where it was. The shell closes its notification area flyout when another
-/// window activates.
-#[cfg(windows)]
-pub(crate) fn set_no_activate(window: &tauri::WebviewWindow, no_activate: bool) {
-    use windows::Win32::UI::WindowsAndMessaging::{
-        GetWindowLongPtrW, SetWindowLongPtrW, GWL_EXSTYLE, WS_EX_NOACTIVATE,
-    };
-    let Ok(hwnd) = window.hwnd() else {
-        return;
-    };
-    unsafe {
-        let style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-        let updated = if no_activate {
-            style | WS_EX_NOACTIVATE.0 as isize
-        } else {
-            style & !(WS_EX_NOACTIVATE.0 as isize)
-        };
-        if updated != style {
-            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, updated);
-        }
-    }
-}
-
-#[cfg(windows)]
-pub(crate) fn make_webview_transparent(window: &tauri::WebviewWindow) {
-    let res = window.with_webview(|webview| unsafe {
-        use webview2_com::Microsoft::Web::WebView2::Win32::{
-            ICoreWebView2Controller2, COREWEBVIEW2_COLOR,
-        };
-        use windows::core::Interface;
-        let controller = webview.controller();
-        match controller.cast::<ICoreWebView2Controller2>() {
-            Ok(controller2) => {
-                let color = COREWEBVIEW2_COLOR {
-                    A: 0,
-                    R: 0,
-                    G: 0,
-                    B: 0,
-                };
-                if let Err(e) = controller2.SetDefaultBackgroundColor(color) {
-                    eprintln!(
-                        "[harbor::transparent] SetDefaultBackgroundColor FAILED: {:?}",
-                        e
-                    );
-                }
-            }
-            Err(e) => eprintln!("[harbor::transparent] cast to Controller2 FAILED: {:?}", e),
-        }
-    });
-    if let Err(e) = res {
-        eprintln!("[harbor::transparent] with_webview FAILED: {:?}", e);
-    }
-}
-
-#[cfg(windows)]
-fn make_main_transparent(app: &tauri::AppHandle) {
-    use tauri::Manager;
-    let Some(window) = app.get_webview_window("main") else {
-        eprintln!("[harbor::transparent] main window missing");
-        return;
-    };
-    make_webview_transparent(&window);
-}
-
-#[cfg(windows)]
-pub(crate) fn force_show_foreground(window: &tauri::WebviewWindow) {
-    use windows::Win32::UI::WindowsAndMessaging::{
-        IsIconic, SetForegroundWindow, ShowWindow, SW_RESTORE, SW_SHOW,
-    };
-    let Ok(hwnd) = window.hwnd() else {
-        return;
-    };
-    unsafe {
-        if IsIconic(hwnd).as_bool() {
-            let _ = ShowWindow(hwnd, SW_RESTORE);
-        } else {
-            let _ = ShowWindow(hwnd, SW_SHOW);
-        }
-        let _ = SetForegroundWindow(hwnd);
-    }
-}
-
-#[cfg(windows)]
-const HARBOR_MAXGUARD_SUBCLASS_ID: usize = 0x4842_4D47;
-
-#[cfg(windows)]
-pub(crate) static MAIN_IN_SIZE_MOVE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
-#[cfg(windows)]
-unsafe extern "system" fn maxguard_subclass_proc(
-    hwnd: windows::Win32::Foundation::HWND,
-    msg: u32,
-    wparam: windows::Win32::Foundation::WPARAM,
-    lparam: windows::Win32::Foundation::LPARAM,
-    _id: usize,
-    _data: usize,
-) -> windows::Win32::Foundation::LRESULT {
-    use windows::Win32::Graphics::Gdi::{
-        GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST,
-    };
-    use windows::Win32::UI::Shell::DefSubclassProc;
-    use windows::Win32::UI::WindowsAndMessaging::{
-        MINMAXINFO, WM_ENTERSIZEMOVE, WM_ERASEBKGND, WM_EXITSIZEMOVE, WM_GETMINMAXINFO,
-        WM_NCDESTROY,
-    };
-    if msg == WM_ENTERSIZEMOVE {
-        MAIN_IN_SIZE_MOVE.store(true, std::sync::atomic::Ordering::Relaxed);
-    } else if msg == WM_EXITSIZEMOVE {
-        if MAIN_IN_SIZE_MOVE.swap(false, std::sync::atomic::Ordering::Relaxed) {
-            window_placement::mark_user_placement_complete();
-        }
-    } else if msg == WM_NCDESTROY {
-        MAIN_IN_SIZE_MOVE.store(false, std::sync::atomic::Ordering::Relaxed);
-    }
-    // Suppress repeated erases only during an interactive move/resize, where
-    // the WebView and mpv repaint asynchronously. Outside that loop, let Tao
-    // paint the configured black background before transparent content appears.
-    if msg == WM_ERASEBKGND && MAIN_IN_SIZE_MOVE.load(std::sync::atomic::Ordering::Relaxed) {
-        return windows::Win32::Foundation::LRESULT(1);
-    }
-    let res = DefSubclassProc(hwnd, msg, wparam, lparam);
-    if msg == WM_GETMINMAXINFO && MAXGUARD_CLAMP.load(std::sync::atomic::Ordering::Relaxed) {
-        let monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
-        let mut mi = MONITORINFO {
-            cbSize: std::mem::size_of::<MONITORINFO>() as u32,
-            ..Default::default()
-        };
-        if GetMonitorInfoW(monitor, &mut mi).as_bool() {
-            let mmi = &mut *(lparam.0 as *mut MINMAXINFO);
-            mmi.ptMaxPosition.x = mi.rcWork.left - mi.rcMonitor.left;
-            mmi.ptMaxPosition.y = mi.rcWork.top - mi.rcMonitor.top;
-            mmi.ptMaxSize.x = mi.rcWork.right - mi.rcWork.left;
-            mmi.ptMaxSize.y = mi.rcWork.bottom - mi.rcWork.top;
-        }
-    }
-    if matches!(
-        msg,
-        windows::Win32::UI::WindowsAndMessaging::WM_NCPAINT
-            | windows::Win32::UI::WindowsAndMessaging::WM_NCACTIVATE
-    ) && MAXGUARD_CLAMP.load(std::sync::atomic::Ordering::Relaxed)
-    {
-        paint_main_taskbar_gap(hwnd);
-    }
-    res
-}
-
-#[cfg(windows)]
-unsafe fn paint_main_taskbar_gap(hwnd: windows::Win32::Foundation::HWND) {
-    use windows::Win32::Foundation::{POINT, RECT};
-    use windows::Win32::Graphics::Gdi::{
-        ClientToScreen, FillRect, GetMonitorInfoW, GetStockObject, GetWindowDC, MonitorFromWindow,
-        ReleaseDC, BLACK_BRUSH, HBRUSH, MONITORINFO, MONITOR_DEFAULTTONEAREST,
-    };
-    use windows::Win32::UI::WindowsAndMessaging::{GetClientRect, GetWindowRect, IsZoomed};
-    if !IsZoomed(hwnd).as_bool() {
-        return;
-    }
-    let mut client = RECT::default();
-    let mut outer = RECT::default();
-    let mut origin = POINT::default();
-    let mut monitor = MONITORINFO {
-        cbSize: std::mem::size_of::<MONITORINFO>() as u32,
-        ..Default::default()
-    };
-    if GetClientRect(hwnd, &mut client).is_err()
-        || GetWindowRect(hwnd, &mut outer).is_err()
-        || !ClientToScreen(hwnd, &mut origin).as_bool()
-        || !GetMonitorInfoW(
-            MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST),
-            &mut monitor,
-        )
-        .as_bool()
-    {
-        return;
-    }
-    let work = monitor.rcWork;
-    // Tao reserves one nonclient pixel for an auto-hidden taskbar. The WebView
-    // cannot paint it. Own that strip's paint without changing its hit testing,
-    // the client bounds, or the normal restored-window frame.
-    if origin.x != work.left
-        || origin.y != work.top
-        || origin.x + client.right != work.right
-        || origin.y + client.bottom != work.bottom - 1
-        || outer.left > work.left
-        || outer.right < work.right
-        || outer.top > work.bottom - 1
-        || outer.bottom < work.bottom
-    {
-        return;
-    }
-    let dc = GetWindowDC(Some(hwnd));
-    if dc.0.is_null() {
-        return;
-    }
-    let strip = RECT {
-        left: work.left - outer.left,
-        right: work.right - outer.left,
-        top: work.bottom - 1 - outer.top,
-        bottom: work.bottom - outer.top,
-    };
-    let brush = HBRUSH(GetStockObject(BLACK_BRUSH).0);
-    let _ = FillRect(dc, &strip, brush);
-    let _ = ReleaseDC(Some(hwnd), dc);
-}
-
-#[cfg(windows)]
-fn install_maximize_guard(app: &tauri::AppHandle) {
-    use tauri::Manager;
-    use windows::Win32::UI::Shell::SetWindowSubclass;
-    let Some(window) = app.get_webview_window("main") else {
-        eprintln!("[harbor::maxguard] main window missing");
-        return;
-    };
-    let Ok(hwnd) = window.hwnd() else {
-        eprintln!("[harbor::maxguard] hwnd unavailable");
-        return;
-    };
-    unsafe {
-        let _ = SetWindowSubclass(
-            hwnd,
-            Some(maxguard_subclass_proc),
-            HARBOR_MAXGUARD_SUBCLASS_ID,
-            0,
-        );
-    }
-    eprintln!("[harbor::maxguard] WM_GETMINMAXINFO work-area guard installed");
-}
-
-// Opt-in geometry-only diagnostics: never log player URLs or account data.
-#[cfg(windows)]
-fn log_main_geometry(app: &tauri::AppHandle, reason: &'static str) {
-    use tauri::Manager;
-    static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    if !*ENABLED.get_or_init(|| std::env::var_os("HARBOR_WINDOW_DIAGNOSTICS").is_some()) {
-        return;
-    }
-    let Some(window) = app.get_webview_window("main") else {
-        return;
-    };
-    let native_window = window.clone();
-    let _ = window.with_webview(move |webview| unsafe {
-        let Ok(hwnd) = native_window.hwnd() else { return };
-        use windows::Win32::Foundation::{POINT, RECT};
-        use windows::Win32::Graphics::Gdi::{ClientToScreen, GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST};
-        use windows::Win32::UI::WindowsAndMessaging::{GetClientRect, GetWindowRect, IsZoomed};
-        let mut outer = RECT::default();
-        let mut client = RECT::default();
-        let mut origin = POINT::default();
-        let mut bounds = RECT::default();
-        let mut monitor = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
-        let outer_ok = GetWindowRect(hwnd, &mut outer).is_ok();
-        let client_ok = GetClientRect(hwnd, &mut client).is_ok();
-        let origin_ok = ClientToScreen(hwnd, &mut origin).as_bool();
-        let monitor_ok = GetMonitorInfoW(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), &mut monitor).as_bool();
-        let bounds_ok = webview.controller().Bounds(&mut bounds).is_ok();
-        eprintln!("[harbor::window-geometry] {reason} zoomed={} outer={outer:?}/{outer_ok} client={client:?}/{client_ok} origin={origin:?}/{origin_ok} webview={bounds:?}/{bounds_ok} monitor={:?} work={:?}/{monitor_ok}", IsZoomed(hwnd).as_bool(), monitor.rcMonitor, monitor.rcWork);
-    });
-}
-
-#[tauri::command]
-fn harbor_set_webview_memory_low(app: tauri::AppHandle, low: bool) {
-    #[cfg(windows)]
-    {
-        use tauri::Manager;
-        let Some(window) = app.get_webview_window("main") else {
-            return;
-        };
-        let _ = window.with_webview(move |webview| unsafe {
-            use webview2_com::Microsoft::Web::WebView2::Win32::{
-                ICoreWebView2_19, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW,
-                COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL,
-            };
-            use windows::core::Interface;
-            let controller = webview.controller();
-            if let Ok(core) = controller.CoreWebView2() {
-                if let Ok(w3) = core.cast::<ICoreWebView2_19>() {
-                    let level = if low {
-                        COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW
-                    } else {
-                        COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL
-                    };
-                    let _ = w3.SetMemoryUsageTargetLevel(level);
-                }
-            }
-        });
-    }
-    #[cfg(not(windows))]
-    {
-        let _ = (&app, low);
-    }
-}
-
-#[tauri::command]
-fn harbor_set_webview_visible(app: tauri::AppHandle, visible: bool) {
-    #[cfg(windows)]
-    {
-        use tauri::Manager;
-        let Some(window) = app.get_webview_window("main") else {
-            return;
-        };
-        let _ = window.with_webview(move |webview| unsafe {
-            let _ = webview.controller().SetIsVisible(visible);
-        });
-    }
-    #[cfg(not(windows))]
-    {
-        let _ = (&app, visible);
-    }
-}
-
-#[tauri::command]
-fn harbor_set_context_menu(app: tauri::AppHandle, enabled: bool) {
-    #[cfg(windows)]
-    {
-        use tauri::Manager;
-        let Some(window) = app.get_webview_window("main") else {
-            return;
-        };
-        let _ = window.with_webview(move |webview| unsafe {
-            let controller = webview.controller();
-            if let Ok(core) = controller.CoreWebView2() {
-                if let Ok(settings) = core.Settings() {
-                    let _ = settings.SetAreDefaultContextMenusEnabled(enabled);
-                }
-            }
-        });
-    }
-    #[cfg(not(windows))]
-    {
-        let _ = (&app, enabled);
-    }
-}
-
-#[tauri::command]
-async fn harbor_ack_frame_context(
-    app: tauri::AppHandle,
-    request_id: u64,
-    handled: bool,
-) -> Result<bool, String> {
-    #[cfg(windows)]
-    {
-        native_context_menu::acknowledge(app, request_id, handled).await
-    }
-    #[cfg(not(windows))]
-    {
-        let _ = (app, request_id, handled);
-        Ok(false)
-    }
-}
-
-#[tauri::command]
-fn harbor_try_suspend_webview(app: tauri::AppHandle) {
-    #[cfg(windows)]
-    {
-        use tauri::Manager;
-        let Some(window) = app.get_webview_window("main") else {
-            return;
-        };
-        let _ = window.with_webview(move |webview| unsafe {
-            use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2_3;
-            use webview2_com::TrySuspendCompletedHandler;
-            use windows::core::Interface;
-            let controller = webview.controller();
-            let _ = controller.SetIsVisible(false);
-            if let Ok(core) = controller.CoreWebView2() {
-                if let Ok(c3) = core.cast::<ICoreWebView2_3>() {
-                    let handler = TrySuspendCompletedHandler::create(Box::new(|_hr, _ok| Ok(())));
-                    let _ = c3.TrySuspend(&handler);
-                }
-            }
-        });
-    }
-    #[cfg(not(windows))]
-    {
-        let _ = &app;
-    }
-}
-
-#[tauri::command]
-fn harbor_resume_webview(app: tauri::AppHandle) {
-    #[cfg(windows)]
-    {
-        use tauri::Manager;
-        let Some(window) = app.get_webview_window("main") else {
-            return;
-        };
-        let _ = window.with_webview(move |webview| unsafe {
-            use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2_3;
-            use windows::core::Interface;
-            let controller = webview.controller();
-            if let Ok(core) = controller.CoreWebView2() {
-                if let Ok(c3) = core.cast::<ICoreWebView2_3>() {
-                    let _ = c3.Resume();
-                }
-            }
-            let _ = controller.SetIsVisible(true);
-        });
-    }
-    #[cfg(not(windows))]
-    {
-        let _ = &app;
-    }
-}
-
 #[cfg(desktop)]
 const REVEAL_FAILSAFE_MS: u64 = 12_000;
 
@@ -868,7 +301,7 @@ fn install_reveal_failsafe(app: &tauri::AppHandle) {
     });
 }
 
-#[cfg(all(desktop, not(windows)))]
+#[cfg(desktop)]
 fn ensure_window_on_screen(app: &tauri::AppHandle) {
     use tauri::Manager;
     let Some(window) = app.get_webview_window("main") else {
@@ -968,12 +401,10 @@ pub fn run() {
             }
         }
     }
-    #[cfg(any(windows, target_os = "linux"))]
+    #[cfg(target_os = "linux")]
     svp::prime_svp_env();
     #[cfg(target_os = "linux")]
     mpv_render_linux::configure_linux_graphics();
-    #[cfg(windows)]
-    win_graphics::configure_windows_graphics();
     let _ = rustls::crypto::ring::default_provider().install_default();
     if !cfg!(feature = "context-review") {
         trailer::sweep_cache();
@@ -1003,8 +434,6 @@ pub fn run() {
             let _ = w.show();
             let _ = w.unminimize();
             let _ = w.set_focus();
-            #[cfg(windows)]
-            force_show_foreground(&w);
         } else {
             eprintln!("[harbor::single-instance] no main window to focus, releasing the lock");
             app.exit(0);
@@ -1039,9 +468,8 @@ pub fn run() {
         .plugin({
             let builder = tauri_plugin_window_state::Builder::default()
                 .with_denylist(&[
-                    #[cfg(any(target_os = "macos", windows))]
+                    #[cfg(target_os = "macos")]
                     "main",
-                    "harbor-tray-menu",
                     "harbor-hdr-overlay",
                     "harbor-cf-solver",
                 ])
@@ -1050,8 +478,6 @@ pub fn run() {
                         | tauri_plugin_window_state::StateFlags::POSITION
                         | tauri_plugin_window_state::StateFlags::MAXIMIZED,
                 );
-            // Windows main-window geometry is owned by window_placement instead.
-            // Auxiliary windows still use the stock plugin where applicable.
             builder.build()
         })
         .manage(proxy_state)
@@ -1085,7 +511,6 @@ pub fn run() {
     });
 
     app_builder
-        .plugin(privacy::init())
         .on_page_load(|webview, payload| {
             if webview.label() == "main"
                 && matches!(payload.event(), tauri::webview::PageLoadEvent::Finished)
@@ -1094,15 +519,10 @@ pub fn run() {
             }
         })
         .setup(move |app| {
-            #[cfg(windows)]
-            if let Err(error) = native_context_menu::install(app.handle()) {
-                eprintln!("[harbor::context-menu] install failed: {error}");
-            }
             if let Err(error) = crash_report::initialize(app.handle()) {
                 eprintln!("[harbor::crash-report] initialization failed: {error}");
             }
             thumb_cache::allow_asset_access(app.handle());
-            proc_guard::init();
             if !cfg!(feature = "context-review") {
                 proc_guard::reap_orphans();
             }
@@ -1111,13 +531,6 @@ pub fn run() {
                 tauri::async_runtime::spawn(async move {
                     crate::ytdlp_update::warm(&handle).await;
                 });
-            }
-            #[cfg(windows)]
-            if !cfg!(feature = "context-review") {
-                use tauri_plugin_deep_link::DeepLinkExt;
-                if let Err(e) = app.deep_link().register_all() {
-                    eprintln!("[harbor::deep-link] register_all failed: {:?}", e);
-                }
             }
             #[cfg(target_os = "linux")]
             {
@@ -1128,16 +541,8 @@ pub fn run() {
                     }
                 }
             }
-            #[cfg(windows)]
-            make_main_transparent(&app.handle());
-            #[cfg(windows)]
-            install_maximize_guard(&app.handle());
-            #[cfg(windows)]
-            window_placement::install(app.handle());
-            #[cfg(not(windows))]
             display_fit::install(app.handle());
             install_reveal_failsafe(app.handle());
-            #[cfg(not(windows))]
             ensure_window_on_screen(&app.handle());
             #[cfg(target_os = "macos")]
             {
@@ -1212,31 +617,6 @@ pub fn run() {
             if window.label() != "main" {
                 return;
             }
-            #[cfg(windows)]
-            if matches!(
-                event,
-                tauri::WindowEvent::Moved(_)
-                    | tauri::WindowEvent::Resized(_)
-                    | tauri::WindowEvent::ScaleFactorChanged { .. }
-            ) && window
-                .app_handle()
-                .get_webview_window(hdr_overlay::HDR_OVERLAY_LABEL)
-                .is_some()
-            {
-                let app = window.app_handle().clone();
-                tauri::async_runtime::spawn(async move {
-                    let _ = hdr_overlay::hdr_overlay_sync(app).await;
-                });
-            }
-            #[cfg(windows)]
-            match event {
-                tauri::WindowEvent::Resized(_) => log_main_geometry(window.app_handle(), "resized"),
-                tauri::WindowEvent::Moved(_) => log_main_geometry(window.app_handle(), "moved"),
-                tauri::WindowEvent::Focused(true) => {
-                    log_main_geometry(window.app_handle(), "focused")
-                }
-                _ => {}
-            }
             match event {
                 #[cfg(target_os = "macos")]
                 tauri::WindowEvent::CloseRequested { api, .. } => {
@@ -1286,16 +666,12 @@ pub fn run() {
                     );
                 }
                 tauri::WindowEvent::Destroyed => {
-                    #[cfg(windows)]
-                    if let Err(error) = tray_popup::destroy(window.app_handle()) {
-                        eprintln!("[harbor::tray] cleanup failed: {error}");
-                    }
                     shutdown_services(window.app_handle());
                 }
                 _ => {}
             }
         })
-        .invoke_handler(desktop_invoke_handler(tauri::generate_handler![
+        .invoke_handler(tauri::generate_handler![
             #[cfg(target_os = "macos")]
             mac_native::mac_native_sidebar_set,
             #[cfg(target_os = "macos")]
@@ -1310,11 +686,6 @@ pub fn run() {
             mac_native::mac_native_dock_take,
             #[cfg(target_os = "macos")]
             cursor_mac::mac_cursor_hide_until_moved,
-            privacy::privacy_status,
-            privacy::privacy_set_enabled,
-            set_maximize_clamp,
-            #[cfg(windows)]
-            window_placement::window_geometry_pause,
             monitors::list_monitors,
             monitors::move_main_to_monitor,
             crash_report::take_startup_crash_report,
@@ -1329,12 +700,6 @@ pub fn run() {
             install_features::install_features,
             native_module::native_module_call,
             power::power_inhibit,
-            harbor_set_webview_memory_low,
-            harbor_set_webview_visible,
-            harbor_set_context_menu,
-            harbor_ack_frame_context,
-            harbor_try_suspend_webview,
-            harbor_resume_webview,
             save_text_file,
             subsync::moviehash::compute_moviehash,
             subsync::sync_subtitle,
@@ -1423,7 +788,6 @@ pub fn run() {
             mpv::mpv_export_log,
             mpv::mpv_set_hdr_stage,
             mpv::display_hdr_active,
-            webview_helpers::webview_reapply_transparency,
             mpv::mpv_on_pip_changed,
             mpv::mpv_screenshot_data_url,
             mpv::mpv_save_screenshot,
@@ -1538,18 +902,6 @@ pub fn run() {
             local_lib::harbor_scan_folder,
             tray::tray_set_prefs,
             tray::tray_set_custom_themes,
-            #[cfg(windows)]
-            tray_popup::tray_popup_publish,
-            #[cfg(windows)]
-            tray_popup::tray_popup_snapshot,
-            #[cfg(windows)]
-            tray_popup::tray_popup_present,
-            #[cfg(windows)]
-            tray_popup::tray_popup_dismiss,
-            #[cfg(windows)]
-            tray_popup::tray_popup_submenu,
-            #[cfg(windows)]
-            tray_popup::tray_popup_action,
             stremio_auth::stremio_auth_start,
             song_id::recognize_now_playing,
             song_id::recognize_now_playing_ai,
@@ -1557,7 +909,7 @@ pub fn run() {
             deeplink_set_stremio,
             deeplink_is_stremio_registered,
             harbor_take_pending_file,
-        ]))
+        ])
         .build(context)
         .expect("error while building tauri application")
         .run(|app_handle, event| {

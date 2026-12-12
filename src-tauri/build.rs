@@ -5,47 +5,9 @@ fn main() {
 
     // Branch on the *target* OS, not the host. In a build script `cfg!(target_os)`
     // reflects the machine running the build, which breaks cross-compilation
-    // (e.g. Linux -> Windows would take the Linux branch and fail to find libmpv).
+    // (e.g. a macOS host building for Linux would take the macOS branch).
     // `CARGO_CFG_TARGET_OS` is the platform we're actually building for.
     let target_os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
-
-    if target_os == "windows" {
-        let libmpv = manifest.join("libmpv");
-        let import_lib = libmpv.join("mpv.lib");
-        let runtime_dll = libmpv.join("libmpv-2.dll");
-        // Track these unconditionally. `rerun-if-changed` used to be emitted only
-        // when `mpv.lib` already existed, so a build script run with libmpv
-        // missing was cached forever: restoring the files afterwards did not
-        // invalidate it and the link still failed with LNK1181 (no link search
-        // path). Watching the directory also catches a file being added back.
-        println!("cargo:rerun-if-changed={}", libmpv.display());
-        println!("cargo:rerun-if-changed={}", import_lib.display());
-        println!("cargo:rerun-if-changed={}", runtime_dll.display());
-        if import_lib.exists() {
-            println!("cargo:rustc-link-search=native={}", libmpv.display());
-        }
-        if std::env::var("CARGO_CFG_TARGET_ENV").unwrap_or_default() == "msvc" {
-            // Only the app binary gets tauri_build's Common-Controls v6 manifest, so a
-            // statically bound comctl32 leaves every cargo test binary unable to start.
-            println!("cargo:rustc-link-arg=delayimp.lib");
-            println!("cargo:rustc-link-arg=/DELAYLOAD:comctl32.dll");
-            // The main thread runs the window event loop, and WebView2 nests that loop
-            // while a second window is created. On the default 1 MB reserve that nesting
-            // overflowed the stack and took the process down with no panic to catch.
-            println!("cargo:rustc-link-arg=/STACK:16777216,1048576");
-        }
-        if !import_lib.exists() {
-            println!(
-                "cargo:warning=mpv.lib is missing from {}. It is checked in; restore it from git (Harbor cannot link on Windows without it).",
-                libmpv.display()
-            );
-        } else if !runtime_dll.exists() {
-            println!(
-                "cargo:warning=libmpv-2.dll not found in {}. A Windows build needs it next to mpv.lib to run.",
-                libmpv.display()
-            );
-        }
-    }
 
     if target_os == "macos" {
         // Release builds must link the closure staged by

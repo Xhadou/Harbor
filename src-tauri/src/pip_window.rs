@@ -11,82 +11,6 @@ pub struct PipWindowState {
     transition: tokio::sync::Mutex<()>,
 }
 
-#[cfg(windows)]
-mod win {
-    use windows::core::BOOL;
-    use windows::Win32::Foundation::{HWND, LPARAM, RECT};
-    use windows::Win32::UI::WindowsAndMessaging::{
-        EnumChildWindows, GetClassNameW, GetClientRect, GetWindowTextW, SetParent, SetWindowPos,
-        HWND_BOTTOM, SWP_NOACTIVATE, SWP_SHOWWINDOW,
-    };
-
-    unsafe extern "system" fn collect(hwnd: HWND, lparam: LPARAM) -> BOOL {
-        let mut class_buf = [0u16; 256];
-        let class_len = GetClassNameW(hwnd, &mut class_buf);
-        let class_name = String::from_utf16_lossy(&class_buf[..class_len as usize]);
-        let mut title_buf = [0u16; 256];
-        let title_len = GetWindowTextW(hwnd, &mut title_buf);
-        let title = String::from_utf16_lossy(&title_buf[..title_len as usize]);
-        let is_mpv = class_name == "mpv"
-            || class_name.starts_with("mpv ")
-            || (class_name.is_empty() && title.starts_with("Harbor"));
-        if is_mpv {
-            (*(lparam.0 as *mut Vec<isize>)).push(hwnd.0 as isize);
-        }
-        BOOL(1)
-    }
-
-    /// mpv can recreate its surface on a vo reinit, so it is looked up each time.
-    pub fn mpv_children(parent: HWND) -> Vec<isize> {
-        let mut found: Vec<isize> = Vec::new();
-        let ptr = &mut found as *mut Vec<isize>;
-        unsafe {
-            let _ = EnumChildWindows(Some(parent), Some(collect), LPARAM(ptr as isize));
-        }
-        found
-    }
-
-    fn client_size(hwnd: HWND) -> (i32, i32) {
-        let mut rc = RECT::default();
-        let ok = unsafe { GetClientRect(hwnd, &mut rc).is_ok() };
-        if ok && rc.right > 0 && rc.bottom > 0 {
-            (rc.right, rc.bottom)
-        } else {
-            (1, 1)
-        }
-    }
-
-    pub fn fill(children: &[isize], host: HWND) {
-        let (w, h) = client_size(host);
-        for child in children {
-            unsafe {
-                let _ = SetWindowPos(
-                    HWND(*child as *mut _),
-                    Some(HWND_BOTTOM),
-                    0,
-                    0,
-                    w,
-                    h,
-                    SWP_NOACTIVATE | SWP_SHOWWINDOW,
-                );
-            }
-        }
-    }
-
-    /// Moves the surface to another host. mpv keeps decoding throughout, which is the
-    /// whole point: a second instance would re-open the stream and seek.
-    pub fn reparent(children: &[isize], host: HWND) -> Result<(), String> {
-        for child in children {
-            unsafe {
-                SetParent(HWND(*child as *mut _), Some(host))
-                    .map_err(|e| format!("SetParent: {e}"))?;
-            }
-        }
-        fill(children, host);
-        Ok(())
-    }
-}
-
 /// Moves the render target to `label`'s window without touching the mpv core, so the
 /// decoder, the buffers and the position all survive the move.
 #[cfg(any(target_os = "macos", target_os = "linux"))]
@@ -180,18 +104,12 @@ async fn ensure_pip_window(app: &AppHandle) -> Result<(), String> {
             // Deliberately unowned. An owned window only floats above Harbor, and this
             // has to stay above whatever the viewer switches to.
             .always_on_top(true);
-        // transparent() needs macos-private-api, so only Windows sets it here. The mac
-        // and GTK render paths make their own webview see-through.
-        #[cfg(windows)]
-        let builder = builder.transparent(true);
         let builder = crate::browser_args::match_main(&app_clone, builder);
         builder.build().map_err(|e| e.to_string())?;
         Ok(())
     })
     .await
     .map_err(|e| format!("pip window worker: {e}"))??;
-    #[cfg(windows)]
-    crate::webview_helpers::apply_transparency(app, PIP_LABEL);
     Ok(())
 }
 
@@ -227,20 +145,6 @@ pub async fn pip_window_enter(
         return Ok(());
     }
 
-    #[cfg(windows)]
-    let children = {
-        use windows::Win32::Foundation::HWND;
-        let main = app
-            .get_webview_window("main")
-            .ok_or_else(|| "main window missing".to_string())?;
-        let main_hwnd = main.hwnd().map_err(|e| format!("hwnd: {e}"))?;
-        let found = win::mpv_children(HWND(main_hwnd.0 as *mut _));
-        if found.is_empty() {
-            return Err("no video surface to detach".to_string());
-        }
-        found
-    };
-
     ensure_pip_window(&app).await?;
     let pip = app
         .get_webview_window(PIP_LABEL)
@@ -248,12 +152,6 @@ pub async fn pip_window_enter(
     place_bottom_right(&pip)?;
     pip.show().map_err(|e| format!("show: {e}"))?;
 
-    #[cfg(windows)]
-    {
-        use windows::Win32::Foundation::HWND;
-        let pip_hwnd = pip.hwnd().map_err(|e| format!("pip hwnd: {e}"))?;
-        win::reparent(&children, HWND(pip_hwnd.0 as *mut _))?;
-    }
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     {
         if let Err(error) = retarget_render(&app, PIP_LABEL).await {
@@ -279,20 +177,6 @@ pub async fn pip_window_exit(
         return Ok(());
     }
 
-    #[cfg(windows)]
-    {
-        use windows::Win32::Foundation::HWND;
-        let main = app
-            .get_webview_window("main")
-            .ok_or_else(|| "main window missing".to_string())?;
-        let main_hwnd = main.hwnd().map_err(|e| format!("hwnd: {e}"))?;
-        if let Some(pip) = app.get_webview_window(PIP_LABEL) {
-            if let Ok(pip_hwnd) = pip.hwnd() {
-                let children = win::mpv_children(HWND(pip_hwnd.0 as *mut _));
-                win::reparent(&children, HWND(main_hwnd.0 as *mut _))?;
-            }
-        }
-    }
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     if let Err(error) = retarget_render(&app, "main").await {
         state.active.store(true, Ordering::SeqCst);
@@ -329,21 +213,8 @@ pub async fn pip_window_fit(
     if !state.active.load(Ordering::SeqCst) {
         return Ok(());
     }
-    #[cfg(windows)]
-    {
-        use windows::Win32::Foundation::HWND;
-        let Some(pip) = app.get_webview_window(PIP_LABEL) else {
-            return Ok(());
-        };
-        let pip_hwnd = pip.hwnd().map_err(|e| format!("pip hwnd: {e}"))?;
-        let host = HWND(pip_hwnd.0 as *mut _);
-        win::fill(&win::mpv_children(host), host);
-    }
-    #[cfg(not(windows))]
-    {
-        // The GL area and the mac view both follow their window's own resize.
-        let _ = &app;
-    }
+    // The GL area and the mac view both follow their window's own resize.
+    let _ = &app;
     Ok(())
 }
 

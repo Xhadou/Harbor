@@ -2,10 +2,6 @@ use notify_rust::{Notification, NotificationResponse};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use tauri::Emitter;
 
-#[cfg(windows)]
-#[path = "windows_toast_identity.rs"]
-mod windows_toast_identity;
-
 // Waiting for a click response blocks its thread until the OS notification
 // server reports the toast closed. That's bounded on Windows (winrt_notification
 // auto-dismisses after its display duration), but some minimal Linux D-Bus
@@ -61,23 +57,6 @@ fn cache_poster_image(bytes: &[u8]) -> Option<std::path::PathBuf> {
     Some(path)
 }
 
-// A Windows toast must use an AUMID registered in a Start Menu shortcut.
-// Installed apps use Tauri's app identity. Unpackaged development builds now
-// register their own Harbor identity instead of displaying "Windows PowerShell".
-#[cfg(windows)]
-fn windows_app_id(app: &tauri::AppHandle) -> Option<String> {
-    use std::path::MAIN_SEPARATOR as SEP;
-    let exe = tauri::utils::platform::current_exe().ok()?;
-    let exe_dir = exe.parent()?.display().to_string();
-    let is_dev = exe_dir.ends_with(format!("{SEP}target{SEP}debug").as_str())
-        || exe_dir.ends_with(format!("{SEP}target{SEP}release").as_str());
-    if is_dev {
-        windows_toast_identity::app_id(&exe)
-    } else {
-        Some(app.config().identifier.clone())
-    }
-}
-
 // tauri-plugin-notification has no click/action support on desktop (only on
 // mobile), so a notification with a deep link bypasses the plugin and talks
 // to notify-rust directly to get the click callback.
@@ -91,10 +70,6 @@ pub fn send_clickable_notification(
 ) -> Result<(), String> {
     let mut notification = Notification::new();
     notification.summary(&title).body(&body);
-    #[cfg(windows)]
-    if let Some(app_id) = windows_app_id(&app) {
-        notification.app_id(&app_id);
-    }
     if let Some(bytes) = image_bytes.filter(|b| !b.is_empty()) {
         if let Some(path) = cache_poster_image(&bytes) {
             notification.image_path(&path.to_string_lossy());

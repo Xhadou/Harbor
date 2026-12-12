@@ -78,18 +78,12 @@ struct Python {
     prefix: Vec<String>,
 }
 async fn find_python() -> Result<Python, String> {
-    // Never run via a shell or accept a program path from web/UI input.
-    #[cfg(windows)]
-    let candidates: [(&str, &[&str]); 2] = [("python", &[][..]), ("py", &["-3"][..])];
-    #[cfg(not(windows))]
     let candidates: [(&str, &[&str]); 2] = [("python3", &[][..]), ("python", &[][..])];
     for (name, prefix) in candidates {
         let mut cmd = Command::new(name);
         cmd.args(prefix)
             .args(["-I", "-c", "import sys; print(sys.version_info.major)"]);
         cmd.kill_on_drop(true);
-        #[cfg(windows)]
-        cmd.creation_flags(0x0800_0000);
         if let Ok(Ok(output)) = tokio::time::timeout(Duration::from_secs(4), cmd.output()).await {
             if output.status.success() && output.stdout.starts_with(b"3") {
                 return Ok(Python {
@@ -105,17 +99,6 @@ async fn find_python() -> Result<Python, String> {
 // Packaged installs use this self-contained worker. Development builds may
 // fall back to a separate Python 3 installation for Moonshine testing.
 fn bundled_worker(app: &tauri::AppHandle) -> Option<PathBuf> {
-    #[cfg(windows)]
-    {
-        let resource_dir = app.path().resource_dir().ok()?;
-        let exe = resource_dir
-            .join("resources")
-            .join("moonshine")
-            .join("moonshine-worker.exe");
-        if exe.is_file() {
-            return Some(exe);
-        }
-    }
     let _ = app;
     None
 }
@@ -124,8 +107,6 @@ fn base_command(python: &Python) -> Command {
     let mut cmd = Command::new(&python.program);
     cmd.args(&python.prefix);
     cmd.kill_on_drop(true);
-    #[cfg(windows)]
-    cmd.creation_flags(0x0800_0000);
     cmd
 }
 
@@ -147,8 +128,6 @@ async fn worker(
     let mut cmd = if let Some(executable) = bundled_worker(app) {
         let mut cmd = Command::new(executable);
         cmd.kill_on_drop(true);
-        #[cfg(windows)]
-        cmd.creation_flags(0x0800_0000);
         cmd.arg(mode).arg(&root).arg(lang);
         cmd
     } else {

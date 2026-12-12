@@ -42,11 +42,7 @@ fn roots(app: &AppHandle, spec: &ModuleSpec) -> Vec<PathBuf> {
 }
 
 pub(super) fn resolve_module(app: &AppHandle, spec: &ModuleSpec) -> Result<PathBuf, String> {
-    let name = if cfg!(windows) {
-        format!("{}.exe", spec.executable)
-    } else {
-        spec.executable.to_string()
-    };
+    let name = spec.executable.to_string();
     for root in roots(app, spec) {
         let exe = root.join(&name);
         if !exe.is_file() {

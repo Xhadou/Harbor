@@ -351,61 +351,6 @@ fn an_unreadable_extraction_survives_attribution() {
     std::fs::remove_dir_all(&root).unwrap();
 }
 
-#[cfg(windows)]
-#[test]
-fn an_extraction_that_cannot_be_removed_is_not_counted() {
-    use std::os::windows::fs::OpenOptionsExt;
-    let root = fixture();
-    let locked = extraction(&root, "_MEIlocked", YT_DLP_EXTRACTION);
-    let handle = std::fs::OpenOptions::new()
-        .read(true)
-        .share_mode(0)
-        .open(locked.join("yt_dlp_ejs"))
-        .unwrap();
-
-    assert_eq!(purge_extractions(&root, AN_HOUR, true, an_hour_later()), 0);
-    assert!(locked.is_dir());
-    drop(handle);
-    assert_eq!(purge_extractions(&root, AN_HOUR, false, an_hour_later()), 1);
-    assert!(!locked.exists());
-    std::fs::remove_dir_all(&root).unwrap();
-}
-
-#[cfg(windows)]
-fn process_count(name: &str) -> usize {
-    let output = std::process::Command::new("tasklist")
-        .args(["/FI", &format!("IMAGENAME eq {name}"), "/FO", "CSV", "/NH"])
-        .output()
-        .expect("query process list");
-    String::from_utf8_lossy(&output.stdout)
-        .lines()
-        .filter(|line| {
-            line.to_ascii_lowercase()
-                .contains(&format!("\"{}\"", name.to_ascii_lowercase()))
-        })
-        .count()
-}
-
-#[cfg(windows)]
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn timed_out_process_guard_kills_child() {
-    let baseline = process_count("ping.exe");
-    let process = std::process::Command::new("ping")
-        .args(["-n", "30", "127.0.0.1"])
-        .spawn()
-        .expect("start timeout probe");
-    let guard = KillProcessOnDrop(Some(process));
-    let run = async move {
-        let _guard = guard;
-        std::future::pending::<()>().await;
-    };
-    assert!(tokio::time::timeout(Duration::from_millis(150), run)
-        .await
-        .is_err());
-    tokio::time::sleep(Duration::from_millis(500)).await;
-    assert_eq!(process_count("ping.exe"), baseline);
-}
-
 #[test]
 fn ffmpeg_lookup_resolves_a_command_name_to_an_absolute_path() {
     let root = fixture();

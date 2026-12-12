@@ -238,8 +238,6 @@ fn extraction_error(stderr: &[u8]) -> String {
 async fn execute(path: &Path, args: &[String], timeout: Duration) -> Result<YtDlpOutput, ()> {
     let mut command = tokio::process::Command::new(path);
     command.args(args).kill_on_drop(true);
-    #[cfg(windows)]
-    command.creation_flags(0x08000000); // CREATE_NO_WINDOW
     let output = tokio::time::timeout(timeout, command.output())
         .await
         .map_err(|_| ())?

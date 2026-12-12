@@ -37,28 +37,16 @@ fn instance_id() -> &'static str {
 }
 
 fn device_name() -> String {
-    #[cfg(windows)]
-    {
-        if let Ok(name) = std::env::var("COMPUTERNAME") {
-            let trimmed = name.trim();
+    let mut buf = vec![0u8; 256];
+    let rc = unsafe { libc::gethostname(buf.as_mut_ptr() as *mut libc::c_char, buf.len()) };
+    if rc == 0 {
+        if let Some(end) = buf.iter().position(|&b| b == 0) {
+            buf.truncate(end);
+        }
+        if let Ok(text) = String::from_utf8(buf) {
+            let trimmed = text.trim().trim_end_matches(".local");
             if !trimmed.is_empty() {
                 return trimmed.to_string();
-            }
-        }
-    }
-    #[cfg(not(windows))]
-    {
-        let mut buf = vec![0u8; 256];
-        let rc = unsafe { libc::gethostname(buf.as_mut_ptr() as *mut libc::c_char, buf.len()) };
-        if rc == 0 {
-            if let Some(end) = buf.iter().position(|&b| b == 0) {
-                buf.truncate(end);
-            }
-            if let Ok(text) = String::from_utf8(buf) {
-                let trimmed = text.trim().trim_end_matches(".local");
-                if !trimmed.is_empty() {
-                    return trimmed.to_string();
-                }
             }
         }
     }
