@@ -92,7 +92,7 @@ where
         run_with_fallback(app, args, timeout, label, validate),
     )
     .await
-    .map_err(|_| "YouTube Music timed out while resolving this track.".to_string())?
+    .map_err(|_| "YouTube timed out while resolving this video.".to_string())?
 }
 
 async fn validate_output<T, Validate, Validated>(
@@ -232,7 +232,7 @@ fn extraction_error(stderr: &[u8]) -> String {
     if message.contains("private video") || message.contains("sign in to confirm your age") {
         return "This YouTube video requires account access. Open it on YouTube.".to_string();
     }
-    "YouTube Music could not resolve this track. Try again or choose another source.".to_string()
+    "YouTube could not resolve this video. Try again or choose another source.".to_string()
 }
 
 async fn execute(path: &Path, args: &[String], timeout: Duration) -> Result<YtDlpOutput, ()> {

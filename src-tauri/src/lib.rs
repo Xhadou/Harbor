@@ -149,8 +149,6 @@ mod sub_extract;
 mod subsync;
 #[cfg(desktop)]
 mod svp;
-#[cfg(target_os = "windows")]
-mod taskbar;
 #[cfg(desktop)]
 mod thumbs;
 #[cfg(desktop)]
@@ -1168,8 +1166,6 @@ pub fn run() {
                 });
             }
             media_controls::ensure_started_on_setup(&app.handle());
-            #[cfg(target_os = "windows")]
-            taskbar::init(&app.handle());
             {
                 let handle = app.handle().clone();
                 std::thread::spawn(move || discord_rp::run_loop(handle));
@@ -1501,7 +1497,6 @@ pub fn run() {
             multiview::multiview_visibility,
             multiview::multiview_stop_all,
             http_fetch::harbor_fetch,
-            http_fetch::harbor_upload,
             http_fetch::clear_thumb_cache,
             http_fetch::thumb_cache_size,
             http_fetch::cached_thumb_path,
@@ -1510,8 +1505,6 @@ pub fn run() {
             discord_rp::discord_set_presence,
             discord_rp::discord_clear,
             media_controls::media_controls_update,
-            media_controls::media_controls_music_state,
-            media_controls::media_controls_music_art,
             media_controls::media_controls_seeked,
             media_controls::media_controls_clear,
             gamepad::gamepad_list,
