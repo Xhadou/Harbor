@@ -48,10 +48,13 @@ export function emitDeepLinkOpen(open: DeepLinkOpen): void {
   window.dispatchEvent(new CustomEvent<DeepLinkOpenDetail>(OPEN_EVENT, { detail: { open } }));
 }
 
+// A link shared from a section that no longer exists has nowhere to open.
+const REMOVED_SECTION_TYPES: ReadonlySet<string> = new Set(["manga", "ebook"]);
+
 export function onDeepLinkOpen(handler: (open: DeepLinkOpen) => void): () => void {
   const listener = (e: Event) => {
     const ev = e as CustomEvent<DeepLinkOpenDetail>;
-    if (ev.detail?.open) handler(ev.detail.open);
+    if (ev.detail?.open && !REMOVED_SECTION_TYPES.has(ev.detail.open.type)) handler(ev.detail.open);
   };
   window.addEventListener(OPEN_EVENT, listener);
   return () => window.removeEventListener(OPEN_EVENT, listener);

@@ -1,60 +1,22 @@
-// Strings the manga catalog used to hold that other screens still use.
+// Strings the manga and eBook catalogs used to hold that other screens still use.
 const carriedOver: Record<string, string> = {
-  "{n} pages": "{n} páginas",
   "{n}d ago": "hace {n} d",
   "{n}h ago": "hace {n} h",
   "{n}m ago": "hace {n} min",
   "{n}mo ago": "hace {n} meses",
   "{n}w ago": "hace {n} sem",
   "{n}y ago": "hace {n} años",
-  "Add a local folder": "Agregar una carpeta local",
-  "Add favorite": "Agregar a favoritos",
-  "Bring your own": "Trae lo tuyo",
-  "Build a source plugin": "Crear un plugin de fuentes",
   "Change folder": "Cambiar carpeta",
-  "Close reader": "Cerrar lector",
-  "Could not add that folder": "No se pudo agregar esa carpeta",
-  "Could not reach this repository.": "No se pudo acceder a este repositorio.",
-  "Download full API reference": "Descargar referencia completa de la API",
-  "Focus mode": "Modo de enfoque",
-  "Host it with a repo.json": "Alójalo con un repo.json",
-  "Install it in Extensions": "Instálalo en Extensiones",
-  "Loading chapters...": "Cargando capítulos...",
   "Loading plugins...": "Cargando plugins...",
-  "Make your own source": "Crea tu propia fuente",
-  "Mute page-turn sound": "Silenciar el sonido al pasar de página",
-  "Next chapter": "Siguiente capítulo",
   "Next page": "Página siguiente",
-  "No chapters match your search.": "Ningún capítulo coincide con tu búsqueda.",
   "No favorites yet": "Aún no hay favoritos",
-  "Paste your repo.json URL into Extensions above, then install. That is how you bring any site's sources back.":
-    "Pega la URL de tu repo.json en Extensiones arriba y luego instálalo. Así recuperarás las fuentes de cualquier sitio.",
-  "Plugins run sandboxed in an isolated worker with no access to your files, accounts, or the rest of Harbor. What a plugin scrapes is between you and the site it targets. Only install plugins from repositories you trust.":
-    "Los plugins se ejecutan en un entorno aislado y restringido, sin acceso a tus archivos, cuentas ni al resto de Harbor. Los datos que extrae un plugin son un asunto entre tú y el sitio al que apunta. Instala plugins únicamente desde repositorios de confianza.",
-  "Previous chapter": "Capítulo anterior",
   "Previous page": "Página anterior",
-  "Put your plugin file and a repo.json manifest on any static HTTPS host: GitHub Pages, a raw gist, an object store, your own server.":
-    "Coloca el archivo de tu plugin y un manifiesto repo.json en cualquier alojamiento HTTPS estático: GitHub Pages, un gist sin procesar, un almacenamiento de objetos o tu propio servidor.",
-  "Reach the network with harbor.http(url, opts) and parse HTML with harbor.parseHtml(html). There is no fetch, DOM, or storage in the sandbox.":
-    "Accede a la red con harbor.http(url, opts) y analiza HTML con harbor.parseHtml(html). No hay fetch, DOM ni almacenamiento en el entorno aislado.",
   "Read now": "Leer ahora",
-  "Reader settings": "Configuración del lector",
-  "Reading mode": "Modo de lectura",
-  "Remove favorite": "Eliminar de favoritos",
-  "Remove repository": "Eliminar repositorio",
   "Reset zoom": "Restablecer zoom",
   "Right to left": "De derecha a izquierda",
   "Scroll to top": "Ir al inicio",
-  "Search chapters...": "Buscar capítulos...",
-  "That is everything from this source.": "Eso es todo lo que hay en esta fuente.",
   "TV Series": "Series de TV",
-  "Unmute page-turn sound": "Activar sonido al pasar de página",
-  "Use the harbor bridge": "Usar el puente de Harbor",
-  "Write a scraper for any site, host it, and install it like any other plugin":
-    "Escribe un extractor para cualquier sitio, alójalo e instálalo como cualquier otro plugin",
-  "Write one JavaScript file": "Escribe un archivo JavaScript",
   "Your AniList": "Tu AniList",
-  "Your sources": "Tus fuentes",
 };
 
 export default carriedOver;

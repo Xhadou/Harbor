@@ -140,7 +140,7 @@ export function RepoGroup({ repo, adapter }: { repo: RepoView; adapter: KindAdap
         >
           <RowTitle>
             <span className="min-w-0">{repo.name}</span>
-            <Chip>{kindLabel(t, repo.kind)}</Chip>
+            <Chip>{kindLabel(t)}</Chip>
             {repo.format === "provider-script" && <Chip>{t("Script")}</Chip>}
             {repo.format === "android-extension" && <Chip>{t("Android")}</Chip>}
             {repo.entries.length > 0 && (

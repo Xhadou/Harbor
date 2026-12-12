@@ -16,11 +16,9 @@ export function fmtSpeed(bps: number): string {
 
 export function fmtEta(d: DownloadItem): string {
   const secs =
-    d.etaSeconds != null
-      ? d.etaSeconds
-      : d.bytesPerSec > 0 && d.totalBytes != null
-        ? (d.totalBytes - d.receivedBytes) / d.bytesPerSec
-        : 0;
+    d.bytesPerSec > 0 && d.totalBytes != null
+      ? (d.totalBytes - d.receivedBytes) / d.bytesPerSec
+      : 0;
   if (secs <= 0) return "";
   if (secs >= 3600) return t("{count}h left", { count: Math.round(secs / 3600) });
   if (secs >= 60) return t("{count}m left", { count: Math.round(secs / 60) });

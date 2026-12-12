@@ -1,14 +1,6 @@
 import { useT } from "@/lib/i18n";
 
-export type SearchFilterKey =
-  | "all"
-  | "movies"
-  | "shows"
-  | "people"
-  | "live"
-  | "anime"
-  | "ebooks"
-  | "sports";
+export type SearchFilterKey = "all" | "movies" | "shows" | "people" | "live" | "anime" | "sports";
 
 export type SearchAddonFilter = `addon:${string}`;
 export type SearchFilter = SearchFilterKey | SearchAddonFilter;
@@ -20,7 +12,6 @@ const ORDER: { key: SearchFilterKey; label: string }[] = [
   { key: "people", label: "People" },
   { key: "live", label: "Live TV" },
   { key: "anime", label: "Anime" },
-  { key: "ebooks", label: "eBooks" },
   { key: "sports", label: "Sports" },
 ];
 

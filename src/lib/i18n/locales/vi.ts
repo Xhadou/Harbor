@@ -14,7 +14,6 @@ import esportsArena from "./vi/esports-arena";
 import sportsHub from "./vi/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
-import ebookSources from "./vi/ebook-sources";
 import settingsRefinements from "./vi/settings-refinements";
 import coverage from "./vi/coverage";
 import subtitles from "./vi/subtitles";
@@ -78,7 +77,6 @@ const vi: Record<string, string> = {
   ...videoCast,
   ...contextActionsFallback,
 
-  ...ebookSources,
   ...coverage,
   ...subtitles,
   ...gap,

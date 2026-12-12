@@ -1,4 +1,3 @@
-import ebookPdf from "./en/ebook-pdf";
 import playOrders from "./en/play-orders";
 import customArtwork from "./en/custom-artwork";
 import torrentDialog from "./en/torrent-dialog";
@@ -360,7 +359,6 @@ const en: Record<string, string> = {
   ...personCraft,
   ...customArtwork,
   ...playOrders,
-  ...ebookPdf,
 };
 
 export default en;

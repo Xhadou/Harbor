@@ -1,5 +1,5 @@
 import { HAS_ANDROID_EXTENSIONS } from "@/lib/features/edition";
-import type { PluginKind, PluginView } from "@/lib/plugins";
+import type { PluginView } from "@/lib/plugins";
 import { pluginErrorCode } from "@/lib/streams/plugins";
 
 type T = (key: string, vars?: Record<string, string | number>) => string;
@@ -29,7 +29,6 @@ export function errorText(t: T, e: unknown): string {
     case "fetch-failed":
       return t("That link did not answer.");
     case "not-a-repo":
-    case "ebook-repo":
       return HAS_ANDROID_EXTENSIONS
         ? t(
             "This does not look like a plugin repository. Harbor reads its own plugin manifests, provider-script manifests and Android extension repositories.",
@@ -62,9 +61,8 @@ export function errorText(t: T, e: unknown): string {
   }
 }
 
-export function kindLabel(t: T, kind: PluginKind): string {
-  if (kind === "stream") return t("Streams");
-  return t("Books");
+export function kindLabel(t: T): string {
+  return t("Streams");
 }
 
 export type StateCopy = { desc: string | null; warn: string | null; lock: string | null };

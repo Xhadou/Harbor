@@ -130,18 +130,11 @@ export function usePageContextTarget({ includePlayer = false } = {}): ContextMen
   const t = useT();
   const { settings, customization, policy, kid, locked } = navigation;
   const available = view.topKind !== "picker" && (view.player ? includePlayer : !view.chromeHidden);
-  const page =
-    view.topKind === "person"
-      ? `person:${view.personId ?? ""}`
-      : view.topKind === "ebook"
-        ? `ebook:${view.ebookId ?? ""}`
-        : view.topKind;
+  const page = view.topKind === "person" ? `person:${view.personId ?? ""}` : view.topKind;
   const shareTarget =
     view.topKind === "person" && view.personId != null && Number.isFinite(view.personId)
       ? { type: "person", id: String(view.personId) }
-      : view.topKind === "ebook" && view.ebookId?.trim()
-        ? { type: "ebook", id: view.ebookId }
-        : null;
+      : null;
   const makeActions = (): ContextAction[] => {
     const rows: ContextAction[] = [
       {

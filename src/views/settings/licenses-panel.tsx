@@ -61,8 +61,6 @@ import jinaLogo from "@/assets/ai-logos/jina.png";
 import auddLogo from "@/assets/addon-logos/auddio.webp";
 import discordLogo from "@/assets/service-logos/discord.png";
 import telegramLogo from "@/assets/service-logos/telegram.png";
-import nytLogo from "@/assets/service-logos/nyt.png";
-import gutenbergLogo from "@/assets/gutenberg.png";
 import igdbLogo from "@/assets/service-logos/igdb.svg";
 import espnLogo from "@/assets/service-logos/espn.png";
 import cloudflareLogo from "@/assets/cloudflare.png";
@@ -349,23 +347,6 @@ const METADATA: Credit[] = [
     blurb: "Metascores shown on detail pages.",
     url: "https://www.metacritic.com",
     logo: metacriticLogo,
-  },
-  {
-    name: "The New York Times",
-    blurb: "Bestseller lists shown in the eBook section.",
-    url: "https://developer.nytimes.com",
-    logo: nytLogo,
-  },
-  {
-    name: "Project Gutenberg",
-    blurb: "Public-domain books for the eBook library.",
-    url: "https://www.gutenberg.org",
-    logo: gutenbergLogo,
-  },
-  {
-    name: "Gutendex",
-    blurb: "Searchable catalog for Project Gutenberg books.",
-    url: "https://gutendex.com",
   },
   {
     name: "IGDB",

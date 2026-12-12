@@ -60,7 +60,6 @@ export type ContextMenuTarget = ContentContext & {
     | { kind: "view"; view: ViewSummonable; label: string }
     | { kind: "addon"; addonId: string; label: string }
     | { kind: "person"; id: number }
-    | { kind: "ebook"; id: string }
     | { kind: "nav"; itemId?: NavItemId; view?: View; label?: string; onOpen?: () => void }
     | { kind: "edit"; element: HTMLElement | null; selection: string }
     | {

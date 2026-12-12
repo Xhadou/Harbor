@@ -55,10 +55,6 @@ export function DownloadsButton() {
 
   const goToShow = (d: DownloadItem) => {
     setOpen(false);
-    if (d.kind === "ebook") {
-      setView("downloads");
-      return;
-    }
     openMeta({
       id: d.metaId,
       type: d.season != null ? "series" : "movie",
@@ -163,7 +159,7 @@ function DownloadRow({ d, t, onOpen }: { d: DownloadItem; t: T; onOpen: () => vo
       <button
         type="button"
         onClick={onOpen}
-        title={d.kind === "ebook" ? t("Downloads") : t("Go to show")}
+        title={t("Go to show")}
         className="flex min-w-0 flex-1 items-center gap-3 text-start"
       >
         <span className="h-12 w-9 shrink-0 overflow-hidden rounded-md bg-canvas">
@@ -229,7 +225,7 @@ function DownloadRow({ d, t, onOpen }: { d: DownloadItem; t: T; onOpen: () => vo
         )}
         {d.status !== "downloading" && d.status !== "paused" && (
           <>
-            {d.status === "done" && d.kind !== "ebook" && (
+            {d.status === "done" && (
               <RowBtn
                 label={t("Play")}
                 onClick={() => run("play")}

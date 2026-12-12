@@ -193,6 +193,29 @@ test("openMeta pushes a detail page for films, shows and anime but not for a sav
   }
 });
 
+test("setView sends a removed section to Home instead of opening Settings", async () => {
+  const h = harness();
+  const { ViewProvider, useView } = h.load("src/lib/view.tsx");
+  let view: any;
+  function Probe() {
+    view = useView();
+    return null;
+  }
+  try {
+    await React.act(() => h.root.render(jsx.jsx(ViewProvider, { children: jsx.jsx(Probe, {}) })));
+    for (const removed of ["ebook", "manga", "music"]) {
+      await React.act(() => view.setView("library"));
+      assert.equal(view.topKind, "library");
+      await React.act(() => view.setView(removed));
+      assert.equal(view.topKind, "home", `${removed} lands on Home`);
+    }
+    await React.act(() => view.setView("settings"));
+    assert.equal(view.topKind, "settings", "a real section still opens");
+  } finally {
+    await h.dispose();
+  }
+});
+
 test("card and row actions stay stable across navigation while view consumers update", async () => {
   const h = harness();
   try {

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BookOpen, Check, Ellipsis, FileText, FolderOpen, Trash2 } from "lucide-react";
+import { Check, Ellipsis, FolderOpen, Trash2 } from "lucide-react";
 import { Play } from "@/components/icons/play-filled";
 import { DownloadCancelIcon, DownloadPauseResumeIcon } from "@/components/download-action-icons";
 import { Poster, usePosterChain } from "@/components/poster";
@@ -34,7 +34,6 @@ export function DownloadRow({
     d.poster ?? undefined,
     d.season != null ? "series" : "movie",
   );
-  const isEBook = d.kind === "ebook";
   const pct = Math.round(d.ratio * 100);
   const downloading = d.status === "downloading";
   const active = downloading || d.status === "paused";
@@ -74,12 +73,7 @@ export function DownloadRow({
       <div
         className={`${compact ? "h-[44px] w-[30px]" : "h-[68px] w-[46px]"} shrink-0 overflow-hidden rounded-lg`}
       >
-        <Poster
-          src={isEBook ? (d.poster ?? undefined) : poster.src}
-          onError={isEBook ? undefined : poster.onError}
-          seed={d.metaId}
-          ratio="portrait"
-        />
+        <Poster src={poster.src} onError={poster.onError} seed={d.metaId} ratio="portrait" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex min-w-0 items-baseline gap-2">
@@ -100,7 +94,6 @@ export function DownloadRow({
             </div>
             <div className="flex flex-wrap items-center gap-x-2 text-[11.5px] tabular-nums text-ink-muted">
               <span>{d.status === "paused" ? t("Paused") : `${pct}%`}</span>
-              {d.phaseLabel && <span className="text-ink-subtle">· {t(d.phaseLabel)}</span>}
               {d.totalBytes != null && (
                 <span className="text-ink-subtle">
                   {fmtBytes(d.receivedBytes)} / {fmtBytes(d.totalBytes)}
@@ -116,7 +109,7 @@ export function DownloadRow({
               <>
                 <Check size={13} className="text-accent" strokeWidth={2.6} />
                 <span className="text-ink-muted">
-                  {d.phaseLabel ? t(d.phaseLabel) : t("Saved")}
+                  {t("Saved")}
                   {d.streamLabel ? ` · ${d.streamLabel}` : ""}
                   {d.totalBytes ? ` · ${fmtBytes(d.totalBytes)}` : ""}
                 </span>
@@ -166,35 +159,20 @@ export function DownloadRow({
               <>
                 {d.status === "done" && (
                   <>
-                    {!isEBook && (
-                      <RowBtn
-                        label={t("Play")}
-                        onClick={() => run("play")}
-                        disabled={pending || !caps?.play}
-                      >
-                        <Play size={16} strokeWidth={2.2} fill="currentColor" />
-                      </RowBtn>
-                    )}
-                    {isEBook && d.format === "pdf" ? (
-                      <span
-                        className="flex h-9 w-9 items-center justify-center text-ink-subtle"
-                        title={t("PDF print dialog opened")}
-                      >
-                        <FileText size={16} />
-                      </span>
-                    ) : (
-                      <RowBtn
-                        label={t("Show in folder")}
-                        onClick={() => run("reveal")}
-                        disabled={pending || !caps?.reveal}
-                      >
-                        {isEBook ? (
-                          <BookOpen size={16} strokeWidth={2} />
-                        ) : (
-                          <FolderOpen size={16} strokeWidth={2} />
-                        )}
-                      </RowBtn>
-                    )}
+                    <RowBtn
+                      label={t("Play")}
+                      onClick={() => run("play")}
+                      disabled={pending || !caps?.play}
+                    >
+                      <Play size={16} strokeWidth={2.2} fill="currentColor" />
+                    </RowBtn>
+                    <RowBtn
+                      label={t("Show in folder")}
+                      onClick={() => run("reveal")}
+                      disabled={pending || !caps?.reveal}
+                    >
+                      <FolderOpen size={16} strokeWidth={2} />
+                    </RowBtn>
                   </>
                 )}
                 {caps?.retry && (
@@ -206,11 +184,7 @@ export function DownloadRow({
                     <DownloadPauseResumeIcon paused size={16} />
                   </RowBtn>
                 )}
-                <DeleteButton
-                  source={source}
-                  actionId={`download:${d.id}:delete`}
-                  recordOnly={caps?.printReceipt}
-                />
+                <DeleteButton source={source} actionId={`download:${d.id}:delete`} />
               </>
             )}
             <button
@@ -248,15 +222,7 @@ export function DownloadRow({
   );
 }
 
-function DeleteButton({
-  source,
-  actionId,
-  recordOnly,
-}: {
-  source: ActionSource;
-  actionId: string;
-  recordOnly?: boolean;
-}) {
+function DeleteButton({ source, actionId }: { source: ActionSource; actionId: string }) {
   const t = useT();
   return (
     <DownloadDeleteButton
@@ -265,7 +231,7 @@ function DeleteButton({
       className="download-delete-trigger flex h-9 items-center justify-center gap-2.5 rounded-full border border-danger/10 bg-danger/5 px-4 text-[13px] font-medium tracking-tight text-danger transition-[transform,background-color] duration-150 ease-out hover:scale-[1.02] hover:bg-danger/10 active:scale-[0.96] motion-reduce:transition-none"
     >
       <Trash2 size={16} strokeWidth={2} className="download-delete-icon shrink-0" />
-      <span>{recordOnly ? t("Remove") : t("Delete")}</span>
+      <span>{t("Delete")}</span>
     </DownloadDeleteButton>
   );
 }

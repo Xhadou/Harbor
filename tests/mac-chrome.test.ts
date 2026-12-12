@@ -5,7 +5,6 @@ import test from "node:test";
 
 import {
   coerceMacSettings,
-  MAC_NAV_TRIM,
   macBindingLabel,
   macDefaultBinding,
   macFullscreenMode,
@@ -27,27 +26,6 @@ test("coerceMacSettings leaves other platforms alone", () => {
 test("coerceMacSettings keeps the same object when nothing changes", () => {
   const input = { useNativeTitleBar: true, hybridTitleBar: false };
   assert.equal(coerceMacSettings(input, "macos"), input);
-});
-
-test("coerceMacSettings trims the sidebar once and respects later choices", () => {
-  const base = { useNativeTitleBar: true, hybridTitleBar: false };
-  const first = coerceMacSettings(
-    { ...base, navCustomization: { order: [], hidden: ["live", "manga"], renamed: {} } },
-    "macos",
-  );
-  assert.deepEqual(first.navCustomization.hidden, ["live", "manga", "ebook"]);
-  assert.equal((first as { _macNavTrimV1?: boolean })._macNavTrimV1, true);
-  for (const id of MAC_NAV_TRIM) assert.ok(first.navCustomization.hidden.includes(id));
-
-  // The owner turns Manga back on; the saved settings carry the flag.
-  const reopened = {
-    ...first,
-    navCustomization: { ...first.navCustomization, hidden: ["live"] },
-  };
-  assert.equal(coerceMacSettings(reopened, "macos"), reopened);
-
-  const elsewhere = { ...base, navCustomization: { order: [], hidden: [], renamed: {} } };
-  assert.equal(coerceMacSettings(elsewhere, "linux"), elsewhere);
 });
 
 test("macLayout forces sidebar on macOS", () => {

@@ -674,6 +674,10 @@ const coverage: Record<string, string> = {
     "Harbor на других устройствах: веб-приложение и пульт на телефоне.",
   "Looking for Harbor in your browser or the phone remote? They moved to the Remotes page.":
     "Ищете Harbor в браузере или пульт для телефона? Они переехали на страницу «Пульты».",
+  "Download a movie or episode and it will appear here with its progress and offline status.":
+    "Скачайте фильм или эпизод, и здесь появятся ход загрузки и статус доступности без интернета.",
+  "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
+    "Небольшие скрипты, которые находят потоки на сайтах, неизвестных Harbor, установленные из выбранных вами репозиториев.",
 };
 
 export default coverage;

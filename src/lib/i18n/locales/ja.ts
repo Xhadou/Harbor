@@ -14,7 +14,6 @@ import esportsArena from "./ja/esports-arena";
 import sportsHub from "./ja/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
-import ebookSources from "./ja/ebook-sources";
 import settingsRefinements from "./ja/settings-refinements";
 import addons from "./ja/addons";
 import appFill from "./ja/app-fill";
@@ -76,7 +75,6 @@ const ja: Record<string, string> = {
   ...videoCast,
   ...contextActionsFallback,
 
-  ...ebookSources,
   ...coverage,
   ...subtitles,
   ...sweep,

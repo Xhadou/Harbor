@@ -184,7 +184,7 @@ export function InstalledTab({ onAddRepository }: { onAddRepository: () => void 
         ) : (
           groups.map((g) => (
             <section key={g.key} className="harbor-settings-section flex flex-col gap-[11px]">
-              <h2 className="harbor-settings-label">{`${g.repoName} · ${kindLabel(t, g.kind)}`}</h2>
+              <h2 className="harbor-settings-label">{`${g.repoName} · ${kindLabel(t)}`}</h2>
               <SettingGroup>
                 {g.plugins.map((p) => (
                   <PluginRow

@@ -14,7 +14,6 @@ import { useView } from "@/lib/view";
 import { MOVIE_GENRES, TV_GENRES } from "@/lib/feed/tags";
 import { warmAnimeResolution } from "@/lib/anime-detect";
 import { AnimeRow } from "./anime-row";
-import { EBookRow } from "./ebook-row";
 import { SportsRow } from "./sports-row";
 import { CharacterGroup } from "./character-group";
 import { EmptyState } from "./empty-state";
@@ -330,7 +329,6 @@ export function SearchOverlay() {
         people: currentResults.people.length,
         live: currentResults.liveTv.length,
         anime: currentResults.anime.length,
-        ebooks: currentResults.ebooks.length,
         sports: currentResults.sports.length,
       }
     : {};
@@ -668,10 +666,6 @@ export function SearchOverlay() {
                       )}
                       <AnimeRow
                         items={showKind("anime") ? currentResults.anime : []}
-                        onClose={commit}
-                      />
-                      <EBookRow
-                        items={showKind("ebooks") ? currentResults.ebooks : []}
                         onClose={commit}
                       />
                       <SportsRow

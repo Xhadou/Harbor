@@ -10,7 +10,6 @@ import { useAuth } from "@/lib/auth";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { ROW_ACTION } from "./kit";
-import { MacSidebarSection } from "./mac-sidebar-section";
 import { Section, useSettingsActiveContext } from "./shared";
 import { SRow } from "./ui";
 import { SportsAccessRow } from "./sports-access-row";
@@ -180,8 +179,6 @@ export function BasicsPanel() {
       <Section title={t("Make it yours")}>
         <SRow title={t("Appearance")} onClick={() => setActive("theme")} trailing={<Chevron />} />
       </Section>
-
-      <MacSidebarSection />
     </>
   );
 }

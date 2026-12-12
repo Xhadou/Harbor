@@ -14,7 +14,6 @@ import esportsArena from "./ko/esports-arena";
 import sportsHub from "./ko/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
-import ebookSources from "./ko/ebook-sources";
 import settingsRefinements from "./ko/settings-refinements";
 import coverage from "./ko/coverage";
 import subtitles from "./ko/subtitles";
@@ -58,7 +57,6 @@ const ko: Record<string, string> = {
   ...videoCast,
   ...contextActionsFallback,
 
-  ...ebookSources,
   ...coverage,
   ...subtitles,
   ...catalog01,

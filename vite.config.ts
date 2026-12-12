@@ -49,31 +49,23 @@ function servePublicMediapipe() {
 }
 
 // Source that belongs only to the sections the Mac edition leaves out (see
-// src/lib/features/edition.ts). lib/manga/plugins stays: stream plugins share its host.
-const LEFT_OUT_OF_MAC_EDITION =
-  /\/src\/(?:views|lib|components|hooks|assets)\/(?:music|ebook|dj|spooktober)\/|\/src\/(?:views|components)\/manga\/|\/src\/lib\/manga\/(?!plugins\/)/;
+// src/lib/features/edition.ts).
+const LEFT_OUT_OF_MAC_EDITION = /\/src\/(?:views|lib|components|hooks|assets)\/spooktober\//;
 
-// Files under public/ that only those sections load, plus three nothing loads at all
-// (ort/ is a second copy of what lib/face bundles itself; nosources.png and chest-open.png
-// have no reference left). The no-SIMD MediaPipe build is for engines older than any the
-// Mac edition runs on.
+// Files under public/ that only those sections load, plus four nothing loads at all
+// (pdfjs/ is copied there by scripts/pdfjs-assets.mjs for a reader that is gone; ort/ is a
+// second copy of what lib/face bundles itself; nosources.png and chest-open.png have no
+// reference left). The no-SIMD MediaPipe build is for engines older than any the Mac edition
+// runs on.
 const PUBLIC_LEFT_OUT_OF_MAC_EDITION = [
   "spooktober",
   "pdfjs",
-  "flipbook",
-  "reader-icons",
-  "universe-logos",
-  "ebook-hero-open-books.png",
   "ort",
   "nosources.png",
   "chest-open.png",
   "mp-wasm/vision_wasm_nosimd_internal.js",
   "mp-wasm/vision_wasm_nosimd_internal.wasm",
 ];
-
-// The string tables of those sections, in every language: locales/en/music.ts and the like.
-const STRINGS_LEFT_OUT_OF_MAC_EDITION =
-  /\/src\/lib\/i18n\/locales\/[a-z]+\/(?:music|ebook|manga|dj)(?:-[a-z0-9-]+)?\.ts$/;
 
 /**
  * Deletes every file in `dir` that nothing in the built output mentions. A file with a
@@ -109,10 +101,10 @@ function removeUnmentionedFiles(outDir: string, dir: string): void {
 }
 
 /**
- * Leaves out of the Mac edition what its missing sections would have used: their string
- * tables, the files under public/ only they load, and the pictures and models their code
- * imported. The build writes an imported file to disk when it reads the import, before it
- * knows whether the code around it survives, so dropping the code alone leaves the files.
+ * Leaves out of the Mac edition what its missing sections would have used: the files under
+ * public/ only they load, and the pictures and models their code imported. The build writes
+ * an imported file to disk when it reads the import, before it knows whether the code around
+ * it survives, so dropping the code alone leaves the files.
  */
 function macEditionDiet(): Plugin {
   let outDir = "dist";
@@ -124,12 +116,6 @@ function macEditionDiet(): Plugin {
     configResolved(config) {
       outDir = config.build.outDir;
       assetsDir = config.build.assetsDir;
-    },
-    // A language's table is one object spread together from a file per subject. The files
-    // for a section that is left out are read as empty, so their text (450 kB in English
-    // alone, loaded at launch) is not carried for screens that do not exist.
-    load(id) {
-      return STRINGS_LEFT_OUT_OF_MAC_EDITION.test(id) ? "export default {};" : null;
     },
     closeBundle() {
       for (const path of PUBLIC_LEFT_OUT_OF_MAC_EDITION) {
@@ -143,7 +129,7 @@ function macEditionDiet(): Plugin {
 export default defineConfig(({ mode }) => {
   const android = mode === "android" || process.env.HARBOR_TARGET === "android";
   const devHost = process.env.TAURI_DEV_HOST;
-  // The Mac edition ships without Ebooks and the seasonal pages
+  // The Mac edition ships without the seasonal pages
   // (src/lib/features/edition.ts). A build made on a Mac is that edition unless
   // HARBOR_EDITION says otherwise; the native side follows in scripts/tauri.mjs.
   const edition = process.env.HARBOR_EDITION ?? (process.platform === "darwin" ? "mac" : "full");

@@ -38,17 +38,9 @@ function fmtPercent(pct: number): string {
 }
 
 /** One cache writes an entry per request, so families collapse into a single readable row. */
-const FAMILIES = [
-  "harbor.ebook.openlibrary.",
-  "harbor.ebook.",
-  "harbor.cinemeta.",
-  "harbor.awards.",
-  "harbor.addon.",
-];
+const FAMILIES = ["harbor.cinemeta.", "harbor.awards.", "harbor.addon."];
 
 const FAMILY_NAMES: Record<string, string> = {
-  "harbor.ebook.openlibrary.": "eBook lookup cache",
-  "harbor.ebook.": "eBook data",
   "harbor.cinemeta.": "Cinemeta meta",
   "harbor.awards.": "Awards cache",
   "harbor.addon.": "Addon data",

@@ -171,7 +171,7 @@ test("root Refresh and the original File menu reload the same window without nav
   }
 });
 
-test("person and eBook page sharing follows the captured page and preserves navigation boundaries", async () => {
+test("person page sharing follows the captured page and preserves navigation boundaries", async () => {
   const dom = new JSDOM("<div id='root'></div>", { url: "https://fixture.invalid/person/12" });
   Object.assign(globalThis, {
     window: dom.window,
@@ -185,7 +185,6 @@ test("person and eBook page sharing follows the captured page and preserves navi
   const view = {
     topKind: "person",
     personId: 12 as number | null,
-    ebookId: null as string | null,
     chromeHidden: false,
     canGoBack: true,
     goBack: empty,
@@ -265,18 +264,12 @@ test("person and eBook page sharing follows the captured page and preserves navi
     await render();
     await assert.rejects(executeContextAction(personTarget, personAction), /no longer available/);
     assert.equal(copies.length, 1, "an old person menu cannot share the replacement person");
-    view.topKind = "ebook";
-    view.ebookId = "book:a/b";
+    assert.deepEqual(toasts, ["Link copied"]);
+    view.personId = 56;
     await render();
-    await executeContextAction(target, share().id);
-    assert.equal(copies.at(-1), "harbor://detail/ebook/book%3Aa%2Fb");
-    assert.deepEqual(toasts, ["Link copied", "Link copied"]);
     copySucceeds = false;
     await assert.rejects(executeContextAction(target, share().id), /Could not copy/);
-    assert.equal(toasts.length, 2, "clipboard failure cannot report success");
-    view.ebookId = null;
-    await render();
-    assert.equal(share(), undefined, "an eBook browsing page has no book to share");
+    assert.equal(toasts.length, 1, "clipboard failure cannot report success");
     view.topKind = "home";
     await render();
     assert.equal(share(), undefined);

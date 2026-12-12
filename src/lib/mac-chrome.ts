@@ -22,20 +22,14 @@ type MacCoercible = {
   useNativeTitleBar: boolean;
   hybridTitleBar: boolean;
   heroFull?: boolean;
-  navCustomization?: { hidden: string[] };
-  _macNavTrimV1?: boolean;
   resumeDetailScroll?: boolean;
   _macDetailTopV1?: boolean;
   uiScale?: number;
 };
 
-/** Destinations the Mac sidebar starts without. Hidden once; Settings can bring any back. */
-export const MAC_NAV_TRIM: readonly string[] = ["ebook"];
-
 export function coerceMacSettings<T extends MacCoercible>(settings: T, os: OsClass): T {
   if (os !== "macos") return settings;
   const wantsFullHero = "heroFull" in settings && settings.heroFull !== true;
-  const nav = settings._macNavTrimV1 ? undefined : settings.navCustomization;
   // A title page opens at its top. Off once; the switch in Settings turns
   // "reopen where I left it" back on and the flag keeps it on.
   const opensAtTop = !settings._macDetailTopV1 && "resumeDetailScroll" in settings;
@@ -46,7 +40,6 @@ export function coerceMacSettings<T extends MacCoercible>(settings: T, os: OsCla
     settings.useNativeTitleBar &&
     !settings.hybridTitleBar &&
     !wantsFullHero &&
-    !nav &&
     !opensAtTop &&
     !zoomed
   ) {
@@ -59,17 +52,6 @@ export function coerceMacSettings<T extends MacCoercible>(settings: T, os: OsCla
     ...(wantsFullHero ? { heroFull: true } : null),
     ...(opensAtTop ? { resumeDetailScroll: false, _macDetailTopV1: true } : null),
     ...(zoomed ? { uiScale: 1 } : null),
-    // The flag travels with the saved settings, so a destination the owner turns
-    // back on afterwards is not hidden again.
-    ...(nav
-      ? {
-          navCustomization: {
-            ...nav,
-            hidden: [...nav.hidden, ...MAC_NAV_TRIM.filter((id) => !nav.hidden.includes(id))],
-          },
-          _macNavTrimV1: true,
-        }
-      : null),
   };
 }
 
@@ -116,8 +98,6 @@ export const MAC_ABSENT_SETTINGS: ReadonlySet<string> = new Set([
   // Only one service names songs on a Mac, so there is nothing to choose.
   "Song ID provider (AudD / Gemini)",
   "Gemini · in-player song ID",
-  // The Mac edition is built without the eBook reader.
-  "Create folders for eBooks",
   // A Mac's title bar and its buttons are the system's.
   "Window title bar",
   "Top-right controls",

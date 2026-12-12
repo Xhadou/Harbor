@@ -58,8 +58,11 @@ export type View =
   | "vod"
   | "downloads"
   | "wrapped"
-  | "ebook"
   | "people";
+
+// Sections that no longer exist. A summon from another person's build, the phone remote or a
+// menu can still name one by string; setView ends any other unknown name on Settings.
+const REMOVED_VIEWS: ReadonlySet<string> = new Set(["ebook", "manga", "music"]);
 
 export type PlayEpisode = {
   season: number;
@@ -238,7 +241,6 @@ export type Frame =
   | { kind: "sports"; esportsEvent?: EsportsMatch }
   | { kind: "vod" }
   | { kind: "downloads" }
-  | { kind: "ebook"; ebookId?: string }
   | { kind: "people"; source?: RankSource; dept?: PeopleDept; focusSource?: boolean; nonce: number }
   | { kind: "service"; service: StreamingService }
   | {
@@ -364,8 +366,6 @@ type ViewValue = {
   openList: (handle: string, listId: string) => void;
   collectionId: number | null;
   openCollection: (id: number) => void;
-  ebookId: string | null;
-  openEBook: (ebookId?: string) => void;
   peopleInit: {
     source?: RankSource;
     dept?: PeopleDept;
@@ -511,8 +511,6 @@ function frameKey(f: Frame): string {
       return "vod";
     case "downloads":
       return "downloads";
-    case "ebook":
-      return f.ebookId ? `ebook:${f.ebookId}` : "ebook";
     case "people":
       return "people";
     case "service":
@@ -705,7 +703,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       if (f.kind === "sports") return "sports";
       if (f.kind === "vod") return "vod";
       if (f.kind === "downloads") return "downloads";
-      if (f.kind === "ebook") return "ebook";
       if (f.kind === "people") return "people";
       if (f.kind === "home") return "home";
     }
@@ -736,8 +733,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
   const listId = listFrame ? listFrame.listId : null;
   const collectionFrame = lastOfKind(stack, "collection");
   const collectionId = collectionFrame ? collectionFrame.id : null;
-  const ebookFrame = lastOfKind(stack, "ebook");
-  const ebookId = ebookFrame ? (ebookFrame.ebookId ?? null) : null;
   const peopleFrame = lastOfKind(stack, "people");
   const peopleInit = useMemo(
     () =>
@@ -970,7 +965,8 @@ export function ViewProvider({ children }: { children: ReactNode }) {
   });
 
   const setView = useCallback(
-    (v: View) => {
+    (requested: View) => {
+      const v: View = REMOVED_VIEWS.has(requested) ? "home" : requested;
       if (typeof window !== "undefined") {
         window.__harborProfiler?.recordNav(`view:${v}`);
       }
@@ -1070,11 +1066,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
           scrollMem.current.clear();
           rowScrollMem.current.clear();
           return [{ kind: "vod" }];
-        }
-        if (v === "ebook") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "ebook" }];
         }
         if (v === "people") {
           scrollMem.current.clear();
@@ -1332,20 +1323,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
         const t = cur[cur.length - 1];
         if (t.kind === "collection" && t.id === id) return cur;
         return pushFrame(cur, { kind: "collection", id });
-      });
-    },
-    [setNavStack],
-  );
-
-  const openEBook = useCallback(
-    (ebookId?: string) => {
-      setNavStack((cur) => {
-        const top = cur[cur.length - 1];
-        if (top.kind === "ebook") {
-          if (top.ebookId === ebookId) return cur;
-          return [...cur.slice(0, -1), { kind: "ebook", ebookId }];
-        }
-        return pushFrame(cur, { kind: "ebook", ebookId });
       });
     },
     [setNavStack],
@@ -1662,8 +1639,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       openList,
       collectionId,
       openCollection,
-      ebookId,
-      openEBook,
       peopleInit,
       openPeople,
       addonCollectionMeta,
@@ -1743,8 +1718,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       openList,
       collectionId,
       openCollection,
-      ebookId,
-      openEBook,
       peopleInit,
       openPeople,
       addonCollectionMeta,

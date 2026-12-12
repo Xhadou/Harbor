@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { FolderOpen, ListX, Pause, Play, RotateCcw, Trash2, X } from "lucide-react";
+import { FolderOpen, Pause, Play, RotateCcw, Trash2, X } from "lucide-react";
 import { UiIcon } from "@/components/ui-icon";
 import { executeContextAction, type ContextAction } from "@/lib/context-actions";
 import { alertDialog } from "@/lib/dialog";
@@ -71,9 +71,7 @@ export function useDownloadActions() {
       expectedScope: new Map<string, DownloadFileScope>(
         ids.flatMap((id) => {
           const item = downloadById(id);
-          return item
-            ? [[id, { path: item.path, kind: item.kind, format: item.format }] as const]
-            : [];
+          return item ? [[id, { path: item.path }] as const] : [];
         }),
       ),
     };
@@ -116,7 +114,6 @@ export function useDownloadActions() {
 
   const play = async (id: string, resume: boolean) => {
     const item = await completedDownloadById(id);
-    if (item.kind === "ebook") throw new Error(t("This download is a book, not a video."));
     const episode =
       item.season != null && item.episode != null
         ? { season: item.season, episode: item.episode }
@@ -198,8 +195,8 @@ export function useDownloadActions() {
     }
     rows.push({
       id: `download:${id}:delete`,
-      label: caps.printReceipt ? t("Remove from downloads") : t("Delete file"),
-      icon: caps.printReceipt ? <ListX size={16} /> : <Trash2 size={16} />,
+      label: t("Delete file"),
+      icon: <Trash2 size={16} />,
       danger: true,
       disabled: caps.busy,
       reason: caps.busy ? t("Deletion is in progress.") : undefined,

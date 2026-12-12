@@ -120,7 +120,7 @@ export function DownloadsView({ active = false }: { active?: boolean }) {
   );
   const subtitle =
     visibleItems.length === 0
-      ? t("Saved movies, episodes, and eBooks for offline use")
+      ? t("Saved movies and episodes for offline watching")
       : [
           visibleItems.length === 1
             ? t("1 item")
@@ -354,7 +354,7 @@ function EmptyState() {
         <p className="text-[15px] font-semibold text-ink">{t("No downloads yet")}</p>
         <p className="max-w-[340px] text-[13.5px] leading-relaxed text-ink-muted">
           {t(
-            "Download a movie, episode, or eBook and it will appear here with its progress and offline status.",
+            "Download a movie or episode and it will appear here with its progress and offline status.",
           )}
         </p>
       </div>

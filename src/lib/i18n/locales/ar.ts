@@ -15,7 +15,6 @@ import sportsHub from "./ar/sports-hub";
 import bpSports from "./ar/bp-sports";
 import contextActionsFallback from "./context-actions-fallback";
 
-import ebookSources from "./ar/ebook-sources";
 import settingsRefinements from "./ar/settings-refinements";
 import uiFallback from "./ui-fallback";
 import experimentalUpdates from "./ar/experimental-updates";
@@ -81,7 +80,6 @@ const ar: Record<string, string> = {
   ...videoCast,
   ...contextActionsFallback,
 
-  ...ebookSources,
   ...uiFallback,
   ...coverage,
   ...subtitles,

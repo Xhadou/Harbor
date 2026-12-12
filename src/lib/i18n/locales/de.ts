@@ -14,7 +14,6 @@ import esportsArena from "./de/esports-arena";
 import sportsHub from "./de/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
-import ebookSources from "./de/ebook-sources";
 import settingsRefinements from "./de/settings-refinements";
 import sweep from "./de/sweep";
 import used from "./de/used";
@@ -78,7 +77,6 @@ const de: Record<string, string> = {
   ...videoCast,
   ...contextActionsFallback,
 
-  ...ebookSources,
   ...sweep,
   ...used,
   ...surfaces,

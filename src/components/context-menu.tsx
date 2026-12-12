@@ -367,7 +367,7 @@ export function ContextMenu() {
       if (
         pageContext &&
         isPageContextBackground(el) &&
-        !el?.closest("[role='dialog'],[data-ebook-page],[data-bp-focusable]")
+        !el?.closest("[role='dialog'],[data-bp-focusable]")
       ) {
         open(e, pageContext);
         return;
@@ -1018,16 +1018,6 @@ export function ContextMenu() {
           commitNav(resetNavCustomization());
           close();
         }}
-      />,
-    );
-  } else if (state.target.kind === "ebook") {
-    const target = state.target;
-    items.push(
-      <Item
-        key="share-ebook"
-        icon={<Share2 size={14} strokeWidth={2} />}
-        label={t("Share as link")}
-        onClick={() => shareLink("ebook", target.id)}
       />,
     );
   } else if (state.target.kind === "edit") {

@@ -32,6 +32,7 @@ function fixture(initial: any[]) {
   const scrollMem = { current: new Map([["meta:movie", { fallback: 420 }]]) };
   const rowScrollMem = { current: new Map([["home:popular", 560]]) };
   const names = [
+    "REMOVED_VIEWS",
     "STACK_MAX",
     "pushFrame",
     "pop",

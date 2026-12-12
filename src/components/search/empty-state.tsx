@@ -58,12 +58,6 @@ const JUMP_TARGETS: Jump[] = [
   { view: "calendar", label: "Calendar", parentalKey: "calendar", icon: <CalendarIcon /> },
   { view: "library", label: "My Library", parentalKey: "library", icon: <LibraryIcon /> },
   { view: "addons", label: "Addons", parentalKey: "addons", icon: <AddonsIcon /> },
-  {
-    view: "ebook",
-    label: "eBook",
-    parentalKey: "anime",
-    icon: <NavGlyph name="ebook" className="h-[26px] w-[26px] p-[2px]" />,
-  },
 ];
 
 type FilterTab = "all" | "movies" | "shows" | StreamingService;

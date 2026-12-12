@@ -81,8 +81,6 @@ export const DEVICE_SETTING_FIELDS = [
   "castAlwaysTranscode",
   "downloadDir",
   "downloadCreateFolders",
-  "ebookDownloadDir",
-  "ebookDownloadCreateFolders",
   "localPlaybackMode",
   "localMinFileSizeMb",
   "localAutoScan",

@@ -14,7 +14,6 @@ import esportsArena from "./tr/esports-arena";
 import sportsHub from "./tr/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
-import ebookSources from "./tr/ebook-sources";
 import settingsRefinements from "./tr/settings-refinements";
 import miscA from "./tr/misc-a";
 import miscB from "./tr/misc-b";
@@ -58,7 +57,6 @@ const tr: Record<string, string> = {
   ...videoCast,
   ...contextActionsFallback,
 
-  ...ebookSources,
   ...miscA,
   ...miscB,
   ...miscC,

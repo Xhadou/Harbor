@@ -50,7 +50,7 @@ const opts = { renamed: {}, kid: false, reminderCount: 0, customOrder: false };
 test("every nav item has a symbol", () => {
   const source = readFileSync(new URL("../src/chrome/nav-items.tsx", import.meta.url), "utf8");
   const ids = [...source.matchAll(/^\s{4}id: "([a-z]+)",$/gm)].map((m) => m[1]);
-  assert.equal(ids.length, 18);
+  assert.equal(ids.length, 17);
   for (const id of ids) {
     const symbol = (NAV_SYMBOLS as Record<string, string>)[id];
     assert.ok(typeof symbol === "string" && symbol.length > 0, id);
@@ -105,7 +105,6 @@ const harborDefaultOrder = [
   "movies",
   "shows",
   "anime",
-  "ebook",
   "live",
   "calendar",
   "library",
@@ -119,7 +118,7 @@ test("without a custom order, each group uses the designed order", () => {
   const ids = (section: string) => items.filter((i) => i.section === section).map((i) => i.id);
   assert.deepEqual(ids("browse"), ["home", "discover", "movies", "shows", "anime", "live"]);
   assert.deepEqual(ids("library"), ["library", "collections", "downloads", "calendar"]);
-  assert.deepEqual(ids("more"), ["catalogs", "ebook", "addons", "plugins"]);
+  assert.deepEqual(ids("more"), ["catalogs", "addons", "plugins"]);
 });
 
 test("a custom navigation order is kept inside each group", () => {

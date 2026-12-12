@@ -14,7 +14,6 @@ import esportsArena from "./ru/esports-arena";
 import sportsHub from "./ru/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
-import ebookSources from "./ru/ebook-sources";
 import settingsRefinements from "./ru/settings-refinements";
 import gap from "./ru/gap";
 import experimentalUpdates from "./ru/experimental-updates";
@@ -85,7 +84,6 @@ const ru: Record<string, string> = {
   ...videoCast,
   ...contextActionsFallback,
 
-  ...ebookSources,
   ...uiFallback,
   ...coverage,
   ...subtitles,
