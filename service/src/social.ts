@@ -53,9 +53,11 @@ type ProfileRow = {
   /** Whether a picture is stored; the picture itself is only read to serve it (`serveAvatar`). */
   has_avatar: number;
   avatar_at: number;
+  /** Whether moderation hides the account; read here so a page needs no query of its own for it. */
+  hidden: number;
 };
 const PROFILE_COLUMNS =
-  "account, alias, slogan, description, location, pronouns, presence, seen, watching, watching_at, stats, prefs, avatar IS NOT NULL AS has_avatar, avatar_at";
+  "account, alias, slogan, description, location, pronouns, presence, seen, watching, watching_at, stats, prefs, avatar IS NOT NULL AS has_avatar, avatar_at, COALESCE((SELECT m.hidden FROM moderation m WHERE m.account = profiles.account), 0) AS hidden";
 type Prefs = {
   private?: boolean;
   shareActivity?: boolean;
@@ -178,13 +180,18 @@ async function allow(env: Env, key: string, limit: number, windowMs: number): Pr
   if ((row?.n ?? 0) > limit) throw rateLimited((Math.floor(now / windowMs) + 1) * windowMs);
 }
 
+/**
+ * The link to a picture, left out when there is none or the account is hidden: the picture route
+ * refuses a hidden account, so its own page must not point at it. The picture stays stored.
+ */
 function avatarUrl(
   request: Request,
   handle: string,
   hasAvatar: boolean,
   version: number,
+  hidden: boolean,
 ): string | undefined {
-  if (!hasAvatar) return undefined;
+  if (!hasAvatar || hidden) return undefined;
   return `${new URL(request.url).origin}/themes/api/social/avatar/${encodeURIComponent(handle)}?v=${version}`;
 }
 
@@ -250,7 +257,13 @@ async function summary(
   const base = {
     handle,
     alias,
-    avatarUrl: avatarUrl(request, handle, profile.has_avatar === 1, profile.avatar_at),
+    avatarUrl: avatarUrl(
+      request,
+      handle,
+      profile.has_avatar === 1,
+      profile.avatar_at,
+      profile.hidden === 1,
+    ),
     verified: false,
     featured: false,
     level: hidden ? 1 : level,
@@ -555,9 +568,10 @@ type CardRow = {
   seen: number | null;
   has_avatar: number | null;
   avatar_at: number | null;
+  hidden: number;
 };
 const CARD_COLUMNS =
-  "u.id, u.username, u.username_key, p.alias, p.slogan, p.presence, p.seen, p.avatar IS NOT NULL AS has_avatar, p.avatar_at";
+  "u.id, u.username, u.username_key, p.alias, p.slogan, p.presence, p.seen, p.avatar IS NOT NULL AS has_avatar, p.avatar_at, COALESCE(m.hidden, 0) AS hidden";
 /** Joins a user's profile and moderation row; a profile that was never made counts as offline. */
 const CARD_JOINS =
   "LEFT JOIN profiles p ON p.account = u.id LEFT JOIN moderation m ON m.account = u.id";
@@ -573,7 +587,13 @@ function cardFrom(request: Request, row: CardRow): Card {
   return {
     handle: row.username_key,
     alias: row.alias || row.username,
-    avatarUrl: avatarUrl(request, row.username_key, row.has_avatar === 1, row.avatar_at ?? 0),
+    avatarUrl: avatarUrl(
+      request,
+      row.username_key,
+      row.has_avatar === 1,
+      row.avatar_at ?? 0,
+      row.hidden === 1,
+    ),
     slogan: row.slogan || undefined,
     online,
     presence,
