@@ -210,8 +210,6 @@ const discovery: Record<string, string> = {
     "关闭上方的原生窗口标题栏，改用 Harbor 的混合标题栏。",
   "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.":
     "将简洁的原生风格窗口按钮置于顶角，悬停时显示标签。在 macOS 上，它们会变成交通灯圆点。既能融入 Harbor，又保持系统原生标题栏的观感。",
-  "True fullscreen covers the whole screen and hides the taskbar. Maximize fills the screen but keeps the taskbar and title bar, so you can still switch apps.":
-    "真全屏会覆盖整个屏幕并隐藏任务栏。最大化会填满屏幕，但保留任务栏和标题栏，方便你切换应用。",
   "Browse ElfHosted": "浏览 ElfHosted",
   "Show fullscreen clock": "显示全屏时钟",
   "Show seconds": "显示秒数",

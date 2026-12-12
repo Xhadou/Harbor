@@ -705,7 +705,6 @@ const sweepD: Record<string, string> = {
     "NVIDIA 图像缩放。一款轻量级空间升频与锐化工具，可替代 FSR，并可在任何 GPU 上良好运行。",
   "NVIDIA NIS": "NVIDIA NIS",
   "NVIDIA NIS upscaler": "NVIDIA NIS 升频器",
-  "Nvidia only": "仅限 Nvidia",
   obsolete: "已过时",
   "of {total}": "共 {total}",
   Off: "关闭",
@@ -1126,10 +1125,6 @@ const sweepD: Record<string, string> = {
   "Playing now": "正在播放",
   Playlists: "播放列表",
   plays: "播放次数",
-  "Plays HDR content in its own window so Windows treats it as true HDR (the SDR brightness slider stops dimming it). Turn off HDR-to-SDR tonemapping above to use this on an HDR display.":
-    "在单独窗口中播放 HDR 内容，让 Windows 将其视为真正的 HDR（SDR 亮度滑块不会再使画面变暗）。若要在 HDR 显示器上使用此功能，请关闭上方的 HDR 转 SDR 色调映射。",
-  "Plays HDR in its own window so Windows shows real HDR and the SDR brightness slider stops dimming it. The most reliable way to get true HDR.":
-    "在独立窗口中播放 HDR，使 Windows 显示真正的 HDR，并让 SDR 亮度滑块不再使画面变暗。这是实现真正 HDR 最可靠的方式。",
   "plays via": "通过以下方式播放",
   PlayStation: "PlayStation",
   "Please choose a PNG, SVG, JPG, or WebP image.": "请选择 PNG、SVG、JPG 或 WebP 图片。",

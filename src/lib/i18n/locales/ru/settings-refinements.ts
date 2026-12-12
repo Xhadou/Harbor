@@ -719,8 +719,6 @@ const settingsRefinements: Record<string, string> = {
     "Использует прежний GPU-рендерер для видеокарт, у которых возникают проблемы с современным.",
   "Uses the processor to decode video. Try this if hardware decoding causes picture problems.":
     "Декодирует видео на процессоре. Попробуйте, если аппаратное декодирование вызывает проблемы с изображением.",
-  "Uses your Linux SVP and VapourSynth installation to smooth motion inside Harbor's player.":
-    "Использует установленные в Linux SVP и VapourSynth для сглаживания движения в плеере Harbor.",
   "Video quality": "Качество видео",
   "View generated mpv options": "Показать сформированные параметры mpv",
   "Volume pop-up": "Всплывающий индикатор громкости",

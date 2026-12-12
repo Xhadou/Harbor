@@ -84,19 +84,7 @@ const uiFallback: Record<string, string> = {
   "Watching an anime you already finished marks it as Rewatching and counts the rewatch, instead of resetting your progress.":
     "Watching an anime you already finished marks it as Rewatching and counts the rewatch, instead of resetting your progress.",
   "Turn on Sync watch progress first.": "Turn on Sync watch progress first.",
-  "Big Picture display": "Big Picture display",
-  "Which monitor Big Picture opens on at startup.":
-    "Which monitor Big Picture opens on at startup.",
-  "Separate window display": "Separate window display",
-  "Which monitor the separate mpv window opens on. Harbor's own window stays where it is.":
-    "Which monitor the separate mpv window opens on. Harbor's own window stays where it is.",
-  "Cover the taskbar": "Cover the taskbar",
-  "Span the whole screen including the taskbar. Turn off to keep the taskbar visible on that monitor.":
-    "Span the whole screen including the taskbar. Turn off to keep the taskbar visible on that monitor.",
-  "True HDR, separate window is selected. That mode always plays in its own window, so mpv cannot be embedded. Choose a different HDR mode to change this.":
-    "True HDR, separate window is selected. That mode always plays in its own window, so mpv cannot be embedded. Choose a different HDR mode to change this.",
   "Follow Harbor": "Follow Harbor",
-  "Open on the same monitor as Harbor": "Open on the same monitor as Harbor",
   "Open on {name}": "Open on {name}",
   Primary: "Primary",
   "A source couldn't be reached": "A source couldn't be reached",
@@ -167,29 +155,15 @@ const uiFallback: Record<string, string> = {
   "Prefer episode still artwork": "Prefer episode still artwork",
   "Show the detail page's episode still on the card instead of your saved frame. The saved frame is kept as a fallback when no still exists.":
     "Show the detail page's episode still on the card instead of your saved frame. The saved frame is kept as a fallback when no still exists.",
-  "View experimental changelog": "View experimental changelog",
   "Report an issue": "Report an issue",
   "A short note about this list": "A short note about this list",
   "Experimental {version} · Build {buildId}": "Experimental {version} · Build {buildId}",
   "Couldn't verify your Harbor account access. Check your connection and try again.":
     "Couldn't verify your Harbor account access. Check your connection and try again.",
-  "No verified experimental build is available for this device yet.":
-    "No verified experimental build is available for this device yet.",
-  "Couldn't check experimental builds. Check your connection and try again.":
-    "Couldn't check experimental builds. Check your connection and try again.",
   "Couldn't save the update channel. Free some storage and try again.":
     "Couldn't save the update channel. Free some storage and try again.",
-  "Leave experimental builds before changing your normal update channel.":
-    "Leave experimental builds before changing your normal update channel.",
   "Finish the current download or installation before changing channels.":
     "Finish the current download or installation before changing channels.",
-  "No newer experimental build is available for this device.":
-    "No newer experimental build is available for this device.",
-  "Experimental builds": "Experimental builds",
-  "Checking experimental builds…": "Checking experimental builds…",
-  "Experimental updates are enabled on this device.":
-    "Experimental updates are enabled on this device.",
-  "Experimental updates are off.": "Experimental updates are off.",
   "Test upcoming changes": "Test upcoming changes",
   "Available to Harbor accounts with a Tester, Moderator, Admin, or Dev badge.":
     "Available to Harbor accounts with a Tester, Moderator, Admin, or Dev badge.",
@@ -197,14 +171,6 @@ const uiFallback: Record<string, string> = {
     "These builds may crash or change your settings. Back up Harbor before installing. Downloads and installation still require your approval.",
   "Installed: Harbor {version}": "Installed: Harbor {version}",
   "Update channel: {channel}": "Update channel: {channel}",
-  "Experimental installation currently requires a managed Windows installation with a tested return to beta.":
-    "Experimental installation currently requires a managed Windows installation with a tested return to beta.",
-  "Leave experimental builds": "Leave experimental builds",
-  "Enable experimental builds": "Enable experimental builds",
-  "View experimental update": "View experimental update",
-  "Check experimental builds": "Check experimental builds",
-  "Enable experimental updates on this device? This replaces your normal update feed until you leave. It does not install a build now.":
-    "Enable experimental updates on this device? This replaces your normal update feed until you leave. It does not install a build now.",
   "Enable and check": "Enable and check",
   "Find on your sources": "Find on your sources",
   "Search your manga sources": "Search your manga sources",
@@ -451,7 +417,6 @@ const uiFallback: Record<string, string> = {
     "Describe what Harbor did instead, including any message on screen.",
   "Didn't get it? Send another code": "Didn't get it? Send another code",
   "Direct media link": "Direct media link",
-  Direct3D: "Direct3D",
   "Directed by {names}": "Directed by {names}",
   "Discord confirmed. Pick a username and password to finish.":
     "Discord confirmed. Pick a username and password to finish.",
@@ -522,8 +487,6 @@ const uiFallback: Record<string, string> = {
   "Finish the setup on the configure page, then paste the manifest URL it hands back here.":
     "Finish the setup on the configure page, then paste the manifest URL it hands back here.",
   "Follow a club to pin its fixtures and results": "Follow a club to pin its fixtures and results",
-  "Forces a compatibility present mode that removes a thin bright line some monitors show at the screen edge. Side effects: 4K playback can drop to a slideshow and HDR content looks dimmer, because this mode bypasses the HDR display path. Leave off unless you see that line. Restart playback to apply.":
-    "Forces a compatibility present mode that removes a thin bright line some monitors show at the screen edge. Side effects: 4K playback can drop to a slideshow and HDR content looks dimmer, because this mode bypasses the HDR display path. Leave off unless you see that line. Restart playback to apply.",
   "Frosts the still image on each unwatched episode in the list.":
     "Frosts the still image on each unwatched episode in the list.",
   "Full mode is active, so diary, friends activity and your ratings all work.":
@@ -740,10 +703,6 @@ const uiFallback: Record<string, string> = {
   "Nothing in this title to badge.": "Nothing in this title to badge.",
   "Number every step from a fresh start. This is the single most useful thing in a report.":
     "Number every step from a fresh start. This is the single most useful thing in a report.",
-  "Nvidia RTX GPUs only. Upconverts SDR video to HDR on the GPU (turn on RTX Video HDR in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Nvidia RTX GPUs only. Upconverts SDR video to HDR on the GPU (turn on RTX Video HDR in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.",
-  "Nvidia RTX GPUs only. Upscales SDR video with AI on the GPU (turn on RTX Video Super Resolution in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Nvidia RTX GPUs only. Upscales SDR video with AI on the GPU (turn on RTX Video Super Resolution in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.",
   OTL: "OTL",
   "Off the row": "Off the row",
   "Older, simpler renderer. Use it only if the modern one shows a black screen, wrong colors, or won't start on your graphics card.":
@@ -1758,8 +1717,6 @@ const uiFallback: Record<string, string> = {
     "The Lord of the Rings: The Fellowship of the Ring",
   "Use the album art as the app icon while music plays":
     "Use the album art as the app icon while music plays",
-  "The taskbar button becomes the cover of the track you are listening to, and goes back to your Harbor icon when music stops. The thumbnail preview always shows the cover either way.":
-    "The taskbar button becomes the cover of the track you are listening to, and goes back to your Harbor icon when music stops. The thumbnail preview always shows the cover either way.",
   "Sign in to Nuvio first so Harbor knows which watchlist to sync.":
     "Sign in to Nuvio first so Harbor knows which watchlist to sync.",
   "Prize pool": "Prize pool",

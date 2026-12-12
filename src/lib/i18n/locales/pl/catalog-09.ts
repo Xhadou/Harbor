@@ -696,10 +696,6 @@ const catalog09: Record<string, string> = {
   Playlists: "Playlisty",
   "Plays + ratings sync from Harbor to Trakt.tv.":
     "Odtworzenia i oceny są synchronizowane z Harbor do Trakt.tv.",
-  "Plays HDR content in its own window so Windows treats it as true HDR (the SDR brightness slider stops dimming it). Turn off HDR-to-SDR tonemapping above to use this on an HDR display.":
-    "Odtwarza treści HDR we własnym oknie, dzięki czemu system Windows traktuje je jako prawdziwy HDR (suwak jasności SDR przestaje je przyciemniać). Aby użyć tej opcji na wyświetlaczu HDR, wyłącz powyżej mapowanie tonów HDR do SDR.",
-  "Plays HDR in its own window so Windows shows real HDR and the SDR brightness slider stops dimming it. The most reliable way to get true HDR.":
-    "Odtwarza HDR we własnym oknie, dzięki czemu Windows wyświetla prawdziwy HDR, a suwak jasności SDR przestaje go przyciemniać. To najbardziej niezawodny sposób na uzyskanie prawdziwego HDR.",
   "Plays a muted trailer in the backdrop when you open a title. Click the speaker to unmute. Falls back to the image when no trailer is available.":
     "Po otwarciu tytułu odtwarza w tle wyciszony zwiastun. Kliknij głośnik, aby włączyć dźwięk. Jeśli zwiastun jest niedostępny, wyświetlany jest obraz.",
   "Plays the best stream straight away.": "Natychmiast odtwarza najlepszy strumień.",

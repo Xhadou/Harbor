@@ -288,8 +288,6 @@ const catalog04: Record<string, string> = {
     "노트북 스피커와 헤드폰용입니다. 5.1 또는 7.1 서라운드로 믹싱된 영화는 두 개의 스피커에서 소리가 비거나 대사가 작게 들릴 수 있습니다. 이 기능으로 스테레오에 맞게 올바르게 다운믹스합니다.",
   "For now, please open this site on a desktop, or build Harbor from source.":
     "현재는 데스크톱에서 이 사이트를 열거나 Harbor를 소스에서 빌드해 주세요.",
-  "For reliable HDR on this display, switch to True HDR, separate window in Settings.":
-    "이 디스플레이에서 HDR을 안정적으로 사용하려면 설정에서 True HDR, 별도 창으로 전환하세요.",
   "For series and anime, keep playing the rest of the season from the release you first picked. Applies whether Play is instant or manual.":
     "시리즈와 애니메이션은 처음 선택한 릴리스로 남은 시즌을 계속 재생합니다. 재생 방식이 즉시 또는 수동인지와 관계없이 적용됩니다.",
   "For the hardest files and the Try again button, Harbor transcribes a little speech on your device and lines the subtitle up to the actual words. Needs a build with the asr-whisper feature and downloads a small model the first time you use it.":
@@ -317,8 +315,6 @@ const catalog04: Record<string, string> = {
   "Forced to 2.39:1, widescreen letterbox": "2.39:1로 강제, 와이드스크린 레터박스",
   "Forced to 21:9": "21:9로 강제",
   "Forced to 4:3, bars down the sides": "4:3으로 강제, 양옆에 검은 띠 표시",
-  "Forces a compatibility present mode that removes a thin bright line some monitors show at the screen edge. Side effects: 4K playback can drop to a slideshow and HDR content looks dimmer (this mode bypasses the HDR display path). Leave OFF unless you see that line. Restart playback to apply.":
-    "일부 모니터의 화면 가장자리에 나타나는 가느다란 밝은 선을 없애는 호환 프레젠트 모드를 강제로 사용합니다. 부작용: 4K 재생이 슬라이드 쇼처럼 끊길 수 있고 HDR 콘텐츠가 더 어둡게 보입니다(이 모드는 HDR 디스플레이 경로를 우회함). 해당 선이 보이지 않으면 끄세요. 적용하려면 재생을 다시 시작하세요.",
   "Forces the graphics card on. Smoothest and coolest, but a few old or unusual files may refuse to play. Switch back to Auto if something won't start.":
     "그래픽 카드를 강제로 사용합니다. 가장 부드럽고 발열이 적지만, 일부 오래되거나 특이한 파일은 재생되지 않을 수 있습니다. 재생이 시작되지 않으면 자동으로 되돌리세요.",
   Forest: "숲",
@@ -366,7 +362,6 @@ const catalog04: Record<string, string> = {
   "Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.":
     "무료 키를 추가하면 트렌딩, 극장 상영작 및 서비스별 카탈로그를 이용할 수 있습니다. 60초면 됩니다.",
   "Free tier": "무료 요금제",
-  "Free tier, no usage cap. Windows only.": "무료 요금제, 사용량 제한 없음. Windows 전용입니다.",
   "Free torrent + usenet": "무료 토렌트 + 유즈넷",
   "Free, about two minutes. It unlocks Trending, In Theaters, Top Rated and every streaming service row.":
     "무료이며 약 2분 걸립니다. 인기 급상승, 극장 상영작, 최고 평점 및 모든 스트리밍 서비스 행이 잠금 해제됩니다.",
@@ -584,8 +579,6 @@ const catalog04: Record<string, string> = {
   Guided: "단계별 안내",
   "Gun-Fu": "건푸",
   HDR: "HDR",
-  "HDR display mode": "HDR 디스플레이 모드",
-  "HDR in a separate window": "별도 창에서 HDR 재생",
   "HDR only": "HDR만",
   "HDR to SDR toggle": "HDR-SDR 전환",
   "HDR to SDR: Off": "HDR-SDR 변환: 끔",

@@ -323,8 +323,6 @@ const settingsFill: Record<string, string> = {
   "Harbor normally starts its P2P engine at launch so the first P2P stream connects faster. That keeps a DHT node running and talking to the network even when you are not watching anything. Turn this on if you are on a metered or limited connection: the engine then starts the first time you actually play a P2P stream. Takes effect next launch.":
     "Normalmente, o Harbor inicia o mecanismo P2P ao abrir para que o primeiro stream P2P conecte mais rápido. Isso mantém um nó DHT ativo e em contato com a rede mesmo quando você não está assistindo. Ative esta opção se sua conexão for limitada ou tiver franquia de dados: o mecanismo só será iniciado quando você reproduzir um stream P2P pela primeira vez. A alteração entra em vigor na próxima inicialização.",
   "What fullscreen does": "Como funciona a tela cheia",
-  "True fullscreen covers the whole screen and hides the taskbar. Maximize fills the screen but keeps the taskbar and title bar, so you can still switch apps.":
-    "A tela cheia real ocupa toda a tela e oculta a barra de tarefas. Maximizar preenche a tela, mas mantém a barra de tarefas e a barra de título para você continuar alternando entre aplicativos.",
   "True fullscreen": "Tela cheia real",
   Maximize: "Maximizar",
   "Dual subtitles": "Legendas duplas",
@@ -514,8 +512,6 @@ const settingsFill: Record<string, string> = {
   "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
     "A detecção facial ao vivo carrega modelos de IA no dispositivo e pode aumentar significativamente o uso de RAM, CPU e GPU durante a reprodução. Desative-a se o Harbor ficar lento ou se o dispositivo aquecer.",
   "Borderless window": "Janela sem bordas",
-  "True fullscreen covers the whole screen and hides the taskbar, but switching apps can flicker. Borderless window covers the same area with a frameless window, so alt-tab and overlays stay instant. Maximize fills the screen but keeps the taskbar and title bar.":
-    "A tela cheia real ocupa toda a tela e oculta a barra de tarefas, mas alternar entre aplicativos pode piscar. A janela sem bordas ocupa a mesma área com uma janela sem moldura, então o alt-tab e as sobreposições continuam instantâneos. Maximizar preenche a tela, mas mantém a barra de tarefas e a barra de título.",
 };
 
 export default settingsFill;

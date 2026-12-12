@@ -1500,15 +1500,7 @@ const settings: Record<string, string> = {
   "HDR-to-SDR tonemapping": "Ánh xạ tông màu HDR sang SDR",
   "Maps HDR sources to SDR using bt.2446a. Recommended on SDR displays.":
     "Ánh xạ nguồn HDR sang SDR bằng bt.2446a. Khuyên dùng trên màn hình SDR.",
-  "HDR in a separate window": "HDR trong cửa sổ riêng",
-  "Plays HDR content in its own window so Windows treats it as true HDR (the SDR brightness slider stops dimming it). Turn off HDR-to-SDR tonemapping above to use this on an HDR display.":
-    "Phát nội dung HDR trong cửa sổ riêng để Windows nhận diện là HDR thực (thanh trượt độ sáng SDR sẽ không còn làm tối nội dung). Tắt Ánh xạ tông màu HDR sang SDR ở trên để dùng tính năng này trên màn hình HDR.",
-  "HDR display mode": "Chế độ hiển thị HDR",
-  "Keeps Harbor embedded but lifts the HDR video onto its own opaque plane with the controls floating above, so Windows shows true HDR without the brightness slider dimming it. Needs HDR-to-SDR tonemapping off.":
-    "Vẫn nhúng Harbor nhưng đưa video HDR lên một lớp hiển thị riêng, không trong suốt, với các nút điều khiển nổi phía trên, để Windows hiển thị HDR thực mà không bị thanh trượt độ sáng làm tối. Cần tắt Ánh xạ tông màu HDR sang SDR.",
   "Line-free video mode": "Chế độ video không viền sáng",
-  "Forces a compatibility present mode that removes a thin bright line some monitors show at the screen edge. Side effects: 4K playback can drop to a slideshow and HDR content looks dimmer (this mode bypasses the HDR display path). Leave OFF unless you see that line. Restart playback to apply.":
-    "Buộc dùng chế độ hiển thị tương thích để loại bỏ đường sáng mảnh mà một số màn hình hiển thị ở mép. Tác dụng phụ: phát 4K có thể giật như trình chiếu và nội dung HDR trông tối hơn (chế độ này bỏ qua đường dẫn hiển thị HDR). Chỉ BẬT nếu bạn thấy đường sáng đó. Khởi động lại quá trình phát để áp dụng.",
   "Motion smoothing": "Làm mượt chuyển động",
   "Interpolates frames for smoother panning, best on anime. Needs a display refresh rate above the video's frame rate, and can stutter on weak GPUs. mpv only.":
     "Nội suy khung hình để chuyển cảnh mượt hơn, phù hợp nhất với anime. Cần màn hình có tần số quét cao hơn tốc độ khung hình của video và có thể bị giật trên GPU yếu. Chỉ dành cho mpv.",

@@ -1461,8 +1461,6 @@ const miscA: Record<string, string> = {
     "Kişisel kullanım için sonsuza dek ücretsiz. Hiçbir zaman ödeme yapmazsınız.",
   "Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.":
     "Ücretsiz anahtar; Trendler, Vizyondakiler ve hizmete özel katalogların kilidini açar. Yalnızca 60 saniye sürer.",
-  "Free tier, no usage cap. Windows only.":
-    "Ücretsiz paket, kullanım sınırı yok. Yalnızca Windows.",
   "Free, about two minutes. It unlocks Trending, In Theaters, Top Rated and every streaming service row.":
     "Ücretsizdir ve yaklaşık iki dakika sürer. Trendler, Sinemalarda, En Yüksek Puanlılar ve tüm yayın hizmeti sıralarının kilidini açar.",
   "Free, two minutes. Unlocks Trending, In Theaters, Top Rated and every service rail.":

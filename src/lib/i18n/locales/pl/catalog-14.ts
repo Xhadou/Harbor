@@ -17,12 +17,6 @@ const catalog14: Record<string, string> = {
   Toggle: "Przełącz",
   "Toggle Anime4K": "Włącz/wyłącz Anime4K",
   "Toggle HDR to SDR": "Przełącz konwersję HDR na SDR",
-  "Toggle RTX Super Resolution": "Włącz/wyłącz RTX Super Resolution",
-  "Toggle RTX Video HDR": "Włącz/wyłącz RTX Video HDR",
-  "Toggle RTX Video HDR during mpv playback. Unavailable while HDR-to-SDR tonemapping or SVP is active.":
-    "Włącz lub wyłącz RTX Video HDR podczas odtwarzania w mpv. Funkcja jest niedostępna, gdy działa mapowanie tonów HDR do SDR lub SVP.",
-  "Toggle RTX Video Super Resolution during mpv playback. Unavailable while SVP is active.":
-    "Włącz lub wyłącz RTX Video Super Resolution podczas odtwarzania w mpv. Funkcja jest niedostępna, gdy działa SVP.",
   "Toggle a sleep timer that pauses when this episode ends.":
     "Włącz lub wyłącz wyłącznik czasowy, który wstrzyma odtwarzanie po zakończeniu tego odcinka.",
   "Toggle filters": "Przełącz filtry",
@@ -232,14 +226,9 @@ const catalog14: Record<string, string> = {
   "True Crime": "Prawdziwe zbrodnie",
   "True Crime Files": "Akta prawdziwych zbrodni",
   "True HDR, embedded": "Prawdziwy HDR, osadzony",
-  "True HDR, separate window": "Prawdziwy HDR, osobne okno",
   "True Stories": "Prawdziwe historie",
   "True black menus": "Menu z prawdziwą czernią",
   "True fullscreen": "Prawdziwy tryb pełnoekranowy",
-  "True fullscreen covers the whole screen and hides the taskbar, but switching apps can flicker. Borderless window covers the same area with a frameless window, so alt-tab and overlays stay instant. Maximize fills the screen but keeps the taskbar and title bar.":
-    "Prawdziwy tryb pełnoekranowy zajmuje cały ekran i ukrywa pasek zadań, ale przełączanie aplikacji może powodować migotanie. Okno bez ramki obejmuje ten sam obszar za pomocą okna pozbawionego ramki, dzięki czemu alt-tab i nakładki działają natychmiast. Maksymalizacja wypełnia ekran, ale zachowuje pasek zadań i pasek tytułu.",
-  "True fullscreen covers the whole screen and hides the taskbar. Maximize fills the screen but keeps the taskbar and title bar, so you can still switch apps.":
-    "Prawdziwy tryb pełnoekranowy zajmuje cały ekran i ukrywa pasek zadań. Maksymalizacja wypełnia ekran, ale zachowuje pasek zadań i pasek tytułu, umożliwiając przełączanie aplikacji.",
   "True stories": "Prawdziwe historie",
   "TrueHD audio unsupported": "Dźwięk TrueHD nie jest obsługiwany",
   "Try a different category or clear your filters.": "Wybierz inną kategorię lub wyczyść filtry.",
@@ -432,8 +421,6 @@ const catalog14: Record<string, string> = {
   "Upcoming episodes and movies from your saved shows":
     "Nadchodzące odcinki i filmy z zapisanych przez Ciebie seriali",
   "Upcoming items from your watchlist": "Nadchodzące pozycje z Twojej listy do obejrzenia",
-  "Upconverts SDR video to HDR on an Nvidia RTX GPU (turn on RTX Video HDR in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Konwertuje obraz SDR na HDR przy użyciu procesora graficznego Nvidia RTX (włącz RTX Video HDR w aplikacji Nvidia; wymagane dekodowanie przez GPU). Funkcja eksperymentalna. Niedostępna, gdy dla bieżącego filmu działa SVP.",
   Update: "Aktualizuj",
   "Update a theme": "Zaktualizuj motyw",
   "Update all": "Aktualizuj wszystko",
@@ -477,8 +464,6 @@ const catalog14: Record<string, string> = {
   "Upload your own image": "Prześlij własny obraz",
   "Uploading worker, wiring durable object…": "Przesyłanie Workera i łączenie z Durable Object…",
   Uploads: "Przesłane",
-  "Upscales SDR video with AI on an Nvidia RTX GPU (turn on RTX Video Super Resolution in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Skaluje wideo SDR do wyższej rozdzielczości za pomocą AI na karcie graficznej Nvidia RTX (włącz RTX Video Super Resolution w aplikacji Nvidia, wymagane dekodowanie przez GPU). Funkcja eksperymentalna. Niedostępna, gdy dla bieżącego filmu aktywne jest SVP.",
   Upscaling: "Skalowanie",
   "Use AniList avatar": "Użyj awatara AniList",
   "Use Cinemeta for title metadata": "Używaj Cinemeta do metadanych tytułów",

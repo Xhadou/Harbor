@@ -125,8 +125,6 @@ const catalog08: Record<string, string> = {
   "Name your theme": "Nazwij swój motyw",
   "Names behind the biggest productions": "Twórcy stojący za największymi produkcjami",
   "Naming guide": "Zasady nazewnictwa",
-  "Native 48/60fps motion through your Linux SVP and VapourSynth installation, rendered inside Harbor's embedded player.":
-    "Natywny ruch w 48/60 kl./s dzięki instalacji SVP i VapourSynth w systemie Linux, renderowany we wbudowanym odtwarzaczu Harbor.",
   "Native libmpv": "Natywna biblioteka libmpv",
   "Native to Harbor. No RPDB or ratings addon needed.":
     "Funkcja natywna dla Harbor. Nie wymaga RPDB ani dodatku z ocenami.",
@@ -692,7 +690,6 @@ const catalog08: Record<string, string> = {
   "Number 1 answers first when you press Play, unless Settings has a stream priority.":
     "Dodatek na pozycji 1 odpowiada jako pierwszy po naciśnięciu przycisku Odtwórz, chyba że w Ustawieniach określono priorytet strumienia.",
   "Number the titles": "Ponumeruj tytuły",
-  "Nvidia only": "Tylko Nvidia",
   "OMDB daily budget": "Dzienny limit OMDB",
   OMDb: "OMDb",
   "OMDb · Rotten Tomatoes scores": "OMDb · wyniki Rotten Tomatoes",

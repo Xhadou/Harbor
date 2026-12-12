@@ -313,13 +313,9 @@ const settingsFill: Record<string, string> = {
   "Harbor normally starts its P2P engine at launch so the first P2P stream connects faster. That keeps a DHT node running and talking to the network even when you are not watching anything. Turn this on if you are on a metered or limited connection: the engine then starts the first time you actually play a P2P stream. Takes effect next launch.":
     "Harbor thường khởi động công cụ P2P ngay khi mở ứng dụng để luồng P2P đầu tiên kết nối nhanh hơn. Việc này duy trì một nút DHT hoạt động và giao tiếp với mạng ngay cả khi bạn không xem gì. Bật tùy chọn này nếu đang dùng kết nối tính phí theo lưu lượng hoặc bị giới hạn: khi đó công cụ chỉ khởi động khi bạn thực sự phát luồng P2P lần đầu. Có hiệu lực từ lần khởi động tiếp theo.",
   "What fullscreen does": "Chế độ toàn màn hình hoạt động thế nào",
-  "True fullscreen covers the whole screen and hides the taskbar. Maximize fills the screen but keeps the taskbar and title bar, so you can still switch apps.":
-    "Toàn màn hình thực sự phủ kín toàn bộ màn hình và ẩn thanh tác vụ. Phóng to lấp đầy màn hình nhưng vẫn giữ thanh tác vụ và thanh tiêu đề để bạn vẫn có thể chuyển ứng dụng.",
   "True fullscreen": "Toàn màn hình thực sự",
   Maximize: "Phóng to",
   "Borderless window": "Cửa sổ không viền",
-  "True fullscreen covers the whole screen and hides the taskbar, but switching apps can flicker. Borderless window covers the same area with a frameless window, so alt-tab and overlays stay instant. Maximize fills the screen but keeps the taskbar and title bar.":
-    "Toàn màn hình thực sự phủ kín toàn bộ màn hình và ẩn thanh tác vụ, nhưng khi chuyển ứng dụng có thể bị nháy hình. Cửa sổ không viền phủ kín đúng vùng đó bằng một cửa sổ không khung, nhờ vậy alt-tab và các lớp phủ luôn hiện tức thì. Phóng to lấp đầy màn hình nhưng vẫn giữ thanh tác vụ và thanh tiêu đề.",
   "Dual subtitles": "Phụ đề kép",
   "Show a second subtitle in another language at the same time. Handy when you are learning a language: keep the one you are learning as your main subtitle, and put your own language here.":
     "Hiển thị đồng thời phụ đề thứ hai bằng ngôn ngữ khác. Hữu ích khi học ngoại ngữ: đặt ngôn ngữ đang học làm phụ đề chính và chọn ngôn ngữ của bạn tại đây.",

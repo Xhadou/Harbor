@@ -76,8 +76,6 @@ const catalog: Record<string, string> = {
   "Name your theme": "Beri nama tema Anda",
   "Names behind the biggest productions": "Orang-orang di balik produksi terbesar",
   "Naming guide": "Panduan penamaan",
-  "Native 48/60fps motion through your Linux SVP and VapourSynth installation, rendered inside Harbor's embedded player.":
-    "Gerakan asli 48/60fps melalui instalasi Linux SVP dan VapourSynth Anda, dirender di dalam pemutar bawaan Harbor.",
   "Native libmpv": "libmpv native",
   "Native to Harbor. No RPDB or ratings addon needed.":
     "Bawaan Harbor. Tidak memerlukan RPDB atau addon rating.",
@@ -670,7 +668,6 @@ const catalog: Record<string, string> = {
   "Number 1 answers first when you press Play, unless Settings has a stream priority.":
     "Nomor 1 akan digunakan lebih dulu saat Anda menekan Putar, kecuali prioritas stream telah diatur di Pengaturan.",
   "Number the titles": "Beri nomor pada judul",
-  "Nvidia only": "Khusus Nvidia",
   OK: "OK",
   "OMDB daily budget": "Batas harian OMDB",
   OMDb: "OMDb",

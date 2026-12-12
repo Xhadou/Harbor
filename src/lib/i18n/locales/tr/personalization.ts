@@ -314,8 +314,6 @@ const personalization: Record<string, string> = {
   "Player style": "Oynatıcı stili",
   "Player title": "Oynatıcı başlığı",
   "Player volume sounds": "Oynatıcı ses düzeyi efektleri",
-  "Plays HDR content in its own window so Windows treats it as true HDR (the SDR brightness slider stops dimming it). Turn off HDR-to-SDR tonemapping above to use this on an HDR display.":
-    "HDR içeriği kendi penceresinde oynatır; böylece Windows bunu gerçek HDR olarak işler (SDR parlaklık kaydırıcısı görüntüyü karartmaz). Bunu HDR ekranda kullanmak için yukarıdaki HDR'den SDR'ye ton eşlemeyi kapatın.",
   "Please add your TMDB API key in the Library & Metadata settings to view this folder.":
     "Bu klasörü görüntülemek için lütfen Kütüphane ve Meta Veriler ayarlarına TMDB API anahtarınızı ekleyin.",
   "Point Harbor at a streaming server on another machine, like the Stremio service on a home server. P2P streams download and play from that machine instead of this one.":
@@ -1349,10 +1347,6 @@ const personalization: Record<string, string> = {
   Troubleshooting: "Sorun giderme",
   "True black menus": "Gerçek siyah menüler",
   "True fullscreen": "Gerçek tam ekran",
-  "True fullscreen covers the whole screen and hides the taskbar, but switching apps can flicker. Borderless window covers the same area with a frameless window, so alt-tab and overlays stay instant. Maximize fills the screen but keeps the taskbar and title bar.":
-    "Gerçek tam ekran tüm ekranı kaplar ve görev çubuğunu gizler, ancak uygulamalar arasında geçerken titreme olabilir. Kenarlıksız pencere aynı alanı çerçevesiz bir pencereyle kaplar; böylece alt-tab ve ekran katmanları anında tepki verir. Ekranı kapla seçeneği ekranı doldurur ancak görev ve başlık çubuklarını korur.",
-  "True fullscreen covers the whole screen and hides the taskbar. Maximize fills the screen but keeps the taskbar and title bar, so you can still switch apps.":
-    "Gerçek tam ekran tüm ekranı kaplar ve görev çubuğunu gizler. Ekranı kapla seçeneği ekranı doldurur ancak görev ve başlık çubuklarını korur, böylece uygulamalar arasında geçiş yapabilirsiniz.",
   "Try deploy again": "Dağıtmayı yeniden dene",
   "Try it": "Dene",
   "Try it for ${n}": "${n} karşılığında deneyin",

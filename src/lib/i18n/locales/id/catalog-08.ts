@@ -850,8 +850,6 @@ const catalog: Record<string, string> = {
   "Send a bug report": "Kirim laporan bug",
   "Send a bug report straight to the Harbor team. Screenshots and screen recordings welcome.":
     "Kirim laporan bug langsung ke tim Harbor. Tangkapan layar dan rekaman layar dipersilakan.",
-  "Send audio to specific speakers, headphones or a receiver. System default follows Windows.":
-    "Kirim audio ke speaker, headphone, atau receiver tertentu. Default sistem mengikuti Windows.",
   "Send code": "Kirim kode",
   "Send rating": "Kirim nilai",
   "Send suggestion": "Kirim saran",

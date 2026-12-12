@@ -962,8 +962,6 @@ const catalog03: Record<string, string> = {
     "Per altoparlanti e cuffie da portatile. I film mixati in surround 5.1 o 7.1 possono avere un suono vuoto o dialoghi troppo bassi su due altoparlanti. Questa opzione li converte correttamente.",
   "For now, please open this site on a desktop, or build Harbor from source.":
     "Per ora, apri questo sito da un computer oppure compila Harbor dal codice sorgente.",
-  "For reliable HDR on this display, switch to True HDR, separate window in Settings.":
-    "Per un HDR affidabile su questo schermo, passa a True HDR, finestra separata nelle Impostazioni.",
   "For series and anime, keep playing the rest of the season from the release you first picked. Applies whether Play is instant or manual.":
     "Per serie e anime, continua a riprodurre il resto della stagione dalla versione scelta inizialmente. Vale sia con la riproduzione immediata sia con quella manuale.",
   "For the hardest files and the Try again button, Harbor transcribes a little speech on your device and lines the subtitle up to the actual words. Needs a build with the asr-whisper feature and downloads a small model the first time you use it.":
@@ -992,8 +990,6 @@ const catalog03: Record<string, string> = {
   "Forced to 2.39:1, widescreen letterbox": "Forzato a 2.39:1, widescreen con bande nere",
   "Forced to 21:9": "Forzato a 21:9",
   "Forced to 4:3, bars down the sides": "Forzato a 4:3, con bande laterali",
-  "Forces a compatibility present mode that removes a thin bright line some monitors show at the screen edge. Side effects: 4K playback can drop to a slideshow and HDR content looks dimmer (this mode bypasses the HDR display path). Leave OFF unless you see that line. Restart playback to apply.":
-    "Forza una modalità di presentazione compatibile che elimina una sottile linea luminosa visibile sul bordo dello schermo su alcuni monitor. Effetti collaterali: la riproduzione in 4K può ridursi a una presentazione a scatti e i contenuti HDR appaiono più scuri, perché questa modalità aggira il percorso di visualizzazione HDR. Lascia l'opzione DISATTIVATA a meno che la linea non sia visibile. Riavvia la riproduzione per applicare.",
   "Forces the graphics card on. Smoothest and coolest, but a few old or unusual files may refuse to play. Switch back to Auto if something won't start.":
     "Forza l'uso della scheda grafica. Offre la riproduzione più fluida e mantiene temperature più basse, ma alcuni file vecchi o insoliti potrebbero non avviarsi. Se qualcosa non parte, torna su Auto.",
   Forest: "Foresta",
@@ -1039,8 +1035,6 @@ const catalog03: Record<string, string> = {
   "Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.":
     "La chiave gratuita sblocca Tendenze, Al cinema e i cataloghi dei singoli servizi. Bastano 60 secondi.",
   "Free tier": "Piano gratuito",
-  "Free tier, no usage cap. Windows only.":
-    "Piano gratuito, senza limiti di utilizzo. Solo Windows.",
   "Free torrent + usenet": "Torrent + usenet gratuiti",
   "Free, about two minutes. It unlocks Trending, In Theaters, Top Rated and every streaming service row.":
     "Gratis, circa due minuti. Sblocca Tendenze, Al cinema, Più votati e la sezione di ogni servizio di streaming.",

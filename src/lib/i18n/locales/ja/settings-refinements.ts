@@ -719,8 +719,6 @@ const settingsRefinements: Record<string, string> = {
     "新しいレンダラーで問題が起きるグラフィックスカード向けに、従来の GPU レンダラーを使用します。",
   "Uses the processor to decode video. Try this if hardware decoding causes picture problems.":
     "CPU で動画をデコードします。ハードウェアデコードで映像に問題が起きる場合に試してください。",
-  "Uses your Linux SVP and VapourSynth installation to smooth motion inside Harbor's player.":
-    "Linux にインストールした SVP と VapourSynth で、Harbor のプレーヤー内の動きを滑らかにします。",
   "Video quality": "動画の画質",
   "View generated mpv options": "生成された mpv オプションを表示",
   "Volume pop-up": "音量ポップアップ",

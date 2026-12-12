@@ -695,8 +695,6 @@ const settings: Record<string, string> = {
     "Fuerza el negro puro en los menús y paneles del reproductor, ignorando el color de tu tema.",
   "Force your font, size, and color onto styled subs. Use this for Arabic or any subs showing boxes. Can affect karaoke and signs.":
     "Impón tu fuente, tamaño y color en los subtítulos con estilos. Úsalo para árabe o cualquier subtítulo que muestre cuadros. Puede afectar el karaoke y los letreros.",
-  "Forces a compatibility present mode that removes a thin bright line some monitors show at the screen edge. Side effects: 4K playback can drop to a slideshow and HDR content looks dimmer (this mode bypasses the HDR display path). Leave OFF unless you see that line. Restart playback to apply.":
-    "Fuerza un modo de presentación compatible que elimina una línea brillante y delgada que algunos monitores muestran en el borde de la pantalla. Efectos secundarios: la reproducción en 4K puede volverse una presentación de diapositivas y el contenido HDR se ve más tenue, ya que este modo omite la ruta de visualización HDR. Déjalo DESACTIVADO a menos que veas esa línea. Reinicia la reproducción para aplicarlo.",
   "Forces the graphics card on. Smoothest and coolest, but a few old or unusual files may refuse to play. Switch back to Auto if something won't start.":
     "Mantiene la tarjeta gráfica activa. Ofrece la reproducción más fluida y genera menos calor, pero algunos archivos antiguos o inusuales podrían no reproducirse. Vuelve a Automático si algo no inicia.",
   "Forest sidebar": "Barra lateral Bosque",
@@ -802,8 +800,6 @@ const settings: Record<string, string> = {
   "Hard stroke around each letter. High contrast.":
     "Trazo grueso alrededor de cada letra. Alto contraste.",
   "Hardware acceleration": "Aceleración por hardware",
-  "HDR display mode": "Modo de pantalla HDR",
-  "HDR in a separate window": "HDR en una ventana separada",
   "HDR only": "Solo HDR",
   "HDR-to-SDR tonemapping": "Mapeo de tonos de HDR a SDR",
   "Heads up": "Atención",
@@ -984,8 +980,6 @@ const settings: Record<string, string> = {
     "Conservar el aspecto original, pero aplicar tu tamaño y posición.",
   "Keep the presence visible when playback is paused.":
     "Mantener visible la presencia cuando la reproducción esté en pausa.",
-  "Keeps Harbor embedded but lifts the HDR video onto its own opaque plane with the controls floating above, so Windows shows true HDR without the brightness slider dimming it. Needs HDR-to-SDR tonemapping off.":
-    "Mantiene Harbor integrado, pero eleva el video HDR a su propio plano opaco con los controles flotando encima, para que Windows muestre HDR real sin que el control de brillo lo atenúe. Requiere desactivar el mapeo de tonos de HDR a SDR.",
   "Keeps the malware/year/episode-mismatch checks but allows season packs and oversized files. Same as hitting Search wider in the picker.":
     "Mantiene las comprobaciones de malware, año y discrepancias de episodios, pero permite paquetes de temporadas y archivos demasiado grandes. Equivale a seleccionar Búsqueda más amplia en el selector.",
   "Key rejected. Check it on Library & metadata.":
@@ -1299,8 +1293,6 @@ const settings: Record<string, string> = {
   "Player style": "Estilo del reproductor",
   "Player title": "Título del reproductor",
   "Player volume sounds": "Sonidos de volumen del reproductor",
-  "Plays HDR content in its own window so Windows treats it as true HDR (the SDR brightness slider stops dimming it). Turn off HDR-to-SDR tonemapping above to use this on an HDR display.":
-    "Reproduce contenido HDR en su propia ventana para que Windows lo trate como HDR real y el control de brillo SDR deje de atenuarlo. Desactiva arriba el mapeo de tonos de HDR a SDR para usar esta opción en una pantalla HDR.",
   "Please add your TMDB API key in the Library & Metadata settings to view this folder.":
     "Agrega tu clave de API de TMDB en la configuración de Biblioteca y metadatos para ver esta carpeta.",
   "PNG, GIF, WebP, or SVG. Animated GIFs play.":

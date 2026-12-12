@@ -861,12 +861,6 @@ const catalog: Record<string, string> = {
   "Toggle Anime4K": "Aktif/nonaktifkan Anime4K",
   "Toggle Fullscreen": "Aktif/nonaktifkan Layar Penuh",
   "Toggle HDR to SDR": "Aktif/nonaktifkan HDR ke SDR",
-  "Toggle RTX Super Resolution": "Aktif/nonaktifkan Resolusi Super RTX",
-  "Toggle RTX Video HDR": "Aktif/nonaktifkan HDR Video RTX",
-  "Toggle RTX Video HDR during mpv playback. Unavailable while HDR-to-SDR tonemapping or SVP is active.":
-    "Aktif/nonaktifkan HDR Video RTX selama pemutaran mpv. Tidak tersedia saat pemetaan rona HDR-ke-SDR atau SVP aktif.",
-  "Toggle RTX Video Super Resolution during mpv playback. Unavailable while SVP is active.":
-    "Aktif/nonaktifkan Resolusi Super Video RTX selama pemutaran mpv. Tidak tersedia saat SVP aktif.",
   "Toggle a sleep timer that pauses when this episode ends.":
     "Aktif/nonaktifkan pengatur waktu tidur yang menjeda saat episode ini berakhir.",
   "Toggle filters": "Aktif/nonaktifkan filter",

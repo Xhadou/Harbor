@@ -654,8 +654,6 @@ const catalog07: Record<string, string> = {
   "Send a bug report": "Invia una segnalazione di bug",
   "Send a bug report straight to the Harbor team. Screenshots and screen recordings welcome.":
     "Invia una segnalazione di bug direttamente al team di Harbor. Screenshot e registrazioni dello schermo sono benvenuti.",
-  "Send audio to specific speakers, headphones or a receiver. System default follows Windows.":
-    "Invia l'audio ad altoparlanti, cuffie o ricevitori specifici. L'opzione predefinita di sistema usa l'impostazione di Windows.",
   "Send code": "Invia codice",
   "Send rating": "Invia valutazione",
   "Send suggestion": "Invia suggerimento",

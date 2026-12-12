@@ -657,8 +657,6 @@ const appFill: Record<string, string> = {
   Preferring: "Предпочтение",
   "Fix a section": "Исправить фрагмент",
   "{n} section fixes. Reset all": "Исправлений фрагментов: {n}. Сбросить все",
-  "For reliable HDR on this display, switch to True HDR, separate window in Settings.":
-    "Для надёжного HDR на этом дисплее выберите «True HDR, отдельное окно» в Настройках.",
   "Loading episodes...": "Загрузка серий...",
   "Open to load episodes": "Откройте, чтобы загрузить серии",
   "Loading movies...": "Загрузка фильмов...",

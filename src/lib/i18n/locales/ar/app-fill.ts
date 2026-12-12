@@ -1072,8 +1072,6 @@ const appFill: Record<string, string> = {
   "{n} section fixes. Reset all": "{n} إصلاحات للأقسام. إعادة تعيين الكل",
   "Anime4K isn't set up yet. Turn it on in Settings under Anime.":
     "لم يتم إعداد Anime4K بعد. فعّله من الإعدادات ضمن الأنمي.",
-  "For reliable HDR on this display, switch to True HDR, separate window in Settings.":
-    "للحصول على HDR موثوق على هذه الشاشة، بدّل إلى HDR حقيقي، نافذة منفصلة من الإعدادات.",
   "Loading episodes...": "جارٍ تحميل الحلقات...",
   "{n} seasons": "{n} مواسم",
   "Open to load episodes": "افتح لتحميل الحلقات",

@@ -1569,15 +1569,7 @@ const settings: Record<string, string> = {
   "HDR-to-SDR tonemapping": "HDRからSDRへのトーンマッピング",
   "Maps HDR sources to SDR using bt.2446a. Recommended on SDR displays.":
     "bt.2446aを使用してHDRソースをSDRに変換します。SDRディスプレイでの使用を推奨します。",
-  "HDR in a separate window": "HDRを別ウィンドウで再生",
-  "Plays HDR content in its own window so Windows treats it as true HDR (the SDR brightness slider stops dimming it). Turn off HDR-to-SDR tonemapping above to use this on an HDR display.":
-    "HDRコンテンツを専用ウィンドウで再生し、Windowsに真のHDRとして認識させます（SDR輝度スライダーによる暗転を防ぎます）。HDRディスプレイで使用するには、上の「HDRからSDRへのトーンマッピング」をオフにしてください。",
-  "HDR display mode": "HDR表示モード",
-  "Keeps Harbor embedded but lifts the HDR video onto its own opaque plane with the controls floating above, so Windows shows true HDR without the brightness slider dimming it. Needs HDR-to-SDR tonemapping off.":
-    "Harbor内への埋め込みを維持しながら、HDR映像を独立した不透明レイヤーに表示し、その上にコントロールを重ねます。これにより、SDR輝度スライダーで暗くなることなく、Windowsで真のHDRを表示できます。「HDRからSDRへのトーンマッピング」をオフにする必要があります。",
   "Line-free video mode": "輝線除去モード",
-  "Forces a compatibility present mode that removes a thin bright line some monitors show at the screen edge. Side effects: 4K playback can drop to a slideshow and HDR content looks dimmer (this mode bypasses the HDR display path). Leave OFF unless you see that line. Restart playback to apply.":
-    "一部のモニターで画面端に表示される細い輝線を除去するため、互換性重視の表示モードを強制します。副作用として、4K再生がスライドショーのように重くなったり、HDRコンテンツが暗く見えたりする場合があります（このモードではHDR表示経路を使用しません）。輝線が見える場合以外はオフのままにしてください。適用するには再生をやり直してください。",
   "Motion smoothing": "モーションスムージング",
   "Interpolates frames for smoother panning, best on anime. Needs a display refresh rate above the video's frame rate, and can stutter on weak GPUs. mpv only.":
     "フレームを補間してパン映像を滑らかにします。特にアニメに適しています。ディスプレイのリフレッシュレートが動画のフレームレートを上回っている必要があり、性能の低いGPUではカクつくことがあります。mpv専用です。",

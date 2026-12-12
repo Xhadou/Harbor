@@ -1282,12 +1282,6 @@ const catalog08: Record<string, string> = {
   "Toggle Anime4K": "Attiva/disattiva Anime4K",
   "Toggle Fullscreen": "Attiva/disattiva schermo intero",
   "Toggle HDR to SDR": "Attiva/disattiva la conversione da HDR a SDR",
-  "Toggle RTX Super Resolution": "Attiva/disattiva RTX Super Resolution",
-  "Toggle RTX Video HDR": "Attiva/disattiva RTX Video HDR",
-  "Toggle RTX Video HDR during mpv playback. Unavailable while HDR-to-SDR tonemapping or SVP is active.":
-    "Attiva/disattiva RTX Video HDR durante la riproduzione con mpv. Non disponibile mentre sono attivi il tone mapping da HDR a SDR o SVP.",
-  "Toggle RTX Video Super Resolution during mpv playback. Unavailable while SVP is active.":
-    "Attiva/disattiva RTX Video Super Resolution durante la riproduzione con mpv. Non disponibile mentre SVP è attivo.",
   "Toggle a sleep timer that pauses when this episode ends.":
     "Attiva/disattiva un timer di spegnimento che mette in pausa al termine di questo Episodio.",
   "Toggle filters": "Mostra/nascondi filtri",

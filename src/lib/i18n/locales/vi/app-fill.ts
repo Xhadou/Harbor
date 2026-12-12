@@ -590,8 +590,6 @@ const appFill: Record<string, string> = {
   "Showing all sources.": "Đang hiển thị tất cả nguồn.",
   "Fix a section": "Sửa một mục",
   "{n} section fixes. Reset all": "Đã sửa {n} mục. Đặt lại tất cả",
-  "For reliable HDR on this display, switch to True HDR, separate window in Settings.":
-    "Để HDR hoạt động ổn định trên màn hình này, hãy chuyển sang True HDR, cửa sổ riêng trong Cài đặt.",
   "Loading episodes...": "Đang tải các tập...",
   "Open to load episodes": "Mở để tải các tập",
   "Loading movies...": "Đang tải phim...",

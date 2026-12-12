@@ -392,7 +392,6 @@ const sweepF: Record<string, string> = {
   "Toggle Fullscreen": "切换全屏",
   "Toggle HDR to SDR": "将 HDR 切换为 SDR",
   "Toggle mute": "切换静音",
-  "Toggle RTX Super Resolution": "开启或关闭 RTX 超分辨率",
   "Toggle stats overlay": "切换统计信息浮层",
   "Token works, but no accounts came back. Check the token's permissions.":
     "令牌有效，但未返回任何账户。请检查令牌权限。",
@@ -532,7 +531,6 @@ const sweepF: Record<string, string> = {
   "True Crime Files": "真实罪案档案",
   "True fullscreen": "真全屏",
   "True HDR, embedded": "真 HDR，内嵌",
-  "True HDR, separate window": "真 HDR，独立窗口",
   "True stories": "真实故事",
   "True Stories": "真实故事",
   "Try a different category or clear your filters.": "请尝试其他分类或清除筛选条件。",

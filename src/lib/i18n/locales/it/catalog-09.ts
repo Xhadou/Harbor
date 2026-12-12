@@ -186,12 +186,9 @@ const catalog09: Record<string, string> = {
   "True Crime": "True crime",
   "True Crime Files": "Fascicoli true crime",
   "True HDR, embedded": "HDR reale, integrato",
-  "True HDR, separate window": "HDR reale, finestra separata",
   "True Stories": "Storie vere",
   "True black menus": "Menu in nero assoluto",
   "True fullscreen": "Schermo intero reale",
-  "True fullscreen covers the whole screen and hides the taskbar. Maximize fills the screen but keeps the taskbar and title bar, so you can still switch apps.":
-    "Lo schermo intero reale occupa tutto lo schermo e nasconde la barra delle applicazioni. La modalità Ingrandita riempie lo schermo ma mantiene la barra delle applicazioni e la barra del titolo, così puoi comunque passare da un'app all'altra.",
   "True stories": "Storie vere",
   "TrueHD audio unsupported": "Audio TrueHD non supportato",
   "Try a different category or clear your filters.": "Prova un'altra categoria o azzera i filtri.",
@@ -391,8 +388,6 @@ const catalog09: Record<string, string> = {
   "Upcoming episodes and movies from your saved shows":
     "Episodi e Film in arrivo dalle Serie che hai salvato",
   "Upcoming items from your watchlist": "Contenuti in arrivo dalla tua Lista",
-  "Upconverts SDR video to HDR on an Nvidia RTX GPU (turn on RTX Video HDR in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Converte i video SDR in HDR su una GPU Nvidia RTX (attiva RTX Video HDR nell'app Nvidia; richiede la decodifica tramite GPU). Sperimentale. Non disponibile quando SVP è attivo per il video corrente.",
   Update: "Aggiorna",
   "Update all": "Aggiorna tutto",
   "Update available": "Aggiornamento disponibile",
@@ -436,8 +431,6 @@ const catalog09: Record<string, string> = {
   "Uploading worker, wiring durable object…":
     "Caricamento del worker e collegamento del durable object…",
   Uploads: "Caricamenti",
-  "Upscales SDR video with AI on an Nvidia RTX GPU (turn on RTX Video Super Resolution in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Aumenta la risoluzione dei video SDR con l'IA su una GPU Nvidia RTX (attiva RTX Video Super Resolution nell'app Nvidia; richiede la decodifica tramite GPU). Sperimentale. Non disponibile quando SVP è attivo per il video corrente.",
   Upscaling: "Aumento della risoluzione",
   "Use AniList avatar": "Usa l'avatar di AniList",
   "Use Cinemeta for title metadata": "Usa Cinemeta per i metadati dei titoli",

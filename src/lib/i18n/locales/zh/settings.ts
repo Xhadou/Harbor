@@ -349,8 +349,6 @@ const settings: Record<string, string> = {
   "Move all to account": "全部移至账号",
   "Anything you install here saves to your Stremio account, so your addons are ready when you open Stremio on your phone.":
     "你在这里安装的任何内容都会保存到你的 Stremio 账号，这样在手机上打开 Stremio 时，插件就已准备就绪。",
-  "For reliable HDR on this display, switch to True HDR, separate window in Settings.":
-    "要在此显示器上稳定使用 HDR，请在“设置”中切换到“真 HDR，独立窗口”。",
   "Feature a theme": "精选一个主题",
   "Styled (ASS) subs keep their own font, color, and size. Truest to the release, but the size can vary a lot between files.":
     "带样式的字幕（ASS）会保留自身的字体、颜色和字号，最贴近原始发布效果，但不同文件的字号可能差异很大。",

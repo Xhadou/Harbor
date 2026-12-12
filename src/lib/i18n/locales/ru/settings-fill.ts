@@ -323,13 +323,9 @@ const settingsFill: Record<string, string> = {
   "Harbor normally starts its P2P engine at launch so the first P2P stream connects faster. That keeps a DHT node running and talking to the network even when you are not watching anything. Turn this on if you are on a metered or limited connection: the engine then starts the first time you actually play a P2P stream. Takes effect next launch.":
     "Обычно Harbor запускает P2P-движок при старте, чтобы первый P2P-поток подключался быстрее. Из-за этого узел DHT работает и обменивается данными с сетью, даже когда вы ничего не смотрите. Включите, если у вас лимитное или ограниченное подключение: тогда движок запустится при первом реальном воспроизведении P2P-потока. Применится при следующем запуске.",
   "What fullscreen does": "Что делает полноэкранный режим",
-  "True fullscreen covers the whole screen and hides the taskbar. Maximize fills the screen but keeps the taskbar and title bar, so you can still switch apps.":
-    "Настоящий полноэкранный режим занимает весь экран и скрывает панель задач. Режим «Развернуть» заполняет экран, но оставляет панель задач и заголовок окна, поэтому можно переключаться между приложениями.",
   "True fullscreen": "Настоящий полноэкранный режим",
   Maximize: "Развернуть",
   "Borderless window": "Окно без рамки",
-  "True fullscreen covers the whole screen and hides the taskbar, but switching apps can flicker. Borderless window covers the same area with a frameless window, so alt-tab and overlays stay instant. Maximize fills the screen but keeps the taskbar and title bar.":
-    "Настоящий полноэкранный режим занимает весь экран и скрывает панель задач, но при переключении между приложениями возможно мерцание. Окно без рамки закрывает ту же область, оставаясь обычным окном, поэтому alt-tab и оверлеи срабатывают мгновенно. Режим «Развернуть» заполняет экран, но оставляет панель задач и заголовок окна.",
   "Dual subtitles": "Двойные субтитры",
   "Show a second subtitle in another language at the same time. Handy when you are learning a language: keep the one you are learning as your main subtitle, and put your own language here.":
     "Показывать одновременно вторые субтитры на другом языке. Удобно при изучении языка: оставьте изучаемый язык основными субтитрами, а родной укажите здесь.",

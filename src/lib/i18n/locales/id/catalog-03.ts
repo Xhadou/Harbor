@@ -905,8 +905,6 @@ const catalog: Record<string, string> = {
     "Untuk speaker laptop dan headphone. Film yang di-mix untuk surround 5.1 atau 7.1 dapat terdengar hampa atau dialognya terlalu pelan di dua speaker. Opsi ini menurunkan mix dengan benar.",
   "For now, please open this site on a desktop, or build Harbor from source.":
     "Untuk saat ini, buka situs ini di desktop, atau build Harbor dari kode sumber.",
-  "For reliable HDR on this display, switch to True HDR, separate window in Settings.":
-    "Agar HDR andal di layar ini, beralihlah ke True HDR, jendela terpisah di Pengaturan.",
   "For series and anime, keep playing the rest of the season from the release you first picked. Applies whether Play is instant or manual.":
     "Untuk serial dan anime, lanjutkan memutar sisa musim dari rilisan yang pertama kali Anda pilih. Berlaku baik saat Putar berlangsung instan maupun manual.",
   "For the hardest files and the Try again button, Harbor transcribes a little speech on your device and lines the subtitle up to the actual words. Needs a build with the asr-whisper feature and downloads a small model the first time you use it.":
@@ -935,8 +933,6 @@ const catalog: Record<string, string> = {
   "Forced to 2.39:1, widescreen letterbox": "Dipaksa ke 2.39:1, letterbox layar lebar",
   "Forced to 21:9": "Dipaksa ke 21:9",
   "Forced to 4:3, bars down the sides": "Dipaksa ke 4:3, bilah di kedua sisi",
-  "Forces a compatibility present mode that removes a thin bright line some monitors show at the screen edge. Side effects: 4K playback can drop to a slideshow and HDR content looks dimmer (this mode bypasses the HDR display path). Leave OFF unless you see that line. Restart playback to apply.":
-    "Memaksa mode presentasi kompatibilitas yang menghilangkan garis terang tipis yang muncul di tepi layar pada sebagian monitor. Efek samping: Pemutaran 4K dapat berubah menjadi tayangan slide dan konten HDR terlihat lebih redup (mode ini melewati jalur tampilan HDR). Biarkan NONAKTIF kecuali Anda melihat garis tersebut. Mulai ulang pemutaran untuk menerapkannya.",
   "Forces the graphics card on. Smoothest and coolest, but a few old or unusual files may refuse to play. Switch back to Auto if something won't start.":
     "Memaksa kartu grafis tetap aktif. Paling mulus dan dingin, tetapi beberapa file lama atau tidak umum mungkin tidak dapat diputar. Beralih kembali ke Otomatis jika sesuatu tidak dapat dimulai.",
   Forest: "Hutan",

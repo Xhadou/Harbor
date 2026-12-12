@@ -569,8 +569,6 @@ const sweep: Record<string, string> = {
   "Found peers, no data yet": "Đã tìm thấy máy ngang hàng, chưa có dữ liệu",
   "Four things worth checking once.": "Bốn mục đáng kiểm tra một lần.",
   "Fraunces + Inter": "Fraunces + Inter",
-  "Free tier, no usage cap. Windows only.":
-    "Gói miễn phí, không giới hạn mức sử dụng. Chỉ dành cho Windows.",
   "Free, about two minutes. It unlocks Trending, In Theaters, Top Rated and every streaming service row.":
     "Miễn phí, mất khoảng hai phút. Mở khóa Thịnh hành, Đang chiếu tại rạp, Được đánh giá cao nhất và hàng của mọi dịch vụ phát trực tuyến.",
   "Free, two minutes. Unlocks Trending, In Theaters, Top Rated and every service rail.":
@@ -1135,8 +1133,6 @@ const sweep: Record<string, string> = {
   Quote: "Trích dẫn",
   "RAVU Lite": "RAVU Lite",
   RPDB: "RPDB",
-  "RTX Super Resolution toggle": "Nút bật/tắt RTX Super Resolution",
-  "RTX Video HDR toggle": "Nút bật/tắt RTX Video HDR",
   Radius: "Bán kính",
   "Radius 2": "Bán kính 2",
   "Radius 3": "Bán kính 3",
@@ -1578,12 +1574,6 @@ const sweep: Record<string, string> = {
   "Titles and descriptions": "Tiêu đề và mô tả",
   Together: "Cùng nhau",
   "Toggle Anime4K": "Bật/tắt Anime4K",
-  "Toggle RTX Super Resolution": "Bật/tắt RTX Super Resolution",
-  "Toggle RTX Video HDR": "Bật/tắt RTX Video HDR",
-  "Toggle RTX Video HDR during mpv playback. Unavailable while HDR-to-SDR tonemapping or SVP is active.":
-    "Bật/tắt RTX Video HDR khi phát bằng mpv. Không khả dụng khi chuyển tông màu HDR sang SDR hoặc SVP đang hoạt động.",
-  "Toggle RTX Video Super Resolution during mpv playback. Unavailable while SVP is active.":
-    "Bật/tắt RTX Video Super Resolution khi phát bằng mpv. Không khả dụng khi SVP đang hoạt động.",
   "Tokyo Anime Award Festival": "Liên hoan Giải thưởng Anime Tokyo",
   Tomorrow: "Ngày mai",
   "Too many tries. Try again in {seconds}s.": "Thử quá nhiều lần. Hãy thử lại sau {seconds}s.",

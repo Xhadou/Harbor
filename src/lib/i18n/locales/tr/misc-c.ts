@@ -1,6 +1,4 @@
 const miscC: Record<string, string> = {
-  "Send audio to specific speakers, headphones or a receiver. System default follows Windows.":
-    "Sesi belirli hoparlörlere, kulaklıklara veya bir alıcıya gönderin. Sistem varsayılanı, Windows ayarını kullanır.",
   "Send code": "Kod gönder",
   "Send rating": "Değerlendirmeyi gönder",
   "Send the theme you are looking at right now, exactly as it is here.":
@@ -764,12 +762,6 @@ const miscC: Record<string, string> = {
   Together: "Birlikte",
   "Toggle Anime4K": "Anime4K'yı aç/kapat",
   "Toggle HDR to SDR": "HDR'den SDR'ye geçişi aç/kapat",
-  "Toggle RTX Super Resolution": "RTX Super Resolution'ı aç/kapat",
-  "Toggle RTX Video HDR": "RTX Video HDR'ı aç/kapat",
-  "Toggle RTX Video HDR during mpv playback. Unavailable while HDR-to-SDR tonemapping or SVP is active.":
-    "mpv ile oynatma sırasında RTX Video HDR'ı açın veya kapatın. HDR'dan SDR'a ton eşleme ya da SVP etkinken kullanılamaz.",
-  "Toggle RTX Video Super Resolution during mpv playback. Unavailable while SVP is active.":
-    "mpv ile oynatma sırasında RTX Video Super Resolution'ı açın veya kapatın. SVP etkinken kullanılamaz.",
   "Tokyo Anime Award Festival": "Tokyo Anime Award Festival",
   Tomorrow: "Yarın",
   "Tonemap to SDR": "SDR'ye ton eşle",
@@ -870,7 +862,6 @@ const miscC: Record<string, string> = {
     "Gündemdekiler, vizyondakiler ve tüm yayın hizmetlerindeki içerikler.",
   Trimmed: "Kırpılmış",
   "True HDR, embedded": "Gerçek HDR, gömülü",
-  "True HDR, separate window": "Gerçek HDR, ayrı pencere",
   "True stories": "Gerçek hikâyeler",
   "TrueHD audio unsupported": "TrueHD ses biçimi desteklenmiyor",
   "Try a genre": "Bir tür deneyin",
@@ -951,8 +942,6 @@ const miscC: Record<string, string> = {
   "Up {n} this week": "Bu hafta {n} sıra yükseldi",
   "Upcoming episodes and movies from your Simkl watching and plan-to-watch lists":
     "Simkl izleme ve izlenecekler listelerinizdeki yaklaşan bölümler ve filmler",
-  "Upconverts SDR video to HDR on an Nvidia RTX GPU (turn on RTX Video HDR in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Nvidia RTX GPU'da SDR videoyu HDR'ye dönüştürür (Nvidia uygulamasında RTX Video HDR'yi açın; GPU kod çözme gerekir). Deneyseldir. Geçerli videoda SVP etkinken kullanılamaz.",
   Update: "Güncelle",
   "Update all": "Tümünü güncelle",
   "Update password": "Parolayı güncelle",
@@ -972,8 +961,6 @@ const miscC: Record<string, string> = {
   "Upgrade subtitles when better ones load": "Daha iyi altyazılar yüklendiğinde altyazıyı değiştir",
   "Upload a font": "Yazı tipi yükle",
   "Upload your own image": "Kendi görselinizi yükleyin",
-  "Upscales SDR video with AI on an Nvidia RTX GPU (turn on RTX Video Super Resolution in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Nvidia RTX GPU'da SDR videonun çözünürlüğünü yapay zekâyla yükseltir (Nvidia uygulamasında RTX Video Super Resolution'ı açın; GPU kod çözme gerekir). Deneyseldir. Geçerli videoda SVP etkinken kullanılamaz.",
   Upscaling: "Yukarı ölçekleme",
   "Use Cinemeta instead": "Bunun yerine Cinemeta'yı kullan",
   "Use MyAnimeList avatar": "MyAnimeList avatarını kullan",

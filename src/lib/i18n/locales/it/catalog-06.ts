@@ -582,10 +582,6 @@ const catalog06: Record<string, string> = {
   Playlists: "Playlist",
   "Plays + ratings sync from Harbor to Trakt.tv.":
     "Le riproduzioni e le valutazioni vengono sincronizzate da Harbor a Trakt.tv.",
-  "Plays HDR content in its own window so Windows treats it as true HDR (the SDR brightness slider stops dimming it). Turn off HDR-to-SDR tonemapping above to use this on an HDR display.":
-    "Riproduce i contenuti HDR in una finestra separata, così Windows li tratta come vero HDR e il cursore della luminosità SDR non li oscura più. Per usarlo su uno schermo HDR, disattiva qui sopra la mappatura tonale da HDR a SDR.",
-  "Plays HDR in its own window so Windows shows real HDR and the SDR brightness slider stops dimming it. The most reliable way to get true HDR.":
-    "Riproduce l'HDR in una finestra separata, così Windows mostra il vero HDR e il cursore della luminosità SDR non lo oscura più. È il metodo più affidabile per ottenere un HDR autentico.",
   "Plays a muted trailer in the backdrop when you open a title. Click the speaker to unmute. Falls back to the image when no trailer is available.":
     "Riproduce un trailer senza audio sullo sfondo quando apri un titolo. Fai clic sull'altoparlante per attivare l'audio. Se non è disponibile alcun trailer, mostra l'immagine.",
   "Plays the best stream straight away.": "Riproduce subito lo stream migliore.",
@@ -877,10 +873,6 @@ const catalog06: Record<string, string> = {
     "Chiave RPDB qui sopra, https://btttr.cc oppure un modello {imdbId}",
   "RPDB · scores baked into posters": "RPDB · punteggi incorporati nelle locandine",
   RTL: "RTL",
-  "RTX Super Resolution toggle": "Interruttore RTX Super Resolution",
-  "RTX Video HDR": "RTX Video HDR",
-  "RTX Video HDR toggle": "Interruttore RTX Video HDR",
-  "RTX Video Super Resolution": "RTX Video Super Resolution",
   Radius: "Raggio",
   "Radius 2": "Raggio 2",
   "Radius 3": "Raggio 3",

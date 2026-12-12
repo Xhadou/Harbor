@@ -626,7 +626,6 @@ const sweep: Record<string, string> = {
   "Found peers, no data yet": "Пиры найдены, данных пока нет",
   "Four things worth checking once.": "Четыре пункта, которые стоит проверить один раз.",
   "Fraunces + Inter": "Fraunces + Inter",
-  "Free tier, no usage cap. Windows only.": "Бесплатный тариф без лимита. Только Windows.",
   "Free, about two minutes. It unlocks Trending, In Theaters, Top Rated and every streaming service row.":
     "Бесплатно, около двух минут. Открывает ряды «В тренде», «В кино», «Лучшие по рейтингу» и все стриминговые сервисы.",
   "Free, two minutes. Unlocks Trending, In Theaters, Top Rated and every service rail.":
@@ -1248,8 +1247,6 @@ const sweep: Record<string, string> = {
   Quote: "Цитата",
   "RAVU Lite": "RAVU Lite",
   RPDB: "RPDB",
-  "RTX Super Resolution toggle": "Переключатель RTX Super Resolution",
-  "RTX Video HDR toggle": "Переключатель RTX Video HDR",
   Radius: "Радиус",
   "Radius 2": "Радиус 2",
   "Radius 3": "Радиус 3",
@@ -1727,12 +1724,6 @@ const sweep: Record<string, string> = {
   "Titles and descriptions": "Названия и описания",
   Together: "Вместе",
   "Toggle Anime4K": "Переключить Anime4K",
-  "Toggle RTX Super Resolution": "Переключить RTX Super Resolution",
-  "Toggle RTX Video HDR": "Переключить RTX Video HDR",
-  "Toggle RTX Video HDR during mpv playback. Unavailable while HDR-to-SDR tonemapping or SVP is active.":
-    "Переключение RTX Video HDR во время воспроизведения в mpv. Недоступно при активном тонмаппинге HDR-в-SDR или SVP.",
-  "Toggle RTX Video Super Resolution during mpv playback. Unavailable while SVP is active.":
-    "Переключение RTX Video Super Resolution во время воспроизведения в mpv. Недоступно при активном SVP.",
   "Tokyo Anime Award Festival": "Tokyo Anime Award Festival",
   Tomorrow: "Завтра",
   "Too many tries. Try again in {seconds}s.": "Слишком много попыток. Повторите через {seconds} с.",

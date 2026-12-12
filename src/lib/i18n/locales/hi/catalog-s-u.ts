@@ -392,8 +392,6 @@ const catalogSU: Record<string, string> = {
   "Send a bug report": "बग रिपोर्ट भेजें",
   "Send a bug report straight to the Harbor team. Screenshots and screen recordings welcome.":
     "बग रिपोर्ट सीधे Harbor टीम को भेजें। आप स्क्रीनशॉट और स्क्रीन रिकॉर्डिंग भी भेज सकते हैं।",
-  "Send audio to specific speakers, headphones or a receiver. System default follows Windows.":
-    "ऑडियो चुने हुए स्पीकर, हेडफ़ोन या रिसीवर पर भेजें। सिस्टम डिफ़ॉल्ट Windows की सेटिंग के अनुसार चलता है।",
   "Send code": "कोड भेजें",
   "Send rating": "रेटिंग भेजें",
   "Send suggestion": "सुझाव भेजें",
@@ -2282,12 +2280,6 @@ const catalogSU: Record<string, string> = {
   "Toggle Anime4K": "Anime4K टॉगल करें",
   "Toggle Fullscreen": "फ़ुलस्क्रीन टॉगल करें",
   "Toggle HDR to SDR": "HDR से SDR रूपांतरण टॉगल करें",
-  "Toggle RTX Super Resolution": "RTX सुपर रिज़ॉल्यूशन टॉगल करें",
-  "Toggle RTX Video HDR": "RTX वीडियो HDR टॉगल करें",
-  "Toggle RTX Video HDR during mpv playback. Unavailable while HDR-to-SDR tonemapping or SVP is active.":
-    "mpv प्लेबैक के दौरान RTX वीडियो HDR टॉगल करें। HDR से SDR टोनमैपिंग या SVP सक्रिय होने पर उपलब्ध नहीं है।",
-  "Toggle RTX Video Super Resolution during mpv playback. Unavailable while SVP is active.":
-    "mpv प्लेबैक के दौरान RTX वीडियो सुपर रिज़ॉल्यूशन टॉगल करें। SVP सक्रिय होने पर उपलब्ध नहीं है।",
   "Toggle a sleep timer that pauses when this episode ends.":
     "इस एपिसोड के खत्म होने पर प्लेबैक रोकने वाला स्लीप टाइमर टॉगल करें।",
   "Toggle filters": "फ़िल्टर टॉगल करें",
@@ -2509,14 +2501,9 @@ const catalogSU: Record<string, string> = {
   "True Crime": "ट्रू क्राइम",
   "True Crime Files": "ट्रू क्राइम फ़ाइलें",
   "True HDR, embedded": "वास्तविक HDR, एम्बेडेड",
-  "True HDR, separate window": "वास्तविक HDR, अलग विंडो",
   "True Stories": "सच्ची कहानियाँ",
   "True black menus": "एकदम काले मेन्यू",
   "True fullscreen": "वास्तविक फ़ुलस्क्रीन",
-  "True fullscreen covers the whole screen and hides the taskbar, but switching apps can flicker. Borderless window covers the same area with a frameless window, so alt-tab and overlays stay instant. Maximize fills the screen but keeps the taskbar and title bar.":
-    "वास्तविक फ़ुलस्क्रीन पूरी स्क्रीन को ढकता है और टास्कबार छिपा देता है, लेकिन ऐप बदलते समय स्क्रीन झिलमिला सकती है। बिना बॉर्डर वाली विंडो उतना ही हिस्सा फ़्रेम-रहित विंडो से ढकती है, इसलिए alt-tab और ओवरले तुरंत काम करते हैं। मैक्सिमाइज़ स्क्रीन भरता है, लेकिन टास्कबार और टाइटल बार बनाए रखता है।",
-  "True fullscreen covers the whole screen and hides the taskbar. Maximize fills the screen but keeps the taskbar and title bar, so you can still switch apps.":
-    "वास्तविक फ़ुलस्क्रीन पूरी स्क्रीन को ढकता है और टास्कबार छिपा देता है। मैक्सिमाइज़ स्क्रीन भरता है, लेकिन टास्कबार और टाइटल बार बनाए रखता है, ताकि आप फिर भी ऐप बदल सकें।",
   "True stories": "सच्ची कहानियाँ",
   "TrueHD audio unsupported": "TrueHD ऑडियो समर्थित नहीं है",
   "Try a different category or clear your filters.": "कोई दूसरी कैटेगरी आज़माएँ या अपने फ़िल्टर साफ़ करें।",
@@ -2718,8 +2705,6 @@ const catalogSU: Record<string, string> = {
     "आपकी Trakt वॉचलिस्ट के आगामी एपिसोड और फ़िल्में।",
   "Upcoming episodes and movies from your saved shows": "आपके सेव किए गए शो के आगामी एपिसोड और फ़िल्में",
   "Upcoming items from your watchlist": "आपकी वॉचलिस्ट के आगामी टाइटल",
-  "Upconverts SDR video to HDR on an Nvidia RTX GPU (turn on RTX Video HDR in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Nvidia RTX GPU पर SDR वीडियो को HDR में अपकन्वर्ट करता है (Nvidia ऐप में RTX Video HDR चालू करें; GPU डिकोड आवश्यक है)। प्रयोगात्मक। मौजूदा वीडियो के लिए SVP सक्रिय होने पर उपलब्ध नहीं।",
   Update: "अपडेट करें",
   "Update a theme": "थीम अपडेट करें",
   "Update all": "सभी अपडेट करें",
@@ -2762,8 +2747,6 @@ const catalogSU: Record<string, string> = {
   "Upload your own image": "अपनी इमेज अपलोड करें",
   "Uploading worker, wiring durable object…": "वर्कर अपलोड हो रहा है, durable object जोड़ा जा रहा है…",
   Uploads: "अपलोड",
-  "Upscales SDR video with AI on an Nvidia RTX GPU (turn on RTX Video Super Resolution in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Nvidia RTX GPU पर AI से SDR वीडियो को अपस्केल करता है (Nvidia ऐप में RTX Video Super Resolution चालू करें; GPU डिकोड आवश्यक है)। प्रयोगात्मक। मौजूदा वीडियो के लिए SVP सक्रिय होने पर उपलब्ध नहीं।",
   Upscaling: "अपस्केलिंग",
   "Use AniList avatar": "AniList अवतार इस्तेमाल करें",
   "Use Cinemeta for title metadata": "शीर्षक मेटाडेटा के लिए Cinemeta इस्तेमाल करें",

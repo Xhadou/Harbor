@@ -492,8 +492,6 @@ const extra: Record<string, string> = {
   "Keep Watching": "続きを見る",
   "Keeps fetching the full torrent in the background, even when paused, so you can pre-buffer big remuxes and scrub a finished file with no re-downloading. Uses more bandwidth and disk; cleaned up when you switch or close like normal.":
     "一時停止中もバックグラウンドでTorrent全体の取得を続けます。大容量のremuxを事前にバッファリングでき、取得済みのファイルを再ダウンロードせずにシークできます。通信量とディスク容量を多く使用しますが、切り替え時や終了時には通常どおり消去されます。",
-  "Keeps HDR inside Harbor with the controls floating above the video. Subtitles render on the video. If the control bar does not appear, press Esc or use separate window.":
-    "HDRをHarbor内で維持し、操作ボタンを動画の上に重ねて表示します。字幕も動画上に表示されます。コントロールバーが表示されない場合はEscを押すか、別ウィンドウを使用してください。",
   "Kids profile": "子ども用プロフィール",
   Language: "言語",
   "Last updated {ago}": "最終更新 {ago}",
@@ -602,7 +600,6 @@ const extra: Record<string, string> = {
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.":
     "送信できる項目がありません。ウォッチリストの全{n}件がアニメですが、Traktでは追跡できません。",
   Now: "現在",
-  "Nvidia only": "Nvidiaのみ",
   "on disk": "ディスク上",
   "On shows titles in your metadata language (English by default). Off keeps each title's original language, so anime and foreign films show their native names.":
     "オンにすると、作品名がメタデータの言語（デフォルトは英語）で表示されます。オフにすると元の言語が維持されるため、アニメや海外映画は原題で表示されます。",
@@ -676,8 +673,6 @@ const extra: Record<string, string> = {
     "再生履歴と評価をHarborからTrakt.tvへ同期します。",
   "Plays a muted trailer in the backdrop when you open a title. Click the speaker to unmute. Falls back to the image when no trailer is available.":
     "作品を開くと、背景で音声なしの予告編を再生します。スピーカーをクリックすると音声が有効になります。予告編がない場合は画像を表示します。",
-  "Plays HDR in its own window so Windows shows real HDR and the SDR brightness slider stops dimming it. The most reliable way to get true HDR.":
-    "HDRを別ウィンドウで再生し、Windowsで本来のHDRを表示します。SDRの明るさスライダーによる暗転も防げます。正確なHDRを表示する最も確実な方法です。",
   "Pop-up position": "ポップアップの位置",
   Popcornmeter: "Popcornmeter",
   "Popular on": "人気の配信先",
@@ -766,8 +761,6 @@ const extra: Record<string, string> = {
   Romaji: "ローマ字",
   "Rotten Tomatoes Popcornmeter, the audience score (%).":
     "Rotten TomatoesのPopcornmeter、視聴者スコア（%）です。",
-  "RTX Video HDR": "RTX Video HDR",
-  "RTX Video Super Resolution": "RTX Video Super Resolution",
   Running: "実行中",
   Runtime: "再生時間",
   "Same file as host": "ホストと同じファイル",
@@ -811,8 +804,6 @@ const extra: Record<string, string> = {
   Select: "選択",
   "Select all": "すべて選択",
   "Select identified titles to export.": "エクスポートする識別済みタイトルを選択してください。",
-  "Send audio to specific speakers, headphones or a receiver. System default follows Windows.":
-    "音声の出力先を特定のスピーカー、ヘッドホン、またはレシーバーに設定します。「システムの既定」はWindowsの設定に従います。",
   "Sending to Trakt…": "Traktに送信中…",
   "Sending...": "送信中...",
   "Sent {n} to Trakt": "{n}件をTraktに送信しました",
@@ -1030,7 +1021,6 @@ const extra: Record<string, string> = {
   "Translate plot descriptions and taglines into the language above. Turn off to keep English overviews.":
     "あらすじとキャッチコピーを上で選択した言語に翻訳します。英語のあらすじをそのまま表示するにはオフにしてください。",
   "True HDR, embedded": "True HDR（埋め込み）",
-  "True HDR, separate window": "True HDR（別ウィンドウ）",
   "Try a genre": "ジャンルで検索",
   "Tune the size and corner radius of every poster across Home, Discover, and your library. The preview updates live.":
     "ホーム、見つける、ライブラリに表示されるすべてのポスターのサイズと角の丸みを調整できます。プレビューには変更がすぐに反映されます。",
@@ -1051,10 +1041,6 @@ const extra: Record<string, string> = {
   Untitled: "無題",
   "Untitled filter": "無題のフィルター",
   Up: "上",
-  "Upconverts SDR video to HDR on an Nvidia RTX GPU (turn on RTX Video HDR in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Nvidia RTX GPUでSDR動画をHDRに変換します（NvidiaアプリでRTX Video HDRをオンにしてください。GPUデコードが必要です）。試験的な機能です。現在の動画でSVPが有効な間は利用できません。",
-  "Upscales SDR video with AI on an Nvidia RTX GPU (turn on RTX Video Super Resolution in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Nvidia RTX GPUのAIでSDR動画を高解像度化します（NvidiaアプリでRTX Video Super Resolutionをオンにしてください。GPUデコードが必要です）。試験的な機能です。現在の動画でSVPが有効な間は利用できません。",
   "Upgrade subtitles when better ones load": "より適した字幕が読み込まれたら切り替える",
   "Use a custom meta addon you installed (e.g. a localized Cinemeta) for titles and descriptions instead of the built-in Cinemeta. Falls back to Cinemeta if yours has no data.":
     "タイトルと説明に、内蔵のCinemetaではなく、インストール済みのカスタムメタアドオン（ローカライズ版Cinemetaなど）を使用します。データがない場合はCinemetaを使用します。",

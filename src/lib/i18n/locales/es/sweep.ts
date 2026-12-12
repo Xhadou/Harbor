@@ -686,7 +686,6 @@ const sweep: Record<string, string> = {
   "Found peers, no data yet": "Se encontraron pares, pero aún no hay datos",
   "Four things worth checking once.": "Cuatro cosas que conviene revisar una vez.",
   "Fraunces + Inter": "Fraunces + Inter",
-  "Free tier, no usage cap. Windows only.": "Plan gratis, sin límite de uso. Solo para Windows.",
   "Free, about two minutes. It unlocks Trending, In Theaters, Top Rated and every streaming service row.":
     "Gratis, toma unos dos minutos. Desbloquea Tendencias, En cines, Mejor valorados y las filas de todos los servicios de streaming.",
   "Free, two minutes. Unlocks Trending, In Theaters, Top Rated and every service rail.":
@@ -1416,8 +1415,6 @@ const sweep: Record<string, string> = {
   "Rows on Home": "Filas en Inicio",
   Royal: "Real",
   RPDB: "RPDB",
-  "RTX Super Resolution toggle": "Selector de RTX Super Resolution",
-  "RTX Video HDR toggle": "Selector de RTX Video HDR",
   Rules: "Reglas",
   Ruleset: "Conjunto de reglas",
   Run: "Ejecutar",
@@ -1829,12 +1826,6 @@ const sweep: Record<string, string> = {
   today: "hoy",
   Together: "Juntos",
   "Toggle Anime4K": "Activar o desactivar Anime4K",
-  "Toggle RTX Super Resolution": "Activar o desactivar la superresolución RTX",
-  "Toggle RTX Video HDR": "Activar o desactivar RTX Video HDR",
-  "Toggle RTX Video HDR during mpv playback. Unavailable while HDR-to-SDR tonemapping or SVP is active.":
-    "Activa o desactiva RTX Video HDR durante la reproducción con mpv. No está disponible mientras la conversión de tonos de HDR a SDR o SVP esté activa.",
-  "Toggle RTX Video Super Resolution during mpv playback. Unavailable while SVP is active.":
-    "Activa o desactiva la superresolución de video RTX durante la reproducción con mpv. No está disponible mientras SVP esté activo.",
   "Tokyo Anime Award Festival": "Tokyo Anime Award Festival",
   Tomorrow: "Mañana",
   "Too many tries. Try again in {seconds}s.":

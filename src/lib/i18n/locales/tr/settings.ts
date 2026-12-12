@@ -1085,8 +1085,6 @@ const settings: Record<string, string> = {
     "Bir yardım kuruluşuna $100 üzerinde bağış yapanlar için.",
   "For laptop speakers and headphones. Movies mixed for 5.1 or 7.1 surround can sound hollow or have quiet dialogue on two speakers. This folds them down properly.":
     "Dizüstü bilgisayar hoparlörleri ve kulaklıklar içindir. 5.1 veya 7.1 çevresel ses için mikslenmiş filmler iki hoparlörde boş tınlayabilir veya diyaloglar kısık kalabilir. Bu ayar sesi doğru şekilde stereoya indirger.",
-  "For reliable HDR on this display, switch to True HDR, separate window in Settings.":
-    "Bu ekranda güvenilir HDR için Ayarlar'dan Gerçek HDR, ayrı pencere seçeneğine geçin.",
   "For the hardest files and the Try again button, Harbor transcribes a little speech on your device and lines the subtitle up to the actual words. Needs a build with the asr-whisper feature and downloads a small model the first time you use it.":
     "Harbor, en zorlu dosyalarda ve Yeniden dene düğmesi kullanıldığında cihazınızda kısa bir konuşma bölümünü yazıya dökerek altyazıyı söylenen gerçek kelimelerle hizalar. asr-whisper özelliğini içeren bir derleme gerektirir ve ilk kullanımda küçük bir model indirir.",
   "For the manual path:": "Manuel yöntem için:",
@@ -1100,8 +1098,6 @@ const settings: Record<string, string> = {
     "Yazı tipinizi, boyutunuzu ve renginizi biçimlendirilmiş altyazılara zorla uygular. Arapça için veya kutu olarak görünen altyazılarda kullanın. Karaoke ve tabelaları etkileyebilir.",
   "Force your size, font, and color onto styled subs so every file looks consistent. Best fix if embedded sizes keep changing, or for Arabic and subs showing boxes. Can affect karaoke and signs.":
     "Her dosyanın tutarlı görünmesi için biçimlendirilmiş altyazılara kendi boyutunuzu, yazı tipinizi ve renginizi uygulayın. Gömülü boyutlar sürekli değişiyorsa, Arapça altyazılar ya da kutu olarak görünen altyazılar için en iyi çözümdür. Karaoke ve tabela yazılarını etkileyebilir.",
-  "Forces a compatibility present mode that removes a thin bright line some monitors show at the screen edge. Side effects: 4K playback can drop to a slideshow and HDR content looks dimmer (this mode bypasses the HDR display path). Leave OFF unless you see that line. Restart playback to apply.":
-    "Bazı monitörlerde ekran kenarında görülen ince parlak çizgiyi kaldıran bir uyumluluk görüntüleme modunu zorlar. Yan etkiler: 4K oynatma slayt gösterisine dönüşebilir ve HDR içerik daha karanlık görünür (bu mod HDR görüntü yolunu atlar). Bu çizgiyi görmüyorsanız KAPALI bırakın. Uygulamak için oynatmayı yeniden başlatın.",
   "Forces the graphics card on. Smoothest and coolest, but a few old or unusual files may refuse to play. Switch back to Auto if something won't start.":
     "Ekran kartını zorla kullanır. En akıcı ve serin seçenektir ancak bazı eski veya sıra dışı dosyalar oynatılamayabilir. Bir içerik başlamazsa yeniden Otomatik'e geçin.",
   "Forest sidebar": "Orman kenar çubuğu",
@@ -1184,8 +1180,6 @@ const settings: Record<string, string> = {
     "Elinizin altında tutmak istediğiniz film ve dizileri gruplandırın.",
   "Groups are where people watch and read together. Start one and invite your friends.":
     "Gruplar, birlikte izleyip okumak içindir. Bir grup oluşturup arkadaşlarınızı davet edin.",
-  "HDR display mode": "HDR ekran modu",
-  "HDR in a separate window": "HDR'yi ayrı pencerede oynat",
   "HDR only": "Yalnızca HDR",
   "HDR-to-SDR tonemapping": "HDR'den SDR'ye ton eşleme",
   HTML5: "HTML5",
@@ -1601,8 +1595,6 @@ const settings: Record<string, string> = {
     "Tam ekran oynatma sırasında yerel saatinizi görünür tutun ve nasıl görüneceğini seçin.",
   "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":
     "Harbor'ın arka uç sistemini çevrimiçi tutmanın gerçek bir maliyeti var ve topluluğun ödemek zorunda kalmaması için bunu ElfHosted karşılıyor. Abone olmak, bunun devam etmesini sağlamanın en iyi yoludur ve bağış değildir. Kendi kurulumunuz için sağlam bir altyapı edinirken Harbor'ın finansmanı da sürer.",
-  "Keeps Harbor embedded but lifts the HDR video onto its own opaque plane with the controls floating above, so Windows shows true HDR without the brightness slider dimming it. Needs HDR-to-SDR tonemapping off.":
-    "Harbor'ı gömülü tutar, ancak HDR videoyu ayrı bir opak katmana, denetimleri de bunun üzerine taşır. Böylece Windows gerçek HDR gösterir ve parlaklık kaydırıcısı görüntüyü karartmaz. HDR'den SDR'ye ton eşleme kapalı olmalıdır.",
   "Keeps the malware/year/episode-mismatch checks but allows season packs and oversized files. Same as hitting Search wider in the picker.":
     "Kötü amaçlı yazılım ile yıl/bölüm uyuşmazlığı kontrollerini korur ancak sezon paketlerine ve aşırı büyük dosyalara izin verir. Seçicide Daha geniş ara seçeneğine basmakla aynıdır.",
   "Keeps the web's memory alive. Harbor would be poorer without it.":

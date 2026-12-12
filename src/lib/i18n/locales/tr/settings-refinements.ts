@@ -722,8 +722,6 @@ const settingsRefinements: Record<string, string> = {
     "Modern işleyiciyle sorun yaşayan ekran kartları için eski GPU işleyicisini kullanır.",
   "Uses the processor to decode video. Try this if hardware decoding causes picture problems.":
     "Videoyu çözmek için işlemciyi kullanır. Donanım çözme görüntü sorunlarına yol açıyorsa bunu deneyin.",
-  "Uses your Linux SVP and VapourSynth installation to smooth motion inside Harbor's player.":
-    "Harbor oynatıcısında hareketleri yumuşatmak için Linux'taki SVP ve VapourSynth kurulumunuzu kullanır.",
   "Video quality": "Video kalitesi",
   "View generated mpv options": "Oluşturulan mpv seçeneklerini görüntüle",
   "Volume pop-up": "Ses düzeyi açılır göstergesi",
