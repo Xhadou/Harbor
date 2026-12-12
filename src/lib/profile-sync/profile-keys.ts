@@ -29,8 +29,6 @@ export const KEY_FIELDS = [
   "mdblistKey",
   "fanartKey",
   "rpdbKey",
-  "songIdAiKey",
-  "auddKey",
   "rdKey",
   "tbKey",
   "adKey",

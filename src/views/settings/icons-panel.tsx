@@ -61,7 +61,6 @@ const PLAYER_URL: Glob = {
   "/player-icons/seek-back.svg": "/player-icons/seek-back.svg",
   "/player-icons/seek-forward.svg": "/player-icons/seek-forward.svg",
   "/player-icons/shader.svg": "/player-icons/shader.svg",
-  "/player-icons/song-id.svg": "/player-icons/song-id.svg",
   "/player-icons/speed.svg": "/player-icons/speed.svg",
   "/player-icons/subtitle.svg": "/player-icons/subtitle.svg",
   "/player-icons/subtitle-fps.svg": "/player-icons/subtitle-fps.svg",

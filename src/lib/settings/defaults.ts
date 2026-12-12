@@ -386,10 +386,6 @@ export const DEFAULT: Settings = {
   cardHoverShine: false,
   customHoverId: "",
   mdblistKey: "",
-  auddKey: "",
-  songIdProvider: "audd",
-  songIdAiKey: "",
-  songIdAiModel: "gemini-3.6-flash",
   aiSearchKey: "",
   aiSearchModel: "",
   aiSearchProvider: "openrouter",
@@ -471,9 +467,6 @@ export const DEFAULT: Settings = {
   spoilerHideDescriptions: true,
   spoilerSkipNext: true,
   streamBackdropBlur: true,
-  songIdEnabled: false,
-  songCardStyle: "cinematic",
-  songCardDetails: true,
   hideContent: {
     anime: false,
     sports: false,
@@ -659,7 +652,6 @@ export const DEFAULT: Settings = {
   adReportFirstSeen: false,
   xrayEnabled: false,
   xrayLiveScan: true,
-  auddApiKey: "",
   secondaryPrivileges: { ...DEFAULT_SECONDARY_PRIVILEGES },
   nuvioSecondaryPrivileges: { ...DEFAULT_SECONDARY_PRIVILEGES },
 };

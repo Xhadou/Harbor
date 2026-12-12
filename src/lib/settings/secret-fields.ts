@@ -22,8 +22,6 @@ export const SECRET_SETTING_FIELDS = [
   "togetherCfToken",
   "seekrApiKey",
   "mdblistKey",
-  "auddKey",
-  "songIdAiKey",
   "aiSearchKey",
   "aiGroqKey",
   "jinaKey",
@@ -34,7 +32,6 @@ export const SECRET_SETTING_FIELDS = [
   "subdlApiKey",
   "subsourceApiKey",
   "sportsApiKey",
-  "auddApiKey",
 ] as const;
 
 type Blob = Record<string, unknown>;

@@ -463,10 +463,6 @@ export type Settings = {
   cardHoverShine: boolean;
   customHoverId: string;
   mdblistKey: string;
-  auddKey: string;
-  songIdProvider: "audd" | "ai";
-  songIdAiKey: string;
-  songIdAiModel: string;
   aiSearchKey: string;
   aiSearchModel: string;
   aiSearchProvider: "openrouter" | "groq";
@@ -575,9 +571,6 @@ export type Settings = {
   spoilerHideDescriptions: boolean;
   spoilerSkipNext: boolean;
   streamBackdropBlur: boolean;
-  songIdEnabled: boolean;
-  songCardStyle: "compact" | "cinematic";
-  songCardDetails: boolean;
   hideContent: ContentFilters;
   customLogoMark: string;
   customLogoWordmark: string;
@@ -810,7 +803,6 @@ export type Settings = {
   adReportFirstSeen: boolean;
   xrayEnabled: boolean;
   xrayLiveScan: boolean;
-  auddApiKey: string;
   secondaryPrivileges: SecondaryProfilePrivileges;
   nuvioSecondaryPrivileges: SecondaryProfilePrivileges;
 };

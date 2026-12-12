@@ -57,7 +57,6 @@ test("every extra the Mac bar drops is still reachable from More", () => {
     "shader-menu",
     "screenshot",
     "download",
-    "song-id",
     "draw-toggle",
   ]);
 });
@@ -68,7 +67,6 @@ test("More lists only the extras that are not already on the bar", () => {
     "chapter-menu",
     "aspect-menu",
     "shader-menu",
-    "song-id",
     "draw-toggle",
   ]);
 });
@@ -100,7 +98,6 @@ test("other platforms ship More switched off, so their bar is unchanged", () => 
     "anime4k-menu",
     "speed-menu",
     "draw-toggle",
-    "song-id",
     "pip",
     "cast",
     "fullscreen",
@@ -125,7 +122,7 @@ test("a layout saved since More existed is the user's, even when it matches the 
 test("a layout that differs from the stock bar in any control is the user's own", () => {
   const change = (id: PlayerControlId, patch: object) =>
     stockBeforeMore.map((c) => (c.id === id ? { ...c, ...patch } : c));
-  assert.equal(isStockLayoutBeforeMore(change("song-id", { hidden: true })), false);
+  assert.equal(isStockLayoutBeforeMore(change("draw-toggle", { hidden: true })), false);
   assert.equal(isStockLayoutBeforeMore(change("screenshot", { hidden: false })), false);
   assert.equal(isStockLayoutBeforeMore(change("cast", { order: 5 })), false);
   assert.equal(isStockLayoutBeforeMore(change("volume", { slot: "bottom-right" })), false);

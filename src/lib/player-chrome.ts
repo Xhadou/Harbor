@@ -42,7 +42,6 @@ export type PlayerControlId =
   | "draw-toggle"
   | "picture"
   | "screenshot"
-  | "song-id"
   | "pip"
   | "cast"
   | "more-menu"
@@ -203,7 +202,6 @@ export const DEFAULT_DEFAULT_CONFIG: PlayerChromeConfig = {
     { id: "speed-menu", slot: "bottom-right", order: 30 },
     { id: "draw-toggle", slot: "bottom-right", order: 40 },
     { id: "screenshot", slot: "bottom-right", order: 45, hidden: true },
-    { id: "song-id", slot: "bottom-right", order: 46 },
     { id: "pip", slot: "bottom-right", order: 50 },
     { id: "cast", slot: "bottom-right", order: 60 },
     { id: "more-menu", slot: "bottom-right", order: 65, hidden: true },
@@ -227,7 +225,6 @@ export const MORE_MENU_CONTROLS: readonly PlayerControlId[] = [
   "shader-menu",
   "screenshot",
   "download",
-  "song-id",
   "draw-toggle",
 ];
 
@@ -296,7 +293,6 @@ export const DEFAULT_STREMIO_CONFIG: PlayerChromeConfig = {
     { id: "shader-menu", slot: "bottom-right", order: 30, hidden: true },
     { id: "draw-toggle", slot: "bottom-right", order: 30 },
     { id: "screenshot", slot: "bottom-right", order: 35, hidden: true },
-    { id: "song-id", slot: "bottom-right", order: 36 },
     { id: "cast", slot: "bottom-right", order: 40 },
     { id: "pick-another", slot: "bottom-right", order: 50 },
     { id: "pip", slot: "bottom-right", order: 60 },
@@ -353,7 +349,6 @@ export const CONTROL_META: Record<
   "draw-toggle": { label: "Draw on video", group: "actions", defaultSlot: "bottom-right" },
   picture: { label: "Picture adjustments", group: "actions", defaultSlot: "bottom-right" },
   screenshot: { label: "Screenshot", group: "actions", defaultSlot: "bottom-right" },
-  "song-id": { label: "Identify song", group: "actions", defaultSlot: "bottom-right" },
   pip: { label: "Picture-in-picture", group: "actions", defaultSlot: "bottom-right" },
   cast: { label: "Cast", group: "actions", defaultSlot: "bottom-right" },
   "more-menu": { label: "More", group: "menus", defaultSlot: "bottom-right" },

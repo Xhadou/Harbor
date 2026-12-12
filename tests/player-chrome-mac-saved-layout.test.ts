@@ -66,7 +66,6 @@ test("on macOS a layout the user arranged keeps its bar and gains only More", ()
     "speed-menu",
     "draw-toggle",
     "screenshot",
-    "song-id",
     "pip",
     "cast",
     "more-menu",
@@ -77,4 +76,19 @@ test("on macOS a layout the user arranged keeps its bar and gains only More", ()
 test("on macOS an install with nothing saved gets the Mac bar", () => {
   store.delete(profiles.PROFILE_DB_KEY);
   assert.equal(chrome.readPlayerChromeConfig("default"), chrome.DEFAULT_MAC_CONFIG);
+});
+
+test("a bar saved while the removed Identify song control existed loses only that control", () => {
+  save([...stockBeforeMore, { id: "song-id", slot: "bottom-right", order: 46 }]);
+  assert.deepEqual(
+    bar(),
+    chrome.controlsInSlot(chrome.DEFAULT_MAC_CONFIG, "bottom-right").map((c) => c.id),
+  );
+  save(
+    stockBeforeMore
+      .map((c) => (c.id === "screenshot" ? { ...c, hidden: false } : c))
+      .concat([{ id: "song-id", slot: "bottom-right", order: 46 }] as never),
+  );
+  assert.equal(bar().includes("song-id" as never), false);
+  assert.equal(bar().includes("screenshot"), true);
 });

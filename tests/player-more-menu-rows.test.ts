@@ -10,7 +10,6 @@ const ALL: PlayerControlId[] = [
   "shader-menu",
   "screenshot",
   "download",
-  "song-id",
   "draw-toggle",
 ];
 
@@ -29,8 +28,6 @@ const film: MoreMenuState = {
   showDraw: false,
   drawMode: false,
   hideOthersDrawings: false,
-  songIdEnabled: false,
-  songIdPending: false,
 };
 
 const rows = (controls: PlayerControlId[], state: Partial<MoreMenuState> = {}) =>
@@ -133,11 +130,4 @@ test("drawing is offered only where it is shared, and grows its tools while on",
     row("draw-hide-others", { ...drawing, hideOthersDrawings: true }).label,
     "Show others' drawings",
   );
-});
-
-test("song identification is listed when switched on, and waits while it listens", () => {
-  assert.ok(!keys(ALL).includes("song-id"));
-  assert.equal(row("song-id", { songIdEnabled: true }).label, "Identify song");
-  assert.equal(row("song-id", { songIdEnabled: true }).disabled, undefined);
-  assert.equal(row("song-id", { songIdEnabled: true, songIdPending: true }).disabled, true);
 });

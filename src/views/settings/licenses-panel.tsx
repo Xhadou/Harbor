@@ -56,9 +56,7 @@ import aiostatusLogo from "@/assets/service-logos/aiostatus.png";
 import localFilesLogo from "@/assets/addon-logos/local-files.png";
 import openrouterLogo from "@/assets/ai-logos/openrouter.png";
 import groqLogo from "@/assets/ai-logos/groq.png";
-import geminiLogo from "@/assets/ai-logos/gemini.png";
 import jinaLogo from "@/assets/ai-logos/jina.png";
-import auddLogo from "@/assets/addon-logos/auddio.webp";
 import discordLogo from "@/assets/service-logos/discord.png";
 import telegramLogo from "@/assets/service-logos/telegram.png";
 import espnLogo from "@/assets/service-logos/espn.png";
@@ -577,18 +575,6 @@ const AI: Credit[] = [
     blurb: "Low-latency inference for natural-language search.",
     url: "https://groq.com",
     logo: groqLogo,
-  },
-  {
-    name: "Google Gemini",
-    blurb: "Track identification during playback.",
-    url: "https://ai.google.dev",
-    logo: geminiLogo,
-  },
-  {
-    name: "AudD",
-    blurb: "Track identification during playback.",
-    url: "https://audd.io",
-    logo: auddLogo,
   },
   {
     name: "Jina",

@@ -50,7 +50,6 @@ export const DEFAULT_PLAYER_ICONS: CustomIconMap = {
   "anime4k-menu": B + "anime4k.svg",
   "shader-menu": B + "shader.svg",
   screenshot: B + "screenshot.svg",
-  "song-id": B + "song-id.svg",
   volume: B + "volume.svg",
   "volume:muted": B + "volume--mute.svg",
 };

@@ -78,7 +78,6 @@ import { SeekStepBtn } from "./seek-step-btn";
 import { EpisodeNavBtn } from "./episode-nav-btn";
 import { TimeStart, TimeEnd } from "./time-display";
 import { WindowControlButtons } from "./window-control-buttons";
-import { IdentifySongButton } from "@/components/identify-song-button";
 import { TitleWordmark } from "./title-wordmark";
 
 export type ControlContext = {
@@ -648,10 +647,6 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
           <Camera size={24} strokeWidth={1.9} />
         </BigButton>
       );
-    }
-    case "song-id": {
-      if (ctx.tight) return null;
-      return <IdentifySongButton editing={ctx.editing} iconUrl={iconUrl} />;
     }
     case "pip": {
       if (!ctx.capabilities.pictureInPicture) return null;

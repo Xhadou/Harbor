@@ -25,3 +25,22 @@ test("settings saved with the removed hybrid title bar drop it and keep everythi
   assert.equal("hybridTitleBar" in settings, false);
   assert.deepEqual(settings, before);
 });
+
+test("settings saved with the removed Identify song feature drop its keys and keep the rest", () => {
+  const before = parseStoredSettings(JSON.stringify({ volume: 73 })).settings;
+  const { settings } = parseStoredSettings(
+    JSON.stringify({
+      volume: 73,
+      songIdEnabled: true,
+      songIdProvider: "ai",
+      songIdAiKey: "k",
+      songIdAiModel: "gemini-3.6-flash",
+      songCardStyle: "compact",
+      songCardDetails: false,
+      auddKey: "k",
+      auddApiKey: "k",
+    }),
+  );
+  for (const key of Object.keys(settings)) assert.equal(/^(song|audd)/.test(key), false, key);
+  assert.deepEqual(settings, before);
+});
