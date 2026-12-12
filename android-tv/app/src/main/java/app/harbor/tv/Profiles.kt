@@ -66,10 +66,14 @@ class HarborAccount(private val prefs: SharedPreferences) {
             val req = Request.Builder().url("$api/identity/api/login")
                 .header("User-Agent", "Mozilla/5.0 (Linux; Android 9) Harbor")
                 .post(body.toRequestBody("application/json".toMediaType())).build()
-            Net.client.newCall(req).execute().use { it.code to it.body!!.string() }
+            try {
+                Net.client.newCall(req).execute().use { it.code to it.body!!.string() }
+            } catch (e: java.io.IOException) {
+                throw networkFailure()
+            }
         }
-        val d = runCatching { Parser.parseToJsonElement(text).jsonObject }.getOrNull() ?: error("Harbor answered $code")
-        val t = d["token"]?.jsonPrimitive?.contentOrNull ?: error("${d["error"]?.jsonPrimitive?.contentOrNull ?: "Could not sign in to Harbor"} (HTTP $code)")
+        val d = runCatching { Parser.parseToJsonElement(text).jsonObject }.getOrNull()
+        val t = d?.get("token")?.jsonPrimitive?.contentOrNull ?: throw apiFailure(code, text)
         token = t
         refresh = d["refresh"]?.jsonPrimitive?.contentOrNull
         prefs.edit().putString("harborToken", t).putString("harborRefresh", refresh)
@@ -94,27 +98,35 @@ class HarborAccount(private val prefs: SharedPreferences) {
         return true
     }
 
+    private val renewals = Renewals { renew() }
+
     private suspend fun authed(url: String, json: String? = null): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         suspend fun once(): okhttp3.Response {
             val b = Request.Builder().url(url).header("Authorization", "Bearer $token")
             if (json != null) b.post(json.toRequestBody("application/json".toMediaType()))
             return Net.client.newCall(b.build()).execute()
         }
-        var r = once()
-        if (r.code == 401 && renew()) { r.close(); r = once() }
-        r.use { check(it.isSuccessful) { "Harbor answered ${it.code}" }; it.body!!.string() }
+        try {
+            val began = renewals.generation
+            var r = once()
+            if (r.code == 401 && renewals.after401(began)) { r.close(); r = once() }
+            r.use {
+                val text = it.body?.string().orEmpty()
+                if (!it.isSuccessful) throw apiFailure(it.code, text)
+                text
+            }
+        } catch (e: java.io.IOException) {
+            throw networkFailure()
+        }
     }
 
     /**
      * Every document on the account: the roster from Harbor, the vault's from the own service.
      * Both or neither: half a state would read as "the account has no vault".
      */
-    suspend fun state(): JsonArray = kotlinx.coroutines.coroutineScope {
-        suspend fun docs(base: String) =
-            Parser.parseToJsonElement(authed("$base/sync/v1/state")).jsonObject["docs"]?.jsonArray ?: error("Harbor sent an unexpected answer")
-        val harbor = async { docs(api) }
-        val own = async { docs(ownSync) }
-        JsonArray(harbor.await().filter { !isOwn(keyOf(it)) } + own.await().filter { isOwn(keyOf(it)) })
+    suspend fun state(): JsonArray = fetchState(api, ownSync, ::isOwn) { base ->
+        val text = authed("$base/sync/v1/state")
+        runCatching { Parser.parseToJsonElement(text).jsonObject["docs"]?.jsonArray }.getOrNull() ?: throw unexpectedAnswer()
     }
 
     /**
@@ -127,9 +139,9 @@ class HarborAccount(private val prefs: SharedPreferences) {
             if (value == null) put("clear", true) else put("value", value)
         }
         val body = Parser.parseToJsonElement(authed("${if (isOwn(key)) ownSync else api}/sync/v1/push", buildJsonObject { put("writes", buildJsonArray { add(write) }) }.toString())).jsonObject
-        val result = body["results"]?.jsonArray?.firstOrNull()?.jsonObject ?: error("Harbor sent an unexpected answer")
+        val result = body["results"]?.jsonArray?.firstOrNull()?.jsonObject ?: throw unexpectedAnswer()
         if (result["ok"]?.jsonPrimitive?.contentOrNull == "true") return null
-        return result["current"]?.jsonObject ?: error("Harbor refused the change")
+        return result["current"]?.jsonObject ?: throw unexpectedAnswer()
     }
 
     /** The household's profiles from a fresh [state]; the last good copy is kept for offline launches. */
@@ -149,7 +161,7 @@ class HarborAccount(private val prefs: SharedPreferences) {
         var current: JsonObject = state().firstOrNull { keyOf(it) == ROSTER }?.jsonObject ?: error("The account has no profiles yet")
         repeat(4) {
             val rev = current["rev"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: 0L
-            val value = current["value"] as? JsonObject ?: error("Harbor sent an unexpected answer")
+            val value = current["value"] as? JsonObject ?: throw unexpectedAnswer()
             val doc = withShare(value, syncId, shareWith, System.currentTimeMillis()) ?: error("This profile is no longer on the account")
             current = push(ROSTER, rev, doc) ?: run {
                 val roster = parseRoster(doc)
@@ -157,10 +169,24 @@ class HarborAccount(private val prefs: SharedPreferences) {
                 return roster
             }
         }
-        error("Harbor kept refusing the change")
+        throw keptRefusing()
     }
 
     fun cachedRoster(): List<TvProfile> = runCatching { parseRoster(Parser.parseToJsonElement(prefs.getString("roster", "")!!)) }.getOrDefault(emptyList())
+}
+
+/**
+ * Every document on the account from `fetch` (a base URL's `/sync/v1/state` docs): the roster
+ * from `api`, the sections `isOwn` names from `ownSync`. One request when both are one server.
+ */
+internal suspend fun fetchState(api: String, ownSync: String, isOwn: (String) -> Boolean, fetch: suspend (String) -> JsonArray): JsonArray {
+    fun keyName(d: kotlinx.serialization.json.JsonElement) = d.jsonObject["key"]?.jsonPrimitive?.contentOrNull.orEmpty()
+    if (api.trimEnd('/') == ownSync.trimEnd('/')) return fetch(api)
+    return kotlinx.coroutines.coroutineScope {
+        val harbor = async { fetch(api) }
+        val own = async { fetch(ownSync) }
+        JsonArray(harbor.await().filter { !isOwn(keyName(it)) } + own.await().filter { isOwn(keyName(it)) })
+    }
 }
 
 /** The household's profiles from a `profiles` document (or the copy kept of one). */
