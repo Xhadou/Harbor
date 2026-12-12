@@ -1,6 +1,7 @@
 import { currentAuthor } from "@/lib/theme-auth";
 import {
   fetchSyncState,
+  httpStatusOf,
   isAuthFailure,
   isRateLimited,
   isRejection,
@@ -47,7 +48,7 @@ import {
   registeredProfileSections,
   sectionAdapter,
 } from "./sections";
-import { patchSyncStatus } from "./status";
+import { clearNotSyncing, patchSyncStatus, setNotSyncing } from "./status";
 import {
   ACCOUNT_SCOPE,
   type PushWrite,
@@ -80,6 +81,7 @@ export function resetSyncState(): void {
   clearAllParked();
   clearRosterSectionState();
   removeKey(ACCOUNT_KEY);
+  clearNotSyncing();
   patchSyncStatus({
     everPulled: false,
     queued: 0,
@@ -417,6 +419,7 @@ function prepareWrites(): Prepared[] {
     if (bytes > sectionLimit(parsed.section)) {
       park(key, value, revOf(key));
       dropFromQueue(key);
+      setNotSyncing(key, true);
       continue;
     }
     out.push({
@@ -518,6 +521,8 @@ export async function runPush(): Promise<PushOutcome> {
         const mine = "value" in victim.write ? victim.write.value : undefined;
         if (mine !== undefined) park(victim.write.key, mine, revOf(victim.write.key));
         dropFromQueue(victim.write.key);
+        // 413 is the size refusal; a 422 is a malformed write, not one too large.
+        if (httpStatusOf(e) === 413) setNotSyncing(victim.write.key, true);
         refreshQueueStatus();
       }
       rateLimitedUntil = Date.now() + REJECT_BACKOFF_MS;
@@ -540,6 +545,7 @@ export async function runPush(): Promise<PushOutcome> {
       if (entry.serialized) markSent(key, entry.serialized);
       clearParked(key);
       dropFromQueue(key);
+      setNotSyncing(key, false);
       accepted += 1;
       continue;
     }

@@ -12,6 +12,11 @@ type Spec = {
   section: string;
   readPlain: (profileId: string) => unknown;
   applyPlain: (profileId: string, payload: unknown) => void;
+  fit?: (
+    plain: unknown,
+    budget: number,
+    sizeOf: (plain: unknown) => Promise<number>,
+  ) => Promise<{ payload: unknown; dropped: number } | null>;
 };
 
 /**
@@ -112,6 +117,9 @@ function device(roster: Array<{ id: string; isPrimary?: boolean }>, idMap: Recor
       JSON.parse(JSON.stringify(specs.get(section)!.readPlain(id) ?? null)),
     receive: (section: string, id: string, payload: unknown) =>
       specs.get(section)!.applyPlain(id, payload),
+    /** The section's trimming, with the plain JSON length standing in for the sealed size. */
+    fit: (section: string, plain: unknown, budget: number) =>
+      specs.get(section)!.fit?.(plain, budget, async (p) => JSON.stringify(p).length) ?? null,
   };
 }
 
@@ -258,4 +266,38 @@ test("tags an older build left unsealed are taken in once, never sent, and clear
   b.sections.library.write("t-kid", null);
   await new Promise((r) => setTimeout(r, 0));
   assert.equal(b.cleared.length, 1);
+});
+
+test("every sealed section trims its oldest history to fit, rather than going whole or not at all", async () => {
+  const a = mac();
+  const cw: Record<string, unknown> = {};
+  for (let i = 0; i < 80; i += 1) {
+    cw[`tt${i}`] = {
+      id: `tt${i}`,
+      type: "movie",
+      name: `Film ${i}`,
+      positionMs: 1,
+      durationMs: 9,
+      t: 1000 + i,
+    };
+  }
+  a.storage.setItem("harbor.localcw.private.v1.m-kid", JSON.stringify(cw));
+  const plain = a.send("sealed.watching", "m-kid");
+  assert.equal(Object.keys(plain.cw.items).length, 80, "no count cap: everything that fits goes");
+  const budget = Math.floor(JSON.stringify(plain).length / 2);
+  const fit = await a.fit("sealed.watching", plain, budget);
+  assert.ok(fit && fit.dropped > 0 && JSON.stringify(fit.payload).length <= budget);
+  const kept = Object.keys((fit.payload as typeof plain).cw.items);
+  assert.ok(kept.includes("tt79") && !kept.includes("tt0"), "the newest stay");
+
+  for (const section of ["sealed.library", "sealed.watched"]) {
+    assert.ok(await a.fit(section, { s: { items: { x: { t: 1 } }, gone: {} } }, 1000));
+  }
+
+  const who: Record<string, { p: string; t: number }> = {};
+  for (let i = 0; i < 50; i += 1) who[`tt${i}`] = { p: "s-kid", t: i };
+  const whoFit = await a.fit("sealed.watchedby", who, Math.floor(JSON.stringify(who).length / 2));
+  const whoKept = whoFit?.payload as typeof who;
+  assert.ok(whoKept && "tt49" in whoKept && !("tt0" in whoKept));
+  assert.deepEqual(whoKept.tt49, { p: "s-kid", t: 49 });
 });

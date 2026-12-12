@@ -2431,6 +2431,8 @@ const uiFallback: Record<string, string> = {
     "That passphrase does not open this backup's sign-ins.",
   "Restore without sign-ins": "Restore without sign-ins",
   "Restore with sign-ins": "Restore with sign-ins",
+  "Some history or settings are too large to sync. What fits still syncs; the rest stays saved on this computer.":
+    "Some history or settings are too large to sync. What fits still syncs; the rest stays saved on this computer.",
 };
 
 export default uiFallback;

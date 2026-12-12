@@ -100,17 +100,22 @@ export function TvStatusHeader() {
                   tone: "warn",
                   line: "Cloud sync couldn't finish. Your changes are saved here; try syncing again.",
                 }
-              : status.queued > 0
+              : status.notSyncing > 0
                 ? {
-                    tone: "on",
-                    line: `${status.queued} change${status.queued === 1 ? "" : "s"} waiting to sync.`,
+                    tone: "warn",
+                    line: "Some history or settings are too large to sync. What fits still syncs; the rest stays saved on this computer.",
                   }
-                : status.lastPushAt > 0
-                  ? { tone: "on", line: `Sent to your account ${ago(status.lastPushAt, now)}.` }
-                  : {
-                      tone: "off",
-                      line: "Changes sync automatically through your Harbor account.",
-                    };
+                : status.queued > 0
+                  ? {
+                      tone: "on",
+                      line: `${status.queued} change${status.queued === 1 ? "" : "s"} waiting to sync.`,
+                    }
+                  : status.lastPushAt > 0
+                    ? { tone: "on", line: `Sent to your account ${ago(status.lastPushAt, now)}.` }
+                    : {
+                        tone: "off",
+                        line: "Changes sync automatically through your Harbor account.",
+                      };
 
   return (
     <div
