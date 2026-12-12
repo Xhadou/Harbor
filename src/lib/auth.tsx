@@ -108,60 +108,71 @@ export function resolveEffectiveStremioAuthKey(authKey?: string | null): string 
   return readPrimaryStremioSession()?.authKey ?? null;
 }
 
-export function purgeStremioAccountData(profileId?: string): void {
+/**
+ * Clears the stores of one profile's Stremio account. `global` also clears what belongs to
+ * whichever profile is on screen (the unscoped stores and the in-memory caches): leave it
+ * off when the profile being purged is not the one on screen.
+ */
+export function purgeStremioAccountData(profileId?: string, global = true): void {
   const pid = profileId || "default";
   clearWatchedFlags(pid);
-  clearWatchedFlags();
   clearMovieWatched(pid);
-  clearMovieWatched();
   clearManualWatched(pid);
-  clearManualWatched();
   clearStremioFreshWatched(pid);
-  resetReconciledStremioWatched();
   clearAllLocalCw(pid);
-  clearAllLocalCw();
   clearAllResumeForProfile(pid);
-  clearCwCache();
-  invalidateLibraryCache();
   clearWatchlistCache(pid);
+  if (global) {
+    clearWatchedFlags();
+    clearMovieWatched();
+    clearManualWatched();
+    resetReconciledStremioWatched();
+    clearAllLocalCw();
+    clearCwCache();
+    invalidateLibraryCache();
+  }
 
   try {
     const keys = [
       `harbor.watchedFlag.v1.${pid}`,
-      "harbor.watchedFlag.v1",
       `harbor.moviewatched.v1.${pid}`,
-      "harbor.moviewatched.v1",
       `harbor.moviewatched.at.v1.${pid}`,
-      "harbor.moviewatched.at.v1",
       `harbor.manualwatched.v1.${pid}`,
-      "harbor.manualwatched.v1",
       `harbor.manualunwatched.v1.${pid}`,
-      "harbor.manualunwatched.v1",
       `harbor.manualwatched.meta.v1.${pid}`,
-      "harbor.manualwatched.meta.v1",
       `harbor.manualwatched.dismissed.v1.${pid}`,
-      "harbor.manualwatched.dismissed.v1",
       `harbor.manualunwatched.at.v1.${pid}`,
-      "harbor.manualunwatched.at.v1",
       `harbor.manualwatched.fromremote.v1.${pid}`,
-      "harbor.manualwatched.fromremote.v1",
       `harbor.stremio.freshwatched.v1.${pid}`,
-      "harbor.stremio.freshwatched.v1",
       `harbor.localcw.v1.${pid}`,
-      "harbor.localcw.v1",
       `harbor.localcw.private.v1.${pid}`,
       `harbor.resume.private.v1.${pid}`,
-      "harbor.resume",
       `harbor.cw.dismissed.${pid}`,
       `harbor.cw.dismissed.private.v1.${pid}`,
       `harbor.watchevents.v1.${pid}`,
       `harbor.playback-history.v1.${pid}`,
       `harbor.watchlist.v1.${pid}`,
-      "harbor.watchlist.v1",
       `harbor.watchlist.aggregate.v1.${pid}`,
-      "harbor.watchlist.aggregate.v1",
       `harbor.newEpisodes.dismissed.${pid}`,
     ];
+    if (global) {
+      keys.push(
+        "harbor.watchedFlag.v1",
+        "harbor.moviewatched.v1",
+        "harbor.moviewatched.at.v1",
+        "harbor.manualwatched.v1",
+        "harbor.manualunwatched.v1",
+        "harbor.manualwatched.meta.v1",
+        "harbor.manualwatched.dismissed.v1",
+        "harbor.manualunwatched.at.v1",
+        "harbor.manualwatched.fromremote.v1",
+        "harbor.stremio.freshwatched.v1",
+        "harbor.localcw.v1",
+        "harbor.resume",
+        "harbor.watchlist.v1",
+        "harbor.watchlist.aggregate.v1",
+      );
+    }
     for (const k of keys) localStorage.removeItem(k);
   } catch {}
 
@@ -176,14 +187,21 @@ export function purgeStremioAccountData(profileId?: string): void {
 /**
  * Stores a fresh login for the profile that owns it. The login goes in first: the purge of a
  * different account's data announces itself with events, and whatever wakes up for them
- * must read the new login, not the old one it would then refill the stores from.
+ * must read the new login, not the old one it would then refill the stores from. The global
+ * caches are cleared only when the profile on screen is one that reads this login: a sign-in
+ * that finishes after a switch must not wipe what belongs to the profile now on screen.
  */
-export function commitStremioLogin(targetId: string, activeId: string, fresh: Session): void {
+export function commitStremioLogin(
+  targetId: string,
+  activeId: string,
+  fresh: Session,
+  clearGlobal = true,
+): void {
   const previous = readProfileSession(targetId);
   writeProfileSession(targetId, fresh);
   if (previous?.user?._id && previous.user._id !== fresh.user._id) {
-    purgeStremioAccountData(targetId);
-    if (targetId !== activeId) purgeStremioAccountData(activeId);
+    purgeStremioAccountData(targetId, clearGlobal);
+    if (targetId !== activeId) purgeStremioAccountData(activeId, clearGlobal);
   }
 }
 
@@ -260,10 +278,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       const targetId = sourceId ?? activeProfile.id;
-      commitStremioLogin(targetId, activeProfile.id, fresh);
-      // The sign-in belongs to the profile it started under. If another profile is on screen
-      // by now, that one reads its own login and this one must not replace it.
-      if (sourceRef.current === targetId) setSession(fresh);
+      // `activeProfile` and `targetId` are the ones the sign-in started under: this callback
+      // was captured by the render that began it. If another profile is on screen by now, that
+      // one reads its own login, which this sign-in must neither replace nor clear caches for.
+      const onScreen = sourceRef.current === targetId;
+      commitStremioLogin(targetId, activeProfile.id, fresh, onScreen);
+      if (onScreen) setSession(fresh);
     },
     [activeProfile, sourceId],
   );
