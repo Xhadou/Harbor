@@ -12,7 +12,7 @@ export async function listTargets() {
   const res = await fetch(`${BASE}/json/list`).catch(() => null);
   if (!res || !res.ok)
     throw new Error(
-      `no CDP endpoint on :${PORT} (launch Harbor via scripts/dev-diag.ps1 or with WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=${PORT})`,
+      `no CDP endpoint on :${PORT} (launch Harbor with WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=${PORT})`,
     );
   const all = await res.json();
   return all.filter((t) => t.type === "page" && !t.url.startsWith("devtools://"));

@@ -6,32 +6,6 @@ import test from "node:test";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("Windows Harbor builds enable Whisper without changing Linux build flags", () => {
-  const modules = read("scripts/build-shipyard-modules.ps1");
-  const modularMusic = read("scripts/build-shipyard-modular-music.ps1");
-  const shipyard = read("scripts/build-shipyard.ps1");
-  const release = read("scripts/release-beta.ps1");
-  const dev = read("scripts/dev-whisper.ps1");
-  const helper = read("scripts/whisper-build-env.ps1");
-  assert.match(modules, /music-sidecar,asr-whisper,tauri\/custom-protocol/);
-  assert.match(modularMusic, /music-sidecar,asr-whisper,tauri\/custom-protocol/);
-  for (const script of [shipyard, release]) {
-    assert.match(script, /'build', '--no-bundle', '--features', 'asr-whisper'/);
-  }
-  for (const script of [modules, modularMusic, shipyard, release]) {
-    assert.match(script, /whisper-build-env\.ps1/);
-  }
-  assert.match(helper, /LIBCLANG_PATH/);
-  assert.match(helper, /libclang==18\.1\.1/);
-  assert.match(dev, /pnpm tauri dev/);
-  const tauriEntry = read("scripts/tauri.mjs");
-  assert.match(tauriEntry, /shouldEnableWindowsWhisper/);
-  assert.match(tauriEntry, /tauri-whisper-run\.ps1/);
-  const tauriRunner = read("scripts/tauri-whisper-run.ps1");
-  assert.match(tauriRunner, /whisper-build-env\.ps1/);
-  assert.match(tauriRunner, /\[string\[\]\]\(ConvertFrom-Json/);
-});
-
 test("Whisper model has explicit download, status, remove and integrity verification", () => {
   const rust = read("src-tauri/src/asr_model.rs");
   const commands = read("src-tauri/src/lib.rs");

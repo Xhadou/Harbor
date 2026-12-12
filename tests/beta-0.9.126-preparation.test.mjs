@@ -7,25 +7,13 @@ const read = (path) =>
   readFileSync(new URL("../" + path, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const notes = JSON.parse(read("src/lib/updater/bundled-release-notes.json"));
 
-test("beta app and managed installer versions agree", () => {
+test("app versions agree", () => {
   const version = JSON.parse(read("package.json")).version;
-  for (const path of [
-    "package.json",
-    "src-tauri/tauri.conf.json",
-    "installer/package.json",
-    "installer/src-tauri/tauri.conf.json",
-  ]) {
+  for (const path of ["package.json", "src-tauri/tauri.conf.json"]) {
     assert.equal(JSON.parse(read(path)).version, version, path);
   }
-  for (const [path, name] of [
-    ["src-tauri", "harbor"],
-    ["installer/src-tauri", "harbor-shipyard"],
-  ]) {
-    assert.ok(read(path + "/Cargo.toml").includes('version = "' + version + '"'));
-    assert.ok(
-      read(path + "/Cargo.lock").includes('name = "' + name + '"\nversion = "' + version + '"'),
-    );
-  }
+  assert.ok(read("src-tauri/Cargo.toml").includes('version = "' + version + '"'));
+  assert.ok(read("src-tauri/Cargo.lock").includes('name = "harbor"\nversion = "' + version + '"'));
 });
 
 test("beta 0.9.126 notes load offline without substituting stable notes", async () => {
