@@ -9,28 +9,67 @@ const ok = (name, cond, got) => {
 const call = async (path, body, token, method) => {
   const r = await fetch(B + path, {
     method: method ?? (body ? "POST" : "GET"),
-    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     body: body && JSON.stringify(body),
   });
   return [r.status, await r.json().catch(() => null)];
 };
 const name = `tester${Date.now() % 1e6}`;
-let [s, d] = await call("/themes/api/identity/api/register", { username: "ab", password: "longenough1" });
+// Optional: BASE_NO_KEY is a second local server on the same database started without
+// TOKEN_KEY. Signing up there must fail cleanly and leave no account behind.
+if (process.env.BASE_NO_KEY) {
+  const early = `nokey${Date.now() % 1e6}`;
+  const r = await fetch(`${process.env.BASE_NO_KEY}/themes/api/identity/api/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: early, password: "longenough1" }),
+  });
+  const body = await r.json().catch(() => null);
+  ok(
+    "sign-up without a signing key says so",
+    r.status === 500 && body?.error === "server_misconfigured",
+    [r.status, body],
+  );
+  const [rs, rd] = await call("/themes/api/identity/api/register", {
+    username: early,
+    password: "longenough1",
+  });
+  ok("and leaves no half-made account behind", rs === 201, rd);
+}
+let [s, d] = await call("/themes/api/identity/api/register", {
+  username: "ab",
+  password: "longenough1",
+});
 ok("short name refused", s === 422 && d.message === "too-short", d);
 [s, d] = await call("/themes/api/identity/api/register", { username: name, password: "short" });
 ok("short password refused", s === 422 && d.message === "password_too_short", d);
-[s, d] = await call("/themes/api/identity/api/register", { username: name, password: "longenough1" });
+[s, d] = await call("/themes/api/identity/api/register", {
+  username: name,
+  password: "longenough1",
+});
 ok("register", s === 201 && d.token && d.refresh && d.user.username === name && d.recoveryCode, d);
 const first = d;
-[s, d] = await call("/themes/api/identity/api/register", { username: name.toUpperCase(), password: "longenough1" });
+[s, d] = await call("/themes/api/identity/api/register", {
+  username: name.toUpperCase(),
+  password: "longenough1",
+});
 ok("name taken, any case", s === 409 && d.error === "username_taken", d);
 [s, d] = await call("/themes/api/identity/api/me", null, first.token);
 ok("me", s === 200 && d.user.id === first.user.id, d);
 [s, d] = await call("/themes/api/identity/api/me", null, first.token + "x");
 ok("forged token refused", s === 401, d);
-[s, d] = await call("/themes/api/identity/api/login", { username: name, password: "wrong-password" });
+[s, d] = await call("/themes/api/identity/api/login", {
+  username: name,
+  password: "wrong-password",
+});
 ok("wrong password", s === 401 && d.error === "bad_credentials", d);
-[s, d] = await call("/themes/api/identity/api/login", { username: name.toLowerCase(), password: "longenough1" });
+[s, d] = await call("/themes/api/identity/api/login", {
+  username: name.toLowerCase(),
+  password: "longenough1",
+});
 ok("login", s === 200 && d.user.id === first.user.id, d);
 const second = d;
 [s, d] = await call("/themes/api/identity/api/token/refresh", { refresh: second.refresh });
@@ -40,60 +79,263 @@ const rotated = d;
 ok("the replaced credential works once more, briefly", s === 200, d);
 [s, d] = await call("/themes/api/identity/api/token/refresh", { refresh: "nope.nope" });
 ok("unknown refresh", s === 401 && d.error === "refresh_invalid", d);
+{
+  const renew = (refresh) => call("/themes/api/identity/api/token/refresh", { refresh });
+  const signIn = async () =>
+    (await call("/themes/api/identity/api/login", { username: name, password: "longenough1" }))[1];
+  const start = await signIn();
+  const r1 = await renew(start.refresh);
+  const r2 = await renew(r1[1].refresh);
+  ok(
+    "renewal, twice in a row",
+    r1[0] === 200 && r2[0] === 200 && r2[1].refresh !== r1[1].refresh && r2[1].token,
+    r2,
+  );
+  // The answer to this renewal is lost: the device still holds r2 and tries again with it.
+  await renew(r2[1].refresh);
+  const retry = await renew(r2[1].refresh);
+  ok(
+    "a retry after a lost answer gets a new credential",
+    retry[0] === 200 && retry[1].refresh !== r2[1].refresh,
+    retry,
+  );
+  const later = await renew(retry[1].refresh);
+  ok(
+    "the credential from the retry renews later",
+    later[0] === 200 && later[1].refresh !== retry[1].refresh && later[1].refresh !== r2[1].refresh,
+    later,
+  );
+  const again = await renew(later[1].refresh);
+  ok("and keeps renewing", again[0] === 200, again);
+  // A credential two renewals old is neither current nor previous: the session ends.
+  const other = await signIn();
+  const o1 = await renew(other.refresh);
+  const o2 = await renew(o1[1].refresh);
+  const stale = await renew(other.refresh);
+  ok(
+    "a stale credential is refused",
+    o2[0] === 200 && stale[0] === 401 && stale[1].error === "refresh_invalid",
+    stale,
+  );
+  const after = await renew(o2[1].refresh);
+  ok("and the session it belonged to is ended", after[0] === 401, after);
+}
 [s, d] = await call("/sync/v1/state", null, rotated.token);
 ok("empty state", s === 200 && d.docs.length === 0, d);
-[s, d] = await call("/themes/api/sync/v1/push", {
-  writes: [
-    { key: "account:profiles", baseRev: 0, value: { list: [] } },
-    { key: "p1:settings", baseRev: 0, value: { a: 1 } },
-  ],
-}, rotated.token);
+[s, d] = await call(
+  "/themes/api/sync/v1/push",
+  {
+    writes: [
+      { key: "account:profiles", baseRev: 0, value: { list: [] } },
+      { key: "p1:settings", baseRev: 0, value: { a: 1 } },
+    ],
+  },
+  rotated.token,
+);
 ok("create two", s === 200 && d.results.every((r) => r.ok && r.rev === 1), d);
-[s, d] = await call("/sync/v1/push", { writes: [{ key: "p1:settings", baseRev: 0, value: { a: 2 } }] }, rotated.token);
+[s, d] = await call(
+  "/sync/v1/push",
+  { writes: [{ key: "p1:settings", baseRev: 0, value: { a: 2 } }] },
+  rotated.token,
+);
 ok("stale write conflicts", d.results[0].ok === false && d.results[0].current.value.a === 1, d);
-[s, d] = await call("/sync/v1/push", { writes: [{ key: "p1:nonsense", baseRev: 0, value: {} }] }, rotated.token);
+[s, d] = await call(
+  "/sync/v1/push",
+  { writes: [{ key: "p1:nonsense", baseRev: 0, value: {} }] },
+  rotated.token,
+);
 ok("unknown section refused", s === 422, d);
-[s, d] = await call("/sync/v1/push", { writes: [{ key: "account:settings", baseRev: 0, value: {} }] }, rotated.token);
+[s, d] = await call(
+  "/sync/v1/push",
+  { writes: [{ key: "account:settings", baseRev: 0, value: {} }] },
+  rotated.token,
+);
 ok("profile section under account refused", s === 422, d);
+[s, d] = await call(
+  "/sync/v1/push",
+  { writes: [{ key: "p1:detail", baseRev: 0, value: { v: 1 } }] },
+  rotated.token,
+);
+ok("detail created", d.results[0].ok && d.results[0].rev === 1, d);
+[s, d] = await call(
+  "/sync/v1/push",
+  { writes: [{ key: "p1:detail", baseRev: 1, clear: true }] },
+  rotated.token,
+);
+ok("detail cleared", d.results[0].ok && d.results[0].rev === 0, d);
+[s, d] = await call(
+  "/sync/v1/push",
+  { writes: [{ key: "p1:detail", baseRev: 1, value: { v: 2 } }] },
+  rotated.token,
+);
+ok(
+  "a cleared document is not recreated from an old revision",
+  s === 200 &&
+    d.results[0].ok === false &&
+    d.results[0].current.key === "p1:detail" &&
+    d.results[0].current.rev === 0 &&
+    d.results[0].current.value === null,
+  d,
+);
+[s, d] = await call(
+  "/sync/v1/push",
+  { writes: [{ key: "p1:detail", baseRev: 0, value: { v: 3 } }] },
+  rotated.token,
+);
+ok("a cleared document is recreated from revision 0", d.results[0].ok && d.results[0].rev === 1, d);
+// Manga is no longer synced; older apps that still send it must not lose the rest of the push.
+[s, d] = await call(
+  "/sync/v1/push",
+  {
+    writes: [
+      { key: "p1:manga", baseRev: 0, value: { m: 1 } },
+      { key: "p1:home", baseRev: 0, value: { h: 1 } },
+    ],
+  },
+  rotated.token,
+);
+ok(
+  "a retired section is skipped, the rest is kept",
+  s === 200 &&
+    d.results.length === 2 &&
+    d.results.every((r) => r.ok) &&
+    d.results.find((r) => r.key === "p1:home")?.rev === 1,
+  d,
+);
+[s, d] = await call("/sync/v1/state", null, rotated.token);
+ok(
+  "a retired section is not stored",
+  s === 200 && d.docs.some((x) => x.key === "p1:home") && !d.docs.some((x) => x.key === "p1:manga"),
+  d,
+);
 [s, d] = await call("/sync/v1/state", null);
 ok("state needs sign-in", s === 401, d);
-[s, d] = await call("/themes/api/identity/api/recover", { username: name, recoveryCode: "AAAAA-AAAAA-AAAAA-AAAAA", password: "another-pass1" });
+[s, d] = await call("/themes/api/identity/api/recover", {
+  username: name,
+  recoveryCode: "AAAAA-AAAAA-AAAAA-AAAAA",
+  password: "another-pass1",
+});
 ok("wrong recovery code", s === 401 && d.error === "recovery_invalid", d);
-[s, d] = await call("/themes/api/identity/api/recover", { username: name, recoveryCode: first.recoveryCode.toLowerCase(), password: "another-pass1" });
-ok("recover sets a new password and code", s === 200 && d.recoveryCode && d.recoveryCode !== first.recoveryCode, d);
+[s, d] = await call("/themes/api/identity/api/recover", {
+  username: name,
+  recoveryCode: first.recoveryCode.toLowerCase(),
+  password: "another-pass1",
+});
+ok(
+  "recover sets a new password and code",
+  s === 200 && d.recoveryCode && d.recoveryCode !== first.recoveryCode,
+  d,
+);
 const recovered = d;
 [s, d] = await call("/themes/api/identity/api/token/refresh", { refresh: rotated.refresh });
 ok("recovery signs the other devices out", s === 401 && d.error === "refresh_invalid", d);
-[s, d] = await call("/themes/api/identity/api/login", { username: name, password: "another-pass1" });
+[s, d] = await call("/themes/api/identity/api/login", {
+  username: name,
+  password: "another-pass1",
+});
 ok("login with the new password", s === 200, d);
-[s, d] = await call("/auth/change-password", { oldPassword: "another-pass1", newPassword: "third-pass-12" }, recovered.token);
+[s, d] = await call(
+  "/auth/change-password",
+  { oldPassword: "another-pass1", newPassword: "third-pass-12" },
+  recovered.token,
+);
 ok("change password", s === 200, d);
-[s, d] = await call("/themes/api/identity/api/login", { username: name, password: "third-pass-12" });
+[s, d] = await call("/themes/api/identity/api/login", {
+  username: name,
+  password: "third-pass-12",
+});
 ok("login after change", s === 200, d);
 
 // ---- profiles, presence and friends
 const friendName = `friend${Date.now() % 1e6}`;
-[s, d] = await call("/themes/api/identity/api/register", { username: friendName, password: "longenough1" });
+[s, d] = await call("/themes/api/identity/api/register", {
+  username: friendName,
+  password: "longenough1",
+});
 const buddy = d;
 const A = "/themes/api/social";
 [s, d] = await call(`${A}/u/${name.toUpperCase()}`);
-ok("public profile by username, any case", s === 200 && d.handle === name.toLowerCase() && d.counts && d.isOwner === false, d);
+ok(
+  "public profile by username, any case",
+  s === 200 && d.handle === name.toLowerCase() && d.counts && d.isOwner === false,
+  d,
+);
 [s, d] = await call(`${A}/u/nobody-${name}`);
 ok("unknown profile", s === 404, d);
 [s, d] = await call(`${A}/me/profile`, { alias: "x" }, null, "PATCH");
 ok("profile edit needs sign-in", s === 401, d);
-[s, d] = await call(`${A}/me/profile`, { alias: "  Tester\u202e Name  ", slogan: "hi", presence: "dnd", watching: { kind: "watching", title: "Dune", metaId: "tt1160419", posterUrl: "https://evil.example/x.png", paused: false } }, recovered.token, "PATCH");
-ok("profile edit cleans text, drops foreign poster", s === 200 && d.alias === "Tester Name" && d.watching.title === "Dune" && !d.watching.posterUrl && d.presence === "dnd" && d.isOwner, d);
+[s, d] = await call(
+  `${A}/me/profile`,
+  {
+    alias: "  Tester\u202e Name  ",
+    slogan: "hi",
+    presence: "dnd",
+    watching: {
+      kind: "watching",
+      title: "Dune",
+      metaId: "tt1160419",
+      posterUrl: "https://evil.example/x.png",
+      paused: false,
+    },
+  },
+  recovered.token,
+  "PATCH",
+);
+ok(
+  "profile edit cleans text, drops foreign poster",
+  s === 200 &&
+    d.alias === "Tester Name" &&
+    d.watching.title === "Dune" &&
+    !d.watching.posterUrl &&
+    d.presence === "dnd" &&
+    d.isOwner,
+  d,
+);
 [s, d] = await call(`${A}/u/${name}`);
-ok("others see presence and watching", s === 200 && d.online === true && d.watching?.title === "Dune", d);
-[s, d] = await call(`${A}/u/me/stats`, { watched: 12, moviesWatched: 5, episodesWatched: 7, minutesWatched: 600, mangaRead: 4 }, recovered.token);
+ok(
+  "others see presence and watching",
+  s === 200 && d.online === true && d.watching?.title === "Dune",
+  d,
+);
+[s, d] = await call(
+  `${A}/u/me/stats`,
+  { watched: 12, moviesWatched: 5, episodesWatched: 7, minutesWatched: 600, mangaRead: 4 },
+  recovered.token,
+);
 ok("stats stored", s === 200, d);
-[s, d] = await call(`${A}/activity`, { items: [{ kind: "watched", metaId: "tt1", mediaType: "movie", title: "One", poster: "https://image.tmdb.org/t/p/w185/a.jpg", at: Date.now() }, { kind: "hacked", metaId: "tt2", title: "Two", at: 1 }] }, recovered.token);
+[s, d] = await call(
+  `${A}/activity`,
+  {
+    items: [
+      {
+        kind: "watched",
+        metaId: "tt1",
+        mediaType: "movie",
+        title: "One",
+        poster: "https://image.tmdb.org/t/p/w185/a.jpg",
+        at: Date.now(),
+      },
+      { kind: "hacked", metaId: "tt2", title: "Two", at: 1 },
+    ],
+  },
+  recovered.token,
+);
 ok("activity keeps valid items only", s === 200 && d.stored === 1, d);
 [s, d] = await call(`${A}/u/${name}/activity`);
-ok("activity is public by default", s === 200 && d.length === 1 && d[0].title === "One" && d[0].posterUrl, d);
+ok(
+  "activity is public by default",
+  s === 200 && d.length === 1 && d[0].title === "One" && d[0].posterUrl,
+  d,
+);
 [s, d] = await call(`${A}/u/${name}`);
-ok("stats show on the page", d.counts.watched === 12 && d.counts.hoursWatched === 10 && d.counts.mangaRead === undefined && d.level >= 1, d);
+ok(
+  "stats show on the page",
+  d.counts.watched === 12 &&
+    d.counts.hoursWatched === 10 &&
+    d.counts.mangaRead === undefined &&
+    d.level >= 1,
+  d,
+);
 [s, d] = await call(`${A}/me/profile`, { shareActivity: false }, recovered.token, "PATCH");
 [s, d] = await call(`${A}/u/${name}/activity`);
 ok("activity can be hidden", s === 200 && d.length === 0, d);
@@ -103,9 +345,19 @@ ok("friend request", s === 200 && edge?.status === "pending", d);
 [s, d] = await call(`${A}/friends/request`, { handle: friendName }, buddy.token);
 ok("cannot befriend yourself", s === 400, d);
 [s, d] = await call(`${A}/me/notifications`, null, recovered.token);
-ok("request notifies", d.unread === 1 && d.notifications[0].type === "friend-request" && d.notifications[0].entityId === edge.id, d);
+ok(
+  "request notifies",
+  d.unread === 1 &&
+    d.notifications[0].type === "friend-request" &&
+    d.notifications[0].entityId === edge.id,
+  d,
+);
 [s, d] = await call(`${A}/friends/pending`, null, recovered.token);
-ok("pending list", d.pending.length === 1 && d.pending[0].from.handle === friendName.toLowerCase(), d);
+ok(
+  "pending list",
+  d.pending.length === 1 && d.pending[0].from.handle === friendName.toLowerCase(),
+  d,
+);
 [s, d] = await call(`${A}/u/${name}`, null, buddy.token);
 ok("viewer sees outgoing", d.friendStatus === "outgoing", d);
 [s, d] = await call(`${A}/friends/${edge.id}/accept`, null, buddy.token);
@@ -113,30 +365,67 @@ ok("only the receiver can accept", s === 404, d);
 [s, d] = await call(`${A}/friends/${edge.id}/accept`, {}, recovered.token);
 ok("accept", s === 200 && d.edge.status === "friends", d);
 [s, d] = await call(`${A}/friends`, null, buddy.token);
-ok("friends list both ways", d.friends.length === 1 && d.friends[0].handle === name.toLowerCase(), d);
+ok(
+  "friends list both ways",
+  d.friends.length === 1 && d.friends[0].handle === name.toLowerCase(),
+  d,
+);
 [s, d] = await call(`${A}/u/${name}`, null, buddy.token);
 ok("friend status and count", d.friendStatus === "friends" && d.counts.friends === 1, d);
 [s, d] = await call(`${A}/me/profile`, { private: true }, recovered.token, "PATCH");
 [s, d] = await call(`${A}/u/${name}`);
-ok("private profile shows nothing to strangers", d.private === true && d.counts.watched === 0 && !d.watching, d);
+ok(
+  "private profile shows nothing to strangers",
+  d.private === true && d.counts.watched === 0 && !d.watching,
+  d,
+);
 [s, d] = await call(`${A}/u/${name}`, null, buddy.token);
 ok("private profile shows to friends", d.counts.watched === 12, d);
 [s, d] = await call(`${A}/users/search?q=${friendName.slice(0, 8)}`, null, recovered.token);
-ok("search finds by prefix", d.users.some((u) => u.handle === friendName.toLowerCase()), d);
+ok(
+  "search finds by prefix",
+  d.users.some((u) => u.handle === friendName.toLowerCase()),
+  d,
+);
 // ---- people rankings (a throwaway list, never the real ones)
-[s, d] = await call("/admin/rankings", { lists: { "selftest-acting-all": "[]" } }, "wrong-key", "PUT");
+[s, d] = await call(
+  "/admin/rankings",
+  { lists: { "selftest-acting-all": "[]" } },
+  "wrong-key",
+  "PUT",
+);
 ok("rankings upload needs the admin key", s === 401, d);
 if (process.env.ADMIN_KEY) {
   const list = JSON.stringify([{ id: 1, rank: 1, name: "Test Person" }]);
-  [s, d] = await call("/admin/rankings", { lists: { "selftest-acting-all": list } }, process.env.ADMIN_KEY, "PUT");
+  [s, d] = await call(
+    "/admin/rankings",
+    { lists: { "selftest-acting-all": list } },
+    process.env.ADMIN_KEY,
+    "PUT",
+  );
   ok("rankings upload", s === 200 && d.stored === 1, d);
   [s, d] = await call("/rank/selftest-acting-all.json");
   ok("a ranking is public", s === 200 && d[0].name === "Test Person", d);
-  [s, d] = await call("/admin/rankings", { lists: { "bad key!": "[]" } }, process.env.ADMIN_KEY, "PUT");
+  [s, d] = await call(
+    "/admin/rankings",
+    { lists: { "bad key!": "[]" } },
+    process.env.ADMIN_KEY,
+    "PUT",
+  );
   ok("odd list names are refused", s === 400, d);
-  [s, d] = await call("/admin/rankings", { lists: { "selftest-acting-all": "{not json" } }, process.env.ADMIN_KEY, "PUT");
+  [s, d] = await call(
+    "/admin/rankings",
+    { lists: { "selftest-acting-all": "{not json" } },
+    process.env.ADMIN_KEY,
+    "PUT",
+  );
   ok("a list that is not JSON is refused", s === 400, d);
-  [s, d] = await call("/admin/rankings", { lists: { "selftest-acting-all": "" } }, process.env.ADMIN_KEY, "PUT");
+  [s, d] = await call(
+    "/admin/rankings",
+    { lists: { "selftest-acting-all": "" } },
+    process.env.ADMIN_KEY,
+    "PUT",
+  );
   ok("an empty text removes it", s === 200, d);
   [s, d] = await call("/rank/selftest-acting-all.json");
   ok("and it is gone", s === 404, d);
@@ -145,16 +434,29 @@ if (process.env.ADMIN_KEY) {
 ok("ranking names are checked", s === 404, d);
 
 // ---- collections sent to a friend
-const shared = { id: "col-1", name: "Rainy day films", description: "For when it pours", items: [
-  { id: "tt0111161", type: "movie", name: "The Shawshank Redemption", poster: "https://image.tmdb.org/t/p/w342/x.jpg" },
-  { id: "tt0903747", type: "series", name: "Breaking Bad", poster: "https://evil.example/x.jpg" },
-  { id: "", type: "movie", name: "no id" },
-  { id: "x", type: "game", name: "wrong type" },
-] };
+const shared = {
+  id: "col-1",
+  name: "Rainy day films",
+  description: "For when it pours",
+  items: [
+    {
+      id: "tt0111161",
+      type: "movie",
+      name: "The Shawshank Redemption",
+      poster: "https://image.tmdb.org/t/p/w342/x.jpg",
+    },
+    { id: "tt0903747", type: "series", name: "Breaking Bad", poster: "https://evil.example/x.jpg" },
+    { id: "", type: "movie", name: "no id" },
+    { id: "x", type: "game", name: "wrong type" },
+  ],
+};
 [s, d] = await call(`${A}/collections/send`, { handle: name, collection: shared });
 ok("sending needs a sign-in", s === 401, d);
 const stranger = `stranger${Date.now() % 1e6}`;
-[s, d] = await call("/themes/api/identity/api/register", { username: stranger, password: "longenough1" });
+[s, d] = await call("/themes/api/identity/api/register", {
+  username: stranger,
+  password: "longenough1",
+});
 const outsider = d;
 [s, d] = await call(`${A}/collections/send`, { handle: name, collection: shared }, outsider.token);
 ok("only friends can send", s === 403 && d.error === "not_friends", d);
@@ -163,20 +465,88 @@ ok("send to a friend", s === 201 && d.id, d);
 const shareId = d.id;
 [s, d] = await call(`${A}/me/notifications`, null, recovered.token);
 const note = d.notifications.find((n) => n.type === "collection-share");
-ok("the receiver is told", note && note.entityId === shareId && note.title.includes("Rainy day films"), d);
+ok(
+  "the receiver is told",
+  note && note.entityId === shareId && note.title.includes("Rainy day films"),
+  d,
+);
 [s, d] = await call(`${A}/collections/share/${shareId}`, null, recovered.token);
-ok("receiver reads it", s === 200 && d.from.handle === friendName.toLowerCase() && d.collection.id === "col-1" && d.collection.items.length === 2, d);
-ok("posters from unknown hosts are dropped", d.collection.items[1].poster === undefined && d.collection.items[0].poster, d);
+ok(
+  "receiver reads it",
+  s === 200 &&
+    d.from.handle === friendName.toLowerCase() &&
+    d.collection.id === "col-1" &&
+    d.collection.items.length === 2,
+  d,
+);
+ok(
+  "posters from unknown hosts are dropped",
+  d.collection.items[1].poster === undefined && d.collection.items[0].poster,
+  d,
+);
 [s, d] = await call(`${A}/collections/share/${shareId}`, null, buddy.token);
 ok("the sender cannot read it back", s === 404, d);
-[s, d] = await call(`${A}/collections/send`, { handle: name, collection: { ...shared, name: "n1gger list" } }, buddy.token);
+[s, d] = await call(
+  `${A}/collections/send`,
+  { handle: name, collection: { ...shared, name: "n1gger list" } },
+  buddy.token,
+);
 ok("bad words in the name are refused", s === 422 && d.error === "blocked_text", d);
-[s, d] = await call(`${A}/collections/send`, { handle: name, collection: { ...shared, items: [] } }, buddy.token);
+[s, d] = await call(
+  `${A}/collections/send`,
+  { handle: name, collection: { ...shared, items: [] } },
+  buddy.token,
+);
 ok("an empty collection is refused", s === 422, d);
-[s, d] = await call(`${A}/collections/send`, { handle: name, collection: { ...shared, items: Array.from({ length: 101 }, (_, i) => ({ id: `t${i}`, type: "movie", name: "x" })) } }, buddy.token);
+[s, d] = await call(
+  `${A}/collections/send`,
+  {
+    handle: name,
+    collection: {
+      ...shared,
+      items: Array.from({ length: 101 }, (_, i) => ({ id: `t${i}`, type: "movie", name: "x" })),
+    },
+  },
+  buddy.token,
+);
 ok("more than 100 titles refused", s === 422, d);
-[s, d] = await call(`${A}/collections/send`, { handle: friendName, collection: shared }, buddy.token);
+[s, d] = await call(
+  `${A}/collections/send`,
+  { handle: friendName, collection: shared },
+  buddy.token,
+);
 ok("not to yourself", s === 404, d);
+[s, d] = await call(
+  `${A}/collections/send`,
+  {
+    handle: name,
+    collection: {
+      ...shared,
+      id: "col-2",
+      items: [
+        { id: "md-1", type: "manga", name: "A manga" },
+        {
+          id: "tt0133093",
+          type: "movie",
+          name: "The Matrix",
+          poster: "https://uploads.mangadex.org/covers/x.jpg",
+        },
+      ],
+    },
+  },
+  buddy.token,
+);
+const noManga = d.id;
+[s, d] = await call(`${A}/collections/share/${noManga}`, null, recovered.token);
+ok(
+  "manga titles and their artwork host are not sent",
+  s === 200 &&
+    d.collection.items.length === 1 &&
+    d.collection.items[0].type === "movie" &&
+    d.collection.items[0].poster === undefined,
+  d,
+);
+await call(`${A}/collections/share/${noManga}/discard`, {}, recovered.token);
 [s, d] = await call(`${A}/collections/share/${shareId}/discard`, {}, recovered.token);
 ok("receiver discards", s === 200, d);
 [s, d] = await call(`${A}/collections/share/${shareId}`, null, recovered.token);
@@ -187,7 +557,11 @@ const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2
 const up = async (bytes) => {
   const form = new FormData();
   form.set("avatar", new Blob([bytes]), "a.png");
-  const r = await fetch(`${B}${A}/profile/avatar`, { method: "POST", headers: { Authorization: `Bearer ${recovered.token}` }, body: form });
+  const r = await fetch(`${B}${A}/profile/avatar`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${recovered.token}` },
+    body: form,
+  });
   return [r.status, await r.json().catch(() => null)];
 };
 [s, d] = await up(new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]));
@@ -195,7 +569,13 @@ ok("non-image refused", s === 400, d);
 [s, d] = await up(png);
 ok("avatar upload", s === 200 && d.avatarUrl, d);
 const img = await fetch(d.avatarUrl);
-ok("avatar served safely", img.status === 200 && img.headers.get("content-type") === "image/png" && img.headers.get("x-content-type-options") === "nosniff", img.status);
+ok(
+  "avatar served safely",
+  img.status === 200 &&
+    img.headers.get("content-type") === "image/png" &&
+    img.headers.get("x-content-type-options") === "nosniff",
+  img.status,
+);
 [s, d] = await call(`${A}/profile/avatar/remove`, {}, recovered.token);
 ok("avatar removed", s === 200 && !d.avatarUrl, d);
 [s, d] = await call(`${A}/friends/remove`, { handle: friendName }, recovered.token);
@@ -204,20 +584,38 @@ ok("unfriend", d.friends.length === 0, d);
 
 // ---- moderation and reports
 for (const bad of ["fuck_you99", "N1gg3r", "s.h.i.t", "admin", "Harbor_Support", "a55"]) {
-  [s, d] = await call("/themes/api/identity/api/register", { username: bad, password: "longenough1" });
-  ok(`name refused: ${bad}`, s === 422 && ["reserved", "profanity", "invalid", "too-short"].includes(d.message), d);
+  [s, d] = await call("/themes/api/identity/api/register", {
+    username: bad,
+    password: "longenough1",
+  });
+  ok(
+    `name refused: ${bad}`,
+    s === 422 && ["reserved", "profanity", "invalid", "too-short"].includes(d.message),
+    d,
+  );
 }
 for (const fine of ["grape.fan", "Nazir_77", "torpedo", "spicegirl", "classic_cinema"]) {
-  [s, d] = await call("/themes/api/identity/api/register", { username: fine + (Date.now() % 1e5), password: "longenough1" });
+  [s, d] = await call("/themes/api/identity/api/register", {
+    username: fine + (Date.now() % 1e5),
+    password: "longenough1",
+  });
   ok(`name allowed: ${fine}`, s === 201, d);
 }
 [s, d] = await call(`${A}/me/profile`, { slogan: "what the f u c k" }, buddy.token, "PATCH");
 ok("profile text is checked", s === 422 && d.error === "blocked_text", d);
-[s, d] = await call(`${A}/report`, { handle: name, reason: "offensive-content", details: "rude slogan" });
+[s, d] = await call(`${A}/report`, {
+  handle: name,
+  reason: "offensive-content",
+  details: "rude slogan",
+});
 ok("report needs sign-in", s === 401, d);
 [s, d] = await call(`${A}/report`, { handle: friendName, reason: "spam" }, buddy.token);
 ok("cannot report yourself", s === 400, d);
-[s, d] = await call(`${A}/report`, { handle: name, reason: "offensive-content", details: "rude slogan" }, buddy.token);
+[s, d] = await call(
+  `${A}/report`,
+  { handle: name, reason: "offensive-content", details: "rude slogan" },
+  buddy.token,
+);
 ok("report", s === 201, d);
 [s, d] = await call(`${A}/report`, { handle: name, reason: "spam" }, buddy.token);
 ok("a second open report is not duplicated", s === 200 && d.duplicate === true, d);
@@ -226,7 +624,12 @@ if (process.env.ADMIN_KEY) {
   [s, d] = await call("/themes/api/admin/reports", null, "wrong");
   ok("admin list needs the key", s === 401, d);
   [s, d] = await call("/themes/api/admin/reports", null, admin);
-  ok("admin sees the report", s === 200 && d.reports.some((r) => r.handle === name.toLowerCase() && r.reason === "offensive-content"), d);
+  ok(
+    "admin sees the report",
+    s === 200 &&
+      d.reports.some((r) => r.handle === name.toLowerCase() && r.reason === "offensive-content"),
+    d,
+  );
   [s, d] = await call("/themes/api/admin/profile", { handle: name, action: "hide" }, admin);
   ok("hide", s === 200, d);
   [s, d] = await call(`${A}/u/${name}`, null, buddy.token);
@@ -234,27 +637,45 @@ if (process.env.ADMIN_KEY) {
   [s, d] = await call(`${A}/u/${name}`, null, recovered.token);
   ok("the owner still sees it", s === 200, d);
   [s, d] = await call(`${A}/me/notifications`, null, recovered.token);
-  ok("the owner is told", d.notifications.some((n) => n.type === "moderation"), d);
+  ok(
+    "the owner is told",
+    d.notifications.some((n) => n.type === "moderation"),
+    d,
+  );
   [s, d] = await call("/themes/api/admin/profile", { handle: name, action: "unhide" }, admin);
   [s, d] = await call("/themes/api/admin/profile", { handle: name, action: "rename" }, admin);
   ok("rename", s === 200 && /^user[a-z0-9]+$/.test(d.username), d);
   const renamed = d.username;
-  [s, d] = await call("/themes/api/identity/api/login", { username: name, password: "third-pass-12" });
+  [s, d] = await call("/themes/api/identity/api/login", {
+    username: name,
+    password: "third-pass-12",
+  });
   ok("the old name no longer signs in", s === 401, d);
-  [s, d] = await call("/themes/api/identity/api/login", { username: renamed, password: "third-pass-12" });
+  [s, d] = await call("/themes/api/identity/api/login", {
+    username: renamed,
+    password: "third-pass-12",
+  });
   ok("the new name signs in", s === 200, d);
   [s, d] = await call("/themes/api/admin/cleanup", {}, admin);
   ok("cleanup runs and keeps what is recent", s === 200 && typeof d.reports === "number", d);
   [s, d] = await call("/themes/api/admin/reports?status=done", null, admin);
-  ok("a report just closed is still kept", s === 200 && d.reports.some((r) => r.handle === name.toLowerCase()), d);
+  ok(
+    "a report just closed is still kept",
+    s === 200 && d.reports.some((r) => r.handle === name.toLowerCase()),
+    d,
+  );
   [s, d] = await call("/themes/api/admin/blocked", { add: ["zzzquux"] }, admin, "PUT");
   ok("a word is added without a deploy", s === 200, d);
-  [s, d] = await call("/themes/api/identity/api/register", { username: "my_zzzquux_1", password: "longenough1" });
+  [s, d] = await call("/themes/api/identity/api/register", {
+    username: "my_zzzquux_1",
+    password: "longenough1",
+  });
   ok("the added word blocks a name", s === 422, d);
   await call("/themes/api/admin/blocked", { remove: ["zzzquux"] }, admin, "PUT");
 }
 // Last, because it uses up the sign-in allowance for this address.
-for (let i = 0; i < 12; i += 1) await call("/themes/api/identity/api/login", { username: "ghost" + name, password: "x" });
+for (let i = 0; i < 12; i += 1)
+  await call("/themes/api/identity/api/login", { username: "ghost" + name, password: "x" });
 [s, d] = await call("/themes/api/identity/api/login", { username: "ghost" + name, password: "x" });
 ok("repeated failures are limited", s === 429 && d.error === "rate_limited", d);
 console.log(failed ? `${failed} FAILED` : "all passed");

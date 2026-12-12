@@ -24,7 +24,6 @@ const POSTER_HOSTS = [
   "thetvdb.com",
   "simkl.in",
   "simkl.com",
-  "mangadex.org",
 ];
 const MAX_AVATAR = 128 * 1024;
 
@@ -565,7 +564,7 @@ async function reportProfile(request: Request, env: Env, account: string): Promi
   return json({ ok: true }, 201);
 }
 
-const SHARE_TYPES = new Set(["movie", "series", "manga"]);
+const SHARE_TYPES = new Set(["movie", "series"]);
 const MAX_SHARE_ITEMS = 100;
 const MAX_SHARE_BYTES = 64 * 1024;
 
