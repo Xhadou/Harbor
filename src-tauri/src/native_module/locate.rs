@@ -70,5 +70,5 @@ pub(super) fn resolve_module(app: &AppHandle, spec: &ModuleSpec) -> Result<PathB
         }
         return Ok(exe);
     }
-    Err("The Native module is missing. Use Modify installation to add this component.".into())
+    Err("The Native module is missing. Reinstall Harbor to add this component.".into())
 }

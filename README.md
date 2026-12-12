@@ -276,7 +276,7 @@ A native libmpv player, with HLS and MPEG-TS engines for live and broadcast sour
 
 | Capability          | Detail                                                                                                                                                                                                                                                                                                                               |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Engines**         | Native libmpv (bundled) or HTML5/WebView2, with an Auto mode; hls.js and mpegts.js for live; embedded or separate window mpv                                                                                                                                                                                                         |
+| **Engines**         | Native libmpv (bundled) or HTML5, with an Auto mode; hls.js and mpegts.js for live; embedded or separate window mpv                                                                                                                                                                                                                  |
 | **Resilience**      | Auto retry and auto advance that detect black screens, frozen positions, and hard stalls; fallback to the Stremio Server HLS transcoder on a decode error; automatic live IPTV reconnect                                                                                                                                             |
 | **Picture**         | HDR passthrough, HDR to SDR tonemapping (bt.2446a), Anime4K GLSL upscaling shaders, a stats overlay                                                                                                                                                                                                                                  |
 | **Skip segments**   | Intro, outro, and recap detection from AniSkip, TheIntroDB, and embedded chapter markers                                                                                                                                                                                                                                             |
@@ -460,7 +460,7 @@ All keys and preferences live in **Settings** and persist locally. Nothing is se
 | `Fanart.tv API key`    | none         | Adds HD logos, backdrops, and artwork                                                       |
 | `Region`               | `US`         | ISO 3166-1; drives theatrical windows and streaming availability                            |
 | `Debrid keys`          | none         | Real-Debrid, AllDebrid, Premiumize, Debrid-Link, TorBox; used by the stream engine          |
-| `Player engine`        | `Auto`       | Auto, native libmpv, or HTML5/WebView2                                                      |
+| `Player engine`        | `Auto`       | Auto, native libmpv, or HTML5                                                               |
 | `Stream safety filter` | `Strict`     | Strict, Balanced, or Off; controls filtering of low quality sources and metadata mismatches |
 | `Trakt`                | disconnected | OAuth device sign in for scrobbling, watchlist, history, and recommendations                |
 
@@ -532,7 +532,7 @@ wasm-pack build harbor-core --target web
 
 ```mermaid
 flowchart TD
-  subgraph Window["Harbor window (WebView2)"]
+  subgraph Window["Harbor window (system web view)"]
     UI["React 19 + TypeScript + Tailwind v4"]
     Core["harbor-core (Rust to WASM)<br/>parse to trust to score to rank"]
     UI --> Core
@@ -569,7 +569,7 @@ flowchart TD
 
 **Stack**
 
-- **Shell:** Tauri 2 (Rust + WebView2), frameless Mica window
+- **Shell:** Tauri 2 (Rust + the system web view)
 - **Frontend:** React 19, TypeScript 5.8, Tailwind v4 (`@theme` tokens), Vite 7, Lucide icons
 - **Stream core:** `harbor-core`, a pure Rust crate compiled to WASM and rlib
 - **Player:** native libmpv, with hls.js and mpegts.js for live

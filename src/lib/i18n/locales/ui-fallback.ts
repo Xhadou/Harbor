@@ -1342,7 +1342,6 @@ const uiFallback: Record<string, string> = {
   "No Season": "No Season",
   "One episode · Apple Podcasts": "One episode · Apple Podcasts",
   "{n} episodes · Apple Podcasts": "{n} episodes · Apple Podcasts",
-  "Open in Apple Podcasts": "Open in Apple Podcasts",
   "Based on": "Based on",
   Soundtrack: "Soundtrack",
   "Discussed on": "Discussed on",
@@ -1635,18 +1634,7 @@ const uiFallback: Record<string, string> = {
   "Hide music after pausing": "Hide music after pausing",
   "Clear the music presence a few seconds after pausing instead of leaving 'Paused' visible. It comes back when playback resumes.":
     "Clear the music presence a few seconds after pausing instead of leaving 'Paused' visible. It comes back when playback resumes.",
-  "The update service has no installer available right now. Try again later.":
-    "The update service has no installer available right now. Try again later.",
-  "Harbor Setup {version} is already on this PC from your last update. Open it to change which features are installed; nothing changes unless you finish the installer.":
-    "Harbor Setup {version} is already on this PC from your last update. Open it to change which features are installed; nothing changes unless you finish the installer.",
-  "Harbor Setup isn't on this PC. Continuing downloads the full installer again and opens it, where you can change which features are installed.":
-    "Harbor Setup isn't on this PC. Continuing downloads the full installer again and opens it, where you can change which features are installed.",
-  "Add or remove optional features — extensions and the Music, eBook and Manga tabs. Changing them opens Harbor Setup.":
-    "Add or remove optional features — extensions and the Music, eBook and Manga tabs. Changing them opens Harbor Setup.",
-  "Modify installation": "Modify installation",
   "Verifying the download…": "Verifying the download…",
-  "Open Harbor Setup": "Open Harbor Setup",
-  "Download and open": "Download and open",
   "Smoothed frame rate": "Smoothed frame rate",
   "Doubling is the cleanest: a 24fps film becomes an exact 48, so every frame is evenly spaced. Fixed 60 divides 24 unevenly and is the usual cause of shimmering or torn motion.":
     "Doubling is the cleanest: a 24fps film becomes an exact 48, so every frame is evenly spaced. Fixed 60 divides 24 unevenly and is the usual cause of shimmering or torn motion.",
@@ -1687,8 +1675,7 @@ const uiFallback: Record<string, string> = {
   Detached: "Detached",
   "Harbor could not start the runtime that Android extensions need. Reinstall Harbor, or install Java 17 or newer, then try again.":
     "Harbor could not start the runtime that Android extensions need. Reinstall Harbor, or install Java 17 or newer, then try again.",
-  "Plugins are disabled for this installation. Use Modify installation in Settings to enable them.":
-    "Plugins are disabled for this installation. Use Modify installation in Settings to enable them.",
+  "Plugins are disabled for this installation.": "Plugins are disabled for this installation.",
   "This does not look like a plugin repository. Harbor reads its own plugin manifests, provider-script manifests and Android extension repositories.":
     "This does not look like a plugin repository. Harbor reads its own plugin manifests, provider-script manifests and Android extension repositories.",
   "That is an app link, not a web address. Open the repository in a browser and paste the https link to its JSON file.":

@@ -20,9 +20,7 @@ export function errorText(t: T, e: unknown): string {
   if (code === "no-runtime" || RUNTIME_GONE.test(detail)) return runtimeMissingText(t);
   switch (code) {
     case "installation-disabled":
-      return t(
-        "Plugins are disabled for this installation. Use Modify installation in Settings to enable them.",
-      );
+      return t("Plugins are disabled for this installation.");
     case "only-https":
       return t("Only https links are accepted.");
     case "no-answer":

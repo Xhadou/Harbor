@@ -41,7 +41,7 @@ fn main() {
             );
         } else if !runtime_dll.exists() {
             println!(
-                "cargo:warning=libmpv-2.dll not found in {}. Run `pnpm run setup:libmpv` to fetch it (needed to run and bundle Harbor on Windows).",
+                "cargo:warning=libmpv-2.dll not found in {}. A Windows build needs it next to mpv.lib to run.",
                 libmpv.display()
             );
         }

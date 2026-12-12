@@ -49,6 +49,6 @@ pub(crate) fn require_plugins() -> Result<(), String> {
     if install_features().plugins {
         Ok(())
     } else {
-        Err("Plugins are disabled for this installation. Use Modify installation in Settings to enable them.".into())
+        Err("Plugins are disabled for this installation.".into())
     }
 }
