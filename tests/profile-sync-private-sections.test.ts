@@ -175,6 +175,38 @@ test("a title finished on one device leaves Continue Watching on the other", () 
   assert.deepEqual(Object.keys(b.json("harbor.localcw.private.v1.t-kid")), ["tt2"]);
 });
 
+test("the last title finished leaves Continue Watching everywhere, and a sign-out removes nothing", () => {
+  const a = mac();
+  const b = tv();
+  const cw = (t: number) => ({
+    id: "tt1",
+    type: "movie",
+    name: "Film",
+    positionMs: 1,
+    durationMs: 9,
+    t,
+  });
+  a.storage.setItem("harbor.localcw.private.v1.m-kid", JSON.stringify({ tt1: cw(100) }));
+  b.receive("sealed.watching", "t-kid", a.send("sealed.watching", "m-kid"));
+  const older = b.send("sealed.watching", "t-kid");
+
+  // Finished on the Mac: its store is now empty, and an older copy does not bring it back.
+  a.storage.setItem("harbor.localcw.private.v1.m-kid", JSON.stringify({}));
+  a.receive("sealed.watching", "m-kid", older);
+  assert.deepEqual(a.json("harbor.localcw.private.v1.m-kid"), {});
+  const sent = a.send("sealed.watching", "m-kid");
+  assert.ok(sent && "tt1" in sent.cw.gone, "the removal is sent although nothing is left");
+  b.receive("sealed.watching", "t-kid", sent);
+  assert.deepEqual(b.json("harbor.localcw.private.v1.t-kid"), {});
+
+  // A sign-out deletes the store itself: that is not read as removing anything.
+  const c = mac();
+  c.storage.setItem("harbor.resume.private.v1.m-kid", JSON.stringify({ tt2: { ms: 5, t: 50 } }));
+  c.send("sealed.watching", "m-kid");
+  c.storage.removeItem("harbor.resume.private.v1.m-kid");
+  assert.deepEqual(c.send("sealed.watching", "m-kid")?.resume?.gone ?? {}, {});
+});
+
 test("watched marks travel for a sharing profile and never for the primary", () => {
   const a = mac();
   const b = tv();

@@ -14,9 +14,9 @@ import {
 const stamp = (v: unknown) => (v as { t?: number }).t;
 
 /** One device's store and shadow, with the two operations the sync layer performs on it. */
-function device(store: Record<string, unknown> = {}) {
+function device(store: Record<string, unknown> | null = {}) {
   const d = {
-    store,
+    store: store as Record<string, unknown> | null,
     shadow: emptyShadow() as Shadow,
     send(now: number) {
       const out = trackStore(d.store, d.shadow, now, stamp);
@@ -80,15 +80,86 @@ test("a store emptied by a sign-out is not read as removing everything", () => {
   const tv = device();
   tv.receive(mac.send(3), 4);
 
-  mac.store = {};
+  // A sign-out removes the store itself; it is not there, rather than there and empty.
+  mac.store = null;
   const sent = mac.send(10);
   assert.deepEqual(sent.gone, {});
   tv.receive(sent, 11);
-  assert.deepEqual(Object.keys(tv.store).sort(), ["a", "b"]);
+  assert.deepEqual(Object.keys(tv.store!).sort(), ["a", "b"]);
 
   // And the history returns to the Mac the next time the TV's copy arrives.
   mac.receive(tv.send(12), 13);
-  assert.deepEqual(Object.keys(mac.store).sort(), ["a", "b"]);
+  assert.deepEqual(Object.keys(mac.store!).sort(), ["a", "b"]);
+});
+
+test("the last entry removed stays gone when an older copy arrives", () => {
+  const mac = device({ film: { t: 10 } });
+  const tv = device();
+  tv.receive(mac.send(11), 12);
+  const older = tv.send(13);
+
+  // Finished on the Mac: the store is still there, only empty.
+  mac.store = {};
+  assert.equal(mac.receive(older, 20), false);
+  assert.deepEqual(mac.store, {});
+
+  // The removal travels, so the TV drops it too and its copy cannot bring it back.
+  const sent = mac.send(21);
+  assert.deepEqual(sent.gone, { film: 20 });
+  tv.receive(sent, 22);
+  assert.deepEqual(tv.store, {});
+  assert.equal(mac.receive(tv.send(23), 24), false);
+  assert.deepEqual(mac.store, {});
+});
+
+const DAY = 24 * 60 * 60 * 1000;
+
+test("removal records are kept 90 days and then expire", () => {
+  const shadow = { seen: {}, gone: { old: 0, recent: 10 * DAY } };
+  assert.deepEqual(trackStore({ x: { t: 1 } }, shadow, 89 * DAY, stamp).doc.gone, {
+    old: 0,
+    recent: 10 * DAY,
+  });
+  assert.deepEqual(trackStore({ x: { t: 1 } }, shadow, 91 * DAY, stamp).doc.gone, {
+    recent: 10 * DAY,
+  });
+  const merged = mergeKeyed(
+    { x: { t: 1 } },
+    emptyShadow(),
+    { items: {}, gone: { y: 0 } },
+    91 * DAY,
+    stamp,
+  );
+  assert.deepEqual(merged.shadow.gone, {});
+});
+
+test("removal records stop growing at a hard cap, the newest kept", () => {
+  const now = 200 * DAY;
+  const gone: Record<string, number> = {};
+  for (let i = 0; i < 6000; i += 1) gone[`k${i}`] = now - i;
+  const out = trackStore({ x: { t: now } }, { seen: {}, gone }, now, stamp).doc.gone;
+  assert.equal(Object.keys(out).length, 5000);
+  assert.ok("k0" in out && "k4999" in out && !("k5000" in out));
+});
+
+test("a time far ahead of this device's clock counts as now, so a removal can still win", () => {
+  const now = 100 * DAY;
+  const tv = device({ keep: { t: now } });
+  tv.receive({ items: { fast: { t: now + 3 * DAY, v: { t: now + 3 * DAY } } }, gone: {} }, now);
+  assert.ok(tv.store && "fast" in tv.store);
+  // Sending twice is stable: the clamped time is remembered, not taken again.
+  assert.deepEqual(tv.send(now + 5).items.fast.t, now);
+  assert.deepEqual(tv.send(now + 9).items.fast.t, now);
+
+  tv.receive({ items: {}, gone: { fast: now + 60_000 } }, now + 120_000);
+  assert.equal("fast" in tv.store!, false);
+
+  // A removal stamped far ahead counts as now as well, so watching it again still wins.
+  const mac = device({ film: { t: now } });
+  mac.receive({ items: {}, gone: { film: now + 3 * DAY } }, now + 1);
+  assert.equal("film" in mac.store!, false);
+  mac.store = { ...mac.store, film: { t: now + 2 } };
+  assert.ok("film" in mac.send(now + 3).items);
 });
 
 test("a set of marks keeps the time each mark was first seen, so sending twice is stable", () => {

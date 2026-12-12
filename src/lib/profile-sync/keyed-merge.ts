@@ -10,7 +10,12 @@
  * written before it.
  *
  * Times are client clocks. Skew can let an older write win one entry; it cannot lose a
- * store, which is why this is used only for these stores and never for a layout.
+ * store, which is why this is used only for these stores and never for a layout. A time
+ * more than a day ahead of this device's clock is taken as now: kept as it came, it would
+ * outrank every removal and every rewatch until the real clock caught up.
+ *
+ * Removal records are kept for 90 days. A device that stays away longer can bring back
+ * what was removed meanwhile; that is the price of the records not growing for ever.
  */
 export type KeyedEntry = { t: number; v?: unknown };
 export type KeyedDoc = { items: Record<string, KeyedEntry>; gone: Record<string, number> };
@@ -19,7 +24,11 @@ export type Shadow = { seen: Record<string, number>; gone: Record<string, number
 /** The entry's own time, for stores whose entries carry one. */
 export type Stamp = (value: unknown) => number | undefined;
 
-const GONE_MAX = 400;
+const DAY = 24 * 60 * 60 * 1000;
+const GONE_KEEP_MS = 90 * DAY;
+/** However recent, no more removal records than this travel or stay. */
+const GONE_MAX = 5000;
+const AHEAD_MS = DAY;
 
 export function emptyShadow(): Shadow {
   return { seen: {}, gone: {} };
@@ -54,46 +63,59 @@ export function normalizeKeyedDoc(raw: unknown): KeyedDoc {
   return { items, gone: numbers(r.gone) };
 }
 
-function capNewest(map: Record<string, number>, max: number): Record<string, number> {
-  const keys = Object.keys(map);
-  if (keys.length <= max) return map;
-  keys.sort((a, b) => map[b] - map[a]);
+function pruneGone(gone: Record<string, number>, now: number): Record<string, number> {
+  const kept = Object.keys(gone).filter((k) => gone[k] >= now - GONE_KEEP_MS);
+  if (kept.length > GONE_MAX) {
+    kept.sort((a, b) => gone[b] - gone[a]);
+    kept.length = GONE_MAX;
+  }
   const out: Record<string, number> = {};
-  for (const k of keys.slice(0, max)) out[k] = map[k];
+  for (const k of kept) out[k] = gone[k];
   return out;
+}
+
+function notAhead(t: number, now: number, fallback = now): number {
+  return t > now + AHEAD_MS ? fallback : t;
 }
 
 /**
  * Brings the shadow in step with the store and answers the store as the wire carries it.
- * A key the shadow knew and the store no longer has was removed here. An EMPTY store is
- * never read that way: signing out of Stremio empties these stores, and that must not
- * erase the profile's history on every other device.
+ * A key the shadow knew and the store no longer has was removed here, down to the last
+ * one. A store that is not there at all (`null`) is never read that way: signing out of
+ * Stremio deletes these stores, and that must not erase the profile's history on every
+ * other device.
  */
 export function trackStore(
-  current: Record<string, unknown>,
+  store: Record<string, unknown> | null,
   shadow: Shadow,
   now: number,
   stamp?: Stamp,
   /** Sets carry no value, only that the key is there. */
   withValues = true,
 ): { doc: KeyedDoc; shadow: Shadow } {
-  const keys = Object.keys(current);
+  const current = store ?? {};
   const seen: Record<string, number> = {};
   const gone = { ...shadow.gone };
   const items: Record<string, KeyedEntry> = {};
-  for (const key of keys) {
-    const t = stamp?.(current[key]) ?? shadow.seen[key] ?? now;
+  for (const key of Object.keys(current)) {
+    const known = shadow.seen[key];
+    // The time remembered for a key whose own time runs ahead, so it stays the same.
+    const t = notAhead(
+      stamp?.(current[key]) ?? known ?? now,
+      now,
+      known !== undefined ? notAhead(known, now) : now,
+    );
     seen[key] = t;
     items[key] = withValues ? { t, v: current[key] } : { t };
     if (gone[key] !== undefined && t > gone[key]) delete gone[key];
   }
-  if (keys.length > 0) {
+  if (store) {
     for (const key of Object.keys(shadow.seen)) {
       if (!(key in current)) gone[key] = Math.max(gone[key] ?? 0, now);
     }
   }
-  const capped = capNewest(gone, GONE_MAX);
-  return { doc: { items, gone: capped }, shadow: { seen, gone: capped } };
+  const kept = pruneGone(gone, now);
+  return { doc: { items, gone: kept }, shadow: { seen, gone: kept } };
 }
 
 /**
@@ -101,7 +123,7 @@ export function trackStore(
  * removal wins over any write that is not later than it.
  */
 export function mergeKeyed(
-  current: Record<string, unknown>,
+  current: Record<string, unknown> | null,
   shadow: Shadow,
   incoming: KeyedDoc,
   now: number,
@@ -113,14 +135,16 @@ export function mergeKeyed(
   const gone = { ...mine.shadow.gone };
   let changed = false;
   for (const [key, entry] of Object.entries(incoming.items)) {
-    if (gone[key] !== undefined && gone[key] >= entry.t) continue;
-    if (seen[key] !== undefined && seen[key] >= entry.t) continue;
+    const t = notAhead(entry.t, now);
+    if (gone[key] !== undefined && gone[key] >= t) continue;
+    if (seen[key] !== undefined && seen[key] >= t) continue;
     next[key] = entry.v === undefined ? true : entry.v;
-    seen[key] = entry.t;
+    seen[key] = t;
     delete gone[key];
     changed = true;
   }
-  for (const [key, at] of Object.entries(incoming.gone)) {
+  for (const [key, when] of Object.entries(incoming.gone)) {
+    const at = notAhead(when, now);
     if (seen[key] !== undefined) {
       if (seen[key] > at) continue;
       delete next[key];
@@ -129,7 +153,7 @@ export function mergeKeyed(
     }
     gone[key] = Math.max(gone[key] ?? 0, at);
   }
-  return { next, shadow: { seen, gone: capNewest(gone, GONE_MAX) }, changed };
+  return { next, shadow: { seen, gone: pruneGone(gone, now) }, changed };
 }
 
 /** The newest `max` entries, for a document that has to fit the section limit. */
