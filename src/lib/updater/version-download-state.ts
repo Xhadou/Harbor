@@ -1,6 +1,6 @@
 import type { InstallerProgress } from "./version-download";
 
-export type InstallerPhase = "checking" | "idle" | "downloading" | "verifying" | "staged" | "saved";
+export type InstallerPhase = "checking" | "idle" | "downloading" | "saved";
 
 type InstallerState = {
   phase: InstallerPhase;
@@ -11,7 +11,7 @@ type InstallerState = {
 function createSession() {
   let state: InstallerState = {
     phase: "checking",
-    progress: { received: 0, total: null, verifying: false },
+    progress: { received: 0, total: null },
     savedPath: null,
   };
   const listeners = new Set<() => void>();

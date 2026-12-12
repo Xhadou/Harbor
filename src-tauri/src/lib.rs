@@ -96,8 +96,6 @@ mod harbor_lan;
 #[cfg(desktop)]
 mod hdr_overlay;
 mod install_features;
-#[cfg(desktop)]
-mod installer_handoff;
 #[cfg(target_os = "macos")]
 mod mac_native;
 #[cfg(desktop)]
@@ -1328,12 +1326,6 @@ pub fn run() {
             harbor_startup_ready,
             close_aux_windows,
             desktop_notify::send_clickable_notification,
-            installer_handoff::handoff_probe,
-            installer_handoff::handoff_stage,
-            installer_handoff::handoff_probe_staged,
-            installer_handoff::handoff_launch,
-            installer_handoff::handoff_confirm,
-            installer_handoff::handoff_save_backup,
             install_features::install_features,
             native_module::native_module_call,
             power::power_inhibit,

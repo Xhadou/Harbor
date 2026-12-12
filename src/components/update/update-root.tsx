@@ -41,9 +41,6 @@ function viewOf(u: UpdateState, chromeHidden: boolean): View {
   const failed = u.status === "error" && !(u.errorStep === "check" && u.justUpdated);
   const offer = updateAvailable(u) || u.status === "installing" || failed;
   const done = offer ? null : u.justUpdated;
-  // Explicit returns stay in their settings confirmation, never in an
-  // "update available" toast with the ordinary retry/manual-download actions.
-  if (u.intent === "return-beta" && !failed) return { u, done, face: null };
   if (u.panelOpen && (offer || done)) return { u, done, face: "card" };
   const waiting =
     (updateAvailable(u) && u.version !== u.dismissed) ||

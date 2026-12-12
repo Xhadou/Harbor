@@ -6,31 +6,16 @@ import { t } from "@/lib/i18n";
 import {
   normalUpdateChannel,
   selectedUpdateChannel,
-  updateHeaders,
   writeUpdateChannel,
   UPDATE_CHANNEL_KEY,
   type UpdateChannel,
 } from "./channel";
-import {
-  experimentalHandoff,
-  parseExperimentalRelease,
-  sameExperimentalRelease,
-  type ExperimentalRelease,
-} from "./experimental";
+import { parseExperimentalRelease } from "./experimental";
 import {
   currentExperimentalAccess,
   subscribeExperimentalAccess,
   verifyExperimentalAccess,
 } from "./experimental-access";
-import {
-  betaReturnSupported,
-  discoverBetaReturnContext,
-  parseBetaReturnTargets,
-  readBetaReturnContext,
-  returnedToExactVersion,
-  saveBetaReturnContext,
-} from "./beta-return";
-import { launchHandoff, probeHandoff, stageHandoff, type HandoffPlan } from "./handoff";
 
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 const DISMISS_KEY = "harbor.update.dismissed";
@@ -53,7 +38,6 @@ export type UpdateStatus =
   | "error";
 
 export type UpdateState = {
-  intent: "update" | "return-beta";
   channel: UpdateChannel;
   buildId: string | null;
   experimentalVersion: string | null;
@@ -68,7 +52,6 @@ export type UpdateState = {
   manualCheck: boolean;
   dismissed: string | null;
   panelOpen: boolean;
-  handoff: HandoffPlan | null;
   size: number | null;
   errorStep: "check" | "download" | null;
   retrying: boolean;
@@ -85,7 +68,6 @@ function readDismissed(channel = selectedUpdateChannel()): string | null {
 }
 
 let state: UpdateState = {
-  intent: "update",
   channel: selectedUpdateChannel(),
   buildId: null,
   experimentalVersion: null,
@@ -100,7 +82,6 @@ let state: UpdateState = {
   manualCheck: false,
   dismissed: readDismissed(),
   panelOpen: false,
-  handoff: null,
   size: null,
   errorStep: null,
   retrying: false,
@@ -124,7 +105,6 @@ type DownloadEvent =
 let handle: UpdateHandle | null = null;
 let releaseDownloadUrl: string | null = null;
 let simulated: "ok" | "fail" | null = null;
-let experimentalRelease: ExperimentalRelease | null = null;
 let revision = 0;
 let checkedChannel = selectedUpdateChannel();
 const listeners = new Set<() => void>();
@@ -164,14 +144,12 @@ function revokeExperimentalAccess(): void {
   }
   revision += 1;
   releaseDownloadUrl = null;
-  experimentalRelease = null;
   checkedChannel = selectedUpdateChannel();
   if (handle) {
     void handle.close().catch(() => {});
     handle = null;
   }
   set({
-    intent: "update",
     channel: selectedUpdateChannel(),
     buildId: null,
     experimentalVersion: null,
@@ -186,7 +164,6 @@ function revokeExperimentalAccess(): void {
     manualCheck: false,
     dismissed: readDismissed(),
     panelOpen: false,
-    handoff: null,
   });
 }
 
@@ -275,111 +252,50 @@ export async function checkForUpdate(manual = false): Promise<void> {
   let candidate: UpdateHandle | null = null;
   try {
     if (selected === "experimental") {
-      await refreshBetaReturnContext();
-      if (!currentRequest(request, selected)) return;
       if (!(await verifyExperimentalAction(request, selected))) return;
-      const [probe, raw] = await Promise.all([probeHandoff(), readExperimentalManifest()]);
+      const [platform, raw] = await Promise.all([platformKey(), readExperimentalManifest()]);
       if (!currentRequest(request, selected)) return;
-      const release = probe ? parseExperimentalRelease(raw, probe.platformKey) : null;
-      if (!release || !probe) {
-        set({
-          status: "unavailable",
-          error: t("No verified experimental build is available for this device yet."),
-        });
-        return;
-      }
-      const { getVersion } = await import("@tauri-apps/api/app");
-      const installedVersion = await getVersion();
-      if (!currentRequest(request, selected)) return;
-      if (cmpVersion(release.version, installedVersion) <= 0) {
-        set({ status: "uptodate" });
-        return;
-      }
-      const plan = experimentalHandoff(release, probe);
-      const returnTargets = parseBetaReturnTargets(
-        release.returnToBeta,
-        release.version,
-        probe.platformKey,
-      );
-      if (!betaReturnSupported(probe) || !returnTargets.length) {
-        set({
-          status: "unavailable",
-          error: t("No tested return to beta is available for this build."),
-        });
-        return;
-      }
-      if (!plan || plan.recoveryProtocol !== 1) {
-        set({
-          status: "unavailable",
-          error: t("No verified experimental build is available for this device yet."),
-        });
-        return;
-      }
-      if (!plan) {
-        candidate = (await check({
-          ...updateHeaders("experimental"),
-          timeout: 15_000,
-        })) as UpdateHandle | null;
+      const release = platform ? parseExperimentalRelease(raw, platform) : null;
+      if (release) {
+        const { getVersion } = await import("@tauri-apps/api/app");
+        const installedVersion = await getVersion();
         if (!currentRequest(request, selected)) return;
-        const checked = candidate
-          ? parseExperimentalRelease(candidate.rawJson, probe.platformKey)
-          : null;
-        if (
-          !checked ||
-          !sameExperimentalRelease(release, checked) ||
-          candidate?.version !== release.version
-        ) {
-          set({
-            status: "unavailable",
-            error: t(
-              "The experimental build changed during the check. Check again before downloading.",
-            ),
-          });
+        if (cmpVersion(release.version, installedVersion) <= 0) {
+          set({ status: "uptodate" });
           return;
         }
       }
-      const dismissed = readDismissed("experimental");
-      handle = candidate;
-      experimentalRelease = release;
-      candidate = null;
+      // Experimental builds only ever installed through the Windows installer, which is gone.
       set({
-        status: "available",
-        version: release.version,
-        experimentalVersion: release.experimentalVersion,
-        buildId: release.buildId,
-        notes: release.notes,
-        handoff: plan,
-        dismissed,
-        panelOpen: manual || dismissed !== release.version,
+        status: "unavailable",
+        error: t("No verified experimental build is available for this device yet."),
       });
       return;
     }
     const { discoverGithubUpdate } = await import("./github-update");
     const { getVersion } = await import("@tauri-apps/api/app");
-    const release = await discoverGithubUpdate(await getVersion(), await probeHandoff(), selected);
+    const release = await discoverGithubUpdate(await getVersion(), await platformKey(), selected);
     if (!currentRequest(request, selected)) return;
     if (!release) {
-      set({ status: "uptodate", version: null, notes: null, handoff: null });
+      set({ status: "uptodate", version: null, notes: null });
       return;
     }
     // On the Mac the release also carries a signed app archive (latest.json): the updater
     // downloads it, swaps the app in place and relaunches, as Mac apps update. A release
     // without one keeps the link to its page.
-    if (!release.handoff) {
-      try {
-        const { isMacDesktop } = await import("@/lib/platform");
-        if (isMacDesktop()) {
-          candidate = (await check({ timeout: NATIVE_CHECK_TIMEOUT_MS })) as UpdateHandle | null;
-          if (!currentRequest(request, selected)) return;
-          if (candidate && candidate.version === release.version) {
-            handle = candidate;
-            candidate = null;
-          }
+    try {
+      const { isMacDesktop } = await import("@/lib/platform");
+      if (isMacDesktop()) {
+        candidate = (await check({ timeout: NATIVE_CHECK_TIMEOUT_MS })) as UpdateHandle | null;
+        if (!currentRequest(request, selected)) return;
+        if (candidate && candidate.version === release.version) {
+          handle = candidate;
+          candidate = null;
         }
-      } catch (e) {
-        // Download asks again, so one failed request does not send the user to the browser.
-        logFailure("check", e);
       }
+    } catch (e) {
+      // Download asks again, so one failed request does not send the user to the browser.
+      logFailure("check", e);
     }
     const dismissed = readDismissed();
     releaseDownloadUrl = release.url;
@@ -388,7 +304,6 @@ export async function checkForUpdate(manual = false): Promise<void> {
       version: release.version,
       channel: release.channel,
       notes: release.notes,
-      handoff: release.handoff,
       size: release.size,
       dismissed,
       panelOpen: manual || dismissed !== release.version,
@@ -411,88 +326,15 @@ export async function checkForUpdate(manual = false): Promise<void> {
   }
 }
 
-async function refreshBetaReturnContext(): Promise<void> {
-  if (!IS_TAURI) return;
+// The name release assets give this machine, as in "darwin-aarch64".
+async function platformKey(): Promise<string | null> {
   try {
-    const [{ getVersion }, probe] = await Promise.all([
-      import("@tauri-apps/api/app"),
-      probeHandoff(),
-    ]);
-    if (!probe || !betaReturnSupported(probe)) return;
-    const installed = await getVersion();
-    if (readBetaReturnContext(installed)) return;
-    if (await discoverBetaReturnContext(installed, probe.platformKey, readExperimentalManifest))
-      set({});
+    const { arch, platform } = await import("@tauri-apps/plugin-os");
+    const os = platform();
+    return `${os === "macos" ? "darwin" : os}-${arch()}`;
   } catch {
-    // Keep recovery unavailable on network/storage failure; never invent a target.
+    return null;
   }
-}
-
-export async function prepareBetaReturn(version: string): Promise<void> {
-  if (import.meta.env.DEV) return;
-  if (!IS_TAURI || updateChannelLocked() || state.status === "checking") return;
-  clearStagedUpdate();
-  const request = revision;
-  const selected = selectedUpdateChannel();
-  set({
-    intent: "return-beta",
-    channel: "beta",
-    status: "checking",
-    version,
-    experimentalVersion: null,
-    manualCheck: true,
-  });
-  try {
-    const [{ getVersion }, probe] = await Promise.all([
-      import("@tauri-apps/api/app"),
-      probeHandoff(),
-    ]);
-    const installed = await getVersion();
-    const context = readBetaReturnContext(installed);
-    if (!currentRequest(request, selected)) return;
-    if (
-      !context ||
-      installed !== context.version ||
-      !betaReturnSupported(probe) ||
-      probe?.platformKey !== context.platformKey
-    )
-      throw new Error("unavailable");
-    const saved = context.targets.find((entry) => entry.version === version);
-    // Re-read the source build's immutable approval, not today's experimental
-    // latest pointer, which may already describe another build.
-    const raw = await readExperimentalManifest(
-      `experimental/${context.version}/${context.buildId}/manifest.json`,
-    );
-    if (!currentRequest(request, selected)) return;
-    const release = parseExperimentalRelease(raw, context.platformKey);
-    const target =
-      release?.version === context.version &&
-      release.experimentalVersion === context.experimentalVersion &&
-      release.buildId === context.buildId
-        ? parseBetaReturnTargets(release.returnToBeta, context.version, context.platformKey).find(
-            (entry) => entry.version === version,
-          )
-        : null;
-    if (!saved || !target || JSON.stringify(saved) !== JSON.stringify(target))
-      throw new Error("changed");
-    set({ status: "available", handoff: target, notes: target.notes, panelOpen: false });
-  } catch {
-    if (currentRequest(request, selected))
-      set({
-        status: "error",
-        error: t("Couldn't verify this return to beta. Check your connection and try again."),
-      });
-  }
-}
-
-async function saveTransitionBackup(): Promise<void> {
-  const [{ buildBackup, DEFAULT_BACKUP_SECTIONS }, { invoke }] = await Promise.all([
-    import("@/lib/backup"),
-    import("@tauri-apps/api/core"),
-  ]);
-  // Sign-ins and keys stay in the keychain across the change; the file is plain text.
-  const backup = await buildBackup([...DEFAULT_BACKUP_SECTIONS]);
-  await invoke("handoff_save_backup", { content: JSON.stringify(backup) });
 }
 
 // The installed app's console goes nowhere, so the last failure is also kept where it can be read.
@@ -564,47 +406,6 @@ export async function downloadUpdate(): Promise<void> {
     clearStagedUpdate();
     return;
   }
-  if (
-    state.intent === "update" &&
-    state.channel === "experimental" &&
-    !(await verifyExperimentalAction(request, selected))
-  ) {
-    return;
-  }
-  const plan = state.handoff;
-  if (plan) {
-    if (!plan.verifiable) {
-      void openHandoffDownload();
-      return;
-    }
-    set({
-      status: "downloading",
-      progress: 0,
-      downloadedBytes: 0,
-      totalBytes: plan.size ?? 0,
-      error: null,
-    });
-    try {
-      await stageHandoff(plan, ({ received, total, verifying }) => {
-        if (!currentRequest(request, selected)) return;
-        const size = total ?? plan.size ?? 0;
-        set({
-          downloadedBytes: verifying ? size : received,
-          totalBytes: size,
-          progress: size > 0 ? Math.min(1, received / size) : 0,
-        });
-      });
-      if (currentRequest(request, selected)) set({ status: "downloaded", progress: 1 });
-      else {
-        set({ status: "idle" });
-        clearStagedUpdate();
-      }
-    } catch (e) {
-      downloadFailed(e);
-      if (!currentRequest(request, selected)) clearStagedUpdate();
-    }
-    return;
-  }
   const { isMacDesktop } = await import("@/lib/platform");
   // A second click, or a new check, may have arrived while that loaded.
   if (!currentRequest(request, selected) || state.status !== "available") return;
@@ -666,67 +467,6 @@ export async function installUpdate(): Promise<void> {
     clearStagedUpdate();
     return;
   }
-  if (
-    state.intent === "update" &&
-    state.channel === "experimental" &&
-    !(await verifyExperimentalAction(request, selected))
-  ) {
-    return;
-  }
-  const plan = state.handoff;
-  if (plan) {
-    set({ status: "installing", error: null, installFailed: false });
-    try {
-      if (state.intent === "return-beta" || state.channel === "experimental") {
-        if (plan.recoveryProtocol !== 1) throw new Error("A recoverable installer is required.");
-        await saveTransitionBackup();
-        if (!currentRequest(request, selected)) throw new Error("The update channel changed.");
-        if (state.channel === "experimental") {
-          const probe = await probeHandoff();
-          if (!experimentalRelease || !probe || !currentRequest(request, selected))
-            throw new Error("The update changed.");
-          saveBetaReturnContext(
-            experimentalRelease.version,
-            experimentalRelease.experimentalVersion,
-            experimentalRelease.buildId,
-            probe.platformKey,
-            experimentalRelease.returnToBeta,
-          );
-        }
-      }
-      localStorage.setItem(
-        PENDING_KEY,
-        JSON.stringify({
-          version: plan.version,
-          payloadVersion: plan.payloadVersion,
-          handoff: true,
-          intent: state.intent,
-          recoverable: plan.recoveryProtocol === 1,
-          channel: state.channel,
-          buildId: state.buildId,
-          experimentalVersion: state.experimentalVersion,
-          at: Date.now(),
-        }),
-      );
-    } catch {
-      clearPending();
-      if (state.intent === "return-beta" || state.channel === "experimental") {
-        set({
-          status: "error",
-          error: t("Couldn't save the recovery backup. Free some storage and try again."),
-          panelOpen: false,
-        });
-        return;
-      }
-    }
-    try {
-      await launchHandoff();
-    } catch (e) {
-      clearPending();
-      set({ status: "error", error: String(e), installFailed: true, panelOpen: true });
-    }
-    return;
-  }
   if (!handle) return;
   set({ status: "installing", error: null, installFailed: false });
   try {
@@ -752,7 +492,7 @@ export async function installUpdate(): Promise<void> {
       await invoke("stop_stremio_sidecar");
       await new Promise((r) => setTimeout(r, 600));
     } catch {
-      /* best-effort: the NSIS preinstall hook also kills the sidecar */
+      /* best-effort */
     }
     if (!currentRequest(request, selected)) {
       clearPending();
@@ -790,110 +530,17 @@ export async function openManualDownload(): Promise<void> {
   openUrl(releaseDownloadUrl || "https://github.com/Xhadou/Harbor/releases");
 }
 
-export async function openHandoffDownload(): Promise<void> {
-  if (state.channel === "experimental") {
-    await checkForUpdate(true);
-    return;
-  }
-  const url = state.handoff?.url;
-  const { openUrl } = await import("@/lib/window");
-  openUrl(url || HARBOR_API_BASE);
-}
-
 function clearPending(): void {
   try {
     localStorage.removeItem(PENDING_KEY);
   } catch {}
 }
 
-async function detectFailedHandoff(pending: {
-  version?: string;
-  payloadVersion?: number;
-  channel?: UpdateChannel;
-  intent?: "update" | "return-beta";
-  recoverable?: boolean;
-  experimentalVersion?: string;
-  returnPreferenceUndo?: unknown;
-}): Promise<boolean> {
-  if (pending.intent === "return-beta") {
-    const { getVersion } = await import("@tauri-apps/api/app");
-    if (
-      pending.version &&
-      returnedToExactVersion(await getVersion(), pending.version) &&
-      selectedUpdateChannel() === "beta"
-    ) {
-      return false;
-    }
-    // Keep the undo journal if a quota/write error prevented restoring channel
-    // flags, or while the target is still waiting for its startup acknowledgement.
-    if (!pending.returnPreferenceUndo) clearPending();
-    set({
-      intent: "return-beta",
-      status: "error",
-      installFailed: true,
-      version: pending.version ?? null,
-      experimentalVersion: pending.experimentalVersion ?? null,
-      channel: selectedUpdateChannel(),
-      error: t(
-        "Return to beta did not finish. Your recovery files have been kept. Try again from Experimental builds.",
-      ),
-      panelOpen: true,
-    });
-    return true;
-  }
-  const probe = await probeHandoff();
-  const want = pending.payloadVersion ?? 0;
-  if (!probe || probe.payloadVersion >= want) {
-    if (!pending.recoverable) clearPending();
-    return false;
-  }
-  clearPending();
-  const experimental = pending.channel === "experimental";
-  let plan: HandoffPlan | null = null;
-  if (!experimental) {
-    try {
-      const [{ discoverGithubUpdate }, { getVersion }] = await Promise.all([
-        import("./github-update"),
-        import("@tauri-apps/api/app"),
-      ]);
-      const release = await discoverGithubUpdate(
-        await getVersion(),
-        probe,
-        pending.channel === "beta"
-          ? "beta"
-          : pending.channel === "stable"
-            ? "stable"
-            : normalUpdateChannel(),
-      );
-      plan = release?.handoff ?? null;
-      releaseDownloadUrl = release?.url ?? null;
-    } catch {
-      // The error card still offers the GitHub releases page when discovery is offline.
-    }
-  }
-  set({
-    status: "error",
-    installFailed: true,
-    version: pending.version ?? null,
-    experimentalVersion: pending.experimentalVersion ?? null,
-    handoff: plan,
-    error: t("Harbor Shipyard did not finish updating Harbor. Check for updates to try again."),
-    channel: pending.channel ?? selectedUpdateChannel(),
-    panelOpen: true,
-  });
-  return true;
-}
-
 async function detectFailedUpdate(): Promise<boolean> {
   if (!IS_TAURI) return false;
   let pending: {
     version?: string;
-    payloadVersion?: number;
-    handoff?: boolean;
     channel?: UpdateChannel;
-    intent?: "update" | "return-beta";
-    recoverable?: boolean;
-    experimentalVersion?: string;
     from?: string;
     notes?: string | null;
   } | null = null;
@@ -902,7 +549,6 @@ async function detectFailedUpdate(): Promise<boolean> {
   } catch {
     pending = null;
   }
-  if (pending?.handoff) return detectFailedHandoff(pending);
   if (!pending?.version) return false;
   let current: string | null = null;
   try {
@@ -961,14 +607,12 @@ export function clearStagedUpdate(): void {
   if (updateChannelLocked()) return;
   revision += 1;
   releaseDownloadUrl = null;
-  experimentalRelease = null;
   checkedChannel = selectedUpdateChannel();
   if (handle) {
     void handle.close().catch(() => {});
     handle = null;
   }
   set({
-    intent: "update",
     status: "idle",
     version: null,
     experimentalVersion: null,
@@ -978,7 +622,6 @@ export function clearStagedUpdate(): void {
     totalBytes: 0,
     error: null,
     panelOpen: false,
-    handoff: null,
     size: null,
     errorStep: null,
     buildId: null,
@@ -1038,7 +681,6 @@ export function startUpdateWatcher(): void {
   if (import.meta.env.DEV || isContextReview()) return;
   if (started || !IS_TAURI) return;
   started = true;
-  void refreshBetaReturnContext();
   subscribeExperimentalAccess(() => {
     if (!currentExperimentalAccess()) revokeExperimentalAccess();
   });

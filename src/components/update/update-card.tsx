@@ -6,14 +6,12 @@ import {
   dismissUpdate,
   downloadUpdate,
   installUpdate,
-  openHandoffDownload,
   openManualDownload,
   retryUpdate,
   type UpdateState,
 } from "@/lib/updater/use-update";
 import { experimentalReleaseNote } from "@/lib/updater/experimental-notes";
 import { updateNotes } from "@/lib/updater/update-notes";
-import { isWindowsDesktop } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
 import { RichNote } from "./rich-notes";
 import { Swap } from "./update-surface";
@@ -97,19 +95,17 @@ function Body({ u, done }: { u: UpdateState; done: UpdateState["justUpdated"] })
   const title =
     status === "done"
       ? t("Up to date")
-      : u.intent === "return-beta"
-        ? t("Return to beta")
-        : status === "downloaded"
-          ? t("update.ready")
-          : status === "installing"
-            ? t("update.installing")
-            : status === "downloading"
-              ? t("update.downloading")
-              : status === "error"
-                ? u.installFailed
-                  ? t("Finish updating Harbor")
-                  : t("update.failed")
-                : t("update.available");
+      : status === "downloaded"
+        ? t("update.ready")
+        : status === "installing"
+          ? t("update.installing")
+          : status === "downloading"
+            ? t("update.downloading")
+            : status === "error"
+              ? u.installFailed
+                ? t("Finish updating Harbor")
+                : t("update.failed")
+              : t("update.available");
   return (
     <div className="flex flex-col gap-3">
       <div>
@@ -134,18 +130,6 @@ function Body({ u, done }: { u: UpdateState; done: UpdateState["justUpdated"] })
         )}
       </div>
 
-      {!done && u.handoff && status !== "error" && (
-        <p className="text-[12px] leading-relaxed text-ink-subtle">
-          {u.handoff.verifiable
-            ? t(
-                "This one also replaces Harbor's bundled players and tools, so it installs through Harbor Shipyard. Harbor closes, the installer finishes, then Harbor reopens.",
-              )
-            : t(
-                "This one installs through Harbor Shipyard, but the update manifest carries no signature for it. Harbor will not run an installer it cannot verify. Download it and run it yourself.",
-              )}
-        </p>
-      )}
-
       <UpdateNotes u={u} done={done} />
 
       {status === "downloading" && (
@@ -165,9 +149,7 @@ function Body({ u, done }: { u: UpdateState; done: UpdateState["justUpdated"] })
       {status === "installing" && (
         <div className="flex items-center gap-2.5 text-[12.5px] text-ink-muted">
           <Loader2 size={16} className="animate-spin text-accent" />
-          {u.handoff
-            ? t("Harbor is closing. Harbor Shipyard will finish and reopen it.")
-            : t("update.restartAuto")}
+          {t("update.restartAuto")}
         </div>
       )}
 
@@ -228,16 +210,6 @@ function Failure({ u }: { u: UpdateState }) {
       ) : (
         <p className="line-clamp-4 break-words">{u.error ?? t("update.errorServer")}</p>
       )}
-      {u.installFailed &&
-        u.channel !== "experimental" &&
-        u.intent !== "return-beta" &&
-        isWindowsDesktop() && (
-          <p className="mt-1.5 text-ink-subtle">
-            {t(
-              "Download and run the installer to finish updating. If it keeps failing, run it as administrator once.",
-            )}
-          </p>
-        )}
     </div>
   );
 }
@@ -254,18 +226,14 @@ function Actions({ u, done }: { u: UpdateState; done: boolean }) {
     return (
       <Row>
         <Ghost onClick={dismissUpdate}>{t("update.later")}</Ghost>
-        <Primary onClick={() => void downloadUpdate()}>
-          {u.handoff && !u.handoff.verifiable ? t("Download installer") : t("update.download")}
-        </Primary>
+        <Primary onClick={() => void downloadUpdate()}>{t("update.download")}</Primary>
       </Row>
     );
   if (u.status === "downloaded")
     return (
       <Row>
         <Ghost onClick={dismissUpdate}>{t("update.later")}</Ghost>
-        <Primary onClick={() => void installUpdate()}>
-          {u.handoff ? t("Install and reopen") : t("update.installRestart")}
-        </Primary>
+        <Primary onClick={() => void installUpdate()}>{t("update.installRestart")}</Primary>
       </Row>
     );
   if (u.status !== "error") return null;
@@ -274,17 +242,15 @@ function Actions({ u, done }: { u: UpdateState; done: boolean }) {
     <div className="flex flex-col gap-2.5">
       <Row>
         <Ghost onClick={closeUpdatePanel}>{t("common.close")}</Ghost>
-        {u.intent === "return-beta" ? null : installer ? (
-          <Primary onClick={() => void (u.handoff ? openHandoffDownload() : openManualDownload())}>
-            {t("Download installer")}
-          </Primary>
+        {installer ? (
+          <Primary onClick={() => void openManualDownload()}>{t("Download installer")}</Primary>
         ) : (
           <Primary onClick={() => void retryUpdate()} busy={u.retrying}>
             {t("Retry")}
           </Primary>
         )}
       </Row>
-      {u.errorStep === "download" && u.channel !== "experimental" && !u.handoff && (
+      {u.errorStep === "download" && u.channel !== "experimental" && (
         <button
           type="button"
           onClick={() => void openManualDownload()}

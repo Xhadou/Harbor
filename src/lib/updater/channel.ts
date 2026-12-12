@@ -60,7 +60,3 @@ export function writeUpdateChannel(channel: UpdateChannel): boolean {
     return false;
   }
 }
-
-export function updateHeaders(channel: UpdateChannel): { headers: Record<string, string> } {
-  return { headers: { "x-harbor-channel": channel } };
-}

@@ -15,7 +15,6 @@ import { hdrOverlayEmitAction } from "@/lib/hdr-overlay";
 import "@/index.css";
 import "flag-icons/css/flag-icons.min.css";
 import { startTaskbarProgress } from "@/lib/download/taskbar-progress";
-import { completeBetaReturnPreferences } from "@/lib/updater/beta-return";
 import { proactiveStorageCleanup } from "@/lib/storage-recovery";
 
 // The small windows (captions, overlays, picture in picture) load this same page. Each is
@@ -38,8 +37,6 @@ const VideoPipApp = lazy(() =>
 // The awards table is 2.6 MB of data that has to be in place before the first card is drawn.
 // Asked for here, it is fetched and parsed beside this script, not as part of it.
 const awardsReady = import("@/lib/awards-history-eager").catch(() => {});
-
-let returnPreferencesReady = true;
 
 function detectRemoteMode(): boolean {
   try {
@@ -197,17 +194,6 @@ function MainRoot() {
     if (!appReady || !("__TAURI_INTERNALS__" in window)) return;
     void import("@tauri-apps/api/core").then(async ({ invoke }) => {
       await invoke("harbor_startup_ready").catch(() => {});
-      if (returnPreferencesReady) {
-        try {
-          await invoke("handoff_confirm");
-          const pending = JSON.parse(localStorage.getItem("harbor.update.pending") ?? "null");
-          if (pending?.recoverable && pending.version === __APP_VERSION__) {
-            localStorage.removeItem("harbor.update.pending");
-          }
-        } catch {
-          /* Keep pending state and recovery files if startup cannot be acknowledged. */
-        }
-      }
     });
   }, [appReady]);
 
@@ -249,17 +235,6 @@ async function mount() {
   // the boot splash never clears. Cleaning up from inside a component is too late.
   if (!isAuxWindow) proactiveStorageCleanup();
   await loadInstallFeatures();
-  if (
-    "__TAURI_INTERNALS__" in window &&
-    !isHdrOverlay &&
-    !isModal &&
-    !isCaptions &&
-    !isPip &&
-    !isVideoPip &&
-    !isRemote
-  ) {
-    returnPreferencesReady = completeBetaReturnPreferences(__APP_VERSION__);
-  }
   await Promise.all([awardsReady, loadSecrets(), ensureUiLocale(getUiLanguage())]);
   // Keys an older build left in stored copies of the settings move to the secret store.
   if (!isAuxWindow && "__TAURI_INTERNALS__" in window) moveSecretsOutOfStoredSettings();
