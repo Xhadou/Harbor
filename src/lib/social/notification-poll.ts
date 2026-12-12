@@ -37,7 +37,8 @@ export function msUntilPollAllowed(lastAt: number, now: number, active: boolean)
   return Math.max(msUntilNextPoll(lastAt, now, active), pollBackoff.remaining(now));
 }
 
-export type NotificationState = NotificationFeed & { pending: PendingRequest[] };
+// `pending` is null when the pending-requests call failed, so the list on screen stays as it was.
+export type NotificationState = NotificationFeed & { pending: PendingRequest[] | null };
 
 // A server that has not been updated answers the poll with a 404. That is remembered so the
 // two old calls are not preceded by a failing one every cycle; it is asked again after an hour
@@ -95,10 +96,10 @@ async function requestNotificationState(
   }
   const [feed, pending] = await Promise.all([
     fetchAllNotifications(signal),
-    // A failed pending call leaves the list empty, but a rate limit has to reach the poll.
+    // A failed pending call reports no list, but a rate limit has to reach the poll.
     fetchPendingRequests(signal).catch((error: unknown) => {
       if (rateLimitDelayOf(error) !== null) throw error;
-      return [] as PendingRequest[];
+      return null;
     }),
   ]);
   return { ...feed, pending };

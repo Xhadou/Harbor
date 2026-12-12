@@ -13,7 +13,7 @@ const MIN = 60_000;
  * The real hook with the real poll module, on a fake clock and fake timers. Only the network
  * edge, the sign-in state and the stores around the hook are stand-ins.
  */
-async function mount(routes: { poll: () => Response }) {
+async function mount(routes: { poll: (path: string) => Response }) {
   const dom = new JSDOM("<!doctype html><div id='app'></div>");
   const win = dom.window as unknown as Window & typeof globalThis;
   let clock = 1_000_000;
@@ -34,9 +34,9 @@ async function mount(routes: { poll: () => Response }) {
   const realFetch = globalThis.fetch;
   Date.now = () => clock;
   const polls: number[] = [];
-  globalThis.fetch = (async () => {
+  globalThis.fetch = (async (input: unknown) => {
     polls.push(clock);
-    return routes.poll();
+    return routes.poll(new URL(String(input)).pathname.replace(/^.*(?=\/social\/)/, ""));
   }) as typeof fetch;
   Object.assign(globalThis, {
     window: dom.window,
@@ -75,8 +75,9 @@ async function mount(routes: { poll: () => Response }) {
     assert.ok(id in dependencies, `unexpected import ${id}`);
     return dependencies[id];
   }, exports);
+  let latest: { pending: unknown[] } = { pending: [] };
   function Fixture() {
-    exports.useNotificationCenter();
+    latest = exports.useNotificationCenter() as { pending: unknown[] };
     return null;
   }
   const root = createRoot(dom.window.document.querySelector("#app")!);
@@ -98,6 +99,7 @@ async function mount(routes: { poll: () => Response }) {
   await React.act(async () => root.render(React.createElement(Fixture)));
   return {
     polls,
+    pending: () => latest.pending,
     pendingTimers: () => timers.size,
     advance,
     fire: async (target: "window" | "document", type: string) =>
@@ -278,6 +280,31 @@ test("unmounting clears the timer, the listeners and the author subscription", a
     await h.fire("window", "focus");
     assert.equal(h.polls.length, 1);
     assert.equal(h.pendingTimers(), 0);
+  } finally {
+    h.done();
+  }
+});
+
+test("a poll whose pending call fails leaves the friend requests on screen", async () => {
+  poll.forgetMissingPollRoute();
+  poll.forgetPollBackoff();
+  const request = { edgeId: "e1", from: { handle: "sam", alias: "Sam" }, createdAt: "2026-01-01" };
+  let round = 0;
+  const h = await mount({
+    poll: (path) => {
+      if (path === "/social/me/poll")
+        return round++ === 0
+          ? new Response(JSON.stringify({ notifications: [], unread: 0, pending: [request] }))
+          : new Response("{}", { status: 404 });
+      if (path === "/social/me/notifications")
+        return new Response(JSON.stringify({ notifications: [], unread: 0 }));
+      return new Response("{}", { status: 500 });
+    },
+  });
+  try {
+    assert.equal(h.pending().length, 1);
+    await h.advance(2 * MIN);
+    assert.equal(h.pending().length, 1, "the list from the last good poll is still shown");
   } finally {
     h.done();
   }

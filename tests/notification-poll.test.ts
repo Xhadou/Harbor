@@ -170,7 +170,7 @@ test("a 404 fallback whose notifications call fails keeps the previous list inst
   }
 });
 
-test("a 404 fallback still answers when only the pending call fails", async () => {
+test("a 404 fallback whose pending call fails answers without a pending list, so the shown one stays", async () => {
   forgetMissingPollRoute();
   const s = server({
     "/social/me/notifications": ok({ notifications: [note], unread: 1 }),
@@ -179,7 +179,7 @@ test("a 404 fallback still answers when only the pending call fails", async () =
   try {
     const state = await fetchNotificationState(undefined, 1);
     assert.equal(state.items.length, 1);
-    assert.deepEqual(state.pending, []);
+    assert.equal(state.pending, null);
   } finally {
     s.restore();
   }

@@ -44,7 +44,7 @@ export function useNotificationCenter() {
       if (ac.signal.aborted) return;
       setItems(state.items);
       setUnread(state.unread);
-      setPending(state.pending);
+      if (state.pending) setPending(state.pending);
     } catch {
       // A failed poll keeps what is shown; the next one tries again.
     } finally {
