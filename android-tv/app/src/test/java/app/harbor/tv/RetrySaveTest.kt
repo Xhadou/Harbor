@@ -38,3 +38,23 @@ class RetrySaveTest {
         assertEquals(1, tries)
     }
 }
+
+class WriteThenRefreshTest {
+    @Test fun theListIsRefreshedAfterAWrite() = kotlinx.coroutines.test.runTest {
+        val log = mutableListOf<String>()
+        writeThenRefresh({ log += "write" }, { log += "refresh" }, { log += "failed" })
+        assertEquals(listOf("write", "refresh"), log)
+    }
+
+    @Test fun theListIsRefreshedEvenWhenTheWriteFails() = kotlinx.coroutines.test.runTest {
+        val log = mutableListOf<String>()
+        writeThenRefresh({ throw networkFailure() }, { log += "refresh" }, { log += "failed" })
+        assertEquals(listOf("failed", "refresh"), log)
+    }
+
+    @Test fun aFailingRefreshIsReportedToo() = kotlinx.coroutines.test.runTest {
+        val seen = mutableListOf<Throwable>()
+        writeThenRefresh({}, { error("no shelf") }, { seen += it })
+        assertEquals(1, seen.size)
+    }
+}

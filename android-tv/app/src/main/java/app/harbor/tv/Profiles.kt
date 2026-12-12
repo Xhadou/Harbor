@@ -52,8 +52,9 @@ class HarborAccount(private val prefs: SharedPreferences) {
     private fun isOwn(key: String) = key.substringAfterLast(':') in ownSections
     private val ROSTER = "account:profiles"
     private fun keyOf(d: kotlinx.serialization.json.JsonElement) = d.jsonObject["key"]?.jsonPrimitive?.contentOrNull.orEmpty()
-    private var token: String? = prefs.getString("harborToken", null)
-    private var refresh: String? = prefs.getString("harborRefresh", null)
+    // Written by sign-in and renewal on IO threads, read by every request.
+    @Volatile private var token: String? = prefs.getString("harborToken", null)
+    @Volatile private var refresh: String? = prefs.getString("harborRefresh", null)
 
     val signedIn: Boolean get() = token != null
     val username: String? get() = prefs.getString("harborUser", null)
@@ -76,6 +77,7 @@ class HarborAccount(private val prefs: SharedPreferences) {
         val t = d?.get("token")?.jsonPrimitive?.contentOrNull ?: throw apiFailure(code, text)
         token = t
         refresh = d["refresh"]?.jsonPrimitive?.contentOrNull
+        renewals.reset()
         prefs.edit().putString("harborToken", t).putString("harborRefresh", refresh)
             .putString("harborUser", d["user"]?.jsonObject?.get("username")?.jsonPrimitive?.contentOrNull ?: username)
             .putString("harborUserId", d["user"]?.jsonObject?.get("id")?.jsonPrimitive?.contentOrNull).apply()
@@ -83,15 +85,34 @@ class HarborAccount(private val prefs: SharedPreferences) {
 
     fun signOut() {
         token = null; refresh = null
+        renewals.reset()
         prefs.edit().remove("harborToken").remove("harborRefresh").remove("harborUser").remove("harborUserId").remove("roster").apply()
     }
 
+    /**
+     * Trades the refresh secret for a new token. False when the server refused it for good (the
+     * session is over); a failure to reach the server, or a busy one, throws a retryable
+     * [HarborException] and leaves the session as it was.
+     */
     private suspend fun renew(): Boolean {
         val r = refresh ?: return false
-        val d = runCatching {
-            Parser.parseToJsonElement(Net.post("$api/identity/api/token/refresh", buildJsonObject { put("refresh", r) }.toString())).jsonObject
-        }.getOrNull() ?: return false
-        val t = d["token"]?.jsonPrimitive?.contentOrNull ?: return false
+        val body = buildJsonObject { put("refresh", r) }.toString()
+        val (code, text) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val req = Request.Builder().url("$api/identity/api/token/refresh")
+                .post(body.toRequestBody("application/json".toMediaType())).build()
+            try {
+                Net.client.newCall(req).execute().use { it.code to it.body?.string().orEmpty() }
+            } catch (e: java.io.IOException) {
+                throw networkFailure()
+            }
+        }
+        if (code !in 200..299) {
+            val failure = apiFailure(code, text)
+            if (failure.retryable) throw failure
+            return false
+        }
+        val d = runCatching { Parser.parseToJsonElement(text).jsonObject }.getOrNull() ?: throw unexpectedAnswer()
+        val t = d["token"]?.jsonPrimitive?.contentOrNull ?: throw unexpectedAnswer()
         token = t
         refresh = d["refresh"]?.jsonPrimitive?.contentOrNull ?: r
         prefs.edit().putString("harborToken", t).putString("harborRefresh", refresh).apply()
@@ -109,7 +130,10 @@ class HarborAccount(private val prefs: SharedPreferences) {
         try {
             val began = renewals.generation
             var r = once()
-            if (r.code == 401 && renewals.after401(began)) { r.close(); r = once() }
+            if (r.code == 401) {
+                val renewed = try { renewals.after401(began) } catch (e: Throwable) { r.close(); throw e }
+                if (renewed) { r.close(); r = once() }
+            }
             r.use {
                 val text = it.body?.string().orEmpty()
                 if (!it.isSuccessful) throw apiFailure(it.code, text)

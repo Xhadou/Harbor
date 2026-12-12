@@ -88,14 +88,32 @@ internal fun tooLarge() = HarborException(413, "too_large", TOO_LARGE)
  * must not each renew: every renewal issues a fresh secret, and a stale reply stored last ends
  * the session at its next renewal. A request refused after another one has already renewed
  * simply uses the new token.
+ *
+ * A renewal the server refused for good is remembered for [REMEMBER_FAILURE_MS], so a run of
+ * saves against a dead session does not ask again each time; a signing in forgets it. A renewal
+ * that could not reach the server throws instead and is not remembered: the session is still good.
  */
-internal class Renewals(private val renew: suspend () -> Boolean) {
+internal class Renewals(private val now: () -> Long = System::currentTimeMillis, private val renew: suspend () -> Boolean) {
     private val lock = Mutex()
     @Volatile var generation = 0L
         private set
+    @Volatile private var failedAt = NEVER
 
     /** True when the token is fresh to try again: renewed now, or already renewed since `began` (the generation the request was sent under). */
     suspend fun after401(began: Long): Boolean = lock.withLock {
-        if (generation != began) true else renew().also { if (it) generation++ }
+        when {
+            generation != began -> true
+            failedAt != NEVER && now() - failedAt < REMEMBER_FAILURE_MS -> false
+            renew() -> { failedAt = NEVER; generation++; true }
+            else -> { failedAt = now(); false }
+        }
+    }
+
+    /** A new sign-in: the session behind an earlier failure is gone. */
+    fun reset() { failedAt = NEVER }
+
+    companion object {
+        const val REMEMBER_FAILURE_MS = 30_000L
+        private const val NEVER = Long.MIN_VALUE
     }
 }

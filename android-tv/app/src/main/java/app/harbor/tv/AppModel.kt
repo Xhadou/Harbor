@@ -81,8 +81,17 @@ private const val MAX_FALLBACKS = 3
 /** First try at once, then after 5 s, 20 s and a minute: long enough to ride out a slow spell. */
 private val SAVE_RETRY_WAITS_MS = longArrayOf(0, 5_000, 20_000, 60_000)
 
-/** A failure worth another try: Harbor refusing for good (too large, bad request) would only fail again. */
-internal fun Throwable.canRetry(): Boolean = (this as? HarborException)?.retryable ?: true
+/** A failure the same request may get past later (no connection, a busy server); Harbor refusing for good (too large, bad request) would only fail again. */
+internal fun Throwable.mayPassLater(): Boolean = (this as? HarborException)?.retryable ?: true
+
+/**
+ * Runs `write`, then `refresh` whether or not the write got through: the list on screen follows
+ * what the stores hold now, and a failed write is still reported to `onFailure`.
+ */
+internal suspend fun writeThenRefresh(write: suspend () -> Unit, refresh: () -> Unit, onFailure: (Throwable) -> Unit) {
+    try { write() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { onFailure(e) }
+    try { refresh() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { onFailure(e) }
+}
 
 /**
  * Runs `attempt` after each wait in turn until it succeeds, and stops once the save is no
@@ -1454,16 +1463,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         GlobalScope.launch {
             retrying(seq) {
                 vaultWrites.withLock {
-                    var reached = true
+                    var settled = true
                     val ok = runCatching { vault.recordWatching(profile.syncId, cw, resumeKey, resume, finishedMovie) }
-                        .onFailure { reached = !it.canRetry(); android.util.Log.w("HarborTV", "vault write failed: $it") }.getOrDefault(false)
+                        .onFailure { settled = !it.mayPassLater(); android.util.Log.w("HarborTV", "vault write failed: $it") }.getOrDefault(false)
                     android.util.Log.i("HarborTV", "vault watching write ${if (ok) "sent" else "not sent"}")
-                    if (reached && watched && !alreadyWatched(profile, p.id, season, episode)) {
+                    if (settled && watched && !alreadyWatched(profile, p.id, season, episode)) {
                         val sent = runCatching { vault.recordWatched(profile.syncId, p.id, season, episode) }
-                            .onFailure { reached = !it.canRetry(); android.util.Log.w("HarborTV", "vault watched write failed: $it") }.getOrDefault(false)
+                            .onFailure { settled = !it.mayPassLater(); android.util.Log.w("HarborTV", "vault watched write failed: $it") }.getOrDefault(false)
                         android.util.Log.i("HarborTV", "vault watched write ${if (sent) "sent" else "not sent"}")
                     }
-                    reached
+                    settled
                 }
             }
         }
@@ -1665,16 +1674,18 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      */
     fun removeFromContinue(item: LibItem) {
         continueWatching = continueWatching.filter { it._id != item._id }
+        // Who and what this is for are fixed now: the write suspends, and the profile may be switched meanwhile.
+        val profile = active
+        val key = activeKey
+        val apart = privateWatching
         viewModelScope.launch {
-            runCatching { dropFromContinue(item) }
+            runCatching { dropFromContinue(item, profile, key, apart) }
                 .onFailure { android.util.Log.w("HarborTV", "continue watching removal failed: $it") }
         }
     }
 
     /** The write behind [removeFromContinue]: the vault's dismissal or the cloud item forgetting its place. */
-    private suspend fun dropFromContinue(item: LibItem) {
-        val profile = active
-        val key = activeKey
+    private suspend fun dropFromContinue(item: LibItem, profile: TvProfile?, key: String?, privateWatching: Boolean) {
         val offCloud = !item._id.startsWith("tt") && !item._id.startsWith("tmdb:")
         if (profile != null && (privateWatching || offCloud)) {
             if (!vault.recordDismissed(profile.syncId, listOf(item._id), item.state?.video_id)) android.util.Log.w("HarborTV", "dismissal not sealed")
@@ -1710,23 +1721,30 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (card != null) continueWatching = continueWatching.filter { it._id != id }
         val profile = active
         val key = activeKey
-        val cloud = !privateWatching && id.startsWith("tt") && key != null
+        val apart = privateWatching
+        val cloud = !apart && id.startsWith("tt") && key != null
         viewModelScope.launch {
-            runCatching {
-                if (profile != null) {
-                    val sealed = if (on) vault.recordWatched(profile.syncId, id, season, episode) else vault.recordUnwatched(profile.syncId, id, season, episode)
-                    if (!sealed) android.util.Log.w("HarborTV", "watched mark not sealed")
-                }
-                if (cloud && key != null) {
-                    if (episodic) {
-                        val videos = open?.videos ?: Stremio.meta(addons, type, id, name).videos
-                        Stremio.setEpisodeWatched(key, id, name, poster, videos, season!!, episode!!, on)
-                    } else Stremio.setMovieWatched(key, id, name, poster, on)
-                    library = Stremio.library(key)
-                } else if (card != null) dropFromContinue(card)
-                if (on) rebuildContinue()
-                if (meta?.let { it.id == id || it.imdb_id == id } == true) refreshWatched()
-            }.onFailure { android.util.Log.w("HarborTV", "watched mark failed: $it") }
+            // The list is rebuilt whether or not a write got through: the card already left it, and it follows the stores as they are.
+            writeThenRefresh(
+                write = {
+                    if (profile != null) {
+                        val sealed = if (on) vault.recordWatched(profile.syncId, id, season, episode) else vault.recordUnwatched(profile.syncId, id, season, episode)
+                        if (!sealed) android.util.Log.w("HarborTV", "watched mark not sealed")
+                    }
+                    if (cloud) {
+                        if (episodic) {
+                            val videos = open?.videos ?: Stremio.meta(addons, type, id, name).videos
+                            Stremio.setEpisodeWatched(key, id, name, poster, videos, season!!, episode!!, on)
+                        } else Stremio.setMovieWatched(key, id, name, poster, on)
+                        library = Stremio.library(key)
+                    } else if (card != null) dropFromContinue(card, profile, key, apart)
+                },
+                refresh = {
+                    if (on) rebuildContinue()
+                    if (meta?.let { it.id == id || it.imdb_id == id } == true) refreshWatched()
+                },
+                onFailure = { android.util.Log.w("HarborTV", "watched mark failed: $it") },
+            )
         }
     }
 
