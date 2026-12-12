@@ -3,6 +3,7 @@ import {
   AtSign,
   Award,
   Check,
+  Layers,
   LifeBuoy,
   MessageSquare,
   Star,
@@ -15,6 +16,7 @@ import { useState } from "react";
 import { useT } from "@/lib/i18n";
 import type { CenterNotif } from "@/lib/social/notifications";
 import type { PendingRequest } from "@/lib/social/friends";
+import { CollectionShareDetail } from "./collection-share-detail";
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;
 
@@ -44,6 +46,7 @@ function iconFor(kind: string) {
   if (kind === "group-added" || kind === "group-post") return Users;
   if (kind === "badge-received") return Award;
   if (kind === "diagnostics-request") return LifeBuoy;
+  if (kind === "collection-share") return Layers;
   return MessageSquare;
 }
 
@@ -77,6 +80,7 @@ const TITLE_BY_KIND: Record<string, string> = {
   downloads: "Downloads milestone",
   stars: "Ratings milestone",
   "diagnostics-request": "Diagnostics requested",
+  "collection-share": "A friend sent you a collection",
   system: "Message from Harbor",
 };
 
@@ -271,6 +275,8 @@ export function NotificationDetail({
 }) {
   const t = useT();
   const Icon = iconFor(notif.kind);
+  if (notif.kind === "collection-share")
+    return <CollectionShareDetail notif={notif} onBack={onBack} onOpenProfile={onOpenProfile} />;
   const action = detailAction(notif, onBack, onOpenProfile, ownHandle, t);
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5 p-5">

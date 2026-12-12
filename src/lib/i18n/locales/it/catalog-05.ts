@@ -1234,6 +1234,27 @@ const catalog05: Record<string, string> = {
   "The report could not be sent. Check your connection and sign-in, then try again.":
     "Impossibile inviare la segnalazione. Controlla la connessione e l'accesso, poi riprova.",
   "Send report": "Invia segnalazione",
+  "Send to a friend": "Invia a un amico",
+  "You are not friends with them anymore.": "Non siete più amici.",
+  "You have sent a lot of collections today. Try again tomorrow.":
+    "Hai inviato molte collezioni oggi. Riprova domani.",
+  "This collection's name or description is not allowed.":
+    "Il nome o la descrizione di questa collezione non è consentito.",
+  "Sign in to Harbor to send collections to friends.":
+    "Accedi a Harbor per inviare collezioni agli amici.",
+  "Add a movie or show to this collection first.": "Aggiungi prima un film o una serie a questa collezione.",
+  "Could not load your friends.": "Impossibile caricare i tuoi amici.",
+  "You have no friends yet. Add someone from their profile first.":
+    "Non hai ancora amici. Aggiungi prima qualcuno dal suo profilo.",
+  "They get a copy. Changes you make later do not reach them.":
+    "Ricevono una copia. Le modifiche che farai in seguito non li raggiungono.",
+  "A friend sent you a collection": "Un amico ti ha inviato una collezione",
+  "From @{handle}": "Da @{handle}",
+  "This collection is no longer available.":
+    "Questa collezione non è più disponibile.",
+  "Saved to your collections.": "Salvata nelle tue collezioni.",
+  "You already have this collection.": "Hai già questa collezione.",
+  "Could not save the collection.": "Impossibile salvare la collezione.",
 };
 
 export default catalog05;

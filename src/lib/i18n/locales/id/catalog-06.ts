@@ -1015,6 +1015,27 @@ const catalog: Record<string, string> = {
   "The report could not be sent. Check your connection and sign-in, then try again.":
     "Laporan tidak dapat dikirim. Periksa koneksi dan status masuk kamu, lalu coba lagi.",
   "Send report": "Kirim laporan",
+  "Send to a friend": "Kirim ke teman",
+  "You are not friends with them anymore.": "Kamu bukan teman mereka lagi.",
+  "You have sent a lot of collections today. Try again tomorrow.":
+    "Kamu sudah mengirim banyak koleksi hari ini. Coba lagi besok.",
+  "This collection's name or description is not allowed.":
+    "Nama atau deskripsi koleksi ini tidak diizinkan.",
+  "Sign in to Harbor to send collections to friends.":
+    "Masuk ke Harbor untuk mengirim koleksi ke teman.",
+  "Add a movie or show to this collection first.": "Tambahkan film atau serial ke koleksi ini dulu.",
+  "Could not load your friends.": "Tidak dapat memuat teman kamu.",
+  "You have no friends yet. Add someone from their profile first.":
+    "Kamu belum punya teman. Tambahkan seseorang dari profilnya dulu.",
+  "They get a copy. Changes you make later do not reach them.":
+    "Mereka mendapat salinan. Perubahan yang kamu buat nanti tidak sampai ke mereka.",
+  "A friend sent you a collection": "Seorang teman mengirimimu koleksi",
+  "From @{handle}": "Dari @{handle}",
+  "This collection is no longer available.":
+    "Koleksi ini sudah tidak tersedia.",
+  "Saved to your collections.": "Disimpan ke koleksimu.",
+  "You already have this collection.": "Kamu sudah punya koleksi ini.",
+  "Could not save the collection.": "Tidak dapat menyimpan koleksi.",
 };
 
 export default catalog;

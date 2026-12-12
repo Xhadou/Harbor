@@ -70,6 +70,20 @@ function socialToCenter(n: SocialNotif): CenterNotif {
       read: !!n.read,
     };
   }
+  if (n.type === "collection-share") {
+    // The service's sentence names who sent it and which collection.
+    return {
+      id: `s:${n.id}`,
+      source: "social",
+      kind: "collection-share",
+      title: "",
+      body: n.title || undefined,
+      entityType: n.entityType,
+      targetId: n.entityId,
+      createdAt: ms(n.createdAt),
+      read: !!n.read,
+    };
+  }
   const isRequest = n.type === "friend-request" && n.entityType === "friendEdge";
   return {
     id: `s:${n.id}`,
