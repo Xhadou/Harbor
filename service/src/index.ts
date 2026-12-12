@@ -19,7 +19,7 @@ import { CORS, type Env, HttpError, countQueries, json } from "./util";
  */
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    if (!env.COUNT_QUERIES) return handle(request, env);
+    if (env.COUNT_QUERIES !== "1") return handle(request, env);
     const counted = countQueries(env);
     const res = await handle(request, counted.env);
     const out = new Response(res.body, res);
