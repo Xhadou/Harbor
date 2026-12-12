@@ -78,6 +78,7 @@ export async function moderate(request: Request, env: Env): Promise<Response> {
       env.DB.prepare("DELETE FROM profiles WHERE account = ?").bind(id),
       env.DB.prepare("DELETE FROM activity WHERE account = ?").bind(id),
       env.DB.prepare("DELETE FROM friends WHERE a = ? OR b = ?").bind(id, id),
+      env.DB.prepare("DELETE FROM shares WHERE sender = ? OR recipient = ?").bind(id, id),
       env.DB.prepare("DELETE FROM notifications WHERE account = ? OR actor = ?").bind(id, id),
       env.DB.prepare("DELETE FROM moderation WHERE account = ?").bind(id),
       env.DB.prepare("DELETE FROM users WHERE id = ?").bind(id),

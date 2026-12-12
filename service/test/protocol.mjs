@@ -123,6 +123,45 @@ ok("private profile shows nothing to strangers", d.private === true && d.counts.
 ok("private profile shows to friends", d.counts.watched === 12, d);
 [s, d] = await call(`${A}/users/search?q=${friendName.slice(0, 8)}`, null, recovered.token);
 ok("search finds by prefix", d.users.some((u) => u.handle === friendName.toLowerCase()), d);
+// ---- collections sent to a friend
+const shared = { id: "col-1", name: "Rainy day films", description: "For when it pours", items: [
+  { id: "tt0111161", type: "movie", name: "The Shawshank Redemption", poster: "https://image.tmdb.org/t/p/w342/x.jpg" },
+  { id: "tt0903747", type: "series", name: "Breaking Bad", poster: "https://evil.example/x.jpg" },
+  { id: "", type: "movie", name: "no id" },
+  { id: "x", type: "game", name: "wrong type" },
+] };
+[s, d] = await call(`${A}/collections/send`, { handle: name, collection: shared });
+ok("sending needs a sign-in", s === 401, d);
+const stranger = `stranger${Date.now() % 1e6}`;
+[s, d] = await call("/themes/api/identity/api/register", { username: stranger, password: "longenough1" });
+const outsider = d;
+[s, d] = await call(`${A}/collections/send`, { handle: name, collection: shared }, outsider.token);
+ok("only friends can send", s === 403 && d.error === "not_friends", d);
+[s, d] = await call(`${A}/collections/send`, { handle: name, collection: shared }, buddy.token);
+ok("send to a friend", s === 201 && d.id, d);
+const shareId = d.id;
+[s, d] = await call(`${A}/me/notifications`, null, recovered.token);
+const note = d.notifications.find((n) => n.type === "collection-share");
+ok("the receiver is told", note && note.entityId === shareId && note.title.includes("Rainy day films"), d);
+[s, d] = await call(`${A}/collections/share/${shareId}`, null, recovered.token);
+ok("receiver reads it", s === 200 && d.from.handle === friendName.toLowerCase() && d.collection.id === "col-1" && d.collection.items.length === 2, d);
+ok("posters from unknown hosts are dropped", d.collection.items[1].poster === undefined && d.collection.items[0].poster, d);
+[s, d] = await call(`${A}/collections/share/${shareId}`, null, buddy.token);
+ok("the sender cannot read it back", s === 404, d);
+[s, d] = await call(`${A}/collections/send`, { handle: name, collection: { ...shared, name: "n1gger list" } }, buddy.token);
+ok("bad words in the name are refused", s === 422 && d.error === "blocked_text", d);
+[s, d] = await call(`${A}/collections/send`, { handle: name, collection: { ...shared, items: [] } }, buddy.token);
+ok("an empty collection is refused", s === 422, d);
+[s, d] = await call(`${A}/collections/send`, { handle: name, collection: { ...shared, items: Array.from({ length: 101 }, (_, i) => ({ id: `t${i}`, type: "movie", name: "x" })) } }, buddy.token);
+ok("more than 100 titles refused", s === 422, d);
+[s, d] = await call(`${A}/collections/send`, { handle: friendName, collection: shared }, buddy.token);
+ok("not to yourself", s === 404, d);
+[s, d] = await call(`${A}/collections/share/${shareId}/discard`, {}, recovered.token);
+ok("receiver discards", s === 200, d);
+[s, d] = await call(`${A}/collections/share/${shareId}`, null, recovered.token);
+ok("a discarded one is gone", s === 404, d);
+[s, d] = await call(`${A}/me/notifications`, null, recovered.token);
+ok("its notice is gone too", !d.notifications.some((n) => n.type === "collection-share"), d);
 const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
 const up = async (bytes) => {
   const form = new FormData();

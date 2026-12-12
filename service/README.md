@@ -58,6 +58,14 @@ A refresh that finds too little data stops without replacing anything. `/api/imd
 answers with no categories: IMDb publishes no parents' guide data, so the app uses Common Sense Media
 for it. Open question: IMDb's dataset terms allow personal, non-commercial use only.
 
+## Sending a collection to a friend
+
+`POST /social/collections/send {handle, collection}` (friends only, 30 a day, 10 a day per friend,
+at most 100 titles and 64 KB; name and description go through the word list, pictures only from
+the allowed artwork hosts) stores a copy in `shares` and notifies the receiver. The receiver reads
+it with `GET /social/collections/share/:id` and removes it with `POST .../:id/discard` (after
+saving a copy on their device, or to decline). The sender cannot read it back.
+
 ## Moderation
 
 Usernames and profile text are checked against a built-in list (`src/moderation.ts`); words are
@@ -72,4 +80,5 @@ signed in can report a profile (`POST /social/report`); reports are rows in `rep
   The owner gets a notification for hide, reset and rename.
 - A daily job (`src/cleanup.ts`, cron in `wrangler.toml`) deletes profile reports 30 days after they
   were sent if they were dealt with or dismissed, and 90 days after if nobody looked at them. Bug
-  reports and rating-prompt answers go after 90 days. `POST /admin/cleanup` runs it on demand.
+  reports and rating-prompt answers go after 90 days. Collections sent to a friend (`shares`) and
+  their notices go after 30 days. `POST /admin/cleanup` runs it on demand.

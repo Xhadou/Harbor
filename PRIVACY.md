@@ -61,6 +61,12 @@ all of which we store and can read:
 - Counts: titles watched, movies, episodes, hours watched and manga read; and a short list of your
   recent activity (title, picture, and when you watched, finished, rated or favourited it).
 - Your friends list and the requests sent to you, with a notification for each request.
+- Collections you send to a friend. You choose the collection and the friend (only people on your
+  friends list). We keep a copy of its name, description and titles (with the picture links the
+  app already shows) and a notification for the friend, until they save or decline it, or for 30
+  days at most. A friend who saves it gets their own copy on their device; what you change in your
+  collection later does not reach them. Apart from this, your collections reach us only inside the
+  sealed sync data above, which we cannot read.
 
 In Settings you can make your profile private (only friends see it), switch your activity off, and
 choose who sees your friends list: everyone, friends or only you. Friends are added by request and

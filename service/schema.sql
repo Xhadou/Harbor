@@ -114,6 +114,17 @@ CREATE TABLE IF NOT EXISTS notifications (
 );
 CREATE INDEX IF NOT EXISTS notifications_account ON notifications (account, at DESC);
 
+-- A collection one friend sent to another: a copy, kept 30 days or until the receiver answers.
+CREATE TABLE IF NOT EXISTS shares (
+  id TEXT PRIMARY KEY,
+  sender TEXT NOT NULL,
+  recipient TEXT NOT NULL,
+  source_id TEXT NOT NULL,
+  body TEXT NOT NULL,
+  at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS shares_recipient ON shares (recipient, at DESC);
+
 -- Moderation: a hidden profile is not served or found; extra blocked words are added without a deploy.
 CREATE TABLE IF NOT EXISTS moderation (
   account TEXT PRIMARY KEY,
