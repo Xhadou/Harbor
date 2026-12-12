@@ -1404,6 +1404,26 @@ const catalogMO: Record<string, string> = {
   "The report could not be sent. Check your connection and sign-in, then try again.":
     "शिकायत नहीं भेजी जा सकी। अपना कनेक्शन और साइन-इन जाँचें, फिर दोबारा कोशिश करें।",
   "Send report": "शिकायत भेजें",
+  "Send to a friend": "किसी दोस्त को भेजें",
+  "You are not friends with them anymore.": "अब आप उनके दोस्त नहीं हैं।",
+  "You have sent a lot of collections today. Try again tomorrow.":
+    "आपने आज बहुत सारे कलेक्शन भेज दिए हैं। कल फिर कोशिश करें।",
+  "This collection's name or description is not allowed.":
+    "इस कलेक्शन का नाम या विवरण मान्य नहीं है।",
+  "Sign in to Harbor to send collections to friends.":
+    "दोस्तों को कलेक्शन भेजने के लिए Harbor में साइन इन करें।",
+  "Add a movie or show to this collection first.": "पहले इस कलेक्शन में कोई फ़िल्म या शो जोड़ें।",
+  "Could not load your friends.": "आपके दोस्त लोड नहीं हो सके।",
+  "You have no friends yet. Add someone from their profile first.":
+    "अभी आपका कोई दोस्त नहीं है। पहले उनकी प्रोफ़ाइल से किसी को जोड़ें।",
+  "They get a copy. Changes you make later do not reach them.":
+    "उन्हें एक कॉपी मिलती है। बाद में आप जो बदलाव करेंगे, वे उन तक नहीं पहुँचेंगे।",
+  "A friend sent you a collection": "एक दोस्त ने आपको कलेक्शन भेजा",
+  "From @{handle}": "@{handle} की ओर से",
+  "This collection is no longer available.": "यह कलेक्शन अब उपलब्ध नहीं है।",
+  "Saved to your collections.": "आपके कलेक्शन में सहेज लिया गया।",
+  "You already have this collection.": "यह कलेक्शन आपके पास पहले से है।",
+  "Could not save the collection.": "कलेक्शन सहेजा नहीं जा सका।",
 };
 
 export default catalogMO;

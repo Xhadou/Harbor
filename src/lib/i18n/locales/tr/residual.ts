@@ -417,6 +417,27 @@ const residual: Record<string, string> = {
   "The report could not be sent. Check your connection and sign-in, then try again.":
     "Bildirim gönderilemedi. Bağlantını ve oturumunu kontrol edip tekrar dene.",
   "Send report": "Bildirimi gönder",
+  "Send to a friend": "Bir arkadaşına gönder",
+  "You are not friends with them anymore.": "Artık onunla arkadaş değilsin.",
+  "You have sent a lot of collections today. Try again tomorrow.":
+    "Bugün çok fazla koleksiyon gönderdin. Yarın tekrar dene.",
+  "This collection's name or description is not allowed.":
+    "Bu koleksiyonun adına veya açıklamasına izin verilmiyor.",
+  "Sign in to Harbor to send collections to friends.":
+    "Arkadaşlarına koleksiyon göndermek için Harbor'da oturum aç.",
+  "Add a movie or show to this collection first.": "Önce bu koleksiyona bir film veya dizi ekle.",
+  "Could not load your friends.": "Arkadaşların yüklenemedi.",
+  "You have no friends yet. Add someone from their profile first.":
+    "Henüz arkadaşın yok. Önce profilinden birini ekle.",
+  "They get a copy. Changes you make later do not reach them.":
+    "Onlara bir kopya gider. Sonradan yaptığın değişiklikler onlara ulaşmaz.",
+  "A friend sent you a collection": "Bir arkadaşın sana koleksiyon gönderdi",
+  "From @{handle}": "@{handle} gönderdi",
+  "This collection is no longer available.":
+    "Bu koleksiyon artık mevcut değil.",
+  "Saved to your collections.": "Koleksiyonlarına kaydedildi.",
+  "You already have this collection.": "Bu koleksiyon zaten sende var.",
+  "Could not save the collection.": "Koleksiyon kaydedilemedi.",
 };
 
 export default residual;

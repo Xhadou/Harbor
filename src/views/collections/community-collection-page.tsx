@@ -1,4 +1,4 @@
-import { ArrowLeft, Pencil, Rows3, PanelTopOpen } from "lucide-react";
+import { ArrowLeft, Pencil, Rows3, PanelTopOpen, Send } from "lucide-react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { posterPlate } from "@/components/poster";
@@ -15,6 +15,7 @@ import {
 } from "@/lib/collections";
 import type { MetaType } from "@/lib/cinemeta";
 import { AddToPageMenu } from "./add-to-page-menu";
+import { SendCollectionModal } from "./send-collection-modal";
 import { MetaContextButton } from "@/components/context-menu/meta-context-button";
 import { useContextTarget } from "@/lib/context-menu";
 import { captureMembershipProfile, isMembershipProfileCurrent } from "@/lib/membership-operations";
@@ -45,6 +46,7 @@ export function CommunityCollectionPage({
   const scrollRef = useRef<HTMLElement>(null);
   const pageBtnRef = useRef<HTMLButtonElement>(null);
   const [pageMenu, setPageMenu] = useState(false);
+  const [sending, setSending] = useState(false);
   const headerContextRef = useContextTarget<HTMLElement>(() => {
     const profile = captureMembershipProfile();
     return {
@@ -65,6 +67,13 @@ export function CommunityCollectionPage({
           icon: <PanelTopOpen size={16} />,
           label: t("Add to page"),
           run: () => setPageMenu(true),
+          restoreFocus: false,
+        },
+        {
+          id: `collection:send:${id}`,
+          icon: <Send size={16} />,
+          label: t("Send to a friend"),
+          run: () => setSending(true),
           restoreFocus: false,
         },
       ],
@@ -185,6 +194,15 @@ export function CommunityCollectionPage({
             </button>
             <button
               type="button"
+              onClick={() => setSending(true)}
+              aria-label={t("Send to a friend")}
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-edge bg-canvas/80 px-5 text-[14px] font-semibold text-ink backdrop-blur-md transition-colors hover:border-ink-subtle hover:bg-canvas/95"
+            >
+              <Send size={15} strokeWidth={2} />
+              <span className="hidden sm:inline">{t("Send to a friend")}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => onEdit(id)}
               className="inline-flex h-11 items-center gap-2 rounded-full border border-edge bg-canvas/80 px-5 text-[14px] font-semibold text-ink backdrop-blur-md transition-colors hover:border-ink-subtle hover:bg-canvas/95"
             >
@@ -198,6 +216,7 @@ export function CommunityCollectionPage({
             open={pageMenu}
             onClose={() => setPageMenu(false)}
           />
+          {sending && <SendCollectionModal collectionId={id} onClose={() => setSending(false)} />}
         </div>
 
         <header ref={headerContextRef} className="flex min-w-0 max-w-4xl flex-col gap-4">

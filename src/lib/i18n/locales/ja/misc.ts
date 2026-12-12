@@ -984,6 +984,28 @@ const misc: Record<string, string> = {
   "The report could not be sent. Check your connection and sign-in, then try again.":
     "報告を送信できませんでした。接続とサインインを確認して、もう一度お試しください。",
   "Send report": "報告を送信",
+  "Send to a friend": "友達に送る",
+  "You are not friends with them anymore.":
+    "この人とはもう友達ではありません。",
+  "You have sent a lot of collections today. Try again tomorrow.":
+    "今日は多くのコレクションを送りました。明日もう一度お試しください。",
+  "This collection's name or description is not allowed.":
+    "このコレクションの名前または説明は使用できません。",
+  "Sign in to Harbor to send collections to friends.":
+    "友達にコレクションを送るには、Harborにサインインしてください。",
+  "Add a movie or show to this collection first.": "先にこのコレクションに映画かシリーズを追加してください。",
+  "Could not load your friends.": "友達を読み込めませんでした。",
+  "You have no friends yet. Add someone from their profile first.":
+    "まだ友達がいません。先にその人のプロフィールから追加してください。",
+  "They get a copy. Changes you make later do not reach them.":
+    "相手にはコピーが届きます。あとであなたが変更しても、相手には反映されません。",
+  "A friend sent you a collection": "友達からコレクションが届きました",
+  "From @{handle}": "@{handle}さんから",
+  "This collection is no longer available.":
+    "このコレクションは利用できなくなりました。",
+  "Saved to your collections.": "あなたのコレクションに保存しました。",
+  "You already have this collection.": "このコレクションはすでに持っています。",
+  "Could not save the collection.": "コレクションを保存できませんでした。",
 };
 
 export default misc;

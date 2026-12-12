@@ -1,5 +1,5 @@
 import { SoftDiv } from "@/components/soft-swap";
-import { Pencil, Trash2, PanelTopOpen } from "lucide-react";
+import { Pencil, Trash2, PanelTopOpen, Send } from "lucide-react";
 import { UiIcon } from "@/components/ui-icon";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -7,6 +7,7 @@ import { useT } from "@/lib/i18n";
 import { posterPlate } from "@/components/poster";
 import { getCollection, type Collection } from "@/lib/collections";
 import { AddToPageMenu } from "./add-to-page-menu";
+import { SendCollectionModal } from "./send-collection-modal";
 import { useContextTarget } from "@/lib/context-menu";
 import {
   captureMembershipProfile,
@@ -59,6 +60,7 @@ export function CommunityCollectionCard({
     }
   };
   const [pageMenu, setPageMenu] = useState(false);
+  const [sending, setSending] = useState(false);
   const coverRef = useRef<HTMLButtonElement>(null);
   const cover = coverFor(collection);
   const count = collection.items.length;
@@ -91,6 +93,14 @@ export function CommunityCollectionCard({
           icon: <PanelTopOpen size={16} />,
           label: t("Add to page"),
           run: () => setPageMenu(true),
+          restoreFocus: false,
+          group: "collection",
+        },
+        {
+          id: `collection:send:${collection.id}`,
+          icon: <Send size={16} />,
+          label: t("Send to a friend"),
+          run: () => setSending(true),
           restoreFocus: false,
           group: "collection",
         },
@@ -174,6 +184,9 @@ export function CommunityCollectionCard({
         open={pageMenu}
         onClose={() => setPageMenu(false)}
       />
+      {sending && (
+        <SendCollectionModal collectionId={collection.id} onClose={() => setSending(false)} />
+      )}
       {confirming &&
         createPortal(
           <SoftDiv

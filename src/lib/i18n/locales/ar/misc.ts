@@ -1032,6 +1032,26 @@ const misc: Record<string, string> = {
   "The report could not be sent. Check your connection and sign-in, then try again.":
     "تعذّر إرسال البلاغ. تحقّق من اتصالك وتسجيل الدخول ثم حاول مجددًا.",
   "Send report": "إرسال البلاغ",
+  "Send to a friend": "إرسال إلى صديق",
+  "You are not friends with them anymore.": "لم تعد صديقًا له.",
+  "You have sent a lot of collections today. Try again tomorrow.":
+    "أرسلت الكثير من المجموعات اليوم. حاول مجددًا غدًا.",
+  "This collection's name or description is not allowed.":
+    "اسم هذه المجموعة أو وصفها غير مسموح به.",
+  "Sign in to Harbor to send collections to friends.":
+    "سجّل الدخول إلى Harbor لإرسال المجموعات إلى الأصدقاء.",
+  "Add a movie or show to this collection first.": "أضف فيلمًا أو مسلسلًا إلى هذه المجموعة أولًا.",
+  "Could not load your friends.": "تعذّر تحميل أصدقائك.",
+  "You have no friends yet. Add someone from their profile first.":
+    "ليس لديك أصدقاء بعد. أضف شخصًا من ملفه الشخصي أولًا.",
+  "They get a copy. Changes you make later do not reach them.":
+    "يحصلون على نسخة. التغييرات التي تجريها لاحقًا لا تصل إليهم.",
+  "A friend sent you a collection": "أرسل لك صديق مجموعة",
+  "From @{handle}": "من @{handle}",
+  "This collection is no longer available.": "لم تعد هذه المجموعة متاحة.",
+  "Saved to your collections.": "تم الحفظ في مجموعاتك.",
+  "You already have this collection.": "لديك هذه المجموعة بالفعل.",
+  "Could not save the collection.": "تعذّر حفظ المجموعة.",
 };
 
 export default misc;
