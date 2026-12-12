@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 // @ts-expect-error Node test types are outside the browser tsconfig.
 import test from "node:test";
 import {
-  capKeyedDoc,
   emptyShadow,
   mergeKeyed,
   normalizeKeyedDoc,
   trackStore,
+  trimKeyedPayload,
+  type KeyedDoc,
   type Shadow,
 } from "../src/lib/profile-sync/keyed-merge.ts";
 
@@ -174,11 +175,45 @@ test("a set of marks keeps the time each mark was first seen, so sending twice i
   );
 });
 
-test("a malformed document adds nothing, and a long one is cut to its newest entries", () => {
+test("a malformed document adds nothing", () => {
   assert.deepEqual(normalizeKeyedDoc({ items: { a: { t: "x" }, b: 3 }, gone: [1] }), {
     items: {},
     gone: {},
   });
-  const doc = { items: { a: { t: 1 }, b: { t: 3 }, c: { t: 2 } }, gone: { z: 9 } };
-  assert.deepEqual(capKeyedDoc(doc, 2), { items: { b: { t: 3 }, c: { t: 2 } }, gone: { z: 9 } });
+});
+
+const sizeOf = async (p: Record<string, KeyedDoc>) => JSON.stringify(p).length;
+
+test("a payload is trimmed by its size, the oldest entries of every store first", async () => {
+  const payload: Record<string, KeyedDoc> = {
+    a: { items: {}, gone: { ag: 1 } },
+    b: { items: {}, gone: {} },
+  };
+  for (let i = 0; i < 200; i += 1) {
+    payload[i % 2 ? "a" : "b"].items[`k${i}`] = { t: i, v: { name: `title ${i}` } };
+  }
+  const full = await sizeOf(payload);
+  assert.deepEqual(await trimKeyedPayload(payload, full, sizeOf), { payload, dropped: 0 });
+
+  const budget = Math.floor(full * 0.6);
+  const fit = await trimKeyedPayload(payload, budget, sizeOf);
+  assert.ok(fit && fit.dropped > 0);
+  assert.ok((await sizeOf(fit.payload)) <= budget);
+  const kept = [...Object.values(fit.payload.a.items), ...Object.values(fit.payload.b.items)];
+  assert.equal(kept.length, 200 - fit.dropped);
+  const oldestKept = Math.min(...kept.map((e) => e.t));
+  assert.equal(oldestKept, fit.dropped, "exactly the oldest went");
+  assert.deepEqual(fit.payload.a.gone, { ag: 1 }, "removal records go last");
+  assert.equal(Object.keys(payload.a.items).length, 100, "the input is left alone");
+});
+
+test("removal records are given up only once no entry is left, the newest kept", async () => {
+  const payload: Record<string, KeyedDoc> = {
+    a: { items: { x: { t: 9 } }, gone: { old: 1, newer: 5 } },
+  };
+  const budget = await sizeOf({ a: { items: {}, gone: { newer: 5 } } });
+  const fit = await trimKeyedPayload(payload, budget, sizeOf);
+  assert.deepEqual(fit?.payload, { a: { items: {}, gone: { newer: 5 } } });
+  assert.equal(fit?.dropped, 2);
+  assert.equal(await trimKeyedPayload(payload, 5, sizeOf), null, "nothing fits");
 });
