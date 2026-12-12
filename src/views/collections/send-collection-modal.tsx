@@ -5,7 +5,13 @@ import { useT } from "@/lib/i18n";
 import { useCollection } from "@/lib/collections";
 import { fetchFriends, type Friend } from "@/lib/social/friends";
 import { sendCollection, shareFailure, type ShareFailure } from "@/lib/social/collection-share";
-import { useCurrentHandle } from "./community-share-button";
+import { currentAuthor, subscribeAuthor } from "@/lib/theme-auth";
+
+function useCurrentHandle(): string | null {
+  const [handle, setHandle] = useState<string | null>(() => currentAuthor()?.handle ?? null);
+  useEffect(() => subscribeAuthor(() => setHandle(currentAuthor()?.handle ?? null)), []);
+  return handle;
+}
 
 type Sent = "sending" | "sent" | ShareFailure;
 

@@ -8,7 +8,7 @@ import {
 /**
  * The account service stores the profile hero, Watch now, About, recent activity, friends, the
  * privacy switches and the card layout. Everything else on a profile page (comments, groups,
- * badges, ratings, lists, favourites, showcase, socials, audio, Minecraft, Simkl, Letterboxd,
+ * badges, ratings, lists, favourites, showcase, audio, Minecraft,
  * canvas and page customization, banner upload, custom url, share links) has no storage there,
  * so it stays hidden. The components are kept; turn this on when the service stores them.
  */

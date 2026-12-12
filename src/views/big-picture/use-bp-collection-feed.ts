@@ -93,7 +93,6 @@ export type BpCollectionFeed = {
   loading: boolean;
   done: boolean;
   tvdbCapped: boolean;
-  communityFailed: boolean;
   tvdbFailed: boolean;
   sentinels: React.RefObject<HTMLDivElement | null>[];
 };
@@ -108,7 +107,7 @@ export function useBpCollectionFeed(
 
   const mine = useMemo(
     () =>
-      source === "all" || source === "mine" ? owned.map((c) => ownedEntry(c, "mine", null)) : [],
+      source === "all" || source === "mine" ? owned.map(ownedEntry) : [],
     [owned, source],
   );
 
@@ -116,7 +115,6 @@ export function useBpCollectionFeed(
   const [loading, setLoading] = useState(false);
   const [chainDone, setChainDone] = useState(false);
   const [tvdbCapped, setTvdbCapped] = useState(false);
-  const [communityFailed, setCommunityFailed] = useState(false);
   const [tvdbFailed, setTvdbFailed] = useState(false);
   const ctxRef = useRef<Ctx | null>(null);
   const busyRef = useRef(false);
@@ -141,7 +139,6 @@ export function useBpCollectionFeed(
     setChain([]);
     setLoading(false);
     setTvdbCapped(false);
-    setCommunityFailed(false);
     setTvdbFailed(false);
     setChainDone(ctx.phases.length === 0);
     return () => window.clearTimeout(timerRef.current);
@@ -167,7 +164,6 @@ export function useBpCollectionFeed(
     busyRef.current = false;
     if (added.length > 0) setChain((prev) => [...prev, ...added]);
     setTvdbCapped(ctx.tvdbMore);
-    setCommunityFailed(ctx.communityFailed);
     setTvdbFailed(ctx.tvdbFailed);
     const finished = ctx.at >= ctx.phases.length;
     setChainDone(finished);
@@ -252,7 +248,6 @@ export function useBpCollectionFeed(
     loading: loading || (catActive && cat.loading),
     done: chainDone && (!catActive || cat.done),
     tvdbCapped,
-    communityFailed,
     tvdbFailed,
     sentinels: [sentinelRef, cat.sentinelRef],
   };

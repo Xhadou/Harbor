@@ -17,7 +17,7 @@ type T = (key: string, vars?: Record<string, string | number>) => string;
 function metaLine(entry: BpCollectionEntry, t: T): string {
   const bits: string[] = [];
   if (entry.byline) bits.push(entry.byline);
-  if (entry.source === "mine" || entry.source === "community") {
+  if (entry.source === "mine") {
     if (entry.count != null) bits.push(t("{count} items", { count: entry.count }));
   } else if (entry.count != null) {
     bits.push(t("{count} films", { count: entry.count }));

@@ -562,8 +562,6 @@ export type Settings = {
   /** Review count when the banner was last dismissed; it returns only if more turn up. */
   localReviewDismissedCount: number;
   smoothScroll: boolean;
-  showSimklCard: boolean;
-  showLetterboxdCard: boolean;
   externalContinueWatching: boolean;
   cwSources: {
     library: boolean;
