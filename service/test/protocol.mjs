@@ -795,6 +795,7 @@ ok("avatar removed", s === 200 && !d.avatarUrl, d);
     ok("nobody can ask it to be a friend", s === 404, d);
     await call(`${A}/friends/remove`, { handle: stranger }, buddy.token);
     [s, d] = await call(`${A}/friends/request`, { handle: friendName }, outsider.token);
+    // Pins today's behaviour; a moderation-hidden sender is not blocked yet; flip this check when it is.
     ok("it can still send a request", s === 200 && d.edge?.status === "pending", d);
     [s, d] = await call(`${A}/friends/pending`, null, buddy.token);
     ok(
