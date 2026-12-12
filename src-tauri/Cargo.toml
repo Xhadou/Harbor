@@ -13,24 +13,9 @@ tauri-build = { version = "2", features = [] }
 swift-rs = { version = "1", features = ["build"] }
 
 [features]
-default = ["plugins", "music", "music-legacy-metadata", "music-legacy-spotify-player"]
+default = ["plugins"]
 # Native feature boundaries. Default builds keep existing functionality.
 plugins = []
-# Native Music implementation; shared video helpers remain in core.
-music = [
-  "dep:librespot-core",
-  "dep:librespot-metadata",
-  "dep:librespot-oauth",
-  "dep:async-trait",
-  "dep:parking_lot",
-  "dep:md5",
-]
-# Legacy Lofty tag reader remains for existing installs until the separate Music
-# runtime is required and shipped by Shipyard.
-music-legacy-metadata = ["music", "dep:lofty"]
-# Experimental build: retain Music commands and databases but use the external MPV runtime.
-music-sidecar = ["music"]
-music-legacy-spotify-player = ["music", "dep:librespot-playback"]
 context-review = []
 silero-vad = ["dep:ort", "dep:ndarray"]
 asr-whisper = ["dep:whisper-rs", "silero-vad"]
@@ -119,17 +104,8 @@ notify-rust = "4"
 # means a cross-compiled OpenSSL on Android. Keep `default-features = false` on
 # both halves or Cargo turns reqwest's defaults back on for every target.
 reqwest = { version = "0.12", default-features = false, features = ["native-tls"] }
-async-trait = { version = "0.1", optional = true }
-md5 = { version = "0.7", optional = true }
 sha2 = "0.10"
 futures = "0.3"
-lofty = { version = "0.22", optional = true }
-# Spotify Premium playback. Keep librespot component crates in lockstep.
-parking_lot = { version = "0.12", optional = true }
-librespot-core = { version = "0.8", optional = true }
-librespot-metadata = { version = "0.8", optional = true }
-librespot-playback = { version = "0.8", optional = true }
-librespot-oauth = { version = "0.8", optional = true }
 
 [target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
@@ -235,11 +211,6 @@ core-foundation = "0.10"
 # Sign-ins and keys live in the login keychain (secret_vault.rs).
 security-framework = "3"
 
-# librqbit enables governor's quanta default clock while librespot 0.8 hardcodes
-# MonotonicClock in its rate limiter. The vendored patch uses DefaultClock so
-# both crates can share governor safely. Drop this patch after librespot ships
-# the same fix. Cargo.lock also pins vergen 9.0.6 for librespot's build script.
 [patch.crates-io]
-librespot-core = { path = "vendor/librespot-core" }
 # Expose cached connected-seeder counts until librqbit provides them upstream.
 librqbit = { path = "vendor/librqbit" }
