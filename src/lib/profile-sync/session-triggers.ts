@@ -2,7 +2,7 @@ import { onSignOutWithToken, subscribeAuthor } from "@/lib/theme-auth";
 import { announceSignOut, settleEnds, touchOwnSession } from "./sessions";
 import { getSyncStatus, subscribeSyncStatus } from "./status";
 
-const HEARTBEAT_MS = 10 * 60_000;
+const HEARTBEAT_MS = 30 * 60_000;
 
 /**
  * Keeps this device's session on the account: registered after its first pull (so it
