@@ -1,23 +1,16 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useSyncExternalStore } from "react";
-import { HAS_EBOOK } from "./edition";
 
-export type InstallFeatureKey = "plugins" | "ebook";
+export type InstallFeatureKey = "plugins";
 export type InstallFeatures = Record<InstallFeatureKey, boolean>;
 
-// The most this build can offer: a section the edition leaves out stays off whatever the
-// native side or a web preview answers.
 const ALL_ON: InstallFeatures = {
   plugins: true,
-  ebook: HAS_EBOOK,
 };
 
+// Keys the native side still reports for sections that no longer exist are dropped.
 function withinEdition(value: Partial<InstallFeatures>): InstallFeatures {
-  const merged = { ...ALL_ON, ...value };
-  return {
-    plugins: merged.plugins,
-    ebook: merged.ebook && HAS_EBOOK,
-  };
+  return { plugins: value.plugins ?? ALL_ON.plugins };
 }
 
 let snapshot: InstallFeatures = ALL_ON;

@@ -14,7 +14,6 @@ import esportsArena from "./it/esports-arena";
 import sportsHub from "./it/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
-import ebookSources from "./it/ebook-sources";
 import settingsRefinements from "./it/settings-refinements";
 import catalog01 from "./it/catalog-01";
 import catalog02 from "./it/catalog-02";
@@ -56,7 +55,6 @@ const it: Record<string, string> = {
   ...videoCast,
   ...contextActionsFallback,
 
-  ...ebookSources,
   ...catalog01,
   ...catalog02,
   ...catalog03,

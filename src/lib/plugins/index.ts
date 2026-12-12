@@ -8,7 +8,6 @@ import {
   looksLikeAndroidExtensionRepo,
   looksLikeStremioAddon,
 } from "@/lib/streams/plugins/manifest";
-import { ebookKind } from "./kinds/ebook";
 import { streamKind } from "./kinds/stream";
 import type { KindAdapter, PluginKind, RepoView } from "./types";
 
@@ -26,7 +25,7 @@ export type {
 } from "./types";
 export { repoHost } from "./types";
 
-const adapters: KindAdapter[] = [streamKind, ebookKind];
+const adapters: KindAdapter[] = [streamKind];
 
 export function pluginKinds(): KindAdapter[] {
   return adapters;
@@ -139,7 +138,7 @@ export async function detectRepoKind(rawUrl: string): Promise<{ kind: PluginKind
     return { kind: "stream", url };
   }
   const type = typeof json.type === "string" ? json.type : "";
-  if (type === "stream" || type === "ebook") return { kind: type, url };
+  if (type === "stream") return { kind: type, url };
   if (Array.isArray(json.plugins)) {
     const first = json.plugins.find(
       (p) => p && typeof p === "object" && typeof (p as { entry?: unknown }).entry === "string",

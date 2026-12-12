@@ -948,6 +948,10 @@ const coverage: Record<string, string> = {
     "Diğer cihazlarınızdaki Harbor: web uygulaması ve telefon kumandası.",
   "Looking for Harbor in your browser or the phone remote? They moved to the Remotes page.":
     "Tarayıcınızdaki Harbor'ı veya telefon kumandasını mı arıyorsunuz? Artık Kumandalar sayfasındalar.",
+  "Download a movie or episode and it will appear here with its progress and offline status.":
+    "Bir film veya bölüm indirdiğinizde ilerleme ve çevrimdışı durumuyla burada görünür.",
+  "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
+    "Harbor'ın bilmediği sitelerde yayın bulan, seçtiğiniz depolardan yüklenen küçük betikler.",
 };
 
 export default coverage;

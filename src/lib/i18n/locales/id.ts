@@ -14,7 +14,6 @@ import esportsArena from "./id/esports-arena";
 import sportsHub from "./id/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
-import ebookSources from "./id/ebook-sources";
 import settingsRefinements from "./id/settings-refinements";
 import coverage from "./id/coverage";
 import subtitles from "./id/subtitles";
@@ -59,7 +58,6 @@ const id: Record<string, string> = {
   ...videoCast,
   ...contextActionsFallback,
 
-  ...ebookSources,
   ...coverage,
   ...subtitles,
   ...catalog01,

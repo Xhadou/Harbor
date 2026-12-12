@@ -283,34 +283,6 @@ test("player-owned file deletion is rejected without dropping its record", async
   assert.deepEqual(h.removed, []);
 });
 
-test("a PDF print receipt never claims a file or deletes its nominal output path", async () => {
-  const h = harness([item("print", { kind: "ebook", format: "pdf" })]);
-  await assert.rejects(() => h.store.revealDownload("print"), /print|file/i);
-  await h.store.removeDownload("print");
-  assert.deepEqual(h.removed, []);
-  assert.deepEqual(h.store.downloadsSnapshot(), []);
-});
-
-test("PDF record removal must be durable before reporting success and can be retried", async () => {
-  const h = harness([item("print", { kind: "ebook", format: "pdf" })]);
-  h.storage.failWrites = true;
-  const failed = await h.store.runDownloadBatch(["print"], "delete");
-  assert.deepEqual(failed.succeeded, []);
-  assert.equal(failed.failed[0]?.id, "print");
-  assert.match(failed.failed[0]?.error ?? "", /record.*could not|could not.*record/i);
-  assert.deepEqual(h.removed, []);
-  assert.equal(h.store.downloadsSnapshot()[0]?.id, "print");
-  assert.equal(h.persisted()[0]?.id, "print");
-  assert.equal(h.store.downloadCapabilities("print")?.delete, true);
-
-  h.storage.failWrites = false;
-  const retried = await h.store.runDownloadBatch(["print"], "delete");
-  assert.deepEqual(retried.succeeded, ["print"]);
-  assert.deepEqual(h.store.downloadsSnapshot(), []);
-  assert.deepEqual(h.persisted(), []);
-  assert.deepEqual(h.removed, []);
-});
-
 test("deleted file with an unsaved record reports partial outcome and retains a retryable row", async () => {
   const h = harness([item("deleted"), item("kept")]);
   h.storage.failWrites = true;
@@ -360,16 +332,22 @@ test("batch deletion reports individual failures and keeps duplicate copies dist
   );
 });
 
-test("hydrated interrupted and managed ebook records do not advertise an unrecoverable retry", () => {
-  const h = harness([
-    item("old", { status: "downloading" }),
-    item("book", { status: "error", kind: "ebook" }),
-  ]);
+test("hydrated interrupted records do not advertise an unrecoverable retry", () => {
+  const h = harness([item("old", { status: "downloading" })]);
   assert.equal(typeof h.store.downloadCapabilities, "function");
   const old = h.store.downloadCapabilities("old");
   assert.equal(old?.resume, false);
   assert.equal(old?.retry, false);
-  assert.equal(h.store.downloadCapabilities("book")?.retry, false);
+});
+
+test("a book download saved before the eBook section was removed is not listed as a video", () => {
+  const book = { ...item("book", { status: "done" }), kind: "ebook" } as DownloadItem;
+  const h = harness([item("movie"), book]);
+  assert.deepEqual(
+    h.store.downloadsSnapshot().map((d) => d.id),
+    ["movie"],
+  );
+  assert.equal(h.store.downloadCapabilities("book"), null);
 });
 
 test("pause and resume follow writer state, and batch controls skip ineligible copies", async () => {

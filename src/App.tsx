@@ -146,7 +146,7 @@ const HomeRoot: typeof SpooktoberHome = HAS_SEASONAL ? SpooktoberHome : Home;
 const MemoSpooktoberHome = memo(HomeRoot);
 
 import { useInstallFeatures } from "@/lib/features/install";
-import { HAS_EBOOK, HAS_SEASONAL } from "@/lib/features/edition";
+import { HAS_SEASONAL } from "@/lib/features/edition";
 import { ParentalProvider } from "@/lib/parental";
 import { TraktProvider } from "@/lib/trakt/provider";
 import { AnilistProvider } from "@/lib/anilist/provider";
@@ -169,11 +169,6 @@ import { getNavFocusTarget } from "@/lib/keyboard-navigation/geometry";
 import { SFX } from "@/lib/sfx";
 import { startMediaSessionWindowTracking } from "@/lib/media-session";
 import { QueueBasket } from "@/components/queue-basket/queue-basket";
-
-// A section this edition leaves out (lib/features/edition.ts) is never imported: the
-// condition is a build-time constant, so its chunk is not built at all. Nothing renders
-// or preloads it either, so the stand-in promise is never waited on.
-const absent = <T,>(): Promise<T> => new Promise<T>(() => {});
 
 const importAnime = () => import("@/views/anime");
 const importCalendar = () => import("@/views/calendar");
@@ -202,8 +197,6 @@ const importQueue = () => import("@/views/queue");
 const importService = () => import("@/views/service");
 const importSettings = () => import("@/views/settings");
 const importShows = () => import("@/views/shows");
-const importEBook = (): Promise<typeof import("@/views/ebook")> =>
-  HAS_EBOOK ? import("@/views/ebook") : absent();
 const importLibrary = () => import("@/views/library");
 const importCommunityCollections = () => import("@/views/collections/community-hub");
 const importSports = () => import("@/views/sports");
@@ -276,7 +269,6 @@ const MatchDetailView = lazy(() =>
 const PlaylistVodView = lazy(() => importVod().then((m) => ({ default: m.PlaylistVodView })));
 const SportsView = lazy(() => importSports().then((m) => ({ default: m.SportsView })));
 const DownloadsView = lazy(() => importDownloads().then((m) => ({ default: m.DownloadsView })));
-const EBookView = lazy(() => importEBook().then((m) => ({ default: m.EBookView })));
 const OnboardingModal = lazy(() =>
   importOnboarding().then((m) => ({ default: m.OnboardingModal })),
 );
@@ -881,7 +873,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
     canGoForward,
     goForward,
     openMeta,
-    openEBook,
     openPerson,
     peopleInit,
     openPlayer,
@@ -1329,12 +1320,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
               if (Number.isInteger(personId) && personId > 0) openPerson(personId);
               return;
             }
-            if (type === "ebook") {
-              openEBook(id);
-              return;
-            }
-            // A shared manga link has nowhere to open now that the section is gone.
-            if (type === "manga") return;
             const hint = parseDeepLinkEpisode(videoId);
             openMeta(
               { id, type: type as MetaType, name: "" },
@@ -1374,7 +1359,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
     return () => {
       dispose?.();
     };
-  }, [setView, openMeta, openPlayer, openList, openPerson, openEBook]);
+  }, [setView, openMeta, openPlayer, openList, openPerson]);
 
   useEffect(() => {
     if (topKind === "anime" && settings.hideContent.anime) setView("home");
@@ -1458,18 +1443,12 @@ function Shell({ onReady }: { onReady?: () => void }) {
   useEffect(() => {
     if ((!pluginCatalogues || !installFeatures.plugins) && topKind === "plugins") setView("home");
   }, [pluginCatalogues, installFeatures.plugins, topKind, setView]);
-  // A feature the installer was told to leave out hides its tab and cannot be reached by deep
-  // links or search results either; the choice lives in harbor-install.json, not here.
-  useEffect(() => {
-    if (!installFeatures.ebook && topKind === "ebook") setView("home");
-  }, [installFeatures.ebook, topKind, setView]);
   const liveTop = topKind === "live";
   const liveHasSources = usePlaylists().length > 0;
   const standaloneLive = liveTop && liveHasSources;
   const matchDetailTop = topKind === "match-detail";
   const vodTop = topKind === "vod";
   const downloadsTop = topKind === "downloads";
-  const ebookTop = topKind === "ebook" && installFeatures.ebook;
   const peopleTop = topKind === "people";
 
   const [immersive, setImmersive] = useState(false);
@@ -1587,7 +1566,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
   const liveAlive = useIdleEvict(liveTop, false, stackRoot === "live");
   const vodAlive = useIdleEvict(vodTop, false, stackRoot === "vod");
   const downloadsAlive = useIdleEvict(downloadsTop);
-  const ebookAlive = useIdleEvict(ebookTop, false, stackRoot === "ebook");
   const peopleAlive = useIdleEvict(peopleTop, false, stackRoot === "people");
 
   return (
@@ -1757,13 +1735,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
             <div {...layerProps(downloadsTop)}>
               <Suspense fallback={null}>
                 <DownloadsView active={downloadsTop} />
-              </Suspense>
-            </div>
-          )}
-          {HAS_EBOOK && ebookAlive && (
-            <div {...layerProps(ebookTop)}>
-              <Suspense fallback={null}>
-                <EBookView />
               </Suspense>
             </div>
           )}

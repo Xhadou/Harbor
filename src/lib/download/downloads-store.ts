@@ -40,43 +40,8 @@ export type DownloadItem = {
   bytesPerSec: number;
   error: string | null;
   startedAt: number;
-  kind?: "video" | "ebook";
-  format?: "epub" | "pdf";
-  author?: string | null;
-  publishedYear?: number | null;
-  summary?: string | null;
-  phaseLabel?: string | null;
-  etaSeconds?: number | null;
-  canPause?: boolean;
   /** Headers stay in memory; this flag prevents an incomplete restart after relaunch. */
   requiresHeaders?: boolean;
-};
-
-export type ManagedDownloadProgress = {
-  receivedBytes: number;
-  totalBytes: number | null;
-  ratio: number;
-  bytesPerSec: number;
-  etaSeconds?: number | null;
-  label?: string | null;
-};
-
-type ManagedDownloadRunner = (
-  signal: AbortSignal,
-  onProgress: (progress: ManagedDownloadProgress) => void,
-) => Promise<void>;
-
-export type ManagedDownloadArgs = {
-  metaId: string;
-  title: string;
-  subtitle?: string | null;
-  poster?: string | null;
-  path: string;
-  format: "epub" | "pdf";
-  author?: string | null;
-  publishedYear?: number | null;
-  summary?: string | null;
-  run: ManagedDownloadRunner;
 };
 
 type EnqueueArgs = {
@@ -94,8 +59,6 @@ const handles = new Map<string, DownloadHandle>();
 const completions = new Map<string, Promise<void>>();
 const requestHeaders = new Map<string, Record<string, string>>();
 const speed = new Map<string, { bytes: number; at: number }>();
-const managedControllers = new Map<string, AbortController>();
-const managedRunners = new Map<string, ManagedDownloadRunner>();
 const removing = new Set<string>();
 const sessionSources = new Set<string>();
 const listeners = new Set<() => void>();
@@ -131,6 +94,8 @@ function hydrate() {
     if (!Array.isArray(arr)) return;
     for (const d of arr) {
       if (!d || typeof d.id !== "string" || typeof d.path !== "string") continue;
+      // Book downloads came from a section that no longer exists; they are not video files.
+      if ((d as { kind?: string }).kind === "ebook") continue;
       const status = d.status === "downloading" || d.status === "paused" ? "interrupted" : d.status;
       items.set(d.id, { ...d, status, bytesPerSec: 0 });
     }
@@ -356,8 +321,6 @@ export async function enqueueDownload(args: EnqueueArgs): Promise<string> {
     bytesPerSec: 0,
     error: null,
     startedAt: Date.now(),
-    kind: "video",
-    canPause: true,
     requiresHeaders: !!headers && Object.keys(headers).length > 0,
   };
   items.set(id, item);
@@ -367,98 +330,6 @@ export async function enqueueDownload(args: EnqueueArgs): Promise<string> {
 
   beginDownload(id);
   return id;
-}
-
-export function enqueueManagedDownload(args: ManagedDownloadArgs): string {
-  const existing = [...items.values()].find(
-    (item) =>
-      item.kind === "ebook" &&
-      item.metaId === args.metaId &&
-      item.format === args.format &&
-      (item.status === "downloading" || item.status === "paused"),
-  );
-  if (existing) return existing.id;
-  const id = randomId();
-  items.set(id, {
-    id,
-    metaId: args.metaId,
-    title: args.title,
-    subtitle: args.subtitle ?? null,
-    poster: args.poster ?? null,
-    season: null,
-    episode: null,
-    streamLabel: args.format.toUpperCase(),
-    url: `harbor-ebook://${encodeURIComponent(args.metaId)}/${args.format}`,
-    path: args.path,
-    status: "downloading",
-    receivedBytes: 0,
-    totalBytes: null,
-    ratio: 0,
-    bytesPerSec: 0,
-    error: null,
-    startedAt: Date.now(),
-    kind: "ebook",
-    format: args.format,
-    author: args.author ?? null,
-    publishedYear: args.publishedYear ?? null,
-    summary: args.summary ?? null,
-    phaseLabel: "Queued",
-    etaSeconds: null,
-    canPause: false,
-  });
-  managedRunners.set(id, args.run);
-  rebuild();
-  beginManagedDownload(id);
-  return id;
-}
-
-function beginManagedDownload(id: string): void {
-  const item = items.get(id);
-  const run = managedRunners.get(id);
-  if (!item || !run || managedControllers.has(id)) return;
-  const controller = new AbortController();
-  managedControllers.set(id, controller);
-  const completion = run(controller.signal, (progress) => {
-    if (items.get(id)?.status !== "downloading") return;
-    patch(id, {
-      receivedBytes: progress.receivedBytes,
-      totalBytes: progress.totalBytes,
-      ratio: Math.max(0, Math.min(1, progress.ratio)),
-      bytesPerSec: progress.bytesPerSec,
-      etaSeconds: progress.etaSeconds ?? null,
-      phaseLabel: progress.label ?? null,
-    });
-  })
-    .then(() => {
-      if (items.get(id)?.status === "downloading")
-        patch(id, {
-          status: "done",
-          ratio: 1,
-          bytesPerSec: 0,
-          etaSeconds: 0,
-          phaseLabel: item.format === "pdf" ? "Print dialog opened" : "Saved",
-        });
-    })
-    .catch((error: unknown) => {
-      if (error instanceof Error && error.name === "AbortError") {
-        if (items.get(id)?.status === "downloading")
-          patch(id, { status: "canceled", bytesPerSec: 0, etaSeconds: null });
-        return;
-      }
-      if (items.get(id)?.status === "canceled") return;
-      patch(id, {
-        status: "error",
-        error: error instanceof Error ? error.message : "Download failed",
-        bytesPerSec: 0,
-        etaSeconds: null,
-      });
-    })
-    .finally(() => {
-      managedControllers.delete(id);
-      managedRunners.delete(id);
-      if (completions.get(id) === completion) completions.delete(id);
-    });
-  completions.set(id, completion);
 }
 
 function beginDownload(id: string): void {
@@ -524,7 +395,6 @@ export function cancelDownload(id: string): void {
   if (!item || (item.status !== "downloading" && item.status !== "paused")) return;
   const wasPaused = item.status === "paused";
   patch(id, { status: "canceled", canceledAt: Date.now(), bytesPerSec: 0 });
-  managedControllers.get(id)?.abort();
   handles.get(id)?.abort();
   if (wasPaused) releaseDownloadTorrent(item);
   reconcileFromUrl(item.url);
@@ -533,14 +403,7 @@ export function cancelDownload(id: string): void {
 export function pauseDownload(id: string): void {
   const item = items.get(id);
   const handle = handles.get(id);
-  if (
-    !item ||
-    removing.has(id) ||
-    item.canPause === false ||
-    item.status !== "downloading" ||
-    !handle
-  )
-    return;
+  if (!item || removing.has(id) || item.status !== "downloading" || !handle) return;
   patch(id, { status: "paused", bytesPerSec: 0 });
   handle.abort();
   const engine = downloadTorrentRef(item);
@@ -561,12 +424,8 @@ export function downloadById(id: string): DownloadItem | null {
   return items.get(id) ?? null;
 }
 
-function isPrintReceipt(item: DownloadItem): boolean {
-  return item.kind === "ebook" && item.format === "pdf";
-}
-
 function retrySourceAvailable(item: DownloadItem): boolean {
-  if (item.kind === "ebook" || downloadTorrentRef(item)) return false;
+  if (downloadTorrentRef(item)) return false;
   if (!/^https?:\/\//i.test(item.url)) return false;
   return sessionSources.has(item.id) || item.requiresHeaders === false;
 }
@@ -575,20 +434,19 @@ export function downloadCapabilities(id: string) {
   const item = items.get(id);
   if (!item) return null;
   const busy = removing.has(id);
-  const file = item.status === "done" && !isPrintReceipt(item);
+  const file = item.status === "done";
   return {
     busy,
-    play: !busy && file && item.kind !== "ebook",
+    play: !busy && file,
     reveal: !busy && file,
-    pause: !busy && item.status === "downloading" && item.canPause !== false && handles.has(id),
-    resume: !busy && item.status === "paused" && item.kind !== "ebook",
+    pause: !busy && item.status === "downloading" && handles.has(id),
+    resume: !busy && item.status === "paused",
     cancel: !busy && (item.status === "downloading" || item.status === "paused"),
     retry:
       !busy &&
       ["error", "interrupted", "canceled"].includes(item.status) &&
       retrySourceAvailable(item),
     delete: !busy,
-    printReceipt: isPrintReceipt(item),
   };
 }
 
@@ -613,8 +471,6 @@ export async function completedDownloadById(id: string): Promise<DownloadItem> {
   const item = items.get(id);
   if (!item || item.status !== "done" || removing.has(id))
     throw new Error("This download is no longer available.");
-  if (isPrintReceipt(item))
-    throw new Error("This item opened a PDF print dialog; Harbor has no saved file to open.");
   const file = await inspectFile(item.path);
   if (!file.exists) throw new Error("The downloaded file is missing or no longer exists.");
   if (!file.isFile) throw new Error("The download path is not a regular file.");
@@ -624,7 +480,7 @@ export async function completedDownloadById(id: string): Promise<DownloadItem> {
   return current;
 }
 
-export type DownloadFileScope = Pick<DownloadItem, "path" | "kind" | "format">;
+export type DownloadFileScope = Pick<DownloadItem, "path">;
 export type DownloadDeleteOptions = {
   protectedPaths?: () => string[];
   expectedScope?: ReadonlyMap<string, DownloadFileScope>;
@@ -637,19 +493,12 @@ function validateDownloadScope(id: string, options: DownloadDeleteOptions) {
   if (!options.expectedScope) return;
   const expected = options.expectedScope.get(id);
   const current = items.get(id);
-  if (
-    !expected ||
-    !current ||
-    expected.path !== current.path ||
-    expected.kind !== current.kind ||
-    expected.format !== current.format
-  )
+  if (!expected || !current || expected.path !== current.path)
     throw new Error("This download's file scope has changed. Review the action again.");
 }
 
 function filePaths(item: DownloadItem): string[] {
-  if (isPrintReceipt(item)) return [];
-  return item.kind === "ebook" ? [item.path] : [item.path, `${item.path}.part`];
+  return [item.path, `${item.path}.part`];
 }
 
 function pathKey(path: string): string {
@@ -695,9 +544,7 @@ export async function removeDownload(
   if (!item) throw new Error("This download no longer exists.");
   options = {
     ...options,
-    expectedScope:
-      options.expectedScope ??
-      new Map([[id, { path: item.path, kind: item.kind, format: item.format }]]),
+    expectedScope: options.expectedScope ?? new Map([[id, { path: item.path }]]),
   };
   validateDownloadScope(id, options);
   removing.add(id);
@@ -742,7 +589,6 @@ export async function removeDownload(
     requestHeaders.delete(id);
     sessionSources.delete(id);
     speed.delete(id);
-    managedRunners.delete(id);
     items.delete(id);
     releaseDownloadTorrent(current);
     reconcileFromUrl(current.url);

@@ -19,7 +19,6 @@ import { loadStoredSettings } from "@/lib/settings/load";
 import { safeFetch } from "@/lib/safe-fetch";
 import { anilistAnimeSearch } from "@/lib/anilist/browse";
 import type { CharacterHit } from "@/lib/anilist/character";
-import type { EBook } from "@/lib/ebook/api";
 import type { SportsEventHit } from "@/lib/sports/search-events";
 
 export type SearchPerson = {
@@ -82,7 +81,6 @@ export type SearchResults = {
   series: Meta[];
   liveTv: LiveTvHit[];
   anime: AnimeHit[];
-  ebooks: EBook[];
   sports: SportsEventHit[];
   characters: CharacterHit[];
   addonGroups: AddonResultGroup[];
@@ -293,7 +291,6 @@ export async function searchAll(
       series: [],
       liveTv: [],
       anime: [],
-      ebooks: [],
       sports: [],
       characters: [],
       addonGroups: [],
@@ -311,7 +308,6 @@ export async function searchAll(
       series: [],
       liveTv: [],
       anime: [],
-      ebooks: [],
       sports: [],
       characters: [],
       addonGroups: [],
@@ -339,7 +335,6 @@ export async function searchAll(
       series: [],
       liveTv: [],
       anime: [],
-      ebooks: [],
       sports: [],
       characters: [],
       addonGroups: [],
@@ -457,7 +452,6 @@ export async function searchAll(
     series: topMatchOnly ? [] : series.slice(0, 12),
     liveTv: [],
     anime: [],
-    ebooks: [],
     sports: [],
     characters: [],
     addonGroups: [],

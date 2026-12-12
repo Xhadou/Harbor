@@ -1,77 +1,50 @@
-import {
-  ArrowRight,
-  CalendarRange,
-  FolderOpen,
-  Globe2,
-  PackagePlus,
-  Server,
-  Tv,
-} from "lucide-react";
+import { ArrowRight, CalendarRange, Globe2, Tv } from "lucide-react";
 import type { Ref } from "react";
 import { NavGlyph } from "@/components/icons/nav-glyph";
 import { useT } from "@/lib/i18n";
 import "./media-start-page.css";
 
-type MediaStartKind = "ebook" | "live";
-
 /** Shared first-run composition; each view retains its existing setup flow. */
 export function MediaStartPage({
-  kind,
   onSetup,
   actionLabel,
   actionRef,
 }: {
-  kind: MediaStartKind;
   onSetup: () => void;
   actionLabel?: string;
   actionRef?: Ref<HTMLButtonElement>;
 }) {
   const t = useT();
-  const routes =
-    kind === "live"
-      ? [
-          { Icon: Tv, title: t("M3U playlist"), text: t("start.live.playlist") },
-          {
-            Icon: Globe2,
-            title: t("Xtream codes"),
-            text: t("Server URL plus username and password."),
-          },
-          { Icon: CalendarRange, title: t("EPG / XMLTV only"), text: t("start.live.guide") },
-        ]
-      : [
-          {
-            Icon: FolderOpen,
-            title: t("Open a folder"),
-            text: t("Read EPUB, text, Markdown, and HTML books already on this device."),
-          },
-          {
-            Icon: PackagePlus,
-            title: t("Install an extension"),
-            text: t("Add eBook sources from a repository you trust."),
-          },
-          { Icon: Server, title: t("Connect a source"), text: t("start.server") },
-        ];
+  const routes = [
+    { Icon: Tv, title: t("M3U playlist"), text: t("start.live.playlist") },
+    {
+      Icon: Globe2,
+      title: t("Xtream codes"),
+      text: t("Server URL plus username and password."),
+    },
+    { Icon: CalendarRange, title: t("EPG / XMLTV only"), text: t("start.live.guide") },
+  ];
 
   return (
     <section
       className="media-start-page"
-      data-media-start={kind}
-      aria-labelledby={`media-start-${kind}-title`}
+      data-media-start="live"
+      aria-labelledby="media-start-live-title"
     >
       <div className="media-start-inner">
         <header className="media-start-copy">
-          <h1 className="font-display" id={`media-start-${kind}-title`}>
-            <NavGlyph name={kind === "live" ? "livetv" : kind} />
-            {t(`nav.${kind}`)}
+          <h1 className="font-display" id="media-start-live-title">
+            <NavGlyph name="livetv" />
+            {t("nav.live")}
           </h1>
-          <p>{t(`start.${kind}.description`)}</p>
+          <p>{t("start.live.description")}</p>
           <button
             ref={actionRef}
             type="button"
             className="mac-btn mac-btn-lg mac-btn-main media-start-primary rounded-lg bg-ink text-canvas"
             onClick={onSetup}
           >
-            {actionLabel ?? t(kind === "ebook" ? "Set up eBooks" : "Connect a provider")}
+            {actionLabel ?? t("Connect a provider")}
             <ArrowRight size={19} className="dir-icon" aria-hidden="true" />
           </button>
         </header>

@@ -4,7 +4,7 @@ declare const __APP_VERSION__: string;
 declare const __IS_BETA_BUILD__: boolean;
 declare const __BUILD_ID__: string;
 declare const __BUILD_DATE__: string;
-/** True in the Mac edition, which ships without Ebooks and the seasonal pages. */
+/** True in the Mac edition, which ships without the seasonal pages. */
 declare const __HARBOR_LEAN_EDITION__: boolean | undefined;
 
 interface ImportMetaEnv {

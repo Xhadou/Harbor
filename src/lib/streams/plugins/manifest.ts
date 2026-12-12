@@ -351,8 +351,7 @@ export function parseStreamRepoManifest(parsed: unknown, manifestUrl: string): P
   }
   if (Array.isArray(json.plugins)) {
     const type = str(json.type);
-    if (type && type !== "stream")
-      throw new PluginError(type === "ebook" ? "ebook-repo" : "not-a-repo");
+    if (type && type !== "stream") throw new PluginError("not-a-repo");
     const entries = json.plugins
       .map((p) => harborEntry(p, manifestUrl))
       .filter((e): e is StreamRepoEntry => !!e);

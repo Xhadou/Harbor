@@ -21,7 +21,7 @@ export function PlaylistEmpty({ onSave }: { onSave: (entry: PlaylistFormValue) =
     }
   }, [stage]);
   return stage === "intro" ? (
-    <MediaStartPage kind="live" actionRef={actionRef} onSetup={() => setStage("form")} />
+    <MediaStartPage actionRef={actionRef} onSetup={() => setStage("form")} />
   ) : (
     <Form
       onBack={() => {

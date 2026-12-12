@@ -899,6 +899,10 @@ const coverage: Record<string, string> = {
     "在其他设备上使用 Harbor：网页版和手机遥控器。",
   "Looking for Harbor in your browser or the phone remote? They moved to the Remotes page.":
     "想找浏览器版 Harbor 或手机遥控器？它们已移至“遥控器”页面。",
+  "Download a movie or episode and it will appear here with its progress and offline status.":
+    "下载电影或剧集后，它会显示在此处，并展示下载进度和离线状态。",
+  "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
+    "在 Harbor 不了解的网站上查找播放源的小脚本，从你选择的仓库安装。",
 };
 
 export default coverage;

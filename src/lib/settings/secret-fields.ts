@@ -33,7 +33,6 @@ export const SECRET_SETTING_FIELDS = [
   "jimakuToken",
   "subdlApiKey",
   "subsourceApiKey",
-  "nytKey",
   "sportsApiKey",
   "auddApiKey",
 ] as const;

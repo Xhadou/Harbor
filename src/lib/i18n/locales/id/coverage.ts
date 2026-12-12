@@ -788,6 +788,10 @@ const coverage: Record<string, string> = {
     "Harbor di perangkat lain: aplikasi web dan remote ponsel.",
   "Looking for Harbor in your browser or the phone remote? They moved to the Remotes page.":
     "Mencari Harbor di browser atau remote ponsel? Semuanya dipindahkan ke halaman Remote.",
+  "Download a movie or episode and it will appear here with its progress and offline status.":
+    "Unduh film atau episode dan item tersebut akan muncul di sini beserta progres dan status offline-nya.",
+  "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
+    "Skrip kecil yang menemukan stream di situs yang tidak dikenal Harbor, dipasang dari repositori pilihan Anda.",
 };
 
 export default coverage;

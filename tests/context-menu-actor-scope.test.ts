@@ -12,17 +12,9 @@ import * as quickActions from "../src/lib/context-quick-actions.ts";
 import * as actions from "../src/lib/context-actions.ts";
 import * as content from "../src/lib/context-content.ts";
 import * as background from "../src/lib/context-page-background.ts";
-import * as navigationPolicy from "../src/chrome/navigation-policy.ts";
 import { contentActions } from "../src/components/context-menu/content-actions.tsx";
-import * as back from "../src/lib/app-back.ts";
-import * as backHandlers from "../src/lib/back-intercept.ts";
 
-async function fixture({
-  presentation = false,
-  pageShare = false,
-  ebookDetails = false,
-  watched = false,
-} = {}) {
+async function fixture({ presentation = false, pageShare = false, watched = false } = {}) {
   const dom = new JSDOM("<!doctype html><div id='root'></div>", {
     url: "https://fixture.invalid",
   });
@@ -143,9 +135,8 @@ async function fixture({
     "@/lib/together/provider": { useTogether: () => ({ snapshot: { state: "idle" } }) },
     "@/lib/view": {
       useView: () => ({
-        topKind: ebookDetails ? "ebook" : pageShare ? "person" : "home",
-        topPath: ebookDetails ? "/ebook/book-12" : pageShare ? "/person/12" : "/home",
-        ebookId: ebookDetails ? "book-12" : null,
+        topKind: pageShare ? "person" : "home",
+        topPath: pageShare ? "/person/12" : "/home",
       }),
     },
     "@/lib/watchlist": { useInWatchlist: () => false },
@@ -280,52 +271,7 @@ async function fixture({
   };
   if (presentation)
     deps["./context-menu/player-actions"] = load("src/components/context-menu/player-actions.tsx");
-  let detailsPage: any;
-  if (ebookDetails) {
-    Object.assign(deps, {
-      "@/components/ui-icon": { UiIcon: empty },
-      "@/components/parental-pin-modal": { ParentalPinModal: empty },
-      "@/lib/app-reload": { reloadAppWindow: empty },
-      "@/lib/platform": { isMacDesktop: () => false },
-      "@/lib/parental": { useParental: () => ({ locked: false, hiddenTabs: {} }) },
-      "@/lib/profiles": {
-        useProfiles: () => ({ activeProfile: { id: "same-profile" } }),
-        useActiveKid: empty,
-      },
-      "@/lib/settings": {
-        useSettings: () => ({
-          settings: {
-            theme: { preset: "fixture" },
-            navCustomization: { order: [], hidden: [], renamed: {} },
-            hideContent: {},
-            showPlaylistsTab: true,
-          },
-          update: empty,
-        }),
-      },
-      "@/lib/social/open-my-profile": { openMyProfile: empty },
-      "@/lib/social/open-profile": { canOpenProfile: () => true },
-      "@/lib/social/action-actor": { captureSocialActor: empty, assertSocialActor: empty },
-      "@/lib/app-back": back,
-      "@/lib/back-intercept": backHandlers,
-      "./context-navigation-icon": { ContextNavigationIcon: empty },
-      "./nav-items": {
-        useAvailableNavItems: () => [{ id: "home", view: "home", label: "Home" }],
-      },
-      "./navigation-policy": navigationPolicy,
-    });
-    detailsPage = load("src/chrome/context-page-navigation.tsx");
-    deps["@/chrome/context-page-navigation"] = detailsPage;
-  }
   const { ContextMenu } = load("src/components/context-menu.tsx");
-  function EbookDetailsBackground() {
-    const onContextMenu = detailsPage.usePageBackgroundContextMenu();
-    return React.createElement("main", {
-      id: "ebook-details",
-      "data-ebook-page": true,
-      onContextMenu,
-    });
-  }
   function Observe() {
     state = menu.useContextMenu();
     return null;
@@ -338,7 +284,6 @@ async function fixture({
         null,
         React.createElement(Observe),
         React.createElement(ContextMenu),
-        ebookDetails && React.createElement(EbookDetailsBackground),
       ),
     );
   });
@@ -568,7 +513,6 @@ test("non-film entity sharing remains separate from the exclusive background men
   try {
     for (const target of [
       { kind: "person", id: 12 },
-      { kind: "ebook", id: "book-12" },
       { kind: "meta", meta: { id: "anime-12", name: "Anime", type: "anime" } },
     ] satisfies menu.ContextMenuTarget[]) {
       await h.openTarget(target);
@@ -638,61 +582,6 @@ test("person background stays exclusive while editing, registered cards and clic
   } finally {
     unregister();
     main.remove();
-    await h.close();
-  }
-});
-
-test("the explicit eBook background stays exclusive without changing reader or descendant ownership", async () => {
-  const h = await fixture({ presentation: true, ebookDetails: true });
-  const main = document.getElementById("ebook-details")!;
-  main.innerHTML = `<input id="field"><button id="card"><span>Registered card</span></button>
-    <img id="image" src="https://fixture.invalid/book.jpg" alt="Book">
-    <a id="link" href="https://fixture.invalid/source">Source</a>
-    <section id="reader" data-ebook-page><div id="reader-text">Reader text</div></section>`;
-  const unregister = menu.registerContextTarget(main.querySelector("#card")!, () => ({
-    kind: "actions",
-    id: "card:book-12",
-    label: "Registered book",
-    actions: () => [{ id: "book:open", label: "Open book", run() {} }],
-  }));
-  const summon = async (element: Element) => {
-    const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
-    await React.act(() => element.dispatchEvent(event));
-    return event;
-  };
-  const shareSelector = '[data-context-action="page:share:ebook:book-12"]';
-  try {
-    await summon(main);
-    assert.equal(h.state?.target.kind, "actions");
-    assert.equal(document.querySelector(shareSelector), null);
-    assert.ok(document.querySelector('[data-context-action="page:go-to"]'));
-    assert.ok(document.querySelector('[data-context-action="page:refresh"]'));
-    for (const [selector, kind] of [
-      ["#card span", "actions"],
-      ["#image", null],
-      ["#link", "content"],
-    ] as const) {
-      const event = await summon(main.querySelector(selector)!);
-      assert.equal(event.defaultPrevented, true, selector);
-      if (kind) assert.equal(h.state?.target.kind, kind);
-      else assert.equal(h.state, null, "an image without commands releases its menu state");
-      if (selector === "#link") {
-        assert.ok(document.querySelector('[data-context-action="link:open"]'));
-        assert.ok(document.querySelector('[data-context-action="link:copy"]'));
-      }
-      assert.equal(document.querySelector(shareSelector), null);
-      assert.equal(document.querySelector('[data-context-action="page:go-to"]'), null);
-      assert.equal(document.querySelector('[data-context-action="page:refresh"]'), null);
-    }
-    const fieldEvent = await summon(main.querySelector("#field")!);
-    assert.equal(fieldEvent.defaultPrevented, false);
-    await h.finishClose();
-    await summon(main.querySelector("#reader")!);
-    assert.equal(h.state, null);
-    await summon(main.querySelector("#reader-text")!);
-    assert.equal(h.state, null, "reader descendants cannot inherit details-page sharing");
-  } finally {
-    unregister();
     await h.close();
   }
 });
