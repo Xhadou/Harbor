@@ -10,12 +10,20 @@ type Scheduler = typeof import("../src/lib/profile-sync/scheduler.ts");
 type Outcome = { ok: true; accepted: number; rejected: number } | { ok: false; reason: string };
 
 /** The scheduler over a fake clock: every timer it sets is recorded, none fires by itself. */
-function load(outcomes: Outcome[]) {
+function load(outcomes: Outcome[], options: { lastPullAt?: () => number } = {}) {
   const timers: number[] = [];
+  const live = new Map<number, () => void>();
+  const listeners = new Map<string, () => void>();
+  const calls = { pull: 0 };
+  const document = { visibilityState: "visible" };
   const window = {
-    setTimeout: (_fn: () => void, delay: number) => timers.push(delay),
-    clearTimeout: () => {},
-    addEventListener: () => {},
+    setTimeout: (fn: () => void, delay: number) => {
+      timers.push(delay);
+      live.set(timers.length, fn);
+      return timers.length;
+    },
+    clearTimeout: (id: number) => void live.delete(id),
+    addEventListener: (name: string, fn: () => void) => void listeners.set(name, fn),
     removeEventListener: () => {},
   };
   const mocks: Record<string, unknown> = {
@@ -23,7 +31,10 @@ function load(outcomes: Outcome[]) {
     "@/lib/theme-auth": { subscribeAuthor: () => () => {} },
     "./engine": {
       rateLimitRemaining: () => 0,
-      runPull: async () => ({ ok: false, reason: "auth" }),
+      runPull: async () => {
+        calls.pull += 1;
+        return { ok: false, reason: "auth" };
+      },
       runPush: async () => outcomes.shift() ?? { ok: true, accepted: 0, rejected: 0 },
     },
     "./id-map": { syncIdFor: (id: string) => `s-${id}` },
@@ -34,7 +45,7 @@ function load(outcomes: Outcome[]) {
       queueSize: () => 0,
       queuedSince: () => null,
     },
-    "./revs": { lastPullAt: () => 0 },
+    "./revs": { lastPullAt: options.lastPullAt ?? (() => 0) },
     "./roster-section": { registerRosterSection: () => {} },
     "./sections": {
       docKey: (section: string, scope: string) => `${scope}:${section}`,
@@ -57,9 +68,22 @@ function load(outcomes: Outcome[]) {
     module,
     module.exports,
     window,
-    { visibilityState: "visible" },
+    document,
   );
-  return { scheduler: module.exports as Scheduler, timers };
+  return {
+    scheduler: module.exports as Scheduler,
+    timers,
+    calls,
+    document,
+    /** Runs the one timer still waiting, if there is exactly one such. */
+    fire: () => {
+      const [id] = [...live.keys()].slice(-1);
+      const fn = live.get(id);
+      live.delete(id);
+      fn?.();
+    },
+    emit: (name: string) => listeners.get(name)?.(),
+  };
 }
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
@@ -93,5 +117,69 @@ test("a push that cannot reach the server retries further apart each time, up to
     null,
     30_000,
   ]);
+  s.scheduler.stopProfileSync();
+});
+
+const PULL_INTERVAL = 15 * 60000;
+
+test("the 15 minute pull does not run while the window is hidden, and the next time it shows pulls once", async () => {
+  const s = load([], { lastPullAt: () => Date.now() - 20 * 60000 });
+  s.scheduler.startProfileSync();
+  s.fire();
+  await settle();
+  assert.equal(s.calls.pull, 1, "the first pull on start");
+  assert.equal(s.timers.at(-1), PULL_INTERVAL);
+
+  s.document.visibilityState = "hidden";
+  s.fire();
+  await settle();
+  assert.equal(s.calls.pull, 1, "hidden: no pull");
+  assert.equal(s.timers.at(-1), PULL_INTERVAL, "and no timer left running");
+
+  s.document.visibilityState = "visible";
+  s.emit("visibilitychange");
+  s.fire();
+  await settle();
+  assert.equal(s.calls.pull, 2, "visible and stale: one pull");
+  s.scheduler.stopProfileSync();
+});
+
+test("a pull skipped while hidden is made up on showing, even when the last one was recent", async () => {
+  const s = load([], { lastPullAt: () => Date.now() - 60000 });
+  s.scheduler.startProfileSync();
+  s.fire();
+  await settle();
+  s.document.visibilityState = "hidden";
+  s.fire();
+  await settle();
+  assert.equal(s.calls.pull, 1);
+  s.document.visibilityState = "visible";
+  s.emit("visibilitychange");
+  s.fire();
+  await settle();
+  assert.equal(s.calls.pull, 2, "the skipped pull is not lost");
+  // Showing again with nothing skipped and nothing stale pulls nothing.
+  s.emit("visibilitychange");
+  assert.equal(s.timers.length, 4);
+  s.scheduler.stopProfileSync();
+});
+
+test("a local change while offline waits for the retry step instead of the debounce", async () => {
+  const s = load([network, network, ok]);
+  s.scheduler.startProfileSync();
+  const mark = () => {
+    const before = s.timers.length;
+    s.scheduler.markSectionDirty("settings" as never);
+    return s.timers[before];
+  };
+  assert.equal(await attempt(s), 30_000);
+  const first = mark();
+  assert.ok(first > 29_000 && first <= 30_000, `waits out the 30 s step, not ${first}`);
+  assert.equal(await attempt(s), 60_000);
+  const second = mark();
+  assert.ok(second > 59_000 && second <= 60_000, `waits out the 60 s step, not ${second}`);
+  assert.equal(await attempt(s), null);
+  const after = mark();
+  assert.ok(after <= 5_000, `a push that went through clears the wait, got ${after}`);
   s.scheduler.stopProfileSync();
 });

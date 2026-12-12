@@ -70,9 +70,10 @@ function rawStore(name: string, prefix: string, kind: Store["kind"], stamp?: Sta
         if (stored == null) return null;
         const raw = JSON.parse(stored) as unknown;
         if (kind === "set") {
+          // Not a list is not an emptied store: only a present list can record removals.
+          if (!Array.isArray(raw)) return null;
           const out: Record<string, unknown> = {};
-          if (Array.isArray(raw))
-            for (const k of raw) if (typeof k === "string" && k) out[k] = true;
+          for (const k of raw) if (typeof k === "string" && k) out[k] = true;
           return out;
         }
         return raw && typeof raw === "object" && !Array.isArray(raw)

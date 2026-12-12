@@ -301,3 +301,28 @@ test("every sealed section trims its oldest history to fit, rather than going wh
   assert.ok(whoKept && "tt49" in whoKept && !("tt0" in whoKept));
   assert.deepEqual(whoKept.tt49, { p: "s-kid", t: 49 });
 });
+
+test("a set store holding something that is not a list is not there, so it records no removals", () => {
+  const a = mac();
+  const key = "harbor.watchedFlag.v1.m-kid";
+  const sendList = () => {
+    a.storage.setItem(key, JSON.stringify(["tt1", "tt2"]));
+    return a.send("sealed.watched", "m-kid");
+  };
+  assert.deepEqual(Object.keys(sendList().flags.items).sort(), ["tt1", "tt2"]);
+
+  for (const stored of ["null", "{}", '"x"', "7"]) {
+    sendList();
+    a.storage.setItem(key, stored);
+    const after = a.send("sealed.watched", "m-kid");
+    assert.deepEqual(after.flags?.gone ?? {}, {}, `${stored} is not an emptied store`);
+  }
+
+  // A real empty list is present and does record the removals.
+  sendList();
+  a.storage.setItem(key, "[]");
+  assert.deepEqual(Object.keys(a.send("sealed.watched", "m-kid").flags.gone).sort(), [
+    "tt1",
+    "tt2",
+  ]);
+});

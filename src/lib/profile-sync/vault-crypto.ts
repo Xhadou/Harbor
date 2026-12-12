@@ -25,9 +25,17 @@ const dec = new TextDecoder();
 
 // ---------------------------------------------------------------- encoding
 
+/** A byte at a time is a long, slow string build for a sealed document; 32 KB slices are not. */
+const BASE64_SLICE = 0x8000;
+
 export function toBase64(bytes: Uint8Array): string {
   let s = "";
-  for (const b of bytes) s += String.fromCharCode(b);
+  for (let i = 0; i < bytes.length; i += BASE64_SLICE) {
+    s += String.fromCharCode.apply(
+      null,
+      bytes.subarray(i, i + BASE64_SLICE) as unknown as number[],
+    );
+  }
   return btoa(s);
 }
 
@@ -67,7 +75,11 @@ export const RECOVERY_CODE_LENGTH = 24;
 
 // ---------------------------------------------------------------- primitives
 
-async function hkdfBytes(secret: Uint8Array<ArrayBuffer>, salt: Uint8Array<ArrayBuffer>, info: string) {
+async function hkdfBytes(
+  secret: Uint8Array<ArrayBuffer>,
+  salt: Uint8Array<ArrayBuffer>,
+  info: string,
+) {
   const base = await crypto.subtle.importKey("raw", secret, "HKDF", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits(
     { name: "HKDF", hash: "SHA-256", salt, info: enc.encode(info) },
@@ -182,7 +194,9 @@ export type SealedVault = { v: 2; kid: string; iv: string; ct: string };
 export function isSealedVault(value: unknown): value is SealedVault {
   if (!value || typeof value !== "object") return false;
   const v = value as Record<string, unknown>;
-  return v.v === 2 && typeof v.kid === "string" && typeof v.iv === "string" && typeof v.ct === "string";
+  return (
+    v.v === 2 && typeof v.kid === "string" && typeof v.iv === "string" && typeof v.ct === "string"
+  );
 }
 
 /**
@@ -270,7 +284,14 @@ export async function unwrapWithRecovery(
 // ---------------------------------------------------------------- linking a device
 
 export type LinkRequest = { id: string; pub: string; name: string; at: number; mac: string };
-export type LinkResponse = { id: string; pub: string; iv: string; ct: string; mac: string; at: number };
+export type LinkResponse = {
+  id: string;
+  pub: string;
+  iv: string;
+  ct: string;
+  mac: string;
+  at: number;
+};
 
 async function linkMacKey(code: string, id: string): Promise<CryptoKey> {
   return hmacKey(await hkdfBytes(enc.encode(code), enc.encode(id), "harbor-vault-link-mac"));
