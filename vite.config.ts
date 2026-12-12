@@ -211,7 +211,6 @@ export default defineConfig(({ mode }) => {
           "**/.firecrawl/**",
           "**/.diag/**",
           "**/_private/**",
-          "**/harbor-install-recovery/**",
         ],
       },
       proxy: Object.fromEntries(

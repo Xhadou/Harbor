@@ -71,7 +71,6 @@ rustls = { version = "0.23", default-features = false, features = [
   "logging",
 ] }
 harbor-core = { path = "../harbor-core" }
-harbor-install-recovery = { path = "../harbor-install-recovery" }
 librqbit = { version = "=8.1.1", default-features = false, features = ["rust-tls"] }
 url = "2"
 realfft = "3"
@@ -96,7 +95,6 @@ libmpv2 = "4"
 libmpv2-sys = "4"
 tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
 tauri-plugin-updater = "2"
-minisign-verify = "0.2"
 tauri-plugin-process = "2"
 tauri-plugin-window-state = "2"
 notify-rust = "4"

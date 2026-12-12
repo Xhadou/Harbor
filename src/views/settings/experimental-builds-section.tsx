@@ -4,7 +4,6 @@ import { useT } from "@/lib/i18n";
 import { isWindowsDesktop } from "@/lib/platform";
 import { normalUpdateChannel, selectedUpdateChannel } from "@/lib/updater/channel";
 import { useExperimentalAccess } from "@/lib/updater/experimental-access";
-import { readBetaReturnContext } from "@/lib/updater/beta-return";
 import {
   checkForUpdate,
   openUpdatePanel,
@@ -15,7 +14,6 @@ import {
 } from "@/lib/updater/use-update";
 import { ROW_ACTION, ROW_ACTION_PRIMARY, SettingRow } from "./kit";
 import { Section } from "./shared";
-import { BetaReturnSection } from "./beta-return-section";
 
 const FOCUS =
   " focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
@@ -28,8 +26,6 @@ export function ExperimentalBuildsSection() {
   const trigger = useRef<HTMLButtonElement>(null);
   const confirmationId = useId();
   const access = useExperimentalAccess();
-  const installedContext = readBetaReturnContext(__APP_VERSION__);
-  const experimentalInstalled = installedContext !== null;
   const enabled = selectedUpdateChannel() === "experimental";
   const supported = isWindowsDesktop();
   const locked = updateChannelLocked();
@@ -37,23 +33,7 @@ export function ExperimentalBuildsSection() {
   const ready = enabled && u.channel === "experimental" && updateAvailable(u);
   const normal = normalUpdateChannel() === "beta" ? t("Beta") : t("Stable");
 
-  if (!access) {
-    if (!experimentalInstalled) return null;
-    return (
-      <Section title={t("Experimental builds")}>
-        <SettingRow
-          wide
-          icon={<FlaskConical size={18} aria-hidden="true" />}
-          label={t("Return to a regular build")}
-          desc={t(
-            "Experimental access requires a Harbor account with a Tester, Moderator, Admin, or Dev badge.",
-          )}
-        >
-          <BetaReturnSection />
-        </SettingRow>
-      </Section>
-    );
-  }
+  if (!access) return null;
 
   function changeChannel(enable: boolean) {
     if (!setExperimentalUpdates(enable)) {
@@ -99,9 +79,7 @@ export function ExperimentalBuildsSection() {
             )}
           </p>
           <p className="text-[12px] text-ink-muted">
-            {experimentalInstalled
-              ? `${t("Installed")}: ${t("Experimental")} ${installedContext.experimentalVersion}`
-              : t("Installed: Harbor {version}", { version: __APP_VERSION__ })}
+            {t("Installed: Harbor {version}", { version: __APP_VERSION__ })}
             {" · "}
             {t("Update channel: {channel}", { channel: enabled ? t("Experimental") : normal })}
           </p>
@@ -174,14 +152,6 @@ export function ExperimentalBuildsSection() {
           >
             {status}
           </p>
-          {enabled && (
-            <p className="text-[12px] leading-relaxed text-ink-subtle">
-              {t(
-                "Leaving only turns off experimental checks. Use Return to beta below to replace the experimental app.",
-              )}
-            </p>
-          )}
-          <BetaReturnSection />
         </div>
       </SettingRow>
     </Section>

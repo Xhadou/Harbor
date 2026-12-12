@@ -172,57 +172,22 @@ const uiFallback: Record<string, string> = {
   "View experimental changelog": "View experimental changelog",
   "Report an issue": "Report an issue",
   "A short note about this list": "A short note about this list",
-  "Return to beta": "Return to beta",
   "Experimental {version} · Build {buildId}": "Experimental {version} · Build {buildId}",
   "Couldn't verify your Harbor account access. Check your connection and try again.":
     "Couldn't verify your Harbor account access. Check your connection and try again.",
   "No verified experimental build is available for this device yet.":
     "No verified experimental build is available for this device yet.",
-  "No tested return to beta is available for this build.":
-    "No tested return to beta is available for this build.",
-  "The experimental build changed during the check. Check again before downloading.":
-    "The experimental build changed during the check. Check again before downloading.",
   "Couldn't check experimental builds. Check your connection and try again.":
     "Couldn't check experimental builds. Check your connection and try again.",
-  "Couldn't verify this return to beta. Check your connection and try again.":
-    "Couldn't verify this return to beta. Check your connection and try again.",
-  "Couldn't save the recovery backup. Free some storage and try again.":
-    "Couldn't save the recovery backup. Free some storage and try again.",
-  "Return to beta did not finish. Your recovery files have been kept. Try again from Experimental builds.":
-    "Return to beta did not finish. Your recovery files have been kept. Try again from Experimental builds.",
-  "Harbor Shipyard did not finish updating Harbor. Check for updates to try again.":
-    "Harbor Shipyard did not finish updating Harbor. Check for updates to try again.",
   "Couldn't save the update channel. Free some storage and try again.":
     "Couldn't save the update channel. Free some storage and try again.",
   "Leave experimental builds before changing your normal update channel.":
     "Leave experimental builds before changing your normal update channel.",
   "Finish the current download or installation before changing channels.":
     "Finish the current download or installation before changing channels.",
-  "Continue the return to beta in Experimental builds below.":
-    "Continue the return to beta in Experimental builds below.",
   "No newer experimental build is available for this device.":
     "No newer experimental build is available for this device.",
-  "Replace this experimental installation with a tested beta. Compatible settings and watch progress stay in place. Beta updates resume after a successful restart.":
-    "Replace this experimental installation with a tested beta. Compatible settings and watch progress stay in place. Beta updates resume after a successful restart.",
-  "Automatic return to beta is not available for this platform yet.":
-    "Automatic return to beta is not available for this platform yet.",
-  "Beta version": "Beta version",
-  "Choose a tested beta": "Choose a tested beta",
-  "Beta {version}": "Beta {version}",
-  "Harbor saves a local recovery backup before installing. It can contain account details. Old backups are not restored automatically, and recovery files use extra disk space.":
-    "Harbor saves a local recovery backup before installing. It can contain account details. Old backups are not restored automatically, and recovery files use extra disk space.",
-  "Install beta {version} and restart? This replaces the experimental app, not your current settings.":
-    "Install beta {version} and restart? This replaces the experimental app, not your current settings.",
-  "Install beta {version} and restart": "Install beta {version} and restart",
-  "Download and verify beta": "Download and verify beta",
-  "Downloading beta: {pct}%": "Downloading beta: {pct}%",
-  "Saving recovery files and installing beta…": "Saving recovery files and installing beta…",
-  "Beta download verified. Ready to install.": "Beta download verified. Ready to install.",
-  "Checking the selected beta…": "Checking the selected beta…",
   "Experimental builds": "Experimental builds",
-  "Return to a regular build": "Return to a regular build",
-  "Experimental access requires a Harbor account with a Tester, Moderator, Admin, or Dev badge.":
-    "Experimental access requires a Harbor account with a Tester, Moderator, Admin, or Dev badge.",
   "Checking experimental builds…": "Checking experimental builds…",
   "Experimental updates are enabled on this device.":
     "Experimental updates are enabled on this device.",
@@ -243,8 +208,6 @@ const uiFallback: Record<string, string> = {
   "Enable experimental updates on this device? This replaces your normal update feed until you leave. It does not install a build now.":
     "Enable experimental updates on this device? This replaces your normal update feed until you leave. It does not install a build now.",
   "Enable and check": "Enable and check",
-  "Leaving only turns off experimental checks. Use Return to beta below to replace the experimental app.":
-    "Leaving only turns off experimental checks. Use Return to beta below to replace the experimental app.",
   "Find on your sources": "Find on your sources",
   "Search your manga sources": "Search your manga sources",
   "Add a manga source first — a Suwayomi server, Mangayomi, a local folder, or a plugin — then pick the matching copy here.":
@@ -1634,7 +1597,6 @@ const uiFallback: Record<string, string> = {
   "Hide music after pausing": "Hide music after pausing",
   "Clear the music presence a few seconds after pausing instead of leaving 'Paused' visible. It comes back when playback resumes.":
     "Clear the music presence a few seconds after pausing instead of leaving 'Paused' visible. It comes back when playback resumes.",
-  "Verifying the download…": "Verifying the download…",
   "Smoothed frame rate": "Smoothed frame rate",
   "Doubling is the cleanest: a 24fps film becomes an exact 48, so every frame is evenly spaced. Fixed 60 divides 24 unevenly and is the usual cause of shimmering or torn motion.":
     "Doubling is the cleanest: a 24fps film becomes an exact 48, so every frame is evenly spaced. Fixed 60 divides 24 unevenly and is the usual cause of shimmering or torn motion.",

@@ -1,7 +1,5 @@
 import { safeFetch } from "@/lib/safe-fetch";
 import { normalizeReleaseTag, type GithubRelease } from "./github-release-format";
-import { payloadVersionFor } from "./installer-plan";
-import type { HandoffPlan, HandoffProbe } from "./handoff";
 import type { NormalUpdateChannel } from "./channel";
 
 const API = "https://api.github.com/repos/Xhadou/Harbor/releases";
@@ -62,43 +60,24 @@ function usableAssets(raw: GithubRelease): Asset[] {
 
 const BINARY = /\.(?:exe|dmg|msi|app\.tar\.gz|deb|rpm|appimage)$/i;
 
-// Old: harbor-shipyard-v1.2.3-beta.exe
-// New: harbor-shipyard-v1.2.3-beta-windows-x64.exe
-const SHIPYARD_INSTALLER =
-  /^harbor-shipyard-v\d+\.\d+\.\d+(?:-(?:beta|stable))?(?:-windows(?:-(?:x64|x86_64|amd64|aarch64|arm64))?)?\.exe$/i;
-
-export function releaseIsComplete(raw: GithubRelease, probe: HandoffProbe | null): boolean {
-  const assets = usableAssets(raw);
-  if (!assets.some((asset) => BINARY.test(asset.name!) && !/\.sig$/i.test(asset.name!))) {
-    return false;
-  }
-  if (!(probe?.supported && probe.managed && probe.platformKey === "windows-x86_64")) return true;
-  const installer = assets.find((asset) => SHIPYARD_INSTALLER.test(asset.name!));
-  return !!installer && assets.some((asset) => asset.name === `${installer.name}.sig`);
+export function releaseIsComplete(raw: GithubRelease): boolean {
+  return usableAssets(raw).some(
+    (asset) => BINARY.test(asset.name!) && !/\.sig$/i.test(asset.name!),
+  );
 }
 
-export function githubDownloadAsset(raw: GithubRelease, platformKey: string | undefined) {
-  const assets = usableAssets(raw);
-  if (platformKey === "windows-x86_64") {
-    const shipyard = assets.find((asset) => SHIPYARD_INSTALLER.test(asset.name!));
-    if (shipyard) return shipyard;
-  }
-  const architectures: Record<string, RegExp> = {
-    "windows-x86_64": /(?:^|[-_])(?:x64|x86_64|amd64)(?=[-_.]|$)/i,
-    "windows-aarch64": /(?:^|[-_])(?:aarch64|arm64)(?=[-_.]|$)/i,
-    "windows-i686": /(?:^|[-_])(?:i686|x86)(?=[-.]|$)/i,
-    "darwin-aarch64": /(?:^|[-_])(?:aarch64|arm64)(?=[-_.]|$)/i,
-    "darwin-x86_64": /(?:^|[-_])(?:x64|x86_64|amd64|intel)(?=[-_.]|$)/i,
-  };
-  const architecture = platformKey ? architectures[platformKey] : undefined;
+const MAC_ARCHITECTURES: Record<string, RegExp> = {
+  "darwin-aarch64": /(?:^|[-_])(?:aarch64|arm64)(?=[-_.]|$)/i,
+  "darwin-x86_64": /(?:^|[-_])(?:x64|x86_64|amd64|intel)(?=[-_.]|$)/i,
+};
+
+export function githubDownloadAsset(raw: GithubRelease, platformKey: string | null | undefined) {
+  const architecture = platformKey ? MAC_ARCHITECTURES[platformKey] : undefined;
   if (!architecture) return null;
-  const extension = platformKey!.startsWith("windows-") ? /\.exe$/i : /\.dmg$/i;
-  const candidates = assets.filter((asset) => extension.test(asset.name!));
+  const candidates = usableAssets(raw).filter((asset) => /\.dmg$/i.test(asset.name!));
   return (
     candidates.find((asset) => architecture.test(asset.name!)) ??
-    (platformKey!.startsWith("darwin-")
-      ? candidates.find((asset) => /(?:^|[-_])universal(?=[-_.]|$)/i.test(asset.name!))
-      : null) ??
+    candidates.find((asset) => /(?:^|[-_])universal(?=[-_.]|$)/i.test(asset.name!)) ??
     null
   );
 }
@@ -117,9 +96,10 @@ async function fetchRelease(url: string) {
   }
 }
 
+/** `platformKey` names this machine the way release assets do, as in "darwin-aarch64". */
 export async function discoverGithubUpdate(
   installed: string,
-  probe: HandoffProbe | null,
+  platformKey: string | null,
   preference: NormalUpdateChannel = "stable",
 ) {
   const releases: GithubRelease[] = [];
@@ -132,47 +112,17 @@ export async function discoverGithubUpdate(
     releases.push(...batch);
     if (batch.length < 100) break;
   }
-  const complete = releases.filter((raw) => releaseIsComplete(raw, probe));
+  const complete = releases.filter((raw) => releaseIsComplete(raw));
   const selected = selectGithubUpdate(complete, installed, preference);
   if (!selected) return null;
   const { raw, version, channel } = selected;
-  const asset = githubDownloadAsset(raw, probe?.platformKey);
+  const asset = githubDownloadAsset(raw, platformKey);
   const url = asset?.browser_download_url ?? `${RELEASES}/tag/${encodeURIComponent(raw.tag_name!)}`;
   const notes = typeof raw.body === "string" ? raw.body : null;
-  let handoff: HandoffPlan | null = null;
-  // Shipyard is the managed Windows installer. Other assets remain manual downloads.
-  if (probe?.supported && probe.managed && probe.platformKey === "windows-x86_64") {
-    const assets = Array.isArray(raw.assets) ? raw.assets : [];
-    const installer = asset && /^harbor-shipyard-/i.test(asset.name ?? "") ? asset : null;
-    const signatureAsset =
-      installer && assets.find((asset) => asset.name === `${installer.name}.sig`);
-    const payloadVersion = payloadVersionFor(version);
-    const trusted = (value: unknown): value is string =>
-      typeof value === "string" && value.startsWith(`${RELEASES}/download/`);
-    if (
-      installer &&
-      trusted(installer.browser_download_url) &&
-      signatureAsset &&
-      trusted(signatureAsset.browser_download_url) &&
-      payloadVersion !== null &&
-      payloadVersion > probe.payloadVersion
-    ) {
-      handoff = {
-        version,
-        notes,
-        url: installer.browser_download_url,
-        signature: "",
-        signatureUrl: signatureAsset.browser_download_url,
-        size: installer.size ?? null,
-        payloadVersion,
-        verifiable: true,
-      };
-    }
-  }
   // What the Mac's in-app update fetches, so the card can say how large it is.
-  const archive = probe?.platformKey.startsWith("darwin-")
+  const archive = platformKey?.startsWith("darwin-")
     ? usableAssets(raw).find((entry) => /\.app\.tar\.gz$/i.test(entry.name!))
     : undefined;
-  const size = handoff?.size ?? archive?.size ?? null;
-  return { version, channel, notes, url, handoff, size };
+  const size = archive?.size ?? null;
+  return { version, channel, notes, url, size };
 }

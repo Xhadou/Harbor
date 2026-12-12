@@ -1,5 +1,3 @@
-import type { HandoffPlan, HandoffProbe } from "./handoff";
-
 type Artifact = { url: string; signature: string };
 type InstallerArtifact = Artifact & { payloadVersion: number; size: number; recoveryProtocol?: 1 };
 export type ExperimentalRelease = {
@@ -52,7 +50,7 @@ export function parseExperimentalRelease(
   const manifest = object(raw);
   if (manifest?.channel !== "experimental" || typeof manifest.version !== "string") return null;
   if (manifest.withdrawn === true) return null;
-  if (!/^(windows|darwin)-(x86_64|aarch64)$/.test(platformKey)) return null;
+  if (!/^darwin-(x86_64|aarch64)$/.test(platformKey)) return null;
   // Do not let Tauri choose a top-level dynamic artifact instead of the
   // platform entry that this preflight validated.
   if ("url" in manifest || "signature" in manifest) return null;
@@ -95,31 +93,5 @@ export function parseExperimentalRelease(
     artifact: platform,
     installer,
     returnToBeta: manifest.returnToBeta,
-  };
-}
-
-export function sameExperimentalRelease(a: ExperimentalRelease, b: ExperimentalRelease): boolean {
-  return (
-    a.version === b.version &&
-    a.experimentalVersion === b.experimentalVersion &&
-    a.buildId === b.buildId &&
-    a.artifact.url === b.artifact.url &&
-    a.artifact.signature === b.artifact.signature
-  );
-}
-
-export function experimentalHandoff(
-  release: ExperimentalRelease,
-  probe: HandoffProbe,
-): HandoffPlan | null {
-  const entry = release.installer;
-  if (!probe.supported || !entry || entry.payloadVersion <= probe.payloadVersion) {
-    return null;
-  }
-  return {
-    version: release.version,
-    notes: release.notes,
-    ...entry,
-    verifiable: true,
   };
 }

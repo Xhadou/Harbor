@@ -2,12 +2,10 @@ import { Channel, invoke } from "@tauri-apps/api/core";
 import { downloadDir, join, tempDir } from "@tauri-apps/api/path";
 import { exists } from "@tauri-apps/plugin-fs";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
-import { safeFetch } from "@/lib/safe-fetch";
-import { installerFileName, payloadVersionFor } from "./installer-plan";
-import { launchHandoff, probeStagedVersion, stageHandoff, type HandoffPlan } from "./handoff";
+import { installerFileName } from "./installer-plan";
 import type { VersionEntry } from "./versions";
 
-export type InstallerProgress = { received: number; total: number | null; verifying: boolean };
+export type InstallerProgress = { received: number; total: number | null };
 
 const SAVED_KEY = "harbor.version-download.v1.";
 const TEMP_FOLDER = "harbor-installers";
@@ -57,14 +55,6 @@ export async function savedInstallerExists(path: string): Promise<boolean> {
   }
 }
 
-export async function probeStagedInstaller(version: string): Promise<boolean> {
-  try {
-    return (await probeStagedVersion(version)).found;
-  } catch {
-    return false;
-  }
-}
-
 export async function resolveSavedInstaller(version: string, url: string): Promise<string | null> {
   const remembered = savedInstallerPath(version);
   if (remembered && (await savedInstallerExists(remembered))) return remembered;
@@ -86,36 +76,6 @@ type NativeDownloadEvent =
   | { kind: "done"; received: number }
   | { kind: "error"; message: string }
   | { kind: "canceled"; received: number };
-
-export async function stageVersionInstaller(
-  entry: VersionEntry,
-  onProgress: (progress: InstallerProgress) => void,
-): Promise<void> {
-  const payloadVersion = payloadVersionFor(entry.version);
-  if (!entry.win || !entry.winSig || payloadVersion === null) {
-    throw new Error("This build has no verifiable installer.");
-  }
-  const res = await safeFetch(entry.winSig, { cache: "no-store" });
-  if (!res.ok) throw new Error(`installer signature ${res.status}`);
-  const signature = (await res.text()).trim();
-  if (!signature) throw new Error("The installer signature is empty.");
-  const plan: HandoffPlan = {
-    version: entry.version,
-    notes: entry.notes ?? null,
-    url: entry.win,
-    signature,
-    size: null,
-    payloadVersion,
-    verifiable: true,
-  };
-  await stageHandoff(plan, (progress) =>
-    onProgress({
-      received: progress.received,
-      total: progress.total,
-      verifying: progress.verifying,
-    }),
-  );
-}
 
 async function uniqueDestination(name: string): Promise<string> {
   const directory = await temporaryDirectory();
@@ -140,9 +100,9 @@ export async function downloadVersionInstaller(
   const channel = new Channel<NativeDownloadEvent>();
   channel.onmessage = (event) => {
     if (event.kind === "started") {
-      onProgress({ received: event.resumed ?? 0, total: event.total ?? null, verifying: false });
+      onProgress({ received: event.resumed ?? 0, total: event.total ?? null });
     } else if (event.kind === "progress") {
-      onProgress({ received: event.received, total: event.total ?? null, verifying: false });
+      onProgress({ received: event.received, total: event.total ?? null });
     }
   };
   await invoke("download_start", {
@@ -153,10 +113,6 @@ export async function downloadVersionInstaller(
   });
   rememberSavedInstaller(entry.version, dest);
   return dest;
-}
-
-export function installStagedVersion(version: string): Promise<void> {
-  return launchHandoff(version);
 }
 
 export function revealInstaller(path: string): Promise<void> {

@@ -2,7 +2,6 @@ import { Download, FlaskConical, Loader2, RotateCw } from "../icons";
 import { useId, useState } from "react";
 import { useSettings } from "@/lib/settings";
 import { readChannelPreference, selectedUpdateChannel } from "@/lib/updater/channel";
-import { readBetaReturnContext } from "@/lib/updater/beta-return";
 import {
   checkForUpdate,
   setUpdateChannel,
@@ -78,33 +77,30 @@ export function BetaChannelRow() {
 export function UpdatesRow() {
   const t = useT();
   const u = useUpdate();
-  const installedExperimental = readBetaReturnContext(__APP_VERSION__);
-  const ready = u.intent !== "return-beta" && updateAvailable(u);
-  const busy = u.intent === "return-beta" || u.status === "checking" || u.status === "installing";
+  const ready = updateAvailable(u);
+  const busy = u.status === "checking" || u.status === "installing";
   const status =
-    u.intent === "return-beta"
-      ? t("Continue the return to beta in Experimental builds below.")
-      : u.status === "checking"
-        ? isMacDesktop()
-          ? t("Checking GitHub for a newer build.")
-          : t("Checking…")
-        : u.status === "downloading"
-          ? t("Downloading {pct}%", { pct: Math.round(u.progress * 100) })
-          : u.status === "downloaded"
-            ? t("Downloaded. Ready to install and restart.")
-            : u.status === "installing"
-              ? t("Installing. Harbor will restart.")
-              : u.status === "available"
-                ? t("A new version is ready to download.")
-                : u.status === "unavailable"
-                  ? u.error
-                  : u.status === "uptodate"
-                    ? u.channel === "experimental"
-                      ? t("No newer experimental build is available for this device.")
-                      : t("You're on the latest version.")
-                    : u.status === "error" && u.manualCheck
-                      ? t("Couldn't reach the update server. Try again in a moment.")
-                      : t("Harbor checks automatically every few hours.");
+    u.status === "checking"
+      ? isMacDesktop()
+        ? t("Checking GitHub for a newer build.")
+        : t("Checking…")
+      : u.status === "downloading"
+        ? t("Downloading {pct}%", { pct: Math.round(u.progress * 100) })
+        : u.status === "downloaded"
+          ? t("Downloaded. Ready to install and restart.")
+          : u.status === "installing"
+            ? t("Installing. Harbor will restart.")
+            : u.status === "available"
+              ? t("A new version is ready to download.")
+              : u.status === "unavailable"
+                ? u.error
+                : u.status === "uptodate"
+                  ? u.channel === "experimental"
+                    ? t("No newer experimental build is available for this device.")
+                    : t("You're on the latest version.")
+                  : u.status === "error" && u.manualCheck
+                    ? t("Couldn't reach the update server. Try again in a moment.")
+                    : t("Harbor checks automatically every few hours.");
   return (
     <SettingRow
       icon={
@@ -121,9 +117,7 @@ export function UpdatesRow() {
               ? `${t("Experimental")} ${u.experimentalVersion}`
               : ready && u.version
                 ? t("Harbor {version} available", { version: u.version })
-                : installedExperimental
-                  ? `${t("Experimental")} ${installedExperimental.experimentalVersion}`
-                  : `Harbor ${__APP_VERSION__}`}
+                : `Harbor ${__APP_VERSION__}`}
           </span>
           {u.channel === "experimental" ? (
             <span className={`${QUAL} bg-accent-soft text-accent`}>{t("Experimental")}</span>
