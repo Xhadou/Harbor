@@ -9605,7 +9605,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
   {
     label: "Who's watching prompt",
     section: "account",
-    tab: "stremio",
+    tab: "profiles",
     anchorTitle: "Startup & default",
     keywords: ["whos watching", "profile prompt", "ask which profile", "profile picker"],
   },
