@@ -88,7 +88,9 @@ const id: Record<string, string> = {
   ...reviews,
   ...queueBasket,
   ...liveWeb,
+  ...newStrings,
 };
 
 export default id;
 import videoCast from "./id/video-cast";
+import newStrings from "./id/new-strings";
