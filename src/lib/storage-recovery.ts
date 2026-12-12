@@ -47,13 +47,6 @@ const PRUNABLE_PREFIXES = [
   "harbor.heroPool.v",
   "harbor.mal.hero.v",
   "harbor.mdblist.cards",
-  "harbor.manga.popular.v",
-  "harbor.manga.cache.v",
-  // Rebuildable manga discovery caches can be evicted, never user favorites or progress.
-  "harbor.manga.catalog.v1",
-  "harbor.manga.collections.v1",
-  "harbor.manga.mangaupdates.v1",
-  "harbor.manga.art.",
   "harbor.ebook.metadata.v",
   "harbor.ebook.nyt.v",
   "harbor.ebook.openlibrary.v",

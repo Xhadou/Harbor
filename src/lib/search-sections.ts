@@ -1,6 +1,6 @@
 /**
  * macOS: search and its shortcuts leave out a place the sidebar does not show,
- * so hiding Manga from the sidebar also takes Manga out of the results. Other
+ * so hiding a place from the sidebar also takes it out of the results. Other
  * platforms keep searching everything.
  */
 export function placeShownForSearch(

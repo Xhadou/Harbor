@@ -365,7 +365,7 @@ export function QuoteChip({ quote, onRemove }: { quote: RatingQuote; onRemove: (
 }
 
 function OptionPoster({ rating }: { rating: PublicRating }) {
-  const poster = useRatingPoster(rating.itemKey, rating.mediaType, rating.title, rating.posterUrl);
+  const poster = useRatingPoster(rating.itemKey, rating.posterUrl);
   return (
     <span className="h-10 w-7 shrink-0 overflow-hidden rounded-[4px] bg-surface ring-1 ring-edge-soft">
       {poster ? (

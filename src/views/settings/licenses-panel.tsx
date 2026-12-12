@@ -54,9 +54,6 @@ import easynewsLogo from "@/assets/addon-logos/easynews.png";
 import aiostreamsLogo from "@/assets/addon-logos/aiostreams.png";
 import aiostatusLogo from "@/assets/service-logos/aiostatus.png";
 import localFilesLogo from "@/assets/addon-logos/local-files.png";
-import mangaupdatesLogo from "@/assets/mangaupdates.png";
-import suwayomiLogo from "@/assets/service-logos/suwayomi.png";
-import mangayomiLogo from "@/assets/service-logos/mangayomi.png";
 import openrouterLogo from "@/assets/ai-logos/openrouter.png";
 import groqLogo from "@/assets/ai-logos/groq.png";
 import geminiLogo from "@/assets/ai-logos/gemini.png";
@@ -594,27 +591,6 @@ const ADDONS: Credit[] = [
   },
 ];
 
-const MANGA: Credit[] = [
-  {
-    name: "MangaUpdates",
-    blurb: "Series metadata, chapter counts and release tracking.",
-    url: "https://www.mangaupdates.com",
-    logo: mangaupdatesLogo,
-  },
-  {
-    name: "Suwayomi",
-    blurb: "The manga source server Harbor connects to.",
-    url: "https://github.com/Suwayomi",
-    logo: suwayomiLogo,
-  },
-  {
-    name: "Mangayomi",
-    blurb: "Source extensions Harbor can read.",
-    url: "https://github.com/kodjodevf/mangayomi",
-    logo: mangayomiLogo,
-  },
-];
-
 const AI: Credit[] = [
   {
     name: "OpenRouter",
@@ -864,7 +840,6 @@ export function LicensesPanel() {
         subtitle="Sources of the streams themselves."
         items={ADDONS}
       />
-      <Group title="Manga" subtitle="Manga sources, readers and tracking services." items={MANGA} />
       <Group
         title="AI and track identification"
         subtitle="Providers behind natural-language search and song identification."

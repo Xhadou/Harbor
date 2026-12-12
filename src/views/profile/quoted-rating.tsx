@@ -24,7 +24,7 @@ export function QuotedRating({
   const rating = lookup.rating;
   const score = rating?.score ?? quote.score;
   const title = rating?.title ?? "";
-  const poster = useRatingPoster(quote.itemKey, quote.mediaType, title, rating?.posterUrl);
+  const poster = useRatingPoster(quote.itemKey, rating?.posterUrl);
   const media = useProfileTitle(quote.itemKey, title, poster, quote.mediaType);
   const [revealed, setRevealed] = useState(false);
   const open = onOpenMeta

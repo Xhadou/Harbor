@@ -1,0 +1,58 @@
+// Strings the manga catalog used to hold that other screens still use.
+const carriedOver: Record<string, string> = {
+  "Focus mode": "Modo foco",
+  "Add a local folder": "Adicionar uma pasta local",
+  "Add favorite": "Adicionar favorito",
+  "Bring your own": "Traga o seu",
+  "Build a source plugin": "Crie um plugin de fonte",
+  "Change folder": "Alterar pasta",
+  "Close reader": "Fechar leitor",
+  "Read now": "Ler agora",
+  "Could not add that folder": "Não foi possível adicionar essa pasta",
+  "Could not reach this repository.": "Não foi possível acessar este repositório.",
+  "Download full API reference": "Baixar referência completa da API",
+  "Host it with a repo.json": "Hospede com um repo.json",
+  "Install it in Extensions": "Instale em Extensões",
+  "Loading chapters...": "Carregando capítulos...",
+  "Loading plugins...": "Carregando plugins...",
+  "Make your own source": "Crie sua própria fonte",
+  "Mute page-turn sound": "Silenciar som de virar página",
+  "Next chapter": "Próximo capítulo",
+  "Next page": "Próxima página",
+  "No chapters match your search.": "Nenhum capítulo corresponde à sua busca.",
+  "No favorites yet": "Nenhum favorito ainda",
+  "Paste your repo.json URL into Extensions above, then install. That is how you bring any site's sources back.":
+    "Cole a URL do seu repo.json em Extensões acima e instale. É assim que você recupera as fontes de qualquer site.",
+  "Plugins run sandboxed in an isolated worker with no access to your files, accounts, or the rest of Harbor. What a plugin scrapes is between you and the site it targets. Only install plugins from repositories you trust.":
+    "Os plugins rodam em modo sandbox, em um worker isolado, sem acesso aos seus arquivos, contas ou ao resto do Harbor. O que um plugin extrai é assunto entre você e o site que ele acessa. Instale apenas plugins de repositórios em que você confia.",
+  "Previous chapter": "Capítulo anterior",
+  "Previous page": "Página anterior",
+  "Put your plugin file and a repo.json manifest on any static HTTPS host: GitHub Pages, a raw gist, an object store, your own server.":
+    "Coloque o arquivo do seu plugin e um manifesto repo.json em qualquer host HTTPS estático: GitHub Pages, um gist raw, um armazenamento de objetos, seu próprio servidor.",
+  "Reach the network with harbor.http(url, opts) and parse HTML with harbor.parseHtml(html). There is no fetch, DOM, or storage in the sandbox.":
+    "Acesse a rede com harbor.http(url, opts) e analise o HTML com harbor.parseHtml(html). Não há fetch, DOM ou storage no sandbox.",
+  "Reader settings": "Configurações do leitor",
+  "Reading mode": "Modo de leitura",
+  "Remove favorite": "Remover favorito",
+  "Remove repository": "Remover repositório",
+  "Reset zoom": "Redefinir zoom",
+  "Scroll to top": "Rolar para o topo",
+  "Search chapters...": "Buscar capítulos...",
+  "TV Series": "Série de TV",
+  "That is everything from this source.": "Isso é tudo desta fonte.",
+  "Unmute page-turn sound": "Reativar som de virar página",
+  "Use the harbor bridge": "Use a ponte harbor",
+  "Write a scraper for any site, host it, and install it like any other plugin":
+    "Escreva um scraper para qualquer site, hospede-o e instale-o como qualquer outro plugin",
+  "Write one JavaScript file": "Escreva um arquivo JavaScript",
+  "Your AniList": "Seu AniList",
+  "Your sources": "Suas fontes",
+  "{n}d ago": "há {n}d",
+  "{n}h ago": "há {n}h",
+  "{n}m ago": "há {n}m",
+  "{n}mo ago": "há {n}mes",
+  "{n}w ago": "há {n}sem",
+  "{n}y ago": "há {n}a",
+};
+
+export default carriedOver;

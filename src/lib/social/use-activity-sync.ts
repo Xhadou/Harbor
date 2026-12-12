@@ -3,7 +3,6 @@ import { currentAuthor, isAccountOwnerProfile, subscribeAuthor } from "@/lib/the
 import { useContinueWatching } from "@/lib/continue-watching";
 import { useMyRatings } from "@/lib/ratings/store";
 import { listImports, subscribeImports } from "@/lib/ratings/import/receipts";
-import { useMangaFavorites } from "@/lib/manga-favorites";
 import { listWatchEvents, subscribeWatchEvents } from "@/lib/watch-events";
 import { buildActivityFeed, pushActivity, sameFeed, type ActivityFeedItem } from "./activity-feed";
 
@@ -12,7 +11,6 @@ const DEBOUNCE_MS = 2500;
 export function useActivitySync(): void {
   const cw = useContinueWatching(undefined, 20);
   const ratings = useMyRatings();
-  const { items: mangaMap } = useMangaFavorites();
   const [imports, setImports] = useState(listImports);
   const [watchEvents, setWatchEvents] = useState(listWatchEvents);
 
@@ -24,11 +22,10 @@ export function useActivitySync(): void {
       buildActivityFeed({
         cw,
         ratings,
-        mangaFavorites: [...mangaMap.values()],
         imports,
         watchEvents,
       }),
-    [cw, ratings, mangaMap, imports, watchEvents],
+    [cw, ratings, imports, watchEvents],
   );
 
   const lastRef = useRef<ActivityFeedItem[] | null>(null);

@@ -25,7 +25,6 @@ const nav = load("src/chrome/nav-items.tsx", {
     useInstallFeatures: () => ({
       plugins: true,
       ebook: true,
-      manga: true,
     }),
   },
   "@/lib/sports/enabled": { useSportsEnabled: () => false },
@@ -37,7 +36,6 @@ const navWithPlugins = load("src/chrome/nav-items.tsx", {
     useInstallFeatures: () => ({
       plugins: true,
       ebook: true,
-      manga: true,
     }),
   },
   "./navigation-policy": load("src/chrome/navigation-policy.ts"),
@@ -52,19 +50,17 @@ test("navigation destinations respect the current installation's available featu
       useInstallFeatures: () => ({
         plugins: false,
         ebook: false,
-        manga: false,
       }),
     },
     "@/lib/sports/enabled": { useSportsEnabled: () => false },
     "@/lib/streams/plugins/available": { usePluginCataloguesAvailable: () => true },
   });
   const available = limited.useAvailableNavItems().map((item) => item.id);
-  for (const id of ["plugins", "ebook", "manga"]) assert.ok(!available.includes(id));
+  for (const id of ["plugins", "ebook"]) assert.ok(!available.includes(id));
   assert.ok(available.includes("home"));
 });
 
-test("customization retains Manga and the Sports availability gate", () => {
-  assert.ok(nav.NAV_ITEMS.some((item) => item.id === "manga"));
+test("customization retains the Sports availability gate", () => {
   assert.ok(nav.NAV_ITEMS.some((item) => item.id === "sports"));
   assert.ok(!nav.useAvailableNavItems().some((item) => item.id === "sports"));
 });
@@ -88,7 +84,7 @@ test("hide and restore do not discard order or renamed labels", () => {
   assert.equal(nav.applyNavCustomization(nav.NAV_ITEMS, restored)[0].label, "My catalogs");
 });
 test("move preserves hidden and renamed items and only changes order", () => {
-  const original = { ...cfg(), hidden: ["manga"], renamed: { catalogs: "My catalogs" } };
+  const original = { ...cfg(), hidden: ["live"], renamed: { catalogs: "My catalogs" } };
   const moved = nav.moveNavItem(original, "catalogs", "home", "before");
   assert.equal(moved.order[0], "catalogs");
   assert.deepEqual(moved.hidden, original.hidden);

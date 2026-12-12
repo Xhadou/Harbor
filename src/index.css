@@ -276,7 +276,7 @@ html[data-os="macos"] .mac-hero-actions {
   margin-block-start: 16px;
 }
 
-/* Heroes that break out of the page padding (Anime, Manga): artwork to the
+/* Heroes that break out of the page padding (Anime): artwork to the
    window edge, text and the previous arrow clear of the sidebar, each keeping
    its own offset from the content edge. */
 html[data-os="macos"] [data-mac-bleed] .harbor-hero-bleed {

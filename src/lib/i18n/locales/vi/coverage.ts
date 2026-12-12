@@ -671,6 +671,16 @@ const coverage: Record<string, string> = {
   "{name} hasn't connected this yet.": "{name} chưa kết nối mục này.",
   "Using {name}'s Stremio account.": "Đang dùng tài khoản Stremio của {name}.",
   "{name} hasn't signed in to Stremio yet.": "{name} chưa đăng nhập Stremio.",
+  "Open the editor to add the movies and shows that belong in this collection.":
+    "Mở trình chỉnh sửa để thêm phim điện ảnh và phim bộ vào bộ sưu tập này.",
+  "Search movies and shows to add": "Tìm phim và phim bộ để thêm",
+  "Search movies, shows, anime": "Tìm phim điện ảnh, phim bộ, anime",
+  "Powers everything on this page: the web app and the phone remote.":
+    "Cung cấp mọi chức năng trên trang này: ứng dụng web và điều khiển từ xa bằng điện thoại.",
+  "Harbor on your other devices: the web app and the phone remote.":
+    "Harbor trên các thiết bị khác: ứng dụng web và điều khiển bằng điện thoại.",
+  "Looking for Harbor in your browser or the phone remote? They moved to the Remotes page.":
+    "Bạn đang tìm Harbor trong trình duyệt hoặc điều khiển từ xa trên điện thoại? Chúng đã được chuyển sang trang Điều khiển từ xa.",
 };
 
 export default coverage;

@@ -1,4 +1,4 @@
-export type DeviceKind = "web" | "remote" | "reader";
+export type DeviceKind = "web" | "remote";
 
 function Phone({ children }: { children: React.ReactNode }) {
   return (
@@ -81,31 +81,10 @@ function RemoteArt() {
   );
 }
 
-function ReaderArt() {
-  return (
-    <Phone>
-      <rect x="20" y="14" width="24" height="30" rx="2.5" className="fill-ink" opacity={0.14} />
-      <path d="M32 14v30" stroke="currentColor" strokeOpacity={0.28} strokeWidth={1.4} />
-      <g className="fill-ink" opacity={0.26}>
-        <rect x="23" y="19" width="6" height="1.8" rx="0.9" />
-        <rect x="23" y="23" width="6" height="1.8" rx="0.9" />
-        <rect x="35" y="19" width="6" height="1.8" rx="0.9" />
-        <rect x="35" y="23" width="6" height="1.8" rx="0.9" />
-        <rect x="23" y="27" width="6" height="1.8" rx="0.9" />
-      </g>
-      <g className="fill-accent" opacity={0.75}>
-        <path d="M23.5 52l-4 3.2 4 3.2z" />
-        <path d="M40.5 52l4 3.2-4 3.2z" />
-      </g>
-      <rect x="28" y="52.6" width="8" height="6" rx="2" className="fill-ink" opacity={0.22} />
-    </Phone>
-  );
-}
-
 export function DeviceArt({ kind }: { kind: DeviceKind }) {
   return (
     <svg viewBox="0 0 64 64" className="h-full w-full text-ink" role="img" aria-hidden>
-      {kind === "web" ? <WebArt /> : kind === "remote" ? <RemoteArt /> : <ReaderArt />}
+      {kind === "web" ? <WebArt /> : <RemoteArt />}
     </svg>
   );
 }

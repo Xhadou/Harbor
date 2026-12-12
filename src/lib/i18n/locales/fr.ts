@@ -43,7 +43,7 @@ import spotlights from "./fr/spotlights";
 import misc from "./fr/misc";
 import awards from "./fr/awards";
 import addons from "./fr/addons";
-import manga from "./fr/manga";
+import carriedOver from "./fr/carried-over";
 import controllers from "./fr/controllers";
 import plurals from "./fr/plurals";
 import bpSources from "./fr/bp-sources";
@@ -103,7 +103,7 @@ const fr: Record<string, string> = {
   ...misc,
   ...awards,
   ...addons,
-  ...manga,
+  ...carriedOver,
   ...controllers,
   ...plurals,
   ...bpSources,

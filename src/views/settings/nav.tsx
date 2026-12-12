@@ -649,7 +649,6 @@ const NAV_GROUPS: Array<{ heading: string | null; items: NavItem[] }> = [
           "scripts",
           "extension",
           "extensions",
-          "manga sources",
           "book sources",
           "stream sources",
           "manifest",
@@ -662,8 +661,6 @@ const NAV_GROUPS: Array<{ heading: string | null; items: NavItem[] }> = [
         keywords: [
           "remote",
           "phone remote",
-          "manga remote",
-          "reader remote",
           "web ui",
           "harbor in browser",
           "web app",
@@ -1091,7 +1088,6 @@ const NAV_GROUPS: Array<{ heading: string | null; items: NavItem[] }> = [
           "disk",
           "free up",
           "picker cache",
-          "manga cache",
           "epg cache",
           "cleanup",
         ],
@@ -1179,7 +1175,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: [
       "installed plugins",
       "plugin list",
-      "manga sources",
       "book sources",
       "stream sources",
       "remove plugin",
@@ -1203,7 +1198,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "import repo",
       "plugin repo",
       "extension repo",
-      "mangayomi",
     ],
   },
   {
@@ -2267,19 +2261,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
-    label: "Manga reader remote",
-    section: "remotes",
-    anchorTitle: "Manga reader remote",
-    keywords: [
-      "manga remote",
-      "reader remote",
-      "flipbook remote",
-      "turn pages",
-      "page turner",
-      "manga phone",
-    ],
-  },
-  {
     label: "Temporary files",
     section: "storage",
     tab: "video",
@@ -2313,7 +2294,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "delete cache",
       "free up space",
       "picker cache",
-      "manga cache",
       "live tv cache",
       "epg",
       "dead streams",
@@ -2539,22 +2519,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
 
-  {
-    label: "Manga upscaling",
-    section: "shaders",
-    tab: "manga",
-    anchorTitle: "Manga upscaling",
-    keywords: [
-      "manga",
-      "upscale",
-      "upscaling",
-      "waifu2x",
-      "line art",
-      "screentone",
-      "manga shaders",
-      "download model",
-    ],
-  },
   {
     label: "Anime4K upscaling",
     section: "shaders",
@@ -2784,15 +2748,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     section: "library",
     tab: "library",
     anchorTitle: "Content filters",
-    keywords: [
-      "content filters",
-      "hide anime",
-      "hide manga",
-      "hide live tv",
-      "hide adult",
-      "age",
-      "filter",
-    ],
+    keywords: ["content filters", "hide anime", "hide live tv", "hide adult", "age", "filter"],
   },
 
   {
@@ -4054,13 +4010,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     tab: "library",
     anchorTitle: "Content filters",
     keywords: ["hide anime", "no anime", "remove anime tab", "anime rows"],
-  },
-  {
-    label: "Hide manga",
-    section: "library",
-    tab: "library",
-    anchorTitle: "Content filters",
-    keywords: ["hide manga", "no manga", "remove manga tab", "manga sidebar"],
   },
   {
     label: "Hide Live TV",

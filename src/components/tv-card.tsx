@@ -95,7 +95,7 @@ export const TvCard = memo(function TvCard({
   reason?: string;
   membership?: MembershipContext;
 }) {
-  const { openMeta, openManga } = useViewActions();
+  const { openMeta } = useViewActions();
   const { open: openContextMenu } = useContextMenu();
   const cardRef = useRef<HTMLButtonElement>(null);
   const { settings } = useSettings();
@@ -141,10 +141,8 @@ export const TvCard = memo(function TvCard({
     cardRef,
   });
   const open = () => {
-    if (meta.type === "manga") {
-      openManga(meta.id);
-      return;
-    }
+    // A manga entry saved before the section was removed has nowhere to open.
+    if (meta.type === "manga") return;
     openMeta(meta);
   };
 

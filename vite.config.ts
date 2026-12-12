@@ -63,8 +63,6 @@ const PUBLIC_LEFT_OUT_OF_MAC_EDITION = [
   "flipbook",
   "reader-icons",
   "universe-logos",
-  "mangahero.png",
-  "manga-paper-boat.png",
   "ebook-hero-open-books.png",
   "ort",
   "nosources.png",
@@ -145,7 +143,7 @@ function macEditionDiet(): Plugin {
 export default defineConfig(({ mode }) => {
   const android = mode === "android" || process.env.HARBOR_TARGET === "android";
   const devHost = process.env.TAURI_DEV_HOST;
-  // The Mac edition ships without Music, Manga, Ebooks and the seasonal pages
+  // The Mac edition ships without Ebooks and the seasonal pages
   // (src/lib/features/edition.ts). A build made on a Mac is that edition unless
   // HARBOR_EDITION says otherwise; the native side follows in scripts/tauri.mjs.
   const edition = process.env.HARBOR_EDITION ?? (process.platform === "darwin" ? "mac" : "full");

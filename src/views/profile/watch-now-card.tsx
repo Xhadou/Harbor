@@ -33,7 +33,7 @@ function useLivePosition(watching?: ProfileWatching): number {
 
 export function WatchNowCard({ watching }: { watching?: ProfileWatching }) {
   const t = useT();
-  const { openMeta, openManga } = useView();
+  const { openMeta } = useView();
   const livePos = useLivePosition(watching);
   const media = useProfileTitle(
     watching?.metaId,
@@ -45,21 +45,18 @@ export function WatchNowCard({ watching }: { watching?: ProfileWatching }) {
 
   const isParty = watching.kind === "party";
   const isManga = watching.metaType === "manga";
-  const open = watching.metaId
-    ? () => {
-        if (isManga) {
-          openManga(watching.metaId as string);
-          return;
+  const open =
+    watching.metaId && !isManga
+      ? () => {
+          openMeta({
+            id: watching.metaId as string,
+            type:
+              watching.metaType === "series" || watching.metaType === "anime" ? "series" : "movie",
+            name: media.title ?? "",
+            poster: media.poster,
+          });
         }
-        openMeta({
-          id: watching.metaId as string,
-          type:
-            watching.metaType === "series" || watching.metaType === "anime" ? "series" : "movie",
-          name: media.title ?? "",
-          poster: media.poster,
-        });
-      }
-    : null;
+      : null;
   const dur = watching.durationSec ?? 0;
   const pos = Math.min(Math.max(0, livePos), dur > 0 ? dur : Infinity);
   const hasTime = dur > 0;

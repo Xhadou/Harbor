@@ -108,20 +108,6 @@ async function fixture({
     },
     "@/chrome/nav-items": { NAV_ITEMS: [], effectiveNavOrder: () => [] },
     "@/chrome/nav-edit-mode": { useNavEditMode: () => false },
-    "@/lib/manga-favorites": {
-      useIsMangaFavorite: () => false,
-      useMangaFavorites: () => ({ toggle: empty }),
-    },
-    "@/lib/manga-progress": {
-      useMangaProgressEntry: empty,
-      useReadMangaChapterIds: () => new Set(),
-    },
-    "@/lib/manga-bookmarks": { useMangaBookmarks: () => [] },
-    "@/lib/manga-downloads": {},
-    "@/lib/manga/read-intent": {},
-    "@/lib/manga-lists": { mangaLists: {} },
-    "@/lib/manga/api": {},
-    "@/lib/manga/chapter-identity": {},
     "@/lib/auth": {
       useAuth: () => ({
         user: React.useSyncExternalStore(
@@ -583,7 +569,6 @@ test("non-film entity sharing remains separate from the exclusive background men
     for (const target of [
       { kind: "person", id: 12 },
       { kind: "ebook", id: "book-12" },
-      { kind: "manga", id: "manga-12", title: "Manga" },
       { kind: "meta", meta: { id: "anime-12", name: "Anime", type: "anime" } },
     ] satisfies menu.ContextMenuTarget[]) {
       await h.openTarget(target);

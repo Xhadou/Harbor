@@ -36,7 +36,6 @@ export type BackupSectionKey =
   | "feedDiscover"
   | "iptv"
   | "iptvCredentials"
-  | "manga"
   | "miscState"
   | "other";
 
@@ -190,12 +189,6 @@ export const BACKUP_SECTIONS: readonly BackupSection[] = [
     label: "Feed & Discover",
     description: "Feed preferences and Discover row state.",
     patterns: ["harbor.feed", "harbor.discover."],
-  },
-  {
-    key: "manga",
-    label: "Manga",
-    description: "Manga library, reading progress, favorites, bookmarks, and reader prefs.",
-    patterns: ["harbor.manga.", "harbor.mangaread.", "harbor.mangafav.", "harbor.mangabookmarks."],
   },
   {
     key: "miscState",

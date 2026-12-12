@@ -889,6 +889,16 @@ const coverage: Record<string, string> = {
   "{name} hasn't connected this yet.": "{name} 尚未连接此项。",
   "Using {name}'s Stremio account.": "正在使用 {name} 的 Stremio 账户。",
   "{name} hasn't signed in to Stremio yet.": "{name} 尚未登录 Stremio。",
+  "Open the editor to add the movies and shows that belong in this collection.":
+    "打开编辑器，添加属于此合集的电影和剧集。",
+  "Search movies and shows to add": "搜索电影和剧集并添加",
+  "Search movies, shows, anime": "搜索电影、剧集、动漫",
+  "Powers everything on this page: the web app and the phone remote.":
+    "为本页的所有功能提供支持：Web 应用和手机遥控器。",
+  "Harbor on your other devices: the web app and the phone remote.":
+    "在其他设备上使用 Harbor：网页版和手机遥控器。",
+  "Looking for Harbor in your browser or the phone remote? They moved to the Remotes page.":
+    "想找浏览器版 Harbor 或手机遥控器？它们已移至“遥控器”页面。",
 };
 
 export default coverage;

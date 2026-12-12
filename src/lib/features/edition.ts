@@ -7,7 +7,6 @@
 // build, where a setting read at run time would only hide it.
 const lean = typeof __HARBOR_LEAN_EDITION__ !== "undefined" && __HARBOR_LEAN_EDITION__;
 
-export const HAS_MANGA = !lean;
 export const HAS_EBOOK = !lean;
 /** CloudStream and Aniyomi extensions, and the Java runtime they need. */
 export const HAS_ANDROID_EXTENSIONS = !lean;

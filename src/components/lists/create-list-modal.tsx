@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MAX_LISTS, sharedLists, type ListStore } from "@/lib/custom-lists";
-import { mangaLists } from "@/lib/manga-lists";
 import { useT } from "@/lib/i18n";
 import { useEscape, useFocusTrap } from "@/components/modal-shell";
 import { emitListToast } from "./list-toast";
@@ -23,7 +22,7 @@ export function CreateListModal({
 }) {
   const t = useT();
   const lists = store.useLists();
-  // The shared store holds the user's collections; manga keeps lists of its own.
+  // The shared store holds the user's collections; other stores keep lists of their own.
   const collections = store === sharedLists;
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -94,9 +93,7 @@ export function CreateListModal({
             {t(collections ? "New collection" : "New list")}
           </h2>
           <p className="mac-type-body text-[13px] leading-snug text-ink-muted">
-            {store === mangaLists
-              ? t("Group the manga you want to keep close.")
-              : t("Group the movies and shows you want to keep close.")}
+            {t("Group the movies and shows you want to keep close.")}
           </p>
         </div>
 

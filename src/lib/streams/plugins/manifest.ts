@@ -319,27 +319,6 @@ export function looksLikeStremioAddon(json: Record<string, unknown>): boolean {
   );
 }
 
-function looksLikeMangaRepo(json: Record<string, unknown>, parsed: unknown): boolean {
-  if (str(json.type) === "manga" || str(json.type) === "ebook") return true;
-  const arr = Array.isArray(parsed)
-    ? parsed
-    : Array.isArray(json.sources)
-      ? json.sources
-      : Array.isArray(json.mangayomiSources)
-        ? json.mangayomiSources
-        : null;
-  if (!arr) return false;
-  return arr.some(
-    (e) =>
-      e &&
-      typeof e === "object" &&
-      ("sourceCodeUrl" in e ||
-        "pkgPath" in e ||
-        ("apk" in e && "pkg" in e) ||
-        "contentRating" in e),
-  );
-}
-
 export function parseStreamRepoManifest(parsed: unknown, manifestUrl: string): ParsedStreamRepo {
   const json = (
     parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {}
@@ -373,7 +352,7 @@ export function parseStreamRepoManifest(parsed: unknown, manifestUrl: string): P
   if (Array.isArray(json.plugins)) {
     const type = str(json.type);
     if (type && type !== "stream")
-      throw new PluginError(type === "ebook" ? "ebook-repo" : "manga-repo");
+      throw new PluginError(type === "ebook" ? "ebook-repo" : "not-a-repo");
     const entries = json.plugins
       .map((p) => harborEntry(p, manifestUrl))
       .filter((e): e is StreamRepoEntry => !!e);
@@ -385,7 +364,6 @@ export function parseStreamRepoManifest(parsed: unknown, manifestUrl: string): P
     };
   }
   if (looksLikeStremioAddon(json)) throw new PluginError("stremio-addon");
-  if (looksLikeMangaRepo(json, parsed)) throw new PluginError("manga-repo");
   throw new PluginError("not-a-repo");
 }
 

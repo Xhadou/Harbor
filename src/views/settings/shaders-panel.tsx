@@ -4,7 +4,6 @@ import { Info } from "./icons";
 import { useEffect, useState } from "react";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
-import { isAndroid } from "@/lib/platform";
 import { SHADER_CATALOG } from "@/lib/player/shader-catalog";
 import { shaderDir } from "@/lib/shaders";
 import { Section, ToggleRow } from "./shared";
@@ -12,13 +11,11 @@ import { SettingGroup } from "./kit";
 import { isTauri } from "./player-panel/internals";
 import { Anime4kShaderList } from "./player-panel/anime4k-shader-list";
 import { ShaderCard } from "./shaders-panel/shader-card";
-import { MangaUpscaleCard } from "./shaders-panel/manga-upscale-card";
-import { HAS_MANGA } from "@/lib/features/edition";
 import { STAGE_LABEL, STAGE_SEQUENCE } from "./shaders-panel/stages";
 
 const ANIME_IDS = new Set(["fsrcnnx", "ravu", "nnedi3"]);
 
-type Tab = "anime4k" | "manga" | "more";
+type Tab = "anime4k" | "more";
 
 export function ShadersPanel() {
   const [tab, setTab] = useState<Tab>("anime4k");
@@ -53,7 +50,6 @@ export function ShadersPanel() {
     isTauri
       ? [
           { id: "anime4k", label: t("Anime Shaders") },
-          ...(isAndroid() || !HAS_MANGA ? [] : [{ id: "manga", label: t("Manga Shaders") }]),
           { id: "more", label: t("More shaders") },
         ]
       : [],
@@ -122,8 +118,6 @@ export function ShadersPanel() {
           </Section>
         </>
       )}
-
-      {HAS_MANGA && tab === "manga" && <MangaUpscaleCard />}
 
       {tab === "more" && (
         <Section

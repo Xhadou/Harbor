@@ -33,7 +33,6 @@ const lotCatalogs = animation(() => import("@/assets/lottie/nav/catalogs.json"))
 const lotMovies = animation(() => import("@/assets/lottie/nav/movies.json"));
 const lotShows = animation(() => import("@/assets/lottie/nav/shows.json"));
 const lotAnime = animation(() => import("@/assets/lottie/nav/anime.json"));
-const lotManga = animation(() => import("@/assets/lottie/nav/manga.json"));
 const lotEbook = animation(() => import("@/assets/lottie/nav/ebook.json"));
 const lotLiveTv = animation(() => import("@/assets/lottie/nav/live-tv.json"));
 const lotPlaylists = animation(() => import("@/assets/lottie/nav/playlists.json"));
@@ -67,7 +66,6 @@ export type NavItemId =
   | "shows"
   | "kids"
   | "anime"
-  | "manga"
   | "ebook"
   | "live"
   | "sports"
@@ -161,19 +159,6 @@ const NAV_ITEMS_ALL: NavItem[] = [
       <NavLottie data={lotAnime} hovered={hovered} fallback={<AnimeIcon active={active} />} />
     ),
     view: "anime",
-    parentalKey: "anime",
-  },
-  {
-    id: "manga",
-    label: "nav.manga",
-    render: (_active, hovered) => (
-      <NavLottie
-        data={lotManga}
-        hovered={hovered}
-        fallback={<NavGlyph name="manga" className="h-[26px] w-[26px] p-[2px]" />}
-      />
-    ),
-    view: "manga",
     parentalKey: "anime",
   },
   {
@@ -299,8 +284,7 @@ export function useAvailableNavItems(): NavItem[] {
     (item) =>
       (item.id !== "sports" || sportsEnabled) &&
       (item.id !== "plugins" || (pluginCatalogs && features.plugins)) &&
-      (item.id !== "ebook" || features.ebook) &&
-      (item.id !== "manga" || features.manga),
+      (item.id !== "ebook" || features.ebook),
   );
 }
 
