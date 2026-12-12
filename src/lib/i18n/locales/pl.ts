@@ -39,6 +39,7 @@ import brands from "./pl/brands";
 import bpSports from "./pl/bp-sports";
 import queueBasket from "./pl/queue-basket";
 import liveWeb from "./pl/live-web";
+import newStrings from "./pl/new-strings";
 
 import nytTv from "./pl/nyt-tv";
 
@@ -92,6 +93,7 @@ const pl: Record<string, string> = {
   ...reviews,
   ...queueBasket,
   ...liveWeb,
+  ...newStrings,
 };
 
 export default pl;
