@@ -107,8 +107,22 @@ test("friend and collection notifications keep their own titles", async () => {
       JSON.stringify({
         unread: 2,
         notifications: [
-          { id: "a", type: "friend-request", entityType: "friendEdge", entityId: "e", read: false, createdAt: 2 },
-          { id: "b", type: "collection-share", entityId: "s", title: "Sam sent you a collection: Ghibli", read: false, createdAt: 1 },
+          {
+            id: "a",
+            type: "friend-request",
+            entityType: "friendEdge",
+            entityId: "e",
+            read: false,
+            createdAt: 2,
+          },
+          {
+            id: "b",
+            type: "collection-share",
+            entityId: "s",
+            title: "Sam sent you a collection: Ghibli",
+            read: false,
+            createdAt: 1,
+          },
         ],
       }),
       { status: 200 },
@@ -116,10 +130,10 @@ test("friend and collection notifications keep their own titles", async () => {
   try {
     const { items } = await fetchAllNotifications();
     const t = (key: string) => key;
-    assert.deepEqual(items.map((item) => notifTitle(item, t)), [
-      "Friend request",
-      "A friend sent you a collection",
-    ]);
+    assert.deepEqual(
+      items.map((item) => notifTitle(item, t)),
+      ["Friend request", "A friend sent you a collection"],
+    );
     assert.equal(items[0].edgeId, "e");
     assert.equal(items[1].targetId, "s");
   } finally {

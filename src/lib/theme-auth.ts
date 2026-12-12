@@ -509,4 +509,3 @@ export async function changeAuthorPassword(
   if (!token) throw new Error("Sign in first.");
   await postAuth("change-password", { oldPassword, newPassword }, token);
 }
-

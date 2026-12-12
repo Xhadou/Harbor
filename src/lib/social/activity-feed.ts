@@ -68,8 +68,7 @@ export function buildActivityFeed(input: {
 export function sameFeed(a: ActivityFeedItem[], b: ActivityFeedItem[]): boolean {
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i++) {
-    if (a[i].kind !== b[i].kind || a[i].metaId !== b[i].metaId)
-      return false;
+    if (a[i].kind !== b[i].kind || a[i].metaId !== b[i].metaId) return false;
   }
   return true;
 }
