@@ -1,6 +1,7 @@
 import { HarborMark } from "@/components/icons/harbor-mark";
 import { useT } from "@/lib/i18n";
 import { openUrl } from "@/lib/window";
+import { REPO_URL } from "@/lib/updater/release-links";
 
 export function MobileNotice() {
   const t = useT();
@@ -26,12 +27,12 @@ export function MobileNotice() {
         </p>
       </div>
       <a
-        href="https://github.com/harborstremio/harbor"
+        href={REPO_URL}
         target="_blank"
         rel="noreferrer"
         onClick={(event) => {
           event.preventDefault();
-          openUrl("https://github.com/harborstremio/harbor");
+          openUrl(REPO_URL);
         }}
         className="flex h-11 items-center justify-center rounded-full bg-elevated px-6 text-[14px] font-semibold text-ink ring-1 ring-edge-soft transition-colors hover:bg-raised"
       >

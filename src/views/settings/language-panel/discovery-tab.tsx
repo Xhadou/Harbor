@@ -2,6 +2,7 @@ import { GitHubIcon } from "@/components/github-icon";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { openUrl } from "@/lib/window";
+import { REPO_URL } from "@/lib/updater/release-links";
 import { Section, ToggleRow } from "../shared";
 import { ROW_ACTION, SettingRow } from "../kit";
 import { LanguagesPicker } from "../streaming-panel";
@@ -56,11 +57,7 @@ export function DiscoveryLanguageTab() {
           )}
         >
           <span className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => openUrl("https://github.com/harborstremio/harbor")}
-              className={ROW_ACTION}
-            >
+            <button type="button" onClick={() => openUrl(REPO_URL)} className={ROW_ACTION}>
               <GitHubIcon size={18} />
               {t("Contribute on GitHub")}
             </button>

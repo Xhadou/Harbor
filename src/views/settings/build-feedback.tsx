@@ -4,13 +4,13 @@ import { useRef, useState, type ComponentType } from "react";
 import { APP_VERSION, BUILD_LABEL, IS_BETA_BUILD } from "@/lib/build-info";
 import { submitBuildFeedback } from "@/lib/build-feedback-submit";
 import { openUrl } from "@/lib/window";
+import { ISSUES_URL } from "@/lib/updater/release-links";
 import { useT } from "@/lib/i18n";
 import { ROW_DESC, SettingRow } from "./kit";
 import { stripArrowKeys } from "./shared";
 import { SButton } from "./ui";
 
 const KEY = "harbor.build.rating.v1";
-const REPO_ISSUE = "https://github.com/harborstremio/harbor/issues/new";
 
 const QUAL =
   "inline-flex h-[22px] shrink-0 items-center rounded-[6px] px-2 text-[13px] font-bold uppercase leading-[17px] tracking-[0.72px]";
@@ -66,7 +66,7 @@ export function BuildFeedback() {
     const body = `**Build:** ${BUILD_LABEL}${IS_BETA_BUILD ? " (beta)" : ""}
 **Platform:** ${navigator.platform || "unknown"}\n**How it feels:** ${s.label}\n\n**What got worse, or what broke?**\n\n\n**Steps to make it happen (if any):**\n\n\n_A screenshot helps us a ton._`;
     void openUrl(
-      `${REPO_ISSUE}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}&labels=feedback`,
+      `${ISSUES_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}&labels=feedback`,
     );
   };
 

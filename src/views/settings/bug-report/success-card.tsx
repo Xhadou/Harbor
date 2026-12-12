@@ -1,6 +1,7 @@
 import { Check, GitPullRequest } from "../icons";
 import { useLayoutEffect, useRef } from "react";
 import { openUrl } from "@/lib/window";
+import { REPO_URL } from "@/lib/updater/release-links";
 import { tvFocus } from "@/lib/keyboard-navigation";
 import { useT } from "@/lib/i18n";
 import { ROW_ACTION, ROW_ACTION_PRIMARY } from "../kit";
@@ -37,11 +38,7 @@ export function SuccessCard({ id, onAnother }: { id: string; onAnother: () => vo
         <button ref={againRef} type="button" onClick={onAnother} className={ROW_ACTION_PRIMARY}>
           {t("File another")}
         </button>
-        <button
-          type="button"
-          onClick={() => openUrl("https://github.com/harborstremio/harbor/pulls")}
-          className={ROW_ACTION}
-        >
+        <button type="button" onClick={() => openUrl(`${REPO_URL}/pulls`)} className={ROW_ACTION}>
           <GitPullRequest size={18} strokeWidth={1.9} />
           {t("Pitch a fix as a PR")}
         </button>
