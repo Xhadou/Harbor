@@ -1,3 +1,4 @@
+import { HARBOR_API_BASE, HARBOR_VAULT_SYNC_BASE } from "@/lib/config/endpoints";
 import { socialGet, socialPost } from "@/lib/social/client";
 import { authToken, refreshTokenValue } from "@/lib/theme-auth";
 import { isOwnBackendKey, ownGet, ownPost } from "./own-backend";
@@ -127,12 +128,21 @@ export function resultKey(result: PushResult): string {
   return result.ok ? "" : result.current.key;
 }
 
+/** The service serves its routes under `/themes/api` as well, so both spell one server. */
+function serverOf(base: string): string {
+  return base.replace(/\/+$/, "").replace(/\/themes\/api$/, "");
+}
+
 /**
  * Both servers, or a failed pull. Half an answer is the dangerous case: a full state is
  * authoritative that the account holds nothing under a key it does not list, so missing
  * the own service's half would let this device push its vault over the account's.
+ * When both are one server, one request answers for both.
  */
 export async function fetchSyncState(signal?: AbortSignal): Promise<SyncStateResponse> {
+  if (serverOf(HARBOR_API_BASE) === serverOf(HARBOR_VAULT_SYNC_BASE)) {
+    return asState(await socialGet<unknown>(STATE_PATH, signal));
+  }
   const [harbor, own] = await Promise.all([
     socialGet<unknown>(STATE_PATH, signal).then(asState),
     ownGet<unknown>(STATE_PATH, signal).then(asState),
