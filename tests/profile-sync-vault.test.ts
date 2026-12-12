@@ -331,3 +331,23 @@ test("a parent PIN changed here outlasts an older one that arrives", () => {
   h.mod.applyVaultPayload("tiya", { parentPin: { t: 5, v: "hash-old" } });
   assert.equal(pinOf(h.mod.buildVaultPayload("tiya"))!.v, "hash-new");
 });
+
+/** What toBase64 was before it went in slices: one character per byte, then btoa. */
+function oldToBase64(bytes: Uint8Array): string {
+  let s = "";
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s);
+}
+
+test("base64 of any size matches the byte-by-byte encoding and round-trips", () => {
+  const { mod } = loadCrypto();
+  for (const size of [0, 1, 2, 3, 32767, 32768, 32769, 65536, 100000]) {
+    const bytes = new Uint8Array(size);
+    for (let offset = 0; offset < size; offset += 65536) {
+      globalThis.crypto.getRandomValues(bytes.subarray(offset, offset + 65536));
+    }
+    const text = mod.toBase64(bytes);
+    assert.equal(text, oldToBase64(bytes), `size ${size}`);
+    assert.deepEqual(mod.fromBase64(text), bytes, `size ${size}`);
+  }
+});

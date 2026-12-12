@@ -31,6 +31,10 @@ let pullTimer = 0;
 let lastPushAt = 0;
 let pullFailures = 0;
 let pushFailures = 0;
+/** The earliest the next push may start after one could not reach the server. */
+let retryAt = 0;
+/** A timed pull came due while the window was hidden; it is made up on showing. */
+let pullSkipped = false;
 const cleanups: Array<() => void> = [];
 
 function refreshQueueStatus(): void {
@@ -41,7 +45,7 @@ export function scheduleFlush(delay = DEBOUNCE_MS): void {
   if (!started) return;
   const now = Date.now();
   const floor = Math.max(0, lastPushAt + PUSH_FLOOR_MS - now);
-  const wait = Math.max(delay, floor, rateLimitRemaining(now));
+  const wait = Math.max(delay, floor, rateLimitRemaining(now), retryAt - now);
   window.clearTimeout(flushTimer);
   flushTimer = window.setTimeout(() => void flush(), wait);
 }
@@ -57,8 +61,11 @@ async function flush(): Promise<void> {
     if (outcome.ok) {
       lastPushAt = Date.now();
       pushFailures = 0;
+      retryAt = 0;
     } else if (outcome.reason === "network") {
-      scheduleFlush(Math.min(PUSH_RETRY_MS * 2 ** pushFailures, PUSH_RETRY_MAX_MS));
+      const retry = Math.min(PUSH_RETRY_MS * 2 ** pushFailures, PUSH_RETRY_MAX_MS);
+      retryAt = Date.now() + retry;
+      scheduleFlush(retry);
       pushFailures = Math.min(pushFailures + 1, 8);
     }
   } finally {
@@ -80,7 +87,15 @@ export function flushSyncNow(): void {
 function schedulePull(delay: number): void {
   if (!started) return;
   window.clearTimeout(pullTimer);
-  pullTimer = window.setTimeout(() => void pull(), delay);
+  pullSkipped = false;
+  pullTimer = window.setTimeout(() => {
+    // A pull someone asked for now (delay 0) always runs; the timed ones wait for the window.
+    if (delay > 0 && document.visibilityState === "hidden") {
+      pullSkipped = true;
+      return;
+    }
+    void pull();
+  }, delay);
 }
 
 async function pull(): Promise<void> {
@@ -180,7 +195,7 @@ export function startProfileSync(): () => void {
       flushSyncNow();
       return;
     }
-    if (Date.now() - lastPullAt() > FOREGROUND_STALE_MS) schedulePull(0);
+    if (pullSkipped || Date.now() - lastPullAt() > FOREGROUND_STALE_MS) schedulePull(0);
   };
   const onHide = () => flushSyncNow();
   const onProfileChanged = () => schedulePull(0);
@@ -203,6 +218,8 @@ export function startProfileSync(): () => void {
 export function stopProfileSync(): void {
   if (!started) return;
   started = false;
+  retryAt = 0;
+  pullSkipped = false;
   window.clearTimeout(flushTimer);
   window.clearTimeout(pullTimer);
   for (const fn of cleanups.splice(0)) fn();

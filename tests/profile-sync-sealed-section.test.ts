@@ -49,6 +49,7 @@ function device(opts: {
   compress?: boolean;
   fit?: Fit;
   limit?: number;
+  idle?: (run: () => void, options: { timeout: number }) => void;
 }) {
   const data = new Map<string, string>();
   const storage = {
@@ -90,7 +91,7 @@ function device(opts: {
         vaultAccountId: () => "acct",
       },
     },
-    { localStorage: storage },
+    { localStorage: storage, requestIdleCallback: opts.idle },
   );
   const section = mod.makeSealedSection({
     section: "watching" as never,
@@ -251,4 +252,44 @@ test("a document that cannot be made to fit is kept back, and says so", async ()
   assert.equal(a.section.adapter.read("kid"), null);
   assert.deepEqual(a.state.dirty, []);
   assert.deepEqual([...a.state.notSyncing], ["watching:kid"]);
+});
+
+const pause = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
+
+test("a scheduled reseal waits for the browser to be idle, for at most five seconds", async () => {
+  const waiting: Array<{ run: () => void; timeout: number }> = [];
+  const a = device({
+    hasKey: true,
+    store: { film: 40 },
+    idle: (run, options) => void waiting.push({ run, timeout: options.timeout }),
+  });
+  a.section.schedule("kid", 0);
+  await pause();
+  assert.equal(waiting.length, 1, "asked to run when idle");
+  assert.equal(waiting[0].timeout, 5000);
+  assert.deepEqual(a.state.dirty, [], "nothing sealed until then");
+  waiting[0].run();
+  await pause();
+  assert.deepEqual(a.state.dirty, ["watching:kid"]);
+});
+
+test("without idle callbacks a scheduled reseal still runs", async () => {
+  const a = device({ hasKey: true, store: { film: 40 } });
+  a.section.schedule("kid", 0);
+  await pause();
+  assert.deepEqual(a.state.dirty, ["watching:kid"]);
+});
+
+test("the sealed document holds the store as it was, whatever order its keys come in", async () => {
+  const store = { b: 2, a: 1 };
+  const a = device({ hasKey: true, store });
+  await a.section.refresh("kid");
+  const sealed = a.section.adapter.read("kid");
+  assert.ok(sealed && crypto_.isSealedVault(sealed));
+  assert.deepEqual(await crypto_.openVault(KEY, "acct|s-kid|watching", sealed), store);
+  assert.equal(JSON.stringify(sealed).length, 104, "the sealed size has not changed");
+
+  a.state.store = { a: 1, b: 2 };
+  await a.section.refresh("kid");
+  assert.equal(a.state.dirty.length, 1, "the same contents in another order are not resent");
 });
