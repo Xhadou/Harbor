@@ -120,7 +120,7 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
      * Same shape as private-sections.ts: per store `{ items: { key: { t, v } }, gone }`, which
      * the Mac merges key by key (keyed-merge.ts), so its entries are never replaced whole.
      * A finished film leaves Continue Watching as a removal, as it does on the Mac.
-     * False when this TV can't seal for the account (vault locked) or the server kept refusing.
+     * False when this TV can't seal for the account (vault locked); a failure to send throws a [HarborException].
      */
     suspend fun recordWatching(syncId: String, cw: JsonObject, resumeKey: String, resume: JsonObject, finishedMovie: Boolean): Boolean {
         val id = cw["id"]?.jsonPrimitive?.contentOrNull ?: return false
@@ -198,8 +198,9 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
 
     /**
      * Opens the profile's sealed section, lets `change` edit it, seals and sends it back,
-     * again on a conflict. False when this TV can't seal for the account (vault locked) or
-     * the server kept refusing.
+     * again on a conflict. False when this TV can't seal for the account (vault locked); a
+     * failure to send (no connection, the server refusing, the section not fitting) is thrown
+     * as a [HarborException] so the caller knows the change is not in the cloud.
      */
     private suspend fun editSealed(syncId: String, section: String, change: (MutableMap<String, JsonElement>) -> Unit): Boolean =
         editSealedIf(syncId, section) { change(it); true }
@@ -212,6 +213,12 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
         // The profile vault keeps the first vault build's binding and isn't packed (vault-section.ts).
         val whole = section == "vault"
         val context = if (whole) "$account|$syncId" else "$account|$syncId|$section"
+        fun seal(payload: JsonObject): JsonObject {
+            val plain = payload.toString()
+            val packed = if (whole) plain else buildJsonObject { put("z", VaultCrypto.toBase64(VaultCrypto.gzip(plain))) }.toString()
+            return JsonObject(VaultCrypto.sealVault(raw, context, packed).mapValues { (_, v) -> if (v is Int) JsonPrimitive(v) else JsonPrimitive(v.toString()) })
+        }
+        fun bytes(doc: JsonObject) = doc.toString().toByteArray().size
         var current: JsonObject? = harbor.state().firstOrNull { it.jsonObject["key"]?.jsonPrimitive?.contentOrNull == key }?.jsonObject
         repeat(4) {
             val rev = current?.get("rev")?.jsonPrimitive?.longOrNull ?: 0L
@@ -220,16 +227,21 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
             val payload = if (sealed == null) JsonObject(emptyMap()) else openSealed(raw, context, sealed) as? JsonObject ?: return false
             val next = payload.toMutableMap()
             if (!change(next)) return true
-            val plain = JsonObject(next).toString()
-            val packed = if (whole) plain else buildJsonObject { put("z", VaultCrypto.toBase64(VaultCrypto.gzip(plain))) }.toString()
-            val doc = JsonObject(VaultCrypto.sealVault(raw, context, packed).mapValues { (_, v) -> if (v is Int) JsonPrimitive(v) else JsonPrimitive(v.toString()) })
+            val budget = SyncLimits.budget(key)
+            var doc = seal(JsonObject(next))
+            if (bytes(doc) > budget) {
+                // The oldest history goes first; what is refused outright is not sent in vain.
+                val fit = trimToBudget(JsonObject(next), budget) { bytes(seal(it)) } ?: throw tooLarge()
+                android.util.Log.w("HarborTV", "$key over its size limit: ${fit.dropped} oldest entries left out")
+                doc = seal(fit.payload)
+            }
             current = harbor.push(key, rev, doc) ?: run {
                 docs = docs + (key to doc)
                 prefs.edit().putString(DOCS, JsonObject(docs).toString()).apply()
                 return true
             }
         }
-        return false
+        throw keptRefusing()
     }
 
     /**
@@ -430,7 +442,7 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
             else buildJsonObject { put("requests", JsonObject(requests)); put("responses", JsonObject(responses)) }
             current = harbor.push(LINK, rev, next) ?: return
         }
-        error("Harbor kept refusing the change")
+        throw keptRefusing()
     }
 
     companion object {
