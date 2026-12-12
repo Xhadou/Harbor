@@ -32,6 +32,19 @@ function isSeries(i: LibraryItem): boolean {
   return i.type === "series" || i.type === "tv" || i.type === "channel";
 }
 
+// Harbor's own progress writes right after a mark carry a later _mtime and may not flag the
+// film, so a record has to be this much newer than the mark to count as an unwatch elsewhere.
+export const UNWATCH_GRACE_MS = 5 * 60_000;
+
+// A record that carries neither watch count says nothing about whether the film was watched.
+function remoteSaysUnwatched(i: LibraryItem): boolean {
+  const state = i.state as { flaggedWatched?: unknown; timesWatched?: unknown } | null | undefined;
+  if (!state || typeof state !== "object") return false;
+  const { flaggedWatched, timesWatched } = state;
+  if (typeof flaggedWatched !== "number" && typeof timesWatched !== "number") return false;
+  return (flaggedWatched ?? 0) === 0 && (timesWatched ?? 0) === 0;
+}
+
 function remoteMtimeMs(i: LibraryItem): number {
   const raw = i._mtime as unknown;
   const mtime = typeof raw === "number" ? raw : Date.parse(String(raw ?? ""));
@@ -51,11 +64,11 @@ export function reconcileRemoteWatched(items: LibraryItem[]): void {
       const remoteWatched = (i.state?.flaggedWatched ?? 0) > 0 || (i.state?.timesWatched ?? 0) > 0;
       if (remoteWatched && !isMovieWatchedLocal(i._id)) {
         setMovieWatchedLocal(i._id, true);
-      } else if (!remoteWatched && isMovieWatchedLocal(i._id)) {
+      } else if (remoteSaysUnwatched(i) && isMovieWatchedLocal(i._id)) {
         // Only a record newer than the local mark counts as an unwatch elsewhere; a mark
         // made before times were kept has no time and stays.
         const markedAt = movieWatchedMarkTime(i._id);
-        if (markedAt !== undefined && remoteMtimeMs(i) > markedAt) {
+        if (markedAt !== undefined && remoteMtimeMs(i) > markedAt + UNWATCH_GRACE_MS) {
           setMovieWatchedLocal(i._id, false);
         }
       }
