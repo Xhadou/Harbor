@@ -6,6 +6,7 @@ import { useSyncStatus } from "@/lib/profile-sync/use-sync-status";
 import { settingsAnchor, useSettingsActiveContext } from "../shared";
 import { SettingRow } from "../kit";
 import { SButton } from "../ui";
+import { readTvSync } from "./sync-read";
 import { pushTvNow, tvSyncReady, tvWiresBlocked, type TvWireName } from "./store";
 
 function BlockedBanner({ blocked }: { blocked: TvWireName[] }) {
@@ -34,22 +35,10 @@ function BlockedBanner({ blocked }: { blocked: TvWireName[] }) {
   );
 }
 
-function ago(at: number, now: number): string {
-  if (!at) return "";
-  const s = Math.max(0, Math.round((now - at) / 1000));
-  if (s < 10) return "just now";
-  if (s < 60) return `${s}s ago`;
-  const m = Math.round(s / 60);
-  if (m < 60) return `${m}m ago`;
-  return `${Math.round(m / 60)}h ago`;
-}
-
 function Dot({ tone }: { tone: "on" | "off" | "warn" }) {
   const cls = tone === "on" ? "bg-accent" : tone === "warn" ? "bg-danger" : "bg-ink-subtle";
   return <span className={`h-2 w-2 shrink-0 rounded-full ${cls}`} />;
 }
-
-type Read = { tone: "on" | "off" | "warn"; line: string; fix?: string };
 
 export function TvStatusHeader() {
   const t = useT();
@@ -67,55 +56,7 @@ export function TvStatusHeader() {
 
   const scoped = !!activeId && activeId !== "default";
 
-  const read: Read = !ready
-    ? {
-        tone: "warn",
-        line: "Cloud sync for TV settings is unavailable in this build. Changes stay saved on this computer.",
-      }
-    : status.phase === "off"
-      ? {
-          tone: "off",
-          line: "Cloud sync is off. TV settings stay saved on this computer.",
-          fix: "account",
-        }
-      : status.phase === "signed-out"
-        ? {
-            tone: "warn",
-            line: "Sign in to Harbor to sync these settings through your account.",
-            fix: "account",
-          }
-        : status.phase === "no-refresh"
-          ? {
-              tone: "warn",
-              line: "Sign in again to resume cloud sync. Your changes are saved on this computer.",
-              fix: "account",
-            }
-          : !scoped
-            ? {
-                tone: "warn",
-                line: "Choose a profile to sync its TV settings.",
-              }
-            : status.lastError
-              ? {
-                  tone: "warn",
-                  line: "Cloud sync couldn't finish. Your changes are saved here; try syncing again.",
-                }
-              : status.notSyncing > 0
-                ? {
-                    tone: "warn",
-                    line: "Some history or settings are too large to sync. What fits still syncs; the rest stays saved on this computer.",
-                  }
-                : status.queued > 0
-                  ? {
-                      tone: "on",
-                      line: `${status.queued} change${status.queued === 1 ? "" : "s"} waiting to sync.`,
-                    }
-                  : status.lastPushAt > 0
-                    ? { tone: "on", line: `Sent to your account ${ago(status.lastPushAt, now)}.` }
-                    : {
-                        tone: "off",
-                        line: "Changes sync automatically through your Harbor account.",
-                      };
+  const read = readTvSync(status, { ready, scoped, now });
 
   return (
     <div

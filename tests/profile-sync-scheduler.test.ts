@@ -12,12 +12,20 @@ type Outcome = { ok: true; accepted: number; rejected: number } | { ok: false; r
 /** The scheduler over a fake clock: every timer it sets is recorded, none fires by itself. */
 function load(
   outcomes: Outcome[],
-  options: { lastPullAt?: () => number; pulls?: Outcome[]; queued?: () => number } = {},
+  options: {
+    lastPullAt?: () => number;
+    pulls?: Outcome[];
+    queued?: () => number;
+    /** What the engine says is left of a rate limit. */
+    rateLimited?: () => number;
+    /** A push stays in flight until this resolves. */
+    pushGate?: Promise<void>;
+  } = {},
 ) {
   const timers: number[] = [];
   const live = new Map<number, () => void>();
   const listeners = new Map<string, () => void>();
-  const calls = { pull: 0 };
+  const calls = { pull: 0, push: 0 };
   const document = { visibilityState: "visible" };
   const window = {
     setTimeout: (fn: () => void, delay: number) => {
@@ -33,12 +41,16 @@ function load(
     "@/lib/active-profile-id": { activeProfileId: () => "p1" },
     "@/lib/theme-auth": { subscribeAuthor: () => () => {} },
     "./engine": {
-      rateLimitRemaining: () => 0,
+      rateLimitRemaining: options.rateLimited ?? (() => 0),
       runPull: async () => {
         calls.pull += 1;
         return options.pulls?.shift() ?? { ok: false, reason: "auth" };
       },
-      runPush: async () => outcomes.shift() ?? { ok: true, accepted: 0, rejected: 0 },
+      runPush: async () => {
+        calls.push += 1;
+        await options.pushGate;
+        return outcomes.shift() ?? { ok: true, accepted: 0, rejected: 0 };
+      },
     },
     "./id-map": { syncIdFor: (id: string) => `s-${id}` },
     "./parked": { clearParked: () => {}, readParked: () => null },
@@ -93,10 +105,19 @@ function load(
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-/** One push attempt; the delay of the retry it scheduled, or null when it scheduled none. */
-async function attempt(s: { scheduler: Scheduler; timers: number[] }): Promise<number | null> {
+/**
+ * One push attempt, the way it happens: the first one when the window is hidden, each retry
+ * when its timer comes due. Returns the delay of the retry it scheduled, or null when none.
+ */
+async function attempt(s: {
+  scheduler: Scheduler;
+  timers: number[];
+  fire: () => void;
+  pending: () => number[];
+}): Promise<number | null> {
   const before = s.timers.length;
-  s.scheduler.flushSyncNow();
+  if (s.pending().some((delay) => delay >= 5_000)) s.fire();
+  else s.scheduler.flushSyncNow();
   await settle();
   return s.timers.length > before ? s.timers[s.timers.length - 1] : null;
 }
@@ -208,5 +229,82 @@ test("a pull that got through lets a waiting push go at once", async () => {
   const flush = s.pending().filter((delay) => delay <= 5_000);
   assert.equal(flush.length, 1, "the flush after the pull is not held back by the backoff");
   assert.ok(flush[0] <= 5_000);
+  s.scheduler.stopProfileSync();
+});
+
+test("hiding the window during a push backoff does not push, and leaves the retry waiting", async () => {
+  const s = load([network, ok]);
+  s.scheduler.startProfileSync();
+  assert.equal(await attempt(s), 30_000);
+  assert.equal(s.calls.push, 1);
+  s.scheduler.markSectionDirty("settings" as never);
+
+  s.scheduler.flushSyncNow();
+  await settle();
+  assert.equal(s.calls.push, 1, "the backoff is respected on hide");
+  assert.ok(
+    s.pending().some((delay) => delay > 25_000),
+    `the retry is still scheduled: ${s.pending()}`,
+  );
+  s.scheduler.stopProfileSync();
+});
+
+test("hiding the window after a push that went through, with a change just made, pushes at once", async () => {
+  const s = load([ok, ok]);
+  s.scheduler.startProfileSync();
+  assert.equal(await attempt(s), null);
+  s.scheduler.markSectionDirty("settings" as never);
+  s.scheduler.flushSyncNow();
+  await settle();
+  assert.equal(s.calls.push, 2);
+  assert.ok(
+    !s.pending().some((delay) => delay > 0 && delay <= 5_000),
+    "the debounce timer was replaced by the flush",
+  );
+  s.scheduler.stopProfileSync();
+});
+
+test("hiding the window while the server is rate limiting does not drop the waiting flush", async () => {
+  const s = load([ok], { rateLimited: () => 20_000 });
+  s.scheduler.startProfileSync();
+  s.scheduler.markSectionDirty("settings" as never);
+  const waiting = s.pending().filter((delay) => delay >= 20_000);
+  assert.equal(waiting.length, 1, "the flush waits out the rate limit");
+  s.scheduler.flushSyncNow();
+  await settle();
+  assert.equal(s.calls.push, 0);
+  assert.deepEqual(
+    s.pending().filter((delay) => delay >= 20_000),
+    waiting,
+    "and is still waiting",
+  );
+  s.scheduler.stopProfileSync();
+});
+
+test("a pull skipped while hidden stays owed until one actually runs", async () => {
+  let release!: () => void;
+  const pushGate = new Promise<void>((resolve) => (release = resolve));
+  const s = load([], { lastPullAt: () => Date.now() - 60_000, pushGate });
+  s.scheduler.startProfileSync();
+  s.fire();
+  await settle();
+  s.document.visibilityState = "hidden";
+  s.fire();
+  await settle();
+  assert.equal(s.calls.pull, 1, "the timed pull is skipped while hidden");
+
+  // A push is in flight, so a pull asked for now has to wait its turn.
+  s.scheduler.flushSyncNow();
+  s.scheduler.requestSyncPull();
+  s.fire();
+  await settle();
+  assert.equal(s.calls.pull, 1, "the pull did not run: a push held it");
+  assert.deepEqual(s.pending(), [2000]);
+  release();
+  await settle();
+
+  s.document.visibilityState = "visible";
+  s.emit("visibilitychange");
+  assert.deepEqual(s.pending(), [0], "showing still makes up the pull that never ran");
   s.scheduler.stopProfileSync();
 });

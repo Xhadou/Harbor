@@ -19,7 +19,7 @@ type PushWrite = import("../src/lib/profile-sync/types.ts").PushWrite;
  * The engine with its real bookkeeping (queue, revs, parked, sections, status, limits) over
  * an in-memory storage, and a fake server behind `push`.
  */
-function load() {
+function load(options: { wire?: boolean } = {}) {
   const data = new Map<string, string>();
   const storage = {
     getItem: (k: string) => data.get(k) ?? null,
@@ -32,31 +32,59 @@ function load() {
       results: [],
     }),
     sent: [] as PushWrite[][],
+    /** With `wire`, what the service answers a push with, as parsed JSON. */
+    post: async (_body: { writes: PushWrite[] }): Promise<unknown> => ({ results: [] }),
+  };
+  const wired: Record<string, unknown> = {
+    "@/lib/config/endpoints": { HARBOR_API_BASE: "https://h", HARBOR_VAULT_SYNC_BASE: "https://h" },
+    "@/lib/social/client": {
+      socialGet: async () => ({ docs: [] }),
+      socialPost: async (_path: string, body: { writes: PushWrite[] }) => {
+        server.sent.push(body.writes);
+        return server.post(body);
+      },
+    },
+    "@/lib/theme-auth": {
+      currentAuthor: () => ({ id: "acct" }),
+      authToken: () => "t",
+      refreshTokenValue: () => "r",
+    },
+    "./own-backend": {
+      OWN_BACKEND_SECTIONS: new Set(),
+      isOwnBackendKey: () => false,
+      ownGet: async () => ({ docs: [] }),
+      ownPost: async () => ({ results: [] }),
+    },
   };
   const mocks: Record<string, unknown> = {
     "@/lib/storage-recovery": {
       setItemWithRecovery: (k: string, v: string) => (storage.setItem(k, v), true),
     },
     "@/lib/theme-auth": { currentAuthor: () => ({ id: "acct" }) },
-    "./client": {
-      fetchSyncState: async () => ({ rev: 0, serverTime: "", docs: [] }),
-      httpStatusOf: (e: { status?: number }) => e?.status ?? 0,
-      isAuthFailure: () => false,
-      isRateLimited: () => false,
-      isRejection: (e: { status?: number }) => e?.status === 413 || e?.status === 422,
-      pushSyncWrites: (writes: PushWrite[]) => {
-        server.sent.push(writes);
-        return server.push(writes);
-      },
-      rejectedKeyOf: (e: { body?: { key?: string } }) => e?.body?.key ?? "",
-      resultKey: (r: { key?: string }) => r.key ?? "",
-      syncArm: () => "ok",
-    },
+    ...(options.wire ? wired : {}),
+    ...(options.wire
+      ? {}
+      : {
+          "./client": {
+            fetchSyncState: async () => ({ rev: 0, serverTime: "", docs: [] }),
+            httpStatusOf: (e: { status?: number }) => e?.status ?? 0,
+            isAuthFailure: () => false,
+            isRateLimited: () => false,
+            isRejection: (e: { status?: number }) => e?.status === 413 || e?.status === 422,
+            pushSyncWrites: (writes: PushWrite[]) => {
+              server.sent.push(writes);
+              return server.push(writes);
+            },
+            rejectedKeyOf: (e: { body?: { key?: string } }) => e?.body?.key ?? "",
+            resultKey: (r: { key?: string }) => r.key ?? "",
+            syncArm: () => "ok",
+          },
+        }),
     "./id-map": {
       knownSyncIds: () => ["s1"],
       localIdFor: (id: string) => (id === "s1" ? "p1" : null),
     },
-    "./own-backend": { OWN_BACKEND_SECTIONS: new Set() },
+    ...(options.wire ? {} : { "./own-backend": { OWN_BACKEND_SECTIONS: new Set() } }),
     "./roster-section": {
       clearRosterSectionState: () => {},
       seedRosterFromLocal: () => {},
@@ -175,4 +203,42 @@ test("a conflict that finds no document keeps this device's section and resends 
   assert.deepEqual(server.sent.at(-1), [
     { key: "s1:settings", baseRev: 0, value: { theme: "dark" } },
   ]);
+});
+
+test("the service's own answer for a cleared document recreates it at revision 0, not as a blank section", async () => {
+  const { engine, sections, queue, revs, parked, server } = load({ wire: true });
+  const written: unknown[] = [];
+  sections.registerSection("settings", {
+    read: () => ({ theme: "dark" }),
+    write: (_id, v) => (written.push(v), true),
+  });
+  revs.markHydrated("s1:settings");
+  revs.setRev("s1:settings", 5);
+  queue.enqueueDirty("s1:settings");
+  // What the service sends for a document that is not there, as the wire carries it.
+  server.post = async (body) =>
+    JSON.parse(
+      JSON.stringify({
+        serverTime: "2026-12-12T00:00:00.000Z",
+        results: body.writes.map((w) => ({
+          key: w.key,
+          ok: false,
+          current: { key: w.key, rev: 0, at: "", value: null },
+        })),
+      }),
+    );
+  assert.deepEqual(await engine.runPush(), { ok: true, accepted: 0, rejected: 1 });
+  assert.deepEqual(written, [], "the null is never written over the section");
+  assert.equal(parked.readParked("s1:settings"), null);
+  assert.equal(revs.revOf("s1:settings"), 0);
+
+  server.post = async (body) => ({
+    serverTime: "",
+    results: body.writes.map((w) => ({ key: w.key, ok: true, rev: 1 })),
+  });
+  assert.deepEqual(await engine.runPush(), { ok: true, accepted: 1, rejected: 0 });
+  assert.deepEqual(server.sent.at(-1), [
+    { key: "s1:settings", baseRev: 0, value: { theme: "dark" } },
+  ]);
+  assert.equal(revs.revOf("s1:settings"), 1);
 });

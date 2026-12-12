@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -172,6 +173,20 @@ export function purgeStremioAccountData(profileId?: string): void {
   }
 }
 
+/**
+ * Stores a fresh login for the profile that owns it. The login goes in first: the purge of a
+ * different account's data announces itself with events, and whatever wakes up for them
+ * must read the new login, not the old one it would then refill the stores from.
+ */
+export function commitStremioLogin(targetId: string, activeId: string, fresh: Session): void {
+  const previous = readProfileSession(targetId);
+  writeProfileSession(targetId, fresh);
+  if (previous?.user?._id && previous.user._id !== fresh.user._id) {
+    purgeStremioAccountData(targetId);
+    if (targetId !== activeId) purgeStremioAccountData(activeId);
+  }
+}
+
 export function clearPrimaryStremioSession(): void {
   try {
     const raw = localStorage.getItem("harbor.profiles.v1");
@@ -232,6 +247,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("harbor:stremio-session-adopted", onAdopted);
   }, [sourceId]);
 
+  // The login of whichever profile is on screen now, for a sign-in that outlives a switch.
+  const sourceRef = useRef(sourceId);
+  sourceRef.current = sourceId;
+
   // A profile on a shared login signs in for the login's owner and stays linked to it:
   // unlinking here would end the per-profile separation on every device.
   const commitSession = useCallback(
@@ -241,13 +260,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       const targetId = sourceId ?? activeProfile.id;
-      const prevSession = readProfileSession(targetId);
-      if (prevSession?.user?._id && prevSession.user._id !== fresh.user._id) {
-        purgeStremioAccountData(targetId);
-        if (targetId !== activeProfile.id) purgeStremioAccountData(activeProfile.id);
-      }
-      writeProfileSession(targetId, fresh);
-      setSession(fresh);
+      commitStremioLogin(targetId, activeProfile.id, fresh);
+      // The sign-in belongs to the profile it started under. If another profile is on screen
+      // by now, that one reads its own login and this one must not replace it.
+      if (sourceRef.current === targetId) setSession(fresh);
     },
     [activeProfile, sourceId],
   );

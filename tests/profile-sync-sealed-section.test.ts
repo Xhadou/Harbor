@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 // @ts-expect-error Node test types are outside the browser tsconfig.
 import test from "node:test";
 import ts from "typescript";
+import { docKey } from "../src/lib/profile-sync/sections.ts";
 
 type Sealed = typeof import("../src/lib/profile-sync/sealed-section.ts");
 type Crypto = typeof import("../src/lib/profile-sync/vault-crypto.ts");
@@ -78,6 +79,7 @@ function device(opts: {
         markSectionDirty: (section: string, id?: string) => state.dirty.push(`${section}:${id}`),
       },
       "./sections": {
+        docKey,
         isStructurallyEmpty: (v: unknown) => !v || Object.keys(v as object).length === 0,
       },
       "./status": {
@@ -229,7 +231,7 @@ test("a document over the section limit goes without its oldest entries, and say
   assert.ok(sent, "the newest still go");
   assert.ok(new TextEncoder().encode(JSON.stringify(sent)).length <= LIMIT * 0.95);
   assert.deepEqual(a.state.dirty, ["watching:kid"]);
-  assert.deepEqual([...a.state.notSyncing], ["watching:kid"]);
+  assert.deepEqual([...a.state.notSyncing], [docKey("watching" as never, "s-kid")]);
 
   const b = device({ hasKey: true });
   b.section.adapter.write("kid", sent);
@@ -252,7 +254,7 @@ test("a document that cannot be made to fit is kept back, and says so", async ()
   await a.section.refresh("kid");
   assert.equal(a.section.adapter.read("kid"), null);
   assert.deepEqual(a.state.dirty, []);
-  assert.deepEqual([...a.state.notSyncing], ["watching:kid"]);
+  assert.deepEqual([...a.state.notSyncing], [docKey("watching" as never, "s-kid")]);
 });
 
 const pause = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
