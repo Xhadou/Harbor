@@ -48,7 +48,8 @@ type Store = {
   name: string;
   /** A set stores keys only; a map stores a value per key. */
   kind: "set" | "map";
-  read: (profileId: string) => Record<string, unknown>;
+  /** Null when the store is not there at all, as after a sign-out (see trackStore). */
+  read: (profileId: string) => Record<string, unknown> | null;
   write: (profileId: string, next: Record<string, unknown>) => boolean;
   /** The entry's own time, where entries carry one. */
   stamp?: Stamp;
@@ -72,7 +73,9 @@ function rawStore(
     stamp,
     read: (profileId) => {
       try {
-        const raw = JSON.parse(localStorage.getItem(prefix + profileId) ?? "null") as unknown;
+        const stored = localStorage.getItem(prefix + profileId);
+        if (stored == null) return null;
+        const raw = JSON.parse(stored) as unknown;
         if (kind === "set") {
           const out: Record<string, unknown> = {};
           if (Array.isArray(raw))
@@ -81,9 +84,9 @@ function rawStore(
         }
         return raw && typeof raw === "object" && !Array.isArray(raw)
           ? { ...(raw as Record<string, unknown>) }
-          : {};
+          : null;
       } catch {
-        return {};
+        return null;
       }
     },
     write: (profileId, next) =>
@@ -106,7 +109,11 @@ const LIBRARY: Store[] = [
     kind: "map",
     cap: LIB_OWNER_MAX,
     stamp: timeOf,
-    read: (profileId) => ({ ...readLibOwners(profileId) }),
+    // Tags are switched off rather than deleted, so an empty map is only ever "not there".
+    read: (profileId) => {
+      const owners = readLibOwners(profileId);
+      return Object.keys(owners).length > 0 ? { ...owners } : null;
+    },
     write: (profileId, next) => replaceLibOwners(profileId, normalizeLibOwners(next)),
   },
 ];
