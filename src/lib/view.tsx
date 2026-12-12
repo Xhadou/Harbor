@@ -19,7 +19,6 @@ import {
   type RefObject,
 } from "react";
 import { registerProfileDestination, subscribeOpenProfile } from "@/lib/social/open-profile";
-import { subscribeOpenGroup } from "@/lib/social/open-group";
 import { currentAuthor } from "@/lib/theme-auth";
 import { isNuvioProviderActive, loadNuvioState } from "@/lib/nuvio/nuvio-client";
 import { useBigPicture } from "@/lib/big-picture";
@@ -261,9 +260,6 @@ export type Frame =
     }
   | { kind: "person"; id: number }
   | { kind: "profile"; handle: string; isMyProfile?: boolean }
-  | { kind: "feed" }
-  | { kind: "groups" }
-  | { kind: "group"; id: string }
   | { kind: "list"; handle: string; listId: string }
   | { kind: "collection"; id: number }
   | { kind: "collections" }
@@ -355,12 +351,6 @@ type ViewValue = {
   openPerson: (id: number | null) => void;
   profileHandle: string | null;
   openProfile: (handle: string) => void;
-  feedOpen: boolean;
-  openFeed: () => void;
-  groupsOpen: boolean;
-  openGroups: () => void;
-  groupId: string | null;
-  openGroup: (id: string) => void;
   listHandle: string | null;
   listId: string | null;
   openList: (handle: string, listId: string) => void;
@@ -525,12 +515,6 @@ function frameKey(f: Frame): string {
       return `person:${f.id}`;
     case "profile":
       return `profile:${f.handle}`;
-    case "feed":
-      return "feed";
-    case "groups":
-      return "groups";
-    case "group":
-      return `group:${f.id}`;
     case "list":
       return `list:${f.handle}:${f.listId}`;
     case "collection":
@@ -724,10 +708,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
   const personId = personFrame ? personFrame.id : null;
   const profileFrame = lastOfKind(stack, "profile");
   const profileHandle = profileFrame ? profileFrame.handle : null;
-  const feedOpen = !!lastOfKind(stack, "feed");
-  const groupsOpen = !!lastOfKind(stack, "groups");
-  const groupFrame = lastOfKind(stack, "group");
-  const groupId = groupFrame ? groupFrame.id : null;
   const listFrame = lastOfKind(stack, "list");
   const listHandle = listFrame ? listFrame.handle : null;
   const listId = listFrame ? listFrame.listId : null;
@@ -1266,36 +1246,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
     [top],
   );
 
-  const openFeed = useCallback(() => {
-    setNavStack((cur) => {
-      const t = cur[cur.length - 1];
-      if (t.kind === "feed") return cur;
-      return pushFrame(cur, { kind: "feed" });
-    });
-  }, [setNavStack]);
-
-  const openGroups = useCallback(() => {
-    setNavStack((cur) => {
-      const t = cur[cur.length - 1];
-      if (t.kind === "groups") return cur;
-      return pushFrame(cur, { kind: "groups" });
-    });
-  }, [setNavStack]);
-
-  const openGroup = useCallback(
-    (id: string) => {
-      const g = id.trim();
-      if (!g) return;
-      setNavStack((cur) => {
-        const t = cur[cur.length - 1];
-        if (t.kind === "group" && t.id === g) return cur;
-        return pushFrame(cur, { kind: "group", id: g });
-      });
-    },
-    [setNavStack],
-  );
-  useEffect(() => subscribeOpenGroup(openGroup), [openGroup]);
-
   const openList = useCallback(
     (handle: string, listId: string) => {
       const h = handle.trim().toLowerCase();
@@ -1628,12 +1578,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       openPerson,
       profileHandle,
       openProfile,
-      feedOpen,
-      openFeed,
-      groupsOpen,
-      openGroups,
-      groupId,
-      openGroup,
       listHandle,
       listId,
       openList,
@@ -1707,12 +1651,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       promoteMetaToRoot,
       personId,
       profileHandle,
-      feedOpen,
-      openFeed,
-      groupsOpen,
-      openGroups,
-      groupId,
-      openGroup,
       listHandle,
       listId,
       openList,

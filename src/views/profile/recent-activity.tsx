@@ -30,15 +30,11 @@ export function ActivityGlyph({ kind, size = 16 }: { kind: ActivityKind; size?: 
   }
 }
 
-function ImportCard({ a, onOpenRatings }: { a: ActivityItem; onOpenRatings?: () => void }) {
+function ImportCard({ a }: { a: ActivityItem }) {
   const t = useT();
   const count = a.rating ?? 0;
   return (
-    <button
-      onClick={() => onOpenRatings?.()}
-      disabled={!onOpenRatings}
-      className="group w-full text-start disabled:cursor-default"
-    >
+    <div className="group w-full text-start">
       <div className="flex aspect-[2/3] flex-col items-center justify-center gap-2 rounded-md bg-gradient-to-br from-accent/18 via-elevated to-surface px-3 text-center ring-1 ring-edge-soft transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] group-hover:shadow-[0_18px_36px_-14px_rgba(0,0,0,0.6)] motion-safe:group-hover:[transform:translate3d(0,-0.5rem,0)_scale(1.03)]">
         <Library size={26} className="text-accent" />
         <span className="text-[24px] font-semibold leading-none tabular-nums text-ink">
@@ -54,22 +50,20 @@ function ImportCard({ a, onOpenRatings }: { a: ActivityItem; onOpenRatings?: () 
         {t("from {source}", { source: a.title })}
       </div>
       <div className="mt-0.5 text-[11px] tabular-nums text-ink-subtle">{timeAgo(a.at)}</div>
-    </button>
+    </div>
   );
 }
 
 function ActivityCard({
   a,
   onOpen,
-  onOpenRatings,
 }: {
   a: ActivityItem;
   onOpen?: (metaId: string, kind?: string, hint?: { name?: string; poster?: string }) => void;
-  onOpenRatings?: () => void;
 }) {
   const t = useT();
   const media = useProfileTitle(a.kind === "imported" ? undefined : a.metaId, a.title, a.posterUrl);
-  if (a.kind === "imported") return <ImportCard a={a} onOpenRatings={onOpenRatings} />;
+  if (a.kind === "imported") return <ImportCard a={a} />;
   return (
     <button
       ref={media.ref}
@@ -105,14 +99,12 @@ export function RecentActivity({
   onViewAll,
   handle,
   visibilityPrivate = false,
-  onOpenRatings,
 }: {
   items: ActivityItem[];
   onOpen?: (metaId: string, kind?: string, hint?: { name?: string; poster?: string }) => void;
   onViewAll?: () => void;
   handle?: string;
   visibilityPrivate?: boolean;
-  onOpenRatings?: () => void;
 }) {
   const t = useT();
   return (
@@ -140,7 +132,7 @@ export function RecentActivity({
           scrollKey={handle ? `profile:${handle}:activity` : undefined}
         >
           {items.map((a) => (
-            <ActivityCard key={a.id} a={a} onOpen={onOpen} onOpenRatings={onOpenRatings} />
+            <ActivityCard key={a.id} a={a} onOpen={onOpen} />
           ))}
         </Row>
       )}

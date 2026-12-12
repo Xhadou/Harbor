@@ -26,9 +26,6 @@ function componentLoader(extra: Record<string, unknown> = {}) {
     },
     "@/components/arrowed-scroll-row": { ArrowedScrollRow: wrap },
     "@/components/row": { Row: wrap },
-    "@/lib/ratings/poster": {
-      useRatingPoster: (_id: string, poster?: string) => poster,
-    },
     "@/lib/settings": {
       useSettings: () => ({ settings: { tmdbKey: "", translateTitles: true, tmdbImageLangs: [] } }),
     },
@@ -52,7 +49,6 @@ function componentLoader(extra: Record<string, unknown> = {}) {
     ...extra,
   };
   const files: Record<string, string> = {
-    "@/components/ratings/rating-poster": "src/components/ratings/rating-poster.tsx",
     "@/components/context-menu/use-title-context":
       "src/components/context-menu/use-title-context.ts",
     "@/components/context-menu/meta-context-button":
@@ -142,58 +138,6 @@ async function fixture() {
   };
 }
 
-test("profile Ratings poster and label carry the same title as left-click without profile-owner permissions", async () => {
-  const h = await fixture();
-  try {
-    const { RatingsCard } = componentLoader()("src/views/profile/ratings-card.tsx");
-    const opens: unknown[][] = [];
-    const rating = {
-      itemKey: "tt1234567",
-      mediaType: "series",
-      title: "Fixture show",
-      posterUrl: "https://fixture.invalid/rating.jpg",
-      score: 8,
-      at: 1,
-    };
-    await h.render(
-      React.createElement(RatingsCard, {
-        ratings: { count: 1, avg: 8, recent: [rating] },
-        isOwner: false,
-        onViewAll() {},
-        onOpenMeta: (...args: unknown[]) => opens.push(args),
-      }),
-    );
-    const poster = document.querySelector("img")!;
-    await React.act(() => (poster.closest("button") as HTMLElement).click());
-    assert.deepEqual(opens[0], [
-      rating.itemKey,
-      rating.mediaType,
-      { name: rating.title, poster: rating.posterUrl },
-    ]);
-    await h.rightClick(poster);
-    assert.equal(
-      h.menu().state?.target.kind,
-      "meta",
-      "known ratings must not degrade to image-only context",
-    );
-    const target = h.menu().state!.target;
-    if (target.kind !== "meta") throw new Error("Expected title target");
-    assert.equal(target.meta.id, rating.itemKey);
-    assert.equal(target.meta.type, "series");
-    assert.equal(target.image?.src, rating.posterUrl);
-    assert.equal(
-      target.membership,
-      undefined,
-      "viewing another profile is not ownership of its lists",
-    );
-    assert.equal(target.extra, undefined);
-    await React.act(() => dispatchKeyboardContextMenu(poster.closest("button") as HTMLElement));
-    assert.equal(h.menu().state?.target.kind, "meta");
-  } finally {
-    await h.close();
-  }
-});
-
 test("shared-list page posters retain their stable media identity", async () => {
   const h = await fixture();
   try {
@@ -238,56 +182,6 @@ test("profile media IDs use the existing navigation type conventions", () => {
       name: "Title",
       poster: "poster",
     });
-  }
-});
-
-test("expanded public ratings bind both poster and title without changing the displayed user's rating", async () => {
-  const h = await fixture();
-  try {
-    const { UserRatings } = componentLoader({
-      "@/components/ratings/rating-stars": { RatingStars: () => null },
-      "@/views/profile/profile-theme-context": { useProfileThemeSurfaceStyle: () => ({}) },
-      "@/components/icons/search-icon": { Search: () => null },
-      "@/lib/ratings/actions": { REVIEW_MAX: 4000, rate: async () => {} },
-      "@/lib/social/ratings-api": {
-        fetchUserRatings: async () => ({
-          items: [
-            {
-              itemKey: "tt-public",
-              mediaType: "series",
-              title: "Public rating",
-              posterUrl: "https://fixture.invalid/public.jpg",
-              score: 7,
-              at: 1,
-            },
-          ],
-          counts: { total: 1, movie: 0, series: 1, anime: 0, manga: 0 },
-        }),
-      },
-      "@/views/profile/profile-bits": { timeAgo: () => "" },
-    })("src/views/ratings/user-ratings.tsx");
-    await h.render(
-      React.createElement(UserRatings, {
-        handle: "someone-else",
-        alias: "Other",
-        onOpenMeta() {},
-        onClose() {},
-      }),
-    );
-    for (const targetNode of [
-      document.querySelector("img")!,
-      Array.from(document.querySelectorAll("button")).find(
-        (button) => button.textContent === "Public rating",
-      )!,
-    ]) {
-      await h.rightClick(targetNode);
-      const target = h.menu().state?.target;
-      assert.equal(target?.kind, "meta");
-      assert.equal(target?.kind === "meta" && target.meta.id, "tt-public");
-      assert.equal(target?.kind === "meta" && target.membership, undefined);
-    }
-  } finally {
-    await h.close();
   }
 });
 

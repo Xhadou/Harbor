@@ -24,11 +24,9 @@ function safeBg(url?: string): string | null {
 
 export function MinecraftCard({
   name,
-  hideTitle,
   background,
 }: {
   name?: string;
-  hideTitle?: boolean;
   background?: string;
 }) {
   const t = useT();
@@ -44,11 +42,9 @@ export function MinecraftCard({
       aria-label={t("Minecraft")}
       className="overflow-hidden rounded-lg bg-surface ring-1 ring-edge-soft"
     >
-      {!hideTitle && (
-        <div className="flex items-center gap-2 px-4 pt-4 text-[12px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
-          <Boxes size={18} /> {t("Minecraft")}
-        </div>
-      )}
+      <div className="flex items-center gap-2 px-4 pt-4 text-[12px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+        <Boxes size={18} /> {t("Minecraft")}
+      </div>
 
       <div
         className="relative mt-3 grid min-h-[260px] place-items-center overflow-hidden"

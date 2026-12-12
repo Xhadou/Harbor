@@ -1,11 +1,8 @@
 import { socialPost } from "./client";
-import type { MyRating } from "@/lib/ratings/types";
 import type { CwCard } from "@/lib/continue-watching";
 import type { WatchEvent } from "@/lib/watch-events";
 
-import { wasImported, type ImportReceipt } from "@/lib/ratings/import/receipts";
-
-export type ActivityKind = "watched" | "finished" | "favorited" | "rated" | "imported";
+export type ActivityKind = "watched" | "finished";
 
 export type ActivityFeedItem = {
   kind: ActivityKind;
@@ -15,7 +12,6 @@ export type ActivityFeedItem = {
   poster?: string;
   subtitle?: string;
   at: number;
-  rating?: number;
 };
 
 const MAX = 30;
@@ -26,12 +22,9 @@ function withAnime(id: string, type: "movie" | "series"): "movie" | "series" | "
 
 export function buildActivityFeed(input: {
   cw: CwCard[];
-  ratings: MyRating[];
-  imports?: ImportReceipt[];
   watchEvents?: WatchEvent[];
 }): ActivityFeedItem[] {
   const items: ActivityFeedItem[] = [];
-  const receipts = input.imports ?? [];
 
   for (const w of input.watchEvents ?? []) {
     items.push({
@@ -61,30 +54,6 @@ export function buildActivityFeed(input: {
       at: c.at,
     });
   }
-  for (const r of input.ratings) {
-    if (wasImported(r.updatedAt, receipts)) continue;
-    items.push({
-      kind: "rated",
-      metaId: r.itemKey,
-      mediaType: r.mediaType,
-      title: r.title,
-      poster: r.poster,
-      at: r.updatedAt,
-      rating: r.score,
-    });
-  }
-  for (const imp of receipts) {
-    if (imp.count <= 0) continue;
-    items.push({
-      kind: "imported",
-      metaId: `import:${imp.id}`,
-      mediaType: "movie",
-      title: imp.sourceLabel,
-      subtitle: String(imp.count),
-      at: imp.finishedAt,
-      rating: imp.count,
-    });
-  }
 
   const byKey = new Map<string, ActivityFeedItem>();
   for (const it of items) {
@@ -99,7 +68,7 @@ export function buildActivityFeed(input: {
 export function sameFeed(a: ActivityFeedItem[], b: ActivityFeedItem[]): boolean {
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i++) {
-    if (a[i].kind !== b[i].kind || a[i].metaId !== b[i].metaId || a[i].rating !== b[i].rating)
+    if (a[i].kind !== b[i].kind || a[i].metaId !== b[i].metaId)
       return false;
   }
   return true;

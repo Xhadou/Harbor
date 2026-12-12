@@ -17,7 +17,6 @@ export type BugReportInput = {
   reporterGithub: string;
   reporterContact: string;
   consentCredit: boolean;
-  files: File[];
 };
 
 export type Diagnostics = {
@@ -214,8 +213,6 @@ export async function submitBugReport(
       recentErrors: diag.recentErrors,
     }),
   );
-  for (const f of input.files) fd.append("files", f, f.name);
-
   const res = await fetch(`${ENDPOINT}/v1/reports`, { method: "POST", body: fd });
   if (!res.ok) {
     const j = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));

@@ -7,8 +7,6 @@ import { currentAuthor } from "@/lib/theme-auth";
 import type { CenterNotif } from "@/lib/social/notifications";
 import { requestOpenProfile } from "@/lib/social/open-profile";
 import { subscribeNotificationOpen } from "@/lib/social/notification-open";
-import { requestOpenGroup } from "@/lib/social/open-group";
-import { openDiagnosticsConsent } from "@/lib/social/diagnostics-open";
 import { useNotificationCenter } from "@/lib/social/use-notification-center";
 import { useT } from "@/lib/i18n";
 import { FeedRow, NotificationDetail, RequestRow } from "./notification-rows";
@@ -60,20 +58,6 @@ export function NotificationCenter({ trigger = true }: { trigger?: boolean } = {
   };
 
   const openNotif = (notif: CenterNotif) => {
-    if (notif.kind === "diagnostics-request") {
-      setOpen(false);
-      const requestId =
-        typeof notif.data?.requestId === "string" ? notif.data.requestId : undefined;
-      if (requestId) openDiagnosticsConsent(requestId);
-      return;
-    }
-    const groupKind = notif.kind === "group-added" || notif.kind === "group-post";
-    const groupMention = notif.kind === "mention" && notif.entityType === "group";
-    if ((groupKind || groupMention) && notif.targetId) {
-      setOpen(false);
-      requestOpenGroup(notif.targetId);
-      return;
-    }
     setDetail(notif);
   };
 

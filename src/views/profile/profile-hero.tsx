@@ -1,5 +1,4 @@
 import {
-  Activity,
   Check,
   ImagePlus,
   Loader2,
@@ -14,7 +13,6 @@ import { countryFlagSrc } from "@/components/flag";
 import { acceptFriend, removeFriend, sendFriendRequest } from "@/lib/social/friends";
 import { PRESENCE_META, useMyPresence } from "@/lib/social/presence";
 import { useT } from "@/lib/i18n";
-import { useView } from "@/lib/view";
 import { useContextMenu } from "@/lib/context-menu";
 import {
   userContextTarget,
@@ -56,8 +54,6 @@ export function ProfileHero({
   avatar,
   avatarFallback,
   badges,
-  userFont,
-  hideBanner,
   onEdit,
   onPatch,
 }: {
@@ -65,13 +61,10 @@ export function ProfileHero({
   avatar?: string;
   avatarFallback?: string;
   badges?: HeroBadge[];
-  userFont?: string;
-  hideBanner?: boolean;
   onEdit?: () => void;
   onPatch?: (next: ProfileSummary) => void;
 }) {
   const t = useT();
-  const { openFeed } = useView();
   const { open: openContext } = useContextMenu();
   const [relationship, setRelationship] = useState(p.friendStatus);
   useEffect(() => setRelationship(p.friendStatus), [p.handle, p.friendStatus]);
@@ -84,7 +77,6 @@ export function ProfileHero({
   );
   const openUserContext = (event: React.MouseEvent) =>
     openContext(event, userContextTarget(p.handle, friendContextActions(p.handle, relationship)));
-  const nameFont = userFont ? { fontFamily: `"${userFont}", var(--font-display)` } : undefined;
   const nameBadges = PROFILE_UNSUPPORTED_PARTS
     ? orderShownBadges(badges ?? [], p.shownBadges)
         .filter((b) => b.iconUrl)
@@ -112,33 +104,25 @@ export function ProfileHero({
   return (
     <header className="relative w-full overflow-hidden">
       <div className="relative h-48 w-full sm:h-60">
-        {!hideBanner &&
-          (p.bannerUrl ? (
-            <img
-              src={p.bannerUrl}
-              alt=""
-              className="h-full w-full object-cover"
-              draggable={false}
-            />
-          ) : (
-            <div
-              className="h-full w-full"
-              style={{
-                background:
-                  "linear-gradient(135deg, var(--color-elevated), var(--color-surface) 55%, var(--color-canvas))",
-              }}
-            />
-          ))}
-        {!hideBanner && (
+        {p.bannerUrl ? (
+          <img src={p.bannerUrl} alt="" className="h-full w-full object-cover" draggable={false} />
+        ) : (
           <div
-            aria-hidden
-            className="absolute inset-0"
+            className="h-full w-full"
             style={{
-              background: "linear-gradient(to bottom, transparent 28%, var(--color-canvas))",
+              background:
+                "linear-gradient(135deg, var(--color-elevated), var(--color-surface) 55%, var(--color-canvas))",
             }}
           />
         )}
-        {PROFILE_UNSUPPORTED_PARTS && p.isOwner && !p.bannerUrl && !hideBanner && onEdit && (
+        <div
+          aria-hidden
+          className="absolute inset-0"
+          style={{
+            background: "linear-gradient(to bottom, transparent 28%, var(--color-canvas))",
+          }}
+        />
+        {PROFILE_UNSUPPORTED_PARTS && p.isOwner && !p.bannerUrl && onEdit && (
           <button
             onClick={onEdit}
             className="absolute end-4 top-24 inline-flex items-center gap-1.5 rounded-full bg-elevated/70 px-3 py-1.5 text-[12px] font-medium text-ink ring-1 ring-edge-soft backdrop-blur transition-colors hover:bg-elevated"
@@ -177,7 +161,6 @@ export function ProfileHero({
                 onContextMenu={openUserContext}
                 tabIndex={0}
                 className="font-display text-[30px] leading-tight text-ink"
-                style={nameFont}
               >
                 {p.alias}
               </h1>
@@ -214,14 +197,6 @@ export function ProfileHero({
           <div className="flex shrink-0 items-center gap-2">
             {p.isOwner && onEdit ? (
               <>
-                {PROFILE_UNSUPPORTED_PARTS && (
-                  <button
-                    onClick={openFeed}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-md bg-surface px-4 text-[14px] font-medium text-ink ring-1 ring-edge transition-colors hover:bg-raised"
-                  >
-                    <Activity size={18} /> {t("Activity")}
-                  </button>
-                )}
                 <EditProfileHint enabled={p.isOwner}>
                   <button
                     onClick={onEdit}

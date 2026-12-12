@@ -1,42 +1,12 @@
-export type CardKey =
-  | "about"
-  | "ratings"
-  | "canvas"
-  | "showcase"
-  | "lists"
-  | "favgames"
-  | "favbooks"
-  | "favmusic"
-  | "badges"
-  | "activity"
-  | "comments";
+export type CardKey = "about" | "lists" | "badges" | "activity";
 
-export const CARD_ORDER_DEFAULT: CardKey[] = [
-  "about",
-  "ratings",
-  "canvas",
-  "showcase",
-  "lists",
-  "favgames",
-  "favbooks",
-  "favmusic",
-  "badges",
-  "activity",
-  "comments",
-];
+export const CARD_ORDER_DEFAULT: CardKey[] = ["about", "lists", "badges", "activity"];
 
 export const CARD_LABELS: Record<CardKey, string> = {
   about: "About",
-  ratings: "Ratings",
-  canvas: "Custom",
-  showcase: "Showcase",
   lists: "Lists",
-  favgames: "Games",
-  favbooks: "Books",
-  favmusic: "Music",
   badges: "Badges",
   activity: "Recent activity",
-  comments: "Comments",
 };
 
 export type CardLayout = { order?: string[]; hidden?: string[] };
@@ -65,18 +35,6 @@ export function effectiveOrder(layout: CardLayout | undefined, present: CardKey[
     }
   }
   for (const k of present) if (!seen.has(k)) out.push(k);
-  return pinCommentsLast(out);
-}
-
-const ABOVE_COMMENTS: CardKey[] = ["favgames", "favbooks", "favmusic"];
-
-function pinCommentsLast(order: CardKey[]): CardKey[] {
-  const ci = order.indexOf("comments");
-  if (ci < 0) return order;
-  const lastFav = ABOVE_COMMENTS.reduce((acc, k) => Math.max(acc, order.indexOf(k)), -1);
-  if (lastFav < 0 || ci > lastFav) return order;
-  const out: CardKey[] = order.filter((k) => k !== "comments");
-  out.splice(lastFav, 0, "comments");
   return out;
 }
 
@@ -92,11 +50,6 @@ export function isCardShown(
   opts: { arranging?: boolean } = {},
 ): boolean {
   return !isCardHidden(layout, key) || opts.arranging === true;
-}
-
-/** A rating quote needs a visible Comments card to give the viewer a composer. */
-export function canCommentOnRating(layout: CardLayout | undefined): boolean {
-  return !isCardHidden(layout, "comments");
 }
 
 export function moveCard(order: CardKey[], key: CardKey, dir: -1 | 1): CardKey[] {

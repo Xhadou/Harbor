@@ -233,9 +233,6 @@ const ProfileView = lazy(() =>
 const SharedListView = lazy(() =>
   import("@/views/shared-list").then((m) => ({ default: m.SharedListView })),
 );
-const FeedView = lazy(() => import("@/views/feed").then((m) => ({ default: m.FeedView })));
-const GroupsView = lazy(() => import("@/views/groups").then((m) => ({ default: m.GroupsView })));
-const GroupView = lazy(() => import("@/views/group").then((m) => ({ default: m.GroupView })));
 const CollectionView = lazy(() => importCollection().then((m) => ({ default: m.CollectionView })));
 const AddonCollectionView = lazy(() =>
   import("@/views/addon-collection").then((m) => ({ default: m.AddonCollectionView })),
@@ -849,9 +846,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
     episodeDetail,
     personId,
     profileHandle,
-    feedOpen,
-    groupsOpen,
-    groupId,
     listHandle,
     listId,
     openList,
@@ -1396,9 +1390,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
   const pickerTop = topKind === "picker";
   const personTop = topKind === "person";
   const profileTop = topKind === "profile";
-  const feedTop = topKind === "feed";
-  const groupsTop = topKind === "groups";
-  const groupTop = topKind === "group";
   const listTop = topKind === "list";
   const collectionTop = topKind === "collection";
   const addonCollectionTop = topKind === "addon-collection";
@@ -1524,9 +1515,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
     topKind === "settings" || topKind === "picker" || topKind === "player" || detailTop,
   );
   const profileAlive = useKeepAlive(profileTop, profileHandle !== null);
-  const feedAlive = useKeepAlive(feedTop, feedOpen, stackKinds.includes("feed"));
-  const groupsAlive = useKeepAlive(groupsTop, groupsOpen, stackKinds.includes("groups"));
-  const groupAlive = useKeepAlive(groupTop, groupId !== null);
   const listAlive = useKeepAlive(listTop, listHandle !== null);
   const addonCollectionAlive = useKeepAlive(
     addonCollectionTop,
@@ -1796,31 +1784,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
                   onOpenMeta={(id, kind, hint) => {
                     openMeta(profileMediaMeta(id, kind, hint));
                   }}
-                />
-              </Suspense>
-            </div>
-          )}
-          {feedAlive && (
-            <div {...layerProps(feedTop)}>
-              <Suspense fallback={null}>
-                <FeedView onOpenProfile={requestOpenProfile} />
-              </Suspense>
-            </div>
-          )}
-          {groupsAlive && (
-            <div {...layerProps(groupsTop)}>
-              <Suspense fallback={null}>
-                <GroupsView />
-              </Suspense>
-            </div>
-          )}
-          {groupAlive && groupId !== null && (
-            <div {...layerProps(groupTop)}>
-              <Suspense fallback={null}>
-                <GroupView
-                  key={`group-${groupId}`}
-                  id={groupId}
-                  onOpenProfile={requestOpenProfile}
                 />
               </Suspense>
             </div>

@@ -35,8 +35,6 @@ export function badgeIconUrl(key?: string): string | undefined {
   return undefined;
 }
 
-export const SHOWN_BADGE_KEY_RE = /^[a-z0-9_-]{1,40}$/;
-
 export function badgeKey(name?: string): string {
   return (name ?? "").trim().toLowerCase();
 }

@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { currentAuthor, isAccountOwnerProfile, subscribeAuthor } from "@/lib/theme-auth";
 import { useContinueWatching } from "@/lib/continue-watching";
-import { useMyRatings } from "@/lib/ratings/store";
-import { listImports, subscribeImports } from "@/lib/ratings/import/receipts";
 import { listWatchEvents, subscribeWatchEvents } from "@/lib/watch-events";
 import { buildActivityFeed, pushActivity, sameFeed, type ActivityFeedItem } from "./activity-feed";
 
@@ -10,22 +8,17 @@ const DEBOUNCE_MS = 2500;
 
 export function useActivitySync(): void {
   const cw = useContinueWatching(undefined, 20);
-  const ratings = useMyRatings();
-  const [imports, setImports] = useState(listImports);
   const [watchEvents, setWatchEvents] = useState(listWatchEvents);
 
-  useEffect(() => subscribeImports(() => setImports(listImports())), []);
   useEffect(() => subscribeWatchEvents(() => setWatchEvents(listWatchEvents())), []);
 
   const feed = useMemo<ActivityFeedItem[]>(
     () =>
       buildActivityFeed({
         cw,
-        ratings,
-        imports,
         watchEvents,
       }),
-    [cw, ratings, imports, watchEvents],
+    [cw, watchEvents],
   );
 
   const lastRef = useRef<ActivityFeedItem[] | null>(null);

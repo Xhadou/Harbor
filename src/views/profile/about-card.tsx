@@ -12,22 +12,17 @@ import { useRenderedContentContext } from "@/components/context-menu/rendered-co
 export function AboutCard({
   description,
   isOwner,
-  userFont,
   onEdit,
-  hideTitle,
 }: {
   description?: string;
   isOwner: boolean;
-  userFont?: string;
   onEdit?: () => void;
-  hideTitle?: boolean;
 }) {
   const t = useT();
   const onContextMenu = useRenderedContentContext();
   const [video, setVideo] = useState<{ id: string; target: HTMLElement } | null>(null);
   const html = useMemo(() => (description ? renderBbcode(description) : ""), [description]);
   const markup = useMemo(() => ({ __html: html }), [html]);
-  const copyFont = userFont ? { fontFamily: `"${userFont}", inherit` } : undefined;
 
   useEffect(() => {
     setVideo(null);
@@ -48,11 +43,10 @@ export function AboutCard({
   return (
     <>
       <section aria-label={t("About")} className="rounded-lg bg-surface p-5 ring-1 ring-edge-soft">
-        {!hideTitle && <SectionHeader icon={<ScrollText size={20} />} label={t("About")} />}
+        <SectionHeader icon={<ScrollText size={20} />} label={t("About")} />
         {html ? (
           <div
             className="max-w-none select-text break-words text-[14px] leading-relaxed text-ink-muted [&_a]:break-words"
-            style={copyFont}
             onContextMenu={onContextMenu}
             onClick={onContentClick}
             onAuxClick={(e) => handleLinkOutActivation(e, openLinkOut)}

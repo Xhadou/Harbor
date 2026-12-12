@@ -53,23 +53,6 @@ function socialToCenter(n: SocialNotif): CenterNotif {
       read: !!n.read,
     };
   }
-  if (n.type === "diagnostics-request") {
-    const staff = (n.data?.staff ?? {}) as { name?: string };
-    return {
-      id: `s:${n.id}`,
-      source: "social",
-      kind: "diagnostics-request",
-      title:
-        n.title ||
-        t("{staff} requested your diagnostics", {
-          staff: staff.name || t("Harbor Staff"),
-        }),
-      body: n.body || undefined,
-      data: { ...n.data, requestId: n.entityId },
-      createdAt: ms(n.createdAt),
-      read: !!n.read,
-    };
-  }
   if (n.type === "collection-share") {
     // The service's sentence names who sent it and which collection.
     return {
@@ -89,7 +72,7 @@ function socialToCenter(n: SocialNotif): CenterNotif {
     id: `s:${n.id}`,
     source: "social",
     kind: n.type,
-    title: n.title || (n.type === "comment" ? t("New profile comment") : t("Notification")),
+    title: n.title || t("Notification"),
     body: n.body || undefined,
     edgeId: isRequest ? n.entityId : undefined,
     entityType: n.entityType,

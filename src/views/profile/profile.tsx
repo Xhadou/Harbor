@@ -3,7 +3,6 @@ import { Check } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { socialPatch } from "@/lib/social/client";
 import {
-  canCommentOnRating,
   effectiveOrder,
   isCardShown,
   moveCard,
@@ -28,18 +27,8 @@ import { loadNuvioState } from "@/lib/nuvio/nuvio-client";
 import { resolveNuvioAvatar } from "@/lib/nuvio/nuvio-profiles";
 import { pullWatchProgressFromNuvio } from "@/lib/nuvio/nuvio-sync";
 import { BadgesRow } from "./badges-row";
-import { CommentsSection } from "./comments-section";
 import { FriendsPanel } from "./friends-panel";
-import { GroupsPanel } from "./groups-panel";
 import { AboutCard } from "./about-card";
-import { FavoritesCard } from "./favorites-card";
-import { FavoritesPicker } from "./favorites-picker";
-import type { FavoriteKind } from "./use-favorites";
-import type { PublicRating } from "@/lib/ratings/types";
-import { ratingQuoteFrom, type RatingQuote } from "@/lib/ratings/quote";
-import { RatingsCard } from "./ratings-card";
-import { UserRatings } from "@/views/ratings/user-ratings";
-import { ImportModal } from "@/views/ratings/import/import-modal";
 import { WatchNowCard } from "./watch-now-card";
 import { ProfileAudioCard } from "./profile-audio-card";
 import { MinecraftCard } from "./minecraft-card";
@@ -50,11 +39,8 @@ import { ProfileSkeleton } from "./profile-skeleton";
 import { ProfileEmpty, ProfileError, ProfilePrivate } from "./profile-states";
 import { ProfileViewAll } from "./profile-view-all";
 import { RecentActivity } from "./recent-activity";
-import { Showcase } from "./showcase";
 import { useProfile } from "./use-profile";
 import { PROFILE_UNSUPPORTED_PARTS, profileCards } from "./social-flags";
-import { CanvasCard } from "./customization/canvas-frame";
-import { resolveCustomization, useFontLink } from "./customization/apply";
 
 export function ProfileView({
   handle,
@@ -94,18 +80,12 @@ export function ProfileView({
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const [editing, setEditing] = useState(false);
-  const [pickingFav, setPickingFav] = useState<FavoriteKind | null>(null);
   const [expanded, setExpanded] = useState<null | "badges" | "activity">(null);
-  const [showRatings, setShowRatings] = useState(false);
-  const [quoteSeed, setQuoteSeed] = useState<{ quote: RatingQuote; nonce: number } | null>(null);
-  const commentsRef = useRef<HTMLDivElement>(null);
-  const [importingRatings, setImportingRatings] = useState(false);
   const [arranging, setArranging] = useState(false);
   const [nuvioStats, setNuvioStats] = useState({ episodes: 0, movies: 0, minutes: 0 });
   const watchedCount = useWatchedCount();
   const { state, summary, friends, badges, activity, reload, patchSummary } = useProfile(handle);
   const isOwner = summary?.isOwner ?? false;
-  const viewerSignedIn = !!currentAuthor();
 
   useEffect(() => {
     if (!isNuvio || (!isOwner && !isNuvioPrimaryMatch)) return;
@@ -144,8 +124,6 @@ export function ProfileView({
 
   const libWatched = useLibraryWatchedCount(authKey, isOwner);
   const watchedBreakdown = useLibraryWatchedBreakdown(authKey, isOwner);
-  const custom = summary ? resolveCustomization(summary) : null;
-  useFontLink(custom?.fontHref ?? "");
 
   useScrollMemory(`profile:${handle}`, scrollRef);
 
@@ -185,25 +163,15 @@ export function ProfileView({
     if (isOwner && consumeProfileEditIntent(handle)) setEditing(true);
   }, [isOwner, handle]);
 
-  // Scroll only after the quote seed has reached the visible Comments composer.
   useEffect(() => {
-    if (!quoteSeed) return;
-    const frame = requestAnimationFrame(() => {
-      commentsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [quoteSeed]);
-
-  useEffect(() => {
-    if (!editing && !arranging && !pickingFav && expanded == null) return;
+    if (!editing && !arranging && expanded == null) return;
     return pushBackHandler(() => {
-      if (pickingFav) return (setPickingFav(null), true);
       if (expanded != null) return (setExpanded(null), true);
       if (arranging) return (setArranging(false), true);
       if (editing) return (setEditing(false), true);
       return false;
     });
-  }, [editing, arranging, pickingFav, expanded]);
+  }, [editing, arranging, expanded]);
 
   if (state === "loading") return <ProfileSkeleton />;
   if (state === "error") return <ProfileError onRetry={reload} onBack={goBack} />;
@@ -238,7 +206,6 @@ export function ProfileView({
     return (
       <ProfileSettings
         summary={summary}
-        badges={badges}
         onClose={() => setEditing(false)}
         onSaved={patchSummary}
         onArrange={() => {
@@ -249,7 +216,6 @@ export function ProfileView({
     );
   }
 
-  const c = resolveCustomization(summary);
   const layout = sanitizeLayout(summary.cardLayout);
   const hiddenSet = new Set(layout.hidden ?? []);
   const applyLayout = (order: CardKey[], hidden: string[]) => {
@@ -257,82 +223,14 @@ export function ProfileView({
     patchSummary({ ...summary, cardLayout: next });
     void socialPatch("/social/me/profile", { cardLayout: next }).catch(() => {});
   };
-  // Quoting a rating closes the ratings view, hands the rating to the comments composer and takes
-  // the viewer there, so the next thing they type replies to that review.
-  const commentOnRating = (rating: PublicRating) => {
-    if (!canCommentOnRating(layout)) return;
-    setShowRatings(false);
-    setQuoteSeed((prev) => ({
-      quote: ratingQuoteFrom(rating, handle),
-      nonce: (prev?.nonce ?? 0) + 1,
-    }));
-  };
   const cardNodes: Partial<Record<CardKey, ReactNode>> = {
     about: (
       <AboutCard
         description={summary.description}
         isOwner={summary.isOwner}
-        userFont={c.font}
         onEdit={() => setEditing(true)}
-        hideTitle={c.hideCardTitles}
       />
     ),
-    ratings: (
-      <RatingsCard
-        ratings={summary.ratings}
-        isOwner={summary.isOwner}
-        onViewAll={() => setShowRatings(true)}
-        onImport={summary.isOwner ? () => setImportingRatings(true) : undefined}
-        onOpenMeta={onOpenMeta}
-      />
-    ),
-    canvas: c.hasCanvas ? (
-      <CanvasCard
-        html={c.html}
-        css={c.css}
-        height={c.height}
-        hiddenFromVisitors={c.hiddenFromVisitors}
-        hideTitle={c.hideCardTitles}
-      />
-    ) : undefined,
-    showcase: (
-      <Showcase
-        item={summary.showcase}
-        onOpen={onOpenMeta}
-        isOwner={summary.isOwner}
-        onCleared={patchSummary}
-      />
-    ),
-    favgames:
-      summary.isOwner || (summary.favorites?.game?.length ?? 0) > 0 ? (
-        <FavoritesCard
-          kind="game"
-          items={summary.favorites?.game ?? []}
-          isOwner={summary.isOwner}
-          hideTitle={c.hideCardTitles}
-          onManage={() => setPickingFav("game")}
-        />
-      ) : undefined,
-    favbooks:
-      summary.isOwner || (summary.favorites?.book?.length ?? 0) > 0 ? (
-        <FavoritesCard
-          kind="book"
-          items={summary.favorites?.book ?? []}
-          isOwner={summary.isOwner}
-          hideTitle={c.hideCardTitles}
-          onManage={() => setPickingFav("book")}
-        />
-      ) : undefined,
-    favmusic:
-      summary.isOwner || (summary.favorites?.music?.length ?? 0) > 0 ? (
-        <FavoritesCard
-          kind="music"
-          items={summary.favorites?.music ?? []}
-          isOwner={summary.isOwner}
-          hideTitle={c.hideCardTitles}
-          onManage={() => setPickingFav("music")}
-        />
-      ) : undefined,
     badges: <BadgesRow badges={badges} onViewAll={() => setExpanded("badges")} handle={handle} />,
     activity: (
       <RecentActivity
@@ -341,18 +239,6 @@ export function ProfileView({
         onViewAll={() => setExpanded("activity")}
         handle={handle}
         visibilityPrivate={!summary.isOwner && !summary.activityPublic}
-        onOpenRatings={() => setShowRatings(true)}
-      />
-    ),
-    comments: (
-      <CommentsSection
-        handle={handle}
-        isOwner={summary.isOwner}
-        signedIn={viewerSignedIn}
-        onOpenAuthor={onOpenProfile}
-        onOpenMeta={onOpenMeta}
-        seedQuote={quoteSeed}
-        ownerAvatar={summary.avatarUrl}
       />
     ),
   };
@@ -400,15 +286,12 @@ export function ProfileView({
       ref={scrollRef}
       data-harbor-no-context-menu
       className="h-full overflow-y-auto"
-      style={c.background ? { background: c.background } : undefined}
     >
       <ProfileHero
         p={heroSummary}
         avatar={heroAvatar}
         avatarFallback={heroAvatarFallback}
         badges={badges}
-        userFont={c.font}
-        hideBanner={c.hideTopBanner}
         onEdit={() => setEditing(true)}
         onPatch={patchSummary}
       />
@@ -416,20 +299,7 @@ export function ProfileView({
 
       <div className="mx-auto w-full max-w-6xl px-6 pb-16 lg:px-10">
         {locked ? (
-          <div className="space-y-6" ref={commentsRef}>
-            <ProfilePrivate alias={summary.alias} />
-            {PROFILE_UNSUPPORTED_PARTS && (
-              <CommentsSection
-                handle={handle}
-                isOwner={summary.isOwner}
-                signedIn={!!authKey}
-                onOpenAuthor={onOpenProfile}
-                onOpenMeta={onOpenMeta}
-                seedQuote={quoteSeed}
-                ownerAvatar={summary.avatarUrl}
-              />
-            )}
-          </div>
+          <ProfilePrivate alias={summary.alias} />
         ) : (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
             <div className="min-w-0 space-y-6">
@@ -437,7 +307,7 @@ export function ProfileView({
                 const isHidden = hiddenSet.has(k);
                 if (!isCardShown(layout, k, { arranging })) return null;
                 return (
-                  <div key={k} ref={k === "comments" ? commentsRef : undefined}>
+                  <div key={k}>
                     {arranging && summary.isOwner && (
                       <ProfileCardControls
                         cardKey={k}
@@ -464,11 +334,7 @@ export function ProfileView({
               {PROFILE_UNSUPPORTED_PARTS && (
                 <>
                   <ProfileAudioCard audioUrl={summary.audioUrl} />
-                  <MinecraftCard
-                    name={summary.minecraftName}
-                    background={summary.minecraftBg}
-                    hideTitle={c.hideCardTitles}
-                  />
+                  <MinecraftCard name={summary.minecraftName} background={summary.minecraftBg} />
                 </>
               )}
               <WatchNowCard watching={summary.watching} />
@@ -479,9 +345,6 @@ export function ProfileView({
                 total={summary.counts.friends}
                 visibilityPrivate={!summary.isOwner && !summary.friendsPublic}
               />
-              {PROFILE_UNSUPPORTED_PARTS && (
-                <GroupsPanel isOwner={summary.isOwner} handle={handle} />
-              )}
             </aside>
           </div>
         )}
@@ -492,37 +355,6 @@ export function ProfileView({
             activity={activity}
             onOpenMeta={onOpenMeta}
             onClose={() => setExpanded(null)}
-          />
-        )}
-        {pickingFav && (
-          <FavoritesPicker
-            kind={pickingFav}
-            initial={{
-              game: summary.favorites?.game ?? [],
-              book: summary.favorites?.book ?? [],
-              music: summary.favorites?.music ?? [],
-            }}
-            onClose={() => setPickingFav(null)}
-            onSaved={patchSummary}
-          />
-        )}
-        {showRatings && (
-          <UserRatings
-            handle={handle}
-            alias={summary.alias}
-            isOwner={summary.isOwner}
-            onOpenMeta={onOpenMeta}
-            onClose={() => setShowRatings(false)}
-            onComment={viewerSignedIn ? commentOnRating : undefined}
-            commentDisabled={!canCommentOnRating(layout)}
-          />
-        )}
-        {importingRatings && (
-          <ImportModal
-            onClose={() => {
-              setImportingRatings(false);
-              reload();
-            }}
           />
         )}
       </div>

@@ -9,7 +9,7 @@ import { checkForUpdate } from "@/lib/updater/use-update";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
-import { HARBOR_BUGS_BASE } from "@/lib/config/endpoints";
+import { ISSUES_URL } from "@/lib/updater/release-links";
 import { reloadAppWindow } from "@/lib/app-reload";
 
 type Item =
@@ -89,7 +89,7 @@ export function HybridMenuBar() {
       label: t("Help"),
       items: [
         { kind: "action", label: t("Check for Updates"), onClick: () => void checkForUpdate(true) },
-        { kind: "action", label: t("Report a Bug"), onClick: () => openUrl(HARBOR_BUGS_BASE) },
+        { kind: "action", label: t("Report a Bug"), onClick: () => openUrl(ISSUES_URL) },
         { kind: "sep" },
         { kind: "label", label: `Harbor ${APP_VERSION}` },
       ],

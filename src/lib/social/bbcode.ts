@@ -204,11 +204,6 @@ const MEDIA_KIND: Record<string, string> = {
   manga: "Manga",
 };
 
-export function mediaTag(id: string, kind: string, title: string, poster?: string): string {
-  const clean = (s: string) => s.replace(/[|[\]]/g, "").trim();
-  return `[media]${clean(id)}|${clean(kind)}|${clean(title).slice(0, 120)}|${clean(poster ?? "")}[/media]`;
-}
-
 function mediaHtml(raw: string): string | null {
   const [id, kind, title, poster] = raw.split("|").map((s) => s.trim());
   if (!id || !title) return null;

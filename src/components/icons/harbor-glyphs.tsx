@@ -44,7 +44,3 @@ export function SkipBackIcon({ size = 18, className, style }: GlyphProps) {
 export function SaveIcon({ size = 18, className, style }: GlyphProps) {
   return <UiIcon name="save-banner" className={className} style={sized(size, style)} />;
 }
-
-export function ShowcaseIcon({ size = 18, className, style }: GlyphProps) {
-  return <UiIcon name="showcase" className={className} style={sized(size, style)} />;
-}

@@ -1,22 +1,7 @@
 import type { FeaturedList } from "@/lib/social/featured-lists";
-import type { RatingsSummary } from "@/lib/ratings/types";
-import type { FavoriteMedia } from "@/lib/providers/favorites-types";
 import type { PresenceStatus } from "@/lib/social/presence";
 
 export type BadgeTier = "bronze" | "silver" | "gold" | "prismatic";
-
-export type ShowcaseItem = {
-  kind: "favorite" | "top-genre" | "pinned" | "theme";
-  title: string;
-  posterUrl?: string;
-  caption?: string;
-  metaId?: string;
-  themeId?: string;
-  swatch?: string[];
-  downloads?: number;
-  ratingAvg?: number;
-  ratingCount?: number;
-};
 
 export type ProfileCounts = {
   watched: number;
@@ -65,16 +50,9 @@ export type ProfileSummary = {
   watching?: ProfileWatching;
   memberSince: string;
   counts: ProfileCounts;
-  showcase?: ShowcaseItem;
-  ratings?: RatingsSummary;
   cardLayout?: { order?: string[]; hidden?: string[] };
   statLayout?: { hidden?: string[] };
   featuredLists?: FeaturedList[];
-  favorites?: {
-    game?: FavoriteMedia[];
-    book?: FavoriteMedia[];
-    music?: FavoriteMedia[];
-  };
   audioUrl?: string;
   minecraftName?: string;
   minecraftBg?: string;
@@ -88,16 +66,6 @@ export type ProfileSummary = {
   friendsPublic?: boolean;
   friendsVisibility?: FriendsVisibility;
   private?: boolean;
-  customEnabled?: boolean;
-  profileFont?: string;
-  profileFavicon?: string;
-  pageBgColor?: string;
-  pageBgImage?: string;
-  customHtml?: string;
-  customCss?: string;
-  canvasHeight?: number;
-  hideTopBanner?: boolean;
-  hideCardTitles?: boolean;
 };
 
 export type Friend = {
@@ -134,27 +102,6 @@ export type ActivityItem = {
   metaId?: string;
 };
 
-export type Comment = {
-  id: string;
-  parentId?: string;
-  authorHandle: string;
-  authorAlias: string;
-  authorVerified?: boolean;
-  authorAvatarUrl?: string;
-  body: string;
-  at: string;
-  likeCount?: number;
-  liked?: boolean;
-  flagged?: boolean;
-  edited?: boolean;
-};
-
-export type CommentPage = {
-  total?: number;
-  comments: Comment[];
-  nextCursor?: string;
-};
-
 export type ProfileSettingsInput = {
   alias: string;
   audioUrl: string;
@@ -168,19 +115,6 @@ export type ProfileSettingsInput = {
   shareActivity: boolean;
   friendsVisibility: FriendsVisibility;
   private: boolean;
-};
-
-export type CustomizationInput = {
-  profileFont: string;
-  profileFavicon: string;
-  pageBgColor: string;
-  pageBgImage: string;
-  customHtml: string;
-  customCss: string;
-  canvasHeight: number;
-  customEnabled: boolean;
-  hideTopBanner: boolean;
-  hideCardTitles: boolean;
 };
 
 export type LoadState = "loading" | "ready" | "error" | "empty";

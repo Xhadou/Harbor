@@ -3,11 +3,17 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { Poster } from "@/components/poster";
-import { ratingPosterSrc } from "@/lib/ratings/poster";
+import { tmdbImdbCached } from "@/lib/providers/tmdb/tmdb-imdb-resolve";
 
 const PANEL_WIDTH = 360;
 const PANEL_MAX_HEIGHT = 420;
 const GAP = 10;
+const IMDB_IN_KEY = /(tt\d{7,})/;
+
+function graphPosterSrc(id: string): string | undefined {
+  const imdb = IMDB_IN_KEY.exec(id) ?? IMDB_IN_KEY.exec(id ? (tmdbImdbCached(id) ?? "") : "");
+  return imdb ? `https://images.metahub.space/poster/medium/${imdb[1]}/img` : undefined;
+}
 
 export function GraphPanel({
   title,
@@ -120,7 +126,7 @@ export function GraphPanelRow({
       )}
       <span className="w-[34px] shrink-0 overflow-hidden rounded-[5px] ring-1 ring-edge-soft">
         <Poster
-          src={ratingPosterSrc(posterId ?? "")}
+          src={graphPosterSrc(posterId ?? "")}
           seed={posterId || name}
           ratio="portrait"
           lazy

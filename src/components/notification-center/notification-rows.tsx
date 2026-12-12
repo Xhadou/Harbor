@@ -4,11 +4,9 @@ import {
   Award,
   Check,
   Layers,
-  LifeBuoy,
   MessageSquare,
   Star,
   UserPlus,
-  Users,
   X,
 } from "lucide-react";
 import { CoverImg } from "@/components/cover-img";
@@ -43,9 +41,7 @@ function iconFor(kind: string) {
   if (kind === "stars") return Star;
   if (kind === "mention") return AtSign;
   if (kind === "friend-request") return UserPlus;
-  if (kind === "group-added" || kind === "group-post") return Users;
   if (kind === "badge-received") return Award;
-  if (kind === "diagnostics-request") return LifeBuoy;
   if (kind === "collection-share") return Layers;
   return MessageSquare;
 }
@@ -73,13 +69,9 @@ function badgeName(notif: CenterNotif): string {
 
 const TITLE_BY_KIND: Record<string, string> = {
   "friend-request": "Friend request",
-  comment: "New comment",
-  "group-added": "Group invite",
-  "group-post": "New group post",
   mention: "You were mentioned",
   downloads: "Downloads milestone",
   stars: "Ratings milestone",
-  "diagnostics-request": "Diagnostics requested",
   "collection-share": "A friend sent you a collection",
   system: "Message from Harbor",
 };
@@ -108,8 +100,6 @@ function detailAction(
 ): DetailAction | null {
   if (notif.kind === "badge-received" && ownHandle)
     return { label: t("View badges"), run: () => onOpenProfile(ownHandle) };
-  if (notif.kind === "comment" && notif.source === "social" && ownHandle)
-    return { label: t("View profile"), run: () => onOpenProfile(ownHandle) };
   if (notif.kind === "friend-request") return { label: t("Review request"), run: onBack };
   return null;
 }

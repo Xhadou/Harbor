@@ -7165,37 +7165,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["actual behavior", "what went wrong", "actual result", "instead"],
   },
   {
-    label: "Attachments",
-    section: "bug",
-    anchorTitle: "Attachments",
-    keywords: [
-      "attach screenshot",
-      "screen recording",
-      "upload clip",
-      "drag and drop files",
-      "evidence",
-      "mp4 gif",
-    ],
-  },
-  {
-    label: "Player log",
-    section: "bug",
-    anchorTitle: "Player log",
-    keywords: ["mpv log", "player log export", "playback log", "stream misbehaves"],
-  },
-  {
-    label: "Export player log",
-    section: "bug",
-    anchorTitle: "Player log",
-    keywords: [
-      "export log",
-      "save log to downloads",
-      "harbor-mpv-log",
-      "diagnostics file",
-      "attach log",
-    ],
-  },
-  {
     label: "Contact & credit",
     section: "bug",
     anchorTitle: "Contact & credit",
