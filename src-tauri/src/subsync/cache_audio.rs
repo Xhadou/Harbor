@@ -129,8 +129,6 @@ pub async fn subsync_prepare_cache_audio(
     ])
     .arg(&output_path);
     cmd.kill_on_drop(true);
-    #[cfg(windows)]
-    cmd.creation_flags(0x0800_0000 | 0x0000_4000);
 
     let output = match super::analysis_control::run(
         session_id.as_deref(),
@@ -194,8 +192,6 @@ async fn cached_subtitles(
     ])
     .arg(path)
     .kill_on_drop(true);
-    #[cfg(windows)]
-    cmd.creation_flags(0x0800_0000);
     let output = cmd
         .output()
         .await
@@ -256,8 +252,6 @@ async fn packet_timeline(path: &str) -> Result<PacketTimeline, String> {
         "json",
     ]);
     cmd.arg("-i").arg(path).kill_on_drop(true);
-    #[cfg(windows)]
-    cmd.creation_flags(0x0800_0000);
     let output = cmd
         .output()
         .await

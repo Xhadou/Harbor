@@ -6,16 +6,10 @@ use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 use tauri::{Emitter, State};
-#[cfg(windows)]
-#[allow(unused_imports)]
-use tokio::io::AsyncReadExt;
 use tokio::io::AsyncWriteExt;
 use tokio::process::{Child, Command};
 use tokio::sync::{mpsc, oneshot, Mutex, Notify, OnceCell};
 use uuid::Uuid;
-
-#[cfg(windows)]
-const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 const BUCKET_SECONDS: f64 = 2.0;
 const THUMB_WIDTH: u32 = 240;
@@ -198,29 +192,7 @@ impl ThumbsState {
 
 pub(crate) fn locate_mpv() -> Option<PathBuf> {
     let mut candidates: Vec<String> = Vec::new();
-    if cfg!(windows) {
-        if let Ok(exe) = std::env::current_exe() {
-            if let Some(dir) = exe.parent() {
-                candidates.push(dir.join("mpv.exe").to_string_lossy().into_owned());
-                candidates.push(
-                    dir.join("mpv-x86_64-pc-windows-msvc.exe")
-                        .to_string_lossy()
-                        .into_owned(),
-                );
-                for up in ["..", "..\\..", "..\\..\\.."] {
-                    candidates.push(
-                        dir.join(format!("{up}\\binaries\\mpv-x86_64-pc-windows-msvc.exe"))
-                            .to_string_lossy()
-                            .into_owned(),
-                    );
-                }
-            }
-        }
-        candidates.push(r"src-tauri\binaries\mpv-x86_64-pc-windows-msvc.exe".into());
-        candidates.push(r"binaries\mpv-x86_64-pc-windows-msvc.exe".into());
-        candidates.push("mpv.exe".into());
-        candidates.push("mpv".into());
-    } else if cfg!(target_os = "macos") {
+    if cfg!(target_os = "macos") {
         if let Ok(exe) = std::env::current_exe() {
             if let Some(dir) = exe.parent() {
                 // The bundle keeps mpv in Contents/Helpers: from Contents/MacOS macOS took
@@ -243,11 +215,6 @@ pub(crate) fn locate_mpv() -> Option<PathBuf> {
         let p = PathBuf::from(&c);
         let mut cmd = std::process::Command::new(&p);
         cmd.arg("--version");
-        #[cfg(windows)]
-        {
-            use std::os::windows::process::CommandExt;
-            cmd.creation_flags(CREATE_NO_WINDOW);
-        }
         if let Ok(out) = cmd.output() {
             if out.status.success() {
                 return Some(p);
@@ -258,14 +225,10 @@ pub(crate) fn locate_mpv() -> Option<PathBuf> {
 }
 
 fn shadow_pipe(session: &str) -> String {
-    if cfg!(windows) {
-        format!("\\\\.\\pipe\\harbor-thumbs-{}", session)
-    } else {
-        std::env::temp_dir()
-            .join(format!("harbor-thumbs-{}.sock", session))
-            .to_string_lossy()
-            .into_owned()
-    }
+    std::env::temp_dir()
+        .join(format!("harbor-thumbs-{}.sock", session))
+        .to_string_lossy()
+        .into_owned()
 }
 
 fn cache_dir(session: &str) -> PathBuf {
@@ -1037,13 +1000,8 @@ async fn spawn_shadow(
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
-    #[cfg(windows)]
-    {
-        cmd.creation_flags(CREATE_NO_WINDOW);
-    }
     crate::proc_guard::configure_command(&mut cmd);
     let mut child = cmd.spawn().map_err(|e| format!("spawn shadow: {}", e))?;
-    crate::proc_guard::adopt(&child);
 
     tokio::time::sleep(Duration::from_millis(400)).await;
     if let Some(status) = child
@@ -1100,76 +1058,6 @@ fn handle_line(line: &str, pending: &Pending, seek_notify: &Arc<Notify>) {
     });
 }
 
-#[cfg(windows)]
-fn spawn_ipc(
-    pipe: String,
-    mut writer_rx: mpsc::Receiver<Value>,
-    pending: Pending,
-    seek_notify: Arc<Notify>,
-) {
-    use tokio::net::windows::named_pipe::ClientOptions;
-    tokio::spawn(async move {
-        let mut client = None;
-        for _ in 0..40 {
-            match ClientOptions::new().open(&pipe) {
-                Ok(c) => {
-                    client = Some(c);
-                    break;
-                }
-                Err(_) => tokio::time::sleep(Duration::from_millis(100)).await,
-            }
-        }
-        let client = match client {
-            Some(c) => c,
-            None => return,
-        };
-        let (mut reader, mut writer) = tokio::io::split(client);
-
-        let read_pending = pending.clone();
-        let read_notify = seek_notify.clone();
-        tokio::spawn(async move {
-            let mut buf = vec![0u8; 8192];
-            let mut acc = String::new();
-            loop {
-                let n = match tokio::time::timeout(
-                    Duration::from_millis(50),
-                    AsyncReadExt::read(&mut reader, &mut buf),
-                )
-                .await
-                {
-                    Ok(Ok(0)) => break,
-                    Ok(Ok(n)) => n,
-                    Ok(Err(_)) => break,
-                    Err(_) => 0,
-                };
-                if n == 0 {
-                    tokio::time::sleep(Duration::from_millis(20)).await;
-                    continue;
-                }
-                acc.push_str(&String::from_utf8_lossy(&buf[..n]));
-                while let Some(idx) = acc.find('\n') {
-                    let line = acc[..idx].trim().to_string();
-                    acc = acc[idx + 1..].to_string();
-                    if line.is_empty() {
-                        continue;
-                    }
-                    handle_line(&line, &read_pending, &read_notify);
-                }
-            }
-        });
-
-        while let Some(msg) = writer_rx.recv().await {
-            let mut s = msg.to_string();
-            s.push('\n');
-            if writer.write_all(s.as_bytes()).await.is_err() {
-                break;
-            }
-            let _ = writer.flush().await;
-        }
-    });
-}
-
-#[cfg(not(windows))]
 fn spawn_ipc(
     pipe: String,
     mut writer_rx: mpsc::Receiver<Value>,

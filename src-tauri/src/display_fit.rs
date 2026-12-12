@@ -1,7 +1,6 @@
 use tauri::{LogicalSize, PhysicalPosition, WebviewWindow};
-#[cfg(not(windows))]
 use tauri::Manager;
-#[cfg(all(not(target_os = "macos"), not(windows)))]
+#[cfg(not(target_os = "macos"))]
 use tauri_plugin_window_state::AppHandleExt;
 
 const CONFIG_MIN_W: f64 = 960.0;
@@ -22,7 +21,7 @@ fn clamp_origin(current: f64, visible_start: f64, visible_len: f64, window_len: 
 /// after the maximize guard on Windows, during creation elsewhere) and only
 /// ever persists a state that differs from `WindowState::default()`, so when
 /// this returns true the restore already happened and fitting must not run.
-#[cfg(all(not(target_os = "macos"), not(windows)))]
+#[cfg(not(target_os = "macos"))]
 fn has_saved_window_state(app: &tauri::AppHandle) -> bool {
     let Ok(dir) = app.path().app_config_dir() else {
         return false;
@@ -76,37 +75,6 @@ fn macos_screen_insets(window: &WebviewWindow) -> Option<(f64, f64, f64, f64)> {
     }
 }
 
-#[cfg(target_os = "windows")]
-fn windows_work_area_insets(window: &WebviewWindow) -> (f64, f64, f64, f64) {
-    use windows::Win32::Graphics::Gdi::{
-        GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST,
-    };
-    let Ok(hwnd) = window.hwnd() else {
-        return (0.0, 0.0, 0.0, 0.0);
-    };
-    let scale = window.current_monitor().ok().flatten().map(|m| m.scale_factor()).unwrap_or(1.0);
-    if !(scale > 0.0) {
-        return (0.0, 0.0, 0.0, 0.0);
-    }
-    let monitor = unsafe { MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST) };
-    let mut mi = MONITORINFO {
-        cbSize: std::mem::size_of::<MONITORINFO>() as u32,
-        ..Default::default()
-    };
-    if !unsafe { GetMonitorInfoW(monitor, &mut mi) }.as_bool() {
-        return (0.0, 0.0, 0.0, 0.0);
-    }
-    // rcWork excludes the taskbar and other reserved screen areas; rcMonitor
-    // is the full rect. Both are physical pixels, so divide by scale to report
-    // logical insets like macos_screen_insets does.
-    (
-        ((mi.rcWork.top - mi.rcMonitor.top).max(0) as f64) / scale,
-        ((mi.rcMonitor.bottom - mi.rcWork.bottom).max(0) as f64) / scale,
-        ((mi.rcWork.left - mi.rcMonitor.left).max(0) as f64) / scale,
-        ((mi.rcMonitor.right - mi.rcWork.right).max(0) as f64) / scale,
-    )
-}
-
 fn logical_monitor(window: &WebviewWindow) -> Option<(f64, f64, PhysicalPosition<i32>, f64)> {
     let monitor = window.current_monitor().ok().flatten()?;
     let scale = monitor.scale_factor();
@@ -138,9 +106,7 @@ pub fn fit_to_monitor(window: &WebviewWindow) {
     #[cfg(target_os = "macos")]
     let (top_inset, bottom_inset, left_inset, right_inset) =
         macos_screen_insets(window).unwrap_or((0.0, 0.0, 0.0, 0.0));
-    #[cfg(target_os = "windows")]
-    let (top_inset, bottom_inset, left_inset, right_inset) = windows_work_area_insets(window);
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    #[cfg(not(target_os = "macos"))]
     let (top_inset, bottom_inset, left_inset, right_inset) = (0.0, 0.0, 0.0, 0.0);
 
     let vis_w = (mon_w - left_inset - right_inset).max(FLOOR_W);
@@ -218,7 +184,6 @@ pub fn fit_to_monitor(window: &WebviewWindow) {
     }
 }
 
-#[cfg(not(windows))]
 pub fn install(app: &tauri::AppHandle) {
     let Some(window) = app.get_webview_window("main") else {
         return;

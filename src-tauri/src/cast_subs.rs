@@ -229,10 +229,6 @@ async fn convert_to_srt(input: &Path, dir: &Path) -> Option<PathBuf> {
         .arg("-i")
         .arg(input)
         .arg(&out);
-    #[cfg(windows)]
-    {
-        cmd.creation_flags(0x0800_0000);
-    }
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
@@ -265,10 +261,6 @@ async fn extract_embedded(
         .arg("-c:s")
         .arg("srt")
         .arg(&out);
-    #[cfg(windows)]
-    {
-        cmd.creation_flags(0x0800_0000);
-    }
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
@@ -351,10 +343,6 @@ async fn shift_subtitle(input: &Path, seek_start: f64, dir: &Path) -> Option<Pat
         .arg("-c:s")
         .arg("srt")
         .arg(&out);
-    #[cfg(windows)]
-    {
-        cmd.creation_flags(0x0800_0000);
-    }
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());

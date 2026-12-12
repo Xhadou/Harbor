@@ -62,21 +62,10 @@ struct PlayerState {
 
 fn ipc_path(session: u64) -> String {
     let pid = std::process::id();
-    if cfg!(windows) {
-        format!(r"\\.\pipe\harbor-external-mpv-{pid}-{session}")
-    } else {
-        std::env::temp_dir()
-            .join(format!("harbor-external-mpv-{pid}-{session}.sock"))
-            .to_string_lossy()
-            .into_owned()
-    }
-}
-
-#[cfg(windows)]
-fn connect(path: &str) -> io::Result<(Box<dyn Read + Send>, Box<dyn Write + Send>)> {
-    let pipe = std::fs::OpenOptions::new().read(true).write(true).open(path)?;
-    let writer = pipe.try_clone()?;
-    Ok((Box::new(pipe), Box::new(writer)))
+    std::env::temp_dir()
+        .join(format!("harbor-external-mpv-{pid}-{session}.sock"))
+        .to_string_lossy()
+        .into_owned()
 }
 
 #[cfg(unix)]
@@ -118,55 +107,6 @@ fn session_pid(session: u64) -> Option<u32> {
     guard.as_ref().filter(|s| s.id == session).map(|s| s.child.id())
 }
 
-/// Brings the mpv window to the front, so the user doesn't have to Alt+Tab to it.
-/// Windows only allows this because Harbor is usually the active window right now.
-/// Returns false while the mpv window isn't open yet.
-#[cfg(windows)]
-fn bring_to_front(pid: u32) -> bool {
-    use windows::core::BOOL;
-    use windows::Win32::Foundation::{HWND, LPARAM};
-    use windows::Win32::UI::WindowsAndMessaging::{
-        EnumWindows, GetWindowThreadProcessId, IsIconic, IsWindowVisible, SetForegroundWindow,
-        SetWindowPos, ShowWindow, HWND_NOTOPMOST, HWND_TOPMOST, SWP_NOMOVE, SWP_NOSIZE,
-        SW_RESTORE,
-    };
-
-    struct Search {
-        pid: u32,
-        found: Option<isize>,
-    }
-    unsafe extern "system" fn enum_proc(hwnd: HWND, lparam: LPARAM) -> BOOL {
-        let search = &mut *(lparam.0 as *mut Search);
-        let mut pid = 0u32;
-        GetWindowThreadProcessId(hwnd, Some(&mut pid));
-        if pid == search.pid && IsWindowVisible(hwnd).as_bool() {
-            search.found = Some(hwnd.0 as isize);
-            return BOOL(0);
-        }
-        BOOL(1)
-    }
-
-    let mut search = Search { pid, found: None };
-    unsafe {
-        let _ = EnumWindows(Some(enum_proc), LPARAM(&mut search as *mut Search as isize));
-    }
-    let Some(raw) = search.found else { return false };
-    let hwnd = HWND(raw as *mut _);
-    unsafe {
-        if IsIconic(hwnd).as_bool() {
-            let _ = ShowWindow(hwnd, SW_RESTORE);
-        }
-        // Briefly pin it "always on top" and unpin it, so it lands above Harbor even if
-        // Windows refuses to switch the focus.
-        let flags = SWP_NOMOVE | SWP_NOSIZE;
-        let _ = SetWindowPos(hwnd, Some(HWND_TOPMOST), 0, 0, 0, 0, flags);
-        let _ = SetWindowPos(hwnd, Some(HWND_NOTOPMOST), 0, 0, 0, 0, flags);
-        let _ = SetForegroundWindow(hwnd);
-    }
-    true
-}
-
-#[cfg(not(windows))]
 fn bring_to_front(_pid: u32) -> bool {
     true
 }
@@ -358,12 +298,6 @@ pub async fn external_player_start(
     }
     cmd.arg("--").arg(&args.url);
     cmd.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        // Stops a black console window from flashing up when the path points at mpv.com.
-        cmd.creation_flags(0x0800_0000);
-    }
 
     let child = cmd
         .spawn()

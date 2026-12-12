@@ -8,28 +8,6 @@ pub const HDR_OVERLAY_LABEL: &str = "harbor-hdr-overlay";
 static HDR_OVERLAY_OPERATION: tokio::sync::Mutex<Option<String>> =
     tokio::sync::Mutex::const_new(None);
 
-#[cfg(windows)]
-fn set_no_activate(app: &AppHandle) {
-    use windows::Win32::Foundation::HWND;
-    use windows::Win32::UI::WindowsAndMessaging::{
-        GetWindowLongW, SetWindowLongW, GWL_EXSTYLE, WS_EX_NOACTIVATE,
-    };
-    let Some(window) = app.get_webview_window(HDR_OVERLAY_LABEL) else {
-        return;
-    };
-    let Ok(hwnd) = window.hwnd() else {
-        return;
-    };
-    let target = HWND(hwnd.0 as *mut _);
-    unsafe {
-        let cur = GetWindowLongW(target, GWL_EXSTYLE);
-        let want = cur | WS_EX_NOACTIVATE.0 as i32;
-        if cur != want {
-            SetWindowLongW(target, GWL_EXSTYLE, want);
-        }
-    }
-}
-
 fn main_rect(app: &AppHandle) -> Result<(PhysicalPosition<i32>, PhysicalSize<u32>), String> {
     let main = app
         .get_webview_window("main")
@@ -71,28 +49,12 @@ pub async fn hdr_overlay_open(app: AppHandle, stage_id: String) -> Result<(), St
             .shadow(false)
             .visible(false)
             .focused(false);
-        #[cfg(windows)]
-        let builder = {
-            let main = app_clone
-                .get_webview_window("main")
-                .ok_or_else(|| "main missing".to_string())?;
-            // An owned window stays above Harbor, not above unrelated applications.
-            builder
-                .transparent(true)
-                .parent(&main)
-                .map_err(|e| e.to_string())?
-        };
         let builder = crate::browser_args::match_main(&app_clone, builder);
         builder.build().map_err(|e| e.to_string())?;
         Ok(())
     })
     .await
     .map_err(|e| format!("overlay creation worker: {e}"))??;
-    #[cfg(windows)]
-    {
-        set_no_activate(&app);
-        crate::webview_helpers::apply_transparency(&app, HDR_OVERLAY_LABEL);
-    }
     Ok(())
 }
 
@@ -149,8 +111,6 @@ pub async fn hdr_overlay_sync(app: AppHandle) -> Result<(), String> {
     let (pos, size) = main_rect(&app)?;
     overlay.set_position(pos).map_err(|e| e.to_string())?;
     overlay.set_size(size).map_err(|e| e.to_string())?;
-    #[cfg(windows)]
-    crate::webview_helpers::apply_transparency(&app, HDR_OVERLAY_LABEL);
     Ok(())
 }
 
