@@ -27,6 +27,21 @@ export function movieDoneWith(
   return (state.flaggedWatched ?? 0) > 0 && ratio < CW_WATCHED_RATIO;
 }
 
+/**
+ * The flaggedWatched a Continue Watching card built from a locally saved entry carries. Past
+ * 90% a film is finished. A film the watched set holds (marked by hand, pulled from the Stremio
+ * library or synced from another device) is flagged too, so movieDoneWith drops its card while
+ * its saved progress is under 70%. Playing a watched film for a while clears the mark, so a mark
+ * beside low progress is never a rewatch.
+ */
+export function localCwFlaggedWatched(
+  entry: { type: string; positionMs: number; durationMs: number },
+  markedWatched: boolean,
+): 0 | 1 {
+  if (entry.durationMs > 0 && entry.positionMs / entry.durationMs >= CW_FINISHED_RATIO) return 1;
+  return entry.type === "movie" && markedWatched ? 1 : 0;
+}
+
 export type User = {
   _id: string;
   email: string;
