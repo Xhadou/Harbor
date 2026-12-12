@@ -9,6 +9,8 @@ export interface Env {
   /** Lets the weekly refresh upload IMDb ratings; only the scheduled job knows it. */
   ADMIN_KEY: string;
   /** Optional: where bug reports are also posted as GitHub issues is left to the owner. */
+  /** Local tests only (`--var COUNT_QUERIES:1`): answers carry how many D1 queries they cost. */
+  COUNT_QUERIES?: string;
 }
 
 export const CORS = {
@@ -17,6 +19,22 @@ export const CORS = {
   "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
   "Access-Control-Max-Age": "86400",
 };
+
+/** The same Env whose database counts the statements prepared through it, for the tests' query budget. */
+export function countQueries(env: Env): { env: Env; count: () => number } {
+  let n = 0;
+  const db = new Proxy(env.DB, {
+    get(target, key) {
+      const value = Reflect.get(target, key, target);
+      if (key !== "prepare" && key !== "exec") return typeof value === "function" ? value.bind(target) : value;
+      return (...args: unknown[]) => {
+        n += 1;
+        return (value as (...a: unknown[]) => unknown).apply(target, args);
+      };
+    },
+  });
+  return { env: { ...env, DB: db }, count: () => n };
+}
 
 export function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -31,12 +49,21 @@ export class HttpError extends Error {
     readonly status: number,
     readonly code: string,
     readonly detail?: string,
+    /** Seconds until a limited request may be tried again; sent as `Retry-After` on a 429. */
+    readonly retryAfter?: number,
   ) {
     super(code);
   }
   toResponse(): Response {
-    return json(this.detail ? { error: this.code, message: this.detail } : { error: this.code }, this.status);
+    const headers: Record<string, string> = {};
+    if (this.status === 429) headers["Retry-After"] = String(Math.max(1, Math.ceil(this.retryAfter ?? 60)));
+    return json(this.detail ? { error: this.code, message: this.detail } : { error: this.code }, this.status, headers);
   }
+}
+
+/** A 429 that says how long until `until` (ms since the epoch). */
+export function rateLimited(until: number): HttpError {
+  return new HttpError(429, "rate_limited", undefined, (until - Date.now()) / 1000);
 }
 
 const enc = new TextEncoder();
