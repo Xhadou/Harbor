@@ -129,9 +129,9 @@ function macEditionDiet(): Plugin {
 export default defineConfig(({ mode }) => {
   const android = mode === "android" || process.env.HARBOR_TARGET === "android";
   const devHost = process.env.TAURI_DEV_HOST;
-  // The Mac edition ships without the seasonal pages
-  // (src/lib/features/edition.ts). A build made on a Mac is that edition unless
-  // HARBOR_EDITION says otherwise; the native side follows in scripts/tauri.mjs.
+  // The Mac edition leaves the seasonal pages' files out of the build output. A build made
+  // on a Mac is that edition unless HARBOR_EDITION says otherwise; the native side follows
+  // in scripts/tauri.mjs. What the code itself carries is fixed in src/lib/features/edition.ts.
   const edition = process.env.HARBOR_EDITION ?? (process.platform === "darwin" ? "mac" : "full");
   const lean = !android && edition === "mac";
   return {
@@ -146,7 +146,6 @@ export default defineConfig(({ mode }) => {
     clearScreen: false,
     define: {
       __APP_VERSION__: JSON.stringify(pkg.version),
-      __HARBOR_LEAN_EDITION__: JSON.stringify(lean),
       __IS_BETA_BUILD__: JSON.stringify(process.env.HARBOR_CHANNEL !== "stable"),
       __BUILD_ID__: JSON.stringify(
         process.env.HARBOR_BUILD_ID ||

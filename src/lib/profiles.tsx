@@ -111,6 +111,11 @@ const PROFILE_KEY_PREFIXES = [
   "harbor.cw.dismissed.private.v1.",
   "harbor.favorites.v1.",
   "harbor.charfavorites.v1.",
+  // Manga is gone, but a profile made on an older build still owns these.
+  "harbor.mangafav.v1.",
+  "harbor.mangaread.v1.",
+  "harbor.manga.match.mal.v1.",
+  "harbor.manga.match.anilist.v1.",
   "harbor.localwatchlist.v1.",
   "harbor.settings.",
   "harbor.nuvio.profile-map.",

@@ -44,14 +44,3 @@ export function withCastSession<T>(lease: CastLease, work: () => Promise<T>): Pr
   commands = result.catch(() => {});
   return result;
 }
-
-/** Used when local playback replaces another surface's remote session. */
-export function stopCastOwner(owner: CastLease["owner"]): Promise<void> {
-  return transition(async () => {
-    const previous = current;
-    if (previous?.lease.owner !== owner) return;
-    await previous.stop();
-    await commands;
-    if (current === previous) current = null;
-  });
-}

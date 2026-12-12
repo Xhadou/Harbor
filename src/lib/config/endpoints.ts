@@ -19,11 +19,6 @@ export const HARBOR_VAULT_SYNC_BASE = resolveBase(
   HARBOR_API_BASE,
 );
 
-export const HARBOR_RELAY_BASE = resolveBase(
-  import.meta.env.VITE_HARBOR_RELAY_BASE,
-  HARBOR_API_BASE,
-);
-
 export const HARBOR_DISCORD_INVITE = resolveBase(
   import.meta.env.VITE_HARBOR_DISCORD_INVITE,
   "https://discord.gg/harbor",

@@ -57,7 +57,6 @@ type Stats = {
   moviesWatched?: number;
   episodesWatched?: number;
   minutesWatched?: number;
-  mangaRead?: number;
 };
 
 const CONTROL = new RegExp("[\\u0000-\\u001f\\u007f\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]", "g");
@@ -230,7 +229,6 @@ async function summary(request: Request, env: Env, user: UserRow, viewer: string
       badges: 0,
       hoursWatched: Math.floor(minutes / 60),
       minutesWatched: minutes,
-      mangaRead: stats.mangaRead,
     },
     statLayout: prefs.statLayout,
     cardLayout: prefs.cardLayout,
@@ -334,7 +332,7 @@ async function postStats(request: Request, env: Env, account: string): Promise<R
   await allow(env, `stats:${account}`, 200, 24 * 3600 * 1000);
   const current = await profileOf(env, account);
   const stats = parse<Stats>(current.stats);
-  for (const key of ["watched", "moviesWatched", "episodesWatched", "minutesWatched", "mangaRead"] as const) {
+  for (const key of ["watched", "moviesWatched", "episodesWatched", "minutesWatched"] as const) {
     const n = count(body[key]);
     if (n !== undefined) stats[key] = n;
   }
