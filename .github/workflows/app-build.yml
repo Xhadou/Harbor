@@ -35,29 +35,10 @@ jobs:
           - name: macOS
             runner: macos-15
             target: aarch64-apple-darwin
-          - name: Linux
-            runner: ubuntu-22.04
 
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-
-      - name: Install Linux build dependencies
-        if: matrix.platform.name == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libasound2-dev \
-            libayatana-appindicator3-dev \
-            libgtk-3-dev \
-            libmpv-dev \
-            libpulse-dev \
-            librsvg2-dev \
-            libssl-dev \
-            libudev-dev \
-            libwebkit2gtk-4.1-dev \
-            pkg-config \
-            xz-utils
 
       - name: Install macOS build dependencies
         if: matrix.platform.name == 'macOS'
@@ -116,7 +97,3 @@ jobs:
       - name: Build app without installers (macOS)
         if: matrix.platform.name == 'macOS'
         run: pnpm tauri build --no-bundle --target ${{ matrix.platform.target }} ${{ steps.macos-libraries.outputs.config }}
-
-      - name: Build app without installers
-        if: matrix.platform.name != 'macOS'
-        run: pnpm tauri build --no-bundle
