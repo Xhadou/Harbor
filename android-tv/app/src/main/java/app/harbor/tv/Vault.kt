@@ -198,18 +198,14 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
             val payload = if (sealed == null) JsonObject(emptyMap()) else openSealed(raw, context, sealed) as? JsonObject ?: return false
             val next = payload.toMutableMap()
             if (!change(next)) return true
-            // Removal records older than 90 days, or beyond the newest 5000, go on every write (keyed-merge.ts).
-            val edited = pruneRemovals(JsonObject(next), System.currentTimeMillis())
             val budget = SyncLimits.budget(key)
-            var doc = seal(edited)
-            if (bytes(doc) > budget) {
-                // The oldest history goes first; what is refused outright is not sent in vain.
-                // As on the Mac, what is left out here is only left out of the cloud copy: no removal
-                // record is written for it, which would delete the entry on every other device.
-                val fit = trimToBudget(edited, budget) { bytes(seal(it)) } ?: throw tooLarge()
-                android.util.Log.w("HarborTV", "$key over its size limit: ${fit.dropped} oldest entries left out")
-                doc = seal(fit.payload)
-            }
+            // Removal records older than 90 days, or beyond the newest 5000, go on every write (keyed-merge.ts).
+            // The oldest history goes next if it still does not fit; what is refused outright is not sent in vain.
+            // As on the Mac, what is left out here is only left out of the cloud copy: no removal
+            // record is written for it, which would delete the entry on every other device.
+            val fit = fitForSend(JsonObject(next), System.currentTimeMillis(), budget) { bytes(seal(it)) } ?: throw tooLarge()
+            if (fit.dropped > 0) android.util.Log.w("HarborTV", "$key over its size limit: ${fit.dropped} oldest entries left out")
+            val doc = seal(fit.payload)
             current = harbor.push(key, rev, doc) ?: run {
                 docs = docs + (key to doc)
                 prefs.edit().putString(DOCS, JsonObject(docs).toString()).apply()

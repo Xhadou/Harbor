@@ -92,10 +92,17 @@ internal fun tooLarge() = HarborException(413, "too_large", TOO_LARGE)
  * A renewal the server refused for good is remembered for [REMEMBER_FAILURE_MS], so a run of
  * saves against a dead session does not ask again each time; a signing in forgets it. A renewal
  * that could not reach the server throws instead and is not remembered: the session is still good.
+ *
+ * A [reset] (signing in or out) ends the session a renewal was started for: that renewal's
+ * result, whichever way it went, is discarded. `renew` is given the epoch it runs in and stores
+ * what it got through [commitIf], which refuses once the epoch has passed.
  */
-internal class Renewals(private val now: () -> Long = System::currentTimeMillis, private val renew: suspend () -> Boolean) {
+internal class Renewals(private val now: () -> Long = System::currentTimeMillis, private val renew: suspend (epoch: Long) -> Boolean) {
     private val lock = Mutex()
+    private val gate = Any()
     @Volatile var generation = 0L
+        private set
+    @Volatile var epoch = 0L
         private set
     @Volatile private var failedAt = NEVER
 
@@ -104,13 +111,27 @@ internal class Renewals(private val now: () -> Long = System::currentTimeMillis,
         when {
             generation != began -> true
             failedAt != NEVER && now() - failedAt < REMEMBER_FAILURE_MS -> false
-            renew() -> { failedAt = NEVER; generation++; true }
-            else -> { failedAt = now(); false }
+            else -> {
+                val started = epoch
+                val renewed = renew(started)
+                synchronized(gate) {
+                    when {
+                        epoch != started -> false
+                        renewed -> { failedAt = NEVER; generation++; true }
+                        else -> { failedAt = now(); false }
+                    }
+                }
+            }
         }
     }
 
-    /** A new sign-in: the session behind an earlier failure is gone. */
-    fun reset() { failedAt = NEVER }
+    /** Runs `store` unless a [reset] has come since `started`; false when it was refused. */
+    fun commitIf(started: Long, store: () -> Unit): Boolean = synchronized(gate) {
+        if (epoch != started) false else { store(); true }
+    }
+
+    /** A sign-in or sign-out: the session behind an earlier failure, or a renewal still on its way, is gone. */
+    fun reset() = synchronized(gate) { epoch++; failedAt = NEVER }
 
     companion object {
         const val REMEMBER_FAILURE_MS = 30_000L

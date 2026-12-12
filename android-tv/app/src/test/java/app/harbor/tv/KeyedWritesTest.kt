@@ -170,6 +170,61 @@ class KeyedWritesTest {
         assertEquals(p, pruneRemovals(p, now))
     }
 
+    // ------------------------------------------------------------ what a sealed write sends
+
+    private fun entries(n: Int) = buildJsonObject { (0 until n).forEach { put("k$it", buildJsonObject { put("t", it.toLong() + 1); put("v", "x".repeat(50)) }) } }
+    private val size = { p: JsonObject -> p.toString().toByteArray().size }
+
+    @Test fun aWriteAgesRemovalRecordsBeforeTrimming() {
+        val now = 200 * day
+        val store = buildJsonObject {
+            put("items", entries(10))
+            put("gone", buildJsonObject {
+                put("stale", now - 91 * day)
+                put("fresh", now - day)
+            })
+        }
+        val p = buildJsonObject { put("cw", store) }
+        // Fits only once the stale record is gone: the entries must all survive that.
+        val budget = size(pruneRemovals(p, now))
+        val fit = fitForSend(p, now, budget, size)!!
+        assertEquals(0, fit.dropped)
+        assertEquals(setOf("fresh"), gone(fit.payload["cw"]).keys)
+        assertEquals(10, items(fit.payload["cw"]).size)
+    }
+
+    @Test fun aWriteKeepsOnlyTheNewestFiveThousandRemovalRecords() {
+        val now = 200 * day
+        val many = (0 until GONE_MAX + 20).associate { "k$it" to now - 1_000L - it }
+        val fit = fitForSend(buildJsonObject { put("cw", storeWithGone(many)) }, now, Int.MAX_VALUE, size)!!
+        val g = gone(fit.payload["cw"])
+        assertEquals(GONE_MAX, g.size)
+        assertTrue("k0" in g.keys)
+        assertFalse("k${GONE_MAX + 19}" in g.keys)
+    }
+
+    @Test fun aWriteStillTrimsTheOldestEntriesAfterAgeing() {
+        val now = 200 * day
+        val store = buildJsonObject {
+            put("items", entries(40))
+            put("gone", buildJsonObject { put("stale", now - 91 * day); put("fresh", now - day) })
+        }
+        val p = buildJsonObject { put("cw", store) }
+        val budget = size(pruneRemovals(p, now)) / 2
+        val fit = fitForSend(p, now, budget, size)!!
+        assertTrue(fit.dropped > 0)
+        assertTrue(size(fit.payload) <= budget)
+        val kept = items(fit.payload["cw"])
+        assertTrue("k39" in kept.keys)
+        assertFalse("k0" in kept.keys)
+        assertEquals(setOf("fresh"), gone(fit.payload["cw"]).keys)
+    }
+
+    @Test fun aWriteThatCannotFitIsRefused() {
+        val p = buildJsonObject { put("cw", storeWithGone(emptyMap())) }
+        assertNull(fitForSend(p, 200 * day, 1, size))
+    }
+
     // ------------------------------------------------------------ the 90 / 92 percent rules
 
     @Test fun anEpisodeStaysUntilNinetyTwoPercent() {
