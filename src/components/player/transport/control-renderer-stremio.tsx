@@ -39,8 +39,6 @@ import { Anime4kMenu } from "./anime4k-menu";
 import { ShaderMenu } from "./shader-menu";
 import { HdrToggleStremioBtn } from "./hdr-toggle-btn";
 import { QualityInfo } from "./quality-badge";
-import { RtxHdrToggleStremioBtn } from "./rtx-hdr-toggle-btn";
-import { RtxVsrToggleStremioBtn } from "./rtx-vsr-toggle-btn";
 import type { Anime4kChoice } from "@/views/player/hooks/use-anime4k";
 import { DrawToggle } from "./draw-toggle";
 import { CastButton } from "./cast-button";
@@ -445,12 +443,6 @@ export function RenderedStremioControl({
     case "hdr-toggle":
       if (ctx.engine === "html5") return null;
       return <HdrToggleStremioBtn />;
-    case "rtx-hdr-toggle":
-      if (ctx.engine === "html5") return null;
-      return <RtxHdrToggleStremioBtn meta={ctx.meta} />;
-    case "rtx-vsr-toggle":
-      if (ctx.engine === "html5") return null;
-      return <RtxVsrToggleStremioBtn meta={ctx.meta} />;
     case "cast":
       return <CastButton onClick={ctx.onCast} capabilities={ctx.capabilities} />;
     case "subtitle-menu":

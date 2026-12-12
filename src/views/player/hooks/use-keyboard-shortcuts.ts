@@ -3,8 +3,6 @@ import type { PlayerBridge, PlayerSnapshot } from "@/lib/player/bridge";
 import { writePlayerPrefs } from "@/lib/player-prefs";
 import { writePlayerVolume } from "@/lib/player-volume";
 import { createHotkeyMatcher, isPlayerHotkeyTarget, isTypingTarget } from "@/lib/hotkeys";
-import { isWindowsDesktop } from "@/lib/platform";
-import { isRtxHdrBlocked, isRtxVsrBlocked } from "@/lib/player/rtx-video-policy";
 import { mediaKeyGate } from "@/lib/media-session";
 import { useSettings } from "@/lib/settings";
 import { isAnyFullscreen, exitAnyFullscreen } from "@/lib/fullscreen-state";
@@ -38,7 +36,6 @@ export function useKeyboardShortcuts(params: {
   setShowShortcuts: (updater: (prev: boolean) => boolean) => void;
   canShowShortcuts?: () => boolean;
   metaId: string;
-  svpActive: boolean;
   onNextEp?: () => void;
   onPrevEp?: () => void;
   hasNextEp?: boolean;
@@ -83,7 +80,6 @@ export function useKeyboardShortcuts(params: {
     setShowShortcuts,
     canShowShortcuts,
     metaId,
-    svpActive,
     onNextEp,
     onPrevEp,
     hasNextEp,
@@ -367,22 +363,6 @@ export function useKeyboardShortcuts(params: {
         onAnime4kOff();
         return;
       }
-      if (match("playerRtxHdrToggle")) {
-        e.preventDefault();
-        if (e.repeat) return;
-        if (!isWindowsDesktop() || isRtxHdrBlocked(settings.playerHdrToSdr, svpActive)) return;
-        if (bridgeRef.current?.capabilities().engine !== "mpv") return;
-        update({ playerRtxHdr: !settings.playerRtxHdr });
-        return;
-      }
-      if (match("playerRtxVsrToggle")) {
-        e.preventDefault();
-        if (e.repeat) return;
-        if (!isWindowsDesktop() || isRtxVsrBlocked(svpActive)) return;
-        if (bridgeRef.current?.capabilities().engine !== "mpv") return;
-        update({ playerRtxVsr: !settings.playerRtxVsr });
-        return;
-      }
       if (match("playerPanscanUp") && onPanscanUp) {
         e.preventDefault();
         onPanscanUp();
@@ -634,10 +614,6 @@ export function useKeyboardShortcuts(params: {
     settings.playerEscExitsFullscreen,
     settings.playerConfirmLeave,
     settings.playerVolumeSfx,
-    settings.playerHdrToSdr,
-    settings.playerRtxHdr,
-    settings.playerRtxVsr,
-    svpActive,
     update,
   ]);
 

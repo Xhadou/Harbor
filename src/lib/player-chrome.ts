@@ -39,8 +39,6 @@ export type PlayerControlId =
   | "shader-menu"
   | "chapter-menu"
   | "hdr-toggle"
-  | "rtx-hdr-toggle"
-  | "rtx-vsr-toggle"
   | "draw-toggle"
   | "picture"
   | "screenshot"
@@ -201,8 +199,6 @@ export const DEFAULT_DEFAULT_CONFIG: PlayerChromeConfig = {
     { id: "aspect-menu", slot: "bottom-right", order: 25, hidden: true },
     { id: "anime4k-menu", slot: "bottom-right", order: 27 },
     { id: "hdr-toggle", slot: "bottom-right", order: 28, hidden: true },
-    { id: "rtx-hdr-toggle", slot: "bottom-right", order: 29, hidden: true },
-    { id: "rtx-vsr-toggle", slot: "bottom-right", order: 29, hidden: true },
     { id: "shader-menu", slot: "bottom-right", order: 30, hidden: true },
     { id: "speed-menu", slot: "bottom-right", order: 30 },
     { id: "draw-toggle", slot: "bottom-right", order: 40 },
@@ -297,8 +293,6 @@ export const DEFAULT_STREMIO_CONFIG: PlayerChromeConfig = {
     { id: "aspect-menu", slot: "bottom-right", order: 25, hidden: true },
     { id: "anime4k-menu", slot: "bottom-right", order: 27 },
     { id: "hdr-toggle", slot: "bottom-right", order: 28, hidden: true },
-    { id: "rtx-hdr-toggle", slot: "bottom-right", order: 29, hidden: true },
-    { id: "rtx-vsr-toggle", slot: "bottom-right", order: 29, hidden: true },
     { id: "shader-menu", slot: "bottom-right", order: 30, hidden: true },
     { id: "draw-toggle", slot: "bottom-right", order: 30 },
     { id: "screenshot", slot: "bottom-right", order: 35, hidden: true },
@@ -356,12 +350,6 @@ export const CONTROL_META: Record<
     defaultSlot: "bottom-right",
   },
   "hdr-toggle": { label: "HDR to SDR toggle", group: "menus", defaultSlot: "bottom-right" },
-  "rtx-hdr-toggle": { label: "RTX Video HDR toggle", group: "menus", defaultSlot: "bottom-right" },
-  "rtx-vsr-toggle": {
-    label: "RTX Super Resolution toggle",
-    group: "menus",
-    defaultSlot: "bottom-right",
-  },
   "draw-toggle": { label: "Draw on video", group: "actions", defaultSlot: "bottom-right" },
   picture: { label: "Picture adjustments", group: "actions", defaultSlot: "bottom-right" },
   screenshot: { label: "Screenshot", group: "actions", defaultSlot: "bottom-right" },

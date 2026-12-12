@@ -328,8 +328,6 @@ export type Settings = {
   /** Last explicit switch-on time; allows retrying a manually canceled episode. */
   autoPreDownloadNextEpisodeEnabledAt: number;
   playerHdrToSdr: boolean;
-  playerRtxHdr: boolean;
-  playerRtxVsr: boolean;
   playerMacEdr: boolean;
   playerDisplayPanel: "auto" | "oled" | "lcd";
   playerMotionInterp: boolean;

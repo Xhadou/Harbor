@@ -76,7 +76,7 @@ export function ShaderCard({ entry }: { entry: ShaderCatalogEntry }) {
   }, [installed]);
 
   const lockReason = entry.conflictsWith?.some((c) =>
-    c === "hdrToSdr" ? settings.playerHdrToSdr : c === "rtxHdr" ? settings.playerRtxHdr : false,
+    c === "hdrToSdr" ? settings.playerHdrToSdr : false,
   )
     ? t(
         "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.",

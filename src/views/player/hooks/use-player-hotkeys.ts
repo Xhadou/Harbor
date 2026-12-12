@@ -12,7 +12,6 @@ export function usePlayerHotkeys(params: {
   bridgeRef: RefObject<PlayerBridge | null>;
   snap: PlayerSnapshot;
   metaId: string;
-  svpActive: boolean;
   drawMode: boolean;
   setDrawMode: Dispatch<SetStateAction<boolean>>;
   closePlayer: () => Promise<void>;
@@ -52,7 +51,6 @@ export function usePlayerHotkeys(params: {
     bridgeRef,
     snap,
     metaId,
-    svpActive,
     drawMode,
     setDrawMode,
     closePlayer,
@@ -113,7 +111,6 @@ export function usePlayerHotkeys(params: {
     setShowShortcuts,
     canShowShortcuts,
     metaId,
-    svpActive,
     onNextEp: hasNextEpisode ? playNext : undefined,
     onPrevEp: hasPrevEpisode ? playPrev : undefined,
     hasNextEp: hasNextEpisode,

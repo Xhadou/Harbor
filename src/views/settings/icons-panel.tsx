@@ -57,8 +57,6 @@ const PLAYER_URL: Glob = {
   "/player-icons/play-pause--paused.svg": "/player-icons/play-pause--paused.svg",
   "/player-icons/play-pause--playing.svg": "/player-icons/play-pause--playing.svg",
   "/player-icons/prev-episode.svg": "/player-icons/prev-episode.svg",
-  "/player-icons/rtx-hdr.svg": "/player-icons/rtx-hdr.svg",
-  "/player-icons/rtx-vsr.svg": "/player-icons/rtx-vsr.svg",
   "/player-icons/screenshot.svg": "/player-icons/screenshot.svg",
   "/player-icons/seek-back.svg": "/player-icons/seek-back.svg",
   "/player-icons/seek-forward.svg": "/player-icons/seek-forward.svg",

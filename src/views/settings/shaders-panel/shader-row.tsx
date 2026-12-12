@@ -13,7 +13,7 @@ export function ShaderRow({ entry }: { entry: ShaderCatalogEntry }) {
   const enabled = !!state?.enabled;
 
   const conflicted = entry.conflictsWith?.some((c) =>
-    c === "hdrToSdr" ? settings.playerHdrToSdr : c === "rtxHdr" ? settings.playerRtxHdr : false,
+    c === "hdrToSdr" ? settings.playerHdrToSdr : false,
   );
   const lockReason = conflicted
     ? t(
