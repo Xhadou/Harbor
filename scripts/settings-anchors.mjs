@@ -18,6 +18,25 @@ const LEGACY = {
   letterboxd: "trackers",
 };
 
+// Maps each section id to the module of the page it renders: the shell draws
+// `{active === "id" && <Panel ... />}` and binds Panel either to a lazy
+// `import("./settings/...")` or to a static import.
+export function settingsPageModules(shell) {
+  const modules = {};
+  for (const m of shell.matchAll(/\{active === "(\w+)" &&\s*\(?\s*<(\w+)\b/g)) {
+    const comp = m[2];
+    const lazy = shell.match(
+      new RegExp("const " + comp + ' = lazy\\(\\(\\) =>\\s*import\\("([^"]+)"\\)'),
+    );
+    const direct = shell.match(
+      new RegExp("import \\{[^}]*\\b" + comp + '\\b[^}]*\\} from "([^"]+)"'),
+    );
+    const spec = (lazy ?? direct)?.[1];
+    if (spec) modules[m[1]] = spec;
+  }
+  return modules;
+}
+
 export function createSettingsAnchorAudit(ROOT) {
   const SRC = path.normalize(path.join(ROOT, "src"));
   const SETTINGS = path.join(SRC, "views", "settings");
@@ -287,10 +306,10 @@ export function createSettingsAnchorAudit(ROOT) {
   for (const m of registry.matchAll(/^  (\w+): \[([\s\S]*?)^  \],/gm))
     tabsOf[m[1]] = [...m[2].matchAll(/\{ id: "([\w-]+)"/g)].map((x) => x[1]);
 
-  const shell = read(path.join(SRC, "views", "settings.tsx"));
+  const shellFile = path.join(SRC, "views", "settings.tsx");
   const sections = {};
-  for (const m of shell.matchAll(/^\s*(\w+): \(\) => import\("\.\/settings\/([^"]+)"\)/gm)) {
-    const root = resolveSpec(path.join(SRC, "views", "settings.tsx"), "./settings/" + m[2]);
+  for (const [id, spec] of Object.entries(settingsPageModules(read(shellFile)))) {
+    const root = resolveSpec(shellFile, spec);
     if (!root) continue;
     const parents = reach(root);
     const list = [...parents.keys()].filter((f) => f.startsWith(SRC) && !PRIMITIVES.has(f));
@@ -307,7 +326,7 @@ export function createSettingsAnchorAudit(ROOT) {
         else for (const r of dynamicTitles(f, tok, list)) add(r, f, tok.idx);
       }
     }
-    sections[m[1]] = { root, parents, files: list, anchors, tabs: tabsOf[m[1]] ?? [] };
+    sections[id] = { root, parents, files: list, anchors, tabs: tabsOf[id] ?? [] };
   }
 
   const regionCache = new Map();

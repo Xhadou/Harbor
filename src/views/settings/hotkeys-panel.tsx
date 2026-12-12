@@ -20,7 +20,7 @@ import { MAC_ABSENT_HOTKEYS } from "@/lib/mac-chrome";
 import { isMacDesktop } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
 import { Dropdown } from "@/components/dropdown";
-import { Section, ToggleRow } from "./shared";
+import { Section, settingsAnchor, ToggleRow } from "./shared";
 import { ModalButton, ROW_DESC, SettingRow, SettingsModal } from "./kit";
 import { SSection } from "./ui";
 import { usePageActions } from "./page-actions";
@@ -270,7 +270,9 @@ export function HotkeysPanel() {
             />
           </Section>
 
+          {/* The title differs on the Mac; search entries jump to one anchor on every platform. */}
           <Section
+            id={settingsAnchor("Behavior")}
             title={isMacDesktop() ? t("During playback") : t("Behavior")}
             subtitle={t("How keys behave during playback.")}
           >

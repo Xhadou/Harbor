@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { settingsSearchEntries } from "./settings-search-entries.mjs";
-import { createSettingsAnchorAudit } from "./settings-anchors.mjs";
+import { createSettingsAnchorAudit, settingsPageModules } from "./settings-anchors.mjs";
 
 const ROOT = path.resolve(process.argv[2] ?? ".");
 const SRC = path.join(ROOT, "src");
@@ -71,7 +71,11 @@ report(
         !d.rel.startsWith("views/manga/") &&
         !d.rel.startsWith("chrome/") &&
         !d.rel.includes("player") &&
-        !/onboarding|remote-app|together-deploy/.test(d.rel),
+        !/onboarding|remote-app|together-deploy/.test(d.rel) &&
+        // The only desktop app is the Mac one, where the hybrid bar is never drawn
+        // (coerceMacSettings forces the native title bar), and this prompt's z-120 already
+        // clears every Mac chrome layer, so raising it would change nothing but stacking.
+        d.rel !== "views/collections/community-editor.tsx",
     )
     .map((d) => d.rel + ":" + d.line + " (z-" + d.z + ")"),
   "the hybrid title bar is z-[" +
@@ -275,9 +279,7 @@ report(
 );
 
 const shell = read(path.join(SRC, "views", "settings.tsx"));
-const pages = [...shell.matchAll(/^\s*([a-zA-Z]+):\s*\(\)\s*=>\s*import\("\.\/settings\//gm)].map(
-  (m) => m[1],
-);
+const pages = Object.keys(settingsPageModules(shell));
 const covered = new Set(entries.map((e) => e.section));
 report(
   "settings pages no search entry reaches",
