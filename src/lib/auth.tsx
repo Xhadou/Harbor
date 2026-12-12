@@ -130,6 +130,8 @@ export function purgeStremioAccountData(profileId?: string): void {
       "harbor.watchedFlag.v1",
       `harbor.moviewatched.v1.${pid}`,
       "harbor.moviewatched.v1",
+      `harbor.moviewatched.at.v1.${pid}`,
+      "harbor.moviewatched.at.v1",
       `harbor.manualwatched.v1.${pid}`,
       "harbor.manualwatched.v1",
       `harbor.manualunwatched.v1.${pid}`,

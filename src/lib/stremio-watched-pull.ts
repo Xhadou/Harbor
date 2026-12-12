@@ -7,7 +7,11 @@ import {
   remoteWatchedKeys,
   unwatchedAt,
 } from "@/lib/manual-watched";
-import { isMovieWatchedLocal, setMovieWatchedLocal } from "@/lib/movie-watched";
+import {
+  isMovieWatchedLocal,
+  movieWatchedMarkTime,
+  setMovieWatchedLocal,
+} from "@/lib/movie-watched";
 import { detectAnimeForCw, isDetectedAnime } from "@/lib/anime-detect";
 import { cloudWatchedIsActiveProfile } from "@/lib/active-profile-id";
 
@@ -28,6 +32,12 @@ function isSeries(i: LibraryItem): boolean {
   return i.type === "series" || i.type === "tv" || i.type === "channel";
 }
 
+function remoteMtimeMs(i: LibraryItem): number {
+  const raw = i._mtime as unknown;
+  const mtime = typeof raw === "number" ? raw : Date.parse(String(raw ?? ""));
+  return Number.isFinite(mtime) ? mtime : 0;
+}
+
 export function reconcileRemoteWatched(items: LibraryItem[]): void {
   // With a separate library, the cloud's marks are the primary's alone.
   if (!cloudWatchedIsActiveProfile()) return;
@@ -41,14 +51,19 @@ export function reconcileRemoteWatched(items: LibraryItem[]): void {
       const remoteWatched = (i.state?.flaggedWatched ?? 0) > 0 || (i.state?.timesWatched ?? 0) > 0;
       if (remoteWatched && !isMovieWatchedLocal(i._id)) {
         setMovieWatchedLocal(i._id, true);
+      } else if (!remoteWatched && isMovieWatchedLocal(i._id)) {
+        // Only a record newer than the local mark counts as an unwatch elsewhere; a mark
+        // made before times were kept has no time and stays.
+        const markedAt = movieWatchedMarkTime(i._id);
+        if (markedAt !== undefined && remoteMtimeMs(i) > markedAt) {
+          setMovieWatchedLocal(i._id, false);
+        }
       }
       continue;
     }
     const watched = i.state?.watched;
     if (typeof watched === "string" && watched.length > 0) {
-      const rawMt = i._mtime as unknown;
-      const mtime = typeof rawMt === "number" ? rawMt : Date.parse(String(rawMt ?? ""));
-      void applySeries(i._id, watched, Number.isFinite(mtime) ? mtime : 0);
+      void applySeries(i._id, watched, remoteMtimeMs(i));
     }
   }
 }

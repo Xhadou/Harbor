@@ -11,6 +11,9 @@ import { persistCritical } from "./storage-recovery";
 
 const KEY_PREFIX = "harbor.moviewatched.v1.";
 const LEGACY_KEY = "harbor.moviewatched.v1";
+// When each film was marked here (clean id -> epoch ms), kept beside the set it belongs to.
+const TIMES_PREFIX = "harbor.moviewatched.at.v1.";
+const LEGACY_TIMES_KEY = "harbor.moviewatched.at.v1";
 
 const subs = new Set<() => void>();
 let version = 0;
@@ -30,6 +33,55 @@ function storeKey(): string {
   return movieWatchedStoreKey();
 }
 
+/** Null under Nuvio, whose marks are rebuilt from its own cloud and are never un-set by a pull. */
+function markTimesKey(slotOrProfile?: string | number): string | null {
+  if (isNuvioProviderActive()) return null;
+  const id = slotOrProfile ? String(slotOrProfile) : activeProfileId();
+  return id ? TIMES_PREFIX + id : LEGACY_TIMES_KEY;
+}
+
+function cleanMovieId(metaId: string): string {
+  return metaId.replace(/^(movie|tmdb|series):/, "").trim();
+}
+
+function readMarkTimes(key: string): Record<string, number> {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
+    const out: Record<string, number> = {};
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+      for (const [id, at] of Object.entries(raw)) {
+        if (typeof at === "number" && Number.isFinite(at)) out[id] = at;
+      }
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function recordMarkTime(metaId: string, watched: boolean, profileOrSlot?: string | number): void {
+  const key = markTimesKey(profileOrSlot);
+  if (!key) return;
+  const times = readMarkTimes(key);
+  const clean = cleanMovieId(metaId);
+  if (watched) times[clean] = Date.now();
+  else if (clean in times) delete times[clean];
+  else return;
+  if (Object.keys(times).length === 0) {
+    try {
+      localStorage.removeItem(key);
+    } catch {}
+    return;
+  }
+  persistCritical(key, JSON.stringify(times));
+}
+
+/** When this film was marked watched here, or undefined for a mark made before times were kept. */
+export function movieWatchedMarkTime(metaId: string): number | undefined {
+  const key = markTimesKey();
+  return key ? readMarkTimes(key)[cleanMovieId(metaId)] : undefined;
+}
+
 function migrateLegacy(): void {
   if (isNuvioProviderActive()) return;
   try {
@@ -40,6 +92,13 @@ function migrateLegacy(): void {
     const perKey = KEY_PREFIX + pid;
     if (!localStorage.getItem(perKey)) localStorage.setItem(perKey, legacy);
     localStorage.removeItem(LEGACY_KEY);
+    const legacyTimes = localStorage.getItem(LEGACY_TIMES_KEY);
+    if (legacyTimes) {
+      if (!localStorage.getItem(TIMES_PREFIX + pid)) {
+        localStorage.setItem(TIMES_PREFIX + pid, legacyTimes);
+      }
+      localStorage.removeItem(LEGACY_TIMES_KEY);
+    }
   } catch {
     /* noop */
   }
@@ -163,6 +222,7 @@ export function setMovieWatchedLocal(
     else next.delete(v);
   }
   persist(next, sk);
+  if (canPersistWatched()) recordMarkTime(metaId, watched, profileOrSlot);
 }
 
 export function setMovieWatchedLocalAcknowledged(
@@ -191,6 +251,7 @@ export function setMovieWatchedLocalAcknowledged(
     else next.delete(v);
   }
   localStorage.setItem(sk, JSON.stringify([...next]));
+  recordMarkTime(metaId, watched, profileOrSlot);
   if (sk === storeKey()) {
     currentScope = sk;
     cache = next;
@@ -214,8 +275,11 @@ export function clearMovieWatched(profileOrSlot?: string | number): void {
   const sk = movieWatchedStoreKey(profileOrSlot);
   try {
     localStorage.removeItem(sk);
+    const timesKey = markTimesKey(profileOrSlot);
+    if (timesKey) localStorage.removeItem(timesKey);
     if (profileOrSlot == null) {
       localStorage.removeItem(LEGACY_KEY);
+      localStorage.removeItem(LEGACY_TIMES_KEY);
     }
   } catch {}
   currentScope = "";

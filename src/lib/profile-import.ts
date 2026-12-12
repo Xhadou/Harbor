@@ -26,6 +26,7 @@ const DOMAIN_PREFIXES: Record<Exclude<ImportDomain, "settings" | "addons">, read
   watched: [
     "harbor.watchedFlag.v1.",
     "harbor.moviewatched.v1.",
+    "harbor.moviewatched.at.v1.",
     "harbor.watchevents.v1.",
     "harbor.stremio.freshwatched.v1.",
     "harbor.manualwatched.v1.",
