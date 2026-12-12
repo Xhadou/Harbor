@@ -4,6 +4,7 @@ import { socialPatch } from "./client";
 import { currentAuthor, isAccountOwnerProfile } from "@/lib/theme-auth";
 import { useSettings } from "@/lib/settings";
 import { createPresenceGate } from "./presence-gate";
+import { rateLimitDelayOf } from "./rate-limit";
 
 const DEBOUNCE_MS = 2500;
 const KEEPALIVE_CHECK_MS = 60000;
@@ -63,7 +64,9 @@ async function push(payload: WatchingPayload | null): Promise<void> {
 function send(): void {
   const payload = current ? { ...current, startedAt: startedAt || undefined } : null;
   if (!gate.check(payload, Date.now())) return;
-  void push(payload).catch(() => gate.failed());
+  void push(payload).catch((error: unknown) =>
+    gate.failed(rateLimitDelayOf(error) ?? undefined, Date.now()),
+  );
 }
 
 function onActivity(s: ActivityState): void {

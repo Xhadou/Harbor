@@ -5,15 +5,13 @@ import { markAllNotificationsRead, type CenterNotif } from "./notifications";
 import {
   fetchNotificationState,
   forgetMissingPollRoute,
-  msUntilNextPoll,
+  forgetPollBackoff,
+  msUntilPollAllowed,
   windowIsActive,
 } from "./notification-poll";
 import { dismissNotifs, isDismissed, subscribeDismissed } from "./dismissed-notifications";
 import { setUnreadCount } from "./unread-bridge";
 import { useProfiles } from "@/lib/profiles";
-
-// Coming back to the window refreshes at once, unless it just did.
-const POLL_REFOCUS_MIN_MS = 30_000;
 
 export function useNotificationCenter() {
   const { activeId } = useProfiles(),
@@ -62,29 +60,37 @@ export function useNotificationCenter() {
       return;
     }
     forgetMissingPollRoute();
-    let lastAt = Date.now();
+    forgetPollBackoff();
+    let lastAt = 0;
+    let stopped = false;
     let timer = 0;
     const run = () => {
       lastAt = Date.now();
-      void refresh();
+      // Armed again once the poll has settled, so a 429's wait is known when the next is set.
+      void refresh().finally(arm);
       arm();
     };
     // One timer for the whole hook; it is re-armed whenever the window gains or loses use,
     // so the interval always matches the window's current state.
     const arm = () => {
+      if (stopped) return;
       window.clearTimeout(timer);
-      timer = window.setTimeout(run, msUntilNextPoll(lastAt, Date.now(), windowIsActive(document)));
+      timer = window.setTimeout(
+        run,
+        msUntilPollAllowed(lastAt, Date.now(), windowIsActive(document)),
+      );
     };
-    void refresh();
-    arm();
+    run();
+    // Coming back to the window refreshes at once, but never inside the active interval.
     const onActivity = () => {
-      if (windowIsActive(document) && Date.now() - lastAt >= POLL_REFOCUS_MIN_MS) run();
+      if (windowIsActive(document) && msUntilPollAllowed(lastAt, Date.now(), true) === 0) run();
       else arm();
     };
     document.addEventListener("visibilitychange", onActivity);
     window.addEventListener("focus", onActivity);
     window.addEventListener("blur", arm);
     return () => {
+      stopped = true;
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", onActivity);
       window.removeEventListener("focus", onActivity);

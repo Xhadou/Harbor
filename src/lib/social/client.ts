@@ -1,6 +1,7 @@
 import { authenticatedFetch } from "@/lib/account/authenticated-fetch";
 import { captureSessionScope } from "@/lib/theme-auth";
 import { HARBOR_API_BASE } from "@/lib/config/endpoints";
+import { retryAfterDelayMs } from "./rate-limit";
 
 const API = `${HARBOR_API_BASE}/themes/api`;
 
@@ -22,8 +23,13 @@ async function unwrap<T>(r: Response, isCurrent: () => boolean): Promise<T> {
           : typeof d.error === "string"
             ? d.error
             : `Request failed (${r.status}).`;
-    const err = new Error(message) as Error & { status?: number; body?: unknown };
+    const err = new Error(message) as Error & {
+      status?: number;
+      body?: unknown;
+      retryAfterMs?: number;
+    };
     err.status = r.status;
+    if (r.status === 429) err.retryAfterMs = retryAfterDelayMs(r.headers.get("retry-after"));
     err.body = d;
     throw err;
   }

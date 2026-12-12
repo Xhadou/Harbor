@@ -20,8 +20,10 @@ export function createPresenceGate() {
   let lastKey = "";
   let lastSentAt = 0;
   let hasShared = false;
+  let blockedUntil = 0;
   return {
     check(payload: GatedPayload | null, now: number): boolean {
+      if (now < blockedUntil) return false;
       const key = presenceKey(payload);
       if (payload === null && !hasShared) {
         lastKey = key;
@@ -39,9 +41,13 @@ export function createPresenceGate() {
       if (payload) hasShared = true;
       return true;
     },
-    /** The send did not reach the service: the next check sends again. */
-    failed(): void {
+    /**
+     * The send did not reach the service: the next check sends again, once any wait the
+     * service asked for (a 429's Retry-After) is over.
+     */
+    failed(retryAfterMs?: number, now = Date.now()): void {
       lastKey = "";
+      if (retryAfterMs) blockedUntil = Math.max(blockedUntil, now + retryAfterMs);
     },
   };
 }

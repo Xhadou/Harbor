@@ -3,13 +3,16 @@ import test from "node:test";
 import {
   fetchNotificationState,
   forgetMissingPollRoute,
+  forgetPollBackoff,
   msUntilNextPoll,
+  msUntilPollAllowed,
   pollIntervalMs,
   POLL_ACTIVE_MS,
   POLL_IDLE_MS,
   POLL_ROUTE_RETRY_MS,
   windowIsActive,
 } from "../src/lib/social/notification-poll.ts";
+import { RATE_LIMIT_DEFAULT_MS, RATE_LIMIT_MAX_MS } from "../src/lib/social/rate-limit.ts";
 
 test("the poll runs every two minutes while the window is in use and every ten otherwise", () => {
   assert.equal(POLL_ACTIVE_MS, 2 * 60_000);
@@ -148,4 +151,122 @@ test("a failure that is not a 404 keeps the poll route and surfaces the error", 
   } finally {
     s.restore();
   }
+});
+
+test("a 404 fallback whose notifications call fails keeps the previous list instead of an empty one", async () => {
+  forgetMissingPollRoute();
+  const s = server({
+    "/social/me/notifications": () => new Response("{}", { status: 500 }),
+    "/social/friends/pending": ok({ pending: [request] }),
+  });
+  try {
+    await assert.rejects(() => fetchNotificationState(undefined, 1));
+    // The poll route stays remembered as missing, so the next try goes straight to the old calls.
+    s.calls.length = 0;
+    await assert.rejects(() => fetchNotificationState(undefined, 2));
+    assert.ok(!s.calls.includes("/social/me/poll"), s.calls.join(","));
+  } finally {
+    s.restore();
+  }
+});
+
+test("a 404 fallback still answers when only the pending call fails", async () => {
+  forgetMissingPollRoute();
+  const s = server({
+    "/social/me/notifications": ok({ notifications: [note], unread: 1 }),
+    "/social/friends/pending": () => new Response("{}", { status: 500 }),
+  });
+  try {
+    const state = await fetchNotificationState(undefined, 1);
+    assert.equal(state.items.length, 1);
+    assert.deepEqual(state.pending, []);
+  } finally {
+    s.restore();
+  }
+});
+
+// A last poll so long ago that only a backoff can still be holding the next one.
+const LONG_AGO = -10 * POLL_IDLE_MS;
+
+const limited = (retryAfter?: string) => () =>
+  new Response("{}", { status: 429, headers: retryAfter ? { "Retry-After": retryAfter } : {} });
+
+test("a 429 on the poll backs off for the time asked, with no request until then", async () => {
+  forgetMissingPollRoute();
+  forgetPollBackoff();
+  const s = server({ "/social/me/poll": limited("120") });
+  try {
+    await assert.rejects(() => fetchNotificationState(undefined, 10_000));
+    assert.equal(s.calls.length, 1);
+    assert.equal(msUntilPollAllowed(10_000, 70_000, true), 60_000);
+
+    await assert.rejects(() => fetchNotificationState(undefined, 70_000));
+    assert.equal(s.calls.length, 1, "no request while backing off");
+
+    await assert.rejects(() => fetchNotificationState(undefined, 130_000));
+    assert.equal(s.calls.length, 2, "asks again once the wait is over");
+  } finally {
+    forgetPollBackoff();
+    s.restore();
+  }
+});
+
+test("a 429 with no Retry-After waits the default, and an enormous one is capped at ten minutes", async () => {
+  forgetMissingPollRoute();
+  forgetPollBackoff();
+  const s = server({ "/social/me/poll": limited() });
+  try {
+    await assert.rejects(() => fetchNotificationState(undefined, 0));
+    assert.equal(msUntilPollAllowed(LONG_AGO, 0, true), RATE_LIMIT_DEFAULT_MS);
+  } finally {
+    s.restore();
+  }
+  forgetPollBackoff();
+  const big = server({ "/social/me/poll": limited("999999") });
+  try {
+    await assert.rejects(() => fetchNotificationState(undefined, 0));
+    assert.equal(msUntilPollAllowed(LONG_AGO, 0, true), RATE_LIMIT_MAX_MS);
+  } finally {
+    forgetPollBackoff();
+    big.restore();
+  }
+});
+
+test("a 429 on a fallback call also backs the poll off", async () => {
+  forgetMissingPollRoute();
+  forgetPollBackoff();
+  const s = server({
+    "/social/me/notifications": limited("30"),
+    "/social/friends/pending": ok({ pending: [] }),
+  });
+  try {
+    await assert.rejects(() => fetchNotificationState(undefined, 0));
+    s.calls.length = 0;
+    await assert.rejects(() => fetchNotificationState(undefined, 10_000));
+    assert.deepEqual(s.calls, [], "no request while backing off");
+  } finally {
+    forgetPollBackoff();
+    s.restore();
+  }
+});
+
+test("a rate-limited pending call is not hidden behind an empty list", async () => {
+  forgetMissingPollRoute();
+  forgetPollBackoff();
+  const s = server({
+    "/social/me/notifications": ok({ notifications: [], unread: 0 }),
+    "/social/friends/pending": limited("30"),
+  });
+  try {
+    await assert.rejects(() => fetchNotificationState(undefined, 0));
+    assert.equal(msUntilPollAllowed(LONG_AGO, 0, true), 30_000);
+  } finally {
+    forgetPollBackoff();
+    s.restore();
+  }
+});
+
+test("the wait for the next poll is the interval or the backoff, whichever is longer", () => {
+  forgetPollBackoff();
+  assert.equal(msUntilPollAllowed(0, 60_000, true), POLL_ACTIVE_MS - 60_000);
 });

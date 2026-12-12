@@ -97,10 +97,11 @@ export function toNotificationFeed(social: {
 
 export async function fetchAllNotifications(signal?: AbortSignal): Promise<NotificationFeed> {
   // Theme notifications came from the old community server; the account service has none.
+  // A failure is the caller's to handle, so a poll that failed never reads as an empty feed.
   const social = await socialGet<{ notifications: SocialNotif[]; unread: number }>(
     "/social/me/notifications",
     signal,
-  ).catch(() => ({ notifications: [] as SocialNotif[], unread: 0 }));
+  );
   return toNotificationFeed(social);
 }
 
