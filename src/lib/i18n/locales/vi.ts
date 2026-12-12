@@ -23,6 +23,7 @@ import settingsFill from "./vi/settings-fill";
 import profileFill from "./vi/profile-fill";
 import appFill from "./vi/app-fill";
 import used from "./vi/used";
+import newStrings from "./vi/new-strings";
 import sweep from "./vi/sweep";
 import sourceWiring from "./vi/source-wiring";
 import residual from "./vi/residual";
@@ -82,6 +83,7 @@ const vi: Record<string, string> = {
   ...profileFill,
   ...appFill,
   ...used,
+  ...newStrings,
   ...sweep,
   ...sourceWiring,
   ...residual,
