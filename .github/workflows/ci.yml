@@ -98,7 +98,7 @@ jobs:
 
   native:
     name: Native
-    runs-on: macos-15
+    runs-on: macos-26
     # A cold cache spends ~8m on cargo check and ~19m more building the test
     # profile, which cargo check never produces. Running the suite needs room
     # after that.
