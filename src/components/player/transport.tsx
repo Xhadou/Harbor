@@ -29,7 +29,6 @@ import {
   type TimeFormat,
 } from "@/lib/player-chrome";
 import { renderControl, type ControlContext } from "./transport/control-renderer";
-import { SongIdToast } from "@/components/song-id-toast";
 import { useCastModalPlay } from "./use-cast-modal-play";
 import { useHeroLogos } from "@/components/anime-hero/use-hero-logos";
 import { useReportPlayerControlsInset } from "@/lib/player/controls-inset";
@@ -469,7 +468,6 @@ export function Transport({
   };
   return (
     <>
-      <SongIdToast />
       <div
         data-tauri-drag-region={fullscreen ? undefined : ""}
         data-player-top={fullscreen ? "fullscreen" : "windowed"}

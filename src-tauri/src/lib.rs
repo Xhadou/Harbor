@@ -114,7 +114,6 @@ mod roku;
 #[cfg(desktop)]
 mod shaders;
 #[cfg(desktop)]
-mod song_id;
 
 // Release builds register the single-instance plugin (see `run`); dev builds
 // leave it out so they can run beside the installed app, and only name it here.
@@ -796,8 +795,6 @@ pub fn run() {
             tray::tray_set_prefs,
             tray::tray_set_custom_themes,
             stremio_auth::stremio_auth_start,
-            song_id::recognize_now_playing,
-            song_id::recognize_now_playing_ai,
             app_icon::set_app_icon,
             deeplink_set_stremio,
             deeplink_is_stremio_registered,

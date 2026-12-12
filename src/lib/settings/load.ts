@@ -23,16 +23,17 @@ import {
   sanitizeControllerCursorSize,
 } from "@/lib/gamepad/cursor";
 
-const RETIRED_GEMINI = new Set([
-  "gemini-2.0-flash",
-  "gemini-2.0-flash-lite",
-  "gemini-2.0-flash-exp",
-  "gemini-1.5-flash",
-  "gemini-1.5-flash-8b",
-  "gemini-1.5-pro",
-  "gemini-pro",
-  "gemini-3-pro-preview",
-]);
+// Settings of the removed Identify song feature; a stored copy is dropped on load.
+const REMOVED_SONG_ID_KEYS = [
+  "auddKey",
+  "auddApiKey",
+  "songIdProvider",
+  "songIdAiKey",
+  "songIdAiModel",
+  "songIdEnabled",
+  "songCardStyle",
+  "songCardDetails",
+] as const;
 import { DEFAULT, STORAGE_KEY } from "./defaults";
 import type { Settings } from "./types";
 import { putSecrets, readSettingsSecrets } from "./secret-fields";
@@ -277,12 +278,6 @@ function parseStoredSettingsRaw(raw: string | null): {
       }
       parsed._tennisWtaV1 = true;
     }
-    if (
-      typeof parsed.songIdAiModel === "string" &&
-      RETIRED_GEMINI.has(parsed.songIdAiModel.trim())
-    ) {
-      parsed.songIdAiModel = DEFAULT.songIdAiModel;
-    }
     if (parsed.aiSearchModel) parsed.aiSearchModel = migrateModelId(parsed.aiSearchModel);
     // A calendar source that is no longer offered opens on the default one.
     if ((parsed.calendarSource as string | undefined) === "games")
@@ -329,6 +324,7 @@ function parseStoredSettingsRaw(raw: string | null): {
     delete parsed.scrapersAcknowledged;
     delete parsed._scrapersV2;
     delete parsed.hybridTitleBar;
+    for (const key of REMOVED_SONG_ID_KEYS) delete (parsed as Record<string, unknown>)[key];
     if (!parsed._liquidGlassOptIn) {
       parsed.liquidGlass = false;
       parsed.experimentalLiquidGlassEnabled = false;

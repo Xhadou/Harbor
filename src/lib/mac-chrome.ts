@@ -80,9 +80,6 @@ export const MAC_ABSENT_SETTINGS: ReadonlySet<string> = new Set([
   // Closing the window always leaves the Mac app running (`mac_native::window_close`).
   "Close to the system tray",
   "System tray",
-  // Only one service names songs on a Mac, so there is nothing to choose.
-  "Song ID provider (AudD / Gemini)",
-  "Gemini · in-player song ID",
   // A Mac's title bar and its buttons are the system's.
   "Window title bar",
   "Top-right controls",

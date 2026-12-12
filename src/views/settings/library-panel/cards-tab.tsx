@@ -17,7 +17,6 @@ import type { Settings, TvCardOptions } from "@/lib/settings/types";
 import { useT } from "@/lib/i18n";
 import { ROW_DESC, Section, Segmented, ToggleRow, settingsAnchor } from "../shared";
 import { SettingGroup, SettingRow, Nested, SettingsWorkbench } from "../kit";
-import { SongCardStylePicker } from "../song-card-style-picker";
 import { HoverStyleGallery } from "../hover-style-preview";
 import { CardOverlayPreview } from "../card-overlay-preview";
 import { RatingsMatrix } from "../ratings-matrix";
@@ -293,8 +292,6 @@ export function CardsTab() {
           onChange={(v) => update({ hidePosterTitles: v })}
         />
       </Section>
-
-      <SongCardStylePicker />
 
       <Section title={t("Hover preview")}>
         <ToggleRow

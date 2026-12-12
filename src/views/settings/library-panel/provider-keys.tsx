@@ -4,7 +4,6 @@ import fanartLogo from "@/assets/addon-logos/fanarttv.svg";
 import mdblistLogo from "@/assets/addon-logos/mdblist.png";
 import omdbLogo from "@/assets/addon-logos/omdb.png";
 import rpdbLogo from "@/assets/addon-logos/rpdb.png";
-import auddLogo from "@/assets/addon-logos/auddio.webp";
 import tmdbLogo from "@/assets/addon-logos/tmdb.png";
 import tvdbLogo from "@/assets/addon-logos/tvdb.svg";
 import { HoverTooltip } from "@/components/hover-tooltip";
@@ -19,7 +18,6 @@ import { TvdbGuideModal } from "../tvdb-tutorial-modal";
 import { ProviderKeyRow, type KeyEntry, type KeyId } from "./provider-key-row";
 import { PosterServiceMark } from "./poster-mark";
 import type { LibraryKey } from "../library-panel";
-import geminiLogo from "@/assets/ai-logos/gemini.png";
 
 export type ProviderKeysArgs = {
   tmdbDraft: string;
@@ -55,11 +53,7 @@ export function useProviderKeys({
 
   const [mdblistDraft, setMdblistDraft] = useState(settings.mdblistKey);
   const [posterSrvDraft, setPosterSrvDraft] = useState(settings.posterBaseUrl);
-  const [auddDraft, setAuddDraft] = useState(settings.auddKey);
-  const [songAiDraft, setSongAiDraft] = useState(settings.songIdAiKey);
-  const [extraSaved, setExtraSaved] = useState<
-    "mdblist" | "postersrv" | "ai" | "audd" | "songai" | null
-  >(null);
+  const [extraSaved, setExtraSaved] = useState<"mdblist" | "postersrv" | "ai" | null>(null);
   const [tmdbGuide, setTmdbGuide] = useState(false);
   const [tvdbGuide, setTvdbGuide] = useState(false);
   const [keyModal, setKeyModal] = useState<KeyId | null>(null);
@@ -91,7 +85,7 @@ export function useProviderKeys({
     return () => window.removeEventListener("keydown", onKey);
   }, [keyModal, tmdbGuide, tvdbGuide]);
 
-  const flashExtra = (k: "mdblist" | "postersrv" | "ai" | "audd" | "songai") => {
+  const flashExtra = (k: "mdblist" | "postersrv" | "ai") => {
     setExtraSaved(k);
     if (extraTimerRef.current) window.clearTimeout(extraTimerRef.current);
     extraTimerRef.current = window.setTimeout(() => setExtraSaved(null), 1800);
@@ -324,64 +318,6 @@ export function useProviderKeys({
               </code>
               . {t("TV cards use 16:9 art when the service supports it; add")}{" "}
               <code>{"{shape}"}</code> {t("to a template to switch between landscape and poster.")}
-            </>
-          }
-        />
-      ),
-    },
-    {
-      id: "songai",
-      name: t("Gemini"),
-      desc: t("Identify songs with Gemini on Windows. Your provider's usage limits apply."),
-      value: settings.songIdAiKey,
-      field: (
-        <KeyField
-          field="songIdAiKey"
-          label={t("Gemini · in-player song ID")}
-          iconSrc={geminiLogo}
-          placeholder={t("Gemini API key")}
-          value={songAiDraft}
-          onChange={setSongAiDraft}
-          onSave={() => {
-            update({ songIdAiKey: songAiDraft.trim() });
-            flashExtra("songai");
-          }}
-          saved={extraSaved === "songai"}
-          help={
-            <>
-              {t("Identifies the song with Google Gemini. Get a key at")}{" "}
-              <ExtLink href="https://aistudio.google.com/apikey">
-                aistudio.google.com/apikey
-              </ExtLink>
-              . {t("Windows only.")}
-            </>
-          }
-        />
-      ),
-    },
-    {
-      id: "audd",
-      name: t("AudD"),
-      desc: t("Powers the Identify song button in the player."),
-      value: settings.auddKey,
-      logo: auddLogo,
-      field: (
-        <KeyField
-          field="auddKey"
-          label={t("AudD · in-player song ID")}
-          placeholder={t("AudD API token")}
-          value={auddDraft}
-          onChange={setAuddDraft}
-          onSave={() => {
-            update({ auddKey: auddDraft.trim() });
-            flashExtra("audd");
-          }}
-          saved={extraSaved === "audd"}
-          iconSrc={auddLogo}
-          help={
-            <>
-              {t("Powers the Identify-song button in the player. Get a token at")}{" "}
-              <ExtLink href="https://dashboard.audd.io/">dashboard.audd.io</ExtLink>.
             </>
           }
         />

@@ -47,7 +47,6 @@ import { StremioBtn } from "./stremio-btn";
 import { StremioVolume } from "./stremio-volume";
 import { renderCustomIconControlStremio } from "./custom-icon-renderer";
 import { WindowControlButtons } from "./window-control-buttons";
-import { IdentifySongButton } from "@/components/identify-song-button";
 import { FullscreenClock } from "@/components/player/fullscreen-clock";
 import { TitleWordmark } from "./title-wordmark";
 
@@ -508,8 +507,6 @@ export function RenderedStremioControl({
           </StremioBtn>
         </Tooltip>
       );
-    case "song-id":
-      return <IdentifySongButton editing={ctx.editing} />;
     case "pip":
       if (!ctx.capabilities.pictureInPicture) return null;
       return (

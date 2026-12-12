@@ -1,6 +1,5 @@
 import { SoftDiv } from "@/components/soft-swap";
 import {
-  AudioLines,
   Camera,
   ChevronRight,
   CircleCheck,
@@ -18,7 +17,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { useIdentifySong } from "@/components/identify-song-button";
 import { useT } from "@/lib/i18n";
 import { ANIME4K_MODES } from "@/lib/player/anime4k-modes";
 import { moreMenuRows, type MoreMenuAction, type MoreMenuRow } from "@/lib/player/more-menu-rows";
@@ -44,7 +42,6 @@ const ROW_ICONS: Record<string, LucideIcon> = {
   anime4k: Sparkles,
   shaders: Layers,
   screenshot: Camera,
-  "song-id": AudioLines,
   draw: Pencil,
   "draw-clear": Eraser,
   "draw-hide-others": Eye,
@@ -74,7 +71,6 @@ export function MoreMenu({
 }) {
   const t = useT();
   const { settings } = useSettings();
-  const song = useIdentifySong();
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState<{ control: PlayerControlId | null; signal: number }>({
     control: null,
@@ -133,8 +129,6 @@ export function MoreMenu({
     showDraw: ctx.showDraw,
     drawMode: ctx.drawMode,
     hideOthersDrawings: ctx.hideOthersDrawings,
-    songIdEnabled: song.enabled,
-    songIdPending: song.pending,
   });
 
   if (rows.length === 0 && !ctx.editing) return null;
@@ -160,9 +154,6 @@ export function MoreMenu({
         break;
       case "download-reset":
         onDownloadReset?.();
-        break;
-      case "song-id":
-        void song.identify();
         break;
       case "draw-toggle":
         ctx.onToggleDraw();

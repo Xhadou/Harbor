@@ -8,7 +8,6 @@ export type MoreMenuAction =
   | { kind: "download-cancel" }
   | { kind: "download-reveal" }
   | { kind: "download-reset" }
-  | { kind: "song-id" }
   | { kind: "draw-toggle" }
   | { kind: "draw-clear" }
   | { kind: "draw-hide-others" }
@@ -44,8 +43,6 @@ export type MoreMenuState = {
   showDraw: boolean;
   drawMode: boolean;
   hideOthersDrawings: boolean;
-  songIdEnabled: boolean;
-  songIdPending: boolean;
 };
 
 function downloadRow(status: DownloadStatus): MoreMenuRow {
@@ -106,18 +103,6 @@ function rowsFor(control: PlayerControlId, s: MoreMenuState): MoreMenuRow[] {
       ];
     case "download":
       return s.canDownload && !s.isLiveChannel && s.download ? [downloadRow(s.download)] : [];
-    case "song-id":
-      return s.songIdEnabled
-        ? [
-            {
-              key: "song-id",
-              group: "actions",
-              label: "Identify song",
-              disabled: s.songIdPending || undefined,
-              action: { kind: "song-id" },
-            },
-          ]
-        : [];
     case "draw-toggle": {
       if (!s.showDraw) return [];
       const draw: MoreMenuRow = {
