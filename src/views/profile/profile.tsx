@@ -282,11 +282,7 @@ export function ProfileView({
         : summary;
 
   return (
-    <div
-      ref={scrollRef}
-      data-harbor-no-context-menu
-      className="h-full overflow-y-auto"
-    >
+    <div ref={scrollRef} data-harbor-no-context-menu className="h-full overflow-y-auto">
       <ProfileHero
         p={heroSummary}
         avatar={heroAvatar}
