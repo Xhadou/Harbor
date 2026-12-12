@@ -8,7 +8,6 @@ const MARKER: &str = "harbor-install.json";
 #[serde(rename_all = "camelCase")]
 pub struct InstallFeatures {
     plugins: bool,
-    music: bool,
 }
 
 #[derive(serde::Deserialize)]
@@ -42,7 +41,6 @@ pub fn install_features() -> InstallFeatures {
     let on = |key: &str| !disabled.iter().any(|off| off == key);
     InstallFeatures {
         plugins: cfg!(feature = "plugins") && on("plugins"),
-        music: cfg!(feature = "music") && on("music"),
     }
 }
 
@@ -52,50 +50,5 @@ pub(crate) fn require_plugins() -> Result<(), String> {
         Ok(())
     } else {
         Err("Plugins are disabled for this installation. Use Modify installation in Settings to enable them.".into())
-    }
-}
-
-#[cfg(desktop)]
-pub(crate) fn music_enabled() -> bool {
-    install_features().music
-}
-
-#[cfg(desktop)]
-pub(crate) fn is_music_command(command: &str) -> bool {
-    command.starts_with("music_")
-        || command.starts_with("ytmusic_")
-        || command.starts_with("dj_deck_")
-        || command == "run_connector_worker"
-}
-
-#[cfg(all(test, desktop))]
-mod tests {
-    use super::is_music_command;
-
-    #[test]
-    fn music_boundary_covers_auxiliary_windows_and_workers() {
-        for command in [
-            "music_play_track",
-            "music_spotify_connect",
-            "ytmusic_embed",
-            "dj_deck_open",
-            "run_connector_worker",
-        ] {
-            assert!(is_music_command(command), "{command}");
-        }
-    }
-
-    #[test]
-    fn video_and_shared_media_commands_remain_in_core() {
-        for command in [
-            "fetch_trailer",
-            "resolve_youtube_stream",
-            "mpv_load",
-            "media_controls_update",
-            "recognize_now_playing",
-            "install_features",
-        ] {
-            assert!(!is_music_command(command), "{command}");
-        }
     }
 }
