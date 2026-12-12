@@ -2156,7 +2156,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     label: "Cycle the backdrop on show pages",
     section: "library",
     tab: "detail",
-    anchorTitle: "Show pages",
+    anchorTitle: "Title pages",
     keywords: [
       "backdrop carousel",
       "cycle backdrop",
@@ -2659,7 +2659,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     label: "Show pages (resume scroll)",
     section: "library",
     tab: "detail",
-    anchorTitle: "Show pages",
+    anchorTitle: "Title pages",
     keywords: [
       "show pages",
       "detail page",
@@ -3580,7 +3580,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     label: "Blur stream backdrop",
     section: "library",
     tab: "detail",
-    anchorTitle: "Show pages",
+    anchorTitle: "Title pages",
     keywords: ["stream picker", "backdrop blur", "glass effect", "picker background"],
   },
   {
@@ -3963,7 +3963,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     label: "Mark watched button",
     section: "library",
     tab: "detail",
-    anchorTitle: "Show pages",
+    anchorTitle: "Title pages",
     keywords: [
       "mark watched",
       "watched button",
