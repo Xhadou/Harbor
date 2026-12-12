@@ -49,7 +49,8 @@ function device(opts: {
   compress?: boolean;
   fit?: Fit;
   limit?: number;
-  idle?: (run: () => void, options: { timeout: number }) => void;
+  idle?: (run: () => void, options: { timeout: number }) => number;
+  cancelIdle?: (handle: number) => void;
 }) {
   const data = new Map<string, string>();
   const storage = {
@@ -91,7 +92,7 @@ function device(opts: {
         vaultAccountId: () => "acct",
       },
     },
-    { localStorage: storage, requestIdleCallback: opts.idle },
+    { localStorage: storage, requestIdleCallback: opts.idle, cancelIdleCallback: opts.cancelIdle },
   );
   const section = mod.makeSealedSection({
     section: "watching" as never,
@@ -261,7 +262,7 @@ test("a scheduled reseal waits for the browser to be idle, for at most five seco
   const a = device({
     hasKey: true,
     store: { film: 40 },
-    idle: (run, options) => void waiting.push({ run, timeout: options.timeout }),
+    idle: (run, options) => waiting.push({ run, timeout: options.timeout }),
   });
   a.section.schedule("kid", 0);
   await pause();
@@ -292,4 +293,48 @@ test("the sealed document holds the store as it was, whatever order its keys com
   a.state.store = { a: 1, b: 2 };
   await a.section.refresh("kid");
   assert.equal(a.state.dirty.length, 1, "the same contents in another order are not resent");
+});
+
+test("stopping drops a reseal that is waiting, whether for the debounce or for idle", async () => {
+  const waiting = new Map<number, () => void>();
+  const a = device({
+    hasKey: true,
+    store: { film: 40 },
+    idle: (run) => waiting.set(waiting.size + 1, run).size,
+    cancelIdle: (handle) => void waiting.delete(handle),
+  });
+  a.section.schedule("kid", 30);
+  a.section.stop();
+  await pause(60);
+  assert.equal(waiting.size, 0, "stopped before the debounce ended: nothing asked for");
+
+  a.section.schedule("kid", 0);
+  await pause();
+  assert.equal(waiting.size, 1);
+  a.section.stop();
+  assert.equal(waiting.size, 0, "stopped while waiting for idle: the callback is cancelled");
+  await pause();
+  assert.deepEqual(a.state.dirty, []);
+});
+
+test("a second change while a reseal waits for idle joins it", async () => {
+  const waiting: Array<() => void> = [];
+  const a = device({
+    hasKey: true,
+    store: { film: 40 },
+    idle: (run) => waiting.push(run),
+    cancelIdle: () => {},
+  });
+  a.section.schedule("kid", 0);
+  await pause();
+  a.section.schedule("kid", 0);
+  await pause();
+  assert.equal(waiting.length, 1, "one idle request, not two");
+  waiting[0]();
+  await pause();
+  assert.deepEqual(a.state.dirty, ["watching:kid"]);
+  // Once it has run, the next change asks again.
+  a.section.schedule("kid", 0);
+  await pause();
+  assert.equal(waiting.length, 2);
 });
