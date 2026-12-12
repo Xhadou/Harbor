@@ -86,7 +86,6 @@ function EpisodeRow({ episode }: { episode: CriticismEpisode }) {
     <button
       type="button"
       onClick={() => openUrl(episode.pageUrl)}
-      title={t("Open in Apple Podcasts")}
       className={`${rowClass} transition-colors hover:bg-canvas/60 focus-visible:bg-canvas/60 focus-visible:outline-none`}
     >
       {content}

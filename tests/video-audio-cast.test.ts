@@ -305,8 +305,8 @@ test("a new source waits for receiver STOP and is rejected if STOP fails", async
 test("cast singleton transfer waits for STOP; stale commands and cleanup cannot replace new owner", async () => {
   const wait = deferred<void>();
   const order: string[] = [];
-  let first = await claimCastSession("music", async () => {
-    order.push("stop.music");
+  let first = await claimCastSession("video", async () => {
+    order.push("stop.first");
     await withCastSession(first, () => wait.promise);
     releaseCastSession(first);
   });
@@ -316,7 +316,7 @@ test("cast singleton transfer waits for STOP; stale commands and cleanup cannot 
   });
   await tick();
   assert.equal(ownsCastSession(first), true);
-  assert.deepEqual(order, ["stop.music"]);
+  assert.deepEqual(order, ["stop.first"]);
   wait.resolve();
   const second = await pending;
   assert.equal(ownsCastSession(second), true);
@@ -329,11 +329,11 @@ test("cast singleton transfer waits for STOP; stale commands and cleanup cannot 
   );
   releaseCastSession(second);
   assert.equal(ownsCastSession(second), false);
-  assert.deepEqual(order, ["stop.music"]);
+  assert.deepEqual(order, ["stop.first"]);
 });
 
 test("unacknowledged stop rejects ownership transfer without clearing the prior owner", async () => {
-  const lease = await claimCastSession("music", async () => {
+  const lease = await claimCastSession("video", async () => {
     throw new Error("speaker offline");
   });
   await assert.rejects(claimCastSession("video", async () => {}));

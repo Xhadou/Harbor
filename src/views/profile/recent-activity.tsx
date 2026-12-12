@@ -34,8 +34,8 @@ function ImportCard({ a }: { a: ActivityItem }) {
   const t = useT();
   const count = a.rating ?? 0;
   return (
-    <div className="group w-full text-start">
-      <div className="flex aspect-[2/3] flex-col items-center justify-center gap-2 rounded-md bg-gradient-to-br from-accent/18 via-elevated to-surface px-3 text-center ring-1 ring-edge-soft transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] group-hover:shadow-[0_18px_36px_-14px_rgba(0,0,0,0.6)] motion-safe:group-hover:[transform:translate3d(0,-0.5rem,0)_scale(1.03)]">
+    <div className="w-full text-start">
+      <div className="flex aspect-[2/3] flex-col items-center justify-center gap-2 rounded-md bg-gradient-to-br from-accent/18 via-elevated to-surface px-3 text-center ring-1 ring-edge-soft">
         <Library size={26} className="text-accent" />
         <span className="text-[24px] font-semibold leading-none tabular-nums text-ink">
           {count}

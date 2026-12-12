@@ -1,4 +1,4 @@
-export type CastLease = Readonly<{ owner: "music" | "video"; generation: number }>;
+export type CastLease = Readonly<{ owner: "video"; generation: number }>;
 type Owner = { lease: CastLease; stop: () => Promise<void> };
 let current: Owner | null = null;
 let generation = 0;

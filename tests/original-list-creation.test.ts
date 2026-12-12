@@ -22,15 +22,9 @@ function loader(extra: Record<string, unknown> = {}) {
       membershipFailureMessage: (result: { reason: string }) => result.reason,
     },
     "@/lib/i18n": { useT: () => (key: string) => key },
-    "@/components/icons/harbor-glyphs": { ShowcaseIcon: () => null },
     "@/components/anchored-menu": {
       AnchoredMenu: ({ open, children }: { open: boolean; children: React.ReactNode }) =>
         open ? children : null,
-    },
-    "@/lib/social/showcase": {
-      useShowcaseMetaId: () => null,
-      clearShowcase() {},
-      setShowcase() {},
     },
     "./list-toast": { emitListToast() {} },
     "@/components/modal-shell": { useEscape() {}, useFocusTrap() {} },
