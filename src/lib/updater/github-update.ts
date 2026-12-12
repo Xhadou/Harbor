@@ -1,6 +1,6 @@
 import { safeFetch } from "@/lib/safe-fetch";
 import { normalizeReleaseTag, type GithubRelease } from "./github-release-format";
-import type { NormalUpdateChannel } from "./channel";
+import type { UpdateChannel } from "./channel";
 
 const API = "https://api.github.com/repos/Xhadou/Harbor/releases";
 const RELEASES = "https://github.com/Xhadou/Harbor/releases";
@@ -29,7 +29,7 @@ export function compareReleaseVersions(a: string, b: string): number {
 export function selectGithubUpdate(
   releases: GithubRelease[],
   installed: string,
-  preference: NormalUpdateChannel = "stable",
+  preference: UpdateChannel = "stable",
 ) {
   return (
     releases
@@ -100,7 +100,7 @@ async function fetchRelease(url: string) {
 export async function discoverGithubUpdate(
   installed: string,
   platformKey: string | null,
-  preference: NormalUpdateChannel = "stable",
+  preference: UpdateChannel = "stable",
 ) {
   const releases: GithubRelease[] = [];
   for (let page = 1; ; page++) {

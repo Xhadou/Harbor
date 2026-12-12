@@ -1,5 +1,4 @@
 import { ActionRow } from "./action-row";
-import { ExperimentalChangelog } from "@/components/update/experimental-changelog";
 import { useOnboarding } from "@/lib/onboarding";
 import { Check, RotateCw } from "../icons";
 import { useEffect, useState } from "react";
@@ -24,7 +23,6 @@ export function AboutTab() {
 
       <Section title={t("About")} subtitle={t("Build identity. Useful when filing a bug report.")}>
         <AboutRow />
-        <ExperimentalChangelog />
       </Section>
 
       <LegalDisclaimer />

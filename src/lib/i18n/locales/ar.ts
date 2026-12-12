@@ -17,7 +17,7 @@ import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./ar/settings-refinements";
 import uiFallback from "./ui-fallback";
-import experimentalUpdates from "./ar/experimental-updates";
+import updateChannel from "./ar/update-channel";
 import coverage from "./ar/coverage";
 import subtitles from "./ar/subtitles";
 import settingsFill from "./ar/settings-fill";
@@ -116,7 +116,7 @@ const ar: Record<string, string> = {
   ...dynamic,
   ...plurals,
   ...audit,
-  ...experimentalUpdates,
+  ...updateChannel,
   ...settingsRefinements,
   ...plugins,
   ...brands,

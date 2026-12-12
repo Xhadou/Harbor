@@ -1,5 +1,4 @@
 import { useT } from "@/lib/i18n";
-import { ExperimentalChangelog } from "@/components/update/experimental-changelog";
 import { isLinuxDesktop, isMacDesktop } from "@/lib/platform";
 import { Section } from "./shared";
 import { BetaChannelRow, UpdatesRow } from "./advanced-panel";
@@ -7,21 +6,17 @@ import { RollbackRow } from "./rollback-row";
 import { BuildFeedback } from "./build-feedback";
 import { BackupRow } from "./backup-row";
 import { SettingsRecoverRow } from "./settings-recover-row";
-import { ExperimentalBuildsSection } from "./experimental-builds-section";
-import { useExperimentalAccess } from "@/lib/updater/experimental-access";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 export function UpdatesPanel() {
   const t = useT();
   const supportsInAppUpdates = isTauri && !isLinuxDesktop();
-  const experimentalAccess = useExperimentalAccess();
 
   return (
     <>
-      {/* The Mac's releases are built here and published on GitHub: no upstream test
-          builds, installer or build ratings. */}
-      {!isMacDesktop() && <ExperimentalChangelog />}
+      {/* The Mac's releases are built here and published on GitHub: no installer or
+          build ratings. */}
       {supportsInAppUpdates && (
         <Section
           title={t("Updates")}
@@ -41,8 +36,6 @@ export function UpdatesPanel() {
           {!isMacDesktop() && <BuildFeedback />}
         </Section>
       )}
-
-      {!isMacDesktop() && experimentalAccess && <ExperimentalBuildsSection />}
 
       <Section
         title={t("Backup & restore")}
