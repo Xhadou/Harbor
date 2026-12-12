@@ -70,6 +70,7 @@ function fixture(transport: (url: string, init: RequestInit) => Promise<Response
   dependencies["@/lib/account/authenticated-fetch"] = load(
     "src/lib/account/authenticated-fetch.ts",
   );
+  dependencies["./rate-limit"] = load("src/lib/social/rate-limit.ts");
   const api = load<typeof import("../src/lib/social/client.ts")>("src/lib/social/client.ts");
   const login = (id: string) =>
     auth.applyAuthResult({
