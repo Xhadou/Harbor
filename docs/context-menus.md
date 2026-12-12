@@ -7,7 +7,7 @@ Harbor composes one menu from the clicked entity, its explicit membership or pag
 - `src/lib/context-menu.tsx` owns menu instances, target registration and invocation. Semantic validity is separate from the optional element used to restore focus. A harmless rerender or a disappearing hover trigger does not invalidate an otherwise valid target.
 - `src/components/context-menu.tsx` composes the target's actions. `src/components/context-menu/menu-surface.tsx` owns measurement, focus, keyboard navigation, nested surfaces and dismissal. The popout helper anchors motion to resolved geometry and respects reduced motion.
 - Targets capture account/profile, source and item identity where necessary. Commands recheck those boundaries before applying delayed work. Replacing a menu cannot let an older callback close or mutate its successor.
-- Native input editing remains native. Readable selections, images and links have explicit payloads. Isolated frame content cannot declare trusted account identities or native file commands; Windows uses a limited WebView2 bridge with acknowledgement and native fallback.
+- Native input editing remains native. Readable selections, images and links have explicit payloads. Isolated frame content cannot declare trusted account identities or native file commands.
 
 ## Commands and existing workflows
 

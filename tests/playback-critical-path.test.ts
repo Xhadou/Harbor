@@ -48,24 +48,6 @@ test("resume is resolved before the initial load so playback starts in position"
   assert.match(bridgeLoad, /startAtSec:/);
 });
 
-test("Windows embedded mpv is retained across compatible VOD bitrate profiles", () => {
-  assert.match(mpv, /invoke<boolean>\("mpv_release_media"\)/);
-  assert.match(mpv, /retainedMpv\?\.configKey === reuseConfigKey/);
-  assert.match(mpv, /retainedMpv\.isLive === nextIsLive/);
-  assert.doesNotMatch(mpv, /retainedMpv\.startupProfile === nextStartupProfile/);
-  assert.doesNotMatch(
-    mpv,
-    /currentStartupProfile != null && currentStartupProfile !== nextStartupProfile/,
-  );
-  assert.match(mpv, /invoke\("mpv_restore_media_surface"\)/);
-  assert.match(mpv, /await ensureGeometryTracking\(opts\);/);
-  assert.match(mpv, /A retained Windows mpv child was hidden/);
-  assert.match(nativeMpv, /pub async fn mpv_release_media/);
-  assert.match(nativeMpv, /pub async fn mpv_restore_media_surface/);
-  assert.match(nativeMpv, /mpv\.command\("stop", &\[\]\)/);
-  assert.match(nativeMpv, /set_embedded_mpv_children_visible\(&app, false\)/);
-});
-
 test("playback timing is local-only and contains no media URLs or account identifiers", () => {
   assert.match(trace, /performance\?\.mark/);
   assert.match(trace, /\[perf\]\[playback\]/);

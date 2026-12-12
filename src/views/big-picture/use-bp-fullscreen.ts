@@ -1,14 +1,7 @@
 import { useEffect, useRef } from "react";
-import { invoke } from "@tauri-apps/api/core";
 import { readWindowFullscreen, setWindowFullscreen } from "@/lib/window";
 
 const FLAG = "harbor.bigpicture.forcedFullscreen";
-
-// The window is normally clamped to the work area so maximising never hides the
-// taskbar. Fullscreen has to cover it, so the clamp is lifted for the duration.
-function setMaximizeClamp(enabled: boolean): Promise<void> {
-  return invoke<void>("set_maximize_clamp", { enabled }).catch(() => {});
-}
 
 function markForced(on: boolean): void {
   try {
@@ -29,7 +22,6 @@ export async function releaseBigPictureFullscreen(): Promise<void> {
   if (!wasForced()) return;
   markForced(false);
   await setWindowFullscreen(false).catch(() => {});
-  await setMaximizeClamp(true);
 }
 
 export function useBpFullscreen(active: boolean): void {
@@ -44,7 +36,6 @@ export function useBpFullscreen(active: boolean): void {
       forced.current = false;
       markForced(false);
       void setWindowFullscreen(false).catch(() => {});
-      setMaximizeClamp(true);
     };
 
     void (async () => {
@@ -53,15 +44,12 @@ export function useBpFullscreen(active: boolean): void {
       if (already) return;
       forced.current = true;
       markForced(true);
-      await setMaximizeClamp(false);
-      if (!alive) return;
       await setWindowFullscreen(true).catch(() => {});
       for (let attempt = 0; attempt < 3; attempt++) {
         await new Promise((r) => window.setTimeout(r, 120));
         if (!alive) return;
         const on = await readWindowFullscreen().catch(() => true);
         if (on) return;
-        await setMaximizeClamp(false);
         await setWindowFullscreen(true).catch(() => {});
       }
     })();

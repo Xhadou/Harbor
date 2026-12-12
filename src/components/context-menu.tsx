@@ -77,7 +77,6 @@ import { ActionItems, QuickActions, MenuIcon } from "./context-menu/action-items
 import type { ActionSource } from "@/lib/context-actions";
 import { contextNavigationFooter, partitionContextActions } from "@/lib/context-quick-actions";
 import { contentActions } from "./context-menu/content-actions";
-import { parseExternalLink } from "@/lib/social/external-link-policy";
 import { usePageContextTarget } from "@/chrome/context-page-navigation";
 import { isBackgroundMenuTarget, isPageContextBackground } from "@/lib/context-page-background";
 import { useManualDownload } from "./context-menu/use-manual-download";
@@ -181,7 +180,6 @@ export function ContextMenu() {
   useEffect(() => {
     closeCurrent(false);
   }, [topPath, activeProfile?.id, authorId, stremioUser?._id, closeCurrent]);
-  const { openAt } = useContextMenu();
   useEffect(() => {
     const keyboardContext = (event: KeyboardEvent) => {
       if (
@@ -202,79 +200,6 @@ export function ContextMenu() {
     document.addEventListener("keydown", keyboardContext);
     return () => document.removeEventListener("keydown", keyboardContext);
   }, []);
-  useEffect(() => {
-    if (!("__TAURI_INTERNALS__" in window)) return;
-    let cancelled = false;
-    let requestEpoch = 0;
-    const invalidateRequest = () => {
-      requestEpoch++;
-    };
-    // A delayed frame acknowledgement must not replace a newer menu or undo
-    // an Escape/click that the user made while the native request was pending.
-    document.addEventListener("contextmenu", invalidateRequest, true);
-    document.addEventListener("pointerdown", invalidateRequest, true);
-    document.addEventListener("keydown", invalidateRequest, true);
-    let unsubscribe: (() => void) | undefined;
-    void import("@tauri-apps/api/event")
-      .then(async ({ listen }) => {
-        unsubscribe = await listen<{
-          requestId: number;
-          clientX: number;
-          clientY: number;
-          imageSrc?: string;
-          linkUrl?: string;
-          selection?: string;
-        }>("harbor:frame-context-menu", async ({ payload }) => {
-          const epoch = ++requestEpoch;
-          if (
-            cancelled ||
-            !Number.isFinite(payload.requestId) ||
-            !Number.isFinite(payload.clientX) ||
-            !Number.isFinite(payload.clientY)
-          )
-            return;
-          const imageSrc =
-            typeof payload.imageSrc === "string" &&
-            /^(https?:|data:image\/)/i.test(payload.imageSrc)
-              ? payload.imageSrc
-              : undefined;
-          const link =
-            typeof payload.linkUrl === "string" && parseExternalLink(payload.linkUrl).ok
-              ? payload.linkUrl
-              : undefined;
-          const selection =
-            typeof payload.selection === "string" ? payload.selection.slice(0, 100_000) : undefined;
-          if (!imageSrc && !link && !selection) return;
-          const { invoke } = await import("@tauri-apps/api/core");
-          const accepted = await invoke<boolean>("harbor_ack_frame_context", {
-            requestId: payload.requestId,
-            handled: true,
-          }).catch(() => false);
-          if (!accepted || cancelled || epoch !== requestEpoch) return;
-          openAt(
-            { x: payload.clientX, y: payload.clientY },
-            {
-              kind: "content",
-              navigation: false,
-              link,
-              selection,
-              image: imageSrc ? { src: imageSrc } : undefined,
-            },
-          );
-        });
-        if (cancelled) unsubscribe();
-      })
-      .catch(() => {
-        /* Native frame menus retain their fallback if the bridge is unavailable. */
-      });
-    return () => {
-      cancelled = true;
-      document.removeEventListener("contextmenu", invalidateRequest, true);
-      document.removeEventListener("pointerdown", invalidateRequest, true);
-      document.removeEventListener("keydown", invalidateRequest, true);
-      unsubscribe?.();
-    };
-  }, [topPath, activeProfile?.id, authorId, openAt]);
 
   const inSession = snapshot.state === "joined";
   const isHost = inSession && snapshot.hostClientId === clientId;

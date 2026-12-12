@@ -101,15 +101,6 @@ test("builds a version entry with installers from release assets", () => {
     prerelease: false,
     assets: [
       {
-        name: "harbor-shipyard-v1.0.1-beta.exe",
-        browser_download_url: "https://example.com/harbor-shipyard.exe",
-        size: 10,
-      },
-      {
-        name: "harbor-shipyard-v1.0.1-beta.exe.sig",
-        browser_download_url: "https://example.com/harbor-shipyard.exe.sig",
-      },
-      {
         name: "Harbor_1.0.1_aarch64.dmg",
         browser_download_url: "https://example.com/Harbor_1.0.1_aarch64.dmg",
       },
@@ -118,9 +109,6 @@ test("builds a version entry with installers from release assets", () => {
   assert.equal(parsed?.version, "1.0.1");
   assert.equal(parsed?.channel, "beta");
   assert.equal(parsed?.date, "2026-10-21");
-  assert.equal(parsed?.win, "https://example.com/harbor-shipyard.exe");
-  assert.equal(parsed?.winSig, "https://example.com/harbor-shipyard.exe.sig");
-  assert.equal(parsed?.winSize, 10);
   assert.equal(parsed?.mac, "https://example.com/Harbor_1.0.1_aarch64.dmg");
   assert.equal(
     parsed?.summary,

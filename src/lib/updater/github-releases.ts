@@ -118,8 +118,6 @@ export async function githubVersionHistory(): Promise<VersionEntry[]> {
     version: release.version,
     date: release.date ?? undefined,
     notes: release.summary ?? undefined,
-    win: release.win ?? undefined,
-    winSig: release.winSig ?? undefined,
     mac: release.mac ?? undefined,
     channel: release.channel,
   }));

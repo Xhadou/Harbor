@@ -1,12 +1,10 @@
-import { isMacDesktop, isWindowsDesktop } from "@/lib/platform";
+import { isMacDesktop } from "@/lib/platform";
 import { githubVersionHistory } from "./github-releases";
 
 export type VersionEntry = {
   version: string;
   date?: string;
   notes?: string;
-  win?: string;
-  winSig?: string;
   mac?: string;
   channel?: "beta" | "stable";
 };
@@ -18,7 +16,6 @@ export async function fetchVersionHistory(): Promise<VersionEntry[]> {
 }
 
 export function installerUrl(entry: VersionEntry): string | null {
-  if (isWindowsDesktop()) return entry.win ?? null;
   if (isMacDesktop()) return entry.mac ?? null;
   return null;
 }

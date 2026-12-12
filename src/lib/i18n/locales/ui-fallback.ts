@@ -68,8 +68,6 @@ const uiFallback: Record<string, string> = {
   "Previous seasons": "Previous seasons",
   "More seasons": "More seasons",
   "No season synopsis available.": "No season synopsis available.",
-  "Show Harbor": "Show Harbor",
-  "Could not apply this change. Try again.": "Could not apply this change. Try again.",
   "Hide watched titles in the featured hero": "Hide watched titles in the featured hero",
   "Hide watched titles": "Hide watched titles",
   "Skip recommendations you've already watched. Uses the same watch history as Hide watched titles in the featured hero.":
@@ -859,7 +857,6 @@ const uiFallback: Record<string, string> = {
   "Remove from your teams": "Remove from your teams",
   "Remove this stream": "Remove this stream",
   Renderer: "Renderer",
-  "Rendering backend": "Rendering backend",
   "Renders mpv inline so playback lives in Harbor itself. Turn off to open it in a separate window instead.":
     "Renders mpv inline so playback lives in Harbor itself. Turn off to open it in a separate window instead.",
   "Renders subtitles in a heavier weight. Turn off to use your font's normal weight.":
@@ -999,7 +996,6 @@ const uiFallback: Record<string, string> = {
   T: "T",
   "TMDB, Fanart, TVDB, OMDb and RPDB supply posters, artwork and ratings. Adding your own free keys makes artwork load faster and more completely.":
     "TMDB, Fanart, TVDB, OMDb and RPDB supply posters, artwork and ratings. Adding your own free keys makes artwork load faster and more completely.",
-  "Takes effect the next time Harbor starts.": "Takes effect the next time Harbor starts.",
   "Test a stream title": "Test a stream title",
   "That pack could not be imported.": "That pack could not be imported.",
   "That page answered {status} and sent nothing back.":

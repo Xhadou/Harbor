@@ -178,7 +178,7 @@ export default defineConfig(({ mode }) => {
       : {
           build: {
             rollupOptions: {
-              input: { main: "index.html", tray: "tray.html" },
+              input: { main: "index.html" },
               // In the Mac edition nothing may run on behalf of a section that was left
               // out. Without this, a module of that section that is still imported
               // somewhere keeps whatever it does at load (stores, listeners) and all the
