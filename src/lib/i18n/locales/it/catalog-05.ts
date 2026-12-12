@@ -826,7 +826,6 @@ const catalog05: Record<string, string> = {
   Notifications: "Notifiche",
   Now: "Ora",
   "Now Playing": "In riproduzione",
-  "Now Playing card": "Scheda In riproduzione",
   "Now on Harbor": "Ora su Harbor",
   "Now playing": "In riproduzione",
   "Now playing: {label}": "In riproduzione: {label}",

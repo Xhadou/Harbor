@@ -18,7 +18,6 @@ const settings: Record<string, string> = {
   "Custom model id": "ID mô hình tùy chỉnh",
   "Use live web context (Jina Reader)": "Dùng ngữ cảnh web trực tiếp (Jina Reader)",
   "Jina API key": "Khóa API Jina",
-  "Song ID provider (AudD / Gemini)": "Nhà cung cấp nhận diện bài hát (AudD / Gemini)",
   "Show an on-disk badge on cards": "Hiển thị huy hiệu có sẵn trên ổ đĩa trên thẻ",
   "Minimum file size (local scan)": "Kích thước tệp tối thiểu (quét cục bộ)",
   "Local playback preference (Ask / Play local / Stream)":
@@ -591,7 +590,6 @@ const settings: Record<string, string> = {
   "Open library": "Mở thư viện",
   "Pick a layout, set colors and fonts. No code needed.":
     "Chọn bố cục, đặt màu sắc và phông chữ. Không cần viết mã.",
-  "Window title bar": "Thanh tiêu đề cửa sổ",
   "Use your operating system's native title bar and window buttons instead of Harbor's built-in ones. Handy if the in-app buttons ever feel out of reach, like during playback.":
     "Dùng thanh tiêu đề và các nút cửa sổ gốc của hệ điều hành thay cho các nút tích hợp của Harbor. Hữu ích khi các nút trong ứng dụng khó thao tác, chẳng hạn lúc đang phát.",
   "{name} imported to your library": "Đã nhập {name} vào thư viện",

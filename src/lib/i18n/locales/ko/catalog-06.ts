@@ -86,8 +86,6 @@ const catalog06: Record<string, string> = {
   "Minimal source rows": "간소화된 소스 행",
   "Minimum file size": "최소 파일 크기",
   "Minimum file size (local scan)": "최소 파일 크기(로컬 스캔)",
-  "Missing AudD key": "AudD 키가 없습니다",
-  "Missing Gemini API key": "Gemini API 키가 없습니다",
   "Mix surround sound down to stereo": "서라운드 사운드를 스테레오로 다운믹스",
   "Mob & Cops": "갱단과 경찰",
   "Mob Cinema": "마피아 영화",
@@ -677,7 +675,6 @@ const catalog06: Record<string, string> = {
   Notifications: "알림",
   Now: "지금",
   "Now Playing": "현재 재생 중",
-  "Now Playing card": "지금 재생 중 카드",
   "Now playing": "현재 경기 중",
   "Now playing touchpad. Swipe to move focus on the display, tap to select.":
     "현재 재생 중 터치패드. 스와이프하여 디스플레이의 포커스를 이동하고 탭하여 선택하세요.",

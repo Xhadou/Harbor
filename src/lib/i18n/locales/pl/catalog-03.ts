@@ -129,7 +129,6 @@ const catalog03: Record<string, string> = {
     "Prawidłowo oznaczonych wydań tego tytułu nadal jest niewiele. Przed odtworzeniem sprawdź nazwę i rozmiar pliku.",
   "Clean releases for this title haven't surfaced yet. The result below may not match the title you're looking for, so confirm the filename and size before playing.":
     "Nie pojawiły się jeszcze prawidłowo oznaczone wydania tego tytułu. Poniższy wynik może nie odpowiadać szukanemu tytułowi, dlatego przed odtworzeniem sprawdź nazwę i rozmiar pliku.",
-  "Clean transparent": "Proste i przezroczyste",
   "Cleaner grid for when your poster service already prints the title onto the artwork.":
     "Prostsza siatka na wypadek, gdy usługa plakatów już umieszcza tytuł na grafice.",
   "Cleaner grid when your poster service already prints the title on the artwork.":
@@ -511,7 +510,6 @@ const catalog03: Record<string, string> = {
     "Nie znaleziono awatara AniList na Twoim koncie.",
   "Couldn't find this computer's Wi-Fi address.":
     "Nie udało się znaleźć adresu Wi-Fi tego komputera.",
-  "Couldn't identify the song": "Nie udało się rozpoznać utworu",
   "Couldn't import that file. {error}": "Nie udało się zaimportować tego pliku. {error}",
   "Couldn't install. Double-check the URL and try again.":
     "Nie udało się zainstalować. Sprawdź dokładnie adres URL i spróbuj ponownie.",

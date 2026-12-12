@@ -946,7 +946,6 @@ const catalogDF: Record<string, string> = {
   "Front row seat": "सबसे आगे की सीट",
   "Frontier Classics": "फ्रंटियर क्लासिक्स",
   "Frontline Valor": "फ्रंटलाइन वीरता",
-  "Frost the top bar on scroll": "स्क्रॉल करने पर ऊपरी बार पर फ्रॉस्ट इफ़ेक्ट दें",
   "Frosted glass": "फ्रॉस्टेड ग्लास",
   "Frosted, refractive surfaces on Harbor's floating controls.":
     "Harbor के फ़्लोटिंग कंट्रोल पर फ्रॉस्टेड, अपवर्तक सतहें।",

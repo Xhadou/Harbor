@@ -112,8 +112,6 @@ const catalog02: Record<string, string> = {
   "Artwork and rows": "Grafiki i wiersze",
   "Artwork, rows and collections": "Grafiki, rzędy i kolekcje",
   "As aired": "Według emisji",
-  "As you scroll, the top bar frosts over the content beneath it. Off by default; it uses a blur, so leave it off on lower-end machines.":
-    "Podczas przewijania górny pasek pokrywa się efektem szronu na tle znajdującej się pod nim zawartości. Domyślnie wyłączone. Efekt używa rozmycia, więc na mniej wydajnych urządzeniach lepiej pozostawić go wyłączonym.",
   Ascending: "Rosnąco",
   Ask: "Pytaj",
   "Ask AI": "Zapytaj AI",
@@ -134,9 +132,6 @@ const catalog02: Record<string, string> = {
   "At Bats": "Podejścia do odbicia",
   "At least 6 characters.": "Co najmniej 6 znaków.",
   "At least 8 characters": "Co najmniej 8 znaków",
-  AudD: "AudD",
-  "AudD API token": "Token API AudD",
-  "AudD · in-player song ID": "AudD · rozpoznawanie utworów w odtwarzaczu",
   Audience: "Widzowie",
   Audio: "Dźwięk",
   "Audio (normalize, bass, night mode)": "Dźwięk (normalizacja, basy, tryb nocny)",

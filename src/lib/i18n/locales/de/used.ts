@@ -3,7 +3,6 @@ const used: Record<string, string> = {
     "@{handle} wird aus deiner Freundesliste entfernt. Du kannst die Person später wieder hinzufügen.",
   "A compact upright slider that boosts past 100 percent.":
     "Ein kompakter vertikaler Regler, der über 100 Prozent hinaus verstärkt.",
-  "AI (Gemini)": "KI (Gemini)",
   Accept: "Akzeptieren",
   "Add a TMDB key to load rankings": "Füge einen TMDB-Schlüssel hinzu, um Ranglisten zu laden",
   "Addon wait time": "Add-on-Wartezeit",
@@ -14,7 +13,6 @@ const used: Record<string, string> = {
   "Any rating": "Beliebige Bewertung",
   "Anyone can find and join from search":
     "Jeder kann die Gruppe über die Suche finden und beitreten",
-  AudD: "AudD",
   "Auto-adjusts styled (ASS) subtitles so dialogue stays the same size across files, while keeping their colors, fonts, and sign placement.":
     "Passt formatierte Untertitel (ASS) automatisch so an, dass Dialoge in allen Dateien gleich groß bleiben, während Farben, Schriftarten und die Platzierung von Schildern erhalten bleiben.",
   "Autoplay profile songs": "Profilsongs automatisch abspielen",

@@ -450,8 +450,6 @@ const catalog: Record<string, string> = {
     "Pengaturan untuk pengguna mahir. Sisipkan CSS, JS, dan HTML Anda sendiri ke Harbor. Tersimpan di Pengaturan lokal Anda; tidak ada yang dikirim dari perangkat Anda.",
   "Powers everything on this page: the web app, the phone remote, and the manga reader remote.":
     "Mendukung semua yang ada di halaman ini: aplikasi web, remote ponsel, dan remote pembaca manga.",
-  "Powers the Identify song button in the player.":
-    "Mendukung tombol Identifikasi lagu di pemutar.",
   "Powers the Identify-song button in the player. Get a token at":
     "Mendukung tombol Identifikasi lagu di pemutar. Dapatkan token di",
   "Practise law in court for them": "Mewakili mereka sebagai pengacara di pengadilan",

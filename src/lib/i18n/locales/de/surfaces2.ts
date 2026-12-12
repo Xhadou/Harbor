@@ -197,7 +197,6 @@ const surfaces2: Record<string, string> = {
   "We originally built this as our own personal client. We love {service} so much and wanted to put our own spin on a protocol we use almost daily. It started as a simple, clean player, and as our friends started using it too, it grew into something bigger: watch together, instant play, and a lot more.":
     "Ursprünglich haben wir dies als unseren eigenen Client entwickelt. Wir lieben {service} so sehr, dass wir einem Protokoll, das wir fast täglich nutzen, unsere eigene Note verleihen wollten. Angefangen hat alles mit einem einfachen, übersichtlichen Player. Als auch unsere Freunde ihn nutzten, wurde daraus etwas Größeres: gemeinsam schauen, sofortige Wiedergabe und vieles mehr.",
   "What is shared": "Was geteilt wird",
-  "Windows only.": "Nur unter Windows.",
   Winners: "Gewinner",
   "Works without a key at low volume; add a key for higher quotas.":
     "Funktioniert bei geringer Nutzung ohne Schlüssel. Füge für höhere Kontingente einen Schlüssel hinzu.",

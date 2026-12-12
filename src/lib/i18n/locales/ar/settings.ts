@@ -31,7 +31,6 @@ const settings: Record<string, string> = {
   "Custom model id": "معرّف نموذج مخصّص",
   "Use live web context (Jina Reader)": "استخدام سياق الويب المباشر (Jina Reader)",
   "Jina API key": "مفتاح API الخاص بـ Jina",
-  "Song ID provider (AudD / Gemini)": "مزوّد التعرّف على الأغاني (AudD / Gemini)",
   "Show SIMKL score on cards": "إظهار تقييم SIMKL على البطاقات",
   "Show an on-disk badge on cards": 'إظهار شارة "على القرص" على البطاقات',
   "Minimum file size (local scan)": "الحد الأدنى لحجم الملف (الفحص المحلي)",
@@ -143,11 +142,6 @@ const settings: Record<string, string> = {
   "As aired": "كما عُرض",
   Ask: "اسأل",
   "Ask before leaving": "السؤال قبل المغادرة",
-  "AudD API token": "رمز API لـ AudD",
-  "AudD · in-player song ID": "AudD · التعرّف على الأغاني داخل المشغّل",
-  "Song ID provider": "مزوّد التعرّف على الأغاني",
-  "Gemini · in-player song ID": "Gemini · التعرّف على الأغاني داخل المشغّل",
-  "Gemini API key": "مفتاح API لـ Gemini",
   Audience: "الجمهور",
   "Augments AI picks with current web results before asking the model. Powered by":
     "يُعزّز اختيارات AI بنتائج الويب الحالية قبل سؤال النموذج. مدعوم من",
@@ -1053,7 +1047,6 @@ const settings: Record<string, string> = {
   "Open library": "فتح المكتبة",
   "Pick a layout, set colors and fonts. No code needed.":
     "اختر تخطيطاً، وعيّن الألوان والخطوط. بدون برمجة.",
-  "Window title bar": "شريط عنوان النافذة",
   "Use your operating system's native title bar and window buttons instead of Harbor's built-in ones. Handy if the in-app buttons ever feel out of reach, like during playback.":
     "استخدم شريط عنوان النظام وأزرار النافذة الأصلية بدلاً من المدمجة في Harbor. مفيد إذا كانت الأزرار داخل التطبيق صعبة الوصول، كما يحدث أثناء التشغيل.",
   "{name} imported to your library": "{name} تم استيرادها إلى مكتبتك",

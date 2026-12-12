@@ -771,9 +771,6 @@ const sweepE: Record<string, string> = {
   "Something went wrong reaching the ranking feed.": "连接排名数据源时出错。",
   "Something went wrong.": "出了点问题。",
   Song: "歌曲",
-  "Song ID provider": "歌曲识别服务商",
-  "Song ID provider (AudD / Gemini)": "歌曲识别提供商（AudD / Gemini）",
-  "Song identification": "歌曲识别",
   soon: "即将推出",
   Soon: "即将推出",
   "Sorry this one is not better. Tell us what went wrong and we will fix it for you.":

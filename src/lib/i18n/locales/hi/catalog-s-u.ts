@@ -628,7 +628,6 @@ const catalogSU: Record<string, string> = {
   "Show thumbnail preview on hover": "होवर करने पर थंबनेल का प्रीव्यू दिखाएँ",
   "Show title": "शीर्षक दिखाएँ",
   "Show release name": "रिलीज़ का नाम दिखाएँ",
-  "Show track details": "ट्रैक का विवरण दिखाएँ",
   "Show while browsing": "ब्राउज़ करते समय दिखाएँ",
   "Show while paused": "रुके होने पर दिखाएँ",
   "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Harbor photo. Free at anilist.co.":
@@ -862,10 +861,6 @@ const catalogSU: Record<string, string> = {
   "Something went wrong reaching the ranking feed.": "रैंकिंग फ़ीड तक पहुँचने में कुछ गड़बड़ी हुई।",
   "Something went wrong.": "कुछ गड़बड़ी हुई।",
   Song: "गाना",
-  "Song ID provider": "गाना पहचानने की सेवा",
-  "Song ID provider (AudD / Gemini)": "गाना पहचानने की सेवा (AudD / Gemini)",
-  "Song identification": "गाने की पहचान",
-  "Song identification failed": "गाने की पहचान नहीं हो सकी",
   Soon: "जल्द",
   "Sorry this one is not better. Tell us what went wrong and we will fix it for you.":
     "खेद है कि यह बेहतर नहीं है। हमें बताएँ कि क्या गड़बड़ी हुई और हम इसे आपके लिए ठीक कर देंगे।",
@@ -1960,7 +1955,6 @@ const catalogSU: Record<string, string> = {
   "Top {n}, ranked by the work they left behind": "अपने पीछे छोड़े काम के आधार पर रैंक किए गए शीर्ष {n}",
   "Top · left": "ऊपर · बाएँ",
   "Top · right": "ऊपर · दाएँ",
-  "Top-right controls": "ऊपर दाईं ओर के कंट्रोल",
   "TorBox API key": "TorBox API कुंजी",
   "Torrent link": "टोरेंट लिंक",
   "P2P streaming": "P2P स्ट्रीमिंग",

@@ -28,8 +28,6 @@ const chrome: Record<string, string> = {
   "search.placeholder": "ابحث عن أفلام ومسلسلات وأشخاص…",
 
   "chrome.minimize": "تصغير",
-  "chrome.maximize": "تكبير",
-  "chrome.restore": "استعادة",
   "chrome.watchTogether": "المشاهدة معًا",
   "chrome.scrollForMore": "مرّر لرؤية المزيد",
   "chrome.backToTop": "العودة إلى الأعلى",

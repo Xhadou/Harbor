@@ -11,9 +11,6 @@ const catalogGI: Record<string, string> = {
   Gamma: "गामा",
   "Gamma (midtones)": "गामा (मिडटोन)",
   "Gangster Opera": "गैंगस्टर ओपेरा",
-  Gemini: "Gemini",
-  "Gemini API key": "Gemini API कुंजी",
-  "Gemini · in-player song ID": "Gemini · प्लेयर में गाने की ID",
   General: "सामान्य",
   "General Sans": "General Sans",
   "Generate a Cloudflare API token with": "इसके साथ Cloudflare API टोकन जनरेट करें",
@@ -372,7 +369,6 @@ const catalogGI: Record<string, string> = {
   "Harbor's in-app installer animates the manifest install and keeps you in context. Anything Harbor installs is also synced to your Stremio account, so the official app stays the canonical library. Turn this off and Stremio becomes the only handler for stremio:// links; Harbor still installs anything you trigger from inside the app (Configure & install, paste, drag-and-drop).":
     "Harbor का इन-ऐप इंस्टॉलर मैनिफ़ेस्ट इंस्टॉल होने का एनिमेशन दिखाता है और आपको वहीं बनाए रखता है। Harbor जो कुछ भी इंस्टॉल करता है, वह आपके Stremio अकाउंट से भी सिंक होता है, इसलिए आधिकारिक ऐप ही आपकी मुख्य लाइब्रेरी बना रहता है। इसे बंद करने पर stremio:// लिंक केवल Stremio में खुलेंगे; ऐप के अंदर से शुरू की गई कोई भी चीज़ Harbor फिर भी इंस्टॉल करेगा (कॉन्फ़िगर & इंस्टॉल करें, पेस्ट, ड्रैग-एंड-ड्रॉप)।",
   "Harbor's native player chrome.": "Harbor के अपने प्लेयर कंट्रोल।",
-  "Harbor's own bar": "Harbor की अपनी पट्टी",
   "Harbor's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
     "Harbor के अपने मेन्यू और लेबल। सबटाइटल की भाषाएँ बाद में सेट की जाती हैं और आप दोनों को सेटिंग्स में बदल सकते हैं।",
   "Harbor's player applies the interpolation itself, embedded like normal playback, and starts SVP Manager in the tray for licensing. Restart playback to apply. If video goes black or won't start, turn this off.":
@@ -668,8 +664,6 @@ const catalogGI: Record<string, string> = {
   "Iconic Long-Runners": "लंबे समय से चल रहे प्रतिष्ठित शीर्षक",
   "Identify every file by its name and pull fresh titles and artwork from TMDB.":
     "हर फ़ाइल को उसके नाम से पहचानें और TMDB से नए शीर्षक व आर्टवर्क लें।",
-  "Identify song": "गाना पहचानें",
-  "Identify the current song": "मौजूदा गाना पहचानें",
   "Identify this title before exporting.": "एक्सपोर्ट करने से पहले इस शीर्षक को पहचानें।",
   "Identity matches from content hashing and the community database always apply on their own. Timing worked out from the audio only offers a fix until it has earned trust. Turn this on to let those audio-derived fixes apply automatically too.":
     "कंटेंट हैशिंग और कम्युनिटी डेटाबेस से मिले पहचान संबंधी मिलान हमेशा अपने आप लागू होते हैं। केवल ऑडियो से निकाली गई टाइमिंग भरोसेमंद साबित होने तक सिर्फ़ एक वैकल्पिक सुधार के रूप में उपलब्ध रहती है। उन ऑडियो-आधारित सुधारों को भी अपने आप लागू करने के लिए इसे चालू करें।",

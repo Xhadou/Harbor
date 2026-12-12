@@ -130,8 +130,6 @@ const catalog05: Record<string, string> = {
   "Iconic Long-Runners": "상징적인 장수 시리즈",
   "Identify every file by its name and pull fresh titles and artwork from TMDB.":
     "파일 이름으로 각 파일을 식별하고 TMDB에서 최신 제목과 아트워크를 가져옵니다.",
-  "Identify song": "노래 찾기",
-  "Identify the current song": "현재 노래 찾기",
   "Identify this title before exporting.": "내보내기 전에 이 작품을 식별하세요.",
   "Identity matches from content hashing and the community database always apply on their own. Timing worked out from the audio only offers a fix until it has earned trust. Turn this on to let those audio-derived fixes apply automatically too.":
     "콘텐츠 해시 및 커뮤니티 데이터베이스에서 확인된 일치 항목은 항상 자동 적용됩니다. 오디오만으로 계산한 타이밍은 신뢰도가 확보될 때까지 수정 제안으로만 제공됩니다. 오디오 기반 수정도 자동으로 적용하려면 켜세요.",
@@ -628,7 +626,6 @@ const catalog05: Record<string, string> = {
   "Link copied": "링크 복사됨",
   "Links are not allowed in comments": "댓글에는 링크를 사용할 수 없습니다",
   "Liquid Glass": "리퀴드 글래스",
-  "Liquid glass": "리퀴드 글래스",
   List: "목록",
   "List URL or ID": "목록 URL 또는 ID",
   "List full": "목록이 가득 찼습니다",
@@ -640,7 +637,6 @@ const catalog05: Record<string, string> = {
   Listen: "듣기",
   Listening: "듣는 중",
   "Listening for Harbors": "Harbor 검색 중",
-  "Listening…": "듣는 중…",
   Lists: "목록",
   Literary: "문학",
   Live: "라이브",

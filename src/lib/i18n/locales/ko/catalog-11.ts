@@ -606,8 +606,6 @@ const catalog11: Record<string, string> = {
   "Which line sits where while both are on screen.":
     "두 자막이 화면에 함께 표시될 때 각 줄의 위치입니다.",
   "Which order": "정렬 순서",
-  "Which service names the track when you tap Identify song in the player.":
-    "플레이어에서 노래 찾기를 탭했을 때 트랙을 식별할 서비스입니다.",
   "Which subtitle Harbor lands on when more than one is available.":
     "자막이 여러 개일 때 Harbor가 처음 선택할 자막입니다.",
   "Which subtitle languages, in order?": "자막 언어 우선순위",
@@ -639,10 +637,7 @@ const catalog11: Record<string, string> = {
   "Wild Bunch Era": "와일드 번치 시대",
   Win: "수상",
   Window: "창",
-  "Window buttons (minimize, maximize, close)": "창 버튼(최소화, 최대화, 닫기)",
-  "Window title bar": "창 제목 표시줄",
   Windowed: "창 모드",
-  "Windows only.": "Windows 전용입니다.",
   Winner: "수상자",
   Winners: "수상작",
   "Winning films & shows": "수상 영화 및 시리즈",

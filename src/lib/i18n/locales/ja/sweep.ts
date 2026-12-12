@@ -584,7 +584,6 @@ const sweep: Record<string, string> = {
   Fubo: "Fubo",
   FuboTV: "FuboTV",
   "Full description": "詳細な説明",
-  Gemini: "Gemini",
   "General Sans": "General Sans",
   "Genre shelves are built from TMDB. Add a key in Setup to fill this one.":
     "ジャンル別の棚はTMDBから作成されます。この棚を表示するには、セットアップでキーを追加してください。",
@@ -654,7 +653,6 @@ const sweep: Record<string, string> = {
     "Harborは英語を基準に開発されています。多言語対応は一部に限られるため、通常はHarborのフィルターで見つからない作品をアドオンが補います。ほかの言語を話せて協力したい方のために、ソースコードを公開しています。",
   "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.":
     "Harbor内蔵のHDRからSDRへの変換がオンです。こちらを使用するには、「映像調整」でオフにしてください。両方を有効にすると、映像が二重に処理されます。",
-  "Harbor's own bar": "Harbor独自のバー",
   "Harbor's public relay": "Harborの公開リレー",
   "Harbors on your network": "ネットワーク上のHarbor",
   "Hard outline": "くっきりした輪郭",
@@ -711,8 +709,6 @@ const sweep: Record<string, string> = {
   "I have saved my recovery code": "リカバリーコードを保存しました",
   "I need to sign up": "登録が必要です",
   IMDb: "IMDb",
-  "Identify song": "曲を識別",
-  "Identify the current song": "再生中の曲を識別",
   "Idle for now": "現在は待機中",
   "If nothing works, everything here can be done on the TV itself.":
     "うまくいかない場合は、すべてテレビ本体で操作できます。",
@@ -955,7 +951,6 @@ const sweep: Record<string, string> = {
   "Nothing you have already set is lost. Harbor picks this back up where you left it.":
     "設定済みの内容は失われません。Harborは中断したところから再開します。",
   Notifications: "通知",
-  "Now Playing card": "再生中カード",
   "Now on Harbor": "Harborで配信中",
   "Nudge the daily Home rows toward your region and languages so local releases surface instead of the same worldwide list. Turn it off to see the unweighted picks.":
     "ホームのデイリーセクションを地域や言語に合わせて調整し、世界共通の同じリストではなく現地の新作を表示します。オフにすると、重み付けなしのおすすめが表示されます。",
@@ -1097,8 +1092,6 @@ const sweep: Record<string, string> = {
   "Poster card size": "ポスターカードのサイズ",
   'Posters, logos, and title art load in the first available language from this list. "Original" uses the title\'s own language. Needs a TMDB key.':
     "ポスター、ロゴ、タイトルアートは、このリストで最初に利用できる言語で読み込まれます。「オリジナル」では作品自体の言語を使用します。TMDB キーが必要です。",
-  "Powers the Identify song button in the player.":
-    "プレイヤーの「曲を特定」ボタンに使用されます。",
   "Premium movies": "プレミアム映画",
   "Prepares up to two provider-confirmed cached debrid sources while the picker is open, so Play can start sooner. This may create or update transfers on your debrid account before you click Play. It never touches P2P or uncached sources, is rate-limited, and keeps prepared links in memory for two minutes only. Off by default.":
     "ソース選択画面を開いている間に、プロバイダーがキャッシュ済みと確認した debrid ソースを最大2件準備し、再生を早く開始できるようにします。「再生」を押す前に、debrid アカウントで転送が作成または更新される場合があります。P2P や未キャッシュのソースには一切アクセスしません。リクエスト頻度は制限され、準備したリンクはメモリに2分間だけ保持されます。初期設定ではオフです。",
@@ -1298,7 +1291,6 @@ const sweep: Record<string, string> = {
   "Show instructions": "手順を表示",
   "Show pages (resume scroll)": "作品ページ（スクロール位置を復元）",
   "Show the clock while playing": "再生中に時計を表示",
-  "Show track details": "トラックの詳細を表示",
   "Show {label}": "{label}を表示",
   "Shown at the same time as your main subtitle.": "メイン字幕と同時に表示されます。",
   Shrink: "縮小",
@@ -1343,7 +1335,6 @@ const sweep: Record<string, string> = {
   "Softer restore. Kinder to compressed or noisy sources.":
     "より穏やかに復元します。圧縮されたソースやノイズの多いソースに適しています。",
   "Solid box": "ベタ塗りのボックス",
-  "Song identification": "楽曲認識",
   Sorting: "並べ替え",
   "Sound on": "音声オン",
   "Sound profile": "サウンドプロファイル",
@@ -1668,8 +1659,6 @@ const sweep: Record<string, string> = {
   "Which end of the poster the score chip rides on.":
     "ポスターのどちら側に評価バッジを表示するか。",
   "Which line sits where while both are on screen.": "両方の行を表示するときの各行の位置。",
-  "Which service names the track when you tap Identify song in the player.":
-    "プレイヤーで「曲を特定」をタップしたときに、曲名を特定するサービス。",
   "Which subtitle Harbor lands on when more than one is available.":
     "複数ある場合にHarborが選択する字幕。",
   "Which subtitle languages, in order?": "字幕言語の優先順位は？",
@@ -1683,7 +1672,6 @@ const sweep: Record<string, string> = {
   "Whole runs gathered so nothing arrives out of sequence.":
     "全話をまとめて取得し、順番が前後しないようにします。",
   Window: "ウィンドウ",
-  "Window buttons (minimize, maximize, close)": "ウィンドウボタン（最小化、最大化、閉じる）",
   "Wipes engine data and starts fresh on a new port.":
     "エンジンデータを消去し、新しいポートで最初から開始します。",
   Wordmark: "ワードマーク",

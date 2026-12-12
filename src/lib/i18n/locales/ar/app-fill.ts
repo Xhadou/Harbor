@@ -583,8 +583,6 @@ const appFill: Record<string, string> = {
   "More episodes": "حلقات أكثر",
   "Playback pauses when the timer runs out. Works for movies too: one movie counts as one episode.":
     "يتوقف التشغيل مؤقتًا عند انتهاء المؤقّت. يعمل مع الأفلام أيضًا: يُحتسب الفيلم الواحد كحلقة واحدة.",
-  "Close Harbor?": "إغلاق Harbor؟",
-  "Ask a grown-up before you close.": "اسأل أحد الكبار قبل الإغلاق.",
   Stay: "البقاء",
   "An error occurred": "حدث خطأ",
   Directors: "المخرجون",

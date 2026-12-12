@@ -643,7 +643,6 @@ const sweep: Record<string, string> = {
   Fubo: "Fubo",
   FuboTV: "FuboTV",
   "Full description": "Descripción completa",
-  Gemini: "Gemini",
   "General Sans": "General Sans",
   "Genre shelves are built from TMDB. Add a key in Setup to fill this one.":
     "Las secciones de géneros se crean a partir de TMDB. Agrega una clave en Configuración para completar esta sección.",
@@ -709,7 +708,6 @@ const sweep: Record<string, string> = {
     "Harbor se creó en inglés. La compatibilidad con otros idiomas es parcial, por lo que tus complementos suelen encontrar lo que los filtros de Harbor no detectan. Si hablas otro idioma y quieres ayudar, el código fuente es abierto.",
   "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.":
     "La conversión integrada de HDR a SDR de Harbor está activada. Desactívala en Ajuste de video para usar esta opción. Si ambas están activas, la imagen se procesa dos veces.",
-  "Harbor's own bar": "Barra propia de Harbor",
   "Harbor's public relay": "Retransmisor público de Harbor",
   "Harbors on your network": "Instancias de Harbor en tu red",
   "Hard outline": "Contorno marcado",
@@ -774,8 +772,6 @@ const sweep: Record<string, string> = {
   "I have one": "Tengo uno",
   "I have saved my recovery code": "Guardé mi código de recuperación",
   "I need to sign up": "Necesito registrarme",
-  "Identify song": "Identificar canción",
-  "Identify the current song": "Identificar la canción actual",
   "Idle for now": "Inactivo por ahora",
   "If nothing works, everything here can be done on the TV itself.":
     "Si nada funciona, puedes hacer todo esto desde la propia TV.",
@@ -1031,7 +1027,6 @@ const sweep: Record<string, string> = {
     "No se perderá nada de lo que ya configuraste. Harbor continuará desde donde lo dejaste.",
   Notifications: "Notificaciones",
   "Now on Harbor": "Ahora en Harbor",
-  "Now Playing card": "Tarjeta de reproducción actual",
   "Nudge the daily Home rows toward your region and languages so local releases surface instead of the same worldwide list. Turn it off to see the unweighted picks.":
     "Orienta las filas diarias de Inicio hacia tu región e idiomas para que aparezcan estrenos locales en vez de la misma lista mundial. Desactívalo para ver las selecciones sin ponderar.",
   "NVIDIA Image Scaling. A light spatial upscaler and sharpener, an alternative to FSR that runs well on any GPU.":
@@ -1182,8 +1177,6 @@ const sweep: Record<string, string> = {
   "Poster card size": "Tamaño de las tarjetas de póster",
   'Posters, logos, and title art load in the first available language from this list. "Original" uses the title\'s own language. Needs a TMDB key.':
     'Los pósteres, logotipos e imágenes de títulos se cargan en el primer idioma disponible de esta lista. "Original" usa el idioma propio del título. Requiere una clave de TMDB.',
-  "Powers the Identify song button in the player.":
-    "Permite usar el botón Identificar canción del reproductor.",
   "Premium movies": "Películas premium",
   "Prepares up to two provider-confirmed cached debrid sources while the picker is open, so Play can start sooner. This may create or update transfers on your debrid account before you click Play. It never touches P2P or uncached sources, is rate-limited, and keeps prepared links in memory for two minutes only. Off by default.":
     "Prepara hasta dos fuentes de debrid en caché confirmadas por el proveedor mientras el selector está abierto, para que la reproducción pueda comenzar antes. Esto puede crear o actualizar transferencias en tu cuenta de debrid antes de que selecciones Reproducir. Nunca interviene en fuentes P2P ni en fuentes sin caché, tiene un límite de solicitudes y solo conserva los enlaces preparados en la memoria durante dos minutos. Está desactivado de forma predeterminada.",
@@ -1383,7 +1376,6 @@ const sweep: Record<string, string> = {
   "Show instructions": "Mostrar instrucciones",
   "Show pages (resume scroll)": "Mostrar páginas (reanudar desplazamiento)",
   "Show the clock while playing": "Mostrar el reloj durante la reproducción",
-  "Show track details": "Mostrar detalles de la pista",
   "Shown at the same time as your main subtitle.":
     "Se muestra al mismo tiempo que el subtítulo principal.",
   Shrink: "Reducir",
@@ -1430,7 +1422,6 @@ const sweep: Record<string, string> = {
   "Softer restore. Kinder to compressed or noisy sources.":
     "Restauración más suave. Ideal para fuentes comprimidas o con ruido.",
   "Solid box": "Cuadro sólido",
-  "Song identification": "Identificación de canciones",
   Sorting: "Orden",
   "Sound on": "Sonido activado",
   "Sound profile": "Perfil de sonido",
@@ -1779,8 +1770,6 @@ const sweep: Record<string, string> = {
     "En qué extremo del póster aparece la insignia de puntuación.",
   "Which line sits where while both are on screen.":
     "Qué línea aparece en cada posición cuando ambas están en pantalla.",
-  "Which service names the track when you tap Identify song in the player.":
-    "Qué servicio identifica la pista cuando tocas Identificar canción en el reproductor.",
   "Which subtitle Harbor lands on when more than one is available.":
     "Qué subtítulo elige Harbor cuando hay más de uno disponible.",
   "Which subtitle languages, in order?": "¿Qué idiomas de subtítulos y en qué orden?",
@@ -1795,7 +1784,6 @@ const sweep: Record<string, string> = {
   "Whole runs gathered so nothing arrives out of sequence.":
     "Temporadas completas reunidas para que nada llegue fuera de orden.",
   Window: "Ventana",
-  "Window buttons (minimize, maximize, close)": "Botones de ventana (minimizar, maximizar, cerrar)",
   "Wipes engine data and starts fresh on a new port.":
     "Borra los datos del motor y comienza de cero en un puerto nuevo.",
   Wiseguys: "Gánsteres",

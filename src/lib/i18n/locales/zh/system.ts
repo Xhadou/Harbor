@@ -223,8 +223,6 @@ const system: Record<string, string> = {
     "点击下方在 Harbor 内置浏览器中打开 {name} 的设置页面。选择所需选项。在其页面上点击“安装”后，Harbor 会自动获取链接并更新该插件。",
   "{n} episodes · {file}": "{n} 集 · {file}",
   "An error occurred": "发生错误",
-  "Gemini API key": "Gemini API 密钥",
-  "AudD API token": "AudD API 令牌",
   "Cache location": "缓存位置",
   "Cap how much disk the cache can use. When it goes over, Harbor deletes the oldest files first. Enforced on launch and as streams close.":
     "限制缓存可占用的磁盘空间。超出限制时，Harbor 会优先删除最旧的文件。该限制会在启动时及播放任务结束时执行。",

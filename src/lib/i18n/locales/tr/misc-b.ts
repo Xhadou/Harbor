@@ -106,8 +106,6 @@ const miscB: Record<string, string> = {
     "Simge {max} KB'tan küçük olmalıdır. Sizinki {size} KB.",
   "Identify every file by its name and pull fresh titles and artwork from TMDB.":
     "Her dosyayı adına göre tanımlayıp güncel başlıkları ve görselleri TMDB'den alın.",
-  "Identify song": "Şarkıyı tanımla",
-  "Identify the current song": "Çalan şarkıyı tanımla",
   "Identify this title before exporting.": "Dışa aktarmadan önce bu içeriği tanımlayın.",
   Idle: "Boşta",
   "Idle for now": "Şimdilik boşta",
@@ -619,7 +617,6 @@ const miscB: Record<string, string> = {
   "Nothing you have already set is lost. Harbor picks this back up where you left it.":
     "Önceden yaptığınız hiçbir ayar kaybolmaz. Harbor kaldığınız yerden devam eder.",
   Notification: "Bildirim",
-  "Now Playing card": "Şu An Oynatılıyor kartı",
   "Now on Harbor": "Şimdi Harbor'da",
   "Nudge the daily Home rows toward your region and languages so local releases surface instead of the same worldwide list. Turn it off to see the unweighted picks.":
     "Dünya genelindeki aynı liste yerine yerel yapımların öne çıkması için günlük Ana Sayfa satırlarını bölgenize ve dillerinize göre uyarlayın. Ağırlıklandırılmamış önerileri görmek için kapatın.",
@@ -933,8 +930,6 @@ const miscB: Record<string, string> = {
   'Posters, logos, and title art load in the first available language from this list. "Original" uses the title\'s own language. Needs a TMDB key.':
     'Posterler, logolar ve başlık görselleri bu listedeki ilk kullanılabilir dilde yüklenir. "Orijinal", yapımın kendi dilini kullanır. TMDB anahtarı gerektirir.',
   "Power tools & diagnostics": "Gelişmiş araçlar ve tanılama",
-  "Powers the Identify song button in the player.":
-    "Oynatıcıdaki Şarkıyı Tanı düğmesini çalıştırır.",
   "Practise law in court for them": "Mahkemede onun adına avukatlık yapmak",
   "Pre-paying the last month's rent": "Son ayın kirasını peşin ödemek",
   "Premium movies": "Premium filmler",

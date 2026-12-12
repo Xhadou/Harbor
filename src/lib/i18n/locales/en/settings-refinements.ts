@@ -15,8 +15,6 @@ const settingsRefinements: Record<string, string> = {
   "30 seconds (default)": "30 seconds (default)",
   "A feature you need does not work.": "A feature you need does not work.",
   "A little more you.": "A little more you.",
-  "A small card with artwork beside the song title.":
-    "A small card with artwork beside the song title.",
   "About {service}": "About {service}",
   "Account & setup": "Account & setup",
   "Activity from adult addons is never shown on Discord.":
@@ -31,8 +29,6 @@ const settingsRefinements: Record<string, string> = {
   "Add {language}": "Add {language}",
   "Adds definition to edges. High values can create visible halos.":
     "Adds definition to edges. High values can create visible halos.",
-  "Adds the song identification button to the player.":
-    "Adds the song identification button to the player.",
   "Adjust how HDR video appears on your screen. Auto is recommended.":
     "Adjust how HDR video appears on your screen. Auto is recommended.",
   "Adjust subtitle size, color, and position for your TV. The preview follows each change.":
@@ -300,10 +296,6 @@ const settingsRefinements: Record<string, string> = {
     "How video plays, how it looks, and what happens between episodes.",
   "Icons & animation": "Icons & animation",
   "Icons, illustrations, and the cat": "Icons, illustrations, and the cat",
-  "Identifies the song with Google Gemini. Get a key at":
-    "Identifies the song with Google Gemini. Get a key at",
-  "Identify songs with Gemini on Windows. Your provider's usage limits apply.":
-    "Identify songs with Gemini on Windows. Your provider's usage limits apply.",
   "If the remote server is unavailable, stop playback instead of streaming over P2P from this device.":
     "If the remote server is unavailable, stop playback instead of streaming over P2P from this device.",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
@@ -343,7 +335,6 @@ const settingsRefinements: Record<string, string> = {
     "Keyboard, controller, remotes, and the big-screen build.",
   "Kids avatar {number}": "Kids avatar {number}",
   "Language preference order": "Language preference order",
-  "Larger artwork with the song title below it.": "Larger artwork with the song title below it.",
   "Leave this on Automatic unless Harbor's interface flickers or stutters. This controls the app window, not video playback.":
     "Leave this on Automatic unless Harbor's interface flickers or stutters. This controls the app window, not video playback.",
   "Let Harbor stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.":

@@ -5,13 +5,11 @@ const used: Record<string, string> = {
     "@{handle} пропадёт из списка друзей. Позже можно добавить снова.",
   "A compact upright slider that boosts past 100 percent.":
     "Компактный вертикальный ползунок с усилением выше 100 процентов.",
-  "AI (Gemini)": "ИИ (Gemini)",
   Accept: "Принять",
   "Addon wait time": "Время ожидания дополнения",
   "Airing now": "Выходит сейчас",
   "Any rating": "Любой рейтинг",
   "Anyone can find and join from search": "Любой может найти группу в поиске и вступить",
-  AudD: "AudD",
   "Auto-adjusts styled (ASS) subtitles so dialogue stays the same size across files, while keeping their colors, fonts, and sign placement.":
     "Автоматически подгоняет стилизованные (ASS) субтитры, чтобы диалоги были одного размера во всех файлах, сохраняя их цвета, шрифты и расположение надписей.",
   "Autoplay profile songs": "Включать музыку профилей",

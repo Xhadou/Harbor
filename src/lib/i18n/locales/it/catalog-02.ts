@@ -346,7 +346,6 @@ const catalog02: Record<string, string> = {
     "Le release di buona qualità per questo titolo sono ancora poche. Controlla il nome e le dimensioni del file prima della riproduzione.",
   "Clean releases for this title haven't surfaced yet. The result below may not match the title you're looking for, so confirm the filename and size before playing.":
     "Non sono ancora disponibili release di buona qualità per questo titolo. Il risultato qui sotto potrebbe non corrispondere al titolo che cerchi, quindi controlla il nome e le dimensioni del file prima della riproduzione.",
-  "Clean transparent": "Trasparente minimalista",
   "Cleaner grid for when your poster service already prints the title onto the artwork.":
     "Griglia più pulita se il servizio di poster inserisce già il titolo nell'immagine.",
   "Cleaner grid when your poster service already prints the title on the artwork.":
@@ -418,7 +417,6 @@ const catalog02: Record<string, string> = {
   "Clock size": "Dimensioni dell'orologio",
   "Clock style": "Stile dell'orologio",
   Close: "Chiudi",
-  "Close Harbor?": "Chiudere Harbor?",
   "Close chapters": "Chiudi i capitoli",
   "Close editor": "Chiudi l'editor",
   "Close guide": "Chiudi la guida",

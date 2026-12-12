@@ -41,8 +41,6 @@ const wired: Record<string, string> = {
     "Ajoutez une clé TMDB dans les paramètres pour accéder aux œuvres primées.",
   "Add an M3U or Xtream playlist in Settings → Live TV to use the guide.":
     "Ajoutez une playlist M3U ou Xtream dans Paramètres → TV en direct pour utiliser le guide.",
-  "Add it in Settings → Library & metadata":
-    "Ajoutez-le dans Paramètres → Bibliothèque et métadonnées",
   "Add preset": "Ajouter un préréglage",
   "Add to My List": "Ajouter à Ma liste",
   "Add to tile {n}": "Ajouter à la vignette {n}",
@@ -187,7 +185,6 @@ const wired: Record<string, string> = {
   "Could not start this torrent.": "Impossible de lancer ce torrent.",
   "Could not update privacy. Try again.":
     "Impossible de mettre à jour la confidentialité. Réessayez.",
-  "Couldn't identify the song": "Impossible d’identifier la chanson",
   "Couldn't load Discover": "Impossible de charger Découvrir",
   "Couldn't load shows": "Impossible de charger les séries",
   "Couldn't load this catalog": "Impossible de charger ce catalogue",
@@ -448,7 +445,6 @@ const wired: Record<string, string> = {
   "link text": "texte du lien",
   Listen: "Écouter",
   Listening: "Écoute en cours",
-  "Listening…": "À l’écoute…",
   Literary: "Littéraire",
   "Live TV can't be synced in a watch party, so playing {name} will leave your party. Everyone else can keep watching together.":
     "La TV en direct ne peut pas être synchronisée dans une session de visionnage, donc lancer {name} vous fera quitter la session. Les autres pourront continuer à regarder ensemble.",
@@ -478,8 +474,6 @@ const wired: Record<string, string> = {
   "Marked as watched": "Marqué comme visionné",
   Menu: "Menu",
   Mid: "Moyen",
-  "Missing AudD key": "Clé AudD manquante",
-  "Missing Gemini API key": "Clé API Gemini manquante",
   "MKV container unsupported": "Conteneur MKV non pris en charge",
   'Most IPTV providers cap simultaneous streams per account (commonly 1–2). If a tile drops to "Stream offline" while others play, your provider may be throttling. Try closing a stream and retrying.':
     "La plupart des fournisseurs IPTV limitent le nombre de flux simultanés par compte (généralement 1–2). Si une vignette passe à « Flux hors ligne » alors que les autres fonctionnent, votre fournisseur limite peut-être le débit. Essayez de fermer un flux, puis réessayez.",
@@ -799,7 +793,6 @@ const wired: Record<string, string> = {
     "L’emplacement commence à être chargé ({count}/{limit}). Le contenu risque de déborder sur les écrans étroits.",
   "Something blew up while rendering. Reload to recover, or send us the technical detail.":
     "Un problème est survenu pendant le rendu. Rechargez pour rétablir l’affichage ou envoyez-nous les détails techniques.",
-  "Song identification failed": "Échec de l’identification du morceau",
   Soon: "Bientôt",
   "Sorry, Harbor crashed the last time it was running. You can review the details and choose whether to send a report.":
     "Désolé, Harbor a planté lors de sa dernière exécution. Vous pouvez consulter les détails et choisir d’envoyer ou non un rapport.",
@@ -967,7 +960,6 @@ const wired: Record<string, string> = {
     "Emplacement de la navigation. Choisissez-en un pour voir le résultat en direct.",
   Wide: "Large",
   Win: "Victoire",
-  "Windows only.": "Sous Windows uniquement.",
   Winners: "Gagnants",
   Wins: "Victoires",
   Won: "Récompensé",

@@ -9,8 +9,6 @@ const settingsRefinements: Record<string, string> = {
   "30 seconds (default)": "30秒（既定）",
   "A feature you need does not work.": "必要な機能が使えません。",
   "A little more you.": "もっと自分らしく。",
-  "A small card with artwork beside the song title.":
-    "曲名の横にアートワークを表示する小さなカードです。",
   "About {service}": "{service}について",
   "Account & setup": "アカウントと初期設定",
   "Activity from adult addons is never shown on Discord.":
@@ -25,7 +23,6 @@ const settingsRefinements: Record<string, string> = {
   "Add {language}": "{language}を追加",
   "Adds definition to edges. High values can create visible halos.":
     "輪郭を鮮明にします。値を高くすると、目立つ縁取りが生じることがあります。",
-  "Adds the song identification button to the player.": "プレーヤーに楽曲認識ボタンを追加します。",
   "Adjust how HDR video appears on your screen. Auto is recommended.":
     "画面上のHDR動画の表示を調整します。「自動」をおすすめします。",
   "Adjust subtitle size, color, and position for your TV. The preview follows each change.":
@@ -295,10 +292,6 @@ const settingsRefinements: Record<string, string> = {
     "動画の再生方法、映像の見え方、エピソード間の動作を設定します。",
   "Icons & animation": "アイコンとアニメーション",
   "Icons, illustrations, and the cat": "アイコン、イラスト、猫",
-  "Identifies the song with Google Gemini. Get a key at":
-    "Google Gemini で曲を識別します。キーの取得先：",
-  "Identify songs with Gemini on Windows. Your provider's usage limits apply.":
-    "Windows で Gemini を使って曲を識別します。プロバイダーの利用制限が適用されます。",
   "If the remote server is unavailable, stop playback instead of streaming over P2P from this device.":
     "リモートサーバーが利用できない場合、このデバイスでのP2P再生に切り替えず、再生を停止します。",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
@@ -338,7 +331,6 @@ const settingsRefinements: Record<string, string> = {
     "キーボード、コントローラー、リモコン、大画面向けの設定です。",
   "Kids avatar {number}": "キッズアバター {number}",
   "Language preference order": "言語の優先順位",
-  "Larger artwork with the song title below it.": "大きなアートワークの下に曲名を表示します。",
   "Leave this on Automatic unless Harbor's interface flickers or stutters. This controls the app window, not video playback.":
     "Harbor の画面がちらつく、またはカクつく場合を除き、自動のままにしてください。動画再生ではなくアプリのウィンドウを制御します。",
   "Let Harbor stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.":

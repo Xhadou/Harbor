@@ -23,8 +23,6 @@ const core: Record<string, string> = {
   "common.remove": "移除",
   "common.retry": "重试",
   "chrome.minimize": "最小化",
-  "chrome.maximize": "最大化",
-  "chrome.restore": "还原",
   "chrome.watchTogether": "一起看",
   "chrome.scrollForMore": "滚动查看更多",
   "chrome.backToTop": "返回顶部",

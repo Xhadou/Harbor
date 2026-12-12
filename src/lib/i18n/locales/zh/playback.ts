@@ -556,8 +556,6 @@ const playback: Record<string, string> = {
     "按下“播放”时，排在第 1 位的插件会优先提供片源，除非设置中指定了片源优先级。",
   "After you stop watching, a stream file stays cached for this long so reopening resumes instead of re-downloading. Older files are cleaned up automatically. Off deletes the file as soon as you leave the player.":
     "停止观看后，视频流文件会缓存这么长时间，以便再次打开时续播，无需重新下载。较旧的文件会自动清理。设为关闭时，一离开播放器就会删除文件。",
-  "AudD · in-player song ID": "AudD · 播放器内歌曲识别",
-  "Gemini · in-player song ID": "Gemini · 播放器内歌曲识别",
   "Auto is best for most people. mpv handles the trickiest 4K, HDR, and audio formats.":
     "自动模式适合大多数用户。mpv 能处理最棘手的 4K、HDR 和音频格式。",
   "Blur stream backdrop": "模糊播放源背景图",
@@ -756,7 +754,6 @@ const playback: Record<string, string> = {
   "Player layout / chrome": "播放器布局 / 界面",
   "Pop the video into a small always-on-top window, or restore it.":
     "将视频弹出为置顶小窗，或恢复原状。",
-  "Powers the Identify song button in the player.": "为播放器中的“识别歌曲”按钮提供支持。",
   "Prepares up to two provider-confirmed cached debrid sources while the picker is open, so Play can start sooner. This may create or update transfers on your debrid account before you click Play. It never touches P2P or uncached sources, is rate-limited, and keeps prepared links in memory for two minutes only. Off by default.":
     "选择器打开时，最多预先准备两个经服务商确认已缓存的 Debrid 片源，以便更快开始播放。这可能会在你点击“播放”前创建或更新 Debrid 账户中的传输任务。它绝不会处理 P2P 或未缓存片源，且有速率限制；准备好的链接仅在内存中保留两分钟。默认关闭。",
   "Puts every control, icon and option on this player style back the way it shipped.":
@@ -813,8 +810,6 @@ const playback: Record<string, string> = {
   "When playback starts, Harbor finds and loads a subtitle in one of these languages. The first available match wins, so put your main language first.":
     "播放开始时，Harbor 会查找并加载以下语言之一的字幕。优先使用第一个可用匹配项，因此请将主要语言放在首位。",
   "Whether subtitles are showing the moment a video starts.": "视频开始播放时是否立即显示字幕。",
-  "Which service names the track when you tap Identify song in the player.":
-    "在播放器中轻触“识别歌曲”时，由哪个服务识别曲目名称。",
   "Which subtitle Harbor lands on when more than one is available.":
     "有多个字幕可用时 Harbor 默认选中的字幕。",
   "Which subtitle languages, in order?": "字幕语言及其优先顺序？",

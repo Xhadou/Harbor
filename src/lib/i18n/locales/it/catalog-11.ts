@@ -268,7 +268,6 @@ const catalog11: Record<string, string> = {
   "We originally built this as our own personal client. We love {service} so much and wanted to put our own spin on a protocol we use almost daily. It started as a simple, clean player, and as our friends started using it too, it grew into something bigger: watch together, instant play, and a lot more.":
     "In origine l'abbiamo creato come client personale. Amiamo così tanto {service} che volevamo dare un tocco personale a un protocollo che usiamo quasi ogni giorno. È nato come lettore semplice e pulito, poi, quando anche i nostri amici hanno iniziato a usarlo, è diventato qualcosa di più grande: visione condivisa, riproduzione istantanea e molto altro.",
   "What is shared": "Cosa viene condiviso",
-  "Windows only.": "Solo per Windows.",
   Winners: "Vincitori",
   "Works without a key at low volume; add a key for higher quotas.":
     "Funziona senza chiave con un volume di richieste ridotto; aggiungi una chiave per limiti più elevati.",

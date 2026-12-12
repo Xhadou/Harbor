@@ -403,7 +403,6 @@ const sweepF: Record<string, string> = {
   "Top titles": "热门片名",
   "Top titles per service. Toggle off the ones you don't pay for.":
     "各服务的热门作品。关闭你未订阅的服务。",
-  "Top-right controls": "右上角控件",
   Torrents: "种子",
   "Total fees in fixed dollars": "以固定金额计算的总费用",
   "Total Shots": "射门总数",
@@ -801,9 +800,7 @@ const sweepF: Record<string, string> = {
   Win: "获奖",
   WIN: "WIN",
   Window: "窗口",
-  "Window buttons (minimize, maximize, close)": "窗口按钮（最小化、最大化、关闭）",
   Windowed: "窗口模式",
-  "Windows only.": "仅限 Windows。",
   Winner: "获胜者",
   Winners: "获奖者",
   "Winning films & shows": "获奖影视作品",

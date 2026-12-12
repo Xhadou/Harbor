@@ -77,7 +77,6 @@ const catalog09: Record<string, string> = {
   "Top {n}, ranked by the work they left behind": "Top {n}, in base alle opere che hanno lasciato",
   "Top · left": "In alto · a sinistra",
   "Top · right": "In alto · a destra",
-  "Top-right controls": "Comandi in alto a destra",
   "TorBox API key": "Chiave API TorBox",
   "P2P streaming": "Streaming P2P",
   Torrents: "Torrent",
@@ -725,8 +724,6 @@ const catalog09: Record<string, string> = {
   "Which line sits where while both are on screen.":
     "Dove va ciascuna riga quando sono entrambe sullo schermo.",
   "Which order": "In quale ordine",
-  "Which service names the track when you tap Identify song in the player.":
-    "Quale servizio identifica il brano quando tocchi Identifica brano nel lettore.",
   "Which subtitle Harbor lands on when more than one is available.":
     "Quale sottotitolo sceglie Harbor quando ne è disponibile più di uno.",
   "Which subtitle languages, in order?": "Quali lingue dei sottotitoli, in ordine?",
@@ -761,9 +758,6 @@ const catalog09: Record<string, string> = {
   "Wild Bunch Era": "L'era della Wild Bunch",
   Win: "Vittoria",
   Window: "Finestra",
-  "Window buttons (minimize, maximize, close)":
-    "Pulsanti della finestra (riduci a icona, ingrandisci, chiudi)",
-  "Window title bar": "Barra del titolo della finestra",
   Windowed: "In finestra",
   Winner: "Vincitore",
   "Winning films & shows": "Film e serie vincitori",

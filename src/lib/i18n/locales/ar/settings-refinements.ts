@@ -10,7 +10,6 @@ const settingsRefinements: Record<string, string> = {
   "30 seconds (default)": "30 ثانية (الافتراضي)",
   "A feature you need does not work.": "ميزة تحتاجها لا تعمل.",
   "A little more you.": "لمسة تعبّر عنك.",
-  "A small card with artwork beside the song title.": "بطاقة صغيرة تعرض صورة بجانب عنوان الأغنية.",
   "About {service}": "حول {service}",
   "Account & setup": "الحساب والإعداد",
   "Activity from adult addons is never shown on Discord.":
@@ -25,7 +24,6 @@ const settingsRefinements: Record<string, string> = {
   "Add {language}": "إضافة {language}",
   "Adds definition to edges. High values can create visible halos.":
     "يزيد وضوح الحواف. قد تُظهر القيم العالية هالات حولها.",
-  "Adds the song identification button to the player.": "يضيف زر التعرّف على الأغاني إلى المشغّل.",
   "Adjust how HDR video appears on your screen. Auto is recommended.":
     "اضبط مظهر فيديو HDR على شاشتك. يُنصح بالوضع التلقائي.",
   "Adjust subtitle size, color, and position for your TV. The preview follows each change.":
@@ -288,10 +286,6 @@ const settingsRefinements: Record<string, string> = {
     "كيفية تشغيل الفيديو ومظهره وما يحدث بين الحلقات.",
   "Icons & animation": "الأيقونات والرسوم المتحركة",
   "Icons, illustrations, and the cat": "الأيقونات والرسوم التوضيحية والقط",
-  "Identifies the song with Google Gemini. Get a key at":
-    "يتعرّف على الأغنية باستخدام Google Gemini. احصل على مفتاح من",
-  "Identify songs with Gemini on Windows. Your provider's usage limits apply.":
-    "تعرّف على الأغاني باستخدام Gemini على Windows. تسري حدود الاستخدام لدى مزوّد الخدمة.",
   "If the remote server is unavailable, stop playback instead of streaming over P2P from this device.":
     "إذا لم يكن الخادم البعيد متاحًا، أوقف التشغيل بدلًا من البث عبر P2P من هذا الجهاز.",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
@@ -330,7 +324,6 @@ const settingsRefinements: Record<string, string> = {
     "لوحة المفاتيح وذراع التحكم وأجهزة التحكم عن بُعد ونسخة الشاشات الكبيرة.",
   "Kids avatar {number}": "صورة أطفال رمزية {number}",
   "Language preference order": "ترتيب اللغات المفضّلة",
-  "Larger artwork with the song title below it.": "صورة أكبر مع عنوان الأغنية أسفلها.",
   "Leave this on Automatic unless Harbor's interface flickers or stutters. This controls the app window, not video playback.":
     "اتركه على تلقائي ما لم تومض واجهة Harbor أو تتقطّع. يتحكّم هذا في نافذة التطبيق، لا في تشغيل الفيديو.",
   "Let Harbor stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.":

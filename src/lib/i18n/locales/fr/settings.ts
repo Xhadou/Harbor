@@ -1376,7 +1376,6 @@ const settings: Record<string, string> = {
     "Remplissage uni, sans texture. La base la plus nette.",
   "Someone I track has a new release": "Une personne que je suis a une nouveauté",
   "Something went wrong.": "Une erreur s’est produite.",
-  "Song ID provider (AudD / Gemini)": "Service d’identification des morceaux (AudD / Gemini)",
   "Sound effects": "Effets sonores",
   "Sound effects volume": "Volume des effets sonores",
   "Source code": "Code source",
@@ -1730,7 +1729,6 @@ const settings: Record<string, string> = {
     "Logo horizontal affiché à côté du symbole lorsque la barre latérale est déployée.",
   "will be removed from Harbor. Anything you've set to use it will fall back to Inter.":
     "sera supprimé de Harbor. Tout élément configuré pour l’utiliser repassera à Inter.",
-  "Window title bar": "Barre de titre de la fenêtre",
   "with a WebSocket upgrade: opens a Watch Together room. State is held in a Durable Object, no persistence beyond the active session.":
     "avec passage au protocole WebSocket : ouvre un salon de visionnage à plusieurs. L’état est conservé dans un Durable Object, sans persistance au-delà de la session active.",
   "With the city surrounded, an unlikely alliance forms as a long-buried secret finally comes to light.":

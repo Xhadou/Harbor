@@ -98,9 +98,6 @@ const catalog08: Record<string, string> = {
     "Si è verificato un errore nel recuperare il feed della classifica.",
   "Something went wrong.": "Qualcosa è andato storto.",
   Song: "Brano",
-  "Song ID provider": "Provider di identificazione dei brani",
-  "Song ID provider (AudD / Gemini)": "Provider di identificazione dei brani (AudD / Gemini)",
-  "Song identification": "Identificazione dei brani",
   Soon: "Prossimamente",
   "Sorry this one is not better. Tell us what went wrong and we will fix it for you.":
     "Ci dispiace che questa versione non sia migliore. Dicci cosa non ha funzionato e lo risolveremo per te.",

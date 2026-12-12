@@ -95,7 +95,6 @@ const residual: Record<string, string> = {
   "a bare RPDB-compatible server (your RPDB key is still sent), or a full URL template using":
     "một máy chủ tương thích RPDB dạng thuần (khóa RPDB của bạn vẫn được gửi), hoặc mẫu URL đầy đủ có dùng",
   "PostersPlus needs the template form, e.g.": "PostersPlus cần dạng mẫu, ví dụ:",
-  "Windows only.": "Chỉ dành cho Windows.",
   "Powers the Identify-song button in the player. Get a token at":
     "Cung cấp chức năng cho nút Nhận diện bài hát trong trình phát. Nhận mã token tại",
   'Choose the "Less than $50k per year" tier.': 'Chọn gói "Dưới 50 nghìn USD mỗi năm".',

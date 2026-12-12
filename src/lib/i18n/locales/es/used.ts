@@ -25,14 +25,12 @@ const used: Record<string, string> = {
   "acclaimed titles": "títulos aclamados",
   "Add a TMDB key to load rankings": "Agrega una clave de TMDB para cargar las clasificaciones",
   "Addon wait time": "Tiempo de espera del complemento",
-  "AI (Gemini)": "IA (Gemini)",
   "Airing now": "En emisión ahora",
   "All countries": "Todos los países",
   "All-time body of work, not who is trending. Trending and Top on TMDB are the live tabs.":
     "Se considera toda la trayectoria, no quién es tendencia. Tendencias y Lo mejor en TMDB son las pestañas en tiempo real.",
   "Any rating": "Cualquier calificación",
   "Anyone can find and join from search": "Cualquiera puede encontrarla y unirse desde la búsqueda",
-  AudD: "AudD",
   "Auto-adjusts styled (ASS) subtitles so dialogue stays the same size across files, while keeping their colors, fonts, and sign placement.":
     "Ajusta automáticamente los subtítulos con estilos (ASS) para que el diálogo conserve el mismo tamaño en todos los archivos, sin alterar sus colores, fuentes ni la posición de los letreros.",
   "Autoplay profile songs": "Reproducir automáticamente las canciones del perfil",

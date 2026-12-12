@@ -4,8 +4,6 @@ const catalog10: Record<string, string> = {
     "Opcja dla zaawansowanych użytkowników. Wstrzykuj własny kod CSS, JS i HTML do Harbor. Jest przechowywany w ustawieniach lokalnych, nic nie opuszcza Twojego urządzenia.",
   "Powers everything on this page: the web app, the phone remote, and the manga reader remote.":
     "Obsługuje wszystko na tej stronie: aplikację internetową, pilota na telefonie i pilota do czytnika mangi.",
-  "Powers the Identify song button in the player.":
-    "Obsługuje przycisk Rozpoznaj utwór w odtwarzaczu.",
   "Powers the Identify-song button in the player. Get a token at":
     "Obsługuje przycisk rozpoznawania utworu w odtwarzaczu. Token uzyskasz na",
   "Prefer a server? Run every source through your own Suwayomi and point Harbor at it":

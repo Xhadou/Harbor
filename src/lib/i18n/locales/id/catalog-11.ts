@@ -609,8 +609,6 @@ const catalog: Record<string, string> = {
   "Which line sits where while both are on screen.":
     "Posisi setiap baris saat keduanya tampil di layar.",
   "Which order": "Urutannya",
-  "Which service names the track when you tap Identify song in the player.":
-    "Layanan mana yang mengidentifikasi lagu saat Anda mengetuk Identifikasi lagu di pemutar.",
   "Which subtitle Harbor lands on when more than one is available.":
     "Subtitle mana yang dipilih Harbor saat tersedia lebih dari satu.",
   "Which subtitle languages, in order?": "Bahasa subtitle, sesuai urutan?",
@@ -647,10 +645,7 @@ const catalog: Record<string, string> = {
   "Wild Bunch Era": "Era Wild Bunch",
   Win: "Menang",
   Window: "Jendela",
-  "Window buttons (minimize, maximize, close)": "Tombol jendela (minimalkan, maksimalkan, tutup)",
-  "Window title bar": "Bilah judul jendela",
   Windowed: "Mode jendela",
-  "Windows only.": "Khusus Windows.",
   Winner: "Pemenang",
   Winners: "Para pemenang",
   "Winning films & shows": "Film & acara pemenang",

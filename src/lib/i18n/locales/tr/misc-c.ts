@@ -132,7 +132,6 @@ const miscC: Record<string, string> = {
     "Bildirme düğmesini yalnızca yeni çıkmış olması muhtemel içeriklerde değil, tüm P2P yayınlarında gösterir.",
   "Show title": "Başlığı göster",
   "Show release name": "Sürüm adını göster",
-  "Show track details": "Parça ayrıntılarını göster",
   "Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Harbor's built-in window buttons.":
     "İşletim sisteminizin kendi başlık çubuğunu simge durumuna küçültme, ekranı kaplama ve kapatma düğmeleriyle birlikte gösterir. Video oynatılırken bile her yerden erişilebilirler. Harbor'ın yerleşik pencere düğmelerini kullanmak için bunu kapatın.",
   "Show {label}": "{label} öğesini göster",
@@ -224,8 +223,6 @@ const miscC: Record<string, string> = {
   "Something went wrong reaching the ranking feed.":
     "Sıralama akışına erişilirken bir sorun oluştu.",
   Song: "Şarkı",
-  "Song ID provider": "Şarkı tanıma sağlayıcısı",
-  "Song identification": "Şarkı tanıma",
   Soon: "Yakında",
   "Sorry this one is not better. Tell us what went wrong and we will fix it for you.":
     "Bu sürümün daha iyi olmamasına üzüldük. Neyin ters gittiğini bize bildirin, sizin için düzeltelim.",
@@ -900,8 +897,6 @@ const miscC: Record<string, string> = {
     "Puan rozetinin posterin hangi kenarında yer alacağı.",
   "Which line sits where while both are on screen.":
     "İkisi de ekrandayken hangi satırın nerede yer alacağı.",
-  "Which service names the track when you tap Identify song in the player.":
-    "Oynatıcıda Şarkıyı tanı seçeneğine dokunduğunuzda parçayı hangi hizmetin tanımlayacağı.",
   "Which subtitle Harbor lands on when more than one is available.":
     "Birden fazla seçenek olduğunda Harbor'ın hangi altyazıyı seçeceği.",
   "Which subtitle languages, in order?": "Sırasıyla hangi altyazı dilleri?",
@@ -924,8 +919,6 @@ const miscC: Record<string, string> = {
     "Daha fazlasını görmek için departman veya ülke kapsamını genişletin.",
   Width: "Genişlik",
   Window: "Pencere",
-  "Window buttons (minimize, maximize, close)":
-    "Pencere düğmeleri (simge durumuna küçült, büyüt, kapat)",
   Windowed: "Pencereli",
   "Wipes engine data and starts fresh on a new port.":
     "Motor verilerini siler ve yeni bir bağlantı noktasında baştan başlatır.",

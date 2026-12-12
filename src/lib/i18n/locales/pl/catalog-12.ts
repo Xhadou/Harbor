@@ -98,7 +98,6 @@ const catalog12: Record<string, string> = {
   "Show thumbnail preview on hover": "Pokaż podgląd miniatury po wskazaniu",
   "Show title": "Pokaż tytuł",
   "Show release name": "Pokaż nazwę wydania",
-  "Show track details": "Pokaż szczegóły ścieżki",
   "Show while browsing": "Pokazuj podczas przeglądania",
   "Show while paused": "Pokazuj po wstrzymaniu",
   "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Harbor photo. Free at anilist.co.":
@@ -327,10 +326,6 @@ const catalog12: Record<string, string> = {
     "Wystąpił problem z połączeniem z Harbor. Sprawdź połączenie i spróbuj ponownie.",
   "Something went wrong.": "Coś poszło nie tak.",
   Song: "Piosenka",
-  "Song ID provider": "Dostawca rozpoznawania utworów",
-  "Song ID provider (AudD / Gemini)": "Dostawca identyfikacji utworów (AudD / Gemini)",
-  "Song identification": "Rozpoznawanie utworów",
-  "Song identification failed": "Nie udało się rozpoznać utworu",
   Soon: "Wkrótce",
   "Sorry this one is not better. Tell us what went wrong and we will fix it for you.":
     "Przykro nam, że ta wersja nie jest lepsza. Opisz, co poszło nie tak, a postaramy się to naprawić.",

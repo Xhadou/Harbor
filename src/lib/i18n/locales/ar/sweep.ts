@@ -540,7 +540,6 @@ const sweep: Record<string, string> = {
   FuboTV: "FuboTV",
   "Full description": "الوصف الكامل",
   Fullscreen: "ملء الشاشة",
-  Gemini: "Gemini",
   "General Sans": "General Sans",
   "Genre shelves are built from TMDB. Add a key in Setup to fill this one.":
     "تُبنى صفوف الأنواع من TMDB. أضف مفتاحًا في «الإعداد» لتعبئة هذا الصف.",
@@ -607,7 +606,6 @@ const sweep: Record<string, string> = {
     "بُني Harbor بالإنجليزية. دعم اللغات المتعددة جزئي، لذا تلتقط إضافاتك عادةً ما تفوته مرشحات Harbor نفسها. إذا كنت تتحدث لغة أخرى وتريد المساعدة، فالمصدر مفتوح.",
   "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.":
     "تحويل HDR إلى SDR المدمج في Harbor مُفعّل. عطّله من ضبط الفيديو لاستخدام هذا بدلًا منه. تشغيل الاثنين معًا يعالج الصورة مرتين.",
-  "Harbor's own bar": "شريط Harbor الخاص",
   "Harbor's public relay": "مُرحّل Harbor العام",
   "Harbors on your network": "أجهزة Harbor على شبكتك",
   "Hard outline": "حدّ حاد",
@@ -660,8 +658,6 @@ const sweep: Record<string, string> = {
   "I have saved my recovery code": "لقد حفظت رمز الاسترداد",
   "I need to sign up": "أحتاج إلى إنشاء حساب",
   IMDb: "IMDb",
-  "Identify song": "تعرّف على الأغنية",
-  "Identify the current song": "تعرّف على الأغنية الحالية",
   "Idle for now": "خامل حاليًا",
   "If nothing works, everything here can be done on the TV itself.":
     "إذا لم ينجح شيء، يمكن تنفيذ كل ما هنا على التلفزيون نفسه.",
@@ -891,7 +887,6 @@ const sweep: Record<string, string> = {
   "Nothing watched yet. Press play on something.": "لم تشاهد شيئًا بعد. شغّل شيئًا ما.",
   "Nothing you have already set is lost. Harbor picks this back up where you left it.":
     "لن يُفقد أي شيء ضبطته بالفعل. يتابع Harbor من حيث توقفت.",
-  "Now Playing card": "بطاقة قيد التشغيل",
   "Now on Harbor": "الآن على Harbor",
   "Nudge the daily Home rows toward your region and languages so local releases surface instead of the same worldwide list. Turn it off to see the unweighted picks.":
     "يوجّه صفوف الشاشة الرئيسية اليومية نحو منطقتك ولغاتك لتظهر الإصدارات المحلية بدل القائمة العالمية نفسها. عطّله لرؤية الاختيارات بدون هذا الترجيح.",
@@ -1019,7 +1014,6 @@ const sweep: Record<string, string> = {
   "Poster card size": "حجم بطاقة الملصق",
   'Posters, logos, and title art load in the first available language from this list. "Original" uses the title\'s own language. Needs a TMDB key.':
     'تُحمَّل الملصقات والشعارات وصور العناوين بأول لغة متاحة من هذه القائمة. يستخدم خيار "الأصلية" لغة العنوان نفسه. يتطلب مفتاح TMDB.',
-  "Powers the Identify song button in the player.": "يشغّل زر التعرف على الأغنية في المشغّل.",
   "Premium movies": "أفلام مميزة",
   "Prepares up to two provider-confirmed cached debrid sources while the picker is open, so Play can start sooner. This may create or update transfers on your debrid account before you click Play. It never touches P2P or uncached sources, is rate-limited, and keeps prepared links in memory for two minutes only. Off by default.":
     "يجهّز ما يصل إلى مصدرين debrid مخزّنين مؤكّدين من المزوّد أثناء فتح قائمة المصادر، ليبدأ التشغيل أسرع. قد يؤدي ذلك إلى إنشاء أو تحديث عمليات نقل في حساب debrid لديك قبل الضغط على تشغيل. لا يمس مصادر P2P أو غير المخزّنة إطلاقًا، وهو محدود المعدل، ويحتفظ بالروابط المجهّزة في الذاكرة لدقيقتين فقط. معطّل افتراضيًا.",
@@ -1214,7 +1208,6 @@ const sweep: Record<string, string> = {
   "Show tags on cards (New, In Cinema, Rerun, Awards)":
     "إظهار الوسوم على البطاقات (جديد، في السينما، إعادة، جوائز)",
   "Show the clock while playing": "إظهار الساعة أثناء التشغيل",
-  "Show track details": "إظهار تفاصيل المسار",
   "Show {label}": "إظهار {label}",
   "Shown at the same time as your main subtitle.": "تُعرض في الوقت نفسه مع الترجمة الرئيسية.",
   Shrink: "تصغير",
@@ -1257,7 +1250,6 @@ const sweep: Record<string, string> = {
   "Softer restore. Kinder to compressed or noisy sources.":
     "استعادة أنعم. ألطف مع المصادر المضغوطة أو المشوّشة.",
   "Solid box": "مربّع مصمت",
-  "Song identification": "التعرّف على الأغاني",
   Sorting: "الفرز",
   "Sound on": "الصوت مفعّل",
   "Sound profile": "ملف تعريف الصوت",
@@ -1569,8 +1561,6 @@ const sweep: Record<string, string> = {
     "ما إذا كانت البطاقة تتمدد فوق الملصق أم تنزلق بجانبه.",
   "Which end of the poster the score chip rides on.": "على أي طرف من الملصق تستقر شارة التقييم.",
   "Which line sits where while both are on screen.": "موضع كل سطر بينما يظهر الاثنان على الشاشة.",
-  "Which service names the track when you tap Identify song in the player.":
-    "أي خدمة تحدّد اسم المقطع عند الضغط على «تحديد الأغنية» في المشغّل.",
   "Which subtitle Harbor lands on when more than one is available.":
     "أي ترجمة يختارها Harbor عند توفر أكثر من واحدة.",
   "Which subtitle languages, in order?": "ما لغات الترجمة، وبأي ترتيب؟",
@@ -1584,7 +1574,6 @@ const sweep: Record<string, string> = {
   "Whole runs gathered so nothing arrives out of sequence.":
     "تُجمع المجموعات كاملة حتى لا يصل شيء خارج الترتيب.",
   Window: "النافذة",
-  "Window buttons (minimize, maximize, close)": "أزرار النافذة (تصغير، تكبير، إغلاق)",
   "Wipes engine data and starts fresh on a new port.":
     "يمسح بيانات المحرّك ويبدأ من جديد على منفذ جديد.",
   Wiseguys: "رجال العصابات",

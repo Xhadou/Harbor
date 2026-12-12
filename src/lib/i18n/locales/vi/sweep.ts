@@ -528,7 +528,6 @@ const sweep: Record<string, string> = {
   Fubo: "Fubo",
   FuboTV: "FuboTV",
   "Full description": "Mô tả đầy đủ",
-  Gemini: "Gemini",
   "General Sans": "General Sans",
   "Genre shelves are built from TMDB. Add a key in Setup to fill this one.":
     "Các kệ thể loại được tạo từ TMDB. Thêm khóa trong phần Thiết lập để hiển thị kệ này.",
@@ -591,7 +590,6 @@ const sweep: Record<string, string> = {
     "Harbor được xây dựng bằng tiếng Anh. Khả năng hỗ trợ đa ngôn ngữ còn hạn chế, vì vậy các tiện ích bổ sung thường tìm được nội dung mà bộ lọc riêng của Harbor bỏ sót. Nếu bạn dùng ngôn ngữ khác và muốn đóng góp, mã nguồn được công khai.",
   "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.":
     "Tính năng chuyển đổi HDR sang SDR tích hợp của Harbor đang bật. Hãy tắt tính năng này trong phần Tinh chỉnh video để dùng tùy chọn này. Bật cả hai sẽ khiến hình ảnh bị xử lý hai lần.",
-  "Harbor's own bar": "Thanh riêng của Harbor",
   "Harbor's public relay": "Relay công khai của Harbor",
   "Harbors on your network": "Các Harbor trên mạng của bạn",
   "Hard outline": "Viền đậm",
@@ -643,8 +641,6 @@ const sweep: Record<string, string> = {
   "I have one": "Tôi có tài khoản",
   "I have saved my recovery code": "Tôi đã lưu mã khôi phục",
   "I need to sign up": "Tôi cần đăng ký",
-  "Identify song": "Nhận diện bài hát",
-  "Identify the current song": "Nhận diện bài hát hiện tại",
   "Idle for now": "Hiện đang rảnh",
   "If nothing works, everything here can be done on the TV itself.":
     "Nếu không có cách nào hiệu quả, bạn có thể thực hiện mọi thao tác ở đây ngay trên TV.",
@@ -864,7 +860,6 @@ const sweep: Record<string, string> = {
   "Nothing watched yet. Press play on something.": "Chưa xem gì. Hãy phát một nội dung.",
   "Nothing you have already set is lost. Harbor picks this back up where you left it.":
     "Mọi thiết lập trước đó vẫn được giữ nguyên. Harbor sẽ tiếp tục từ nơi bạn đã dừng.",
-  "Now Playing card": "Thẻ Đang phát",
   "Now on Harbor": "Hiện có trên Harbor",
   "Nudge the daily Home rows toward your region and languages so local releases surface instead of the same worldwide list. Turn it off to see the unweighted picks.":
     "Ưu tiên khu vực và ngôn ngữ của bạn trong các hàng hằng ngày trên Trang chủ để nội dung phát hành tại địa phương xuất hiện thay vì cùng một danh sách toàn cầu. Tắt để xem các đề xuất không ưu tiên.",
@@ -989,8 +984,6 @@ const sweep: Record<string, string> = {
   "Poster card size": "Kích thước thẻ áp phích",
   'Posters, logos, and title art load in the first available language from this list. "Original" uses the title\'s own language. Needs a TMDB key.':
     'Áp phích, logo và hình ảnh tiêu đề sẽ tải bằng ngôn ngữ khả dụng đầu tiên trong danh sách này. "Nguyên bản" dùng ngôn ngữ gốc của tiêu đề. Cần khóa TMDB.',
-  "Powers the Identify song button in the player.":
-    "Cung cấp chức năng cho nút Nhận diện bài hát trong trình phát.",
   "Premium movies": "Kênh phim cao cấp",
   "Prepares up to two provider-confirmed cached debrid sources while the picker is open, so Play can start sooner. This may create or update transfers on your debrid account before you click Play. It never touches P2P or uncached sources, is rate-limited, and keeps prepared links in memory for two minutes only. Off by default.":
     "Chuẩn bị tối đa hai nguồn debrid đã lưu vào bộ nhớ đệm và được nhà cung cấp xác nhận trong khi trình chọn đang mở để có thể bắt đầu phát sớm hơn. Thao tác này có thể tạo hoặc cập nhật tác vụ truyền trên tài khoản debrid trước khi bạn nhấn Phát. Tính năng không bao giờ tác động đến nguồn P2P hoặc nguồn chưa lưu vào bộ nhớ đệm, có giới hạn tần suất và chỉ giữ liên kết đã chuẩn bị trong bộ nhớ trong hai phút. Mặc định tắt.",
@@ -1169,7 +1162,6 @@ const sweep: Record<string, string> = {
   "Show instructions": "Hiển thị hướng dẫn",
   "Show pages (resume scroll)": "Trang phim bộ (tiếp tục vị trí cuộn)",
   "Show the clock while playing": "Hiển thị đồng hồ khi phát",
-  "Show track details": "Hiển thị chi tiết bản nhạc",
   "Show {label}": "Hiển thị {label}",
   "Shown at the same time as your main subtitle.": "Hiển thị cùng lúc với phụ đề chính.",
   Shrink: "Thu nhỏ",
@@ -1211,7 +1203,6 @@ const sweep: Record<string, string> = {
   "Softer restore. Kinder to compressed or noisy sources.":
     "Khôi phục nhẹ nhàng hơn. Phù hợp hơn với nguồn bị nén hoặc nhiễu.",
   "Solid box": "Hộp đặc",
-  "Song identification": "Nhận diện bài hát",
   Sorting: "Sắp xếp",
   "Sound on": "Bật âm thanh",
   "Sound profile": "Cấu hình âm thanh",
@@ -1515,8 +1506,6 @@ const sweep: Record<string, string> = {
   "Which end of the poster the score chip rides on.": "Huy hiệu điểm nằm ở đầu nào của áp phích.",
   "Which line sits where while both are on screen.":
     "Vị trí của từng dòng khi cả hai cùng hiển thị.",
-  "Which service names the track when you tap Identify song in the player.":
-    "Dịch vụ xác định tên bản nhạc khi bạn nhấn Nhận diện bài hát trong trình phát.",
   "Which subtitle Harbor lands on when more than one is available.":
     "Phụ đề Harbor chọn khi có nhiều phụ đề.",
   "Which subtitle languages, in order?": "Thứ tự ưu tiên ngôn ngữ phụ đề?",
@@ -1530,7 +1519,6 @@ const sweep: Record<string, string> = {
   "Whole runs gathered so nothing arrives out of sequence.":
     "Tập hợp trọn bộ để mọi nội dung được tải về đúng thứ tự.",
   Window: "Cửa sổ",
-  "Window buttons (minimize, maximize, close)": "Nút cửa sổ (thu nhỏ, phóng to, đóng)",
   "Wipes engine data and starts fresh on a new port.":
     "Xóa dữ liệu công cụ và khởi động lại từ đầu trên cổng mới.",
   "X-Ray (cast on screen)": "X-Ray (diễn viên trên màn hình)",

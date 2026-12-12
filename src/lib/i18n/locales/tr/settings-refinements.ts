@@ -9,8 +9,6 @@ const settingsRefinements: Record<string, string> = {
   "30 seconds (default)": "30 saniye (varsayılan)",
   "A feature you need does not work.": "İhtiyaç duyduğunuz bir özellik çalışmıyor.",
   "A little more you.": "Biraz daha size özel.",
-  "A small card with artwork beside the song title.":
-    "Şarkı adının yanında görsel bulunan küçük bir kart.",
   "About {service}": "{service} hakkında",
   "Account & setup": "Hesap ve kurulum",
   "Activity from adult addons is never shown on Discord.":
@@ -25,7 +23,6 @@ const settingsRefinements: Record<string, string> = {
   "Add {language}": "{language} ekle",
   "Adds definition to edges. High values can create visible halos.":
     "Kenarları belirginleştirir. Yüksek değerler görünür haleler oluşturabilir.",
-  "Adds the song identification button to the player.": "Oynatıcıya şarkı tanıma düğmesini ekler.",
   "Adjust how HDR video appears on your screen. Auto is recommended.":
     "HDR videonun ekranınızda nasıl görüneceğini ayarlayın. Otomatik önerilir.",
   "Adjust subtitle size, color, and position for your TV. The preview follows each change.":
@@ -295,10 +292,6 @@ const settingsRefinements: Record<string, string> = {
     "Videonun nasıl oynatılacağı, nasıl görüneceği ve bölümler arasında ne olacağı.",
   "Icons & animation": "Simgeler ve animasyonlar",
   "Icons, illustrations, and the cat": "Simgeler, çizimler ve kedi",
-  "Identifies the song with Google Gemini. Get a key at":
-    "Şarkıyı Google Gemini ile tanır. Anahtar edinebileceğiniz adres:",
-  "Identify songs with Gemini on Windows. Your provider's usage limits apply.":
-    "Windows'ta Gemini ile şarkıları tanıyın. Sağlayıcınızın kullanım sınırları geçerlidir.",
   "If the remote server is unavailable, stop playback instead of streaming over P2P from this device.":
     "Uzak sunucu kullanılamıyorsa bu cihazdan P2P yayını yapmak yerine oynatmayı durdurun.",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
@@ -338,8 +331,6 @@ const settingsRefinements: Record<string, string> = {
     "Klavye, oyun kumandası, uzaktan kumandalar ve büyük ekran sürümü.",
   "Kids avatar {number}": "Çocuk avatarı {number}",
   "Language preference order": "Dil tercih sırası",
-  "Larger artwork with the song title below it.":
-    "Altında şarkı adı bulunan daha büyük bir görsel.",
   "Leave this on Automatic unless Harbor's interface flickers or stutters. This controls the app window, not video playback.":
     "Harbor arayüzü titremiyor veya takılmıyorsa Otomatik olarak bırakın. Bu ayar video oynatmayı değil, uygulama penceresini etkiler.",
   "Let Harbor stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.":

@@ -386,7 +386,6 @@ const catalog02: Record<string, string> = {
     "아직 이 작품의 정확한 릴리스가 많지 않습니다. 재생 전에 파일 이름과 크기를 확인하세요.",
   "Clean releases for this title haven't surfaced yet. The result below may not match the title you're looking for, so confirm the filename and size before playing.":
     "아직 이 작품의 정확한 릴리스를 찾지 못했습니다. 아래 결과는 찾는 작품과 다를 수 있으니 재생 전에 파일 이름과 크기를 확인하세요.",
-  "Clean transparent": "깔끔한 투명",
   "Cleaner grid for when your poster service already prints the title onto the artwork.":
     "포스터 서비스에서 이미 이미지에 제목을 넣는 경우 사용할 수 있는 더 깔끔한 그리드입니다.",
   "Cleaner grid when your poster service already prints the title on the artwork.":
@@ -456,7 +455,6 @@ const catalog02: Record<string, string> = {
   "Clock size": "시계 크기",
   "Clock style": "시계 스타일",
   Close: "닫기",
-  "Close Harbor?": "Harbor를 닫으시겠습니까?",
   "Close cell": "셀 닫기",
   "Close chapters": "챕터 닫기",
   "Close editor": "편집기 닫기",

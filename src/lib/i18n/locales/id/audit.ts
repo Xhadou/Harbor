@@ -103,7 +103,6 @@ const audit: Record<string, string> = {
   "Apply SVP to": "Terapkan SVP pada",
   "Art Direction": "Tata Artistik",
   Ascending: "Urutan naik",
-  "Ask a grown-up before you close.": "Tanya orang dewasa sebelum menutup.",
   "Asks first: carry on, or start over.":
     "Menanyakan terlebih dahulu: lanjutkan atau mulai dari awal.",
   "Auto next episode": "Lanjut otomatis ke episode berikutnya",
@@ -175,7 +174,6 @@ const audit: Record<string, string> = {
     "Pilih tempat munculnya umpan balik pengaturan waktu subtitle dan ukurannya.",
   "Class names and data attributes that won't change between releases. Safe to target from your CSS.":
     "Nama class dan atribut data yang tidak akan berubah antarrilis. Dapat ditargetkan dengan aman melalui CSS Anda.",
-  "Clean transparent": "Transparan minimalis",
   "Click any binding to rebind it. Press Esc while capturing to cancel. Letters ignore Shift (so K and Shift+K trigger the same action).":
     "Klik pemetaan tombol mana pun untuk menetapkannya ulang. Tekan Esc saat merekam untuk membatalkan. Huruf mengabaikan Shift (jadi K dan Shift+K memicu tindakan yang sama).",
   "Close the cast menu and reopen it to rescan the network.":
@@ -354,7 +352,6 @@ const audit: Record<string, string> = {
     "Gratis selamanya untuk penggunaan pribadi. Tidak perlu membayar sama sekali.",
   "Fresh tomatoes for 60% and up, splat for anything under.":
     "Tomat segar untuk 60% ke atas, ikon splat untuk nilai di bawahnya.",
-  "Frost the top bar on scroll": "Beri efek buram pada bilah atas saat menggulir",
   "Frosted, refractive surfaces on Harbor's floating controls.":
     "Permukaan buram yang membiaskan cahaya pada kontrol mengambang Harbor.",
   "Full hero banner": "Hero banner penuh",
@@ -362,7 +359,6 @@ const audit: Record<string, string> = {
   "Full quality hero image": "Gambar hero dengan kualitas penuh",
   "Funds research into less toxic, more targeted treatments for childhood cancer.":
     "Mendanai riset untuk pengobatan kanker anak yang lebih terarah dan bertoksisitas lebih rendah.",
-  "Gemini · in-player song ID": "Gemini · ID lagu di pemutar",
   "Generates a frame on the fly as you scrub the seek bar. Works on debrid streams and local files.":
     "Membuat frame secara langsung saat Anda menggeser bilah progres. Berfungsi pada stream debrid dan file lokal.",
   "Genre Master": "Genre Utama",
@@ -567,7 +563,6 @@ const audit: Record<string, string> = {
   "Lineups not available yet.": "Susunan saluran belum tersedia.",
   "Link and social": "Tautan dan media sosial",
   "Liquid Glass": "Liquid Glass",
-  "Liquid glass": "Liquid glass",
   "List full": "Daftar sudah penuh",
   "Live TV playlists": "Daftar putar TV Langsung",
   "Live controller preview": "Pratinjau pengontrol secara langsung",

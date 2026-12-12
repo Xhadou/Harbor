@@ -823,7 +823,6 @@ const catalog10: Record<string, string> = {
   "Top {n}, ranked by the work they left behind": "남긴 작품을 기준으로 선정한 Top {n}",
   "Top · left": "위 · 왼쪽",
   "Top · right": "위 · 오른쪽",
-  "Top-right controls": "오른쪽 상단 컨트롤",
   "TorBox API key": "TorBox API 키",
   "Torrent link": "토렌트 링크",
   "P2P streaming": "P2P 스트리밍",

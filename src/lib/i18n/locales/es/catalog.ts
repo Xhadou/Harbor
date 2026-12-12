@@ -284,7 +284,6 @@ const catalog: Record<string, string> = {
     "Agrega una clave de TMDB en Configuración para desbloquear los títulos premiados.",
   "Add an M3U or Xtream playlist in Settings → Live TV to use the guide.":
     "Agrega una lista de reproducción M3U o Xtream en Configuración → TV en vivo para usar la guía.",
-  "Add it in Settings → Library & metadata": "Agrégalo en Configuración → Biblioteca y metadatos",
   "Add preset": "Agregar ajuste predefinido",
   "Add to My List": "Agregar a Mi lista",
   "Add to tile {n}": "Agregar al mosaico {n}",
@@ -478,7 +477,6 @@ const catalog: Record<string, string> = {
   "Could not start this torrent.": "No se pudo iniciar este torrent.",
   "Could not update privacy. Try again.":
     "No se pudo actualizar la privacidad. Inténtalo de nuevo.",
-  "Couldn't identify the song": "No se pudo identificar la canción",
   "Couldn't load Discover": "No se pudo cargar Descubrir",
   "Couldn't load shows": "No se pudieron cargar las series",
   "Couldn't load this catalog": "No se pudo cargar este catálogo",
@@ -820,7 +818,6 @@ const catalog: Record<string, string> = {
   "link text": "texto del vínculo",
   Listen: "Escuchar",
   Listening: "Escuchando",
-  "Listening…": "Escuchando…",
   Literary: "Literario",
   "Live TV can't be synced in a watch party, so playing {name} will leave your party. Everyone else can keep watching together.":
     "La TV en vivo no se puede sincronizar en una sesión grupal, por lo que reproducir {name} hará que salgas de la sesión. Los demás podrán seguir viendo juntos.",
@@ -854,8 +851,6 @@ const catalog: Record<string, string> = {
   "Marked as watched": "Marcado como visto",
   Menu: "Menú",
   Mid: "Media",
-  "Missing AudD key": "Falta la clave de AudD",
-  "Missing Gemini API key": "Falta la clave de API de Gemini",
   "MKV container unsupported": "Contenedor MKV no compatible",
   Mon: "Lun",
   "More for {name}": "Más para {name}",
@@ -1285,7 +1280,6 @@ const catalog: Record<string, string> = {
   "Something blew up while rendering. Reload to recover, or send us the technical detail.":
     "Ocurrió un error al mostrar el contenido. Recarga para recuperarlo o envíanos los detalles técnicos.",
   Song: "Canción",
-  "Song identification failed": "No se pudo identificar la canción",
   soon: "pronto",
   Soon: "Próximamente",
   "Sorry, Harbor crashed the last time it was running. You can review the details and choose whether to send a report.":
@@ -1530,7 +1524,6 @@ const catalog: Record<string, string> = {
   Whodunit: "Misterio de asesinato",
   Wide: "Amplio",
   Win: "Victoria",
-  "Windows only.": "Solo para Windows.",
   Winners: "Ganadores",
   Wins: "Victorias",
   "Witness the contract only": "Solo presenciar el contrato",

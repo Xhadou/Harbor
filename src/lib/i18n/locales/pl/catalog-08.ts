@@ -525,7 +525,6 @@ const catalog08: Record<string, string> = {
   Notification: "Powiadomienie",
   Now: "Teraz",
   "Now Playing": "Teraz odtwarzane",
-  "Now Playing card": "Karta „Teraz odtwarzane”",
   "Now on Harbor": "Teraz w Harbor",
   "Now playing": "Teraz odtwarzane",
   "Now playing touchpad. Swipe to move focus on the display, tap to select.":

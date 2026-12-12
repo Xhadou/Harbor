@@ -110,7 +110,6 @@ const discovery: Record<string, string> = {
   "Keeps the malware/year/episode-mismatch checks but allows season packs and oversized files. Same as hitting Search wider in the picker.":
     "保留恶意软件及年份、集数不匹配检查，但允许整季包和超大文件。与在选择器中点击“扩大搜索范围”相同。",
   "Use the native window title bar": "使用原生窗口标题栏",
-  "Window title bar": "窗口标题栏",
   "Focus search": "聚焦搜索框",
   "Jump to the top-bar search from anywhere.": "从任意位置跳转到顶部栏搜索框。",
   "Show AniList comments": "显示 AniList 评论",
@@ -486,7 +485,6 @@ const discovery: Record<string, string> = {
   "Show instructions": "显示说明",
   "Show pages (resume scroll)": "显示页面（恢复滚动位置）",
   "Show the clock while playing": "播放时显示时钟",
-  "Show track details": "显示轨道详情",
   "Show {label}": "显示 {label}",
   "Slowly fade between a show's backdrop images while you read the page, instead of holding one still. Only runs when the show has more than one backdrop, and never when you have pinned one or asked for reduced motion.":
     "浏览页面时，让作品的多张背景图缓慢交替淡入淡出，而不是始终显示同一张。仅当作品有多张背景图时启用；固定背景图或要求减少动态效果时绝不启用。",

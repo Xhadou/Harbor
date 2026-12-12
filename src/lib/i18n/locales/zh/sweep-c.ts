@@ -268,7 +268,6 @@ const sweepC: Record<string, string> = {
   "Front row seat": "前排视角",
   "Frontier Classics": "西部经典",
   "Frontline Valor": "前线英勇",
-  "Frost the top bar on scroll": "滚动时为顶部栏添加磨砂效果",
   "Frosted glass": "磨砂玻璃",
   "Frosted, refractive surfaces on Harbor's floating controls.":
     "Harbor 浮动控件上具有折射效果的磨砂表面。",
@@ -299,7 +298,6 @@ const sweepC: Record<string, string> = {
   "Gamma (midtones)": "伽马（中间调）",
   "Gangster Opera": "黑帮歌剧",
   "GDP is shrinking": "国内生产总值正在下降",
-  Gemini: "Gemini",
   General: "常规",
   "General Sans": "General Sans",
   Genres: "类型",
@@ -471,7 +469,6 @@ const sweepC: Record<string, string> = {
   "Harbor, from a public domain frame": "Harbor，来自公版画面",
   "Harbor's backend runs on ElfHosted. They took it on without being asked, and Harbor has never charged for anything.":
     "Harbor 的后端运行在 ElfHosted 上。他们主动承担了这项工作，而 Harbor 从未对任何功能收费。",
-  "Harbor's own bar": "Harbor 自带栏",
   "Harbor's public relay": "Harbor 公共中继",
   "Harbor's public relay has not rolled out the latest protocol yet.":
     "Harbor 的公共中继尚未部署最新协议。",
@@ -666,8 +663,6 @@ const sweepC: Record<string, string> = {
   "Iconic Long-Runners": "长青剧集",
   ID: "ID",
   "ID prefixes": "ID 前缀",
-  "Identify song": "识别歌曲",
-  "Identify the current song": "识别当前歌曲",
   Idle: "空闲",
   "Idle for now": "暂时闲置",
   "If multiple Rokus appear, pick the one matching your TV's name.":
@@ -973,7 +968,6 @@ const sweepC: Record<string, string> = {
   "Link copied": "链接已复制",
   "link text": "链接文本",
   "Links are not allowed in comments": "评论中不允许包含链接",
-  "Liquid glass": "液态玻璃",
   "Liquid Glass": "液态玻璃",
   Listen: "朗读",
   Listening: "正在聆听",

@@ -37,8 +37,6 @@ const coverage: Record<string, string> = {
   "common.retry": "Spróbuj ponownie",
   "search.placeholder": "Szukaj filmów, seriali i osób…",
   "chrome.minimize": "Minimalizuj",
-  "chrome.maximize": "Maksymalizuj",
-  "chrome.restore": "Przywróć",
   "chrome.watchTogether": "Oglądaj wspólnie",
   "chrome.scrollForMore": "Przewiń, aby zobaczyć więcej",
   "chrome.backToTop": "Wróć na górę",
@@ -582,8 +580,6 @@ const coverage: Record<string, string> = {
   "Playback pauses when the timer runs out. Works for movies too: one movie counts as one episode.":
     "Odtwarzanie zostanie wstrzymane po upływie czasu. Działa też w przypadku filmów: jeden film liczy się jako jeden odcinek.",
   Live: "Na żywo",
-  "Close Harbor?": "Zamknąć Harbor?",
-  "Ask a grown-up before you close.": "Przed zamknięciem zapytaj osobę dorosłą.",
   Stay: "Zostań",
   Close: "Zamknij",
   "View my profile": "Wyświetl mój profil",

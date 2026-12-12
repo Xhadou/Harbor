@@ -83,8 +83,6 @@ const en: Record<string, string> = {
   "search.placeholder": "Search movies, shows, people…",
 
   "chrome.minimize": "Minimize",
-  "chrome.maximize": "Maximize",
-  "chrome.restore": "Restore",
   "chrome.watchTogether": "Watch together",
   "chrome.scrollForMore": "Scroll for more",
   "chrome.backToTop": "Back to top",

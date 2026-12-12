@@ -249,16 +249,10 @@ const settingsFill: Record<string, string> = {
     "Tắt thanh tiêu đề cửa sổ nguyên bản ở trên để dùng thanh kết hợp của Harbor.",
   "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.":
     "Đặt các nút cửa sổ gọn gàng, trông như nguyên bản vào góc trên cùng, kèm nhãn khi di chuột. Trên macOS, chúng trở thành các chấm đèn giao thông. Hòa vào Harbor nhưng vẫn mang cảm giác như thanh tiêu đề của chính hệ thống.",
-  "Frost the top bar on scroll": "Làm mờ thanh trên cùng khi cuộn",
-  "As you scroll, the top bar frosts over the content beneath it. Off by default; it uses a blur, so leave it off on lower-end machines.":
-    "Khi bạn cuộn, thanh trên cùng sẽ phủ hiệu ứng kính mờ lên nội dung bên dưới. Tắt theo mặc định; tính năng này dùng hiệu ứng làm nhòe, vì vậy nên tắt trên máy cấu hình thấp.",
-  "Top-right controls": "Điều khiển góc trên bên phải",
   "The operating system draws native window controls, so Harbor cannot change their appearance.":
     "Hệ điều hành hiển thị các nút điều khiển cửa sổ nguyên bản nên Harbor không thể thay đổi giao diện của chúng.",
   "Choose how Watch Together and the minimize, maximize, and close buttons look. Liquid glass replaces the clean transparent controls.":
     "Chọn giao diện cho Xem cùng nhau và các nút thu nhỏ, phóng to, đóng. Kính lỏng thay thế các nút điều khiển trong suốt, tối giản.",
-  "Clean transparent": "Trong suốt gọn gàng",
-  "Liquid glass": "Kính lỏng",
   Filled: "Tô đầy",
   "Drag the window from anywhere": "Kéo cửa sổ từ bất kỳ đâu",
   "Move Harbor by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":

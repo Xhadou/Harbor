@@ -762,7 +762,6 @@ const personalization: Record<string, string> = {
   "Something went wrong reaching Harbor. Check your connection and try again.":
     "Harbor'a ulaşılırken bir sorun oluştu. Bağlantınızı kontrol edip tekrar deneyin.",
   "Something went wrong.": "Bir sorun oluştu.",
-  "Song ID provider (AudD / Gemini)": "Şarkı tanıma sağlayıcısı (AudD / Gemini)",
   "Sort episodes": "Bölümleri sırala",
   "Sound effects": "Ses efektleri",
   "Sound effects volume": "Ses efektleri düzeyi",
@@ -1080,7 +1079,6 @@ const personalization: Record<string, string> = {
   "Top titles": "En çok izlenen yapımlar",
   "Top titles per service. Toggle off the ones you don't pay for.":
     "Her hizmetteki popüler içerikler. Abone olmadıklarınızı kapatın.",
-  "Top-right controls": "Sağ üst denetimler",
   "TorBox API key": "TorBox API anahtarı",
   "P2P is disabled. Uncached streams will not play unless they come from a debrid service or a direct link. To use P2P, toggle this off.":
     "P2P devre dışı. Önbelleğe alınmamış yayınlar, bir debrid hizmetinden veya doğrudan bağlantıdan gelmedikçe oynatılmaz. P2P kullanmak için bunu kapatın.",
@@ -1309,7 +1307,6 @@ const personalization: Record<string, string> = {
     "Sunucuların masraflarını kimin karşıladığı ve isterseniz maddi desteği nereye yönlendirebileceğiniz.",
   "Wide logo shown beside the mark when the sidebar is expanded.":
     "Kenar çubuğu genişletildiğinde simgenin yanında gösterilen geniş logo.",
-  "Window title bar": "Pencere başlık çubuğu",
   "With the city surrounded, an unlikely alliance forms as a long-buried secret finally comes to light.":
     "Şehir kuşatma altındayken, uzun süredir gömülü kalan bir sırrın sonunda ortaya çıkmasıyla beklenmedik bir ittifak kurulur.",
   Wordmark: "Yazı logosu",

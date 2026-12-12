@@ -197,7 +197,6 @@ const catalog06: Record<string, string> = {
   "Harbor's in-app installer animates the manifest install and keeps you in context. Anything Harbor installs is also synced to your Stremio account, so the official app stays the canonical library. Turn this off and Stremio becomes the only handler for stremio:// links; Harbor still installs anything you trigger from inside the app (Configure & install, paste, drag-and-drop).":
     "Instalator w aplikacji Harbor pokazuje animację instalacji manifestu i nie odrywa Cię od bieżącego widoku. Wszystko, co zainstaluje Harbor, jest też synchronizowane z Twoim kontem Stremio, dzięki czemu oficjalna aplikacja pozostaje nadrzędnym źródłem biblioteki. Wyłącz tę opcję, a Stremio stanie się jedyną aplikacją obsługującą łącza stremio://. Harbor nadal będzie instalować wszystko, co uruchomisz z poziomu aplikacji (Skonfiguruj i zainstaluj, wklejanie, przeciąganie i upuszczanie).",
   "Harbor's native player chrome.": "Natywny interfejs odtwarzacza Harbor.",
-  "Harbor's own bar": "Własny pasek Harbor",
   "Harbor's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
     "Własne menu i etykiety Harbor. Języki napisów pojawią się później, a oba ustawienia można zmienić w Ustawieniach.",
   "Harbor's player applies the interpolation itself, embedded like normal playback, and starts SVP Manager in the tray for licensing. Restart playback to apply. If video goes black or won't start, turn this off.":
@@ -477,8 +476,6 @@ const catalog06: Record<string, string> = {
   "Iconic Long-Runners": "Kultowe seriale wielosezonowe",
   "Identify every file by its name and pull fresh titles and artwork from TMDB.":
     "Rozpoznaj każdy plik na podstawie jego nazwy i pobierz z TMDB aktualne tytuły oraz grafiki.",
-  "Identify song": "Rozpoznaj utwór",
-  "Identify the current song": "Rozpoznaj odtwarzany utwór",
   "Identify this title before exporting.": "Rozpoznaj ten tytuł przed eksportem.",
   "Identity matches from content hashing and the community database always apply on their own. Timing worked out from the audio only offers a fix until it has earned trust. Turn this on to let those audio-derived fixes apply automatically too.":
     "Dopasowania tożsamości na podstawie skrótu zawartości i społecznościowej bazy danych są zawsze stosowane automatycznie. Korekta czasu wyliczona wyłącznie z dźwięku jest tylko proponowana, dopóki nie zyska wiarygodności. Włącz tę opcję, aby automatycznie stosować również korekty uzyskane z dźwięku.",

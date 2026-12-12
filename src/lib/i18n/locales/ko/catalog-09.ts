@@ -346,7 +346,6 @@ const catalog09: Record<string, string> = {
   "Show thumbnail preview on hover": "마우스를 올리면 썸네일 미리보기 표시",
   "Show title": "제목 표시",
   "Show release name": "릴리스 이름 표시",
-  "Show track details": "트랙 세부 정보 표시",
   "Show while browsing": "탐색 중에도 표시",
   "Show while paused": "일시 정지 중에도 표시",
   "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Harbor photo. Free at anilist.co.":
@@ -580,10 +579,6 @@ const catalog09: Record<string, string> = {
     "Harbor에 연결하는 중 문제가 발생했습니다. 연결 상태를 확인하고 다시 시도하세요.",
   "Something went wrong.": "문제가 발생했습니다.",
   Song: "노래",
-  "Song ID provider": "노래 식별 제공업체",
-  "Song ID provider (AudD / Gemini)": "노래 식별 제공업체(AudD / Gemini)",
-  "Song identification": "노래 찾기",
-  "Song identification failed": "노래 식별에 실패했습니다",
   Soon: "곧 공개",
   "Sorry this one is not better. Tell us what went wrong and we will fix it for you.":
     "죄송합니다. 기대에 미치지 못한 점을 알려 주시면 바로 개선하겠습니다.",

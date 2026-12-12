@@ -538,7 +538,6 @@ const sweep: Record<string, string> = {
   Fubo: "Fubo",
   FuboTV: "FuboTV",
   "Full description": "Vollständige Beschreibung",
-  Gemini: "Gemini",
   "General Sans": "General Sans",
   "Genre shelves are built from TMDB. Add a key in Setup to fill this one.":
     "Genre-Reihen basieren auf TMDB. Füge in den Einstellungen einen Schlüssel hinzu, um diese Reihe mit Inhalten zu füllen.",
@@ -603,7 +602,6 @@ const sweep: Record<string, string> = {
     "Harbor wurde auf Englisch entwickelt. Die Unterstützung mehrerer Sprachen ist noch unvollständig, daher erfassen deine Add-ons meist, was Harbors eigene Filter übersehen. Wenn du eine andere Sprache sprichst und helfen möchtest, ist der Quellcode offen zugänglich.",
   "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.":
     "Harbors integrierte HDR-zu-SDR-Konvertierung ist aktiviert. Deaktiviere sie unter „Video-Feinabstimmung“, um stattdessen diese Option zu verwenden. Wenn beide aktiviert sind, wird das Bild doppelt verarbeitet.",
-  "Harbor's own bar": "Harbors eigene Leiste",
   "Harbor's public relay": "Öffentlicher Relay-Server von Harbor",
   "Harbors on your network": "Harbor-Instanzen in deinem Netzwerk",
   "Hard outline": "Harte Kontur",
@@ -657,8 +655,6 @@ const sweep: Record<string, string> = {
   "I have one": "Ich habe bereits eins",
   "I have saved my recovery code": "Ich habe meinen Wiederherstellungscode gespeichert",
   "I need to sign up": "Ich muss mich registrieren",
-  "Identify song": "Song erkennen",
-  "Identify the current song": "Aktuellen Song erkennen",
   "Idle for now": "Vorerst inaktiv",
   "If nothing works, everything here can be done on the TV itself.":
     "Wenn nichts funktioniert, kannst du all das auch direkt auf dem TV erledigen.",
@@ -879,7 +875,6 @@ const sweep: Record<string, string> = {
   "Nothing watched yet. Press play on something.": "Noch nichts angesehen. Spiele etwas ab.",
   "Nothing you have already set is lost. Harbor picks this back up where you left it.":
     "Nichts, was du bereits festgelegt hast, geht verloren. Harbor macht dort weiter, wo du aufgehört hast.",
-  "Now Playing card": "Karte „Aktuelle Wiedergabe“",
   "Now on Harbor": "Jetzt auf Harbor",
   "Nudge the daily Home rows toward your region and languages so local releases surface instead of the same worldwide list. Turn it off to see the unweighted picks.":
     "Stimme die täglichen Reihen auf der Startseite stärker auf deine Region und Sprachen ab, damit lokale Veröffentlichungen statt immer derselben weltweiten Liste erscheinen. Deaktiviere dies, um die ungewichtete Auswahl zu sehen.",
@@ -1010,8 +1005,6 @@ const sweep: Record<string, string> = {
   "Poster card size": "Größe der Posterkarte",
   'Posters, logos, and title art load in the first available language from this list. "Original" uses the title\'s own language. Needs a TMDB key.':
     "Poster, Logos und Titelgrafiken werden in der ersten verfügbaren Sprache aus dieser Liste geladen. „Original“ verwendet die Originalsprache des Titels. Erfordert einen TMDB-Schlüssel.",
-  "Powers the Identify song button in the player.":
-    "Stellt die Schaltfläche „Song erkennen“ im Player bereit.",
   "Premium movies": "Premium-Filme",
   "Prepares up to two provider-confirmed cached debrid sources while the picker is open, so Play can start sooner. This may create or update transfers on your debrid account before you click Play. It never touches P2P or uncached sources, is rate-limited, and keeps prepared links in memory for two minutes only. Off by default.":
     "Bereitet bis zu zwei vom Anbieter bestätigte, zwischengespeicherte Debrid-Quellen vor, während die Auswahl geöffnet ist, damit die Wiedergabe schneller starten kann. Dadurch können Übertragungen in deinem Debrid-Konto erstellt oder aktualisiert werden, bevor du auf Abspielen klickst. P2P- oder nicht zwischengespeicherte Quellen werden nie verwendet, die Anfragen sind begrenzt und vorbereitete Links bleiben nur zwei Minuten lang im Arbeitsspeicher. Standardmäßig deaktiviert.",
@@ -1190,7 +1183,6 @@ const sweep: Record<string, string> = {
   "Show instructions": "Anleitung anzeigen",
   "Show pages (resume scroll)": "Seiten anzeigen (an der letzten Scrollposition fortsetzen)",
   "Show the clock while playing": "Uhr während der Wiedergabe anzeigen",
-  "Show track details": "Spurdetails anzeigen",
   "Show {label}": "{label} anzeigen",
   "Shown at the same time as your main subtitle.":
     "Wird gleichzeitig mit deinem Hauptuntertitel angezeigt.",
@@ -1234,7 +1226,6 @@ const sweep: Record<string, string> = {
   "Softer restore. Kinder to compressed or noisy sources.":
     "Sanftere Wiederherstellung. Besser geeignet für komprimierte oder verrauschte Quellen.",
   "Solid box": "Einfarbiger Kasten",
-  "Song identification": "Songerkennung",
   Sorting: "Sortierung",
   "Sound on": "Ton an",
   "Sound profile": "Klangprofil",
@@ -1544,8 +1535,6 @@ const sweep: Record<string, string> = {
     "Auf welcher Seite des Posters die Bewertungsanzeige sitzt.",
   "Which line sits where while both are on screen.":
     "Welche Zeile wo steht, während beide eingeblendet sind.",
-  "Which service names the track when you tap Identify song in the player.":
-    "Welcher Dienst den Musiktitel ermittelt, wenn du im Player auf „Titel erkennen“ tippst.",
   "Which subtitle Harbor lands on when more than one is available.":
     "Welchen Untertitel Harbor auswählt, wenn mehrere verfügbar sind.",
   "Which subtitle languages, in order?": "Welche Untertitelsprachen, in welcher Reihenfolge?",
@@ -1559,8 +1548,6 @@ const sweep: Record<string, string> = {
   "Whole runs gathered so nothing arrives out of sequence.":
     "Komplette Staffeln gebündelt, damit nichts in falscher Reihenfolge ankommt.",
   Window: "Fenster",
-  "Window buttons (minimize, maximize, close)":
-    "Fensterschaltflächen (minimieren, maximieren, schließen)",
   "Wipes engine data and starts fresh on a new port.":
     "Löscht die Engine-Daten und startet auf einem neuen Port von vorn.",
   "X-Ray (cast on screen)": "X-Ray (Besetzung auf dem Bildschirm)",

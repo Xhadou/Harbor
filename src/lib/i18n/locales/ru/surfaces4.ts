@@ -101,7 +101,6 @@ const surfaces4: Record<string, string> = {
   "a bare RPDB-compatible server (your RPDB key is still sent), or a full URL template using":
     "адрес RPDB-совместимого сервера (ваш ключ RPDB всё равно будет отправлен) или полный шаблон URL с",
   "PostersPlus needs the template form, e.g.": "Для PostersPlus нужен шаблон, например",
-  "Windows only.": "Только для Windows.",
   "Powers the Identify-song button in the player. Get a token at":
     "Обеспечивает работу кнопки распознавания песни в проигрывателе. Получите токен на",
   "{app} is open source. PRs that reference a bug get reviewed within 48h and ship with credit in the release notes.":

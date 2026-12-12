@@ -9,7 +9,6 @@ const settingsRefinements: Record<string, string> = {
   "30 seconds (default)": "30 सेकंड (डिफ़ॉल्ट)",
   "A feature you need does not work.": "आपको जिस सुविधा की ज़रूरत है, वह काम नहीं करती।",
   "A little more you.": "थोड़ा और आपके जैसा।",
-  "A small card with artwork beside the song title.": "गीत के शीर्षक के बगल में चित्र वाला छोटा कार्ड।",
   "About {service}": "{service} के बारे में",
   "Account & setup": "खाता और सेटअप",
   "Activity from adult addons is never shown on Discord.":
@@ -24,7 +23,6 @@ const settingsRefinements: Record<string, string> = {
   "Add {language}": "{language} जोड़ें",
   "Adds definition to edges. High values can create visible halos.":
     "किनारों को स्पष्ट करता है। अधिक मान से किनारों के आसपास चमकीले घेरे दिख सकते हैं।",
-  "Adds the song identification button to the player.": "प्लेयर में गीत पहचानने का बटन जोड़ता है।",
   "Adjust how HDR video appears on your screen. Auto is recommended.":
     "स्क्रीन पर HDR वीडियो का रूप समायोजित करें। ऑटो की सलाह दी जाती है।",
   "Adjust subtitle size, color, and position for your TV. The preview follows each change.":
@@ -289,10 +287,6 @@ const settingsRefinements: Record<string, string> = {
     "वीडियो कैसे चले, कैसा दिखे और एपिसोड के बीच क्या हो।",
   "Icons & animation": "आइकन और ऐनिमेशन",
   "Icons, illustrations, and the cat": "आइकन, चित्र और बिल्ली",
-  "Identifies the song with Google Gemini. Get a key at":
-    "Google Gemini से गीत पहचानता है। कुंजी यहाँ पाएँ:",
-  "Identify songs with Gemini on Windows. Your provider's usage limits apply.":
-    "Windows पर Gemini से गीत पहचानें। आपके प्रदाता की उपयोग सीमाएँ लागू होती हैं।",
   "If the remote server is unavailable, stop playback instead of streaming over P2P from this device.":
     "रिमोट सर्वर उपलब्ध न हो तो इस डिवाइस से P2P के ज़रिए स्ट्रीम करने के बजाय प्लेबैक रोक दें।",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
@@ -330,7 +324,6 @@ const settingsRefinements: Record<string, string> = {
     "कीबोर्ड, कंट्रोलर, रिमोट और बड़े पर्दे वाला बिल्ड।",
   "Kids avatar {number}": "बच्चों का अवतार {number}",
   "Language preference order": "भाषाओं की प्राथमिकता",
-  "Larger artwork with the song title below it.": "बड़ा चित्र और उसके नीचे गीत का नाम।",
   "Leave this on Automatic unless Harbor's interface flickers or stutters. This controls the app window, not video playback.":
     "Harbor का इंटरफ़ेस झिलमिलाए या अटके तभी इसे स्वचालित से बदलें। यह ऐप की विंडो नियंत्रित करता है, वीडियो प्लेबैक नहीं।",
   "Let Harbor stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.":

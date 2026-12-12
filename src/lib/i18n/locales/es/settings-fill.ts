@@ -52,8 +52,6 @@ const settingsFill: Record<string, string> = {
   "Any Stremio subtitle addons you have installed are searched here too.":
     "Aquí también se buscan los complementos de subtítulos de Stremio que tengas instalados.",
   "Artwork, rows and collections": "Imágenes, filas y colecciones",
-  "As you scroll, the top bar frosts over the content beneath it. Off by default; it uses a blur, so leave it off on lower-end machines.":
-    "Al desplazarte, la barra superior aplica un efecto esmerilado sobre el contenido que queda debajo. Está desactivado de forma predeterminada; usa desenfoque, así que conviene dejarlo desactivado en computadoras de gama baja.",
   "Ask if you're still watching": "Preguntar si aún estás viendo",
   "Auto-sync subtitles": "Sincronizar subtítulos automáticamente",
   "Badges for giving": "Insignias para otorgar",
@@ -76,7 +74,6 @@ const settingsFill: Record<string, string> = {
   "Choose where you can grab Harbor to drag it around your screen.":
     "Elige desde dónde puedes arrastrar Harbor por la pantalla.",
   Classic: "Clásico",
-  "Clean transparent": "Limpio y transparente",
   "Clear caches": "Borrar cachés",
   Cleared: "Borrado",
   "Clock format": "Formato del reloj",
@@ -134,7 +131,6 @@ const settingsFill: Record<string, string> = {
   "For giving more than $100 to charity.": "Para donar más de $100 a una organización benéfica.",
   "For the hardest files and the Try again button, Harbor transcribes a little speech on your device and lines the subtitle up to the actual words. Needs a build with the asr-whisper feature and downloads a small model the first time you use it.":
     "Para los archivos más difíciles y el botón Volver a intentar, Harbor transcribe un poco de diálogo en tu dispositivo y sincroniza los subtítulos con las palabras reales. Requiere una compilación con la función asr-whisper y descarga un modelo pequeño la primera vez que la usas.",
-  "Frost the top bar on scroll": "Aplicar efecto escarchado a la barra superior al desplazarse",
   "Fullscreen clock": "Reloj en pantalla completa",
   "Funds research into less toxic, more targeted treatments for childhood cancer.":
     "Financia la investigación de tratamientos menos tóxicos y más específicos para el cáncer infantil.",
@@ -257,7 +253,6 @@ const settingsFill: Record<string, string> = {
     "Sigue supervisando durante la reproducción y reajusta suavemente la sincronización si los subtítulos se desincronizan a mitad del contenido.",
   "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
     "Déjalo en blanco para mantenerlo desactivado. Introduce una URL para usar un servidor propio. El modo privado de abajo detiene todo contacto en ambos casos.",
-  "Liquid glass": "Cristal líquido",
   "Liquid Glass": "Cristal líquido",
   "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
     "El escaneo facial en vivo carga modelos de IA en el dispositivo y puede aumentar considerablemente el uso de RAM, CPU y GPU durante la reproducción. Desactívalo si Harbor se ralentiza o tu dispositivo se calienta.",
@@ -405,7 +400,6 @@ const settingsFill: Record<string, string> = {
   "TMDB API key": "Clave de API de TMDB",
   "TMDB did not accept that key.": "TMDB no aceptó esa clave.",
   "Top of the screen": "Parte superior de la pantalla",
-  "Top-right controls": "Controles de la esquina superior derecha",
   "True fullscreen": "Pantalla completa real",
   "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.":
     "Integra discretos botones de ventana con apariencia nativa en la esquina superior, con etiquetas al pasar el cursor. En macOS se convierten en puntos de semáforo. Se integran con Harbor y parecen parte de la barra de título de tu sistema.",

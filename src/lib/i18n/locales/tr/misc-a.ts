@@ -141,7 +141,6 @@ const miscA: Record<string, string> = {
   "A yearly property tax bill": "Yıllık emlak vergisi faturası",
   "A-Z": "A-Z",
   "AC-3 audio unsupported": "AC-3 ses biçimi desteklenmiyor",
-  "AI (Gemini)": "Yapay zekâ (Gemini)",
   "AI Search · natural-language search": "AI Araması · doğal dille arama",
   "AI didn't find anything for that. Try rephrasing.":
     "AI bunun için bir şey bulamadı. Farklı şekilde ifade etmeyi deneyin.",
@@ -350,7 +349,6 @@ const miscA: Record<string, string> = {
   Artwork: "Görseller",
   "Artwork and rows": "Görseller ve satırlar",
   Ask: "Sor",
-  "Ask a grown-up before you close.": "Kapatmadan önce bir yetişkine sor.",
   "Ask a grown-up to enter the parent PIN.": "Ebeveyn PIN'ini girmesi için bir yetişkine sor.",
   "Ask a grown-up to switch profiles.": "Profil değiştirmesi için bir yetişkine sor.",
   "Ask after": "Şu süreden sonra sor",
@@ -361,9 +359,6 @@ const miscA: Record<string, string> = {
     "Önce devam etmek mi, baştan başlamak mı istediğinizi sorar.",
   Aspect: "En boy oranı",
   "At least 6 characters.": "En az 6 karakter.",
-  AudD: "AudD",
-  "AudD API token": "AudD API belirteci",
-  "AudD · in-player song ID": "AudD · oynatıcı içi şarkı tanıma",
   "Audio (normalize, bass, night mode)": "Ses (normalleştirme, bas, gece modu)",
   "Audio and subtitle languages on the TV": "TV'deki ses ve altyazı dilleri",
   "Audio downmix": "Ses kanallarını indirgeme",
@@ -651,7 +646,6 @@ const miscA: Record<string, string> = {
   "Clip saved to {path}": "Klip {path} konumuna kaydedildi",
   "Clipboard access was blocked. Paste the link manually.":
     "Pano erişimi engellendi. Bağlantıyı elle yapıştırın.",
-  "Close Harbor?": "Harbor kapatılsın mı?",
   "Close chapters": "Bölüm listesini kapat",
   "Close editor": "Düzenleyiciyi kapat",
   "Close image viewer": "Görsel görüntüleyiciyi kapat",
@@ -1247,9 +1241,6 @@ const miscA: Record<string, string> = {
   GL: "GL",
   "GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Harbor handles the shaders.":
     "Anime oynatılırken çizgileri keskinleştiren ve renk geçişlerini düzelten GPU gölgelendiricileri. Bir mod seçin, gerisini Harbor halleder.",
-  Gemini: "Gemini",
-  "Gemini API key": "Gemini API anahtarı",
-  "Gemini · in-player song ID": "Gemini · oynatıcı içi şarkı tanıma",
   "General Sans": "General Sans",
   "Genre shelves are built from TMDB. Add a key in Setup to fill this one.":
     "Tür rafları TMDB'den oluşturulur. Bu rafı doldurmak için Kurulum'a bir anahtar ekleyin.",
@@ -1377,7 +1368,6 @@ const miscA: Record<string, string> = {
     "Harbor {version} indirildi ancak otomatik olarak yüklenmedi.",
   "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.":
     "Harbor'ın yerleşik HDR'den SDR'ye dönüştürme özelliği açık. Bunun yerine bunu kullanmak için Video ayarları bölümünden özelliği kapatın. İkisini birlikte çalıştırmak görüntünün iki kez işlenmesine neden olur.",
-  "Harbor's own bar": "Harbor'ın kendi çubuğu",
   "Harbor's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
     "Harbor'ın kendi menüleri ve etiketleri. Altyazı dillerini daha sonra seçebilirsiniz; ikisini de Ayarlar'dan değiştirebilirsiniz.",
   "Harbor's public relay": "Harbor'ın herkese açık aktarıcısı",

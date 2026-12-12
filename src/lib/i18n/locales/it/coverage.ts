@@ -670,8 +670,6 @@ const coverage: Record<string, string> = {
   "Who is breaking out this week. Live, with weekly movement.":
     "Chi sta emergendo questa settimana. Dati in tempo reale, con variazioni settimanali.",
   "Widen the department or country to see more.": "Amplia il reparto o il paese per vedere altro.",
-  "Window buttons (minimize, maximize, close)":
-    "Pulsanti della finestra (riduci a icona, ingrandisci, chiudi)",
   "Witness the contract only": "Fare soltanto da testimone alla firma del contratto",
   "Witness the signing only": "Limitarsi a fare da testimone alla firma",
   "Write a comment...": "Scrivi un commento...",
@@ -729,10 +727,8 @@ const coverage: Record<string, string> = {
   "chrome.locked": "Bloccato",
   "chrome.lockedRequiresPin": "{label} (bloccato, richiede il PIN)",
   "chrome.lockedShort": "{label} · bloccato",
-  "chrome.maximize": "Massimizza",
   "chrome.minimize": "Riduci a icona",
   "chrome.parentalOn": "Controllo genitori attivo",
-  "chrome.restore": "Ripristina",
   "chrome.scrollForMore": "Scorri per vedere altro",
   "chrome.watchTogether": "Guarda insieme",
   "common.back": "Indietro",
