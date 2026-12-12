@@ -105,7 +105,7 @@ address.
 
 **Reports and announcements.** If you send a bug report, our service keeps what you wrote and the
 app's diagnostic details (app version, system, recent errors); the report form has no attachments,
-so none are sent. They are deleted automatically 90 days after they are sent. If you
+so none are sent. Reports are deleted automatically 90 days after they are sent. If you
 submit the rating prompt, the app sends its version, build and your rating, with no account or
 device identifier. Those answers are deleted after 90 days too. The app also asks our service at launch for announcements, and when you open People for the
 weekly people rankings (public lists built from TMDB); these requests carry no account, and the
