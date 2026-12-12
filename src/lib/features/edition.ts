@@ -1,15 +1,11 @@
-// What this build carries. The Mac edition leaves its optional sections out of the app
-// altogether (vite.config.ts decides which build that is); every other build,
-// and the test runner, carries everything.
-//
-// These are plain constants on purpose. The bundler folds a condition on one of
-// them, so a section that is off takes its code and its artwork out of the
-// build, where a setting read at run time would only hide it.
-const lean = typeof __HARBOR_LEAN_EDITION__ !== "undefined" && __HARBOR_LEAN_EDITION__;
+// What the shipped build carries. The Mac edition is the only desktop build, so these are
+// fixed values. They stay plain constants on purpose: the bundler folds a condition on one
+// of them, so a section that is off takes its code and its artwork out of the build, where
+// a setting read at run time would only hide it.
 
 /** CloudStream and Aniyomi extensions, and the Java runtime they need. */
-export const HAS_ANDROID_EXTENSIONS = !lean;
+export const HAS_ANDROID_EXTENSIONS = false;
 /** The seasonal pages, with their artwork. */
-export const HAS_SEASONAL = !lean;
+export const HAS_SEASONAL = false;
 /** The download made by scripts/mac-build.sh, which carries GPL software. */
-export const IS_MAC_EDITION = lean;
+export const IS_MAC_EDITION = true;

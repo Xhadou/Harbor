@@ -86,7 +86,7 @@ ok("profile edit needs sign-in", s === 401, d);
 ok("profile edit cleans text, drops foreign poster", s === 200 && d.alias === "Tester Name" && d.watching.title === "Dune" && !d.watching.posterUrl && d.presence === "dnd" && d.isOwner, d);
 [s, d] = await call(`${A}/u/${name}`);
 ok("others see presence and watching", s === 200 && d.online === true && d.watching?.title === "Dune", d);
-[s, d] = await call(`${A}/u/me/stats`, { watched: 12, moviesWatched: 5, episodesWatched: 7, minutesWatched: 600, mangaRead: -4 }, recovered.token);
+[s, d] = await call(`${A}/u/me/stats`, { watched: 12, moviesWatched: 5, episodesWatched: 7, minutesWatched: 600, mangaRead: 4 }, recovered.token);
 ok("stats stored", s === 200, d);
 [s, d] = await call(`${A}/activity`, { items: [{ kind: "watched", metaId: "tt1", mediaType: "movie", title: "One", poster: "https://image.tmdb.org/t/p/w185/a.jpg", at: Date.now() }, { kind: "hacked", metaId: "tt2", title: "Two", at: 1 }] }, recovered.token);
 ok("activity keeps valid items only", s === 200 && d.stored === 1, d);

@@ -47,6 +47,14 @@ const PRUNABLE_PREFIXES = [
   "harbor.heroPool.v",
   "harbor.mal.hero.v",
   "harbor.mdblist.cards",
+  // The manga and ebook sections are gone and nothing writes these any more, but a Mac that
+  // ran an older build still holds them, and nothing else would ever free them.
+  "harbor.manga.popular.v",
+  "harbor.manga.cache.v",
+  "harbor.manga.catalog.v1",
+  "harbor.manga.collections.v1",
+  "harbor.manga.mangaupdates.v1",
+  "harbor.manga.art.",
   "harbor.ebook.metadata.v",
   "harbor.ebook.nyt.v",
   "harbor.ebook.openlibrary.v",

@@ -208,6 +208,9 @@ test("a cache stays prunable after its owner bumps the version", async () => {
     ["harbor.graph.wikidata.v2", filler(1_000)],
     ["harbor.mal.hero.v1", filler(1_000)],
     ["harbor.ebook.nyt.v1", filler(1_000)],
+    // Caches of the removed manga section, still on disks that held them.
+    ["harbor.manga.cache.v2.anilist", filler(1_000)],
+    ["harbor.manga.catalog.v1", filler(1_000)],
     ["harbor.anime.art.v2", filler(1_000)],
     ["harbor.anime.hero.hosted.v5", filler(1_000)],
     ["harbor.sports.board.v3:SOCCER@20261031@day", filler(1_000)],
