@@ -15,7 +15,7 @@
 // thumbnails, transcode, DVR, subtitle extract, autosync or trailers.
 
 use crate::{
-    crash_report, diagnostics, download, ebook_tts, fonts, gamepad, http_fetch, local_lib,
+    crash_report, diagnostics, download, fonts, gamepad, http_fetch, local_lib,
     media_server, power, proc_mem, settings_store, stream_proxy, streams, stremio_auth,
     subtitle_credentials, temp_prune, torrent_engine, transcode, web_server,
 };
@@ -135,9 +135,6 @@ pub fn run() {
             fonts::install_sub_font,
             fonts::remove_sub_font,
             fonts::list_sub_fonts,
-            ebook_tts::ebook_tts_synthesize,
-            ebook_tts::ebook_tts_cancel,
-            ebook_tts::ebook_tts_voices,
             gamepad::gamepad_list,
             gamepad::gamepad_set_enabled,
             gamepad::gamepad_set_background_input,

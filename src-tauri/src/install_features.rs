@@ -9,8 +9,6 @@ const MARKER: &str = "harbor-install.json";
 pub struct InstallFeatures {
     plugins: bool,
     music: bool,
-    ebook: bool,
-    manga: bool,
 }
 
 #[derive(serde::Deserialize)]
@@ -45,8 +43,6 @@ pub fn install_features() -> InstallFeatures {
     InstallFeatures {
         plugins: cfg!(feature = "plugins") && on("plugins"),
         music: cfg!(feature = "music") && on("music"),
-        ebook: on("ebook"),
-        manga: on("manga"),
     }
 }
 
