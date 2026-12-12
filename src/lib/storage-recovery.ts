@@ -1,3 +1,5 @@
+import { purgeRemovedFeatureKeys } from "@/lib/removed-feature-keys";
+
 // What may be evicted when the store is full. Prunable means the network or a recomputation can
 // give it back; anything the user made or did stays, however big it is: playback history, last
 // season, live-TV watch counts and manual EPG matches, Discover's learned affinity, uploaded
@@ -306,6 +308,7 @@ export function proactiveStorageCleanup(): void {
 }
 
 function pruneUntilUsable(): void {
+  purgeRemovedFeatureKeys();
   purgeDeadCaches();
   purgeOldCacheVersions();
   capLruPrefixes();

@@ -1082,6 +1082,7 @@ test("backups neither enroll another device nor erase this device's channel or s
         flushSecrets: async () => {},
       },
       "@/lib/storage-recovery": h.recovery,
+      "@/lib/removed-feature-keys": { isRemovedFeatureKey: () => false },
       "@/lib/local-library": {
         localLibraryReady: async () => {},
         readLocalLibrary: () => ({}),
