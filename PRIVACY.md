@@ -35,7 +35,7 @@ sends what is needed to keep it up to date: the title, the episode and how far y
 
 - Stremio account: your library, add-ons and watch state.
 - Trakt, Simkl, MyAnimeList and AniList: your lists and what you watch.
-- Others you set up in Settings, such as Nuvio or Last.fm.
+- Others you set up in Settings, such as Nuvio.
 
 **Harbor account and sync (optional).** Signing in to a Harbor account lets your profiles follow
 you between a Mac and a TV. The account service is run by us on Cloudflare. It keeps:
@@ -59,7 +59,7 @@ all of which we store and can read:
 - Your presence (online, away, do not disturb), and the title, episode and picture of what you are
   watching now. This is kept for a few minutes after the last update and then ignored.
 - Counts: titles watched, movies, episodes and hours watched; and a short list of your
-  recent activity (title, picture, and when you watched, finished, rated or favourited it).
+  recent activity (title, picture, and when you watched or finished it).
 - Your friends list and the requests sent to you, with a notification for each request.
 - Collections you send to a friend. You choose the collection and the friend (only people on your
   friends list). We keep a copy of its name, description and titles (with the picture links the
@@ -104,8 +104,8 @@ people in the swarm can see your internet address. The TV app does not use torre
 address.
 
 **Reports and announcements.** If you send a bug report, our service keeps what you wrote and the
-app's diagnostic details (app version, system, recent errors); attachments are not kept. They are
-deleted automatically 90 days after they are sent. If you
+app's diagnostic details (app version, system, recent errors); the report form has no attachments,
+so none are sent. They are deleted automatically 90 days after they are sent. If you
 submit the rating prompt, the app sends its version, build and your rating, with no account or
 device identifier. Those answers are deleted after 90 days too. The app also asks our service at launch for announcements, and when you open People for the
 weekly people rankings (public lists built from TMDB); these requests carry no account, and the
