@@ -1,8 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useSyncExternalStore } from "react";
-import { HAS_EBOOK, HAS_MANGA } from "./edition";
+import { HAS_EBOOK } from "./edition";
 
-export type InstallFeatureKey = "plugins" | "ebook" | "manga";
+export type InstallFeatureKey = "plugins" | "ebook";
 export type InstallFeatures = Record<InstallFeatureKey, boolean>;
 
 // The most this build can offer: a section the edition leaves out stays off whatever the
@@ -10,7 +10,6 @@ export type InstallFeatures = Record<InstallFeatureKey, boolean>;
 const ALL_ON: InstallFeatures = {
   plugins: true,
   ebook: HAS_EBOOK,
-  manga: HAS_MANGA,
 };
 
 function withinEdition(value: Partial<InstallFeatures>): InstallFeatures {
@@ -18,7 +17,6 @@ function withinEdition(value: Partial<InstallFeatures>): InstallFeatures {
   return {
     plugins: merged.plugins,
     ebook: merged.ebook && HAS_EBOOK,
-    manga: merged.manga && HAS_MANGA,
   };
 }
 

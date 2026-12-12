@@ -108,22 +108,14 @@ export function moveCard(order: CardKey[], key: CardKey, dir: -1 | 1): CardKey[]
   return next;
 }
 
-export type StatKey = "watchTime" | "episodes" | "movies" | "read" | "friends" | "badges";
+export type StatKey = "watchTime" | "episodes" | "movies" | "friends" | "badges";
 
-export const STAT_ORDER: StatKey[] = [
-  "watchTime",
-  "episodes",
-  "movies",
-  "read",
-  "friends",
-  "badges",
-];
+export const STAT_ORDER: StatKey[] = ["watchTime", "episodes", "movies", "friends", "badges"];
 
 export const STAT_LABELS: Record<StatKey, string> = {
   watchTime: "Watch Time",
   episodes: "Episodes",
   movies: "Movies",
-  read: "Read",
   friends: "Friends",
   badges: "Badges",
 };

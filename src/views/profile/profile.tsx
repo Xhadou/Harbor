@@ -12,7 +12,6 @@ import {
 } from "@/lib/profile-card-layout";
 import { ProfileCardControls } from "./profile-card-controls";
 import { useT } from "@/lib/i18n";
-import { useMangaProgressList } from "@/lib/manga-progress";
 import { useWatchedCount } from "@/lib/playback-history";
 import {
   pushStats,
@@ -108,7 +107,6 @@ export function ProfileView({
   const [importingRatings, setImportingRatings] = useState(false);
   const [arranging, setArranging] = useState(false);
   const [nuvioStats, setNuvioStats] = useState({ episodes: 0, movies: 0, minutes: 0 });
-  const mangaProgress = useMangaProgressList();
   const watchedCount = useWatchedCount();
   const { state, summary, friends, badges, activity, reload, patchSummary } = useProfile(handle);
   const isOwner = summary?.isOwner ?? false;
@@ -157,7 +155,6 @@ export function ProfileView({
   useScrollMemory(`profile:${handle}`, scrollRef);
 
   const cloudWatched = summary?.counts.watched ?? 0;
-  const cloudManga = summary?.counts.mangaRead ?? 0;
   const cloudMovies = summary?.counts.moviesWatched ?? 0;
   const cloudEpisodes = summary?.counts.episodesWatched ?? 0;
   const cloudMinutes = summary?.counts.minutesWatched ?? 0;
@@ -165,28 +162,24 @@ export function ProfileView({
   useEffect(() => {
     if (!isOwner || isNuvio || !watchedBreakdown.ready) return;
     const w = Math.max(watchedCount, libWatched);
-    const m = mangaProgress.length;
     const movies = watchedBreakdown.moviesWatched;
     const episodes = watchedBreakdown.episodesWatched;
     const minutes = watchedBreakdown.minutesWatched;
 
     if (
       w === cloudWatched &&
-      m === cloudManga &&
       movies === cloudMovies &&
       episodes === cloudEpisodes &&
       minutes === cloudMinutes
     )
       return;
-    pushStats(w, m, movies, episodes, minutes);
+    pushStats(w, movies, episodes, minutes);
   }, [
     isOwner,
     isNuvio,
     libWatched,
     watchedCount,
-    mangaProgress.length,
     cloudWatched,
-    cloudManga,
     cloudMovies,
     cloudEpisodes,
     cloudMinutes,
@@ -245,7 +238,6 @@ export function ProfileView({
         ? resolveNuvioAvatar(primaryNuvioProfile) || undefined
         : summary.avatarUrl || undefined
       : undefined;
-  const mangaReadCount = isNuvio ? 0 : summary.isOwner ? mangaProgress.length : undefined;
 
   if (editing && summary.isOwner) {
     return (
@@ -408,7 +400,6 @@ export function ProfileView({
             hoursWatched: Math.floor(
               Math.max(summary.counts.minutesWatched ?? 0, nuvioStats.minutes) / 60,
             ),
-            mangaRead: 0,
           },
         }
       : summary.isOwner && watchedBreakdown.ready
@@ -436,7 +427,6 @@ export function ProfileView({
         p={heroSummary}
         avatar={heroAvatar}
         avatarFallback={heroAvatarFallback}
-        mangaReadOverride={mangaReadCount}
         badges={badges}
         userFont={c.font}
         hideBanner={c.hideTopBanner}

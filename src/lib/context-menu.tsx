@@ -11,8 +11,6 @@ import {
 import type { Meta } from "@/lib/cinemeta";
 import type { NavItemId } from "@/chrome/nav-items";
 import type { View } from "@/lib/view";
-import type { MangaProgressEntry } from "@/lib/manga-progress";
-import type { MangaChapter } from "@/lib/manga/model";
 import type { PlayEpisode } from "@/lib/view";
 import type { ActionSource } from "./context-actions";
 import type { ContentContext } from "./context-content";
@@ -57,21 +55,11 @@ export type ContextMenuTarget = ContentContext & {
         kind: "actions";
         id: string;
         label: string;
-        manga?: { id: string; title?: string; cover?: string };
       } & ActionSource)
     | { kind: "content"; label?: string }
     | { kind: "view"; view: ViewSummonable; label: string }
     | { kind: "addon"; addonId: string; label: string }
     | { kind: "person"; id: number }
-    | { kind: "manga"; id: string; title?: string; cover?: string }
-    | { kind: "manga-continue"; entry: MangaProgressEntry }
-    | {
-        kind: "manga-chapter";
-        mangaId: string;
-        mangaTitle?: string;
-        mangaCover?: string;
-        chapter: MangaChapter;
-      }
     | { kind: "ebook"; id: string }
     | { kind: "nav"; itemId?: NavItemId; view?: View; label?: string; onOpen?: () => void }
     | { kind: "edit"; element: HTMLElement | null; selection: string }

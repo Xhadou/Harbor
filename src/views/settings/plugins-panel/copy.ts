@@ -35,8 +35,6 @@ export function errorText(t: T, e: unknown): string {
             "This does not look like a plugin repository. Harbor reads its own plugin manifests, provider-script manifests and Android extension repositories.",
           )
         : t("This does not look like a plugin repository.");
-    case "manga-repo":
-      return t("This is a manga repository. Add it from the Manga page.");
     case "stremio-addon":
       return t("This is a Stremio addon manifest. Add it from the Addons page instead.");
     case "android-extensions":
@@ -66,7 +64,6 @@ export function errorText(t: T, e: unknown): string {
 
 export function kindLabel(t: T, kind: PluginKind): string {
   if (kind === "stream") return t("Streams");
-  if (kind === "manga") return t("Manga");
   return t("Books");
 }
 

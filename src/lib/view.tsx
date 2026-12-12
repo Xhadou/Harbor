@@ -58,7 +58,6 @@ export type View =
   | "vod"
   | "downloads"
   | "wrapped"
-  | "manga"
   | "ebook"
   | "people";
 
@@ -239,7 +238,6 @@ export type Frame =
   | { kind: "sports"; esportsEvent?: EsportsMatch }
   | { kind: "vod" }
   | { kind: "downloads" }
-  | { kind: "manga"; mangaId?: string }
   | { kind: "ebook"; ebookId?: string }
   | { kind: "people"; source?: RankSource; dept?: PeopleDept; focusSource?: boolean; nonce: number }
   | { kind: "service"; service: StreamingService }
@@ -366,8 +364,6 @@ type ViewValue = {
   openList: (handle: string, listId: string) => void;
   collectionId: number | null;
   openCollection: (id: number) => void;
-  mangaId: string | null;
-  openManga: (mangaId?: string) => void;
   ebookId: string | null;
   openEBook: (ebookId?: string) => void;
   peopleInit: {
@@ -453,7 +449,7 @@ export function useHomeResetTick(): number {
 // that cascaded into every poster (the profiler attributed ~4,800 poster renders to it).
 type ViewActions = Pick<
   ViewValue,
-  "openMeta" | "openPicker" | "openManga" | "openGrid" | "rememberRowScroll" | "recallRowScroll"
+  "openMeta" | "openPicker" | "openGrid" | "rememberRowScroll" | "recallRowScroll"
 >;
 
 const ViewActionsContext = createContext<ViewActions | null>(null);
@@ -515,8 +511,6 @@ function frameKey(f: Frame): string {
       return "vod";
     case "downloads":
       return "downloads";
-    case "manga":
-      return f.mangaId ? `manga:${f.mangaId}` : "manga";
     case "ebook":
       return f.ebookId ? `ebook:${f.ebookId}` : "ebook";
     case "people":
@@ -711,7 +705,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       if (f.kind === "sports") return "sports";
       if (f.kind === "vod") return "vod";
       if (f.kind === "downloads") return "downloads";
-      if (f.kind === "manga") return "manga";
       if (f.kind === "ebook") return "ebook";
       if (f.kind === "people") return "people";
       if (f.kind === "home") return "home";
@@ -743,8 +736,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
   const listId = listFrame ? listFrame.listId : null;
   const collectionFrame = lastOfKind(stack, "collection");
   const collectionId = collectionFrame ? collectionFrame.id : null;
-  const mangaFrame = lastOfKind(stack, "manga");
-  const mangaId = mangaFrame ? (mangaFrame.mangaId ?? null) : null;
   const ebookFrame = lastOfKind(stack, "ebook");
   const ebookId = ebookFrame ? (ebookFrame.ebookId ?? null) : null;
   const peopleFrame = lastOfKind(stack, "people");
@@ -1080,11 +1071,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
           rowScrollMem.current.clear();
           return [{ kind: "vod" }];
         }
-        if (v === "manga") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "manga" }];
-        }
         if (v === "ebook") {
           scrollMem.current.clear();
           rowScrollMem.current.clear();
@@ -1344,17 +1330,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
         const t = cur[cur.length - 1];
         if (t.kind === "collection" && t.id === id) return cur;
         return pushFrame(cur, { kind: "collection", id });
-      });
-    },
-    [setNavStack],
-  );
-
-  const openManga = useCallback(
-    (mangaId?: string) => {
-      setNavStack((cur) => {
-        const t = cur[cur.length - 1];
-        if (t.kind === "manga" && t.mangaId === mangaId) return cur;
-        return pushFrame(cur, { kind: "manga", mangaId });
       });
     },
     [setNavStack],
@@ -1685,8 +1660,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       openList,
       collectionId,
       openCollection,
-      mangaId,
-      openManga,
       ebookId,
       openEBook,
       peopleInit,
@@ -1768,8 +1741,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       openList,
       collectionId,
       openCollection,
-      mangaId,
-      openManga,
       ebookId,
       openEBook,
       peopleInit,
@@ -1830,8 +1801,8 @@ export function ViewProvider({ children }: { children: ReactNode }) {
   );
 
   const actions = useMemo<ViewActions>(
-    () => ({ openMeta, openPicker, openManga, openGrid, rememberRowScroll, recallRowScroll }),
-    [openMeta, openPicker, openManga, openGrid, rememberRowScroll, recallRowScroll],
+    () => ({ openMeta, openPicker, openGrid, rememberRowScroll, recallRowScroll }),
+    [openMeta, openPicker, openGrid, rememberRowScroll, recallRowScroll],
   );
 
   return (

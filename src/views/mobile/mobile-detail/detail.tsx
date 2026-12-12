@@ -276,10 +276,6 @@ function DetailBody({
           />
         )}
 
-        {isAnime && anilist && anilist.adaptations.length > 0 && (
-          <AnimeRelatedRow title={t("Adaptations")} nodes={dedupeRelated(anilist.adaptations)} />
-        )}
-
         {isAnime && (detail || anilist) && (
           <AnimeInfo detail={detail} anilist={anilist} malRating={malRating} />
         )}

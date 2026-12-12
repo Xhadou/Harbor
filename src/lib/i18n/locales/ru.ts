@@ -44,7 +44,7 @@ import misc from "./ru/misc";
 import awards from "./ru/awards";
 import addons from "./ru/addons";
 import extra from "./ru/extra";
-import manga from "./ru/manga";
+import carriedOver from "./ru/carried-over";
 import controllers from "./ru/controllers";
 import plurals from "./ru/plurals";
 
@@ -113,7 +113,7 @@ const ru: Record<string, string> = {
   ...awards,
   ...addons,
   ...extra,
-  ...manga,
+  ...carriedOver,
   ...controllers,
   ...plurals,
   ...bpSources,

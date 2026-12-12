@@ -35,8 +35,6 @@ import {
   isAnimeTwin,
   prioritizedTopMatch,
 } from "@/lib/search-top-match";
-import { searchManga } from "@/lib/manga/api";
-import type { MangaSummary } from "@/lib/manga/model";
 import { searchEBooks, type EBook } from "@/lib/ebook/api";
 import { searchSportsEvents, type SportsEventHit } from "@/lib/sports/search-events";
 import { anilistCharacterSearch, type CharacterHit } from "@/lib/anilist/character";
@@ -241,8 +239,6 @@ export function SearchProvider({ children }: { children: ReactNode }) {
     const animeAllowed = !hiddenTabs.anime && !settings.hideContent.anime;
     const navHidden = settings.navCustomization.hidden;
     const placeShown = (navId: string) => placeShownForSearch(navId, navHidden, isMacDesktop());
-    const mangaAllowed = settings.mangaEnabled && placeShown("manga");
-    const franchiseAllowed = animeAllowed || mangaAllowed;
     const liveTvAllowed = !hiddenTabs.liveTv && playlists.length > 0;
     debounceRef.current = window.setTimeout(() => {
       if (!requestGuardRef.current.isCurrent(id)) return;
@@ -307,16 +303,13 @@ export function SearchProvider({ children }: { children: ReactNode }) {
               [],
             )
           : Promise.resolve([]);
-      const mangaPromise: Promise<MangaSummary[]> = mangaAllowed
-        ? guard(searchManga(trimmed), [])
-        : Promise.resolve([]);
       const ebookPromise: Promise<EBook[]> = placeShown("ebook")
         ? guard(searchEBooks(trimmed), [])
         : Promise.resolve([]);
       const sportsPromise: Promise<SportsEventHit[]> = placeShown("sports")
         ? guard(searchSportsEvents(trimmed), [])
         : Promise.resolve([]);
-      const charactersPromise: Promise<CharacterHit[]> = franchiseAllowed
+      const charactersPromise: Promise<CharacterHit[]> = animeAllowed
         ? guard(anilistCharacterSearch(trimmed), [])
         : Promise.resolve([]);
       const addonPromise = guard(
@@ -362,7 +355,6 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       let tmdbResult: SearchResults | null = null;
       const acc = {
         anime: [] as Awaited<typeof animePromise>,
-        manga: [] as MangaSummary[],
         ebooks: [] as EBook[],
         sports: [] as SportsEventHit[],
         characters: [] as CharacterHit[],
@@ -380,7 +372,6 @@ export function SearchProvider({ children }: { children: ReactNode }) {
           series: [],
           liveTv: [],
           anime: [],
-          manga: [],
           ebooks: [],
           sports: [],
           characters: [],
@@ -461,7 +452,6 @@ export function SearchProvider({ children }: { children: ReactNode }) {
           series: mergedSeries,
           liveTv,
           anime: acc.anime,
-          manga: acc.manga,
           ebooks: acc.ebooks,
           sports: acc.sports,
           characters: acc.characters,
@@ -477,10 +467,6 @@ export function SearchProvider({ children }: { children: ReactNode }) {
         acc.anime = a;
         publish();
       });
-      void mangaPromise.then((m) => {
-        acc.manga = m;
-        publish();
-      });
       void ebookPromise.then((b) => {
         acc.ebooks = b;
         publish();
@@ -494,9 +480,8 @@ export function SearchProvider({ children }: { children: ReactNode }) {
           .map((ch) => ({
             ...ch,
             anime: animeAllowed ? ch.anime : [],
-            manga: mangaAllowed ? ch.manga : [],
           }))
-          .filter((ch) => ch.anime.length + ch.manga.length > 0);
+          .filter((ch) => ch.anime.length > 0);
         publish();
       });
       void addonPromise.then((a) => {
@@ -517,7 +502,6 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       void Promise.all([
         tmdbPromise,
         animePromise,
-        mangaPromise,
         charactersPromise,
         addonPromise,
         cinemetaPromise,
@@ -551,7 +535,6 @@ export function SearchProvider({ children }: { children: ReactNode }) {
     hiddenTabs.anime,
     settings.hideContent.anime,
     hiddenTabs.liveTv,
-    settings.mangaEnabled,
     settings.navCustomization.hidden,
     authKey,
   ]);

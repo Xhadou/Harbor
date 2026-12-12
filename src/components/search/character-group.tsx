@@ -1,32 +1,12 @@
 import { User, Waypoints, Info } from "lucide-react";
 import type { CharacterHit, CharacterMediaRef } from "@/lib/anilist/character";
-import { searchManga } from "@/lib/manga/api";
-import type { MangaSummary } from "@/lib/manga/model";
 import type { Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
 import { useView } from "@/lib/view";
 import { useContextMenu } from "@/lib/context-menu";
 
-function norm(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-}
-
-function bestManga(hits: MangaSummary[], title: string): MangaSummary | null {
-  if (hits.length === 0) return null;
-  const target = norm(title);
-  const exact = hits.find((m) => norm(m.title) === target);
-  if (exact) return exact;
-  const starts = hits.find(
-    (m) => norm(m.title).startsWith(target) || target.startsWith(norm(m.title)),
-  );
-  return starts ?? hits[0];
-}
-
 export function CharacterGroup({ items, onClose }: { items: CharacterHit[]; onClose: () => void }) {
-  const { openMeta, openManga } = useView();
+  const { openMeta } = useView();
   const t = useT();
   if (items.length === 0) return null;
 
@@ -45,13 +25,6 @@ export function CharacterGroup({ items, onClose }: { items: CharacterHit[]; onCl
     openMeta(meta);
   };
 
-  const openMangaRef = (r: CharacterMediaRef) => {
-    onClose();
-    void searchManga(r.name)
-      .then((hits) => openManga(bestManga(hits, r.name)?.id))
-      .catch(() => openManga());
-  };
-
   return (
     <section className="min-w-0">
       <h3 className="mb-3 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.2em] text-ink-subtle">
@@ -60,12 +33,7 @@ export function CharacterGroup({ items, onClose }: { items: CharacterHit[]; onCl
       </h3>
       <div className="flex flex-col gap-5">
         {items.map((c) => (
-          <FranchiseCard
-            key={c.id}
-            character={c}
-            onOpenAnime={openAnime}
-            onOpenManga={openMangaRef}
-          />
+          <FranchiseCard key={c.id} character={c} onOpenAnime={openAnime} />
         ))}
       </div>
     </section>
@@ -75,17 +43,11 @@ export function CharacterGroup({ items, onClose }: { items: CharacterHit[]; onCl
 function FranchiseCard({
   character,
   onOpenAnime,
-  onOpenManga,
 }: {
   character: CharacterHit;
   onOpenAnime: (r: CharacterMediaRef) => void;
-  onOpenManga: (r: CharacterMediaRef) => void;
 }) {
   const t = useT();
-  const media: Array<{ r: CharacterMediaRef; kind: "anime" | "manga" }> = [
-    ...character.anime.map((r) => ({ r, kind: "anime" as const })),
-    ...character.manga.map((r) => ({ r, kind: "manga" as const })),
-  ];
   return (
     <div className="min-w-0">
       <div className="mb-2.5 flex items-center gap-2.5">
@@ -110,12 +72,12 @@ function FranchiseCard({
         </div>
       </div>
       <div className="flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {media.map(({ r, kind }) => (
+        {character.anime.map((r) => (
           <PosterTile
-            key={`${kind}:${r.anilistId}`}
+            key={`anime:${r.anilistId}`}
             media={r}
-            sub={kind === "manga" ? t("Manga") : (r.year ?? t("Show"))}
-            onOpen={() => (kind === "anime" ? onOpenAnime(r) : onOpenManga(r))}
+            sub={r.year ?? t("Show")}
+            onOpen={() => onOpenAnime(r)}
           />
         ))}
       </div>

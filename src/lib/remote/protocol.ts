@@ -87,54 +87,6 @@ export type RemoteLibraryAction =
   | { kind: "anilist"; status: AnilistWatchStatus | null }
   | { kind: "mal"; status: MalWatchStatus | null };
 
-export type RemoteMangaChapter = {
-  id: string;
-  index: number;
-  label: string;
-  chapter: string | null;
-  title?: string;
-  group?: string;
-  sourceId?: string;
-  sourceName?: string;
-  downloaded?: boolean;
-};
-
-export type RemoteMangaBookmark = {
-  id: string;
-  chapterId: string;
-  chapterLabel: string;
-  page: number;
-  totalPages: number;
-  name: string;
-  createdAt: number;
-};
-
-export type RemoteMangaState = {
-  open: boolean;
-  seq: number;
-  mangaId: string;
-  title: string;
-  cover: string | null;
-  chapterId: string;
-  chapterIndex: number;
-  chapterLabel: string;
-  pageIndex: number;
-  pageCount: number;
-  spread?: number[];
-  pageUrls?: string[];
-  zoom: number;
-  canZoom: boolean;
-  rtl: boolean;
-  fit: "width" | "height" | "original";
-  bg: "dark" | "gray" | "light";
-  mode: "long" | "long-h" | "paged" | "double" | "book";
-  hasPrev: boolean;
-  hasNext: boolean;
-  chapters: RemoteMangaChapter[];
-  bookmarks: RemoteMangaBookmark[];
-  exitLocalReader: number;
-};
-
 export type RemoteSnapshot = {
   proto: number;
   idle: boolean;
@@ -174,7 +126,6 @@ export type RemoteSnapshot = {
   hostVersion?: string;
   library?: RemoteLibrary;
   trackers?: RemoteTrackers;
-  manga?: RemoteMangaState | null;
   updatedAt: number;
 };
 
@@ -237,24 +188,6 @@ export type RemoteCommand =
       imdbId?: string | null;
       op: RemoteLibraryAction;
     }
-  | { action: "mangaTurnPage"; dir: "next" | "prev" }
-  | { action: "mangaSetPage"; page: number; scroll?: number; vel?: number }
-  | { action: "mangaJumpChapter"; index: number }
-  | { action: "mangaZoomIn" }
-  | { action: "mangaZoomOut" }
-  | { action: "mangaSetZoom"; zoom: number }
-  | { action: "mangaPan"; dx: number; dy: number }
-  | { action: "mangaFlipProgress"; p: number }
-  | { action: "mangaFlipEnd"; commit: boolean; dir: "next" | "prev" }
-  | { action: "mangaSetRtl"; rtl: boolean }
-  | { action: "mangaSetMode"; mode: RemoteMangaState["mode"] }
-  | { action: "mangaSetFit"; fit: "width" | "height" | "original" }
-  | { action: "mangaSetBg"; bg: "dark" | "gray" | "light" }
-  | { action: "mangaSetPagesHidden"; hidden: boolean }
-  | { action: "mangaBookmark"; page?: number }
-  | { action: "mangaJumpBookmark"; id: string }
-  | { action: "mangaBookmarkRemove"; id: string }
-  | { action: "mangaCloseReader" }
   | { action: "ping" };
 
 export type RemoteServerMessage =
@@ -313,8 +246,4 @@ export function remoteWsUrl(host: string, port = WEB_PORT): string {
 
 export function remoteUiUrl(host: string, port = WEB_PORT): string {
   return `http://${host}:${port}/remote`;
-}
-
-export function mangaRemoteUiUrl(host: string, port = WEB_PORT): string {
-  return `http://${host}:${port}/reader`;
 }

@@ -12,7 +12,7 @@ import { NavGlyph } from "@/components/icons/nav-glyph";
 import { useT } from "@/lib/i18n";
 import "./media-start-page.css";
 
-type MediaStartKind = "ebook" | "manga" | "live";
+type MediaStartKind = "ebook" | "live";
 
 /** Shared first-run composition; each view retains its existing setup flow. */
 export function MediaStartPage({
@@ -42,20 +42,12 @@ export function MediaStartPage({
           {
             Icon: FolderOpen,
             title: t("Open a folder"),
-            text: t(
-              kind === "ebook"
-                ? "Read EPUB, text, Markdown, and HTML books already on this device."
-                : "Read manga files you already have",
-            ),
+            text: t("Read EPUB, text, Markdown, and HTML books already on this device."),
           },
           {
             Icon: PackagePlus,
             title: t("Install an extension"),
-            text: t(
-              kind === "ebook"
-                ? "Add eBook sources from a repository you trust."
-                : "start.manga.extensions",
-            ),
+            text: t("Add eBook sources from a repository you trust."),
           },
           { Icon: Server, title: t("Connect a source"), text: t("start.server") },
         ];
@@ -79,14 +71,7 @@ export function MediaStartPage({
             className="mac-btn mac-btn-lg mac-btn-main media-start-primary rounded-lg bg-ink text-canvas"
             onClick={onSetup}
           >
-            {actionLabel ??
-              t(
-                kind === "ebook"
-                  ? "Set up eBooks"
-                  : kind === "manga"
-                    ? "Set up a source"
-                    : "Connect a provider",
-              )}
+            {actionLabel ?? t(kind === "ebook" ? "Set up eBooks" : "Connect a provider")}
             <ArrowRight size={19} className="dir-icon" aria-hidden="true" />
           </button>
         </header>

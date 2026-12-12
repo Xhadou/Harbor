@@ -80,7 +80,7 @@ export function buildMembershipActionSource(options: Options): ActionSource {
   const { profile } = options;
   const listStore = options.store ?? options.membership?.store ?? sharedLists;
   // The user's lists are their collections: offer them once, as collections. Only a
-  // store of its own (manga) still has lists here.
+  // caller that passes a store of its own still has lists here.
   const listsAreCollections = listStore === sharedLists;
   const membership: MembershipContext | undefined =
     listsAreCollections && options.membership?.kind === "list"

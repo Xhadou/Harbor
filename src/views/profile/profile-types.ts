@@ -36,7 +36,6 @@ export type ProfileCounts = {
   badges: number;
   hoursWatched: number;
   minutesWatched?: number;
-  mangaRead?: number;
 };
 
 export type ProfileWatching = {

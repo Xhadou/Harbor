@@ -95,7 +95,7 @@ function RatingTile({
   r: RatingsSummary["recent"][number];
   onOpenMeta?: (metaId: string, kind?: string, hint?: { name?: string; poster?: string }) => void;
 }) {
-  const poster = useRatingPoster(r.itemKey, r.mediaType, r.title, r.posterUrl);
+  const poster = useRatingPoster(r.itemKey, r.posterUrl);
   const media = useProfileTitle(r.itemKey, r.title, poster, r.mediaType);
   return (
     <div ref={media.ref} className="w-[104px] shrink-0">

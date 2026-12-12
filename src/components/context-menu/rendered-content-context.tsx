@@ -9,7 +9,7 @@ import { userContextTarget } from "@/views/profile/context-targets";
  * These attributes describe links, never ownership or native capabilities. */
 export function useRenderedContentContext() {
   const { open } = useContextMenuActions();
-  const { openMeta, openManga } = useView();
+  const { openMeta } = useView();
   return (event: MouseEvent<HTMLElement>) => {
     const container = event.currentTarget;
     const markup = container.innerHTML;
@@ -29,7 +29,7 @@ export function useRenderedContentContext() {
     const id = card.getAttribute("data-harbor-media");
     const kind = card.getAttribute("data-harbor-media-kind");
     const name = card.getAttribute("data-harbor-media-title") || t("Title");
-    if (!id || !["movie", "series", "anime", "manga"].includes(kind ?? "")) return;
+    if (!id || !["movie", "series", "anime"].includes(kind ?? "")) return;
     const poster = card.getAttribute("data-harbor-media-poster") || undefined;
     // The embedded link may carry a user-written label. Resolve the real title
     // on its detail page before offering state mutations against its identity.
@@ -45,8 +45,7 @@ export function useRenderedContentContext() {
           label: t("View details"),
           icon: <Info size={14} />,
           run: () => {
-            if (kind === "manga") openManga(id);
-            else openMeta({ id, type: kind === "movie" ? "movie" : "series", name, poster });
+            openMeta({ id, type: kind === "movie" ? "movie" : "series", name, poster });
           },
         },
       ],

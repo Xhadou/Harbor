@@ -29,8 +29,7 @@ import type { CustomList, ListStore } from "./custom-lists";
 /**
  * The user's lists are collections. Everything that took the shared list store
  * (the "Add to list" menus, Home's list rows, the profile showcase, Big
- * Picture) reads and writes collections through it. Manga keeps a list store
- * of its own.
+ * Picture) reads and writes collections through it.
  */
 function asList(collection: Collection): CustomList {
   return {

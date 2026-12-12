@@ -18,7 +18,6 @@ import { arabicAwareMatch } from "@/lib/iptv/rtl";
 import { loadStoredSettings } from "@/lib/settings/load";
 import { safeFetch } from "@/lib/safe-fetch";
 import { anilistAnimeSearch } from "@/lib/anilist/browse";
-import type { MangaSummary } from "@/lib/manga/model";
 import type { CharacterHit } from "@/lib/anilist/character";
 import type { EBook } from "@/lib/ebook/api";
 import type { SportsEventHit } from "@/lib/sports/search-events";
@@ -83,7 +82,6 @@ export type SearchResults = {
   series: Meta[];
   liveTv: LiveTvHit[];
   anime: AnimeHit[];
-  manga: MangaSummary[];
   ebooks: EBook[];
   sports: SportsEventHit[];
   characters: CharacterHit[];
@@ -295,7 +293,6 @@ export async function searchAll(
       series: [],
       liveTv: [],
       anime: [],
-      manga: [],
       ebooks: [],
       sports: [],
       characters: [],
@@ -314,7 +311,6 @@ export async function searchAll(
       series: [],
       liveTv: [],
       anime: [],
-      manga: [],
       ebooks: [],
       sports: [],
       characters: [],
@@ -343,7 +339,6 @@ export async function searchAll(
       series: [],
       liveTv: [],
       anime: [],
-      manga: [],
       ebooks: [],
       sports: [],
       characters: [],
@@ -462,7 +457,6 @@ export async function searchAll(
     series: topMatchOnly ? [] : series.slice(0, 12),
     liveTv: [],
     anime: [],
-    manga: [],
     ebooks: [],
     sports: [],
     characters: [],

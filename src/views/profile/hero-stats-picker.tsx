@@ -31,7 +31,6 @@ function statValue(counts: ProfileCounts, key: StatKey): string {
   if (key === "watchTime") return watchLabel(watchMinutes(counts));
   if (key === "episodes") return compactNumber(counts.episodesWatched ?? 0);
   if (key === "movies") return compactNumber(counts.moviesWatched ?? 0);
-  if (key === "read") return compactNumber(counts.mangaRead ?? 0);
   if (key === "friends") return compactNumber(counts.friends);
   return compactNumber(counts.badges);
 }

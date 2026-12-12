@@ -42,7 +42,7 @@ import misc from "./pt/misc";
 import awards from "./pt/awards";
 import addons from "./pt/addons";
 import extra from "./pt/extra";
-import manga from "./pt/manga";
+import carriedOver from "./pt/carried-over";
 import controllers from "./pt/controllers";
 
 import bpSources from "./pt/bp-sources";
@@ -106,7 +106,7 @@ const pt: Record<string, string> = {
   ...awards,
   ...addons,
   ...extra,
-  ...manga,
+  ...carriedOver,
   ...controllers,
   ...bpSources,
   ...used,

@@ -1152,6 +1152,16 @@ const coverage: Record<string, string> = {
   "{name} hasn't connected this yet.": "{name} n’a pas encore connecté ce service.",
   "Using {name}'s Stremio account.": "Le compte Stremio de {name} est utilisé.",
   "{name} hasn't signed in to Stremio yet.": "{name} ne s’est pas encore connecté à Stremio.",
+  "Open the editor to add the movies and shows that belong in this collection.":
+    "Ouvrez l’éditeur pour ajouter les films et séries qui font partie de cette collection.",
+  "Search movies and shows to add": "Rechercher des films et des séries à ajouter",
+  "Search movies, shows, anime": "Rechercher des films, des séries, des anime",
+  "Powers everything on this page: the web app and the phone remote.":
+    "Alimente tout ce qui se trouve sur cette page : l’application web et la télécommande sur téléphone.",
+  "Harbor on your other devices: the web app and the phone remote.":
+    "Harbor sur vos autres appareils : application web et télécommande sur téléphone.",
+  "Looking for Harbor in your browser or the phone remote? They moved to the Remotes page.":
+    "Vous cherchez Harbor dans votre navigateur ou la télécommande sur téléphone ? Elles se trouvent désormais sur la page Télécommandes.",
 };
 
 export default coverage;

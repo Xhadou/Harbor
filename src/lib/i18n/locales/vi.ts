@@ -48,7 +48,7 @@ import misc from "./vi/misc";
 import awards from "./vi/awards";
 import addons from "./vi/addons";
 import extra from "./vi/extra";
-import manga from "./vi/manga";
+import carriedOver from "./vi/carried-over";
 import controllers from "./vi/controllers";
 import bpSources from "./vi/bp-sources";
 import ageGate from "./vi/age-gate";
@@ -111,7 +111,7 @@ const vi: Record<string, string> = {
   ...awards,
   ...addons,
   ...extra,
-  ...manga,
+  ...carriedOver,
   ...controllers,
   ...bpSources,
   ...ageGate,

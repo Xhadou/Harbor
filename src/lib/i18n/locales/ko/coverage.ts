@@ -705,6 +705,16 @@ const coverage: Record<string, string> = {
   "{name} hasn't connected this yet.": "{name}이(가) 아직 이것을 연결하지 않았습니다.",
   "Using {name}'s Stremio account.": "{name}의 Stremio 계정을 사용 중입니다.",
   "{name} hasn't signed in to Stremio yet.": "{name}님이 아직 Stremio에 로그인하지 않았습니다.",
+  "Open the editor to add the movies and shows that belong in this collection.":
+    "편집기를 열어 이 컬렉션에 포함할 영화와 시리즈를 추가하세요.",
+  "Search movies and shows to add": "추가할 영화와 프로그램 검색",
+  "Search movies, shows, anime": "영화, 시리즈, 애니메이션 검색",
+  "Powers everything on this page: the web app and the phone remote.":
+    "이 페이지의 웹 앱과 휴대폰 리모컨을 모두 구동합니다.",
+  "Harbor on your other devices: the web app and the phone remote.":
+    "다른 기기에서 사용하는 Harbor: 웹 앱과 휴대폰 리모컨.",
+  "Looking for Harbor in your browser or the phone remote? They moved to the Remotes page.":
+    "브라우저용 Harbor 또는 휴대폰 리모컨을 찾고 계신가요? 이제 리모컨 페이지에서 이용할 수 있습니다.",
 };
 
 export default coverage;

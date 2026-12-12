@@ -41,7 +41,7 @@ import discover from "./es/discover";
 import spotlights from "./es/spotlights";
 import awards from "./es/awards";
 import addons from "./es/addons";
-import manga from "./es/manga";
+import carriedOver from "./es/carried-over";
 import controllers from "./es/controllers";
 import bpSources from "./es/bp-sources";
 import coverage from "./es/coverage";
@@ -98,7 +98,7 @@ const es: Record<string, string> = {
   ...spotlights,
   ...awards,
   ...addons,
-  ...manga,
+  ...carriedOver,
   ...controllers,
   ...bpSources,
   ...coverage,

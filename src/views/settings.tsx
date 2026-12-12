@@ -328,7 +328,7 @@ const SECTION_META: Record<SectionId, { label: string; sub: string }> = {
   },
   remotes: {
     label: "Remotes",
-    sub: "Harbor on your other devices: the web app, the phone remote, and the manga reader remote.",
+    sub: "Harbor on your other devices: the web app and the phone remote.",
   },
   tv: {
     label: "TV Settings",

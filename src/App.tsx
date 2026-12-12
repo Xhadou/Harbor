@@ -77,12 +77,10 @@ import { AnilistSyncToast } from "@/components/anilist/anilist-sync-toast";
 import { AnilistAvatarSync } from "@/components/anilist/anilist-avatar-sync";
 import { MalAvatarSync } from "@/components/mal/mal-avatar-sync";
 import { MalSyncToast } from "@/components/mal/mal-sync-toast";
-import { MangaSyncToast } from "@/components/manga/manga-sync-toast";
 import { TogetherLeaveForLiveModal } from "@/components/together-leave-for-live-modal";
 import { ThemeBackdrop } from "@/components/theme-backdrop";
 import { TopRankModal } from "@/components/top-rank-modal";
 import { AuthProvider, useAuth } from "@/lib/auth";
-import { listMangaProgress } from "@/lib/manga-progress";
 import { ProfilesProvider, useProfiles } from "@/lib/profiles";
 import { ProfileSyncRunner } from "@/lib/profile-sync";
 import { syncProfileStats } from "@/lib/social/stats-sync";
@@ -91,7 +89,6 @@ import { authToken, currentAuthor } from "@/lib/theme-auth";
 import { startSessionRefresh } from "@/lib/account/session-refresh-runner";
 import { useAutoDownloadRunner } from "@/lib/auto-download/runner";
 import { RemindersRunner } from "@/lib/reminders-runner";
-import { MangaTrackingRunner } from "@/lib/manga-tracking";
 import { RemoteHostMount } from "@/lib/remote/host-mount";
 import { RemoteOpenBridge } from "@/lib/remote/remote-open-bridge";
 import { PlayOnModal } from "@/components/play-on-modal";
@@ -119,8 +116,6 @@ import { LinkOutInterstitial } from "@/components/link-out-interstitial";
 import { TogetherProvider, useTogether } from "@/lib/together/provider";
 import { DvrProvider } from "@/lib/dvr/provider";
 import { FavoritesProvider } from "@/lib/iptv/favorites";
-import { MangaFavoritesProvider } from "@/lib/manga-favorites";
-import { NoMangaFavorites } from "@/lib/manga-favorites-absent";
 import { LocalWatchlistProvider } from "@/lib/local-watchlist";
 import { useSettings } from "@/lib/settings";
 import {
@@ -150,9 +145,8 @@ import { Home } from "@/views/home";
 const HomeRoot: typeof SpooktoberHome = HAS_SEASONAL ? SpooktoberHome : Home;
 const MemoSpooktoberHome = memo(HomeRoot);
 
-const MangaFavorites = HAS_MANGA ? MangaFavoritesProvider : NoMangaFavorites;
 import { useInstallFeatures } from "@/lib/features/install";
-import { HAS_EBOOK, HAS_MANGA, HAS_SEASONAL } from "@/lib/features/edition";
+import { HAS_EBOOK, HAS_SEASONAL } from "@/lib/features/edition";
 import { ParentalProvider } from "@/lib/parental";
 import { TraktProvider } from "@/lib/trakt/provider";
 import { AnilistProvider } from "@/lib/anilist/provider";
@@ -208,8 +202,6 @@ const importQueue = () => import("@/views/queue");
 const importService = () => import("@/views/service");
 const importSettings = () => import("@/views/settings");
 const importShows = () => import("@/views/shows");
-const importManga = (): Promise<typeof import("@/views/manga")> =>
-  HAS_MANGA ? import("@/views/manga") : absent();
 const importEBook = (): Promise<typeof import("@/views/ebook")> =>
   HAS_EBOOK ? import("@/views/ebook") : absent();
 const importLibrary = () => import("@/views/library");
@@ -284,7 +276,6 @@ const MatchDetailView = lazy(() =>
 const PlaylistVodView = lazy(() => importVod().then((m) => ({ default: m.PlaylistVodView })));
 const SportsView = lazy(() => importSports().then((m) => ({ default: m.SportsView })));
 const DownloadsView = lazy(() => importDownloads().then((m) => ({ default: m.DownloadsView })));
-const MangaView = lazy(() => importManga().then((m) => ({ default: m.MangaView })));
 const EBookView = lazy(() => importEBook().then((m) => ({ default: m.EBookView })));
 const OnboardingModal = lazy(() =>
   importOnboarding().then((m) => ({ default: m.OnboardingModal })),
@@ -465,113 +456,108 @@ export function App({ onReady }: { onReady?: () => void }) {
                                 <SearchProvider>
                                   <DvrProvider>
                                     <FavoritesProvider>
-                                      <MangaFavorites>
-                                        <LocalWatchlistProvider>
-                                          <ContextMenuProvider>
-                                            <TopRankModalProvider>
-                                              <HarborErrorBoundary>
-                                                <ProfileIdentitySync />
-                                                <HarborAvatarSync />
-                                                <HarborNameSync />
-                                                <SettingsProfileBridge />
-                                                <TrackerProfileBridge />
-                                                {/* Carries profiles, layouts and the rest over the Harbor
+                                      <LocalWatchlistProvider>
+                                        <ContextMenuProvider>
+                                          <TopRankModalProvider>
+                                            <HarborErrorBoundary>
+                                              <ProfileIdentitySync />
+                                              <HarborAvatarSync />
+                                              <HarborNameSync />
+                                              <SettingsProfileBridge />
+                                              <TrackerProfileBridge />
+                                              {/* Carries profiles, layouts and the rest over the Harbor
                                                       sign-in. It was only mounted in the TV app, so a desktop
                                                       sign-in restored nothing. */}
-                                                <ProfileSyncRunner />
-                                                <AnilistAvatarSync />
-                                                <MalAvatarSync />
-                                                <MiddleClickScroll />
-                                                <ThemeBackdrop />
-                                                <Profiled id="startup.watchlist-sync">
-                                                  <WatchlistSync />
-                                                </Profiled>
-                                                {isMobileWeb() || isRemoteRoute() ? (
-                                                  <>
-                                                    <Suspense fallback={null}>
-                                                      <MobileShell />
-                                                    </Suspense>
-                                                    <RevealOnMount onReady={onReady} />
-                                                  </>
-                                                ) : (
-                                                  <Profiled id="shell">
-                                                    <Shell onReady={onReady} />
-                                                  </Profiled>
-                                                )}
-                                                {!isMobileWeb() && !isRemoteRoute() && (
+                                              <ProfileSyncRunner />
+                                              <AnilistAvatarSync />
+                                              <MalAvatarSync />
+                                              <MiddleClickScroll />
+                                              <ThemeBackdrop />
+                                              <Profiled id="startup.watchlist-sync">
+                                                <WatchlistSync />
+                                              </Profiled>
+                                              {isMobileWeb() || isRemoteRoute() ? (
+                                                <>
                                                   <Suspense fallback={null}>
-                                                    <OnboardingModal />
+                                                    <MobileShell />
                                                   </Suspense>
-                                                )}
-                                                <TogetherInviteToast />
-                                                <TogetherFloater />
-                                                <TogetherHostLeavingPrompt />
-                                                <TogetherSummonToast />
-                                                <TogetherParticipantLeftToast />
-                                                <AnilistSyncToast />
-                                                <MalSyncToast />
-                                                {HAS_MANGA && <MangaSyncToast tracker="anilist" />}
-                                                {HAS_MANGA && <MangaSyncToast tracker="mal" />}
-                                                <ListToastHost />
-                                                <TogetherLeaveForLiveModal />
-                                                <AfterFirstPaint>
-                                                  <TogetherLocationPublisher />
-                                                  <IdleAwayRunner />
-                                                  <SessionRefreshRunner />
-                                                  <StremioLeachedExpungeRunner />
-                                                  <NuvioSyncLoopRunner />
-                                                  <RemoteHostMount />
-                                                  <RemoteOpenBridge />
-                                                </AfterFirstPaint>
-                                                <AfterFirstPaint delayMs={1500}>
-                                                  <StatsSyncRunner />
-                                                  <ActivitySyncRunner />
-                                                </AfterFirstPaint>
-                                                <AfterFirstPaint>
-                                                  <MediaServerSyncRunner />
-                                                  <NuvioMutationRetryRunner />
-                                                  <AutoDownloadRunner />
-                                                  <RemindersRunner />
-                                                  {HAS_MANGA && <MangaTrackingRunner />}
-                                                </AfterFirstPaint>
-                                                <PlayOnModal />
-                                                <GamepadRunner />
-                                                <ControllerConnectedToast />
-                                                <AfterFirstPaint>
-                                                  <DiscordPresence />
-                                                  <WatchPresenceRunner />
-                                                </AfterFirstPaint>
-                                                <Profiled id="startup.context-menu">
-                                                  <ContextMenu />
+                                                  <RevealOnMount onReady={onReady} />
+                                                </>
+                                              ) : (
+                                                <Profiled id="shell">
+                                                  <Shell onReady={onReady} />
                                                 </Profiled>
-                                                <PageContextNavigationDialogs />
-                                                <AnnouncementGlobal />
-                                                <WatchLocalModal />
-                                                <LocalEpisodesModal />
-                                                <LocalVersionsModal />
-                                                <HoverPreview />
-                                                <CustomHoverCssMount />
-                                                <TopRankModal />
-                                                <ProfilePickerModal />
-                                                <ProfileEntryStage />
-                                                <ConfirmActionModal />
-                                                <CurfewGuard />
-                                                <Profiled id="search.overlay">
-                                                  <SearchOverlay />
-                                                </Profiled>
-                                                <SearchHotkey />
-                                                <LinkOutInterstitial />
-                                                <EmbedViewportRoot />
-                                                <InstallerViewportRoot />
-                                                <UpdateRoot />
-                                                <VoyageRoot />
-                                              </HarborErrorBoundary>
-                                              <ErrorView />
-                                              <DevErrorTrigger />
-                                            </TopRankModalProvider>
-                                          </ContextMenuProvider>
-                                        </LocalWatchlistProvider>
-                                      </MangaFavorites>
+                                              )}
+                                              {!isMobileWeb() && !isRemoteRoute() && (
+                                                <Suspense fallback={null}>
+                                                  <OnboardingModal />
+                                                </Suspense>
+                                              )}
+                                              <TogetherInviteToast />
+                                              <TogetherFloater />
+                                              <TogetherHostLeavingPrompt />
+                                              <TogetherSummonToast />
+                                              <TogetherParticipantLeftToast />
+                                              <AnilistSyncToast />
+                                              <MalSyncToast />
+                                              <ListToastHost />
+                                              <TogetherLeaveForLiveModal />
+                                              <AfterFirstPaint>
+                                                <TogetherLocationPublisher />
+                                                <IdleAwayRunner />
+                                                <SessionRefreshRunner />
+                                                <StremioLeachedExpungeRunner />
+                                                <NuvioSyncLoopRunner />
+                                                <RemoteHostMount />
+                                                <RemoteOpenBridge />
+                                              </AfterFirstPaint>
+                                              <AfterFirstPaint delayMs={1500}>
+                                                <StatsSyncRunner />
+                                                <ActivitySyncRunner />
+                                              </AfterFirstPaint>
+                                              <AfterFirstPaint>
+                                                <MediaServerSyncRunner />
+                                                <NuvioMutationRetryRunner />
+                                                <AutoDownloadRunner />
+                                                <RemindersRunner />
+                                              </AfterFirstPaint>
+                                              <PlayOnModal />
+                                              <GamepadRunner />
+                                              <ControllerConnectedToast />
+                                              <AfterFirstPaint>
+                                                <DiscordPresence />
+                                                <WatchPresenceRunner />
+                                              </AfterFirstPaint>
+                                              <Profiled id="startup.context-menu">
+                                                <ContextMenu />
+                                              </Profiled>
+                                              <PageContextNavigationDialogs />
+                                              <AnnouncementGlobal />
+                                              <WatchLocalModal />
+                                              <LocalEpisodesModal />
+                                              <LocalVersionsModal />
+                                              <HoverPreview />
+                                              <CustomHoverCssMount />
+                                              <TopRankModal />
+                                              <ProfilePickerModal />
+                                              <ProfileEntryStage />
+                                              <ConfirmActionModal />
+                                              <CurfewGuard />
+                                              <Profiled id="search.overlay">
+                                                <SearchOverlay />
+                                              </Profiled>
+                                              <SearchHotkey />
+                                              <LinkOutInterstitial />
+                                              <EmbedViewportRoot />
+                                              <InstallerViewportRoot />
+                                              <UpdateRoot />
+                                              <VoyageRoot />
+                                            </HarborErrorBoundary>
+                                            <ErrorView />
+                                            <DevErrorTrigger />
+                                          </TopRankModalProvider>
+                                        </ContextMenuProvider>
+                                      </LocalWatchlistProvider>
                                     </FavoritesProvider>
                                   </DvrProvider>
                                 </SearchProvider>
@@ -723,7 +709,6 @@ function StatsSyncRunner() {
   const { activeId } = useProfiles();
   useEffect(() => {
     if (!authToken()) return;
-    const pid = activeId ?? "default";
     let last = 0;
     let alive = true;
     const run = (force: boolean) => {
@@ -731,7 +716,7 @@ function StatsSyncRunner() {
       const now = performance.now();
       if (!force && now - last < STATS_SYNC_MIN_GAP_MS) return;
       last = now;
-      syncProfileStats(authKey, HAS_MANGA ? listMangaProgress(pid).length : 0).catch(() => {});
+      syncProfileStats(authKey).catch(() => {});
     };
     const first = window.setTimeout(() => run(true), STATS_SYNC_FIRST_MS);
     const every = window.setInterval(() => run(false), STATS_SYNC_EVERY_MS);
@@ -896,7 +881,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
     canGoForward,
     goForward,
     openMeta,
-    openManga,
     openEBook,
     openPerson,
     peopleInit,
@@ -1345,10 +1329,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
               if (Number.isInteger(personId) && personId > 0) openPerson(personId);
               return;
             }
-            if (type === "manga") {
-              openManga(id);
-              return;
-            }
             if (type === "ebook") {
               openEBook(id);
               return;
@@ -1392,7 +1372,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
     return () => {
       dispose?.();
     };
-  }, [setView, openMeta, openPlayer, openList, openPerson, openManga, openEBook]);
+  }, [setView, openMeta, openPlayer, openList, openPerson, openEBook]);
 
   useEffect(() => {
     if (topKind === "anime" && settings.hideContent.anime) setView("home");
@@ -1479,16 +1459,14 @@ function Shell({ onReady }: { onReady?: () => void }) {
   // A feature the installer was told to leave out hides its tab and cannot be reached by deep
   // links or search results either; the choice lives in harbor-install.json, not here.
   useEffect(() => {
-    if (!installFeatures.manga && topKind === "manga") setView("home");
     if (!installFeatures.ebook && topKind === "ebook") setView("home");
-  }, [installFeatures.manga, installFeatures.ebook, topKind, setView]);
+  }, [installFeatures.ebook, topKind, setView]);
   const liveTop = topKind === "live";
   const liveHasSources = usePlaylists().length > 0;
   const standaloneLive = liveTop && liveHasSources;
   const matchDetailTop = topKind === "match-detail";
   const vodTop = topKind === "vod";
   const downloadsTop = topKind === "downloads";
-  const mangaTop = topKind === "manga" && installFeatures.manga;
   const ebookTop = topKind === "ebook" && installFeatures.ebook;
   const peopleTop = topKind === "people";
 
@@ -1607,7 +1585,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
   const liveAlive = useIdleEvict(liveTop, false, stackRoot === "live");
   const vodAlive = useIdleEvict(vodTop, false, stackRoot === "vod");
   const downloadsAlive = useIdleEvict(downloadsTop);
-  const mangaAlive = useIdleEvict(mangaTop, false, stackRoot === "manga");
   const ebookAlive = useIdleEvict(ebookTop, false, stackRoot === "ebook");
   const peopleAlive = useIdleEvict(peopleTop, false, stackRoot === "people");
 
@@ -1781,13 +1758,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
               </Suspense>
             </div>
           )}
-          {HAS_MANGA && mangaAlive && (
-            <div {...layerProps(mangaTop)}>
-              <Suspense fallback={null}>
-                <MangaView />
-              </Suspense>
-            </div>
-          )}
           {HAS_EBOOK && ebookAlive && (
             <div {...layerProps(ebookTop)}>
               <Suspense fallback={null}>
@@ -1851,10 +1821,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
                   handle={profileHandle}
                   onOpenProfile={requestOpenProfile}
                   onOpenMeta={(id, kind, hint) => {
-                    if (kind === "manga") {
-                      openManga(id);
-                      return;
-                    }
                     openMeta(profileMediaMeta(id, kind, hint));
                   }}
                 />
@@ -1895,10 +1861,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
                   listId={listId}
                   onOpenProfile={requestOpenProfile}
                   onOpenMeta={(id, kind, hint) => {
-                    if (kind === "manga") {
-                      openManga(id);
-                      return;
-                    }
                     openMeta(profileMediaMeta(id, kind, hint));
                   }}
                 />

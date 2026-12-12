@@ -55,7 +55,6 @@ export function ProfileHero({
   p,
   avatar,
   avatarFallback,
-  mangaReadOverride,
   badges,
   userFont,
   hideBanner,
@@ -65,7 +64,6 @@ export function ProfileHero({
   p: ProfileSummary;
   avatar?: string;
   avatarFallback?: string;
-  mangaReadOverride?: number;
   badges?: HeroBadge[];
   userFont?: string;
   hideBanner?: boolean;
@@ -254,14 +252,6 @@ export function ProfileHero({
           )}
           {showStat("movies") && (
             <StatPill value={compactNumber(p.counts.moviesWatched ?? 0)} label={t("Movies")} />
-          )}
-          {showStat("read") && (
-            <StatPill
-              value={compactNumber(
-                mangaReadOverride ?? (p.counts as { mangaRead?: number }).mangaRead ?? 0,
-              )}
-              label={t("Read")}
-            />
           )}
           {showStat("friends") && (
             <StatPill value={compactNumber(p.counts.friends)} label={t("Friends")} />

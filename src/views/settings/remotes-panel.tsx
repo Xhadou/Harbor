@@ -89,12 +89,6 @@ export function RemotesPanel() {
       blurb: t("Play, pause, seek, volume and casting from the couch."),
       path: "/remote",
     },
-    {
-      kind: "reader",
-      title: t("Manga reader remote"),
-      blurb: t("Turn pages, zoom and switch modes while you read on the big screen."),
-      path: "/reader",
-    },
   ];
 
   return (
@@ -107,9 +101,7 @@ export function RemotesPanel() {
       >
         <ToggleRow
           label={t("Serve Harbor on your network")}
-          sub={t(
-            "Powers everything on this page: the web app, the phone remote, and the manga reader remote.",
-          )}
+          sub={t("Powers everything on this page: the web app and the phone remote.")}
           value={enabled}
           onChange={(v) => update({ serveWebUi: v, remoteControlEnabled: v })}
         />

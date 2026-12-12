@@ -6,7 +6,6 @@ const KEYS = new Set([
   "harbor.sports.athlete-portraits.v1",
   "harbor.sports.board-snapshot.v1",
   "harbor:sports:youtube-feeds:v1",
-  "harbor.manga-adaptations.v1",
 ]);
 const limit = (key: string) =>
   key === "harbor.sports.board-snapshot.v1"

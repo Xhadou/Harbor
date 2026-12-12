@@ -1,4 +1,4 @@
-import { HAS_EBOOK, HAS_MANGA } from "@/lib/features/edition";
+import { HAS_EBOOK } from "@/lib/features/edition";
 import { useT } from "@/lib/i18n";
 import { MAC_NAV_TRIM } from "@/lib/mac-chrome";
 import { isMacDesktop } from "@/lib/platform";
@@ -6,13 +6,11 @@ import { useSettings } from "@/lib/settings";
 import { Section, ToggleRow } from "./shared";
 
 const LABELS: Record<string, string> = {
-  manga: "nav.manga",
   ebook: "nav.ebook",
 };
 
 /** A place this build does not carry cannot be brought back, so it is not offered. */
 const CARRIED: Record<string, boolean> = {
-  manga: HAS_MANGA,
   ebook: HAS_EBOOK,
 };
 

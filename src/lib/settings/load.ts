@@ -191,8 +191,6 @@ function parseStoredSettingsRaw(raw: string | null): {
       _streamCacheCapV1?: boolean;
       _playbackSourcePreferenceV1?: boolean;
       _playbackSourcePreferenceV2?: boolean;
-      /** Legacy: the high-quality toggle was split into a quality choice. */
-      mangaBestEnabled?: boolean;
       /** Legacy: folded into cardAwardDisplay. */
       awardTabs?: boolean;
       /** Legacy: folded into topbarAppearance. */
@@ -376,7 +374,6 @@ function parseStoredSettingsRaw(raw: string | null): {
     if (!parsed._navHideMigrateV1) {
       const legacy = (parsed.hideContent ?? {}) as Record<string, unknown>;
       const carry: string[] = [];
-      if (legacy.manga === true) carry.push("manga");
       if (legacy.liveTv === true) carry.push("live");
       if (carry.length > 0) {
         const prevNav = (parsed.navCustomization ?? {}) as { hidden?: unknown };
@@ -403,8 +400,6 @@ function parseStoredSettingsRaw(raw: string | null): {
       };
     }
     const posterCards = normalizePosterCardSettings(parsed);
-    if (parsed.mangaBestEnabled === true) parsed.mangaUpscaleQuality = "best";
-    delete parsed.mangaBestEnabled;
     const legacySyncIndicator =
       typeof parsed.syncIndicator === "boolean" ? parsed.syncIndicator : undefined;
     delete parsed.syncIndicator;
@@ -531,8 +526,6 @@ function parseStoredSettingsRaw(raw: string | null): {
         lang === ORIGINAL_AUDIO_LANG ? lang : languageName(lang),
       ),
       castAlwaysTranscode: parsed.castAlwaysTranscode ?? DEFAULT.castAlwaysTranscode,
-      mangaUpscaleQuality: parsed.mangaUpscaleQuality === "best" ? "best" : "fast",
-      mangaUpscaleAutoDownload: parsed.mangaUpscaleAutoDownload !== false,
       showMalBadge: parsed.showMalBadge ?? DEFAULT.showMalBadge,
       badgePlacement:
         parsed.badgePlacement === "top" || parsed.badgePlacement === "bottom"

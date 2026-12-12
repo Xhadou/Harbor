@@ -22,7 +22,7 @@ export type ImportDomain =
 // linked to shared settings. Keep prefixes in sync with the owning modules.
 const DOMAIN_PREFIXES: Record<Exclude<ImportDomain, "settings" | "addons">, readonly string[]> = {
   watchlist: ["harbor.watchlist.v1.", "harbor.watchlist.aggregate.v1."],
-  favorites: ["harbor.favorites.v1.", "harbor.mangafav.v1.", "harbor.charfavorites.v1."],
+  favorites: ["harbor.favorites.v1.", "harbor.charfavorites.v1."],
   watched: [
     "harbor.watchedFlag.v1.",
     "harbor.moviewatched.v1.",

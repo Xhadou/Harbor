@@ -13,7 +13,6 @@ export async function computeWatchedCount(authKey?: string | null): Promise<numb
 
 export async function pushStats(
   watched: number | null,
-  mangaRead: number | null,
   moviesWatched?: number | null,
   episodesWatched?: number | null,
   minutesWatched?: number | null,
@@ -21,7 +20,6 @@ export async function pushStats(
   if (!authToken() || !isAccountOwnerProfile()) return;
   const body: Record<string, number | boolean> = {};
   if (typeof watched === "number" && watched >= 0) body.watched = watched;
-  if (typeof mangaRead === "number" && mangaRead >= 0) body.mangaRead = mangaRead;
   if (typeof moviesWatched === "number" && moviesWatched >= 0) body.moviesWatched = moviesWatched;
   if (typeof episodesWatched === "number" && episodesWatched >= 0)
     body.episodesWatched = episodesWatched;
@@ -36,17 +34,14 @@ export async function pushStats(
   }
 }
 
-export async function syncProfileStats(
-  authKey: string | null | undefined,
-  mangaRead: number,
-): Promise<void> {
+export async function syncProfileStats(authKey: string | null | undefined): Promise<void> {
   const bd = await computeWatchedBreakdown(authKey);
   const watched = bd ? bd.watched : null;
   const movies = bd ? bd.moviesWatched : null;
   const episodes = bd ? bd.episodesWatched : null;
   const minutes = bd ? bd.minutesWatched : null;
 
-  await pushStats(watched, mangaRead, movies, episodes, minutes);
+  await pushStats(watched, movies, episodes, minutes);
 }
 
 export function useLibraryWatchedCount(
