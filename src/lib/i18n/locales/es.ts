@@ -17,6 +17,7 @@ import contextActionsFallback from "./context-actions-fallback";
 import settingsRefinements from "./es/settings-refinements";
 import sweep from "./es/sweep";
 import used from "./es/used";
+import newStrings from "./es/new-strings";
 import extra from "./es/extra";
 import appFill from "./es/app-fill";
 import profileFill from "./es/profile-fill";
@@ -70,6 +71,7 @@ const es: Record<string, string> = {
 
   ...sweep,
   ...used,
+  ...newStrings,
   ...extra,
   ...appFill,
   ...profileFill,
