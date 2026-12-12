@@ -33,20 +33,44 @@ const crypto_ = load<Crypto>(
 );
 const KEY = crypto_.newVaultKey();
 
+type Fit = (
+  plain: unknown,
+  budget: number,
+  sizeOf: (plain: unknown) => Promise<number>,
+) => Promise<{ payload: unknown; dropped: number } | null>;
+
+/** A small section limit for the tests that need to go over one. */
+const LIMIT = 2048;
+
 /** One device: its own storage and stores, the account's key present or not. */
-function device(opts: { hasKey: boolean; store?: Record<string, number>; compress?: boolean }) {
+function device(opts: {
+  hasKey: boolean;
+  store?: Record<string, number>;
+  compress?: boolean;
+  fit?: Fit;
+  limit?: number;
+}) {
   const data = new Map<string, string>();
   const storage = {
     getItem: (k: string) => data.get(k) ?? null,
     setItem: (k: string, v: string) => void data.set(k, String(v)),
     removeItem: (k: string) => void data.delete(k),
   };
-  const state = { hasKey: opts.hasKey, store: { ...opts.store }, dirty: [] as string[] };
+  const state = {
+    hasKey: opts.hasKey,
+    store: { ...opts.store },
+    dirty: [] as string[],
+    notSyncing: new Set<string>(),
+  };
   const mod = load<Sealed>(
     "../src/lib/profile-sync/sealed-section.ts",
     {
       "@/lib/theme-auth": { subscribeAuthor: () => () => {} },
       "./id-map": { syncIdFor: (id: string) => `s-${id}` },
+      "./limits": {
+        sectionLimit: () => opts.limit ?? 96 * 1024,
+        byteLength: (text: string) => new TextEncoder().encode(text).length,
+      },
       "./roster-store": { readLocalRoster: () => [{ id: "kid" }] },
       "./scheduler": {
         markSectionDirty: (section: string, id?: string) => state.dirty.push(`${section}:${id}`),
@@ -54,7 +78,12 @@ function device(opts: { hasKey: boolean; store?: Record<string, number>; compres
       "./sections": {
         isStructurallyEmpty: (v: unknown) => !v || Object.keys(v as object).length === 0,
       },
-      "./status": { getSyncStatus: () => ({ lastPullAt: 0 }), subscribeSyncStatus: () => () => {} },
+      "./status": {
+        getSyncStatus: () => ({ lastPullAt: 0 }),
+        subscribeSyncStatus: () => () => {},
+        setNotSyncing: (id: string, on: boolean) =>
+          on ? state.notSyncing.add(id) : state.notSyncing.delete(id),
+      },
       "./vault-crypto": crypto_,
       "./vault-keys": {
         usableVaultKey: async () => (state.hasKey ? KEY : null),
@@ -66,6 +95,7 @@ function device(opts: { hasKey: boolean; store?: Record<string, number>; compres
   const section = mod.makeSealedSection({
     section: "watching" as never,
     compress: opts.compress,
+    fit: opts.fit,
     readPlain: () => state.store,
     // Per title, the larger number wins.
     applyPlain: (_id, payload) => {
@@ -171,4 +201,54 @@ test("the same document arriving again on the next pull is not opened a second t
     [...b.data.keys()].some((k) => k.includes("sealed-in")),
     false,
   );
+});
+
+/** Drops the smallest numbers first, a tenth at a time, until the seal fits. */
+const dropSmallest: Fit = async (plain, budget, sizeOf) => {
+  let current = { ...(plain as Record<string, number>) };
+  let dropped = 0;
+  while ((await sizeOf(current)) > budget) {
+    const keys = Object.keys(current).sort((a, b) => current[a] - current[b]);
+    if (keys.length === 0) return null;
+    const n = Math.max(1, Math.ceil(keys.length / 10));
+    for (const k of keys.slice(0, n)) delete current[k];
+    current = { ...current };
+    dropped += n;
+  }
+  return { payload: current, dropped };
+};
+
+const big = () => Object.fromEntries(Array.from({ length: 300 }, (_, i) => [`title-${i}`, i]));
+
+test("a document over the section limit goes without its oldest entries, and says so", async () => {
+  const a = device({ hasKey: true, store: big(), fit: dropSmallest, limit: LIMIT });
+  await a.section.refresh("kid");
+  const sent = a.section.adapter.read("kid");
+  assert.ok(sent, "the newest still go");
+  assert.ok(new TextEncoder().encode(JSON.stringify(sent)).length <= LIMIT * 0.95);
+  assert.deepEqual(a.state.dirty, ["watching:kid"]);
+  assert.deepEqual([...a.state.notSyncing], ["watching:kid"]);
+
+  const b = device({ hasKey: true });
+  b.section.adapter.write("kid", sent);
+  await b.section.openInbox("kid");
+  assert.ok("title-299" in b.state.store && !("title-0" in b.state.store));
+
+  // The same store again: nothing new to seal or send.
+  await a.section.refresh("kid");
+  assert.equal(a.state.dirty.length, 1);
+
+  // Once it fits again, the warning goes.
+  a.state.store = { "title-1": 1, "title-2": 2 };
+  await a.section.refresh("kid");
+  assert.equal(a.state.dirty.length, 2);
+  assert.deepEqual([...a.state.notSyncing], []);
+});
+
+test("a document that cannot be made to fit is kept back, and says so", async () => {
+  const a = device({ hasKey: true, store: big(), limit: LIMIT });
+  await a.section.refresh("kid");
+  assert.equal(a.section.adapter.read("kid"), null);
+  assert.deepEqual(a.state.dirty, []);
+  assert.deepEqual([...a.state.notSyncing], ["watching:kid"]);
 });

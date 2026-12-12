@@ -1,9 +1,10 @@
 import { subscribeAuthor } from "@/lib/theme-auth";
 import { syncIdFor } from "./id-map";
+import { byteLength, sectionLimit } from "./limits";
 import { readLocalRoster } from "./roster-store";
 import { markSectionDirty } from "./scheduler";
 import { isStructurallyEmpty } from "./sections";
-import { getSyncStatus, subscribeSyncStatus } from "./status";
+import { getSyncStatus, setNotSyncing, subscribeSyncStatus } from "./status";
 import type { SectionAdapter, SectionKey } from "./types";
 import {
   fromBase64,
@@ -41,6 +42,16 @@ export type SealedSpec = {
   cachePrefix?: string;
   /** What the seal is bound to; set only to keep opening what an older build sealed. */
   context?: (accountId: string, syncId: string) => string;
+  /**
+   * What is left of `plain` once its oldest entries are dropped until `sizeOf` (the sealed
+   * size) is within `budget`, or null when nothing fits. Without it, a document over the
+   * section limit is kept back whole.
+   */
+  fit?: (
+    plain: unknown,
+    budget: number,
+    sizeOf: (plain: unknown) => Promise<number>,
+  ) => Promise<{ payload: unknown; dropped: number } | null>;
 };
 
 export type SealedSection = {
@@ -52,6 +63,8 @@ export type SealedSection = {
 };
 
 const ACCOUNT_ID = "account";
+/** What a seal aims for: 5% under the server's limit, as the TV does. */
+const BUDGET_SHARE = 0.95;
 const all: Array<{ spec: SealedSpec; handle: SealedSection }> = [];
 
 /** Key order must not decide whether two payloads are the same. */
@@ -147,11 +160,24 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
       const plain = spec.readPlain(profileId);
       if (isStructurallyEmpty(plain)) return;
       const cached = readStored(cachePrefix, profileId);
-      if (cached) {
-        const before = await unpack(await openVault(key, context, cached));
-        if (before != null && stable(before) === stable(plain)) return;
+      const before = cached ? await unpack(await openVault(key, context, cached)) : null;
+      if (before != null && stable(before) === stable(plain)) return;
+      const seal = async (payload: unknown) =>
+        sealVault(key, context, spec.compress ? await pack(payload) : payload);
+      const sizeOf = async (payload: unknown) => byteLength(JSON.stringify(await seal(payload)));
+      const budget = Math.floor(sectionLimit(spec.section) * BUDGET_SHARE);
+      const status = `${spec.section}:${slot(profileId)}`;
+      let sealed = await seal(plain);
+      if (byteLength(JSON.stringify(sealed)) > budget) {
+        // The server refuses the whole document, so the oldest history stays behind.
+        const fit = spec.fit ? await spec.fit(plain, budget, sizeOf) : null;
+        setNotSyncing(status, true);
+        if (!fit) return;
+        if (before != null && stable(before) === stable(fit.payload)) return;
+        sealed = await seal(fit.payload);
+      } else {
+        setNotSyncing(status, false);
       }
-      const sealed = await sealVault(key, context, spec.compress ? await pack(plain) : plain);
       try {
         localStorage.setItem(cachePrefix + slot(profileId), JSON.stringify(sealed));
       } catch {

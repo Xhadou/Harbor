@@ -108,6 +108,8 @@ export type SyncStatus = {
   lastPullAt: number;
   lastPushAt: number;
   lastError: SyncErrorKind;
+  /** Documents too large for the account: sent without their oldest entries, or kept back. */
+  notSyncing: number;
 };
 
 /**

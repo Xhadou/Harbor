@@ -16,6 +16,7 @@ const initial: SyncStatus = {
   lastPullAt: 0,
   lastPushAt: 0,
   lastError: null,
+  notSyncing: 0,
 };
 
 let current: SyncStatus = initial;
@@ -45,7 +46,25 @@ export function patchSyncStatus(patch: Partial<SyncStatus>): void {
   for (const fn of subs) fn();
 }
 
+const notSyncing = new Set<string>();
+
+/**
+ * Marks one document as too large for the account (`on`), or as fitting again. Unlike
+ * lastError, which the next good pull clears, this stays until the document fits.
+ */
+export function setNotSyncing(id: string, on: boolean): void {
+  if (on) notSyncing.add(id);
+  else notSyncing.delete(id);
+  patchSyncStatus({ notSyncing: notSyncing.size });
+}
+
+export function clearNotSyncing(): void {
+  notSyncing.clear();
+  patchSyncStatus({ notSyncing: 0 });
+}
+
 export function resetSyncStatus(): void {
+  notSyncing.clear();
   current = initial;
   for (const fn of subs) fn();
 }

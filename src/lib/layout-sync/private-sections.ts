@@ -3,7 +3,6 @@
 // module, which imports this layer's sections, and that would close a cycle. They are told
 // by window event that storage changed, and private-triggers.ts watches them for changes.
 import {
-  LIB_OWNER_MAX,
   mergeLibOwners,
   normalizeLibOwners,
   readLibOwners,
@@ -11,11 +10,11 @@ import {
 } from "@/lib/profile-library";
 import { localIdFor, syncIdFor } from "@/lib/profile-sync/id-map";
 import {
-  capKeyedDoc,
   mergeKeyed,
   normalizeKeyedDoc,
   normalizeShadow,
   trackStore,
+  trimKeyedPayload,
   type KeyedDoc,
   type Shadow,
   type Stamp,
@@ -42,7 +41,10 @@ import { readWatchedByMap, replaceWatchedByMap } from "@/lib/watched-by";
  * history and the sync server is not the user's.
  *
  * Each store is merged per key with removals carried (keyed-merge.ts): two devices of one
- * profile both add, and neither's copy is ever replaced whole.
+ * profile both add, and neither's copy is ever replaced whole. What travels is limited by
+ * the sealed size only (sealed-section.ts): the oldest entries stay behind when a profile's
+ * history outgrows the section, and Settings says so. An entry left behind that way is not
+ * removed anywhere, so it leaves no removal record either.
  */
 type Store = {
   name: string;
@@ -53,23 +55,14 @@ type Store = {
   write: (profileId: string, next: Record<string, unknown>) => boolean;
   /** The entry's own time, where entries carry one. */
   stamp?: Stamp;
-  /** How many of the newest entries travel. */
-  cap: number;
 };
 
 const SHADOW_PREFIX = "harbor.sync.shadow.";
 
-function rawStore(
-  name: string,
-  prefix: string,
-  kind: Store["kind"],
-  cap: number,
-  stamp?: Stamp,
-): Store {
+function rawStore(name: string, prefix: string, kind: Store["kind"], stamp?: Stamp): Store {
   return {
     name,
     kind,
-    cap,
     stamp,
     read: (profileId) => {
       try {
@@ -107,7 +100,6 @@ const LIBRARY: Store[] = [
   {
     name: "owners",
     kind: "map",
-    cap: LIB_OWNER_MAX,
     stamp: timeOf,
     // Tags are switched off rather than deleted, so an empty map is only ever "not there".
     read: (profileId) => {
@@ -119,19 +111,19 @@ const LIBRARY: Store[] = [
 ];
 
 const WATCHING: Store[] = [
-  rawStore("cw", "harbor.localcw.private.v1.", "map", 60, timeOf),
-  rawStore("resume", "harbor.resume.private.v1.", "map", 500, timeOf),
-  rawStore("dismissed", "harbor.cw.dismissed.private.v1.", "map", 300, timeOf),
+  rawStore("cw", "harbor.localcw.private.v1.", "map", timeOf),
+  rawStore("resume", "harbor.resume.private.v1.", "map", timeOf),
+  rawStore("dismissed", "harbor.cw.dismissed.private.v1.", "map", timeOf),
 ];
 
 const WATCHED: Store[] = [
-  rawStore("flags", "harbor.watchedFlag.v1.", "set", 1500),
-  rawStore("movies", "harbor.moviewatched.v1.", "set", 1500),
-  rawStore("episodes", "harbor.manualwatched.v1.", "set", 3000),
-  rawStore("unwatched", "harbor.manualunwatched.v1.", "set", 500),
-  rawStore("meta", "harbor.manualwatched.meta.v1.", "map", 300),
-  rawStore("watchedAt", "harbor.manualwatched.at.v1.", "map", 3000, timeOf),
-  rawStore("unwatchedAt", "harbor.manualunwatched.at.v1.", "map", 500, timeOf),
+  rawStore("flags", "harbor.watchedFlag.v1.", "set"),
+  rawStore("movies", "harbor.moviewatched.v1.", "set"),
+  rawStore("episodes", "harbor.manualwatched.v1.", "set"),
+  rawStore("unwatched", "harbor.manualunwatched.v1.", "set"),
+  rawStore("meta", "harbor.manualwatched.meta.v1.", "map"),
+  rawStore("watchedAt", "harbor.manualwatched.at.v1.", "map", timeOf),
+  rawStore("unwatchedAt", "harbor.manualunwatched.at.v1.", "map", timeOf),
 ];
 
 function readShadow(store: Store, profileId: string): Shadow {
@@ -163,8 +155,7 @@ export function buildPrivatePayload(stores: Store[], profileId: string): Record<
       store.kind === "map",
     );
     writeShadow(store, profileId, shadow, tracked.shadow);
-    const doc = capKeyedDoc(tracked.doc, store.cap);
-    if (!isStructurallyEmpty(doc)) out[store.name] = doc;
+    if (!isStructurallyEmpty(tracked.doc)) out[store.name] = tracked.doc;
   }
   return out;
 }
@@ -192,6 +183,10 @@ export function applyPrivatePayload(stores: Store[], profileId: string, payload:
   return touched;
 }
 
+/** Oldest entries first, across the payload's stores (keyed-merge.ts). */
+const fitKeyed = (plain: unknown, budget: number, sizeOf: (plain: unknown) => Promise<number>) =>
+  trimKeyedPayload(plain as Record<string, KeyedDoc>, budget, sizeOf);
+
 function isPrimary(profileId: string): boolean {
   return readLocalRoster().find((p) => p.id === profileId)?.isPrimary === true;
 }
@@ -206,6 +201,7 @@ function emitWindow(name: string): void {
 const library = makeSealedSection({
   section: "sealed.library",
   compress: true,
+  fit: fitKeyed,
   readPlain: (profileId) => buildPrivatePayload(LIBRARY, profileId),
   applyPlain: (profileId, payload) => {
     applyPrivatePayload(LIBRARY, profileId, payload);
@@ -215,6 +211,7 @@ const library = makeSealedSection({
 const watching = makeSealedSection({
   section: "sealed.watching",
   compress: true,
+  fit: fitKeyed,
   readPlain: (profileId) => buildPrivatePayload(WATCHING, profileId),
   applyPlain: (profileId, payload) => {
     if (!applyPrivatePayload(WATCHING, profileId, payload)) return;
@@ -230,6 +227,7 @@ const watching = makeSealedSection({
 const watched = makeSealedSection({
   section: "sealed.watched",
   compress: true,
+  fit: fitKeyed,
   readPlain: (profileId) => (isPrimary(profileId) ? null : buildPrivatePayload(WATCHED, profileId)),
   applyPlain: (profileId, payload) => {
     if (isPrimary(profileId)) return;
@@ -242,6 +240,24 @@ const watchedBy = makeSealedSection({
   section: "sealed.watchedby",
   account: true,
   compress: true,
+  // Trimmed as one keyed store, each record its own entry, then unwrapped again.
+  fit: async (plain, budget, sizeOf) => {
+    const unwrap = (doc: Record<string, KeyedDoc>): WatchedByMap => {
+      const out: WatchedByMap = {};
+      for (const [mediaId, entry] of Object.entries(doc.w.items)) {
+        out[mediaId] = entry.v as WatchedByMap[string];
+      }
+      return out;
+    };
+    const items: KeyedDoc["items"] = {};
+    for (const [mediaId, entry] of Object.entries(plain as WatchedByMap)) {
+      items[mediaId] = { t: entry.t, v: entry };
+    }
+    const fit = await trimKeyedPayload({ w: { items, gone: {} } }, budget, (doc) =>
+      sizeOf(unwrap(doc)),
+    );
+    return fit && { payload: unwrap(fit.payload), dropped: fit.dropped };
+  },
   readPlain: () => {
     const out: WatchedByMap = {};
     for (const [mediaId, entry] of Object.entries(readWatchedByMap())) {

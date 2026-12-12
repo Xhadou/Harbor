@@ -156,12 +156,64 @@ export function mergeKeyed(
   return { next, shadow: { seen, gone: pruneGone(gone, now) }, changed };
 }
 
-/** The newest `max` entries, for a document that has to fit the section limit. */
-export function capKeyedDoc(doc: KeyedDoc, max: number): KeyedDoc {
-  const keys = Object.keys(doc.items);
-  if (keys.length <= max) return doc;
-  keys.sort((a, b) => doc.items[b].t - doc.items[a].t);
-  const items: Record<string, KeyedEntry> = {};
-  for (const k of keys.slice(0, max)) items[k] = doc.items[k];
-  return { items, gone: doc.gone };
+export type Trimmed = { payload: Record<string, KeyedDoc>; dropped: number };
+
+type Candidate = { store: string; key: string; t: number };
+
+function candidates(payload: Record<string, KeyedDoc>, field: "items" | "gone"): Candidate[] {
+  const out: Candidate[] = [];
+  for (const [store, doc] of Object.entries(payload)) {
+    for (const [key, entry] of Object.entries(doc[field])) {
+      out.push({ store, key, t: typeof entry === "number" ? entry : entry.t });
+    }
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+
+function without(
+  payload: Record<string, KeyedDoc>,
+  field: "items" | "gone",
+  drop: Candidate[],
+): Record<string, KeyedDoc> {
+  const out: Record<string, KeyedDoc> = {};
+  for (const [store, doc] of Object.entries(payload)) {
+    out[store] = { items: { ...doc.items }, gone: { ...doc.gone } };
+  }
+  for (const c of drop) delete out[c.store][field][c.key];
+  return out;
+}
+
+/**
+ * Drops the oldest entries of a sealed payload's stores until `sizeOf` (the real sealed
+ * size) is within `budget`; the newest are kept. Removal records go only once no entry is
+ * left, newest kept, since they are what stops an older copy elsewhere bringing a title
+ * back. Null when even that does not fit. Mirrors the TV's trimToBudget (SyncTrim.kt).
+ *
+ * The sealed size is not proportional to the entry count (it is compressed), so each
+ * round drops a little more than the overshoot suggests, and from the fifth round on at
+ * least half of what is left.
+ */
+export async function trimKeyedPayload(
+  payload: Record<string, KeyedDoc>,
+  budget: number,
+  sizeOf: (payload: Record<string, KeyedDoc>) => Promise<number>,
+): Promise<Trimmed | null> {
+  let current = payload;
+  let size = await sizeOf(current);
+  let dropped = 0;
+  if (size <= budget) return { payload: current, dropped };
+  for (const field of ["items", "gone"] as const) {
+    for (let round = 0; ; round += 1) {
+      const all = candidates(current, field);
+      if (all.length === 0) break;
+      let n = Math.ceil(all.length * ((size - budget) / size + 0.05));
+      if (round >= 4) n = Math.max(n, Math.floor(all.length / 2));
+      n = Math.min(Math.max(n, 1), all.length);
+      current = without(current, field, all.slice(0, n));
+      dropped += n;
+      size = await sizeOf(current);
+      if (size <= budget) return { payload: current, dropped };
+    }
+  }
+  return null;
 }
