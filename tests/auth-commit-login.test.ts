@@ -71,3 +71,35 @@ test("a first sign-in has nothing to purge", () => {
   assert.equal(read("p1").user._id, "first");
   assert.deepEqual(JSON.parse(localStorage.getItem("harbor.moviewatched.v1.p1")!), ["tt1"]);
 });
+
+test("a sign-in finished after a switch purges the profile it started under and leaves the global caches alone", () => {
+  localStorage.clear();
+  localStorage.setItem("harbor.auth.p1", JSON.stringify(session("old")));
+  localStorage.setItem("harbor.moviewatched.v1.p1", JSON.stringify(["tt1"]));
+  // What belongs to the profile on screen now, which reads another login.
+  localStorage.setItem("harbor.moviewatched.v1", JSON.stringify(["tt9"]));
+  localStorage.setItem("harbor.moviewatched.v1.p2", JSON.stringify(["tt2"]));
+  commitStremioLogin("p1", "p1", session("new"), false);
+  assert.equal(read("p1").user._id, "new");
+  assert.equal(
+    localStorage.getItem("harbor.moviewatched.v1.p1"),
+    null,
+    "the started-under data goes",
+  );
+  assert.deepEqual(JSON.parse(localStorage.getItem("harbor.moviewatched.v1")!), ["tt9"]);
+  assert.deepEqual(JSON.parse(localStorage.getItem("harbor.moviewatched.v1.p2")!), ["tt2"]);
+});
+
+test("a shared-login sign-in finished after a switch purges both profiles' own data only", () => {
+  localStorage.clear();
+  localStorage.setItem("harbor.auth.p1", JSON.stringify(session("old")));
+  localStorage.setItem("harbor.moviewatched.v1.p1", JSON.stringify(["tt1"]));
+  localStorage.setItem("harbor.moviewatched.v1.p2", JSON.stringify(["tt2"]));
+  localStorage.setItem("harbor.moviewatched.v1.p3", JSON.stringify(["tt3"]));
+  localStorage.setItem("harbor.moviewatched.v1", JSON.stringify(["tt9"]));
+  commitStremioLogin("p1", "p2", session("new"), false);
+  assert.equal(localStorage.getItem("harbor.moviewatched.v1.p1"), null);
+  assert.equal(localStorage.getItem("harbor.moviewatched.v1.p2"), null);
+  assert.deepEqual(JSON.parse(localStorage.getItem("harbor.moviewatched.v1.p3")!), ["tt3"]);
+  assert.deepEqual(JSON.parse(localStorage.getItem("harbor.moviewatched.v1")!), ["tt9"]);
+});
