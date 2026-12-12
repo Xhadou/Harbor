@@ -28,8 +28,6 @@ const catalog: Record<string, string> = {
   "Show as a normal row": "Hiển thị dưới dạng hàng thông thường",
   "Show as a Top 10 with big numerals": "Hiển thị dạng Top 10 với số lớn",
   "Show every addon row": "Hiển thị mọi hàng tiện ích bổ sung",
-  "Show on home": "Hiển thị trên trang chủ",
-  "Hide from home": "Ẩn khỏi trang chủ",
   "Feature this catalog in the hero carousel": "Đưa danh mục này lên băng chuyền nổi bật",
   "Stop feeding the hero carousel (back to automatic)":
     "Ngừng đưa nội dung vào băng chuyền nổi bật (trở lại tự động)",

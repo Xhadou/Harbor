@@ -14,8 +14,6 @@ const coverage: Record<string, string> = {
   "Shift + Arrows": "Shift + Phím mũi tên",
   "Short {word} {n} seconds": "Ngắn {word} {n} giây",
   Arrows: "Phím mũi tên",
-  "Saved on your device, but it couldn't be uploaded for others to see. Try again.":
-    "Đã lưu trên thiết bị nhưng không thể tải lên để người khác xem. Hãy thử lại.",
   "Number the titles": "Đánh số tiêu đề",
   "Show rank numbers on the cards. Drag the titles below to set the order.":
     "Hiện số thứ hạng trên các thẻ. Kéo các tiêu đề bên dưới để sắp xếp thứ tự.",
@@ -23,15 +21,12 @@ const coverage: Record<string, string> = {
     '"{name}" và mọi nội dung trong đó sẽ bị xóa. Thao tác này không thể hoàn tác.',
   Activity: "Hoạt động",
   Adaptations: "Bản chuyển thể",
-  'Add titles with the search above, or hit "Add to list" on any movie or show\'s page.':
-    'Thêm tiêu đề bằng ô tìm kiếm phía trên hoặc nhấn "Thêm vào danh sách" trên trang của bất kỳ phim điện ảnh hoặc phim bộ nào.',
   "Add {label}": "Thêm {label}",
   Added: "Đã thêm",
   'Added to "{name}"': 'Đã thêm vào "{name}"',
   Airing: "Đang phát sóng",
   Align: "Căn chỉnh",
   Anime4K: "Anime4K",
-  Announcement: "Thông báo",
   Anonymous: "Ẩn danh",
   Arcs: "Phần truyện",
   Ascending: "Tăng dần",
@@ -41,7 +36,6 @@ const coverage: Record<string, string> = {
   Availability: "Tình trạng khả dụng",
   Available: "Có sẵn",
   Awards: "Giải thưởng",
-  "Back to sign in": "Quay lại đăng nhập",
   Backdrops: "Ảnh nền",
   Backups: "Bản sao lưu",
   Badges: "Huy hiệu",
@@ -57,10 +51,8 @@ const coverage: Record<string, string> = {
   Canceled: "Đã hủy",
   Cast: "Diễn viên",
   Catalog: "Danh mục",
-  "Change handle": "Đổi tên người dùng",
   Channel: "Kênh",
   Characters: "Nhân vật",
-  "Checking availability": "Đang kiểm tra tính khả dụng",
   Chime: "Chuông báo",
   Choose: "Chọn",
   "Choose one season package. Harbor will match and download every available episode from it.":
@@ -70,15 +62,9 @@ const coverage: Record<string, string> = {
   "Choose who can see the friends on your profile":
     "Chọn ai có thể xem danh sách bạn bè trên hồ sơ của bạn",
   Cinematography: "Quay phim",
-  "Claim one so people can find you across Harbor.":
-    "Đăng ký một tên để mọi người có thể tìm thấy bạn trên Harbor.",
   Collapse: "Thu gọn",
-  "Community collections are coming soon": "Bộ sưu tập cộng đồng sắp ra mắt",
   Completed: "Đã hoàn thành",
   Configurable: "Có thể cấu hình",
-  "Confirm you own this Stremio account ({email}).":
-    "Xác nhận bạn sở hữu tài khoản Stremio này ({email}).",
-  "Confirm you own your Stremio account.": "Xác nhận bạn sở hữu tài khoản Stremio của mình.",
   "Continue Watching at top": "Đưa mục Xem tiếp lên đầu",
   "Control who can see your friends, activity, and stats.":
     "Kiểm soát ai có thể xem bạn bè, hoạt động và số liệu thống kê của bạn.",
@@ -97,7 +83,6 @@ const coverage: Record<string, string> = {
   Customize: "Tùy chỉnh",
   DVR: "DVR",
   "Delete this collection?": "Xóa bộ sưu tập này?",
-  'Deleted "{name}"': 'Đã xóa "{name}"',
   Descending: "Giảm dần",
   Description: "Mô tả",
   Directing: "Đạo diễn",
@@ -132,7 +117,6 @@ const coverage: Record<string, string> = {
   Filtered: "Đã lọc",
   Folders: "Thư mục",
   Forced: "Bắt buộc",
-  "Forgot password ?": "Quên mật khẩu ?",
   Franchise: "Thương hiệu phim",
   "Friends list": "Danh sách bạn bè",
   "From the community": "Từ cộng đồng",
@@ -146,34 +130,27 @@ const coverage: Record<string, string> = {
     "Thêm ảnh bìa, ảnh nền và các tựa phim bạn muốn giới thiệu.",
   Grand: "Lớn",
   Grouped: "Đã nhóm",
-  Groups: "Nhóm",
   Guide: "Hướng dẫn",
   HI: "HI",
   Handle: "Tên người dùng",
   "Harbor found episode sources, but none was a downloadable package for {season}. Try another addon or refresh the sources.":
     "Harbor đã tìm thấy nguồn tập, nhưng không có gói nào có thể tải xuống cho {season}. Hãy thử tiện ích bổ sung khác hoặc làm mới nguồn.",
-  "Hide replies": "Ẩn phản hồi",
   Highlights: "Nổi bật",
-  Horizontal: "Ngang",
   Host: "Máy chủ",
-  "How people find you across Harbor.": "Cách mọi người tìm thấy bạn trên Harbor.",
   ID: "ID",
   Imported: "Đã nhập",
   "In this collection": "Trong bộ sưu tập này",
   Information: "Thông tin",
   Interrupted: "Bị gián đoạn",
   Invert: "Đảo ngược",
-  "Join Harbor": "Tham gia Harbor",
   Keep: "Giữ lại",
   Language: "Ngôn ngữ",
   Latest: "Mới nhất",
   Leave: "Rời khỏi",
-  "Linked to a real Stremio account.": "Đã liên kết với tài khoản Stremio thực.",
   List: "Danh sách",
   Live: "Trực tiếp",
   Loading: "Đang tải",
   Local: "Cục bộ",
-  "Locked until": "Bị khóa đến",
   Logos: "Logo",
   Look: "Giao diện",
   'Looking for "{q}"': 'Đang tìm "{q}"',
@@ -200,7 +177,6 @@ const coverage: Record<string, string> = {
   'No matches for "{query}"': 'Không có kết quả cho "{query}"',
   'No movies match "{query}".': 'Không có phim nào khớp với "{query}".',
   "No season package found": "Không tìm thấy gói mùa",
-  "No shared collections yet": "Chưa có bộ sưu tập được chia sẻ",
   'No shows match "{query}".': 'Không có phim bộ nào khớp với "{query}".',
   Nominee: "Được đề cử",
   "None of your addons returned a downloadable package for {season}. Refresh the sources or check your source settings.":
@@ -218,12 +194,10 @@ const coverage: Record<string, string> = {
     "Mở Harbor trên máy tính để xác minh quyền sở hữu trong trình duyệt.",
   "Opens Stremio in your browser. Works with email, Facebook, and Apple. Harbor never sees your password.":
     "Mở Stremio trong trình duyệt. Hỗ trợ email, Facebook và Apple. Harbor không bao giờ thấy mật khẩu của bạn.",
-  "Ownership verified": "Đã xác minh quyền sở hữu",
   "Page background": "Nền trang",
   Paid: "Trả phí",
   Paste: "Dán",
   Pause: "Tạm dừng",
-  "Pause downloads": "Tạm dừng tải xuống",
   PiP: "PiP",
   "Pick what appears on your profile, and the order it shows in.":
     "Chọn nội dung hiển thị trên hồ sơ và thứ tự hiển thị.",
@@ -235,13 +209,10 @@ const coverage: Record<string, string> = {
   Popcornmeter: "Popcornmeter",
   Post: "Đăng",
   Posters: "Áp phích",
-  Posting: "Đang đăng",
-  Posts: "Bài đăng",
   Preferring: "Đang ưu tiên",
   Preparing: "Đang chuẩn bị",
   Producers: "Nhà sản xuất",
   Producing: "Đang sản xuất",
-  "Prove you own a real Stremio account.": "Chứng minh bạn sở hữu một tài khoản Stremio thực.",
   Pulse: "Nhịp",
   Queue: "Hàng đợi",
   Queued: "Đã xếp hàng",
@@ -275,8 +246,6 @@ const coverage: Record<string, string> = {
   Restored: "Đã khôi phục",
   Results: "Kết quả",
   Resume: "Tiếp tục",
-  "Resume downloads": "Tiếp tục tải xuống",
-  "Retry downloads": "Thử tải xuống lại",
   Revenue: "Doanh thu",
   Review: "Đánh giá",
   Runtime: "Thời lượng",
@@ -284,9 +253,6 @@ const coverage: Record<string, string> = {
   Save: "Lưu",
   "Save to my collections": "Lưu vào bộ sưu tập của tôi",
   Saved: "Đã lưu",
-  "Saved from @{handle}. You can share their link, but only they can list it in the community.":
-    "Đã lưu từ @{handle}. Bạn có thể chia sẻ liên kết của họ, nhưng chỉ họ mới có thể đăng bộ sưu tập này trong cộng đồng.",
-  "Saved to your collections": "Đã lưu vào bộ sưu tập của bạn",
   Scanning: "Đang quét",
   "Scroll awards left": "Cuộn giải thưởng sang trái",
   "Scroll awards right": "Cuộn giải thưởng sang phải",
@@ -297,31 +263,23 @@ const coverage: Record<string, string> = {
   Seasons: "Các mùa",
   Servers: "Máy chủ",
   Share: "Chia sẻ",
-  "Shared collections from across Harbor will show up here soon.":
-    "Các bộ sưu tập được chia sẻ trên Harbor sẽ sớm xuất hiện tại đây.",
-  "Show 1 reply": "Hiện 1 câu trả lời",
   "Show More info button": "Hiện nút Thông tin thêm",
   "Show a Minecraft card on your profile. Leave the username blank to hide it.":
     "Hiện thẻ Minecraft trên hồ sơ của bạn. Để trống tên người dùng để ẩn thẻ.",
   "Show a Minecraft card with your username": "Hiện thẻ Minecraft kèm tên người dùng của bạn",
   "Show a featured banner at the top of your library": "Hiện biểu ngữ nổi bật ở đầu thư viện",
   "Show subtitle sync indicator": "Hiện chỉ báo đồng bộ phụ đề",
-  "Show the current offset when you adjust subtitle timing with Z or X.":
-    "Hiện độ lệch hiện tại khi bạn điều chỉnh thời gian phụ đề bằng Z hoặc X.",
-  "Show {count} replies": "Hiện {count} câu trả lời",
   Showcase: "Trưng bày",
   "Showing {name}": "Đang hiển thị {name}",
   Shown: "Đã hiển thị",
   "Shown on the card and at the top of the page.": "Hiển thị trên thẻ và ở đầu trang.",
   Shows: "Phim bộ",
-  "Sign in to Harbor to check availability.": "Đăng nhập Harbor để kiểm tra tính khả dụng.",
   "Sign in to pick up where you left off.": "Đăng nhập để xem tiếp từ chỗ bạn đã dừng.",
   "Sign in to upload a custom image.": "Đăng nhập để tải ảnh tùy chỉnh lên.",
   "Signed in as {username}": "Đã đăng nhập với tên {username}",
   "Signed in to your Harbor account": "Đã đăng nhập vào tài khoản Harbor",
   Silent: "Im lặng",
   Size: "Kích thước",
-  Socials: "Mạng xã hội",
   Someone: "Ai đó",
   Source: "Nguồn",
   "Source settings": "Cài đặt nguồn",
@@ -345,15 +303,9 @@ const coverage: Record<string, string> = {
   TMDB: "TMDB",
   "Tap again to clear": "Nhấn lại để xóa",
   Thanks: "Cảm ơn",
-  "That handle is not valid.": "Tên định danh đó không hợp lệ.",
-  "That handle is reserved.": "Tên định danh đó đã được giữ lại.",
-  "That handle is taken.": "Tên định danh đó đã có người dùng.",
-  "That handle is yours to claim.": "Bạn có thể nhận tên định danh này.",
   "The 20-character key from when you created your account. Paste it or type each block.":
     "Khóa 20 ký tự được cấp khi bạn tạo tài khoản. Dán khóa hoặc nhập từng nhóm.",
   Thickness: "Độ dày",
-  "This collection does not have any titles in it right now.":
-    "Bộ sưu tập này hiện chưa có tựa phim nào.",
   "This font did not load. Remove it and upload it again.":
     "Không tải được phông chữ này. Hãy xóa rồi tải lên lại.",
   "This source is not a downloadable season package. Pick another package.":
@@ -379,11 +331,8 @@ const coverage: Record<string, string> = {
   "Untitled collection": "Bộ sưu tập chưa đặt tên",
   Up: "Lên",
   Uploads: "Nội dung tải lên",
-  "Use a different Stremio account": "Dùng tài khoản Stremio khác",
   Verified: "Đã xác minh",
   Verify: "Xác minh",
-  "Verify ownership": "Xác minh quyền sở hữu",
-  "Verify with Stremio": "Xác minh bằng Stremio",
   Verifying: "Đang xác minh",
   "Verifying...": "Đang xác minh...",
   Videos: "Video",
@@ -393,7 +342,6 @@ const coverage: Record<string, string> = {
   Watched: "Đã xem",
   "We'll show a one-time recovery key right after you sign up. Save it: it's the only way back in if you forget your password.":
     "Chúng tôi sẽ hiển thị khóa khôi phục dùng một lần ngay sau khi bạn đăng ký. Hãy lưu lại: đây là cách duy nhất để truy cập lại nếu bạn quên mật khẩu.",
-  "Welcome back": "Chào mừng trở lại",
   "What ties these together? A studio, a mood, a marathon night.":
     "Điểm chung giữa những nội dung này là gì? Một hãng phim, một tâm trạng hay một đêm xem phim liên tục.",
   "When people share a collection it shows up here. Build one you love and share it, that is how it starts.":
@@ -405,8 +353,6 @@ const coverage: Record<string, string> = {
   Xbox: "Xbox",
   Year: "Năm",
   You: "Bạn",
-  "You are changing": "Bạn đang thay đổi",
-  "You can change your handle": "Bạn có thể đổi tên người dùng",
   "You will not be able to change it again for 14 days, and your old handle may be taken by someone else.":
     "Bạn sẽ không thể đổi lại trong 14 ngày và tên người dùng cũ có thể bị người khác sử dụng.",
   "Your Letterboxd watchlist is empty.": "Danh sách xem Letterboxd của bạn đang trống.",
@@ -418,7 +364,6 @@ const coverage: Record<string, string> = {
   Yours: "Của bạn",
   active: "đang hoạt động",
   added: "đã thêm",
-  "after you claim it.": "sau khi bạn nhận quyền sở hữu.",
   authenticated: "đã xác thực",
   avg: "trung bình",
   categories: "danh mục",
@@ -445,7 +390,6 @@ const coverage: Record<string, string> = {
   result: "kết quả",
   results: "kết quả",
   review: "bài đánh giá",
-  "so pick one you'll keep.": "vì vậy hãy chọn một mục để giữ lại.",
   something: "nội dung nào đó",
   speed: "tốc độ",
   "this season": "mùa này",
@@ -454,7 +398,6 @@ const coverage: Record<string, string> = {
   to: "đến",
   tomorrow: "ngày mai",
   watched: "đã xem",
-  yourhandle: "tên_người_dùng",
   yourname: "tên_của_bạn",
   "{label} details": "chi tiết {label}",
   "{n} / {max}": "{n} / {max}",
@@ -553,8 +496,6 @@ const coverage: Record<string, string> = {
   Synced: "Đã đồng bộ",
   "When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own.":
     "Khi phụ đề chạy sớm hoặc muộn, Harbor sẽ đo lời thoại và tự động chỉnh thời gian.",
-  "Downloaded subtitles can arrive after playback starts. Harbor switches from a temporary track when a stronger release match becomes available.":
-    "Phụ đề tải xuống có thể xuất hiện sau khi bắt đầu phát. Harbor sẽ chuyển từ phụ đề tạm thời khi có bản khớp với bản phát hành chính xác hơn.",
   "Only embedded subtitles are available right now.": "Hiện chỉ có phụ đề nhúng.",
   "Search all sources again": "Tìm lại trên tất cả nguồn",
   "Aligned here": "Đã căn tại đây",
@@ -587,8 +528,6 @@ const coverage: Record<string, string> = {
   "None of your addons returned a downloadable package for {season}. Harbor can still fetch the episodes one at a time, or you can refresh the sources.":
     "Không tiện ích bổ sung nào trả về gói tải xuống cho {season}. Harbor vẫn có thể tải từng tập hoặc bạn có thể làm mới nguồn.",
   "Download episode by episode": "Tải xuống từng tập",
-  "Test mode: your controller only moves this diagram. Press Esc to stop.":
-    "Chế độ kiểm tra: tay cầm chỉ di chuyển sơ đồ này. Nhấn Esc để dừng.",
   "Stop test": "Dừng kiểm tra",
   "Test controller": "Kiểm tra tay cầm",
   Ring: "Vòng tròn",
@@ -619,8 +558,6 @@ const coverage: Record<string, string> = {
   "Open here": "Mở tại đây",
   "Scan with your phone camera, or type the address above.":
     "Quét bằng camera điện thoại hoặc nhập địa chỉ ở trên.",
-  "No Wi-Fi address yet. Other devices cannot reach this computer.":
-    "Chưa có địa chỉ Wi-Fi. Các thiết bị khác không thể truy cập máy tính này.",
   "Harbor in a browser": "Harbor trên trình duyệt",
   "This exact install, served as a web app. Open it on a phone, laptop or TV browser and it streams through this computer.":
     "Chính bản cài đặt này được cung cấp dưới dạng ứng dụng web. Mở trên trình duyệt điện thoại, máy tính xách tay hoặc TV để phát trực tuyến qua máy tính này.",
@@ -658,9 +595,6 @@ const coverage: Record<string, string> = {
   "When the audio and subtitle use different languages, Harbor compares a release-matched subtitle in the audio language. It only offers a fix unless every safety check is measured.":
     "Khi âm thanh và phụ đề dùng ngôn ngữ khác nhau, Harbor so sánh với phụ đề cùng bản phát hành bằng ngôn ngữ âm thanh. Harbor chỉ đề xuất bản sửa trừ khi mọi kiểm tra an toàn đều đã được đo.",
   "New York Times": "New York Times",
-  "Bestseller lists in the eBook section.": "Danh sách sách bán chạy trong mục eBook.",
-  "New York Times · bestseller lists": "New York Times · danh sách bán chạy",
-  "NYT Books API key": "Khóa API NYT Books",
   "Choose whether Harbor prefers direct and debrid sources, peer-to-peer torrents, or shows both.":
     "Chọn Harbor ưu tiên nguồn trực tiếp và debrid, torrent ngang hàng hay hiển thị cả hai.",
   "Use {name}'s": "Dùng của {name}",
@@ -674,7 +608,6 @@ const coverage: Record<string, string> = {
   "Open the editor to add the movies and shows that belong in this collection.":
     "Mở trình chỉnh sửa để thêm phim điện ảnh và phim bộ vào bộ sưu tập này.",
   "Search movies and shows to add": "Tìm phim và phim bộ để thêm",
-  "Search movies, shows, anime": "Tìm phim điện ảnh, phim bộ, anime",
   "Powers everything on this page: the web app and the phone remote.":
     "Cung cấp mọi chức năng trên trang này: ứng dụng web và điều khiển từ xa bằng điện thoại.",
   "Harbor on your other devices: the web app and the phone remote.":

@@ -6,10 +6,6 @@ const plugins: Record<string, string> = {
   "Plugins run in the desktop app. Open Harbor on your computer to add and manage them.":
     "플러그인은 데스크톱 앱에서 실행됩니다. 추가하고 관리하려면 컴퓨터에서 Harbor를 여세요.",
   "Use plugins": "플러그인 사용",
-  "Plugins are small scripts that look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "플러그인은 Harbor가 모르는 사이트에서 스트림을 찾는 작은 스크립트입니다. 여기 있는 것은 모두 직접 선택한 저장소에서 직접 설치한 것입니다.",
-  "Ask every enabled plugin for streams when you press Play. Turn this off to pause them all without removing anything.":
-    "재생을 누르면 활성화된 모든 플러그인에 스트림을 요청합니다. 끄면 아무것도 제거하지 않고 모두 일시 정지합니다.",
   "Group by repository": "저장소별로 묶기",
   "Show one source per repository in the picker instead of one per plugin. Useful when a repository ships many small providers.":
     "스트림 선택에서 플러그인마다가 아니라 저장소마다 소스 하나를 표시합니다. 작은 제공자가 많은 저장소에 유용합니다.",
@@ -32,8 +28,6 @@ const plugins: Record<string, string> = {
   Script: "스크립트",
   Verified: "검증됨",
   "v{version} available": "v{version} 사용 가능",
-  "Paused after {n} failures. Turn it back on to try again.":
-    "{n}회 실패하여 일시 정지되었습니다. 다시 시도하려면 다시 켜세요.",
   "Needs Harbor {version} or newer.": "Harbor {version} 이상이 필요합니다.",
   "This file is not a stream plugin.": "이 파일은 스트림 플러그인이 아닙니다.",
   "Turned off by its repository.": "저장소에서 껐습니다.",
@@ -82,10 +76,6 @@ const plugins: Record<string, string> = {
     "raw 여부와 관계없이 모든 GitHub 링크를 쓸 수 있습니다. /manifest.json이 없으면 Harbor가 붙입니다. 여러 개를 붙여넣으면 모두 추가됩니다.",
   "Only https links are accepted.": "https 링크만 사용할 수 있습니다.",
   "That link did not answer.": "해당 링크가 응답하지 않았습니다.",
-  "This does not look like a plugin repository. Harbor expects { name, plugins } or a provider-script manifest with scrapers.":
-    "플러그인 저장소로 보이지 않습니다. Harbor는 { name, plugins } 또는 scrapers가 포함된 제공자 스크립트 매니페스트를 기대합니다.",
-  "This is a manga repository. Add it from the Manga page.":
-    "만화 저장소입니다. 만화 페이지에서 추가하세요.",
   "Already added.": "이미 추가되었습니다.",
   "Added {repo} with {count} providers.": "{repo}을(를) 제공자 {count}개와 함께 추가했습니다.",
   "Your repositories": "내 저장소",

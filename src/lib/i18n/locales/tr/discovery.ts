@@ -256,8 +256,6 @@ const discovery: Record<string, string> = {
   "Nightmare Maker": "Kâbusların Yaratıcısı",
   "No Frills": "Gösterişsiz",
   "No data shipped for this award yet.": "Bu ödül için henüz veri sunulmadı.",
-  "No data shipped for this award yet. Re-run":
-    "Bu ödül için henüz veri sunulmadı. Şunu yeniden çalıştırın:",
   "No films found in this collection.": "Bu koleksiyonda film bulunamadı.",
   "No match found": "Eşleşme bulunamadı",
   "No winners are catalogued for this award yet.":
@@ -461,7 +459,6 @@ const discovery: Record<string, string> = {
   "Worth the lost hour": "Uykudan çalınan saate değer",
   "Your addons": "Eklentilerin",
   "recorded winners": "kayıtlı kazanan",
-  "to refresh the bundled dataset.": "Bu işlem paketlenmiş veri kümesini yeniler.",
   "{count} films": "{count} film",
   "{n} waiting": "{n} bekliyor",
   "{n} winner": "{n} kazanan",

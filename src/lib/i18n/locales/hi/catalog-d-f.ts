@@ -1,7 +1,6 @@
 const catalogDF: Record<string, string> = {
   D: "D",
   "D-pad": "D-pad",
-  "D-pad up / down": "D-pad ऊपर / नीचे",
   DEVICES: "डिवाइस",
   DHT: "DHT",
   "DLNA TV": "DLNA TV",
@@ -14,8 +13,6 @@ const catalogDF: Record<string, string> = {
   "DVR record (Live TV)": "DVR रिकॉर्डिंग (लाइव TV)",
   "Daily backups, automatic updates, and monitoring, all handled for you.":
     "रोज़ाना बैकअप, अपने-आप अपडेट और निगरानी, सब कुछ आपके लिए संभाला जाता है।",
-  "Daily call counter for OMDb rating lookups. Reset if it stops returning fresh scores.":
-    "OMDb रेटिंग खोजों के लिए रोज़ाना कॉल काउंटर। अगर नए स्कोर मिलने बंद हो जाएँ, तो इसे रीसेट करें।",
   "Daily watch time": "रोज़ाना देखने का समय",
   Danger: "खतरा",
   Danish: "डेनिश",
@@ -49,9 +46,6 @@ const catalogDF: Record<string, string> = {
   "Decrease interface scale": "इंटरफ़ेस का आकार घटाएँ",
   "Decrease progress": "प्रगति घटाएँ",
   "Decrease {name}": "{name} घटाएँ",
-  "DeepSeek API key (sk-...)": "DeepSeek API की (sk-...)",
-  "DeepSeek chapter translation": "DeepSeek से अध्याय का अनुवाद",
-  "DeepSeek model is working.": "DeepSeek मॉडल काम कर रहा है।",
   "Deeper cuts from every catalog and add-on you have installed.":
     "आपके इंस्टॉल किए गए हर कैटलॉग और ऐडऑन से कम चर्चित चुनिंदा सामग्री।",
   Default: "डिफ़ॉल्ट",
@@ -59,13 +53,11 @@ const catalogDF: Record<string, string> = {
   "Default / Stremio": "डिफ़ॉल्ट / Stremio",
   "Default app cache folder": "डिफ़ॉल्ट ऐप कैश फ़ोल्डर",
   "Default art": "डिफ़ॉल्ट आर्टवर्क",
-  "Default location": "डिफ़ॉल्ट स्थान",
   "Default picture shape on the mpv engine. Fit keeps the source as-is with any black bars; the rest stretch or crop to fill, handy for old 4:3 shows on a widescreen TV.":
     "mpv इंजन पर तस्वीर का डिफ़ॉल्ट आकार। फ़िट स्रोत को काली पट्टियों सहित जस का तस रखता है; बाकी विकल्प स्क्रीन भरने के लिए तस्वीर को फैलाते या क्रॉप करते हैं, जो वाइडस्क्रीन TV पर पुराने 4:3 शो के लिए उपयोगी है।",
   "Default speed": "डिफ़ॉल्ट गति",
   "Default. Harbor parses and scores every source and surfaces the best quality first.":
     "डिफ़ॉल्ट। Harbor हर स्रोत को पार्स करके स्कोर देता है और सबसे अच्छी क्वालिटी पहले दिखाता है।",
-  "Default. Humanist serif, warm sans.": "डिफ़ॉल्ट। ह्यूमनिस्ट सेरिफ़, गर्माहट वाला सैन्स।",
   "Default. Rejects size outliers, suspicious extensions, year/episode mismatches, season packs (for episode requests), trailers, and likely cams.":
     "डिफ़ॉल्ट। असामान्य आकार, संदिग्ध एक्सटेंशन, वर्ष/एपिसोड के बेमेल, सीज़न पैक (एपिसोड अनुरोधों के लिए), ट्रेलर और संभावित कैम रिकॉर्डिंग को अस्वीकार करता है।",
   "Default. Top pick at the top, quality tiles, and an All-Sources drawer. Harbor scores and ranks results.":
@@ -81,11 +73,8 @@ const catalogDF: Record<string, string> = {
   'Delete "{name}"? This can\'t be undone.': '"{name}" को डिलीट करें? इसे वापस नहीं लाया जा सकता।',
   "Delete after I finish watching": "देखना पूरा होने के बाद हटाएँ",
   "Delete all": "सभी हटाएँ",
-  "Delete bookmark": "बुकमार्क डिलीट करें",
-  "Delete comment": "टिप्पणी हटाएँ",
   "Delete current": "मौजूदा हटाएँ",
   "Delete custom source": "कस्टम स्रोत हटाएँ",
-  "Delete download": "डाउनलोड हटाएँ",
   "Delete download and file": "डाउनलोड और फ़ाइल हटाएँ",
   "Delete filter": "फ़िल्टर हटाएँ",
   "Delete group": "ग्रुप हटाएँ",
@@ -93,20 +82,12 @@ const catalogDF: Record<string, string> = {
   "Delete list": "लिस्ट हटाएँ",
   "Delete profile": "प्रोफ़ाइल हटाएँ",
   "Delete rule": "नियम हटाएँ",
-  "Delete saved audio": "सेव किया गया ऑडियो डिलीट करें",
-  "Delete theme": "थीम मिटाएँ",
   "Delete this collection?": "यह कलेक्शन हटाएँ?",
   "Delete this font?": "यह फ़ॉन्ट हटाएँ?",
-  "Delete this group": "यह ग्रुप हटाएँ",
-  "Delete this group for everyone?": "यह ग्रुप सभी के लिए हटाएँ?",
-  "Delete this list?": "यह लिस्ट हटाएँ?",
-  "Delete this profile permanently? This cannot be undone.":
-    "यह प्रोफ़ाइल हमेशा के लिए हटाएँ? इसे वापस नहीं लाया जा सकता।",
   "Delete this profile?": "यह प्रोफ़ाइल हटाएँ?",
   "Delete {name}": "{name} हटाएँ",
   "Delete {name}? Saved filters cannot be brought back.":
     "{name} हटाएँ? सेव किए गए फ़िल्टर वापस नहीं लाए जा सकते।",
-  'Deleted "{name}"': '"{name}" हटा दिया गया',
   "Deletes every cached stream file and restarts the engine.":
     "कैश की गई हर स्ट्रीम फ़ाइल हटाकर इंजन रीस्टार्ट करता है।",
   "Deletes every episode cached for this source": "इस स्रोत के लिए कैश किए गए सभी एपिसोड हटाता है",
@@ -131,8 +112,6 @@ const catalogDF: Record<string, string> = {
   Description: "विवरण",
   Deselect: "चयन हटाएँ",
   "Deselect all": "सभी का चयन हटाएँ",
-  'Designing "{name}"': '"{name}" डिज़ाइन किया जा रहा है',
-  "Designing a theme": "थीम डिज़ाइन की जा रही है",
   "Designing the player layout": "प्लेयर लेआउट डिज़ाइन करना",
   "Desktop (Tauri 2 / WebView2)": "डेस्कटॉप (Tauri 2 / WebView2)",
   "Desktop only": "केवल डेस्कटॉप",
@@ -141,8 +120,6 @@ const catalogDF: Record<string, string> = {
   "Detail page trailers begin unmuted. Falls back to muted if the browser blocks sound until you interact.":
     "विवरण पेज के ट्रेलर आवाज़ के साथ शुरू होते हैं। अगर आपके इंटरैक्ट करने तक ब्राउज़र आवाज़ को ब्लॉक करता है, तो वे म्यूट होकर चलेंगे।",
   "Detail pages": "विवरण पेज",
-  "Detail pages show every available rating regardless of the card score toggles below. Turn this off to hide ratings on detail pages too.":
-    "विवरण पेज नीचे दिए गए कार्ड स्कोर टॉगल की परवाह किए बिना हर उपलब्ध रेटिंग दिखाते हैं। विवरण पेज पर भी रेटिंग छिपाने के लिए इसे बंद करें।",
   "Detail recovery": "विवरण रिकवरी",
   Details: "विवरण",
   "Detect timing drift": "टाइमिंग खिसकने का पता लगाएँ",
@@ -150,21 +127,16 @@ const catalogDF: Record<string, string> = {
   "Detecting devices...": "डिवाइस खोजे जा रहे हैं...",
   "Detecting...": "पता लगाया जा रहा है...",
   Devices: "डिवाइस",
-  "Diacritic-insensitive · results ahead stay sealed":
-    "मात्रा-चिह्नों से अप्रभावित · आगे के परिणाम छिपे रहेंगे",
   Diagnostics: "डायग्नोस्टिक्स",
-  "Diagnostics request": "निदान अनुरोध",
   "Diagnostics, manual overrides, things most users never need.":
     "डायग्नोस्टिक्स, मैन्युअल ओवरराइड और ऐसी चीज़ें जिनकी ज़्यादातर उपयोगकर्ताओं को कभी ज़रूरत नहीं पड़ती।",
   "Diagonal stripes across the fill, retro vibe.": "भराव पर तिरछी धारियाँ, रेट्रो अंदाज़।",
   Diary: "डायरी",
   "Didn't answer": "जवाब नहीं दिया",
   "Didn't catch that": "समझ नहीं आया",
-  "Didn't get it? Send another code": "कोड नहीं मिला? दूसरा कोड भेजें",
   "Died {date}": "{date} को निधन",
   "Different subtitle version": "अलग सबटाइटल वर्ज़न",
   Dim: "मंद",
-  "Dim overlay": "मंद ओवरले",
   "Direct .m3u link": "सीधा .m3u लिंक",
   "Direct .m3u or get.php URL with credentials baked in.":
     "ऐसा सीधा .m3u या get.php URL, जिसमें क्रेडेंशियल पहले से शामिल हों।",
@@ -180,7 +152,6 @@ const catalogDF: Record<string, string> = {
   "Director's Cut": "डायरेक्टर्स कट",
   Directors: "निर्देशक",
   "Disable all": "सभी को अक्षम करें",
-  "Disable rule": "नियम अक्षम करें",
   "Disable P2P entirely": "P2P पूरी तरह अक्षम करें",
   Disabled: "अक्षम",
   "Disabled because P2P is disabled above": "अक्षम है क्योंकि ऊपर P2P अक्षम है",
@@ -189,7 +160,6 @@ const catalogDF: Record<string, string> = {
   Discard: "त्यागें",
   "Discard changes": "बदलाव रद्द करें",
   "Discard recording": "रिकॉर्डिंग हटाएँ",
-  "Discard sync?": "सिंक रद्द करें?",
   Disconnect: "डिस्कनेक्ट करें",
   "Disconnect AniList? Your lists will stop showing on the Anime page until you reconnect.":
     "AniList को डिस्कनेक्ट करें? दोबारा कनेक्ट करने तक आपकी सूचियाँ एनीमे पेज पर दिखना बंद हो जाएँगी।",
@@ -206,12 +176,10 @@ const catalogDF: Record<string, string> = {
   "Discord Rich Presence": "Discord Rich Presence",
   "Discord confirmed. Pick a username and password to finish.":
     "Discord की पुष्टि हो गई। पूरा करने के लिए यूज़रनेम और पासवर्ड चुनें।",
-  "Discord linked": "Discord से लिंक हो गया",
   "Discord posts a message to a channel whenever Harbor pings it. Takes about a minute to set up.":
     "जब भी Harbor इसे पिंग करता है, Discord किसी चैनल पर संदेश पोस्ट करता है। इसे सेट अप करने में करीब एक मिनट लगता है।",
   "Discord webhook URL": "Discord वेबहुक URL",
   Discover: "खोजें",
-  "Discover more": "और खोजें",
   "Discovery Queue": "डिस्कवरी क्यू",
   Dismiss: "बंद करें",
   "Dismiss all": "सभी बंद करें",
@@ -222,7 +190,6 @@ const catalogDF: Record<string, string> = {
   "Dispatched on window. Listen from your theme JS to react to Harbor's lifecycle.":
     "window पर डिस्पैच किया गया। Harbor के लाइफ़साइकल पर प्रतिक्रिया देने के लिए अपनी थीम के JS में इसे सुनें।",
   "Display 'Browsing Harbor' when nothing is playing.": "कुछ न चलने पर 'Harbor ब्राउज़ कर रहे हैं' दिखाएँ।",
-  "Display SIMKL Community Ratings": "SIMKL कम्युनिटी रेटिंग दिखाएँ",
   "Display SIMKL community score badge on details pages.":
     "विवरण पेज पर SIMKL कम्युनिटी स्कोर बैज दिखाएँ।",
   "Display Simkl Community Ratings": "Simkl कम्युनिटी रेटिंग दिखाएँ",
@@ -236,8 +203,6 @@ const catalogDF: Record<string, string> = {
     "लाइव प्रगति बार दिखाएँ, जो बताता है कि आप वीडियो में कितना आगे पहुँच चुके हैं।",
   "Display the local time when the current video is expected to end.":
     "वह स्थानीय समय दिखाएँ जब मौजूदा वीडियो के खत्म होने की उम्मीद है।",
-  "Display the raw release filename under each source in the condensed picker. Off keeps rows compact.":
-    "संक्षिप्त पिकर में हर स्रोत के नीचे रॉ रिलीज़ फ़ाइलनाम दिखाएँ। बंद रखने पर पंक्तियाँ कॉम्पैक्ट रहेंगी।",
   "Display today's trending movies, TV shows, and anime from Simkl.":
     "Simkl से आज की ट्रेंडिंग फ़िल्में, TV शो और ऐनिमे दिखाएँ।",
   "Display upcoming episodes from your watching and plan-to-watch lists.":
@@ -249,10 +214,6 @@ const catalogDF: Record<string, string> = {
   "Displays the resolution, HDR format and audio (e.g. 4K · Dolby Vision · TrueHD 7.1) under the movie or episode title while playing. Off by default.":
     "चलाते समय फ़िल्म या एपिसोड के शीर्षक के नीचे रिज़ॉल्यूशन, HDR फ़ॉर्मैट और ऑडियो (जैसे 4K · Dolby Vision · TrueHD 7.1) दिखाता है। डिफ़ॉल्ट रूप से बंद।",
   "Distance from bottom": "नीचे से दूरी",
-  "Distinguished fiction honored by the Pulitzer Prize":
-    "Pulitzer Prize से सम्मानित उत्कृष्ट कथा-साहित्य",
-  "Do it once on a browse page, once on a series page, once in the reader.":
-    "इसे एक बार ब्राउज़ पेज पर, एक बार सीरीज़ पेज पर और एक बार रीडर में करें।",
   "Do not disturb": "परेशान न करें",
   "Do not show this again": "इसे फिर न दिखाएँ",
   "Do this later": "इसे बाद में करें",
@@ -293,12 +254,8 @@ const catalogDF: Record<string, string> = {
   "Download Video": "वीडियो डाउनलोड करें",
   "Download a movie, episode, or eBook and it will appear here with its progress and offline status.":
     "कोई फ़िल्म, एपिसोड या eBook डाउनलोड करें। वह डाउनलोड की प्रगति और ऑफ़लाइन स्थिति के साथ यहाँ दिखाई देगा।",
-  "Download all": "सभी डाउनलोड करें",
   "Download and run the installer to finish updating. If it keeps failing, run it as administrator once.":
     "अपडेट पूरा करने के लिए इंस्टॉलर डाउनलोड करके चलाएँ। अगर यह बार-बार विफल हो, तो इसे एक बार एडमिनिस्ट्रेटर के रूप में चलाएँ।",
-  "Download anime diagnostics": "ऐनिमे डायग्नोस्टिक्स डाउनलोड करें",
-  "Download chapter": "अध्याय डाउनलोड करें",
-  "Download cheat sheet": "चीट शीट डाउनलोड करें",
   "Download episode by episode": "हर एपिसोड अलग-अलग डाउनलोड करें",
   "Download failed": "डाउनलोड विफल",
   "Download failed  ·  click to retry": "डाउनलोड विफल  ·  फिर कोशिश करने के लिए क्लिक करें",
@@ -306,7 +263,6 @@ const catalogDF: Record<string, string> = {
   "Download failed. Check your connection and try again.":
     "डाउनलोड विफल रहा। अपना कनेक्शन जाँचें और फिर से कोशिश करें।",
   "Download for offline": "ऑफ़लाइन उपयोग के लिए डाउनलोड करें",
-  "Download full API reference": "पूरा API रेफ़रेंस डाउनलोड करें",
   "Download installer": "इंस्टॉलर डाउनलोड करें",
   "Download interrupted": "डाउनलोड बाधित हुआ",
   "Download relay documentation": "रिले का दस्तावेज़ीकरण डाउनलोड करें",
@@ -326,16 +282,11 @@ const catalogDF: Record<string, string> = {
   "Download this subtitle": "यह सबटाइटल डाउनलोड करें",
   "Download to disk": "डिस्क पर डाउनलोड करें",
   "Download video": "वीडियो डाउनलोड करें",
-  "Download {file}": "{file} डाउनलोड करें",
   Downloaded: "डाउनलोड किया गया",
   "Downloaded community badge packs": "डाउनलोड किए गए कम्युनिटी बैज पैक",
   "Downloaded from community": "कम्युनिटी से डाउनलोड किया गया",
   "Downloaded peer-to-peer stream files are kept on disk so reopening a title resumes instantly instead of starting over. Control how long they stay and where they live.":
     "डाउनलोड की गई पीयर-टू-पीयर स्ट्रीम फ़ाइलें डिस्क पर रखी जाती हैं, ताकि कोई टाइटल दोबारा खोलने पर शुरुआत से शुरू होने के बजाय तुरंत वहीं से चलने लगे। तय करें कि वे कितने समय तक रहें और कहाँ रखी जाएँ।",
-  "Downloaded subtitles can arrive a moment after playback starts. Leave this off to keep whatever subtitle is already showing; turn it on to switch to the best language match as soon as it loads.":
-    "डाउनलोड किए गए सबटाइटल प्लेबैक शुरू होने के कुछ पल बाद आ सकते हैं। पहले से दिख रहे सबटाइटल को बनाए रखने के लिए इसे बंद रखें; लोड होते ही भाषा से सबसे बेहतर मेल खाने वाले सबटाइटल पर स्विच करने के लिए इसे चालू करें।",
-  "Downloaded subtitles can arrive after playback starts. Harbor switches from a temporary track when a stronger release match becomes available.":
-    "डाउनलोड किए गए सबटाइटल प्लेबैक शुरू होने के बाद आ सकते हैं। रिलीज़ से बेहतर मेल खाने वाला सबटाइटल उपलब्ध होने पर Harbor अस्थायी ट्रैक से उस पर स्विच कर देता है।",
   "Downloaded themes are managed in Theme & appearance. Video and manga downloads are managed on the Downloads page.":
     "डाउनलोड की गई थीम्स को थीम और रूप-रंग में मैनेज किया जाता है। वीडियो और मंगा डाउनलोड को डाउनलोड पेज पर मैनेज किया जाता है।",
   "Downloaded. Ready to install and restart.": "डाउनलोड हो गया। इंस्टॉल और रीस्टार्ट के लिए तैयार।",
@@ -359,7 +310,6 @@ const catalogDF: Record<string, string> = {
   "Downloads folder": "डाउनलोड फ़ोल्डर",
   "Downmix surround to stereo": "सराउंड ऑडियो को स्टीरियो में डाउनमिक्स करें",
   Dracula: "ड्रैकुला",
-  "Dracula sidebar": "ड्रैकुला साइडबार",
   "Drag a dial and watch the still update. Each dial resets on its own.":
     "डायल खींचें और स्थिर चित्र को अपडेट होते देखें। हर डायल अलग से रीसेट होता है।",
   "Drag or use arrow keys to resize columns": "कॉलम का आकार बदलने के लिए खींचें या ऐरो कुंजियाँ इस्तेमाल करें",
@@ -380,37 +330,22 @@ const catalogDF: Record<string, string> = {
   "Draw on video": "वीडियो पर ड्रॉ करें",
   "Dread Incarnate": "ड्रेड इनकार्नेट",
   Dreamlogic: "ड्रीमलॉजिक",
-  "Drift correction is on (2 points). Fine-tune with the buttons, or fix a stray section.":
-    "ड्रिफ्ट सुधार चालू है (2 पॉइंट)। बटनों से बारीकी से समायोजित करें या किसी गड़बड़ हिस्से को ठीक करें।",
   "Drift fixed": "ड्रिफ्ट ठीक किया गया",
   "Drift monitor": "ड्रिफ्ट मॉनिटर",
-  "Drift through cinematic backdrops while Harbor sits idle.":
-    "Harbor के निष्क्रिय रहने पर सिनेमाई बैकड्रॉप्स के बीच घूमते रहें।",
   "Drifting poster wall behind the interface. Turn off on low power devices.":
     "इंटरफ़ेस के पीछे धीरे-धीरे खिसकती पोस्टर वॉल। कम पावर वाले डिवाइसों पर इसे बंद रखें।",
-  "Drop a clip of the bug if you can. A 5-second screen recording usually says more than five paragraphs.":
-    "हो सके तो बग की क्लिप यहाँ डालें। 5-सेकंड की स्क्रीन रिकॉर्डिंग आम तौर पर पाँच पैराग्राफ़ से ज़्यादा बता देती है।",
-  "Drop a theme file here or click to browse.": "थीम फ़ाइल यहाँ ड्रॉप करें या ब्राउज़ करने के लिए क्लिक करें।",
-  "Drop a wallpaper behind the app. The dim slider keeps text readable.":
-    "ऐप के पीछे वॉलपेपर डालें। डिम स्लाइडर टेक्स्ट को पढ़ने योग्य बनाए रखता है।",
-  "Drop a {extension}": "{extension} फ़ाइल ड्रॉप करें",
   "Drop images to add them": "इमेज जोड़ने के लिए उन्हें यहाँ छोड़ें",
   "Drop in art at any resolution. Harbor resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
     "किसी भी रिज़ॉल्यूशन का आर्टवर्क यहाँ ड्रॉप करें। Harbor बहुत बड़ी फ़ाइलों का आकार घटाकर उन्हें कंप्रेस कर देता है, इसलिए बड़े आकार की वजह से कुछ भी छोड़ा नहीं जाता। पारदर्शी बैकग्राउंड वाले चौकोर PNG सबसे अच्छे दिखते हैं।",
   "Drop many images, GIFs, or a .zip at once. Name each file after its slot ({example}) and we match them. Any size is fine, we resize big images and keep animated GIFs light.":
     "कई इमेज, GIFs, या एक .zip एक साथ ड्रॉप करें। हर फ़ाइल को उसके स्लॉट ({example}) के नाम पर रखें और हम उनका मिलान कर देंगे। कोई भी साइज़ ठीक है, हम बड़ी इमेज का आकार घटाते हैं और एनिमेटेड GIFs को हल्का रखते हैं।",
-  "Drop screenshots or screen recordings, or click to browse":
-    "स्क्रीनशॉट या स्क्रीन रिकॉर्डिंग यहाँ छोड़ें, या ब्राउज़ करने के लिए क्लिक करें",
   "Drop shadow": "ड्रॉप शैडो",
   "Drop the About and Custom labels so an embed fills the card cleanly.":
     "About और Custom लेबल हटाएँ, ताकि एम्बेड कार्ड को साफ़-सुथरे ढंग से पूरा भर दे।",
-  "Drop your export here, or click to browse": "अपना एक्सपोर्ट यहाँ छोड़ें, या ब्राउज़ करने के लिए क्लिक करें",
   "Drop-in chapters and long arcs for the post-dinner stretch.":
     "रात के खाने के बाद के लंबे वक्त के लिए, कभी भी शुरू किए जा सकने वाले चैप्टर और लंबे आर्क।",
   Dropped: "ड्रॉप हुए",
   "Dropped (decode / vo)": "ड्रॉप हुए (डिकोड / vo)",
-  "Drops anything already finished out of the browse rows.":
-    "ब्राउज़ पंक्तियों से वह सब हटा देता है जिसे आप पहले ही पूरा देख चुके हैं।",
   "Dual subtitles": "दोहरे सबटाइटल",
   "DualSense connected": "DualSense कनेक्ट है",
   "Durable Object idle eviction": "निष्क्रिय Durable Object को हटाना",
@@ -426,12 +361,8 @@ const catalogDF: Record<string, string> = {
   "EPG failed:": "EPG विफल रहा:",
   "EPG fetch failed:": "EPG प्राप्त करना विफल रहा:",
   "EPG source": "EPG स्रोत",
-  "EPUB eBook": "EPUB eBook",
-  "EPUB saved": "EPUB सेव हो गया",
   "EU-hosted, fast cache check. Same read-only usage as the others.":
     "EU में होस्ट किया गया, तेज़ कैश जाँच। बाकी विकल्पों की तरह इसका इस्तेमाल भी सिर्फ़ रीड-ओनली है।",
-  "Each curve shows how much of the bright range it keeps before rolling off.":
-    "हर कर्व दिखाता है कि धीरे-धीरे कम होने से पहले वह चमकीली रेंज का कितना हिस्सा बनाए रखता है।",
   "Each episode shows its IMDb rating, right on the still.":
     "हर एपिसोड की IMDb रेटिंग सीधे स्टिल पर दिखाई जाती है।",
   "Each key above is an award ID. Any key you omit falls back to the default trophy (or a lower-priority pack). The full list of IDs is every award shown in the grid above.":
@@ -449,14 +380,12 @@ const catalogDF: Record<string, string> = {
   "Easiest path. Harbor uploads the worker, creates the Durable Object namespace, and stores the resulting URL.":
     "सबसे आसान तरीका। Harbor वर्कर अपलोड करता है, Durable Object नेमस्पेस बनाता है और उससे मिला URL सेव करता है।",
   "Easing into series": "धीरे-धीरे सीरीज़ की ओर",
-  "Easing tokens": "ईज़िंग टोकन",
   Easy: "आसान",
   "Easy half-hours and lighter dramas to ride out the afternoon.":
     "दोपहर आराम से बिताने के लिए हल्के-फुल्के आधे घंटे के शो और हल्के ड्रामा।",
   "Easy on the eyes": "आँखों के लिए आरामदायक",
   "Easynews+": "Easynews+",
   Edge: "किनारा",
-  "Edge TTS failed": "Edge TTS विफल रहा",
   "Edge colour": "किनारे का रंग",
   "Edge margin": "किनारे का मार्जिन",
   "Edge margin (TV crops the picture)": "किनारे का मार्जिन (TV तस्वीर को क्रॉप करता है)",
@@ -468,8 +397,6 @@ const catalogDF: Record<string, string> = {
   "Edit Channel": "चैनल संपादित करें",
   "Edit Folder Images": "फ़ोल्डर की इमेज संपादित करें",
   "Edit collection": "कलेक्शन संपादित करें",
-  "Edit colors": "रंग संपादित करें",
-  "Edit custom theme": "कस्टम थीम संपादित करें",
   "Edit filter": "फ़िल्टर संपादित करें",
   "Edit hover style": "होवर स्टाइल संपादित करें",
   "Edit layout": "लेआउट संपादित करें",
@@ -480,16 +407,12 @@ const catalogDF: Record<string, string> = {
   "Edit row": "पंक्ति संपादित करें",
   "Edit rule": "नियम संपादित करें",
   "Edit the HTML and CSS by hand": "HTML और CSS को हाथ से एडिट करें",
-  "Edit theme": "थीम एडिट करें",
   "Edit your profile and reorder it your way: pick a font, a background, and drag your cards into the order you like.":
     "अपनी प्रोफ़ाइल संपादित करें और इसे अपने तरीके से क्रम में लगाएँ: फ़ॉन्ट और बैकग्राउंड चुनें, फिर अपने कार्ड खींचकर मनचाहे क्रम में लगाएँ।",
   "Edit your review": "अपनी समीक्षा संपादित करें",
   "Edit {name}": "{name} को संपादित करें",
   "Editable .json": "संपादन योग्य .json",
-  "Editing the TV": "TV को संपादित करना",
-  "Editing the TV for {name}": "{name} के लिए TV को संपादित किया जा रहा है",
   Editor: "संपादक",
-  "Editorial. Headline-strong display.": "संपादकीय। दमदार हेडलाइन वाला डिस्प्ले।",
   Editors: "संपादक",
   "Effective Clearances": "प्रभावी क्लियरेंस",
   "Effective Tackles": "प्रभावी टैकल",
@@ -499,9 +422,7 @@ const catalogDF: Record<string, string> = {
   "Elapsed only": "केवल बीता समय",
   ElegantFin: "ElegantFin",
   Elevated: "उभरा हुआ",
-  ElfHosted: "ElfHosted",
   Email: "ईमेल",
-  "Email or Discord": "ईमेल या Discord",
   Embed: "एम्बेड करें",
   "Embed a YouTube video": "YouTube वीडियो एम्बेड करें",
   "Embed from Spotify": "Spotify से एम्बेड करें",
@@ -519,9 +440,6 @@ const catalogDF: Record<string, string> = {
   Emmys: "Emmys",
   "Emphasize the selected card across the page while gently darkening and blurring the other cards.":
     "अन्य कार्डों को हल्का गहरा और धुँधला करते हुए पूरे पेज पर चुने गए कार्ड को उभारें।",
-  "Empty — click to add filters": "खाली, फ़िल्टर जोड़ने के लिए क्लिक करें",
-  "Empty. The dials above cover what most people ever need.":
-    "खाली। ऊपर दिए गए डायल अधिकतर लोगों की सभी ज़रूरतें पूरी करते हैं।",
   Enable: "चालू करें",
   "Enable Anime4K": "Anime4K सक्षम करें",
   "Enable Letterboxd integration": "Letterboxd इंटीग्रेशन सक्षम करें",
@@ -534,17 +452,13 @@ const catalogDF: Record<string, string> = {
   "Enable all": "सभी सक्षम करें",
   "Enable controller": "कंट्रोलर सक्षम करें",
   "Enable injected ad skip": "इंजेक्ट किए गए विज्ञापनों को स्किप करना सक्षम करें",
-  "Enable manga sources": "मंगा स्रोत सक्षम करें",
   "Enable or disable rule": "नियम सक्षम या अक्षम करें",
-  "Enable rule": "नियम सक्षम करें",
   "Enable this to fetch Arabic descriptions for series and movies when available on TMDB.":
     "TMDB पर उपलब्ध होने पर सीरीज़ और फ़िल्मों के अरबी विवरण पाने के लिए इसे सक्षम करें।",
-  "Enable {name}": "{name} चालू करें",
   Enabled: "सक्षम",
   End: "समाप्ति",
   "End ep": "अंतिम एपिसोड",
   "End of episode": "एपिसोड का अंत",
-  "End of manga": "मांगा समाप्त",
   "End of next episode": "अगले एपिसोड का अंत",
   "End voyage": "यात्रा समाप्त करें",
   Ended: "समाप्त",
@@ -560,10 +474,7 @@ const catalogDF: Record<string, string> = {
   "Enhanced liquid glass": "उन्नत लिक्विड ग्लास",
   "Enter Harbor": "Harbor में प्रवेश करें",
   "Enter URL": "URL दर्ज करें",
-  "Enter a URL or path.": "URL या पाथ दर्ज करें।",
   "Enter a name and a valid https:// URL.": "नाम और मान्य https:// URL दर्ज करें।",
-  "Enter a valid http(s):// URL": "मान्य http(s):// URL दर्ज करें",
-  "Enter a valid http(s):// server address": "मान्य http(s):// सर्वर पता दर्ज करें",
   "Enter an FPS from 1 to 240.": "1 से 240 तक का FPS दर्ज करें।",
   "Enter an existing relay URL:": "मौजूदा रिले URL दर्ज करें:",
   "Enter current PIN": "मौजूदा PIN दर्ज करें",
@@ -615,15 +526,12 @@ const catalogDF: Record<string, string> = {
     "ऐसे एपिसोड जिन्हें आप कहानी का सिरा खोए बिना कभी भी देख सकते हैं।",
   Error: "त्रुटि",
   Errors: "त्रुटियाँ",
-  "Errors, destructive.": "त्रुटियाँ और विनाशकारी कार्रवाइयाँ।",
   "Esc exits fullscreen first": "Esc पहले फ़ुलस्क्रीन से बाहर निकालता है",
   "Esc or click outside to close": "बंद करने के लिए Esc दबाएँ या बाहर क्लिक करें",
   Esportes: "खेल",
   "Essential 90s": "90 के दशक की बेहतरीन कृतियाँ",
-  "Essential addons": "आवश्यक ऐडऑन",
   "Estimated from your local history. Connect Trakt or Simkl for the full picture.":
     "आपके स्थानीय इतिहास से अनुमानित। पूरी जानकारी के लिए Trakt या Simkl कनेक्ट करें।",
-  "Estimating…": "अनुमान लगाया जा रहा है…",
   "Even after auto-shrinking this image is still too big to store. Try one with a tighter crop.":
     "अपने-आप छोटा किए जाने के बाद भी यह इमेज स्टोर करने के लिए बहुत बड़ी है। ज़्यादा कसकर क्रॉप की गई इमेज आज़माएँ।",
   "Evening on the couch": "सोफ़े पर शाम",
@@ -631,16 +539,12 @@ const catalogDF: Record<string, string> = {
     "डायनेमिक नॉर्मलाइज़र से कम आवाज़ वाले संवादों और तेज़ एक्शन दृश्यों की आवाज़ को संतुलित करता है।",
   "Every 15 min": "हर 15 मिनट",
   "Every 30 min": "हर 30 मिनट",
-  "Every Harbor that announces itself on this network appears here as it answers, with the theme it is wearing.":
-    "इस नेटवर्क पर अपनी मौजूदगी घोषित करने वाला हर Harbor, जवाब देते ही अपनी मौजूदा थीम के साथ यहाँ दिखाई देता है।",
   "Every addon": "हर ऐडऑन",
   "Every collection": "हर कलेक्शन",
   "Every color token, stable selector, {api} call, live hook (bell, account menu, avatar, status dot, unread badge), and copy-paste recipe.":
     "हर कलर टोकन, स्थिर सिलेक्टर, {api} कॉल, लाइव हुक (घंटी, अकाउंट मेन्यू, अवतार, स्टेटस डॉट, अपठित बैज) और कॉपी-पेस्ट करने लायक निर्देश।",
   "Every episode of the season uses that same release.":
     "सीज़न का हर एपिसोड उसी रिलीज़ का उपयोग करता है।",
-  "Every format badge Harbor can show on streams. Click one to swap its art, hide it, or reset it. Changes apply everywhere badges appear.":
-    "वे सभी फ़ॉर्मैट बैज जिन्हें Harbor स्ट्रीम पर दिखा सकता है। किसी बैज की आर्ट बदलने, उसे छिपाने या रीसेट करने के लिए उस पर क्लिक करें। बदलाव उन सभी जगहों पर लागू होते हैं जहाँ बैज दिखाई देते हैं।",
   "Every launch": "हर बार शुरू होने पर",
   "Every row": "हर पंक्ति",
   "Every saga in one place. Search anything: if it exists, it's here.":
@@ -648,11 +552,8 @@ const catalogDF: Record<string, string> = {
   "Every saga, in order": "हर गाथा, क्रम से",
   "Every shortcut Harbor responds to. Click a binding to rebind it.":
     "वे सभी शॉर्टकट जिन पर Harbor प्रतिक्रिया देता है। किसी बाइंडिंग को दोबारा सेट करने के लिए उस पर क्लिक करें।",
-  "Every slot name": "हर स्लॉट का नाम",
   "Every source Harbor tried failed to start. Pick a different one, or try again in a moment.":
     "Harbor ने जिन भी स्रोतों को आज़माया, वे शुरू नहीं हो सके। कोई दूसरा स्रोत चुनें या थोड़ी देर बाद फिर कोशिश करें।",
-  "Every surface in Harbor maps to one of these 12 variables.":
-    "Harbor का हर UI हिस्सा इन 12 वेरिएबल में से किसी एक से जुड़ा है।",
   "Every theme is sandboxed, scanned, and reviewed before it reaches the library, so you can try any look without a second thought.":
     "हर थीम को लाइब्रेरी में पहुँचने से पहले सैंडबॉक्स में रखा, स्कैन और रिव्यू किया जाता है, इसलिए आप बेफ़िक्र होकर कोई भी लुक आज़मा सकते हैं।",
   "Every theme you share gets a private owner token. On the device where you shared it, Harbor saved it automatically, so those themes show up right here to claim in one tap. To claim one from a different device, paste that token below. New shares now bind straight to your account, so you will not need this again.":
@@ -665,15 +566,12 @@ const catalogDF: Record<string, string> = {
   "Everyone else": "बाकी सभी",
   "Everyone is loaded in. Press play to start watching.":
     "सभी लोग जुड़ चुके हैं। देखना शुरू करने के लिए प्ले दबाएँ।",
-  "Everyone loses access. This cannot be undone.":
-    "सभी की पहुँच समाप्त हो जाएगी। इसे वापस नहीं किया जा सकता।",
   "Everyone on this Harbor": "इस Harbor पर सभी लोग",
   "Everyone who uses this Harbor gets their own watch history, avatar, color, and optional PIN. Switch anytime.":
     "इस Harbor का उपयोग करने वाले हर व्यक्ति को अपनी अलग देखने की हिस्ट्री, अवतार, रंग और वैकल्पिक PIN मिलता है। कभी भी प्रोफ़ाइल बदलें।",
   Everything: "सब कुछ",
   "Everything Harbor saves lives on this computer. If space runs low, clear a cache below; Harbor rebuilds them as you browse.":
     "Harbor जो कुछ भी सेव करता है, वह इस कंप्यूटर पर रहता है। जगह कम होने पर नीचे कोई कैश साफ़ करें; ब्राउज़ करते समय Harbor उन्हें फिर से बना लेता है।",
-  "Everything else, via your own server": "बाकी सब कुछ, आपके अपने सर्वर के ज़रिए",
   "Everything from {year}, sorted across trending, top rated, and hidden gems.":
     "साल {year} की सारी सामग्री, ट्रेंडिंग, टॉप रेटेड और छुपे हुए नगीने जैसी श्रेणियों में क्रमबद्ध।",
   "Everything here is already in your account.": "यहाँ मौजूद सब कुछ आपके अकाउंट में पहले से है।",
@@ -688,8 +586,6 @@ const catalogDF: Record<string, string> = {
   "Everything releasing in the current month from TMDB.":
     "TMDB के अनुसार मौजूदा महीने में रिलीज़ होने वाली हर चीज़।",
   "Everything releasing this month from TMDB": "TMDB के अनुसार इस महीने रिलीज़ होने वाली हर चीज़",
-  "Everything you pick is saved into one file. Restoring it later only touches what is in the file. Your Stremio sign-in is always left out.":
-    "आप जो कुछ चुनते हैं, वह एक फ़ाइल में सेव हो जाता है। बाद में उसे रीस्टोर करने पर सिर्फ़ फ़ाइल में शामिल चीज़ें ही बदली जाती हैं। आपके Stremio साइन-इन की जानकारी कभी शामिल नहीं होती।",
   "Everything you save here stays in this browser. Your Stremio login, API keys, watch progress, picker cache, dismissed tips. Harbor servers never see any of it. Clearing your browser data wipes it.":
     "आप यहाँ जो कुछ सेव करते हैं, वह इसी ब्राउज़र में रहता है। इसमें आपका Stremio लॉगिन, API कुंजियाँ, देखने की प्रगति, पिकर कैश और बंद की गई टिप्स शामिल हैं। Harbor के सर्वर इनमें से कुछ भी कभी नहीं देखते। ब्राउज़र डेटा साफ़ करने पर यह सब मिट जाता है।",
   "Everything your addons offer, shown as posters. Scroll, search, or filter to what you want.":
@@ -706,7 +602,6 @@ const catalogDF: Record<string, string> = {
   "Exit fullscreen": "फ़ुलस्क्रीन से बाहर निकलें",
   "Exit playback and return to the previous view.": "प्लेबैक से बाहर निकलकर पिछली स्क्रीन पर लौटें।",
   "Exit player": "प्लेयर से बाहर निकलें",
-  "Exit sync mode": "सिंक मोड से बाहर निकलें",
   "Exit this video?": "यह वीडियो बंद करें?",
   Expand: "विस्तार करें",
   "Expand poster cards during keyboard or remote navigation across poster rows, using preloaded wide artwork.":
@@ -715,14 +610,11 @@ const catalogDF: Record<string, string> = {
   "Expanding Cards": "बड़े होने वाले कार्ड",
   "Expected. Rooms recreate on next join.": "यह अपेक्षित है। अगली बार शामिल होने पर रूम फिर बन जाते हैं।",
   Experimental: "प्रायोगिक",
-  "Experimental 1:1 ports of other apps. Rough edges expected.":
-    "दूसरे ऐप्स के प्रयोगात्मक 1:1 पोर्ट। कुछ खामियाँ हो सकती हैं।",
   Expired: "समाप्त",
   Expiring: "समाप्त होने वाला",
   Explore: "एक्सप्लोर करें",
   "Explore the all-time greatest actors, directors and more":
     "सर्वकालीन महान अभिनेताओं, निर्देशकों और अन्य हस्तियों के बारे में जानें",
-  "Explore your queue": "अपनी क्यू देखें",
   "Explore {name}": "{name} देखें",
   "Explore, discover and earn stars": "खोजें, नई चीज़ें पाएँ और स्टार कमाएँ",
   Export: "एक्सपोर्ट करें",
@@ -738,29 +630,20 @@ const catalogDF: Record<string, string> = {
   "Export my setup": "मेरा सेटअप एक्सपोर्ट करें",
   "Export player log": "प्लेयर लॉग एक्सपोर्ट करें",
   "Export to Trakt": "Trakt में एक्सपोर्ट करें",
-  "Export your Harbor setup to a single file — pick exactly what goes in. Restore brings back only what the file contains. Your Stremio sign-in is always left out.":
-    "अपने Harbor सेटअप को एक फ़ाइल में एक्सपोर्ट करें: उसमें क्या जाएगा, यह ठीक-ठीक चुनें। रीस्टोर करने पर केवल फ़ाइल में मौजूद चीज़ें वापस आती हैं। आपका Stremio साइन-इन हमेशा बाहर रखा जाता है।",
   "Export your entire Harbor setup to a single file, then restore it on a new computer or keep it as a backup.":
     "अपने पूरे Harbor सेटअप को एक फ़ाइल में एक्सपोर्ट करें, फिर उसे नए कंप्यूटर पर रीस्टोर करें या बैकअप के रूप में रखें।",
   "Export your entire Harbor setup to a single file, then restore it on a new computer or keep it as a backup. Everything is included except your Stremio sign-in.":
     "अपने पूरे Harbor सेटअप को एक फ़ाइल में एक्सपोर्ट करें, फिर उसे नए कंप्यूटर पर रीस्टोर करें या बैकअप के रूप में रखें। आपके Stremio साइन-इन को छोड़कर सब कुछ शामिल होता है।",
   "Export your setup": "अपना सेटअप एक्सपोर्ट करें",
   "Export {n} sections": "{n} सेक्शन एक्सपोर्ट करें",
-  Exported: "एक्सपोर्ट हो गया",
   "Exported {n} titles": "{n} शीर्षक एक्सपोर्ट किए गए",
   "Exported {ok}, {fail} failed": "{ok} एक्सपोर्ट हुए, {fail} विफल रहे",
-  Exporting: "एक्सपोर्ट हो रहा है",
   "Exporting {done}/{total}…": "एक्सपोर्ट हो रहा है {done}/{total}…",
-  "Extension dock": "एक्सटेंशन डॉक",
-  "Extension repositories": "एक्सटेंशन रिपॉज़िटरी",
-  Extensions: "एक्सटेंशन",
   External: "बाहरी",
   "External site: {hostname}": "बाहरी साइट: {hostname}",
   "External subtitle": "बाहरी सबटाइटल",
   "External | {hostname}": "बाहरी | {hostname}",
   "Extra large": "बहुत बड़ा",
-  "Extra scores are dropped from the end of the chip. Turn scores on or off in the list above.":
-    "अतिरिक्त स्कोर चिप के अंत से हटा दिए जाते हैं। ऊपर दी गई सूची में स्कोर चालू या बंद करें।",
   Extras: "अतिरिक्त सामग्री",
   "Eye Candy": "मनमोहक दृश्य",
   "E{e}": "E{e}",
@@ -777,15 +660,11 @@ const catalogDF: Record<string, string> = {
   "Failed to create thread": "थ्रेड नहीं बनाया जा सका",
   "Failed to fetch JSON": "JSON फ़ेच नहीं किया जा सका",
   "Failed to load": "लोड नहीं किया जा सका",
-  "Failed to load match details.": "मैच का विवरण लोड नहीं किया जा सका।",
   "Failed to post comment": "टिप्पणी पोस्ट नहीं की जा सकी",
   "Failed to read session: {message}": "सेशन पढ़ने में विफल: {message}",
-  "Failed to save": "सेव नहीं किया जा सका",
   "Failed: {error}": "विफल: {error}",
   "Failed: {message}": "विफल: {message}",
   Fair: "ठीक-ठाक",
-  "Falls back to the TMDB rating only when a title has no IMDb score yet (mostly brand-new or unreleased). Off by default so cards prefer IMDb.":
-    "केवल तब TMDB रेटिंग का उपयोग करता है, जब किसी शीर्षक का IMDb स्कोर अभी उपलब्ध न हो (अधिकतर बिल्कुल नए या रिलीज़ न हुए शीर्षक)। यह डिफ़ॉल्ट रूप से बंद है, ताकि कार्ड IMDb को प्राथमिकता दें।",
   "Familiar Stremio button order.": "Stremio का जाना-पहचाना बटन क्रम।",
   Family: "परिवार",
   "Family Favorites": "परिवार की पसंद",
@@ -798,40 +677,22 @@ const catalogDF: Record<string, string> = {
   "Fast Break Points": "फ़ास्ट ब्रेक पॉइंट्स",
   "Fast Hands": "तेज़ हाथ",
   "Fast Mouth": "तेज़ ज़ुबान",
-  "Fast · recommended for chapters": "तेज़ · अध्यायों के लिए सुझाया गया",
   "Faster and quieter than P2P if you already pay for Usenet. Configure on the addon page, paste the manifest URL it returns.":
     "अगर आप पहले से Usenet के लिए भुगतान करते हैं, तो यह P2P के मुकाबले तेज़ और कम झंझट वाला है। ऐडऑन पेज पर इसे कॉन्फ़िगर करें और उससे मिला मैनिफ़ेस्ट URL पेस्ट करें।",
-  "Favicon must be an https URL.": "फ़ेविकॉन एक https URL होना चाहिए।",
   Favorite: "पसंदीदा बनाएँ",
-  "Favorite Anime": "पसंदीदा एनीमे",
-  "Favorite Characters": "पसंदीदा पात्र",
-  "Favorite Manga": "पसंदीदा मांगा",
-  "Favorite Movies": "पसंदीदा फ़िल्में",
-  "Favorite Shows": "पसंदीदा शो",
   "Favorite {channel}": "{channel} को पसंदीदा बनाएँ",
   Favorited: "पसंदीदा बनाया गया",
   Favorites: "पसंदीदा",
   "Favorites ({n})": "पसंदीदा ({n})",
   "Favour titles from where you are": "आपके स्थान के शीर्षकों को प्राथमिकता दें",
   "Favour titles from your region on Home": "होम पर आपके क्षेत्र के शीर्षकों को प्राथमिकता दें",
-  "Favourite books": "पसंदीदा किताबें",
-  "Favourite games": "पसंदीदा गेम",
-  "Favourite music": "पसंदीदा संगीत",
   Favourites: "पसंदीदा",
-  "Feature a theme": "थीम को प्रमुखता दें",
   "Feature this catalog in the hero carousel": "इस कैटलॉग को हीरो कैरोसेल में प्रमुखता दें",
   Featured: "चुनिंदा",
   "Featured & Recommended": "चुनिंदा और सुझाए गए",
-  "Featured at Anime Expo": "एनीमे एक्सपो में प्रदर्शित",
-  "Featured books · Metadata picks": "चुनिंदा पुस्तकें · मेटाडेटा चयन",
   "Featured film": "चुनिंदा फ़िल्म",
   "Featured hero": "चुनिंदा हीरो",
-  "Featured lists": "चुनिंदा सूचियाँ",
-  "Featured manga": "चुनिंदा मांगा",
-  "Featured order": "चुनिंदा क्रम",
-  "Featured pick": "खास चयन",
   "Featured source": "चुनिंदा स्रोत",
-  "Featured theme": "चुनिंदा थीम",
   "Featured tonight": "आज रात के लिए चुनिंदा",
   "Featured {n}": "चुनिंदा {n}",
   "Fee to the listing agent": "लिस्टिंग एजेंट को दिया जाने वाला शुल्क",
@@ -856,12 +717,8 @@ const catalogDF: Record<string, string> = {
   "File is not a Harbor layout profile.": "यह फ़ाइल Harbor की लेआउट प्रोफ़ाइल नहीं है।",
   "File it with the government": "इसे सरकार के पास दर्ज करें",
   Filename: "फ़ाइल का नाम",
-  "Filename hidden": "फ़ाइल का नाम छिपा है",
-  "Filename shown": "फ़ाइल का नाम दिख रहा है",
   "Files smaller than this are skipped when scanning a folder, so clips and samples stay out. Set to 0 to include everything.":
     "फ़ोल्डर स्कैन करते समय इससे छोटी फ़ाइलें छोड़ दी जाती हैं, ताकि क्लिप और सैंपल शामिल न हों। सब कुछ शामिल करने के लिए इसे 0 पर सेट करें।",
-  "Files smaller than this are skipped when scanning a folder.":
-    "फ़ोल्डर स्कैन करते समय इससे छोटी फ़ाइलें छोड़ दी जाती हैं।",
   Fill: "भरें",
   "Fill in the details, then Subscribe": "जानकारी भरें, फिर सब्सक्राइब करें",
   "Fill the gaps": "खाली जगहें भरें",
@@ -889,35 +746,24 @@ const catalogDF: Record<string, string> = {
   Filmography: "फ़िल्मोग्राफ़ी",
   Films: "फ़िल्में",
   Filter: "फ़िल्टर करें",
-  "Filter by media type after the sources merge. Leave them all on to send everything.":
-    "स्रोत मर्ज होने के बाद मीडिया प्रकार के अनुसार फ़िल्टर करें। सब कुछ भेजने के लिए सभी को चालू रखें।",
   "Filter by name or title": "नाम या शीर्षक के अनुसार फ़िल्टर करें",
-  "Filter by type after the sources merge. Leave them all on to send everything.":
-    "स्रोत मर्ज होने के बाद प्रकार के अनुसार फ़िल्टर करें। सब कुछ भेजने के लिए सभी को चालू रखें।",
   "Filter categories": "श्रेणियाँ फ़िल्टर करें",
   "Filter countries": "देश फ़िल्टर करें",
-  "Filter eBooks": "ई-बुक फ़िल्टर करें",
   "Filter genres": "शैलियाँ फ़िल्टर करें",
-  "Filter sources": "स्रोत फ़िल्टर करें",
-  "Filter tags...": "टैग फ़िल्टर करें...",
   Filtered: "फ़िल्टर किया गया",
   Filters: "फ़िल्टर",
   "Filters off · still empty": "फ़िल्टर बंद · फिर भी खाली",
   "Filters out streams from adult catalogs and addons. On by default.":
     "वयस्क कैटलॉग और ऐडऑन की स्ट्रीम हटा देता है। डिफ़ॉल्ट रूप से चालू है।",
   Final: "फ़ाइनल",
-  "Find a group": "ग्रुप खोजें",
   "Find a movie, show, or person and jump straight to it without leaving the player.":
     "प्लेयर छोड़े बिना कोई फ़िल्म, शो या व्यक्ति खोजें और उसे सीधे खोलें।",
-  "Find a word or passage": "कोई शब्द या अंश खोजें",
   "Find closer match": "और मिलता-जुलता नतीजा खोजें",
   "Find episodes by describing them": "विवरण देकर एपिसोड खोजें",
   "Find more": "और खोजें",
   "Find more subtitles": "और सबटाइटल खोजें",
   "Find people who watch what you watch. Join a group to share lists, post, and watch together.":
     "ऐसे लोगों को खोजें जो आपकी पसंद की चीज़ें देखते हैं। लिस्ट शेयर करने, पोस्ट करने और साथ देखने के लिए किसी ग्रुप में शामिल हों।",
-  "Find the line you hear right now, then Sync from here. Everything shifts to match.":
-    "जो संवाद आपको अभी सुनाई दे रहा है, उसे खोजें, फिर यहाँ से सिंक करें। सब कुछ उसके हिसाब से खिसक जाएगा।",
   "Finding peers": "पीयर खोजे जा रहे हैं",
   "Finding subtitles…": "सबटाइटल खोजे जा रहे हैं…",
   "Finding the one": "उस खास को खोजा जा रहा है",
@@ -926,17 +772,13 @@ const catalogDF: Record<string, string> = {
     "मूवी या सीरीज़ की id के तहत सेव किए गए एनीमे को खोजता है (जिससे देखते रहें और Trakt काम नहीं करते) और सिर्फ़ उन्हें हटाता है, ताकि वे फिर से सही तरीके से जुड़ें।",
   "Finds anime that got saved under a movie/series id by the 0.9.65 bug (breaks Continue Watching + Trakt), and removes just those so they re-add correctly.":
     "0.9.65 के बग के कारण मूवी/सीरीज़ की id के तहत सेव किए गए एनीमे को खोजता है (जिससे देखते रहें + Trakt काम नहीं करते) और सिर्फ़ उन्हें हटाता है, ताकि वे फिर से सही तरीके से जुड़ें।",
-  "Fine tuning": "बारीकी से बदलाव",
   "Fine-tune how far you push the stick before it registers and how quickly held directions repeat.":
     "बारीकी से तय करें कि स्टिक को कितनी दूर धकेलने पर इनपुट दर्ज हो और दिशा दबाए रखने पर वह कितनी जल्दी दोहराई जाए।",
   "Finish an episode and the card jumps to the next one instead of sitting at 0m left.":
     "एपिसोड पूरा करने पर कार्ड 0m शेष पर रुके रहने के बजाय अगले एपिसोड पर चला जाता है।",
-  "Finish creating my account": "मेरा अकाउंट बनाना पूरा करें",
   "Finish later": "बाद में पूरा करें",
   "Finish setting up Harbor": "Harbor का सेटअप पूरा करें",
   "Finish setup on your phone": "अपने फ़ोन पर सेटअप पूरा करें",
-  "Finish the install above first. Flipping this on now won't do anything until Harbor can find SVP's engine.":
-    "पहले ऊपर दिया गया इंस्टॉलेशन पूरा करें। इसे अभी चालू करने से तब तक कुछ नहीं होगा, जब तक Harbor को SVP का इंजन नहीं मिल जाता।",
   "Finish updating Harbor": "Harbor का अपडेट पूरा करें",
   Finished: "पूरा हुआ",
   "Finishing an anime episode updates your AniList progress. Forward only: it never lowers a count you already have.":
@@ -951,17 +793,11 @@ const catalogDF: Record<string, string> = {
   "First page": "पहला पेज",
   "First-light picks": "भोर की पसंद",
   Fit: "फ़िट करें",
-  "Fit height": "ऊँचाई में फ़िट करें",
-  "Fit width": "चौड़ाई में फ़िट करें",
   Fix: "ठीक करें",
-  "Fix a section": "एक सेक्शन ठीक करें",
   "Fix corrupted anime": "खराब ऐनिमे ठीक करें",
   "Fix match": "मिलान ठीक करें",
   "Fix one section": "एक सेक्शन ठीक करें",
   "Fix the SVP engine": "SVP इंजन ठीक करें",
-  "Fixed shortcut": "तय शॉर्टकट",
-  "Flagged ({n})": "फ़्लैग किए गए ({n})",
-  "Flagged shown": "फ़्लैग किए गए आइटम दिखाए गए",
   "Flagrant Fouls": "गंभीर फ़ाउल",
   Flags: "फ़्लैग",
   "Flags anime with an English dub. Also tags dub / sub / dual on stream sources.":
@@ -969,25 +805,15 @@ const catalogDF: Record<string, string> = {
   Flat: "फ़्लैट",
   "Flat / Bass boost / Vocal clarity / Less bass / Night mode":
     "फ़्लैट / बेस बूस्ट / आवाज़ की स्पष्टता / कम बेस / नाइट मोड",
-  "Flat cards": "फ़्लैट कार्ड",
-  "Flat list of sources grouped by addon, with a filter dropdown. No re-ranking. Closest match to the Stremio app's stream picker.":
-    "ऐडऑन के अनुसार समूहित स्रोतों की फ़्लैट सूची, फ़िल्टर ड्रॉपडाउन के साथ। कोई री-रैंकिंग नहीं। Stremio ऐप के स्ट्रीम पिकर से सबसे करीबी मेल।",
-  Flat_Style: "फ़्लैट_स्टाइल",
   "Flip the switch above and the addresses and scan codes appear here.":
     "ऊपर का स्विच चालू करें और पते व स्कैन कोड यहाँ दिखाई देंगे।",
   "Flip the switch above and the phone remote and manga reader remote addresses appear here.":
     "ऊपर का स्विच चालू करें और फ़ोन रिमोट व मंगा रीडर रिमोट के पते यहाँ दिखाई देंगे।",
-  "Floating dock": "फ़्लोटिंग डॉक",
-  "Floating orbs over the canvas.": "कैनवास पर तैरते गोले।",
-  "Floats over the artwork": "आर्टवर्क के ऊपर दिखाई देता है",
   "Focus GIF URL": "फ़ोकस GIF URL",
   "Focus PIN entry": "PIN डालने पर फ़ोकस करें",
-  "Focus mode": "फ़ोकस मोड",
   "Focus search": "खोज पर फ़ोकस करें",
   "Focused Card": "फ़ोकस वाला कार्ड",
   Folder: "फ़ोल्डर",
-  "Folder picker is only available in the desktop app": "फ़ोल्डर पिकर केवल डेस्कटॉप ऐप में उपलब्ध है",
-  "Folder selection is available in the Harbor app": "फ़ोल्डर चुनने की सुविधा Harbor ऐप में उपलब्ध है",
   Folders: "फ़ोल्डर",
   "Folders Harbor imported your movies and shows from. Rescan to pick up new files.":
     "वे फ़ोल्डर जिनसे Harbor ने आपकी फ़िल्में और शो इंपोर्ट किए हैं। नई फ़ाइलें शामिल करने के लिए फिर से स्कैन करें।",
@@ -996,14 +822,9 @@ const catalogDF: Record<string, string> = {
   Font: "फ़ॉन्ट",
   "Font name can only use letters, numbers, and spaces.":
     "फ़ॉन्ट नाम में केवल अक्षर, संख्याएँ और स्पेस हो सकते हैं।",
-  "Font tokens": "फ़ॉन्ट टोकन",
   "For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.":
     "Application URL में कोई भी URL डाल सकते हैं, जैसे https://github.com/Xhadou/Harbor। TMDB उस URL पर कभी नहीं जाता।",
   "For Everyone": "सभी के लिए",
-  "For a link or image you usually want an attribute:":
-    "किसी लिंक या इमेज के लिए आम तौर पर आपको एक एट्रिब्यूट चाहिए:",
-  "For an AI agent": "किसी AI एजेंट के लिए",
-  "For an active ElfHosted subscription.": "एक सक्रिय ElfHosted सब्सक्रिप्शन के लिए।",
   "For donating to a charity.": "किसी चैरिटी को दान देने के लिए।",
   "For giving more than $100 to charity.": "चैरिटी को $100 से अधिक देने के लिए।",
   "For laptop speakers and headphones. Movies mixed for 5.1 or 7.1 surround can sound hollow or have quiet dialogue on two speakers. This folds them down properly.":
@@ -1040,11 +861,9 @@ const catalogDF: Record<string, string> = {
   "Forces the graphics card on. Smoothest and coolest, but a few old or unusual files may refuse to play. Switch back to Auto if something won't start.":
     "ग्राफ़िक्स कार्ड को ज़बरन चालू रखता है। इससे प्लेबैक सबसे सहज रहता है और डिवाइस कम गर्म होता है, लेकिन कुछ पुरानी या असामान्य फ़ाइलें शायद न चलें। अगर कुछ शुरू न हो, तो वापस Auto पर स्विच करें।",
   Forest: "वन",
-  "Forest sidebar": "वन साइडबार",
   Forever: "हमेशा के लिए",
   Forget: "हटाएँ",
   "Forget URL": "URL हटाएँ",
-  "Forgot password ?": "पासवर्ड भूल गए?",
   Format: "फ़ॉर्मैट",
   Forward: "आगे",
   "Forward 10s": "10 सेकंड आगे",
@@ -1074,7 +893,6 @@ const catalogDF: Record<string, string> = {
   "Frame rate": "फ़्रेम रेट",
   France: "फ़्रांस",
   Franchise: "फ़्रैंचाइज़",
-  "Fraunces + Inter": "Fraunces + Inter",
   Free: "मुफ़्त",
   "Free Throw %": "फ़्री थ्रो %",
   "Free at": "यहाँ मुफ़्त है",
@@ -1084,7 +902,6 @@ const catalogDF: Record<string, string> = {
   "Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.":
     "मुफ़्त कुंजी से ट्रेंडिंग, सिनेमाघरों में और हर सेवा के कैटलॉग अनलॉक होते हैं। 60 सेकंड।",
   "Free tier": "मुफ़्त टियर",
-  "Free torrent + usenet": "मुफ़्त टोरेंट + यूज़नेट",
   "Free, about two minutes. It unlocks Trending, In Theaters, Top Rated and every streaming service row.":
     "मुफ़्त, लगभग दो मिनट। इससे ट्रेंडिंग, सिनेमाघरों में, शीर्ष रेटेड और हर स्ट्रीमिंग सेवा की पंक्ति अनलॉक होती है।",
   "Free, two minutes. Unlocks Trending, In Theaters, Top Rated and every service rail.":
@@ -1096,11 +913,8 @@ const catalogDF: Record<string, string> = {
   "French Films": "फ़्रेंच फ़िल्में",
   "French cinema": "फ़्रेंच सिनेमा",
   "Frequent Collaborators": "अक्सर सहयोग करने वाले",
-  "Fresh from the community": "कम्युनिटी की नई पेशकश",
   "Fresh from the studio": "स्टूडियो से ताज़ा",
-  "Fresh looks shared by the Harbor community": "Harbor समुदाय द्वारा साझा किए गए नए रूप",
   "Fresh on TV": "टीवी पर नया",
-  "Fresh tomato for 60%+, splat for under.": "60%+ के लिए ताज़ा टमाटर, उससे कम के लिए छींटा।",
   "Fresh tomatoes for 60% and up, splat for anything under.":
     "60% और उससे अधिक के लिए ताज़े टमाटर, उससे कम के लिए छींटा।",
   "Freshest on stremio-addons.net": "stremio-addons.net पर सबसे नया",
@@ -1140,14 +954,12 @@ const catalogDF: Record<string, string> = {
   FuboTV: "FuboTV",
   Full: "पूर्ण",
   "Full Roster": "पूरा रोस्टर",
-  "Full control of the group": "ग्रुप पर पूरा नियंत्रण",
   "Full description": "पूरा विवरण",
   "Full details": "पूरी जानकारी",
   "Full hero banner": "पूरा हीरो बैनर",
   "Full list": "पूरी सूची",
   "Full mode signs in with your Letterboxd password to also unlock your diary, friends activity and your personal ratings. Your password is sent only to Stremboxd to obtain a token — Harbor never stores it.":
     "फ़ुल मोड में अपने Letterboxd पासवर्ड से साइन इन करने पर आपकी डायरी, दोस्तों की गतिविधि और निजी रेटिंग भी अनलॉक हो जाती हैं। टोकन पाने के लिए आपका पासवर्ड केवल Stremboxd को भेजा जाता है; Harbor इसे कभी स्टोर नहीं करता।",
-  "Full mode — diary, friends & ratings enabled": "फ़ुल मोड - डायरी, दोस्त और रेटिंग चालू",
   "Full quality frames": "पूरी क्वालिटी वाले फ़्रेम",
   "Full quality hero image": "पूरी क्वालिटी वाली हीरो इमेज",
   "Full screen": "फ़ुल स्क्रीन",
@@ -1162,29 +974,19 @@ const catalogDF: Record<string, string> = {
   "dead torrents": "निष्क्रिय टोरेंट",
   debrid: "डीब्रिड",
   default: "डिफ़ॉल्ट",
-  "did not match a slot (rename it after the slot)":
-    "किसी स्लॉट से मेल नहीं खाया (इसका नाम स्लॉट के नाम पर रखें)",
   "download error": "डाउनलोड में गड़बड़ी",
   downloads: "डाउनलोड",
-  "drag to position": "जगह तय करने के लिए खींचें",
   "e.g. 1.35": "जैसे 1.35",
   "e.g. 20": "जैसे 20",
-  eBook: "ई-बुक",
-  "eBook actions": "eBook कार्रवाइयाँ",
   "eBook extensions use Harbor’s isolated worker, HTTP bridge, and HTML parser—the same sandbox used by Manga extensions. Only add repositories you trust.":
     "eBook एक्सटेंशन Harbor के अलग-थलग वर्कर, HTTP ब्रिज और HTML पार्सर का इस्तेमाल करते हैं। Manga एक्सटेंशन भी इसी सैंडबॉक्स का इस्तेमाल करते हैं। सिर्फ़ भरोसेमंद रिपॉज़िटरी जोड़ें।",
-  "eBook source settings": "eBook स्रोत की सेटिंग्स",
-  eBooks: "eBooks",
-  "each card on a browse/search page.": "ब्राउज़/सर्च पेज पर हर कार्ड।",
   edited: "संपादित",
   end: "अंत",
   episodes: "एपिसोड",
   example: "उदाहरण",
-  "exceeds the {count} slot limit": "{count} स्लॉट की सीमा से अधिक",
   "extra request headers. Add a": "अतिरिक्त रिक्वेस्ट हेडर। एक जोड़ें",
   favorited: "पसंदीदा में जोड़ा गया",
   favorites: "पसंदीदा",
-  "feature broken": "फ़ीचर काम नहीं कर रहा",
   "films, start to finish. Start another whenever you like.":
     "फ़िल्में, शुरू से अंत तक। जब चाहें एक और शुरू करें।",
   finished: "समाप्त",

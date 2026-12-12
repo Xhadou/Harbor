@@ -6,10 +6,6 @@ const plugins: Record<string, string> = {
   "Plugins run in the desktop app. Open Harbor on your computer to add and manage them.":
     "脚本插件在桌面应用中运行。请在电脑上打开 Harbor 添加和管理。",
   "Use plugins": "使用脚本插件",
-  "Plugins are small scripts that look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "脚本插件是一些小脚本，会在 Harbor 不了解的网站上查找播放源。这里的一切都是你从自己选择的仓库中亲自安装的。",
-  "Ask every enabled plugin for streams when you press Play. Turn this off to pause them all without removing anything.":
-    "按下播放时向每个已启用的脚本插件请求播放源。关闭后会暂停全部脚本插件，但不会移除任何内容。",
   "Group by repository": "按仓库分组",
   "Show one source per repository in the picker instead of one per plugin. Useful when a repository ships many small providers.":
     "在播放源选择器中按仓库显示一个来源，而不是每个脚本插件一个。当仓库包含许多小型提供源时很有用。",
@@ -32,8 +28,6 @@ const plugins: Record<string, string> = {
   Script: "脚本",
   Verified: "已验证",
   "v{version} available": "v{version} 可用",
-  "Paused after {n} failures. Turn it back on to try again.":
-    "失败 {n} 次后已暂停。重新打开以再试一次。",
   "Needs Harbor {version} or newer.": "需要 Harbor {version} 或更高版本。",
   "This file is not a stream plugin.": "此文件不是播放源脚本插件。",
   "Turned off by its repository.": "已被其仓库关闭。",
@@ -82,9 +76,6 @@ const plugins: Record<string, string> = {
     "任何 GitHub 链接都可以，不论是否为 raw 链接。缺少 /manifest.json 时 Harbor 会自动补上。粘贴多个链接可一次全部添加。",
   "Only https links are accepted.": "只接受 https 链接。",
   "That link did not answer.": "该链接没有响应。",
-  "This does not look like a plugin repository. Harbor expects { name, plugins } or a provider-script manifest with scrapers.":
-    "这看起来不像脚本插件仓库。Harbor 需要 { name, plugins }，或者包含 scrapers 的提供源脚本清单。",
-  "This is a manga repository. Add it from the Manga page.": "这是漫画仓库。请在漫画页面添加。",
   "Already added.": "已经添加过了。",
   "Added {repo} with {count} providers.": "已添加 {repo}，包含 {count} 个提供源。",
   "Your repositories": "你的仓库",

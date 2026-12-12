@@ -58,15 +58,12 @@ import liveWeb from "./ja/live-web";
 import nytTv from "./ja/nyt-tv";
 
 const ja: Record<string, string> = {
-  "collections.feed.more": "コレクションをさらに読み込む",
-  "collections.feed.error": "コレクションを読み込めませんでした。もう一度お試しください。",
   "Show content ratings?": "コンテンツのレーティングを表示しますか？",
   "Age ratings and content notes when playback starts.":
     "再生開始時に年齢区分と内容に関する注意を表示します。",
   ...torrentDialog,
   ...floatingPlayer,
   Translations: "翻訳",
-  "Translating…": "翻訳中…",
   "Showing {lang}": "{lang}を表示中",
   "Show all": "すべて表示",
   ...warhammerUniverse,

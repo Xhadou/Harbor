@@ -2,9 +2,6 @@ const settingsRefinements: Record<string, string> = {
   "Prefer IMDb IDs for anime": "Предпочитать ID IMDb для аниме",
   "Use IMDb IDs for anime stream searches when a verified mapping is available. Otherwise, use the usual anime IDs.":
     "Использовать ID IMDb для поиска потоков аниме при наличии проверенного сопоставления. Иначе использовать обычные ID аниме.",
-  "Playback cache folder": "Папка кэша воспроизведения",
-  "Temporary video buffering, including debrid streams. Applies when playback restarts; existing files stay in their current folder.":
-    "Временная буферизация видео, включая потоки debrid. Применяется при повторном запуске воспроизведения; существующие файлы остаются в текущей папке.",
   "1 option formatted correctly": "1 параметр отформатирован правильно",
   "1. Open Movies\n2. Select a title\n3. Press Play\n4. Describe what happens":
     "1. Откройте раздел «Фильмы»\n2. Выберите название\n3. Нажмите «Смотреть»\n4. Опишите, что произошло",
@@ -14,7 +11,6 @@ const settingsRefinements: Record<string, string> = {
   "A little more you.": "Немного больше вашего стиля.",
   "A small card with artwork beside the song title.":
     "Небольшая карточка с обложкой рядом с названием песни.",
-  "A small steamboat makes its way down the river.": "Небольшой пароход плывёт вниз по реке.",
   "About {service}": "О сервисе {service}",
   "Account & setup": "Аккаунт и настройка",
   "Activity from adult addons is never shown on Discord.":
@@ -26,8 +22,6 @@ const settingsRefinements: Record<string, string> = {
     "Добавить таймер рядом с загрузками. Приостанавливать воспроизведение через заданное время или число серий.",
   "Add an API key to use this source.": "Добавьте ключ API, чтобы использовать этот источник.",
   "Add language": "Добавить язык",
-  "Add screenshots, a short recording, or a player log to help explain the problem.":
-    "Добавьте снимки экрана, короткую запись или журнал плеера, чтобы пояснить проблему.",
   "Add {language}": "Добавить язык: {language}",
   "Adds definition to edges. High values can create visible halos.":
     "Повышает чёткость краёв. Высокие значения могут создавать заметные ореолы.",
@@ -45,7 +39,6 @@ const settingsRefinements: Record<string, string> = {
     "Настраивает средние тона, чтобы тёмные сцены были лучше видны.",
   "Adjusts the difference between dark and light areas.":
     "Настраивает разницу между тёмными и светлыми участками.",
-  "All hands on deck": "Все на борт",
   "All languages have been added.": "Все языки добавлены.",
   "All subtitle sources use the same preferred language order.":
     "Все источники субтитров используют один и тот же порядок предпочтительных языков.",
@@ -69,7 +62,6 @@ const settingsRefinements: Record<string, string> = {
   "Applying P2P setting…": "Применение настройки P2P…",
   "Areas where data already exists let you choose how to combine it.":
     "В разделах, где уже есть данные, можно выбрать способ их объединения.",
-  Attachments: "Вложения",
   Automatic: "Автоматически",
   Avatar: "Аватар",
   "Awards cache": "Кэш наград",
@@ -92,7 +84,6 @@ const settingsRefinements: Record<string, string> = {
     "Создайте именованный фильтр и применяйте его при выборе источника, чтобы сократить длинный список потоков до нужных вариантов.",
   "Buster Keaton sets off to recover his stolen locomotive.":
     "Buster Keaton отправляется возвращать украденный локомотив.",
-  Canvas: "Фон",
   "Captions and quiet hints": "Подписи и ненавязчивые подсказки",
   "Cards need a TMDB key.": "Для карточек нужен ключ TMDB.",
   "Cards need an MDBList key.": "Для карточек нужен ключ MDBList.",
@@ -119,8 +110,6 @@ const settingsRefinements: Record<string, string> = {
     "Выберите профиль для переключения. Нажмите карандаш, чтобы изменить данные и настройки доступа.",
   "Choose a starting point, then adjust it below.":
     "Выберите исходный вариант и настройте его ниже.",
-  "Choose a theme for Big Picture on your TV, or copy this computer's colors.":
-    "Выберите тему Big Picture для телевизора или скопируйте цвета этого компьютера.",
   "Choose an image file first.": "Сначала выберите файл изображения.",
   "Choose the calendars to follow. A release appears once in your alerts, even if several calendars list it.":
     "Выберите календари для отслеживания. Релиз появится в оповещениях один раз, даже если он есть в нескольких календарях.",
@@ -205,10 +194,7 @@ const settingsRefinements: Record<string, string> = {
     "Не удалось скопировать адрес. Выделите его выше и скопируйте вручную.",
   "Couldn't reach Harbor. Check your connection and try again.":
     "Не удалось подключиться к Harbor. Проверьте соединение и попробуйте снова.",
-  "Covers everything. The taskbar is hidden.": "Занимает весь экран. Панель задач скрыта.",
   "Create a stream filter": "Создать фильтр потоков",
-  "Create a theme or share one you've made with the Harbor community.":
-    "Создайте тему или поделитесь своей с сообществом Harbor.",
   "Create my account": "Создать мой аккаунт",
   "Create profiles for the people who use Harbor. Each can have its own appearance, settings, and PIN.":
     "Создайте профили для пользователей Harbor. У каждого могут быть свои оформление, настройки и PIN-код.",
@@ -226,15 +212,12 @@ const settingsRefinements: Record<string, string> = {
     "Опишите, что Harbor сделал вместо этого, включая сообщения на экране.",
   "Device compatibility": "Совместимость устройства",
   "Discovery languages": "Языки рекомендаций",
-  "Down the river": "Вниз по реке",
   "Download more of a video ahead of playback to help prevent pauses on an unstable connection.":
     "Загружайте больше видео заранее, чтобы избежать пауз при нестабильном соединении.",
   "Download started": "Скачивание началось",
   "Download started for {name}.": "Началось скачивание: {name}.",
   "Download {name}": "Скачать {name}",
-  "Drop attachments here, or click to browse": "Перетащите вложения сюда или нажмите для выбора",
   "Edit {label}": "Изменить: {label}",
-  "Edit {label} color": "Изменить цвет: {label}",
   "Elapsed and total": "Прошедшее и общее время",
   "Email address or Discord handle": "Адрес почты или имя пользователя Discord",
   "Enable P2P streaming to run the local engine self-test.":
@@ -274,15 +257,9 @@ const settingsRefinements: Record<string, string> = {
     "Получайте уведомления о премьерах в Discord или Telegram. Подключите получателя, затем выберите источники и правила уведомлений.",
   "Good picture quality with moderate graphics use. Recommended for most computers.":
     "Хорошее качество изображения при умеренной нагрузке на видеокарту. Рекомендуется для большинства компьютеров.",
-  "Handles are at least {count} characters.": "Никнейм должен содержать не менее {count} символов.",
-  "Handles are at most {count} characters.": "Никнейм должен содержать не более {count} символов.",
   "Handles can use letters, numbers, and single hyphens only.":
     "Никнеймы могут содержать только буквы, цифры и одиночные дефисы.",
-  "Handles cannot contain two hyphens in a row.": "Никнейм не может содержать два дефиса подряд.",
-  "Handles cannot start or end with a hyphen.":
-    "Никнейм не может начинаться или заканчиваться дефисом.",
   "Handles need at least 3 characters.": "Никнейм должен содержать не менее 3 символов.",
-  "Handles need at least one letter.": "Никнейм должен содержать хотя бы одну букву.",
   "Harbor Discover showing Steamboat Willie and The General":
     "Harbor Discover с фильмами Steamboat Willie и The General",
   "Harbor checks the receiving device and uses ffmpeg when the stream needs conversion.":
@@ -304,12 +281,10 @@ const settingsRefinements: Record<string, string> = {
     "Лицензия Harbor, проекты в его основе, а также люди и сервисы, благодаря которым он существует.",
   "Harbor's remote server isn't responding on port {WEB_PORT}. Check that the desktop server is running, or turn this setting off and on to restart it.":
     "Удалённый сервер Harbor не отвечает на порту {WEB_PORT}. Проверьте, запущен ли сервер на компьютере, или выключите и снова включите эту настройку для его перезапуска.",
-  "Harbor, with a few classics.": "Harbor и немного классики.",
   "Help & about": "Помощь и информация",
   "Hex color": "Цвет HEX",
   "Hide suspicious files, mismatched releases, likely camera recordings and trailers. Also check file sizes and season packs.":
     "Скрывает подозрительные файлы, неподходящие версии, вероятные записи из кинотеатра и трейлеры. Также проверяет размеры файлов и полные сезоны.",
-  "Hide {name} from navigation": "Скрыть {name} из навигации",
   "High loads sharper artwork. Choose Balanced if browsing feels slow. This does not affect video quality.":
     "Высокое качество загружает более чёткие изображения. Выберите сбалансированное, если просмотр каталога замедляется. На качество видео это не влияет.",
   "How long Harbor waits for each addon to return results.":
@@ -329,8 +304,6 @@ const settingsRefinements: Record<string, string> = {
     "Если удалённый сервер недоступен, останавливает воспроизведение вместо P2P-стриминга с этого устройства.",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
     "Если телевизор обрезает края, добавьте отступ, чтобы всё оставалось видно.",
-  "Images, videos, TXT or LOG files. Up to {count} files, 100 MB each.":
-    "Изображения, видео, файлы TXT или LOG. До {count} файлов по 100 МБ каждый.",
   "Included with your report: app and device details, enabled-service counts, the player check, and recent error messages.":
     "К отчёту прилагаются сведения о приложении и устройстве, число включённых сервисов, проверка плеера и последние сообщения об ошибках.",
   "Install SVP and check again before enabling it.":
@@ -390,10 +363,8 @@ const settingsRefinements: Record<string, string> = {
     "Синхронизируйте загруженные субтитры со звуком в плеере mpv. Встроенные дорожки субтитров сохраняют своё время показа.",
   "Match streams marked as cached or already in your debrid library.":
     "Выбирать потоки, отмеченные как кешированные или уже находящиеся в вашей библиотеке debrid.",
-  "Maximum memory used for buffered video.": "Максимальный объём памяти для буферизации видео.",
   "Maximum size (GB)": "Максимальный размер (GB)",
   Merge: "Объединить",
-  "Minimize to preview (Ctrl/Cmd + P)": "Свернуть для предпросмотра (Ctrl/Cmd + P)",
   "Minimum seeders": "Минимум сидов",
   Motion: "Движение",
   "Move earlier": "Повысить приоритет",
@@ -402,7 +373,6 @@ const settingsRefinements: Record<string, string> = {
   "Move {name} up": "Переместить «{name}» вверх",
   "No custom options. Harbor uses your video settings.":
     "Пользовательских параметров нет. Harbor использует ваши настройки видео.",
-  "No default profile": "Нет профиля по умолчанию",
   "No preferences selected. Edit this filter to choose the streams you prefer.":
     "Предпочтения не выбраны. Измените этот фильтр, чтобы выбрать подходящие потоки.",
   "No preferences selected. This filter matches every stream.":
@@ -448,19 +418,15 @@ const settingsRefinements: Record<string, string> = {
     "Проверьте введённые данные и попробуйте снова.",
   "Please choose a different name.": "Выберите другое имя.",
   "Please sign in again to continue.": "Войдите снова, чтобы продолжить.",
-  "Poster cards": "Карточки с постерами",
   "Prepares cached debrid sources while you browse the picker so Play can start sooner. May create or update transfers on your debrid account before you press Play. P2P sources are excluded.":
     "Подготавливает кешированные источники debrid, пока вы просматриваете список, чтобы быстрее начать воспроизведение. Может создавать или обновлять передачи в аккаунте debrid ещё до нажатия кнопки воспроизведения. Источники P2P не затрагиваются.",
   "Preparing {name}…": "Подготовка: {name}…",
   "Preview artwork": "Изображения предпросмотра",
-  "Primary text you read": "Основной текст для чтения",
   "Processes video while it plays. Uses extra graphics power.":
     "Обрабатывает видео во время воспроизведения. Требует дополнительных ресурсов видеокарты.",
   "Profile preferences": "Настройки профиля",
   "Put your preferred language first. The TV tries the others in order.":
     "Поставьте предпочитаемый язык первым. Телевизор проверяет остальные по порядку.",
-  "Reduce judder during camera movement. The comparison below illustrates the effect.":
-    "Уменьшите рывки при движении камеры. Сравнение ниже показывает эффект.",
   "Reduces video processing to help older computers play smoothly and use less power.":
     "Снижает объём обработки видео, помогая старым компьютерам воспроизводить его плавно и расходовать меньше энергии.",
   "Remap the art for every format badge, write your own match rules, and import packs from the community.":
@@ -511,7 +477,6 @@ const settingsRefinements: Record<string, string> = {
     "Ищите субтитры на разных языках в SUBDL. Нужен ключ API.",
   "Search the Subsource community database. Requires an API key.":
     "Ищите в базе сообщества Subsource. Нужен ключ API.",
-  "Secondary copy sits here": "Здесь находится дополнительный текст",
   "See the resolution, HDR format and audio while you watch.":
     "Смотрите разрешение, формат HDR и сведения о звуке во время просмотра.",
   "See what Harbor stores on this computer and clear caches when you want the space back.":
@@ -529,7 +494,6 @@ const settingsRefinements: Record<string, string> = {
     "Настройте телевизор отсюда. Всё на этой странице сохраняется в аккаунте Harbor и подхватывается Big Picture на телевизоре, поэтому вводить текст с пульта не придётся.",
   "Sets the age level for the kids space.": "Задаёт возрастную категорию детского раздела.",
   "Setting up SVP…": "Настройка SVP…",
-  "Share your style": "Поделитесь своим стилем",
   "Shared preferences": "Общие настройки",
   "Sharpen lines and clean up color gradients in anime. Enable Anime4K to download its shader pack and choose a preset.":
     "Повышайте чёткость линий и улучшайте цветовые переходы в аниме. Включите Anime4K, чтобы загрузить набор шейдеров и выбрать профиль.",
@@ -539,8 +503,6 @@ const settingsRefinements: Record<string, string> = {
     "Показывать значок и частоту кадров при работе Anime4K.",
   "Show a green dot on the player's subtitle button when subtitles are active.":
     "Показывать зелёную точку на кнопке субтитров в плеере, когда субтитры включены.",
-  "Show a laurel tab on award-winning titles. Choose its position below.":
-    "Показывать метку с лавровым венком на произведениях, получивших награды. Выберите её положение ниже.",
   "Show all results returned by addons, including releases that do not match or may be suspicious.":
     "Показывать все результаты дополнений, включая неподходящие или подозрительные релизы.",
   "Show complete addon descriptions in the Stremio picker, downloads, and Big Picture.":
@@ -555,7 +517,6 @@ const settingsRefinements: Record<string, string> = {
     "Показывать переведённые названия на выбранном выше языке. Выключите, чтобы сохранить оригинальные названия.",
   "Show two subtitle languages at once. Useful for learning a language or watching together.":
     "Показывать субтитры на двух языках одновременно. Удобно для изучения языка или совместного просмотра.",
-  "Show {name} in navigation": "Показывать «{name}» в навигации",
   "Shows elapsed time and how much is left.": "Показывает прошедшее и оставшееся время.",
   "Shows elapsed time and the full duration.": "Показывает прошедшее время и полную длительность.",
   "Shows elapsed time without a second time label.":
@@ -588,7 +549,6 @@ const settingsRefinements: Record<string, string> = {
   "Start eligible peer-to-peer streams without asking for confirmation each time.":
     "Запускать подходящие одноранговые потоки без подтверждения каждый раз.",
   "Start with data from {name}": "Начать с данных из {name}",
-  "Starter added": "Начальный шаблон добавлен",
   "Startup & system": "Запуск и система",
   "Stops playback when the daily limit is reached. A parent PIN lets you allow more time.":
     "Останавливает воспроизведение по достижении дневного лимита. Родительский PIN позволяет добавить время.",
@@ -644,7 +604,6 @@ const settingsRefinements: Record<string, string> = {
     "Это имя пользователя уже занято. Попробуйте другое.",
   "That verification attempt expired. Start it again.":
     "Срок действия этой попытки подтверждения истёк. Начните заново.",
-  "The captain interrupts a quiet morning at the wheel.": "Капитан нарушает тихое утро у штурвала.",
   "The handful of settings most people set once.":
     "Несколько настроек, которые большинство задаёт один раз.",
   "The handful of settings most people set once. Sign in, choose how Play behaves, and pick your look.":
@@ -709,8 +668,6 @@ const settingsRefinements: Record<string, string> = {
     "Используется только если нужна ещё одна деталь для воспроизведения ошибки.",
   "Uses SVP to smooth motion inside Harbor's player. Install SVP once; Harbor uses its engine and opens SVP Manager when needed.":
     "Использует SVP для сглаживания движения в плеере Harbor. Установите SVP один раз; Harbor будет использовать его движок и открывать SVP Manager при необходимости.",
-  "Uses SVP's motion engine through VapourSynth. Restart playback to apply.":
-    "Использует движок движения SVP через VapourSynth. Перезапустите воспроизведение для применения.",
   "Uses the graphics card when supported, with a processor fallback. Recommended for most computers.":
     "Использует видеокарту при наличии поддержки, иначе — процессор. Рекомендуется для большинства компьютеров.",
   "Uses the modern GPU renderer for higher-quality video processing.":
@@ -757,7 +714,6 @@ const settingsRefinements: Record<string, string> = {
   "Your {n} custom shortcuts will return to their defaults.":
     "Ваши настроенные сочетания клавиш ({n}) будут сброшены к значениям по умолчанию.",
   code: "код",
-  "each poster": "каждый постер",
   "on hover": "при наведении",
   "poster image": "изображение постера",
   username: "имя пользователя",
@@ -766,19 +722,13 @@ const settingsRefinements: Record<string, string> = {
     "{app} — проект с открытым исходным кодом. Посмотрите готовые исправления или предложите своё решение найденной проблемы.",
   "{key} is used for {action}. Press another key or cancel.":
     "Клавиша {key} назначена действию «{action}». Нажмите другую клавишу или отмените.",
-  "{label} color": "Цвет: {label}",
   "{name} cleared": "Очищено: {name}",
-  "{name} is not an image, video, or text log.":
-    "Файл {name} не является изображением, видео или текстовым журналом.",
   "{name} will be removed. Alerts from your other rules will continue.":
     "Правило «{name}» будет удалено. Оповещения по остальным правилам продолжат работать.",
   "{n} options formatted correctly": "Правильно отформатировано параметров: {n}",
   "{seconds} seconds": "{seconds} сек.",
   "{used} used within a {quota} storage allowance. Video downloads and other files on disk are not included.":
     "Использовано {used} из доступных {quota}. Скачанные видео и другие файлы на диске не учитываются.",
-  "Public-domain books for the eBook library.":
-    "Книги в общественном достоянии для библиотеки электронных книг.",
-  "Searchable catalog for Project Gutenberg books.": "Каталог книг Project Gutenberg с поиском.",
   "Game metadata, artwork and release dates.": "Метаданные, изображения и даты выхода игр.",
   "Live scores, schedules and standings.":
     "Счёт в реальном времени, расписания и турнирные таблицы.",

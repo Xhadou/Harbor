@@ -1,7 +1,4 @@
 const awards: Record<string, string> = {
-  "No data shipped for this award yet. Re-run":
-    "Nenhum dado disponível para este prêmio ainda. Execute novamente",
-  "to refresh the bundled dataset.": "para atualizar o conjunto de dados incluído.",
   "No data shipped for this award yet.": "Nenhum dado disponível para este prêmio ainda.",
   "No winners match these filters.": "Nenhum vencedor corresponde a estes filtros.",
   "No match found": "Nenhuma correspondência encontrada",

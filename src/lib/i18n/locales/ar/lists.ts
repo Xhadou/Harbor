@@ -3,14 +3,7 @@ const lists: Record<string, string> = {
   "Add list": "إضافة قائمة",
   "List URL or ID": "رابط القائمة أو المعرّف",
   "No lists yet": "لا توجد قوائم بعد",
-  "No lists saved yet.": "لا توجد قوائم محفوظة بعد.",
   "Remove from list": "إزالة من القائمة",
-  'Remove list "{name}"?': 'إزالة القائمة "{name}"؟',
-  "{source} list detected": "تم اكتشاف قائمة {source}",
-  "We'll name it from the URL.": "سنسمّيها من الرابط.",
-  "Keep typing, or paste the full list URL.": "تابع الكتابة، أو الصق رابط القائمة الكامل.",
-  "Paste a Trakt, MDBList, TMDB, Letterboxd, IMDb, or MAL list URL":
-    "الصق رابط قائمة من Trakt أو MDBList أو TMDB أو Letterboxd أو IMDb أو MAL",
   "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Harbor pulls the titles in and keeps the artwork sharp.":
     "الصق قائمة عامة من Trakt أو MDBList أو TMDB أو Letterboxd أو IMDb أو MyAnimeList. يجلب Harbor العناوين ويبقي الصور حادّة.",
 
@@ -25,7 +18,6 @@ const lists: Record<string, string> = {
   Title: "العنوان",
   Source: "المصدر",
   "From {source}": "من {source}",
-  "Name (optional)": "الاسم (اختياري)",
   Size: "الحجم",
   "Custom length": "مدة مخصّصة",
   "Around {min} min": "نحو {min} دقيقة",

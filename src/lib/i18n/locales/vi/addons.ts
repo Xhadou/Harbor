@@ -34,9 +34,6 @@ const addons: Record<string, string> = {
     "Cấu hình lại tiện ích bổ sung này và áp dụng liên kết đã cập nhật",
   "Sign in to sync your addons across devices":
     "Đăng nhập để đồng bộ tiện ích bổ sung trên các thiết bị",
-  "Anything you install in Harbor pushes back to your Stremio account so it shows up on mobile too. Sign in via the avatar in the bottom-left of the sidebar.":
-    "Mọi tiện ích bạn cài trong Harbor đều được đồng bộ lại với tài khoản Stremio để cũng xuất hiện trên thiết bị di động. Đăng nhập qua ảnh đại diện ở góc dưới bên trái của thanh bên.",
-  "Common picks for a fresh setup.": "Các lựa chọn phổ biến cho thiết lập mới.",
   "Browse by category": "Duyệt theo danh mục",
   "Six places to start. Tap one and we'll filter the catalog for you.":
     "Sáu điểm để bắt đầu. Nhấn vào một mục để lọc danh mục.",
@@ -181,26 +178,10 @@ const addons: Record<string, string> = {
     "Nhấp bên dưới để mở trang thiết lập của {name}. Chọn các tùy chọn, sau đó sao chép liên kết cài đặt được cung cấp và dán vào bên dưới để cập nhật tiện ích bổ sung.",
   "Click below to open {name}'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
     "Nhấp bên dưới để mở trang thiết lập của {name} trong trình duyệt tích hợp của Harbor. Chọn các tùy chọn. Khi bạn nhấp vào Cài đặt trên trang đó, Harbor sẽ tự động nhận liên kết và cập nhật tiện ích bổ sung.",
-  "Essential addons": "Tiện ích bổ sung thiết yếu",
-  "Start here. The ones almost everyone has.":
-    "Hãy bắt đầu tại đây. Những tiện ích mà hầu như ai cũng dùng.",
-  "Best for debrid": "Tốt nhất cho debrid",
-  "Cached on Real-Debrid, TorBox, AllDebrid. Instant play.":
-    "Đã lưu vào bộ nhớ đệm trên Real-Debrid, TorBox, AllDebrid. Phát ngay.",
-  "Free torrent + usenet": "Torrent + usenet miễn phí",
-  "No subscription needed. Quality varies.": "Không cần đăng ký. Chất lượng có thể khác nhau.",
   "Anime done right": "Trải nghiệm anime đúng chuẩn",
   "Kitsu IDs, fansub-friendly, season-aware.":
     "Hỗ trợ ID Kitsu, thân thiện với fansub và nhận biết mùa.",
-  "Proper search across providers, foreign-language coverage.":
-    "Tìm kiếm hiệu quả trên nhiều nhà cung cấp, hỗ trợ nội dung tiếng nước ngoài.",
-  "Better posters, ratings, episode info.": "Poster, xếp hạng và thông tin tập tốt hơn.",
   "Sports & live TV": "Thể thao và TV trực tiếp",
-  "Live streams that actually work.": "Các luồng trực tiếp thực sự hoạt động.",
-  "Power tools": "Công cụ nâng cao",
-  "Quality-of-life upgrades. Sync, ratings, trailers.":
-    "Các nâng cấp tiện dụng. Đồng bộ, xếp hạng, trailer.",
-  "NSFW. Hidden until enabled.": "NSFW. Được ẩn cho đến khi bật.",
 };
 
 export default addons;

@@ -10,7 +10,6 @@ const extra: Record<string, string> = {
   "{langs} only": "{langs}のみ",
   "{n} anime titles will be left out (Trakt has no IDs for them).":
     "{n}件のアニメ作品が除外されます（Traktに対応するIDがないため）。",
-  "{n} connected": "{n}件接続済み",
   "{n} day ago": "{n}日前",
   "{n} days ago": "{n}日前",
   "{n} episodes · {file}": "{n}話 · {file}",
@@ -25,7 +24,6 @@ const extra: Record<string, string> = {
   "{n} not matched": "未照合{n}件",
   "{n} option": "{n}個の選択肢",
   "{n} options": "{n}個の選択肢",
-  "{n} score badges enabled.": "評価バッジを{n}個有効にしました。",
   "{n} seasons": "{n}シーズン",
   "{n} selected": "{n}件選択中",
   "{n} service needs attention": "確認が必要なサービス{n}件",
@@ -58,8 +56,6 @@ const extra: Record<string, string> = {
     "ブラウザで AniList のタブが開きました。そこで Harbor を承認し、そのタブ上部のアドレス（トークンが表示されていればそれ）をコピーして、下に貼り付けてください。",
   "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
     "ブラウザでMyAnimeListのタブが開きました。そこでHarborを承認し、コードまたはページのURLをコピーして下に貼り付けてください。",
-  "A debrid service is connected. You'll get instant, high-quality streams.":
-    "Debridサービスが接続されています。高画質のストリームをすぐに再生できます。",
   "A grown-up can enter the parent PIN to keep watching.":
     "視聴を続けるには、大人の方が保護者用PINを入力してください。",
   "A safe, simple space: kid-friendly titles, big art, one-tap play, and a watch-time limit.":
@@ -84,15 +80,11 @@ const extra: Record<string, string> = {
     "検索するには、設定 → ライブラリでTMDBキーを追加してください。",
   "Add a TMDB key to export metadata.": "メタデータを書き出すには、TMDBキーを追加してください。",
   "Add an ad starting at the current time": "現在の時刻から始まる広告を追加",
-  "Add an MDBList API key to unlock this.":
-    "この機能を利用するには、MDBList APIキーを追加してください。",
   "Add to MAL": "MALに追加",
   "Add to watchlist": "ウォッチリストに追加",
   added: "追加済み",
   "Added {n} to your Harbor watchlist": "Harborのウォッチリストに{n}件追加しました",
   "Added to stremio-addons.net in the last 14 days": "過去14日間にstremio-addons.netへ追加",
-  "Adds a blurred glass effect behind the stream picker panel.":
-    "ストリーム選択パネルの背後にぼかしガラス効果を追加します。",
   "Adds a Seasons/Arcs switch on shows that have a story-arc grouping (like One Piece), so you can browse by saga instead of scrolling seasons. Needs a TMDB key. Off by default.":
     "ストーリーアークで分類された作品（One Pieceなど）に「シーズン／アーク」切り替えを追加します。シーズンをスクロールする代わりに、サーガ別に閲覧できます。TMDBキーが必要です。デフォルトではオフです。",
   "Adjust interface scale with wheel": "ホイールでインターフェースの表示倍率を調整",
@@ -138,8 +130,6 @@ const extra: Record<string, string> = {
   "Ask a grown-up to enter the parent PIN.": "大人に保護者PINを入力してもらってね。",
   "Ask a grown-up to switch profiles.": "大人にプロフィールを切り替えてもらってね。",
   "Ask before leaving": "終了前に確認",
-  "Ask each time": "毎回確認",
-  "Asking AI…": "AIに問い合わせ中…",
   "at {time}": "{time}に",
   "AudD · in-player song ID": "AudD · プレイヤー内の楽曲認識",
   "Song ID provider": "楽曲認識プロバイダー",
@@ -165,14 +155,12 @@ const extra: Record<string, string> = {
   "Auto-play trailer on detail pages": "詳細ページで予告編を自動再生",
   Availability: "配信状況",
   "Average /10": "平均 /10",
-  "Average Letterboxd rating out of 5.": "Letterboxdでの5点満点の平均評価です。",
   "Avg ★ {rating}": "平均 ★ {rating}",
   Awards: "受賞歴",
   "Awards & Recognition": "受賞歴",
   "Back {n} seconds": "{n}秒戻る",
   "Back {n}s": "{n}s戻る",
   "Back 10s": "10s戻る",
-  "Backdrop size": "背景画像のサイズ",
   Backdrops: "背景画像",
   Backups: "バックアップ",
   Behavior: "動作",
@@ -197,7 +185,6 @@ const extra: Record<string, string> = {
   Build: "ビルド",
   "Build a named filter once, then apply it in the source picker to hide everything that doesn't match. Each filter ANDs its dimensions and ignores any you leave blank.":
     "名前付きフィルターを一度作成すれば、ソース選択で適用して、一致しない項目をすべて非表示にできます。各フィルターでは条件をANDで組み合わせ、空欄の条件は無視します。",
-  "Build your own palette": "独自のパレットを作成",
   "Cache location": "キャッシュの保存先",
   Calendar: "カレンダー",
   Canceled: "キャンセル済み",
@@ -225,10 +212,6 @@ const extra: Record<string, string> = {
   "Clear history": "履歴を消去",
   Clearing: "消去中",
   "Clearing…": "消去中…",
-  "Click a line": "行をクリック",
-  "Click another": "別の行をクリック",
-  "Client ID": "クライアントID",
-  "Client secret": "クライアントシークレット",
   "Close Harbor?": "Harborを終了しますか？",
   "Close image viewer": "画像ビューアーを閉じる",
   "Close match to host": "ホストとほぼ一致",
@@ -237,8 +220,6 @@ const extra: Record<string, string> = {
   "Code expired": "コードの有効期限が切れました",
   Collapse: "折りたたむ",
   Comments: "コメント",
-  "Comments are blurred until you reveal them, even if they are not tagged as spoilers.":
-    "コメントは、ネタバレとしてタグ付けされていなくても、表示するまでぼかされます。",
   "Community comments from Trakt that appear on movie and show pages.":
     "映画や番組のページに表示されるTraktコミュニティのコメントです。",
   Completed: "完了",
@@ -251,7 +232,6 @@ const extra: Record<string, string> = {
   "Connect your Trakt account to leave comments and reviews.":
     "コメントやレビューを投稿するには Trakt アカウントを接続してください。",
   "Connected as {username}": "{username}として接続済み",
-  "Connected as @{user}": "@{user}として接続済み",
   "Connected as @{username}": "@{username}として接続済み",
   "Connected to AniList": "AniListに接続済み",
   "Connected to MyAnimeList": "MyAnimeListに接続済み",
@@ -265,8 +245,6 @@ const extra: Record<string, string> = {
   "Copy diagnostics": "診断情報をコピー",
   "Copy diagnostics grabs the engine status and your P2P settings as JSON, handy to paste into a bug report. The engine folder holds the DHT cache (dht.json) and active transfer data.":
     "「診断情報をコピー」では、エンジンの状態とP2P設定をJSON形式で取得できます。バグ報告への貼り付けに便利です。エンジンフォルダーには、DHTキャッシュ（dht.json）と実行中の転送データが保存されています。",
-  "Copy your Harbor watchlist over to Trakt, or pull your Trakt watchlist into Harbor. Safe to run again, Trakt skips anything it already has.":
-    "HarborのウォッチリストをTraktにコピーするか、TraktのウォッチリストをHarborに取り込めます。再実行しても安全です。Traktにすでにある作品はスキップされます。",
   "Corner radius": "角の丸み",
   "Could not identify this title on Trakt.": "Traktでこの作品を特定できませんでした。",
   "Could not send: {error}": "送信できませんでした: {error}",
@@ -300,8 +278,6 @@ const extra: Record<string, string> = {
   "Deselect all": "すべて選択解除",
   "Detail page trailers begin unmuted. Falls back to muted if the browser blocks sound until you interact.":
     "詳細ページの予告編は音声ありで再生を開始します。操作するまでブラウザが音声をブロックする場合は、ミュート再生に切り替わります。",
-  "Detail pages show every available rating regardless of the card score toggles below. Turn this off to hide ratings on detail pages too.":
-    "詳細ページには、下のカード評価の切り替え設定に関係なく、利用可能な評価がすべて表示されます。詳細ページでも評価を非表示にするには、オフにしてください。",
   Details: "詳細",
   "Detecting devices...": "デバイスを検出中...",
   DHT: "DHT",
@@ -312,11 +288,8 @@ const extra: Record<string, string> = {
   "Disconnect MyAnimeList? Your progress will stop syncing until you reconnect.":
     "MyAnimeListとの接続を解除しますか？再接続するまで、進捗の同期は停止します。",
   "Display panel": "表示パネル",
-  "Display SIMKL Community Ratings": "SIMKLコミュニティ評価を表示",
   "Display SIMKL community score badge on details pages.":
     "詳細ページにSIMKLコミュニティスコアのバッジを表示します。",
-  "Display the raw release filename under each source in the condensed picker. Off keeps rows compact.":
-    "コンパクトな選択画面で、各ソースの下に元のリリースファイル名を表示します。オフにすると行がコンパクトになります。",
   "Display today's trending movies, TV shows, and anime from Simkl.":
     "Simklから今日のトレンド映画、TV番組、アニメを表示します。",
   "Display upcoming episodes from your watching and plan-to-watch lists.":
@@ -327,25 +300,19 @@ const extra: Record<string, string> = {
     "再生中、映画またはエピソードのタイトル下に解像度、HDR形式、音声（例: 4K · Dolby Vision · TrueHD 7.1）を表示します。デフォルトではオフです。",
   "Don't ask me again": "今後は確認しない",
   Down: "下",
-  "Download anime diagnostics": "アニメの診断データをダウンロード",
   "Download the whole file while streaming": "ストリーミング中にファイル全体をダウンロード",
   "Download this build": "このビルドをダウンロード",
   "Download this build's installer, then run it over your current copy":
     "このビルドのインストーラーをダウンロードし、現在のバージョンに上書きインストールしてください",
   "Downloaded peer-to-peer stream files are kept on disk so reopening a title resumes instantly instead of starting over. Control how long they stay and where they live.":
     "ダウンロードしたP2Pストリームファイルをディスクに保存し、作品を開き直したときに最初からではなく、すぐに再開できるようにします。保存期間と保存先を設定できます。",
-  "Downloaded subtitles can arrive a moment after playback starts. Leave this off to keep whatever subtitle is already showing; turn it on to switch to the best language match as soon as it loads.":
-    "ダウンロードした字幕は、再生開始から少し遅れて読み込まれることがあります。現在表示中の字幕を維持するにはオフのままにし、読み込み後すぐに最適な言語の字幕へ切り替えるにはオンにしてください。",
   Draw: "描画",
-  "Drop a wallpaper behind the app. The dim slider keeps text readable.":
-    "アプリの背景に壁紙を設定します。暗さスライダーで文字の読みやすさを保てます。",
   Duration: "再生時間",
   DVD: "DVD",
   "e.g. 1.35": "例: 1.35",
   "e.g. 20": "例: 20",
   Easy: "かんたん",
   Edge: "端",
-  "Edit custom theme": "カスタムテーマを編集",
   "Edit filter": "フィルターを編集",
   "Edit hover style": "ホバースタイルを編集",
   "Edit row": "行を編集",
@@ -362,7 +329,6 @@ const extra: Record<string, string> = {
   "Esc exits fullscreen first": "Escで先に全画面表示を終了",
   "Everyone who uses this Harbor gets their own watch history, avatar, color, and optional PIN. Switch anytime.":
     "このHarborを使う人ごとに、視聴履歴、アバター、カラー、任意のPINを設定できます。いつでも切り替えられます。",
-  "Exit sync mode": "同期モードを終了",
   Experimental: "試験的機能",
   Expiring: "期限間近",
   Explore: "見つける",
@@ -370,15 +336,11 @@ const extra: Record<string, string> = {
   "Export failed: {reason}": "エクスポートに失敗しました: {reason}",
   "Export player log": "プレイヤーログをエクスポート",
   "Export to Trakt": "Traktにエクスポート",
-  Exported: "エクスポート済み",
   "Exported {n} titles": "{n}件の作品をエクスポートしました",
   "Exported {ok}, {fail} failed": "{ok}件をエクスポート、{fail}件は失敗",
-  Exporting: "エクスポート中",
   "Exporting {done}/{total}…": "エクスポート中 {done}/{total}…",
   Fade: "フェード",
   Fail: "失敗",
-  "Falls back to the TMDB rating only when a title has no IMDb score yet (mostly brand-new or unreleased). Off by default so cards prefer IMDb.":
-    "作品にIMDbスコアがまだない場合（主に公開直後または未公開の作品）のみ、TMDB評価を代わりに表示します。カードでIMDbを優先するため、デフォルトではオフです。",
   Favorite: "お気に入り",
   Favorited: "お気に入り登録済み",
   Favorites: "お気に入り",
@@ -391,8 +353,6 @@ const extra: Record<string, string> = {
     "アニメのエピソードを最後まで見ると、MyAnimeListの進捗が更新されます。進捗は増えるだけで、現在の話数が減ることはありません。",
   "Fix corrupted anime": "破損したアニメを修復",
   "Fix match": "一致を修正",
-  "Fixed shortcut": "固定ショートカット",
-  "Flagged ({n})": "フラグ付き（{n}）",
   Forced: "強制字幕",
   Forget: "登録解除",
   Forward: "早送り",
@@ -431,7 +391,6 @@ const extra: Record<string, string> = {
     "注意: P2Pストリーミングには大きなファイルのため、再生開始まで時間がかかることがあります。1080pソースまたはdebridサービスなら、より速く読み込めます。",
   "Health for {n} service": "{n}サービスの稼働状況",
   "Health for {n} services": "{n}件のサービスの稼働状況",
-  "Hide email": "メールアドレスを非表示",
   "Hide row": "行を非表示",
   "Hide this Skip button": "この「スキップ」ボタンを非表示",
   "Hide unreleased titles": "未公開タイトルを非表示",
@@ -444,21 +403,16 @@ const extra: Record<string, string> = {
   "Home languages": "ホームの言語",
   "Home Rail Settings": "ホームの行設定",
   "Host is watching": "ホストが視聴中",
-  "How dark the gradient behind the featured title on Home is. 100% is the classic look; lower it to let more of the artwork show through.":
-    "ホームの注目タイトル背後にあるグラデーションの暗さです。100%が従来の表示です。値を下げるとアートワークがより見えるようになります。",
   "How keys behave during playback.": "再生中のキー操作を設定します。",
   "How much of each source's description the Stremio picker layout shows. Full keeps everything the addon sends, which matters for AIOStreams and other custom formats.":
     "Stremioのソース選択レイアウトに、各ソースの説明をどこまで表示するかを設定します。「全文」ではアドオンから送られる内容をすべて保持します。AIOStreamsなどのカスタム形式では重要です。",
   "How often the profile screen appears when you have more than one profile.":
     "プロフィールが複数ある場合に、プロフィール画面を表示する頻度です。",
   "How Play works": "再生の仕組み",
-  "How posters appear as they load. Blur up looks smoothest; Fade is lighter on older or low-power devices; Instant turns it off.":
-    "読み込み時のポスターの表示方法です。「ぼかしから表示」が最も滑らかです。「フェード」は古いデバイスや低性能デバイスでの負荷を抑えます。「即時」では効果を無効にします。",
   "How should we import this folder?": "このフォルダーをどのようにインポートしますか？",
   "How you appear in Watch Together, sessions, and chat. Sits on top of your Stremio account.":
     "Watch Together、セッション、チャットでの表示方法を設定します。Stremioアカウントのプロフィールより優先されます。",
   hr: "時間",
-  "I authorized it": "認証しました",
   "Identify every file by its name and pull fresh titles and artwork from TMDB.":
     "各ファイルを名前から識別し、TMDBから最新のタイトルとアートワークを取得します。",
   "Identify this title before exporting.": "エクスポートする前に、このタイトルを識別してください。",
@@ -506,22 +460,15 @@ const extra: Record<string, string> = {
   "Load more comments": "コメントをさらに読み込む",
   "Loading friends' reviews…": "友達のレビューを読み込み中…",
   "Loading Letterboxd…": "Letterboxdを読み込み中…",
-  "Loads full-resolution episode artwork (original) instead of lighter w300 images. Turn off for slow connections or low-end devices.":
-    "軽量なw300画像ではなく、フル解像度（original）のエピソード画像を読み込みます。通信が遅い場合や低性能デバイスではオフにしてください。",
   local: "ローカル",
   Local: "ローカル",
   "Local library": "ローカルライブラリ",
   "Lock to season server": "シーズン中は同じサーバーを使用",
-  "Logo size": "ロゴサイズ",
   Logos: "ロゴ",
   "Looking for sources…": "ソースを検索中…",
-  "Looking…": "検索中…",
   "Low-level knobs for the peer-to-peer engine, plus quick ways to grab debug info when a stream misbehaves.":
     "P2Pエンジンの詳細設定と、ストリームに問題がある場合にデバッグ情報をすばやく取得する方法です。",
   MAL: "MAL",
-  "MAL rows": "MALの行",
-  "Maps HDR down to SDR with bt.2446a. Works on any display. Pick this if HDR looks washed-out or grey.":
-    "bt.2446aでHDRをSDRにトーンマッピングします。どのディスプレイでも動作します。HDRが白っぽい、または灰色に見える場合に選択してください。",
   "Mark watched": "視聴済みにする",
   "Mark watched button": "「視聴済みにする」ボタン",
   "Mark watched on Trakt": "Traktで視聴済みにする",
@@ -531,13 +478,8 @@ const extra: Record<string, string> = {
   "Match with TMDB": "TMDBと照合",
   Matched: "一致",
   "Max badges per card": "カードごとのバッジ上限",
-  "MDBList's aggregate score across all sources.": "MDBListによる全ソースの総合スコア。",
   Media: "メディア",
   Metascore: "Metascore",
-  "Metascore (0-100), colored green / yellow / red.":
-    "Metascore（0～100）。緑 / 黄 / 赤で表示されます。",
-  "Mirror plays + ratings to Trakt.tv. Uses Trakt's device flow: enter a short code in your browser.":
-    "視聴履歴と評価をTrakt.tvに同期します。Traktのデバイス認証を使用します。ブラウザで短いコードを入力してください。",
   More: "もっと見る",
   "more events": "その他のイベント",
   "More Movies": "その他の映画",
@@ -571,8 +513,6 @@ const extra: Record<string, string> = {
     ".nfoファイルが見つかりません。TMDBでの照合をおすすめします。",
   "No .nfo files here": "ここには.nfoファイルがありません",
   "No art": "アートワークなし",
-  "No corrupted anime found. You're clean.":
-    "破損したアニメは見つかりませんでした。問題ありません。",
   "No episodes match your search": "検索条件に一致するエピソードはありません",
   "No local episodes in this season.": "このシーズンにはローカルのエピソードがありません。",
   "No matches. Try a different search.":
@@ -580,8 +520,6 @@ const extra: Record<string, string> = {
   "No notes were published for this build.": "このビルドのリリースノートは公開されていません。",
   "No reviews from your friends for this film.": "この映画には友達からのレビューがありません。",
   "No reviews yet.": "レビューはまだありません。",
-  "No saved filters yet. Hit New filter to build one.":
-    "保存済みのフィルターはまだありません。「新しいフィルター」から作成してください。",
   "No services reported.": "サービス情報はありません。",
   "No sources": "ソースなし",
   "No sources loaded for this title yet.": "この作品のソースはまだ読み込まれていません。",
@@ -605,8 +543,6 @@ const extra: Record<string, string> = {
     "オンにすると、作品名がメタデータの言語（デフォルトは英語）で表示されます。オフにすると元の言語が維持されるため、アニメや海外映画は原題で表示されます。",
   "On the card": "カード上",
   "On this page": "このページ",
-  "Only show titles in these original languages on the Home catalogs. Leave all off to show everything.":
-    "ホームのカタログには、元の言語が以下に該当する作品だけを表示します。すべてオフにすると、すべての作品が表示されます。",
   Open: "開く",
   "Open AniList again": "AniListをもう一度開く",
   "Open MyAnimeList again": "MyAnimeListをもう一度開く",
@@ -637,7 +573,6 @@ const extra: Record<string, string> = {
     "トレント再生中のピア数、速度、進行状況を表示します。左上に配置され、終了ボタンと重なりません。",
   "Pick a display and body pairing, or upload your own font to use across Harbor.":
     "見出し用と本文用のフォントの組み合わせを選ぶか、独自のフォントをアップロードしてHarbor全体に適用できます。",
-  "Pick a list to view it.": "表示するリストを選んでください。",
   "Pick a look. Every color and surface updates instantly.":
     "外観を選んでください。すべての色とサーフェスがすぐに更新されます。",
   "Pick a source once and Harbor keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. Skipped for anime.":
@@ -664,13 +599,9 @@ const extra: Record<string, string> = {
   "Play local": "ローカルで再生",
   "Play to where the ad starts and add it, then play to the end and tap Now. You can also type the times. Add more than one if there are several.":
     "広告の開始位置まで再生して追加し、終了位置まで再生して「現在位置」をタップしてください。時刻を直接入力することもできます。複数ある場合はそれぞれ追加してください。",
-  "Play, then tap the line you hear at two spots (one early, one late) to fix drift.":
-    "再生後、序盤と終盤の2か所で聞こえたセリフをタップすると、ずれを補正できます。",
   "Player log": "プレイヤーログ",
   "Playing now": "再生中",
   Playlist: "プレイリスト",
-  "Plays + ratings sync from Harbor to Trakt.tv.":
-    "再生履歴と評価をHarborからTrakt.tvへ同期します。",
   "Plays a muted trailer in the backdrop when you open a title. Click the speaker to unmute. Falls back to the image when no trailer is available.":
     "作品を開くと、背景で音声なしの予告編を再生します。スピーカーをクリックすると音声が有効になります。予告編がない場合は画像を表示します。",
   "Pop-up position": "ポップアップの位置",
@@ -681,9 +612,6 @@ const extra: Record<string, string> = {
   "Poster card style": "ポスターカードのスタイル",
   Posters: "ポスター",
   "Power tools & diagnostics": "高度なツールと診断",
-  "Prefer my installed metadata addon": "インストール済みのメタデータアドオンを優先",
-  "Preferred language for anime titles displayed on poster cards.":
-    "ポスターカードに表示するアニメタイトルの優先言語です。",
   Preparing: "準備中",
   Previous: "前へ",
   "Previous featured": "前の注目作品",
@@ -707,13 +635,10 @@ const extra: Record<string, string> = {
     "アニメをリアルタイムでアップスケーリングします。GPU負荷が高くなります。",
   Rec: "録画",
   Recent: "最近",
-  "Recolor everything, swap fonts, resize posters, set a wallpaper.":
-    "全体の配色やフォントを変えたり、ポスターのサイズや壁紙を設定したりできます。",
   Recommended: "おすすめ",
   Recordings: "録画一覧",
   Redeploy: "再デプロイ",
   Refresh: "更新",
-  "Refresh list": "リストを更新",
   "Refresh playlist": "プレイリストを更新",
   "Refresh sources": "ソースを更新",
   "Refreshing…": "更新中…",
@@ -737,12 +662,8 @@ const extra: Record<string, string> = {
   Rerun: "再放送",
   Reset: "リセット",
   "Reset all ({n})": "すべてリセット（{n}）",
-  "Reset offset": "オフセットをリセット",
-  "Reset offset to 0": "オフセットを0にリセット",
   "Reset to 0": "0にリセット",
   "Reset to Stremio avatar": "Stremioのアバターに戻す",
-  "Rest the cursor on a poster to peek at it without opening. Off by default.":
-    "ポスターにカーソルを合わせると、開かずにプレビューできます。初期設定ではオフです。",
   "Rest the cursor on a poster to peek at the rating, story, and quick actions without opening it.":
     "ポスターにカーソルを合わせると、開かずに評価、あらすじ、クイックアクションを確認できます。",
   Restarting: "再起動中",
@@ -765,18 +686,11 @@ const extra: Record<string, string> = {
   Runtime: "再生時間",
   "Same file as host": "ホストと同じファイル",
   "Save .txt": ".txtで保存",
-  "Save cancelled.": "保存をキャンセルしました。",
-  "Save credentials": "認証情報を保存",
   "Save for later": "あとで見るに保存",
   "Save sharper frames instead of light thumbnails. They look crisper on the card but take more space, so fewer are kept before the oldest roll off.":
     "軽量なサムネイルではなく、より鮮明なフレームを保存します。カード上ではくっきり表示されますが、使用容量が増えるため、保存できる数が減り、古いものから削除されます。",
-  "Save sync": "同期を保存",
   "Save the last 30 seconds": "直前の30秒を保存",
   "Saved .nfo and artwork": "保存済みの .nfo とアートワーク",
-  "Saved {n} entries to {path}. Send us that file.":
-    "{n}件を{path}に保存しました。そのファイルをお送りください。",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.":
-    "harbor-anime-diagnostics.txt（{n}件）を保存しました。そのファイルをお送りください。",
   "Saved stream filters": "保存済みのストリームフィルター",
   "Saved to Downloads as harbor-mpv-log.txt": "harbor-mpv-log.txtとしてダウンロードに保存しました",
   "Saves a .txt of your watched anime + series entries so we can see the exact shape and finish the fix. Just titles, ids, and episode numbers.":
@@ -788,7 +702,6 @@ const extra: Record<string, string> = {
   Scanning: "スキャン中",
   "Scanning your library…": "ライブラリをスキャン中…",
   "Scanning…": "スキャン中…",
-  "Scrobble to SIMKL": "SIMKLに視聴履歴を送信",
   "Scroll cast left": "キャストを左にスクロール",
   "Scroll cast right": "キャストを右にスクロール",
   "Scroll down": "下にスクロール",
@@ -829,9 +742,6 @@ const extra: Record<string, string> = {
   "Show an “on disk” badge on cards": "カードに「ディスク上」バッジを表示",
   "Show audience score on cards": "カードに視聴者スコアを表示",
   "Show comments on detail pages": "詳細ページにコメントを表示",
-  "Show each source's full release filename on the condensed layout. The Stremio layout already shows it.":
-    "コンパクトレイアウトで各ソースの完全なリリースファイル名を表示します。Stremioレイアウトではすでに表示されています。",
-  "Show email": "メールアドレスを表示",
   "Show episode description": "エピソードのあらすじを表示",
   "Show full descriptions": "説明を全文表示",
   "Show IMDb rating on episodes": "エピソードにIMDb評価を表示",
@@ -849,8 +759,6 @@ const extra: Record<string, string> = {
   "Show stream quality under the title": "タイトルの下にストリーム画質を表示",
   "Show tags on cards (New, In Cinema, Rerun, Awards)":
     "カードにタグ（新着、上映中、再放送、受賞）を表示",
-  "Show the addon's complete description instead of trimming it to a few lines. Turn off for shorter, tidier rows.":
-    "アドオンの説明を数行に省略せず、全文表示します。短くすっきりした行にするにはオフにしてください。",
   "Show the full notes for this build": "このビルドのリリースノートを全文表示",
   "Show the IMDb rating and synopsis on episodes across the list, grid, and panel layouts.":
     "リスト、グリッド、パネルの各レイアウトで、エピソードにIMDb評価とあらすじを表示します。",
@@ -862,28 +770,20 @@ const extra: Record<string, string> = {
   "Show release name": "リリース名を表示",
   "Show Trakt score on cards": "カードにTraktスコアを表示",
   "Show Up Next on Simkl rail": "Simklレールに「次に見る」を表示",
-  "Show what you're actually watching, under the title in the player.":
-    "実際に再生中の内容を、プレイヤーのタイトルの下に表示します。",
   "Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Harbor's built-in window buttons.":
     "OS標準のタイトルバーに、最小化、最大化、閉じるボタンを表示します。動画の再生中を含め、どの画面からでも操作できます。オフにすると、Harbor内蔵のウィンドウボタンを使用します。",
-  "Showing {shown} of {total}.": "{total}件中{shown}件を表示しています。",
   Shows: "番組",
   "Shows each episode's rating. Add your free OMDb API key for real IMDb scores; without it, ratings fall back to TMDB.":
     "各エピソードの評価を表示します。実際のIMDbスコアを表示するには、無料のOMDb APIキーを追加してください。未設定の場合はTMDBの評価が使用されます。",
   "Shows the episode synopsis on the cards. Turn it off to hide it.":
     "カードにエピソードのあらすじを表示します。非表示にするにはオフにしてください。",
-  "Shows titles suitable up to age {age}.": "{age}歳以下向けの作品を表示します。",
   "Sign in to Stremio first so Harbor knows which watchlist to sync.":
     "最初にStremioへサインインして、Harborが同期するウォッチリストを特定できるようにしてください。",
-  "Sign in to Stremio first. This reads the active profile's library.":
-    "最初にStremioへサインインしてください。現在のプロフィールのライブラリを読み込みます。",
   "Sign in to Stremio first. This scans the active profile's library.":
     "最初にStremioへサインインしてください。現在のプロフィールのライブラリをスキャンします。",
   "Sign in with email": "メールアドレスでサインイン",
   "Sign in with Stremio": "Stremioでサインイン",
   SIMKL: "SIMKL",
-  "SIMKL community rating. Works independently, no API key required.":
-    "SIMKLコミュニティの評価です。単独で利用でき、APIキーは不要です。",
   "Skip injected ad?": "挿入広告をスキップしますか？",
   "Skip injected ads automatically": "挿入広告を自動でスキップ",
   "Skip intros & credits": "イントロとクレジットをスキップ",
@@ -928,7 +828,6 @@ const extra: Record<string, string> = {
   "Submit report": "報告を送信",
   Subtitle: "字幕",
   "Subtitle sync": "字幕の同期",
-  "Sync options": "同期オプション",
   "Needs an external subtitle": "外部字幕が必要",
   "Better match": "より一致するもの",
   "Use it": "使用する",
@@ -938,8 +837,6 @@ const extra: Record<string, string> = {
   "Manual offset": "手動オフセット",
   "SVP couldn't start, playing without smoothing":
     "SVPを起動できなかったため、スムージングなしで再生します",
-  "SVP is already handling frame interpolation. Turn off SVP below to use this instead. Running both delays the audio.":
-    "SVPがすでにフレーム補間を処理しています。代わりにこちらを使用するには、下のSVPをオフにしてください。両方を同時に実行すると音声が遅れます。",
   "Switch profile": "プロフィールを切り替え",
   "Sync Offset": "同期オフセット",
   "Sync your library, watch progress, and installed addons across every device.":
@@ -947,24 +844,15 @@ const extra: Record<string, string> = {
   "Sync your MyAnimeList watch progress and list as you finish episodes.":
     "エピソードの視聴完了に合わせて、MyAnimeListの視聴進捗とリストを同期します。",
   Synopsis: "あらすじ",
-  "Tap a line to jump there, then nudge until the subtitles match what you hear.":
-    "行をタップしてその位置へ移動し、聞こえる音声と字幕が合うまで微調整してください。",
-  "Tap a line, then nudge": "行をタップして微調整",
   "Tap one until your show plays nice and clear!":
     "映像がきれいでスムーズに再生されるものを選んでください！",
   TBD: "未定",
   Testing: "テスト版",
   "Text Sync": "テキスト同期",
   "Thanks. Sent for review.": "ありがとうございます。審査に送信しました。",
-  "That is a large correction ({n}%). One of the two points may be off, double-check them.":
-    "補正量が大きすぎます（{n}%）。2点のどちらかがずれている可能性があるため、もう一度確認してください。",
-  "That list is private or doesn't exist. Public lists only.":
-    "このリストは非公開か、存在しません。公開リストのみ利用できます。",
   "The authorization code timed out before you finished. Try again.":
     "完了前に認証コードの有効期限が切れました。もう一度お試しください。",
   "The end time has to be after the start.": "終了時刻は開始時刻より後に設定してください。",
-  "The lighter fill showing how much is buffered or downloaded ahead. It hides automatically once a stream is fully cached (green dot).":
-    "薄い色の部分は、先読みでバッファリングまたはダウンロードされた量を示します。ストリームが完全にキャッシュされると（緑の点）、自動的に非表示になります。",
   "The most-watched movies and series on {name} right now in {region}.":
     "現在{region}の{name}で最も視聴されている映画とシリーズです。",
   "These two points are very close ({n}s apart). Pick one near the start and one near the end, or the timing can drift at the edges.":
@@ -972,13 +860,7 @@ const extra: Record<string, string> = {
   Thickness: "太さ",
   "This channel isn't responding": "このチャンネルは応答していません",
   "This is in your local library": "ローカルライブラリにあります",
-  "This list is empty, or its items couldn't be matched.":
-    "このリストは空か、項目を照合できませんでした。",
-  "This list needs your {key} API key. Add it in Settings, then refresh.":
-    "このリストには{key} APIキーが必要です。設定で追加してから更新してください。",
   "This trailer plays on YouTube.": "この予告編はYouTubeで再生されます。",
-  "This usually means antivirus removed the server file (stremio-server.exe). Add Harbor's install folder to your antivirus exclusions, then reinstall.":
-    "通常は、ウイルス対策ソフトがサーバーファイル（stremio-server.exe）を削除したことが原因です。Harborのインストールフォルダーをウイルス対策ソフトの除外対象に追加してから、再インストールしてください。",
   "Time's up!": "時間切れです！",
   title: "タイトル",
   titles: "タイトル",
@@ -989,14 +871,12 @@ const extra: Record<string, string> = {
   "Toggle HDR to SDR": "HDRからSDRに切り替え",
   Tomatometer: "Tomatometer",
   tomorrow: "明日",
-  "Tonemap to SDR": "SDRにトーンマッピング",
   Tools: "ツール",
   Top: "上",
   "Top 10 Movies on {name}": "{name}の映画トップ10",
   "Top 10 Series on {name}": "{name}のシリーズトップ10",
   "Top left": "左上",
   "Top right": "右上",
-  "Torrent name": "トレント名",
   "Track everything you watch, see your watchlist, and get personalized recommendations on Harbor's home page. Free at trakt.tv.":
     "視聴した作品をすべて記録し、ウォッチリストの確認や、Harborのホームであなた向けのおすすめを利用できます。trakt.tvで無料で登録できます。",
   "Track people": "人物をフォロー",
@@ -1005,7 +885,6 @@ const extra: Record<string, string> = {
     "Traktアカウントの上限に達しました。Trakt VIPにアップグレードするか、ウォッチリストを整理してください。",
   "Trakt comments are not available for anime titles.":
     "アニメ作品ではTraktのコメントを利用できません。",
-  "Trakt community rating as a percentage.": "Traktコミュニティ評価をパーセントで表示します。",
   "Trakt is having server trouble (HTTP {n}). Try again shortly.":
     "Traktでサーバー障害が発生しています（HTTP {n}）。しばらくしてからもう一度お試しください。",
   "Trakt is rate-limiting. Wait a minute and try again.":
@@ -1024,15 +903,11 @@ const extra: Record<string, string> = {
   "Try a genre": "ジャンルで検索",
   "Tune the size and corner radius of every poster across Home, Discover, and your library. The preview updates live.":
     "ホーム、見つける、ライブラリに表示されるすべてのポスターのサイズと角の丸みを調整できます。プレビューには変更がすぐに反映されます。",
-  "Turn off for a cleaner grid. Score chips are controlled separately below.":
-    "オフにするとグリッドがすっきりします。評価バッジは下で個別に設定できます。",
   "Turn on to show the Trakt comments section on movies, shows, and episodes.":
     "オンにすると、映画、シリーズ、エピソードにTraktのコメント欄を表示します。",
   TVDB: "TVDB",
-  "TVDB order": "TVDB順",
   Undo: "元に戻す",
   "Undo All": "すべて元に戻す",
-  "Undo last anchor": "最後のアンカーを元に戻す",
   unknown: "不明",
   "unknown error": "不明なエラー",
   "Unknown release": "不明なリリース",
@@ -1056,7 +931,6 @@ const extra: Record<string, string> = {
   "View on Letterboxd": "Letterboxdで見る",
   "Volume pop-up while watching": "視聴中の音量ポップアップ",
   Votes: "投票数",
-  "Waiting for Trakt…": "Traktを待機中…",
   "Waiting for you to authorize on simkl.com…": "simkl.comでの認証を待っています…",
   "Waiting for you to authorize on trakt.tv…": "trakt.tvでの認証を待っています…",
   "Watch from the beginning": "最初から見る",
@@ -1065,17 +939,11 @@ const extra: Record<string, string> = {
   "Watched by {name}": "{name}が視聴済み",
   Watching: "視聴中",
   "Watchlist badge": "ウォッチリストバッジ",
-  "We opened {url} in your browser. Enter the code below.":
-    "ブラウザで{url}を開きました。以下のコードを入力してください。",
   "We'll save your spot so you can pick up right where you left off.":
     "続きから再開できるよう、停止位置を保存します。",
   Web: "Web",
-  "What happens when you hit Play on a title. Instant just starts; Manual lets you pick the source.":
-    "作品で再生を押したときの動作です。「即時」はそのまま再生し、「手動」はソースを選択できます。",
   "What is this title?": "この作品は何ですか？",
   "What is this?": "これは何ですか？",
-  "What Play does when a movie or episode also exists on your disk. Autoplay always prefers the local copy unless set to Stream.":
-    "映画やエピソードがディスクにもある場合の「再生」の動作です。「ストリーミング」に設定しない限り、自動再生では常にローカルファイルが優先されます。",
   "What should we watch?": "何を見ますか？",
   "When a movie or episode starts, briefly show its IMDb parental guide (violence, profanity, substances, frightening scenes and more) with severity. Fades on its own.":
     "映画やエピソードの開始時に、IMDbのペアレンタルガイド（暴力、暴言、薬物、恐怖を伴うシーンなど）を深刻度とともに短時間表示します。自動的に消えます。",
@@ -1084,8 +952,6 @@ const extra: Record<string, string> = {
     "次のエピソードを自動再生するとき、Harborで最上位のストリームではなく、直前まで見ていたものと同じリリースまたはソースを使用します。そのソースが利用できない場合は、最適なストリームを使用します。",
   "When in fullscreen, Esc leaves fullscreen instead of closing the player. Press Esc again to close. Turn off to make Esc always close.":
     "全画面表示中は、Escでプレイヤーを閉じずに全画面表示を終了します。もう一度Escを押すと閉じます。Escで常に閉じるにはオフにしてください。",
-  "When time's up, the ship sails away until a parent unlocks it.":
-    "時間切れになると、保護者がロックを解除するまで船が出航します。",
   "When you exit fullscreen, return the window to exactly where it was. Turn off to center it on screen instead.":
     "全画面表示を終了したとき、ウィンドウを元の位置に正確に戻します。オフにすると、代わりに画面中央へ配置します。",
   "When you exit playback, keep the window fullscreen instead of dropping back to a window. Turn off to leave fullscreen automatically whenever the player closes.":
@@ -1093,8 +959,6 @@ const extra: Record<string, string> = {
   "When you finish an episode or movie, remove its downloaded file right away. Something you stop partway through is kept so you can resume.":
     "エピソードや映画を最後まで見たら、ダウンロードしたファイルをすぐに削除します。途中で停止した場合は、再開できるようファイルを残します。",
   "Where do you want to start?": "どこから始めますか？",
-  "Where the volume overlay appears on the video.": "動画上で音量表示が現れる位置です。",
-  "Who's watching: {a} · Default: {b}": "視聴者：{a} · デフォルト：{b}",
   Width: "幅",
   WIN: "勝利",
   Winner: "受賞",
@@ -1110,7 +974,6 @@ const extra: Record<string, string> = {
   "You're on the latest build. Earlier builds show up here as new versions ship.":
     "最新ビルドを使用中です。新しいバージョンがリリースされると、以前のビルドがここに表示されます。",
   "You've reached the end · {count} titles": "最後まで到達しました · {count}作品",
-  "Your filters": "設定中のフィルター",
   "Your library and watch progress sync here.": "ライブラリと視聴進捗がここで同期されます。",
   "Your MAL: {name}": "あなたのMAL: {name}",
   "Your network blocks UDP, so DHT is offline, but HTTPS trackers are reachable over TCP. Streams can still find peers, they may just take a little longer to start.":
@@ -1124,7 +987,6 @@ const extra: Record<string, string> = {
   "Ignore this title": "この作品では表示しない",
   "Never show the content advisory for this title again":
     "この作品では今後コンテンツに関する注意を表示しない",
-  "Timing sources": "タイミング情報の提供元",
   "TheIntroDB · intro and credits timing": "TheIntroDB · イントロとクレジットのタイミング",
   "Paste your TheIntroDB API key": "TheIntroDB APIキーを貼り付け",
   "Optional. TheIntroDB answers without a key, but a key raises your rate limit so timing keeps arriving when you binge. Get one at":

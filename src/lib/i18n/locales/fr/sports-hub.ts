@@ -444,8 +444,6 @@ export default {
   "Watch on ESPN": "Regarder sur ESPN",
   "Loading videos…": "Chargement des vidéos…",
   "Videos are unavailable right now.": "Les vidéos sont indisponibles pour le moment.",
-  "No matching clips were published by this feed.":
-    "Cette source n’a publié aucun clip correspondant.",
   "Updated {time}": "Mis à jour {time}",
   "Racing series": "Championnat",
   "Starting grid": "Grille de départ",

@@ -1,5 +1,4 @@
 const sweep: Record<string, string> = {
-  "+{n} more, search to find yours": "+{n} mục khác, hãy tìm kiếm để thấy mục của bạn",
   "1 day": "1 ngày",
   "1 hour": "1 giờ",
   "1 hr": "1 giờ",
@@ -24,20 +23,17 @@ const sweep: Record<string, string> = {
   "3 to 24 characters. Letters, numbers and underscores.":
     "Từ 3 đến 24 ký tự. Chữ cái, chữ số và dấu gạch dưới.",
   "30 min": "30 phút",
-  "32 character key": "Khóa 32 ký tự",
   "32 characters": "32 ký tự",
   "32 neurons": "32 nơ-ron",
   "3D": "3D",
   "4 episodes": "4 tập",
   "4 hours": "4 giờ",
-  "40 character session ID": "ID phiên gồm 40 ký tự",
   "45 min": "45 phút",
   "5 seconds": "5 giây",
   "50 GB": "50 GB",
   "5k+": "5k+",
   "6 episodes": "6 tập",
   "6 hours": "6 giờ",
-  "6-digit code": "Mã gồm 6 chữ số",
   "64 neurons": "64 nơ-ron",
   "8 seconds": "8 giây",
   "8-0-4-1. Half the passes, kinder to weaker cards.":
@@ -55,20 +51,14 @@ const sweep: Record<string, string> = {
     "Nội dung nổi bật ở trên cùng, tiếp theo là Top 10, Thịnh hành, Đang chiếu rạp và các hàng dịch vụ của bạn.",
   "A high quality chroma upscaler. Fixes the color blur and bleeding of default chroma scaling, most visible on saturated edges and subtitles.":
     "Bộ nâng cấp sắc độ chất lượng cao. Khắc phục hiện tượng nhòe và lem màu do nội suy sắc độ mặc định, dễ thấy nhất ở các cạnh có màu bão hòa và phụ đề.",
-  "A name people can find you by across Harbor.":
-    "Tên để mọi người có thể tìm thấy bạn trên Harbor.",
   "A neural network that doubles luma resolution. The sharpest general-purpose upscaler, strong on both live action and anime. Pick one variant.":
     "Mạng nơ-ron nhân đôi độ phân giải độ chói. Bộ nâng cấp đa dụng sắc nét nhất, hiệu quả cao với cả phim người đóng và anime. Chọn một biến thể.",
   "A passing test means Watch Together rooms will connect from this machine.":
     "Nếu kiểm tra đạt, các phòng Xem cùng nhau sẽ có thể kết nối từ thiết bị này.",
   "A public profile with your stats, lists, badges, and custom styling.":
     "Hồ sơ công khai với số liệu thống kê, danh sách, huy hiệu và giao diện tùy chỉnh của bạn.",
-  "A real poster with your scores on it. It swaps to an anime title every few seconds so you can check both sets.":
-    "Áp phích thật có hiển thị điểm số của bạn. Áp phích sẽ chuyển sang một tựa anime sau mỗi vài giây để bạn kiểm tra cả hai bộ.",
   "A relay we run. Nothing to set up, and it stays current on its own.":
     "Một relay do chúng tôi vận hành. Không cần thiết lập và luôn tự động cập nhật.",
-  "A starting point for the dials. Hover one to see what it changes.":
-    "Điểm khởi đầu cho các thông số. Di chuột qua từng mục để xem mục đó thay đổi gì.",
   "A to Z": "A đến Z",
   "A trained luma doubler that is cheap enough to leave on. Excellent on anime and flat-shaded sources. Pick a radius, larger is sharper and heavier.":
     "Bộ tăng gấp đôi độ phân giải luma đã qua huấn luyện, đủ nhẹ để luôn bật. Rất phù hợp với anime và nguồn có mảng màu phẳng. Chọn bán kính; càng lớn càng sắc nét nhưng càng nặng.",
@@ -102,24 +92,19 @@ const sweep: Record<string, string> = {
   "Add to {name}": "Thêm vào {name}",
   "Addon order (locked)": "Thứ tự tiện ích bổ sung (đã khóa)",
   "Addons ({n})": "Tiện ích bổ sung ({n})",
-  "Addons only": "Chỉ tiện ích bổ sung",
   Addresses: "Địa chỉ",
   "Adds a row under Continue Watching listing episodes that aired recently for shows you were already watching. Dismiss them one at a time or clear the whole row. Off by default.":
     "Thêm một hàng bên dưới Xem tiếp, liệt kê các tập mới phát gần đây của những phim bộ bạn đang xem. Có thể ẩn từng tập hoặc xóa toàn bộ hàng. Mặc định tắt.",
   Admin: "Quản trị viên",
-  Admins: "Quản trị viên",
   "Advanced mpv options (mpv.conf)": "Tùy chọn mpv nâng cao (mpv.conf)",
   "Affected settings:": "Cài đặt bị ảnh hưởng:",
   After: "Sau",
-  "Aggregators that search many sources can need 45s or more. Results appear as each addon answers, so a longer wait never delays the fast ones. Raise this if an addon usually shows nothing until you hit refresh a few times.":
-    "Các trình tổng hợp tìm kiếm nhiều nguồn có thể cần 45 giây trở lên. Kết quả xuất hiện ngay khi từng tiện ích bổ sung phản hồi, nên thời gian chờ dài hơn không bao giờ làm chậm các tiện ích nhanh. Hãy tăng mức này nếu một tiện ích bổ sung thường không hiển thị gì cho đến khi bạn làm mới vài lần.",
   "Alcohol, Drugs & Smoking": "Rượu bia, ma túy và hút thuốc",
   "All categories": "Tất cả danh mục",
   "All details": "Tất cả chi tiết",
   "All movies": "Tất cả phim điện ảnh",
   "All of them start on. Take off the ones you do not pay for.":
     "Ban đầu tất cả đều được bật. Hãy bỏ chọn những dịch vụ bạn không trả phí.",
-  "All selected": "Đã chọn tất cả",
   "All set. Everything below came over from your phone.":
     "Đã xong. Mọi thứ bên dưới đã được chuyển từ điện thoại của bạn.",
   "All shows": "Tất cả phim bộ",
@@ -136,8 +121,6 @@ const sweep: Record<string, string> = {
   "An XMLTV address to add listings to channels you already have":
     "Địa chỉ XMLTV để thêm lịch phát sóng cho các kênh hiện có",
   "AniList connection": "Kết nối AniList",
-  "AniList forum threads on anime detail pages.":
-    "Các chủ đề diễn đàn AniList trên trang chi tiết anime.",
   "Animation Kobe": "Animation Kobe",
   "Animation Kobe (detail logo)": "Animation Kobe (logo chi tiết)",
   "Animation's finest": "Tinh hoa hoạt hình",
@@ -184,13 +167,11 @@ const sweep: Record<string, string> = {
   BIFA: "BIFA",
   "Back to the window?": "Quay lại cửa sổ?",
   "Backdrop detail": "Độ chi tiết phông nền",
-  "Background image / wallpaper": "Ảnh nền / hình nền",
   Backing: "Lớp nền",
   Baeksang: "Baeksang",
   Bar: "Thanh",
   Before: "Trước",
   "Before and after": "Trước và sau",
-  Behaviour: "Hành vi",
   "Best Action": "Hành động xuất sắc nhất",
   "Best Adventure": "Phiêu lưu xuất sắc nhất",
   "Best Animation": "Hoạt hình xuất sắc nhất",
@@ -228,7 +209,6 @@ const sweep: Record<string, string> = {
   "Big Picture closes. Harbor keeps running behind it.":
     "Big Picture đóng. Harbor tiếp tục chạy trong nền.",
   "Bigger buffer for slow connections": "Bộ đệm lớn hơn cho kết nối chậm",
-  "Bingeing on the TV": "Cày phim trên TV",
   Black: "Đen",
   "Block mouse and keyboard input until you unlock the player.":
     "Chặn thao tác chuột và bàn phím cho đến khi mở khóa trình phát.",
@@ -251,12 +231,10 @@ const sweep: Record<string, string> = {
   "British independent film": "Phim độc lập Anh",
   Broadcast: "Truyền hình quảng bá",
   "Broadcast networks": "Các đài truyền hình",
-  "Browse community themes": "Duyệt giao diện cộng đồng",
   "Built into Harbor": "Tích hợp sẵn trong Harbor",
   "Buttons & sticks": "Nút bấm & cần điều khiển",
   "By year": "Theo năm",
   CONTENT: "NỘI DUNG",
-  "Cabinet Grotesk + Switzer": "Cabinet Grotesk + Switzer",
   Cache: "Bộ nhớ đệm",
   "Cache folder": "Thư mục bộ nhớ đệm",
   "Cached on {name}": "Đã lưu vào bộ nhớ đệm trên {name}",
@@ -267,38 +245,27 @@ const sweep: Record<string, string> = {
   "Can manage members and posts": "Có thể quản lý thành viên và bài đăng",
   "Can post and take part": "Có thể đăng bài và tham gia",
   "Can post, moderate and invite": "Có thể đăng bài, kiểm duyệt và mời",
-  "Captions, eyebrows.": "Chú thích, tiêu đề phụ.",
   "Captured directly from a film reel via a telecine machine. Picture is solid but colors can drift, and these are rare. Treat it as a stand-in until the official release lands.":
     "Được thu trực tiếp từ cuộn phim bằng máy telecine. Hình ảnh khá tốt nhưng màu sắc có thể lệch, và loại bản này rất hiếm. Chỉ nên dùng tạm cho đến khi có bản phát hành chính thức.",
   "Card behaviour": "Cách thẻ hoạt động",
-  "Cards, panels.": "Thẻ, bảng.",
   Casting: "Truyền phát",
-  "Change key": "Đổi phím",
   "Change server": "Đổi máy chủ",
   "Change source, current source {name}": "Đổi nguồn, nguồn hiện tại là {name}",
-  "Change the look": "Thay đổi giao diện",
   "Changes not saved to your Harbor account yet": "Các thay đổi chưa được lưu vào tài khoản Harbor",
-  "Changes you make below will be saved on this computer, but they will not reach your TV. This is a fault in Harbor, not something you did.":
-    "Các thay đổi bên dưới sẽ được lưu trên máy tính này, nhưng không được chuyển đến TV. Đây là lỗi của Harbor, không phải do bạn.",
   "Character of the Year": "Nhân vật của năm",
   "Charities to give to instead": "Các tổ chức từ thiện khác để quyên góp",
-  "Checking your connection": "Đang kiểm tra kết nối",
   "Checks that this network can reach trackers and peers.":
     "Kiểm tra xem mạng này có thể kết nối với tracker và peer hay không.",
   "Chinese (Donghua)": "Trung Quốc (Donghua)",
   Chips: "Thẻ chọn",
   "Choose API in the left sidebar.": "Chọn API ở thanh bên trái.",
   "Choose a source instead": "Chọn nguồn khác",
-  "Choose image": "Chọn hình ảnh",
   "Choose source": "Chọn nguồn",
   "Choose your language": "Chọn ngôn ngữ",
-  "Choose your username": "Chọn tên người dùng",
   "Choosing a track": "Đang chọn bản âm thanh",
   Cinema: "Điện ảnh",
   Circle: "Hình tròn",
   Claim: "Nhận",
-  "Claim a handle": "Nhận tên định danh",
-  "Claim your @handle": "Nhận @tên định danh",
   "Classic Hollywood": "Hollywood kinh điển",
   "Clears the URL from Harbor. The Worker keeps running on Cloudflare.":
     "Xóa URL khỏi Harbor. Worker vẫn tiếp tục chạy trên Cloudflare.",
@@ -313,7 +280,6 @@ const sweep: Record<string, string> = {
   Combo: "Tổ hợp",
   "Comments and reviews on detail pages stay blurred until you reveal them, even when they are not tagged as spoilers. This one switch covers Trakt and Letterboxd.":
     "Bình luận và bài đánh giá trên trang chi tiết sẽ bị làm mờ cho đến khi bạn hiển thị, ngay cả khi không được gắn nhãn tiết lộ nội dung. Công tắc này áp dụng cho cả Trakt và Letterboxd.",
-  "Community collections are unavailable right now.": "Bộ sưu tập cộng đồng hiện không khả dụng.",
   "Compare before and after": "So sánh trước và sau",
   "Comparison by {credit}": "So sánh bởi {credit}",
   Configure: "Cấu hình",
@@ -326,12 +292,10 @@ const sweep: Record<string, string> = {
   Contender: "Ứng viên",
   Contenders: "Các ứng viên",
   Content: "Nội dung",
-  "Content Advisory": "Cảnh báo nội dung",
   "Content filters (hide anime / manga / live tv / sports / adult)":
     "Bộ lọc nội dung (ẩn anime / manga / truyền hình trực tiếp / thể thao / người lớn)",
   "Continue Watching first, then your addon catalogs in install order.":
     "Xem tiếp trước, sau đó đến danh mục tiện ích bổ sung theo thứ tự cài đặt.",
-  "Continue with Discord": "Tiếp tục với Discord",
   "Contrast Adaptive Sharpening": "Làm nét thích ứng theo độ tương phản",
   "Contrast Adaptive Sharpening (CAS)": "Làm nét thích ứng theo độ tương phản (CAS)",
   "Controller connected": "Đã kết nối tay cầm",
@@ -362,7 +326,6 @@ const sweep: Record<string, string> = {
   "Couldn't load series": "Không thể tải phim bộ",
   "Couldn't load this playlist": "Không thể tải danh sách phát này",
   "Couldn't load your library. Try refreshing.": "Không thể tải thư viện. Hãy thử làm mới.",
-  "Couldn't post right now, try again": "Hiện không thể đăng, hãy thử lại",
   "Couldn't reach AniList. Check the connection and reopen Big Picture.":
     "Không thể kết nối với AniList. Hãy kiểm tra kết nối rồi mở lại Big Picture.",
   "Couldn't reach Harbor. Showing this device only.":
@@ -419,10 +382,8 @@ const sweep: Record<string, string> = {
   "Detail recovery": "Khôi phục chi tiết",
   Devices: "Thiết bị",
   Diagnostics: "Chẩn đoán",
-  "Didn't get it? Send another code": "Chưa nhận được? Gửi mã khác",
   "Discord confirmed. Pick a username and password to finish.":
     "Đã xác nhận Discord. Chọn tên người dùng và mật khẩu để hoàn tất.",
-  "Discord linked": "Đã liên kết Discord",
   "Dismiss all": "Bỏ qua tất cả",
   "Disney+": "Disney+",
   "Display language on the TV": "Ngôn ngữ hiển thị trên TV",
@@ -446,14 +407,8 @@ const sweep: Record<string, string> = {
   Dracula: "Dracula",
   "Drag a dial and watch the still update. Each dial resets on its own.":
     "Kéo núm xoay và xem ảnh tĩnh cập nhật. Mỗi núm tự đặt lại.",
-  "Drift through cinematic backdrops while Harbor sits idle.":
-    "Trình chiếu các ảnh nền điện ảnh khi Harbor ở trạng thái chờ.",
-  "Drops anything already finished out of the browse rows.":
-    "Ẩn mọi nội dung đã xem xong khỏi các hàng duyệt.",
   "DualSense connected": "Đã kết nối DualSense",
   ED: "ED",
-  "Each curve shows how much of the bright range it keeps before rolling off.":
-    "Mỗi đường cong cho biết mức độ giữ lại dải sáng trước khi giảm dần.",
   "Each shader is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
     "Mỗi shader do tác giả lưu trữ, không đi kèm Harbor. Hãy tải xuống những shader bạn muốn; Harbor sẽ xâu chuỗi chúng theo đúng thứ tự và áp dụng trong trình phát.",
   "Each style keeps its own arrangement, icons and profiles, so switching back and forth never loses work.":
@@ -464,8 +419,6 @@ const sweep: Record<string, string> = {
   "Edge weight": "Độ dày viền",
   "Edge-aware sharpening that lifts soft detail without the halos of a naive sharpen. An alternative to CAS, run one or the other, not both.":
     "Làm nét theo cạnh, giúp khôi phục chi tiết bị mờ mà không tạo quầng sáng như cách làm nét thông thường. Đây là lựa chọn thay thế cho CAS; chỉ dùng một trong hai, không dùng cả hai.",
-  "Editing the TV": "Chỉnh sửa TV",
-  "Editing the TV for {name}": "Chỉnh sửa TV cho {name}",
   ElegantFin: "ElegantFin",
   Elevated: "Nâng cao",
   "Embed a YouTube video": "Nhúng video YouTube",
@@ -488,12 +441,9 @@ const sweep: Record<string, string> = {
   "Episode spoilers on the TV": "Tiết lộ nội dung tập trên TV",
   "Episode titles, network info, and the alternate orderings.":
     "Tên tập, thông tin đài phát sóng và các thứ tự thay thế.",
-  "Errors, destructive.": "Lỗi, thao tác phá hủy.",
   Esportes: "Thể thao",
   "Every 15 min": "Mỗi 15 phút",
   "Every 30 min": "Mỗi 30 phút",
-  "Every Harbor that announces itself on this network appears here as it answers, with the theme it is wearing.":
-    "Mọi Harbor tự thông báo trên mạng này sẽ xuất hiện tại đây khi phản hồi, cùng với giao diện đang sử dụng.",
   "Every addon": "Mọi tiện ích bổ sung",
   "Every episode of the season uses that same release.":
     "Mọi tập trong mùa đều dùng cùng bản phát hành đó.",
@@ -511,14 +461,10 @@ const sweep: Record<string, string> = {
     "Mọi nội dung trên trang này được lưu vào tài khoản Harbor của bạn. TV sẽ đọc chúng vào lần kiểm tra tiếp theo, nên bạn có thể thiết lập mọi thứ tại đây mà không cần dùng đến điều khiển từ xa.",
   "Everything on this page of {genre} is hidden by your anime filter.":
     "Mọi nội dung trên trang {genre} này đều bị bộ lọc anime của bạn ẩn.",
-  "Everything you pick is saved into one file. Restoring it later only touches what is in the file. Your Stremio sign-in is always left out.":
-    "Mọi mục bạn chọn đều được lưu vào một tệp. Khi khôi phục sau này, chỉ nội dung trong tệp bị thay đổi. Thông tin đăng nhập Stremio của bạn luôn được loại trừ.",
   "Excellence Prize": "Giải Xuất sắc",
   Expand: "Mở rộng",
   "Export your setup": "Xuất cấu hình của bạn",
   "Export {n} sections": "Xuất {n} mục",
-  "Extra scores are dropped from the end of the chip. Turn scores on or off in the list above.":
-    "Các điểm số bổ sung sẽ bị loại khỏi cuối nhãn. Bật hoặc tắt điểm số trong danh sách phía trên.",
   "E{e}": "T{e}",
   FSRCNNX: "FSRCNNX",
   "FSRCNNX neural upscaler": "Bộ nâng cấp hình ảnh bằng mạng nơ-ron FSRCNNX",
@@ -532,10 +478,6 @@ const sweep: Record<string, string> = {
   Feishin: "Feishin",
   "Fetches a small public test file over P2P, then reports UDP and HTTPS egress, DHT bootstrap and tracker reachability step by step.":
     "Tải một tệp thử nghiệm công khai nhỏ qua P2P, sau đó báo cáo từng bước về kết nối ra ngoài qua UDP và HTTPS, quá trình khởi động DHT và khả năng kết nối với tracker.",
-  "Filename hidden": "Đã ẩn tên tệp",
-  "Filename shown": "Đã hiện tên tệp",
-  "Files smaller than this are skipped when scanning a folder.":
-    "Các tệp nhỏ hơn mức này sẽ bị bỏ qua khi quét thư mục.",
   "Fill the gaps": "Lấp đầy khoảng trống",
   "Fills the screen, edges cropped away": "Lấp đầy màn hình, cắt bớt các cạnh",
   "Fills the screen, picture distorted": "Lấp đầy màn hình, hình ảnh bị méo",
@@ -547,8 +489,6 @@ const sweep: Record<string, string> = {
     "Thông tin phim đã tham gia lấy từ TMDB. Thêm khóa trong phần Thiết lập để hiển thị nội dung trên trang này.",
   "Find more": "Tìm thêm",
   "Finding titles…": "Đang tìm nội dung…",
-  "Fine tuning": "Tinh chỉnh",
-  "Finish creating my account": "Hoàn tất tạo tài khoản",
   "Finish later": "Hoàn tất sau",
   "Finish setup on your phone": "Hoàn tất thiết lập trên điện thoại",
   "First match wins. Most people need only one.":
@@ -568,14 +508,12 @@ const sweep: Record<string, string> = {
   Forever: "Vĩnh viễn",
   "Found peers, no data yet": "Đã tìm thấy máy ngang hàng, chưa có dữ liệu",
   "Four things worth checking once.": "Bốn mục đáng kiểm tra một lần.",
-  "Fraunces + Inter": "Fraunces + Inter",
   "Free, about two minutes. It unlocks Trending, In Theaters, Top Rated and every streaming service row.":
     "Miễn phí, mất khoảng hai phút. Mở khóa Thịnh hành, Đang chiếu tại rạp, Được đánh giá cao nhất và hàng của mọi dịch vụ phát trực tuyến.",
   "Free, two minutes. Unlocks Trending, In Theaters, Top Rated and every service rail.":
     "Miễn phí, mất hai phút. Mở khóa Thịnh hành, Đang chiếu tại rạp, Được đánh giá cao nhất và hàng của mọi dịch vụ.",
   "French cinema": "Điện ảnh Pháp",
   "Fresh from the studio": "Mới từ hãng phim",
-  "Fresh looks shared by the Harbor community": "Giao diện mới do cộng đồng Harbor chia sẻ",
   "Frightening & Intense Scenes": "Cảnh đáng sợ & căng thẳng",
   "From Japan": "Từ Nhật Bản",
   "From Korea": "Từ Hàn Quốc",
@@ -589,7 +527,6 @@ const sweep: Record<string, string> = {
     "Bề mặt kính mờ khúc xạ trên các nút điều khiển nổi của Harbor.",
   Fubo: "Fubo",
   FuboTV: "FuboTV",
-  "Full control of the group": "Toàn quyền kiểm soát nhóm",
   "Full description": "Mô tả đầy đủ",
   Gemini: "Gemini",
   "General Sans": "General Sans",
@@ -597,7 +534,6 @@ const sweep: Record<string, string> = {
     "Các kệ thể loại được tạo từ TMDB. Thêm khóa trong phần Thiết lập để hiển thị kệ này.",
   "Get a free key at opensubtitles.com": "Nhận khóa miễn phí tại opensubtitles.com",
   "Get a relay": "Nhận relay",
-  "Give each addon": "Cấp cho từng tiện ích bổ sung",
   "Glow and title": "Hiệu ứng phát sáng và tiêu đề",
   "Golden Globe": "Quả cầu vàng",
   "Golden Years": "Những năm tháng hoàng kim",
@@ -656,7 +592,6 @@ const sweep: Record<string, string> = {
   "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.":
     "Tính năng chuyển đổi HDR sang SDR tích hợp của Harbor đang bật. Hãy tắt tính năng này trong phần Tinh chỉnh video để dùng tùy chọn này. Bật cả hai sẽ khiến hình ảnh bị xử lý hai lần.",
   "Harbor's own bar": "Thanh riêng của Harbor",
-  "Harbor's own community server": "Máy chủ cộng đồng riêng của Harbor",
   "Harbor's public relay": "Relay công khai của Harbor",
   "Harbors on your network": "Các Harbor trên mạng của bạn",
   "Hard outline": "Viền đậm",
@@ -680,8 +615,6 @@ const sweep: Record<string, string> = {
   "Hide watched in catalogs": "Ẩn nội dung đã xem trong danh mục",
   "High quality": "Chất lượng cao",
   "Highest rated": "Được đánh giá cao nhất",
-  "Highlight, progress.": "Tô sáng, tiến trình.",
-  "Highlighted blocks.": "Các khối được tô sáng.",
   "Hold for more options": "Nhấn giữ để xem thêm tùy chọn",
   "Home catalogs": "Danh mục trang chủ",
   "Home layout on the TV": "Bố cục trang chủ trên TV",
@@ -692,10 +625,6 @@ const sweep: Record<string, string> = {
   "Hover the row": "Di chuột qua hàng",
   "How Watch Together and the window buttons are drawn.":
     "Cách hiển thị Xem cùng nhau và các nút cửa sổ.",
-  "How large a backdrop image the TV fetches. It does not change video quality. Balanced is the safe choice on older hardware.":
-    "Kích thước ảnh nền mà TV tải. Cài đặt này không thay đổi chất lượng video. Cân bằng là lựa chọn an toàn cho thiết bị cũ.",
-  "How long Harbor waits before drifting off.":
-    "Khoảng thời gian Harbor chờ trước khi chuyển sang trạng thái nghỉ.",
   "How long a saved frame sticks around before the oldest roll off.":
     "Khoảng thời gian giữ lại khung hình đã lưu trước khi khung hình cũ nhất bị xóa.",
   "How long files stay": "Thời gian lưu tệp",
@@ -711,11 +640,9 @@ const sweep: Record<string, string> = {
   "How to fix": "Cách khắc phục",
   Hulu: "Hulu",
   "I already have a TMDB account": "Tôi đã có tài khoản TMDB",
-  "I already have one": "Tôi đã có tài khoản",
   "I have one": "Tôi có tài khoản",
   "I have saved my recovery code": "Tôi đã lưu mã khôi phục",
   "I need to sign up": "Tôi cần đăng ký",
-  "IBM Plex": "IBM Plex",
   "Identify song": "Nhận diện bài hát",
   "Identify the current song": "Nhận diện bài hát hiện tại",
   "Idle for now": "Hiện đang rảnh",
@@ -733,7 +660,6 @@ const sweep: Record<string, string> = {
   "In sync": "Đã đồng bộ",
   "In the running this awards season, from the latest nominations and wins.":
     "Những tác phẩm tranh giải mùa giải thưởng này, dựa trên các đề cử và chiến thắng mới nhất.",
-  "In the sidebar": "Trong thanh bên",
   "In {name}": "Trong {name}",
   "Increase interface scale": "Tăng tỷ lệ giao diện",
   Independent: "Độc lập",
@@ -750,8 +676,6 @@ const sweep: Record<string, string> = {
   "Interface scale (accessibility)": "Tỷ lệ giao diện (trợ năng)",
   "Interface sounds on the TV": "Âm thanh giao diện trên TV",
   "Internet speed / bandwidth": "Tốc độ Internet / băng thông",
-  "Interpolation invents frames between the drawn ones, so a pan travels in many small moves instead of a few big jumps.":
-    "Nội suy tạo thêm khung hình giữa các khung hình gốc, giúp cảnh lia máy chuyển động qua nhiều bước nhỏ thay vì vài bước nhảy lớn.",
   Intros: "Đoạn mở đầu",
   Italic: "In nghiêng",
   "JMAF (detail logo)": "JMAF (logo chi tiết)",
@@ -784,7 +708,6 @@ const sweep: Record<string, string> = {
   "Last 5 years": "5 năm qua",
   "Last few years": "Vài năm gần đây",
   Later: "Để sau",
-  "Latest chapters": "Chương mới nhất",
   "Layout, time format and volume style apply when you save.":
     "Bố cục, định dạng thời gian và kiểu âm lượng sẽ được áp dụng khi lưu.",
   Lead: "Vai chính",
@@ -793,7 +716,6 @@ const sweep: Record<string, string> = {
   "Leave setup?": "Thoát thiết lập?",
   "Leave this blank to keep it off, or enter the address of a server you run yourself.":
     "Để trống để tắt, hoặc nhập địa chỉ máy chủ do bạn tự chạy.",
-  "Let the TV keep its own theme": "Giữ nguyên giao diện riêng của TV",
   "Letterboxd connection": "Kết nối Letterboxd",
   "Letterboxd, Trakt, Metacritic, and audience scores.":
     "Điểm Letterboxd, Trakt, Metacritic và khán giả.",
@@ -801,10 +723,6 @@ const sweep: Record<string, string> = {
     "Đang đồng bộ thư viện, tiến độ xem và tiện ích bổ sung.",
   "Lifestyle & Reality": "Đời sống & Truyền hình thực tế",
   "Lightest, for weaker cards.": "Nhẹ nhất, dành cho card yếu hơn.",
-  "Link Discord": "Liên kết Discord",
-  "Link a title": "Liên kết một tựa phim",
-  "Linked as {username}": "Đã liên kết với tên {username}",
-  "Linked to your Harbor account.": "Đã liên kết với tài khoản Harbor của bạn.",
   "Listening for Harbors": "Đang tìm Harbor",
   "Live TV source": "Nguồn TV trực tiếp",
   "Live TV sources": "Nguồn TV trực tiếp",
@@ -814,7 +732,6 @@ const sweep: Record<string, string> = {
   "Loading more collections...": "Đang tải thêm bộ sưu tập...",
   "Loads a backup file and restores exactly what it contains, without touching the rest of your setup. Your Stremio sign-in on this device stays as is.":
     "Tải tệp sao lưu và khôi phục chính xác nội dung trong đó mà không ảnh hưởng đến phần thiết lập còn lại. Trạng thái đăng nhập Stremio trên thiết bị này được giữ nguyên.",
-  "Local folder": "Thư mục cục bộ",
   "Local time": "Giờ địa phương",
   "Local P2P engine": "Công cụ P2P cục bộ",
   "Lock player controls": "Khóa điều khiển trình phát",
@@ -847,13 +764,9 @@ const sweep: Record<string, string> = {
     "Phóng to mọi thứ để dễ đọc hơn: thanh bên, menu, cửa sổ bật lên và mọi trang.",
   "Manage members and posts": "Quản lý thành viên và bài đăng",
   Manager: "Quản lý",
-  Managers: "Quản lý",
   Marquee: "Chữ chạy",
-  "Match this computer": "Khớp với máy tính này",
-  "Matching titles to Harbor": "Đang đối chiếu tựa phim với Harbor",
   Max: "Tối đa",
   "Max {n} GB": "Tối đa {n} GB",
-  "Menu / Options": "Menu / Tùy chọn",
   Metadata: "Siêu dữ liệu",
   "Metadata export": "Xuất siêu dữ liệu",
   "Metadata providers (TMDB, OMDb, RPDB, MDBList, Fanart, TVDB)":
@@ -875,7 +788,6 @@ const sweep: Record<string, string> = {
   "More shaders": "Thêm shader",
   "Most Heartwarming Scene": "Cảnh ấm áp nhất",
   "Must Protect Character": "Nhân vật đáng được bảo vệ",
-  "Muted text": "Văn bản giảm nổi bật",
   "My collection": "Bộ sưu tập của tôi",
   NASCAR: "NASCAR",
   NBA: "NBA",
@@ -905,8 +817,6 @@ const sweep: Record<string, string> = {
   "New Face Award": "Giải Gương mặt mới",
   "New Hollywood": "Hollywood mới",
   "New releases": "Mới phát hành",
-  "New versions are ready for themes you saved.":
-    "Đã có phiên bản mới cho các giao diện bạn đã lưu.",
   News: "Tin tức",
   "Next episode prompt & auto-play": "Lời nhắc tập tiếp theo và tự động phát",
   "No Harbor account yet": "Chưa có tài khoản Harbor",
@@ -914,8 +824,6 @@ const sweep: Record<string, string> = {
   "No channels here": "Không có kênh nào ở đây",
   "No entries on your AniList lists yet.": "Danh sách AniList của bạn chưa có mục nào.",
   "No entries on your MyAnimeList lists yet.": "Danh sách MyAnimeList của bạn chưa có mục nào.",
-  "No favorites yet. Save a movie or show to see it here.":
-    "Chưa có mục yêu thích. Hãy lưu một phim lẻ hoặc phim bộ để xem tại đây.",
   "No files from your computer yet. Add a folder in Settings.":
     "Chưa có tệp nào từ máy tính. Thêm thư mục trong Cài đặt.",
   "No filter": "Không có bộ lọc",
@@ -930,8 +838,6 @@ const sweep: Record<string, string> = {
   "No sources match your filter. Showing all sources.":
     "Không có nguồn nào khớp với bộ lọc. Đang hiển thị tất cả nguồn.",
   "No subtitle languages set": "Chưa đặt ngôn ngữ phụ đề",
-  "Nobody has shared a collection yet.": "Chưa có ai chia sẻ bộ sưu tập.",
-  "Nobody told the sea.": "Không ai báo cho biển cả.",
   Noir: "Phim đen",
   Nord: "Nord",
   "Not connected": "Chưa kết nối",
@@ -970,17 +876,13 @@ const sweep: Record<string, string> = {
   "On its way": "Đang đến",
   "On right now": "Đang chiếu",
   "On screen": "Trên màn hình",
-  "On the taskbar": "Trên thanh tác vụ",
   "On themoviedb.org, open Settings.": "Trên themoviedb.org, mở Cài đặt.",
   "Onboarding & hints": "Hướng dẫn ban đầu và gợi ý",
-  "One @name that finds you across Harbor.": "Một @name để mọi người tìm thấy bạn trên Harbor.",
-  "One Harbor, every screen.": "Một Harbor, mọi màn hình.",
   "One release": "Một bản phát hành",
   "One-tap looks": "Giao diện một chạm",
   "Only on anime": "Chỉ với anime",
   "Only show titles in these original languages on the Home rows. Leave all off to show everything.":
     "Chỉ hiển thị trên các hàng Trang chủ những tựa phim có ngôn ngữ gốc này. Tắt tất cả để hiển thị mọi nội dung.",
-  "Only when I press play": "Chỉ khi tôi nhấn phát",
   "Open Account": "Mở Tài khoản",
   "Open AniList profile": "Mở hồ sơ AniList",
   "Open Harbor on desktop to link Discord.": "Mở Harbor trên máy tính để liên kết Discord.",
@@ -996,8 +898,6 @@ const sweep: Record<string, string> = {
     "Mở thư mục chứa bộ nhớ đệm DHT và dữ liệu truyền đang hoạt động.",
   "Opens the free signup page": "Mở trang đăng ký miễn phí",
   "Opens your API settings page": "Mở trang cài đặt API",
-  "Optional. Add one to turn on automatic subtitle sync.":
-    "Không bắt buộc. Thêm khóa để bật tự động đồng bộ phụ đề.",
   "Other devices": "Thiết bị khác",
   "Over the cap, the oldest files are deleted first.":
     "Khi vượt giới hạn, các tệp cũ nhất sẽ bị xóa trước.",
@@ -1010,7 +910,6 @@ const sweep: Record<string, string> = {
   Packs: "Gói",
   "Packs stay hosted by their maker. Harbor keeps the link, not the artwork.":
     "Các gói vẫn do nhà tạo lập lưu trữ. Harbor chỉ giữ liên kết, không giữ hình ảnh.",
-  "Page base.": "Nền trang.",
   "Paid. Bakes scores into the poster image itself.":
     "Có tính phí. Nhúng điểm số trực tiếp vào ảnh áp phích.",
   Pair: "Ghép nối",
@@ -1029,7 +928,6 @@ const sweep: Record<string, string> = {
   "Paste any YouTube link. Watch, share, shorts or embed all work.":
     "Dán liên kết YouTube bất kỳ. Các liên kết xem, chia sẻ, Shorts hoặc nhúng đều dùng được.",
   "Paste your OpenSubtitles API key": "Dán khóa API OpenSubtitles",
-  "Paste your key": "Dán khóa của bạn",
   "Paste your v3 API key": "Dán khóa API v3",
   Peacock: "Peacock",
   "Peers, speed and progress on the player while a P2P stream plays. Sits top left, clear of the exit button.":
@@ -1081,15 +979,11 @@ const sweep: Record<string, string> = {
   "Player engine on the TV": "Công cụ phát trên TV",
   "Player layout / chrome": "Bố cục / giao diện trình phát",
   "Playlist address": "Địa chỉ danh sách phát",
-  "Plays the best stream straight away.": "Phát ngay luồng tốt nhất.",
-  "Plays the trailer behind the hero after a short pause.":
-    "Phát trailer phía sau ảnh nổi bật sau một khoảng dừng ngắn.",
   "Plus Jakarta Sans": "Plus Jakarta Sans",
   "Pluto TV": "Pluto TV",
   "Pop out subtitles": "Tách phụ đề ra",
   "Pop the video into a small always-on-top window, or restore it.":
     "Đưa video vào cửa sổ nhỏ luôn nổi trên cùng hoặc khôi phục video.",
-  "Popular Manga": "Manga phổ biến",
   "Portuguese (Brazil)": "Tiếng Bồ Đào Nha (Brazil)",
   "Post, moderate and invite": "Đăng bài, kiểm duyệt và mời",
   "Poster card size": "Kích thước thẻ áp phích",
@@ -1105,8 +999,6 @@ const sweep: Record<string, string> = {
     "Nhấn Phát để Harbor tự chọn nguồn thay vì mở danh sách.",
   "Press the star on any channel to keep it at the top of the guide.":
     "Nhấn biểu tượng ngôi sao trên bất kỳ kênh nào để giữ kênh đó ở đầu lịch phát sóng.",
-  "Preview style": "Kiểu xem trước",
-  "Primary copy.": "Bản chính.",
   "Privacy & tracker blocking": "Quyền riêng tư và chặn trình theo dõi",
   "Private mode is on, so nothing is looked up or contributed from this device.":
     "Chế độ riêng tư đang bật nên thiết bị này không tra cứu hay đóng góp dữ liệu nào.",
@@ -1114,10 +1006,8 @@ const sweep: Record<string, string> = {
     "Chế độ riêng tư chặn mọi liên lạc hai chiều với máy chủ này.",
   Profanity: "Ngôn từ tục tĩu",
   "Profiles (switch, add, edit)": "Hồ sơ (chuyển, thêm, chỉnh sửa)",
-  "Provider keys": "Khóa nhà cung cấp",
   "Publish a theme, share a list, keep both when you reinstall.":
     "Xuất bản giao diện, chia sẻ danh sách và giữ lại cả hai khi cài đặt lại.",
-  "Publish themes": "Xuất bản giao diện",
   "Pulled from your Stremio account.": "Lấy từ tài khoản Stremio của bạn.",
   "Puts a Big Picture button in the top bar so you can switch to the ten-foot layout in one click. The keyboard shortcut keeps working either way.":
     "Thêm nút Màn hình lớn vào thanh trên cùng để bạn chuyển sang bố cục xem từ xa chỉ bằng một lần nhấp. Phím tắt vẫn hoạt động dù tùy chọn này bật hay tắt.",
@@ -1138,11 +1028,8 @@ const sweep: Record<string, string> = {
   "Radius 3": "Bán kính 3",
   "Radius 4": "Bán kính 4",
   Rainbow: "Cầu vồng",
-  Raised: "Nổi",
-  "Ranked in the order you turn them on.": "Xếp hạng theo thứ tự bạn bật.",
   "Re-download": "Tải xuống lại",
   "Reaching your TV": "Đang kết nối với TV",
-  "Read manga files you already have": "Đọc các tệp manga hiện có",
   "Read the rest": "Đọc phần còn lại",
   "Reading this device": "Đang đọc thiết bị này",
   "Ready to play": "Sẵn sàng phát",
@@ -1154,7 +1041,6 @@ const sweep: Record<string, string> = {
   "Recent picks": "Lựa chọn gần đây",
   "Recent releases": "Mới phát hành",
   "Recover via Discord": "Khôi phục qua Discord",
-  "Recover via a code sent to Discord": "Khôi phục bằng mã gửi đến Discord",
   "Recovery code": "Mã khôi phục",
   "Rede aberta": "Truyền hình miễn phí",
   "Reference quality, very heavy.": "Chất lượng tham chiếu, rất nặng.",
@@ -1173,7 +1059,6 @@ const sweep: Record<string, string> = {
   "Reopening a title within this window resumes instead of re-downloading.":
     "Mở lại một tiêu đề trong khoảng thời gian này sẽ tiếp tục thay vì tải xuống lại.",
   Repair: "Sửa chữa",
-  "Replace selected data?": "Thay thế dữ liệu đã chọn?",
   "Replays the exact source you used last time.": "Phát lại đúng nguồn đã dùng lần trước.",
   "Reset interface scale": "Đặt lại tỷ lệ giao diện",
   "Reset layout to defaults": "Đặt lại bố cục về mặc định",
@@ -1192,7 +1077,6 @@ const sweep: Record<string, string> = {
     "Điểm Rotten Tomatoes, Metacritic, Letterboxd, Trakt và Simkl trên TV yêu cầu nhập khóa MDBList trên TV.",
   "Row & player title size": "Cỡ tiêu đề hàng & trình phát",
   Rows: "Hàng",
-  "Rows on Home": "Hàng trên Trang chủ",
   Royal: "Hoàng gia",
   Rules: "Quy tắc",
   "Run Anime4K on everything, not just anime": "Chạy Anime4K cho mọi nội dung, không chỉ anime",
@@ -1202,7 +1086,6 @@ const sweep: Record<string, string> = {
     "Chạy sau bộ nâng cấp độ phân giải để khôi phục chi tiết và độ sắc nét bị bộ nhân đôi làm giảm. Tốt nhất nên dùng cùng FSRCNNX hoặc RAVU, không dùng riêng.",
   "Runs on Cloudflare's free Workers tier. Takes about two minutes, and you can stop it from here later.":
     "Chạy trên gói Workers miễn phí của Cloudflare. Mất khoảng hai phút và sau này bạn có thể dừng tại đây.",
-  "Runs the group": "Điều hành nhóm",
   "SAG Award": "Giải SAG",
   SETUP: "THIẾT LẬP",
   SSimSuperRes: "SSimSuperRes",
@@ -1225,27 +1108,21 @@ const sweep: Record<string, string> = {
   "Save your recovery code": "Lưu mã khôi phục",
   "Saved on that device. You can close this page, or use this phone as a remote.":
     "Đã lưu trên thiết bị đó. Bạn có thể đóng trang này hoặc dùng điện thoại này làm điều khiển từ xa.",
-  "Saved on this device": "Đã lưu trên thiết bị này",
   "Saved on this device. Another Harbor install starts fresh.":
     "Đã lưu trên thiết bị này. Bản cài đặt Harbor khác sẽ bắt đầu mới.",
   "Saved {when} from Harbor {app}. Your Stremio sign-in stays as is.":
     "Đã lưu {when} từ Harbor {app}. Trạng thái đăng nhập Stremio của bạn vẫn giữ nguyên.",
   "Saves the relay URL and your Cloudflare token to a file.":
     "Lưu URL chuyển tiếp và token Cloudflare của bạn vào một tệp.",
-  "Saving to your profile": "Đang lưu vào hồ sơ của bạn",
   "Scales the whole interface live as you drag.":
     "Thay đổi tỷ lệ toàn bộ giao diện theo thời gian thực khi bạn kéo.",
   "Scan this with your phone camera to open the Harbor remote, then type straight into the search box.":
     "Quét mã này bằng camera điện thoại để mở điều khiển Harbor, rồi nhập trực tiếp vào ô tìm kiếm.",
   "Sci-fi, fantasy & horror": "Khoa học viễn tưởng, kỳ ảo & kinh dị",
   "Search every source again": "Tìm kiếm lại mọi nguồn",
-  "Search languages (Tamil, Telugu, ...)": "Tìm kiếm ngôn ngữ (Tamil, Telugu, ...)",
   "Search title": "Tìm kiếm tiêu đề",
   "Search your library": "Tìm kiếm trong thư viện",
-  "Searching works without a key. A key lets Harbor line subtitles up with the audio automatically.":
-    "Có thể tìm kiếm mà không cần khóa. Khóa giúp Harbor tự động căn phụ đề khớp với âm thanh.",
   "Second line": "Dòng thứ hai",
-  "Secondary copy.": "Bản sao phụ.",
   "See every TVDB list": "Xem mọi danh sách TVDB",
   "See the difference": "Xem điểm khác biệt",
   "See what the people you follow are watching right now.":
@@ -1253,21 +1130,14 @@ const sweep: Record<string, string> = {
   Seek: "Tua",
   'Select "Request an API key" and pick Developer.':
     'Chọn "Request an API key" rồi chọn Developer.',
-  "Send code": "Gửi mã",
-  "Send the theme you are looking at right now, exactly as it is here.":
-    "Gửi chủ đề bạn đang xem ngay lúc này, giữ nguyên chính xác như ở đây.",
-  "Send to TV": "Gửi tới TV",
-  "Send to TV now": "Gửi tới TV ngay",
   Sending: "Đang gửi",
   "Sending to that Harbor": "Đang gửi đến Harbor đó",
   "Sending to your TV": "Đang gửi đến TV của bạn",
   Sent: "Đã gửi",
-  "Sentient + Switzer": "Sentient + Switzer",
   Server: "Máy chủ",
   "Server and privacy": "Máy chủ và quyền riêng tư",
   Services: "Dịch vụ",
   "Services you have": "Dịch vụ bạn có",
-  "Session ID or v4 access token": "ID phiên hoặc mã truy cập v4",
   "Set up Anime4K": "Thiết lập Anime4K",
   "Set up Harbor": "Thiết lập Harbor",
   "Set up my TV from this computer": "Thiết lập TV từ máy tính này",
@@ -1295,29 +1165,19 @@ const sweep: Record<string, string> = {
   "Show an on disk badge on cards": "Hiển thị huy hiệu có trên ổ đĩa trên thẻ",
   "Show episode descriptions": "Hiển thị mô tả tập",
   "Show episode ratings": "Hiển thị điểm đánh giá tập",
-  "Show every stream, with no quality preference applied.":
-    "Hiển thị mọi luồng phát, không áp dụng tùy chọn chất lượng.",
   "Show everything": "Hiển thị tất cả",
   "Show instructions": "Hiển thị hướng dẫn",
-  "Show off your taste": "Thể hiện gu của bạn",
   "Show pages (resume scroll)": "Trang phim bộ (tiếp tục vị trí cuộn)",
   "Show the clock while playing": "Hiển thị đồng hồ khi phát",
-  "Show the player controls when you pause or resume using the keyboard. Turn off to keep them hidden so they do not cover subtitles.":
-    "Hiển thị các nút điều khiển trình phát khi bạn tạm dừng hoặc tiếp tục bằng bàn phím. Tắt để giữ chúng ẩn, tránh che phụ đề.",
   "Show track details": "Hiển thị chi tiết bản nhạc",
-  "Show what you are actually watching, under the title in the player.":
-    "Hiển thị nội dung bạn thực sự đang xem bên dưới tiêu đề trong trình phát.",
   "Show {label}": "Hiển thị {label}",
   "Shown at the same time as your main subtitle.": "Hiển thị cùng lúc với phụ đề chính.",
-  "Shows the stream list every time.": "Luôn hiển thị danh sách luồng phát.",
   Shrink: "Thu nhỏ",
   Shudder: "Shudder",
   "Sign in to Stremio or connect Trakt in Settings to see what you have been watching.":
     "Đăng nhập Stremio hoặc kết nối Trakt trong Cài đặt để xem nội dung bạn đã xem.",
   "Sign in to Stremio or connect Trakt in Settings to see your library here.":
     "Đăng nhập Stremio hoặc kết nối Trakt trong Cài đặt để xem thư viện tại đây.",
-  "Sign in to comment": "Đăng nhập để bình luận",
-  "Sign in with Discord": "Đăng nhập bằng Discord",
   "Sign in with a server, username and password":
     "Đăng nhập bằng máy chủ, tên người dùng và mật khẩu",
   "Signed in. Your library is on the TV.": "Đã đăng nhập. Thư viện của bạn đã có trên TV.",
@@ -1339,11 +1199,8 @@ const sweep: Record<string, string> = {
   "Skip this and Harbor still works. Your library just stays local.":
     "Bỏ qua bước này và Harbor vẫn hoạt động. Thư viện chỉ được lưu cục bộ.",
   "Skip, I can do this later": "Bỏ qua, tôi có thể làm sau",
-  "Slightly lighter than background.": "Sáng hơn nền một chút.",
   "Slowly fade between a show's backdrop images while you read the page, instead of holding one still. Only runs when the show has more than one backdrop, and never when you have pinned one or asked for reduced motion.":
     "Chuyển mờ chậm giữa các ảnh nền của phim bộ khi bạn đọc trang, thay vì giữ nguyên một ảnh. Chỉ hoạt động khi phim có nhiều ảnh nền, và không bao giờ hoạt động nếu bạn đã ghim một ảnh hoặc yêu cầu giảm chuyển động.",
-  "Small controls that sit around playback rather than in the picture.":
-    "Các nút điều khiển nhỏ nằm quanh khu vực phát thay vì trên hình ảnh.",
   "Smaller releases worth surfacing": "Các bản phát hành nhỏ đáng được giới thiệu",
   "Smooth motion (interpolation) & SVP": "Chuyển động mượt (nội suy) & SVP",
   "Smoothing off": "Tắt làm mượt",
@@ -1359,7 +1216,6 @@ const sweep: Record<string, string> = {
   "Sound on": "Bật âm thanh",
   "Sound profile": "Cấu hình âm thanh",
   "Sound style": "Kiểu âm thanh",
-  "Source extension": "Phần mở rộng nguồn",
   "Sources & library": "Nguồn & thư viện",
   "Sources by addon": "Nguồn theo tiện ích bổ sung",
   "Sources in these languages sort to the top of the picker.":
@@ -1371,7 +1227,6 @@ const sweep: Record<string, string> = {
   "Spoilers (blur)": "Nội dung tiết lộ (làm mờ)",
   Spotify: "Spotify",
   Square: "Vuông",
-  "Start as": "Bắt đầu với",
   "Start at number one": "Bắt đầu từ số một",
   "Start from a look": "Bắt đầu từ một giao diện",
   "Start from this computer": "Bắt đầu từ máy tính này",
@@ -1384,8 +1239,6 @@ const sweep: Record<string, string> = {
   Stopped: "Đã dừng",
   "Stops and starts the engine. Cached stream files are kept.":
     "Dừng và khởi động công cụ. Các tệp luồng đã lưu vào bộ nhớ đệm sẽ được giữ lại.",
-  "Stops the TV playing to an empty room all night.":
-    "Ngăn TV phát suốt đêm khi không có ai trong phòng.",
   Storage: "Bộ nhớ",
   "Straight into the apps you already pay for.": "Truy cập thẳng vào các ứng dụng bạn đã trả phí.",
   "Stream badges": "Nhãn luồng",
@@ -1417,7 +1270,6 @@ const sweep: Record<string, string> = {
   "Subtitles off": "Tắt phụ đề",
   "Subtitles on": "Bật phụ đề",
   "Subtitles: {list}": "Phụ đề: {list}",
-  "Subtle text": "Văn bản phụ",
   Surface: "Bề mặt",
   "Swap in Better Posters, PostersPlus, or your own URL template.":
     "Chuyển sang Better Posters, PostersPlus hoặc mẫu URL riêng.",
@@ -1428,10 +1280,8 @@ const sweep: Record<string, string> = {
     "Đồng bộ hồ sơ, chủ đề, danh sách và bạn bè. Bạn có thể thực hiện bất cứ lúc nào.",
   "Syncs your profile, themes, lists and friends. Optional, and you can do it later.":
     "Đồng bộ hồ sơ, chủ đề, danh sách và bạn bè. Không bắt buộc và có thể thực hiện sau.",
-  "System UI": "Giao diện hệ thống",
   "System tray & window behavior": "Khay hệ thống và cách hoạt động của cửa sổ",
   "TAAF (detail logo)": "TAAF (logo trang chi tiết)",
-  "TMDB API key (v3)": "Khóa API TMDB (v3)",
   "TMDB API key, v3 auth": "Khóa API TMDB, xác thực v3",
   "TMDB connected": "Đã kết nối TMDB",
   'TMDB did not accept that key. Check you copied the "API Key (v3 auth)" value, not the read access token.':
@@ -1442,13 +1292,9 @@ const sweep: Record<string, string> = {
   "TMDB is connected. Your TV has it.": "Đã kết nối TMDB. TV của bạn đã nhận được.",
   "TV Settings": "Cài đặt TV",
   "TV only": "Chỉ TV",
-  "TV only. Older sets crop the outer edge of the picture. Nudge Harbor inward until nothing is cut off.":
-    "Chỉ dành cho TV. TV đời cũ sẽ cắt phần rìa ngoài của hình ảnh. Dịch Harbor vào trong cho đến khi không còn phần nào bị cắt.",
   "TVDB list": "Danh sách TVDB",
   "TVDB lists are unavailable right now.": "Danh sách TVDB hiện không khả dụng.",
   Taiwanese: "Tiếng Đài Loan",
-  "Tap to switch. The pencil renames, recolors, or adds a PIN.":
-    "Nhấn để chuyển. Biểu tượng bút chì dùng để đổi tên, đổi màu hoặc thêm mã PIN.",
   Taste: "Gu xem",
   Telecine: "Telecine",
   "Telesync rip": "Bản telesync",
@@ -1473,7 +1319,6 @@ const sweep: Record<string, string> = {
   "That's every TVDB list we could find.": "Đó là tất cả danh sách TVDB chúng tôi tìm thấy.",
   "That's every TVDB list we could reach. Some are unavailable right now.":
     "Đó là tất cả danh sách TVDB chúng tôi có thể truy cập. Một số danh sách hiện không khả dụng.",
-  "That's every shared collection right now.": "Hiện chỉ có các bộ sưu tập được chia sẻ này.",
   "That's everything we could reach. Some sources are unavailable right now.":
     "Đó là tất cả nội dung chúng tôi có thể truy cập. Một số nguồn hiện không khả dụng.",
   "The CW": "The CW",
@@ -1508,8 +1353,6 @@ const sweep: Record<string, string> = {
     "Không thể kết nối với máy chủ của nhà cung cấp. Máy chủ có thể đang ngoại tuyến hoặc bạn không có kết nối mạng.",
   "The provider's server returned an error. Nothing on Harbor's side can fix this. Pick another source.":
     "Máy chủ của nhà cung cấp trả về lỗi. Harbor không thể khắc phục lỗi này. Hãy chọn nguồn khác.",
-  "The same camera pan on each setting. The lit lane is what you get right now.":
-    "Cùng một cảnh lia máy ở mỗi cài đặt. Dải sáng là kết quả bạn đang nhận được.",
   "The shape of the whole Home page. Everything below tunes the rows inside it.":
     "Bố cục tổng thể của trang chủ. Mọi tùy chọn bên dưới điều chỉnh các hàng trong trang.",
   "The source responded but the stream would not open. Try a different one.":
@@ -1520,9 +1363,6 @@ const sweep: Record<string, string> = {
   "The two clock labels are ordinary controls. Move or hide either of them in the layout editor.":
     "Hai nhãn thời gian là các nút điều khiển thông thường. Di chuyển hoặc ẩn từng nhãn trong trình chỉnh sửa bố cục.",
   TheTVDB: "TheTVDB",
-  "Theme Studio / your themes": "Theme Studio / chủ đề của bạn",
-  "Theme on the TV": "Chủ đề trên TV",
-  "Theme preset": "Mẫu chủ đề",
   "Themes and lists": "Chủ đề và danh sách",
   "Themes, lists and friends follow this account.":
     "Chủ đề, danh sách và bạn bè được đồng bộ theo tài khoản này.",
@@ -1534,7 +1374,6 @@ const sweep: Record<string, string> = {
     "Các hàng này cần khóa TMDB để hiển thị nội dung.",
   "These settings belong to a profile, and this computer is not in one. Pick a profile and the TV will follow it.":
     "Các cài đặt này thuộc về một hồ sơ, nhưng máy tính này chưa có hồ sơ. Chọn một hồ sơ để TV dùng theo cài đặt đó.",
-  "They said the harbour would be quiet tonight.": "Họ nói tối nay bến cảng sẽ yên tĩnh.",
   "Things you still do on the TV itself": "Những việc bạn vẫn thực hiện trực tiếp trên TV",
   "This Harbor takes commands from this computer. Forget it to take that back.":
     "Harbor này nhận lệnh từ máy tính này. Hãy quên thiết bị để thu hồi quyền đó.",
@@ -1568,8 +1407,6 @@ const sweep: Record<string, string> = {
   "This source isn't cached on your debrid, so Harbor would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.":
     "Nguồn này chưa được lưu vào bộ nhớ đệm trên dịch vụ debrid của bạn, nên Harbor sẽ tải trực tiếp từ các peer. Quá trình phát có thể mất một lúc để bắt đầu và có thể bị gián đoạn với torrent có ít seeder.",
   "This source rejected the stream": "Nguồn này đã từ chối luồng phát",
-  "This source stays quiet until you add a key.":
-    "Nguồn này sẽ không hoạt động cho đến khi bạn thêm khóa.",
   "Time well spent": "Thời gian thật đáng giá",
   "Titles and descriptions": "Tiêu đề và mô tả",
   Together: "Cùng nhau",
@@ -1592,7 +1429,6 @@ const sweep: Record<string, string> = {
   "Trakt connection": "Kết nối Trakt",
   "Trending, Popular, In Theaters, and the per service rails.":
     "Thịnh hành, Phổ biến, Đang chiếu rạp và các hàng nội dung theo từng dịch vụ.",
-  Trimmed: "Đã cắt gọn",
   "True stories": "Chuyện có thật",
   Tubi: "Tubi",
   "Turn Anime4K upscaling off.": "Tắt nâng cấp hình ảnh bằng Anime4K.",
@@ -1608,18 +1444,14 @@ const sweep: Record<string, string> = {
   "Turn on SVP above to choose where interpolation applies.":
     "Bật SVP ở trên để chọn nơi áp dụng nội suy.",
   "Turn on network serving": "Bật chia sẻ qua mạng",
-  "Turn this on to arm the four rules below.":
-    "Bật tùy chọn này để kích hoạt bốn quy tắc bên dưới.",
   "Turning them on": "Bật chúng",
   "Type the code showing on that Harbor.": "Nhập mã đang hiển thị trên Harbor đó.",
   Typeface: "Kiểu chữ",
-  "Typography & custom fonts": "Kiểu chữ & phông chữ tùy chỉnh",
   "UFC / MMA": "UFC / MMA",
   "Unavailable, try another.": "Không khả dụng, hãy thử mục khác.",
   Underline: "Gạch chân",
   "Unfavorite {channel}": "Bỏ yêu thích {channel}",
   Unlimited: "Không giới hạn",
-  Unlink: "Hủy liên kết",
   Unreachable: "Không thể kết nối",
   "Unsaved changes to your layout, time format and volume style.":
     "Các thay đổi về bố cục, định dạng thời gian và kiểu âm lượng chưa được lưu.",
@@ -1632,14 +1464,12 @@ const sweep: Record<string, string> = {
   "Updates & backup": "Cập nhật & sao lưu",
   "Updates & rollback": "Cập nhật & khôi phục phiên bản",
   "Updating…": "Đang cập nhật…",
-  "Upload a font": "Tải phông chữ lên",
   Upscaling: "Nâng cấp độ phân giải",
   "Use Cinemeta instead": "Dùng Cinemeta thay thế",
   "Use a different key": "Dùng khóa khác",
   "Use an existing relay": "Dùng relay hiện có",
   "Use my own server": "Dùng máy chủ riêng",
   "Use the wss:// scheme, not https://.": "Dùng giao thức wss://, không dùng https://.",
-  "Used at 55% / 25% alpha.": "Dùng ở độ trong suốt 55% / 25%.",
   "Usenet (Easynews+)": "Usenet (Easynews+)",
   "Usernames can only use letters, numbers and underscores, 3 to 24 long.":
     "Tên người dùng chỉ được gồm chữ cái, chữ số và dấu gạch dưới, dài từ 3 đến 24 ký tự.",
@@ -1664,14 +1494,10 @@ const sweep: Record<string, string> = {
   "We'll show a one-time recovery key and send it to you on Discord. Save it: it's the only way back in if you forget your password.":
     "Chúng tôi sẽ hiển thị khóa khôi phục dùng một lần và gửi khóa đó cho bạn qua Discord. Hãy lưu lại: đây là cách duy nhất để truy cập lại nếu bạn quên mật khẩu.",
   "Webhooks (Discord / Telegram)": "Webhook (Discord / Telegram)",
-  "What Play does when a movie or episode also exists on your disk.":
-    "Cách nút Phát xử lý khi phim hoặc tập cũng có trên ổ đĩa.",
   "What do you like?": "Bạn thích gì?",
   "What gets blurred": "Nội dung được làm mờ",
-  "What gets translated": "Nội dung được dịch",
   "What people watched most": "Nội dung được xem nhiều nhất",
   "What should the backup include?": "Bản sao lưu nên bao gồm những gì?",
-  "What shows on a card": "Nội dung hiển thị trên thẻ",
   "What usually fixes it": "Cách thường khắc phục được lỗi",
   "What you see": "Nội dung hiển thị",
   "What your catalogs are showing right now.": "Nội dung danh mục đang hiển thị.",
@@ -1679,24 +1505,14 @@ const sweep: Record<string, string> = {
   "What's new on the network": "Có gì mới trên mạng",
   "When playback starts, Harbor finds and loads a subtitle in one of these languages. The first available match wins, so put your main language first.":
     "Khi bắt đầu phát, Harbor sẽ tìm và tải phụ đề bằng một trong các ngôn ngữ này. Bản khớp đầu tiên tìm thấy sẽ được dùng, vì vậy hãy đặt ngôn ngữ chính của bạn lên đầu.",
-  "When you open a profile": "Khi bạn mở hồ sơ",
   "When you press Play": "Khi bạn nhấn Phát",
   "Where files live": "Vị trí lưu tệp",
-  "Where the bookmark sits on the poster.": "Vị trí dấu trang trên áp phích.",
   "Where to find the key": "Nơi tìm khóa",
-  "Whether Harbor reports playback to Simkl while you watch.":
-    "Harbor có báo cáo hoạt động phát cho Simkl khi bạn xem hay không.",
-  "Whether finishing an episode updates your AniList progress.":
-    "Việc xem hết một tập có cập nhật tiến độ AniList của bạn hay không.",
   "Whether subtitles are showing the moment a video starts.":
     "Phụ đề có hiển thị ngay khi video bắt đầu hay không.",
   "Whether the card grows over the poster or slides out beside it.":
     "Thẻ phóng to trên áp phích hay trượt ra bên cạnh.",
-  "Which Simkl lists show up as rows on your home screen.":
-    "Các danh sách Simkl hiển thị thành hàng trên màn hình chính.",
   "Which end of the poster the score chip rides on.": "Huy hiệu điểm nằm ở đầu nào của áp phích.",
-  "Which language anime titles appear in on poster cards.":
-    "Ngôn ngữ hiển thị tiêu đề anime trên thẻ áp phích.",
   "Which line sits where while both are on screen.":
     "Vị trí của từng dòng khi cả hai cùng hiển thị.",
   "Which service names the track when you tap Identify song in the player.":
@@ -1706,7 +1522,6 @@ const sweep: Record<string, string> = {
   "Which subtitle languages, in order?": "Thứ tự ưu tiên ngôn ngữ phụ đề?",
   "While auto-sync is on": "Khi bật tự động đồng bộ",
   White: "Trắng",
-  "Who pays for the servers": "Ai chi trả cho máy chủ",
   "Who watches on the TV. The roster already syncs from your account, so add people here on the computer and they appear on the TV.":
     "Những người xem trên TV. Danh sách người xem đã được đồng bộ từ tài khoản của bạn, vì vậy hãy thêm người tại đây trên máy tính và họ sẽ xuất hiện trên TV.",
   "Who's watching": "Ai đang xem",
@@ -1718,7 +1533,6 @@ const sweep: Record<string, string> = {
   "Window buttons (minimize, maximize, close)": "Nút cửa sổ (thu nhỏ, phóng to, đóng)",
   "Wipes engine data and starts fresh on a new port.":
     "Xóa dữ liệu công cụ và khởi động lại từ đầu trên cổng mới.",
-  "Wrapping up": "Sắp hoàn tất",
   "X-Ray (cast on screen)": "X-Ray (diễn viên trên màn hình)",
   "XMLTV address": "Địa chỉ XMLTV",
   "Xbox controller connected": "Đã kết nối tay cầm Xbox",
@@ -1727,8 +1541,6 @@ const sweep: Record<string, string> = {
   Yesterday: "Hôm qua",
   "You are aboard.": "Bạn đã lên tàu.",
   "You are done.": "Bạn đã hoàn tất.",
-  "You are not signed in to a Harbor account, so nothing here can reach the TV.":
-    "Bạn chưa đăng nhập tài khoản Harbor nên không nội dung nào ở đây có thể chuyển đến TV.",
   "You are set up": "Bạn đã thiết lập xong",
   "You have no lists yet.": "Bạn chưa có danh sách nào.",
   "You have not made a collection yet.": "Bạn chưa tạo bộ sưu tập nào.",
@@ -1754,9 +1566,6 @@ const sweep: Record<string, string> = {
   "Your collection": "Bộ sưu tập của bạn",
   "Your debrid service can't process this right now.":
     "Dịch vụ debrid của bạn hiện không thể xử lý yêu cầu này.",
-  "Your handle": "Tên người dùng của bạn",
-  "Your handle, your themes, your settings. Signed in once, waiting on the next machine you open.":
-    "Tên người dùng, giao diện và cài đặt của bạn. Chỉ cần đăng nhập một lần, mọi thứ sẽ sẵn sàng trên thiết bị tiếp theo bạn mở.",
   "Your library": "Thư viện của bạn",
   "Your library is aboard.": "Thư viện của bạn đã lên tàu.",
   "Your password stays on this phone. Only the sign-in token Stremio returns is sent to your TV.":
@@ -1821,10 +1630,7 @@ const sweep: Record<string, string> = {
   "دوري MLS": "Giải MLS",
   "14s": "14 giây",
   "20s": "20 giây",
-  "Changing the metadata language reloads Harbor so the new language takes effect. Apply when you're done with the options above.":
-    "Khi đổi ngôn ngữ siêu dữ liệu, Harbor sẽ tải lại để áp dụng ngôn ngữ mới. Hãy áp dụng sau khi hoàn tất các tùy chọn ở trên.",
   Colored: "Có màu",
-  "Content advisory style": "Kiểu cảnh báo nội dung",
   "Ignored titles": "Tựa phim đã bỏ qua",
   "Titles you ignore on the advisory card never show it again.":
     "Những tựa phim bạn bỏ qua trên thẻ cảnh báo sẽ không hiện lại cảnh báo nữa.",
@@ -1834,29 +1640,11 @@ const sweep: Record<string, string> = {
     "{count} tựa phim sẽ không bao giờ hiện lại cảnh báo nội dung.",
   "{count} titles will never show the content advisory again.#few":
     "{count} tựa phim sẽ không bao giờ hiện lại cảnh báo nội dung.",
-  "Cursor speed": "Tốc độ con trỏ",
-  "Export your Harbor setup to a single file — pick exactly what goes in. Restore brings back only what the file contains. Your Stremio sign-in is always left out.":
-    "Xuất cấu hình Harbor vào một tệp duy nhất, với nội dung do bạn chọn. Khi khôi phục, chỉ những nội dung có trong tệp mới được phục hồi. Thông tin đăng nhập Stremio luôn bị loại trừ.",
-  "How quickly the Harbor cursor moves with the right stick.":
-    "Tốc độ di chuyển của con trỏ Harbor bằng cần điều khiển bên phải.",
-  "Keyboard size": "Kích thước bàn phím",
-  "Monochrome (White)": "Đơn sắc (Trắng)",
-  "On shows titles in your metadata language (English by default). Off keeps titles in English.":
-    "Bật để hiển thị tiêu đề phim bộ bằng ngôn ngữ siêu dữ liệu (mặc định là tiếng Anh). Tắt để giữ tiêu đề bằng tiếng Anh.",
   "Player screen lock": "Khóa màn hình trình phát",
   "Show a lock control in the player that blocks mouse, keyboard, remote, and media-key input until you unlock it.":
     "Hiển thị nút khóa trong trình phát để chặn thao tác từ chuột, bàn phím, điều khiển từ xa và phím đa phương tiện cho đến khi mở khóa.",
-  "Size of the controller on-screen keyboard.": "Kích thước bàn phím ảo dùng với tay cầm.",
-  "Use color to distinguish severity, or keep every advisory monochrome.":
-    "Dùng màu để phân biệt mức độ nghiêm trọng hoặc hiển thị mọi cảnh báo ở dạng đơn sắc.",
-  "When a movie or episode starts, briefly show its Common Sense Media parental guide (violence, nudity, profanity, substances) with severity. Fades on its own.":
-    "Khi phim hoặc tập bắt đầu, hiển thị nhanh hướng dẫn dành cho phụ huynh từ Common Sense Media (bạo lực, khỏa thân, ngôn từ tục tĩu, chất kích thích) kèm mức độ nghiêm trọng. Nội dung sẽ tự mờ dần.",
-  "{n} px/s": "{n} px/giây",
   "Official age rating": "Phân loại độ tuổi chính thức",
   "Autoplay trailer on detail pages": "Tự động phát trailer trên trang chi tiết",
-  "YOUR FILTERS": "BỘ LỌC CỦA BẠN",
-  "Change your handle?": "Đổi tên định danh?",
-  "once every 14 days": "14 ngày một lần",
   soon: "sắp tới",
   "Type what you want in plain language and let a model find it. Bring your own API key from either service.":
     "Nhập nội dung muốn tìm bằng ngôn ngữ tự nhiên và để mô hình tìm giúp. Sử dụng khóa API của riêng bạn từ một trong hai dịch vụ.",
@@ -1908,7 +1696,6 @@ const sweep: Record<string, string> = {
   "Get your free TMDB key": "Nhận khóa TMDB miễn phí",
   "Free forever for personal use. No payment, ever.":
     "Miễn phí vĩnh viễn cho mục đích cá nhân. Không bao giờ phải thanh toán.",
-  "Bring your own keys": "Sử dụng khóa của riêng bạn",
   "Where you watch from": "Nơi bạn xem",
   "Sets streaming availability and the Now Playing release window. Pick a country and Harbor offers to match the interface, metadata, subtitle, and audio languages to it.":
     "Đặt phạm vi nội dung phát trực tuyến có sẵn và thời gian phát hành của mục Đang chiếu. Chọn một quốc gia và Harbor sẽ đề xuất điều chỉnh ngôn ngữ giao diện, siêu dữ liệu, phụ đề và âm thanh cho phù hợp.",

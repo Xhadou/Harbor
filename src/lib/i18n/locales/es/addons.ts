@@ -9,21 +9,14 @@ const addons: Record<string, string> = {
   "Addon order synced to your Stremio account":
     "El orden de los complementos se sincronizó con tu cuenta de Stremio",
   "Anime done right": "Anime bien hecho",
-  "Anything you install in Harbor pushes back to your Stremio account so it shows up on mobile too. Sign in via the avatar in the bottom-left of the sidebar.":
-    "Todo lo que instales en Harbor se sincroniza con tu cuenta de Stremio para que también aparezca en el móvil. Inicia sesión desde el avatar en la esquina inferior izquierda de la barra lateral.",
   "Back to addons": "Volver a los complementos",
   "Back up current order": "Respaldar el orden actual",
   "Backed up. The current account order is saved in the Backups panel.":
     "Respaldo completado. El orden actual de las cuentas está guardado en el panel Respaldos.",
   "Backup loaded into the editor. Addons added since stay at the end. Nothing changes until you press Save.":
     "El respaldo se cargó en el editor. Los complementos agregados desde entonces permanecen al final. Nada cambiará hasta que presiones Guardar.",
-  "Best for debrid": "Ideal para debrid",
-  "Better posters, ratings, episode info.":
-    "Mejores pósteres, calificaciones e información de episodios.",
   "Browse by category": "Explorar por categoría",
   "By community stars": "Por estrellas de la comunidad",
-  "Cached on Real-Debrid, TorBox, AllDebrid. Instant play.":
-    "En caché en Real-Debrid, TorBox y AllDebrid. Reproducción instantánea.",
   "Captions in your language": "Subtítulos en tu idioma",
   "Catalogs & metadata": "Catálogos y metadatos",
   "Change the order addons are tried in": "Cambiar el orden en que se prueban los complementos",
@@ -38,7 +31,6 @@ const addons: Record<string, string> = {
     "Haz clic para abrir la página de configuración de {name}. Elige tus opciones, copia el enlace de instalación que te proporciona y pégalo abajo para actualizar el complemento.",
   "Click to turn off": "Haz clic para desactivar",
   "Click to turn on": "Haz clic para activar",
-  "Common picks for a fresh setup.": "Opciones habituales para una configuración nueva.",
   "community API. Star, browse, and contribute on their site.":
     "API de la comunidad. Marca con una estrella, explora y contribuye en su sitio.",
   "Configure & install": "Configurar e instalar",
@@ -56,8 +48,6 @@ const addons: Record<string, string> = {
     "Selección basada en popularidad y confiabilidad. Sin posiciones pagadas. Instala cualquier otro complemento mediante una URL en la pestaña Explorar.",
   "Debrid required": "Se requiere debrid",
   "Drag to reorder": "Arrastra para reordenar",
-  "Essential addons": "Complementos esenciales",
-  "Free torrent + usenet": "Torrent + Usenet gratis",
   "Freshest on stremio-addons.net": "Lo más reciente en stremio-addons.net",
   "From stremio-addons.net": "De stremio-addons.net",
   "Go back": "Volver",
@@ -89,7 +79,6 @@ const addons: Record<string, string> = {
   "Kitsu IDs, fansub-friendly, season-aware.":
     "IDs de Kitsu, compatibles con fansubs y con reconocimiento de temporadas.",
   "Kitsu, MAL, season-aware": "Kitsu, MAL, con reconocimiento de temporadas",
-  "Live streams that actually work.": "Transmisiones en vivo que realmente funcionan.",
   "Loading the catalog": "Cargando el catálogo",
   "Loading…": "Cargando…",
   "Looks like a re-configure of {name}. We'll replace the existing entry so you don't end up with two copies.":
@@ -105,11 +94,9 @@ const addons: Record<string, string> = {
   "No backups yet. Press the button above to save your first one.":
     "Aún no hay copias de seguridad. Presiona el botón de arriba para guardar la primera.",
   "No installed addon matches that.": "Ningún complemento instalado coincide con eso.",
-  "No subscription needed. Quality varies.": "No se necesita suscripción. La calidad varía.",
   "No velocity data yet": "Aún no hay datos de velocidad",
   "Nothing changes until you press Save. Leaving this page discards edits.":
     "Nada cambia hasta que presiones Guardar. Si sales de esta página, se descartarán los cambios.",
-  "NSFW. Hidden until enabled.": "NSFW. Oculto hasta que se habilite.",
   "Number 1 answers first when you press Play, unless Settings has a stream priority.":
     "La fuente número 1 responde primero cuando presionas Reproducir, a menos que se haya definido una prioridad de fuentes en Configuración.",
   "Off · catalogs and streams hidden": "Desactivado · catálogos y fuentes ocultos",
@@ -125,13 +112,8 @@ const addons: Record<string, string> = {
   "P2P sources, debrid-ready": "Fuentes P2P, compatibles con debrid",
   "Paste manifest URL or stremio:// link": "Pega la URL del manifiesto o el enlace stremio://",
   "Posters, ratings, lists": "Pósteres, calificaciones y listas",
-  "Power tools": "Herramientas avanzadas",
   "Project information": "Información del proyecto",
-  "Proper search across providers, foreign-language coverage.":
-    "Búsqueda precisa entre proveedores y cobertura en otros idiomas.",
   "Pulled from manifest": "Obtenido del manifiesto",
-  "Quality-of-life upgrades. Sync, ratings, trailers.":
-    "Mejoras prácticas. Sincronización, calificaciones y tráilers.",
   "Rate on stremio-addons.net": "Calificar en stremio-addons.net",
   "Re-configure this addon and apply the updated link":
     "Volver a configurar este complemento y aplicar el enlace actualizado",
@@ -159,7 +141,6 @@ const addons: Record<string, string> = {
   "Something unexpected went wrong. Nothing may have been written. Retry to re-check.":
     "Ocurrió un error inesperado. Es posible que no se haya guardado nada. Reintenta para comprobarlo.",
   "Sports & live TV": "Deportes y TV en vivo",
-  "Start here. The ones almost everyone has.": "Empieza aquí. Los que casi todos tienen.",
   "Stremio addon, packaged into Harbor's catalog.":
     "Complemento de Stremio integrado en el catálogo de Harbor.",
   "Stremio didn't confirm the save. Your collection may be unchanged. Retry will re-check before writing again.":

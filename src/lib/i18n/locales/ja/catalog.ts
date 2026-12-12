@@ -28,8 +28,6 @@ const catalog: Record<string, string> = {
   "Show as a normal row": "通常の列として表示",
   "Show as a Top 10 with big numerals": "大きな数字付きのトップ10として表示",
   "Show every addon row": "すべてのアドオン列を表示",
-  "Show on home": "ホームに表示",
-  "Hide from home": "ホームから非表示",
   "Feature this catalog in the hero carousel": "このカタログをヒーローカルーセルに表示",
   "Stop feeding the hero carousel (back to automatic)":
     "ヒーローカルーセルへの表示をやめる（自動選択に戻す）",

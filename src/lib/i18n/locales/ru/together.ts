@@ -13,15 +13,12 @@ const together: Record<string, string> = {
   "Everyone is loaded in. Press play to start watching.":
     "Все загрузились. Нажмите воспроизведение, чтобы начать просмотр.",
   "Ready when you are": "Можно начинать",
-  "Sharing {name}'s Stremio": "Используется Stremio от {name}",
   "Your copy runs {guest}, host's runs {host}. Sync may drift.":
     "У вас версия {guest}, у хоста {host}. Синхронизация может сбиваться.",
   "Say something…": "Напишите что-нибудь…",
   "Start anyway ({n} still loading)": "Всё равно начать (ещё загружаются: {n})",
   " · {n} instant": " · мгновенных: {n}",
   "Cached only": "Только кэш",
-  "Cached only ({n})": "Только кэш ({n})",
-  "No sources cached": "Нет кэшированных источников",
   "Sources are not cached for this title. Open the picker page to refresh.":
     "Источники для этого названия не кэшированы. Откройте страницу выбора источников, чтобы обновить.",
   "Probably not cached. Pick another?": "Скорее всего, не в кэше. Выбрать другой?",
@@ -38,10 +35,6 @@ const together: Record<string, string> = {
     "Ничего не найдено. Попробуйте название первого фильма франшизы.",
   "Not officially released yet. Click to search anyway in case of an early release.":
     "Официально ещё не вышло. Нажмите, чтобы всё равно поискать на случай раннего релиза.",
-  "Hide streams": "Скрыть потоки",
-  "Show streams": "Показать потоки",
-  "Flagged shown": "Помеченные показаны",
-  "Show flagged ({n})": "Показать помеченные ({n})",
   "Hidden by filter: {reason}": "Скрыто фильтром: {reason}",
   "Any quality": "Любое качество",
   "Decrease progress": "Уменьшить прогресс",
@@ -50,7 +43,6 @@ const together: Record<string, string> = {
   "Show remaining time": "Показать оставшееся время",
   "{word} {n} seconds": "{word} на {n} секунд",
   "{word} {n} seconds. Hold for options": "{word} на {n} секунд. Удерживайте для настроек",
-  "{word} {n}s · hold for options": "{word} на {n}s · удерживайте для настроек",
   "Cast to a device": "Транслировать на устройство",
   "Dismiss episode panel": "Закрыть панель эпизодов",
   "Advance Continue Watching to the next episode":

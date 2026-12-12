@@ -17,7 +17,6 @@ const settings: Record<string, string> = {
     "تمرير سلس بعجلة الفأرة بدلا من القفز سطرا بسطر. عطله إذا كنت تفضل استجابة فورية أو لاحظت بطئا.",
   "Sign in to Harbor": "تسجيل الدخول إلى Harbor",
   "Create Harbor account": "إنشاء حساب Harbor",
-  "Claim your handle": "المطالبة بمعرّفك (@handle)",
   "Reset password (recovery key)": "إعادة تعيين كلمة المرور (مفتاح الاسترداد)",
   "Sign out of Harbor account": "تسجيل الخروج من حساب Harbor",
   "Verified status": "حالة التوثيق",
@@ -85,24 +84,14 @@ const settings: Record<string, string> = {
   "My filter": "الفلتر الخاص بي",
   Codec: "الترميز",
   "HDR only": "HDR فقط",
-  "Keep Dolby Vision, HDR10, HLG. Drop SDR.": "الاحتفاظ بـ Dolby Vision وHDR10 وHLG وإسقاط SDR.",
-  "Only streams already in your debrid library.":
-    "المصادر الموجودة بالفعل في مكتبة debrid الخاصة بك فقط.",
   "Min seeders": "الحد الأدنى للبذور",
   "Excludes direct and debrid streams with no seeders.":
     "يستبعد المصادر المباشرة وdebrid التي لا تحتوي على بذور.",
   "Max size (GB)": "الحجم الأقصى (غيغابايت)",
-  "Caps file size. Unknown sizes still pass.": "يحدّ من حجم الملف. الأحجام غير المعروفة تمر أيضًا.",
-  "No dimensions set. This filter matches every stream.":
-    "لم تُحدَّد أي معايير. هذا الفلتر يطابق كل مصدر.",
   "Trying source {n}": "جارٍ تجربة المصدر {n}",
   Connecting: "جارٍ الاتصال",
   "Last source wasn't actually cached on your debrid yet. Trying another.":
     "لم يكن المصدر الأخير مخزّنًا فعليًا على debrid الخاص بك بعد. جارٍ تجربة مصدر آخر.",
-  "A TOP 10 corner ribbon on the Top 10 rail posters. The watchlist marker auto-moves to the opposite corner so nothing overlaps.":
-    "شريط زاوية TOP 10 على ملصقات صف Top 10. تنتقل علامة قائمة المشاهدة تلقائيًا إلى الزاوية المقابلة حتى لا يتداخل شيء.",
-  "A debrid service is connected. You'll get instant, high-quality streams.":
-    "خدمة Debrid متصلة. ستحصل على بث فوري عالي الجودة.",
   "A live preview of your player. Open the editor to move, hide, or reorder any control.":
     "معاينة حية لمشغّلك. افتح المحرّر لتحريك أي عنصر تحكّم أو إخفائه أو إعادة ترتيبه.",
   "AI Search · Groq LPU inference": "بحث AI · استدلال Groq LPU",
@@ -112,9 +101,6 @@ const settings: Record<string, string> = {
   Absolute: "مطلق",
   "Accent glow": "توهّج اللون المميّز",
   Add: "إضافة",
-  "Add a TMDB key above to unlock.": "أضف مفتاح TMDB أعلاه لإلغاء القفل.",
-  "Add an MDBList key above to unlock.": "أضف مفتاح MDBList أعلاه لإلغاء القفل.",
-  "Add an OMDb key above to unlock.": "أضف مفتاح OMDb أعلاه لإلغاء القفل.",
   "Add rule": "إضافة قاعدة",
   "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.":
     "إضافة {n} عنوان من قائمة مشاهدة Harbor إلى Trakt؟ يتخطّى Trakt أي عنوان موجود لديه بالفعل.",
@@ -123,10 +109,6 @@ const settings: Record<string, string> = {
   "Added {n} to your Harbor watchlist": "تمت إضافة {n} إلى قائمة مشاهدة Harbor",
   "Adds a Seasons/Arcs switch on shows that have a story-arc grouping (like One Piece), so you can browse by saga instead of scrolling seasons. Needs a TMDB key. Off by default.":
     "يضيف مبدّل المواسم/الأقواس في المسلسلات التي لها تجميع حسب أقواس القصة (مثل One Piece)، لتتصفّح حسب الملحمة بدلًا من تمرير المواسم. يتطلب مفتاح TMDB. معطّل افتراضيًا.",
-  "Adds a blurred glass effect behind the stream picker panel.":
-    "يضيف تأثير زجاج ضبابي خلف لوحة منتقي البث.",
-  "Adds a timer button next to Downloads. Set a time or episode limit from anywhere; playback pauses when it runs out.":
-    "يضيف زر مؤقّت بجانب التنزيلات. اضبط حدًا زمنيًا أو حد حلقات من أي مكان؛ يتوقف التشغيل مؤقتًا عند نفاده.",
   "Adjust interface scale with wheel": "ضبط حجم الواجهة بعجلة الفأرة",
   "Advanced. Target .harbor-custom-hover for the poster, .group:hover for the hover state. Shows live in the preview.":
     "متقدّم. استهدف .harbor-custom-hover للملصق، و.group:hover لحالة التمرير. تظهر مباشرةً في المعاينة.",
@@ -151,8 +133,6 @@ const settings: Record<string, string> = {
   "Anime card rating source": "مصدر تقييم بطاقة الأنمي",
   "Anime only": "الأنمي فقط",
   Any: "أي",
-  "Any badges.json link works: a raw gist, Pastebin, or repo file. Broken JSON gets auto-repaired.":
-    "أي رابط badges.json يعمل: gist خام أو Pastebin أو ملف مستودع. يُصلَح JSON التالف تلقائيًا.",
   "App icon": "أيقونة التطبيق",
   "App logo": "شعار التطبيق",
   Applied: "مُطبَّق",
@@ -163,7 +143,6 @@ const settings: Record<string, string> = {
   "As aired": "كما عُرض",
   Ask: "اسأل",
   "Ask before leaving": "السؤال قبل المغادرة",
-  "Ask each time": "السؤال في كل مرة",
   "AudD API token": "رمز API لـ AudD",
   "AudD · in-player song ID": "AudD · التعرّف على الأغاني داخل المشغّل",
   "Song ID provider": "مزوّد التعرّف على الأغاني",
@@ -214,7 +193,6 @@ const settings: Record<string, string> = {
     "أنشئ تفضيل جودة مُسمّى مرة واحدة واجعله نشطًا. يفضّل المُنتقي البثوث التي تطابقه، بما في ذلك الاختيار الفوري، ويعود إلى أفضل مصدر تالٍ عند عدم وجود مطابقة. يشترط كل مرشّح تطابق جميع أبعاده معًا، ويتجاهل أي بُعد تتركه فارغًا.",
   "Build a pack in any of these, export the JSON, host it as a gist, and paste the raw link below.":
     "أنشئ حزمة في أيٍّ من هذه، وصدّر ملف JSON، واستضِفه كـ gist، ثم الصق الرابط الخام أدناه.",
-  "Build your own palette": "أنشئ لوحة ألوانك الخاصة",
   "Cache location": "موقع التخزين المؤقت",
   "Cap how much disk the cache can use. When it goes over, Harbor deletes the oldest files first. Enforced on launch and as streams close.":
     "حدّد أقصى مساحة قرص يمكن للتخزين المؤقت استخدامها. عند تجاوزها، يحذف Harbor أقدم الملفات أولًا. يُطبَّق عند بدء التشغيل وعند إغلاق البثوث.",
@@ -235,8 +213,6 @@ const settings: Record<string, string> = {
   Clearing: "جارٍ المسح",
   "Clearing…": "جارٍ المسح…",
   Comments: "التعليقات",
-  "Comments are blurred until you reveal them, even if they are not tagged as spoilers.":
-    "تُموَّه التعليقات حتى تُظهرها، حتى وإن لم تكن موسومة كحرق.",
   "Community comments from Trakt that appear on movie and show pages.":
     "تعليقات المجتمع من Trakt التي تظهر في صفحات الأفلام والمسلسلات.",
   Connect: "ربط",
@@ -250,8 +226,6 @@ const settings: Record<string, string> = {
   "Copy diagnostics grabs the engine status and your P2P settings as JSON, handy to paste into a bug report. The engine folder holds the DHT cache (dht.json) and active transfer data.":
     "يجمع «نسخ التشخيص» حالة المحرك وإعدادات P2P الخاصة بك بصيغة JSON، وهو مفيد للصقه في تقرير خطأ. يحتوي مجلد المحرك على ذاكرة DHT المؤقتة (dht.json) وبيانات النقل النشطة.",
   "Copy filename": "نسخ اسم الملف",
-  "Copy your Harbor watchlist over to Trakt, or pull your Trakt watchlist into Harbor. Safe to run again, Trakt skips anything it already has.":
-    "انسخ قائمة مشاهدتك في Harbor إلى Trakt، أو اسحب قائمة مشاهدتك من Trakt إلى Harbor. آمن للتشغيل مرة أخرى، إذ يتخطّى Trakt أي شيء موجود لديه بالفعل.",
   "Corner radius": "نصف قطر الزاوية",
   "Corners keep it clear of subtitles along the bottom.":
     "تُبقيه الزوايا بعيدًا عن الترجمة أسفل الشاشة.",
@@ -282,18 +256,14 @@ const settings: Record<string, string> = {
   "Detecting devices...": "جارٍ اكتشاف الأجهزة...",
   Dim: "تعتيم",
   "Disable all": "تعطيل الكل",
-  "Disable rule": "تعطيل القاعدة",
   "Disable P2P entirely": "تعطيل P2P بالكامل",
   "Disabled because P2P is disabled above": "معطّل لأن P2P معطّل أعلاه",
   "Disconnect MyAnimeList? Your progress will stop syncing until you reconnect.":
     "فصل MyAnimeList؟ سيتوقف تقدّمك عن المزامنة حتى تعيد الربط.",
   "Disconnect from MyAnimeList": "الفصل عن MyAnimeList",
-  "Display SIMKL Community Ratings": "عرض تقييمات مجتمع Simkl",
   "Display SIMKL community score badge on details pages.":
     "عرض شارة درجة مجتمع Simkl في صفحات التفاصيل.",
   "Display panel": "لوحة العرض",
-  "Display the raw release filename under each source in the condensed picker. Off keeps rows compact.":
-    "عرض اسم ملف الإصدار الخام أسفل كل مصدر في المُنتقي المُكثّف. يُبقي الإيقاف الصفوف متراصّة.",
   "Display today's trending movies, TV shows, and anime from Simkl.":
     "عرض ما هو رائج اليوم من أفلام ومسلسلات وأنمي من Simkl.",
   "Display upcoming episodes from your watching and plan-to-watch lists.":
@@ -308,11 +278,6 @@ const settings: Record<string, string> = {
     "نزّل مثبّت هذا الإصدار، ثم شغّله فوق نسختك الحالية",
   "Downloaded peer-to-peer stream files are kept on disk so reopening a title resumes instantly instead of starting over. Control how long they stay and where they live.":
     "تُحفظ ملفات البث المُنزّلة عبر الند للند على القرص، بحيث يُستأنف أي عنوان تعيد فتحه فورًا بدلًا من البدء من جديد. تحكّم في مدة بقائها وموضع تخزينها.",
-  "Downloaded subtitles can arrive a moment after playback starts. Leave this off to keep whatever subtitle is already showing; turn it on to switch to the best language match as soon as it loads.":
-    "قد تصل الترجمات المُنزّلة بعد لحظة من بدء التشغيل. اترك هذا معطّلًا للإبقاء على الترجمة الظاهرة بالفعل؛ فعّله للتبديل إلى أفضل مطابقة لغوية فور تحميلها.",
-  "Drop a wallpaper behind the app. The dim slider keeps text readable.":
-    "ضع خلفية وراء التطبيق. يُبقي شريط التعتيم النص قابلًا للقراءة.",
-  "Edit custom theme": "تعديل السمة المخصصة",
   "Edit filter": "تعديل المرشّح",
   "Edit hover style": "تعديل نمط التمرير",
   "Edit layout": "تعديل التخطيط",
@@ -321,15 +286,12 @@ const settings: Record<string, string> = {
   "Enable User Ratings": "تفعيل تقييمات المستخدمين",
   "Enable all": "تفعيل الكل",
   "Enable injected ad skip": "تفعيل تخطّي الإعلانات المُحقَن",
-  "Enable rule": "تفعيل القاعدة",
   "Episode 2": "الحلقة 2",
   "Episode 3": "الحلقة 3",
   "Episode 4": "الحلقة 4",
   "Episode cards": "بطاقات الحلقات",
   "Episode ordering": "ترتيب الحلقات",
   "Esc exits fullscreen first": "مفتاح Esc يخرج من ملء الشاشة أولًا",
-  "Every format badge Harbor can show on streams. Click one to swap its art, hide it, or reset it. Changes apply everywhere badges appear.":
-    "كل شارة تنسيق يمكن أن يعرضها Harbor على البثوث. انقر على واحدة لتبديل صورتها أو إخفائها أو إعادة ضبطها. تُطبَّق التغييرات في كل مكان تظهر فيه الشارات.",
   "Everyone who uses this Harbor gets their own watch history, avatar, color, and optional PIN. Switch anytime.":
     "يحصل كل من يستخدم Harbor هذا على سجل مشاهدة وصورة رمزية ولون ورمز PIN اختياري خاص به. بدّل في أي وقت.",
   Experimental: "تجريبي",
@@ -338,8 +300,6 @@ const settings: Record<string, string> = {
   "Export my setup": "تصدير إعداداتي",
   "Export player log": "تصدير سجل المشغّل",
   "Export to Trakt": "التصدير إلى Trakt",
-  Exported: "تم التصدير",
-  Exporting: "جارٍ التصدير",
   "Extra large": "كبير جدًا",
   Fade: "تلاشٍ",
   Fail: "فشل",
@@ -353,7 +313,6 @@ const settings: Record<string, string> = {
   "Finishing an anime episode updates your MyAnimeList progress. Forward only: it never lowers a count you already have.":
     "إنهاء حلقة أنمي يحدّث تقدّمك في MyAnimeList. للأمام فقط: لا يخفّض أبدًا عددًا محفوظًا لديك بالفعل.",
   "Fix corrupted anime": "إصلاح الأنمي التالف",
-  "Fixed shortcut": "اختصار ثابت",
   "Flags anime with an English dub. Also tags dub / sub / dual on stream sources.":
     "يميّز الأنمي المدبلج بالإنجليزية. ويضع أيضًا وسم دبلجة / ترجمة / مزدوج على مصادر البث.",
   "Force player menus and panels to pure black, ignoring your theme tint.":
@@ -368,13 +327,9 @@ const settings: Record<string, string> = {
   "Free tier": "الفئة المجانية",
   "Full quality frames": "إطارات بأعلى جودة",
   "GitHub username": "اسم مستخدم GitHub",
-  "Give each score a home: on poster cards, on the detail page, or both. Flip the switch in each column.":
-    "امنح كل تقييم مكانًا: على بطاقات الملصقات، أو في صفحة التفاصيل، أو كليهما. بدّل المفتاح في كل عمود.",
   Glass: "زجاجي",
   Gradient: "متدرّج",
   "Groq API key (gsk-...)": "مفتاح Groq API (gsk-...)",
-  "Group Refresh on the left beside Back instead of the far right of the header.":
-    "ضع زر التحديث على اليسار بجانب زر الرجوع بدلًا من أقصى يمين الترويسة.",
   "Group episodes by story arc": "تجميع الحلقات حسب القوس القصصي",
   HDR: "HDR",
   "Harbor keeps your MyAnimeList watch progress in sync.":
@@ -386,9 +341,6 @@ const settings: Record<string, string> = {
   "Health for {n} service": "حالة {n} خدمة",
   "Health for {n} services": "حالة {n} خدمات",
   "Hide badge": "إخفاء الشارة",
-  "Hide email": "إخفاء البريد الإلكتروني",
-  "Hide manga": "إخفاء المانغا",
-  "Hide pack instructions": "إخفاء تعليمات الحزمة",
   "Hide unreleased titles": "إخفاء العناوين غير الصادرة",
   "Hides the button on its own after a few seconds so a wrong one doesn't sit there the whole episode.":
     "يخفي الزر تلقائيًا بعد بضع ثوانٍ حتى لا يبقى زر خاطئ ظاهرًا طوال الحلقة.",
@@ -402,15 +354,11 @@ const settings: Record<string, string> = {
   "How Play works": "كيف يعمل التشغيل",
   "How big episode cards are in the strip and grid layouts. Bigger cards show larger artwork.":
     "حجم بطاقات الحلقات في تخطيطَي الشريط والشبكة. البطاقات الأكبر تعرض صورًا أكبر.",
-  "How dark the gradient behind the featured title on Home is. 100% is the classic look; lower it to let more of the artwork show through.":
-    "مدى قتامة التدرّج خلف العنوان المميّز في الرئيسية. 100% هو المظهر الكلاسيكي؛ اخفضه للسماح بظهور المزيد من الصورة.",
   "How keys behave during playback.": "كيف تتصرّف المفاتيح أثناء التشغيل.",
   "How much of each source's description the Stremio picker layout shows. Full keeps everything the addon sends, which matters for AIOStreams and other custom formats.":
     "مقدار ما يعرضه تخطيط منتقي Stremio من وصف كل مصدر. يُبقي الوضع الكامل كل ما ترسله الإضافة، وهو مهم لـ AIOStreams والتنسيقات المخصصة الأخرى.",
   "How often the profile screen appears when you have more than one profile.":
     "عدد مرات ظهور شاشة الملف الشخصي عندما يكون لديك أكثر من ملف شخصي واحد.",
-  "How posters appear as they load. Blur up looks smoothest; Fade is lighter on older or low-power devices; Instant turns it off.":
-    "كيف تظهر الملصقات أثناء تحميلها. يبدو التمويه التدريجي أكثر سلاسة؛ والتلاشي أخف على الأجهزة القديمة أو منخفضة الطاقة؛ والفوري يعطّله.",
   "How sharp trailers play. Auto follows your connection speed, and the Watch Trailer button targets 1080p. Pick 1080p or Best (up to 4K when the source has it) to force higher. 1080p and Best merge separate video and audio with the bundled ffmpeg, so they take a beat longer to start.":
     "مدى وضوح تشغيل المقاطع الدعائية. يتبع الوضع التلقائي سرعة اتصالك، ويستهدف زر مشاهدة المقطع الدعائي دقة 1080p. اختر 1080p أو الأفضل (حتى 4K عندما يوفّرها المصدر) لفرض دقة أعلى. يدمج خيارا 1080p والأفضل الفيديو والصوت المنفصلين باستخدام ffmpeg المضمّن، لذا يستغرقان وقتًا أطول قليلًا للبدء.",
   "How the on-screen controls read while you watch.":
@@ -428,8 +376,6 @@ const settings: Record<string, string> = {
     "الصورة كبيرة جدًا. أبقِ ملفات الشارات أقل من 250 KB.",
   Import: "استيراد",
   "Import a .zip pack": "استيراد حزمة .zip",
-  "Import a file instead": "استيراد ملف بدلًا من ذلك",
-  "Import any pack": "استيراد أي حزمة",
   "Import from Trakt": "الاستيراد من Trakt",
   "Importing {done} / {total}": "جارٍ الاستيراد {done} / {total}",
   "Injected ad skip (experimental)": "تخطّي الإعلانات المُدرَج (تجريبي)",
@@ -448,10 +394,7 @@ const settings: Record<string, string> = {
   "Live preview": "معاينة مباشرة",
   "Live preview is on. Done and Save both keep what you've picked as your Custom theme. Reset reverts the editor to the saved palette.":
     "المعاينة المباشرة مُفعّلة. يحتفظ كل من «تم» و«حفظ» بما اخترته كسمتك المخصصة. تُعيد «إعادة التعيين» المحرّر إلى لوحة الألوان المحفوظة.",
-  "Live web (Jina Reader)": "الويب المباشر (Jina Reader)",
   "Load effect": "تحميل التأثير",
-  "Loads full-resolution episode artwork (original) instead of lighter w300 images. Turn off for slow connections or low-end devices.":
-    "يحمّل صور الحلقات بالدقة الكاملة (الأصلية) بدلًا من صور w300 الأخف. عطّله للاتصالات البطيئة أو الأجهزة منخفضة الإمكانات.",
   "Local library": "المكتبة المحلية",
   "Lock to season server": "القفل على خادم الموسم",
   Logo: "الشعار",
@@ -463,8 +406,6 @@ const settings: Record<string, string> = {
   "Make Harbor yours: swap the sidebar logo and the window/taskbar icon.":
     "اجعل Harbor خاصًا بك: استبدل شعار الشريط الجانبي وأيقونة النافذة/شريط المهام.",
   "Make your own": "أنشئ خاصتك",
-  "Maps HDR down to SDR with bt.2446a. Works on any display. Pick this if HDR looks washed-out or grey.":
-    "يحوّل HDR إلى SDR باستخدام bt.2446a. يعمل على أي شاشة. اختر هذا إذا بدا HDR باهتًا أو رماديًا.",
   "Mark watched button": "زر التحديد كمُشاهَد",
   "Marks movies and shows across Home, the catalogs, and detail pages when a matching file already exists in your local library.":
     "يضع علامة على الأفلام والمسلسلات عبر الصفحة الرئيسية والكتالوجات وصفحات التفاصيل عند وجود ملف مطابق مسبقًا في مكتبتك المحلية.",
@@ -481,21 +422,15 @@ const settings: Record<string, string> = {
   "Movies you've watched and shows you've made progress on stop appearing in the built-in catalog rows, using your local watch history (and Trakt if connected). Continue Watching is never touched.":
     "تتوقّف الأفلام التي شاهدتها والمسلسلات التي أحرزت تقدمًا فيها عن الظهور في صفوف الكتالوج المدمجة، بالاعتماد على سجل مشاهدتك المحلي (وTrakt إذا كان متصلًا). لا يتم المساس بقائمة «متابعة المشاهدة» أبدًا.",
   NEW: "جديد",
-  "Name (e.g. REMUX)": "الاسم (مثل REMUX)",
-  "Native to Harbor. No RPDB or ratings addon needed.":
-    "أصلي في Harbor. لا حاجة إلى RPDB أو إضافة تقييمات.",
   "Native/Japanese": "الأصلية/اليابانية",
   "New filter": "مرشّح جديد",
   "New hover style": "نمط تمرير جديد",
-  "No badges match this title.": "لا توجد شارات مطابقة لهذا العنوان.",
   "No custom rules yet. Add one below, or install a pack to bring some in.":
     "لا توجد قواعد مخصصة بعد. أضف واحدة أدناه، أو ثبّت حزمة لإحضار بعضها.",
   "No issues found. Your anime library looks clean.":
     "لم يتم العثور على أي مشكلات. تبدو مكتبة الأنمي لديك نظيفة.",
   "No notes were published for this build.": "لم تُنشر أي ملاحظات لهذا الإصدار.",
   "No rules match your search.": "لا توجد قواعد مطابقة لبحثك.",
-  "No saved filters yet. Hit New filter to build one.":
-    "لا توجد مرشّحات محفوظة بعد. اضغط «مرشّح جديد» لإنشاء واحد.",
   "No services reported.": "لم تُبلِّغ أي خدمة عن حالتها.",
   None: "لا شيء",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.":
@@ -505,10 +440,6 @@ const settings: Record<string, string> = {
     "عند التفعيل، تُعرض العناوين بلغة البيانات الوصفية لديك (الإنجليزية افتراضيًا). عند التعطيل، يُحتفَظ بكل عنوان بلغته الأصلية، فتظهر أسماء الأنمي والأفلام الأجنبية بلغتها الأصلية.",
   "On the card": "على البطاقة",
   "On this page": "في هذه الصفحة",
-  "One-click community packs. Rulesets bring full badge sets with their own matching; art remaps only swap the pictures on Harbor's built-in badges. Anything shared as a badges.json link on the Nuvio Discord or Reddit imports here too.":
-    "حزم مجتمعية بنقرة واحدة. تجلب مجموعات القواعد أطقم شارات كاملة بمطابقتها الخاصة؛ أما عمليات إعادة تعيين الصور فتستبدل الصور الموجودة على شارات Harbor المدمجة فقط. كما يُستورَد هنا أيضًا أي شيء يُشارَك كرابط badges.json على Discord أو Reddit الخاص بـ Nuvio.",
-  "Only show titles in these original languages on the Home catalogs. Leave all off to show everything.":
-    "لا تعرض سوى العناوين بهذه اللغات الأصلية في كتالوجات الصفحة الرئيسية. اترك الكل معطّلًا لعرض كل شيء.",
   Open: "فتح",
   "Open preview": "فتح المعاينة",
   "OpenRouter API key (sk-or-...)": "مفتاح OpenRouter API (sk-or-...)",
@@ -522,7 +453,6 @@ const settings: Record<string, string> = {
   "Packs & import": "الحزم والاستيراد",
   Panel: "اللوحة",
   Pass: "ناجح",
-  "Paste an image URL (png, webp, svg)": "الصق رابط صورة (png، webp، svg)",
   "Peers, speed and progress while a torrent streams. Sits clear of the exit button, top left.":
     "الأقران والسرعة والتقدّم أثناء بث التورنت. يظهر بعيدًا عن زر الخروج، أعلى اليسار.",
   "Pick OLED for perfect-black panels to unlock shadow detail in tonemapped HDR.":
@@ -555,40 +485,26 @@ const settings: Record<string, string> = {
   Poster: "الملصق",
   "Poster card style": "نمط بطاقة الملصق",
   "Power tools & diagnostics": "الأدوات المتقدّمة والتشخيصات",
-  "Prefer my installed metadata addon": "تفضيل إضافة البيانات الوصفية المثبّتة لديّ",
-  "Preferred language for anime titles displayed on poster cards.":
-    "اللغة المفضّلة لعناوين الأنمي المعروضة على بطاقات الملصقات.",
   Profiles: "الملفات الشخصية",
   Provider: "المزوّد",
   "Queue drives Next/Previous": "قائمة الانتظار تتحكّم في التالي/السابق",
   Rating: "التقييم",
   "Re-apply to the window and taskbar now": "إعادة التطبيق على النافذة وشريط المهام الآن",
-  "Recolor everything, swap fonts, resize posters, set a wallpaper.":
-    "أعد تلوين كل شيء، وبدّل الخطوط، وغيّر حجم الملصقات، واضبط الخلفية.",
   Recommended: "موصى به",
   Redeploy: "إعادة النشر",
-  "Refresh button": "زر التحديث",
   Reinstall: "إعادة التثبيت",
   Releases: "الإصدارات",
-  Remap: "إعادة الربط",
-  "Remove remap": "إزالة إعادة الربط",
   "Remove {n}": "إزالة {n}",
   "Removed {n}. Rewatch and they re-add correctly.":
     "تمت إزالة {n}. أعد المشاهدة وستُضاف من جديد بشكل صحيح.",
   "Removes the Anime tab and every anime title from all rows everywhere: Home, Discover, Top 10, and catalogs. Western animation like Pixar is kept, and you can still find anime by searching.":
     "يزيل علامة تبويب الأنمي وكل عناوين الأنمي من جميع الصفوف في كل مكان: الرئيسية، والاستكشاف، وأفضل 10، والكتالوجات. تبقى الرسوم المتحركة الغربية مثل Pixar، وما زال بإمكانك العثور على الأنمي عبر البحث.",
-  "Removes the Manga tab from the sidebar.": "يزيل علامة تبويب المانجا من الشريط الجانبي.",
   "Removing…": "جارٍ الإزالة…",
   "Repair anime library": "إصلاح مكتبة الأنمي",
   Replace: "استبدال",
   Reset: "إعادة التعيين",
-  "Reset all": "إعادة تعيين الكل",
   "Reset all ({n})": "إعادة تعيين الكل ({n})",
-  "Reset all art": "إعادة تعيين جميع الصور الفنية",
-  "Reset everything": "إعادة تعيين كل شيء",
   "Reset to Stremio avatar": "إعادة التعيين إلى صورة Stremio الرمزية",
-  "Rest the cursor on a poster to peek at it without opening. Off by default.":
-    "أبقِ المؤشر على الملصق لإلقاء نظرة خاطفة عليه دون فتحه. معطّل افتراضيًا.",
   "Rest the cursor on a poster to peek at the rating, story, and quick actions without opening it.":
     "أبقِ المؤشر على الملصق لإلقاء نظرة خاطفة على التقييم والقصة والإجراءات السريعة دون فتحه.",
   Restarting: "جارٍ إعادة التشغيل",
@@ -605,8 +521,6 @@ const settings: Record<string, string> = {
   "Rotten Tomatoes": "Rotten Tomatoes",
   Ruleset: "مجموعة القواعد",
   Running: "قيد التشغيل",
-  "SVP is already handling frame interpolation. Turn off SVP below to use this instead. Running both delays the audio.":
-    "يتولّى SVP بالفعل استيفاء الإطارات. أوقف SVP أدناه لاستخدام هذا بدلًا منه. تشغيلهما معًا يؤخّر الصوت.",
   "Save sharper frames instead of light thumbnails. They look crisper on the card but take more space, so fewer are kept before the oldest roll off.":
     "احفظ إطارات أوضح بدلًا من صور مصغّرة خفيفة. تبدو أنقى على البطاقة لكنها تشغل مساحة أكبر، لذا يُحتفظ بعدد أقل قبل أن تُزال الأقدم.",
   "Saved stream filters": "مرشّحات البث المحفوظة",
@@ -617,11 +531,8 @@ const settings: Record<string, string> = {
   "Scale TV score badges": "تحجيم شارات التقييم في بطاقات المسلسلات",
   "Shrink the score stack when several ratings are enabled.":
     "تصغير مجموعة شارات التقييم عند تفعيل عدة تقييمات.",
-  "Score badges on cards": "شارات التقييم على البطاقات",
   "Score position": "موضع التقييم",
-  "Scrobble to SIMKL": "تسجيل المشاهدات في SIMKL",
   "Search languages": "ابحث في اللغات",
-  "Search rules by name or pattern…": "ابحث في القواعد بالاسم أو النمط…",
   "Seek step": "خطوة التقديم",
   "Sending to Trakt…": "جارٍ الإرسال إلى Trakt…",
   "Sent {n} to Trakt": "تم إرسال {n} إلى Trakt",
@@ -646,7 +557,6 @@ const settings: Record<string, string> = {
     "إظهار زر تخطّي المقدمة / تخطّي الشارة عندما يكتشف Harbor واحداً منها. عطّل هذا الخيار لعدم إظهاره أبداً. يمكنك أيضاً النقر على X على الزر لتجاهل زر خاطئ لبقية الحلقة.",
   "Show a Skip button when a known injected ad plays, and a small report button on new releases so you can mark ads for review.":
     "إظهار زر تخطّي عند تشغيل إعلان مُدرَج معروف، وزر إبلاغ صغير على الإصدارات الجديدة لتتمكّن من وضع علامة على الإعلانات للمراجعة.",
-  "Show a bookmark on saved titles": "إظهار إشارة مرجعية على العناوين المحفوظة",
   "Show a button on the detail page to mark a title or episode as watched. Syncs to Trakt and Simkl if connected.":
     "إظهار زر في صفحة التفاصيل لوضع علامة على عنوان أو حلقة كمُشاهَد. يُزامَن مع Trakt و Simkl إذا كانا متصلين.",
   "Show a laurel award tab on winning titles, like Netflix. Replaces the corner award chip and sits centered so it clears the rating and watchlist pills. Pick where it sits below.":
@@ -657,9 +567,6 @@ const settings: Record<string, string> = {
   "Show badge": "إظهار الشارة",
   "Show comments on detail pages": "إظهار التعليقات في صفحات التفاصيل",
   "Show controls when pausing with keyboard": "إظهار عناصر التحكّم عند الإيقاف المؤقت بلوحة المفاتيح",
-  "Show each source's full release filename on the condensed layout. The Stremio layout already shows it.":
-    "إظهار اسم ملف الإصدار الكامل لكل مصدر في التخطيط المضغوط. يعرضه تخطيط Stremio بالفعل.",
-  "Show email": "إظهار البريد الإلكتروني",
   "Show episode description": "إظهار وصف الحلقة",
   "Show full descriptions": "إظهار الأوصاف الكاملة",
   "Show play button": "إظهار زر التشغيل",
@@ -670,17 +577,11 @@ const settings: Record<string, string> = {
   "Show the IMDb rating and synopsis on episodes across the list, grid, and panel layouts.":
     "إظهار تقييم IMDb والملخّص على الحلقات في تخطيطات القائمة والشبكة واللوحة.",
   "Show the Skip button": "إظهار زر التخطّي",
-  "Show the addon's complete description instead of trimming it to a few lines. Turn off for shorter, tidier rows.":
-    "إظهار الوصف الكامل للإضافة بدلاً من اقتصاصه إلى بضعة أسطر. عطّله للحصول على صفوف أقصر وأكثر ترتيباً.",
   "Show the full notes for this build": "إظهار الملاحظات الكاملة لهذا الإصدار",
-  "Show the player controls when you pause or resume using the keyboard. Turn off to keep them hidden so they don't cover subtitles.":
-    "إظهار عناصر تحكّم المشغّل عند الإيقاف المؤقت أو الاستئناف باستخدام لوحة المفاتيح. عطّله لإبقائها مخفيّة حتى لا تغطّي الترجمة.",
   "Show the report button on every P2P stream, not just likely new releases.":
     "إظهار زر الإبلاغ على كل بث P2P، وليس فقط على الإصدارات الجديدة المحتملة.",
   "Show title": "إظهار العنوان",
   "Show release name": "إظهار اسم الإصدار",
-  "Show what you're actually watching, under the title in the player.":
-    "إظهار ما تشاهده فعلياً، أسفل العنوان في المشغّل.",
   "Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Harbor's built-in window buttons.":
     "إظهار شريط عنوان نظام التشغيل الخاص بك مع أزرار التصغير والتكبير والإغلاق. تبقى في متناول اليد في كل مكان، بما في ذلك أثناء تشغيل الفيديو. عطّل هذا الخيار لاستخدام أزرار النوافذ المدمجة في Harbor.",
   "Shows each episode's rating. Add your free OMDb API key for real IMDb scores; without it, ratings fall back to TMDB.":
@@ -727,11 +628,6 @@ const settings: Record<string, string> = {
     "زامِن مكتبتك وتقدّم المشاهدة والإضافات المثبّتة عبر كل جهاز.",
   "TV navigation": "التنقّل بالتلفاز",
   "TV navigation in player": "التنقّل بالتلفاز في المشغّل",
-  "Tap again to delete {n} rules": "انقر مرة أخرى لحذف {n} قاعدة",
-  "Tap again to reset everything": "انقر مرة أخرى لإعادة تعيين كل شيء",
-  "Tap again to reset {n}": "انقر مرة أخرى لإعادة تعيين {n}",
-  "Tap again to reset {n} badges": "انقر مرة أخرى لإعادة تعيين {n} شارة",
-  "Tap to switch": "انقر للتبديل",
   Testing: "قيد الاختبار",
   "That doesn't look like an image URL": "لا يبدو هذا كعنوان URL لصورة",
   "That file isn't valid JSON": "هذا الملف ليس JSON صالحاً",
@@ -747,8 +643,6 @@ const settings: Record<string, string> = {
     "الفئة المجانية هي $0 للاستخدام الشخصي. فقط اختر الخيار الأول، لا حاجة للدفع.",
   "The home hero trailer plays with sound and a mute button in the corner, then shows a replay button when it ends. Auto-rotation pauses so it stays on the featured title.":
     "يُشغَّل المقطع الدعائي للبطل في الصفحة الرئيسية مع الصوت وزر كتم في الزاوية، ثم يعرض زر إعادة التشغيل عند انتهائه. يتوقّف التدوير التلقائي مؤقتاً ليبقى على العنوان المميّز.",
-  "The lighter fill showing how much is buffered or downloaded ahead. It hides automatically once a stream is fully cached (green dot).":
-    "التعبئة الأفتح التي تُظهر مقدار ما تم تخزينه مؤقتاً أو تنزيله مسبقاً. تختفي تلقائياً بمجرد تخزين البث بالكامل (نقطة خضراء).",
   "The little 4K, HDR, codec, and audio chips that ride along each stream in the play picker.":
     "شارات 4K و HDR والترميز والصوت الصغيرة التي ترافق كل بث في منتقي التشغيل.",
   "The little score chip printed on poster cards across your rows and grids.":
@@ -759,18 +653,12 @@ const settings: Record<string, string> = {
     "الدقة التي يحمّلها Harbor لكل صورة عند تصدير البيانات الوصفية للعنوان بجانب الملف على القرص.",
   "The window and taskbar icon updates right away. The installed shortcut refreshes on the next update.":
     "تتحدّث أيقونة النافذة وشريط المهام على الفور. أما الاختصار المثبّت فيُحدَّث عند التحديث التالي.",
-  "These badges are drawn on posters as you browse. RPDB, in the keys above, is a separate option that bakes scores into the poster image itself.":
-    "تُرسم هذه الشارات على الملصقات أثناء التصفّح. أما RPDB في المفاتيح أعلاه، فهو خيار منفصل يدمج التقييمات في صورة الملصق نفسها.",
   "This score only appears on cards.": "يظهر هذا التقييم على البطاقات فقط.",
-  "This usually means antivirus removed the server file (stremio-server.exe). Add Harbor's install folder to your antivirus exclusions, then reinstall.":
-    "يعني هذا عادةً أن برنامج مكافحة الفيروسات قد أزال ملف الخادم (stremio-server.exe). أضف مجلد تثبيت Harbor إلى استثناءات برنامج مكافحة الفيروسات، ثم أعد التثبيت.",
   "To the side": "إلى الجانب",
-  "Tonemap to SDR": "تحويل الألوان إلى SDR",
   Top: "أعلى",
   "Top 10 ribbon": "شريط أفضل 10",
   "Top left": "أعلى اليسار",
   "Top right": "أعلى اليمين",
-  "Torrent name": "اسم التورنت",
   "P2P is disabled. Uncached streams will not play unless they come from a debrid service or a direct link. To use P2P, toggle this off.":
     "P2P معطّل. لن يُشغَّل البث غير المخزّن مؤقتًا إلا إذا كان من خدمة debrid أو رابط مباشر. لاستخدام P2P، عطّل هذا الخيار.",
   "Track everything you watch, see your watchlist, and get personalized recommendations on Harbor's home page. Free at trakt.tv.":
@@ -791,7 +679,6 @@ const settings: Record<string, string> = {
     "ترجمة أوصاف الحبكة والشعارات إلى اللغة المذكورة أعلاه. عطّل الخيار للإبقاء على الملخصات بالإنجليزية.",
   "True HDR, embedded": "HDR حقيقي، مضمّن",
   "True black menus": "قوائم بأسود حقيقي",
-  "Try it": "جرّبه",
   "Tune the size and corner radius of every poster across Home, Discover, and your library. The preview updates live.":
     "اضبط حجم كل ملصق وتدوير زواياه عبر الصفحة الرئيسية والاستكشاف ومكتبتك. تتحدّث المعاينة مباشرةً.",
   "Turn off to hide the sync badge during playback.":
@@ -823,10 +710,6 @@ const settings: Record<string, string> = {
   Watching: "قيد المشاهدة",
   "Watchlist bookmark": "إشارة قائمة المشاهدة",
   Web: "الويب",
-  "What Play does when a movie or episode also exists on your disk. Autoplay always prefers the local copy unless set to Stream.":
-    "ما يفعله زر التشغيل عندما يكون الفيلم أو الحلقة موجودًا على قرصك أيضًا. يفضّل التشغيل التلقائي النسخة المحلية دائمًا ما لم يُضبط على البث.",
-  "What happens when you hit Play on a title. Instant just starts; Manual lets you pick the source.":
-    "ما يحدث عند الضغط على تشغيل عنوان ما. 'فوري' يبدأ التشغيل مباشرةً؛ و'يدوي' يتيح لك اختيار المصدر.",
   "When a movie or episode starts, briefly show its IMDb parental guide (violence, profanity, substances, frightening scenes and more) with severity. Fades on its own.":
     "عند بدء فيلم أو حلقة، اعرض لفترة وجيزة دليل IMDb الإرشادي للآباء (العنف والألفاظ النابية والمواد المخدّرة والمشاهد المخيفة والمزيد) مع درجة الشدّة. يختفي من تلقاء نفسه.",
   "When a title is in your local library": "عندما يكون العنوان في مكتبتك المحلية",
@@ -842,13 +725,8 @@ const settings: Record<string, string> = {
     "عند خروجك من التشغيل، أبقِ النافذة بملء الشاشة بدلًا من العودة إلى وضع النافذة. عطّل الخيار للخروج من ملء الشاشة تلقائيًا كلما أُغلق المشغل.",
   "When you finish an episode or movie, remove its downloaded file right away. Something you stop partway through is kept so you can resume.":
     "عند انتهائك من حلقة أو فيلم، احذف ملفه المُنزّل على الفور. أما ما توقّفت عنه في المنتصف فيُحتفظ به لتتمكّن من المتابعة.",
-  "Where scores appear": "أين تظهر التقييمات",
-  "Where the Refresh button sits in the picker header. Default keeps it on the right, across from Back.":
-    "موضع زر التحديث في رأس المنتقي. يبقيه الوضع الافتراضي على اليمين، مقابل زر الرجوع.",
-  "Where the volume overlay appears on the video.": "أين تظهر طبقة مستوى الصوت على الفيديو.",
   "Which order": "أي ترتيب",
   "While you watch": "أثناء المشاهدة",
-  "Who's watching: {a} · Default: {b}": "من يشاهد: {a} · الافتراضي: {b}",
   "Wide logo shown beside the mark when the sidebar is expanded.":
     "شعار عريض يظهر بجوار الرمز عند توسيع الشريط الجانبي.",
   Width: "العرض",
@@ -856,7 +734,6 @@ const settings: Record<string, string> = {
     "بدون مفتاح TMDB، تسحب لوحة 'حول' معلومات طاقم التمثيل وفريق العمل والعنوان من مصدر IMDb مجاني. لا يزال TMDB يُستخدم كلما تم ضبط مفتاح.",
   Wordmark: "شعار نصّي",
   Worse: "أسوأ",
-  "Your filters": "مرشّحاتك",
   "You're on the latest build. Earlier builds show up here as new versions ship.":
     "أنت على أحدث إصدار. ستظهر الإصدارات الأقدم هنا مع طرح نسخ جديدة.",
   "Your Trakt watchlist is empty, nothing to import.":
@@ -883,18 +760,14 @@ const settings: Record<string, string> = {
   "{n} Harbor icons": "{n} أيقونة Harbor",
   "{n} anime titles will be left out (Trakt has no IDs for them).":
     "سيتم استبعاد {n} عنوان أنمي (لا تملك Trakt معرّفات لها).",
-  "{n} badges customized": "تم تخصيص {n} شارة",
-  "{n} connected": "{n} متصل",
   "{n} day ago": "منذ {n} يوم",
   "{n} days ago": "منذ {n} أيام",
-  "{n} enabled": "{n} مُفعّل",
   "{n} languages": "{n} لغة",
   "{n} month ago": "منذ {n} شهر",
   "{n} months ago": "منذ {n} أشهر",
   "{n} not matched": "{n} غير مطابق",
   "{n} option": "{n} خيار",
   "{n} options": "{n} خيارات",
-  "{n} rules · {m} on": "{n} قاعدة · {m} مُفعّلة",
   "{n} service needs attention": "{n} خدمة بحاجة إلى الانتباه",
   "{n} tab": "{n} علامة تبويب",
   "{n} tabs": "{n} علامات تبويب",
@@ -918,16 +791,8 @@ const settings: Record<string, string> = {
   "Switch Harbor to {language}?": "تبديل Harbor إلى {language}؟",
   "Just change region": "تغيير المنطقة فقط",
   "Translate titles": "ترجمة العناوين",
-  "If disabled, titles remain in their original language.":
-    "إذا تم تعطيله، ستبقى العناوين بلغتها الأصلية، قد تحتاج لإعادة تشغيل التطبيق.",
-  "Translate descriptions": "ترجمة الوصف",
   "If disabled, overviews and taglines remain in their original language. (Applies only inside the details page)":
     "إذا تم تعطيله، سيبقى الوصف والشعارات بلغتها الأصلية (يُطبّق هذا الخيار داخل صفحة التفاصيل فقط).",
-  "Translate posters": "ترجمة الغلاف",
-  "If disabled, posters remain in their original language. (Applies only inside the details page)":
-    "إذا تم تعطيله، ستبقى الأغلفة والملصقات بلغتها الأصلية (يُطبّق هذا الخيار داخل صفحة التفاصيل فقط).",
-  "Poster translation is disabled because a custom poster service is active.":
-    "ترجمة الملصقات غير متاحة لأن خدمة الملصقات المخصصة مُفعلة.",
   "Metadata providers": "مزوّدو البيانات الوصفية",
   "Content filters": "مرشّحات المحتوى",
   "Sets the language of Harbor's own interface: menus, buttons, and labels. Arabic switches the layout to right to left. This is separate from subtitle and metadata languages below.":
@@ -944,10 +809,6 @@ const settings: Record<string, string> = {
     "يُنصح بشدة بمفتاح TMDB المجاني. فهو يفتح تجربة Harbor الكاملة. والبقية اختيارية، وتعمل Cinemeta مباشرةً بدون أي مفتاح.",
   "TMDB asks for an app URL when you create the key. Put any URL at all, like https://harbor.app. The only thing you need back is the API key.":
     "تطلب TMDB رابط تطبيق عند إنشاء المفتاح. ضع أي رابط على الإطلاق، مثل https://harbor.app. كل ما تحتاجه في المقابل هو مفتاح الـ API.",
-  "RPDB already paints scores onto the poster. Toggle to override.":
-    "يرسم RPDB التقييمات على الملصق بالفعل. بدّل للتجاوز.",
-  "MyAnimeList scores for anime titles. RPDB doesn't cover anime, so this stays optional.":
-    "تقييمات MyAnimeList لعناوين الأنمي. لا يغطّي RPDB الأنمي، لذا يبقى هذا اختياريًا.",
   "v3 API key": "مفتاح API الإصدار 3",
   "8-character key": "مفتاح من 8 أحرف",
   "personal key": "مفتاح شخصي",
@@ -956,7 +817,6 @@ const settings: Record<string, string> = {
   "rpdb key": "مفتاح RPDB",
   "https://posters.example.com or a pattern with {id}":
     "https://posters.example.com أو نمط يحتوي على {id}",
-  "The yellow chip in the poster corner.": "الشارة الصفراء في زاوية الملصق.",
   "Hide adult content": "إخفاء المحتوى للبالغين",
   "Filters out streams from adult catalogs and addons. On by default.":
     "يستبعد البثوث من كتالوجات وإضافات البالغين. مفعّل افتراضيًا.",
@@ -964,7 +824,6 @@ const settings: Record<string, string> = {
   "Removes the Anime tab and any Trending/Popular/Upcoming/New anime rows from Home.":
     "يزيل علامة تبويب الأنمي وأي صفوف أنمي رائجة/شائعة/قادمة/جديدة من الرئيسية.",
   "Hide Live TV": "إخفاء البث المباشر",
-  "Removes the Live TV tab from the sidebar.": "يزيل علامة تبويب البث المباشر من الشريط الجانبي.",
   "Hide entire categories. Toggling these also removes the matching sidebar entries and rails.":
     "إخفاء فئات بأكملها. يؤدي تبديل هذه أيضًا إلى إزالة مدخلات الشريط الجانبي والصفوف المطابقة.",
   "Show Playlists tab": "إظهار علامة تبويب قوائم التشغيل",
@@ -972,7 +831,6 @@ const settings: Record<string, string> = {
     "يضيف عنصر قوائم التشغيل إلى شريط التنقل لتصفّح الأفلام والمسلسلات من قوائم M3U أو Xtream (نفسها التي تضيفها للبث المباشر). معطّل افتراضيًا للحفاظ على ترتيب التنقل.",
   "Show IMDb score on cards": "إظهار تقييم IMDb على البطاقات",
   "Use mpv engine": "استخدام محرك mpv",
-  "Show sources hidden by the trust filter": "إظهار المصادر المخفية بواسطة مرشّح الثقة",
   "Blur spoilers": "تمويه الحرق",
   "Blur thumbnails": "تمويه الصور المصغّرة",
   "Blur titles": "تمويه العناوين",
@@ -995,19 +853,14 @@ const settings: Record<string, string> = {
   "Harbor still finds and loads subtitles so they're one click away in the player, it just won't turn them on automatically.":
     "يظل Harbor يبحث عن الترجمات ويحمّلها لتكون على بُعد نقرة واحدة في المشغّل، لكنه لن يفعّلها تلقائيًا.",
   "Prefer embedded subtitles": "تفضيل الترجمات المدمجة",
-  "When the file ships its own subtitle track, keep it selected instead of switching to a downloaded one. Embedded tracks are usually the best synced.":
-    "عندما يأتي الملف بمسار ترجمة خاص به، أبقِه محدّدًا بدلًا من التبديل إلى ترجمة مُنزّلة. المسارات المدمجة عادةً أفضل من حيث التزامن.",
   "Forced subs with native audio": "ترجمة إجبارية مع الصوت الأصلي",
   "When the audio already matches your subtitle language, pick a forced track (foreign dialogue and signs only) instead of full subtitles. If the file has no forced track, subtitles stay off.":
     "عندما يطابق الصوت لغة ترجمتك بالفعل، اختر مسارًا إجباريًا (الحوار الأجنبي واللافتات فقط) بدلًا من الترجمة الكاملة. وإن لم يكن للملف مسار إجباري، تبقى الترجمة معطّلة.",
   "Preferred languages": "اللغات المفضّلة",
   "Only show streams in my languages": "إظهار البثوث بلغاتي فقط",
   "Show {langs} only": "إظهار {langs} فقط",
-  "{langs} only · {n} hidden": "{langs} فقط · {n} مخفي",
   "Hides streams with no detected preferred language. Multi-audio releases count as a match.":
     "يخفي البثوث التي لا توجد بها لغة مفضّلة مكتشفة. وتُحتسب الإصدارات متعددة الصوت كمطابقة.",
-  "Streams in these languages rank first. Toggle below to drop everything else.":
-    "تأتي البثوث بهذه اللغات أولًا. بدّل أدناه لإسقاط كل ما عداها.",
   "When playback starts, Harbor automatically finds and loads a subtitle in one of these languages, so you never have to search by hand. The first available match wins, so put your main language first.":
     "عند بدء التشغيل، يجد Harbor تلقائيًا ترجمة بإحدى هذه اللغات ويحمّلها، فلا تضطر للبحث يدويًا أبدًا. تفوز أول مطابقة متاحة، لذا ضع لغتك الأساسية أولًا.",
   "Never auto-select tracks containing": "عدم اختيار المسارات تلقائيًا التي تحتوي على",
@@ -1057,12 +910,9 @@ const settings: Record<string, string> = {
   Hotkeys: "الاختصارات",
   "Every shortcut Harbor responds to. Click a binding to rebind it.":
     "جميع الاختصارات التي يستجيب لها Harbor. انقر على اختصار لإعادة تعيينه.",
-  "Theme & appearance": "السمة والمظهر",
   "Color presets, custom backgrounds, and the font pair Harbor renders in.":
     "إعدادات الألوان والخلفيات المخصصة ونوع الخط الذي يستخدمه Harbor.",
   Webhooks: "ويب هوك",
-  "Push upcoming releases to Discord or Telegram. Pick which calendars feed the notifications.":
-    "إرسال الإصدارات القادمة إلى Discord أو Telegram. اختر التقاويم التي تغذي الإشعارات.",
   "Report a bug": "الإبلاغ عن خطأ",
   "Send a bug report straight to the Harbor team. Screenshots and screen recordings welcome.":
     "أرسل تقرير خطأ مباشرة إلى فريق Harbor. نرحب بلقطات الشاشة وتسجيلات الشاشة.",
@@ -1120,8 +970,6 @@ const settings: Record<string, string> = {
   "Let your Discord friends see what you are watching, with the show poster and a live progress bar.":
     "اسمح لأصدقائك على Discord برؤية ما تشاهد، مع ملصق العرض وشريط تقدم حي.",
   "API budget": "ميزانية API",
-  "Daily call counter for OMDb rating lookups. Reset if it stops returning fresh scores.":
-    "عداد الطلبات اليومي لجلب تقييمات OMDb. أعده إذا توقف عن إرجاع نتائج جديدة.",
   Onboarding: "الإعداد الأولي",
   "Replay the walkthrough or unhide every dismissed tip in the app.":
     "أعِد تشغيل الجولة التعريفية أو أظهر كل تلميح رفضته.",
@@ -1135,8 +983,6 @@ const settings: Record<string, string> = {
   "Made with": "صُنع بـ",
   "by Harbor contributors": "بواسطة مساهمي Harbor",
   "Know more": "اعرف المزيد",
-  "A special thank you to the team at Stremio-Addons. Please consider supporting them.":
-    "شكر خاص لفريق Stremio-Addons. يرجى التفكير في دعمهم.",
   "Debrid services": "خدمات Debrid",
   "TorBox API key": "مفتاح API لـ TorBox",
   "AllDebrid API key": "مفتاح API لـ AllDebrid",
@@ -1150,24 +996,16 @@ const settings: Record<string, string> = {
   "Condensed shows a top pick, quality tiles, and a drawer. Stremio is a flat list grouped by addon, no scoring.":
     "Condensed يعرض أفضل اختيار، بطاقات للجودة، وقائمة. Stremio قائمة مسطحة مجمّعة حسب الإضافة.",
   "Stream format chips": "شارات صيغة البث",
-  "The little 4K · HDR · codec · audio chips that ride along each stream in the play picker.":
-    "شارات 4K · HDR · الترميز · الصوت التي تظهر مع كل بث في منتقي التشغيل.",
   "Synced addons": "الإضافات المزامَنة",
-  "How aggressively Harbor rejects shady or mismatched streams before showing them in the picker.":
-    "ما مدى صرامة Harbor في رفض البث المشبوه أو غير المطابق قبل عرضه.",
   Strict: "صارم",
   "Default. Rejects size outliers, suspicious extensions, year/episode mismatches, season packs (for episode requests), trailers, and likely cams.":
     "الافتراضي. يرفض الأحجام غير المنطقية، والامتدادات المشبوهة، وعدم تطابق سنة/حلقة الإصدار، وحزم المواسم (لطلبات الحلقات)، والعروض الدعائية، والجودات الضعيفة (cams).",
   Balanced: "متوازن",
   "Keeps the malware/year/episode-mismatch checks but allows season packs and oversized files. Same as hitting Search wider in the picker.":
     "يحتفظ بفحص الفيروسات وعدم تطابق السنة/الحلقة، ولكنه يسمح بحزم المواسم والملفات كبيرة الحجم. يعادل اختيار 'بحث أوسع' في القائمة.",
-  "No filtering. Every stream every addon returns shows up, including obvious junk. You'll be on your own.":
-    "بدون تصفية. سيظهر كل مصدر تبثه الإضافات، بما في ذلك الملفات العشوائية أو الرديئة. ستكون مسؤوليتك.",
   Condensed: "مكثف",
   "Default. Top pick at the top, quality tiles, and an All-Sources drawer. Harbor scores and ranks results.":
     "الافتراضي. الخيار الأفضل بالأعلى، بطاقات للجودة، وقائمة 'كل المصادر'. Harbor يقوم بتقييم وترتيب النتائج.",
-  "Flat list of sources grouped by addon, with a filter dropdown. No re-ranking. Closest match to the Stremio app's stream picker.":
-    "قائمة مبسطة مرتبة حسب الإضافة، مع قائمة تصفية منسدلة. بدون إعادة ترتيب. الأقرب لتصميم مشغل Stremio.",
   "Harbor ranking": "ترتيب Harbor",
   "Default. Harbor parses and scores every source and surfaces the best quality first.":
     "الافتراضي. Harbor يحلل ويقيم كل مصدر ويعرض أفضل الجودات أولاً.",
@@ -1186,8 +1024,6 @@ const settings: Record<string, string> = {
   Expired: "منتهي",
   "Harbor pulls your addon collection from Stremio. Manage individual addons in Streaming sources.":
     "يقوم التطبيق بجلب إضافاتك من Stremio. يمكنك إدارة الإضافات بشكل فردي في مصادر البث.",
-  "A specific summary lands faster than a long paragraph. Steps to reproduce help most of all.":
-    "ملخص محدد يصل أسرع من فقرة طويلة. خطوات الإعادة تساعد أكثر من أي شيء.",
   Summary: "الملخص",
   "Steps to reproduce": "خطوات الإعادة",
   "What broke?": "ماذا تعطّل؟",
@@ -1195,78 +1031,28 @@ const settings: Record<string, string> = {
   "What you expected": "ما الذي توقعته",
   Severity: "الخطورة",
   "Screenshots and recordings": "لقطات الشاشة والتسجيلات",
-  "Credit (optional)": "الاعتماد (اختياري)",
-  "Bug reporters get listed in the release notes when their report leads to a shipped fix. Leave blank to stay anonymous.":
-    "يُذكر المبلّغون عن الأخطاء في ملاحظات الإصدار عندما يؤدي تقريرهم إلى إصلاح. اتركه فارغاً للبقاء مجهولاً.",
   Theme: "السمة",
   "Theme Library": "مكتبة السمات",
-  "Your themes": "سماتك",
-  "Ships with Harbor. Always available.": "مدمجة مع Harbor. متاحة دائماً.",
-  "Themes you imported or built.": "السمات التي استوردتها أو بنيتها.",
-  "Build a new theme": "بناء سمة جديدة",
-  "Copy theme": "نسخ السمة",
   Copy: "نسخ",
-  "Apply custom theme": "تطبيق سمة مخصصة",
   "Background image": "صورة الخلفية",
   Ambience: "الأجواء (Ambience)",
-  "The quick brown fox jumps over the lazy dog": "أبجد هوز حطي كلمن سعفص قرشت ثخذ ضظغ",
-  "Default. Humanist serif, warm sans.": "الافتراضي. خط كلاسيكي وآخر حديث، يوفران دفئاً.",
-  "Classic. Was Harbor's original pair.": "كلاسيكي. الخط الأصلي لـ Harbor.",
-  "Clean modern. Sans across the board.": "عصري ونظيف. خطوط بلا حواف في جميع الأقسام.",
-  "Editorial. Headline-strong display.": "تحريري. خط عناوين قوي.",
-  "Technical. IBM's open family.": "تقني. عائلة خطوط IBM المفتوحة.",
-  "Stremio's typeface. Geometric humanist sans.": "خط Stremio. خط هندسي إنساني.",
-  "Whatever your OS uses.": "ما يستخدمه نظام التشغيل الخاص بك.",
-  Typography: "الخطوط",
   Colors: "الألوان",
-  "Color tokens": "رموز الألوان",
-  "Theme cheat sheet": "ورقة غش السمة",
-  "Stable selectors": "محددات ثابتة",
-  "Now using": "يُستخدم الآن",
   "Custom palette": "لوحة ألوان مخصصة",
-  "Hand-tuned colors. Edit them in the section above.":
-    "ألوان مضبوطة يدوياً. يمكنك تعديلها في القسم أعلاه.",
-  "Edit colors": "تعديل الألوان",
-  Bokeh: "تأثير بوكيه",
   "Top dock": "شريط علوي",
-  "Side rail": "شريط جانبي رفيع",
-  "Stremio rail": "شريط Stremio",
-  "Floating dock": "شريط عائم",
-  "Dracula sidebar": "شريط جانبي Dracula",
-  "Nord sidebar": "شريط جانبي Nord",
-  "Forest sidebar": "شريط جانبي Forest",
-  "Royal top bar": "شريط علوي Royal",
-  "Cinematic overlay": "طبقة سينمائية",
   "tvOS chrome": "واجهة tvOS",
   tvOS: "tvOS",
   "Living-room focus, floating glass chrome.": "تركيز بأسلوب غرفة المعيشة، واجهة زجاجية عائمة.",
   "Custom chrome": "تخطيط مخصص",
-  "Sidebar layout": "الشريط الجانبي",
-  "Glass cards": "بطاقات زجاجية",
-  "Stremio cards": "بطاقات Stremio",
-  "Hairline cards": "بطاقات رقيقة (Hairline)",
-  "Crunch cards": "بطاقات Crunch",
-  "Noir cards": "بطاقات Noir",
   "Custom cards": "بطاقات مخصصة",
-  "Flat cards": "بطاقات مسطحة",
-  "No background image": "بدون صورة خلفية",
-  "Dim overlay": "تعتيم الخلفية",
   "Use the native window title bar": "استخدام شريط عنوان النافذة الأصلي",
-  "Bokeh background": "تأثير بوكيه للخلفية",
   "Pick a layout, set colors and fonts, save it to your library. No code needed.":
     "اختر تخطيطاً، وعيّن الألوان والخطوط، واحفظه في مكتبتك. بدون برمجة.",
   "Open studio": "فتح الاستوديو",
   "Every variable, selector, hook, and recipe for building custom Harbor themes.":
     "كل متغير ومحدد ومرجع لبناء سمات مخصصة لـ Harbor.",
-  "Make your own in the Theme Studio, or import one a friend shared.":
-    "اصنع سمة بنفسك في الاستوديو، أو استورد واحدة شاركها صديق.",
   "Open library": "فتح المكتبة",
-  "Build a Theme": "بناء سمة",
   "Pick a layout, set colors and fonts. No code needed.":
     "اختر تخطيطاً، وعيّن الألوان والخطوط. بدون برمجة.",
-  "Import a Theme": "استيراد سمة",
-  "Got a theme a friend shared? Drop it in.": "لديك سمة شاركها صديق؟ أسقطها هنا.",
-  "Choose file": "اختيار ملف",
   "Window title bar": "شريط عنوان النافذة",
   "Use your operating system's native title bar and window buttons instead of Harbor's built-in ones. Handy if the in-app buttons ever feel out of reach, like during playback.":
     "استخدم شريط عنوان النظام وأزرار النافذة الأصلية بدلاً من المدمجة في Harbor. مفيد إذا كانت الأزرار داخل التطبيق صعبة الوصول، كما يحدث أثناء التشغيل.",
@@ -1280,7 +1066,6 @@ const settings: Record<string, string> = {
   VOLUME: "الصوت",
   TRACKS: "المسارات",
   SPEED: "السرعة",
-  PANELS: "اللوحات",
   Conflict: "تعارض",
   "Press a key…": "اضغط على مفتاح…",
   "Focus search": "التركيز على البحث",
@@ -1342,8 +1127,6 @@ const settings: Record<string, string> = {
     "هل تريد قطع اتصال Trakt؟ سيتوقف تسجيل المشاهدات والمزامنة حتى تقوم بالاتصال مرة أخرى.",
   Disconnect: "قطع الاتصال",
   "Blur comments by default": "تمويه التعليقات افتراضيًا",
-  "Comments on episode/show pages are blurred until you reveal them, even if they are not tagged as spoilers.":
-    "التعليقات في صفحات الحلقات/العروض تكون معمّاة حتى تظهرها، حتى لو لم تكن موسومة كحرق.",
   "Comments on anime pages are blurred until you reveal them, even if they are not tagged as spoilers.":
     "التعليقات في صفحات الأنمي تكون معمّاة حتى تظهرها، حتى لو لم تكن موسومة كحرق.",
   "Show AniList comments": "إظهار تعليقات AniList",
@@ -1355,7 +1138,6 @@ const settings: Record<string, string> = {
   "About Simkl": "حول Simkl",
   "Harbor will mark what you finish as watched on Simkl and sync your plan-to-watch list.":
     "سيقوم Harbor بتعليم ما تنهيه كمُشاهد في Simkl ومزامنة قائمة المشاهدة المخطط لها.",
-  "Authorized on this device": "مُصرح على هذا الجهاز",
   "Wear your Simkl profile picture across Harbor instead of the default.":
     "اعرض صورة ملفك الشخصي في Simkl في جميع أنحاء Harbor بدلاً من الصورة الافتراضية.",
   "Disconnect from Simkl": "قطع الاتصال من Simkl",
@@ -1374,10 +1156,6 @@ const settings: Record<string, string> = {
   "Disconnect from AniList": "قطع الاتصال من AniList",
   "Discord webhook URL": "رابط ويب هوك Discord",
   Sources: "المصادر",
-  "Pick which calendars feed your webhook. Items are deduped across sources before sending.":
-    "اختر التقويمات التي ستغذي الويب هوك الخاص بك. يتم إزالة التكرارات بين المصادر قبل الإرسال.",
-  "Filter by media type after the sources merge. Leave them all on to send everything.":
-    "قم بالتصفية حسب نوع الوسائط بعد دمج المصادر. اتركها جميعًا قيد التشغيل لإرسال كل شيء.",
   "Episodes and movies from shows you've saved on Stremio.":
     "الحلقات والأفلام من العروض التي حفظتها على Stremio.",
   "Sign in to Stremio first.": "قم بتسجيل الدخول إلى Stremio أولاً.",
@@ -1396,10 +1174,6 @@ const settings: Record<string, string> = {
   "Each rule fires independently. Define what triggers a ping and where it goes.":
     "كل قاعدة تعمل بشكل مستقل. حدد ما الذي يؤدي إلى إرسال إشعار وإلى أين يذهب.",
   "New rule": "قاعدة جديدة",
-  "Add a Discord or Telegram URL above before creating rules.":
-    "أضف رابط Discord أو Telegram أعلاه قبل إنشاء القواعد.",
-  "No automations yet. Hit New rule to wire one up.":
-    "لا توجد أتمتة بعد. انقر على قاعدة جديدة لإنشاء واحدة.",
   "Discord posts a message to a channel whenever Harbor pings it. Takes about a minute to set up.":
     "يقوم Discord بنشر رسالة إلى قناة كلما أرسل Harbor إشعاراً. يستغرق الإعداد حوالي دقيقة.",
   "Open the Discord server where you want notifications to land.":
@@ -1429,7 +1203,6 @@ const settings: Record<string, string> = {
     "هل تستخدم AIOStreams أو إضافة تجميع أخرى؟ الفرز والتصفية الخاصة بها تحدث داخل الإضافة قبل أن يرى Harbor النتائج، ثم يُطبق Harbor فلتر أمان البث وترتيب النتائج أعلاه. إذا كانت النتائج أقل من المتوقع، اجعل أحدهما أكثر مرونة: إما أن تخفف الفلاتر الداخلية للإضافة أو تعين فلتر Harbor على متوازن أو إيقاف.",
   "Easynews+": "Easynews+",
   "{n} services need attention": "{n} خدمات تحتاج إلى انتباه",
-  "Health for {n} services below": "حالة {n} خدمات أدناه",
   "{n}d left": "متبقي {n} يوم",
   "Save a TMDB key in Library & metadata to turn on streaming catalogs.":
     "احفظ مفتاح TMDB في 'المكتبة والبيانات الوصفية' لتشغيل كتالوجات البث.",
@@ -1469,7 +1242,6 @@ const settings: Record<string, string> = {
   "PIN on": "الرمز مفعل",
   "PIN off": "الرمز معطل",
   "no tab locks": "لا يوجد أقفال للتبويبات",
-  "{n} tab locked": "تم قفل {n} تبويب",
   "{n} tabs locked": "تم قفل {n} تبويبات",
   "Profile security": "أمان الملف الشخصي",
   "PIN & sidebar locks": "الرمز السري وأقفال الشريط الجانبي",
@@ -1483,7 +1255,6 @@ const settings: Record<string, string> = {
   "Sidebar access": "الوصول للشريط الجانبي",
   "No locks. All sidebar tabs open without a PIN.":
     "لا يوجد أقفال. تفتح جميع تبويبات الشريط الجانبي بدون رمز.",
-  "{n} tab requires this profile's PIN.": "يتطلب {n} تبويب رمز هذا الملف الشخصي.",
   "{n} tabs require this profile's PIN.": "تتطلب {n} تبويبات رمز هذا الملف الشخصي.",
   "Lock sidebar tabs": "قفل تبويبات الشريط الجانبي",
   "Locks only activate once a PIN is set.": "الأقفال تتفعل فقط عند تعيين رمز.",
@@ -1497,8 +1268,6 @@ const settings: Record<string, string> = {
   "Style the timeline at the bottom of the player. Swap the dot for a sticker, change the bar height, recolor it. Settings live-preview right here.":
     "اضبط مظهر الشريط في أسفل المشغل. غير النقطة إلى ملصق، غير ارتفاع الشريط، أو أعد تلوينه. يمكنك معاينة الإعدادات مباشرة هنا.",
   "Subtitle style": "نمط الترجمة",
-  "How subtitles look during playback. Live preview below.":
-    "كيف تبدو الترجمة أثناء التشغيل. المعاينة المباشرة أدناه.",
   "Show format chips on stream rows": "إظهار شارات الصيغ في صفوف البث",
   "The picker tags each stream with resolution, HDR flavor, codec, and audio format. Off hides them all.":
     "يقوم المنتقي بوضع علامات لكل بث توضح الدقة، ونوع HDR، والترميز، وصيغة الصوت. 'إيقاف' يخفيها جميعاً.",
@@ -1508,7 +1277,6 @@ const settings: Record<string, string> = {
   Compact: "مضغوط",
   Default: "الافتراضي",
   Large: "كبير",
-  Huge: "ضخم",
   Accessibility: "إمكانية الوصول",
   "Make everything bigger and easier to read: sidebar, menus, popups, every page. The whole interface scales live as you drag, so you can see the change right here. Great on 4K and ultrawide monitors, or whenever the text feels small.":
     "اجعل كل شيء أكبر وأسهل للقراءة: الشريط الجانبي، القوائم، النوافذ المنبثقة، كل صفحة. الواجهة بأكملها تتغير أثناء السحب. ممتاز للشاشات الكبيرة.",
@@ -1550,15 +1318,10 @@ const settings: Record<string, string> = {
   "1.5 min": "1.5 دقيقة",
   "2 min": "2 دقيقة",
   Downloads: "التنزيلات",
-  "Where Harbor saves videos when you hit Download in the player. Pick any folder, including one on a different drive.":
-    "المكان الذي يحفظ فيه Harbor الفيديوهات عند الضغط على تنزيل. اختر أي مجلد، حتى لو كان على محرك أقراص آخر.",
   HTML5: "HTML5",
   mpv: "mpv",
   "Anime4K upscaling": "تحسين Anime4K",
-  Flat_Style: "مسطح",
   Background: "الخلفية",
-  "{name} will be removed from Harbor. Anything you've set to use it will fall back to Inter.":
-    "سيتم إزالة {name} من Harbor. سيعود أي شيء قمت بتعيينه لاستخدامه إلى خط Inter.",
   "Player & quality": "المشغل والجودة",
   "Pick the playback engine and which quality chips show up on cards.":
     "اختر محرك التشغيل والجودات التي تظهر على البطاقات.",
@@ -1603,7 +1366,6 @@ const settings: Record<string, string> = {
   Profile: "الملف الشخصي",
   visible: "مرئي",
   hidden: "مخفي",
-  "on the {themeName} theme.": "في سمة {themeName}.",
   "Edit player layout": "تعديل تخطيط المشغل",
   "Harbor's native player chrome.": "واجهة مشغل Harbor الأصلية.",
   Stremio: "Stremio",
@@ -1619,20 +1381,13 @@ const settings: Record<string, string> = {
   "Couldn't switch profile. {error}": "تعذر التبديل بين الملفات الشخصية. {error}",
   "Couldn't create the profile. {error}": "تعذر إنشاء الملف الشخصي. {error}",
   "Couldn't rename the profile. {error}": "تعذر إعادة تسمية الملف الشخصي. {error}",
-  "Delete this profile permanently? This cannot be undone.":
-    "هل تريد حذف هذا الملف الشخصي نهائياً؟ لا يمكن التراجع عن هذا الإجراء.",
   "Couldn't delete the profile. {error}": "تعذر حذف الملف الشخصي. {error}",
   "Couldn't import that file. {error}": "تعذر استيراد ذلك الملف. {error}",
   "You have unsaved changes. Close the editor and discard them?":
     "لديك تغييرات غير محفوظة. هل تريد إغلاق المحرر وتجاهلها؟",
   "Time format": "تنسيق الوقت",
-  "What the clock labels show on the seek bar.": "ما تظهره تسميات الساعة على شريط التمرير.",
   "Elapsed and remaining": "المنقضي والمتبقي",
-  "00:23 on the left, -1:12 on the right.": "00:23 على اليسار، -1:12 على اليمين.",
-  "Remaining only": "المتبقي فقط",
-  "Single -1:12 label, both ends collapse.": "تسمية واحدة -1:12، ويتم طي كلا الطرفين.",
   "Elapsed only": "المنقضي فقط",
-  "Single 00:23 label, both ends collapse.": "تسمية واحدة 00:23، ويتم طي كلا الطرفين.",
   "Volume control": "التحكم في الصوت",
   "How the volume widget behaves on click and hover.": "كيف تتصرف أداة الصوت عند النقر والتمرير.",
   Slider: "شريط تمرير",
@@ -1846,17 +1601,9 @@ const settings: Record<string, string> = {
   "Toggle a sleep timer that pauses when this episode ends.":
     "تشغيل مؤقت السكون لإيقاف التشغيل مؤقتاً عند انتهاء هذه الحلقة.",
   Low: "منخفضة",
-  "cosmetic, minor": "شكلي، بسيط",
   Normal: "عادية",
-  annoying: "مزعج",
   High: "عالية",
-  "feature broken": "ميزة معطلة",
   Critical: "حرجة",
-  "app unusable": "توقف التطبيق بالكامل",
-  "Drop a clip of the bug if you can. A 5-second screen recording usually says more than five paragraphs.":
-    "أرفق مقطعاً للمشكلة إن أمكن. تسجيل شاشة لـ 5 ثوانٍ يغني عن خمس فقرات عادةً.",
-  "Drop screenshots or screen recordings, or click to browse":
-    "أسقط لقطات شاشة أو تسجيلات هنا، أو انقر للتصفح",
   "PNG, JPG, WebP, GIF, MP4, WebM, MOV. Up to 6 files, 100 MB each.":
     "PNG، JPG، WebP، GIF، MP4، WebM، MOV. بحد أقصى 6 ملفات، 100 ميجابايت لكل منها.",
   "Credit me in the release notes if this report leads to a fix.":
@@ -1874,10 +1621,6 @@ const settings: Record<string, string> = {
   "Stream should start playing within a few seconds.": "يُفترض أن يبدأ تشغيل البث خلال بضع ثوانٍ.",
   "Spinner stays forever and nothing in the player loads.":
     "يظل مؤشر التحميل ظاهرًا ولا يُحمَّل أي شيء في المشغّل.",
-  "Email or Discord": "البريد الإلكتروني أو Discord",
-  "Loading environment details…": "جاري تحميل تفاصيل بيئة التشغيل…",
-  "Auto-included. No keys, no library, no URLs. Just structural flags so reproductions go faster.":
-    "تُدرج تلقائياً. بدون مفاتيح، أو مكتبة، أو روابط. مجرد بيانات هيكلية لتسريع حل المشكلة.",
   "Harbor test message (Discord). If you can read this, your webhook is wired up.":
     "رسالة اختبار من Harbor (Discord). إذا كنت تقرأ هذا، فإن الويب هوك يعمل.",
   "Harbor test message (Telegram). If you can read this, your webhook is wired up.":
@@ -1921,7 +1664,6 @@ const settings: Record<string, string> = {
   "Any new movie": "أي فيلم جديد",
   "Any new series": "أي مسلسل جديد",
   "Any new anime": "أي أنمي جديد",
-  "Any of your {n} tracked people": "أي من الأشخاص المتابعين وعددهم {n}",
   "Tracked people": "الأشخاص المتابعون",
   "Any genre": "أي تصنيف",
   Series: "مسلسلات",
@@ -1932,9 +1674,7 @@ const settings: Record<string, string> = {
   "Live TV": "بث مباشر (Live TV)",
   favorites: "المفضلة",
   "all channels": "جميع القنوات",
-  "{n} min lead": "إشعار قبل {n} دقيقة",
   Automations: "الأتمتة (Automations)",
-  "no channel": "لا توجد قناة",
   "Edit rule": "تعديل القاعدة",
   Name: "الاسم",
   WHEN: "متى (WHEN)",
@@ -1943,13 +1683,8 @@ const settings: Record<string, string> = {
   Streamers: "شبكات البث",
   Countries: "الدول",
   "Only my favorited channels": "قنواتي المفضلة فقط",
-  "Heads up": "إشعار مسبق",
   "Harbor scans your IPTV playlists' EPG every 30 min for programs about to start.":
     "يقوم Harbor بفحص دليل البرامج (EPG) في قوائم IPTV كل 30 دقيقة بحثًا عن البرامج التي على وشك البدء.",
-  "Add people in the Custom calendar manager first, then come back here.":
-    "أضف أشخاصًا في مدير التقويم المخصص أولاً، ثم عُد إلى هنا.",
-  "People (empty = all tracked)": "الأشخاص (فارغ = جميع المتابعين)",
-  "THEN notify on": "ثم أرسل الإشعار على (THEN notify on)",
   "Save rule": "حفظ القاعدة",
   "My library": "مكتبتي",
   Anticipated: "المنتظرة",
@@ -1975,7 +1710,6 @@ const settings: Record<string, string> = {
   "MPV (native, recommended)": "MPV (أصلي، موصى به)",
   "HTML5 (browser-based)": "HTML5 (مستند للمتصفح)",
   "Player shell": "واجهة المشغل",
-  "Seek bar style": "نمط شريط التقدم",
   "Playback speed": "سرعة التشغيل",
   "Subtitle appearance": "مظهر الترجمة",
   "Subtitle font size": "حجم خط الترجمة",
@@ -1987,7 +1721,6 @@ const settings: Record<string, string> = {
   "Local engine address": "عنوان المحرك المحلي",
   "Remote server": "الخادم البعيد",
   "Custom MPV code": "كود MPV مخصص",
-  "Anime4K shaders": "تظليلات Anime4K",
   "Server address": "عنوان الخادم",
   Connection: "الاتصال",
   "Downloading to": "التنزيل إلى",
@@ -2028,8 +1761,6 @@ const settings: Record<string, string> = {
     "يفحص مكتبة Stremio ويعيد كتابة أي عنصر لا يطابق المخطط الدقيق. آمن التشغيل في أي وقت.",
   "Translate series and movie posters to Arabic if available on TMDB":
     "ترجمة أغلفة المسلسلات والأفلام إلى العربية إذا كانت متاحة على TMDB",
-  "If enabled, posters will display the Arabic title. Disable this to keep the original English poster.":
-    "إذا كان مفعلاً، ستعرض الأغلفة العنوان بالعربية. عطّله للإبقاء على الغلاف الإنجليزي الأصلي.",
   "Translate descriptions and synopsis to Arabic": "ترجمة الأوصاف والملخصات إلى العربية",
   "Enable this to fetch Arabic descriptions for series and movies when available on TMDB.":
     "فعّل هذا لجلب الأوصاف بالعربية للمسلسلات والأفلام عند توفرها على TMDB.",
@@ -2044,8 +1775,6 @@ const settings: Record<string, string> = {
   "Preview state": "حالة المعاينة",
   "Show this control": "إظهار هذا العنصر",
   "Hide this control": "إخفاء هذا العنصر",
-  "Slot is getting crowded ({n}/{limit}). May overflow on narrow screens.":
-    "الموضع يزدحم ({n}/{limit}). قد يفيض على الشاشات الضيّقة.",
   "Series tab": "علامة المسلسل",
   "Watch Together panel": "لوحة المشاهدة الجماعية",
   "Show this panel": "إظهار هذه اللوحة",
@@ -2055,35 +1784,26 @@ const settings: Record<string, string> = {
   "Sign out": "تسجيل الخروج",
   "Reset to default": "الإعادة إلى الافتراضي",
   "Manual picker": "أداة الاختيار اليدوية",
-  "Hitting Play jumps straight into playback with the best stream Harbor finds.":
-    "يقفز الضغط على تشغيل مباشرةً إلى التشغيل بأفضل بثٍّ يجده Harbor.",
   "Hitting Play opens the source list so you can choose quality, debrid, and audio yourself.":
     "يفتح الضغط على تشغيل قائمة المصادر لتختار الجودة وDebrid والصوت بنفسك.",
   "Remember last stream": "تذكّر آخر بثّ",
   "Auto-skip stalled streams": "تخطّي البثوث المتوقّفة تلقائيًا",
-  "If a stream hasn't started playing within 10 seconds (a dead source or an addon that's down), automatically try the next available stream. Off by default.":
-    "إذا لم يبدأ البثّ خلال 10 ثوانٍ (مصدر ميّت أو إضافة معطّلة)، جرّب البثّ المتاح التالي تلقائيًا. مُعطّل افتراضيًا.",
   "When you resume something you were watching, replay the exact stream you last used (same addon and source) instead of opening the picker again. Turn off to always choose fresh.":
     "عند استئنافك لشيء كنت تشاهده، أعد تشغيل البثّ نفسه الذي استخدمته آخر مرة (نفس الإضافة والمصدر) بدلًا من فتح الأداة من جديد. عطّله لتختار جديدًا دائمًا.",
   "mpv on the desktop app, HTML5 in the browser. The right engine without thinking about it.":
     "mpv في تطبيق سطح المكتب، وHTML5 في المتصفّح. المحرك المناسب دون تفكير.",
   "Native webview playback. Smooth and integrated, but limited codec coverage.":
     "تشغيل أصلي عبر webview. سلس ومتكامل، لكن تغطية الترميز محدودة.",
-  "Bundled with Harbor. Plays anything you throw at it.": "مُضمّن مع Harbor. يشغّل أي شيء تعطيه إياه.",
   "Embed mpv inside Harbor window": "تضمين mpv داخل نافذة Harbor",
   "Renders mpv inline so playback lives in Harbor itself. Disable to open it in a separate window instead.":
     "يعرض mpv داخليًا ليكون التشغيل في Harbor نفسه. عطّله لفتحه في نافذة منفصلة بدلًا من ذلك.",
   "HDR-to-SDR tonemapping": "تحويل ألوان HDR إلى SDR",
   "Maps HDR sources to SDR using bt.2446a. Recommended on SDR displays.":
     "يحوّل مصادر HDR إلى SDR باستخدام bt.2446a. موصى به على شاشات SDR.",
-  "Line-free video mode": "وضع فيديو بلا خطوط",
   "Motion smoothing": "تنعيم الحركة",
   "Interpolates frames for smoother panning, best on anime. Needs a display refresh rate above the video's frame rate, and can stutter on weak GPUs. mpv only.":
     "يستوفي الإطارات لتحريك أنعم، أفضل في الأنمي. يتطلب معدّل تحديث شاشة أعلى من معدّل إطارات الفيديو، وقد يتقطّع على بطاقات الرسوم الضعيفة. mpv فقط.",
   "Direct P2P streaming": "بثّ P2P المباشر",
-  "When you have no debrid set up, or a torrent isn't cached, stream it straight from the bundled engine on localhost:11470. This connects to peers over your own connection, the same way Stremio's built-in streaming does.":
-    "عندما لا يكون لديك Debrid معدّ، أو لا يكون التورنت مخزّنًا، ابثّه مباشرةً من المحرك المضمّن على localhost:11470. يتصل هذا بالأقران عبر اتصالك الخاص، تمامًا كما يفعل بثّ Stremio المدمج.",
-  "Use Harbor's built-in engine (beta)": "استخدام محرك Harbor المدمج (تجريبي)",
   "Stream torrents through Harbor's own Rust peer-to-peer engine instead of the bundled Stremio Server. Falls back automatically if it can't connect. Status and a self-test live in the Local engine card below.":
     "ابثّ التورنت عبر محرك Harbor الخاص بلغة Rust للنظير إلى النظير بدلًا من خادم Stremio المضمّن. يرجع تلقائيًا إن تعذّر الاتصال. الحالة واختبار ذاتي موجودان في بطاقة المحرك المحلي أدناه.",
   "Always re-encode when casting (recommended)": "إعادة الترميز دائمًا عند البثّ (موصى به)",
@@ -2103,10 +1823,8 @@ const settings: Record<string, string> = {
   "Black bar": "شريط أسود",
   "Rounded background panel behind the text. Most readable.":
     "لوحة خلفية مدوّرة خلف النص. الأكثر قابلية للقراءة.",
-  "Keep original": "إبقاء الأصل",
   "Styled (ASS) subs keep their own fonts, colors, and effects. Truest to the release.":
     "تحتفظ الترجمات المنسّقة (ASS) بخطوطها وألوانها وتأثيراتها. الأقرب إلى الإصدار.",
-  "Resize only": "تغيير الحجم فقط",
   "Keep the original look but apply your size and position.":
     "أبقِ المظهر الأصلي لكن طبّق حجمك وموضعك.",
   "Use my style": "استخدام نمطي",
@@ -2118,8 +1836,6 @@ const settings: Record<string, string> = {
   "Background opacity": "عتامة الخلفية",
   "Outline thickness": "سُمك الحدّ الخارجي",
   "Bold text": "نص عريض",
-  "Render subtitles in a heavier weight. Turn off to use your font's normal weight.":
-    "اعرض الترجمات بوزن أثقل. عطّله لاستخدام الوزن العادي لخطّك.",
   "Show subtitles in Picture-in-Picture": "إظهار الترجمات في صورة داخل صورة",
   "Hide subtitles when the player shrinks into the floating PiP window.":
     "إخفاء الترجمات عندما يتقلّص المشغّل إلى نافذة صورة داخل صورة العائمة.",
@@ -2128,7 +1844,6 @@ const settings: Record<string, string> = {
   "Outline color": "لون الحدّ الخارجي",
   "Box color": "لون المربّع",
   "Reset to defaults": "إعادة التعيين إلى الافتراضيات",
-  "{n} custom": "{n} مخصّص",
   "Remove {name}": "إزالة {name}",
   "Upload font": "رفع خط",
   "Delete this font?": "حذف هذا الخط؟",
@@ -2148,7 +1863,6 @@ const settings: Record<string, string> = {
   "Bar color": "لون الشريط",
   "Default (gold accent)": "افتراضي (تمييز ذهبي)",
   "Bar image": "صورة الشريط",
-  "Upload a pattern to tile across the bar": "ارفع نمطًا ليتكرّر عبر الشريط",
   "Tiles horizontally; the bar's height crops it vertically. Animated GIFs up to 2 MB play.":
     "يتكرّر أفقيًا؛ ويقصّه ارتفاع الشريط عموديًا. تعمل صور GIF المتحرّكة حتى 2 ميجابايت.",
   "Seek dot shape": "شكل نقطة التقديم",
@@ -2161,7 +1875,6 @@ const settings: Record<string, string> = {
   "Image size": "حجم الصورة",
   "Dot size": "حجم النقطة",
   "Dot image": "صورة النقطة",
-  "Upload nyan cat, a sticker, anything": "ارفع قطة نيان أو ملصقًا أو أي شيء",
   "PNG, JPEG, WebP, or SVG (auto-shrunk if huge). Animated GIFs up to 2 MB play live.":
     "PNG أو JPEG أو WebP أو SVG (يُصغّر تلقائيًا إن كان ضخمًا). تعمل صور GIF المتحرّكة حتى 2 ميجابايت مباشرةً.",
   "Desktop only": "سطح المكتب فقط",
@@ -2181,21 +1894,15 @@ const settings: Record<string, string> = {
   "Use exclusively (never fall back to local)": "الاستخدام حصريًا (عدم الرجوع إلى المحلي أبدًا)",
   "If the server is unreachable, playback fails instead of streaming locally. Use this when your VPN runs on the server machine and torrent traffic must never leave this one.":
     "إن كان الخادم غير قابل للوصول، يفشل التشغيل بدلًا من البثّ محليًا. استخدم هذا عندما تعمل VPN على جهاز الخادم ويجب ألّا تغادر حركة التورنت هذا الجهاز أبدًا.",
-  "Probes the server's settings endpoint from this device.":
-    "يفحص نقطة إعدادات الخادم من هذا الجهاز.",
   "Run test": "تشغيل الاختبار",
   "Server reachable": "الخادم قابل للوصول",
   "Test failed": "فشل الاختبار",
   "The server answered with status {status}. Is that a streaming server?":
     "أجاب الخادم بالحالة {status}. هل هذا خادم بثّ؟",
-  "Server reachable in {ms}ms. Harbor will use it for torrent streaming.":
-    "الخادم قابل للوصول خلال {ms} مللي ثانية. سيستخدمه Harbor لبثّ التورنت.",
   "Could not reach the server within 1.5 seconds. Check the address and that the server machine is online.":
     "تعذّر الوصول إلى الخادم خلال 1.5 ثانية. تحقّق من العنوان ومن أن جهاز الخادم متصل.",
   "No limit": "بلا حدّ",
   "Internet speed": "سرعة الإنترنت",
-  "Pick the cap your link can sustain. Run a real speed test if you need a number.":
-    "اختر الحدّ الذي يتحمّله اتصالك. أجرِ اختبار سرعة حقيقيًا إن احتجت رقمًا.",
   "No filter. All bitrates considered equally.": "بلا تصفية. تُعامَل كل معدّلات البتّ بالتساوي.",
   "Streams over {cap} Mbps will rank lower, even when cached.":
     "تأتي البثوث التي تتجاوز {cap} ميجابت/ثانية في ترتيب أدنى، حتى عند تخزينها.",
@@ -2217,8 +1924,6 @@ const settings: Record<string, string> = {
   "6 months": "6 أشهر",
   "1 year": "سنة واحدة",
   "Clear all saved frames": "مسح كل الإطارات المحفوظة",
-  "{n} frame stored. Wiping rebuilds them next time you watch.":
-    "{n} إطار مخزّن. يعيد المسح بناءها في المرة القادمة التي تشاهد فيها.",
   "{n} frames stored. Wiping rebuilds them next time you watch.":
     "{n} إطار مخزّن. يعيد المسح بناءها في المرة القادمة التي تشاهد فيها.",
   "No frames stored yet. They'll appear here as you watch things.":
@@ -2227,19 +1932,14 @@ const settings: Record<string, string> = {
   "Clear all": "مسح الكل",
   "How to get this": "كيفية الحصول على هذا",
   "Card overlays": "تراكبات البطاقة",
-  "Fresh tomato for 60%+, splat for under.": "طماطم طازجة لـ 60% فأكثر، ورشّة لما دون ذلك.",
   "RPDB key above, https://btttr.cc, or a {imdbId} template":
     "مفتاح RPDB أعلاه، أو https://btttr.cc، أو قالب {imdbId}",
   "Hide titles under posters": "إخفاء العناوين أسفل الملصقات",
   "Cleaner grid when your poster service already prints the title on the artwork.":
     "شبكة أنظف عندما تطبع خدمة الملصقات لديك العنوان على العمل الفنّي بالفعل.",
-  "Add a TMDB key above to unlock this.": "أضف مفتاح TMDB أعلاه لفتح هذا.",
-  "Add an OMDb key above to unlock this.": "أضف مفتاح OMDb أعلاه لفتح هذا.",
   "Hover preview": "معاينة بالتمرير",
   "Rest the cursor on a poster to peek at the rating, runtime, and story without opening it.":
     "أبقِ المؤشّر على ملصق لإلقاء نظرة على التقييم والمدة والقصة دون فتحه.",
-  "Floats over the artwork": "يطفو فوق العمل الفنّي",
-  "Sits above the title strip": "يقع فوق شريط العنوان",
   "Title text": "نص العنوان",
   "Resize the row titles on Home and the title shown in the player, without scaling the rest of the interface. You can also lead the player title with the series name instead of the episode.":
     "غيّر حجم عناوين الصفوف في الرئيسية والعنوان المعروض في المشغّل، دون تغيير حجم بقية الواجهة. ويمكنك أيضًا بدء عنوان المشغّل باسم المسلسل بدلًا من الحلقة.",
@@ -2249,10 +1949,6 @@ const settings: Record<string, string> = {
   "Lead with the show name instead of the episode title at the top of the player.":
     "ابدأ باسم العمل بدلًا من عنوان الحلقة في أعلى المشغّل.",
   "Block ads & trackers": "حظر الإعلانات والمتعقّبات",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.":
-    "حُظر {n} طلب تعقّب في هذه الجلسة. ولا يرسل Harbor نفسه أي قياسات.",
-  "{n} tracker requests blocked this session. Harbor itself sends zero telemetry.":
-    "حُظر {n} طلب تعقّب في هذه الجلسة. ولا يرسل Harbor نفسه أي قياسات.",
   "Watching for ad, analytics, and tracking requests. Harbor itself sends zero telemetry.":
     "يراقب طلبات الإعلانات والتحليلات والتعقّب. ولا يرسل Harbor نفسه أي قياسات.",
   "Ad, analytics, and tracking requests pass through untouched.":
@@ -2280,7 +1976,6 @@ const settings: Record<string, string> = {
   "Restore this backup?": "استعادة هذه النسخة الاحتياطية؟",
   "This replaces your current Harbor setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Harbor reloads when it finishes.":
     "يستبدل هذا إعداد Harbor الحالي (السمة وتخطيط الرئيسية والإعدادات والإضافات والملفات الشخصية والمزيد) بالمدخلات المحفوظة البالغة {n} في هذا الملف. يبقى تسجيل دخولك إلى Stremio كما هو. يُعيد Harbor التحميل عند الانتهاء.",
-  "Saved {when} from Harbor {app}.": "حُفظ في {when} من Harbor {app}.",
   "Restoring...": "جارٍ الاستعادة...",
   "Restore and reload": "الاستعادة وإعادة التحميل",
   "Get beta updates": "الحصول على التحديثات التجريبية",
@@ -2293,8 +1988,6 @@ const settings: Record<string, string> = {
     "تنبيه: إن كان Stremio مثبّتًا أيضًا، فقد يسأل Windows عن أي تطبيق تستخدمه في أول مرة يُطلق فيها رابط ‎stremio://‎. اختر Harbor ليثبت ذلك.",
   "stremio:// links now open in the Stremio app. Harbor will only install when you trigger it from inside Harbor.":
     "تُفتح روابط ‎stremio://‎ الآن في تطبيق Stremio. ولن يثبّت Harbor إلا عندما تطلقه من داخل Harbor.",
-  "Checking harborcommunity.site for a newer build.":
-    "يتحقّق من harborcommunity.site بحثًا عن إصدار أحدث.",
   "Downloading {pct}%": "جارٍ التنزيل {pct}%",
   "Downloaded. Ready to install and restart.": "تم التنزيل. جاهز للتثبيت وإعادة التشغيل.",
   "Installing. Harbor will restart.": "جارٍ التثبيت. سيُعاد تشغيل Harbor.",
@@ -2307,7 +2000,6 @@ const settings: Record<string, string> = {
   "Update now": "التحديث الآن",
   "Check for updates": "التحقّق من التحديثات",
   "Show on Discord": "الإظهار على Discord",
-  "Show what you are listening to": "إظهار ما تستمع إليه",
   "Share the track, artist and album art while music plays, with a Listen in Harbor button.":
     "شارك اسم المقطع والفنان وصورة الألبوم أثناء تشغيل الموسيقى، مع زرّ «Listen in Harbor».",
   "Display what you are watching on your Discord profile, with the show poster and a live progress bar. Requires the Discord desktop app to be running.":
@@ -2325,11 +2017,6 @@ const settings: Record<string, string> = {
   "Show elapsed time": "إظهار الوقت المنقضي",
   "Display the live progress bar showing how far into the title you are.":
     "اعرض شريط التقدّم المباشر الذي يبيّن مدى تقدّمك في العنوان.",
-  "Watch party join button": "زرّ الانضمام إلى حفلة المشاهدة",
-  "Add a Join button with your room link while you're in a watch party.":
-    "أضف زرّ انضمام مع رابط غرفتك أثناء وجودك في حفلة مشاهدة.",
-  "And for the naughty ones: browsing or rating an adult addon never shows on Discord.":
-    "وللأشقياء: لا يظهر تصفّح أو تقييم إضافة للبالغين على Discord أبدًا.",
   "OMDB daily budget": "ميزانية OMDB اليومية",
   "Save an OMDB key in Library & metadata to enable rating fetches.":
     "احفظ مفتاح OMDB في المكتبة والبيانات الوصفية لتمكين جلب التقييمات.",
@@ -2345,7 +2032,6 @@ const settings: Record<string, string> = {
   "Brings back the small in-app tips you've dismissed without redoing the welcome flow.":
     "يعيد التلميحات الصغيرة داخل التطبيق التي رفضتها دون إعادة تدفّق الترحيب.",
   "Desktop (Tauri 2 / WebView2)": "سطح المكتب (Tauri 2 / WebView2)",
-  "Bug reports": "بلاغات الأخطاء",
   "Repair library": "إصلاح المكتبة",
   "Sign in to Stremio first. The repair scans only the active profile's library.":
     "سجّل الدخول إلى Stremio أولًا. يفحص الإصلاح مكتبة الملف الشخصي النشط فقط.",
@@ -2381,13 +2067,8 @@ const settings: Record<string, string> = {
   "Pings your Worker at /health to confirm it's reachable from this device.":
     "يرسل اختبارًا إلى عاملك على /health للتأكّد من إمكانية الوصول إليه من هذا الجهاز.",
   "Testing…": "جارٍ الاختبار…",
-  "Relay version {version}. Update available.": "إصدار المُرحّل {version}. يتوفّر تحديث.",
-  "Relay is current (v{version}).": "المُرحّل محدّث (الإصدار {version}).",
-  "Harbor's public relay updates automatically; nothing to do.":
-    "يتحدّث مُرحّل Harbor العام تلقائيًا؛ لا شيء عليك فعله.",
   "Redeploy to pick up the latest Watch Together fixes. The in-app banner clears once the new version is live.":
     "أعد النشر لالتقاط أحدث إصلاحات المشاهدة الجماعية. تختفي اللافتة داخل التطبيق بمجرّد أن يصبح الإصدار الجديد مباشرًا.",
-  "Running the latest Watch Together protocol.": "يشغّل أحدث بروتوكول للمشاهدة الجماعية.",
   "Redeploy instructions": "تعليمات إعادة النشر",
   "Backup credentials": "نسخ بيانات الاعتماد احتياطيًا",
   "Cloudflare shows API tokens only once. Save a copy now or you'll lose the ability to stop or redeploy this relay from Harbor.":
@@ -2412,7 +2093,6 @@ const settings: Record<string, string> = {
   "Use Harbor's public relay": "استخدام مُرحّل Harbor العام",
   "Documentation: run your own relay": "الوثائق: شغّل مُرحّلك الخاص",
   "Install failed": "فشل التثبيت",
-  "Installed via {label}": "مُثبّت عبر {label}",
   "Save a debrid key above (TorBox, Real-Debrid, AllDebrid, Premiumize, or Debrid-Link) to enable this.":
     "احفظ مفتاح Debrid أعلاه (TorBox أو Real-Debrid أو AllDebrid أو Premiumize أو Debrid-Link) لتمكين هذا.",
   "Couldn't install. Double-check the URL and try again.":
@@ -2424,12 +2104,7 @@ const settings: Record<string, string> = {
   "Connect Discord or Telegram and Harbor posts a message when something you follow is about to drop. Hit Test to send yourself a sample first.":
     "قم بتوصيل Discord أو Telegram وسينشر Harbor رسالة عندما يكون شيء تتابعه على وشك الصدور. اضغط على اختبار لترسل لنفسك عينة أولاً.",
   "What to send": "ماذا سيتم إرساله",
-  "Pick which calendars feed your alerts. Items are deduped across sources before sending.":
-    "اختر التقويمات التي تغذي تنبيهاتك. تتم إزالة العناصر المكررة عبر المصادر قبل الإرسال.",
   "Media types": "أنواع الوسائط",
-  "Filter by type after the sources merge. Leave them all on to send everything.":
-    "تصفية حسب النوع بعد دمج المصادر. اتركها جميعاً قيد التشغيل لإرسال كل شيء.",
-  AUTOMATIONS: "الأتمتة",
   "Anime tweaks": "تعديلات الأنمي",
   "Anime4K real-time upscaling, smooth motion, and where SVP fits in. All the anime-specific picture enhancements in one place.":
     "ترقية دقة Anime4K في الوقت الفعلي، وتنعيم الحركة، وكيفية استخدام SVP. كل تحسينات الصورة الخاصة بالأنمي في مكان واحد.",
@@ -2449,9 +2124,6 @@ const settings: Record<string, string> = {
   "SVP frame interpolation": "استيفاء الإطارات SVP",
   "Genuine 48/60fps motion on anime, rendered right inside Harbor's player. SVP supplies the engine (VapourSynth + svpflow) and runs in your tray for licensing; Harbor's own player applies the interpolation, so it stays embedded and fully under your control. One-time install, then flip it on.":
     "حركة حقيقية بمعدل 48/60 إطاراً في الثانية للأنمي، يتم تصييرها داخل مشغل Harbor. يوفر SVP المحرك (VapourSynth + svpflow) ويعمل في شريط المهام للترخيص؛ يطبق مشغل Harbor نفسه الاستيفاء، لذلك يبقى مدمجاً وتحت سيطرتك بالكامل. تثبيت لمرة واحدة، ثم قم بتفعيله.",
-  "SVP (free)": "SVP (مجاني)",
-  "Install SVP once (the free tier is enough). It bundles VapourSynth + svpflow; Harbor reuses them, no extra setup.":
-    "قم بتثبيت SVP مرة واحدة (النسخة المجانية تكفي). يحتوي على VapourSynth + svpflow؛ ويعيد Harbor استخدامهم بدون أي إعدادات إضافية.",
   "Installed and detected. Harbor found its interpolation engine and will drive it directly.":
     "مثبت ومكتشف. وجد Harbor محرك الاستيفاء الخاص به وسيقوم بتشغيله مباشرة.",
   "SVP is installed but Harbor couldn't find its engine files (svpflow + VapourSynth). Try repairing the SVP install, or reopen SVP once.":
@@ -2461,8 +2133,6 @@ const settings: Record<string, string> = {
   "Enable SVP": "تفعيل SVP",
   "Harbor's player applies the interpolation itself, embedded like normal playback, and starts SVP Manager in the tray for licensing. Restart playback to apply. If video goes black or won't start, turn this off.":
     "يطبق مشغل Harbor الاستيفاء بنفسه، مدمجاً مثل التشغيل العادي، ويبدأ مدير SVP في شريط المهام للترخيص. أعد التشغيل للتطبيق. إذا أصبحت شاشة الفيديو سوداء أو لم تبدأ، قم بإيقاف هذا.",
-  "Finish the install above first. Flipping this on now won't do anything until Harbor can find SVP's engine.":
-    "أنهِ التثبيت أعلاه أولاً. تفعيل هذا الآن لن يفعل شيئاً حتى يتمكن Harbor من العثور على محرك SVP.",
   "Couldn't start SVP Manager: {err}": "تعذّر بدء مدير SVP: {err}",
   "Couldn't set up SVP: {err}": "تعذّر إعداد SVP: {err}",
   "Anime4K and smooth-motion run on the bundled mpv engine in the Harbor desktop app. They have no effect in the browser.":
@@ -2472,18 +2142,10 @@ const settings: Record<string, string> = {
   "Match the picture quality to your computer, smooth out weak connections, and fine-tune the mpv engine with plain-language controls.":
     "طابق جودة الصورة مع جهازك، ونعّم الاتصالات الضعيفة، واضبط محرك mpv بدقة باستخدام أزرار تحكم بسيطة.",
   "Picture quality": "جودة الصورة",
-  "One choice that sets how hard your computer works to make video look its best. Pick the one that matches your machine. Takes effect on the next thing you play.":
-    "خيار واحد يحدد مدى جهد جهازك لجعل الفيديو يبدو في أفضل حالاته. اختر الخيار الذي يناسب جهازك. يسري المفعول على المقطع التالي الذي تقوم بتشغيله.",
   "Smooth on weak PCs": "سلس على الأجهزة الضعيفة",
-  "Older laptops · low-end · battery · anything that stutters":
-    "الأجهزة المحمولة القديمة · الفئة الاقتصادية · البطارية · أي شيء يتقطع",
   "Turns off the fancy scaling and effects so video just plays. The lightest on your machine. Pick this if anything ever stutters or your fan screams.":
     "يوقف التكبير والتأثيرات المتقدمة حتى يعمل الفيديو ببساطة. وهو الخيار الأخف على جهازك. اختر هذا إذا تقطع الفيديو أو إذا صدر صوت مرتفع من المروحة.",
-  "Most computers · the default": "معظم الأجهزة · الافتراضي",
-  "Good-looking video without working your machine hard. Leave it here unless you have a reason to change.":
-    "فيديو بمظهر جيد دون إرهاق جهازك. اتركه هنا إلا إذا كان لديك سبب لتغييره.",
   "Maximum quality": "أعلى جودة",
-  "Strong desktops with a dedicated graphics card": "أجهزة سطح مكتب قوية مزودة بكرت شاشة منفصل",
   "Sharper upscaling and smoother gradients in dark scenes, at the cost of more graphics-card load. Skip it on laptops and integrated graphics.":
     "ترقية دقة أكثر حدة وتدرجات أكثر نعومة في المشاهد المظلمة، على حساب زيادة الحمل على كرت الشاشة. تجنبه على الحواسيب المحمولة وكروت الشاشة المدمجة.",
   "Hardware acceleration": "تسريع الأجهزة (Hardware acceleration)",
@@ -2498,8 +2160,6 @@ const settings: Record<string, string> = {
   "Harbor uses the graphics card when it's safe and falls back to the CPU when it isn't. The right call for almost everyone.":
     "يستخدم Harbor كرت الشاشة عندما يكون آمناً ويعود لاستخدام المعالج عندما لا يكون كذلك. الخيار الأنسب للجميع تقريباً.",
   "Picture adjustments": "تعديلات الصورة",
-  "Nudge the image to taste. Start with a one-tap look below, then fine-tune with the dials. Everything resets cleanly, so you can't break anything.":
-    "قم بتعديل الصورة حسب ذوقك. ابدأ بنظرة بنقرة واحدة أدناه، ثم اضبط بدقة باستخدام الأقراص. يتم إعادة تعيين كل شيء بشكل نظيف، لذا لا يمكنك كسر أي شيء.",
   "Brighten dark movies": "تفتيح الأفلام المظلمة",
   "Lifts shadows so the pitch-black scenes are actually watchable.":
     "يرفع الظلال حتى تصبح المشاهد شديدة السواد قابلة للمشاهدة.",
@@ -2518,8 +2178,6 @@ const settings: Record<string, string> = {
   Sharpen: "الحدة",
   "Reset picture": "إعادة تعيين الصورة",
   "Color & HDR": "اللون و HDR",
-  "How Harbor squeezes HDR movies onto a normal screen. Auto is right for almost everyone; the curves below just change the look (punchy vs soft). Only matters on HDR sources.":
-    "كيف يضغط Harbor أفلام HDR لتناسب الشاشات العادية. تلقائي هو المناسب للجميع تقريباً؛ المنحنيات أدناه تغير المظهر فقط (حيوي مقابل ناعم). هذا يهم فقط في مصادر HDR.",
   "Tone-mapping curve": "منحنى تعيين النغمات (Tone-mapping)",
   "Auto (recommended)": "تلقائي (موصى به)",
   "Reference (bt.2390)": "مرجعي (bt.2390)",
@@ -2528,11 +2186,7 @@ const settings: Record<string, string> = {
   "Soft (Reinhard)": "ناعم (Reinhard)",
   "Modern (Spline)": "حديث (Spline)",
   "Boost SDR video toward HDR": "تعزيز فيديو SDR نحو HDR",
-  "On an HDR display, stretches normal (non-HDR) movies to use the extra brightness range. Leave off on a regular screen; it can look washed out.":
-    "على شاشة HDR، يقوم بتوسيع الأفلام العادية (غير HDR) لاستخدام نطاق السطوع الإضافي. اتركه مغلقاً على الشاشات العادية؛ وإلا قد تبدو الألوان باهتة.",
   "Slow or unstable connection": "اتصال بطيء أو غير مستقر",
-  "If video keeps pausing to buffer, or you're on spotty Wi-Fi or a far-away server, this gives Harbor a bigger head start so playback rides through the rough patches.":
-    "إذا استمر الفيديو في التوقف المؤقت للتحميل، أو كنت تستخدم شبكة Wi-Fi غير مستقرة أو خادماً بعيداً، فهذا يمنح Harbor بداية أكبر حتى يتجاوز التشغيل الفترات الصعبة.",
   "Build a bigger buffer": "بناء تخزين مؤقت أكبر",
   "Loads more of the video ahead of time before playing. Smoother on weak connections, uses a little more memory and takes a moment longer to start.":
     "يقوم بتحميل جزء أكبر من الفيديو مقدماً قبل التشغيل. أكثر سلاسة في الاتصالات الضعيفة، ويستهلك ذاكرة أكثر قليلاً ويستغرق وقتاً أطول للبدء.",
@@ -2542,17 +2196,10 @@ const settings: Record<string, string> = {
   "Turn on if you watch on a laptop or headphones and dialogue feels too quiet next to the effects. Leave off if you have a real surround setup or a soundbar.":
     "قم بتشغيله إذا كنت تشاهد على حاسوب محمول أو سماعات رأس وكان الحوار يبدو منخفضاً جداً مقارنة بالمؤثرات. اتركه مغلقاً إذا كان لديك إعداد صوت محيطي حقيقي أو مكبر صوت (soundbar).",
   "Advanced (mpv.conf)": "متقدم (mpv.conf)",
-  "The escape hatch for power users. One mpv option per line as key=value, exactly like mpv.conf. These apply last, so they override every dial above. Anything Harbor can't read is skipped, so a typo won't break playback. Restart playback to apply.":
-    "مخرج الطوارئ للمستخدمين المتقدمين. خيار mpv واحد لكل سطر بتنسيق مفتاح=قيمة، تماماً مثل mpv.conf. يتم تطبيقها أخيراً، لذا فهي تتجاوز كل الأقراص أعلاه. أي شيء لا يستطيع Harbor قراءته يتم تخطيه، لذلك الخطأ الإملائي لن يكسر التشغيل. أعد التشغيل للتطبيق.",
-  "1 option active": "خيار واحد مفعل",
-  "{n} options active": "{n} خيارات مفعلة",
   "1 line skipped (not valid)": "تم تخطي سطر واحد (غير صالح)",
   "{n} lines skipped (not valid)": "تم تخطي {n} أسطر (غير صالحة)",
-  "Empty. The dials above cover what most people ever need.":
-    "فارغ. الأقراص أعلاه تغطي ما يحتاجه معظم الناس.",
   "Heads up: {keys} can load outside scripts or open your player to the network. Only keep these if you know exactly what they do.":
     "تنبيه: {keys} يمكن أن تقوم بتحميل برامج نصية خارجية أو تفتح مشغلك على الشبكة. احتفظ بها فقط إذا كنت تعرف بالضبط ما تفعله.",
-  "See the mpv.conf your dials above generate": "انظر إلى ملف mpv.conf الذي تنشئه الأقراص أعلاه",
   "These tune the bundled mpv engine, which runs in the Harbor desktop app. They have no effect in the browser.":
     "هذه تضبط محرك mpv المدمج، والذي يعمل في تطبيق Harbor للكمبيوتر. ليس لها أي تأثير في المتصفح.",
   "Download the desktop app to use video tuning.": "قم بتنزيل تطبيق الكمبيوتر لاستخدام ضبط الفيديو.",
@@ -2655,19 +2302,12 @@ const settings: Record<string, string> = {
   "Connect / Verify": "ربط / تحقق",
   "Verify & connect": "تحقق وربط",
   "About Stremboxd": "حول Stremboxd",
-  "Connected — {n} catalogs available": "متصل، يتوفر {n} كتالوج",
-  "Full mode — diary, friends & ratings enabled":
-    "الوضع الكامل، تم تفعيل اليوميات والأصدقاء والتقييمات",
   "Catalogs to show": "الكتالوجات المراد عرضها",
   "Custom lists": "قوائم مخصصة",
   "Remove list": "إزالة القائمة",
   "letterboxd.com/username/list/slug": "letterboxd.com/username/list/slug",
   "Show my rating on movie posters": "إظهار تقييمي على ملصقات الأفلام",
-  "Overlays your Letterboxd rating on catalog posters (when available).":
-    "يعرض تقييمك في ليتربوكسد على ملصقات الكتالوج (متى توفرت).",
   "Blur reviews by default": "تمويه المراجعات افتراضياً",
-  "Reviews on film pages are blurred until you reveal them.":
-    "مراجعات صفحات الأفلام مموهة حتى تطلب إظهارها.",
   "Hidden catalogs": "الكتالوجات المخفية",
   Watchlist: "قائمة المشاهدة",
   Diary: "يوميات",
@@ -2684,8 +2324,6 @@ const settings: Record<string, string> = {
     "صور رمزية من صنع المعجبين للاستخدام الشخصي. لا تدّعي Harbor أي حقوق على هذه الشخصيات؛ فهي ملك لمبدعيها واستوديوهاتها، وتُعرض هنا ضمن الاستخدام العادل. كل صورة محسّنة إلى ملف WebP صغير.",
   "or use one of our avatars": "أو استخدم إحدى صورنا الرمزية",
   "Random avatar": "صورة رمزية عشوائية",
-  "More soon": "المزيد قريباً",
-  "More avatars coming soon": "المزيد من الصور الرمزية قريباً",
   "Scroll left": "تمرير لليسار",
   "Scroll right": "تمرير لليمين",
   Preview: "معاينة",
@@ -2732,19 +2370,11 @@ const settings: Record<string, string> = {
     "اكتب ما تريد بلغة طبيعية ودع النموذج يجده. استخدم مفتاح OpenRouter الخاص بك.",
   Model: "النموذج",
   "Choose a model": "اختر نموذجاً",
-  "What gets through": "ما الذي يمر",
-  "No filtering": "بدون تصفية",
   blocked: "محظور",
   shown: "معروض",
-  "Likely cam": "نسخة كام محتملة",
-  "Wrong year": "سنة خاطئة",
-  "Size outlier": "حجم شاذ",
-  "Suspicious file": "ملف مريب",
   "Top pick": "أفضل اختيار",
   "All sources": "كل المصادر",
   Play: "تشغيل",
-  "When a flagged ad plays, a Skip button slides in so you jump straight past it.":
-    "عند تشغيل إعلان مُبلَّغ عنه، يظهر زر التخطّي لتقفز فوقه مباشرةً.",
   "Picks up right where you left off": "يكمل من حيث توقّفت تماماً",
   "Back out mid-episode and the card keeps the exact frame you stopped on, with your progress, so it looks like a pause instead of a thumbnail.":
     "اخرج في منتصف الحلقة وستحتفظ البطاقة بالإطار الذي توقّفت عنده تماماً مع تقدّمك، فتبدو كأنها إيقاف مؤقت لا مجرّد صورة مصغّرة.",
@@ -2752,8 +2382,6 @@ const settings: Record<string, string> = {
   "With the city surrounded, an unlikely alliance forms as a long-buried secret finally comes to light.":
     "مع تطويق المدينة، يتشكّل تحالف غير متوقّع بينما يخرج سرّ دفين إلى النور.",
   "No Way Out": "لا مخرج",
-  "Loyalties shatter as the survivors realize the enemy has been among them all along.":
-    "تتحطّم الولاءات حين يدرك الناجون أن العدو كان بينهم طوال الوقت.",
   "Previous frame": "الإطار السابق",
   "Next frame": "الإطار التالي",
   "Step back one frame and pause. Frame-accurate on mpv.":
@@ -2761,16 +2389,9 @@ const settings: Record<string, string> = {
   "Step forward one frame and pause. Frame-accurate on mpv.":
     "تقدّم إطاراً واحداً مع الإيقاف المؤقت. دقة بمستوى الإطار على mpv.",
   "Autoplay trailer on detail pages": "تشغيل المقطع الدعائي تلقائيًا في صفحات التفاصيل",
-  "YOUR FILTERS": "مرشّحاتك",
   "Open Harbor's settings outside playback.": "فتح إعدادات Harbor خارج وضع التشغيل.",
   "Xtream credentials were left out of this backup.":
     "تمّ استبعاد بيانات اعتماد Xtream من هذه النسخة الاحتياطية.",
-  "Content advisory style": "نمط تنبيه المحتوى",
-  "Use color to distinguish severity, or keep every advisory monochrome.":
-    "استخدم الألوان لتمييز مستوى الشدة، أو اجعل جميع التنبيهات أحادية اللون.",
-  "Monochrome (White)": "أحادي (أبيض)",
-  "When a movie or episode starts, briefly show its Common Sense Media parental guide (violence, nudity, profanity, substances) with severity. Fades on its own.":
-    "عند بدء فيلم أو حلقة، اعرض لفترة وجيزة إرشادات المحتوى من Common Sense Media (العنف والعري والألفاظ والمواد) مع مستوى الشدة، ثم أخفها تلقائياً.",
   Recovery: "الاستعادة",
   "Reload source": "إعادة تحميل المصدر",
   "Re-open the stream you are watching and pick it back up where you left off.":
@@ -2791,19 +2412,12 @@ const settings: Record<string, string> = {
     "يحدّد Harbor حجم البداية المسبقة لكل عنوان ثم يزيدها بعد استقرار التشغيل. مناسب للجميع تقريبًا.",
   "The quickest start and the least memory used. Good on a fast, steady connection, or on a machine that is short on memory.":
     "أسرع بداية وأقل استهلاك للذاكرة. مناسب مع اتصال سريع ومستقر، أو على جهاز ذاكرته محدودة.",
-  "A couple of minutes of head start. Rides out a brief hiccup without much of a wait before playback begins.":
-    "بداية مسبقة بمقدار دقيقتين. تتجاوز التقطّع القصير دون انتظار طويل قبل بدء التشغيل.",
-  "Ten minutes of head start. Built for spotty Wi-Fi or a far-away server, at the cost of a longer wait before playback begins.":
-    "بداية مسبقة بمقدار عشر دقائق. مُعدّة لشبكة Wi-Fi غير مستقرة أو خادم بعيد، مقابل انتظار أطول قبل بدء التشغيل.",
-  "Half an hour of head start. Only worth it on a badly unreliable connection.":
-    "بداية مسبقة بمقدار نصف ساعة. لا تستحق العناء إلا مع اتصال سيّئ للغاية.",
   "Ignored titles": "العناوين المتجاهَلة",
   "Titles you ignore on the advisory card never show it again.":
     "العناوين التي تتجاهلها من بطاقة التنبيه لن يظهر لها التنبيه مرة أخرى.",
   "{count} titles will never show the content advisory again.":
     "لن يظهر تنبيه المحتوى مرة أخرى لـ {count} عنوانًا.",
   "Borderless window": "نافذة بلا إطار",
-  "Timing sources": "مصادر التوقيت",
   "TheIntroDB · intro and credits timing": "TheIntroDB · توقيت المقدمة وأسماء الطاقم",
   "Paste your TheIntroDB API key": "الصق مفتاح API الخاص بـ TheIntroDB",
   "Optional. TheIntroDB answers without a key, but a key raises your rate limit so timing keeps arriving when you binge. Get one at":

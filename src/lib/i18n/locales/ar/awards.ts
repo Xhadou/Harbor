@@ -1,6 +1,4 @@
 const awards: Record<string, string> = {
-  "No data shipped for this award yet. Re-run": "لم تُشحن بيانات لهذه الجائزة بعد. أعد تشغيل",
-  "to refresh the bundled dataset.": "لتحديث مجموعة البيانات المُرفقة.",
   "No data shipped for this award yet.": "لم تُشحن بيانات لهذه الجائزة بعد.",
   "No winners match these filters.": "لا فائزين يطابقون هذه المرشّحات.",
   "No match found": "لم يُعثر على نتيجة مطابقة",

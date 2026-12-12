@@ -8,7 +8,6 @@ const misc: Record<string, string> = {
   "Close · Esc": "閉じる · Esc",
   "Esc or click outside to close": "Escまたは外側をクリックして閉じる",
   "Press T": "Tを押す",
-  "Align {dir}": "{dir}揃え",
   "Failed: {message}": "失敗: {message}",
   "Remove {name}": "{name}を削除",
   "Override {name}": "{name}を上書き",
@@ -16,12 +15,9 @@ const misc: Record<string, string> = {
   "Search title…": "タイトルを検索…",
   "Search actors, directors…": "俳優、監督を検索…",
   "Search countries...": "国を検索...",
-  "Empty — click to add filters": "空です。クリックしてフィルターを追加",
   "Add a TMDB key to browse by this filter.":
     "このフィルターで閲覧するには、TMDBキーを追加してください。",
   "Add a TMDB key in settings first": "先に設定でTMDBキーを追加してください",
-  "Add a TMDB key above to unlock this.": "上でTMDBキーを追加すると利用できます。",
-  "Add an OMDb key above to unlock this.": "上でOMDbキーを追加すると利用できます。",
   "Add a TMDB key in Settings to see cast, related titles, and trailers here.":
     "キャスト、関連作品、予告編をここに表示するには、設定でTMDBキーを追加してください。",
   "Custom CSS": "カスタムCSS",
@@ -64,7 +60,6 @@ const misc: Record<string, string> = {
   "This replaces your current Harbor setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Harbor reloads when it finishes.":
     "現在のHarbor設定（テーマ、ホーム画面のレイアウト、設定、アドオン、プロフィールなど）を、このファイルに保存された{n}件のデータで置き換えます。Stremioのログイン状態はそのまま維持されます。完了するとHarborが再読み込みされます。",
   "an unknown date": "不明な日付",
-  "Saved {when} from Harbor {app}.": "{when}にHarbor {app}から保存。",
   "Restoring...": "復元中...",
   "Restore and reload": "復元して再読み込み",
   "Hide watched titles in catalogs": "カタログで視聴済み作品を非表示",
@@ -89,20 +84,11 @@ const misc: Record<string, string> = {
     "ありがとうございます！ベータ版が正しい方向に進んでいるか確認する助けになります。",
   "End ep": "エピソード終了",
   "{name}'s {sub}": "{name}の{sub}",
-  "Tune picks": "おすすめを調整",
-  "Tune your Top Picks": "あなたへのおすすめを調整",
   "Reset to default": "デフォルトに戻す",
   "Save look": "表示を保存",
-  "Save this look as a template": "この表示をテンプレートとして保存",
-  "Save as a new template": "新しいテンプレートとして保存",
-  "Name your first template": "最初のテンプレートに名前を付ける",
-  "New template name": "新しいテンプレート名",
-  "Name (optional)": "名前（任意）",
   "Overwrite {name} with this look": "この表示で{name}を上書き",
   "Set as theme backdrop": "テーマの背景に設定",
   "Click to apply · Right-click to delete": "クリックで適用 · 右クリックで削除",
-  "Tighter spacing": "間隔を狭く",
-  "Wider spacing": "間隔を広く",
   Larger: "大きく",
   Smaller: "小さく",
   "See others born this day": "同じ日に生まれた人物を見る",
@@ -117,11 +103,6 @@ const misc: Record<string, string> = {
   "This and next: + {title}": "この番組と次の番組: + {title}",
   " · Series": " · シリーズ",
   "Custom poster service": "カスタムポスターサービス",
-  "Fresh tomato for 60%+, splat for under.": "60%以上はフレッシュトマト、未満はスプラット。",
-  "Instant Play: clicking Play queues the next stream automatically.":
-    "インスタント再生: 「再生」をクリックすると、次のストリームが自動的にキューに追加されます。",
-  "Manual mode: clicking Play opens the source picker here.":
-    "手動モード: 「再生」をクリックすると、ここにソース選択が表示されます。",
   "Switch to Manual in settings if you'd rather pick the source yourself.":
     "ソースを自分で選ぶ場合は、設定で手動モードに切り替えてください。",
   "{start} to {end} · {dur}": "{start}～{end} · {dur}",
@@ -136,10 +117,8 @@ const misc: Record<string, string> = {
   "In your watchlist": "ウォッチリストに登録済み",
   "In watchlist": "ウォッチリスト内",
   "Watched on Trakt": "Traktで視聴済み",
-  "New episode released since you last watched": "前回の視聴後に新しいエピソードが配信されました",
   "Paused on Simkl": "Simklで一時停止中",
   "Remove from Continue Watching": "「視聴を続ける」から削除",
-  "Rotten Tomatoes audience score": "Rotten Tomatoesの観客スコア",
   "Next:": "次:",
   "No program info": "番組情報なし",
   "Open details": "詳細を開く",
@@ -172,13 +151,11 @@ const misc: Record<string, string> = {
   "Hosted elsewhere": "外部ホスティング",
   "A third party runs these plans. Harbor is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
     "これらのプランは第三者が運営しています。Harbor は提携しておらず、登録から何も受け取りません。最新の料金と条件は先方のサイトでご確認ください。",
-  "{name} can run on a hosted instance": "{name} はホスティング環境でも動きます",
   "A third party operates this. Harbor is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
     "これは第三者が運営しています。Harbor は提携も転売もしておらず、登録しても何も受け取りません。料金や内容は先方のサイトをご覧ください。",
   "Show comments": "コメントを表示",
   "Hide comments": "コメントを非表示",
   "You haven't commented yet": "まだコメントしていません",
-  "Reveal image": "画像を表示",
   "Trakt Comments": "Traktのコメント",
   "Open on Trakt": "Traktで開く",
   "AniList Comments": "AniListのコメント",
@@ -255,10 +232,6 @@ const misc: Record<string, string> = {
   Thriller: "スリラー",
   War: "戦争",
   Western: "西部劇",
-  "Tune your picks": "おすすめを調整",
-  "More of what you love.": "好きな作品をもっと。",
-  "Tap the genres you want more of. They steer the Top Picks row at the top of this page.":
-    "もっと見たいジャンルをタップしてください。このページ上部の「イチオシ」欄に反映されます。",
   "None yet": "まだありません",
   Overview: "あらすじ",
   "Top rated": "評価が高い順",
@@ -306,7 +279,6 @@ const misc: Record<string, string> = {
   "https://...manifest.json or stremio://...": "https://...manifest.json または stremio://...",
   Read: "読む",
   Reading: "読書中",
-  Updating: "更新中",
   Installing: "インストール中",
   addon: "アドオン",
   "is now using your new configuration.": "に新しい設定が適用されました。",
@@ -316,12 +288,9 @@ const misc: Record<string, string> = {
   "Reading new manifest": "新しいマニフェストを読み込み中",
   "Swapping configuration": "設定を差し替え中",
   "Couldn't read that addon URL.": "そのアドオンURLを読み取れませんでした。",
-  "Holdup Matey!": "待った！",
-  Nevermind: "やめておく",
   "Set sail": "出航する",
   "That's not it. Try a fresh round in a moment.":
     "正解ではありません。しばらくしてから、新しい問題でもう一度お試しください。",
-  "Welcome aboard": "ようこそ",
   "Recent searches": "最近の検索",
   People: "人物",
   "Get started": "始める",
@@ -364,7 +333,6 @@ const misc: Record<string, string> = {
   "· This title is too new and no source has it cached yet.":
     "・この作品は新しすぎるため、まだどのソースにもキャッシュされていません。",
   "Browse streams manually": "ストリームを手動で選ぶ",
-  "Send a bug report": "バグを報告",
   "Debrid is down": "デブリッドが停止中です",
   "No streaming sources yet": "ストリーミングソースはまだありません",
   "· Install a stream addon (Torrentio, Comet, MediaFusion).":
@@ -390,10 +358,8 @@ const misc: Record<string, string> = {
   "Rounded background panel behind the text. Most readable.":
     "テキストの背後に角丸の背景を表示します。最も読みやすい設定です。",
   "Styled (ASS) subtitles": "装飾付き（ASS）字幕",
-  "Keep original": "オリジナルを維持",
   "Styled (ASS) subs keep their own fonts, colors, and effects. Truest to the release.":
     "装飾付き（ASS）字幕のフォント、色、効果をそのまま維持します。リリース版に最も忠実です。",
-  "Resize only": "サイズのみ変更",
   "Keep the original look but apply your size and position.":
     "元の見た目を維持し、設定したサイズと位置だけを適用します。",
   "Use my style": "自分のスタイルを使用",
@@ -410,7 +376,6 @@ const misc: Record<string, string> = {
   Inter: "Inter",
   Rounded: "丸ゴシック",
   Serif: "セリフ体",
-  "Couldn't read that font file.": "このフォントファイルを読み込めませんでした。",
   "Delete this font?": "このフォントを削除しますか？",
   "Back to relay": "リレーに戻る",
   Documentation: "ドキュメント",
@@ -480,7 +445,6 @@ const misc: Record<string, string> = {
   Hebrew: "ヘブライ語",
   Thai: "タイ語",
   Vietnamese: "ベトナム語",
-  "Login to Stremio": "Stremio にログイン",
   "Brings in your library, watchlist, and installed addons.":
     "ライブラリ、ウォッチリスト、インストール済みアドオンを取り込みます。",
   "Remember me": "ログイン状態を保持",
@@ -546,14 +510,12 @@ const misc: Record<string, string> = {
   "update.failed": "アップデートに失敗しました",
   "update.available": "アップデートがあります",
   "update.harborVersion": "Harbor {version}",
-  "update.downloadComplete": "ダウンロード完了",
   "update.fetching": "アップデートを取得中",
   "update.errorServer": "サーバーエラー",
   "update.later": "後で",
   "update.download": "ダウンロード",
   "update.installRestart": "インストールして再起動",
   "update.restartAuto": "アプリは自動的に再起動します",
-  "update.tryAgain": "再試行",
   "update.keepUsing": "アップデートせずに続ける",
   "update.of": "{downloaded} / {total}",
   "Hide password": "パスワードを非表示",
@@ -726,10 +688,6 @@ const misc: Record<string, string> = {
   "Curated for popularity and reliability. No paid placements. Install anything else by URL on the Browse tab.":
     "人気と信頼性を基準に厳選しています。有料掲載はありません。その他のアドオンは「閲覧」タブでURLからインストールできます。",
   "Sign in to sync your addons across devices": "ログインしてアドオンをデバイス間で同期",
-  "Anything you install in Harbor pushes back to your Stremio account so it shows up on mobile too. Sign in via the avatar in the bottom-left of the sidebar.":
-    "HarborでインストールしたアドオンはStremioアカウントにも反映され、モバイルでも利用できます。サイドバー左下のアバターからログインしてください。",
-  Starters: "はじめに",
-  "Common picks for a fresh setup.": "初期設定でよく選ばれるアドオンです。",
   Streaming: "ストリーミング",
   "Where your video comes from": "動画の配信元",
   Catalogs: "カタログ",
@@ -775,7 +733,6 @@ const misc: Record<string, string> = {
   "Copy URL": "URLをコピー",
   "Opening stremio-addons.net in your browser to sign in and rate":
     "ログインして評価するため、ブラウザでstremio-addons.netを開いています",
-  "Stremio link": "Stremioリンク",
   copied: "コピーしました",
   "Couldn't copy. Select the URL manually.":
     "コピーできませんでした。URLを手動で選択してください。",
@@ -802,8 +759,6 @@ const misc: Record<string, string> = {
   "We need to check your age before you sail ahead. Three quick questions a working adult would know in their sleep. Get them all right and the adult shelf opens.":
     "先へ進む前に年齢確認が必要です。働く大人ならすぐに分かる簡単な質問が3問あります。すべて正解すると、成人向けセクションが開きます。",
   "Top 10": "トップ10",
-  "Add a TMDB key in Settings to load Arabic content.":
-    "アラビア語コンテンツを読み込むには、設定でTMDBキーを追加してください。",
   "Add a TMDB key for the full Harbor": "TMDBキーを追加してHarborをフル活用",
   "Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.":
     "無料キーで「トレンド」「劇場公開中」、サービス別カタログが利用できます。取得は60秒です。",
@@ -904,7 +859,6 @@ const misc: Record<string, string> = {
     "現在はCinemetaを使用しています。準備ができたら、いつでも「設定」からTMDBキーを追加できます。",
   "Your Discovery Queue": "あなたの発見キュー",
   "{count} picks ready": "おすすめ{count}件を用意しました",
-  "Explore your queue": "キューを見る",
   "{count} films": "映画{count}本",
   Collection: "コレクション",
   "Browse by Award": "賞から探す",
@@ -938,16 +892,8 @@ const misc: Record<string, string> = {
   Comedy: "コメディ",
   Animation: "アニメーション",
   Music: "音楽",
-  "Share collection": "コレクションを共有",
   "Anyone with the link can open this collection once your Harbor server is live.":
     "Harborサーバーが稼働すると、リンクを知っている人は誰でもこのコレクションを開けるようになります。",
-  "Paste this code into Harbor to open the collection.":
-    "このコードをHarborに貼り付けると、コレクションを開けます。",
-  "Shared to the community": "コミュニティで公開中",
-  "Share to the community": "コミュニティで公開",
-  "Listed collections will appear in community browse when that rolls out.":
-    "コミュニティ閲覧機能の提供開始後、公開コレクションがそこに表示されます。",
-  "Sign in to get a shareable link.": "共有リンクを取得するにはログインしてください。",
   Link: "リンク",
   Code: "コード",
   "Removed from {page}": "{page}から削除しました",
@@ -958,16 +904,10 @@ const misc: Record<string, string> = {
     "コレクションは独立した行として表示され、そのページで並べ替えたり非表示にしたりできます。",
   "This collection is no longer here.": "このコレクションはもうここにはありません。",
   "Back to collections": "コレクションに戻る",
-  "Add to a page": "ページに追加",
   "Open the editor to add the movies, shows, and manga that belong in this collection.":
     "エディターを開いて、このコレクションに含める映画、番組、マンガを追加してください。",
   "Add titles": "作品を追加",
   Tags: "タグ",
-  "Add up to {max} tags so people can find this in the community.":
-    "コミュニティで見つけてもらえるよう、タグを{max}個まで追加できます。",
-  "Remove tag": "タグを削除",
-  "Tag limit reached": "タグの上限に達しました",
-  "Add a tag": "タグを追加",
   "Paused on Trakt": "Traktで一時停止中",
   "Report this profile": "このプロフィールを報告",
   "Offensive name or picture": "不適切な名前または画像",
@@ -985,15 +925,15 @@ const misc: Record<string, string> = {
     "報告を送信できませんでした。接続とサインインを確認して、もう一度お試しください。",
   "Send report": "報告を送信",
   "Send to a friend": "友達に送る",
-  "You are not friends with them anymore.":
-    "この人とはもう友達ではありません。",
+  "You are not friends with them anymore.": "この人とはもう友達ではありません。",
   "You have sent a lot of collections today. Try again tomorrow.":
     "今日は多くのコレクションを送りました。明日もう一度お試しください。",
   "This collection's name or description is not allowed.":
     "このコレクションの名前または説明は使用できません。",
   "Sign in to Harbor to send collections to friends.":
     "友達にコレクションを送るには、Harborにサインインしてください。",
-  "Add a movie or show to this collection first.": "先にこのコレクションに映画かシリーズを追加してください。",
+  "Add a movie or show to this collection first.":
+    "先にこのコレクションに映画かシリーズを追加してください。",
   "Could not load your friends.": "友達を読み込めませんでした。",
   "You have no friends yet. Add someone from their profile first.":
     "まだ友達がいません。先にその人のプロフィールから追加してください。",
@@ -1001,8 +941,7 @@ const misc: Record<string, string> = {
     "相手にはコピーが届きます。あとであなたが変更しても、相手には反映されません。",
   "A friend sent you a collection": "友達からコレクションが届きました",
   "From @{handle}": "@{handle}さんから",
-  "This collection is no longer available.":
-    "このコレクションは利用できなくなりました。",
+  "This collection is no longer available.": "このコレクションは利用できなくなりました。",
   "Saved to your collections.": "あなたのコレクションに保存しました。",
   "You already have this collection.": "このコレクションはすでに持っています。",
   "Could not save the collection.": "コレクションを保存できませんでした。",

@@ -32,9 +32,6 @@ const addons: Record<string, string> = {
   "Re-configure this addon and apply the updated link":
     "このアドオンを再設定して新しいリンクを適用",
   "Sign in to sync your addons across devices": "ログインしてアドオンをデバイス間で同期",
-  "Anything you install in Harbor pushes back to your Stremio account so it shows up on mobile too. Sign in via the avatar in the bottom-left of the sidebar.":
-    "HarborでインストールしたアドオンはStremioアカウントにも反映され、モバイルでも利用できます。サイドバー左下のアバターからログインしてください。",
-  "Common picks for a fresh setup.": "初期設定でよく選ばれるアドオンです。",
   "Browse by category": "カテゴリーから探す",
   "Six places to start. Tap one and we'll filter the catalog for you.":
     "6つのカテゴリーから選べます。1つタップすると、カタログを絞り込みます。",
@@ -186,26 +183,10 @@ const addons: Record<string, string> = {
     "下をクリックして{name}の設定ページを開きます。オプションを選び、表示されたインストールリンクをコピーして下に貼り付けると、アドオンを更新できます。",
   "Click below to open {name}'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
     "下をクリックして、Harborの内蔵ブラウザで{name}の設定ページを開きます。オプションを選んでください。そのページで「インストール」をクリックすると、Harborがリンクを自動的に取得してアドオンを更新します。",
-  "Essential addons": "必須アドオン",
-  "Start here. The ones almost everyone has.":
-    "まずはこちら。ほとんどの人が使っているアドオンです。",
-  "Best for debrid": "debridに最適",
-  "Cached on Real-Debrid, TorBox, AllDebrid. Instant play.":
-    "Real-Debrid、TorBox、AllDebridにキャッシュ済み。すぐに再生できます。",
-  "Free torrent + usenet": "無料のトレント + Usenet",
-  "No subscription needed. Quality varies.":
-    "サブスクリプションは不要です。品質にはばらつきがあります。",
   "Anime done right": "アニメを快適に",
   "Kitsu IDs, fansub-friendly, season-aware.":
     "Kitsu ID対応、ファンサブ対応、シーズンも正確に認識。",
-  "Proper search across providers, foreign-language coverage.":
-    "複数のプロバイダーを横断して高精度に検索。外国語コンテンツにも対応。",
-  "Better posters, ratings, episode info.": "より高品質なポスター、評価、エピソード情報。",
   "Sports & live TV": "スポーツとライブTV",
-  "Live streams that actually work.": "確実に再生できるライブ配信。",
-  "Power tools": "上級者向けツール",
-  "Quality-of-life upgrades. Sync, ratings, trailers.": "さらに便利に。同期、評価、予告編に対応。",
-  "NSFW. Hidden until enabled.": "NSFW。有効にするまで非表示です。",
 };
 
 export default addons;

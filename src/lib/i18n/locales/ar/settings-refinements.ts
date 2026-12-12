@@ -2,9 +2,6 @@ const settingsRefinements: Record<string, string> = {
   "Prefer IMDb IDs for anime": "تفضيل معرّفات IMDb للأنمي",
   "Use IMDb IDs for anime stream searches when a verified mapping is available. Otherwise, use the usual anime IDs.":
     "استخدم معرّفات IMDb للبحث عن بث الأنمي عند توفر ربط موثّق. وإلا، استخدم معرّفات الأنمي المعتادة.",
-  "Playback cache folder": "مجلد التخزين المؤقت للتشغيل",
-  "Temporary video buffering, including debrid streams. Applies when playback restarts; existing files stay in their current folder.":
-    "تخزين مؤقت للفيديو، بما في ذلك بث ديبريد. يُطبّق عند إعادة بدء التشغيل؛ تبقى الملفات الموجودة في مجلدها الحالي.",
   "Skipped: {reason}": "تم التخطي: {reason}",
   "1 option formatted correctly": "تم تنسيق خيار واحد بشكل صحيح",
   "1. Open Movies\n2. Select a title\n3. Press Play\n4. Describe what happens":
@@ -14,7 +11,6 @@ const settingsRefinements: Record<string, string> = {
   "A feature you need does not work.": "ميزة تحتاجها لا تعمل.",
   "A little more you.": "لمسة تعبّر عنك.",
   "A small card with artwork beside the song title.": "بطاقة صغيرة تعرض صورة بجانب عنوان الأغنية.",
-  "A small steamboat makes its way down the river.": "يشقّ قارب بخاري صغير طريقه في النهر.",
   "About {service}": "حول {service}",
   "Account & setup": "الحساب والإعداد",
   "Activity from adult addons is never shown on Discord.":
@@ -26,8 +22,6 @@ const settingsRefinements: Record<string, string> = {
     "أضف مؤقتًا بجوار التنزيلات لإيقاف التشغيل مؤقتًا بعد مدة أو عدد حلقات تحدده.",
   "Add an API key to use this source.": "أضف مفتاح API لاستخدام هذا المصدر.",
   "Add language": "إضافة لغة",
-  "Add screenshots, a short recording, or a player log to help explain the problem.":
-    "أضف لقطات شاشة أو تسجيلًا قصيرًا أو سجلّ المشغّل لتوضيح المشكلة.",
   "Add {language}": "إضافة {language}",
   "Adds definition to edges. High values can create visible halos.":
     "يزيد وضوح الحواف. قد تُظهر القيم العالية هالات حولها.",
@@ -44,7 +38,6 @@ const settingsRefinements: Record<string, string> = {
     "يضبط الدرجات المتوسطة لتصبح المشاهد الداكنة أوضح.",
   "Adjusts the difference between dark and light areas.":
     "يضبط الفرق بين المناطق الداكنة والفاتحة.",
-  "All hands on deck": "معًا نبني Harbor",
   "All languages have been added.": "تمت إضافة جميع اللغات.",
   "All subtitle sources use the same preferred language order.":
     "تستخدم جميع مصادر الترجمة ترتيب اللغات المفضّلة نفسه.",
@@ -68,7 +61,6 @@ const settingsRefinements: Record<string, string> = {
   "Applying P2P setting…": "جارٍ تطبيق إعداد P2P…",
   "Areas where data already exists let you choose how to combine it.":
     "يمكنك اختيار كيفية دمج البيانات في الأقسام التي تحتوي على بيانات مسبقًا.",
-  Attachments: "المرفقات",
   Automatic: "تلقائي",
   Avatar: "الصورة الرمزية",
   "Awards cache": "ذاكرة التخزين المؤقت للجوائز",
@@ -91,7 +83,6 @@ const settingsRefinements: Record<string, string> = {
     "أنشئ فلترًا باسم، ثم طبّقه في منتقي المصادر لتقتصر قائمة البث على ما تريده.",
   "Buster Keaton sets off to recover his stolen locomotive.":
     "ينطلق Buster Keaton لاستعادة قاطرته المسروقة.",
-  Canvas: "الخلفية",
   "Captions and quiet hints": "التسميات والتلميحات الخفيفة",
   "Cards need a TMDB key.": "تتطلّب البطاقات مفتاح TMDB.",
   "Cards need an MDBList key.": "تتطلّب البطاقات مفتاح MDBList.",
@@ -116,8 +107,6 @@ const settingsRefinements: Record<string, string> = {
   "Choose a profile to switch. Use the pencil to edit its details and access settings.":
     "اختر ملفًا شخصيًا للتبديل إليه. استخدم القلم لتعديل تفاصيله وإعدادات الوصول.",
   "Choose a starting point, then adjust it below.": "اختر نقطة بداية، ثم عدّلها أدناه.",
-  "Choose a theme for Big Picture on your TV, or copy this computer's colors.":
-    "اختر سمة لوضع Big Picture على التلفاز أو انسخ ألوان هذا الكمبيوتر.",
   "Choose an image file first.": "اختر ملف صورة أولًا.",
   "Choose the calendars to follow. A release appears once in your alerts, even if several calendars list it.":
     "اختر التقويمات التي تريد متابعتها. يظهر الإصدار مرة واحدة في تنبيهاتك حتى لو ورد في عدة تقويمات.",
@@ -198,10 +187,7 @@ const settingsRefinements: Record<string, string> = {
     "تعذّر نسخ العنوان. حدّده أعلاه وانسخه يدويًا.",
   "Couldn't reach Harbor. Check your connection and try again.":
     "تعذّر الاتصال بـ Harbor. تحقّق من اتصالك وحاول مجددًا.",
-  "Covers everything. The taskbar is hidden.": "يغطّي الشاشة بالكامل ويخفي شريط المهام.",
   "Create a stream filter": "إنشاء مرشّح بث",
-  "Create a theme or share one you've made with the Harbor community.":
-    "أنشئ سمة أو شارك سمة صمّمتها مع مجتمع Harbor.",
   "Create my account": "إنشاء حسابي",
   "Create profiles for the people who use Harbor. Each can have its own appearance, settings, and PIN.":
     "أنشئ ملفات شخصية لمستخدمي Harbor. يمكن أن يكون لكل منها مظهر وإعدادات ورمز PIN خاص.",
@@ -219,15 +205,12 @@ const settingsRefinements: Record<string, string> = {
     "صِف ما فعله Harbor بدلًا من ذلك، بما في ذلك أي رسالة ظهرت على الشاشة.",
   "Device compatibility": "توافق الجهاز",
   "Discovery languages": "لغات الاستكشاف",
-  "Down the river": "مع مجرى النهر",
   "Download more of a video ahead of playback to help prevent pauses on an unstable connection.":
     "نزّل جزءًا أكبر من الفيديو مسبقًا للمساعدة في تجنّب التوقف عند عدم استقرار الاتصال.",
   "Download started": "بدأ التنزيل",
   "Download started for {name}.": "بدأ تنزيل {name}.",
   "Download {name}": "تنزيل {name}",
-  "Drop attachments here, or click to browse": "أفلت المرفقات هنا أو انقر لاختيارها",
   "Edit {label}": "تعديل {label}",
-  "Edit {label} color": "تعديل لون {label}",
   "Elapsed and total": "الوقت المنقضي والإجمالي",
   "Email address or Discord handle": "البريد الإلكتروني أو اسم المستخدم في Discord",
   "Enable P2P streaming to run the local engine self-test.":
@@ -267,14 +250,9 @@ const settingsRefinements: Record<string, string> = {
     "تلقَّ تنبيهات الإصدارات في Discord أو Telegram. اربط وجهة، ثم اختر مصادر التنبيهات وقواعدها.",
   "Good picture quality with moderate graphics use. Recommended for most computers.":
     "جودة صورة جيدة مع استخدام معتدل لموارد الرسوميات. يُنصح به لمعظم أجهزة الكمبيوتر.",
-  "Handles are at least {count} characters.": "يجب ألا يقل طول المعرّف عن {count} أحرف.",
-  "Handles are at most {count} characters.": "يجب ألا يزيد طول المعرّف على {count} حرفًا.",
   "Handles can use letters, numbers, and single hyphens only.":
     "يمكن أن تحتوي المعرّفات على أحرف وأرقام وشرطات منفردة فقط.",
-  "Handles cannot contain two hyphens in a row.": "لا يمكن أن تحتوي المعرّفات على شرطتين متتاليتين.",
-  "Handles cannot start or end with a hyphen.": "لا يمكن أن تبدأ المعرّفات بشرطة أو تنتهي بها.",
   "Handles need at least 3 characters.": "يجب ألا يقل طول المعرّف عن 3 أحرف.",
-  "Handles need at least one letter.": "يجب أن تحتوي المعرّفات على حرف واحد على الأقل.",
   "Harbor Discover showing Steamboat Willie and The General":
     "يعرض Harbor Discover فيلمي Steamboat Willie وThe General",
   "Harbor checks the receiving device and uses ffmpeg when the stream needs conversion.":
@@ -296,12 +274,10 @@ const settingsRefinements: Record<string, string> = {
     "ترخيص Harbor، والمشاريع التي يعتمد عليها، والأشخاص والخدمات التي تجعله ممكنًا.",
   "Harbor's remote server isn't responding on port {WEB_PORT}. Check that the desktop server is running, or turn this setting off and on to restart it.":
     "خادم Harbor البعيد لا يستجيب على المنفذ {WEB_PORT}. تأكّد من تشغيل الخادم على الكمبيوتر، أو أوقف هذا الإعداد ثم فعّله لإعادة تشغيله.",
-  "Harbor, with a few classics.": "Harbor مع بعض الكلاسيكيات.",
   "Help & about": "المساعدة وحول التطبيق",
   "Hex color": "اللون بالنظام الست عشري",
   "Hide suspicious files, mismatched releases, likely camera recordings and trailers. Also check file sizes and season packs.":
     "أخفِ الملفات المشبوهة والإصدارات غير المطابقة والتسجيلات المحتمل تصويرها بكاميرا والمقاطع الدعائية. تحقّق أيضًا من أحجام الملفات وحزم المواسم.",
-  "Hide {name} from navigation": "إخفاء {name} من التنقل",
   "High loads sharper artwork. Choose Balanced if browsing feels slow. This does not affect video quality.":
     "يحمّل الخيار العالي صورًا أوضح. اختر المتوازن إذا بدا التصفّح بطيئًا. لا يؤثّر هذا في جودة الفيديو.",
   "How long Harbor waits for each addon to return results.": "مدة انتظار Harbor لنتائج كل إضافة.",
@@ -320,8 +296,6 @@ const settingsRefinements: Record<string, string> = {
     "إذا لم يكن الخادم البعيد متاحًا، أوقف التشغيل بدلًا من البث عبر P2P من هذا الجهاز.",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
     "إذا كان التلفاز يقتطع الحواف، أضف هامشًا لإبقاء كل شيء ظاهرًا.",
-  "Images, videos, TXT or LOG files. Up to {count} files, 100 MB each.":
-    "صور أو فيديوهات أو ملفات TXT وLOG. حتى {count} ملفات، بحجم 100 MB لكل ملف.",
   "Included with your report: app and device details, enabled-service counts, the player check, and recent error messages.":
     "يتضمّن بلاغك: تفاصيل التطبيق والجهاز، وعدد الخدمات المفعّلة، وفحص المشغّل، ورسائل الخطأ الأخيرة.",
   "Install SVP and check again before enabling it.": "ثبّت SVP وتحقّق مجددًا قبل تفعيله.",
@@ -380,10 +354,8 @@ const settingsRefinements: Record<string, string> = {
     "زامن الترجمات المنزّلة مع الصوت في مشغّل mpv. تحتفظ مسارات الترجمة المضمّنة بتوقيتها الحالي.",
   "Match streams marked as cached or already in your debrid library.":
     "مطابقة البث المحدد بأنه مخزّن مؤقتًا أو موجود بالفعل في مكتبة debrid لديك.",
-  "Maximum memory used for buffered video.": "الحد الأقصى للذاكرة المستخدمة لتخزين الفيديو مؤقتًا.",
   "Maximum size (GB)": "الحجم الأقصى (GB)",
   Merge: "دمج",
-  "Minimize to preview (Ctrl/Cmd + P)": "تصغير للمعاينة (Ctrl/Cmd + P)",
   "Minimum seeders": "الحد الأدنى للموزّعين",
   Motion: "الحركة",
   "Move earlier": "رفع الأولوية",
@@ -392,7 +364,6 @@ const settingsRefinements: Record<string, string> = {
   "Move {name} up": "نقل {name} لأعلى",
   "No custom options. Harbor uses your video settings.":
     "لا توجد خيارات مخصّصة. يستخدم Harbor إعدادات الفيديو لديك.",
-  "No default profile": "لا يوجد ملف شخصي افتراضي",
   "No preferences selected. Edit this filter to choose the streams you prefer.":
     "لم تُحدّد تفضيلات. عدّل هذا الفلتر لاختيار البث الذي تفضّله.",
   "No preferences selected. This filter matches every stream.":
@@ -442,14 +413,11 @@ const settingsRefinements: Record<string, string> = {
     "يجهّز مصادر debrid المخزّنة مؤقتًا أثناء تصفح قائمة الاختيار لبدء التشغيل أسرع. قد ينشئ عمليات نقل أو يحدّثها في حساب debrid قبل الضغط على تشغيل. لا يشمل مصادر P2P.",
   "Preparing {name}…": "جارٍ تجهيز {name}…",
   "Preview artwork": "صورة المعاينة",
-  "Primary text you read": "النص الأساسي الذي تقرؤه",
   "Processes video while it plays. Uses extra graphics power.":
     "يعالج الفيديو أثناء تشغيله. يستهلك موارد رسومية إضافية.",
   "Profile preferences": "تفضيلات الملف الشخصي",
   "Put your preferred language first. The TV tries the others in order.":
     "ضع لغتك المفضّلة أولًا. يجرّب التلفزيون اللغات الأخرى بالترتيب.",
-  "Reduce judder during camera movement. The comparison below illustrates the effect.":
-    "قلّل التقطّع أثناء حركة الكاميرا. توضّح المقارنة أدناه التأثير.",
   "Reduces video processing to help older computers play smoothly and use less power.":
     "يقلّل معالجة الفيديو لمساعدة أجهزة الكمبيوتر القديمة على التشغيل بسلاسة واستهلاك طاقة أقل.",
   "Remap the art for every format badge, write your own match rules, and import packs from the community.":
@@ -497,7 +465,6 @@ const settingsRefinements: Record<string, string> = {
     "ابحث في SUBDL عن ترجمات بلغات متعددة. يتطلب مفتاح API.",
   "Search the Subsource community database. Requires an API key.":
     "ابحث في قاعدة بيانات مجتمع Subsource. يتطلب مفتاح API.",
-  "Secondary copy sits here": "يظهر النص الثانوي هنا",
   "See the resolution, HDR format and audio while you watch.":
     "اعرض الدقة وتنسيق HDR ومعلومات الصوت أثناء المشاهدة.",
   "See what Harbor stores on this computer and clear caches when you want the space back.":
@@ -515,7 +482,6 @@ const settingsRefinements: Record<string, string> = {
     "اضبط تلفزيونك من هنا. تُحفظ جميع إعدادات هذه الصفحة في حساب Harbor ويتلقاها Big Picture على التلفزيون، فلا تحتاج إلى الكتابة باستخدام جهاز التحكم عن بُعد.",
   "Sets the age level for the kids space.": "يحدّد المستوى العمري لمساحة الأطفال.",
   "Setting up SVP…": "جارٍ إعداد SVP…",
-  "Share your style": "شارك أسلوبك",
   "Shared preferences": "التفضيلات المشتركة",
   "Sharpen lines and clean up color gradients in anime. Enable Anime4K to download its shader pack and choose a preset.":
     "اجعل خطوط الأنمي أوضح وحسّن تدرّجات الألوان. فعّل Anime4K لتنزيل حزمة الشيدرات واختيار إعداد مسبق.",
@@ -548,7 +514,6 @@ const settingsRefinements: Record<string, string> = {
     "اعرض الأسماء المترجمة باللغة المحدّدة أعلاه. عطّل هذا الخيار للاحتفاظ بالعناوين الأصلية.",
   "Show two subtitle languages at once. Useful for learning a language or watching together.":
     "اعرض ترجمات بلغتين في الوقت نفسه. مفيد لتعلّم لغة أو المشاهدة مع الآخرين.",
-  "Show {name} in navigation": "إظهار {name} في التنقل",
   "Shows elapsed time and how much is left.": "يعرض الوقت المنقضي والوقت المتبقي.",
   "Shows elapsed time and the full duration.": "يعرض الوقت المنقضي والمدة الكاملة.",
   "Shows elapsed time without a second time label.": "يعرض الوقت المنقضي دون مؤشر زمني ثانٍ.",
@@ -579,7 +544,6 @@ const settingsRefinements: Record<string, string> = {
   "Start eligible peer-to-peer streams without asking for confirmation each time.":
     "ابدأ عمليات بث الند للند المؤهلة دون طلب التأكيد في كل مرة.",
   "Start with data from {name}": "البدء ببيانات من {name}",
-  "Starter added": "تمت إضافة القالب الأولي",
   "Startup & system": "بدء التشغيل والنظام",
   "Stops playback when the daily limit is reached. A parent PIN lets you allow more time.":
     "يوقف التشغيل عند بلوغ الحد اليومي. يتيح رمز PIN للوالدين منح وقت إضافي.",
@@ -633,8 +597,6 @@ const settingsRefinements: Record<string, string> = {
     "اسم المستخدم هذا مستخدم بالفعل. جرّب اسمًا آخر.",
   "That verification attempt expired. Start it again.":
     "انتهت صلاحية محاولة التحقق هذه. ابدأها مجددًا.",
-  "The captain interrupts a quiet morning at the wheel.":
-    "يقاطع القبطان صباحًا هادئًا عند عجلة القيادة.",
   "The handful of settings most people set once.":
     "الإعدادات القليلة التي يضبطها معظم الناس مرة واحدة.",
   "The handful of settings most people set once. Sign in, choose how Play behaves, and pick your look.":
@@ -697,8 +659,6 @@ const settingsRefinements: Record<string, string> = {
     "تُستخدم فقط إذا احتجنا إلى تفصيل إضافي لإعادة إنتاج الخطأ.",
   "Uses SVP to smooth motion inside Harbor's player. Install SVP once; Harbor uses its engine and opens SVP Manager when needed.":
     "يستخدم SVP لتنعيم الحركة داخل مشغّل Harbor. ثبّت SVP مرة واحدة؛ وسيستخدم Harbor محركه ويفتح SVP Manager عند الحاجة.",
-  "Uses SVP's motion engine through VapourSynth. Restart playback to apply.":
-    "يستخدم محرك الحركة في SVP عبر VapourSynth. أعد بدء التشغيل لتطبيق التغيير.",
   "Uses the graphics card when supported, with a processor fallback. Recommended for most computers.":
     "يستخدم بطاقة الرسوميات عند دعمها، ويلجأ إلى المعالج عند الحاجة. يُنصح به لمعظم أجهزة الكمبيوتر.",
   "Uses the modern GPU renderer for higher-quality video processing.":
@@ -743,7 +703,6 @@ const settingsRefinements: Record<string, string> = {
   "Your {n} custom shortcuts will return to their defaults.":
     "ستعود اختصاراتك المخصصة وعددها {n} إلى إعداداتها الافتراضية.",
   code: "الكود",
-  "each poster": "كل ملصق",
   "on hover": "عند تمرير المؤشر",
   "poster image": "صورة الملصق",
   username: "اسم المستخدم",
@@ -752,17 +711,13 @@ const settingsRefinements: Record<string, string> = {
     "{app} مفتوح المصدر. اطّلع على الإصلاحات المتاحة أو ساهم بإصلاح للمشكلة التي واجهتها.",
   "{key} is used for {action}. Press another key or cancel.":
     "المفتاح {key} مخصّص للإجراء {action}. اضغط مفتاحًا آخر أو ألغِ العملية.",
-  "{label} color": "لون {label}",
   "{name} cleared": "تم مسح {name}",
-  "{name} is not an image, video, or text log.": "الملف {name} ليس صورة أو فيديو أو سجلًا نصيًا.",
   "{name} will be removed. Alerts from your other rules will continue.":
     "ستتم إزالة {name}. ستستمر تنبيهات القواعد الأخرى.",
   "{n} options formatted correctly": "تم تنسيق {n} من الخيارات بشكل صحيح",
   "{seconds} seconds": "{seconds} ثانية",
   "{used} used within a {quota} storage allowance. Video downloads and other files on disk are not included.":
     "المستخدم {used} من مساحة تخزين قدرها {quota}. لا يشمل ذلك تنزيلات الفيديو أو الملفات الأخرى على القرص.",
-  "Public-domain books for the eBook library.": "كتب من الملكية العامة لمكتبة الكتب الإلكترونية.",
-  "Searchable catalog for Project Gutenberg books.": "فهرس قابل للبحث لكتب Project Gutenberg.",
   "Game metadata, artwork and release dates.": "بيانات الألعاب وصورها وتواريخ إصدارها.",
   "Live scores, schedules and standings.": "النتائج المباشرة والجداول والترتيب.",
   "Sports metadata, fixtures and results.": "بيانات الرياضة والمباريات والنتائج.",
@@ -777,37 +732,18 @@ const settingsRefinements: Record<string, string> = {
   "The settings sidebar uses a separate icon set, not drawn by Abiyyu.":
     "يستخدم الشريط الجانبي للإعدادات مجموعة أيقونات منفصلة لم يرسمها Abiyyu.",
   "Controller button glyphs:": "رموز أزرار وحدات التحكم:",
-  "Who's watching background": "خلفية شاشة اختيار الملف الشخصي",
-  "Shown behind the profile picker only. It does not change the app theme or wallpaper.":
-    "تظهر خلف شاشة اختيار الملف الشخصي فقط، ولا تغيّر مظهر التطبيق أو خلفيته.",
-  "No background yet. The picker blurs the app behind it.":
-    "لم تُضف خلفية بعد. تظهر خلفية التطبيق مموّهة خلف شاشة الاختيار.",
-  "Who's watching preview": "معاينة شاشة اختيار الملف الشخصي",
   "Profile names and avatars should stay readable at this dim.":
     "ينبغي أن تبقى أسماء الملفات الشخصية وصورها واضحة عند مستوى التعتيم هذا.",
-  "0% shows the raw image. 100% covers it in black. 60-80% keeps profiles readable.":
-    "تعرض نسبة 0% الصورة الأصلية، وتغطيها نسبة 100% بالأسود. تحافظ نسبة 60–80% على وضوح الملفات الشخصية.",
   "Share as link": "مشاركة كرابط",
   "Back in two weeks": "يعود بعد أسبوعين",
   "Never shown again": "لن يظهر مجددًا",
   "Directed by {name}": "إخراج {name}",
   "Click to choose": "انقر للاختيار",
-  "Default drifts through backdrops from what's trending. Boat plays a hand drawn illustration. Custom plays your own videos, GIFs, or images.":
-    "يعرض الافتراضي خلفيات من المحتوى الرائج. يعرض القارب رسماً يدوياً. يعرض المخصص مقاطع الفيديو أو صور GIF أو الصور التي تختارها.",
   Boat: "قارب",
-  "Your screensavers": "شاشات التوقف الخاصة بك",
   "Add videos, GIFs, or images from this computer. Videos loop with the sound off, and everything fills the screen.":
     "أضف مقاطع فيديو أو صور GIF أو صوراً من هذا الجهاز. تتكرر مقاطع الفيديو دون صوت، ويملأ المحتوى الشاشة.",
-  "Nothing added yet. The default screensaver plays until you add one.":
-    "لم تُضف شيئاً بعد. تظهر شاشة التوقف الافتراضية حتى تضيف محتوى.",
-  "Add video, GIF, or image": "إضافة فيديو أو صورة GIF أو صورة",
-  "Try it now": "جرّب الآن",
   GIF: "GIF",
-  "{kind} · In use": "{kind} · قيد الاستخدام",
   Use: "استخدام",
-  "Poster cards": "بطاقات الملصقات",
-  "Show a laurel tab on award-winning titles. Choose its position below.":
-    "أظهر تبويب الغار في العناوين الحائزة على جوائز. اختر موضعه أدناه.",
 };
 
 export default settingsRefinements;

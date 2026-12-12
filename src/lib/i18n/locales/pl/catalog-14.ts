@@ -4,9 +4,6 @@ const catalog14: Record<string, string> = {
     "Tytuły zignorowane na karcie ostrzeżenia nigdy więcej go nie wyświetlą.",
   "Titles, overviews, and taglines from TMDB display in this language when a translation exists. Needs a TMDB key.":
     "Tytuły, opisy i slogany z TMDB są wyświetlane w tym języku, jeśli istnieje tłumaczenie. Wymaga klucza TMDB.",
-  "To clipboard": "Do schowka",
-  "To get a Charity badge, forward your donation receipt or invoice to":
-    "Aby otrzymać odznakę za działalność charytatywną, prześlij potwierdzenie darowizny lub fakturę na adres",
   "To run a public relay, post the": "Aby uruchomić publiczny przekaźnik, opublikuj",
   "To run a public relay, post the {code} URL on r/Stremio or wherever your community lives. Other Harbor users paste it into Settings, Harbor Relay, {kbd}.":
     "Aby uruchomić publiczny przekaźnik, opublikuj adres URL {code} na r/Stremio lub w miejscu, w którym działa Twoja społeczność. Inni użytkownicy Harbor wklejają go w Ustawienia, Przekaźnik Harbor, {kbd}.",
@@ -34,21 +31,17 @@ const catalog14: Record<string, string> = {
   Tomorrow: "Jutro",
   Tone: "Dźwięk",
   "Tone-mapping curve": "Krzywa mapowania tonalnego",
-  "Tonemap to SDR": "Mapuj tonalnie do SDR",
   Tonight: "Dziś wieczorem",
   "Tonight's Slate": "Dzisiejszy zestaw",
   "Tonight's binge bait": "Dzisiejsza pokusa na maraton",
   "Tonight's lineup": "Dzisiejszy repertuar",
   "Tonight's main event": "Główne wydarzenie wieczoru",
   "Tonight's marquee": "Gwiazdy dzisiejszego wieczoru",
-  "Tonight's picks": "Propozycje na dziś wieczór",
-  "Too common": "Zbyt popularne",
   "Too many requests from your IP. Wait a minute and try again.":
     "Z Twojego adresu IP wysłano zbyt wiele żądań. Odczekaj minutę i spróbuj ponownie.",
   "Too many tries. Try again in {seconds}s.": "Zbyt wiele prób. Spróbuj ponownie za {seconds} s.",
   "Too new. Subtitles haven't been published yet.":
     "Ten tytuł jest zbyt nowy. Napisy nie zostały jeszcze opublikowane.",
-  "Too short": "Za krótkie",
   Tools: "Narzędzia",
   Top: "U góry",
   "Top 10 Comedy": "Top 10 komedii",
@@ -123,7 +116,6 @@ const catalog14: Record<string, string> = {
   "Top-right controls": "Elementy sterujące w prawym górnym rogu",
   "TorBox API key": "Klucz API TorBox",
   "Torrent link": "Link do torrenta",
-  "Torrent name": "Nazwa torrenta",
   "P2P streaming": "Strumieniowanie P2P",
   Torrents: "Torrenty",
   "P2P is disabled. Uncached streams will not play unless they come from a debrid service or a direct link. To use P2P, toggle this off.":
@@ -147,7 +139,6 @@ const catalog14: Record<string, string> = {
   "Tracked as": "Śledzone jako",
   "Tracked people": "Śledzone osoby",
   "Tracked person release rule": "Reguła premiery dla obserwowanej osoby",
-  "Tracker color": "Kolor wskaźnika",
   Trackers: "Trackery",
   "Tracking what you watch": "Śledzenie oglądanych treści",
   Tracks: "Ścieżki",
@@ -164,7 +155,6 @@ const catalog14: Record<string, string> = {
   "Trakt anticipated picks up something": "Coś pojawi się w oczekiwanych tytułach Trakt",
   "Trakt comments are not available for anime titles.":
     "Komentarze z Trakt nie są dostępne dla tytułów anime.",
-  "Trakt community rating as a percentage.": "Ocena społeczności Trakt wyrażona procentowo.",
   "Trakt connection": "Połączenie z Trakt",
   "Trakt has no upcoming releases for your watchlist this month. Past months and dates more than six months out aren't covered by Trakt's calendar feed.":
     "W tym miesiącu Trakt nie ma żadnych nadchodzących premier z Twojej listy do obejrzenia. Kanał kalendarza Trakt nie obejmuje poprzednich miesięcy ani dat późniejszych niż za sześć miesięcy.",
@@ -185,22 +175,17 @@ const catalog14: Record<string, string> = {
   Transcoding: "Transkodowanie",
   "Transfer primary": "Przenieś profil główny",
   "Transfer to another profile": "Przenieś do innego profilu",
-  "Translate chapter": "Przetłumacz rozdział",
-  "Translate descriptions": "Tłumacz opisy",
   "Translate descriptions and synopsis to Arabic": "Tłumacz opisy i streszczenia na arabski",
   "Translate overviews": "Tłumacz opisy",
   "Translate plot descriptions and taglines into the language above. Turn off to keep English overviews.":
     "Tłumacz opisy fabuły i slogany na wybrany powyżej język. Wyłącz tę opcję, aby zachować opisy w języku angielskim.",
-  "Translate posters": "Tłumacz plakaty",
   "Translate series and movie posters to Arabic if available on TMDB":
     "Tłumacz plakaty seriali i filmów na arabski, jeśli są dostępne w TMDB",
   "Translate titles": "Tłumacz tytuły",
-  "Translate to": "Przetłumacz na",
   Translation: "Tłumaczenie",
   "Translation failed": "Tłumaczenie nie powiodło się",
   "Translation runs when a chapter opens and keeps the original if a request fails or is truncated.":
     "Tłumaczenie rozpoczyna się po otwarciu rozdziału. Jeśli żądanie nie powiedzie się lub odpowiedź zostanie ucięta, zachowany zostanie oryginał.",
-  "Translation test failed": "Test tłumaczenia nie powiódł się",
   Transport: "Sterowanie odtwarzaniem",
   "Trending Anime": "Popularne teraz anime",
   "Trending Series": "Popularne teraz seriale",
@@ -217,10 +202,7 @@ const catalog14: Record<string, string> = {
     "Popularne teraz, Popularne, W kinach oraz sekcje poszczególnych serwisów.",
   "Trending, in theaters, what's on every streamer.":
     "Popularne, w kinach i oferta każdego serwisu streamingowego.",
-  "Trial for ${n}": "Okres próbny za ${n}",
   "Tried IDs: {ids}": "Wypróbowane identyfikatory: {ids}",
-  "Triggers (LT / RT)": "Spusty (LT / RT)",
-  Trimmed: "Przycięte",
   Triple: "Potrójny",
   Troubleshooting: "Rozwiązywanie problemów",
   "True Crime": "Prawdziwe zbrodnie",
@@ -235,13 +217,10 @@ const catalog14: Record<string, string> = {
   "Try a different source.": "Wypróbuj inne źródło.",
   'Try a different spelling, a person\'s name, a year like "1972", or a genre like "Horror".':
     "Spróbuj innej pisowni, imienia i nazwiska, roku, na przykład „1972”, lub gatunku, na przykład „Horror”.",
-  "Try a different title or clear your filters.": "Spróbuj użyć innego tytułu lub wyczyść filtry.",
   "Try a genre": "Wybierz gatunek",
   "Try again": "Spróbuj ponownie",
   "Try another source.": "Wybierz inne źródło.",
   "Try deploy again": "Spróbuj wdrożyć ponownie",
-  "Try it": "Wypróbuj",
-  "Try it for ${n}": "Wypróbuj za ${n}",
   "Try signing in to Stremio so Harbor can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything.":
     "Zaloguj się do Stremio, aby Harbor mógł korzystać z Twojej kolekcji dodatków. Starsze lub zagraniczne tytuły często wymagają Torrentio i dodatku debrid, aby cokolwiek znaleźć.",
   "Trying source {n}": "Próba źródła {n}",
@@ -250,11 +229,8 @@ const catalog14: Record<string, string> = {
     "Umieszcza schludne, natywnie wyglądające przyciski okna w górnym rogu, z etykietami po najechaniu. W systemie macOS przyjmują postać kolorowych kropek. Harmonijnie wtapiają się w Harbor, a jednocześnie przypominają systemowy pasek tytułu.",
   Tue: "wt.",
   Tune: "Dostosuj",
-  "Tune picks": "Dostosuj propozycje",
   "Tune the size and corner radius of every poster across Home, Discover, and your library. The preview updates live.":
     "Dostosuj rozmiar i promień zaokrąglenia rogów wszystkich plakatów na stronie głównej, w sekcji Odkrywaj i w bibliotece. Podgląd aktualizuje się na bieżąco.",
-  "Tune your Top Picks": "Dostosuj swoje najlepsze propozycje",
-  "Tune your picks": "Dostosuj propozycje",
   "Tune your recommendations": "Dostosuj rekomendacje",
   "Turn Anime4K upscaling off.": "Wyłącz skalowanie Anime4K.",
   "Turn Anime4K upscaling on (auto) or off. Only active when shaders are available.":
@@ -269,8 +245,6 @@ const catalog14: Record<string, string> = {
   "Turn off Auto Sync before changing subtitle FPS.":
     "Przed zmianą FPS napisów wyłącz automatyczną synchronizację.",
   "Turn off auto-sync": "Wyłącz automatyczną synchronizację",
-  "Turn off for a cleaner grid. Score chips are controlled separately below.":
-    "Wyłącz, aby uzyskać bardziej przejrzystą siatkę. Etykiety z ocenami są kontrolowane osobno poniżej.",
   "Turn off mobile data so your phone uses Wi-Fi.":
     "Wyłącz transmisję danych, aby telefon korzystał z Wi-Fi.",
   "Turn off the native window title bar above to use Harbor's hybrid bar instead.":
@@ -281,8 +255,6 @@ const catalog14: Record<string, string> = {
   "Turn on": "Włącz",
   "Turn on SVP above to choose where interpolation applies.":
     "Włącz SVP powyżej, aby wybrać, gdzie ma być stosowana interpolacja.",
-  "Turn on controller support to light up your inputs here.":
-    "Włącz obsługę kontrolera, aby zobaczyć tutaj sygnały sterowania.",
   "Turn on if you watch on a laptop or headphones and dialogue feels too quiet next to the effects. Leave off if you have a real surround setup or a soundbar.":
     "Włącz, jeśli oglądasz na laptopie lub w słuchawkach, a dialogi są zbyt ciche w porównaniu z efektami. Pozostaw wyłączone, jeśli masz prawdziwy zestaw dźwięku przestrzennego lub soundbar.",
   "Turn on network serving": "Włącz udostępnianie sieciowe",
@@ -295,8 +267,6 @@ const catalog14: Record<string, string> = {
     "Przewracaj strony, powiększaj i przełączaj tryby podczas czytania na dużym ekranie.",
   "Turn this off to take Cinemeta out entirely and use only your own metadata addons, such as AIOMetadata or AIOStreams. Cinemeta can go stale and show already released episodes as TBA. Leave it on unless you have a metadata addon installed, or titles will have no details.":
     "Wyłącz tę opcję, aby całkowicie usunąć Cinemeta i korzystać wyłącznie z własnych dodatków z metadanymi, takich jak AIOMetadata lub AIOStreams. Dane Cinemeta mogą się zdezaktualizować i oznaczać już wydane odcinki jako TBA. Pozostaw tę opcję włączoną, chyba że masz zainstalowany dodatek z metadanymi, w przeciwnym razie tytuły nie będą miały szczegółowych informacji.",
-  "Turn this on to arm the four rules below.":
-    "Włącz tę opcję, aby aktywować cztery poniższe reguły.",
   "Turn {name} off": "Wyłącz {name}",
   "Turn {name} on": "Włącz {name}",
   "Turning them on": "Włączanie ich",
@@ -314,9 +284,6 @@ const catalog14: Record<string, string> = {
     "Dostępne są dwie metody: Harbor wdroży usługę za Ciebie albo zrobisz to samodzielnie za pomocą wrangler.",
   "Two-factor authentication code": "Kod uwierzytelniania dwuskładnikowego",
   "Type a key on this TV": "Wpisz klucz na tym telewizorze",
-  "Type a name to find their photo.": "Wpisz nazwę, aby znaleźć zdjęcie wykonawcy.",
-  "Type a title to find its cover art.": "Wpisz tytuł, aby znaleźć okładkę.",
-  "Type a title to find its cover.": "Wpisz tytuł, aby znaleźć okładkę.",
   "Type into the focused field on the display": "Wpisz tekst w aktywnym polu na ekranie",
   "Type on your keyboard or tap the digits above.":
     "Wpisz cyfry na klawiaturze lub dotknij ich powyżej.",
@@ -334,15 +301,12 @@ const catalog14: Record<string, string> = {
   Typeface: "Krój pisma",
   Types: "Typy",
   "Typing on your computer": "Pisanie na komputerze",
-  Typography: "Typografia",
-  "Typography & custom fonts": "Typografia i własne czcionki",
   "UFC / MMA": "UFC / MMA",
   "UFOs & Disclosure": "UFO i ujawnione tajemnice",
   "URL + EPG saved": "Zapisano adres URL i EPG",
   "URL is saved and ready to share.": "Adres URL został zapisany i jest gotowy do udostępnienia.",
   "URL on r/Stremio or wherever your community lives. Other Harbor users paste it into Settings, Harbor Relay,":
     "adres URL na r/Stremio lub w miejscu, w którym działa Twoja społeczność. Inni użytkownicy Harbor wklejają go w sekcji Ustawienia, Przekaźnik Harbor,",
-  "URL or path": "Adres URL lub ścieżka",
   "URL saved": "Zapisano adres URL",
   "URLs can carry debrid keys or tokens; reveal when you need to copy":
     "Adresy URL mogą zawierać klucze lub tokeny usług debrid. Pokaż adres, gdy chcesz go skopiować.",
@@ -354,31 +318,23 @@ const catalog14: Record<string, string> = {
   Underline: "Podkreślenie",
   Underway: "W toku",
   Undo: "Cofnij",
-  "Undo (Ctrl/Cmd + Z)": "Cofnij (Ctrl/Cmd + Z)",
   "Undo All": "Cofnij wszystko",
-  "Undo last anchor": "Cofnij ostatni punkt odniesienia",
   "Unexpected file contents.": "Nieoczekiwana zawartość pliku.",
   "Unfavorite {channel}": "Usuń {channel} z ulubionych",
   "Unhide {name}": "Pokaż {name}",
-  "Uninstall {name}": "Odinstaluj {name}",
   Uninstalling: "Odinstalowywanie",
   "United Kingdom": "Wielka Brytania",
   "United States": "Stany Zjednoczone",
-  Universes: "Uniwersa",
   Unknown: "Nieznane",
-  "Unknown author": "Nieznany autor",
   "Unknown release": "Nieznane wydanie",
   "Unknown title": "Nieznany tytuł",
-  "Unlike comment": "Cofnij polubienie komentarza",
   "Unlike list": "Cofnij polubienie listy",
   Unlimited: "Bez limitu",
   "Unlimited Durable Object storage at $0.20 per million reads.":
     "Nieograniczone miejsce na dane Durable Object, 0,20 USD za milion odczytów.",
-  Unlisted: "Niepubliczny",
   "Unlock controls": "Odblokuj sterowanie",
   "Unlock player controls ({binding})": "Odblokuj elementy sterujące odtwarzacza ({binding})",
   Unmute: "Włącz dźwięk",
-  "Unmute page-turn sound": "Włącz dźwięk przewracania stron",
   "Unmute this cell": "Włącz dźwięk w tym panelu",
   "Unmute trailer": "Włącz dźwięk zwiastuna",
   "Unmute · M": "Wyłącz wyciszenie · M",
@@ -400,7 +356,6 @@ const catalog14: Record<string, string> = {
   "Untitled collection": "Kolekcja bez tytułu",
   "Untitled filter": "Filtr bez nazwy",
   "Untitled list": "Lista bez tytułu",
-  "Untitled theme": "Motyw bez nazwy",
   Unverified: "Niezweryfikowane",
   Up: "W górę",
   "Up Next": "Następny",
@@ -422,62 +377,41 @@ const catalog14: Record<string, string> = {
     "Nadchodzące odcinki i filmy z zapisanych przez Ciebie seriali",
   "Upcoming items from your watchlist": "Nadchodzące pozycje z Twojej listy do obejrzenia",
   Update: "Aktualizuj",
-  "Update a theme": "Zaktualizuj motyw",
   "Update all": "Aktualizuj wszystko",
   "Update available": "Dostępna aktualizacja",
   "Update in review": "Aktualizacja w trakcie weryfikacji",
   "Update now": "Aktualizuj teraz",
-  "Update password": "Zaktualizuj hasło",
-  "Update photo": "Zaktualizuj zdjęcie",
-  "Update plugin": "Zaktualizuj wtyczkę",
-  "Update queued.": "Aktualizacja w kolejce.",
-  "Update repository": "Zaktualizuj repozytorium",
-  "Update submitted": "Przesłano aktualizację",
   "Update the clock every second.": "Aktualizuj zegar co sekundę.",
-  "Update the look or take it down whenever you want.":
-    "Zmień wygląd lub wycofaj motyw, kiedy tylko chcesz.",
-  "Update the pack or take it down whenever you want.":
-    "W każdej chwili możesz zaktualizować pakiet lub go usunąć.",
-  "Update {name}": "Zaktualizuj {name}",
   Updated: "Zaktualizowano",
-  "Updated {when}": "Zaktualizowano {when}",
   Updates: "Aktualizacje",
   "Updates & backup": "Aktualizacje i kopia zapasowa",
   "Updates & rollback": "Aktualizacje i przywracanie poprzedniej wersji",
-  Updating: "Aktualizowanie",
   "Updating separated settings per profile, which may have reset your theme and keys. Harbor still has your old setup saved. Bring it back on this profile, then reload.":
     "Trwa aktualizowanie ustawień rozdzielonych dla poszczególnych profili, co mogło zresetować motyw i klucze. Harbor nadal przechowuje poprzednią konfigurację. Przywróć ją w tym profilu, a następnie wczytaj ponownie.",
   "Updating {name}": "Aktualizowanie {name}",
   "Updating…": "Aktualizowanie…",
   "Upgrade subtitles when better ones load": "Zastępuj napisy, gdy wczytają się lepsze",
   Upload: "Prześlij",
-  "Upload a font": "Prześlij czcionkę",
-  "Upload a pattern to tile across the bar": "Prześlij wzór powtarzany na całym pasku",
   "Upload an image per award, or name your zip files after the ID shown under each one (tap to copy). Natural names work too, so best_soundtrack, movie_of_the_year, etc. still match.":
     "Prześlij obraz dla każdej nagrody albo nazwij pliki zip zgodnie z identyfikatorem widocznym pod każdą z nich (naciśnij, aby skopiować). Naturalne nazwy też działają, więc best_soundtrack, movie_of_the_year itd. również zostaną dopasowane.",
   "Upload font": "Prześlij czcionkę",
   "Upload icon": "Prześlij ikonę",
   "Upload image": "Prześlij obraz",
   "Upload multiple images": "Prześlij wiele obrazów",
-  "Upload nyan cat, a sticker, anything": "Prześlij kota Nyan, naklejkę lub cokolwiek innego",
   "Upload photo": "Prześlij zdjęcie",
-  "Upload your own image": "Prześlij własny obraz",
   "Uploading worker, wiring durable object…": "Przesyłanie Workera i łączenie z Durable Object…",
   Uploads: "Przesłane",
   Upscaling: "Skalowanie",
   "Use AniList avatar": "Użyj awatara AniList",
   "Use Cinemeta for title metadata": "Używaj Cinemeta do metadanych tytułów",
   "Use Cinemeta instead": "Zamiast tego użyj Cinemeta",
-  "Use Harbor's built-in engine (beta)": "Używaj wbudowanego silnika Harbor (beta)",
   "Use Harbor's public relay": "Użyj publicznego przekaźnika Harbor",
   "Use MyAnimeList avatar": "Użyj awatara MyAnimeList",
   "Use Simkl avatar": "Użyj awatara Simkl",
   "Use Trakt avatar": "Użyj awatara Trakt",
-  "Use a TTF, OTF, WOFF or WOFF2 file.": "Użyj pliku TTF, OTF, WOFF lub WOFF2.",
   "Use a better match": "Użyj lepiej dopasowanych",
   "Use a custom meta addon you installed (e.g. a localized Cinemeta) for titles and descriptions instead of the built-in Cinemeta. Falls back to Cinemeta if yours has no data.":
     "Używaj zainstalowanego niestandardowego dodatku metadanych (np. zlokalizowanego Cinemeta) do pobierania tytułów i opisów zamiast wbudowanego Cinemeta. Jeśli dodatek nie zawiera danych, używany jest Cinemeta.",
-  "Use a different Stremio account": "Użyj innego konta Stremio",
   "Use a different URL": "Użyj innego adresu URL",
   "Use a different key": "Użyj innego klucza",
   "Use a game controller to browse Harbor and control playback. Tune the sticks and see the button map.":
@@ -494,7 +428,6 @@ const catalog14: Record<string, string> = {
   "Use community corrections": "Używaj korekt społeczności",
   "Use debrid/addon sources and fall back to peer-to-peer":
     "Używaj źródeł debrid/dodatków, a w razie ich braku źródeł peer-to-peer",
-  "Use default": "Użyj domyślnego",
   "Use exclusively (never fall back to local)":
     "Używaj wyłącznie (nigdy nie przełączaj na silnik lokalny)",
   "Use free IMDb data without a TMDB key": "Używaj bezpłatnych danych IMDb bez klucza TMDB",
@@ -511,33 +444,22 @@ const catalog14: Record<string, string> = {
   "Use my Simkl avatar as my Harbor avatar": "Użyj mojego awatara Simkl jako awatara Harbor",
   "Use my Trakt avatar as my Harbor avatar": "Użyj mojego awatara Trakt jako awatara Harbor",
   "Use my own server": "Użyj własnego serwera",
-  "Use my photo": "Użyj mojego zdjęcia",
   "Use my style": "Użyj mojego stylu",
   'Use the "personal" key, not the project one.': "Użyj klucza „personal”, a nie klucza projektu.",
   "Use the arrow keys and Enter to move focus through Harbor. Turn this off to keep arrow keys free and disable focus navigation everywhere.":
     "Używaj klawiszy strzałek i Enter do przenoszenia fokusu w Harbor. Wyłącz tę opcję, aby zwolnić klawisze strzałek i wszędzie wyłączyć nawigację fokusem.",
   "Use the button below. If you are not signed in yet TMDB says you do not have permission, which is normal. Click the link in that message to sign in.":
     "Użyj przycisku poniżej. Jeśli nie masz jeszcze aktywnej sesji, TMDB poinformuje, że nie masz uprawnień, co jest normalne. Kliknij łącze w tym komunikacie, aby się zalogować.",
-  "Use the download arrow next to any chapter to save it for reading offline.":
-    "Użyj strzałki pobierania obok dowolnego rozdziału, aby zapisać go do czytania offline.",
-  "Use the harbor bridge": "Użyj mostu Harbor",
   "Use the native window title bar": "Używaj systemowego paska tytułu okna",
   "Use the primary profile's Stremio library, watchlist, and addons.":
     "Korzystaj z biblioteki, listy do obejrzenia i dodatków Stremio z profilu głównego.",
   "Use the v3 key, not the read access token.": "Użyj klucza v3, a nie tokenu dostępu do odczytu.",
   "Use the wss:// scheme, not https://.": "Użyj schematu wss://, a nie https://.",
-  "Use these strings if you wire a custom navbar that needs to navigate.":
-    "Użyj tych ciągów znaków, jeśli tworzysz własny pasek nawigacyjny, który ma obsługiwać przechodzenie między widokami.",
   "Use this icon for all states": "Użyj tej ikony we wszystkich stanach",
-  "Use your API key to Translate Chapters to Your Language. Get a key from the":
-    "Użyj swojego klucza API, aby tłumaczyć rozdziały na swój język. Klucz możesz uzyskać w",
   "Use your Harbor color": "Użyj swojego koloru Harbor",
   "Use your operating system's native title bar and window buttons instead of Harbor's built-in ones. Handy if the in-app buttons ever feel out of reach, like during playback.":
     "Używaj systemowego paska tytułu i przycisków okna zamiast wbudowanych elementów Harbor. Przydaje się, gdy przyciski w aplikacji są poza zasięgiem, na przykład podczas odtwarzania.",
   "Use your own image as the app icon": "Użyj własnego obrazu jako ikony aplikacji",
-  "Use {color} for the line tracker": "Użyj koloru {color} dla wskaźnika wiersza",
-  "Use {color} ink": "Użyj koloru {color}",
-  "Used at 55% / 25% alpha.": "Używane z kryciem 55% / 25%.",
   "Used for streaming availability and the Now Playing release window.":
     "Służy do sprawdzania dostępności strumieniowej i okresu premier w sekcji Teraz odtwarzane.",
   "Used for streaming availability and the Now Playing release window. Pick a country and Harbor can match the interface, metadata, and subtitle languages to it.":
@@ -550,14 +472,11 @@ const catalog14: Record<string, string> = {
     "Służy do wyłączenia blokady po upływie czasu i opuszczenia przestrzeni dziecięcej.",
   Usenet: "Usenet",
   "Usenet (Easynews+)": "Usenet (Easynews+)",
-  "User-made badge packs from the community store":
-    "Pakiety odznak tworzone przez użytkowników, dostępne w sklepie społeczności",
   Username: "Nazwa użytkownika",
   "Usernames can only use letters, numbers and underscores, 3 to 24 long.":
     "Nazwa użytkownika może zawierać tylko litery, cyfry i znaki podkreślenia oraz musi mieć od 3 do 24 znaków.",
   "Uses the directdl endpoint, which skips queueing for anything already cached.":
     "Korzysta z punktu końcowego directdl, który pomija kolejkowanie treści znajdujących się już w pamięci podręcznej.",
-  "Uses up to 150 MB": "Zużywa do 150 MB",
   "Uses your theme's accent color.": "Używa koloru akcentu wybranego motywu.",
   "Using AIOStreams or another aggregator addon? Its own sorting and filtering happen inside the addon before Harbor ever sees the results, then Harbor applies the stream filter and result order above on top. If results look thinner than expected, keep one side permissive: either relax the addon's internal filters or set Harbor's stream filter to Balanced or Off.":
     "Korzystasz z AIOStreams lub innego dodatku agregującego? Sortowanie i filtrowanie tego dodatku odbywa się w nim samym, zanim Harbor zobaczy wyniki. Następnie Harbor dodatkowo stosuje powyższy filtr strumieni i ich kolejność. Jeśli wyników jest mniej, niż oczekujesz, pozostaw jedną stronę bez rygorystycznych ograniczeń: złagodź wewnętrzne filtry dodatku albo ustaw filtr strumieni Harbor na Zrównoważony lub Wyłączony.",
@@ -571,21 +490,17 @@ const catalog14: Record<string, string> = {
   Venice: "Wenecja",
   Venue: "Obiekt",
   Verified: "Potwierdzono",
-  "Verified Harbor Staff": "Zweryfikowany pracownik Harbor",
   "Verified status": "Status weryfikacji",
   Verify: "Zweryfikuj",
   "Verify & connect": "Zweryfikuj i połącz",
   "Verify it works": "Sprawdź, czy działa",
   "Verify key": "Zweryfikuj klucz",
-  "Verify ownership": "Potwierdź własność",
-  "Verify with Stremio": "Zweryfikuj przez Stremio",
   Verifying: "Weryfikowanie",
   "Verifying...": "Weryfikowanie...",
   Version: "Wersja",
   "Version and capabilities come straight from the addon's manifest. Ratings and categories come from the":
     "Wersja i możliwości pochodzą bezpośrednio z manifestu dodatku. Oceny i kategorie pochodzą z",
   Versions: "Wersje",
-  "Versions ({count})": "Wersje ({count})",
   Vertical: "Pionowo",
   Video: "Wideo",
   "Video FPS": "FPS filmu",
@@ -601,14 +516,10 @@ const catalog14: Record<string, string> = {
   "View all": "Wyświetl wszystko",
   "View badges": "Wyświetl odznaki",
   "View collection page": "Wyświetl stronę kolekcji",
-  "View community award packs": "Zobacz społecznościowe pakiety nagród",
-  "View community badge packs": "Wyświetl społecznościowe pakiety odznak",
-  "View identifiers": "Identyfikatory widoków",
   "View more": "Wyświetl więcej",
   "View on Letterboxd": "Wyświetl w Letterboxd",
   "View profile": "Wyświetl profil",
   "View {title}": "Wyświetl {title}",
-  "View {type}": "Wyświetl: {type}",
   "Viewer avatars": "Awatary widzów",
   Viewport: "Obszar wyświetlania",
   Villain: "Złoczyńca",
@@ -616,7 +527,6 @@ const catalog14: Record<string, string> = {
   Visible: "Widoczny",
   "Vocal clarity": "Wyraźniejsze dialogi",
   Voice: "Głos",
-  "Voice languages": "Języki głosów",
   "Voice search": "Wyszukiwanie głosowe",
   Volume: "Głośność",
   "Volume control": "Sterowanie głośnością",
@@ -624,10 +534,6 @@ const catalog14: Record<string, string> = {
   "Volume pop-up while watching": "Wyskakujący wskaźnik głośności podczas oglądania",
   "Volume up": "Zwiększ głośność",
   "Volume up or down": "Zwiększ lub zmniejsz głośność",
-  "Volume {number}": "Tom {number}",
-  "Volume {volume}": "Głośność {volume}",
-  Volumes: "Tomy",
-  "Volumes not reported": "Nie podano tomów",
   "Vote average ≥ 8.0": "Średnia ocen ≥ 8,0",
   "Voyage complete": "Rejs ukończony",
   WATCHING: "W TRAKCIE OGLĄDANIA",
@@ -641,7 +547,6 @@ const catalog14: Record<string, string> = {
     "Poczekaj na zakończenie przesyłania. Adres URL przekaźnika zostanie zapisany w polu {code} w ustawieniach Harbor.",
   "Wait {seconds}s": "Poczekaj {seconds} s",
   "Waiting for": "Oczekiwanie na",
-  "Waiting for Trakt…": "Oczekiwanie na Trakt…",
   "Waiting for the host to start": "Oczekiwanie, aż gospodarz rozpocznie odtwarzanie",
   "Waiting for the next line": "Oczekiwanie na następną linijkę",
   "Waiting for you to authorize on simkl.com…": "Oczekiwanie na autoryzację w simkl.com…",
@@ -658,8 +563,6 @@ const catalog14: Record<string, string> = {
   "War Films": "Filmy wojenne",
   "War Stories": "Opowieści wojenne",
   "Warm white": "Ciepła biel",
-  "Warmer accent, fixed the sidebar contrast, new cover":
-    "Cieplejszy kolor akcentu, poprawiony kontrast paska bocznego, nowa okładka",
   "Warming up": "Przygotowywanie",
   "Wars of our time": "Wojny naszych czasów",
   "Watch Live TV?": "Oglądać telewizję na żywo?",
@@ -678,8 +581,6 @@ const catalog14: Record<string, string> = {
   "Watch on": "Oglądaj w",
   "Watch on YouTube": "Obejrzyj w YouTube",
   "Watch party": "Wspólne oglądanie",
-  "Watch party join button": "Przycisk dołączania do wspólnego oglądania",
-  "Watch the anime": "Obejrzyj anime",
   "Watch time": "Czas oglądania",
   "Watch together": "Wspólne oglądanie",
   "Watch trailer": "Obejrzyj zwiastun",
@@ -692,7 +593,6 @@ const catalog14: Record<string, string> = {
   "Watching 1 stream at once": "Oglądanie 1 strumienia jednocześnie",
   "Watching for ad, analytics, and tracking requests. Harbor itself sends zero telemetry.":
     "Wykrywa żądania reklamowe, analityczne i śledzące. Sam Harbor nie wysyła żadnych danych telemetrycznych.",
-  "Watching right now": "Oglądają teraz",
   "Watching {n} streams at once": "Oglądanie {n} strumieni jednocześnie",
 };
 

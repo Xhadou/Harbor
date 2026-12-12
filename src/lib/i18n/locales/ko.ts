@@ -40,15 +40,12 @@ import liveWeb from "./ko/live-web";
 import nytTv from "./ko/nyt-tv";
 
 const ko: Record<string, string> = {
-  "collections.feed.more": "컬렉션 더 불러오기",
-  "collections.feed.error": "컬렉션을 불러오지 못했습니다. 다시 시도해 주세요.",
   "Show content ratings?": "콘텐츠 등급을 표시할까요?",
   "Age ratings and content notes when playback starts.":
     "재생이 시작될 때 연령 등급과 콘텐츠 안내를 표시합니다.",
   ...torrentDialog,
   ...floatingPlayer,
   Translations: "번역",
-  "Translating…": "번역 중…",
   "Showing {lang}": "{lang} 표시 중",
   "Show all": "모두 표시",
   ...warhammerUniverse,

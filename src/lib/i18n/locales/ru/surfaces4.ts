@@ -31,105 +31,30 @@ const surfaces4: Record<string, string> = {
     "В отличие от остального проекта, этот небольшой раздел мы намеренно оставляем неформальным. Надеемся, вам понравится!",
   "Any of your {count} tracked people": "Любой из отслеживаемых людей ({count})",
   "{mediaType}: {names}": "{mediaType}: {names}",
-  "Live TV · {scope} · {minutes} min lead": "Прямой эфир · {scope} · за {minutes} мин",
   "{n} minutes before": "За {n} мин",
   "1 hour before": "За 1 час",
   "{n} hours before": "За {n} ч",
-  "Configure URL above first": "Сначала укажите URL выше",
-  "Couldn't save that background. Your local storage is full. Try a smaller crop or clear cached data.":
-    "Не удалось сохранить этот фон. Локальное хранилище заполнено. Уменьшите область кадрирования или очистите кешированные данные.",
-  "Couldn't compress this image small enough. Try a different photo or crop it down.":
-    "Не удалось достаточно сжать изображение. Выберите другое фото или уменьшите область кадрирования.",
-  "Tonight's picks": "Что посмотреть сегодня вечером",
   "Both serif and body text should stay legible at this dim.":
     "При таком затемнении текст с засечками и основной текст должны оставаться разборчивыми.",
-  "Compressing…": "Сжатие…",
-  "Replace image": "Заменить изображение",
-  "JPEG / PNG / WebP. Big files auto-compress to fit.":
-    "JPEG / PNG / WebP. Большие файлы автоматически сжимаются до нужного размера.",
-  "0% shows the raw image. 100% covers it with the theme color. 60-80% is the readable sweet spot.":
-    "При 0% отображается исходное изображение. При 100% оно полностью перекрывается цветом темы. Для хорошей читаемости лучше всего подходит 60-80%.",
-  "Beta themes": "Бета-темы",
-  "1 experimental port": "1 экспериментальный порт",
-  "{count} experimental ports": "{count} экспериментальных портов",
-  "Experimental 1:1 ports of other apps. Rough edges expected.":
-    "Экспериментальные порты других приложений один к одному. Возможны недоработки.",
-  "Added to library": "Добавлено в библиотеку",
   Downloading: "Загрузка",
-  "1 download": "1 загрузка",
-  "{rating}/5 ({count})": "{rating}/5 ({count})",
-  "Theme code": "Код темы",
-  "Build a theme": "Создать тему",
   "Colors, layout, and fonts. No code.": "Цвета, макет и шрифты. Без программирования.",
-  "Import a theme": "Импортировать тему",
-  "Got one a friend shared? Drop it in.": "Друг поделился темой? Перетащите её сюда.",
-  "{name} added": "Тема {name} добавлена",
-  "Browse 1 theme. Apply in one click.": "Просмотрите 1 тему. Примените одним нажатием.",
-  "Browse all {count} themes. Apply in one click.":
-    "Просмотрите все темы ({count}). Примените одним нажатием.",
-  "Drop a {extension}": "Перетащите файл {extension}",
-  "Add image": "Добавить изображение",
-  "No themes match your filter.": "Нет тем, соответствующих фильтру.",
-  "Import a theme file": "Импортировать файл темы",
-  "Have a file?": "Есть файл?",
-  "Release to add it to your library": "Отпустите, чтобы добавить в библиотеку",
-  "Drop a theme file here or click to browse.":
-    "Перетащите файл темы сюда или нажмите, чтобы выбрать.",
-  "Browse files": "Выбрать файлы",
-  "Theme API cheat sheet": "Шпаргалка по API тем",
   "Every color token, stable selector, {api} call, live hook (bell, account menu, avatar, status dot, unread badge), and copy-paste recipe.":
     "Все токены цветов, стабильные селекторы, вызовы {api}, динамические хуки (колокольчик, меню аккаунта, аватар, индикатор статуса, значок непрочитанных) и готовые рецепты для копирования.",
   "Open the cheat sheet": "Открыть шпаргалку",
-  "Published themes": "Опубликованные темы",
   "Push updates, flip visibility, and track where each one is in review.":
     "Публикуйте обновления, меняйте видимость и отслеживайте этап проверки каждой темы.",
-  "No published themes yet": "Опубликованных тем пока нет",
   "Open the library, hit Share a theme, and your first publication shows up here with its review status, downloads, and version history.":
     "Откройте библиотеку, нажмите «Поделиться темой», и здесь появится ваша первая публикация со статусом проверки, числом скачиваний и историей версий.",
-  "Update a theme": "Обновить тему",
   "Push a new version. Your published version stays live while the update is reviewed.":
     "Отправьте новую версию. Опубликованная версия останется доступной, пока обновление проходит проверку.",
-  "Optional. Skip this step to keep your current cover.":
-    "Необязательно. Пропустите этот шаг, чтобы сохранить текущую обложку.",
-  "Submit update": "Отправить обновление",
-  "drag to position": "перетащите для позиционирования",
-  "Add a cover image": "Добавить обложку",
-  "A 16:9 shot of your theme looks best": "Лучше всего выглядит снимок темы в формате 16:9",
-  "0 downloads": "0 скачиваний",
-  "No local themes to publish": "Нет локальных тем для публикации",
-  "Build or import the updated theme first, then come back to push it as a new version.":
-    "Сначала создайте или импортируйте обновлённую тему, затем вернитесь, чтобы опубликовать её как новую версию.",
-  "Pick the theme with your latest changes. It becomes the new version.":
-    "Выберите тему с последними изменениями. Она станет новой версией.",
-  "Optional. Adding any screenshots replaces your current set.":
-    "Необязательно. При добавлении снимков экрана текущий набор будет заменён.",
-  "Tell people what changed in this version. Reviewers see it too.":
-    "Расскажите, что изменилось в этой версии. Проверяющие тоже это увидят.",
-  "What changed": "Что изменилось",
-  "Warmer accent, fixed the sidebar contrast, new cover":
-    "Более тёплый акцент, исправлен контраст боковой панели, новая обложка",
-  "Update submitted": "Обновление отправлено",
   "Your new version is in for a quick review. The live listing keeps working until this one is approved.":
     "Новая версия отправлена на быструю проверку. Текущая публикация останется доступной до её одобрения.",
   "Every theme you share gets a private owner token. On the device where you shared it, Harbor saved it automatically, so those themes show up right here to claim in one tap. To claim one from a different device, paste that token below. New shares now bind straight to your account, so you will not need this again.":
     "Каждая тема, которой вы делитесь, получает закрытый токен владельца. Harbor автоматически сохраняет его на устройстве, с которого вы поделились темой, поэтому такие темы появляются здесь и их можно привязать одним нажатием. Чтобы привязать тему с другого устройства, вставьте токен ниже. Теперь новые публикации сразу привязываются к вашему аккаунту, поэтому повторять это больше не потребуется.",
-  "Claim a theme": "Привязать тему",
-  "Attach a theme you shared before creating this account.":
-    "Привяжите тему, которой вы поделились до создания этого аккаунта.",
-  "Theme link or ID": "Ссылка на тему или ID",
-  "Owner token": "Токен владельца",
   "The token from when you shared it": "Токен, полученный при публикации темы",
-  "Claim theme": "Привязать тему",
   "Have a token from another device?": "Есть токен с другого устройства?",
   "Update in review": "Обновление на проверке",
-  Unlisted: "Доступно по ссылке",
-  "Versions ({count})": "Версии ({count})",
   Versions: "Версии",
-  "Delete theme": "Удалить тему",
-  "Loading history": "Загрузка истории",
-  "No notes": "Нет примечаний",
-  "No previous versions yet. Your next update starts the history.":
-    "Предыдущих версий пока нет. История начнётся со следующего обновления.",
   "Get yours at": "Получить можно на",
   "Used to check cache and unrestrict links. Harbor never adds or removes anything on your account on its own.":
     "Используется для проверки кеша и снятия ограничений со ссылок. Harbor никогда ничего не добавляет в ваш аккаунт и не удаляет из него самостоятельно.",
@@ -147,15 +72,7 @@ const surfaces4: Record<string, string> = {
   "Applies to anime when you play it.": "Применяется к аниме при воспроизведении.",
   "Applies when you play something. Only visibly changes the picture when the video is being scaled.":
     "Применяется при воспроизведении. Заметно меняет изображение, только когда видео масштабируется.",
-  "How this is measured": "Как это измеряется",
   "Harbor opens 4 parallel requests to": "Harbor отправляет 4 параллельных запроса к",
-  ", discards the first 1.2s so TCP slow-start doesn't tank the result, then measures until it has 150 MB or 8 seconds of steady-state transfer.":
-    ", отбрасывает первые 1,2 с, чтобы медленный старт TCP не ухудшал результат, а затем измеряет скорость, пока не будет передано 150 МБ или не пройдёт 8 секунд стабильной передачи.",
-  "The number is bytes divided by the time they actually took to arrive. Cloudflare is a single origin, so on a very fast line this can read lower than a multi-server test like speedtest.net.":
-    "Значение рассчитывается делением числа байтов на фактическое время их получения. Cloudflare использует один источник, поэтому при очень быстром подключении результат может быть ниже, чем в тесте с несколькими серверами, например speedtest.net.",
-  "Uses up to 150 MB": "Использует до 150 МБ",
-  "90s cooldown": "Пауза 90 с",
-  "warming up…": "подготовка…",
   "Wait {seconds}s": "Подождите {seconds} с",
   "Re-test": "Проверить снова",
   "Slot is getting crowded ({count}/{limit}). May overflow on narrow screens.":
@@ -184,8 +101,6 @@ const surfaces4: Record<string, string> = {
   "a bare RPDB-compatible server (your RPDB key is still sent), or a full URL template using":
     "адрес RPDB-совместимого сервера (ваш ключ RPDB всё равно будет отправлен) или полный шаблон URL с",
   "PostersPlus needs the template form, e.g.": "Для PostersPlus нужен шаблон, например",
-  "Identifies the song with Google Gemini (free tier, no usage cap). Get a key at":
-    "Распознаёт песню с помощью Google Gemini (бесплатный тариф без ограничения использования). Получите ключ на",
   "Windows only.": "Только для Windows.",
   "Powers the Identify-song button in the player. Get a token at":
     "Обеспечивает работу кнопки распознавания песни в проигрывателе. Получите токен на",
@@ -271,13 +186,10 @@ const surfaces4: Record<string, string> = {
     "{site} скоро снова станет доступен. Сейчас идёт развёртывание. Обновите страницу, когда документация появится в сети.",
   "Couldn't reach {site}": "Не удалось подключиться к {site}",
   "Go to host": "Перейти на сайт хоста",
-  "Auto-downloading": "Автозагрузка",
-  "Mark all watched": "Отметить всё как просмотренное",
   "Bring friends here": "Пригласить друзей сюда",
   "Download Video": "Скачать видео",
   "Bring friends to {label}": "Пригласить друзей в {label}",
   "Set as a backdrop": "Установить как фон",
-  "Reset to original": "Вернуть оригинал",
   Jump: "Перейти",
   "Jump to episode": "Перейти к серии",
   Crash: "Сбой",
@@ -316,25 +228,14 @@ const surfaces4: Record<string, string> = {
   "Resolving manifest": "Обработка манифеста",
   "Added to Harbor": "Добавлено в Harbor",
   "Saved to your library.": "Сохранено в вашей медиатеке.",
-  "Verified Harbor Staff": "Подтверждённый сотрудник Harbor",
-  "Diagnostics request": "Запрос диагностических данных",
   "Sharing your diagnostics for issue #{ticket}. Your session tokens, API keys, and passwords are removed before anything leaves your device.":
     "Вы отправляете диагностические данные по проблеме #{ticket}. Токены сеанса, API-ключи и пароли удаляются до отправки данных с вашего устройства.",
   "What is shared": "Какие данные передаются",
-  "Share diagnostics": "Отправить диагностические данные",
-  "Sent. Thanks for the help!": "Отправлено. Спасибо за помощь!",
-  "We will reply on Issue #{ticket} on GitHub.": "Мы ответим в обращении #{ticket} на GitHub.",
-  "Sharing your diagnostics": "Отправка диагностических данных",
-  "Issue #{ticket}": "Обращение #{ticket}",
   "Sign-in failed.": "Не удалось войти.",
   "{names}, and all other names, logos, and brand references are property of their respective owners and are used here only for compatibility and identification.":
     "{names}, а также все прочие названия, логотипы и упоминания брендов принадлежат их соответствующим владельцам и используются здесь исключительно для обеспечения совместимости и идентификации.",
   "{app} itself does not host, distribute, or index any media. All streams come from third-party addons, debrid services, or your own {service} account that you configure yourself. You are responsible for what you choose to play and for complying with the laws of your jurisdiction.":
     "Само приложение {app} не размещает, не распространяет и не индексирует медиаконтент. Все потоки поступают из сторонних дополнений, debrid-сервисов или вашей учётной записи {service}, которую вы настраиваете самостоятельно. Вы несёте ответственность за выбор воспроизводимого контента и соблюдение законодательства вашей юрисдикции.",
-  "Nothing on display yet": "Пока здесь ничего нет",
-  "A favorite title or one of your themes will appear here":
-    "Здесь появится избранный фильм, сериал или одна из ваших тем",
-  "This user hasn't set a showcase": "Этот пользователь не настроил витрину",
   "Harbor dropped {n} suspicious or mismatched result.":
     "Harbor исключил {n} подозрительный или несоответствующий результат.",
   "Harbor dropped {n} suspicious or mismatched results.":

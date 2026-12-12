@@ -3,14 +3,11 @@ const catalog04: Record<string, string> = {
   "Expected. Rooms recreate on next join.":
     "정상적인 동작입니다. 다음 참여 시 방이 다시 생성됩니다.",
   Experimental: "실험적 기능",
-  "Experimental 1:1 ports of other apps. Rough edges expected.":
-    "다른 앱을 실험적으로 1:1 포팅했습니다. 다듬어지지 않은 부분이 있을 수 있습니다.",
   Expired: "만료됨",
   Expiring: "만료 예정",
   Explore: "탐색",
   "Explore the all-time greatest actors, directors and more":
     "역대 최고의 배우, 감독 등을 살펴보세요",
-  "Explore your queue": "대기열 둘러보기",
   "Explore {name}": "{name} 둘러보기",
   "Explore, discover and earn stars": "탐험하고 발견하며 별을 모아 보세요",
   Export: "내보내기",
@@ -25,29 +22,20 @@ const catalog04: Record<string, string> = {
   "Export my setup": "내 설정 내보내기",
   "Export player log": "플레이어 로그 내보내기",
   "Export to Trakt": "Trakt로 내보내기",
-  "Export your Harbor setup to a single file — pick exactly what goes in. Restore brings back only what the file contains. Your Stremio sign-in is always left out.":
-    "Harbor 설정을 하나의 파일로 내보내고 포함할 항목을 정확히 선택하세요. 복원하면 파일에 포함된 항목만 돌아옵니다. Stremio 로그인 정보는 항상 제외됩니다.",
   "Export your entire Harbor setup to a single file, then restore it on a new computer or keep it as a backup.":
     "Harbor 설정 전체를 파일 하나로 내보낸 후 새 컴퓨터에서 복원하거나 백업으로 보관합니다.",
   "Export your entire Harbor setup to a single file, then restore it on a new computer or keep it as a backup. Everything is included except your Stremio sign-in.":
     "Harbor 설정 전체를 파일 하나로 내보낸 후 새 컴퓨터에서 복원하거나 백업으로 보관할 수 있습니다. Stremio 로그인 정보를 제외한 모든 항목이 포함됩니다.",
   "Export your setup": "설정 내보내기",
   "Export {n} sections": "섹션 {n}개 내보내기",
-  Exported: "내보냄",
   "Exported {n} titles": "작품 {n}개 내보냄",
   "Exported {ok}, {fail} failed": "{ok}개 내보냄, {fail}개 실패",
-  Exporting: "내보내는 중",
   "Exporting {done}/{total}…": "내보내는 중 {done}/{total}…",
-  "Extension dock": "확장 프로그램 도크",
-  "Extension repositories": "확장 프로그램 저장소",
-  Extensions: "확장 프로그램",
   External: "외부",
   "External site: {hostname}": "외부 사이트: {hostname}",
   "External subtitle": "외부 자막",
   "External | {hostname}": "외부 | {hostname}",
   "Extra large": "매우 크게",
-  "Extra scores are dropped from the end of the chip. Turn scores on or off in the list above.":
-    "추가 점수는 칩 끝에서부터 숨겨집니다. 위 목록에서 점수를 켜거나 끌 수 있습니다.",
   Extras: "부가 콘텐츠",
   "Eye Candy": "눈이 즐거운 작품",
   "E{e}": "E{e}",
@@ -62,13 +50,9 @@ const catalog04: Record<string, string> = {
   Fail: "실패",
   Failed: "실패",
   "Failed to load": "불러오지 못했습니다",
-  "Failed to load match details.": "경기 세부 정보를 불러오지 못했습니다.",
-  "Failed to save": "저장하지 못함",
   "Failed: {error}": "실패: {error}",
   "Failed: {message}": "실패: {message}",
   Fair: "보통",
-  "Falls back to the TMDB rating only when a title has no IMDb score yet (mostly brand-new or unreleased). Off by default so cards prefer IMDb.":
-    "제목에 아직 IMDb 점수가 없을 때만 TMDB 평점을 대신 사용합니다(대부분 갓 공개되었거나 미공개된 작품). 카드에서 IMDb를 우선하도록 기본적으로 꺼져 있습니다.",
   "Familiar Stremio button order.": "익숙한 Stremio 버튼 순서.",
   Family: "가족",
   "Family Favorites": "온 가족의 인기작",
@@ -81,39 +65,22 @@ const catalog04: Record<string, string> = {
   "Fast Break Points": "속공 득점",
   "Fast Hands": "빠른 손놀림",
   "Fast Mouth": "속사포 입담",
-  "Fast · recommended for chapters": "빠름 · 챕터에 권장",
   "Faster and quieter than P2P if you already pay for Usenet. Configure on the addon page, paste the manifest URL it returns.":
     "이미 Usenet을 구독 중이라면 P2P보다 빠르고 조용합니다. 애드온 페이지에서 구성한 후 반환된 매니페스트 URL을 붙여 넣으세요.",
-  "Favicon must be an https URL.": "파비콘은 https URL이어야 합니다.",
   Favorite: "즐겨찾기",
-  "Favorite Anime": "좋아하는 애니메이션",
-  "Favorite Characters": "좋아하는 캐릭터",
-  "Favorite Manga": "좋아하는 만화",
-  "Favorite Movies": "좋아하는 영화",
-  "Favorite Shows": "좋아하는 시리즈",
   "Favorite {channel}": "{channel} 즐겨찾기",
   Favorited: "즐겨찾기에 추가됨",
   Favorites: "즐겨찾기",
   "Favorites ({n})": "즐겨찾기 ({n})",
   "Favour titles from where you are": "현재 위치의 작품 우선",
   "Favour titles from your region on Home": "홈에서 현재 지역의 작품 우선",
-  "Favourite books": "좋아하는 책",
-  "Favourite games": "좋아하는 게임",
-  "Favourite music": "좋아하는 음악",
   Favourites: "즐겨찾기",
-  "Feature a theme": "테마 추천하기",
   "Feature this catalog in the hero carousel": "이 카탈로그를 히어로 캐러셀에 추천",
   Featured: "추천",
   "Featured & Recommended": "추천 및 엄선작",
-  "Featured books · Metadata picks": "추천 도서 · 메타데이터 추천",
   "Featured film": "추천 영화",
   "Featured hero": "추천 히어로",
-  "Featured lists": "추천 목록",
-  "Featured manga": "추천 만화",
-  "Featured order": "추천 순서",
-  "Featured pick": "추천작",
   "Featured source": "추천 콘텐츠 소스",
-  "Featured theme": "추천 테마",
   "Featured tonight": "오늘 밤의 추천작",
   "Featured {n}": "추천 {n}",
   "Feel-Good Hits": "기분 좋아지는 히트작",
@@ -136,12 +103,8 @@ const catalog04: Record<string, string> = {
   "File another": "다른 신고 제출",
   "File is not a Harbor layout profile.": "Harbor 레이아웃 프로필 파일이 아닙니다.",
   Filename: "파일 이름",
-  "Filename hidden": "파일 이름 숨김",
-  "Filename shown": "파일 이름 표시",
   "Files smaller than this are skipped when scanning a folder, so clips and samples stay out. Set to 0 to include everything.":
     "폴더 스캔 시 이보다 작은 파일은 건너뛰므로 클립과 샘플이 제외됩니다. 모든 파일을 포함하려면 0으로 설정하세요.",
-  "Files smaller than this are skipped when scanning a folder.":
-    "폴더를 스캔할 때 이보다 작은 파일은 건너뜁니다.",
   Fill: "채우기",
   "Fill in the details, then Subscribe": "정보를 입력한 후 신청",
   "Fill the gaps": "빈틈 채우기",
@@ -168,34 +131,23 @@ const catalog04: Record<string, string> = {
   Filmography: "필모그래피",
   Films: "영화",
   Filter: "필터",
-  "Filter by media type after the sources merge. Leave them all on to send everything.":
-    "소스를 병합한 후 미디어 유형으로 필터링합니다. 모두 보내려면 전부 켜 두세요.",
-  "Filter by type after the sources merge. Leave them all on to send everything.":
-    "출처를 병합한 후 유형별로 필터링합니다. 모든 항목을 보내려면 전부 켜 두세요.",
   "Filter categories": "카테고리 필터링",
   "Filter countries": "국가 필터",
-  "Filter eBooks": "eBook 필터",
   "Filter genres": "장르 필터",
-  "Filter sources": "소스 필터",
-  "Filter tags...": "태그 필터링...",
   Filtered: "필터 적용됨",
   Filters: "필터",
   "Filters off · still empty": "필터 해제됨 · 결과 없음",
   "Filters out streams from adult catalogs and addons. On by default.":
     "성인 카탈로그 및 애드온의 스트림을 필터링합니다. 기본적으로 켜져 있습니다.",
   Final: "종료",
-  "Find a group": "그룹 찾기",
   "Find a movie, show, or person and jump straight to it without leaving the player.":
     "플레이어를 벗어나지 않고 영화, 시리즈 또는 인물을 검색해 바로 이동하세요.",
-  "Find a word or passage": "단어 또는 구절 찾기",
   "Find closer match": "더 가까운 일치 항목 찾기",
   "Find episodes by describing them": "설명으로 에피소드 찾기",
   "Find more": "더 찾아보기",
   "Find more subtitles": "자막 더 찾기",
   "Find people who watch what you watch. Join a group to share lists, post, and watch together.":
     "같은 콘텐츠를 보는 사람들을 찾아보세요. 그룹에 가입하여 리스트와 게시물을 공유하고 함께 시청하세요.",
-  "Find the line you hear right now, then Sync from here. Everything shifts to match.":
-    "지금 들리는 대사를 찾은 다음 여기서 동기화를 선택하세요. 전체 자막이 이에 맞춰 이동합니다.",
   "Finding peers": "피어 찾는 중",
   "Finding subtitles…": "자막 찾는 중…",
   "Finding the one": "딱 맞는 에피소드를 찾는 중",
@@ -204,17 +156,13 @@ const catalog04: Record<string, string> = {
     "영화 또는 시리즈 ID로 잘못 저장되어 이어보기와 Trakt에 문제를 일으키는 애니메이션을 찾아 해당 항목만 제거한 뒤 올바르게 다시 추가되도록 합니다.",
   "Finds anime that got saved under a movie/series id by the 0.9.65 bug (breaks Continue Watching + Trakt), and removes just those so they re-add correctly.":
     "0.9.65 버그로 영화/시리즈 ID 아래에 저장된 애니메이션을 찾아(이어 보기 및 Trakt 오류의 원인) 해당 항목만 삭제하여 올바르게 다시 추가되도록 합니다.",
-  "Fine tuning": "미세 조정",
   "Fine-tune how far you push the stick before it registers and how quickly held directions repeat.":
     "스틱 입력이 인식되는 이동 거리와 방향을 길게 눌렀을 때 반복되는 속도를 세부 조정합니다.",
   "Finish an episode and the card jumps to the next one instead of sitting at 0m left.":
     "에피소드를 끝까지 보면 카드가 0분 남음에 머무르지 않고 다음 에피소드로 넘어갑니다.",
-  "Finish creating my account": "내 계정 생성 완료",
   "Finish later": "나중에 완료",
   "Finish setting up Harbor": "Harbor 설정 마치기",
   "Finish setup on your phone": "휴대폰에서 설정 완료",
-  "Finish the install above first. Flipping this on now won't do anything until Harbor can find SVP's engine.":
-    "먼저 위의 설치를 완료하세요. 지금 켜도 Harbor에서 SVP 엔진을 찾기 전까지는 작동하지 않습니다.",
   Finished: "완료함",
   "Finishing an anime episode updates your AniList progress. Forward only: it never lowers a count you already have.":
     "애니메이션 에피소드를 끝까지 보면 AniList 진도가 업데이트됩니다. 진도는 증가만 하며 기존 횟수보다 낮아지지 않습니다.",
@@ -228,17 +176,11 @@ const catalog04: Record<string, string> = {
   "First page": "첫 페이지",
   "First-light picks": "새벽빛 추천작",
   Fit: "맞춤",
-  "Fit height": "높이에 맞춤",
-  "Fit width": "너비에 맞춤",
   Fix: "해결 방법",
-  "Fix a section": "구간 수정",
   "Fix corrupted anime": "손상된 애니메이션 수정",
   "Fix match": "일치 항목 수정",
   "Fix one section": "구간 하나 수정",
   "Fix the SVP engine": "SVP 엔진 수정",
-  "Fixed shortcut": "고정 단축키",
-  "Flagged ({n})": "신고됨 ({n})",
-  "Flagged shown": "플래그 항목 표시됨",
   "Flagrant Fouls": "플래그런트 파울",
   Flags: "플래그",
   "Flags anime with an English dub. Also tags dub / sub / dual on stream sources.":
@@ -246,26 +188,14 @@ const catalog04: Record<string, string> = {
   Flat: "균형",
   "Flat / Bass boost / Vocal clarity / Less bass / Night mode":
     "플랫 / 저음 강화 / 음성 선명도 / 저음 감소 / 야간 모드",
-  "Flat cards": "플랫 카드",
-  "Flat list of sources grouped by addon, with a filter dropdown. No re-ranking. Closest match to the Stremio app's stream picker.":
-    "필터 드롭다운이 있는 애드온별 소스 단순 목록입니다. 순위를 다시 매기지 않습니다. Stremio 앱의 스트림 선택기와 가장 비슷합니다.",
-  Flat_Style: "Flat_Style",
   "Flip the switch above and the addresses and scan codes appear here.":
     "위 스위치를 켜면 여기에 주소와 스캔 코드가 표시됩니다.",
   "Flip the switch above and the phone remote and manga reader remote addresses appear here.":
     "위 스위치를 켜면 휴대폰 리모컨과 만화 리더 리모컨 주소가 여기에 표시됩니다.",
-  "Floating dock": "플로팅 독",
-  "Floating orbs over the canvas.": "캔버스 위에 떠다니는 구체입니다.",
-  "Floats over the artwork": "아트워크 위에 띄우기",
   "Focus PIN entry": "PIN 입력란으로 포커스 이동",
-  "Focus mode": "집중 모드",
   "Focus search": "검색으로 포커스 이동",
   "Focused Card": "선택 카드",
   Folder: "폴더",
-  "Folder picker is only available in the desktop app":
-    "폴더 선택은 데스크톱 앱에서만 사용할 수 있습니다.",
-  "Folder selection is available in the Harbor app":
-    "폴더 선택은 Harbor 앱에서 사용할 수 있습니다.",
   Folders: "폴더",
   "Folders Harbor imported your movies and shows from. Rescan to pick up new files.":
     "Harbor가 영화와 시리즈를 가져온 폴더입니다. 새 파일을 추가하려면 다시 스캔하세요.",
@@ -274,14 +204,9 @@ const catalog04: Record<string, string> = {
   Font: "글꼴",
   "Font name can only use letters, numbers, and spaces.":
     "글꼴 이름에는 문자, 숫자, 공백만 사용할 수 있습니다.",
-  "Font tokens": "글꼴 토큰",
   "For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.":
     "Application URL에는 아무 주소나 사용할 수 있습니다. 예: https://github.com/Xhadou/Harbor. TMDB는 이 주소에 접속하지 않습니다.",
   "For Everyone": "모두를 위한 작품",
-  "For a link or image you usually want an attribute:":
-    "링크나 이미지에는 일반적으로 다음 속성을 사용합니다.",
-  "For an AI agent": "AI 에이전트용",
-  "For an active ElfHosted subscription.": "ElfHosted 구독이 활성 상태인 경우 지급됩니다.",
   "For donating to a charity.": "자선단체에 기부한 경우 지급됩니다.",
   "For giving more than $100 to charity.": "자선단체에 $100 넘게 기부한 경우 지급됩니다.",
   "For laptop speakers and headphones. Movies mixed for 5.1 or 7.1 surround can sound hollow or have quiet dialogue on two speakers. This folds them down properly.":
@@ -318,11 +243,9 @@ const catalog04: Record<string, string> = {
   "Forces the graphics card on. Smoothest and coolest, but a few old or unusual files may refuse to play. Switch back to Auto if something won't start.":
     "그래픽 카드를 강제로 사용합니다. 가장 부드럽고 발열이 적지만, 일부 오래되거나 특이한 파일은 재생되지 않을 수 있습니다. 재생이 시작되지 않으면 자동으로 되돌리세요.",
   Forest: "숲",
-  "Forest sidebar": "Forest 사이드바",
   Forever: "영구",
   Forget: "삭제",
   "Forget URL": "URL 삭제",
-  "Forgot password ?": "비밀번호를 잊으셨나요?",
   Format: "형식",
   Forward: "앞으로",
   "Forward 10s": "10초 앞으로",
@@ -352,7 +275,6 @@ const catalog04: Record<string, string> = {
   "Frame rate": "프레임 레이트",
   France: "프랑스",
   Franchise: "프랜차이즈",
-  "Fraunces + Inter": "Fraunces + Inter",
   Free: "무료",
   "Free Throw %": "자유투 성공률",
   "Free at": "다음에서 무료로 받기",
@@ -362,7 +284,6 @@ const catalog04: Record<string, string> = {
   "Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.":
     "무료 키를 추가하면 트렌딩, 극장 상영작 및 서비스별 카탈로그를 이용할 수 있습니다. 60초면 됩니다.",
   "Free tier": "무료 요금제",
-  "Free torrent + usenet": "무료 토렌트 + 유즈넷",
   "Free, about two minutes. It unlocks Trending, In Theaters, Top Rated and every streaming service row.":
     "무료이며 약 2분 걸립니다. 인기 급상승, 극장 상영작, 최고 평점 및 모든 스트리밍 서비스 행이 잠금 해제됩니다.",
   "Free, two minutes. Unlocks Trending, In Theaters, Top Rated and every service rail.":
@@ -373,12 +294,8 @@ const catalog04: Record<string, string> = {
   "French Films": "프랑스 영화",
   "French cinema": "프랑스 영화",
   "Frequent Collaborators": "자주 협업한 인물",
-  "Fresh from the community": "커뮤니티 신규 테마",
   "Fresh from the studio": "스튜디오 최신작",
-  "Fresh looks shared by the Harbor community": "Harbor 커뮤니티가 공유한 새로운 디자인",
   "Fresh on TV": "TV 신작",
-  "Fresh tomato for 60%+, splat for under.":
-    "60% 이상이면 신선한 토마토, 미만이면 으깨진 토마토를 표시합니다.",
   "Fresh tomatoes for 60% and up, splat for anything under.":
     "60% 이상은 신선한 토마토, 미만은 터진 토마토로 표시합니다.",
   "Freshest on stremio-addons.net": "stremio-addons.net 최신순",
@@ -417,14 +334,12 @@ const catalog04: Record<string, string> = {
   FuboTV: "FuboTV",
   Full: "전체",
   "Full Roster": "전체 출연진",
-  "Full control of the group": "그룹 전체 제어",
   "Full description": "전체 설명",
   "Full details": "전체 상세 정보",
   "Full hero banner": "전체 히어로 배너",
   "Full list": "전체 목록",
   "Full mode signs in with your Letterboxd password to also unlock your diary, friends activity and your personal ratings. Your password is sent only to Stremboxd to obtain a token — Harbor never stores it.":
     "전체 모드는 Letterboxd 비밀번호로 로그인하여 다이어리, 친구 활동 및 개인 평점도 이용할 수 있습니다. 비밀번호는 토큰 발급을 위해 Stremboxd에만 전송되며 Harbor에는 절대 저장되지 않습니다.",
-  "Full mode — diary, friends & ratings enabled": "전체 모드 · 다이어리, 친구 및 평점 사용 가능",
   "Full quality frames": "최고 화질 프레임",
   "Full quality hero image": "최고 화질 히어로 이미지",
   "Full screen": "전체 화면",
@@ -440,7 +355,6 @@ const catalog04: Record<string, string> = {
   "GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Harbor handles the shaders.":
     "애니메이션 재생 중 선을 선명하게 하고 그라데이션을 정리하는 GPU 셰이더입니다. 모드를 선택하면 Harbor가 셰이더를 처리합니다.",
   Gallery: "갤러리",
-  "Game search needs an API key before it can run.": "게임을 검색하려면 API 키가 필요합니다.",
   Games: "게임",
   "Games, coloring and ocean wonders": "게임, 색칠 놀이와 신비한 바다",
   Gamma: "감마",
@@ -466,8 +380,6 @@ const catalog04: Record<string, string> = {
   "Genres are only recorded for files scanned after this feature was added — re-add a folder to pick them up.":
     "이 기능이 추가된 후 스캔한 파일에만 장르가 기록됩니다. 장르를 가져오려면 폴더를 다시 추가하세요.",
   "Genres you want more of": "더 보고 싶은 장르",
-  "Gently magnify nearby posters as you move across a poster row, like a dock. Off by default.":
-    "포스터 행을 따라 이동할 때 독처럼 주변 포스터를 부드럽게 확대합니다. 기본적으로 꺼져 있습니다.",
   "Gently magnify nearby posters as you move across a poster row.":
     "포스터 행을 이동할 때 주변 포스터를 부드럽게 확대합니다.",
   "Genuine 48/60fps motion on anime, rendered right inside Harbor's player. SVP supplies the engine (VapourSynth + svpflow) and runs in your tray for licensing; Harbor's own player applies the interpolation, so it stays embedded and fully under your control. One-time install, then flip it on.":
@@ -487,29 +399,21 @@ const catalog04: Record<string, string> = {
   "Get beta updates": "베타 업데이트 받기",
   "Get one free at {url}": "{url}에서 무료로 발급받으세요",
   "Get started": "시작하기",
-  "Get theme": "테마 받기",
   "Get your free TMDB key": "무료 TMDB 키 받기",
   "Get your free TheTVDB key": "무료 TheTVDB 키 받기",
   "Get your key at subsource.net": "subsource.net에서 키 받기",
-  "Get your own": "직접 이용하기",
   "Get yours at": "여기에서 받기",
-  "Get {name} hosted, plus {n} more addons.": "{name} 호스팅과 애드온 {n}개를 더 이용하세요.",
   "Getting a code ready…": "코드 준비 중…",
   "Getting around the TV": "TV 탐색 방법",
   "Ghibli Magic": "지브리의 마법",
-  "Gilded Trophies": "황금빛 트로피",
   Girl: "소녀",
   "GitHub username": "GitHub 사용자 이름",
-  "Give each addon": "각 애드온에 제공",
-  "Give each score a home: on poster cards, on the detail page, or both. Flip the switch in each column.":
-    "각 평점의 표시 위치를 정하세요. 포스터 카드, 상세 페이지 또는 둘 다에 표시할 수 있습니다. 각 열에서 스위치를 전환하세요.",
   "Give it a cover, a background, and the titles you want to show off.":
     "커버와 배경을 추가하고 선보이고 싶은 작품을 담으세요.",
   "Give to any charity below or subscribe to ElfHosted, and the badge lands on your profile.":
     "아래 자선단체에 기부하거나 ElfHosted를 구독하면 프로필에 배지가 추가됩니다.",
   Glass: "글래스",
   "Glass blur": "글래스 블러",
-  "Glass cards": "글래스 카드",
   "Glass opacity": "글래스 불투명도",
   "Glass tint": "글래스 색조",
   Global: "전역",
@@ -522,7 +426,6 @@ const catalog04: Record<string, string> = {
   "Go to host": "호스트로 이동",
   "Go to live": "실시간 방송으로 이동",
   "Go to page {page}": "{page}페이지로 이동",
-  "Go to pages {pages}": "{pages}페이지로 이동",
   "Go to show": "시리즈로 이동",
   "Golden Bear": "황금곰상",
   "Golden Globe": "골든 글로브",
@@ -533,13 +436,7 @@ const catalog04: Record<string, string> = {
   Good: "좋음",
   "Good Morning": "좋은 아침",
   "Good to know": "알아두세요",
-  "Good-looking video without working your machine hard. Leave it here unless you have a reason to change.":
-    "기기에 큰 부담 없이 준수한 화질을 제공합니다. 특별히 변경할 이유가 없다면 이 설정을 유지하세요.",
-  "Google Books API key": "Google Books API 키",
-  "Google Fonts family": "Google Fonts 글꼴 모음",
-  "Got a theme a friend shared? Drop it in.": "친구가 공유한 테마가 있나요? 여기에 놓으세요.",
   "Got it": "확인",
-  "Got one a friend shared? Drop it in.": "친구가 공유한 테마가 있나요? 여기에 놓으세요.",
   "Gothic Tales": "고딕 이야기",
   "Gothic Whimsy": "기발한 고딕",
   "Goya Award": "고야상",
@@ -558,16 +455,12 @@ const catalog04: Record<string, string> = {
   "Groq API key (gsk-...)": "Groq API 키(gsk-...)",
   "Groq runs open-source models on its LPU hardware with a generous free tier; every model listed below runs on the free tier.":
     "Groq는 LPU 하드웨어에서 오픈 소스 모델을 실행하며 넉넉한 무료 등급을 제공합니다. 아래의 모든 모델은 무료 등급에서 실행됩니다.",
-  "Group Refresh on the left beside Back instead of the far right of the header.":
-    "새로 고침을 헤더 맨 오른쪽이 아닌 왼쪽의 뒤로 옆에 배치합니다.",
   "Group episodes by story arc": "스토리 아크별로 에피소드 묶기",
-  "Group font": "그룹 글꼴",
   "Group the movies and shows you love. Rewatch shelf, weekend picks, whatever keeps them close.":
     "좋아하는 영화와 시리즈를 모아 보세요. 다시 볼 작품, 주말 추천작 등 가까이 두고 싶은 콘텐츠를 자유롭게 정리할 수 있습니다.",
   "Group the movies and shows you want to keep close.":
     "가까이 두고 싶은 영화와 시리즈를 모아 보세요.",
   Grouped: "그룹화됨",
-  Groups: "그룹",
   "Groups are where people watch and read together. Start one and invite your friends.":
     "그룹에서는 함께 시청하고 읽을 수 있습니다. 그룹을 만들고 친구를 초대하세요.",
   "Grown-ups only": "성인 전용",
@@ -602,13 +495,8 @@ const catalog04: Record<string, string> = {
     "HTML5는 WebView2가 지원하는 모든 형식을 재생합니다. mpv는 TrueHD, DTS-HD, AV1, 특수 컨테이너, HDR을 지원합니다. 자동은 소스에 따라 선택합니다.",
   "HTTP {status}: {body}": "HTTP {status}: {body}",
   "HW decode": "하드웨어 디코딩",
-  "Hairline cards": "헤어라인 카드",
-  "Half an hour of head start. Only worth it on a badly unreliable connection.":
-    "30분 분량을 미리 받아 둡니다. 연결이 매우 불안정할 때만 쓸 만합니다.",
   "Half-hours, anthologies, and a few epics for the morning routine.":
     "아침 일상에 어울리는 30분물과 앤솔러지, 그리고 몇 편의 대서사극입니다.",
-  "Hand-tuned colors. Edit them in the section above.":
-    "세밀하게 조정한 색상입니다. 위 섹션에서 편집하세요.",
   Handle: "핸들",
   "Handles P2P playback and transcoding for this machine.":
     "이 기기에서 P2P 재생과 트랜스코딩을 처리합니다.",
@@ -796,8 +684,6 @@ const catalog04: Record<string, string> = {
   "Harbor would not be possible without Stremio. It is the foundation everything here is built on.":
     "Stremio가 없었다면 Harbor도 존재할 수 없었습니다. 이곳의 모든 것은 Stremio를 기반으로 합니다.",
   "Harbor {version} available": "Harbor {version} 사용 가능",
-  "Harbor's backend runs on ElfHosted. They run our servers at no cost to the community.":
-    "Harbor의 백엔드는 ElfHosted에서 운영됩니다. 커뮤니티에 비용을 청구하지 않고 서버를 운영해 줍니다.",
   "Harbor's backend runs on ElfHosted. They took it on without being asked, and Harbor has never charged for anything.":
     "Harbor의 백엔드는 ElfHosted에서 운영됩니다. 요청하지 않았는데도 맡아 주었으며, Harbor는 어떤 기능에도 요금을 받은 적이 없습니다.",
   "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.":
@@ -812,7 +698,6 @@ const catalog04: Record<string, string> = {
     "Harbor의 앱 내 설치 프로그램은 매니페스트 설치 과정을 애니메이션으로 보여 주며 현재 화면을 벗어나지 않게 합니다. Harbor에서 설치한 항목은 Stremio 계정에도 동기화되므로 공식 앱이 기준 라이브러리로 유지됩니다. 이 기능을 끄면 stremio:// 링크는 Stremio에서만 처리됩니다. 단, Harbor 앱 안에서 실행한 설치(구성 및 설치, 붙여넣기, 끌어서 놓기)는 계속 Harbor에서 처리됩니다.",
   "Harbor's native player chrome.": "Harbor 기본 플레이어 컨트롤.",
   "Harbor's own bar": "Harbor 자체 바",
-  "Harbor's own community server": "Harbor 자체 커뮤니티 서버",
   "Harbor's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
     "Harbor 자체 메뉴와 레이블에 적용됩니다. 자막 언어는 추후 지원되며, 둘 다 설정에서 변경할 수 있습니다.",
   "Harbor's player applies the interpolation itself, embedded like normal playback, and starts SVP Manager in the tray for licensing. Restart playback to apply. If video goes black or won't start, turn this off.":
@@ -820,8 +705,6 @@ const catalog04: Record<string, string> = {
   "Harbor's public relay": "Harbor 공개 릴레이",
   "Harbor's public relay has not rolled out the latest protocol yet.":
     "Harbor의 공개 릴레이에는 아직 최신 프로토콜이 적용되지 않았습니다.",
-  "Harbor's public relay updates automatically; nothing to do.":
-    "Harbor 공개 릴레이는 자동으로 업데이트되므로 별도의 작업이 필요하지 않습니다.",
   "Harbor's streaming server only runs in the desktop app.":
     "Harbor 스트리밍 서버는 데스크톱 앱에서만 실행됩니다.",
   "Harbor's temporary viewer requires HTTPS.":
@@ -834,14 +717,12 @@ const catalog04: Record<string, string> = {
     "각 글자 주변의 선명한 외곽선입니다. 대비가 높습니다.",
   "Hardware acceleration": "하드웨어 가속",
   "Hardware acceleration (hwdec)": "하드웨어 가속(hwdec)",
-  "Have a file?": "파일이 있나요?",
   "Have a token from another device?": "다른 기기에서 받은 토큰이 있나요?",
   Head: "헤드",
   "Head to Discover. Cinemeta and OpenSubtitles cover the basics; Torrentio + a debrid key cover almost everything else.":
     "콘텐츠 찾기로 이동하세요. Cinemeta와 OpenSubtitles로 기본 기능을 이용할 수 있으며, Torrentio와 Debrid 키를 함께 사용하면 그 밖의 거의 모든 콘텐츠를 이용할 수 있습니다.",
   "Headings above every row on Home.": "홈의 모든 행 위에 표시되는 제목입니다.",
   "Headphone series": "헤드폰으로 볼 시리즈",
-  "Heads up": "알림",
   "Heads up: Harbor was built in English. Multi-language support is partial, so your addons usually catch what Harbor's own filters miss. If you speak another language and want to help fill the gaps, the source is open.":
     "참고: Harbor는 영어로 제작되었습니다. 다국어 지원은 일부만 제공되므로 Harbor 자체 필터가 놓치는 항목은 대개 애드온이 보완합니다. 다른 언어를 사용하며 미비한 부분을 채우는 데 도움을 주고 싶다면 소스가 공개되어 있습니다.",
   "Heads up: if Stremio is also installed, Windows may ask which app to use the first time a stremio:// link fires. Pick Harbor to make it stick.":
@@ -860,9 +741,6 @@ const catalog04: Record<string, string> = {
   "Health for {n} service#few": "서비스 {n}개의 상태#few",
   "Health for {n} service#one": "서비스 {n}개의 상태#one",
   "Health for {n} services": "서비스 {n}개의 상태",
-  "Health for {n} services below": "아래 {n}개 서비스 상태",
-  "Health for {n} services below#few": "아래 서비스 {n}개의 상태#few",
-  "Health for {n} services below#one": "아래 서비스 {n}개의 상태#one",
   "Health for {n} services#few": "서비스 {n}개의 상태#few",
   "Health for {n} services#one": "서비스 {n}개의 상태#one",
   "Heartbreak Chronicles": "실연 연대기",
@@ -898,10 +776,7 @@ const catalog04: Record<string, string> = {
   "Hidden by filter: {reason}": "필터로 숨겨짐: {reason}",
   "Hidden card": "뒤집힌 카드",
   "Hidden catalogs": "숨긴 카탈로그",
-  "Hidden from visitors": "방문자에게 숨김",
   "Hidden gems": "숨은 명작",
-  "Hidden language": "숨긴 언어",
-  "Hidden sections": "숨긴 섹션",
   Hide: "숨기기",
   "Hide HI/SDH": "HI/SDH 숨기기",
   "Hide Live TV": "라이브 TV 숨기기",
@@ -913,33 +788,23 @@ const catalog04: Record<string, string> = {
   "Hide badge": "배지 숨기기",
   "Hide breakdown": "세부 내역 숨기기",
   "Hide card": "카드 숨기기",
-  "Hide card titles": "카드 제목 숨기기",
   "Hide category": "카테고리 숨기기",
-  "Hide curated packs": "엄선된 팩 숨기기",
   "Hide descriptions": "설명 숨기기",
   "Hide details": "세부 정보 숨기기",
-  "Hide email": "이메일 숨기기",
   "Hide entire categories. Toggling these also removes the matching sidebar entries and rails.":
     "카테고리 전체를 숨깁니다. 이 옵션을 전환하면 해당 사이드바 항목과 콘텐츠 행도 제거됩니다.",
   "Hide episode": "에피소드 숨기기",
   "Hide filters": "필터 숨기기",
-  "Hide from home": "홈에서 숨기기",
-  "Hide from nav": "탐색 메뉴에서 숨기기",
   "Hide from your picks": "추천에서 숨기기",
-  "Hide help": "도움말 숨기기",
   "Hide hidden episodes": "숨긴 에피소드 감추기",
-  "Hide manga": "만화 숨기기",
   "Hide others' drawings": "다른 사람의 그림 숨기기",
-  "Hide pack instructions": "팩 안내 숨기기",
   "Hide password": "비밀번호 숨기기",
   "Hide preview": "미리보기 숨기기",
-  "Hide replies": "답글 숨기기",
   "Hide row": "행 숨기기",
   "Hide search": "검색 숨기기",
   "Hide section": "섹션 숨기기",
   "Hide skip button after": "다음 시간 후 건너뛰기 버튼 숨기기",
   "Hide spoilers": "스포일러 숨기기",
-  "Hide streams": "스트림 숨기기",
   "Hide subtitles when the player shrinks into the floating PiP window.":
     "플레이어가 플로팅 PiP 창으로 축소될 때 자막을 숨깁니다.",
   "Hide subtitles window": "자막 창 숨기기",
@@ -947,7 +812,6 @@ const catalog04: Record<string, string> = {
   "Hide the title": "제목 숨기기",
   "Hide the top and bottom bars while reading. Arrows, page number, and bookmark stay; the bars return when your cursor reaches the screen edge.":
     "읽는 동안 상단 및 하단 바를 숨깁니다. 화살표, 페이지 번호, 북마크는 유지되며 커서를 화면 가장자리로 옮기면 바가 다시 나타납니다.",
-  "Hide this": "숨기기",
   "Hide this Skip button": "이 건너뛰기 버튼 숨기기",
   "Hide this catalog": "이 카탈로그 숨기기",
   "Hide this control": "이 컨트롤 숨기기",
@@ -956,7 +820,6 @@ const catalog04: Record<string, string> = {
   "Hide thumbnails": "썸네일 숨기기",
   "Hide titles": "제목 숨기기",
   "Hide titles under posters": "포스터 아래 제목 숨기기",
-  "Hide top banner": "상단 배너 숨기기",
   "Hide unreleased titles": "미공개 작품 숨기기",
   "Hide until the next episode airs, or keep showing a countdown to when it drops.":
     "다음 에피소드가 방영될 때까지 숨기거나, 공개 시점까지의 카운트다운을 계속 표시합니다.",
@@ -977,16 +840,10 @@ const catalog04: Record<string, string> = {
   "High score, low fanfare": "높은 점수, 낮은 화제성",
   "High-contrast panel for busy scenes.": "복잡한 장면에서도 잘 보이는 고대비 패널입니다.",
   "High-quality episode images": "고화질 에피소드 이미지",
-  "Higher quality · slower": "고품질 · 느림",
   "Highest rated": "평점 높은 순",
   Highlight: "하이라이트",
-  "Highlight {color}": "{color} 하이라이트",
-  "Highlight, progress.": "강조, 진행률.",
-  "Highlighted blocks.": "강조된 블록.",
-  "Highlighted passage": "하이라이트된 구절",
   Highlights: "하이라이트",
   "Highly Rated, Quietly Loved": "높은 평점, 조용한 사랑",
-  "Highly rated by the community": "커뮤니티에서 높은 평가를 받음",
   "Highly recommended. This is what gives you the full Harbor experience: Popular, Trending, In Theaters, and per-service rails. Free at":
     "적극 권장합니다. Popular, Trending, In Theaters 및 서비스별 레일 등 Harbor의 모든 기능을 이용할 수 있습니다. 다음에서 무료로 받기",
   "His Best": "그의 최고작",

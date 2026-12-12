@@ -40,15 +40,12 @@ import liveWeb from "./tr/live-web";
 import nytTv from "./tr/nyt-tv";
 
 const tr: Record<string, string> = {
-  "collections.feed.more": "Daha fazla koleksiyon yükle",
-  "collections.feed.error": "Koleksiyonlar yüklenemedi. Tekrar deneyin.",
   "Show content ratings?": "İçerik derecelendirmeleri gösterilsin mi?",
   "Age ratings and content notes when playback starts.":
     "Oynatma başladığında yaş sınırları ve içerik uyarıları.",
   ...torrentDialog,
   ...floatingPlayer,
   Translations: "Çeviriler",
-  "Translating…": "Çevriliyor…",
   "Showing {lang}": "{lang} gösteriliyor",
   "Show all": "Tümünü göster",
   ...warhammerUniverse,

@@ -13,8 +13,6 @@ const settingsFill: Record<string, string> = {
     "Подойдёт любой id модели с console.groq.com/docs/models.",
   "Any model id from openrouter.ai/models works here, including :free variants.":
     "Подойдёт любой id модели с openrouter.ai/models, включая варианты :free.",
-  ". Works without a key at low volume; add a key for higher quotas.":
-    ". Работает без ключа при небольших объёмах; добавьте ключ для увеличения квот.",
   "SVP's files are here but its VapourSynth engine won't load ({err}). This usually means a stale VapourSynth entry or a missing Microsoft VC++ runtime. Reinstall SVP, or install the latest \"Visual C++ Redistributable (x64)\" from Microsoft, then reopen Harbor.":
     "Файлы SVP на месте, но его движок VapourSynth не загружается ({err}). Обычно это устаревшая запись VapourSynth или отсутствие среды выполнения Microsoft VC++. Переустановите SVP или установите последний «Visual C++ Redistributable (x64)» от Microsoft, затем перезапустите Harbor.",
   "Smooth motion runs on the bundled mpv engine in the Harbor desktop app. It has no effect in the browser.":
@@ -25,7 +23,6 @@ const settingsFill: Record<string, string> = {
   "Auto-sync subtitles": "Синхронизировать субтитры автоматически",
   "When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own. Off by default.":
     "Если субтитры спешат или отстают, Harbor измеряет речь и сам исправляет тайминг. По умолчанию выключено.",
-  "Let structural tiers auto-apply": "Разрешить автоприменение структурных уровней",
   "Identity matches from content hashing and the community database always apply on their own. Timing worked out from the audio only offers a fix until it has earned trust. Turn this on to let those audio-derived fixes apply automatically too.":
     "Точные совпадения по хешу содержимого и по базе сообщества применяются автоматически всегда. Тайминг, вычисленный из звука, только предлагает исправление, пока не заслужит доверия. Включите, чтобы такие исправления по звуку тоже применялись автоматически.",
   "Drift monitor": "Контроль расхождения",
@@ -53,7 +50,6 @@ const settingsFill: Record<string, string> = {
     "Никогда не обращаться к серверу сообщества ни в ту, ни в другую сторону. С этого устройства ничего не запрашивается и ничего не отправляется.",
   "Harbor ships a neutral trophy for every award. Install an icon pack or upload your own image per award to make them yours. Packs are hosted by whoever makes them, so the artwork is theirs, not bundled with Harbor.":
     "Для каждой премии в Harbor есть нейтральный кубок. Установите набор значков или загрузите своё изображение для каждой премии. Наборы размещают их авторы, поэтому изображения принадлежат им и не входят в состав Harbor.",
-  "View community award packs": "Посмотреть наборы премий сообщества",
   "Icon packs and single-award art from the community":
     "Наборы значков и отдельные изображения премий от сообщества",
   "Upload an image per award, or name your zip files after the ID shown under each one (tap to copy). Natural names work too, so best_soundtrack, movie_of_the_year, etc. still match.":
@@ -133,8 +129,6 @@ const settingsFill: Record<string, string> = {
   "Poster shine on hover": "Блик на постере при наведении",
   "A subtle tvOS style light sweep across a poster when you hover it. Off by default; the card lift stays either way.":
     "Лёгкий блик в стиле tvOS проходит по постеру при наведении. По умолчанию выключено; подъём карточки остаётся в любом случае.",
-  "Looking for Harbor in your browser, the phone remote, or the manga reader remote? They moved to the Remotes page.":
-    "Ищете Harbor в браузере, пульт для телефона или пульт читалки манги? Они переехали на страницу «Пульты».",
   "X-Ray (experimental)": "X-Ray (экспериментально)",
   "Amazon-style X-Ray: open the cast while you watch and tap anyone for their bio and everything they have been in. On-device face matching to show who is on screen is coming next. Off by default.":
     "X-Ray в стиле Amazon: откройте актёрский состав во время просмотра и нажмите на любого, чтобы увидеть биографию и все его работы. Распознавание лиц на устройстве, показывающее, кто сейчас на экране, появится дальше. По умолчанию выключено.",
@@ -163,7 +157,6 @@ const settingsFill: Record<string, string> = {
   "Phone remote": "Пульт для телефона",
   "Turns your phone into a remote for this computer: play, pause, seek, volume, and casting, all from the couch. Open the Wi-Fi address on your phone's browser.":
     "Превращает телефон в пульт для этого компьютера: воспроизведение, пауза, перемотка, громкость и трансляция прямо с дивана. Откройте адрес Wi-Fi в браузере телефона.",
-  "Manga reader remote": "Пульт читалки манги",
   "Control the manga flipbook from your phone while reading on the big screen: turn pages, zoom, and switch modes. The reader also shows this link while you read.":
     "Управляйте листалкой манги с телефона, читая на большом экране: перелистывание, масштаб и смена режимов. Читалка также показывает эту ссылку во время чтения.",
   "Flip the switch above and the phone remote and manga reader remote addresses appear here.":
@@ -180,12 +173,9 @@ const settingsFill: Record<string, string> = {
   "Neural upscalers, sharpeners, and HDR tone-mapping ported for mpv. Each is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
     "Нейросетевые апскейлеры, повышение резкости и тональная компрессия HDR, портированные для mpv. Каждый размещает его автор, в состав Harbor они не входят. Скачайте нужные; Harbor выстроит их в правильном порядке и применит в плеере.",
   Cleared: "Очищено",
-  "Sure?": "Точно?",
   "Storage overview": "Обзор хранилища",
   "Everything Harbor saves lives on this computer. If space runs low, clear a cache below; Harbor rebuilds them as you browse.":
     "Всё, что сохраняет Harbor, лежит на этом компьютере. Если места мало, очистите кэш ниже; Harbor соберёт его заново по мере просмотра.",
-  "App storage": "Хранилище приложения",
-  "{quota} available": "Доступно {quota}",
   "Settings storage": "Хранилище настроек",
   "Clear caches": "Очистить кэши",
   "Safe to clear anytime. Nothing here touches your watch history, library, themes, or sign-ins.":
@@ -193,7 +183,6 @@ const settingsFill: Record<string, string> = {
   "Stream picker cache": "Кэш выбора потоков",
   "Remembered source lists per title. Clears stale results after changing addons or debrid.":
     "Сохранённые списки источников по названиям. Очистка убирает устаревшие результаты после смены дополнений или debrid.",
-  "Manga browse cache": "Кэш каталога манги",
   "Cached chapter lists and browse pages. Downloads stay untouched.":
     "Кэшированные списки глав и страницы каталога. Загрузки не затрагиваются.",
   "Live TV caches": "Кэши прямого эфира",
@@ -207,21 +196,13 @@ const settingsFill: Record<string, string> = {
     "Подборки для ряда на главной. Пересобираются ночью.",
   "Downloaded themes are managed in Theme & appearance. Video and manga downloads are managed on the Downloads page.":
     "Скачанные темы настраиваются в разделе «Тема и оформление». Загрузки видео и манги управляются на странице «Загрузки».",
-  "Pattern (e.g. \\bremux\\b)": "Шаблон (например, \\bremux\\b)",
   "Downloaded from community": "Скачано из сообщества",
-  "Badge art packs you installed from the community store. Remove one to put its badges back to default.":
-    "Наборы изображений значков, установленные из магазина сообщества. Удалите набор, чтобы вернуть его значки к стандартным.",
   "{n} badges": "Значков: {n}",
   "Pack removed, badges back to default": "Набор удалён, значки возвращены к стандартным",
   "Remove pack": "Удалить набор",
-  "View community badge packs": "Посмотреть наборы значков сообщества",
   packs: "наборов",
   "Any Stremio subtitle addons you have installed are searched here too.":
     "Установленные дополнения субтитров для Stremio тоже участвуют в поиске.",
-  "{count} installed. Add or remove them under Streaming sources.":
-    "Установлено: {count}. Добавить или удалить их можно в разделе «Источники потоков».",
-  "None installed yet. Add Stremio subtitle addons under Streaming sources.":
-    "Пока ничего не установлено. Добавьте дополнения субтитров для Stremio в разделе «Источники потоков».",
   "Subtitle sources": "Источники субтитров",
   "Harbor searches every source you enable at the same time, then merges and de-duplicates the results into one clean list. Turn a source off to stop pulling from it.":
     "Harbor ищет во всех включённых источниках одновременно, затем объединяет результаты в один список без дубликатов. Отключите источник, чтобы больше из него не брать.",
@@ -233,13 +214,9 @@ const settingsFill: Record<string, string> = {
     "Быстрый индекс субтитров от сообщества. По умолчанию выключен; включите для лучшего покрытия новых и нишевых релизов.",
   "Subtitle addons": "Дополнения субтитров",
   SUBDL: "SUBDL",
-  "A large multi-language subtitle database. Off until you add your free SUBDL API key.":
-    "Большая многоязычная база субтитров. Выключено, пока не добавлен бесплатный API-ключ SUBDL.",
   "Paste your SUBDL API key": "Вставьте свой API-ключ SUBDL",
   "Get a free key at subdl.com": "Получить бесплатный ключ на subdl.com",
   Subsource: "Subsource",
-  "A community subtitle source. Off until you add your Subsource API key.":
-    "Источник субтитров от сообщества. Выключено, пока не добавлен API-ключ Subsource.",
   "Paste your Subsource API key": "Вставьте свой API-ключ Subsource",
   "Get your key at subsource.net": "Получить ключ на subsource.net",
   "Manage subtitle addons in Streaming sources":
@@ -252,8 +229,6 @@ const settingsFill: Record<string, string> = {
   "Resolution posters are decoded at. High is sized to your screen with headroom and looks identical to full res while using far less memory; Balanced saves the most; Maximum keeps original resolution.":
     "Разрешение, в котором декодируются постеры. «Высокое» подгоняется под ваш экран с запасом и выглядит так же, как полное, но занимает намного меньше памяти; «Сбалансированное» экономит больше всего; «Максимум» сохраняет исходное разрешение.",
   "Poster dock magnification": "Увеличение постеров как в доке",
-  "Gently magnify nearby posters as you move across a poster row, like a dock. Off by default.":
-    "Плавно увеличивать соседние постеры при движении по ряду, как в доке. По умолчанию выключено.",
   "Liquid Glass": "Жидкое стекло",
   "Use liquid glass": "Использовать жидкое стекло",
   "Use liquid glass for the search pill and row scroll arrows. The appearance settings below are shared by glass surfaces across Harbor.":
@@ -268,11 +243,8 @@ const settingsFill: Record<string, string> = {
   "What fills the hero. Trending is a fresh top list from Harbor, refreshed through the day. Classic uses your own Home rows.":
     "Чем заполняется витрина. «В тренде»: свежий топ от Harbor, обновляется в течение дня. «Классика»: ваши собственные ряды на главной.",
   Classic: "Классика",
-  Screensaver: "Заставка",
   "When Harbor sits idle in the foreground, it drifts through cinematic backdrops with a clock and what's trending. Any movement or key brings you back. Off by default.":
     "Когда Harbor простаивает на переднем плане, он плавно листает кинематографичные фоны с часами и трендами. Любое движение или клавиша возвращают обратно. По умолчанию выключено.",
-  "Ambient screensaver": "Фоновая заставка",
-  "Start after": "Запускать через",
   "3 min": "3 мин",
   "5 min": "5 мин",
   "10 min": "10 мин",
@@ -280,7 +252,6 @@ const settingsFill: Record<string, string> = {
   "Moving the window": "Перемещение окна",
   "Choose where you can grab Harbor to drag it around your screen.":
     "Выберите, за какую область можно перетаскивать Harbor по экрану.",
-  "Native-style hybrid bar": "Гибридная панель в системном стиле",
   "Turn off the native window title bar above to use Harbor's hybrid bar instead.":
     "Отключите системный заголовок окна выше, чтобы использовать гибридную панель Harbor.",
   "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.":
@@ -336,30 +307,18 @@ const settingsFill: Record<string, string> = {
   "Top of the screen": "Вверху экрана",
   "Above the main line": "Над основной строкой",
   "Second line size": "Размер второй строки",
-  "Get your own": "Завести свой",
-  "Trial for ${n}": "Пробный за ${n}",
-  ElfHosted: "ElfHosted",
   "Debridge is the part that finds you a working file. A TorBox and a Usenet account come with it, so you do not need to buy a debrid service separately. Already have Real-Debrid or AllDebrid? Plug it in instead.":
     "Debridge – это то, что находит вам рабочий файл. В комплекте идут аккаунты TorBox и Usenet, так что отдельно покупать debrid-сервис не нужно. Уже есть Real-Debrid или AllDebrid? Просто подключите его.",
-  "No Docker, no server, nothing to configure.": "Без Docker, без сервера, настраивать нечего.",
-  "${n} for {days} days": "${n} за {days} дней",
-  "cancel anytime": "отмена в любой момент",
-  "Rather not set any of this up?": "Не хотите всё это настраивать?",
-  "Get {name} hosted, plus {n} more addons.": "Разместите {name} у нас и ещё {n} аддонов.",
   "{n} addons run for you, with Debridge included: TorBox and Usenet accounts, so there is no debrid service to buy separately.":
     "{n} аддонов работают за вас, с Debridge: аккаунты TorBox и Usenet, отдельный debrid-сервис покупать не нужно.",
-  "Try it for ${n}": "Попробовать за ${n}",
-  "Hide this": "Скрыть",
   "Includes Comet, MediaFusion, AIOStreams, StremThru, Jackettio and more, plus TorBox and Usenet accounts. No Docker, no server, no config.":
     "Включает Comet, MediaFusion, AIOStreams, StremThru, Jackettio и другие, плюс аккаунты TorBox и Usenet. Без Docker, без сервера, без настройки.",
   "Support Harbor": "Поддержать Harbor",
-  "Who keeps this running": "Кто всё это обеспечивает",
   "Harbor's backend runs on ElfHosted. They took it on without being asked, and Harbor has never charged for anything.":
     "Бэкенд Harbor работает на ElfHosted. Они взялись за это, хотя их не просили, а Harbor никогда ни за что не брал денег.",
   "If you want to put money somewhere and you use Harbor, an ElfHosted subscription is the most useful place for it. You get a managed instance, and the servers Harbor depends on stay paid for.":
     "Если вы пользуетесь Harbor и хотите куда-то вложить деньги, подписка ElfHosted – самое полезное место. Вы получаете управляемый экземпляр, а серверы, от которых зависит Harbor, остаются оплаченными.",
   "Browse ElfHosted": "Открыть ElfHosted",
-  "One-off donation": "Разовое пожертвование",
   "Donating to Harbor": "Пожертвования Harbor",
   "Short version: don't. Harbor takes no donations and no cut of anything on this page.":
     "Коротко: не надо. Harbor не принимает пожертвований и не получает ничего с того, что на этой странице.",
@@ -377,8 +336,6 @@ const settingsFill: Record<string, string> = {
     "Хранит память интернета. Без него Harbor был бы беднее.",
   "Who pays for the servers, and where to put money if you want to.":
     "Кто платит за серверы и куда вложить деньги, если хотите.",
-  "Harbor's backend runs on ElfHosted. They run our servers at no cost to the community.":
-    "Бэкенд Harbor работает на ElfHosted. Они содержат наши серверы бесплатно для сообщества.",
   "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":
     "Поддержание бэкенда Harbor в сети стоит реальных денег, и ElfHosted берёт это на себя, чтобы сообществу не пришлось. Оформить подписку – лучший способ сохранить это, и это не пожертвование. Вы получаете полноценную инфраструктуру для собственной настройки, и при этом Harbor остаётся профинансированным.",
   "Private Stremio add-ons with 10x the rate limits and built-in stream proxying, from $9 a month.":
@@ -391,7 +348,6 @@ const settingsFill: Record<string, string> = {
     "Ежедневные резервные копии, автоматические обновления и мониторинг – всё берут на себя.",
   "Month to month, cancel anytime, and you can try the whole thing for $1 for a week.":
     "Помесячно, отмена в любой момент, а всё это можно попробовать за $1 на неделю.",
-  "See what you get": "Посмотреть, что вы получите",
   "Short version: don't. Harbor takes no donations.":
     "Коротко: не нужно. Harbor не принимает пожертвования.",
   "If you were going to send something, send it to ElfHosted above so the servers stay paid for, or to one of the charities below. Both do more good with it.":
@@ -403,11 +359,6 @@ const settingsFill: Record<string, string> = {
   "For donating to a charity.": "За пожертвование благотворительной организации.",
   "Charity $100+": "Благотворительность $100+",
   "For giving more than $100 to charity.": "За пожертвование более $100 на благотворительность.",
-  "For an active ElfHosted subscription.": "За активную подписку ElfHosted.",
-  "To get a Charity badge, forward your donation receipt or invoice to":
-    "Чтобы получить значок «Благотворительность», перешлите чек или счёт о пожертвовании на",
-  "with your @handle in the body so we can match it to your account.":
-    "указав в тексте письма ваш @handle, чтобы мы связали это с вашим аккаунтом.",
   "Childhood cancer research and treatment. Families are never billed for care, travel, housing, or food.":
     "Исследования и лечение детского рака. Семьям никогда не выставляют счёт за лечение, дорогу, жильё или питание.",
   "Funds research into less toxic, more targeted treatments for childhood cancer.":
@@ -416,7 +367,6 @@ const settingsFill: Record<string, string> = {
     "Защищает приватность, свободу слова и открытый интернет – в судах и в коде.",
   "Emergency medical care in crisis zones, independent of politics.":
     "Экстренная медицинская помощь в кризисных зонах, независимо от политики.",
-  "Look any of them up on Charity Navigator": "Проверьте любую из них на Charity Navigator",
   "Built on Stremio": "Построено на Stremio",
   "Harbor would not be possible without Stremio. It is the foundation everything here is built on.":
     "Harbor был бы невозможен без Stremio. Это основа, на которой построено всё здесь.",
@@ -425,11 +375,8 @@ const settingsFill: Record<string, string> = {
   "Support Stremio": "Поддержать Stremio",
   "Stremio Supporters get a special badge on their Harbor profile.":
     "Спонсоры Stremio получают особый значок в своём профиле Harbor.",
-  "Your own private {name}, bundled with Debridge": "Ваш личный {name}, в комплекте с Debridge",
   "Who keeps the lights on, what Harbor is built on, and where to put money if you want to.":
     "Кто поддерживает серверы, на чём построен Harbor, и куда вложить деньги, если хотите.",
-  "If you were going to send something, send it to ElfHosted or Stremio above, or to one of the charities below. They all do more good with it.":
-    "Если вы собирались что-то отправить, отправьте это ElfHosted или Stremio выше, или одной из благотворительных организаций ниже. Все они принесут больше пользы.",
   "Support ElfHosted or Stremio, or give to any charity below, and the badge lands on your profile.":
     "Поддержите ElfHosted или Stremio, или пожертвуйте любой организации ниже – и значок появится в вашем профиле.",
   "Fullscreen clock": "Часы в полноэкранном режиме",
@@ -507,7 +454,6 @@ const settingsFill: Record<string, string> = {
   "Type a key on this TV": "Ввести ключ на этом телевизоре",
   "Your Stremio library": "Ваша библиотека Stremio",
   "{count} added": "Добавлено: {count}",
-  "Performance notice": "Предупреждение о производительности",
   "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
     "Распознавание лиц в реальном времени загружает локальные модели ИИ и может заметно увеличить использование оперативной памяти, CPU и GPU во время воспроизведения. Отключите его, если Harbor замедляется или устройство нагревается.",
 };

@@ -47,7 +47,6 @@ const appFill: Record<string, string> = {
   "Full details": "Thông tin đầy đủ",
   "Add a TMDB key in Settings to see the cast, crew and recommendations for every title.":
     "Thêm khóa TMDB trong Cài đặt để xem dàn diễn viên, ê-kíp và đề xuất cho mọi tựa phim.",
-  "Current show": "Phim bộ hiện tại",
   "This show": "Phim bộ này",
   "Next Up": "Xem tiếp",
   "Sort episodes": "Sắp xếp tập",
@@ -60,7 +59,6 @@ const appFill: Record<string, string> = {
   "Genres you want more of": "Thể loại bạn muốn xem thêm",
   "Hide from your picks": "Ẩn khỏi nội dung đề xuất",
   "Hide anime I've already watched": "Ẩn anime tôi đã xem",
-  "Read the Manga": "Đọc manga",
   "Trending on {source}": "Đang thịnh hành trên {source}",
   "Know More": "Tìm hiểu thêm",
   "Maybe later": "Để sau",
@@ -103,7 +101,6 @@ const appFill: Record<string, string> = {
   "The ship is sailing away. Thanks for watching with Harbor, it's time to listen to your grown-ups.":
     "Con tàu sắp ra khơi. Cảm ơn bạn đã xem cùng Harbor, giờ là lúc nghe lời người lớn nhé.",
   "Use your Harbor color": "Dùng màu Harbor của bạn",
-  "{n} in your library": "{n} mục trong thư viện",
   "These avatars are Harbor originals. Imported packs are stored only on this device: you choose what goes in them, and you are responsible for that content.":
     "Các ảnh đại diện này là nội dung gốc của Harbor. Các gói đã nhập chỉ được lưu trên thiết bị này: bạn quyết định nội dung trong đó và chịu trách nhiệm về nội dung ấy.",
   "Import images": "Nhập hình ảnh",
@@ -126,13 +123,9 @@ const appFill: Record<string, string> = {
   "Import folder": "Nhập thư mục",
   "How packs work": "Cách hoạt động của các gói",
   "Open manga": "Mở manga",
-  "Removed from My List": "Đã xóa khỏi Danh sách của tôi",
-  "Added to My List": "Đã thêm vào Danh sách của tôi",
-  "Add to my list": "Thêm vào danh sách của tôi",
   "My List": "Danh sách của tôi",
   "Select a subtitle track to sync": "Chọn một bản phụ đề để đồng bộ",
   "Search any show or movie": "Tìm phim bộ hoặc phim lẻ bất kỳ",
-  "Current title": "Tiêu đề hiện tại",
   "Too new. Subtitles haven't been published yet.":
     "Nội dung còn quá mới. Phụ đề chưa được phát hành.",
   "No subtitles found. Try another title above, or adjust the season and episode.":
@@ -185,7 +178,6 @@ const appFill: Record<string, string> = {
   "Weekend watchlist": "Danh sách xem cuối tuần",
   "You have reached {max} lists. Remove one to make room.":
     "Bạn đã đạt giới hạn {max} danh sách. Hãy xóa một danh sách để tạo chỗ trống.",
-  "Updated {when}": "Đã cập nhật {when}",
   "Pick a few you love": "Chọn vài phim bạn yêu thích",
   "Choose up to 5 movies or shows you already like. Harbor uses them to tune your featured picks and recommendations. Totally optional.":
     "Chọn tối đa 5 phim lẻ hoặc phim bộ bạn đã thích. Harbor sẽ dùng chúng để điều chỉnh các đề xuất nổi bật và nội dung gợi ý. Hoàn toàn không bắt buộc.",
@@ -198,10 +190,8 @@ const appFill: Record<string, string> = {
   "Open Voyages": "Mở Voyages",
   "Harbor Voyages": "Harbor Voyages",
   "Set a course": "Lên hải trình",
-  "Pick up where you left off.": "Tiếp tục từ nơi bạn dừng lại.",
   "A short run of films you'll actually finish. You pick every stop.":
     "Một hành trình ngắn gồm những bộ phim bạn sẽ thực sự xem hết. Mỗi điểm dừng do bạn chọn.",
-  "Continue voyage": "Tiếp tục hải trình",
   "Start a voyage": "Bắt đầu hải trình",
   "That route wouldn't chart. Try a different direction.":
     "Không thể lập hải trình đó. Hãy thử một hướng khác.",
@@ -213,7 +203,6 @@ const appFill: Record<string, string> = {
   "day streak": "ngày liên tiếp",
   "On a voyage": "Đang trong hải trình",
   "Choose your starting film": "Chọn phim mở đầu",
-  "Where to next?": "Tiếp theo đi đâu?",
   "Choose 1 of 3": "Chọn 1 trong 3",
   "End voyage": "Kết thúc hải trình",
   "Show me 3 others": "Hiện 3 phim khác",
@@ -225,7 +214,6 @@ const appFill: Record<string, string> = {
   "Start another": "Bắt đầu hành trình khác",
   "You've sailed these waters dry.": "Bạn đã khám phá hết vùng biển này.",
   "Wrap up here": "Kết thúc tại đây",
-  "Browse groups": "Duyệt nhóm",
   "Row card style": "Kiểu thẻ theo hàng",
   "TV uses wide rounded cards with the logo on the art, like a TV home screen. Poster is the classic grid.":
     "TV dùng thẻ ngang bo tròn, với logo nằm trên hình ảnh, giống màn hình chính của TV. Áp phích dùng lưới cổ điển.",
@@ -236,83 +224,31 @@ const appFill: Record<string, string> = {
   "From the very top of a detail page, keep scrolling up to open the trailer. Off by default.":
     "Từ đầu trang chi tiết, tiếp tục cuộn lên để mở trailer. Mặc định tắt.",
   "Animation speed": "Tốc độ hiệu ứng",
-  "Watching right now": "Đang xem ngay lúc này",
-  "In a watch party of {count}": "Đang tham gia nhóm xem chung gồm {count} người",
-  "No friends yet": "Chưa có bạn bè",
   "Add a few friends and their watching, ratings, and favorites land here.":
     "Thêm vài người bạn để xem hoạt động xem phim, đánh giá và mục yêu thích của họ tại đây.",
-  "Your friends have not shared anything yet. Activity sharing is off by default.":
-    "Bạn bè của bạn chưa chia sẻ gì. Tính năng chia sẻ hoạt động mặc định tắt.",
-  "Could not load activity": "Không thể tải hoạt động",
   "Check your connection and try again.": "Hãy kiểm tra kết nối rồi thử lại.",
-  "{sharing} of {total} friends are sharing what they watch.":
-    "{sharing} trong số {total} người bạn đang chia sẻ nội dung họ xem.",
   "Make it yours": "Tùy biến theo ý bạn",
   "Edit your profile and reorder it your way: pick a font, a background, and drag your cards into the order you like.":
     "Chỉnh sửa hồ sơ và sắp xếp theo ý bạn: chọn phông chữ, hình nền rồi kéo các thẻ vào thứ tự mong muốn.",
-  "BBCode works: [b] [url] [img] [youtube] [video] [quote]":
-    "Có thể dùng BBCode: [b] [url] [img] [youtube] [video] [quote]",
-  "Show customization to members": "Hiện tùy chỉnh cho thành viên",
   "Off keeps your font, background, and canvas as a private preview.":
     "Khi tắt, phông chữ, hình nền và khung vẽ chỉ hiển thị trong bản xem trước riêng tư.",
-  "Group font": "Phông chữ của nhóm",
-  "Background color": "Màu nền",
   "Custom HTML": "HTML tùy chỉnh",
-  "Canvas height": "Chiều cao khung vẽ",
-  "Save customization": "Lưu tùy chỉnh",
   "Your canvas runs in a sandbox with no scripts, so use HTML and CSS for layout and art.":
     "Khung vẽ chạy trong môi trường sandbox không hỗ trợ tập lệnh, vì vậy hãy dùng HTML và CSS để tạo bố cục và hình ảnh.",
   "Font name can only use letters, numbers, and spaces.":
     "Tên phông chữ chỉ được chứa chữ cái, chữ số và dấu cách.",
-  "Background color must be a hex or rgb/hsl value.": "Màu nền phải là giá trị hex hoặc rgb/hsl.",
-  "Background image must be an https URL.": "Hình nền phải là URL https.",
   "Custom code is too large.": "Mã tùy chỉnh quá lớn.",
-  "Public groups": "Nhóm công khai",
-  "Public group": "Nhóm công khai",
-  "Your groups": "Nhóm của bạn",
-  "Discover more": "Khám phá thêm",
-  "Create a group": "Tạo nhóm",
-  "Search groups by name or tag": "Tìm nhóm theo tên hoặc thẻ",
   "Find people who watch what you watch. Join a group to share lists, post, and watch together.":
     "Tìm những người có cùng sở thích xem phim. Tham gia nhóm để chia sẻ danh sách, đăng bài và Xem cùng nhau.",
   "Groups are where people watch and read together. Start one and invite your friends.":
     "Nhóm là nơi mọi người cùng xem và đọc. Hãy tạo nhóm và mời bạn bè tham gia.",
-  "No public groups yet": "Chưa có nhóm công khai",
-  "No groups match “{q}”": "Không có nhóm nào khớp với “{q}”",
-  "Could not load groups.": "Không thể tải nhóm.",
-  "Invite only": "Chỉ người được mời",
-  "by @{handle}": "bởi @{handle}",
-  "created {when}": "đã tạo {when}",
-  "It may be invite only, or it no longer exists.":
-    "Nhóm này có thể chỉ dành cho người được mời hoặc không còn tồn tại.",
-  "Could not post.": "Không thể đăng bài.",
-  "Share something with {group}": "Chia sẻ điều gì đó với {group}",
-  "Start the conversation": "Bắt đầu trò chuyện",
-  "Nothing posted yet": "Chưa có bài đăng",
-  "Share what you're watching, drop a recommendation, or announce a watch night.":
-    "Chia sẻ nội dung bạn đang xem, đề xuất một bộ phim hoặc thông báo buổi xem chung.",
   "Join this group to post and see what everyone is watching.":
     "Tham gia nhóm này để đăng bài và xem mọi người đang xem gì.",
-  "Posts are not available yet": "Bài đăng chưa khả dụng",
-  "This group's feed could not be loaded. Try again in a moment.":
-    "Không thể tải bảng tin của nhóm này. Hãy thử lại sau giây lát.",
-  "Invite a member": "Mời thành viên",
-  "Add someone by their handle": "Thêm người bằng tên tài khoản",
-  "Who can join": "Ai có thể tham gia",
-  "What is this group about?": "Nhóm này nói về chủ đề gì?",
-  "This group has not written a description yet.": "Nhóm này chưa có mô tả.",
-  "Could not save changes.": "Không thể lưu thay đổi.",
-  "Delete this group": "Xóa nhóm này",
-  "Everyone loses access. This cannot be undone.":
-    "Mọi người sẽ mất quyền truy cập. Thao tác này không thể hoàn tác.",
-  "You already have a group with this name.": "Bạn đã có một nhóm mang tên này.",
   "Building your voyage": "Đang tạo hành trình của bạn",
   "Pick film {n} of {total}": "Chọn phim {n}/{total}",
   "Film {n} of {total}": "Phim {n}/{total}",
   "Start over": "Bắt đầu lại",
   "Your voyage is ready": "Hành trình của bạn đã sẵn sàng",
-  "{count} films, in the order you picked them. Nothing plays until you start.":
-    "{count} phim theo thứ tự bạn đã chọn. Phim sẽ không phát cho đến khi bạn bắt đầu.",
   "Start voyage": "Bắt đầu hành trình",
   "Continue your voyage": "Tiếp tục hành trình",
   "Keep picking": "Tiếp tục chọn",
@@ -348,44 +284,19 @@ const appFill: Record<string, string> = {
     "Hồ sơ này quản lý các hồ sơ và không thể bị xóa. Chuyển quyền chính cho hồ sơ khác để xóa hồ sơ này.",
   "Consensus ranking": "Xếp hạng tổng hợp",
   "Blended across TMDB, Trakt, Simkl and Cinemeta.": "Tổng hợp từ TMDB, Trakt, Simkl và Cinemeta.",
-  "Removed from showcase": "Đã xóa khỏi mục nổi bật",
   "Set as your showcase": "Đặt làm mục nổi bật",
-  "Could not update showcase": "Không thể cập nhật mục nổi bật",
   "Add to list": "Thêm vào danh sách",
-  "No lists yet. Create your first one below.":
-    "Chưa có danh sách nào. Hãy tạo danh sách đầu tiên bên dưới.",
-  "Remove from showcase": "Xóa khỏi mục nổi bật",
   "Set as showcase": "Đặt làm mục nổi bật",
   "New list": "Danh sách mới",
   "Group the movies and shows you want to keep close.":
     "Gom các phim điện ảnh và phim bộ yêu thích vào một nơi.",
   "List name": "Tên danh sách",
-  "Favorite Characters": "Nhân vật yêu thích",
-  "Favorite Anime": "Anime yêu thích",
-  "Favorite Manga": "Manga yêu thích",
-  "Favorite Movies": "Phim điện ảnh yêu thích",
-  "Favorite Shows": "Phim bộ yêu thích",
-  "Tap the star on any movie, show, or manga, or the heart on a character, to save it here.":
-    "Nhấn vào ngôi sao trên phim điện ảnh, phim bộ hoặc manga, hay trái tim trên nhân vật để lưu vào đây.",
-  "Confirm remove from history": "Xác nhận xóa khỏi lịch sử",
-  "Remove from history": "Xóa khỏi lịch sử",
   "Loading your history…": "Đang tải lịch sử…",
-  "This list is full ({max} items)": "Danh sách này đã đầy ({max} mục)",
-  "Add a movie or show to this list...": "Thêm phim điện ảnh hoặc phim bộ vào danh sách này...",
-  "No matches. Try another title.": "Không có kết quả. Hãy thử tựa phim khác.",
   "List settings": "Cài đặt danh sách",
-  "Rename list": "Đổi tên danh sách",
   "Delete list": "Xóa danh sách",
   "List renamed": "Đã đổi tên danh sách",
   "View my profile": "Xem hồ sơ của tôi",
-  "Manage profiles": "Quản lý hồ sơ",
   "Quit Harbor": "Thoát Harbor",
-  "Toggle Fullscreen": "Bật/tắt toàn màn hình",
-  "Zoom In": "Phóng to",
-  "Zoom Out": "Thu nhỏ",
-  "Reset Zoom": "Đặt lại mức thu phóng",
-  "Check for Updates": "Kiểm tra bản cập nhật",
-  "Report a Bug": "Báo lỗi",
   "Set status": "Đặt trạng thái",
   "Pausing in {time}": "Sẽ tạm dừng sau {time}",
   "Pausing when this one ends": "Sẽ tạm dừng khi nội dung này kết thúc",
@@ -398,14 +309,12 @@ const appFill: Record<string, string> = {
     "Phát sẽ tạm dừng khi hết giờ. Cũng áp dụng cho phim lẻ: một phim được tính là một tập.",
   "Characters · {n}": "Nhân vật · {n}",
   "Related Anime": "Anime liên quan",
-  "Sequels & Prequels": "Phần tiếp theo và phần tiền truyện",
   "Deletes every episode cached for this source": "Xóa mọi tập đã lưu vào bộ nhớ đệm cho nguồn này",
   "Delete all": "Xóa tất cả",
   "Remove cached source (all episodes)": "Xóa nguồn đã lưu vào bộ nhớ đệm (tất cả các tập)",
   "Streaming now": "Đang phát trực tuyến",
   "Sources cached in the background for the streams you are watching":
     "Các nguồn được lưu vào bộ nhớ đệm trong nền cho những nội dung bạn đang xem",
-  "Add from lists": "Thêm từ danh sách",
   "Show backdrop": "Phông nền phim bộ",
   "Reset to default poster": "Đặt lại áp phích mặc định",
   "Set as show poster": "Đặt làm áp phích phim bộ",
@@ -453,43 +362,18 @@ const appFill: Record<string, string> = {
   "Episode {n} airs {when}": "Tập {n} phát sóng {when}",
   "in {time}": "sau {time}",
   "Exit AI mode": "Thoát chế độ AI",
-  "Auto-downloading new episodes": "Đang tự động tải xuống các tập mới",
   "Download this season": "Tải xuống mùa này",
   "Season saved offline": "Đã lưu mùa để xem ngoại tuyến",
   "Auto-download new episodes": "Tự động tải xuống tập mới",
-  "On. New episodes grab themselves.": "Bật. Tập mới sẽ tự động được tải xuống.",
   "Grab each new episode as it airs": "Tải từng tập mới ngay khi phát sóng",
   "Schedule & options": "Lịch & tùy chọn",
-  "Nothing found here": "Không tìm thấy nội dung nào ở đây",
-  "That does not look like a repository URL": "Đây có vẻ không phải là URL kho lưu trữ",
-  "This server is too old to add repos from Harbor":
-    "Máy chủ này quá cũ để thêm kho lưu trữ từ Harbor",
-  "The server could not load that repository": "Máy chủ không thể tải kho lưu trữ đó",
-  "Extension repositories": "Kho tiện ích mở rộng",
-  "Action failed": "Thao tác thất bại",
   "update available": "có bản cập nhật",
-  "Update {name}": "Cập nhật {name}",
-  "Refresh extensions": "Làm mới tiện ích mở rộng",
-  "Search extensions": "Tìm tiện ích mở rộng",
-  "Could not reach this server": "Không thể kết nối với máy chủ này",
-  "Loading extensions...": "Đang tải tiện ích mở rộng...",
   "No extensions match your search": "Không có tiện ích mở rộng nào khớp với tìm kiếm",
-  "This server lists no extensions": "Máy chủ này không có tiện ích mở rộng nào",
   "Update available": "Có bản cập nhật",
-  "Wrong username or password": "Sai tên người dùng hoặc mật khẩu",
-  "No Suwayomi server at this address": "Không có máy chủ Suwayomi tại địa chỉ này",
-  "This server responded but is not supported": "Máy chủ này đã phản hồi nhưng không được hỗ trợ",
-  "Enter a valid http(s):// server address": "Nhập địa chỉ máy chủ http(s):// hợp lệ",
-  "Could not save this server": "Không thể lưu máy chủ này",
-  "Basic authentication": "Xác thực cơ bản",
   "This server needs a username and password": "Máy chủ này yêu cầu tên người dùng và mật khẩu",
-  "Connected to {name}": "Đã kết nối với {name}",
-  "Add server": "Thêm máy chủ",
   "Connect a Suwayomi server": "Kết nối máy chủ Suwayomi",
   "Point Harbor at your self-hosted library to browse and install sources":
     "Kết nối Harbor với thư viện tự lưu trữ để duyệt và cài đặt nguồn",
-  "{n} / {max} lists": "{n} / {max} danh sách",
-  "Create your first list": "Tạo danh sách đầu tiên",
   "Group the movies and shows you love. Rewatch shelf, weekend picks, whatever keeps them close.":
     "Nhóm các phim và phim bộ yêu thích. Danh sách xem lại, lựa chọn cuối tuần hoặc bất cứ nội dung nào bạn muốn giữ gần bên.",
   "Library is everything from Stremio, Trakt, and this device; Hide watched leaves only what you haven't watched yet. History is what you've watched. Local is files on your computer.":
@@ -508,10 +392,6 @@ const appFill: Record<string, string> = {
   "My Lists": "Danh sách của tôi",
   "Heads up: most IPTV providers cap how many streams an account can run at the same time. If other devices or players are using these credentials, close them and try again.":
     "Lưu ý: hầu hết nhà cung cấp IPTV giới hạn số luồng mà một tài khoản có thể phát cùng lúc. Nếu thiết bị hoặc trình phát khác đang dùng thông tin đăng nhập này, hãy đóng chúng rồi thử lại.",
-  "Delete this list?": "Xóa danh sách này?",
-  "Keep it": "Giữ lại",
-  "Back to lists": "Quay lại danh sách",
-  "{n} / {max} items": "{n} / {max} mục",
   "Your folders": "Thư mục của bạn",
   "Folders Harbor imported your movies and shows from. Rescan to pick up new files.":
     "Các thư mục mà Harbor đã nhập phim và phim bộ vào thư viện. Quét lại để tìm tệp mới.",
@@ -559,20 +439,11 @@ const appFill: Record<string, string> = {
     "Mọi nội dung bạn cài đặt tại đây đều được lưu vào tài khoản Stremio, nên các tiện ích bổ sung sẽ sẵn sàng khi bạn mở Stremio trên điện thoại.",
   "Not now": "Để sau",
   "Browse sources": "Duyệt nguồn",
-  "Filter sources": "Lọc nguồn",
-  "Loading sources...": "Đang tải nguồn...",
-  "Could not load sources": "Không thể tải nguồn",
-  "No sources match your filter": "Không có nguồn nào khớp với bộ lọc",
-  "Install an extension above to get sources": "Cài đặt một tiện ích mở rộng ở trên để nhận nguồn",
-  "Add a manga source": "Thêm nguồn manga",
   "Harbor does not host any manga or any sources. Connect a self-hosted server you run, install a source plugin from a repository you trust, or open a folder you already have.":
     "Harbor không lưu trữ manga hay bất kỳ nguồn nào. Hãy kết nối máy chủ tự lưu trữ do bạn vận hành, cài đặt plugin nguồn từ kho lưu trữ đáng tin cậy hoặc mở một thư mục có sẵn.",
   "Set up a source": "Thiết lập nguồn",
-  "Browse manga": "Duyệt manga",
-  "Read manga in Harbor": "Đọc manga trong Harbor",
   "Harbor does not host any manga. Add a source plugin from a repository you trust, connect your own server, or open a local folder. You can turn this off anytime in Settings.":
     "Harbor không lưu trữ manga. Hãy thêm plugin nguồn từ kho lưu trữ đáng tin cậy, kết nối máy chủ riêng hoặc mở thư mục cục bộ. Bạn có thể tắt tính năng này bất cứ lúc nào trong Cài đặt.",
-  "Enable manga sources": "Bật nguồn manga",
   "“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Harbor problem: pick another source, or give it a minute to finish caching and try again.":
     "“Đã lưu vào bộ nhớ đệm” chỉ có nghĩa là tiện ích bổ sung cho rằng tệp đó đã được lưu trên dịch vụ debrid của bạn và có thể phát ngay. Chỉ báo này không phải lúc nào cũng chính xác: đôi khi tệp thực tế vẫn chưa có ở đó. Khi đó, nguồn sẽ không phát hoặc chỉ phát một đoạn ngắn bị lỗi. Đây không phải lỗi của Harbor: hãy chọn nguồn khác hoặc đợi một phút để quá trình lưu vào bộ nhớ đệm hoàn tất rồi thử lại.",
   "On your disk": "Trên ổ đĩa của bạn",
@@ -588,7 +459,6 @@ const appFill: Record<string, string> = {
   "Finding subtitles…": "Đang tìm phụ đề…",
   "No streams match": "Không có luồng phát nào khớp",
   "Showing all sources.": "Đang hiển thị tất cả nguồn.",
-  "Fix a section": "Sửa một mục",
   "{n} section fixes. Reset all": "Đã sửa {n} mục. Đặt lại tất cả",
   "Loading episodes...": "Đang tải các tập...",
   "Open to load episodes": "Mở để tải các tập",
@@ -600,47 +470,19 @@ const appFill: Record<string, string> = {
     "Đang hiển thị {shown}/{total} phim. Cuộn để tải thêm.",
   "Showing {shown} of {total} shows. Scroll to load more.":
     "Đang hiển thị {shown}/{total} phim bộ. Cuộn để tải thêm.",
-  "No lists to show": "Không có danh sách để hiển thị",
   "No recent activity": "Không có hoạt động gần đây",
-  "Feature a theme": "Đề xuất một chủ đề",
-  "Could not load your themes": "Không thể tải chủ đề của bạn",
-  "No approved themes yet": "Chưa có chủ đề nào được phê duyệt",
-  "Because you watched": "Vì bạn đã xem",
-  "Keep going in the manga behind the anime you've been watching":
-    "Đọc tiếp manga nguyên tác của anime bạn đang xem",
-  "You watched": "Bạn đã xem",
-  "Download all": "Tải xuống tất cả",
-  "Control from your phone": "Điều khiển bằng điện thoại",
-  "Read from your phone": "Đọc trên điện thoại",
   "Open this link on a phone on the same Wi-Fi to flip pages, zoom, and pick chapters with gestures. Keep this reader open.":
     "Mở liên kết này trên điện thoại dùng cùng Wi-Fi để lật trang, thu phóng và chọn chương bằng cử chỉ. Hãy giữ trình đọc này mở.",
-  "Couldn't detect your Wi-Fi address. Connect this computer to Wi-Fi, or find the phone remote link under Settings, Playback.":
-    "Không thể phát hiện địa chỉ Wi-Fi của bạn. Hãy kết nối máy tính này với Wi-Fi hoặc tìm liên kết điều khiển bằng điện thoại trong Cài đặt, Phát.",
   "Chapter finished": "Đã đọc xong chương",
-  "Hidden sections": "Mục bị ẩn",
-  "This is a Mangayomi repo, but its sources use Dart or are not manga, so Harbor can't import them.":
-    "Đây là kho Mangayomi, nhưng các nguồn trong đó dùng Dart hoặc không phải nguồn manga nên Harbor không thể nhập.",
-  "This is a Mangayomi repo. Harbor runs its JavaScript sources natively. Import them to add these sources to your manga library.":
-    "Đây là kho Mangayomi. Harbor chạy trực tiếp các nguồn JavaScript trong đó. Nhập chúng để thêm các nguồn này vào thư viện manga của bạn.",
   "Imported {n} sources, {f} could not load": "Đã nhập {n} nguồn, không thể tải {f} nguồn",
-  "Imported {n} sources": "Đã nhập {n} nguồn",
-  "Import failed, try again": "Nhập không thành công, hãy thử lại",
-  "Importing {done} of {total}": "Đang nhập {done}/{total}",
-  "Import {n} JavaScript sources": "Nhập {n} nguồn JavaScript",
-  "Import JavaScript sources": "Nhập nguồn JavaScript",
   "This is a Tachiyomi / Mihon repo. Those are Android (APK) extensions, so Harbor can't run them directly. To use these sources on desktop, run a Suwayomi server and connect Harbor to it from the Servers section.":
     "Đây là kho Tachiyomi / Mihon. Các tiện ích mở rộng này dành cho Android (APK), nên Harbor không thể chạy trực tiếp. Để dùng các nguồn này trên máy tính, hãy chạy máy chủ Suwayomi rồi kết nối Harbor với máy chủ đó trong mục Máy chủ.",
   "This is a Mangayomi repo. Native import isn't supported yet. For the largest catalog today, run a Suwayomi server and connect Harbor to it from the Servers section.":
     "Đây là kho Mangayomi. Tính năng nhập trực tiếp chưa được hỗ trợ. Để có danh mục lớn nhất hiện nay, hãy chạy máy chủ Suwayomi rồi kết nối Harbor với máy chủ đó trong mục Máy chủ.",
   "This is a Paperback (iOS) repo, which Harbor can't use. For desktop sources, connect a Suwayomi server from the Servers section.":
     "Đây là kho Paperback (iOS) mà Harbor không thể sử dụng. Để dùng nguồn trên máy tính, hãy kết nối máy chủ Suwayomi trong mục Máy chủ.",
-  "This doesn't look like a Harbor plugin repo. Harbor expects a JSON file shaped { name, plugins: [ ... ] }.":
-    "Đây có vẻ không phải là kho plugin Harbor. Harbor cần một tệp JSON có cấu trúc { name, plugins: [ ... ] }.",
-  "Tap again to remove all {n} extensions": "Nhấn lại để xóa tất cả {n} tiện ích mở rộng",
-  "Remove all extensions ({n})": "Xóa tất cả tiện ích mở rộng ({n})",
   "https:// API or site URL": "URL API hoặc trang web https://",
   "Search {name}": "Tìm kiếm {name}",
-  "Could not load results": "Không thể tải kết quả",
   "No people found": "Không tìm thấy người nào",
   "Show filters": "Hiện bộ lọc",
   "No filters yet": "Chưa có bộ lọc",
@@ -666,21 +508,15 @@ const appFill: Record<string, string> = {
   "Choose another source": "Chọn nguồn khác",
   "Still watching?": "Bạn vẫn đang xem chứ?",
   "Stop ({n})": "Dừng ({n})",
-  "Sync from here": "Đồng bộ từ đây",
   "Jump here": "Chuyển đến đây",
   "Jump to now": "Chuyển đến hiện tại",
   "Tap the first and last line of the section, then tap the line playing now and Sync from here.":
     "Chạm vào dòng đầu và dòng cuối của đoạn, sau đó chạm vào dòng đang phát rồi chọn Đồng bộ từ đây.",
-  "Find the line you hear right now, then Sync from here. Everything shifts to match.":
-    "Tìm dòng bạn đang nghe, rồi chọn Đồng bộ từ đây. Mọi thứ sẽ được dịch chuyển cho khớp.",
   "Set. If the subtitles drift later on, play ahead and Sync from here again at a later line to fix the drift.":
     "Đã đặt. Nếu phụ đề dần lệch về sau, hãy phát tiếp rồi chọn lại Đồng bộ từ đây tại một dòng phía sau để sửa độ lệch.",
-  "Drift correction is on (2 points). Fine-tune with the buttons, or fix a stray section.":
-    "Đã bật sửa độ lệch (2 điểm). Tinh chỉnh bằng các nút hoặc sửa một đoạn bị lệch riêng.",
   "Sync subtitles": "Đồng bộ phụ đề",
   "Subtitle timing": "Thời gian phụ đề",
   "Fix one section": "Sửa một đoạn",
-  "Sync to the audio": "Đồng bộ với âm thanh",
   "Reading subtitles...": "Đang đọc phụ đề...",
   "Could not read this subtitle track. Pick a different subtitle, then try again.":
     "Không thể đọc rãnh phụ đề này. Hãy chọn phụ đề khác rồi thử lại.",
@@ -689,27 +525,16 @@ const appFill: Record<string, string> = {
   "Filter genres": "Lọc thể loại",
   "Filter countries": "Lọc quốc gia",
   "No filters": "Không có bộ lọc",
-  "Chapter-finished hint": "Gợi ý khi hết chương",
-  "Turn on controller support to light up your inputs here.":
-    "Bật hỗ trợ tay cầm để các thao tác nhập hiển thị sáng tại đây.",
   "Connect a controller: every press and stick move shows up here, live.":
     "Kết nối tay cầm: mọi lần nhấn nút và di chuyển cần điều khiển sẽ hiển thị trực tiếp tại đây.",
   "Press buttons and move the sticks. This mirrors your controller in real time.":
     "Nhấn các nút và di chuyển cần điều khiển. Màn hình này phản ánh tay cầm theo thời gian thực.",
   "Styled (ASS) subs keep their own font, color, and size. Truest to the release, but the size can vary a lot between files.":
     "Phụ đề có kiểu (ASS) giữ nguyên phông chữ, màu sắc và kích thước riêng. Sát với bản phát hành nhất, nhưng kích thước có thể chênh lệch nhiều giữa các tệp.",
-  "Keep the original look, scaled by your size. It multiplies the built-in size, so different releases can still differ.":
-    "Giữ giao diện gốc và điều chỉnh theo kích thước bạn chọn. Tùy chọn này nhân kích thước có sẵn, nên các bản phát hành khác nhau vẫn có thể hiển thị khác nhau.",
   "Force your size, font, and color onto styled subs so every file looks consistent. Best fix if embedded sizes keep changing, or for Arabic and subs showing boxes. Can affect karaoke and signs.":
     "Áp dụng kích thước, phông chữ và màu sắc của bạn cho phụ đề có kiểu để mọi tệp hiển thị nhất quán. Đây là cách khắc phục tốt nhất nếu kích thước nhúng liên tục thay đổi, hoặc với phụ đề tiếng Ả Rập và phụ đề hiển thị ô vuông. Có thể ảnh hưởng đến karaoke và chữ trên biển báo.",
   "Embedded subtitles changing size between titles, or showing empty boxes? Switch to Use my style for a consistent size. For boxes, also choose Arabic under Font.":
     "Phụ đề nhúng thay đổi kích thước giữa các phim hoặc hiển thị ô vuông trống? Chuyển sang Dùng kiểu của tôi để có kích thước nhất quán. Nếu có ô vuông, hãy chọn thêm Tiếng Ả Rập trong mục Phông chữ.",
-  "Refresh subtitles": "Làm mới phụ đề",
-  "Search all sources again for more subtitles": "Tìm lại trên mọi nguồn để có thêm phụ đề",
-  "Searching every source again": "Đang tìm lại trên mọi nguồn",
-  "Pick the subtitle that fits this release": "Chọn phụ đề phù hợp với bản phát hành này",
-  "Already on the closest match for this release": "Đã dùng bản khớp nhất với bản phát hành này",
-  "Switch to {name}: {why}": "Chuyển sang {name}: {why}",
   "Searching every source for more subtitles…": "Đang tìm thêm phụ đề trên mọi nguồn…",
   "Added {count} more subtitles.": "Đã thêm {count} phụ đề.",
   "No new subtitles found beyond what is already listed.":

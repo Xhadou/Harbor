@@ -22,15 +22,12 @@ const catalog05: Record<string, string> = {
     "Odcinki, które można obejrzeć bez tracenia wątku.",
   Error: "Błąd",
   Errors: "Błędy",
-  "Errors, destructive.": "Błędy, działania destrukcyjne.",
   "Esc exits fullscreen first": "Esc najpierw wyłącza tryb pełnoekranowy",
   "Esc or click outside to close": "Naciśnij Esc lub kliknij poza oknem, aby je zamknąć",
   Esportes: "Sport",
   "Essential 90s": "Klasyka lat 90.",
-  "Essential addons": "Niezbędne dodatki",
   "Estimated from your local history. Connect Trakt or Simkl for the full picture.":
     "Dane szacunkowe na podstawie lokalnej historii. Połącz Trakt lub Simkl, aby uzyskać pełny obraz.",
-  "Estimating…": "Szacowanie…",
   "Even after auto-shrinking this image is still too big to store. Try one with a tighter crop.":
     "Nawet po automatycznym zmniejszeniu ten obraz nadal jest zbyt duży, aby go zapisać. Spróbuj użyć obrazu z ciaśniejszym kadrem.",
   "Evening on the couch": "Wieczór na kanapie",
@@ -38,16 +35,12 @@ const catalog05: Record<string, string> = {
     "Wyrównuje ciche dialogi i głośne sceny akcji za pomocą dynamicznego normalizatora.",
   "Every 15 min": "Co 15 min",
   "Every 30 min": "Co 30 min",
-  "Every Harbor that announces itself on this network appears here as it answers, with the theme it is wearing.":
-    "Każda instancja Harbor, która ogłasza się w tej sieci, pojawia się tutaj po udzieleniu odpowiedzi wraz z używanym motywem.",
   "Every addon": "Każdy dodatek",
   "Every collection": "Wszystkie kolekcje",
   "Every color token, stable selector, {api} call, live hook (bell, account menu, avatar, status dot, unread badge), and copy-paste recipe.":
     "Wszystkie tokeny kolorów, stabilne selektory, wywołania {api}, aktywne punkty integracji (dzwonek, menu konta, awatar, kropka stanu, plakietka nieprzeczytanych) i gotowe fragmenty do skopiowania.",
   "Every episode of the season uses that same release.":
     "Każdy odcinek sezonu korzysta z tego samego wydania.",
-  "Every format badge Harbor can show on streams. Click one to swap its art, hide it, or reset it. Changes apply everywhere badges appear.":
-    "Wszystkie plakietki formatów, które Harbor może wyświetlać przy strumieniach. Kliknij plakietkę, aby zmienić jej grafikę, ukryć ją lub zresetować. Zmiany obowiązują wszędzie, gdzie pojawiają się plakietki.",
   "Every launch": "Przy każdym uruchomieniu",
   "Every row": "Każdy wiersz",
   "Every saga in one place. Search anything: if it exists, it's here.":
@@ -55,11 +48,8 @@ const catalog05: Record<string, string> = {
   "Every saga, in order": "Każda saga, po kolei",
   "Every shortcut Harbor responds to. Click a binding to rebind it.":
     "Wszystkie skróty obsługiwane przez Harbor. Kliknij przypisanie, aby je zmienić.",
-  "Every slot name": "Wszystkie nazwy miejsc",
   "Every source Harbor tried failed to start. Pick a different one, or try again in a moment.":
     "Nie udało się uruchomić żadnego źródła wypróbowanego przez Harbor. Wybierz inne lub spróbuj ponownie za chwilę.",
-  "Every surface in Harbor maps to one of these 12 variables.":
-    "Każdy element interfejsu Harbor jest powiązany z jedną z tych 12 zmiennych.",
   "Every theme is sandboxed, scanned, and reviewed before it reaches the library, so you can try any look without a second thought.":
     "Każdy motyw działa w piaskownicy oraz jest skanowany i sprawdzany przed dodaniem do biblioteki, więc możesz bez obaw wypróbować dowolny styl.",
   "Every theme you share gets a private owner token. On the device where you shared it, Harbor saved it automatically, so those themes show up right here to claim in one tap. To claim one from a different device, paste that token below. New shares now bind straight to your account, so you will not need this again.":
@@ -72,15 +62,12 @@ const catalog05: Record<string, string> = {
   "Everyone else": "Wszyscy pozostali",
   "Everyone is loaded in. Press play to start watching.":
     "Wszyscy są gotowi. Naciśnij przycisk odtwarzania, aby rozpocząć oglądanie.",
-  "Everyone loses access. This cannot be undone.":
-    "Wszyscy utracą dostęp. Tej operacji nie można cofnąć.",
   "Everyone on this Harbor": "Wszyscy w tej instancji Harbor",
   "Everyone who uses this Harbor gets their own watch history, avatar, color, and optional PIN. Switch anytime.":
     "Każda osoba korzystająca z tej instalacji Harbor ma własną historię oglądania, awatar, kolor i opcjonalny kod PIN. Profil można zmienić w dowolnym momencie.",
   Everything: "Wszystko",
   "Everything Harbor saves lives on this computer. If space runs low, clear a cache below; Harbor rebuilds them as you browse.":
     "Wszystko, co zapisuje Harbor, znajduje się na tym komputerze. Jeśli zaczyna brakować miejsca, wyczyść jedną z poniższych pamięci podręcznych. Harbor odbuduje je podczas przeglądania.",
-  "Everything else, via your own server": "Wszystko inne przez własny serwer",
   "Everything from {year}, sorted across trending, top rated, and hidden gems.":
     "Wszystko z roku {year}, od popularnych i najwyżej ocenianych tytułów po ukryte perełki.",
   "Everything here is already in your account.": "Wszystko tutaj znajduje się już na Twoim koncie.",
@@ -112,7 +99,6 @@ const catalog05: Record<string, string> = {
   "Exit playback and return to the previous view.":
     "Zakończ odtwarzanie i wróć do poprzedniego widoku.",
   "Exit player": "Wyjdź z odtwarzacza",
-  "Exit sync mode": "Wyjdź z trybu synchronizacji",
   "Exit this video?": "Wyjść z tego filmu?",
   Expand: "Rozwiń",
   "Expand poster cards during keyboard or remote navigation across poster rows, using preloaded wide artwork.":
@@ -121,14 +107,11 @@ const catalog05: Record<string, string> = {
   "Expected. Rooms recreate on next join.":
     "To oczekiwane zachowanie. Pokoje zostaną odtworzone, gdy ktoś ponownie dołączy.",
   Experimental: "Eksperymentalne",
-  "Experimental 1:1 ports of other apps. Rough edges expected.":
-    "Eksperymentalne porty innych aplikacji w skali 1:1. Mogą zawierać niedopracowane elementy.",
   Expired: "Wygasło",
   Expiring: "Wygasające",
   Explore: "Odkrywaj",
   "Explore the all-time greatest actors, directors and more":
     "Poznaj najwybitniejszych aktorów, reżyserów i innych twórców wszech czasów",
-  "Explore your queue": "Przeglądaj swoją kolejkę",
   "Explore {name}": "Odkryj {name}",
   "Explore, discover and earn stars": "Odkrywaj, poznawaj i zdobywaj gwiazdki",
   Export: "Eksportuj",
@@ -148,21 +131,14 @@ const catalog05: Record<string, string> = {
     "Wyeksportuj całą konfigurację Harbor do jednego pliku, aby przywrócić ją na nowym komputerze lub zachować jako kopię zapasową.",
   "Export your entire Harbor setup to a single file, then restore it on a new computer or keep it as a backup. Everything is included except your Stremio sign-in.":
     "Wyeksportuj całą konfigurację Harbor do jednego pliku, a następnie odtwórz ją na nowym komputerze lub zachowaj jako kopię zapasową. Uwzględniane jest wszystko oprócz danych logowania do Stremio.",
-  Exported: "Wyeksportowano",
   "Exported {n} titles": "Wyeksportowano {n} tytułów",
   "Exported {ok}, {fail} failed": "Wyeksportowano {ok}, nie udało się wyeksportować {fail}",
-  Exporting: "Eksportowanie",
   "Exporting {done}/{total}…": "Eksportowanie {done}/{total}…",
-  "Extension dock": "Panel rozszerzeń",
-  "Extension repositories": "Repozytoria rozszerzeń",
-  Extensions: "Rozszerzenia",
   External: "Zewnętrzne",
   "External site: {hostname}": "Witryna zewnętrzna: {hostname}",
   "External subtitle": "Zewnętrzne napisy",
   "External | {hostname}": "Witryna zewnętrzna | {hostname}",
   "Extra large": "Bardzo duży",
-  "Extra scores are dropped from the end of the chip. Turn scores on or off in the list above.":
-    "Nadmiarowe oceny są usuwane z końca etykiety. Oceny możesz włączać i wyłączać na powyższej liście.",
   Extras: "Dodatki",
   "Eye Candy": "Uczta dla oczu",
   "E{e}": "O{e}",
@@ -177,14 +153,10 @@ const catalog05: Record<string, string> = {
   Fail: "Niepowodzenie",
   Failed: "Niepowodzenie",
   "Failed to load": "Nie udało się wczytać",
-  "Failed to load match details.": "Nie udało się wczytać szczegółów meczu.",
   "Failed to read session: {message}": "Nie udało się odczytać sesji: {message}",
-  "Failed to save": "Nie udało się zapisać",
   "Failed: {error}": "Błąd: {error}",
   "Failed: {message}": "Niepowodzenie: {message}",
   Fair: "Przeciętne",
-  "Falls back to the TMDB rating only when a title has no IMDb score yet (mostly brand-new or unreleased). Off by default so cards prefer IMDb.":
-    "Używa oceny TMDB tylko wtedy, gdy tytuł nie ma jeszcze oceny IMDb (głównie w przypadku zupełnie nowych lub niewydanych pozycji). Opcja jest domyślnie wyłączona, aby karty preferowały IMDb.",
   "Familiar Stremio button order.": "Znany układ przycisków ze Stremio.",
   "Family Favorites": "Rodzinne hity",
   "Family Heart": "Rodzinne ciepło",
@@ -195,37 +167,20 @@ const catalog05: Record<string, string> = {
   "Fast Break Points": "Punkty z szybkiego ataku",
   "Fast Hands": "Szybkie ręce",
   "Fast Mouth": "Cięty język",
-  "Fast · recommended for chapters": "Szybki · zalecany do rozdziałów",
   "Faster and quieter than P2P if you already pay for Usenet. Configure on the addon page, paste the manifest URL it returns.":
     "Szybszy i cichszy niż P2P, jeśli już opłacasz Usenet. Skonfiguruj go na stronie dodatku i wklej zwrócony adres URL manifestu.",
-  "Favicon must be an https URL.": "Favicon musi być adresem URL https.",
-  "Favorite Anime": "Ulubione anime",
-  "Favorite Characters": "Ulubione postacie",
-  "Favorite Manga": "Ulubione mangi",
-  "Favorite Movies": "Ulubione filmy",
-  "Favorite Shows": "Ulubione seriale",
   "Favorite {channel}": "Dodaj {channel} do ulubionych",
   Favorites: "Ulubione",
   "Favour titles from where you are": "Preferuj tytuły z bieżącej lokalizacji",
   "Favour titles from your region on Home":
     "Preferuj na stronie głównej tytuły z bieżącego regionu",
-  "Favourite books": "Ulubione książki",
-  "Favourite games": "Ulubione gry",
-  "Favourite music": "Ulubiona muzyka",
   Favourites: "Ulubione",
-  "Feature a theme": "Wyróżnij motyw",
   "Feature this catalog in the hero carousel": "Wyróżnij ten katalog w głównej karuzeli",
   Featured: "Wyróżnione",
   "Featured & Recommended": "Wyróżnione i polecane",
-  "Featured books · Metadata picks": "Polecane książki · Wybór na podstawie metadanych",
   "Featured film": "Polecany film",
   "Featured hero": "Wyróżnione w banerze głównym",
-  "Featured lists": "Wyróżnione listy",
-  "Featured manga": "Polecane mangi",
-  "Featured order": "Kolejność polecanych",
-  "Featured pick": "Polecany tytuł",
   "Featured source": "Źródło wyróżnionej sekcji",
-  "Featured theme": "Polecany motyw",
   "Featured tonight": "Polecane na dziś wieczór",
   "Featured {n}": "Polecany tytuł {n}",
   "Feel-Good Hits": "Hity na dobry nastrój",
@@ -243,12 +198,8 @@ const catalog05: Record<string, string> = {
   "File another": "Zgłoś kolejny",
   "File is not a Harbor layout profile.": "Plik nie jest profilem układu Harbor.",
   Filename: "Nazwa pliku",
-  "Filename hidden": "Nazwa pliku ukryta",
-  "Filename shown": "Nazwa pliku widoczna",
   "Files smaller than this are skipped when scanning a folder, so clips and samples stay out. Set to 0 to include everything.":
     "Pliki mniejsze niż ten rozmiar są pomijane podczas skanowania folderu, dzięki czemu klipy i próbki nie są uwzględniane. Ustaw 0, aby uwzględnić wszystko.",
-  "Files smaller than this are skipped when scanning a folder.":
-    "Pliki mniejsze niż ten rozmiar są pomijane podczas skanowania folderu.",
   Fill: "Wypełnij",
   "Fill in the details, then Subscribe": "Uzupełnij dane, a następnie wybierz Subscribe",
   "Fill the gaps": "Wypełnij luki",
@@ -276,34 +227,23 @@ const catalog05: Record<string, string> = {
   Filmography: "Filmografia",
   Films: "Filmy",
   Filter: "Filtruj",
-  "Filter by media type after the sources merge. Leave them all on to send everything.":
-    "Po połączeniu źródeł filtruj według typu multimediów. Pozostaw wszystkie włączone, aby wysyłać wszystko.",
-  "Filter by type after the sources merge. Leave them all on to send everything.":
-    "Filtruj według typu po połączeniu źródeł. Pozostaw wszystkie włączone, aby wysyłać wszystko.",
   "Filter categories": "Filtruj kategorie",
   "Filter countries": "Filtruj kraje",
-  "Filter eBooks": "Filtruj e-booki",
   "Filter genres": "Filtruj gatunki",
-  "Filter sources": "Filtruj źródła",
-  "Filter tags...": "Filtruj tagi...",
   Filtered: "Przefiltrowano",
   Filters: "Filtry",
   "Filters off · still empty": "Filtry wyłączone · nadal brak wyników",
   "Filters out streams from adult catalogs and addons. On by default.":
     "Odfiltrowuje strumienie z katalogów i dodatków dla dorosłych. Domyślnie włączone.",
   Final: "Zakończony",
-  "Find a group": "Znajdź grupę",
   "Find a movie, show, or person and jump straight to it without leaving the player.":
     "Znajdź film, serial lub osobę i przejdź bezpośrednio do wyniku bez opuszczania odtwarzacza.",
-  "Find a word or passage": "Znajdź słowo lub fragment",
   "Find closer match": "Znajdź lepsze dopasowanie",
   "Find episodes by describing them": "Znajdź odcinki na podstawie opisu",
   "Find more": "Znajdź więcej",
   "Find more subtitles": "Znajdź więcej napisów",
   "Find people who watch what you watch. Join a group to share lists, post, and watch together.":
     "Znajdź osoby, które oglądają to samo co Ty. Dołącz do grupy, aby udostępniać listy, publikować posty i oglądać razem.",
-  "Find the line you hear right now, then Sync from here. Everything shifts to match.":
-    "Znajdź wiersz, który teraz słyszysz, a następnie wybierz Synchronizuj od tego miejsca. Wszystko zostanie przesunięte, aby do niego pasowało.",
   "Finding peers": "Wyszukiwanie peerów",
   "Finding subtitles…": "Wyszukiwanie napisów…",
   "Finding the one": "Szukanie właściwego odcinka",
@@ -312,7 +252,6 @@ const catalog05: Record<string, string> = {
     "Znajduje anime zapisane pod identyfikatorem filmu lub serialu (co zakłóca funkcje „Kontynuuj oglądanie” i Trakt) i usuwa tylko te wpisy, aby można je było poprawnie dodać ponownie.",
   "Finds anime that got saved under a movie/series id by the 0.9.65 bug (breaks Continue Watching + Trakt), and removes just those so they re-add correctly.":
     "Wyszukuje anime zapisane pod identyfikatorem filmu lub serialu z powodu błędu w wersji 0.9.65 (co psuje Oglądaj dalej i integrację z Trakt), a następnie usuwa tylko te wpisy, aby można je było poprawnie dodać ponownie.",
-  "Fine tuning": "Dostrajanie",
   "Fine-tune how far you push the stick before it registers and how quickly held directions repeat.":
     "Dostosuj, jak daleko trzeba wychylić drążek, aby ruch został zarejestrowany, oraz jak szybko powtarza się przytrzymany kierunek.",
   "Finish an episode and the card jumps to the next one instead of sitting at 0m left.":
@@ -320,8 +259,6 @@ const catalog05: Record<string, string> = {
   "Finish later": "Dokończ później",
   "Finish setting up Harbor": "Dokończ konfigurację Harbor",
   "Finish setup on your phone": "Dokończ konfigurację na telefonie",
-  "Finish the install above first. Flipping this on now won't do anything until Harbor can find SVP's engine.":
-    "Najpierw dokończ powyższą instalację. Włączenie tej opcji nie przyniesie efektu, dopóki Harbor nie znajdzie silnika SVP.",
   Finished: "Ukończone",
   "Finishing an anime episode updates your AniList progress. Forward only: it never lowers a count you already have.":
     "Ukończenie odcinka anime aktualizuje postęp w AniList. Tylko w przód: nigdy nie zmniejsza istniejącej liczby.",
@@ -335,17 +272,11 @@ const catalog05: Record<string, string> = {
   "First page": "Pierwsza strona",
   "First-light picks": "Propozycje na pierwsze promienie dnia",
   Fit: "Dopasuj",
-  "Fit height": "Dopasuj do wysokości",
-  "Fit width": "Dopasuj do szerokości",
   Fix: "Rozwiązanie",
-  "Fix a section": "Popraw sekcję",
   "Fix corrupted anime": "Napraw uszkodzone wpisy anime",
   "Fix match": "Popraw dopasowanie",
   "Fix one section": "Popraw jedną sekcję",
   "Fix the SVP engine": "Napraw silnik SVP",
-  "Fixed shortcut": "Stały skrót",
-  "Flagged ({n})": "Oflagowanych ({n})",
-  "Flagged shown": "Pokazano oznaczone",
   "Flagrant Fouls": "Faule rażące",
   Flags: "Flagi",
   "Flags anime with an English dub. Also tags dub / sub / dual on stream sources.":
@@ -353,26 +284,14 @@ const catalog05: Record<string, string> = {
   Flat: "Neutralny",
   "Flat / Bass boost / Vocal clarity / Less bass / Night mode":
     "Płaski / Podbicie basów / Wyraźny wokal / Mniej basów / Tryb nocny",
-  "Flat cards": "Płaskie karty",
-  "Flat list of sources grouped by addon, with a filter dropdown. No re-ranking. Closest match to the Stremio app's stream picker.":
-    "Płaska lista źródeł pogrupowanych według dodatków, z rozwijanym filtrem. Bez ponownego szeregowania. Widok najbardziej zbliżony do okna wyboru strumienia w aplikacji Stremio.",
-  Flat_Style: "Flat_Style",
   "Flip the switch above and the addresses and scan codes appear here.":
     "Włącz powyższy przełącznik, a pojawią się tutaj adresy i kody do zeskanowania.",
   "Flip the switch above and the phone remote and manga reader remote addresses appear here.":
     "Włącz powyższy przełącznik, a pojawią się tutaj adresy pilota na telefon i pilota czytnika mangi.",
-  "Floating dock": "Pływający dok",
-  "Floating orbs over the canvas.": "Unoszące się kule nad obszarem roboczym.",
-  "Floats over the artwork": "Unosi się nad grafiką",
   "Focus PIN entry": "Przejdź do pola PIN",
-  "Focus mode": "Tryb skupienia",
   "Focus search": "Przejdź do wyszukiwania",
   "Focused Card": "Wyróżniona karta",
   Folder: "Folder",
-  "Folder picker is only available in the desktop app":
-    "Wybór folderu jest dostępny tylko w aplikacji komputerowej",
-  "Folder selection is available in the Harbor app":
-    "Wybór folderu jest dostępny w aplikacji Harbor",
   Folders: "Foldery",
   "Folders Harbor imported your movies and shows from. Rescan to pick up new files.":
     "Foldery, z których Harbor zaimportował filmy i seriale. Skanuj ponownie, aby wykryć nowe pliki.",
@@ -381,14 +300,9 @@ const catalog05: Record<string, string> = {
   Font: "Czcionka",
   "Font name can only use letters, numbers, and spaces.":
     "Nazwa czcionki może zawierać tylko litery, cyfry i spacje.",
-  "Font tokens": "Tokeny czcionek",
   "For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.":
     "W polu Application URL możesz wpisać dowolny adres, na przykład https://github.com/Xhadou/Harbor. TMDB nigdy go nie odwiedza.",
   "For Everyone": "Dla każdego",
-  "For a link or image you usually want an attribute:":
-    "W przypadku linku lub obrazu zwykle potrzebny jest atrybut:",
-  "For an AI agent": "Dla agenta AI",
-  "For an active ElfHosted subscription.": "Za aktywną subskrypcję ElfHosted.",
   "For donating to a charity.": "Za przekazanie darowizny na cele charytatywne.",
   "For giving more than $100 to charity.": "Za przekazanie na cele charytatywne ponad $100.",
   "For laptop speakers and headphones. Movies mixed for 5.1 or 7.1 surround can sound hollow or have quiet dialogue on two speakers. This folds them down properly.":
@@ -426,11 +340,9 @@ const catalog05: Record<string, string> = {
   "Forces the graphics card on. Smoothest and coolest, but a few old or unusual files may refuse to play. Switch back to Auto if something won't start.":
     "Wymusza użycie karty graficznej. Zapewnia najpłynniejsze odtwarzanie i najniższą temperaturę, ale niektóre stare lub nietypowe pliki mogą się nie odtwarzać. Jeśli coś się nie uruchamia, wróć do trybu automatycznego.",
   Forest: "Las",
-  "Forest sidebar": "Leśny pasek boczny",
   Forever: "Na zawsze",
   Forget: "Zapomnij",
   "Forget URL": "Usuń adres URL",
-  "Forgot password ?": "Nie pamiętasz hasła?",
   Format: "Format",
   Forward: "Do przodu",
   "Forward 10s": "Do przodu o 10 s",
@@ -457,7 +369,6 @@ const catalog05: Record<string, string> = {
   "Frame rate": "Liczba klatek na sekundę",
   France: "Francja",
   Franchise: "Seria",
-  "Fraunces + Inter": "Fraunces + Inter",
   Free: "Bezpłatny",
   "Free Throw %": "Skuteczność rzutów wolnych",
   "Free at": "Bezpłatnie na",
@@ -467,7 +378,6 @@ const catalog05: Record<string, string> = {
   "Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.":
     "Bezpłatny klucz odblokowuje sekcje Popularne i W kinach oraz katalogi poszczególnych serwisów. Zajmie to 60 sekund.",
   "Free tier": "Plan bezpłatny",
-  "Free torrent + usenet": "Darmowe torrenty i Usenet",
   "Free, about two minutes. It unlocks Trending, In Theaters, Top Rated and every streaming service row.":
     "Bezpłatnie, około dwóch minut. Odblokowuje sekcje Popularne, W kinach i Najwyżej oceniane oraz rzędy wszystkich serwisów streamingowych.",
   "Free, two minutes. Unlocks Trending, In Theaters, Top Rated and every service rail.":
@@ -477,12 +387,8 @@ const catalog05: Record<string, string> = {
   "French Films": "Filmy francuskie",
   "French cinema": "Kino francuskie",
   "Frequent Collaborators": "Najczęstsi współpracownicy",
-  "Fresh from the community": "Nowości od społeczności",
   "Fresh from the studio": "Prosto ze studia",
-  "Fresh looks shared by the Harbor community": "Nowe motywy udostępnione przez społeczność Harbor",
   "Fresh on TV": "Nowości w telewizji",
-  "Fresh tomato for 60%+, splat for under.":
-    "Świeży pomidor przy 60% lub więcej, rozgnieciony poniżej tej wartości.",
   "Fresh tomatoes for 60% and up, splat for anything under.":
     "Świeży pomidor przy wyniku co najmniej 60%, plama przy niższym.",
   "Freshest on stremio-addons.net": "Najnowsze na stremio-addons.net",
@@ -520,14 +426,12 @@ const catalog05: Record<string, string> = {
   FuboTV: "FuboTV",
   Full: "Pełny",
   "Full Roster": "Pełny skład",
-  "Full control of the group": "Pełna kontrola nad grupą",
   "Full description": "Pełny opis",
   "Full details": "Pełne informacje",
   "Full hero banner": "Pełnowymiarowy baner główny",
   "Full list": "Pełna lista",
   "Full mode signs in with your Letterboxd password to also unlock your diary, friends activity and your personal ratings. Your password is sent only to Stremboxd to obtain a token — Harbor never stores it.":
     "Tryb pełny loguje się przy użyciu hasła Letterboxd, zapewniając również dostęp do dziennika, aktywności znajomych i osobistych ocen. Hasło jest wysyłane wyłącznie do Stremboxd w celu uzyskania tokena. Harbor nigdy go nie przechowuje.",
-  "Full mode — diary, friends & ratings enabled": "Tryb pełny: dziennik, znajomi i oceny włączone",
   "Full quality frames": "Klatki w pełnej jakości",
   "Full quality hero image": "Obraz banera głównego w pełnej jakości",
   Fullscreen: "Pełny ekran",
@@ -543,7 +447,6 @@ const catalog05: Record<string, string> = {
   "GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Harbor handles the shaders.":
     "Shadery GPU, które podczas odtwarzania anime wyostrzają linie i wygładzają gradienty. Wybierz tryb, a Harbor zajmie się shaderami.",
   Gallery: "Galeria",
-  "Game search needs an API key before it can run.": "Wyszukiwanie gier wymaga klucza API.",
   Games: "Gry",
   "Games, coloring and ocean wonders": "Gry, kolorowanki i cuda oceanu",
   Gamma: "Gamma",
@@ -568,8 +471,6 @@ const catalog05: Record<string, string> = {
   Genres: "Gatunki",
   "Genres are only recorded for files scanned after this feature was added — re-add a folder to pick them up.":
     "Gatunki są zapisywane tylko w przypadku plików przeskanowanych po dodaniu tej funkcji - dodaj folder ponownie, aby je wykryć.",
-  "Gently magnify nearby posters as you move across a poster row, like a dock. Off by default.":
-    "Delikatnie powiększaj pobliskie plakaty podczas poruszania się po rzędzie, jak w Docku. Domyślnie wyłączone.",
   "Gently magnify nearby posters as you move across a poster row.":
     "Delikatnie powiększaj pobliskie plakaty podczas poruszania się po rzędzie plakatów.",
   "Genuine 48/60fps motion on anime, rendered right inside Harbor's player. SVP supplies the engine (VapourSynth + svpflow) and runs in your tray for licensing; Harbor's own player applies the interpolation, so it stays embedded and fully under your control. One-time install, then flip it on.":
@@ -588,30 +489,21 @@ const catalog05: Record<string, string> = {
   "Get beta updates": "Pobieraj aktualizacje beta",
   "Get one free at {url}": "Uzyskaj bezpłatnie na {url}",
   "Get started": "Rozpocznij",
-  "Get theme": "Pobierz motyw",
   "Get your free TMDB key": "Uzyskaj bezpłatny klucz TMDB",
   "Get your free TheTVDB key": "Uzyskaj bezpłatny klucz TheTVDB",
   "Get your key at subsource.net": "Uzyskaj klucz na subsource.net",
-  "Get your own": "Uzyskaj własną instancję",
   "Get yours at": "Pobierz na",
-  "Get {name} hosted, plus {n} more addons.":
-    "Uzyskaj hostowaną instancję {name} oraz jeszcze {n} dodatków.",
   "Getting a code ready…": "Przygotowywanie kodu…",
   "Getting around the TV": "Poruszanie się po telewizorze",
   "Ghibli Magic": "Magia Ghibli",
-  "Gilded Trophies": "Pozłacane trofea",
   Girl: "Dziewczyna",
   "GitHub username": "Nazwa użytkownika GitHub",
-  "Give each addon": "Przypisz każdemu dodatkowi",
-  "Give each score a home: on poster cards, on the detail page, or both. Flip the switch in each column.":
-    "Wybierz miejsce dla każdej oceny: na kartach z plakatami, na stronie szczegółów lub w obu miejscach. Użyj przełącznika w każdej kolumnie.",
   "Give it a cover, a background, and the titles you want to show off.":
     "Dodaj okładkę, tło i tytuły, którymi chcesz się pochwalić.",
   "Give to any charity below or subscribe to ElfHosted, and the badge lands on your profile.":
     "Wpłać datek na dowolną z poniższych organizacji charytatywnych lub zasubskrybuj ElfHosted, a odznaka pojawi się na Twoim profilu.",
   Glass: "Szkło",
   "Glass blur": "Rozmycie szkła",
-  "Glass cards": "Szklane karty",
   "Glass opacity": "Krycie szkła",
   "Glass tint": "Odcień szkła",
   Global: "Globalne",
@@ -623,7 +515,6 @@ const catalog05: Record<string, string> = {
   "Go to featured item {n}": "Przejdź do wyróżnionego elementu {n}",
   "Go to live": "Przejdź do transmisji na żywo",
   "Go to page {page}": "Przejdź do strony {page}",
-  "Go to pages {pages}": "Przejdź do stron {pages}",
   "Go to show": "Przejdź do serialu",
   "Golden Bear": "Złoty Niedźwiedź",
   "Golden Globe": "Złoty Glob",
@@ -633,15 +524,7 @@ const catalog05: Record<string, string> = {
   Good: "Dobre",
   "Good Morning": "Dzień dobry",
   "Good to know": "Warto wiedzieć",
-  "Good-looking video without working your machine hard. Leave it here unless you have a reason to change.":
-    "Dobry obraz bez dużego obciążania komputera. Pozostaw to ustawienie, chyba że masz powód, aby je zmienić.",
-  "Google Books API key": "Klucz API Google Books",
-  "Google Fonts family": "Rodzina czcionek Google Fonts",
-  "Got a theme a friend shared? Drop it in.":
-    "Masz motyw udostępniony przez znajomego? Upuść go tutaj.",
   "Got it": "Rozumiem",
-  "Got one a friend shared? Drop it in.":
-    "Masz motyw udostępniony przez znajomego? Upuść go tutaj.",
   "Gothic Tales": "Gotyckie opowieści",
   "Gothic Whimsy": "Gotycka fantazja",
   "Goya Award": "Nagroda Goya",
@@ -660,16 +543,12 @@ const catalog05: Record<string, string> = {
   "Groq API key (gsk-...)": "Klucz API Groq (gsk-...)",
   "Groq runs open-source models on its LPU hardware with a generous free tier; every model listed below runs on the free tier.":
     "Groq uruchamia modele open source na swoim sprzęcie LPU i oferuje hojny bezpłatny plan. Każdy model wymieniony poniżej jest dostępny bezpłatnie.",
-  "Group Refresh on the left beside Back instead of the far right of the header.":
-    "Umieść opcję Odśwież po lewej stronie obok opcji Wstecz zamiast po prawej stronie nagłówka.",
   "Group episodes by story arc": "Grupuj odcinki według wątku fabularnego",
-  "Group font": "Czcionka grupy",
   "Group the movies and shows you love. Rewatch shelf, weekend picks, whatever keeps them close.":
     "Grupuj ulubione filmy i seriale. Półka do ponownego oglądania, propozycje na weekend lub cokolwiek, co chcesz mieć pod ręką.",
   "Group the movies and shows you want to keep close.":
     "Grupuj filmy i seriale, które chcesz mieć pod ręką.",
   Grouped: "Pogrupowane",
-  Groups: "Grupy",
   "Groups are where people watch and read together. Start one and invite your friends.":
     "Grupy to miejsca, w których można wspólnie oglądać i czytać. Załóż grupę i zaproś znajomych.",
   "Grown-ups only": "Tylko dla dorosłych",
@@ -706,13 +585,8 @@ const catalog05: Record<string, string> = {
     "HTML5 odtwarza wszystko, co obsługuje WebView2. mpv radzi sobie z TrueHD, DTS-HD, AV1, nietypowymi kontenerami i HDR. Tryb automatyczny wybiera silnik na podstawie źródła.",
   "HTTP {status}: {body}": "HTTP {status}: {body}",
   "HW decode": "Dekodowanie sprzętowe",
-  "Hairline cards": "Karty z cienkim obrysem",
-  "Half an hour of head start. Only worth it on a badly unreliable connection.":
-    "Pół godziny zapasu danych. Warto tylko przy wyjątkowo zawodnym połączeniu.",
   "Half-hours, anthologies, and a few epics for the morning routine.":
     "Półgodzinne odcinki, antologie i kilka epickich historii na poranny rozruch.",
-  "Hand-tuned colors. Edit them in the section above.":
-    "Ręcznie dobrane kolory. Możesz je edytować w sekcji powyżej.",
   Handle: "Identyfikator",
   "Handles P2P playback and transcoding for this machine.":
     "Obsługuje odtwarzanie P2P i transkodowanie na tym urządzeniu.",

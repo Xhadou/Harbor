@@ -8,7 +8,6 @@ const misc: Record<string, string> = {
   "Close · Esc": "Закрыть · Esc",
   "Esc or click outside to close": "Esc или клик вне окна – закрыть",
   "Press T": "Нажмите T",
-  "Align {dir}": "Выровнять {dir}",
   "Failed: {message}": "Ошибка: {message}",
   "Remove {name}": "Удалить {name}",
   "Override {name}": "Переопределить {name}",
@@ -16,11 +15,8 @@ const misc: Record<string, string> = {
   "Search title…": "Поиск по названию…",
   "Search actors, directors…": "Поиск актёров, режиссёров…",
   "Search countries...": "Поиск стран...",
-  "Empty — click to add filters": "Пусто – нажмите, чтобы добавить фильтры",
   "Add a TMDB key to browse by this filter.": "Добавьте ключ TMDB, чтобы использовать этот фильтр.",
   "Add a TMDB key in settings first": "Сначала добавьте ключ TMDB в настройках",
-  "Add a TMDB key above to unlock this.": "Добавьте ключ TMDB выше, чтобы открыть эту функцию.",
-  "Add an OMDb key above to unlock this.": "Добавьте ключ OMDb выше, чтобы открыть эту функцию.",
   "Add a TMDB key in Settings to see cast, related titles, and trailers here.":
     "Добавьте ключ TMDB в Настройках, чтобы видеть здесь актёров, похожие названия и трейлеры.",
   "Custom CSS": "Свой CSS",
@@ -62,7 +58,6 @@ const misc: Record<string, string> = {
   "This replaces your current Harbor setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Harbor reloads when it finishes.":
     "Текущая конфигурация Harbor (тема, макет главной, настройки, дополнения, профили и другое) будет заменена сохранёнными записями из этого файла ({n}). Вход в Stremio останется как есть. По завершении Harbor перезагрузится.",
   "an unknown date": "неизвестная дата",
-  "Saved {when} from Harbor {app}.": "Сохранено: {when}, Harbor {app}.",
   "Restoring...": "Восстановление...",
   "Restore and reload": "Восстановить и перезагрузить",
   "Hide watched titles in catalogs": "Скрывать просмотренные названия в каталогах",
@@ -87,20 +82,11 @@ const misc: Record<string, string> = {
     "Спасибо! Это помогает понять, что беты движутся в верном направлении.",
   "End ep": "Конец серии",
   "{name}'s {sub}": "{sub}: {name}",
-  "Tune picks": "Настроить подборку",
-  "Tune your Top Picks": "Настроить вашу подборку",
   "Reset to default": "Сбросить по умолчанию",
   "Save look": "Сохранить вид",
-  "Save this look as a template": "Сохранить этот вид как шаблон",
-  "Save as a new template": "Сохранить как новый шаблон",
-  "Name your first template": "Назовите первый шаблон",
-  "New template name": "Название нового шаблона",
-  "Name (optional)": "Название (необязательно)",
   "Overwrite {name} with this look": "Заменить {name} этим видом",
   "Set as theme backdrop": "Сделать фоном темы",
   "Click to apply · Right-click to delete": "Клик – применить · Правый клик – удалить",
-  "Tighter spacing": "Уменьшить отступы",
-  "Wider spacing": "Увеличить отступы",
   Larger: "Больше",
   Smaller: "Меньше",
   "See others born this day": "Кто ещё родился в этот день",
@@ -115,11 +101,6 @@ const misc: Record<string, string> = {
   "This and next: + {title}": "Эта и следующая: + {title}",
   " · Series": " · Сериал",
   "Custom poster service": "Свой сервис постеров",
-  "Fresh tomato for 60%+, splat for under.": "Свежий помидор при 60%+, клякса – ниже.",
-  "Instant Play: clicking Play queues the next stream automatically.":
-    "Мгновенный запуск: нажатие «Смотреть» автоматически ставит следующий поток в очередь.",
-  "Manual mode: clicking Play opens the source picker here.":
-    "Ручной режим: нажатие «Смотреть» открывает здесь выбор источника.",
   "Switch to Manual in settings if you'd rather pick the source yourself.":
     "Переключитесь на ручной режим в настройках, если хотите выбирать источник сами.",
   "{start} to {end} · {dur}": "с {start} до {end} · {dur}",
@@ -134,11 +115,9 @@ const misc: Record<string, string> = {
   "In your watchlist": "В вашем списке к просмотру",
   "In watchlist": "В списке к просмотру",
   "Watched on Trakt": "Просмотрено на Trakt",
-  "New episode released since you last watched": "С последнего просмотра вышла новая серия",
   "Paused on Simkl": "Приостановлено на Simkl",
   "Paused on Trakt": "Приостановлено на Trakt",
   "Remove from Continue Watching": "Убрать из «Продолжить просмотр»",
-  "Rotten Tomatoes audience score": "Оценка зрителей Rotten Tomatoes",
   "Next:": "Далее:",
   "No program info": "Нет данных о программе",
   "Open details": "Открыть подробности",
@@ -171,13 +150,11 @@ const misc: Record<string, string> = {
   "Hosted elsewhere": "Хостинг со стороны",
   "A third party runs these plans. Harbor is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
     "Эти тарифы ведёт сторонняя компания. Harbor не связан с ней и ничего не получает за подписку. Актуальные цены и условия — на их сайте.",
-  "{name} can run on a hosted instance": "{name} может работать на хостинге",
   "A third party operates this. Harbor is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
     "Этим управляет сторонняя компания. Harbor не связан с ней, не перепродаёт её и ничего не получает. Цены и состав указаны на их сайте.",
   "Show comments": "Показать комментарии",
   "Hide comments": "Скрыть комментарии",
   "You haven't commented yet": "Вы ещё не оставили комментарий",
-  "Reveal image": "Показать изображение",
   "Trakt Comments": "Комментарии Trakt",
   "Open on Trakt": "Открыть на Trakt",
   "AniList Comments": "Комментарии AniList",
@@ -253,10 +230,6 @@ const misc: Record<string, string> = {
   Thriller: "Триллер",
   War: "Военный",
   Western: "Вестерн",
-  "Tune your picks": "Настроить подборку",
-  "More of what you love.": "Больше того, что вам нравится.",
-  "Tap the genres you want more of. They steer the Top Picks row at the top of this page.":
-    "Отметьте жанры, которых хотите больше. Они настраивают ряд «Лучшие подборки» вверху страницы.",
   "None yet": "Пока нет",
   Overview: "Описание",
   "Top rated": "Лучшие по рейтингу",
@@ -304,7 +277,6 @@ const misc: Record<string, string> = {
   "https://...manifest.json or stremio://...": "https://...manifest.json или stremio://...",
   Read: "Прочитать",
   Reading: "Чтение",
-  Updating: "Обновление",
   Installing: "Установка",
   addon: "дополнение",
   "is now using your new configuration.": "теперь использует новую конфигурацию.",
@@ -314,11 +286,8 @@ const misc: Record<string, string> = {
   "Reading new manifest": "Чтение нового манифеста",
   "Swapping configuration": "Смена конфигурации",
   "Couldn't read that addon URL.": "Не удалось прочитать этот URL дополнения.",
-  "Holdup Matey!": "Стой, приятель!",
-  Nevermind: "Не сейчас",
   "Set sail": "Поднять паруса",
   "That's not it. Try a fresh round in a moment.": "Не то. Попробуйте новый раунд чуть позже.",
-  "Welcome aboard": "Добро пожаловать на борт",
   "Recent searches": "Недавние запросы",
   People: "Люди",
   "Get started": "Начать",
@@ -361,7 +330,6 @@ const misc: Record<string, string> = {
   "· This title is too new and no source has it cached yet.":
     "· Название слишком новое, ни один источник его ещё не закэшировал.",
   "Browse streams manually": "Выбрать поток вручную",
-  "Send a bug report": "Отправить отчёт об ошибке",
   "Debrid is down": "Дебрид недоступен",
   "No streaming sources yet": "Пока нет источников потоков",
   "· Install a stream addon (Torrentio, Comet, MediaFusion).":
@@ -387,10 +355,8 @@ const misc: Record<string, string> = {
   "Rounded background panel behind the text. Most readable.":
     "Скруглённая подложка за текстом. Максимальная читаемость.",
   "Styled (ASS) subtitles": "Стилизованные субтитры (ASS)",
-  "Keep original": "Оставить оригинал",
   "Styled (ASS) subs keep their own fonts, colors, and effects. Truest to the release.":
     "Стилизованные субтитры (ASS) сохраняют свои шрифты, цвета и эффекты. Ближе всего к релизу.",
-  "Resize only": "Только размер",
   "Keep the original look but apply your size and position.":
     "Сохранить исходный вид, но применить ваш размер и положение.",
   "Use my style": "Мой стиль",
@@ -407,7 +373,6 @@ const misc: Record<string, string> = {
   Inter: "Inter",
   Rounded: "Скруглённый",
   Serif: "С засечками",
-  "Couldn't read that font file.": "Не удалось прочитать файл шрифта.",
   "Delete this font?": "Удалить этот шрифт?",
   "Back to relay": "Назад к relay",
   Documentation: "Документация",
@@ -479,7 +444,6 @@ const misc: Record<string, string> = {
   Hebrew: "Иврит",
   Thai: "Тайский",
   Vietnamese: "Вьетнамский",
-  "Login to Stremio": "Вход в Stremio",
   "Brings in your library, watchlist, and installed addons.":
     "Импортирует вашу библиотеку, список к просмотру и установленные дополнения.",
   "Remember me": "Запомнить меня",
@@ -545,14 +509,12 @@ const misc: Record<string, string> = {
   "update.failed": "Не удалось обновить",
   "update.available": "Доступно обновление",
   "update.harborVersion": "Harbor {version}",
-  "update.downloadComplete": "Загрузка завершена",
   "update.fetching": "Получение обновления",
   "update.errorServer": "Ошибка сервера",
   "update.later": "Позже",
   "update.download": "Скачать",
   "update.installRestart": "Установить и перезапустить",
   "update.restartAuto": "Приложение перезапустится автоматически",
-  "update.tryAgain": "Повторить",
   "update.keepUsing": "Продолжить без обновления",
   "update.of": "{downloaded} из {total}",
   "Hide password": "Скрыть пароль",
@@ -731,10 +693,6 @@ const misc: Record<string, string> = {
     "Отобрано по популярности и надёжности. Без платных размещений. Всё остальное можно установить по URL на вкладке «Каталог».",
   "Sign in to sync your addons across devices":
     "Войдите, чтобы синхронизировать дополнения между устройствами",
-  "Anything you install in Harbor pushes back to your Stremio account so it shows up on mobile too. Sign in via the avatar in the bottom-left of the sidebar.":
-    "Всё, что вы устанавливаете в Harbor, отправляется в ваш аккаунт Stremio и появляется в том числе на телефоне. Войдите через аватар в левом нижнем углу боковой панели.",
-  Starters: "Для начала",
-  "Common picks for a fresh setup.": "Частый выбор при первой настройке.",
   Streaming: "Стриминг",
   "Where your video comes from": "Откуда берётся видео",
   Catalogs: "Каталоги",
@@ -780,7 +738,6 @@ const misc: Record<string, string> = {
   "Copy URL": "Копировать URL",
   "Opening stremio-addons.net in your browser to sign in and rate":
     "Открытие stremio-addons.net в браузере для входа и оценки",
-  "Stremio link": "Ссылка Stremio",
   copied: "скопировано",
   "Couldn't copy. Select the URL manually.": "Не удалось скопировать. Выделите URL вручную.",
   "Hide the full URL": "Скрыть полный URL",
@@ -806,8 +763,6 @@ const misc: Record<string, string> = {
   "We need to check your age before you sail ahead. Three quick questions a working adult would know in their sleep. Get them all right and the adult shelf opens.":
     "Нужно подтвердить возраст, прежде чем плыть дальше. Три коротких вопроса, на которые взрослый ответит не задумываясь. Ответьте верно на все – раздел для взрослых откроется.",
   "Top 10": "Топ-10",
-  "Add a TMDB key in Settings to load Arabic content.":
-    "Добавьте ключ TMDB в Настройках, чтобы загрузить контент на арабском.",
   "Add a TMDB key for the full Harbor": "Добавьте ключ TMDB, чтобы раскрыть Harbor полностью",
   "Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.":
     "Бесплатный ключ открывает «В тренде», «В кино» и каталоги сервисов. 60 секунд.",
@@ -908,7 +863,6 @@ const misc: Record<string, string> = {
     "Пока используется Cinemeta. Добавьте ключ TMDB в Настройках, когда будете готовы.",
   "Your Discovery Queue": "Ваша очередь открытий",
   "{count} picks ready": "Готово вариантов: {count}",
-  "Explore your queue": "Открыть очередь",
   "{count} films": "Фильмов: {count}",
   Collection: "Коллекция",
   "Browse by Award": "Обзор по премиям",
@@ -942,16 +896,8 @@ const misc: Record<string, string> = {
   Comedy: "Комедия",
   Animation: "Мультфильм",
   Music: "Музыка",
-  "Share collection": "Поделиться коллекцией",
   "Anyone with the link can open this collection once your Harbor server is live.":
     "Любой, у кого есть ссылка, сможет открыть эту коллекцию, как только ваш сервер Harbor заработает.",
-  "Paste this code into Harbor to open the collection.":
-    "Вставьте этот код в Harbor, чтобы открыть коллекцию.",
-  "Shared to the community": "Доступно сообществу",
-  "Share to the community": "Поделиться с сообществом",
-  "Listed collections will appear in community browse when that rolls out.":
-    "Коллекции из списка появятся в обзоре сообщества, когда он станет доступен.",
-  "Sign in to get a shareable link.": "Войдите, чтобы получить ссылку, которой можно поделиться.",
   Link: "Ссылка",
   Code: "Код",
   "Removed from {page}": "Удалено из {page}",
@@ -962,16 +908,10 @@ const misc: Record<string, string> = {
     "Коллекция появляется как отдельный ряд, который можно переставлять или скрывать на этой странице.",
   "This collection is no longer here.": "Этой коллекции больше здесь нет.",
   "Back to collections": "Назад к коллекциям",
-  "Add to a page": "Добавить на страницу",
   "Open the editor to add the movies, shows, and manga that belong in this collection.":
     "Откройте редактор, чтобы добавить фильмы, сериалы и мангу, которые входят в эту коллекцию.",
   "Add titles": "Добавить названия",
   Tags: "Теги",
-  "Add up to {max} tags so people can find this in the community.":
-    "Добавьте до {max} тегов, чтобы люди могли найти это в сообществе.",
-  "Remove tag": "Удалить тег",
-  "Tag limit reached": "Достигнут лимит тегов",
-  "Add a tag": "Добавить тег",
   "Report this profile": "Пожаловаться на этот профиль",
   "Offensive name or picture": "Оскорбительное имя или фото",
   "Offensive text": "Оскорбительный текст",
@@ -995,7 +935,8 @@ const misc: Record<string, string> = {
     "Название или описание этой коллекции недопустимо.",
   "Sign in to Harbor to send collections to friends.":
     "Войдите в Harbor, чтобы отправлять коллекции друзьям.",
-  "Add a movie or show to this collection first.": "Сначала добавьте в эту коллекцию фильм или сериал.",
+  "Add a movie or show to this collection first.":
+    "Сначала добавьте в эту коллекцию фильм или сериал.",
   "Could not load your friends.": "Не удалось загрузить ваших друзей.",
   "You have no friends yet. Add someone from their profile first.":
     "У вас пока нет друзей. Сначала добавьте кого-нибудь из его профиля.",

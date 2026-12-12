@@ -60,15 +60,12 @@ import liveWeb from "./vi/live-web";
 import nytTv from "./vi/nyt-tv";
 
 const vi: Record<string, string> = {
-  "collections.feed.more": "Tải thêm bộ sưu tập",
-  "collections.feed.error": "Không tải được bộ sưu tập. Hãy thử lại.",
   "Show content ratings?": "Hiển thị phân loại nội dung?",
   "Age ratings and content notes when playback starts.":
     "Phân loại độ tuổi và lưu ý về nội dung khi bắt đầu phát.",
   ...torrentDialog,
   ...floatingPlayer,
   Translations: "Bản dịch",
-  "Translating…": "Đang dịch…",
   "Showing {lang}": "Đang hiển thị {lang}",
   "Show all": "Hiển thị tất cả",
   ...warhammerUniverse,

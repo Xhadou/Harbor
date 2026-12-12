@@ -113,7 +113,6 @@ const live: Record<string, string> = {
   summary: "tóm tắt",
   lineups: "đội hình",
   stats: "thống kê",
-  "Failed to load match details.": "Không thể tải chi tiết trận đấu.",
   "No events available yet.": "Chưa có diễn biến.",
   "Lineups not available yet.": "Chưa có thông tin đội hình.",
   "Statistics not available yet.": "Chưa có số liệu thống kê.",
@@ -129,18 +128,12 @@ const live: Record<string, string> = {
   "Connect any IPTV provider. Channels are sorted by category, EPG is pulled automatically when your provider supplies it, and playback runs through native libmpv.":
     "Kết nối với bất kỳ nhà cung cấp IPTV nào. Các kênh được sắp xếp theo danh mục, EPG được tự động tải khi nhà cung cấp hỗ trợ và nội dung được phát qua libmpv gốc.",
   "Connect a provider": "Kết nối nhà cung cấp",
-  "Multi-view": "Xem nhiều kênh",
   "Four channels at once, pre-spawned and swap-ready.":
     "Xem bốn kênh cùng lúc, được khởi chạy sẵn và có thể hoán đổi ngay.",
-  "Live EPG": "EPG trực tiếp",
   "Now-playing and a seven-day guide when your provider supplies it.":
     "Thông tin đang phát và lịch phát sóng bảy ngày khi nhà cung cấp hỗ trợ.",
-  "Native libmpv": "libmpv gốc",
   "HEVC, HDR, TrueHD, plus real subtitle and audio menus.":
     "HEVC, HDR, TrueHD cùng menu phụ đề và âm thanh đầy đủ.",
-  "Local only": "Chỉ lưu cục bộ",
-  "Credentials stored on this device. Nothing leaves your machine.":
-    "Thông tin đăng nhập được lưu trên thiết bị này. Không có dữ liệu nào rời khỏi thiết bị.",
   "M3U playlist": "Danh sách phát M3U",
   "Direct .m3u or get.php URL with credentials baked in.":
     "URL .m3u trực tiếp hoặc get.php có sẵn thông tin đăng nhập.",
@@ -282,10 +275,6 @@ const live: Record<string, string> = {
   "This playlist has no shows. It may be live channels only, or an Xtream login that exposes shows separately.":
     "Danh sách phát này không có phim bộ. Danh sách có thể chỉ gồm các kênh trực tiếp hoặc dùng thông tin đăng nhập Xtream hiển thị phim bộ riêng.",
   "No shows here.": "Không có phim bộ ở đây.",
-  "Showing {shown} of {total} movies. Search to find the rest.":
-    "Đang hiển thị {shown}/{total} phim. Hãy tìm kiếm để xem số còn lại.",
-  "Showing {shown} of {total} shows. Search to find the rest.":
-    "Đang hiển thị {shown}/{total} phim bộ. Hãy tìm kiếm để xem số còn lại.",
 };
 
 export default live;

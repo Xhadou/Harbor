@@ -42,14 +42,11 @@ import liveWeb from "./zh/live-web";
 import nytTv from "./zh/nyt-tv";
 
 const zh: Record<string, string> = {
-  "collections.feed.more": "加载更多合集",
-  "collections.feed.error": "无法加载合集。请重试。",
   "Show content ratings?": "显示内容分级？",
   "Age ratings and content notes when playback starts.": "在播放开始时显示年龄分级和内容提示。",
   ...torrentDialog,
   ...floatingPlayer,
   Translations: "翻译",
-  "Translating…": "正在翻译…",
   "Showing {lang}": "正在显示{lang}",
   "Show all": "显示全部",
   ...warhammerUniverse,

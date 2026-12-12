@@ -23,7 +23,6 @@ const settingsFill: Record<string, string> = {
   "Auto-sync subtitles": "Tự động đồng bộ phụ đề",
   "When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own. Off by default.":
     "Khi phụ đề xuất hiện sớm hoặc muộn, Harbor sẽ phân tích lời thoại và tự điều chỉnh thời gian. Mặc định tắt.",
-  "Let structural tiers auto-apply": "Cho phép tự động áp dụng các cấp cấu trúc",
   "Identity matches from content hashing and the community database always apply on their own. Timing worked out from the audio only offers a fix until it has earned trust. Turn this on to let those audio-derived fixes apply automatically too.":
     "Các kết quả khớp danh tính từ hàm băm nội dung và cơ sở dữ liệu cộng đồng luôn tự động được áp dụng. Căn thời gian chỉ dựa trên âm thanh chỉ đưa ra bản sửa tạm thời cho đến khi đủ độ tin cậy. Bật tùy chọn này để các bản sửa dựa trên âm thanh đó cũng tự động được áp dụng.",
   "Drift monitor": "Theo dõi độ lệch",
@@ -47,7 +46,6 @@ const settingsFill: Record<string, string> = {
     "Không bao giờ liên hệ với máy chủ cộng đồng theo bất kỳ chiều nào. Thiết bị này sẽ không tra cứu hay đóng góp bất kỳ dữ liệu nào.",
   "Harbor ships a neutral trophy for every award. Install an icon pack or upload your own image per award to make them yours. Packs are hosted by whoever makes them, so the artwork is theirs, not bundled with Harbor.":
     "Harbor cung cấp biểu tượng cúp trung tính cho mọi giải thưởng. Cài đặt gói biểu tượng hoặc tải ảnh riêng lên cho từng giải để cá nhân hóa. Các gói do người tạo tự lưu trữ, vì vậy hình ảnh thuộc về họ và không được đóng gói cùng Harbor.",
-  "View community award packs": "Xem các gói giải thưởng cộng đồng",
   "Icon packs and single-award art from the community":
     "Gói biểu tượng và hình ảnh cho từng giải thưởng từ cộng đồng",
   "Upload an image per award, or name your zip files after the ID shown under each one (tap to copy). Natural names work too, so best_soundtrack, movie_of_the_year, etc. still match.":
@@ -126,8 +124,6 @@ const settingsFill: Record<string, string> = {
   "Poster shine on hover": "Hiệu ứng sáng poster khi di chuột",
   "A subtle tvOS style light sweep across a poster when you hover it. Off by default; the card lift stays either way.":
     "Hiệu ứng ánh sáng lướt nhẹ kiểu tvOS trên poster khi bạn di chuột qua. Mặc định tắt; hiệu ứng nâng thẻ vẫn luôn được giữ nguyên.",
-  "Looking for Harbor in your browser, the phone remote, or the manga reader remote? They moved to the Remotes page.":
-    "Bạn đang tìm Harbor trong trình duyệt, điều khiển từ xa trên điện thoại hoặc điều khiển từ xa cho trình đọc manga? Chúng đã được chuyển sang trang Điều khiển từ xa.",
   "X-Ray (experimental)": "X-Ray (thử nghiệm)",
   "Amazon-style X-Ray: open the cast while you watch and tap anyone for their bio and everything they have been in. On-device face matching to show who is on screen is coming next. Off by default.":
     "X-Ray kiểu Amazon: mở danh sách diễn viên khi đang xem và nhấn vào bất kỳ ai để xem tiểu sử cùng mọi tác phẩm họ từng tham gia. Tính năng đối chiếu khuôn mặt ngay trên thiết bị để cho biết ai đang xuất hiện trên màn hình sẽ sớm ra mắt. Mặc định tắt.",
@@ -156,7 +152,6 @@ const settingsFill: Record<string, string> = {
   "Phone remote": "Điều khiển từ xa bằng điện thoại",
   "Turns your phone into a remote for this computer: play, pause, seek, volume, and casting, all from the couch. Open the Wi-Fi address on your phone's browser.":
     "Biến điện thoại thành điều khiển từ xa cho máy tính này: phát, tạm dừng, tua, chỉnh âm lượng và truyền nội dung, tất cả ngay từ ghế sofa. Mở địa chỉ Wi-Fi bằng trình duyệt trên điện thoại.",
-  "Manga reader remote": "Điều khiển từ xa cho trình đọc manga",
   "Control the manga flipbook from your phone while reading on the big screen: turn pages, zoom, and switch modes. The reader also shows this link while you read.":
     "Điều khiển trình đọc manga dạng lật trang bằng điện thoại khi đọc trên màn hình lớn: lật trang, thu phóng và chuyển chế độ. Trình đọc cũng hiển thị liên kết này khi bạn đọc.",
   "Flip the switch above and the phone remote and manga reader remote addresses appear here.":
@@ -172,12 +167,9 @@ const settingsFill: Record<string, string> = {
   "Neural upscalers, sharpeners, and HDR tone-mapping ported for mpv. Each is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
     "Các trình nâng cấp độ phân giải bằng mạng nơ-ron, tăng độ nét và ánh xạ tông màu HDR được chuyển sang mpv. Mỗi shader do tác giả lưu trữ, không được tích hợp vào Harbor. Hãy tải các shader bạn muốn; Harbor sẽ xâu chuỗi chúng theo đúng thứ tự và áp dụng trong trình phát.",
   Cleared: "Đã xóa",
-  "Sure?": "Chắc chứ?",
   "Storage overview": "Tổng quan bộ nhớ",
   "Everything Harbor saves lives on this computer. If space runs low, clear a cache below; Harbor rebuilds them as you browse.":
     "Mọi dữ liệu Harbor lưu đều nằm trên máy tính này. Nếu sắp hết dung lượng, hãy xóa một bộ nhớ đệm bên dưới; Harbor sẽ tạo lại khi bạn duyệt nội dung.",
-  "App storage": "Bộ nhớ ứng dụng",
-  "{quota} available": "Còn trống {quota}",
   "Settings storage": "Bộ nhớ cài đặt",
   "Clear caches": "Xóa bộ nhớ đệm",
   "Safe to clear anytime. Nothing here touches your watch history, library, themes, or sign-ins.":
@@ -185,7 +177,6 @@ const settingsFill: Record<string, string> = {
   "Stream picker cache": "Bộ nhớ đệm trình chọn luồng",
   "Remembered source lists per title. Clears stale results after changing addons or debrid.":
     "Danh sách nguồn đã ghi nhớ theo từng tựa phim. Xóa các kết quả cũ sau khi thay đổi tiện ích bổ sung hoặc debrid.",
-  "Manga browse cache": "Bộ nhớ đệm duyệt manga",
   "Cached chapter lists and browse pages. Downloads stay untouched.":
     "Danh sách chương và trang duyệt đã lưu vào bộ nhớ đệm. Nội dung tải xuống không bị ảnh hưởng.",
   "Live TV caches": "Bộ nhớ đệm TV trực tiếp",
@@ -199,21 +190,13 @@ const settingsFill: Record<string, string> = {
     "Đưa lại các nội dung đề xuất lên hàng nội dung trang chủ. Được tạo lại qua đêm.",
   "Downloaded themes are managed in Theme & appearance. Video and manga downloads are managed on the Downloads page.":
     "Giao diện đã tải xuống được quản lý trong Giao diện & hiển thị. Video và manga tải xuống được quản lý trên trang Tải xuống.",
-  "Pattern (e.g. \\bremux\\b)": "Mẫu (ví dụ: \\bremux\\b)",
   "Downloaded from community": "Đã tải từ cộng đồng",
-  "Badge art packs you installed from the community store. Remove one to put its badges back to default.":
-    "Các gói hình huy hiệu bạn đã cài từ cửa hàng cộng đồng. Xóa một gói để đưa huy hiệu của gói đó về mặc định.",
   "{n} badges": "{n} huy hiệu",
   "Pack removed, badges back to default": "Đã xóa gói, huy hiệu đã trở về mặc định",
   "Remove pack": "Xóa gói",
-  "View community badge packs": "Xem các gói huy hiệu cộng đồng",
   packs: "gói",
   "Any Stremio subtitle addons you have installed are searched here too.":
     "Mọi tiện ích bổ sung phụ đề Stremio bạn đã cài đặt cũng được tìm kiếm tại đây.",
-  "{count} installed. Add or remove them under Streaming sources.":
-    "Đã cài đặt {count}. Thêm hoặc xóa trong Nguồn phát trực tuyến.",
-  "None installed yet. Add Stremio subtitle addons under Streaming sources.":
-    "Chưa cài đặt tiện ích nào. Thêm tiện ích bổ sung phụ đề Stremio trong Nguồn phát trực tuyến.",
   "Subtitle sources": "Nguồn phụ đề",
   "Harbor searches every source you enable at the same time, then merges and de-duplicates the results into one clean list. Turn a source off to stop pulling from it.":
     "Harbor tìm kiếm đồng thời trong mọi nguồn bạn bật, sau đó hợp nhất và loại bỏ kết quả trùng lặp thành một danh sách gọn gàng. Tắt nguồn để ngừng lấy dữ liệu từ nguồn đó.",
@@ -225,13 +208,9 @@ const settingsFill: Record<string, string> = {
     "Chỉ mục phụ đề cộng đồng tốc độ cao. Tắt theo mặc định; hãy bật để mở rộng phạm vi cho các bản phát hành mới hoặc kén người xem.",
   "Subtitle addons": "Tiện ích bổ sung phụ đề",
   SUBDL: "SUBDL",
-  "A large multi-language subtitle database. Off until you add your free SUBDL API key.":
-    "Cơ sở dữ liệu phụ đề đa ngôn ngữ quy mô lớn. Tắt cho đến khi bạn thêm khóa API SUBDL miễn phí.",
   "Paste your SUBDL API key": "Dán khóa API SUBDL của bạn",
   "Get a free key at subdl.com": "Nhận khóa miễn phí tại subdl.com",
   Subsource: "Subsource",
-  "A community subtitle source. Off until you add your Subsource API key.":
-    "Nguồn phụ đề cộng đồng. Tắt cho đến khi bạn thêm khóa API Subsource.",
   "Paste your Subsource API key": "Dán khóa API Subsource của bạn",
   "Get your key at subsource.net": "Nhận khóa tại subsource.net",
   "Manage subtitle addons in Streaming sources":
@@ -243,8 +222,6 @@ const settingsFill: Record<string, string> = {
   "Resolution posters are decoded at. High is sized to your screen with headroom and looks identical to full res while using far less memory; Balanced saves the most; Maximum keeps original resolution.":
     "Độ phân giải dùng để giải mã áp phích. Cao điều chỉnh theo màn hình với một khoảng dư và trông giống hệt độ phân giải đầy đủ nhưng dùng ít bộ nhớ hơn nhiều; Cân bằng tiết kiệm nhất; Tối đa giữ nguyên độ phân giải gốc.",
   "Poster dock magnification": "Phóng đại áp phích kiểu thanh Dock",
-  "Gently magnify nearby posters as you move across a poster row, like a dock. Off by default.":
-    "Phóng đại nhẹ các áp phích lân cận khi bạn di chuyển qua một hàng áp phích, giống như thanh Dock. Tắt theo mặc định.",
   "Liquid Glass": "Kính lỏng",
   "Use liquid glass": "Dùng kính lỏng",
   "Use liquid glass for the search pill and row scroll arrows. The appearance settings below are shared by glass surfaces across Harbor.":
@@ -259,11 +236,8 @@ const settingsFill: Record<string, string> = {
   "What fills the hero. Trending is a fresh top list from Harbor, refreshed through the day. Classic uses your own Home rows.":
     "Nội dung hiển thị trong vùng nổi bật. Thịnh hành là danh sách hàng đầu mới nhất từ Harbor, được cập nhật trong ngày. Cổ điển dùng các hàng Trang chủ của riêng bạn.",
   Classic: "Cổ điển",
-  Screensaver: "Trình bảo vệ màn hình",
   "When Harbor sits idle in the foreground, it drifts through cinematic backdrops with a clock and what's trending. Any movement or key brings you back. Off by default.":
     "Khi Harbor không hoạt động ở màn hình trước, ứng dụng sẽ lần lượt hiển thị các phông nền điện ảnh cùng đồng hồ và nội dung thịnh hành. Bất kỳ thao tác di chuyển hoặc phím nào cũng sẽ đưa bạn trở lại. Tắt theo mặc định.",
-  "Ambient screensaver": "Trình bảo vệ màn hình sống động",
-  "Start after": "Bắt đầu sau",
   "3 min": "3 phút",
   "5 min": "5 phút",
   "10 min": "10 phút",
@@ -271,7 +245,6 @@ const settingsFill: Record<string, string> = {
   "Moving the window": "Di chuyển cửa sổ",
   "Choose where you can grab Harbor to drag it around your screen.":
     "Chọn vị trí bạn có thể nắm giữ Harbor để kéo ứng dụng quanh màn hình.",
-  "Native-style hybrid bar": "Thanh kết hợp kiểu nguyên bản",
   "Turn off the native window title bar above to use Harbor's hybrid bar instead.":
     "Tắt thanh tiêu đề cửa sổ nguyên bản ở trên để dùng thanh kết hợp của Harbor.",
   "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.":
@@ -326,32 +299,18 @@ const settingsFill: Record<string, string> = {
   "Top of the screen": "Đầu màn hình",
   "Above the main line": "Phía trên dòng chính",
   "Second line size": "Kích thước dòng thứ hai",
-  "Get your own": "Dùng gói riêng",
-  "Trial for ${n}": "Dùng thử với giá ${n}",
-  ElfHosted: "ElfHosted",
   "Debridge is the part that finds you a working file. A TorBox and a Usenet account come with it, so you do not need to buy a debrid service separately. Already have Real-Debrid or AllDebrid? Plug it in instead.":
     "Debridge là thành phần tìm tệp hoạt động cho bạn. Gói này đi kèm tài khoản TorBox và Usenet, nên bạn không cần mua riêng dịch vụ debrid. Đã có Real-Debrid hoặc AllDebrid? Hãy kết nối dịch vụ đó để dùng thay thế.",
-  "No Docker, no server, nothing to configure.":
-    "Không cần Docker, không cần máy chủ, không cần cấu hình.",
-  "${n} for {days} days": "${n} cho {days} ngày",
-  "cancel anytime": "hủy bất cứ lúc nào",
-  "Rather not set any of this up?": "Không muốn tự thiết lập tất cả những thứ này?",
-  "Get {name} hosted, plus {n} more addons.":
-    "Dùng {name} được lưu trữ sẵn cùng thêm {n} tiện ích bổ sung.",
   "{n} addons run for you, with Debridge included: TorBox and Usenet accounts, so there is no debrid service to buy separately.":
     "{n} tiện ích bổ sung được vận hành sẵn cho bạn, kèm Debridge: tài khoản TorBox và Usenet, nên không cần mua riêng dịch vụ debrid.",
-  "Try it for ${n}": "Dùng thử với giá ${n}",
-  "Hide this": "Ẩn mục này",
   "Includes Comet, MediaFusion, AIOStreams, StremThru, Jackettio and more, plus TorBox and Usenet accounts. No Docker, no server, no config.":
     "Bao gồm Comet, MediaFusion, AIOStreams, StremThru, Jackettio và nhiều tiện ích khác, cùng tài khoản TorBox và Usenet. Không cần Docker, máy chủ hay cấu hình.",
   "Support Harbor": "Hỗ trợ Harbor",
-  "Who keeps this running": "Ai duy trì dịch vụ này",
   "Harbor's backend runs on ElfHosted. They took it on without being asked, and Harbor has never charged for anything.":
     "Hệ thống backend của Harbor chạy trên ElfHosted. Họ đã chủ động đảm nhận việc này mà không cần ai đề nghị, còn Harbor chưa bao giờ thu phí bất kỳ thứ gì.",
   "If you want to put money somewhere and you use Harbor, an ElfHosted subscription is the most useful place for it. You get a managed instance, and the servers Harbor depends on stay paid for.":
     "Nếu muốn đóng góp tài chính và đang dùng Harbor, đăng ký ElfHosted là cách hữu ích nhất. Bạn nhận được một phiên bản được quản lý, đồng thời chi phí cho các máy chủ mà Harbor phụ thuộc vào vẫn được duy trì.",
   "Browse ElfHosted": "Khám phá ElfHosted",
-  "One-off donation": "Quyên góp một lần",
   "Donating to Harbor": "Quyên góp cho Harbor",
   "Short version: don't. Harbor takes no donations and no cut of anything on this page.":
     "Nói ngắn gọn: đừng. Harbor không nhận quyên góp và cũng không hưởng phần trăm từ bất kỳ thứ gì trên trang này.",
@@ -369,8 +328,6 @@ const settingsFill: Record<string, string> = {
     "Gìn giữ ký ức của web. Harbor sẽ thiếu thốn hơn nếu không có tổ chức này.",
   "Who pays for the servers, and where to put money if you want to.":
     "Ai chi trả cho máy chủ và nên đóng góp vào đâu nếu bạn muốn.",
-  "Harbor's backend runs on ElfHosted. They run our servers at no cost to the community.":
-    "Backend của Harbor chạy trên ElfHosted. Họ vận hành máy chủ của chúng tôi miễn phí cho cộng đồng.",
   "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":
     "Việc duy trì backend của Harbor trực tuyến thực sự tốn kém, và ElfHosted chi trả để cộng đồng không phải gánh khoản này. Đăng ký thuê bao là cách tốt nhất để duy trì điều đó, và đây không phải khoản quyên góp. Bạn có được hạ tầng phù hợp cho thiết lập riêng, đồng thời Harbor tiếp tục có kinh phí hoạt động.",
   "Private Stremio add-ons with 10x the rate limits and built-in stream proxying, from $9 a month.":
@@ -383,7 +340,6 @@ const settingsFill: Record<string, string> = {
     "Sao lưu hằng ngày, cập nhật tự động và giám sát, tất cả đều được xử lý cho bạn.",
   "Month to month, cancel anytime, and you can try the whole thing for $1 for a week.":
     "Thanh toán theo tháng, hủy bất cứ lúc nào và dùng thử toàn bộ trong một tuần với giá $1.",
-  "See what you get": "Xem quyền lợi",
   "Short version: don't. Harbor takes no donations.":
     "Nói ngắn gọn: đừng. Harbor không nhận quyên góp.",
   "If you were going to send something, send it to ElfHosted above so the servers stay paid for, or to one of the charities below. Both do more good with it.":
@@ -396,11 +352,6 @@ const settingsFill: Record<string, string> = {
   "Charity $100+": "Từ thiện $100+",
   "For giving more than $100 to charity.":
     "Dành cho người quyên góp hơn $100 cho tổ chức từ thiện.",
-  "For an active ElfHosted subscription.": "Dành cho thuê bao ElfHosted đang hoạt động.",
-  "To get a Charity badge, forward your donation receipt or invoice to":
-    "Để nhận huy hiệu Từ thiện, hãy chuyển tiếp biên nhận quyên góp hoặc hóa đơn đến",
-  "with your @handle in the body so we can match it to your account.":
-    "kèm @handle của bạn trong nội dung để chúng tôi đối chiếu với tài khoản.",
   "Childhood cancer research and treatment. Families are never billed for care, travel, housing, or food.":
     "Nghiên cứu và điều trị ung thư ở trẻ em. Các gia đình không bao giờ phải trả chi phí chăm sóc, đi lại, chỗ ở hay ăn uống.",
   "Funds research into less toxic, more targeted treatments for childhood cancer.":
@@ -409,7 +360,6 @@ const settingsFill: Record<string, string> = {
     "Bảo vệ quyền riêng tư, quyền tự do biểu đạt và internet mở, cả trước tòa lẫn trong mã nguồn.",
   "Emergency medical care in crisis zones, independent of politics.":
     "Chăm sóc y tế khẩn cấp tại các vùng khủng hoảng, độc lập với chính trị.",
-  "Look any of them up on Charity Navigator": "Tra cứu bất kỳ tổ chức nào trên Charity Navigator",
   "Built on Stremio": "Xây dựng trên Stremio",
   "Harbor would not be possible without Stremio. It is the foundation everything here is built on.":
     "Harbor sẽ không thể tồn tại nếu thiếu Stremio. Đây là nền tảng của mọi thứ được xây dựng tại đây.",
@@ -418,11 +368,8 @@ const settingsFill: Record<string, string> = {
   "Support Stremio": "Ủng hộ Stremio",
   "Stremio Supporters get a special badge on their Harbor profile.":
     "Người ủng hộ Stremio nhận được huy hiệu đặc biệt trên hồ sơ Harbor.",
-  "Your own private {name}, bundled with Debridge": "{name} riêng tư của bạn, đi kèm Debridge",
   "Who keeps the lights on, what Harbor is built on, and where to put money if you want to.":
     "Ai duy trì hệ thống hoạt động, Harbor được xây dựng trên nền tảng nào và nên đóng góp vào đâu nếu bạn muốn.",
-  "If you were going to send something, send it to ElfHosted or Stremio above, or to one of the charities below. They all do more good with it.":
-    "Nếu định gửi tiền, hãy gửi cho ElfHosted hoặc Stremio ở trên, hoặc cho một trong các tổ chức từ thiện bên dưới. Tất cả đều giúp số tiền đó tạo ra nhiều giá trị hơn.",
   "Support ElfHosted or Stremio, or give to any charity below, and the badge lands on your profile.":
     "Ủng hộ ElfHosted hoặc Stremio, hoặc quyên góp cho bất kỳ tổ chức từ thiện nào bên dưới để nhận huy hiệu trên hồ sơ.",
   "Fullscreen clock": "Đồng hồ toàn màn hình",
@@ -500,7 +447,6 @@ const settingsFill: Record<string, string> = {
   "Type a key on this TV": "Nhập khóa trên TV này",
   "Your Stremio library": "Thư viện Stremio của bạn",
   "{count} added": "Đã thêm {count}",
-  "Performance notice": "Lưu ý về hiệu năng",
   "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
     "Tính năng quét khuôn mặt trực tiếp tải các mô hình AI trên thiết bị và có thể làm tăng đáng kể mức sử dụng RAM, CPU và GPU trong khi phát. Hãy tắt tính năng này nếu Harbor chạy chậm hoặc thiết bị nóng lên.",
 };

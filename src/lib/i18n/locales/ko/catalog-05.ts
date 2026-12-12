@@ -4,8 +4,6 @@ const catalog05: Record<string, string> = {
   "Hit your daily quota? Use Harbor's public relay, or host your own.":
     "일일 할당량을 모두 사용했나요? Harbor 공개 릴레이를 사용하거나 직접 호스팅하세요.",
   Hits: "안타",
-  "Hitting Play jumps straight into playback with the best stream Harbor finds.":
-    "재생을 누르면 Harbor가 찾은 최적의 스트림으로 바로 재생합니다.",
   "Hitting Play opens the source list so you can choose quality, debrid, and audio yourself.":
     "재생을 누르면 소스 목록이 열려 화질, 디브리드, 오디오를 직접 선택할 수 있습니다.",
   "Hold Ctrl or Cmd and scroll to resize Harbor's interface smoothly.":
@@ -17,7 +15,6 @@ const catalog05: Record<string, string> = {
   "Holdover Picks": "이어 보기 좋은 추천작",
   "Holds up to {size} in memory while a video plays.":
     "영상을 재생하는 동안 최대 {size}까지 메모리에 유지합니다.",
-  "Holdup Matey!": "잠깐만요, 선장님!",
   "Holiday Classics": "연말연시 고전",
   "Holiday Warmth": "연말연시의 온기",
   Home: "홈",
@@ -37,7 +34,6 @@ const catalog05: Record<string, string> = {
   "Home · Continue Watching": "홈 · 이어 보기",
   "Honored writers": "수상 작가",
   Hoopla: "Hoopla",
-  Horizontal: "가로",
   "Horizontal view": "가로 보기",
   Horror: "호러",
   "Horror & Supernatural": "공포 및 초자연",
@@ -57,23 +53,15 @@ const catalog05: Record<string, string> = {
   "Hover to peek": "마우스를 올려 미리보기",
   "How Harbor finds and resolves playable streams. Debrid keys and addon installs live here.":
     "Harbor가 재생 가능한 스트림을 찾고 확인하는 방식입니다. 디브리드 키와 애드온 설치를 여기에서 관리합니다.",
-  "How Harbor squeezes HDR movies onto a normal screen. Auto is right for almost everyone; the curves below just change the look (punchy vs soft). Only matters on HDR sources.":
-    "Harbor가 일반 화면에 HDR 영화를 맞춰 표시하는 방식을 설정합니다. 대부분은 자동이 적합하며, 아래 곡선은 화면의 느낌만 강렬하거나 부드럽게 바꿉니다. HDR 소스에만 적용됩니다.",
   "How Play works": "재생 작동 방식",
   "How Watch Together and the window buttons are drawn.":
     "함께 보기와 창 버튼이 표시되는 방식을 설정합니다.",
   "How a show or movie detail page behaves when you open it.":
     "프로그램이나 영화 상세 페이지를 열 때의 동작을 설정합니다.",
-  "How aggressively Harbor rejects shady or mismatched streams before showing them in the picker.":
-    "Harbor가 재생 선택기에 표시하기 전에 의심스럽거나 일치하지 않는 스트림을 얼마나 엄격하게 제외할지 설정합니다.",
-  "How award packs work": "어워드 팩 사용 방법",
-  "How badge packs work": "배지 팩 사용 방법",
   "How big episode cards are in the strip and grid layouts. Bigger cards show larger artwork.":
     "스트립 및 그리드 레이아웃의 에피소드 카드 크기입니다. 카드가 클수록 아트워크도 크게 표시됩니다.",
   "How cards look across Home, Discover, and your library. The preview updates live.":
     "홈, 둘러보기, 라이브러리 전반의 카드 모양을 설정합니다. 미리보기가 실시간으로 업데이트됩니다.",
-  "How dark the gradient behind the featured title on Home is. 100% is the classic look; lower it to let more of the artwork show through.":
-    "홈의 추천 작품 제목 뒤에 표시되는 그라데이션의 어두운 정도입니다. 100%는 기존 스타일이며, 값을 낮추면 아트워크가 더 잘 보입니다.",
   "How episodes are grouped for shows and anime. TVDB is the default: it gives the arc, DVD, and absolute orderings anime fans expect, with no key needed. TMDB keeps the plain aired order. Either way, every episode still plays and marks watched the same.":
     "프로그램과 애니메이션의 에피소드 그룹 방식을 설정합니다. 기본값은 TVDB이며, 키 없이도 애니메이션 팬이 선호하는 스토리 아크, DVD 및 절대 순서를 제공합니다. TMDB는 일반 방영 순서를 유지합니다. 어느 방식을 사용해도 모든 에피소드의 재생 및 시청 완료 처리는 동일합니다.",
   "How far you can boost past 100 percent on the volume bar. Higher settings can get very loud.":
@@ -83,15 +71,7 @@ const catalog05: Record<string, string> = {
   "How fast a held direction keeps moving the focus.":
     "방향을 길게 눌렀을 때 포커스가 계속 이동하는 속도입니다.",
   "How is this build treating you?": "이 빌드는 사용하기 어떤가요?",
-  "How it works": "작동 방식",
-  "How it'll look": "미리보기",
   "How keys behave during playback.": "재생 중 키 작동 방식을 설정합니다.",
-  "How large a backdrop image the TV fetches. It does not change video quality. Balanced is the safe choice on older hardware.":
-    "TV에서 불러올 배경 이미지의 크기입니다. 동영상 화질에는 영향을 주지 않습니다. 구형 하드웨어에서는 균형을 선택하는 것이 안전합니다.",
-  "How long Harbor waits before drifting off.":
-    "Harbor가 유휴 상태로 전환되기 전까지 기다리는 시간입니다.",
-  "How long Harbor waits for each addon to return streams. Aggregators that search many sources can need 45s or more. Results appear as each addon answers, so a longer wait never delays the fast ones.":
-    "각 애드온이 스트림을 반환할 때까지 Harbor가 기다리는 시간입니다. 여러 소스를 검색하는 통합 애드온은 45초 이상 필요할 수 있습니다. 각 애드온이 응답하는 즉시 결과가 표시되므로 대기 시간을 늘려도 빠른 애드온의 결과는 늦어지지 않습니다.",
   "How long a saved frame sticks around before the oldest roll off.":
     "저장된 프레임이 유지되다가 오래된 것부터 삭제되기까지의 시간입니다.",
   "How long files stay": "파일 보관 기간",
@@ -107,11 +87,6 @@ const catalog05: Record<string, string> = {
   "How often the profile screen appears when you have more than one profile.":
     "프로필이 두 개 이상일 때 프로필 화면을 표시하는 빈도입니다.",
   "How packs work": "팩 이용 방법",
-  "How people find you across Harbor.": "사람들이 Harbor 전체에서 나를 찾는 데 사용됩니다.",
-  "How posters appear as they load. Blur up looks smoothest; Fade is lighter on older or low-power devices; Instant turns it off.":
-    "포스터가 로드될 때 표시되는 방식을 설정합니다. 블러 업이 가장 부드럽고, 페이드는 오래되었거나 저사양인 기기에서 더 가벼우며, 즉시는 효과를 끕니다.",
-  "How quickly the Harbor cursor moves with the right stick.":
-    "오른쪽 스틱으로 Harbor 커서를 움직이는 속도입니다.",
   "How sharp the trailer is when you hit the preview button. Auto picks from your connection speed. 1080p and Best merge separate video and audio with the bundled ffmpeg, so they take a beat longer to start.":
     "미리 보기 버튼을 눌렀을 때 재생되는 예고편의 선명도를 설정합니다. 자동은 연결 속도에 맞춰 선택합니다. 1080p와 최고 화질은 내장된 ffmpeg로 별도의 영상과 오디오를 병합하므로 재생 시작이 조금 더 걸립니다.",
   "How sharp trailers play, and when they start on their own.":
@@ -121,37 +96,27 @@ const catalog05: Record<string, string> = {
   "How should the home screen read?": "홈 화면을 어떤 구성으로 표시할까요?",
   "How should we import this folder?": "이 폴더를 어떻게 가져올까요?",
   "How solid the enhanced glass looks.": "향상된 글래스 효과의 불투명도를 설정합니다.",
-  "How subtitles look during playback. Live preview below.":
-    "재생 중 자막이 표시되는 방식을 설정합니다. 아래에서 실시간으로 미리 볼 수 있습니다.",
   "How the 4K and HDR tags beside the title look. Bar draws a vertical accent line and reveals each line as it appears; Chips shows small outlined pills that slide in.":
     "제목 옆의 4K 및 HDR 태그 표시 방식입니다. 막대는 세로 강조선을 그리고 각 줄이 나타날 때 공개하며, 칩은 테두리가 있는 작은 알약 모양 태그가 미끄러져 나타납니다.",
   "How the Home page assembles its rails.": "홈 페이지의 콘텐츠 행 구성 방식을 설정합니다.",
-  "How the buttons map in each context. This is a reference; the layout is fixed.":
-    "상황별 버튼 기능입니다. 참고용이며 배치는 고정되어 있습니다.",
-  "How the canvas works": "캔버스 작동 방식",
   "How the four pillars are weighted": "네 가지 평가 축의 가중치",
   "How the on-screen controls read while you watch.": "시청 중 화면 컨트롤의 표시 방식입니다.",
   "How the volume widget behaves on click and hover.":
     "클릭하거나 마우스를 올렸을 때 음량 위젯의 작동 방식을 설정합니다.",
-  "How this is measured": "측정 방식",
   "How to fix": "해결 방법",
   "How to get this": "이용 방법",
   "How to make an award pack": "수상작 팩 만드는 방법",
   "How you appear in Watch Together, sessions, and chat. Sits on top of your Stremio account.":
     "함께 보기, 세션 및 채팅에서 표시되는 모습입니다. Stremio 계정에 덧붙여 적용됩니다.",
-  Huge: "아주 크게",
   "Hugo Award Winners": "휴고상 수상작",
   Hulu: "Hulu",
   Hungarian: "헝가리어",
   "I already have a TMDB account": "이미 TMDB 계정이 있습니다",
-  "I already have one": "이미 계정이 있습니다",
-  "I authorized it": "승인했습니다",
   "I have my token": "토큰이 있습니다",
   "I have one": "계정이 있습니다",
   "I have saved my recovery code": "복구 코드를 저장했습니다",
   "I need to sign up": "가입해야 합니다",
   "I've saved my recovery code somewhere safe.": "복구 코드를 안전한 곳에 저장했습니다.",
-  "IBM Plex": "IBM Plex",
   ID: "ID",
   "ID prefixes": "ID 접두사",
   "IMDb Top": "IMDb Top",
@@ -163,8 +128,6 @@ const catalog05: Record<string, string> = {
   "Icon only": "아이콘만",
   "Icon packs and single-award art from the community": "커뮤니티의 아이콘 팩 및 개별 어워드 아트",
   "Iconic Long-Runners": "상징적인 장수 시리즈",
-  "Identifies the song with Google Gemini (free tier, no usage cap). Get a key at":
-    "Google Gemini로 노래를 식별합니다(무료 요금제, 사용량 제한 없음). 다음에서 키 받기",
   "Identify every file by its name and pull fresh titles and artwork from TMDB.":
     "파일 이름으로 각 파일을 식별하고 TMDB에서 최신 제목과 아트워크를 가져옵니다.",
   "Identify song": "노래 찾기",
@@ -176,18 +139,10 @@ const catalog05: Record<string, string> = {
   "Idle for now": "현재 유휴 상태",
   "If a stream hasn't started playing in time (a dead source or an addon that's down), automatically try the next available stream. Off by default.":
     "스트림이 제한 시간 내에 재생되지 않으면(작동하지 않는 소스이거나 애드온이 중단된 경우) 사용 가능한 다음 스트림을 자동으로 시도합니다. 기본적으로 꺼져 있습니다.",
-  "If a stream hasn't started playing within 10 seconds (a dead source or an addon that's down), automatically try the next available stream. Off by default.":
-    "스트림이 10초 안에 재생되지 않으면(작동하지 않는 소스 또는 중단된 애드온) 다음 스트림을 자동으로 시도합니다. 기본적으로 꺼져 있습니다.",
   "If a stream or the video player misbehaves, export the player log and attach it above. It saves to your Downloads folder.":
     "스트림이나 동영상 플레이어가 제대로 작동하지 않으면 플레이어 로그를 내보내 위에 첨부하세요. 다운로드 폴더에 저장됩니다.",
   "If disabled, overviews and taglines remain in their original language. (Applies only inside the details page)":
     "비활성화하면 줄거리와 태그라인이 원래 언어로 유지됩니다. (상세 페이지에만 적용)",
-  "If disabled, posters remain in their original language. (Applies only inside the details page)":
-    "비활성화하면 포스터가 원래 언어로 유지됩니다. (상세 페이지에만 적용)",
-  "If disabled, titles remain in their original language.":
-    "비활성화하면 제목이 원래 언어로 유지됩니다.",
-  "If enabled, posters will display the Arabic title. Disable this to keep the original English poster.":
-    "사용하면 포스터에 아랍어 제목이 표시됩니다. 원본 영어 포스터를 유지하려면 사용 중지하세요.",
   "If multiple Rokus appear, pick the one matching your TV's name.":
     "Roku가 여러 대 표시되면 TV 이름과 일치하는 기기를 선택하세요.",
   "If multiple streams are running, your IPTV provider may limit concurrent connections.":
@@ -202,10 +157,6 @@ const catalog05: Record<string, string> = {
     "서버에 연결할 수 없으면 로컬 스트리밍으로 대체하지 않고 재생에 실패합니다. VPN이 서버 기기에서 실행되고 토렌트 트래픽이 이 기기에서 절대 발생하면 안 되는 경우 사용하세요.",
   "If this account has Discord linked, we'll DM you a code to reset your password without the recovery key.":
     "이 계정에 Discord가 연결되어 있으면 복구 키 없이 비밀번호를 재설정할 수 있도록 코드를 DM으로 보내드립니다.",
-  "If video keeps pausing to buffer, or you're on spotty Wi-Fi or a far-away server, this gives Harbor a bigger head start so playback rides through the rough patches.":
-    "버퍼링으로 영상이 자주 멈추거나 Wi-Fi가 불안정하거나 서버가 멀리 있다면 Harbor가 더 많은 데이터를 미리 불러와 불안정한 구간에서도 원활하게 재생합니다.",
-  "If you already rated a title, the imported score replaces it.":
-    "이미 평점을 매긴 작품은 가져온 점수로 대체됩니다.",
   "If you exceed free tier, the Workers Paid plan is $5 per month and bumps the request allowance to 10 million per day.":
     "무료 한도를 초과하면 월 $5의 Workers 유료 요금제로 일일 요청 한도를 1,000만 건까지 늘릴 수 있습니다.",
   "If you left a {service} username, you'll be tagged in the release notes when this lands.":
@@ -214,8 +165,6 @@ const catalog05: Record<string, string> = {
     "Harbor를 사용하면서 비용을 보태고 싶다면 ElfHosted 구독이 가장 유용합니다. 관리형 인스턴스를 이용하는 동시에 Harbor가 의존하는 서버의 운영 비용도 지원할 수 있습니다.",
   "If you were going to send something, send it to ElfHosted above so the servers stay paid for, or to one of the charities below. Both do more good with it.":
     "돈을 보내고 싶다면 위의 ElfHosted에 보내 서버 운영 비용을 지원하거나 아래 자선단체 중 한 곳에 기부해 주세요. 어느 쪽이든 더 좋은 곳에 쓰입니다.",
-  "If you were going to send something, send it to ElfHosted or Stremio above, or to one of the charities below. They all do more good with it.":
-    "후원하고 싶다면 위의 ElfHosted나 Stremio 또는 아래 자선단체 중 하나를 선택하세요. 어느 곳이든 더 가치 있게 사용합니다.",
   "If you would rather give it away": "다른 곳에 기부하고 싶다면",
   "Ignore the paid tiers. Personal use is free, you are not a company. Just pick the first option and keep going.":
     "유료 요금제는 무시하세요. 개인 용도는 무료이며, 회사가 아닙니다. 첫 번째 옵션을 선택하고 계속 진행하세요.",
@@ -235,42 +184,21 @@ const catalog05: Record<string, string> = {
   "Implement the MangaProvider object: popular, search, detail, chapters, pageUrls, and optional tags. Nothing else.":
     "MangaProvider 객체의 popular, search, detail, chapters, pageUrls와 선택 사항인 tags만 구현하세요.",
   Import: "가져오기",
-  "Import JavaScript sources": "JavaScript 소스 가져오기",
   "Import a .zip pack": ".zip 팩 가져오기",
-  "Import a Theme": "테마 가져오기",
   "Import a badge pack": "배지 팩 가져오기",
-  "Import a file instead": "대신 파일 가져오기",
   "Import a folder, keep your sets": "폴더를 가져오고 세트 유지",
-  "Import a set": "세트 가져오기",
-  "Import a theme": "테마 가져오기",
-  "Import a theme file": "테마 파일 가져오기",
-  "Import any pack": "팩 가져오기",
   "Import badge packs (Nuvio)": "배지 팩 가져오기(Nuvio)",
   "Import cancelled": "가져오기 취소됨",
   "Import data from {name}": "{name}에서 데이터 가져오기",
-  "Import failed, try again": "가져오지 못했습니다. 다시 시도하세요",
   "Import folder": "폴더 가져오기",
-  "Import font": "글꼴 가져오기",
   "Import from .nfo files": ".nfo 파일에서 가져오기",
   "Import from Trakt": "Trakt에서 가져오기",
-  "Import from another source": "다른 소스에서 가져오기",
   "Import from file...": "파일에서 가져오기...",
-  "Import from {name}": "{name}에서 가져오기",
   "Import images": "이미지 가져오기",
-  "Import images or .zip": "이미지 또는 .zip 가져오기",
-  "Import ratings": "평점 가져오기",
-  "Import your ratings": "내 평점 가져오기",
-  "Import {n} JavaScript sources": "JavaScript 소스 {n}개 가져오기",
-  "Import {n} JavaScript sources#few": "JavaScript 소스 {n}개 가져오기#few",
-  "Import {n} JavaScript sources#one": "JavaScript 소스 {n}개 가져오기#one",
   Imported: "가져옴",
   "Imported and now playing": "가져오기 완료, 현재 재생 중",
-  "Imported {n} ratings from {name}": "{name}에서 평점 {n}개를 가져왔습니다",
-  "Imported {n} sources": "소스 {n}개를 가져왔습니다",
   "Imported {n} sources, {f} could not load": "소스 {n}개를 가져왔으며 {f}개는 불러오지 못했습니다",
-  "Importing font…": "글꼴 가져오는 중…",
   "Importing {done} / {total}": "가져오는 중 {done} / {total}",
-  "Importing {done} of {total}": "{total}개 중 {done}개 가져오는 중",
   "In Cinema": "극장 상영 중",
   "In Harbor: Settings, Harbor Relay, then": "Harbor에서 설정, Harbor 릴레이로 이동한 다음",
   "In Harbor: Settings, Harbor Relay, then {kbd}. Paste the URL with {code1} as the scheme instead of {code2}.":
@@ -279,8 +207,6 @@ const catalog05: Record<string, string> = {
   "In Theaters": "극장 상영작",
   "In Theaters Now": "현재 극장 상영작",
   "In Watchlist": "관심 목록에 있음",
-  "In a watch party": "워치 파티 참여 중",
-  "In a watch party of {count}": "{count}명과 함께 워치 파티 중",
   "In contention": "후보작",
   "In order: {list}": "순서: {list}",
   "In scene": "장면 속",
@@ -288,7 +214,6 @@ const catalog05: Record<string, string> = {
   "In the player": "플레이어에서",
   "In the running this awards season, from the latest nominations and wins.":
     "이번 시상식 시즌의 최신 후보작과 수상작입니다.",
-  "In the sidebar": "사이드바에서",
   "In this collection": "이 컬렉션의 작품",
   "In watchlist": "시청 목록에 있음",
   "In your local library": "로컬 라이브러리에 있음",
@@ -317,41 +242,28 @@ const catalog05: Record<string, string> = {
   "Injected ad skip (experimental)": "삽입 광고 건너뛰기(실험적)",
   "Injected into a fixed-position layer above the app (pointer-events disabled by default). Wrap in a div with pointer-events:auto to make it interactive.":
     "앱 위의 고정 위치 레이어에 삽입됩니다. 기본적으로 pointer-events가 비활성화됩니다. 상호작용을 허용하려면 pointer-events:auto가 적용된 div로 감싸세요.",
-  "Ink colour": "잉크 색상",
-  "Ink density": "잉크 농도",
   "Insecticide-treated nets. One of the most cost-effective interventions measured.":
     "살충 처리 모기장. 효과가 측정된 개입 중 비용 효율성이 가장 뛰어난 방법 중 하나입니다.",
   Insert: "삽입",
-  "Insert starter": "스타터 삽입",
-  "Inside it, one folder per manga, named like the title.":
-    "그 안에 만화별로 제목과 같은 이름의 폴더를 하나씩 만드세요.",
   "Inside the playback view.": "재생 화면에서 사용됩니다.",
   "Insomnia Lineup": "불면의 라인업",
   Inspector: "검사기",
   Install: "설치",
   "Install Media Assistant": "Media Assistant 설치",
-  "Install SVP once (the free tier is enough). It bundles VapourSynth + svpflow; Harbor reuses them, no extra setup.":
-    "SVP를 한 번 설치하세요. 무료 요금제로 충분합니다. VapourSynth + svpflow가 포함되며 Harbor가 이를 재사용하므로 추가 설정은 필요 없습니다.",
   "Install a Stremio addon and its catalogs show up here as poster rails, ready to browse.":
     "Stremio 애드온을 설치하면 해당 카탈로그가 포스터 목록으로 여기에 표시되어 바로 둘러볼 수 있습니다.",
   "Install a pack": "팩 설치",
   "Install addon": "애드온 설치",
-  "Install an extension": "확장 프로그램 설치",
-  "Install an extension above to get sources":
-    "소스를 이용하려면 위에서 확장 프로그램을 설치하세요",
   "Install default": "기본 설정으로 설치",
   "Install failed": "설치 실패",
   "Install failed.": "설치하지 못했습니다.",
   "Install ffmpeg": "ffmpeg 설치",
-  "Install ffmpeg using your system package manager (apt, dnf, pacman, zypper, etc.).":
-    "시스템 패키지 관리자(apt, dnf, pacman, zypper 등)를 사용하여 ffmpeg를 설치하세요.",
   "Install from URL: paste any manifest or stremio:// link":
     "URL에서 설치: 매니페스트 또는 stremio:// 링크를 붙여넣으세요",
   "Install it in Extensions": "확장 프로그램에서 설치",
   "Install it.": "설치하세요.",
   "Install more shaders in Settings, Shaders to switch between them here.":
     "여기에서 전환하려면 설정의 셰이더에서 셰이더를 더 설치하세요.",
-  "Install pack": "팩 설치",
   "Install wrangler and authenticate:": "wrangler를 설치하고 인증합니다.",
   Installed: "설치됨",
   "Installed addons": "설치된 애드온",
@@ -362,8 +274,6 @@ const catalog05: Record<string, string> = {
   "Installed locally": "로컬에 설치됨",
   "Installed packs": "설치된 팩",
   "Installed shaders": "설치된 셰이더",
-  "Installed sources": "설치된 소스",
-  "Installed via {label}": "{label}(으)로 설치됨",
   "Installed via {name}": "{name}을(를) 통해 설치됨",
   "Installed {title}": "{title} 설치됨",
   Installing: "설치 중",
@@ -375,8 +285,6 @@ const catalog05: Record<string, string> = {
   "Installing...": "설치 중...",
   "Installing…": "설치 중…",
   Instant: "즉시",
-  "Instant Play: clicking Play queues the next stream automatically.":
-    "즉시 재생: 재생을 클릭하면 다음 스트림이 자동으로 대기열에 추가됩니다.",
   "Instant play": "즉시 재생",
   "Instant play on the TV": "TV에서 즉시 재생",
   "Instant playback preparation": "즉시 재생 준비",
@@ -395,27 +303,18 @@ const catalog05: Record<string, string> = {
   "Internet speed / bandwidth": "인터넷 속도 / 대역폭",
   "Interpolates frames for smoother panning, best on anime. Needs a display refresh rate above the video's frame rate, and can stutter on weak GPUs. mpv only.":
     "프레임을 보간하여 화면 이동을 더 부드럽게 하며 애니메이션에 가장 적합합니다. 디스플레이 주사율이 영상 프레임 레이트보다 높아야 하며 성능이 낮은 GPU에서는 끊길 수 있습니다. mpv 전용입니다.",
-  "Interpolation invents frames between the drawn ones, so a pan travels in many small moves instead of a few big jumps.":
-    "보간은 그려진 프레임 사이에 새 프레임을 생성하여, 화면 이동이 몇 번의 큰 도약 대신 여러 번의 작은 움직임으로 이어지게 합니다.",
   Interrupted: "중단됨",
   "Interrupted: re-download to finish": "중단됨: 완료하려면 다시 다운로드하세요",
   "Into the Stars": "별을 향해",
   "Into the Wild": "야생 속으로",
   Intros: "인트로",
-  "Invent your own award types": "나만의 어워드 유형 만들기",
   Invert: "반전",
   "Investigative Docs": "탐사 다큐멘터리",
   Invite: "초대",
-  "Invite a member": "멤버 초대",
   "Invite link": "초대 링크",
-  "Invite member": "멤버 초대",
-  "Invite only": "초대 전용",
   "Invite via link": "링크로 초대",
-  "Invited by {name}": "{name} 님이 초대함",
-  Invites: "초대",
   "Is the channel playing right?": "채널이 제대로 재생되고 있나요?",
   Isekai: "이세계",
-  "Issue #{ticket}": "이슈 #{ticket}",
   Issues: "문제",
   "It goes to a quick review, then it's live for everyone.":
     "간단한 검토를 거친 후 모두에게 공개됩니다.",
@@ -427,10 +326,6 @@ const catalog05: Record<string, string> = {
     "현재 오프라인 상태인 것 같습니다. 무료 재생목록에는 종료된 채널이 포함되는 경우가 많으므로 보통 다른 채널을 클릭하면 시청할 수 있습니다.",
   "It manages profiles and can't be deleted. Hand primary to another profile to delete this one.":
     "이 프로필은 다른 프로필을 관리하며 삭제할 수 없습니다. 이 프로필을 삭제하려면 기본 프로필 권한을 다른 프로필로 이전하세요.",
-  "It may be invite only, or it no longer exists.":
-    "초대 전용이거나 더 이상 존재하지 않는 그룹일 수 있습니다.",
-  "It may be rate limiting or temporarily down. Try again, or switch to another source.":
-    "요청 제한 중이거나 일시적으로 중단되었을 수 있습니다. 다시 시도하거나 다른 소스로 전환하세요.",
   "It only runs when you tap that button, so it never costs anything unless you ask.":
     "이 버튼을 누를 때만 실행되므로 직접 요청하지 않으면 비용이 발생하지 않습니다.",
   "It replies with your numeric ID. Copy that number. Paste it into the":
@@ -441,8 +336,6 @@ const catalog05: Record<string, string> = {
   Italic: "기울임꼴",
   Italy: "이탈리아",
   "JMAF (detail logo)": "JMAF(상세 로고)",
-  "JPEG / PNG / WebP. Big files auto-compress to fit.":
-    "JPEG / PNG / WebP. 큰 파일은 크기에 맞게 자동 압축됩니다.",
   "JSON (.json)": "JSON (.json)",
   Japan: "일본",
   "Japan Media Arts Festival": "일본 미디어 예술제",
@@ -453,8 +346,6 @@ const catalog05: Record<string, string> = {
   "Jina API key (optional)": "Jina API 키(선택 사항)",
   "Jina Reader": "Jina Reader",
   Join: "참여",
-  "Join Harbor": "Harbor 가입",
-  "Join group": "그룹 참여",
   "Join the same network your TV is on, not the guest one.":
     "게스트 네트워크가 아닌 TV와 동일한 네트워크에 연결하세요.",
   "Join this group to post and see what everyone is watching.":
@@ -483,8 +374,6 @@ const catalog05: Record<string, string> = {
   "Jump to latest": "최신 항목으로 이동",
   "Jump to live edge": "실시간 방송 지점으로 이동",
   "Jump to now": "현재로 이동",
-  "Jump to page": "페이지로 이동",
-  "Jump to spread": "펼침면으로 이동",
   "Jump to start": "처음으로 이동",
   "Jump to the top-bar search from anywhere.": "어디서나 상단 바 검색으로 이동합니다.",
   "Just added": "최근 추가순",
@@ -537,8 +426,6 @@ const catalog05: Record<string, string> = {
   "New recovery key": "새 복구 키",
   Copy: "복사",
   Done: "완료",
-  "Keep Dolby Vision, HDR10, HLG. Drop SDR.":
-    "Dolby Vision, HDR10, HLG는 유지하고 SDR은 제외합니다.",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
     "Harbor를 클릭 한 번으로 여세요. 종료하는 대신 시스템 트레이로 닫고 트레이 메뉴에서 제어할 수 있습니다. 이 설정도 트레이 메뉴에 실시간으로 반영됩니다.",
   "Keep Watching": "이어서 시청",
@@ -549,12 +436,8 @@ const catalog05: Record<string, string> = {
   "Keep controlling Harbor in the background": "백그라운드에서도 Harbor 계속 제어",
   "Keep downloading after you leave": "나간 후에도 다운로드 계속",
   "Keep frames for": "프레임 보관 기간",
-  "Keep going in the manga behind the anime you've been watching":
-    "시청 중인 애니메이션의 원작 만화를 계속 읽어 보세요",
-  "Keep it": "유지",
   "Keep it under 280 characters": "280자 이내로 작성하세요",
   "Keep it up": "잘하고 있어요",
-  "Keep original": "원본 유지",
   "Keep picking": "계속 선택",
   "Keep same source on next episode": "다음 에피소드에서 같은 소스 유지",
   "Keep setting up": "설정 계속하기",
@@ -567,11 +450,8 @@ const catalog05: Record<string, string> = {
   "Keep the next episode visible": "다음 에피소드 표시 유지",
   "Keep the original look but apply your size and position.":
     "원본 모양을 유지하면서 크기와 위치만 적용합니다.",
-  "Keep the original look, scaled by your size. It multiplies the built-in size, so different releases can still differ.":
-    "원래 모양을 유지하면서 설정한 크기에 맞춰 조정합니다. 내장 크기에 배율을 적용하므로 릴리스마다 여전히 차이가 날 수 있습니다.",
   "Keep the presence visible when playback is paused.":
     "재생이 일시 정지된 동안에도 활동 상태를 계속 표시합니다.",
-  "Keep typing, or paste the full list URL.": "계속 입력하거나 전체 목록 URL을 붙여 넣으세요.",
   "Keep watching": "이어서 시청",
   "Keep your local time visible during fullscreen playback and choose how it looks.":
     "전체 화면 재생 중에도 현지 시간을 표시하고 모양을 선택합니다.",
@@ -590,7 +470,6 @@ const catalog05: Record<string, string> = {
   "Key rejected. Check it on Library & metadata.":
     "키가 거부되었습니다. 라이브러리 및 메타데이터에서 확인하세요.",
   Keyboard: "키보드",
-  "Keyboard size": "키보드 크기",
   "Kids & Family": "키즈 및 가족",
   "Kids profile": "어린이 프로필",
   "Kids profiles are not available in Big Picture yet.":
@@ -615,7 +494,6 @@ const catalog05: Record<string, string> = {
   "Kung Fu & Chaos": "쿵푸와 혼돈",
   LANGUAGE: "언어",
   "LOOK & FEEL": "화면 및 스타일",
-  LTR: "LTR",
   "Label the subfolders inside the folder you pick, and each one becomes its own set (like Heroes or Cats). Loose images in the folder go to Uploads.":
     "선택한 폴더 안의 하위 폴더에 이름을 지정하면 각 폴더가 별도 세트(예: 히어로 또는 고양이)가 됩니다. 폴더에 바로 들어 있는 이미지는 업로드 항목으로 이동합니다.",
   "Landmark winners in science fiction and fantasy": "SF와 판타지의 기념비적인 수상작",
@@ -625,8 +503,6 @@ const catalog05: Record<string, string> = {
   "Languages & subtitles": "언어 및 자막",
   "Languages on the TV": "TV 언어",
   Large: "크게",
-  "Large centered cover on a dark card with the disc behind it.":
-    "어두운 카드 중앙에 큰 표지가 있고 그 뒤에 디스크가 있습니다.",
   Larger: "더 크게",
   Largest: "가장 큰 파일",
   "Largest Lead": "최대 점수 차",
@@ -641,19 +517,15 @@ const catalog05: Record<string, string> = {
     "마지막 소스가 아직 디브리드에 실제로 캐시되지 않았습니다. 다른 소스를 시도합니다.",
   "Last synced {n}s ago.": "마지막 동기화: {n}초 전",
   "Last updated {ago}": "마지막 업데이트: {ago}",
-  "Last watched {when}": "마지막 시청 {when}",
   "Late Night": "심야",
   "Late Show": "심야 쇼",
   "Late-night chapters": "심야의 이야기",
-  "Late-night sci-fi crew": "심야 SF 모임",
   Later: "나중에",
   Latest: "최신",
-  "Latest chapters": "최신 챕터",
   "Laugh Out Loud": "포복절도 코미디",
   "Launch straight into Big Picture when Harbor starts": "Harbor 시작 시 빅 픽처로 바로 실행합니다",
   "Launch straight into Big Picture when Harbor starts. Press Esc at any time to leave.":
     "Harbor 시작 시 빅 픽처로 바로 실행합니다. 언제든 Esc를 누르면 종료됩니다.",
-  Layout: "레이아웃",
   "Layout editor": "레이아웃 편집기",
   "Layout name": "레이아웃 이름",
   "Layout, time format and volume style apply when you save.":
@@ -670,14 +542,12 @@ const catalog05: Record<string, string> = {
   "Leave & watch live": "나가서 라이브 시청",
   "Leave Big Picture": "빅 픽처 종료",
   "Leave Big Picture and open settings": "Big Picture를 종료하고 설정 열기",
-  "Leave a comment. No links.": "댓글을 남겨 주세요. 링크는 입력할 수 없습니다.",
   "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
     "비워 두면 꺼진 상태로 유지됩니다. URL을 입력하면 직접 운영하는 서버를 사용합니다. 어느 쪽이든 아래 비공개 모드는 모든 연결을 중단합니다.",
   "Leave empty to use your RPDB key above. Or paste":
     "위의 RPDB 키를 사용하려면 비워 두세요. 또는 다음을 붙여넣으세요",
   "Leave everything below it alone. Scroll down, click {b1}, then {b2}. Copy the long string it shows you (you only see it once) and bring it back here.":
     "아래의 나머지 항목은 그대로 두세요. 아래로 스크롤해 {b1}을(를) 클릭한 다음 {b2}을(를) 클릭합니다. 표시되는 긴 문자열을 복사해 여기로 가져오세요. 이 문자열은 한 번만 표시됩니다.",
-  "Leave group": "그룹 나가기",
   "Leave room": "방 나가기",
   "Leave setup": "설정 종료",
   "Leave setup?": "설정을 종료할까요?",
@@ -690,7 +560,6 @@ const catalog05: Record<string, string> = {
   "Leave what you're watching?": "시청을 종료할까요?",
   Left: "왼쪽",
   "Left edge": "왼쪽 가장자리",
-  "Left to right": "왼쪽에서 오른쪽",
   "Leftover installers from past updates, cached trailers, and casting scratch files. Harbor clears old ones on launch, keeping only the most recent installer.":
     "이전 업데이트에서 남은 설치 파일, 캐시된 예고편, 캐스팅 임시 파일입니다. Harbor는 실행할 때 이전 파일을 정리하고 가장 최근 설치 파일만 보관합니다.",
   Legal: "법적 고지",
@@ -698,8 +567,6 @@ const catalog05: Record<string, string> = {
   "Leone, Corbucci, dust and dynamite": "Leone, Corbucci, 먼지와 다이너마이트",
   Less: "접기",
   "Less bass": "저음 줄이기",
-  "Let structural tiers auto-apply": "구조 기반 등급 자동 적용 허용",
-  "Let the TV keep its own theme": "TV의 자체 테마 유지",
   "Let your Discord friends see what you are watching, with the show poster and a live progress bar.":
     "Discord 친구가 프로그램 포스터와 실시간 진행률 표시줄을 통해 내가 시청 중인 콘텐츠를 볼 수 있게 합니다.",
   "Let your Discord friends see what you are watching, with the show poster and a live progress bar. Desktop only, and only your own Discord client is involved (nothing touches a Harbor server).":
@@ -708,7 +575,6 @@ const catalog05: Record<string, string> = {
     "상단 커버 없이 전체 페이지 배경이 보이게 합니다.",
   "Let your graphics card do the heavy lifting of decoding video. It saves battery and keeps the CPU cool. Auto is right for almost everyone; only switch if playback looks wrong or won't start.":
     "그래픽 카드가 영상 디코딩을 처리하게 합니다. 배터리를 절약하고 CPU 발열을 줄여 줍니다. 대부분은 자동이 적합하며, 화면이 비정상적이거나 재생이 시작되지 않을 때만 변경하세요.",
-  "Letter spacing": "자간",
   Letterboxd: "Letterboxd",
   "Letterboxd Reviews": "Letterboxd 리뷰",
   "Letterboxd connection": "Letterboxd 연결",
@@ -722,7 +588,6 @@ const catalog05: Record<string, string> = {
   "Library & metadata": "라이브러리 및 메타데이터",
   "Library and addons will sync in once you're past setup.":
     "설정을 마치면 보관함과 애드온이 동기화됩니다.",
-  "Library intelligence": "라이브러리 지능형 기능",
   "Library is empty. Nothing to repair.": "라이브러리가 비어 있습니다. 복구할 항목이 없습니다.",
   "Library is everything from Stremio, Trakt, and this device; Hide watched leaves only what you haven't watched yet. History is what you've watched. Local is files on your computer.":
     "라이브러리에는 Stremio, Trakt 및 이 기기의 모든 항목이 포함되며, '시청한 항목 숨기기'를 켜면 아직 보지 않은 작품만 남습니다. 기록에는 시청한 작품이 표시됩니다. 로컬에는 컴퓨터의 파일이 표시됩니다.",
@@ -737,7 +602,6 @@ const catalog05: Record<string, string> = {
   "Share a collection on the Collections page to show it here.":
     "여기에 표시하려면 컬렉션 페이지에서 컬렉션을 공유하세요.",
   "Add a collection": "컬렉션 추가",
-  "Library sources": "라이브러리 소스",
   "Library, watch progress, and addon collection sync from this account.":
     "이 계정에서 라이브러리, 시청 진행 상황, 애드온 컬렉션을 동기화합니다.",
   "Library, watch progress, and addons are syncing.":
@@ -749,32 +613,20 @@ const catalog05: Record<string, string> = {
   "Lighter (w300)": "저용량(w300)",
   "Lightest, for weaker cards.": "가장 가벼워 성능이 낮은 그래픽 카드에 적합합니다.",
   "Lights Out": "불을 끄고",
-  "Like comment": "댓글 좋아요",
   "Like list": "목록 좋아요",
   "Liked Films": "좋아요 표시한 영화",
-  "Likely cam": "캠 버전 가능성",
   "Limit reached": "한도에 도달했습니다.",
   "Limited Series & Miniseries": "리미티드 시리즈 및 미니시리즈",
-  "Line height": "줄 높이",
   "Line spacing": "줄 간격",
-  "Line tracker": "줄 추적기",
-  "Line {line}": "{line}행",
-  "Line-free video mode": "밝은 선 제거 모드",
   "Lineups not available yet.": "아직 라인업 정보가 없습니다.",
   Link: "링크",
-  "Link Discord": "Discord 연결",
   "Link Letterboxd and the films and lists you keep there show up right here.":
     "Letterboxd를 연결하면 그곳에 모아 둔 영화와 목록이 바로 여기에 표시됩니다.",
   "Link Simkl and everything you watch shows up right here.":
     "Simkl을 연결하면 시청한 모든 항목이 여기에 표시됩니다.",
-  "Link a title": "제목 연결",
   "Link and social": "링크 및 소셜",
   "Link copied": "링크 복사됨",
-  "Linked as {username}": "{username}(으)로 연결됨",
-  "Linked to a real Stremio account.": "실제 Stremio 계정에 연결되었습니다.",
-  "Linked to your Harbor account.": "Harbor 계정에 연결되었습니다.",
   "Links are not allowed in comments": "댓글에는 링크를 사용할 수 없습니다",
-  "Links open in a new tab automatically.": "링크는 자동으로 새 탭에서 열립니다.",
   "Liquid Glass": "리퀴드 글래스",
   "Liquid glass": "리퀴드 글래스",
   List: "목록",
@@ -785,8 +637,6 @@ const catalog05: Record<string, string> = {
   "List renamed": "목록 이름을 변경했습니다",
   "List settings": "목록 설정",
   "List view": "목록 보기",
-  "Listed collections will appear in community browse when that rolls out.":
-    "공개된 컬렉션은 커뮤니티 탐색 기능이 출시되면 표시됩니다.",
   Listen: "듣기",
   Listening: "듣는 중",
   "Listening for Harbors": "Harbor 검색 중",
@@ -795,7 +645,6 @@ const catalog05: Record<string, string> = {
   Literary: "문학",
   Live: "라이브",
   "Live & Upcoming": "라이브 및 예정",
-  "Live EPG": "실시간 EPG",
   "Live TV": "실시간 TV",
   "Live TV caches": "라이브 TV 캐시",
   "Live TV can't be synced in a watch party, so playing {name} will leave your party. Everyone else can keep watching together.":
@@ -804,27 +653,22 @@ const catalog05: Record<string, string> = {
   "Live TV reminder": "라이브 TV 알림",
   "Live TV source": "라이브 TV 소스",
   "Live TV sources": "라이브 TV 소스",
-  "Live TV · {scope} · {minutes} min lead": "라이브 TV · {scope} · {minutes}분 전",
   "Live Wire": "에너지의 화신",
   "Live action": "실사",
   "Live channel": "라이브 채널",
   "Live controller preview": "컨트롤러 실시간 미리보기",
   "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
     "실시간 얼굴 스캔은 기기 내 AI 모델을 불러오므로 재생 중 RAM, CPU 및 GPU 사용량이 크게 늘어날 수 있습니다. Harbor가 느려지거나 기기가 뜨거워지면 이 기능을 끄세요.",
-  "Live for everyone": "모두에게 공개",
   "Live preview": "실시간 미리보기",
   "Live preview is on. Done and Save both keep what you've picked as your Custom theme. Reset reverts the editor to the saved palette.":
     "실시간 미리보기가 켜져 있습니다. 완료와 저장 모두 선택한 내용을 사용자 지정 테마로 유지합니다. 초기화를 누르면 편집기가 저장된 팔레트로 되돌아갑니다.",
   "Live state of Harbor's own P2P engine on this machine.":
     "이 기기에서 실행 중인 Harbor 자체 P2P 엔진의 실시간 상태입니다.",
-  "Live streams that actually work.": "실제로 작동하는 라이브 스트림입니다.",
   "Live sync": "실시간 동기화",
   "Live web": "실시간 웹",
-  "Live web (Jina Reader)": "실시간 웹(Jina Reader)",
   "Live-injected into the document. Use it to retheme buttons, change spacing, recolor anything.":
     "문서에 실시간으로 삽입됩니다. 버튼 테마, 간격, 색상 등을 변경할 수 있습니다.",
   "Living-room focus, floating glass chrome.": "거실 환경에 최적화된 플로팅 글래스 UI입니다.",
-  "Ln {line}, Col {col}": "줄 {line}, 열 {col}",
   "Load a .srt or .ass from your computer": "컴퓨터에서 .srt 또는 .ass 불러오기",
   "Load effect": "로드 효과",
   "Load file": "파일 불러오기",
@@ -837,24 +681,11 @@ const catalog05: Record<string, string> = {
   "Loaded {name}": "{name} 불러옴",
   Loading: "로딩 중",
   "Loading Letterboxd…": "Letterboxd 불러오는 중…",
-  "Loading book collections…": "도서 컬렉션 불러오는 중…",
   "Loading channels…": "채널 로드 중…",
-  "Loading chapter": "챕터 불러오는 중",
-  "Loading chapter list…": "챕터 목록 불러오는 중…",
-  "Loading chapter...": "챕터 불러오는 중...",
-  "Loading chapters...": "챕터 목록 불러오는 중...",
-  "Loading chapter…": "챕터 불러오는 중…",
-  "Loading eBook…": "eBook 불러오는 중…",
-  "Loading environment details…": "환경 세부 정보 불러오는 중…",
   "Loading episodes...": "에피소드 불러오는 중...",
-  "Loading extensions...": "확장 프로그램을 불러오는 중...",
-  "Loading extensions…": "확장 프로그램 불러오는 중…",
   "Loading favorites from other providers…": "다른 제공업체에서 즐겨찾기 불러오는 중…",
   "Loading favorites…": "즐겨찾기 불러오는 중…",
   "Loading friends' reviews…": "친구의 리뷰 불러오는 중…",
-  "Loading groups": "그룹 불러오는 중",
-  "Loading history": "기록 불러오는 중",
-  "Loading models…": "모델 불러오는 중…",
   "Loading more channels ({n1} of {n2})": "채널 더 불러오는 중({n1}/{n2})",
   "Loading more channels ({shown} of {total})": "채널 더 불러오는 중({shown}/{total})",
   "Loading more collections...": "컬렉션 더 불러오는 중...",
@@ -867,7 +698,6 @@ const catalog05: Record<string, string> = {
     "프로그램 편성표 불러오는 중… 그동안 채널을 재생할 수 있습니다.",
   "Loading settings": "설정 불러오는 중",
   "Loading shows...": "시리즈 불러오는 중...",
-  "Loading sources...": "소스를 불러오는 중...",
   "Loading subtitle addons…": "자막 애드온 불러오는 중…",
   "Loading the catalog": "카탈로그 불러오는 중",
   "Loading trailer": "예고편 불러오는 중",
@@ -877,7 +707,6 @@ const catalog05: Record<string, string> = {
   "Loading your history…": "기록을 불러오는 중…",
   "Loading your library...": "라이브러리 불러오는 중...",
   "Loading your library…": "라이브러리 불러오는 중…",
-  "Loading your manga sources": "만화 소스 불러오는 중",
   "Loading {hostname}": "{hostname} 불러오는 중",
   "Loading {label}": "{label} 불러오는 중",
   "Loading {name}...": "{name} 불러오는 중...",
@@ -890,16 +719,12 @@ const catalog05: Record<string, string> = {
     "백업 파일을 불러와 포함된 항목만 정확히 복원하며 나머지 설정은 변경하지 않습니다. 이 기기의 Stremio 로그인 상태는 그대로 유지됩니다.",
   "Loads full-resolution artwork instead of the lighter, softer version.":
     "가볍고 부드러운 버전 대신 전체 해상도 아트워크를 불러옵니다.",
-  "Loads full-resolution episode artwork (original) instead of lighter w300 images. Turn off for slow connections or low-end devices.":
-    "가벼운 w300 이미지 대신 원본 해상도의 에피소드 아트워크를 불러옵니다. 연결이 느리거나 저사양 기기에서는 끄세요.",
   "Loads more of the video ahead of time before playing. Smoother on weak connections, uses a little more memory and takes a moment longer to start.":
     "재생 전에 영상 데이터를 더 많이 미리 불러옵니다. 불안정한 연결에서 더 부드럽지만 메모리를 조금 더 사용하고 시작이 약간 늦어집니다.",
   Local: "로컬",
   "Local engine": "로컬 엔진",
   "Local engine address": "로컬 엔진 주소",
-  "Local folder": "로컬 폴더",
   "Local library": "로컬 라이브러리",
-  "Local only": "로컬 전용",
   "Local playback preference (Ask / Play local / Stream)":
     "로컬 재생 기본 설정(묻기 / 로컬 재생 / 스트리밍)",
   "Local storage is full, these ratings live on your account only.":
@@ -914,16 +739,12 @@ const catalog05: Record<string, string> = {
   "Lock player controls ({binding})": "플레이어 조작 잠금 ({binding})",
   "Lock sidebar tabs": "사이드바 탭 잠금",
   "Lock to season server": "시즌 서버로 고정",
-  "Locked until": "다음까지 잠김",
   "Locks only activate once a PIN is set.": "PIN을 설정해야 잠금이 활성화됩니다.",
-  "Login to Stremio": "Stremio에 로그인",
   Logo: "로고",
   "Logo & app icon": "로고 및 앱 아이콘",
   "Logo & icon": "로고 및 아이콘",
-  "Logo URL (optional, auto-detected if blank)": "로고 URL(선택 사항, 비워 두면 자동 감지)",
   "Logo position": "로고 위치",
   "Logo reset to default": "로고를 기본값으로 초기화했습니다",
-  "Logo size": "로고 크기",
   Logos: "로고",
   "Logos and backdrops where TMDB comes up empty.": "TMDB에 없는 로고와 배경 이미지입니다.",
   "Lone Stars": "고독한 스타",
@@ -931,27 +752,22 @@ const catalog05: Record<string, string> = {
   "Long Balls %": "롱 패스 성공률",
   "Long string with a colon in it. Copy it. Paste it into the":
     "콜론이 포함된 긴 문자열입니다. 복사하여 위의",
-  "Long strip": "세로 스크롤",
   "Long-press the box to paste.": "상자를 길게 눌러 붙여넣으세요.",
   "Long-running comforts and new chapters worth pressing play on.":
     "오래 이어지는 편안함과 지금 재생할 만한 새로운 이야기입니다.",
   "Longest binge": "최장 연속 시청",
   Look: "모양",
-  "Look any of them up on Charity Navigator": "Charity Navigator에서 원하는 단체를 검색해 보세요",
   "Look at your TV.": "TV를 확인하세요.",
   "Look at your TV. It is already showing a new code. Scan that one.":
     "TV를 확인하세요. 이미 새 코드가 표시되고 있습니다. 해당 코드를 스캔하세요.",
   "Look offline to others": "다른 사람에게 오프라인으로 표시",
   'Looking for "{q}"': '"{q}" 검색 중',
-  "Looking for Harbor in your browser, the phone remote, or the manga reader remote? They moved to the Remotes page.":
-    "브라우저용 Harbor, 휴대폰 리모컨 또는 만화 리더 리모컨을 찾고 계신가요? 이제 리모컨 페이지에서 이용할 수 있습니다.",
   "Looking for peers…": "피어 찾는 중…",
   "Looking for sources": "소스 찾는 중",
   "Looking for sources…": "소스 찾는 중…",
   "Looking for subtitles…": "자막 찾는 중…",
   "Looking for who is on screen": "화면에 나온 인물 찾는 중",
   "Looking...": "검색 중...",
-  "Looking…": "찾는 중…",
   "Looks good": "좋습니다",
   "Looks like a re-configure of {name}. We'll replace the existing entry so you don't end up with two copies.":
     "{name}을 다시 구성하는 것으로 보입니다. 항목이 중복되지 않도록 기존 항목을 교체합니다.",
@@ -967,8 +783,6 @@ const catalog05: Record<string, string> = {
   "Lower it to let more of the artwork show through.": "값을 낮추면 아트워크가 더 잘 보입니다.",
   "Lower subtitles": "자막 내리기",
   "Lower volume (hold Shift for big steps).": "볼륨을 낮춥니다(큰 폭으로 조절하려면 Shift를 누름).",
-  "Loyalties shatter as the survivors realize the enemy has been among them all along.":
-    "생존자들은 적이 줄곧 자신들 사이에 있었다는 사실을 깨닫고, 서로의 믿음은 산산이 무너집니다.",
   "Lunch-break comedies and slow-cooker dramas, ready when you are.":
     "점심시간용 코미디와 천천히 무르익는 드라마가 준비되어 있습니다.",
   "M3U URL": "M3U URL",
@@ -978,12 +792,10 @@ const catalog05: Record<string, string> = {
   MAL: "MAL",
   "MAL Client ID": "MAL 클라이언트 ID",
   "MAL Score": "MAL 평점",
-  "MAL rows": "MAL 행",
   MB: "MB",
   MDBList: "MDBList",
   "MDBList API key": "MDBList API 키",
   "MDBList · Letterboxd and Trakt scores": "MDBList · Letterboxd 및 Trakt 평점",
-  "MDBList's aggregate score across all sources.": "모든 소스를 종합한 MDBList 점수입니다.",
   "MGM+": "MGM+",
   "MKV container unsupported": "MKV 컨테이너 지원 안 됨",
   MLB: "MLB",
@@ -1010,7 +822,6 @@ const catalog05: Record<string, string> = {
   "Make it bigger for a TV across the room, smaller for a desk monitor.":
     "멀리서 보는 TV에서는 크게, 책상 위 모니터에서는 작게 설정하세요.",
   "Make it yours": "나만의 공간으로 꾸미기",
-  "Make one folder for your library.": "라이브러리용 폴더 하나를 만드세요.",
   "Make sure the Roku is powered on and on the same Wi-Fi as your computer.":
     "Roku가 켜져 있고 컴퓨터와 동일한 Wi-Fi에 연결되어 있는지 확인하세요.",
   "Make the featured banner on Home bigger and sharper.":
@@ -1018,18 +829,11 @@ const catalog05: Record<string, string> = {
   "Make this the primary profile": "이 프로필을 기본 프로필로 설정",
   "Make your first collection": "첫 컬렉션 만들기",
   "Make your own": "직접 만들기",
-  "Make your own in the Theme Studio, or import one a friend shared.":
-    "테마 스튜디오에서 직접 만들거나 친구가 공유한 테마를 가져오세요.",
-  "Make your own source": "나만의 소스 만들기",
   Manage: "관리",
-  "Manage Servers": "서버 관리",
   "Manage addon": "애드온 관리",
-  "Manage connection": "연결 관리",
-  "Manage eBook sources": "eBook 소스 관리",
   "Manage every place Harbor can read from, whether it lives on disk or across the web.":
     "디스크나 웹 등 Harbor에서 읽을 수 있는 모든 위치를 관리하세요.",
   "Manage members and posts": "멤버 및 게시물 관리",
-  "Manage profiles": "프로필 관리",
 };
 
 export default catalog05;

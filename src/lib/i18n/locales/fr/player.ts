@@ -2,9 +2,6 @@ const player: Record<string, string> = {
   ", then try again.": ", puis réessayez.",
   "2nd": "2e",
   "About this title": "À propos de ce titre",
-  "Add a TMDB key in Settings to see the cast for every title.":
-    "Ajoutez une clé TMDB dans les paramètres pour voir la distribution de chaque titre.",
-  "Align {dir}": "Aligner {dir}",
   "All languages": "Toutes les langues",
   "Always keep on this device": "Toujours conserver sur cet appareil",
   "Any quality": "Toutes les qualités",
@@ -25,11 +22,8 @@ const player: Record<string, string> = {
   "Burn in subtitles": "Incruster les sous-titres",
   "Cache buffering": "Mise en mémoire tampon du cache",
   "Cached only": "En cache uniquement",
-  "Cached only ({n})": "En cache uniquement ({n})",
   "Cancel autoplay": "Annuler la lecture automatique",
   "Cancel timer": "Annuler le minuteur",
-  "Cast information isn't available for this title.":
-    "Les informations sur la distribution ne sont pas disponibles pour ce titre.",
   "Cast to a device": "Diffuser sur un appareil",
   "Cast to TV or speaker": "Diffuser sur un téléviseur ou une enceinte",
   "Casting comes with the mpv backend": "La diffusion est incluse avec le moteur mpv",
@@ -96,7 +90,6 @@ const player: Record<string, string> = {
   "Failed: {message}": "Échec : {message}",
   "Find closer match": "Trouver une meilleure correspondance",
   "Find more subtitles": "Trouver d’autres sous-titres",
-  "Flagged shown": "Éléments signalés affichés",
   "Force your look onto subtitles that carry their own styling.":
     "Applique votre style aux sous-titres qui possèdent leur propre mise en forme.",
   "Forced only": "Sous-titres forcés uniquement",
@@ -117,12 +110,9 @@ const player: Record<string, string> = {
   "HW decode": "Décodage matériel",
   "Ignore this title": "Ignorer ce titre",
   "Imported and now playing": "Importé et en cours de lecture",
-  "Instant Play: clicking Play queues the next stream automatically.":
-    "Lecture instantanée : cliquer sur Lecture met automatiquement le flux suivant en file d’attente.",
   "Is the channel playing right?": "La chaîne fonctionne-t-elle correctement ?",
   "Jump to live edge": "Revenir au direct",
   "Just the next show: {title}": "Uniquement le programme suivant : {title}",
-  "Letter spacing": "Espacement des lettres",
   "Limit reached": "Limite atteinte",
   "Line spacing": "Interligne",
   "Load a .srt or .ass from your computer":
@@ -139,8 +129,6 @@ const player: Record<string, string> = {
   "Looking for subtitles…": "Recherche de sous-titres…",
   "Lower subtitles": "Baisser les sous-titres",
   "Manage recording": "Gérer l’enregistrement",
-  "Manual mode: clicking Play opens the source picker here.":
-    "Mode manuel : cliquer sur Lecture ouvre ici le sélecteur de source.",
   "Manual source FPS": "Fréquence d’images manuelle de la source",
   "Match estimate": "Estimation de la correspondance",
   "Match evidence": "Indices de correspondance",
@@ -148,17 +136,13 @@ const player: Record<string, string> = {
     "Comparez ces sous-titres aux dialogues et corrigez à la fois le décalage et la dérive progressive.",
   "More subtitle options": "Plus d’options de sous-titres",
   "Movie's too new": "Film trop récent",
-  "Movie's too new. Subtitles haven't been published yet.":
-    "Film trop récent. Les sous-titres n’ont pas encore été publiés.",
   "mpv is required for recording. Install mpv and restart Harbor.":
     "mpv est requis pour l’enregistrement. Installez mpv, puis redémarrez Harbor.",
   "Mute · M": "Couper le son · M",
-  "Name your first template": "Nommez votre premier modèle",
   "Name your look": "Nommez votre style",
   "Never show the content advisory for this title again":
     "Ne plus jamais afficher l’avertissement sur le contenu pour ce titre",
   "New look name": "Nom de la nouvelle apparence",
-  "New template name": "Nom du nouveau modèle",
   "Next and Previous behavior": "Comportement de Suivant et Précédent",
   "Next and Previous follow this show": "Suivant et Précédent suivent cette série",
   "Next and Previous follow your queue": "Suivant et Précédent suivent votre file d’attente",
@@ -174,11 +158,8 @@ const player: Record<string, string> = {
   "No favorites yet. Star a channel to pin it here.":
     "Aucun favori pour le moment. Ajoutez une chaîne aux favoris pour l’épingler ici.",
   "No program info available": "Aucune information disponible sur le programme",
-  "No sources cached": "Aucune source en cache",
-  "No styling": "Aucun style",
   "No subtitles found yet. Try the search at the bottom.":
     "Aucun sous-titre trouvé pour le moment. Essayez la recherche en bas.",
-  "No subtitles found.": "Aucun sous-titre trouvé.",
   "No tracks match these filters. Try toggling HI/SDH or Forced.":
     "Aucune piste ne correspond à ces filtres. Essayez d’activer ou de désactiver HI/SDH ou Forcés.",
   "No unsaved changes": "Aucune modification non enregistrée",
@@ -225,10 +206,8 @@ const player: Record<string, string> = {
   "Return to full window": "Revenir à la fenêtre entière",
   "Same file": "Même fichier",
   "Save as a new look": "Enregistrer comme nouveau style",
-  "Save as a new template": "Enregistrer comme nouveau modèle",
   "Save look": "Enregistrer le style",
   "Save this look": "Enregistrer ce style",
-  "Save this look as a template": "Enregistrer ce style comme modèle",
   "Save to": "Enregistrer dans",
   "Saved as .ts (works in mpv, VLC, ffmpeg)":
     "Enregistré au format .ts (fonctionne avec mpv, VLC et ffmpeg)",
@@ -251,12 +230,8 @@ const player: Record<string, string> = {
   "Show as second subtitle": "Afficher comme deuxième sous-titre",
   "Show details": "Afficher les détails",
   "Show downloaded file": "Afficher le fichier téléchargé",
-  "Show flagged ({n})": "Afficher les éléments signalés ({n})",
-  "Show HI/SDH": "Afficher HI/SDH",
   "Show in folder": "Afficher dans le dossier",
   "Show others' drawings": "Afficher les dessins des autres",
-  "Show sources hidden by the trust filter":
-    "Afficher les sources masquées par le filtre de confiance",
   "Show {langs} only": "Afficher uniquement en {langs}",
   "Skip Credits": "Passer le générique",
   "Skip Intro": "Passer l’introduction",
@@ -307,8 +282,6 @@ const player: Record<string, string> = {
   "Switch to program guide": "Passer au guide des programmes",
   "The host starts playback for the whole room.": "L’hôte lance la lecture pour toute la salle.",
   "The streaming server didn't come back up.": "Le serveur de streaming n’a pas redémarré.",
-  "Thicker outline": "Contour plus épais",
-  "Thinner outline": "Contour plus fin",
   "This and next: + {title}": "En cours et à suivre : + {title}",
   "This file has one audio track.": "Ce fichier comporte une piste audio.",
   "This file is flagged as not web-playable. Try the mpv backend in Settings or pick another stream.":
@@ -317,7 +290,6 @@ const player: Record<string, string> = {
     "Il s’agit d’une estimation de la date de sortie fondée sur les métadonnées, et non d’un score calculé à partir de délais mesurés.",
   "This show: {title}": "Cette série : {title}",
   "This source is slow. Try another.": "Cette source est lente. Essayez-en une autre.",
-  "Tighter spacing": "Espacement réduit",
   "Timing analysis active": "Analyse de la synchronisation active",
   "to close": "pour fermer",
   "Toggle filters": "Afficher ou masquer les filtres",
@@ -342,21 +314,16 @@ const player: Record<string, string> = {
   "Waiting for the host to start": "En attente du démarrage par l’hôte",
   "Watch trailer": "Regarder la bande-annonce",
   "What to record": "Éléments à enregistrer",
-  "Wider spacing": "Espacement accru",
   "Wrong channel or source?": "Mauvaise chaîne ou source ?",
   "Wrong episode or quality?": "Mauvais épisode ou mauvaise qualité ?",
   "Your copy runs {guest}, host's runs {host}. Sync may drift.":
     "Votre copie fonctionne à {guest}, celle de l’hôte à {host}. La synchronisation peut se décaler.",
-  "Your style is overriding the embedded subtitle's own styling":
-    "Votre style remplace celui intégré aux sous-titres",
   "Zoom {pct}%": "Zoom : {pct} %",
-  "{langs} only · {n} hidden": "{langs} uniquement · {n} masqués",
   "{start} to {end} · {dur}": "{start} à {end} · {dur}",
   "{watched} of {total} watched ({pct}%).": "{watched} sur {total} visionnés ({pct} %).",
   "{word} {n} seconds": "{word} {n} secondes",
   "{word} {n} seconds. Hold for options":
     "{word} {n} secondes. Maintenez pour afficher les options",
-  "{word} {n}s · hold for options": "{word} {n} s · maintenez pour afficher les options",
   "Search audio language": "Rechercher une langue audio",
   "No audio track in that language.": "Aucune piste audio dans cette langue.",
   Clear: "Effacer",

@@ -17,7 +17,6 @@ const catalog: Record<string, string> = {
   "Featured hero": "Hero-Bereich im Fokus",
   "Featured tonight": "Heute Abend im Fokus",
   Genres: "Genres",
-  "Hide from home": "Von der Startseite ausblenden",
   "Hide titles under posters": "Titel unter Postern ausblenden",
   "Home layout": "Startseitenlayout",
   "Hover preview": "Vorschau beim Darüberfahren",
@@ -46,7 +45,6 @@ const catalog: Record<string, string> = {
   "Show as a Top 10 with big numerals": "Als Top 10 mit großen Ziffern anzeigen",
   "Show as a normal row": "Als normale Zeile anzeigen",
   "Show every addon row": "Jede Add-on-Zeile anzeigen",
-  "Show on home": "Auf Startseite anzeigen",
   "Stop feeding the hero carousel (back to automatic)":
     "Hero-Karussell nicht mehr manuell bestücken (zurück zu automatisch)",
   TV: "TV",

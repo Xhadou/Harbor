@@ -23,7 +23,6 @@ const settingsFill: Record<string, string> = {
   "Auto-sync subtitles": "字幕を自動同期",
   "When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own. Off by default.":
     "字幕が早すぎたり遅すぎたりする場合、Harborが音声を測定してタイミングを自動補正します。初期設定ではオフです。",
-  "Let structural tiers auto-apply": "構造ベースの補正を自動適用",
   "Identity matches from content hashing and the community database always apply on their own. Timing worked out from the audio only offers a fix until it has earned trust. Turn this on to let those audio-derived fixes apply automatically too.":
     "コンテンツハッシュとコミュニティデータベースで完全一致した補正は、常に自動適用されます。音声のみから算出したタイミングは、信頼性が確認されるまでは修正候補として提示されます。オンにすると、この音声ベースの補正も自動適用されます。",
   "Drift monitor": "同期ずれの監視",
@@ -47,7 +46,6 @@ const settingsFill: Record<string, string> = {
     "コミュニティサーバーとの送受信を一切行いません。このデバイスから検索も投稿も行われません。",
   "Harbor ships a neutral trophy for every award. Install an icon pack or upload your own image per award to make them yours. Packs are hosted by whoever makes them, so the artwork is theirs, not bundled with Harbor.":
     "Harborには各アワード用の標準トロフィーが用意されています。アイコンパックをインストールするか、アワードごとに画像をアップロードしてカスタマイズできます。パックは作成者がホストしているため、アートワークはHarborには同梱されず、各作成者に帰属します。",
-  "View community award packs": "コミュニティのアワードパックを見る",
   "Icon packs and single-award art from the community":
     "コミュニティ提供のアイコンパックと個別アワード画像",
   "Upload an image per award, or name your zip files after the ID shown under each one (tap to copy). Natural names work too, so best_soundtrack, movie_of_the_year, etc. still match.":
@@ -127,8 +125,6 @@ const settingsFill: Record<string, string> = {
   "Poster shine on hover": "ホバー時のポスター光沢効果",
   "A subtle tvOS style light sweep across a poster when you hover it. Off by default; the card lift stays either way.":
     "ポスターにカーソルを合わせると、tvOS風の控えめな光が流れます。初期設定ではオフです。カードが浮き上がる効果は、この設定にかかわらず維持されます。",
-  "Looking for Harbor in your browser, the phone remote, or the manga reader remote? They moved to the Remotes page.":
-    "ブラウザ版Harbor、スマートフォンリモコン、マンガリーダーリモコンをお探しですか？これらは「リモコン」ページに移動しました。",
   "X-Ray (experimental)": "X-Ray（試験機能）",
   "Amazon-style X-Ray: open the cast while you watch and tap anyone for their bio and everything they have been in. On-device face matching to show who is on screen is coming next. Off by default.":
     "Amazon風のX-Rayです。視聴中にキャストを開き、人物をタップすると、プロフィールと出演作をすべて確認できます。画面に映っている人物を特定するデバイス上の顔照合機能も近日対応予定です。初期設定ではオフです。",
@@ -157,7 +153,6 @@ const settingsFill: Record<string, string> = {
   "Phone remote": "スマートフォンリモコン",
   "Turns your phone into a remote for this computer: play, pause, seek, volume, and casting, all from the couch. Open the Wi-Fi address on your phone's browser.":
     "スマートフォンをこのパソコンのリモコンとして使えます。ソファから再生、一時停止、シーク、音量調整、キャストを操作できます。スマートフォンのブラウザでWi-Fiアドレスを開いてください。",
-  "Manga reader remote": "マンガリーダーリモコン",
   "Control the manga flipbook from your phone while reading on the big screen: turn pages, zoom, and switch modes. The reader also shows this link while you read.":
     "大画面でマンガを読みながら、スマートフォンでページ送り、ズーム、モード切り替えを操作できます。閲覧中はリーダーにもこのリンクが表示されます。",
   "Flip the switch above and the phone remote and manga reader remote addresses appear here.":
@@ -174,12 +169,9 @@ const settingsFill: Record<string, string> = {
   "Neural upscalers, sharpeners, and HDR tone-mapping ported for mpv. Each is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
     "mpv向けに移植されたニューラルアップスケーラー、シャープ化、HDRトーンマッピングです。各ツールは作者が公開しており、Harborには同梱されていません。必要なものをダウンロードすると、Harborが正しい順序で連結してプレーヤーに適用します。",
   Cleared: "消去済み",
-  "Sure?": "よろしいですか？",
   "Storage overview": "ストレージ概要",
   "Everything Harbor saves lives on this computer. If space runs low, clear a cache below; Harbor rebuilds them as you browse.":
     "Harborが保存するデータはすべてこのコンピューター上にあります。空き容量が少なくなった場合は、以下のキャッシュを消去してください。閲覧に応じてHarborが再作成します。",
-  "App storage": "アプリのストレージ",
-  "{quota} available": "空き容量 {quota}",
   "Settings storage": "設定データ",
   "Clear caches": "キャッシュを消去",
   "Safe to clear anytime. Nothing here touches your watch history, library, themes, or sign-ins.":
@@ -187,7 +179,6 @@ const settingsFill: Record<string, string> = {
   "Stream picker cache": "ストリーム選択キャッシュ",
   "Remembered source lists per title. Clears stale results after changing addons or debrid.":
     "作品ごとに保存されたソース一覧です。アドオンやdebridを変更した後、古い結果を消去します。",
-  "Manga browse cache": "マンガ閲覧キャッシュ",
   "Cached chapter lists and browse pages. Downloads stay untouched.":
     "キャッシュされたチャプター一覧と閲覧ページです。ダウンロード済みデータには影響しません。",
   "Live TV caches": "ライブTVのキャッシュ",
@@ -201,21 +192,13 @@ const settingsFill: Record<string, string> = {
     "ホームの列に候補を再表示します。毎晩再作成されます。",
   "Downloaded themes are managed in Theme & appearance. Video and manga downloads are managed on the Downloads page.":
     "ダウンロードしたテーマは「テーマと外観」で管理できます。動画とマンガのダウンロードは「ダウンロード」ページで管理できます。",
-  "Pattern (e.g. \\bremux\\b)": "パターン（例: \\bremux\\b）",
   "Downloaded from community": "コミュニティからダウンロード済み",
-  "Badge art packs you installed from the community store. Remove one to put its badges back to default.":
-    "コミュニティストアからインストールしたバッジ画像パックです。削除すると、そのパックのバッジがデフォルトに戻ります。",
   "{n} badges": "{n}個のバッジ",
   "Pack removed, badges back to default": "パックを削除し、バッジをデフォルトに戻しました",
   "Remove pack": "パックを削除",
-  "View community badge packs": "コミュニティのバッジパックを表示",
   packs: "パック",
   "Any Stremio subtitle addons you have installed are searched here too.":
     "インストール済みのStremio字幕アドオンも検索対象になります。",
-  "{count} installed. Add or remove them under Streaming sources.":
-    "{count}個インストール済みです。「ストリーミングソース」で追加または削除できます。",
-  "None installed yet. Add Stremio subtitle addons under Streaming sources.":
-    "まだインストールされていません。「ストリーミングソース」でStremio字幕アドオンを追加してください。",
   "Subtitle sources": "字幕ソース",
   "Harbor searches every source you enable at the same time, then merges and de-duplicates the results into one clean list. Turn a source off to stop pulling from it.":
     "Harborは有効なすべてのソースを同時に検索し、結果を統合して重複のない1つの一覧にまとめます。取得を停止するには、そのソースをオフにしてください。",
@@ -227,13 +210,9 @@ const settingsFill: Record<string, string> = {
     "高速なコミュニティ字幕インデックスです。デフォルトではオフです。新作やニッチな作品の検索範囲を広げるにはオンにしてください。",
   "Subtitle addons": "字幕アドオン",
   SUBDL: "SUBDL",
-  "A large multi-language subtitle database. Off until you add your free SUBDL API key.":
-    "大規模な多言語字幕データベースです。無料のSUBDL APIキーを追加するまでオフになっています。",
   "Paste your SUBDL API key": "SUBDL APIキーを貼り付け",
   "Get a free key at subdl.com": "subdl.comで無料キーを取得",
   Subsource: "Subsource",
-  "A community subtitle source. Off until you add your Subsource API key.":
-    "コミュニティの字幕ソースです。Subsource APIキーを追加するまでオフになっています。",
   "Paste your Subsource API key": "Subsource APIキーを貼り付け",
   "Get your key at subsource.net": "subsource.netでキーを取得",
   "Manage subtitle addons in Streaming sources": "「ストリーミングソース」で字幕アドオンを管理",
@@ -245,8 +224,6 @@ const settingsFill: Record<string, string> = {
   "Resolution posters are decoded at. High is sized to your screen with headroom and looks identical to full res while using far less memory; Balanced saves the most; Maximum keeps original resolution.":
     "ポスターをデコードする解像度です。「高」は余裕を持たせて画面に合わせたサイズになり、フル解像度と同じ見た目でメモリ使用量を大幅に抑えます。「バランス」は最もメモリを節約し、「最大」は元の解像度を維持します。",
   "Poster dock magnification": "ポスター列のDock風拡大",
-  "Gently magnify nearby posters as you move across a poster row, like a dock. Off by default.":
-    "ポスター列を移動するとき、Dockのように周辺のポスターを滑らかに拡大します。デフォルトではオフです。",
   "Liquid Glass": "リキッドガラス",
   "Use liquid glass": "リキッドガラスを使用",
   "Use liquid glass for the search pill and row scroll arrows. The appearance settings below are shared by glass surfaces across Harbor.":
@@ -261,11 +238,8 @@ const settingsFill: Record<string, string> = {
   "What fills the hero. Trending is a fresh top list from Harbor, refreshed through the day. Classic uses your own Home rows.":
     "ヒーローエリアに表示する内容です。「トレンド」はHarborが提供する最新の人気ランキングで、1日に何度も更新されます。「クラシック」は自分のホームの列を使用します。",
   Classic: "クラシック",
-  Screensaver: "スクリーンセーバー",
   "When Harbor sits idle in the foreground, it drifts through cinematic backdrops with a clock and what's trending. Any movement or key brings you back. Off by default.":
     "Harborを前面で操作せずにいると、時計とトレンド情報を重ねた映画のような背景がゆっくり切り替わります。マウスなどを動かすかキーを押すと戻ります。デフォルトではオフです。",
-  "Ambient screensaver": "アンビエントスクリーンセーバー",
-  "Start after": "開始までの時間",
   "3 min": "3分",
   "5 min": "5分",
   "10 min": "10分",
@@ -273,7 +247,6 @@ const settingsFill: Record<string, string> = {
   "Moving the window": "ウィンドウの移動",
   "Choose where you can grab Harbor to drag it around your screen.":
     "Harborを画面上でドラッグするときにつかめる領域を選択します。",
-  "Native-style hybrid bar": "システム風ハイブリッドバー",
   "Turn off the native window title bar above to use Harbor's hybrid bar instead.":
     "Harborのハイブリッドバーを使用するには、上にあるシステム標準のウィンドウタイトルバーをオフにしてください。",
   "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.":
@@ -328,30 +301,18 @@ const settingsFill: Record<string, string> = {
   "Top of the screen": "画面上部",
   "Above the main line": "メイン字幕の上",
   "Second line size": "第2字幕のサイズ",
-  "Get your own": "自分用を入手",
-  "Trial for ${n}": "${n}でお試し",
-  ElfHosted: "ElfHosted",
   "Debridge is the part that finds you a working file. A TorBox and a Usenet account come with it, so you do not need to buy a debrid service separately. Already have Real-Debrid or AllDebrid? Plug it in instead.":
     "Debridgeは、再生可能なファイルを見つける機能です。TorBoxとUsenetのアカウントが付属するため、debridサービスを別途購入する必要はありません。すでにReal-DebridまたはAllDebridをお持ちなら、代わりに接続できます。",
-  "No Docker, no server, nothing to configure.": "Dockerもサーバーも不要。設定も不要です。",
-  "${n} for {days} days": "{days}日間で${n}",
-  "cancel anytime": "いつでも解約可能",
-  "Rather not set any of this up?": "設定するのが面倒ですか？",
-  "Get {name} hosted, plus {n} more addons.": "{name}と、さらに{n}個のアドオンをホスティング。",
   "{n} addons run for you, with Debridge included: TorBox and Usenet accounts, so there is no debrid service to buy separately.":
     "Debridgeを含む{n}個のアドオンを運用します。TorBoxとUsenetのアカウントも付属するため、debridサービスを別途購入する必要はありません。",
-  "Try it for ${n}": "${n}で試す",
-  "Hide this": "非表示",
   "Includes Comet, MediaFusion, AIOStreams, StremThru, Jackettio and more, plus TorBox and Usenet accounts. No Docker, no server, no config.":
     "Comet、MediaFusion、AIOStreams、StremThru、Jackettioなどに加え、TorBoxとUsenetのアカウントも含まれます。Dockerもサーバーも設定も不要です。",
   "Support Harbor": "Harborを支援",
-  "Who keeps this running": "運営を支えているのは",
   "Harbor's backend runs on ElfHosted. They took it on without being asked, and Harbor has never charged for anything.":
     "HarborのバックエンドはElfHosted上で稼働しています。頼まれたわけでもないのに運営を引き受けてくれました。Harborはこれまで一切料金を請求していません。",
   "If you want to put money somewhere and you use Harbor, an ElfHosted subscription is the most useful place for it. You get a managed instance, and the servers Harbor depends on stay paid for.":
     "Harborを利用していて支援にお金を使いたいなら、ElfHostedのサブスクリプションが最も役立ちます。管理済みインスタンスを利用でき、Harborが依存するサーバーの費用も支えられます。",
   "Browse ElfHosted": "ElfHostedを見る",
-  "One-off donation": "1回限りの寄付",
   "Donating to Harbor": "Harborへの寄付",
   "Short version: don't. Harbor takes no donations and no cut of anything on this page.":
     "要するに、寄付は不要です。Harborは寄付を受け付けず、このページから収益も得ていません。",
@@ -369,8 +330,6 @@ const settingsFill: Record<string, string> = {
     "ウェブの記憶を守っています。これがなければ、Harborで得られる情報も少なくなります。",
   "Who pays for the servers, and where to put money if you want to.":
     "サーバー費用を負担しているのは誰か、支援したい場合はどこにお金を送ればよいかをご案内します。",
-  "Harbor's backend runs on ElfHosted. They run our servers at no cost to the community.":
-    "HarborのバックエンドはElfHosted上で稼働しています。コミュニティに費用を負担させることなく、サーバーを運用してくれています。",
   "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":
     "Harborのバックエンドをオンラインで維持するには実際に費用がかかりますが、コミュニティが負担せずに済むようElfHostedが負担しています。継続を支える最善の方法はサブスクリプションへの加入であり、寄付ではありません。自分用の環境に必要な本格的なインフラを利用しながら、Harborの運営も同時に支えられます。",
   "Private Stremio add-ons with 10x the rate limits and built-in stream proxying, from $9 a month.":
@@ -383,7 +342,6 @@ const settingsFill: Record<string, string> = {
     "毎日のバックアップ、自動更新、監視をすべてお任せできます。",
   "Month to month, cancel anytime, and you can try the whole thing for $1 for a week.":
     "月単位でいつでも解約可能。すべての機能を1週間$1で試せます。",
-  "See what you get": "利用できる内容を見る",
   "Short version: don't. Harbor takes no donations.":
     "要するに、寄付は不要です。Harborは寄付を受け付けていません。",
   "If you were going to send something, send it to ElfHosted above so the servers stay paid for, or to one of the charities below. Both do more good with it.":
@@ -395,11 +353,6 @@ const settingsFill: Record<string, string> = {
   "For donating to a charity.": "慈善団体への寄付で獲得。",
   "Charity $100+": "チャリティー $100以上",
   "For giving more than $100 to charity.": "慈善団体への$100を超える寄付で獲得。",
-  "For an active ElfHosted subscription.": "有効なElfHostedサブスクリプションで獲得。",
-  "To get a Charity badge, forward your donation receipt or invoice to":
-    "チャリティバッジを受け取るには、寄付の領収書または請求書を次の宛先に転送してください",
-  "with your @handle in the body so we can match it to your account.":
-    "本文にご自身の@handleを記載してください。アカウントとの照合に使用します。",
   "Childhood cancer research and treatment. Families are never billed for care, travel, housing, or food.":
     "小児がんの研究と治療。治療、交通、宿泊、食事の費用を家族に請求することはありません。",
   "Funds research into less toxic, more targeted treatments for childhood cancer.":
@@ -408,7 +361,6 @@ const settingsFill: Record<string, string> = {
     "法廷とコードの両面から、プライバシー、表現の自由、開かれたインターネットを守っています。",
   "Emergency medical care in crisis zones, independent of politics.":
     "紛争・災害地域で、政治に左右されない緊急医療を提供しています。",
-  "Look any of them up on Charity Navigator": "各団体の情報はCharity Navigatorで確認できます",
   "Built on Stremio": "Stremioを基盤に構築",
   "Harbor would not be possible without Stremio. It is the foundation everything here is built on.":
     "StremioなしにHarborは実現できませんでした。StremioはHarborのすべてを支える基盤です。",
@@ -417,11 +369,8 @@ const settingsFill: Record<string, string> = {
   "Support Stremio": "Stremioを支援",
   "Stremio Supporters get a special badge on their Harbor profile.":
     "Stremioの支援者には、Harborプロフィールで特別なバッジが付与されます。",
-  "Your own private {name}, bundled with Debridge": "Debridge込みの専用プライベート{name}",
   "Who keeps the lights on, what Harbor is built on, and where to put money if you want to.":
     "Harborの運営を支える人々、基盤となる技術、支援したい場合の寄付先をご紹介します。",
-  "If you were going to send something, send it to ElfHosted or Stremio above, or to one of the charities below. They all do more good with it.":
-    "支援をお考えなら、上記のElfHostedかStremio、または下記の慈善団体へお送りください。どこも、その支援をより有意義に役立ててくれます。",
   "Support ElfHosted or Stremio, or give to any charity below, and the badge lands on your profile.":
     "ElfHostedかStremioを支援するか、下記の慈善団体に寄付すると、プロフィールにバッジが付きます。",
   "Fullscreen clock": "全画面時計",
@@ -498,7 +447,6 @@ const settingsFill: Record<string, string> = {
   "Type a key on this TV": "このテレビでキーを入力",
   "Your Stremio library": "Stremioライブラリ",
   "{count} added": "{count}件追加",
-  "Performance notice": "パフォーマンスに関する注意",
   "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
     "リアルタイムの顔スキャンではデバイス上のAIモデルが読み込まれ、再生中のRAM、CPU、GPUの使用量が大幅に増える場合があります。Harborの動作が遅くなったり、デバイスが熱くなったりする場合はオフにしてください。",
   "Borderless window": "ボーダーレスウィンドウ",

@@ -1,8 +1,5 @@
 // New context menu copy remains usable until each locale provides an override.
 const contextActionsFallback: Record<string, string> = {
-  "Download chapters": "Download chapters",
-  "Read chapter": "Read chapter",
-  "Manga download failed": "Manga download failed",
   "Manga source is no longer available": "Manga source is no longer available",
   "Copy magnet": "Copy magnet",
   "Select a subtitle track first.": "Select a subtitle track first.",
@@ -84,7 +81,6 @@ const contextActionsFallback: Record<string, string> = {
   "Enabled for newly released episodes.": "Enabled for newly released episodes.",
   "Enabled for newly released episodes": "Enabled for newly released episodes",
   "Delete file": "Delete file",
-  "Delete post": "Delete post",
   "Lists unavailable": "Lists unavailable",
   "Collections unavailable": "Collections unavailable",
   "Your session could not be renewed. Sign in again and retry.":
@@ -94,17 +90,12 @@ const contextActionsFallback: Record<string, string> = {
   "Friend removed": "Friend removed",
   "The relationship update could not be confirmed. Refresh its current state.":
     "The relationship update could not be confirmed. Refresh its current state.",
-  "Delete the comment by @{handle}? This cannot be undone.":
-    "Delete the comment by @{handle}? This cannot be undone.",
   "Comment deleted": "Comment deleted",
   "This download's file scope has changed. Review the action again.":
     "This download's file scope has changed. Review the action again.",
-  "The post deletion could not be confirmed. Refresh its current state.":
-    "The post deletion could not be confirmed. Refresh its current state.",
   "Confirm cancellation": "Confirm cancellation",
   "Cancelling…": "Cancelling…",
   "Removing…": "Removing…",
-  "Post deleted": "Post deleted",
   "This test build saves only inside its isolated downloads folder. Keep the folder initially selected in the save dialog.":
     "This test build saves only inside its isolated downloads folder. Keep the folder initially selected in the save dialog.",
   "Could not write the file. Choose a writable folder and check available space.":
@@ -130,21 +121,8 @@ const contextActionsFallback: Record<string, string> = {
   "{watched} of {total} released episodes known watched":
     "{watched} of {total} released episodes known watched",
   "Could not check watched status: {providers}": "Could not check watched status: {providers}",
-  "Delete local copy only": "Delete local copy only",
   "Harbor will check your account and remove this collection there if it exists, then remove the local collection. Other account collections are preserved.":
     "Harbor will check your account and remove this collection there if it exists, then remove the local collection. Other account collections are preserved.",
-  "Local-only deletion removes this collection from this device. Any copy in your Harbor account remains unchanged; its current status has not been verified.":
-    "Local-only deletion removes this collection from this device. Any copy in your Harbor account remains unchanged; its current status has not been verified.",
-  "Retry account check": "Retry account check",
-  "The account collection data could not be read safely.":
-    "The account collection data could not be read safely.",
-  "The Harbor account changed while reading its collections.":
-    "The Harbor account changed while reading its collections.",
-  "The Harbor account collections could not be read.":
-    "The Harbor account collections could not be read.",
-  "The Harbor account could not be verified.": "The Harbor account could not be verified.",
-  "The server did not confirm access to your complete account collections.":
-    "The server did not confirm access to your complete account collections.",
   "Your Harbor account copy could not be checked. Nothing was deleted. You can retry, or delete only the local copy and leave any account copy unchanged.":
     "Your Harbor account copy could not be checked. Nothing was deleted. You can retry, or delete only the local copy and leave any account copy unchanged.",
   "Updated: {providers}.": "Updated: {providers}.",
@@ -170,8 +148,6 @@ const contextActionsFallback: Record<string, string> = {
     "No verified Trakt episode mapping is available for this anime.",
   "Simkl cannot unwatch a movie without removing it from its library. Manage this title in Simkl.":
     "Simkl cannot unwatch a movie without removing it from its library. Manage this title in Simkl.",
-  "Unchanged: Simkl cannot unwatch a movie without removing it from its library. Manage this title in Simkl.":
-    "Unchanged: Simkl cannot unwatch a movie without removing it from its library. Manage this title in Simkl.",
   "Simkl can only unwatch this movie by removing it from your Simkl library and history.":
     "Simkl can only unwatch this movie by removing it from your Simkl library and history.",
   "Simkl's current state could not be checked. No changes were made.":
@@ -196,17 +172,8 @@ const contextActionsFallback: Record<string, string> = {
     "The complete Trakt watched state could not be checked. No Trakt history was added.",
   "The server did not confirm your profile. Reload it before making changes.":
     "The server did not confirm your profile. Reload it before making changes.",
-  "Your profile items could not be read safely. No changes were made.":
-    "Your profile items could not be read safely. No changes were made.",
-  "Sign in to publish your collections.": "Sign in to publish your collections.",
   "The active profile or Harbor account changed. Reopen the collection action.":
     "The active profile or Harbor account changed. Reopen the collection action.",
-  "The Harbor account changed. Reopen the collection action.":
-    "The Harbor account changed. Reopen the collection action.",
-  "The server response did not confirm the requested collections. Your local collections were kept; refresh the published collection before retrying.":
-    "The server response did not confirm the requested collections. Your local collections were kept; refresh the published collection before retrying.",
-  "The server accepted the collection changes, but the local profile or account changed. Reopen the collection to reconcile its state.":
-    "The server accepted the collection changes, but the local profile or account changed. Reopen the collection to reconcile its state.",
   "Files were deleted, but the download record could not be removed. Retry removal.":
     "Files were deleted, but the download record could not be removed. Retry removal.",
   "The download record could not be removed. Retry removal.":
@@ -253,14 +220,10 @@ const contextActionsFallback: Record<string, string> = {
   "{visible} visible of {all} downloads": "{visible} visible of {all} downloads",
   "A movie cannot have an episode watched action.":
     "A movie cannot have an episode watched action.",
-  "A profile update is already in progress.": "A profile update is already in progress.",
   "Add to list or collection": "Add to list or collection",
-  "Add to my profile": "Add to my profile",
   "All {count} downloads for this series": "All {count} downloads for this series",
   "Already added": "Already added",
   'Already in "{name}"': 'Already in "{name}"',
-  "Already in my profile": "Already in my profile",
-  "An update is already in progress.": "An update is already in progress.",
   "Cancel {count} downloads": "Cancel {count} downloads",
   "Cancel {count} downloads? Partial files are kept.\n\n{scope}":
     "Cancel {count} downloads? Partial files are kept.\n\n{scope}",
@@ -277,28 +240,21 @@ const contextActionsFallback: Record<string, string> = {
   Comment: "Comment",
   "Confirm delete comment": "Confirm delete comment",
   "Copy comment text": "Copy comment text",
-  "Copy game link": "Copy game link",
   "Copy image": "Copy image",
   "Copy image is unavailable here. Save the image instead.":
     "Copy image is unavailable here. Save the image instead.",
-  "Copy image link": "Copy image link",
   "Copy post text": "Copy post text",
-  "Copy profile link": "Copy profile link",
   "Copy selected text": "Copy selected text",
   "Copy share link": "Copy share link",
   "Copy username": "Copy username",
   "Could not clear watch history.": "Could not clear watch history.",
-  "Could not copy comment text.": "Could not copy comment text.",
   "Could not copy image.": "Could not copy image.",
-  "Could not copy selected text.": "Could not copy selected text.",
-  "Could not copy the link.": "Could not copy the link.",
   "Could not copy to the clipboard.": "Could not copy to the clipboard.",
   "Could not copy. Select and copy the text manually.":
     "Could not copy. Select and copy the text manually.",
   "Could not delete collection.": "Could not delete collection.",
   "Could not delete comment.": "Could not delete comment.",
   "Could not load image.": "Could not load image.",
-  "Could not publish the collection.": "Could not publish the collection.",
   "Could not read saved collections safely. Reopen the menu after resolving storage changes.":
     "Could not read saved collections safely. Reopen the menu after resolving storage changes.",
   "Could not read saved collections safely. Resolve pending storage changes and try again.":
@@ -308,8 +264,6 @@ const contextActionsFallback: Record<string, string> = {
     "Could not save the change. Check available storage and try again.",
   "Could not save this favorite. Check available storage and try again.":
     "Could not save this favorite. Check available storage and try again.",
-  "Could not save this favorite. Please try again.":
-    "Could not save this favorite. Please try again.",
   "Your profile changed. Open the menu again and retry.":
     "Your profile changed. Open the menu again and retry.",
   "Could not save the collection deletion. Your local collection was preserved.":
@@ -317,13 +271,8 @@ const contextActionsFallback: Record<string, string> = {
   "Create another destination first.": "Create another destination first.",
   "Delete {count} downloads": "Delete {count} downloads",
   "Delete collection": "Delete collection",
-  "Delete this comment? This cannot be undone.": "Delete this comment? This cannot be undone.",
-  "Delete post…": "Delete post…",
-  "Delete this post from the group?": "Delete this post from the group?",
-  "Deleting…": "Deleting…",
   "Deletion is in progress.": "Deletion is in progress.",
   "Download actions for {title}": "Download actions for {title}",
-  "Edit post": "Edit post",
   "Episode actions": "Episode actions",
   "Episode information is unavailable.": "Episode information is unavailable.",
   "Episode information is unavailable. No watched state was changed.":
@@ -343,7 +292,6 @@ const contextActionsFallback: Record<string, string> = {
   "Loading image…": "Loading image…",
   "Local changes could not be fully saved.": "Local changes could not be fully saved.",
   "Local images require the desktop app.": "Local images require the desktop app.",
-  "Manga page": "Manga page",
   "Mark {count} episodes up to here": "Mark {count} episodes up to here",
   "Mark episode as unwatched": "Mark episode as unwatched",
   "Mark episode as watched": "Mark episode as watched",
@@ -358,10 +306,6 @@ const contextActionsFallback: Record<string, string> = {
   "No episodes were selected.": "No episodes were selected.",
   "No released episodes are available. No watched state was changed.":
     "No released episodes are available. No watched state was changed.",
-  "Only the original author can publish a saved community collection.":
-    "Only the original author can publish a saved community collection.",
-  "Only your saved copy is deleted. The original remains available.":
-    "Only your saved copy is deleted. The original remains available.",
   "Open author profile": "Open author profile",
   "Open collection": "Open collection",
   "Open episode": "Open episode",
@@ -371,7 +315,6 @@ const contextActionsFallback: Record<string, string> = {
   "Open list": "Open list",
   "Open page": "Open page",
   "Open related title": "Open related title",
-  "Page {number}": "Page {number}",
   "Page actions": "Page actions",
   "Pause {count} downloads": "Pause {count} downloads",
   "Pin channel": "Pin channel",
@@ -384,53 +327,30 @@ const contextActionsFallback: Record<string, string> = {
   "Refresh history": "Refresh history",
   "Remove {count} downloads and delete their saved or partial files? Folders are kept.\n\n{details}":
     "Remove {count} downloads and delete their saved or partial files? Folders are kept.\n\n{details}",
-  "Remove {count} PDF print records from Downloads? Harbor did not save these PDF files.":
-    "Remove {count} PDF print records from Downloads? Harbor did not save these PDF files.",
   "Remove @{handle} from your friends?": "Remove @{handle} from your friends?",
   "Remove friend…": "Remove friend…",
   'Remove from "{name}"': 'Remove from "{name}"',
-  "Remove from downloads": "Remove from downloads",
   "Resume {count} downloads": "Resume {count} downloads",
   "Resume playback": "Resume playback",
   "Retry {count} downloads": "Retry {count} downloads",
   "Save image": "Save image",
-  "Save image…": "Save image…",
-  "Shared copies on your profile are preserved.": "Shared copies on your profile are preserved.",
   "Sign in and reopen the share dialog.": "Sign in and reopen the share dialog.",
   "Sign in to Harbor to add items to your profile.":
     "Sign in to Harbor to add items to your profile.",
   "Sign in to Harbor to open your profile.": "Sign in to Harbor to open your profile.",
-  "Sign in to perform this action.": "Sign in to perform this action.",
   "Simkl did not confirm plan-to-watch status.": "Simkl did not confirm plan-to-watch status.",
   "Simkl disconnected.": "Simkl disconnected.",
   source: "source",
   "Stremio account changed.": "Stremio account changed.",
   "Stremio has not confirmed this change; a failed write may be queued for retry.":
     "Stremio has not confirmed this change; a failed write may be queued for retry.",
-  "The account or theme changed. Reopen the comment menu.":
-    "The account or theme changed. Reopen the comment menu.",
   "The action could not be completed.": "The action could not be completed.",
-  "The active profile changed.": "The active profile changed.",
   "The active profile changed. Open the menu again.":
     "The active profile changed. Open the menu again.",
   "The active profile could not be read.": "The active profile could not be read.",
-  "The active profile or account changed. Reopen the comment menu.":
-    "The active profile or account changed. Reopen the comment menu.",
-  "The active profile or Harbor account changed. Reopen the share dialog.":
-    "The active profile or Harbor account changed. Reopen the share dialog.",
   "The active profile or Stremio account changed. Reopen the menu.":
     "The active profile or Stremio account changed. Reopen the menu.",
   "The browser could not copy this image.": "The browser could not copy this image.",
-  "The collection was unpublished, but local deletion could not be saved. Your local collection was preserved; retry after resolving storage or concurrent edits.":
-    "The collection was unpublished, but local deletion could not be saved. Your local collection was preserved; retry after resolving storage or concurrent edits.",
-  "The collection was unpublished, but the local profile or account changed. Your local collection was preserved.":
-    "The collection was unpublished, but the local profile or account changed. Your local collection was preserved.",
-  "The comment was deleted, but replies could not be refreshed.":
-    "The comment was deleted, but replies could not be refreshed.",
-  "The comment update could not be confirmed. Refresh its current state.":
-    "The comment update could not be confirmed. Refresh its current state.",
-  "The collections exceed the publication limit. No collections were published.":
-    "The collections exceed the publication limit. No collections were published.",
   "The destination is no longer available.": "The destination is no longer available.",
   "The download finished or failed before this action completed.":
     "The download finished or failed before this action completed.",
@@ -459,8 +379,6 @@ const contextActionsFallback: Record<string, string> = {
     "The provider's current state could not be checked. No changes were made.",
   "The relationship changed. Open the menu again.":
     "The relationship changed. Open the menu again.",
-  "The saved collections exceed the publication limit.":
-    "The saved collections exceed the publication limit.",
   "The saved list data could not be read safely.": "The saved list data could not be read safely.",
   "The saved watched state cannot be aligned with this episode list.":
     "The saved watched state cannot be aligned with this episode list.",
@@ -471,12 +389,6 @@ const contextActionsFallback: Record<string, string> = {
   "The saved watchlist could not be read.": "The saved watchlist could not be read.",
   "The saved watchlist view could not be updated.":
     "The saved watchlist view could not be updated.",
-  "The server accepted the publication change, but local storage could not be updated. Your local collection was preserved; retry after resolving storage or concurrent edits.":
-    "The server accepted the publication change, but local storage could not be updated. Your local collection was preserved; retry after resolving storage or concurrent edits.",
-  "The server accepted the publication change, but the local profile or account changed. Reopen this collection to reconcile its sharing state.":
-    "The server accepted the publication change, but the local profile or account changed. Reopen this collection to reconcile its sharing state.",
-  "The server did not save the requested profile items.":
-    "The server did not save the requested profile items.",
   "The source did not return an image.": "The source did not return an image.",
   "The source is no longer available.": "The source is no longer available.",
   "The source is not a supported image.": "The source is not a supported image.",
@@ -491,13 +403,9 @@ const contextActionsFallback: Record<string, string> = {
   "This clears playback progress and watched status for all of “{title}” in Stremio, including every episode. Your watchlist membership and Trakt history are preserved.":
     "This clears playback progress and watched status for all of “{title}” in Stremio, including every episode. Your watchlist membership and Trakt history are preserved.",
   "This collection no longer exists.": "This collection no longer exists.",
-  "This comment cannot be deleted.": "This comment cannot be deleted.",
-  "This comment is being updated.": "This comment is being updated.",
-  "This comment is no longer available.": "This comment is no longer available.",
   "This destination is full.": "This destination is full.",
   "This download has changed. Try again.": "This download has changed. Try again.",
   "This download has no file path.": "This download has no file path.",
-  "This download is a book, not a video.": "This download is a book, not a video.",
   "This download is already being deleted.": "This download is already being deleted.",
   "This download is no longer available.": "This download is no longer available.",
   "This download no longer exists.": "This download no longer exists.",
@@ -508,8 +416,6 @@ const contextActionsFallback: Record<string, string> = {
   "This image source is not supported.": "This image source is not supported.",
   "This item is no longer available.": "This item is no longer available.",
   "This item is no longer in the source.": "This item is no longer in the source.",
-  "This item opened a PDF print dialog; Harbor has no saved file to open.":
-    "This item opened a PDF print dialog; Harbor has no saved file to open.",
   "This page is already refreshing.": "This page is already refreshing.",
   "This page refresh is no longer available.": "This page refresh is no longer available.",
   "This removes the collection and its title memberships.":
@@ -522,7 +428,6 @@ const contextActionsFallback: Record<string, string> = {
   Unlike: "Unlike",
   "View author profile": "View author profile",
   "View creator": "View creator",
-  "View image": "View image",
   "View page {number}": "View page {number}",
   "View person": "View person",
   "View program details": "View program details",
@@ -530,10 +435,6 @@ const contextActionsFallback: Record<string, string> = {
   "Visible pages": "Visible pages",
   "Watched actions are not available for this content type.":
     "Watched actions are not available for this content type.",
-  "You no longer have permission to delete this comment.":
-    "You no longer have permission to delete this comment.",
-  "Your profile section is full. Remove an item before adding another.":
-    "Your profile section is full. Remove an item before adding another.",
   "Your published copy will also be removed from the community.":
     "Your published copy will also be removed from the community.",
   "Add to": "Add to",
@@ -541,7 +442,6 @@ const contextActionsFallback: Record<string, string> = {
   Collections: "Collections",
   "Delete files ({count})": "Delete files ({count})",
   "{count} downloads. Partial files are kept.": "{count} downloads. Partial files are kept.",
-  "{count} print records; no saved PDF files.": "{count} print records; no saved PDF files.",
   "{count} files · {scope}": "{count} files · {scope}",
   Details: "Details",
   "Hide details": "Hide details",

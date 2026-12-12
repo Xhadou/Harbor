@@ -3,14 +3,7 @@ const lists: Record<string, string> = {
   "Add list": "Thêm danh sách",
   "List URL or ID": "URL hoặc ID danh sách",
   "No lists yet": "Chưa có danh sách",
-  "No lists saved yet.": "Chưa lưu danh sách nào.",
   "Remove from list": "Xóa khỏi danh sách",
-  'Remove list "{name}"?': 'Xóa danh sách "{name}"?',
-  "{source} list detected": "Đã phát hiện danh sách {source}",
-  "We'll name it from the URL.": "Tên sẽ được lấy từ URL.",
-  "Keep typing, or paste the full list URL.": "Tiếp tục nhập hoặc dán URL đầy đủ của danh sách.",
-  "Paste a Trakt, MDBList, TMDB, Letterboxd, IMDb, or MAL list URL":
-    "Dán URL danh sách Trakt, MDBList, TMDB, Letterboxd, IMDb hoặc MAL",
   "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Harbor pulls the titles in and keeps the artwork sharp.":
     "Dán danh sách công khai từ Trakt, MDBList, TMDB, Letterboxd, IMDb hoặc MyAnimeList. Harbor sẽ nhập các tựa phim và giữ hình ảnh sắc nét.",
   "Every saga in one place. Search anything: if it exists, it's here.":
@@ -20,7 +13,6 @@ const lists: Record<string, string> = {
   "That's every {category} collection we could find.":
     "Đó là tất cả bộ sưu tập {category} chúng tôi tìm được.",
   "From {source}": "Từ {source}",
-  "Name (optional)": "Tên (không bắt buộc)",
   "Around {min} min": "Khoảng {min} phút",
   "{media} between {lo}-{hi} minutes. Pick a length, not a wall of options.":
     "{media} dài từ {lo}-{hi} phút. Chọn thời lượng, không cần xem cả loạt tùy chọn.",

@@ -34,9 +34,6 @@ const addons: Record<string, string> = {
     "Перенастроить дополнение и применить новую ссылку",
   "Sign in to sync your addons across devices":
     "Войдите, чтобы синхронизировать дополнения между устройствами",
-  "Anything you install in Harbor pushes back to your Stremio account so it shows up on mobile too. Sign in via the avatar in the bottom-left of the sidebar.":
-    "Всё, что вы устанавливаете в Harbor, отправляется в ваш аккаунт Stremio и появляется в том числе на телефоне. Войдите через аватар в левом нижнем углу боковой панели.",
-  "Common picks for a fresh setup.": "Частый выбор при первой настройке.",
   "Browse by category": "По категориям",
   "Six places to start. Tap one and we'll filter the catalog for you.":
     "Шесть точек старта. Выберите одну – отфильтруем каталог.",
@@ -188,24 +185,9 @@ const addons: Record<string, string> = {
     "Нажмите ниже, чтобы открыть страницу настройки {name}. Выберите параметры, скопируйте выданную ссылку установки и вставьте её ниже, чтобы обновить дополнение.",
   "Click below to open {name}'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
     "Нажмите ниже, чтобы открыть страницу настройки {name} во встроенном браузере Harbor. Выберите параметры. Когда нажмёте кнопку установки на их странице, Harbor сам поймает ссылку и обновит дополнение.",
-  "Essential addons": "Основные дополнения",
-  "Start here. The ones almost everyone has.": "Начните отсюда. Их ставят почти все.",
-  "Best for debrid": "Лучшее для debrid",
-  "Cached on Real-Debrid, TorBox, AllDebrid. Instant play.":
-    "В кеше Real-Debrid, TorBox, AllDebrid. Мгновенный запуск.",
-  "Free torrent + usenet": "Бесплатные торренты + usenet",
-  "No subscription needed. Quality varies.": "Подписка не нужна. Качество разное.",
   "Anime done right": "Аниме как надо",
   "Kitsu IDs, fansub-friendly, season-aware.": "ID Kitsu, поддержка фансаба, учёт сезонов.",
-  "Proper search across providers, foreign-language coverage.":
-    "Нормальный поиск по провайдерам, поддержка других языков.",
-  "Better posters, ratings, episode info.": "Лучше постеры, рейтинги, данные об эпизодах.",
   "Sports & live TV": "Спорт и прямой эфир",
-  "Live streams that actually work.": "Прямые трансляции, которые действительно работают.",
-  "Power tools": "Продвинутые инструменты",
-  "Quality-of-life upgrades. Sync, ratings, trailers.":
-    "Улучшения удобства. Синхронизация, рейтинги, трейлеры.",
-  "NSFW. Hidden until enabled.": "NSFW. Скрыто, пока не включено.",
 };
 
 export default addons;

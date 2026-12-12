@@ -39,8 +39,6 @@ const live: Record<string, string> = {
   Court: "Tribunal",
   "Credentials are likely expired or the subscription is inactive. Edit the playlist URL above, or contact your provider.":
     "Les identifiants ont probablement expiré ou l’abonnement est inactif. Modifiez l’URL de la playlist ci-dessus ou contactez votre fournisseur.",
-  "Credentials stored on this device. Nothing leaves your machine.":
-    "Identifiants stockés sur cet appareil. Aucune donnée ne quitte votre appareil.",
   "Cross %": "Croisement en %",
   Crosses: "Croisements",
   "Defending champion": "Champion en titre",
@@ -65,7 +63,6 @@ const live: Record<string, string> = {
   "EPG URL (optional)": "URL EPG (facultative)",
   Errors: "Erreurs",
   "Export as .m3u": "Exporter au format .m3u",
-  "Failed to load match details.": "Échec du chargement des détails de la correspondance.",
   "Fast Break Points": "Points en contre-attaque",
   FG: "FG",
   "Field Goal %": "Pourcentage de tirs réussis",
@@ -95,14 +92,12 @@ const live: Record<string, string> = {
   lineups: "programmations",
   "Lineups not available yet.": "Programmations pas encore disponibles.",
   "Live & Upcoming": "En direct et à venir",
-  "Live EPG": "EPG en direct",
   "Loading more channels ({n1} of {n2})": "Chargement de chaînes supplémentaires ({n1} sur {n2})",
   "Loading more channels ({shown} of {total})":
     "Chargement de chaînes supplémentaires ({shown} sur {total})",
   "Loading playlist...": "Chargement de la playlist...",
   "Loading program listings… channels are ready to play in the meantime.":
     "Chargement des programmes… En attendant, les chaînes sont prêtes à être regardées.",
-  "Local only": "Local uniquement",
   "Long Balls": "Coups de circuit",
   "Long Balls %": "Coups de circuit %",
   "M3U playlist": "Playlist M3U",
@@ -112,11 +107,9 @@ const live: Record<string, string> = {
   "Most common cause: this account is at its max simultaneous connections. Close other devices and players using these credentials.":
     "Cause la plus fréquente : ce compte a atteint son nombre maximal de connexions simultanées. Fermez les autres appareils et lecteurs utilisant ces identifiants.",
   "Move to top": "Déplacer tout en haut",
-  "Multi-view": "Vue multiple",
   Multiview: "Multivue",
   "My playlist": "Ma playlist",
   Name: "Nom",
-  "Native libmpv": "libmpv natif",
   "No categories match": "Aucune catégorie ne correspond",
   "No channels match": "Aucune chaîne ne correspond",
   "No EPG channels match. This playlist's EPG source may be empty.":
@@ -190,10 +183,6 @@ const live: Record<string, string> = {
     "Affichage des {n1} premières chaînes sur {n2}. Utilisez la recherche ou une catégorie pour affiner les résultats.",
   "Showing first {shown} of {total} channels. Use search or a category to narrow down.":
     "Affichage des {shown} premières chaînes sur {total}. Utilisez la recherche ou une catégorie pour affiner les résultats.",
-  "Showing {shown} of {total} movies. Search to find the rest.":
-    "{shown} films affichés sur {total}. Utilisez la recherche pour trouver les autres.",
-  "Showing {shown} of {total} shows. Search to find the rest.":
-    "{shown} séries affichées sur {total}. Utilisez la recherche pour trouver les autres.",
   SLAM: "SLAM",
   Southpaw: "Gaucher",
   "sports.customize": "Personnaliser",

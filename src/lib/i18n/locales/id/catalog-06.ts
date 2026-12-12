@@ -2,19 +2,15 @@ const catalog: Record<string, string> = {
   "Music Films": "Film Musik",
   "Music Roles": "Peran Musik",
   "Music by": "Musik oleh",
-  "Music search needs an API key before it can run.":
-    "Pencarian musik memerlukan kunci API sebelum dapat dijalankan.",
   "Must Protect": "Wajib Dilindungi",
   "Must Protect Character": "Karakter yang Wajib Dilindungi",
   Mute: "Bisukan",
   "Mute / Unmute": "Bisukan / Bunyikan",
   "Mute all profile songs": "Bisukan semua lagu profil",
   "Mute or unmute audio.": "Bisukan atau bunyikan audio.",
-  "Mute page-turn sound": "Bisukan suara membalik halaman",
   "Mute trailer": "Bisukan trailer",
   "Mute · M": "Bisukan · M",
   Muted: "Dibisukan",
-  "Muted text": "Teks redup",
   My: "Saya",
   "My Library": "Perpustakaan Saya",
   "My Library shows upcoming episodes from the shows you've saved on Stremio. Sign in to wire it up.":
@@ -28,20 +24,15 @@ const catalog: Record<string, string> = {
   "My Watchlist": "Daftar Tontonan Saya",
   "My collection": "Koleksi saya",
   "My collections": "Koleksi saya",
-  "My eBooks": "eBook Saya",
   "My filter": "Filter saya",
   "My layout": "Tata letak saya",
   "My library": "Perpustakaan saya",
-  "My list": "Daftar saya",
-  "My lists": "Daftar saya",
   "My playlist": "Daftar putar saya",
   "My provider": "Penyedia saya",
   MyAnimeList: "MyAnimeList",
   "MyAnimeList scores for anime titles.": "Skor MyAnimeList untuk judul anime.",
   "MyAnimeList scores for anime titles. RPDB doesn't cover anime, so this stays an opt-in.":
     "Skor MyAnimeList untuk judul anime. RPDB tidak mencakup anime, jadi fitur ini harus diaktifkan secara manual.",
-  "MyAnimeList scores for anime titles. RPDB doesn't cover anime, so this stays optional.":
-    "Skor MyAnimeList untuk judul anime. RPDB tidak mencakup anime, jadi fitur ini tetap opsional.",
   "MyAnimeList sync": "Sinkronisasi MyAnimeList",
   Mystery: "Misteri",
   NASCAR: "NASCAR",
@@ -54,40 +45,27 @@ const catalog: Record<string, string> = {
   NHL: "NHL",
   NNEDI3: "NNEDI3",
   "NNEDI3 neural upscaler": "Peningkat resolusi neural NNEDI3",
-  "NSFW. Hidden until enabled.": "NSFW. Disembunyikan hingga diaktifkan.",
   "NVIDIA Image Scaling. A light spatial upscaler and sharpener, an alternative to FSR that runs well on any GPU.":
     "NVIDIA Image Scaling. Peningkat resolusi spasial dan penajam ringan, sebagai alternatif FSR yang berjalan lancar di GPU apa pun.",
   "NVIDIA NIS": "NVIDIA NIS",
   "NVIDIA NIS upscaler": "Peningkat resolusi NVIDIA NIS",
   Name: "Nama",
-  "Name (e.g. REMUX)": "Nama (mis. REMUX)",
-  "Name (optional)": "Nama (opsional)",
   "Name each file after its award ID. Harbor resizes them and skips anything it cannot match.":
     "Namai setiap file berdasarkan ID penghargaannya. Harbor akan mengubah ukurannya dan melewati file yang tidak dapat dicocokkan.",
-  "Name each file after its slot": "Namai setiap file berdasarkan slotnya",
   'Name each image file after its award ID and put them in a .zip, then use "Import a .zip pack" above. No JSON, no hosting needed. Harbor matches each file to its award, stores it locally, resizes it, and skips anything it doesn\'t recognize.':
     'Namai setiap file gambar berdasarkan ID penghargaannya dan masukkan ke dalam file .zip, lalu gunakan "Impor paket .zip" di atas. Tidak perlu JSON atau hosting. Harbor mencocokkan setiap file dengan penghargaannya, menyimpannya secara lokal, mengubah ukurannya, dan melewati file yang tidak dikenali.',
   "Name it, tick the resolutions, sources, codecs and audio you want, and leave the rest blank.":
     "Beri nama, centang resolusi, sumber, codec, dan audio yang Anda inginkan, lalu biarkan bagian lain kosong.",
   "Name this collection": "Beri nama koleksi ini",
-  "Name your files, drop them in, done.": "Beri nama file Anda, masukkan, selesai.",
-  "Name your first template": "Beri nama templat pertama Anda",
   "Name your look": "Beri nama tampilan Anda",
-  "Name your theme": "Beri nama tema Anda",
   "Names behind the biggest productions": "Orang-orang di balik produksi terbesar",
-  "Naming guide": "Panduan penamaan",
-  "Native libmpv": "libmpv native",
-  "Native to Harbor. No RPDB or ratings addon needed.":
-    "Bawaan Harbor. Tidak memerlukan RPDB atau addon rating.",
   "Native webview playback. Smooth and integrated, but limited codec coverage.":
     "Pemutaran webview native. Lancar dan terintegrasi, tetapi dukungan codec terbatas.",
-  "Native-style hybrid bar": "Bilah hibrida bergaya native",
   "Native/Japanese": "Asli/Jepang",
   "Nature Films": "Film Alam",
   Nav: "Navigasi",
   Navigation: "Navigasi",
   "Navigation and selection are silent": "Navigasi dan pemilihan tidak bersuara",
-  "Navigation items": "Item navigasi",
   "Nebula Award Winners": "Pemenang Nebula Award",
   "Needs an API key": "Memerlukan kunci API",
   "Needs an external subtitle": "Memerlukan subtitle eksternal",
@@ -115,11 +93,7 @@ const catalog: Record<string, string> = {
   "Never hide the next episode": "Jangan pernah sembunyikan episode berikutnya",
   "Never show the content advisory for this title again":
     "Jangan pernah tampilkan peringatan konten untuk judul ini lagi",
-  "Never target official or licensed publisher sites.":
-    "Jangan pernah menargetkan situs penerbit resmi atau berlisensi.",
-  Nevermind: "Lupakan",
   New: "Baru",
-  "New & notable": "Baru & menarik",
   "New Anime Releases": "Rilisan Anime Baru",
   "New Episodes": "Episode Baru",
   "New Episodes row": "Baris Episode Baru",
@@ -131,10 +105,6 @@ const catalog: Record<string, string> = {
   "New Year, New Stories": "Tahun Baru, Cerita Baru",
   "New badge unlocked": "Lencana baru terbuka",
   "New collection": "Koleksi baru",
-  "New downloads are saved here. Chapters you already saved stay where they are.":
-    "Unduhan baru disimpan di sini. Bab yang sudah Anda simpan tetap berada di lokasi semula.",
-  "New episode released since you last watched":
-    "Episode baru dirilis sejak terakhir kali Anda menonton",
   "New episodes": "Episode baru",
   "New filter": "Filter baru",
   "New hover style": "Gaya hover baru",
@@ -144,22 +114,17 @@ const catalog: Record<string, string> = {
   "New look name": "Nama tampilan baru",
   "New password": "Kata sandi baru",
   "New profile": "Profil baru",
-  "New profile comment": "Komentar profil baru",
   "New releases": "Rilisan baru",
   "New rule": "Aturan baru",
   "New seasons": "Musim baru",
   "New shows and anime premiering this month, from Simkl":
     "Acara dan anime baru yang tayang perdana bulan ini, dari Simkl",
-  "New template name": "Nama template baru",
   "New this week": "Baru minggu ini",
   "New thread": "Utas baru",
   "New to the chart": "Baru masuk tangga",
-  "New versions are ready for themes you saved.":
-    "Versi baru tersedia untuk tema yang Anda simpan.",
   "New voyage": "Pelayaran baru",
   "New {genre} Series": "Serial {genre} Baru",
   Newest: "Terbaru",
-  "Newest first": "Terbaru dulu",
   News: "Berita",
   Next: "Berikutnya",
   "Next Episode": "Episode Berikutnya",
@@ -168,12 +133,10 @@ const catalog: Record<string, string> = {
   "Next and Previous follow this show": "Berikutnya dan Sebelumnya mengikuti acara ini",
   "Next and Previous follow your queue": "Berikutnya dan Sebelumnya mengikuti antrean Anda",
   "Next card": "Kartu berikutnya",
-  "Next chapter": "Bab berikutnya",
   "Next episode": "Episode berikutnya",
   "Next episode prompt": "Prompt episode berikutnya",
   "Next episode prompt & auto-play": "Prompt episode berikutnya & putar otomatis",
   "Next featured": "Unggulan berikutnya",
-  "Next featured book": "Buku unggulan berikutnya",
   "Next frame": "Frame berikutnya",
   "Next image": "Gambar berikutnya",
   "Next in {days}d {hours}h": "Berikutnya dalam {days} hari {hours} jam",
@@ -201,8 +164,6 @@ const catalog: Record<string, string> = {
     "Tidak ada perangkat Chromecast, DLNA, atau Roku yang ditemukan. Pastikan TV Anda menyala, sudah dibangunkan, dan terhubung ke Wi-Fi yang sama.",
   "No Cloudflare accounts found for this token.":
     "Tidak ada akun Cloudflare yang ditemukan untuk token ini.",
-  "No Docker, no server, nothing to configure.":
-    "Tanpa Docker, tanpa server, tak ada yang perlu dikonfigurasi.",
   "No EPG channels match. This playlist's EPG source may be empty.":
     "Tidak ada saluran EPG yang cocok. Sumber EPG playlist ini mungkin kosong.",
   "No Frills": "Sederhana",
@@ -212,40 +173,24 @@ const catalog: Record<string, string> = {
   "No JavaScript. Scripts, inline handlers, and javascript: URLs are removed.":
     "Tanpa JavaScript. Skrip, pengendali inline, dan URL javascript: akan dihapus.",
   "No Label": "Tanpa Label",
-  "No Letterboxd lists shared yet": "Belum ada daftar Letterboxd yang dibagikan",
   "No Live TV playlists yet": "Belum ada playlist TV Langsung",
   "No PIN set.": "Belum ada PIN yang ditetapkan.",
   "No PiP session. Closing.": "Tidak ada sesi PiP. Menutup.",
-  "No Simkl history yet.": "Belum ada riwayat Simkl.",
   "No Simkl premieres this month": "Tidak ada tayangan perdana Simkl bulan ini",
-  "No Suwayomi server at this address": "Tidak ada server Suwayomi di alamat ini",
   "No Way Out": "Tak Ada Jalan Keluar",
-  "No Wi-Fi address yet. Other devices cannot reach this computer.":
-    "Belum ada alamat Wi-Fi. Perangkat lain tidak dapat mengakses komputer ini.",
-  "No adaptations found.": "Tidak ada adaptasi.",
   "No addons are synced to this account yet.": "Belum ada addon yang disinkronkan ke akun ini.",
   "No addons installed yet": "Belum ada addon yang diinstal",
   "No addons match these filters right now.":
     "Saat ini tidak ada addon yang cocok dengan filter ini.",
   "No affiliation, no referral links, and Harbor gets nothing from these. They are just places where money goes further than it does here.":
     "Tidak ada afiliasi, tidak ada tautan referral, dan Harbor tidak mendapat apa pun dari semua ini. Ini hanyalah tempat-tempat di mana uang lebih bermanfaat daripada di sini.",
-  "No approved themes yet": "Belum ada tema yang disetujui",
   "No art": "Tidak ada gambar",
   "No artists match that search": "Tidak ada artis yang cocok dengan pencarian itu",
   "No audio: this stream's audio format (likely Dolby or DTS) is not supported by the HTML5 engine.":
     "Tidak ada audio: format audio stream ini (kemungkinan Dolby atau DTS) tidak didukung oleh mesin HTML5.",
-  "No automations yet. Hit New rule to wire one up.":
-    "Belum ada otomatisasi. Tekan Aturan baru untuk menyiapkannya.",
-  "No background image": "Tidak ada gambar latar",
   "No backups yet. Press the button above to save your first one.":
     "Belum ada cadangan. Tekan tombol di atas untuk menyimpan cadangan pertama Anda.",
   "No badges earned yet": "Belum ada lencana yang diperoleh",
-  "No badges match this title.": "Tidak ada lencana yang cocok dengan judul ini.",
-  "No badges to show yet": "Belum ada lencana untuk ditampilkan",
-  "No bookmarks yet. Save your spot with the button above, in any reading mode.":
-    "Belum ada penanda. Simpan posisi Anda dengan tombol di atas, dalam mode baca apa pun.",
-  "No bookmarks yet. Save your spot with the button above.":
-    "Belum ada penanda. Simpan posisi Anda dengan tombol di atas.",
   "No books match that search": "Tidak ada buku yang cocok dengan pencarian itu",
   "No cast devices found on your network.":
     "Tidak ada perangkat cast yang ditemukan di jaringan Anda.",
@@ -263,47 +208,28 @@ const catalog: Record<string, string> = {
     "Tidak ada saluran yang cocok. Coba kategori lain atau hapus pencarian.",
   "No channels match. Try another group or paste a URL.":
     "Tidak ada saluran yang cocok. Coba grup lain atau tempel URL.",
-  "No chapters available in {lang} from this source.":
-    "Tidak ada bab dalam {lang} dari sumber ini.",
-  "No chapters match your search.": "Tidak ada bab yang cocok dengan pencarian Anda.",
   "No clean release has surfaced yet. This may be too new. Harbor's filters dropped everything that came back as wrong-movie noise.":
     "Belum ada rilis bersih yang ditemukan. Judul ini mungkin terlalu baru. Filter Harbor menyingkirkan semua hasil yang terdeteksi sebagai sampah dari film yang salah.",
-  "No collections were found in the installed source catalog.":
-    "Tidak ada koleksi yang ditemukan dalam katalog sumber yang terinstal.",
   "No collections yet. Add a collections addon to browse curated sets.":
     "Belum ada koleksi. Tambahkan addon koleksi untuk menjelajahi set pilihan.",
   "No comments yet": "Belum ada komentar",
-  "No comments yet. Be the first to say hello.":
-    "Belum ada komentar. Jadilah yang pertama menyapa.",
-  "No comments yet. Start the conversation.": "Belum ada komentar. Mulai percakapan.",
-  "No community themes yet": "Belum ada tema komunitas",
-  "No community themes yet. Be the first to share one.":
-    "Belum ada tema komunitas. Jadilah yang pertama membagikannya.",
   "No controllers detected. Connect one over USB or Bluetooth.":
     "Tidak ada pengontrol yang terdeteksi. Hubungkan melalui USB atau Bluetooth.",
   "No correction": "Tanpa koreksi",
   "No correction (default)": "Tanpa koreksi (default)",
-  "No corrupted anime found. You're clean.": "Tidak ditemukan anime yang rusak. Semuanya bersih.",
   "No credits available": "Kredit tidak tersedia",
   "No crew information for this title.": "Tidak ada informasi kru untuk judul ini.",
-  "No custom code yet.": "Belum ada kode khusus.",
   "No custom rules yet. Add one below, or install a pack to bring some in.":
     "Belum ada aturan khusus. Tambahkan di bawah, atau instal paket untuk menyertakan beberapa aturan.",
   "No data shipped for this award yet.": "Belum ada data yang disediakan untuk penghargaan ini.",
-  "No data shipped for this award yet. Re-run":
-    "Belum ada data yang disediakan untuk penghargaan ini. Jalankan ulang",
   "No date": "Tidak ada tanggal",
   "No debrid configured": "Belum ada debrid yang dikonfigurasi",
   "No description available.": "Deskripsi tidak tersedia.",
-  "No description is available for this eBook.": "Deskripsi untuk eBook ini tidak tersedia.",
   "No details available for this person.": "Detail tentang orang ini tidak tersedia.",
-  "No dimensions set. This filter matches every stream.":
-    "Belum ada dimensi yang ditetapkan. Filter ini cocok dengan semua stream.",
   "No dot, just the bar.": "Tanpa titik, hanya bilah.",
   "No downloadable episode files were found in this season package. Pick another package.":
     "Tidak ditemukan file episode yang dapat diunduh dalam paket musim ini. Pilih paket lain.",
   "No downloads yet": "Belum ada unduhan",
-  "No eBooks found.": "Tidak ditemukan eBook.",
   "No entries on your AniList lists yet.": "Belum ada entri dalam daftar AniList Anda.",
   "No entries on your MyAnimeList lists yet.": "Belum ada entri dalam daftar MyAnimeList Anda.",
   "No episodes available for this season.": "Tidak ada episode yang tersedia untuk musim ini.",
@@ -315,8 +241,6 @@ const catalog: Record<string, string> = {
   "No events available yet.": "Belum ada acara yang tersedia.",
   "No extensions match your search": "Tidak ada ekstensi yang cocok dengan pencarian Anda",
   "No favorites yet": "Belum ada favorit",
-  "No favorites yet. Save a movie or show to see it here.":
-    "Belum ada favorit. Simpan film atau serial agar muncul di sini.",
   "No favorites yet. Star a channel to pin it here.":
     "Belum ada favorit. Beri bintang pada saluran untuk menyematkannya di sini.",
   "No favorites yet. Star channels to pin them here.":
@@ -328,45 +252,27 @@ const catalog: Record<string, string> = {
   "No filter": "Tanpa filter",
   "No filter. All bitrates considered equally.": "Tanpa filter. Semua bitrate dianggap setara.",
   "No filter. Home shows every language.": "Tanpa filter. Beranda menampilkan semua bahasa.",
-  "No filtering": "Tanpa pemfilteran",
-  "No filtering. Every stream every addon returns shows up, including obvious junk. You'll be on your own.":
-    "Tanpa pemfilteran. Setiap stream dari setiap addon akan ditampilkan, termasuk sampah yang sudah jelas. Anda harus menanganinya sendiri.",
   "No filters": "Tanpa filter",
   "No filters yet": "Belum ada filter",
-  "No forms or popups. The canvas cannot navigate the page.":
-    "Tanpa formulir atau pop-up. Kanvas tidak dapat menavigasi halaman.",
   "No frames stored yet. They'll appear here as you watch things.":
     "Belum ada frame yang tersimpan. Frame akan muncul di sini saat Anda menonton.",
   "No friends to show yet": "Belum ada teman untuk ditampilkan",
-  "No friends yet": "Belum ada teman",
   "No games match that search": "Tidak ada game yang cocok dengan pencarian itu",
-  "No groups match “{q}”": "Tidak ada grup yang cocok dengan “{q}”",
   "No history yet": "Belum ada riwayat",
   "No history yet.": "Belum ada riwayat.",
-  "No icon (text only)": "Tanpa ikon (hanya teks)",
-  "No icons match that search. Try Upload.":
-    "Tidak ada ikon yang cocok dengan pencarian itu. Coba Unggah.",
   "No installed addon matches that.": "Tidak ada addon terinstal yang cocok dengan itu.",
   "No issues found. Your anime library looks clean.":
     "Tidak ditemukan masalah. Perpustakaan anime Anda tampak bersih.",
   "No items found in this section.": "Tidak ditemukan item di bagian ini.",
   "No language matches that search.": "Tidak ada bahasa yang cocok dengan pencarian itu.",
   "No limit": "Tanpa batas",
-  "No links added yet.": "Belum ada tautan yang ditambahkan.",
-  "No lists featured yet": "Belum ada daftar unggulan",
-  "No lists saved yet.": "Belum ada daftar yang disimpan.",
-  "No lists to show": "Tidak ada daftar untuk ditampilkan",
   "No lists yet": "Belum ada daftar",
-  "No lists yet. Create your first one below.":
-    "Belum ada daftar. Buat daftar pertama Anda di bawah.",
   "No live or upcoming games right now.":
     "Saat ini tidak ada pertandingan langsung atau yang akan datang.",
   "No local episodes in this season.": "Tidak ada episode lokal dalam musim ini.",
-  "No local themes to publish": "Tidak ada tema lokal untuk dipublikasikan",
   "No location": "Tidak ada lokasi",
   "No locks. All sidebar tabs open without a PIN.":
     "Tanpa kunci. Semua tab bilah sisi dapat dibuka tanpa PIN.",
-  "No manga found": "Manga tidak ditemukan",
   "No match found": "Tidak ditemukan yang cocok",
   "No matches": "Tidak ada yang cocok",
   'No matches for "{query}"': 'Tidak ada yang cocok untuk "{query}"',
@@ -374,8 +280,6 @@ const catalog: Record<string, string> = {
   "No matches yet. Try another title.": "Belum ada yang cocok. Coba judul lain.",
   "No matches.": "Tidak ada yang cocok.",
   "No matches. Try a different search.": "Tidak ada yang cocok. Coba pencarian lain.",
-  "No matches. Try another title.": "Tidak ada yang cocok. Coba judul lain.",
-  "No matching voices": "Tidak ada suara yang cocok",
   "No metadata addon detected. Harbor is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.":
     "Tidak ada addon metadata yang terdeteksi. Harbor beralih sementara ke Cinemeta agar judul tetap dimuat, tetapi aktifkan kembali opsi ini kecuali Anda sedang memasang addon metadata.",
   "No more films to add. Start with what you picked.":
@@ -384,11 +288,9 @@ const catalog: Record<string, string> = {
   "No movies here.": "Tidak ada film di sini.",
   'No movies match "{query}".': 'Tidak ada film yang cocok dengan "{query}".',
   "No movies to show yet": "Belum ada film untuk ditampilkan",
-  "No nested iframes, objects, or embeds.": "Tidak ada iframe, objek, atau sematan bertingkat.",
   "No network address": "Tidak ada alamat jaringan",
   "No new subtitles found beyond what is already listed.":
     "Tidak ditemukan subtitle baru selain yang sudah tercantum.",
-  "No notes": "Tidak ada catatan",
   "No notes were published for this build.": "Tidak ada catatan yang diterbitkan untuk build ini.",
   "No notifications yet. Publish a theme and watch it climb.":
     "Belum ada notifikasi. Terbitkan tema dan lihat peringkatnya naik.",
@@ -407,64 +309,43 @@ const catalog: Record<string, string> = {
   "No playable video file was found in this torrent.":
     "Tidak ditemukan file video yang dapat diputar dalam torrent ini.",
   "No playlist": "Tidak ada daftar putar",
-  "No previous versions yet. Your next update starts the history.":
-    "Belum ada versi sebelumnya. Pembaruan berikutnya akan memulai riwayat.",
   "No profile": "Tidak ada profil",
   "No program info": "Tidak ada info program",
   "No program info available": "Info program tidak tersedia",
-  "No public groups yet": "Belum ada grup publik",
-  "No published themes yet": "Belum ada tema yang diterbitkan",
   "No quality label": "Tidak ada label kualitas",
-  "No ratings yet": "Belum ada rating",
   "No recent activity": "Tidak ada aktivitas terbaru",
   "No recent activity yet": "Belum ada aktivitas terbaru",
   "No reminders yet. Use the clock on a show's page to get told about new episodes and seasons.":
     "Belum ada pengingat. Gunakan ikon jam di halaman acara untuk mendapat pemberitahuan tentang episode dan musim baru.",
-  "No repositories yet. Add one above to browse eBook extensions.":
-    "Belum ada repositori. Tambahkan di atas untuk menelusuri ekstensi eBook.",
-  "No repositories yet. Add one above to start browsing plugins.":
-    "Belum ada repositori. Tambahkan di atas untuk mulai menelusuri plugin.",
   "No response": "Tidak ada respons",
   "No results found.": "Hasil tidak ditemukan.",
   "No reviews from your friends for this film.": "Tidak ada ulasan dari teman Anda untuk film ini.",
   "No reviews yet.": "Belum ada ulasan.",
   "No rules match your search.": "Tidak ada aturan yang cocok dengan pencarian Anda.",
-  "No saved filters yet. Hit New filter to build one.":
-    "Belum ada filter tersimpan. Klik Filter baru untuk membuatnya.",
-  "No saved passages yet.": "Belum ada kutipan tersimpan.",
   "No saved profiles yet.": "Belum ada profil tersimpan.",
   "No season package found": "Paket musim tidak ditemukan",
   "No series found": "Serial tidak ditemukan",
   "No series to show yet": "Belum ada serial untuk ditampilkan",
   "No services reported.": "Tidak ada layanan yang dilaporkan.",
-  "No shared collections yet": "Belum ada koleksi bersama",
   "No shows here.": "Tidak ada acara di sini.",
   'No shows match "{query}".': 'Tidak ada acara yang cocok dengan "{query}".',
   "No source returned a stream": "Tidak ada sumber yang memberikan stream",
   "No source was found for any of these episodes. Try refreshing or another addon.":
     "Tidak ditemukan sumber untuk episode-episode ini. Coba muat ulang atau gunakan addon lain.",
   "No sources": "Tidak ada sumber",
-  "No sources cached": "Tidak ada sumber dalam cache",
   "No sources found": "Sumber tidak ditemukan",
   "No sources found for this episode.": "Tidak ditemukan sumber untuk episode ini.",
   "No sources loaded for this title yet.": "Belum ada sumber yang dimuat untuk judul ini.",
   "No sources match these filters": "Tidak ada sumber yang cocok dengan filter ini",
-  "No sources match your filter": "Tidak ada sumber yang cocok dengan filter Anda",
   "No sources match your filter. Showing all sources.":
     "Tidak ada sumber yang cocok dengan filter Anda. Menampilkan semua sumber.",
   "No status": "Tidak ada status",
-  "No story summary is available for this eBook.":
-    "Ringkasan cerita untuk eBook ini tidak tersedia.",
   "No streaming sources yet": "Belum ada sumber streaming",
   "No streams match": "Tidak ada stream yang cocok",
-  "No styling": "Tanpa penataan gaya",
-  "No subscription needed. Quality varies.": "Tidak perlu berlangganan. Kualitas bervariasi.",
-  "No subtitle cues available": "Tidak ada cue subtitle yang tersedia",
   "No subtitle languages set": "Bahasa subtitle belum diatur",
   "No subtitles": "Tidak ada subtitle",
   "No subtitles found yet. Try the search at the bottom.":
     "Belum ada subtitle yang ditemukan. Coba pencarian di bagian bawah.",
-  "No subtitles found.": "Subtitle tidak ditemukan.",
   "No subtitles found. Start anyway, Harbor keeps looking while you watch.":
     "Subtitle tidak ditemukan. Tetap mulai, Harbor akan terus mencari saat Anda menonton.",
   "No subtitles found. Try another title above, or adjust the season and episode.":
@@ -473,9 +354,6 @@ const catalog: Record<string, string> = {
   "No tabs selected": "Tidak ada tab yang dipilih",
   "No ads, no tracking. Your data stays on your device unless you turn on sync.":
     "Tanpa iklan, tanpa pelacakan. Datamu tetap di perangkatmu kecuali kamu mengaktifkan sinkronisasi.",
-  "No themes match your filter.": "Tidak ada tema yang cocok dengan filter Anda.",
-  "No themes match your search.": "Tidak ada tema yang cocok dengan pencarian Anda.",
-  "No themes to share yet": "Belum ada tema untuk dibagikan",
   "No threads for this title yet.": "Belum ada utas untuk judul ini.",
   "No timing change was needed. This subtitle already matches the audio.":
     "Tidak perlu mengubah waktu. Subtitle ini sudah selaras dengan audio.",
@@ -498,18 +376,12 @@ const catalog: Record<string, string> = {
     "Belum ada judul {genre} untuk ditampilkan. Coba beralih antara Film dan Acara TV.",
   "No {kind} releases this month. Try a different filter.":
     "Tidak ada rilisan {kind} bulan ini. Coba filter lain.",
-  "Nobody has shared a collection yet.": "Belum ada yang membagikan koleksi.",
-  "Nobody told the sea.": "Tak seorang pun memberi tahu laut.",
   Noir: "Noir",
-  "Noir cards": "Kartu Noir",
   Nom: "Nom",
   Nomination: "Nominasi",
   Nominations: "Nominasi",
   Nominee: "Nomine",
-  "Non-fiction": "Nonfiksi",
   None: "Tidak ada",
-  "None installed yet. Add Stremio subtitle addons under Streaming sources.":
-    "Belum ada yang terinstal. Tambahkan addon subtitle Stremio di Sumber streaming.",
   "None of Trakt's most-anticipated upcoming releases land in this month. Try a different month.":
     "Tidak ada rilisan mendatang Trakt yang paling dinantikan pada bulan ini. Coba bulan lain.",
   "None of your addons returned a downloadable package for {season}. Harbor can still fetch the episodes one at a time, or you can refresh the sources.":
@@ -518,13 +390,10 @@ const catalog: Record<string, string> = {
     "Tidak ada addon Anda yang menyediakan paket unduhan untuk {season}. Muat ulang sumber atau periksa pengaturan sumber Anda.",
   "None yet": "Belum ada",
   Nord: "Nord",
-  "Nord sidebar": "Bilah samping Nord",
   Normal: "Normal",
   "Normalize embedded subtitle size": "Normalkan ukuran subtitle tersemat",
   "Normalize loudness": "Normalkan kelantangan",
   Norwegian: "Norwegia",
-  "Not allowed": "Tidak diizinkan",
-  "Not available": "Tidak tersedia",
   "Not cached": "Tidak di-cache",
   "Not cached yet": "Belum di-cache",
   "Not connected": "Tidak terhubung",
@@ -536,13 +405,11 @@ const catalog: Record<string, string> = {
   "Not enough rated work yet": "Belum cukup banyak karya yang dinilai",
   "Not here? Add a custom award type on the previous screen and name its file anything you like.":
     "Tidak ada di sini? Tambahkan jenis penghargaan khusus di layar sebelumnya dan beri nama file sesuka Anda.",
-  "Not in this source": "Tidak ada di sumber ini",
   "Not installed": "Belum terinstal",
   "Not interested": "Tidak tertarik",
   "Not now": "Jangan sekarang",
   "Not officially released yet. Click to search anyway in case of an early release.":
     "Belum dirilis secara resmi. Klik untuk tetap mencari, siapa tahu sudah dirilis lebih awal.",
-  "Not on this source": "Tidak ada di sumber ini",
   "Not out yet": "Belum dirilis",
   "Not provided": "Tidak diberikan",
   "Not quit without long notice": "Tidak berhenti tanpa pemberitahuan jauh-jauh hari",
@@ -576,8 +443,6 @@ const catalog: Record<string, string> = {
   'Nothing found for "{q}"': 'Tidak ada hasil untuk "{q}"',
   'Nothing found for "{q}". {n} of your addons did not answer.':
     'Tidak ada hasil untuk "{q}". {n} addon Anda tidak merespons.',
-  "Nothing found here": "Tidak ada apa pun di sini",
-  "Nothing found.": "Tidak ditemukan.",
   "Nothing from your library lands this month. Toggle Watchlist off to see all releases.":
     "Tidak ada dari perpustakaan Anda yang dirilis bulan ini. Nonaktifkan Daftar tontonan untuk melihat semua rilisan.",
   "Nothing from your library this month": "Tidak ada dari perpustakaan Anda bulan ini",
@@ -599,20 +464,14 @@ const catalog: Record<string, string> = {
   "Nothing left in today's picks": "Tidak ada lagi dalam pilihan hari ini",
   "Nothing left to confirm while P2P is disabled.":
     "Tidak ada lagi yang perlu dikonfirmasi saat P2P dinonaktifkan.",
-  "Nothing left to post after removing links.":
-    "Tidak ada lagi yang bisa diposting setelah tautan dihapus.",
   "Nothing matched this filter. Try another category or change your region in Settings.":
     "Tidak ada yang cocok dengan filter ini. Coba kategori lain atau ubah wilayah Anda di Pengaturan.",
   "Nothing matched. Try the franchise's first film name.":
     "Tidak ada yang cocok. Coba nama film pertama dalam waralaba tersebut.",
   "Nothing on Simkl this month": "Tidak ada apa pun di Simkl bulan ini",
   "Nothing on Trakt this month": "Tidak ada apa pun di Trakt bulan ini",
-  "Nothing on display yet": "Belum ada yang ditampilkan",
-  "Nothing on your Simkl plan-to-watch yet.":
-    "Belum ada apa pun di daftar rencana tontonan Simkl Anda.",
   "Nothing on your TV changes until you confirm you have saved this.":
     "Tidak ada yang berubah di TV Anda sampai Anda mengonfirmasi bahwa ini telah disimpan.",
-  "Nothing posted yet": "Belum ada yang diposting",
   "Nothing saved on Trakt yet.": "Belum ada yang disimpan di Trakt.",
   "Nothing saved yet. Add a title from any details page.":
     "Belum ada yang disimpan. Tambahkan judul dari halaman detail mana pun.",
@@ -633,11 +492,8 @@ const catalog: Record<string, string> = {
   "Nothing to show here right now.": "Tidak ada yang bisa ditampilkan di sini saat ini.",
   "Nothing to show here yet.": "Belum ada yang bisa ditampilkan di sini.",
   "Nothing to show yet": "Belum ada yang bisa ditampilkan",
-  "Nothing tracked on Simkl yet": "Belum ada yang dilacak di Simkl",
   "Nothing until next year begins": "Tidak ada apa pun sampai tahun depan dimulai",
   "Nothing usable in that file": "Tidak ada data yang dapat digunakan dalam file itu",
-  "Nothing was imported": "Tidak ada yang diimpor",
-  "Nothing was saved.": "Tidak ada yang disimpan.",
   "Nothing watched yet": "Belum ada yang ditonton",
   "Nothing watched yet.": "Belum ada yang ditonton.",
   "Nothing watched yet. Press play on something.": "Belum ada yang ditonton. Putar sesuatu.",
@@ -655,7 +511,6 @@ const catalog: Record<string, string> = {
     "Touchpad sedang diputar. Geser untuk memindahkan fokus di layar, ketuk untuk memilih.",
   "Now playing: {label}": "Sedang diputar: {label}",
   "Now tap the last line of that section.": "Sekarang ketuk baris terakhir bagian tersebut.",
-  "Now using": "Kini menggunakan",
   "Now watching": "Sedang menonton",
   "Now watching on AniList": "Sedang ditonton di AniList",
   "Now watching on MyAnimeList": "Sedang ditonton di MyAnimeList",
@@ -663,8 +518,6 @@ const catalog: Record<string, string> = {
     "Tayangan yang sedang diputar dan panduan tujuh hari jika disediakan oleh penyedia Anda.",
   "Nudge the daily Home rows toward your region and languages so local releases surface instead of the same worldwide list. Turn it off to see the unweighted picks.":
     "Sesuaikan baris Beranda harian dengan wilayah dan bahasa Anda agar rilisan lokal muncul, bukan daftar global yang itu-itu saja. Nonaktifkan untuk melihat pilihan tanpa pembobotan.",
-  "Nudge the image to taste. Start with a one-tap look below, then fine-tune with the dials. Everything resets cleanly, so you can't break anything.":
-    "Sesuaikan gambar sesuai selera. Mulailah dengan tampilan sekali ketuk di bawah, lalu sempurnakan dengan kenop. Semuanya dapat direset dengan mudah, jadi tidak ada yang bisa rusak.",
   "Number 1 answers first when you press Play, unless Settings has a stream priority.":
     "Nomor 1 akan digunakan lebih dulu saat Anda menekan Putar, kecuali prioritas stream telah diatur di Pengaturan.",
   "Number the titles": "Beri nomor pada judul",
@@ -698,21 +551,14 @@ const catalog: Record<string, string> = {
   Official: "Resmi",
   "Official age rating": "Klasifikasi usia resmi",
   Offline: "Offline",
-  "Offline Reading": "Membaca Offline",
   Offsides: "Offside",
   "Old-school Heat": "Nuansa Klasik",
-  "Older laptops · low-end · battery · anything that stutters":
-    "Laptop lama · kelas bawah · baterai · perangkat apa pun yang tersendat",
   Oldest: "Terlama",
-  "Oldest first": "Terlama lebih dulu",
   On: "Aktif",
   "On Cloudflare, click {b1}, then find {b2} and click {b3}.":
     "Di Cloudflare, klik {b1}, lalu cari {b2} dan klik {b3}.",
   "On Edge": "Di Edge",
   "On Hold": "Ditunda",
-  "On Letterboxd": "Di Letterboxd",
-  "On Shelf": "Di Rak",
-  "On Simkl": "Di Simkl",
   "On Stremio-Addons": "Di Stremio-Addons",
   "On Target %": "% Tepat Sasaran",
   "On The Air": "Sedang Tayang",
@@ -720,8 +566,6 @@ const catalog: Record<string, string> = {
   "On a beta that's giving you trouble? Pick an earlier build below and run its installer over your current copy. Your library, settings, and downloads all stay put.":
     "Mengalami masalah dengan versi beta? Pilih build sebelumnya di bawah, lalu jalankan penginstalnya di atas versi yang digunakan saat ini. Perpustakaan, pengaturan, dan unduhan Anda tidak akan berubah.",
   "On a voyage": "Dalam pelayaran",
-  "On an HDR display, stretches normal (non-HDR) movies to use the extra brightness range. Leave off on a regular screen; it can look washed out.":
-    "Pada layar HDR, rentangkan film biasa (non-HDR) agar menggunakan rentang kecerahan ekstra. Biarkan nonaktif pada layar biasa karena gambar dapat terlihat pudar.",
   "On by default. Pipes every cast through ffmpeg as H.264 + AAC + MPEG-TS so Samsung, LG, Sony, and other DLNA TVs accept the stream regardless of source codec. Turn off only if you have a beefy receiver that handles raw HEVC/DTS and want max quality. Requires ffmpeg in PATH.":
     "Aktif secara default. Setiap transmisi dikirim melalui ffmpeg sebagai H.264 + AAC + MPEG-TS agar TV DLNA Samsung, LG, Sony, dan lainnya menerima stream apa pun codec sumbernya. Nonaktifkan hanya jika Anda memiliki receiver bertenaga yang mendukung HEVC/DTS mentah dan menginginkan kualitas maksimal. Memerlukan ffmpeg di PATH.",
   "On by default: once you've watched every episode that has aired, the show leaves Continue Watching and returns when a new episode drops. Turn it off to keep caught-up shows on the row.":
@@ -734,11 +578,8 @@ const catalog: Record<string, string> = {
   "On screen": "Di layar",
   "On shows titles in your metadata language (English by default). Off keeps each title's original language, so anime and foreign films show their native names.":
     "Saat aktif, judul ditampilkan dalam bahasa metadata Anda (bahasa Inggris secara default). Saat nonaktif, bahasa asli setiap judul dipertahankan, sehingga anime dan film asing menampilkan nama aslinya.",
-  "On shows titles in your metadata language (English by default). Off keeps titles in English.":
-    "Saat aktif, judul ditampilkan dalam bahasa metadata Anda (bahasa Inggris secara default). Saat nonaktif, judul tetap dalam bahasa Inggris.",
   "On the card": "Di kartu",
   "On the poster": "Di poster",
-  "On the taskbar": "Di bilah tugas",
   "On the web, Harbor can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
     "Di web, Harbor hanya dapat mengakses addon yang mengizinkan akses browser (Torrentio, TorBox, Cinemeta). Untuk judul yang belum dirilis, biasanya belum ada sumber yang tersedia.",
   "On themoviedb.org, open Settings.": "Di themoviedb.org, buka Pengaturan.",
@@ -752,7 +593,6 @@ const catalog: Record<string, string> = {
   "On your disk": "Di disk Anda",
   "On {service}, picked for you": "Di {service}, pilihan untuk Anda",
   "On-screen keyboard": "Keyboard di layar",
-  "On. New episodes grab themselves.": "Aktif. Episode baru akan diambil otomatis.",
   "On: addon rails that duplicate the built-ins show too, instead of folding into one.":
     "Aktif: deretan addon yang menduplikasi bawaan juga ditampilkan, bukan digabung menjadi satu.",
   "On: only titles you bookmarked. Off: also keeps the ones Stremio added when you hit play.":
@@ -763,17 +603,10 @@ const catalog: Record<string, string> = {
     "Setelah disimpan, setiap poster dirender ulang dengan cap IMDb, Rotten Tomatoes, dan Metacritic.",
   "Once you're in a room you can copy a link that joins anyone instantly: it sets the relay URL and the room code in one click.":
     "Setelah masuk ke ruang, Anda dapat menyalin tautan agar siapa pun bisa langsung bergabung: URL relay dan kode ruang akan diatur dengan sekali klik.",
-  "One @name that finds you across Harbor.":
-    "Satu @nama agar Anda mudah ditemukan di seluruh Harbor.",
-  "One Harbor, every screen.": "Satu Harbor, di setiap layar.",
   "One Piece, Naruto and more worlds": "One Piece, Naruto, dan dunia lainnya",
-  "One choice that sets how hard your computer works to make video look its best. Pick the one that matches your machine. Takes effect on the next thing you play.":
-    "Satu pilihan untuk menentukan seberapa keras komputer Anda bekerja agar video tampil sebaik mungkin. Pilih yang sesuai dengan komputer Anda. Berlaku pada tayangan berikutnya yang Anda putar.",
   "Keep your settings and profiles in sync across your devices.":
     "Jaga pengaturan dan profil Anda tetap tersinkron di semua perangkat.",
   "One last thing on Cloudflare's side": "Satu langkah terakhir di sisi Cloudflare",
-  "One line for the picker (optional)": "Satu baris untuk pemilih (opsional)",
-  "One line shown under the name.": "Satu baris yang ditampilkan di bawah nama.",
   "One list": "Satu daftar",
   "One more episode": "Satu episode lagi",
   "One pick at a time, full screen, until something lands.":
@@ -783,21 +616,14 @@ const catalog: Record<string, string> = {
     "Satu sakelar mengaktifkan semua yang ada di halaman ini: aplikasi web, remote ponsel, dan remote pembaca manga.",
   "One switch serves Harbor on your network. Scan a code below with your phone, or open an address on any device on the same Wi-Fi.":
     "Dengan satu sakelar, Harbor tersedia di jaringan Anda. Pindai kode di bawah dengan ponsel, atau buka alamatnya di perangkat mana pun pada Wi-Fi yang sama.",
-  "One-click community packs. Rulesets bring full badge sets with their own matching; art remaps only swap the pictures on Harbor's built-in badges. Anything shared as a badges.json link on the Nuvio Discord or Reddit imports here too.":
-    "Paket komunitas sekali klik. Ruleset menyediakan set lencana lengkap dengan pencocokannya sendiri; pemetaan ulang gambar hanya mengganti gambar pada lencana bawaan Harbor. Semua yang dibagikan sebagai tautan badges.json di Discord atau Reddit Nuvio juga dapat diimpor di sini.",
-  "One-off donation": "Donasi satu kali",
   "One-tap looks": "Tampilan sekali ketuk",
   "One-time setup downloads the shader pack (about 1 MB) into Harbor. No files to hunt down.":
     "Penyiapan satu kali akan mengunduh paket shader (sekitar 1 MB) ke Harbor. Tak perlu mencari file.",
-  Oneshot: "One-shot",
   Ongoing: "Berlanjut",
   Online: "Online",
   "Online now": "Sedang online",
   "Only 1 source after filtering": "Hanya 1 sumber setelah difilter",
   "Only 2 sources after filtering": "Hanya 2 sumber setelah difilter",
-  "Only add repositories you trust. Harbor cannot vouch for third-party plugins.":
-    "Hanya tambahkan repositori yang Anda percayai. Harbor tidak dapat menjamin plugin pihak ketiga.",
-  "Only addon/debrid sources, never peer-to-peer": "Hanya sumber addon/debrid, tanpa peer-to-peer",
   "Only continue if you fully trust this link":
     "Lanjutkan hanya jika Anda benar-benar memercayai tautan ini",
   "Only embedded subtitles are available right now.": "Saat ini hanya tersedia subtitle tertanam.",
@@ -806,28 +632,18 @@ const catalog: Record<string, string> = {
   "Only me": "Hanya saya",
   "Only my favorited channels": "Hanya channel favorit saya",
   "Only on anime": "Hanya untuk anime",
-  "Only peer-to-peer torrent sources": "Hanya sumber torrent peer-to-peer",
-  "Only people you add can join": "Hanya orang yang Anda tambahkan yang dapat bergabung",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     "Hanya tampilkan Lanjutkan Menonton untuk profil yang aktif. Setiap profil hanya melihat progresnya sendiri, sehingga tontonan Anda tetap tersembunyi dari profil lain yang memakai akun Stremio ini.",
   "Only show streams in my languages": "Hanya tampilkan stream dalam bahasa saya",
-  "Only show titles in these original languages on the Home catalogs. Leave all off to show everything.":
-    "Hanya tampilkan judul dengan bahasa asli ini di katalog Beranda. Biarkan semuanya nonaktif untuk menampilkan semua judul.",
   "Only show titles in these original languages on the Home rows. Leave all off to show everything.":
     "Hanya tampilkan judul dengan bahasa asli ini di deretan Beranda. Biarkan semuanya nonaktif untuk menampilkan semua judul.",
-  "Only sites you have the right to read.": "Hanya situs yang berhak Anda baca.",
   "Only start the P2P engine when needed": "Hanya jalankan mesin P2P saat diperlukan",
-  "Only streams already in your debrid library.":
-    "Hanya stream yang sudah ada di perpustakaan debrid Anda.",
   "Only the cash you withdrew": "Hanya uang tunai yang Anda tarik",
-  "Only the first {max} people you mention get notified.":
-    "Hanya {max} orang pertama yang Anda sebut yang akan mendapat notifikasi.",
   "Only the original sum borrowed": "Hanya pokok pinjaman awal",
   "Only the primary profile can edit other profiles.":
     "Hanya profil utama yang dapat mengedit profil lain.",
   "Only turn this off if you already have a metadata addon installed, such as AIOMetadata or AIOStreams. Without one, titles and collections can open completely blank. Cinemeta can go stale and show released episodes as TBA, which is the reason to replace it.":
     "Nonaktifkan ini hanya jika Anda sudah memasang addon metadata, seperti AIOMetadata atau AIOStreams. Tanpanya, judul dan koleksi dapat terbuka sepenuhnya kosong. Data Cinemeta bisa kedaluwarsa dan menampilkan episode yang sudah dirilis sebagai TBA, sehingga perlu diganti.",
-  "Only when I press play": "Hanya saat saya menekan putar",
   "Only you can see your friends, badges, activity, and comments. Your name and avatar stay visible.":
     "Hanya Anda yang dapat melihat teman, lencana, aktivitas, dan komentar Anda. Nama dan avatar Anda tetap terlihat.",
   "Oops..": "Ups..",
@@ -961,7 +777,6 @@ const catalog: Record<string, string> = {
   "Opening MyAnimeList...": "Membuka MyAnimeList...",
   "Opening stremio-addons.net in your browser to sign in and rate":
     "Membuka stremio-addons.net di browser untuk masuk dan memberi nilai",
-  "Opening…": "Membuka…",
   "Opens Stremio in your browser. Works with email, Facebook, and Apple accounts.":
     "Membuka Stremio di browser Anda. Mendukung akun email, Facebook, dan Apple.",
   "Opens Stremio in your browser. Works with email, Facebook, and Apple. Harbor never sees your password.":
@@ -974,12 +789,6 @@ const catalog: Record<string, string> = {
   "Optional keys that unlock TMDB rails, baked-in poster ratings, fanart, and TVDB episode data.":
     "Kunci opsional yang mengaktifkan deretan TMDB, nilai pada poster, fanart, dan data episode TVDB.",
   "Optional overlays that appear over the video.": "Lapisan opsional yang muncul di atas video.",
-  "Optional. Add one to turn on automatic subtitle sync.":
-    "Opsional. Tambahkan satu untuk mengaktifkan sinkronisasi subtitle otomatis.",
-  "Optional. Adding any screenshots replaces your current set.":
-    "Opsional. Menambahkan tangkapan layar apa pun akan mengganti semua tangkapan layar saat ini.",
-  "Optional. Skip this step to keep your current cover.":
-    "Opsional. Lewati langkah ini untuk mempertahankan sampul saat ini.",
   "Optional. TheIntroDB answers without a key, but a key raises your rate limit so timing keeps arriving when you binge. Get one at":
     "Opsional. TheIntroDB tetap merespons tanpa kunci, tetapi kunci menaikkan batas permintaan Anda sehingga data waktu terus tersedia saat Anda menonton maraton. Dapatkan kunci di",
   Options: "Opsi",
@@ -994,8 +803,6 @@ const catalog: Record<string, string> = {
   Order: "Urutan",
   "Organize addons": "Atur addon",
   "Organize downloads into folders": "Atur unduhan ke dalam folder",
-  "Organize downloads into folders by movie or series name":
-    "Atur unduhan ke dalam folder berdasarkan nama film atau serial",
   "Origin country": "Negara asal",
   "Report this profile": "Laporkan profil ini",
   "Offensive name or picture": "Nama atau gambar yang menyinggung",
@@ -1020,7 +827,8 @@ const catalog: Record<string, string> = {
     "Nama atau deskripsi koleksi ini tidak diizinkan.",
   "Sign in to Harbor to send collections to friends.":
     "Masuk ke Harbor untuk mengirim koleksi ke teman.",
-  "Add a movie or show to this collection first.": "Tambahkan film atau serial ke koleksi ini dulu.",
+  "Add a movie or show to this collection first.":
+    "Tambahkan film atau serial ke koleksi ini dulu.",
   "Could not load your friends.": "Tidak dapat memuat teman kamu.",
   "You have no friends yet. Add someone from their profile first.":
     "Kamu belum punya teman. Tambahkan seseorang dari profilnya dulu.",
@@ -1028,8 +836,7 @@ const catalog: Record<string, string> = {
     "Mereka mendapat salinan. Perubahan yang kamu buat nanti tidak sampai ke mereka.",
   "A friend sent you a collection": "Seorang teman mengirimimu koleksi",
   "From @{handle}": "Dari @{handle}",
-  "This collection is no longer available.":
-    "Koleksi ini sudah tidak tersedia.",
+  "This collection is no longer available.": "Koleksi ini sudah tidak tersedia.",
   "Saved to your collections.": "Disimpan ke koleksimu.",
   "You already have this collection.": "Kamu sudah punya koleksi ini.",
   "Could not save the collection.": "Tidak dapat menyimpan koleksi.",

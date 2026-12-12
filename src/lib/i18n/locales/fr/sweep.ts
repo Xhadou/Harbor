@@ -1,5 +1,4 @@
 const sweep: Record<string, string> = {
-  "+{n} more, search to find yours": "+{n} de plus, recherchez pour trouver le vôtre",
   "1 day": "1 jour",
   "1 hour": "1 heure",
   "1 hr": "1 h",
@@ -24,20 +23,17 @@ const sweep: Record<string, string> = {
   "3 to 24 characters. Letters, numbers and underscores.":
     "3 à 24 caractères. Lettres, chiffres et tirets bas.",
   "30 min": "30 min",
-  "32 character key": "Clé de 32 caractères",
   "32 characters": "32 caractères",
   "32 neurons": "32 neurones",
   "3D": "3D",
   "4 episodes": "4 épisodes",
   "4 hours": "4 heures",
-  "40 character session ID": "ID de session de 40 caractères",
   "45 min": "45 min",
   "5 seconds": "5 secondes",
   "50 GB": "50 Go",
   "5k+": "5 k+",
   "6 episodes": "6 épisodes",
   "6 hours": "6 heures",
-  "6-digit code": "Code à 6 chiffres",
   "64 neurons": "64 neurones",
   "8 seconds": "8 secondes",
   "8-0-4-1. Half the passes, kinder to weaker cards.":
@@ -57,20 +53,14 @@ const sweep: Record<string, string> = {
     "Une mise en avant en haut, puis les rangées Top 10, Tendances, Au cinéma et celles de vos services.",
   "A high quality chroma upscaler. Fixes the color blur and bleeding of default chroma scaling, most visible on saturated edges and subtitles.":
     "Un convertisseur ascendant de chrominance de haute qualité. Il corrige le flou des couleurs et les bavures du redimensionnement de chrominance par défaut, surtout visibles sur les contours saturés et les sous-titres.",
-  "A name people can find you by across Harbor.":
-    "Un nom qui permet aux autres de vous trouver dans Harbor.",
   "A neural network that doubles luma resolution. The sharpest general-purpose upscaler, strong on both live action and anime. Pick one variant.":
     "Un réseau neuronal qui double la résolution de la luminance. Le convertisseur ascendant polyvalent le plus net, très performant avec les prises de vues réelles comme avec les anime. Choisissez une variante.",
   "A passing test means Watch Together rooms will connect from this machine.":
     "Si le test réussit, les salons Regarder ensemble pourront se connecter depuis cette machine.",
   "A public profile with your stats, lists, badges, and custom styling.":
     "Un profil public avec vos statistiques, listes, badges et votre style personnalisé.",
-  "A real poster with your scores on it. It swaps to an anime title every few seconds so you can check both sets.":
-    "Une véritable affiche avec vos notes. Elle affiche un autre titre d’anime toutes les quelques secondes afin que vous puissiez vérifier les deux ensembles.",
   "A relay we run. Nothing to set up, and it stays current on its own.":
     "Un relais que nous gérons. Rien à configurer, et il reste automatiquement à jour.",
-  "A starting point for the dials. Hover one to see what it changes.":
-    "Un point de départ pour les réglages. Survolez-en un pour voir ce qu’il modifie.",
   "A to Z": "De A à Z",
   "A trained luma doubler that is cheap enough to leave on. Excellent on anime and flat-shaded sources. Pick a radius, larger is sharper and heavier.":
     "Un doubleur de luminance entraîné, assez peu gourmand pour rester activé. Excellent pour les anime et les sources aux aplats de couleurs. Choisissez un rayon, plus il est grand, plus l’image est nette et le traitement exigeant.",
@@ -101,18 +91,14 @@ const sweep: Record<string, string> = {
   Adding: "Ajout en cours",
   "Addon order (locked)": "Ordre des extensions (verrouillé)",
   "Addons ({n})": "Extensions ({n})",
-  "Addons only": "Extensions uniquement",
   Addresses: "Adresses",
   "Adds a row under Continue Watching listing episodes that aired recently for shows you were already watching. Dismiss them one at a time or clear the whole row. Off by default.":
     "Ajoute sous Reprendre la lecture une rangée répertoriant les épisodes récemment diffusés des séries que vous regardiez déjà. Vous pouvez les retirer un par un ou effacer toute la rangée. Cette option est désactivée par défaut.",
   Admin: "Admin",
-  Admins: "Admins",
   Advanced: "Avancé",
   "Advanced mpv options (mpv.conf)": "Options mpv avancées (mpv.conf)",
   "Affected settings:": "Paramètres concernés :",
   After: "Après",
-  "Aggregators that search many sources can need 45s or more. Results appear as each addon answers, so a longer wait never delays the fast ones. Raise this if an addon usually shows nothing until you hit refresh a few times.":
-    "Les agrégateurs qui interrogent de nombreuses sources peuvent nécessiter 45s ou plus. Les résultats s’affichent à mesure que chaque extension répond, donc une attente plus longue ne ralentit jamais les plus rapides. Augmentez ce délai si une extension n’affiche généralement rien avant plusieurs actualisations.",
   "agyild (gist)": "agyild (gist)",
   Aired: "Diffusé",
   "Alcohol, Drugs & Smoking": "Alcool, drogues et tabagisme",
@@ -121,7 +107,6 @@ const sweep: Record<string, string> = {
   "All movies": "Tous les films",
   "All of them start on. Take off the ones you do not pay for.":
     "Ils sont tous activés au départ. Désactivez ceux auxquels vous n’êtes pas abonné.",
-  "All selected": "Tout est sélectionné",
   "All set. Everything below came over from your phone.":
     "Tout est prêt. Tout ce qui suit a été transféré depuis votre téléphone.",
   "All shows": "Toutes les séries",
@@ -148,8 +133,6 @@ const sweep: Record<string, string> = {
   and: "et",
   AniList: "AniList",
   "AniList connection": "Connexion à AniList",
-  "AniList forum threads on anime detail pages.":
-    "Fils de discussion des forums AniList sur les pages détaillées des anime.",
   "Animation Kobe": "Animation Kobe",
   "Animation Kobe (detail logo)": "Animation Kobe (logo détaillé)",
   "Animation's finest": "Le meilleur de l’animation",
@@ -207,7 +190,6 @@ const sweep: Record<string, string> = {
   "Back to the window?": "Retourner à la fenêtre ?",
   Backdrop: "Image de fond",
   "Backdrop detail": "Détails de l’image de fond",
-  "Background image / wallpaper": "Image d’arrière-plan / fond d’écran",
   Backing: "Fond",
   Baeksang: "Baeksang",
   "BAFTA Television": "BAFTA Television",
@@ -216,7 +198,6 @@ const sweep: Record<string, string> = {
   becomes: "devient",
   Before: "Avant",
   "Before and after": "Avant et après",
-  Behaviour: "Comportement",
   Best: "Meilleur",
   "Best Action": "Meilleur film d’action",
   "Best Adventure": "Meilleur film d’aventure",
@@ -256,7 +237,6 @@ const sweep: Record<string, string> = {
   "Big Picture closes. Harbor keeps running behind it.":
     "Big Picture se ferme. Harbor continue de fonctionner en arrière-plan.",
   "Bigger buffer for slow connections": "Mémoire tampon plus grande pour les connexions lentes",
-  "Bingeing on the TV": "Regarder des épisodes à la chaîne sur la TV",
   Black: "Noir",
   "Block mouse and keyboard input until you unlock the player.":
     "Bloquer la souris et le clavier jusqu’au déverrouillage du lecteur.",
@@ -267,7 +247,6 @@ const sweep: Record<string, string> = {
   "Blur Trakt comments by default": "Flouter les commentaires Trakt par défaut",
   Book: "Livre",
   "Bookmark corner": "Coin du marque-page",
-  Bookmarks: "Favoris",
   Border: "Bordure",
   "Both devices need to be on the same Wi-Fi network, and some guest networks block devices from seeing each other.":
     "Les deux appareils doivent être connectés au même réseau Wi-Fi. Certains réseaux invités empêchent les appareils de se détecter.",
@@ -284,13 +263,11 @@ const sweep: Record<string, string> = {
   "British TV's biggest night": "La plus grande soirée de la télévision britannique",
   Broadcast: "Diffusion",
   "Broadcast networks": "Réseaux de diffusion",
-  "Browse community themes": "Parcourir les thèmes de la communauté",
   "Built from IMDb's public datasets. Career ratings volume.":
     "Créé à partir des jeux de données publics d’IMDb. Volume des évaluations sur l’ensemble de la carrière.",
   "Built into Harbor": "Intégré à Harbor",
   "Buttons & sticks": "Boutons et sticks",
   "By year": "Par année",
-  "Cabinet Grotesk + Switzer": "Cabinet Grotesk + Switzer",
   Cache: "Cache",
   "Cache folder": "Dossier du cache",
   "Cached on {name}": "En cache sur {name}",
@@ -301,44 +278,32 @@ const sweep: Record<string, string> = {
   "Can manage members and posts": "Peut gérer les membres et les publications",
   "Can post and take part": "Peut publier et participer",
   "Can post, moderate and invite": "Peut publier, modérer et inviter",
-  "Captions, eyebrows.": "Sous-titres, sourcils.",
   "Captured directly from a film reel via a telecine machine. Picture is solid but colors can drift, and these are rare. Treat it as a stand-in until the official release lands.":
     "Capturé directement depuis une bobine de film à l’aide d’un télécinéma. L’image est correcte, mais les couleurs peuvent varier, et ce type de copie est rare. À considérer comme une solution provisoire en attendant la sortie officielle.",
   "Card behaviour": "Comportement des cartes",
   Cards: "Cartes",
-  "Cards, panels.": "Cartes, panneaux.",
   Casting: "Diffusion",
-  Categories: "Catégories",
   Change: "Modifier",
-  "Change key": "Changer la touche",
   "Change server": "Changer de serveur",
   "Change source, current source {name}": "Changer de source, source actuelle : {name}",
-  "Change the look": "Modifier l’apparence",
   "Changes not saved to your Harbor account yet":
     "Modifications pas encore enregistrées dans votre compte Harbor",
-  "Changes you make below will be saved on this computer, but they will not reach your TV. This is a fault in Harbor, not something you did.":
-    "Les modifications ci-dessous seront enregistrées sur cet ordinateur, mais ne seront pas appliquées sur votre téléviseur. Il s’agit d’un problème de Harbor, vous n’y êtes pour rien.",
   Chapters: "Chapitres",
   "Character of the Year": "Personnage de l’année",
   "Charities to give to instead": "Associations à soutenir à la place",
-  "Checking your connection": "Vérification de votre connexion",
   "Checks that this network can reach trackers and peers.":
     "Vérifie que ce réseau peut joindre les trackers et les pairs.",
   "Chinese (Donghua)": "Chinois (Donghua)",
   Chips: "Puces",
   "Choose a source instead": "Choisir plutôt une source",
   "Choose API in the left sidebar.": "Sélectionnez API dans la barre latérale gauche.",
-  "Choose image": "Choisir une image",
   "Choose source": "Choisir une source",
   "Choose your language": "Choisissez votre langue",
-  "Choose your username": "Choisissez votre nom d’utilisateur",
   "Choosing a track": "Choix d’une piste",
   Cinema: "Cinéma",
   Cinematic: "Cinématographique",
   Circle: "Cercle",
   Claim: "Réserver",
-  "Claim a handle": "Réserver un identifiant",
-  "Claim your @handle": "Réservez votre @identifiant",
   "Classic Hollywood": "Hollywood classique",
   "Clears the saved URL so you can point Harbor at another relay.":
     "Efface l’URL enregistrée afin de pouvoir connecter Harbor à un autre relais.",
@@ -356,8 +321,6 @@ const sweep: Record<string, string> = {
   Combo: "Combiné",
   "Comments and reviews on detail pages stay blurred until you reveal them, even when they are not tagged as spoilers. This one switch covers Trakt and Letterboxd.":
     "Les commentaires et critiques des pages de détails restent floutés jusqu’à ce que vous les affichiez, même s’ils ne sont pas signalés comme spoilers. Ce réglage s’applique à Trakt et Letterboxd.",
-  "Community collections are unavailable right now.":
-    "Les collections de la communauté sont indisponibles pour le moment.",
   "Compare before and after": "Comparer avant et après",
   "Comparison by {credit}": "Comparaison par {credit}",
   Condensed: "Condensé",
@@ -378,12 +341,10 @@ const sweep: Record<string, string> = {
   Contenders: "Prétendants",
   CONTENT: "CONTENU",
   Content: "Contenu",
-  "Content Advisory": "Avertissement sur le contenu",
   "Content filters (hide anime / manga / live tv / sports / adult)":
     "Filtres de contenu (masquer anime / manga / TV en direct / sports / adulte)",
   "Continue Watching first, then your addon catalogs in install order.":
     "Reprendre la lecture d’abord, puis les catalogues de vos extensions dans l’ordre d’installation.",
-  "Continue with Discord": "Continuer avec Discord",
   Contrast: "Contraste",
   "Contrast Adaptive Sharpening": "Netteté adaptative au contraste",
   "Contrast Adaptive Sharpening (CAS)": "Netteté adaptative au contraste (CAS)",
@@ -419,7 +380,6 @@ const sweep: Record<string, string> = {
   "Couldn't load this playlist": "Impossible de charger cette playlist",
   "Couldn't load your library. Try refreshing.":
     "Impossible de charger votre bibliothèque. Essayez de l’actualiser.",
-  "Couldn't post right now, try again": "Publication impossible pour le moment, réessayez",
   "Couldn't reach AniList. Check the connection and reopen Big Picture.":
     "Impossible de joindre AniList. Vérifiez la connexion et rouvrez le mode Big Picture.",
   "Couldn't reach Harbor. Showing this device only.":
@@ -482,12 +442,10 @@ const sweep: Record<string, string> = {
   Devices: "Appareils",
   Diagnostics: "Diagnostic",
   Diary: "Journal",
-  "Didn't get it? Send another code": "Vous n’avez rien reçu ? Envoyer un autre code",
   Direction: "Sens",
   Disconnect: "Déconnecter",
   "Discord confirmed. Pick a username and password to finish.":
     "Discord confirmé. Choisissez un nom d’utilisateur et un mot de passe pour terminer.",
-  "Discord linked": "Discord associé",
   "Dismiss all": "Tout fermer",
   "Disney+": "Disney+",
   "Display language on the TV": "Langue d’affichage sur le téléviseur",
@@ -516,14 +474,8 @@ const sweep: Record<string, string> = {
   "Drag a dial and watch the still update. Each dial resets on its own.":
     "Faites glisser un cadran pour voir l’image fixe s’actualiser. Chaque cadran se réinitialise de lui-même.",
   Dreamlogic: "Dreamlogic",
-  "Drift through cinematic backdrops while Harbor sits idle.":
-    "Laissez défiler des décors de cinéma lorsque Harbor est inactif.",
-  "Drops anything already finished out of the browse rows.":
-    "Masque dans les listes de découverte tout contenu déjà terminé.",
   "DualSense connected": "DualSense connectée",
   DUB: "DOUBLAGE",
-  "Each curve shows how much of the bright range it keeps before rolling off.":
-    "Chaque courbe indique la part de la plage lumineuse qu’elle conserve avant de l’atténuer progressivement.",
   "Each shader is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
     "Chaque shader est hébergé par son auteur et n’est pas intégré à Harbor. Téléchargez ceux que vous voulez ; Harbor les enchaîne dans le bon ordre et les applique dans le lecteur.",
   "Each style keeps its own arrangement, icons and profiles, so switching back and forth never loses work.":
@@ -535,8 +487,6 @@ const sweep: Record<string, string> = {
   "Edge weight": "Épaisseur du contour",
   "Edge-aware sharpening that lifts soft detail without the halos of a naive sharpen. An alternative to CAS, run one or the other, not both.":
     "Accentuation sensible aux contours qui rehausse les détails peu nets sans créer les halos d’une accentuation basique. Une alternative à CAS, utilisez l’un ou l’autre, pas les deux.",
-  "Editing the TV": "Modification du téléviseur",
-  "Editing the TV for {name}": "Modification du téléviseur pour {name}",
   ElegantFin: "ElegantFin",
   Elevated: "Surélevé",
   "Embed a YouTube video": "Intégrer une vidéo YouTube",
@@ -559,15 +509,12 @@ const sweep: Record<string, string> = {
   "Episode spoilers on the TV": "Spoilers des épisodes sur le téléviseur",
   "Episode titles, network info, and the alternate orderings.":
     "Titres des épisodes, informations sur la chaîne et autres classements.",
-  "Errors, destructive.": "Erreurs, actions destructives.",
   Esportes: "Sports",
   "Every 15 min": "Toutes les 15 min",
   "Every 30 min": "Toutes les 30 min",
   "Every addon": "Toutes les extensions",
   "Every episode of the season uses that same release.":
     "Tous les épisodes de la saison utilisent cette même version.",
-  "Every Harbor that announces itself on this network appears here as it answers, with the theme it is wearing.":
-    "Chaque Harbor qui se signale sur ce réseau apparaît ici dès qu’il répond, avec le thème qu’il utilise.",
   "Every launch": "À chaque démarrage",
   "Every source Harbor tried failed to start. Pick a different one, or try again in a moment.":
     "Toutes les sources essayées par Harbor n’ont pas pu démarrer. Choisissez-en une autre ou réessayez dans un instant.",
@@ -582,16 +529,11 @@ const sweep: Record<string, string> = {
     "Tout ce qui figure sur cette page est enregistré dans votre compte Harbor. Votre téléviseur le récupérera lors de sa prochaine synchronisation. Vous pouvez donc tout configurer ici sans jamais toucher à la télécommande.",
   "Everything on this page of {genre} is hidden by your anime filter.":
     "Tout le contenu de cette page de {genre} est masqué par votre filtre d’anime.",
-  "Everything you pick is saved into one file. Restoring it later only touches what is in the file. Your Stremio sign-in is always left out.":
-    "Tout ce que vous sélectionnez est enregistré dans un seul fichier. Une restauration ultérieure ne modifiera que les éléments présents dans ce fichier. Vos identifiants Stremio en sont toujours exclus.",
   "Excellence Prize": "Prix d’excellence",
   Expand: "Agrandir",
   Expired: "Expiré",
   "Export your setup": "Exporter votre configuration",
   "Export {n} sections": "Exporter {n} sections",
-  Extensions: "Extensions",
-  "Extra scores are dropped from the end of the chip. Turn scores on or off in the list above.":
-    "Les scores supplémentaires sont retirés à partir de la fin de la pastille. Activez ou désactivez les scores dans la liste ci-dessus.",
   "E{e}": "E{e}",
   Face: "Visage",
   "Fade between backdrops": "Fondu entre les arrière-plans",
@@ -604,10 +546,6 @@ const sweep: Record<string, string> = {
   Feishin: "Feishin",
   "Fetches a small public test file over P2P, then reports UDP and HTTPS egress, DHT bootstrap and tracker reachability step by step.":
     "Télécharge un petit fichier de test public en P2P, puis indique étape par étape l’état des connexions sortantes UDP et HTTPS, de l’amorçage DHT et de l’accessibilité des trackers.",
-  "Filename hidden": "Nom du fichier masqué",
-  "Filename shown": "Nom du fichier affiché",
-  "Files smaller than this are skipped when scanning a folder.":
-    "Les fichiers plus petits que cette taille sont ignorés lors de l’analyse d’un dossier.",
   Fill: "Remplir",
   "Fill the gaps": "Combler les lacunes",
   "Fills the screen, edges cropped away": "Remplit l’écran, bords rognés",
@@ -620,8 +558,6 @@ const sweep: Record<string, string> = {
     "Les filmographies proviennent de TMDB. Ajoutez une clé dans Configuration pour remplir cette page.",
   "Find more": "En trouver plus",
   "Finding titles…": "Recherche de titres…",
-  "Fine tuning": "Réglage précis",
-  "Finish creating my account": "Terminer la création de mon compte",
   "Finish later": "Terminer plus tard",
   "Finish setup on your phone": "Terminez la configuration sur votre téléphone",
   Finished: "Terminé",
@@ -633,7 +569,6 @@ const sweep: Record<string, string> = {
   Flat: "Neutre",
   "Flat / Bass boost / Vocal clarity / Less bass / Night mode":
     "Neutre / Renforcement des basses / Clarté des voix / Moins de basses / Mode nuit",
-  Flat_Style: "Style_plat",
   "For series and anime, keep playing the rest of the season from the release you first picked. Applies whether Play is instant or manual.":
     "Pour les séries et les anime, continuez à lire le reste de la saison depuis la version choisie au départ. S’applique que la lecture soit instantanée ou manuelle.",
   "Forced to 1.85:1": "Format forcé en 1.85:1",
@@ -646,15 +581,12 @@ const sweep: Record<string, string> = {
   Forever: "Indéfiniment",
   "Found peers, no data yet": "Pairs trouvés, aucune donnée pour le moment",
   "Four things worth checking once.": "Quatre points à vérifier une fois.",
-  "Fraunces + Inter": "Fraunces + Inter",
   "Free, about two minutes. It unlocks Trending, In Theaters, Top Rated and every streaming service row.":
     "Gratuit, environ deux minutes. Débloque les tendances, les films au cinéma, les mieux notés et les rubriques de tous les services de streaming.",
   "Free, two minutes. Unlocks Trending, In Theaters, Top Rated and every service rail.":
     "Gratuit, deux minutes. Débloque les tendances, les films au cinéma, les mieux notés et les rubriques de tous les services.",
   "French cinema": "Cinéma français",
   "Fresh from the studio": "Tout juste sorti du studio",
-  "Fresh looks shared by the Harbor community":
-    "De nouveaux thèmes partagés par la communauté Harbor",
   Friends: "Amis",
   "Frightening & Intense Scenes": "Scènes effrayantes et intenses",
   "From a hosted link, your own images, or a .zip.":
@@ -671,7 +603,6 @@ const sweep: Record<string, string> = {
   "FSRCNNX neural upscaler": "Mise à l’échelle neuronale FSRCNNX",
   Fubo: "Fubo",
   FuboTV: "FuboTV",
-  "Full control of the group": "Contrôle total du groupe",
   "Full description": "Description complète",
   Gemini: "Gemini",
   "General Sans": "General Sans",
@@ -680,7 +611,6 @@ const sweep: Record<string, string> = {
   Genres: "Genres",
   "Get a free key at opensubtitles.com": "Obtenez une clé gratuite sur opensubtitles.com",
   "Get a relay": "Obtenir un relais",
-  "Give each addon": "Donnez à chaque extension",
   Glass: "Verre",
   Global: "Global",
   "Glow and title": "Halo et titre",
@@ -741,7 +671,6 @@ const sweep: Record<string, string> = {
   "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.":
     "La conversion HDR vers SDR intégrée à Harbor est activée. Désactivez-la dans Paramètres vidéo pour utiliser cette option à la place. Si les deux sont activées, l’image est traitée deux fois.",
   "Harbor's own bar": "La barre de Harbor",
-  "Harbor's own community server": "Le serveur communautaire de Harbor",
   "Harbor's public relay": "Le relais public de Harbor",
   "Harbors on your network": "Instances de Harbor sur votre réseau",
   "Hard outline": "Contour net",
@@ -774,8 +703,6 @@ const sweep: Record<string, string> = {
   High: "Élevé",
   "High quality": "Haute qualité",
   "Highest rated": "Les mieux notés",
-  "Highlight, progress.": "Surbrillance, progression.",
-  "Highlighted blocks.": "Blocs en surbrillance.",
   Hit: "Succès",
   "Hold for more options": "Maintenir pour plus d’options",
   "Home catalogs": "Catalogues d’accueil",
@@ -786,12 +713,9 @@ const sweep: Record<string, string> = {
   "Hotkeys / keyboard shortcuts": "Touches de raccourci / raccourcis clavier",
   "Hover style": "Style au survol",
   "Hover the row": "Survolez la rangée",
-  "How large a backdrop image the TV fetches. It does not change video quality. Balanced is the safe choice on older hardware.":
-    "Taille de l’image d’arrière-plan chargée par le téléviseur. Cela ne modifie pas la qualité vidéo. Équilibré est le choix le plus sûr sur les appareils anciens.",
   "How long a saved frame sticks around before the oldest roll off.":
     "Durée de conservation d’une image enregistrée avant la suppression des plus anciennes.",
   "How long files stay": "Durée de conservation des fichiers",
-  "How long Harbor waits before drifting off.": "Délai avant la mise en veille de Harbor.",
   "How loud the interface sounds are.": "Volume des sons de l’interface.",
   "How much the surface blurs what is behind it.":
     "Intensité du flou appliqué par la surface à ce qui se trouve derrière.",
@@ -808,11 +732,9 @@ const sweep: Record<string, string> = {
   HTML5: "HTML5",
   Hulu: "Hulu",
   "I already have a TMDB account": "J’ai déjà un compte TMDB",
-  "I already have one": "J’en ai déjà un",
   "I have one": "J’en ai un",
   "I have saved my recovery code": "J’ai enregistré mon code de récupération",
   "I need to sign up": "Je dois m’inscrire",
-  "IBM Plex": "IBM Plex",
   "Identify song": "Identifier la chanson",
   "Identify the current song": "Identifier la chanson en cours",
   "Idle for now": "Inactif pour le moment",
@@ -833,7 +755,6 @@ const sweep: Record<string, string> = {
   "In sync": "Synchronisé",
   "In the running this awards season, from the latest nominations and wins.":
     "En lice cette saison des récompenses, d’après les dernières nominations et victoires.",
-  "In the sidebar": "Dans la barre latérale",
   "In {name}": "Dans {name}",
   "Increase interface scale": "Augmenter l’échelle de l’interface",
   Independent: "Indépendant",
@@ -851,8 +772,6 @@ const sweep: Record<string, string> = {
   "Interface scale (accessibility)": "Échelle de l’interface (accessibilité)",
   "Interface sounds on the TV": "Sons de l’interface sur la TV",
   "Internet speed / bandwidth": "Vitesse Internet / bande passante",
-  "Interpolation invents frames between the drawn ones, so a pan travels in many small moves instead of a few big jumps.":
-    "L’interpolation crée des images entre celles qui sont dessinées, de sorte qu’un panoramique se déroule en de nombreux petits mouvements plutôt qu’en quelques grands sauts.",
   into: "en",
   Intros: "Génériques de début",
   Italic: "Italique",
@@ -886,7 +805,6 @@ const sweep: Record<string, string> = {
   "Last 5 years": "5 dernières années",
   "Last few years": "Ces dernières années",
   Later: "Plus tard",
-  "Latest chapters": "Derniers chapitres",
   "Layout, time format and volume style apply when you save.":
     "La disposition, le format de l’heure et le style du volume s’appliquent lors de l’enregistrement.",
   Lead: "Rôle principal",
@@ -895,7 +813,6 @@ const sweep: Record<string, string> = {
   "Leave setup?": "Quitter la configuration ?",
   "Leave this blank to keep it off, or enter the address of a server you run yourself.":
     "Laissez vide pour le garder désactivé, ou saisissez l'adresse d'un serveur que vous gérez.",
-  "Let the TV keep its own theme": "Conserver le thème du téléviseur",
   Letterboxd: "Letterboxd",
   "Letterboxd connection": "Connexion à Letterboxd",
   "Letterboxd, Trakt, Metacritic, and audience scores.":
@@ -906,10 +823,6 @@ const sweep: Record<string, string> = {
   Light: "Léger",
   "Lightest, for weaker cards.": "Le plus léger, pour les cartes graphiques modestes.",
   like: "J’aime",
-  "Link a title": "Associer un titre",
-  "Link Discord": "Associer Discord",
-  "Linked as {username}": "Associé sous le nom {username}",
-  "Linked to your Harbor account.": "Associé à votre compte Harbor.",
   "Listening for Harbors": "Détection des Harbor",
   Lists: "Listes",
   "Live action": "Prises de vues réelles",
@@ -920,7 +833,6 @@ const sweep: Record<string, string> = {
   "Loading more collections...": "Chargement de collections supplémentaires...",
   "Loads a backup file and restores exactly what it contains, without touching the rest of your setup. Your Stremio sign-in on this device stays as is.":
     "Charge un fichier de sauvegarde et restaure exactement son contenu, sans modifier le reste de votre configuration. Votre connexion à Stremio sur cet appareil reste inchangée.",
-  "Local folder": "Dossier local",
   "Local time": "Heure locale",
   "Local P2P engine": "Moteur P2P local",
   "Lock player controls": "Verrouiller les commandes du lecteur",
@@ -953,17 +865,13 @@ const sweep: Record<string, string> = {
   "MAL Client ID": "ID client MAL",
   "Manage members and posts": "Gérer les membres et les publications",
   Manager: "Gestionnaire",
-  Managers: "Gestionnaires",
   Marquee: "Bannière défilante",
-  "Match this computer": "Adapter à cet ordinateur",
-  "Matching titles to Harbor": "Association des titres à Harbor",
   Max: "Max.",
   "Max {n} GB": "{n} Go max.",
   MB: "Mo",
   MDBList: "MDBList",
   "MDBList API key": "Clé API MDBList",
   Mecha: "Mecha",
-  "Menu / Options": "Menu / Options",
   Merged: "Fusionné",
   Message: "Message",
   Metacritic: "Metacritic",
@@ -997,7 +905,6 @@ const sweep: Record<string, string> = {
   "mpv.conf": "mpv.conf",
   MUBI: "MUBI",
   "Must Protect Character": "Personnage à protéger absolument",
-  "Muted text": "Texte atténué",
   "My collection": "Ma collection",
   MyAnimeList: "MyAnimeList",
   "n/a": "n/d",
@@ -1029,8 +936,6 @@ const sweep: Record<string, string> = {
   "New Face Award": "Prix du nouveau visage",
   "New Hollywood": "Nouvel Hollywood",
   "New releases": "Nouveautés",
-  "New versions are ready for themes you saved.":
-    "De nouvelles versions sont disponibles pour les thèmes que vous avez enregistrés.",
   News: "Actualités",
   "Next episode prompt & auto-play": "Invite pour l’épisode suivant et lecture automatique",
   NFL: "NFL",
@@ -1040,8 +945,6 @@ const sweep: Record<string, string> = {
   "No entries on your AniList lists yet.": "Aucune entrée dans vos listes AniList pour le moment.",
   "No entries on your MyAnimeList lists yet.":
     "Aucune entrée dans vos listes MyAnimeList pour le moment.",
-  "No favorites yet. Save a movie or show to see it here.":
-    "Aucun favori pour le moment. Enregistrez un film ou une série pour le retrouver ici.",
   "No files from your computer yet. Add a folder in Settings.":
     "Aucun fichier de votre ordinateur pour le moment. Ajoutez un dossier dans les paramètres.",
   "No filter": "Aucun filtre",
@@ -1058,8 +961,6 @@ const sweep: Record<string, string> = {
   "No sources match your filter. Showing all sources.":
     "Aucune source ne correspond à votre filtre. Toutes les sources sont affichées.",
   "No subtitle languages set": "Aucune langue de sous-titres définie",
-  "Nobody has shared a collection yet.": "Personne n’a encore partagé de collection.",
-  "Nobody told the sea.": "Personne n’a prévenu la mer.",
   Noir: "Noir",
   Nord: "Nord",
   Normal: "Normal",
@@ -1104,21 +1005,15 @@ const sweep: Record<string, string> = {
   "On disk": "Sur le disque",
   "On its way": "En route",
   "On screen": "À l’écran",
-  "On the taskbar": "Dans la barre des tâches",
   "On themoviedb.org, open Settings.": "Sur themoviedb.org, ouvrez les paramètres.",
   ONA: "ONA",
   Onboarding: "Prise en main",
   "Onboarding & hints": "Prise en main et astuces",
-  "One @name that finds you across Harbor.":
-    "Un seul @name pour vous retrouver partout sur Harbor.",
-  "One Harbor, every screen.": "Un seul Harbor, sur tous vos écrans.",
   "One release": "Une seule version",
   "One-tap looks": "Styles en un geste",
-  Oneshot: "One-shot",
   "Only on anime": "Uniquement pour les anime",
   "Only show titles in these original languages on the Home rows. Leave all off to show everything.":
     "Sur les rangées de l’accueil, afficher uniquement les titres dont la langue d’origine fait partie de celles-ci. Désactivez tout pour tout afficher.",
-  "Only when I press play": "Uniquement lorsque j’appuie sur Lecture",
   OP: "OP",
   "Open Account": "Ouvrir le compte",
   "Open AniList profile": "Ouvrir le profil AniList",
@@ -1135,8 +1030,6 @@ const sweep: Record<string, string> = {
   "Opens the free signup page": "Ouvre la page d’inscription gratuite",
   "Opens your API settings page": "Ouvre la page des paramètres de votre API",
   "OpenSubtitles API key": "Clé API OpenSubtitles",
-  "Optional. Add one to turn on automatic subtitle sync.":
-    "Facultatif. Ajoutez-en une pour activer la synchronisation automatique des sous-titres.",
   Options: "Options",
   or: "ou",
   Original: "Original",
@@ -1150,14 +1043,12 @@ const sweep: Record<string, string> = {
   "Overview, manual wrangler deploy, costs, and troubleshooting.":
     "Présentation, déploiement manuel avec Wrangler, coûts et dépannage.",
   "Overwrite {n} TV settings": "Écraser {n} réglages TV",
-  Owner: "Propriétaire",
   "P2P & servers": "P2P et serveurs",
   "P2P only": "P2P uniquement",
   Packs: "Packs",
   "Packs stay hosted by their maker. Harbor keeps the link, not the artwork.":
     "Les packs restent hébergés par leur créateur. Harbor conserve le lien, pas les illustrations.",
   Page: "Page",
-  "Page base.": "Base de la page.",
   "Paid. Bakes scores into the poster image itself.":
     "Payant. Intègre les notes directement à l’image de l’affiche.",
   Pair: "Associer",
@@ -1177,7 +1068,6 @@ const sweep: Record<string, string> = {
     "Collez une URL wss:// partagée par un ami ou votre communauté.",
   "Paste any YouTube link. Watch, share, shorts or embed all work.":
     "Collez n’importe quel lien YouTube. Les liens de vidéo, de partage, de Short et d’intégration fonctionnent tous.",
-  "Paste your key": "Collez votre clé",
   "Paste your OpenSubtitles API key": "Collez votre clé API OpenSubtitles",
   "Paste your v3 API key": "Collez votre clé API v3",
   PBS: "PBS",
@@ -1238,16 +1128,12 @@ const sweep: Record<string, string> = {
   "Player engine on the TV": "Moteur de lecture sur le téléviseur",
   "Player layout / chrome": "Disposition / interface du lecteur",
   "Playlist address": "Adresse de la liste de lecture",
-  "Plays the best stream straight away.": "Lit immédiatement le meilleur flux.",
-  "Plays the trailer behind the hero after a short pause.":
-    "Lit la bande-annonce derrière le visuel principal après une courte pause.",
   "Plus Jakarta Sans": "Plus Jakarta Sans",
   "Pluto TV": "Pluto TV",
   "Pop out subtitles": "Détacher les sous-titres",
   "Pop the video into a small always-on-top window, or restore it.":
     "Affichez la vidéo dans une petite fenêtre toujours visible, ou restaurez-la.",
   Popular: "Populaire",
-  "Popular Manga": "Mangas populaires",
   "Portuguese (Brazil)": "Portugais (Brésil)",
   "Post, moderate and invite": "Publier, modérer et inviter",
   Poster: "Affiche",
@@ -1265,8 +1151,6 @@ const sweep: Record<string, string> = {
   "Press the star on any channel to keep it at the top of the guide.":
     "Appuyez sur l’étoile d’une chaîne pour la garder en haut du guide.",
   Preview: "Aperçu",
-  "Preview style": "Style de l’aperçu",
-  "Primary copy.": "Copie principale.",
   Privacy: "Confidentialité",
   "Privacy & tracker blocking": "Confidentialité et blocage des traqueurs",
   "Private mode is on, so nothing is looked up or contributed from this device.":
@@ -1277,13 +1161,11 @@ const sweep: Record<string, string> = {
   Profile: "Profil",
   "Profiles (switch, add, edit)": "Profils (changer, ajouter, modifier)",
   Provider: "Fournisseur",
-  "Provider keys": "Clés des fournisseurs",
   Provocations: "Provocations",
   Psychological: "Psychologique",
   Public: "Public",
   "Publish a theme, share a list, keep both when you reinstall.":
     "Publiez un thème, partagez une liste et conservez les deux après une réinstallation.",
-  "Publish themes": "Publier des thèmes",
   "Pulled from your Stremio account.": "Extrait de votre compte Stremio.",
   "Puts a Big Picture button in the top bar so you can switch to the ten-foot layout in one click. The keyboard shortcut keeps working either way.":
     "Ajoute un bouton Big Picture dans la barre supérieure pour passer à l’interface pour téléviseur en un clic. Le raccourci clavier fonctionne dans les deux modes.",
@@ -1303,13 +1185,10 @@ const sweep: Record<string, string> = {
   "Radius 3": "Rayon 3",
   "Radius 4": "Rayon 4",
   Rainbow: "Arc-en-ciel",
-  Raised: "Surélevé",
-  "Ranked in the order you turn them on.": "Classés dans leur ordre d’activation.",
   Rated: "Noté",
   "RAVU Lite": "RAVU Lite",
   "Re-download": "Télécharger à nouveau",
   "Reaching your TV": "Connexion à votre téléviseur",
-  "Read manga files you already have": "Lisez les fichiers de manga que vous possédez déjà",
   "Read the rest": "Lire la suite",
   "Reading this device": "Lecture des données de cet appareil",
   "Ready to play": "Prêt à lire",
@@ -1320,7 +1199,6 @@ const sweep: Record<string, string> = {
   Recap: "Récapitulatif",
   "Recent picks": "Sélections récentes",
   "Recent releases": "Sorties récentes",
-  "Recover via a code sent to Discord": "Récupérer à l’aide d’un code envoyé sur Discord",
   "Recover via Discord": "Récupérer via Discord",
   "Recovery code": "Code de récupération",
   "Rede aberta": "Réseau ouvert",
@@ -1331,7 +1209,6 @@ const sweep: Record<string, string> = {
   Relay: "Relais",
   Release: "Sortie",
   Released: "Date de sortie",
-  Remap: "Réattribuer",
   "Remap stream badges": "Réattribuer les badges des flux",
   "Remember your place on show pages": "Mémoriser votre progression sur les pages des séries",
   "Remote control is off on that Harbor, so it cannot be driven from here.":
@@ -1346,7 +1223,6 @@ const sweep: Record<string, string> = {
     "Rouvrir un titre dans cette fenêtre reprend le téléchargement au lieu de le recommencer.",
   Repair: "Réparer",
   Replace: "Remplacer",
-  "Replace selected data?": "Remplacer les données sélectionnées ?",
   "Replays the exact source you used last time.":
     "Relance exactement la source utilisée la dernière fois.",
   "Reset interface scale": "Réinitialiser l’échelle de l’interface",
@@ -1370,7 +1246,6 @@ const sweep: Record<string, string> = {
     "Pour afficher les notes Rotten Tomatoes, Metacritic, Letterboxd, Trakt et Simkl sur le téléviseur, une clé MDBList doit y être saisie.",
   "Row & player title size": "Taille des titres des lignes et du lecteur",
   Rows: "Lignes",
-  "Rows on Home": "Lignes sur l’accueil",
   Royal: "Royal",
   RPDB: "RPDB",
   Rules: "Règles",
@@ -1383,7 +1258,6 @@ const sweep: Record<string, string> = {
     "S’exécute après un upscaler pour restaurer les détails et la netteté atténués par un doubleur. Fonctionne de préférence avec FSRCNNX ou RAVU, et non seul.",
   "Runs on Cloudflare's free Workers tier. Takes about two minutes, and you can stop it from here later.":
     "S’exécute sur l’offre gratuite Workers de Cloudflare. Cela prend environ deux minutes, et vous pourrez l’arrêter ici plus tard.",
-  "Runs the group": "Dirige le groupe",
   "SAG Award": "Prix SAG",
   "Sagas and series, gathered in the order they were meant to be watched.":
     "Sagas et séries, réunies dans l’ordre de visionnage prévu.",
@@ -1399,14 +1273,12 @@ const sweep: Record<string, string> = {
   "Save your recovery code": "Enregistrez votre code de récupération",
   "Saved on that device. You can close this page, or use this phone as a remote.":
     "Enregistré sur cet appareil. Vous pouvez fermer cette page ou utiliser ce téléphone comme télécommande.",
-  "Saved on this device": "Enregistré sur cet appareil",
   "Saved on this device. Another Harbor install starts fresh.":
     "Enregistré sur cet appareil. Toute autre installation de Harbor repart de zéro.",
   "Saved {when} from Harbor {app}. Your Stremio sign-in stays as is.":
     "Sauvegardé {when} depuis Harbor {app}. Votre connexion à Stremio reste inchangée.",
   "Saves the relay URL and your Cloudflare token to a file.":
     "Enregistre l’URL du relais et votre jeton Cloudflare dans un fichier.",
-  "Saving to your profile": "Enregistrement dans votre profil",
   "Scales the whole interface live as you drag.":
     "Redimensionne toute l’interface en temps réel pendant le déplacement du curseur.",
   "Scan this with your phone camera to open the Harbor remote, then type straight into the search box.":
@@ -1414,13 +1286,9 @@ const sweep: Record<string, string> = {
   "Sci-fi, fantasy & horror": "Science-fiction, fantasy et horreur",
   Screenshot: "Capture d’écran",
   "Search every source again": "Relancer la recherche dans toutes les sources",
-  "Search languages (Tamil, Telugu, ...)": "Rechercher des langues (tamoul, télougou, ...)",
   "Search title": "Rechercher un titre",
   "Search your library": "Rechercher dans votre bibliothèque",
-  "Searching works without a key. A key lets Harbor line subtitles up with the audio automatically.":
-    "La recherche fonctionne sans clé. Une clé permet à Harbor de synchroniser automatiquement les sous-titres avec l’audio.",
   "Second line": "Deuxième ligne",
-  "Secondary copy.": "Copie secondaire.",
   "See every TVDB list": "Voir toutes les listes TVDB",
   "See the difference": "Voir la différence",
   "See what the people you follow are watching right now.":
@@ -1429,22 +1297,15 @@ const sweep: Record<string, string> = {
   'Select "Request an API key" and pick Developer.':
     "Sélectionnez « Request an API key », puis Developer.",
   Send: "Envoyer",
-  "Send code": "Envoyer le code",
-  "Send the theme you are looking at right now, exactly as it is here.":
-    "Envoyez le thème que vous consultez actuellement, exactement tel qu’il apparaît ici.",
-  "Send to TV": "Envoyer sur la TV",
-  "Send to TV now": "Envoyer sur la TV maintenant",
   Sending: "Envoi en cours",
   "Sending to that Harbor": "Envoi à ce Harbor",
   "Sending to your TV": "Envoi sur votre TV",
   Sent: "Envoyé",
-  "Sentient + Switzer": "Sentient + Switzer",
   Series: "Séries",
   Server: "Serveur",
   "Server and privacy": "Serveur et confidentialité",
   Services: "Services",
   "Services you have": "Vos services",
-  "Session ID or v4 access token": "ID de session ou jeton d’accès v4",
   "Set up Anime4K": "Configurer Anime4K",
   "Set up Harbor": "Configurer Harbor",
   "Set up my TV from this computer": "Configurer mon téléviseur depuis cet ordinateur",
@@ -1476,33 +1337,23 @@ const sweep: Record<string, string> = {
   "Show an on-disk badge on cards": "Afficher un badge Présent sur le disque sur les fiches",
   "Show episode descriptions": "Afficher les résumés des épisodes",
   "Show episode ratings": "Afficher les notes des épisodes",
-  "Show every stream, with no quality preference applied.":
-    "Afficher tous les flux, sans appliquer de préférence de qualité.",
   "Show everything": "Tout afficher",
   "Show instructions": "Afficher les instructions",
-  "Show off your taste": "Affichez vos goûts",
   "Show pages (resume scroll)": "Afficher les pages (reprendre le défilement)",
   "Show the clock while playing": "Afficher l’horloge pendant la lecture",
-  "Show the player controls when you pause or resume using the keyboard. Turn off to keep them hidden so they do not cover subtitles.":
-    "Afficher les commandes du lecteur lorsque vous mettez en pause ou reprenez la lecture avec le clavier. Désactivez cette option pour qu’elles restent masquées et ne recouvrent pas les sous-titres.",
   "Show track details": "Afficher les détails de la piste",
-  "Show what you are actually watching, under the title in the player.":
-    "Afficher sous le titre, dans le lecteur, ce que vous regardez réellement.",
   "Show {label}": "Afficher {label}",
   "Shown at the same time as your main subtitle.":
     "Affiché en même temps que votre sous-titre principal.",
-  "Shows the stream list every time.": "Affiche systématiquement la liste des flux.",
   Shrink: "Réduire",
   Shudder: "Shudder",
   Sides: "Côtés",
-  "Sign in to comment": "Connectez-vous pour commenter",
   "Sign in to Stremio or connect Trakt in Settings to see what you have been watching.":
     "Connectez-vous à Stremio ou associez Trakt dans les paramètres pour voir ce que vous avez regardé.",
   "Sign in to Stremio or connect Trakt in Settings to see your library here.":
     "Connectez-vous à Stremio ou associez Trakt dans les paramètres pour afficher votre médiathèque ici.",
   "Sign in with a server, username and password":
     "Se connecter avec un serveur, un nom d’utilisateur et un mot de passe",
-  "Sign in with Discord": "Se connecter avec Discord",
   "Signed in. Your library is on the TV.":
     "Connexion réussie. Votre bibliothèque est disponible sur le téléviseur.",
   "Signing in to your Harbor account. Your profiles will appear in a moment.":
@@ -1527,11 +1378,8 @@ const sweep: Record<string, string> = {
   "Skip, I can do this later": "Ignorer, je pourrai le faire plus tard",
   skipped: "ignoré",
   Slider: "Diaporama",
-  "Slightly lighter than background.": "Légèrement plus clair que l’arrière-plan.",
   "Slowly fade between a show's backdrop images while you read the page, instead of holding one still. Only runs when the show has more than one backdrop, and never when you have pinned one or asked for reduced motion.":
     "Enchaînez lentement en fondu les images d’arrière-plan d’une série pendant que vous parcourez la page, au lieu d’en afficher une seule. Cette option ne fonctionne que si la série possède plusieurs images d’arrière-plan, et jamais si vous en avez épinglé une ou activé la réduction des animations.",
-  "Small controls that sit around playback rather than in the picture.":
-    "Petites commandes placées autour de la zone de lecture plutôt que sur l’image.",
   "Smaller releases worth surfacing": "Des productions plus confidentielles à mettre en avant",
   "Smooth motion (interpolation) & SVP": "Fluidité des mouvements (interpolation) et SVP",
   "Smoothing off": "Lissage désactivé",
@@ -1547,7 +1395,6 @@ const sweep: Record<string, string> = {
   "Sound on": "Son activé",
   "Sound profile": "Profil sonore",
   "Sound style": "Style sonore",
-  "Source extension": "Extension de source",
   Sources: "Sources",
   "Sources & library": "Sources et médiathèque",
   "Sources by addon": "Sources par extension",
@@ -1565,7 +1412,6 @@ const sweep: Record<string, string> = {
   Spotify: "Spotify",
   Square: "Carré",
   SSimSuperRes: "SSimSuperRes",
-  "Start as": "Démarrer en tant que",
   "Start at number one": "Commencer par le numéro un",
   "Start from a look": "Commencer à partir d’un look",
   "Start from this computer": "Démarrer depuis cet ordinateur",
@@ -1583,8 +1429,6 @@ const sweep: Record<string, string> = {
   Stopped: "Arrêté",
   "Stops and starts the engine. Cached stream files are kept.":
     "Arrête et démarre le moteur. Les fichiers de flux en cache sont conservés.",
-  "Stops the TV playing to an empty room all night.":
-    "Empêche la TV de continuer à fonctionner toute la nuit dans une pièce vide.",
   Storage: "Stockage",
   "Straight into the apps you already pay for.":
     "Directement dans les applis auxquelles vous êtes déjà abonné.",
@@ -1619,7 +1463,6 @@ const sweep: Record<string, string> = {
   "Subtitles off": "Sous-titres désactivés",
   "Subtitles on": "Sous-titres activés",
   "Subtitles: {list}": "Sous-titres : {list}",
-  "Subtle text": "Texte discret",
   Summary: "Résumé",
   Supernatural: "Surnaturel",
   Surface: "Surface",
@@ -1638,18 +1481,14 @@ const sweep: Record<string, string> = {
     "Synchronise votre profil, vos thèmes, vos listes et vos amis. Cette étape est facultative et peut être effectuée plus tard.",
   SYSTEM: "SYSTÈME",
   "System tray & window behavior": "Comportement de la zone de notification et de la fenêtre",
-  "System UI": "Interface système",
   "TAAF (detail logo)": "TAAF (logo détaillé)",
   Taiwanese: "Taïwanais",
   Tamil: "Tamoul",
   Tap: "Toucher",
-  "Tap to switch. The pencil renames, recolors, or adds a PIN.":
-    "Touchez pour changer. Le crayon permet de renommer, de changer la couleur ou d’ajouter un code PIN.",
   Taste: "Goûts",
   Telecine: "Télécinéma",
   "Telesync rip": "Rip Telesync",
   "Television Award": "Prix de la télévision",
-  Template: "Modèle",
   "Test relay connection": "Tester la connexion au relais",
   "Test remote server connection": "Tester la connexion au serveur distant",
   Text: "Texte",
@@ -1668,8 +1507,6 @@ const sweep: Record<string, string> = {
   'That looks like the v4 Read Access Token. Harbor needs the shorter "API Key (v3 auth)" from the same page.':
     "Cela ressemble au jeton d’accès en lecture v4. Harbor a besoin de la clé plus courte « API Key (v3 auth) », disponible sur la même page.",
   "That's all of your collections.": "C’est tout pour vos collections.",
-  "That's every shared collection right now.":
-    "Voilà toutes les collections partagées pour le moment.",
   "That's every TVDB list we could find.": "Voilà toutes les listes TVDB que nous avons trouvées.",
   "That's every TVDB list we could reach. Some are unavailable right now.":
     "Voilà toutes les listes TVDB auxquelles nous avons pu accéder. Certaines sont indisponibles pour le moment.",
@@ -1708,8 +1545,6 @@ const sweep: Record<string, string> = {
   "The provider's server returned an error. Nothing on Harbor's side can fix this. Pick another source.":
     "Le serveur du fournisseur a renvoyé une erreur. Harbor ne peut rien y faire. Choisissez une autre source.",
   "The Roku Channel": "The Roku Channel",
-  "The same camera pan on each setting. The lit lane is what you get right now.":
-    "Le même panoramique de caméra pour chaque réglage. La bande éclairée correspond au rendu actuel.",
   "The shape of the whole Home page. Everything below tunes the rows inside it.":
     "La structure de toute la page d’accueil. Tous les réglages ci-dessous ajustent les lignes qu’elle contient.",
   "The source responded but the stream would not open. Try a different one.":
@@ -1720,9 +1555,6 @@ const sweep: Record<string, string> = {
   "The two clock labels are ordinary controls. Move or hide either of them in the layout editor.":
     "Les deux indications d’heure sont des commandes ordinaires. Déplacez ou masquez l’une ou l’autre dans l’éditeur de disposition.",
   Theme: "Thème",
-  "Theme on the TV": "Thème sur la TV",
-  "Theme preset": "Préréglage de thème",
-  "Theme Studio / your themes": "Studio de thèmes / vos thèmes",
   "Themes and lists": "Thèmes et listes",
   "Themes, lists and friends follow this account.":
     "Les thèmes, les listes et les amis sont liés à ce compte.",
@@ -1735,7 +1567,6 @@ const sweep: Record<string, string> = {
   "These settings belong to a profile, and this computer is not in one. Pick a profile and the TV will follow it.":
     "Ces paramètres appartiennent à un profil, mais cet ordinateur n’en utilise aucun. Choisissez un profil et la TV s’y conformera.",
   TheTVDB: "TheTVDB",
-  "They said the harbour would be quiet tonight.": "Ils ont dit que le port serait calme ce soir.",
   "Things you still do on the TV itself": "Ce que vous faites encore directement sur la TV",
   "This browser blocked the copy. Long-press the code above, or write it down.":
     "Ce navigateur a bloqué la copie. Appuyez longuement sur le code ci-dessus ou notez-le.",
@@ -1769,12 +1600,9 @@ const sweep: Record<string, string> = {
   "This source isn't cached on your debrid, so Harbor would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.":
     "Cette source n’est pas en cache sur votre service de débridage. Harbor devrait donc la récupérer directement auprès des pairs. Le démarrage peut prendre un moment et la lecture peut s’interrompre sur les torrents ayant peu de seeders.",
   "This source rejected the stream": "Cette source a refusé le flux",
-  "This source stays quiet until you add a key.":
-    "Cette source reste inactive tant que vous n’avez pas ajouté de clé.",
   "Time well spent": "Du temps bien employé",
   Timeless: "Intemporel",
   "Titles and descriptions": "Titres et descriptions",
-  "TMDB API key (v3)": "Clé API TMDB (v3)",
   "TMDB API key, v3 auth": "Clé API TMDB, authentification v3",
   "TMDB connected": "TMDB connecté",
   'TMDB did not accept that key. Check you copied the "API Key (v3 auth)" value, not the read access token.':
@@ -1810,7 +1638,6 @@ const sweep: Record<string, string> = {
   "Trending now": "Tendances du moment",
   "Trending, Popular, In Theaters, and the per service rails.":
     "Tendances, Populaires, Au cinéma et les rangées par service.",
-  Trimmed: "Rogné",
   "True stories": "Histoires vraies",
   Tubi: "Tubi",
   "Turn anime back on in Harbor's content settings to browse it here.":
@@ -1826,27 +1653,19 @@ const sweep: Record<string, string> = {
   "Turn on network serving": "Activer la diffusion sur le réseau",
   "Turn on SVP above to choose where interpolation applies.":
     "Activez SVP ci-dessus pour choisir où appliquer l’interpolation.",
-  "Turn this on to arm the four rules below.":
-    "Activez cette option pour appliquer les quatre règles ci-dessous.",
   "Turning them on": "Les activer",
   TV: "TV",
   "TV only": "TV uniquement",
-  "TV only. Older sets crop the outer edge of the picture. Nudge Harbor inward until nothing is cut off.":
-    "TV uniquement. Les téléviseurs plus anciens rognent les bords de l’image. Décalez Harbor vers l’intérieur jusqu’à ce que plus rien ne soit coupé.",
   "TV Settings": "Paramètres TV",
   "TVDB list": "Liste TVDB",
   "TVDB lists are unavailable right now.": "Les listes TVDB sont actuellement indisponibles.",
   "Type the code showing on that Harbor.": "Saisissez le code affiché sur cet appareil Harbor.",
   Typeface: "Police de caractères",
-  Typography: "Typographie",
-  "Typography & custom fonts": "Typographie et polices personnalisées",
   "UFC / MMA": "UFC / MMA",
   "Unavailable, try another.": "Indisponible, essayez-en un autre.",
   Underline: "Souligner",
   "Unfavorite {channel}": "Retirer {channel} des favoris",
-  Universes: "Univers",
   Unlimited: "Illimité",
-  Unlink: "Dissocier",
   Unraveling: "Démêler",
   Unreachable: "Injoignable",
   "Unsaved changes to your layout, time format and volume style.":
@@ -1862,14 +1681,12 @@ const sweep: Record<string, string> = {
   "Updates & rollback": "Mises à jour et restauration",
   "Updating…": "Mise à jour…",
   Upload: "Importer",
-  "Upload a font": "Importer une police",
   Upscaling: "Mise à l’échelle",
   "Use a different key": "Utiliser une autre clé",
   "Use an existing relay": "Utiliser un relais existant",
   "Use Cinemeta instead": "Utiliser plutôt Cinemeta",
   "Use my own server": "Utiliser mon propre serveur",
   "Use the wss:// scheme, not https://.": "Utilisez le schéma wss://, et non https://.",
-  "Used at 55% / 25% alpha.": "Utilisé avec un alpha de 55% / 25%.",
   "Usenet (Easynews+)": "Usenet (Easynews+)",
   "Usernames can only use letters, numbers and underscores, 3 to 24 long.":
     "Les noms d’utilisateur ne peuvent contenir que des lettres, des chiffres et des tirets bas, et doivent comporter entre 3 et 24 caractères.",
@@ -1900,12 +1717,8 @@ const sweep: Record<string, string> = {
   Westerns: "Westerns",
   "What do you like?": "Qu’aimez-vous ?",
   "What gets blurred": "Éléments floutés",
-  "What gets translated": "Ce qui est traduit",
   "What people watched most": "Ce que les gens ont le plus regardé",
-  "What Play does when a movie or episode also exists on your disk.":
-    "Ce que fait Lecture lorsqu’un film ou un épisode se trouve aussi sur votre disque.",
   "What should the backup include?": "Que doit contenir la sauvegarde ?",
-  "What shows on a card": "Ce qui apparaît sur une carte",
   "What usually fixes it": "La solution habituelle",
   "What you see": "Ce que vous voyez",
   "What your catalogs are showing right now.": "Ce que vos catalogues proposent en ce moment.",
@@ -1913,35 +1726,24 @@ const sweep: Record<string, string> = {
   "What's new on the network": "Les nouveautés de la chaîne",
   "When playback starts, Harbor finds and loads a subtitle in one of these languages. The first available match wins, so put your main language first.":
     "Au démarrage de la lecture, Harbor recherche et charge un sous-titre dans l’une de ces langues. La première correspondance disponible est utilisée, placez donc votre langue principale en premier.",
-  "When you open a profile": "Lorsque vous ouvrez un profil",
   "When you press Play": "Lorsque vous appuyez sur Lire",
   "Where files live": "Emplacement des fichiers",
-  "Where the bookmark sits on the poster.": "Emplacement du marque-page sur l’affiche.",
   "Where to find the key": "Où trouver la clé",
-  "Whether finishing an episode updates your AniList progress.":
-    "Indique si terminer un épisode met à jour votre progression sur AniList.",
-  "Whether Harbor reports playback to Simkl while you watch.":
-    "Indique si Harbor transmet votre activité de lecture à Simkl pendant le visionnage.",
   "Whether subtitles are showing the moment a video starts.":
     "Indique si les sous-titres s’affichent dès le début de la vidéo.",
   "Whether the card grows over the poster or slides out beside it.":
     "Indique si la vignette s’agrandit par-dessus l’affiche ou se déploie à côté.",
   "Which end of the poster the score chip rides on.":
     "Côté de l’affiche où placer la pastille de note.",
-  "Which language anime titles appear in on poster cards.":
-    "Langue des titres d’anime sur les vignettes d’affiche.",
   "Which line sits where while both are on screen.":
     "Emplacement de chaque ligne lorsque les deux sont affichées.",
   "Which service names the track when you tap Identify song in the player.":
     "Service qui identifie le morceau lorsque vous appuyez sur Identifier le morceau dans le lecteur.",
-  "Which Simkl lists show up as rows on your home screen.":
-    "Listes Simkl affichées sous forme de rangées sur votre écran d’accueil.",
   "Which subtitle Harbor lands on when more than one is available.":
     "Sous-titre sélectionné par Harbor lorsque plusieurs sont disponibles.",
   "Which subtitle languages, in order?": "Quelles langues de sous-titres, et dans quel ordre ?",
   "While auto-sync is on": "Tant que la synchronisation automatique est activée",
   White: "Blanc",
-  "Who pays for the servers": "Qui finance les serveurs",
   "Who watches on the TV. The roster already syncs from your account, so add people here on the computer and they appear on the TV.":
     "Qui regarde sur la TV. La liste des profils est déjà synchronisée depuis votre compte : ajoutez des personnes ici, sur l’ordinateur, et elles apparaîtront sur la TV.",
   "Who's watching": "Qui regarde",
@@ -1956,7 +1758,6 @@ const sweep: Record<string, string> = {
     "Efface les données du moteur et repart de zéro sur un nouveau port.",
   Wiseguys: "Mafieux",
   Wordmark: "Logo typographique",
-  "Wrapping up": "Finalisation en cours",
   "X-Ray (cast on screen)": "X-Ray (acteurs à l’écran)",
   "Xbox controller connected": "Manette Xbox connectée",
   "XMLTV address": "Adresse XMLTV",
@@ -1965,8 +1766,6 @@ const sweep: Record<string, string> = {
   Yesterday: "Hier",
   "You are aboard.": "Vous êtes à bord.",
   "You are done.": "C’est terminé.",
-  "You are not signed in to a Harbor account, so nothing here can reach the TV.":
-    "Vous n’êtes pas connecté à un compte Harbor, donc rien ici ne peut être envoyé sur le téléviseur.",
   "You are set up": "Tout est configuré",
   "You have no lists yet.": "Vous n’avez pas encore de listes.",
   "You have not made a collection yet.": "Vous n’avez pas encore créé de collection.",
@@ -1979,9 +1778,6 @@ const sweep: Record<string, string> = {
     "Vos contenus à reprendre, votre liste à regarder et vos extensions.",
   "Your debrid service can't process this right now.":
     "Votre service de débridage ne peut pas traiter cette demande pour le moment.",
-  "Your handle": "Votre identifiant",
-  "Your handle, your themes, your settings. Signed in once, waiting on the next machine you open.":
-    "Votre identifiant, vos thèmes, vos paramètres. Une seule connexion suffit, tout vous attend sur le prochain appareil que vous ouvrirez.",
   "Your Harbor account": "Votre compte Harbor",
   "Your Harbor account is signed in on the TV.":
     "Votre compte Harbor est connecté sur le téléviseur.",

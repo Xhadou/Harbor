@@ -10,8 +10,6 @@ const dynamic: Record<string, string> = {
   "70s": "70er",
   "80s": "80er",
   "90s": "90er",
-  "A favorite title or one of your themes will appear here":
-    "Ein Lieblingstitel oder eines deiner Designs wird hier angezeigt",
   "Accept the terms": "Bedingungen akzeptieren",
   Actor: "Schauspieler",
   "Add a channel": "Kanal hinzufügen",
@@ -37,8 +35,6 @@ const dynamic: Record<string, string> = {
   "All {total} channels loaded#one": "Der {total} Kanal wurde geladen",
   "Already have a TMDB login? Sign in and skip ahead. Otherwise press Register and fill in a username, password and email.":
     "Hast du bereits ein TMDB-Login? Melde dich an und überspringe die nächsten Schritte. Andernfalls klicke auf Registrieren und gib einen Benutzernamen, ein Passwort und eine E-Mail-Adresse ein.",
-  "Any of your {n} tracked people#few": "Eine beliebige deiner {n} beobachteten Personen",
-  "Any of your {n} tracked people#one": "Eine beliebige deiner {n} beobachteten Personen",
   "Back on TMDB, click your avatar in the top right and choose Settings from the menu.":
     "Zurück auf TMDB klickst du oben rechts auf deinen Avatar und wählst im Menü „Einstellungen“.",
   "Back on display": "Wieder anzeigen",
@@ -47,10 +43,7 @@ const dynamic: Record<string, string> = {
   "Back to home": "Zur Startseite",
   "Back {n} seconds#few": "{n} Sekunden zurück",
   "Back {n} seconds#one": "{n} Sekunde zurück",
-  "Bring your own keys": "Eigene Schlüssel verwenden",
   "Change channel": "Kanal wechseln",
-  "Changing the metadata language reloads Harbor so the new language takes effect. Apply when you're done with the options above.":
-    "Wenn du die Metadatensprache änderst, wird Harbor neu geladen, damit die neue Sprache wirksam wird. Wende die Änderung an, wenn du mit den obigen Optionen fertig bist.",
   "Checking {n} items…#few": "{n} Elemente werden geprüft…",
   "Checking {n} items…#one": "{n} Element wird geprüft…",
   "Choose API in the sidebar": "API in der Seitenleiste auswählen",
@@ -60,9 +53,6 @@ const dynamic: Record<string, string> = {
   "Confirm personal use once more and tick the box to agree to the API terms.":
     "Bestätige die persönliche Nutzung noch einmal und aktiviere das Kontrollkästchen, um den API-Bedingungen zuzustimmen.",
   "Copy your API Key": "API-Schlüssel kopieren",
-  "Cursor speed": "Cursorgeschwindigkeit",
-  "Export your Harbor setup to a single file — pick exactly what goes in. Restore brings back only what the file contains. Your Stremio sign-in is always left out.":
-    "Exportiere deine Harbor-Einrichtung in eine einzelne Datei: Du bestimmst genau, was enthalten ist. Beim Wiederherstellen wird nur zurückgeholt, was die Datei enthält. Deine Stremio-Anmeldung wird immer ausgelassen.",
   "Fetching {n} items…#few": "{n} Elemente werden abgerufen…",
   "Fetching {n} items…#one": "{n} Element wird abgerufen…",
   "Fill in the details, then Subscribe": "Details ausfüllen, dann abonnieren",
@@ -80,22 +70,15 @@ const dynamic: Record<string, string> = {
   "Harbor on the server display": "Harbor auf dem Serverbildschirm",
   "Health for {n} service#few": "Status von {n} Diensten",
   "Health for {n} service#one": "Status für {n} Dienst",
-  "Health for {n} services below#few": "Status der folgenden {n} Dienste",
-  "Health for {n} services below#one": "Status des folgenden {n} Dienstes",
   "Health for {n} services#few": "Status von {n} Diensten",
   "Health for {n} services#one": "Status für {n} Dienst",
-  "How quickly the Harbor cursor moves with the right stick.":
-    "Wie schnell sich der Harbor-Cursor mit dem rechten Stick bewegt.",
   "If multiple streams are running, your IPTV provider may limit concurrent connections.":
     "Wenn mehrere Streams laufen, begrenzt dein IPTV-Anbieter möglicherweise die Anzahl gleichzeitiger Verbindungen.",
-  "Import {n} JavaScript sources#few": "{n} JavaScript-Quellen importieren",
-  "Import {n} JavaScript sources#one": "{n} JavaScript-Quelle importieren",
   "It is not affiliated with the maker of {product}, or with any company, addon author, or trademark holder referenced inside the app.":
     "Es besteht keine Verbindung zum Hersteller von {product} oder zu Unternehmen, Add-on-Autoren oder Markeninhabern, auf die in der App verwiesen wird.",
   "It is not affiliated with, endorsed by, sponsored by, or in any way associated with {company}.":
     "Es besteht keinerlei Verbindung zu {company}; zudem wird es weder von diesem Unternehmen empfohlen noch gesponsert.",
   "Jina Reader": "Jina Reader",
-  "Keyboard size": "Tastaturgröße",
   "Live web": "Live-Web",
   "Loading channels…": "Kanäle werden geladen…",
   "Loading more sources": "Weitere Quellen werden geladen",
@@ -105,15 +88,12 @@ const dynamic: Record<string, string> = {
     "Keine passenden Sender. Versuche es mit einer anderen Gruppe oder füge eine URL ein.",
   "No favorites yet. Star channels to pin them here.":
     "Noch keine Favoriten. Markiere Sender mit einem Stern, um sie hier anzuheften.",
-  "Nothing on display yet": "Noch nichts zu sehen",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.#few":
     "Nichts zu senden. Alle {n} Einträge auf der Merkliste sind Anime, die Trakt nicht erfassen kann.",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.#one":
     "Nichts zu senden. Der {n} Eintrag auf der Merkliste ist ein Anime, den Trakt nicht erfassen kann.",
   "Now playing touchpad. Swipe to move focus on the display, tap to select.":
     "Touchpad für die aktuelle Wiedergabe. Wische, um den Fokus auf dem Bildschirm zu verschieben, und tippe zum Auswählen.",
-  "On shows titles in your metadata language (English by default). Off keeps titles in English.":
-    "Ein: zeigt Titel in deiner Metadatensprache an (standardmäßig Englisch). Aus: behält englische Titel bei.",
   "Open the TMDB API page": "TMDB-API-Seite öffnen",
   "Open the email TMDB sent to the address you registered with and press the activate button inside it. Check spam if it has not arrived.":
     "Öffne die E-Mail, die TMDB an deine registrierte Adresse gesendet hat, und klicke darin auf die Aktivierungsschaltfläche. Prüfe den Spamordner, falls sie nicht angekommen ist.",
@@ -137,14 +117,6 @@ const dynamic: Record<string, string> = {
   "Rising · +{n} star in 24h#one": "Im Aufwärtstrend · +{n} Stern in 24 Std.",
   "Rising · +{n} stars in 24h#few": "Im Aufwärtstrend · +{n} Sterne in 24 Std.",
   "Rising · +{n} stars in 24h#one": "Im Aufwärtstrend · +{n} Stern in 24 Std.",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.#few":
-    "harbor-anime-diagnostics.txt wurde gespeichert ({n} Einträge). Sende uns diese Datei.",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.#one":
-    "harbor-anime-diagnostics.txt wurde gespeichert ({n} Eintrag). Sende uns diese Datei.",
-  "Saved {n} entries to {path}. Send us that file.#few":
-    "{n} Einträge wurden unter {path} gespeichert. Sende uns diese Datei.",
-  "Saved {n} entries to {path}. Send us that file.#one":
-    "{n} Eintrag wurde unter {path} gespeichert. Sende uns diese Datei.",
   "Say it is for personal use": "Gib an, dass es für den persönlichen Gebrauch ist",
   "Scanning your network...": "Dein Netzwerk wird durchsucht...",
   "Scanning...": "Wird gescannt...",
@@ -174,7 +146,6 @@ const dynamic: Record<string, string> = {
   "Showing {shown} of {total}. Refine the search to see more.":
     "{shown} von {total} werden angezeigt. Verfeinere die Suche, um mehr zu sehen.",
   "Sign in, or make an account": "Anmelden oder Konto erstellen",
-  "Size of the controller on-screen keyboard.": "Größe der Bildschirmtastatur des Controllers.",
   "Slot is getting crowded ({count}/{limit}). May overflow on narrow screens.":
     "Der Platz wird knapp ({count}/{limit}). Auf schmalen Bildschirmen kann es zu Überläufen kommen.",
   "Stream offline": "Offline streamen",
@@ -193,7 +164,6 @@ const dynamic: Record<string, string> = {
   "This PC": "Dieser PC",
   "This is the part people get stuck on. None of it is checked and nothing is billed. Give the app any name, any URL, pick a type of use, and write a sentence for the summary. The contact fields can be anything real enough to look sensible. Tick the agreement and press Subscribe.":
     "An dieser Stelle bleiben viele hängen. Die Angaben werden nicht geprüft und es entstehen keine Kosten. Gib der App einen beliebigen Namen und eine beliebige URL, wähle eine Nutzungsart aus und schreibe einen Satz als Zusammenfassung. Die Kontaktdaten können beliebig sein, solange sie plausibel wirken. Aktiviere das Kontrollkästchen für die Vereinbarung und klicke auf Abonnieren.",
-  "This user hasn't set a showcase": "Dieser Benutzer hat keine Präsentation eingerichtet",
   "Touchpad. Swipe to move, tap to select.": "Touchpad. Wischen zum Bewegen, tippen zum Auswählen.",
   "Type into the focused field on the display":
     "Text in das fokussierte Feld auf dem Bildschirm eingeben",
@@ -220,8 +190,6 @@ const dynamic: Record<string, string> = {
   "You've reached the end · {n} addons#few": "Du hast das Ende erreicht · {n} Add-ons",
   "You've reached the end · {n} addons#one": "Du hast das Ende erreicht · {n} Add-on",
   "Your account needs activating": "Dein Konto muss aktiviert werden",
-  "in {n} weeks#few": "in {n} Wochen",
-  "in {n} weeks#one": "in {n} Woche",
   love: "Liebe",
   "nav.people": "Top-Persönlichkeiten",
   "no sources returned anything": "Keine Quelle hat Ergebnisse geliefert",
@@ -234,10 +202,6 @@ const dynamic: Record<string, string> = {
     "{count} Community-Bewertungen auf stremio-addons.net",
   "{count} community ratings on stremio-addons.net#one":
     "{count} Community-Bewertung auf stremio-addons.net",
-  "{count} films, in the order you picked them. Nothing plays until you start.#few":
-    "{count} Filme in der von dir gewählten Reihenfolge. Die Wiedergabe beginnt erst, wenn du sie startest.",
-  "{count} films, in the order you picked them. Nothing plays until you start.#one":
-    "{count} Film in der von dir gewählten Reihenfolge. Die Wiedergabe beginnt erst, wenn du sie startest.",
   "{count} friends in common#few": "{count} gemeinsame Freunde",
   "{count} friends in common#one": "{count} gemeinsamer Freund",
   "{label} · {n} collection#few": "{label} · {n} Sammlungen",
@@ -264,10 +228,6 @@ const dynamic: Record<string, string> = {
   "{n} awards#one": "{n} Auszeichnung",
   "{n} cached": "{n} im Cache",
   "{n} channel": "{n} Kanal",
-  "{n} chapter#few": "{n} Kapitel",
-  "{n} chapter#one": "{n} Kapitel",
-  "{n} chapters#few": "{n} Kapitel",
-  "{n} chapters#one": "{n} Kapitel",
   "{n} countries#few": "{n} Länder",
   "{n} countries#one": "{n} Land",
   "{n} country#few": "{n} Länder",
@@ -288,10 +248,6 @@ const dynamic: Record<string, string> = {
   "{n} film#one": "{n} Film",
   "{n} films#few": "{n} Filme",
   "{n} films#one": "{n} Film",
-  "{n} frame stored. Wiping rebuilds them next time you watch.#few":
-    "{n} Einzelbilder gespeichert. Wenn du sie löschst, werden sie beim nächsten Ansehen neu erstellt.",
-  "{n} frame stored. Wiping rebuilds them next time you watch.#one":
-    "{n} Einzelbild gespeichert. Wenn du es löschst, wird es beim nächsten Ansehen neu erstellt.",
   "{n} genre#few": "{n} Genres",
   "{n} genre#one": "{n} Genre",
   "{n} genres#few": "{n} Genres",
@@ -321,7 +277,6 @@ const dynamic: Record<string, string> = {
   "{n} provider#one": "{n} Anbieter",
   "{n} providers#few": "{n} Anbieter",
   "{n} providers#one": "{n} Anbieter",
-  "{n} px/s": "{n} px/s",
   "{n} seasons#few": "{n} Staffeln",
   "{n} seasons#one": "{n} Staffel",
   "{n} service needs attention#few": "{n} Dienste erfordern deine Aufmerksamkeit",
@@ -330,14 +285,8 @@ const dynamic: Record<string, string> = {
   "{n} services need attention#one": "{n} Dienst erfordert deine Aufmerksamkeit",
   "{n} source#few": "{n} Quellen",
   "{n} source#one": "{n} Quelle",
-  "{n} sources available#few": "{n} Quellen verfügbar",
-  "{n} sources available#one": "{n} Quelle verfügbar",
   "{n} sources#few": "{n} Quellen",
   "{n} sources#one": "{n} Quelle",
-  "{n} tab locked#few": "{n} Tabs gesperrt",
-  "{n} tab locked#one": "{n} Tab gesperrt",
-  "{n} tab requires this profile's PIN.#few": "{n} Tabs erfordern die PIN dieses Profils.",
-  "{n} tab requires this profile's PIN.#one": "{n} Tab erfordert die PIN dieses Profils.",
   "{n} tab#few": "{n} Tabs",
   "{n} tab#one": "{n} Tab",
   "{n} tabs locked#few": "{n} Tabs gesperrt",
@@ -356,10 +305,6 @@ const dynamic: Record<string, string> = {
   "{n} titles together#one": "{n} Titel zusammen",
   "{n} titles#few": "{n} Titel",
   "{n} titles#one": "{n} Titel",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.#few":
-    "{n} Tracker-Anfragen wurden in dieser Sitzung blockiert. Harbor selbst sendet keinerlei Telemetriedaten.",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.#one":
-    "{n} Tracker-Anfrage wurde in dieser Sitzung blockiert. Harbor selbst sendet keinerlei Telemetriedaten.",
   "{n} votes#few": "{n} Stimmen",
   "{n} votes#one": "{n} Stimme",
   "{n} winner#few": "{n} Gewinner",

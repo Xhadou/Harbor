@@ -36,8 +36,6 @@ const live: Record<string, string> = {
   Court: "Gericht",
   "Credentials are likely expired or the subscription is inactive. Edit the playlist URL above, or contact your provider.":
     "Die Zugangsdaten sind wahrscheinlich abgelaufen oder das Abonnement ist inaktiv. Bearbeite oben die URL der Wiedergabeliste oder wende dich an deinen Anbieter.",
-  "Credentials stored on this device. Nothing leaves your machine.":
-    "Die Anmeldedaten sind auf diesem Gerät gespeichert. Nichts verlässt deinen Computer.",
   "Cross %": "Flankenquote",
   Crosses: "Flanken",
   "Defending champion": "Titelverteidiger",
@@ -61,7 +59,6 @@ const live: Record<string, string> = {
   "Export as .m3u": "Als .m3u exportieren",
   FG: "FG",
   FT: "FT",
-  "Failed to load match details.": "Trefferdetails konnten nicht geladen werden.",
   "Fast Break Points": "Punkte nach Schnellangriffen",
   "Field Goal %": "Field-Goal-Quote",
   "Filter categories": "Kategorien filtern",
@@ -87,14 +84,12 @@ const live: Record<string, string> = {
   "Lead Changes": "Führungswechsel",
   "Lineups not available yet.": "Programmlisten sind noch nicht verfügbar.",
   "Live & Upcoming": "Live & Demnächst",
-  "Live EPG": "Live-EPG",
   "Loading more channels ({n1} of {n2})": "Weitere Sender werden geladen ({n1} von {n2})",
   "Loading more channels ({shown} of {total})":
     "Weitere Sender werden geladen ({shown} von {total})",
   "Loading playlist...": "Playlist wird geladen...",
   "Loading program listings… channels are ready to play in the meantime.":
     "Programmdaten werden geladen… Die Sender können währenddessen bereits wiedergegeben werden.",
-  "Local only": "Nur lokal",
   "Long Balls": "Lange Bälle",
   "Long Balls %": "Lange Bälle (%)",
   "M3U URL": "M3U-URL",
@@ -104,11 +99,9 @@ const live: Record<string, string> = {
   "Most common cause: this account is at its max simultaneous connections. Close other devices and players using these credentials.":
     "Häufigste Ursache: Dieses Konto hat die maximale Anzahl gleichzeitiger Verbindungen erreicht. Schließe andere Geräte und Player, die diese Zugangsdaten verwenden.",
   "Move to top": "Nach ganz oben",
-  "Multi-view": "Mehrfachansicht",
   Multiview: "Mehrfachansicht",
   "My playlist": "Meine Playlist",
   Name: "Name",
-  "Native libmpv": "Natives libmpv",
   "No EPG channels match. This playlist's EPG source may be empty.":
     "Keine passenden EPG-Kanäle. Die EPG-Quelle dieser Wiedergabeliste ist möglicherweise leer.",
   "No categories match": "Keine passenden Kategorien",
@@ -183,10 +176,6 @@ const live: Record<string, string> = {
     "Die ersten {n1} von {n2} Sendern werden angezeigt. Grenze die Auswahl über die Suche oder eine Kategorie ein.",
   "Showing first {shown} of {total} channels. Use search or a category to narrow down.":
     "Die ersten {shown} von {total} Sendern werden angezeigt. Nutze die Suche oder eine Kategorie, um die Auswahl einzugrenzen.",
-  "Showing {shown} of {total} movies. Search to find the rest.":
-    "{shown} von {total} Filmen werden angezeigt. Suche nach den übrigen.",
-  "Showing {shown} of {total} shows. Search to find the rest.":
-    "{shown} von {total} Serien werden angezeigt. Suche, um die übrigen zu finden.",
   Southpaw: "Linkshänder",
   Stance: "Haltung",
   "Standalone guide source to attach to existing playlists.":

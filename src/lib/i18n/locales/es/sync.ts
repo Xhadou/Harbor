@@ -17,18 +17,14 @@ const sync: Record<string, string> = {
     "Agrega anime a AniList y aparecerá aquí, agrupado por estado y listo para editar.",
   "Add to AniList": "Agregar a AniList",
   "Add to Simkl": "Agregar a Simkl",
-  "AniList rows": "Filas de AniList",
   "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
     "Quien abra este enlace en Harbor recibirá automáticamente la URL del relé y el código de la sala.",
-  "Bring your lists with you": "Lleva tus listas contigo",
   "Close invite link panel": "Cerrar panel del enlace de invitación",
   "Connect Trakt in settings first": "Primero conecta Trakt en Configuración",
   "Copy invite link": "Copiar enlace de invitación",
   "Copy room code": "Copiar código de la sala",
-  "Could not read the subtitle file": "No se pudo leer el archivo de subtítulos",
   "Couldn't reach AniList. Try refreshing.": "No se pudo acceder a AniList. Intenta actualizar.",
   "Couldn't reach Simkl": "No se pudo acceder a Simkl",
-  "Discard sync?": "¿Descartar sincronización?",
   "Disconnect AniList? Your lists will stop showing on the Anime page until you reconnect.":
     "¿Desconectar AniList? Tus listas dejarán de aparecer en la página de anime hasta que vuelvas a conectarte.",
   "Every collection": "Cada colección",
@@ -45,10 +41,8 @@ const sync: Record<string, string> = {
   "Live sync": "Sincronización en vivo",
   "Loading your AniList…": "Cargando tu AniList…",
   "Most-anticipated upcoming releases on Trakt": "Próximos estrenos más esperados en Trakt",
-  "My list": "Mi lista",
   "My Trakt watchlist": "Mi lista de seguimiento de Trakt",
   "No Simkl premieres this month": "No hay estrenos de Simkl este mes",
-  "No subtitle cues available": "No hay líneas de subtítulos disponibles",
   "None of Trakt's most-anticipated upcoming releases land in this month. Try a different month.":
     "Ninguno de los próximos estrenos más esperados de Trakt llega este mes. Prueba con otro mes.",
   "Nothing on Simkl this month": "Nada en Simkl este mes",
@@ -63,12 +57,9 @@ const sync: Record<string, string> = {
   "or join": "o únete",
   "or paste an invite link": "o pega un enlace de invitación",
   "Paste invite link": "Pega el enlace de invitación",
-  "Pick a line when you hear it (1/2)": "Elige una frase cuando la escuches (1/2)",
-  "Pick another line near the end (2/2)": "Elige otra frase cerca del final (2/2)",
   "Player not ready": "El reproductor no está listo",
   "Prompts guests to choose instead of auto-matching":
     "Pide a los invitados que elijan en lugar de asignarlos automáticamente",
-  "Ready to save": "Listo para guardar",
   "Redeploy it to get the latest Watch Together fixes. Harbor's public relay updates on its own.":
     "Vuelve a implementarlo para obtener las correcciones más recientes de Ver juntos. El relé público de Harbor se actualiza automáticamente.",
   "Relay outdated. Your self-hosted relay is running an older version.":
@@ -76,7 +67,6 @@ const sync: Record<string, string> = {
   "Remove from AniList": "Quitar de AniList",
   "Room code": "Código de la sala",
   "Save (single anchor)": "Guardar (una sola ancla)",
-  "Save with one anchor?": "¿Guardar con una sola ancla?",
   "Saved locally. Connect Trakt in Settings to sync.":
     "Guardado localmente. Conecta Trakt en Configuración para sincronizar.",
   "Say hi.": "Di hola.",
@@ -98,12 +88,8 @@ const sync: Record<string, string> = {
   "Starting…": "Iniciando…",
   "Sync and track movies, shows, and anime across everything you use. Harbor marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.":
     "Sincroniza y lleva un registro de películas, series y anime en todos tus dispositivos. Harbor marca en Simkl como visto lo que terminas y mantiene actualizada tu lista de pendientes. Gratis en simkl.com.",
-  "Sync subtitles via text": "Sincronizar subtítulos mediante texto",
   "Sync unavailable": "Sincronización no disponible",
-  "Sync via text": "Sincronizar mediante texto",
   "Synced to Trakt": "Sincronizado con Trakt",
-  "Text sync unavailable for embedded tracks":
-    "La sincronización de texto no está disponible para pistas integradas",
   "Text-based sync": "Sincronización basada en texto",
   "to bring in your library.": "para importar tu biblioteca.",
   "Top 100 on AniList": "Top 100 en AniList",
@@ -114,9 +100,6 @@ const sync: Record<string, string> = {
   "Unavailable for embedded tracks": "No disponible para pistas integradas",
   "Watch together": "Ver juntos",
   "Watch Together needs a relay.": "Ver juntos necesita un retransmisor.",
-  "You have unsaved anchors. They will be lost.": "Tienes anclajes sin guardar. Se perderán.",
-  "You picked only one anchor. This applies a constant shift (no FPS-drift correction). Continue?":
-    "Solo elegiste un anclaje. Esto aplica un desplazamiento constante (sin corrección de desviación de FPS). ¿Quieres continuar?",
   "Your AniList is empty": "Tu AniList está vacío",
   "Your AniList: {name}": "Tu AniList: {name}",
   "Your name": "Tu nombre",

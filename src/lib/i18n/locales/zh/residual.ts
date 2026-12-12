@@ -68,8 +68,6 @@ const residual: Record<string, string> = {
   "Source mode": "来源模式",
   "Use debrid/addon sources and fall back to peer-to-peer":
     "使用 debrid/插件来源，并在不可用时回退到 P2P",
-  "Only addon/debrid sources, never peer-to-peer": "仅使用插件/debrid 来源，绝不使用 P2P",
-  "Only peer-to-peer torrent sources": "仅使用 P2P torrent 来源",
   "an addon": "一个插件",
   "a title": "一个条目",
   "{name} wants you here": "{name} 邀请你来这里",
@@ -99,7 +97,6 @@ const residual: Record<string, string> = {
   "(empty body)": "（正文为空）",
   "HTTP {status}: {body}": "HTTP {status}：{body}",
   "Network error": "网络错误",
-  "Loading chapter…": "正在加载章节…",
   "Superstar!": "太棒了！",
   "Great job!": "做得好！",
   "Nice try!": "再接再厉！",
@@ -107,7 +104,6 @@ const residual: Record<string, string> = {
   "All topics": "所有主题",
   "Question {current} of {total}": "第 {current}/{total} 题",
   "{score} right": "答对 {score} 题",
-  "Hide {title}": "隐藏 {title}",
   "Implement the {provider} object: popular, search, detail, chapters, {contentMethod}, and optional tags. Nothing else.":
     "实现 {provider} 对象：popular、search、detail、chapters、{contentMethod}，以及可选的 tags。不要实现其他内容。",
   "Reach HTTP sources with harbor.http(url, opts), binary gRPC sources with harbor.grpc(url, protobufBytes, opts), and parse HTML with harbor.parseHtml(html). There is no fetch, DOM, or storage in the sandbox.":
@@ -203,44 +199,19 @@ const residual: Record<string, string> = {
   H: "时",
   Y: "年",
   "Copy {label}": "复制{label}",
-  "Max {count} files.": "最多 {count} 个文件。",
-  "{name} is over 100 MB.": "{name} 超过 100 MB。",
-  "{name} is not an image or video.": "{name} 不是图片或视频。",
-  "PNG, JPG, WebP, GIF, MP4, WebM, MOV. Up to {count} files, 100 MB each.":
-    "支持 PNG、JPG、WebP、GIF、MP4、WebM、MOV。最多 {count} 个文件，每个不超过 100 MB。",
   Tight: "紧凑",
   Mid: "适中",
   Wide: "宽松",
   "Harbor Relay Documentation": "Harbor Relay 文档",
   "Harbor Relay docs": "Harbor Relay 文档",
-  "Use a TTF, OTF, WOFF or WOFF2 file.": "请使用 TTF、OTF、WOFF 或 WOFF2 文件。",
-  "That font is over 32 MB. Try a lighter file.": "该字体超过 32 MB。请尝试使用更小的文件。",
-  "That file is not a valid font.": "该文件不是有效的字体文件。",
-  "Adding font…": "正在添加字体…",
-  "TTF, OTF, WOFF or WOFF2": "TTF、OTF、WOFF 或 WOFF2",
   "Browsing the theme library": "正在浏览主题库",
   "This theme is missing a color ({color}).": "此主题缺少颜色（{color}）。",
-  "This file isn't a readable theme.": "无法将此文件作为主题读取。",
-  "This file isn't a Harbor theme.": "此文件不是 Harbor 主题。",
   "Theme is missing a name.": "主题缺少名称。",
-  "This theme's preview colors look invalid.": "此主题的预览颜色似乎有误。",
   "This theme is missing its colors.": "此主题缺少颜色。",
   "This theme file is missing a name.": "此主题文件缺少名称。",
   "This theme file is missing its colors.": "此主题文件缺少颜色。",
-  "Zipped themes aren't supported yet. Drop the theme file directly.":
-    "暂不支持压缩主题。请直接拖放主题文件。",
-  "{name} +{count} more ({format})": "{name} 及另外 {count} 个（{format}）",
-  "{name} ({format})": "{name}（{format}）",
-  "Could not read file": "无法读取文件",
   "Click to edit": "点击编辑",
-  'Designing "{name}"': "正在设计“{name}”",
-  "Designing a theme": "正在设计主题",
-  "Theme Studio": "主题工作室",
-  "Save theme": "保存主题",
-  "Edit theme": "编辑主题",
   "Leave without saving?": "不保存并离开？",
-  "Your changes to this theme aren't saved yet. They'll be lost if you leave now.":
-    "对此主题的更改尚未保存。如果现在离开，这些更改将会丢失。",
   "Keep editing": "继续编辑",
   "Harbor test message ({service}). If you can read this, your webhook is wired up.":
     "Harbor 测试消息（{service}）。如果你能读到此消息，说明 webhook 已配置成功。",
@@ -262,10 +233,8 @@ const residual: Record<string, string> = {
   "You are not friends with them anymore.": "你们已不再是好友。",
   "You have sent a lot of collections today. Try again tomorrow.":
     "你今天发送的收藏集太多了，请明天再试。",
-  "This collection's name or description is not allowed.":
-    "此收藏集的名称或描述不被允许。",
-  "Sign in to Harbor to send collections to friends.":
-    "登录 Harbor 后才能向好友发送收藏集。",
+  "This collection's name or description is not allowed.": "此收藏集的名称或描述不被允许。",
+  "Sign in to Harbor to send collections to friends.": "登录 Harbor 后才能向好友发送收藏集。",
   "Add a movie or show to this collection first.": "请先向此收藏集添加电影或剧集。",
   "Could not load your friends.": "无法加载你的好友。",
   "You have no friends yet. Add someone from their profile first.":

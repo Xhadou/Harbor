@@ -27,7 +27,6 @@ const coverage: Record<string, string> = {
   "nav.settings": "Ustawienia",
   "nav.collections": "Kolekcje",
   "nav.arabic": "العربية",
-  "common.search": "Szukaj",
   "common.back": "Wstecz",
   "common.play": "Odtwórz",
   "common.close": "Zamknij",
@@ -35,14 +34,7 @@ const coverage: Record<string, string> = {
   "common.cancel": "Anuluj",
   "common.confirm": "Potwierdź",
   "common.remove": "Usuń",
-  "common.delete": "Usuń",
-  "common.edit": "Edytuj",
-  "common.done": "Gotowe",
-  "common.next": "Dalej",
-  "common.previous": "Wstecz",
-  "common.loading": "Wczytywanie",
   "common.retry": "Spróbuj ponownie",
-  "common.more": "Więcej",
   "search.placeholder": "Szukaj filmów, seriali i osób…",
   "chrome.minimize": "Minimalizuj",
   "chrome.maximize": "Maksymalizuj",
@@ -54,8 +46,6 @@ const coverage: Record<string, string> = {
   "chrome.parentalOn": "Kontrola rodzicielska włączona",
   "chrome.lockedRequiresPin": "{label} (zablokowane, wymaga kodu PIN)",
   "chrome.lockedShort": "{label} · zablokowane",
-  "chrome.harborHome": "Strona główna Harbor",
-  "chrome.sectionLibrary": "Biblioteka",
   "profile.whoWatching": "Kto ogląda?",
   "profile.editThis": "Edytuj ten profil",
   "profile.new": "Nowy profil",
@@ -69,7 +59,6 @@ const coverage: Record<string, string> = {
   "welcome.subtitle":
     "Interfejs jest teraz w języku arabskim. W każdej chwili możesz zmienić język w Ustawieniach.",
   "welcome.dismiss": "Rozpocznij",
-  "arabic.hub.title": "Arabskie",
   "arabic.row.ramadan": "Seriale na Ramadan 2026",
   "arabic.row.drama": "Dramaty arabskie",
   "arabic.row.movies": "Filmy arabskie",
@@ -104,13 +93,11 @@ const coverage: Record<string, string> = {
   "Hosted elsewhere": "Hostowane gdzie indziej",
   "A third party runs these plans. Harbor is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
     "Te plany prowadzi podmiot zewnętrzny. Harbor nie jest z nim powiązany i nic nie otrzymuje za rejestrację. Aktualne ceny i warunki są na ich stronie.",
-  "{name} can run on a hosted instance": "{name} może działać na hostowanej instancji",
   "A third party operates this. Harbor is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
     "Prowadzi to podmiot zewnętrzny. Harbor nie jest z nim powiązany, nie odsprzedaje usługi i nic nie otrzymuje, jeśli się zapiszesz. Cena i zakres są na ich stronie.",
   "Show comments": "Pokaż komentarze",
   "Hide comments": "Ukryj komentarze",
   "You haven't commented yet": "Nie masz jeszcze żadnych komentarzy",
-  "Reveal image": "Pokaż obraz",
   "Trakt Comments": "Komentarze z Trakt",
   "Open on Trakt": "Otwórz w Trakt",
   "AniList Comments": "Komentarze z AniList",
@@ -138,8 +125,6 @@ const coverage: Record<string, string> = {
   "Comments on anime pages are blurred until you reveal them, even if they are not tagged as spoilers.":
     "Komentarze na stronach anime są rozmyte, dopóki ich nie pokażesz, nawet jeśli nie są oznaczone jako spoilery.",
   "Blur comments by default": "Domyślnie rozmywaj komentarze",
-  "Comments on episode/show pages are blurred until you reveal them, even if they are not tagged as spoilers.":
-    "Komentarze na stronach odcinków i seriali są rozmyte, dopóki ich nie pokażesz, nawet jeśli nie są oznaczone jako spoilery.",
   "Blur episode images on detail page": "Rozmywaj obrazy odcinków na stronie szczegółów",
   "Blurs the hero image and stills on the episode detail page until you click reveal.":
     "Rozmywa obraz główny i kadry na stronie szczegółów odcinka, dopóki ich nie pokażesz.",
@@ -274,92 +259,55 @@ const coverage: Record<string, string> = {
   "update.failed": "Aktualizacja nie powiodła się",
   "update.available": "Dostępna jest aktualizacja",
   "update.harborVersion": "Harbor {version}",
-  "update.downloadComplete": "Pobieranie zakończone",
   "update.fetching": "Pobieranie najnowszej wersji",
   "update.errorServer": "Wystąpił błąd podczas łączenia z serwerem aktualizacji.",
   "update.later": "Później",
   "update.download": "Pobierz",
   "update.installRestart": "Zainstaluj i uruchom ponownie",
   "update.restartAuto": "Harbor uruchomi się ponownie automatycznie.",
-  "update.tryAgain": "Spróbuj ponownie",
   "update.keepUsing": "Korzystaj z Harbor podczas pobierania",
   "update.of": "{downloaded} z {total}",
   "mpv.conf": "mpv.conf",
   "14s": "14 s",
   "20s": "20 s",
-  "6-digit code": "6-cyfrowy kod",
   "Addons ({n})": "Dodatki ({n})",
-  "All selected": "Wybrano wszystkie",
   "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.":
     "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.",
   "Apply and reload": "Zastosuj i wczytaj ponownie",
-  "Changing the metadata language reloads Harbor so the new language takes effect. Apply when you're done with the options above.":
-    "Zmiana języka metadanych powoduje ponowne wczytanie Harbor, aby nowy język zaczął obowiązywać. Po skonfigurowaniu powyższych opcji wybierz Zastosuj.",
   "Choose source": "Wybierz źródło",
-  "Choose your username": "Wybierz nazwę użytkownika",
   Colored: "Kolorowa",
-  "Content Advisory": "Ostrzeżenia dotyczące treści",
-  "Content advisory style": "Styl ostrzeżeń o treści",
-  "Continue with Discord": "Kontynuuj przez Discord",
   "Could not reach the extension list. Check your server connection and try again.":
     "Nie udało się pobrać listy rozszerzeń. Sprawdź połączenie z serwerem i spróbuj ponownie.",
   "Couldn't save the playlist. Free up storage space in Settings and try again.":
     "Nie udało się zapisać playlisty. Zwolnij miejsce w Ustawieniach i spróbuj ponownie.",
-  "Cursor speed": "Szybkość kursora",
   "Data copied from {name}": "Dane skopiowane z {name}",
-  "Didn't get it? Send another code": "Kod nie dotarł? Wyślij kolejny",
   "Discord confirmed. Pick a username and password to finish.":
     "Discord potwierdzony. Wybierz nazwę użytkownika i hasło, aby dokończyć.",
-  "Discord linked": "Połączono z Discordem",
   "Enter your code": "Wprowadź kod",
-  "Everything you pick is saved into one file. Restoring it later only touches what is in the file. Your Stremio sign-in is always left out.":
-    "Wszystkie wybrane elementy są zapisywane w jednym pliku. Późniejsze przywracanie obejmie tylko jego zawartość. Dane logowania do Stremio nigdy nie są w nim zapisywane.",
-  "Export your Harbor setup to a single file — pick exactly what goes in. Restore brings back only what the file contains. Your Stremio sign-in is always left out.":
-    "Wyeksportuj konfigurację Harbor do jednego pliku, wybierając dokładnie, co ma się w nim znaleźć. Przywracanie odtworzy tylko zawartość pliku. Dane logowania do Stremio są zawsze pomijane.",
   "Export your setup": "Eksportuj konfigurację",
   "Export {n} sections": "Eksportuj {n} sekcji",
   "Favorites ({n})": "Ulubione ({n})",
-  "Finish creating my account": "Dokończ tworzenie konta",
-  "How quickly the Harbor cursor moves with the right stick.":
-    "Szybkość poruszania się kursora Harbor za pomocą prawego drążka.",
   "If this account has Discord linked, we'll DM you a code to reset your password without the recovery key.":
     "Jeśli z tym kontem połączono Discord, wyślemy Ci w wiadomości prywatnej kod do zresetowania hasła bez klucza odzyskiwania.",
   "Import data from {name}": "Importuj dane z {name}",
   "Instant playback preparation": "Natychmiastowe przygotowanie odtwarzania",
-  "Keyboard size": "Rozmiar klawiatury",
-  "Latest chapters": "Najnowsze rozdziały",
-  "Link Discord": "Połącz z Discordem",
-  "Linked as {username}": "Połączono jako {username}",
-  "Linked to your Harbor account.": "Połączono z twoim kontem Harbor.",
   "Loads a backup file and restores exactly what it contains, without touching the rest of your setup. Your Stremio sign-in on this device stays as is.":
     "Wczytuje plik kopii zapasowej i przywraca dokładnie jego zawartość, nie zmieniając pozostałej konfiguracji. Logowanie do Stremio na tym urządzeniu pozostaje bez zmian.",
-  "Monochrome (White)": "Monochromatyczne (białe)",
   "New releases": "Nowości",
-  "On shows titles in your metadata language (English by default). Off keeps titles in English.":
-    "Po włączeniu tytuły są wyświetlane w języku metadanych (domyślnie po angielsku). Po wyłączeniu pozostają w języku angielskim.",
   "Open Harbor on desktop to link Discord.":
     "Otwórz Harbor na komputerze, aby połączyć go z Discordem.",
   "Pick what to save, then everything you choose lands in one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.":
     "Wybierz, co zapisać, a wszystkie wybrane dane trafią do jednego pliku: motyw, układ strony głównej, ustawienia, dodatki, profile, lista do obejrzenia, układy odtwarzacza, postęp oglądania i inne. Dane logowania do Stremio są celowo pomijane.",
   "Player screen lock": "Blokada ekranu odtwarzacza",
   "Recover via Discord": "Odzyskaj przez Discord",
-  "Recover via a code sent to Discord": "Odzyskaj za pomocą kodu wysłanego na Discordzie",
-  "Replace selected data?": "Zastąpić wybrane dane?",
   "Saved {when} from Harbor {app}. Your Stremio sign-in stays as is.":
     "Zapisano {when} z Harbor {app}. Logowanie do Stremio pozostaje bez zmian.",
-  "Send code": "Wyślij kod",
   "Show a lock control in the player that blocks mouse, keyboard, remote, and media-key input until you unlock it.":
     "Pokaż w odtwarzaczu przycisk blokady, który uniemożliwia korzystanie z myszy, klawiatury, pilota i klawiszy multimedialnych do czasu odblokowania.",
-  "Sign in with Discord": "Zaloguj się przez Discord",
-  "Size of the controller on-screen keyboard.": "Rozmiar ekranowej klawiatury kontrolera.",
-  "Source extension": "Rozszerzenie źródła",
   "Switch to sharing? This profile will use {name}'s library, watchlist and addons. Its own data is kept but hidden until you switch back.":
     "Przełączyć na udostępnianie? Ten profil będzie korzystać z biblioteki, listy do obejrzenia i dodatków użytkownika {name}. Jego własne dane zostaną zachowane, ale będą ukryte do czasu ponownego przełączenia.",
   "This file restores its {n} saved entries and replaces only those parts of your setup. Anything it does not contain stays exactly as it is.":
     "Ten plik przywraca {n} zapisanych wpisów i zastępuje tylko odpowiadające im części konfiguracji. Wszystko, czego nie zawiera, pozostanie bez zmian.",
-  Unlink: "Odłącz",
-  "Use color to distinguish severity, or keep every advisory monochrome.":
-    "Użyj kolorów, aby rozróżnić poziomy zagrożenia, albo pozostaw wszystkie ostrzeżenia monochromatyczne.",
   "Watched history": "Historia oglądania",
   "Watchlist ({n})": "Lista do obejrzenia ({n})",
   "We sent a 6-digit code to your Discord DMs. It expires in 10 minutes.":
@@ -367,11 +315,8 @@ const coverage: Record<string, string> = {
   "We'll show a one-time recovery key and send it to you on Discord. Save it: it's the only way back in if you forget your password.":
     "Wyświetlimy jednorazowy klucz odzyskiwania i wyślemy go do Ciebie na Discordzie. Zachowaj go, to jedyny sposób na odzyskanie dostępu, jeśli zapomnisz hasła.",
   "What should the backup include?": "Co powinna zawierać kopia zapasowa?",
-  "When a movie or episode starts, briefly show its Common Sense Media parental guide (violence, nudity, profanity, substances) with severity. Fades on its own.":
-    "Po rozpoczęciu filmu lub odcinka wyświetl na krótko przewodnik dla rodziców Common Sense Media (przemoc, nagość, wulgaryzmy, używki) wraz z poziomem zagrożenia. Znika samoczynnie.",
   "contains login credentials": "zawiera dane logowania",
   "{n} of {total} chosen": "Wybrano {n} z {total}",
-  "{n} px/s": "{n} px/s",
   'Giving "two weeks\' notice" at a job means:':
     "Złożenie „dwutygodniowego wypowiedzenia” w pracy oznacza:",
   "Booking two weeks of holiday": "Zarezerwowanie dwóch tygodni urlopu",
@@ -545,31 +490,20 @@ const coverage: Record<string, string> = {
   "Install and reopen": "Zainstaluj i otwórz ponownie",
   "Harbor is closing. Harbor Shipyard will finish and reopen it.":
     "Harbor jest zamykany. Harbor Shipyard dokończy instalację i otworzy go ponownie.",
-  "Most Popular": "Najpopularniejsze",
-  "What everyone is reading": "Co czytają wszyscy",
-  "Critically Acclaimed": "Docenione przez krytyków",
   "Beloved by readers and critics": "Uwielbiane przez czytelników i krytyków",
-  "Featured at Anime Expo": "Prezentowane na Anime Expo",
-  "Spotlighted at the show": "W centrum uwagi podczas wydarzenia",
   "Eisner Award Winners": "Laureaci Nagrody Eisnera",
-  "The comics industry's highest honor": "Najwyższe wyróżnienie w branży komiksowej",
   "Eisner Winner": "Laureat Nagrody Eisnera",
   "Harvey Award Winners": "Laureaci Nagrody Harveya",
-  "Best Manga honorees": "Wyróżnieni w kategorii Najlepsza manga",
   "Harvey Winner": "Laureat Nagrody Harveya",
   "Seiun Award Winners": "Laureaci Nagrody Seiun",
-  "Japan's top science-fiction comic honor":
-    "Najważniejsze japońskie wyróżnienie dla komiksu science fiction",
   "Seiun Winner": "Laureat Nagrody Seiun",
   "Anime Expo": "Anime Expo",
   Ongoing: "Trwające",
   Completed: "Ukończono",
-  Hiatus: "Zawieszone",
   Cancelled: "Anulowano",
   Type: "Typ",
   Year: "Rok",
   Status: "Stan",
-  "Latest chapter": "Najnowszy rozdział",
   Licensed: "Licencjonowane",
   Yes: "Tak",
   No: "Nie",
@@ -615,10 +549,6 @@ const coverage: Record<string, string> = {
   Reload: "Wczytaj ponownie",
   "Quit Harbor": "Zakończ Harbor",
   View: "Widok",
-  "Toggle Fullscreen": "Przełącz tryb pełnoekranowy",
-  "Zoom In": "Powiększ",
-  "Zoom Out": "Pomniejsz",
-  "Reset Zoom": "Zresetuj powiększenie",
   Go: "Przejdź",
   Home: "Strona główna",
   Discover: "Odkrywaj",
@@ -627,11 +557,8 @@ const coverage: Record<string, string> = {
   Anime: "Anime",
   "Live TV": "Telewizja na żywo",
   Manga: "Manga",
-  eBook: "E-book",
   Library: "Biblioteka",
   Help: "Pomoc",
-  "Check for Updates": "Sprawdź dostępność aktualizacji",
-  "Report a Bug": "Zgłoś błąd",
   "You're offline. Your downloads still play.":
     "Brak połączenia z internetem. Pobrane materiały nadal można odtwarzać.",
   "You're offline": "Brak połączenia z internetem",
@@ -661,8 +588,6 @@ const coverage: Record<string, string> = {
   Close: "Zamknij",
   "View my profile": "Wyświetl mój profil",
   Notifications: "Powiadomienia",
-  "Manage profiles": "Zarządzaj profilami",
-  "Sharing {name}'s Stremio": "Udostępnianie Stremio użytkownika {name}",
   "Sign in to": "Zaloguj się do",
   "Expand sidebar": "Rozwiń pasek boczny",
   "Collapse sidebar": "Zwiń pasek boczny",
@@ -754,7 +679,6 @@ const coverage: Record<string, string> = {
   "Recognized at the {award}.": "Wyróżniono w ramach nagrody {award}.",
   "Back to top": "Wróć na górę",
   Beta: "Beta",
-  Bookmarks: "Zakładki",
   "Open manga": "Otwórz mangę",
   Remove: "Usuń",
   "Slide {n}": "Slajd {n}",
@@ -782,10 +706,8 @@ const coverage: Record<string, string> = {
   "Add to watchlist": "Dodaj do listy do obejrzenia",
   Favorited: "Dodano do ulubionych",
   Favorite: "Ulubione",
-  "Auto-downloading": "Automatyczne pobieranie",
   "Auto-download new episodes": "Automatycznie pobieraj nowe odcinki",
   "Mark as unwatched": "Oznacz jako nieobejrzane",
-  "Mark all watched": "Oznacz wszystkie jako obejrzane",
   "Mark as watched": "Oznacz jako obejrzane",
   "Bring friends here": "Zaproś tu znajomych",
   "Full screen": "Pełny ekran",
@@ -801,8 +723,6 @@ const coverage: Record<string, string> = {
   "500px (recommended)": "500 px (zalecany)",
   "780px (large)": "780 px (duży)",
   "780px (small)": "780 px (mały)",
-  "A local folder": "Folder lokalny",
-  "Advanced: build a plugin": "Dla zaawansowanych: utwórz wtyczkę",
   "Also Known As": "Znany także jako",
   "Back in Harbor: Manga > Set up a source > Your server, and paste your server address (for example {localUrl}, or your LAN IP if it runs on another machine, e.g. {lanUrl}).":
     "Wróć do Harbor: Manga > Skonfiguruj źródło > Twój serwer i wklej adres swojego serwera (na przykład {localUrl} albo adres IP w sieci LAN, jeśli działa na innym komputerze, np. {lanUrl}).",
@@ -810,35 +730,24 @@ const coverage: Record<string, string> = {
   "Couldn't save that font. It may be invalid, or storage is full.":
     "Nie udało się zapisać tej czcionki. Może być nieprawidłowa albo pamięć jest pełna.",
   "Download and run Suwayomi Server:": "Pobierz i uruchom Suwayomi Server:",
-  "Every source you enable in Suwayomi then shows up in Harbor. Suwayomi keeps its extensions updated when a site changes, so they keep working.":
-    "Każde źródło włączone w Suwayomi pojawi się następnie w Harbor. Suwayomi aktualizuje rozszerzenia po zmianach w witrynach, dzięki czemu nadal działają.",
-  "Everything else, through your own server (Suwayomi)":
-    "Wszystkie pozostałe źródła przez własny serwer (Suwayomi)",
   "Expand {title} image": "Powiększ obraz {title}",
-  "Getting manga sources into Harbor": "Dodawanie źródeł mangi do Harbor",
   "Harbor also has an experimental plugin runtime. If you want to write a source plugin, see {path} in the Harbor repository. Only install plugins from repositories you trust.":
     "Harbor ma również eksperymentalne środowisko uruchomieniowe wtyczek. Jeśli chcesz napisać wtyczkę źródła, zobacz {path} w repozytorium Harbor. Instaluj wtyczki tylko z zaufanych repozytoriów.",
   "Harbor ships no manga and no scrapers. It is a reader. You bring the sources, and what those sources contain belongs to whoever runs them, not to Harbor. There are two ways to add sources.":
     "Harbor nie zawiera mang ani mechanizmów pozyskiwania treści. Jest czytnikiem. To Ty dodajesz źródła, a ich zawartość należy do podmiotów, które nimi zarządzają, nie do Harbor. Źródła można dodać na dwa sposoby.",
   "Import failed": "Import nie powiódł się",
-  "It serves a web UI at {url}": "Udostępnia interfejs internetowy pod adresem {url}",
   "Manga > Set up a source > Local folder, and choose a folder of manga you already own (CBZ files or folders of images).":
     "Manga > Skonfiguruj źródło > Folder lokalny, a następnie wybierz folder z posiadaną mangą (pliki CBZ lub foldery z obrazami).",
   "Native Title": "Tytuł oryginalny",
   "Open {url} in a browser. Go to the Extensions / Browse area, add a community source repository, then install the sources you want (hundreds are available). Suwayomi uses the same extension repos the Mihon / Tachiyomi ecosystem does.":
     "Otwórz {url} w przeglądarce. Przejdź do sekcji Rozszerzenia / Przeglądaj, dodaj repozytorium źródeł społecznościowych, a następnie zainstaluj wybrane źródła (dostępne są ich setki). Suwayomi korzysta z tych samych repozytoriów rozszerzeń co ekosystem Mihon / Tachiyomi.",
   "SIMKL rating picker": "Wybór oceny SIMKL",
-  "Sharing diagnostics": "Udostępnianie danych diagnostycznych",
   "That font is {size} MB. Max is 4 MB.": "Ta czcionka ma {size} MB. Maksymalny rozmiar to 4 MB.",
-  "This is how you get hundreds of community sources.":
-    "W ten sposób uzyskasz dostęp do setek źródeł społecznościowych.",
   'Unsupported font type ".{extension}". Use TTF, OTF, WOFF, or WOFF2.':
     "Nieobsługiwany typ czcionki „.{extension}”. Użyj pliku TTF, OTF, WOFF lub WOFF2.",
-  "#1 this week": "Nr 1 w tym tygodniu",
   "An unexpected runtime error occurred.":
     "Wystąpił nieoczekiwany błąd środowiska uruchomieniowego.",
   "Code: {code}": "Kod: {code}",
-  "Could not load this request.": "Nie udało się wczytać tego żądania.",
   "Detail:": "Szczegóły:",
   "Live channel: {group}": "Kanał na żywo: {group}",
   "Message: {message}": "Komunikat: {message}",
@@ -846,7 +755,6 @@ const coverage: Record<string, string> = {
   "Platform: {platform}": "Platforma: {platform}",
   "Press T to chat...": "Naciśnij T, aby otworzyć czat...",
   "Promise rejection": "Odrzucenie obietnicy",
-  "Staff pick": "Wybór redakcji",
   "Time: {time}": "Czas: {time}",
   "Title: {title}": "Tytuł: {title}",
   "Unhandled promise rejection.": "Nieobsłużone odrzucenie obietnicy.",
@@ -936,27 +844,17 @@ const coverage: Record<string, string> = {
   "{name} returned an error ({code}).": "Usługa {name} zwróciła błąd ({code}).",
   "Add as many Jellyfin, Emby, or Plex servers as you use.":
     "Dodaj wszystkie używane serwery Jellyfin, Emby lub Plex.",
-  "Add eBook sources from a repository you trust.":
-    "Dodaj źródła e-booków z zaufanego repozytorium.",
   "All libraries": "Wszystkie biblioteki",
   "All servers": "Wszystkie serwery",
-  "Applied separately to each connection. Cached titles remain available when a server is offline.":
-    "Stosowane oddzielnie do każdego połączenia. Tytuły zapisane w pamięci podręcznej pozostają dostępne, gdy serwer jest offline.",
   "Ask every time": "Pytaj za każdym razem",
   "Ask when more than one server has a copy, or always prefer a specific server.":
     "Pytaj, gdy kopia jest dostępna na więcej niż jednym serwerze, albo zawsze preferuj określony serwer.",
   "Ask which server": "Pytaj o serwer",
-  "Automatic refresh": "Automatyczne odświeżanie",
   "Available in {name}": "Dostępne w {name}",
-  "Bring your own server-rendered library aboard.":
-    "Dodaj własną bibliotekę udostępnianą przez serwer.",
   "Browse addon sources": "Przeglądaj źródła dodatków",
-  "Build your own library": "Utwórz własną bibliotekę",
   "Cached titles from this server will also be removed. Your media on the server will not be changed.":
     "Tytuły z tego serwera zapisane w pamięci podręcznej również zostaną usunięte. Twoje multimedia na serwerze nie zostaną zmienione.",
   "Choose where to watch": "Wybierz miejsce odtwarzania",
-  "Choose whether Play asks, prefers this device, online sources, or one of your home servers.":
-    "Wybierz, czy po naciśnięciu Odtwórz aplikacja ma zapytać, preferować to urządzenie, strumienie online czy jeden z serwerów domowych.",
   "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage.":
     "Połącz biblioteki Jellyfin, Emby i Plex na tym urządzeniu. Dane logowania pozostają w systemowym magazynie poświadczeń.",
   "Connect Jellyfin, Emby, or Plex in Streaming sources.":
@@ -969,18 +867,12 @@ const coverage: Record<string, string> = {
   "Connect server": "Połącz serwer",
   "Connecting to home servers…": "Łączenie z serwerami domowymi…",
   "Connecting…": "Łączenie…",
-  Connections: "Połączenia",
   "Copy the X-Plex-Token value from the XML page URL.":
     "Skopiuj wartość X-Plex-Token z adresu URL strony XML.",
   Disable: "Wyłącz",
-  "Download media": "Pobierz multimedia",
   "Download selected ({n})": "Pobierz wybrane ({n})",
-  "Edge voices need the Harbor desktop app. Reading with the device voice.":
-    "Głosy Edge wymagają aplikacji Harbor na komputer. Odczytywanie głosem urządzenia.",
   "Edit home server": "Edytuj serwer domowy",
-  Enrichment: "Wzbogacanie",
   "Every…": "Co…",
-  "Featured book": "Polecana książka",
   "Harbor does not host any books. Open a folder on this device, install a source extension, or connect your own server. Metadata can describe a book, but a source is what lets Harbor open it.":
     "Harbor nie przechowuje żadnych książek. Otwórz folder na tym urządzeniu, zainstaluj rozszerzenie źródła lub połącz własny serwer. Metadane mogą opisywać książkę, ale dopiero źródło pozwala Harbor ją otworzyć.",
   "Harbor opens Plex in your browser. Your Plex password is never entered in Harbor.":
@@ -1011,10 +903,7 @@ const coverage: Record<string, string> = {
   "Prefer online streams": "Preferuj strumienie online",
   "Prefer this device": "Preferuj to urządzenie",
   "Preferred home server": "Preferowany serwer domowy",
-  "Preparing narration audio": "Przygotowywanie dźwięku narracji",
-  "Read eBooks in Harbor": "Czytaj e-booki w Harbor",
   "Refresh interval in days": "Częstotliwość odświeżania w dniach",
-  "Refresh policy": "Zasady odświeżania",
   "Remove folder?": "Usunąć folder?",
   "Remove server": "Usuń serwer",
   "Remove {name}?": "Usunąć {name}?",
@@ -1028,10 +917,7 @@ const coverage: Record<string, string> = {
   "Sign in again": "Zaloguj się ponownie",
   "Sign in to Plex Web.": "Zaloguj się w Plex Web.",
   "Sign in with Plex": "Zaloguj się przez Plex",
-  "Sign in with Plex — Recommended": "Zaloguj się przez Plex - zalecane",
-  "Signed in — enter your server address below": "Zalogowano - wpisz poniżej adres serwera",
   "Switch quality without losing your place.": "Zmieniaj jakość bez utraty miejsca odtwarzania.",
-  "That voice": "Ten głos",
   "The current stream is still playing. Original remains available.":
     "Bieżący strumień jest nadal odtwarzany. Oryginał pozostaje dostępny.",
   "This token can be temporary. Sign in with Plex is recommended.":
@@ -1041,7 +927,6 @@ const coverage: Record<string, string> = {
   "You haven’t connected a media server": "Nie połączono jeszcze serwera multimediów",
   days: "dni",
   "{n} episodes on home servers": "{n} odcinków na serwerach domowych",
-  "{voice} could not be generated. {message}": "Nie udało się wygenerować głosu {voice}. {message}",
   "Direct/debrid": "Bezpośrednie/debrid",
   "Audio verified": "Zweryfikowane na podstawie dźwięku",
   "Watchlist overlaps ({n})": "Wspólne pozycje na liście do obejrzenia ({n})",
@@ -1062,9 +947,6 @@ const coverage: Record<string, string> = {
   "When the audio and subtitle use different languages, Harbor compares a release-matched subtitle in the audio language. It only offers a fix unless every safety check is measured.":
     "Gdy dźwięk i napisy używają różnych języków, Harbor porównuje napisy dopasowane do wydania w języku ścieżki dźwiękowej. Dopóki wszystkie kontrole bezpieczeństwa nie zostaną zmierzone, proponuje jedynie poprawkę.",
   "New York Times": "New York Times",
-  "Bestseller lists in the eBook section.": "Listy bestsellerów w sekcji eBooków.",
-  "New York Times · bestseller lists": "New York Times · listy bestsellerów",
-  "NYT Books API key": "Klucz API NYT Books",
   "Choose whether Harbor prefers direct and debrid sources, peer-to-peer torrents, or shows both.":
     "Wybierz, czy Harbor ma preferować źródła bezpośrednie i debrid, torrenty peer-to-peer, czy wyświetlać oba typy.",
   "Largest first": "Największe najpierw",
@@ -1094,7 +976,6 @@ const coverage: Record<string, string> = {
   "Open the editor to add the movies and shows that belong in this collection.":
     "Otwórz edytor, aby dodać filmy i seriale należące do tej kolekcji.",
   "Search movies and shows to add": "Wyszukaj filmy i seriale do dodania",
-  "Search movies, shows, anime": "Szukaj filmów, seriali, anime",
   "Powers everything on this page: the web app and the phone remote.":
     "Obsługuje wszystko na tej stronie: aplikację internetową i pilota na telefonie.",
   "Harbor on your other devices: the web app and the phone remote.":

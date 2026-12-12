@@ -23,33 +23,14 @@ const catalog02: Record<string, string> = {
   "Blurs the hero image and stills on the episode detail page until you click reveal.":
     "Sfoca l'immagine principale e i fotogrammi nella pagina dei dettagli dell'episodio finché non fai clic per mostrarli.",
   Board: "Bacheca",
-  Bokeh: "Bokeh",
-  "Bokeh background": "Sfondo bokeh",
   Bold: "Grassetto",
   "Bold text": "Testo in grassetto",
   Book: "Libro",
-  "Book Details": "Dettagli libro",
-  "Book Series": "Serie di libri",
-  "Book flip": "Sfoglia libro",
-  "Book metadata": "Metadati libro",
-  "Book search needs an API key before it can run.":
-    "Per cercare libri serve prima una chiave API.",
-  "Booker Prize Winners": "Vincitori del Booker Prize",
   "Booking two weeks of holiday": "Prenotare due settimane di ferie",
   Bookmark: "Segnalibro",
   "Bookmark corner": "Angolo a segnalibro",
-  "Bookmark current passage": "Aggiungi un segnalibro al brano corrente",
   "Bookmark page {page}": "Aggiungi un segnalibro a pagina {page}",
-  "Bookmark removed": "Segnalibro rimosso",
-  "Bookmark this page": "Aggiungi questa pagina ai segnalibri",
-  "Bookmark which page": "Quale pagina aggiungere ai segnalibri",
-  Bookmarked: "Aggiunto ai segnalibri",
-  "Bookmarked to read later": "Salvato nei segnalibri per leggerlo più tardi",
-  Bookmarks: "Segnalibri",
   Books: "Libri",
-  "Books you add to your shelf will appear here.":
-    "I libri che aggiungi allo scaffale appariranno qui.",
-  "Books you save will appear here": "I libri che salvi appariranno qui",
   "Boost SDR video toward HDR": "Potenzia i video SDR verso l'HDR",
   Border: "Bordo",
   Born: "Nascita",
@@ -79,27 +60,18 @@ const catalog02: Record<string, string> = {
   "Box office": "Incassi",
   "Box opacity": "Opacità del riquadro",
   Boy: "Ragazzo",
-  "Brand name": "Nome del brand",
   Brazil: "Brasile",
   "Breakout talent from this week's hottest titles, before they are household names.":
     "I talenti emergenti dei titoli più acclamati della settimana, prima che diventino famosi.",
   "Bright-side series": "Serie ottimiste",
   "Brighten dark movies": "Schiarisci i film scuri",
   Brightness: "Luminosità",
-  "Bring a server-rendered library aboard with your own source configuration.":
-    "Porta a bordo una raccolta con rendering lato server usando la configurazione della tua fonte.",
   "Bring in your Stremio library": "Importa la tua raccolta Stremio",
   "Bring in your library": "Importa la tua raccolta",
   "Bring the Tissues": "Fazzoletti alla mano",
-  "Bring trusted source packages aboard through Harbor’s isolated extension worker.":
-    "Porta a bordo pacchetti di fonti affidabili tramite il worker isolato per le estensioni di Harbor.",
   "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor via the Stremboxd bridge.":
     "Importa in Harbor la lista di visione, il diario, i film che ti piacciono e le liste di Letterboxd tramite il bridge Stremboxd.",
-  "Bring your lists with you": "Porta con te le tue liste",
-  "Bring your own": "Usa i tuoi",
   "Bring your own avatars into the library.": "Importa i tuoi avatar nella raccolta.",
-  "Bring your own extensions": "Usa i tuoi Add-on",
-  "Bring your own keys": "Usa le tue chiavi",
   "Brings back the small in-app tips you've dismissed without redoing the welcome flow.":
     "Ripristina i brevi suggerimenti nell'app che hai ignorato, senza ripetere la procedura di benvenuto.",
   "Brings in your library, watchlist, and installed addons.":
@@ -122,13 +94,7 @@ const catalog02: Record<string, string> = {
   "Browse by category": "Esplora per categoria",
   "Browse by country": "Esplora per paese",
   "Browse channels": "Esplora i canali",
-  "Browse community": "Esplora la community",
-  "Browse community themes": "Esplora i temi della community",
-  "Browse eBooks": "Esplora eBook",
-  "Browse groups": "Esplora i gruppi",
-  "Browse manga": "Esplora i manga",
   "Browse provider": "Esplora il provider",
-  "Browse public groups": "Esplora i gruppi pubblici",
   "Browse pull requests": "Esplora le pull request",
   "Browse sources": "Esplora le fonti",
   "Browse streams manually": "Esplora manualmente gli stream",
@@ -146,30 +112,19 @@ const catalog02: Record<string, string> = {
   Buffering: "Buffering",
   "Buffers the whole file in the background as you watch, even while paused, so big remuxes pre-load and you can scrub a cached file with no re-buffering. Works for debrid and P2P streams. Uses more disk and bandwidth; cleared when you switch or close.":
     "Carica in buffer l'intero file in background durante la visione, anche in pausa, così i remux di grandi dimensioni vengono precaricati e puoi spostarti all'interno di un file in cache senza dover attendere un nuovo buffering. Funziona con gli stream debrid e P2P. Usa più spazio su disco e larghezza di banda; la cache viene svuotata quando cambi contenuto o chiudi.",
-  "Bug reporters get listed in the release notes when their report leads to a shipped fix. Leave blank to stay anonymous.":
-    "Chi segnala un bug viene citato nelle note di rilascio se la segnalazione porta a una correzione pubblicata. Lascia vuoto per restare anonimo.",
-  "Bug reports": "Segnalazioni di bug",
   Build: "Build",
-  "Build a Theme": "Crea un tema",
   "Build a bigger buffer": "Crea un buffer più ampio",
   "Build a named filter once, then apply it in the source picker to hide everything that doesn't match. Each filter ANDs its dimensions and ignores any you leave blank.":
     "Crea una volta un filtro con nome, poi applicalo nel selettore delle fonti per nascondere tutto ciò che non corrisponde. Ogni filtro combina le proprie dimensioni con l'operatore AND e ignora quelle lasciate vuote.",
   "Build a named quality preference once and set it active. The picker prefers streams that match it, including the instant pick, and falls back to the next best source when nothing matches. Each filter ANDs its dimensions and ignores any you leave blank.":
     "Crea una volta una preferenza di qualità con nome e attivala. Il selettore privilegia gli stream corrispondenti, inclusa la scelta istantanea, e passa alla migliore fonte successiva se non trova corrispondenze. Ogni filtro combina le proprie dimensioni con l'operatore AND e ignora quelle lasciate vuote.",
-  "Build a new theme": "Crea un nuovo tema",
   "Build a pack in any of these, export the JSON, host it as a gist, and paste the raw link below.":
     "Crea un pacchetto con uno di questi strumenti, esporta il JSON, pubblicalo come gist e incolla qui sotto il link raw.",
-  "Build a source plugin": "Crea un plugin per le fonti",
   "Build from source": "Compila dal codice sorgente",
   "Build identity. Useful when filing a bug report.":
     "Identificativo della build. Utile quando segnali un bug.",
-  "Build one in the studio or import a theme file first, then come back to share it.":
-    "Creane uno nello studio o importa prima un file di tema, poi torna qui per condividerlo.",
-  "Build your own": "Crea il tuo",
   "Build your own feed from actors, directors, and Trakt lists":
     "Crea il tuo feed da attori, registi e liste Trakt",
-  "Build your own palette": "Crea la tua palette",
-  "Building EPUB": "Creazione EPUB",
   "Building tonight's queue…": "Preparazione della coda di stasera…",
   "Building your voyage": "Preparazione del tuo viaggio",
   "Built for desktop resolutions": "Progettato per risoluzioni desktop",
@@ -182,9 +137,6 @@ const catalog02: Record<string, string> = {
   "Bulk upload is not live yet, sending one rating per second.":
     "Il caricamento in blocco non è ancora disponibile; viene inviata una valutazione al secondo.",
   "Bullet Ballet": "Bullet Ballet",
-  "Bumpers (LB / RB)": "Pulsanti dorsali (LB / RB)",
-  "Bundled with Harbor. Plays anything you throw at it.":
-    "Incluso in Harbor. Riproduce qualsiasi contenuto.",
   "Burn in subtitles": "Incorpora i sottotitoli",
   Button: "Pulsante",
   "Button map": "Mappatura dei pulsanti",
@@ -197,10 +149,8 @@ const catalog02: Record<string, string> = {
   CGI: "CGI",
   "CLI.": "CLI.",
   CONTENT: "CONTENUTI",
-  "CSS {css} · HTML {html} · JS {js}": "CSS {css} · HTML {html} · JS {js}",
   "CSS, HTML and JS layered over the whole app. Optional for built-in layouts, required for custom chrome.":
     "CSS, HTML e JS sovrapposti all'intera app. Facoltativi per i layout inclusi, obbligatori per un'interfaccia personalizzata.",
-  "Cabinet Grotesk + Switzer": "Cabinet Grotesk + Switzer",
   Cache: "Cache",
   "Cache buffering": "Buffering nella cache",
   "Cache folder": "Cartella della cache",
@@ -208,11 +158,8 @@ const catalog02: Record<string, string> = {
   Cached: "In cache",
   "Cached chapter lists and browse pages. Downloads stay untouched.":
     "Elenchi dei capitoli e pagine di esplorazione nella cache. I download non vengono modificati.",
-  "Cached on Real-Debrid, TorBox, AllDebrid. Instant play.":
-    "In cache su Real-Debrid, TorBox e AllDebrid. Riproduzione istantanea.",
   "Cached on {name}": "In cache su {name}",
   "Cached only": "Solo in cache",
-  "Cached only ({n})": "Solo in cache ({n})",
   Caches: "Cache",
   Calendar: "Calendario",
   "Call these from onclick handlers or your theme JS. They are stable and safe: each one drives the real Harbor feature, so your chrome never goes stale when Harbor adds menu items.":
@@ -226,11 +173,8 @@ const catalog02: Record<string, string> = {
   "Can't decide?": "Non sai decidere?",
   Canada: "Canada",
   Cancel: "Annulla",
-  "Cancel Edge TTS generation": "Annulla la generazione Edge TTS",
-  "Cancel audio generation": "Annulla la generazione audio",
   "Cancel autoplay": "Annulla riproduzione automatica",
   "Cancel download": "Annulla download",
-  "Cancel import": "Annulla importazione",
   "Cancel request": "Annulla richiesta",
   "Cancel sync": "Annulla sincronizzazione",
   "Cancel timer": "Annulla timer",
@@ -239,28 +183,21 @@ const catalog02: Record<string, string> = {
   Cancelled: "Annullato",
   Cancelling: "Annullamento in corso",
   Cannes: "Cannes",
-  "Canvas height": "Altezza del canvas",
   "Canvas unavailable.": "Canvas non disponibile.",
   "Cap how much disk the cache can use. When it goes over, Harbor deletes the oldest files first. Enforced on launch and as streams close.":
     "Limita lo spazio su disco utilizzabile dalla cache. Quando supera il limite, Harbor elimina prima i file meno recenti. Il limite viene applicato all'avvio e alla chiusura degli stream.",
-  "Caps file size. Unknown sizes still pass.":
-    "Limita le dimensioni dei file. Quelli di dimensioni sconosciute vengono comunque accettati.",
   "Captions in your language": "Sottotitoli nella tua lingua",
-  "Captions, eyebrows.": "Didascalie, sopratitoli.",
   "Captured directly from a film reel via a telecine machine. Picture is solid but colors can drift, and these are rare. Treat it as a stand-in until the official release lands.":
     "Acquisizione diretta da una pellicola tramite telecinema. L'immagine è nitida, ma i colori possono variare; queste versioni sono rare. Usala come soluzione temporanea fino all'uscita ufficiale.",
   "Card behaviour": "Comportamento delle schede",
   "Card overlays": "Elementi sovrapposti sulle schede",
   "Card size": "Dimensioni delle schede",
   Cards: "Schede",
-  "Cards, panels.": "Schede, pannelli.",
   "Career Drama": "Dramma sulla carriera",
   "Carry it through the day": "Portalo con te per tutta la giornata",
   "Cash straight to people living in extreme poverty, no strings.":
     "Denaro direttamente alle persone in condizioni di povertà estrema, senza vincoli.",
   Cast: "Cast",
-  "Cast information isn't available for this title.":
-    "Le informazioni sul cast non sono disponibili per questo titolo.",
   "Cast to TV or speaker": "Trasmetti alla TV o all'altoparlante",
   "Cast to a device": "Trasmetti a un dispositivo",
   "Cast · {n}": "Cast · {n}",
@@ -272,36 +209,21 @@ const catalog02: Record<string, string> = {
   "Catalogs to show": "Cataloghi da mostrare",
   "Catch stremio:// install links inside Harbor":
     "Intercetta in Harbor i link di installazione stremio://",
-  Categories: "Categorie",
   Cause: "Causa",
   "Celebrated actors": "Attori acclamati",
-  "Celebrated works of literary fiction": "Acclamate opere di narrativa letteraria",
   Center: "Centro",
-  "Ch {n}": "Can {n}",
-  "Ch. {chapter}": "Cap. {chapter}",
-  "Ch. {n}": "Can. {n}",
   Change: "Cambia",
   "Change banner": "Cambia banner",
   "Change folder": "Cambia cartella",
-  "Change group photo": "Cambia foto del gruppo",
-  "Change handle": "Cambia nome utente",
-  "Change key": "Cambia tasto",
-  "Change password": "Cambia password",
   "Change photo": "Cambia foto",
   "Change server": "Cambia server",
   "Change source, current source {name}": "Cambia sorgente, sorgente attuale: {name}",
-  "Change the look": "Cambia aspetto",
   "Change the order addons are tried in": "Cambia l'ordine in cui vengono provati gli Add-on",
-  "Change your handle?": "Vuoi cambiare il tuo nome utente?",
   "Changes not saved to your Harbor account yet":
     "Modifiche non ancora salvate nel tuo account Harbor",
-  "Changes you make below will be saved on this computer, but they will not reach your TV. This is a fault in Harbor, not something you did.":
-    "Le modifiche apportate qui sotto verranno salvate su questo computer, ma non arriveranno alla TV. È un problema di Harbor, non dipende da te.",
   "Change…": "Cambia…",
   "Changing the location restarts the engine. Clearing removes all cached stream files right away; anything you reopen will re-fetch.":
     "Cambiando la posizione, il motore si riavvia. Lo svuotamento elimina subito tutti i file degli stream nella cache; quelli che riapri verranno scaricati di nuovo.",
-  "Changing the metadata language reloads Harbor so the new language takes effect. Apply when you're done with the options above.":
-    "Cambiando la lingua dei metadati, Harbor si ricarica per applicarla. Applica le modifiche quando hai finito con le opzioni qui sopra.",
   Channel: "Canale",
   "Channel categories": "Categorie dei canali",
   "Channel is taking a while": "Il canale sta impiegando più del previsto",
@@ -312,9 +234,7 @@ const catalog02: Record<string, string> = {
   "Chapter finished": "Capitolo terminato",
   "Chapter {chapter}": "Capitolo {chapter}",
   "Chapter {n}": "Capitolo {n}",
-  "Chapter-finished hint": "Avviso di fine capitolo",
   Chapters: "Capitoli",
-  "Chapters not reported": "Capitoli non indicati",
   "Char Design": "Design dei personaggi",
   Character: "Personaggio",
   "Character Work": "Sviluppo dei personaggi",
@@ -328,8 +248,6 @@ const catalog02: Record<string, string> = {
   "Charity $100+": "Beneficenza da almeno 100 $",
   Chat: "Chat",
   "Chat ID": "ID chat",
-  "Cheat sheet": "Guida rapida",
-  "Check for Updates": "Cerca aggiornamenti",
   "Check for updates": "Cerca aggiornamenti",
   "Check logs in Cloudflare dashboard, then redeploy":
     "Controlla i log nella dashboard di Cloudflare, poi esegui nuovamente il deployment",
@@ -337,15 +255,9 @@ const catalog02: Record<string, string> = {
   "Check relay": "Controlla il relay",
   "Check the shared database first. When this exact subtitle has already been synced by someone else, yours snaps into place with no analysis.":
     "Controlla prima il database condiviso. Se qualcun altro ha già sincronizzato esattamente questo sottotitolo, il tuo viene allineato subito senza alcuna analisi.",
-  "Check the spelling or try a shorter search.":
-    "Controlla l'ortografia o prova una ricerca più breve.",
   "Check your connection and try again.": "Controlla la connessione e riprova.",
   "Checked {done} of {total} episodes.": "Controllati {done} episodi su {total}.",
   Checking: "Controllo in corso",
-  "Checking SVP installation...": "Verifica dell'installazione di SVP...",
-  "Checking availability": "Verifica della disponibilità",
-  "Checking harborcommunity.site for a newer build.":
-    "Ricerca di una build più recente su harborcommunity.site.",
   "Checking plots, cast, and scenes": "Verifica di trame, cast e scene",
   "Checking sources and audio": "Verifica di sorgenti e audio",
   "Checking the local SVP and VapourSynth installation...":
@@ -353,7 +265,6 @@ const catalog02: Record<string, string> = {
   "Checking with AniList...": "Verifica con AniList...",
   "Checking with MyAnimeList...": "Verifica con MyAnimeList...",
   "Checking with TMDB…": "Verifica con TMDB…",
-  "Checking your connection": "Verifica della connessione",
   "Checking {n} items…": "Controllo di {n} elementi…",
   "Checking {n} items…#few": "Controllo di {n} elementi…#few",
   "Checking {n} items…#one": "Controllo di {n} elemento…#one",
@@ -376,29 +287,19 @@ const catalog02: Record<string, string> = {
   "Choose 1 of 3": "Scegli 1 su 3",
   "Choose API in the left sidebar.": "Scegli API nella barra laterale sinistra.",
   "Choose API in the sidebar": "Scegli API nella barra laterale",
-  "Choose a custom tracker color": "Scegli un colore personalizzato per l'indicatore",
   "Choose a folder...": "Scegli una cartella...",
   "Choose a model": "Scegli un modello",
   "Choose a page to bookmark": "Scegli una pagina da aggiungere ai segnalibri",
   "Choose a source instead": "Scegli invece una sorgente",
   "Choose a source to save offline. You can track progress on the Downloads page.":
     "Scegli una sorgente da salvare offline. Puoi seguire l'avanzamento nella pagina Download.",
-  "Choose an Edge TTS voice before generating audio":
-    "Scegli una voce Edge TTS prima di generare l'audio",
   "Choose an avatar": "Scegli un avatar",
   "Choose another source": "Scegli un'altra sorgente",
-  "Choose eBook folder": "Scegli la cartella degli eBook",
-  "Choose file": "Scegli file",
   "Choose folder": "Scegli cartella",
   "Choose how Watch Together and the minimize, maximize, and close buttons look. Liquid glass replaces the clean transparent controls.":
     "Scegli l'aspetto di Guarda insieme e dei pulsanti Riduci a icona, Ingrandisci e Chiudi. Il vetro liquido sostituisce i controlli trasparenti minimalisti.",
   "Choose how far the keyboard arrows and player seek buttons jump.":
     "Scegli di quanto avanzare o tornare indietro con le frecce della tastiera e i pulsanti di avanzamento del player.",
-  "Choose icon": "Scegli icona",
-  "Choose image": "Scegli immagine",
-  "Choose lists": "Scegli le liste",
-  "Choose manga download folder": "Scegli la cartella di download dei manga",
-  "Choose manga folder": "Scegli la cartella dei manga",
   "Choose one season package. Harbor will match and download every available episode from it.":
     "Scegli il pacchetto di una stagione. Harbor abbinerà e scaricherà tutti gli episodi disponibili al suo interno.",
   "Choose source": "Scegli sorgente",
@@ -426,30 +327,21 @@ const catalog02: Record<string, string> = {
     "Scegli chi può vedere gli amici sul tuo profilo",
   "Choose your language": "Scegli la lingua",
   "Choose your starting film": "Scegli il film iniziale",
-  "Choose your username": "Scegli il nome utente",
   "Choosing a track": "Selezione di una traccia",
   "Chosen by actors": "Scelti dagli attori",
   Cinema: "Cinema",
   Cinematic: "Cinematografico",
-  "Cinematic overlay": "Sovrimpressione cinematografica",
   Cinematography: "Fotografia",
   "Cinemeta didn't return anything for {genre}. Try a different genre or add a TMDB key.":
     "Cinemeta non ha restituito risultati per {genre}. Prova un altro genere o aggiungi una chiave TMDB.",
   Circle: "Cerchio",
   Claim: "Rivendica",
-  "Claim a handle": "Rivendica un nome utente",
-  "Claim one so people can find you across Harbor.":
-    "Rivendicane uno, così le persone potranno trovarti su Harbor.",
-  "Claim your @handle": "Rivendica il tuo @handle",
-  "Claim your handle": "Rivendica il tuo nome utente",
   "Class names and data attributes that won't change between releases. Safe to target from your CSS.":
     "Nomi di classe e attributi dati che non cambieranno tra le versioni. Puoi usarli in sicurezza nel tuo CSS.",
   Classic: "Classico",
   "Classic Hollywood": "Hollywood classica",
   "Classic Mystery": "Giallo classico",
   "Classic Stremio": "Stremio classico",
-  "Classic. Was Harbor's original pair.": "Classico. Era l'abbinamento originale di Harbor.",
-  "Clean modern. Sans across the board.": "Moderno e pulito. Caratteri sans serif ovunque.",
   "Clean releases for this title are still scarce. Confirm the filename and size before playing.":
     "Le release di buona qualità per questo titolo sono ancora poche. Controlla il nome e le dimensioni del file prima della riproduzione.",
   "Clean releases for this title haven't surfaced yet. The result below may not match the title you're looking for, so confirm the filename and size before playing.":
@@ -489,15 +381,11 @@ const catalog02: Record<string, string> = {
     "Rimuove l'URL salvato per consentirti di collegare Harbor a un altro relay.",
   Click: "Fai clic",
   "Click Activate in the email": "Fai clic su Attiva nell'email",
-  "Click a line": "Fai clic su una riga",
-  "Click another": "Fai clic su un altro elemento",
   "Click any binding to rebind it. Press Esc while capturing to cancel. Letters ignore Shift (so K and Shift+K trigger the same action).":
     "Fai clic su un'associazione per riassegnarla. Durante l'acquisizione, premi Esc per annullare. Le lettere ignorano Shift, quindi K e Shift+K attivano la stessa azione.",
   "Click any control in the live preview to move, hide, or reorder it.":
     "Fai clic su un controllo nell'anteprima in tempo reale per spostarlo, nasconderlo o riordinarlo.",
   "Click any control to edit it.": "Fai clic su un controllo per modificarlo.",
-  "Click any single slot to pick one file, select many PNGs at once, or drop a whole .zip of them. Named files land in their slots automatically, the rest you can place by hand.":
-    "Fai clic su un singolo slot per scegliere un file, seleziona più PNG contemporaneamente oppure trascina un intero file .zip. I file con un nome riconosciuto vengono inseriti automaticamente negli slot corrispondenti; gli altri puoi sistemarli a mano.",
   "Click any source to swap in place": "Fai clic su una sorgente per sostituirla direttamente",
   "Click anywhere to skip": "Fai clic ovunque per saltare",
   "Click below to open {name}'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
@@ -510,8 +398,6 @@ const catalog02: Record<string, string> = {
     "Fai clic sul pulsante qui sotto. Si aprirà nel browser la pagina dei token di Cloudflare. Accedi: è gratis e, se non hai un account, bastano 30 secondi.",
   "Click to apply · Right-click to delete":
     "Fai clic per applicare · Fai clic con il pulsante destro per eliminare",
-  "Click to choose a different file": "Fai clic per scegliere un altro file",
-  "Click to copy": "Fai clic per copiare",
   "Click to cycle 100 / 75 / 50 / 25 / 0.": "Fai clic per passare tra 100 / 75 / 50 / 25 / 0.",
   "Click to open {name}'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
     "Fai clic per aprire la pagina di configurazione di {name} nel browser integrato di Harbor. Scegli le opzioni. Quando fai clic su Installa nella pagina, Harbor intercetta automaticamente il link e aggiorna l'Add-on.",
@@ -524,8 +410,6 @@ const catalog02: Record<string, string> = {
   "Click {b1} in the top right. Pick the {b2} template (it's the default, should already be selected).":
     "Fai clic su {b1} in alto a destra. Scegli il modello {b2}: è quello predefinito e dovrebbe essere già selezionato.",
   "Click {kbd}.": "Fai clic su {kbd}.",
-  "Client ID": "ID client",
-  "Client secret": "Segreto client",
   "Clip save failed": "Salvataggio della clip non riuscito",
   "Clip saved to {path}": "Clip salvata in {path}",
   "Clipboard access was blocked. Paste the link manually.":
@@ -535,9 +419,7 @@ const catalog02: Record<string, string> = {
   "Clock style": "Stile dell'orologio",
   Close: "Chiudi",
   "Close Harbor?": "Chiudere Harbor?",
-  "Close Manga selection": "Chiudi la selezione manga",
   "Close chapters": "Chiudi i capitoli",
-  "Close eBook menu": "Chiudi il menu eBook",
   "Close editor": "Chiudi l'editor",
   "Close guide": "Chiudi la guida",
   "Close image viewer": "Chiudi il visualizzatore di immagini",
@@ -545,16 +427,12 @@ const catalog02: Record<string, string> = {
   "Close match": "Chiudi la partita",
   "Close match to host": "Chiudi la partita con l'host",
   "Close overview": "Chiudi la panoramica",
-  "Close panel": "Chiudi il pannello",
   "Close player": "Chiudi il lettore multimediale",
-  "Close reader": "Chiudi il lettore",
   "Close search": "Chiudi la ricerca",
-  "Close studio": "Chiudi lo studio",
   "Close the cast menu and reopen it to rescan the network.":
     "Chiudi il menu di trasmissione e riaprilo per eseguire una nuova scansione della rete.",
   "Close to the system tray": "Riduci nell'area di notifica",
   "Close trailer": "Chiudi il trailer",
-  "Close zoom controls": "Chiudi i controlli dello zoom",
   "Close · Esc": "Chiudi · Esc",
   "Closing the window tucks Harbor into the tray instead of quitting, so it reopens instantly. Right-click the tray icon for quick controls, or pick Quit to exit fully.":
     "Quando chiudi la finestra, Harbor viene ridotto nell'area di notifica anziché terminare, così si riapre all'istante. Fai clic con il pulsante destro sull'icona nell'area di notifica per accedere ai comandi rapidi oppure scegli Esci per chiuderlo del tutto.",
@@ -582,7 +460,6 @@ const catalog02: Record<string, string> = {
   "Color & HDR tone-mapping": "Mappatura tonale di colore e HDR",
   "Color presets, custom backgrounds, and the font pair Harbor renders in.":
     "Preset di colore, sfondi personalizzati e coppia di font usata da Harbor.",
-  "Color tokens": "Token di colore",
   Colors: "Colori",
   "Colors, posters, fonts and wallpaper.": "Colori, locandine, font e sfondo.",
   Combo: "Combinazione",
@@ -602,13 +479,10 @@ const catalog02: Record<string, string> = {
   Comments: "Commenti",
   "Comments and reviews on detail pages stay blurred until you reveal them, even when they are not tagged as spoilers. This one switch covers Trakt and Letterboxd.":
     "I commenti e le recensioni nelle pagine dei dettagli restano sfocati finché non li riveli, anche se non sono contrassegnati come spoiler. Questa singola opzione vale per Trakt e Letterboxd.",
-  "Comments are blurred until you reveal them, even if they are not tagged as spoilers.":
-    "I commenti restano sfocati finché non li riveli, anche se non sono contrassegnati come spoiler.",
   "Comments are hidden": "I commenti sono nascosti",
   "Hosted elsewhere": "Ospitato altrove",
   "A third party runs these plans. Harbor is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
     "Questi piani sono gestiti da terzi. Harbor non è affiliato e non riceve nulla da un’iscrizione. Prezzi e condizioni aggiornati sono sul loro sito.",
-  "{name} can run on a hosted instance": "{name} può girare su un’istanza ospitata",
   "A third party operates this. Harbor is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
     "È gestito da terzi. Harbor non è affiliato, non lo rivende e non riceve nulla se ti iscrivi. Prezzo e contenuti sono sul loro sito.",
   "Show comments": "Mostra i commenti",
@@ -617,13 +491,7 @@ const catalog02: Record<string, string> = {
     "La visualizzazione dei commenti su Trakt potrebbe richiedere qualche istante",
   "Comments on anime pages are blurred until you reveal them, even if they are not tagged as spoilers.":
     "I commenti nelle pagine degli anime restano sfocati finché non li riveli, anche se non sono contrassegnati come spoiler.",
-  "Comments on episode/show pages are blurred until you reveal them, even if they are not tagged as spoilers.":
-    "I commenti nelle pagine degli episodi e delle serie restano sfocati finché non li riveli, anche se non sono contrassegnati come spoiler.",
-  "Common picks for a fresh setup.": "Scelte comuni per una nuova configurazione.",
   Community: "Community",
-  "Community collections are coming soon": "Le raccolte della community arriveranno presto",
-  "Community collections are unavailable right now.":
-    "Le raccolte della community non sono al momento disponibili.",
   "Community comments from Trakt that appear on movie and show pages.":
     "Commenti della community di Trakt mostrati nelle pagine di film e serie.",
   "Community sync": "Sincronizzazione con la community",
@@ -635,8 +503,6 @@ const catalog02: Record<string, string> = {
   "Compare before and after": "Confronta prima e dopo",
   "Comparison by {credit}": "Confronto di {credit}",
   Complete: "Completo",
-  "Complete book": "Libro completo",
-  "Complete-chapter generation progress": "Avanzamento della generazione dell'intero capitolo",
   Completed: "Completato",
   "Concert Films": "Film concerto",
   Condensed: "Ristretto",
@@ -655,15 +521,8 @@ const catalog02: Record<string, string> = {
   "Confirm personal use once more and tick the box to agree to the API terms.":
     "Conferma di nuovo l'uso personale e seleziona la casella per accettare i termini dell'API.",
   "Confirm remove": "Conferma rimozione",
-  "Confirm remove from history": "Conferma rimozione dalla cronologia",
   "Confirm remove from library": "Conferma rimozione dalla libreria",
-  "Confirm removing {n} files": "Conferma la rimozione di {n} file",
-  "Confirm you own this Stremio account ({email}).":
-    "Conferma che l'account Stremio ({email}) è tuo.",
-  "Confirm you own your Stremio account.": "Conferma che l'account Stremio è tuo.",
   "Confirm your PIN": "Conferma il PIN",
-  "Confirm your current PIN to remove the lock.":
-    "Conferma il PIN attuale per rimuovere il blocco.",
   "Confirm your current PIN, then pick a new one.":
     "Conferma il PIN attuale, quindi scegline uno nuovo.",
   Conflict: "Conflitto",
@@ -718,7 +577,6 @@ const catalog02: Record<string, string> = {
   "Connect {name} in Settings first": "Prima collega {name} nelle Impostazioni",
   Connected: "Collegato",
   "Connected as @{username}": "Collegato come @{username}",
-  "Connected as @{user}": "Collegato come @{user}",
   "Connected as {username}": "Collegato come {username}",
   "Connected controllers": "Controller collegati",
   "Connected to AniList": "Collegato ad AniList",
@@ -727,8 +585,6 @@ const catalog02: Record<string, string> = {
   "Connected to Trakt": "Collegato a Trakt",
   "Connected to relay": "Collegato al relay",
   "Connected to your TV": "Collegato alla TV",
-  "Connected to {name}": "Collegato a {name}",
-  "Connected — {n} catalogs available": "Collegato: {n} cataloghi disponibili",
   "Connected: {list}": "Collegati: {list}",
   Connecting: "Collegamento in corso",
   "Connecting...": "Connessione in corso...",
@@ -741,20 +597,16 @@ const catalog02: Record<string, string> = {
   "Consensus ranking": "Classifica consensuale",
   "Contact email or Discord": "Email di contatto o Discord",
   "Contains spoiler": "Contiene uno spoiler",
-  "Contains spoilers": "Contiene spoiler",
   Contender: "Candidato",
   Contenders: "Candidati",
   Content: "Contenuti",
-  "Content Advisory": "Avvertenza sui contenuti",
   "Content advisory": "Avvertenza sui contenuti",
   "Content advisory on start": "Avvertenza sui contenuti all'avvio",
-  "Content advisory style": "Stile dell'avvertenza sui contenuti",
   "Content filters": "Filtri dei contenuti",
   "Content filters (hide anime / manga / live tv / sports / adult)":
     "Filtri dei contenuti (nascondi anime / manga / TV in diretta / sport / contenuti per adulti)",
   Contents: "Indice",
   Continue: "Continua",
-  "Continue Reading": "Continua a leggere",
   "Continue Watching": "Continua a guardare",
   "Continue Watching at top": "Continua a guardare in alto",
   "Continue Watching first, then your addon catalogs in install order.":
@@ -767,12 +619,8 @@ const catalog02: Record<string, string> = {
     "Continua a guardare, poi i tuoi Add-on installati. Ogni catalogo appare in una riga separata, nell'ordine di installazione, senza deduplicazione né contenuti in evidenza.",
   "Continue from last watched": "Riprendi dall'ultimo contenuto guardato",
   "Continue in your browser...": "Continua nel browser...",
-  "Continue reading": "Continua a leggere",
   "Continue to summary": "Vai al riepilogo",
-  "Continue voyage": "Continua il viaggio",
   "Continue watching": "Continua a guardare",
-  "Continue with Discord": "Continua con Discord",
-  "Continue your bookmarks": "Riprendi dai tuoi segnalibri",
   "Continue your voyage": "Continua il tuo viaggio",
   Continuing: "Riproduzione in corso",
   Contrast: "Contrasto",
@@ -780,7 +628,6 @@ const catalog02: Record<string, string> = {
   "Contrast Adaptive Sharpening (CAS)": "Nitidezza adattiva al contrasto (CAS)",
   "Contribute on GitHub": "Contribuisci su GitHub",
   "Control bar": "Barra dei comandi",
-  "Control from your phone": "Controlla dal telefono",
   "Control the manga flipbook from your phone while reading on the big screen: turn pages, zoom, and switch modes. The reader also shows this link while you read.":
     "Controlla il lettore manga dal telefono mentre leggi sul grande schermo: gira le pagine, usa lo zoom e cambia modalità. Durante la lettura, anche il lettore mostra questo link.",
   "Control who can see your friends, activity, and stats.":
@@ -802,7 +649,6 @@ const catalog02: Record<string, string> = {
   "Copied for Discord": "Copiato per Discord",
   "Copied to clipboard": "Copiato negli appunti",
   "Copied {n} settings": "Copiate {n} impostazioni",
-  "Copied!": "Copiato!",
   "Copied. Paste it to your friend.": "Copiato. Incollalo e invialo al tuo amico.",
   Copy: "Copia",
   "Copy URL": "Copia URL",
@@ -812,7 +658,6 @@ const catalog02: Record<string, string> = {
   "Copy diagnostics grabs the engine status and your P2P settings as JSON, handy to paste into a bug report. The engine folder holds the DHT cache (dht.json) and active transfer data.":
     "Copia diagnostica acquisisce lo stato del motore e le impostazioni P2P in formato JSON, da incollare comodamente in una segnalazione di bug. La cartella del motore contiene la cache DHT (dht.json) e i dati dei trasferimenti attivi.",
   "Copy error": "Errore di copia",
-  "Copy example": "Copia esempio",
   "Copy filename": "Copia nome file",
   "Copy for Discord": "Copia per Discord",
   "Copy from this computer": "Copia da questo computer",
@@ -827,14 +672,7 @@ const catalog02: Record<string, string> = {
     "Copia in una volta sola sulla TV le impostazioni già configurate qui. Sovrascrive le righe corrispondenti sulla TV e lascia invariato tutto il resto.",
   'Copy the value labelled "API Key (v3 auth)".':
     'Copia il valore indicato come "API Key (v3 auth)".',
-  "Copy theme": "Copia tema",
   "Copy your API Key": "Copia la tua API Key",
-  "Copy your Harbor watchlist over to Trakt, or pull your Trakt watchlist into Harbor. Safe to run again, Trakt skips anything it already has.":
-    "Copia la tua Lista di Harbor su Trakt oppure importa la Lista di Trakt in Harbor. Puoi ripetere l'operazione in sicurezza: Trakt ignora gli elementi già presenti.",
-  "Copy {label} handle": "Copia l'handle di {label}",
-  "Copy {text}": "Copia {text}",
-  "Copy-paste starters for common customizations.":
-    "Modelli pronti da copiare e incollare per le personalizzazioni più comuni.",
   Corner: "Angolo",
   "Corner Kicks": "Calci d'angolo",
   "Corner radius": "Raggio degli angoli",
@@ -843,41 +681,18 @@ const catalog02: Record<string, string> = {
     "Negli angoli non copre i sottotitoli in basso.",
   Costs: "Costi",
   "Couch hours": "Ore sul divano",
-  "Could not add member.": "Impossibile aggiungere il membro.",
-  "Could not add that folder": "Impossibile aggiungere la cartella",
-  "Could not add that source.": "Impossibile aggiungere la fonte.",
   "Could not apply": "Impossibile applicare",
-  "Could not be matched": "Impossibile trovare una corrispondenza",
   "Could not build the backup file.": "Impossibile creare il file di backup.",
   "Could not cast to {deviceName}.": "Impossibile trasmettere a {deviceName}.",
-  "Could not change that role.": "Impossibile modificare il ruolo.",
-  "Could not create group.": "Impossibile creare il gruppo.",
-  "Could not delete group.": "Impossibile eliminare il gruppo.",
   "Could not find this title on AniList.": "Impossibile trovare questo titolo su AniList.",
   "Could not identify this title on Trakt.": "Impossibile identificare questo titolo su Trakt.",
-  "Could not join.": "Impossibile entrare.",
-  "Could not leave.": "Impossibile uscire.",
-  "Could not load activity": "Impossibile caricare le attività",
-  "Could not load comments": "Impossibile caricare i commenti",
-  "Could not load comments.": "Impossibile caricare i commenti.",
-  "Could not load groups.": "Impossibile caricare i gruppi.",
-  "Could not load results": "Impossibile caricare i risultati",
-  "Could not load sources": "Impossibile caricare le fonti",
-  "Could not load that eBook extension repository":
-    "Impossibile caricare quel repository di estensioni eBook",
-  "Could not load that repository": "Impossibile caricare il repository",
   "Could not load that skin.": "Impossibile caricare la skin.",
   "Could not load this playlist": "Impossibile caricare questa playlist",
   "Could not load this profile": "Impossibile caricare questo profilo",
-  "Could not load your groups.": "Impossibile caricare i tuoi gruppi.",
-  "Could not load your themes": "Impossibile caricare i tuoi temi",
-  "Could not post your comment.": "Impossibile pubblicare il commento.",
-  "Could not post.": "Impossibile pubblicare.",
   "Could not process image.": "Impossibile elaborare l'immagine.",
   "Could not queue these episodes.": "Impossibile aggiungere questi episodi alla coda.",
   "Could not reach Harbor. Check your phone's connection and try again.":
     "Impossibile raggiungere Harbor. Controlla la connessione del telefono e riprova.",
-  "Could not reach Simkl.": "Impossibile raggiungere Simkl.",
   "Could not reach Stremio. Check your phone's connection and try again.":
     "Impossibile raggiungere Stremio. Controlla la connessione del telefono e riprova.",
   "Could not reach TMDB from this TV. You can save the key without checking it.":
@@ -887,38 +702,20 @@ const catalog02: Record<string, string> = {
   "Could not reach TMDB. Check your phone's connection and try again.":
     "Impossibile raggiungere TMDB. Controlla la connessione del telefono e riprova.",
   "Could not reach playlist server": "Impossibile raggiungere il server della playlist",
-  "Could not reach the book database": "Impossibile raggiungere il database dei libri",
-  "Could not reach the bundle library.": "Impossibile raggiungere la raccolta di bundle.",
   "Could not reach the extension list. Check your server connection and try again.":
     "Impossibile raggiungere l'elenco degli Add-on. Controlla la connessione al server e riprova.",
-  "Could not reach the game database": "Impossibile raggiungere il database dei giochi",
-  "Could not reach the music database": "Impossibile raggiungere il database musicale",
   "Could not reach the server within 1.5 seconds. Check the address and that the server machine is online.":
     "Impossibile raggiungere il server entro 1,5 secondi. Controlla l'indirizzo e verifica che il computer server sia online.",
-  "Could not reach the source list": "Impossibile raggiungere l'elenco delle fonti",
-  "Could not reach the theme library.": "Impossibile raggiungere la raccolta di temi.",
-  "Could not reach this repository.": "Impossibile raggiungere questo repository.",
-  "Could not reach this server": "Impossibile raggiungere questo server",
   "Could not read image.": "Impossibile leggere l'immagine.",
   "Could not read that file.": "Impossibile leggere il file.",
   "Could not read the file.": "Impossibile leggere il file.",
-  "Could not read the subtitle file": "Impossibile leggere il file dei sottotitoli",
   "Could not read this subtitle track. Pick a different subtitle, then try again.":
     "Impossibile leggere questa traccia di sottotitoli. Scegli un altro sottotitolo e riprova.",
   "Could not remove banner.": "Impossibile rimuovere il banner.",
-  "Could not remove member.": "Impossibile rimuovere il membro.",
   "Could not remove photo.": "Impossibile rimuovere la foto.",
-  "Could not remove your rating": "Impossibile rimuovere la tua valutazione",
   "Could not resolve hostname": "Impossibile risolvere il nome host",
   "Could not resolve that Letterboxd list URL.":
     "Impossibile interpretare l'URL della lista Letterboxd.",
-  "Could not respond to that invite.": "Impossibile rispondere all'invito.",
-  "Could not save changes.": "Impossibile salvare le modifiche.",
-  "Could not save that edit.": "Impossibile salvare la modifica.",
-  "Could not save that source.": "Impossibile salvare la fonte.",
-  "Could not save this server": "Impossibile salvare questo server",
-  "Could not save your links.": "Impossibile salvare i tuoi link.",
-  "Could not save your rating": "Impossibile salvare la tua valutazione",
   "Could not save. Try again.": "Impossibile salvare. Riprova.",
   "Could not send": "Invio non riuscito",
   "Could not send request.": "Impossibile inviare la richiesta.",
@@ -929,18 +726,13 @@ const catalog02: Record<string, string> = {
     "Impossibile serializzare il profilo: un valore potrebbe essere circolare.",
   "Could not start serving": "Impossibile avviare la condivisione",
   "Could not update banner.": "Impossibile aggiornare il banner.",
-  "Could not update group photo.": "Impossibile aggiornare la foto del gruppo.",
   "Could not update photo.": "Impossibile aggiornare la foto.",
   "Could not update privacy. Try again.": "Impossibile aggiornare la privacy. Riprova.",
-  "Could not update showcase": "Impossibile aggiornare la vetrina",
-  "Could not upload favicon.": "Impossibile caricare la favicon.",
   "Could not upload image.": "Impossibile caricare l'immagine.",
-  "Could not validate this API key.": "Impossibile convalidare questa chiave API.",
   "Couldn't add, try again": "Impossibile aggiungere. Riprova",
   "Couldn't apply subtitle FPS. Try again.":
     "Impossibile applicare gli FPS dei sottotitoli. Riprova.",
   "Couldn't auto-sync": "Sincronizzazione automatica non riuscita",
-  "Couldn't check availability": "Impossibile verificare la disponibilità",
   "Couldn't connect to AniList": "Impossibile connettersi ad AniList",
   "Couldn't connect to MyAnimeList": "Impossibile connettersi a MyAnimeList",
   "Couldn't connect to any peers for this torrent. It may be unreachable on your network (some ISPs and VPNs block torrent traffic).":
@@ -948,8 +740,6 @@ const catalog02: Record<string, string> = {
   "Couldn't copy. Select the URL manually.": "Impossibile copiare. Seleziona manualmente l'URL.",
   "Couldn't create the profile. {error}": "Impossibile creare il profilo. {error}",
   "Couldn't delete the profile. {error}": "Impossibile eliminare il profilo. {error}",
-  "Couldn't detect your Wi-Fi address. Connect this computer to Wi-Fi, or find the phone remote link under Settings, Playback.":
-    "Impossibile rilevare l'indirizzo Wi-Fi. Connetti questo computer al Wi-Fi oppure trova il link del telecomando per telefono in Impostazioni, Riproduzione.",
   "Couldn't download, try again": "Impossibile eseguire il download. Riprova",
   "Couldn't find a Simkl avatar on your account.": "Nessun avatar Simkl trovato nel tuo account.",
   "Couldn't find a Trakt avatar on your account.": "Nessun avatar Trakt trovato nel tuo account.",
@@ -985,14 +775,11 @@ const catalog02: Record<string, string> = {
     "Impossibile caricare la tua libreria. Prova ad aggiornarla.",
   "Couldn't load {name}": "Impossibile caricare {name}",
   "Couldn't open this file": "Impossibile aprire questo file",
-  "Couldn't post right now, try again": "Al momento non è possibile pubblicare. Riprova",
   "Couldn't reach AniList.": "Impossibile raggiungere AniList.",
   "Couldn't reach AniList. Check the connection and reopen Big Picture.":
     "Impossibile raggiungere AniList. Controlla la connessione e riapri Big Picture.",
   "Couldn't reach AniList. Try refreshing.":
     "Impossibile raggiungere AniList. Prova ad aggiornare.",
-  "Couldn't reach Harbor, check your connection":
-    "Impossibile raggiungere Harbor. Controlla la connessione",
   "Couldn't reach Harbor. Showing this device only.":
     "Impossibile raggiungere Harbor. Vengono mostrati solo i contenuti di questo dispositivo.",
   "Couldn't reach Letterboxd. Try refreshing.":
@@ -1024,7 +811,6 @@ const catalog02: Record<string, string> = {
     "Impossibile raggiungere {names}, quindi sono rimasti su questo dispositivo.",
   "Couldn't reach {name}. Try refreshing.": "Impossibile raggiungere {name}. Prova ad aggiornare.",
   "Couldn't read that addon URL.": "Impossibile leggere l'URL dell'Add-on.",
-  "Couldn't read that font file.": "Impossibile leggere il file del font.",
   "Couldn't read that image. Try a PNG, JPEG, or WebP.":
     "Impossibile leggere l'immagine. Prova un file PNG, JPEG o WebP.",
   "Couldn't read that image. Try a different file.":
@@ -1061,23 +847,16 @@ const catalog02: Record<string, string> = {
   "Create Token": "Crea token",
   "Create a Harbor account": "Crea un account Harbor",
   "Create a folder by movie or series name": "Crea una cartella con il nome del Film o della Serie",
-  "Create a free account to publish. No email required.":
-    "Crea un account gratuito per pubblicare. Non serve un indirizzo email.",
-  "Create a group": "Crea un gruppo",
   "Create a group to watch and share together.":
     "Crea un gruppo per guardare e condividere insieme.",
   "Create account": "Crea account",
-  "Create folders for eBooks": "Crea cartelle per gli eBook",
   "Create folders for movies and shows": "Crea cartelle per film e serie",
   "Create group": "Crea gruppo",
-  "Create lists in your library to feature them here":
-    "Crea liste nella tua libreria per mostrarle qui",
   "Create new list": "Crea nuova lista",
   "Create one": "Creane uno",
   "Create profile": "Crea profilo",
   "Create thread": "Crea discussione",
   "Create your account": "Crea il tuo account",
-  "Create your first list": "Crea la tua prima lista",
   Created: "Creato",
   'Created "{name}"': 'Creato "{name}"',
   "Created by": "Creato da",
@@ -1086,9 +865,6 @@ const catalog02: Record<string, string> = {
   Creators: "Autori",
   "Credentials are likely expired or the subscription is inactive. Edit the playlist URL above, or contact your provider.":
     "È probabile che le credenziali siano scadute o che l'abbonamento non sia attivo. Modifica l'URL della playlist qui sopra oppure contatta il tuo provider.",
-  "Credentials stored on this device. Nothing leaves your machine.":
-    "Le credenziali sono memorizzate su questo dispositivo. Nessun dato lascia il computer.",
-  "Credit (optional)": "Attribuzione (facoltativa)",
   "Credit me in the release notes if this report leads to a fix.":
     "Citami nelle note di rilascio se questa segnalazione porta a una correzione.",
   Crew: "Troupe",
@@ -1098,7 +874,6 @@ const catalog02: Record<string, string> = {
   "Crime Series": "Serie crime",
   "Crisp (anime & cartoons)": "Nitido (anime e cartoni animati)",
   Critical: "Critico",
-  "Critically Acclaimed": "Acclamati dalla critica",
   "Critically Loved": "Acclamati dalla critica",
   "Critics + audiences": "Critica + pubblico",
   "Critics' Choice": "Scelti dalla critica",
@@ -1110,7 +885,6 @@ const catalog02: Record<string, string> = {
     "Dissolvenza incrociata al cambio dello sfondo. Disattivala se la TV scatta durante la navigazione.",
   "Crowd-pleasers, prestige picks, and the kind of series people text about.":
     "Titoli amati dal pubblico, opere prestigiose e serie di cui tutti parlano in chat.",
-  "Crunch cards": "Schede compatte",
   Crunchy: "Crunchy",
   Crunchyroll: "Crunchyroll",
   "Crunchyroll (detail logo)": "Crunchyroll (logo nei dettagli)",
@@ -1125,12 +899,8 @@ const catalog02: Record<string, string> = {
   "Currency is gaining strength": "La valuta si rafforza",
   Current: "Attuale",
   "Current folder": "Cartella corrente",
-  "Current password": "Password attuale",
-  "Current show": "Serie corrente",
-  "Current title": "Titolo corrente",
   "Currently airing": "Attualmente in onda",
   "Cursor size": "Dimensioni del cursore",
-  "Cursor speed": "Velocità del cursore",
   Custom: "Personalizzato",
   "Custom CSS": "CSS personalizzato",
   "Custom CSS / JS / HTML code": "Codice CSS / JS / HTML personalizzato",
@@ -1172,7 +942,6 @@ const catalog02: Record<string, string> = {
   "Customize home": "Personalizza la Home",
   "Customize layout": "Personalizza il layout",
   "Customize page": "Personalizza la pagina",
-  "Customize profile": "Personalizza profilo",
   "Customizing the player": "Personalizzazione del player",
   Cyan: "Ciano",
   "Cycle aspect / crop": "Cambia proporzioni / ritaglio",
@@ -1187,7 +956,6 @@ const catalog02: Record<string, string> = {
   "César Award": "Premio César",
   "César Awards": "Premi César",
   "D-pad": "D-pad",
-  "D-pad up / down": "D-pad su / giù",
   DEVICES: "DISPOSITIVI",
   DHT: "DHT",
   "DLNA TV": "TV DLNA",
@@ -1200,8 +968,6 @@ const catalog02: Record<string, string> = {
   "DVR record (Live TV)": "Registrazione DVR (TV in diretta)",
   "Daily backups, automatic updates, and monitoring, all handled for you.":
     "Backup giornalieri, aggiornamenti automatici e monitoraggio, tutto gestito per te.",
-  "Daily call counter for OMDb rating lookups. Reset if it stops returning fresh scores.":
-    "Contatore giornaliero delle chiamate per recuperare le valutazioni OMDb. Reimpostalo se non restituisce più punteggi aggiornati.",
 };
 
 export default catalog02;

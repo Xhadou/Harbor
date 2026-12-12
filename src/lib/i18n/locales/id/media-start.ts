@@ -8,8 +8,6 @@ const mediaStart: Record<string, string> = {
   "start.ways": "Cara memulai",
   "start.live.playlist": "Tambahkan daftar putar menggunakan URL M3U.",
   "start.live.guide": "Tambahkan jadwal acara untuk saluran Anda.",
-  "start.manga.extensions": "Tambahkan sumber manga dari repositori yang Anda percayai.",
-  "start.server": "Hubungkan perpustakaan di server Anda sendiri.",
 };
 
 export default mediaStart;

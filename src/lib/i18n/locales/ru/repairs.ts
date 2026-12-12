@@ -6,7 +6,6 @@ const repairs: Record<string, string> = {
   "Discord Rich Presence": "Расширенный статус Discord",
   "Harbor Relay": "Ретранслятор Harbor",
   "{n} ms": "{n} мс",
-  "{n} px/s": "{n} пикс./с",
   "{n} titles need review — help us identify them.":
     "{n} названий требуют проверки – помогите их определить.",
   "{n} titles need review — help us identify them.#few":
@@ -41,10 +40,6 @@ const repairs: Record<string, string> = {
     "Вернувшись на TMDB, нажмите свой аватар в правом верхнем углу и выберите в меню Settings.",
   Born: "Дата рождения",
   Both: "Оба варианта",
-  "Bring your own keys": "Используйте свои ключи",
-  "Change your handle?": "Изменить никнейм?",
-  "Changing the metadata language reloads Harbor so the new language takes effect. Apply when you're done with the options above.":
-    "При изменении языка метаданных Harbor перезапустится, чтобы применить новый язык. Закончив с параметрами выше, нажмите «Применить».",
   "Choose API in the sidebar": "Выберите API на боковой панели",
   "Click Activate in the email": "Нажмите Activate в письме",
   "Click to apply · Right-click to delete": "Клик – применить · Правый клик – удалить",
@@ -57,10 +52,7 @@ const repairs: Record<string, string> = {
     "Ещё раз подтвердите личное использование и установите флажок согласия с условиями API.",
   "Connect Trakt or Simkl, or start watching, and your stats will build themselves.":
     "Подключите Trakt или Simkl либо просто начните смотреть – статистика соберётся сама.",
-  "Connected — {n} catalogs available": "Подключено – доступно каталогов: {n}",
-  "Content advisory style": "Вид предупреждений о содержании",
   "Copy your API Key": "Скопируйте API Key",
-  "Cursor speed": "Скорость курсора",
   "Daily backups, automatic updates, and monitoring, all handled for you.":
     "Ежедневные резервные копии, автоматические обновления и мониторинг – всё берут на себя.",
   "Debridge is the part that finds you a working file. A TorBox and a Usenet account come with it, so you do not need to buy a debrid service separately. Already have Real-Debrid or AllDebrid? Plug it in instead.":
@@ -77,35 +69,25 @@ const repairs: Record<string, string> = {
   "Edge-aware sharpening that lifts soft detail without the halos of a naive sharpen. An alternative to CAS, run one or the other, not both.":
     "Резкость с учётом краёв: проявляет мягкие детали без ореолов, свойственных обычному повышению резкости. Альтернатива CAS – включайте что-то одно.",
   Email: "Эл. почта",
-  "Empty — click to add filters": "Пусто – нажмите, чтобы добавить фильтры",
   Ended: "Завершено",
   "Engine status and your P2P settings as JSON, ready to paste into a bug report.":
     "Состояние движка и ваши настройки P2P в JSON – можно вставить в отчёт об ошибке.",
   Ep: "Сер.",
   "Esc or click outside to close": "Esc или клик вне окна – закрыть",
   "Every addon": "Все дополнения",
-  "Every Harbor that announces itself on this network appears here as it answers, with the theme it is wearing.":
-    "Каждый Harbor, объявивший себя в этой сети, появляется здесь по мере ответа – вместе с темой, в которую он одет.",
   "Every winner Harbor ships, browsable offline by year and category.":
     "Все победители, входящие в Harbor, – просмотр офлайн по годам и категориям.",
-  "Everything else, via your own server": "Всё остальное – через свой сервер",
-  "Export your Harbor setup to a single file — pick exactly what goes in. Restore brings back only what the file contains. Your Stremio sign-in is always left out.":
-    "Экспортируйте настройки Harbor в один файл и выберите, что именно сохранить. При восстановлении вернутся только данные из файла. Вход в Stremio никогда не включается.",
   "Fill in the details, then Subscribe": "Заполните данные и нажмите Subscribe",
   "For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.":
     "В поле Application URL подойдёт любой адрес, например https://github.com/Xhadou/Harbor. TMDB не будет его открывать.",
   "Free forever for personal use. No payment, ever.":
     "Бесплатно навсегда для личного использования. Оплата не требуется.",
-  "Fresh tomato for 60%+, splat for under.": "Свежий помидор при 60%+, клякса – ниже.",
   "From your addons": "Из ваших дополнений",
-  "Full mode — diary, friends & ratings enabled":
-    "Полный режим – дневник, друзья и оценки включены",
   "Full mode signs in with your Letterboxd password to also unlock your diary, friends activity and your personal ratings. Your password is sent only to Stremboxd to obtain a token — Harbor never stores it.":
     "Полный режим выполняет вход с паролем Letterboxd и дополнительно открывает дневник, активность друзей и ваши оценки. Пароль отправляется только в Stremboxd для получения токена – Harbor его не хранит.",
   "Genres are only recorded for files scanned after this feature was added — re-add a folder to pick them up.":
     "Жанры записываются только для файлов, просканированных после появления этой функции – добавьте папку заново, чтобы их подтянуть.",
   "Get your free TMDB key": "Получите бесплатный ключ TMDB",
-  "Give each addon": "Давать каждому дополнению",
   "Give to any charity below or subscribe to ElfHosted, and the badge lands on your profile.":
     "Пожертвуйте любой организации ниже или оформите подписку ElfHosted – и значок появится в вашем профиле.",
   "Group the movies and shows you love. Rewatch shelf, weekend picks, whatever keeps them close.":
@@ -128,31 +110,18 @@ const repairs: Record<string, string> = {
     "Загляните в «Обзор». Cinemeta и OpenSubtitles закрывают основное; Torrentio + ключ debrid – почти всё остальное.",
   "Hero, Top 10, Trending, In Theaters, per-service rails. Your addons append underneath.":
     "Баннер, Топ-10, «В тренде», «В кино», ряды по сервисам. Ваши дополнения – ниже.",
-  "How quickly the Harbor cursor moves with the right stick.":
-    "Скорость движения курсора Harbor при использовании правого стика.",
   "How the 4K and HDR tags beside the title look. Bar draws a vertical accent line and reveals each line as it appears; Chips shows small outlined pills that slide in.":
     "Как выглядят метки 4K и HDR рядом с названием. «Полоса» рисует вертикальную акцентную линию и показывает строки по мере появления; «Чипы» – маленькие контурные плашки, которые выезжают сбоку.",
-  "If a stream hasn't started playing within 10 seconds (a dead source or an addon that's down), automatically try the next available stream. Off by default.":
-    "Если поток не начал воспроизводиться за 10 секунд (мёртвый источник или недоступное дополнение), автоматически пробовать следующий доступный поток. По умолчанию выключено.",
   "If you want to put money somewhere and you use Harbor, an ElfHosted subscription is the most useful place for it. You get a managed instance, and the servers Harbor depends on stay paid for.":
     "Если вы пользуетесь Harbor и хотите куда-то вложить деньги, подписка ElfHosted – самое полезное место. Вы получаете управляемый экземпляр, а серверы, от которых зависит Harbor, остаются оплаченными.",
-  "Inside it, one folder per manga, named like the title.":
-    "Внутри – по одной папке на каждую мангу, названной по её названию.",
   "Install a Stremio addon and its catalogs show up here as poster rails, ready to browse.":
     "Установите дополнение Stremio – его каталоги появятся здесь рядами постеров, готовые к просмотру.",
   "is a page number. Add": "– номер страницы. Добавьте",
-  "is a regex for the part to change": "– регулярное выражение для заменяемой части",
-  "is each chapter row": "– строка каждой главы",
   "is how many items to skip, starting at 0. Harbor auto-detects the site's page size and walks it for you, so you never set a page size. Use this when the URL counts items.":
     "– сколько элементов пропустить, начиная с 0. Harbor сам определяет размер страницы сайта и листает её за вас, поэтому размер страницы задавать не нужно. Используйте, если URL считает элементы.",
-  "is the box around one manga; inside it": "– контейнер вокруг одной манги; внутри него",
-  "is the manga URL": "– URL манги",
-  "is the search text (searchPath only).": "– текст поиска (только searchPath).",
-  "is what to swap in. The example turns": "– то, на что заменить. Пример превращает",
   "Jina Reader": "Jina Reader",
   "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":
     "Поддержание бэкенда Harbor в сети стоит реальных денег, и ElfHosted берёт это на себя, чтобы сообществу не пришлось. Оформить подписку – лучший способ сохранить это, и это не пожертвование. Вы получаете полноценную инфраструктуру для собственной настройки, и при этом Harbor остаётся профинансированным.",
-  "Keyboard size": "Размер клавиатуры",
   "Library is everything from Stremio, Trakt, and this device; Hide watched leaves only what you haven't watched yet. History is what you've watched. Local is files on your computer.":
     "Библиотека – это всё из Stremio, Trakt и с этого устройства; «Скрыть просмотренное» оставляет только то, что вы ещё не смотрели. История – то, что уже просмотрено. Локальные – файлы на вашем компьютере.",
   "Library, watch progress, and addon collection sync from this account.":
@@ -160,21 +129,15 @@ const repairs: Record<string, string> = {
   "Live web": "Поиск в интернете",
   "Live-injected into the document. Use it to retheme buttons, change spacing, recolor anything.":
     "Внедряется в документ на лету. Меняйте оформление кнопок, отступы, цвета – что угодно.",
-  "Monochrome (White)": "Монохромный (белый)",
   "Movies you've watched and shows you've made progress on stop appearing in the built-in Discover rows, using your Trakt history. Needs Trakt connected. Continue Watching is never touched.":
     "Просмотренные фильмы и начатые сериалы перестанут появляться во встроенных рядах раздела Обзор – по вашей истории Trakt. Нужен подключённый Trakt. Продолжить просмотр не затрагивается.",
   "Official age rating": "Официальный возрастной рейтинг",
-  "On shows titles in your metadata language (English by default). Off keeps titles in English.":
-    "Если включено, названия показываются на языке метаданных (по умолчанию на английском). Если выключено, они остаются на английском.",
-  "once every 14 days": "раз в 14 дней",
   "Open the email TMDB sent to the address you registered with and press the activate button inside it. Check spam if it has not arrived.":
     "Откройте письмо от TMDB, отправленное на указанный адрес, и нажмите в нём кнопку активации. Если письма нет, проверьте папку «Спам».",
   "Open the TMDB API page": "Открыть страницу API TMDB",
   "Open your account settings": "Откройте настройки аккаунта",
   "People have offered plenty of times and the answer has stayed no. If you were going to send something, send it to ElfHosted above so the infrastructure stays up, or to one of the charities below. Both do more good than paying me would.":
     "Предлагали много раз, и ответ остаётся прежним – нет. Если хотите что-то отправить, отправьте это ElfHosted выше, чтобы инфраструктура продолжала работать, или одному из фондов ниже. И то и другое принесёт больше пользы, чем деньги мне.",
-  "Pick one folder. Each subfolder inside is one manga, so name it exactly like the title. In each, add chapter folders of images or .cbz / .zip files. A cover.jpg sets a custom cover.":
-    "Выберите одну папку. Каждая вложенная папка – это одна манга, поэтому назовите её точно как название. Внутри добавьте папки глав с изображениями или файлы .cbz / .zip. Файл cover.jpg задаёт свою обложку.",
   "Pick what to save, then everything you choose lands in one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.":
     "Выберите, что сохранить, и всё выбранное попадёт в один файл: тема, оформление главной, настройки, дополнения, профили, список к просмотру, раскладки плеера, прогресс просмотра и другое. Вход в Stremio намеренно не включается.",
   "Play from": "Воспроизвести с",
@@ -194,7 +157,6 @@ const repairs: Record<string, string> = {
   "Sign in, or make an account": "Войдите или создайте аккаунт",
   "Six places to start. Tap one and we'll filter the catalog for you.":
     "Шесть точек старта. Выберите одну – отфильтруем каталог.",
-  "Size of the controller on-screen keyboard.": "Размер экранной клавиатуры для контроллера.",
   soon: "скоро",
   "Spoiler — Click": "Спойлер – нажмите",
   "Spoiler — Click to reveal": "Спойлер – нажмите, чтобы показать",
@@ -213,8 +175,6 @@ const repairs: Record<string, string> = {
     "Движок слушает локальный порт и подключается к DHT для поиска пиров. Активные передачи – это потоки, открытые сейчас.",
   "The next three screens need typing. Scan this and your phone does it for you.":
     "На следующих трёх экранах нужно вводить текст. Отсканируйте код – телефон сделает это за вас.",
-  "The same camera pan on each setting. The lit lane is what you get right now.":
-    "Одно и то же движение камеры при каждой настройке. Подсвеченная дорожка – то, что у вас сейчас.",
   "The settings page has a list down the left. Click API near the bottom.":
     "Слева на странице настроек есть список. Нажмите API ближе к его концу.",
   "The two clock labels are ordinary controls. Move or hide either of them in the layout editor.":
@@ -235,20 +195,12 @@ const repairs: Record<string, string> = {
     "Тренды отслеживают прирост звёзд между вашими визитами в Harbor. Откройте страницу дополнений завтра – здесь появятся лидеры роста.",
   "Type what you want in plain language and let a model find it. Bring your own API key from either service.":
     "Опишите обычными словами, что хотите найти, и модель выполнит поиск. Нужен собственный API-ключ одного из сервисов.",
-  "Use color to distinguish severity, or keep every advisory monochrome.":
-    "Выделять уровни серьёзности цветом или показывать все предупреждения монохромными.",
   "Use the button below. If you are not signed in yet TMDB says you do not have permission, which is normal. Click the link in that message to sign in.":
     "Нажмите кнопку ниже. Если вы ещё не вошли, TMDB сообщит, что у вас нет доступа. Это нормально. Нажмите ссылку в сообщении, чтобы войти.",
   "Version and capabilities come straight from the addon's manifest. Ratings and categories come from the":
     "Версия и возможности берутся прямо из манифеста дополнения. Рейтинги и категории – из",
-  "Watchlist is what you've saved for later. History is everything you've watched. Local is files on your computer.":
-    "Список просмотра – то, что сохранено на потом. История – всё просмотренное. Локальные – файлы на вашем компьютере.",
   "We need to check your age before you sail ahead. Three quick questions a working adult would know in their sleep. Get them all right and the adult shelf opens.":
     "Нужно подтвердить возраст, прежде чем плыть дальше. Три коротких вопроса, на которые взрослый ответит не задумываясь. Ответьте верно на все – раздел для взрослых откроется.",
-  "What happens when you hit Play on a title. Instant just starts; Manual lets you pick the source.":
-    "Что происходит при нажатии «Воспроизвести» на названии. «Мгновенно» – сразу запуск, «Вручную» – выбор источника.",
-  "When a movie or episode starts, briefly show its Common Sense Media parental guide (violence, nudity, profanity, substances) with severity. Fades on its own.":
-    "В начале фильма или серии ненадолго показывать родительскую памятку Common Sense Media с уровнем сцен насилия, наготы, ненормативной лексики и употребления веществ. Она исчезнет автоматически.",
   "When you resume something you were watching, replay the exact stream you last used (same addon and source) instead of opening the picker again. Turn off to always choose fresh.":
     "При продолжении просмотра запускать тот же поток, что и в прошлый раз (то же дополнение и источник), не открывая выбор заново. Отключите, чтобы каждый раз выбирать заново.",
   "Where you watch from": "Страна просмотра",
@@ -259,7 +211,6 @@ const repairs: Record<string, string> = {
     "Ваш раздел «Продолжить просмотр», список к просмотру и дополнения на этом телевизоре.",
   "Your Continue Watching, your watchlist and your addons.":
     "Ваш раздел «Продолжить просмотр», список к просмотру и дополнения.",
-  "YOUR FILTERS": "ВАШИ ФИЛЬТРЫ",
   "Deploy your relay": "Развернуть свой ретранслятор",
   "Which account should the relay live in?": "В каком аккаунте разместить ретранслятор?",
   "Relay is live": "Ретранслятор запущен",
@@ -318,8 +269,6 @@ const repairs: Record<string, string> = {
     "Так вы отображаетесь при совместном просмотре, в сессиях и чате. Эти данные используются поверх аккаунта Stremio.",
   "A passing test means Watch Together rooms will connect from this machine.":
     "Успешная проверка означает, что с этого компьютера можно подключаться к комнатам совместного просмотра.",
-  "Get {name} hosted, plus {n} more addons.":
-    "Разместите {name} на хостинге вместе с ещё {n} дополнениями.",
   "{n} addons run for you, with Debridge included: TorBox and Usenet accounts, so there is no debrid service to buy separately.":
     "Для вас работают {n} дополнений, включая Debridge с аккаунтами TorBox и Usenet, поэтому отдельный debrid-сервис покупать не нужно.",
   "Private Stremio add-ons with 10x the rate limits and built-in stream proxying, from $9 a month.":

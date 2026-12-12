@@ -20,18 +20,13 @@ const system: Record<string, string> = {
   "Server returned an empty response": "服务器返回空响应",
   "The server is reachable but is not sending any data. Check the URL or contact your provider.":
     "服务器可以连接，但未发送任何数据。请检查 URL 或联系提供商。",
-  "Failed to load match details.": "无法加载比赛详情。",
   "Server URL plus username and password.": "服务器 URL、用户名和密码。",
   "Server URL": "服务器 URL",
   "Server + login": "服务器 + 登录信息",
   "Jina API key": "Jina API 密钥",
   "Minimum file size (local scan)": "最小文件大小（本地扫描）",
-  "Caps file size. Unknown sizes still pass.": "限制文件大小。大小未知的文件仍可通过。",
-  "Any badges.json link works: a raw gist, Pastebin, or repo file. Broken JSON gets auto-repaired.":
-    "任何 badges.json 链接均可使用，例如原始 gist、Pastebin 或仓库文件。损坏的 JSON 会自动修复。",
   "Export my setup": "导出我的设置",
   "Groq API key (gsk-...)": "Groq API 密钥（gsk-...）",
-  "Import a file instead": "改为导入文件",
   "Install a pack": "安装包",
   "Jina API key (optional)": "Jina API 密钥（可选）",
   "Minimum file size": "最小文件大小",
@@ -62,7 +57,6 @@ const system: Record<string, string> = {
   "API key": "API 密钥",
   "Faster and quieter than P2P if you already pay for Usenet. Configure on the addon page, paste the manifest URL it returns.":
     "如果你已订阅 Usenet，它比 P2P 更快、更省心。请在插件页面进行配置，然后粘贴其返回的 manifest URL。",
-  "Choose file": "选择文件",
   "Spins up a tiny server on Cloudflare's free Workers tier. Stays online forever (or until you stop it). Friends connect by URL.":
     "在 Cloudflare 免费 Workers 套餐上启动一个微型服务器。它会一直在线，直到你将其停止。好友可通过 URL 连接。",
   "Paste your API token first.": "请先粘贴 API 令牌。",
@@ -116,7 +110,6 @@ const system: Record<string, string> = {
   "Everything you save here stays in this browser. Your Stremio login, API keys, watch progress, picker cache, dismissed tips. Harbor servers never see any of it. Clearing your browser data wipes it.":
     "你在此保存的所有数据都仅保留在此浏览器中，包括 Stremio 登录信息、API 密钥、观看进度、选择器缓存和已忽略的提示。Harbor 服务器绝不会接触这些数据。清除浏览器数据会将其全部删除。",
   "Test connection": "测试连接",
-  "Relay version {version}. Update available.": "中继版本 {version}。有可用更新。",
   "Cloudflare shows API tokens only once. Save a copy now or you'll lose the ability to stop or redeploy this relay from Harbor.":
     "Cloudflare 只会显示 API 令牌一次。请立即保存副本，否则将无法再从 Harbor 停止或重新部署此中继。",
   "Relay test failed": "中继测试失败",
@@ -125,27 +118,20 @@ const system: Record<string, string> = {
   "Install failed": "安装失败",
   "Couldn't install. Double-check the URL and try again.": "无法安装。请仔细检查 URL 后重试。",
   "Paste the manifest URL the configure page gave you": "粘贴配置页面提供的 manifest URL",
-  "Install SVP once (the free tier is enough). It bundles VapourSynth + svpflow; Harbor reuses them, no extra setup.":
-    "只需安装一次 SVP（免费版已足够）。其中包含 VapourSynth + svpflow，Harbor 会直接复用，无需额外设置。",
   "SVP is installed but Harbor couldn't find its engine files (svpflow + VapourSynth). Try repairing the SVP install, or reopen SVP once.":
     "SVP 已安装，但 Harbor 找不到其引擎文件（svpflow + VapourSynth）。请尝试修复 SVP 安装，或重新打开一次 SVP。",
-  "Finish the install above first. Flipping this on now won't do anything until Harbor can find SVP's engine.":
-    "请先完成上方的安装。在 Harbor 找到 SVP 引擎前，现在开启此功能不会有任何效果。",
   "Slow or unstable connection": "网络连接缓慢或不稳定",
   "Turn on if you watch on a laptop or headphones and dialogue feels too quiet next to the effects. Leave off if you have a real surround setup or a soundbar.":
     "如果您使用笔记本电脑或耳机观看，并且对白比音效小太多，请开启。如果您使用真正的环绕声系统或回音壁，请保持关闭。",
   "Generate a Cloudflare API token with": "生成 Cloudflare API 令牌，并授予",
   "Failed to fetch JSON": "无法获取 JSON",
-  "Suspicious file": "可疑文件",
   "SVP's files are here but its VapourSynth engine won't load ({err}). This usually means a stale VapourSynth entry or a missing Microsoft VC++ runtime. Reinstall SVP, or install the latest \"Visual C++ Redistributable (x64)\" from Microsoft, then reopen Harbor.":
     "SVP 文件已就绪，但其 VapourSynth 引擎无法加载（{err}）。这通常是因为存在失效的 VapourSynth 条目，或缺少 Microsoft VC++ 运行库。请重新安装 SVP，或安装 Microsoft 最新版“Visual C++ Redistributable (x64)”，然后重新打开 Harbor。",
   "Serve Harbor on your network": "在你的网络中提供 Harbor 服务",
   "Storage overview": "存储空间概览",
-  "App storage": "应用存储空间",
   "Continue Watching suggestions cache": "继续观看建议缓存",
   "Paste your SUBDL API key": "粘贴你的 SUBDL API 密钥",
   "Paste your Subsource API key": "粘贴你的 Subsource API 密钥",
-  "No Docker, no server, nothing to configure.": "无需 Docker，无需服务器，无需配置。",
   "Includes Comet, MediaFusion, AIOStreams, StremThru, Jackettio and more, plus TorBox and Usenet accounts. No Docker, no server, no config.":
     "包括 Comet、MediaFusion、AIOStreams、StremThru、Jackettio 等，还附带 TorBox 和 Usenet 账户。无需 Docker，无需服务器，无需配置。",
   "Defends privacy, free expression, and the open internet, in the courts and in the code.":
@@ -157,43 +143,23 @@ const system: Record<string, string> = {
   "Setup QR code": "设置用二维码",
   "TMDB API key": "TMDB API 密钥",
   "Turn on phone setup": "启用手机设置",
-  "Manage connection": "管理连接",
-  "Couldn't reach Harbor, check your connection": "无法连接 Harbor，请检查网络连接",
-  "Could not update group photo.": "无法更新群组照片。",
   "Could not update photo.": "无法更新照片。",
   "Could not update banner.": "无法更新横幅。",
   "Something went wrong reaching Harbor. Check your connection and try again.":
     "连接 Harbor 时出现问题。请检查网络连接后重试。",
-  "An API key is needed": "需要 API 密钥",
   "Check your connection and try again.": "请检查网络连接后重试。",
-  "Could not update showcase": "无法更新展示作品",
   Reload: "重新加载",
-  "This server is too old to add repos from Harbor": "此服务器版本过旧，无法通过 Harbor 添加仓库",
-  "The server could not load that repository": "服务器无法加载该仓库",
-  "Action failed": "操作失败",
   "update available": "有可用更新",
-  "Update {name}": "更新 {name}",
-  "Could not reach this server": "无法连接此服务器",
-  "This server lists no extensions": "此服务器未列出任何扩展",
   "Update available": "有可用更新",
-  "No Suwayomi server at this address": "此地址没有 Suwayomi 服务器",
-  "This server responded but is not supported": "此服务器有响应，但不受支持",
-  "Enter a valid http(s):// server address": "请输入有效的 http(s):// 服务器地址",
-  "Could not save this server": "无法保存此服务器",
   "This server needs a username and password": "此服务器需要用户名和密码",
-  "Add server": "添加服务器",
   "Connect a Suwayomi server": "连接 Suwayomi 服务器",
   "1 file": "1 个文件",
   "Moved, but Harbor couldn't confirm the result. Reload to see the current state.":
     "已移动，但 Harbor 无法确认结果。请重新加载以查看当前状态。",
-  "Install an extension above to get sources": "安装上方的扩展以获取内容源",
-  "Import failed, try again": "导入失败，请重试",
   "This is a Tachiyomi / Mihon repo. Those are Android (APK) extensions, so Harbor can't run them directly. To use these sources on desktop, run a Suwayomi server and connect Harbor to it from the Servers section.":
     "这是 Tachiyomi / Mihon 仓库。其中包含 Android (APK) 扩展，因此 Harbor 无法直接运行。要在桌面端使用这些内容源，请运行 Suwayomi 服务器，然后在“服务器”部分将 Harbor 连接到该服务器。",
   "This is a Paperback (iOS) repo, which Harbor can't use. For desktop sources, connect a Suwayomi server from the Servers section.":
     "这是 Paperback (iOS) 仓库，Harbor 无法使用。要在桌面端使用内容源，请在“服务器”部分连接 Suwayomi 服务器。",
-  "This doesn't look like a Harbor plugin repo. Harbor expects a JSON file shaped { name, plugins: [ ... ] }.":
-    "这似乎不是 Harbor 插件仓库。Harbor 需要结构为 { name, plugins: [ ... ] } 的 JSON 文件。",
   "https:// API or site URL": "https:// API 或网站 URL",
   "This one also replaces Harbor's bundled players and tools, so it installs through Harbor Shipyard. Harbor closes, the installer finishes, then Harbor reopens.":
     "此更新还会替换 Harbor 内置的播放器和工具，因此需要通过 Harbor Shipyard 安装。Harbor 会关闭，安装程序完成后将重新打开 Harbor。",
@@ -231,10 +197,8 @@ const system: Record<string, string> = {
   "update.later": "稍后",
   "update.installRestart": "安装并重启",
   "update.restartAuto": "Harbor 将自动重启。",
-  "update.tryAgain": "重试",
   "update.keepUsing": "下载期间继续使用 Harbor",
   "update.of": "已下载 {downloaded}，共 {total}",
-  "Common picks for a fresh setup.": "适合全新配置的常用选择。",
   "Version and capabilities come straight from the addon's manifest. Ratings and categories come from the":
     "版本和功能信息直接来自插件清单。评分和分类则来自",
   "'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
@@ -258,7 +222,6 @@ const system: Record<string, string> = {
   "Click below to open {name}'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
     "点击下方在 Harbor 内置浏览器中打开 {name} 的设置页面。选择所需选项。在其页面上点击“安装”后，Harbor 会自动获取链接并更新该插件。",
   "{n} episodes · {file}": "{n} 集 · {file}",
-  "Add an MDBList API key to unlock this.": "添加 MDBList API 密钥以解锁此功能。",
   "An error occurred": "发生错误",
   "Gemini API key": "Gemini API 密钥",
   "AudD API token": "AudD API 令牌",
@@ -282,16 +245,11 @@ const system: Record<string, string> = {
   "Server couldn't start:": "服务器无法启动：",
   "Shows each episode's rating. Add your free OMDb API key for real IMDb scores; without it, ratings fall back to TMDB.":
     "显示每集的评分。添加免费的 OMDb API 密钥可获取真实的 IMDb 评分；未添加时将改用 TMDB 评分。",
-  "This usually means antivirus removed the server file (stremio-server.exe). Add Harbor's install folder to your antivirus exclusions, then reinstall.":
-    "这通常表示杀毒软件删除了服务器文件（stremio-server.exe）。请将 Harbor 安装文件夹添加到杀毒软件的排除项，然后重新安装。",
   "unknown error": "未知错误",
   "Your network blocks UDP, so DHT is offline, but HTTPS trackers are reachable over TCP. Streams can still find peers, they may just take a little longer to start.":
     "你的网络阻止了 UDP，因此 DHT 已离线，但仍可通过 TCP 访问 HTTPS Tracker。播放源仍可找到对等节点，只是可能需要更长时间才能开始播放。",
-  "Everything else, via your own server": "其余所有内容均通过你自己的服务器获取",
   "Install it in Extensions": "在“扩展”中安装",
   "Page failed to load": "页面加载失败",
-  "Paste your repo.json URL into Extensions above, then install. That is how you bring any site's sources back.":
-    "将 repo.json URL 粘贴到上方的“扩展”中，然后安装。这样即可重新添加任意网站的来源。",
   "Plugins run sandboxed in an isolated worker with no access to your files, accounts, or the rest of Harbor. What a plugin scrapes is between you and the site it targets. Only install plugins from repositories you trust.":
     "插件在隔离的工作线程沙盒中运行，无法访问您的文件、账号或 Harbor 的其他部分。插件抓取什么内容是您与目标网站之间的事。请仅安装来自可信仓库的插件。",
   "Prefer a server? Run every source through your own Suwayomi and point Harbor at it":
@@ -300,24 +258,11 @@ const system: Record<string, string> = {
     "将插件文件和 repo.json 清单放到任意静态 HTTPS 主机上，例如 GitHub Pages、原始 gist、对象存储或您自己的服务器。",
   "Reach the network with harbor.http(url, opts) and parse HTML with harbor.parseHtml(html). There is no fetch, DOM, or storage in the sandbox.":
     "使用 harbor.http(url, opts) 访问网络，并使用 harbor.parseHtml(html) 解析 HTML。沙盒中没有 fetch、DOM 或存储功能。",
-  "Run your own server": "运行自己的服务器",
   "Setup .txt": "设置说明 .txt",
-  "Storage location": "存储位置",
-  "Update plugin": "更新插件",
   "Works on plain server-rendered HTML. Sites that build the page with JavaScript, or hide data inside scripts, need a plugin instead.":
     "适用于普通的服务器端渲染 HTML。使用 JavaScript 构建页面或将数据隐藏在脚本中的网站则需要插件。",
   "Write a scraper for any site, host it, and install it like any other plugin":
     "为任意网站编写抓取器，将其托管后像其他插件一样安装",
-  "Write one JavaScript file": "编写一个 JavaScript 文件",
-  "on your machine, install the sources you want inside it (hundreds are available), then add its address (like":
-    "在您的设备上安装所需来源（有数百个可用），然后添加其地址（例如",
-  "under Your server above. Everything you enable there shows up here.":
-    "位于上方的“您的服务器”下。您在那里启用的所有内容都会显示在这里。",
-  "update to v{version}": "更新至 v{version}",
-  "Click to choose a different file": "点击选择其他文件",
-  "Failed to save": "保存失败",
-  "The server stopped responding, the rest stayed on this device.":
-    "服务器停止响应，其余内容仍保留在此设备上。",
   "API budget (OMDb)": "API 配额（OMDb）",
   "Add a TMDB key in Setup to power this view.": "在设置向导中添加 TMDB 密钥以启用此视图。",
   "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.":
@@ -330,7 +275,6 @@ const system: Record<string, string> = {
   Cache: "缓存",
   "Cache folder": "缓存文件夹",
   "Change server": "更换服务器",
-  "Checking your connection": "正在检查网络连接",
   "Checks that this network can reach trackers and peers.":
     "检查此网络能否连接到 trackers 和 peers。",
   "Choose API in the left sidebar.": "在左侧边栏中选择 API。",
@@ -399,7 +343,6 @@ const system: Record<string, string> = {
   "Sign in with a server, username and password": "使用服务器、用户名和密码登录",
   Storage: "存储",
   "Streaming server": "流媒体服务器",
-  "TMDB API key (v3)": "TMDB API 密钥（v3）",
   "TMDB API key, v3 auth": "TMDB API 密钥，v3 身份验证",
   'TMDB did not accept that key. Check you copied the "API Key (v3 auth)" value, not the read access token.':
     "TMDB 不接受该密钥。请确认复制的是“API Key (v3 auth)”值，而不是读取访问令牌。",
@@ -426,8 +369,6 @@ const system: Record<string, string> = {
     "将当前安装的 Harbor 作为 Web 应用提供。在手机、笔记本电脑或电视浏览器上打开后，内容会通过此电脑播放。",
   "One switch serves Harbor on your network. Scan a code below with your phone, or open an address on any device on the same Wi-Fi.":
     "只需打开一个开关，即可通过局域网使用 Harbor。用手机扫描下方二维码，或在连接同一 Wi-Fi 的任意设备上打开地址。",
-  "Export your Harbor setup to a single file — pick exactly what goes in. Restore brings back only what the file contains. Your Stremio sign-in is always left out.":
-    "将 Harbor 设置导出到一个文件中，并精确选择要包含的内容。恢复时只会还原文件中包含的内容，且始终不包含你的 Stremio 登录信息。",
   "{n} episodes · {file}#one": "{n} 集 · {file}",
   "{n} episodes · {file}#few": "{n} 集 · {file}",
   "File it with the government": "将其提交给政府备案",
@@ -453,22 +394,10 @@ const system: Record<string, string> = {
   "Save failed: {error}": "保存失败：{error}",
   "Save failed for an unknown reason.": "保存失败，原因未知。",
   "Not valid JSON. The file may be corrupted.": "JSON 无效。文件可能已损坏。",
-  "Install an extension": "安装扩展",
-  "Could not validate this API key.": "无法验证此 API 密钥。",
-  "Google Books API key": "Google Books API 密钥",
-  "Storage is full. Clear Harbor cache storage, then try saving again.":
-    "存储空间已满。请清除 Harbor 缓存存储，然后重试保存。",
-  "Translation test failed": "翻译测试失败",
-  "DeepSeek API key (sk-...)": "DeepSeek API 密钥（sk-...）",
-  "Update repository": "更新仓库",
-  "Repository update failed.": "仓库更新失败。",
   "Translation failed": "翻译失败",
-  "Edge TTS failed": "Edge TTS 失败",
   "Install ffmpeg": "安装 ffmpeg",
   "Restart Harbor after the install completes.": "安装完成后重启 Harbor。",
   "Open a terminal and run: brew install ffmpeg": "打开终端并运行：brew install ffmpeg",
-  "Install ffmpeg using your system package manager (apt, dnf, pacman, zypper, etc.).":
-    "使用系统包管理器（apt、dnf、pacman、zypper 等）安装 ffmpeg。",
   "Open a terminal and run: winget install Gyan.FFmpeg":
     "打开终端并运行：winget install Gyan.FFmpeg",
   "Enable Roku Network Access": "启用 Roku 网络访问",
@@ -492,24 +421,10 @@ const system: Record<string, string> = {
   "That file is {size}. Source images need to be under 16 MB before resizing.":
     "该文件大小为 {size}。源图片必须小于 16 MB 才能调整尺寸。",
   "Publish themes under your name and update them anytime.": "以你的名义发布主题，并可随时更新。",
-  "Update photo": "更新头像",
-  "Update password": "更新密码",
-  "Install pack": "安装图标包",
   "Drop many images, GIFs, or a .zip at once. Name each file after its slot ({example}) and we match them. Any size is fine, we resize big images and keep animated GIFs light.":
     "一次拖入多张图片、GIF 或一个 .zip 文件。请以槽位名称为每个文件命名（{example}），我们会自动匹配。尺寸不限，我们会缩小过大的图片，并优化动态 GIF 的体积。",
-  "{count} file was skipped": "已跳过 {count} 个文件",
-  "Name each file after its slot": "以槽位名称为每个文件命名",
   "That is the whole trick. A file called {example} drops straight into the matching slot. The name before .png is all that matters, capitals and spaces are ignored.":
     "就这么简单。名为 {example} 的文件会直接放入对应槽位。只有 .png 前的名称有影响，大小写和空格均会被忽略。",
-  "Click any single slot to pick one file, select many PNGs at once, or drop a whole .zip of them. Named files land in their slots automatically, the rest you can place by hand.":
-    "点击单个槽位选择一个文件、一次选择多个 PNG，或拖入包含这些文件的整个 .zip。已按槽位命名的文件会自动归位，其余文件可手动放置。",
-  "Update the pack or take it down whenever you want.": "你可以随时更新或下架此包。",
-  "Update queued.": "更新已加入队列。",
-  "Update the look or take it down whenever you want.": "你可以随时更新此外观或将其下架。",
-  "API cheat sheet": "API 速查表",
-  "window.harbor API": "window.harbor API",
-  "{file} is empty. Start typing to restyle Harbor.":
-    "{file} 为空。开始输入即可重新设置 Harbor 的样式。",
   "Open the TMDB API page": "打开 TMDB API 页面",
   "Use the button below. If you are not signed in yet TMDB says you do not have permission, which is normal. Click the link in that message to sign in.":
     "请使用下方按钮。如果您尚未登录，TMDB 会提示您没有权限，这是正常现象。点击该消息中的链接即可登录。",
@@ -539,19 +454,12 @@ const system: Record<string, string> = {
     "剧集标题、别名、电视网信息，以及篇章顺序、DVD 顺序和绝对顺序。与 TMDB 数据分层整合，每个字段采用更优来源。个人使用免费，获取地址：",
   "a bare RPDB-compatible server (your RPDB key is still sent), or a full URL template using":
     "一个基础 RPDB 兼容服务器地址（仍会发送您的 RPDB 密钥），或使用以下格式的完整 URL 模板",
-  "The number is bytes divided by the time they actually took to arrive. Cloudflare is a single origin, so on a very fast line this can read lower than a multi-server test like speedtest.net.":
-    "该数值用字节数除以数据实际到达所用时间得出。Cloudflare 是单一源站，因此在网速极快时，结果可能低于 speedtest.net 这类多服务器测试。",
   "Used to check cache and unrestrict links. Harbor never adds or removes anything on your account on its own.":
     "用于检查缓存和解除链接限制。Harbor 绝不会自行在你的账户中添加或移除任何内容。",
   "EU-hosted, fast cache check. Same read-only usage as the others.":
     "服务器位于欧盟，可快速检查缓存。与其他服务一样，仅进行只读操作。",
-  "Couldn't save that background. Your local storage is full. Try a smaller crop or clear cached data.":
-    "无法保存该背景。本地存储空间已满。请尝试缩小裁剪范围或清除缓存数据。",
-  "Have a file?": "已有文件？",
-  "Update submitted": "更新已提交",
   "Push a new version. Your published version stays live while the update is reviewed.":
     "推送新版本。更新审核期间，已发布的版本仍可正常使用。",
-  "Submit update": "提交更新",
 };
 
 export default system;

@@ -63,15 +63,12 @@ import queueBasket from "./ar/queue-basket";
 import liveWeb from "./ar/live-web";
 
 const ar: Record<string, string> = {
-  "collections.feed.more": "تحميل المزيد من المجموعات",
-  "collections.feed.error": "تعذر تحميل المجموعات. حاول مرة أخرى.",
   "Show content ratings?": "عرض تصنيفات المحتوى؟",
   "Age ratings and content notes when playback starts.":
     "التصنيف العمري وملاحظات المحتوى عند بدء التشغيل.",
   ...torrentDialog,
   ...floatingPlayer,
   Translations: "الترجمات",
-  "Translating…": "جارٍ الترجمة…",
   "Showing {lang}": "عرض {lang}",
   "Show all": "عرض الكل",
   ...warhammerUniverse,

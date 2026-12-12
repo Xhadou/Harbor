@@ -2,9 +2,6 @@ const settingsRefinements: Record<string, string> = {
   "Prefer IMDb IDs for anime": "Ưu tiên ID IMDb cho anime",
   "Use IMDb IDs for anime stream searches when a verified mapping is available. Otherwise, use the usual anime IDs.":
     "Sử dụng ID IMDb để tìm luồng anime khi có ánh xạ đã xác minh. Nếu không, sử dụng ID anime thông thường.",
-  "Playback cache folder": "Thư mục bộ nhớ đệm phát video",
-  "Temporary video buffering, including debrid streams. Applies when playback restarts; existing files stay in their current folder.":
-    "Lưu video tạm thời vào bộ đệm, bao gồm luồng debrid. Áp dụng khi bắt đầu phát lại; các tệp hiện có vẫn ở thư mục hiện tại.",
   "1 option formatted correctly": "Đã định dạng đúng 1 tùy chọn",
   "1. Open Movies\n2. Select a title\n3. Press Play\n4. Describe what happens":
     "1. Mở Phim\n2. Chọn một phim\n3. Nhấn Phát\n4. Mô tả điều xảy ra",
@@ -13,7 +10,6 @@ const settingsRefinements: Record<string, string> = {
   "A feature you need does not work.": "Một tính năng bạn cần không hoạt động.",
   "A little more you.": "Thêm một chút dấu ấn riêng.",
   "A small card with artwork beside the song title.": "Thẻ nhỏ có ảnh bên cạnh tên bài hát.",
-  "A small steamboat makes its way down the river.": "Một chiếc tàu hơi nước nhỏ xuôi dòng sông.",
   "About {service}": "Giới thiệu {service}",
   "Account & setup": "Tài khoản và thiết lập",
   "Activity from adult addons is never shown on Discord.":
@@ -25,8 +21,6 @@ const settingsRefinements: Record<string, string> = {
     "Thêm bộ hẹn giờ cạnh Tải xuống. Tạm dừng phát sau thời gian hoặc số tập đã đặt.",
   "Add an API key to use this source.": "Thêm khóa API để sử dụng nguồn này.",
   "Add language": "Thêm ngôn ngữ",
-  "Add screenshots, a short recording, or a player log to help explain the problem.":
-    "Thêm ảnh chụp màn hình, đoạn ghi ngắn hoặc nhật ký trình phát để giúp giải thích vấn đề.",
   "Add {language}": "Thêm {language}",
   "Adds definition to edges. High values can create visible halos.":
     "Làm rõ các đường viền. Giá trị cao có thể tạo quầng sáng dễ thấy.",
@@ -44,7 +38,6 @@ const settingsRefinements: Record<string, string> = {
     "Điều chỉnh tông trung gian để các cảnh tối dễ nhìn hơn.",
   "Adjusts the difference between dark and light areas.":
     "Điều chỉnh sự khác biệt giữa vùng tối và vùng sáng.",
-  "All hands on deck": "Cùng chung tay",
   "All languages have been added.": "Đã thêm tất cả ngôn ngữ.",
   "All subtitle sources use the same preferred language order.":
     "Tất cả nguồn phụ đề dùng chung thứ tự ngôn ngữ ưu tiên.",
@@ -68,7 +61,6 @@ const settingsRefinements: Record<string, string> = {
   "Applying P2P setting…": "Đang áp dụng cài đặt P2P…",
   "Areas where data already exists let you choose how to combine it.":
     "Ở những phần đã có dữ liệu, bạn có thể chọn cách kết hợp chúng.",
-  Attachments: "Tệp đính kèm",
   Automatic: "Tự động",
   Avatar: "Ảnh đại diện",
   "Awards cache": "Bộ nhớ đệm giải thưởng",
@@ -91,7 +83,6 @@ const settingsRefinements: Record<string, string> = {
     "Tạo bộ lọc có tên một lần, rồi áp dụng trong bộ chọn nguồn để thu gọn danh sách luồng dài về đúng những gì bạn muốn.",
   "Buster Keaton sets off to recover his stolen locomotive.":
     "Buster Keaton lên đường lấy lại đầu máy xe lửa bị đánh cắp.",
-  Canvas: "Nền chính",
   "Captions and quiet hints": "Chú thích và gợi ý phụ",
   "Cards need a TMDB key.": "Thẻ cần khóa TMDB.",
   "Cards need an MDBList key.": "Thẻ cần khóa MDBList.",
@@ -118,8 +109,6 @@ const settingsRefinements: Record<string, string> = {
     "Chọn hồ sơ để chuyển sang. Dùng biểu tượng bút chì để chỉnh sửa thông tin và quyền truy cập.",
   "Choose a starting point, then adjust it below.":
     "Chọn thiết lập ban đầu, rồi điều chỉnh bên dưới.",
-  "Choose a theme for Big Picture on your TV, or copy this computer's colors.":
-    "Chọn giao diện Big Picture cho TV hoặc sao chép màu từ máy tính này.",
   "Choose an image file first.": "Hãy chọn tệp ảnh trước.",
   "Choose the calendars to follow. A release appears once in your alerts, even if several calendars list it.":
     "Chọn lịch muốn theo dõi. Mỗi nội dung phát hành chỉ xuất hiện một lần trong thông báo, dù có trong nhiều lịch.",
@@ -201,10 +190,7 @@ const settingsRefinements: Record<string, string> = {
     "Không thể sao chép địa chỉ. Chọn địa chỉ ở trên và sao chép thủ công.",
   "Couldn't reach Harbor. Check your connection and try again.":
     "Không thể kết nối với Harbor. Hãy kiểm tra kết nối rồi thử lại.",
-  "Covers everything. The taskbar is hidden.": "Phủ toàn màn hình. Thanh tác vụ được ẩn.",
   "Create a stream filter": "Tạo bộ lọc luồng",
-  "Create a theme or share one you've made with the Harbor community.":
-    "Tạo chủ đề hoặc chia sẻ chủ đề bạn đã làm với cộng đồng Harbor.",
   "Create my account": "Tạo tài khoản của tôi",
   "Create profiles for the people who use Harbor. Each can have its own appearance, settings, and PIN.":
     "Tạo hồ sơ cho những người dùng Harbor. Mỗi hồ sơ có thể có giao diện, cài đặt và mã PIN riêng.",
@@ -222,15 +208,12 @@ const settingsRefinements: Record<string, string> = {
     "Mô tả điều Harbor thực sự đã làm, kể cả thông báo trên màn hình.",
   "Device compatibility": "Khả năng tương thích thiết bị",
   "Discovery languages": "Ngôn ngữ khám phá",
-  "Down the river": "Xuôi dòng sông",
   "Download more of a video ahead of playback to help prevent pauses on an unstable connection.":
     "Tải trước nhiều nội dung video hơn để hạn chế gián đoạn khi kết nối không ổn định.",
   "Download started": "Đã bắt đầu tải xuống",
   "Download started for {name}.": "Đã bắt đầu tải {name}.",
   "Download {name}": "Tải xuống {name}",
-  "Drop attachments here, or click to browse": "Thả tệp đính kèm vào đây hoặc nhấp để chọn",
   "Edit {label}": "Chỉnh sửa {label}",
-  "Edit {label} color": "Chỉnh màu {label}",
   "Elapsed and total": "Thời gian đã phát và tổng thời lượng",
   "Email address or Discord handle": "Địa chỉ email hoặc tên người dùng Discord",
   "Enable P2P streaming to run the local engine self-test.":
@@ -270,16 +253,9 @@ const settingsRefinements: Record<string, string> = {
     "Nhận thông báo phát hành qua Discord hoặc Telegram. Kết nối nơi nhận, rồi chọn nguồn và quy tắc thông báo.",
   "Good picture quality with moderate graphics use. Recommended for most computers.":
     "Chất lượng hình ảnh tốt với mức sử dụng đồ họa vừa phải. Khuyên dùng cho hầu hết máy tính.",
-  "Handles are at least {count} characters.": "Tên định danh phải có ít nhất {count} ký tự.",
-  "Handles are at most {count} characters.": "Tên định danh chỉ được có tối đa {count} ký tự.",
   "Handles can use letters, numbers, and single hyphens only.":
     "Tên định danh chỉ được dùng chữ cái, chữ số và dấu gạch nối đơn.",
-  "Handles cannot contain two hyphens in a row.":
-    "Tên định danh không được chứa hai dấu gạch nối liên tiếp.",
-  "Handles cannot start or end with a hyphen.":
-    "Tên định danh không được bắt đầu hoặc kết thúc bằng dấu gạch nối.",
   "Handles need at least 3 characters.": "Tên định danh cần có ít nhất 3 ký tự.",
-  "Handles need at least one letter.": "Tên định danh cần có ít nhất một chữ cái.",
   "Harbor Discover showing Steamboat Willie and The General":
     "Trang Khám phá Harbor hiển thị Steamboat Willie và The General",
   "Harbor checks the receiving device and uses ffmpeg when the stream needs conversion.":
@@ -301,12 +277,10 @@ const settingsRefinements: Record<string, string> = {
     "Giấy phép Harbor, các dự án nền tảng cùng những người và dịch vụ giúp tạo nên ứng dụng.",
   "Harbor's remote server isn't responding on port {WEB_PORT}. Check that the desktop server is running, or turn this setting off and on to restart it.":
     "Máy chủ từ xa của Harbor không phản hồi ở cổng {WEB_PORT}. Kiểm tra máy chủ trên máy tính có đang chạy không, hoặc tắt rồi bật lại cài đặt này để khởi động lại.",
-  "Harbor, with a few classics.": "Harbor cùng một vài tác phẩm kinh điển.",
   "Help & about": "Trợ giúp và giới thiệu",
   "Hex color": "Màu thập lục phân",
   "Hide suspicious files, mismatched releases, likely camera recordings and trailers. Also check file sizes and season packs.":
     "Ẩn tệp đáng ngờ, bản phát hành không khớp, bản có thể quay bằng camera và đoạn giới thiệu. Đồng thời kiểm tra kích thước tệp và gói mùa.",
-  "Hide {name} from navigation": "Ẩn {name} khỏi thanh điều hướng",
   "High loads sharper artwork. Choose Balanced if browsing feels slow. This does not affect video quality.":
     "Cao tải hình ảnh sắc nét hơn. Chọn Cân bằng nếu duyệt bị chậm. Tùy chọn này không ảnh hưởng đến chất lượng video.",
   "How long Harbor waits for each addon to return results.":
@@ -327,8 +301,6 @@ const settingsRefinements: Record<string, string> = {
     "Nếu máy chủ từ xa không khả dụng, dừng phát thay vì phát qua P2P từ thiết bị này.",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
     "Nếu TV cắt mất mép hình, thêm lề để hiển thị đầy đủ.",
-  "Images, videos, TXT or LOG files. Up to {count} files, 100 MB each.":
-    "Ảnh, video, tệp TXT hoặc LOG. Tối đa {count} tệp, mỗi tệp 100 MB.",
   "Included with your report: app and device details, enabled-service counts, the player check, and recent error messages.":
     "Kèm theo báo cáo: thông tin ứng dụng và thiết bị, số dịch vụ đã bật, kết quả kiểm tra trình phát và thông báo lỗi gần đây.",
   "Install SVP and check again before enabling it.": "Cài SVP và kiểm tra lại trước khi bật.",
@@ -387,10 +359,8 @@ const settingsRefinements: Record<string, string> = {
     "Đồng bộ phụ đề tải xuống với âm thanh trong trình phát mpv. Phụ đề nhúng giữ nguyên thời gian hiện tại.",
   "Match streams marked as cached or already in your debrid library.":
     "Lọc luồng được đánh dấu đã lưu đệm hoặc đã có trong thư viện debrid của bạn.",
-  "Maximum memory used for buffered video.": "Bộ nhớ tối đa dùng để lưu đệm video.",
   "Maximum size (GB)": "Dung lượng tối đa (GB)",
   Merge: "Hợp nhất",
-  "Minimize to preview (Ctrl/Cmd + P)": "Thu nhỏ để xem trước (Ctrl/Cmd + P)",
   "Minimum seeders": "Số người chia sẻ tối thiểu",
   Motion: "Chuyển động",
   "Move earlier": "Tăng ưu tiên",
@@ -399,7 +369,6 @@ const settingsRefinements: Record<string, string> = {
   "Move {name} up": "Chuyển {name} lên",
   "No custom options. Harbor uses your video settings.":
     "Không có tùy chọn riêng. Harbor dùng cài đặt video của bạn.",
-  "No default profile": "Không có hồ sơ mặc định",
   "No preferences selected. Edit this filter to choose the streams you prefer.":
     "Chưa chọn tùy chọn ưu tiên. Chỉnh sửa bộ lọc này để chọn luồng bạn muốn.",
   "No preferences selected. This filter matches every stream.":
@@ -445,19 +414,15 @@ const settingsRefinements: Record<string, string> = {
     "Vui lòng kiểm tra thông tin đã nhập rồi thử lại.",
   "Please choose a different name.": "Vui lòng chọn tên khác.",
   "Please sign in again to continue.": "Vui lòng đăng nhập lại để tiếp tục.",
-  "Poster cards": "Thẻ áp phích",
   "Prepares cached debrid sources while you browse the picker so Play can start sooner. May create or update transfers on your debrid account before you press Play. P2P sources are excluded.":
     "Chuẩn bị nguồn debrid đã lưu đệm khi bạn duyệt danh sách để phát nhanh hơn. Có thể tạo hoặc cập nhật lượt truyền trong tài khoản debrid trước khi bạn nhấn Phát. Không áp dụng cho nguồn P2P.",
   "Preparing {name}…": "Đang chuẩn bị {name}…",
   "Preview artwork": "Ảnh xem trước",
-  "Primary text you read": "Nội dung chính bạn đọc",
   "Processes video while it plays. Uses extra graphics power.":
     "Xử lý video trong khi phát. Sử dụng thêm tài nguyên đồ họa.",
   "Profile preferences": "Tùy chọn hồ sơ",
   "Put your preferred language first. The TV tries the others in order.":
     "Đặt ngôn ngữ bạn ưu tiên lên đầu. TV sẽ thử các ngôn ngữ còn lại theo thứ tự.",
-  "Reduce judder during camera movement. The comparison below illustrates the effect.":
-    "Giảm rung giật khi máy quay di chuyển. Phần so sánh bên dưới minh họa hiệu ứng.",
   "Reduces video processing to help older computers play smoothly and use less power.":
     "Giảm xử lý video để máy tính cũ phát mượt hơn và tiết kiệm điện.",
   "Remap the art for every format badge, write your own match rules, and import packs from the community.":
@@ -506,7 +471,6 @@ const settingsRefinements: Record<string, string> = {
     "Tìm phụ đề nhiều ngôn ngữ trên SUBDL. Cần khóa API.",
   "Search the Subsource community database. Requires an API key.":
     "Tìm trong cơ sở dữ liệu cộng đồng Subsource. Cần khóa API.",
-  "Secondary copy sits here": "Nội dung phụ hiển thị ở đây",
   "See the resolution, HDR format and audio while you watch.":
     "Xem độ phân giải, định dạng HDR và âm thanh trong khi xem.",
   "See what Harbor stores on this computer and clear caches when you want the space back.":
@@ -524,7 +488,6 @@ const settingsRefinements: Record<string, string> = {
     "Thiết lập TV ngay tại đây. Mọi cài đặt trên trang này được lưu vào tài khoản Harbor và đồng bộ với Big Picture trên TV, nên bạn không cần nhập bằng điều khiển từ xa.",
   "Sets the age level for the kids space.": "Đặt độ tuổi cho không gian trẻ em.",
   "Setting up SVP…": "Đang thiết lập SVP…",
-  "Share your style": "Chia sẻ phong cách của bạn",
   "Shared preferences": "Tùy chọn dùng chung",
   "Sharpen lines and clean up color gradients in anime. Enable Anime4K to download its shader pack and choose a preset.":
     "Làm nét đường viền và cải thiện chuyển màu trong anime. Bật Anime4K để tải bộ shader và chọn cấu hình sẵn.",
@@ -534,8 +497,6 @@ const settingsRefinements: Record<string, string> = {
     "Hiện huy hiệu và tốc độ khung hình khi Anime4K đang hoạt động.",
   "Show a green dot on the player's subtitle button when subtitles are active.":
     "Hiện chấm xanh trên nút phụ đề của trình phát khi phụ đề đang bật.",
-  "Show a laurel tab on award-winning titles. Choose its position below.":
-    "Hiện nhãn vòng nguyệt quế trên các phim đoạt giải. Chọn vị trí bên dưới.",
   "Show all results returned by addons, including releases that do not match or may be suspicious.":
     "Hiện mọi kết quả từ tiện ích, kể cả bản phát hành không khớp hoặc có thể đáng ngờ.",
   "Show complete addon descriptions in the Stremio picker, downloads, and Big Picture.":
@@ -550,7 +511,6 @@ const settingsRefinements: Record<string, string> = {
     "Hiện tên đã dịch bằng ngôn ngữ chọn ở trên. Tắt để giữ tên gốc.",
   "Show two subtitle languages at once. Useful for learning a language or watching together.":
     "Hiện hai ngôn ngữ phụ đề cùng lúc. Hữu ích khi học ngoại ngữ hoặc xem cùng nhau.",
-  "Show {name} in navigation": "Hiện {name} trong điều hướng",
   "Shows elapsed time and how much is left.": "Hiện thời gian đã phát và thời gian còn lại.",
   "Shows elapsed time and the full duration.": "Hiện thời gian đã phát và tổng thời lượng.",
   "Shows elapsed time without a second time label.":
@@ -582,7 +542,6 @@ const settingsRefinements: Record<string, string> = {
   "Start eligible peer-to-peer streams without asking for confirmation each time.":
     "Bắt đầu luồng ngang hàng đủ điều kiện mà không hỏi xác nhận mỗi lần.",
   "Start with data from {name}": "Bắt đầu với dữ liệu từ {name}",
-  "Starter added": "Đã thêm mẫu khởi đầu",
   "Startup & system": "Khởi động và hệ thống",
   "Stops playback when the daily limit is reached. A parent PIN lets you allow more time.":
     "Dừng phát khi đạt giới hạn hằng ngày. Mã PIN phụ huynh cho phép bạn thêm thời gian.",
@@ -638,8 +597,6 @@ const settingsRefinements: Record<string, string> = {
     "Tên người dùng đó đã có người sử dụng. Hãy thử tên khác.",
   "That verification attempt expired. Start it again.":
     "Lần xác minh đó đã hết hạn. Hãy bắt đầu lại.",
-  "The captain interrupts a quiet morning at the wheel.":
-    "Thuyền trưởng phá vỡ buổi sáng yên bình bên bánh lái.",
   "The handful of settings most people set once.":
     "Một vài cài đặt mà hầu hết mọi người chỉ cần thiết lập một lần.",
   "The handful of settings most people set once. Sign in, choose how Play behaves, and pick your look.":
@@ -702,8 +659,6 @@ const settingsRefinements: Record<string, string> = {
     "Chỉ dùng nếu chúng tôi cần thêm thông tin để tái hiện lỗi.",
   "Uses SVP to smooth motion inside Harbor's player. Install SVP once; Harbor uses its engine and opens SVP Manager when needed.":
     "Dùng SVP để làm mượt chuyển động trong trình phát Harbor. Chỉ cần cài SVP một lần; Harbor dùng bộ máy của SVP và mở SVP Manager khi cần.",
-  "Uses SVP's motion engine through VapourSynth. Restart playback to apply.":
-    "Dùng bộ máy chuyển động của SVP thông qua VapourSynth. Khởi động lại phát để áp dụng.",
   "Uses the graphics card when supported, with a processor fallback. Recommended for most computers.":
     "Dùng card đồ họa khi được hỗ trợ, dự phòng bằng bộ xử lý. Khuyên dùng cho hầu hết máy tính.",
   "Uses the modern GPU renderer for higher-quality video processing.":
@@ -750,7 +705,6 @@ const settingsRefinements: Record<string, string> = {
   "Your {n} custom shortcuts will return to their defaults.":
     "{n} phím tắt tùy chỉnh sẽ trở về mặc định.",
   code: "mã",
-  "each poster": "từng áp phích",
   "on hover": "khi di chuột lên",
   "poster image": "ảnh áp phích",
   username: "tên người dùng",
@@ -759,20 +713,13 @@ const settingsRefinements: Record<string, string> = {
     "{app} là phần mềm nguồn mở. Xem các bản sửa lỗi hiện có hoặc đóng góp bản vá cho vấn đề bạn gặp.",
   "{key} is used for {action}. Press another key or cancel.":
     "{key} đang được dùng cho {action}. Nhấn phím khác hoặc hủy.",
-  "{label} color": "Màu {label}",
   "{name} cleared": "Đã xóa {name}",
-  "{name} is not an image, video, or text log.":
-    "{name} không phải là ảnh, video hoặc nhật ký dạng văn bản.",
   "{name} will be removed. Alerts from your other rules will continue.":
     "{name} sẽ bị xóa. Thông báo từ các quy tắc khác vẫn tiếp tục.",
   "{n} options formatted correctly": "Đã định dạng đúng {n} tùy chọn",
   "{seconds} seconds": "{seconds} giây",
   "{used} used within a {quota} storage allowance. Video downloads and other files on disk are not included.":
     "Đã dùng {used} trong hạn mức lưu trữ {quota}. Không bao gồm video đã tải và các tệp khác trên ổ đĩa.",
-  "Public-domain books for the eBook library.":
-    "Sách thuộc phạm vi công cộng cho thư viện sách điện tử.",
-  "Searchable catalog for Project Gutenberg books.":
-    "Danh mục sách Project Gutenberg có thể tìm kiếm.",
   "Game metadata, artwork and release dates.": "Siêu dữ liệu, hình ảnh và ngày phát hành trò chơi.",
   "Live scores, schedules and standings.": "Tỷ số trực tiếp, lịch thi đấu và bảng xếp hạng.",
   "Sports metadata, fixtures and results.": "Siêu dữ liệu thể thao, lịch thi đấu và kết quả.",

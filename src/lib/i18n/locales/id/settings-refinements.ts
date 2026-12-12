@@ -2,9 +2,6 @@ const settingsRefinements: Record<string, string> = {
   "Prefer IMDb IDs for anime": "Utamakan ID IMDb untuk anime",
   "Use IMDb IDs for anime stream searches when a verified mapping is available. Otherwise, use the usual anime IDs.":
     "Gunakan ID IMDb untuk mencari streaming anime jika pemetaan terverifikasi tersedia. Jika tidak, gunakan ID anime biasanya.",
-  "Playback cache folder": "Folder cache pemutaran",
-  "Temporary video buffering, including debrid streams. Applies when playback restarts; existing files stay in their current folder.":
-    "Penyangga video sementara, termasuk stream debrid. Berlaku saat pemutaran dimulai ulang; file yang ada tetap di folder saat ini.",
   "1 option formatted correctly": "1 opsi diformat dengan benar",
   "1. Open Movies\n2. Select a title\n3. Press Play\n4. Describe what happens":
     "1. Buka Film\n2. Pilih judul\n3. Tekan Putar\n4. Jelaskan apa yang terjadi",
@@ -14,7 +11,6 @@ const settingsRefinements: Record<string, string> = {
   "A little more you.": "Lebih mencerminkan diri Anda.",
   "A small card with artwork beside the song title.":
     "Kartu kecil dengan gambar di samping judul lagu.",
-  "A small steamboat makes its way down the river.": "Kapal uap kecil menyusuri sungai.",
   "About {service}": "Tentang {service}",
   "Account & setup": "Akun & penyiapan",
   "Activity from adult addons is never shown on Discord.":
@@ -26,8 +22,6 @@ const settingsRefinements: Record<string, string> = {
     "Tambahkan pengatur waktu di samping Unduhan. Jeda pemutaran setelah waktu atau jumlah episode tertentu.",
   "Add an API key to use this source.": "Tambahkan kunci API untuk menggunakan sumber ini.",
   "Add language": "Tambahkan bahasa",
-  "Add screenshots, a short recording, or a player log to help explain the problem.":
-    "Tambahkan tangkapan layar, rekaman singkat, atau log pemutar untuk membantu menjelaskan masalah.",
   "Add {language}": "Tambahkan {language}",
   "Adds definition to edges. High values can create visible halos.":
     "Mempertegas tepi gambar. Nilai tinggi dapat menimbulkan efek halo yang terlihat.",
@@ -45,7 +39,6 @@ const settingsRefinements: Record<string, string> = {
     "Menyesuaikan rona tengah agar adegan gelap lebih mudah dilihat.",
   "Adjusts the difference between dark and light areas.":
     "Menyesuaikan perbedaan antara area gelap dan terang.",
-  "All hands on deck": "Mari bergotong royong",
   "All languages have been added.": "Semua bahasa telah ditambahkan.",
   "All subtitle sources use the same preferred language order.":
     "Semua sumber subtitle menggunakan urutan bahasa pilihan yang sama.",
@@ -69,7 +62,6 @@ const settingsRefinements: Record<string, string> = {
   "Applying P2P setting…": "Menerapkan pengaturan P2P…",
   "Areas where data already exists let you choose how to combine it.":
     "Untuk bagian yang sudah memiliki data, Anda dapat memilih cara menggabungkannya.",
-  Attachments: "Lampiran",
   Automatic: "Otomatis",
   Avatar: "Avatar",
   "Awards cache": "Cache penghargaan",
@@ -92,7 +84,6 @@ const settingsRefinements: Record<string, string> = {
     "Buat filter bernama sekali, lalu terapkan di pemilih sumber untuk menyaring daftar stream yang ramai sesuai keinginan Anda.",
   "Buster Keaton sets off to recover his stolen locomotive.":
     "Buster Keaton berangkat untuk merebut kembali lokomotifnya yang dicuri.",
-  Canvas: "Kanvas",
   "Captions and quiet hints": "Keterangan dan petunjuk pelengkap",
   "Cards need a TMDB key.": "Kartu memerlukan kunci TMDB.",
   "Cards need an MDBList key.": "Kartu memerlukan kunci MDBList.",
@@ -119,8 +110,6 @@ const settingsRefinements: Record<string, string> = {
     "Pilih profil untuk beralih. Gunakan ikon pensil untuk mengedit detail dan pengaturan aksesnya.",
   "Choose a starting point, then adjust it below.":
     "Pilih pengaturan awal, lalu sesuaikan di bawah.",
-  "Choose a theme for Big Picture on your TV, or copy this computer's colors.":
-    "Pilih tema untuk Big Picture di TV, atau salin warna dari komputer ini.",
   "Choose an image file first.": "Pilih file gambar terlebih dahulu.",
   "Choose the calendars to follow. A release appears once in your alerts, even if several calendars list it.":
     "Pilih kalender yang ingin diikuti. Rilis hanya muncul sekali dalam notifikasi, meskipun terdaftar di beberapa kalender.",
@@ -204,10 +193,7 @@ const settingsRefinements: Record<string, string> = {
     "Alamat tidak dapat disalin. Pilih alamat di atas dan salin secara manual.",
   "Couldn't reach Harbor. Check your connection and try again.":
     "Tidak dapat menghubungi Harbor. Periksa koneksi Anda lalu coba lagi.",
-  "Covers everything. The taskbar is hidden.": "Memenuhi seluruh layar. Bilah tugas disembunyikan.",
   "Create a stream filter": "Buat filter stream",
-  "Create a theme or share one you've made with the Harbor community.":
-    "Buat tema atau bagikan tema buatan Anda kepada komunitas Harbor.",
   "Create my account": "Buat akun saya",
   "Create profiles for the people who use Harbor. Each can have its own appearance, settings, and PIN.":
     "Buat profil untuk orang yang menggunakan Harbor. Masing-masing dapat memiliki tampilan, pengaturan, dan PIN sendiri.",
@@ -225,15 +211,12 @@ const settingsRefinements: Record<string, string> = {
     "Jelaskan apa yang justru dilakukan Harbor, termasuk pesan yang muncul di layar.",
   "Device compatibility": "Kompatibilitas perangkat",
   "Discovery languages": "Bahasa penemuan",
-  "Down the river": "Menyusuri sungai",
   "Download more of a video ahead of playback to help prevent pauses on an unstable connection.":
     "Unduh lebih banyak video sebelum diputar untuk membantu mencegah jeda saat koneksi tidak stabil.",
   "Download started": "Unduhan dimulai",
   "Download started for {name}.": "Unduhan {name} dimulai.",
   "Download {name}": "Unduh {name}",
-  "Drop attachments here, or click to browse": "Letakkan lampiran di sini, atau klik untuk memilih",
   "Edit {label}": "Ubah {label}",
-  "Edit {label} color": "Edit warna {label}",
   "Elapsed and total": "Waktu berlalu dan total",
   "Email address or Discord handle": "Alamat email atau nama pengguna Discord",
   "Enable P2P streaming to run the local engine self-test.":
@@ -273,17 +256,9 @@ const settingsRefinements: Record<string, string> = {
     "Terima notifikasi rilis di Discord atau Telegram. Hubungkan tujuan, lalu pilih sumber dan aturan notifikasi.",
   "Good picture quality with moderate graphics use. Recommended for most computers.":
     "Kualitas gambar bagus dengan penggunaan grafis sedang. Disarankan untuk sebagian besar komputer.",
-  "Handles are at least {count} characters.": "Handle harus memiliki setidaknya {count} karakter.",
-  "Handles are at most {count} characters.":
-    "Handle boleh memiliki paling banyak {count} karakter.",
   "Handles can use letters, numbers, and single hyphens only.":
     "Handle hanya boleh berisi huruf, angka, dan tanda hubung tunggal.",
-  "Handles cannot contain two hyphens in a row.":
-    "Handle tidak boleh mengandung dua tanda hubung berturut-turut.",
-  "Handles cannot start or end with a hyphen.":
-    "Handle tidak boleh diawali atau diakhiri dengan tanda hubung.",
   "Handles need at least 3 characters.": "Handle harus memiliki setidaknya 3 karakter.",
-  "Handles need at least one letter.": "Handle harus mengandung setidaknya satu huruf.",
   "Harbor Discover showing Steamboat Willie and The General":
     "Halaman Temukan Harbor menampilkan Steamboat Willie dan The General",
   "Harbor checks the receiving device and uses ffmpeg when the stream needs conversion.":
@@ -305,12 +280,10 @@ const settingsRefinements: Record<string, string> = {
     "Lisensi Harbor, proyek yang menjadi fondasinya, serta orang dan layanan yang mendukungnya.",
   "Harbor's remote server isn't responding on port {WEB_PORT}. Check that the desktop server is running, or turn this setting off and on to restart it.":
     "Server jarak jauh Harbor tidak merespons pada port {WEB_PORT}. Pastikan server desktop berjalan, atau nonaktifkan lalu aktifkan pengaturan ini untuk memulainya ulang.",
-  "Harbor, with a few classics.": "Harbor, dengan beberapa film klasik.",
   "Help & about": "Bantuan & tentang",
   "Hex color": "Warna heksadesimal",
   "Hide suspicious files, mismatched releases, likely camera recordings and trailers. Also check file sizes and season packs.":
     "Sembunyikan berkas mencurigakan, rilis yang tidak cocok, kemungkinan rekaman kamera, dan trailer. Periksa juga ukuran berkas dan paket musim.",
-  "Hide {name} from navigation": "Sembunyikan {name} dari navigasi",
   "High loads sharper artwork. Choose Balanced if browsing feels slow. This does not affect video quality.":
     "Tinggi memuat gambar yang lebih tajam. Pilih Seimbang jika penjelajahan terasa lambat. Ini tidak memengaruhi kualitas video.",
   "How long Harbor waits for each addon to return results.":
@@ -331,8 +304,6 @@ const settingsRefinements: Record<string, string> = {
     "Jika server jarak jauh tidak tersedia, hentikan pemutaran alih-alih melakukan streaming melalui P2P dari perangkat ini.",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
     "Jika tepi layar TV terpotong, tambahkan margin agar semuanya terlihat.",
-  "Images, videos, TXT or LOG files. Up to {count} files, 100 MB each.":
-    "Gambar, video, berkas TXT atau LOG. Maksimal {count} berkas, masing-masing 100 MB.",
   "Included with your report: app and device details, enabled-service counts, the player check, and recent error messages.":
     "Disertakan dalam laporan: detail aplikasi dan perangkat, jumlah layanan aktif, pemeriksaan pemutar, dan pesan kesalahan terbaru.",
   "Install SVP and check again before enabling it.":
@@ -393,10 +364,8 @@ const settingsRefinements: Record<string, string> = {
     "Selaraskan subtitle yang diunduh dengan audio di pemutar mpv. Trek subtitle bawaan tetap menggunakan waktu aslinya.",
   "Match streams marked as cached or already in your debrid library.":
     "Cocokkan stream yang ditandai sudah di-cache atau sudah ada di pustaka debrid Anda.",
-  "Maximum memory used for buffered video.": "Memori maksimum untuk menyimpan buffer video.",
   "Maximum size (GB)": "Ukuran maksimum (GB)",
   Merge: "Gabungkan",
-  "Minimize to preview (Ctrl/Cmd + P)": "Minimalkan untuk melihat pratinjau (Ctrl/Cmd + P)",
   "Minimum seeders": "Seeder minimum",
   Motion: "Gerakan",
   "Move earlier": "Naikkan prioritas",
@@ -405,7 +374,6 @@ const settingsRefinements: Record<string, string> = {
   "Move {name} up": "Pindahkan {name} ke atas",
   "No custom options. Harbor uses your video settings.":
     "Tidak ada opsi khusus. Harbor menggunakan pengaturan video Anda.",
-  "No default profile": "Tidak ada profil default",
   "No preferences selected. Edit this filter to choose the streams you prefer.":
     "Belum ada preferensi dipilih. Edit filter ini untuk memilih stream yang Anda inginkan.",
   "No preferences selected. This filter matches every stream.":
@@ -451,19 +419,15 @@ const settingsRefinements: Record<string, string> = {
     "Periksa informasi yang Anda masukkan lalu coba lagi.",
   "Please choose a different name.": "Silakan pilih nama lain.",
   "Please sign in again to continue.": "Silakan masuk lagi untuk melanjutkan.",
-  "Poster cards": "Kartu poster",
   "Prepares cached debrid sources while you browse the picker so Play can start sooner. May create or update transfers on your debrid account before you press Play. P2P sources are excluded.":
     "Menyiapkan sumber debrid yang sudah di-cache saat Anda menelusuri pemilih agar pemutaran dimulai lebih cepat. Tindakan ini dapat membuat atau memperbarui transfer di akun debrid sebelum Anda menekan Putar. Tidak berlaku untuk sumber P2P.",
   "Preparing {name}…": "Menyiapkan {name}…",
   "Preview artwork": "Gambar pratinjau",
-  "Primary text you read": "Teks utama yang Anda baca",
   "Processes video while it plays. Uses extra graphics power.":
     "Memproses video saat diputar. Membutuhkan daya grafis tambahan.",
   "Profile preferences": "Preferensi profil",
   "Put your preferred language first. The TV tries the others in order.":
     "Letakkan bahasa pilihan Anda di urutan pertama. TV akan mencoba bahasa lainnya secara berurutan.",
-  "Reduce judder during camera movement. The comparison below illustrates the effect.":
-    "Kurangi gerakan tersentak saat kamera bergerak. Perbandingan di bawah menunjukkan efeknya.",
   "Reduces video processing to help older computers play smoothly and use less power.":
     "Mengurangi pemrosesan video agar komputer lama dapat memutar dengan lancar dan lebih hemat daya.",
   "Remap the art for every format badge, write your own match rules, and import packs from the community.":
@@ -512,7 +476,6 @@ const settingsRefinements: Record<string, string> = {
     "Cari subtitle dalam berbagai bahasa di SUBDL. Memerlukan kunci API.",
   "Search the Subsource community database. Requires an API key.":
     "Cari di basis data komunitas Subsource. Memerlukan kunci API.",
-  "Secondary copy sits here": "Teks pendukung ada di sini",
   "See the resolution, HDR format and audio while you watch.":
     "Lihat resolusi, format HDR, dan audio saat menonton.",
   "See what Harbor stores on this computer and clear caches when you want the space back.":
@@ -530,7 +493,6 @@ const settingsRefinements: Record<string, string> = {
     "Atur televisi Anda dari sini. Semua pengaturan di halaman ini disimpan ke akun Harbor dan diterapkan oleh Big Picture di TV, sehingga Anda tidak perlu mengetik dengan remote.",
   "Sets the age level for the kids space.": "Mengatur batas usia untuk ruang anak.",
   "Setting up SVP…": "Menyiapkan SVP…",
-  "Share your style": "Bagikan gaya Anda",
   "Shared preferences": "Preferensi bersama",
   "Sharpen lines and clean up color gradients in anime. Enable Anime4K to download its shader pack and choose a preset.":
     "Pertajam garis dan haluskan gradasi warna pada anime. Aktifkan Anime4K untuk mengunduh paket shader dan memilih preset.",
@@ -540,8 +502,6 @@ const settingsRefinements: Record<string, string> = {
     "Tampilkan lencana dan laju bingkai saat Anime4K aktif.",
   "Show a green dot on the player's subtitle button when subtitles are active.":
     "Tampilkan titik hijau pada tombol subtitle pemutar saat subtitle aktif.",
-  "Show a laurel tab on award-winning titles. Choose its position below.":
-    "Tampilkan tab daun laurel pada judul pemenang penghargaan. Pilih posisinya di bawah.",
   "Show all results returned by addons, including releases that do not match or may be suspicious.":
     "Tampilkan semua hasil dari addon, termasuk rilis yang tidak cocok atau mungkin mencurigakan.",
   "Show complete addon descriptions in the Stremio picker, downloads, and Big Picture.":
@@ -556,7 +516,6 @@ const settingsRefinements: Record<string, string> = {
     "Tampilkan nama terjemahan dalam bahasa yang dipilih di atas. Nonaktifkan untuk mempertahankan judul asli.",
   "Show two subtitle languages at once. Useful for learning a language or watching together.":
     "Tampilkan dua bahasa subtitle sekaligus. Berguna untuk belajar bahasa atau menonton bersama.",
-  "Show {name} in navigation": "Tampilkan {name} di navigasi",
   "Shows elapsed time and how much is left.": "Menampilkan waktu berlalu dan waktu tersisa.",
   "Shows elapsed time and the full duration.": "Menampilkan waktu berlalu dan durasi penuh.",
   "Shows elapsed time without a second time label.":
@@ -588,7 +547,6 @@ const settingsRefinements: Record<string, string> = {
   "Start eligible peer-to-peer streams without asking for confirmation each time.":
     "Mulai stream peer-to-peer yang memenuhi syarat tanpa meminta konfirmasi setiap kali.",
   "Start with data from {name}": "Mulai dengan data dari {name}",
-  "Starter added": "Template awal ditambahkan",
   "Startup & system": "Startup & sistem",
   "Stops playback when the daily limit is reached. A parent PIN lets you allow more time.":
     "Menghentikan pemutaran saat batas harian tercapai. PIN orang tua memungkinkan Anda menambah waktu.",
@@ -644,8 +602,6 @@ const settingsRefinements: Record<string, string> = {
     "Nama pengguna itu sudah dipakai. Coba nama lain.",
   "That verification attempt expired. Start it again.":
     "Percobaan verifikasi itu telah kedaluwarsa. Mulai lagi.",
-  "The captain interrupts a quiet morning at the wheel.":
-    "Kapten mengusik pagi yang tenang di kemudi.",
   "The handful of settings most people set once.":
     "Beberapa pengaturan yang biasanya cukup diatur sekali.",
   "The handful of settings most people set once. Sign in, choose how Play behaves, and pick your look.":
@@ -710,8 +666,6 @@ const settingsRefinements: Record<string, string> = {
     "Hanya digunakan jika kami membutuhkan detail tambahan untuk mereproduksi bug.",
   "Uses SVP to smooth motion inside Harbor's player. Install SVP once; Harbor uses its engine and opens SVP Manager when needed.":
     "Menggunakan SVP untuk menghaluskan gerakan dalam pemutar Harbor. Cukup pasang SVP sekali; Harbor menggunakan mesinnya dan membuka SVP Manager bila diperlukan.",
-  "Uses SVP's motion engine through VapourSynth. Restart playback to apply.":
-    "Menggunakan mesin gerakan SVP melalui VapourSynth. Mulai ulang pemutaran untuk menerapkan.",
   "Uses the graphics card when supported, with a processor fallback. Recommended for most computers.":
     "Menggunakan kartu grafis jika didukung, dengan prosesor sebagai cadangan. Direkomendasikan untuk sebagian besar komputer.",
   "Uses the modern GPU renderer for higher-quality video processing.":
@@ -758,7 +712,6 @@ const settingsRefinements: Record<string, string> = {
   "Your {n} custom shortcuts will return to their defaults.":
     "{n} pintasan khusus Anda akan kembali ke default.",
   code: "kode",
-  "each poster": "setiap poster",
   "on hover": "saat kursor diarahkan",
   "poster image": "gambar poster",
   username: "nama pengguna",
@@ -767,18 +720,13 @@ const settingsRefinements: Record<string, string> = {
     "{app} bersifat sumber terbuka. Lihat perbaikan yang tersedia atau kirim patch untuk masalah yang Anda temukan.",
   "{key} is used for {action}. Press another key or cancel.":
     "{key} digunakan untuk {action}. Tekan tombol lain atau batalkan.",
-  "{label} color": "Warna {label}",
   "{name} cleared": "{name} telah dibersihkan",
-  "{name} is not an image, video, or text log.": "{name} bukan gambar, video, atau log teks.",
   "{name} will be removed. Alerts from your other rules will continue.":
     "{name} akan dihapus. Notifikasi dari aturan lain tetap berjalan.",
   "{n} options formatted correctly": "{n} opsi diformat dengan benar",
   "{seconds} seconds": "{seconds} detik",
   "{used} used within a {quota} storage allowance. Video downloads and other files on disk are not included.":
     "{used} terpakai dari jatah penyimpanan {quota}. Unduhan video dan berkas lain di disk tidak termasuk.",
-  "Public-domain books for the eBook library.": "Buku domain publik untuk pustaka eBook.",
-  "Searchable catalog for Project Gutenberg books.":
-    "Katalog buku Project Gutenberg yang dapat dicari.",
   "Game metadata, artwork and release dates.": "Metadata, gambar, dan tanggal rilis gim.",
   "Live scores, schedules and standings.": "Skor langsung, jadwal, dan klasemen.",
   "Sports metadata, fixtures and results.": "Metadata olahraga, jadwal pertandingan, dan hasil.",

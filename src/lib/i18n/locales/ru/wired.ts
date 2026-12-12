@@ -1,42 +1,17 @@
 const wired: Record<string, string> = {
-  "Most read right now": "Самое читаемое сейчас",
   "Most popular, critically acclaimed, award winners and more":
     "Самое популярное, признанное критиками, лауреаты премий и многое другое",
-  "Spinning disc beside the title with a small control bar.":
-    "Вращающийся диск рядом с названием и небольшая панель управления.",
-  "Large centered cover on a dark card with the disc behind it.":
-    "Крупная обложка по центру тёмной карточки, диск расположен позади.",
   "Adds an Identify-song button to the player that recognizes the current music via AudD and shows a Now Playing card. Off by default; needs an AudD key below.":
     "Добавляет в плеер кнопку «Распознать песню»: AudD определяет текущую композицию и показывает карточку «Сейчас играет». По умолчанию выключено; ниже нужно указать ключ AudD.",
   "Show the in-player Identify-song button and Now Playing card.":
     "Показывать в плеере кнопку «Распознать песню» и карточку «Сейчас играет».",
   "Display the artist and album under the title on the card.":
     "Показывать исполнителя и альбом под названием на карточке.",
-  "Name your theme": "Назовите тему",
-  "One line for the picker (optional)": "Одна строка для выбора (необязательно)",
-  "Minimize panel": "Свернуть панель",
-  "Minimize to preview (Esc)": "Свернуть к предпросмотру (Esc)",
-  "Theme studio": "Студия тем",
-  "Untitled theme": "Тема без названия",
-  "Undo (Ctrl/Cmd + Z)": "Отменить (Ctrl/Cmd + Z)",
   Redo: "Повторить",
-  "Redo (Ctrl/Cmd + Shift + Z)": "Повторить (Ctrl/Cmd + Shift + Z)",
-  "Close studio": "Закрыть студию",
   Button: "Кнопка",
   "Sample title": "Пример названия",
-  "Panel surface": "Поверхность панели",
-  "Secondary copy sits here.": "Здесь располагается дополнительный текст.",
   Primary: "Основной",
   Secondary: "Дополнительный",
-  "Organize downloads into folders by movie or series name":
-    "Раскладывать загрузки по папкам с названиями фильмов или сериалов",
-  eBooks: "Электронные книги",
-  "Create folders for eBooks": "Создавать папки для электронных книг",
-  "Store each title in its own folder with its EPUB or PDF":
-    "Сохранять каждое название в отдельной папке с файлом EPUB или PDF",
-  "Default location": "Папка по умолчанию",
-  "{deviceName} is an audio-only device. Harbor can't transcode video to audio yet, so this device can only stream audio files. Pick a TV, Chromecast, or display-equipped device to stream video.":
-    "Устройство {deviceName} поддерживает только звук. Harbor пока не умеет преобразовывать видео в аудио, поэтому на это устройство можно транслировать только аудиофайлы. Для видео выберите телевизор, Chromecast или устройство с экраном.",
   '{deviceLabel} can\'t play this stream ({reasons}). Click "Pick another" first to load alternatives, then try casting again.':
     "{deviceLabel} не может воспроизвести этот поток ({reasons}). Сначала нажмите «Выбрать другой», чтобы загрузить альтернативы, затем повторите трансляцию.",
   "{deviceLabel} can't play this stream ({reasons}) and none of the {count} available alternatives match its capabilities.":
@@ -92,26 +67,16 @@ const wired: Record<string, string> = {
   "Open a folder": "Открыть папку",
   "Read EPUB, text, Markdown, and HTML books already on this device.":
     "Читайте книги EPUB, текстовые, Markdown и HTML-файлы, уже сохранённые на этом устройстве.",
-  "Install an extension": "Установить расширение",
-  "Add trusted eBook sources from a Harbor-compatible repository.":
-    "Добавьте доверенные источники электронных книг из совместимого с Harbor репозитория.",
   "Connect a source": "Подключить источник",
-  "Bring a server-rendered library aboard with your own source configuration.":
-    "Подключите библиотеку, которую отдаёт ваш сервер, с помощью собственной конфигурации источника.",
   "Harbor reading room": "Читальный зал Harbor",
-  "Your shelf is": "Ваша полка",
-  "ready for a story.": "ждёт новую историю.",
   "Set up at least one readable eBook source to begin. Metadata can describe a book, but a folder, extension, or custom source is what lets Harbor open it.":
     "Чтобы начать, настройте хотя бы один доступный для чтения источник электронных книг. Метаданные могут описать книгу, но открыть её Harbor сможет только из папки, расширения или пользовательского источника.",
   "Set up eBooks": "Настроить электронные книги",
   "Harbor never hosts your books or source files.": "Harbor не хранит ваши книги и исходные файлы.",
-  "Reserved for your next book": "Место для вашей следующей книги",
-  "Ways to add an eBook source": "Способы добавить источник электронных книг",
   "Harbor {version} downloaded but did not install on its own.":
     "Версия Harbor {version} загружена, но не установилась автоматически.",
   "Mark as unwatched": "Отметить непросмотренным",
   "Mark as watched": "Отметить просмотренным",
-  "Mark watched up to here": "Отметить просмотренным до этого места",
   "Show episode": "Показать серию",
   "Hide episode": "Скрыть серию",
   "Loading {hostname}": "Загрузка {hostname}",

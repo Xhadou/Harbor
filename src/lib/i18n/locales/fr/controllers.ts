@@ -1,8 +1,5 @@
 const controllers: Record<string, string> = {
-  "A / Cross": "A / Croix",
-  "B / Circle": "B / Cercle",
   Browsing: "Navigation",
-  "Bumpers (LB / RB)": "Boutons supérieurs (LB / RB)",
   "Button map": "Attribution des boutons",
   "Connected controllers": "Manettes connectées",
   "Controller support": "Prise en charge des manettes",
@@ -11,7 +8,6 @@ const controllers: Record<string, string> = {
   "Controllers Harbor can see right now. Connect one over USB or Bluetooth and it shows up here.":
     "Manettes actuellement détectées par Harbor. Connectez-en une par USB ou Bluetooth pour qu’elle apparaisse ici.",
   "D-pad": "Croix directionnelle",
-  "D-pad up / down": "Croix directionnelle haut / bas",
   Deadzone: "Zone morte",
   "Enable controller": "Activer la manette",
   "Exit player": "Quitter le lecteur",
@@ -23,8 +19,6 @@ const controllers: Record<string, string> = {
     "Vitesse de déplacement de la sélection lorsqu’une direction est maintenue.",
   "How long you hold a direction before it starts repeating.":
     "Durée de maintien d’une direction avant le début de la répétition.",
-  "How the buttons map in each context. This is a reference; the layout is fixed.":
-    "Correspondance des boutons selon le contexte. Cette section sert de référence, la disposition est fixe.",
   "In the player": "Dans le lecteur",
   "Initial delay": "Délai initial",
   "Move focus": "Déplacer la sélection",
@@ -37,7 +31,6 @@ const controllers: Record<string, string> = {
   Select: "Sélectionner",
   "Stats overlay": "Affichage des stats en surimpression",
   "Stick and timing": "Joystick et synchronisation",
-  "Triggers (LT / RT)": "Gâchettes (LT / RT)",
   "Use a game controller to browse Harbor and control playback. Tune the sticks and see the button map.":
     "Utilisez une manette pour naviguer dans Harbor et contrôler la lecture. Réglez les sticks et consultez l’affectation des boutons.",
   "Use a game controller to browse Harbor and control playback. Works with Xbox, PlayStation, and most USB or Bluetooth gamepads.":
@@ -45,8 +38,6 @@ const controllers: Record<string, string> = {
   "Volume up or down": "Augmenter ou baisser le volume",
   "When on, a connected controller moves focus around Harbor and drives the player. Turn it off to ignore all controllers.":
     "Lorsque cette option est activée, une manette connectée permet de déplacer la sélection dans Harbor et de contrôler le lecteur. Désactivez-la pour ignorer toutes les manettes.",
-  "X / Square": "X / Carré",
-  "Y / Triangle": "Y / Triangle",
   "{n} ms": "{n} ms",
 };
 

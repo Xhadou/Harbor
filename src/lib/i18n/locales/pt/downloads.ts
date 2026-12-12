@@ -42,7 +42,6 @@ const downloads: Record<string, string> = {
   "Save to": "Salvar em",
   "Saving to": "Salvando em",
   "Saving to system default": "Salvando no padrão do sistema",
-  "Reset to default folder": "Redefinir para a pasta padrão",
   "Same file": "Mesmo arquivo",
   "{shown} of {total} file from your computer": "{shown} de {total} arquivo do seu computador",
   "{shown} of {total} files from your computer": "{shown} de {total} arquivos do seu computador",

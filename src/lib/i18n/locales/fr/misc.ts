@@ -11,20 +11,14 @@ const misc: Record<string, string> = {
   "Academy Awards": "Oscars",
   Actions: "Actions",
   Active: "Actif",
-  "Add a tag": "Ajouter une étiquette",
   "Add a TMDB key for the full Harbor": "Ajoutez une clé TMDB pour profiter de Harbor au complet",
   "Add a TMDB key in settings first": "Ajoutez d’abord une clé TMDB dans les paramètres",
-  "Add a TMDB key in Settings to load Arabic content.":
-    "Ajoutez une clé TMDB dans les paramètres pour charger du contenu arabe.",
   "Add a TMDB key in Settings to see cast, related titles, and trailers here.":
     "Ajoutez une clé TMDB dans les paramètres pour voir ici la distribution, les titres similaires et les bandes-annonces.",
   "Add a TMDB key to browse by this filter.":
     "Ajoutez une clé TMDB pour parcourir les contenus selon ce filtre.",
   "Add from URL": "Ajouter depuis une URL",
   "Add titles": "Ajouter des titres",
-  "Add to a page": "Ajouter à une page",
-  "Add up to {max} tags so people can find this in the community.":
-    "Ajoutez jusqu’à {max} tags pour permettre aux autres de trouver ceci dans la communauté.",
   "Added to {page}": "Ajouté à {page}",
   Addon: "Extension",
   addon: "extension",
@@ -39,8 +33,6 @@ const misc: Record<string, string> = {
     "Les sources d’anime sont généralement plus nombreuses avec la configuration anime de Torrentio ou AIOStreams. Vérifiez que l’un des deux est installé dans Stremio.",
   "Anyone with the link can open this collection once your Harbor server is live.":
     "Toute personne disposant du lien pourra ouvrir cette collection dès que votre serveur Harbor sera en ligne.",
-  "Anything you install in Harbor pushes back to your Stremio account so it shows up on mobile too. Sign in via the avatar in the bottom-left of the sidebar.":
-    "Tout ce que vous installez dans Harbor est répercuté sur votre compte Stremio afin d’apparaître aussi sur mobile. Connectez-vous via l’avatar en bas à gauche de la barre latérale.",
   Australia: "Australie",
   Auto: "Automatique",
   "Back to collections": "Retour aux collections",
@@ -99,14 +91,12 @@ const misc: Record<string, string> = {
   "Hosted elsewhere": "Hébergé ailleurs",
   "A third party runs these plans. Harbor is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
     "Ces offres sont gérées par un tiers. Harbor n’y est pas affilié et ne reçoit rien pour une inscription. Les tarifs et conditions actuels sont sur leur site.",
-  "{name} can run on a hosted instance": "{name} peut tourner sur une instance hébergée",
   "A third party operates this. Harbor is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
     "Un tiers gère ce service. Harbor n’y est pas affilié, ne le revend pas et ne reçoit rien si vous vous inscrivez. Le prix et le contenu sont sur leur site.",
   "Show comments": "Afficher les commentaires",
   "Hide comments": "Masquer les commentaires",
   "Comments may take a moment to appear on Trakt":
     "Les commentaires peuvent mettre un moment à apparaître sur Trakt",
-  "Common picks for a fresh setup.": "Choix courants pour une nouvelle configuration.",
   Community: "Communauté",
   "community API. Star, browse, and contribute on their site.":
     "API communautaire. Ajoutez une étoile, parcourez le site et contribuez.",
@@ -128,7 +118,6 @@ const misc: Record<string, string> = {
   "Couldn't copy. Select the URL manually.":
     "Impossible de copier. Sélectionnez l’URL manuellement.",
   "Couldn't read that addon URL.": "Impossible de lire l’URL de cette extension.",
-  "Couldn't read that font file.": "Impossible de lire ce fichier de police.",
   "Couldn't remove. Try again.": "Suppression impossible. Réessayez.",
   "Create account": "Créer un compte",
   "Create one": "En créer un",
@@ -159,7 +148,6 @@ const misc: Record<string, string> = {
   "Edit profile": "Modifier le profil",
   Email: "E-mail",
   Emmys: "Emmys",
-  "Empty — click to add filters": "Vide – cliquez pour ajouter des filtres",
   Enabled: "Activé",
   English: "Anglais",
   "Enter Harbor": "Accéder à Harbor",
@@ -169,7 +157,6 @@ const misc: Record<string, string> = {
   Error: "Erreur",
   "Esc or click outside to close": "Échap ou cliquez à l’extérieur pour fermer",
   "Expand sidebar": "Déployer la barre latérale",
-  "Explore your queue": "Explorer votre file d’attente",
   Export: "Exporter",
   "Export as file": "Exporter dans un fichier",
   "Failed to create thread": "Échec de la création du fil de discussion",
@@ -221,7 +208,6 @@ const misc: Record<string, string> = {
   "Hide password": "Masquer le mot de passe",
   "Hide the full URL": "Masquer l’URL complète",
   "Hide watched titles in catalogs": "Masquer les titres déjà vus dans les catalogues",
-  "Holdup Matey!": "Halte-là, moussaillon !",
   "Horizontal view": "Vue horizontale",
   "How is this build treating you?": "Que pensez-vous de cette version ?",
   "https://...manifest.json or stremio://...": "https://...manifest.json ou stremio://...",
@@ -262,19 +248,15 @@ const misc: Record<string, string> = {
   Likes: "Mentions J’aime",
   Link: "Lien",
   "List view": "Affichage en liste",
-  "Listed collections will appear in community browse when that rolls out.":
-    "Les collections répertoriées apparaîtront dans la navigation communautaire dès son lancement.",
   "Load more threads": "Charger plus de fils de discussion",
   "Loading more": "Charger plus",
   "Loading the catalog": "Chargement du catalogue",
   "Loading…": "Chargement…",
-  "Login to Stremio": "Se connecter à Stremio",
   Manage: "Gérer",
   "Manage addon": "Gérer l’extension",
   "Manifest URL": "URL du manifeste",
   Mexico: "Mexique",
   "More like this": "Plus de contenus similaires",
-  "More of what you love.": "Encore plus de ce que vous aimez.",
   "Most popular performers right now": "Interprètes les plus populaires du moment",
   "Most starred in 24 hours": "Le plus d’étoiles en 24 heures",
   Movie: "Film",
@@ -286,10 +268,7 @@ const misc: Record<string, string> = {
   My: "Mon espace",
   Mystery: "Mystère",
   "Names behind the biggest productions": "Les grands noms derrière les plus grosses productions",
-  Nevermind: "Peu importe",
   New: "Nouveau",
-  "New episode released since you last watched":
-    "Nouvel épisode sorti depuis votre dernier visionnage",
   "New thread": "Nouvelle discussion",
   Newest: "Les plus récents",
   "Next-up episodes tab": "Onglet des épisodes à suivre",
@@ -343,8 +322,6 @@ const misc: Record<string, string> = {
   "Palme d'Or": "Palme d’Or",
   "Parental controls are on. Enter your PIN to access settings.":
     "Le contrôle parental est activé. Saisissez votre PIN pour accéder aux paramètres.",
-  "Paste this code into Harbor to open the collection.":
-    "Collez ce code dans Harbor pour ouvrir la collection.",
   Paused: "En pause",
   "Paused on Simkl": "En pause sur Simkl",
   "Paused on Trakt": "En pause sur Trakt",
@@ -380,7 +357,6 @@ const misc: Record<string, string> = {
   "Remember me": "Se souvenir de moi",
   Remove: "Supprimer",
   "Remove from Continue Watching": "Retirer de Continuer à regarder",
-  "Remove tag": "Supprimer le tag",
   Removed: "Supprimé",
   "Removed from {page}": "Supprimé de {page}",
   Removing: "Suppression",
@@ -394,13 +370,11 @@ const misc: Record<string, string> = {
   'Results for "{query}"': "Résultats pour « {query} »",
   Reveal: "Afficher",
   "Reveal comments": "Afficher les commentaires",
-  "Reveal image": "Afficher l’image",
   Right: "Droite",
   "Right edge": "Bord droit",
   Rising: "En hausse",
   Romance: "Romance",
   Romanian: "Roumain",
-  "Rotten Tomatoes audience score": "Note du public Rotten Tomatoes",
   Rounded: "Arrondi",
   "Running on Cinemeta for now. Add a TMDB key from Settings whenever you're ready.":
     "Cinemeta est utilisé pour le moment. Ajoutez une clé TMDB dans les paramètres quand vous le souhaitez.",
@@ -412,7 +386,6 @@ const misc: Record<string, string> = {
   "Search title…": "Rechercher un titre…",
   "Search wider": "Élargir la recherche",
   seeders: "sources",
-  "Send a bug report": "Envoyer un rapport de bug",
   "Send rating": "Envoyer la note",
   Serif: "Avec empattements",
   "Set a 4-digit PIN": "Définir un code PIN à 4 chiffres",
@@ -420,16 +393,12 @@ const misc: Record<string, string> = {
   "Set sail": "Lever l’ancre",
   "Set up": "Configurer",
   "Set up a debrid": "Configurer un service de débridage",
-  "Share collection": "Partager la collection",
-  "Share to the community": "Partager avec la communauté",
-  "Shared to the community": "Partagé avec la communauté",
   "Show adult addons": "Afficher les extensions pour adultes",
   "Show as a row on": "Afficher sous forme de rangée sur",
   "Show everything anyway": "Tout afficher quand même",
   "Show password": "Afficher le mot de passe",
   Showtime: "Showtime",
   Side: "Côté",
-  "Sign in to get a shareable link.": "Connectez-vous pour obtenir un lien partageable.",
   "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.":
     "Connectez-vous pour retrouver votre liste Continuer à regarder, votre liste à voir et toutes les extensions que vous avez déjà sélectionnées. Cette étape est facultative, Harbor fonctionne parfaitement sans connexion.",
   "Sign in to Stremio": "Se connecter à Stremio",
@@ -459,7 +428,6 @@ const misc: Record<string, string> = {
   star: "étoile",
   stars: "étoiles",
   "Start Watching": "Commencer à regarder",
-  Starters: "Pour commencer",
   "Stays signed in on this device only.": "La connexion reste active uniquement sur cet appareil.",
   "Step 1 · Metadata": "Étape 1 · Métadonnées",
   "Step 2 · Stremio": "Étape 2 · Stremio",
@@ -467,7 +435,6 @@ const misc: Record<string, string> = {
   "Step 4 · Subtitles": "Étape 4 · Sous-titres",
   "Streams from peers": "Flux provenant de pairs",
   Stremio: "Stremio",
-  "Stremio link": "Lien Stremio",
   "stremio:// link": "lien stremio://",
   "Strict filters dropped everything": "Les filtres stricts ont tout exclu",
   Subtitles: "Sous-titres",
@@ -481,10 +448,7 @@ const misc: Record<string, string> = {
   "Syncing to Stremio": "Synchronisation avec Stremio",
   System: "Système",
   "S{s} E{e}": "S{s} E{e}",
-  "Tag limit reached": "Limite de tags atteinte",
   Tags: "Tags",
-  "Tap the genres you want more of. They steer the Top Picks row at the top of this page.":
-    "Touchez les genres que vous souhaitez voir davantage. Ils déterminent la rangée Meilleures sélections en haut de cette page.",
   "Television's finest": "Le meilleur de la télévision",
   Thai: "Thaï",
   "Thanks! This helps us know the betas are heading the right way.":
@@ -545,9 +509,6 @@ const misc: Record<string, string> = {
   Troubleshooting: "Dépannage",
   "Try signing in to Stremio so Harbor can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything.":
     "Essayez de vous connecter à Stremio pour que Harbor puisse utiliser votre collection d’extensions. Pour les titres anciens ou étrangers, Torrentio et une extension de débridage sont souvent nécessaires pour trouver des sources.",
-  "Tune picks": "Personnaliser les sélections",
-  "Tune your picks": "Personnalisez vos sélections",
-  "Tune your Top Picks": "Personnalisez vos meilleures sélections",
   "Turn off": "Désactiver",
   "Turn on": "Activer",
   "Type on your keyboard or tap the digits above.":
@@ -563,7 +524,6 @@ const misc: Record<string, string> = {
   Update: "Mettre à jour",
   "update.available": "Mise à jour disponible",
   "update.download": "Télécharger",
-  "update.downloadComplete": "Téléchargement terminé",
   "update.downloading": "Téléchargement de la mise à jour",
   "update.errorServer": "Une erreur s’est produite lors de la connexion au serveur de mise à jour.",
   "update.failed": "Échec de la mise à jour",
@@ -576,9 +536,7 @@ const misc: Record<string, string> = {
   "update.of": "{downloaded} sur {total}",
   "update.ready": "Mise à jour prête à être installée",
   "update.restartAuto": "Harbor redémarrera automatiquement.",
-  "update.tryAgain": "Réessayer",
   Updated: "Mis à jour",
-  Updating: "Mise à jour",
   "URLs can carry debrid keys or tokens; reveal when you need to copy":
     "Les URL peuvent contenir des clés ou des jetons de débridage ; affichez-les lorsque vous devez les copier",
   Venice: "Venise",
@@ -595,7 +553,6 @@ const misc: Record<string, string> = {
   "We could not find a working stream": "Nous n’avons trouvé aucun flux fonctionnel",
   "We need to check your age before you sail ahead. Three quick questions a working adult would know in their sleep. Get them all right and the adult shelf opens.":
     "Nous devons vérifier votre âge avant de poursuivre la traversée. Trois petites questions auxquelles tout adulte qui travaille saurait répondre les yeux fermés. Répondez correctement aux trois pour accéder au rayon adulte.",
-  "Welcome aboard": "Bienvenue à bord",
   Western: "Western",
   "When playback starts, Harbor finds and loads a subtitle in one of these languages automatically. The first available match wins, so put your main language first.":
     "Au démarrage de la lecture, Harbor recherche et charge automatiquement un sous-titre dans l’une de ces langues. La première correspondance disponible est utilisée, placez donc votre langue principale en premier.",
@@ -647,15 +604,15 @@ const misc: Record<string, string> = {
     "Le signalement n'a pas pu être envoyé. Vérifiez votre connexion et votre session, puis réessayez.",
   "Send report": "Envoyer le signalement",
   "Send to a friend": "Envoyer à un ami",
-  "You are not friends with them anymore.":
-    "Vous n'êtes plus amis avec cette personne.",
+  "You are not friends with them anymore.": "Vous n'êtes plus amis avec cette personne.",
   "You have sent a lot of collections today. Try again tomorrow.":
     "Vous avez envoyé beaucoup de collections aujourd'hui. Réessayez demain.",
   "This collection's name or description is not allowed.":
     "Le nom ou la description de cette collection n'est pas autorisé.",
   "Sign in to Harbor to send collections to friends.":
     "Connectez-vous à Harbor pour envoyer des collections à vos amis.",
-  "Add a movie or show to this collection first.": "Ajoutez d'abord un film ou une série à cette collection.",
+  "Add a movie or show to this collection first.":
+    "Ajoutez d'abord un film ou une série à cette collection.",
   "Could not load your friends.": "Impossible de charger vos amis.",
   "You have no friends yet. Add someone from their profile first.":
     "Vous n'avez pas encore d'amis. Ajoutez d'abord quelqu'un depuis son profil.",
@@ -663,8 +620,7 @@ const misc: Record<string, string> = {
     "Ils reçoivent une copie. Vos modifications ultérieures ne leur parviennent pas.",
   "A friend sent you a collection": "Un ami vous a envoyé une collection",
   "From @{handle}": "De @{handle}",
-  "This collection is no longer available.":
-    "Cette collection n'est plus disponible.",
+  "This collection is no longer available.": "Cette collection n'est plus disponible.",
   "Saved to your collections.": "Enregistrée dans vos collections.",
   "You already have this collection.": "Vous avez déjà cette collection.",
   "Could not save the collection.": "Impossible d'enregistrer la collection.",

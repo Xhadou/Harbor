@@ -12,15 +12,12 @@ const together: Record<string, string> = {
   "Everyone is loaded in. Press play to start watching.":
     "全員の読み込みが完了しました。再生を押すと視聴を開始します。",
   "Ready when you are": "準備ができたらどうぞ",
-  "Sharing {name}'s Stremio": "{name}さんのStremioを共有中",
   "Your copy runs {guest}, host's runs {host}. Sync may drift.":
     "あなた側は{guest}、ホスト側は{host}で再生されています。同期がずれる可能性があります。",
   "Say something…": "メッセージを入力…",
   "Start anyway ({n} still loading)": "このまま開始（{n}件は読み込み中）",
   " · {n} instant": " · 即時再生 {n}件",
   "Cached only": "キャッシュ済みのみ",
-  "Cached only ({n})": "キャッシュ済みのみ（{n}）",
-  "No sources cached": "キャッシュ済みのソースはありません",
   "Sources are not cached for this title. Open the picker page to refresh.":
     "このタイトルのソースはキャッシュされていません。選択ページを開いて更新してください。",
   "Probably not cached. Pick another?":
@@ -38,10 +35,6 @@ const together: Record<string, string> = {
     "一致するものがありません。フランチャイズ第1作のタイトルをお試しください。",
   "Not officially released yet. Click to search anyway in case of an early release.":
     "まだ正式公開されていません。先行公開されている可能性があるため、クリックすると検索できます。",
-  "Hide streams": "ストリームを非表示",
-  "Show streams": "ストリームを表示",
-  "Flagged shown": "フラグ付きも表示中",
-  "Show flagged ({n})": "フラグ付き（{n}）を表示",
   "Hidden by filter: {reason}": "フィルターにより非表示: {reason}",
   "Any quality": "すべての画質",
   "Decrease progress": "進捗を戻す",
@@ -50,7 +43,6 @@ const together: Record<string, string> = {
   "Show remaining time": "残り時間を表示",
   "{word} {n} seconds": "{word} {n}秒",
   "{word} {n} seconds. Hold for options": "{word} {n}秒。長押しでオプションを表示",
-  "{word} {n}s · hold for options": "{word} {n}秒・長押しでオプション",
   "Cast to a device": "デバイスにキャスト",
   "Dismiss episode panel": "エピソードパネルを閉じる",
   "Advance Continue Watching to the next episode": "「視聴を続ける」を次のエピソードに進める",

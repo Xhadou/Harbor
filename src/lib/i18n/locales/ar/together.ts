@@ -13,7 +13,6 @@ const together: Record<string, string> = {
   "Everyone is loaded in. Press play to start watching.":
     "الجميع جاهزون. اضغط تشغيل لبدء المشاهدة.",
   "Ready when you are": "جاهز متى كنت مستعدًا",
-  "Sharing {name}'s Stremio": "مشاركة Stremio الخاص بـ {name}",
   "Your copy runs {guest}, host's runs {host}. Sync may drift.":
     "نسختك تعمل عند {guest}، ونسخة المضيف عند {host}. قد تنحرف المزامنة.",
   "Say something…": "قل شيئًا…",
@@ -21,8 +20,6 @@ const together: Record<string, string> = {
   "Start anyway ({n} still loading)": "ابدأ على أي حال ({n} ما زال يحمّل)",
   " · {n} instant": " · {n} فوري",
   "Cached only": "المخزّن مؤقتًا فقط",
-  "Cached only ({n})": "المخزّن مؤقتًا فقط ({n})",
-  "No sources cached": "لا توجد مصادر مخزّنة مؤقتًا",
   "Sources are not cached for this title. Open the picker page to refresh.":
     "المصادر غير مخزّنة مؤقتًا لهذا العنوان. افتح صفحة الاختيار للتحديث.",
   "Probably not cached. Pick another?": "غالبًا غير مخزّن مؤقتًا. تختار غيره؟",
@@ -42,10 +39,6 @@ const together: Record<string, string> = {
   "Not officially released yet. Click to search anyway in case of an early release.":
     "لم يُصدَر رسميًا بعد. انقر للبحث على أي حال تحسّبًا لإصدار مبكّر.",
 
-  "Hide streams": "إخفاء البثوث",
-  "Show streams": "إظهار البثوث",
-  "Flagged shown": "المُعلَّم ظاهر",
-  "Show flagged ({n})": "إظهار المُعلَّم ({n})",
   "Hidden by filter: {reason}": "مخفي بواسطة المرشّح: {reason}",
   "Any quality": "أي جودة",
 
@@ -55,7 +48,6 @@ const together: Record<string, string> = {
   "Show remaining time": "إظهار الوقت المتبقي",
   "{word} {n} seconds": "{word} {n} ثانية",
   "{word} {n} seconds. Hold for options": "{word} {n} ثانية. اضغط مطوّلًا للخيارات",
-  "{word} {n}s · hold for options": "{word} {n} ثانية · اضغط مطوّلًا للخيارات",
   "Cast to a device": "البثّ إلى جهاز",
   "Dismiss episode panel": "إخفاء لوحة الحلقات",
   "Advance Continue Watching to the next episode": "تقديم متابعة المشاهدة إلى الحلقة التالية",

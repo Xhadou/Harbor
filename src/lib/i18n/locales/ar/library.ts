@@ -1,8 +1,6 @@
 const library: Record<string, string> = {
   "My library": "مكتبتي",
   "Your collection.": "مجموعتك.",
-  "Watchlist is what you've saved for later. History is everything you've watched. Local is files on your computer.":
-    "قائمة المشاهدة هي ما حفظته لوقت لاحق. السجل هو كل ما شاهدته. المحلّي هي الملفات الموجودة على جهازك.",
   History: "السجل",
   Local: "المحلّي",
   Watchlist: "قائمة المشاهدة",
@@ -47,7 +45,6 @@ const library: Record<string, string> = {
   "Upcoming items from your watchlist": "العناصر القادمة من قائمة مشاهدتك",
   "All upcoming needs a TMDB key": 'يتطلب "كل القادم" مفتاح TMDB',
 
-  "What to include": "ما الذي تريد تضمينه",
   "Pick what you want in your calendar. Mix and match: tracked people, genres, streamers, countries, Trakt lists.":
     "اختر ما تريده في تقويمك. اخلط وطابق: الأشخاص المتابَعون، والأنواع، ومنصّات البث، والدول، وقوائم Trakt.",
   "Pick it from the home view to follow.": "اختره من العرض الرئيسي للمتابعة.",
@@ -94,8 +91,6 @@ const library: Record<string, string> = {
 
   "Simkl plan to watch": "خطة المشاهدة على Simkl",
   "Simkl history": "سجلّ Simkl",
-  "Nothing on your Simkl plan-to-watch yet.": "لا شيء في خطة المشاهدة على Simkl بعد.",
-  "No Simkl history yet.": "لا يوجد سجلّ Simkl بعد.",
   "Couldn't reach Simkl. Try refreshing.": "تعذّر الوصول إلى Simkl. حاول التحديث.",
 
   Sun: "أحد",

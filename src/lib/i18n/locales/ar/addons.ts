@@ -47,10 +47,6 @@ const addons: Record<string, string> = {
   "Re-configure this addon and apply the updated link": "أعد تهيئة هذه الإضافة وطبّق الرابط المحدّث",
 
   "Sign in to sync your addons across devices": "سجّل الدخول لمزامنة إضافاتك عبر الأجهزة",
-  "Anything you install in Harbor pushes back to your Stremio account so it shows up on mobile too. Sign in via the avatar in the bottom-left of the sidebar.":
-    "أي شيء تثبّته في Harbor يُدفع إلى حساب Stremio الخاص بك ليظهر على الجوال أيضًا. سجّل الدخول عبر الصورة الرمزية أسفل الشريط الجانبي.",
-  Starters: "البدايات",
-  "Common picks for a fresh setup.": "اختيارات شائعة لإعداد جديد.",
 
   "Browse by category": "تصفّح حسب الفئة",
   "Six places to start. Tap one and we'll filter the catalog for you.":
@@ -259,25 +255,10 @@ const addons: Record<string, string> = {
   "Click below to open {name}'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
     "انقر أدناه لفتح صفحة إعداد {name} في متصفّح Harbor المدمج. اختر خياراتك. عند النقر على تثبيت في صفحتها، يلتقط Harbor الرابط تلقائيًا ويحدّث الإضافة.",
 
-  "Essential addons": "إضافات أساسية",
-  "Start here. The ones almost everyone has.": "ابدأ من هنا. الإضافات التي لدى الجميع تقريبًا.",
-  "Best for debrid": "الأفضل مع debrid",
-  "Cached on Real-Debrid, TorBox, AllDebrid. Instant play.":
-    "مخزّنة مؤقتًا على Real-Debrid وTorBox وAllDebrid. تشغيل فوري.",
-  "Free torrent + usenet": "تورنت + Usenet مجاني",
-  "No subscription needed. Quality varies.": "لا يتطلب اشتراكًا. تتفاوت الجودة.",
   "Anime done right": "أنمي بشكل صحيح",
   "Kitsu IDs, fansub-friendly, season-aware.":
     "معرّفات Kitsu، متوافقة مع ترجمات المعجبين، مدركة للمواسم.",
-  "Proper search across providers, foreign-language coverage.":
-    "بحث دقيق عبر المزوّدين، وتغطية للّغات الأجنبية.",
-  "Better posters, ratings, episode info.": "ملصقات وتقييمات ومعلومات حلقات أفضل.",
   "Sports & live TV": "الرياضة والبث التلفزيوني المباشر",
-  "Live streams that actually work.": "بثوث مباشرة تعمل فعلًا.",
-  "Power tools": "أدوات احترافية",
-  "Quality-of-life upgrades. Sync, ratings, trailers.":
-    "تحسينات لجودة الاستخدام. مزامنة وتقييمات ومقاطع دعائية.",
-  "NSFW. Hidden until enabled.": "محتوى للبالغين. مخفي حتى يُفعّل.",
 };
 
 export default addons;

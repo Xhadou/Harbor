@@ -13,8 +13,6 @@ const plurals: Record<string, string> = {
   "All {n} channels loaded#few": "Đã tải đủ {n} kênh#few",
   "All {total} channels loaded#one": "Đã tải đủ {total} kênh#one",
   "All {total} channels loaded#few": "Đã tải đủ {total} kênh#few",
-  "Any of your {n} tracked people#one": "Bất kỳ ai trong số {n} người bạn theo dõi#one",
-  "Any of your {n} tracked people#few": "Bất kỳ ai trong số {n} người bạn theo dõi#few",
   "Back {n} seconds#one": "Lùi {n} giây#one",
   "Back {n} seconds#few": "Lùi {n} giây#few",
   "Checking {n} items…#one": "Đang kiểm tra {n} mục…#one",
@@ -27,10 +25,6 @@ const plurals: Record<string, string> = {
   "Health for {n} service#few": "Tình trạng của {n} dịch vụ#few",
   "Health for {n} services#one": "Tình trạng của {n} dịch vụ#one",
   "Health for {n} services#few": "Tình trạng của {n} dịch vụ#few",
-  "Health for {n} services below#one": "Tình trạng của {n} dịch vụ bên dưới#one",
-  "Health for {n} services below#few": "Tình trạng của {n} dịch vụ bên dưới#few",
-  "Import {n} JavaScript sources#one": "Nhập {n} nguồn JavaScript",
-  "Import {n} JavaScript sources#few": "Nhập {n} nguồn JavaScript",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.#one":
     "Không có gì để gửi. Cả {n} mục trong danh sách xem đều là anime nên Trakt không thể theo dõi.",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.#few":
@@ -47,14 +41,6 @@ const plurals: Record<string, string> = {
   "Rising · +{n} star in 24h#few": "Đang lên · +{n} sao trong 24 giờ",
   "Rising · +{n} stars in 24h#one": "Đang lên · +{n} sao trong 24 giờ",
   "Rising · +{n} stars in 24h#few": "Đang lên · +{n} sao trong 24 giờ",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.#one":
-    "Đã lưu harbor-anime-diagnostics.txt ({n} mục). Hãy gửi tệp đó cho chúng tôi.",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.#few":
-    "Đã lưu harbor-anime-diagnostics.txt ({n} mục). Hãy gửi tệp đó cho chúng tôi.",
-  "Saved {n} entries to {path}. Send us that file.#one":
-    "Đã lưu {n} mục vào {path}. Hãy gửi tệp đó cho chúng tôi.",
-  "Saved {n} entries to {path}. Send us that file.#few":
-    "Đã lưu {n} mục vào {path}. Hãy gửi tệp đó cho chúng tôi.",
   "Search {n} EPG channels#one": "Tìm kiếm trong {n} kênh EPG",
   "Search {n} EPG channels#few": "Tìm kiếm trong {n} kênh EPG",
   "Search {n} channels#one": "Tìm kiếm trong {n} kênh",
@@ -77,18 +63,12 @@ const plurals: Record<string, string> = {
   "You've reached the end · {count} titles#few": "Đã đến cuối · {count} tựa phim",
   "You've reached the end · {n} addons#one": "Đã đến cuối · {n} tiện ích bổ sung",
   "You've reached the end · {n} addons#few": "Đã đến cuối · {n} tiện ích bổ sung",
-  "in {n} weeks#one": "sau {n} tuần",
-  "in {n} weeks#few": "sau {n} tuần",
   "{avg} avg · {n} rated#one": "TB {avg} · {n} lượt chấm",
   "{avg} avg · {n} rated#few": "TB {avg} · {n} lượt chấm",
   "{count} community ratings on stremio-addons.net#one":
     "{count} lượt đánh giá từ cộng đồng trên stremio-addons.net",
   "{count} community ratings on stremio-addons.net#few":
     "{count} lượt đánh giá từ cộng đồng trên stremio-addons.net",
-  "{count} films, in the order you picked them. Nothing plays until you start.#one":
-    "{count} phim, theo thứ tự bạn đã chọn. Sẽ không phát nội dung nào cho đến khi bạn bắt đầu.",
-  "{count} films, in the order you picked them. Nothing plays until you start.#few":
-    "{count} phim, theo thứ tự bạn đã chọn. Sẽ không phát nội dung nào cho đến khi bạn bắt đầu.",
   "{count} friends in common#one": "{count} bạn chung",
   "{count} friends in common#few": "{count} bạn chung",
   "{label} · {n} collection#one": "{label} · {n} bộ sưu tập",
@@ -111,10 +91,6 @@ const plurals: Record<string, string> = {
   "{n} award#few": "{n} giải thưởng#few",
   "{n} awards#one": "{n} giải thưởng#one",
   "{n} awards#few": "{n} giải thưởng#few",
-  "{n} chapter#one": "{n} chương#one",
-  "{n} chapter#few": "{n} chương#few",
-  "{n} chapters#one": "{n} chương#one",
-  "{n} chapters#few": "{n} chương#few",
   "{n} countries#one": "{n} quốc gia#one",
   "{n} countries#few": "{n} quốc gia#few",
   "{n} country#one": "{n} quốc gia#one",
@@ -135,10 +111,6 @@ const plurals: Record<string, string> = {
   "{n} film#few": "{n} phim#few",
   "{n} films#one": "{n} phim#one",
   "{n} films#few": "{n} phim#few",
-  "{n} frame stored. Wiping rebuilds them next time you watch.#one":
-    "Đã lưu {n} khung hình. Xóa chúng sẽ tạo lại vào lần xem tiếp theo.#one",
-  "{n} frame stored. Wiping rebuilds them next time you watch.#few":
-    "Đã lưu {n} khung hình. Xóa chúng sẽ tạo lại vào lần xem tiếp theo.#few",
   "{n} genre#one": "{n} thể loại#one",
   "{n} genre#few": "{n} thể loại#few",
   "{n} genres#one": "{n} thể loại#one",
@@ -175,14 +147,8 @@ const plurals: Record<string, string> = {
   "{n} source#few": "{n} nguồn#few",
   "{n} sources#one": "{n} nguồn#one",
   "{n} sources#few": "{n} nguồn#few",
-  "{n} sources available#one": "Có {n} nguồn#one",
-  "{n} sources available#few": "Có {n} nguồn#few",
   "{n} tab#one": "{n} thẻ#one",
   "{n} tab#few": "{n} thẻ#few",
-  "{n} tab locked#one": "{n} thẻ bị khóa#one",
-  "{n} tab locked#few": "{n} thẻ bị khóa#few",
-  "{n} tab requires this profile's PIN.#one": "{n} thẻ yêu cầu mã PIN của hồ sơ này.#one",
-  "{n} tab requires this profile's PIN.#few": "{n} thẻ yêu cầu mã PIN của hồ sơ này.#few",
   "{n} tabs#one": "{n} thẻ#one",
   "{n} tabs#few": "{n} thẻ#few",
   "{n} tabs locked#one": "{n} thẻ bị khóa#one",
@@ -199,10 +165,6 @@ const plurals: Record<string, string> = {
     "{n} tựa phim cần xem lại - hãy giúp chúng tôi xác định.#few",
   "{n} titles together#one": "{n} tựa phim cùng nhau#one",
   "{n} titles together#few": "{n} tựa phim cùng nhau#few",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.#one":
-    "Đã chặn {n} yêu cầu theo dõi trong phiên này. Bản thân Harbor không gửi dữ liệu đo từ xa.#one",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.#few":
-    "Đã chặn {n} yêu cầu theo dõi trong phiên này. Bản thân Harbor không gửi dữ liệu đo từ xa.#few",
   "{n} votes#one": "{n} lượt bình chọn#one",
   "{n} votes#few": "{n} lượt bình chọn#few",
   "{n} winner#one": "{n} người chiến thắng#one",

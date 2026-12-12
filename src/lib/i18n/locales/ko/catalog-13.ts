@@ -1,6 +1,4 @@
 const catalog13: Record<string, string> = {
-  "{n} tab requires this profile's PIN.#few": "탭 {n}개에 이 프로필의 PIN이 필요합니다.#few",
-  "{n} tab requires this profile's PIN.#one": "탭 {n}개에 이 프로필의 PIN이 필요합니다.#one",
   "{n} tab#few": "탭 {n}개#few",
   "{n} tab#one": "탭 {n}개#one",
   "{n} tabs": "탭 {n}개",
@@ -28,14 +26,6 @@ const catalog13: Record<string, string> = {
   "{n} titles you like": "좋아하는 작품 {n}개",
   "{n} titles#few": "작품 {n}개#few",
   "{n} titles#one": "작품 {n}개#one",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.":
-    "이번 세션에서 추적기 요청 {n}개를 차단했습니다. Harbor는 원격 측정 데이터를 전혀 전송하지 않습니다.",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.#few":
-    "이번 세션에서 추적기 요청 {n}건을 차단했습니다. Harbor 자체는 원격 측정 데이터를 전혀 전송하지 않습니다.#few",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.#one":
-    "이번 세션에서 추적기 요청 {n}건을 차단했습니다. Harbor 자체는 원격 측정 데이터를 전혀 전송하지 않습니다.#one",
-  "{n} tracker requests blocked this session. Harbor itself sends zero telemetry.":
-    "이번 세션에서 추적기 요청 {n}개를 차단했습니다. Harbor는 원격 측정 데이터를 전혀 전송하지 않습니다.",
   "{n} tracks": "트랙 {n}개",
   "{n} uncached hidden": "캐시되지 않은 항목 {n}개 숨김",
   "{n} versions": "버전 {n}개",
@@ -74,17 +64,11 @@ const catalog13: Record<string, string> = {
   "{n}mo ago": "{n}개월 전",
   "{n}w ago": "{n}주 전",
   "{n}y ago": "{n}년 전",
-  "{page} of {count}": "{count}페이지 중 {page}페이지",
   "{path} (open folder)": "{path}(폴더 열기)",
   "{pct}% watched": "{pct}% 시청",
-  "{quota} available": "{quota} 사용 가능",
-  "{rating}/5 ({count})": "{rating}/5 ({count})",
   "{repaired} fixed, {clean} already clean": "{repaired}개 수정, {clean}개 이미 정상",
   "{resolution}p above device max {maxResolution}p":
     "기기 최대 {maxResolution}p를 초과하는 {resolution}p",
-  "{selected}/{max} selected": "{selected}/{max}개 선택됨",
-  "{sharing} of {total} friends are sharing what they watch.":
-    "친구 {total}명 중 {sharing}명이 시청 활동을 공유하고 있습니다.",
   "{shown} of {total}": "{total}개 중 {shown}개",
   "{shown} of {total} file from your computer": "컴퓨터의 파일 {total}개 중 {shown}개",
   "{shown} of {total} files from your computer": "컴퓨터의 파일 {total}개 중 {shown}개",
@@ -93,8 +77,6 @@ const catalog13: Record<string, string> = {
   "{site} should be reachable in a moment. They're deploying right now. Refresh once their docs go live.":
     "{site}에 곧 접속할 수 있습니다. 현재 배포 중입니다. 문서가 공개되면 새로고침하세요.",
   "{size} saved": "{size} 저장됨",
-  "{source} list detected": "{source} 목록 감지됨",
-  "{staff} requested your diagnostics": "{staff}님이 진단 정보를 요청했습니다",
   "{start} to {end} · {dur}": "{start}~{end} · {dur}",
   "{start}-{end} of {total}": "{total}개 중 {start}-{end}",
   "{subtitle} · ranked by current popularity": "{subtitle} · 현재 인기도 순",
@@ -102,16 +84,11 @@ const catalog13: Record<string, string> = {
   "{s}s left": "{s}초 남음",
   "{themeName} theme": "{themeName} 테마",
   "{time} left": "{time} 남음",
-  "{title} actions": "{title} 작업",
-  "{title} adaptation poster": "{title} 각색 작품 포스터",
   "{title} blocks embedding from outside its site.":
     "{title}에서 외부 사이트의 콘텐츠 삽입을 차단했습니다.",
-  "{title} cover": "{title} 표지",
   "{title} image viewer": "{title} 이미지 뷰어",
-  "{title} internal cover": "{title} 내부 표지",
   "{title} on Harbor": "Harbor의 {title}",
   "{title} overview": "{title} 개요",
-  "{title} poster": "{title} 포스터",
   "{title} trailer": "{title} 예고편",
   "{title} will not come back in the Discovery Queue.":
     "{title} 작품은 탐색 대기열에 다시 표시되지 않습니다.",
@@ -130,7 +107,6 @@ const catalog13: Record<string, string> = {
   "{word} {n} seconds. Hold for options": "{word} {n}초. 길게 눌러 옵션 열기",
   "{word} {n} seconds. Hold for options#few": "{word} {n}초. 길게 눌러 옵션 열기#few",
   "{word} {n} seconds. Hold for options#one": "{word} {n}초. 길게 눌러 옵션 열기#one",
-  "{word} {n}s · hold for options": "{word} {n}초 · 길게 눌러 옵션 열기",
   "{w} wins, {n} nominations": "{w}회 수상, {n}회 후보",
   "· A debrid key (TorBox, Real-Debrid, etc.) is missing or expired.":
     "· debrid 키(TorBox, Real-Debrid 등)가 없거나 만료되었습니다.",
@@ -152,8 +128,6 @@ const catalog13: Record<string, string> = {
   "دوري MLS": "MLS 리그",
   "“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Harbor problem: pick another source, or give it a minute to finish caching and try again.":
     "‘캐시됨’은 애드온에서 해당 파일이 디브리드에 이미 저장되어 즉시 재생할 수 있다고 판단한다는 의미일 뿐입니다. 이 표시는 항상 정확하지 않으며, 실제로는 파일이 아직 없을 수도 있습니다. 이 경우 소스가 시작되지 않거나 짧고 손상된 클립이 재생됩니다. Harbor의 문제가 아닙니다. 다른 소스를 선택하거나 캐시가 완료되도록 잠시 기다린 후 다시 시도하세요.",
-  "← folder or .cbz / .zip": "← 폴더 또는 .cbz / .zip",
-  "← name it like the manga": "← 만화와 같은 이름으로 지정",
   "≈{count}m left": "약 {count}분 남음",
   "≈{count}s left": "약 {count}초 남음",
   "○ Mark watched": "○ 시청함으로 표시",

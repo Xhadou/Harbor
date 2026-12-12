@@ -41,15 +41,12 @@ import liveWeb from "./id/live-web";
 import nytTv from "./id/nyt-tv";
 
 const id: Record<string, string> = {
-  "collections.feed.more": "Muat koleksi lainnya",
-  "collections.feed.error": "Koleksi tidak dapat dimuat. Coba lagi.",
   "Show content ratings?": "Tampilkan rating konten?",
   "Age ratings and content notes when playback starts.":
     "Batas usia dan keterangan konten saat pemutaran dimulai.",
   ...torrentDialog,
   ...floatingPlayer,
   Translations: "Terjemahan",
-  "Translating…": "Menerjemahkan…",
   "Showing {lang}": "Menampilkan {lang}",
   "Show all": "Tampilkan semua",
   ...warhammerUniverse,

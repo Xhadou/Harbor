@@ -8,8 +8,6 @@ const mediaStart: Record<string, string> = {
   "start.ways": "Pour commencer",
   "start.live.playlist": "Ajoutez une liste de lecture avec son URL M3U.",
   "start.live.guide": "Ajoutez les programmes de vos chaînes.",
-  "start.manga.extensions": "Ajoutez des sources de manga depuis un dépôt de confiance.",
-  "start.server": "Connectez une bibliothèque sur votre propre serveur.",
 };
 
 export default mediaStart;

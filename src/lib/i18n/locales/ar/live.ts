@@ -169,7 +169,6 @@ const live: Record<string, string> = {
   summary: "الخلاصة",
   lineups: "التشكيلة",
   stats: "الإحصائيات",
-  "Failed to load match details.": "تعذر تحميل تفاصيل المباراة.",
   "No events available yet.": "لا توجد أحداث متاحة بعد.",
   "Lineups not available yet.": "التشكيلة غير متاحة بعد.",
   "Statistics not available yet.": "الإحصائيات غير متاحة بعد.",
@@ -186,18 +185,12 @@ const live: Record<string, string> = {
   "Connect any IPTV provider. Channels are sorted by category, EPG is pulled automatically when your provider supplies it, and playback runs through native libmpv.":
     "وصّل أي مزوّد IPTV. تُرتّب القنوات حسب الفئة، ويُجلب دليل البرامج تلقائيًا عندما يوفّره مزوّدك، ويعمل التشغيل عبر libmpv الأصلي.",
   "Connect a provider": "وصّل مزوّدًا",
-  "Multi-view": "العرض المتعدّد",
   "Four channels at once, pre-spawned and swap-ready.":
     "أربع قنوات في آنٍ واحد، مهيّأة مسبقًا وجاهزة للتبديل.",
-  "Live EPG": "دليل برامج مباشر",
   "Now-playing and a seven-day guide when your provider supplies it.":
     "ما يُعرض الآن ودليل لسبعة أيام عندما يوفّره مزوّدك.",
-  "Native libmpv": "libmpv الأصلي",
   "HEVC, HDR, TrueHD, plus real subtitle and audio menus.":
     "HEVC وHDR وTrueHD، إضافة إلى قوائم حقيقية للترجمة والصوت.",
-  "Local only": "محلي فقط",
-  "Credentials stored on this device. Nothing leaves your machine.":
-    "يتم تخزين بيانات الاعتماد على هذا الجهاز. لا يوجد شيء يغادر جهازك.",
   "M3U playlist": "قائمة M3U",
   "Direct .m3u or get.php URL with credentials baked in.":
     "رابط .m3u مباشر أو رابط get.php متضمنًا بيانات الاعتماد.",
@@ -360,10 +353,6 @@ const live: Record<string, string> = {
   "This playlist has no shows. It may be live channels only, or an Xtream login that exposes shows separately.":
     "لا تحتوي قائمة التشغيل هذه على مسلسلات. قد تكون قنوات مباشرة فقط، أو تسجيل دخول Xtream يعرض المسلسلات بشكل منفصل.",
   "No shows here.": "لا توجد مسلسلات هنا.",
-  "Showing {shown} of {total} movies. Search to find the rest.":
-    "عرض {shown} من {total} فيلم. ابحث للعثور على البقية.",
-  "Showing {shown} of {total} shows. Search to find the rest.":
-    "عرض {shown} من {total} مسلسل. ابحث للعثور على البقية.",
 };
 
 export default live;

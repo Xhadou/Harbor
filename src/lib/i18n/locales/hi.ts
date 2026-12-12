@@ -35,15 +35,12 @@ import liveWeb from "./hi/live-web";
 import nytTv from "./hi/nyt-tv";
 
 const hi: Record<string, string> = {
-  "collections.feed.more": "और संग्रह लोड करें",
-  "collections.feed.error": "संग्रह लोड नहीं हो सके। फिर से कोशिश करें।",
   "Show content ratings?": "कॉन्टेंट की रेटिंग दिखाएँ?",
   "Age ratings and content notes when playback starts.":
     "प्लेबैक शुरू होने पर उम्र की रेटिंग और कॉन्टेंट की जानकारी।",
   ...torrentDialog,
   ...floatingPlayer,
   Translations: "अनुवाद",
-  "Translating…": "अनुवाद हो रहा है…",
   "Showing {lang}": "{lang} दिखाया जा रहा है",
   "Show all": "सभी दिखाएँ",
   ...warhammerUniverse,

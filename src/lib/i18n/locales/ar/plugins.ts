@@ -6,10 +6,6 @@ const plugins: Record<string, string> = {
   "Plugins run in the desktop app. Open Harbor on your computer to add and manage them.":
     "تعمل المكوّنات الإضافية في تطبيق سطح المكتب. افتح Harbor على حاسوبك لإضافتها وإدارتها.",
   "Use plugins": "استخدام المكوّنات الإضافية",
-  "Plugins are small scripts that look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "المكوّنات الإضافية سكربتات صغيرة تبحث عن البثوث في مواقع لا يعرفها Harbor. كل ما هنا ثبّتّه أنت بنفسك من مستودعات اخترتها.",
-  "Ask every enabled plugin for streams when you press Play. Turn this off to pause them all without removing anything.":
-    "اطلب البثوث من كل مكوّن إضافي مفعّل عند الضغط على تشغيل. أوقف هذا الخيار لإيقاف الكل مؤقتًا دون إزالة أي شيء.",
   "Group by repository": "التجميع حسب المستودع",
   "Show one source per repository in the picker instead of one per plugin. Useful when a repository ships many small providers.":
     "اعرض مصدرًا واحدًا لكل مستودع في قائمة اختيار البث بدلًا من مصدر لكل مكوّن إضافي. مفيد عندما يضم المستودع كثيرًا من المزوّدين الصغار.",
@@ -34,12 +30,6 @@ const plugins: Record<string, string> = {
   Script: "سكربت",
   Verified: "موثّق",
   "v{version} available": "الإصدار v{version} متاح",
-  "Paused after {n} failures. Turn it back on to try again.":
-    "أُوقف مؤقتًا بعد {n} إخفاقًا. أعد تفعيله للمحاولة مجددًا.",
-  "Paused after {n} failures. Turn it back on to try again.#one":
-    "أُوقف مؤقتًا بعد {n} إخفاق. أعد تفعيله للمحاولة مجددًا.",
-  "Paused after {n} failures. Turn it back on to try again.#few":
-    "أُوقف مؤقتًا بعد {n} إخفاقات. أعد تفعيله للمحاولة مجددًا.",
   "Needs Harbor {version} or newer.": "يتطلب Harbor {version} أو أحدث.",
   "This file is not a stream plugin.": "هذا الملف ليس مكوّنًا إضافيًا للبث.",
   "Turned off by its repository.": "أوقفه مستودعه.",
@@ -99,12 +89,6 @@ const plugins: Record<string, string> = {
     "يعمل أي رابط GitHub، سواء كان raw أم لا. يضيف Harbor المسار /manifest.json عند غيابه. الصق عدة روابط لإضافتها كلها.",
   "Only https links are accepted.": "تُقبل روابط https فقط.",
   "That link did not answer.": "لم يستجب هذا الرابط.",
-  "This does not look like a plugin repository. Harbor expects { name, plugins } or a provider-script manifest with scrapers.":
-    "لا يبدو هذا مستودع مكوّنات إضافية. يتوقع Harbor بنية { name, plugins } أو ملف manifest لسكربتات المزوّدين يحتوي على scrapers.",
-  "This is a manga repository. Add it from the Manga page.":
-    "هذا مستودع مانغا. أضفه من صفحة المانغا.",
-  "These are compiled Android extensions (.cs3). Harbor runs script plugins only, so they cannot be installed here.":
-    "هذه إضافات أندرويد مُجمَّعة (.cs3). يشغّل Harbor إضافات نصية برمجية فقط، لذا لا يمكن تثبيتها هنا.",
   "This is a Stremio addon manifest. Add it from the Addons page instead.":
     "هذا ملف تعريف إضافة Stremio. أضفها من صفحة الإضافات بدلاً من ذلك.",
   "Already added.": "مضاف مسبقًا.",

@@ -3,8 +3,6 @@ const catalog07: Record<string, string> = {
   "Jina API key (optional)": "Klucz API Jina (opcjonalnie)",
   "Jina Reader": "Jina Reader",
   Join: "Dołącz",
-  "Join Harbor": "Dołącz do Harbor",
-  "Join group": "Dołącz do grupy",
   "Join the same network your TV is on, not the guest one.":
     "Połącz się z tą samą siecią co telewizor, a nie z siecią dla gości.",
   "Join this group to post and see what everyone is watching.":
@@ -34,8 +32,6 @@ const catalog07: Record<string, string> = {
   "Jump to latest": "Przejdź do najnowszych",
   "Jump to live edge": "Przejdź do bieżącego momentu transmisji",
   "Jump to now": "Przejdź do bieżącego momentu",
-  "Jump to page": "Przejdź do strony",
-  "Jump to spread": "Przejdź do rozkładówki",
   "Jump to start": "Przejdź na początek",
   "Jump to the top-bar search from anywhere.":
     "Przejdź do wyszukiwania na górnym pasku z dowolnego miejsca.",
@@ -90,7 +86,6 @@ const catalog07: Record<string, string> = {
   "New recovery key": "Nowy klucz odzyskiwania",
   Copy: "Kopiuj",
   Done: "Gotowe",
-  "Keep Dolby Vision, HDR10, HLG. Drop SDR.": "Zachowaj Dolby Vision, HDR10 i HLG. Odrzuć SDR.",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
     "Miej Harbor zawsze pod ręką. Zamykaj aplikację do zasobnika systemowego zamiast ją wyłączać i steruj nią z menu zasobnika. Te ustawienia są również na bieżąco odzwierciedlane w menu zasobnika.",
   "Keep Watching": "Oglądaj dalej",
@@ -103,12 +98,8 @@ const catalog07: Record<string, string> = {
   "Keep editing": "Kontynuuj edycję",
   "Keep frames for": "Zachowuj klatki przez",
   "Keep going": "Kontynuuj",
-  "Keep going in the manga behind the anime you've been watching":
-    "Czytaj dalej mangę, na której oparto oglądane przez Ciebie anime",
-  "Keep it": "Zachowaj",
   "Keep it under 280 characters": "Nie przekraczaj 280 znaków",
   "Keep it up": "Tak trzymaj",
-  "Keep original": "Zachowaj oryginał",
   "Keep picking": "Wybieraj dalej",
   "Keep same source on next episode": "Zachowaj to samo źródło w następnym odcinku",
   "Keep setting up": "Kontynuuj konfigurację",
@@ -121,11 +112,8 @@ const catalog07: Record<string, string> = {
   "Keep the next episode visible": "Pozostaw następny odcinek widoczny",
   "Keep the original look but apply your size and position.":
     "Zachowaj oryginalny wygląd, ale zastosuj własny rozmiar i położenie.",
-  "Keep the original look, scaled by your size. It multiplies the built-in size, so different releases can still differ.":
-    "Zachowaj oryginalny wygląd, przeskalowany zgodnie z wybranym rozmiarem. Powoduje to pomnożenie rozmiaru zapisanego w pliku, więc poszczególne wydania nadal mogą się różnić.",
   "Keep the presence visible when playback is paused.":
     "Aktywność pozostaje widoczna po wstrzymaniu odtwarzania.",
-  "Keep typing, or paste the full list URL.": "Pisz dalej lub wklej pełny adres URL listy.",
   "Keep watching": "Oglądaj dalej",
   "Keep your local time visible during fullscreen playback and choose how it looks.":
     "Wyświetlaj lokalny czas podczas odtwarzania pełnoekranowego i wybierz wygląd zegara.",
@@ -167,7 +155,6 @@ const catalog07: Record<string, string> = {
   "Kung Fu & Chaos": "Kung-fu i chaos",
   LANGUAGE: "JĘZYK",
   "LOOK & FEEL": "WYGLĄD",
-  LTR: "LTR",
   "Label the subfolders inside the folder you pick, and each one becomes its own set (like Heroes or Cats). Loose images in the folder go to Uploads.":
     "Nazwij podfoldery w wybranym folderze, a każdy z nich stanie się osobnym zestawem (np. Bohaterowie lub Koty). Obrazy znajdujące się bezpośrednio w folderze trafią do zestawu Przesłane.",
   "Landmark winners in science fiction and fantasy":
@@ -178,8 +165,6 @@ const catalog07: Record<string, string> = {
   "Languages & subtitles": "Języki i napisy",
   "Languages on the TV": "Języki w telewizorze",
   Large: "Duży",
-  "Large centered cover on a dark card with the disc behind it.":
-    "Duża, wyśrodkowana okładka na ciemnej karcie, z płytą za nią.",
   Larger: "Większy",
   Largest: "Największe",
   "Largest Lead": "Najwyższe prowadzenie",
@@ -194,11 +179,9 @@ const catalog07: Record<string, string> = {
     "Poprzednie źródło nie było jeszcze faktycznie zapisane w pamięci podręcznej usługi debrid. Próba innego.",
   "Last synced {n}s ago.": "Ostatnia synchronizacja {n} s temu.",
   "Last updated {ago}": "Ostatnia aktualizacja: {ago}",
-  "Last watched {when}": "Ostatnio oglądano: {when}",
   "Late Night": "Późna noc",
   "Late Show": "Późny seans",
   "Late-night chapters": "Nocne rozdziały",
-  "Late-night sci-fi crew": "Nocna ekipa science fiction",
   Later: "Później",
   Latest: "Najnowsze",
   "Laugh Out Loud": "Śmiech na całego",
@@ -206,7 +189,6 @@ const catalog07: Record<string, string> = {
     "Po uruchomieniu Harbor od razu przechodź do Big Picture",
   "Launch straight into Big Picture when Harbor starts. Press Esc at any time to leave.":
     "Po uruchomieniu Harbor od razu przechodź do Big Picture. Aby wyjść, w dowolnym momencie naciśnij Esc.",
-  Layout: "Układ",
   "Layout editor": "Edytor układu",
   "Layout name": "Nazwa układu",
   "Layout, time format and volume style apply when you save.":
@@ -223,14 +205,12 @@ const catalog07: Record<string, string> = {
   "Leave & watch live": "Opuść i oglądaj na żywo",
   "Leave Big Picture": "Opuść Big Picture",
   "Leave Big Picture and open settings": "Opuść tryb Big Picture i otwórz ustawienia",
-  "Leave a comment. No links.": "Dodaj komentarz. Bez linków.",
   "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
     "Zostaw puste, aby wyłączyć. Wpisz adres URL, aby użyć własnego serwera. Tryb prywatny poniżej w obu przypadkach wstrzymuje cały kontakt.",
   "Leave empty to use your RPDB key above. Or paste":
     "Pozostaw puste, aby użyć powyższego klucza RPDB. Możesz też wkleić",
   "Leave everything below it alone. Scroll down, click {b1}, then {b2}. Copy the long string it shows you (you only see it once) and bring it back here.":
     "Pozostałych ustawień poniżej nie zmieniaj. Przewiń w dół, kliknij {b1}, a następnie {b2}. Skopiuj wyświetlony długi ciąg znaków (pojawi się tylko raz) i wróć tutaj.",
-  "Leave group": "Opuść grupę",
   "Leave room": "Opuść pokój",
   "Leave setup": "Opuść konfigurację",
   "Leave setup?": "Opuścić konfigurację?",
@@ -244,7 +224,6 @@ const catalog07: Record<string, string> = {
   "Leave without saving?": "Opuścić bez zapisywania?",
   Left: "Do lewej",
   "Left edge": "Lewa krawędź",
-  "Left to right": "Od lewej do prawej",
   "Leftover installers from past updates, cached trailers, and casting scratch files. Harbor clears old ones on launch, keeping only the most recent installer.":
     "Pozostałe instalatory z wcześniejszych aktualizacji, zwiastuny w pamięci podręcznej i pliki robocze przesyłania. Harbor usuwa stare pliki przy uruchomieniu, zachowując tylko najnowszy instalator.",
   Legal: "Informacje prawne",
@@ -252,8 +231,6 @@ const catalog07: Record<string, string> = {
   "Leone, Corbucci, dust and dynamite": "Leone, Corbucci, kurz i dynamit",
   Less: "Mniej",
   "Less bass": "Mniej basów",
-  "Let structural tiers auto-apply": "Zezwalaj na automatyczne stosowanie poziomów strukturalnych",
-  "Let the TV keep its own theme": "Zachowaj osobny motyw telewizora",
   "Let your Discord friends see what you are watching, with the show poster and a live progress bar.":
     "Pozwól znajomym na Discordzie zobaczyć, co oglądasz, wraz z plakatem i aktualizowanym na żywo paskiem postępu.",
   "Let your Discord friends see what you are watching, with the show poster and a live progress bar. Desktop only, and only your own Discord client is involved (nothing touches a Harbor server).":
@@ -262,7 +239,6 @@ const catalog07: Record<string, string> = {
     "Wyświetlaj tło całej strony bez górnej okładki.",
   "Let your graphics card do the heavy lifting of decoding video. It saves battery and keeps the CPU cool. Auto is right for almost everyone; only switch if playback looks wrong or won't start.":
     "Pozwól karcie graficznej przejąć wymagające zadanie dekodowania wideo. Oszczędza to baterię i zmniejsza obciążenie procesora. Tryb automatyczny jest odpowiedni dla niemal wszystkich, zmień go tylko wtedy, gdy obraz jest nieprawidłowy lub odtwarzanie się nie rozpoczyna.",
-  "Letter spacing": "Odstępy między literami",
   Letterboxd: "Letterboxd",
   "Letterboxd Reviews": "Recenzje z Letterboxd",
   "Letterboxd connection": "Połączenie z Letterboxd",
@@ -275,7 +251,6 @@ const catalog07: Record<string, string> = {
   "Library & metadata": "Biblioteka i metadane",
   "Library and addons will sync in once you're past setup.":
     "Biblioteka i dodatki zsynchronizują się po zakończeniu konfiguracji.",
-  "Library intelligence": "Inteligentna biblioteka",
   "Library is empty. Nothing to repair.": "Biblioteka jest pusta. Nie ma czego naprawiać.",
   "Library is everything from Stremio, Trakt, and this device; Hide watched leaves only what you haven't watched yet. History is what you've watched. Local is files on your computer.":
     "Biblioteka obejmuje wszystko ze Stremio, Trakt i tego urządzenia; „Ukryj obejrzane” pozostawia tylko tytuły, których jeszcze nie obejrzano. Historia zawiera obejrzane tytuły. Pliki lokalne znajdują się na komputerze.",
@@ -290,7 +265,6 @@ const catalog07: Record<string, string> = {
   "Share a collection on the Collections page to show it here.":
     "Udostępnij kolekcję na stronie Kolekcje, aby pokazać ją tutaj.",
   "Add a collection": "Dodaj kolekcję",
-  "Library sources": "Źródła biblioteki",
   "Library, watch progress, and addon collection sync from this account.":
     "Biblioteka, postęp oglądania i kolekcja dodatków są synchronizowane z tego konta.",
   "Library, watch progress, and addons are syncing.":
@@ -302,29 +276,20 @@ const catalog07: Record<string, string> = {
   "Lighter (w300)": "Lżejsza (w300)",
   "Lightest, for weaker cards.": "Najlżejsze, dla słabszych kart graficznych.",
   "Lights Out": "Światła zgaszone",
-  "Like comment": "Polub komentarz",
   "Like list": "Polub listę",
   "Liked Films": "Polubione filmy",
-  "Likely cam": "Prawdopodobnie nagranie z kina",
   "Limit reached": "Osiągnięto limit",
   "Limited Series & Miniseries": "Seriale limitowane i miniseriale",
-  "Line height": "Interlinia",
   "Line spacing": "Interlinia",
-  "Line tracker": "Wskaźnik wiersza",
-  "Line {line}": "Wiersz {line}",
-  "Line-free video mode": "Tryb obrazu bez linii",
   "Lineups not available yet.": "Składy nie są jeszcze dostępne.",
   Link: "Link",
   "Link Letterboxd and the films and lists you keep there show up right here.":
     "Połącz konto Letterboxd, a filmy i listy, które tam prowadzisz, pojawią się właśnie tutaj.",
   "Link Simkl and everything you watch shows up right here.":
     "Połącz konto Simkl, a wszystko, co oglądasz, pojawi się właśnie tutaj.",
-  "Link a title": "Połącz tytuł",
   "Link and social": "Linki i profile społecznościowe",
   "Link copied": "Link skopiowany",
-  "Linked to a real Stremio account.": "Powiązano z prawdziwym kontem Stremio.",
   "Links are not allowed in comments": "Linki w komentarzach są niedozwolone",
-  "Links open in a new tab automatically.": "Linki są automatycznie otwierane w nowej karcie.",
   "Liquid Glass": "Płynne szkło",
   "Liquid glass": "Płynne szkło",
   List: "Lista",
@@ -335,8 +300,6 @@ const catalog07: Record<string, string> = {
   "List renamed": "Zmieniono nazwę listy",
   "List settings": "Ustawienia listy",
   "List view": "Widok listy",
-  "Listed collections will appear in community browse when that rolls out.":
-    "Publiczne kolekcje pojawią się w sekcji społeczności po udostępnieniu tej funkcji.",
   Listen: "Posłuchaj",
   Listening: "Słucham",
   "Listening for Harbors": "Wyszukiwanie instancji Harbor",
@@ -344,7 +307,6 @@ const catalog07: Record<string, string> = {
   Lists: "Listy",
   Literary: "Literacki",
   "Live & Upcoming": "Na żywo i wkrótce",
-  "Live EPG": "EPG na żywo",
   "Live TV caches": "Pamięć podręczna telewizji na żywo",
   "Live TV can't be synced in a watch party, so playing {name} will leave your party. Everyone else can keep watching together.":
     "Telewizji na żywo nie można synchronizować podczas wspólnego oglądania, więc odtworzenie {name} spowoduje opuszczenie wspólnego oglądania. Pozostali mogą nadal oglądać razem.",
@@ -352,28 +314,22 @@ const catalog07: Record<string, string> = {
   "Live TV reminder": "Przypomnienie o telewizji na żywo",
   "Live TV source": "Źródło telewizji na żywo",
   "Live TV sources": "Źródła telewizji na żywo",
-  "Live TV · {scope} · {minutes} min lead":
-    "Telewizja na żywo · {scope} · wyprzedzenie {minutes} min",
   "Live Wire": "Wulkan energii",
   "Live action": "Produkcja aktorska",
   "Live channel": "Kanał na żywo",
   "Live controller preview": "Podgląd kontrolera na żywo",
   "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
     "Skanowanie twarzy na żywo wczytuje modele AI na urządzeniu i może znacznie zwiększyć użycie pamięci RAM, procesora i układu graficznego podczas odtwarzania. Wyłącz tę funkcję, jeśli Harbor zwalnia lub urządzenie się nagrzewa.",
-  "Live for everyone": "Dostępny publicznie",
   "Live preview": "Podgląd na żywo",
   "Live preview is on. Done and Save both keep what you've picked as your Custom theme. Reset reverts the editor to the saved palette.":
     "Podgląd na żywo jest włączony. Zarówno Gotowe, jak i Zapisz zachowują wybrane ustawienia jako motyw niestandardowy. Resetuj przywraca w edytorze zapisaną paletę.",
   "Live state of Harbor's own P2P engine on this machine.":
     "Bieżący stan własnego silnika P2P Harbor na tym urządzeniu.",
-  "Live streams that actually work.": "Transmisje na żywo, które naprawdę działają.",
   "Live sync": "Synchronizacja na żywo",
   "Live web": "Internet na żywo",
-  "Live web (Jina Reader)": "Sieć na żywo (Jina Reader)",
   "Live-injected into the document. Use it to retheme buttons, change spacing, recolor anything.":
     "Wstrzykiwany do dokumentu na żywo. Użyj go, aby zmienić wygląd przycisków, odstępy lub dowolne kolory.",
   "Living-room focus, floating glass chrome.": "Do salonu, z pływającą szklaną oprawą.",
-  "Ln {line}, Col {col}": "Wiersz {line}, kolumna {col}",
   "Load a .srt or .ass from your computer": "Wczytaj plik .srt lub .ass z komputera",
   "Load effect": "Efekt wczytywania",
   "Load file": "Wczytaj plik",
@@ -386,24 +342,11 @@ const catalog07: Record<string, string> = {
   "Loaded {name}": "Wczytano {name}",
   Loading: "Wczytywanie",
   "Loading Letterboxd…": "Wczytywanie Letterboxd…",
-  "Loading book collections…": "Wczytywanie kolekcji książek…",
   "Loading channels…": "Ładowanie kanałów…",
-  "Loading chapter": "Wczytywanie rozdziału",
-  "Loading chapter list…": "Wczytywanie listy rozdziałów…",
-  "Loading chapter...": "Wczytywanie rozdziału...",
-  "Loading chapters...": "Wczytywanie rozdziałów...",
-  "Loading chapter…": "Wczytywanie rozdziału…",
-  "Loading eBook…": "Wczytywanie e-booka…",
-  "Loading environment details…": "Wczytywanie szczegółów środowiska…",
   "Loading episodes...": "Wczytywanie odcinków...",
-  "Loading extensions...": "Wczytywanie rozszerzeń...",
-  "Loading extensions…": "Wczytywanie rozszerzeń…",
   "Loading favorites from other providers…": "Wczytywanie ulubionych od innych dostawców…",
   "Loading favorites…": "Wczytywanie ulubionych…",
   "Loading friends' reviews…": "Wczytywanie recenzji znajomych…",
-  "Loading groups": "Wczytywanie grup",
-  "Loading history": "Wczytywanie historii",
-  "Loading models…": "Wczytywanie modeli…",
   "Loading more channels ({n1} of {n2})": "Wczytywanie kolejnych kanałów ({n1} z {n2})",
   "Loading more channels ({shown} of {total})": "Wczytywanie kolejnych kanałów ({shown} z {total})",
   "Loading more collections...": "Wczytywanie kolejnych kolekcji...",
@@ -416,7 +359,6 @@ const catalog07: Record<string, string> = {
     "Wczytywanie programu… W tym czasie kanały są już gotowe do odtwarzania.",
   "Loading settings": "Wczytywanie ustawień",
   "Loading shows...": "Wczytywanie seriali...",
-  "Loading sources...": "Wczytywanie źródeł...",
   "Loading subtitle addons…": "Wczytywanie dodatków z napisami…",
   "Loading the catalog": "Wczytywanie katalogu",
   "Loading trailer": "Wczytywanie zwiastuna",
@@ -426,7 +368,6 @@ const catalog07: Record<string, string> = {
   "Loading your history…": "Wczytywanie historii…",
   "Loading your library...": "Wczytywanie Twojej biblioteki...",
   "Loading your library…": "Wczytywanie Twojej biblioteki…",
-  "Loading your manga sources": "Wczytywanie źródeł mangi",
   "Loading {hostname}": "Wczytywanie {hostname}",
   "Loading {label}": "Wczytywanie: {label}",
   "Loading {name}...": "Wczytywanie: {name}...",
@@ -437,16 +378,12 @@ const catalog07: Record<string, string> = {
     "Wczytuje plik kopii zapasowej i zastępuje nim obecną konfigurację. To idealne rozwiązanie na nowym komputerze. Logowanie do Stremio na tym urządzeniu pozostanie bez zmian.",
   "Loads full-resolution artwork instead of the lighter, softer version.":
     "Wczytuje grafiki w pełnej rozdzielczości zamiast ich lżejszej, mniej ostrej wersji.",
-  "Loads full-resolution episode artwork (original) instead of lighter w300 images. Turn off for slow connections or low-end devices.":
-    "Wczytuje grafiki odcinków w pełnej rozdzielczości (oryginały) zamiast lżejszych obrazów w300. Wyłącz przy wolnych połączeniach lub na mniej wydajnych urządzeniach.",
   "Loads more of the video ahead of time before playing. Smoother on weak connections, uses a little more memory and takes a moment longer to start.":
     "Wczytuje z wyprzedzeniem większą część filmu przed odtwarzaniem. Zapewnia płynniejsze działanie przy słabym połączeniu, zużywa nieco więcej pamięci i uruchamia się odrobinę dłużej.",
   Local: "Lokalne",
   "Local engine": "Silnik lokalny",
   "Local engine address": "Adres lokalnego silnika",
-  "Local folder": "Folder lokalny",
   "Local library": "Biblioteka lokalna",
-  "Local only": "Tylko lokalnie",
   "Local playback preference (Ask / Play local / Stream)":
     "Preferencja odtwarzania lokalnego (Pytaj / Odtwarzaj lokalnie / Strumieniuj)",
   "Local storage is full, these ratings live on your account only.":
@@ -461,18 +398,13 @@ const catalog07: Record<string, string> = {
   "Lock player controls ({binding})": "Zablokuj elementy sterujące odtwarzacza ({binding})",
   "Lock sidebar tabs": "Zablokuj karty paska bocznego",
   "Lock to season server": "Przypisz do serwera sezonu",
-  "Locked until": "Zablokowano do",
   "Locks only activate once a PIN is set.":
     "Blokady zostaną aktywowane dopiero po ustawieniu PIN-u.",
-  "Login to Stremio": "Zaloguj się do Stremio",
   Logo: "Logo",
   "Logo & app icon": "Logo i ikona aplikacji",
   "Logo & icon": "Logo i ikona",
-  "Logo URL (optional, auto-detected if blank)":
-    "URL logo (opcjonalny, wykrywany automatycznie, jeśli pole jest puste)",
   "Logo position": "Położenie logo",
   "Logo reset to default": "Przywrócono domyślne logo",
-  "Logo size": "Rozmiar logo",
   Logos: "Logo",
   "Logos and backdrops where TMDB comes up empty.": "Logo i tła, gdy w TMDB ich brakuje.",
   "Lone Stars": "Samotne gwiazdy",
@@ -480,28 +412,22 @@ const catalog07: Record<string, string> = {
   "Long Balls %": "Skuteczność długich podań",
   "Long string with a colon in it. Copy it. Paste it into the":
     "Długi ciąg zawierający dwukropek. Skopiuj go i wklej w polu",
-  "Long strip": "Długi pasek",
   "Long-press the box to paste.": "Przytrzymaj pole, aby wkleić.",
   "Long-running comforts and new chapters worth pressing play on.":
     "Sprawdzone seriale i nowe rozdziały, dla których warto nacisnąć przycisk odtwarzania.",
   "Longest binge": "Najdłuższy maraton",
   Look: "Wygląd",
-  "Look any of them up on Charity Navigator":
-    "Sprawdź dowolną z tych organizacji w Charity Navigator",
   "Look at your TV.": "Spójrz na telewizor.",
   "Look at your TV. It is already showing a new code. Scan that one.":
     "Spójrz na telewizor. Jest już na nim wyświetlany nowy kod. Zeskanuj go.",
   "Look offline to others": "Pokazuj innym status offline",
   'Looking for "{q}"': "Wyszukiwanie „{q}”",
-  "Looking for Harbor in your browser, the phone remote, or the manga reader remote? They moved to the Remotes page.":
-    "Szukasz Harbor w przeglądarce, pilota na telefon lub pilota czytnika mangi? Znajdziesz je teraz na stronie Piloty.",
   "Looking for peers…": "Wyszukiwanie peerów…",
   "Looking for sources": "Wyszukiwanie źródeł",
   "Looking for sources…": "Wyszukiwanie źródeł…",
   "Looking for subtitles…": "Wyszukiwanie napisów…",
   "Looking for who is on screen": "Rozpoznawanie osób na ekranie",
   "Looking...": "Wyszukiwanie...",
-  "Looking…": "Wyszukiwanie…",
   "Looks good": "Wszystko w porządku",
   "Looks like a re-configure of {name}. We'll replace the existing entry so you don't end up with two copies.":
     "Wygląda na to, że ponownie konfigurujesz dodatek {name}. Zastąpimy istniejący wpis, aby uniknąć dwóch kopii.",
@@ -519,8 +445,6 @@ const catalog07: Record<string, string> = {
   "Lower subtitles": "Przesuń napisy niżej",
   "Lower volume (hold Shift for big steps).":
     "Zmniejsz głośność (przytrzymaj Shift, aby zmieniać ją większymi krokami).",
-  "Loyalties shatter as the survivors realize the enemy has been among them all along.":
-    "Lojalność zostaje wystawiona na próbę, gdy ocaleni zdają sobie sprawę, że wróg przez cały czas był wśród nich.",
   "Lunch-break comedies and slow-cooker dramas, ready when you are.":
     "Komedie na przerwę obiadową i wolno rozkręcające się dramaty, gotowe, gdy zechcesz.",
   M: "mies.",
@@ -531,12 +455,10 @@ const catalog07: Record<string, string> = {
   MAL: "MAL",
   "MAL Client ID": "Identyfikator klienta MAL",
   "MAL Score": "Ocena MAL",
-  "MAL rows": "Wiersze MAL",
   MB: "MB",
   MDBList: "MDBList",
   "MDBList API key": "Klucz API MDBList",
   "MDBList · Letterboxd and Trakt scores": "MDBList · wyniki Letterboxd i Trakt",
-  "MDBList's aggregate score across all sources.": "Łączna ocena MDBList ze wszystkich źródeł.",
   "MGM+": "MGM+",
   "MKV container unsupported": "Kontener MKV nie jest obsługiwany",
   MLB: "MLB",
@@ -563,7 +485,6 @@ const catalog07: Record<string, string> = {
   "Make it bigger for a TV across the room, smaller for a desk monitor.":
     "Zwiększ go dla telewizora oglądanego z drugiego końca pokoju lub zmniejsz dla monitora na biurku.",
   "Make it yours": "Dostosuj do siebie",
-  "Make one folder for your library.": "Utwórz jeden folder na swoją bibliotekę.",
   "Make sure the Roku is powered on and on the same Wi-Fi as your computer.":
     "Upewnij się, że Roku jest włączone i połączone z tą samą siecią Wi-Fi co komputer.",
   "Make the featured banner on Home bigger and sharper.":
@@ -571,14 +492,8 @@ const catalog07: Record<string, string> = {
   "Make this the primary profile": "Ustaw jako profil główny",
   "Make your first collection": "Utwórz pierwszą kolekcję",
   "Make your own": "Utwórz własny",
-  "Make your own in the Theme Studio, or import one a friend shared.":
-    "Utwórz własny motyw w Studiu motywów lub zaimportuj motyw udostępniony przez znajomego.",
-  "Make your own source": "Utwórz własne źródło",
   Manage: "Zarządzaj",
-  "Manage Servers": "Zarządzaj serwerami",
   "Manage addon": "Zarządzaj dodatkiem",
-  "Manage connection": "Zarządzaj połączeniem",
-  "Manage eBook sources": "Zarządzaj źródłami e-booków",
   "Manage every place Harbor can read from, whether it lives on disk or across the web.":
     "Zarządzaj wszystkimi miejscami, z których Harbor może odczytywać treści, zarówno na dysku, jak i w internecie.",
   "Manage members and posts": "Zarządzaj członkami i postami",
@@ -588,39 +503,23 @@ const catalog07: Record<string, string> = {
   "Managed Plex, Emby, or Jellyfin, running in minutes with no hardware and no Docker.":
     "Zarządzany Plex, Emby lub Jellyfin, uruchamiany w kilka minut, bez własnego sprzętu i Dockera.",
   Manager: "Menedżer",
-  Managers: "Menedżerowie",
-  "Manga adaptation": "Adaptacja mangi",
-  "Manga browse cache": "Pamięć podręczna przeglądania mangi",
-  "Manga cannot be matched to a Harbor title yet, so {n} were left out.":
-    "Mangi nie można jeszcze dopasować do tytułu w Harbor, dlatego pominięto {n} tytułów.",
-  "Manga reader remote": "Pilot czytnika mangi",
-  "Manga sources": "Źródła mangi",
   "Manic Heart": "Szalone serce",
   "Manifest URL": "Adres URL manifestu",
   "Manifest URL copied": "Skopiowano adres URL manifestu",
   "Manual deploy with wrangler": "Ręczne wdrożenie za pomocą wrangler",
-  "Manual mode: clicking Play opens the source picker here.":
-    "Tryb ręczny: kliknięcie przycisku Odtwórz otwiera tutaj wybór źródła.",
   "Manual offset": "Ręczne przesunięcie",
   "Manual picker": "Ręczny wybór",
   "Manual source FPS": "Ręczne ustawienie FPS źródła",
-  "Maps HDR down to SDR with bt.2446a. Works on any display. Pick this if HDR looks washed-out or grey.":
-    "Konwertuje HDR na SDR za pomocą bt.2446a. Działa na każdym ekranie. Wybierz tę opcję, jeśli obraz HDR wygląda na wyblakły lub szary.",
   "Maps HDR sources to SDR using bt.2446a. Recommended on SDR displays.":
     "Mapuje źródła HDR do SDR przy użyciu bt.2446a. Zalecane na wyświetlaczach SDR.",
   "Mark all read": "Oznacz wszystkie jako przeczytane",
-  "Mark as Read": "Oznacz jako przeczytane",
   "Mark season as unwatched": "Oznacz sezon jako nieobejrzany",
   "Mark season as watched": "Oznacz sezon jako obejrzany",
   "Mark watched": "Oznacz jako obejrzane",
   "Mark watched button": "Przycisk Oznacz jako obejrzane",
   "Mark watched on Trakt": "Oznacz jako obejrzane w Trakt",
-  "Mark watched up to here": "Oznacz do tego miejsca jako obejrzane",
-  "Marked as read": "Oznaczono jako przeczytane",
-  "Marked as unread": "Oznaczono jako nieprzeczytane",
   "Marked as watched": "Oznaczono jako obejrzane",
   "Marked watched": "Oznaczono jako obejrzane",
-  "Marks every recurrence of this phrase": "Oznacza każde wystąpienie tej frazy",
   "Marks movies and shows across Home, the catalogs, and detail pages when a matching file already exists in your local library.":
     "Oznacza filmy i seriale na ekranie głównym, w katalogach i na stronach szczegółów, gdy pasujący plik znajduje się już w bibliotece lokalnej.",
   Marquee: "Baner przewijany",
@@ -632,17 +531,14 @@ const catalog07: Record<string, string> = {
   "Match evidence": "Podstawa dopasowania",
   "Match the picture quality to your computer, smooth out weak connections, and fine-tune the mpv engine with plain-language controls.":
     "Dostosuj jakość obrazu do swojego komputera, popraw płynność przy słabym połączeniu i precyzyjnie skonfiguruj silnik mpv za pomocą prostych ustawień.",
-  "Match this computer": "Dopasuj do tego komputera",
   "Match with TMDB": "Dopasuj przez TMDB",
   Matched: "Dopasowane",
   "Matching moments": "Dopasowywanie momentów",
   "Matching the details": "Dopasowywanie szczegółów",
-  "Matching titles to Harbor": "Dopasowywanie tytułów do Harbor",
   Max: "Maks.",
   "Max badges per card": "Maksymalna liczba odznak na karcie",
   "Max scores per card": "Maksymalna liczba ocen na kartę",
   "Max size (GB)": "Maks. rozmiar (GB)",
-  "Max {count} files.": "Maksymalnie {count} plików.",
   "Max {n} GB": "Maks. {n} GB",
   "Maximalist Musicals": "Maksymalistyczne musicale",
   Maximize: "Maksymalizacja",
@@ -661,21 +557,16 @@ const catalog07: Record<string, string> = {
   "Memory cap": "Limit pamięci",
   "Men of History": "Mężowie historii",
   Menu: "Menu",
-  "Menu / Options": "Menu / Opcje",
-  "Menu items": "Elementy menu",
   Merged: "Połączone",
   Message: "Wiadomość",
   Metacritic: "Metacritic",
   Metadata: "Metadane",
-  "Metadata & translation": "Metadane i tłumaczenie",
   "Metadata export": "Eksport metadanych",
   "Metadata language": "Język metadanych",
   "Metadata providers": "Dostawcy metadanych",
   "Metadata providers (TMDB, OMDb, RPDB, MDBList, Fanart, TVDB)":
     "Dostawcy metadanych (TMDB, OMDb, RPDB, MDBList, Fanart, TVDB)",
   Metascore: "Metascore",
-  "Metascore (0-100), colored green / yellow / red.":
-    "Metascore (0-100), oznaczony kolorem zielonym, żółtym lub czerwonym.",
   Mexico: "Meksyk",
   Mid: "Średni",
   "Midday Lineup": "Południowy repertuar",
@@ -689,12 +580,8 @@ const catalog07: Record<string, string> = {
   Minecraft: "Minecraft",
   Minimal: "Minimalistyczny",
   "Minimal source rows": "Minimalistyczne wiersze źródeł",
-  "Minimize panel": "Minimalizuj panel",
-  "Minimize to preview (Esc)": "Minimalizuj do podglądu (Esc)",
   "Minimum file size": "Minimalny rozmiar pliku",
   "Minimum file size (local scan)": "Minimalny rozmiar pliku (skanowanie lokalne)",
-  "Mirror plays + ratings to Trakt.tv. Uses Trakt's device flow: enter a short code in your browser.":
-    "Przesyłaj odtworzenia i oceny do Trakt.tv. Funkcja korzysta z autoryzacji urządzenia Trakt: wpisz krótki kod w przeglądarce.",
   "Missing AudD key": "Brak klucza AudD",
   "Missing Gemini API key": "Brak klucza API Gemini",
   "Mix surround sound down to stereo": "Miksuj dźwięk przestrzenny do stereo",
@@ -731,17 +618,13 @@ const catalog07: Record<string, string> = {
   "More Movies": "Więcej filmów",
   "More Series": "Więcej seriali",
   "More actions": "Więcej działań",
-  "More avatars coming soon": "Wkrótce pojawi się więcej awatarów",
-  "More by {author}": "Więcej od autora {author}",
   "More for {name}": "Więcej dla: {name}",
   "More from a Favorite Director": "Więcej od ulubionego reżysera",
   "More like this": "Więcej podobnych",
-  "More of what you love.": "Więcej tego, co lubisz.",
   "More options": "Więcej opcji",
   "More picture shaders": "Więcej shaderów obrazu",
   "More ratings": "Więcej ocen",
   "More shaders": "Więcej shaderów",
-  "More soon": "Wkrótce więcej",
   "More stories like these": "Więcej podobnych historii",
   "More subtitle options": "Więcej opcji napisów",
   "More timing controls": "Więcej ustawień synchronizacji",
@@ -754,12 +637,9 @@ const catalog07: Record<string, string> = {
   "Most Popular on MAL": "Najpopularniejsze na MAL",
   "Most common cause: this account is at its max simultaneous connections. Close other devices and players using these credentials.":
     "Najczęstsza przyczyna: to konto osiągnęło limit jednoczesnych połączeń. Zamknij inne urządzenia i odtwarzacze korzystające z tych danych logowania.",
-  "Most computers · the default": "Większość komputerów · ustawienie domyślne",
-  "Most installed": "Najczęściej instalowane",
   "Most popular performers right now": "Najpopularniejsi obecnie aktorzy i aktorki",
   "Most popular, critically acclaimed, award winners and more":
     "Najpopularniejsze, najwyżej oceniane przez krytyków, nagradzane i nie tylko",
-  "Most read right now": "Najczęściej czytane teraz",
   "Most seeders": "Najwięcej seedujących",
 };
 

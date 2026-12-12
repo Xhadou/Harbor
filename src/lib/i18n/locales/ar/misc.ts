@@ -18,7 +18,6 @@ const misc: Record<string, string> = {
   "Close · Esc": "إغلاق · Esc",
   "Esc or click outside to close": "اضغط Esc أو انقر خارجًا للإغلاق",
   "Press T": "اضغط T",
-  "Align {dir}": "محاذاة {dir}",
   "Failed: {message}": "فشل: {message}",
   "Remove {name}": "إزالة {name}",
   "Override {name}": "تجاوز {name}",
@@ -27,11 +26,8 @@ const misc: Record<string, string> = {
   "Search title…": "ابحث عن عنوان…",
   "Search actors, directors…": "ابحث عن ممثلين ومخرجين…",
   "Search countries...": "ابحث عن دول...",
-  "Empty — click to add filters": "فارغ، انقر لإضافة مرشّحات",
   "Add a TMDB key to browse by this filter.": "أضف مفتاح TMDB للتصفّح حسب هذا المرشّح.",
   "Add a TMDB key in settings first": "أضف مفتاح TMDB في الإعدادات أولًا",
-  "Add a TMDB key above to unlock this.": "أضف مفتاح TMDB أعلاه لفتح هذا.",
-  "Add an OMDb key above to unlock this.": "أضف مفتاح OMDb أعلاه لفتح هذا.",
   "Add a TMDB key in Settings to see cast, related titles, and trailers here.":
     "أضف مفتاح TMDB في الإعدادات لرؤية طاقم العمل والعناوين ذات الصلة والإعلانات هنا.",
 
@@ -76,7 +72,6 @@ const misc: Record<string, string> = {
   "This replaces your current Harbor setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Harbor reloads when it finishes.":
     "سيستبدل هذا إعدادات Harbor الحالية (المظهر، الرئيسية، الإعدادات، الإضافات، الملفات الشخصية...) بـ {n} من المدخلات المحفوظة في هذا الملف. لن يتأثر حساب Stremio. سيعاد تشغيل Harbor عند الانتهاء.",
   "an unknown date": "تاريخ غير معروف",
-  "Saved {when} from Harbor {app}.": "تم الحفظ في {when} من Harbor {app}.",
   "Restoring...": "جاري الاستعادة...",
   "Restore and reload": "استعادة وإعادة تشغيل",
 
@@ -109,21 +104,12 @@ const misc: Record<string, string> = {
   Filler: "حشو",
   "{name}'s {sub}": "{sub} الخاص بـ {name}",
 
-  "Tune picks": "ضبط الاختيارات",
-  "Tune your Top Picks": "اضبط أبرز اختياراتك",
   "Reset to default": "الإعادة إلى الافتراضي",
 
   "Save look": "حفظ المظهر",
-  "Save this look as a template": "حفظ هذا المظهر كقالب",
-  "Save as a new template": "الحفظ كقالب جديد",
-  "Name your first template": "سمِّ قالبك الأول",
-  "New template name": "اسم القالب الجديد",
-  "Name (optional)": "الاسم (اختياري)",
   "Overwrite {name} with this look": "استبدال {name} بهذا المظهر",
   "Set as theme backdrop": "تعيين كخلفية للسمة",
   "Click to apply · Right-click to delete": "انقر للتطبيق · انقر بالزرّ الأيمن للحذف",
-  "Tighter spacing": "تباعد أضيق",
-  "Wider spacing": "تباعد أوسع",
   Larger: "أكبر",
   Smaller: "أصغر",
 
@@ -142,12 +128,7 @@ const misc: Record<string, string> = {
   " · Series": " · مسلسل",
 
   "Custom poster service": "خدمة ملصقات مخصّصة",
-  "Fresh tomato for 60%+, splat for under.": "طماطم طازجة لنسبة 60% فأكثر، ولطخة لما دونها.",
 
-  "Instant Play: clicking Play queues the next stream automatically.":
-    "التشغيل الفوري: النقر على تشغيل يصطفّ البث التالي تلقائيًا.",
-  "Manual mode: clicking Play opens the source picker here.":
-    "الوضع اليدوي: النقر على تشغيل يفتح أداة اختيار المصدر هنا.",
   "Switch to Manual in settings if you'd rather pick the source yourself.":
     "بدّل إلى اليدوي في الإعدادات إن كنت تفضّل اختيار المصدر بنفسك.",
 
@@ -167,10 +148,8 @@ const misc: Record<string, string> = {
   "In your watchlist": "في قائمة مشاهدتك",
   "In watchlist": "في قائمة المشاهدة",
   "Watched on Trakt": "تمت مشاهدته على Trakt",
-  "New episode released since you last watched": "صدرت حلقة جديدة منذ آخر مشاهدة لك",
   "Paused on Simkl": "متوقّف مؤقتًا على Simkl",
   "Remove from Continue Watching": "إزالة من متابعة المشاهدة",
-  "Rotten Tomatoes audience score": "تقييم جمهور Rotten Tomatoes",
   "Next:": "التالي:",
   "No program info": "لا توجد معلومات عن البرنامج",
   "Open details": "فتح التفاصيل",
@@ -203,13 +182,11 @@ const misc: Record<string, string> = {
   "Hosted elsewhere": "مستضاف لدى جهة أخرى",
   "A third party runs these plans. Harbor is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
     "تدير هذه الخطط جهة خارجية. Harbor غير مرتبط بها ولا يتلقى شيئًا من أي اشتراك. الأسعار والشروط الحالية على موقعهم.",
-  "{name} can run on a hosted instance": "يمكن تشغيل {name} على نسخة مستضافة",
   "A third party operates this. Harbor is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
     "تدير هذا جهة خارجية. Harbor ليس مرتبطًا بها ولا يعيد بيعه ولا يتلقى شيئًا إن اشتركت. السعر وما يشمله مذكور على موقعهم.",
   "Show comments": "إظهار التعليقات",
   "Hide comments": "إخفاء التعليقات",
   "You haven't commented yet": "لم تعلق بعد",
-  "Reveal image": "إظهار الصورة",
 
   "Trakt Comments": "تعليقات Trakt",
   "Open on Trakt": "فتح على Trakt",
@@ -289,10 +266,6 @@ const misc: Record<string, string> = {
   Thriller: "إثارة",
   War: "حرب",
   Western: "غربي",
-  "Tune your picks": "ضبط اختياراتك",
-  "More of what you love.": "المزيد مما تحب.",
-  "Tap the genres you want more of. They steer the Top Picks row at the top of this page.":
-    "انقر على التصنيفات التي تريد المزيد منها. فهي توجه صف الاختيارات الأفضل في أعلى هذه الصفحة.",
   "None yet": "لا شيء بعد",
   Overview: "نظرة عامة",
   "Top rated": "الأعلى تقييمًا",
@@ -340,7 +313,6 @@ const misc: Record<string, string> = {
   "https://...manifest.json or stremio://...": "https://...manifest.json أو stremio://...",
   Read: "قراءة",
   Reading: "جاري القراءة",
-  Updating: "جاري التحديث",
   Installing: "جاري التثبيت",
   addon: "إضافة",
   "is now using your new configuration.": "يستخدم الآن إعداداتك الجديدة.",
@@ -350,11 +322,8 @@ const misc: Record<string, string> = {
   "Reading new manifest": "جاري قراءة ملف manifest الجديد",
   "Swapping configuration": "جاري تبديل الإعدادات",
   "Couldn't read that addon URL.": "تعذرت قراءة رابط الإضافة هذا.",
-  "Holdup Matey!": "توقف يا صديقي!",
-  Nevermind: "تراجع",
   "Set sail": "أبحر",
   "That's not it. Try a fresh round in a moment.": "إجابة خاطئة. حاول مرة أخرى بعد قليل.",
-  "Welcome aboard": "مرحباً بك على متن السفينة",
   "Recent searches": "عمليات البحث الأخيرة",
   People: "أشخاص",
   "Get started": "ابدأ الاستخدام",
@@ -397,7 +366,6 @@ const misc: Record<string, string> = {
   "· This title is too new and no source has it cached yet.":
     "· هذا العمل جديد جدًا ولم يقم أي مصدر بتخزينه مؤقتًا بعد.",
   "Browse streams manually": "تصفح المصادر يدويًا",
-  "Send a bug report": "إرسال تقرير خطأ",
   "Debrid is down": "Debrid معطل",
   "No streaming sources yet": "لا توجد مصادر بث بعد",
   "· Install a stream addon (Torrentio, Comet, MediaFusion).":
@@ -422,10 +390,8 @@ const misc: Record<string, string> = {
   "Rounded background panel behind the text. Most readable.":
     "لوحة خلفية دائرية خلف النص. الأكثر قابلية للقراءة.",
   "Styled (ASS) subtitles": "ترجمات مخصصة (ASS)",
-  "Keep original": "الاحتفاظ بالأصل",
   "Styled (ASS) subs keep their own fonts, colors, and effects. Truest to the release.":
     "الترجمات المخصصة (ASS) تحتفظ بخطوطها وألوانها وتأثيراتها الخاصة. الأقرب للإصدار الأصلي.",
-  "Resize only": "تغيير الحجم فقط",
   "Keep the original look but apply your size and position.":
     "الاحتفاظ بالمظهر الأصلي مع تطبيق الحجم والموضع الخاص بك.",
   "Use my style": "استخدام التنسيق الخاص بي",
@@ -442,7 +408,6 @@ const misc: Record<string, string> = {
   Inter: "انتر",
   Rounded: "مستدير",
   Serif: "مذيل",
-  "Couldn't read that font file.": "تعذر قراءة ملف الخط هذا.",
   "Delete this font?": "هل تريد حذف هذا الخط؟",
   "Back to relay": "العودة إلى المرحل",
   Documentation: "التوثيق",
@@ -512,7 +477,6 @@ const misc: Record<string, string> = {
   Hebrew: "العبرية",
   Thai: "التايلندية",
   Vietnamese: "الفيتنامية",
-  "Login to Stremio": "تسجيل الدخول إلى Stremio",
   "Brings in your library, watchlist, and installed addons.":
     "يجلب مكتبتك وقائمة المشاهدة والإضافات المثبتة.",
   "Remember me": "تذكرني",
@@ -578,14 +542,12 @@ const misc: Record<string, string> = {
   "update.failed": "فشل التحديث",
   "update.available": "تحديث متاح",
   "update.harborVersion": "Harbor {version}",
-  "update.downloadComplete": "اكتمل التنزيل",
   "update.fetching": "جلب أحدث إصدار",
   "update.errorServer": "حدث خطأ أثناء الاتصال بخادم التحديث.",
   "update.later": "لاحقاً",
   "update.download": "تنزيل",
   "update.installRestart": "تثبيت وإعادة تشغيل",
   "update.restartAuto": "سيعاد تشغيل Harbor تلقائياً.",
-  "update.tryAgain": "المحاولة مرة أخرى",
   "update.keepUsing": "استمر في استخدام Harbor أثناء التنزيل",
   "update.of": "{downloaded} من {total}",
   "Hide password": "إخفاء كلمة المرور",
@@ -758,10 +720,6 @@ const misc: Record<string, string> = {
   "Curated for popularity and reliability. No paid placements. Install anything else by URL on the Browse tab.":
     "محتوى منتقى للشعبية والموثوقية. لا توجد مواضع مدفوعة. ثبّت أي شيء آخر عبر URL في تبويب التصفّح.",
   "Sign in to sync your addons across devices": "سجّل الدخول لمزامنة إضافاتك عبر الأجهزة",
-  "Anything you install in Harbor pushes back to your Stremio account so it shows up on mobile too. Sign in via the avatar in the bottom-left of the sidebar.":
-    "كل ما تثبّته في Harbor يُرسَل إلى حساب Stremio الخاص بك ليظهر على الجوال أيضًا. سجّل الدخول عبر الصورة الرمزية في أسفل يسار الشريط الجانبي.",
-  Starters: "البدايات",
-  "Common picks for a fresh setup.": "اختيارات شائعة لإعداد جديد.",
   Streaming: "البث",
   "Where your video comes from": "مصدر مقاطع الفيديو الخاصة بك",
   Catalogs: "الفهارس",
@@ -805,7 +763,6 @@ const misc: Record<string, string> = {
   "Copy URL": "نسخ الرابط",
   "Opening stremio-addons.net in your browser to sign in and rate":
     "يتم فتح stremio-addons.net في متصفّحك لتسجيل الدخول والتقييم",
-  "Stremio link": "رابط Stremio",
   copied: "تم النسخ",
   "Couldn't copy. Select the URL manually.": "تعذّر النسخ. حدّد الرابط يدويًا.",
   "Hide the full URL": "إخفاء الرابط الكامل",
@@ -831,8 +788,6 @@ const misc: Record<string, string> = {
   "We need to check your age before you sail ahead. Three quick questions a working adult would know in their sleep. Get them all right and the adult shelf opens.":
     "نحتاج للتحقق من عمرك قبل الإبحار. ثلاثة أسئلة سريعة يعرفها أي شخص بالغ يعمل حتى في نومه. أجب عنها جميعًا بشكل صحيح وسيفتح قسم المحتوى الراشد.",
   "Top 10": "أفضل 10",
-  "Add a TMDB key in Settings to load Arabic content.":
-    "أضف مفتاح TMDB في الإعدادات لتحميل المحتوى العربي.",
 
   "Add a TMDB key for the full Harbor": "أضف مفتاح TMDB لتجربة Harbor الكاملة",
   "Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.":
@@ -954,7 +909,6 @@ const misc: Record<string, string> = {
 
   "Your Discovery Queue": "طابور الاستكشاف الخاص بك",
   "{count} picks ready": "{count} اختيارات جاهزة",
-  "Explore your queue": "استكشف طابورك",
   "{count} films": "{count} فيلم",
   Collection: "مجموعة",
   "Browse by Award": "تصفح حسب الجائزة",
@@ -988,15 +942,8 @@ const misc: Record<string, string> = {
   Comedy: "كوميديا",
   Animation: "أنميشن",
   Music: "موسيقى",
-  "Share collection": "مشاركة المجموعة",
   "Anyone with the link can open this collection once your Harbor server is live.":
     "يمكن لأي شخص لديه الرابط فتح هذه المجموعة بمجرد أن يصبح خادم Harbor الخاص بك نشطًا.",
-  "Paste this code into Harbor to open the collection.": "الصق هذا الرمز في Harbor لفتح المجموعة.",
-  "Shared to the community": "تمت المشاركة مع المجتمع",
-  "Share to the community": "المشاركة مع المجتمع",
-  "Listed collections will appear in community browse when that rolls out.":
-    "ستظهر المجموعات المُدرَجة في تصفّح المجتمع عند إطلاق هذه الميزة.",
-  "Sign in to get a shareable link.": "سجّل الدخول للحصول على رابط قابل للمشاركة.",
   Link: "الرابط",
   Code: "الرمز",
   "Removed from {page}": "تمت الإزالة من {page}",
@@ -1007,16 +954,10 @@ const misc: Record<string, string> = {
     "تظهر المجموعة كصف مستقل يمكنك إعادة ترتيبه أو إخفاؤه من تلك الصفحة.",
   "This collection is no longer here.": "لم تعد هذه المجموعة موجودة هنا.",
   "Back to collections": "العودة إلى المجموعات",
-  "Add to a page": "إضافة إلى صفحة",
   "Open the editor to add the movies, shows, and manga that belong in this collection.":
     "افتح المحرّر لإضافة الأفلام والمسلسلات والمانغا التي تنتمي إلى هذه المجموعة.",
   "Add titles": "إضافة عناوين",
   Tags: "الوسوم",
-  "Add up to {max} tags so people can find this in the community.":
-    "أضِف حتى {max} وسوم حتى يتمكن الآخرون من العثور على هذا في المجتمع.",
-  "Remove tag": "إزالة الوسم",
-  "Tag limit reached": "تم بلوغ حدّ الوسوم",
-  "Add a tag": "أضِف وسمًا",
   "Paused on Trakt": "متوقّف مؤقتًا على Trakt",
   "Report this profile": "الإبلاغ عن هذا الملف الشخصي",
   "Offensive name or picture": "اسم أو صورة مسيئة",

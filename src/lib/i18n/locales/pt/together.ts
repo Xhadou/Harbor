@@ -13,15 +13,12 @@ const together: Record<string, string> = {
   "Everyone is loaded in. Press play to start watching.":
     "Todo mundo está carregado. Aperte play para começar a assistir.",
   "Ready when you are": "Pronto quando você estiver",
-  "Sharing {name}'s Stremio": "Compartilhando o Stremio de {name}",
   "Your copy runs {guest}, host's runs {host}. Sync may drift.":
     "Sua cópia está na {guest}, a do host está na {host}. A sincronização pode desalinhar.",
   "Say something…": "Diga algo…",
   "Start anyway ({n} still loading)": "Iniciar mesmo assim ({n} ainda carregando)",
   " · {n} instant": " · {n} instantâneo",
   "Cached only": "Somente em cache",
-  "Cached only ({n})": "Somente em cache ({n})",
-  "No sources cached": "Nenhuma fonte em cache",
   "Sources are not cached for this title. Open the picker page to refresh.":
     "As fontes não estão em cache para este título. Abra a página de seleção para atualizar.",
   "Probably not cached. Pick another?": "Provavelmente não está em cache. Escolher outro?",
@@ -38,10 +35,6 @@ const together: Record<string, string> = {
     "Nada correspondeu. Tente o nome do primeiro filme da franquia.",
   "Not officially released yet. Click to search anyway in case of an early release.":
     "Ainda não lançado oficialmente. Clique para buscar mesmo assim, caso haja um lançamento antecipado.",
-  "Hide streams": "Ocultar streams",
-  "Show streams": "Mostrar streams",
-  "Flagged shown": "Sinalizados exibidos",
-  "Show flagged ({n})": "Mostrar sinalizados ({n})",
   "Hidden by filter: {reason}": "Ocultado pelo filtro: {reason}",
   "Any quality": "Qualquer qualidade",
   "Decrease progress": "Diminuir progresso",
@@ -50,7 +43,6 @@ const together: Record<string, string> = {
   "Show remaining time": "Mostrar tempo restante",
   "{word} {n} seconds": "{word} {n} segundos",
   "{word} {n} seconds. Hold for options": "{word} {n} segundos. Segure para opções",
-  "{word} {n}s · hold for options": "{word} {n}s · segure para opções",
   "Cast to a device": "Transmitir para um dispositivo",
   "Dismiss episode panel": "Dispensar painel de episódios",
   "Advance Continue Watching to the next episode":

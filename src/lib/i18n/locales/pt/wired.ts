@@ -1,40 +1,17 @@
 const wired: Record<string, string> = {
-  "Most read right now": "Mais lidos agora",
   "Most popular, critically acclaimed, award winners and more":
     "Mais populares, aclamados pela crítica, premiados e muito mais",
-  "Spinning disc beside the title with a small control bar.":
-    "Disco girando ao lado do título, com uma pequena barra de controles.",
-  "Large centered cover on a dark card with the disc behind it.":
-    "Capa grande e centralizada em um cartão escuro, com o disco ao fundo.",
   "Adds an Identify-song button to the player that recognizes the current music via AudD and shows a Now Playing card. Off by default; needs an AudD key below.":
     "Adiciona ao player um botão Identificar música, que reconhece a faixa atual pelo AudD e mostra um cartão Em reprodução. Desativado por padrão; requer uma chave do AudD abaixo.",
   "Show the in-player Identify-song button and Now Playing card.":
     "Mostrar no player o botão Identificar música e o cartão Em reprodução.",
   "Display the artist and album under the title on the card.":
     "Exibir o artista e o álbum abaixo do título no cartão.",
-  "Minimize panel": "Minimizar painel",
-  "Minimize to preview (Esc)": "Minimizar para a prévia (Esc)",
-  "Theme studio": "Estúdio de temas",
-  "Untitled theme": "Tema sem título",
-  "Undo (Ctrl/Cmd + Z)": "Desfazer (Ctrl/Cmd + Z)",
   Redo: "Refazer",
-  "Redo (Ctrl/Cmd + Shift + Z)": "Refazer (Ctrl/Cmd + Shift + Z)",
-  "Close studio": "Fechar estúdio",
   Button: "Botão",
   "Sample title": "Título de exemplo",
-  "Panel surface": "Superfície do painel",
-  "Secondary copy sits here.": "O texto secundário aparece aqui.",
   Primary: "Primário",
   Secondary: "Secundário",
-  "Organize downloads into folders by movie or series name":
-    "Organizar downloads em pastas pelo nome do filme ou da série",
-  eBooks: "Livros digitais",
-  "Create folders for eBooks": "Criar pastas para livros digitais",
-  "Store each title in its own folder with its EPUB or PDF":
-    "Armazenar cada título em sua própria pasta com o arquivo EPUB ou PDF",
-  "Default location": "Local padrão",
-  "{deviceName} is an audio-only device. Harbor can't transcode video to audio yet, so this device can only stream audio files. Pick a TV, Chromecast, or display-equipped device to stream video.":
-    "{deviceName} é um dispositivo somente de áudio. O Harbor ainda não converte vídeo em áudio, então este dispositivo só pode transmitir arquivos de áudio. Escolha uma TV, um Chromecast ou outro dispositivo com tela para transmitir vídeo.",
   '{deviceLabel} can\'t play this stream ({reasons}). Click "Pick another" first to load alternatives, then try casting again.':
     '{deviceLabel} não consegue reproduzir este stream ({reasons}). Clique primeiro em "Escolher outro" para carregar alternativas e tente transmitir novamente.',
   "{deviceLabel} can't play this stream ({reasons}) and none of the {count} available alternatives match its capabilities.":
@@ -85,27 +62,17 @@ const wired: Record<string, string> = {
   "Open a folder": "Abrir uma pasta",
   "Read EPUB, text, Markdown, and HTML books already on this device.":
     "Leia livros em EPUB, texto, Markdown e HTML que já estão neste dispositivo.",
-  "Install an extension": "Instalar uma extensão",
-  "Add trusted eBook sources from a Harbor-compatible repository.":
-    "Adicione fontes confiáveis de livros digitais por um repositório compatível com o Harbor.",
   "Connect a source": "Conectar uma fonte",
-  "Bring a server-rendered library aboard with your own source configuration.":
-    "Conecte uma biblioteca fornecida por servidor usando sua própria configuração de fonte.",
   "Harbor reading room": "Sala de leitura do Harbor",
-  "Your shelf is": "Sua estante está",
-  "ready for a story.": "pronta para uma história.",
   "Set up at least one readable eBook source to begin. Metadata can describe a book, but a folder, extension, or custom source is what lets Harbor open it.":
     "Configure ao menos uma fonte de livros digitais para começar. Os metadados podem descrever um livro, mas o Harbor precisa de uma pasta, extensão ou fonte personalizada para abri-lo.",
   "Set up eBooks": "Configurar livros digitais",
   "Harbor never hosts your books or source files.":
     "O Harbor nunca hospeda seus livros nem os arquivos das fontes.",
-  "Reserved for your next book": "Reservado para seu próximo livro",
-  "Ways to add an eBook source": "Formas de adicionar uma fonte de livros digitais",
   "Harbor {version} downloaded but did not install on its own.":
     "O Harbor {version} foi baixado, mas não foi instalado automaticamente.",
   "Mark as unwatched": "Marcar como não assistido",
   "Mark as watched": "Marcar como assistido",
-  "Mark watched up to here": "Marcar como assistido até aqui",
   "Show episode": "Mostrar episódio",
   "Hide episode": "Ocultar episódio",
   "Loading {hostname}": "Carregando {hostname}",
@@ -152,7 +119,6 @@ const wired: Record<string, string> = {
   "Picture and feel": "Imagem e experiência",
   "Getting around the TV": "Navegação na TV",
   "Starting a show": "Ao iniciar um título",
-  Bingeing: "Maratona",
   "Player controls on the TV": "Controles do player na TV",
   "Episodes and spoilers": "Episódios e spoilers",
   "Languages on the TV": "Idiomas na TV",

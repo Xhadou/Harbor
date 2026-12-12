@@ -155,7 +155,6 @@ const live: Record<string, string> = {
   summary: "resumo",
   lineups: "grades",
   stats: "estatísticas",
-  "Failed to load match details.": "Falha ao carregar detalhes da correspondência.",
   "No events available yet.": "Nenhum evento disponível ainda.",
   "Lineups not available yet.": "Grades de programação ainda não disponíveis.",
   "Statistics not available yet.": "Estatísticas ainda não disponíveis.",
@@ -171,18 +170,12 @@ const live: Record<string, string> = {
   "Connect any IPTV provider. Channels are sorted by category, EPG is pulled automatically when your provider supplies it, and playback runs through native libmpv.":
     "Conecte qualquer provedor de IPTV. Os canais são organizados por categoria, o EPG é obtido automaticamente quando seu provedor o fornece, e a reprodução ocorre através do libmpv nativo.",
   "Connect a provider": "Conectar um provedor",
-  "Multi-view": "Multivisualização",
   "Four channels at once, pre-spawned and swap-ready.":
     "Quatro canais ao mesmo tempo, pré-carregados e prontos para trocar.",
-  "Live EPG": "EPG ao vivo",
   "Now-playing and a seven-day guide when your provider supplies it.":
     "Programação atual e um guia de sete dias quando seu provedor fornece.",
-  "Native libmpv": "libmpv nativo",
   "HEVC, HDR, TrueHD, plus real subtitle and audio menus.":
     "HEVC, HDR, TrueHD, além de menus reais de legenda e áudio.",
-  "Local only": "Apenas local",
-  "Credentials stored on this device. Nothing leaves your machine.":
-    "Credenciais armazenadas neste dispositivo. Nada sai da sua máquina.",
   "M3U playlist": "Playlist M3U",
   "Direct .m3u or get.php URL with credentials baked in.":
     "URL .m3u ou get.php direta com credenciais embutidas.",
@@ -328,10 +321,6 @@ const live: Record<string, string> = {
   "This playlist has no shows. It may be live channels only, or an Xtream login that exposes shows separately.":
     "Esta playlist não tem séries. Pode ser apenas canais ao vivo, ou um login Xtream que expõe séries separadamente.",
   "No shows here.": "Nenhuma série aqui.",
-  "Showing {shown} of {total} movies. Search to find the rest.":
-    "Mostrando {shown} de {total} filmes. Busque para encontrar o restante.",
-  "Showing {shown} of {total} shows. Search to find the rest.":
-    "Mostrando {shown} de {total} séries. Busque para encontrar o restante.",
 };
 
 export default live;

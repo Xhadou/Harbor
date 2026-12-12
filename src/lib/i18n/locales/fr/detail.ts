@@ -49,7 +49,6 @@ const detail: Record<string, string> = {
   "Other Work": "Autre œuvre",
   Overview: "Présentation",
   "Play Episode": "Lire l’épisode",
-  "Previous Episode": "Épisode précédent",
   "Previous episode": "Épisode précédent",
   "Rating /10": "Note /10",
   Retry: "Réessayer",

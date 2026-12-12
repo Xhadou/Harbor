@@ -2,9 +2,6 @@ const settingsRefinements: Record<string, string> = {
   "Prefer IMDb IDs for anime": "애니메이션에 IMDb ID 우선 사용",
   "Use IMDb IDs for anime stream searches when a verified mapping is available. Otherwise, use the usual anime IDs.":
     "검증된 매핑이 있으면 애니메이션 스트림 검색에 IMDb ID를 사용합니다. 없으면 기존 애니메이션 ID를 사용합니다.",
-  "Playback cache folder": "재생 캐시 폴더",
-  "Temporary video buffering, including debrid streams. Applies when playback restarts; existing files stay in their current folder.":
-    "디브리드 스트림을 포함한 동영상의 임시 버퍼링에 사용됩니다. 재생을 다시 시작하면 적용되며, 기존 파일은 현재 폴더에 남습니다.",
   "1 option formatted correctly": "옵션 1개의 형식이 올바릅니다",
   "1. Open Movies\n2. Select a title\n3. Press Play\n4. Describe what happens":
     "1. 영화 열기\n2. 작품 선택\n3. 재생 누르기\n4. 발생한 상황 설명",
@@ -14,7 +11,6 @@ const settingsRefinements: Record<string, string> = {
   "A little more you.": "조금 더 나답게.",
   "A small card with artwork beside the song title.":
     "곡 제목 옆에 아트워크가 표시되는 작은 카드입니다.",
-  "A small steamboat makes its way down the river.": "작은 증기선이 강을 따라 내려갑니다.",
   "About {service}": "{service} 정보",
   "Account & setup": "계정 및 초기 설정",
   "Activity from adult addons is never shown on Discord.":
@@ -26,8 +22,6 @@ const settingsRefinements: Record<string, string> = {
     "다운로드 옆에 타이머를 추가합니다. 설정한 시간이나 에피소드 수가 지나면 재생을 일시 정지합니다.",
   "Add an API key to use this source.": "이 소스를 사용하려면 API 키를 추가하세요.",
   "Add language": "언어 추가",
-  "Add screenshots, a short recording, or a player log to help explain the problem.":
-    "문제를 설명할 스크린샷, 짧은 화면 녹화 또는 플레이어 로그를 추가하세요.",
   "Add {language}": "{language} 추가",
   "Adds definition to edges. High values can create visible halos.":
     "윤곽을 선명하게 합니다. 값이 높으면 테두리에 빛 번짐이 보일 수 있습니다.",
@@ -44,7 +38,6 @@ const settingsRefinements: Record<string, string> = {
     "중간 톤을 조정하여 어두운 장면을 보기 쉽게 합니다.",
   "Adjusts the difference between dark and light areas.":
     "어두운 영역과 밝은 영역의 차이를 조정합니다.",
-  "All hands on deck": "모두 힘을 모아",
   "All languages have been added.": "모든 언어를 추가했습니다.",
   "All subtitle sources use the same preferred language order.":
     "모든 자막 소스가 같은 언어 우선순위를 사용합니다.",
@@ -68,7 +61,6 @@ const settingsRefinements: Record<string, string> = {
   "Applying P2P setting…": "P2P 설정 적용 중…",
   "Areas where data already exists let you choose how to combine it.":
     "이미 데이터가 있는 항목에서는 데이터를 결합하는 방법을 선택할 수 있습니다.",
-  Attachments: "첨부 파일",
   Automatic: "자동",
   Avatar: "아바타",
   "Awards cache": "수상 정보 캐시",
@@ -91,7 +83,6 @@ const settingsRefinements: Record<string, string> = {
     "이름을 지정한 필터를 한 번 만들고 소스 선택기에 적용하여 복잡한 스트림 목록을 원하는 결과로 좁히세요.",
   "Buster Keaton sets off to recover his stolen locomotive.":
     "Buster Keaton이 도둑맞은 기관차를 되찾으러 나섭니다.",
-  Canvas: "캔버스",
   "Captions and quiet hints": "설명과 간단한 힌트",
   "Cards need a TMDB key.": "카드에는 TMDB 키가 필요합니다.",
   "Cards need an MDBList key.": "카드에는 MDBList 키가 필요합니다.",
@@ -118,8 +109,6 @@ const settingsRefinements: Record<string, string> = {
     "전환할 프로필을 선택하세요. 연필 버튼으로 세부 정보와 접근 설정을 편집할 수 있습니다.",
   "Choose a starting point, then adjust it below.":
     "시작할 설정을 선택한 다음 아래에서 조정하세요.",
-  "Choose a theme for Big Picture on your TV, or copy this computer's colors.":
-    "TV의 Big Picture 테마를 선택하거나 이 컴퓨터의 색상을 복사하세요.",
   "Choose an image file first.": "먼저 이미지 파일을 선택하세요.",
   "Choose the calendars to follow. A release appears once in your alerts, even if several calendars list it.":
     "구독할 캘린더를 선택하세요. 여러 캘린더에 같은 출시가 있어도 알림에는 한 번만 표시됩니다.",
@@ -201,10 +190,7 @@ const settingsRefinements: Record<string, string> = {
     "주소를 복사하지 못했습니다. 위에서 주소를 선택해 직접 복사하세요.",
   "Couldn't reach Harbor. Check your connection and try again.":
     "Harbor에 연결할 수 없습니다. 연결 상태를 확인한 후 다시 시도하세요.",
-  "Covers everything. The taskbar is hidden.": "화면 전체를 채우고 작업 표시줄을 숨깁니다.",
   "Create a stream filter": "스트림 필터 만들기",
-  "Create a theme or share one you've made with the Harbor community.":
-    "테마를 만들거나 직접 만든 테마를 Harbor 커뮤니티와 공유하세요.",
   "Create my account": "내 계정 만들기",
   "Create profiles for the people who use Harbor. Each can have its own appearance, settings, and PIN.":
     "Harbor를 사용하는 사람마다 프로필을 만드세요. 각자 별도의 모양, 설정, PIN을 사용할 수 있습니다.",
@@ -222,15 +208,12 @@ const settingsRefinements: Record<string, string> = {
     "화면에 표시된 메시지를 포함해 Harbor에서 실제로 일어난 일을 설명하세요.",
   "Device compatibility": "기기 호환성",
   "Discovery languages": "콘텐츠 탐색 언어",
-  "Down the river": "강을 따라",
   "Download more of a video ahead of playback to help prevent pauses on an unstable connection.":
     "재생 위치보다 앞선 동영상 데이터를 더 많이 다운로드하여 연결이 불안정할 때 끊김을 줄입니다.",
   "Download started": "다운로드 시작됨",
   "Download started for {name}.": "{name} 다운로드를 시작했습니다.",
   "Download {name}": "{name} 다운로드",
-  "Drop attachments here, or click to browse": "여기에 첨부 파일을 놓거나 클릭하여 찾기",
   "Edit {label}": "{label} 편집",
-  "Edit {label} color": "{label} 색상 편집",
   "Elapsed and total": "경과 시간 및 전체 시간",
   "Email address or Discord handle": "이메일 주소 또는 Discord 사용자명",
   "Enable P2P streaming to run the local engine self-test.":
@@ -270,15 +253,9 @@ const settingsRefinements: Record<string, string> = {
     "Discord나 Telegram에서 공개 알림을 받으세요. 수신 대상을 연결한 다음 알림 소스와 규칙을 선택하세요.",
   "Good picture quality with moderate graphics use. Recommended for most computers.":
     "적당한 그래픽 사용량으로 좋은 화질을 제공합니다. 대부분의 컴퓨터에 권장합니다.",
-  "Handles are at least {count} characters.": "핸들은 {count}자 이상이어야 합니다.",
-  "Handles are at most {count} characters.": "핸들은 {count}자 이하여야 합니다.",
   "Handles can use letters, numbers, and single hyphens only.":
     "핸들에는 영문자, 숫자, 연속하지 않는 하이픈만 사용할 수 있습니다.",
-  "Handles cannot contain two hyphens in a row.":
-    "핸들에는 하이픈 두 개를 연속해서 사용할 수 없습니다.",
-  "Handles cannot start or end with a hyphen.": "핸들의 처음이나 끝에 하이픈을 사용할 수 없습니다.",
   "Handles need at least 3 characters.": "핸들은 3자 이상이어야 합니다.",
-  "Handles need at least one letter.": "핸들에는 영문자가 하나 이상 있어야 합니다.",
   "Harbor Discover showing Steamboat Willie and The General":
     "Steamboat Willie와 The General을 표시하는 Harbor 탐색 화면",
   "Harbor checks the receiving device and uses ffmpeg when the stream needs conversion.":
@@ -300,12 +277,10 @@ const settingsRefinements: Record<string, string> = {
     "Harbor의 라이선스, 기반 프로젝트, 이를 가능하게 하는 사람과 서비스를 소개합니다.",
   "Harbor's remote server isn't responding on port {WEB_PORT}. Check that the desktop server is running, or turn this setting off and on to restart it.":
     "Harbor 원격 서버가 {WEB_PORT} 포트에서 응답하지 않습니다. 데스크톱 서버가 실행 중인지 확인하거나 이 설정을 껐다 켜서 다시 시작하세요.",
-  "Harbor, with a few classics.": "몇 편의 고전과 함께하는 Harbor.",
   "Help & about": "도움말 및 정보",
   "Hex color": "16진수 색상",
   "Hide suspicious files, mismatched releases, likely camera recordings and trailers. Also check file sizes and season packs.":
     "의심스러운 파일, 일치하지 않는 릴리스, 캠 촬영 추정 영상, 예고편을 숨깁니다. 파일 크기와 시즌 묶음도 확인합니다.",
-  "Hide {name} from navigation": "탐색에서 {name} 숨기기",
   "High loads sharper artwork. Choose Balanced if browsing feels slow. This does not affect video quality.":
     "높음은 더 선명한 이미지를 불러옵니다. 탐색이 느리면 균형을 선택하세요. 동영상 화질에는 영향을 주지 않습니다.",
   "How long Harbor waits for each addon to return results.":
@@ -325,8 +300,6 @@ const settingsRefinements: Record<string, string> = {
     "원격 서버를 사용할 수 없으면 이 기기에서 P2P로 재생하지 않고 재생을 중지합니다.",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
     "TV에서 화면 가장자리가 잘리면 여백을 추가해 모든 내용을 표시하세요.",
-  "Images, videos, TXT or LOG files. Up to {count} files, 100 MB each.":
-    "이미지, 동영상, TXT 또는 LOG 파일. 최대 {count}개, 파일당 100 MB.",
   "Included with your report: app and device details, enabled-service counts, the player check, and recent error messages.":
     "보고서에는 앱 및 기기 정보, 활성화된 서비스 수, 플레이어 검사 결과, 최근 오류 메시지가 포함됩니다.",
   "Install SVP and check again before enabling it.": "사용하려면 SVP를 설치하고 다시 확인하세요.",
@@ -385,10 +358,8 @@ const settingsRefinements: Record<string, string> = {
     "mpv 플레이어에서 다운로드한 자막을 오디오에 맞춥니다. 내장 자막 트랙은 기존 타이밍을 유지합니다.",
   "Match streams marked as cached or already in your debrid library.":
     "캐시됨으로 표시되거나 debrid 라이브러리에 이미 있는 스트림과 일치합니다.",
-  "Maximum memory used for buffered video.": "동영상 버퍼링에 사용할 최대 메모리입니다.",
   "Maximum size (GB)": "최대 크기 (GB)",
   Merge: "병합",
-  "Minimize to preview (Ctrl/Cmd + P)": "최소화하여 미리보기 (Ctrl/Cmd + P)",
   "Minimum seeders": "최소 시더 수",
   Motion: "모션",
   "Move earlier": "우선순위 높이기",
@@ -397,7 +368,6 @@ const settingsRefinements: Record<string, string> = {
   "Move {name} up": "{name} 위로 이동",
   "No custom options. Harbor uses your video settings.":
     "사용자 지정 옵션이 없습니다. Harbor가 동영상 설정을 사용합니다.",
-  "No default profile": "기본 프로필 없음",
   "No preferences selected. Edit this filter to choose the streams you prefer.":
     "선택한 환경설정이 없습니다. 이 필터를 편집해 선호하는 스트림을 선택하세요.",
   "No preferences selected. This filter matches every stream.":
@@ -442,19 +412,15 @@ const settingsRefinements: Record<string, string> = {
   "Please check the details you entered and try again.": "입력한 정보를 확인한 후 다시 시도하세요.",
   "Please choose a different name.": "다른 이름을 선택하세요.",
   "Please sign in again to continue.": "계속하려면 다시 로그인하세요.",
-  "Poster cards": "포스터 카드",
   "Prepares cached debrid sources while you browse the picker so Play can start sooner. May create or update transfers on your debrid account before you press Play. P2P sources are excluded.":
     "선택기를 탐색하는 동안 캐시된 debrid 소스를 준비하여 더 빨리 재생을 시작합니다. 재생을 누르기 전에 debrid 계정에 전송 작업을 만들거나 업데이트할 수 있습니다. P2P 소스는 제외됩니다.",
   "Preparing {name}…": "{name} 준비 중…",
   "Preview artwork": "미리보기 이미지",
-  "Primary text you read": "읽을 주요 텍스트",
   "Processes video while it plays. Uses extra graphics power.":
     "재생 중 동영상을 처리합니다. 그래픽 자원을 추가로 사용합니다.",
   "Profile preferences": "프로필 환경설정",
   "Put your preferred language first. The TV tries the others in order.":
     "선호하는 언어를 맨 위에 두세요. TV가 나머지 언어를 순서대로 시도합니다.",
-  "Reduce judder during camera movement. The comparison below illustrates the effect.":
-    "카메라 이동 중 떨림을 줄입니다. 아래 비교에서 효과를 확인하세요.",
   "Reduces video processing to help older computers play smoothly and use less power.":
     "동영상 처리를 줄여 오래된 컴퓨터에서도 부드럽게 재생하고 전력 사용을 줄입니다.",
   "Remap the art for every format badge, write your own match rules, and import packs from the community.":
@@ -503,7 +469,6 @@ const settingsRefinements: Record<string, string> = {
     "SUBDL에서 여러 언어의 자막을 검색합니다. API 키가 필요합니다.",
   "Search the Subsource community database. Requires an API key.":
     "Subsource 커뮤니티 데이터베이스를 검색합니다. API 키가 필요합니다.",
-  "Secondary copy sits here": "보조 텍스트가 표시됩니다",
   "See the resolution, HDR format and audio while you watch.":
     "시청 중 해상도, HDR 형식, 오디오를 확인하세요.",
   "See what Harbor stores on this computer and clear caches when you want the space back.":
@@ -521,7 +486,6 @@ const settingsRefinements: Record<string, string> = {
     "여기에서 TV를 설정하세요. 이 페이지의 모든 설정은 Harbor 계정에 저장되어 TV의 Big Picture에 적용되므로 리모컨으로 입력할 필요가 없습니다.",
   "Sets the age level for the kids space.": "어린이 공간의 연령 수준을 설정합니다.",
   "Setting up SVP…": "SVP 설정 중…",
-  "Share your style": "나만의 스타일 공유",
   "Shared preferences": "공유 환경설정",
   "Sharpen lines and clean up color gradients in anime. Enable Anime4K to download its shader pack and choose a preset.":
     "애니메이션의 선을 선명하게 하고 색상 그라데이션을 개선합니다. Anime4K를 켜서 셰이더 팩을 다운로드하고 프리셋을 선택하세요.",
@@ -531,8 +495,6 @@ const settingsRefinements: Record<string, string> = {
     "Anime4K 실행 중 배지와 프레임 레이트를 표시합니다.",
   "Show a green dot on the player's subtitle button when subtitles are active.":
     "자막이 활성화되면 플레이어 자막 버튼에 초록색 점을 표시합니다.",
-  "Show a laurel tab on award-winning titles. Choose its position below.":
-    "수상 작품에 월계수 탭을 표시합니다. 아래에서 위치를 선택하세요.",
   "Show all results returned by addons, including releases that do not match or may be suspicious.":
     "일치하지 않거나 의심스러운 릴리스를 포함해 애드온의 모든 결과를 표시합니다.",
   "Show complete addon descriptions in the Stremio picker, downloads, and Big Picture.":
@@ -547,7 +509,6 @@ const settingsRefinements: Record<string, string> = {
     "위에서 선택한 언어로 번역된 제목을 표시합니다. 원제를 유지하려면 끄세요.",
   "Show two subtitle languages at once. Useful for learning a language or watching together.":
     "두 언어의 자막을 동시에 표시합니다. 언어 학습이나 함께 시청할 때 유용합니다.",
-  "Show {name} in navigation": "탐색에 {name} 표시",
   "Shows elapsed time and how much is left.": "경과 시간과 남은 시간을 표시합니다.",
   "Shows elapsed time and the full duration.": "경과 시간과 전체 시간을 표시합니다.",
   "Shows elapsed time without a second time label.":
@@ -578,7 +539,6 @@ const settingsRefinements: Record<string, string> = {
   "Start eligible peer-to-peer streams without asking for confirmation each time.":
     "조건에 맞는 P2P 스트림을 매번 확인하지 않고 시작합니다.",
   "Start with data from {name}": "{name}의 데이터로 시작",
-  "Starter added": "시작 템플릿 추가됨",
   "Startup & system": "시작 및 시스템",
   "Stops playback when the daily limit is reached. A parent PIN lets you allow more time.":
     "일일 한도에 도달하면 재생을 중지합니다. 보호자 PIN으로 시간을 연장할 수 있습니다.",
@@ -634,8 +594,6 @@ const settingsRefinements: Record<string, string> = {
     "이미 사용 중인 사용자 이름입니다. 다른 이름을 사용해 보세요.",
   "That verification attempt expired. Start it again.":
     "인증 시도가 만료되었습니다. 다시 시작하세요.",
-  "The captain interrupts a quiet morning at the wheel.":
-    "선장이 조타실의 조용한 아침을 방해합니다.",
   "The handful of settings most people set once.":
     "대부분의 사용자가 한 번만 설정하는 몇 가지 항목입니다.",
   "The handful of settings most people set once. Sign in, choose how Play behaves, and pick your look.":
@@ -699,8 +657,6 @@ const settingsRefinements: Record<string, string> = {
     "문제를 재현하기 위해 추가 정보가 필요할 때만 사용합니다.",
   "Uses SVP to smooth motion inside Harbor's player. Install SVP once; Harbor uses its engine and opens SVP Manager when needed.":
     "SVP로 Harbor 플레이어의 움직임을 부드럽게 합니다. SVP를 한 번 설치하면 Harbor가 엔진을 사용하고 필요할 때 SVP Manager를 엽니다.",
-  "Uses SVP's motion engine through VapourSynth. Restart playback to apply.":
-    "VapourSynth를 통해 SVP 모션 엔진을 사용합니다. 적용하려면 재생을 다시 시작하세요.",
   "Uses the graphics card when supported, with a processor fallback. Recommended for most computers.":
     "지원되면 그래픽 카드를 사용하고 그렇지 않으면 프로세서로 처리합니다. 대부분의 컴퓨터에 권장합니다.",
   "Uses the modern GPU renderer for higher-quality video processing.":
@@ -746,7 +702,6 @@ const settingsRefinements: Record<string, string> = {
   "Your {n} custom shortcuts will return to their defaults.":
     "사용자 지정 단축키 {n}개가 기본값으로 돌아갑니다.",
   code: "코드",
-  "each poster": "각 포스터",
   "on hover": "마우스를 올리면",
   "poster image": "포스터 이미지",
   username: "사용자명",
@@ -755,19 +710,13 @@ const settingsRefinements: Record<string, string> = {
     "{app}은(는) 오픈 소스입니다. 기존 수정 사항을 찾아보거나 발견한 문제의 패치를 기여할 수 있습니다.",
   "{key} is used for {action}. Press another key or cancel.":
     "{key} 키는 {action}에 사용 중입니다. 다른 키를 누르거나 취소하세요.",
-  "{label} color": "{label} 색상",
   "{name} cleared": "{name} 지움",
-  "{name} is not an image, video, or text log.":
-    "{name}은(는) 이미지, 동영상 또는 텍스트 로그가 아닙니다.",
   "{name} will be removed. Alerts from your other rules will continue.":
     "{name}이(가) 삭제됩니다. 다른 규칙의 알림은 계속됩니다.",
   "{n} options formatted correctly": "옵션 {n}개의 형식이 올바릅니다",
   "{seconds} seconds": "{seconds}초",
   "{used} used within a {quota} storage allowance. Video downloads and other files on disk are not included.":
     "저장 한도 {quota} 중 {used} 사용 중입니다. 다운로드한 동영상과 디스크의 다른 파일은 포함되지 않습니다.",
-  "Public-domain books for the eBook library.": "전자책 라이브러리를 위한 퍼블릭 도메인 도서.",
-  "Searchable catalog for Project Gutenberg books.":
-    "Project Gutenberg 도서를 검색할 수 있는 카탈로그.",
   "Game metadata, artwork and release dates.": "게임 메타데이터, 이미지 및 출시일.",
   "Live scores, schedules and standings.": "실시간 점수, 일정 및 순위.",
   "Sports metadata, fixtures and results.": "스포츠 메타데이터, 경기 일정 및 결과.",

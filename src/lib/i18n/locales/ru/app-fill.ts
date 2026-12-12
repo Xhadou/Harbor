@@ -49,7 +49,6 @@ const appFill: Record<string, string> = {
   Queued: "В очереди",
   "Add a TMDB key in Settings to see the cast, crew and recommendations for every title.":
     "Добавьте ключ TMDB в Настройках, чтобы видеть актёров, съёмочную группу и рекомендации для каждого названия.",
-  "Current show": "Текущий сериал",
   "This show": "Этот сериал",
   "Next Up": "Далее",
   "Sort episodes": "Сортировка серий",
@@ -62,7 +61,6 @@ const appFill: Record<string, string> = {
   "Genres you want more of": "Жанры, которых хочется больше",
   "Hide from your picks": "Скрыть из подборки",
   "Hide anime I've already watched": "Скрывать просмотренное аниме",
-  "Read the Manga": "Читать мангу",
   "Trending on {source}": "В тренде на {source}",
   "Know More": "Подробнее",
   "Maybe later": "Позже",
@@ -112,7 +110,6 @@ const appFill: Record<string, string> = {
   "The ship is sailing away. Thanks for watching with Harbor, it's time to listen to your grown-ups.":
     "Корабль уходит в море. Спасибо за просмотр в Harbor, а теперь пора слушаться взрослых.",
   "Use your Harbor color": "Использовать ваш цвет Harbor",
-  "{n} in your library": "{n} в вашей библиотеке",
   "These avatars are Harbor originals. Imported packs are stored only on this device: you choose what goes in them, and you are responsible for that content.":
     "Эти аватары созданы для Harbor. Импортированные наборы хранятся только на этом устройстве: вы сами решаете, что в них попадёт, и отвечаете за это содержимое.",
   "Import images": "Импорт изображений",
@@ -136,15 +133,11 @@ const appFill: Record<string, string> = {
   "How packs work": "Как работают наборы",
   Uploads: "Загруженные",
   "Open manga": "Открыть мангу",
-  "Removed from My List": "Удалено из «Мой список»",
-  "Added to My List": "Добавлено в «Мой список»",
   'Added to "{name}"': "Добавлено в «{name}»",
   'Removed from "{name}"': "Удалено из «{name}»",
-  "Add to my list": "Добавить в мой список",
   "My List": "Мой список",
   "Select a subtitle track to sync": "Выберите дорожку субтитров для синхронизации",
   "Search any show or movie": "Поиск любого сериала или фильма",
-  "Current title": "Текущее название",
   "Too new. Subtitles haven't been published yet.": "Слишком новое. Субтитры ещё не опубликованы.",
   "No subtitles found. Try another title above, or adjust the season and episode.":
     "Субтитры не найдены. Попробуйте другое название выше или измените сезон и серию.",
@@ -209,7 +202,6 @@ const appFill: Record<string, string> = {
   "Weekend watchlist": "Список к просмотру на выходные",
   "You have reached {max} lists. Remove one to make room.":
     "Достигнут предел: {max} списков. Удалите один, чтобы освободить место.",
-  "Updated {when}": "Обновлено {when}",
   "Pick a few you love": "Выберите несколько любимых",
   "Choose up to 5 movies or shows you already like. Harbor uses them to tune your featured picks and recommendations. Totally optional.":
     "Выберите до 5 фильмов или сериалов, которые вам нравятся. Harbor учтёт их в подборках и рекомендациях. Это необязательно.",
@@ -222,10 +214,8 @@ const appFill: Record<string, string> = {
   "Open Voyages": "Открыть плавания",
   "Harbor Voyages": "Плавания Harbor",
   "Set a course": "Проложить курс",
-  "Pick up where you left off.": "Продолжите с того места, где остановились.",
   "A short run of films you'll actually finish. You pick every stop.":
     "Короткая подборка фильмов, которую вы точно досмотрите. Каждую остановку выбираете вы.",
-  "Continue voyage": "Продолжить плавание",
   "Start a voyage": "Отправиться в плавание",
   "That route wouldn't chart. Try a different direction.":
     "Не удалось проложить маршрут. Попробуйте другое направление.",
@@ -237,7 +227,6 @@ const appFill: Record<string, string> = {
   "day streak": "дней подряд",
   "On a voyage": "В плавании",
   "Choose your starting film": "Выберите первый фильм",
-  "Where to next?": "Куда дальше?",
   "Choose 1 of 3": "Выберите 1 из 3",
   "End voyage": "Завершить плавание",
   "Show me 3 others": "Показать другие 3",
@@ -250,7 +239,6 @@ const appFill: Record<string, string> = {
   "Start another": "Начать новое",
   "You've sailed these waters dry.": "Эти воды вы уже обошли.",
   "Wrap up here": "Закончить здесь",
-  "Browse groups": "Обзор групп",
   Activity: "Активность",
   "Row card style": "Стиль карточек в рядах",
   "TV uses wide rounded cards with the logo on the art, like a TV home screen. Poster is the classic grid.":
@@ -262,17 +250,9 @@ const appFill: Record<string, string> = {
   "From the very top of a detail page, keep scrolling up to open the trailer. Off by default.":
     "На самом верху страницы продолжайте прокручивать вверх, чтобы открыть трейлер. По умолчанию выключено.",
   "Animation speed": "Скорость анимации",
-  "Watching right now": "Смотрят сейчас",
-  "In a watch party of {count}": "В совместном просмотре: {count}",
-  "No friends yet": "Пока нет друзей",
   "Add a few friends and their watching, ratings, and favorites land here.":
     "Добавьте друзей, и здесь появятся их просмотры, оценки и избранное.",
-  "Your friends have not shared anything yet. Activity sharing is off by default.":
-    "Друзья пока ничем не поделились. По умолчанию публикация активности выключена.",
-  "Could not load activity": "Не удалось загрузить активность",
   "Check your connection and try again.": "Проверьте подключение и попробуйте снова.",
-  "{sharing} of {total} friends are sharing what they watch.":
-    "{sharing} из {total} друзей делятся тем, что смотрят.",
   watched: "посмотрено",
   finished: "досмотрено",
   favorited: "в избранном",
@@ -280,76 +260,30 @@ const appFill: Record<string, string> = {
   "Make it yours": "Настройте под себя",
   "Edit your profile and reorder it your way: pick a font, a background, and drag your cards into the order you like.":
     "Отредактируйте профиль на свой вкус: выберите шрифт и фон, перетащите карточки в нужном порядке.",
-  "BBCode works: [b] [url] [img] [youtube] [video] [quote]":
-    "Работает BBCode: [b] [url] [img] [youtube] [video] [quote]",
-  "Show customization to members": "Показывать оформление участникам",
   "Off keeps your font, background, and canvas as a private preview.":
     "Если выключено, шрифт, фон и холст видны только вам.",
-  "Group font": "Шрифт группы",
-  "Background color": "Цвет фона",
   "Custom HTML": "Свой HTML",
-  "Canvas height": "Высота холста",
-  "Save customization": "Сохранить оформление",
   "Your canvas runs in a sandbox with no scripts, so use HTML and CSS for layout and art.":
     "Холст работает в песочнице без скриптов, поэтому используйте HTML и CSS.",
   "Font name can only use letters, numbers, and spaces.":
     "В названии шрифта допустимы только буквы, цифры и пробелы.",
-  "Background color must be a hex or rgb/hsl value.":
-    "Цвет фона должен быть значением hex или rgb/hsl.",
-  "Background image must be an https URL.": "Фоновое изображение должно быть https URL.",
   "Custom code is too large.": "Свой код слишком большой.",
-  "Public groups": "Открытые группы",
-  "Public group": "Открытая группа",
-  "Your groups": "Ваши группы",
-  "Discover more": "Найти ещё",
   Results: "Результаты",
-  "Create a group": "Создать группу",
-  "Search groups by name or tag": "Поиск групп по названию или тегу",
   "Find people who watch what you watch. Join a group to share lists, post, and watch together.":
     "Найдите тех, кто смотрит то же, что и вы. Вступите в группу, чтобы делиться списками, писать посты и смотреть вместе.",
   "Groups are where people watch and read together. Start one and invite your friends.":
     "В группах смотрят и читают вместе. Создайте свою и пригласите друзей.",
-  "No public groups yet": "Пока нет открытых групп",
-  "No groups match “{q}”": "Нет групп по запросу «{q}»",
-  "Could not load groups.": "Не удалось загрузить группы.",
-  "Invite only": "Только по приглашению",
-  "by @{handle}": "от @{handle}",
-  "created {when}": "создано {when}",
-  "It may be invite only, or it no longer exists.":
-    "Возможно, она только по приглашению или больше не существует.",
-  Posts: "Посты",
-  Announcement: "Объявление",
   Pin: "Закрепить",
   Someone: "Кто-то",
-  "Could not post.": "Не удалось опубликовать.",
-  "Share something with {group}": "Поделитесь чем-нибудь с {group}",
-  "Start the conversation": "Начните разговор",
-  "Nothing posted yet": "Пока нет постов",
-  "Share what you're watching, drop a recommendation, or announce a watch night.":
-    "Расскажите, что смотрите, посоветуйте что-нибудь или объявите вечер просмотра.",
   "Join this group to post and see what everyone is watching.":
     "Вступите в группу, чтобы писать посты и видеть, кто что смотрит.",
-  "Posts are not available yet": "Посты пока недоступны",
-  "This group's feed could not be loaded. Try again in a moment.":
-    "Не удалось загрузить ленту группы. Попробуйте чуть позже.",
-  "Invite a member": "Пригласить участника",
-  "Add someone by their handle": "Добавьте человека по имени пользователя",
   Tags: "Теги",
   Created: "Создано",
-  "Who can join": "Кто может вступить",
-  "What is this group about?": "О чём эта группа?",
-  "This group has not written a description yet.": "У группы пока нет описания.",
-  "Could not save changes.": "Не удалось сохранить изменения.",
-  "Delete this group": "Удалить группу",
-  "Everyone loses access. This cannot be undone.": "Все потеряют доступ. Отменить будет нельзя.",
-  "You already have a group with this name.": "У вас уже есть группа с таким названием.",
   "Building your voyage": "Готовим плавание",
   "Pick film {n} of {total}": "Выберите фильм {n} из {total}",
   "Film {n} of {total}": "Фильм {n} из {total}",
   "Start over": "Начать заново",
   "Your voyage is ready": "Плавание готово",
-  "{count} films, in the order you picked them. Nothing plays until you start.":
-    "{count} фильмов в выбранном вами порядке. Ничего не запустится, пока вы не начнёте.",
   "Start voyage": "Начать плавание",
   "Continue your voyage": "Продолжить плавание",
   "Keep picking": "Выбирать дальше",
@@ -386,47 +320,23 @@ const appFill: Record<string, string> = {
   "Consensus ranking": "Сводный рейтинг",
   "Blended across TMDB, Trakt, Simkl and Cinemeta.":
     "Совмещённые данные TMDB, Trakt, Simkl и Cinemeta.",
-  "Removed from showcase": "Убрано с витрины",
   "Set as your showcase": "Сделать вашей витриной",
-  "Could not update showcase": "Не удалось обновить витрину",
   "Add to list": "Добавить в список",
-  "No lists yet. Create your first one below.": "Списков пока нет. Создайте первый ниже.",
-  "Remove from showcase": "Убрать с витрины",
   "Set as showcase": "Сделать витриной",
   'Created "{name}"': "Создано «{name}»",
   "New list": "Новый список",
   "Group the movies and shows you want to keep close.":
     "Соберите фильмы и сериалы, которые хотите держать под рукой.",
   "List name": "Название списка",
-  "Favorite Characters": "Любимые персонажи",
-  "Favorite Anime": "Любимое аниме",
-  "Favorite Manga": "Любимая манга",
-  "Favorite Movies": "Любимые фильмы",
-  "Favorite Shows": "Любимые сериалы",
-  "Tap the star on any movie, show, or manga, or the heart on a character, to save it here.":
-    "Нажмите звёздочку на фильме, сериале или манге либо сердечко на персонаже, чтобы сохранить их здесь.",
-  "Confirm remove from history": "Подтвердите удаление из истории",
-  "Remove from history": "Удалить из истории",
   "Loading your history…": "Загрузка истории…",
-  "This list is full ({max} items)": "Список заполнен ({max} элементов)",
-  "Add a movie or show to this list...": "Добавить фильм или сериал в список...",
-  "No matches. Try another title.": "Ничего не найдено. Попробуйте другое название.",
   "List settings": "Настройки списка",
-  "Rename list": "Переименовать список",
   "Delete list": "Удалить список",
   "List renamed": "Список переименован",
   "View my profile": "Открыть мой профиль",
-  "Manage profiles": "Управление профилями",
   Reload: "Перезагрузить",
   "Quit Harbor": "Выйти из Harbor",
   View: "Вид",
-  "Toggle Fullscreen": "Полноэкранный режим",
-  "Zoom In": "Увеличить",
-  "Zoom Out": "Уменьшить",
-  "Reset Zoom": "Сбросить масштаб",
   Manga: "Манга",
-  "Check for Updates": "Проверить обновления",
-  "Report a Bug": "Сообщить об ошибке",
   "Set status": "Задать статус",
   "Pausing in {time}": "Пауза через {time}",
   "Pausing when this one ends": "Пауза после текущего",
@@ -441,7 +351,6 @@ const appFill: Record<string, string> = {
   Characters: "Персонажи",
   "Characters · {n}": "Персонажи · {n}",
   "Related Anime": "Связанное аниме",
-  "Sequels & Prequels": "Сиквелы и приквелы",
   Adaptations: "Адаптации",
   Statistics: "Статистика",
   "Deletes every episode cached for this source": "Удаляет все серии в кэше для этого источника",
@@ -450,7 +359,6 @@ const appFill: Record<string, string> = {
   "Streaming now": "Сейчас воспроизводится",
   "Sources cached in the background for the streams you are watching":
     "Источники, закэшированные в фоне для потоков, которые вы смотрите",
-  "Add from lists": "Добавить из списков",
   "Show backdrop": "Фон сериала",
   "Reset to default poster": "Вернуть стандартный постер",
   "Set as show poster": "Сделать постером сериала",
@@ -506,47 +414,22 @@ const appFill: Record<string, string> = {
   "Episode {n} airs {when}": "Серия {n} выходит {when}",
   "in {time}": "через {time}",
   "Exit AI mode": "Выйти из режима ИИ",
-  "Auto-downloading new episodes": "Новые серии загружаются автоматически",
   "Download this season": "Скачать сезон",
   "Season saved offline": "Сезон сохранён офлайн",
   "Auto-download new episodes": "Автозагрузка новых серий",
-  "On. New episodes grab themselves.": "Включено. Новые серии скачиваются сами.",
   "Grab each new episode as it airs": "Скачивать каждую новую серию сразу после выхода",
   "Schedule & options": "Расписание и параметры",
-  "Nothing found here": "Здесь ничего не найдено",
-  "That does not look like a repository URL": "Это не похоже на URL репозитория",
-  "This server is too old to add repos from Harbor":
-    "Сервер слишком старый для добавления репозиториев из Harbor",
-  "The server could not load that repository": "Серверу не удалось загрузить этот репозиторий",
-  "Extension repositories": "Репозитории расширений",
-  "Action failed": "Не удалось выполнить действие",
   "update available": "доступно обновление",
   obsolete: "устарело",
-  "Update {name}": "Обновить {name}",
-  "Refresh extensions": "Обновить список расширений",
-  "Search extensions": "Поиск расширений",
-  "Could not reach this server": "Не удалось подключиться к серверу",
-  "Loading extensions...": "Загрузка расширений...",
   "No extensions match your search": "Нет расширений по вашему запросу",
-  "This server lists no extensions": "На этом сервере нет расширений",
   "Update available": "Доступно обновление",
   Available: "Доступно",
-  "Wrong username or password": "Неверное имя пользователя или пароль",
-  "No Suwayomi server at this address": "По этому адресу нет сервера Suwayomi",
-  "This server responded but is not supported": "Сервер ответил, но не поддерживается",
-  "Enter a valid http(s):// server address": "Введите корректный адрес сервера http(s)://",
-  "Could not save this server": "Не удалось сохранить сервер",
-  "Basic authentication": "Базовая аутентификация",
   "This server needs a username and password": "Этому серверу нужны имя пользователя и пароль",
-  "Connected to {name}": "Подключено к {name}",
-  "Add server": "Добавить сервер",
   authenticated: "с авторизацией",
   "Connect a Suwayomi server": "Подключить сервер Suwayomi",
   "Point Harbor at your self-hosted library to browse and install sources":
     "Укажите Harbor адрес своей библиотеки, чтобы просматривать и устанавливать источники",
   Servers: "Серверы",
-  "{n} / {max} lists": "{n} / {max} списков",
-  "Create your first list": "Создайте первый список",
   "Group the movies and shows you love. Rewatch shelf, weekend picks, whatever keeps them close.":
     "Соберите любимые фильмы и сериалы. Полка для пересмотра, подборка на выходные – что угодно, лишь бы они были под рукой.",
   "Library is everything from Stremio, Trakt, and this device; Hide watched leaves only what you haven't watched yet. History is what you've watched. Local is files on your computer.":
@@ -567,15 +450,8 @@ const appFill: Record<string, string> = {
   "Heads up: most IPTV providers cap how many streams an account can run at the same time. If other devices or players are using these credentials, close them and try again.":
     "Учтите: большинство IPTV-провайдеров ограничивают число одновременных потоков на аккаунт. Если эти данные используются на других устройствах или в плеерах, закройте их и повторите попытку.",
   'Remove playlist "{name}"?': 'Удалить плейлист "{name}"?',
-  'Deleted "{name}"': 'Удалено: "{name}"',
-  "Delete this list?": "Удалить этот список?",
   '"{name}" and everything in it will be removed. This cannot be undone.':
     '"{name}" и всё его содержимое будет удалено. Отменить это нельзя.',
-  "Keep it": "Оставить",
-  "Back to lists": "Назад к спискам",
-  "{n} / {max} items": "{n} / {max} элементов",
-  'Add titles with the search above, or hit "Add to list" on any movie or show\'s page.':
-    'Добавляйте названия через поиск выше или нажмите "Добавить в список" на странице фильма или сериала.',
   "Your folders": "Ваши папки",
   "Folders Harbor imported your movies and shows from. Rescan to pick up new files.":
     "Папки, из которых Harbor импортировал ваши фильмы и сериалы. Пересканируйте, чтобы найти новые файлы.",
@@ -624,21 +500,11 @@ const appFill: Record<string, string> = {
     "Всё, что вы установите здесь, сохраняется в аккаунт Stremio, поэтому дополнения будут готовы, когда вы откроете Stremio на телефоне.",
   "Not now": "Не сейчас",
   "Browse sources": "Просмотр источников",
-  "Filter sources": "Фильтр источников",
-  "Loading sources...": "Загрузка источников...",
-  "Could not load sources": "Не удалось загрузить источники",
-  "No sources match your filter": "Нет источников по этому фильтру",
-  "Install an extension above to get sources":
-    "Установите расширение выше, чтобы получить источники",
-  "Add a manga source": "Добавить источник манги",
   "Harbor does not host any manga or any sources. Connect a self-hosted server you run, install a source plugin from a repository you trust, or open a folder you already have.":
     "Harbor не размещает мангу и источники. Подключите свой сервер, установите плагин источника из репозитория, которому доверяете, или откройте уже имеющуюся папку.",
   "Set up a source": "Настроить источник",
-  "Browse manga": "Просмотр манги",
-  "Read manga in Harbor": "Чтение манги в Harbor",
   "Harbor does not host any manga. Add a source plugin from a repository you trust, connect your own server, or open a local folder. You can turn this off anytime in Settings.":
     "Harbor не размещает мангу. Добавьте плагин источника из репозитория, которому доверяете, подключите свой сервер или откройте локальную папку. Это можно отключить в любой момент в Настройках.",
-  "Enable manga sources": "Включить источники манги",
   "“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Harbor problem: pick another source, or give it a minute to finish caching and try again.":
     "«Кэшировано» означает лишь то, что дополнение считает файл уже сохранённым на вашем debrid и готовым к мгновенному воспроизведению. Эта отметка не всегда верна: иногда файла там ещё нет. Тогда источник не запускается или проигрывается короткий битый фрагмент. Это не проблема Harbor: выберите другой источник или подождите минуту, пока завершится кэширование, и попробуйте снова.",
   "On your disk": "На вашем диске",
@@ -655,7 +521,6 @@ const appFill: Record<string, string> = {
   "No streams match": "Нет подходящих потоков",
   "Showing all sources.": "Показаны все источники.",
   Preferring: "Предпочтение",
-  "Fix a section": "Исправить фрагмент",
   "{n} section fixes. Reset all": "Исправлений фрагментов: {n}. Сбросить все",
   "Loading episodes...": "Загрузка серий...",
   "Open to load episodes": "Откройте, чтобы загрузить серии",
@@ -667,51 +532,22 @@ const appFill: Record<string, string> = {
     "Показано {shown} из {total} фильмов. Прокрутите, чтобы загрузить ещё.",
   "Showing {shown} of {total} shows. Scroll to load more.":
     "Показано {shown} из {total} сериалов. Прокрутите, чтобы загрузить ещё.",
-  "No lists to show": "Нет списков",
   "No recent activity": "Нет недавней активности",
-  "Feature a theme": "Показать тему в профиле",
-  "Could not load your themes": "Не удалось загрузить ваши темы",
-  "No approved themes yet": "Пока нет одобренных тем",
   downloads: "загрузок",
-  "Because you watched": "Потому что вы смотрели",
-  "Keep going in the manga behind the anime you've been watching":
-    "Продолжите чтение манги по аниме, которое вы смотрите",
-  "You watched": "Вы смотрели",
-  "Download all": "Скачать все",
-  "Control from your phone": "Управление с телефона",
-  "Read from your phone": "Чтение с телефона",
   "Open this link on a phone on the same Wi-Fi to flip pages, zoom, and pick chapters with gestures. Keep this reader open.":
     "Откройте эту ссылку на телефоне в той же сети Wi-Fi, чтобы листать страницы, менять масштаб и выбирать главы жестами. Оставьте читалку открытой.",
-  "Couldn't detect your Wi-Fi address. Connect this computer to Wi-Fi, or find the phone remote link under Settings, Playback.":
-    "Не удалось определить адрес Wi-Fi. Подключите компьютер к Wi-Fi или найдите ссылку для телефона в Настройках, Воспроизведение.",
-  Horizontal: "Горизонтально",
   "Chapter finished": "Глава дочитана",
-  "Hidden sections": "Скрытые разделы",
-  "This is a Mangayomi repo, but its sources use Dart or are not manga, so Harbor can't import them.":
-    "Это репозиторий Mangayomi, но его источники используют Dart или не относятся к манге, поэтому Harbor не может их импортировать.",
-  "This is a Mangayomi repo. Harbor runs its JavaScript sources natively. Import them to add these sources to your manga library.":
-    "Это репозиторий Mangayomi. Harbor запускает его источники на JavaScript нативно. Импортируйте их, чтобы добавить эти источники в библиотеку манги.",
   "Imported {n} sources, {f} could not load":
     "Импортировано источников: {n}, не удалось загрузить: {f}",
-  "Imported {n} sources": "Импортировано источников: {n}",
-  "Import failed, try again": "Импорт не удался, попробуйте снова",
-  "Importing {done} of {total}": "Импорт {done} из {total}",
-  "Import {n} JavaScript sources": "Импортировать {n} источников JavaScript",
-  "Import JavaScript sources": "Импортировать источники JavaScript",
   "This is a Tachiyomi / Mihon repo. Those are Android (APK) extensions, so Harbor can't run them directly. To use these sources on desktop, run a Suwayomi server and connect Harbor to it from the Servers section.":
     "Это репозиторий Tachiyomi / Mihon. Это расширения для Android (APK), поэтому Harbor не может запускать их напрямую. Чтобы использовать эти источники на компьютере, запустите сервер Suwayomi и подключите к нему Harbor в разделе «Серверы».",
   "This is a Mangayomi repo. Native import isn't supported yet. For the largest catalog today, run a Suwayomi server and connect Harbor to it from the Servers section.":
     "Это репозиторий Mangayomi. Нативный импорт пока не поддерживается. Для самого большого каталога сегодня запустите сервер Suwayomi и подключите к нему Harbor в разделе «Серверы».",
   "This is a Paperback (iOS) repo, which Harbor can't use. For desktop sources, connect a Suwayomi server from the Servers section.":
     "Это репозиторий Paperback (iOS), который Harbor не может использовать. Для источников на компьютере подключите сервер Suwayomi в разделе «Серверы».",
-  "This doesn't look like a Harbor plugin repo. Harbor expects a JSON file shaped { name, plugins: [ ... ] }.":
-    "Это не похоже на репозиторий плагинов Harbor. Harbor ожидает JSON-файл вида { name, plugins: [ ... ] }.",
-  "Tap again to remove all {n} extensions": "Нажмите ещё раз, чтобы удалить все расширения ({n})",
-  "Remove all extensions ({n})": "Удалить все расширения ({n})",
   "https:// API or site URL": "https:// URL API или сайта",
   "Search {name}": "Поиск в {name}",
   Latest: "Новинки",
-  "Could not load results": "Не удалось загрузить результаты",
   Tune: "Настроить",
   Filter: "Фильтр",
   "No people found": "Никого не найдено",
@@ -742,21 +578,15 @@ const appFill: Record<string, string> = {
   "Choose another source": "Выбрать другой источник",
   "Still watching?": "Ещё смотрите?",
   "Stop ({n})": "Остановить ({n})",
-  "Sync from here": "Синхронизировать отсюда",
   "Jump here": "Перейти сюда",
   "Jump to now": "К текущему моменту",
   "Tap the first and last line of the section, then tap the line playing now and Sync from here.":
     "Нажмите первую и последнюю строку фрагмента, затем нажмите строку, которая звучит сейчас, и «Синхронизировать отсюда».",
-  "Find the line you hear right now, then Sync from here. Everything shifts to match.":
-    "Найдите строку, которую слышите сейчас, затем «Синхронизировать отсюда». Всё сместится под неё.",
   "Set. If the subtitles drift later on, play ahead and Sync from here again at a later line to fix the drift.":
     "Готово. Если субтитры разойдутся позже, перемотайте вперёд и снова нажмите «Синхронизировать отсюда» на более поздней строке.",
-  "Drift correction is on (2 points). Fine-tune with the buttons, or fix a stray section.":
-    "Коррекция расхождения включена (2 точки). Подстройте кнопками или исправьте отдельный фрагмент.",
   "Sync subtitles": "Синхронизация субтитров",
   "Subtitle timing": "Тайминг субтитров",
   "Fix one section": "Исправить один фрагмент",
-  "Sync to the audio": "Синхронизировать со звуком",
   "Reading subtitles...": "Чтение субтитров...",
   "Could not read this subtitle track. Pick a different subtitle, then try again.":
     "Не удалось прочитать эту дорожку субтитров. Выберите другие субтитры и попробуйте снова.",
@@ -766,9 +596,6 @@ const appFill: Record<string, string> = {
   "Filter countries": "Фильтр стран",
   active: "активных",
   "No filters": "Без фильтров",
-  "Chapter-finished hint": "Подсказка о завершении главы",
-  "Turn on controller support to light up your inputs here.":
-    "Включите поддержку контроллера, чтобы видеть здесь нажатия.",
   "Connect a controller: every press and stick move shows up here, live.":
     "Подключите контроллер: каждое нажатие и движение стика отображается здесь в реальном времени.",
   "Press buttons and move the sticks. This mirrors your controller in real time.":
@@ -777,19 +604,10 @@ const appFill: Record<string, string> = {
   PlayStation: "PlayStation",
   "Styled (ASS) subs keep their own font, color, and size. Truest to the release, but the size can vary a lot between files.":
     "Стилизованные субтитры (ASS) сохраняют свой шрифт, цвет и размер. Ближе всего к оригиналу, но размер сильно меняется от файла к файлу.",
-  "Keep the original look, scaled by your size. It multiplies the built-in size, so different releases can still differ.":
-    "Сохранить исходный вид, масштабируя по вашему размеру. Встроенный размер умножается, поэтому разные релизы всё равно могут отличаться.",
   "Force your size, font, and color onto styled subs so every file looks consistent. Best fix if embedded sizes keep changing, or for Arabic and subs showing boxes. Can affect karaoke and signs.":
     "Применять ваш размер, шрифт и цвет к стилизованным субтитрам, чтобы все файлы выглядели одинаково. Лучшее решение, если встроенный размер постоянно меняется, а также для арабского и субтитров с квадратиками. Может влиять на караоке и надписи.",
   "Embedded subtitles changing size between titles, or showing empty boxes? Switch to Use my style for a consistent size. For boxes, also choose Arabic under Font.":
     "Встроенные субтитры меняют размер в разных названиях или показывают пустые квадратики? Переключитесь на «Использовать мой стиль» для одинакового размера. При квадратиках также выберите «Арабский» в разделе «Шрифт».",
-  "Refresh subtitles": "Обновить субтитры",
-  "Search all sources again for more subtitles": "Поискать субтитры во всех источниках снова",
-  "Searching every source again": "Повторный поиск по всем источникам",
-  "Pick the subtitle that fits this release": "Выберите субтитры, подходящие к этому релизу",
-  "Already on the closest match for this release":
-    "Уже выбрано наиболее подходящее для этого релиза",
-  "Switch to {name}: {why}": "Переключиться на {name}: {why}",
   "Switch to {name}": "Переключиться на {name}",
   "Searching every source for more subtitles…":
     "Поиск дополнительных субтитров во всех источниках…",

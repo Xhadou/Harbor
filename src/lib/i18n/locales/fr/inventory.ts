@@ -31,12 +31,9 @@ const inventory: Record<string, string> = {
     "De retour sur TMDB, cliquez sur votre avatar en haut à droite, puis choisissez Paramètres dans le menu.",
   BL: "BL",
   Boy: "Garçon",
-  "Bring your own keys": "Utilisez vos propres clés",
   Bromance: "Bromance",
   center: "centre",
   CGI: "CGI",
-  "Changing the metadata language reloads Harbor so the new language takes effect. Apply when you're done with the options above.":
-    "Changer la langue des métadonnées recharge Harbor afin d’appliquer la nouvelle langue. Appliquez les changements une fois les options ci-dessus réglées.",
   Character: "Personnage",
   "Choose API in the sidebar": "Sélectionnez API dans la barre latérale",
   "Click Activate in the email": "Cliquez sur Activer dans l’e-mail",
@@ -45,12 +42,9 @@ const inventory: Record<string, string> = {
   Continuing: "Reprise en cours",
   "Copy your API Key": "Copiez votre API Key",
   Couple: "Couple",
-  "Cursor speed": "Vitesse du curseur",
   Detecting: "Détection",
   Ending: "Fin",
   Excellence: "Excellence",
-  "Export your Harbor setup to a single file — pick exactly what goes in. Restore brings back only what the file contains. Your Stremio sign-in is always left out.":
-    "Exportez votre configuration Harbor dans un seul fichier, en choisissant précisément son contenu. La restauration ne rétablit que ce que contient le fichier. Vos identifiants Stremio sont toujours exclus.",
   Fight: "Combat",
   "Fill in the details, then Subscribe": "Renseignez les informations, puis sélectionnez S’abonner",
   Film: "Film",
@@ -64,17 +58,12 @@ const inventory: Record<string, string> = {
   GL: "GL",
   Heartwarming: "Réconfortant",
   Hero: "Bandeau principal",
-  "How quickly the Harbor cursor moves with the right stick.":
-    "Vitesse du curseur Harbor avec le stick droit.",
   Isekai: "Isekai",
   "Jina Reader": "Jina Reader",
-  "Keyboard size": "Taille du clavier",
   left: "gauche",
   "Live web": "Web en direct",
   Mon: "lun.",
   "nav.people": "Personnalités les mieux classées",
-  "On shows titles in your metadata language (English by default). Off keeps titles in English.":
-    "Activé : affiche les titres dans la langue de vos métadonnées (l’anglais par défaut). Désactivé : conserve les titres en anglais.",
   "Open the email TMDB sent to the address you registered with and press the activate button inside it. Check spam if it has not arrived.":
     "Ouvrez l’e-mail envoyé par TMDB à l’adresse utilisée lors de l’inscription, puis cliquez sur le bouton d’activation qu’il contient. Vérifiez vos spams s’il n’est pas arrivé.",
   "Open the TMDB API page": "Ouvrir la page de l’API TMDB",
@@ -101,7 +90,6 @@ const inventory: Record<string, string> = {
   "Show a lock control in the player that blocks mouse, keyboard, remote, and media-key input until you unlock it.":
     "Afficher dans le lecteur une commande de verrouillage qui bloque la souris, le clavier, la télécommande et les touches multimédias jusqu’au déverrouillage.",
   "Sign in, or make an account": "Se connecter ou créer un compte",
-  "Size of the controller on-screen keyboard.": "Taille du clavier virtuel de la manette.",
   Slice: "Tranche",
   Social: "Réseaux sociaux",
   Song: "Morceau",
@@ -111,9 +99,6 @@ const inventory: Record<string, string> = {
   "Take the short API Key at the very bottom, not the long API Read Access Token above it.":
     "Prenez la clé API courte tout en bas, et non le long jeton d’accès en lecture à l’API situé au-dessus.",
   "That was the hard part": "Le plus dur est fait",
-  "The anime adaptation covers ": "L’adaptation en anime couvre ",
-  "The anime adaptation runs through ": "L’adaptation en anime va jusqu’à ",
-  "The anime adaptation starts at ": "L’adaptation en anime commence à ",
   "The settings page has a list down the left. Click API near the bottom.":
     "La page des paramètres comporte une liste à gauche. Cliquez sur API vers le bas de la liste.",
   "This is the part people get stuck on. None of it is checked and nothing is billed. Give the app any name, any URL, pick a type of use, and write a sentence for the summary. The contact fields can be anything real enough to look sensible. Tick the agreement and press Subscribe.":
@@ -141,7 +126,6 @@ const inventory: Record<string, string> = {
   "You have no key yet, so TMDB asks you to request one. Follow the link to create it.":
     "Vous n’avez pas encore de clé, TMDB vous demande donc d’en créer une. Suivez le lien pour la créer.",
   "Your account needs activating": "Votre compte doit être activé",
-  "{n} px/s": "{n} px/s",
 };
 
 export default inventory;

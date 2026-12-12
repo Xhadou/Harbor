@@ -6,10 +6,6 @@ const plugins: Record<string, string> = {
   "Plugins run in the desktop app. Open Harbor on your computer to add and manage them.":
     "Uzantılar masaüstü uygulamasında çalışır. Eklemek ve yönetmek için bilgisayarınızda Harbor'ı açın.",
   "Use plugins": "Uzantıları kullan",
-  "Plugins are small scripts that look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "Uzantılar, Harbor'ın bilmediği sitelerde yayın arayan küçük betiklerdir. Buradaki her şeyi seçtiğiniz depolardan kendiniz yüklediniz.",
-  "Ask every enabled plugin for streams when you press Play. Turn this off to pause them all without removing anything.":
-    "Oynat'a bastığınızda etkin her uzantıdan yayın ister. Kapatırsanız hiçbir şey kaldırılmadan tümü duraklatılır.",
   "Group by repository": "Depoya göre grupla",
   "Show one source per repository in the picker instead of one per plugin. Useful when a repository ships many small providers.":
     "Yayın seçicide uzantı başına değil depo başına bir kaynak gösterir. Bir depo çok sayıda küçük sağlayıcı içerdiğinde kullanışlıdır.",
@@ -32,8 +28,6 @@ const plugins: Record<string, string> = {
   Script: "Betik",
   Verified: "Doğrulandı",
   "v{version} available": "v{version} mevcut",
-  "Paused after {n} failures. Turn it back on to try again.":
-    "{n} hatadan sonra duraklatıldı. Yeniden denemek için tekrar açın.",
   "Needs Harbor {version} or newer.": "Harbor {version} veya daha yenisi gerekir.",
   "This file is not a stream plugin.": "Bu dosya bir yayın uzantısı değil.",
   "Turned off by its repository.": "Deposu tarafından kapatıldı.",
@@ -83,10 +77,6 @@ const plugins: Record<string, string> = {
     "Raw olsun olmasın her GitHub bağlantısı çalışır. Eksikse Harbor /manifest.json ekler. Tümünü eklemek için birkaçını birden yapıştırın.",
   "Only https links are accepted.": "Yalnızca https bağlantıları kabul edilir.",
   "That link did not answer.": "Bu bağlantı yanıt vermedi.",
-  "This does not look like a plugin repository. Harbor expects { name, plugins } or a provider-script manifest with scrapers.":
-    "Bu bir uzantı deposuna benzemiyor. Harbor { name, plugins } ya da scrapers içeren bir sağlayıcı betiği manifest'i bekler.",
-  "This is a manga repository. Add it from the Manga page.":
-    "Bu bir manga deposu. Manga sayfasından ekleyin.",
   "Already added.": "Zaten eklendi.",
   "Added {repo} with {count} providers.": "{repo}, {count} sağlayıcıyla eklendi.",
   "Your repositories": "Depolarınız",

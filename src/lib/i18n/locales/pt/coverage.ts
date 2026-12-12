@@ -14,8 +14,6 @@ const coverage: Record<string, string> = {
   "Shift + Arrows": "Shift + setas",
   "Short {word} {n} seconds": "{word} curto {n} segundos",
   Arrows: "Setas",
-  "Saved on your device, but it couldn't be uploaded for others to see. Try again.":
-    "Salvo no seu dispositivo, mas não foi possível enviá-lo para que outros o vejam. Tente novamente.",
   "Number the titles": "Numerar os títulos",
   "Show rank numbers on the cards. Drag the titles below to set the order.":
     "Mostrar a numeração nos cartões. Arraste os títulos abaixo para definir a ordem.",
@@ -23,15 +21,12 @@ const coverage: Record<string, string> = {
     '"{name}" e tudo o que há nela será removido. Isso não pode ser desfeito.',
   Activity: "Atividade",
   Adaptations: "Adaptações",
-  'Add titles with the search above, or hit "Add to list" on any movie or show\'s page.':
-    'Adicione títulos com a busca acima, ou toque em "Adicionar à lista" na página de qualquer filme ou série.',
   "Add {label}": "Adicionar {label}",
   Added: "Adicionado",
   'Added to "{name}"': 'Adicionado a "{name}"',
   Airing: "Em exibição",
   Align: "Alinhar",
   Anime4K: "Anime4K",
-  Announcement: "Anúncio",
   Anonymous: "Anônimo",
   Arcs: "Arcos",
   Ascending: "Crescente",
@@ -41,7 +36,6 @@ const coverage: Record<string, string> = {
   Availability: "Disponibilidade",
   Available: "Disponível",
   Awards: "Prêmios",
-  "Back to sign in": "Voltar ao login",
   Backdrops: "Fundos",
   Backups: "Backups",
   Badges: "Emblemas",
@@ -57,10 +51,8 @@ const coverage: Record<string, string> = {
   Canceled: "Cancelado",
   Cast: "Elenco",
   Catalog: "Catálogo",
-  "Change handle": "Alterar identificador",
   Channel: "Canal",
   Characters: "Personagens",
-  "Checking availability": "Verificando disponibilidade",
   Chime: "Sino",
   Choose: "Escolher",
   "Choose one season package. Harbor will match and download every available episode from it.":
@@ -69,15 +61,9 @@ const coverage: Record<string, string> = {
     "Escolha onde o aviso de sincronia das legendas aparece e o tamanho dele.",
   "Choose who can see the friends on your profile": "Escolha quem pode ver os amigos no seu perfil",
   Cinematography: "Fotografia",
-  "Claim one so people can find you across Harbor.":
-    "Reivindique um para que as pessoas te encontrem no Harbor.",
   Collapse: "Recolher",
-  "Community collections are coming soon": "As coleções da comunidade chegam em breve",
   Completed: "Concluído",
   Configurable: "Configurável",
-  "Confirm you own this Stremio account ({email}).":
-    "Confirme que esta conta Stremio é sua ({email}).",
-  "Confirm you own your Stremio account.": "Confirme que a conta Stremio é sua.",
   "Continue Watching at top": "Continuar assistindo no topo",
   "Control who can see your friends, activity, and stats.":
     "Controle quem pode ver seus amigos, atividade e estatísticas.",
@@ -96,7 +82,6 @@ const coverage: Record<string, string> = {
   Customize: "Personalizar",
   DVR: "DVR",
   "Delete this collection?": "Excluir esta coleção?",
-  'Deleted "{name}"': '"{name}" excluída',
   Descending: "Decrescente",
   Description: "Descrição",
   Directing: "Direção",
@@ -131,7 +116,6 @@ const coverage: Record<string, string> = {
   Filtered: "Filtrado",
   Folders: "Pastas",
   Forced: "Forçadas",
-  "Forgot password ?": "Esqueceu a senha?",
   Franchise: "Franquia",
   "Friends list": "Lista de amigos",
   "From the community": "Da comunidade",
@@ -145,34 +129,27 @@ const coverage: Record<string, string> = {
     "Dê a ela uma capa, um fundo e os títulos que você quer mostrar.",
   Grand: "Grande",
   Grouped: "Agrupado",
-  Groups: "Grupos",
   Guide: "Guia",
   HI: "HI",
   Handle: "Identificador",
   "Harbor found episode sources, but none was a downloadable package for {season}. Try another addon or refresh the sources.":
     "O Harbor achou fontes de episódios, mas nenhuma era um pacote baixável para {season}. Tente outro addon ou atualize as fontes.",
-  "Hide replies": "Ocultar respostas",
   Highlights: "Destaques",
-  Horizontal: "Horizontal",
   Host: "Anfitrião",
-  "How people find you across Harbor.": "Como as pessoas te encontram no Harbor.",
   ID: "ID",
   Imported: "Importado",
   "In this collection": "Nesta coleção",
   Information: "Informações",
   Interrupted: "Interrompido",
   Invert: "Inverter",
-  "Join Harbor": "Entrar no Harbor",
   Keep: "Manter",
   Language: "Idioma",
   Latest: "Recentes",
   Leave: "Sair",
-  "Linked to a real Stremio account.": "Vinculado a uma conta Stremio real.",
   List: "Lista",
   Live: "Ao vivo",
   Loading: "Carregando",
   Local: "Local",
-  "Locked until": "Bloqueado até",
   Logos: "Logos",
   Look: "Aparência",
   'Looking for "{q}"': 'Procurando "{q}"',
@@ -199,7 +176,6 @@ const coverage: Record<string, string> = {
   'No matches for "{query}"': 'Nenhum resultado para "{query}"',
   'No movies match "{query}".': 'Nenhum filme corresponde a "{query}".',
   "No season package found": "Nenhum pacote de temporada encontrado",
-  "No shared collections yet": "Ainda não há coleções compartilhadas",
   'No shows match "{query}".': 'Nenhuma série corresponde a "{query}".',
   Nominee: "Indicado",
   "None of your addons returned a downloadable package for {season}. Refresh the sources or check your source settings.":
@@ -217,12 +193,10 @@ const coverage: Record<string, string> = {
     "Abra o Harbor no desktop para verificar a propriedade no navegador.",
   "Opens Stremio in your browser. Works with email, Facebook, and Apple. Harbor never sees your password.":
     "Abre o Stremio no navegador. Funciona com e-mail, Facebook e Apple. O Harbor nunca vê sua senha.",
-  "Ownership verified": "Propriedade verificada",
   "Page background": "Fundo da página",
   Paid: "Pago",
   Paste: "Colar",
   Pause: "Pausar",
-  "Pause downloads": "Pausar downloads",
   PiP: "PiP",
   "Pick what appears on your profile, and the order it shows in.":
     "Escolha o que aparece no seu perfil e em que ordem.",
@@ -234,13 +208,10 @@ const coverage: Record<string, string> = {
   Popcornmeter: "Popcornmeter",
   Post: "Publicar",
   Posters: "Pôsteres",
-  Posting: "Publicando",
-  Posts: "Publicações",
   Preferring: "Preferindo",
   Preparing: "Preparando",
   Producers: "Produtores",
   Producing: "Produção",
-  "Prove you own a real Stremio account.": "Prove que você tem uma conta Stremio real.",
   Pulse: "Pulso",
   Queue: "Fila",
   Queued: "Na fila",
@@ -274,8 +245,6 @@ const coverage: Record<string, string> = {
   Restored: "Restaurado",
   Results: "Resultados",
   Resume: "Retomar",
-  "Resume downloads": "Retomar downloads",
-  "Retry downloads": "Tentar downloads de novo",
   Revenue: "Receita",
   Review: "Análise",
   Runtime: "Duração",
@@ -283,9 +252,6 @@ const coverage: Record<string, string> = {
   Save: "Salvar",
   "Save to my collections": "Salvar nas minhas coleções",
   Saved: "Salvo",
-  "Saved from @{handle}. You can share their link, but only they can list it in the community.":
-    "Salvo de @{handle}. Você pode compartilhar o link deles, mas só eles podem listá-la na comunidade.",
-  "Saved to your collections": "Salvo nas suas coleções",
   Scanning: "Escaneando",
   "Scroll awards left": "Rolar prêmios para a esquerda",
   "Scroll awards right": "Rolar prêmios para a direita",
@@ -296,9 +262,6 @@ const coverage: Record<string, string> = {
   Seasons: "Temporadas",
   Servers: "Servidores",
   Share: "Compartilhar",
-  "Shared collections from across Harbor will show up here soon.":
-    "Coleções compartilhadas de todo o Harbor vão aparecer aqui em breve.",
-  "Show 1 reply": "Mostrar 1 resposta",
   "Show More info button": "Mostrar o botão Mais informações",
   "Show a Minecraft card on your profile. Leave the username blank to hide it.":
     "Mostrar um cartão do Minecraft no seu perfil. Deixe o usuário em branco para ocultá-lo.",
@@ -306,22 +269,17 @@ const coverage: Record<string, string> = {
   "Show a featured banner at the top of your library":
     "Mostrar um banner em destaque no topo da sua biblioteca",
   "Show subtitle sync indicator": "Mostrar indicador de sincronia da legenda",
-  "Show the current offset when you adjust subtitle timing with Z or X.":
-    "Mostrar o deslocamento atual ao ajustar o tempo da legenda com Z ou X.",
-  "Show {count} replies": "Mostrar {count} respostas",
   Showcase: "Vitrine",
   "Showing {name}": "Mostrando {name}",
   Shown: "Visível",
   "Shown on the card and at the top of the page.": "Aparece no cartão e no topo da página.",
   Shows: "Séries",
-  "Sign in to Harbor to check availability.": "Entre no Harbor para verificar a disponibilidade.",
   "Sign in to pick up where you left off.": "Entre para continuar de onde parou.",
   "Sign in to upload a custom image.": "Entre para enviar uma imagem personalizada.",
   "Signed in as {username}": "Conectado como {username}",
   "Signed in to your Harbor account": "Conectado à sua conta Harbor",
   Silent: "Silencioso",
   Size: "Tamanho",
-  Socials: "Redes sociais",
   Someone: "Alguém",
   Source: "Fonte",
   "Source settings": "Configurações de fontes",
@@ -345,15 +303,9 @@ const coverage: Record<string, string> = {
   TMDB: "TMDB",
   "Tap again to clear": "Toque de novo para limpar",
   Thanks: "Obrigado",
-  "That handle is not valid.": "Esse identificador não é válido.",
-  "That handle is reserved.": "Esse identificador é reservado.",
-  "That handle is taken.": "Esse identificador já está em uso.",
-  "That handle is yours to claim.": "Esse identificador está livre para você.",
   "The 20-character key from when you created your account. Paste it or type each block.":
     "A chave de 20 caracteres de quando você criou a conta. Cole ou digite cada bloco.",
   Thickness: "Espessura",
-  "This collection does not have any titles in it right now.":
-    "Esta coleção não tem nenhum título no momento.",
   "This font did not load. Remove it and upload it again.":
     "Esta fonte não carregou. Remova e envie de novo.",
   "This source is not a downloadable season package. Pick another package.":
@@ -379,11 +331,8 @@ const coverage: Record<string, string> = {
   "Untitled collection": "Coleção sem título",
   Up: "Cima",
   Uploads: "Envios",
-  "Use a different Stremio account": "Usar outra conta Stremio",
   Verified: "Verificado",
   Verify: "Verificar",
-  "Verify ownership": "Verificar propriedade",
-  "Verify with Stremio": "Verificar com o Stremio",
   Verifying: "Verificando",
   "Verifying...": "Verificando...",
   Videos: "Vídeos",
@@ -393,7 +342,6 @@ const coverage: Record<string, string> = {
   Watched: "Assistido",
   "We'll show a one-time recovery key right after you sign up. Save it: it's the only way back in if you forget your password.":
     "Vamos mostrar uma chave de recuperação única logo após o cadastro. Guarde-a: é a única forma de voltar se você esquecer a senha.",
-  "Welcome back": "Bem-vindo de volta",
   "What ties these together? A studio, a mood, a marathon night.":
     "O que une esses títulos? Um estúdio, um clima, uma noite de maratona.",
   "When people share a collection it shows up here. Build one you love and share it, that is how it starts.":
@@ -405,8 +353,6 @@ const coverage: Record<string, string> = {
   Xbox: "Xbox",
   Year: "Ano",
   You: "Você",
-  "You are changing": "Você está alterando",
-  "You can change your handle": "Você pode alterar seu identificador",
   "You will not be able to change it again for 14 days, and your old handle may be taken by someone else.":
     "Você não poderá alterá-lo de novo por 14 dias, e seu identificador antigo pode ser pego por outra pessoa.",
   "Your Letterboxd watchlist is empty.": "Sua watchlist do Letterboxd está vazia.",
@@ -418,7 +364,6 @@ const coverage: Record<string, string> = {
   Yours: "Seu",
   active: "ativo",
   added: "adicionado",
-  "after you claim it.": "depois de reivindicá-lo.",
   authenticated: "autenticado",
   avg: "méd",
   categories: "categorias",
@@ -445,7 +390,6 @@ const coverage: Record<string, string> = {
   result: "resultado",
   results: "resultados",
   review: "análise",
-  "so pick one you'll keep.": "então escolha um que você vá manter.",
   something: "algo",
   speed: "velocidade",
   "this season": "esta temporada",
@@ -454,7 +398,6 @@ const coverage: Record<string, string> = {
   to: "até",
   tomorrow: "amanhã",
   watched: "assistido",
-  yourhandle: "seuidentificador",
   yourname: "seunome",
   "{label} details": "Detalhes de {label}",
   "{n} / {max}": "{n} / {max}",
@@ -553,8 +496,6 @@ const coverage: Record<string, string> = {
   Synced: "Sincronizada",
   "When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own.":
     "Quando uma legenda fica adiantada ou atrasada, o Harbor mede a fala e corrige o tempo automaticamente.",
-  "Downloaded subtitles can arrive after playback starts. Harbor switches from a temporary track when a stronger release match becomes available.":
-    "As legendas baixadas podem chegar depois do início da reprodução. O Harbor troca a faixa temporária quando uma correspondência melhor com a versão fica disponível.",
   "Only embedded subtitles are available right now.":
     "Apenas legendas incorporadas estão disponíveis agora.",
   "Search all sources again": "Pesquisar todas as fontes novamente",
@@ -588,8 +529,6 @@ const coverage: Record<string, string> = {
   "None of your addons returned a downloadable package for {season}. Harbor can still fetch the episodes one at a time, or you can refresh the sources.":
     "Nenhum dos seus addons retornou um pacote para baixar de {season}. O Harbor ainda pode buscar os episódios um de cada vez, ou você pode atualizar as fontes.",
   "Download episode by episode": "Baixar episódio por episódio",
-  "Test mode: your controller only moves this diagram. Press Esc to stop.":
-    "Modo de teste: seu controle move apenas este diagrama. Pressione Esc para parar.",
   "Stop test": "Parar teste",
   "Test controller": "Testar controle",
   Ring: "Anel",
@@ -620,8 +559,6 @@ const coverage: Record<string, string> = {
   "Open here": "Abrir aqui",
   "Scan with your phone camera, or type the address above.":
     "Leia com a câmera do celular, ou digite o endereço acima.",
-  "No Wi-Fi address yet. Other devices cannot reach this computer.":
-    "Ainda sem endereço de Wi-Fi. Outros dispositivos não conseguem alcançar este computador.",
   "Harbor in a browser": "Harbor no navegador",
   "This exact install, served as a web app. Open it on a phone, laptop or TV browser and it streams through this computer.":
     "Esta mesma instalação, servida como um app web. Abra no celular, notebook ou navegador da TV e ele transmite através deste computador.",
@@ -650,9 +587,6 @@ const coverage: Record<string, string> = {
     "Preferir fontes diretas e debrid; manter P2P quando apenas links da web estiverem disponíveis",
   "Prefer peer-to-peer torrent sources": "Preferir fontes de torrent ponto a ponto",
   "New York Times": "New York Times",
-  "Bestseller lists in the eBook section.": "Listas de best-sellers na seção de eBooks.",
-  "New York Times · bestseller lists": "New York Times · listas de best-sellers",
-  "NYT Books API key": "Chave da API NYT Books",
   "Choose whether Harbor prefers direct and debrid sources, peer-to-peer torrents, or shows both.":
     "Escolha se o Harbor prefere fontes diretas e debrid, torrents ponto a ponto ou mostra ambos.",
   "Use {name}'s": "Usar o de {name}",
@@ -666,7 +600,6 @@ const coverage: Record<string, string> = {
   "Open the editor to add the movies and shows that belong in this collection.":
     "Abra o editor para adicionar os filmes e séries que fazem parte desta coleção.",
   "Search movies and shows to add": "Busque filmes e séries para adicionar",
-  "Search movies, shows, anime": "Pesquisar filmes, séries, animes",
   "Powers everything on this page: the web app and the phone remote.":
     "Alimenta tudo nesta página: o app web e o controle no celular.",
   "Harbor on your other devices: the web app and the phone remote.":

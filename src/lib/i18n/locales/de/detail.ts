@@ -82,7 +82,6 @@ const detail: Record<string, string> = {
   Overview: "Übersicht",
   Packaged: "Paketiert",
   "Play Episode": "Folge wiedergeben",
-  "Previous Episode": "Vorherige Folge",
   "Previous episode": "Vorherige Folge",
   Producer: "Produzent",
   Psychological: "Psychologisch",

@@ -1,7 +1,4 @@
 const controllers: Record<string, string> = {
-  "A / Cross": "A / Kreuz",
-  "B / Circle": "B / Kreis",
-  "Bumpers (LB / RB)": "Schultertasten (LB / RB)",
   "Button map": "Tastenbelegung",
   "Connected controllers": "Verbundene Controller",
   "Controller support": "Controller-Unterstützung",
@@ -10,7 +7,6 @@ const controllers: Record<string, string> = {
   "Controllers Harbor can see right now. Connect one over USB or Bluetooth and it shows up here.":
     "Controller, die Harbor gerade erkennt. Verbinde einen per USB oder Bluetooth, dann wird er hier angezeigt.",
   "D-pad": "Steuerkreuz",
-  "D-pad up / down": "Steuerkreuz nach oben/unten",
   Deadzone: "Totzone",
   "Enable controller": "Controller aktivieren",
   "Exit player": "Player beenden",
@@ -22,8 +18,6 @@ const controllers: Record<string, string> = {
     "Wie schnell sich der Fokus weiterbewegt, wenn du eine Richtung gedrückt hältst.",
   "How long you hold a direction before it starts repeating.":
     "Wie lange du eine Richtung hältst, bevor die Wiederholung beginnt.",
-  "How the buttons map in each context. This is a reference; the layout is fixed.":
-    "So sind die Tasten im jeweiligen Kontext belegt. Dies dient als Referenz, das Layout ist fest vorgegeben.",
   "In the player": "Im Player",
   "Initial delay": "Anfangsverzögerung",
   "Move focus": "Fokus verschieben",
@@ -35,7 +29,6 @@ const controllers: Record<string, string> = {
   "Seek back or forward": "Zurück- oder vorspulen",
   "Stats overlay": "Statistik-Overlay",
   "Stick and timing": "Fixierung und Timing",
-  "Triggers (LT / RT)": "Trigger (LT / RT)",
   "Use a game controller to browse Harbor and control playback. Tune the sticks and see the button map.":
     "Verwende einen Gamecontroller, um Harbor zu durchsuchen und die Wiedergabe zu steuern. Stelle die Sticks ein und sieh dir die Tastenbelegung an.",
   "Use a game controller to browse Harbor and control playback. Works with Xbox, PlayStation, and most USB or Bluetooth gamepads.":
@@ -43,8 +36,6 @@ const controllers: Record<string, string> = {
   "Volume up or down": "Lautstärke erhöhen oder verringern",
   "When on, a connected controller moves focus around Harbor and drives the player. Turn it off to ignore all controllers.":
     "Wenn aktiviert, kannst du mit einem verbundenen Controller durch Harbor navigieren und den Player steuern. Deaktiviere dies, um alle Controller zu ignorieren.",
-  "X / Square": "X / Quadrat",
-  "Y / Triangle": "Y / Dreieck",
   "{n} ms": "{n} ms",
 };
 

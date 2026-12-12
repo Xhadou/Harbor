@@ -41,8 +41,6 @@ const live: Record<string, string> = {
   Court: "Tribunal",
   "Credentials are likely expired or the subscription is inactive. Edit the playlist URL above, or contact your provider.":
     "Es probable que las credenciales estén vencidas o que la suscripción esté inactiva. Edita la URL de la lista de reproducción de arriba o comunícate con tu proveedor.",
-  "Credentials stored on this device. Nothing leaves your machine.":
-    "Las credenciales se almacenan en este dispositivo. Nada sale de tu computadora.",
   "Cross %": "Cruce %",
   Crosses: "Cruces",
   "Defending champion": "Campeón vigente",
@@ -67,7 +65,6 @@ const live: Record<string, string> = {
   "EPG URL (optional)": "URL de EPG (opcional)",
   Errors: "Errores",
   "Export as .m3u": "Exportar como .m3u",
-  "Failed to load match details.": "No se pudieron cargar los detalles del partido.",
   "Fast Break Points": "Puntos de contraataque",
   FG: "FG",
   "Field Goal %": "% de tiros de campo",
@@ -97,13 +94,11 @@ const live: Record<string, string> = {
   lineups: "programaciones",
   "Lineups not available yet.": "Las programaciones aún no están disponibles.",
   "Live & Upcoming": "En vivo y próximamente",
-  "Live EPG": "EPG en vivo",
   "Loading more channels ({n1} of {n2})": "Cargando más canales ({n1} de {n2})",
   "Loading more channels ({shown} of {total})": "Cargando más canales ({shown} de {total})",
   "Loading playlist...": "Cargando lista de reproducción...",
   "Loading program listings… channels are ready to play in the meantime.":
     "Cargando programación… Mientras tanto, los canales ya están listos para reproducirse.",
-  "Local only": "Solo local",
   "Long Balls": "Batazos largos",
   "Long Balls %": "% de batazos largos",
   "M3U playlist": "Lista de reproducción M3U",
@@ -113,11 +108,9 @@ const live: Record<string, string> = {
   "Most common cause: this account is at its max simultaneous connections. Close other devices and players using these credentials.":
     "Causa más común: esta cuenta alcanzó el máximo de conexiones simultáneas. Cierra otros dispositivos y reproductores que usen estas credenciales.",
   "Move to top": "Mover al principio",
-  "Multi-view": "Vista múltiple",
   Multiview: "Vista múltiple",
   "My playlist": "Mi lista de reproducción",
   Name: "Nombre",
-  "Native libmpv": "libmpv nativo",
   "No categories match": "Ninguna categoría coincide",
   "No channels match": "Ningún canal coincide",
   "No EPG channels match. This playlist's EPG source may be empty.":
@@ -188,10 +181,6 @@ const live: Record<string, string> = {
   Shots: "Tiros",
   SHOTS: "TIROS",
   "Shots on Target": "Tiros al arco",
-  "Showing {shown} of {total} movies. Search to find the rest.":
-    "Mostrando {shown} de {total} películas. Usa la búsqueda para encontrar el resto.",
-  "Showing {shown} of {total} shows. Search to find the rest.":
-    "Mostrando {shown} de {total} series. Usa la búsqueda para encontrar el resto.",
   "Showing first {n1} of {n2} channels. Use search or a category to narrow down.":
     "Mostrando los primeros {n1} de {n2} canales. Usa la búsqueda o una categoría para limitar los resultados.",
   "Showing first {shown} of {total} channels. Use search or a category to narrow down.":

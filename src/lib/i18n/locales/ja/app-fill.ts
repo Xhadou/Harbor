@@ -49,7 +49,6 @@ const appFill: Record<string, string> = {
   Queued: "キューに追加済み",
   "Add a TMDB key in Settings to see the cast, crew and recommendations for every title.":
     "設定でTMDBキーを追加すると、すべての作品の出演者、スタッフ、おすすめを確認できます。",
-  "Current show": "現在のシリーズ",
   "This show": "このシリーズ",
   "Next Up": "次に再生",
   "Sort episodes": "エピソードを並べ替え",
@@ -62,7 +61,6 @@ const appFill: Record<string, string> = {
   "Genres you want more of": "もっと見たいジャンル",
   "Hide from your picks": "おすすめに表示しない",
   "Hide anime I've already watched": "視聴済みのアニメを非表示",
-  "Read the Manga": "マンガを読む",
   "Trending on {source}": "{source}でトレンド",
   "Know More": "詳しく見る",
   "Maybe later": "また後で",
@@ -111,7 +109,6 @@ const appFill: Record<string, string> = {
   "The ship is sailing away. Thanks for watching with Harbor, it's time to listen to your grown-ups.":
     "船はまもなく出航します。Harborでご視聴いただきありがとうございました。そろそろ大人の言うことを聞く時間です。",
   "Use your Harbor color": "Harborカラーを使う",
-  "{n} in your library": "ライブラリ内: {n}件",
   "These avatars are Harbor originals. Imported packs are stored only on this device: you choose what goes in them, and you are responsible for that content.":
     "これらのアバターはHarborオリジナルです。インポートしたパックはこのデバイスにのみ保存されます。収録内容はご自身で選び、そのコンテンツについて責任を負うものとします。",
   "Import images": "画像をインポート",
@@ -135,13 +132,9 @@ const appFill: Record<string, string> = {
   "How packs work": "パックの仕組み",
   Uploads: "アップロード",
   "Open manga": "マンガを開く",
-  "Removed from My List": "マイリストから削除しました",
-  "Added to My List": "マイリストに追加しました",
-  "Add to my list": "マイリストに追加",
   "My List": "マイリスト",
   "Select a subtitle track to sync": "同期する字幕トラックを選択",
   "Search any show or movie": "シリーズや映画を検索",
-  "Current title": "現在のタイトル",
   "Too new. Subtitles haven't been published yet.": "新作のため、字幕はまだ公開されていません。",
   "No subtitles found. Try another title above, or adjust the season and episode.":
     "字幕が見つかりません。上で別のタイトルを試すか、シーズンと話数を変更してください。",
@@ -201,7 +194,6 @@ const appFill: Record<string, string> = {
   "Weekend watchlist": "週末のウォッチリスト",
   "You have reached {max} lists. Remove one to make room.":
     "リストは{max}件までです。空きを作るには1件削除してください。",
-  "Updated {when}": "{when}に更新",
   "Pick a few you love": "お気に入りをいくつか選択",
   "Choose up to 5 movies or shows you already like. Harbor uses them to tune your featured picks and recommendations. Totally optional.":
     "好きな映画や番組を最大5作品選んでください。Harborが注目作品やおすすめを好みに合わせて調整します。選択は任意です。",
@@ -214,10 +206,8 @@ const appFill: Record<string, string> = {
   "Open Voyages": "航海を開く",
   "Harbor Voyages": "Harbor Voyages",
   "Set a course": "進路を決める",
-  "Pick up where you left off.": "続きから再開しましょう。",
   "A short run of films you'll actually finish. You pick every stop.":
     "最後まで楽しめる短編映画コース。立ち寄る作品はすべて自分で選べます。",
-  "Continue voyage": "航海を続ける",
   "Start a voyage": "航海を始める",
   "That route wouldn't chart. Try a different direction.":
     "そのルートは作成できませんでした。別の方向をお試しください。",
@@ -229,7 +219,6 @@ const appFill: Record<string, string> = {
   "day streak": "日連続",
   "On a voyage": "航海中",
   "Choose your starting film": "最初の映画を選択",
-  "Where to next?": "次はどこへ？",
   "Choose 1 of 3": "3作品から1つ選択",
   "End voyage": "航海を終了",
   "Show me 3 others": "別の3作品を表示",
@@ -241,7 +230,6 @@ const appFill: Record<string, string> = {
   "Start another": "別の航海を始める",
   "You've sailed these waters dry.": "この海域の作品はすべて見終わりました。",
   "Wrap up here": "ここで終了",
-  "Browse groups": "グループを見る",
   Activity: "アクティビティ",
   "Row card style": "横並びカードのスタイル",
   "TV uses wide rounded cards with the logo on the art, like a TV home screen. Poster is the classic grid.":
@@ -253,17 +241,9 @@ const appFill: Record<string, string> = {
   "From the very top of a detail page, keep scrolling up to open the trailer. Off by default.":
     "詳細ページの最上部からさらに上へスクロールすると、予告編が開きます。初期設定ではオフです。",
   "Animation speed": "アニメーション速度",
-  "Watching right now": "ただいま視聴中",
-  "In a watch party of {count}": "{count}人でウォッチパーティー中",
-  "No friends yet": "友達はまだいません",
   "Add a few friends and their watching, ratings, and favorites land here.":
     "友達を追加すると、視聴状況、評価、お気に入りがここに表示されます。",
-  "Your friends have not shared anything yet. Activity sharing is off by default.":
-    "友達はまだ何も共有していません。アクティビティ共有は初期設定ではオフです。",
-  "Could not load activity": "アクティビティを読み込めませんでした",
   "Check your connection and try again.": "接続を確認して、もう一度お試しください。",
-  "{sharing} of {total} friends are sharing what they watch.":
-    "{total}人中{sharing}人の友達が視聴内容を共有しています。",
   watched: "視聴済み",
   finished: "完走",
   favorited: "お気に入りに追加",
@@ -271,76 +251,30 @@ const appFill: Record<string, string> = {
   "Make it yours": "自分好みにカスタマイズ",
   "Edit your profile and reorder it your way: pick a font, a background, and drag your cards into the order you like.":
     "プロフィールを編集して、自分好みに並べ替えましょう。フォントと背景を選び、カードをドラッグして好きな順番に配置できます。",
-  "BBCode works: [b] [url] [img] [youtube] [video] [quote]":
-    "BBCodeを使用できます: [b] [url] [img] [youtube] [video] [quote]",
-  "Show customization to members": "カスタマイズをメンバーに表示",
   "Off keeps your font, background, and canvas as a private preview.":
     "オフにすると、フォント、背景、キャンバスは自分だけが確認できるプレビューになります。",
-  "Group font": "グループのフォント",
-  "Background color": "背景色",
   "Custom HTML": "カスタムHTML",
-  "Canvas height": "キャンバスの高さ",
-  "Save customization": "カスタマイズを保存",
   "Your canvas runs in a sandbox with no scripts, so use HTML and CSS for layout and art.":
     "キャンバスはスクリプトを実行できないサンドボックス内で動作します。レイアウトやアートにはHTMLとCSSを使用してください。",
   "Font name can only use letters, numbers, and spaces.":
     "フォント名に使用できるのは、文字、数字、スペースのみです。",
-  "Background color must be a hex or rgb/hsl value.":
-    "背景色にはhex値またはrgb/hsl値を指定してください。",
-  "Background image must be an https URL.": "背景画像はhttps URLで指定してください。",
   "Custom code is too large.": "カスタムコードが大きすぎます。",
-  "Public groups": "公開グループ",
-  "Public group": "公開グループ",
-  "Your groups": "参加中のグループ",
-  "Discover more": "もっと見つける",
   Results: "結果",
-  "Create a group": "グループを作成",
-  "Search groups by name or tag": "名前またはタグでグループを検索",
   "Find people who watch what you watch. Join a group to share lists, post, and watch together.":
     "同じ作品を観ている仲間を見つけましょう。グループに参加して、リストや投稿を共有したり、一緒に視聴したりできます。",
   "Groups are where people watch and read together. Start one and invite your friends.":
     "グループでは、みんなで一緒に作品を観たり読んだりできます。グループを作成して友達を招待しましょう。",
-  "No public groups yet": "公開グループはまだありません",
-  "No groups match “{q}”": "「{q}」に一致するグループはありません",
-  "Could not load groups.": "グループを読み込めませんでした。",
-  "Invite only": "招待制",
-  "by @{handle}": "@{handle}が作成",
-  "created {when}": "作成日: {when}",
-  "It may be invite only, or it no longer exists.": "招待制か、すでに存在しない可能性があります。",
-  Posts: "投稿",
-  Announcement: "お知らせ",
   Pin: "固定",
   Someone: "不明なユーザー",
-  "Could not post.": "投稿できませんでした。",
-  "Share something with {group}": "{group}に投稿する",
-  "Start the conversation": "会話を始めましょう",
-  "Nothing posted yet": "まだ投稿はありません",
-  "Share what you're watching, drop a recommendation, or announce a watch night.":
-    "視聴中の作品をシェアしたり、おすすめを紹介したり、同時視聴会を告知したりしましょう。",
   "Join this group to post and see what everyone is watching.":
     "このグループに参加すると、投稿したり、みんなが観ている作品を確認したりできます。",
-  "Posts are not available yet": "投稿はまだ利用できません",
-  "This group's feed could not be loaded. Try again in a moment.":
-    "このグループのフィードを読み込めませんでした。しばらくしてからもう一度お試しください。",
-  "Invite a member": "メンバーを招待",
-  "Add someone by their handle": "ハンドル名でユーザーを追加",
   Tags: "タグ",
   Created: "作成日",
-  "Who can join": "参加できるユーザー",
-  "What is this group about?": "このグループについて",
-  "This group has not written a description yet.": "このグループにはまだ説明がありません。",
-  "Could not save changes.": "変更を保存できませんでした。",
-  "Delete this group": "このグループを削除",
-  "Everyone loses access. This cannot be undone.":
-    "全員がアクセスできなくなります。この操作は取り消せません。",
-  "You already have a group with this name.": "同じ名前のグループがすでにあります。",
   "Building your voyage": "航海を準備中",
   "Pick film {n} of {total}": "映画{n}/{total}を選択",
   "Film {n} of {total}": "映画{n}/{total}",
   "Start over": "最初からやり直す",
   "Your voyage is ready": "航海の準備ができました",
-  "{count} films, in the order you picked them. Nothing plays until you start.":
-    "選んだ順に{count}本の映画を再生します。開始するまで再生されません。",
   "Start voyage": "航海を始める",
   "Continue your voyage": "航海を続ける",
   "Keep picking": "選択を続ける",
@@ -377,47 +311,22 @@ const appFill: Record<string, string> = {
   "Consensus ranking": "総合ランキング",
   "Blended across TMDB, Trakt, Simkl and Cinemeta.":
     "TMDB、Trakt、Simkl、Cinemetaの評価を統合しています。",
-  "Removed from showcase": "ショーケースから削除しました",
   "Set as your showcase": "ショーケースに設定",
-  "Could not update showcase": "ショーケースを更新できませんでした",
   "Add to list": "リストに追加",
-  "No lists yet. Create your first one below.":
-    "まだリストがありません。下から最初のリストを作成してください。",
-  "Remove from showcase": "ショーケースから削除",
   "Set as showcase": "ショーケースに設定",
   "New list": "新しいリスト",
   "Group the movies and shows you want to keep close.":
     "お気に入りの映画や番組をまとめておけます。",
   "List name": "リスト名",
-  "Favorite Characters": "お気に入りのキャラクター",
-  "Favorite Anime": "お気に入りのアニメ",
-  "Favorite Manga": "お気に入りのマンガ",
-  "Favorite Movies": "お気に入りの映画",
-  "Favorite Shows": "お気に入りの番組",
-  "Tap the star on any movie, show, or manga, or the heart on a character, to save it here.":
-    "映画、番組、マンガのスター、またはキャラクターのハートをタップすると、ここに保存できます。",
-  "Confirm remove from history": "履歴から削除しますか",
-  "Remove from history": "履歴から削除",
   "Loading your history…": "履歴を読み込み中…",
-  "This list is full ({max} items)": "このリストは上限に達しています（{max}件）",
-  "Add a movie or show to this list...": "映画や番組をこのリストに追加...",
-  "No matches. Try another title.": "一致する作品がありません。別のタイトルをお試しください。",
   "List settings": "リスト設定",
-  "Rename list": "リスト名を変更",
   "Delete list": "リストを削除",
   "List renamed": "リスト名を変更しました",
   "View my profile": "自分のプロフィールを表示",
-  "Manage profiles": "プロフィールを管理",
   Reload: "再読み込み",
   "Quit Harbor": "Harborを終了",
   View: "表示",
-  "Toggle Fullscreen": "フルスクリーンを切り替え",
-  "Zoom In": "拡大",
-  "Zoom Out": "縮小",
-  "Reset Zoom": "ズームをリセット",
   Manga: "マンガ",
-  "Check for Updates": "アップデートを確認",
-  "Report a Bug": "不具合を報告",
   "Set status": "ステータスを設定",
   "Pausing in {time}": "{time}後に一時停止",
   "Pausing when this one ends": "現在の作品の終了後に一時停止",
@@ -432,7 +341,6 @@ const appFill: Record<string, string> = {
   Characters: "キャラクター",
   "Characters · {n}": "キャラクター · {n}",
   "Related Anime": "関連アニメ",
-  "Sequels & Prequels": "続編・前日譚",
   Adaptations: "原作・アニメ化作品",
   Statistics: "統計",
   "Deletes every episode cached for this source":
@@ -442,7 +350,6 @@ const appFill: Record<string, string> = {
   "Streaming now": "再生中",
   "Sources cached in the background for the streams you are watching":
     "視聴中のストリーム用にバックグラウンドでキャッシュされたソース",
-  "Add from lists": "リストから追加",
   "Show backdrop": "作品の背景画像",
   "Reset to default poster": "デフォルトのポスターに戻す",
   "Set as show poster": "作品のポスターに設定",
@@ -495,47 +402,22 @@ const appFill: Record<string, string> = {
   "Episode {n} airs {when}": "エピソード{n}は{when}に配信",
   "in {time}": "{time}後",
   "Exit AI mode": "AIモードを終了",
-  "Auto-downloading new episodes": "新着エピソードを自動ダウンロード中",
   "Download this season": "このシーズンをダウンロード",
   "Season saved offline": "シーズンをオフライン保存済み",
   "Auto-download new episodes": "新着エピソードを自動ダウンロード",
-  "On. New episodes grab themselves.": "オン。新着エピソードは自動でダウンロードされます。",
   "Grab each new episode as it airs": "新着エピソードを配信後すぐにダウンロード",
   "Schedule & options": "配信予定とオプション",
-  "Nothing found here": "ここには何も見つかりませんでした",
-  "That does not look like a repository URL": "リポジトリのURLではないようです",
-  "This server is too old to add repos from Harbor":
-    "このサーバーは古すぎるため、Harborからリポジトリを追加できません",
-  "The server could not load that repository": "サーバーでこのリポジトリを読み込めませんでした",
-  "Extension repositories": "拡張機能リポジトリ",
-  "Action failed": "操作に失敗しました",
   "update available": "アップデートあり",
   obsolete: "廃止済み",
-  "Update {name}": "{name}をアップデート",
-  "Refresh extensions": "拡張機能を再読み込み",
-  "Search extensions": "拡張機能を検索",
-  "Could not reach this server": "このサーバーに接続できませんでした",
-  "Loading extensions...": "拡張機能を読み込んでいます...",
   "No extensions match your search": "検索に一致する拡張機能はありません",
-  "This server lists no extensions": "このサーバーには拡張機能がありません",
   "Update available": "アップデートあり",
   Available: "利用可能",
-  "Wrong username or password": "ユーザー名またはパスワードが違います",
-  "No Suwayomi server at this address": "このアドレスにSuwayomiサーバーはありません",
-  "This server responded but is not supported": "サーバーから応答がありましたが、対応していません",
-  "Enter a valid http(s):// server address": "有効なhttp(s)://サーバーアドレスを入力してください",
-  "Could not save this server": "このサーバーを保存できませんでした",
-  "Basic authentication": "Basic認証",
   "This server needs a username and password": "このサーバーにはユーザー名とパスワードが必要です",
-  "Connected to {name}": "{name}に接続しました",
-  "Add server": "サーバーを追加",
   authenticated: "認証済み",
   "Connect a Suwayomi server": "Suwayomiサーバーに接続",
   "Point Harbor at your self-hosted library to browse and install sources":
     "セルフホストしたライブラリをHarborに接続して、ソースを閲覧、インストールできます",
   Servers: "サーバー",
-  "{n} / {max} lists": "{n} / {max}件のリスト",
-  "Create your first list": "最初のリストを作成",
   "Group the movies and shows you love. Rewatch shelf, weekend picks, whatever keeps them close.":
     "お気に入りの映画や番組をまとめましょう。もう一度観たい作品、週末に観たい作品など、いつでもすぐ見られるように整理できます。",
   "Library is everything from Stremio, Trakt, and this device; Hide watched leaves only what you haven't watched yet. History is what you've watched. Local is files on your computer.":
@@ -555,10 +437,6 @@ const appFill: Record<string, string> = {
   "My Lists": "マイリスト",
   "Heads up: most IPTV providers cap how many streams an account can run at the same time. If other devices or players are using these credentials, close them and try again.":
     "ご注意ください。ほとんどのIPTVプロバイダーでは、1つのアカウントで同時に再生できるストリーム数に上限があります。他のデバイスやプレーヤーでこの認証情報を使用している場合は、それらを終了してからもう一度お試しください。",
-  "Delete this list?": "このリストを削除しますか？",
-  "Keep it": "残す",
-  "Back to lists": "リストに戻る",
-  "{n} / {max} items": "{n} / {max}件",
   "Your folders": "フォルダー",
   "Folders Harbor imported your movies and shows from. Rescan to pick up new files.":
     "Harborが映画や番組をインポートしたフォルダーです。新しいファイルを取り込むには再スキャンしてください。",
@@ -607,21 +485,11 @@ const appFill: Record<string, string> = {
     "ここでインストールしたものはStremioアカウントに保存されるため、スマートフォンでStremioを開いたときもアドオンをすぐに使えます。",
   "Not now": "今はしない",
   "Browse sources": "ソースを見る",
-  "Filter sources": "ソースを絞り込む",
-  "Loading sources...": "ソースを読み込んでいます...",
-  "Could not load sources": "ソースを読み込めませんでした",
-  "No sources match your filter": "フィルターに一致するソースはありません",
-  "Install an extension above to get sources":
-    "ソースを取得するには、上の拡張機能をインストールしてください",
-  "Add a manga source": "マンガソースを追加",
   "Harbor does not host any manga or any sources. Connect a self-hosted server you run, install a source plugin from a repository you trust, or open a folder you already have.":
     "Harborはマンガやソースをホストしていません。ご自身で運用するサーバーに接続するか、信頼できるリポジトリからソースプラグインをインストールするか、お持ちのフォルダを開いてください。",
   "Set up a source": "ソースを設定",
-  "Browse manga": "マンガを見る",
-  "Read manga in Harbor": "Harborでマンガを読む",
   "Harbor does not host any manga. Add a source plugin from a repository you trust, connect your own server, or open a local folder. You can turn this off anytime in Settings.":
     "Harborはマンガをホストしていません。信頼できるリポジトリからソースプラグインを追加するか、ご自身のサーバーに接続するか、ローカルフォルダを開いてください。設定でいつでも無効にできます。",
-  "Enable manga sources": "マンガソースを有効にする",
   "“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Harbor problem: pick another source, or give it a minute to finish caching and try again.":
     "「キャッシュ済み」とは、そのファイルがすでにデブリッドに保存され、すぐに再生できるとアドオンが判断しているという意味です。ただし、この表示が常に正しいとは限らず、ファイルがまだ実際には保存されていない場合があります。その場合、ソースが再生されなかったり、破損した短い映像だけが再生されたりします。Harborの問題ではありません。別のソースを選ぶか、キャッシュが完了するまで1分ほど待ってからもう一度お試しください。",
   "On your disk": "ディスク上",
@@ -638,7 +506,6 @@ const appFill: Record<string, string> = {
   "No streams match": "一致するストリームはありません",
   "Showing all sources.": "すべてのソースを表示しています。",
   Preferring: "優先中",
-  "Fix a section": "区間を修正",
   "{n} section fixes. Reset all": "区間修正が{n}件。すべてリセット",
   "Loading episodes...": "エピソードを読み込んでいます...",
   "Open to load episodes": "開いてエピソードを読み込む",
@@ -650,52 +517,22 @@ const appFill: Record<string, string> = {
     "映画{total}本中{shown}本を表示しています。スクロールしてさらに読み込めます。",
   "Showing {shown} of {total} shows. Scroll to load more.":
     "シリーズ{total}本中{shown}本を表示しています。スクロールしてさらに読み込めます。",
-  "No lists to show": "表示するリストはありません",
   "No recent activity": "最近のアクティビティはありません",
-  "Feature a theme": "テーマをプロフィールに表示",
-  "Could not load your themes": "テーマを読み込めませんでした",
-  "No approved themes yet": "承認済みのテーマはまだありません",
   downloads: "ダウンロード",
-  "Because you watched": "視聴履歴に基づくおすすめ",
-  "Keep going in the manga behind the anime you've been watching":
-    "視聴中のアニメの続きを原作マンガで読もう",
-  "You watched": "視聴した作品",
-  "Download all": "すべてダウンロード",
-  "Control from your phone": "スマートフォンから操作",
-  "Read from your phone": "スマートフォンで読む",
   "Open this link on a phone on the same Wi-Fi to flip pages, zoom, and pick chapters with gestures. Keep this reader open.":
     "同じWi-Fiに接続したスマートフォンでこのリンクを開くと、ジェスチャーでページめくり、ズーム、チャプター選択ができます。このリーダーは開いたままにしてください。",
-  "Couldn't detect your Wi-Fi address. Connect this computer to Wi-Fi, or find the phone remote link under Settings, Playback.":
-    "Wi-Fiアドレスを検出できませんでした。このパソコンをWi-Fiに接続するか、設定の「再生」でスマホリモコン用リンクを確認してください。",
-  Horizontal: "横向き",
   "Chapter finished": "章を読み終えました",
-  "Hidden sections": "非表示のセクション",
-  "This is a Mangayomi repo, but its sources use Dart or are not manga, so Harbor can't import them.":
-    "これはMangayomiリポジトリですが、ソースがDartを使用しているか、マンガ用ではないため、Harborにはインポートできません。",
-  "This is a Mangayomi repo. Harbor runs its JavaScript sources natively. Import them to add these sources to your manga library.":
-    "これはMangayomiリポジトリです。HarborはJavaScriptソースをネイティブで実行します。インポートすると、これらのソースをマンガライブラリに追加できます。",
   "Imported {n} sources, {f} could not load":
     "{n}件のソースをインポートしました。{f}件は読み込めませんでした",
-  "Imported {n} sources": "{n}件のソースをインポートしました",
-  "Import failed, try again": "インポートに失敗しました。もう一度お試しください",
-  "Importing {done} of {total}": "{total}件中{done}件をインポート中",
-  "Import {n} JavaScript sources": "{n}件のJavaScriptソースをインポート",
-  "Import JavaScript sources": "JavaScriptソースをインポート",
   "This is a Tachiyomi / Mihon repo. Those are Android (APK) extensions, so Harbor can't run them directly. To use these sources on desktop, run a Suwayomi server and connect Harbor to it from the Servers section.":
     "これはTachiyomi / Mihonリポジトリです。Android（APK）用の拡張機能のため、Harborでは直接実行できません。これらのソースをデスクトップで使用するには、Suwayomiサーバーを起動し、「サーバー」セクションからHarborに接続してください。",
   "This is a Mangayomi repo. Native import isn't supported yet. For the largest catalog today, run a Suwayomi server and connect Harbor to it from the Servers section.":
     "これはMangayomiリポジトリです。ネイティブインポートにはまだ対応していません。現時点で最大規模のカタログを利用するには、Suwayomiサーバーを起動し、「サーバー」セクションからHarborに接続してください。",
   "This is a Paperback (iOS) repo, which Harbor can't use. For desktop sources, connect a Suwayomi server from the Servers section.":
     "これはPaperback（iOS）リポジトリのため、Harborでは使用できません。デスクトップ用ソースを利用するには、「サーバー」セクションからSuwayomiサーバーに接続してください。",
-  "This doesn't look like a Harbor plugin repo. Harbor expects a JSON file shaped { name, plugins: [ ... ] }.":
-    "Harborプラグインのリポジトリではないようです。Harborでは、{ name, plugins: [ ... ] } 形式のJSONファイルが必要です。",
-  "Tap again to remove all {n} extensions":
-    "もう一度タップすると、{n}件の拡張機能をすべて削除します",
-  "Remove all extensions ({n})": "すべての拡張機能を削除（{n}）",
   "https:// API or site URL": "https:// APIまたはサイトのURL",
   "Search {name}": "{name}を検索",
   Latest: "最新",
-  "Could not load results": "結果を読み込めませんでした",
   Tune: "調整",
   Filter: "フィルター",
   "No people found": "人物が見つかりません",
@@ -726,21 +563,15 @@ const appFill: Record<string, string> = {
   "Choose another source": "別のソースを選択",
   "Still watching?": "まだ視聴中ですか？",
   "Stop ({n})": "停止（{n}）",
-  "Sync from here": "ここから同期",
   "Jump here": "ここへ移動",
   "Jump to now": "現在位置へ移動",
   "Tap the first and last line of the section, then tap the line playing now and Sync from here.":
     "セクションの最初と最後の行をタップし、現在再生中の行をタップしてから、「ここから同期」をタップしてください。",
-  "Find the line you hear right now, then Sync from here. Everything shifts to match.":
-    "今聞こえているセリフを見つけて、「ここから同期」をタップしてください。すべてのタイミングがそれに合わせて調整されます。",
   "Set. If the subtitles drift later on, play ahead and Sync from here again at a later line to fix the drift.":
     "設定しました。後で字幕がずれた場合は、先まで再生し、後の行でもう一度「ここから同期」を実行するとずれを修正できます。",
-  "Drift correction is on (2 points). Fine-tune with the buttons, or fix a stray section.":
-    "ずれ補正が有効です（2点）。ボタンで微調整するか、ずれているセクションを修正できます。",
   "Sync subtitles": "字幕を同期",
   "Subtitle timing": "字幕タイミング",
   "Fix one section": "1つのセクションを修正",
-  "Sync to the audio": "音声に同期",
   "Reading subtitles...": "字幕を読み込み中...",
   "Could not read this subtitle track. Pick a different subtitle, then try again.":
     "この字幕トラックを読み込めませんでした。別の字幕を選択して、もう一度お試しください。",
@@ -750,9 +581,6 @@ const appFill: Record<string, string> = {
   "Filter countries": "国で絞り込む",
   active: "適用中",
   "No filters": "フィルターなし",
-  "Chapter-finished hint": "章の読み終わりヒント",
-  "Turn on controller support to light up your inputs here.":
-    "コントローラー対応をオンにすると、ここに入力が表示されます。",
   "Connect a controller: every press and stick move shows up here, live.":
     "コントローラーを接続すると、ボタン操作やスティックの動きがリアルタイムでここに表示されます。",
   "Press buttons and move the sticks. This mirrors your controller in real time.":
@@ -761,18 +589,10 @@ const appFill: Record<string, string> = {
   PlayStation: "PlayStation",
   "Styled (ASS) subs keep their own font, color, and size. Truest to the release, but the size can vary a lot between files.":
     "スタイル付き（ASS）字幕では、元のフォント、色、サイズが維持されます。リリース本来の表示に最も忠実ですが、ファイルによってサイズが大きく異なる場合があります。",
-  "Keep the original look, scaled by your size. It multiplies the built-in size, so different releases can still differ.":
-    "元の見た目を保ちつつ、指定したサイズに合わせて拡大・縮小します。内蔵サイズに倍率を掛けるため、リリースによって表示が異なる場合があります。",
   "Force your size, font, and color onto styled subs so every file looks consistent. Best fix if embedded sizes keep changing, or for Arabic and subs showing boxes. Can affect karaoke and signs.":
     "スタイル付き字幕に指定したサイズ、フォント、色を適用し、すべてのファイルで表示を統一します。内蔵サイズが頻繁に変わる場合や、アラビア語や字幕が四角で表示される場合に最適です。カラオケや看板の表示に影響することがあります。",
   "Embedded subtitles changing size between titles, or showing empty boxes? Switch to Use my style for a consistent size. For boxes, also choose Arabic under Font.":
     "作品ごとに埋め込み字幕のサイズが変わったり、空の四角が表示されたりしますか？サイズを統一するには「自分のスタイルを使用」に切り替えてください。四角が表示される場合は、「フォント」で「アラビア語」も選択してください。",
-  "Refresh subtitles": "字幕を更新",
-  "Search all sources again for more subtitles": "すべてのソースから字幕を再検索",
-  "Searching every source again": "すべてのソースを再検索中",
-  "Pick the subtitle that fits this release": "このリリースに合う字幕を選択",
-  "Already on the closest match for this release": "このリリースに最適なものを選択済み",
-  "Switch to {name}: {why}": "{name}に切り替え: {why}",
   "Switch to {name}": "{name}に切り替え",
   "Searching every source for more subtitles…": "すべてのソースから字幕をさらに検索中…",
   "Added {count} more subtitles.": "字幕をさらに{count}件追加しました。",

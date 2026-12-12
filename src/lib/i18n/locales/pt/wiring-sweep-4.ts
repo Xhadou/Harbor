@@ -19,45 +19,18 @@ const wiringSweep4: Record<string, string> = {
   "Harbor Relay docs": "Documentação do Harbor Relay",
   "Harbor test message ({service}). If you can read this, your webhook is wired up.":
     "Mensagem de teste do Harbor ({service}). Se você consegue ler isto, seu webhook está configurado.",
-  "Use a TTF, OTF, WOFF or WOFF2 file.": "Use um arquivo TTF, OTF, WOFF ou WOFF2.",
-  "That font is over 32 MB. Try a lighter file.":
-    "Essa fonte tem mais de 32 MB. Tente usar um arquivo menor.",
-  "That file is not a valid font.": "Esse arquivo não é uma fonte válida.",
-  "Adding font…": "Adicionando fonte…",
-  "TTF, OTF, WOFF or WOFF2": "TTF, OTF, WOFF ou WOFF2",
   "Browsing the theme library": "Navegando pela biblioteca de temas",
   "This theme is missing a color ({color}).": "Falta uma cor neste tema ({color}).",
-  "This file isn't a readable theme.": "Este arquivo não contém um tema legível.",
-  "This file isn't a Harbor theme.": "Este arquivo não é um tema do Harbor.",
   "Theme is missing a name.": "Falta um nome para o tema.",
-  "This theme's preview colors look invalid.":
-    "As cores de pré-visualização deste tema parecem inválidas.",
   "This theme is missing its colors.": "Faltam as cores deste tema.",
   "This theme file is missing a name.": "Falta um nome no arquivo do tema.",
   "This theme file is missing its colors.": "Faltam as cores no arquivo do tema.",
-  "Zipped themes aren't supported yet. Drop the theme file directly.":
-    "Temas compactados em ZIP ainda não são compatíveis. Solte o arquivo do tema diretamente.",
-  "{name} +{count} more ({format})": "{name} +{count} a mais ({format})",
-  "{name} ({format})": "{name} ({format})",
-  "Could not read file": "Não foi possível ler o arquivo",
-  'Designing "{name}"': 'Criando "{name}"',
-  "Designing a theme": "Criando um tema",
-  "Theme Studio": "Estúdio de Temas",
-  "Save theme": "Salvar tema",
-  "Edit theme": "Editar tema",
   "Leave without saving?": "Sair sem salvar?",
-  "Your changes to this theme aren't saved yet. They'll be lost if you leave now.":
-    "Suas alterações neste tema ainda não foram salvas. Elas serão perdidas se você sair agora.",
   "Keep editing": "Continuar editando",
   "Click to edit": "Clique para editar",
   Tight: "Compacto",
   Mid: "Médio",
   Wide: "Amplo",
-  "Max {count} files.": "Máximo de {count} arquivos.",
-  "{name} is over 100 MB.": "{name} tem mais de 100 MB.",
-  "{name} is not an image or video.": "{name} não é uma imagem nem um vídeo.",
-  "PNG, JPG, WebP, GIF, MP4, WebM, MOV. Up to {count} files, 100 MB each.":
-    "PNG, JPG, WebP, GIF, MP4, WebM, MOV. Até {count} arquivos, com 100 MB cada.",
   M: "M",
   D: "D",
   H: "H",
@@ -137,7 +110,6 @@ const wiringSweep4: Record<string, string> = {
   "Show {name}": "Exibir {name}",
   "Tap a profile to switch": "Toque em um perfil para trocar",
   "Connect to your computer to switch": "Conecte-se ao computador para trocar",
-  "Hide {title}": "Ocultar {title}",
   "Implement the {provider} object: popular, search, detail, chapters, {contentMethod}, and optional tags. Nothing else.":
     "Implemente o objeto {provider}: popular, search, detail, chapters, {contentMethod} e tags opcionais. Nada além disso.",
   "Reach HTTP sources with harbor.http(url, opts), binary gRPC sources with harbor.grpc(url, protobufBytes, opts), and parse HTML with harbor.parseHtml(html). There is no fetch, DOM, or storage in the sandbox.":
@@ -149,7 +121,6 @@ const wiringSweep4: Record<string, string> = {
   "All topics": "Todos os temas",
   "Question {current} of {total}": "Pergunta {current} de {total}",
   "{score} right": "{score} certas",
-  "Loading chapter…": "Carregando capítulo…",
   "(empty body)": "(corpo vazio)",
   "HTTP {status}: {body}": "HTTP {status}: {body}",
   "Network error": "Erro de rede",
@@ -216,9 +187,6 @@ const wiringSweep4: Record<string, string> = {
   "Source mode": "Modo de fonte",
   "Use debrid/addon sources and fall back to peer-to-peer":
     "Usar fontes de debrid/complementos e recorrer a P2P se necessário",
-  "Only addon/debrid sources, never peer-to-peer":
-    "Somente fontes de complementos/debrid, nunca P2P",
-  "Only peer-to-peer torrent sources": "Somente fontes de torrent P2P",
   "an addon": "um complemento",
   "a title": "um título",
   "{name} wants you here": "{name} quer você aqui",
@@ -260,8 +228,6 @@ const wiringSweep4: Record<string, string> = {
   "500px (recommended)": "500px (recomendado)",
   "780px (large)": "780px (grande)",
   "780px (small)": "780px (pequeno)",
-  "A local folder": "Uma pasta local",
-  "Advanced: build a plugin": "Avançado: criar um plugin",
   "Also Known As": "Também conhecido como",
   "Back in Harbor: Manga > Set up a source > Your server, and paste your server address (for example {localUrl}, or your LAN IP if it runs on another machine, e.g. {lanUrl}).":
     "De volta ao Harbor, acesse Mangá > Configurar uma fonte > Seu servidor e cole o endereço do servidor (por exemplo, {localUrl}, ou o IP da rede local se ele estiver em outro dispositivo, como {lanUrl}).",
@@ -269,45 +235,33 @@ const wiringSweep4: Record<string, string> = {
   "Couldn't save that font. It may be invalid, or storage is full.":
     "Não foi possível salvar essa fonte. Ela pode ser inválida ou o armazenamento pode estar cheio.",
   "Download and run Suwayomi Server:": "Baixe e execute o Suwayomi Server:",
-  "Every source you enable in Suwayomi then shows up in Harbor. Suwayomi keeps its extensions updated when a site changes, so they keep working.":
-    "Todas as fontes ativadas no Suwayomi aparecem no Harbor. O Suwayomi mantém as extensões atualizadas quando um site muda, para que elas continuem funcionando.",
-  "Everything else, through your own server (Suwayomi)":
-    "Todo o resto, por meio do seu próprio servidor (Suwayomi)",
   "Expand {title} image": "Ampliar imagem de {title}",
-  "Getting manga sources into Harbor": "Como adicionar fontes de mangá ao Harbor",
   "Harbor also has an experimental plugin runtime. If you want to write a source plugin, see {path} in the Harbor repository. Only install plugins from repositories you trust.":
     "O Harbor também tem um ambiente experimental para plugins. Se quiser criar um plugin de fonte, consulte {path} no repositório do Harbor. Instale apenas plugins de repositórios confiáveis.",
   "Harbor ships no manga and no scrapers. It is a reader. You bring the sources, and what those sources contain belongs to whoever runs them, not to Harbor. There are two ways to add sources.":
     "O Harbor não inclui mangás nem scrapers. Ele é um leitor. Você fornece as fontes, e o conteúdo delas pertence a quem as administra, não ao Harbor. Há duas formas de adicionar fontes.",
   "Import failed": "Falha na importação",
-  "It serves a web UI at {url}": "Ele disponibiliza uma interface web em {url}",
   "Manga > Set up a source > Local folder, and choose a folder of manga you already own (CBZ files or folders of images).":
     "Mangá > Configurar uma fonte > Pasta local e escolha uma pasta de mangás que você já possui (arquivos CBZ ou pastas de imagens).",
   "Native Title": "Título original",
   "Open {url} in a browser. Go to the Extensions / Browse area, add a community source repository, then install the sources you want (hundreds are available). Suwayomi uses the same extension repos the Mihon / Tachiyomi ecosystem does.":
     "Abra {url} em um navegador. Acesse a área Extensões / Explorar, adicione um repositório comunitário de fontes e instale as fontes desejadas (há centenas disponíveis). O Suwayomi usa os mesmos repositórios de extensões do ecossistema Mihon / Tachiyomi.",
   "SIMKL rating picker": "Seletor de avaliação do SIMKL",
-  "Sharing diagnostics": "Compartilhamento de diagnósticos",
   "That font is {size} MB. Max is 4 MB.": "Essa fonte tem {size} MB. O máximo é 4 MB.",
-  "This is how you get hundreds of community sources.":
-    "É assim que você obtém centenas de fontes da comunidade.",
   'Unsupported font type ".{extension}". Use TTF, OTF, WOFF, or WOFF2.':
     'O tipo de fonte ".{extension}" não é compatível. Use TTF, OTF, WOFF ou WOFF2.',
   "Press T to chat...": "Pressione T para conversar...",
   "didn't see that coming": "não esperava por essa",
   "no way 😂": "nem acredito 😂",
   "this scene is wild": "essa cena é insana",
-  "#1 this week": "Nº 1 esta semana",
   "An unexpected runtime error occurred.": "Ocorreu um erro inesperado em tempo de execução.",
   "Code: {code}": "Código: {code}",
-  "Could not load this request.": "Não foi possível carregar esta solicitação.",
   "Detail:": "Detalhe:",
   "Live channel: {group}": "Canal ao vivo: {group}",
   "Message: {message}": "Mensagem: {message}",
   "Path: {path}": "Caminho: {path}",
   "Platform: {platform}": "Plataforma: {platform}",
   "Promise rejection": "Rejeição de promessa",
-  "Staff pick": "Escolha da equipe",
   "Time: {time}": "Hora: {time}",
   "Title: {title}": "Título: {title}",
   "Unhandled promise rejection.": "Rejeição de promessa não tratada.",
@@ -389,27 +343,17 @@ const wiringSweep4: Record<string, string> = {
   "{name} returned an error ({code}).": "O {name} retornou um erro ({code}).",
   "Add as many Jellyfin, Emby, or Plex servers as you use.":
     "Adicione quantos servidores Jellyfin, Emby ou Plex você usar.",
-  "Add eBook sources from a repository you trust.":
-    "Adicione fontes de livros digitais de um repositório confiável.",
   "All libraries": "Todas as bibliotecas",
   "All servers": "Todos os servidores",
-  "Applied separately to each connection. Cached titles remain available when a server is offline.":
-    "Aplicado separadamente a cada conexão. Os títulos em cache continuam disponíveis quando um servidor está offline.",
   "Ask every time": "Perguntar sempre",
   "Ask when more than one server has a copy, or always prefer a specific server.":
     "Pergunte quando mais de um servidor tiver uma cópia ou sempre prefira um servidor específico.",
   "Ask which server": "Perguntar qual servidor",
-  "Automatic refresh": "Atualização automática",
   "Available in {name}": "Disponível em {name}",
-  "Bring your own server-rendered library aboard.":
-    "Traga a bordo sua própria biblioteca fornecida pelo servidor.",
   "Browse addon sources": "Explorar fontes de addons",
-  "Build your own library": "Crie sua própria biblioteca",
   "Cached titles from this server will also be removed. Your media on the server will not be changed.":
     "Os títulos em cache deste servidor também serão removidos. A sua mídia no servidor não será alterada.",
   "Choose where to watch": "Escolha onde assistir",
-  "Choose whether Play asks, prefers this device, online sources, or one of your home servers.":
-    "Escolha se Reproduzir deve perguntar, preferir este dispositivo, fontes online ou um dos seus servidores domésticos.",
   "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage.":
     "Conecte bibliotecas do Jellyfin, Emby e Plex neste dispositivo. As credenciais ficam no armazenamento nativo de dados secretos.",
   "Connect Jellyfin, Emby, or Plex in Streaming sources.":
@@ -422,18 +366,12 @@ const wiringSweep4: Record<string, string> = {
   "Connect server": "Conectar servidor",
   "Connecting to home servers…": "Conectando aos servidores domésticos…",
   "Connecting…": "Conectando…",
-  Connections: "Conexões",
   "Copy the X-Plex-Token value from the XML page URL.":
     "Copie o valor de X-Plex-Token da URL da página XML.",
   Disable: "Desativar",
-  "Download media": "Baixar mídia",
   "Download selected ({n})": "Baixar selecionados ({n})",
-  "Edge voices need the Harbor desktop app. Reading with the device voice.":
-    "As vozes do Edge exigem o aplicativo Harbor para desktop. Lendo com a voz do dispositivo.",
   "Edit home server": "Editar servidor doméstico",
-  Enrichment: "Enriquecimento",
   "Every…": "A cada…",
-  "Featured book": "Livro em destaque",
   "Harbor does not host any books. Open a folder on this device, install a source extension, or connect your own server. Metadata can describe a book, but a source is what lets Harbor open it.":
     "O Harbor não hospeda livros. Abra uma pasta neste dispositivo, instale uma extensão de fonte ou conecte seu próprio servidor. Os metadados podem descrever um livro, mas é a fonte que permite ao Harbor abri-lo.",
   "Harbor opens Plex in your browser. Your Plex password is never entered in Harbor.":
@@ -464,10 +402,7 @@ const wiringSweep4: Record<string, string> = {
   "Prefer online streams": "Preferir streams online",
   "Prefer this device": "Preferir este dispositivo",
   "Preferred home server": "Servidor doméstico preferido",
-  "Preparing narration audio": "Preparando o áudio da narração",
-  "Read eBooks in Harbor": "Leia livros digitais no Harbor",
   "Refresh interval in days": "Intervalo de atualização em dias",
-  "Refresh policy": "Política de atualização",
   "Remove folder?": "Remover pasta?",
   "Remove server": "Remover servidor",
   "Remove {name}?": "Remover {name}?",
@@ -481,12 +416,8 @@ const wiringSweep4: Record<string, string> = {
   "Sign in again": "Entrar novamente",
   "Sign in to Plex Web.": "Entre no Plex Web.",
   "Sign in with Plex": "Entrar com o Plex",
-  "Sign in with Plex — Recommended": "Entrar com o Plex (recomendado)",
-  "Signed in — enter your server address below":
-    "Login concluído. Digite o endereço do servidor abaixo",
   "Switch quality without losing your place.":
     "Troque a qualidade sem perder o ponto em que parou.",
-  "That voice": "Essa voz",
   "The current stream is still playing. Original remains available.":
     "O stream atual continua sendo reproduzido. O original permanece disponível.",
   "This token can be temporary. Sign in with Plex is recommended.":
@@ -496,7 +427,6 @@ const wiringSweep4: Record<string, string> = {
   "You haven’t connected a media server": "Você ainda não conectou um servidor de mídia",
   days: "dias",
   "{n} episodes on home servers": "{n} episódios em servidores domésticos",
-  "{voice} could not be generated. {message}": "Não foi possível gerar {voice}. {message}",
 };
 
 export default wiringSweep4;

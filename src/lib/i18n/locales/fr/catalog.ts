@@ -13,7 +13,6 @@ const catalog: Record<string, string> = {
     "Mettre ce catalogue en avant dans le carrousel principal",
   "Featured hero": "Élément principal à la une",
   "Featured tonight": "À la une ce soir",
-  "Hide from home": "Masquer sur l’accueil",
   "Hide titles under posters": "Masquer les titres sous les affiches",
   "Home layout": "Mise en page de l’accueil",
   "Hover preview": "Aperçu au survol",
@@ -37,7 +36,6 @@ const catalog: Record<string, string> = {
   "Show as a normal row": "Afficher comme une rangée normale",
   "Show as a Top 10 with big numerals": "Afficher comme un Top 10 avec de grands chiffres",
   "Show every addon row": "Afficher la rangée de chaque extension",
-  "Show on home": "Afficher sur l’accueil",
   "Stop feeding the hero carousel (back to automatic)":
     "Ne plus alimenter le carrousel principal (retour au mode automatique)",
   "That's everything Cinemeta has for {genre}. Add a TMDB key for deeper rails.":

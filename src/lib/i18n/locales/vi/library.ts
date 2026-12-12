@@ -1,7 +1,5 @@
 const library: Record<string, string> = {
   "Your collection.": "Bộ sưu tập của bạn.",
-  "Watchlist is what you've saved for later. History is everything you've watched. Local is files on your computer.":
-    "Danh sách xem gồm nội dung bạn đã lưu để xem sau. Lịch sử gồm mọi nội dung bạn đã xem. Nội dung cục bộ là các tệp trên máy tính của bạn.",
   "Watchlist only": "Chỉ danh sách xem",
   "In Watchlist": "Trong danh sách xem",
   "Add to Watchlist": "Thêm vào danh sách xem",
@@ -30,7 +28,6 @@ const library: Record<string, string> = {
   "Next month": "Tháng sau",
   "Upcoming items from your watchlist": "Nội dung sắp phát trong danh sách xem",
   "All upcoming needs a TMDB key": "Tất cả nội dung sắp phát cần khóa TMDB",
-  "What to include": "Nội dung hiển thị",
   "Pick what you want in your calendar. Mix and match: tracked people, genres, streamers, countries, Trakt lists.":
     "Chọn nội dung bạn muốn đưa vào lịch. Có thể kết hợp: người đang theo dõi, thể loại, dịch vụ phát trực tuyến, quốc gia, danh sách Trakt.",
   "Nothing this month": "Tháng này không có nội dung",
@@ -64,8 +61,6 @@ const library: Record<string, string> = {
   "Couldn't reach Trakt. Try refreshing.": "Không thể kết nối với Trakt. Hãy thử làm mới.",
   "Simkl plan to watch": "Dự định xem trên Simkl",
   "Simkl history": "Lịch sử Simkl",
-  "Nothing on your Simkl plan-to-watch yet.": "Danh sách dự định xem trên Simkl đang trống.",
-  "No Simkl history yet.": "Chưa có lịch sử Simkl.",
   "Couldn't reach Simkl. Try refreshing.": "Không thể kết nối với Simkl. Hãy thử làm mới.",
   "My Simkl": "Simkl của tôi",
   "Simkl premieres": "Nội dung ra mắt trên Simkl",

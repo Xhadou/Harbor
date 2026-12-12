@@ -441,8 +441,6 @@ export default {
   "Watch on ESPN": "ESPNで見る",
   "Loading videos…": "動画を読み込み中…",
   "Videos are unavailable right now.": "現在、動画を取得できません。",
-  "No matching clips were published by this feed.":
-    "この配信元では該当するクリップが公開されていません。",
   "Updated {time}": "更新 {time}",
   "Racing series": "レースシリーズ",
   "Starting grid": "スターティンググリッド",

@@ -1,6 +1,5 @@
 const adaptation: Record<string, string> = {
   "Based on": "Based on",
-  "Read it": "Read it",
   Television: "Television",
   "One other screen version": "One other screen version",
   "{n} other screen versions": "{n} other screen versions",

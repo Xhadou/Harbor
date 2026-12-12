@@ -8,10 +8,6 @@ const addons: Record<string, string> = {
     "Gesichert. Die aktuelle Reihenfolge der Konten wurde im Bereich „Sicherungen“ gespeichert.",
   "Backup loaded into the editor. Addons added since stay at the end. Nothing changes until you press Save.":
     "Sicherung in den Editor geladen. Später hinzugefügte Add-ons bleiben am Ende. Es ändert sich nichts, bis du auf „Speichern“ klickst.",
-  "Best for debrid": "Am besten für Debrid",
-  "Better posters, ratings, episode info.": "Bessere Poster, Bewertungen und Folgeninfos.",
-  "Cached on Real-Debrid, TorBox, AllDebrid. Instant play.":
-    "Im Cache von Real-Debrid, TorBox, AllDebrid. Sofortige Wiedergabe.",
   "Catalogs & metadata": "Kataloge und Metadaten",
   "Click below to open {name}'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
     "Klicke unten, um die Einrichtungsseite von {name} im integrierten Browser von Harbor zu öffnen. Wähle deine Optionen. Wenn du auf der Seite auf „Installieren“ klickst, erkennt Harbor den Link automatisch und aktualisiert das Add-on.",
@@ -29,8 +25,6 @@ const addons: Record<string, string> = {
     "Speichern nicht möglich: Die neu geordnete Liste hat die Sicherheitsprüfung nicht bestanden. Es wurde nichts gespeichert.",
   "Debrid required": "Debrid erforderlich",
   "Drag to reorder": "Zum Neuordnen ziehen",
-  "Essential addons": "Unverzichtbare Add-ons",
-  "Free torrent + usenet": "Kostenlose Torrents + Usenet",
   "From stremio-addons.net": "Von stremio-addons.net",
   "Go back": "Zurück",
   "Good to know": "Gut zu wissen",
@@ -44,16 +38,13 @@ const addons: Record<string, string> = {
   "Installing…": "Wird installiert…",
   "Kitsu IDs, fansub-friendly, season-aware.":
     "Kitsu-IDs, fansub-freundlich, berücksichtigt Staffeln.",
-  "Live streams that actually work.": "Live-Streams, die wirklich funktionieren.",
   "Looks like a re-configure of {name}. We'll replace the existing entry so you don't end up with two copies.":
     "Das sieht nach einer Neukonfiguration von {name} aus. Wir ersetzen den vorhandenen Eintrag, damit er nicht doppelt vorhanden ist.",
   "Manifest URL copied": "Manifest-URL kopiert",
-  "NSFW. Hidden until enabled.": "NSFW. Bis zur Aktivierung ausgeblendet.",
   "No addons are synced to this account yet.":
     "Mit diesem Konto sind noch keine Add-ons synchronisiert.",
   "No backups yet. Press the button above to save your first one.":
     "Noch keine Sicherungen. Klicke oben auf die Schaltfläche, um deine erste zu speichern.",
-  "No subscription needed. Quality varies.": "Kein Abo erforderlich. Die Qualität variiert.",
   "Nothing changes until you press Save. Leaving this page discards edits.":
     "Änderungen werden erst beim Klicken auf „Speichern“ übernommen. Beim Verlassen dieser Seite werden sie verworfen.",
   "Number 1 answers first when you press Play, unless Settings has a stream priority.":
@@ -62,11 +53,6 @@ const addons: Record<string, string> = {
   "On this device only": "Nur auf diesem Gerät",
   "Organize addons": "Add-ons organisieren",
   "Paste manifest URL or stremio:// link": "Manifest-URL oder stremio://-Link einfügen",
-  "Power tools": "Erweiterte Werkzeuge",
-  "Proper search across providers, foreign-language coverage.":
-    "Anbieterübergreifende Suche mit guter Abdeckung fremdsprachiger Inhalte.",
-  "Quality-of-life upgrades. Sync, ratings, trailers.":
-    "Komfortverbesserungen. Synchronisierung, Bewertungen, Trailer.",
   "Rate on stremio-addons.net": "Auf stremio-addons.net bewerten",
   "Reload list": "Liste neu laden",
   "Rising · +{n} star in 24h": "Im Aufwind · +{n} Stern in 24 Std.",
@@ -83,7 +69,6 @@ const addons: Record<string, string> = {
   "Something unexpected went wrong. Nothing may have been written. Retry to re-check.":
     "Etwas Unerwartetes ist schiefgelaufen. Möglicherweise wurde nichts gespeichert. Wiederhole den Vorgang zur erneuten Prüfung.",
   "Sports & live TV": "Sport & Live-TV",
-  "Start here. The ones almost everyone has.": "Starte hier. Diese haben fast alle.",
   "Stremio addon, packaged into Harbor's catalog.":
     "Stremio-Add-on, eingebunden in den Katalog von Harbor.",
   "Stremio didn't confirm the save. Your collection may be unchanged. Retry will re-check before writing again.":

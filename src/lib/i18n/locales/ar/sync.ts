@@ -53,18 +53,10 @@ const sync: Record<string, string> = {
   "Live sync": "المزامنة المباشرة",
   Guided: "موجّهة",
   "Open guided live sync": "فتح المزامنة المباشرة الموجّهة",
-  "Sync subtitles via text": "مزامنة الترجمة عبر النص",
-  "Text sync unavailable for embedded tracks": "المزامنة النصية غير متاحة للمسارات المدمجة",
   "Text-based sync": "مزامنة نصية",
-  "Sync via text": "مزامنة عبر النص",
   "Unavailable for embedded tracks": "غير متاح للمسارات المدمجة",
-  "No subtitle cues available": "لا توجد سطور ترجمة متاحة",
-  "Could not read the subtitle file": "تعذرت قراءة ملف الترجمة",
   "Player not ready": "المشغل غير جاهز",
   "Sync unavailable": "المزامنة غير متاحة",
-  "Pick a line when you hear it (1/2)": "اختر سطراً عند سماعه (1/2)",
-  "Pick another line near the end (2/2)": "اختر سطراً آخر قرب النهاية (2/2)",
-  "Ready to save": "جاهز للحفظ",
   "First anchor": "النقطة الأولى",
   "Second anchor": "النقطة الثانية",
   editing: "قيد التعديل",
@@ -72,11 +64,6 @@ const sync: Record<string, string> = {
   orig: "الأصلي",
   heard: "المسموع",
   "Save (single anchor)": "حفظ (نقطة واحدة)",
-  "Save with one anchor?": "الحفظ بنقطة واحدة؟",
-  "You picked only one anchor. This applies a constant shift (no FPS-drift correction). Continue?":
-    "اخترت نقطة واحدة فقط. سيطبّق ذلك إزاحة ثابتة (بدون تصحيح انحراف معدل الإطارات). هل تريد المتابعة؟",
-  "Discard sync?": "تجاهل المزامنة؟",
-  "You have unsaved anchors. They will be lost.": "لديك نقاط مزامنة غير محفوظة. ستُفقد.",
   Discard: "تجاهل",
   "My Trakt watchlist": "قائمة مشاهدتي على Trakt",
   "Most-anticipated upcoming releases on Trakt": "أكثر الإصدارات القادمة انتظارًا على Trakt",
@@ -98,7 +85,6 @@ const sync: Record<string, string> = {
   "Add to AniList": "إضافة إلى AniList",
   "Remove from AniList": "إزالة من AniList",
   "Add {title} to AniList": "إضافة {title} إلى AniList",
-  "AniList rows": "صفوف AniList",
   "Top 100 on AniList": "أفضل 100 على AniList",
   "Trending on AniList": "الرائج على AniList",
   "Your AniList: {name}": "AniList الخاص بك: {name}",
@@ -124,7 +110,6 @@ const sync: Record<string, string> = {
   Letterboxd: "Letterboxd",
   Metacritic: "Metacritic",
   MDBList: "MDBList",
-  "My list": "قائمتي",
   "One list": "قائمة واحدة",
   "Every collection": "كل المجموعات",
 
@@ -135,7 +120,6 @@ const sync: Record<string, string> = {
     "سجّل الدخول إلى Stremio أو اربط Trakt لرؤية ما كنت تشاهده هنا.",
   "Open Stremio registration": "فتح تسجيل Stremio",
   "to bring in your library.": "لجلب مكتبتك.",
-  "Bring your lists with you": "اصطحب قوائمك معك",
 
   "Connect your AniList account": "ربط حسابك على AniList",
   "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Harbor photo. Free at anilist.co.":
@@ -171,7 +155,6 @@ const sync: Record<string, string> = {
   "About Simkl": "حول Simkl",
   "Harbor will mark what you finish as watched on Simkl and sync your plan-to-watch list.":
     'سيقوم Harbor بتعليم ما تكمله كمُشاهَد في Simkl ومزامنة قائمة "أنوي مشاهدتها" الخاصة بك.',
-  "Authorized on this device": "مُصرّح على هذا الجهاز",
   "Use my Simkl avatar as my Harbor avatar": "استخدام صورتي في Simkl كصورتي في Harbor",
   "Wear your Simkl profile picture across Harbor instead of the default.":
     "استخدم صورتك الشخصية على Simkl عبر Harbor بدلًا من الصورة الافتراضية.",

@@ -6,10 +6,6 @@ const plugins: Record<string, string> = {
   "Plugins run in the desktop app. Open Harbor on your computer to add and manage them.":
     "Les plugins fonctionnent dans l'application de bureau. Ouvrez Harbor sur votre ordinateur pour les ajouter et les gérer.",
   "Use plugins": "Utiliser les plugins",
-  "Plugins are small scripts that look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "Les plugins sont de petits scripts qui cherchent des flux sur des sites que Harbor ne connaît pas. Tout ce qui se trouve ici a été installé par vous, depuis des dépôts que vous avez choisis.",
-  "Ask every enabled plugin for streams when you press Play. Turn this off to pause them all without removing anything.":
-    "Demande des flux à chaque plugin activé quand vous appuyez sur Lire. Désactivez pour tous les mettre en pause sans rien supprimer.",
   "Group by repository": "Grouper par dépôt",
   "Show one source per repository in the picker instead of one per plugin. Useful when a repository ships many small providers.":
     "Affiche une source par dépôt dans le sélecteur au lieu d'une par plugin. Utile quand un dépôt contient beaucoup de petits fournisseurs.",
@@ -35,10 +31,6 @@ const plugins: Record<string, string> = {
   Script: "Script",
   Verified: "Vérifié",
   "v{version} available": "v{version} disponible",
-  "Paused after {n} failures. Turn it back on to try again.":
-    "En pause après {n} échecs. Réactivez-le pour réessayer.",
-  "Paused after {n} failures. Turn it back on to try again.#one":
-    "En pause après {n} échec. Réactivez-le pour réessayer.",
   "Needs Harbor {version} or newer.": "Nécessite Harbor {version} ou plus récent.",
   "This file is not a stream plugin.": "Ce fichier n'est pas un plugin de flux.",
   "Turned off by its repository.": "Désactivé par son dépôt.",
@@ -94,10 +86,6 @@ const plugins: Record<string, string> = {
     "N'importe quel lien GitHub fonctionne, raw ou non. Harbor ajoute /manifest.json s'il manque. Collez-en plusieurs pour tous les ajouter.",
   "Only https links are accepted.": "Seuls les liens https sont acceptés.",
   "That link did not answer.": "Ce lien n'a pas répondu.",
-  "This does not look like a plugin repository. Harbor expects { name, plugins } or a provider-script manifest with scrapers.":
-    "Cela ne ressemble pas à un dépôt de plugins. Harbor attend { name, plugins } ou un manifeste de scripts de fournisseur avec scrapers.",
-  "This is a manga repository. Add it from the Manga page.":
-    "C'est un dépôt de manga. Ajoutez-le depuis la page Manga.",
   "Already added.": "Déjà ajouté.",
   "Added {repo} with {count} providers.": "{repo} ajouté avec {count} fournisseurs.",
   "Added {repo} with {count} providers.#one": "{repo} ajouté avec {count} fournisseur.",

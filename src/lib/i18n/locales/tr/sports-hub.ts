@@ -434,7 +434,6 @@ export default {
   "Watch on ESPN": "ESPN'de izle",
   "Loading videos…": "Videolar yükleniyor…",
   "Videos are unavailable right now.": "Videolar şu anda mevcut değil.",
-  "No matching clips were published by this feed.": "Bu veri kaynağı eşleşen klip yayımlamadı.",
   "Updated {time}": "Güncellendi {time}",
   "Racing series": "Yarış serisi",
   "Starting grid": "Başlangıç sıralaması",

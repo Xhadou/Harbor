@@ -2,9 +2,6 @@ const settingsRefinements: Record<string, string> = {
   "Prefer IMDb IDs for anime": "动漫优先使用 IMDb ID",
   "Use IMDb IDs for anime stream searches when a verified mapping is available. Otherwise, use the usual anime IDs.":
     "有经过验证的映射时，使用 IMDb ID 搜索动漫播放源。否则使用常规动漫 ID。",
-  "Playback cache folder": "播放缓存文件夹",
-  "Temporary video buffering, including debrid streams. Applies when playback restarts; existing files stay in their current folder.":
-    "用于视频临时缓冲，包括 debrid 流。重新开始播放时生效；现有文件保留在当前文件夹中。",
   "1 option formatted correctly": "1 个选项的格式正确",
   "1. Open Movies\n2. Select a title\n3. Press Play\n4. Describe what happens":
     "1. 打开“电影”\n2. 选择一部影片\n3. 按“播放”\n4. 描述发生的情况",
@@ -13,7 +10,6 @@ const settingsRefinements: Record<string, string> = {
   "A feature you need does not work.": "你需要的功能无法使用。",
   "A little more you.": "更有你的风格。",
   "A small card with artwork beside the song title.": "小卡片，封面显示在歌曲名称旁边。",
-  "A small steamboat makes its way down the river.": "一艘小汽船沿河驶去。",
   "About {service}": "关于 {service}",
   "Account & setup": "账号与设置",
   "Activity from adult addons is never shown on Discord.":
@@ -25,8 +21,6 @@ const settingsRefinements: Record<string, string> = {
     "在下载按钮旁添加计时器。在指定时间或集数后暂停播放。",
   "Add an API key to use this source.": "添加 API 密钥以使用此来源。",
   "Add language": "添加语言",
-  "Add screenshots, a short recording, or a player log to help explain the problem.":
-    "添加截图、简短录屏或播放器日志，帮助说明问题。",
   "Add {language}": "添加{language}",
   "Adds definition to edges. High values can create visible halos.":
     "增强边缘清晰度。数值过高可能出现明显光晕。",
@@ -41,7 +35,6 @@ const settingsRefinements: Record<string, string> = {
     "调整文字和背景。预览会实时显示更改。",
   "Adjusts middle tones to make dark scenes easier to see.": "调整中间色调，使暗场景更易看清。",
   "Adjusts the difference between dark and light areas.": "调整明暗区域之间的差异。",
-  "All hands on deck": "全员就位",
   "All languages have been added.": "已添加所有语言。",
   "All subtitle sources use the same preferred language order.":
     "所有字幕来源共用同一语言优先顺序。",
@@ -65,7 +58,6 @@ const settingsRefinements: Record<string, string> = {
   "Applying P2P setting…": "正在应用 P2P 设置…",
   "Areas where data already exists let you choose how to combine it.":
     "对于已有数据的部分，你可以选择如何合并。",
-  Attachments: "附件",
   Automatic: "自动",
   Avatar: "头像",
   "Awards cache": "奖项缓存",
@@ -88,7 +80,6 @@ const settingsRefinements: Record<string, string> = {
     "创建并命名筛选器，然后在来源选择器中应用，将繁杂的播放列表缩减为你想要的结果。",
   "Buster Keaton sets off to recover his stolen locomotive.":
     "Buster Keaton 出发去找回被盗的机车。",
-  Canvas: "画布",
   "Captions and quiet hints": "说明文字和轻提示",
   "Cards need a TMDB key.": "卡片需要 TMDB 密钥。",
   "Cards need an MDBList key.": "卡片需要 MDBList 密钥。",
@@ -112,8 +103,6 @@ const settingsRefinements: Record<string, string> = {
   "Choose a profile to switch. Use the pencil to edit its details and access settings.":
     "选择个人资料以切换。使用铅笔按钮编辑详情和访问设置。",
   "Choose a starting point, then adjust it below.": "选择起点，再在下方调整。",
-  "Choose a theme for Big Picture on your TV, or copy this computer's colors.":
-    "为电视上的 Big Picture 选择主题，或复制这台电脑的颜色。",
   "Choose an image file first.": "请先选择图片文件。",
   "Choose the calendars to follow. A release appears once in your alerts, even if several calendars list it.":
     "选择关注的日历。即使多个日历收录同一次发布，提醒中也只会显示一次。",
@@ -191,10 +180,7 @@ const settingsRefinements: Record<string, string> = {
     "无法复制地址。请在上方选中地址并手动复制。",
   "Couldn't reach Harbor. Check your connection and try again.":
     "无法连接 Harbor。请检查网络连接后重试。",
-  "Covers everything. The taskbar is hidden.": "覆盖整个屏幕，并隐藏任务栏。",
   "Create a stream filter": "创建播放源筛选器",
-  "Create a theme or share one you've made with the Harbor community.":
-    "创建主题，或与 Harbor 社区分享你制作的主题。",
   "Create my account": "创建我的账号",
   "Create profiles for the people who use Harbor. Each can have its own appearance, settings, and PIN.":
     "为使用 Harbor 的人创建个人资料。每份资料都可拥有独立的外观、设置和 PIN。",
@@ -212,15 +198,12 @@ const settingsRefinements: Record<string, string> = {
     "描述 Harbor 实际做了什么，包括屏幕上的消息。",
   "Device compatibility": "设备兼容性",
   "Discovery languages": "发现内容的语言",
-  "Down the river": "顺流而下",
   "Download more of a video ahead of playback to help prevent pauses on an unstable connection.":
     "提前下载更多视频内容，减少连接不稳定时的播放停顿。",
   "Download started": "下载已开始",
   "Download started for {name}.": "已开始下载{name}。",
   "Download {name}": "下载{name}",
-  "Drop attachments here, or click to browse": "将附件拖放到此处，或点击浏览",
   "Edit {label}": "编辑{label}",
-  "Edit {label} color": "编辑{label}颜色",
   "Elapsed and total": "已播时间和总时长",
   "Email address or Discord handle": "邮箱地址或 Discord 用户名",
   "Enable P2P streaming to run the local engine self-test.":
@@ -259,14 +242,9 @@ const settingsRefinements: Record<string, string> = {
     "在 Discord 或 Telegram 接收新发行提醒。先连接接收目标，再选择提醒来源和规则。",
   "Good picture quality with moderate graphics use. Recommended for most computers.":
     "画质良好，显卡负载适中。推荐大多数电脑使用。",
-  "Handles are at least {count} characters.": "用户名至少需要 {count} 个字符。",
-  "Handles are at most {count} characters.": "用户名最多可使用 {count} 个字符。",
   "Handles can use letters, numbers, and single hyphens only.":
     "用户名只能包含字母、数字和不连续的连字符。",
-  "Handles cannot contain two hyphens in a row.": "用户名不能包含两个连续的连字符。",
-  "Handles cannot start or end with a hyphen.": "用户名不能以连字符开头或结尾。",
   "Handles need at least 3 characters.": "用户名至少需要 3 个字符。",
-  "Handles need at least one letter.": "用户名至少需要包含一个字母。",
   "Harbor Discover showing Steamboat Willie and The General":
     "Harbor 发现页展示 Steamboat Willie 和 The General",
   "Harbor checks the receiving device and uses ffmpeg when the stream needs conversion.":
@@ -287,12 +265,10 @@ const settingsRefinements: Record<string, string> = {
     "Harbor 的许可证、所基于的项目，以及支持它的人员和服务。",
   "Harbor's remote server isn't responding on port {WEB_PORT}. Check that the desktop server is running, or turn this setting off and on to restart it.":
     "Harbor 的远程服务器在端口 {WEB_PORT} 上没有响应。请确认桌面服务器正在运行，或关闭后重新开启此设置以重启服务器。",
-  "Harbor, with a few classics.": "Harbor，配上几部经典佳作。",
   "Help & about": "帮助与关于",
   "Hex color": "十六进制颜色",
   "Hide suspicious files, mismatched releases, likely camera recordings and trailers. Also check file sizes and season packs.":
     "隐藏可疑文件、不匹配的版本、可能的偷拍版和预告片，同时检查文件大小与整季合集。",
-  "Hide {name} from navigation": "在导航中隐藏{name}",
   "High loads sharper artwork. Choose Balanced if browsing feels slow. This does not affect video quality.":
     "高画质会加载更清晰的图片。如果浏览缓慢，请选择均衡。这不会影响视频画质。",
   "How long Harbor waits for each addon to return results.": "Harbor 等待各插件返回结果的时间。",
@@ -310,8 +286,6 @@ const settingsRefinements: Record<string, string> = {
     "远程服务器不可用时停止播放，而不从此设备通过 P2P 播放。",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
     "如果电视裁切了画面边缘，可添加边距以完整显示内容。",
-  "Images, videos, TXT or LOG files. Up to {count} files, 100 MB each.":
-    "图片、视频、TXT 或 LOG 文件。最多 {count} 个文件，每个不超过 100 MB。",
   "Included with your report: app and device details, enabled-service counts, the player check, and recent error messages.":
     "报告包含：应用和设备信息、已启用服务的数量、播放器检查结果及近期错误消息。",
   "Install SVP and check again before enabling it.": "请安装 SVP 并再次检查，然后再启用。",
@@ -368,10 +342,8 @@ const settingsRefinements: Record<string, string> = {
     "在 mpv 播放器中将下载的字幕与音频对齐。内嵌字幕轨道保持原有时间。",
   "Match streams marked as cached or already in your debrid library.":
     "匹配标记为已缓存或已在 debrid 媒体库中的播放源。",
-  "Maximum memory used for buffered video.": "缓冲视频可使用的最大内存。",
   "Maximum size (GB)": "最大大小 (GB)",
   Merge: "合并",
-  "Minimize to preview (Ctrl/Cmd + P)": "最小化以预览 (Ctrl/Cmd + P)",
   "Minimum seeders": "最少做种人数",
   Motion: "动态效果",
   "Move earlier": "提高优先级",
@@ -380,7 +352,6 @@ const settingsRefinements: Record<string, string> = {
   "Move {name} up": "上移{name}",
   "No custom options. Harbor uses your video settings.":
     "没有自定义选项。Harbor 使用你的视频设置。",
-  "No default profile": "无默认个人资料",
   "No preferences selected. Edit this filter to choose the streams you prefer.":
     "未选择偏好。编辑此筛选器以选择偏好的播放源。",
   "No preferences selected. This filter matches every stream.":
@@ -422,19 +393,15 @@ const settingsRefinements: Record<string, string> = {
   "Please check the details you entered and try again.": "请检查输入的信息后重试。",
   "Please choose a different name.": "请选择其他名称。",
   "Please sign in again to continue.": "请重新登录以继续。",
-  "Poster cards": "海报卡片",
   "Prepares cached debrid sources while you browse the picker so Play can start sooner. May create or update transfers on your debrid account before you press Play. P2P sources are excluded.":
     "浏览选择器时预备已缓存的 debrid 播放源，以便更快开始播放。在你点击播放前，可能会在 debrid 账户上创建或更新传输任务。不包含 P2P 播放源。",
   "Preparing {name}…": "正在准备{name}…",
   "Preview artwork": "预览图片",
-  "Primary text you read": "供你阅读的主要文字",
   "Processes video while it plays. Uses extra graphics power.":
     "播放时处理视频。会使用额外的显卡资源。",
   "Profile preferences": "个人资料偏好",
   "Put your preferred language first. The TV tries the others in order.":
     "将首选语言放在最前面。电视会依次尝试其他语言。",
-  "Reduce judder during camera movement. The comparison below illustrates the effect.":
-    "减少镜头移动时的顿挫。下方对比展示此效果。",
   "Reduces video processing to help older computers play smoothly and use less power.":
     "减少视频处理，帮助旧电脑流畅播放并降低功耗。",
   "Remap the art for every format badge, write your own match rules, and import packs from the community.":
@@ -482,7 +449,6 @@ const settingsRefinements: Record<string, string> = {
     "在 SUBDL 搜索多种语言的字幕。需要 API 密钥。",
   "Search the Subsource community database. Requires an API key.":
     "搜索 Subsource 社区数据库。需要 API 密钥。",
-  "Secondary copy sits here": "这里显示次要文字",
   "See the resolution, HDR format and audio while you watch.":
     "观看时查看分辨率、HDR 格式和音频信息。",
   "See what Harbor stores on this computer and clear caches when you want the space back.":
@@ -500,7 +466,6 @@ const settingsRefinements: Record<string, string> = {
     "在这里设置电视。此页的所有设置都会写入 Harbor 账户，并由电视上的 Big Picture 读取，无需使用遥控器输入。",
   "Sets the age level for the kids space.": "设置儿童空间的适用年龄级别。",
   "Setting up SVP…": "正在设置 SVP…",
-  "Share your style": "分享你的风格",
   "Shared preferences": "共享偏好",
   "Sharpen lines and clean up color gradients in anime. Enable Anime4K to download its shader pack and choose a preset.":
     "锐化动画线条并改善色彩渐变。启用 Anime4K 可下载着色器包并选择预设。",
@@ -509,8 +474,6 @@ const settingsRefinements: Record<string, string> = {
   "Show a badge and frame rate while Anime4K is running.": "Anime4K 运行时显示徽章和帧率。",
   "Show a green dot on the player's subtitle button when subtitles are active.":
     "字幕启用时，在播放器的字幕按钮上显示绿点。",
-  "Show a laurel tab on award-winning titles. Choose its position below.":
-    "为获奖作品显示月桂标签。在下方选择位置。",
   "Show all results returned by addons, including releases that do not match or may be suspicious.":
     "显示插件返回的所有结果，包括不匹配或可能可疑的版本。",
   "Show complete addon descriptions in the Stremio picker, downloads, and Big Picture.":
@@ -525,7 +488,6 @@ const settingsRefinements: Record<string, string> = {
     "以上方所选语言显示译名。关闭则保留原始标题。",
   "Show two subtitle languages at once. Useful for learning a language or watching together.":
     "同时显示两种语言的字幕。适合语言学习或一起观看。",
-  "Show {name} in navigation": "在导航中显示{name}",
   "Shows elapsed time and how much is left.": "显示已播时间和剩余时间。",
   "Shows elapsed time and the full duration.": "显示已播时间和总时长。",
   "Shows elapsed time without a second time label.": "仅显示已播时间，不显示第二个时间标签。",
@@ -554,7 +516,6 @@ const settingsRefinements: Record<string, string> = {
   "Start eligible peer-to-peer streams without asking for confirmation each time.":
     "直接启动符合条件的点对点播放源，无需每次确认。",
   "Start with data from {name}": "使用 {name} 的数据开始",
-  "Starter added": "已添加入门模板",
   "Startup & system": "启动与系统",
   "Stops playback when the daily limit is reached. A parent PIN lets you allow more time.":
     "达到每日限额时停止播放。家长 PIN 可用于延长时间。",
@@ -602,7 +563,6 @@ const settingsRefinements: Record<string, string> = {
   "That username and recovery key don't match.": "用户名与恢复密钥不匹配。",
   "That username is already taken. Try a different one.": "该用户名已被使用，请换一个。",
   "That verification attempt expired. Start it again.": "此次验证已过期，请重新开始。",
-  "The captain interrupts a quiet morning at the wheel.": "船长打断了舵旁宁静的清晨。",
   "The handful of settings most people set once.": "大多数人只需设置一次的几个选项。",
   "The handful of settings most people set once. Sign in, choose how Play behaves, and pick your look.":
     "大多数人只需设置一次的几个选项。登录、选择播放方式，并选定外观。",
@@ -663,8 +623,6 @@ const settingsRefinements: Record<string, string> = {
     "仅在需要更多信息来复现问题时使用。",
   "Uses SVP to smooth motion inside Harbor's player. Install SVP once; Harbor uses its engine and opens SVP Manager when needed.":
     "使用 SVP 在 Harbor 播放器内平滑运动。只需安装一次 SVP；Harbor 会使用其引擎，并在需要时打开 SVP Manager。",
-  "Uses SVP's motion engine through VapourSynth. Restart playback to apply.":
-    "通过 VapourSynth 使用 SVP 运动引擎。重新开始播放后生效。",
   "Uses the graphics card when supported, with a processor fallback. Recommended for most computers.":
     "支持时使用显卡，否则回退到处理器。推荐大多数电脑使用。",
   "Uses the modern GPU renderer for higher-quality video processing.":
@@ -708,7 +666,6 @@ const settingsRefinements: Record<string, string> = {
   "Your {n} custom shortcuts will return to their defaults.":
     "你的 {n} 个自定义快捷键将恢复为默认值。",
   code: "代码",
-  "each poster": "每张海报",
   "on hover": "悬停时",
   "poster image": "海报图片",
   username: "用户名",
@@ -717,17 +674,13 @@ const settingsRefinements: Record<string, string> = {
     "{app} 是开源软件。你可以查找现有修复，或为发现的问题贡献补丁。",
   "{key} is used for {action}. Press another key or cancel.":
     "{key} 已用于{action}。请按其他按键或取消。",
-  "{label} color": "{label}颜色",
   "{name} cleared": "已清除{name}",
-  "{name} is not an image, video, or text log.": "{name} 不是图片、视频或文本日志。",
   "{name} will be removed. Alerts from your other rules will continue.":
     "将移除{name}。其他规则的提醒将继续发送。",
   "{n} options formatted correctly": "{n} 个选项的格式正确",
   "{seconds} seconds": "{seconds} 秒",
   "{used} used within a {quota} storage allowance. Video downloads and other files on disk are not included.":
     "存储配额为 {quota}，已使用 {used}。不包括下载的视频和磁盘上的其他文件。",
-  "Public-domain books for the eBook library.": "电子书库中的公版图书。",
-  "Searchable catalog for Project Gutenberg books.": "可搜索的 Project Gutenberg 图书目录。",
   "Game metadata, artwork and release dates.": "游戏元数据、图片和发行日期。",
   "Live scores, schedules and standings.": "实时比分、赛程和积分榜。",
   "Sports metadata, fixtures and results.": "体育元数据、赛程和比赛结果。",

@@ -49,7 +49,6 @@ const appFill: Record<string, string> = {
   Queued: "Na fila",
   "Add a TMDB key in Settings to see the cast, crew and recommendations for every title.":
     "Adicione uma chave do TMDB em Configurações para ver o elenco, a equipe e as recomendações de cada título.",
-  "Current show": "Série atual",
   "This show": "Esta série",
   "Next Up": "A seguir",
   "Sort episodes": "Ordenar episódios",
@@ -62,7 +61,6 @@ const appFill: Record<string, string> = {
   "Genres you want more of": "Gêneros que você quer ver mais",
   "Hide from your picks": "Ocultar das suas escolhas",
   "Hide anime I've already watched": "Ocultar animes que já assisti",
-  "Read the Manga": "Ler o mangá",
   "Trending on {source}": "Em alta no {source}",
   "Know More": "Saiba mais",
   "Maybe later": "Talvez depois",
@@ -112,7 +110,6 @@ const appFill: Record<string, string> = {
   "The ship is sailing away. Thanks for watching with Harbor, it's time to listen to your grown-ups.":
     "O navio está zarpando. Obrigado por assistir com o Harbor, agora é hora de dar ouvidos aos adultos.",
   "Use your Harbor color": "Usar sua cor do Harbor",
-  "{n} in your library": "{n} na sua biblioteca",
   "These avatars are Harbor originals. Imported packs are stored only on this device: you choose what goes in them, and you are responsible for that content.":
     "Estes avatares são originais do Harbor. Os pacotes importados ficam armazenados apenas neste dispositivo: você escolhe o que vai neles e é responsável por esse conteúdo.",
   "Import images": "Importar imagens",
@@ -136,15 +133,11 @@ const appFill: Record<string, string> = {
   "How packs work": "Como os pacotes funcionam",
   Uploads: "Uploads",
   "Open manga": "Abrir mangá",
-  "Removed from My List": "Removido da Minha Lista",
-  "Added to My List": "Adicionado à Minha Lista",
   'Added to "{name}"': 'Adicionado a "{name}"',
   'Removed from "{name}"': 'Removido de "{name}"',
-  "Add to my list": "Adicionar à minha lista",
   "My List": "Minha Lista",
   "Select a subtitle track to sync": "Selecione uma faixa de legenda para sincronizar",
   "Search any show or movie": "Buscar qualquer série ou filme",
-  "Current title": "Título atual",
   "Too new. Subtitles haven't been published yet.":
     "Muito recente. As legendas ainda não foram publicadas.",
   "No subtitles found. Try another title above, or adjust the season and episode.":
@@ -210,7 +203,6 @@ const appFill: Record<string, string> = {
   "Weekend watchlist": "Lista do fim de semana",
   "You have reached {max} lists. Remove one to make room.":
     "Você atingiu {max} listas. Remova uma para abrir espaço.",
-  "Updated {when}": "Atualizado {when}",
   "Pick a few you love": "Escolha alguns que você adora",
   "Choose up to 5 movies or shows you already like. Harbor uses them to tune your featured picks and recommendations. Totally optional.":
     "Escolha até 5 filmes ou séries que você já gosta. O Harbor os usa para ajustar seus destaques e recomendações. Totalmente opcional.",
@@ -223,10 +215,8 @@ const appFill: Record<string, string> = {
   "Open Voyages": "Abrir Viagens",
   "Harbor Voyages": "Viagens Harbor",
   "Set a course": "Trace uma rota",
-  "Pick up where you left off.": "Continue de onde parou.",
   "A short run of films you'll actually finish. You pick every stop.":
     "Uma sequência curta de filmes que você vai realmente terminar. Você escolhe cada parada.",
-  "Continue voyage": "Continuar viagem",
   "Start a voyage": "Iniciar uma viagem",
   "That route wouldn't chart. Try a different direction.":
     "Não foi possível traçar essa rota. Tente outra direção.",
@@ -238,7 +228,6 @@ const appFill: Record<string, string> = {
   "day streak": "dias seguidos",
   "On a voyage": "Em viagem",
   "Choose your starting film": "Escolha seu filme inicial",
-  "Where to next?": "Para onde a seguir?",
   "Choose 1 of 3": "Escolha 1 de 3",
   "End voyage": "Encerrar viagem",
   "Show me 3 others": "Mostrar outros 3",
@@ -251,7 +240,6 @@ const appFill: Record<string, string> = {
   "Start another": "Iniciar outra",
   "You've sailed these waters dry.": "Você já navegou por todas estas águas.",
   "Wrap up here": "Encerrar por aqui",
-  "Browse groups": "Explorar grupos",
   Activity: "Atividade",
   "Row card style": "Estilo dos cards das fileiras",
   "TV uses wide rounded cards with the logo on the art, like a TV home screen. Poster is the classic grid.":
@@ -263,17 +251,9 @@ const appFill: Record<string, string> = {
   "From the very top of a detail page, keep scrolling up to open the trailer. Off by default.":
     "Do topo da página de detalhes, continue rolando para cima para abrir o trailer. Desligado por padrão.",
   "Animation speed": "Velocidade da animação",
-  "Watching right now": "Assistindo agora",
-  "In a watch party of {count}": "Em uma sessão com {count}",
-  "No friends yet": "Ainda sem amigos",
   "Add a few friends and their watching, ratings, and favorites land here.":
     "Adicione alguns amigos e o que eles assistem, avaliam e favoritam aparece aqui.",
-  "Your friends have not shared anything yet. Activity sharing is off by default.":
-    "Seus amigos ainda não compartilharam nada. O compartilhamento de atividade vem desligado.",
-  "Could not load activity": "Não foi possível carregar a atividade",
   "Check your connection and try again.": "Verifique sua conexão e tente novamente.",
-  "{sharing} of {total} friends are sharing what they watch.":
-    "{sharing} de {total} amigos estão compartilhando o que assistem.",
   watched: "assistiu",
   finished: "terminou",
   favorited: "favoritou",
@@ -281,77 +261,30 @@ const appFill: Record<string, string> = {
   "Make it yours": "Deixe do seu jeito",
   "Edit your profile and reorder it your way: pick a font, a background, and drag your cards into the order you like.":
     "Edite seu perfil e reorganize do seu jeito: escolha uma fonte, um fundo e arraste seus cards para a ordem que preferir.",
-  "BBCode works: [b] [url] [img] [youtube] [video] [quote]":
-    "BBCode funciona: [b] [url] [img] [youtube] [video] [quote]",
-  "Show customization to members": "Mostrar personalização aos membros",
   "Off keeps your font, background, and canvas as a private preview.":
     "Desligado mantém sua fonte, fundo e canvas como uma prévia privada.",
-  "Group font": "Fonte do grupo",
-  "Background color": "Cor de fundo",
   "Custom HTML": "HTML personalizado",
-  "Canvas height": "Altura do canvas",
-  "Save customization": "Salvar personalização",
   "Your canvas runs in a sandbox with no scripts, so use HTML and CSS for layout and art.":
     "Seu canvas roda em um sandbox sem scripts, então use HTML e CSS para layout e arte.",
   "Font name can only use letters, numbers, and spaces.":
     "O nome da fonte só pode usar letras, números e espaços.",
-  "Background color must be a hex or rgb/hsl value.":
-    "A cor de fundo deve ser um valor hex ou rgb/hsl.",
-  "Background image must be an https URL.": "A imagem de fundo deve ser uma URL https.",
   "Custom code is too large.": "O código personalizado é grande demais.",
-  "Public groups": "Grupos públicos",
-  "Public group": "Grupo público",
-  "Your groups": "Seus grupos",
-  "Discover more": "Descobrir mais",
   Results: "Resultados",
-  "Create a group": "Criar um grupo",
-  "Search groups by name or tag": "Buscar grupos por nome ou tag",
   "Find people who watch what you watch. Join a group to share lists, post, and watch together.":
     "Encontre quem assiste ao que você assiste. Entre em um grupo para compartilhar listas, publicar e assistir junto.",
   "Groups are where people watch and read together. Start one and invite your friends.":
     "Grupos são onde as pessoas assistem e leem juntas. Crie um e convide seus amigos.",
-  "No public groups yet": "Ainda não há grupos públicos",
-  "No groups match “{q}”": "Nenhum grupo corresponde a “{q}”",
-  "Could not load groups.": "Não foi possível carregar os grupos.",
-  "Invite only": "Somente por convite",
-  "by @{handle}": "por @{handle}",
-  "created {when}": "criado {when}",
-  "It may be invite only, or it no longer exists.":
-    "Pode ser somente por convite, ou não existe mais.",
-  Posts: "Publicações",
-  Announcement: "Comunicado",
   Pin: "Fixar",
   Someone: "Alguém",
-  "Could not post.": "Não foi possível publicar.",
-  "Share something with {group}": "Compartilhe algo com {group}",
-  "Start the conversation": "Comece a conversa",
-  "Nothing posted yet": "Nada publicado ainda",
-  "Share what you're watching, drop a recommendation, or announce a watch night.":
-    "Compartilhe o que está assistindo, deixe uma recomendação ou anuncie uma noite de cinema.",
   "Join this group to post and see what everyone is watching.":
     "Entre neste grupo para publicar e ver o que todos estão assistindo.",
-  "Posts are not available yet": "As publicações ainda não estão disponíveis",
-  "This group's feed could not be loaded. Try again in a moment.":
-    "Não foi possível carregar o feed deste grupo. Tente novamente em instantes.",
-  "Invite a member": "Convidar um membro",
-  "Add someone by their handle": "Adicione alguém pelo identificador",
   Tags: "Tags",
   Created: "Criado",
-  "Who can join": "Quem pode entrar",
-  "What is this group about?": "Sobre o que é este grupo?",
-  "This group has not written a description yet.": "Este grupo ainda não escreveu uma descrição.",
-  "Could not save changes.": "Não foi possível salvar as alterações.",
-  "Delete this group": "Excluir este grupo",
-  "Everyone loses access. This cannot be undone.":
-    "Todos perdem o acesso. Isso não pode ser desfeito.",
-  "You already have a group with this name.": "Você já tem um grupo com este nome.",
   "Building your voyage": "Montando sua viagem",
   "Pick film {n} of {total}": "Escolha o filme {n} de {total}",
   "Film {n} of {total}": "Filme {n} de {total}",
   "Start over": "Começar de novo",
   "Your voyage is ready": "Sua viagem está pronta",
-  "{count} films, in the order you picked them. Nothing plays until you start.":
-    "{count} filmes, na ordem em que você escolheu. Nada toca até você começar.",
   "Start voyage": "Iniciar viagem",
   "Continue your voyage": "Continuar sua viagem",
   "Keep picking": "Continuar escolhendo",
@@ -388,47 +321,23 @@ const appFill: Record<string, string> = {
   "Consensus ranking": "Classificação por consenso",
   "Blended across TMDB, Trakt, Simkl and Cinemeta.":
     "Combinado entre TMDB, Trakt, Simkl e Cinemeta.",
-  "Removed from showcase": "Removido da vitrine",
   "Set as your showcase": "Definir como sua vitrine",
-  "Could not update showcase": "Não foi possível atualizar a vitrine",
   "Add to list": "Adicionar à lista",
-  "No lists yet. Create your first one below.": "Nenhuma lista ainda. Crie a sua primeira abaixo.",
-  "Remove from showcase": "Remover da vitrine",
   "Set as showcase": "Definir como vitrine",
   'Created "{name}"': 'Criada "{name}"',
   "New list": "Nova lista",
   "Group the movies and shows you want to keep close.":
     "Reúna os filmes e séries que você quer manter por perto.",
   "List name": "Nome da lista",
-  "Favorite Characters": "Personagens favoritos",
-  "Favorite Anime": "Animes favoritos",
-  "Favorite Manga": "Mangás favoritos",
-  "Favorite Movies": "Filmes favoritos",
-  "Favorite Shows": "Séries favoritas",
-  "Tap the star on any movie, show, or manga, or the heart on a character, to save it here.":
-    "Toque na estrela em qualquer filme, série ou mangá, ou no coração de um personagem, para salvá-lo aqui.",
-  "Confirm remove from history": "Confirmar remoção do histórico",
-  "Remove from history": "Remover do histórico",
   "Loading your history…": "Carregando seu histórico…",
-  "This list is full ({max} items)": "Esta lista está cheia ({max} itens)",
-  "Add a movie or show to this list...": "Adicione um filme ou série a esta lista...",
-  "No matches. Try another title.": "Nenhum resultado. Tente outro título.",
   "List settings": "Configurações da lista",
-  "Rename list": "Renomear lista",
   "Delete list": "Excluir lista",
   "List renamed": "Lista renomeada",
   "View my profile": "Ver meu perfil",
-  "Manage profiles": "Gerenciar perfis",
   Reload: "Recarregar",
   "Quit Harbor": "Sair do Harbor",
   View: "Exibir",
-  "Toggle Fullscreen": "Alternar tela cheia",
-  "Zoom In": "Ampliar",
-  "Zoom Out": "Reduzir",
-  "Reset Zoom": "Redefinir zoom",
   Manga: "Mangá",
-  "Check for Updates": "Verificar atualizações",
-  "Report a Bug": "Relatar um problema",
   "Set status": "Definir status",
   "Pausing in {time}": "Pausando em {time}",
   "Pausing when this one ends": "Pausando quando este terminar",
@@ -443,7 +352,6 @@ const appFill: Record<string, string> = {
   Characters: "Personagens",
   "Characters · {n}": "Personagens · {n}",
   "Related Anime": "Animes relacionados",
-  "Sequels & Prequels": "Sequências e prequelas",
   Adaptations: "Adaptações",
   Statistics: "Estatísticas",
   "Deletes every episode cached for this source": "Exclui todos os episódios em cache desta fonte",
@@ -452,7 +360,6 @@ const appFill: Record<string, string> = {
   "Streaming now": "Transmitindo agora",
   "Sources cached in the background for the streams you are watching":
     "Fontes armazenadas em cache em segundo plano para as transmissões que você está assistindo",
-  "Add from lists": "Adicionar de listas",
   "Show backdrop": "Mostrar imagem de fundo",
   "Reset to default poster": "Restaurar pôster padrão",
   "Set as show poster": "Definir como pôster da série",
@@ -508,47 +415,22 @@ const appFill: Record<string, string> = {
   "Episode {n} airs {when}": "Episódio {n} vai ao ar {when}",
   "in {time}": "em {time}",
   "Exit AI mode": "Sair do modo IA",
-  "Auto-downloading new episodes": "Baixando novos episódios automaticamente",
   "Download this season": "Baixar esta temporada",
   "Season saved offline": "Temporada salva offline",
   "Auto-download new episodes": "Baixar novos episódios automaticamente",
-  "On. New episodes grab themselves.": "Ativado. Os novos episódios baixam sozinhos.",
   "Grab each new episode as it airs": "Baixe cada novo episódio assim que ele vai ao ar",
   "Schedule & options": "Agendamento e opções",
-  "Nothing found here": "Nada encontrado aqui",
-  "That does not look like a repository URL": "Isso não parece uma URL de repositório",
-  "This server is too old to add repos from Harbor":
-    "Este servidor é muito antigo para adicionar repositórios pelo Harbor",
-  "The server could not load that repository": "O servidor não conseguiu carregar esse repositório",
-  "Extension repositories": "Repositórios de extensões",
-  "Action failed": "A ação falhou",
   "update available": "atualização disponível",
   obsolete: "obsoleto",
-  "Update {name}": "Atualizar {name}",
-  "Refresh extensions": "Recarregar extensões",
-  "Search extensions": "Pesquisar extensões",
-  "Could not reach this server": "Não foi possível conectar a este servidor",
-  "Loading extensions...": "Carregando extensões...",
   "No extensions match your search": "Nenhuma extensão corresponde à sua pesquisa",
-  "This server lists no extensions": "Este servidor não lista nenhuma extensão",
   "Update available": "Atualização disponível",
   Available: "Disponível",
-  "Wrong username or password": "Usuário ou senha incorretos",
-  "No Suwayomi server at this address": "Nenhum servidor Suwayomi neste endereço",
-  "This server responded but is not supported": "Este servidor respondeu, mas não é compatível",
-  "Enter a valid http(s):// server address": "Insira um endereço de servidor http(s):// válido",
-  "Could not save this server": "Não foi possível salvar este servidor",
-  "Basic authentication": "Autenticação básica",
   "This server needs a username and password": "Este servidor requer um usuário e senha",
-  "Connected to {name}": "Conectado a {name}",
-  "Add server": "Adicionar servidor",
   authenticated: "autenticado",
   "Connect a Suwayomi server": "Conectar um servidor Suwayomi",
   "Point Harbor at your self-hosted library to browse and install sources":
     "Aponte o Harbor para sua biblioteca auto-hospedada para navegar e instalar fontes",
   Servers: "Servidores",
-  "{n} / {max} lists": "{n} / {max} listas",
-  "Create your first list": "Crie sua primeira lista",
   "Group the movies and shows you love. Rewatch shelf, weekend picks, whatever keeps them close.":
     "Agrupe os filmes e séries que você ama. Prateleira para rever, escolhas de fim de semana, o que os mantiver por perto.",
   "Library is everything from Stremio, Trakt, and this device; Hide watched leaves only what you haven't watched yet. History is what you've watched. Local is files on your computer.":
@@ -569,15 +451,8 @@ const appFill: Record<string, string> = {
   "Heads up: most IPTV providers cap how many streams an account can run at the same time. If other devices or players are using these credentials, close them and try again.":
     "Atenção: a maioria dos provedores de IPTV limita quantas transmissões uma conta pode executar ao mesmo tempo. Se outros dispositivos ou reprodutores estiverem usando estas credenciais, feche-os e tente novamente.",
   'Remove playlist "{name}"?': 'Remover a playlist "{name}"?',
-  'Deleted "{name}"': '"{name}" excluído',
-  "Delete this list?": "Excluir esta lista?",
   '"{name}" and everything in it will be removed. This cannot be undone.':
     '"{name}" e tudo o que há nela serão removidos. Isso não pode ser desfeito.',
-  "Keep it": "Manter",
-  "Back to lists": "Voltar às listas",
-  "{n} / {max} items": "{n} / {max} itens",
-  'Add titles with the search above, or hit "Add to list" on any movie or show\'s page.':
-    'Adicione títulos com a busca acima ou clique em "Adicionar à lista" na página de qualquer filme ou série.',
   "Your folders": "Suas pastas",
   "Folders Harbor imported your movies and shows from. Rescan to pick up new files.":
     "Pastas de onde o Harbor importou seus filmes e séries. Reescaneie para detectar novos arquivos.",
@@ -628,20 +503,11 @@ const appFill: Record<string, string> = {
     "Tudo o que você instala aqui é salvo na sua conta Stremio, para que seus complementos estejam prontos quando você abrir o Stremio no seu celular.",
   "Not now": "Agora não",
   "Browse sources": "Explorar fontes",
-  "Filter sources": "Filtrar fontes",
-  "Loading sources...": "Carregando fontes...",
-  "Could not load sources": "Não foi possível carregar as fontes",
-  "No sources match your filter": "Nenhuma fonte corresponde ao seu filtro",
-  "Install an extension above to get sources": "Instale uma extensão acima para obter fontes",
-  "Add a manga source": "Adicionar uma fonte de mangá",
   "Harbor does not host any manga or any sources. Connect a self-hosted server you run, install a source plugin from a repository you trust, or open a folder you already have.":
     "O Harbor não hospeda mangás nem fontes. Conecte um servidor auto-hospedado que você mesmo executa, instale um plugin de fonte de um repositório em que você confia ou abra uma pasta que você já tem.",
   "Set up a source": "Configurar uma fonte",
-  "Browse manga": "Explorar mangás",
-  "Read manga in Harbor": "Leia mangás no Harbor",
   "Harbor does not host any manga. Add a source plugin from a repository you trust, connect your own server, or open a local folder. You can turn this off anytime in Settings.":
     "O Harbor não hospeda mangás. Adicione um plugin de fonte de um repositório em que você confia, conecte seu próprio servidor ou abra uma pasta local. Você pode desativar isso a qualquer momento nas Configurações.",
-  "Enable manga sources": "Ativar fontes de mangá",
   "“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Harbor problem: pick another source, or give it a minute to finish caching and try again.":
     "“Em cache” significa apenas que o seu complemento acha que o arquivo já está salvo no seu debrid, pronto para reproduzir na hora. Essa indicação nem sempre está certa: às vezes o arquivo ainda não está lá de fato. Quando isso acontece, a fonte não inicia ou reproduz um trecho curto e defeituoso. Não é um problema do Harbor: escolha outra fonte ou aguarde um minuto para terminar o cache e tente de novo.",
   "On your disk": "No seu disco",
@@ -658,7 +524,6 @@ const appFill: Record<string, string> = {
   "No streams match": "Nenhum stream corresponde",
   "Showing all sources.": "Mostrando todas as fontes.",
   Preferring: "Preferindo",
-  "Fix a section": "Corrigir uma seção",
   "{n} section fixes. Reset all": "{n} correções de seção. Redefinir tudo",
   "Loading episodes...": "Carregando episódios...",
   "Open to load episodes": "Abra para carregar episódios",
@@ -670,51 +535,22 @@ const appFill: Record<string, string> = {
     "Exibindo {shown} de {total} filmes. Role para carregar mais.",
   "Showing {shown} of {total} shows. Scroll to load more.":
     "Exibindo {shown} de {total} séries. Role para carregar mais.",
-  "No lists to show": "Nenhuma lista para exibir",
   "No recent activity": "Nenhuma atividade recente",
-  "Feature a theme": "Destacar um tema",
-  "Could not load your themes": "Não foi possível carregar seus temas",
-  "No approved themes yet": "Nenhum tema aprovado ainda",
   downloads: "downloads",
-  "Because you watched": "Porque você assistiu",
-  "Keep going in the manga behind the anime you've been watching":
-    "Continue no mangá que deu origem ao anime que você anda assistindo",
-  "You watched": "Você assistiu",
-  "Download all": "Baixar tudo",
-  "Control from your phone": "Controlar pelo celular",
-  "Read from your phone": "Ler pelo celular",
   "Open this link on a phone on the same Wi-Fi to flip pages, zoom, and pick chapters with gestures. Keep this reader open.":
     "Abra este link em um celular na mesma rede Wi-Fi para virar páginas, dar zoom e escolher capítulos com gestos. Mantenha este leitor aberto.",
-  "Couldn't detect your Wi-Fi address. Connect this computer to Wi-Fi, or find the phone remote link under Settings, Playback.":
-    "Não foi possível detectar seu endereço Wi-Fi. Conecte este computador ao Wi-Fi ou encontre o link do controle remoto do celular em Configurações, Reprodução.",
-  Horizontal: "Horizontal",
   "Chapter finished": "Capítulo concluído",
-  "Hidden sections": "Seções ocultas",
-  "This is a Mangayomi repo, but its sources use Dart or are not manga, so Harbor can't import them.":
-    "Este é um repositório Mangayomi, mas suas fontes usam Dart ou não são de mangá, então o Harbor não pode importá-las.",
-  "This is a Mangayomi repo. Harbor runs its JavaScript sources natively. Import them to add these sources to your manga library.":
-    "Este é um repositório Mangayomi. O Harbor executa suas fontes JavaScript nativamente. Importe-as para adicionar essas fontes à sua biblioteca de mangás.",
   "Imported {n} sources, {f} could not load":
     "{n} fontes importadas, {f} não puderam ser carregadas",
-  "Imported {n} sources": "{n} fontes importadas",
-  "Import failed, try again": "Falha na importação, tente novamente",
-  "Importing {done} of {total}": "Importando {done} de {total}",
-  "Import {n} JavaScript sources": "Importar {n} fontes JavaScript",
-  "Import JavaScript sources": "Importar fontes JavaScript",
   "This is a Tachiyomi / Mihon repo. Those are Android (APK) extensions, so Harbor can't run them directly. To use these sources on desktop, run a Suwayomi server and connect Harbor to it from the Servers section.":
     "Este é um repositório Tachiyomi / Mihon. Essas são extensões Android (APK), então o Harbor não pode executá-las diretamente. Para usar essas fontes no desktop, execute um servidor Suwayomi e conecte o Harbor a ele na seção Servidores.",
   "This is a Mangayomi repo. Native import isn't supported yet. For the largest catalog today, run a Suwayomi server and connect Harbor to it from the Servers section.":
     "Este é um repositório Mangayomi. A importação nativa ainda não tem suporte. Para o maior catálogo disponível hoje, execute um servidor Suwayomi e conecte o Harbor a ele na seção Servidores.",
   "This is a Paperback (iOS) repo, which Harbor can't use. For desktop sources, connect a Suwayomi server from the Servers section.":
     "Este é um repositório Paperback (iOS), que o Harbor não pode usar. Para fontes de desktop, conecte um servidor Suwayomi na seção Servidores.",
-  "This doesn't look like a Harbor plugin repo. Harbor expects a JSON file shaped { name, plugins: [ ... ] }.":
-    "Isto não parece ser um repositório de plugins do Harbor. O Harbor espera um arquivo JSON no formato { name, plugins: [ ... ] }.",
-  "Tap again to remove all {n} extensions": "Toque novamente para remover todas as {n} extensões",
-  "Remove all extensions ({n})": "Remover todas as extensões ({n})",
   "https:// API or site URL": "https:// URL da API ou do site",
   "Search {name}": "Pesquisar em {name}",
   Latest: "Mais recentes",
-  "Could not load results": "Não foi possível carregar os resultados",
   Tune: "Ajustar",
   Filter: "Filtrar",
   "No people found": "Nenhuma pessoa encontrada",
@@ -745,21 +581,15 @@ const appFill: Record<string, string> = {
   "Choose another source": "Escolher outra fonte",
   "Still watching?": "Ainda está assistindo?",
   "Stop ({n})": "Parar ({n})",
-  "Sync from here": "Sincronizar a partir daqui",
   "Jump here": "Ir para aqui",
   "Jump to now": "Ir para agora",
   "Tap the first and last line of the section, then tap the line playing now and Sync from here.":
     "Toque na primeira e na última linha do trecho, depois toque na linha que está tocando agora e em Sincronizar a partir daqui.",
-  "Find the line you hear right now, then Sync from here. Everything shifts to match.":
-    "Encontre a linha que você ouve agora e toque em Sincronizar a partir daqui. Tudo se ajusta para combinar.",
   "Set. If the subtitles drift later on, play ahead and Sync from here again at a later line to fix the drift.":
     "Pronto. Se as legendas dessincronizarem mais adiante, avance a reprodução e toque em Sincronizar a partir daqui novamente em uma linha posterior para corrigir a defasagem.",
-  "Drift correction is on (2 points). Fine-tune with the buttons, or fix a stray section.":
-    "A correção de defasagem está ativada (2 pontos). Faça ajustes finos com os botões ou corrija um trecho fora de sincronia.",
   "Sync subtitles": "Sincronizar legendas",
   "Subtitle timing": "Tempo das legendas",
   "Fix one section": "Corrigir um trecho",
-  "Sync to the audio": "Sincronizar com o áudio",
   "Reading subtitles...": "Lendo legendas...",
   "Could not read this subtitle track. Pick a different subtitle, then try again.":
     "Não foi possível ler esta faixa de legendas. Escolha outra legenda e tente novamente.",
@@ -769,9 +599,6 @@ const appFill: Record<string, string> = {
   "Filter countries": "Filtrar países",
   active: "ativo",
   "No filters": "Sem filtros",
-  "Chapter-finished hint": "Dica de capítulo concluído",
-  "Turn on controller support to light up your inputs here.":
-    "Ative o suporte a controles para ver suas entradas acenderem aqui.",
   "Connect a controller: every press and stick move shows up here, live.":
     "Conecte um controle: cada toque e movimento do analógico aparece aqui, ao vivo.",
   "Press buttons and move the sticks. This mirrors your controller in real time.":
@@ -780,19 +607,10 @@ const appFill: Record<string, string> = {
   PlayStation: "PlayStation",
   "Styled (ASS) subs keep their own font, color, and size. Truest to the release, but the size can vary a lot between files.":
     "Legendas estilizadas (ASS) mantêm a própria fonte, cor e tamanho. Mais fiéis ao lançamento, mas o tamanho pode variar muito entre arquivos.",
-  "Keep the original look, scaled by your size. It multiplies the built-in size, so different releases can still differ.":
-    "Mantém a aparência original, ajustada pelo seu tamanho. Multiplica o tamanho embutido, então lançamentos diferentes ainda podem variar.",
   "Force your size, font, and color onto styled subs so every file looks consistent. Best fix if embedded sizes keep changing, or for Arabic and subs showing boxes. Can affect karaoke and signs.":
     "Força seu tamanho, fonte e cor nas legendas estilizadas para que todo arquivo fique consistente. Melhor solução se os tamanhos embutidos mudam sempre, ou para árabe e legendas mostrando quadros. Pode afetar karaokê e placas.",
   "Embedded subtitles changing size between titles, or showing empty boxes? Switch to Use my style for a consistent size. For boxes, also choose Arabic under Font.":
     "Legendas embutidas mudando de tamanho entre títulos ou mostrando quadros vazios? Mude para Usar meu estilo para um tamanho consistente. Para quadros, escolha também Árabe em Fonte.",
-  "Refresh subtitles": "Atualizar legendas",
-  "Search all sources again for more subtitles":
-    "Buscar em todas as fontes novamente por mais legendas",
-  "Searching every source again": "Buscando em todas as fontes novamente",
-  "Pick the subtitle that fits this release": "Escolher a legenda que combina com esta versão",
-  "Already on the closest match for this release": "Já está na legenda mais próxima desta versão",
-  "Switch to {name}: {why}": "Mudar para {name}: {why}",
   "Switch to {name}": "Mudar para {name}",
   "Searching every source for more subtitles…": "Buscando mais legendas em todas as fontes…",
   "Added {count} more subtitles.": "{count} legendas adicionadas.",

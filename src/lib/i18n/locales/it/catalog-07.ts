@@ -1,22 +1,17 @@
 const catalog07: Record<string, string> = {
   Renamed: "Rinominato",
-  "Render subtitles in a heavier weight. Turn off to use your font's normal weight.":
-    "Mostra i Sottotitoli con un tratto più marcato. Disattiva per usare lo spessore normale del font.",
   "Renders mpv inline so playback lives in Harbor itself. Disable to open it in a separate window instead.":
     "Integra mpv nell'interfaccia, così la riproduzione avviene direttamente in Harbor. Disattiva per aprirlo in una finestra separata.",
   "Reopening a title within this window resumes instead of re-downloading.":
     "Se riapri un titolo entro questo intervallo, la riproduzione riprende anziché scaricarlo di nuovo.",
   Reorder: "Riordina",
   "Reorder or hide the cards on your profile": "Riordina o nascondi le schede del tuo profilo",
-  "Reorder, rename, or hide what appears in your nav.":
-    "Riordina, rinomina o nascondi gli elementi della barra di navigazione.",
   Repair: "Ripara",
   "Repair anime library": "Ripara la raccolta anime",
   "Repair library": "Ripara raccolta",
   "Repair now": "Ripara ora",
   "Repeat speed": "Velocità di ripetizione",
   Replace: "Sostituisci",
-  "Replace selected data?": "Sostituire i dati selezionati?",
   "Replace the saved key": "Sostituisci la chiave salvata",
   Replay: "Riproduci di nuovo",
   "Replay the walkthrough or unhide every dismissed tip in the app.":
@@ -26,14 +21,11 @@ const catalog07: Record<string, string> = {
     "Riproduce di nuovo esattamente la sorgente usata l'ultima volta.",
   Reply: "Rispondi",
   Report: "Segnala",
-  "Report a Bug": "Segnala un bug",
   "Report a bug": "Segnala un bug",
   "Report an injected ad": "Segnala una pubblicità inserita",
-  "Report this pack": "Segnala questo pacchetto",
   Reported: "Segnalato",
   "Reportedly real": "A quanto pare autentico",
   Repositories: "Repository",
-  "Repository update failed.": "Aggiornamento del repository non riuscito.",
   "Request a key": "Richiedi una chiave",
   Requested: "Richiesto",
   "Requesting code from Simkl…": "Richiesta del codice a Simkl…",
@@ -41,24 +33,17 @@ const catalog07: Record<string, string> = {
   Requirements: "Requisiti",
   Rerun: "Esegui di nuovo",
   Rescan: "Scansiona di nuovo",
-  "Reserved for your next book": "Riservato al tuo prossimo libro",
   Reset: "Reimposta",
-  "Reset Zoom": "Reimposta zoom",
-  "Reset all": "Reimposta tutto",
   "Reset all ({count})": "Reimposta tutto ({count})",
   "Reset all ({n})": "Reimposta tutto ({n})",
-  "Reset all art": "Reimposta tutte le immagini",
   "Reset all to default": "Ripristina tutto ai valori predefiniti",
   "Reset badges to default": "Ripristina i badge predefiniti",
   "Reset counter": "Azzera contatore",
-  "Reset everything": "Reimposta tutto",
   "Reset filters": "Reimposta filtri",
   "Reset icon": "Ripristina icona",
   "Reset interface scale": "Reimposta scala interfaccia",
   "Reset layout": "Reimposta layout",
   "Reset layout to defaults": "Ripristina il layout predefinito",
-  "Reset offset": "Azzera sfasamento",
-  "Reset offset to 0": "Imposta lo sfasamento su 0",
   "Reset password": "Reimposta password",
   "Reset password (recovery key)": "Reimposta password (chiave di recupero)",
   "Reset picture": "Reimposta immagine",
@@ -70,25 +55,16 @@ const catalog07: Record<string, string> = {
   "Reset to Stremio avatar": "Ripristina l'avatar Stremio",
   "Reset to default": "Ripristina valore predefinito",
   "Reset to default backdrop": "Ripristina sfondo predefinito",
-  "Reset to default folder": "Ripristina cartella predefinita",
   "Reset to default logo": "Ripristina logo predefinito",
-  "Reset to default name": "Ripristina il nome predefinito",
   "Reset to default poster": "Ripristina poster predefinito",
   "Reset to defaults": "Ripristina valori predefiniti",
   "Reset to original name": "Ripristina nome originale",
   "Reset your password": "Reimposta la password",
   "Reset zoom": "Reimposta lo zoom",
   "Reset {name}": "Reimposta {name}",
-  "Resize only": "Ridimensiona soltanto",
   "Resize subtitle menu": "Ridimensiona il menu dei sottotitoli",
   "Resize the row titles on Home and the title shown in the player, without scaling the rest of the interface. You can also lead the player title with the series name instead of the episode.":
     "Ridimensiona i titoli delle righe nella Home e il titolo mostrato nel player, senza ridimensionare il resto dell'interfaccia. Puoi anche anteporre il nome della serie al titolo dell'episodio nel player.",
-  "Resized {count} image to fit. Nothing was skipped for size.":
-    "Ridimensionata {count} immagine per adattarla. Nessuna immagine è stata esclusa a causa delle dimensioni.",
-  "Resized {count} images to fit. Nothing was skipped for size.":
-    "Ridimensionate {count} immagini per adattarle. Nessuna immagine è stata esclusa a causa delle dimensioni.",
-  "Reskin the award trophies shown across Harbor. Click any award to add a PNG or animated GIF, add your own custom award types, or import a whole set at once.":
-    "Personalizza i trofei dei premi mostrati in Harbor. Fai clic su un premio per aggiungere un PNG o una GIF animata, crea tipi di premio personalizzati oppure importa un intero set in una volta sola.",
   "Reskin the quality chips (4K, HDR, Dolby Vision, Atmos and more) that ride each stream in the play picker. Click any slot to drop in your own PNG or animated GIF, or import a whole set at once. You do not have to fill every slot.":
     "Personalizza i badge di qualità (4K, HDR, Dolby Vision, Atmos e altri) mostrati su ogni stream nel selettore di riproduzione. Fai clic su uno spazio per inserire un PNG o una GIF animata oppure importa un intero set in una volta sola. Non devi riempire tutti gli spazi.",
   Resolution: "Risoluzione",
@@ -96,8 +72,6 @@ const catalog07: Record<string, string> = {
   "Resolution posters are decoded at. High is sized to your screen with headroom and looks identical to full res while using far less memory; Balanced saves the most; Maximum keeps original resolution.":
     "Risoluzione a cui vengono decodificati i poster. Alta si adatta allo schermo con un margine extra e offre una resa identica alla risoluzione piena, usando molta meno memoria; Bilanciata consente il massimo risparmio; Massima mantiene la risoluzione originale.",
   Resources: "Risorse",
-  "Rest the cursor on a poster to peek at it without opening. Off by default.":
-    "Lascia il cursore su un poster per visualizzarne un'anteprima senza aprirlo. Opzione disattivata per impostazione predefinita.",
   "Rest the cursor on a poster to peek at the rating, runtime, and story without opening it.":
     "Lascia il cursore su un poster per vedere valutazione, durata e trama senza aprirlo.",
   "Rest the cursor on a poster to peek at the rating, story, and quick actions without opening it.":
@@ -129,27 +103,19 @@ const catalog07: Record<string, string> = {
   "Results from addons higher in this list come first. If one finds nothing, the next fills in.":
     "I risultati degli Add-on più in alto nell'elenco vengono mostrati per primi. Se uno non trova nulla, subentra il successivo.",
   Resume: "Riprendi",
-  "Resume Ch. {n}": "Riprendi cap. {n}",
   "Resume S{s}:E{e}": "Riprendi S{s}:E{e}",
   "Resume download": "Riprendi il download",
-  "Resume downloads": "Riprendi i download",
-  "Resume from your saved reading position": "Riprendi dalla posizione di lettura salvata",
   "Resume from {time}": "Riprendi da {time}",
-  "Resume narration": "Riprendi la narrazione",
-  "Resume reading": "Riprendi la lettura",
   "Resume where you left off": "Riprendi da dove avevi interrotto",
   "Resurface picks for the home rail. Rebuilds overnight.":
     "Ripropone i consigli nella sezione Home. Viene ricostruita ogni notte.",
   Retro: "Retrò",
   Retry: "Riprova",
   "Retry download": "Riprova il download",
-  "Retry downloads": "Riprova i download",
-  "Retry loading repository": "Riprova a caricare il repository",
   "Return to full window": "Torna alla finestra intera",
   Reveal: "Mostra",
   "Reveal comments": "Mostra i commenti",
   "Reveal engine folder": "Mostra la cartella del motore",
-  "Reveal image": "Mostra l'immagine",
   "Reveal reviews": "Mostra le recensioni",
   "Reveal the show or movie artwork.": "Mostra l'immagine della serie o del film.",
   "Reveal the show or movie artwork. Off keeps the title but hides the poster.":
@@ -163,8 +129,6 @@ const catalog07: Record<string, string> = {
   "Review saved": "Recensione salvata",
   "Reviews are hidden": "Le recensioni sono nascoste",
   "Reviews couldn't be loaded right now.": "Impossibile caricare le recensioni in questo momento.",
-  "Reviews on film pages are blurred until you reveal them.":
-    "Le recensioni nelle pagine dei film sono sfocate finché non le mostri.",
   "Revisionist Westerns": "Western revisionisti",
   Rewatching: "Stai riguardando",
   Rewind: "Riavvolgi",
@@ -206,13 +170,11 @@ const catalog07: Record<string, string> = {
   "Room code": "Codice della stanza",
   "Rooms are created on demand and disappear when the last person leaves.":
     "Le stanze vengono create quando servono e scompaiono quando esce l'ultima persona.",
-  "Root data attributes": "Attributi dati dell'elemento radice",
   "Rotten Tomatoes": "Rotten Tomatoes",
   "Rotten Tomatoes Audience": "Pubblico di Rotten Tomatoes",
   "Rotten Tomatoes Critics": "Critici di Rotten Tomatoes",
   "Rotten Tomatoes Popcornmeter, the audience score (%).":
     "Rotten Tomatoes Popcornmeter, il punteggio del pubblico (%).",
-  "Rotten Tomatoes audience score": "Punteggio del pubblico di Rotten Tomatoes",
   "Rotten Tomatoes, Metacritic, Letterboxd, Trakt and Simkl scores on the TV need an MDBList key entered on the TV.":
     "Per mostrare sulla TV i punteggi di Rotten Tomatoes, Metacritic, Letterboxd, Trakt e Simkl, devi inserire una chiave MDBList sulla TV.",
   Round: "Tondo",
@@ -224,13 +186,10 @@ const catalog07: Record<string, string> = {
   "Row card style": "Stile delle schede nelle righe",
   "Row titles": "Titoli delle righe",
   Rows: "Righe",
-  "Rows on Home": "Righe nella Home",
   Royal: "Regale",
-  "Royal top bar": "Barra superiore regale",
   "Rubber-Faced Genius": "Genio dalla faccia di gomma",
   "Rule notify channels": "Canali per le notifiche delle regole",
   Rules: "Regole",
-  "Rules + limits": "Regole + limiti",
   Ruleset: "Set di regole",
   Run: "Esegui",
   "Run Anime4K on everything, not just anime": "Esegui Anime4K su tutto, non solo sugli anime",
@@ -239,15 +198,12 @@ const catalog07: Record<string, string> = {
   "Run speed test": "Esegui il test di velocità",
   "Run test": "Esegui il test",
   "Run your own Harbor Relay": "Gestisci il tuo Harbor Relay",
-  "Run your own server": "Gestisci il tuo server",
   Running: "In esecuzione",
   "Running on Cinemeta for now. Add a TMDB key from Settings whenever you're ready.":
     "Per ora usa Cinemeta. Quando vuoi, aggiungi una chiave TMDB dalle Impostazioni.",
   "Running on Cinemeta. Add a TMDB key in Settings whenever you want.":
     "Usa Cinemeta. Quando vuoi, aggiungi una chiave TMDB nelle Impostazioni.",
   "Running self-test": "Autotest in corso",
-  "Running the latest Watch Together protocol.":
-    "Usa la versione più recente del protocollo Guarda insieme.",
   Runs: "Esecuzioni",
   "Runs after an upscaler to recover the detail and sharpness a doubler softens. Best paired with FSRCNNX or RAVU, not used alone.":
     "Viene eseguito dopo un upscaler per recuperare i dettagli e la nitidezza attenuati dal raddoppio. È ideale in abbinamento a FSRCNNX o RAVU e non va usato da solo.",
@@ -255,7 +211,6 @@ const catalog07: Record<string, string> = {
     "Viene eseguito nella WebView dell'app. Stai modificando il tuo client. Nessuna sandbox, nessuna rete di sicurezza. Gli errori finiscono nella console.",
   "Runs on Cloudflare's free Workers tier. Takes about two minutes, and you can stop it from here later.":
     "Funziona sul piano gratuito Workers di Cloudflare. Richiede circa due minuti e in seguito potrai arrestarlo da qui.",
-  "Runs the group": "Gestisce il gruppo",
   Runtime: "Durata",
   Russian: "Russo",
   "Russian Animation": "Animazione russa",
@@ -269,8 +224,6 @@ const catalog07: Record<string, string> = {
   SETUP: "CONFIGURAZIONE",
   SHOTS: "SCATTI",
   SIMKL: "SIMKL",
-  "SIMKL community rating. Works independently, no API key required.":
-    "Valutazione della community SIMKL. Funziona in modo indipendente, senza richiedere una chiave API.",
   SLAM: "SLAM",
   SPEED: "VELOCITÀ",
   SSimSuperRes: "SSimSuperRes",
@@ -279,14 +232,11 @@ const catalog07: Record<string, string> = {
   SUBDL: "SUBDL",
   "SUBDL subtitle source": "Fonte dei sottotitoli SUBDL",
   SVP: "SVP",
-  "SVP (free)": "SVP (gratuito)",
   "SVP active": "SVP attivo",
   "SVP couldn't start, playing without smoothing":
     "Impossibile avviare SVP, riproduzione senza interpolazione",
   "SVP engine": "Motore SVP",
   "SVP frame interpolation": "Interpolazione dei fotogrammi SVP",
-  "SVP is already handling frame interpolation. Turn off SVP below to use this instead. Running both delays the audio.":
-    "SVP sta già gestendo l'interpolazione dei fotogrammi. Disattiva SVP qui sotto per usare questa opzione. Usarle entrambe causa un ritardo dell'audio.",
   "SVP is installed but Harbor couldn't find its engine files (svpflow + VapourSynth). Try repairing the SVP install, or reopen SVP once.":
     "SVP è installato, ma Harbor non ha trovato i file del motore (svpflow + VapourSynth). Prova a riparare l'installazione di SVP oppure apri nuovamente SVP.",
   "SVP is not supported by this Harbor package.":
@@ -297,7 +247,6 @@ const catalog07: Record<string, string> = {
     "I file di SVP sono presenti, ma il motore VapourSynth non si carica.",
   SYSTEM: "SISTEMA",
   "Saddle Up": "In sella",
-  "Safe by design": "Sicurezza integrata",
   "Safe to clear anytime. Nothing here touches your watch history, library, themes, or sign-ins.":
     "Puoi cancellare questi dati in qualsiasi momento. La cronologia di visione, la raccolta, i temi e gli accessi non verranno modificati.",
   Sagas: "Saghe",
@@ -306,8 +255,6 @@ const catalog07: Record<string, string> = {
   "Same Wi-Fi as this computer": "Sulla stessa rete Wi-Fi di questo computer",
   "Same file": "Stesso file",
   "Same file as host": "Stesso file dell'host",
-  "Same-genre picks from your installed sources":
-    "Suggerimenti dello stesso genere dalle fonti installate",
   "Sample title": "Titolo di esempio",
   "Sandman Picks": "Scelte di Sandman",
   Sans: "Sans serif",
@@ -326,15 +273,9 @@ const catalog07: Record<string, string> = {
     "Salva una chiave OMDB in Raccolta e metadati per attivare il recupero delle valutazioni.",
   "Save and continue": "Salva e continua",
   "Save as a new look": "Salva come nuovo stile",
-  "Save as a new template": "Salva come nuovo modello",
   "Save as new profile...": "Salva come nuovo profilo...",
-  "Save cancelled.": "Salvataggio annullato.",
   "Save changes": "Salva le modifiche",
-  "Save credentials": "Salva le credenziali",
-  "Save customization": "Salva la personalizzazione",
   "Save dialog failed": "Impossibile aprire la finestra di salvataggio",
-  "Save every available chapter from {source} for offline reading.":
-    "Salva tutti i capitoli disponibili da {source} per leggerli offline.",
   "Save failed for an unknown reason.": "Salvataggio non riuscito per un motivo sconosciuto.",
   "Save failed: {error}": "Salvataggio non riuscito: {error}",
   "Save for later": "Salva per dopo",
@@ -345,13 +286,11 @@ const catalog07: Record<string, string> = {
   "Save look": "Salva lo stile",
   "Save or discard your order changes first": "Prima salva o annulla le modifiche all'ordine",
   "Save order": "Salva l'ordine",
-  "Save rating": "Salva la valutazione",
   "Save review": "Salva la recensione",
   "Save rule": "Salva la regola",
   "Save sharper frames instead of light thumbnails. They look crisper on the card but take more space, so fewer are kept before the oldest roll off.":
     "Salva fotogrammi più nitidi invece di miniature leggere. Sulle schede risultano più definiti, ma occupano più spazio, quindi ne vengono conservati meno e i più vecchi vengono eliminati.",
   "Save status": "Salva lo stato",
-  "Save sync": "Salva la sincronizzazione",
   "Save the current frame (video only, no subtitles) as a PNG to Pictures/Harbor.":
     "Salva il fotogramma corrente (solo video, senza sottotitoli) come PNG in Immagini/Harbor.",
   "Save the last 30 seconds": "Salva gli ultimi 30 secondi",
@@ -362,34 +301,19 @@ const catalog07: Record<string, string> = {
     "Salva il codice sorgente del worker. Copia {code1} dal repository di Harbor in una nuova directory con il nome {code2}.",
   "Save this": "Salva",
   "Save this look": "Salva questo stile",
-  "Save this look as a template": "Salva questo stile come modello",
   "Save this {code} next to it:": "Salva questo {code} accanto:",
   "Save to": "Salva in",
   "Save to my collections": "Salva nelle mie raccolte",
   "Save to my lists": "Salva nelle mie liste",
-  "Save to your favorites": "Salva nei preferiti",
   "Save video clip": "Salva clip video",
-  "Save with one anchor?": "Salvare con un solo punto di ancoraggio?",
   "Save your recovery code": "Salva il codice di recupero",
   Saved: "Salvato",
   "Saved .nfo and artwork": "File .nfo e immagini salvati",
   "Saved as .ts (works in mpv, VLC, ffmpeg)": "Salvato come .ts (funziona con mpv, VLC, ffmpeg)",
-  "Saved audio": "Audio salvato",
-  "Saved audio deleted": "Audio salvato eliminato",
   "Saved for Now": "Salvato per ora",
   "Saved frame": "Fotogramma salvato",
-  "Saved from @{handle}. You can share their link, but only they can list it in the community.":
-    "Salvato da @{handle}. Puoi condividere il link, ma solo questa persona può inserirlo nella community.",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.":
-    "harbor-anime-diagnostics.txt salvato ({n} voci). Inviaci il file.",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.#few":
-    "harbor-anime-diagnostics.txt salvato ({n} voci). Inviaci il file.#few",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.#one":
-    "harbor-anime-diagnostics.txt salvato ({n} voci). Inviaci il file.#one",
   "Saved locally. Connect Trakt in Settings to sync.":
     "Salvato in locale. Collega Trakt nelle Impostazioni per sincronizzare.",
-  "Saved locally; AniList sync is pending":
-    "Salvato in locale; sincronizzazione con AniList in sospeso",
   "Saved movies and episodes for offline watching":
     "Film ed episodi salvati per la visione offline",
   "Saved movies, episodes, and eBooks for offline use":
@@ -397,28 +321,14 @@ const catalog07: Record<string, string> = {
   "Saved offline": "Salvato offline",
   "Saved on that device. You can close this page, or use this phone as a remote.":
     "Salvato su quel dispositivo. Puoi chiudere questa pagina oppure usare questo telefono come telecomando.",
-  "Saved on this device": "Salvato su questo dispositivo",
   "Saved on this device. Another Harbor install starts fresh.":
     "Salvato su questo dispositivo. Un'altra installazione di Harbor partirà da zero.",
-  "Saved on your device, but it couldn't be uploaded for others to see. Try again.":
-    "Salvato sul tuo dispositivo, ma non è stato possibile caricarlo per renderlo visibile agli altri. Riprova.",
-  "Saved on your server": "Salvato sul tuo server",
-  "Saved on your server, reads instantly": "Salvato sul tuo server, accesso immediato",
   "Saved stream filters": "Filtri dei flussi salvati",
   "Saved to Downloads as harbor-mpv-log.txt": "Salvato in Download come harbor-mpv-log.txt",
   "Saved to disk": "Salvato su disco",
-  "Saved to this passage": "Salvato in corrispondenza di questo brano",
-  "Saved to your collections": "Salvato nelle tue raccolte",
-  "Saved to your favorites": "Salvato nei preferiti",
   "Saved to {folder} · open folder": "Salvato in {folder} · apri cartella",
   "Saved to {service} as {status}": "Salvato su {service} con lo stato {status}",
   "Saved {d} from Harbor {a}.": "Salvato il {d} da Harbor {a}.",
-  "Saved {n} entries to {path}. Send us that file.": "Salvate {n} voci in {path}. Inviaci il file.",
-  "Saved {n} entries to {path}. Send us that file.#few":
-    "Salvate {n} voci in {path}. Inviaci il file.#few",
-  "Saved {n} entries to {path}. Send us that file.#one":
-    "Salvata {n} voce in {path}. Inviaci il file.#one",
-  "Saved {when} from Harbor {app}.": "Salvato {when} da Harbor {app}.",
   "Saved {when} from Harbor {app}. Your Stremio sign-in stays as is.":
     "Salvato {when} da Harbor {app}. Il tuo accesso a Stremio resta invariato.",
   "Saved, but Harbor couldn't confirm the new order. Retry to re-check.":
@@ -431,20 +341,15 @@ const catalog07: Record<string, string> = {
   "Saves your whole Harbor setup to one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.":
     "Salva l'intera configurazione di Harbor in un unico file: tema, layout della Home, impostazioni, Add-on, profili, Lista, layout del player, avanzamento di visione e altro. L'accesso a Stremio viene escluso intenzionalmente.",
   Saving: "Salvataggio",
-  "Saving EPUB": "Salvataggio dell'EPUB",
   "Saving GIF…": "Salvataggio GIF…",
   "Saving clip…": "Salvataggio clip…",
-  "Saving now could overwrite them. Try again in a moment.":
-    "Salvando ora potresti sovrascriverli. Riprova tra poco.",
   "Saving to": "Salvataggio in",
   "Saving to library": "Salvataggio nella raccolta",
   "Saving to system default": "Salvataggio nella posizione predefinita del sistema",
-  "Saving to your profile": "Salvataggio nel tuo profilo",
   "Saving...": "Salvataggio...",
   "Saving…": "Salvataggio…",
   "Say hi.": "Di' ciao.",
   "Say it is for personal use": "Di' che è per uso personale",
-  "Say something first": "Prima scrivi qualcosa",
   "Say something…": "Scrivi qualcosa…",
   "Says “cached” but won’t play?": "Indica «in cache», ma non si avvia?",
   "Scale every poster and card across Home, Discover, and your library. Bump it up on a 4K or large display where the defaults feel small, or shrink it for a denser grid.":
@@ -479,18 +384,15 @@ const catalog07: Record<string, string> = {
   "Scale TV score badges": "Ridimensiona i badge dei voti sulle schede TV",
   "Shrink the score stack when several ratings are enabled.":
     "Riduci i badge dei voti quando sono attive più valutazioni.",
-  "Score badges on cards": "Badge del punteggio sulle schede",
   "Score position": "Posizione del punteggio",
   Scores: "Punteggi",
   "Scores will appear here once play begins.":
     "I punteggi appariranno qui all'avvio della riproduzione.",
   "Scream Queen": "Regina dell'horror",
   Screen: "Schermo",
-  Screensaver: "Salvaschermo",
   Screenshot: "Screenshot",
   "Screenshot saved to {path}": "Screenshot salvato in {path}",
   "Screenshots and recordings": "Screenshot e registrazioni",
-  "Scrobble to SIMKL": "Invia scrobble a SIMKL",
   "Scrobble to Simkl": "Invia scrobble a Simkl",
   "Scroll awards left": "Scorri i premi a sinistra",
   "Scroll awards right": "Scorri i premi a destra",
@@ -510,54 +412,31 @@ const catalog07: Record<string, string> = {
   "Search actors, directors…": "Cerca attori, registi…",
   "Search addons": "Cerca Add-on",
   "Search all sources again": "Cerca di nuovo in tutte le fonti",
-  "Search all sources again for more subtitles":
-    "Cerca di nuovo in tutte le fonti per trovare altri sottotitoli",
   "Search any show or movie": "Cerca qualsiasi serie o film",
-  "Search artists": "Cerca artisti",
-  "Search books": "Cerca libri",
   "Search by episode number or title": "Cerca per numero o titolo dell'episodio",
-  "Search by handle or name to add people to this group.":
-    "Cerca per nome utente o nome per aggiungere persone a questo gruppo.",
   "Search by handle or name to send a request.":
     "Cerca per nome utente o nome per inviare una richiesta.",
   "Search by recipient or title…": "Cerca per destinatario o titolo…",
   "Search catalogs": "Cerca nei cataloghi",
-  "Search chapter": "Cerca nel capitolo",
-  "Search chapters": "Cerca nei capitoli",
-  "Search chapters...": "Cerca capitoli...",
   "Search countries...": "Cerca paesi...",
-  "Search eBooks": "Cerca eBook",
   "Search episodes": "Cerca episodi",
   "Search episodes across all seasons": "Cerca episodi in tutte le stagioni",
   "Search every collection on TMDB...": "Cerca in tutte le raccolte su TMDB...",
   "Search every source again": "Cerca di nuovo in tutte le fonti",
-  "Search extensions": "Cerca estensioni",
   'Search for "Media Assistant" (channel ID 782875, free).':
     'Cerca "Media Assistant" (ID canale 782875, gratuito).',
-  "Search for a book": "Cerca un libro",
-  "Search for a game": "Cerca un gioco",
-  "Search for an artist": "Cerca un artista",
-  "Search games": "Cerca giochi",
-  "Search groups by name or tag": "Cerca gruppi per nome o tag",
-  "Search icons": "Cerca icone",
   "Search languages": "Cerca lingue",
-  "Search languages (Tamil, Telugu, ...)": "Cerca lingue (Tamil, Telugu, ...)",
-  "Search manga...": "Cerca manga...",
   "Search movies": "Cerca film",
   "Search movies, shows, and manga to add": "Cerca film, serie e manga da aggiungere",
-  "Search movies, shows, anime, manga": "Cerca film, serie, anime e manga",
   "Search movies, shows, people, genres, years...": "Cerca film, serie, persone, generi, anni...",
   "Search movies, shows, people...": "Cerca film, serie, persone...",
-  "Search rules by name or pattern…": "Cerca regole per nome o schema…",
   "Search settings": "Cerca nelle impostazioni",
   "Search shows": "Cerca serie",
-  "Search themes": "Cerca temi",
   "Search title": "Cerca titolo",
   "Search title…": "Cerca titolo…",
   "Search wider": "Estendi la ricerca",
   "Search winners or categories…": "Cerca vincitori o categorie…",
   "Search your library": "Cerca nella tua raccolta",
-  "Search {language}": "Cerca in {language}",
   "Search {name}": "Cerca {name}",
   "Search {n} EPG channels": "Cerca in {n} canali EPG",
   "Search {n} EPG channels#few": "Cerca in {n} canali EPG#few",
@@ -575,12 +454,9 @@ const catalog07: Record<string, string> = {
     "Cerca e riproduce in streaming direttamente da Easynews. Non serve un servizio debrid, bastano le credenziali Easynews.",
   "Searches when you stop typing": "Avvia la ricerca quando smetti di digitare",
   Searching: "Ricerca in corso",
-  "Searching every source again": "Nuova ricerca in tutte le fonti",
   "Searching every source for more subtitles…": "Ricerca di altri sottotitoli in tutte le fonti…",
   "Searching sources…": "Ricerca nelle fonti…",
   "Searching titles…": "Ricerca dei titoli…",
-  "Searching works without a key. A key lets Harbor line subtitles up with the audio automatically.":
-    "La ricerca funziona senza chiave. Con una chiave, Harbor può sincronizzare automaticamente i sottotitoli con l'audio.",
   "Searching {count} sources…": "Ricerca in {count} fonti…",
   "Searching {count} sources…#few": "Ricerca in {count} fonti…#few",
   "Searching {count} sources…#one": "Ricerca in {count} fonte…#one",
@@ -599,8 +475,6 @@ const catalog07: Record<string, string> = {
   "Second line size": "Dimensione della seconda riga",
   "Second subtitle language": "Seconda lingua dei sottotitoli",
   Secondary: "Secondario",
-  "Secondary copy sits here.": "Il testo secondario appare qui.",
-  "Secondary copy.": "Copia secondaria.",
   Sections: "Sezioni",
   Security: "Sicurezza",
   "See all": "Mostra tutto",
@@ -611,11 +485,8 @@ const catalog07: Record<string, string> = {
   "See others born this day": "Scopri altre persone nate oggi",
   "See others from this place": "Scopri altre persone di questo luogo",
   "See the difference": "Guarda la differenza",
-  "See the mpv.conf your dials above generate":
-    "Visualizza il file mpv.conf generato dalle regolazioni qui sopra",
   "See what the people you follow are watching right now.":
     "Scopri cosa stanno guardando in questo momento le persone che segui.",
-  "See what you get": "Scopri cosa ottieni",
   "Seeing empty boxes instead of letters? Choose Arabic under Font and switch to Use my style.":
     "Vedi riquadri vuoti al posto delle lettere? Seleziona Arabo in Carattere e passa a Usa il mio stile.",
   Seek: "Spostamento nella riproduzione",
@@ -623,7 +494,6 @@ const catalog07: Record<string, string> = {
   "Seek back 30s": "Torna indietro di 30 s",
   "Seek back or forward": "Vai indietro o avanti",
   "Seek bar": "Barra di avanzamento",
-  "Seek bar style": "Stile della barra di avanzamento",
   "Seek dot shape": "Forma dell'indicatore di posizione",
   "Seek forward": "Vai avanti",
   "Seek forward 30s": "Vai avanti di 30 s",
@@ -638,12 +508,8 @@ const catalog07: Record<string, string> = {
     'Seleziona "Controllo tramite app mobili" e imposta Accesso alla rete su "Predefinito".',
   'Select "Request an API key" and pick Developer.':
     "Seleziona «Request an API key» e scegli Developer.",
-  "Select a chapter": "Seleziona un capitolo",
-  "Select a passage to add a highlight, note, or reference.":
-    "Seleziona un brano per aggiungere un'evidenziazione, una nota o un riferimento.",
   "Select a subtitle track first.": "Prima seleziona una traccia di sottotitoli.",
   "Select a subtitle track to sync": "Seleziona una traccia di sottotitoli da sincronizzare",
-  "Select a volume to see its chapters.": "Seleziona un volume per vederne i capitoli.",
   "Select all": "Seleziona tutto",
   "Select identified titles to export.": "Seleziona i titoli identificati da esportare.",
   "Self-host": "Hosting autonomo",
@@ -651,20 +517,13 @@ const catalog07: Record<string, string> = {
   "Self-test is disabled while strict remote streaming is on. It downloads a small test file over peer-to-peer on this machine.":
     "Il test automatico è disattivato quando è attivo lo streaming remoto rigoroso. Scarica un piccolo file di prova tramite P2P su questo dispositivo.",
   Send: "Invia",
-  "Send a bug report": "Invia una segnalazione di bug",
   "Send a bug report straight to the Harbor team. Screenshots and screen recordings welcome.":
     "Invia una segnalazione di bug direttamente al team di Harbor. Screenshot e registrazioni dello schermo sono benvenuti.",
-  "Send code": "Invia codice",
   "Send rating": "Invia valutazione",
-  "Send suggestion": "Invia suggerimento",
   "Send test": "Invia test",
-  "Send the theme you are looking at right now, exactly as it is here.":
-    "Invia il tema che stai visualizzando ora, esattamente com'è qui.",
   "Send this title to your Harbor app": "Invia questo titolo alla tua app Harbor",
   "Send this to anyone you want to watch with. They paste it in their Settings → Harbor Relay. After that, share a 6-character room code from the people icon up top.":
     "Invialo a chiunque voglia guardare con te. Dovrà incollarlo in Impostazioni → Harbor Relay. Poi condividi un codice stanza di 6 caratteri dall'icona delle persone in alto.",
-  "Send to TV": "Invia alla TV",
-  "Send to TV now": "Invia subito alla TV",
   Sending: "Invio in corso",
   "Sending to Trakt…": "Invio a Trakt…",
   "Sending to that Harbor": "Invio a quell'Harbor",
@@ -676,8 +535,6 @@ const catalog07: Record<string, string> = {
   Sent: "Inviato",
   "Sent {n} to Trakt": "Invio di {n} a Trakt completato",
   "Sent. Check your channel.": "Inviato. Controlla il tuo canale.",
-  "Sentient + Switzer": "Sentient + Switzer",
-  "Sequels & Prequels": "Sequel e prequel",
   Series: "Serie",
   "Series for the part of the day that runs on coffee and snacks.":
     "Serie per quella parte della giornata che va avanti a caffè e spuntini.",
@@ -708,8 +565,6 @@ const catalog07: Record<string, string> = {
   "Server couldn't start:": "Impossibile avviare il server:",
   "Server did not respond": "Il server non ha risposto",
   "Server reachable": "Server raggiungibile",
-  "Server reachable in {ms}ms. Harbor will use it for torrent streaming.":
-    "Server raggiungibile in {ms} ms. Harbor lo userà per lo streaming torrent.",
   "Server returned an empty response": "Il server ha restituito una risposta vuota",
   Servers: "Server",
   "Serves this exact install of Harbor as a web app on your network. Open it on a phone, laptop, or TV browser, sign in there, and it streams through this computer.":
@@ -721,7 +576,6 @@ const catalog07: Record<string, string> = {
     "Per esplorare un servizio specifico serve una chiave TMDB. Seleziona Tutto / Film / Serie per esplorare tramite Cinemeta.",
   Services: "Servizi",
   "Services you have": "I tuoi servizi",
-  "Session ID or v4 access token": "ID sessione o token di accesso v4",
   "Set PIN": "Imposta PIN",
   "Set a 4-digit PIN": "Imposta un PIN di 4 cifre",
   "Set a Harbor profile picture first": "Prima imposta un'immagine del profilo Harbor",
@@ -804,31 +658,15 @@ const catalog07: Record<string, string> = {
     "Modella il suono senza modificare l'equalizzatore di sistema. Si applica al motore mpv; il motore HTML5 riproduce l'audio senza modifiche.",
   "Shape your anime feed.": "Personalizza il tuo feed anime.",
   Share: "Condividi",
-  "Share a pack": "Condividi un pacchetto",
-  "Share a theme": "Condividi un tema",
-  "Share an icon pack": "Condividi un pacchetto di icone",
-  "Share collection": "Condividi raccolta",
   "Share list": "Condividi lista",
   "Share live watching status": "Condividi lo stato di visione in tempo reale",
-  "Share profile": "Condividi profilo",
-  "Share something with {group}": "Condividi qualcosa con {group}",
-  "Share to the community": "Condividi con la community",
   "Share watch activity": "Condividi l'attività di visione",
   "Share what you build and see who is using it.": "Condividi ciò che crei e scopri chi lo usa.",
   "Share what you think. [b]bold[/b], [img]https://...[/img], and links welcome.":
     "Di' cosa ne pensi. Puoi usare [b]grassetto[/b], [img]https://...[/img] e link.",
-  "Share what you're watching, drop a recommendation, or announce a watch night.":
-    "Condividi ciò che guardi, consiglia qualcosa o annuncia una serata insieme.",
   "Share with {name}": "Condividi con {name}",
-  "Share your thoughts (optional)": "Condividi la tua opinione (facoltativo)",
   Shared: "Condiviso",
-  "Shared collections from across Harbor will show up here soon.":
-    "Le raccolte condivise dalla community di Harbor appariranno presto qui.",
-  "Shared to the community": "Condiviso con la community",
-  "Shared transition curves. Use anywhere you transition.":
-    "Curve di transizione condivise. Usale per qualsiasi transizione.",
   "Sharing your relay": "Condivisione del tuo relay",
-  "Sharing {name}'s Stremio": "Condivisione dello Stremio di {name}",
   "Sharp Wit": "Umorismo tagliente",
   "Sharp comedies, sunny worlds, and the occasional binge bait.":
     "Commedie brillanti, mondi solari e qualche irresistibile invito al binge-watching.",
@@ -843,16 +681,12 @@ const catalog07: Record<string, string> = {
     "Upscaling più nitido e gradienti più uniformi nelle scene scure, al costo di un maggior carico sulla scheda grafica. Evitalo sui portatili e sulle GPU integrate.",
   "Sharper, heavier.": "Più nitido, più pesante.",
   "Sharpest, heaviest.": "Massima nitidezza, massimo carico.",
-  Shelf: "Scaffale",
-  "Shelves built from your installed source catalog":
-    "Scaffali creati dal catalogo delle fonti installate",
   Shift: "Shift",
   "Shift + Arrows": "Shift + frecce",
   "Shift subtitle timing earlier (Shift for fine steps).":
     "Anticipa i sottotitoli (Shift per regolazioni precise).",
   "Shift subtitle timing later (Shift for fine steps).":
     "Ritarda i sottotitoli (Shift per regolazioni precise).",
-  "Ships with Harbor. Always available.": "Incluso in Harbor. Sempre disponibile.",
   Short: "Breve",
   "Short of the Year": "Cortometraggio dell'anno",
   "Short seek (Shift + arrows)": "Spostamento breve (Shift + frecce)",
@@ -869,11 +703,9 @@ const catalog07: Record<string, string> = {
   Show: "Mostra",
   "Show 'Watching something' with no show name or poster.":
     "Mostra «Sto guardando qualcosa» senza il nome o il poster della serie.",
-  "Show 1 reply": "Mostra 1 risposta",
   "Show AniList comments": "Mostra i commenti di AniList",
   "Show Anime4K indicator": "Mostra l'indicatore Anime4K",
   "Show DUB badge on anime cards": "Mostra il badge DUB sulle schede degli anime",
-  "Show HI/SDH": "Mostra HI/SDH",
   "Show IMDb rating on episodes": "Mostra la valutazione IMDb negli episodi",
   "Show IMDb score on cards": "Mostra il punteggio IMDb sulle schede",
   "Show Letterboxd score on cards": "Mostra il punteggio Letterboxd sulle schede",
@@ -898,7 +730,6 @@ const catalog07: Record<string, string> = {
     "Mostra un pulsante Salta intro / Salta titoli di coda quando Harbor ne rileva uno. Disattiva questa opzione per non mostrarlo mai. Puoi anche toccare la X sul pulsante per ignorare un rilevamento errato per il resto dell'episodio.",
   "Show a Skip button when a known injected ad plays, and a small report button on new releases so you can mark ads for review.":
     "Mostra un pulsante Salta durante la riproduzione di una pubblicità inserita già nota e un piccolo pulsante di segnalazione sulle nuove uscite, così puoi contrassegnare le pubblicità da verificare.",
-  "Show a bookmark on saved titles": "Mostra un segnalibro sui titoli salvati",
   "Show a button on the detail page to mark a title or episode as watched. Syncs to Trakt and Simkl if connected.":
     "Mostra nella pagina dei dettagli un pulsante per contrassegnare un titolo o un episodio come visto. Si sincronizza con Trakt e Simkl, se collegati.",
   "Show a featured banner at the top of your library":
@@ -930,30 +761,21 @@ const catalog07: Record<string, string> = {
   "Show controls when pausing with keyboard":
     "Mostra i controlli quando metti in pausa con la tastiera",
   "Show cursors": "Mostra i cursori",
-  "Show customization to members": "Mostra le opzioni di personalizzazione agli iscritti",
-  "Show customization to visitors": "Mostra le personalizzazioni ai visitatori",
   "Show details": "Mostra i dettagli",
   "Show downloaded file": "Mostra il file scaricato",
   "Show each addon's results in the order it returned them, grouped by your addon list. Matches the Stremio and Vidi apps.":
     "Mostra i risultati di ogni Add-on nell'ordine in cui vengono restituiti, raggruppati in base alla tua Lista di Add-on. Come nelle app Stremio e Vidi.",
-  "Show each source's full release filename on the condensed layout. The Stremio layout already shows it.":
-    "Mostra il nome file completo della release per ogni fonte nel layout compatto. Il layout Stremio lo mostra già.",
   "Show elapsed time": "Mostra il tempo trascorso",
-  "Show email": "Mostra l'email",
   "Show episode": "Mostra episodio",
   "Show episode description": "Mostra la descrizione dell'episodio",
   "Show episode descriptions": "Mostra le descrizioni degli episodi",
   "Show episode ratings": "Mostra le valutazioni degli episodi",
   "Show estimated finish time": "Mostra l'ora di fine stimata",
   "Show every addon row": "Mostra ogni riga degli Add-on",
-  "Show every stream, with no quality preference applied.":
-    "Mostra tutti gli stream, senza applicare preferenze di qualità.",
   "Show everything": "Mostra tutto",
   "Show everything anyway": "Mostra comunque tutto",
-  "Show featured book {number}: {title}": "Mostra il libro in evidenza {number}: {title}",
   "Show filters": "Mostra i filtri",
   "Show flagged": "Mostra gli elementi segnalati",
-  "Show flagged ({n})": "Mostra gli elementi segnalati ({n})",
   "Show format chips on stream rows": "Mostra i badge del formato nelle righe degli stream",
   "Show forum threads and comments from AniList on anime detail pages.":
     "Mostra nelle pagine dei dettagli degli anime le discussioni del forum e i commenti di AniList.",
@@ -963,7 +785,6 @@ const catalog07: Record<string, string> = {
   "Show hidden episodes": "Mostra episodi nascosti",
   "Show image": "Mostra immagine",
   "Show in folder": "Mostra nella cartella",
-  "Show in nav": "Mostra nella barra di navigazione",
   "Show in windowed mode": "Mostra in modalità finestra",
   "Show instructions": "Mostra istruzioni",
   "Show less": "Mostra meno",
@@ -972,19 +793,14 @@ const catalog07: Record<string, string> = {
   "Show me less like this": "Mostramene meno simili a questo",
   "Show me more like this": "Mostramene altri simili a questo",
   "Show more": "Mostra altro",
-  "Show more chapters": "Mostra altri capitoli",
   "Show my rating on movie posters": "Mostra la mia valutazione sulle locandine dei film",
-  "Show off your taste": "Metti in mostra i tuoi gusti",
   "Show off. [b]bold[/b], [color=gold]color[/color], [youtube]link[/youtube], [img]https://...[/img] and more.":
     "Mettiti in mostra. Puoi usare [b]grassetto[/b], [color=gold]colore[/color], [youtube]link[/youtube], [img]https://...[/img] e altro.",
   "Show on Discord": "Mostra su Discord",
-  "Show what you are listening to": "Mostra cosa stai ascoltando",
   "Share the track, artist and album art while music plays, with a Listen in Harbor button.":
     "Condividi brano, artista e copertina dell'album mentre la musica è in riproduzione, con un pulsante «Listen in Harbor».",
-  "Show on home": "Mostra nella Home",
   "Show or hide the playback stats overlay.":
     "Mostra o nascondi le statistiche di riproduzione in sovrimpressione.",
-  "Show original language": "Mostra la lingua originale",
   "Show others' drawings": "Mostra i disegni degli altri",
   "Show pages": "Mostra pagine",
   "Show pages (resume scroll)": "Mostra pagine (riprendi lo scorrimento)",
@@ -1000,10 +816,7 @@ const catalog07: Record<string, string> = {
   "Show seconds": "Mostra secondi",
   "Show section": "Mostra sezione",
   "Show series name first in the player": "Mostra prima il nome della serie nel player",
-  "Show sources hidden by the trust filter": "Mostra le fonti nascoste dal filtro di attendibilità",
-  "Show spoiler": "Mostra spoiler",
   "Show stream quality under the title": "Mostra la qualità dello stream sotto il titolo",
-  "Show streams": "Mostra stream",
   "Show subtitle sync indicator": "Mostra l'indicatore di sincronizzazione dei sottotitoli",
   "Show subtitles in Picture-in-Picture": "Mostra i sottotitoli in Picture-in-Picture",
   "Show sync indicator": "Mostra l'indicatore di sincronizzazione",
@@ -1014,21 +827,12 @@ const catalog07: Record<string, string> = {
   "Show the IMDb rating and synopsis on episodes across the list, grid, and panel layouts.":
     "Mostra la valutazione IMDb e la trama degli episodi nei layout a elenco, a griglia e a pannello.",
   "Show the Skip button": "Mostra il pulsante Salta",
-  "Show the addon's complete description instead of trimming it to a few lines. Turn off for shorter, tidier rows.":
-    "Mostra la descrizione completa dell'Add-on anziché ridurla a poche righe. Disattiva per avere righe più brevi e ordinate.",
   "Show the clock while playing": "Mostra l'orologio durante la riproduzione",
-  "Show the current offset when you adjust subtitle timing with Z or X.":
-    "Mostra lo scostamento attuale quando regoli la sincronizzazione dei sottotitoli con Z o X.",
   "Show the full notes for this build": "Mostra le note complete di questa build",
   "Show the in-player Identify-song button and Now Playing card.":
     "Mostra nel player il pulsante Identifica brano e la scheda In riproduzione.",
-  "Show the player controls when you pause or resume using the keyboard. Turn off to keep them hidden so they do not cover subtitles.":
-    "Mostra i controlli del player quando metti in Pausa o Riprendi con la tastiera. Disattiva per lasciarli nascosti ed evitare che coprano i Sottotitoli.",
-  "Show the player controls when you pause or resume using the keyboard. Turn off to keep them hidden so they don't cover subtitles.":
-    "Mostra i controlli del player quando metti in Pausa o Riprendi con la tastiera. Disattiva per lasciarli nascosti ed evitare che coprano i Sottotitoli.",
   "Show the report button on every P2P stream, not just likely new releases.":
     "Mostra il pulsante di segnalazione su ogni stream P2P, non solo sulle probabili nuove uscite.",
-  "Show them anyway": "Mostrali comunque",
   "Show this catalog": "Mostra questo catalogo",
   "Show this control": "Mostra questo comando",
   "Show this panel": "Mostra questo pannello",
@@ -1036,27 +840,17 @@ const catalog07: Record<string, string> = {
   "Show title": "Mostra titolo",
   "Show release name": "Mostra il nome della release",
   "Show track details": "Mostra i dettagli della traccia",
-  "Show translation": "Mostra la traduzione",
-  "Show up to 6 of your lists on your profile": "Mostra fino a 6 delle tue liste sul profilo",
-  "Show what you are actually watching, under the title in the player.":
-    "Mostra sotto il titolo nel player ciò che stai effettivamente guardando.",
-  "Show what you're actually watching, under the title in the player.":
-    "Mostra sotto il titolo nel player ciò che stai effettivamente guardando.",
   "Show while browsing": "Mostra durante la navigazione",
   "Show while paused": "Mostra durante la Pausa",
   "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Harbor photo. Free at anilist.co.":
     "Mostra le tue liste AniList come caroselli nella pagina Anime, sincronizza i progressi di visione quando finisci gli episodi e usa il tuo avatar AniList come foto di Harbor. Gratis su anilist.co.",
   "Show your AniList profile picture as your Harbor avatar.":
     "Usa la tua immagine del profilo AniList come avatar di Harbor.",
-  "Show your Harbor profile picture on the community":
-    "Mostra la tua immagine del profilo Harbor nella community",
-  "Show your Simkl card": "Mostra la tua scheda Simkl",
   "Show your favourite games, books and music on your profile":
     "Mostra sul tuo profilo i tuoi giochi, libri e brani musicali preferiti",
   "Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Harbor's built-in window buttons.":
     "Mostra la barra del titolo del sistema operativo, con i relativi pulsanti Riduci a icona, Ingrandisci e Chiudi. Restano sempre accessibili, anche durante la riproduzione di un video. Disattiva per usare i pulsanti della finestra integrati in Harbor.",
   "Show {count} more": "Mostra altri {count}",
-  "Show {count} replies": "Mostra {count} risposte",
   "Show {label}": "Mostra {label}",
   "Show {langs} only": "Mostra solo {langs}",
   "Show {n} more addons": "Mostra altri {n} Add-on",
@@ -1077,31 +871,18 @@ const catalog07: Record<string, string> = {
   "Showing {name}": "In onda: {name}",
   "Showing {shown} of {total} movies. Scroll to load more.":
     "Sono mostrati {shown} di {total} Film. Scorri per caricarne altri.",
-  "Showing {shown} of {total} movies. Search to find the rest.":
-    "Sono mostrati {shown} di {total} Film. Usa la ricerca per trovare gli altri.",
   "Showing {shown} of {total} shows. Scroll to load more.":
     "Sono mostrate {shown} di {total} Serie. Scorri per caricarne altre.",
-  "Showing {shown} of {total} shows. Search to find the rest.":
-    "Sono mostrate {shown} di {total} Serie. Usa la ricerca per trovare le altre.",
-  "Showing {shown} of {total}.": "Sono mostrati {shown} di {total}.",
   Shown: "Mostrato",
   "Shown at the same time as your main subtitle.":
     "Mostrato contemporaneamente al Sottotitolo principale.",
-  "Shown badges": "Badge mostrati",
   "Shown on the card and at the top of the page.": "Mostrato sulla scheda e in cima alla pagina.",
-  "Shown order": "Ordine visualizzato",
   Shows: "Serie",
-  "Shows a small green dot on the player's subtitle button while a subtitle track is active. Turn it off if you would rather keep the controls clean.":
-    "Mostra un piccolo punto verde sul pulsante dei Sottotitoli del player quando è attiva una traccia di Sottotitoli. Disattiva se preferisci mantenere essenziali i controlli.",
   "Shows as a bubble on your profile": "Appare come fumetto sul tuo profilo",
   "Shows each episode's rating. Add your free OMDb API key for real IMDb scores; without it, ratings fall back to TMDB.":
     "Mostra la valutazione di ogni Episodio. Aggiungi la tua chiave API OMDb gratuita per visualizzare i punteggi IMDb reali; senza, vengono usate le valutazioni TMDB.",
-  "Shows in the browser tab; defaults to your avatar":
-    "Appare nella scheda del browser; per impostazione predefinita usa il tuo avatar",
   "Shows the episode synopsis on the cards. Turn it off to hide it.":
     "Mostra la trama dell'Episodio sulle schede. Disattiva per nasconderla.",
-  "Shows the stream list every time.": "Mostra sempre la Lista degli stream.",
-  "Shows titles suitable up to age {age}.": "Mostra titoli adatti fino a {age} anni.",
   "Shows your Letterboxd catalogs on the home page and a Letterboxd panel on film pages.":
     "Mostra i tuoi cataloghi Letterboxd nella Home e un pannello Letterboxd nelle pagine dei Film.",
   Showtime: "Orario dello spettacolo",
@@ -1109,28 +890,21 @@ const catalog07: Record<string, string> = {
   Shudder: "Shudder",
   Shuffle: "Riproduzione casuale",
   Side: "Lato",
-  "Side rail": "Barra laterale",
   Sidebar: "Barra laterale",
   "Sidebar access": "Accesso dalla barra laterale",
-  "Sidebar layout": "Layout della barra laterale",
   Sides: "Lati",
   "Sightings, contact, the unknown": "Avvistamenti, contatti, l'ignoto",
   "Sign in": "Accedi",
-  "Sign in from the My themes tab to join the conversation.":
-    "Accedi dalla scheda I miei temi per partecipare alla conversazione.",
   "Sign in from the sidebar after saving. Library and addons stay separate.":
     "Accedi dalla barra laterale dopo aver salvato. La Libreria e gli Add-on restano separati.",
   "Sign in to": "Accedi a",
   "Sign in to Harbor": "Accedi a Harbor",
-  "Sign in to Harbor to check availability.": "Accedi a Harbor per verificare la disponibilità.",
   "Sign in to Stremio": "Accedi a Stremio",
   "Sign in to Stremio first so Harbor knows which watchlist to sync.":
     "Accedi prima a Stremio, così Harbor saprà quale Lista sincronizzare.",
   "Sign in to Stremio first.": "Accedi prima a Stremio.",
   "Sign in to Stremio first. The repair scans only the active profile's library.":
     "Accedi prima a Stremio. La riparazione analizza solo la Libreria del profilo attivo.",
-  "Sign in to Stremio first. This reads the active profile's library.":
-    "Accedi prima a Stremio. Verrà letta la Libreria del profilo attivo.",
   "Sign in to Stremio first. This scans the active profile's library.":
     "Accedi prima a Stremio. Verrà analizzata la Libreria del profilo attivo.",
   "Sign in to Stremio first. Your installed addons sync from there.":
@@ -1143,14 +917,10 @@ const catalog07: Record<string, string> = {
     "Accedi a Stremio o collega Trakt per vedere qui cosa hai guardato.",
   "Sign in to Stremio to organize the addons synced to your account.":
     "Accedi a Stremio per organizzare gli Add-on sincronizzati con il tuo account.",
-  "Sign in to comment": "Accedi per commentare",
   "Sign in to filter by your library": "Accedi per filtrare in base alla tua Libreria",
-  "Sign in to get a shareable link.": "Accedi per ottenere un link condivisibile.",
-  "Sign in to leave a comment": "Accedi per lasciare un commento",
   "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.":
     "Accedi per replicare Continua a guardare, la tua Lista e gli Add-on che hai già selezionato. È facoltativo: Harbor funziona appieno anche senza accedere.",
   "Sign in to pick up where you left off.": "Accedi per riprendere da dove avevi interrotto.",
-  "Sign in to rate": "Accedi per valutare",
   "Sign in to see your library calendar": "Accedi per vedere il calendario della tua Libreria",
   "Sign in to sync your addons across devices":
     "Accedi per sincronizzare gli Add-on tra i dispositivi",
@@ -1160,7 +930,6 @@ const catalog07: Record<string, string> = {
   "Sign in to your Harbor account first. Imported ratings are saved to your profile.":
     "Prima accedi al tuo account Harbor. Le valutazioni importate vengono salvate nel tuo profilo.",
   "Sign in with": "Accedi con",
-  "Sign in with Discord": "Accedi con Discord",
   "Sign in with Stremio": "Accedi con Stremio",
   "Sign in with a server, username and password": "Accedi con server, nome utente e password",
   "Sign in with email": "Accedi con l'email",
@@ -1191,23 +960,13 @@ const catalog07: Record<string, string> = {
   "Simkl plan to watch": "Da vedere su Simkl",
   "Simkl premieres": "Anteprime Simkl",
   "Simkl sign-in expired, reconnect it": "L'accesso a Simkl è scaduto, riconnettilo",
-  "Simple recovery": "Recupero semplice",
   Single: "Singolo",
-  "Single -1:12 label, both ends collapse.":
-    "Un'unica etichetta -1:12; entrambe le estremità si comprimono.",
-  "Single 00:23 label, both ends collapse.":
-    "Un'unica etichetta 00:23; entrambe le estremità si comprimono.",
-  "Single page": "Pagina singola",
   Site: "Sito",
-  "Sits above the title strip": "Si trova sopra la barra del titolo",
   "Six horizontal stripes. Pairs with nyan cat dot.":
     "Sei strisce orizzontali. Da abbinare al puntino nyan cat.",
   "Six places to start. Tap one and we'll filter the catalog for you.":
     "Sei punti da cui iniziare. Toccane uno e filtreremo il catalogo per te.",
   Size: "Dimensioni",
-  "Size of the controller on-screen keyboard.":
-    "Dimensioni della tastiera su schermo del controller.",
-  "Size outlier": "Dimensioni anomale",
   "Sketch & Screen": "Bozzetti e schermo",
 };
 
