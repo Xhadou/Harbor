@@ -30,7 +30,7 @@ type MacCoercible = {
 };
 
 /** Destinations the Mac sidebar starts without. Hidden once; Settings can bring any back. */
-export const MAC_NAV_TRIM: readonly string[] = ["manga", "ebook"];
+export const MAC_NAV_TRIM: readonly string[] = ["ebook"];
 
 export function coerceMacSettings<T extends MacCoercible>(settings: T, os: OsClass): T {
   if (os !== "macos") return settings;

@@ -34,7 +34,7 @@ import gap from "./ja/gap";
 import library from "./ja/library";
 import lists from "./ja/lists";
 import live from "./ja/live";
-import manga from "./ja/manga";
+import carriedOver from "./ja/carried-over";
 import masthead from "./ja/masthead";
 import misc from "./ja/misc";
 import player from "./ja/player";
@@ -100,7 +100,7 @@ const ja: Record<string, string> = {
   ...library,
   ...lists,
   ...live,
-  ...manga,
+  ...carriedOver,
   ...masthead,
   ...misc,
   ...player,

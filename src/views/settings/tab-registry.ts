@@ -6,7 +6,6 @@ import letterboxdLogo from "@/assets/addon-logos/letterboxd.png";
 import publicmetadbLogo from "@/assets/publicmetadb.svg";
 import nuvioLogo from "@/assets/nuvio.png";
 import stremioLogo from "@/assets/stremio.png";
-import { HAS_MANGA } from "@/lib/features/edition";
 import type { SectionId } from "./shared";
 
 export type TabEntry = { id: string; label: string; icon: string; img?: string };
@@ -40,7 +39,6 @@ export const SECTION_TABS: Partial<Record<SectionId, TabEntry[]>> = {
   ],
   shaders: [
     { id: "anime4k", label: "Anime Shaders", icon: "Sparkles" },
-    ...(HAS_MANGA ? [{ id: "manga", label: "Manga Shaders", icon: "Wand2" }] : []),
     { id: "more", label: "More shaders", icon: "Layers" },
   ],
   anime: [

@@ -4,7 +4,7 @@ import type {
   StreamPluginSettingsField,
 } from "@/lib/streams/plugins/types";
 
-export type PluginKind = "stream" | "manga" | "ebook";
+export type PluginKind = "stream" | "ebook";
 
 export type PluginState =
   | "ok"

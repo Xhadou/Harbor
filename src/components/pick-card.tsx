@@ -103,7 +103,6 @@ const PosterCard = memo(function PosterCard({
   kids = false,
   reason,
   reasonDetail,
-  onOpenManga,
   membership,
 }: {
   meta: Meta;
@@ -112,12 +111,10 @@ const PosterCard = memo(function PosterCard({
   kids?: boolean;
   reason?: string;
   reasonDetail?: string;
-  onOpenManga?: (meta: Meta) => void;
   membership?: MembershipContext;
 }) {
-  const { openMeta, openPicker, openManga } = useViewActions();
+  const { openMeta, openPicker } = useViewActions();
   // Saved list items may carry a stale id; let the caller resolve it first.
-  const openMangaTarget = (m: Meta) => (onOpenManga ? onOpenManga(m) : openManga(m.id));
   const { open: openContextMenu } = useContextMenu();
   const { settings } = useSettings();
   const ref = useRef<HTMLButtonElement>(null);
@@ -567,11 +564,11 @@ const PosterCard = memo(function PosterCard({
   return (
     <button
       ref={ref}
-      onClick={() =>
-        meta.type === "manga"
-          ? openMangaTarget(meta)
-          : openMeta(meta, isAnimeCardId ? { exact: true } : undefined)
-      }
+      onClick={() => {
+        // A manga entry saved before the section was removed has nowhere to open.
+        if (meta.type === "manga") return;
+        openMeta(meta, isAnimeCardId ? { exact: true } : undefined);
+      }}
       onContextMenu={(e) => openContextMenu(e, { kind: "meta", meta, membership })}
       onFocus={(e) => {
         // In a row of card previews the card waits like it does under the pointer.
@@ -662,7 +659,7 @@ const PosterCard = memo(function PosterCard({
             meta={meta}
             onPlay={() => {
               if (meta.isCollection) openMeta(meta);
-              else if (meta.type === "manga") openMangaTarget(meta);
+              else if (meta.type === "manga") return;
               else if (meta.type === "movie")
                 openPicker(meta, undefined, { autoPlay: true, resume: true });
               else openMeta(meta);
@@ -674,7 +671,7 @@ const PosterCard = memo(function PosterCard({
             style={inCardHover}
             onPlay={() => {
               if (meta.isCollection) openMeta(meta);
-              else if (meta.type === "manga") openMangaTarget(meta);
+              else if (meta.type === "manga") return;
               else if (meta.type === "movie")
                 openPicker(meta, undefined, { autoPlay: true, resume: true });
               else openMeta(meta);
@@ -831,7 +828,6 @@ export const PickCard = Object.assign(
     membership?: MembershipContext;
     reason?: string;
     reasonDetail?: string;
-    onOpenManga?: (meta: Meta) => void;
   }) {
     const { settings } = useSettings();
     if (settings.rowCardStyle === "tv" && !props.kids && props.meta.type !== "manga") {

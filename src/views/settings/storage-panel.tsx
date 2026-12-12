@@ -3,12 +3,10 @@ import { useSubTabs } from "./sub-tabs";
 import { StreamCacheSection } from "./player-panel/p2p-advanced-section";
 import { Check, Database, HardDrive, Trash2 } from "./icons";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { HAS_MANGA } from "@/lib/features/edition";
 import { useT } from "@/lib/i18n";
 import { clearPickerCache, pickerCacheCount } from "@/lib/picker-cache";
 import { clearThumbCache, getThumbCacheSize, type ThumbCacheSize } from "@/lib/remote-image-proxy";
 import { clearMediaCache, mediaCacheStats, MEDIA_CACHE_DISK_BYTES } from "@/lib/media-cache";
-import { clearMangaCache } from "@/lib/manga/api";
 import { clearEpg } from "@/lib/iptv/epg-store";
 import { clearPlaylistCache } from "@/lib/iptv/store";
 import { clearSeriesInfoCache } from "@/lib/iptv/xtream-vod";
@@ -244,19 +242,8 @@ export function StoragePanel() {
         return 0;
       }
     };
-    const bytesOfPrefix = (prefix: string) => {
-      let total = 0;
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (key && key.startsWith(prefix)) total += bytesOfKey(key);
-        }
-      } catch {}
-      return total;
-    };
     return {
       picker: pickerCacheCount(),
-      manga: bytesOfPrefix("harbor.manga.cache.v2."),
       dead: bytesOfKey("harbor.dead-streams.v1"),
     };
   }, [tick]);
@@ -402,17 +389,6 @@ export function StoragePanel() {
                 refresh();
               }}
             />
-            {HAS_MANGA && (
-              <ClearRow
-                title={t("Manga browse cache")}
-                sub={t("Cached chapter lists and browse pages. Downloads stay untouched.")}
-                usage={fmtBytes(cacheUsage.manga)}
-                onClear={() => {
-                  clearMangaCache();
-                  refresh();
-                }}
-              />
-            )}
             <ClearRow
               title={t("Poster thumbnails")}
               sub={t(

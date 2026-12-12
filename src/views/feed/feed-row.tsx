@@ -23,7 +23,7 @@ export function FeedRow({
   onOpenMeta?: (item: FeedItem) => void;
 }) {
   const t = useT();
-  const poster = useRatingPoster(item.metaId, item.type ?? "movie", item.title, item.posterUrl);
+  const poster = useRatingPoster(item.metaId, item.posterUrl);
   const Icon = ICONS[item.kind] ?? Play;
   const verb =
     item.kind === "finished"

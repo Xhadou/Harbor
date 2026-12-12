@@ -16,7 +16,6 @@ import {
 import { isBackKey } from "@/lib/keyboard-navigation/geometry";
 import { SEEK_STEP_OPTIONS } from "@/lib/seek-step";
 import { useSettings } from "@/lib/settings";
-import { HAS_MANGA } from "@/lib/features/edition";
 import { MAC_ABSENT_HOTKEYS } from "@/lib/mac-chrome";
 import { isMacDesktop } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
@@ -62,12 +61,10 @@ export function HotkeysPanel() {
   const [resetOpen, setResetOpen] = useState(false);
 
   const grouped = useMemo(() => {
-    const scopes: Record<HotkeyScope, HotkeyDef[]> = { Global: [], Player: [], Manga: [] };
+    const scopes: Record<HotkeyScope, HotkeyDef[]> = { Global: [], Player: [] };
     const mac = isMacDesktop();
     for (const def of HOTKEYS) {
       if (mac && MAC_ABSENT_HOTKEYS.has(def.id)) continue;
-      // A build without the manga reader has nowhere for its shortcuts to act.
-      if (def.scope === "Manga" && !HAS_MANGA) continue;
       scopes[def.scope].push(def);
     }
     return scopes;
@@ -187,11 +184,7 @@ export function HotkeysPanel() {
                 key={scope}
                 title={t(scope)}
                 subtitle={
-                  scope === "Player"
-                    ? t("Inside the playback view.")
-                    : scope === "Manga"
-                      ? t("In the manga reader.")
-                      : t("Anywhere in Harbor.")
+                  scope === "Player" ? t("Inside the playback view.") : t("Anywhere in Harbor.")
                 }
               >
                 {Array.from(subgroups.entries()).map(([groupName, items]) => (

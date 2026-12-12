@@ -145,7 +145,6 @@ export function useProfile(handle: string): ProfileBundle {
                   minutesWatched: 0,
                   friends: 0,
                   badges: 0,
-                  mangaRead: 0,
                 },
                 isOwner: true,
               };

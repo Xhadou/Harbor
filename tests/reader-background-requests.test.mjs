@@ -50,40 +50,6 @@ test("background plugin lookups cannot use the interactive text transport", asyn
   assert.equal(calls[1][0], "interactive");
 });
 
-test("manga detail recommendations use the title source and retain routed result IDs", async () => {
-  const calls = [];
-  const titleSource = {
-    id: "opened",
-    search: async (query) => {
-      calls.push(query);
-      return [{ id: "next", title: "Next" }];
-    },
-  };
-  const { searchMangaForTitleSource } = load("src/lib/manga/api.ts", {
-    "@/lib/storage-recovery": {},
-    "./sources": {
-      ensureMangaSources: async () => {},
-      activeMangaSourceId: () => "all",
-      activeMangaProvider: () => {
-        throw new Error("Must not query the browse source");
-      },
-    },
-    "./sources/aggregate": {
-      routeById: (id) => (id === "opened::book" ? { provider: titleSource, orig: "book" } : null),
-    },
-    "./sources/suwayomi/source-events": {},
-    "./library-events": {},
-    "./lang-filter": {},
-    "./model": {},
-  });
-  assert.deepEqual(await searchMangaForTitleSource("opened::book", "Next"), [
-    { id: "opened::next", title: "Next" },
-  ]);
-  assert.deepEqual(calls, ["Next"]);
-  assert.deepEqual(await searchMangaForTitleSource("removed::book", "Next"), []);
-  assert.deepEqual(await searchMangaForTitleSource("legacy-book", "Next"), []);
-});
-
 function effectFor(path, marker, globals) {
   const source = ts.createSourceFile(
     path,
@@ -111,30 +77,6 @@ function effectFor(path, marker, globals) {
     ...Object.values(globals),
   );
 }
-
-test("manga browse loading does not run behind details or another page", async () => {
-  let requests = 0;
-  const globals = {
-    settings: { mangaEnabled: true },
-    isBrowse: false,
-    topKind: "manga",
-    setFeatured: () => {},
-    popularManga: async () => {
-      requests++;
-      return [];
-    },
-  };
-  effectFor("src/views/manga.tsx", "popularManga(0)", globals)();
-  effectFor("src/views/manga.tsx", "popularManga(0)", {
-    ...globals,
-    isBrowse: true,
-    topKind: "ebook",
-  })();
-  assert.equal(requests, 0);
-  effectFor("src/views/manga.tsx", "popularManga(0)", { ...globals, isBrowse: true })();
-  await Promise.resolve();
-  assert.equal(requests, 1);
-});
 
 test("ebook catalog subscriptions only run while browsing and invalidate late results on exit", () => {
   let requests = 0;
@@ -217,95 +159,4 @@ test("background ebook searches keep a separate worker from user-selected source
       [false, 1],
     ],
   );
-});
-
-test("alternate manga chapters use quiet providers while the opened source remains interactive", async () => {
-  const calls = [];
-  const provider = (id, background) => ({
-    id,
-    name: id,
-    detail: async () => {
-      calls.push([id, "detail", background]);
-      return { id: "book", title: "Same Title" };
-    },
-    search: async () => {
-      calls.push([id, "search", background]);
-      return [{ id: "match", title: "Same Title" }];
-    },
-    chapters: async () => {
-      calls.push([id, "chapters", background]);
-      return [{ id: "chapter", title: "Chapter 1" }];
-    },
-  });
-  const api = load("src/lib/manga/sources/aggregate.ts", {
-    "@/lib/manga/sources": {
-      aggregateSubProviders: (background = false) => [
-        provider("opened", background),
-        provider("other", background),
-      ],
-    },
-  });
-  const chunks = [];
-  await api.streamAggregateChapters("opened::book", (chunk) => chunks.push(...chunk));
-  assert.ok(
-    calls.some(
-      ([id, method, background]) => id === "opened" && method === "chapters" && !background,
-    ),
-  );
-  assert.ok(
-    calls.some(([id, method, background]) => id === "other" && method === "search" && background),
-  );
-  assert.ok(
-    calls.some(([id, method, background]) => id === "other" && method === "chapters" && background),
-  );
-  assert.ok(calls.every(([id, , background]) => id === "opened" || background));
-  assert.deepEqual(chunks.map((chapter) => chapter.id).sort(), [
-    "opened::chapter",
-    "other::chapter",
-  ]);
-  calls.length = 0;
-  await api.aggregateProvider.chapters("opened::book");
-  assert.ok(calls.some(([id]) => id === "other"));
-  assert.ok(calls.every(([id, , background]) => id === "opened" || background));
-  calls.length = 0;
-  await api.streamAggregateChapters("removed::book", () =>
-    assert.fail("Missing source returned chapters"),
-  );
-  assert.deepEqual(calls, []);
-});
-
-test("manga plugin workers isolate background requests and dispose both modes", async () => {
-  const workers = [];
-  const { pluginProvider, disposePlugin } = load("src/lib/manga/plugins/runtime.ts", {
-    "./worker-host": {
-      PluginWorker: class {
-        constructor(_plugin, options) {
-          this.background = options.httpPolicy.background;
-          this.calls = [];
-          workers.push(this);
-        }
-        async call(method) {
-          this.calls.push(method);
-          return [];
-        }
-        dispose() {
-          this.disposed = true;
-        }
-      },
-    },
-    "./adapter": { toSummaries: (v) => v, toChapters: (v) => v },
-  });
-  const plugin = { id: "source", name: "Source" };
-  await pluginProvider(plugin, true).search("Title", 0);
-  await pluginProvider(plugin).chapters("book");
-  await pluginProvider(plugin, true).chapters("match");
-  assert.deepEqual(
-    workers.map((worker) => [worker.background, worker.calls]),
-    [
-      [true, ["search", "chapters"]],
-      [false, ["chapters"]],
-    ],
-  );
-  disposePlugin(plugin.id);
-  assert.ok(workers.every((worker) => worker.disposed));
 });

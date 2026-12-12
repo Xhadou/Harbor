@@ -17,7 +17,6 @@ import {
   RefreshCw,
   Search,
   Settings,
-  X,
   Info,
 } from "lucide-react";
 import {
@@ -33,7 +32,6 @@ import {
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from "react";
-import { createPortal } from "react-dom";
 import "./ebook-hero.css";
 import "./ebook-showcase.css";
 import { NavArrow } from "@/components/nav-arrow";
@@ -2448,21 +2446,11 @@ function EBookChapterMeta({ chapter }: { chapter: EBookChapter }) {
 function EBookInformation({ ebook }: { ebook: EBook }) {
   const t = useT();
   const [adaptations, setAdaptations] = useState<EBookAdaptations | null>(null);
-  const [adaptationStatus, setAdaptationStatus] = useState<{
-    id: string;
-    state: "resolving";
-  } | null>(null);
-  const [adaptationChoices, setAdaptationChoices] = useState<{
-    title: string;
-    items: Array<{ id: string; title: string; cover?: string }>;
-  } | null>(null);
-  const { openManga, openMeta } = useView();
+  const { openMeta } = useView();
 
   useEffect(() => {
     let active = true;
     setAdaptations(null);
-    setAdaptationStatus(null);
-    setAdaptationChoices(null);
     void ebookAdaptations(ebook).then((value) => {
       if (active) setAdaptations(value);
     });
@@ -2569,57 +2557,6 @@ function EBookInformation({ ebook }: { ebook: EBook }) {
       );
       return;
     }
-    if (item.kind === "manga") {
-      setAdaptationStatus({ id: item.id, state: "resolving" });
-      const { searchMangaAcrossSources } = await import("@/lib/manga/api");
-      const normalizeTitle = (title: string) =>
-        title
-          .normalize("NFKD")
-          .toLocaleLowerCase()
-          .replace(/[^\p{L}\p{N}]+/gu, "");
-      const queries = [
-        item.title,
-        ...(item.altTitles ?? []),
-        ebook.title,
-        ...(ebook.altTitle?.split("|") ?? []),
-        ebook.seriesTitle,
-      ]
-        .map((title) => title?.trim() ?? "")
-        .filter(Boolean)
-        .filter(
-          (title, index, all) =>
-            all.findIndex((candidate) => normalizeTitle(candidate) === normalizeTitle(title)) ===
-            index,
-        )
-        .slice(0, 8);
-      const results = await Promise.all(
-        queries.map((query) => searchMangaAcrossSources(query).catch(() => [])),
-      );
-      const wanted = new Set(queries.map(normalizeTitle));
-      const matches = results.flat();
-      const exactMatches = matches.filter(
-        (candidate) =>
-          wanted.has(normalizeTitle(candidate.title)) ||
-          (candidate.altTitle != null && wanted.has(normalizeTitle(candidate.altTitle))),
-      );
-      const candidates = [
-        ...new Map(
-          (exactMatches.length ? exactMatches : matches).map((candidate) => [
-            candidate.id,
-            candidate,
-          ]),
-        ).values(),
-      ].slice(0, 3);
-      setAdaptationStatus(null);
-      if (candidates.length === 1) {
-        openManga(candidates[0].id);
-        return;
-      }
-      if (candidates.length > 1) {
-        setAdaptationChoices({ title: item.title, items: candidates });
-      }
-      return;
-    }
     if (item.siteUrl) await openUrl(item.siteUrl);
   };
 
@@ -2655,7 +2592,6 @@ function EBookInformation({ ebook }: { ebook: EBook }) {
         ) : adaptationItems.length ? (
           <div className="mt-5 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
             {adaptationItems.map((item) => {
-              const itemStatus = adaptationStatus?.id === item.id ? adaptationStatus.state : null;
               const adaptationKind =
                 item.kind === "liveAction"
                   ? t("Live action")
@@ -2673,13 +2609,11 @@ function EBookInformation({ ebook }: { ebook: EBook }) {
                   key={`${item.kind}:${item.id}`}
                   type="button"
                   onClick={() => void openAdaptation(item)}
-                  disabled={itemStatus === "resolving"}
-                  aria-busy={itemStatus === "resolving"}
                   aria-label={t("Open {type} adaptation: {title}", {
                     type: adaptationKind,
                     title: item.title,
                   })}
-                  className="group min-w-0 text-left outline-none disabled:cursor-wait"
+                  className="group min-w-0 text-left outline-none"
                 >
                   <span className="relative flex aspect-[2/3] w-full items-center justify-center overflow-hidden rounded-xl bg-surface-2 shadow-[0_14px_34px_rgba(0,0,0,0.22)] ring-1 ring-white/8 transition duration-300 ease-out group-hover:-translate-y-1.5 group-hover:shadow-[0_20px_44px_rgba(0,0,0,0.34)] group-hover:ring-accent/45 group-focus-visible:ring-2 group-focus-visible:ring-accent">
                     {item.poster ? (
@@ -2698,11 +2632,6 @@ function EBookInformation({ ebook }: { ebook: EBook }) {
                       </span>
                       <ExternalLink className="h-3.5 w-3.5 shrink-0 text-white" aria-hidden />
                     </span>
-                    {itemStatus === "resolving" && (
-                      <span className="absolute inset-0 flex items-center justify-center bg-black/55 backdrop-blur-[2px]">
-                        <Loader2 className="h-6 w-6 animate-spin text-white" aria-hidden />
-                      </span>
-                    )}
                   </span>
                   <span className="mt-3 block min-w-0 px-0.5">
                     <span className="line-clamp-2 text-[14px] font-semibold leading-snug text-ink transition-colors group-hover:text-accent">
@@ -2720,73 +2649,6 @@ function EBookInformation({ ebook }: { ebook: EBook }) {
           <p className="mt-3 text-[14px] text-ink-subtle">{t("No adaptations found.")}</p>
         )}
       </div>
-      {adaptationChoices &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 p-6 backdrop-blur-md"
-            role="presentation"
-            onClick={() => setAdaptationChoices(null)}
-          >
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="ebook-adaptation-picker-title"
-              className="w-full max-w-3xl rounded-[28px] border border-white/10 bg-surface p-6 shadow-2xl sm:p-8"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <div className="flex items-start justify-between gap-5">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">
-                    {t("Manga adaptation")}
-                  </p>
-                  <h5
-                    id="ebook-adaptation-picker-title"
-                    className="mt-2 text-xl font-semibold text-ink"
-                  >
-                    {t("Best Match for {title}", { title: adaptationChoices.title })}
-                  </h5>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setAdaptationChoices(null)}
-                  aria-label={t("Close Manga selection")}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-ink-muted transition hover:bg-white/10 hover:text-ink"
-                >
-                  <X className="h-4 w-4" aria-hidden />
-                </button>
-              </div>
-              <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-3">
-                {adaptationChoices.items.map((choice) => (
-                  <button
-                    key={choice.id}
-                    type="button"
-                    onClick={() => {
-                      setAdaptationChoices(null);
-                      openManga(choice.id);
-                    }}
-                    className="group min-w-0 text-left outline-none"
-                  >
-                    <span className="flex aspect-[2/3] w-full items-center justify-center overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-white/10 transition duration-200 group-hover:-translate-y-1 group-hover:ring-accent/60 group-focus-visible:ring-2 group-focus-visible:ring-accent">
-                      {choice.cover ? (
-                        <img
-                          src={choice.cover}
-                          alt={t("{title} poster", { title: choice.title })}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <BookOpen className="h-9 w-9 text-ink-subtle" aria-hidden />
-                      )}
-                    </span>
-                    <span className="mt-3 block line-clamp-2 text-[14px] font-semibold leading-snug text-ink transition-colors group-hover:text-accent">
-                      {choice.title}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>,
-          document.body,
-        )}
     </section>
   );
 }

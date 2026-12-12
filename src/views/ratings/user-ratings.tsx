@@ -506,7 +506,7 @@ function RatingRow({
   const [hoverScore, setHoverScore] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
-  const poster = useRatingPoster(r.itemKey, r.mediaType, r.title, r.posterUrl);
+  const poster = useRatingPoster(r.itemKey, r.posterUrl);
   const media = useProfileTitle(r.itemKey, r.title, poster, r.mediaType);
   const open = onOpenMeta
     ? () => onOpenMeta(r.itemKey, r.mediaType, { name: media.title, poster: media.poster })

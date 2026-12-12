@@ -28,7 +28,7 @@ import profileFill from "./de/profile-fill";
 import appFill from "./de/app-fill";
 import misc from "./de/misc";
 import player from "./de/player";
-import manga from "./de/manga";
+import carriedOver from "./de/carried-over";
 import live from "./de/live";
 import spotlights from "./de/spotlights";
 import wired from "./de/wired";
@@ -91,7 +91,7 @@ const de: Record<string, string> = {
   ...appFill,
   ...misc,
   ...player,
-  ...manga,
+  ...carriedOver,
   ...live,
   ...spotlights,
   ...wired,

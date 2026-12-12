@@ -292,7 +292,7 @@ export function ServerAddressSection() {
 
       <p className={`max-w-[70ch] ${ROW_DESC}`}>
         {t(
-          "Looking for Harbor in your browser, the phone remote, or the manga reader remote? They moved to the Remotes page.",
+          "Looking for Harbor in your browser or the phone remote? They moved to the Remotes page.",
         )}
       </p>
     </Section>

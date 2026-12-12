@@ -20,7 +20,6 @@ export type CharacterHit = {
   native: string | null;
   image: string | null;
   anime: CharacterMediaRef[];
-  manga: CharacterMediaRef[];
 };
 
 type RawTitle = { romaji: string | null; english: string | null } | null;
@@ -69,7 +68,6 @@ const QUERY = `query ($q: String) {
 }`;
 
 const ANIME_CANON = new Set(["TV", "TV_SHORT", "ONA"]);
-const MANGA_CANON = new Set(["MANGA"]);
 const TITLE_FORMATS = new Set(["TV", "TV_SHORT", "MOVIE"]);
 
 function normTitle(s: string): string {
@@ -137,30 +135,18 @@ function fromTitle(m: RawTitleMedia): CharacterHit | null {
     toRef(m, "MAIN"),
     ...relEdges.filter((e) => e.node?.type === "ANIME").map((e) => toRef(e.node, null)),
   ];
-  const mangaEdges = relEdges
-    .filter((e) => e.node?.type === "MANGA")
-    .sort(
-      (a, b) => (a.relationType === "SOURCE" ? -1 : 0) - (b.relationType === "SOURCE" ? -1 : 0),
-    );
-  const mangaRefs = mangaEdges.map((e) => toRef(e.node, null));
   const anime = pick(
     animeRefs.filter((r): r is CharacterMediaRef => r != null),
     ANIME_CANON,
     3,
   );
-  const manga = pick(
-    mangaRefs.filter((r): r is CharacterMediaRef => r != null),
-    MANGA_CANON,
-    3,
-  );
-  if (anime.length + manga.length === 0) return null;
+  if (anime.length === 0) return null;
   return {
     id: m.id ?? 0,
     name,
     native: char?.name?.native?.trim() || null,
     image: char?.image?.large ?? null,
     anime,
-    manga,
   };
 }
 
@@ -175,19 +161,13 @@ function fromChar(c: RawChar): CharacterHit | null {
     ANIME_CANON,
     3,
   );
-  const manga = pick(
-    refs.filter((r) => r.type === "manga"),
-    MANGA_CANON,
-    3,
-  );
-  if (anime.length + manga.length === 0) return null;
+  if (anime.length === 0) return null;
   return {
-    id: anime[0]?.anilistId ?? manga[0]?.anilistId ?? 0,
+    id: anime[0].anilistId,
     name,
     native: c.name?.native?.trim() || null,
     image: c.image?.large ?? null,
     anime,
-    manga,
   };
 }
 

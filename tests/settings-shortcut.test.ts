@@ -72,7 +72,6 @@ test("default letter shortcuts fall back to the physical key on non-ASCII layout
     findHotkeyMatch(keyboardEvent("з", { code: "KeyP" }), {}, "Player"),
     "playerScreenshot",
   );
-  assert.equal(findHotkeyMatch(keyboardEvent("с", { code: "KeyC" }), {}, "Manga"), "mangaMatch");
   assert.equal(
     findHotkeyMatch(keyboardEvent("д", { code: "KeyL", ctrlKey: true }), {}, "Player"),
     "playerScreenLock",
@@ -217,7 +216,6 @@ test("recording keeps literal keys and playback keeps exact binding collisions",
   const match = createHotkeyMatcher(keyboardEvent("c"), {}, "Player");
   assert.equal(match("playerSubtitleCycleAlt"), true);
   assert.equal(match("playerClipRecord"), true);
-  assert.equal(match("mangaMatch"), false);
 });
 
 test("global fallbacks yield to exact shortcuts only while their view owns the key", () => {
@@ -226,7 +224,7 @@ test("global fallbacks yield to exact shortcuts only while their view owns the k
   const document = window.document;
   const previousDocument = globalThis.document;
   globalThis.document = document;
-  const settings = { mangaMatch: "ctrl+ы", playerMute: "shift+/" };
+  const settings = { playerMute: "shift+/" };
 
   function globalMatch(target: Element, key: string, init: KeyboardEventInit) {
     let match;
@@ -243,12 +241,7 @@ test("global fallbacks yield to exact shortcuts only while their view owns the k
 
   try {
     const main = document.querySelector("main")!;
-    const reader = document.createElement("div");
-    reader.setAttribute("data-harbor-manga-reader", "");
-    document.body.append(reader);
     const cyrillic = { code: "KeyS", ctrlKey: true };
-    assert.equal(globalMatch(reader, "ы", cyrillic), null);
-    reader.remove();
     assert.equal(globalMatch(main, "ы", cyrillic), "globalSettingsOpen");
 
     const player = document.createElement("div");

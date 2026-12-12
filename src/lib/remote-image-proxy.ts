@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { createObjectUrlCache } from "./object-url-cache";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
-import { suwayomiAuthFor } from "@/lib/manga/sources/suwayomi/auth-registry";
 import { useSettings } from "@/lib/settings";
 import { idbCacheGet, idbCacheDelete, idbCacheKeys } from "@/lib/idb-cache";
 
@@ -22,32 +21,12 @@ function base64ToBytes(b64: string): Uint8Array {
   return out;
 }
 
-// Some manga image hosts deny cross-site embeds unless the original site is
-// provided as the Referer. These exact hosts must use native HTTP rather than
-// WebView <img>, which sends Harbor\'s origin instead.
-function sourceImageReferer(url: string): string | undefined {
-  try {
-    const target = new URL(url);
-    if (
-      target.protocol === "https:" &&
-      target.hostname.toLowerCase() === "cdn.readdetectiveconan.com"
-    ) {
-      return "https://mangapill.com/";
-    }
-  } catch {}
-  return undefined;
-}
-
 // Remote plain-HTTP images are blocked by the WebView as mixed content: the app
 // page is a secure context, so http://localhost is exempt but http://<remote>
 // is refused (https is fine). Route those through the Rust side and hand back a
-// same-origin blob URL. Covers e.g. a Suwayomi server hosted on a VPS over HTTP.
+// same-origin blob URL.
 export function needsImageProxy(url: string): boolean {
   if (!isTauri) return false;
-  // An <img> tag cannot send an Authorization header, so any server behind
-  // basic auth must be fetched through Rust regardless of scheme.
-  if (suwayomiAuthFor(url)) return true;
-  if (sourceImageReferer(url)) return true;
   if (!url.startsWith("http://")) return false;
   try {
     const host = new URL(url).hostname.toLowerCase();
@@ -142,10 +121,8 @@ function proxyImage(
     let phase = "cache";
     let responseStatus: number | undefined;
     try {
-      const auth = suwayomiAuthFor(url);
-      const siteReferer = sourceImageReferer(url);
       const diskKey = `${POSTER_PREFIX}${thumbWidthPx ?? 0}\n${url}`;
-      const persist = persistent && !auth;
+      const persist = persistent;
       if (persist && !legacyPruned) {
         legacyPruned = true;
         prunePosters();
@@ -177,15 +154,7 @@ function proxyImage(
             method: "GET",
             responseType: "base64",
             timeoutMs: 30000,
-            headers: auth
-              ? { authorization: auth }
-              : siteReferer || acceptImage
-                ? {
-                    ...(siteReferer ? { Referer: siteReferer } : {}),
-                    ...(acceptImage ? { Accept: "image/*" } : {}),
-                  }
-                : undefined,
-            allowLocalNetwork: Boolean(auth),
+            headers: acceptImage ? { Accept: "image/*" } : undefined,
             thumbWidthPx,
             cacheImage: useCache,
             maxResponseBytes: 32 * 1024 * 1024,
@@ -198,10 +167,10 @@ function proxyImage(
       } catch (error) {
         // A thumbnail cache error should not hide an otherwise reachable cover.
         // Retry just once without persistent caching or conditional headers.
-        if (auth || !persist) throw error;
+        if (!persist) throw error;
         resp = await fetchCover(false, true);
       }
-      if (!resp.ok && persist && !auth && resp.status !== 403 && resp.status !== 429) {
+      if (!resp.ok && persist && resp.status !== 403 && resp.status !== 429) {
         // Some image CDNs reject conditional cache requests (400) even though
         // the original cover can be fetched normally.
         resp = await fetchCover(false, true);
@@ -271,8 +240,7 @@ function proxyImage(
   return p;
 }
 
-const cacheKeyFor = (url: string, thumbWidthPx?: number): string =>
-  `${thumbWidthPx ?? 0}\n${suwayomiAuthFor(url) ?? ""}\n${url}`;
+const cacheKeyFor = (url: string, thumbWidthPx?: number): string => `${thumbWidthPx ?? 0}\n${url}`;
 
 export function useProxiedImageSrc(
   url: string | undefined,

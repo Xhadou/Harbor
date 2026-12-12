@@ -7,7 +7,6 @@ import { PopIcon } from "@/components/pop-icon";
 import { HeroBackdrop } from "./hero-backdrop";
 import { HeroPips } from "./anime-hero/hero-pips";
 import { HeroSlideBadges } from "./anime-hero/hero-slide-badges";
-import { HeroMangaAdaptation } from "./anime-hero/hero-manga-adaptation";
 import { awardSourceMeta, findTopAward, parseAwardYear } from "@/lib/anime-awards";
 import { useAwardMasterVersion } from "@/lib/anime-awards-source";
 import { useAwardIcon } from "@/lib/award-icons";
@@ -229,7 +228,6 @@ export function AnimeHero({
           </h2>
           <div className="anime-hero-meta flex flex-col items-end gap-2.5">
             <div className="flex min-h-[48px] items-center gap-3">
-              <HeroMangaAdaptation meta={current} />
               <HeroSlideBadges meta={current} />
             </div>
             {slides.length > 1 && (

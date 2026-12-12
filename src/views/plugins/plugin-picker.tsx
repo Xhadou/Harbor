@@ -10,7 +10,7 @@ const TRIGGER =
 
 export type PickerPlugin = { name: string; icon?: string };
 
-/** Which plugin's rows the tab is showing, chosen the way the manga browser chooses a source:
+/** Which plugin's rows the tab is showing, chosen the way a source filter is chosen:
  * a filter, everything at the top, and a tick on whatever is in force. */
 export function PluginPicker({
   plugins,

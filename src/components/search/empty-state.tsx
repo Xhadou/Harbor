@@ -59,12 +59,6 @@ const JUMP_TARGETS: Jump[] = [
   { view: "library", label: "My Library", parentalKey: "library", icon: <LibraryIcon /> },
   { view: "addons", label: "Addons", parentalKey: "addons", icon: <AddonsIcon /> },
   {
-    view: "manga",
-    label: "Manga",
-    parentalKey: "anime",
-    icon: <NavGlyph name="manga" className="h-[26px] w-[26px] p-[2px]" />,
-  },
-  {
     view: "ebook",
     label: "eBook",
     parentalKey: "anime",
@@ -252,8 +246,7 @@ export function EmptyState({
     placeShownForSearch(navId, settings.navCustomization.hidden, isMacDesktop());
   const visibleJumps = JUMP_TARGETS.filter((j) => {
     if (j.parentalKey && hiddenTabs[j.parentalKey]) return false;
-    if (!placeShown(j.view)) return false;
-    return j.view !== "manga" || settings.mangaEnabled;
+    return placeShown(j.view);
   });
   const visibleGenres = Object.keys(MOVIE_GENRES).filter((name) => {
     if (hiddenTabs.anime && name === "Animation") return false;

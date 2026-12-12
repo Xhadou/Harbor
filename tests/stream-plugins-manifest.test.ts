@@ -134,14 +134,14 @@ test("harbor manifests keep their richer fields", () => {
   assert.equal(e.timeoutMs, 60_000);
 });
 
-test("manga repositories and junk are refused with a reason", () => {
+test("manga repositories and junk are refused as not a repository", () => {
   assert.throws(
     () =>
       parseStreamRepoManifest(
         { name: "x", type: "manga", plugins: [] },
         "https://e.com/manifest.json",
       ),
-    (e: unknown) => e instanceof PluginError && e.code === "manga-repo",
+    (e: unknown) => e instanceof PluginError && e.code === "not-a-repo",
   );
   assert.throws(
     () =>
@@ -149,7 +149,7 @@ test("manga repositories and junk are refused with a reason", () => {
         [{ name: "a", sourceCodeUrl: "x.js", baseUrl: "https://a" }],
         "https://e.com/manifest.json",
       ),
-    (e: unknown) => e instanceof PluginError && e.code === "manga-repo",
+    (e: unknown) => e instanceof PluginError && e.code === "not-a-repo",
   );
   assert.throws(
     () => parseStreamRepoManifest({ hello: "world" }, "https://e.com/manifest.json"),

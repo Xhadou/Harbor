@@ -9,13 +9,11 @@ import { Poster } from "@/components/poster";
 
 type Hit = { id: string; title: string; poster?: string; kind: string; sub?: string };
 
-const GROUPS: Array<{ key: "movies" | "series" | "anime" | "manga"; kind: string; label: string }> =
-  [
-    { key: "movies", kind: "movie", label: "Movies" },
-    { key: "series", kind: "series", label: "Shows" },
-    { key: "anime", kind: "anime", label: "Anime" },
-    { key: "manga", kind: "manga", label: "Manga" },
-  ];
+const GROUPS: Array<{ key: "movies" | "series" | "anime"; kind: string; label: string }> = [
+  { key: "movies", kind: "movie", label: "Movies" },
+  { key: "series", kind: "series", label: "Shows" },
+  { key: "anime", kind: "anime", label: "Anime" },
+];
 
 export function MediaPicker({
   onInsert,
@@ -72,14 +70,6 @@ export function MediaPicker({
               kind: "anime",
               sub: a.year ?? undefined,
             });
-          for (const g of (r.manga ?? []).slice(0, 6))
-            out.push({
-              id: g.id,
-              title: g.title,
-              poster: g.cover,
-              kind: "manga",
-              sub: g.year ? String(g.year) : undefined,
-            });
           setHits(out);
         })
         .catch(() => {})
@@ -107,7 +97,7 @@ export function MediaPicker({
               onClose();
             }
           }}
-          placeholder={t("Search movies, shows, anime, manga")}
+          placeholder={t("Search movies, shows, anime")}
           className="h-9 min-w-0 flex-1 bg-transparent text-[13.5px] text-ink outline-none placeholder:text-ink-subtle"
         />
         {busy && <Loader2 size={14} className="shrink-0 animate-spin text-ink-subtle" />}

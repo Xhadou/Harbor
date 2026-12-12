@@ -82,7 +82,6 @@ function harness() {
     topKind: "home",
     topPath: "/home",
     openMeta: empty,
-    openManga: empty,
     setView: empty,
     openQueue: empty,
     openPicker: (...args: unknown[]) => void played.push(args),
@@ -167,20 +166,6 @@ function harness() {
     },
     "@/chrome/nav-items": {},
     "@/chrome/nav-edit-mode": { useNavEditMode: () => false },
-    "@/lib/manga-favorites": {
-      useMangaFavorites: () => ({ toggle: empty }),
-      useIsMangaFavorite: () => false,
-    },
-    "@/lib/manga-progress": {
-      useMangaProgressEntry: () => null,
-      useReadMangaChapterIds: () => new Set(),
-    },
-    "@/lib/manga-bookmarks": { useMangaBookmarks: () => [] },
-    "@/lib/manga-downloads": {},
-    "@/lib/manga/read-intent": {},
-    "@/lib/manga-lists": {},
-    "@/lib/manga/api": {},
-    "@/lib/manga/chapter-identity": {},
     "@/lib/profiles": {
       useProfiles: () => ({ activeProfile: { id: "fixture" }, activeId: "fixture" }),
     },

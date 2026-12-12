@@ -35,13 +35,6 @@ import {
   setRemoteTrackers,
   subscribeRemoteSession,
 } from "./session";
-import {
-  buildRemoteMangaState,
-  dispatchMangaCommand,
-  isMangaCommand,
-  subscribeRemoteManga,
-} from "./manga-session";
-import { subscribeMangaBookmarks } from "@/lib/manga-bookmarks";
 import { installTextEntryListeners } from "./text-entry";
 import {
   REMOTE_PROTO,
@@ -59,10 +52,7 @@ function broadcast(msg: RemoteServerMessage) {
 }
 
 function pushSnapshot(force = false) {
-  const snapshot = {
-    ...buildRemoteSnapshot(getPlaybackPosition()),
-    manga: buildRemoteMangaState(),
-  };
+  const snapshot = buildRemoteSnapshot(getPlaybackPosition());
   if (!force) {
     const { updatedAt: _ignored, ...rest } = snapshot;
     void _ignored;
@@ -491,10 +481,6 @@ export function RemoteHostMount() {
               broadcast({ t: "pong", at: Date.now() });
               return;
             }
-            if (isMangaCommand(msg.command.action)) {
-              await dispatchMangaCommand(msg.command);
-              return;
-            }
             await dispatchRemoteCommand(msg.command);
             // nav/setText: focusin/out + 400ms tick cover textEntry; skip churn.
             if (!SKIP_SNAPSHOT.has(msg.command.action)) pushSnapshot();
@@ -521,19 +507,6 @@ export function RemoteHostMount() {
     });
 
     unsubs.push(subscribeRemoteSession(() => pushSnapshot()));
-    let mangaRaf = 0;
-    const pushMangaCoalesced = () => {
-      if (mangaRaf) return;
-      mangaRaf = requestAnimationFrame(() => {
-        mangaRaf = 0;
-        pushSnapshot();
-      });
-    };
-    unsubs.push(subscribeRemoteManga(pushMangaCoalesced));
-    unsubs.push(subscribeMangaBookmarks(pushMangaCoalesced));
-    unsubs.push(() => {
-      if (mangaRaf) cancelAnimationFrame(mangaRaf);
-    });
     unsubs.push(
       subscribePlaybackClock(() => {
         // throttle via shared interval below

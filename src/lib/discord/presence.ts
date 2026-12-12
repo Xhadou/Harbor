@@ -1,7 +1,3 @@
-import type { MangaReadingState } from "@/lib/manga-reading-state";
-import { stripColorTag } from "@/lib/manga/title";
-import { mangaDiscordCover, onMangaCoverResolved } from "./manga-cover";
-
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 type DiscordConfig = {
@@ -32,10 +28,6 @@ export type BrowsePresence = {
   state?: string;
   largeImage?: string;
   largeText?: string;
-  /** Marks a manga hint so the presence can substitute a Discord-safe cover. */
-  kind?: "manga";
-  /** Manga id, used to disambiguate a common title's poster by author. */
-  id?: string;
 };
 
 export type PartyPresence = {
@@ -54,7 +46,6 @@ let config: DiscordConfig = {
   showPartyJoin: true,
 };
 let playback: PlaybackPresence | null = null;
-let reading: MangaReadingState = null;
 let browse: BrowsePresence | null = null;
 let party: PartyPresence | null = null;
 let lastEnabledSent: boolean | null = null;
@@ -110,49 +101,15 @@ function computeBase(): Base {
       key: `play:${playback.title}|${state ?? ""}|${playback.paused}|${playback.posterUrl ?? ""}|${live ? "ts" : "nots"}`,
     };
   }
-  if (reading) {
-    if (config.hideTitle) {
-      return {
-        payload: {
-          details: "Reading something",
-          state: reading.page > 0 ? `Page ${reading.page}/${reading.totalPages}` : undefined,
-        },
-        key: `read:hide:${reading.page}/${reading.totalPages}`,
-      };
-    }
-    const state = `${reading.chapterLabel}, page ${reading.page}/${reading.totalPages}`;
-    const title = stripColorTag(reading.title);
-    const poster = config.showPoster
-      ? mangaDiscordCover(reading.cover, title, reading.mangaId)
-      : undefined;
-    return {
-      payload: {
-        details: title,
-        state,
-        posterUrl: poster,
-        largeText: title,
-      },
-      key: `read:${reading.title}|${state}|${poster ?? ""}`,
-    };
-  }
   if (browse && config.showWhenBrowsing) {
     if (config.hideTitle)
       return {
         payload: { details: "Browsing Harbor" },
         key: "browse:hide",
       };
-    const isManga = browse.kind === "manga";
-    const details = isManga
-      ? stripColorTag(browse.details ?? "Browsing Harbor")
-      : (browse.details ?? "Browsing Harbor");
-    const largeText = isManga
-      ? stripColorTag(browse.largeText ?? browse.details ?? "")
-      : (browse.largeText ?? browse.details);
-    const poster = config.showPoster
-      ? isManga
-        ? mangaDiscordCover(browse.largeImage, largeText, browse.id)
-        : browse.largeImage
-      : undefined;
+    const details = browse.details ?? "Browsing Harbor";
+    const largeText = browse.largeText ?? browse.details;
+    const poster = config.showPoster ? browse.largeImage : undefined;
     return {
       payload: {
         details,
@@ -226,10 +183,6 @@ function schedule(): void {
   }, 800);
 }
 
-// An async AniList cover lookup landing after the first send must re-flush so
-// the poster shows without waiting for the next page turn.
-onMangaCoverResolved(schedule);
-
 export function configureDiscord(next: DiscordConfig): void {
   config = next;
   lastKey = "";
@@ -257,11 +210,6 @@ export function setPlaybackPresence(p: PlaybackPresence | null): void {
   playback = p;
   schedule();
   emitActivity();
-}
-
-export function setReadingPresence(r: MangaReadingState): void {
-  reading = r;
-  schedule();
 }
 
 export function setBrowsePresence(b: BrowsePresence | null): void {

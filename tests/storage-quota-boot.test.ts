@@ -212,12 +212,10 @@ test("a cache stays prunable after its owner bumps the version", async () => {
     ["harbor.anime.hero.hosted.v5", filler(1_000)],
     ["harbor.sports.board.v3:SOCCER@20261031@day", filler(1_000)],
     ["harbor.ebook.openlibrary.v2.anonymous.abc", filler(1_000)],
-    ["harbor.manga.cache.v2.one-piece", filler(1_000)],
     // Versions nobody has shipped yet: the next bump must not need this list touched again.
     ["harbor.armkitsucache.v99", filler(1_000)],
     ["harbor.mal.hero.v9", filler(1_000)],
     ["harbor.sports.board.v9:SOCCER@20261031@day", filler(1_000)],
-    ["harbor.manga.cache.v9.one-piece", filler(1_000)],
     ["harbor.settings", filler(1_000)],
   ]);
 

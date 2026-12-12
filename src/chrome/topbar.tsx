@@ -9,7 +9,6 @@ import { BackChrome } from "@/chrome/back-chrome";
 import { HarborMark } from "@/components/icons/harbor-mark";
 import { TogetherPopover, TogetherModalShell } from "@/components/together-modal";
 import { DownloadsButton } from "@/components/downloads-popover";
-import { BookmarksButton } from "@/components/bookmarks-popover";
 import { NotificationCenter } from "@/components/notification-center/notification-center";
 import { ThreeLiquidGlassSurface } from "@/components/ThreeLiquidGlassSurface";
 import { RecordingPill } from "@/chrome/recording-pill";
@@ -193,7 +192,6 @@ export function Topbar({ connecting = false }: { connecting?: boolean } = {}) {
               {settings.navbarSleepTimer && <SleepTimerButton />}
               <DownloadsButton />
               {!kid && <NotificationCenter />}
-              {!kid && <BookmarksButton />}
               {!onLiveRoot && !kid && <TogetherButton />}
             </div>
           )}

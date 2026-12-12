@@ -94,16 +94,6 @@ export function isMobileDevice(): boolean {
   return false;
 }
 
-export function isMangaReaderRoute(): boolean {
-  try {
-    const path = window.location.pathname.replace(/\/+$/, "") || "/";
-    if (path === "/reader" || path.endsWith("/reader")) return true;
-    return new URLSearchParams(window.location.search).get("reader") === "1";
-  } catch {
-    return false;
-  }
-}
-
 export function isRemoteRoute(): boolean {
   try {
     const path = window.location.pathname.replace(/\/+$/, "") || "/";

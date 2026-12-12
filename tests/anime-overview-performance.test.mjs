@@ -364,7 +364,6 @@ function imageFixture(disk, invoke, now, failStorage = false) {
         invoke,
         convertFileSrc: (path) => `asset:${path}`,
       },
-      "@/lib/manga/sources/suwayomi/auth-registry": { suwayomiAuthFor: () => null },
       "@/lib/settings": { useSettings: () => ({ settings: { posterQuality: "high" } }) },
       "./object-url-cache": load(
         "src/lib/object-url-cache.ts",

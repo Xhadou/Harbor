@@ -140,7 +140,6 @@ export type AnilistRelatedNode = {
   anilistId: number;
   title: string;
   relation: string;
-  mediaType: "anime" | "manga";
   format?: string;
   poster?: string;
   year?: number;
@@ -169,7 +168,6 @@ export type AnilistMediaDetails = {
   scoreDistribution: ScoreBucket[];
   tags: AnilistTag[];
   relatedAnime: AnilistRelatedNode[];
-  adaptations: AnilistRelatedNode[];
 };
 
 function relatedTitle(t: RawTitle): string {
@@ -177,13 +175,13 @@ function relatedTitle(t: RawTitle): string {
 }
 
 function toRelated(relationType: string | null, node: RawRelationNode): AnilistRelatedNode | null {
+  if (node.type === "MANGA") return null;
   const title = relatedTitle(node.title);
   if (!title) return null;
   return {
     anilistId: node.id,
     title,
     relation: relationType ? (RELATION_LABELS[relationType] ?? "Related") : "Related",
-    mediaType: node.type === "MANGA" ? "manga" : "anime",
     format: node.format ? (FORMAT_LABELS[node.format] ?? node.format) : undefined,
     poster: node.coverImage?.large ?? undefined,
     year: node.seasonYear ?? node.startDate?.year ?? undefined,
@@ -221,13 +219,11 @@ function shape(raw: NonNullable<RawResponse["Media"]>): AnilistMediaDetails {
     .sort((a, b) => b.rank - a.rank);
 
   const relatedAnime: AnilistRelatedNode[] = [];
-  const adaptations: AnilistRelatedNode[] = [];
   for (const edge of raw.relations?.edges ?? []) {
     if (!edge.node || edge.node.id == null) continue;
     const node = toRelated(edge.relationType, edge.node);
     if (!node) continue;
-    if (node.mediaType === "manga") adaptations.push(node);
-    else relatedAnime.push(node);
+    relatedAnime.push(node);
   }
 
   return {
@@ -248,7 +244,6 @@ function shape(raw: NonNullable<RawResponse["Media"]>): AnilistMediaDetails {
     scoreDistribution,
     tags,
     relatedAnime,
-    adaptations,
   };
 }
 

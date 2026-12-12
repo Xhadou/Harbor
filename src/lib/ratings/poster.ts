@@ -84,28 +84,7 @@ async function resolveAnime(itemKey: string): Promise<string | null> {
   return id ? kitsuPoster(id) : null;
 }
 
-async function resolveManga(title: string): Promise<string | null> {
-  if (!title.trim()) return null;
-  const { searchManga } = await import("@/lib/manga/api");
-  const list = await searchManga(title, 0).catch(() => null);
-  return list?.[0]?.cover ?? null;
-}
-
-async function resolveSlow(
-  itemKey: string,
-  mediaType: string,
-  title: string,
-): Promise<string | null> {
-  if (mediaType === "manga") return resolveManga(title);
-  return resolveAnime(itemKey);
-}
-
-export function useRatingPoster(
-  itemKey: string,
-  mediaType: string,
-  title: string,
-  poster?: string,
-): string | undefined {
+export function useRatingPoster(itemKey: string, poster?: string): string | undefined {
   const fast = ratingPosterSrc(itemKey, poster);
   const [slow, setSlow] = useState<string | undefined>(undefined);
 
@@ -119,7 +98,7 @@ export function useRatingPoster(
     }
     let job = inflight.get(itemKey);
     if (!job) {
-      job = resolveSlow(itemKey, mediaType, title)
+      job = resolveAnime(itemKey)
         .catch(() => null)
         .then((url) => {
           memo.set(itemKey, url);
@@ -135,7 +114,7 @@ export function useRatingPoster(
     return () => {
       alive = false;
     };
-  }, [itemKey, mediaType, title, fast]);
+  }, [itemKey, fast]);
 
   return fast ?? slow;
 }

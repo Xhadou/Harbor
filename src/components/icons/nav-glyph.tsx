@@ -11,7 +11,6 @@ import guide from "@/assets/nav-icons/guide.svg?raw";
 import home from "@/assets/nav-icons/home.svg?raw";
 import library from "@/assets/nav-icons/library.svg?raw";
 import livetv from "@/assets/nav-icons/livetv.svg?raw";
-import manga from "@/assets/nav-icons/manga.svg?raw";
 import movies from "@/assets/nav-icons/movies.svg?raw";
 import playlist from "@/assets/nav-icons/playlist.svg?raw";
 import search from "@/assets/nav-icons/search.svg?raw";
@@ -46,7 +45,6 @@ const GLYPHS = {
   home: prep(home),
   library: prep(library),
   livetv: prep(livetv),
-  manga: prep(manga),
   movies: prep(movies),
   playlist: prep(playlist),
   search: prep(search),

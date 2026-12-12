@@ -36,7 +36,7 @@ import player from "./ar/player";
 import live from "./ar/live";
 import settings from "./ar/settings";
 import library from "./ar/library";
-import manga from "./ar/manga";
+import carriedOver from "./ar/carried-over";
 import sync from "./ar/sync";
 import lists from "./ar/lists";
 import downloads from "./ar/downloads";
@@ -100,7 +100,7 @@ const ar: Record<string, string> = {
   ...live,
   ...settings,
   ...library,
-  ...manga,
+  ...carriedOver,
   ...sync,
   ...lists,
   ...downloads,

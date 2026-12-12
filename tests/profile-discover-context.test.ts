@@ -27,7 +27,7 @@ function componentLoader(extra: Record<string, unknown> = {}) {
     "@/components/arrowed-scroll-row": { ArrowedScrollRow: wrap },
     "@/components/row": { Row: wrap },
     "@/lib/ratings/poster": {
-      useRatingPoster: (_id: string, _type: string, _title: string, poster?: string) => poster,
+      useRatingPoster: (_id: string, poster?: string) => poster,
     },
     "@/lib/settings": {
       useSettings: () => ({ settings: { tmdbKey: "", translateTitles: true, tmdbImageLangs: [] } }),

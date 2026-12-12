@@ -64,16 +64,16 @@ test("preview expand and return preserve playback identity and channel changes p
 test("reading navigation and history retain the exact docked stream session", () => {
   const dock: Frame = { kind: "player", src: { ...source, sportsDocked: true } };
   const initial: Frame[] = [{ kind: "sports" }, dock];
-  const manga = navigateUnderPreview(initial, () => [{ kind: "manga" }]);
-  assert.equal(manga.at(-1), dock);
-  assert.deepEqual(previewPageStack(manga), [{ kind: "manga" }]);
-  const book = navigateUnderPreview(manga, (pages) => [
+  const library = navigateUnderPreview(initial, () => [{ kind: "library" }]);
+  assert.equal(library.at(-1), dock);
+  assert.deepEqual(previewPageStack(library), [{ kind: "library" }]);
+  const book = navigateUnderPreview(library, (pages) => [
     ...pages,
     { kind: "ebook", ebookId: "book" },
   ]);
   assert.equal(book.at(-1), dock);
   const back = navigateUnderPreview(book, (pages) => pages.slice(0, -1));
-  assert.deepEqual(back, manga);
+  assert.deepEqual(back, library);
   const forward = navigateUnderPreview(back, (pages) => [...pages, previewPageStack(book).at(-1)!]);
   assert.deepEqual(forward, book);
   assert.equal(
@@ -87,16 +87,16 @@ test("new playback replaces the dock and normal full-screen playback retains nav
   const dock: Frame = { kind: "player", src: { ...source, sportsDocked: true } };
   const next: Frame = { kind: "player", src: { ...source, url: "https://example.com/next" } };
   assert.deepEqual(
-    navigateUnderPreview([{ kind: "manga" }, dock], (pages) => [...pages, next]),
-    [{ kind: "manga" }, next],
+    navigateUnderPreview([{ kind: "library" }, dock], (pages) => [...pages, next]),
+    [{ kind: "library" }, next],
   );
   const full: Frame[] = [
-    { kind: "manga" },
+    { kind: "library" },
     { kind: "player", src: { ...source, sportsDocked: false } },
   ];
   assert.equal(previewPageStack(full), full);
   assert.deepEqual(
     navigateUnderPreview(full, (pages) => pages.slice(0, -1)),
-    [{ kind: "manga" }],
+    [{ kind: "library" }],
   );
 });

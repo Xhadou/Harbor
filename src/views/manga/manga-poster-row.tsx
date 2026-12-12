@@ -2,7 +2,6 @@ import { memo } from "react";
 import { Poster } from "@/components/poster";
 import { Row } from "@/components/row";
 import type { MangaSummary } from "@/lib/manga/types";
-import { useMangaContext } from "@/lib/use-manga-context";
 
 export function MangaPosterRow({
   items,
@@ -63,10 +62,8 @@ export const MemoPosterButton = memo(function PosterButton({
   releasePosters: boolean;
   ring?: boolean;
 }) {
-  const context = useMangaContext(m, { open: () => onOpen(m) });
   return (
     <button
-      ref={context.ref}
       type="button"
       onClick={() => onOpen(m)}
       className="group flex w-full flex-col gap-2 text-start"

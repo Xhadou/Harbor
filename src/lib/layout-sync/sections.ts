@@ -15,7 +15,7 @@ import { layoutWired, readSettingsFor, writeSettingsFor } from "./store";
 /**
  * Which Settings field each synced section carries. Only fields that live INSIDE the
  * settings blob are here. The install-global stores (pinned catalogs, page collection
- * rows, manga hidden rows, detail layout, per-page row configs) have no profile scope
+ * rows, detail layout, per-page row configs) have no profile scope
  * at all on disk yet, so adapting them would sync one device's layout onto every
  * profile of every other device. They stay unregistered until they are scoped, and an
  * unregistered section is never transmitted and never applied.

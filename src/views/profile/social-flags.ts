@@ -15,7 +15,7 @@ import {
 export const PROFILE_UNSUPPORTED_PARTS: boolean = false;
 
 const SERVED_CARDS: CardKey[] = ["about", "activity"];
-const SERVED_STATS: StatKey[] = ["watchTime", "episodes", "movies", "read", "friends"];
+const SERVED_STATS: StatKey[] = ["watchTime", "episodes", "movies", "friends"];
 
 /** The cards in the profile's card list that the account service stores. */
 export function profileCards(): CardKey[] {

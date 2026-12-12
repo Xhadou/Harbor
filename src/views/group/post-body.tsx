@@ -39,7 +39,7 @@ export function PostBody({
   body: string;
   onOpenProfile?: (handle: string) => void;
 }) {
-  const { openMeta, openManga } = useView();
+  const { openMeta } = useView();
   const t = useT();
   const onContextMenu = useRenderedContentContext();
   const [card, setCard] = useState<{ handle: string; anchor: DOMRect } | null>(null);
@@ -121,8 +121,7 @@ export function PostBody({
       const kind = cardEl?.getAttribute("data-harbor-media-kind") ?? "movie";
       const name = cardEl?.getAttribute("data-harbor-media-title") ?? "";
       const poster = cardEl?.getAttribute("data-harbor-media-poster") || undefined;
-      if (kind === "manga") openManga(mediaId);
-      else
+      if (kind !== "manga")
         openMeta({
           id: mediaId,
           type: kind === "series" || kind === "anime" ? "series" : "movie",
@@ -165,7 +164,7 @@ export function PostBody({
           quote={quoted.quote}
           onOpenMeta={(id, kind, hint) =>
             kind === "manga"
-              ? openManga(id)
+              ? undefined
               : openMeta({
                   id,
                   type: kind === "series" || kind === "anime" ? "series" : "movie",

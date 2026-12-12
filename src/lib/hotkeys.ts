@@ -1,7 +1,7 @@
 import { macBindingLabel, macDefaultBinding } from "./mac-chrome";
 import { osClass } from "./platform";
 
-export type HotkeyScope = "Player" | "Global" | "Manga";
+export type HotkeyScope = "Player" | "Global";
 
 export type HotkeyId =
   | "playerClose"
@@ -58,8 +58,7 @@ export type HotkeyId =
   | "globalUiScaleDown"
   | "globalUiScaleReset"
   | "globalSearchFocus"
-  | "globalSettingsOpen"
-  | "mangaMatch";
+  | "globalSettingsOpen";
 
 export type HotkeyDef = {
   id: HotkeyId;
@@ -524,15 +523,6 @@ const BASE_HOTKEYS: HotkeyDef[] = [
       "Restart Harbor's own streaming server, then reload the stream once it is back. Desktop only.",
     defaultBinding: "ctrl+alt+s",
   },
-
-  {
-    id: "mangaMatch",
-    scope: "Manga",
-    group: "Reader",
-    label: "Manga match",
-    description: "Open the match picker to map the current manga to AniList or MyAnimeList.",
-    defaultBinding: "c",
-  },
 ];
 
 // Defaults are per platform (Command on a Mac), so everything that reads a
@@ -633,8 +623,7 @@ export function isPlayerHotkeyTarget(e: KeyboardEvent): boolean {
 
 function isActiveLocalHotkeyScope(e: KeyboardEvent, scope: HotkeyScope): boolean {
   if (typeof document === "undefined") return false;
-  if (scope === "Player") return isPlayerHotkeyTarget(e);
-  return scope === "Manga" && document.querySelector("[data-harbor-manga-reader]") !== null;
+  return scope === "Player" && isPlayerHotkeyTarget(e);
 }
 
 const US_PUNCTUATION_BY_CODE: Record<string, readonly [string, string]> = {

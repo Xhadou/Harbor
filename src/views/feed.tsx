@@ -11,7 +11,7 @@ import { ScrollToTop } from "@/views/profile/scroll-to-top";
 
 export function FeedView({ onOpenProfile }: { onOpenProfile?: (handle: string) => void }) {
   const t = useT();
-  const { openMeta, openManga } = useView();
+  const { openMeta } = useView();
   const f = useFeed();
   const scrollRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -30,10 +30,8 @@ export function FeedView({ onOpenProfile }: { onOpenProfile?: (handle: string) =
   }, [f.hasMore, f.loadingMore, f.loadMore]);
 
   const open = (item: FeedItem) => {
-    if (item.type === "manga") {
-      openManga(item.metaId);
-      return;
-    }
+    // A manga entry from a friend on another build has nowhere to open.
+    if (item.type === "manga") return;
     const animeIsh = /^(kitsu|mal|anilist|anidb):/i.test(item.metaId);
     const type: MetaType =
       item.type === "series" || item.type === "anime" || animeIsh ? "series" : "movie";

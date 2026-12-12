@@ -1,7 +1,6 @@
 import { socialPost } from "./client";
 import type { MyRating } from "@/lib/ratings/types";
 import type { CwCard } from "@/lib/continue-watching";
-import type { MangaFavEntry } from "@/lib/manga-favorites";
 import type { WatchEvent } from "@/lib/watch-events";
 
 import { wasImported, type ImportReceipt } from "@/lib/ratings/import/receipts";
@@ -28,7 +27,6 @@ function withAnime(id: string, type: "movie" | "series"): "movie" | "series" | "
 export function buildActivityFeed(input: {
   cw: CwCard[];
   ratings: MyRating[];
-  mangaFavorites: MangaFavEntry[];
   imports?: ImportReceipt[];
   watchEvents?: WatchEvent[];
 }): ActivityFeedItem[] {
@@ -85,16 +83,6 @@ export function buildActivityFeed(input: {
       subtitle: String(imp.count),
       at: imp.finishedAt,
       rating: imp.count,
-    });
-  }
-  for (const m of input.mangaFavorites) {
-    items.push({
-      kind: "favorited",
-      metaId: m.id,
-      mediaType: "manga",
-      title: m.title,
-      poster: m.cover,
-      at: m.addedAt,
     });
   }
 

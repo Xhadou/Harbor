@@ -6,7 +6,6 @@ import { ResultPoster } from "@/components/search/result-poster";
 import { BackToTop } from "@/components/back-to-top";
 import { useView } from "@/lib/view";
 import { useNativeBack } from "@/chrome/mac/native-back";
-import { MangaMatchPicker } from "./manga-match-picker";
 import {
   getCollection,
   useCollection,
@@ -42,7 +41,7 @@ export function CommunityCollectionPage({
   const t = useT();
   const collection = useCollection(id);
   const nativeBack = useNativeBack(onBack);
-  const { openMeta, openManga } = useView();
+  const { openMeta } = useView();
   const scrollRef = useRef<HTMLElement>(null);
   const pageBtnRef = useRef<HTMLButtonElement>(null);
   const [pageMenu, setPageMenu] = useState(false);
@@ -91,7 +90,6 @@ export function CommunityCollectionPage({
     [items, typeFilter],
   );
   const [gridHeight, setGridHeight] = useState<number>();
-  const [matchItem, setMatchItem] = useState<CollectionItem | null>(null);
   const gridObs = useRef<ResizeObserver | null>(null);
   const gridMeasureRef = useCallback((el: HTMLDivElement | null) => {
     gridObs.current?.disconnect();
@@ -129,24 +127,14 @@ export function CommunityCollectionPage({
     { id: "all", label: t("All"), count },
     { id: "movie", label: t("Movies"), count: typeCounts.movie },
     { id: "series", label: t("Series"), count: typeCounts.series },
-    { id: "manga", label: t("Manga"), count: typeCounts.manga },
   ];
   const distinctTypes = [typeCounts.movie, typeCounts.series, typeCounts.manga].filter(
     (n) => n > 0,
   ).length;
 
   const open = (item: CollectionItem) => {
-    if (item.type === "manga") {
-      // Metadata ids (anilist:<id>, mal:<id>) are not readable directly: the
-      // detail/reader pipeline only accepts source-scoped ids, so let the user
-      // pick the matching copy on their own sources instead of guessing.
-      if (item.id.startsWith("anilist:") || item.id.startsWith("mal:")) {
-        setMatchItem(item);
-        return;
-      }
-      openManga(item.id);
-      return;
-    }
+    // A manga entry saved before the section was removed has nowhere to open.
+    if (item.type === "manga") return;
     const type: MetaType = item.type === "series" ? "series" : "movie";
     openMeta({ ...item, type });
   };
@@ -242,9 +230,7 @@ export function CommunityCollectionPage({
           <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-edge-soft bg-canvas/40 px-8 py-16 text-center">
             <p className="font-display text-[19px] font-medium text-ink">{t("Nothing here yet")}</p>
             <p className="max-w-sm text-[13.5px] leading-relaxed text-ink-muted">
-              {t(
-                "Open the editor to add the movies, shows, and manga that belong in this collection.",
-              )}
+              {t("Open the editor to add the movies and shows that belong in this collection.")}
             </p>
             <button
               type="button"
@@ -342,16 +328,6 @@ export function CommunityCollectionPage({
         )}
       </div>
       <BackToTop scrollRef={scrollRef} />
-      {matchItem && (
-        <MangaMatchPicker
-          name={matchItem.name}
-          onSelect={(mangaId) => {
-            setMatchItem(null);
-            openManga(mangaId);
-          }}
-          onClose={() => setMatchItem(null)}
-        />
-      )}
     </main>
   );
 }
