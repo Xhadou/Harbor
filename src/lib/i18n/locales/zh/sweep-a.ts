@@ -657,7 +657,6 @@ const sweepA: Record<string, string> = {
   Age: "年龄",
   "Age level": "年龄分级",
   "agyild (gist)": "agyild (gist)",
-  "AI (Gemini)": "AI (Gemini)",
   "AI & The Future": "AI 与未来",
   "AI didn't find anything for that. Try rephrasing.": "AI 未找到相关内容。请换种说法。",
   "AI model": "AI 模型",
@@ -815,11 +814,8 @@ const sweepA: Record<string, string> = {
   "Artwork, rows and collections": "图片、内容行与合集",
   "As aired": "按播出顺序",
   "as the scheme instead of": "作为协议，而不是",
-  "As you scroll, the top bar frosts over the content beneath it. Off by default; it uses a blur, so leave it off on lower-end machines.":
-    "滚动时，顶部栏会对下方内容应用磨砂效果。默认关闭；此功能使用模糊效果，低配置设备建议保持关闭。",
   Ascending: "升序",
   Ask: "询问",
-  "Ask a grown-up before you close.": "关闭前请先询问家长。",
   "Ask a grown-up to enter the parent PIN.": "请家长输入家长 PIN。",
   "Ask a grown-up to switch profiles.": "请家长切换个人资料。",
   "Ask after": "多久后询问",
@@ -839,7 +835,6 @@ const sweepA: Record<string, string> = {
   "At Bats": "打数",
   "At least 6 characters.": "至少 6 个字符。",
   "At least 8 characters": "至少 8 个字符",
-  AudD: "AudD",
   Audience: "观众",
   "Augments AI picks with current web results before asking the model. Powered by":
     "先使用当前网页结果增强 AI 推荐，再交给模型处理。技术支持：",

@@ -354,7 +354,6 @@ const coverage: Record<string, string> = {
   "No custom rules yet. Add one below, or install a pack to bring some in.":
     "暂无自定义规则。请在下方添加，或安装规则包来导入。",
   "No tabs selected": "未选择标签页",
-  "chrome.maximize": "最大化",
   "Audio codec": "音频编解码器",
   "Hide search": "隐藏搜索",
   "Community sync server URL": "社区同步服务器 URL",
@@ -365,7 +364,6 @@ const coverage: Record<string, string> = {
   "MyAnimeList scores for anime titles.": "动漫作品的 MyAnimeList 评分。",
   "Nothing usable in that file": "该文件中没有可用内容",
   "Load more": "加载更多",
-  "chrome.restore": "还原",
   "Audio track": "音轨",
   "Just the next show: {title}": "仅录制下一个节目：{title}",
   "Private mode (no community sync contact)": "私密模式（不连接社区同步）",

@@ -3,7 +3,6 @@ const used: Record<string, string> = {
     "@{handle} será removido dos seus amigos. Você pode adicioná-lo novamente depois.",
   "A compact upright slider that boosts past 100 percent.":
     "Um controle deslizante compacto na vertical que aumenta além de 100 por cento.",
-  "AI (Gemini)": "IA (Gemini)",
   Accept: "Aceitar",
   "Add a TMDB key to load rankings": "Adicione uma chave do TMDB para carregar as classificações",
   "Addon wait time": "Tempo de espera do addon",
@@ -13,7 +12,6 @@ const used: Record<string, string> = {
     "Toda a obra de uma carreira, não quem está em alta. Em alta e Top no TMDB são as abas com dados ao vivo.",
   "Any rating": "Qualquer avaliação",
   "Anyone can find and join from search": "Qualquer pessoa pode encontrar e entrar pela busca",
-  AudD: "AudD",
   "Auto-adjusts styled (ASS) subtitles so dialogue stays the same size across files, while keeping their colors, fonts, and sign placement.":
     "Ajusta automaticamente as legendas estilizadas (ASS) para que o diálogo mantenha o mesmo tamanho entre arquivos, preservando suas cores, fontes e o posicionamento das placas.",
   "Autoplay profile songs": "Reproduzir músicas de perfil automaticamente",

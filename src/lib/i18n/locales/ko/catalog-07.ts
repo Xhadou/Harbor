@@ -623,7 +623,6 @@ const catalog07: Record<string, string> = {
     "고급 사용자용 기능입니다. 자체 CSS, JS, HTML을 Harbor에 삽입할 수 있습니다. 로컬 설정에 저장되며 컴퓨터 외부로 전송되지 않습니다.",
   "Powers everything on this page: the web app, the phone remote, and the manga reader remote.":
     "이 페이지의 웹 앱, 휴대폰 리모컨, 만화 리더 리모컨을 모두 구동합니다.",
-  "Powers the Identify song button in the player.": "플레이어의 곡 식별 버튼을 작동시킵니다.",
   "Powers the Identify-song button in the player. Get a token at":
     "플레이어의 노래 식별 버튼을 활성화합니다. 다음에서 토큰 받기",
   "Prefer a server? Run every source through your own Suwayomi and point Harbor at it":

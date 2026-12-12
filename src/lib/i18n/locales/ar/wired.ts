@@ -35,7 +35,6 @@ const wired: Record<string, string> = {
   "Add a series to auto-download": "أضف مسلسلًا للتنزيل التلقائي",
   "Add an M3U or Xtream playlist in Settings → Live TV to use the guide.":
     "أضف قائمة تشغيل M3U أو Xtream في الإعدادات ← البث التلفزيوني المباشر لاستخدام الدليل.",
-  "Add it in Settings → Library & metadata": "أضفه من الإعدادات ← المكتبة والبيانات الوصفية",
   "Add preset": "إضافة إعداد مسبق",
   "Add to My List": "إضافة إلى قائمتي",
   "Add to tile {n}": "إضافة إلى المربع {n}",
@@ -163,7 +162,6 @@ const wired: Record<string, string> = {
     "تعذر إجراء تسلسل للملف الشخصي (قد تكون إحدى القيم دائرية).",
   "Could not start this torrent.": "تعذّر بدء هذا التورنت.",
   "Could not update privacy. Try again.": "تعذر تحديث الخصوصية. حاول مجددًا.",
-  "Couldn't identify the song": "تعذّر التعرّف على الأغنية",
   "Couldn't load Discover": "تعذر تحميل الاستكشاف",
   "Couldn't load shows": "تعذر تحميل العروض",
   "Couldn't load this catalog": "تعذر تحميل هذا الكتالوج",
@@ -391,7 +389,6 @@ const wired: Record<string, string> = {
   Licensed: "مرخّص",
   Listen: "استمع",
   Listening: "جارٍ الاستماع",
-  "Listening…": "جارٍ الاستماع…",
   Literary: "أدبي",
   "Live TV can't be synced in a watch party, so playing {name} will leave your party. Everyone else can keep watching together.":
     "لا يمكن مزامنة البث التلفزيوني المباشر في جلسة مشاهدة، لذا ستغادر الجلسة عند تشغيل {name}. ويمكن للآخرين مواصلة المشاهدة معًا.",
@@ -421,8 +418,6 @@ const wired: Record<string, string> = {
   "Marked as watched": "تم وضع علامة «تمت المشاهدة»",
   Menu: "القائمة",
   Mid: "متوسط",
-  "Missing AudD key": "مفتاح AudD مفقود",
-  "Missing Gemini API key": "مفتاح Gemini API مفقود",
   'Most IPTV providers cap simultaneous streams per account (commonly 1–2). If a tile drops to "Stream offline" while others play, your provider may be throttling. Try closing a stream and retrying.':
     'يحد معظم مزودي IPTV عدد عمليات البث المتزامنة لكل حساب، وعادةً ما يكون 1–2. إذا ظهرت على إحدى البطاقات عبارة "البث غير متصل" بينما تعمل البطاقات الأخرى، فقد يكون مزودك يقيّد البث. جرّب إغلاق بث ثم أعد المحاولة.',
   "Most popular, critically acclaimed, award winners and more":
@@ -716,7 +711,6 @@ const wired: Record<string, string> = {
     "الخانة مزدحمة ({count}/{limit}). قد يتجاوز المحتوى حدود الشاشات الضيقة.",
   "Something blew up while rendering. Reload to recover, or send us the technical detail.":
     "حدث خطأ أثناء العرض. أعد التحميل للاستعادة، أو أرسل إلينا التفاصيل التقنية.",
-  "Song identification failed": "فشل التعرّف على الأغنية",
   Soon: "قريبًا",
   "Sorry, Harbor crashed the last time it was running. You can review the details and choose whether to send a report.":
     "عذرًا، تعطّل Harbor في آخر مرة كان يعمل فيها. يمكنك مراجعة التفاصيل واختيار ما إذا كنت تريد إرسال تقرير.",
@@ -862,7 +856,6 @@ const wired: Record<string, string> = {
     "موضع شريط التنقل. اختر موضعًا لمعاينته مباشرة.",
   Wide: "عريض",
   Win: "فوز",
-  "Windows only.": "Windows فقط.",
   Winners: "الفائزون",
   Wins: "مرات الفوز",
   Won: "فاز",

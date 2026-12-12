@@ -326,7 +326,6 @@ const catalog04: Record<string, string> = {
   "Front row seat": "맨 앞줄에서 감상하세요",
   "Frontier Classics": "개척 시대의 고전",
   "Frontline Valor": "최전선의 용기",
-  "Frost the top bar on scroll": "스크롤 시 상단 바 반투명 효과",
   "Frosted glass": "반투명 유리",
   "Frosted, refractive surfaces on Harbor's floating controls.":
     "Harbor의 플로팅 컨트롤에 적용되는 반투명 굴절 표면입니다.",
@@ -360,9 +359,6 @@ const catalog04: Record<string, string> = {
   Gamma: "감마",
   "Gamma (midtones)": "감마(중간 톤)",
   "Gangster Opera": "갱스터 오페라",
-  Gemini: "Gemini",
-  "Gemini API key": "Gemini API 키",
-  "Gemini · in-player song ID": "Gemini · 플레이어 내 노래 식별",
   General: "일반",
   "General Sans": "General Sans",
   "Generate a Cloudflare API token with": "Cloudflare API 토큰 생성:",
@@ -697,7 +693,6 @@ const catalog04: Record<string, string> = {
   "Harbor's in-app installer animates the manifest install and keeps you in context. Anything Harbor installs is also synced to your Stremio account, so the official app stays the canonical library. Turn this off and Stremio becomes the only handler for stremio:// links; Harbor still installs anything you trigger from inside the app (Configure & install, paste, drag-and-drop).":
     "Harbor의 앱 내 설치 프로그램은 매니페스트 설치 과정을 애니메이션으로 보여 주며 현재 화면을 벗어나지 않게 합니다. Harbor에서 설치한 항목은 Stremio 계정에도 동기화되므로 공식 앱이 기준 라이브러리로 유지됩니다. 이 기능을 끄면 stremio:// 링크는 Stremio에서만 처리됩니다. 단, Harbor 앱 안에서 실행한 설치(구성 및 설치, 붙여넣기, 끌어서 놓기)는 계속 Harbor에서 처리됩니다.",
   "Harbor's native player chrome.": "Harbor 기본 플레이어 컨트롤.",
-  "Harbor's own bar": "Harbor 자체 바",
   "Harbor's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
     "Harbor 자체 메뉴와 레이블에 적용됩니다. 자막 언어는 추후 지원되며, 둘 다 설정에서 변경할 수 있습니다.",
   "Harbor's player applies the interpolation itself, embedded like normal playback, and starts SVP Manager in the tray for licensing. Restart playback to apply. If video goes black or won't start, turn this off.":

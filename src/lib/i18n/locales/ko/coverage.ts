@@ -37,8 +37,6 @@ const coverage: Record<string, string> = {
   "common.retry": "다시 시도",
   "search.placeholder": "영화, 시리즈, 인물 검색…",
   "chrome.minimize": "최소화",
-  "chrome.maximize": "최대화",
-  "chrome.restore": "복원",
   "chrome.watchTogether": "함께 보기",
   "chrome.scrollForMore": "스크롤하여 더 보기",
   "chrome.backToTop": "맨 위로",

@@ -573,8 +573,6 @@ const catalog06: Record<string, string> = {
     "Opzione per utenti esperti. Inserisci CSS, JS e HTML personalizzati in Harbor. Restano nelle impostazioni locali, senza lasciare il dispositivo.",
   "Powers everything on this page: the web app, the phone remote, and the manga reader remote.":
     "Gestisce tutto ciò che trovi in questa pagina: l'app web, il telecomando sul telefono e quello del lettore manga.",
-  "Powers the Identify song button in the player.":
-    "Abilita il pulsante Identifica brano nel player.",
   "Practise law in court for them": "Rappresentarlo in tribunale come avvocato",
   "Pre-paying the last month's rent": "A pagare in anticipo l'ultimo mese di affitto",
   "Prefer a server? Run every source through your own Suwayomi and point Harbor at it":

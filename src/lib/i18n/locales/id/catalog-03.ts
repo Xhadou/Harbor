@@ -36,7 +36,6 @@ const catalog: Record<string, string> = {
   "Add a series to auto-download": "Tambahkan serial untuk diunduh otomatis",
   "Add an M3U or Xtream playlist in Settings → Live TV to use the guide.":
     "Tambahkan playlist M3U atau Xtream di Pengaturan → TV Langsung untuk menggunakan panduan.",
-  "Add it in Settings → Library & metadata": "Tambahkan di Pengaturan → Perpustakaan & metadata",
   "Add preset": "Tambahkan preset",
   "Add to My List": "Tambahkan ke Daftar Saya",
   "Add to tile {n}": "Tambahkan ke ubin {n}",
@@ -169,7 +168,6 @@ const catalog: Record<string, string> = {
     "Tidak dapat menserialkan profil (mungkin ada nilai yang bersifat sirkular).",
   "Could not start this torrent.": "Tidak dapat memulai torrent ini.",
   "Could not update privacy. Try again.": "Tidak dapat memperbarui privasi. Coba lagi.",
-  "Couldn't identify the song": "Tidak dapat mengenali lagu",
   "Couldn't load Discover": "Tidak dapat memuat Jelajahi",
   "Couldn't load shows": "Tidak dapat memuat acara",
   "Couldn't load this catalog": "Tidak dapat memuat katalog ini",

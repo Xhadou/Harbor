@@ -290,8 +290,6 @@ const uiFallback: Record<string, string> = {
   "Choose source": "Choose source",
   "Choose whether Play asks you, prefers this device, prefers online sources, or goes straight to one of your home servers.":
     "Choose whether Play asks you, prefers this device, prefers online sources, or goes straight to one of your home servers.",
-  "Choose whether your operating system draws the title bar, or Harbor draws its own.":
-    "Choose whether your operating system draws the title bar, or Harbor draws its own.",
   "Choose which services feed your Continue Watching row. Turn on as many as you like and Harbor merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here.":
     "Choose which services feed your Continue Watching row. Turn on as many as you like and Harbor merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here.",
   "Clear home team": "Clear home team",

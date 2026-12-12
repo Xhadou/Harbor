@@ -583,7 +583,6 @@ const sweep: Record<string, string> = {
   Fubo: "Fubo",
   FuboTV: "FuboTV",
   "Full description": "Полное описание",
-  Gemini: "Gemini",
   "General Sans": "General Sans",
   "Genre shelves are built from TMDB. Add a key in Setup to fill this one.":
     "Ряды по жанрам формируются из TMDB. Добавьте ключ в разделе «Настройка», чтобы заполнить этот ряд.",
@@ -652,7 +651,6 @@ const sweep: Record<string, string> = {
     "Harbor создавался на английском. Поддержка других языков неполная, поэтому ваши Дополнения обычно ловят то, что пропускают собственные фильтры Harbor. Если вы владеете другим языком и хотите помочь – исходный код открыт.",
   "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.":
     "Встроенное в Harbor преобразование HDR в SDR включено. Отключите его в разделе «Настройка видео», чтобы использовать это. Вместе они обрабатывают картинку дважды.",
-  "Harbor's own bar": "Собственная панель Harbor",
   "Harbor's public relay": "Публичный ретранслятор Harbor",
   "Harbors on your network": "Harbor в вашей сети",
   "Hard outline": "Жёсткий контур",
@@ -710,8 +708,6 @@ const sweep: Record<string, string> = {
   "I have saved my recovery code": "Код восстановления сохранён",
   "I need to sign up": "Мне нужно зарегистрироваться",
   IMDb: "IMDb",
-  "Identify song": "Определить песню",
-  "Identify the current song": "Определить текущую песню",
   "Idle for now": "Пока простаивает",
   "If nothing works, everything here can be done on the TV itself.":
     "Если ничего не выходит, всё это можно сделать и на самом ТВ.",
@@ -954,7 +950,6 @@ const sweep: Record<string, string> = {
   "Nothing you have already set is lost. Harbor picks this back up where you left it.":
     "Ничего из уже настроенного не потеряется. Harbor продолжит с того места, где вы остановились.",
   Notifications: "Уведомления",
-  "Now Playing card": "Карточка «Сейчас воспроизводится»",
   "Now on Harbor": "Сейчас в Harbor",
   "Nudge the daily Home rows toward your region and languages so local releases surface instead of the same worldwide list. Turn it off to see the unweighted picks.":
     "Смещает ежедневные ряды на главной к вашему региону и языкам, чтобы вместо одного мирового списка появлялись местные новинки. Отключите, чтобы видеть подборку без взвешивания.",
@@ -1095,8 +1090,6 @@ const sweep: Record<string, string> = {
   "Poster card size": "Размер карточки постера",
   'Posters, logos, and title art load in the first available language from this list. "Original" uses the title\'s own language. Needs a TMDB key.':
     "Постеры, логотипы и оформление названий загружаются на первом доступном языке из этого списка. «Оригинал» использует язык самого названия. Нужен ключ TMDB.",
-  "Powers the Identify song button in the player.":
-    "Обеспечивает работу кнопки «Определить песню» в плеере.",
   "Premium movies": "Премиум-фильмы",
   "Prepares up to two provider-confirmed cached debrid sources while the picker is open, so Play can start sooner. This may create or update transfers on your debrid account before you click Play. It never touches P2P or uncached sources, is rate-limited, and keeps prepared links in memory for two minutes only. Off by default.":
     "Подготавливает до двух подтверждённых провайдером кешированных источников debrid, пока открыт список, чтобы воспроизведение начиналось быстрее. Это может создать или обновить передачи в вашей учётной записи debrid ещё до нажатия «Воспроизвести». Никогда не затрагивает P2P и некешированные источники, ограничено по частоте запросов и хранит подготовленные ссылки в памяти только две минуты. По умолчанию выключено.",
@@ -1298,7 +1291,6 @@ const sweep: Record<string, string> = {
   "Show instructions": "Показать инструкцию",
   "Show pages (resume scroll)": "Показывать страницы (продолжить прокрутку)",
   "Show the clock while playing": "Показывать часы во время воспроизведения",
-  "Show track details": "Показывать сведения о дорожке",
   "Show {label}": "Показать {label}",
   "Shown at the same time as your main subtitle.":
     "Отображается одновременно с основными субтитрами.",
@@ -1344,7 +1336,6 @@ const sweep: Record<string, string> = {
   "Softer restore. Kinder to compressed or noisy sources.":
     "Более мягкое восстановление. Бережнее к сжатым или шумным источникам.",
   "Solid box": "Сплошная подложка",
-  "Song identification": "Распознавание песен",
   Sorting: "Сортировка",
   "Sound on": "Звук включён",
   "Sound profile": "Профиль звука",
@@ -1673,8 +1664,6 @@ const sweep: Record<string, string> = {
     "У какого края постера находится плашка с оценкой.",
   "Which line sits where while both are on screen.":
     "Где располагается каждая строка, пока обе на экране.",
-  "Which service names the track when you tap Identify song in the player.":
-    "Какой сервис определяет трек при нажатии «Определить песню» в плеере.",
   "Which subtitle Harbor lands on when more than one is available.":
     "Какие субтитры выбирает Harbor, когда доступно несколько.",
   "Which subtitle languages, in order?": "Какие языки субтитров и в каком порядке?",
@@ -1688,7 +1677,6 @@ const sweep: Record<string, string> = {
   "Whole runs gathered so nothing arrives out of sequence.":
     "Комплекты собираются целиком, чтобы ничего не приходило не по порядку.",
   Window: "Окно",
-  "Window buttons (minimize, maximize, close)": "Кнопки окна (свернуть, развернуть, закрыть)",
   "Wipes engine data and starts fresh on a new port.":
     "Стирает данные движка и начинает заново на новом порту.",
   Wordmark: "Текстовый логотип",

@@ -225,7 +225,6 @@ const catalog01: Record<string, string> = {
   "A-Z": "A-Z",
   "AC-3 audio unsupported": "Dźwięk AC-3 nie jest obsługiwany",
   "AI & The Future": "AI i przyszłość",
-  "AI (Gemini)": "AI (Gemini)",
   "AI Search · Groq LPU inference": "Wyszukiwanie AI · wnioskowanie na Groq LPU",
   "AI Search · natural-language search": "Wyszukiwanie AI · wyszukiwanie w języku naturalnym",
   "AI didn't find anything for that. Try rephrasing.":
@@ -380,7 +379,6 @@ const catalog01: Record<string, string> = {
   "Add friend": "Dodaj znajomego",
   "Add friends to see them here.": "Dodaj znajomych, aby zobaczyć ich tutaj.",
   "Add from URL": "Dodaj z adresu URL",
-  "Add it in Settings → Library & metadata": "Dodaj go w Ustawieniach → Biblioteka i metadane",
   "Add key": "Dodaj klucz",
   "Add list": "Dodaj listę",
   "Add playlist": "Dodaj playlistę",

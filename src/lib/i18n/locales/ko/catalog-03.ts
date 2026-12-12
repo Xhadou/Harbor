@@ -33,7 +33,6 @@ const catalog03: Record<string, string> = {
   "Couldn't find a Trakt avatar on your account.": "계정에서 Trakt 아바타를 찾을 수 없습니다.",
   "Couldn't find an AniList avatar on your account.": "계정에서 AniList 아바타를 찾을 수 없습니다.",
   "Couldn't find this computer's Wi-Fi address.": "이 컴퓨터의 Wi-Fi 주소를 찾을 수 없습니다.",
-  "Couldn't identify the song": "노래를 식별하지 못했습니다",
   "Couldn't import that file. {error}": "해당 파일을 가져오지 못했습니다. {error}",
   "Couldn't install. Double-check the URL and try again.":
     "설치할 수 없습니다. URL을 다시 확인한 후 재시도하세요.",

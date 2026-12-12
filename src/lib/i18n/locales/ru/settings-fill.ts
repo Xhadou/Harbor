@@ -256,16 +256,10 @@ const settingsFill: Record<string, string> = {
     "Отключите системный заголовок окна выше, чтобы использовать гибридную панель Harbor.",
   "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.":
     "Аккуратные кнопки окна в системном стиле в верхнем углу, с подсказками при наведении. В macOS это кружки-«светофор». Вписываются в Harbor, но ощущаются как системный заголовок окна.",
-  "Frost the top bar on scroll": "Матовая верхняя панель при прокрутке",
-  "As you scroll, the top bar frosts over the content beneath it. Off by default; it uses a blur, so leave it off on lower-end machines.":
-    "При прокрутке верхняя панель матово размывает контент под собой. По умолчанию выключено: используется размытие, поэтому на слабых машинах лучше не включать.",
-  "Top-right controls": "Элементы управления справа вверху",
   "The operating system draws native window controls, so Harbor cannot change their appearance.":
     "Системные кнопки окна отрисовывает операционная система, поэтому Harbor не может изменить их вид.",
   "Choose how Watch Together and the minimize, maximize, and close buttons look. Liquid glass replaces the clean transparent controls.":
     "Выберите вид кнопок «Совместный просмотр», свернуть, развернуть и закрыть. Жидкое стекло заменяет чистые прозрачные кнопки.",
-  "Clean transparent": "Чистые прозрачные",
-  "Liquid glass": "Жидкое стекло",
   Filled: "С заливкой",
   "Drag the window from anywhere": "Перетаскивать окно за любое место",
   "Move Harbor by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":

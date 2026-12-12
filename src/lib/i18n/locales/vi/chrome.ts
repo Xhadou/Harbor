@@ -25,8 +25,6 @@ const chrome: Record<string, string> = {
   "common.retry": "Thử lại",
   "search.placeholder": "Tìm phim điện ảnh, phim bộ, nhân vật…",
   "chrome.minimize": "Thu nhỏ",
-  "chrome.maximize": "Phóng to",
-  "chrome.restore": "Khôi phục",
   "chrome.watchTogether": "Xem cùng nhau",
   "chrome.scrollForMore": "Cuộn để xem thêm",
   "chrome.backToTop": "Về đầu trang",

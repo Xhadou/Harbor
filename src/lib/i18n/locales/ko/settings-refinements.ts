@@ -9,8 +9,6 @@ const settingsRefinements: Record<string, string> = {
   "30 seconds (default)": "30초(기본값)",
   "A feature you need does not work.": "필요한 기능이 작동하지 않습니다.",
   "A little more you.": "조금 더 나답게.",
-  "A small card with artwork beside the song title.":
-    "곡 제목 옆에 아트워크가 표시되는 작은 카드입니다.",
   "About {service}": "{service} 정보",
   "Account & setup": "계정 및 초기 설정",
   "Activity from adult addons is never shown on Discord.":
@@ -25,7 +23,6 @@ const settingsRefinements: Record<string, string> = {
   "Add {language}": "{language} 추가",
   "Adds definition to edges. High values can create visible halos.":
     "윤곽을 선명하게 합니다. 값이 높으면 테두리에 빛 번짐이 보일 수 있습니다.",
-  "Adds the song identification button to the player.": "플레이어에 곡 식별 버튼을 추가합니다.",
   "Adjust how HDR video appears on your screen. Auto is recommended.":
     "화면에 표시되는 HDR 동영상의 모습을 조정합니다. 자동을 권장합니다.",
   "Adjust subtitle size, color, and position for your TV. The preview follows each change.":
@@ -292,10 +289,6 @@ const settingsRefinements: Record<string, string> = {
     "동영상 재생 방식, 화면 표현, 에피소드 사이의 동작을 설정합니다.",
   "Icons & animation": "아이콘 및 애니메이션",
   "Icons, illustrations, and the cat": "아이콘, 일러스트, 고양이",
-  "Identifies the song with Google Gemini. Get a key at":
-    "Google Gemini로 노래를 식별합니다. 키 발급:",
-  "Identify songs with Gemini on Windows. Your provider's usage limits apply.":
-    "Windows에서 Gemini로 노래를 식별합니다. 제공업체의 사용 한도가 적용됩니다.",
   "If the remote server is unavailable, stop playback instead of streaming over P2P from this device.":
     "원격 서버를 사용할 수 없으면 이 기기에서 P2P로 재생하지 않고 재생을 중지합니다.",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
@@ -334,7 +327,6 @@ const settingsRefinements: Record<string, string> = {
     "키보드, 컨트롤러, 리모컨, 대형 화면용 빌드 설정입니다.",
   "Kids avatar {number}": "어린이 아바타 {number}",
   "Language preference order": "언어 우선순위",
-  "Larger artwork with the song title below it.": "큰 이미지 아래에 곡 제목을 표시합니다.",
   "Leave this on Automatic unless Harbor's interface flickers or stutters. This controls the app window, not video playback.":
     "Harbor 인터페이스가 깜박이거나 끊기지 않는다면 자동으로 두세요. 동영상 재생이 아닌 앱 창에 적용되는 설정입니다.",
   "Let Harbor stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.":

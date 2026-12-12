@@ -69,7 +69,6 @@ const catalog: Record<string, string> = {
   "Front row seat": "Kursi baris depan",
   "Frontier Classics": "Karya Klasik Perbatasan",
   "Frontline Valor": "Keberanian Garis Depan",
-  "Frost the top bar on scroll": "Buramkan bilah atas saat menggulir",
   "Frosted glass": "Kaca buram",
   "Frosted, refractive surfaces on Harbor's floating controls.":
     "Permukaan buram dan refraktif pada kontrol mengambang Harbor.",
@@ -105,9 +104,6 @@ const catalog: Record<string, string> = {
   Gamma: "Gamma",
   "Gamma (midtones)": "Gamma (nada tengah)",
   "Gangster Opera": "Opera Gangster",
-  Gemini: "Gemini",
-  "Gemini API key": "Kunci API Gemini",
-  "Gemini · in-player song ID": "Gemini · identifikasi lagu di pemutar",
   General: "Umum",
   "General Sans": "General Sans",
   "Generate a Cloudflare API token with": "Buat token API Cloudflare dengan",
@@ -477,7 +473,6 @@ const catalog: Record<string, string> = {
   "Harbor's in-app installer animates the manifest install and keeps you in context. Anything Harbor installs is also synced to your Stremio account, so the official app stays the canonical library. Turn this off and Stremio becomes the only handler for stremio:// links; Harbor still installs anything you trigger from inside the app (Configure & install, paste, drag-and-drop).":
     "Penginstal dalam aplikasi Harbor menganimasikan pemasangan manifes dan membuat Anda tetap dalam konteks. Apa pun yang diinstal Harbor juga disinkronkan ke akun Stremio Anda, sehingga aplikasi resmi tetap menjadi perpustakaan utama. Nonaktifkan opsi ini agar Stremio menjadi satu-satunya penangan tautan stremio://; Harbor tetap menginstal apa pun yang Anda picu dari dalam aplikasi (Konfigurasikan & instal, tempel, seret dan lepas).",
   "Harbor's native player chrome.": "Kontrol pemutar native Harbor.",
-  "Harbor's own bar": "Bilah Harbor sendiri",
   "Harbor's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
     "Menu dan label Harbor sendiri. Bahasa subtitle akan tersedia nanti, dan keduanya dapat Anda ubah di Pengaturan.",
   "Harbor's player applies the interpolation itself, embedded like normal playback, and starts SVP Manager in the tray for licensing. Restart playback to apply. If video goes black or won't start, turn this off.":
@@ -778,8 +773,6 @@ const catalog: Record<string, string> = {
   "Iconic Long-Runners": "Tayangan Ikonis Berumur Panjang",
   "Identify every file by its name and pull fresh titles and artwork from TMDB.":
     "Identifikasi setiap file berdasarkan namanya dan ambil judul serta gambar terbaru dari TMDB.",
-  "Identify song": "Identifikasi lagu",
-  "Identify the current song": "Identifikasi lagu saat ini",
   "Identify this title before exporting.": "Identifikasi judul ini sebelum mengekspor.",
   "Identity matches from content hashing and the community database always apply on their own. Timing worked out from the audio only offers a fix until it has earned trust. Turn this on to let those audio-derived fixes apply automatically too.":
     "Kecocokan identitas dari hashing konten dan basis data komunitas selalu diterapkan secara otomatis. Penyesuaian waktu yang hanya dihitung dari audio akan menawarkan perbaikan sampai cukup tepercaya. Aktifkan ini agar perbaikan berbasis audio tersebut juga diterapkan otomatis.",

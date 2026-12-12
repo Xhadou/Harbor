@@ -571,7 +571,6 @@ const sweepD: Record<string, string> = {
   "Now on Harbor": "Harbor 热播中",
   "Now playing": "正在播放",
   "Now Playing": "正在播放",
-  "Now Playing card": "“正在播放”卡片",
   "Now playing touchpad. Swipe to move focus on the display, tap to select.":
     "播放页触控板。滑动以在屏幕上移动焦点，点按以选择。",
   "Now playing: {label}": "正在播放：{label}",

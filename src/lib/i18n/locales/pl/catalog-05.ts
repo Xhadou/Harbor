@@ -418,7 +418,6 @@ const catalog05: Record<string, string> = {
   "Front row seat": "Miejsce w pierwszym rzędzie",
   "Frontier Classics": "Klasyka pogranicza",
   "Frontline Valor": "Waleczność na froncie",
-  "Frost the top bar on scroll": "Efekt szronu na górnym pasku podczas przewijania",
   "Frosted glass": "Matowe szkło",
   "Frosted, refractive surfaces on Harbor's floating controls.":
     "Matowe, refrakcyjne powierzchnie pływających elementów sterujących Harbor.",
@@ -452,9 +451,6 @@ const catalog05: Record<string, string> = {
   Gamma: "Gamma",
   "Gamma (midtones)": "Gamma (półtony)",
   "Gangster Opera": "Opera gangsterska",
-  Gemini: "Gemini",
-  "Gemini API key": "Klucz API Gemini",
-  "Gemini · in-player song ID": "Gemini · rozpoznawanie utworów w odtwarzaczu",
   General: "Ogólne",
   "General Sans": "General Sans",
   "Generate a Cloudflare API token with": "Wygeneruj token API Cloudflare z",

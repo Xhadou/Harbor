@@ -9,8 +9,6 @@ const settingsRefinements: Record<string, string> = {
   "30 seconds (default)": "30 detik (bawaan)",
   "A feature you need does not work.": "Fitur yang Anda perlukan tidak berfungsi.",
   "A little more you.": "Lebih mencerminkan diri Anda.",
-  "A small card with artwork beside the song title.":
-    "Kartu kecil dengan gambar di samping judul lagu.",
   "About {service}": "Tentang {service}",
   "Account & setup": "Akun & penyiapan",
   "Activity from adult addons is never shown on Discord.":
@@ -25,8 +23,6 @@ const settingsRefinements: Record<string, string> = {
   "Add {language}": "Tambahkan {language}",
   "Adds definition to edges. High values can create visible halos.":
     "Mempertegas tepi gambar. Nilai tinggi dapat menimbulkan efek halo yang terlihat.",
-  "Adds the song identification button to the player.":
-    "Menambahkan tombol pengenal lagu ke pemutar.",
   "Adjust how HDR video appears on your screen. Auto is recommended.":
     "Sesuaikan tampilan video HDR di layar Anda. Otomatis disarankan.",
   "Adjust subtitle size, color, and position for your TV. The preview follows each change.":
@@ -296,10 +292,6 @@ const settingsRefinements: Record<string, string> = {
     "Cara video diputar, tampilannya, dan apa yang terjadi antar episode.",
   "Icons & animation": "Ikon & animasi",
   "Icons, illustrations, and the cat": "Ikon, ilustrasi, dan kucing",
-  "Identifies the song with Google Gemini. Get a key at":
-    "Mengenali lagu menggunakan Google Gemini. Dapatkan kunci di",
-  "Identify songs with Gemini on Windows. Your provider's usage limits apply.":
-    "Kenali lagu dengan Gemini di Windows. Batas penggunaan penyedia Anda berlaku.",
   "If the remote server is unavailable, stop playback instead of streaming over P2P from this device.":
     "Jika server jarak jauh tidak tersedia, hentikan pemutaran alih-alih melakukan streaming melalui P2P dari perangkat ini.",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
@@ -339,8 +331,6 @@ const settingsRefinements: Record<string, string> = {
     "Keyboard, kontroler, remote, dan versi layar besar.",
   "Kids avatar {number}": "Avatar anak {number}",
   "Language preference order": "Urutan bahasa pilihan",
-  "Larger artwork with the song title below it.":
-    "Gambar lebih besar dengan judul lagu di bawahnya.",
   "Leave this on Automatic unless Harbor's interface flickers or stutters. This controls the app window, not video playback.":
     "Biarkan pada Otomatis kecuali antarmuka Harbor berkedip atau tersendat. Ini mengatur jendela aplikasi, bukan pemutaran video.",
   "Let Harbor stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.":

@@ -408,7 +408,6 @@ const catalogPR: Record<string, string> = {
     "पावर यूज़र के लिए सेटिंग। Harbor में अपना CSS, JS और HTML इंजेक्ट करें। यह आपकी लोकल सेटिंग्स में रहता है; आपकी मशीन से कुछ भी बाहर नहीं जाता।",
   "Powers everything on this page: the web app, the phone remote, and the manga reader remote.":
     "इस पेज की हर चीज़ को चलाता है: वेब ऐप, फ़ोन रिमोट और मंगा रीडर रिमोट।",
-  "Powers the Identify song button in the player.": "प्लेयर में गाना पहचानें बटन को सक्षम करता है।",
   "Powers the Identify-song button in the player. Get a token at":
     "प्लेयर के “गाना पहचानें” बटन को काम करने देता है। टोकन यहाँ पाएँ",
   "Practise law in court for them": "उनके लिए अदालत में वकालत करें",

@@ -251,16 +251,10 @@ const settingsFill: Record<string, string> = {
     "Harborのハイブリッドバーを使用するには、上にあるシステム標準のウィンドウタイトルバーをオフにしてください。",
   "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.":
     "システムになじむすっきりしたウィンドウボタンを上隅に配置し、ホバー時にラベルを表示します。macOSでは信号機風の丸いボタンになります。Harborに溶け込みながら、システム標準のタイトルバーのように操作できます。",
-  "Frost the top bar on scroll": "スクロール時に上部バーをすりガラス表示",
-  "As you scroll, the top bar frosts over the content beneath it. Off by default; it uses a blur, so leave it off on lower-end machines.":
-    "スクロールすると、上部バーが背後のコンテンツをすりガラス風にぼかします。デフォルトではオフです。ぼかし処理を使用するため、性能の低いマシンではオフのままにしてください。",
-  "Top-right controls": "右上のコントロール",
   "The operating system draws native window controls, so Harbor cannot change their appearance.":
     "ウィンドウの標準コントロールはOSによって描画されるため、Harborでは外観を変更できません。",
   "Choose how Watch Together and the minimize, maximize, and close buttons look. Liquid glass replaces the clean transparent controls.":
     "「一緒に観る」と、最小化、最大化、閉じるボタンの外観を選びます。リキッドガラスにすると、シンプルな透明コントロールが置き換わります。",
-  "Clean transparent": "シンプルな透明",
-  "Liquid glass": "リキッドガラス",
   Filled: "塗りつぶし",
   "Drag the window from anywhere": "どこをドラッグしてもウィンドウを移動",
   "Move Harbor by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":

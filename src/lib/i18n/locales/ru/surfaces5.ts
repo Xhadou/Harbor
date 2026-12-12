@@ -127,13 +127,6 @@ const surfaces5: Record<string, string> = {
   "{name}, {role}, {shared}": "{name}, {role}, {shared}",
   "{name}, {shared}": "{name}, {shared}",
   "Recovery key block {current} of {total}": "Блок ключа восстановления {current} из {total}",
-  "Couldn't identify the song": "Не удалось распознать песню",
-  "Missing Gemini API key": "Отсутствует ключ API Gemini",
-  "Missing AudD key": "Отсутствует ключ AudD",
-  "Add it in Settings → Library & metadata":
-    "Добавьте его в разделе «Настройки → Медиатека и метаданные»",
-  "Listening…": "Прослушивание…",
-  "Song identification failed": "Не удалось распознать песню",
   "Top Rated {genre}": "Лучшее в жанре «{genre}»",
   "New in {genre}": "Новинки в жанре «{genre}»",
   "{genreA} + {genreB}": "{genreA} + {genreB}",

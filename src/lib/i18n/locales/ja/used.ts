@@ -3,13 +3,11 @@ const used: Record<string, string> = {
     "@{handle}を友達から削除します。後でもう一度追加できます。",
   "A compact upright slider that boosts past 100 percent.":
     "100%を超えて音量を上げられる、コンパクトな縦型スライダーです。",
-  "AI (Gemini)": "AI (Gemini)",
   Accept: "承認",
   "Addon wait time": "アドオンの待ち時間",
   "Airing now": "放送中",
   "Any rating": "評価を指定しない",
   "Anyone can find and join from search": "誰でも検索から見つけて参加できます",
-  AudD: "AudD",
   "Auto-adjusts styled (ASS) subtitles so dialogue stays the same size across files, while keeping their colors, fonts, and sign placement.":
     "スタイル付き (ASS) 字幕の色、フォント、画面内テキストの配置を保ちながら、ファイルが変わってもセリフが同じ大きさになるよう自動調整します。",
   "Autoplay profile songs": "プロフィールの曲を自動再生",

@@ -157,8 +157,6 @@ const catalog15: Record<string, string> = {
   "Which line sits where while both are on screen.":
     "Położenie obu linii, gdy są jednocześnie widoczne na ekranie.",
   "Which order": "Kolejność",
-  "Which service names the track when you tap Identify song in the player.":
-    "Który serwis podaje nazwę utworu po wybraniu opcji Rozpoznaj utwór w odtwarzaczu.",
   "Which subtitle Harbor lands on when more than one is available.":
     "Którą ścieżkę napisów wybiera Harbor, gdy dostępna jest więcej niż jedna.",
   "Which subtitle languages, in order?": "Które języki napisów i w jakiej kolejności?",
@@ -190,11 +188,7 @@ const catalog15: Record<string, string> = {
   Width: "Szerokość",
   "Wild Bunch Era": "Era Dzikiej Bandy",
   Window: "Okno",
-  "Window buttons (minimize, maximize, close)":
-    "Przyciski okna (minimalizuj, maksymalizuj, zamknij)",
-  "Window title bar": "Pasek tytułu okna",
   Windowed: "W oknie",
-  "Windows only.": "Tylko system Windows.",
   Winner: "Zwycięzca",
   Winners: "Laureaci",
   "Winning films & shows": "Nagrodzone filmy i seriale",

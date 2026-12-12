@@ -226,8 +226,6 @@ const settings: Record<string, string> = {
   "Art remap": "Görsel yeniden eşleme",
   "Artwork, rows and collections": "Görseller, satırlar ve koleksiyonlar",
   "As aired": "Yayın sırasıyla",
-  "As you scroll, the top bar frosts over the content beneath it. Off by default; it uses a blur, so leave it off on lower-end machines.":
-    "Siz kaydırdıkça üst çubuk, altındaki içeriğin üzerinde buzlu cam görünümü alır. Varsayılan olarak kapalıdır; bulanıklık kullandığı için düşük özellikli bilgisayarlarda kapalı bırakın.",
   "Ask AI": "Yapay zekâya sor",
   "Ask AI to find an episode by vibe": "Yapay zekâdan ruh hâline göre bir bölüm bulmasını isteyin",
   "Ask if you're still watching": "Hâlâ izleyip izlemediğimi sor",
@@ -399,7 +397,6 @@ const settings: Record<string, string> = {
   Cinematic: "Sinematik",
   Classic: "Klasik",
   "Classic Stremio": "Klasik Stremio",
-  "Clean transparent": "Sade şeffaf",
   "Cleaner grid for when your poster service already prints the title onto the artwork.":
     "Poster hizmetiniz başlığı görsele zaten işliyorsa daha sade bir ızgara sunar.",
   "Clear all": "Tümünü temizle",
@@ -904,7 +901,6 @@ const settings: Record<string, string> = {
   "From other devices on your Wi-Fi": "Wi-Fi ağınızdaki diğer cihazlardan",
   "From the very top of a detail page, keep scrolling up to open the trailer. Off by default.":
     "Ayrıntı sayfasının en üstündeyken yukarı kaydırmaya devam ederek fragmanı açın. Varsayılan olarak kapalıdır.",
-  "Frost the top bar on scroll": "Kaydırırken üst çubuğu buzlu cam yap",
   Full: "Tam",
   "Full details": "Tüm ayrıntılar",
   "Full hero banner": "Tam genişlikte öne çıkan afiş",
@@ -1368,7 +1364,6 @@ const settings: Record<string, string> = {
   "Link and social": "Bağlantılar ve sosyal medya",
   "Links are not allowed in comments": "Yorumlarda bağlantılara izin verilmez",
   "Liquid Glass": "Sıvı Cam",
-  "Liquid glass": "Sıvı cam",
   "List full": "Liste dolu",
   "List link": "Liste bağlantısı",
   "List name": "Liste adı",

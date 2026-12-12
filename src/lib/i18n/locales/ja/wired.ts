@@ -875,7 +875,6 @@ const wired: Record<string, string> = {
   "We originally built this as our own personal client. We love {service} so much and wanted to put our own spin on a protocol we use almost daily. It started as a simple, clean player, and as our friends started using it too, it grew into something bigger: watch together, instant play, and a lot more.":
     "もともとは自分たち専用のクライアントとして作りました。私たちは{service}が大好きで、ほぼ毎日使うプロトコルを自分たちらしく仕上げたいと考えました。シンプルですっきりしたプレイヤーから始まり、友人たちも使うようになるにつれて、一緒に視聴、すぐに再生など、多くの機能を備えた大きなものへと成長しました。",
   "What is shared": "共有される内容",
-  "Windows only.": "Windowsのみ。",
   Winners: "受賞者",
   "Works without a key at low volume; add a key for higher quotas.":
     "少量ならキーなしで利用できます。上限を増やすにはキーを追加してください。",
@@ -934,7 +933,6 @@ const wired: Record<string, string> = {
   "<= {size} GB": "<= {size} GB",
   "A Short Tonight: {genre} Under 90": "今夜の短編：90分未満の{genre}",
   "A standout this week.": "今週の注目作。",
-  "Add it in Settings → Library & metadata": "設定 → ライブラリとメタデータで追加してください",
   "All topics": "すべてのトピック",
   "AniList sync": "AniList同期",
   "Audio not labeled": "音声ラベルなし",
@@ -958,7 +956,6 @@ const wired: Record<string, string> = {
   "Could not find any peers for this torrent yet. It may be dead or very low on seeders.":
     "このTorrentのピアがまだ見つかりません。すでに無効か、シーダーが非常に少ない可能性があります。",
   "Could not start this torrent.": "このTorrentを開始できませんでした。",
-  "Couldn't identify the song": "曲を特定できませんでした",
   "Create a custom filter": "カスタムフィルターを作成",
   "Critically acclaimed TV": "批評家絶賛のTV作品",
   "Critics' Choice Awards": "クリティクス・チョイス・アワード",
@@ -1011,14 +1008,11 @@ const wired: Record<string, string> = {
   "Independent Spirit Awards": "インディペンデント・スピリット賞",
   "Keep editing": "編集を続ける",
   "Leave without saving?": "保存せずに終了しますか？",
-  "Listening…": "聴き取り中…",
   "Loading {title}…": "{title}を読み込み中…",
   "Loved by reviewers today": "本日、批評家に高評価",
   M: "M",
   "Magnet stream": "マグネットストリーム",
   Mid: "中",
-  "Missing AudD key": "AudDキーがありません",
-  "Missing Gemini API key": "Gemini APIキーがありません",
   'Most IPTV providers cap simultaneous streams per account (commonly 1–2). If a tile drops to "Stream offline" while others play, your provider may be throttling. Try closing a stream and retrying.':
     "多くのIPTVプロバイダーでは、1アカウントあたりの同時ストリーム数に上限があります（通常1～2本）。ほかが再生中にタイルが「ストリームはオフラインです」になる場合は、プロバイダーにより制限されている可能性があります。ストリームを1本閉じてから、もう一度お試しください。",
   "MyAnimeList sync": "MyAnimeListと同期",
@@ -1061,7 +1055,6 @@ const wired: Record<string, string> = {
   "Show controls": "コントロールを表示",
   "Show {name}": "{name}を表示",
   "Side by side": "横並び",
-  "Song identification failed": "曲を特定できませんでした",
   "Source mode": "ソースモード",
   Stacked: "縦並び",
   "Step {n}": "ステップ{n}",

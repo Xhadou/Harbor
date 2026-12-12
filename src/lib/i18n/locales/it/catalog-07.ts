@@ -839,7 +839,6 @@ const catalog07: Record<string, string> = {
   "Show thumbnail preview on hover": "Mostra l'anteprima della miniatura al passaggio del mouse",
   "Show title": "Mostra titolo",
   "Show release name": "Mostra il nome della release",
-  "Show track details": "Mostra i dettagli della traccia",
   "Show while browsing": "Mostra durante la navigazione",
   "Show while paused": "Mostra durante la Pausa",
   "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Harbor photo. Free at anilist.co.":

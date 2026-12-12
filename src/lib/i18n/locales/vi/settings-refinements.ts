@@ -9,7 +9,6 @@ const settingsRefinements: Record<string, string> = {
   "30 seconds (default)": "30 giây (mặc định)",
   "A feature you need does not work.": "Một tính năng bạn cần không hoạt động.",
   "A little more you.": "Thêm một chút dấu ấn riêng.",
-  "A small card with artwork beside the song title.": "Thẻ nhỏ có ảnh bên cạnh tên bài hát.",
   "About {service}": "Giới thiệu {service}",
   "Account & setup": "Tài khoản và thiết lập",
   "Activity from adult addons is never shown on Discord.":
@@ -24,8 +23,6 @@ const settingsRefinements: Record<string, string> = {
   "Add {language}": "Thêm {language}",
   "Adds definition to edges. High values can create visible halos.":
     "Làm rõ các đường viền. Giá trị cao có thể tạo quầng sáng dễ thấy.",
-  "Adds the song identification button to the player.":
-    "Thêm nút nhận diện bài hát vào trình phát.",
   "Adjust how HDR video appears on your screen. Auto is recommended.":
     "Điều chỉnh cách video HDR hiển thị trên màn hình. Nên dùng Tự động.",
   "Adjust subtitle size, color, and position for your TV. The preview follows each change.":
@@ -293,10 +290,6 @@ const settingsRefinements: Record<string, string> = {
     "Cách phát video, hình ảnh và điều xảy ra giữa các tập.",
   "Icons & animation": "Biểu tượng và hoạt ảnh",
   "Icons, illustrations, and the cat": "Biểu tượng, minh họa và chú mèo",
-  "Identifies the song with Google Gemini. Get a key at":
-    "Nhận diện bài hát bằng Google Gemini. Lấy khóa tại",
-  "Identify songs with Gemini on Windows. Your provider's usage limits apply.":
-    "Nhận diện bài hát bằng Gemini trên Windows. Áp dụng giới hạn sử dụng của nhà cung cấp.",
   "If the remote server is unavailable, stop playback instead of streaming over P2P from this device.":
     "Nếu máy chủ từ xa không khả dụng, dừng phát thay vì phát qua P2P từ thiết bị này.",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
@@ -335,7 +328,6 @@ const settingsRefinements: Record<string, string> = {
     "Bàn phím, tay cầm, điều khiển từ xa và phiên bản màn hình lớn.",
   "Kids avatar {number}": "Ảnh đại diện trẻ em {number}",
   "Language preference order": "Thứ tự ưu tiên ngôn ngữ",
-  "Larger artwork with the song title below it.": "Ảnh lớn hơn với tên bài hát bên dưới.",
   "Leave this on Automatic unless Harbor's interface flickers or stutters. This controls the app window, not video playback.":
     "Giữ ở Tự động trừ khi giao diện Harbor nhấp nháy hoặc giật. Cài đặt này điều khiển cửa sổ ứng dụng, không ảnh hưởng đến phát video.",
   "Let Harbor stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.":

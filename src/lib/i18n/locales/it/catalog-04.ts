@@ -257,7 +257,6 @@ const catalog04: Record<string, string> = {
   "Harbor's in-app installer animates the manifest install and keeps you in context. Anything Harbor installs is also synced to your Stremio account, so the official app stays the canonical library. Turn this off and Stremio becomes the only handler for stremio:// links; Harbor still installs anything you trigger from inside the app (Configure & install, paste, drag-and-drop).":
     "Il programma di installazione interno di Harbor anima l'installazione del manifest senza farti perdere il contesto. Tutto ciò che Harbor installa viene anche sincronizzato con il tuo account Stremio, così l'app ufficiale resta la raccolta di riferimento. Disattiva questa opzione per rendere Stremio l'unico gestore dei link stremio://; Harbor continuerà comunque a installare ciò che avvii dall'app (Configura e installa, incolla, trascina).",
   "Harbor's native player chrome.": "I controlli nativi del player di Harbor.",
-  "Harbor's own bar": "La barra di Harbor",
   "Harbor's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
     "Menu ed etichette di Harbor. Le lingue dei Sottotitoli vengono impostate dopo e puoi modificare entrambe le opzioni nelle Impostazioni.",
   "Harbor's player applies the interpolation itself, embedded like normal playback, and starts SVP Manager in the tray for licensing. Restart playback to apply. If video goes black or won't start, turn this off.":
@@ -546,8 +545,6 @@ const catalog04: Record<string, string> = {
   "Iconic Long-Runners": "Grandi classici longevi",
   "Identify every file by its name and pull fresh titles and artwork from TMDB.":
     "Identifica ogni file dal nome e recupera da TMDB titoli e immagini aggiornati.",
-  "Identify song": "Identifica brano",
-  "Identify the current song": "Identifica il brano attuale",
   "Identify this title before exporting.": "Identifica questo titolo prima di esportarlo.",
   "Identity matches from content hashing and the community database always apply on their own. Timing worked out from the audio only offers a fix until it has earned trust. Turn this on to let those audio-derived fixes apply automatically too.":
     "Le corrispondenze identificate tramite hashing dei contenuti e il database della community vengono sempre applicate automaticamente. La sincronizzazione ricavata solo dall'audio propone una correzione finché non diventa affidabile. Attiva questa opzione per applicare automaticamente anche le correzioni derivate dall'audio.",
@@ -1054,7 +1051,6 @@ const catalog04: Record<string, string> = {
   "Link copied": "Link copiato",
   "Links are not allowed in comments": "I link non sono consentiti nei commenti",
   "Liquid Glass": "Liquid Glass",
-  "Liquid glass": "Liquid glass",
   List: "Lista",
   "List URL or ID": "URL o ID della Lista",
   "List full": "Lista completa",

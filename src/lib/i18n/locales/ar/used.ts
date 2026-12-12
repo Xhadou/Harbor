@@ -3,7 +3,6 @@ const used: Record<string, string> = {
     "ستتم إزالة @{handle} من أصدقائك. يمكنك إضافته مجددًا لاحقًا.",
   "A compact upright slider that boosts past 100 percent.":
     "شريط تمرير عمودي مضغوط يتجاوز 100 بالمئة.",
-  "AI (Gemini)": "الذكاء الاصطناعي (Gemini)",
   Accept: "قبول",
   "Add a TMDB key to load rankings": "أضف مفتاح TMDB لتحميل الترتيب",
   "Addon wait time": "مدة انتظار الإضافة",
@@ -13,7 +12,6 @@ const used: Record<string, string> = {
     "مجمل الأعمال عبر التاريخ، لا من هو رائج الآن. الرائج والأعلى على TMDB هما التبويبان المباشران.",
   "Any rating": "أي تقييم",
   "Anyone can find and join from search": "يمكن لأي شخص العثور عليها والانضمام من البحث",
-  AudD: "AudD",
   "Auto-adjusts styled (ASS) subtitles so dialogue stays the same size across files, while keeping their colors, fonts, and sign placement.":
     "يضبط الترجمات المنسّقة (ASS) تلقائيًا ليبقى حجم الحوار ثابتًا بين الملفات، مع الحفاظ على ألوانها وخطوطها ومواضع النصوص على الشاشة.",
   "Autoplay profile songs": "تشغيل أغاني الملفات الشخصية تلقائيًا",

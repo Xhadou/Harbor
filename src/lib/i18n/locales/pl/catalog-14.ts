@@ -113,7 +113,6 @@ const catalog14: Record<string, string> = {
   "Top {n}, ranked by the work they left behind": "Top {n}, ranking według pozostawionego dorobku",
   "Top · left": "Góra · lewa strona",
   "Top · right": "Góra · prawa strona",
-  "Top-right controls": "Elementy sterujące w prawym górnym rogu",
   "TorBox API key": "Klucz API TorBox",
   "Torrent link": "Link do torrenta",
   "P2P streaming": "Strumieniowanie P2P",

@@ -25,8 +25,6 @@ const chrome: Record<string, string> = {
   "common.retry": "再試行",
   "search.placeholder": "映画、シリーズ、人物を検索…",
   "chrome.minimize": "最小化",
-  "chrome.maximize": "最大化",
-  "chrome.restore": "元のサイズに戻す",
   "chrome.watchTogether": "一緒に観る",
   "chrome.scrollForMore": "スクロールして続きを表示",
   "chrome.backToTop": "トップへ戻る",

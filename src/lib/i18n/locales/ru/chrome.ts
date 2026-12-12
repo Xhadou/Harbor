@@ -25,8 +25,6 @@ const chrome: Record<string, string> = {
   "common.retry": "Повторить",
   "search.placeholder": "Поиск фильмов, сериалов, персон…",
   "chrome.minimize": "Свернуть",
-  "chrome.maximize": "Развернуть",
-  "chrome.restore": "Восстановить",
   "chrome.watchTogether": "Смотреть вместе",
   "chrome.scrollForMore": "Прокрутите вниз",
   "chrome.backToTop": "Наверх",

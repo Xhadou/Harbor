@@ -3,13 +3,11 @@ const used: Record<string, string> = {
     "@{handle} sẽ bị xóa khỏi danh sách bạn bè. Bạn có thể thêm lại sau.",
   "A compact upright slider that boosts past 100 percent.":
     "Thanh trượt dọc nhỏ gọn, có thể tăng vượt mức 100 phần trăm.",
-  "AI (Gemini)": "AI (Gemini)",
   Accept: "Chấp nhận",
   "Addon wait time": "Thời gian chờ tiện ích bổ sung",
   "Airing now": "Đang phát sóng",
   "Any rating": "Mọi mức điểm",
   "Anyone can find and join from search": "Bất kỳ ai cũng có thể tìm và tham gia qua tìm kiếm",
-  AudD: "AudD",
   "Auto-adjusts styled (ASS) subtitles so dialogue stays the same size across files, while keeping their colors, fonts, and sign placement.":
     "Tự động điều chỉnh phụ đề có định dạng (ASS) để lời thoại giữ cùng kích thước giữa các tệp, đồng thời giữ nguyên màu sắc, phông chữ và vị trí biển hiệu.",
   "Autoplay profile songs": "Tự động phát nhạc hồ sơ",

@@ -291,8 +291,6 @@ const catalogVZ: Record<string, string> = {
   "Which line sits where while both are on screen.":
     "जब दोनों पंक्तियाँ स्क्रीन पर हों, तो कौन-सी कहाँ रहती है।",
   "Which order": "किस क्रम में",
-  "Which service names the track when you tap Identify song in the player.":
-    "प्लेयर में गाना पहचानें पर टैप करने पर कौन-सी सेवा ट्रैक का नाम बताती है।",
   "Which subtitle Harbor lands on when more than one is available.":
     "एक से ज़्यादा उपलब्ध होने पर Harbor कौन-सा सबटाइटल चुनता है।",
   "Which subtitle languages, in order?": "सबटाइटल भाषाएँ किस क्रम में हों?",
@@ -327,10 +325,7 @@ const catalogVZ: Record<string, string> = {
   "Wild Bunch Era": "वाइल्ड बंच युग",
   Win: "जीत",
   Window: "विंडो",
-  "Window buttons (minimize, maximize, close)": "विंडो बटन (मिनिमाइज़, मैक्सिमाइज़, बंद करें)",
-  "Window title bar": "विंडो टाइटल बार",
   Windowed: "विंडो मोड",
-  "Windows only.": "केवल Windows।",
   Winner: "विजेता",
   Winners: "विजेता",
   "Winning films & shows": "पुरस्कार विजेता फ़िल्में और शो",

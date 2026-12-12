@@ -9,8 +9,6 @@ const settingsRefinements: Record<string, string> = {
   "30 seconds (default)": "30 Sekunden (Standard)",
   "A feature you need does not work.": "Eine benötigte Funktion funktioniert nicht.",
   "A little more you.": "Ein bisschen mehr du.",
-  "A small card with artwork beside the song title.":
-    "Eine kleine Karte mit Bild neben dem Songtitel.",
   "About {service}": "Über {service}",
   "Account & setup": "Konto & Einrichtung",
   "Activity from adult addons is never shown on Discord.":
@@ -26,8 +24,6 @@ const settingsRefinements: Record<string, string> = {
   "Add {language}": "{language} hinzufügen",
   "Adds definition to edges. High values can create visible halos.":
     "Betont Kanten. Hohe Werte können sichtbare Lichthöfe erzeugen.",
-  "Adds the song identification button to the player.":
-    "Fügt dem Player eine Schaltfläche zur Songerkennung hinzu.",
   "Adjust how HDR video appears on your screen. Auto is recommended.":
     "Passe die Darstellung von HDR-Videos an deinen Bildschirm an. Automatisch wird empfohlen.",
   "Adjust subtitle size, color, and position for your TV. The preview follows each change.":
@@ -300,10 +296,6 @@ const settingsRefinements: Record<string, string> = {
     "Wie Videos abgespielt werden, wie sie aussehen und was zwischen Folgen passiert.",
   "Icons & animation": "Symbole & Animationen",
   "Icons, illustrations, and the cat": "Icons, Illustrationen und die Katze",
-  "Identifies the song with Google Gemini. Get a key at":
-    "Erkennt den Song mit Google Gemini. Einen Schlüssel erhältst du unter",
-  "Identify songs with Gemini on Windows. Your provider's usage limits apply.":
-    "Erkenne Songs mit Gemini unter Windows. Es gelten die Nutzungslimits deines Anbieters.",
   "If the remote server is unavailable, stop playback instead of streaming over P2P from this device.":
     "Stoppt die Wiedergabe bei nicht verfügbarem entferntem Server, statt von diesem Gerät aus über P2P zu streamen.",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
@@ -343,7 +335,6 @@ const settingsRefinements: Record<string, string> = {
     "Tastatur, Controller, Fernbedienungen und die Großbildversion.",
   "Kids avatar {number}": "Kinderavatar {number}",
   "Language preference order": "Sprachreihenfolge",
-  "Larger artwork with the song title below it.": "Größeres Cover mit dem Songtitel darunter.",
   "Leave this on Automatic unless Harbor's interface flickers or stutters. This controls the app window, not video playback.":
     "Lasse dies auf Automatisch, sofern Harbors Oberfläche nicht flackert oder ruckelt. Dies steuert das App-Fenster, nicht die Videowiedergabe.",
   "Let Harbor stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.":

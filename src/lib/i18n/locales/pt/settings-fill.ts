@@ -256,16 +256,10 @@ const settingsFill: Record<string, string> = {
     "Desative a barra de título nativa da janela acima para usar a barra híbrida do Harbor em vez dela.",
   "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.":
     "Encaixa botões de janela limpos e com aparência nativa no canto superior, com rótulos ao passar o mouse. No macOS, eles se tornam pontos de semáforo. Combina com o Harbor e ao mesmo tempo parece a barra de título do seu próprio sistema.",
-  "Frost the top bar on scroll": "Deixar a barra superior fosca ao rolar",
-  "As you scroll, the top bar frosts over the content beneath it. Off by default; it uses a blur, so leave it off on lower-end machines.":
-    "Ao rolar, a barra superior fica fosca sobre o conteúdo abaixo dela. Desativado por padrão; usa desfoque, então deixe desativado em máquinas mais fracas.",
-  "Top-right controls": "Controles do canto superior direito",
   "The operating system draws native window controls, so Harbor cannot change their appearance.":
     "O sistema operacional desenha os controles nativos da janela, portanto o Harbor não pode alterar sua aparência.",
   "Choose how Watch Together and the minimize, maximize, and close buttons look. Liquid glass replaces the clean transparent controls.":
     "Escolha a aparência de Assistir juntos e dos botões minimizar, maximizar e fechar. O vidro líquido substitui os controles transparentes limpos.",
-  "Clean transparent": "Transparente limpo",
-  "Liquid glass": "Vidro líquido",
   Filled: "Preenchido",
   "Drag the window from anywhere": "Arrastar a janela de qualquer lugar",
   "Move Harbor by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":

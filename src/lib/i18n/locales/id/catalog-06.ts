@@ -504,7 +504,6 @@ const catalog: Record<string, string> = {
   Notifications: "Notifikasi",
   Now: "Sekarang",
   "Now Playing": "Sedang Diputar",
-  "Now Playing card": "Kartu Sedang Diputar",
   "Now on Harbor": "Kini di Harbor",
   "Now playing": "Sedang diputar",
   "Now playing touchpad. Swipe to move focus on the display, tap to select.":

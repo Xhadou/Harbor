@@ -255,7 +255,6 @@ const catalog: Record<string, string> = {
   "Show thumbnail preview on hover": "Tampilkan pratinjau thumbnail saat penunjuk diarahkan",
   "Show title": "Tampilkan judul",
   "Show release name": "Tampilkan nama rilis",
-  "Show track details": "Tampilkan detail trek",
   "Show while browsing": "Tampilkan saat menjelajah",
   "Show while paused": "Tampilkan saat dijeda",
   "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Harbor photo. Free at anilist.co.":
@@ -495,10 +494,6 @@ const catalog: Record<string, string> = {
     "Terjadi masalah saat menghubungi feed peringkat.",
   "Something went wrong.": "Terjadi masalah.",
   Song: "Lagu",
-  "Song ID provider": "Penyedia ID lagu",
-  "Song ID provider (AudD / Gemini)": "Penyedia ID lagu (AudD / Gemini)",
-  "Song identification": "Identifikasi lagu",
-  "Song identification failed": "Identifikasi lagu gagal",
   Soon: "Segera",
   "Sorry this one is not better. Tell us what went wrong and we will fix it for you.":
     "Maaf hasilnya belum lebih baik. Beri tahu kami apa yang salah dan kami akan memperbaikinya untuk Anda.",

@@ -166,8 +166,6 @@ const settings: Record<string, string> = {
   "Ask before leaving": "Vor dem Verlassen nachfragen",
   "Ask to resume or start over": "Fragen, ob fortgesetzt oder neu begonnen werden soll",
   "Aspect ratio": "Seitenverhältnis",
-  "AudD API token": "AudD-API-Token",
-  "AudD · in-player song ID": "AudD · Songerkennung im Player",
   Audience: "Publikum",
   "Audio filter": "Audiofilter",
   "Augments AI picks with current web results before asking the model. Powered by":
@@ -751,8 +749,6 @@ const settings: Record<string, string> = {
   "Full quality frames": "Einzelbilder in voller Qualität",
   "Full quality hero image": "Großes Titelbild in voller Qualität",
   "Gamma (midtones)": "Gamma (Mitteltöne)",
-  "Gemini API key": "Gemini-API-Schlüssel",
-  "Gemini · in-player song ID": "Gemini · Songerkennung im Player",
   "Generate a Cloudflare API token with": "Cloudflare-API-Token erstellen mit",
   "Generate a Cloudflare API token with {code1} and {code2} permissions at {code3}. Paste it into Harbor.":
     "Erstelle unter {code3} ein Cloudflare-API-Token mit den Berechtigungen {code1} und {code2}. Füge es in Harbor ein.",
@@ -1767,8 +1763,6 @@ const settings: Record<string, string> = {
     "Einige Cam-Rips und Rips neuer Veröffentlichungen enthalten Werbung, die direkt in das Video geschnitten wurde. Wenn die Community eine markiert hat, erscheint eine Schaltfläche zum Überspringen. Du kannst entdeckte Werbung auch zur Überprüfung melden. Standardmäßig deaktiviert.",
   "Someone I track has a new release": "Jemand, dem ich folge, hat eine Neuerscheinung",
   "Something went wrong.": "Etwas ist schiefgelaufen.",
-  "Song ID provider": "Anbieter für Song-IDs",
-  "Song ID provider (AudD / Gemini)": "Anbieter für Song-IDs (AudD / Gemini)",
   "Sound effects": "Soundeffekte",
   "Sound effects volume": "Lautstärke der Soundeffekte",
   "Source code": "Quellcode",
@@ -2197,7 +2191,6 @@ const settings: Record<string, string> = {
   "Wide logo shown beside the mark when the sidebar is expanded.":
     "Breites Logo, das neben dem Signet angezeigt wird, wenn die Seitenleiste ausgeklappt ist.",
   Width: "Breite",
-  "Window title bar": "Fenstertitelleiste",
   "With no TMDB key, the About panel pulls cast, crew, and title info from a free IMDb source. TMDB is still used whenever a key is set.":
     "Ohne TMDB-Schlüssel ruft der Infobereich Besetzung, Mitwirkende und Titelinformationen aus einer kostenlosen IMDb-Quelle ab. TMDB wird weiterhin verwendet, sobald ein Schlüssel festgelegt ist.",
   "With the city surrounded, an unlikely alliance forms as a long-buried secret finally comes to light.":

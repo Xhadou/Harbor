@@ -778,7 +778,6 @@ const catalog: Record<string, string> = {
     "{n} Teratas, berdasarkan peringkat karya yang mereka wariskan",
   "Top · left": "Atas · kiri",
   "Top · right": "Atas · kanan",
-  "Top-right controls": "Kontrol kanan atas",
   "TorBox API key": "Kunci API TorBox",
   "Torrent link": "Tautan torrent",
   "P2P streaming": "Streaming P2P",

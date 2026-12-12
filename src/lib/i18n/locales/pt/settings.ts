@@ -19,7 +19,6 @@ const settings: Record<string, string> = {
   "Custom model id": "ID de modelo personalizado",
   "Use live web context (Jina Reader)": "Usar contexto da web ao vivo (Jina Reader)",
   "Jina API key": "Chave de API do Jina",
-  "Song ID provider (AudD / Gemini)": "Provedor de identificação de música (AudD / Gemini)",
   "Show an on-disk badge on cards": 'Mostrar selo "no disco" nos cards',
   "Minimum file size (local scan)": "Tamanho mínimo de arquivo (varredura local)",
   "Local playback preference (Ask / Play local / Stream)":
@@ -607,7 +606,6 @@ const settings: Record<string, string> = {
   "Open library": "Abrir biblioteca",
   "Pick a layout, set colors and fonts. No code needed.":
     "Escolha um layout, defina cores e fontes. Sem necessidade de código.",
-  "Window title bar": "Barra de título da janela",
   "Use your operating system's native title bar and window buttons instead of Harbor's built-in ones. Handy if the in-app buttons ever feel out of reach, like during playback.":
     "Use a barra de título e os botões de janela nativos do seu sistema operacional em vez dos integrados do Harbor. Útil se os botões do app ficarem difíceis de alcançar, como durante a reprodução.",
   "{name} imported to your library": "{name} importado para sua biblioteca",

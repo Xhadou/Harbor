@@ -101,7 +101,6 @@ const wiringSweep3: Record<string, string> = {
     "um servidor simples compatível com RPDB (sua chave RPDB continua sendo enviada) ou um modelo de URL completo usando",
   "PostersPlus needs the template form, e.g.":
     "O PostersPlus exige o formato de modelo, por exemplo,",
-  "Windows only.": "Somente Windows.",
   "Powers the Identify-song button in the player. Get a token at":
     "Ativa o botão Identificar música no reprodutor. Obtenha um token em",
   "{app} is open source. PRs that reference a bug get reviewed within 48h and ship with credit in the release notes.":

@@ -17,7 +17,6 @@ const settings: Record<string, string> = {
   "Custom model id": "カスタムモデルID",
   "Use live web context (Jina Reader)": "リアルタイムのWebコンテキストを使用（Jina Reader）",
   "Jina API key": "Jina APIキー",
-  "Song ID provider (AudD / Gemini)": "楽曲認識プロバイダー（AudD / Gemini）",
   "Show an on-disk badge on cards": "カードにローカル保存済みバッジを表示",
   "Minimum file size (local scan)": "最小ファイルサイズ（ローカルスキャン）",
   "Local playback preference (Ask / Play local / Stream)":
@@ -597,7 +596,6 @@ const settings: Record<string, string> = {
   "Open library": "ライブラリを開く",
   "Pick a layout, set colors and fonts. No code needed.":
     "レイアウトを選び、色とフォントを設定できます。コードは不要です。",
-  "Window title bar": "ウィンドウタイトルバー",
   "Use your operating system's native title bar and window buttons instead of Harbor's built-in ones. Handy if the in-app buttons ever feel out of reach, like during playback.":
     "Harbor内蔵のタイトルバーとウィンドウボタンの代わりに、OS標準のものを使用します。再生中など、アプリ内のボタンに手が届きにくい場合に便利です。",
   "{name} imported to your library": "{name}をライブラリにインポートしました",

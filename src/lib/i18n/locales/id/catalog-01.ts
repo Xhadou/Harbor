@@ -99,14 +99,11 @@ const catalog: Record<string, string> = {
   "Artwork and rows": "Ilustrasi dan baris",
   "Artwork, rows and collections": "Ilustrasi, baris, dan koleksi",
   "As aired": "Sesuai urutan tayang",
-  "As you scroll, the top bar frosts over the content beneath it. Off by default; it uses a blur, so leave it off on lower-end machines.":
-    "Saat Anda menggulir, bilah atas akan memburamkan konten di bawahnya seperti kaca buram. Secara default dinonaktifkan; fitur ini menggunakan efek blur, jadi sebaiknya tetap nonaktif di perangkat kelas bawah.",
   Ascending: "Menaik",
   Ask: "Tanya",
   "Ask AI": "Tanya AI",
   "Ask AI to find an episode by vibe": "Minta AI mencari episode berdasarkan nuansa",
   'Ask AI to find titles for "{query}"': 'Minta AI mencari judul untuk "{query}"',
-  "Ask a grown-up before you close.": "Tanya orang dewasa sebelum Anda menutup.",
   "Ask a grown-up to enter the parent PIN.": "Minta orang dewasa memasukkan PIN orang tua.",
   "Ask a grown-up to switch profiles.": "Minta orang dewasa untuk mengganti profil.",
   "Ask after": "Tanyakan setelah",
@@ -122,9 +119,6 @@ const catalog: Record<string, string> = {
   "At Bats": "Giliran Memukul",
   "At least 6 characters.": "Minimal 6 karakter.",
   "At least 8 characters": "Minimal 8 karakter",
-  AudD: "AudD",
-  "AudD API token": "Token API AudD",
-  "AudD · in-player song ID": "AudD · identifikasi lagu dalam pemutar",
   Audience: "Penonton",
   Audio: "Audio",
   "Audio (normalize, bass, night mode)": "Audio (normalisasi, bas, mode malam)",
@@ -666,7 +660,6 @@ const catalog: Record<string, string> = {
     "Rilis yang cocok untuk judul ini masih langka. Periksa nama file dan ukurannya sebelum memutar.",
   "Clean releases for this title haven't surfaced yet. The result below may not match the title you're looking for, so confirm the filename and size before playing.":
     "Rilis yang cocok untuk judul ini belum tersedia. Hasil di bawah mungkin tidak cocok dengan judul yang Anda cari, jadi periksa nama file dan ukurannya sebelum memutar.",
-  "Clean transparent": "Transparan bersih",
   "Cleaner grid for when your poster service already prints the title onto the artwork.":
     "Tampilan kisi yang lebih bersih jika layanan poster Anda sudah mencantumkan judul pada gambar.",
   "Cleaner grid when your poster service already prints the title on the artwork.":
@@ -733,7 +726,6 @@ const catalog: Record<string, string> = {
   "Clock size": "Ukuran jam",
   "Clock style": "Gaya jam",
   Close: "Tutup",
-  "Close Harbor?": "Tutup Harbor?",
   "Close editor": "Tutup editor",
   "Close guide": "Tutup panduan",
   "Close image viewer": "Tutup penampil gambar",

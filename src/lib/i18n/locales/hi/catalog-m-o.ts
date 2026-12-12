@@ -138,8 +138,6 @@ const catalogMO: Record<string, string> = {
   "Minimal source rows": "सादी सोर्स पंक्तियाँ",
   "Minimum file size": "न्यूनतम फ़ाइल आकार",
   "Minimum file size (local scan)": "न्यूनतम फ़ाइल आकार (लोकल स्कैन)",
-  "Missing AudD key": "AudD कुंजी मौजूद नहीं है",
-  "Missing Gemini API key": "Gemini API कुंजी मौजूद नहीं है",
   "Missing TMDB Key": "TMDB कुंजी नहीं मिली",
   "Mix surround sound down to stereo": "सराउंड साउंड को स्टीरियो में मिक्स करें",
   "Mob & Cops": "माफ़िया और पुलिस",
@@ -746,7 +744,6 @@ const catalogMO: Record<string, string> = {
   Notifications: "सूचनाएँ",
   Now: "अभी",
   "Now Playing": "अभी चल रहा है",
-  "Now Playing card": "अभी चल रहे मीडिया का कार्ड",
   "Now on Harbor": "अब Harbor पर",
   "Now playing": "अभी चल रहा है",
   "Now playing touchpad. Swipe to move focus on the display, tap to select.":

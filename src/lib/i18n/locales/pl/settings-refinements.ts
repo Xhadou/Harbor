@@ -9,7 +9,6 @@ const settingsRefinements: Record<string, string> = {
   "30 seconds (default)": "30 sekund (domyślnie)",
   "A feature you need does not work.": "Potrzebna funkcja nie działa.",
   "A little more you.": "Bardziej po Twojemu.",
-  "A small card with artwork beside the song title.": "Mała karta z grafiką obok tytułu utworu.",
   "About {service}": "O usłudze {service}",
   "Account & setup": "Konto i konfiguracja",
   "Activity from adult addons is never shown on Discord.":
@@ -24,8 +23,6 @@ const settingsRefinements: Record<string, string> = {
   "Add {language}": "Dodaj język: {language}",
   "Adds definition to edges. High values can create visible halos.":
     "Wyostrza krawędzie. Wysokie wartości mogą tworzyć widoczne obwódki.",
-  "Adds the song identification button to the player.":
-    "Dodaje do odtwarzacza przycisk rozpoznawania utworów.",
   "Adjust how HDR video appears on your screen. Auto is recommended.":
     "Dostosuj wygląd obrazu HDR do ekranu. Zalecany jest tryb automatyczny.",
   "Adjust subtitle size, color, and position for your TV. The preview follows each change.":
@@ -297,10 +294,6 @@ const settingsRefinements: Record<string, string> = {
     "Sposób odtwarzania i wygląd wideo oraz zachowanie między odcinkami.",
   "Icons & animation": "Ikony i animacje",
   "Icons, illustrations, and the cat": "Ikony, ilustracje i kot",
-  "Identifies the song with Google Gemini. Get a key at":
-    "Rozpoznaje utwór za pomocą Google Gemini. Uzyskaj klucz na",
-  "Identify songs with Gemini on Windows. Your provider's usage limits apply.":
-    "Rozpoznawaj utwory za pomocą Gemini w Windows. Obowiązują limity użycia dostawcy.",
   "If the remote server is unavailable, stop playback instead of streaming over P2P from this device.":
     "Jeśli zdalny serwer jest niedostępny, zatrzymaj odtwarzanie zamiast strumieniować przez P2P z tego urządzenia.",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
@@ -340,7 +333,6 @@ const settingsRefinements: Record<string, string> = {
     "Klawiatura, kontroler, piloty i wersja na duży ekran.",
   "Kids avatar {number}": "Awatar dziecięcy {number}",
   "Language preference order": "Kolejność preferowanych języków",
-  "Larger artwork with the song title below it.": "Większa grafika z tytułem utworu poniżej.",
   "Leave this on Automatic unless Harbor's interface flickers or stutters. This controls the app window, not video playback.":
     "Pozostaw Automatycznie, chyba że interfejs Harbor migocze lub zacina się. Ustawienie dotyczy okna aplikacji, a nie odtwarzania wideo.",
   "Let Harbor stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.":

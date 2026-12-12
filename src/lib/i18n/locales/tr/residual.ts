@@ -253,7 +253,6 @@ const residual: Record<string, string> = {
   "We originally built this as our own personal client. We love {service} so much and wanted to put our own spin on a protocol we use almost daily. It started as a simple, clean player, and as our friends started using it too, it grew into something bigger: watch together, instant play, and a lot more.":
     "Bunu ilk olarak kendi kişisel istemcimiz olarak geliştirdik. {service} hizmetini çok seviyoruz ve neredeyse her gün kullandığımız bir protokole kendi yorumumuzu katmak istedik. Basit ve sade bir oynatıcı olarak başladı; arkadaşlarımız da kullanmaya başlayınca Birlikte İzle, anında oynatma ve çok daha fazlasını sunan daha büyük bir şeye dönüştü.",
   "What is shared": "Paylaşılanlar",
-  "Windows only.": "Yalnızca Windows.",
   Winners: "Kazananlar",
   "Works without a key at low volume; add a key for higher quotas.":
     "Düşük kullanımda anahtarsız çalışır; daha yüksek kotalar için bir anahtar ekleyin.",

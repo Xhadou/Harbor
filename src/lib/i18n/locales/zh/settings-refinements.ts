@@ -9,7 +9,6 @@ const settingsRefinements: Record<string, string> = {
   "30 seconds (default)": "30 秒（默认）",
   "A feature you need does not work.": "你需要的功能无法使用。",
   "A little more you.": "更有你的风格。",
-  "A small card with artwork beside the song title.": "小卡片，封面显示在歌曲名称旁边。",
   "About {service}": "关于 {service}",
   "Account & setup": "账号与设置",
   "Activity from adult addons is never shown on Discord.":
@@ -24,7 +23,6 @@ const settingsRefinements: Record<string, string> = {
   "Add {language}": "添加{language}",
   "Adds definition to edges. High values can create visible halos.":
     "增强边缘清晰度。数值过高可能出现明显光晕。",
-  "Adds the song identification button to the player.": "在播放器中添加歌曲识别按钮。",
   "Adjust how HDR video appears on your screen. Auto is recommended.":
     "调整 HDR 视频在屏幕上的显示效果。建议选择“自动”。",
   "Adjust subtitle size, color, and position for your TV. The preview follows each change.":
@@ -279,9 +277,6 @@ const settingsRefinements: Record<string, string> = {
     "视频如何播放、画面如何呈现，以及剧集之间的行为。",
   "Icons & animation": "图标与动画",
   "Icons, illustrations, and the cat": "图标、插画和猫咪",
-  "Identifies the song with Google Gemini. Get a key at": "使用 Google Gemini 识别歌曲。获取密钥：",
-  "Identify songs with Gemini on Windows. Your provider's usage limits apply.":
-    "在 Windows 上使用 Gemini 识别歌曲。适用服务商的使用限制。",
   "If the remote server is unavailable, stop playback instead of streaming over P2P from this device.":
     "远程服务器不可用时停止播放，而不从此设备通过 P2P 播放。",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
@@ -318,7 +313,6 @@ const settingsRefinements: Record<string, string> = {
   "Keyboard, controller, remotes, and the big-screen build.": "键盘、手柄、遥控器和大屏版本。",
   "Kids avatar {number}": "儿童头像 {number}",
   "Language preference order": "语言优先顺序",
-  "Larger artwork with the song title below it.": "较大的封面图，歌曲名显示在下方。",
   "Leave this on Automatic unless Harbor's interface flickers or stutters. This controls the app window, not video playback.":
     "除非 Harbor 界面闪烁或卡顿，否则保持自动。此项控制应用窗口，不影响视频播放。",
   "Let Harbor stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.":

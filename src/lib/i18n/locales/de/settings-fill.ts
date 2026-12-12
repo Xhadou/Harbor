@@ -50,8 +50,6 @@ const settingsFill: Record<string, string> = {
   "Any model id from openrouter.ai/models works here, including :free variants.":
     "Hier funktioniert jede Modell-ID von openrouter.ai/models, einschließlich :free-Varianten.",
   "Artwork, rows and collections": "Grafiken, Reihen und Sammlungen",
-  "As you scroll, the top bar frosts over the content beneath it. Off by default; it uses a blur, so leave it off on lower-end machines.":
-    "Beim Scrollen legt sich die obere Leiste mit einem Milchglaseffekt über den darunterliegenden Inhalt. Standardmäßig deaktiviert. Da dabei ein Weichzeichner verwendet wird, solltest du die Option auf leistungsschwächeren Geräten ausgeschaltet lassen.",
   "Ask if you're still watching": "Nachfragen, ob du noch zusiehst",
   "Auto-sync subtitles": "Untertitel automatisch synchronisieren",
   "Badges for giving": "Abzeichen fürs Schenken",
@@ -74,7 +72,6 @@ const settingsFill: Record<string, string> = {
   "Choose where you can grab Harbor to drag it around your screen.":
     "Wähle aus, wo du Harbor greifen kannst, um es auf deinem Bildschirm zu verschieben.",
   Classic: "Klassisch",
-  "Clean transparent": "Klar und transparent",
   "Clear caches": "Caches leeren",
   Cleared: "Freigegeben",
   "Clock format": "Uhrzeitformat",
@@ -133,7 +130,6 @@ const settingsFill: Record<string, string> = {
   "For giving more than $100 to charity.": "Für Spenden von mehr als $100 an wohltätige Zwecke.",
   "For the hardest files and the Try again button, Harbor transcribes a little speech on your device and lines the subtitle up to the actual words. Needs a build with the asr-whisper feature and downloads a small model the first time you use it.":
     "Für besonders schwierige Dateien und die Schaltfläche „Erneut versuchen“ transkribiert Harbor auf deinem Gerät einen kurzen Sprachausschnitt und richtet den Untertitel an den tatsächlich gesprochenen Wörtern aus. Erfordert einen Build mit der Funktion asr-whisper und lädt bei der ersten Verwendung ein kleines Modell herunter.",
-  "Frost the top bar on scroll": "Obere Leiste beim Scrollen mit Milchglaseffekt versehen",
   "Fullscreen clock": "Uhr im Vollbildmodus",
   "Funds research into less toxic, more targeted treatments for childhood cancer.":
     "Finanziert die Forschung an weniger toxischen, gezielteren Behandlungen für Krebs bei Kindern.",
@@ -256,7 +252,6 @@ const settingsFill: Record<string, string> = {
   "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
     "Leer lassen, um es ausgeschaltet zu lassen. Gib eine URL ein, um einen eigenen Server zu nutzen. Der private Modus unten beendet in beiden Fällen jeden Kontakt.",
   "Liquid Glass": "Liquid Glass",
-  "Liquid glass": "Liquid Glass",
   "Live TV caches": "Live-TV-Caches",
   "Live TV playlists": "Live-TV-Wiedergabelisten",
   "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
@@ -401,7 +396,6 @@ const settingsFill: Record<string, string> = {
     "Das Betriebssystem zeichnet die nativen Fenstersteuerelemente, daher kann Harbor ihr Aussehen nicht ändern.",
   "Time only, with a subtle shadow.": "Nur Uhrzeit, mit dezentem Schatten.",
   "Top of the screen": "Am oberen Bildschirmrand",
-  "Top-right controls": "Steuerelemente oben rechts",
   Trakt: "Trakt",
   "True fullscreen": "Echter Vollbildmodus",
   "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.":

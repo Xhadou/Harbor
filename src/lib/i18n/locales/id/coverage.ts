@@ -258,7 +258,6 @@ const coverage: Record<string, string> = {
   "A yearly property tax bill": "Tagihan pajak properti tahunan",
   "A-Z": "A-Z",
   "AI & The Future": "AI & Masa Depan",
-  "AI (Gemini)": "AI (Gemini)",
   "AI Search · Groq LPU inference": "Pencarian AI · inferensi Groq LPU",
   "AI Search · natural-language search": "Pencarian AI · pencarian bahasa alami",
   "AI didn't find anything for that. Try rephrasing.":
