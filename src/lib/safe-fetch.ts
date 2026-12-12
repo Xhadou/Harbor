@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { fetch as tauriFetchImpl } from "@tauri-apps/plugin-http";
 import { TrackerBlockedError, isBlockedUrl, noteBlocked } from "./privacy/blocklist";
 import { bridgeOutcome, recordBridge } from "./fetch-bridge-stats";
+import { recordRequest } from "./request-log";
 import {
   allowDirectHost,
   classifyDirectFailure,
@@ -42,6 +43,17 @@ function urlOf(input: RequestInfo | URL): string {
   if (typeof input === "string") return input;
   if (input instanceof URL) return input.href;
   return input.url;
+}
+
+function lengthOf(res: Response): number {
+  try {
+    const header = res.headers.get("content-length");
+    const value = header ? Number(header) : NaN;
+    return Number.isFinite(value) ? value : -1;
+  } catch {
+    // Logging must never fail a request.
+    return -1;
+  }
 }
 
 function countCrossing(kind: BridgeKind, url: string): void {
@@ -258,10 +270,20 @@ async function invokeHarborFetch(
   return request.then(
     (resp) => {
       recordBridge("harborFetch", input, Date.now() - started, "ok");
+      const length = resp.body?.length ?? 0;
+      recordRequest(
+        "bridge",
+        init?.method ?? "GET",
+        input,
+        started,
+        String(resp.status),
+        responseType === "base64" ? Math.floor((length * 3) / 4) : length,
+      );
       return resp;
     },
     (error: unknown) => {
       recordBridge("harborFetch", input, Date.now() - started, bridgeOutcome(error));
+      recordRequest("bridge", init?.method ?? "GET", input, started, bridgeOutcome(error));
       throw error;
     },
   );
@@ -356,10 +378,19 @@ function pluginHttpFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
   return normalizeAbort(tauriFetchImpl(input, init) as Promise<Response>).then(
     (res) => {
       recordBridge("pluginHttp", url, Date.now() - started, "ok");
+      recordRequest(
+        "plugin",
+        init?.method ?? "GET",
+        url,
+        started,
+        String(res.status),
+        lengthOf(res),
+      );
       return res;
     },
     (error: unknown) => {
       recordBridge("pluginHttp", url, Date.now() - started, bridgeOutcome(error));
+      recordRequest("plugin", init?.method ?? "GET", url, started, bridgeOutcome(error));
       throw error;
     },
   );
@@ -448,6 +479,14 @@ function directAttempt(host: string, input: string, init?: RequestInit): Promise
     (res) => {
       release();
       recordBridge("direct", input, Date.now() - started, "ok");
+      recordRequest(
+        "webview",
+        init?.method ?? "GET",
+        input,
+        started,
+        String(res.status),
+        lengthOf(res),
+      );
       clearDirectFailures(host);
       return res;
     },
@@ -460,6 +499,7 @@ function directAttempt(host: string, input: string, init?: RequestInit): Promise
         idempotent: isIdempotent(init?.method),
       });
       recordBridge("direct", input, Date.now() - started, verdict.outcome);
+      recordRequest("webview", init?.method ?? "GET", input, started, verdict.outcome);
       if (verdict.action === "rethrow") {
         if (caller?.aborted) throw new DOMException("Aborted", "AbortError");
         throw error;
@@ -493,7 +533,18 @@ function tauriStringFetch(input: string, init?: RequestInit, timeoutMs = 30000):
 
 function webStringFetch(input: string, init?: RequestInit): Promise<Response> {
   const rewritten = rewriteForWeb(input, init);
-  return fetch(rewritten.url, rewritten.init);
+  const started = Date.now();
+  const method = init?.method ?? "GET";
+  return fetch(rewritten.url, rewritten.init).then(
+    (res) => {
+      recordRequest("webview", method, input, started, String(res.status), lengthOf(res));
+      return res;
+    },
+    (error: unknown) => {
+      recordRequest("webview", method, input, started, bridgeOutcome(error));
+      throw error;
+    },
+  );
 }
 
 function safeFetchInternal(

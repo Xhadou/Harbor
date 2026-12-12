@@ -2340,6 +2340,17 @@ const uiFallback: Record<string, string> = {
   "Restore with sign-ins": "Restore with sign-ins",
   "Some history or settings are too large to sync. What fits still syncs; the rest stays saved on this computer.":
     "Some history or settings are too large to sync. What fits still syncs; the rest stays saved on this computer.",
+  "Request log": "Request log",
+  "If titles, artwork or episode images load slowly, this log shows which requests were slow.":
+    "If titles, artwork or episode images load slowly, this log shows which requests were slow.",
+  "Request timing log": "Request timing log",
+  "How long recent requests took, slowest first. It stays on this device until you send it to someone, and addresses are shortened so keys and account details are left out.":
+    "How long recent requests took, slowest first. It stays on this device until you send it to someone, and addresses are shortened so keys and account details are left out.",
+  "Copy request log": "Copy request log",
+  "Save request log…": "Save request log…",
+  "Request log copied.": "Request log copied.",
+  "Request log saved.": "Request log saved.",
+  "Could not copy the request log.": "Could not copy the request log.",
 };
 
 export default uiFallback;

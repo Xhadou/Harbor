@@ -81,25 +81,8 @@ export async function collectDiagnostics(opts: {
   addonCount: number | null;
   iptvCount: number;
 }): Promise<Diagnostics> {
-  let osName = "unknown";
-  let osVer = "";
   const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
-  if (/windows nt 10/i.test(ua)) osName = "Windows";
-  else if (/mac os x/i.test(ua)) osName = "macOS";
-  else if (/linux/i.test(ua)) osName = "Linux";
-  try {
-    if (typeof window !== "undefined" && "__TAURI_INTERNALS__" in window) {
-      const modName = "@tauri-apps/plugin-os";
-      const osMod: { platform?: () => Promise<string>; version?: () => Promise<string> } =
-        await import(/* @vite-ignore */ modName).catch(() => ({}));
-      try {
-        osName = (await osMod.platform?.()) || osName;
-      } catch {}
-      try {
-        osVer = (await osMod.version?.()) || "";
-      } catch {}
-    }
-  } catch {}
+  const { os: osName, osVersion: osVer } = await readOsInfo();
 
   const viewport =
     typeof window !== "undefined" ? `${window.innerWidth}x${window.innerHeight}` : "";
@@ -124,6 +107,29 @@ export async function collectDiagnostics(opts: {
     mpvProbe,
     recentErrors: getRecentErrors().slice(-20),
   };
+}
+
+export async function readOsInfo(): Promise<{ os: string; osVersion: string }> {
+  let osName = "unknown";
+  let osVer = "";
+  const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
+  if (/windows nt 10/i.test(ua)) osName = "Windows";
+  else if (/mac os x/i.test(ua)) osName = "macOS";
+  else if (/linux/i.test(ua)) osName = "Linux";
+  try {
+    if (typeof window !== "undefined" && "__TAURI_INTERNALS__" in window) {
+      const modName = "@tauri-apps/plugin-os";
+      const osMod: { platform?: () => Promise<string>; version?: () => Promise<string> } =
+        await import(/* @vite-ignore */ modName).catch(() => ({}));
+      try {
+        osName = (await osMod.platform?.()) || osName;
+      } catch {}
+      try {
+        osVer = (await osMod.version?.()) || "";
+      } catch {}
+    }
+  } catch {}
+  return { os: osName, osVersion: osVer };
 }
 
 export async function submitErrorReport(args: {
