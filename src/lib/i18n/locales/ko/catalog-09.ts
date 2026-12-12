@@ -34,8 +34,6 @@ const catalog09: Record<string, string> = {
   "Send a bug report": "버그 신고 보내기",
   "Send a bug report straight to the Harbor team. Screenshots and screen recordings welcome.":
     "Harbor 팀에 버그 신고를 바로 보냅니다. 스크린샷과 화면 녹화를 첨부해 주세요.",
-  "Send audio to specific speakers, headphones or a receiver. System default follows Windows.":
-    "특정 스피커, 헤드폰 또는 리시버로 오디오를 출력합니다. 시스템 기본값은 Windows 설정을 따릅니다.",
   "Send code": "코드 보내기",
   "Send rating": "평가 보내기",
   "Send suggestion": "제안 보내기",

@@ -640,8 +640,6 @@ const appFill: Record<string, string> = {
   Preferring: "優先中",
   "Fix a section": "区間を修正",
   "{n} section fixes. Reset all": "区間修正が{n}件。すべてリセット",
-  "For reliable HDR on this display, switch to True HDR, separate window in Settings.":
-    "このディスプレイでHDRを安定して表示するには、設定で「True HDR、別ウィンドウ」に切り替えてください。",
   "Loading episodes...": "エピソードを読み込んでいます...",
   "Open to load episodes": "開いてエピソードを読み込む",
   "Loading movies...": "映画を読み込んでいます...",

@@ -121,8 +121,6 @@ const used: Record<string, string> = {
   Minecraft: "Minecraft",
   "Modern Russian Series": "Phim bộ Nga hiện đại",
   "Mute all profile songs": "Tắt tiếng tất cả nhạc hồ sơ",
-  "Native 48/60fps motion through your Linux SVP and VapourSynth installation, rendered inside Harbor's embedded player.":
-    "Chuyển động 48/60fps nguyên bản qua bản cài đặt SVP và VapourSynth trên Linux, được kết xuất trong trình phát tích hợp của Harbor.",
   "New Year Classics": "Tác phẩm kinh điển năm mới",
   "Next in {days}d {hours}h": "Tiếp theo sau {days} ngày {hours} giờ",
   "Next in {hours}h {minutes}m": "Tiếp theo sau {hours} giờ {minutes} phút",

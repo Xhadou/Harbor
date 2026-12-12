@@ -1586,15 +1586,7 @@ const settings: Record<string, string> = {
   "HDR-to-SDR tonemapping": "Tonemapping de HDR para SDR",
   "Maps HDR sources to SDR using bt.2446a. Recommended on SDR displays.":
     "Converte fontes HDR para SDR usando bt.2446a. Recomendado para telas SDR.",
-  "HDR in a separate window": "HDR em uma janela separada",
-  "Plays HDR content in its own window so Windows treats it as true HDR (the SDR brightness slider stops dimming it). Turn off HDR-to-SDR tonemapping above to use this on an HDR display.":
-    "Reproduz conteúdo HDR em sua própria janela para que o Windows o trate como HDR verdadeiro (o controle de brilho SDR para de escurecê-lo). Desative o tonemapping de HDR para SDR acima para usar isso em uma tela HDR.",
-  "HDR display mode": "Modo de exibição HDR",
-  "Keeps Harbor embedded but lifts the HDR video onto its own opaque plane with the controls floating above, so Windows shows true HDR without the brightness slider dimming it. Needs HDR-to-SDR tonemapping off.":
-    "Mantém o Harbor incorporado, mas eleva o vídeo HDR para seu próprio plano opaco com os controles flutuando acima, para que o Windows exiba HDR verdadeiro sem que o controle de brilho o escureça. Requer o mapeamento de tons HDR para SDR desativado.",
   "Line-free video mode": "Modo de vídeo sem linhas",
-  "Forces a compatibility present mode that removes a thin bright line some monitors show at the screen edge. Side effects: 4K playback can drop to a slideshow and HDR content looks dimmer (this mode bypasses the HDR display path). Leave OFF unless you see that line. Restart playback to apply.":
-    "Força um modo de compatibilidade de apresentação que remove uma linha fina e clara que alguns monitores mostram na borda da tela. Efeitos colaterais: a reprodução em 4K pode virar uma apresentação de slides e o conteúdo HDR fica mais escuro (esse modo ignora o caminho de exibição HDR). Deixe DESATIVADO a menos que você veja essa linha. Reinicie a reprodução para aplicar.",
   "Motion smoothing": "Suavização de movimento",
   "Interpolates frames for smoother panning, best on anime. Needs a display refresh rate above the video's frame rate, and can stutter on weak GPUs. mpv only.":
     "Interpola quadros para uma panorâmica mais suave, ideal para animes. Requer uma taxa de atualização da tela acima da taxa de quadros do vídeo e pode engasgar em GPUs fracas. Somente mpv.",

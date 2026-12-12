@@ -904,12 +904,6 @@ const catalog10: Record<string, string> = {
   "Toggle Anime4K": "Anime4K 전환",
   "Toggle Fullscreen": "전체 화면 전환",
   "Toggle HDR to SDR": "HDR-SDR 전환",
-  "Toggle RTX Super Resolution": "RTX Super Resolution 전환",
-  "Toggle RTX Video HDR": "RTX Video HDR 전환",
-  "Toggle RTX Video HDR during mpv playback. Unavailable while HDR-to-SDR tonemapping or SVP is active.":
-    "mpv 재생 중 RTX Video HDR을 켜거나 끕니다. HDR-SDR 톤 매핑 또는 SVP가 활성화된 동안에는 사용할 수 없습니다.",
-  "Toggle RTX Video Super Resolution during mpv playback. Unavailable while SVP is active.":
-    "mpv 재생 중 RTX Video Super Resolution을 켜거나 끕니다. SVP가 활성화된 동안에는 사용할 수 없습니다.",
   "Toggle a sleep timer that pauses when this episode ends.":
     "이 에피소드가 끝나면 일시 정지하는 취침 타이머를 켜거나 끕니다.",
   "Toggle filters": "필터 전환",

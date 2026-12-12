@@ -440,8 +440,6 @@ const extra: Record<string, string> = {
   "Keep Watching": "Xem tiếp",
   "Keeps fetching the full torrent in the background, even when paused, so you can pre-buffer big remuxes and scrub a finished file with no re-downloading. Uses more bandwidth and disk; cleaned up when you switch or close like normal.":
     "Tiếp tục tải toàn bộ torrent trong nền ngay cả khi tạm dừng, để bạn có thể tải đệm trước các bản remux lớn và tua trong tệp đã tải xong mà không cần tải lại. Tốn thêm băng thông và dung lượng đĩa; được dọn dẹp như bình thường khi bạn chuyển nguồn hoặc đóng.",
-  "Keeps HDR inside Harbor with the controls floating above the video. Subtitles render on the video. If the control bar does not appear, press Esc or use separate window.":
-    "Giữ HDR trong Harbor với các nút điều khiển nổi trên video. Phụ đề hiển thị trực tiếp trên video. Nếu thanh điều khiển không xuất hiện, hãy nhấn Esc hoặc dùng cửa sổ riêng.",
   "Kids profile": "Hồ sơ trẻ em",
   "Last updated {ago}": "Cập nhật lần cuối {ago}",
   "Leave the show?": "Rời khỏi phim bộ?",
@@ -533,7 +531,6 @@ const extra: Record<string, string> = {
     "Không có nội dung nào khớp với bộ lọc này. Hãy thử danh mục khác hoặc đổi khu vực trong Cài đặt.",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.":
     "Không có gì để gửi. Cả {n} mục trong danh sách xem đều là anime mà Trakt không thể theo dõi.",
-  "Nvidia only": "Chỉ dành cho Nvidia",
   "on disk": "trên ổ đĩa",
   "On shows titles in your metadata language (English by default). Off keeps each title's original language, so anime and foreign films show their native names.":
     "Bật để hiển thị tựa phim bằng ngôn ngữ siêu dữ liệu (mặc định là tiếng Anh). Tắt để giữ nguyên ngôn ngữ gốc của từng tựa phim, nhờ đó anime và phim nước ngoài hiển thị tên nguyên bản.",
@@ -599,8 +596,6 @@ const extra: Record<string, string> = {
     "Lượt phát và điểm đánh giá được đồng bộ từ Harbor sang Trakt.tv.",
   "Plays a muted trailer in the backdrop when you open a title. Click the speaker to unmute. Falls back to the image when no trailer is available.":
     "Phát trailer tắt tiếng trên hình nền khi bạn mở một tựa phim. Nhấp vào loa để bật tiếng. Nếu không có trailer, hệ thống sẽ dùng hình ảnh.",
-  "Plays HDR in its own window so Windows shows real HDR and the SDR brightness slider stops dimming it. The most reliable way to get true HDR.":
-    "Phát HDR trong cửa sổ riêng để Windows hiển thị HDR thực và thanh trượt độ sáng SDR không làm hình ảnh bị tối đi. Đây là cách đáng tin cậy nhất để có HDR thực.",
   "Pop-up position": "Vị trí cửa sổ bật lên",
   "Popular on": "Phổ biến trên",
   Port: "Cổng",
@@ -668,8 +663,6 @@ const extra: Record<string, string> = {
   Romaji: "Romaji",
   "Rotten Tomatoes Popcornmeter, the audience score (%).":
     "Rotten Tomatoes Popcornmeter, điểm khán giả (%).",
-  "RTX Video HDR": "RTX Video HDR",
-  "RTX Video Super Resolution": "RTX Video Super Resolution",
   Running: "Đang chạy",
   "Same file as host": "Cùng tệp với máy chủ",
   "Save .txt": "Lưu .txt",
@@ -709,8 +702,6 @@ const extra: Record<string, string> = {
   "Seek step": "Bước tua",
   "Select all": "Chọn tất cả",
   "Select identified titles to export.": "Chọn các tiêu đề đã nhận diện để xuất.",
-  "Send audio to specific speakers, headphones or a receiver. System default follows Windows.":
-    "Phát âm thanh qua loa, tai nghe hoặc bộ thu cụ thể. Mặc định hệ thống sẽ theo Windows.",
   "Sending to Trakt…": "Đang gửi đến Trakt…",
   "Sending...": "Đang gửi...",
   "Sent {n} to Trakt": "Đã gửi {n} mục đến Trakt",
@@ -906,7 +897,6 @@ const extra: Record<string, string> = {
   "Translate plot descriptions and taglines into the language above. Turn off to keep English overviews.":
     "Dịch mô tả cốt truyện và câu giới thiệu sang ngôn ngữ ở trên. Tắt để giữ phần tổng quan bằng tiếng Anh.",
   "True HDR, embedded": "HDR thực, nhúng",
-  "True HDR, separate window": "HDR thực, cửa sổ riêng",
   "Try a genre": "Thử một thể loại",
   "Tune the size and corner radius of every poster across Home, Discover, and your library. The preview updates live.":
     "Điều chỉnh kích thước và độ bo góc của mọi áp phích trên Trang chủ, Khám phá và thư viện. Bản xem trước cập nhật tức thì.",
@@ -924,10 +914,6 @@ const extra: Record<string, string> = {
   "Unmute trailer": "Bật tiếng đoạn giới thiệu",
   Untitled: "Chưa có tiêu đề",
   "Untitled filter": "Bộ lọc chưa có tên",
-  "Upconverts SDR video to HDR on an Nvidia RTX GPU (turn on RTX Video HDR in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Chuyển đổi video SDR lên HDR trên GPU Nvidia RTX (bật RTX Video HDR trong ứng dụng Nvidia; cần giải mã bằng GPU). Thử nghiệm. Không khả dụng khi SVP đang hoạt động cho video hiện tại.",
-  "Upscales SDR video with AI on an Nvidia RTX GPU (turn on RTX Video Super Resolution in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Nâng cấp độ phân giải video SDR bằng AI trên GPU Nvidia RTX (bật RTX Video Super Resolution trong ứng dụng Nvidia; cần giải mã bằng GPU). Thử nghiệm. Không khả dụng khi SVP đang hoạt động cho video hiện tại.",
   "Upgrade subtitles when better ones load": "Nâng cấp phụ đề khi có bản tốt hơn",
   "Use a custom meta addon you installed (e.g. a localized Cinemeta) for titles and descriptions instead of the built-in Cinemeta. Falls back to Cinemeta if yours has no data.":
     "Dùng tiện ích bổ sung siêu dữ liệu tùy chỉnh đã cài đặt (ví dụ: Cinemeta được bản địa hóa) cho tiêu đề và mô tả thay cho Cinemeta tích hợp. Sẽ dùng Cinemeta nếu tiện ích của bạn không có dữ liệu.",

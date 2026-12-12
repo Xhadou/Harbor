@@ -647,8 +647,6 @@ const sweep: Record<string, string> = {
   "Found peers, no data yet": "Pairs trouvés, aucune donnée pour le moment",
   "Four things worth checking once.": "Quatre points à vérifier une fois.",
   "Fraunces + Inter": "Fraunces + Inter",
-  "Free tier, no usage cap. Windows only.":
-    "Offre gratuite, sans limite d’utilisation. Windows uniquement.",
   "Free, about two minutes. It unlocks Trending, In Theaters, Top Rated and every streaming service row.":
     "Gratuit, environ deux minutes. Débloque les tendances, les films au cinéma, les mieux notés et les rubriques de tous les services de streaming.",
   "Free, two minutes. Unlocks Trending, In Theaters, Top Rated and every service rail.":
@@ -1375,8 +1373,6 @@ const sweep: Record<string, string> = {
   "Rows on Home": "Lignes sur l’accueil",
   Royal: "Royal",
   RPDB: "RPDB",
-  "RTX Super Resolution toggle": "Bouton d’activation de RTX Super Resolution",
-  "RTX Video HDR toggle": "Bouton d’activation de RTX Video HDR",
   Rules: "Règles",
   Ruleset: "Ensemble de règles",
   Run: "Lancer",
@@ -1790,12 +1786,6 @@ const sweep: Record<string, string> = {
   today: "aujourd’hui",
   Together: "Ensemble",
   "Toggle Anime4K": "Activer ou désactiver Anime4K",
-  "Toggle RTX Super Resolution": "Activer ou désactiver RTX Super Resolution",
-  "Toggle RTX Video HDR": "Activer ou désactiver RTX Video HDR",
-  "Toggle RTX Video HDR during mpv playback. Unavailable while HDR-to-SDR tonemapping or SVP is active.":
-    "Activer ou désactiver RTX Video HDR pendant la lecture avec mpv. Indisponible lorsque la conversion tonale HDR vers SDR ou SVP est active.",
-  "Toggle RTX Video Super Resolution during mpv playback. Unavailable while SVP is active.":
-    "Activer ou désactiver RTX Video Super Resolution pendant la lecture avec mpv. Indisponible lorsque SVP est actif.",
   "Tokyo Anime Award Festival": "Tokyo Anime Award Festival",
   Tomorrow: "Demain",
   "Too many tries. Try again in {seconds}s.": "Trop de tentatives. Réessayez dans {seconds} s.",

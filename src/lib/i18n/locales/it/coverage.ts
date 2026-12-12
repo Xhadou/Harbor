@@ -592,8 +592,6 @@ const coverage: Record<string, string> = {
     "Visualizza il file mpv.conf generato dalle regolazioni qui sopra",
   "Seiun Award Winners": "Vincitori del premio Seiun",
   "Seiun Winner": "Vincitore del premio Seiun",
-  "Send audio to specific speakers, headphones or a receiver. System default follows Windows.":
-    "Invia l'audio ad altoparlanti, cuffie o ricevitori specifici. L'opzione predefinita di sistema usa l'impostazione di Windows.",
   "Send code": "Invia codice",
   Serif: "Con grazie",
   "Set as show poster": "Imposta come poster della serie",
@@ -1287,8 +1285,6 @@ const coverage: Record<string, string> = {
   "Off by default. Shows your Letterboxd name, lists and film counts on your profile for anyone who visits. Manage the connection itself in Settings, Letterboxd.":
     "Disattivato per impostazione predefinita. Mostra il nome, le liste e il numero di film di Letterboxd sul tuo profilo a chiunque lo visiti. Gestisci la connessione nelle Impostazioni, alla voce Letterboxd.",
   "Borderless window": "Finestra senza bordi",
-  "True fullscreen covers the whole screen and hides the taskbar, but switching apps can flicker. Borderless window covers the same area with a frameless window, so alt-tab and overlays stay instant. Maximize fills the screen but keeps the taskbar and title bar.":
-    "Lo schermo intero reale occupa tutto lo schermo e nasconde la barra delle applicazioni, ma il passaggio da un'app all'altra può causare sfarfallio. La finestra senza bordi copre la stessa area con una finestra priva di cornice, così alt-tab e gli elementi in sovrimpressione restano immediati. La modalità Ingrandita riempie lo schermo ma mantiene la barra delle applicazioni e la barra del titolo.",
   "Timing sources": "Fonti dei tempi",
   "TheIntroDB · intro and credits timing": "TheIntroDB · tempi di sigla iniziale e titoli di coda",
   "Paste your TheIntroDB API key": "Incolla la tua chiave API TheIntroDB",

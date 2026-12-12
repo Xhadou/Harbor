@@ -457,10 +457,6 @@ const catalog: Record<string, string> = {
   Playlists: "Daftar putar",
   "Plays + ratings sync from Harbor to Trakt.tv.":
     "Riwayat pemutaran + rating disinkronkan dari Harbor ke Trakt.tv.",
-  "Plays HDR content in its own window so Windows treats it as true HDR (the SDR brightness slider stops dimming it). Turn off HDR-to-SDR tonemapping above to use this on an HDR display.":
-    "Memutar konten HDR di jendela tersendiri agar Windows memperlakukannya sebagai HDR asli (penggeser kecerahan SDR tidak lagi meredupkannya). Nonaktifkan pemetaan rona HDR-ke-SDR di atas untuk menggunakannya pada layar HDR.",
-  "Plays HDR in its own window so Windows shows real HDR and the SDR brightness slider stops dimming it. The most reliable way to get true HDR.":
-    "Memutar HDR di jendela tersendiri agar Windows menampilkan HDR asli dan penggeser kecerahan SDR tidak lagi meredupkannya. Cara paling andal untuk mendapatkan HDR asli.",
   "Plays a muted trailer in the backdrop when you open a title. Click the speaker to unmute. Falls back to the image when no trailer is available.":
     "Memutar trailer tanpa suara di latar saat Anda membuka judul. Klik speaker untuk menyalakan suara. Jika trailer tidak tersedia, gambar akan digunakan.",
   "Plays the best stream straight away.": "Langsung memutar stream terbaik.",
@@ -767,10 +763,6 @@ const catalog: Record<string, string> = {
     "Kunci RPDB di atas, https://btttr.cc, atau templat {imdbId}",
   "RPDB · scores baked into posters": "RPDB · skor menyatu dalam poster",
   RTL: "RTL",
-  "RTX Super Resolution toggle": "Tombol RTX Super Resolution",
-  "RTX Video HDR": "RTX Video HDR",
-  "RTX Video HDR toggle": "Tombol RTX Video HDR",
-  "RTX Video Super Resolution": "RTX Video Super Resolution",
   Radius: "Radius",
   "Radius 2": "Radius 2",
   "Radius 3": "Radius 3",

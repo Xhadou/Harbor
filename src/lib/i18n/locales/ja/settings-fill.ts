@@ -316,8 +316,6 @@ const settingsFill: Record<string, string> = {
   "Harbor normally starts its P2P engine at launch so the first P2P stream connects faster. That keeps a DHT node running and talking to the network even when you are not watching anything. Turn this on if you are on a metered or limited connection: the engine then starts the first time you actually play a P2P stream. Takes effect next launch.":
     "通常、Harborは最初のP2Pストリームへすばやく接続できるよう、起動時にP2Pエンジンを開始します。そのため、何も視聴していないときもDHTノードが動作し、ネットワークと通信します。従量制または通信量に制限のある接続では、これをオンにしてください。実際にP2Pストリームを初めて再生したときにエンジンが起動するようになります。次回の起動時から有効になります。",
   "What fullscreen does": "全画面表示の動作",
-  "True fullscreen covers the whole screen and hides the taskbar. Maximize fills the screen but keeps the taskbar and title bar, so you can still switch apps.":
-    "全画面表示では画面全体を使用し、タスクバーを非表示にします。最大化では画面いっぱいに表示しつつ、タスクバーとタイトルバーを残すため、アプリを切り替えられます。",
   "True fullscreen": "全画面表示",
   Maximize: "最大化",
   "Dual subtitles": "2言語字幕",
@@ -504,8 +502,6 @@ const settingsFill: Record<string, string> = {
   "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
     "リアルタイムの顔スキャンではデバイス上のAIモデルが読み込まれ、再生中のRAM、CPU、GPUの使用量が大幅に増える場合があります。Harborの動作が遅くなったり、デバイスが熱くなったりする場合はオフにしてください。",
   "Borderless window": "ボーダーレスウィンドウ",
-  "True fullscreen covers the whole screen and hides the taskbar, but switching apps can flicker. Borderless window covers the same area with a frameless window, so alt-tab and overlays stay instant. Maximize fills the screen but keeps the taskbar and title bar.":
-    "「全画面表示」は画面全体を覆ってタスクバーを隠しますが、アプリを切り替えるときにちらつくことがあります。「ボーダーレスウィンドウ」は枠のないウィンドウで同じ範囲を覆うため、Alt+Tabやオーバーレイが瞬時に切り替わります。「最大化」は画面いっぱいに広がりますが、タスクバーとタイトルバーは残ります。",
 };
 
 export default settingsFill;

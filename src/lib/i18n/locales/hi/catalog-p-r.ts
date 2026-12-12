@@ -406,10 +406,6 @@ const catalogPR: Record<string, string> = {
   "Playlist is too large": "प्लेलिस्ट बहुत बड़ी है",
   Playlists: "प्लेलिस्ट",
   "Plays + ratings sync from Harbor to Trakt.tv.": "Harbor से Trakt.tv पर प्ले और रेटिंग सिंक होते हैं।",
-  "Plays HDR content in its own window so Windows treats it as true HDR (the SDR brightness slider stops dimming it). Turn off HDR-to-SDR tonemapping above to use this on an HDR display.":
-    "HDR कंटेंट को एक अलग विंडो में चलाता है, ताकि Windows उसे असली HDR माने (SDR ब्राइटनेस स्लाइडर अब उसे मंद नहीं करता)। HDR डिस्प्ले पर इसका उपयोग करने के लिए ऊपर HDR-to-SDR टोनमैपिंग बंद करें।",
-  "Plays HDR in its own window so Windows shows real HDR and the SDR brightness slider stops dimming it. The most reliable way to get true HDR.":
-    "HDR को उसकी अपनी विंडो में चलाता है, ताकि Windows असली HDR दिखाए और SDR ब्राइटनेस स्लाइडर उसे मंद करना बंद कर दे। असली HDR पाने का सबसे भरोसेमंद तरीका।",
   "Plays a muted trailer in the backdrop when you open a title. Click the speaker to unmute. Falls back to the image when no trailer is available.":
     "कोई शीर्षक खोलने पर बैकड्रॉप में म्यूट किया हुआ ट्रेलर चलाता है। आवाज़ चालू करने के लिए स्पीकर पर क्लिक करें। ट्रेलर उपलब्ध न होने पर इमेज दिखाई जाती है।",
   "Plays the best stream straight away.": "सबसे अच्छी स्ट्रीम तुरंत चलाता है।",
@@ -711,10 +707,6 @@ const catalogPR: Record<string, string> = {
     "ऊपर दी गई RPDB कुंजी, https://btttr.cc, या एक {imdbId} टेम्पलेट",
   "RPDB · scores baked into posters": "RPDB · पोस्टर में शामिल स्कोर",
   RTL: "RTL",
-  "RTX Super Resolution toggle": "RTX Super Resolution टॉगल",
-  "RTX Video HDR": "RTX Video HDR",
-  "RTX Video HDR toggle": "RTX Video HDR टॉगल",
-  "RTX Video Super Resolution": "RTX Video Super Resolution",
   Radius: "रेडियस",
   "Radius 2": "रेडियस 2",
   "Radius 3": "रेडियस 3",

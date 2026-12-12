@@ -308,8 +308,6 @@ const catalog06: Record<string, string> = {
   "Name your theme": "테마 이름 지정",
   "Names behind the biggest productions": "대형 작품을 이끈 프로듀서",
   "Naming guide": "파일명 안내",
-  "Native 48/60fps motion through your Linux SVP and VapourSynth installation, rendered inside Harbor's embedded player.":
-    "Linux에 설치된 SVP와 VapourSynth를 통해 네이티브 48/60fps 모션을 구현하고 Harbor 내장 플레이어에서 렌더링합니다.",
   "Native libmpv": "네이티브 libmpv",
   "Native to Harbor. No RPDB or ratings addon needed.":
     "Harbor에서 기본 지원합니다. RPDB나 평점 애드온이 필요하지 않습니다.",
@@ -875,7 +873,6 @@ const catalog06: Record<string, string> = {
   "Number 1 answers first when you press Play, unless Settings has a stream priority.":
     "설정에서 스트림 우선순위를 지정하지 않았다면 재생을 누를 때 1번 애드온이 가장 먼저 응답합니다.",
   "Number the titles": "제목에 번호 표시",
-  "Nvidia only": "Nvidia 전용",
   "OMDB daily budget": "OMDB 일일 한도",
   OMDb: "OMDb",
   "OMDb · Rotten Tomatoes scores": "OMDb · Rotten Tomatoes 점수",

@@ -209,8 +209,6 @@ const appFill: Record<string, string> = {
     "Dossiers depuis lesquels Harbor a importé vos films et séries. Relancez l’analyse pour détecter les nouveaux fichiers.",
   "Font name can only use letters, numbers, and spaces.":
     "Le nom de la police ne peut contenir que des lettres, des chiffres et des espaces.",
-  "For reliable HDR on this display, switch to True HDR, separate window in Settings.":
-    "Pour un HDR fiable sur cet écran, choisissez True HDR, fenêtre séparée dans les paramètres.",
   "Force your size, font, and color onto styled subs so every file looks consistent. Best fix if embedded sizes keep changing, or for Arabic and subs showing boxes. Can affect karaoke and signs.":
     "Impose votre taille, votre police et votre couleur aux sous-titres stylisés afin d’obtenir un rendu cohérent pour tous les fichiers. C’est la meilleure solution si la taille des sous-titres intégrés change sans cesse, pour l’arabe ou pour les sous-titres affichant des carrés. Peut affecter le karaoké et les panneaux.",
   "Found peers but no data yet. The torrent may be slow.":

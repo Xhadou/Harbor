@@ -443,8 +443,6 @@ const settings: Record<string, string> = {
   "Keep cached files for": "الاحتفاظ بالملفات المؤقتة لمدة",
   "Keep downloading after you leave": "متابعة التنزيل بعد المغادرة",
   "Keep same source on next episode": "الإبقاء على المصدر نفسه في الحلقة التالية",
-  "Keeps HDR inside Harbor with the controls floating above the video. Subtitles render on the video. If the control bar does not appear, press Esc or use separate window.":
-    "يُبقي HDR داخل Harbor مع طفو عناصر التحكم فوق الفيديو. تُعرض الترجمات على الفيديو. إذا لم يظهر شريط التحكم، فاضغط Esc أو استخدم نافذة منفصلة.",
   "Keeps fetching the full torrent in the background, even when paused, so you can pre-buffer big remuxes and scrub a finished file with no re-downloading. Uses more bandwidth and disk; cleaned up when you switch or close like normal.":
     "يواصل جلب التورنت الكامل في الخلفية، حتى عند الإيقاف المؤقت، لتتمكّن من التخزين المؤقت المسبق لملفات remux الكبيرة والتنقّل عبر ملف مكتمل دون إعادة تنزيل. يستهلك المزيد من البيانات ومساحة القرص؛ ويُنظَّف عند التبديل أو الإغلاق كالمعتاد.",
   "Live preview": "معاينة مباشرة",
@@ -503,7 +501,6 @@ const settings: Record<string, string> = {
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.":
     "لا شيء لإرساله. جميع عناصر قائمة المشاهدة الـ {n} هي أنمي، وهو ما لا يستطيع Trakt تتبّعه.",
   "Nothing usable in that file": "لا شيء قابل للاستخدام في ذلك الملف",
-  "Nvidia only": "Nvidia فقط",
   "On shows titles in your metadata language (English by default). Off keeps each title's original language, so anime and foreign films show their native names.":
     "عند التفعيل، تُعرض العناوين بلغة البيانات الوصفية لديك (الإنجليزية افتراضيًا). عند التعطيل، يُحتفَظ بكل عنوان بلغته الأصلية، فتظهر أسماء الأنمي والأفلام الأجنبية بلغتها الأصلية.",
   "On the card": "على البطاقة",
@@ -550,8 +547,6 @@ const settings: Record<string, string> = {
   "Player log": "سجل المشغّل",
   "Player style": "نمط المشغّل",
   "Player volume sounds": "أصوات مستوى الصوت في المشغّل",
-  "Plays HDR in its own window so Windows shows real HDR and the SDR brightness slider stops dimming it. The most reliable way to get true HDR.":
-    "يشغّل HDR في نافذته الخاصة ليعرض Windows محتوى HDR حقيقيًا ويتوقّف شريط سطوع SDR عن تعتيمه. أكثر طريقة موثوقة للحصول على HDR حقيقي.",
   "Plays a muted trailer in the backdrop when you open a title. Click the speaker to unmute. Falls back to the image when no trailer is available.":
     "يشغّل عرضًا دعائيًا صامتًا في الخلفية عند فتحك لعنوان. انقر على مكبّر الصوت لإلغاء الكتم. يعود إلى الصورة عند عدم توفّر عرض دعائي.",
   "Pop-up position": "موضع النافذة المنبثقة",
@@ -566,8 +561,6 @@ const settings: Record<string, string> = {
   Profiles: "الملفات الشخصية",
   Provider: "المزوّد",
   "Queue drives Next/Previous": "قائمة الانتظار تتحكّم في التالي/السابق",
-  "RTX Video HDR": "RTX Video HDR",
-  "RTX Video Super Resolution": "RTX Video Super Resolution",
   Rating: "التقييم",
   "Re-apply to the window and taskbar now": "إعادة التطبيق على النافذة وشريط المهام الآن",
   "Recolor everything, swap fonts, resize posters, set a wallpaper.":
@@ -630,8 +623,6 @@ const settings: Record<string, string> = {
   "Search languages": "ابحث في اللغات",
   "Search rules by name or pattern…": "ابحث في القواعد بالاسم أو النمط…",
   "Seek step": "خطوة التقديم",
-  "Send audio to specific speakers, headphones or a receiver. System default follows Windows.":
-    "أرسل الصوت إلى مكبّرات صوت أو سماعات رأس أو جهاز استقبال محدّد. يتبع 'الافتراضي للنظام' إعدادات Windows.",
   "Sending to Trakt…": "جارٍ الإرسال إلى Trakt…",
   "Sent {n} to Trakt": "تم إرسال {n} إلى Trakt",
   "Server couldn't start:": "تعذّر بدء الخادم:",
@@ -799,7 +790,6 @@ const settings: Record<string, string> = {
   "Translate plot descriptions and taglines into the language above. Turn off to keep English overviews.":
     "ترجمة أوصاف الحبكة والشعارات إلى اللغة المذكورة أعلاه. عطّل الخيار للإبقاء على الملخصات بالإنجليزية.",
   "True HDR, embedded": "HDR حقيقي، مضمّن",
-  "True HDR, separate window": "HDR حقيقي، نافذة منفصلة",
   "True black menus": "قوائم بأسود حقيقي",
   "Try it": "جرّبه",
   "Tune the size and corner radius of every poster across Home, Discover, and your library. The preview updates live.":
@@ -811,10 +801,6 @@ const settings: Record<string, string> = {
   "Type what you want in plain language and let a model find it. Bring your own API key.":
     "اكتب ما تريده بلغة عادية ودع النموذج يعثر عليه. أحضر مفتاح API الخاص بك.",
   "Untitled filter": "مرشّح بلا عنوان",
-  "Upconverts SDR video to HDR on an Nvidia RTX GPU (turn on RTX Video HDR in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "يرفع فيديو SDR إلى HDR على وحدة معالجة رسومات Nvidia RTX (فعّل RTX Video HDR في تطبيق Nvidia؛ يتطلب فك الترميز عبر GPU). تجريبي. غير متاح أثناء تفعيل SVP للفيديو الحالي.",
-  "Upscales SDR video with AI on an Nvidia RTX GPU (turn on RTX Video Super Resolution in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "يرفع دقة فيديو SDR بالذكاء الاصطناعي على وحدة معالجة رسومات Nvidia RTX (فعّل RTX Video Super Resolution في تطبيق Nvidia؛ يتطلب فك الترميز عبر GPU). تجريبي. غير متاح أثناء تفعيل SVP للفيديو الحالي.",
   "Updating separated settings per profile, which may have reset your theme and keys. Harbor still has your old setup saved. Bring it back on this profile, then reload.":
     "يجري تحديث الإعدادات لتصبح منفصلة لكل ملف شخصي، وقد يكون هذا قد أعاد ضبط سمتك ومفاتيحك. لا يزال Harbor يحتفظ بإعدادك القديم محفوظًا. استعده في هذا الملف الشخصي، ثم أعد التحميل.",
   "Upgrade subtitles when better ones load": "ترقية الترجمة عند تحميل نسخة أفضل",
@@ -2090,15 +2076,7 @@ const settings: Record<string, string> = {
   "HDR-to-SDR tonemapping": "تحويل ألوان HDR إلى SDR",
   "Maps HDR sources to SDR using bt.2446a. Recommended on SDR displays.":
     "يحوّل مصادر HDR إلى SDR باستخدام bt.2446a. موصى به على شاشات SDR.",
-  "HDR in a separate window": "HDR في نافذة منفصلة",
-  "Plays HDR content in its own window so Windows treats it as true HDR (the SDR brightness slider stops dimming it). Turn off HDR-to-SDR tonemapping above to use this on an HDR display.":
-    "يشغّل محتوى HDR في نافذته الخاصة ليعامله Windows كـ HDR حقيقي (يتوقّف شريط سطوع SDR عن تعتيمه). عطّل تحويل ألوان HDR إلى SDR أعلاه لاستخدام هذا على شاشة HDR.",
-  "HDR display mode": "وضع عرض HDR",
-  "Keeps Harbor embedded but lifts the HDR video onto its own opaque plane with the controls floating above, so Windows shows true HDR without the brightness slider dimming it. Needs HDR-to-SDR tonemapping off.":
-    "يبقي Harbor مضمّنًا لكنه يرفع فيديو HDR إلى مستواه المعتم الخاص مع طفو عناصر التحكّم فوقه، ليعرض Windows HDR حقيقيًا دون أن يعتّمه شريط السطوع. يتطلب إيقاف تحويل ألوان HDR إلى SDR.",
   "Line-free video mode": "وضع فيديو بلا خطوط",
-  "Forces a compatibility present mode that removes a thin bright line some monitors show at the screen edge. Side effects: 4K playback can drop to a slideshow and HDR content looks dimmer (this mode bypasses the HDR display path). Leave OFF unless you see that line. Restart playback to apply.":
-    "يفرض وضع عرض متوافق يزيل خطًا ساطعًا رفيعًا تُظهره بعض الشاشات عند حافة الشاشة. آثار جانبية: قد يتحول تشغيل 4K إلى عرض شرائح ويبدو محتوى HDR أكثر تعتيمًا (يتجاوز هذا الوضع مسار عرض HDR). اتركه معطّلًا ما لم ترَ ذلك الخط. أعد تشغيل التشغيل للتطبيق.",
   "Motion smoothing": "تنعيم الحركة",
   "Interpolates frames for smoother panning, best on anime. Needs a display refresh rate above the video's frame rate, and can stutter on weak GPUs. mpv only.":
     "يستوفي الإطارات لتحريك أنعم، أفضل في الأنمي. يتطلب معدّل تحديث شاشة أعلى من معدّل إطارات الفيديو، وقد يتقطّع على بطاقات الرسوم الضعيفة. mpv فقط.",
@@ -2825,8 +2803,6 @@ const settings: Record<string, string> = {
   "{count} titles will never show the content advisory again.":
     "لن يظهر تنبيه المحتوى مرة أخرى لـ {count} عنوانًا.",
   "Borderless window": "نافذة بلا إطار",
-  "True fullscreen covers the whole screen and hides the taskbar, but switching apps can flicker. Borderless window covers the same area with a frameless window, so alt-tab and overlays stay instant. Maximize fills the screen but keeps the taskbar and title bar.":
-    "ملء الشاشة الحقيقي يغطّي الشاشة بالكامل ويخفي شريط المهام، لكن التبديل بين التطبيقات قد يسبّب وميضًا. النافذة بلا إطار تغطّي المساحة نفسها بنافذة بلا حواف، فيبقى التبديل بـ Alt+Tab والطبقات فوريًا. أما التكبير فيملأ الشاشة مع إبقاء شريط المهام وشريط العنوان.",
   "Timing sources": "مصادر التوقيت",
   "TheIntroDB · intro and credits timing": "TheIntroDB · توقيت المقدمة وأسماء الطاقم",
   "Paste your TheIntroDB API key": "الصق مفتاح API الخاص بـ TheIntroDB",

@@ -454,10 +454,6 @@ const settingsFill: Record<string, string> = {
   "Top-right controls": "Controles de la esquina superior derecha",
   "Trial for ${n}": "Prueba por ${n}",
   "True fullscreen": "Pantalla completa real",
-  "True fullscreen covers the whole screen and hides the taskbar, but switching apps can flicker. Borderless window covers the same area with a frameless window, so alt-tab and overlays stay instant. Maximize fills the screen but keeps the taskbar and title bar.":
-    "La pantalla completa real ocupa toda la pantalla y oculta la barra de tareas, pero cambiar de aplicación puede provocar parpadeos. La ventana sin bordes cubre la misma área con una ventana sin marco, de modo que Alt-Tab y las superposiciones siguen siendo instantáneos. Maximizar ocupa la pantalla, pero mantiene la barra de tareas y la barra de título.",
-  "True fullscreen covers the whole screen and hides the taskbar. Maximize fills the screen but keeps the taskbar and title bar, so you can still switch apps.":
-    "La pantalla completa real ocupa toda la pantalla y oculta la barra de tareas. Maximizar ocupa la pantalla, pero mantiene la barra de tareas y la barra de título para que puedas cambiar de aplicación.",
   "Try it for ${n}": "Probar por ${n}",
   "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.":
     "Integra discretos botones de ventana con apariencia nativa en la esquina superior, con etiquetas al pasar el cursor. En macOS se convierten en puntos de semáforo. Se integran con Harbor y parecen parte de la barra de título de tu sistema.",

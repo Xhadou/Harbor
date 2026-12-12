@@ -444,10 +444,6 @@ const settingsFill: Record<string, string> = {
   "Top-right controls": "Commandes en haut à droite",
   "Trial for ${n}": "Essai pendant ${n}",
   "True fullscreen": "Plein écran réel",
-  "True fullscreen covers the whole screen and hides the taskbar, but switching apps can flicker. Borderless window covers the same area with a frameless window, so alt-tab and overlays stay instant. Maximize fills the screen but keeps the taskbar and title bar.":
-    "Le plein écran réel couvre tout l’écran et masque la barre des tâches, mais le changement d’application peut provoquer un scintillement. La fenêtre sans bordure couvre la même surface avec une fenêtre sans cadre : l’alt-tab et les superpositions restent instantanés. L’agrandissement remplit l’écran, mais conserve la barre des tâches et la barre de titre.",
-  "True fullscreen covers the whole screen and hides the taskbar. Maximize fills the screen but keeps the taskbar and title bar, so you can still switch apps.":
-    "Le plein écran réel couvre tout l’écran et masque la barre des tâches. L’agrandissement remplit l’écran, mais conserve la barre des tâches et la barre de titre pour vous permettre de changer d’application.",
   "Try it for ${n}": "Essayez pendant ${n}",
   "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.":
     "Intégrez discrètement des boutons de fenêtre sobres et natifs dans le coin supérieur, avec des libellés au survol. Sur macOS, ils prennent la forme de pastilles tricolores. Ils se fondent dans Harbor tout en donnant l’impression d’appartenir à la barre de titre de votre système.",

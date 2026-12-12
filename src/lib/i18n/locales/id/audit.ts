@@ -423,8 +423,6 @@ const audit: Record<string, string> = {
   "Force your size, font, and color onto styled subs so every file looks consistent. Best fix if embedded sizes keep changing, or for Arabic and subs showing boxes. Can affect karaoke and signs.":
     "Paksa subtitle bergaya menggunakan ukuran, font, dan warna Anda agar tampilan setiap file konsisten. Solusi terbaik jika ukuran subtitle tersemat terus berubah, atau untuk bahasa Arab dan subtitle yang menampilkan kotak. Dapat memengaruhi karaoke dan teks papan.",
   "Forced only": "Hanya subtitle paksa",
-  "Forces a compatibility present mode that removes a thin bright line some monitors show at the screen edge. Side effects: 4K playback can drop to a slideshow and HDR content looks dimmer (this mode bypasses the HDR display path). Leave OFF unless you see that line. Restart playback to apply.":
-    "Memaksa penggunaan present mode kompatibilitas yang menghilangkan garis terang tipis yang muncul di tepi layar pada sebagian monitor. Efek samping: pemutaran 4K dapat berubah menjadi tayangan slide dan konten HDR terlihat lebih redup (mode ini melewati jalur tampilan HDR). Biarkan NONAKTIF kecuali Anda melihat garis tersebut. Mulai ulang pemutaran untuk menerapkannya.",
   "Forces the graphics card on. Smoothest and coolest, but a few old or unusual files may refuse to play. Switch back to Auto if something won't start.":
     "Memaksa kartu grafis tetap aktif. Menghasilkan pemutaran paling mulus dan suhu paling rendah, tetapi beberapa file lama atau tidak umum mungkin tidak dapat diputar. Beralih kembali ke Otomatis jika ada file yang tidak dapat diputar.",
   "Found {n}: {names}. Saved under the wrong id by the 0.9.65 bug, which breaks Continue Watching and Trakt marking.":
@@ -753,8 +751,6 @@ const audit: Record<string, string> = {
   My: "Milik Saya",
   "NVIDIA Image Scaling. A light spatial upscaler and sharpener, an alternative to FSR that runs well on any GPU.":
     "NVIDIA Image Scaling. Peningkat resolusi spasial sekaligus penajam yang ringan, sebagai alternatif FSR yang berjalan lancar di GPU apa pun.",
-  "Native 48/60fps motion through your Linux SVP and VapourSynth installation, rendered inside Harbor's embedded player.":
-    "Gerakan native 48/60fps melalui instalasi Linux SVP dan VapourSynth Anda, dirender di dalam pemutar tersemat Harbor.",
   "Needs artwork-rich titles to feed the hero":
     "Memerlukan judul dengan materi visual lengkap untuk mengisi banner utama",
   "Needs pairing": "Memerlukan penyandingan",
@@ -893,8 +889,6 @@ const audit: Record<string, string> = {
   "Play mode": "Mode pemutaran",
   "Player controls unlocked": "Kunci kontrol pemutar dibuka",
   "Player volume sounds": "Suara saat mengubah volume pemutar",
-  "Plays HDR content in its own window so Windows treats it as true HDR (the SDR brightness slider stops dimming it). Turn off HDR-to-SDR tonemapping above to use this on an HDR display.":
-    "Memutar konten HDR di jendela tersendiri agar Windows memperlakukannya sebagai HDR asli (penggeser kecerahan SDR tidak lagi meredupkannya). Nonaktifkan tonemapping HDR-ke-SDR di atas untuk menggunakannya pada layar HDR.",
   "Point Harbor at a streaming server on another machine, like the Stremio service on a home server. P2P streams download and play from that machine instead of this one.":
     "Arahkan Harbor ke server streaming di perangkat lain, seperti layanan Stremio di server rumah. Stream P2P akan diunduh dan diputar dari perangkat tersebut, bukan perangkat ini.",
   "Point Harbor at your self-hosted library to browse and install sources":
@@ -926,8 +920,6 @@ const audit: Record<string, string> = {
     "Drama tenang, thriller tajam, dan serial yang Anda simpan untuk ditonton sendiri.",
   "Quiet favorites": "Favorit bernuansa tenang",
   "Quietly great, {decade}": "Diam-diam hebat, {decade}",
-  "RTX Super Resolution toggle": "Sakelar RTX Super Resolution",
-  "RTX Video HDR toggle": "Sakelar RTX Video HDR",
   "Raise subtitles": "Geser subtitle ke atas",
   "Raise this if an addon usually shows nothing until you hit refresh a few times.":
     "Naikkan ini jika addon biasanya tidak menampilkan apa pun sampai Anda menekan tombol segarkan beberapa kali.",
@@ -1120,8 +1112,6 @@ const audit: Record<string, string> = {
   "Self-host": "Hosting mandiri",
   "Self-test is disabled while strict remote streaming is on. It downloads a small test file over peer-to-peer on this machine.":
     "Uji mandiri dinonaktifkan saat streaming jarak jauh ketat aktif. Tindakan ini mengunduh file uji kecil melalui peer-to-peer di komputer ini.",
-  "Send audio to specific speakers, headphones or a receiver. System default follows Windows.":
-    "Kirim audio ke speaker, headphone, atau receiver tertentu. Output audio bawaan sistem mengikuti pengaturan Windows.",
   "Send rating": "Kirim penilaian",
   "Send test": "Kirim tes",
   "Sends only the chapter you open to DeepSeek. Volumes, chapters, and metadata stay unchanged.":
@@ -1391,12 +1381,6 @@ const audit: Record<string, string> = {
   "Toggle Anime4K": "Aktifkan/nonaktifkan Anime4K",
   "Toggle Fullscreen": "Aktifkan/nonaktifkan Layar Penuh",
   "Toggle HDR to SDR": "Aktifkan/nonaktifkan HDR ke SDR",
-  "Toggle RTX Super Resolution": "Aktifkan/nonaktifkan RTX Super Resolution",
-  "Toggle RTX Video HDR": "Aktifkan/nonaktifkan RTX Video HDR",
-  "Toggle RTX Video HDR during mpv playback. Unavailable while HDR-to-SDR tonemapping or SVP is active.":
-    "Aktifkan/nonaktifkan RTX Video HDR selama pemutaran mpv. Tidak tersedia saat HDR-to-SDR tonemapping atau SVP aktif.",
-  "Toggle RTX Video Super Resolution during mpv playback. Unavailable while SVP is active.":
-    "Aktifkan/nonaktifkan RTX Video Super Resolution selama pemutaran mpv. Tidak tersedia saat SVP aktif.",
   "Toggle a sleep timer that pauses when this episode ends.":
     "Aktifkan/nonaktifkan pengatur waktu tidur yang menjeda pemutaran saat episode ini berakhir.",
   "Toggle filters": "Aktifkan/nonaktifkan filter",
@@ -1428,8 +1412,6 @@ const audit: Record<string, string> = {
   "Trending tracks star growth across your Harbor visits. Open the addons page again tomorrow and the top risers will appear here.":
     "Sedang Tren melacak pertumbuhan jumlah bintang selama kunjungan Anda ke Harbor. Buka lagi halaman addon besok dan addon dengan kenaikan tertinggi akan muncul di sini.",
   "True fullscreen": "Layar penuh sesungguhnya",
-  "True fullscreen covers the whole screen and hides the taskbar. Maximize fills the screen but keeps the taskbar and title bar, so you can still switch apps.":
-    "Layar penuh sesungguhnya menutupi seluruh layar dan menyembunyikan bilah tugas. Maksimalkan memenuhi layar tetapi tetap menampilkan bilah tugas dan bilah judul, sehingga Anda masih dapat beralih aplikasi.",
   "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.":
     "Tempatkan tombol jendela yang rapi dan tampak seperti bawaan sistem di sudut atas, dengan label saat disorot. Di macOS, tombol ini menjadi titik lampu lalu lintas. Menyatu dengan Harbor sekaligus terasa seperti bilah judul bawaan sistem Anda.",
   "Turn off the native window title bar above to use Harbor's hybrid bar instead.":
@@ -1452,8 +1434,6 @@ const audit: Record<string, string> = {
   "Unmute · M": "Aktifkan suara · M",
   "Upcoming episodes and movies from your Simkl watching and plan-to-watch lists":
     "Episode dan film mendatang dari daftar sedang ditonton dan daftar rencana tontonan Simkl Anda",
-  "Upconverts SDR video to HDR on an Nvidia RTX GPU (turn on RTX Video HDR in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Mengonversi video SDR ke HDR pada GPU Nvidia RTX (aktifkan RTX Video HDR di aplikasi Nvidia; memerlukan dekode GPU). Eksperimental. Tidak tersedia saat SVP aktif untuk video saat ini.",
   "Update queued.": "Pembaruan diantrekan.",
   "Update submitted": "Pembaruan diajukan",
   "Updates & rollback": "Pembaruan & rollback",

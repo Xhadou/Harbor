@@ -1010,8 +1010,6 @@ const catalogDF: Record<string, string> = {
     "लैपटॉप स्पीकर और हेडफ़ोन के लिए। 5.1 या 7.1 सराउंड के लिए मिक्स की गई फ़िल्में दो स्पीकर पर खोखली लग सकती हैं या संवाद धीमे सुनाई दे सकते हैं। यह उन्हें ठीक से डाउनमिक्स करता है।",
   "For now, please open this site on a desktop, or build Harbor from source.":
     "फ़िलहाल, कृपया इस साइट को डेस्कटॉप पर खोलें, या Harbor को सोर्स से बिल्ड करें।",
-  "For reliable HDR on this display, switch to True HDR, separate window in Settings.":
-    'इस डिस्प्ले पर भरोसेमंद HDR के लिए, सेटिंग्स में "True HDR, अलग विंडो" चुनें।',
   "For series and anime, keep playing the rest of the season from the release you first picked. Applies whether Play is instant or manual.":
     "सीरीज़ और ऐनिमे के लिए, सीज़न के बाकी एपिसोड उसी रिलीज़ से चलाते रहें जिसे आपने पहले चुना था। यह प्ले के तुरंत या मैन्युअल होने, दोनों पर लागू होता है।",
   "For the hardest files and the Try again button, Harbor transcribes a little speech on your device and lines the subtitle up to the actual words. Needs a build with the asr-whisper feature and downloads a small model the first time you use it.":
@@ -1039,8 +1037,6 @@ const catalogDF: Record<string, string> = {
   "Forced to 2.39:1, widescreen letterbox": "2.39:1 पर फ़ोर्स किया गया, वाइडस्क्रीन लेटरबॉक्स",
   "Forced to 21:9": "21:9 पर फ़ोर्स किया गया",
   "Forced to 4:3, bars down the sides": "4:3 पर फ़ोर्स किया गया, किनारों पर पट्टियाँ",
-  "Forces a compatibility present mode that removes a thin bright line some monitors show at the screen edge. Side effects: 4K playback can drop to a slideshow and HDR content looks dimmer (this mode bypasses the HDR display path). Leave OFF unless you see that line. Restart playback to apply.":
-    "एक कम्पैटिबिलिटी प्रेज़ेंट मोड ज़बरन लागू करता है, जो कुछ मॉनिटर पर स्क्रीन के किनारे दिखने वाली पतली चमकीली रेखा हटा देता है। दुष्प्रभाव: 4K प्लेबैक स्लाइडशो जैसा हो सकता है और HDR कॉन्टेंट कम चमकीला दिख सकता है (यह मोड HDR डिस्प्ले पथ को बायपास करता है)। जब तक वह रेखा न दिखे, इसे बंद रखें। लागू करने के लिए प्लेबैक फिर से शुरू करें।",
   "Forces the graphics card on. Smoothest and coolest, but a few old or unusual files may refuse to play. Switch back to Auto if something won't start.":
     "ग्राफ़िक्स कार्ड को ज़बरन चालू रखता है। इससे प्लेबैक सबसे सहज रहता है और डिवाइस कम गर्म होता है, लेकिन कुछ पुरानी या असामान्य फ़ाइलें शायद न चलें। अगर कुछ शुरू न हो, तो वापस Auto पर स्विच करें।",
   Forest: "वन",
@@ -1088,7 +1084,6 @@ const catalogDF: Record<string, string> = {
   "Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.":
     "मुफ़्त कुंजी से ट्रेंडिंग, सिनेमाघरों में और हर सेवा के कैटलॉग अनलॉक होते हैं। 60 सेकंड।",
   "Free tier": "मुफ़्त टियर",
-  "Free tier, no usage cap. Windows only.": "मुफ़्त टियर, उपयोग की कोई सीमा नहीं। केवल Windows।",
   "Free torrent + usenet": "मुफ़्त टोरेंट + यूज़नेट",
   "Free, about two minutes. It unlocks Trending, In Theaters, Top Rated and every streaming service row.":
     "मुफ़्त, लगभग दो मिनट। इससे ट्रेंडिंग, सिनेमाघरों में, शीर्ष रेटेड और हर स्ट्रीमिंग सेवा की पंक्ति अनलॉक होती है।",

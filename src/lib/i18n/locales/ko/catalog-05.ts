@@ -577,10 +577,6 @@ const catalog05: Record<string, string> = {
     "전체 화면 재생 중에도 현지 시간을 표시하고 모양을 선택합니다.",
   "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":
     "Harbor의 백엔드를 온라인으로 유지하려면 실제 비용이 들며, 커뮤니티가 부담하지 않도록 ElfHosted에서 이를 지원합니다. 구독자가 되는 것이 이러한 지원을 이어가는 가장 좋은 방법이며, 이는 기부가 아닙니다. 자체 환경에 필요한 안정적인 인프라를 이용하면서 Harbor의 운영도 동시에 지원할 수 있습니다.",
-  "Keeps HDR inside Harbor with the controls floating above the video. Subtitles render on the video. If the control bar does not appear, press Esc or use separate window.":
-    "동영상 위에 컨트롤을 띄운 채 HDR을 Harbor 내에서 유지합니다. 자막은 동영상 위에 표시됩니다. 컨트롤 바가 나타나지 않으면 Esc를 누르거나 별도 창을 사용하세요.",
-  "Keeps Harbor embedded but lifts the HDR video onto its own opaque plane with the controls floating above, so Windows shows true HDR without the brightness slider dimming it. Needs HDR-to-SDR tonemapping off.":
-    "Harbor에 삽입된 상태를 유지하면서 HDR 영상을 별도의 불투명 레이어에 표시하고 컨트롤을 그 위에 띄웁니다. 따라서 Windows에서 밝기 슬라이더로 어두워지지 않는 실제 HDR을 표시합니다. HDR-SDR 톤 매핑을 꺼야 합니다.",
   "Keeps fetching the full torrent in the background, even when paused, so you can pre-buffer big remuxes and scrub a finished file with no re-downloading. Uses more bandwidth and disk; cleaned up when you switch or close like normal.":
     "일시 정지 중에도 백그라운드에서 전체 토렌트를 계속 받아 대용량 리먹스를 미리 버퍼링하고, 다운로드를 반복하지 않고 완료된 파일을 탐색할 수 있습니다. 대역폭과 디스크를 더 사용하며, 평소처럼 소스를 전환하거나 앱을 닫으면 정리됩니다.",
   "Keeps the malware/year/episode-mismatch checks but allows season packs and oversized files. Same as hitting Search wider in the picker.":

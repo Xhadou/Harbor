@@ -135,8 +135,6 @@ const used: Record<string, string> = {
   Minecraft: "Minecraft",
   "Modern Russian Series": "Séries Russas Modernas",
   "Mute all profile songs": "Silenciar todas as músicas de perfil",
-  "Native 48/60fps motion through your Linux SVP and VapourSynth installation, rendered inside Harbor's embedded player.":
-    "Movimento nativo de 48/60fps pela sua instalação de SVP e VapourSynth no Linux, renderizado dentro do player incorporado do Harbor.",
   "New Year Classics": "Clássicos de Ano Novo",
   "New this week": "Novo esta semana",
   "New to the chart": "Novo no ranking",

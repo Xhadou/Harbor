@@ -63,14 +63,9 @@ const catalog11: Record<string, string> = {
   "True Crime": "실화 범죄",
   "True Crime Files": "실화 범죄 파일",
   "True HDR, embedded": "트루 HDR, 내장",
-  "True HDR, separate window": "트루 HDR, 별도 창",
   "True Stories": "실화",
   "True black menus": "완전한 검은색 메뉴",
   "True fullscreen": "진정한 전체 화면",
-  "True fullscreen covers the whole screen and hides the taskbar, but switching apps can flicker. Borderless window covers the same area with a frameless window, so alt-tab and overlays stay instant. Maximize fills the screen but keeps the taskbar and title bar.":
-    "진정한 전체 화면은 화면 전체를 채우고 작업 표시줄을 숨기지만, 앱을 전환할 때 화면이 깜박일 수 있습니다. 테두리 없는 창은 프레임이 없는 창으로 같은 영역을 채우므로 Alt+Tab과 오버레이가 즉시 반응합니다. 최대화는 화면을 채우지만 작업 표시줄과 제목 표시줄은 그대로 유지합니다.",
-  "True fullscreen covers the whole screen and hides the taskbar. Maximize fills the screen but keeps the taskbar and title bar, so you can still switch apps.":
-    "진정한 전체 화면은 화면 전체를 채우고 작업 표시줄을 숨깁니다. 최대화는 작업 표시줄과 제목 표시줄을 유지한 채 화면을 채우므로 앱을 계속 전환할 수 있습니다.",
   "True stories": "실화",
   "TrueHD audio unsupported": "TrueHD 오디오 지원 안 됨",
   "Try a different category or clear your filters.":
@@ -264,8 +259,6 @@ const catalog11: Record<string, string> = {
     "Trakt 관심 목록에 있는 공개 예정 에피소드와 영화입니다.",
   "Upcoming episodes and movies from your saved shows": "저장한 시리즈의 공개 예정 에피소드와 영화",
   "Upcoming items from your watchlist": "관심 목록의 공개 예정 항목",
-  "Upconverts SDR video to HDR on an Nvidia RTX GPU (turn on RTX Video HDR in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Nvidia RTX GPU에서 SDR 영상을 HDR로 업컨버팅합니다(Nvidia 앱에서 RTX Video HDR을 켜야 하며 GPU 디코딩이 필요합니다). 실험적 기능입니다. 현재 영상에 SVP가 활성화된 동안에는 사용할 수 없습니다.",
   Update: "업데이트",
   "Update a theme": "테마 업데이트",
   "Update all": "모두 업데이트",
@@ -309,8 +302,6 @@ const catalog11: Record<string, string> = {
   "Upload your own image": "내 이미지 업로드",
   "Uploading worker, wiring durable object…": "Worker를 업로드하고 Durable Object를 연결하는 중…",
   Uploads: "업로드",
-  "Upscales SDR video with AI on an Nvidia RTX GPU (turn on RTX Video Super Resolution in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Nvidia RTX GPU에서 AI로 SDR 영상의 해상도를 높입니다(Nvidia 앱에서 RTX Video Super Resolution을 켜야 하며 GPU 디코딩이 필요합니다). 실험적 기능입니다. 현재 영상에 SVP가 활성화된 동안에는 사용할 수 없습니다.",
   Upscaling: "업스케일링",
   "Use AniList avatar": "AniList 아바타 사용",
   "Use Cinemeta for title metadata": "제목 메타데이터에 Cinemeta 사용",

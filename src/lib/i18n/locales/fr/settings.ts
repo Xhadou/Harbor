@@ -655,8 +655,6 @@ const settings: Record<string, string> = {
     "Force les menus et les panneaux du lecteur à s’afficher en noir pur, sans tenir compte de la teinte du thème.",
   "Force your font, size, and color onto styled subs. Use this for Arabic or any subs showing boxes. Can affect karaoke and signs.":
     "Impose votre police, votre taille et votre couleur aux sous-titres stylisés. Utilisez cette option pour l’arabe ou pour tout sous-titre affichant des carrés. Peut affecter le karaoké et les panneaux.",
-  "Forces a compatibility present mode that removes a thin bright line some monitors show at the screen edge. Side effects: 4K playback can drop to a slideshow and HDR content looks dimmer (this mode bypasses the HDR display path). Leave OFF unless you see that line. Restart playback to apply.":
-    "Force un mode de présentation compatible qui supprime la fine ligne lumineuse visible au bord de l’écran sur certains moniteurs. Effets secondaires : la lecture en 4K peut se transformer en diaporama et les contenus HDR paraissent plus sombres, car ce mode contourne le chemin d’affichage HDR. Laissez cette option DÉSACTIVÉE sauf si vous voyez cette ligne. Redémarrez la lecture pour appliquer la modification.",
   "Forces the graphics card on. Smoothest and coolest, but a few old or unusual files may refuse to play. Switch back to Auto if something won't start.":
     "Maintient la carte graphique activée. Offre la lecture la plus fluide et chauffe le moins, mais certains fichiers anciens ou inhabituels peuvent refuser de se lancer. Revenez au mode Auto si un contenu ne démarre pas.",
   "Forest sidebar": "Barre latérale Forêt",
@@ -762,8 +760,6 @@ const settings: Record<string, string> = {
   "Hard stroke around each letter. High contrast.":
     "Trait net autour de chaque lettre. Contraste élevé.",
   "Hardware acceleration": "Accélération matérielle",
-  "HDR display mode": "Mode d’affichage HDR",
-  "HDR in a separate window": "HDR dans une fenêtre distincte",
   "HDR only": "HDR uniquement",
   "HDR-to-SDR tonemapping": "Mappage tonal HDR vers SDR",
   "Heads up": "Attention",
@@ -944,8 +940,6 @@ const settings: Record<string, string> = {
     "Conserver l’apparence d’origine, mais appliquer vos réglages de taille et de position.",
   "Keep the presence visible when playback is paused.":
     "Maintenir la présence visible lorsque la lecture est en pause.",
-  "Keeps Harbor embedded but lifts the HDR video onto its own opaque plane with the controls floating above, so Windows shows true HDR without the brightness slider dimming it. Needs HDR-to-SDR tonemapping off.":
-    "Maintient Harbor intégré, mais place la vidéo HDR sur son propre plan opaque, avec les commandes flottant au-dessus. Windows affiche ainsi un véritable HDR sans que le curseur de luminosité ne l’assombrisse. Nécessite la désactivation du mappage des tons HDR vers SDR.",
   "Keeps the malware/year/episode-mismatch checks but allows season packs and oversized files. Same as hitting Search wider in the picker.":
     "Conserve les vérifications de logiciels malveillants, d’année et de correspondance des épisodes, mais autorise les packs de saisons et les fichiers surdimensionnés. Équivaut à sélectionner Élargir la recherche dans le sélecteur.",
   "Key rejected. Check it on Library & metadata.":
@@ -1267,8 +1261,6 @@ const settings: Record<string, string> = {
   "Player style": "Style du lecteur",
   "Player title": "Titre du lecteur",
   "Player volume sounds": "Sons du volume du lecteur",
-  "Plays HDR content in its own window so Windows treats it as true HDR (the SDR brightness slider stops dimming it). Turn off HDR-to-SDR tonemapping above to use this on an HDR display.":
-    "Lit le contenu HDR dans sa propre fenêtre afin que Windows le traite comme du véritable HDR (le curseur de luminosité SDR ne l’assombrit plus). Désactivez ci-dessus le mappage tonal HDR vers SDR pour utiliser cette option sur un écran HDR.",
   "Please add your TMDB API key in the Library & Metadata settings to view this folder.":
     "Ajoutez votre clé API TMDB dans les paramètres Bibliothèque et métadonnées pour afficher ce dossier.",
   "PNG, GIF, WebP, or SVG. Animated GIFs play.": "PNG, GIF, WebP ou SVG. Les GIF animés sont lus.",

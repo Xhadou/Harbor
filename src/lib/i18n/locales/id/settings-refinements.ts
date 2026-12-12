@@ -720,8 +720,6 @@ const settingsRefinements: Record<string, string> = {
     "Menggunakan perender GPU lama untuk kartu grafis yang bermasalah dengan perender modern.",
   "Uses the processor to decode video. Try this if hardware decoding causes picture problems.":
     "Menggunakan prosesor untuk mendekode video. Coba jika dekode perangkat keras menyebabkan masalah gambar.",
-  "Uses your Linux SVP and VapourSynth installation to smooth motion inside Harbor's player.":
-    "Menggunakan instalasi SVP dan VapourSynth di Linux untuk menghaluskan gerakan dalam pemutar Harbor.",
   "Video quality": "Kualitas video",
   "View generated mpv options": "Lihat opsi mpv yang dihasilkan",
   "Volume pop-up": "Pop-up volume",

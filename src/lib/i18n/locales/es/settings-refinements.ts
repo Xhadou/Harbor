@@ -725,8 +725,6 @@ const settingsRefinements: Record<string, string> = {
     "Usa el renderizador de GPU antiguo para tarjetas gráficas con problemas con el moderno.",
   "Uses the processor to decode video. Try this if hardware decoding causes picture problems.":
     "Usa el procesador para decodificar vídeo. Pruébalo si la decodificación por hardware causa problemas de imagen.",
-  "Uses your Linux SVP and VapourSynth installation to smooth motion inside Harbor's player.":
-    "Usa tu instalación de SVP y VapourSynth en Linux para suavizar el movimiento en el reproductor de Harbor.",
   "Video quality": "Calidad de vídeo",
   "View generated mpv options": "Ver opciones mpv generadas",
   "Volume pop-up": "Indicador de volumen",

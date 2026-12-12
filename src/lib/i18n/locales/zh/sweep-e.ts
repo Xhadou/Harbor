@@ -506,7 +506,6 @@ const sweepE: Record<string, string> = {
   "RPDB key above, https://btttr.cc, or a {imdbId} template":
     "使用上方的 RPDB 密钥、https://btttr.cc，或包含 {imdbId} 的模板",
   RTL: "RTL",
-  "RTX Super Resolution toggle": "RTX Super Resolution 开关",
   "Rubber-Faced Genius": "橡皮脸天才",
   "Rule notify channels": "规则通知渠道",
   Rules: "规则",

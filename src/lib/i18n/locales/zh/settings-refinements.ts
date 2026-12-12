@@ -673,8 +673,6 @@ const settingsRefinements: Record<string, string> = {
     "对新版渲染器有兼容性问题的显卡使用旧版 GPU 渲染器。",
   "Uses the processor to decode video. Try this if hardware decoding causes picture problems.":
     "使用处理器解码视频。硬件解码导致画面问题时可尝试此项。",
-  "Uses your Linux SVP and VapourSynth installation to smooth motion inside Harbor's player.":
-    "使用 Linux 上安装的 SVP 和 VapourSynth，在 Harbor 播放器中平滑运动。",
   "Video quality": "视频画质",
   "View generated mpv options": "查看生成的 mpv 选项",
   "Volume pop-up": "音量弹出框",

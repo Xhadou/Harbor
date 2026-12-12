@@ -323,11 +323,7 @@ const playback: Record<string, string> = {
   "Embed mpv inside Harbor window": "将 mpv 嵌入 Harbor 窗口",
   "Renders mpv inline so playback lives in Harbor itself. Disable to open it in a separate window instead.":
     "在 Harbor 中内嵌渲染 mpv，让播放直接在 Harbor 内进行。禁用后将在单独窗口中打开。",
-  "Keeps Harbor embedded but lifts the HDR video onto its own opaque plane with the controls floating above, so Windows shows true HDR without the brightness slider dimming it. Needs HDR-to-SDR tonemapping off.":
-    "保持 Harbor 内嵌显示，但将 HDR 视频置于独立的不透明平面上，并让控件浮于其上，使 Windows 显示真正的 HDR，且不会被亮度滑块调暗。需要关闭 HDR 转 SDR 色调映射。",
   "Line-free video mode": "无亮线视频模式",
-  "Forces a compatibility present mode that removes a thin bright line some monitors show at the screen edge. Side effects: 4K playback can drop to a slideshow and HDR content looks dimmer (this mode bypasses the HDR display path). Leave OFF unless you see that line. Restart playback to apply.":
-    "强制使用兼容性呈现模式，以消除某些显示器屏幕边缘出现的细亮线。副作用：4K 播放可能卡成幻灯片，HDR 内容也会变暗（此模式会绕过 HDR 显示路径）。除非看到该亮线，否则请保持关闭。重新开始播放后生效。",
   "Interpolates frames for smoother panning, best on anime. Needs a display refresh rate above the video's frame rate, and can stutter on weak GPUs. mpv only.":
     "通过插帧让平移画面更流畅，最适合动漫。显示器刷新率需高于视频帧率，性能较弱的 GPU 可能会卡顿。仅限 mpv。",
   "Direct P2P streaming": "P2P 直接播放",
@@ -670,8 +666,6 @@ const playback: Record<string, string> = {
     "如果视频流或视频播放器出现异常，请导出播放器日志并附在上方。日志会保存到“下载”文件夹。",
   "Keeps fetching the full torrent in the background, even when paused, so you can pre-buffer big remuxes and scrub a finished file with no re-downloading. Uses more bandwidth and disk; cleaned up when you switch or close like normal.":
     "即使暂停，也会在后台继续下载完整种子内容，因此你可以预缓冲大型 Remux 资源，并在下载完成后随意拖动播放而无需重新下载。此功能会占用更多带宽和磁盘空间；切换来源或关闭时会照常清理。",
-  "Keeps HDR inside Harbor with the controls floating above the video. Subtitles render on the video. If the control bar does not appear, press Esc or use separate window.":
-    "在 Harbor 内播放 HDR 内容，控件悬浮在视频上方。字幕会渲染在视频上。如果控制栏未显示，请按 Esc 或使用独立窗口。",
   "Low-level knobs for the peer-to-peer engine, plus quick ways to grab debug info when a stream misbehaves.":
     "点对点引擎的底层参数，以及视频流异常时快速获取调试信息的方式。",
   Pause: "暂停",
@@ -683,15 +677,11 @@ const playback: Record<string, string> = {
   "Pick which audio and subtitle languages Harbor reaches for first.":
     "选择 Harbor 优先使用的音频和字幕语言。",
   "Player log": "播放器日志",
-  "RTX Video HDR": "RTX Video HDR",
-  "RTX Video Super Resolution": "RTX Video Super Resolution",
   "Saved stream filters": "已保存视频流筛选条件",
   "Saved to Downloads as harbor-mpv-log.txt": "已作为 harbor-mpv-log.txt 保存到“下载”文件夹",
   "Scroll cast left": "向左滚动演员列表",
   "Scroll cast right": "向右滚动演员列表",
   "Seek step": "跳转步长",
-  "Send audio to specific speakers, headphones or a receiver. System default follows Windows.":
-    "将音频输出到指定的扬声器、耳机或接收器。选择系统默认时将跟随 Windows 设置。",
   "Set to where the video is right now": "设为视频当前播放位置",
   "Show a quick volume overlay when you change volume with the player controls hidden, so keyboard and scroll wheel changes are always visible.":
     "播放器控件隐藏时，更改音量会显示简洁的音量浮层，确保键盘和滚轮操作始终可见。",
@@ -726,10 +716,6 @@ const playback: Record<string, string> = {
   "The lighter fill showing how much is buffered or downloaded ahead. It hides automatically once a stream is fully cached (green dot).":
     "较浅的填充部分表示已提前缓冲或下载的进度。内容完全缓存后（绿色圆点），它会自动隐藏。",
   "Torrent name": "种子名称",
-  "Upconverts SDR video to HDR on an Nvidia RTX GPU (turn on RTX Video HDR in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "使用 Nvidia RTX GPU 将 SDR 视频上转换为 HDR（请在 Nvidia 应用中开启 RTX Video HDR；需要 GPU 解码）。此功能为实验性功能。当前视频启用 SVP 时不可用。",
-  "Upscales SDR video with AI on an Nvidia RTX GPU (turn on RTX Video Super Resolution in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "使用 Nvidia RTX GPU 通过 AI 放大 SDR 视频（请在 Nvidia 应用中开启 RTX Video Super Resolution；需要 GPU 解码）。此功能为实验性功能。当前视频启用 SVP 时不可用。",
   "Video {n}": "视频 {n}",
   "Volume pop-up while watching": "观看时显示音量弹窗",
   "What Play does when a movie or episode also exists on your disk. Autoplay always prefers the local copy unless set to Stream.":
@@ -766,8 +752,6 @@ const playback: Record<string, string> = {
     "Harbor 会通过 VapourSynth 加载原生 svpflow 滤镜，并在可用时启动 SVP Manager。重启播放后生效。",
   "Harbor's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
     "用于 Harbor 自身的菜单和标签。字幕语言可稍后设置，这两项都能在设置中更改。",
-  "Native 48/60fps motion through your Linux SVP and VapourSynth installation, rendered inside Harbor's embedded player.":
-    "通过 Linux 上安装的 SVP 和 VapourSynth 实现原生 48/60fps 运动画面，并在 Harbor 内置播放器中渲染。",
   "Shows a small green dot on the player's subtitle button while a subtitle track is active. Turn it off if you would rather keep the controls clean.":
     "当字幕轨启用时，播放器的字幕按钮上会显示一个绿色小圆点。如果你希望控件更简洁，可以将其关闭。",
   "Subtitle indicator dot": "字幕指示圆点",
@@ -871,7 +855,6 @@ const playback: Record<string, string> = {
     "将此播放器样式的所有控件、图标和选项恢复为初始状态。",
   "Quality badge style": "画质徽标样式",
   "Quality unverified": "画质未验证",
-  "RTX Video HDR toggle": "RTX Video HDR 开关",
   "Real-Debrid, TorBox, AllDebrid and Premiumize all have brief outages where they stop returning links. Wait a few minutes and try again, or check the service's status page.":
     "Real-Debrid、TorBox、AllDebrid 和 Premiumize 偶尔会短暂中断并停止返回链接。请等待几分钟后重试，或查看服务状态页面。",
   "Reference quality, very heavy.": "参考级画质，性能开销极高。",
@@ -923,11 +906,6 @@ const playback: Record<string, string> = {
   "This source isn't cached on your debrid, so Harbor would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.":
     "此来源尚未缓存在你的 debrid 服务中，因此 Harbor 会直接从对等节点拉取。开始播放可能需要片刻，做种人数较少的种子可能会缓冲。",
   "This source rejected the stream": "此来源拒绝了该流",
-  "Toggle RTX Video HDR": "开启或关闭 RTX Video HDR",
-  "Toggle RTX Video HDR during mpv playback. Unavailable while HDR-to-SDR tonemapping or SVP is active.":
-    "在 mpv 播放期间切换 RTX Video HDR。启用 HDR 转 SDR 色调映射或 SVP 时不可用。",
-  "Toggle RTX Video Super Resolution during mpv playback. Unavailable while SVP is active.":
-    "在 mpv 播放期间切换 RTX Video Super Resolution。启用 SVP 时不可用。",
   "P2P streaming": "P2P 流媒体播放",
   "Unsaved changes to your layout, time format and volume style.":
     "布局、时间格式和音量样式有未保存的更改。",
@@ -1093,8 +1071,6 @@ const playback: Record<string, string> = {
   "{count} titles will never show the content advisory again.#few":
     "有 {count} 部作品将不再显示内容警告。",
   "Borderless window": "无边框窗口",
-  "True fullscreen covers the whole screen and hides the taskbar, but switching apps can flicker. Borderless window covers the same area with a frameless window, so alt-tab and overlays stay instant. Maximize fills the screen but keeps the taskbar and title bar.":
-    "“真全屏”会占满整个屏幕并隐藏任务栏，但切换应用时可能出现闪烁。“无边框窗口”用无边框的窗口覆盖同样的区域，因此 Alt+Tab 和悬浮界面都能即时响应。“最大化”会填满屏幕，但保留任务栏和标题栏。",
   "Timing sources": "时间点来源",
   "TheIntroDB · intro and credits timing": "TheIntroDB · 片头和片尾时间点",
   "Paste your TheIntroDB API key": "粘贴你的 TheIntroDB API 密钥",

@@ -320,8 +320,6 @@ const appFill: Record<string, string> = {
     "Ordner, aus denen Harbor deine Filme und Serien importiert hat. Erneut durchsuchen, um neue Dateien zu erfassen.",
   "Font name can only use letters, numbers, and spaces.":
     "Der Schriftname darf nur Buchstaben, Zahlen und Leerzeichen enthalten.",
-  "For reliable HDR on this display, switch to True HDR, separate window in Settings.":
-    "Wechsle für zuverlässiges HDR auf diesem Bildschirm in den Einstellungen zu „True HDR, separates Fenster“.",
   "Force your size, font, and color onto styled subs so every file looks consistent. Best fix if embedded sizes keep changing, or for Arabic and subs showing boxes. Can affect karaoke and signs.":
     "Erzwingt deine Einstellungen für Größe, Schriftart und Farbe bei formatierten Untertiteln, damit jede Datei einheitlich aussieht. Die beste Lösung, wenn sich eingebettete Größen ständig ändern, oder für arabische Untertitel und Untertitel, bei denen Kästchen statt Zeichen angezeigt werden. Kann Karaoke und Schilder beeinträchtigen.",
   "Forward 10s": "10 Sek. vorspulen",

@@ -712,8 +712,6 @@ const settingsRefinements: Record<string, string> = {
     "Dùng bộ dựng hình GPU cũ cho card đồ họa gặp vấn đề với bộ dựng hình hiện đại.",
   "Uses the processor to decode video. Try this if hardware decoding causes picture problems.":
     "Dùng bộ xử lý để giải mã video. Thử nếu giải mã phần cứng gây lỗi hình ảnh.",
-  "Uses your Linux SVP and VapourSynth installation to smooth motion inside Harbor's player.":
-    "Dùng SVP và VapourSynth đã cài trên Linux để làm mượt chuyển động trong trình phát Harbor.",
   "Video quality": "Chất lượng video",
   "View generated mpv options": "Xem tùy chọn mpv đã tạo",
   "Volume pop-up": "Bảng âm lượng",

@@ -395,8 +395,6 @@ const catalog05: Record<string, string> = {
     "Do głośników laptopa i słuchawek. Filmy zmiksowane z dźwiękiem przestrzennym 5.1 lub 7.1 mogą na dwóch głośnikach brzmieć pusto albo mieć zbyt ciche dialogi. Ta opcja prawidłowo miksuje je do dwóch kanałów.",
   "For now, please open this site on a desktop, or build Harbor from source.":
     "Na razie otwórz tę stronę na komputerze lub skompiluj Harbor z kodu źródłowego.",
-  "For reliable HDR on this display, switch to True HDR, separate window in Settings.":
-    "Aby niezawodnie korzystać z HDR na tym ekranie, w Ustawieniach wybierz opcję True HDR, osobne okno.",
   "For series and anime, keep playing the rest of the season from the release you first picked. Applies whether Play is instant or manual.":
     "W przypadku seriali i anime odtwarzaj pozostałe odcinki sezonu z wydania wybranego na początku. Dotyczy to zarówno natychmiastowego, jak i ręcznego odtwarzania.",
   "For the hardest files and the Try again button, Harbor transcribes a little speech on your device and lines the subtitle up to the actual words. Needs a build with the asr-whisper feature and downloads a small model the first time you use it.":
@@ -425,8 +423,6 @@ const catalog05: Record<string, string> = {
   "Forced to 2.39:1, widescreen letterbox": "Wymuszony format 2,39:1, panoramiczny obraz z pasami",
   "Forced to 21:9": "Wymuszony format 21:9",
   "Forced to 4:3, bars down the sides": "Wymuszony format 4:3, pasy po bokach",
-  "Forces a compatibility present mode that removes a thin bright line some monitors show at the screen edge. Side effects: 4K playback can drop to a slideshow and HDR content looks dimmer (this mode bypasses the HDR display path). Leave OFF unless you see that line. Restart playback to apply.":
-    "Wymusza zgodny tryb prezentacji, który usuwa cienką jasną linię widoczną na krawędzi ekranu na niektórych monitorach. Skutki uboczne: odtwarzanie 4K może zamienić się w pokaz slajdów, a treści HDR wyglądają ciemniej (ten tryb omija ścieżkę wyświetlania HDR). Pozostaw WYŁĄCZONE, chyba że widzisz tę linię. Uruchom odtwarzanie ponownie, aby zastosować zmianę.",
   "Forces the graphics card on. Smoothest and coolest, but a few old or unusual files may refuse to play. Switch back to Auto if something won't start.":
     "Wymusza użycie karty graficznej. Zapewnia najpłynniejsze odtwarzanie i najniższą temperaturę, ale niektóre stare lub nietypowe pliki mogą się nie odtwarzać. Jeśli coś się nie uruchamia, wróć do trybu automatycznego.",
   Forest: "Las",
@@ -471,7 +467,6 @@ const catalog05: Record<string, string> = {
   "Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.":
     "Bezpłatny klucz odblokowuje sekcje Popularne i W kinach oraz katalogi poszczególnych serwisów. Zajmie to 60 sekund.",
   "Free tier": "Plan bezpłatny",
-  "Free tier, no usage cap. Windows only.": "Bezpłatny plan bez limitu użycia. Tylko Windows.",
   "Free torrent + usenet": "Darmowe torrenty i Usenet",
   "Free, about two minutes. It unlocks Trending, In Theaters, Top Rated and every streaming service row.":
     "Bezpłatnie, około dwóch minut. Odblokowuje sekcje Popularne, W kinach i Najwyżej oceniane oraz rzędy wszystkich serwisów streamingowych.",
@@ -687,8 +682,6 @@ const catalog05: Record<string, string> = {
   "Gun-Fu": "Gun-Fu",
   H: "godz.",
   HDR: "HDR",
-  "HDR display mode": "Tryb wyświetlania HDR",
-  "HDR in a separate window": "HDR w osobnym oknie",
   "HDR only": "Tylko HDR",
   "HDR to SDR toggle": "Przełącznik HDR na SDR",
   "HDR to SDR: Off": "HDR na SDR: wył.",

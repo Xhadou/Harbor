@@ -31,7 +31,6 @@ const catalog: Record<string, string> = {
   "Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.":
     "Kunci gratis membuka Sedang Tren, Di Bioskop, dan katalog per layanan. 60 detik.",
   "Free tier": "Paket gratis",
-  "Free tier, no usage cap. Windows only.": "Paket gratis, tanpa batas penggunaan. Khusus Windows.",
   "Free torrent + usenet": "Torrent + usenet gratis",
   "Free, about two minutes. It unlocks Trending, In Theaters, Top Rated and every streaming service row.":
     "Gratis, sekitar dua menit. Membuka Sedang Tren, Di Bioskop, Berperingkat Teratas, dan setiap baris layanan streaming.",
@@ -271,8 +270,6 @@ const catalog: Record<string, string> = {
   "Gun-Fu": "Gun-Fu",
   H: "H",
   HDR: "HDR",
-  "HDR display mode": "Mode tampilan HDR",
-  "HDR in a separate window": "HDR di jendela terpisah",
   "HDR only": "Hanya HDR",
   "HDR to SDR toggle": "Tombol HDR ke SDR",
   "HDR to SDR: Off": "HDR ke SDR: Nonaktif",

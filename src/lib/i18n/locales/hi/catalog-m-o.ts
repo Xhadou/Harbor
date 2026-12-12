@@ -377,8 +377,6 @@ const catalogMO: Record<string, string> = {
   "Name your theme": "अपनी थीम को नाम दें",
   "Names behind the biggest productions": "सबसे बड़े प्रोडक्शन के पीछे के लोग",
   "Naming guide": "नामकरण गाइड",
-  "Native 48/60fps motion through your Linux SVP and VapourSynth installation, rendered inside Harbor's embedded player.":
-    "आपके Linux SVP और VapourSynth इंस्टॉलेशन के ज़रिए नेटिव 48/60fps मोशन, जिसे Harbor के एम्बेडेड प्लेयर में रेंडर किया जाता है।",
   "Native libmpv": "नेटिव libmpv",
   "Native to Harbor. No RPDB or ratings addon needed.":
     "Harbor की अपनी सुविधा। RPDB या रेटिंग ऐडऑन की ज़रूरत नहीं।",
@@ -952,7 +950,6 @@ const catalogMO: Record<string, string> = {
   "Number 1 answers first when you press Play, unless Settings has a stream priority.":
     "प्ले दबाने पर नंबर 1 पहले जवाब देता है, जब तक कि सेटिंग्स में किसी स्ट्रीम को प्राथमिकता न दी गई हो।",
   "Number the titles": "शीर्षकों को नंबर दें",
-  "Nvidia only": "केवल Nvidia",
   OK: "ठीक है",
   "OMDB daily budget": "OMDB का दैनिक बजट",
   OMDb: "OMDb",

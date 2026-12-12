@@ -707,8 +707,6 @@ const settingsRefinements: Record<string, string> = {
     "يستخدم عارض GPU الأقدم لبطاقات الرسوميات التي تواجه مشاكل مع العارض الحديث.",
   "Uses the processor to decode video. Try this if hardware decoding causes picture problems.":
     "يستخدم المعالج لفك ترميز الفيديو. جرّبه إذا تسبب فك الترميز العتادي في مشاكل بالصورة.",
-  "Uses your Linux SVP and VapourSynth installation to smooth motion inside Harbor's player.":
-    "يستخدم تثبيت SVP وVapourSynth على Linux لتنعيم الحركة داخل مشغّل Harbor.",
   "Video quality": "جودة الفيديو",
   "View generated mpv options": "عرض خيارات mpv المُنشأة",
   "Volume pop-up": "نافذة مستوى الصوت",

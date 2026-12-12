@@ -446,10 +446,6 @@ const settingsFill: Record<string, string> = {
   Trakt: "Trakt",
   "Trial for ${n}": "Testversion für ${n}",
   "True fullscreen": "Echter Vollbildmodus",
-  "True fullscreen covers the whole screen and hides the taskbar, but switching apps can flicker. Borderless window covers the same area with a frameless window, so alt-tab and overlays stay instant. Maximize fills the screen but keeps the taskbar and title bar.":
-    "Der echte Vollbildmodus nimmt den gesamten Bildschirm ein und blendet die Taskleiste aus, beim Wechseln zwischen Apps kann es jedoch flackern. Das rahmenlose Fenster deckt denselben Bereich mit einem Fenster ohne Rahmen ab, sodass Alt+Tab und Overlays sofort reagieren. Ein maximiertes Fenster füllt den Bildschirm, lässt aber Taskleiste und Titelleiste sichtbar.",
-  "True fullscreen covers the whole screen and hides the taskbar. Maximize fills the screen but keeps the taskbar and title bar, so you can still switch apps.":
-    "Der echte Vollbildmodus nimmt den gesamten Bildschirm ein und blendet die Taskleiste aus. Ein maximiertes Fenster füllt den Bildschirm, lässt aber Taskleiste und Titelleiste sichtbar, damit du weiterhin zwischen Apps wechseln kannst.",
   "Try it for ${n}": "Für ${n} testen",
   "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.":
     "Integriere schlichte Fensterschaltflächen im nativen Look mit Beschriftungen beim Darüberfahren in die obere Ecke. Unter macOS werden daraus die typischen Ampelpunkte. Sie fügen sich in Harbor ein und wirken zugleich wie die Titelleiste deines Systems.",

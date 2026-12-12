@@ -496,8 +496,6 @@ const extra: Record<string, string> = {
   "Keep Watching": "Продолжить просмотр",
   "Keeps fetching the full torrent in the background, even when paused, so you can pre-buffer big remuxes and scrub a finished file with no re-downloading. Uses more bandwidth and disk; cleaned up when you switch or close like normal.":
     "Продолжает качать торрент целиком в фоне, даже на паузе, чтобы заранее буферизовать большие remux и перематывать готовый файл без повторной загрузки. Расходует больше трафика и места на диске; очищается при переключении или закрытии, как обычно.",
-  "Keeps HDR inside Harbor with the controls floating above the video. Subtitles render on the video. If the control bar does not appear, press Esc or use separate window.":
-    "Сохраняет HDR внутри Harbor, элементы управления накладываются поверх видео. Субтитры отрисовываются на видео. Если панель управления не появляется, нажмите Esc или используйте отдельное окно.",
   "Kids profile": "Детский профиль",
   Language: "Язык",
   "Last updated {ago}": "Обновлено {ago}",
@@ -605,7 +603,6 @@ const extra: Record<string, string> = {
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.":
     "Отправлять нечего. Все {n} позиций в списке к просмотру относятся к аниме, которое Trakt не отслеживает.",
   Now: "Сейчас",
-  "Nvidia only": "Только Nvidia",
   "on disk": "на диске",
   "On shows titles in your metadata language (English by default). Off keeps each title's original language, so anime and foreign films show their native names.":
     "Включено: названия показываются на языке метаданных (по умолчанию английский). Выключено: сохраняется оригинальный язык, поэтому аниме и зарубежные фильмы отображаются под родными названиями.",
@@ -679,8 +676,6 @@ const extra: Record<string, string> = {
     "Просмотры и оценки синхронизируются из Harbor в Trakt.tv.",
   "Plays a muted trailer in the backdrop when you open a title. Click the speaker to unmute. Falls back to the image when no trailer is available.":
     "Проигрывает беззвучный трейлер на фоне при открытии названия. Нажмите на динамик, чтобы включить звук. Если трейлера нет, показывается изображение.",
-  "Plays HDR in its own window so Windows shows real HDR and the SDR brightness slider stops dimming it. The most reliable way to get true HDR.":
-    "Воспроизводит HDR в отдельном окне, чтобы Windows показывала настоящий HDR, а ползунок яркости SDR не приглушал картинку. Самый надёжный способ получить настоящий HDR.",
   "Pop-up position": "Положение всплывающего окна",
   Popcornmeter: "Popcornmeter",
   "Popular on": "Популярное на",
@@ -769,8 +764,6 @@ const extra: Record<string, string> = {
   Romaji: "Ромадзи",
   "Rotten Tomatoes Popcornmeter, the audience score (%).":
     "Popcornmeter на Rotten Tomatoes, оценка зрителей (%).",
-  "RTX Video HDR": "RTX Video HDR",
-  "RTX Video Super Resolution": "RTX Video Super Resolution",
   Running: "Выполняется",
   Runtime: "Длительность",
   "Same file as host": "Тот же файл, что у хоста",
@@ -815,8 +808,6 @@ const extra: Record<string, string> = {
   Select: "Выбрать",
   "Select all": "Выбрать все",
   "Select identified titles to export.": "Выберите распознанные названия для экспорта.",
-  "Send audio to specific speakers, headphones or a receiver. System default follows Windows.":
-    "Вывод звука на выбранные колонки, наушники или ресивер. «Системное по умолчанию» следует настройкам Windows.",
   "Sending to Trakt…": "Отправка в Trakt…",
   "Sending...": "Отправка...",
   "Sent {n} to Trakt": "Отправлено {n} в Trakt",
@@ -1035,7 +1026,6 @@ const extra: Record<string, string> = {
   "Translate plot descriptions and taglines into the language above. Turn off to keep English overviews.":
     "Переводить описания сюжета и слоганы на выбранный выше язык. Отключите, чтобы оставить описания на английском.",
   "True HDR, embedded": "Настоящий HDR, встроенный",
-  "True HDR, separate window": "Настоящий HDR, отдельное окно",
   "Try a genre": "Попробуйте жанр",
   "Tune the size and corner radius of every poster across Home, Discover, and your library. The preview updates live.":
     "Настройте размер и скругление углов всех постеров на Главной, в Обзоре и библиотеке. Предпросмотр обновляется сразу.",
@@ -1056,10 +1046,6 @@ const extra: Record<string, string> = {
   Untitled: "Без названия",
   "Untitled filter": "Фильтр без названия",
   Up: "Вверх",
-  "Upconverts SDR video to HDR on an Nvidia RTX GPU (turn on RTX Video HDR in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Преобразует SDR-видео в HDR на GPU Nvidia RTX (включите RTX Video HDR в приложении Nvidia; нужно декодирование на GPU). Экспериментально. Недоступно, пока для текущего видео активен SVP.",
-  "Upscales SDR video with AI on an Nvidia RTX GPU (turn on RTX Video Super Resolution in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Масштабирует SDR-видео с помощью ИИ на GPU Nvidia RTX (включите RTX Video Super Resolution в приложении Nvidia; нужно декодирование на GPU). Экспериментально. Недоступно, пока для текущего видео активен SVP.",
   "Upgrade subtitles when better ones load": "Заменять субтитры, когда загрузятся лучшие",
   "Use a custom meta addon you installed (e.g. a localized Cinemeta) for titles and descriptions instead of the built-in Cinemeta. Falls back to Cinemeta if yours has no data.":
     "Использовать установленное вами мета-дополнение (например, локализованную Cinemeta) для названий и описаний вместо встроенной Cinemeta. Если данных нет, используется Cinemeta.",

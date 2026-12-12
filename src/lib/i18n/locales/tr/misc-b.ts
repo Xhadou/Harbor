@@ -292,8 +292,6 @@ const miscB: Record<string, string> = {
   "Keep setting up": "Kuruluma devam et",
   "Keep the key I have": "Mevcut anahtarımı koru",
   "Keep watching": "İzlemeye devam et",
-  "Keeps HDR inside Harbor with the controls floating above the video. Subtitles render on the video. If the control bar does not appear, press Esc or use separate window.":
-    "HDR'yi Harbor içinde tutar ve denetimleri videonun üzerinde gösterir. Altyazılar videonun üzerine işlenir. Denetim çubuğu görünmezse Esc tuşuna basın veya ayrı pencereyi kullanın.",
   "Keeps fetching the full torrent in the background, even when paused, so you can pre-buffer big remuxes and scrub a finished file with no re-downloading. Uses more bandwidth and disk; cleaned up when you switch or close like normal.":
     "Duraklatıldığında bile torrentin tamamını arka planda indirmeye devam eder. Böylece büyük remux dosyalarını önceden arabelleğe alabilir ve tamamlanmış bir dosyada yeniden indirmeden ileri geri sarabilirsiniz. Daha fazla bant genişliği ve disk alanı kullanır; kaynak değiştirdiğinizde veya uygulamayı kapattığınızda normal şekilde temizlenir.",
   "Kept. Your TV gets your account when you continue.":
@@ -590,8 +588,6 @@ const miscB: Record<string, string> = {
     "Adını belirleyin; istediğiniz çözünürlükleri, kaynakları, kodekleri ve ses seçeneklerini işaretleyip kalanını boş bırakın.",
   "Name your theme": "Temanızı adlandırın",
   "Names behind the biggest productions": "En büyük yapımların arkasındaki isimler",
-  "Native 48/60fps motion through your Linux SVP and VapourSynth installation, rendered inside Harbor's embedded player.":
-    "Linux SVP ve VapourSynth kurulumunuz aracılığıyla doğal 48/60 fps akıcılık Harbor'ın yerleşik oynatıcısında işlenir.",
   "Native/Japanese": "Orijinal/Japonca",
   "Navigation items": "Gezinme öğeleri",
   "Nebula Award Winners": "Nebula Ödülü Kazananları",
@@ -789,7 +785,6 @@ const miscB: Record<string, string> = {
   "Now on Harbor": "Şimdi Harbor'da",
   "Nudge the daily Home rows toward your region and languages so local releases surface instead of the same worldwide list. Turn it off to see the unweighted picks.":
     "Dünya genelindeki aynı liste yerine yerel yapımların öne çıkması için günlük Ana Sayfa satırlarını bölgenize ve dillerinize göre uyarlayın. Ağırlıklandırılmamış önerileri görmek için kapatın.",
-  "Nvidia only": "Yalnızca Nvidia",
   OMDb: "OMDb",
   OP: "OP",
   "OVA of the Year": "Yılın OVA'sı",
@@ -1120,8 +1115,6 @@ const miscB: Record<string, string> = {
   "Playlist address": "Çalma listesi adresi",
   "Plays + ratings sync from Harbor to Trakt.tv.":
     "Oynatmalar ve puanlar Harbor'dan Trakt.tv'ye eşitlenir.",
-  "Plays HDR in its own window so Windows shows real HDR and the SDR brightness slider stops dimming it. The most reliable way to get true HDR.":
-    "HDR'yi ayrı bir pencerede oynatır. Böylece Windows gerçek HDR'yi gösterir ve SDR parlaklık kaydırıcısı görüntüyü karartmaz. Gerçek HDR elde etmenin en güvenilir yoludur.",
   "Plays a muted trailer in the backdrop when you open a title. Click the speaker to unmute. Falls back to the image when no trailer is available.":
     "Bir içeriği açtığınızda arka planda sessiz bir fragman oynatır. Sesi açmak için hoparlöre tıklayın. Fragman yoksa bunun yerine görsel gösterilir.",
   "Plays the best stream straight away.": "En iyi yayını hemen oynatır.",
@@ -1239,10 +1232,6 @@ const miscB: Record<string, string> = {
   Quote: "Alıntı",
   "RAVU Lite": "RAVU Lite",
   RPDB: "RPDB",
-  "RTX Super Resolution toggle": "RTX Super Resolution açma/kapatma düğmesi",
-  "RTX Video HDR": "RTX Video HDR",
-  "RTX Video HDR toggle": "RTX Video HDR açma/kapatma düğmesi",
-  "RTX Video Super Resolution": "RTX Video Super Resolution",
   Radius: "Yarıçap",
   "Radius 2": "Yarıçap 2",
   "Radius 3": "Yarıçap 3",

@@ -155,8 +155,6 @@ const catalogGI: Record<string, string> = {
   "Gun-Fu": "गन-फू",
   H: "H",
   HDR: "HDR",
-  "HDR display mode": "HDR डिस्प्ले मोड",
-  "HDR in a separate window": "अलग विंडो में HDR",
   "HDR only": "केवल HDR",
   "HDR to SDR toggle": "HDR से SDR में बदलने का टॉगल",
   "HDR to SDR: Off": "HDR से SDR: बंद",

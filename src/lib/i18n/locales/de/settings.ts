@@ -848,8 +848,6 @@ const settings: Record<string, string> = {
     "Player-Menüs und Bedienfelder unabhängig von deiner Designfarbe in reinem Schwarz anzeigen.",
   "Force your font, size, and color onto styled subs. Use this for Arabic or any subs showing boxes. Can affect karaoke and signs.":
     "Wendet deine Schriftart, Größe und Farbe auf gestaltete Untertitel an. Verwende dies für arabische Untertitel oder wenn Kästchen angezeigt werden. Kann Karaoke und Schilder beeinträchtigen.",
-  "Forces a compatibility present mode that removes a thin bright line some monitors show at the screen edge. Side effects: 4K playback can drop to a slideshow and HDR content looks dimmer (this mode bypasses the HDR display path). Leave OFF unless you see that line. Restart playback to apply.":
-    "Erzwingt einen Kompatibilitätsmodus für die Bildausgabe, der eine dünne helle Linie entfernt, die bei manchen Monitoren am Bildschirmrand erscheint. Nebenwirkungen: Die 4K-Wiedergabe kann zur Diashow werden und HDR-Inhalte erscheinen dunkler, da dieser Modus den HDR-Ausgabepfad umgeht. Lass diese Option deaktiviert, sofern du die Linie nicht siehst. Starte die Wiedergabe neu, um die Änderung anzuwenden.",
   "Forces the graphics card on. Smoothest and coolest, but a few old or unusual files may refuse to play. Switch back to Auto if something won't start.":
     "Erzwingt die Verwendung der Grafikkarte. Läuft am flüssigsten und kühlsten, aber einige alte oder ungewöhnliche Dateien lassen sich möglicherweise nicht abspielen. Wechsle zurück zu „Auto“, wenn etwas nicht startet.",
   "Forest sidebar": "Seitenleiste im Waldstil",
@@ -906,8 +904,6 @@ const settings: Record<string, string> = {
     "„Aktualisieren“ links neben „Zurück“ gruppieren statt ganz rechts in der Kopfzeile.",
   "Group episodes by story arc": "Folgen nach Handlungsbogen gruppieren",
   HDR: "HDR",
-  "HDR display mode": "HDR-Anzeigemodus",
-  "HDR in a separate window": "HDR in einem separaten Fenster",
   "HDR only": "Nur HDR",
   "HDR-to-SDR tonemapping": "HDR-zu-SDR-Tonemapping",
   HTML5: "HTML5",
@@ -1194,10 +1190,6 @@ const settings: Record<string, string> = {
     "Das ursprüngliche Erscheinungsbild beibehalten, aber die von dir festgelegte Größe und Position anwenden.",
   "Keep the presence visible when playback is paused.":
     "Den Aktivitätsstatus sichtbar halten, wenn die Wiedergabe pausiert ist.",
-  "Keeps HDR inside Harbor with the controls floating above the video. Subtitles render on the video. If the control bar does not appear, press Esc or use separate window.":
-    "HDR bleibt in Harbor, während die Bedienelemente über dem Video eingeblendet werden. Untertitel werden direkt im Video gerendert. Falls die Steuerleiste nicht erscheint, drücke Esc oder verwende ein separates Fenster.",
-  "Keeps Harbor embedded but lifts the HDR video onto its own opaque plane with the controls floating above, so Windows shows true HDR without the brightness slider dimming it. Needs HDR-to-SDR tonemapping off.":
-    "Harbor bleibt eingebettet, aber das HDR-Video wird auf eine eigene undurchsichtige Ebene gelegt, über der die Bedienelemente schweben. So zeigt Windows echtes HDR an, ohne dass der Helligkeitsregler es abdunkelt. HDR-zu-SDR-Tonemapping muss deaktiviert sein.",
   "Keeps fetching the full torrent in the background, even when paused, so you can pre-buffer big remuxes and scrub a finished file with no re-downloading. Uses more bandwidth and disk; cleaned up when you switch or close like normal.":
     "Lädt den vollständigen Torrent auch bei pausierter Wiedergabe im Hintergrund weiter herunter. So kannst du große Remux-Dateien vorpuffern und in einer vollständig geladenen Datei springen, ohne Daten erneut herunterzuladen. Verbraucht mehr Bandbreite und Speicherplatz. Beim Wechseln oder Schließen wird wie üblich aufgeräumt.",
   "Keeps the malware/year/episode-mismatch checks but allows season packs and oversized files. Same as hitting Search wider in the picker.":
@@ -1423,7 +1415,6 @@ const settings: Record<string, string> = {
   "Now using": "Derzeit verwendet",
   "Nudge the image to taste. Start with a one-tap look below, then fine-tune with the dials. Everything resets cleanly, so you can't break anything.":
     "Passe das Bild nach deinem Geschmack an. Beginne unten mit einem voreingestellten Look und nimm anschließend mit den Reglern die Feinabstimmung vor. Alles lässt sich sauber zurücksetzen, du kannst also nichts kaputtmachen.",
-  "Nvidia only": "Nur Nvidia",
   OK: "OK",
   "OMDB daily budget": "Tägliches OMDB-Budget",
   "OMDb · Rotten Tomatoes scores": "OMDb · Rotten-Tomatoes-Bewertungen",
@@ -1594,10 +1585,6 @@ const settings: Record<string, string> = {
   "Player style": "Player-Stil",
   "Player title": "Player-Titel",
   "Player volume sounds": "Töne bei Lautstärkeänderungen im Player",
-  "Plays HDR content in its own window so Windows treats it as true HDR (the SDR brightness slider stops dimming it). Turn off HDR-to-SDR tonemapping above to use this on an HDR display.":
-    "Spielt HDR-Inhalte in einem eigenen Fenster ab, damit Windows sie als echtes HDR behandelt (der SDR-Helligkeitsregler dunkelt sie dann nicht mehr ab). Deaktiviere oben das HDR-zu-SDR-Tonemapping, um dies auf einem HDR-Bildschirm zu verwenden.",
-  "Plays HDR in its own window so Windows shows real HDR and the SDR brightness slider stops dimming it. The most reliable way to get true HDR.":
-    "Spielt HDR in einem eigenen Fenster ab, damit Windows echtes HDR anzeigt und der SDR-Helligkeitsregler das Bild nicht mehr abdunkelt. Die zuverlässigste Methode für echtes HDR.",
   "Plays a muted trailer in the backdrop when you open a title. Click the speaker to unmute. Falls back to the image when no trailer is available.":
     "Spielt beim Öffnen eines Titels einen stummgeschalteten Trailer im Hintergrund ab. Klicke auf den Lautsprecher, um den Ton einzuschalten. Ist kein Trailer verfügbar, wird stattdessen das Bild angezeigt.",
   "Please add your TMDB API key in the Library & Metadata settings to view this folder.":
@@ -1652,8 +1639,6 @@ const settings: Record<string, string> = {
   "RPDB key above, https://btttr.cc, or a {imdbId} template":
     "RPDB-Schlüssel oben, https://btttr.cc oder eine {imdbId}-Vorlage",
   "RPDB · scores baked into posters": "RPDB · in die Poster integrierte Bewertungen",
-  "RTX Video HDR": "RTX Video HDR",
-  "RTX Video Super Resolution": "RTX Video Super Resolution",
   "Raise volume (hold Shift for big steps).":
     "Lautstärke erhöhen (für große Schritte Shift gedrückt halten).",
   "Random avatar": "Zufälliger Avatar",
@@ -1892,8 +1877,6 @@ const settings: Record<string, string> = {
     "Der Selbsttest ist deaktiviert, solange striktes Remote-Streaming aktiv ist. Er lädt auf diesem Gerät eine kleine Testdatei über P2P herunter.",
   "Send a bug report straight to the Harbor team. Screenshots and screen recordings welcome.":
     "Sende einen Fehlerbericht direkt an das Harbor-Team. Screenshots und Bildschirmaufnahmen sind willkommen.",
-  "Send audio to specific speakers, headphones or a receiver. System default follows Windows.":
-    "Gib Audio über bestimmte Lautsprecher, Kopfhörer oder einen Receiver aus. Bei der Systemvorgabe wird die Windows-Einstellung übernommen.",
   "Send test": "Test senden",
   "Send this to anyone you want to watch with. They paste it in their Settings → Harbor Relay. After that, share a 6-character room code from the people icon up top.":
     "Sende dies allen, mit denen du gemeinsam schauen möchtest. Sie fügen es unter „Einstellungen → Harbor Relay“ ein. Teile danach über das Personensymbol oben einen sechs Zeichen langen Raumcode.",
@@ -2387,7 +2370,6 @@ const settings: Record<string, string> = {
   "Trending · Cinemeta": "Im Trend · Cinemeta",
   Troubleshooting: "Fehlerbehebung",
   "True HDR, embedded": "Echtes HDR, eingebettet",
-  "True HDR, separate window": "Echtes HDR, separates Fenster",
   "True black menus": "Tiefschwarze Menüs",
   "Try deploy again": "Bereitstellung erneut versuchen",
   "Try it": "Ausprobieren",
@@ -2424,8 +2406,6 @@ const settings: Record<string, string> = {
   "Up next / episodes": "Als Nächstes / Folgen",
   "Upcoming episodes and movies from your Trakt watchlist.":
     "Bevorstehende Episoden und Filme aus deiner Trakt-Merkliste.",
-  "Upconverts SDR video to HDR on an Nvidia RTX GPU (turn on RTX Video HDR in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Konvertiert SDR-Videos auf einer Nvidia-RTX-GPU in HDR (aktiviere RTX Video HDR in der Nvidia-App; GPU-Dekodierung erforderlich). Experimentell. Nicht verfügbar, solange SVP für das aktuelle Video aktiv ist.",
   "Update now": "Jetzt aktualisieren",
   Updates: "Updates",
   "Updating separated settings per profile, which may have reset your theme and keys. Harbor still has your old setup saved. Bring it back on this profile, then reload.":
@@ -2443,8 +2423,6 @@ const settings: Record<string, string> = {
   "Upload photo": "Foto hochladen",
   "Uploading worker, wiring durable object…":
     "Worker wird hochgeladen, Durable Object wird verbunden…",
-  "Upscales SDR video with AI on an Nvidia RTX GPU (turn on RTX Video Super Resolution in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Skaliert SDR-Videos per KI auf einer Nvidia-RTX-GPU hoch (aktiviere RTX Video Super Resolution in der Nvidia-App; GPU-Decodierung erforderlich). Experimentell. Nicht verfügbar, solange SVP für das aktuelle Video aktiv ist.",
   "Use Harbor's built-in engine (beta)": "Harbors integrierte Engine verwenden (Beta)",
   "Use Harbor's public relay": "Öffentliches Relay von Harbor verwenden",
   "Use MyAnimeList avatar": "MyAnimeList-Avatar verwenden",

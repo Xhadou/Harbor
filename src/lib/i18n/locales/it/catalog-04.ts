@@ -50,8 +50,6 @@ const catalog04: Record<string, string> = {
   Guided: "Guidata",
   "Gun-Fu": "Gun-Fu",
   HDR: "HDR",
-  "HDR display mode": "Modalità schermo HDR",
-  "HDR in a separate window": "HDR in una finestra separata",
   "HDR only": "Solo HDR",
   "HDR to SDR toggle": "Interruttore da HDR a SDR",
   "HDR to SDR: Off": "Da HDR a SDR: disattivato",
@@ -1039,10 +1037,6 @@ const catalog04: Record<string, string> = {
     "Mantieni visibile l'ora locale durante la riproduzione a schermo intero e scegli come visualizzarla.",
   "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":
     "Mantenere online il backend di Harbor costa davvero, ed ElfHosted copre i costi al posto della community. Abbonarsi è il modo migliore per continuare a sostenerlo e non è una donazione. Ottieni un'infrastruttura adeguata per la tua configurazione e, allo stesso tempo, Harbor continua a essere finanziato.",
-  "Keeps HDR inside Harbor with the controls floating above the video. Subtitles render on the video. If the control bar does not appear, press Esc or use separate window.":
-    "Mantiene l'HDR all'interno di Harbor con i controlli sovrapposti al video. I Sottotitoli vengono visualizzati sul video. Se la barra dei controlli non appare, premi Esc o usa una finestra separata.",
-  "Keeps Harbor embedded but lifts the HDR video onto its own opaque plane with the controls floating above, so Windows shows true HDR without the brightness slider dimming it. Needs HDR-to-SDR tonemapping off.":
-    "Mantiene Harbor integrato, ma sposta il video HDR su un piano opaco separato con i controlli sovrapposti, così Windows mostra un HDR reale senza che il cursore della luminosità lo scurisca. Richiede la disattivazione della conversione tonale da HDR a SDR.",
   "Keeps fetching the full torrent in the background, even when paused, so you can pre-buffer big remuxes and scrub a finished file with no re-downloading. Uses more bandwidth and disk; cleaned up when you switch or close like normal.":
     "Continua a scaricare l'intero torrent in background, anche in pausa, così puoi precaricare remux di grandi dimensioni e scorrere un file completo senza scaricarlo di nuovo. Usa più banda e spazio su disco; i dati vengono rimossi come di consueto quando cambi contenuto o chiudi.",
   "Keeps the malware/year/episode-mismatch checks but allows season packs and oversized files. Same as hitting Search wider in the picker.":

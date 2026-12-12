@@ -398,8 +398,6 @@ const extra: Record<string, string> = {
   "Keep watching": "Continuer à regarder",
   "Keeps fetching the full torrent in the background, even when paused, so you can pre-buffer big remuxes and scrub a finished file with no re-downloading. Uses more bandwidth and disk; cleaned up when you switch or close like normal.":
     "Continue à récupérer le torrent complet en arrière-plan, même en pause, afin de précharger les remux volumineux et de parcourir un fichier entièrement téléchargé sans nouveau téléchargement. Utilise davantage de bande passante et d’espace disque, le nettoyage s’effectue normalement lorsque vous changez de contenu ou fermez l’application.",
-  "Keeps HDR inside Harbor with the controls floating above the video. Subtitles render on the video. If the control bar does not appear, press Esc or use separate window.":
-    "Conserve le HDR dans Harbor, avec les commandes flottant au-dessus de la vidéo. Les sous-titres s’affichent sur la vidéo. Si la barre de commandes n’apparaît pas, appuyez sur Esc ou utilisez une fenêtre séparée.",
   "Kids profile": "Profil enfant",
   "Last updated {ago}": "Dernière mise à jour {ago}",
   "Leave the show?": "Quitter la série ?",
@@ -493,7 +491,6 @@ const extra: Record<string, string> = {
     "Aucun résultat avec ce filtre. Essayez une autre catégorie ou modifiez votre région dans les paramètres.",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.":
     "Rien à envoyer. Les {n} titres de la liste de suivi sont tous des animes, que Trakt ne peut pas suivre.",
-  "Nvidia only": "Nvidia uniquement",
   "on disk": "sur le disque",
   "On shows titles in your metadata language (English by default). Off keeps each title's original language, so anime and foreign films show their native names.":
     "Activé : affiche les titres dans la langue de vos métadonnées (l’anglais par défaut). Désactivé : conserve la langue d’origine de chaque titre, afin que les anime et les films étrangers portent leur nom d’origine.",
@@ -559,8 +556,6 @@ const extra: Record<string, string> = {
     "Synchronisation des lectures et des notes de Harbor vers Trakt.tv.",
   "Plays a muted trailer in the backdrop when you open a title. Click the speaker to unmute. Falls back to the image when no trailer is available.":
     "Lit une bande-annonce sans le son en arrière-plan lorsque vous ouvrez un titre. Cliquez sur le haut-parleur pour activer le son. Affiche l’image si aucune bande-annonce n’est disponible.",
-  "Plays HDR in its own window so Windows shows real HDR and the SDR brightness slider stops dimming it. The most reliable way to get true HDR.":
-    "Lit le HDR dans sa propre fenêtre afin que Windows affiche un véritable HDR et que le curseur de luminosité SDR ne l’assombrisse plus. La méthode la plus fiable pour obtenir un véritable HDR.",
   "Pop-up position": "Position de la fenêtre contextuelle",
   "Popular on": "Populaire sur",
   Port: "Port",
@@ -629,8 +624,6 @@ const extra: Record<string, string> = {
   Romaji: "Romaji",
   "Rotten Tomatoes Popcornmeter, the audience score (%).":
     "Popcornmeter de Rotten Tomatoes, la note du public (%).",
-  "RTX Video HDR": "RTX Video HDR",
-  "RTX Video Super Resolution": "RTX Video Super Resolution",
   Running: "En cours",
   "Same file as host": "Même fichier que l’hôte",
   "Save .txt": "Enregistrer le fichier .txt",
@@ -672,8 +665,6 @@ const extra: Record<string, string> = {
   "Seek step": "Intervalle de saut",
   "Select all": "Tout sélectionner",
   "Select identified titles to export.": "Sélectionnez les titres identifiés à exporter.",
-  "Send audio to specific speakers, headphones or a receiver. System default follows Windows.":
-    "Envoyez le son vers des enceintes, un casque ou un récepteur précis. Le réglage par défaut du système suit celui de Windows.",
   "Sending to Trakt…": "Envoi à Trakt…",
   "Sending...": "Envoi en cours...",
   "Sent {n} to Trakt": "{n} envoyé à Trakt",
@@ -866,7 +857,6 @@ const extra: Record<string, string> = {
   "Translate plot descriptions and taglines into the language above. Turn off to keep English overviews.":
     "Traduisez les descriptions des intrigues et les accroches dans la langue ci-dessus. Désactivez cette option pour conserver les résumés en anglais.",
   "True HDR, embedded": "Véritable HDR, intégré",
-  "True HDR, separate window": "Véritable HDR, fenêtre séparée",
   "Try a genre": "Essayez un genre",
   "Tune the size and corner radius of every poster across Home, Discover, and your library. The preview updates live.":
     "Ajustez la taille et l’arrondi des angles de toutes les affiches dans l’accueil, la découverte et votre bibliothèque. L’aperçu se met à jour en temps réel.",
@@ -884,12 +874,8 @@ const extra: Record<string, string> = {
   "Unmute trailer": "Réactiver le son de la bande-annonce",
   Untitled: "Sans titre",
   "Untitled filter": "Filtre sans titre",
-  "Upconverts SDR video to HDR on an Nvidia RTX GPU (turn on RTX Video HDR in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Convertit la vidéo SDR en HDR sur un GPU Nvidia RTX (activez RTX Video HDR dans l’application Nvidia, décodage GPU requis). Expérimental. Indisponible lorsque SVP est actif pour la vidéo en cours.",
   "Upgrade subtitles when better ones load":
     "Remplacer les sous-titres lorsque de meilleurs sont chargés",
-  "Upscales SDR video with AI on an Nvidia RTX GPU (turn on RTX Video Super Resolution in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Améliore la définition des vidéos SDR par IA sur un GPU Nvidia RTX (activez RTX Video Super Resolution dans l’application Nvidia, décodage GPU requis). Expérimental. Indisponible lorsque SVP est actif pour la vidéo en cours.",
   "Use a custom meta addon you installed (e.g. a localized Cinemeta) for titles and descriptions instead of the built-in Cinemeta. Falls back to Cinemeta if yours has no data.":
     "Utiliser une extension de métadonnées personnalisée que vous avez installée (par ex. une version localisée de Cinemeta) pour les titres et les descriptions à la place de Cinemeta intégré. Cinemeta prend le relais si votre extension ne contient aucune donnée.",
   "Use free IMDb data without a TMDB key": "Utiliser les données IMDb gratuites sans clé TMDB",

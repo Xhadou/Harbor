@@ -666,10 +666,6 @@ const catalog07: Record<string, string> = {
   Playlists: "재생목록",
   "Plays + ratings sync from Harbor to Trakt.tv.":
     "재생 기록과 평점이 Harbor에서 Trakt.tv로 동기화됩니다.",
-  "Plays HDR content in its own window so Windows treats it as true HDR (the SDR brightness slider stops dimming it). Turn off HDR-to-SDR tonemapping above to use this on an HDR display.":
-    "HDR 콘텐츠를 전용 창에서 재생하여 Windows가 실제 HDR로 처리하게 합니다(SDR 밝기 슬라이더로 인해 어두워지지 않음). HDR 디스플레이에서 사용하려면 위의 HDR-SDR 톤 매핑을 끄세요.",
-  "Plays HDR in its own window so Windows shows real HDR and the SDR brightness slider stops dimming it. The most reliable way to get true HDR.":
-    "HDR을 별도 창에서 재생해 Windows가 실제 HDR로 표시하도록 하며, SDR 밝기 슬라이더로 인해 화면이 어두워지지 않습니다. 실제 HDR을 구현하는 가장 안정적인 방법입니다.",
   "Plays a muted trailer in the backdrop when you open a title. Click the speaker to unmute. Falls back to the image when no trailer is available.":
     "타이틀을 열면 배경에서 음소거된 예고편을 재생합니다. 스피커를 클릭하면 음소거가 해제됩니다. 예고편이 없으면 이미지가 표시됩니다.",
   "Plays the best stream straight away.": "최적의 스트림을 즉시 재생합니다.",
@@ -961,10 +957,6 @@ const catalog07: Record<string, string> = {
     "위의 RPDB 키, https://btttr.cc 또는 {imdbId} 템플릿",
   "RPDB · scores baked into posters": "RPDB · 포스터에 삽입된 평점",
   RTL: "RTL",
-  "RTX Super Resolution toggle": "RTX Super Resolution 토글",
-  "RTX Video HDR": "RTX Video HDR",
-  "RTX Video HDR toggle": "RTX Video HDR 토글",
-  "RTX Video Super Resolution": "RTX Video Super Resolution",
   Radius: "반경",
   "Radius 2": "반경 2",
   "Radius 3": "반경 3",

@@ -660,8 +660,6 @@ const appFill: Record<string, string> = {
   Preferring: "Preferindo",
   "Fix a section": "Corrigir uma seção",
   "{n} section fixes. Reset all": "{n} correções de seção. Redefinir tudo",
-  "For reliable HDR on this display, switch to True HDR, separate window in Settings.":
-    "Para um HDR confiável nesta tela, mude para True HDR, janela separada em Configurações.",
   "Loading episodes...": "Carregando episódios...",
   "Open to load episodes": "Abra para carregar episódios",
   "Loading movies...": "Carregando filmes...",

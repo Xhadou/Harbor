@@ -28,14 +28,9 @@ const catalog: Record<string, string> = {
   "True Crime": "Kejahatan Nyata",
   "True Crime Files": "Berkas Kejahatan Nyata",
   "True HDR, embedded": "HDR asli, tersemat",
-  "True HDR, separate window": "HDR asli, jendela terpisah",
   "True Stories": "Kisah Nyata",
   "True black menus": "Menu hitam pekat",
   "True fullscreen": "Layar penuh sejati",
-  "True fullscreen covers the whole screen and hides the taskbar, but switching apps can flicker. Borderless window covers the same area with a frameless window, so alt-tab and overlays stay instant. Maximize fills the screen but keeps the taskbar and title bar.":
-    "Layar penuh sesungguhnya menutupi seluruh layar dan menyembunyikan bilah tugas, tetapi berpindah aplikasi bisa menimbulkan kedipan. Jendela tanpa bingkai menutupi area yang sama menggunakan jendela tanpa rangka, sehingga alt-tab dan overlay tetap responsif tanpa jeda. Maksimalkan memenuhi layar tetapi tetap menampilkan bilah tugas dan bilah judul.",
-  "True fullscreen covers the whole screen and hides the taskbar. Maximize fills the screen but keeps the taskbar and title bar, so you can still switch apps.":
-    "Layar penuh sejati menutupi seluruh layar dan menyembunyikan bilah tugas. Maksimalkan memenuhi layar tetapi tetap menampilkan bilah tugas dan bilah judul, sehingga Anda masih dapat beralih aplikasi.",
   "True stories": "Kisah nyata",
   "TrueHD audio unsupported": "Audio TrueHD tidak didukung",
   "Try a different category or clear your filters.": "Coba kategori lain atau hapus filter Anda.",
@@ -243,8 +238,6 @@ const catalog: Record<string, string> = {
   "Upcoming episodes and movies from your saved shows":
     "Episode dan film mendatang dari acara yang Anda simpan",
   "Upcoming items from your watchlist": "Item mendatang dari daftar tontonan Anda",
-  "Upconverts SDR video to HDR on an Nvidia RTX GPU (turn on RTX Video HDR in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Meningkatkan video SDR menjadi HDR pada GPU Nvidia RTX (aktifkan RTX Video HDR di aplikasi Nvidia; memerlukan dekode GPU). Eksperimental. Tidak tersedia saat SVP aktif untuk video saat ini.",
   Update: "Perbarui",
   "Update a theme": "Perbarui tema",
   "Update all": "Perbarui semua",
@@ -288,8 +281,6 @@ const catalog: Record<string, string> = {
   "Upload your own image": "Unggah gambar Anda sendiri",
   "Uploading worker, wiring durable object…": "Mengunggah worker, menghubungkan durable object…",
   Uploads: "Unggahan",
-  "Upscales SDR video with AI on an Nvidia RTX GPU (turn on RTX Video Super Resolution in the Nvidia app; needs GPU decode). Experimental. Unavailable while SVP is active for the current video.":
-    "Meningkatkan resolusi video SDR dengan AI pada GPU Nvidia RTX (aktifkan RTX Video Super Resolution di aplikasi Nvidia; memerlukan dekode GPU). Eksperimental. Tidak tersedia saat SVP aktif untuk video saat ini.",
   Upscaling: "Peningkatan resolusi",
   "Use AniList avatar": "Gunakan avatar AniList",
   "Use Cinemeta for title metadata": "Gunakan Cinemeta untuk metadata judul",
