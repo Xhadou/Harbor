@@ -26,12 +26,18 @@ npx wrangler deploy
 cd relay && npx wrangler deploy
 ```
 
-`TOKEN_KEY` signs access tokens; changing it signs everyone out of their current access token
-(refresh tokens still work). Without it every sign-in call answers 500 `{"error":"server_misconfigured"}`
-(and the log says so once) without creating accounts or sessions. Logout and account lookups
-(`/identity/api/me`, and every call that needs a signed-in account) answer the same 500
-`server_misconfigured` too, where they used to answer `ok` or 401, so a missing key is not mistaken
-for a signed-out device.
+`TOKEN_KEY` is required: it signs access tokens (changing it signs everyone out of their current
+access token; refresh tokens still work). Without it the service answers 500
+`{"error":"server_misconfigured"}` (and the log says so once) to every call that has to sign or check
+a token, so a missing key is never mistaken for a signed-out device:
+
+- sign-up, sign-in and account recovery (no account or session is created);
+- token renewal (`/identity/api/token/refresh`; the session is left as it was);
+- logout (`/auth/logout`; it used to answer `ok` without ending anything);
+- account lookups (`/identity/api/me`) and every call that needs a signed-in account (sync, social,
+  change password), which used to answer 401.
+
+Calls that need no token (`/health`, the launch-time files, public profile pages, read as a signed-out visitor) work without it.
 
 ### Updating a database that is already deployed
 
@@ -58,12 +64,16 @@ without `--var TOKEN_KEY` (for example `--port 8789 --inspector-port 9330`) and 
 `BASE_NO_KEY=http://127.0.0.1:8789 node test/protocol.mjs`. Sign-ups are limited to 10 an hour per
 address, so run the suite on a fresh local database (`--persist-to <dir>`) each time.
 
-Two optional switches let the suite check things it cannot do through the API. Start the server with
-`--var COUNT_QUERIES:1` and every answer carries `X-Harbor-Queries`, the number of D1 queries it cost
-(a request may make 50 on the free plan; the suite holds the friends, requests, search and poll answers
-to a handful). Run the suite with `LOCAL_DB_DIR=<the --persist-to directory>` and it seeds 40 friends
-and 40 requests straight into that local database, and checks the active poll keeps the account online and a plain one does not. Without
-them those checks are skipped. Never set either against a deployment.
+Optional switches let the suite check things it cannot do through the API (the header of
+`test/protocol.mjs` lists them all; `ADMIN_KEY=<value of --var ADMIN_KEY:...>` also runs the moderation
+checks). Start the server with `--var COUNT_QUERIES:1` (exactly `1`, test only, never in `wrangler.toml`)
+and every answer carries `X-Harbor-Queries`, the number of D1 queries it cost: each run, first, all or
+raw call counts one and each statement of a batch counts one, which is how the 50-a-request limit on the
+free plan counts (the suite holds the friends, requests, search and poll answers to a handful). Run
+the suite with `LOCAL_DB_DIR=<the --persist-to directory>` and it seeds 40 friends and 40 requests
+straight into that local database, and checks the active poll keeps the account online and a plain
+one does not. Without them those checks are skipped. Never set `COUNT_QUERIES` or `LOCAL_DB_DIR`
+against a deployment.
 
 ## Friends and the poll
 
