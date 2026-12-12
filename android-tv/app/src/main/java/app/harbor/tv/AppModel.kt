@@ -1691,7 +1691,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             if (!vault.recordDismissed(profile.syncId, listOf(item._id), item.state?.video_id)) android.util.Log.w("HarborTV", "dismissal not sealed")
         } else if (key != null) {
             Stremio.clearProgress(key, item._id)
-            library = Stremio.library(key)
+            val fresh = Stremio.library(key)
+            if (activeKey == key) library = fresh
         }
     }
 
@@ -1736,7 +1737,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                             val videos = open?.videos ?: Stremio.meta(addons, type, id, name).videos
                             Stremio.setEpisodeWatched(key, id, name, poster, videos, season!!, episode!!, on)
                         } else Stremio.setMovieWatched(key, id, name, poster, on)
-                        library = Stremio.library(key)
+                        val fresh = Stremio.library(key)
+                        if (activeKey == key) library = fresh
                     } else if (card != null) dropFromContinue(card, profile, key, apart)
                 },
                 refresh = {
