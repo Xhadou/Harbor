@@ -1520,6 +1520,11 @@ const uiFallback: Record<string, string> = {
     "Allow configuring startup defaults & background",
   "Allows secondary profiles to configure the default startup profile ('Start as'), prompt interval, and Who's watching background.":
     "Allows secondary profiles to configure the default startup profile ('Start as'), prompt interval, and Who's watching background.",
+  'This file is in OneDrive. If "Files On-Demand" is on, the file is a cloud placeholder until it\'s downloaded. Control-click it in Finder and pick':
+    'This file is in OneDrive. If "Files On-Demand" is on, the file is a cloud placeholder until it\'s downloaded. Control-click it in Finder and pick',
+  "Allow configuring the profile prompt": "Allow configuring the profile prompt",
+  "Allows secondary profiles to change when Harbor asks who is watching and whether the profile sound plays.":
+    "Allows secondary profiles to change when Harbor asks who is watching and whether the profile sound plays.",
   "Allow switching account provider": "Allow switching account provider",
   "Allows secondary profiles to access the Account Provider tab and switch between Stremio and Nuvio modes.":
     "Allows secondary profiles to access the Account Provider tab and switch between Stremio and Nuvio modes.",

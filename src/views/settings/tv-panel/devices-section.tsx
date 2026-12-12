@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { RefreshCw } from "../icons";
 import { useT } from "@/lib/i18n";
 import { forgetPairing } from "@/lib/lan-trust";
+import { osClass } from "@/lib/platform";
 import { useSettings } from "@/lib/settings";
 import { openPairFlow } from "@/components/play-on-pair";
 import {
@@ -108,7 +109,7 @@ export function TvDevicesSection() {
       <div className="flex flex-col gap-2.5">
         <HarborDeviceCard
           name={selfName}
-          platform={me?.platform ?? "windows"}
+          platform={me?.platform ?? osClass()}
           detail={selfDetail}
           state="self"
           note={

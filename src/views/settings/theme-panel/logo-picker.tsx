@@ -4,12 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { applyAppIcon } from "@/lib/app-icon";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
-import { SettingRow, NotOnMac } from "../kit";
+import { SettingRow } from "../kit";
 import { SButton, SRow } from "../ui";
 import { processLogoImage } from "./image-utils";
 import { APP_ICON_PRESETS } from "./app-icon-presets";
 
-const PRESET_SRCS = APP_ICON_PRESETS.map((p) => p.src);
 
 async function srcToDataUrl(src: string): Promise<string | null> {
   try {
@@ -93,33 +92,6 @@ function LogoSlot({
   );
 }
 
-function TaskbarPreview({ srcs, active }: { srcs: string[]; active: number }) {
-  return (
-    <div className="flex h-12 items-center justify-center gap-2.5 rounded-md bg-canvas px-4">
-      <span className="h-6 w-6 rounded-[4px] bg-ink/[0.10]" />
-      <span className="h-6 w-6 rounded-[4px] bg-ink/[0.10]" />
-      <span className="flex flex-col items-center">
-        <span className="relative h-7 w-7 overflow-hidden rounded-[5px]">
-          {srcs.map((s, i) => (
-            <img
-              key={s}
-              src={s}
-              alt=""
-              draggable={false}
-              className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-[1100ms] ease-in-out ${
-                i === active ? "opacity-100" : "opacity-0"
-              }`}
-            />
-          ))}
-        </span>
-        <span className="mt-[3px] h-[3px] w-4 rounded-full bg-accent" />
-      </span>
-      <span className="h-6 w-6 rounded-[4px] bg-ink/[0.10]" />
-      <span className="h-6 w-6 rounded-[4px] bg-ink/[0.10]" />
-    </div>
-  );
-}
-
 function AppIconPicker() {
   const { settings, update } = useSettings();
   const t = useT();
@@ -128,7 +100,6 @@ function AppIconPicker() {
   const [open, setOpen] = useState(false);
   const [applied, setApplied] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [rot, setRot] = useState(0);
   const [presetId, setPresetId] = useState("");
   const hasCustom = !!settings.customAppIcon && !presetId;
   const active = presetId || hasCustom;
@@ -149,11 +120,6 @@ function AppIconPicker() {
       active = false;
     };
   }, [settings.customAppIcon]);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setRot((i) => (i + 1) % APP_ICON_PRESETS.length), 3000);
-    return () => window.clearInterval(id);
-  }, []);
 
   const pickPreset = async (id: string, src: string) => {
     if (busy) return;
@@ -197,13 +163,7 @@ function AppIconPicker() {
       <SettingRow
         wide
         label={t("App icon")}
-        desc={
-          isMacDesktop()
-            ? t("The icon in the Dock updates right away.")
-            : t(
-                "The window and taskbar icon updates right away. The installed shortcut refreshes on the next update.",
-              )
-        }
+        desc={t("The icon in the Dock updates right away.")}
       >
         <div className="flex w-full flex-wrap items-center gap-3">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center">
@@ -232,11 +192,7 @@ function AppIconPicker() {
             <SButton
               variant={failed ? "danger" : "secondary"}
               onClick={() => void applyNow()}
-              title={
-                isMacDesktop()
-                  ? t("Re-apply to the Dock now")
-                  : t("Re-apply to the window and taskbar now")
-              }
+              title={t("Re-apply to the Dock now")}
             >
               {applied ? (
                 <Check size={18} strokeWidth={2.6} className="text-accent" />
@@ -262,19 +218,6 @@ function AppIconPicker() {
           />
         }
       />
-
-      <NotOnMac>
-        {open && (
-          <div className="animate-fade-in flex flex-col gap-3 pt-1">
-            <span className="harbor-settings-label">
-              {isMacDesktop() ? t("In the Dock") : t("On the taskbar")}
-            </span>
-            <div className="w-[172px]">
-              <TaskbarPreview srcs={PRESET_SRCS} active={rot} />
-            </div>
-          </div>
-        )}
-      </NotOnMac>
 
       {open && (
         <div className="animate-fade-in grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3 pt-1">

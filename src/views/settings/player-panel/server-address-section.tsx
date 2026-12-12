@@ -270,13 +270,6 @@ export function ServerAddressSection() {
                 )}
               </span>
             )}
-            {/not bundled/i.test(lastError) && (
-              <span className={`max-w-[66ch] ${ROW_DESC}`}>
-                {t(
-                  "This usually means antivirus removed the server file (stremio-server.exe). Add Harbor's install folder to your antivirus exclusions, then reinstall.",
-                )}
-              </span>
-            )}
           </div>
         )}
       </SettingGroup>

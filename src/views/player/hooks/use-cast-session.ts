@@ -7,7 +7,6 @@ import {
   type RefObject,
 } from "react";
 import { t } from "@/lib/i18n";
-import { ffmpegInstallStep } from "@/lib/ffmpeg-install";
 import {
   castLoad,
   castPause,
@@ -49,19 +48,7 @@ type LoadParams = {
 };
 
 export function localizedFfmpegInstallStep(): string {
-  const step = ffmpegInstallStep();
-  if (step === "Open a terminal and run: brew install ffmpeg") {
-    return t("Open a terminal and run: brew install ffmpeg");
-  }
-  if (
-    step === "Install ffmpeg using your system package manager (apt, dnf, pacman, zypper, etc.)."
-  ) {
-    return t("Install ffmpeg using your system package manager (apt, dnf, pacman, zypper, etc.).");
-  }
-  if (step === "Open a terminal and run: winget install Gyan.FFmpeg") {
-    return t("Open a terminal and run: winget install Gyan.FFmpeg");
-  }
-  return step;
+  return t("Open a terminal and run: brew install ffmpeg");
 }
 
 function buildActionableCastError(

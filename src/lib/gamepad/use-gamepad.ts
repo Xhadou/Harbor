@@ -8,7 +8,6 @@ import { dispatchTvNav } from "@/lib/keyboard-navigation";
 import { isGamepadCaptured } from "./capture";
 import { publishGamepads } from "./store";
 import { resetLiveGamepad, setLiveAxis, setLiveButton } from "./live";
-import { startWebGamepadSource } from "./web-source";
 import type { GamepadEventPayload, GamepadInfo, GpAxis, GpButton } from "./protocol";
 import {
   NAV_AXIS,
@@ -74,19 +73,9 @@ function keyboardNav(dir: string): boolean {
   return true;
 }
 
-let nativePads: GamepadInfo[] = [];
-let webPads: GamepadInfo[] = [];
-
-function publishMerged(): void {
-  publishGamepads([...nativePads, ...webPads]);
-}
-
 function seedList(): void {
   void invoke<GamepadInfo[]>("gamepad_list")
-    .then((list) => {
-      nativePads = list ?? [];
-      publishMerged();
-    })
+    .then((list) => publishGamepads(list ?? []))
     .catch(() => {});
 }
 
@@ -250,28 +239,10 @@ export function useGamepad(): void {
       else unlisten = safe;
     });
 
-    const stopWebSource = startWebGamepadSource({
-      onButton: (button, isPressed) => {
-        setLiveButton(button, isPressed);
-        onButton(button, isPressed);
-      },
-      onAxis: (axis, value) => {
-        setLiveAxis(axis, value);
-        onAxis(axis, value);
-      },
-      onPads: (pads) => {
-        webPads = pads;
-        publishMerged();
-      },
-      inputAllowed: () => backgroundInputRef.current || document.hasFocus(),
-    });
-
     return () => {
       cancelled = true;
       stopAll();
-      stopWebSource();
       axisDir.clear();
-      webPads = [];
       resetLiveGamepad();
       unlisten?.();
       void invoke("gamepad_set_enabled", { enabled: false }).catch(() => {});
