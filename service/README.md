@@ -148,7 +148,8 @@ signed in can report a profile (`POST /social/report`); reports are rows in `rep
 - A hidden account reaches no one: its friend requests and collections are refused as if the person
   did not exist, a request it sent earlier cannot be accepted (and it cannot accept one), and its
   notifications, picture and place in friend lists and counts are left out for everyone else until
-  it is unhidden. It still sees its own page.
+  it is unhidden. It still sees its own page, but its picture is not served to anyone (the picture
+  route is public) until then.
 - A daily job (`src/cleanup.ts`, cron in `wrangler.toml`) deletes profile reports 30 days after they
   were sent if they were dealt with or dismissed, and 90 days after if nobody looked at them. Bug
   reports and rating-prompt answers go after 90 days. Collections sent to a friend (`shares`) and
