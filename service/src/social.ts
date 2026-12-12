@@ -567,6 +567,79 @@ async function reportProfile(request: Request, env: Env, account: string): Promi
   return json({ ok: true }, 201);
 }
 
+const SHARE_TYPES = new Set(["movie", "series", "manga"]);
+const MAX_SHARE_ITEMS = 100;
+const MAX_SHARE_BYTES = 64 * 1024;
+
+/** The parts of a collection that travel to a friend; everything is text with fixed limits. */
+async function shareBody(env: Env, raw: unknown): Promise<{ name: string; body: string; count: number }> {
+  const c = (raw ?? {}) as Record<string, unknown>;
+  const name = clean(c.name, 80);
+  const description = clean(c.description, 500);
+  if (!name || !Array.isArray(c.items) || c.items.length > MAX_SHARE_ITEMS) throw new HttpError(422, "validation");
+  await checkText(env, name, description);
+  const items: Record<string, unknown>[] = [];
+  for (const entry of c.items) {
+    const it = (entry ?? {}) as Record<string, unknown>;
+    const id = clean(it.id, 128);
+    const type = typeof it.type === "string" ? it.type : "";
+    const title = clean(it.name, 120);
+    if (!id || !title || !SHARE_TYPES.has(type)) continue;
+    const item: Record<string, unknown> = { id, type, name: title };
+    const alt = clean(it.altTitle, 120);
+    if (alt) item.altTitle = alt;
+    const poster = safePoster(it.poster);
+    if (poster) item.poster = poster;
+    items.push(item);
+  }
+  if (!items.length) throw new HttpError(422, "validation");
+  const body = JSON.stringify({ name, description: description || undefined, numbered: c.numbered === true, items });
+  if (body.length > MAX_SHARE_BYTES) throw new HttpError(413, "too_large");
+  return { name, body, count: items.length };
+}
+
+async function sendCollection(request: Request, env: Env, account: string): Promise<Response> {
+  const body = await readJson(request);
+  await allow(env, `share:${account}`, 30, 24 * 3600 * 1000);
+  const target = await userByHandle(env, clean(body.handle, 64));
+  if (!target || target.id === account || (await isHidden(env, target.id))) throw new HttpError(404, "not_found");
+  const edge = await edgeBetween(env, account, target.id);
+  if (edge?.status !== "friends") throw new HttpError(403, "not_friends");
+  await allow(env, `share:${account}:${target.id}`, 10, 24 * 3600 * 1000);
+  const source = clean((body.collection as Record<string, unknown> | undefined)?.id, 128);
+  if (!source) throw new HttpError(422, "validation");
+  const copy = await shareBody(env, body.collection);
+  const id = randomToken(12);
+  await env.DB.prepare("INSERT INTO shares (id, sender, recipient, source_id, body, at) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(id, account, target.id, source, copy.body, Date.now())
+    .run();
+  await notify(env, target.id, "collection-share", account, id, `${await nameOf(env, account)} sent you a collection: ${copy.name}`);
+  return json({ id }, 201);
+}
+
+async function readShare(request: Request, env: Env, account: string, id: string): Promise<Response> {
+  const row = await env.DB.prepare("SELECT id, sender, source_id, body, at FROM shares WHERE id = ? AND recipient = ?")
+    .bind(id, account)
+    .first<{ id: string; sender: string; source_id: string; body: string; at: number }>();
+  const from = row ? await userById(env, row.sender) : null;
+  if (!row || !from || (await isHidden(env, row.sender))) throw new HttpError(404, "not_found");
+  return json({
+    id: row.id,
+    from: { handle: from.username_key, alias: (await profileOf(env, from.id)).alias || from.username },
+    collection: { ...parse<Record<string, unknown>>(row.body), id: row.source_id },
+    sentAt: new Date(row.at).toISOString(),
+  });
+}
+
+/** The receiver is done with it, whether they saved a copy or not. */
+async function discardShare(env: Env, account: string, id: string): Promise<Response> {
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM shares WHERE id = ? AND recipient = ?").bind(id, account),
+    env.DB.prepare("DELETE FROM notifications WHERE account = ? AND entity_id = ?").bind(account, id),
+  ]);
+  return json({ ok: true });
+}
+
 async function notificationsOf(env: Env, account: string): Promise<Response> {
   const { results } = await env.DB.prepare("SELECT id, type, actor, entity_id, title, at, read FROM notifications WHERE account = ? ORDER BY at DESC LIMIT 50")
     .bind(account)
@@ -672,6 +745,12 @@ export async function social(request: Request, env: Env, path: string): Promise<
   if (method === "POST" && path === "/social/friends/remove") return removeFriend(request, env, account);
   if (method === "POST" && rest[0] === "friends" && rest[1] && (rest[2] === "accept" || rest[2] === "decline")) {
     return answerFriend(env, account, decodeURIComponent(rest[1]), rest[2] === "accept");
+  }
+  if (method === "POST" && path === "/social/collections/send") return sendCollection(request, env, account);
+  if (rest[0] === "collections" && rest[1] === "share" && rest[2]) {
+    const id = decodeURIComponent(rest[2]);
+    if (method === "GET" && !rest[3]) return readShare(request, env, account, id);
+    if (method === "POST" && rest[3] === "discard") return discardShare(env, account, id);
   }
   if (method === "POST" && path === "/social/report") return reportProfile(request, env, account);
   if (method === "GET" && path === "/social/users/search") return searchUsers(request, env, account);
