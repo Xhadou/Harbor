@@ -412,15 +412,6 @@ export function SettingsProvider({
   }, [settings.stremioDeeplinkInstall]);
 
   useEffect(() => {
-    if (!("__TAURI_INTERNALS__" in window)) return;
-    void import("@tauri-apps/api/window").then(({ getCurrentWindow }) => {
-      getCurrentWindow()
-        .setDecorations(settings.useNativeTitleBar)
-        .catch((e) => console.warn("[harbor] setDecorations failed", e));
-    });
-  }, [settings.useNativeTitleBar]);
-
-  useEffect(() => {
     void applyAppIcon(settings.customAppIcon);
   }, [settings.customAppIcon]);
 

@@ -46,7 +46,6 @@ import { TimeStart } from "./time-display";
 import { StremioBtn } from "./stremio-btn";
 import { StremioVolume } from "./stremio-volume";
 import { renderCustomIconControlStremio } from "./custom-icon-renderer";
-import { WindowControlButtons } from "./window-control-buttons";
 import { FullscreenClock } from "@/components/player/fullscreen-clock";
 import { TitleWordmark } from "./title-wordmark";
 
@@ -529,8 +528,6 @@ export function RenderedStremioControl({
           </StremioBtn>
         </Tooltip>
       );
-    case "window-controls":
-      return <WindowControlButtons t={tr} />;
     default:
       return null;
   }

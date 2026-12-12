@@ -26,6 +26,15 @@ test("settings saved with the removed hybrid title bar drop it and keep everythi
   assert.deepEqual(settings, before);
 });
 
+test("settings saved with the removed title bar choice drop it and keep everything else", () => {
+  const before = parseStoredSettings(JSON.stringify({ volume: 73 })).settings;
+  const { settings } = parseStoredSettings(
+    JSON.stringify({ useNativeTitleBar: false, volume: 73 }),
+  );
+  assert.equal("useNativeTitleBar" in settings, false);
+  assert.deepEqual(settings, before);
+});
+
 test("settings saved with the removed Identify song feature drop its keys and keep the rest", () => {
   const before = parseStoredSettings(JSON.stringify({ volume: 73 })).settings;
   const { settings } = parseStoredSettings(

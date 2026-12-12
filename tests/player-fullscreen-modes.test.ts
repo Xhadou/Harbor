@@ -31,7 +31,10 @@ test("fullscreen state offers three distinct window modes", () => {
 test("borderless covers the current monitor with an undecorated window", () => {
   const enter = body(stateSource, "async function enterBorderless()");
   assert.match(enter, /await currentMonitor\(\)/);
-  assert.match(enter, /setDecorations\(false\)/);
+  assert.match(
+    enter,
+    /decoratedBeforeBorderless = await win\.isDecorated\(\)[\s\S]*setDecorations\(false\)/,
+  );
   assert.match(enter, /new PhysicalSize\(monitor\.size\.width, monitor\.size\.height\)/);
   assert.match(enter, /new PhysicalPosition\(monitor\.position\.x, monitor\.position\.y\)/);
   assert.doesNotMatch(enter, /window_fullscreen_enter/);
@@ -40,7 +43,10 @@ test("borderless covers the current monitor with an undecorated window", () => {
 
 test("leaving borderless restores decorations and the saved geometry", () => {
   assert.match(stateSource, /async function exitBorderless\(\)/);
-  assert.match(stateSource, /setDecorations\(loadStoredSettings\(\)\.useNativeTitleBar === true\)/);
+  assert.match(
+    body(stateSource, "async function exitBorderless()"),
+    /setDecorations\(decoratedBeforeBorderless\)/,
+  );
   assert.match(stateSource, /setSize\(new PhysicalSize\(saved\.w, saved\.h\)\)/);
   assert.match(stateSource, /loadStoredSettings\(\)\.fullscreenRestorePosition === false/);
 });

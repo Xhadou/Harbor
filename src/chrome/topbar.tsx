@@ -1,10 +1,7 @@
-import { SoftDiv } from "@/components/soft-swap";
 import { ArrowLeft } from "lucide-react";
-import { WindowControlButton as Control, WindowControlGlyph } from "./window-control-button";
 import { Search } from "@/components/icons/search-icon";
 import { UiIcon } from "@/components/ui-icon";
 import { useEffect, useId, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { BackChrome } from "@/chrome/back-chrome";
 import { HarborMark } from "@/components/icons/harbor-mark";
 import { TogetherPopover, TogetherModalShell } from "@/components/together-modal";
@@ -31,7 +28,6 @@ import { useTogether } from "@/lib/together/provider";
 import { useSelfIdentity } from "@/lib/together/use-self-identity";
 import { useView } from "@/lib/view";
 import { useWindowFullscreen } from "@/lib/use-window-fullscreen";
-import { close, minimize, toggleMaximize, useMaximized } from "@/lib/window";
 
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -77,9 +73,7 @@ export function Topbar({ connecting = false }: { connecting?: boolean } = {}) {
   const { settings } = useSettings();
   const kid = useActiveKid();
   const t = useT();
-  const [closeConfirm, setCloseConfirm] = useState(false);
   const fullscreen = useWindowFullscreen();
-  const maxed = useMaximized();
   const [scrolled, setScrolled] = useState(false);
   const scrolledRef = useRef(false);
   useEffect(() => {
@@ -191,81 +185,9 @@ export function Topbar({ connecting = false }: { connecting?: boolean } = {}) {
               {!onLiveRoot && !kid && <TogetherButton />}
             </div>
           )}
-          {IS_TAURI && !settings.useNativeTitleBar && (
-            <div className="ms-1 flex shrink-0 items-center gap-2">
-              <Control label={t("chrome.minimize")} onClick={minimize}>
-                <WindowControlGlyph kind="minimize" />
-              </Control>
-              <Control
-                label={maxed ? t("chrome.restore") : t("chrome.maximize")}
-                onClick={() => void toggleMaximize()}
-              >
-                <WindowControlGlyph kind="maximize" maximized={maxed} />
-              </Control>
-              <Control
-                label={t("common.close")}
-                onClick={kid ? () => setCloseConfirm(true) : close}
-                danger
-              >
-                <WindowControlGlyph kind="close" />
-              </Control>
-            </div>
-          )}
         </div>
       </div>
-      {closeConfirm && (
-        <CloseConfirmKids onConfirm={close} onCancel={() => setCloseConfirm(false)} />
-      )}
     </header>
-  );
-}
-
-function CloseConfirmKids({
-  onConfirm,
-  onCancel,
-}: {
-  onConfirm: () => void;
-  onCancel: () => void;
-}) {
-  const t = useT();
-  return createPortal(
-    <SoftDiv
-      data-arrives=""
-      className="fixed inset-0 z-[290] flex items-center justify-center bg-black/60 px-8 backdrop-blur-sm"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onCancel();
-      }}
-    >
-      <div className="relative w-full max-w-md overflow-hidden rounded-2xl bg-gradient-to-b from-[#3aa6c4] via-[#1c789f] to-[#0c4a6e] p-8 text-center text-white shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]">
-        <img
-          src="/kids/doodles/lilbluewhale.png"
-          alt=""
-          draggable={false}
-          className="pointer-events-none absolute -bottom-2 -right-2 h-20 w-auto opacity-85"
-          style={{ transform: "scaleX(-1)" }}
-        />
-        <h2 className="relative font-display text-[32px] font-bold">{t("Close Harbor?")}</h2>
-        <p className="relative mt-2 text-[16px] font-medium text-white/85">
-          {t("Ask a grown-up before you close.")}
-        </p>
-        <div className="relative mt-7 flex gap-4">
-          <button
-            onClick={onCancel}
-            autoFocus
-            className="h-16 flex-1 rounded-full bg-white text-[20px] font-extrabold text-[#0c4a6e] transition-transform hover:scale-105 active:scale-95"
-          >
-            {t("Stay")}
-          </button>
-          <button
-            onClick={onConfirm}
-            className="h-16 flex-1 rounded-full bg-[#e5484d] text-[20px] font-extrabold text-white transition-transform hover:scale-105 active:scale-95"
-          >
-            {t("Close")}
-          </button>
-        </div>
-      </div>
-    </SoftDiv>,
-    document.body,
   );
 }
 

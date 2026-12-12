@@ -27,7 +27,7 @@ test("the Cargo flags go after the divider, ahead of any already there", () => {
     "--",
     "--no-default-features",
     "--features",
-    "plugins",
+    "plugins,silero-vad",
   ]);
   assert.deepEqual(addMacEditionArgs(["dev", "--", "--locked", "--", "--app-flag"]), [
     "dev",
@@ -36,7 +36,7 @@ test("the Cargo flags go after the divider, ahead of any already there", () => {
     "--",
     "--no-default-features",
     "--features",
-    "plugins",
+    "plugins,silero-vad",
     "--locked",
     "--",
     "--app-flag",

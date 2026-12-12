@@ -1,9 +1,6 @@
 import { openUrl as tauriOpenUrl } from "@tauri-apps/plugin-opener";
 import { getCurrentWindow, type Window } from "@tauri-apps/api/window";
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useState } from "react";
-import { getWindowFullscreen } from "@/lib/fullscreen-state";
-import { isMacDesktop } from "@/lib/platform";
 import {
   openExternalUrlStrict as dispatchExternalUrlStrict,
   type ExternalUrlOpenAdapter,
@@ -13,25 +10,9 @@ export type { ExternalUrlOpenAdapter } from "@/lib/social/external-system-opener
 
 const win: Window | null = isTauri() ? getCurrentWindow() : null;
 
-const IS_MAC = isMacDesktop();
-
 function isTauri() {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 }
-
-export const minimize = () => win?.minimize();
-
-export const toggleMaximize = async () => {
-  if (!win) return;
-  if (IS_MAC) {
-    const fs = await win.isFullscreen().catch(() => false);
-    await win.setFullscreen(!fs).catch(() => {});
-    return;
-  }
-  await win.toggleMaximize().catch(() => {});
-};
-
-export const close = () => win?.close();
 
 export async function focusWindow(): Promise<void> {
   if (!win) {
@@ -54,58 +35,6 @@ export const setWindowFullscreen = async (fs: boolean) => {
 
 export const readWindowFullscreen = async (): Promise<boolean> =>
   win ? win.isFullscreen().catch(() => false) : false;
-
-export type ResizeDir =
-  | "East"
-  | "North"
-  | "NorthEast"
-  | "NorthWest"
-  | "South"
-  | "SouthEast"
-  | "SouthWest"
-  | "West";
-
-export function startResize(direction: ResizeDir) {
-  if (getWindowFullscreen()) return;
-  win?.startResizeDragging(direction).catch(() => {});
-}
-
-export function useMaximized(): boolean {
-  const [maxed, setMaxed] = useState(false);
-  useEffect(() => {
-    if (!win) return;
-    let cancelled = false;
-    let timer: number | null = null;
-    const check = () => {
-      (IS_MAC ? win.isFullscreen() : win.isMaximized()).then((v) => {
-        if (!cancelled) setMaxed(v);
-      });
-    };
-    check();
-    const schedule = () => {
-      if (timer != null) return;
-      timer = window.setTimeout(() => {
-        timer = null;
-        check();
-      }, 150);
-    };
-    const unlisten = win.onResized(schedule);
-    return () => {
-      cancelled = true;
-      if (timer != null) window.clearTimeout(timer);
-      void unlisten
-        .then((fn) => {
-          try {
-            void Promise.resolve(fn()).catch(() => {});
-          } catch {
-            /* listener already torn down */
-          }
-        })
-        .catch(() => {});
-    };
-  }, []);
-  return maxed;
-}
 
 export function openUrl(url: string) {
   if (!url) return;

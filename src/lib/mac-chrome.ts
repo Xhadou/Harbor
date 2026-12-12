@@ -19,7 +19,6 @@ export const MAC_COLORS = {
 } as const;
 
 type MacCoercible = {
-  useNativeTitleBar: boolean;
   heroFull?: boolean;
   resumeDetailScroll?: boolean;
   _macDetailTopV1?: boolean;
@@ -35,12 +34,11 @@ export function coerceMacSettings<T extends MacCoercible>(settings: T, os: OsCla
   // The Mac app has no interface zoom: rows size themselves to the window instead
   // (`macRowFit`), so a scale saved by an earlier build is put back to 100%.
   const zoomed = "uiScale" in settings && settings.uiScale !== 1;
-  if (settings.useNativeTitleBar && !wantsFullHero && !opensAtTop && !zoomed) {
+  if (!wantsFullHero && !opensAtTop && !zoomed) {
     return settings;
   }
   return {
     ...settings,
-    useNativeTitleBar: true,
     ...(wantsFullHero ? { heroFull: true } : null),
     ...(opensAtTop ? { resumeDetailScroll: false, _macDetailTopV1: true } : null),
     ...(zoomed ? { uiScale: 1 } : null),
@@ -80,10 +78,6 @@ export const MAC_ABSENT_SETTINGS: ReadonlySet<string> = new Set([
   // Closing the window always leaves the Mac app running (`mac_native::window_close`).
   "Close to the system tray",
   "System tray",
-  // A Mac's title bar and its buttons are the system's.
-  "Window title bar",
-  "Top-right controls",
-  "Frost the top bar on scroll",
   // The Mac sidebar is the system's own and draws its own icons.
   "Animated sidebar icons",
 ]);

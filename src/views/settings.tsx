@@ -472,7 +472,7 @@ export function Settings({ visible = true }: { visible?: boolean }) {
       ro.disconnect();
       window.removeEventListener("resize", schedule);
     };
-  }, [settings.useNativeTitleBar, settings.customCss, topKind, viewChromeHidden]);
+  }, [settings.customCss, topKind, viewChromeHidden]);
 
   const pendingTab = useRef<string | null>(null);
   const handleNav = (id: SectionId, anchor?: string, tab?: string) => {

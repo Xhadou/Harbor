@@ -85,7 +85,6 @@ export const DEVICE_SETTING_FIELDS = [
   "trayAlwaysOnTop",
   "pauseMinimized",
   "pauseUnfocused",
-  "useNativeTitleBar",
   "dragAnywhere",
   "sidebarCollapsed",
   "tvNavigation",

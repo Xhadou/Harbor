@@ -1,16 +1,14 @@
 import { SoftDiv } from "@/components/soft-swap";
-import { AppWindow, Frame, Move, PanelTop } from "./icons";
-import { useState, type ReactNode } from "react";
+import { Move } from "./icons";
+import { useState } from "react";
 import { useSettings } from "@/lib/settings";
-import { isMacDesktop } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
-import { Section, Segmented, ToggleRow } from "./shared";
-import { SettingGroup, SettingRow } from "./kit";
+import { Section, ToggleRow } from "./shared";
+import { SettingGroup } from "./kit";
 import { useSubTabs } from "./sub-tabs";
 import { AmbienceSection, DisplaySection } from "./theme-panel/display-section";
 import { LogoPicker } from "./theme-panel/logo-picker";
 import { StartupArtworkSettings } from "./theme-panel/startup-artwork";
-import { TitleBarArt, WindowControlArt } from "./theme-panel/window-control-art";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -55,27 +53,8 @@ function LogoTab() {
 
 function WindowTab() {
   const t = useT();
-  const { settings } = useSettings();
   return (
     <>
-      {/* A Mac's title bar and its buttons are the system's: there is nothing here to choose. */}
-      {isTauri && !isMacDesktop() && (
-        <Section
-          title={t("Window title bar")}
-          subtitle={t(
-            "Choose whether your operating system draws the title bar, or Harbor draws its own.",
-          )}
-        >
-          <SettingGroup>
-            <NativeTitleBarRow />
-          </SettingGroup>
-          <SettingGroup label={t("Harbor's own bar")}>
-            <TopbarAppearanceRow />
-            {settings.topbarAppearance !== "transparent" && <TopbarScrollBlurRow />}
-          </SettingGroup>
-        </Section>
-      )}
-
       {isTauri && (
         <Section
           title={t("Moving the window")}
@@ -87,94 +66,6 @@ function WindowTab() {
         </Section>
       )}
     </>
-  );
-}
-
-function ArtPreview({ caption, children }: { caption: string; children: ReactNode }) {
-  return (
-    <span className="flex flex-col gap-2.5">
-      <span className="harbor-settings-label">{caption}</span>
-      {children}
-    </span>
-  );
-}
-
-function NativeTitleBarRow() {
-  const t = useT();
-  const { settings, update } = useSettings();
-  const on = settings.useNativeTitleBar;
-  return (
-    <ToggleRow
-      label={t("Use the native window title bar")}
-      sub={t(
-        "Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Harbor's built-in window buttons.",
-      )}
-      value={on}
-      onChange={(useNativeTitleBar) => update({ useNativeTitleBar })}
-      leading={<AppWindow size={18} strokeWidth={2} />}
-      preview={
-        <ArtPreview caption={t("Use the native window title bar")}>
-          <TitleBarArt />
-        </ArtPreview>
-      }
-    />
-  );
-}
-
-function TopbarScrollBlurRow() {
-  const t = useT();
-  const { settings, update } = useSettings();
-  const on = settings.topbarScrollBlur;
-  return (
-    <ToggleRow
-      label={t("Frost the top bar on scroll")}
-      sub={t(
-        "As you scroll, the top bar frosts over the content beneath it. Off by default; it uses a blur, so leave it off on lower-end machines.",
-      )}
-      value={on}
-      onChange={(topbarScrollBlur) => update({ topbarScrollBlur })}
-      leading={<PanelTop size={18} strokeWidth={2} />}
-    />
-  );
-}
-
-function TopbarAppearanceRow() {
-  const t = useT();
-  const { settings, update } = useSettings();
-  const nativeOn = settings.useNativeTitleBar;
-  const lockedNote = nativeOn
-    ? t(
-        "The operating system draws native window controls, so Harbor cannot change their appearance.",
-      )
-    : undefined;
-  return (
-    <SettingRow
-      wide
-      icon={<Frame size={18} strokeWidth={2} />}
-      label={t("Top-right controls")}
-      lockReason={lockedNote}
-      tip={t(
-        "Choose how Watch Together and the minimize, maximize, and close buttons look. Liquid glass replaces the clean transparent controls.",
-      )}
-      desc={lockedNote ?? t("How Watch Together and the window buttons are drawn.")}
-    >
-      <div inert={nativeOn} className="flex w-full flex-col items-start gap-4">
-        <Segmented
-          value={settings.topbarAppearance}
-          options={[
-            { value: "transparent", label: t("Clean transparent") },
-            { value: "glass", label: t("Liquid glass") },
-            { value: "filled", label: t("Filled") },
-          ]}
-          onChange={(topbarAppearance) =>
-            update({
-              topbarAppearance,
-            })
-          }
-        />
-        <WindowControlArt style={settings.topbarAppearance} />
-      </div>
-    </SettingRow>
   );
 }
 

@@ -14,7 +14,6 @@ import { requestAppBack } from "@/lib/app-back";
 import { ensureStaticHeroArt } from "@/lib/providers/anime-hero-art-static";
 import { ensureCuratedLogos } from "@/lib/curated-logos";
 import { ensureAwardMaster } from "@/lib/anime-awards-source";
-import { WindowResizeEdges } from "@/chrome/window-resize-edges";
 import { Sidebar } from "@/chrome/sidebar";
 import { Topbar } from "@/chrome/topbar";
 import { TabHotkeys } from "@/chrome/tab-hotkeys";
@@ -1547,7 +1546,6 @@ function Shell({ onReady }: { onReady?: () => void }) {
         {!settingsTop && !playerActive && !standaloneLive && !pickerTop && !isMacDesktop() && (
           <Sidebar />
         )}
-        {!playerActive && !isMacDesktop() && <WindowResizeEdges />}
         {!playerActive && !pickerTop && !immersive && !chromeHidden && <QueueBasket />}
         {isMacDesktop() && (
           <>

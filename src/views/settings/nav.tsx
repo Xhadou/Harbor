@@ -2927,13 +2927,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
   },
 
   {
-    label: "Window title bar",
-    section: "theme",
-    tab: "window",
-    anchorTitle: "Window title bar",
-    keywords: ["window title bar", "native title bar", "system title bar", "decorations"],
-  },
-  {
     label: "Moving the window",
     section: "theme",
     tab: "window",
@@ -6751,19 +6744,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["nyan cat", "sticker dot", "custom knob", "gif dot", "png sticker", "animated dot"],
   },
   {
-    label: "Use the native window title bar",
-    section: "theme",
-    tab: "window",
-    anchorTitle: "Window title bar",
-    keywords: [
-      "os titlebar",
-      "minimize maximize close",
-      "native window controls",
-      "system title bar",
-      "window buttons reachable",
-    ],
-  },
-  {
     label: "Drag the window from anywhere",
     section: "theme",
     tab: "window",
@@ -9026,37 +9006,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "unmuted hero",
       "home hero volume",
       "mute button",
-    ],
-  },
-  {
-    label: "Frost the top bar on scroll",
-    section: "theme",
-    tab: "window",
-    anchorTitle: "Window title bar",
-    keywords: [
-      "frost top bar",
-      "blur top bar",
-      "scroll blur",
-      "frosted header",
-      "top bar blur",
-      "glass header",
-    ],
-  },
-  {
-    label: "Top-right controls",
-    section: "theme",
-    tab: "window",
-    anchorTitle: "Window title bar",
-    keywords: [
-      "top right controls",
-      "liquid glass",
-      "clean transparent",
-      "filled",
-      "window controls",
-      "watch together",
-      "minimize",
-      "maximize",
-      "close",
     ],
   },
   {

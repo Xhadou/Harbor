@@ -92,3 +92,26 @@ test("a bar saved while the removed Identify song control existed loses only tha
   assert.equal(bar().includes("song-id" as never), false);
   assert.equal(bar().includes("screenshot"), true);
 });
+
+test("a bar saved while the removed window buttons control existed loses only that control", () => {
+  const windowButtons = { id: "window-controls", slot: "top-right", order: 100 };
+  const topRight = () =>
+    chrome
+      .controlsInSlot(chrome.readPlayerChromeConfig("default"), "top-right")
+      .map((control) => control.id as string);
+  save([...stockBeforeMore.filter((c) => (c.id as string) !== "window-controls"), windowButtons]);
+  assert.deepEqual(
+    bar(),
+    chrome.controlsInSlot(chrome.DEFAULT_MAC_CONFIG, "bottom-right").map((c) => c.id),
+  );
+  assert.equal(topRight().includes("window-controls"), false);
+  assert.equal(chrome.readPlayerChromeConfig("default").options.timeFormat, "remaining");
+  save(
+    stockBeforeMore
+      .filter((c) => (c.id as string) !== "window-controls")
+      .map((c) => (c.id === "screenshot" ? { ...c, hidden: false } : c))
+      .concat([windowButtons] as never),
+  );
+  assert.equal(topRight().includes("window-controls"), false);
+  assert.equal(bar().includes("screenshot"), true);
+});

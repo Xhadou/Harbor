@@ -26,7 +26,6 @@ async function fullscreenHarness(mode, maximized = false) {
   const settings = {
     fullscreenMode: mode,
     fullscreenRestorePosition: true,
-    useNativeTitleBar: true,
   };
   const win = {
     isFullscreen: async () => false,
@@ -39,6 +38,7 @@ async function fullscreenHarness(mode, maximized = false) {
     innerSize: async () => ({ width: 960, height: 540 }),
     setPosition: async (p) => calls.push(["position", p.x, p.y]),
     setSize: async (s) => calls.push(["size", s.width, s.height]),
+    isDecorated: async () => true,
     setDecorations: async (v) => calls.push(["decorations", v]),
   };
   const api = load(

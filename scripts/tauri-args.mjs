@@ -1,7 +1,8 @@
 // Shared argument policy for the Harbor Tauri launcher.
 
 // The Mac edition leaves its optional parts out of the native side as well as the
-// frontend (vite.config.ts reads the same HARBOR_EDITION). Plugins stay, but two
+// frontend (vite.config.ts reads the same HARBOR_EDITION). Plugins stay, and Silero speech
+// detection is built in (the Auto Sync playback path needs it); two
 // resource folders are struck from the bundle: the Android extension runtime, and
 // the stream blocker, which only the Windows webview loads (privacy.rs).
 export function shouldBuildMacEdition(platform, args, env) {
@@ -23,7 +24,7 @@ const WITHOUT_UNUSED_RESOURCES = JSON.stringify({
 
 // Cargo's own flags go after the `--` that ends the Tauri options.
 export function addMacEditionArgs(args) {
-  const cargo = ["--no-default-features", "--features", "plugins"];
+  const cargo = ["--no-default-features", "--features", "plugins,silero-vad"];
   const [command, ...rest] = args;
   const tauri = [command, "--config", WITHOUT_UNUSED_RESOURCES, ...rest];
   const divider = tauri.indexOf("--");

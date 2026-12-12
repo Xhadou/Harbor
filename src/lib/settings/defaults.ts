@@ -493,7 +493,6 @@ export const DEFAULT: Settings = {
   cwAdvanceNext: true,
   cwHideCaughtUp: true,
   cwPlayUnreleased: true,
-  useNativeTitleBar: false,
   fullscreenClockEnabled: false,
   fullscreenClockFormat: "system",
   fullscreenClockStyle: "glass",
