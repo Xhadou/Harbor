@@ -1,8 +1,6 @@
 const library: Record<string, string> = {
   "My library": "Моя библиотека",
   "Your collection.": "Ваша коллекция.",
-  "Watchlist is what you've saved for later. History is everything you've watched. Local is files on your computer.":
-    "Список просмотра – то, что сохранено на потом. История – всё просмотренное. Локальные – файлы на вашем компьютере.",
   "Watchlist only": "Только список просмотра",
   "Watchlist shows only saved titles": "В списке просмотра только сохранённое",
   "In Watchlist": "В списке просмотра",
@@ -37,7 +35,6 @@ const library: Record<string, string> = {
   Anticipated: "Ожидаемое",
   "Upcoming items from your watchlist": "Ближайшие релизы из вашего списка просмотра",
   "All upcoming needs a TMDB key": "Для «Все ожидаемые» нужен ключ TMDB",
-  "What to include": "Что включить",
   "Pick what you want in your calendar. Mix and match: tracked people, genres, streamers, countries, Trakt lists.":
     "Выберите, что показывать в календаре. Комбинируйте: отслеживаемые персоны, жанры, стриминги, страны, списки Trakt.",
   "Pick it from the home view to follow.": "Выберите на главной, чтобы отслеживать.",
@@ -72,8 +69,6 @@ const library: Record<string, string> = {
   "Couldn't reach Trakt. Try refreshing.": "Не удалось связаться с Trakt. Попробуйте обновить.",
   "Simkl plan to watch": "Запланировано в Simkl",
   "Simkl history": "История Simkl",
-  "Nothing on your Simkl plan-to-watch yet.": "В списке «Запланировано» в Simkl пока пусто.",
-  "No Simkl history yet.": "Истории Simkl пока нет.",
   "Couldn't reach Simkl. Try refreshing.": "Не удалось связаться с Simkl. Попробуйте обновить.",
   "All upcoming": "Все ожидаемые",
   "My Trakt": "Мой Trakt",

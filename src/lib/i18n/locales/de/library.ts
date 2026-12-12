@@ -29,7 +29,6 @@ const library: Record<string, string> = {
   "New shows and anime premiering this month, from Simkl":
     "Neue Serien und Anime, die diesen Monat Premiere feiern, von Simkl",
   "Next month": "Nächster Monat",
-  "No Simkl history yet.": "Noch kein Simkl-Verlauf.",
   "No date": "Kein Datum",
   "No history yet": "Noch kein Verlauf",
   "No history yet.": "Noch kein Verlauf.",
@@ -43,7 +42,6 @@ const library: Record<string, string> = {
   "Nothing from your library this month": "Diesen Monat nichts aus deiner Mediathek",
   "Nothing in progress yet. Press Play on something.":
     "Noch nichts angefangen. Drücke bei einem Titel auf „Wiedergabe“.",
-  "Nothing on your Simkl plan-to-watch yet.": "Auf deiner Simkl-Merkliste steht noch nichts.",
   "Nothing saved on Trakt yet.": "Noch nichts auf Trakt gespeichert.",
   "Nothing this month": "Diesen Monat nichts",
   "Nothing watched yet": "Noch nichts angesehen",
@@ -88,11 +86,8 @@ const library: Record<string, string> = {
     "Bevorstehende Episoden und Filme aus deinen gespeicherten Serien",
   "Upcoming items from your watchlist": "Bevorstehende Titel aus deiner Merkliste",
   "Watched {ago}": "Vor {ago} gesehen",
-  "Watchlist is what you've saved for later. History is everything you've watched. Local is files on your computer.":
-    "Die Merkliste enthält, was du für später gespeichert hast. Der Verlauf enthält alles, was du angesehen hast. „Lokal“ umfasst Dateien auf deinem Computer.",
   "Watchlist only": "Nur Merkliste",
   Wed: "Mi.",
-  "What to include": "Einzuschließende Inhalte",
   "Your collection.": "Deine Sammlung.",
   "Your saved shows have no episodes scheduled for this month. Switch to All upcoming to browse the full release calendar.":
     "Für deine gespeicherten Serien sind diesen Monat keine Folgen geplant. Wechsle zu „Alle anstehenden“, um den vollständigen Veröffentlichungskalender zu durchsuchen.",

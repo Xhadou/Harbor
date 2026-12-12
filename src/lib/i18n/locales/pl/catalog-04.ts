@@ -22,21 +22,14 @@ const catalog04: Record<string, string> = {
   "Create a Harbor account": "Utwórz konto Harbor",
   "Create a custom filter": "Utwórz filtr niestandardowy",
   "Create a folder by movie or series name": "Utwórz folder o nazwie filmu lub serialu",
-  "Create a free account to publish. No email required.":
-    "Utwórz bezpłatne konto, aby publikować. Adres e-mail nie jest wymagany.",
-  "Create a group": "Utwórz grupę",
   "Create a group to watch and share together.":
     "Utwórz grupę, aby wspólnie oglądać i udostępniać.",
-  "Create folders for eBooks": "Twórz foldery na e-booki",
   "Create folders for movies and shows": "Twórz foldery na filmy i seriale",
   "Create group": "Utwórz grupę",
-  "Create lists in your library to feature them here":
-    "Utwórz listy w swojej bibliotece, aby je tutaj wyróżnić",
   "Create new list": "Utwórz nową listę",
   "Create one": "Utwórz konto",
   "Create profile": "Utwórz profil",
   "Create your account": "Utwórz konto",
-  "Create your first list": "Utwórz pierwszą listę",
   Created: "Utworzono",
   'Created "{name}"': "Utworzono „{name}”",
   "Created by": "Twórcy",
@@ -45,9 +38,6 @@ const catalog04: Record<string, string> = {
   Creators: "Twórcy",
   "Credentials are likely expired or the subscription is inactive. Edit the playlist URL above, or contact your provider.":
     "Dane logowania prawdopodobnie wygasły lub subskrypcja jest nieaktywna. Zmień adres URL playlisty powyżej albo skontaktuj się z dostawcą.",
-  "Credentials stored on this device. Nothing leaves your machine.":
-    "Dane logowania są przechowywane na tym urządzeniu. Nic nie opuszcza Twojego komputera.",
-  "Credit (optional)": "Podpis (opcjonalnie)",
   "Credit me in the release notes if this report leads to a fix.":
     "Wymień mnie w informacjach o wydaniu, jeśli to zgłoszenie doprowadzi do poprawki.",
   Crew: "Ekipa",
@@ -69,7 +59,6 @@ const catalog04: Record<string, string> = {
     "Łagodne przenikanie przy zmianie tła. Wyłącz tę opcję, jeśli telewizor zacina się podczas przeglądania.",
   "Crowd-pleasers, prestige picks, and the kind of series people text about.":
     "Hity dla każdego, prestiżowe propozycje i seriale, o których ludzie piszą w wiadomościach.",
-  "Crunch cards": "Karty Crunch",
   Crunchy: "Wyrazisty",
   Crunchyroll: "Crunchyroll",
   "Crunchyroll (detail logo)": "Crunchyroll (logo na stronie szczegółów)",
@@ -83,9 +72,6 @@ const catalog04: Record<string, string> = {
   CuriosityStream: "CuriosityStream",
   Current: "Bieżące",
   "Current folder": "Bieżący folder",
-  "Current password": "Obecne hasło",
-  "Current show": "Bieżący serial",
-  "Current title": "Bieżący tytuł",
   "Currently airing": "Obecnie emitowane",
   "Cursor size": "Rozmiar kursora",
   Custom: "Niestandardowe",
@@ -129,7 +115,6 @@ const catalog04: Record<string, string> = {
   "Customize home": "Dostosuj stronę główną",
   "Customize layout": "Dostosuj układ",
   "Customize page": "Dostosuj stronę",
-  "Customize profile": "Dostosuj profil",
   "Customizing the player": "Dostosowywanie odtwarzacza",
   Cyan: "Cyjan",
   "Cycle aspect / crop": "Przełącz proporcje / kadrowanie",
@@ -144,7 +129,6 @@ const catalog04: Record<string, string> = {
   "César Award": "Nagroda César",
   D: "d.",
   "D-pad": "D-pad",
-  "D-pad up / down": "D-pad w górę / w dół",
   DEVICES: "URZĄDZENIA",
   DHT: "DHT",
   "DLNA TV": "Telewizor DLNA",
@@ -157,8 +141,6 @@ const catalog04: Record<string, string> = {
   "DVR record (Live TV)": "Nagrywanie DVR (telewizja na żywo)",
   "Daily backups, automatic updates, and monitoring, all handled for you.":
     "Codzienne kopie zapasowe, automatyczne aktualizacje i monitorowanie, wszystko obsługiwane za Ciebie.",
-  "Daily call counter for OMDb rating lookups. Reset if it stops returning fresh scores.":
-    "Dzienny licznik wywołań używanych do pobierania ocen z OMDb. Wyzeruj go, jeśli nowe oceny przestaną się pojawiać.",
   "Daily watch time": "Dzienny czas oglądania",
   Danger: "Niebezpieczeństwo",
   Danish: "duński",
@@ -190,9 +172,6 @@ const catalog04: Record<string, string> = {
   "Decrease interface scale": "Zmniejsz skalę interfejsu",
   "Decrease progress": "Zmniejsz postęp",
   "Decrease {name}": "Zmniejsz {name}",
-  "DeepSeek API key (sk-...)": "Klucz API DeepSeek (sk-...)",
-  "DeepSeek chapter translation": "Tłumaczenie rozdziałów przez DeepSeek",
-  "DeepSeek model is working.": "Model DeepSeek działa prawidłowo.",
   "Deeper cuts from every catalog and add-on you have installed.":
     "Mniej oczywiste pozycje ze wszystkich zainstalowanych katalogów i dodatków.",
   Default: "Domyślne",
@@ -200,14 +179,11 @@ const catalog04: Record<string, string> = {
   "Default / Stremio": "Domyślne / Stremio",
   "Default app cache folder": "Domyślny folder pamięci podręcznej aplikacji",
   "Default art": "Domyślna grafika",
-  "Default location": "Domyślna lokalizacja",
   "Default picture shape on the mpv engine. Fit keeps the source as-is with any black bars; the rest stretch or crop to fill, handy for old 4:3 shows on a widescreen TV.":
     "Domyślny kształt obrazu w silniku mpv. Opcja Dopasuj zachowuje oryginalne proporcje materiału wraz z ewentualnymi czarnymi pasami, a pozostałe opcje rozciągają lub przycinają obraz, aby wypełnić ekran. Jest to przydatne w przypadku starych programów 4:3 oglądanych na telewizorze panoramicznym.",
   "Default speed": "Domyślna prędkość",
   "Default. Harbor parses and scores every source and surfaces the best quality first.":
     "Domyślne. Harbor analizuje i ocenia każde źródło, a następnie wyświetla najpierw te o najlepszej jakości.",
-  "Default. Humanist serif, warm sans.":
-    "Domyślny. Humanistyczny krój szeryfowy, ciepły bezszeryfowy.",
   "Default. Rejects size outliers, suspicious extensions, year/episode mismatches, season packs (for episode requests), trailers, and likely cams.":
     "Domyślne. Odrzuca pliki o nietypowym rozmiarze, podejrzanych rozszerzeniach, niezgodnym roku lub odcinku, pakiety sezonów (przy wyszukiwaniu odcinka), zwiastuny i prawdopodobne nagrania kinowe.",
   "Default. Top pick at the top, quality tiles, and an All-Sources drawer. Harbor scores and ranks results.":
@@ -223,11 +199,8 @@ const catalog04: Record<string, string> = {
   'Delete "{name}"? This can\'t be undone.': "Usunąć „{name}”? Tej czynności nie można cofnąć.",
   "Delete after I finish watching": "Usuń po zakończeniu oglądania",
   "Delete all": "Usuń wszystko",
-  "Delete bookmark": "Usuń zakładkę",
-  "Delete comment": "Usuń komentarz",
   "Delete current": "Usuń bieżący",
   "Delete custom source": "Usuń niestandardowe źródło",
-  "Delete download": "Usuń pobrany plik",
   "Delete download and file": "Usuń pobranie i plik",
   "Delete filter": "Usuń filtr",
   "Delete group": "Usuń grupę",
@@ -235,20 +208,12 @@ const catalog04: Record<string, string> = {
   "Delete list": "Usuń listę",
   "Delete profile": "Usuń profil",
   "Delete rule": "Usuń regułę",
-  "Delete saved audio": "Usuń zapisany dźwięk",
-  "Delete theme": "Usuń motyw",
   "Delete this collection?": "Usunąć tę kolekcję?",
   "Delete this font?": "Usunąć tę czcionkę?",
-  "Delete this group": "Usuń tę grupę",
-  "Delete this group for everyone?": "Usunąć tę grupę dla wszystkich?",
-  "Delete this list?": "Usunąć tę listę?",
-  "Delete this profile permanently? This cannot be undone.":
-    "Trwale usunąć ten profil? Tej operacji nie można cofnąć.",
   "Delete this profile?": "Usunąć ten profil?",
   "Delete {name}": "Usuń {name}",
   "Delete {name}? Saved filters cannot be brought back.":
     "Usunąć {name}? Zapisanych filtrów nie można przywrócić.",
-  'Deleted "{name}"': "Usunięto „{name}”",
   "Deletes every cached stream file and restarts the engine.":
     "Usuwa wszystkie zbuforowane pliki strumieni i ponownie uruchamia silnik.",
   "Deletes every episode cached for this source":
@@ -272,8 +237,6 @@ const catalog04: Record<string, string> = {
   Description: "Opis",
   Deselect: "Odznacz",
   "Deselect all": "Odznacz wszystko",
-  'Designing "{name}"': "Projektowanie „{name}”",
-  "Designing a theme": "Projektowanie motywu",
   "Designing the player layout": "Projektowanie układu odtwarzacza",
   "Desktop (Tauri 2 / WebView2)": "Aplikacja komputerowa (Tauri 2 / WebView2)",
   "Desktop only": "Tylko na komputerze",
@@ -282,8 +245,6 @@ const catalog04: Record<string, string> = {
   "Detail page trailers begin unmuted. Falls back to muted if the browser blocks sound until you interact.":
     "Zwiastuny na stronach szczegółów zaczynają się bez wyciszenia. Jeśli przeglądarka blokuje dźwięk do czasu interakcji, zostaną odtworzone z wyciszeniem.",
   "Detail pages": "Strony szczegółów",
-  "Detail pages show every available rating regardless of the card score toggles below. Turn this off to hide ratings on detail pages too.":
-    "Strony szczegółów pokazują wszystkie dostępne oceny niezależnie od poniższych ustawień ocen na kartach. Wyłącz tę opcję, aby ukryć oceny również na stronach szczegółów.",
   "Detail recovery": "Odzyskiwanie szczegółów",
   Details: "Szczegóły",
   "Detect timing drift": "Wykryj przesunięcie czasowe",
@@ -291,10 +252,7 @@ const catalog04: Record<string, string> = {
   "Detecting devices...": "Wykrywanie urządzeń...",
   "Detecting...": "Wykrywanie...",
   Devices: "Urządzenia",
-  "Diacritic-insensitive · results ahead stay sealed":
-    "Bez rozróżniania znaków diakrytycznych · dalsze wyniki pozostają ukryte",
   Diagnostics: "Diagnostyka",
-  "Diagnostics request": "Prośba o dane diagnostyczne",
   "Diagnostics, manual overrides, things most users never need.":
     "Diagnostyka, ręczne ustawienia i funkcje, których większość użytkowników nigdy nie potrzebuje.",
   "Diagonal stripes across the fill, retro vibe.": "Ukośne paski na wypełnieniu, klimat retro.",
@@ -304,7 +262,6 @@ const catalog04: Record<string, string> = {
   "Died {date}": "Data śmierci: {date}",
   "Different subtitle version": "Inna wersja napisów",
   Dim: "Przyciemnienie",
-  "Dim overlay": "Nakładka przyciemniająca",
   "Direct .m3u link": "Bezpośredni link do pliku .m3u",
   "Direct .m3u or get.php URL with credentials baked in.":
     "Bezpośredni adres URL pliku .m3u lub get.php z osadzonymi danymi logowania.",
@@ -318,7 +275,6 @@ const catalog04: Record<string, string> = {
   Direction: "Kierunek",
   "Director's Cut": "Wersja reżyserska",
   "Disable all": "Wyłącz wszystko",
-  "Disable rule": "Wyłącz regułę",
   "Disable P2P entirely": "Całkowicie wyłącz P2P",
   Disabled: "Wyłączone",
   "Disabled because P2P is disabled above": "Wyłączone, ponieważ P2P jest wyłączone powyżej",
@@ -328,7 +284,6 @@ const catalog04: Record<string, string> = {
   Discard: "Odrzuć",
   "Discard changes": "Odrzuć zmiany",
   "Discard recording": "Odrzuć nagranie",
-  "Discard sync?": "Odrzucić synchronizację?",
   Disconnect: "Odłącz",
   "Disconnect AniList? Your lists will stop showing on the Anime page until you reconnect.":
     "Odłączyć AniList? Twoje listy przestaną być widoczne na stronie Anime do czasu ponownego połączenia.",
@@ -346,7 +301,6 @@ const catalog04: Record<string, string> = {
   "Discord posts a message to a channel whenever Harbor pings it. Takes about a minute to set up.":
     "Discord publikuje wiadomość na kanale za każdym razem, gdy Harbor wysyła powiadomienie. Konfiguracja zajmuje około minuty.",
   "Discord webhook URL": "Adres URL webhooka Discorda",
-  "Discover more": "Odkryj więcej",
   "Discovery Queue": "Kolejka odkrywania",
   "Dismiss all": "Odrzuć wszystkie",
   "Dismiss episode panel": "Zamknij panel odcinków",
@@ -357,7 +311,6 @@ const catalog04: Record<string, string> = {
     "Wysyłane w obiekcie window. Nasłuchuj ich w kodzie JS motywu, aby reagować na cykl życia Harbor.",
   "Display 'Browsing Harbor' when nothing is playing.":
     "Wyświetlaj „Przegląda Harbor”, gdy nic nie jest odtwarzane.",
-  "Display SIMKL Community Ratings": "Wyświetlaj oceny społeczności SIMKL",
   "Display SIMKL community score badge on details pages.":
     "Wyświetlaj plakietkę z oceną społeczności SIMKL na stronach szczegółów.",
   "Display Simkl Community Ratings": "Wyświetlaj oceny społeczności Simkl",
@@ -371,8 +324,6 @@ const catalog04: Record<string, string> = {
     "Wyświetlaj aktualizowany na żywo pasek pokazujący postęp odtwarzania tytułu.",
   "Display the local time when the current video is expected to end.":
     "Wyświetl lokalną godzinę, o której bieżący film powinien się zakończyć.",
-  "Display the raw release filename under each source in the condensed picker. Off keeps rows compact.":
-    "Wyświetlaj oryginalną nazwę pliku wydania pod każdym źródłem w kompaktowym selektorze. Wyłączenie tej opcji zachowuje zwarty układ wierszy.",
   "Display today's trending movies, TV shows, and anime from Simkl.":
     "Wyświetlaj dzisiejsze popularne filmy, seriale i anime z Simkl.",
   "Display upcoming episodes from your watching and plan-to-watch lists.":
@@ -384,10 +335,6 @@ const catalog04: Record<string, string> = {
   "Displays the resolution, HDR format and audio (e.g. 4K · Dolby Vision · TrueHD 7.1) under the movie or episode title while playing. Off by default.":
     "Wyświetla rozdzielczość, format HDR i dźwięk (np. 4K · Dolby Vision · TrueHD 7.1) pod tytułem filmu lub odcinka podczas odtwarzania. Domyślnie wyłączone.",
   "Distance from bottom": "Odległość od dołu",
-  "Distinguished fiction honored by the Pulitzer Prize":
-    "Wybitne dzieła beletrystyczne uhonorowane Nagrodą Pulitzera",
-  "Do it once on a browse page, once on a series page, once in the reader.":
-    "Zrób to raz na stronie przeglądania, raz na stronie serii i raz w czytniku.",
   "Do not disturb": "Nie przeszkadzać",
   "Do not show this again": "Nie pokazuj tego ponownie",
   "Do this later": "Zrób to później",
@@ -422,10 +369,6 @@ const catalog04: Record<string, string> = {
   Download: "Pobierz",
   "Download a movie, episode, or eBook and it will appear here with its progress and offline status.":
     "Pobierz film, odcinek lub e-book, a pojawi się tutaj wraz z postępem i stanem offline.",
-  "Download all": "Pobierz wszystko",
-  "Download anime diagnostics": "Pobierz dane diagnostyczne anime",
-  "Download chapter": "Pobierz rozdział",
-  "Download cheat sheet": "Pobierz ściągawkę",
   "Download episode by episode": "Pobieraj odcinek po odcinku",
   "Download failed": "Pobieranie nie powiodło się",
   "Download failed  ·  click to retry": "Pobieranie nie powiodło się  ·  kliknij, aby ponowić",
@@ -433,7 +376,6 @@ const catalog04: Record<string, string> = {
   "Download failed. Check your connection and try again.":
     "Pobieranie nie powiodło się. Sprawdź połączenie i spróbuj ponownie.",
   "Download for offline": "Pobierz do oglądania offline",
-  "Download full API reference": "Pobierz pełną dokumentację API",
   "Download interrupted": "Pobieranie zostało przerwane",
   "Download relay documentation": "Pobierz dokumentację przekaźnika",
   "Download shader": "Pobierz shader",
@@ -452,16 +394,11 @@ const catalog04: Record<string, string> = {
   "Download this subtitle": "Pobierz te napisy",
   "Download to disk": "Pobierz na dysk",
   "Download video": "Pobierz wideo",
-  "Download {file}": "Pobierz {file}",
   Downloaded: "Pobrano",
   "Downloaded community badge packs": "Pobrane społecznościowe pakiety odznak",
   "Downloaded from community": "Pobrane ze społeczności",
   "Downloaded peer-to-peer stream files are kept on disk so reopening a title resumes instantly instead of starting over. Control how long they stay and where they live.":
     "Pobrane pliki ze strumieni peer-to-peer są przechowywane na dysku, więc ponowne otwarcie tytułu natychmiast wznawia odtwarzanie zamiast zaczynać od początku. Określ, jak długo mają być przechowywane i gdzie.",
-  "Downloaded subtitles can arrive a moment after playback starts. Leave this off to keep whatever subtitle is already showing; turn it on to switch to the best language match as soon as it loads.":
-    "Pobrane napisy mogą pojawić się chwilę po rozpoczęciu odtwarzania. Pozostaw tę opcję wyłączoną, aby zachować aktualnie wyświetlane napisy. Włącz ją, aby przełączyć się na najlepiej dopasowany język natychmiast po ich wczytaniu.",
-  "Downloaded subtitles can arrive after playback starts. Harbor switches from a temporary track when a stronger release match becomes available.":
-    "Pobrane napisy mogą pojawić się już po rozpoczęciu odtwarzania. Harbor zastępuje tymczasową ścieżkę, gdy dostępne stają się napisy lepiej dopasowane do wydania.",
   "Downloaded themes are managed in Theme & appearance. Video and manga downloads are managed on the Downloads page.":
     "Pobranymi motywami można zarządzać w sekcji Motyw i wygląd. Pobranymi filmami i mangami można zarządzać na stronie Pobrane.",
   "Downloaded. Ready to install and restart.": "Pobrano. Można zainstalować i uruchomić ponownie.",
@@ -484,7 +421,6 @@ const catalog04: Record<string, string> = {
   "Downloads folder": "Folder pobierania",
   "Downmix surround to stereo": "Miksuj dźwięk przestrzenny do stereo",
   Dracula: "Dracula",
-  "Dracula sidebar": "Pasek boczny Dracula",
   "Drag a dial and watch the still update. Each dial resets on its own.":
     "Przeciągnij pokrętło i obserwuj aktualizację nieruchomego obrazu. Każde pokrętło resetuje się niezależnie.",
   "Drag or use arrow keys to resize columns":
@@ -506,39 +442,22 @@ const catalog04: Record<string, string> = {
   "Draw on video": "Rysuj na wideo",
   "Dread Incarnate": "Uosobienie grozy",
   Dreamlogic: "Logika snu",
-  "Drift correction is on (2 points). Fine-tune with the buttons, or fix a stray section.":
-    "Korekcja przesunięcia jest włączona (2 punkty). Dostosuj ją przyciskami lub popraw pojedynczą sekcję.",
   "Drift fixed": "Skorygowano rozbieżność",
   "Drift monitor": "Monitor rozjazdu",
-  "Drift through cinematic backdrops while Harbor sits idle.":
-    "Wyświetlaj kinowe tła, gdy Harbor jest bezczynny.",
   "Drifting poster wall behind the interface. Turn off on low power devices.":
     "Przesuwająca się ściana plakatów w tle interfejsu. Wyłącz ją na urządzeniach o niskiej wydajności.",
-  "Drop a clip of the bug if you can. A 5-second screen recording usually says more than five paragraphs.":
-    "Jeśli możesz, dołącz nagranie błędu. 5-sekundowe nagranie ekranu zwykle mówi więcej niż pięć akapitów.",
-  "Drop a theme file here or click to browse.":
-    "Upuść tutaj plik motywu lub kliknij, aby go wybrać.",
-  "Drop a wallpaper behind the app. The dim slider keeps text readable.":
-    "Umieść tapetę w tle aplikacji. Suwak przyciemnienia pomaga zachować czytelność tekstu.",
-  "Drop a {extension}": "Upuść plik {extension}",
   "Drop images to add them": "Upuść obrazy, aby je dodać",
   "Drop in art at any resolution. Harbor resizes and compresses anything oversized for you, so nothing gets skipped for being too big. Square PNGs with a transparent background look best.":
     "Dodaj grafikę w dowolnej rozdzielczości. Harbor zmieni rozmiar i skompresuje wszystko, co jest zbyt duże, więc nic nie zostanie pominięte ze względu na rozmiar. Najlepiej wyglądają kwadratowe pliki PNG z przezroczystym tłem.",
   "Drop many images, GIFs, or a .zip at once. Name each file after its slot ({example}) and we match them. Any size is fine, we resize big images and keep animated GIFs light.":
     "Dodaj jednocześnie wiele obrazów, plików GIF lub plik .zip. Nazwij każdy plik zgodnie z jego miejscem ({example}), a my je dopasujemy. Rozmiar nie ma znaczenia, zmniejszymy duże obrazy i zoptymalizujemy animowane pliki GIF.",
-  "Drop screenshots or screen recordings, or click to browse":
-    "Upuść zrzuty lub nagrania ekranu albo kliknij, aby wybrać pliki",
   "Drop shadow": "Cień",
   "Drop the About and Custom labels so an embed fills the card cleanly.":
     "Usuń etykiety „O mnie” i „Niestandardowe”, aby osadzona zawartość wypełniała kartę bez zbędnych elementów.",
-  "Drop your export here, or click to browse":
-    "Upuść tutaj wyeksportowany plik lub kliknij, aby go wybrać",
   "Drop-in chapters and long arcs for the post-dinner stretch.":
     "Niezależne rozdziały i długie wątki na czas po kolacji.",
   Dropped: "Porzucone",
   "Dropped (decode / vo)": "Pominięte (dekodowanie / vo)",
-  "Drops anything already finished out of the browse rows.":
-    "Usuwa już ukończone pozycje z wierszy przeglądania.",
   "Dual subtitles": "Podwójne napisy",
   "DualSense connected": "Połączono DualSense",
   "Durable Object idle eviction": "Usunięcie nieaktywnego obiektu Durable Object",
@@ -554,12 +473,8 @@ const catalog04: Record<string, string> = {
   "EPG failed:": "Nie udało się wczytać EPG:",
   "EPG fetch failed:": "Nie udało się pobrać EPG:",
   "EPG source": "Źródło EPG",
-  "EPUB eBook": "E-book EPUB",
-  "EPUB saved": "Zapisano EPUB",
   "EU-hosted, fast cache check. Same read-only usage as the others.":
     "Hostowane w UE, szybkie sprawdzanie pamięci podręcznej. Takie samo użycie tylko do odczytu jak w pozostałych usługach.",
-  "Each curve shows how much of the bright range it keeps before rolling off.":
-    "Każda krzywa pokazuje, jak dużą część jasnego zakresu zachowuje przed łagodnym wygaszeniem.",
   "Each episode shows its IMDb rating, right on the still.":
     "Przy każdym odcinku na kadrze wyświetlana jest jego ocena IMDb.",
   "Each key above is an award ID. Any key you omit falls back to the default trophy (or a lower-priority pack). The full list of IDs is every award shown in the grid above.":
@@ -578,14 +493,12 @@ const catalog04: Record<string, string> = {
   "Easiest path. Harbor uploads the worker, creates the Durable Object namespace, and stores the resulting URL.":
     "Najprostsza metoda. Harbor przesyła skrypt Worker, tworzy przestrzeń nazw Durable Object i zapisuje uzyskany adres URL.",
   "Easing into series": "Łagodny początek z serią",
-  "Easing tokens": "Tokeny wygładzania",
   Easy: "Łatwe",
   "Easy half-hours and lighter dramas to ride out the afternoon.":
     "Lekkie półgodzinne seanse i pogodne dramaty na spokojne popołudnie.",
   "Easy on the eyes": "Łagodny dla oczu",
   "Easynews+": "Easynews+",
   Edge: "Krawędź",
-  "Edge TTS failed": "Edge TTS nie zadziałał",
   "Edge colour": "Kolor krawędzi",
   "Edge margin": "Margines krawędzi",
   "Edge margin (TV crops the picture)": "Margines krawędzi (telewizor przycina obraz)",
@@ -596,8 +509,6 @@ const catalog04: Record<string, string> = {
   Edit: "Edytuj",
   "Edit Channel": "Edytuj kanał",
   "Edit collection": "Edytuj kolekcję",
-  "Edit colors": "Edytuj kolory",
-  "Edit custom theme": "Edytuj motyw niestandardowy",
   "Edit filter": "Edytuj filtr",
   "Edit hover style": "Edytuj styl po najechaniu",
   "Edit layout": "Edytuj układ",
@@ -608,16 +519,12 @@ const catalog04: Record<string, string> = {
   "Edit row": "Edytuj wiersz",
   "Edit rule": "Edytuj regułę",
   "Edit the HTML and CSS by hand": "Edytuj HTML i CSS ręcznie",
-  "Edit theme": "Edytuj motyw",
   "Edit your profile and reorder it your way: pick a font, a background, and drag your cards into the order you like.":
     "Edytuj profil i ustaw wszystko po swojemu: wybierz czcionkę i tło, a następnie przeciągnij karty w wybranej kolejności.",
   "Edit your review": "Edytuj swoją recenzję",
   "Edit {name}": "Edytuj profil {name}",
   "Editable .json": "Edytowalny plik .json",
-  "Editing the TV": "Edytowanie telewizora",
-  "Editing the TV for {name}": "Edytowanie telewizora użytkownika {name}",
   Editor: "Montażysta",
-  "Editorial. Headline-strong display.": "Redakcyjny. Wyrazisty krój nagłówkowy.",
   Editors: "Montażyści",
   "Effective Clearances": "Skuteczne wybicia",
   "Effective Tackles": "Skuteczne odbiory",
@@ -625,8 +532,6 @@ const catalog04: Record<string, string> = {
   "Elapsed only": "Tylko czas od początku",
   ElegantFin: "ElegantFin",
   Elevated: "Uniesiony",
-  ElfHosted: "ElfHosted",
-  "Email or Discord": "E-mail lub Discord",
   Embed: "Osadź",
   "Embed a YouTube video": "Osadź film z YouTube",
   "Embed from Spotify": "Osadź ze Spotify",
@@ -645,9 +550,6 @@ const catalog04: Record<string, string> = {
   Emmys: "Nagrody Emmy",
   "Emphasize the selected card across the page while gently darkening and blurring the other cards.":
     "Wyróżniaj wybraną kartę na całej stronie, delikatnie przyciemniając i rozmywając pozostałe.",
-  "Empty — click to add filters": "Pusto - kliknij, aby dodać filtry",
-  "Empty. The dials above cover what most people ever need.":
-    "Pusto. Powyższe regulatory wystarczą do niemal wszystkich zastosowań.",
   Enable: "Włącz",
   "Enable Anime4K": "Włącz Anime4K",
   "Enable Letterboxd integration": "Włącz integrację z Letterboxd",
@@ -660,17 +562,13 @@ const catalog04: Record<string, string> = {
   "Enable all": "Włącz wszystko",
   "Enable controller": "Włącz kontroler",
   "Enable injected ad skip": "Włącz pomijanie wstrzykniętych reklam",
-  "Enable manga sources": "Włącz źródła mangi",
   "Enable or disable rule": "Włącz lub wyłącz regułę",
-  "Enable rule": "Włącz regułę",
   "Enable this to fetch Arabic descriptions for series and movies when available on TMDB.":
     "Włącz tę opcję, aby pobierać arabskie opisy seriali i filmów, gdy są dostępne w TMDB.",
-  "Enable {name}": "Włącz {name}",
   Enabled: "Włączone",
   End: "Koniec",
   "End ep": "Zakończ odc.",
   "End of episode": "Koniec odcinka",
-  "End of manga": "Koniec mangi",
   "End of next episode": "Koniec następnego odcinka",
   "End voyage": "Zakończ rejs",
   Ended: "Zakończone",
@@ -686,10 +584,7 @@ const catalog04: Record<string, string> = {
   "Enhanced liquid glass": "Ulepszone płynne szkło",
   "Enter Harbor": "Wejdź do Harbor",
   "Enter URL": "Wprowadź URL",
-  "Enter a URL or path.": "Wpisz URL lub ścieżkę.",
   "Enter a name and a valid https:// URL.": "Wpisz nazwę i prawidłowy adres URL https://.",
-  "Enter a valid http(s):// URL": "Wpisz prawidłowy adres URL http(s)://",
-  "Enter a valid http(s):// server address": "Wpisz prawidłowy adres serwera http(s)://",
   "Enter an FPS from 1 to 240.": "Wprowadź wartość FPS od 1 do 240.",
   "Enter an existing relay URL:": "Wpisz adres URL istniejącego przekaźnika:",
   "Enter current PIN": "Wprowadź obecny PIN",

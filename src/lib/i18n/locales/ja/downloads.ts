@@ -42,7 +42,6 @@ const downloads: Record<string, string> = {
   "Save to": "保存先",
   "Saving to": "保存先",
   "Saving to system default": "システムの既定の保存先に保存中",
-  "Reset to default folder": "既定のフォルダーに戻す",
   "Same file": "同じファイル",
   "{shown} of {total} file from your computer": "コンピューター上のファイル {total}件中{shown}件",
   "{shown} of {total} files from your computer": "コンピューター上のファイル {total}件中{shown}件",

@@ -46,7 +46,6 @@ const downloads: Record<string, string> = {
   "Save to": "الحفظ في",
   "Saving to": "جارٍ الحفظ في",
   "Saving to system default": "جارٍ الحفظ في الإعداد الافتراضي للنظام",
-  "Reset to default folder": "الإعادة إلى المجلد الافتراضي",
   Scanning: "جارٍ الفحص",
   Filename: "اسم الملف",
   File: "ملف",

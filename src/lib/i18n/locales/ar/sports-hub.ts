@@ -427,7 +427,6 @@ export default {
   "Watch on ESPN": "شاهد على ESPN",
   "Loading videos…": "جارٍ تحميل الفيديوهات…",
   "Videos are unavailable right now.": "الفيديوهات غير متاحة حاليًا.",
-  "No matching clips were published by this feed.": "لم ينشر هذا المصدر مقاطع مطابقة.",
   "Updated {time}": "تم التحديث {time}",
   "Racing series": "سلسلة السباقات",
   "Starting grid": "ترتيب الانطلاق",

@@ -1,8 +1,6 @@
 const library: Record<string, string> = {
   "My library": "Minha biblioteca",
   "Your collection.": "Sua coleção.",
-  "Watchlist is what you've saved for later. History is everything you've watched. Local is files on your computer.":
-    "Lista de interesse é o que você salvou para depois. Histórico é tudo o que você já assistiu. Local são arquivos no seu computador.",
   "Watchlist only": "Somente lista de interesse",
   "Watchlist shows only saved titles": "A lista de interesse mostra apenas títulos salvos",
   "In Watchlist": "Na Watchlist",
@@ -37,7 +35,6 @@ const library: Record<string, string> = {
   Anticipated: "Mais aguardados",
   "Upcoming items from your watchlist": "Próximos itens da sua watchlist",
   "All upcoming needs a TMDB key": "Todos os próximos lançamentos requer uma chave do TMDB",
-  "What to include": "O que incluir",
   "Pick what you want in your calendar. Mix and match: tracked people, genres, streamers, countries, Trakt lists.":
     "Escolha o que aparece no seu calendário. Combine: pessoas rastreadas, gêneros, streamers, países, listas do Trakt.",
   "Pick it from the home view to follow.": "Escolha-o na tela inicial para acompanhar.",
@@ -72,8 +69,6 @@ const library: Record<string, string> = {
   "Couldn't reach Trakt. Try refreshing.": "Não foi possível conectar ao Trakt. Tente atualizar.",
   "Simkl plan to watch": "Lista de planejados para assistir do Simkl",
   "Simkl history": "Histórico do Simkl",
-  "Nothing on your Simkl plan-to-watch yet.": "Ainda nada na sua lista de planejados do Simkl.",
-  "No Simkl history yet.": "Ainda sem histórico no Simkl.",
   "Couldn't reach Simkl. Try refreshing.": "Não foi possível conectar ao Simkl. Tente atualizar.",
   "All upcoming": "Todos os próximos",
   "My Trakt": "Meu Trakt",

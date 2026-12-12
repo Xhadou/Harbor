@@ -14,8 +14,6 @@ const coverage: Record<string, string> = {
   "Shift + Arrows": "Shift + стрелки",
   "Short {word} {n} seconds": "Короткая перемотка {word} {n} секунд",
   Arrows: "Стрелки",
-  "Saved on your device, but it couldn't be uploaded for others to see. Try again.":
-    "Сохранено на вашем устройстве, но не удалось загрузить его, чтобы его видели другие. Попробуйте ещё раз.",
   "Number the titles": "Пронумеровать наименования",
   "Show rank numbers on the cards. Drag the titles below to set the order.":
     "Показывать номера на карточках. Перетаскивайте наименования ниже, чтобы задать порядок.",
@@ -23,15 +21,12 @@ const coverage: Record<string, string> = {
     '"{name}" и всё её содержимое будет удалено. Это действие необратимо.',
   Activity: "Активность",
   Adaptations: "Адаптации",
-  'Add titles with the search above, or hit "Add to list" on any movie or show\'s page.':
-    'Добавьте наименования через поиск выше или нажмите "Добавить в список" на странице любого фильма или сериала.',
   "Add {label}": "Добавить {label}",
   Added: "Добавлено",
   'Added to "{name}"': 'Добавлено в "{name}"',
   Airing: "В эфире",
   Align: "Выравнивание",
   Anime4K: "Anime4K",
-  Announcement: "Объявление",
   Anonymous: "Аноним",
   Arcs: "Арки",
   Ascending: "По возрастанию",
@@ -41,7 +36,6 @@ const coverage: Record<string, string> = {
   Availability: "Доступность",
   Available: "Доступно",
   Awards: "Награды",
-  "Back to sign in": "Назад ко входу",
   Backdrops: "Фоны",
   Backups: "Резервные копии",
   Badges: "Значки",
@@ -57,10 +51,8 @@ const coverage: Record<string, string> = {
   Canceled: "Отменено",
   Cast: "Актёры",
   Catalog: "Каталог",
-  "Change handle": "Изменить никнейм",
   Channel: "Канал",
   Characters: "Персонажи",
-  "Checking availability": "Проверка доступности",
   Chime: "Звонок",
   Choose: "Выбрать",
   "Choose one season package. Harbor will match and download every available episode from it.":
@@ -70,14 +62,9 @@ const coverage: Record<string, string> = {
   "Choose who can see the friends on your profile":
     "Выберите, кто может видеть друзей в вашем профиле",
   Cinematography: "Операторская работа",
-  "Claim one so people can find you across Harbor.": "Займите его, чтобы вас могли найти в Harbor.",
   Collapse: "Свернуть",
-  "Community collections are coming soon": "Коллекции сообщества скоро появятся",
   Completed: "Завершено",
   Configurable: "Настраиваемо",
-  "Confirm you own this Stremio account ({email}).":
-    "Подтвердите, что этот аккаунт Stremio ваш ({email}).",
-  "Confirm you own your Stremio account.": "Подтвердите, что аккаунт Stremio принадлежит вам.",
   "Continue Watching at top": '"Продолжить просмотр" сверху',
   "Control who can see your friends, activity, and stats.":
     "Управляйте тем, кто видит ваших друзей, активность и статистику.",
@@ -96,7 +83,6 @@ const coverage: Record<string, string> = {
   Customize: "Настроить",
   DVR: "DVR",
   "Delete this collection?": "Удалить эту коллекцию?",
-  'Deleted "{name}"': 'Удалена "{name}"',
   Descending: "По убыванию",
   Description: "Описание",
   Directing: "Режиссура",
@@ -131,7 +117,6 @@ const coverage: Record<string, string> = {
   Filtered: "Отфильтровано",
   Folders: "Папки",
   Forced: "Форсированные",
-  "Forgot password ?": "Забыли пароль?",
   Franchise: "Франшиза",
   "Friends list": "Список друзей",
   "From the community": "От сообщества",
@@ -145,34 +130,27 @@ const coverage: Record<string, string> = {
     "Добавьте обложку, фон и наименования, которые хотите показать.",
   Grand: "Гран",
   Grouped: "Сгруппировано",
-  Groups: "Группы",
   Guide: "Программа",
   HI: "HI",
   Handle: "Никнейм",
   "Harbor found episode sources, but none was a downloadable package for {season}. Try another addon or refresh the sources.":
     "Harbor нашёл источники серий, но ни один не оказался загружаемым пакетом для {season}. Попробуйте другое дополнение или обновите источники.",
-  "Hide replies": "Скрыть ответы",
   Highlights: "Основное",
-  Horizontal: "Горизонтально",
   Host: "Хост",
-  "How people find you across Harbor.": "Как вас находят в Harbor.",
   ID: "ID",
   Imported: "Импортировано",
   "In this collection": "В этой коллекции",
   Information: "Информация",
   Interrupted: "Прервано",
   Invert: "Инвертировать",
-  "Join Harbor": "Присоединиться к Harbor",
   Keep: "Оставить",
   Language: "Язык",
   Latest: "Новые",
   Leave: "Покинуть",
-  "Linked to a real Stremio account.": "Связан с настоящим аккаунтом Stremio.",
   List: "Список",
   Live: "Эфир",
   Loading: "Загрузка",
   Local: "Локально",
-  "Locked until": "Заблокировано до",
   Logos: "Логотипы",
   Look: "Оформление",
   'Looking for "{q}"': 'Поиск "{q}"',
@@ -199,7 +177,6 @@ const coverage: Record<string, string> = {
   'No matches for "{query}"': 'Нет совпадений для "{query}"',
   'No movies match "{query}".': 'Нет фильмов, соответствующих "{query}".',
   "No season package found": "Пакет сезона не найден",
-  "No shared collections yet": "Пока нет общих коллекций",
   'No shows match "{query}".': 'Нет сериалов, соответствующих "{query}".',
   Nominee: "Номинант",
   "None of your addons returned a downloadable package for {season}. Refresh the sources or check your source settings.":
@@ -217,12 +194,10 @@ const coverage: Record<string, string> = {
     "Откройте Harbor на компьютере, чтобы подтвердить владение в браузере.",
   "Opens Stremio in your browser. Works with email, Facebook, and Apple. Harbor never sees your password.":
     "Откроет Stremio в браузере. Работает с email, Facebook и Apple. Harbor никогда не видит ваш пароль.",
-  "Ownership verified": "Владение подтверждено",
   "Page background": "Фон страницы",
   Paid: "Платно",
   Paste: "Вставить",
   Pause: "Пауза",
-  "Pause downloads": "Приостановить загрузки",
   PiP: "PiP",
   "Pick what appears on your profile, and the order it shows in.":
     "Выберите, что показывать в профиле и в каком порядке.",
@@ -234,13 +209,10 @@ const coverage: Record<string, string> = {
   Popcornmeter: "Popcornmeter",
   Post: "Опубликовать",
   Posters: "Постеры",
-  Posting: "Публикация",
-  Posts: "Публикации",
   Preferring: "Предпочтение",
   Preparing: "Подготовка",
   Producers: "Продюсеры",
   Producing: "Продюсирование",
-  "Prove you own a real Stremio account.": "Докажите, что у вас есть настоящий аккаунт Stremio.",
   Pulse: "Пульс",
   Queue: "Очередь",
   Queued: "В очереди",
@@ -274,8 +246,6 @@ const coverage: Record<string, string> = {
   Restored: "Восстановлено",
   Results: "Результаты",
   Resume: "Продолжить",
-  "Resume downloads": "Возобновить загрузки",
-  "Retry downloads": "Повторить загрузки",
   Revenue: "Сборы",
   Review: "Рецензия",
   Runtime: "Продолжительность",
@@ -283,9 +253,6 @@ const coverage: Record<string, string> = {
   Save: "Сохранить",
   "Save to my collections": "Сохранить в мои коллекции",
   Saved: "Сохранено",
-  "Saved from @{handle}. You can share their link, but only they can list it in the community.":
-    "Сохранено от @{handle}. Вы можете поделиться их ссылкой, но разместить её в сообществе могут только они.",
-  "Saved to your collections": "Сохранено в ваши коллекции",
   Scanning: "Сканирование",
   "Scroll awards left": "Прокрутить награды влево",
   "Scroll awards right": "Прокрутить награды вправо",
@@ -296,9 +263,6 @@ const coverage: Record<string, string> = {
   Seasons: "Сезоны",
   Servers: "Серверы",
   Share: "Поделиться",
-  "Shared collections from across Harbor will show up here soon.":
-    "Общие коллекции со всего Harbor скоро появятся здесь.",
-  "Show 1 reply": "Показать 1 ответ",
   "Show More info button": 'Показывать кнопку "Подробнее"',
   "Show a Minecraft card on your profile. Leave the username blank to hide it.":
     "Показывать карточку Minecraft в профиле. Оставьте имя пользователя пустым, чтобы скрыть её.",
@@ -306,15 +270,11 @@ const coverage: Record<string, string> = {
     "Показывать карточку Minecraft с вашим именем пользователя",
   "Show a featured banner at the top of your library": "Показывать баннер вверху библиотеки",
   "Show subtitle sync indicator": "Показывать индикатор синхронизации субтитров",
-  "Show the current offset when you adjust subtitle timing with Z or X.":
-    "Показывать текущее смещение при настройке тайминга субтитров клавишами Z или X.",
-  "Show {count} replies": "Показать ответы: {count}",
   Showcase: "Витрина",
   "Showing {name}": "Показано: {name}",
   Shown: "Показано",
   "Shown on the card and at the top of the page.": "Отображается на карточке и вверху страницы.",
   Shows: "Сериалы",
-  "Sign in to Harbor to check availability.": "Войдите в Harbor, чтобы проверить доступность.",
   "Sign in to pick up where you left off.":
     "Войдите, чтобы продолжить с того места, где остановились.",
   "Sign in to upload a custom image.": "Войдите, чтобы загрузить своё изображение.",
@@ -322,7 +282,6 @@ const coverage: Record<string, string> = {
   "Signed in to your Harbor account": "Вы вошли в свой аккаунт Harbor",
   Silent: "Без звука",
   Size: "Размер",
-  Socials: "Соцсети",
   Someone: "Кто-то",
   Source: "Источник",
   "Source settings": "Настройки источников",
@@ -346,15 +305,9 @@ const coverage: Record<string, string> = {
   TMDB: "TMDB",
   "Tap again to clear": "Нажмите ещё раз, чтобы очистить",
   Thanks: "Спасибо",
-  "That handle is not valid.": "Этот никнейм недопустим.",
-  "That handle is reserved.": "Этот никнейм зарезервирован.",
-  "That handle is taken.": "Этот никнейм уже занят.",
-  "That handle is yours to claim.": "Этот никнейм свободен.",
   "The 20-character key from when you created your account. Paste it or type each block.":
     "20-символьный ключ, полученный при создании аккаунта. Вставьте его или введите каждый блок.",
   Thickness: "Толщина",
-  "This collection does not have any titles in it right now.":
-    "Сейчас в этой коллекции нет наименований.",
   "This font did not load. Remove it and upload it again.":
     "Этот шрифт не загрузился. Удалите его и загрузите заново.",
   "This source is not a downloadable season package. Pick another package.":
@@ -380,11 +333,8 @@ const coverage: Record<string, string> = {
   "Untitled collection": "Коллекция без названия",
   Up: "Вверх",
   Uploads: "Загрузки",
-  "Use a different Stremio account": "Использовать другой аккаунт Stremio",
   Verified: "Подтверждено",
   Verify: "Подтвердить",
-  "Verify ownership": "Подтвердить владение",
-  "Verify with Stremio": "Подтвердить через Stremio",
   Verifying: "Проверка",
   "Verifying...": "Проверка...",
   Videos: "Видео",
@@ -394,7 +344,6 @@ const coverage: Record<string, string> = {
   Watched: "Просмотрено",
   "We'll show a one-time recovery key right after you sign up. Save it: it's the only way back in if you forget your password.":
     "Сразу после регистрации мы покажем одноразовый ключ восстановления. Сохраните его: это единственный способ вернуться, если забудете пароль.",
-  "Welcome back": "С возвращением",
   "What ties these together? A studio, a mood, a marathon night.":
     "Что их объединяет? Студия, настроение, вечер марафона.",
   "When people share a collection it shows up here. Build one you love and share it, that is how it starts.":
@@ -406,8 +355,6 @@ const coverage: Record<string, string> = {
   Xbox: "Xbox",
   Year: "Год",
   You: "Вы",
-  "You are changing": "Вы меняете",
-  "You can change your handle": "Вы можете изменить свой никнейм",
   "You will not be able to change it again for 14 days, and your old handle may be taken by someone else.":
     "Вы не сможете изменить его снова в течение 14 дней, а ваш старый никнейм может занять кто-то другой.",
   "Your Letterboxd watchlist is empty.": "Ваш список к просмотру в Letterboxd пуст.",
@@ -419,7 +366,6 @@ const coverage: Record<string, string> = {
   Yours: "Ваши",
   active: "активно",
   added: "добавлено",
-  "after you claim it.": "после того как вы его займёте.",
   authenticated: "аутентифицировано",
   avg: "сред",
   categories: "категорий",
@@ -446,7 +392,6 @@ const coverage: Record<string, string> = {
   result: "результат",
   results: "результатов",
   review: "рецензия",
-  "so pick one you'll keep.": "поэтому выберите тот, который оставите.",
   something: "что-то",
   speed: "скорость",
   "this season": "этот сезон",
@@ -455,7 +400,6 @@ const coverage: Record<string, string> = {
   to: "до",
   tomorrow: "завтра",
   watched: "просмотрено",
-  yourhandle: "вашникнейм",
   yourname: "вашеимя",
   "{label} details": "Подробности: {label}",
   "{n} / {max}": "{n} / {max}",
@@ -554,8 +498,6 @@ const coverage: Record<string, string> = {
   Synced: "Синхронизировано",
   "When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own.":
     "Когда субтитры опережают или отстают, Harbor анализирует речь и автоматически корректирует тайминг.",
-  "Downloaded subtitles can arrive after playback starts. Harbor switches from a temporary track when a stronger release match becomes available.":
-    "Загруженные субтитры могут появиться после начала воспроизведения. Harbor заменит временную дорожку, когда станет доступно более точное совпадение с релизом.",
   "Only embedded subtitles are available right now.": "Сейчас доступны только встроенные субтитры.",
   "Search all sources again": "Повторить поиск во всех источниках",
   "Aligned here": "Выровнено здесь",
@@ -588,8 +530,6 @@ const coverage: Record<string, string> = {
   "None of your addons returned a downloadable package for {season}. Harbor can still fetch the episodes one at a time, or you can refresh the sources.":
     "Ни одно из ваших дополнений не вернуло пакет для скачивания для {season}. Harbor всё ещё может скачивать серии по одной, или вы можете обновить источники.",
   "Download episode by episode": "Скачивать по одной серии",
-  "Test mode: your controller only moves this diagram. Press Esc to stop.":
-    "Режим проверки: контроллер двигает только эту схему. Нажмите Esc, чтобы остановить.",
   "Stop test": "Остановить проверку",
   "Test controller": "Проверить контроллер",
   Ring: "Кольцо",
@@ -620,8 +560,6 @@ const coverage: Record<string, string> = {
   "Open here": "Открыть здесь",
   "Scan with your phone camera, or type the address above.":
     "Отсканируйте камерой телефона или введите адрес выше.",
-  "No Wi-Fi address yet. Other devices cannot reach this computer.":
-    "Адреса Wi-Fi пока нет. Другие устройства не могут связаться с этим компьютером.",
   "Harbor in a browser": "Harbor в браузере",
   "This exact install, served as a web app. Open it on a phone, laptop or TV browser and it streams through this computer.":
     "Эта же самая установка, отданная как веб-приложение. Откройте её на телефоне, ноутбуке или в браузере телевизора, и поток пойдёт через этот компьютер.",
@@ -651,9 +589,6 @@ const coverage: Record<string, string> = {
     "Предпочитать прямые и debrid-источники; сохранять P2P, когда доступны только веб-ссылки",
   "Prefer peer-to-peer torrent sources": "Предпочитать одноранговые торрент-источники",
   "New York Times": "New York Times",
-  "Bestseller lists in the eBook section.": "Списки бестселлеров в разделе eBook.",
-  "New York Times · bestseller lists": "New York Times · списки бестселлеров",
-  "NYT Books API key": "Ключ API NYT Books",
   "Choose whether Harbor prefers direct and debrid sources, peer-to-peer torrents, or shows both.":
     "Выберите, должен ли Harbor предпочитать прямые и debrid-источники, одноранговые торренты или показывать оба варианта.",
   "Use {name}'s": "Использовать от {name}",
@@ -667,7 +602,6 @@ const coverage: Record<string, string> = {
   "Open the editor to add the movies and shows that belong in this collection.":
     "Откройте редактор, чтобы добавить фильмы и сериалы, которые входят в эту коллекцию.",
   "Search movies and shows to add": "Найдите фильмы и сериалы для добавления",
-  "Search movies, shows, anime": "Поиск фильмов, сериалов, аниме",
   "Powers everything on this page: the web app and the phone remote.":
     "Обеспечивает работу всего на этой странице: веб-приложения и пульта на телефоне.",
   "Harbor on your other devices: the web app and the phone remote.":

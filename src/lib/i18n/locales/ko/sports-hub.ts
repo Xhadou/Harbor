@@ -430,8 +430,6 @@ export default {
   "Watch on ESPN": "ESPN에서 보기",
   "Loading videos…": "영상을 불러오는 중…",
   "Videos are unavailable right now.": "현재 영상을 사용할 수 없습니다.",
-  "No matching clips were published by this feed.":
-    "이 데이터 제공처에서 일치하는 클립을 게시하지 않았습니다.",
   "Updated {time}": "업데이트 {time}",
   "Racing series": "레이싱 시리즈",
   "Starting grid": "출발 그리드",

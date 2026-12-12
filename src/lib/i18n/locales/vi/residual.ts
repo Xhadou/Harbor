@@ -30,104 +30,30 @@ const residual: Record<string, string> = {
     "Khác với phần còn lại của dự án, chúng tôi muốn giữ góc chú thích nhỏ này thật tự nhiên, không quá trang trọng. Hy vọng bạn sẽ thích!",
   "Any of your {count} tracked people": "Bất kỳ ai trong số {count} người bạn theo dõi",
   "{mediaType}: {names}": "{mediaType}: {names}",
-  "Live TV · {scope} · {minutes} min lead": "TV trực tiếp · {scope} · báo trước {minutes} phút",
   "{n} minutes before": "Trước {n} phút",
   "1 hour before": "Trước 1 giờ",
   "{n} hours before": "Trước {n} giờ",
-  "Configure URL above first": "Trước tiên, hãy cấu hình URL ở trên",
-  "Couldn't save that background. Your local storage is full. Try a smaller crop or clear cached data.":
-    "Không thể lưu hình nền đó. Bộ nhớ cục bộ đã đầy. Hãy thử cắt ảnh nhỏ hơn hoặc xóa dữ liệu bộ nhớ đệm.",
-  "Couldn't compress this image small enough. Try a different photo or crop it down.":
-    "Không thể nén ảnh này đủ nhỏ. Hãy thử ảnh khác hoặc cắt nhỏ hơn.",
-  "Tonight's picks": "Gợi ý tối nay",
   "Both serif and body text should stay legible at this dim.":
     "Cả chữ có chân và nội dung chính vẫn phải dễ đọc ở độ tối này.",
-  "Compressing…": "Đang nén…",
-  "Replace image": "Thay ảnh",
-  "JPEG / PNG / WebP. Big files auto-compress to fit.":
-    "JPEG / PNG / WebP. Tệp lớn sẽ tự động được nén cho vừa.",
-  "0% shows the raw image. 100% covers it with the theme color. 60-80% is the readable sweet spot.":
-    "0% hiển thị ảnh gốc. 100% phủ ảnh bằng màu giao diện. 60-80% là mức dễ đọc nhất.",
-  "Beta themes": "Giao diện beta",
-  "1 experimental port": "1 bản chuyển đổi thử nghiệm",
-  "{count} experimental ports": "{count} bản chuyển đổi thử nghiệm",
-  "Experimental 1:1 ports of other apps. Rough edges expected.":
-    "Các bản chuyển đổi 1:1 thử nghiệm từ ứng dụng khác. Có thể còn chưa hoàn thiện.",
-  "Added to library": "Đã thêm vào thư viện",
   Downloading: "Đang tải xuống",
-  "1 download": "1 lượt tải xuống",
-  "{rating}/5 ({count})": "{rating}/5 ({count})",
-  "Theme code": "Mã giao diện",
-  "Build a theme": "Tạo giao diện",
   "Colors, layout, and fonts. No code.": "Màu sắc, bố cục và phông chữ. Không cần code.",
-  "Import a theme": "Nhập giao diện",
-  "Got one a friend shared? Drop it in.": "Có giao diện do bạn bè chia sẻ? Thả vào đây.",
-  "{name} added": "Đã thêm {name}",
-  "Browse 1 theme. Apply in one click.": "Khám phá 1 giao diện. Áp dụng bằng một cú nhấp.",
-  "Browse all {count} themes. Apply in one click.":
-    "Khám phá tất cả {count} giao diện. Áp dụng bằng một cú nhấp.",
-  "Drop a {extension}": "Thả tệp {extension}",
-  "Add image": "Thêm ảnh",
-  "No themes match your filter.": "Không có giao diện nào khớp với bộ lọc.",
-  "Import a theme file": "Nhập tệp giao diện",
-  "Have a file?": "Bạn có tệp?",
-  "Release to add it to your library": "Thả để thêm vào thư viện",
-  "Drop a theme file here or click to browse.": "Thả tệp giao diện vào đây hoặc nhấp để duyệt.",
-  "Browse files": "Duyệt tệp",
-  "Theme API cheat sheet": "Bảng tra nhanh API giao diện",
   "Every color token, stable selector, {api} call, live hook (bell, account menu, avatar, status dot, unread badge), and copy-paste recipe.":
     "Mọi token màu, selector ổn định, lệnh gọi {api}, hook trực tiếp (chuông, menu tài khoản, ảnh đại diện, chấm trạng thái, huy hiệu chưa đọc) và công thức sao chép-dán.",
   "Open the cheat sheet": "Mở bảng tra nhanh",
-  "Published themes": "Giao diện đã phát hành",
   "Push updates, flip visibility, and track where each one is in review.":
     "Đẩy bản cập nhật, đổi chế độ hiển thị và theo dõi trạng thái xét duyệt của từng giao diện.",
-  "No published themes yet": "Chưa có giao diện nào được phát hành",
   "Open the library, hit Share a theme, and your first publication shows up here with its review status, downloads, and version history.":
     "Mở thư viện, nhấn Chia sẻ giao diện, và bản phát hành đầu tiên của bạn sẽ xuất hiện ở đây cùng trạng thái xét duyệt, lượt tải xuống và lịch sử phiên bản.",
-  "Update a theme": "Cập nhật giao diện",
   "Push a new version. Your published version stays live while the update is reviewed.":
     "Đẩy phiên bản mới. Phiên bản đã phát hành vẫn hoạt động trong khi bản cập nhật được xét duyệt.",
-  "Optional. Skip this step to keep your current cover.":
-    "Không bắt buộc. Bỏ qua bước này để giữ ảnh bìa hiện tại.",
-  "Submit update": "Gửi bản cập nhật",
-  "drag to position": "kéo để định vị",
-  "Add a cover image": "Thêm ảnh bìa",
-  "A 16:9 shot of your theme looks best": "Ảnh chụp giao diện tỷ lệ 16:9 sẽ đẹp nhất",
-  "0 downloads": "0 lượt tải xuống",
-  "No local themes to publish": "Không có giao diện cục bộ để phát hành",
-  "Build or import the updated theme first, then come back to push it as a new version.":
-    "Trước tiên hãy tạo hoặc nhập giao diện đã cập nhật, rồi quay lại để đẩy giao diện đó thành phiên bản mới.",
-  "Pick the theme with your latest changes. It becomes the new version.":
-    "Chọn giao diện có các thay đổi mới nhất. Giao diện đó sẽ trở thành phiên bản mới.",
-  "Optional. Adding any screenshots replaces your current set.":
-    "Không bắt buộc. Thêm bất kỳ ảnh chụp màn hình nào sẽ thay thế bộ ảnh hiện tại.",
-  "Tell people what changed in this version. Reviewers see it too.":
-    "Cho mọi người biết phiên bản này có gì thay đổi. Người xét duyệt cũng sẽ thấy nội dung này.",
-  "What changed": "Nội dung thay đổi",
-  "Warmer accent, fixed the sidebar contrast, new cover":
-    "Màu nhấn ấm hơn, đã sửa độ tương phản của thanh bên, ảnh bìa mới",
-  "Update submitted": "Đã gửi bản cập nhật",
   "Your new version is in for a quick review. The live listing keeps working until this one is approved.":
     "Phiên bản mới của bạn đang được xét duyệt nhanh. Bản đang hiển thị vẫn hoạt động cho đến khi phiên bản này được phê duyệt.",
   "Every theme you share gets a private owner token. On the device where you shared it, Harbor saved it automatically, so those themes show up right here to claim in one tap. To claim one from a different device, paste that token below. New shares now bind straight to your account, so you will not need this again.":
     "Mỗi giao diện bạn chia sẻ đều có một token chủ sở hữu riêng tư. Trên thiết bị đã dùng để chia sẻ, Harbor tự động lưu token, nên các giao diện đó xuất hiện ngay tại đây để bạn nhận quyền sở hữu chỉ bằng một lần nhấn. Để nhận quyền sở hữu từ thiết bị khác, hãy dán token đó bên dưới. Các lượt chia sẻ mới giờ được liên kết thẳng với tài khoản của bạn, nên bạn sẽ không cần làm việc này nữa.",
-  "Claim a theme": "Nhận quyền sở hữu giao diện",
-  "Attach a theme you shared before creating this account.":
-    "Liên kết giao diện bạn đã chia sẻ trước khi tạo tài khoản này.",
-  "Theme link or ID": "Liên kết hoặc ID giao diện",
-  "Owner token": "Token chủ sở hữu",
   "The token from when you shared it": "Token nhận được khi bạn chia sẻ giao diện",
-  "Claim theme": "Nhận quyền sở hữu giao diện",
   "Have a token from another device?": "Có token từ thiết bị khác?",
   "Update in review": "Bản cập nhật đang được xét duyệt",
-  Unlisted: "Không công khai",
-  "Versions ({count})": "Phiên bản ({count})",
   Versions: "Phiên bản",
-  "Delete theme": "Xóa giao diện",
-  "Loading history": "Đang tải lịch sử",
-  "No notes": "Không có ghi chú",
-  "No previous versions yet. Your next update starts the history.":
-    "Chưa có phiên bản trước. Bản cập nhật tiếp theo sẽ bắt đầu lịch sử.",
   "Get yours at": "Lấy token của bạn tại",
   "Used to check cache and unrestrict links. Harbor never adds or removes anything on your account on its own.":
     "Dùng để kiểm tra bộ nhớ đệm và bỏ hạn chế liên kết. Harbor không bao giờ tự thêm hoặc xóa bất cứ thứ gì trong tài khoản của bạn.",
@@ -144,15 +70,7 @@ const residual: Record<string, string> = {
   "Applies to anime when you play it.": "Áp dụng cho anime khi bạn phát.",
   "Applies when you play something. Only visibly changes the picture when the video is being scaled.":
     "Áp dụng khi bạn phát nội dung. Chỉ làm hình ảnh thay đổi rõ rệt khi video được đổi tỷ lệ.",
-  "How this is measured": "Cách đo",
   "Harbor opens 4 parallel requests to": "Harbor mở 4 yêu cầu song song đến",
-  ", discards the first 1.2s so TCP slow-start doesn't tank the result, then measures until it has 150 MB or 8 seconds of steady-state transfer.":
-    ", bỏ qua 1,2 giây đầu để TCP slow-start không làm sai lệch kết quả, rồi đo cho đến khi nhận đủ 150 MB hoặc truyền ổn định trong 8 giây.",
-  "The number is bytes divided by the time they actually took to arrive. Cloudflare is a single origin, so on a very fast line this can read lower than a multi-server test like speedtest.net.":
-    "Con số này là số byte chia cho thời gian thực tế để nhận được chúng. Cloudflare là một nguồn duy nhất, nên trên đường truyền rất nhanh, kết quả có thể thấp hơn bài kiểm tra dùng nhiều máy chủ như speedtest.net.",
-  "Uses up to 150 MB": "Dùng tối đa 150 MB",
-  "90s cooldown": "Chờ 90 giây giữa các lần",
-  "warming up…": "đang khởi động…",
   "Wait {seconds}s": "Chờ {seconds} giây",
   "Re-test": "Kiểm tra lại",
   "Slot is getting crowded ({count}/{limit}). May overflow on narrow screens.":
@@ -177,8 +95,6 @@ const residual: Record<string, string> = {
   "a bare RPDB-compatible server (your RPDB key is still sent), or a full URL template using":
     "một máy chủ tương thích RPDB dạng thuần (khóa RPDB của bạn vẫn được gửi), hoặc mẫu URL đầy đủ có dùng",
   "PostersPlus needs the template form, e.g.": "PostersPlus cần dạng mẫu, ví dụ:",
-  "Identifies the song with Google Gemini (free tier, no usage cap). Get a key at":
-    "Nhận diện bài hát bằng Google Gemini (gói miễn phí, không giới hạn lượt dùng). Nhận khóa tại",
   "Windows only.": "Chỉ dành cho Windows.",
   "Powers the Identify-song button in the player. Get a token at":
     "Cung cấp chức năng cho nút Nhận diện bài hát trong trình phát. Nhận mã token tại",
@@ -219,10 +135,6 @@ const residual: Record<string, string> = {
     "{names} và mọi tên, logo cùng thông tin tham chiếu thương hiệu khác đều thuộc sở hữu của chủ sở hữu tương ứng và chỉ được sử dụng tại đây để đảm bảo khả năng tương thích và nhận diện.",
   "{app} itself does not host, distribute, or index any media. All streams come from third-party addons, debrid services, or your own {service} account that you configure yourself. You are responsible for what you choose to play and for complying with the laws of your jurisdiction.":
     "Bản thân {app} không lưu trữ, phân phối hay lập chỉ mục bất kỳ nội dung nghe nhìn nào. Mọi luồng phát đều đến từ tiện ích bổ sung của bên thứ ba, dịch vụ debrid hoặc tài khoản {service} do chính bạn cấu hình. Bạn chịu trách nhiệm về nội dung mình chọn phát và việc tuân thủ luật pháp tại nơi mình sinh sống.",
-  "Nothing on display yet": "Chưa có gì để hiển thị",
-  "A favorite title or one of your themes will appear here":
-    "Một tựa phim yêu thích hoặc một trong các giao diện của bạn sẽ xuất hiện tại đây",
-  "This user hasn't set a showcase": "Người dùng này chưa thiết lập mục giới thiệu",
   "Harbor dropped {n} suspicious or mismatched result.":
     "Harbor đã loại {n} kết quả đáng ngờ hoặc không khớp.",
   "Harbor dropped {n} suspicious or mismatched results.":
@@ -337,13 +249,10 @@ const residual: Record<string, string> = {
     "{site} sẽ truy cập được sau giây lát. Họ đang triển khai. Hãy làm mới khi tài liệu của họ hoạt động.",
   "Couldn't reach {site}": "Không thể truy cập {site}",
   "Go to host": "Truy cập máy chủ",
-  "Auto-downloading": "Tự động tải xuống",
-  "Mark all watched": "Đánh dấu tất cả là đã xem",
   "Bring friends here": "Mời bạn bè đến đây",
   "Download Video": "Tải video xuống",
   "Bring friends to {label}": "Mời bạn bè đến {label}",
   "Set as a backdrop": "Đặt làm ảnh nền",
-  "Reset to original": "Khôi phục bản gốc",
   Jump: "Chuyển đến",
   "Jump to episode": "Chuyển đến tập",
   Crash: "Sự cố",
@@ -382,17 +291,9 @@ const residual: Record<string, string> = {
   "Resolving manifest": "Đang phân giải manifest",
   "Added to Harbor": "Đã thêm vào Harbor",
   "Saved to your library.": "Đã lưu vào thư viện của bạn.",
-  "Verified Harbor Staff": "Nhân viên Harbor đã được xác minh",
-  "Diagnostics request": "Yêu cầu dữ liệu chẩn đoán",
   "Sharing your diagnostics for issue #{ticket}. Your session tokens, API keys, and passwords are removed before anything leaves your device.":
     "Đang chia sẻ dữ liệu chẩn đoán của bạn cho sự cố #{ticket}. Token phiên, khóa API và mật khẩu của bạn sẽ được xóa trước khi bất kỳ dữ liệu nào rời khỏi thiết bị.",
   "What is shared": "Nội dung được chia sẻ",
-  "Share diagnostics": "Chia sẻ dữ liệu chẩn đoán",
-  "Sent. Thanks for the help!": "Đã gửi. Cảm ơn bạn đã hỗ trợ!",
-  "We will reply on Issue #{ticket} on GitHub.":
-    "Chúng tôi sẽ phản hồi tại sự cố #{ticket} trên GitHub.",
-  "Sharing your diagnostics": "Đang chia sẻ dữ liệu chẩn đoán",
-  "Issue #{ticket}": "Sự cố #{ticket}",
   "Sign-in failed.": "Đăng nhập không thành công.",
 };
 

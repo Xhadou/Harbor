@@ -28,8 +28,6 @@ const catalog: Record<string, string> = {
   "Show as a normal row": "Показывать как обычный ряд",
   "Show as a Top 10 with big numerals": "Показывать как Топ-10 с крупными цифрами",
   "Show every addon row": "Показывать все ряды дополнений",
-  "Show on home": "Показывать на главной",
-  "Hide from home": "Скрыть с главной",
   "Feature this catalog in the hero carousel": "Показывать этот каталог в главной карусели",
   "Stop feeding the hero carousel (back to automatic)":
     "Убрать из главной карусели (снова автоматически)",

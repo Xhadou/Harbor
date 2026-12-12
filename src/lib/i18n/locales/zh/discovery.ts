@@ -13,8 +13,6 @@ const discovery: Record<string, string> = {
   "Show as a normal row": "显示为普通内容栏",
   "Show as a Top 10 with big numerals": "显示为带大号排名数字的前 10 名榜单",
   "Show every addon row": "显示每个插件的内容栏",
-  "Show on home": "在首页显示",
-  "Hide from home": "从首页隐藏",
   "Feature this catalog in the hero carousel": "在焦点轮播中推荐此目录",
   "Customize home": "自定义首页",
   "How the Home page assembles its rails.": "首页内容栏的排列方式。",
@@ -29,8 +27,6 @@ const discovery: Record<string, string> = {
   "Original title": "原始标题",
   "Title info": "标题信息",
   "Play movie": "播放电影",
-  "Movie's too new. Subtitles haven't been published yet.": "电影太新，字幕尚未发布。",
-  "Show HI/SDH": "显示 HI/SDH",
   "Show others' drawings": "显示其他人的绘制内容",
   "About this title": "关于此片",
   Browse: "浏览",
@@ -48,9 +44,7 @@ const discovery: Record<string, string> = {
   "Search {n} favorites": "搜索 {n} 个收藏项",
   "Show details": "显示详情",
   "Show downloaded file": "显示已下载的文件",
-  "Show flagged ({n})": "显示已标记项（{n}）",
   "Show in folder": "在文件夹中显示",
-  "Show sources hidden by the trust filter": "显示被可信度筛选器隐藏的来源",
   "Show {langs} only": "仅显示 {langs}",
   "Sources are not cached for this title. Open the picker page to refresh.":
     "未缓存此片名的来源。请打开选择器页面刷新。",
@@ -72,23 +66,15 @@ const discovery: Record<string, string> = {
   "Home Runs": "本垒打",
   "Search movies": "搜索电影",
   "Search shows": "搜索剧集",
-  "Showing {shown} of {total} movies. Search to find the rest.":
-    "正在显示 {total} 部电影中的 {shown} 部。搜索可查找其余电影。",
-  "Showing {shown} of {total} shows. Search to find the rest.":
-    "正在显示 {total} 部剧集中的 {shown} 部。搜索可查找其余剧集。",
   "AI search provider (OpenRouter / Groq)": "AI 搜索提供商（OpenRouter / Groq）",
   "Home hero featured source": "首页焦点推荐来源",
   "Genre release rule": "类型上线规则",
   "AI Search · Groq LPU inference": "AI 搜索 · Groq LPU 推理",
   "After a moment on a slide, the featured title's trailer plays muted in the background. Uses more bandwidth.":
     "在幻灯片上停留片刻后，焦点推荐内容的预告片会在背景中静音播放。此功能会占用更多带宽。",
-  "Give each score a home: on poster cards, on the detail page, or both. Flip the switch in each column.":
-    "为每项评分指定显示位置：海报卡片、详情页或两者。在每列中切换开关。",
   "How big episode cards are in the strip and grid layouts. Bigger cards show larger artwork.":
     "剧集卡片在条带和网格布局中的大小。卡片越大，图稿越大。",
-  "No badges match this title.": "没有与此内容匹配的徽章。",
   "No rules match your search.": "没有与你的搜索匹配的规则。",
-  "Search rules by name or pattern…": "按名称或模式搜索规则…",
   "Show controls when pausing with keyboard": "使用键盘暂停时显示控件",
   "Show tags on cards": "在卡片上显示标签",
   "The home hero trailer plays with sound and a mute button in the corner, then shows a replay button when it ends. Auto-rotation pauses so it stays on the featured title.":
@@ -97,8 +83,6 @@ const discovery: Record<string, string> = {
     "影片详情页中位于时长和类型旁边的评分栏。",
   "The resolution Harbor downloads for each image when you export a title's metadata next to the file on disk.":
     "将影片元数据导出到磁盘上的媒体文件旁时，Harbor 为每张图片下载的分辨率。",
-  "These badges are drawn on posters as you browse. RPDB, in the keys above, is a separate option that bakes scores into the poster image itself.":
-    "浏览时，这些徽章会显示在海报上。上方密钥设置中的 RPDB 是独立选项，会将评分直接嵌入海报图片。",
   "Home hero": "首页焦点横幅",
   "Make the featured banner on Home bigger and sharper.": "让首页推荐横幅更大、更清晰。",
   "Load the highest-resolution artwork for the featured hero, the detail page hero, and unblurred stream picker backgrounds. Uses more bandwidth and video memory.":
@@ -125,18 +109,12 @@ const discovery: Record<string, string> = {
   "Reveal the show or movie artwork.": "显示剧集或电影的图片。",
   "Keeps the malware/year/episode-mismatch checks but allows season packs and oversized files. Same as hitting Search wider in the picker.":
     "保留恶意软件及年份、集数不匹配检查，但允许整季包和超大文件。与在选择器中点击“扩大搜索范围”相同。",
-  "Side rail": "侧边导航栏",
-  "Stremio rail": "Stremio 侧边导航栏",
   "Use the native window title bar": "使用原生窗口标题栏",
   "Window title bar": "窗口标题栏",
   "Focus search": "聚焦搜索框",
   "Jump to the top-bar search from anywhere.": "从任意位置跳转到顶部栏搜索框。",
-  "Comments on episode/show pages are blurred until you reveal them, even if they are not tagged as spoilers.":
-    "剧集和节目页面上的评论在你主动显示前会被模糊处理，即使未标记为剧透。",
   "Show AniList comments": "显示 AniList 评论",
   "Show {n} more addons": "再显示 {n} 个插件",
-  "Drop screenshots or screen recordings, or click to browse":
-    "将截图或屏幕录制拖放到此处，或点击浏览",
   "Browse pull requests": "浏览拉取请求",
   "A new movie comes out": "有新电影上映",
   "A specific genre releases": "特定类型有新内容上线",
@@ -146,8 +124,6 @@ const discovery: Record<string, string> = {
     "让 Discord 好友看到你正在观看的内容，包括节目海报和实时进度条。仅支持桌面端，且只会使用你自己的 Discord 客户端，不会连接 Harbor 服务器。",
   "Translate series and movie posters to Arabic if available on TMDB":
     "如果 TMDB 提供阿拉伯语版本，则将剧集和电影海报切换为阿拉伯语海报",
-  "If enabled, posters will display the Arabic title. Disable this to keep the original English poster.":
-    "启用后，海报将显示阿拉伯语标题。禁用可保留原始英文海报。",
   "Show this control": "显示此控件",
   "Show this panel": "显示此面板",
   "Show subtitles in Picture-in-Picture": "在画中画中显示字幕",
@@ -156,10 +132,8 @@ const discovery: Record<string, string> = {
     "主视觉轮播、Top 10、热门内容、院线热映及各服务的内容栏。插件目录去重后追加在下方。",
   "Continue Watching, then your installed addons. Every catalog renders as its own row, install order, no dedup, no hero.":
     "先显示“继续观看”，再显示已安装的插件。每个目录按安装顺序单独显示为一行，不去重，也不显示主视觉区域。",
-  "Sits above the title strip": "位于标题栏上方",
   "Title text": "标题文字",
   "Show on Discord": "在 Discord 上显示",
-  "Show what you are listening to": "显示正在收听的内容",
   "Share the track, artist and album art while music plays, with a Listen in Harbor button.":
     "播放音乐时分享曲目、艺人和专辑封面，并附上“Listen in Harbor”按钮。",
   "Hide the title": "隐藏标题",
@@ -179,8 +153,6 @@ const discovery: Record<string, string> = {
     "在首页显示你的 Letterboxd 目录，并在电影页面显示 Letterboxd 面板。",
   "Catalogs to show": "要显示的目录",
   "Show my rating on movie posters": "在电影海报上显示我的评分",
-  "Overlays your Letterboxd rating on catalog posters (when available).":
-    "在目录海报上叠加显示你的 Letterboxd 评分（如有）。",
   "Popular This Week": "本周热门",
   Trending: "趋势",
   Popular: "热门",
@@ -215,35 +187,15 @@ const discovery: Record<string, string> = {
   "Show seconds": "显示秒数",
   "Show estimated finish time": "显示预计结束时间",
   "Show a Minecraft card with your username": "显示包含你用户名的 Minecraft 卡片",
-  "Show spoiler": "显示剧透",
   "No friends to show yet": "暂无可显示的好友",
   "Show {count} more": "再显示 {count} 个",
-  "Search by handle or name to add people to this group.":
-    "按用户名或姓名搜索，将对方添加到此群组。",
   "{title} on Harbor": "Harbor 上的《{title}》",
-  "Featured lists": "精选列表",
-  "Pick up to {max} badges to show by your name. Tap in the order you want them to appear.":
-    "最多选择 {max} 枚徽章显示在你的名字旁。请按所需显示顺序点选。",
-  "No badges to show yet": "暂无可展示的徽章",
   "Search by handle or name to send a request.": "按用户名或姓名搜索并发送请求。",
-  "This user hasn't featured any lists": "该用户尚未展示任何列表",
-  "No lists featured yet": "尚未展示任何列表",
-  "Search games": "搜索游戏",
-  "Search books": "搜索书籍",
-  "Search artists": "搜索艺人",
-  "Search for a game": "搜索游戏",
-  "Search for an artist": "搜索艺人",
-  "Type a title to find its cover art.": "输入标题以查找封面图片。",
-  "Type a title to find its cover.": "输入标题以查找封面。",
   "No games match that search": "没有符合搜索条件的游戏",
   "No books match that search": "没有符合搜索条件的书籍",
   "No artists match that search": "没有符合搜索条件的艺人",
-  "Game search needs an API key before it can run.": "需要先设置 API 密钥才能搜索游戏。",
-  "Music search needs an API key before it can run.": "需要先设置 API 密钥才能搜索音乐。",
-  "Check the spelling or try a shorter search.": "请检查拼写或尝试缩短搜索词。",
   "Only turn this off if you already have a metadata addon installed, such as AIOMetadata or AIOStreams. Without one, titles and collections can open completely blank. Cinemeta can go stale and show released episodes as TBA, which is the reason to replace it.":
     "仅当你已安装 AIOMetadata 或 AIOStreams 等元数据插件时，才关闭此项。若没有元数据插件，打开影视内容和合集时可能完全空白。Cinemeta 的数据可能会过时，将已播出的剧集显示为 TBA，这正是需要替换它的原因。",
-  "Current show": "当前节目",
   "This show": "本节目",
   "Trending on {source}": "{source} 上的热门内容",
   "Show flagged": "显示已标记项",
@@ -252,7 +204,6 @@ const discovery: Record<string, string> = {
   "Trending shows": "热门剧集",
   "Open {title}": "打开 {title}",
   "Search any show or movie": "搜索任意剧集或电影",
-  "Current title": "当前作品",
   "No subtitles found. Try another title above, or adjust the season and episode.":
     "未找到字幕。请尝试上方的其他作品，或调整季数和集数。",
   "TMDB is temporarily unavailable. Try your search again shortly.":
@@ -268,15 +219,10 @@ const discovery: Record<string, string> = {
   "Remove from Home": "从主屏幕移除",
   "Add to Home Screen": "添加到主屏幕",
   "Show me 3 others": "再看 3 部其他电影",
-  "Browse groups": "浏览小组",
   "TV uses wide rounded cards with the logo on the art, like a TV home screen. Poster is the classic grid.":
     "电视端使用宽幅圆角卡片，徽标显示在图片上，类似电视主屏幕。海报则采用经典网格布局。",
-  "Show customization to members": "向成员显示自定义效果",
-  "Discover more": "发现更多",
-  "Search groups by name or tag": "按名称或标签搜索小组",
   "Show image": "显示图片",
   "No crew information for this title.": "没有此作品的主创信息。",
-  "No matches. Try another title.": "无匹配结果。请尝试其他片名。",
   "Show backdrop": "显示背景图",
   "Set as show poster": "设为剧集海报",
   "Set as show backdrop": "设为剧集背景图",
@@ -291,11 +237,9 @@ const discovery: Record<string, string> = {
   "You've hidden every catalog that matched.": "你隐藏了所有匹配的目录。",
   "Install a Stremio addon and its catalogs show up here as poster rails, ready to browse.":
     "安装 Stremio 插件后，其目录会以海报横栏显示在这里，供你浏览。",
-  "Search extensions": "搜索扩展",
   "No extensions match your search": "没有与搜索匹配的扩展",
   "Trending on {site}": "{site} 热门内容",
   "Browse sources": "浏览内容源",
-  "No lists to show": "没有可显示的列表",
   "This is a Mangayomi repo. Native import isn't supported yet. For the largest catalog today, run a Suwayomi server and connect Harbor to it from the Servers section.":
     "这是 Mangayomi 仓库。目前尚不支持原生导入。要使用目前最丰富的内容目录，请运行 Suwayomi 服务器，然后在“服务器”部分将 Harbor 连接到该服务器。",
   "Search {name}": "搜索 {name}",
@@ -308,7 +252,6 @@ const discovery: Record<string, string> = {
     "插件提供的所有内容都会以海报形式显示。滚动、搜索或筛选即可找到所需内容。",
   "Search catalogs": "搜索目录",
   "Search a line by its words": "按台词内容搜索",
-  "Search all sources again for more subtitles": "重新搜索所有来源以查找更多字幕",
   "Use Cinemeta for title metadata": "使用 Cinemeta 获取标题元数据",
   "Turn this off to take Cinemeta out entirely and use only your own metadata addons, such as AIOMetadata or AIOStreams. Cinemeta can go stale and show already released episodes as TBA. Leave it on unless you have a metadata addon installed, or titles will have no details.":
     "关闭此选项可彻底移除 Cinemeta，仅使用你自己的元数据插件，例如 AIOMetadata 或 AIOStreams。Cinemeta 的数据可能过时，并将已发布的剧集显示为 TBA。除非你已安装元数据插件，否则请保持开启，以免影片和节目没有详细信息。",
@@ -328,7 +271,6 @@ const discovery: Record<string, string> = {
   "Go to show": "前往剧集",
   "Not officially released yet. Click to search anyway in case of an early release.":
     "尚未正式发行。仍可点击搜索，或许已有提前发布的资源。",
-  "Show streams": "显示播放源",
   "Show remaining time": "显示剩余时间",
   "Trending This Week": "本周热门",
   "Popular Movies": "热门电影",
@@ -420,18 +362,12 @@ const discovery: Record<string, string> = {
   "Browse channels": "浏览频道",
   Catalog: "目录",
   "Close search": "关闭搜索",
-  "Detail pages show every available rating regardless of the card score toggles below. Turn this off to hide ratings on detail pages too.":
-    "无论下方的卡片评分开关如何设置，详情页都会显示所有可用评分。关闭此项也会隐藏详情页上的评分。",
   "Display your Watching, Plan to Watch, Up Next, and Trending rows on the home screen.":
     "在主屏幕上显示“正在观看”、“计划观看”、“接下来”和“热门”内容栏。",
-  "Falls back to the TMDB rating only when a title has no IMDb score yet (mostly brand-new or unreleased). Off by default so cards prefer IMDb.":
-    "仅当条目尚无 IMDb 评分时才改用 TMDB 评分（大多是刚上映或尚未上映的条目）。默认关闭，以便卡片优先显示 IMDb 评分。",
   "Featured {n}": "精选 {n} 项",
   Genre: "类型",
   "Home hero shadow": "首页主视觉阴影",
   "Home languages": "首页语言",
-  "How dark the gradient behind the featured title on Home is. 100% is the classic look; lower it to let more of the artwork show through.":
-    "首页精选作品背后的渐变暗度。100% 为经典效果；调低可显示更多原图。",
   "Identify this title before exporting.": "请先识别此标题再导出。",
   "Leave the show?": "要离开此节目吗？",
   "Movies and shows with a future release date stop appearing in the built-in home catalog rows, so Home only shows what you can watch right now.":
@@ -441,8 +377,6 @@ const discovery: Record<string, string> = {
   "No matches. Try a different search.": "没有匹配结果。请尝试其他搜索词。",
   "No sources loaded for this title yet.": "尚未加载此内容的来源。",
   "No titles found for {genre}": "未找到 {genre} 类型的内容",
-  "Only show titles in these original languages on the Home catalogs. Leave all off to show everything.":
-    "仅在首页目录中显示原始语言为以下语言的内容。全部关闭则显示所有内容。",
   "Plays a muted trailer in the backdrop when you open a title. Click the speaker to unmute. Falls back to the image when no trailer is available.":
     "打开影片详情时，在背景中静音播放预告片。点击扬声器即可取消静音。没有可用的预告片时则显示图片。",
   "Popular on": "以下平台的热门内容",
@@ -459,7 +393,6 @@ const discovery: Record<string, string> = {
     "Harbor 检测到片头或片尾时，显示“跳过片头”或“跳过片尾”按钮。关闭后将不再显示。也可点按按钮上的 X，在本集剩余时间内忽略错误识别。",
   "Show audience score on cards": "在卡片上显示观众评分",
   "Show comments on detail pages": "在详情页显示评论",
-  "Show email": "显示电子邮箱",
   "Show episode description": "显示单集简介",
   "Show full descriptions": "显示完整简介",
   "Show IMDb rating on episodes": "在单集上显示 IMDb 评分",
@@ -473,8 +406,6 @@ const discovery: Record<string, string> = {
   "Show row": "显示内容栏",
   "Show tags on cards (New, In Cinema, Rerun, Awards)":
     "在卡片上显示标签（新上线、院线热映、重播、获奖）",
-  "Show the addon's complete description instead of trimming it to a few lines. Turn off for shorter, tidier rows.":
-    "显示插件的完整描述，而不是将其截短为几行。关闭后列表行更短、更整洁。",
   "Show the full notes for this build": "显示此版本的完整说明",
   "Show the Skip button": "显示“跳过”按钮",
   "Show title": "显示标题",
@@ -485,8 +416,6 @@ const discovery: Record<string, string> = {
   "Tap one until your show plays nice and clear!": "逐个点按尝试，直到节目播放流畅、画面清晰！",
   title: "标题",
   "Try a genre": "尝试按类型搜索",
-  "What happens when you hit Play on a title. Instant just starts; Manual lets you pick the source.":
-    "点击某个影片的“播放”后如何操作。“即时”会直接开始播放；“手动”可让你选择片源。",
   "What is this title?": "这是什么影片？",
   "When a movie or episode starts, briefly show its IMDb parental guide (violence, profanity, substances, frightening scenes and more) with severity. Fades on its own.":
     "电影或剧集开始播放时，短暂显示其 IMDb 家长指南，包括暴力、粗俗用语、成瘾物质、惊吓场景等内容及严重程度。它会自动淡出。",
@@ -494,55 +423,30 @@ const discovery: Record<string, string> = {
     "看完一集或一部电影后，立即删除其下载文件。中途停止的内容会保留，以便继续观看。",
   "You're on the latest build. Earlier builds show up here as new versions ship.":
     "你使用的是最新版本。新版本发布后，较早的版本会显示在这里。",
-  "4. Paging + search tokens": "4. 分页和搜索标记",
-  "Back to browse": "返回浏览",
   "Implement the MangaProvider object: popular, search, detail, chapters, pageUrls, and optional tags. Nothing else.":
     "实现 MangaProvider 对象：popular、search、detail、chapters、pageUrls，以及可选的 tags。无需其他内容。",
-  "No chapters match your search.": "没有符合搜索条件的章节。",
-  "Readers also recommend": "读者还推荐",
-  "Search chapters...": "搜索章节…",
-  "That is unusual for a popular listing. It is likely a hiccup on their end.":
-    "热门列表出现这种情况并不正常，可能是对方暂时出现了故障。",
-  "This title would not open": "无法打开此作品",
-  "Try a different title or clear your filters.": "请尝试其他作品或清除筛选条件。",
-  "each card on a browse/search page.": "浏览或搜索页面上的每张卡片。",
-  "is the search text (searchPath only).": "是搜索文本（仅限 searchPath）。",
   "the browse and search URLs, with the paging number and search word swapped for tokens (below).":
     "浏览和搜索 URL，其中分页数字和搜索词将替换为下方的标记。",
-  "the series page. title, cover, description, author, status (all optional).":
-    "作品页面。标题、封面、简介、作者、状态（均为可选项）。",
   "All-time body of work, not who is trending. Trending and Top on TMDB are the live tabs.":
     "依据整个职业生涯的作品，而非当前热度。TMDB 的“趋势”和“热门”是实时标签页。",
   "Anyone can find and join from search": "任何人都能通过搜索找到并加入",
-  "Browse public groups": "浏览公开群组",
-  "Drop your export here, or click to browse": "将导出文件拖到此处，或点击浏览",
-  "Featured order": "精选排序",
-  "How long Harbor waits for each addon to return streams. Aggregators that search many sources can need 45s or more. Results appear as each addon answers, so a longer wait never delays the fast ones.":
-    "Harbor 等待每个插件返回播放源的时长。搜索多个来源的聚合器可能需要 45 秒或更久。每个插件一有响应就会显示结果，因此更长的等待时间不会拖慢响应较快的插件。",
-  "If you already rated a title, the imported score replaces it.":
-    "如果你已为某个作品评分，导入的评分将替换原评分。",
   "On by default: once you've watched every episode that has aired, the show leaves Continue Watching and returns when a new episode drops. Turn it off to keep caught-up shows on the row.":
     "默认开启：看完所有已播出的剧集后，该节目会从「继续观看」中移除，并在新一集上线时重新出现。关闭后，已追完的节目会继续显示在该行中。",
   "Or browse curated packs and import a link": "或浏览精选包并导入链接",
   "Ratings count from {movie}+ votes, {tv}+ for TV":
     "电影评分来自 {movie}+ 次投票，电视节目评分来自 {tv}+ 次投票",
-  "Remove from featured": "从精选中移除",
   "Show card": "节目卡片",
   "Trending and Top on TMDB read live data, which needs your own TMDB key.":
     "TMDB 上的「趋势」和「热门」会读取实时数据，因此需要你自己的 TMDB 密钥。",
   "Trending in Russian": "俄语热门内容",
-  "+{n} more, search to find yours": "另有 {n} 个，搜索即可找到你想要的",
   "A hero up top, then Top 10, Trending, In Theaters and your service rows.":
     "顶部显示主视觉，随后是前 10、热门、院线热映和你的服务内容行。",
-  "Aggregators that search many sources can need 45s or more. Results appear as each addon answers, so a longer wait never delays the fast ones. Raise this if an addon usually shows nothing until you hit refresh a few times.":
-    "可搜索多个来源的聚合插件可能需要 45 秒或更久。每个插件返回结果后都会立即显示，因此延长等待时间不会拖慢响应较快的插件。如果某个插件通常要刷新几次才显示内容，请提高此值。",
   "Asking that Harbor to show a code": "正在让那台 Harbor 显示验证码",
   "Couldn't reach TMDB for {genre} titles.": "无法从 TMDB 获取 {genre} 类作品。",
   "Cycle the backdrop on show pages": "在节目页面轮换背景图",
   "Deeper cuts from every catalog and add-on you have installed.":
     "从你安装的每个内容目录和插件中发掘更多冷门佳作。",
   "Do not show this again": "不再显示",
-  "Drops anything already finished out of the browse rows.": "从浏览列表中移除所有已看完的内容。",
   "Favour titles from your region on Home": "在首页优先显示你所在地区的作品",
   "Film / Movie of the Year": "年度电影",
   "Free, about two minutes. It unlocks Trending, In Theaters, Top Rated and every streaming service row.":
@@ -560,11 +464,8 @@ const discovery: Record<string, string> = {
   "How should the home screen read?": "首页内容应如何呈现？",
   "How the 4K and HDR tags beside the title look. Bar draws a vertical accent line and reveals each line as it appears; Chips shows small outlined pills that slide in.":
     "标题旁 4K 和 HDR 标签的显示方式。“条形”会绘制一条垂直强调线，并逐行显示内容；“标签”会显示滑入的小型描边胶囊标签。",
-  "Link a title": "关联作品",
   "Lower it to let more of the artwork show through.": "调低此项，让更多背景图显示出来。",
   "Most popular": "最受欢迎",
-  "No favorites yet. Save a movie or show to see it here.":
-    "还没有收藏。收藏电影或剧集后即可在这里查看。",
   "No movies to show yet": "暂无可显示的电影",
   "No series to show yet": "暂无可显示的剧集",
   "Nothing in {genre} right now.": "{genre}中目前没有内容。",
@@ -575,9 +476,7 @@ const discovery: Record<string, string> = {
   "Remember your place on show pages": "记住你在节目页面上的位置",
   "Reopening a title within this window resumes instead of re-downloading.":
     "在此时间范围内重新打开作品时会继续播放，而不是重新下载。",
-  "Rows on Home": "首页行数",
   "Search every source again": "重新搜索所有片源",
-  "Search languages (Tamil, Telugu, ...)": "搜索语言（泰米尔语、泰卢固语等）",
   "Search title": "搜索标题",
   "Show a new code": "显示新代码",
   "Show all channels": "显示所有频道",
@@ -585,7 +484,6 @@ const discovery: Record<string, string> = {
   "Show episode ratings": "显示剧集评分",
   "Show everything": "显示全部",
   "Show instructions": "显示说明",
-  "Show off your taste": "展示你的品味",
   "Show pages (resume scroll)": "显示页面（恢复滚动位置）",
   "Show the clock while playing": "播放时显示时钟",
   "Show track details": "显示轨道详情",
@@ -604,15 +502,9 @@ const discovery: Record<string, string> = {
     "趋势、热门、院线热映以及各服务的内容栏。",
   "We'll show a one-time recovery key and send it to you on Discord. Save it: it's the only way back in if you forget your password.":
     "我们会显示一个一次性恢复密钥，并通过 Discord 发送给你。请妥善保存：如果忘记密码，这是恢复访问权限的唯一方式。",
-  "What Play does when a movie or episode also exists on your disk.":
-    "当电影或剧集也存在于本地磁盘时，按下播放后的处理方式。",
   "Show rank numbers on the cards. Drag the titles below to set the order.":
     "在卡片上显示排名编号。拖动下方作品以调整顺序。",
-  "Shared collections from across Harbor will show up here soon.":
-    "Harbor 中的共享合集很快会显示在这里。",
-  "Show 1 reply": "显示 1 条回复",
   "Show More info button": "显示“更多信息”按钮",
-  "Show {count} replies": "显示 {count} 条回复",
   "We'll show a one-time recovery key right after you sign up. Save it: it's the only way back in if you forget your password.":
     "注册后，我们会立即显示一次恢复密钥。请妥善保存：如果忘记密码，这是重新登录的唯一方式。",
   "Couldn't load this title.": "无法加载此作品。",
@@ -623,8 +515,6 @@ const discovery: Record<string, string> = {
   "Nothing to show for this person.": "此人物暂无内容。",
   "Search all sources again": "重新搜索所有来源",
   "Show in windowed mode": "以窗口模式显示",
-  "When a movie or episode starts, briefly show its Common Sense Media parental guide (violence, nudity, profanity, substances) with severity. Fades on its own.":
-    "电影或剧集开始播放时，短暂显示 Common Sense Media 家长指南中的内容提示（暴力、裸露、粗俗语言、药物）及严重程度，随后自动淡出。",
   "Search {n} channels#one": "搜索 {n} 个频道",
   "Search {n} channels#few": "搜索 {n} 个频道",
   "Search {n} favorites#one": "搜索 {n} 个收藏项",
@@ -638,8 +528,6 @@ const discovery: Record<string, string> = {
   "{n} title#one": "{n} 部作品#one",
   "{n} title#few": "{n} 部作品#few",
   "Insurance that covers the home": "为住宅提供保障的保险",
-  "Most Popular": "最受欢迎",
-  "Spotlighted at the show": "展会焦点作品",
   "Show episode": "显示剧集",
   "Installing {title}": "正在安装 {title}",
   "Installed {title}": "已安装 {title}",
@@ -647,33 +535,13 @@ const discovery: Record<string, string> = {
   "Setup · {title}": "设置 · {title}",
   "Loading {title}": "正在加载 {title}",
   "{title} won't load inside Harbor.": "无法在 Harbor 内加载 {title}。",
-  "Popular titles from the installed source": "已安装来源中的热门书目",
-  "Stop auto-downloading {title}": "停止自动下载 {title}",
   "Create a folder by movie or series name": "按电影或剧集名称创建文件夹",
-  "{title} actions": "{title} 操作",
-  "{title} cover": "{title} 封面",
-  "{title} internal cover": "{title} 内页封面",
-  "Show translation": "显示译文",
-  "Show them anyway": "仍然显示",
   "Title (optional)": "标题（可选）",
-  "No collections were found in the installed source catalog.": "已安装书源的目录中未找到合集。",
-  "Popular eBooks": "热门电子书",
-  "Shelves built from your installed source catalog": "根据已安装书源的目录创建的书架",
-  "Browse eBooks": "浏览电子书",
-  "Search eBooks": "搜索电子书",
-  "Featured books · Metadata picks": "精选图书 · 元数据推荐",
-  "Featured pick": "精选推荐",
   "This source returned no chapters for this title.": "此书源未返回该作品的任何章节。",
-  "Show more chapters": "显示更多章节",
   "Show all": "显示全部",
   "Open {type} adaptation: {title}": "打开{type}改编作品：{title}",
-  "{title} adaptation poster": "{title} 改编作品海报",
-  "Best Match for {title}": "{title} 的最佳匹配",
-  "{title} poster": "{title} 海报",
-  "Same-genre picks from your installed sources": "来自已安装书源的同类型推荐",
   "repo.json identifies and versions the plugin. Filtering, title cleanup, volumes, chapters, dates, and views are returned by example.plugin.js.":
     "repo.json 用于标识插件及其版本。筛选、标题清理、分卷、章节、日期和浏览次数均由 example.plugin.js 返回。",
-  "Search chapters": "搜索章节",
   "Send this title to your Harbor app": "将此作品发送到你的 Harbor 应用",
   "No episodes to show here yet.": "这里暂时没有可显示的剧集。",
   "{title} trailer": "{title} 预告片",
@@ -684,20 +552,9 @@ const discovery: Record<string, string> = {
     "尚无合集。添加合集插件即可浏览精选合集。",
   "On your Roku, open Streaming Channels from the home screen.":
     "在 Roku 主屏幕上打开“流媒体频道”。",
-  "Show customization to visitors": "向访客显示自定义内容",
   "Let your full page background show without the top cover.":
     "让整页背景完整显示，不受顶部封面遮挡。",
-  "Organize downloads into folders by movie or series name":
-    "按电影或剧集名称将下载内容整理到文件夹中",
-  "Store each title in its own folder with its EPUB or PDF":
-    "将每部作品及其 EPUB 或 PDF 分别存入单独的文件夹",
-  "Spinning disc beside the title with a small control bar.": "标题旁显示旋转唱片和小型控制栏。",
   "Display the artist and album under the title on the card.": "在卡片标题下方显示艺人和专辑。",
-  "Search themes": "搜索主题",
-  "No themes match your search.": "没有与你的搜索匹配的主题。",
-  "Search icons": "搜索图标",
-  "No icons match that search. Try Upload.": "没有与搜索内容匹配的图标。试试“上传”。",
-  "Show in nav": "在导航中显示",
   "Sample title": "示例标题",
   "TMDB may show a captcha while you register. Complete it to carry on.":
     "注册时，TMDB 可能会显示验证码。完成验证即可继续。",
@@ -727,8 +584,6 @@ const discovery: Record<string, string> = {
     "强烈推荐。它能带来完整的 Harbor 体验：热门、趋势、院线热映以及各服务的专属内容栏。可在此免费获取",
   "AllDebrid deprecated their cache-check endpoint, so streams may show as unknown until you actually hit Play.":
     "AllDebrid 已弃用其缓存检查端点，因此在您实际点击“播放”之前，流可能会显示为未知。",
-  "Browse all {count} themes. Apply in one click.": "浏览全部 {count} 个主题，一键应用。",
-  "Browse files": "浏览文件",
   "Starting a show": "开始观看节目",
 };
 

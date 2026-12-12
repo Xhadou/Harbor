@@ -67,15 +67,12 @@ import liveWeb from "./ru/live-web";
 import nytTv from "./ru/nyt-tv";
 
 const ru: Record<string, string> = {
-  "collections.feed.more": "Загрузить ещё коллекции",
-  "collections.feed.error": "Не удалось загрузить коллекции. Попробуйте снова.",
   "Show content ratings?": "Показывать возрастные рейтинги?",
   "Age ratings and content notes when playback starts.":
     "Возрастной рейтинг и предупреждения о содержании в начале просмотра.",
   ...torrentDialog,
   ...floatingPlayer,
   Translations: "Переводы",
-  "Translating…": "Перевод…",
   "Showing {lang}": "Показано: {lang}",
   "Show all": "Показать все",
   ...warhammerUniverse,

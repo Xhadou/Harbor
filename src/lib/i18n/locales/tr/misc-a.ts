@@ -7,12 +7,7 @@ const miscA: Record<string, string> = {
   "'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
     " için kurulum sayfasını açın. Seçeneklerinizi belirleyin, ardından verilen yükleme bağlantısını kopyalayıp eklentiyi güncellemek için aşağıya yapıştırın.",
   "+ Watchlist": "+ İzleme Listesi",
-  "+{count} more": "+{count} daha",
-  "+{n} more, search to find yours": "+{n} tane daha, sizinkini bulmak için arayın",
   ", {hiddenCount} hidden": ", {hiddenCount} gizli",
-  "01 · Collection": "01 · Koleksiyon",
-  "02 · Enrichment": "02 · Zenginleştirme",
-  "03 · Expand": "03 · Genişletme",
   "1 day": "1 gün",
   "1 episode": "1 bölüm",
   "1 episode on disk": "Diskte 1 bölüm",
@@ -52,16 +47,13 @@ const miscA: Record<string, string> = {
   "3 hr": "3 sa.",
   "3 to 24 characters. Letters, numbers and underscores.":
     "3 ila 24 karakter. Harf, rakam ve alt çizgi kullanabilirsiniz.",
-  "3 to 24 letters, numbers or underscores.": "3-24 harf, rakam veya alt çizgi.",
   "30 min": "30 dk.",
-  "32 character key": "32 karakterli anahtar",
   "32 characters": "32 karakter",
   "32 neurons": "32 nöron",
   "3D": "3D",
   "4 digits": "4 hane",
   "4 episodes": "4 bölüm",
   "4 hours": "4 saat",
-  "40 character session ID": "40 karakterli oturum kimliği",
   "45 min": "45 dk.",
   "5 seconds": "5 saniye",
   "50 GB": "50 GB",
@@ -70,7 +62,6 @@ const miscA: Record<string, string> = {
   "5s": "5 sn.",
   "6 episodes": "6 bölüm",
   "6 hours": "6 saat",
-  "6-digit code": "6 haneli kod",
   "64 neurons": "64 nöron",
   "70s": "70'ler",
   "8 seconds": "8 saniye",
@@ -100,8 +91,6 @@ const miscA: Record<string, string> = {
   "A complaint to HR": "İK'ye iletilecek bir şikâyeti",
   "A dead source is dropped and the next one starts.":
     "Çalışmayan kaynak devreden çıkarılır ve sıradaki başlatılır.",
-  "A debrid service is connected. You'll get instant, high-quality streams.":
-    "Bir debrid hizmeti bağlı. Anında yüksek kaliteli yayınlara erişebilirsiniz.",
   "A direct .m3u or .m3u8 address from your provider":
     "Sağlayıcınızdan doğrudan bir .m3u veya .m3u8 adresi",
   'A document needs to be "notarised". You take it to someone who will:':
@@ -125,8 +114,6 @@ const miscA: Record<string, string> = {
     "Yeni dünyalar, sevilen hikâyeler ve henüz tanışmadığınız kitaplarla sürekli yenilenen bir kitaplık.",
   "A loan tied to the property": "Gayrimenkul teminatlı bir kredi",
   "A mortgage is essentially:": "Konut kredisi esasen şudur:",
-  "A name people can find you by across Harbor.":
-    "İnsanların sizi Harbor genelinde bulabileceği bir ad.",
   "A neural network that doubles luma resolution. The sharpest general-purpose upscaler, strong on both live action and anime. Pick one variant.":
     "Luma çözünürlüğünü iki katına çıkaran bir sinir ağı. Hem gerçek çekimlerde hem animelerde güçlü, genel amaçlı en keskin ölçekleyicidir. Bir varyant seçin.",
   "A new job's salary is \"pro-rated\" because you start mid-year. You'll receive:":
@@ -137,18 +124,13 @@ const miscA: Record<string, string> = {
   "A property registration tax": "Emlak kayıt vergisi",
   "A public profile with your stats, lists, badges, and custom styling.":
     "İstatistiklerinizi, listelerinizi, rozetlerinizi ve özel stilinizi içeren herkese açık bir profil.",
-  "A real poster with your scores on it. It swaps to an anime title every few seconds so you can check both sets.":
-    "Üzerinde puanlarınızın yer aldığı gerçek bir poster. Her iki puan grubunu da kontrol edebilmeniz için birkaç saniyede bir anime içeriğine geçer.",
   "A relay we run. Nothing to set up, and it stays current on its own.":
     "Bizim işlettiğimiz bir aktarıcı. Kurulum gerektirmez ve kendini otomatik olarak güncel tutar.",
-  "A remarkable book for your shelf": "Kitaplığınıza layık olağanüstü bir kitap",
   "A retirement-fund withdrawal": "Emeklilik fonundan para çekme",
   "A safe, simple space: kid-friendly titles, big art, one-tap play, and a watch-time limit.":
     "Güvenli ve sade bir alan: çocuklara uygun içerikler, büyük görseller, tek dokunuşla oynatma ve izleme süresi sınırı.",
   "A share matching your months worked": "Çalıştığınız aylarla orantılı bir pay",
   "A short, punchy description": "Kısa ve çarpıcı bir açıklama",
-  "A starting point for the dials. Hover one to see what it changes.":
-    "Ayarlar için bir başlangıç noktası. Neyi değiştirdiğini görmek için üzerine gelin.",
   'A subscription "auto-renews" at the end of the term. That means:':
     'Bir abonelik, dönem sonunda "otomatik olarak yenileniyor". Bunun anlamı şudur:',
   "A to Z": "A'dan Z'ye",
@@ -174,7 +156,6 @@ const miscA: Record<string, string> = {
   "AMD's cheap, natural sharpener. Runs last in the chain and lifts detail on soft sources without the halos of a naive sharpen.":
     "AMD'nin az kaynak kullanan, doğal keskinleştiricisi. Zincirin sonunda çalışır ve basit keskinleştirmenin oluşturduğu halelere yol açmadan yumuşak kaynaklardaki ayrıntıları belirginleştirir.",
   "API budget (OMDb)": "API kotası (OMDb)",
-  "API cheat sheet": "API hızlı başvuru kılavuzu",
   "AV1 unsupported": "AV1 desteklenmiyor",
   "About (version / build)": "Hakkında (sürüm / derleme)",
   "About MyAnimeList": "MyAnimeList Hakkında",
@@ -201,7 +182,6 @@ const miscA: Record<string, string> = {
   "Actor, title, genre": "Oyuncu, yapım, tür",
   Actors: "Oyuncular",
   Ad: "Reklam",
-  "Ad detected": "Reklam algılandı",
   "Ad skip": "Reklam atlama",
   "Ad {n}": "Reklam {n}",
   Add: "Ekle",
@@ -210,8 +190,6 @@ const miscA: Record<string, string> = {
   "Add a TMDB key for the full Harbor": "Harbor'ın tüm özellikleri için bir TMDB anahtarı ekleyin",
   "Add a TMDB key in Settings to fill this page with curated series rows.":
     "Bu sayfayı seçilmiş dizi satırlarıyla doldurmak için Ayarlar'a bir TMDB anahtarı ekleyin.",
-  "Add a TMDB key in Settings to load Arabic content.":
-    "Arapça içerikleri yüklemek için Ayarlar'a bir TMDB anahtarı ekleyin.",
   "Add a TMDB key in Settings to see cast, related titles, and trailers here.":
     "Oyuncu kadrosunu, ilgili yapımları ve fragmanları burada görmek için Ayarlar'a bir TMDB anahtarı ekleyin.",
   "Add a TMDB key in Settings → Library to power this view.":
@@ -228,7 +206,6 @@ const miscA: Record<string, string> = {
   "Add a TMDB key to load rankings": "Sıralamaları yüklemek için TMDB anahtarı ekleyin",
   "Add a display name first. It is the name shown on your profile.":
     "Önce bir görünen ad ekleyin. Bu ad profilinizde gösterilir.",
-  "Add a manga source to open these": "Bunları açmak için bir manga kaynağı ekleyin",
   "Add a playlist": "Oynatma listesi ekle",
   "Add a profile for someone else and everyone keeps their own Continue Watching, watch history, and progress.":
     "Başka biri için profil ekleyin; herkesin İzlemeye Devam Et listesi, izleme geçmişi ve ilerlemesi ayrı kalsın.",
@@ -236,32 +213,14 @@ const miscA: Record<string, string> = {
     "Yukarıdan bir dizi ekleyin; Harbor, belirlediğiniz koşullara göre yayınlanan her yeni bölümü otomatik olarak indirir.",
   "Add a series to auto-download": "Otomatik indirmek için bir dizi ekle",
   "Add a source": "Kaynak ekle",
-  "Add a tag": "Etiket ekle",
   "Add a video": "Video ekle",
-  "Add an MDBList API key to unlock this.":
-    "Bunun kilidini açmak için bir MDBList API anahtarı ekleyin.",
   "Add an ad starting at the current time": "Geçerli zamanda başlayan bir reklam ekle",
   "Add an image": "Görsel ekle",
-  "Add at least one item below.": "Aşağıya en az bir öğe ekleyin.",
   "Add key": "Anahtar ekle",
-  "Add reference": "Referans ekle",
-  "Add screenshot": "Ekran görüntüsü ekle",
-  "Add tags (anime, horror, cozy...)": "Etiket ekleyin (anime, korku, huzurlu...)",
   "Add titles": "Yapım ekle",
   "Add to MAL": "MAL'a ekle",
-  "Add to Shelf": "Kitaplığa Ekle",
-  "Add to a page": "Bir sayfaya ekle",
   "Add to watchlist": "İzleme listesine ekle",
   "Add to {name}": "{name} listesine ekle",
-  "Add trusted eBook sources from a Harbor-compatible repository.":
-    "Harbor'la uyumlu bir depodan güvenilir eKitap kaynakları ekleyin.",
-  "Add up to 6 screenshots so people can see your theme in action. Optional, but they sell it.":
-    "İnsanların temanızı kullanılırken görebilmesi için en fazla 6 ekran görüntüsü ekleyin. İsteğe bağlıdır ama ilgi çekmesini sağlar.",
-  "Add up to {max} tags so people can find this in the community.":
-    "İnsanların bunu toplulukta bulabilmesi için en fazla {max} etiket ekleyin.",
-  "Add your TMDB key in Settings first": "Önce Ayarlar'dan TMDB anahtarınızı ekleyin",
-  "Add your TMDB key in Settings to search.":
-    "Arama yapmak için Ayarlar'dan TMDB anahtarınızı ekleyin.",
   "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.":
     "Harbor izleme listenizdeki {n} başlık Trakt'a eklensin mi? Trakt, zaten bulunanları atlar.",
   "Add {n} titles from your Trakt watchlist to Harbor?":
@@ -276,19 +235,15 @@ const miscA: Record<string, string> = {
   "Addon setup": "Eklenti kurulumu",
   "Addon wait time": "Eklenti bekleme süresi",
   "Addons ({n})": "Eklentiler ({n})",
-  "Addons only": "Yalnızca eklentiler",
   Addresses: "Adresler",
   "Adds a Seasons/Arcs switch on shows that have a story-arc grouping (like One Piece), so you can browse by saga instead of scrolling seasons. Needs a TMDB key. Off by default.":
     "Hikâye yayı gruplandırması olan dizilere (One Piece gibi) Sezonlar/Hikâye Yayları geçişi ekler. Böylece sezonları kaydırmak yerine sagalara göre göz atabilirsiniz. TMDB anahtarı gerekir. Varsayılan olarak kapalıdır.",
-  "Adds a blurred glass effect behind the stream picker panel.":
-    "Yayın seçici panelinin arkasına bulanık cam efekti ekler.",
   "Adds a row under Continue Watching listing episodes that aired recently for shows you were already watching. Dismiss them one at a time or clear the whole row. Off by default.":
     "İzlemeye Devam Et'in altına, hâlihazırda izlediğiniz dizilerin yakın zamanda yayımlanan bölümlerini listeleyen bir satır ekler. Bölümleri tek tek kaldırabilir veya satırın tamamını temizleyebilirsiniz. Varsayılan olarak kapalıdır.",
   "Adds an Identify-song button to the player that recognizes the current music via AudD and shows a Now Playing card. Off by default; needs an AudD key below.":
     "Oynatıcıya, çalan müziği AudD aracılığıyla tanıyıp Şimdi Çalıyor kartını gösteren bir Şarkıyı Tanımla düğmesi ekler. Varsayılan olarak kapalıdır; aşağıya bir AudD anahtarı girilmesi gerekir.",
   "Adjust interface scale with wheel": "Arayüz ölçeğini tekerlekle ayarla",
   Admin: "Yönetici",
-  Admins: "Yöneticiler",
   Adult: "Yetişkin",
   "Advanced mpv options (mpv.conf)": "Gelişmiş mpv seçenekleri (mpv.conf)",
   "Advanced. Target .harbor-custom-hover for the poster, .group:hover for the hover state. Shows live in the preview.":
@@ -298,8 +253,6 @@ const miscA: Record<string, string> = {
   "After you stop watching, a stream file stays cached for this long so reopening resumes instead of re-downloading. Older files are cleaned up automatically. Off deletes the file as soon as you leave the player.":
     "İzlemeyi bıraktığınızda yayın dosyası bu süre boyunca önbellekte tutulur; böylece yeniden açtığınızda tekrar indirmek yerine kaldığınız yerden devam eder. Eski dosyalar otomatik olarak temizlenir. Kapalı seçeneği, oynatıcıdan çıkar çıkmaz dosyayı siler.",
   "Age level": "Yaş düzeyi",
-  "Aggregators that search many sources can need 45s or more. Results appear as each addon answers, so a longer wait never delays the fast ones. Raise this if an addon usually shows nothing until you hit refresh a few times.":
-    "Çok sayıda kaynakta arama yapan toplayıcılar 45 saniye veya daha uzun süreye ihtiyaç duyabilir. Sonuçlar her eklenti yanıt verdikçe gösterilir; bu nedenle daha uzun bekleme süresi hızlı olanları geciktirmez. Bir eklenti genellikle ancak birkaç kez yeniledikten sonra sonuç gösteriyorsa bu süreyi artırın.",
   "Air Date": "Yayın Tarihi",
   "Aired {date}": "Yayın tarihi: {date}",
   "Airing now": "Şu anda yayında",
@@ -316,10 +269,8 @@ const miscA: Record<string, string> = {
   "All movies": "Tüm filmler",
   "All of them start on. Take off the ones you do not pay for.":
     "Başlangıçta hepsi etkindir. Abone olmadıklarınızı kapatın.",
-  "All packs": "Tüm paketler",
   "All releases on GitHub": "GitHub'daki tüm sürümler",
   "All reviews": "Tüm incelemeler",
-  "All selected": "Tümü seçili",
   "All set. Everything below came over from your phone.":
     "Her şey hazır. Aşağıdakilerin tümü telefonunuzdan aktarıldı.",
   "All shows": "Tüm diziler",
@@ -330,7 +281,6 @@ const miscA: Record<string, string> = {
     "Şu anda trend olanlar değil, tüm kariyer boyunca ortaya konan çalışmalar. TMDB'deki Trendler ve En İyiler sekmeleri güncel verileri gösterir.",
   "Allow rating movies, shows, and anime directly using the star picker.":
     "Yıldız seçiciyi kullanarak filmlere, dizilere ve animelere doğrudan puan vermeyi sağlar.",
-  Allowed: "İzin verilenler",
   "Already have a TMDB login? Sign in and skip ahead. Otherwise press Register and fill in a username, password and email.":
     "Zaten bir TMDB hesabınız var mı? Oturum açıp sonraki adımlara geçin. Yoksa Kaydol'a basıp kullanıcı adı, parola ve e-posta adresi girin.",
   "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.":
@@ -339,7 +289,6 @@ const miscA: Record<string, string> = {
   "Always re-encode when casting": "Yayınlarken her zaman yeniden kodla",
   "Always show the report button": "Bildir düğmesini her zaman göster",
   "Always stream P2P": "P2P içeriklerini her zaman akışla oynat",
-  "Always yours": "Her zaman sizin",
   Amber: "Kehribar",
   "An M3U link or Xtream Codes login. Entered on the TV so the credentials stay on it.":
     "Bir M3U bağlantısı veya Xtream Codes oturum bilgileri. Kimlik bilgilerinin TV'de kalması için giriş TV üzerinden yapılır.",
@@ -351,8 +300,6 @@ const miscA: Record<string, string> = {
   "AniList Comments": "AniList Yorumları",
   "AniList Favorites": "AniList Favorileri",
   "AniList connection": "AniList bağlantısı",
-  "AniList forum threads on anime detail pages.":
-    "Anime ayrıntı sayfalarında AniList forum konuları.",
   "Animated GIFs are kept as-is to preserve animation, but this one is {size} and the cap is 2 MB. Try a shorter or lower-frame-rate version.":
     "Animasyonu korumak için hareketli GIF'ler olduğu gibi saklanır ancak bu dosya {size} boyutunda ve sınır 2 MB. Daha kısa veya kare hızı daha düşük bir sürüm deneyin.",
   "Animation Kobe": "Animation Kobe",
@@ -382,7 +329,6 @@ const miscA: Record<string, string> = {
   "Anime4K presets & modes": "Anime4K ön ayarları ve modları",
   "Annie Award": "Annie Ödülü",
   "Annie Awards": "Annie Ödülleri",
-  Annotation: "Açıklama",
   "Another phone is already setting this TV up.": "Başka bir telefon bu TV'yi zaten ayarlıyor.",
   Any: "Herhangi biri",
   "Any language": "Herhangi bir dil",
@@ -392,8 +338,6 @@ const miscA: Record<string, string> = {
   "Anyone with the link can open this collection once your Harbor server is live.":
     "Harbor sunucunuz yayına alındığında bağlantıya sahip herkes bu koleksiyonu açabilir.",
   "Appear offline": "Çevrimdışı görün",
-  "Appears in the community library once approved.":
-    "Onaylandıktan sonra topluluk kütüphanesinde görünür.",
   "Applies to both audio and subtitle tracks. You can still pick a skipped track by hand in the player.":
     "Hem ses hem de altyazı parçaları için geçerlidir. Atlanan bir parçayı oynatıcıdan yine de elle seçebilirsiniz.",
   "Apply SVP to": "SVP'yi şuna uygula",
@@ -411,9 +355,7 @@ const miscA: Record<string, string> = {
   "Ask a grown-up to switch profiles.": "Profil değiştirmesi için bir yetişkine sor.",
   "Ask after": "Şu süreden sonra sor",
   "Ask before leaving": "Çıkmadan önce sor",
-  "Ask each time": "Her seferinde sor",
   "Ask if you are still watching": "Hâlâ izleyip izlemediğinizi sor",
-  "Asking AI…": "Yapay zekâya soruluyor…",
   "Asking that Harbor to show a code": "Harbor'dan kod göstermesi isteniyor",
   "Asks first: carry on, or start over.":
     "Önce devam etmek mi, baştan başlamak mı istediğinizi sorar.",
@@ -428,7 +370,6 @@ const miscA: Record<string, string> = {
   "Audio position": "Ses konumu",
   Aurora: "Aurora",
   Australia: "Avustralya",
-  "Author account": "Yazar hesabı",
   "Authorize Harbor on AniList": "Harbor'ı AniList'te yetkilendir",
   "Authorize Harbor on MyAnimeList": "Harbor'ı MyAnimeList'te yetkilendir",
   "Authorize Harbor on Simkl": "Harbor'ı Simkl'de yetkilendir",
@@ -453,9 +394,7 @@ const miscA: Record<string, string> = {
     "Oynattıklarınızı otomatik olarak takip eder ve izleme ilerlemesini gerçek zamanlı olarak kaydeder.",
   "Autoplay profile songs": "Profil şarkılarını otomatik oynat",
   "Autoplay trailer on detail pages": "Ayrıntı sayfalarında fragmanı otomatik oynat",
-  "Available sources": "Kullanılabilir kaynaklar",
   "Average /10": "Ortalama /10",
-  "Average Letterboxd rating out of 5.": "5 üzerinden ortalama Letterboxd puanı.",
   "Avg ★ {rating}": "Ort. ★ {rating}",
   Award: "Ödül",
   "Award Winners": "Ödüllü Eserler",
@@ -476,17 +415,12 @@ const miscA: Record<string, string> = {
   "Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Harbor. Harbor saves it on its own.":
     "API sayfasına dönüp en alta kaydırın. API Key altındaki değeri kopyalayıp Harbor'a yapıştırın. Harbor bunu otomatik olarak kaydeder.",
   "Back to collections": "Koleksiyonlara dön",
-  "Back to eBook actions": "eKitap işlemlerine dön",
-  "Back to editing": "Düzenlemeye dön",
-  "Back to remote": "Kumandaya dön",
   "Back to the window?": "Pencereye dönülsün mü?",
   "Back to threads": "Konulara dön",
   "Back to top": "Başa dön",
   "Back {n} seconds": "{n} saniye geri",
   "Back {n}s": "{n} sn. geri",
   "Backdrop detail": "Arka plan ayrıntısı",
-  "Backdrop size": "Arka plan görseli boyutu",
-  "Background image / wallpaper": "Arka plan görseli / duvar kâğıdı",
   Backing: "Arkalık",
   Baeksang: "Baeksang",
   Bar: "Çubuk",
@@ -496,7 +430,6 @@ const miscA: Record<string, string> = {
   Before: "Önce",
   "Before and after": "Önce ve sonra",
   Behavior: "Davranış",
-  Behaviour: "Davranış",
   "Beloved by readers and critics": "Okurların ve eleştirmenlerin gözdesi",
   Berlinale: "Berlinale",
   "Best Action": "En İyi Aksiyon",
@@ -521,8 +454,6 @@ const miscA: Record<string, string> = {
   "Best Girl": "En İyi Kadın Karakter",
   "Best Isekai": "En İyi Isekai",
   "Best Main Character": "En İyi Ana Karakter",
-  "Best Manga honorees": "En İyi Manga ödülüne layık görülenler",
-  "Best Match for {title}": "{title} için En İyi Eşleşme",
   "Best New Series": "En İyi Yeni Dizi",
   "Best Opening": "En İyi Açılış",
   "Best Original Anime": "En İyi Orijinal Anime",
@@ -542,7 +473,6 @@ const miscA: Record<string, string> = {
   "Big Picture closes. Harbor keeps running behind it.":
     "Big Picture kapanır. Harbor arka planda çalışmaya devam eder.",
   "Bigger buffer for slow connections": "Yavaş bağlantılar için daha büyük arabellek",
-  "Bingeing on the TV": "TV'de art arda izleme",
   "Birthplace, not nationality": "Milliyet değil, doğum yeri",
   Black: "Siyah",
   "Blended from": "Şunlardan harmanlandı",
@@ -559,20 +489,10 @@ const miscA: Record<string, string> = {
   "Blur up": "Yukarı doğru bulanıklaştır",
   "Blur up looks smoothest. Fade is lighter on older devices. Instant turns it off.":
     "Bulanıklıktan netleşme en pürüzsüz görünümü sunar. Solma eski cihazlarda daha az kaynak kullanır. Anında seçeneği efekti kapatır.",
-  "Book Details": "Kitap Ayrıntıları",
-  "Book Series": "Kitap Serisi",
-  "Book metadata": "Kitap meta verileri",
-  "Booker Prize Winners": "Booker Ödülü Kazananları",
   "Booking two weeks of holiday": "İki haftalık tatil ayarlamak",
   Bookmark: "Yer imi ekle",
   "Bookmark corner": "Yer imi köşesi",
-  "Bookmark current passage": "Bu pasaja yer imi ekle",
   "Bookmark page {page}": "{page}. sayfaya yer işareti ekle",
-  "Bookmark which page": "Hangi sayfaya yer işareti eklensin?",
-  Bookmarked: "Yer imi eklendi",
-  "Books you add to your shelf will appear here.":
-    "Kitaplığınıza eklediğiniz kitaplar burada görünür.",
-  "Books you save will appear here": "Kaydettiğiniz kitaplar burada görünür",
   Border: "Kenarlık",
   "Both devices need to be on the same Wi-Fi network, and some guest networks block devices from seeing each other.":
     "Her iki cihazın da aynı Wi-Fi ağına bağlı olması gerekir. Ayrıca bazı konuk ağları, cihazların birbirini görmesini engeller.",
@@ -585,17 +505,11 @@ const miscA: Record<string, string> = {
   "Box colour": "Kutu rengi",
   "Box opacity": "Kutu opaklığı",
   Boy: "Erkek",
-  "Brand name": "Marka adı",
   Brazil: "Brezilya",
   "Breakout talent from this week's hottest titles, before they are household names.":
     "Bu haftanın en gözde yapımlarında parlayan yetenekleri, herkesçe tanınmadan önce keşfedin.",
-  "Bring a server-rendered library aboard with your own source configuration.":
-    "Kendi kaynak yapılandırmanızla sunucuda oluşturulan bir kütüphane ekleyin.",
   "Bring in your Stremio library": "Stremio Kütüphanenizi içe aktarın",
   "Bring in your library": "Kütüphanenizi aktarın",
-  "Bring trusted source packages aboard through Harbor’s isolated extension worker.":
-    "Güvenilir kaynak paketlerini Harbor'ın yalıtılmış eklenti çalışma ortamı aracılığıyla ekleyin.",
-  "Bring your own keys": "Kendi anahtarlarınızı kullanın",
   "Brings in your library, watchlist, and installed addons.":
     "Kütüphanenizi, izleme listenizi ve yüklü eklentilerinizi içe aktarır.",
   BritBox: "BritBox",
@@ -611,10 +525,6 @@ const miscA: Record<string, string> = {
   "Browse by Language": "Dile göre göz at",
   "Browse by country": "Ülkeye göre göz at",
   "Browse channels": "Kanallara göz at",
-  "Browse community": "Topluluğa göz at",
-  "Browse community themes": "Topluluk temalarına göz atın",
-  "Browse eBooks": "eKitaplara Göz At",
-  "Browse public groups": "Herkese açık gruplara göz at",
   "Browse streams manually": "Yayınlara elle göz at",
   "Browsing {section}. Change section": "{section} bölümüne göz atılıyor. Bölümü değiştir",
   "Buffer fill": "Arabellek doluluğu",
@@ -628,11 +538,6 @@ const miscA: Record<string, string> = {
   "Build a named filter once, then apply it in the source picker to hide everything that doesn't match. Each filter ANDs its dimensions and ignores any you leave blank.":
     "Adlandırılmış bir filtreyi bir kez oluşturun, ardından eşleşmeyen her şeyi gizlemek için kaynak seçicide uygulayın. Her filtre, ölçütlerini VE ile birleştirir ve boş bıraktıklarınızı yok sayar.",
   "Build from source": "Kaynak koddan derle",
-  "Build one in the studio or import a theme file first, then come back to share it.":
-    "Önce stüdyoda bir tema oluşturun veya bir tema dosyası içe aktarın, ardından paylaşmak için buraya dönün.",
-  "Build your own": "Kendi canlı",
-  "Build your own palette": "Kendi paletinizi oluşturun",
-  "Building EPUB": "EPUB oluşturuluyor",
   "Built for desktop resolutions": "Masaüstü çözünürlükleri için tasarlandı",
   "Built from IMDb's public datasets. Career ratings volume.":
     "IMDb'nin herkese açık veri kümelerinden oluşturuldu. Kariyer boyunca aldığı değerlendirme sayısı.",
@@ -645,10 +550,8 @@ const miscA: Record<string, string> = {
   "By year": "Yıla göre",
   CGI: "CGI",
   CONTENT: "İÇERİK",
-  "CSS {css} · HTML {html} · JS {js}": "CSS {css} · HTML {html} · JS {js}",
   "CSS, HTML and JS layered over the whole app. Optional for built-in layouts, required for custom chrome.":
     "Tüm uygulamanın üzerine katmanlanan CSS, HTML ve JS. Yerleşik düzenlerde isteğe bağlı, özel uygulama çerçevesinde zorunludur.",
-  "Cabinet Grotesk + Switzer": "Cabinet Grotesk + Switzer",
   Cache: "Önbellek",
   "Cache folder": "Önbellek klasörü",
   "Cache location": "Önbellek konumu",
@@ -663,39 +566,24 @@ const miscA: Record<string, string> = {
   "Can post and take part": "Gönderi paylaşabilir ve katılabilir",
   "Can post, moderate and invite": "Gönderi paylaşabilir, moderasyon yapabilir ve davet edebilir",
   Canada: "Kanada",
-  "Cancel Edge TTS generation": "Edge TTS oluşturmayı iptal et",
-  "Cancel audio generation": "Ses oluşturmayı iptal et",
-  "Cancel import": "İçe aktarmayı iptal et",
   Cancelled: "İptal Edildi",
   Cancelling: "İptal ediliyor",
   Cannes: "Cannes",
   "Cap how much disk the cache can use. When it goes over, Harbor deletes the oldest files first. Enforced on launch and as streams close.":
     "Önbelleğin kullanabileceği disk alanını sınırlayın. Sınır aşıldığında Harbor önce en eski dosyaları siler. Bu sınır, uygulama başlatıldığında ve yayınlar kapatıldığında uygulanır.",
-  "Captions, eyebrows.": "Açıklamalar, üst başlıklar.",
   "Captured directly from a film reel via a telecine machine. Picture is solid but colors can drift, and these are rare. Treat it as a stand-in until the official release lands.":
     "Telecine cihazıyla doğrudan film makarasından kaydedilmiştir. Görüntü iyidir ancak renkler sapabilir ve bu kayıtlar nadir bulunur. Resmî sürüm çıkana kadar geçici bir alternatif olarak değerlendirin.",
   "Card behaviour": "Kart davranışı",
-  "Cards, panels.": "Kartlar, paneller.",
   Casting: "Ekrana aktarma",
   Catalogs: "Kataloglar",
-  "Celebrated works of literary fiction": "Edebî kurgunun öne çıkan eserleri",
   Center: "Orta",
-  "Ch. {chapter}": "Böl. {chapter}",
-  "Change key": "Tuşu değiştir",
-  "Change password": "Parolayı değiştir",
   "Change server": "Sunucuyu değiştir",
   "Change source, current source {name}": "Kaynağı değiştir, mevcut kaynak: {name}",
-  "Change the look": "Görünümü değiştirin",
-  "Change your handle?": "Kullanıcı adını değiştirmek istiyor musun?",
   "Changes not saved to your Harbor account yet":
     "Değişiklikler henüz Harbor hesabınıza kaydedilmedi",
-  "Changes you make below will be saved on this computer, but they will not reach your TV. This is a fault in Harbor, not something you did.":
-    "Aşağıda yaptığınız değişiklikler bu bilgisayara kaydedilecek ancak TV'nize ulaşmayacak. Bu, sizin yaptığınız bir şeyden değil Harbor'daki bir hatadan kaynaklanıyor.",
   "Change…": "Değiştir…",
   "Changing the location restarts the engine. Clearing removes all cached stream files right away; anything you reopen will re-fetch.":
     "Konumu değiştirmek motoru yeniden başlatır. Temizleme işlemi, önbelleğe alınmış tüm yayın dosyalarını hemen kaldırır. Yeniden açtığınız içerikler tekrar alınır.",
-  "Changing the metadata language reloads Harbor so the new language takes effect. Apply when you're done with the options above.":
-    "Üst veri dilini değiştirdiğinizde yeni dilin geçerli olması için Harbor yeniden yüklenir. Yukarıdaki seçenekleri ayarlamayı bitirdiğinizde uygulayın.",
   Chapter: "Bölüm",
   "Chapter {chapter}": "Bölüm {chapter}",
   Character: "Karakter",
@@ -703,15 +591,12 @@ const miscA: Record<string, string> = {
   "Charge a one-time fee only": "Yalnızca tek seferlik ücret tahsil etmek",
   "Charging double next week": "Gelecek hafta iki katını tahsil ediyor",
   "Charities to give to instead": "Bunun yerine bağış yapabileceğiniz kuruluşlar",
-  "Cheat sheet": "Kısa başvuru kılavuzu",
   "Check now": "Şimdi kontrol et",
   Checking: "Kontrol ediliyor",
-  "Checking SVP installation...": "SVP kurulumu denetleniyor...",
   "Checking the local SVP and VapourSynth installation...":
     "Yerel SVP ve VapourSynth kurulumu denetleniyor...",
   "Checking with AniList...": "AniList ile kontrol ediliyor...",
   "Checking with MyAnimeList...": "MyAnimeList ile kontrol ediliyor...",
-  "Checking your connection": "Bağlantınız kontrol ediliyor",
   "Checking...": "Kontrol ediliyor...",
   "Checks that this network can reach trackers and peers.":
     "Bu ağın izleyicilere ve eşlere erişip erişemediğini kontrol eder.",
@@ -727,27 +612,19 @@ const miscA: Record<string, string> = {
   "Choose a source instead": "Bunun yerine bir kaynak seçin",
   "Choose a source to save offline. You can track progress on the Downloads page.":
     "Çevrimdışı kaydetmek için bir kaynak seçin. İlerlemeyi İndirilenler sayfasından takip edebilirsiniz.",
-  "Choose an Edge TTS voice before generating audio":
-    "Ses oluşturmadan önce bir Edge TTS sesi seçin",
-  "Choose eBook folder": "eKitap klasörü seç",
   "Choose how far the keyboard arrows and player seek buttons jump.":
     "Klavye oklarının ve oynatıcıdaki sarma düğmelerinin kaçar saniye atlayacağını seçin.",
-  "Choose icon": "Simge seç",
-  "Choose image": "Görsel seç",
   "Choose source": "Kaynak seç",
   "Choose which Simkl rails appear on your home screen.":
     "Ana Sayfanızda hangi Simkl şeritlerinin görüneceğini seçin.",
   "Choose which badges appear by your name, and their order":
     "Adınızın yanında görünecek rozetleri ve sıralarını seçin",
   "Choose your language": "Dilinizi seçin",
-  "Choose your username": "Kullanıcı adınızı seçin",
   "Choosing a track": "Parça seçimi",
   "Chosen by actors": "Oyuncuların seçimi",
   Cinema: "Sinema",
   Circle: "Daire",
   Claim: "Al",
-  "Claim a handle": "Bir kullanıcı adı belirleyin",
-  "Claim your @handle": "@kullanıcı adınızı belirleyin",
   "Class names and data attributes that won't change between releases. Safe to target from your CSS.":
     "Sürümler arasında değişmeyecek sınıf adları ve veri öznitelikleri. CSS'nizde güvenle hedefleyebilirsiniz.",
   "Classic Hollywood": "Klasik Hollywood",
@@ -769,31 +646,20 @@ const miscA: Record<string, string> = {
   "Clears the saved URL so you can point Harbor at another relay.":
     "Kayıtlı URL'yi kaldırarak Harbor'ı başka bir aktarıcıya yönlendirmenizi sağlar.",
   "Click Activate in the email": "E-postadaki Etkinleştir'e tıklayın",
-  "Click a line": "Bir çizgiye tıklayın",
-  "Click another": "Başka bir çizgiye tıklayın",
   "Click any control to edit it.": "Düzenlemek için herhangi bir denetime tıklayın.",
-  "Click to choose a different file": "Farklı bir dosya seçmek için tıklayın",
-  "Click to copy": "Kopyalamak için tıklayın",
-  "Client ID": "İstemci kimliği",
-  "Client secret": "İstemci sırrı",
   "Clip save failed": "Klip kaydedilemedi",
   "Clip saved to {path}": "Klip {path} konumuna kaydedildi",
   "Clipboard access was blocked. Paste the link manually.":
     "Pano erişimi engellendi. Bağlantıyı elle yapıştırın.",
   "Close Harbor?": "Harbor kapatılsın mı?",
-  "Close Manga selection": "Manga seçimini kapat",
   "Close chapters": "Bölüm listesini kapat",
-  "Close eBook menu": "eKitap menüsünü kapat",
   "Close editor": "Düzenleyiciyi kapat",
   "Close image viewer": "Görsel görüntüleyiciyi kapat",
   "Close match to host": "Oturum sahibiyle yakın eşleşme",
   "Close overview": "Genel bakışı kapat",
-  "Close panel": "Paneli kapat",
   "Close search": "Aramayı kapat",
-  "Close studio": "Stüdyoyu kapat",
   "Close the cast menu and reopen it to rescan the network.":
     "Ağı yeniden taramak için aktarma menüsünü kapatıp tekrar açın.",
-  "Close zoom controls": "Yakınlaştırma denetimlerini kapat",
   "Close · Esc": "Kapat · Esc",
   Cloudflare: "Cloudflare",
   Code: "Kod",
@@ -809,13 +675,10 @@ const miscA: Record<string, string> = {
   Comments: "Yorumlar",
   "Comments and reviews on detail pages stay blurred until you reveal them, even when they are not tagged as spoilers. This one switch covers Trakt and Letterboxd.":
     "Ayrıntı sayfalarındaki yorumlar ve incelemeler, spoiler olarak etiketlenmemiş olsalar bile siz gösterene kadar bulanık kalır. Bu tek ayar hem Trakt'ı hem de Letterboxd'ı kapsar.",
-  "Comments are blurred until you reveal them, even if they are not tagged as spoilers.":
-    "Spoiler olarak etiketlenmemiş olsalar bile yorumlar siz açana kadar bulanık görünür.",
   "Comments are hidden": "Yorumlar gizli",
   "Hosted elsewhere": "Başka yerde barındırılıyor",
   "A third party runs these plans. Harbor is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
     "Bu planları üçüncü bir taraf yürütüyor. Harbor onlarla bağlı değil ve kayıttan hiçbir şey almyor. Güncel fiyat ve koşullar kendi sitelerinde.",
-  "{name} can run on a hosted instance": "{name} barındırılan bir örnekte çalışabilir",
   "A third party operates this. Harbor is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
     "Bunu üçüncü bir taraf işletiyor. Harbor onlarla bağlı değil, yeniden satmıyor ve kaydolursanız hiçbir şey almıyor. Fiyat ve kapsam kendi sitelerinde.",
   "Show comments": "Yorumları göster",
@@ -823,22 +686,17 @@ const miscA: Record<string, string> = {
   "Comments may take a moment to appear on Trakt":
     "Yorumların Trakt'ta görünmesi biraz zaman alabilir",
   Community: "Topluluk",
-  "Community collections are unavailable right now.":
-    "Topluluk koleksiyonları şu anda kullanılamıyor.",
   "Community comments from Trakt that appear on movie and show pages.":
     "Film ve dizi sayfalarında görünen Trakt topluluk yorumları.",
   "Compare before and after": "Öncesiyle sonrasını karşılaştırın",
   "Comparison by {credit}": "Karşılaştırma: {credit}",
   Complete: "Tamamlandı",
-  "Complete book": "Kitabın tamamı",
-  "Complete-chapter generation progress": "Bölümün tamamı için ses oluşturma ilerlemesi",
   Configure: "Yapılandır",
   "Configure the addon above, then copy its manifest URL and paste it here. The web app can't catch the Install button automatically the way the desktop app does.":
     "Yukarıdaki eklentiyi yapılandırın, ardından manifest URL'sini kopyalayıp buraya yapıştırın. Web uygulaması, masaüstü uygulamasındaki gibi Yükle düğmesini otomatik olarak algılayamaz.",
   "Configuring {title}": "{title} yapılandırılıyor",
   "Confirm personal use once more and tick the box to agree to the API terms.":
     "Kişisel kullanım seçimini bir kez daha onaylayın ve API koşullarını kabul etmek için kutuyu işaretleyin.",
-  "Confirm removing {n} files": "{n} dosyanın kaldırılmasını onayla",
   "Confirm your PIN": "PIN'inizi doğrulayın",
   "Congrats! Tap to view your badges.": "Tebrikler! Rozetlerinizi görüntülemek için dokunun.",
   Connect: "Bağlan",
@@ -860,7 +718,6 @@ const miscA: Record<string, string> = {
     "Yorum ve inceleme bırakmak için Trakt hesabını bağla.",
   "Connect {name} in Settings first": "Önce Ayarlar'dan {name} bağlantısını kurun",
   "Connected as @{username}": "@{username} olarak bağlandı",
-  "Connected as @{user}": "@{user} olarak bağlandı",
   "Connected as {username}": "{username} olarak bağlandı",
   "Connected to AniList": "AniList'e bağlandı",
   "Connected to MyAnimeList": "MyAnimeList'e bağlandı",
@@ -875,22 +732,17 @@ const miscA: Record<string, string> = {
   Contender: "Güçlü aday",
   Contenders: "Güçlü adaylar",
   Content: "İçerik",
-  "Content Advisory": "İçerik Uyarısı",
   "Content advisory": "İçerik uyarısı",
   "Content advisory on start": "Başlangıçta içerik uyarısı",
-  "Content advisory style": "İçerik uyarısı stili",
   "Content filters (hide anime / manga / live tv / sports / adult)":
     "İçerik filtreleri (anime / manga / canlı TV / spor / yetişkin içeriklerini gizle)",
   Contents: "İçindekiler",
-  "Continue Reading": "Okumaya Devam Et",
   "Continue Watching first, then your addon catalogs in install order.":
     "Önce İzlemeye Devam Et, ardından kurulum sırasına göre eklenti kataloglarınız.",
   "Continue Watching, then your addon catalogs in install order. No hero, no Harbor rails.":
     "Önce İzlemeye Devam Et, ardından kurulum sırasına göre eklenti kataloglarınız gösterilir. Öne çıkan alan ve Harbor satırları gösterilmez.",
   "Continue from last watched": "Son izlenenden devam et",
   "Continue in your browser...": "Tarayıcınızda devam edin...",
-  "Continue with Discord": "Discord ile devam et",
-  "Continue your bookmarks": "Yer imlerinizden devam edin",
   Continuing: "Devam Ediyor",
   "Contrast Adaptive Sharpening": "Kontrasta Duyarlı Keskinleştirme",
   "Contrast Adaptive Sharpening (CAS)": "Kontrasta Duyarlı Keskinleştirme (CAS)",
@@ -899,7 +751,6 @@ const miscA: Record<string, string> = {
   "Controls & devices": "Kontroller ve cihazlar",
   "Convert your currency": "Para biriminizi dönüştürmek",
   "Copied {n} settings": "{n} ayar kopyalandı",
-  "Copied!": "Kopyalandı!",
   "Copy code": "Kodu kopyala",
   "Copy diagnostics": "Tanı bilgilerini kopyala",
   "Copy diagnostics grabs the engine status and your P2P settings as JSON, handy to paste into a bug report. The engine folder holds the DHT cache (dht.json) and active transfer data.":
@@ -910,22 +761,12 @@ const miscA: Record<string, string> = {
     "Burada önceden düzenlediğiniz ayarları tek seferde TV'ye kopyalayın. TV'deki eşleşen satırların üzerine yazar, diğer ayarlara dokunmaz.",
   'Copy the value labelled "API Key (v3 auth)".': '"API Key (v3 auth)" etiketli değeri kopyalayın.',
   "Copy your API Key": "API anahtarınızı kopyalayın",
-  "Copy your Harbor watchlist over to Trakt, or pull your Trakt watchlist into Harbor. Safe to run again, Trakt skips anything it already has.":
-    "Harbor izleme listenizi Trakt'a aktarın veya Trakt izleme listenizi Harbor'a alın. İşlemi yeniden çalıştırmak güvenlidir; Trakt zaten eklenmiş olanları atlar.",
-  "Copy {text}": "{text} metnini kopyala",
-  "Copy-paste starters for common customizations.":
-    "Yaygın özelleştirmeler için kopyalayıp yapıştırabileceğiniz başlangıç kodları.",
   Corner: "Köşe",
   "Corner radius": "Köşe yarıçapı",
-  "Could not be matched": "Eşleştirilemedi",
   "Could not cast to {deviceName}.": "{deviceName} cihazına aktarılamadı.",
-  "Could not change that role.": "Bu rol değiştirilemedi.",
   "Could not find this title on AniList.": "Bu içerik AniList'te bulunamadı.",
   "Could not identify this title on Trakt.": "Bu içerik Trakt'ta tanımlanamadı.",
-  "Could not load comments.": "Yorumlar yüklenemedi.",
-  "Could not load that eBook extension repository": "Bu eKitap eklentisi deposu yüklenemedi",
   "Could not load that skin.": "Bu kaplama yüklenemedi.",
-  "Could not post your comment.": "Yorumunuz gönderilemedi.",
   "Could not reach Harbor. Check your phone's connection and try again.":
     "Harbor'a ulaşılamadı. Telefonunuzun bağlantısını kontrol edip tekrar deneyin.",
   "Could not reach Stremio. Check your phone's connection and try again.":
@@ -934,13 +775,9 @@ const miscA: Record<string, string> = {
     "Bu TV'den TMDB'ye ulaşılamadı. Anahtarı kontrol etmeden kaydedebilirsiniz.",
   "Could not reach TMDB. Check your phone's connection and try again.":
     "TMDB'ye ulaşılamadı. Telefonunuzun bağlantısını kontrol edip tekrar deneyin.",
-  "Could not reach the bundle library.": "Paket kütüphanesine ulaşılamadı.",
   "Could not reach the extension list. Check your server connection and try again.":
     "Eklenti listesine erişilemedi. Sunucu bağlantınızı kontrol edip tekrar deneyin.",
-  "Could not reach the theme library.": "Tema kütüphanesine ulaşılamadı.",
   "Could not read the file.": "Dosya okunamadı.",
-  "Could not respond to that invite.": "Bu davete yanıt verilemedi.",
-  "Could not save that edit.": "Bu düzenleme kaydedilemedi.",
   "Could not send": "Gönderilemedi",
   "Could not send. Try again.": "Gönderilemedi. Tekrar deneyin.",
   "Could not send: {error}": "Gönderilemedi: {error}",
@@ -948,9 +785,6 @@ const miscA: Record<string, string> = {
     "Profil serileştirilemedi (bir değer döngüsel olabilir).",
   "Could not start serving": "Sunucu başlatılamadı",
   "Could not update privacy. Try again.": "Gizlilik güncellenemedi. Tekrar deneyin.",
-  "Could not upload favicon.": "Favicon yüklenemedi.",
-  "Could not validate this API key.": "Bu API anahtarı doğrulanamadı.",
-  "Couldn't check availability": "Kullanılabilirlik denetlenemedi",
   "Couldn't connect to AniList": "AniList'e bağlanılamadı",
   "Couldn't connect to MyAnimeList": "MyAnimeList'e bağlanılamadı",
   "Couldn't find this computer's Wi-Fi address.": "Bu bilgisayarın Wi-Fi adresi bulunamadı.",
@@ -963,7 +797,6 @@ const miscA: Record<string, string> = {
     "Bu liste yüklenemedi. URL'yi kontrol edip tekrar deneyin.",
   "Couldn't load this playlist": "Bu oynatma listesi yüklenemedi",
   "Couldn't load your library. Try refreshing.": "Kütüphaneniz yüklenemedi. Yenilemeyi deneyin.",
-  "Couldn't post right now, try again": "Şu anda yayınlanamadı, tekrar deneyin",
   "Couldn't reach AniList. Check the connection and reopen Big Picture.":
     "AniList'e ulaşılamadı. Bağlantıyı kontrol edip Big Picture'ı yeniden açın.",
   "Couldn't reach Harbor. Showing this device only.":
@@ -978,7 +811,6 @@ const miscA: Record<string, string> = {
     "Önceki derlemeleri yüklemek için GitHub'a erişilemedi. Bağlantınızı kontrol edip tekrar deneyin.",
   "Couldn't reach this Roku": "Bu Roku'ya erişilemedi",
   "Couldn't reach {name}. Try refreshing.": "{name} hizmetine ulaşılamadı. Yenilemeyi deneyin.",
-  "Couldn't read that font file.": "Bu yazı tipi dosyası okunamadı.",
   "Couldn't read that image. Try a PNG, JPEG, or WebP.":
     "Bu görüntü okunamadı. PNG, JPEG veya WebP deneyin.",
   "Couldn't read that image. Try a different file.":
@@ -990,15 +822,11 @@ const miscA: Record<string, string> = {
   "Cover for damage when you leave": "Kiracılık süresince oluşan hasarları karşılamak",
   "Create a Harbor account": "Harbor hesabı oluşturun",
   "Create a folder by movie or series name": "Film veya dizi adına göre klasör oluştur",
-  "Create a free account to publish. No email required.":
-    "Yayınlamak için ücretsiz hesap oluşturun. E-posta gerekmez.",
   "Create account": "Hesap oluştur",
-  "Create folders for eBooks": "e-Kitaplar için klasörler oluştur",
   "Create one": "Hesap oluşturun",
   "Create thread": "Konu oluştur",
   "Create your account": "Hesabınızı oluşturun",
   Creators: "Yaratıcılar",
-  "Critically Acclaimed": "Eleştirmenlerin Beğenisini Kazananlar",
   "Critics + audiences": "Eleştirmenler + izleyiciler",
   "Critics' Choice": "Critics' Choice",
   "Crossfade when the backdrop changes. Turn it off if the TV stutters while browsing.":
@@ -1012,9 +840,7 @@ const miscA: Record<string, string> = {
   "Currency is gaining strength": "Para birimi değer kazanıyor",
   Current: "Mevcut",
   "Current folder": "Geçerli klasör",
-  "Current password": "Mevcut parola",
   "Currently airing": "Şu anda yayınlananlar",
-  "Cursor speed": "İmleç hızı",
   "Custom CSS / JS / HTML code": "Özel CSS / JS / HTML kodu",
   "Custom CSS is too large.": "Özel CSS çok büyük.",
   "Custom HTML is too large.": "Özel HTML çok büyük.",
@@ -1026,7 +852,6 @@ const miscA: Record<string, string> = {
   "Custom style": "Özel stil",
   "Custom url": "Özel URL",
   "Customize page": "Sayfayı özelleştir",
-  "Customize profile": "Profili özelleştir",
   Cyan: "Camgöbeği",
   "Cycle the backdrop": "Arka planı dönüşümlü göster",
   "Cycle the backdrop on show pages": "Dizi sayfalarında arka planı dönüşümlü göster",
@@ -1052,18 +877,13 @@ const miscA: Record<string, string> = {
     "Debrid hizmetleri (RealDebrid / TorBox / AllDebrid / Premiumize / Debrid-Link)",
   Decline: "Reddet",
   "Decrease interface scale": "Arayüz ölçeğini küçült",
-  "DeepSeek API key (sk-...)": "DeepSeek API anahtarı (sk-...)",
-  "DeepSeek chapter translation": "DeepSeek bölüm çevirisi",
-  "DeepSeek model is working.": "DeepSeek modeli çalışıyor.",
   "Deeper cuts from every catalog and add-on you have installed.":
     "Yüklediğiniz tüm katalog ve eklentilerden gözden kaçmış yapımlar.",
   "Default / Stremio": "Varsayılan / Stremio",
   "Default app cache folder": "Varsayılan uygulama önbelleği klasörü",
-  "Default location": "Varsayılan konum",
   "Defining moments": "Unutulmaz anlar",
   'Delete "{name}"? This can\'t be undone.': '"{name}" silinsin mi? Bu işlem geri alınamaz.',
   "Delete after I finish watching": "İzlemeyi bitirdiğimde sil",
-  "Delete bookmark": "Yer imini sil",
   "Delete current": "Geçerli olanı sil",
   "Delete custom source": "Özel kaynağı sil",
   "Delete filter": "Filtreyi sil",
@@ -1085,17 +905,12 @@ const miscA: Record<string, string> = {
   "Detail page trailers begin unmuted. Falls back to muted if the browser blocks sound until you interact.":
     "Ayrıntı sayfasındaki fragmanlar sesli başlar. Siz etkileşimde bulunana kadar tarayıcı sesi engellerse sessiz oynatılır.",
   "Detail pages": "Ayrıntı sayfaları",
-  "Detail pages show every available rating regardless of the card score toggles below. Turn this off to hide ratings on detail pages too.":
-    "Ayrıntı sayfaları, aşağıdaki kart puanı ayarlarından bağımsız olarak mevcut tüm puanları gösterir. Puanları ayrıntı sayfalarında da gizlemek için bunu kapatın.",
   "Detail recovery": "Ayrıntı geri kazanımı",
   Details: "Ayrıntılar",
   Detecting: "Algılanıyor",
   "Detecting devices...": "Cihazlar algılanıyor...",
   Devices: "Cihazlar",
-  "Diacritic-insensitive · results ahead stay sealed":
-    "Aksan işaretlerine duyarsız · ilerideki sonuçlar gizli kalır",
   Diagnostics: "Tanılama",
-  "Didn't get it? Send another code": "Kod gelmedi mi? Yeni kod gönderin",
   Dim: "Karartma",
   Disabled: "Devre dışı",
   "Disconnect MyAnimeList? Your progress will stop syncing until you reconnect.":
@@ -1103,22 +918,18 @@ const miscA: Record<string, string> = {
   "Disconnect from MyAnimeList": "MyAnimeList bağlantısını kes",
   "Discord confirmed. Pick a username and password to finish.":
     "Discord doğrulandı. Tamamlamak için bir kullanıcı adı ve parola seçin.",
-  "Discord linked": "Discord bağlandı",
   Discover: "Keşfet",
   "Dismiss all": "Tümünü kapat",
   "Dismiss notification": "Bildirimi kapat",
   "Disney+": "Disney+",
   "Dispatched on window. Listen from your theme JS to react to Harbor's lifecycle.":
     "window üzerinde gönderilir. Harbor'ın yaşam döngüsüne tepki vermek için tema JS'nizden dinleyin.",
-  "Display SIMKL Community Ratings": "SIMKL Topluluk Puanlarını Göster",
   "Display SIMKL community score badge on details pages.":
     "Ayrıntı sayfalarında SIMKL topluluk puanı rozetini gösterir.",
   "Display language on the TV": "TV'deki görüntüleme dili",
   "Display panel": "Görüntü paneli",
   "Display the artist and album under the title on the card.":
     "Kartta başlığın altında sanatçı ve albümü göster.",
-  "Display the raw release filename under each source in the condensed picker. Off keeps rows compact.":
-    "Daraltılmış seçicide her kaynağın altında ham sürüm dosya adını gösterir. Kapalıyken satırlar daha kompakt kalır.",
   "Display today's trending movies, TV shows, and anime from Simkl.":
     "Simkl'deki günün popüler filmlerini, dizilerini ve animelerini gösterir.",
   "Display upcoming episodes from your watching and plan-to-watch lists.":
@@ -1127,8 +938,6 @@ const miscA: Record<string, string> = {
     "Ana ekranda İzlediklerim, İzlenecekler, Sıradaki ve Popüler satırlarınızı gösterir.",
   "Displays the resolution, HDR format and audio (e.g. 4K · Dolby Vision · TrueHD 7.1) under the movie or episode title while playing. Off by default.":
     "Oynatma sırasında film veya bölüm başlığının altında çözünürlüğü, HDR biçimini ve ses biçimini (örn. 4K · Dolby Vision · TrueHD 7.1) gösterir. Varsayılan olarak kapalıdır.",
-  "Distinguished fiction honored by the Pulitzer Prize":
-    "Pulitzer Ödülü'ne layık görülen seçkin kurgu eserleri",
   "Do not disturb": "Rahatsız Etme",
   "Do not show this again": "Bunu bir daha gösterme",
   "Do this later": "Bunu daha sonra yap",
@@ -1153,7 +962,6 @@ const miscA: Record<string, string> = {
     "Bir film, bölüm veya eKitap indirdiğinizde ilerleme ve çevrimdışı durumuyla burada görünür.",
   "Download and run the installer to finish updating. If it keeps failing, run it as administrator once.":
     "Güncellemeyi tamamlamak için yükleyiciyi indirip çalıştırın. Sorun devam ederse yükleyiciyi bir kez yönetici olarak çalıştırın.",
-  "Download anime diagnostics": "Anime tanı bilgilerini indir",
   "Download failed. Check your connection and try again.":
     "İndirme başarısız oldu. Bağlantınızı kontrol edip tekrar deneyin.",
   "Download interrupted": "İndirme kesintiye uğradı",
@@ -1162,11 +970,8 @@ const miscA: Record<string, string> = {
   "Download this build": "Bu derlemeyi indir",
   "Download this build's installer, then run it over your current copy":
     "Bu derlemenin yükleyicisini indirin, ardından mevcut kurulumunuzun üzerine kurun",
-  "Download {file}": "{file} dosyasını indir",
   "Downloaded peer-to-peer stream files are kept on disk so reopening a title resumes instantly instead of starting over. Control how long they stay and where they live.":
     "İndirilen eşler arası yayın dosyaları diskte tutulur; böylece bir içeriği yeniden açtığınızda baştan başlamak yerine anında devam edebilirsiniz. Ne kadar süre saklanacaklarını ve nerede tutulacaklarını belirleyin.",
-  "Downloaded subtitles can arrive a moment after playback starts. Leave this off to keep whatever subtitle is already showing; turn it on to switch to the best language match as soon as it loads.":
-    "İndirilen altyazılar oynatma başladıktan kısa süre sonra gelebilir. Gösterilmekte olan altyazıyı korumak için bunu kapalı bırakın; en iyi dil eşleşmesi yüklenir yüklenmez ona geçmek için açın.",
   "Downloading shaders…": "Gölgelendiriciler indiriliyor…",
   "Downloading the start of the file. Playback begins once there is enough to keep going.":
     "Dosyanın başlangıcı indiriliyor. Kesintisiz devam etmeye yetecek kadar veri olduğunda oynatma başlar.",
@@ -1178,47 +983,30 @@ const miscA: Record<string, string> = {
     "Bir kadranı sürükleyerek sabit görüntüdeki değişimi izleyin. Her kadran ayrı ayrı sıfırlanır.",
   Drama: "Dram",
   Dreamlogic: "Dreamlogic",
-  "Drift through cinematic backdrops while Harbor sits idle.":
-    "Harbor boştayken sinematik arka planlar arasında gezinin.",
-  "Drop a wallpaper behind the app. The dim slider keeps text readable.":
-    "Uygulamanın arkasına bir duvar kâğıdı ekleyin. Karartma kaydırıcısı metnin okunaklı kalmasını sağlar.",
   "Drop the About and Custom labels so an embed fills the card cleanly.":
     "Gömülü içeriğin kartı düzgünce doldurması için Hakkında ve Özel etiketlerini kaldırın.",
-  "Drop your export here, or click to browse":
-    "Dışa aktarma dosyanızı buraya bırakın veya göz atmak için tıklayın",
   Dropped: "Yarım bırakıldı",
-  "Drops anything already finished out of the browse rows.":
-    "Tamamlanmış içerikleri göz atma satırlarından kaldırır.",
   "DualSense connected": "DualSense bağlandı",
   Dutch: "Felemenkçe",
   "E-AC-3 unsupported": "E-AC-3 desteklenmiyor",
   ED: "ED",
-  "EPUB eBook": "EPUB e-kitap",
-  "EPUB saved": "EPUB kaydedildi",
-  "Each curve shows how much of the bright range it keeps before rolling off.":
-    "Her eğri, parlak aralığın yumuşak geçişe başlamadan önce ne kadarını koruduğunu gösterir.",
   "Each shader is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
     "Gölgelendiriciler Harbor'a dahil değildir; her biri kendi geliştiricisi tarafından barındırılır. İstediklerinizi indirin; Harbor bunları doğru sırayla zincirleyip oynatıcıda uygular.",
   "Each style keeps its own arrangement, icons and profiles, so switching back and forth never loses work.":
     "Her stil kendi düzenini, simgelerini ve profillerini korur; böylece stiller arasında geçiş yaparken çalışmalarınız kaybolmaz.",
   Earlier: "Daha önce",
-  "Easing tokens": "Yumuşatma tokenları",
   Easy: "Kolay",
-  "Edge TTS failed": "Edge TTS başarısız oldu",
   "Edge colour": "Kenar rengi",
   "Edge margin (TV crops the picture)": "Kenar boşluğu (TV görüntüyü kırpıyor)",
   "Edge treatment": "Kenar işleme",
   "Edge weight": "Kenar kalınlığı",
   "Edge-aware sharpening that lifts soft detail without the halos of a naive sharpen. An alternative to CAS, run one or the other, not both.":
     "Basit keskinleştirmenin oluşturduğu haleler olmadan yumuşak ayrıntıları belirginleştiren, kenara duyarlı keskinleştirme. CAS'a alternatiftir; ikisini birden değil, yalnızca birini kullanın.",
-  "Edit custom theme": "Özel temayı düzenle",
   "Edit filter": "Filtreyi düzenle",
   "Edit hover style": "Üzerine gelme stilini düzenle",
   "Edit profile": "Profili düzenle",
   "Edit row": "Satırı düzenle",
   "Edit the HTML and CSS by hand": "HTML ve CSS'yi elle düzenle",
-  "Editing the TV": "TV ayarları düzenleniyor",
-  "Editing the TV for {name}": "{name} için TV ayarları düzenleniyor",
   "Eisner Award Winners": "Eisner Ödülü Kazananlar",
   "Eisner Winner": "Eisner Ödülü Sahibi",
   ElegantFin: "ElegantFin",
@@ -1228,15 +1016,12 @@ const miscA: Record<string, string> = {
   "Embed from Spotify": "Spotify'dan içerik yerleştir",
   Emmy: "Emmy",
   Emmys: "Emmys",
-  "Empty — click to add filters": "Boş. Filtre eklemek için tıklayın",
   "Enable Roku Network Access": "Roku Ağ Erişimini Etkinleştir",
   "Enable User Ratings": "Kullanıcı Puanlarını Etkinleştir",
   "Enable injected ad skip": "Yayına eklenen reklamları atlamayı etkinleştir",
-  "Enable {name}": "{name} eklentisini etkinleştir",
   Enabled: "Etkin",
   End: "End",
   "End of episode": "Bölüm sonu",
-  "End of manga": "Manganın sonu",
   "End of next episode": "Sonraki bölümün sonu",
   Ending: "Kapanış",
   "Ends at": "Bitiş saati",
@@ -1267,25 +1052,19 @@ const miscA: Record<string, string> = {
   "Episodes that air after you add a series grab themselves":
     "Bir diziyi ekledikten sonra yayınlanan bölümler otomatik indirilir",
   Error: "Hata",
-  "Errors, destructive.": "Hatalar ve geri alınamaz işlemler.",
   "Esc exits fullscreen first": "Esc önce tam ekrandan çıkar",
   "Esc or click outside to close": "Kapatmak için Esc tuşuna basın veya dışarı tıklayın",
   Esportes: "Spor",
-  "Estimating…": "Tahmin ediliyor…",
   "Even after auto-shrinking this image is still too big to store. Try one with a tighter crop.":
     "Bu görüntü otomatik olarak küçültüldükten sonra bile saklanamayacak kadar büyük. Daha dar kadrajlı bir görüntü deneyin.",
   "Every 15 min": "15 dakikada bir",
   "Every 30 min": "30 dakikada bir",
-  "Every Harbor that announces itself on this network appears here as it answers, with the theme it is wearing.":
-    "Bu ağda kendini duyuran her Harbor, yanıt verdiğinde kullandığı temayla birlikte burada görünür.",
   "Every addon": "Her eklenti",
   "Every episode of the season uses that same release.": "Sezonun her bölümü aynı sürümü kullanır.",
   "Every launch": "Her açılışta",
   "Every saga, in order": "Tüm destanlar, sırasıyla",
   "Every source Harbor tried failed to start. Pick a different one, or try again in a moment.":
     "Harbor'ın denediği kaynakların hiçbiri başlatılamadı. Başka birini seçin veya biraz sonra tekrar deneyin.",
-  "Every surface in Harbor maps to one of these 12 variables.":
-    "Harbor'daki her yüzey bu 12 değişkenden biriyle eşleşir.",
   "Every theme is sandboxed, scanned, and reviewed before it reaches the library, so you can try any look without a second thought.":
     "Her tema kütüphaneye ulaşmadan önce korumalı alanda çalıştırılır, taranır ve incelenir. Böylece istediğiniz görünümü gönül rahatlığıyla deneyebilirsiniz.",
   "Every winner Harbor ships, browsable offline by year and category.":
@@ -1301,39 +1080,28 @@ const miscA: Record<string, string> = {
     "Bu sayfadaki her şey Harbor hesabınıza kaydedilir. TV'niz bir sonraki bağlantısında bunları alır. Böylece tüm kurulumu buradan yapabilir, kumandaya hiç dokunmayabilirsiniz.",
   "Everything on this page of {genre} is hidden by your anime filter.":
     "{genre} sayfasındaki her şey anime filtreniz tarafından gizleniyor.",
-  "Everything you pick is saved into one file. Restoring it later only touches what is in the file. Your Stremio sign-in is always left out.":
-    "Seçtiğiniz her şey tek bir dosyaya kaydedilir. Daha sonra geri yüklediğinizde yalnızca dosyadaki içerik etkilenir. Stremio oturumunuz hiçbir zaman dahil edilmez.",
   Excellence: "Mükemmellik",
   "Excellence Prize": "Mükemmellik Ödülü",
   "Exit full screen": "Tam ekrandan çık",
-  "Exit sync mode": "Eşitleme modundan çık",
   Expand: "Genişlet",
   "Expand sidebar": "Kenar çubuğunu genişlet",
   Experimental: "Deneysel",
   Expiring: "Süresi dolmak üzere",
   "Explore the all-time greatest actors, directors and more":
     "Tüm zamanların en iyi oyuncularını, yönetmenlerini ve daha fazlasını keşfedin",
-  "Explore your queue": "Kuyruğunuzu keşfedin",
   Export: "Dışa aktar",
   "Export .nfo and artwork": ".nfo ve görselleri dışa aktar",
   "Export as file": "Dosya olarak dışa aktar",
   "Export failed: {reason}": "Dışa aktarma başarısız: {reason}",
   "Export player log": "Oynatıcı günlüğünü dışa aktar",
   "Export to Trakt": "Trakt'a aktar",
-  "Export your Harbor setup to a single file — pick exactly what goes in. Restore brings back only what the file contains. Your Stremio sign-in is always left out.":
-    "Harbor kurulumunuzu tek bir dosyaya aktarın, dosyaya nelerin ekleneceğini tam olarak seçin. Geri yükleme yalnızca dosyanın içeriğini geri getirir. Stremio oturumunuz hiçbir zaman dahil edilmez.",
   "Export your setup": "Kurulumunuzu dışa aktarın",
   "Export {n} sections": "{n} bölümü dışa aktar",
-  Exported: "Dışa aktarıldı",
   "Exported {n} titles": "{n} içerik dışa aktarıldı",
   "Exported {ok}, {fail} failed": "{ok} dışa aktarıldı, {fail} başarısız",
-  Exporting: "Dışa aktarılıyor",
   "Exporting {done}/{total}…": "Dışa aktarılıyor: {done}/{total}…",
-  "Extension dock": "Eklenti merkezi",
   "External site: {hostname}": "Harici site: {hostname}",
   "External | {hostname}": "Harici | {hostname}",
-  "Extra scores are dropped from the end of the chip. Turn scores on or off in the list above.":
-    "Fazladan puanlar rozetin sonundan kaldırılır. Puanları yukarıdaki listeden açıp kapatabilirsiniz.",
   "E{e}": "B{e}",
   FSRCNNX: "FSRCNNX",
   "FSRCNNX neural upscaler": "FSRCNNX sinir ağı ölçekleyicisi",
@@ -1344,23 +1112,13 @@ const miscA: Record<string, string> = {
   Fail: "Başarısız",
   "Failed to create thread": "Konu oluşturulamadı",
   "Failed to post comment": "Yorum gönderilemedi",
-  "Failed to save": "Kaydedilemedi",
-  "Falls back to the TMDB rating only when a title has no IMDb score yet (mostly brand-new or unreleased). Off by default so cards prefer IMDb.":
-    "Yalnızca bir içeriğin henüz IMDb puanı yoksa (çoğunlukla yepyeni veya yayımlanmamış içeriklerde) TMDB puanını kullanır. Kartların IMDb'yi tercih etmesi için varsayılan olarak kapalıdır.",
   Family: "Aile",
   "Fanart.tv": "Fanart.tv",
-  "Fast · recommended for chapters": "Hızlı · bölümler için önerilir",
-  "Favicon must be an https URL.": "Favicon bir https URL'si olmalıdır.",
   "Favorite {channel}": "{channel} kanalını favorilere ekle",
   Favorites: "Favoriler",
   "Favorites ({n})": "Favoriler ({n})",
   "Favour titles from where you are": "Bulunduğunuz bölgedeki içeriklere öncelik verin",
   "Favour titles from your region on Home": "Ana Sayfa'da bölgenizdeki içeriklere öncelik verin",
-  "Featured at Anime Expo": "Anime Expo'da Öne Çıkanlar",
-  "Featured books · Metadata picks": "Öne çıkan kitaplar · Meta veri seçkileri",
-  "Featured order": "Öne çıkarılanlar sırası",
-  "Featured pick": "Öne çıkan eser",
-  "Featured theme": "Öne çıkan tema",
   "Featured {n}": "Öne çıkanlar {n}",
   "Fee to the listing agent": "İlanı veren emlakçıya ödenen ücret",
   Feishin: "Feishin",
@@ -1370,10 +1128,6 @@ const miscA: Record<string, string> = {
   Fight: "Dövüş",
   "File is not a Harbor layout profile.": "Dosya bir Harbor düzen profili değil.",
   "File it with the government": "Resmî makamlara sunmak",
-  "Filename hidden": "Dosya adı gizli",
-  "Filename shown": "Dosya adı görünür",
-  "Files smaller than this are skipped when scanning a folder.":
-    "Klasör taranırken bundan küçük dosyalar atlanır.",
   "Fill in the details, then Subscribe": "Bilgileri doldurup Abone Ol'a basın",
   "Fill the gaps": "Boşlukları doldur",
   "Fills the screen, edges cropped away": "Ekranı doldurur, kenarlar kırpılır",
@@ -1389,18 +1143,13 @@ const miscA: Record<string, string> = {
     "Filmografiler TMDB'den alınır. Bu sayfayı doldurmak için Kurulum'a bir anahtar ekleyin.",
   Filmography: "Filmografi",
   "Filter by name or title": "Ada veya yapıta göre filtrele",
-  "Filter eBooks": "eKitapları filtrele",
   Filters: "Filtreler",
   "Filters off · still empty": "Filtreler kapalı · hâlâ boş",
-  "Find a group": "Grup bul",
-  "Find a word or passage": "Bir sözcük veya pasaj bul",
   "Find more": "Daha fazlasını bul",
   "Finding peers": "Eşler aranıyor",
   "Finding titles…": "İçerikler bulunuyor…",
   "Finds anime that got saved under a movie/series id by the 0.9.65 bug (breaks Continue Watching + Trakt), and removes just those so they re-add correctly.":
     "0.9.65 hatası nedeniyle film/dizi kimliğiyle kaydedilmiş animeleri bulur (İzlemeye Devam Et ve Trakt'ı bozar) ve doğru şekilde yeniden eklenebilmeleri için yalnızca bunları kaldırır.",
-  "Fine tuning": "Hassas ayar",
-  "Finish creating my account": "Hesabımı oluşturmayı tamamla",
   "Finish later": "Daha sonra tamamla",
   "Finish setup on your phone": "Kurulumu telefonunuzda tamamlayın",
   "Finish updating Harbor": "Harbor güncellemesini tamamla",
@@ -1412,19 +1161,13 @@ const miscA: Record<string, string> = {
   "Fix corrupted anime": "Bozuk animeleri düzelt",
   "Fix match": "Eşleşmeyi düzelt",
   "Fix the SVP engine": "SVP motorunu düzelt",
-  "Fixed shortcut": "Sabit kısayol",
-  "Flagged ({n})": "İşaretlenenler ({n})",
   Flags: "Bayraklar",
   "Flat / Bass boost / Vocal clarity / Less bass / Night mode":
     "Düz / Bas güçlendirme / Vokal netliği / Daha az bas / Gece modu",
-  "Floating orbs over the canvas.": "Tuval üzerinde yüzen küreler.",
   "Focus PIN entry": "PIN girişine odaklan",
   Folder: "Klasör",
-  "Folder selection is available in the Harbor app":
-    "Klasör seçimi Harbor uygulamasında kullanılabilir",
   "Follow them out?": "Sen de videodan ayrılmak ister misin?",
   Font: "Yazı tipi",
-  "Font tokens": "Yazı tipi tokenları",
   "For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.":
     "Uygulama URL'si için herhangi bir adres kullanabilirsiniz, örneğin https://github.com/Xhadou/Harbor. TMDB bu adresi hiçbir zaman ziyaret etmez.",
   "For now, please open this site on a desktop, or build Harbor from source.":
@@ -1455,7 +1198,6 @@ const miscA: Record<string, string> = {
   "Frame interpolation shines on anime but can look off on live-action film. Limit it to the content you want, then restart playback.":
     "Kare enterpolasyonu animelerde çok iyi sonuç verirken canlı çekim filmlerde yapay görünebilir. İstediğiniz içeriklerle sınırlayın, ardından oynatmayı yeniden başlatın.",
   France: "Fransa",
-  "Fraunces + Inter": "Fraunces + Inter",
   Free: "Ücretsiz",
   "Free forever for personal use. No payment, ever.":
     "Kişisel kullanım için sonsuza dek ücretsiz. Hiçbir zaman ödeme yapmazsınız.",
@@ -1471,9 +1213,7 @@ const miscA: Record<string, string> = {
   "French Films": "Fransız Filmleri",
   "French cinema": "Fransız sineması",
   "Frequent Collaborators": "Sık Çalıştığı İsimler",
-  "Fresh from the community": "Topluluktan yeniler",
   "Fresh from the studio": "Stüdyodan yeni çıkanlar",
-  "Fresh looks shared by the Harbor community": "Harbor topluluğunun paylaştığı yeni görünümler",
   Fri: "Cum",
   'Friend asks you to "co-sign" a loan. You agree to:':
     'Arkadaşınız bir krediye "kefil" olmanızı istiyor. Şunu kabul etmiş olursunuz:',
@@ -1495,7 +1235,6 @@ const miscA: Record<string, string> = {
   Fubo: "Fubo",
   FuboTV: "FuboTV",
   "Full Roster": "Tam Kadro",
-  "Full control of the group": "Grup üzerinde tam denetim",
   "Full description": "Tam açıklama",
   "Full list": "Tam liste",
   "Full quality frames": "Tam kalitede kareler",
@@ -1528,25 +1267,20 @@ const miscA: Record<string, string> = {
   "Get a free key at themoviedb.org": "themoviedb.org adresinden ücretsiz anahtar alın",
   "Get a relay": "Aktarıcı edin",
   "Get all your past payments refunded": "Geçmişte yaptığınız tüm ödemeleri geri alırsınız",
-  "Get theme": "Temayı al",
   "Get your free TMDB key": "Ücretsiz TMDB anahtarınızı alın",
   "Get your free TheTVDB key": "Ücretsiz TheTVDB anahtarınızı alın",
   Girl: "Kız",
   "GitHub username": "GitHub kullanıcı adı",
-  "Give each addon": "Her eklentiye ver",
   'Giving "two weeks\' notice" at a job means:':
     'Bir işte "iki hafta önceden bildirimde bulunmak" ne anlama gelir?',
   "Glow and title": "Parıltı ve başlık",
   "Go to page {page}": "{page}. sayfaya git",
-  "Go to pages {pages}": "{pages} sayfalarına git",
   "Golden Bear": "Altın Ayı",
   "Golden Globe": "Altın Küre",
   "Golden Globes": "Altın Küre Ödülleri",
   "Golden Lion": "Altın Aslan",
   "Golden Years": "Altın Yıllar",
   "Golden-era cuts": "Altın çağdan seçkiler",
-  "Google Books API key": "Google Books API anahtarı",
-  "Google Fonts family": "Google Fonts ailesi",
   "Goya Award": "Goya Ödülü",
   "Goya Awards": "Goya Ödülleri",
   Grab: "İndir",
@@ -1644,7 +1378,6 @@ const miscA: Record<string, string> = {
   "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.":
     "Harbor'ın yerleşik HDR'den SDR'ye dönüştürme özelliği açık. Bunun yerine bunu kullanmak için Video ayarları bölümünden özelliği kapatın. İkisini birlikte çalıştırmak görüntünün iki kez işlenmesine neden olur.",
   "Harbor's own bar": "Harbor'ın kendi çubuğu",
-  "Harbor's own community server": "Harbor'ın kendi topluluk sunucusu",
   "Harbor's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
     "Harbor'ın kendi menüleri ve etiketleri. Altyazı dillerini daha sonra seçebilirsiniz; ikisini de Ayarlar'dan değiştirebilirsiniz.",
   "Harbor's public relay": "Harbor'ın herkese açık aktarıcısı",

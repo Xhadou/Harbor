@@ -6,10 +6,6 @@ const plugins: Record<string, string> = {
   "Plugins run in the desktop app. Open Harbor on your computer to add and manage them.":
     "Plugin chạy trong ứng dụng máy tính. Mở Harbor trên máy tính để thêm và quản lý.",
   "Use plugins": "Dùng plugin",
-  "Plugins are small scripts that look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "Plugin là những tập lệnh nhỏ tìm luồng phát trên các trang mà Harbor không biết. Mọi thứ ở đây đều do bạn tự cài từ các kho lưu trữ bạn đã chọn.",
-  "Ask every enabled plugin for streams when you press Play. Turn this off to pause them all without removing anything.":
-    "Hỏi mọi plugin đang bật để lấy luồng phát khi bạn nhấn Phát. Tắt để tạm dừng tất cả mà không gỡ gì cả.",
   "Group by repository": "Nhóm theo kho lưu trữ",
   "Show one source per repository in the picker instead of one per plugin. Useful when a repository ships many small providers.":
     "Hiển thị một nguồn cho mỗi kho lưu trữ trong trình chọn luồng thay vì một nguồn cho mỗi plugin. Hữu ích khi một kho có nhiều nhà cung cấp nhỏ.",
@@ -32,8 +28,6 @@ const plugins: Record<string, string> = {
   Script: "Tập lệnh",
   Verified: "Đã xác minh",
   "v{version} available": "Có v{version}",
-  "Paused after {n} failures. Turn it back on to try again.":
-    "Tạm dừng sau {n} lần lỗi. Bật lại để thử lần nữa.",
   "Needs Harbor {version} or newer.": "Cần Harbor {version} trở lên.",
   "This file is not a stream plugin.": "Tệp này không phải plugin luồng phát.",
   "Turned off by its repository.": "Bị kho lưu trữ tắt.",
@@ -82,10 +76,6 @@ const plugins: Record<string, string> = {
     "Mọi liên kết GitHub đều dùng được, raw hay không. Harbor tự thêm /manifest.json nếu thiếu. Dán nhiều liên kết để thêm tất cả.",
   "Only https links are accepted.": "Chỉ chấp nhận liên kết https.",
   "That link did not answer.": "Liên kết đó không phản hồi.",
-  "This does not look like a plugin repository. Harbor expects { name, plugins } or a provider-script manifest with scrapers.":
-    "Đây có vẻ không phải kho lưu trữ plugin. Harbor cần { name, plugins } hoặc một manifest tập lệnh nhà cung cấp có scrapers.",
-  "This is a manga repository. Add it from the Manga page.":
-    "Đây là kho lưu trữ manga. Hãy thêm từ trang Manga.",
   "Already added.": "Đã thêm rồi.",
   "Added {repo} with {count} providers.": "Đã thêm {repo} với {count} nhà cung cấp.",
   "Your repositories": "Kho lưu trữ của bạn",

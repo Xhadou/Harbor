@@ -13,8 +13,6 @@ const plurals: Record<string, string> = {
   "All {n} channels loaded#one": "La chaîne a été chargée ({n})",
   "All {total} channels loaded#few": "Les {total} chaînes ont toutes été chargées",
   "All {total} channels loaded#one": "La chaîne a été chargée ({total})",
-  "Any of your {n} tracked people#few": "N’importe laquelle des {n} personnalités que vous suivez",
-  "Any of your {n} tracked people#one": "La personne que vous suivez ({n})",
   "Back {n} seconds#few": "Reculer de {n} secondes",
   "Back {n} seconds#one": "Reculer de {n} seconde",
   "Checking {n} items…#few": "Vérification de {n} éléments…",
@@ -25,14 +23,8 @@ const plurals: Record<string, string> = {
   "Forward {n} seconds#one": "Avancer de {n} seconde",
   "Health for {n} service#few": "État de {n} services",
   "Health for {n} service#one": "État de {n} service",
-  "Health for {n} services below#few": "État des {n} services ci-dessous",
-  "Health for {n} services below#one": "État du service ci-dessous ({n})",
   "Health for {n} services#few": "État de {n} services",
   "Health for {n} services#one": "État de {n} service",
-  "Import {n} JavaScript sources#few": "Importer {n} sources JavaScript",
-  "Import {n} JavaScript sources#one": "Importer {n} source JavaScript",
-  "in {n} weeks#few": "dans {n} semaines",
-  "in {n} weeks#one": "dans {n} semaine",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.#few":
     "Rien à envoyer. Les {n} titres de la liste de suivi sont tous des animes, que Trakt ne peut pas suivre.",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.#one":
@@ -49,14 +41,6 @@ const plurals: Record<string, string> = {
   "Rising · +{n} star in 24h#one": "En hausse · +{n} étoile en 24 h",
   "Rising · +{n} stars in 24h#few": "En hausse · +{n} étoiles en 24 h",
   "Rising · +{n} stars in 24h#one": "En hausse · +{n} étoile en 24 h",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.#few":
-    "Fichier harbor-anime-diagnostics.txt enregistré ({n} entrées). Envoyez-nous ce fichier.",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.#one":
-    "Fichier harbor-anime-diagnostics.txt enregistré ({n} entrée). Envoyez-nous ce fichier.",
-  "Saved {n} entries to {path}. Send us that file.#few":
-    "{n} entrées enregistrées dans {path}. Envoyez-nous ce fichier.",
-  "Saved {n} entries to {path}. Send us that file.#one":
-    "{n} entrée enregistrée dans {path}. Envoyez-nous ce fichier.",
   "Search {n} channels#few": "Rechercher parmi {n} chaînes",
   "Search {n} channels#one": "Rechercher parmi {n} chaîne",
   "Search {n} EPG channels#few": "Rechercher parmi {n} chaînes EPG",
@@ -85,10 +69,6 @@ const plurals: Record<string, string> = {
     "{count} notes de la communauté sur stremio-addons.net",
   "{count} community ratings on stremio-addons.net#one":
     "{count} note de la communauté sur stremio-addons.net",
-  "{count} films, in the order you picked them. Nothing plays until you start.#few":
-    "{count} films, dans l’ordre choisi. Rien ne sera lu avant que vous lanciez la lecture.",
-  "{count} films, in the order you picked them. Nothing plays until you start.#one":
-    "{count} film, dans l’ordre choisi. Rien ne sera lu avant que vous lanciez la lecture.",
   "{count} friends in common#few": "{count} amis en commun",
   "{count} friends in common#one": "{count} ami en commun",
   "{count} titles will never show the content advisory again.#few":
@@ -113,10 +93,6 @@ const plurals: Record<string, string> = {
   "{n} award#one": "{n} récompense",
   "{n} awards#few": "{n} récompenses",
   "{n} awards#one": "{n} récompense",
-  "{n} chapter#few": "{n} chapitres",
-  "{n} chapter#one": "{n} chapitre",
-  "{n} chapters#few": "{n} chapitres",
-  "{n} chapters#one": "{n} chapitre",
   "{n} countries#few": "{n} pays",
   "{n} countries#one": "{n} pays",
   "{n} country#few": "{n} pays",
@@ -137,10 +113,6 @@ const plurals: Record<string, string> = {
   "{n} film#one": "{n} film",
   "{n} films#few": "{n} films",
   "{n} films#one": "{n} film",
-  "{n} frame stored. Wiping rebuilds them next time you watch.#few":
-    "{n} images enregistrées. Les effacer les recréera lors du prochain visionnage.",
-  "{n} frame stored. Wiping rebuilds them next time you watch.#one":
-    "{n} image enregistrée. L’effacer la recréera lors du prochain visionnage.",
   "{n} genre#few": "{n} genres",
   "{n} genre#one": "{n} genre",
   "{n} genres#few": "{n} genres",
@@ -177,15 +149,8 @@ const plurals: Record<string, string> = {
   "{n} services need attention#one": "{n} service nécessite votre attention",
   "{n} source#few": "{n} sources",
   "{n} source#one": "{n} source",
-  "{n} sources available#few": "{n} sources disponibles",
-  "{n} sources available#one": "{n} source disponible",
   "{n} sources#few": "{n} sources",
   "{n} sources#one": "{n} source",
-  "{n} tab locked#few": "{n} onglets verrouillés",
-  "{n} tab locked#one": "{n} onglet verrouillé",
-  "{n} tab requires this profile's PIN.#few":
-    "Les {n} onglets nécessitent le code PIN de ce profil.",
-  "{n} tab requires this profile's PIN.#one": "L’onglet {n} nécessite le code PIN de ce profil.",
   "{n} tab#few": "{n} onglets",
   "{n} tab#one": "{n} onglet",
   "{n} tabs locked#few": "{n} onglets verrouillés",
@@ -205,10 +170,6 @@ const plurals: Record<string, string> = {
   "{n} titles together#one": "{n} titre en commun",
   "{n} titles#few": "{n} titres",
   "{n} titles#one": "{n} titre",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.#few":
-    "{n} requêtes de traqueurs bloquées pendant cette session. Harbor n’envoie aucune donnée de télémétrie.",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.#one":
-    "{n} requête de traqueur bloquée pendant cette session. Harbor n’envoie aucune donnée de télémétrie.",
   "{n} votes#few": "{n} votes",
   "{n} votes#one": "{n} vote",
   "{n} winner#few": "{n} lauréats",

@@ -6,10 +6,6 @@ const plugins: Record<string, string> = {
   "Plugins run in the desktop app. Open Harbor on your computer to add and manage them.":
     "Plugin berjalan di aplikasi desktop. Buka Harbor di komputer Anda untuk menambah dan mengelolanya.",
   "Use plugins": "Gunakan plugin",
-  "Plugins are small scripts that look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "Plugin adalah skrip kecil yang mencari stream di situs yang tidak dikenal Harbor. Semua yang ada di sini Anda pasang sendiri, dari repositori yang Anda pilih.",
-  "Ask every enabled plugin for streams when you press Play. Turn this off to pause them all without removing anything.":
-    "Minta stream dari setiap plugin yang aktif saat Anda menekan Putar. Matikan untuk menjeda semuanya tanpa menghapus apa pun.",
   "Group by repository": "Kelompokkan per repositori",
   "Show one source per repository in the picker instead of one per plugin. Useful when a repository ships many small providers.":
     "Tampilkan satu sumber per repositori di pemilih stream, bukan satu per plugin. Berguna saat sebuah repositori berisi banyak penyedia kecil.",
@@ -32,8 +28,6 @@ const plugins: Record<string, string> = {
   Script: "Skrip",
   Verified: "Terverifikasi",
   "v{version} available": "v{version} tersedia",
-  "Paused after {n} failures. Turn it back on to try again.":
-    "Dijeda setelah {n} kegagalan. Nyalakan lagi untuk mencoba kembali.",
   "Needs Harbor {version} or newer.": "Membutuhkan Harbor {version} atau lebih baru.",
   "This file is not a stream plugin.": "File ini bukan plugin stream.",
   "Turned off by its repository.": "Dimatikan oleh repositorinya.",
@@ -82,10 +76,6 @@ const plugins: Record<string, string> = {
     "Tautan GitHub apa pun bisa, raw atau bukan. Harbor menambahkan /manifest.json jika tidak ada. Tempel beberapa untuk menambahkan semuanya.",
   "Only https links are accepted.": "Hanya tautan https yang diterima.",
   "That link did not answer.": "Tautan itu tidak merespons.",
-  "This does not look like a plugin repository. Harbor expects { name, plugins } or a provider-script manifest with scrapers.":
-    "Ini tidak tampak seperti repositori plugin. Harbor mengharapkan { name, plugins } atau manifest skrip penyedia dengan scrapers.",
-  "This is a manga repository. Add it from the Manga page.":
-    "Ini repositori manga. Tambahkan dari halaman Manga.",
   "Already added.": "Sudah ditambahkan.",
   "Added {repo} with {count} providers.": "{repo} ditambahkan dengan {count} penyedia.",
   "Your repositories": "Repositori Anda",

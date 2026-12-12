@@ -156,7 +156,6 @@ const live: Record<string, string> = {
   summary: "概要",
   lineups: "ラインナップ",
   stats: "スタッツ",
-  "Failed to load match details.": "試合の詳細を読み込めませんでした。",
   "No events available yet.": "イベントはまだありません。",
   "Lineups not available yet.": "ラインナップはまだありません。",
   "Statistics not available yet.": "スタッツはまだありません。",
@@ -172,18 +171,12 @@ const live: Record<string, string> = {
   "Connect any IPTV provider. Channels are sorted by category, EPG is pulled automatically when your provider supplies it, and playback runs through native libmpv.":
     "任意のIPTVプロバイダーに接続できます。チャンネルはカテゴリー別に整理され、プロバイダーから提供されている場合はEPGが自動取得されます。再生にはネイティブのlibmpvを使用します。",
   "Connect a provider": "プロバイダーに接続",
-  "Multi-view": "マルチビュー",
   "Four channels at once, pre-spawned and swap-ready.":
     "4つのチャンネルを同時に起動しておき、すぐに切り替えられます。",
-  "Live EPG": "ライブEPG",
   "Now-playing and a seven-day guide when your provider supplies it.":
     "現在の番組と7日分の番組表を、プロバイダーから提供されている場合に表示します。",
-  "Native libmpv": "ネイティブlibmpv",
   "HEVC, HDR, TrueHD, plus real subtitle and audio menus.":
     "HEVC、HDR、TrueHDに対応し、本格的な字幕・音声メニューも利用できます。",
-  "Local only": "ローカルのみ",
-  "Credentials stored on this device. Nothing leaves your machine.":
-    "認証情報はこのデバイスに保存され、外部には送信されません。",
   "M3U playlist": "M3Uプレイリスト",
   "Direct .m3u or get.php URL with credentials baked in.":
     "認証情報を含む.m3uまたはget.phpの直接URL。",
@@ -329,10 +322,6 @@ const live: Record<string, string> = {
   "This playlist has no shows. It may be live channels only, or an Xtream login that exposes shows separately.":
     "このプレイリストには番組がありません。ライブチャンネルのみか、番組が別に提供されるXtreamログインの可能性があります。",
   "No shows here.": "ここには番組がありません。",
-  "Showing {shown} of {total} movies. Search to find the rest.":
-    "{total}本の映画のうち{shown}本を表示しています。残りは検索してください。",
-  "Showing {shown} of {total} shows. Search to find the rest.":
-    "{total}件の番組のうち{shown}件を表示しています。残りは検索してください。",
 };
 
 export default live;

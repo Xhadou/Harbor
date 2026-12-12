@@ -4,30 +4,17 @@ const catalog06: Record<string, string> = {
   "Managed Plex, Emby, or Jellyfin, running in minutes with no hardware and no Docker.":
     "하드웨어와 Docker 없이 몇 분 만에 실행되는 관리형 Plex, Emby 또는 Jellyfin입니다.",
   Manager: "관리자",
-  Managers: "관리자",
   Manga: "만화",
-  "Manga adaptation": "만화 각색",
-  "Manga browse cache": "만화 탐색 캐시",
-  "Manga cannot be matched to a Harbor title yet, so {n} were left out.":
-    "만화는 아직 Harbor 작품과 연결할 수 없어 {n}개를 제외했습니다.",
-  "Manga reader remote": "만화 리더 리모컨",
-  "Manga sources": "만화 소스",
   "Manic Heart": "광란의 심장",
   "Manifest URL": "매니페스트 URL",
   "Manifest URL copied": "매니페스트 URL이 복사되었습니다",
   "Manual deploy with wrangler": "wrangler로 수동 배포",
-  "Manual mode: clicking Play opens the source picker here.":
-    "수동 모드: 재생을 클릭하면 여기에 소스 선택 화면이 열립니다.",
   "Manual offset": "수동 오프셋",
   "Manual picker": "수동 선택",
   "Manual source FPS": "수동 소스 FPS",
-  "Maps HDR down to SDR with bt.2446a. Works on any display. Pick this if HDR looks washed-out or grey.":
-    "bt.2446a를 사용하여 HDR을 SDR로 톤 매핑합니다. 모든 디스플레이에서 작동합니다. HDR이 빛바래거나 회색으로 보이면 선택하세요.",
   "Maps HDR sources to SDR using bt.2446a. Recommended on SDR displays.":
     "bt.2446a를 사용해 HDR 소스를 SDR로 변환합니다. SDR 디스플레이에 권장됩니다.",
   "Mark all read": "모두 읽음으로 표시",
-  "Mark all watched": "모두 시청 완료로 표시",
-  "Mark as Read": "읽음으로 표시",
   "Mark as unwatched": "시청하지 않음으로 표시",
   "Mark as watched": "시청함으로 표시",
   "Mark season as unwatched": "시즌을 미시청으로 표시",
@@ -35,12 +22,8 @@ const catalog06: Record<string, string> = {
   "Mark watched": "시청함으로 표시",
   "Mark watched button": "시청함 표시 버튼",
   "Mark watched on Trakt": "Trakt에서 시청함으로 표시",
-  "Mark watched up to here": "여기까지 시청함으로 표시",
-  "Marked as read": "읽음으로 표시됨",
-  "Marked as unread": "읽지 않음으로 표시됨",
   "Marked as watched": "시청 완료로 표시됨",
   "Marked watched": "시청함으로 표시됨",
-  "Marks every recurrence of this phrase": "이 문구가 반복될 때마다 표시합니다",
   "Marks movies and shows across Home, the catalogs, and detail pages when a matching file already exists in your local library.":
     "로컬 라이브러리에 일치하는 파일이 이미 있으면 홈, 카탈로그 및 상세 페이지에서 영화와 프로그램을 표시합니다.",
   Marquee: "마키",
@@ -52,12 +35,10 @@ const catalog06: Record<string, string> = {
   "Match evidence": "일치 근거",
   "Match the picture quality to your computer, smooth out weak connections, and fine-tune the mpv engine with plain-language controls.":
     "컴퓨터 성능에 맞춰 화질을 조절하고, 불안정한 연결에서도 끊김을 줄이며, 알기 쉬운 설정으로 mpv 엔진을 세밀하게 조정하세요.",
-  "Match this computer": "이 컴퓨터에 맞추기",
   "Match with TMDB": "TMDB와 일치시키기",
   Matched: "일치함",
   "Matching moments": "장면을 대조하는 중",
   "Matching the details": "세부 정보 일치 여부 확인 중",
-  "Matching titles to Harbor": "제목을 Harbor와 연결 중",
   Max: "최대",
   "Max badges per card": "카드당 최대 배지 수",
   "Max scores per card": "카드당 최대 평점 수",
@@ -81,21 +62,16 @@ const catalog06: Record<string, string> = {
   "Memory cap": "메모리 상한",
   "Men of History": "역사 속 남자들",
   Menu: "메뉴",
-  "Menu / Options": "메뉴 / 옵션",
-  "Menu items": "메뉴 항목",
   Merged: "병합",
   Message: "메시지",
   Metacritic: "Metacritic",
   Metadata: "메타데이터",
-  "Metadata & translation": "메타데이터 및 번역",
   "Metadata export": "메타데이터 내보내기",
   "Metadata language": "메타데이터 언어",
   "Metadata providers": "메타데이터 제공업체",
   "Metadata providers (TMDB, OMDb, RPDB, MDBList, Fanart, TVDB)":
     "메타데이터 제공자(TMDB, OMDb, RPDB, MDBList, Fanart, TVDB)",
   Metascore: "메타스코어",
-  "Metascore (0-100), colored green / yellow / red.":
-    "Metascore(0~100)이며 초록색/노란색/빨간색으로 표시됩니다.",
   Mexico: "멕시코",
   "Midday Lineup": "한낮의 라인업",
   "Middle-earth Maker": "중간계의 창조자",
@@ -108,12 +84,8 @@ const catalog06: Record<string, string> = {
   Minecraft: "Minecraft",
   Minimal: "미니멀",
   "Minimal source rows": "간소화된 소스 행",
-  "Minimize panel": "패널 최소화",
-  "Minimize to preview (Esc)": "미리보기로 최소화(Esc)",
   "Minimum file size": "최소 파일 크기",
   "Minimum file size (local scan)": "최소 파일 크기(로컬 스캔)",
-  "Mirror plays + ratings to Trakt.tv. Uses Trakt's device flow: enter a short code in your browser.":
-    "재생 기록과 평점을 Trakt.tv에 동기화합니다. Trakt 기기 인증 방식을 사용하므로 브라우저에 짧은 코드를 입력하세요.",
   "Missing AudD key": "AudD 키가 없습니다",
   "Missing Gemini API key": "Gemini API 키가 없습니다",
   "Mix surround sound down to stereo": "서라운드 사운드를 스테레오로 다운믹스",
@@ -142,7 +114,6 @@ const catalog06: Record<string, string> = {
   "Modern Warfare": "현대전",
   Mon: "월",
   Mono: "모노",
-  "Monochrome (White)": "단색(흰색)",
   "Month to month, cancel anytime, and you can try the whole thing for $1 for a week.":
     "월 단위로 언제든 해지할 수 있으며, 전체 서비스를 일주일간 $1에 체험할 수 있습니다.",
   More: "더 보기",
@@ -151,19 +122,15 @@ const catalog06: Record<string, string> = {
   "More Movies": "영화 더 보기",
   "More Series": "시리즈 더 보기",
   "More actions": "추가 작업",
-  "More avatars coming soon": "더 많은 아바타가 곧 추가됩니다.",
-  "More by {author}": "{author}의 다른 작품",
   "More episodes": "에피소드 늘리기",
   "More for {name}": "{name} 관련 콘텐츠 더 보기",
   "More from a Favorite Director": "좋아하는 감독의 다른 작품",
   "More info": "더 알아보기",
   "More like this": "비슷한 항목 더 보기",
-  "More of what you love.": "좋아하는 콘텐츠를 더 많이 만나보세요.",
   "More options": "옵션 더 보기",
   "More picture shaders": "더 많은 화면 셰이더",
   "More ratings": "평점 더 보기",
   "More shaders": "셰이더 더 보기",
-  "More soon": "추가 예정",
   "More stories like these": "비슷한 이야기 더 보기",
   "More subtitle options": "자막 옵션 더 보기",
   "More timing controls": "타이밍 제어 더 보기",
@@ -174,17 +141,13 @@ const catalog06: Record<string, string> = {
   "Most Popular on MAL": "MAL 최고 인기작",
   "Most common cause: this account is at its max simultaneous connections. Close other devices and players using these credentials.":
     "가장 일반적인 원인은 이 계정이 최대 동시 접속 수에 도달한 경우입니다. 이 인증 정보를 사용하는 다른 기기와 플레이어를 종료하세요.",
-  "Most computers · the default": "대부분의 컴퓨터 · 기본값",
-  "Most installed": "설치 수 순",
   "Most popular performers right now": "현재 가장 인기 있는 배우",
   "Most popular, critically acclaimed, award winners and more":
     "최고 인기작, 평단의 호평작, 수상작 등",
-  "Most read right now": "지금 가장 많이 읽는 작품",
   "Most seeders": "시더가 가장 많음",
   "Most starred in 24 hours": "24시간 동안 가장 많은 별을 받은 항목",
   "Most-anticipated upcoming releases on Trakt": "Trakt에서 가장 기대되는 공개 예정작",
   "Motion smoothing": "모션 스무딩",
-  "Mouse tracker": "마우스 추적기",
   Move: "이동",
   "Move Harbor by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":
     "상단 바뿐 아니라 페이지의 빈 공간 어디든 드래그하여 Harbor를 이동합니다. 페이지 안을 클릭할 때 창이 움직이지 않게 하려면 끄세요.",
@@ -212,8 +175,6 @@ const catalog06: Record<string, string> = {
   Movie: "영화",
   "Movie Magic": "영화의 마법",
   "Movie's too new": "영화가 너무 최신작임",
-  "Movie's too new. Subtitles haven't been published yet.":
-    "너무 최신 영화라 아직 자막이 공개되지 않았습니다.",
   Movies: "영화",
   "Movies & Specials": "영화 및 스페셜",
   "Movies & TV": "영화 및 TV",
@@ -230,25 +191,21 @@ const catalog06: Record<string, string> = {
   "Moving the window": "창 이동",
   "Much better": "훨씬 나아짐",
   "Much worse": "훨씬 나빠짐",
-  "Multi-view": "멀티뷰",
   Multiview: "멀티뷰",
   Music: "음악",
   "Music Documentaries": "음악 다큐멘터리",
   "Music Films": "음악 영화",
   "Music Roles": "음악가 역할",
   "Music by": "음악",
-  "Music search needs an API key before it can run.": "음악을 검색하려면 API 키가 필요합니다.",
   "Must Protect": "지켜주고 싶은 캐릭터",
   "Must Protect Character": "꼭 지켜주고 싶은 캐릭터",
   Mute: "음소거",
   "Mute / Unmute": "음소거 / 음소거 해제",
   "Mute all profile songs": "모든 프로필 음악 음소거",
   "Mute or unmute audio.": "오디오를 음소거하거나 해제합니다.",
-  "Mute page-turn sound": "페이지 넘김 소리 끄기",
   "Mute trailer": "예고편 음소거",
   "Mute · M": "음소거 · M",
   Muted: "음소거됨",
-  "Muted text": "흐린 텍스트",
   "My Library": "내 라이브러리",
   "My Library shows upcoming episodes from the shows you've saved on Stremio. Sign in to wire it up.":
     "내 라이브러리에는 Stremio에 저장한 시리즈의 공개 예정 에피소드가 표시됩니다. 연동하려면 로그인하세요.",
@@ -261,20 +218,15 @@ const catalog06: Record<string, string> = {
   "My Watchlist": "내 관심 목록",
   "My collection": "내 컬렉션",
   "My collections": "내 컬렉션",
-  "My eBooks": "내 eBook",
   "My filter": "내 필터",
   "My layout": "내 레이아웃",
   "My library": "내 라이브러리",
-  "My list": "내 목록",
-  "My lists": "내 목록",
   "My playlist": "내 재생목록",
   "My provider": "내 제공업체",
   MyAnimeList: "MyAnimeList",
   "MyAnimeList scores for anime titles.": "애니메이션 작품의 MyAnimeList 평점입니다.",
   "MyAnimeList scores for anime titles. RPDB doesn't cover anime, so this stays an opt-in.":
     "애니메이션 작품의 MyAnimeList 평점입니다. RPDB는 애니메이션을 지원하지 않으므로 선택 사항으로 제공됩니다.",
-  "MyAnimeList scores for anime titles. RPDB doesn't cover anime, so this stays optional.":
-    "애니메이션 제목의 MyAnimeList 평점입니다. RPDB는 애니메이션을 지원하지 않으므로 이 항목은 선택 사항입니다.",
   "MyAnimeList sync": "MyAnimeList 동기화",
   Mystery: "미스터리",
   NASCAR: "NASCAR",
@@ -286,40 +238,27 @@ const catalog06: Record<string, string> = {
   NHL: "NHL",
   NNEDI3: "NNEDI3",
   "NNEDI3 neural upscaler": "NNEDI3 신경망 업스케일러",
-  "NSFW. Hidden until enabled.": "성인용. 활성화할 때까지 숨겨집니다.",
   "NVIDIA Image Scaling. A light spatial upscaler and sharpener, an alternative to FSR that runs well on any GPU.":
     "NVIDIA Image Scaling입니다. 모든 GPU에서 원활하게 실행되는 가벼운 공간 업스케일러 및 선명화 도구로, FSR을 대체할 수 있습니다.",
   "NVIDIA NIS": "NVIDIA NIS",
   "NVIDIA NIS upscaler": "NVIDIA NIS 업스케일러",
   Name: "이름",
-  "Name (e.g. REMUX)": "이름(예: REMUX)",
-  "Name (optional)": "이름(선택 사항)",
   "Name each file after its award ID. Harbor resizes them and skips anything it cannot match.":
     "각 파일의 이름을 어워드 ID로 지정하세요. Harbor가 크기를 조정하고 일치하지 않는 파일은 건너뜁니다.",
-  "Name each file after its slot": "각 파일명을 슬롯 이름에 맞추세요",
   'Name each image file after its award ID and put them in a .zip, then use "Import a .zip pack" above. No JSON, no hosting needed. Harbor matches each file to its award, stores it locally, resizes it, and skips anything it doesn\'t recognize.':
     '각 이미지 파일의 이름을 어워드 ID로 지정해 .zip에 넣은 다음 위의 ".zip 팩 가져오기"를 사용하세요. JSON이나 호스팅은 필요하지 않습니다. Harbor가 각 파일을 어워드에 연결하고 로컬에 저장한 뒤 크기를 조정하며, 인식하지 못하는 파일은 건너뜁니다.',
   "Name it, tick the resolutions, sources, codecs and audio you want, and leave the rest blank.":
     "이름을 지정하고 원하는 해상도, 소스, 코덱, 오디오를 선택한 뒤 나머지는 비워 두세요.",
   "Name this collection": "컬렉션 이름 지정",
-  "Name your files, drop them in, done.": "파일명을 지정하고 추가하면 끝입니다.",
-  "Name your first template": "첫 템플릿 이름 지정",
   "Name your look": "스타일 이름 지정",
-  "Name your theme": "테마 이름 지정",
   "Names behind the biggest productions": "대형 작품을 이끈 프로듀서",
-  "Naming guide": "파일명 안내",
-  "Native libmpv": "네이티브 libmpv",
-  "Native to Harbor. No RPDB or ratings addon needed.":
-    "Harbor에서 기본 지원합니다. RPDB나 평점 애드온이 필요하지 않습니다.",
   "Native webview playback. Smooth and integrated, but limited codec coverage.":
     "네이티브 웹뷰 재생입니다. 부드럽고 통합성이 뛰어나지만 지원 코덱이 제한적입니다.",
-  "Native-style hybrid bar": "네이티브 스타일 하이브리드 바",
   "Native/Japanese": "원어/일본어",
   "Nature Films": "자연 영화",
   Nav: "탐색",
   Navigation: "탐색",
   "Navigation and selection are silent": "탐색 및 선택 시 소리가 나지 않습니다",
-  "Navigation items": "탐색 항목",
   "Nebula Award Winners": "네뷸러상 수상작",
   "Needs an API key": "API 키 필요",
   "Needs an external subtitle": "외부 자막 필요",
@@ -347,11 +286,7 @@ const catalog06: Record<string, string> = {
   "Never hide the next episode": "다음 에피소드 항상 표시",
   "Never show the content advisory for this title again":
     "이 작품에는 콘텐츠 주의 사항을 다시 표시하지 않습니다",
-  "Never target official or licensed publisher sites.":
-    "공식 또는 정식 라이선스 출판사 사이트를 절대 대상으로 지정하지 마세요.",
-  Nevermind: "취소",
   New: "신규",
-  "New & notable": "새롭고 주목할 만한 테마",
   "New Anime Releases": "최신 애니메이션",
   "New Episodes": "새 에피소드",
   "New Episodes row": "새 에피소드 행",
@@ -363,9 +298,6 @@ const catalog06: Record<string, string> = {
   "New Year, New Stories": "새해, 새로운 이야기",
   "New badge unlocked": "새 배지 잠금 해제",
   "New collection": "새 컬렉션",
-  "New downloads are saved here. Chapters you already saved stay where they are.":
-    "새 다운로드는 여기에 저장됩니다. 이미 저장된 챕터는 기존 위치에 유지됩니다.",
-  "New episode released since you last watched": "마지막 시청 후 새 에피소드가 공개됨",
   "New episodes": "새 에피소드",
   "New filter": "새 필터",
   "New hover style": "새로운 마우스 오버 스타일",
@@ -375,17 +307,13 @@ const catalog06: Record<string, string> = {
   "New look name": "새 스타일 이름",
   "New password": "새 비밀번호",
   "New profile": "새 프로필",
-  "New profile comment": "새 프로필 댓글",
   "New releases": "신작",
   "New rule": "새 규칙",
   "New seasons": "새 시즌",
   "New shows and anime premiering this month, from Simkl":
     "Simkl에서 이번 달 첫 공개되는 새 시리즈와 애니메이션",
-  "New template name": "새 템플릿 이름",
-  "New versions are ready for themes you saved.": "저장한 테마의 새 버전을 사용할 수 있습니다.",
   "New voyage": "새 여정",
   "New {genre} Series": "새로운 {genre} 시리즈",
-  "Newest first": "최신순",
   News: "뉴스",
   Next: "다음",
   "Next Episode": "다음 에피소드",
@@ -394,12 +322,10 @@ const catalog06: Record<string, string> = {
   "Next and Previous follow this show": "다음 및 이전 버튼으로 이 프로그램 탐색",
   "Next and Previous follow your queue": "다음 및 이전 버튼으로 대기열 탐색",
   "Next card": "다음 카드",
-  "Next chapter": "다음 챕터",
   "Next episode": "다음 에피소드",
   "Next episode prompt": "다음 에피소드 알림",
   "Next episode prompt & auto-play": "다음 화 안내 및 자동 재생",
   "Next featured": "다음 추천",
-  "Next featured book": "다음 추천 도서",
   "Next frame": "다음 프레임",
   "Next image": "다음 이미지",
   "Next in {days}d {hours}h": "다음 공개까지 {days}일 {hours}시간",
@@ -425,7 +351,6 @@ const catalog06: Record<string, string> = {
     "Chromecast, DLNA 또는 Roku 기기를 찾을 수 없습니다. TV가 켜져 있고 절전 모드가 해제되어 있으며 같은 Wi-Fi에 연결되어 있는지 확인하세요.",
   "No Cloudflare accounts found for this token.":
     "이 토큰에 연결된 Cloudflare 계정을 찾을 수 없습니다.",
-  "No Docker, no server, nothing to configure.": "Docker도, 서버도, 설정할 것도 없습니다.",
   "No EPG channels match. This playlist's EPG source may be empty.":
     "일치하는 EPG 채널이 없습니다. 이 재생목록의 EPG 소스가 비어 있을 수 있습니다.",
   "No Frills": "군더더기 없이",
@@ -435,38 +360,22 @@ const catalog06: Record<string, string> = {
   "No JavaScript. Scripts, inline handlers, and javascript: URLs are removed.":
     "JavaScript는 사용할 수 없습니다. 스크립트, 인라인 핸들러 및 javascript: URL은 삭제됩니다.",
   "No Label": "레이블 없음",
-  "No Letterboxd lists shared yet": "아직 공개된 Letterboxd 목록이 없습니다",
   "No Live TV playlists yet": "아직 Live TV 재생목록이 없습니다",
   "No PIN set.": "설정된 PIN이 없습니다.",
-  "No Simkl history yet.": "아직 Simkl 시청 기록이 없습니다.",
   "No Simkl premieres this month": "이번 달 Simkl 공개 예정작 없음",
-  "No Suwayomi server at this address": "이 주소에 Suwayomi 서버가 없습니다",
   "No Way Out": "출구 없음",
-  "No Wi-Fi address yet. Other devices cannot reach this computer.":
-    "아직 Wi-Fi 주소가 없습니다. 다른 기기에서 이 컴퓨터에 연결할 수 없습니다.",
-  "No adaptations found.": "각색 작품을 찾지 못했습니다.",
   "No addons are synced to this account yet.": "아직 이 계정에 동기화된 애드온이 없습니다.",
   "No addons installed yet": "아직 설치된 애드온이 없습니다",
   "No addons match these filters right now.": "현재 이 필터와 일치하는 애드온이 없습니다.",
   "No affiliation, no referral links, and Harbor gets nothing from these. They are just places where money goes further than it does here.":
     "Harbor는 이 단체들과 제휴하지 않았고 추천 링크도 없으며 어떤 이익도 받지 않습니다. 단지 이곳보다 기부금이 더 큰 가치를 만드는 곳들입니다.",
-  "No approved themes yet": "아직 승인된 테마가 없습니다",
   "No art": "아트워크 없음",
   "No artists match that search": "검색과 일치하는 아티스트가 없습니다",
   "No audio: this stream's audio format (likely Dolby or DTS) is not supported by the HTML5 engine.":
     "오디오 없음: 이 스트림의 오디오 형식(대개 Dolby 또는 DTS)은 HTML5 엔진에서 지원되지 않습니다.",
-  "No automations yet. Hit New rule to wire one up.":
-    "아직 자동화가 없습니다. 새 규칙을 눌러 설정하세요.",
-  "No background image": "배경 이미지 없음",
   "No backups yet. Press the button above to save your first one.":
     "아직 백업이 없습니다. 위 버튼을 눌러 첫 백업을 저장하세요.",
   "No badges earned yet": "아직 획득한 배지가 없습니다",
-  "No badges match this title.": "이 제목과 일치하는 배지가 없습니다.",
-  "No badges to show yet": "아직 표시할 배지가 없습니다",
-  "No bookmarks yet. Save your spot with the button above, in any reading mode.":
-    "아직 북마크가 없습니다. 어떤 읽기 모드에서든 위 버튼으로 현재 위치를 저장하세요.",
-  "No bookmarks yet. Save your spot with the button above.":
-    "아직 북마크가 없습니다. 위 버튼으로 읽던 위치를 저장하세요.",
   "No books match that search": "검색과 일치하는 책이 없습니다",
   "No cast devices found on your network.": "네트워크에서 전송할 기기를 찾을 수 없습니다.",
   "No cast information for this title.": "이 콘텐츠의 출연진 정보가 없습니다.",
@@ -482,43 +391,25 @@ const catalog06: Record<string, string> = {
     "일치하는 채널이 없습니다. 다른 카테고리를 선택하거나 검색을 지워 보세요.",
   "No channels match. Try another group or paste a URL.":
     "일치하는 채널이 없습니다. 다른 그룹을 선택하거나 URL을 붙여넣으세요.",
-  "No chapters available in {lang} from this source.": "이 소스에는 {lang} 챕터가 없습니다.",
-  "No chapters match your search.": "검색과 일치하는 챕터가 없습니다.",
-  "No collections were found in the installed source catalog.":
-    "설치된 소스 카탈로그에서 컬렉션을 찾지 못했습니다.",
   "No collections yet. Add a collections addon to browse curated sets.":
     "아직 컬렉션이 없습니다. 엄선된 컬렉션을 둘러보려면 컬렉션 애드온을 추가하세요.",
-  "No comments yet. Be the first to say hello.":
-    "아직 댓글이 없습니다. 가장 먼저 인사를 남겨 보세요.",
-  "No comments yet. Start the conversation.": "아직 댓글이 없습니다. 대화를 시작해 보세요.",
-  "No community themes yet": "아직 커뮤니티 테마가 없습니다",
-  "No community themes yet. Be the first to share one.":
-    "아직 커뮤니티 테마가 없습니다. 가장 먼저 공유해 보세요.",
   "No controllers detected. Connect one over USB or Bluetooth.":
     "감지된 컨트롤러가 없습니다. USB 또는 Bluetooth로 연결하세요.",
   "No correction": "보정 안 함",
   "No correction (default)": "보정 안 함(기본값)",
-  "No corrupted anime found. You're clean.": "손상된 애니메이션이 없습니다. 모두 정상입니다.",
   "No credits available": "출연·제작 정보 없음",
   "No crew information for this title.": "이 콘텐츠의 제작진 정보가 없습니다.",
-  "No custom code yet.": "아직 사용자 지정 코드가 없습니다.",
   "No custom rules yet. Add one below, or install a pack to bring some in.":
     "아직 사용자 지정 규칙이 없습니다. 아래에서 추가하거나 팩을 설치해 가져오세요.",
   "No data shipped for this award yet.": "아직 이 시상식에 포함된 데이터가 없습니다.",
-  "No data shipped for this award yet. Re-run":
-    "아직 이 시상식에 포함된 데이터가 없습니다. 다시 실행하여",
   "No date": "날짜 없음",
   "No debrid configured": "Debrid가 설정되지 않음",
   "No description available.": "설명이 없습니다.",
-  "No description is available for this eBook.": "이 eBook의 설명이 없습니다.",
   "No details available for this person.": "이 인물의 상세 정보가 없습니다.",
-  "No dimensions set. This filter matches every stream.":
-    "설정된 규격이 없습니다. 이 필터는 모든 스트림과 일치합니다.",
   "No dot, just the bar.": "탐색점 없이 바만 표시합니다.",
   "No downloadable episode files were found in this season package. Pick another package.":
     "이 시즌 패키지에서 다운로드 가능한 에피소드 파일을 찾지 못했습니다. 다른 패키지를 선택하세요.",
   "No downloads yet": "아직 다운로드 없음",
-  "No eBooks found.": "eBook을 찾지 못했습니다.",
   "No entries on your AniList lists yet.": "아직 AniList 목록에 항목이 없습니다.",
   "No entries on your MyAnimeList lists yet.": "아직 MyAnimeList 목록에 항목이 없습니다.",
   "No episodes available for this season.": "이 시즌에는 시청 가능한 에피소드가 없습니다.",
@@ -530,8 +421,6 @@ const catalog06: Record<string, string> = {
   "No events available yet.": "아직 이용 가능한 이벤트가 없습니다.",
   "No extensions match your search": "검색과 일치하는 확장 프로그램이 없습니다",
   "No favorites yet": "아직 즐겨찾기가 없습니다.",
-  "No favorites yet. Save a movie or show to see it here.":
-    "아직 즐겨찾기가 없습니다. 영화나 프로그램을 저장하면 여기에 표시됩니다.",
   "No favorites yet. Star a channel to pin it here.":
     "아직 즐겨찾기가 없습니다. 채널에 별표를 표시하면 여기에 고정됩니다.",
   "No favorites yet. Star channels to pin them here.":
@@ -544,44 +433,26 @@ const catalog06: Record<string, string> = {
   "No filter. All bitrates considered equally.":
     "필터 없음. 모든 비트레이트를 동일하게 평가합니다.",
   "No filter. Home shows every language.": "필터 없음. 홈에 모든 언어를 표시합니다.",
-  "No filtering": "필터링 없음",
-  "No filtering. Every stream every addon returns shows up, including obvious junk. You'll be on your own.":
-    "필터링하지 않습니다. 모든 애드온에서 반환된 모든 스트림이 명백한 불량 항목까지 포함해 표시됩니다. 직접 판단해야 합니다.",
   "No filters": "필터 없음",
   "No filters yet": "아직 필터가 없습니다",
-  "No forms or popups. The canvas cannot navigate the page.":
-    "양식이나 팝업은 사용할 수 없습니다. 캔버스에서 페이지를 이동할 수 없습니다.",
   "No frames stored yet. They'll appear here as you watch things.":
     "아직 저장된 프레임이 없습니다. 콘텐츠를 시청하면 여기에 표시됩니다.",
   "No friends to show yet": "표시할 친구가 아직 없습니다",
-  "No friends yet": "아직 친구가 없습니다",
   "No games match that search": "검색과 일치하는 게임이 없습니다",
-  "No groups match “{q}”": "“{q}”와 일치하는 그룹이 없습니다",
   "No history yet": "아직 기록이 없습니다",
   "No history yet.": "아직 기록이 없습니다.",
-  "No icon (text only)": "아이콘 없음(텍스트만)",
-  "No icons match that search. Try Upload.":
-    "검색과 일치하는 아이콘이 없습니다. 업로드를 사용해 보세요.",
   "No installed addon matches that.": "일치하는 설치된 애드온이 없습니다.",
   "No issues found. Your anime library looks clean.":
     "문제가 없습니다. 애니메이션 라이브러리가 정상입니다.",
   "No items found in this section.": "이 섹션에서 항목을 찾지 못했습니다.",
   "No language matches that search.": "검색과 일치하는 언어가 없습니다.",
   "No limit": "제한 없음",
-  "No links added yet.": "아직 추가된 링크가 없습니다.",
-  "No lists featured yet": "아직 공개한 목록이 없습니다",
-  "No lists saved yet.": "아직 저장된 목록이 없습니다.",
-  "No lists to show": "표시할 목록이 없습니다",
   "No lists yet": "아직 목록 없음",
-  "No lists yet. Create your first one below.":
-    "아직 목록이 없습니다. 아래에서 첫 목록을 만드세요.",
   "No live or upcoming games right now.": "현재 라이브 또는 예정된 경기가 없습니다.",
   "No local episodes in this season.": "이 시즌에는 로컬 에피소드가 없습니다.",
-  "No local themes to publish": "게시할 로컬 테마가 없습니다",
   "No location": "위치 없음",
   "No locks. All sidebar tabs open without a PIN.":
     "잠금이 없습니다. 모든 사이드바 탭을 PIN 없이 열 수 있습니다.",
-  "No manga found": "만화를 찾을 수 없습니다.",
   "No match found": "일치하는 항목 없음",
   "No matches": "일치 항목 없음",
   'No matches for "{query}"': '"{query}"에 대한 검색 결과가 없습니다',
@@ -589,8 +460,6 @@ const catalog06: Record<string, string> = {
   "No matches yet. Try another title.": "아직 일치하는 작품이 없습니다. 다른 제목을 검색해 보세요.",
   "No matches.": "일치하는 항목이 없습니다.",
   "No matches. Try a different search.": "일치하는 결과가 없습니다. 다른 검색어를 사용해 보세요.",
-  "No matches. Try another title.": "일치하는 항목이 없습니다. 다른 제목을 입력해 보세요.",
-  "No matching voices": "일치하는 음성 없음",
   "No metadata addon detected. Harbor is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.":
     "메타데이터 애드온이 감지되지 않았습니다. 작품을 계속 불러올 수 있도록 Harbor가 Cinemeta를 대신 사용합니다. 다른 애드온을 설치하는 중이 아니라면 이 옵션을 다시 켜세요.",
   "No more films to add. Start with what you picked.":
@@ -599,11 +468,9 @@ const catalog06: Record<string, string> = {
   "No movies here.": "여기에 영화가 없습니다.",
   'No movies match "{query}".': '"{query}"와 일치하는 영화가 없습니다.',
   "No movies to show yet": "아직 표시할 영화가 없습니다",
-  "No nested iframes, objects, or embeds.": "중첩 iframe, 객체 또는 임베드는 사용할 수 없습니다.",
   "No network address": "네트워크 주소 없음",
   "No new subtitles found beyond what is already listed.":
     "현재 목록 외에 새 자막을 찾지 못했습니다.",
-  "No notes": "메모 없음",
   "No notes were published for this build.": "이 빌드에 게시된 참고 사항이 없습니다.",
   "No notifications yet. Publish a theme and watch it climb.":
     "아직 알림이 없습니다. 테마를 게시하고 순위가 오르는 모습을 확인해 보세요.",
@@ -621,64 +488,43 @@ const catalog06: Record<string, string> = {
   "No playable video file was found in this torrent.":
     "이 토렌트에서 재생 가능한 동영상 파일을 찾지 못했습니다.",
   "No playlist": "재생목록 없음",
-  "No previous versions yet. Your next update starts the history.":
-    "아직 이전 버전이 없습니다. 다음 업데이트부터 기록이 시작됩니다.",
   "No profile": "프로필 없음",
   "No program info": "프로그램 정보 없음",
   "No program info available": "프로그램 정보가 없습니다",
-  "No public groups yet": "아직 공개 그룹이 없습니다",
-  "No published themes yet": "아직 게시된 테마가 없습니다",
   "No quality label": "화질 레이블 없음",
-  "No ratings yet": "아직 평점이 없습니다",
   "No recent activity": "최근 활동이 없습니다",
   "No recent activity yet": "아직 최근 활동이 없습니다",
   "No reminders yet. Use the clock on a show's page to get told about new episodes and seasons.":
     "아직 알림이 없습니다. 프로그램 페이지에서 시계 아이콘을 눌러 새 에피소드와 시즌 알림을 받으세요.",
-  "No repositories yet. Add one above to browse eBook extensions.":
-    "아직 저장소가 없습니다. 위에서 저장소를 추가하여 eBook 확장 프로그램을 둘러보세요.",
-  "No repositories yet. Add one above to start browsing plugins.":
-    "아직 저장소가 없습니다. 플러그인을 둘러보려면 위에서 저장소를 추가하세요.",
   "No response": "응답 없음",
   "No results found.": "검색 결과가 없습니다.",
   "No reviews from your friends for this film.": "이 영화에 대한 친구의 리뷰가 없습니다.",
   "No reviews yet.": "아직 리뷰가 없습니다.",
   "No rules match your search.": "검색과 일치하는 규칙이 없습니다.",
-  "No saved filters yet. Hit New filter to build one.":
-    "저장된 필터가 없습니다. 새 필터를 눌러 만드세요.",
-  "No saved passages yet.": "저장된 구절이 아직 없습니다.",
   "No saved profiles yet.": "아직 저장된 프로필이 없습니다.",
   "No season package found": "시즌 패키지를 찾지 못함",
   "No series found": "시리즈를 찾을 수 없음",
   "No series to show yet": "아직 표시할 시리즈가 없습니다",
   "No services reported.": "보고된 서비스가 없습니다.",
-  "No shared collections yet": "아직 공유된 컬렉션이 없습니다",
   "No shows here.": "여기에 시리즈가 없습니다.",
   'No shows match "{query}".': '"{query}"와 일치하는 프로그램이 없습니다.',
   "No source returned a stream": "스트림을 반환한 소스가 없습니다",
   "No source was found for any of these episodes. Try refreshing or another addon.":
     "이 에피소드들의 소스를 찾지 못했습니다. 새로고침하거나 다른 애드온을 사용해 보세요.",
   "No sources": "소스 없음",
-  "No sources cached": "캐시된 소스 없음",
   "No sources found": "소스를 찾을 수 없습니다",
   "No sources found for this episode.": "이 에피소드의 소스를 찾을 수 없습니다.",
   "No sources loaded for this title yet.": "이 작품에 아직 로드된 소스가 없습니다.",
   "No sources match these filters": "이 필터와 일치하는 소스가 없습니다",
-  "No sources match your filter": "필터와 일치하는 소스가 없습니다",
   "No sources match your filter. Showing all sources.":
     "필터와 일치하는 소스가 없습니다. 모든 소스를 표시합니다.",
   "No status": "상태 없음",
-  "No story summary is available for this eBook.": "이 eBook에는 줄거리 요약이 없습니다.",
   "No streaming sources yet": "아직 스트리밍 소스 없음",
   "No streams match": "일치하는 스트림 없음",
-  "No styling": "스타일 없음",
-  "No subscription needed. Quality varies.":
-    "구독이 필요하지 않습니다. 품질은 일정하지 않을 수 있습니다.",
-  "No subtitle cues available": "사용 가능한 자막 큐 없음",
   "No subtitle languages set": "설정된 자막 언어 없음",
   "No subtitles": "자막 없음",
   "No subtitles found yet. Try the search at the bottom.":
     "아직 자막을 찾지 못했습니다. 아래에서 검색해 보세요.",
-  "No subtitles found.": "자막을 찾을 수 없습니다.",
   "No subtitles found. Start anyway, Harbor keeps looking while you watch.":
     "자막을 찾지 못했습니다. 일단 재생을 시작하면 시청하는 동안 Harbor가 계속 찾습니다.",
   "No subtitles found. Try another title above, or adjust the season and episode.":
@@ -687,9 +533,6 @@ const catalog06: Record<string, string> = {
   "No tabs selected": "선택한 탭 없음",
   "No ads, no tracking. Your data stays on your device unless you turn on sync.":
     "광고도, 추적도 없습니다. 동기화를 켜지 않는 한 데이터는 기기에만 있습니다.",
-  "No themes match your filter.": "필터와 일치하는 테마가 없습니다.",
-  "No themes match your search.": "검색과 일치하는 테마가 없습니다.",
-  "No themes to share yet": "아직 공유할 테마가 없습니다",
   "No timing change was needed. This subtitle already matches the audio.":
     "타이밍을 변경할 필요가 없습니다. 이 자막은 이미 오디오와 일치합니다.",
   "No titles clear that rating.": "해당 평점 기준을 충족하는 작품이 없습니다.",
@@ -710,18 +553,12 @@ const catalog06: Record<string, string> = {
     "현재 표시할 {genre} 콘텐츠가 없습니다. 영화와 TV 프로그램을 전환해 보세요.",
   "No {kind} releases this month. Try a different filter.":
     "이번 달에는 {kind} 공개작이 없습니다. 다른 필터를 사용해 보세요.",
-  "Nobody has shared a collection yet.": "아직 공유된 컬렉션이 없습니다.",
-  "Nobody told the sea.": "아무도 바다에 알리지 않았습니다.",
   Noir: "누아르",
-  "Noir cards": "Noir 카드",
   Nom: "후보",
   Nomination: "후보",
   Nominations: "후보",
   Nominee: "후보",
-  "Non-fiction": "비소설",
   None: "없음",
-  "None installed yet. Add Stremio subtitle addons under Streaming sources.":
-    "아직 설치된 항목이 없습니다. 스트리밍 소스에서 Stremio 자막 애드온을 추가하세요.",
   "None of Trakt's most-anticipated upcoming releases land in this month. Try a different month.":
     "이번 달에는 Trakt에서 가장 기대되는 공개 예정작이 없습니다. 다른 달을 선택해 보세요.",
   "None of your addons returned a downloadable package for {season}. Harbor can still fetch the episodes one at a time, or you can refresh the sources.":
@@ -730,13 +567,10 @@ const catalog06: Record<string, string> = {
     "애드온에서 {season}의 다운로드 가능한 패키지를 찾지 못했습니다. 소스를 새로고침하거나 소스 설정을 확인하세요.",
   "None yet": "아직 없음",
   Nord: "Nord",
-  "Nord sidebar": "Nord 사이드바",
   Normal: "보통",
   "Normalize embedded subtitle size": "내장 자막 크기 표준화",
   "Normalize loudness": "음량 평준화",
   Norwegian: "노르웨이어",
-  "Not allowed": "허용되지 않음",
-  "Not available": "이용 불가",
   "Not connected": "연결되지 않음",
   "Not connected to a computer": "컴퓨터에 연결되지 않음",
   "Not connected to your computer": "컴퓨터에 연결되지 않음",
@@ -745,13 +579,11 @@ const catalog06: Record<string, string> = {
   "Not enough dialogue to sync": "동기화할 대사가 부족함",
   "Not here? Add a custom award type on the previous screen and name its file anything you like.":
     "원하는 항목이 없나요? 이전 화면에서 사용자 지정 어워드 유형을 추가하고 파일명을 원하는 대로 지정하세요.",
-  "Not in this source": "이 소스에 없음",
   "Not installed": "설치되지 않음",
   "Not interested": "관심 없음",
   "Not now": "나중에",
   "Not officially released yet. Click to search anyway in case of an early release.":
     "아직 정식 공개되지 않았습니다. 조기 공개되었을 가능성이 있으면 클릭하여 검색하세요.",
-  "Not on this source": "이 소스에 없음",
   "Not out yet": "아직 공개 전",
   "Not provided": "제공되지 않음",
   "Not rated": "평가 없음",
@@ -784,8 +616,6 @@ const catalog06: Record<string, string> = {
   'Nothing found for "{q}"': '"{q}" 검색 결과 없음',
   'Nothing found for "{q}". {n} of your addons did not answer.':
     '"{q}" 검색 결과가 없습니다. 애드온 {n}개가 응답하지 않았습니다.',
-  "Nothing found here": "여기에서 찾을 수 없습니다",
-  "Nothing found.": "찾은 항목이 없습니다.",
   "Nothing from your library lands this month. Toggle Watchlist off to see all releases.":
     "이번 달에 공개되는 라이브러리 항목이 없습니다. 모든 공개작을 보려면 관심 목록을 끄세요.",
   "Nothing from your library this month": "이번 달에는 라이브러리 항목이 없습니다",
@@ -807,18 +637,14 @@ const catalog06: Record<string, string> = {
   "Nothing left in today's picks": "오늘의 추천작을 모두 확인했습니다",
   "Nothing left to confirm while P2P is disabled.":
     "P2P가 비활성화되어 있어 더 이상 확인할 항목이 없습니다.",
-  "Nothing left to post after removing links.": "링크를 삭제하니 게시할 내용이 없습니다.",
   "Nothing matched this filter. Try another category or change your region in Settings.":
     "이 필터와 일치하는 항목이 없습니다. 다른 카테고리를 선택하거나 설정에서 지역을 변경해 보세요.",
   "Nothing matched. Try the franchise's first film name.":
     "일치하는 항목이 없습니다. 프랜차이즈의 첫 번째 영화 제목으로 검색해 보세요.",
   "Nothing on Simkl this month": "이번 달 Simkl 항목 없음",
   "Nothing on Trakt this month": "이번 달 Trakt 항목 없음",
-  "Nothing on display yet": "아직 표시할 항목이 없습니다",
-  "Nothing on your Simkl plan-to-watch yet.": "Simkl 시청 예정 목록에 아직 항목이 없습니다.",
   "Nothing on your TV changes until you confirm you have saved this.":
     "저장했다고 확인하기 전까지 TV에서는 아무것도 변경되지 않습니다.",
-  "Nothing posted yet": "아직 게시물이 없습니다",
   "Nothing saved on Trakt yet.": "Trakt에 아직 저장된 항목이 없습니다.",
   "Nothing saved yet. Add a title from any details page.":
     "아직 저장된 항목이 없습니다. 상세 정보 페이지에서 제목을 추가하세요.",
@@ -839,10 +665,7 @@ const catalog06: Record<string, string> = {
   "Nothing to show here right now.": "지금은 표시할 항목이 없습니다.",
   "Nothing to show here yet.": "아직 여기에 표시할 항목이 없습니다.",
   "Nothing to show yet": "아직 표시할 내용이 없습니다",
-  "Nothing tracked on Simkl yet": "아직 Simkl에서 추적된 항목이 없습니다",
   "Nothing usable in that file": "파일에 사용할 수 있는 항목이 없습니다.",
-  "Nothing was imported": "가져온 항목이 없습니다",
-  "Nothing was saved.": "저장된 항목이 없습니다.",
   "Nothing watched yet": "아직 시청한 콘텐츠가 없습니다",
   "Nothing watched yet.": "아직 시청한 항목이 없습니다.",
   "Nothing watched yet. Press play on something.":
@@ -860,7 +683,6 @@ const catalog06: Record<string, string> = {
     "현재 재생 중 터치패드. 스와이프하여 디스플레이의 포커스를 이동하고 탭하여 선택하세요.",
   "Now playing: {label}": "현재 재생 중: {label}",
   "Now tap the last line of that section.": "이제 해당 구간의 마지막 대사를 탭하세요.",
-  "Now using": "현재 사용 중",
   "Now watching": "현재 시청 중",
   "Now watching on AniList": "AniList에서 시청 중",
   "Now watching on MyAnimeList": "MyAnimeList에서 시청 중",
@@ -868,8 +690,6 @@ const catalog06: Record<string, string> = {
     "제공업체가 지원하는 경우 현재 방송 정보와 7일 편성표를 제공합니다.",
   "Nudge the daily Home rows toward your region and languages so local releases surface instead of the same worldwide list. Turn it off to see the unweighted picks.":
     "매일 홈 행의 추천을 지역과 언어에 맞게 조정하여 전 세계 공통 목록 대신 현지 출시작을 우선 표시합니다. 가중치 없는 추천을 보려면 끄세요.",
-  "Nudge the image to taste. Start with a one-tap look below, then fine-tune with the dials. Everything resets cleanly, so you can't break anything.":
-    "원하는 대로 화면을 조정하세요. 아래에서 원터치 스타일을 선택한 후 다이얼로 세밀하게 조정할 수 있습니다. 모든 설정을 깔끔하게 초기화할 수 있으므로 문제가 생길 염려가 없습니다.",
   "Number 1 answers first when you press Play, unless Settings has a stream priority.":
     "설정에서 스트림 우선순위를 지정하지 않았다면 재생을 누를 때 1번 애드온이 가장 먼저 응답합니다.",
   "Number the titles": "제목에 번호 표시",
@@ -902,20 +722,13 @@ const catalog06: Record<string, string> = {
   Official: "공식",
   "Official age rating": "공식 연령 등급",
   Offline: "오프라인",
-  "Offline Reading": "오프라인 읽기",
   Offsides: "오프사이드",
   "Old-school Heat": "올드스쿨 열기",
-  "Older laptops · low-end · battery · anything that stutters":
-    "구형 노트북 · 저사양 · 배터리 · 재생이 끊기는 모든 기기",
-  "Oldest first": "오래된순",
   On: "켬",
   "On Cloudflare, click {b1}, then find {b2} and click {b3}.":
     "Cloudflare에서 {b1}을(를) 클릭한 다음 {b2}을(를) 찾아 {b3}을(를) 클릭합니다.",
   "On Edge": "벼랑 끝 긴장감",
   "On Hold": "보류 중",
-  "On Letterboxd": "Letterboxd 프로필",
-  "On Shelf": "서재에 있음",
-  "On Simkl": "Simkl에서 보기",
   "On Stremio-Addons": "Stremio-Addons에서 보기",
   "On Target %": "유효 슈팅률",
   "On The Air": "방영 중",
@@ -923,8 +736,6 @@ const catalog06: Record<string, string> = {
   "On a beta that's giving you trouble? Pick an earlier build below and run its installer over your current copy. Your library, settings, and downloads all stay put.":
     "사용 중인 베타 버전에 문제가 있나요? 아래에서 이전 빌드를 선택하고 현재 설치본 위에 설치 프로그램을 실행하세요. 라이브러리, 설정, 다운로드는 모두 그대로 유지됩니다.",
   "On a voyage": "여정 중",
-  "On an HDR display, stretches normal (non-HDR) movies to use the extra brightness range. Leave off on a regular screen; it can look washed out.":
-    "HDR 디스플레이에서 일반(비 HDR) 영화가 더 넓은 밝기 범위를 사용하도록 확장합니다. 일반 화면에서는 색이 바래 보일 수 있으므로 끄세요.",
   "On by default. Pipes every cast through ffmpeg as H.264 + AAC + MPEG-TS so Samsung, LG, Sony, and other DLNA TVs accept the stream regardless of source codec. Turn off only if you have a beefy receiver that handles raw HEVC/DTS and want max quality. Requires ffmpeg in PATH.":
     "기본적으로 켜져 있습니다. 모든 캐스트를 ffmpeg를 통해 H.264 + AAC + MPEG-TS로 변환하여 원본 코덱과 관계없이 Samsung, LG, Sony 및 기타 DLNA TV에서 스트림을 재생할 수 있게 합니다. 원본 HEVC/DTS를 처리할 수 있는 고성능 수신기로 최고 화질을 원할 때만 끄세요. PATH에 ffmpeg가 있어야 합니다.",
   "On by default: once you've watched every episode that has aired, the show leaves Continue Watching and returns when a new episode drops. Turn it off to keep caught-up shows on the row.":
@@ -936,11 +747,8 @@ const catalog06: Record<string, string> = {
   "On screen": "화면에 표시",
   "On shows titles in your metadata language (English by default). Off keeps each title's original language, so anime and foreign films show their native names.":
     "켜면 메타데이터 언어(기본값: 영어)로 작품 제목을 표시합니다. 끄면 각 작품의 원어 제목을 유지하므로 애니메이션과 외국 영화가 현지어 제목으로 표시됩니다.",
-  "On shows titles in your metadata language (English by default). Off keeps titles in English.":
-    "켜면 메타데이터 언어로 제목을 표시합니다(기본값은 영어). 끄면 영어 제목을 유지합니다.",
   "On the card": "카드에서",
   "On the poster": "포스터에 표시",
-  "On the taskbar": "작업 표시줄에 표시",
   "On the web, Harbor can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
     "웹에서 Harbor는 브라우저 접근을 허용하는 애드온(Torrentio, TorBox, Cinemeta)에만 연결할 수 있습니다. 미공개 작품은 아직 소스가 없는 경우가 일반적입니다.",
   "On themoviedb.org, open Settings.": "themoviedb.org에서 설정을 여세요.",
@@ -954,7 +762,6 @@ const catalog06: Record<string, string> = {
   "On your disk": "디스크에 있음",
   "On {service}, picked for you": "{service}에서 회원님을 위해 고른 작품",
   "On-screen keyboard": "화상 키보드",
-  "On. New episodes grab themselves.": "켜짐. 새 에피소드가 자동으로 다운로드됩니다.",
   "On: addon rails that duplicate the built-ins show too, instead of folding into one.":
     "켬: 기본 제공 항목과 중복되는 애드온 레일도 하나로 합치지 않고 표시합니다.",
   "On: only titles you bookmarked. Off: also keeps the ones Stremio added when you hit play.":
@@ -976,15 +783,15 @@ const catalog06: Record<string, string> = {
     "신고를 보내지 못했습니다. 연결과 로그인 상태를 확인한 후 다시 시도해 주세요.",
   "Send report": "신고 보내기",
   "Send to a friend": "친구에게 보내기",
-  "You are not friends with them anymore.":
-    "더 이상 이 사람과 친구가 아닙니다.",
+  "You are not friends with them anymore.": "더 이상 이 사람과 친구가 아닙니다.",
   "You have sent a lot of collections today. Try again tomorrow.":
     "오늘 컬렉션을 너무 많이 보냈습니다. 내일 다시 시도해 주세요.",
   "This collection's name or description is not allowed.":
     "이 컬렉션의 이름 또는 설명은 사용할 수 없습니다.",
   "Sign in to Harbor to send collections to friends.":
     "친구에게 컬렉션을 보내려면 Harbor에 로그인하세요.",
-  "Add a movie or show to this collection first.": "먼저 이 컬렉션에 영화나 시리즈를 추가해 주세요.",
+  "Add a movie or show to this collection first.":
+    "먼저 이 컬렉션에 영화나 시리즈를 추가해 주세요.",
   "Could not load your friends.": "친구를 불러오지 못했습니다.",
   "You have no friends yet. Add someone from their profile first.":
     "아직 친구가 없습니다. 먼저 상대의 프로필에서 친구를 추가해 주세요.",
@@ -992,8 +799,7 @@ const catalog06: Record<string, string> = {
     "상대는 사본을 받습니다. 나중에 내가 바꾼 내용은 상대에게 전달되지 않습니다.",
   "A friend sent you a collection": "친구가 컬렉션을 보냈습니다",
   "From @{handle}": "@{handle} 님이 보냄",
-  "This collection is no longer available.":
-    "이 컬렉션은 더 이상 사용할 수 없습니다.",
+  "This collection is no longer available.": "이 컬렉션은 더 이상 사용할 수 없습니다.",
   "Saved to your collections.": "내 컬렉션에 저장했습니다.",
   "You already have this collection.": "이미 가지고 있는 컬렉션입니다.",
   "Could not save the collection.": "컬렉션을 저장하지 못했습니다.",

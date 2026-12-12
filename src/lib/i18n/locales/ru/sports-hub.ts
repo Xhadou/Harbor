@@ -434,8 +434,6 @@ export default {
   "Watch on ESPN": "Смотреть на ESPN",
   "Loading videos…": "Загрузка видео…",
   "Videos are unavailable right now.": "Видео сейчас недоступны.",
-  "No matching clips were published by this feed.":
-    "Этот источник не опубликовал подходящих роликов.",
   "Updated {time}": "Обновлено {time}",
   "Racing series": "Гоночная серия",
   "Starting grid": "Стартовая решётка",

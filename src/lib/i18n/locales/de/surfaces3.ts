@@ -12,7 +12,6 @@ const surfaces3: Record<string, string> = {
   "A standout this week.": "Ein Highlight diese Woche.",
   "Add it in Settings → Library & metadata":
     "Füge es unter Einstellungen → Mediathek & Metadaten hinzu",
-  "Adding font…": "Schriftart wird hinzugefügt…",
   "All topics": "Alle Themen",
   "AniList sync": "AniList-Synchronisierung",
   "Audio not labeled": "Audio nicht beschriftet",
@@ -35,7 +34,6 @@ const surfaces3: Record<string, string> = {
   "Copy {label}": "{label} kopieren",
   "Could not find any peers for this torrent yet. It may be dead or very low on seeders.":
     "Für diesen Torrent konnten noch keine Peers gefunden werden. Möglicherweise ist er tot oder hat nur sehr wenige Seeder.",
-  "Could not read file": "Datei konnte nicht gelesen werden",
   "Could not start this torrent.": "Dieser Torrent konnte nicht gestartet werden.",
   "Couldn't identify the song": "Song konnte nicht erkannt werden",
   "Create a custom filter": "Benutzerdefinierten Filter erstellen",
@@ -44,8 +42,6 @@ const surfaces3: Record<string, string> = {
   "Critics' Pick": "Kritikerempfehlung",
   D: "T",
   Debrid: "Debrid",
-  'Designing "{name}"': 'Design "{name}" gestalten',
-  "Designing a theme": "Ein Design gestalten",
   Destination: "Ziel",
   "Direct torrent play needs the Harbor desktop app.":
     "Die direkte Torrent-Wiedergabe erfordert die Harbor-Desktop-App.",
@@ -55,7 +51,6 @@ const surfaces3: Record<string, string> = {
   "Drag or use arrow keys to resize rows": "Ziehen oder Zeilen mit den Pfeiltasten skalieren",
   "Drag to resize all four panels · Double-click to align rows":
     "Ziehen, um alle vier Bereiche zu skalieren · Doppelklicken, um die Zeilen auszurichten",
-  "Edit theme": "Design bearbeiten",
   "Explore {name}": "{name} entdecken",
   "Failed to read session: {message}": "Sitzung konnte nicht gelesen werden: {message}",
   "Fresh on TV": "Neu im TV",
@@ -84,7 +79,6 @@ const surfaces3: Record<string, string> = {
   "Hide all sources": "Alle Quellen ausblenden",
   "Hide controls": "Steuerelemente ausblenden",
   "Hide controls, full grid": "Bedienelemente ausblenden, Vollbildraster",
-  "Hide {title}": "{title} ausblenden",
   "Implement the {provider} object: popular, search, detail, chapters, {contentMethod}, and optional tags. Nothing else.":
     "Implementiere das {provider}-Objekt: popular, search, detail, chapters, {contentMethod} und optional tags. Sonst nichts.",
   "In Theatres": "Im Kino",
@@ -95,12 +89,10 @@ const surfaces3: Record<string, string> = {
   "Keep editing": "Weiter bearbeiten",
   "Leave without saving?": "Ohne Speichern verlassen?",
   "Listening…": "Wird zugehört…",
-  "Loading chapter…": "Kapitel wird geladen…",
   "Loading {title}…": "{title} wird geladen…",
   "Loved by reviewers today": "Heute von Kritikern geliebt",
   M: "M",
   "Magnet stream": "Magnet-Stream",
-  "Max {count} files.": "Maximal {count} Dateien.",
   Mid: "Mittel",
   "Missing AudD key": "AudD-Schlüssel fehlt",
   "Missing Gemini API key": "Gemini-API-Schlüssel fehlt",
@@ -121,13 +113,8 @@ const surfaces3: Record<string, string> = {
   "Now watching on AniList": "Wird jetzt auf AniList angesehen",
   "Now watching on MyAnimeList": "Wird jetzt auf MyAnimeList angesehen",
   "On {service}, picked for you": "Auf {service}, für dich ausgewählt",
-  "Only addon/debrid sources, never peer-to-peer":
-    "Nur Add-on-/Debrid-Quellen, niemals Peer-to-Peer",
   "Only continue if you fully trust this link":
     "Fahre nur fort, wenn du diesem Link vollkommen vertraust",
-  "Only peer-to-peer torrent sources": "Nur Peer-to-Peer-Torrent-Quellen",
-  "PNG, JPG, WebP, GIF, MP4, WebM, MOV. Up to {count} files, 100 MB each.":
-    "PNG, JPG, WebP, GIF, MP4, WebM, MOV. Bis zu {count} Dateien, jeweils 100 MB.",
   "Part of {name}": "Teil von {name}",
   "Paused on": "Pausiert bei",
   "Playing on {device}. Change device": "Wiedergabe auf {device}. Gerät wechseln",
@@ -145,7 +132,6 @@ const surfaces3: Record<string, string> = {
   "Resize columns": "Spaltengröße ändern",
   "Resize rows": "Zeilengröße ändern",
   "Resume S{season} E{episode}": "S{season} E{episode} fortsetzen",
-  "Save theme": "Design speichern",
   "Screen Actors Guild Awards": "Screen Actors Guild Awards",
   "Screener Copy": "Screener-Kopie",
   "Sending to {provider}": "Wird an {provider} gesendet",
@@ -167,31 +153,22 @@ const surfaces3: Record<string, string> = {
   "Synced to MyAnimeList": "Mit MyAnimeList synchronisiert",
   "Syncing to AniList": "Synchronisierung mit AniList",
   "Syncing to MyAnimeList": "Synchronisierung mit MyAnimeList",
-  "TTF, OTF, WOFF or WOFF2": "TTF, OTF, WOFF oder WOFF2",
   "Tap a profile to switch": "Klicke auf ein Profil, um zu wechseln",
   "Telecine Print": "Telecine-Kopie",
   "That does not look like a valid magnet link or infohash.":
     "Das sieht nicht nach einem gültigen Magnet-Link oder Infohash aus.",
-  "That file is not a valid font.": "Diese Datei ist keine gültige Schriftart.",
-  "That font is over 32 MB. Try a lighter file.":
-    "Diese Schriftart ist größer als 32 MB. Versuch es mit einer kleineren Datei.",
   "That's a normal security setting. Use the button below to open it in your browser instead.":
     "Das ist eine normale Sicherheitseinstellung. Öffne die Seite stattdessen über die Schaltfläche unten in deinem Browser.",
   "The streaming engine is still starting up. Give it a moment and press Play again.":
     "Die Streaming-Engine wird noch gestartet. Warte einen Moment und drücke erneut auf Wiedergabe.",
   "Theatrical Capture": "Kinoaufnahme",
-  "Theme Studio": "Design-Studio",
   "Theme is missing a name.": "Dem Design fehlt ein Name.",
-  "This file isn't a Harbor theme.": "Diese Datei ist kein gültiges Harbor-Design.",
-  "This file isn't a readable theme.": "Diese Datei ist kein lesbares Theme.",
   "This link goes to an external site that Harbor does not control or vouch for. Triple-check the address before you continue, and never enter your Harbor password anywhere but Harbor.":
     "Dieser Link führt zu einer externen Website, die Harbor weder kontrolliert noch für vertrauenswürdig erklärt. Prüfe die Adresse dreimal, bevor du fortfährst, und gib dein Harbor-Passwort ausschließlich bei Harbor ein.",
   "This theme file is missing a name.": "Dieser Theme-Datei fehlt ein Name.",
   "This theme file is missing its colors.": "In dieser Theme-Datei fehlen die Farben.",
   "This theme is missing a color ({color}).": "Diesem Theme fehlt eine Farbe ({color}).",
   "This theme is missing its colors.": "Diesem Theme fehlen die Farben.",
-  "This theme's preview colors look invalid.":
-    "Die Vorschaufarben dieses Themes scheinen ungültig zu sein.",
   Tight: "Eng",
   "Top Rated {genre}": "Bestbewertete {genre}-Titel",
   "Top Rated {genre} Series": "Bestbewertete {genre}-Serien",
@@ -199,7 +176,6 @@ const surfaces3: Record<string, string> = {
   Transcoding: "Transkodierung",
   "Tried IDs: {ids}": "Ausprobierte IDs: {ids}",
   Triple: "Dreifach",
-  "Use a TTF, OTF, WOFF or WOFF2 file.": "Verwende eine TTF-, OTF-, WOFF- oder WOFF2-Datei.",
   "Use debrid/addon sources and fall back to peer-to-peer":
     "Debrid-/Add-on-Quellen verwenden und ersatzweise Peer-to-Peer nutzen",
   "Venice Film Festival": "Filmfestspiele von Venedig",
@@ -211,12 +187,8 @@ const surfaces3: Record<string, string> = {
   Y: "J",
   "You got {score} of {total} right!": "Du hast {score} von {total} richtig!",
   "You're leaving Harbor": "Du verlässt Harbor",
-  "Your changes to this theme aren't saved yet. They'll be lost if you leave now.":
-    "Deine Änderungen an diesem Theme sind noch nicht gespeichert. Wenn du jetzt gehst, gehen sie verloren.",
   "Your remote streaming server is not reachable. Check its address in Settings.":
     "Dein Remote-Streaming-Server ist nicht erreichbar. Prüfe seine Adresse in den Einstellungen.",
-  "Zipped themes aren't supported yet. Drop the theme file directly.":
-    "Gezippte Themes werden noch nicht unterstützt. Lege die Theme-Datei direkt hier ab.",
   "a title": "ein Titel",
   "an addon": "ein Add-on",
   "cam rips": "Cam-Rips",
@@ -240,11 +212,7 @@ const surfaces3: Record<string, string> = {
   "{count} wins": "{count} Siege",
   "{facet} filter: {value}": "{facet}-Filter: {value}",
   "{genreA} + {genreB}": "{genreA} + {genreB}",
-  "{name} ({format})": "{name} ({format})",
   "{name} + {n} more": "{name} + {n} weitere",
-  "{name} +{count} more ({format})": "{name} +{count} weitere ({format})",
-  "{name} is not an image or video.": "{name} ist weder ein Bild noch ein Video.",
-  "{name} is over 100 MB.": "{name} ist größer als 100 MB.",
   "{name} wants you here": "{name} möchte, dass du dabei bist",
   "{name}, {role}, {shared}": "{name}, {role}, {shared}",
   "{name}, {shared}": "{name}, {shared}",

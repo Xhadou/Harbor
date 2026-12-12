@@ -1,7 +1,6 @@
 const together: Record<string, string> = {
   Back: "Retour",
   "Decrease progress": "Diminuer la progression",
-  "Hide streams": "Masquer les flux",
   "Increase progress": "Augmenter la progression",
   Invite: "Inviter",
   Join: "Rejoindre",
@@ -11,9 +10,7 @@ const together: Record<string, string> = {
     "Aucun résultat. Essayez le titre du premier film de la franchise.",
   "Play Together": "Regarder ensemble",
   "Resume S{s}:E{e}": "Reprendre S{s}:E{e}",
-  "Sharing {name}'s Stremio": "Partage du Stremio de {name}",
   "Show remaining time": "Afficher le temps restant",
-  "Show streams": "Afficher les flux",
 };
 
 export default together;

@@ -1,19 +1,14 @@
 const settingsFill: Record<string, string> = {
-  "${n} for {days} days": "${n} pour {days} jours",
   "10 min": "10 min",
   "12-hour": "12 heures",
   "15 min": "15 min",
   "24-hour": "24 heures",
   "3 min": "3 min",
   "5 min": "5 min",
-  "A community subtitle source. Off until you add your Subsource API key.":
-    "Une source communautaire de sous-titres. Désactivée tant que vous n’avez pas ajouté votre clé API Subsource.",
   "A fast community subtitle index. Off by default; turn it on for extra coverage on newer or niche releases.":
     "Un index communautaire rapide de sous-titres. Désactivé par défaut, activez-le pour mieux couvrir les sorties récentes ou de niche.",
   "A good correction only has to be found once. Harbor can share verified fixes so the next person with the same file and subtitle gets an instant result. Records are keyed by salted fingerprints, never your files or anything personal.":
     "Une bonne correction ne doit être trouvée qu’une seule fois. Harbor peut partager les correctifs vérifiés afin que la prochaine personne utilisant le même fichier et les mêmes sous-titres obtienne un résultat instantané. Les enregistrements sont associés à des empreintes salées, jamais à vos fichiers ni à des données personnelles.",
-  "A large multi-language subtitle database. Off until you add your free SUBDL API key.":
-    "Une vaste base de données multilingue de sous-titres. Désactivée tant que vous n’avez pas ajouté votre clé API SUBDL gratuite.",
   "A richer glass treatment. May look better while using more graphics resources.":
     "Un effet de verre plus élaboré. Il peut offrir un meilleur rendu tout en utilisant davantage de ressources graphiques.",
   "A shorter jump on Shift plus the arrow keys, for nudging a few seconds at a time.":
@@ -41,7 +36,6 @@ const settingsFill: Record<string, string> = {
     "Après la lecture automatique de plusieurs épisodes d’affilée sans aucune interaction, mettre en pause et vérifier que vous êtes toujours là avant de continuer. Désactivé par défaut.",
   "Amazon-style X-Ray: open the cast while you watch and tap anyone for their bio and everything they have been in. On-device face matching to show who is on screen is coming next. Off by default.":
     "X-Ray façon Amazon : affichez la distribution pendant le visionnage et touchez une personne pour consulter sa biographie et toute sa filmographie. La reconnaissance faciale sur l’appareil, qui permettra d’indiquer qui est à l’écran, arrive prochainement. Désactivé par défaut.",
-  "Ambient screensaver": "Économiseur d’écran d’ambiance",
   "An award pack is a single JSON file plus the images it points to. Host both anywhere public (your own server, a GitHub repo, etc.) and share the JSON URL. Harbor only stores the URLs you install, never the images.":
     "Un pack de récompenses se compose d’un seul fichier JSON et des images vers lesquelles il pointe. Hébergez les deux sur n’importe quel espace public (votre propre serveur, un dépôt GitHub, etc.) et partagez l’URL du fichier JSON. Harbor ne stocke que les URL que vous installez, jamais les images.",
   "Any model id from console.groq.com/docs/models works here.":
@@ -50,21 +44,17 @@ const settingsFill: Record<string, string> = {
     "Tout identifiant de modèle provenant de openrouter.ai/models fonctionne ici, y compris les variantes :free.",
   "Any Stremio subtitle addons you have installed are searched here too.":
     "Toutes les extensions de sous-titres Stremio que vous avez installées sont également recherchées ici.",
-  "App storage": "Stockage de l’application",
   "Artwork, rows and collections": "Illustrations, rangées et collections",
   "As you scroll, the top bar frosts over the content beneath it. Off by default; it uses a blur, so leave it off on lower-end machines.":
     "Lors du défilement, la barre supérieure applique un effet de verre dépoli au contenu situé dessous. Désactivé par défaut, cet effet utilise un flou, mieux vaut donc le laisser désactivé sur les machines peu puissantes.",
   "Ask if you're still watching": "Demander si vous regardez toujours",
   "Auto-sync subtitles": "Synchroniser automatiquement les sous-titres",
-  "Badge art packs you installed from the community store. Remove one to put its badges back to default.":
-    "Packs de visuels de badges installés depuis la boutique communautaire. Supprimez-en un pour rétablir les visuels par défaut de ses badges.",
   "Badges for giving": "Badges à offrir",
   "Borderless window": "Fenêtre sans bordure",
   "Browse ElfHosted": "Parcourir ElfHosted",
   "Built on Stremio": "Basé sur Stremio",
   "Cached chapter lists and browse pages. Downloads stay untouched.":
     "Listes de chapitres et pages de navigation mises en cache. Les téléchargements restent intacts.",
-  "cancel anytime": "résiliable à tout moment",
   "Cash straight to people living in extreme poverty, no strings.":
     "De l’argent versé directement aux personnes vivant dans l’extrême pauvreté, sans condition.",
   Charity: "Association caritative",
@@ -115,7 +105,6 @@ const settingsFill: Record<string, string> = {
   "Each key above is an award ID. Any key you omit falls back to the default trophy (or a lower-priority pack). The full list of IDs is every award shown in the grid above.":
     "Chaque clé ci-dessus est un identifiant de récompense. Toute clé omise utilise le trophée par défaut (ou un pack moins prioritaire). La liste complète des identifiants correspond à toutes les récompenses affichées dans la grille ci-dessus.",
   "Edge margin": "Marge périphérique",
-  ElfHosted: "ElfHosted",
   "Emergency medical care in crisis zones, independent of politics.":
     "Soins médicaux d’urgence dans les zones de crise, indépendamment de toute considération politique.",
   "Emergency medical care in crisis zones.": "Soins médicaux d’urgence dans les zones de crise.",
@@ -135,7 +124,6 @@ const settingsFill: Record<string, string> = {
     "Activez l’interrupteur ci-dessus pour afficher ici les adresses de la télécommande mobile et de celle du lecteur de mangas.",
   "Focused Card": "Carte sélectionnée",
   "Following addon order": "Respecter l’ordre des extensions",
-  "For an active ElfHosted subscription.": "Pour un abonnement ElfHosted actif.",
   "For donating to a charity.": "Pour un don à une association caritative.",
   "For giving more than $100 to charity.":
     "Pour un don de plus de 100 $ à une association caritative.",
@@ -145,15 +133,10 @@ const settingsFill: Record<string, string> = {
   "Fullscreen clock": "Horloge en plein écran",
   "Funds research into less toxic, more targeted treatments for childhood cancer.":
     "Finance la recherche de traitements moins toxiques et plus ciblés contre les cancers pédiatriques.",
-  "Gently magnify nearby posters as you move across a poster row, like a dock. Off by default.":
-    "Agrandit légèrement les affiches voisines lorsque vous parcourez une rangée d’affiches, comme dans un dock. Désactivé par défaut.",
   "Get a free key at subdl.com": "Obtenez une clé gratuite sur subdl.com",
   "Get a key at": "Obtenez une clé sur",
   "Get one free at {url}": "Obtenez-en une gratuitement sur {url}",
   "Get your key at subsource.net": "Obtenez votre clé sur subsource.net",
-  "Get your own": "Obtenez la vôtre",
-  "Get {name} hosted, plus {n} more addons.":
-    "Faites héberger {name}, ainsi que {n} autres extensions.",
   "Getting a code ready…": "Préparation d’un code…",
   "Give to any charity below or subscribe to ElfHosted, and the badge lands on your profile.":
     "Faites un don à l’une des associations ci-dessous ou abonnez-vous à ElfHosted, et le badge apparaîtra sur votre profil.",
@@ -184,14 +167,11 @@ const settingsFill: Record<string, string> = {
     "Harbor resynchronise les sous-titres décalés avec l’audio, pour tous les sous-titres externes. Cette fonction est compatible avec le lecteur mpv et ne modifie pas les pistes intégrées, puisqu’elles sont déjà synchronisées.",
   "Harbor would not be possible without Stremio. It is the foundation everything here is built on.":
     "Harbor n’existerait pas sans Stremio. C’est la base sur laquelle tout repose ici.",
-  "Harbor's backend runs on ElfHosted. They run our servers at no cost to the community.":
-    "L’infrastructure de Harbor est hébergée par ElfHosted, qui exploite gratuitement nos serveurs pour la communauté.",
   "Harbor's backend runs on ElfHosted. They took it on without being asked, and Harbor has never charged for anything.":
     "L’infrastructure de Harbor est hébergée par ElfHosted. Leur équipe a pris cette initiative spontanément, et Harbor n’a jamais rien fait payer.",
   "Harbor's built-in OpenSubtitles search, on by default. If you install an OpenSubtitles addon, this steps aside automatically so your results are never duplicated.":
     "La recherche OpenSubtitles intégrée à Harbor est activée par défaut. Si vous installez une extension OpenSubtitles, elle se désactive automatiquement afin que vos résultats ne soient jamais en double.",
   "Hide and skip episodes": "Masquer et ignorer des épisodes",
-  "Hide this": "Masquer ceci",
   "High-contrast panel for busy scenes.": "Panneau très contrasté pour les scènes chargées.",
   "How a show or movie detail page behaves when you open it.":
     "Comportement de la page de détails d’une série ou d’un film à son ouverture.",
@@ -209,8 +189,6 @@ const settingsFill: Record<string, string> = {
     "Si vous souhaitez faire un don et utilisez Harbor, un abonnement ElfHosted est la solution la plus utile. Vous bénéficiez d’une instance gérée et contribuez au financement des serveurs dont Harbor dépend.",
   "If you were going to send something, send it to ElfHosted above so the servers stay paid for, or to one of the charities below. Both do more good with it.":
     "Si vous comptiez faire un don, faites-le à ElfHosted ci-dessus pour contribuer au financement des serveurs, ou à l’une des associations caritatives ci-dessous. Dans les deux cas, votre argent sera plus utile.",
-  "If you were going to send something, send it to ElfHosted or Stremio above, or to one of the charities below. They all do more good with it.":
-    "Si vous comptiez faire un don, faites-le à ElfHosted ou à Stremio ci-dessus, ou à l’une des associations caritatives ci-dessous. Votre argent sera plus utile dans tous les cas.",
   "If you would rather give it away": "Si vous préférez en faire don",
   "Includes Comet, MediaFusion, AIOStreams, StremThru, Jackettio and more, plus TorBox and Usenet accounts. No Docker, no server, no config.":
     "Inclut Comet, MediaFusion, AIOStreams, StremThru, Jackettio et bien plus, ainsi que les comptes TorBox et Usenet. Pas de Docker, pas de serveur, pas de configuration.",
@@ -273,22 +251,16 @@ const settingsFill: Record<string, string> = {
     "Poursuit la surveillance pendant la lecture et réajuste doucement la synchronisation si les sous-titres se décalent en cours de route.",
   "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
     "Laissez vide pour le garder désactivé. Saisissez une URL pour utiliser un serveur que vous gérez. Le mode privé ci-dessous coupe tout contact dans les deux cas.",
-  "Let structural tiers auto-apply": "Appliquer automatiquement les niveaux structurels",
   "Liquid Glass": "Verre liquide",
   "Liquid glass": "Verre liquide",
   "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
     "L’analyse faciale en temps réel charge des modèles d’IA sur l’appareil et peut augmenter considérablement l’utilisation de la RAM, du CPU et du GPU pendant la lecture. Désactivez-la si Harbor ralentit ou si votre appareil chauffe.",
   "Live TV caches": "Caches de TV en direct",
   "Live TV playlists": "Playlists de TV en direct",
-  "Look any of them up on Charity Navigator": "Recherchez-les sur Charity Navigator",
-  "Looking for Harbor in your browser, the phone remote, or the manga reader remote? They moved to the Remotes page.":
-    "Vous cherchez Harbor dans votre navigateur, la télécommande sur téléphone ou la télécommande du lecteur de mangas ? Elles se trouvent désormais sur la page Télécommandes.",
   "Manage subtitle addons in Streaming sources":
     "Gérer les extensions de sous-titres dans Sources de streaming",
   "Managed Plex, Emby, or Jellyfin, running in minutes with no hardware and no Docker.":
     "Plex, Emby ou Jellyfin entièrement géré, opérationnel en quelques minutes, sans matériel ni Docker.",
-  "Manga browse cache": "Cache de navigation des mangas",
-  "Manga reader remote": "Télécommande du lecteur de mangas",
   Maximize: "Agrandir",
   Maximum: "Maximum",
   Minimal: "Minimal",
@@ -301,7 +273,6 @@ const settingsFill: Record<string, string> = {
   "Moving the window": "Déplacement de la fenêtre",
   'Name each image file after its award ID and put them in a .zip, then use "Import a .zip pack" above. No JSON, no hosting needed. Harbor matches each file to its award, stores it locally, resizes it, and skips anything it doesn\'t recognize.':
     "Nommez chaque fichier image d’après l’identifiant de sa récompense et placez-les dans un fichier .zip, puis utilisez « Importer un pack .zip » ci-dessus. Aucun JSON ni hébergement n’est nécessaire. Harbor associe chaque fichier à sa récompense, le stocke localement, le redimensionne et ignore tout ce qu’il ne reconnaît pas.",
-  "Native-style hybrid bar": "Barre hybride de style natif",
   "Neural upscalers, sharpeners, and HDR tone-mapping ported for mpv. Each is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
     "Outils neuronaux de mise à l’échelle, d’accentuation et de mappage tonal HDR adaptés à mpv. Chacun est hébergé par son auteur et non intégré à Harbor. Téléchargez ceux que vous souhaitez, Harbor les enchaîne dans le bon ordre et les applique dans le lecteur.",
   "Never contact the community server in either direction. Nothing is looked up and nothing is contributed from this device.":
@@ -310,10 +281,6 @@ const settingsFill: Record<string, string> = {
     "Aucune affiliation, aucun lien de parrainage, et Harbor n’en tire aucun bénéfice. Ce sont simplement des endroits où votre argent est plus utile qu’ici.",
   "No cast photos are available for this title.":
     "Aucune photo de la distribution n’est disponible pour ce titre.",
-  "No Docker, no server, nothing to configure.":
-    "Pas de Docker, pas de serveur, rien à configurer.",
-  "None installed yet. Add Stremio subtitle addons under Streaming sources.":
-    "Aucune n’est installée pour le moment. Ajoutez des extensions de sous-titres Stremio dans Sources de streaming.",
   "Not installed": "Non installé",
   "Nothing connected yet. Scan a code with your phone.":
     "Aucun appareil connecté pour le moment. Scannez un code avec votre téléphone.",
@@ -321,7 +288,6 @@ const settingsFill: Record<string, string> = {
     "Une version bêta vous pose problème ? Choisissez ci-dessous une version antérieure et lancez son programme d’installation par-dessus votre version actuelle. Votre bibliothèque, vos réglages et vos téléchargements restent intacts.",
   "One switch powers everything on this page: the web app, the phone remote, and the manga reader remote.":
     "Un seul interrupteur active tout sur cette page : l’application Web, la télécommande sur téléphone et celle du lecteur de mangas.",
-  "One-off donation": "Don ponctuel",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     "N’afficher « Continuer la lecture » que pour le profil actif. Chaque profil ne voit que sa propre progression, afin que ce que vous regardez reste masqué aux autres profils qui partagent ce compte Stremio.",
   "Only start the P2P engine when needed": "Ne démarrer le moteur P2P qu’en cas de besoin",
@@ -335,10 +301,8 @@ const settingsFill: Record<string, string> = {
     "Playlists, guide des programmes et informations sur les séries analysés. Nouveau téléchargement à la prochaine ouverture.",
   "Paste your SUBDL API key": "Collez votre clé API SUBDL",
   "Paste your Subsource API key": "Collez votre clé API Subsource",
-  "Pattern (e.g. \\bremux\\b)": "Motif (p. ex. \\bremux\\b)",
   "People have offered plenty of times and the answer has stayed no. If you were going to send something, send it to ElfHosted above so the infrastructure stays up, or to one of the charities below. Both do more good than paying me would.":
     "Beaucoup de personnes ont déjà proposé et la réponse est toujours restée non. Si vous comptiez envoyer quelque chose, faites plutôt un don à ElfHosted ci-dessus pour maintenir l’infrastructure, ou à l’une des associations caritatives ci-dessous. Dans les deux cas, ce sera plus utile que de me payer.",
-  "Performance notice": "Avis sur les performances",
   "Periodically match faces in the current frame against the cast to show who is on screen now. On-device, nothing leaves your machine. Uses a little more CPU while playing.":
     "Compare périodiquement les visages de l’image actuelle à ceux de la distribution pour indiquer qui est à l’écran. Tout se fait sur l’appareil, aucune donnée ne quitte votre machine. Utilise un peu plus de CPU pendant la lecture.",
   "Phone remote": "Télécommande sur téléphone",
@@ -359,7 +323,6 @@ const settingsFill: Record<string, string> = {
   Quality: "Qualité",
   "Raise this only if your TV cuts off the edges of the picture.":
     "Augmentez cette valeur uniquement si votre téléviseur rogne les bords de l’image.",
-  "Rather not set any of this up?": "Vous préférez ne rien configurer ?",
   "Remembered source lists per title. Clears stale results after changing addons or debrid.":
     "Listes de sources mémorisées pour chaque titre. Efface les résultats obsolètes après une modification des extensions ou du service de débridage.",
   "Remotes are served by the desktop app. Open these settings on your computer's Harbor to get the links.":
@@ -379,10 +342,8 @@ const settingsFill: Record<string, string> = {
   "Scan with your phone to sign in without typing on the remote.":
     "Scannez avec votre téléphone pour vous connecter sans rien saisir sur la télécommande.",
   Screen: "Écran",
-  Screensaver: "Économiseur d’écran",
   "Second line size": "Taille de la deuxième ligne",
   "Second subtitle language": "Deuxième langue des sous-titres",
-  "See what you get": "Voir ce que vous obtenez",
   "Serve Harbor on your network": "Diffuser Harbor sur votre réseau",
   "Set up Live TV": "Configurer la TV en direct",
   "Settings storage": "Stockage des paramètres",
@@ -410,7 +371,6 @@ const settingsFill: Record<string, string> = {
   Solid: "Uni",
   "Sources Harbor flagged as broken. Clear to give them another chance.":
     "Sources signalées comme défectueuses par Harbor. Effacez la liste pour leur donner une nouvelle chance.",
-  "Start after": "Démarrer après",
   "Storage overview": "Vue d’ensemble du stockage",
   "Stream picker cache": "Cache du sélecteur de flux",
   "Stream priority": "Priorité des flux",
@@ -425,7 +385,6 @@ const settingsFill: Record<string, string> = {
     "Soutenez ElfHosted ou Stremio, ou faites un don à l’une des associations ci-dessous, et le badge apparaîtra sur votre profil.",
   "Support Harbor": "Soutenir Harbor",
   "Support Stremio": "Soutenir Stremio",
-  "Sure?": "Vous êtes sûr ?",
   "SVP's files are here but its VapourSynth engine won't load ({err}). This usually means a stale VapourSynth entry or a missing Microsoft VC++ runtime. Reinstall SVP, or install the latest \"Visual C++ Redistributable (x64)\" from Microsoft, then reopen Harbor.":
     'Les fichiers de SVP sont présents, mais son moteur VapourSynth ne se charge pas ({err}). Cela indique généralement une entrée VapourSynth obsolète ou l’absence de l’environnement d’exécution Microsoft VC++. Réinstallez SVP ou installez la dernière version de "Visual C++ Redistributable (x64)" de Microsoft, puis rouvrez Harbor.',
   "Sync, themes and friends": "Synchronisation, thèmes et amis",
@@ -438,13 +397,9 @@ const settingsFill: Record<string, string> = {
   "Time only, with a subtle shadow.": "Heure uniquement, avec une ombre discrète.",
   "TMDB API key": "Clé API TMDB",
   "TMDB did not accept that key.": "TMDB n’a pas accepté cette clé.",
-  "To get a Charity badge, forward your donation receipt or invoice to":
-    "Pour obtenir un badge Charity, transférez votre reçu ou votre facture de don à",
   "Top of the screen": "En haut de l’écran",
   "Top-right controls": "Commandes en haut à droite",
-  "Trial for ${n}": "Essai pendant ${n}",
   "True fullscreen": "Plein écran réel",
-  "Try it for ${n}": "Essayez pendant ${n}",
   "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.":
     "Intégrez discrètement des boutons de fenêtre sobres et natifs dans le coin supérieur, avec des libellés au survol. Sur macOS, ils prennent la forme de pastilles tricolores. Ils se fondent dans Harbor tout en donnant l’impression d’appartenir à la barre de titre de votre système.",
   "Turn off the native window title bar above to use Harbor's hybrid bar instead.":
@@ -465,8 +420,6 @@ const settingsFill: Record<string, string> = {
     "Utilisez le verre liquide pour la pastille de recherche et les flèches de défilement des lignes. Les réglages d’apparence ci-dessous s’appliquent à toutes les surfaces en verre de Harbor.",
   "Use model": "Utiliser le modèle",
   "Uses your theme's accent color.": "Utilise la couleur d’accentuation de votre thème.",
-  "View community award packs": "Afficher les packs de récompenses de la communauté",
-  "View community badge packs": "Afficher les packs de badges de la communauté",
   "Watched badge": "Badge Vu",
   "What fills the hero. Trending is a fresh top list from Harbor, refreshed through the day. Classic uses your own Home rows.":
     "Ce qui remplit la bannière principale. Tendances affiche un classement récent de Harbor, actualisé tout au long de la journée. Classique utilise vos propres rangées de l’Accueil.",
@@ -484,29 +437,22 @@ const settingsFill: Record<string, string> = {
     "Tant que les mises à jour bêta sont activées, Harbor vous proposera à nouveau la version la plus récente lors de sa prochaine vérification. Désactivez les mises à jour bêta ci-dessus pour conserver une version antérieure.",
   "Who keeps the lights on, what Harbor is built on, and where to put money if you want to.":
     "Qui fait vivre Harbor, les technologies sur lesquelles il repose et où faire un don si vous le souhaitez.",
-  "Who keeps this running": "Qui fait tourner tout ça",
   "Who pays for the servers, and where to put money if you want to.":
     "Qui finance les serveurs et où faire un don si vous le souhaitez.",
-  "with your @handle in the body so we can match it to your account.":
-    "avec votre identifiant @handle dans le corps du message afin que nous puissions l’associer à votre compte.",
   Wyzie: "Wyzie",
   "X-Ray (experimental)": "X-Ray (expérimental)",
   "X-Ray needs a TMDB key": "X-Ray nécessite une clé TMDB",
   "X-Ray reads the cast and their photos from TMDB. Without a TMDB key there is no cast to match against. Add your free key under Library & metadata.":
     "X-Ray récupère les membres de la distribution et leurs photos depuis TMDB. Sans clé TMDB, aucune distribution ne peut servir de référence. Ajoutez votre clé gratuite dans Bibliothèque et métadonnées.",
   "Your avatar and name across Harbor.": "Votre avatar et votre nom dans tout Harbor.",
-  "Your own private {name}, bundled with Debridge": "Votre {name} privé, fourni avec Debridge",
   "Your Stremio library": "Votre médiathèque Stremio",
   "{count} added": "{count} ajoutés",
-  "{count} installed. Add or remove them under Streaming sources.":
-    "{count} installés. Ajoutez-les ou supprimez-les dans Sources de streaming.",
   "{n} addons don't provide streams and aren't listed.":
     "{n} extensions ne fournissent aucun flux et ne sont pas répertoriées.",
   "{n} addons run for you, with Debridge included: TorBox and Usenet accounts, so there is no debrid service to buy separately.":
     "{n} extensions fonctionnent pour vous, avec Debridge inclus : comptes TorBox et Usenet. Aucun service de débridage ne doit donc être acheté séparément.",
   "{n} badges": "{n} badges",
   "{n} sec": "{n} s",
-  "{quota} available": "{quota} disponibles",
 };
 
 export default settingsFill;

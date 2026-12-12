@@ -14,21 +14,17 @@ const sync: Record<string, string> = {
   "Add to Simkl": "Zu Simkl hinzufügen",
   "Add {title} to AniList": "{title} zu AniList hinzufügen",
   "Add {title} to Simkl": "{title} zu Simkl hinzufügen",
-  "AniList rows": "AniList-Reihen",
   "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.":
     "Bei jedem, der diesen Link in Harbor öffnet, werden die Relay-URL und der Raumcode automatisch eingetragen.",
-  "Bring your lists with you": "Deine Listen mitnehmen",
   Chat: "Chat",
   "Close invite link panel": "Einladungslink-Bereich schließen",
   "Connect Trakt in settings first": "Verbinde zuerst Trakt in den Einstellungen",
   "Copy invite link": "Einladungslink kopieren",
   "Copy room code": "Raumcode kopieren",
-  "Could not read the subtitle file": "Untertiteldatei konnte nicht gelesen werden",
   "Couldn't reach AniList. Try refreshing.":
     "AniList konnte nicht erreicht werden. Versuche, die Ansicht zu aktualisieren.",
   "Couldn't reach Simkl": "Simkl konnte nicht erreicht werden",
   Discard: "Verwerfen",
-  "Discard sync?": "Synchronisierung verwerfen?",
   "Disconnect AniList? Your lists will stop showing on the Anime page until you reconnect.":
     "Verbindung zu AniList trennen? Deine Listen werden nicht mehr auf der Anime-Seite angezeigt, bis du die Verbindung wiederherstellst.",
   "Every collection": "Jede Sammlung",
@@ -55,10 +51,8 @@ const sync: Record<string, string> = {
   "Most-anticipated upcoming releases on Trakt":
     "Mit größter Spannung erwartete kommende Veröffentlichungen auf Trakt",
   "My Trakt watchlist": "Meine Trakt-Merkliste",
-  "My list": "Meine Liste",
   MyAnimeList: "MyAnimeList",
   "No Simkl premieres this month": "Diesen Monat keine Simkl-Premieren",
-  "No subtitle cues available": "Keine Untertitel-Einblendungen verfügbar",
   "None of Trakt's most-anticipated upcoming releases land in this month. Try a different month.":
     "Keine der laut Trakt am meisten erwarteten Neuerscheinungen erscheint in diesem Monat. Probiere einen anderen Monat.",
   "Nothing on Simkl this month": "Diesen Monat nichts auf Simkl",
@@ -71,13 +65,9 @@ const sync: Record<string, string> = {
   "Open invite link panel": "Einladungslink-Bereich öffnen",
   "Open relay settings": "Relay-Einstellungen öffnen",
   "Paste invite link": "Einladungslink einfügen",
-  "Pick a line when you hear it (1/2)": "Wähle eine Untertitelzeile aus, sobald du sie hörst (1/2)",
-  "Pick another line near the end (2/2)":
-    "Wähle eine andere Untertitelzeile kurz vor dem Ende aus (2/2)",
   "Player not ready": "Player nicht bereit",
   "Prompts guests to choose instead of auto-matching":
     "Fordert Gäste zur Auswahl auf, statt sie automatisch zuzuordnen.",
-  "Ready to save": "Speicherbereit",
   "Redeploy it to get the latest Watch Together fixes. Harbor's public relay updates on its own.":
     "Stelle es erneut bereit, um die neuesten Korrekturen für Watch Together zu erhalten. Harbors öffentliches Relay aktualisiert sich selbst.",
   "Relay outdated. Your self-hosted relay is running an older version.":
@@ -85,7 +75,6 @@ const sync: Record<string, string> = {
   "Remove from AniList": "Aus AniList entfernen",
   "Room code": "Raumcode",
   "Save (single anchor)": "Speichern (einzelner Anker)",
-  "Save with one anchor?": "Mit nur einem Anker speichern?",
   "Saved locally. Connect Trakt in Settings to sync.":
     "Lokal gespeichert. Verbinde Trakt in den Einstellungen, um zu synchronisieren.",
   "Say hi.": "Sag hallo.",
@@ -107,12 +96,8 @@ const sync: Record<string, string> = {
   "Starting…": "Wird gestartet…",
   "Sync and track movies, shows, and anime across everything you use. Harbor marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.":
     "Synchronisiere und verwalte Filme, Serien und Anime über alle von dir genutzten Dienste hinweg. Harbor markiert abgeschlossene Titel auf Simkl als angesehen und hält deine Merkliste synchron. Kostenlos auf simkl.com.",
-  "Sync subtitles via text": "Untertitel anhand von Text synchronisieren",
   "Sync unavailable": "Synchronisierung nicht verfügbar",
-  "Sync via text": "Anhand von Text synchronisieren",
   "Synced to Trakt": "Mit Trakt synchronisiert",
-  "Text sync unavailable for embedded tracks":
-    "Untertitelsynchronisierung ist für eingebettete Untertitel nicht verfügbar",
   "Text-based sync": "Textbasierte Synchronisierung",
   "Top 100 on AniList": "Top 100 auf AniList",
   "Trakt has no upcoming releases for your watchlist this month. Past months and dates more than six months out aren't covered by Trakt's calendar feed.":
@@ -122,10 +107,6 @@ const sync: Record<string, string> = {
   "Unavailable for embedded tracks": "Für eingebettete Spuren nicht verfügbar",
   "Watch Together needs a relay.": "Für „Gemeinsam ansehen“ ist ein Relay-Server erforderlich.",
   "Watch together": "Gemeinsam ansehen",
-  "You have unsaved anchors. They will be lost.":
-    "Du hast ungespeicherte Anker. Sie gehen verloren.",
-  "You picked only one anchor. This applies a constant shift (no FPS-drift correction). Continue?":
-    "Du hast nur einen Ankerpunkt ausgewählt. Dadurch wird eine konstante Verschiebung angewendet (keine Korrektur der FPS-Abweichung). Fortfahren?",
   "Your AniList is empty": "Deine AniList ist leer",
   "Your AniList: {name}": "Dein AniList: {name}",
   "Your Simkl plan-to-watch list has no episodes airing this month. Switch to All upcoming to browse everything.":

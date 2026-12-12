@@ -13,8 +13,6 @@ const settingsFill: Record<string, string> = {
     "أي معرّف نموذج من console.groq.com/docs/models يعمل هنا.",
   "Any model id from openrouter.ai/models works here, including :free variants.":
     "أي معرّف نموذج من openrouter.ai/models يعمل هنا، بما في ذلك متغيّرات :free.",
-  ". Works without a key at low volume; add a key for higher quotas.":
-    ". يعمل دون مفتاح عند الاستخدام المنخفض؛ أضِف مفتاحًا للحصول على حصص أعلى.",
   "SVP's files are here but its VapourSynth engine won't load ({err}). This usually means a stale VapourSynth entry or a missing Microsoft VC++ runtime. Reinstall SVP, or install the latest \"Visual C++ Redistributable (x64)\" from Microsoft, then reopen Harbor.":
     'ملفات SVP موجودة هنا لكن يتعذّر تحميل محرّك VapourSynth الخاص به ({err}). يعني هذا عادةً وجود إدخال قديم لـ VapourSynth أو فقدان وقت تشغيل Microsoft VC++. أعِد تثبيت SVP، أو ثبّت أحدث إصدار من "Visual C++ Redistributable (x64)" من Microsoft، ثم أعِد فتح Harbor.',
   "Smooth motion runs on the bundled mpv engine in the Harbor desktop app. It has no effect in the browser.":
@@ -25,7 +23,6 @@ const settingsFill: Record<string, string> = {
   "Auto-sync subtitles": "مزامنة الترجمات تلقائيًا",
   "When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own. Off by default.":
     "عندما تظهر الترجمة مبكرة أو متأخرة، يقيس Harbor الكلام ويصحّح التوقيت من تلقاء نفسه. مُعطَّل افتراضيًا.",
-  "Let structural tiers auto-apply": "السماح بالتطبيق التلقائي للمستويات البنيوية",
   "Identity matches from content hashing and the community database always apply on their own. Timing worked out from the audio only offers a fix until it has earned trust. Turn this on to let those audio-derived fixes apply automatically too.":
     "تُطبَّق مطابقات الهوية الناتجة عن تجزئة المحتوى وقاعدة بيانات المجتمع دائمًا من تلقاء نفسها. أما التوقيت المُستنتَج من الصوت فيقترح إصلاحًا فقط إلى أن يكتسب الثقة. فعّل هذا الخيار لتُطبَّق تلك الإصلاحات المستمدة من الصوت تلقائيًا أيضًا.",
   "Drift monitor": "مراقب الانحراف",
@@ -52,7 +49,6 @@ const settingsFill: Record<string, string> = {
     "لا يتّصل بخادم المجتمع في أيّ اتجاه على الإطلاق. لا يُجرى أي استعلام ولا تُرسَل أي مساهمة من هذا الجهاز.",
   "Harbor ships a neutral trophy for every award. Install an icon pack or upload your own image per award to make them yours. Packs are hosted by whoever makes them, so the artwork is theirs, not bundled with Harbor.":
     "يأتي Harbor بكأس محايد لكل جائزة. ثبّت حزمة أيقونات أو ارفع صورتك الخاصة لكل جائزة لجعلها ملكك. تُستضاف الحزم من قِبل صانعيها، لذا فإنّ الأعمال الفنية ملكٌ لهم وليست مضمَّنة مع Harbor.",
-  "View community award packs": "عرض حزم جوائز المجتمع",
   "Icon packs and single-award art from the community":
     "حزم أيقونات وأعمال فنية لجائزة واحدة من المجتمع",
   "Upload an image per award, or name your zip files after the ID shown under each one (tap to copy). Natural names work too, so best_soundtrack, movie_of_the_year, etc. still match.":
@@ -132,8 +128,6 @@ const settingsFill: Record<string, string> = {
   "A subtle tvOS style light sweep across a poster when you hover it. Off by default; the card lift stays either way.":
     "تمريرة ضوء خفيفة بأسلوب tvOS عبر الملصق عند التمرير عليه. مُعطّل افتراضيًا؛ ويبقى ارتفاع البطاقة في كلتا الحالتين.",
   ", {hiddenCount} hidden": ", {hiddenCount} مخفية",
-  "Looking for Harbor in your browser, the phone remote, or the manga reader remote? They moved to the Remotes page.":
-    "هل تبحث عن Harbor في متصفّحك، أو أداة التحكّم عن بُعد بالهاتف، أو أداة التحكّم عن بُعد بقارئ المانغا؟ لقد انتقلت إلى صفحة أدوات التحكّم عن بُعد.",
   "X-Ray (experimental)": "X-Ray (تجريبي)",
   "Amazon-style X-Ray: open the cast while you watch and tap anyone for their bio and everything they have been in. On-device face matching to show who is on screen is coming next. Off by default.":
     "X-Ray بأسلوب Amazon: افتح قائمة طاقم العمل أثناء المشاهدة وانقر على أي شخص لعرض سيرته وكل ما شارك فيه. وتأتي لاحقًا مطابقة الوجوه على الجهاز لإظهار مَن يظهر على الشاشة. مُعطّلة افتراضيًا.",
@@ -165,7 +159,6 @@ const settingsFill: Record<string, string> = {
   "Phone remote": "جهاز تحكم عبر الهاتف",
   "Turns your phone into a remote for this computer: play, pause, seek, volume, and casting, all from the couch. Open the Wi-Fi address on your phone's browser.":
     "يحوّل هاتفك إلى جهاز تحكم عن بُعد لهذا الحاسوب: التشغيل والإيقاف المؤقت والتنقل ومستوى الصوت والبث، كل ذلك من الأريكة. افتح عنوان Wi-Fi في متصفّح هاتفك.",
-  "Manga reader remote": "جهاز تحكم في قارئ المانغا",
   "Control the manga flipbook from your phone while reading on the big screen: turn pages, zoom, and switch modes. The reader also shows this link while you read.":
     "تحكّم في دفتر تقليب المانجا من هاتفك أثناء القراءة على الشاشة الكبيرة: قلّب الصفحات، وكبّر، وبدّل الأوضاع. يعرض القارئ هذا الرابط أيضًا أثناء قراءتك.",
   "Flip the switch above and the phone remote and manga reader remote addresses appear here.":
@@ -181,12 +174,9 @@ const settingsFill: Record<string, string> = {
   "Neural upscalers, sharpeners, and HDR tone-mapping ported for mpv. Each is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
     "أدوات رفع الدقّة العصبية وأدوات زيادة الحدّة ومعالجة تدرّج ألوان HDR منقولة إلى mpv. كل منها مستضاف من مؤلّفه وغير مضمّن مع Harbor. نزّل ما تريده منها؛ يسلسلها Harbor بالترتيب الصحيح ويطبّقها في المشغّل.",
   Cleared: "تم المسح",
-  "Sure?": "هل أنت متأكد؟",
   "Storage overview": "نظرة عامة على التخزين",
   "Everything Harbor saves lives on this computer. If space runs low, clear a cache below; Harbor rebuilds them as you browse.":
     "كل ما يحفظه Harbor يبقى على هذا الكمبيوتر. إذا قلّت المساحة، امسح إحدى الذواكر المؤقتة أدناه؛ ويعيد Harbor بناءها أثناء تصفّحك.",
-  "App storage": "تخزين التطبيق",
-  "{quota} available": "{quota} متاح",
   "Settings storage": "تخزين الإعدادات",
   "Clear caches": "مسح الذواكر المؤقتة",
   "Safe to clear anytime. Nothing here touches your watch history, library, themes, or sign-ins.":
@@ -194,7 +184,6 @@ const settingsFill: Record<string, string> = {
   "Stream picker cache": "ذاكرة منتقي البثّ المؤقتة",
   "Remembered source lists per title. Clears stale results after changing addons or debrid.":
     "قوائم المصادر المحفوظة لكل عنوان. تُمسح النتائج القديمة بعد تغيير الإضافات أو debrid.",
-  "Manga browse cache": "ذاكرة تصفّح المانجا المؤقتة",
   "Cached chapter lists and browse pages. Downloads stay untouched.":
     "قوائم الفصول وصفحات التصفّح المخزّنة مؤقتًا. تبقى التنزيلات دون مساس.",
   "Live TV caches": "ذاكرة التخزين المؤقتة للتلفزيون المباشر",
@@ -208,21 +197,13 @@ const settingsFill: Record<string, string> = {
     "يُعيد إظهار المختارات في الشريط الرئيسي. يُعاد بناؤها ليلًا.",
   "Downloaded themes are managed in Theme & appearance. Video and manga downloads are managed on the Downloads page.":
     "تُدار السمات المُنزَّلة في السمة والمظهر. وتُدار تنزيلات الفيديو والمانجا في صفحة التنزيلات.",
-  "Pattern (e.g. \\bremux\\b)": "النمط (مثل \\bremux\\b)",
   "Downloaded from community": "المُنزَّلة من المجتمع",
-  "Badge art packs you installed from the community store. Remove one to put its badges back to default.":
-    "حزم فنون الشارات التي ثبّتها من متجر المجتمع. أزِل واحدة لإعادة شاراتها إلى الوضع الافتراضي.",
   "{n} badges": "{n} شارة",
   "Pack removed, badges back to default": "تمت إزالة الحزمة، وعادت الشارات إلى الوضع الافتراضي",
   "Remove pack": "إزالة الحزمة",
-  "View community badge packs": "عرض حزم شارات المجتمع",
   packs: "حزم",
   "Any Stremio subtitle addons you have installed are searched here too.":
     "يتم البحث هنا أيضًا في أي إضافات ترجمة من Stremio قمت بتثبيتها.",
-  "{count} installed. Add or remove them under Streaming sources.":
-    "{count} مثبَّتة. أضِفها أو أزِلها ضمن مصادر البث.",
-  "None installed yet. Add Stremio subtitle addons under Streaming sources.":
-    "لا توجد إضافات مثبّتة بعد. أضِف إضافات ترجمة Stremio ضمن مصادر البث.",
   "Subtitle sources": "مصادر الترجمة",
   "Harbor searches every source you enable at the same time, then merges and de-duplicates the results into one clean list. Turn a source off to stop pulling from it.":
     "يبحث Harbor في كل مصدر تُفعّله في الوقت نفسه، ثم يدمج النتائج ويزيل المكرّر منها في قائمة واحدة مرتّبة. عطِّل أي مصدر لإيقاف جلب النتائج منه.",
@@ -234,13 +215,9 @@ const settingsFill: Record<string, string> = {
     "فهرس ترجمة سريع من المجتمع. معطّل افتراضيًا؛ فعّله للحصول على تغطية إضافية للإصدارات الأحدث أو المتخصّصة.",
   "Subtitle addons": "إضافات الترجمة",
   SUBDL: "SUBDL",
-  "A large multi-language subtitle database. Off until you add your free SUBDL API key.":
-    "قاعدة بيانات ترجمة كبيرة متعدّدة اللغات. معطّلة حتى تُضيف مفتاح API المجاني الخاص بـ SUBDL.",
   "Paste your SUBDL API key": "الصِق مفتاح API الخاص بـ SUBDL",
   "Get a free key at subdl.com": "احصل على مفتاح مجاني من subdl.com",
   Subsource: "Subsource",
-  "A community subtitle source. Off until you add your Subsource API key.":
-    "مصدر ترجمة من المجتمع. معطّل حتى تُضيف مفتاح API الخاص بـ Subsource.",
   "Paste your Subsource API key": "الصِق مفتاح API الخاص بـ Subsource",
   "Get your key at subsource.net": "احصل على مفتاحك من subsource.net",
   "Manage subtitle addons in Streaming sources": "أدِر إضافات الترجمة في مصادر البث",
@@ -252,8 +229,6 @@ const settingsFill: Record<string, string> = {
   "Resolution posters are decoded at. High is sized to your screen with headroom and looks identical to full res while using far less memory; Balanced saves the most; Maximum keeps original resolution.":
     "الدقة التي يُفكّ بها ترميز الملصقات. «عالية» تُضبط على مقاس شاشتك مع هامش وتبدو مطابقة للدقة الكاملة مع استهلاك ذاكرة أقل بكثير؛ «متوازنة» هي الأكثر توفيرًا؛ «القصوى» تحافظ على الدقة الأصلية.",
   "Poster dock magnification": "تكبير رصيف الملصقات",
-  "Gently magnify nearby posters as you move across a poster row, like a dock. Off by default.":
-    "يكبّر الملصقات المجاورة بلطف أثناء تنقّلك عبر صف الملصقات، مثل الرصيف. معطّل افتراضيًا.",
   "Liquid Glass": "الزجاج السائل",
   "Use liquid glass": "استخدم الزجاج السائل",
   "Use liquid glass for the search pill and row scroll arrows. The appearance settings below are shared by glass surfaces across Harbor.":
@@ -269,11 +244,8 @@ const settingsFill: Record<string, string> = {
     "ما يملأ الواجهة المميّزة. «الرائج» قائمة جديدة بأبرز العناوين من Harbor، تتجدّد على مدار اليوم. «الكلاسيكي» يستخدم صفوفك الخاصّة في الصفحة الرئيسية.",
   Trakt: "Trakt",
   Classic: "الكلاسيكي",
-  Screensaver: "شاشة التوقّف",
   "When Harbor sits idle in the foreground, it drifts through cinematic backdrops with a clock and what's trending. Any movement or key brings you back. Off by default.":
     "عندما يبقى Harbor خاملًا في المقدّمة، ينساب عبر خلفيّات سينمائية مع ساعة وما هو رائج. أي حركة أو ضغطة مفتاح تُعيدك. معطّل افتراضيًا.",
-  "Ambient screensaver": "شاشة التوقّف المحيطية",
-  "Start after": "البدء بعد",
   "3 min": "3 دقائق",
   "5 min": "5 دقائق",
   "10 min": "10 دقائق",
@@ -281,7 +253,6 @@ const settingsFill: Record<string, string> = {
   "Moving the window": "تحريك النافذة",
   "Choose where you can grab Harbor to drag it around your screen.":
     "اختر من أين يمكنك الإمساك بـ Harbor لسحبه عبر الشاشة.",
-  "Native-style hybrid bar": "شريط هجين بأسلوب أصلي",
   "Turn off the native window title bar above to use Harbor's hybrid bar instead.":
     "عطّل شريط عنوان النافذة الأصلي أعلاه لاستخدام شريط Harbor الهجين بدلاً منه.",
   "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Harbor while feeling like your system's own title bar.":
@@ -335,30 +306,18 @@ const settingsFill: Record<string, string> = {
   "Top of the screen": "أعلى الشاشة",
   "Above the main line": "فوق السطر الأساسي",
   "Second line size": "حجم السطر الثاني",
-  "Get your own": "احصل على نسختك",
-  "Trial for ${n}": "جرّبه بـ ${n}",
-  ElfHosted: "ElfHosted",
   "Debridge is the part that finds you a working file. A TorBox and a Usenet account come with it, so you do not need to buy a debrid service separately. Already have Real-Debrid or AllDebrid? Plug it in instead.":
     "Debridge هو الجزء الذي يجد لك ملفًا يعمل. ويأتي معه حساب TorBox وحساب Usenet، فلا تحتاج إلى شراء خدمة debrid منفصلة. ولديك Real-Debrid أو AllDebrid؟ اربطه بدلًا من ذلك.",
-  "No Docker, no server, nothing to configure.": "بلا Docker، بلا خادم، ولا شيء لإعداده.",
-  "${n} for {days} days": "${n} لمدة {days} أيام",
-  "cancel anytime": "ألغِ متى شئت",
-  "Rather not set any of this up?": "تفضّل ألا تُعِدّ أيًّا من هذا؟",
-  "Get {name} hosted, plus {n} more addons.": "احصل على {name} مُستضافًا، و{n} إضافة أخرى.",
   "{n} addons run for you, with Debridge included: TorBox and Usenet accounts, so there is no debrid service to buy separately.":
     "{n} إضافة تعمل نيابةً عنك، مع Debridge: حسابا TorBox وUsenet، فلا توجد خدمة debrid تشتريها منفصلة.",
-  "Try it for ${n}": "جرّبه بـ ${n}",
-  "Hide this": "إخفاء",
   "Includes Comet, MediaFusion, AIOStreams, StremThru, Jackettio and more, plus TorBox and Usenet accounts. No Docker, no server, no config.":
     "يشمل Comet وMediaFusion وAIOStreams وStremThru وJackettio وغيرها، إضافةً إلى حسابَي TorBox وUsenet. بلا Docker، بلا خادم، بلا إعدادات.",
   "Support Harbor": "ادعم Harbor",
-  "Who keeps this running": "من يُبقي هذا يعمل",
   "Harbor's backend runs on ElfHosted. They took it on without being asked, and Harbor has never charged for anything.":
     "تعمل البنية الخلفية لـ Harbor على ElfHosted. تكفّلوا بها دون أن يُطلب منهم، ولم يتقاضَ Harbor يومًا مقابلًا عن أي شيء.",
   "If you want to put money somewhere and you use Harbor, an ElfHosted subscription is the most useful place for it. You get a managed instance, and the servers Harbor depends on stay paid for.":
     "إذا أردت إنفاق مالك في مكان ما وأنت تستخدم Harbor، فاشتراك ElfHosted هو الأجدى. تحصل على نسخة مُدارة، وتبقى الخوادم التي يعتمد عليها Harbor مدفوعة.",
   "Browse ElfHosted": "تصفّح ElfHosted",
-  "One-off donation": "تبرّع لمرة واحدة",
   "Donating to Harbor": "التبرّع لـ Harbor",
   "Short version: don't. Harbor takes no donations and no cut of anything on this page.":
     "باختصار: لا تفعل. لا يقبل Harbor التبرّعات ولا يأخذ أي حصة مما في هذه الصفحة.",
@@ -376,8 +335,6 @@ const settingsFill: Record<string, string> = {
     "يُبقي ذاكرة الإنترنت حيّة. وكان Harbor سيكون أفقر بدونها.",
   "Who pays for the servers, and where to put money if you want to.":
     "من يدفع تكاليف الخوادم، وأين تضع أموالك إن أردت.",
-  "Harbor's backend runs on ElfHosted. They run our servers at no cost to the community.":
-    "يعمل الخادم الخلفي لـ Harbor على ElfHosted. فهم يشغّلون خوادمنا دون أي تكلفة على المجتمع.",
   "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":
     "إبقاء الخادم الخلفي لـ Harbor متصلاً يكلّف مالاً حقيقياً، وتتكفّل ElfHosted بذلك حتى لا يضطر المجتمع لتحمّله. الاشتراك هو أفضل طريقة لاستمرار ذلك، وهو ليس تبرعاً. فأنت تحصل على بنية تحتية حقيقية لإعداداتك الخاصة، ويبقى Harbor ممولاً في الوقت نفسه.",
   "Private Stremio add-ons with 10x the rate limits and built-in stream proxying, from $9 a month.":
@@ -390,7 +347,6 @@ const settingsFill: Record<string, string> = {
     "نسخ احتياطي يومي وتحديثات تلقائية ومراقبة، كل ذلك يُدار نيابةً عنك.",
   "Month to month, cancel anytime, and you can try the whole thing for $1 for a week.":
     "شهرياً، وتلغي في أي وقت، ويمكنك تجربة كل ذلك مقابل 1$ لمدة أسبوع.",
-  "See what you get": "شاهد ما ستحصل عليه",
   "Short version: don't. Harbor takes no donations.": "باختصار: لا تفعل. Harbor لا يقبل التبرعات.",
   "If you were going to send something, send it to ElfHosted above so the servers stay paid for, or to one of the charities below. Both do more good with it.":
     "إن كنت تنوي إرسال شيء، فأرسله إلى ElfHosted أعلاه لإبقاء الخوادم مدفوعة، أو إلى إحدى الجمعيات الخيرية أدناه. كلاهما يصنع خيراً أكبر به.",
@@ -401,11 +357,6 @@ const settingsFill: Record<string, string> = {
   "For donating to a charity.": "لتبرّعك لجمعية خيرية.",
   "Charity $100+": "خيري $100+",
   "For giving more than $100 to charity.": "لتبرّعك بأكثر من 100$ للأعمال الخيرية.",
-  "For an active ElfHosted subscription.": "لاشتراك نشِط في ElfHosted.",
-  "To get a Charity badge, forward your donation receipt or invoice to":
-    "للحصول على شارة الخير، أعد توجيه إيصال تبرّعك أو فاتورته إلى",
-  "with your @handle in the body so we can match it to your account.":
-    "مع ذكر @handle الخاص بك في نص الرسالة حتى نتمكن من ربطها بحسابك.",
   "Childhood cancer research and treatment. Families are never billed for care, travel, housing, or food.":
     "أبحاث وعلاج سرطان الأطفال. لا تُحاسَب العائلات أبداً على العلاج أو السفر أو السكن أو الطعام.",
   "Funds research into less toxic, more targeted treatments for childhood cancer.":
@@ -414,7 +365,6 @@ const settingsFill: Record<string, string> = {
     "تدافع عن الخصوصية وحرية التعبير والإنترنت المفتوح، في المحاكم وفي الشيفرة.",
   "Emergency medical care in crisis zones, independent of politics.":
     "رعاية طبية طارئة في مناطق الأزمات، بمعزل عن السياسة.",
-  "Look any of them up on Charity Navigator": "ابحث عن أيٍّ منها على Charity Navigator",
   "Built on Stremio": "مبني على Stremio",
   "Harbor would not be possible without Stremio. It is the foundation everything here is built on.":
     "لم يكن Harbor ليصبح ممكناً لولا Stremio. فهو الأساس الذي بُني عليه كل شيء هنا.",
@@ -423,11 +373,8 @@ const settingsFill: Record<string, string> = {
   "Support Stremio": "دعم Stremio",
   "Stremio Supporters get a special badge on their Harbor profile.":
     "يحصل داعمو Stremio على شارة خاصة في ملفهم الشخصي على Harbor.",
-  "Your own private {name}, bundled with Debridge": "نسختك الخاصة من {name}، مع Debridge",
   "Who keeps the lights on, what Harbor is built on, and where to put money if you want to.":
     "من يُبقي الخوادم تعمل، وعلى ماذا بُني Harbor، وأين تضع أموالك إن أردت.",
-  "If you were going to send something, send it to ElfHosted or Stremio above, or to one of the charities below. They all do more good with it.":
-    "إن كنت تنوي إرسال شيء، فأرسله إلى ElfHosted أو Stremio أعلاه، أو إلى إحدى الجمعيات الخيرية أدناه. كلها تصنع خيراً أكبر به.",
   "Support ElfHosted or Stremio, or give to any charity below, and the badge lands on your profile.":
     "ادعم ElfHosted أو Stremio، أو تبرّع لأي جمعية خيرية أدناه، وستظهر الشارة في ملفك الشخصي.",
   "Fullscreen clock": "ساعة ملء الشاشة",
@@ -502,7 +449,6 @@ const settingsFill: Record<string, string> = {
   "Type a key on this TV": "كتابة مفتاح على هذا التلفاز",
   "Your Stremio library": "مكتبتك في Stremio",
   "{count} added": "تمت إضافة {count}",
-  "Performance notice": "تنبيه حول الأداء",
   "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
     "يحمّل مسح الوجوه المباشر نماذج ذكاء اصطناعي على جهازك، وقد يزيد بشكل ملحوظ من استهلاك الذاكرة والمعالج وبطاقة الرسوميات أثناء التشغيل. عطّله إذا أصبح Harbor بطيئاً أو ارتفعت حرارة جهازك.",
 };

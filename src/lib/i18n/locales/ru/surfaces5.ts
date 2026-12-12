@@ -19,45 +19,18 @@ const surfaces5: Record<string, string> = {
   "Harbor Relay docs": "Документация по ретранслятору Harbor",
   "Harbor test message ({service}). If you can read this, your webhook is wired up.":
     "Тестовое сообщение Harbor ({service}). Если вы его видите, вебхук подключён.",
-  "Use a TTF, OTF, WOFF or WOFF2 file.": "Используйте файл TTF, OTF, WOFF или WOFF2.",
-  "That font is over 32 MB. Try a lighter file.":
-    "Размер этого шрифта превышает 32 МБ. Выберите файл меньшего размера.",
-  "That file is not a valid font.": "Этот файл не является допустимым шрифтом.",
-  "Adding font…": "Добавление шрифта…",
-  "TTF, OTF, WOFF or WOFF2": "TTF, OTF, WOFF или WOFF2",
   "Browsing the theme library": "Просмотр библиотеки тем",
   "This theme is missing a color ({color}).": "В этой теме отсутствует цвет ({color}).",
-  "This file isn't a readable theme.": "Не удалось прочитать тему из этого файла.",
-  "This file isn't a Harbor theme.": "Этот файл не является темой Harbor.",
   "Theme is missing a name.": "У темы отсутствует название.",
-  "This theme's preview colors look invalid.":
-    "Цвета предварительного просмотра этой темы некорректны.",
   "This theme is missing its colors.": "В этой теме отсутствуют цвета.",
   "This theme file is missing a name.": "В файле темы отсутствует название.",
   "This theme file is missing its colors.": "В файле темы отсутствуют цвета.",
-  "Zipped themes aren't supported yet. Drop the theme file directly.":
-    "Темы в ZIP-архивах пока не поддерживаются. Перетащите непосредственно файл темы.",
-  "{name} +{count} more ({format})": "{name} и ещё {count} ({format})",
-  "{name} ({format})": "{name} ({format})",
-  "Could not read file": "Не удалось прочитать файл",
-  'Designing "{name}"': "Редактирование темы «{name}»",
-  "Designing a theme": "Создание темы",
-  "Theme Studio": "Студия тем",
-  "Save theme": "Сохранить тему",
-  "Edit theme": "Изменить тему",
   "Leave without saving?": "Выйти без сохранения?",
-  "Your changes to this theme aren't saved yet. They'll be lost if you leave now.":
-    "Изменения этой темы ещё не сохранены. Если выйти сейчас, они будут потеряны.",
   "Keep editing": "Продолжить редактирование",
   "Click to edit": "Нажмите, чтобы изменить",
   Tight: "Компактно",
   Mid: "Средне",
   Wide: "Широко",
-  "Max {count} files.": "Не более {count} файлов.",
-  "{name} is over 100 MB.": "Размер файла {name} превышает 100 МБ.",
-  "{name} is not an image or video.": "{name} не является изображением или видео.",
-  "PNG, JPG, WebP, GIF, MP4, WebM, MOV. Up to {count} files, 100 MB each.":
-    "PNG, JPG, WebP, GIF, MP4, WebM, MOV. До {count} файлов по 100 МБ каждый.",
   M: "м",
   D: "д",
   H: "ч",
@@ -137,7 +110,6 @@ const surfaces5: Record<string, string> = {
   "Show {name}": "Показать {name}",
   "Tap a profile to switch": "Нажмите профиль, чтобы переключиться",
   "Connect to your computer to switch": "Подключитесь к компьютеру, чтобы переключиться",
-  "Hide {title}": "Скрыть {title}",
   "Implement the {provider} object: popular, search, detail, chapters, {contentMethod}, and optional tags. Nothing else.":
     "Реализуйте объект {provider}: popular, search, detail, chapters, {contentMethod} и необязательные tags. Ничего больше.",
   "Reach HTTP sources with harbor.http(url, opts), binary gRPC sources with harbor.grpc(url, protobufBytes, opts), and parse HTML with harbor.parseHtml(html). There is no fetch, DOM, or storage in the sandbox.":
@@ -149,7 +121,6 @@ const surfaces5: Record<string, string> = {
   "All topics": "Все темы",
   "Question {current} of {total}": "Вопрос {current} из {total}",
   "{score} right": "Правильных ответов: {score}",
-  "Loading chapter…": "Загрузка главы…",
   "(empty body)": "(пустое тело ответа)",
   "HTTP {status}: {body}": "HTTP {status}: {body}",
   "Network error": "Ошибка сети",
@@ -219,9 +190,6 @@ const surfaces5: Record<string, string> = {
   "Source mode": "Режим источников",
   "Use debrid/addon sources and fall back to peer-to-peer":
     "Использовать источники debrid и дополнений, а при их недоступности переходить на peer-to-peer",
-  "Only addon/debrid sources, never peer-to-peer":
-    "Только источники дополнений/debrid, без peer-to-peer",
-  "Only peer-to-peer torrent sources": "Только торрент-источники peer-to-peer",
   "an addon": "дополнение",
   "a title": "название",
   "{name} wants you here": "{name} приглашает вас сюда",
@@ -263,8 +231,6 @@ const surfaces5: Record<string, string> = {
   "500px (recommended)": "500 px (рекомендуется)",
   "780px (large)": "780 px (большой)",
   "780px (small)": "780 px (маленький)",
-  "A local folder": "Локальная папка",
-  "Advanced: build a plugin": "Для опытных: создайте плагин",
   "Also Known As": "Другие названия",
   "Back in Harbor: Manga > Set up a source > Your server, and paste your server address (for example {localUrl}, or your LAN IP if it runs on another machine, e.g. {lanUrl}).":
     "Вернитесь в Harbor и выберите «Манга > Настроить источник > Ваш сервер», затем вставьте адрес сервера, например {localUrl}. Если сервер работает на другом устройстве, укажите его IP-адрес в локальной сети, например {lanUrl}.",
@@ -272,35 +238,24 @@ const surfaces5: Record<string, string> = {
   "Couldn't save that font. It may be invalid, or storage is full.":
     "Не удалось сохранить этот шрифт. Возможно, файл повреждён или хранилище заполнено.",
   "Download and run Suwayomi Server:": "Скачайте и запустите Suwayomi Server:",
-  "Every source you enable in Suwayomi then shows up in Harbor. Suwayomi keeps its extensions updated when a site changes, so they keep working.":
-    "Все источники, включённые в Suwayomi, затем появятся в Harbor. Suwayomi обновляет расширения при изменениях на сайтах, поэтому они продолжают работать.",
-  "Everything else, through your own server (Suwayomi)":
-    "Все остальные источники через собственный сервер (Suwayomi)",
   "Expand {title} image": "Развернуть изображение «{title}»",
-  "Getting manga sources into Harbor": "Добавление источников манги в Harbor",
   "Harbor also has an experimental plugin runtime. If you want to write a source plugin, see {path} in the Harbor repository. Only install plugins from repositories you trust.":
     "Harbor также поддерживает экспериментальную среду выполнения плагинов. Если вы хотите написать плагин источника, ознакомьтесь с файлом {path} в репозитории Harbor. Устанавливайте плагины только из доверенных репозиториев.",
   "Harbor ships no manga and no scrapers. It is a reader. You bring the sources, and what those sources contain belongs to whoever runs them, not to Harbor. There are two ways to add sources.":
     "Harbor не поставляет мангу и скраперы, это приложение для чтения. Источники добавляете вы, а за их содержимое отвечают владельцы этих источников, а не Harbor. Добавить источники можно двумя способами.",
   "Import failed": "Не удалось импортировать",
-  "It serves a web UI at {url}": "Веб-интерфейс сервера доступен по адресу {url}",
   "Manga > Set up a source > Local folder, and choose a folder of manga you already own (CBZ files or folders of images).":
     "Откройте «Манга > Настроить источник > Локальная папка» и выберите папку с принадлежащей вам мангой: файлами CBZ или папками с изображениями.",
   "Native Title": "Оригинальное название",
   "Open {url} in a browser. Go to the Extensions / Browse area, add a community source repository, then install the sources you want (hundreds are available). Suwayomi uses the same extension repos the Mihon / Tachiyomi ecosystem does.":
     "Откройте {url} в браузере. Перейдите в раздел «Расширения / Обзор», добавьте репозиторий источников сообщества, затем установите нужные источники, их доступны сотни. Suwayomi использует те же репозитории расширений, что и экосистема Mihon / Tachiyomi.",
   "SIMKL rating picker": "Выбор оценки SIMKL",
-  "Sharing diagnostics": "Передача диагностических данных",
   "That font is {size} MB. Max is 4 MB.":
     "Размер этого шрифта составляет {size} МБ. Максимальный размер: 4 МБ.",
-  "This is how you get hundreds of community sources.":
-    "Так можно получить доступ к сотням источников сообщества.",
   'Unsupported font type ".{extension}". Use TTF, OTF, WOFF, or WOFF2.':
     "Тип шрифта «.{extension}» не поддерживается. Используйте TTF, OTF, WOFF или WOFF2.",
-  "#1 this week": "№ 1 на этой неделе",
   "An unexpected runtime error occurred.": "Произошла непредвиденная ошибка выполнения.",
   "Code: {code}": "Код: {code}",
-  "Could not load this request.": "Не удалось загрузить этот запрос.",
   "Detail:": "Подробности:",
   "Live channel: {group}": "Телеканал: {group}",
   "Message: {message}": "Сообщение: {message}",
@@ -308,7 +263,6 @@ const surfaces5: Record<string, string> = {
   "Platform: {platform}": "Платформа: {platform}",
   "Press T to chat...": "Нажмите T, чтобы открыть чат...",
   "Promise rejection": "Отклонение промиса",
-  "Staff pick": "Выбор редакции",
   'This file is in OneDrive. If "Files On-Demand" is on, the file is a cloud placeholder until it\'s downloaded. Right-click it in Explorer and pick':
     "Этот файл находится в OneDrive. Если включена функция «Файлы по запросу», до скачивания он остаётся облачным заполнителем. Щёлкните его правой кнопкой мыши в Проводнике и выберите",
   "Time: {time}": "Время: {time}",
@@ -396,27 +350,17 @@ const surfaces5: Record<string, string> = {
   "{name} returned an error ({code}).": "Сервис {name} вернул ошибку ({code}).",
   "Add as many Jellyfin, Emby, or Plex servers as you use.":
     "Добавьте столько серверов Jellyfin, Emby или Plex, сколько используете.",
-  "Add eBook sources from a repository you trust.":
-    "Добавляйте источники электронных книг из доверенного репозитория.",
   "All libraries": "Все библиотеки",
   "All servers": "Все серверы",
-  "Applied separately to each connection. Cached titles remain available when a server is offline.":
-    "Применяется отдельно к каждому подключению. Кэшированные материалы остаются доступными, когда сервер не в сети.",
   "Ask every time": "Спрашивать каждый раз",
   "Ask when more than one server has a copy, or always prefer a specific server.":
     "Спрашивать, если копия есть на нескольких серверах, или всегда отдавать предпочтение определённому серверу.",
   "Ask which server": "Спрашивать, какой сервер использовать",
-  "Automatic refresh": "Автоматическое обновление",
   "Available in {name}": "Доступно в {name}",
-  "Bring your own server-rendered library aboard.":
-    "Подключите собственную медиатеку с вашего сервера.",
   "Browse addon sources": "Просмотреть источники дополнений",
-  "Build your own library": "Создайте свою библиотеку",
   "Cached titles from this server will also be removed. Your media on the server will not be changed.":
     "Кэшированные материалы с этого сервера также будут удалены. Медиафайлы на сервере не изменятся.",
   "Choose where to watch": "Выберите, где смотреть",
-  "Choose whether Play asks, prefers this device, online sources, or one of your home servers.":
-    "Выберите, будет ли кнопка «Воспроизвести» спрашивать, отдавать предпочтение этому устройству, онлайн-источникам или одному из домашних серверов.",
   "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage.":
     "Подключите библиотеки Jellyfin, Emby и Plex на этом устройстве. Учётные данные хранятся во встроенном защищённом хранилище.",
   "Connect Jellyfin, Emby, or Plex in Streaming sources.":
@@ -429,18 +373,12 @@ const surfaces5: Record<string, string> = {
   "Connect server": "Подключить сервер",
   "Connecting to home servers…": "Подключение к домашним серверам…",
   "Connecting…": "Подключение…",
-  Connections: "Подключения",
   "Copy the X-Plex-Token value from the XML page URL.":
     "Скопируйте значение X-Plex-Token из URL XML-страницы.",
   Disable: "Отключить",
-  "Download media": "Скачать медиафайлы",
   "Download selected ({n})": "Скачать выбранное ({n})",
-  "Edge voices need the Harbor desktop app. Reading with the device voice.":
-    "Для голосов Edge требуется приложение Harbor для компьютера. Используется голос устройства.",
   "Edit home server": "Изменить домашний сервер",
-  Enrichment: "Дополнение метаданных",
   "Every…": "Каждые…",
-  "Featured book": "Рекомендуемая книга",
   "Harbor does not host any books. Open a folder on this device, install a source extension, or connect your own server. Metadata can describe a book, but a source is what lets Harbor open it.":
     "Harbor не размещает книги. Откройте папку на этом устройстве, установите расширение источника или подключите собственный сервер. Метаданные могут описать книгу, но открыть её в Harbor можно только через источник.",
   "Harbor opens Plex in your browser. Your Plex password is never entered in Harbor.":
@@ -471,10 +409,7 @@ const surfaces5: Record<string, string> = {
   "Prefer online streams": "Предпочитать онлайн-потоки",
   "Prefer this device": "Предпочитать это устройство",
   "Preferred home server": "Предпочтительный домашний сервер",
-  "Preparing narration audio": "Подготовка озвучивания",
-  "Read eBooks in Harbor": "Читайте электронные книги в Harbor",
   "Refresh interval in days": "Интервал обновления в днях",
-  "Refresh policy": "Режим обновления",
   "Remove folder?": "Удалить папку?",
   "Remove server": "Удалить сервер",
   "Remove {name}?": "Удалить {name}?",
@@ -488,10 +423,7 @@ const surfaces5: Record<string, string> = {
   "Sign in again": "Войти снова",
   "Sign in to Plex Web.": "Войдите в Plex Web.",
   "Sign in with Plex": "Войти через Plex",
-  "Sign in with Plex — Recommended": "Войти через Plex: рекомендуется",
-  "Signed in — enter your server address below": "Вход выполнен. Введите адрес сервера ниже.",
   "Switch quality without losing your place.": "Меняйте качество, не теряя место просмотра.",
-  "That voice": "Этот голос",
   "The current stream is still playing. Original remains available.":
     "Текущий поток продолжает воспроизводиться. Исходный вариант по-прежнему доступен.",
   "This token can be temporary. Sign in with Plex is recommended.":
@@ -503,8 +435,6 @@ const surfaces5: Record<string, string> = {
   "{n} episodes on home servers": "{n} серий на домашних серверах",
   "{n} episodes on home servers#one": "{n} серия на домашних серверах",
   "{n} episodes on home servers#few": "{n} серии на домашних серверах",
-  "{voice} could not be generated. {message}":
-    "Не удалось создать озвучивание голосом {voice}. {message}",
 };
 
 export default surfaces5;

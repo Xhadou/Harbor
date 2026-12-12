@@ -435,8 +435,6 @@ export default {
   "Watch on ESPN": "Xem trên ESPN",
   "Loading videos…": "Đang tải video…",
   "Videos are unavailable right now.": "Video hiện không khả dụng.",
-  "No matching clips were published by this feed.":
-    "Nguồn dữ liệu này chưa đăng đoạn phim phù hợp.",
   "Updated {time}": "Cập nhật {time}",
   "Racing series": "Hệ thống giải đua",
   "Starting grid": "Lưới xuất phát",

@@ -1,8 +1,6 @@
 const library: Record<string, string> = {
   "My library": "マイライブラリ",
   "Your collection.": "あなたのコレクションです。",
-  "Watchlist is what you've saved for later. History is everything you've watched. Local is files on your computer.":
-    "ウォッチリストは後で見るために保存した作品、履歴は視聴したすべての作品、ローカルはパソコン上のファイルです。",
   "Watchlist only": "ウォッチリストのみ",
   "Watchlist shows only saved titles": "保存した作品のみ表示",
   "In Watchlist": "ウォッチリストに追加済み",
@@ -37,7 +35,6 @@ const library: Record<string, string> = {
   Anticipated: "期待作",
   "Upcoming items from your watchlist": "ウォッチリストの今後の配信予定",
   "All upcoming needs a TMDB key": "「すべての配信予定」にはTMDBキーが必要です",
-  "What to include": "表示する項目",
   "Pick what you want in your calendar. Mix and match: tracked people, genres, streamers, countries, Trakt lists.":
     "カレンダーに表示する項目を選択してください。フォロー中の人物、ジャンル、配信サービス、国、Traktリストを自由に組み合わせられます。",
   "Pick it from the home view to follow.": "ホーム画面で選択するとフォローできます。",
@@ -72,8 +69,6 @@ const library: Record<string, string> = {
   "Couldn't reach Trakt. Try refreshing.": "Traktに接続できませんでした。更新してみてください。",
   "Simkl plan to watch": "Simklの視聴予定",
   "Simkl history": "Simkl視聴履歴",
-  "Nothing on your Simkl plan-to-watch yet.": "Simklの視聴予定リストはまだ空です。",
-  "No Simkl history yet.": "Simklの視聴履歴はまだありません。",
   "Couldn't reach Simkl. Try refreshing.": "Simklに接続できませんでした。更新してみてください。",
   "All upcoming": "すべての配信予定",
   "My Trakt": "マイTrakt",

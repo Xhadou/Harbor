@@ -10,7 +10,6 @@ const extra: Record<string, string> = {
   "{langs} only": "Chỉ {langs}",
   "{n} anime titles will be left out (Trakt has no IDs for them).":
     "{n} tựa anime sẽ bị bỏ qua (Trakt không có ID cho các tựa này).",
-  "{n} connected": "Đã kết nối {n}",
   "{n} day ago": "{n} ngày trước",
   "{n} days ago": "{n} ngày trước",
   "{n} episodes · {file}": "{n} tập · {file}",
@@ -25,7 +24,6 @@ const extra: Record<string, string> = {
   "{n} not matched": "{n} mục chưa khớp",
   "{n} option": "{n} tùy chọn",
   "{n} options": "{n} tùy chọn",
-  "{n} score badges enabled.": "Đã bật {n} huy hiệu điểm.",
   "{n} seasons": "{n} mùa",
   "{n} selected": "Đã chọn {n}",
   "{n} service needs attention": "{n} dịch vụ cần xử lý",
@@ -58,8 +56,6 @@ const extra: Record<string, string> = {
     "Một tab trình duyệt đã mở trên AniList. Hãy phê duyệt Harbor ở đó, rồi sao chép địa chỉ ở đầu tab (hoặc token nếu có hiển thị) và dán vào bên dưới.",
   "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
     "Một thẻ trình duyệt đã mở trên MyAnimeList. Hãy phê duyệt Harbor tại đó, rồi sao chép mã hoặc URL của trang và dán vào bên dưới.",
-  "A debrid service is connected. You'll get instant, high-quality streams.":
-    "Đã kết nối dịch vụ debrid. Bạn sẽ có luồng phát chất lượng cao tức thì.",
   "A grown-up can enter the parent PIN to keep watching.":
     "Người lớn có thể nhập mã PIN phụ huynh để tiếp tục xem.",
   "A safe, simple space: kid-friendly titles, big art, one-tap play, and a watch-time limit.":
@@ -84,14 +80,11 @@ const extra: Record<string, string> = {
     "Thêm khóa TMDB trong Cài đặt → Thư viện để tìm kiếm.",
   "Add a TMDB key to export metadata.": "Thêm khóa TMDB để xuất siêu dữ liệu.",
   "Add an ad starting at the current time": "Thêm quảng cáo bắt đầu tại thời điểm hiện tại",
-  "Add an MDBList API key to unlock this.": "Thêm khóa API MDBList để mở khóa tính năng này.",
   "Add to MAL": "Thêm vào MAL",
   "Add to watchlist": "Thêm vào danh sách xem",
   "Added {n} to your Harbor watchlist": "Đã thêm {n} vào danh sách xem Harbor",
   "Added to stremio-addons.net in the last 14 days":
     "Được thêm vào stremio-addons.net trong 14 ngày qua",
-  "Adds a blurred glass effect behind the stream picker panel.":
-    "Thêm hiệu ứng kính mờ phía sau bảng chọn luồng.",
   "Adds a Seasons/Arcs switch on shows that have a story-arc grouping (like One Piece), so you can browse by saga instead of scrolling seasons. Needs a TMDB key. Off by default.":
     "Thêm nút chuyển Mùa/Mạch truyện cho các phim bộ được nhóm theo mạch truyện (như One Piece), giúp duyệt theo phần truyện thay vì cuộn qua các mùa. Cần khóa TMDB. Mặc định tắt.",
   "Adjust interface scale with wheel": "Điều chỉnh tỷ lệ giao diện bằng con lăn",
@@ -132,8 +125,6 @@ const extra: Record<string, string> = {
   "Ask a grown-up to enter the parent PIN.": "Nhờ người lớn nhập PIN phụ huynh.",
   "Ask a grown-up to switch profiles.": "Nhờ người lớn chuyển hồ sơ.",
   "Ask before leaving": "Hỏi trước khi thoát",
-  "Ask each time": "Luôn hỏi",
-  "Asking AI…": "Đang hỏi AI…",
   "at {time}": "lúc {time}",
   "AudD · in-player song ID": "AudD · nhận diện bài hát trong trình phát",
   "Song ID provider": "Nhà cung cấp nhận diện bài hát",
@@ -158,13 +149,11 @@ const extra: Record<string, string> = {
     "Tự động theo dõi nội dung đang phát và lưu tiến độ xem theo thời gian thực.",
   "Auto-play trailer on detail pages": "Tự động phát trailer trên trang chi tiết",
   "Average /10": "Trung bình /10",
-  "Average Letterboxd rating out of 5.": "Điểm Letterboxd trung bình trên thang 5.",
   "Avg ★ {rating}": "TB ★ {rating}",
   "Awards & Recognition": "Giải thưởng & Vinh danh",
   "Back {n} seconds": "Lùi {n} giây",
   "Back {n}s": "Lùi {n}s",
   "Back 10s": "Lùi 10s",
-  "Backdrop size": "Kích thước ảnh nền",
   Behavior: "Hoạt động",
   Better: "Tốt hơn",
   Blur: "Làm mờ",
@@ -183,7 +172,6 @@ const extra: Record<string, string> = {
   Build: "Tạo",
   "Build a named filter once, then apply it in the source picker to hide everything that doesn't match. Each filter ANDs its dimensions and ignores any you leave blank.":
     "Tạo một bộ lọc có tên rồi áp dụng trong trình chọn nguồn để ẩn mọi nội dung không khớp. Mỗi bộ lọc kết hợp các tiêu chí bằng AND và bỏ qua tiêu chí để trống.",
-  "Build your own palette": "Tạo bảng màu riêng",
   "Cache location": "Vị trí bộ nhớ đệm",
   "Cap how much disk the cache can use. When it goes over, Harbor deletes the oldest files first. Enforced on launch and as streams close.":
     "Giới hạn dung lượng ổ đĩa mà bộ nhớ đệm có thể dùng. Khi vượt giới hạn, Harbor sẽ xóa các tệp cũ nhất trước. Giới hạn được áp dụng khi khởi chạy và khi đóng luồng phát.",
@@ -203,10 +191,6 @@ const extra: Record<string, string> = {
   "Clear history": "Xóa lịch sử",
   Clearing: "Đang xóa",
   "Clearing…": "Đang xóa…",
-  "Click a line": "Nhấp vào một dòng",
-  "Click another": "Nhấp vào dòng khác",
-  "Client ID": "ID máy khách",
-  "Client secret": "Mã bí mật máy khách",
   "Close Harbor?": "Đóng Harbor?",
   "Close image viewer": "Đóng trình xem ảnh",
   "Close match to host": "Gần khớp với máy chủ",
@@ -214,8 +198,6 @@ const extra: Record<string, string> = {
   "Close search": "Đóng tìm kiếm",
   "Code expired": "Mã đã hết hạn",
   Comments: "Bình luận",
-  "Comments are blurred until you reveal them, even if they are not tagged as spoilers.":
-    "Bình luận sẽ bị làm mờ cho đến khi bạn hiển thị, ngay cả khi không được gắn thẻ tiết lộ nội dung.",
   "Community comments from Trakt that appear on movie and show pages.":
     "Bình luận cộng đồng từ Trakt xuất hiện trên trang phim lẻ và phim bộ.",
   Connect: "Kết nối",
@@ -226,7 +208,6 @@ const extra: Record<string, string> = {
   "Connect your Trakt account to leave comments and reviews.":
     "Kết nối tài khoản Trakt để để lại bình luận và đánh giá.",
   "Connected as {username}": "Đã kết nối với tên {username}",
-  "Connected as @{user}": "Đã kết nối với tên @{user}",
   "Connected as @{username}": "Đã kết nối với tên @{username}",
   "Connected to AniList": "Đã kết nối với AniList",
   "Connected to MyAnimeList": "Đã kết nối với MyAnimeList",
@@ -243,8 +224,6 @@ const extra: Record<string, string> = {
   "Copy diagnostics": "Sao chép thông tin chẩn đoán",
   "Copy diagnostics grabs the engine status and your P2P settings as JSON, handy to paste into a bug report. The engine folder holds the DHT cache (dht.json) and active transfer data.":
     "Sao chép thông tin chẩn đoán sẽ lấy trạng thái engine và cài đặt P2P dưới dạng JSON, tiện để dán vào báo cáo lỗi. Thư mục engine chứa bộ nhớ đệm DHT (dht.json) và dữ liệu truyền đang hoạt động.",
-  "Copy your Harbor watchlist over to Trakt, or pull your Trakt watchlist into Harbor. Safe to run again, Trakt skips anything it already has.":
-    "Sao chép danh sách xem Harbor sang Trakt hoặc nhập danh sách xem Trakt vào Harbor. Có thể chạy lại an toàn, Trakt sẽ bỏ qua mọi nội dung đã có.",
   "Corner radius": "Độ bo góc",
   "Could not identify this title on Trakt.": "Không thể xác định nội dung này trên Trakt.",
   "Could not send: {error}": "Không thể gửi: {error}",
@@ -272,8 +251,6 @@ const extra: Record<string, string> = {
   "Deselect all": "Bỏ chọn tất cả",
   "Detail page trailers begin unmuted. Falls back to muted if the browser blocks sound until you interact.":
     "Trailer trên trang chi tiết bắt đầu với âm thanh bật. Nếu trình duyệt chặn âm thanh cho đến khi bạn tương tác, trailer sẽ chuyển sang tắt tiếng.",
-  "Detail pages show every available rating regardless of the card score toggles below. Turn this off to hide ratings on detail pages too.":
-    "Trang chi tiết hiển thị mọi điểm đánh giá hiện có, bất kể các tùy chọn điểm trên thẻ bên dưới. Tắt mục này để ẩn điểm đánh giá trên cả trang chi tiết.",
   Details: "Chi tiết",
   "Detecting devices...": "Đang phát hiện thiết bị...",
   DHT: "DHT",
@@ -282,11 +259,8 @@ const extra: Record<string, string> = {
   "Disconnect MyAnimeList? Your progress will stop syncing until you reconnect.":
     "Ngắt kết nối MyAnimeList? Tiến trình của bạn sẽ ngừng đồng bộ cho đến khi kết nối lại.",
   "Display panel": "Bảng hiển thị",
-  "Display SIMKL Community Ratings": "Hiển thị điểm đánh giá cộng đồng SIMKL",
   "Display SIMKL community score badge on details pages.":
     "Hiển thị huy hiệu điểm cộng đồng SIMKL trên trang chi tiết.",
-  "Display the raw release filename under each source in the condensed picker. Off keeps rows compact.":
-    "Hiển thị tên tệp bản phát hành gốc dưới mỗi nguồn trong bộ chọn thu gọn. Tắt để giữ các hàng gọn hơn.",
   "Display today's trending movies, TV shows, and anime from Simkl.":
     "Hiển thị phim điện ảnh, phim bộ và anime thịnh hành hôm nay từ Simkl.",
   "Display upcoming episodes from your watching and plan-to-watch lists.":
@@ -296,22 +270,16 @@ const extra: Record<string, string> = {
   "Displays the resolution, HDR format and audio (e.g. 4K · Dolby Vision · TrueHD 7.1) under the movie or episode title while playing. Off by default.":
     "Hiển thị độ phân giải, định dạng HDR và âm thanh (ví dụ: 4K · Dolby Vision · TrueHD 7.1) dưới tên phim hoặc tập trong khi phát. Mặc định tắt.",
   "Don't ask me again": "Đừng hỏi lại",
-  "Download anime diagnostics": "Tải xuống dữ liệu chẩn đoán anime",
   "Download the whole file while streaming": "Tải xuống toàn bộ tệp trong khi phát trực tuyến",
   "Download this build": "Tải xuống bản dựng này",
   "Download this build's installer, then run it over your current copy":
     "Tải xuống trình cài đặt của bản dựng này, rồi chạy để cài đè lên bản hiện tại",
   "Downloaded peer-to-peer stream files are kept on disk so reopening a title resumes instantly instead of starting over. Control how long they stay and where they live.":
     "Các tệp phát trực tuyến ngang hàng đã tải xuống được lưu trên ổ đĩa để khi mở lại nội dung, quá trình phát tiếp tục ngay lập tức thay vì bắt đầu lại. Chọn thời gian lưu và vị trí lưu.",
-  "Downloaded subtitles can arrive a moment after playback starts. Leave this off to keep whatever subtitle is already showing; turn it on to switch to the best language match as soon as it loads.":
-    "Phụ đề tải xuống có thể xuất hiện sau khi bắt đầu phát một lúc. Tắt tùy chọn này để giữ phụ đề đang hiển thị; bật để chuyển sang phụ đề khớp ngôn ngữ nhất ngay khi tải xong.",
-  "Drop a wallpaper behind the app. The dim slider keeps text readable.":
-    "Đặt hình nền phía sau ứng dụng. Thanh trượt làm tối giúp văn bản dễ đọc.",
   DVD: "DVD",
   "e.g. 1.35": "ví dụ: 1.35",
   "e.g. 20": "ví dụ: 20",
   Easy: "Dễ",
-  "Edit custom theme": "Chỉnh sửa chủ đề tùy chỉnh",
   "Edit filter": "Chỉnh sửa bộ lọc",
   "Edit hover style": "Chỉnh sửa kiểu khi di chuột",
   "Edit row": "Chỉnh sửa hàng",
@@ -325,22 +293,17 @@ const extra: Record<string, string> = {
   "Esc exits fullscreen first": "Esc thoát toàn màn hình trước",
   "Everyone who uses this Harbor gets their own watch history, avatar, color, and optional PIN. Switch anytime.":
     "Mỗi người dùng Harbor này đều có lịch sử xem, ảnh đại diện, màu sắc và mã PIN tùy chọn riêng. Có thể chuyển đổi bất cứ lúc nào.",
-  "Exit sync mode": "Thoát chế độ đồng bộ",
   Experimental: "Thử nghiệm",
   Expiring: "Sắp hết hạn",
   "Export .nfo and artwork": "Xuất .nfo và hình ảnh",
   "Export failed: {reason}": "Xuất không thành công: {reason}",
   "Export player log": "Xuất nhật ký trình phát",
   "Export to Trakt": "Xuất sang Trakt",
-  Exported: "Đã xuất",
   "Exported {n} titles": "Đã xuất {n} nội dung",
   "Exported {ok}, {fail} failed": "Đã xuất {ok}, {fail} không thành công",
-  Exporting: "Đang xuất",
   "Exporting {done}/{total}…": "Đang xuất {done}/{total}…",
   Fade: "Mờ dần",
   Fail: "Không đạt",
-  "Falls back to the TMDB rating only when a title has no IMDb score yet (mostly brand-new or unreleased). Off by default so cards prefer IMDb.":
-    "Chỉ dùng điểm TMDB thay thế khi nội dung chưa có điểm IMDb (chủ yếu là nội dung hoàn toàn mới hoặc chưa phát hành). Mặc định tắt để thẻ ưu tiên IMDb.",
   Favorites: "Yêu thích",
   "Featured {n}": "Nổi bật {n}",
   "Finding peers": "Đang tìm các máy ngang hàng",
@@ -350,8 +313,6 @@ const extra: Record<string, string> = {
     "Xem xong một tập anime sẽ cập nhật tiến trình MyAnimeList. Chỉ tăng: không bao giờ giảm số tập hiện có.",
   "Fix corrupted anime": "Sửa anime bị lỗi",
   "Fix match": "Sửa kết quả khớp",
-  "Fixed shortcut": "Phím tắt cố định",
-  "Flagged ({n})": "Đã gắn cờ ({n})",
   Forget: "Quên",
   Forward: "Tua tới",
   "Forward {n} seconds": "Tua tới {n} giây",
@@ -383,7 +344,6 @@ const extra: Record<string, string> = {
     "Lưu ý: đây là tệp lớn để phát trực tuyến ngang hàng nên có thể mất một lúc mới bắt đầu. Nguồn 1080p hoặc dịch vụ debrid sẽ tải nhanh hơn.",
   "Health for {n} service": "Trạng thái của {n} dịch vụ",
   "Health for {n} services": "Trạng thái của {n} dịch vụ",
-  "Hide email": "Ẩn email",
   "Hide row": "Ẩn hàng",
   "Hide this Skip button": "Ẩn nút Bỏ qua này",
   "Hide unreleased titles": "Ẩn các tựa phim chưa phát hành",
@@ -396,20 +356,15 @@ const extra: Record<string, string> = {
   "Home languages": "Ngôn ngữ Trang chủ",
   "Home Rail Settings": "Cài đặt hàng nội dung Trang chủ",
   "Host is watching": "Chủ phòng đang xem",
-  "How dark the gradient behind the featured title on Home is. 100% is the classic look; lower it to let more of the artwork show through.":
-    "Độ tối của dải màu chuyển tiếp phía sau tựa phim nổi bật trên Trang chủ. 100% là giao diện cổ điển; giảm xuống để hình minh họa hiện rõ hơn.",
   "How keys behave during playback.": "Cách các phím hoạt động trong khi phát.",
   "How much of each source's description the Stremio picker layout shows. Full keeps everything the addon sends, which matters for AIOStreams and other custom formats.":
     "Lượng nội dung mô tả của mỗi nguồn được hiển thị trong bố cục chọn nguồn Stremio. Đầy đủ sẽ giữ lại mọi nội dung mà tiện ích bổ sung gửi, điều này quan trọng với AIOStreams và các định dạng tùy chỉnh khác.",
   "How often the profile screen appears when you have more than one profile.":
     "Tần suất hiển thị màn hình hồ sơ khi bạn có nhiều hồ sơ.",
   "How Play works": "Cách nút Phát hoạt động",
-  "How posters appear as they load. Blur up looks smoothest; Fade is lighter on older or low-power devices; Instant turns it off.":
-    "Cách áp phích xuất hiện khi tải. Làm rõ dần cho hiệu ứng mượt mà nhất; Mờ dần nhẹ hơn trên thiết bị cũ hoặc công suất thấp; Tức thì sẽ tắt hiệu ứng.",
   "How should we import this folder?": "Bạn muốn nhập thư mục này theo cách nào?",
   "How you appear in Watch Together, sessions, and chat. Sits on top of your Stremio account.":
     "Cách bạn hiển thị trong Xem cùng nhau, các phiên và cuộc trò chuyện. Được dùng cùng với tài khoản Stremio của bạn.",
-  "I authorized it": "Tôi đã cấp quyền",
   "Identify every file by its name and pull fresh titles and artwork from TMDB.":
     "Nhận diện từng tệp theo tên và lấy tựa phim cùng hình minh họa mới từ TMDB.",
   "Identify this title before exporting.": "Hãy nhận diện tựa phim này trước khi xuất.",
@@ -453,19 +408,12 @@ const extra: Record<string, string> = {
   "Load more comments": "Tải thêm bình luận",
   "Loading friends' reviews…": "Đang tải bài đánh giá của bạn bè…",
   "Loading Letterboxd…": "Đang tải Letterboxd…",
-  "Loads full-resolution episode artwork (original) instead of lighter w300 images. Turn off for slow connections or low-end devices.":
-    "Tải ảnh minh họa tập ở độ phân giải đầy đủ (bản gốc) thay vì ảnh w300 nhẹ hơn. Hãy tắt nếu kết nối chậm hoặc thiết bị cấu hình thấp.",
   "Local library": "Thư viện cục bộ",
   "Lock to season server": "Khóa theo máy chủ của mùa",
-  "Logo size": "Kích thước logo",
   "Looking for sources…": "Đang tìm nguồn…",
-  "Looking…": "Đang tìm…",
   "Low-level knobs for the peer-to-peer engine, plus quick ways to grab debug info when a stream misbehaves.":
     "Các tùy chỉnh cấp thấp cho bộ máy ngang hàng, cùng những cách nhanh chóng để lấy thông tin gỡ lỗi khi luồng phát gặp sự cố.",
   MAL: "MAL",
-  "MAL rows": "Số hàng MAL",
-  "Maps HDR down to SDR with bt.2446a. Works on any display. Pick this if HDR looks washed-out or grey.":
-    "Chuyển HDR xuống SDR bằng bt.2446a. Hoạt động trên mọi màn hình. Chọn tùy chọn này nếu HDR trông nhợt nhạt hoặc xám.",
   "Mark watched": "Đánh dấu đã xem",
   "Mark watched button": "Nút đánh dấu đã xem",
   "Mark watched on Trakt": "Đánh dấu đã xem trên Trakt",
@@ -474,11 +422,6 @@ const extra: Record<string, string> = {
     "Đánh dấu phim điện ảnh và phim bộ trên Trang chủ, danh mục và trang chi tiết khi đã có tệp khớp trong thư viện cục bộ.",
   "Match with TMDB": "Khớp với TMDB",
   "Max badges per card": "Số huy hiệu tối đa trên mỗi thẻ",
-  "MDBList's aggregate score across all sources.": "Điểm tổng hợp của MDBList từ tất cả các nguồn.",
-  "Metascore (0-100), colored green / yellow / red.":
-    "Metascore (0-100), hiển thị bằng màu xanh lá / vàng / đỏ.",
-  "Mirror plays + ratings to Trakt.tv. Uses Trakt's device flow: enter a short code in your browser.":
-    "Đồng bộ lượt phát và điểm đánh giá với Trakt.tv. Sử dụng quy trình thiết bị của Trakt: nhập mã ngắn trong trình duyệt.",
   "more events": "sự kiện khác",
   "More Movies": "Thêm phim điện ảnh",
   "More Series": "Thêm phim bộ",
@@ -506,7 +449,6 @@ const extra: Record<string, string> = {
     "Không phát hiện tệp .nfo nào. Nên dùng tính năng đối chiếu TMDB.",
   "No .nfo files here": "Không có tệp .nfo nào ở đây",
   "No art": "Không có hình ảnh",
-  "No corrupted anime found. You're clean.": "Không tìm thấy anime bị lỗi. Mọi thứ đều ổn.",
   "No episodes match your search": "Không có tập nào khớp với tìm kiếm",
   "No local episodes in this season.": "Không có tập cục bộ nào trong mùa này.",
   "No matches. Try a different search.": "Không có kết quả. Hãy thử tìm kiếm khác.",
@@ -515,8 +457,6 @@ const extra: Record<string, string> = {
   "No reviews from your friends for this film.":
     "Không có bài đánh giá nào từ bạn bè cho phim này.",
   "No reviews yet.": "Chưa có bài đánh giá.",
-  "No saved filters yet. Hit New filter to build one.":
-    "Chưa có bộ lọc đã lưu. Chọn Bộ lọc mới để tạo.",
   "No services reported.": "Không có dịch vụ nào được báo cáo.",
   "No sources": "Không có nguồn",
   "No sources loaded for this title yet.": "Chưa tải nguồn nào cho tựa phim này.",
@@ -536,8 +476,6 @@ const extra: Record<string, string> = {
     "Bật để hiển thị tựa phim bằng ngôn ngữ siêu dữ liệu (mặc định là tiếng Anh). Tắt để giữ nguyên ngôn ngữ gốc của từng tựa phim, nhờ đó anime và phim nước ngoài hiển thị tên nguyên bản.",
   "On the card": "Trên thẻ",
   "On this page": "Trên trang này",
-  "Only show titles in these original languages on the Home catalogs. Leave all off to show everything.":
-    "Chỉ hiển thị các tựa phim có ngôn ngữ gốc này trong danh mục Trang chủ. Tắt tất cả để hiển thị mọi nội dung.",
   Open: "Mở",
   "Open AniList again": "Mở lại AniList",
   "Open MyAnimeList again": "Mở lại MyAnimeList",
@@ -564,7 +502,6 @@ const extra: Record<string, string> = {
     "Hiển thị máy ngang hàng, tốc độ và tiến trình khi phát torrent. Nằm ở góc trên bên trái, không che nút thoát.",
   "Pick a display and body pairing, or upload your own font to use across Harbor.":
     "Chọn cặp phông chữ tiêu đề và nội dung, hoặc tải phông chữ riêng lên để dùng trong toàn bộ Harbor.",
-  "Pick a list to view it.": "Chọn một danh sách để xem.",
   "Pick a look. Every color and surface updates instantly.":
     "Chọn giao diện. Mọi màu sắc và bề mặt sẽ cập nhật tức thì.",
   "Pick a source once and Harbor keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. Skipped for anime.":
@@ -588,12 +525,8 @@ const extra: Record<string, string> = {
   "Play local": "Phát tệp nội bộ",
   "Play to where the ad starts and add it, then play to the end and tap Now. You can also type the times. Add more than one if there are several.":
     "Phát đến lúc quảng cáo bắt đầu rồi thêm mốc, sau đó phát đến cuối quảng cáo và nhấn Bây giờ. Bạn cũng có thể nhập thời gian. Thêm nhiều khoảng nếu có nhiều quảng cáo.",
-  "Play, then tap the line you hear at two spots (one early, one late) to fix drift.":
-    "Phát, rồi nhấn vào câu bạn nghe thấy tại hai vị trí (một ở đầu, một ở cuối) để sửa độ lệch.",
   "Player log": "Nhật ký trình phát",
   "Playing now": "Đang phát",
-  "Plays + ratings sync from Harbor to Trakt.tv.":
-    "Lượt phát và điểm đánh giá được đồng bộ từ Harbor sang Trakt.tv.",
   "Plays a muted trailer in the backdrop when you open a title. Click the speaker to unmute. Falls back to the image when no trailer is available.":
     "Phát trailer tắt tiếng trên hình nền khi bạn mở một tựa phim. Nhấp vào loa để bật tiếng. Nếu không có trailer, hệ thống sẽ dùng hình ảnh.",
   "Pop-up position": "Vị trí cửa sổ bật lên",
@@ -602,9 +535,6 @@ const extra: Record<string, string> = {
   Position: "Vị trí",
   "Poster card style": "Kiểu thẻ áp phích",
   "Power tools & diagnostics": "Công cụ nâng cao và chẩn đoán",
-  "Prefer my installed metadata addon": "Ưu tiên tiện ích bổ sung siêu dữ liệu đã cài đặt",
-  "Preferred language for anime titles displayed on poster cards.":
-    "Ngôn ngữ ưu tiên cho tên anime hiển thị trên thẻ áp phích.",
   Previous: "Trước",
   "Previous featured": "Nội dung nổi bật trước",
   "Previous image": "Ảnh trước",
@@ -620,11 +550,8 @@ const extra: Record<string, string> = {
   "Reader review": "Bài đánh giá của độc giả",
   "Real-time anime upscaling. GPU-intensive.":
     "Nâng cấp hình ảnh anime theo thời gian thực. Tiêu tốn nhiều tài nguyên GPU.",
-  "Recolor everything, swap fonts, resize posters, set a wallpaper.":
-    "Đổi toàn bộ màu sắc, thay phông chữ, chỉnh kích thước áp phích và đặt hình nền.",
   Recommended: "Đề xuất",
   Redeploy: "Triển khai lại",
-  "Refresh list": "Làm mới danh sách",
   "Refresh playlist": "Làm mới danh sách phát",
   "Refresh sources": "Làm mới nguồn",
   "Refreshing…": "Đang làm mới…",
@@ -643,12 +570,8 @@ const extra: Record<string, string> = {
   "Requesting code from Trakt…": "Đang yêu cầu mã từ Trakt…",
   Reset: "Đặt lại",
   "Reset all ({n})": "Đặt lại tất cả ({n})",
-  "Reset offset": "Đặt lại độ lệch",
-  "Reset offset to 0": "Đặt độ lệch về 0",
   "Reset to 0": "Đặt lại về 0",
   "Reset to Stremio avatar": "Đặt lại thành ảnh đại diện Stremio",
-  "Rest the cursor on a poster to peek at it without opening. Off by default.":
-    "Di con trỏ lên áp phích để xem trước mà không cần mở. Mặc định tắt.",
   "Rest the cursor on a poster to peek at the rating, story, and quick actions without opening it.":
     "Di con trỏ lên áp phích để xem trước điểm đánh giá, nội dung và thao tác nhanh mà không cần mở.",
   Restarting: "Đang khởi động lại",
@@ -666,18 +589,11 @@ const extra: Record<string, string> = {
   Running: "Đang chạy",
   "Same file as host": "Cùng tệp với máy chủ",
   "Save .txt": "Lưu .txt",
-  "Save cancelled.": "Đã hủy lưu.",
-  "Save credentials": "Lưu thông tin đăng nhập",
   "Save for later": "Lưu để xem sau",
   "Save sharper frames instead of light thumbnails. They look crisper on the card but take more space, so fewer are kept before the oldest roll off.":
     "Lưu khung hình sắc nét hơn thay vì hình thu nhỏ nhẹ. Hình ảnh trên thẻ sẽ rõ nét hơn nhưng chiếm nhiều dung lượng hơn, nên số lượng được giữ lại sẽ ít hơn trước khi bản cũ nhất bị xóa.",
-  "Save sync": "Lưu đồng bộ",
   "Save the last 30 seconds": "Lưu 30 giây gần nhất",
   "Saved .nfo and artwork": ".nfo và hình ảnh đã lưu",
-  "Saved {n} entries to {path}. Send us that file.":
-    "Đã lưu {n} mục vào {path}. Hãy gửi tệp đó cho chúng tôi.",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.":
-    "Đã lưu harbor-anime-diagnostics.txt ({n} mục). Hãy gửi tệp đó cho chúng tôi.",
   "Saved stream filters": "Đã lưu bộ lọc luồng phát",
   "Saved to Downloads as harbor-mpv-log.txt": "Đã lưu vào Downloads dưới tên harbor-mpv-log.txt",
   "Saves a .txt of your watched anime + series entries so we can see the exact shape and finish the fix. Just titles, ids, and episode numbers.":
@@ -688,7 +604,6 @@ const extra: Record<string, string> = {
   "Scan for corruption": "Quét tìm dữ liệu hỏng",
   "Scanning your library…": "Đang quét thư viện…",
   "Scanning…": "Đang quét…",
-  "Scrobble to SIMKL": "Gửi lịch sử xem đến SIMKL",
   "Scroll cast left": "Cuộn dàn diễn viên sang trái",
   "Scroll cast right": "Cuộn dàn diễn viên sang phải",
   "Scroll down": "Cuộn xuống",
@@ -727,9 +642,6 @@ const extra: Record<string, string> = {
   "Show an “on disk” badge on cards": "Hiển thị nhãn “trên ổ đĩa” trên thẻ",
   "Show audience score on cards": "Hiển thị điểm khán giả trên thẻ",
   "Show comments on detail pages": "Hiển thị bình luận trên trang chi tiết",
-  "Show each source's full release filename on the condensed layout. The Stremio layout already shows it.":
-    "Hiển thị tên tệp phát hành đầy đủ của từng nguồn trong bố cục thu gọn. Bố cục Stremio đã hiển thị thông tin này.",
-  "Show email": "Hiển thị email",
   "Show episode description": "Hiển thị mô tả tập",
   "Show full descriptions": "Hiển thị mô tả đầy đủ",
   "Show IMDb rating on episodes": "Hiển thị điểm IMDb trên các tập",
@@ -747,8 +659,6 @@ const extra: Record<string, string> = {
   "Show stream quality under the title": "Hiển thị chất lượng luồng dưới tiêu đề",
   "Show tags on cards (New, In Cinema, Rerun, Awards)":
     "Hiển thị nhãn trên thẻ (Mới, Đang chiếu rạp, Chiếu lại, Giải thưởng)",
-  "Show the addon's complete description instead of trimming it to a few lines. Turn off for shorter, tidier rows.":
-    "Hiển thị mô tả đầy đủ của tiện ích bổ sung thay vì rút gọn còn vài dòng. Tắt để các hàng ngắn gọn, gọn gàng hơn.",
   "Show the full notes for this build": "Hiển thị ghi chú đầy đủ cho bản dựng này",
   "Show the IMDb rating and synopsis on episodes across the list, grid, and panel layouts.":
     "Hiển thị điểm IMDb và tóm tắt nội dung của các tập trong bố cục danh sách, lưới và bảng.",
@@ -760,27 +670,18 @@ const extra: Record<string, string> = {
   "Show release name": "Hiển thị tên bản phát hành",
   "Show Trakt score on cards": "Hiển thị điểm Trakt trên thẻ",
   "Show Up Next on Simkl rail": "Hiển thị Xem tiếp trên hàng Simkl",
-  "Show what you're actually watching, under the title in the player.":
-    "Hiển thị nội dung bạn thực sự đang xem bên dưới tiêu đề trong trình phát.",
   "Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Harbor's built-in window buttons.":
     "Hiển thị thanh tiêu đề riêng của hệ điều hành cùng các nút thu nhỏ, phóng to và đóng. Các nút này luôn có thể truy cập ở mọi nơi, kể cả khi đang phát video. Tắt để dùng các nút cửa sổ tích hợp của Harbor.",
-  "Showing {shown} of {total}.": "Đang hiển thị {shown} trên {total}.",
   "Shows each episode's rating. Add your free OMDb API key for real IMDb scores; without it, ratings fall back to TMDB.":
     "Hiển thị điểm đánh giá của từng tập. Thêm khóa OMDb API miễn phí để xem điểm IMDb thực; nếu không, điểm sẽ dùng TMDB thay thế.",
   "Shows the episode synopsis on the cards. Turn it off to hide it.":
     "Hiển thị tóm tắt nội dung tập trên thẻ. Tắt để ẩn.",
-  "Shows titles suitable up to age {age}.":
-    "Hiển thị nội dung phù hợp với độ tuổi tối đa là {age}.",
   "Sign in to Stremio first so Harbor knows which watchlist to sync.":
     "Trước tiên, hãy đăng nhập Stremio để Harbor biết cần đồng bộ danh sách xem nào.",
-  "Sign in to Stremio first. This reads the active profile's library.":
-    "Trước tiên, hãy đăng nhập Stremio. Thao tác này sẽ đọc thư viện của hồ sơ đang hoạt động.",
   "Sign in to Stremio first. This scans the active profile's library.":
     "Trước tiên, hãy đăng nhập Stremio. Thao tác này sẽ quét thư viện của hồ sơ đang hoạt động.",
   "Sign in with email": "Đăng nhập bằng email",
   "Sign in with Stremio": "Đăng nhập bằng Stremio",
-  "SIMKL community rating. Works independently, no API key required.":
-    "Điểm đánh giá từ cộng đồng SIMKL. Hoạt động độc lập, không cần khóa API.",
   "Skip injected ad?": "Bỏ qua quảng cáo được chèn?",
   "Skip injected ads automatically": "Tự động bỏ qua quảng cáo được chèn",
   "Skip intros & credits": "Bỏ qua đoạn mở đầu và phần danh đề",
@@ -817,7 +718,6 @@ const extra: Record<string, string> = {
   "Style name": "Tên kiểu",
   "Submit report": "Gửi báo cáo",
   "Subtitle sync": "Đồng bộ phụ đề",
-  "Sync options": "Tùy chọn đồng bộ",
   "Needs an external subtitle": "Cần phụ đề ngoài",
   "Better match": "Khớp hơn",
   "Use it": "Dùng mục này",
@@ -825,54 +725,35 @@ const extra: Record<string, string> = {
   "Manual offset": "Độ lệch thủ công",
   "SVP couldn't start, playing without smoothing":
     "Không thể khởi động SVP, đang phát mà không làm mượt",
-  "SVP is already handling frame interpolation. Turn off SVP below to use this instead. Running both delays the audio.":
-    "SVP đang xử lý nội suy khung hình. Hãy tắt SVP bên dưới để dùng tính năng này thay thế. Chạy cả hai sẽ làm âm thanh bị trễ.",
   "Switch profile": "Chuyển hồ sơ",
   "Sync your library, watch progress, and installed addons across every device.":
     "Đồng bộ thư viện, tiến độ xem và các tiện ích bổ sung đã cài đặt trên mọi thiết bị.",
   "Sync your MyAnimeList watch progress and list as you finish episodes.":
     "Đồng bộ tiến độ xem và danh sách MyAnimeList khi bạn xem xong các tập.",
-  "Tap a line to jump there, then nudge until the subtitles match what you hear.":
-    "Nhấn vào một dòng để chuyển đến đó, rồi tinh chỉnh cho đến khi phụ đề khớp với lời thoại bạn nghe.",
-  "Tap a line, then nudge": "Nhấn vào một dòng, rồi tinh chỉnh",
   "Tap one until your show plays nice and clear!":
     "Hãy nhấn thử từng mục đến khi phim phát rõ đẹp!",
   Testing: "Đang kiểm tra",
   "Text Sync": "Đồng bộ văn bản",
   "Thanks. Sent for review.": "Cảm ơn. Đã gửi để xem xét.",
-  "That is a large correction ({n}%). One of the two points may be off, double-check them.":
-    "Mức hiệu chỉnh này khá lớn ({n}%). Một trong hai điểm có thể chưa chính xác, hãy kiểm tra lại.",
-  "That list is private or doesn't exist. Public lists only.":
-    "Danh sách này ở chế độ riêng tư hoặc không tồn tại. Chỉ hỗ trợ danh sách công khai.",
   "The authorization code timed out before you finished. Try again.":
     "Mã ủy quyền đã hết hạn trước khi bạn hoàn tất. Hãy thử lại.",
   "The end time has to be after the start.": "Thời gian kết thúc phải sau thời gian bắt đầu.",
-  "The lighter fill showing how much is buffered or downloaded ahead. It hides automatically once a stream is fully cached (green dot).":
-    "Phần tô màu nhạt hơn cho biết lượng nội dung đã đệm hoặc tải xuống trước. Phần này tự động ẩn khi luồng phát được lưu toàn bộ vào bộ nhớ đệm (chấm xanh lục).",
   "The most-watched movies and series on {name} right now in {region}.":
     "Các phim điện ảnh và phim bộ được xem nhiều nhất trên {name} hiện nay tại {region}.",
   "These two points are very close ({n}s apart). Pick one near the start and one near the end, or the timing can drift at the edges.":
     "Hai điểm này rất gần nhau (cách nhau {n} giây). Chọn một điểm gần đầu và một điểm gần cuối, nếu không thời gian có thể bị lệch ở hai đầu.",
   "This channel isn't responding": "Kênh này không phản hồi",
   "This is in your local library": "Mục này có trong thư viện cục bộ của bạn",
-  "This list is empty, or its items couldn't be matched.":
-    "Danh sách này trống hoặc không thể đối chiếu các mục trong đó.",
-  "This list needs your {key} API key. Add it in Settings, then refresh.":
-    "Danh sách này cần khóa API {key} của bạn. Thêm khóa trong Cài đặt, rồi làm mới.",
   "This trailer plays on YouTube.": "Trailer này phát trên YouTube.",
-  "This usually means antivirus removed the server file (stremio-server.exe). Add Harbor's install folder to your antivirus exclusions, then reinstall.":
-    "Điều này thường có nghĩa là phần mềm diệt virus đã xóa tệp máy chủ (stremio-server.exe). Thêm thư mục cài đặt Harbor vào danh sách loại trừ của phần mềm diệt virus, rồi cài đặt lại.",
   "Time's up!": "Hết giờ!",
   "TMDB Rating": "Điểm TMDB",
   "To the side": "Sang bên cạnh",
   "Toggle HDR to SDR": "Bật/tắt chuyển HDR sang SDR",
-  "Tonemap to SDR": "Ánh xạ tông màu sang SDR",
   Top: "Trên cùng",
   "Top 10 Movies on {name}": "Top 10 phim điện ảnh trên {name}",
   "Top 10 Series on {name}": "Top 10 phim bộ trên {name}",
   "Top left": "Trên cùng bên trái",
   "Top right": "Trên cùng bên phải",
-  "Torrent name": "Tên torrent",
   "Track everything you watch, see your watchlist, and get personalized recommendations on Harbor's home page. Free at trakt.tv.":
     "Theo dõi mọi nội dung bạn xem, xem danh sách xem và nhận đề xuất dành riêng cho bạn trên trang chủ Harbor. Miễn phí tại trakt.tv.",
   "Track people": "Theo dõi người",
@@ -881,7 +762,6 @@ const extra: Record<string, string> = {
     "Đã đạt giới hạn tài khoản Trakt. Nâng cấp lên Trakt VIP hoặc rút gọn danh sách xem.",
   "Trakt comments are not available for anime titles.":
     "Bình luận Trakt không hỗ trợ các tựa anime.",
-  "Trakt community rating as a percentage.": "Điểm cộng đồng Trakt theo tỷ lệ phần trăm.",
   "Trakt is having server trouble (HTTP {n}). Try again shortly.":
     "Máy chủ Trakt đang gặp sự cố (HTTP {n}). Hãy thử lại sau ít phút.",
   "Trakt is rate-limiting. Wait a minute and try again.":
@@ -900,14 +780,10 @@ const extra: Record<string, string> = {
   "Try a genre": "Thử một thể loại",
   "Tune the size and corner radius of every poster across Home, Discover, and your library. The preview updates live.":
     "Điều chỉnh kích thước và độ bo góc của mọi áp phích trên Trang chủ, Khám phá và thư viện. Bản xem trước cập nhật tức thì.",
-  "Turn off for a cleaner grid. Score chips are controlled separately below.":
-    "Tắt để lưới gọn gàng hơn. Các nhãn điểm được điều khiển riêng bên dưới.",
   "Turn on to show the Trakt comments section on movies, shows, and episodes.":
     "Bật để hiển thị mục bình luận Trakt trên phim, phim bộ và tập.",
   TVDB: "TVDB",
-  "TVDB order": "Thứ tự TVDB",
   "Undo All": "Hoàn tác tất cả",
-  "Undo last anchor": "Hoàn tác điểm neo gần nhất",
   unknown: "không xác định",
   "unknown error": "lỗi không xác định",
   "Unknown release": "Bản phát hành không xác định",
@@ -926,7 +802,6 @@ const extra: Record<string, string> = {
   "View on Letterboxd": "Xem trên Letterboxd",
   "Volume pop-up while watching": "Cửa sổ âm lượng bật lên khi xem",
   Votes: "Lượt bình chọn",
-  "Waiting for Trakt…": "Đang chờ Trakt…",
   "Waiting for you to authorize on simkl.com…": "Đang chờ bạn cấp quyền trên simkl.com…",
   "Waiting for you to authorize on trakt.tv…": "Đang chờ bạn cấp quyền trên trakt.tv…",
   "Watch from the beginning": "Xem từ đầu",
@@ -935,17 +810,11 @@ const extra: Record<string, string> = {
   "Watched by {name}": "Đã được {name} xem",
   Watching: "Đang xem",
   "Watchlist badge": "Huy hiệu danh sách xem",
-  "We opened {url} in your browser. Enter the code below.":
-    "Chúng tôi đã mở {url} trong trình duyệt của bạn. Hãy nhập mã bên dưới.",
   "We'll save your spot so you can pick up right where you left off.":
     "Vị trí đang xem sẽ được lưu để bạn có thể tiếp tục ngay từ chỗ đã dừng.",
   Web: "Web",
-  "What happens when you hit Play on a title. Instant just starts; Manual lets you pick the source.":
-    "Điều xảy ra khi bạn nhấn Phát trên một tiêu đề. Tức thì sẽ bắt đầu ngay; Thủ công cho phép bạn chọn nguồn.",
   "What is this title?": "Đây là phim gì?",
   "What is this?": "Đây là gì?",
-  "What Play does when a movie or episode also exists on your disk. Autoplay always prefers the local copy unless set to Stream.":
-    "Cách nút Phát hoạt động khi phim hoặc tập cũng có trên ổ đĩa. Tự động phát luôn ưu tiên bản sao cục bộ, trừ khi được đặt thành Phát trực tuyến.",
   "What should we watch?": "Chúng ta nên xem gì?",
   "When a movie or episode starts, briefly show its IMDb parental guide (violence, profanity, substances, frightening scenes and more) with severity. Fades on its own.":
     "Khi phim hoặc tập bắt đầu, hiển thị nhanh hướng dẫn dành cho phụ huynh của IMDb (bạo lực, ngôn từ thô tục, chất kích thích, cảnh đáng sợ và nội dung khác) kèm mức độ. Tự động mờ dần.",
@@ -954,8 +823,6 @@ const extra: Record<string, string> = {
     "Khi tự động phát tập tiếp theo, tiếp tục dùng cùng bản phát hành/nguồn bạn vừa xem thay vì luồng được Harbor xếp hạng cao nhất. Nếu nguồn đó không khả dụng, ứng dụng sẽ dùng luồng tốt nhất.",
   "When in fullscreen, Esc leaves fullscreen instead of closing the player. Press Esc again to close. Turn off to make Esc always close.":
     "Khi ở chế độ toàn màn hình, Esc sẽ thoát toàn màn hình thay vì đóng trình phát. Nhấn Esc lần nữa để đóng. Tắt tùy chọn này để Esc luôn đóng trình phát.",
-  "When time's up, the ship sails away until a parent unlocks it.":
-    "Khi hết giờ, con tàu sẽ rời bến cho đến khi phụ huynh mở khóa.",
   "When you exit fullscreen, return the window to exactly where it was. Turn off to center it on screen instead.":
     "Khi thoát toàn màn hình, đưa cửa sổ về đúng vị trí trước đó. Tắt tùy chọn này để đưa cửa sổ ra giữa màn hình.",
   "When you exit playback, keep the window fullscreen instead of dropping back to a window. Turn off to leave fullscreen automatically whenever the player closes.":
@@ -963,8 +830,6 @@ const extra: Record<string, string> = {
   "When you finish an episode or movie, remove its downloaded file right away. Something you stop partway through is kept so you can resume.":
     "Khi xem xong một tập hoặc phim, xóa ngay tệp đã tải xuống. Nội dung bạn dừng giữa chừng sẽ được giữ lại để xem tiếp.",
   "Where do you want to start?": "Bạn muốn bắt đầu từ đâu?",
-  "Where the volume overlay appears on the video.": "Vị trí hiển thị lớp phủ âm lượng trên video.",
-  "Who's watching: {a} · Default: {b}": "Người đang xem: {a} · Mặc định: {b}",
   Width: "Chiều rộng",
   "With no TMDB key, the About panel pulls cast, crew, and title info from a free IMDb source. TMDB is still used whenever a key is set.":
     "Khi không có khóa TMDB, bảng Giới thiệu sẽ lấy thông tin diễn viên, đoàn làm phim và tiêu đề từ một nguồn IMDb miễn phí. TMDB vẫn được dùng bất cứ khi nào đã đặt khóa.",
@@ -975,7 +840,6 @@ const extra: Record<string, string> = {
   "You're on the latest build. Earlier builds show up here as new versions ship.":
     "Bạn đang dùng bản dựng mới nhất. Các bản dựng trước sẽ xuất hiện tại đây khi có phiên bản mới.",
   "You've reached the end · {count} titles": "Đã đến cuối · {count} tiêu đề",
-  "Your filters": "Bộ lọc của bạn",
   "Your library and watch progress sync here.":
     "Thư viện và tiến độ xem của bạn được đồng bộ tại đây.",
   "Your MAL: {name}": "MAL của bạn: {name}",

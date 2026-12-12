@@ -29,9 +29,6 @@ const playback: Record<string, string> = {
   "Cast to TV or speaker": "投屏到电视或扬声器",
   "Subtitles are baked into the picture so they always show. Re-encodes the video.":
     "字幕将嵌入画面并始终显示，此操作会重新编码视频。",
-  "Add a TMDB key in Settings to see the cast for every title.":
-    "在“设置”中添加 TMDB 密钥，即可查看所有影片的演员阵容。",
-  "Cast information isn't available for this title.": "此影片暂无演员信息。",
   " · left the video": " · 已离开视频",
   "Any quality": "任意画质",
   "Audio bitrate": "音频比特率",
@@ -44,11 +41,7 @@ const playback: Record<string, string> = {
   "Does this stream look right?": "此视频流看起来正常吗？",
   "Download video": "下载视频",
   "External subtitle": "外部字幕",
-  "Instant Play: clicking Play queues the next stream automatically.":
-    "即时播放：点击播放会自动将下一个视频流加入队列。",
   "Local subtitle": "本地字幕",
-  "Manual mode: clicking Play opens the source picker here.":
-    "手动模式：点击播放会在此处打开来源选择器。",
   "Playback stats · press I to hide": "播放统计 · 按 I 隐藏",
   "Saved as .ts (works in mpv, VLC, ffmpeg)": "已保存为 .ts（适用于 mpv、VLC、ffmpeg）",
   "Subtitle track": "字幕轨道",
@@ -62,8 +55,6 @@ const playback: Record<string, string> = {
   "Volume down": "降低音量",
   "Volume up": "提高音量",
   "Wrong episode or quality?": "集数或画质有误？",
-  "Your style is overriding the embedded subtitle's own styling":
-    "你的样式正在覆盖内嵌字幕自身的样式",
   "mpv is required for recording. Install mpv and restart Harbor.":
     "录制需要 mpv。请安装 mpv 并重新启动 Harbor。",
   "Show as second subtitle": "设为第二字幕显示",
@@ -112,16 +103,11 @@ const playback: Record<string, string> = {
   "Auto-apply audio-derived sync fixes": "自动应用基于音频的同步修正",
   "Poster image quality": "海报图片质量",
   Codec: "编解码器",
-  "Only streams already in your debrid library.": "仅显示已在你的 debrid 库中的播放源。",
   "Excludes direct and debrid streams with no seeders.": "排除没有做种者的直链和 debrid 播放源。",
-  "No dimensions set. This filter matches every stream.":
-    "未设置任何维度。此筛选器会匹配所有播放源。",
   "Last source wasn't actually cached on your debrid yet. Trying another.":
     "上一个片源实际上尚未缓存到你的 debrid。正在尝试其他片源。",
   "A live preview of your player. Open the editor to move, hide, or reorder any control.":
     "播放器的实时预览。打开编辑器即可移动、隐藏任意控件或调整其顺序。",
-  "Adds a timer button next to Downloads. Set a time or episode limit from anywhere; playback pauses when it runs out.":
-    "在“下载”旁添加计时器按钮。可随时设置时间或集数限制；达到限制后会暂停播放。",
   "After you pick a source, show a subtitle picker so you can set the exact track and language before the video starts. Off by default, Harbor keeps picking one for you automatically.":
     "选择片源后显示字幕选择器，以便在视频开始前指定字幕轨道和语言。此功能默认关闭；关闭时 Harbor 会自动为你选择。",
   "Build a named quality preference once and set it active. The picker prefers streams that match it, including the instant pick, and falls back to the next best source when nothing matches. Each filter ANDs its dimensions and ignores any you leave blank.":
@@ -147,8 +133,6 @@ const playback: Record<string, string> = {
   "Player volume sounds": "播放器音量提示音",
   "Serves this exact install of Harbor as a web app on your network. Open it on a phone, laptop, or TV browser, sign in there, and it streams through this computer. You can also use the phone remote to control playback and cast to another device on this machine.":
     "将当前安装的 Harbor 作为 Web 应用提供给同一网络中的设备。你可以在手机、笔记本电脑或电视浏览器上打开并登录，内容会通过这台电脑播放。还可使用手机遥控器控制播放，并投屏到此电脑上的其他设备。",
-  "Show the player controls when you pause or resume using the keyboard. Turn off to keep them hidden so they don't cover subtitles.":
-    "使用键盘暂停或继续播放时显示播放器控件。关闭后控件将保持隐藏，避免遮挡字幕。",
   "Sound effects volume": "音效音量",
   "Subtle audio feedback as you navigate and click. Off by default; pick a style to turn it on.":
     "导航和点击时提供细微的声音反馈。默认关闭；选择一种样式即可开启。",
@@ -175,8 +159,6 @@ const playback: Record<string, string> = {
     "用于流媒体可用性和“正在上映”的上映时间范围。选择一个国家后，Harbor 可使界面、元数据和字幕语言与之匹配。",
   "Harbor still finds and loads subtitles so they're one click away in the player, it just won't turn them on automatically.":
     "Harbor 仍会查找并加载字幕，让你可以在播放器中一键启用，但不会自动开启字幕。",
-  "When the file ships its own subtitle track, keep it selected instead of switching to a downloaded one. Embedded tracks are usually the best synced.":
-    "当文件自带字幕轨时，保持选中该字幕轨，而不切换到下载的字幕。内嵌字幕轨通常同步得最准确。",
   "When the audio already matches your subtitle language, pick a forced track (foreign dialogue and signs only) instead of full subtitles. If the file has no forced track, subtitles stay off.":
     "当音频语言已与字幕语言一致时，选择强制字幕轨（仅包含外语对白和标识），而不是完整字幕。如果文件没有强制字幕轨，则保持字幕关闭。",
   "Hides streams with no detected preferred language. Multi-audio releases count as a match.":
@@ -200,14 +182,8 @@ const playback: Record<string, string> = {
   "Condensed shows a top pick, quality tiles, and a drawer. Stremio is a flat list grouped by addon, no scoring.":
     "“精简”模式会显示首选结果、画质卡片和抽屉列表。“Stremio”模式则按插件分组显示扁平列表，不进行评分。",
   "Stream format chips": "播放源格式标签",
-  "The little 4K · HDR · codec · audio chips that ride along each stream in the play picker.":
-    "播放选择器中每个播放源旁的 4K · HDR · 编解码器 · 音频小标签。",
-  "No filtering. Every stream every addon returns shows up, including obvious junk. You'll be on your own.":
-    "不进行筛选。显示所有插件返回的全部播放源，包括明显的垃圾结果。你需要自行判断。",
   "Default. Top pick at the top, quality tiles, and an All-Sources drawer. Harbor scores and ranks results.":
     "默认。顶部显示首选结果，并提供画质卡片和“全部来源”抽屉。Harbor 会对结果评分并排序。",
-  "Flat list of sources grouped by addon, with a filter dropdown. No re-ranking. Closest match to the Stremio app's stream picker.":
-    "按插件分组显示扁平来源列表，并提供筛选下拉菜单。不重新排序，最接近 Stremio 应用的播放源选择器。",
   "Default. Harbor parses and scores every source and surfaces the best quality first.":
     "默认。Harbor 会解析所有来源并评分，优先显示画质最佳的结果。",
   "Real-Debrid, TorBox, AllDebrid, Premiumize, Debrid-Link. Cached streams play direct. Keys stay local.":
@@ -233,8 +209,6 @@ const playback: Record<string, string> = {
   "Style the timeline at the bottom of the player. Swap the dot for a sticker, change the bar height, recolor it. Settings live-preview right here.":
     "设置播放器底部时间轴的样式。可将圆点换成贴纸、调整进度条高度或更改颜色。设置效果会在此处实时预览。",
   "Subtitle style": "字幕样式",
-  "How subtitles look during playback. Live preview below.":
-    "设置播放时的字幕外观。可在下方实时预览。",
   "Show format chips on stream rows": "在片源行中显示格式标签",
   "The picker tags each stream with resolution, HDR flavor, codec, and audio format. Off hides them all.":
     "选择器会为每个片源标注分辨率、HDR 类型、编解码器和音频格式。关闭后将全部隐藏。",
@@ -247,8 +221,6 @@ const playback: Record<string, string> = {
   "Maximum volume boost": "最大音量增益",
   "How far you can boost past 100 percent on the volume bar. Higher settings can get very loud.":
     "设置音量条可超过 100% 的最大增益。较高的设置可能会非常响。",
-  "Where Harbor saves videos when you hit Download in the player. Pick any folder, including one on a different drive.":
-    "设置在播放器中点击“下载”时 Harbor 保存视频的位置。可选择任意文件夹，包括其他驱动器上的文件夹。",
   mpv: "mpv",
   "Player & quality": "播放器与画质",
   "Pick the playback engine and which quality chips show up on cards.":
@@ -262,7 +234,6 @@ const playback: Record<string, string> = {
   "Harbor's native player chrome.": "Harbor 原生播放器控制栏。",
   "Designing the player layout": "正在设计播放器布局",
   "Customizing the player": "正在自定义播放器",
-  "What the clock labels show on the seek bar.": "设置进度条上显示的时间标签。",
   "Volume control": "音量控制",
   "How the volume widget behaves on click and hover.": "设置点击或悬停时音量控件的行为。",
   "Click toggles mute. Wheel scrolls volume.": "点击可切换静音。滚动滚轮可调节音量。",
@@ -303,17 +274,12 @@ const playback: Record<string, string> = {
     "加载指示器一直转，播放器始终没有加载任何内容。",
   "MPV (native, recommended)": "MPV（原生，推荐）",
   "Player shell": "播放器界面",
-  "Seek bar style": "进度条样式",
   "Subtitle font size": "字幕字号",
   "Subtitle background": "字幕背景",
   "Custom MPV code": "自定义 MPV 代码",
-  "Hitting Play jumps straight into playback with the best stream Harbor finds.":
-    "点击播放后，直接使用 Harbor 找到的最佳片源开始播放。",
   "Hitting Play opens the source list so you can choose quality, debrid, and audio yourself.":
     "点击播放后打开片源列表，以便你自行选择画质、debrid 和音轨。",
   "Remember last stream": "记住上次使用的片源",
-  "If a stream hasn't started playing within 10 seconds (a dead source or an addon that's down), automatically try the next available stream. Off by default.":
-    "如果片源在 10 秒内仍未开始播放（片源失效或插件不可用），则自动尝试下一个可用片源。默认关闭。",
   "When you resume something you were watching, replay the exact stream you last used (same addon and source) instead of opening the picker again. Turn off to always choose fresh.":
     "继续观看时，直接使用上次的片源（相同插件和片源），不再打开选择器。关闭后每次都重新选择。",
   "mpv on the desktop app, HTML5 in the browser. The right engine without thinking about it.":
@@ -323,12 +289,9 @@ const playback: Record<string, string> = {
   "Embed mpv inside Harbor window": "将 mpv 嵌入 Harbor 窗口",
   "Renders mpv inline so playback lives in Harbor itself. Disable to open it in a separate window instead.":
     "在 Harbor 中内嵌渲染 mpv，让播放直接在 Harbor 内进行。禁用后将在单独窗口中打开。",
-  "Line-free video mode": "无亮线视频模式",
   "Interpolates frames for smoother panning, best on anime. Needs a display refresh rate above the video's frame rate, and can stutter on weak GPUs. mpv only.":
     "通过插帧让平移画面更流畅，最适合动漫。显示器刷新率需高于视频帧率，性能较弱的 GPU 可能会卡顿。仅限 mpv。",
   "Direct P2P streaming": "P2P 直接播放",
-  "When you have no debrid set up, or a torrent isn't cached, stream it straight from the bundled engine on localhost:11470. This connects to peers over your own connection, the same way Stremio's built-in streaming does.":
-    "未设置 debrid 或种子未缓存时，直接使用 localhost:11470 上的内置引擎播放。这会通过你的网络连接到其他对等节点，方式与 Stremio 的内置播放功能相同。",
   "Stream torrents through Harbor's own Rust peer-to-peer engine instead of the bundled Stremio Server. Falls back automatically if it can't connect. Status and a self-test live in the Local engine card below.":
     "使用 Harbor 自有的 Rust P2P 引擎播放种子，而非随附的 Stremio Server。无法连接时会自动回退。状态和自检功能位于下方的“本地引擎”卡片中。",
   "On by default. Pipes every cast through ffmpeg as H.264 + AAC + MPEG-TS so Samsung, LG, Sony, and other DLNA TVs accept the stream regardless of source codec. Turn off only if you have a beefy receiver that handles raw HEVC/DTS and want max quality. Requires ffmpeg in PATH.":
@@ -344,8 +307,6 @@ const playback: Record<string, string> = {
     "让 Harbor 连接另一台设备上的流媒体服务器，例如家庭服务器上的 Stremio 服务。P2P 流将由该设备下载并播放，而非本机。",
   "If the server is unreachable, playback fails instead of streaming locally. Use this when your VPN runs on the server machine and torrent traffic must never leave this one.":
     "如果服务器无法访问，播放将失败，而不会改由本机进行流式传输。如果 VPN 运行在服务器设备上，并且种子流量绝不能经过本机，请使用此选项。",
-  "Server reachable in {ms}ms. Harbor will use it for torrent streaming.":
-    "服务器可访问，延迟为 {ms}ms。Harbor 将使用该服务器进行种子流式播放。",
   "Resize the row titles on Home and the title shown in the player, without scaling the rest of the interface. You can also lead the player title with the series name instead of the episode.":
     "调整首页各行标题和播放器中所显示标题的大小，而不缩放界面其他部分。还可让播放器标题先显示剧名，而非单集标题。",
   "Player title": "播放器标题",
@@ -385,27 +346,18 @@ const playback: Record<string, string> = {
   "Match the picture quality to your computer, smooth out weak connections, and fine-tune the mpv engine with plain-language controls.":
     "根据你的电脑调整画质、改善较差网络下的播放流畅度，并通过易懂的控件微调 mpv 引擎。",
   "Picture quality": "画质",
-  "One choice that sets how hard your computer works to make video look its best. Pick the one that matches your machine. Takes effect on the next thing you play.":
-    "此选项决定电脑为提升视频画质投入多少性能。请选择与设备性能相匹配的设置，下次播放时生效。",
   "Turns off the fancy scaling and effects so video just plays. The lightest on your machine. Pick this if anything ever stutters or your fan screams.":
     "关闭高级缩放和特效，让视频顺畅播放。这是对设备负载最低的选项。如果出现卡顿或风扇狂转，请选择此项。",
-  "Good-looking video without working your machine hard. Leave it here unless you have a reason to change.":
-    "无需让设备高负载运行，也能获得良好画质。没有特殊需要时，请保持此设置。",
   "Maximum quality": "最高画质",
   "Let your graphics card do the heavy lifting of decoding video. It saves battery and keeps the CPU cool. Auto is right for almost everyone; only switch if playback looks wrong or won't start.":
     "让显卡承担繁重的视频解码工作，可节省电量并降低 CPU 温度。自动模式适合绝大多数人；仅当播放画面异常或无法开始播放时再切换。",
   "Boost SDR video toward HDR": "将 SDR 视频增强至接近 HDR",
-  "If video keeps pausing to buffer, or you're on spotty Wi-Fi or a far-away server, this gives Harbor a bigger head start so playback rides through the rough patches.":
-    "如果视频经常暂停缓冲，或您使用不稳定的 Wi-Fi 或距离较远的服务器，此功能会让 Harbor 提前缓冲更多内容，以便在网络波动时保持播放。",
   "Build a bigger buffer": "增大缓冲区",
   "Loads more of the video ahead of time before playing. Smoother on weak connections, uses a little more memory and takes a moment longer to start.":
     "播放前预先加载更多视频。网络较差时更流畅，但会多占用少量内存，并稍微延长开始播放的时间。",
   "Advanced (mpv.conf)": "高级（mpv.conf）",
-  "The escape hatch for power users. One mpv option per line as key=value, exactly like mpv.conf. These apply last, so they override every dial above. Anything Harbor can't read is skipped, so a typo won't break playback. Restart playback to apply.":
-    "供高级用户使用的自定义选项。每行一个 mpv 选项，格式为 key=value，与 mpv.conf 完全相同。这些选项最后应用，因此会覆盖上方所有调节设置。Harbor 无法读取的内容会被跳过，所以拼写错误不会导致播放出错。重新启动播放后生效。",
   "Heads up: {keys} can load outside scripts or open your player to the network. Only keep these if you know exactly what they do.":
     "注意：{keys} 可以加载外部脚本，或将播放器开放到网络。只有在完全了解其作用时才保留这些选项。",
-  "See the mpv.conf your dials above generate": "查看上方调节项生成的 mpv.conf",
   "These tune the bundled mpv engine, which runs in the Harbor desktop app. They have no effect in the browser.":
     "这些设置用于调整 Harbor 桌面应用内置的 mpv 引擎，在浏览器中无效。",
   "Download the desktop app to use video tuning.": "下载桌面应用以使用视频调校功能。",
@@ -466,16 +418,10 @@ const playback: Record<string, string> = {
     "已下载的主题可在“主题与外观”中管理。视频和漫画下载可在“下载”页面管理。",
   "Any Stremio subtitle addons you have installed are searched here too.":
     "这里也会搜索你已安装的所有 Stremio 字幕插件。",
-  "None installed yet. Add Stremio subtitle addons under Streaming sources.":
-    "尚未安装。请在“流媒体源”中添加 Stremio 字幕插件。",
   "Subtitle sources": "字幕来源",
   "A fast community subtitle index. Off by default; turn it on for extra coverage on newer or niche releases.":
     "快速的社区字幕索引。默认关闭；开启后可更全面地覆盖较新或小众作品。",
   "Subtitle addons": "字幕插件",
-  "A large multi-language subtitle database. Off until you add your free SUBDL API key.":
-    "大型多语言字幕数据库。添加免费的 SUBDL API 密钥后才会启用。",
-  "A community subtitle source. Off until you add your Subsource API key.":
-    "社区字幕来源。添加 Subsource API 密钥后才会启用。",
   "Manage subtitle addons in Streaming sources": "在“流媒体源”中管理字幕插件",
   "The languages above all obey your preferred subtitle language order, which lives in the Languages page.":
     "上述所有语言均遵循你在“语言”页面设置的首选字幕语言顺序。",
@@ -544,8 +490,6 @@ const playback: Record<string, string> = {
     "有些新片资源会在视频中直接插入广告。此功能尚处于实验阶段：社区会标记这些广告的位置，方便其他人跳过。",
   "Your report is sent for review before it ever skips anything for anyone. Nothing about the video is uploaded, just the timestamps you mark. It is off by default and you can turn it off anytime in Settings.":
     "你的报告会先送交审核，通过后才会用于帮助他人跳过广告。不会上传任何视频内容，只会提交你标记的时间戳。此功能默认关闭，你可以随时在“设置”中将其关闭。",
-  "BBCode works: [b] [url] [img] [youtube] [video] [quote]":
-    "支持 BBCode：[b] [url] [img] [youtube] [video] [quote]",
   "Add a TMDB key in Settings to see the cast, crew, and details.":
     "在设置中添加 TMDB 密钥，即可查看演员、主创和详细信息。",
   "No cast information for this title.": "没有此作品的演员信息。",
@@ -557,21 +501,15 @@ const playback: Record<string, string> = {
   "Couldn't load subtitles. You can start anyway and add one later in the player.":
     "无法加载字幕。你仍可开始播放，稍后再在播放器中添加字幕。",
   "Start playback": "开始播放",
-  "Couldn't detect your Wi-Fi address. Connect this computer to Wi-Fi, or find the phone remote link under Settings, Playback.":
-    "无法检测到你的 Wi-Fi 地址。请将此电脑连接到 Wi-Fi，或前往“设置”>“播放”查找手机遥控链接。",
   "Couldn't connect to any peers for this torrent. It may be unreachable on your network (some ISPs and VPNs block torrent traffic).":
     "无法连接到此种子的任何对等节点。你的网络可能无法访问它（部分 ISP 和 VPN 会屏蔽种子流量）。",
   "Found peers but no data yet. The torrent may be slow.":
     "已找到对等节点，但尚未收到数据。此种子的下载速度可能较慢。",
   "Subtitle timing": "字幕时间轴",
-  "Sync to the audio": "与音频同步",
   "Could not read this subtitle track. Pick a different subtitle, then try again.":
     "无法读取此字幕轨道。请选择其他字幕后重试。",
-  "Pick the subtitle that fits this release": "选择与此发布版本匹配的字幕",
   "A relay is a tiny Cloudflare Worker that passes play/pause/seek messages between you and your friends. No video data ever touches it. Deploy your own in one click (free tier is plenty), or paste a friend's invite link to use theirs.":
     "中继服务是一个小型 Cloudflare Worker，用于在你和朋友之间传递播放、暂停和跳转消息。任何视频数据都不会经过它。你可以一键部署自己的中继服务（免费套餐完全够用），也可以粘贴朋友的邀请链接来使用对方的中继服务。",
-  "No subtitle cues available": "没有可用的字幕条目",
-  "Could not read the subtitle file": "无法读取字幕文件",
   "Player not ready": "播放器尚未就绪",
   "No video files found in that folder.": "该文件夹中未找到视频文件。",
   "Prime Video": "Prime Video",
@@ -616,16 +554,6 @@ const playback: Record<string, string> = {
     "此顺序决定目录内容栏和默认片源顺序。设置中指定的片源优先级会覆盖这里的片源顺序。",
   "Number 1 answers first when you press Play, unless Settings has a stream priority.":
     "按下“播放”时，排在第 1 位的插件会优先提供片源，除非设置中指定了片源优先级。",
-  "Best for debrid": "最适合 Debrid",
-  "Cached on Real-Debrid, TorBox, AllDebrid. Instant play.":
-    "已缓存在 Real-Debrid、TorBox、AllDebrid，可立即播放。",
-  "Free torrent + usenet": "免费种子 + Usenet",
-  "No subscription needed. Quality varies.": "无需订阅，质量不一。",
-  "Quality-of-life upgrades. Sync, ratings, trailers.": "提升使用体验，包括同步、评分和预告片。",
-  "A debrid service is connected. You'll get instant, high-quality streams.":
-    "已连接 Debrid 服务。你将获得即时、高质量的视频流。",
-  "Adds a blurred glass effect behind the stream picker panel.":
-    "在视频流选择面板后方添加模糊玻璃效果。",
   "After you stop watching, a stream file stays cached for this long so reopening resumes instead of re-downloading. Older files are cleaned up automatically. Off deletes the file as soon as you leave the player.":
     "停止观看后，视频流文件会缓存这么长时间，以便再次打开时续播，无需重新下载。较旧的文件会自动清理。设为关闭时，一离开播放器就会删除文件。",
   "AudD · in-player song ID": "AudD · 播放器内歌曲识别",
@@ -652,8 +580,6 @@ const playback: Record<string, string> = {
     "播放时在电影或单集标题下方显示分辨率、HDR 格式和音频信息（例如 4K · Dolby Vision · TrueHD 7.1）。默认关闭。",
   "Downloaded peer-to-peer stream files are kept on disk so reopening a title resumes instantly instead of starting over. Control how long they stay and where they live.":
     "已下载的 P2P 流媒体文件会保留在磁盘上，因此重新打开条目时可立即续播，无需从头开始。你可以控制其保留时间和存储位置。",
-  "Downloaded subtitles can arrive a moment after playback starts. Leave this off to keep whatever subtitle is already showing; turn it on to switch to the best language match as soon as it loads.":
-    "下载的字幕可能会在播放开始片刻后才载入。关闭此项可保留当前显示的字幕；开启后，最佳语言匹配的字幕一经载入便会自动切换。",
   "Export player log": "导出播放器日志",
   "Frame interpolation shines on anime but can look off on live-action film. Limit it to the content you want, then restart playback.":
     "帧插值在动漫上的效果出色，但在真人电影上可能显得不自然。请仅对需要的内容启用，然后重新开始播放。",
@@ -689,8 +615,6 @@ const playback: Record<string, string> = {
   "Show the report button on every P2P stream, not just likely new releases.":
     "在每个 P2P 播放源上显示举报按钮，而不只是可能的新发布内容。",
   "Show release name": "显示发布名称",
-  "Show what you're actually watching, under the title in the player.":
-    "在播放器标题下方显示你实际正在观看的内容。",
   "Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Harbor's built-in window buttons.":
     "显示操作系统自带的标题栏及其最小化、最大化和关闭按钮。它们在任何界面中都可使用，包括视频播放期间。关闭后使用 Harbor 内置的窗口按钮。",
   "Skip the 'stream over peer-to-peer?' prompt and start uncached torrents immediately. Harbor remembers your choice after the first confirmation anyway.":
@@ -711,22 +635,14 @@ const playback: Record<string, string> = {
   Subtitle: "字幕",
   "Subtitle sync": "字幕同步",
   "Needs an external subtitle": "需要外挂字幕",
-  "SVP is already handling frame interpolation. Turn off SVP below to use this instead. Running both delays the audio.":
-    "SVP 已在进行帧插值。要改用此功能，请在下方关闭 SVP。同时运行两者会导致音频延迟。",
-  "The lighter fill showing how much is buffered or downloaded ahead. It hides automatically once a stream is fully cached (green dot).":
-    "较浅的填充部分表示已提前缓冲或下载的进度。内容完全缓存后（绿色圆点），它会自动隐藏。",
-  "Torrent name": "种子名称",
   "Video {n}": "视频 {n}",
   "Volume pop-up while watching": "观看时显示音量弹窗",
-  "What Play does when a movie or episode also exists on your disk. Autoplay always prefers the local copy unless set to Stream.":
-    "当电影或剧集也存在于磁盘中时，“播放”按钮的操作方式。除非设为“播放源”，否则自动播放始终优先使用本地版本。",
   "When auto-playing the next episode, keep the same release/source you were just watching instead of Harbor's top-ranked stream. Falls back to the best stream if that source isn't available.":
     "自动播放下一集时，继续使用刚才观看的同一版本或播放源，而非 Harbor 排名最高的播放源。如果该播放源不可用，则回退到最佳播放源。",
   "When in fullscreen, Esc leaves fullscreen instead of closing the player. Press Esc again to close. Turn off to make Esc always close.":
     "全屏时，按 Esc 将退出全屏，而非关闭播放器。再次按 Esc 即可关闭。关闭此选项后，按 Esc 将始终关闭播放器。",
   "When you exit playback, keep the window fullscreen instead of dropping back to a window. Turn off to leave fullscreen automatically whenever the player closes.":
     "退出播放时保持窗口全屏，而非恢复为窗口模式。关闭此选项后，播放器关闭时将自动退出全屏。",
-  "Where the volume overlay appears on the video.": "音量浮层在视频中的显示位置。",
   "With no TMDB key, the About panel pulls cast, crew, and title info from a free IMDb source. TMDB is still used whenever a key is set.":
     "未设置 TMDB 密钥时，“关于”面板会从免费的 IMDb 数据源获取演职人员和影片信息。只要设置了密钥，就仍会使用 TMDB。",
   "Use a game controller to browse Harbor and control playback. Works with Xbox, PlayStation, and most USB or Bluetooth gamepads.":
@@ -752,8 +668,6 @@ const playback: Record<string, string> = {
     "Harbor 会通过 VapourSynth 加载原生 svpflow 滤镜，并在可用时启动 SVP Manager。重启播放后生效。",
   "Harbor's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
     "用于 Harbor 自身的菜单和标签。字幕语言可稍后设置，这两项都能在设置中更改。",
-  "Shows a small green dot on the player's subtitle button while a subtitle track is active. Turn it off if you would rather keep the controls clean.":
-    "当字幕轨启用时，播放器的字幕按钮上会显示一个绿色小圆点。如果你希望控件更简洁，可以将其关闭。",
   "Subtitle indicator dot": "字幕指示圆点",
   "A classic neural edge-directed luma doubler. Very high quality, heavy on the GPU. More neurons means sharper and slower.":
     "经典的神经网络边缘导向亮度倍增器。画质极高，但 GPU 负载较重。神经元越多，画面越锐利，速度越慢。",
@@ -805,8 +719,6 @@ const playback: Record<string, string> = {
   "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.":
     "Harbor 的内置 HDR 转 SDR 转换已开启。请在视频调校中将其关闭后再使用此功能。同时运行会让画面被处理两次。",
   "High quality": "高画质",
-  "How large a backdrop image the TV fetches. It does not change video quality. Balanced is the safe choice on older hardware.":
-    "电视端获取的背景图尺寸。这不会改变视频画质。较旧的硬件建议选择“均衡”。",
   "Instant playback preparation": "即时播放准备",
   "Jump back by the shorter Short seek step set under Behavior.":
     "按“行为”中设置的较短“短距离跳转”步长后退。",
@@ -827,7 +739,6 @@ const playback: Record<string, string> = {
     "未选择任何内容。Harbor 不会自动加载字幕。",
   "Opens the folder holding the DHT cache and active transfer data.":
     "打开存放 DHT 缓存和活跃传输数据的文件夹。",
-  "Optional. Add one to turn on automatic subtitle sync.": "可选。添加密钥即可启用字幕自动同步。",
   "Paste a direct video file link.": "粘贴视频文件直链。",
   "Peers, speed and progress on the player while a P2P stream plays. Sits top left, clear of the exit button.":
     "P2P 流播放期间，在播放器上显示对等节点数、速度和进度。位于左上角，避开退出按钮。",
@@ -843,9 +754,6 @@ const playback: Record<string, string> = {
   "Player controls on the TV": "电视端播放器控制",
   "Player engine on the TV": "电视端播放引擎",
   "Player layout / chrome": "播放器布局 / 界面",
-  "Plays the best stream straight away.": "立即播放最佳片源。",
-  "Plays the trailer behind the hero after a short pause.":
-    "短暂停顿后，在主视觉背景中播放预告片。",
   "Pop the video into a small always-on-top window, or restore it.":
     "将视频弹出为置顶小窗，或恢复原状。",
   "Powers the Identify song button in the player.": "为播放器中的“识别歌曲”按钮提供支持。",
@@ -865,18 +773,8 @@ const playback: Record<string, string> = {
   "Save the last 30 seconds as a video clip with audio, choosing subtitles on or off. Saves to Pictures/Harbor.":
     "将最后 30 秒保存为带音频的视频片段，并可选择是否包含字幕。保存到“图片/Harbor”。",
   "Save video clip": "保存视频片段",
-  "Searching works without a key. A key lets Harbor line subtitles up with the audio automatically.":
-    "无需密钥即可搜索。添加密钥后，Harbor 可自动将字幕与音频同步。",
   Seek: "跳转",
-  "Show every stream, with no quality preference applied.": "显示所有视频流，不应用任何画质偏好。",
-  "Show the player controls when you pause or resume using the keyboard. Turn off to keep them hidden so they do not cover subtitles.":
-    "使用键盘暂停或继续播放时显示播放器控件。关闭后控件将保持隐藏，以免遮挡字幕。",
-  "Show what you are actually watching, under the title in the player.":
-    "在播放器的标题下显示你实际正在观看的内容。",
   "Shown at the same time as your main subtitle.": "与主字幕同时显示。",
-  "Shows the stream list every time.": "每次都显示视频流列表。",
-  "Small controls that sit around playback rather than in the picture.":
-    "位于播放画面周围而非画面内的小型控件。",
   "Stops and starts the engine. Cached stream files are kept.":
     "用于停止或启动引擎。已缓存的视频流文件会保留。",
   "Stream badges": "视频流徽章",
@@ -914,8 +812,6 @@ const playback: Record<string, string> = {
   "Video tuning": "视频调优",
   "When playback starts, Harbor finds and loads a subtitle in one of these languages. The first available match wins, so put your main language first.":
     "播放开始时，Harbor 会查找并加载以下语言之一的字幕。优先使用第一个可用匹配项，因此请将主要语言放在首位。",
-  "Whether Harbor reports playback to Simkl while you watch.":
-    "观看时 Harbor 是否向 Simkl 报告播放情况。",
   "Whether subtitles are showing the moment a video starts.": "视频开始播放时是否立即显示字幕。",
   "Which service names the track when you tap Identify song in the player.":
     "在播放器中轻触“识别歌曲”时，由哪个服务识别曲目名称。",
@@ -928,15 +824,10 @@ const playback: Record<string, string> = {
   "mpv.conf": "mpv.conf",
   "Choose where subtitle timing feedback appears and how large it is.":
     "选择字幕时间调整反馈的显示位置和大小。",
-  "Pause downloads": "暂停下载",
   "Show subtitle sync indicator": "显示字幕同步指示器",
-  "Show the current offset when you adjust subtitle timing with Z or X.":
-    "使用 Z 或 X 调整字幕时间时显示当前偏移量。",
   "Subtitle sync indicator": "字幕同步指示器",
   "When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own.":
     "当字幕过早或过晚时，Harbor 会分析语音并自动校正时间。",
-  "Downloaded subtitles can arrive after playback starts. Harbor switches from a temporary track when a stronger release match becomes available.":
-    "下载的字幕可能会在播放开始后才就绪。当有与片源版本匹配度更高的字幕可用时，Harbor 会从临时字幕轨切换到该字幕。",
   "Timing and drift are corrected. Check playback, then save.":
     "时间偏移和漂移均已校正。请检查播放效果，然后保存。",
   "Harbor's full video engine. Plays anything you throw at it.":
@@ -962,25 +853,11 @@ const playback: Record<string, string> = {
     "无论如何，你都会留在房间里。你可以独自继续观看，也可以退出播放器。",
   "Leave the video": "退出观看",
   "Pause download": "暂停下载",
-  "Higher quality · slower": "质量更高 · 速度较慢",
-  "{count} volume": "{count} 卷",
-  "Choose an Edge TTS voice before generating audio": "生成音频前，请先选择 Edge TTS 语音",
-  "Volume {volume}": "第 {volume} 卷",
-  "The generated audio could not be played": "无法播放生成的音频",
-  "Pause narration": "暂停朗读",
-  "Cancel audio generation": "取消生成音频",
   "Audio position": "音频位置",
-  "Saved audio": "已保存的音频",
-  "Saved audio deleted": "已保存的音频已删除",
-  "Delete saved audio": "删除已保存的音频",
-  "Volume {number}": "第 {number} 卷",
-  "Select a volume to see its chapters.": "选择一卷以查看其章节。",
   "TrueHD audio unsupported": "不支持 TrueHD 音频",
   "DTS audio unsupported": "不支持 DTS 音频",
   "AC-3 audio unsupported": "不支持 AC-3 音频",
   "audio must be re-encoded": "音频需要重新编码",
-  "{deviceName} is an audio-only device. Harbor can't transcode video to audio yet, so this device can only stream audio files. Pick a TV, Chromecast, or display-equipped device to stream video.":
-    "{deviceName} 是纯音频设备。Harbor 暂时无法将视频转码为音频，因此只能向此设备流式传输音频文件。若要流式传输视频，请选择电视、Chromecast 或带显示屏的设备。",
   '{deviceLabel} can\'t play this stream ({reasons}). Click "Pick another" first to load alternatives, then try casting again.':
     "{deviceLabel} 无法播放此媒体流（{reasons}）。请先点击“选择其他”加载备选流，然后再次尝试投屏。",
   "{deviceLabel} can't play this stream ({reasons}) and none of the {count} available alternatives match its capabilities.":
@@ -1003,7 +880,6 @@ const playback: Record<string, string> = {
     "显示播放器内的“识别歌曲”按钮和“正在播放”卡片。",
   "Reskin the quality chips (4K, HDR, Dolby Vision, Atmos and more) that ride each stream in the play picker. Click any slot to drop in your own PNG or animated GIF, or import a whole set at once. You do not have to fill every slot.":
     "更换播放选择器中每个视频流所带画质标签（4K、HDR、Dolby Vision、Atmos 等）的外观。点击任意槽位即可添加自己的 PNG 或动态 GIF，也可一次导入整套素材。无需填满所有槽位。",
-  "Quality badges": "画质徽章",
   "Download Video": "下载视频",
   "Direct stream": "直接串流",
   "Cast to": "投屏到",
@@ -1053,12 +929,6 @@ const playback: Record<string, string> = {
     "Harbor 会为每部作品自动调整提前缓冲量，并在播放稳定后逐步增加。适合绝大多数人。",
   "The quickest start and the least memory used. Good on a fast, steady connection, or on a machine that is short on memory.":
     "启动最快，占用内存最少。适合网络快速稳定，或内存吃紧的设备。",
-  "A couple of minutes of head start. Rides out a brief hiccup without much of a wait before playback begins.":
-    "提前缓冲几分钟内容。既能扛过短暂的网络波动，又不会让播放等待太久。",
-  "Ten minutes of head start. Built for spotty Wi-Fi or a far-away server, at the cost of a longer wait before playback begins.":
-    "提前缓冲十分钟内容。专为不稳定的 Wi-Fi 或距离较远的服务器设计，代价是播放前要等更久。",
-  "Half an hour of head start. Only worth it on a badly unreliable connection.":
-    "提前缓冲半小时内容。只有在网络极不稳定时才值得使用。",
   "Ignore this title": "忽略这部作品",
   "Never show the content advisory for this title again": "不再为这部作品显示内容警告",
   "Ignored titles": "已忽略的作品",
@@ -1071,7 +941,6 @@ const playback: Record<string, string> = {
   "{count} titles will never show the content advisory again.#few":
     "有 {count} 部作品将不再显示内容警告。",
   "Borderless window": "无边框窗口",
-  "Timing sources": "时间点来源",
   "TheIntroDB · intro and credits timing": "TheIntroDB · 片头和片尾时间点",
   "Paste your TheIntroDB API key": "粘贴你的 TheIntroDB API 密钥",
   "Optional. TheIntroDB answers without a key, but a key raises your rate limit so timing keeps arriving when you binge. Get one at":

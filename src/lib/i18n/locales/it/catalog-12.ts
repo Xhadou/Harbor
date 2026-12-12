@@ -11,7 +11,6 @@ const catalog12: Record<string, string> = {
   "A Short Tonight: {genre} Under 90": "Un Film breve per stasera: {genre}, meno di 90 minuti",
   "A standout this week.": "Un titolo imperdibile questa settimana.",
   "Add it in Settings → Library & metadata": "Aggiungilo in Impostazioni → Libreria e metadati",
-  "Adding font…": "Aggiunta del font…",
   "All topics": "Tutti gli argomenti",
   "AniList sync": "Sincronizzazione con AniList",
   "Audio not labeled": "Audio senza etichetta",
@@ -34,7 +33,6 @@ const catalog12: Record<string, string> = {
   "Copy {label}": "Copia {label}",
   "Could not find any peers for this torrent yet. It may be dead or very low on seeders.":
     "Non è stato ancora trovato alcun peer per questo torrent. Potrebbe essere inattivo o avere pochissimi seeder.",
-  "Could not read file": "Impossibile leggere il file",
   "Could not start this torrent.": "Impossibile avviare questo torrent.",
   "Couldn't identify the song": "Impossibile identificare il brano",
   "Create a custom filter": "Crea un filtro personalizzato",
@@ -43,8 +41,6 @@ const catalog12: Record<string, string> = {
   "Critics' Pick": "Scelto dalla critica",
   D: "D",
   Debrid: "Debrid",
-  'Designing "{name}"': 'Progettazione di "{name}"',
-  "Designing a theme": "Progettazione di un tema",
   Destination: "Destinazione",
   "Direct torrent play needs the Harbor desktop app.":
     "La riproduzione diretta dei torrent richiede l'app desktop Harbor.",
@@ -57,7 +53,6 @@ const catalog12: Record<string, string> = {
     "Trascina o usa i tasti freccia per ridimensionare le righe",
   "Drag to resize all four panels · Double-click to align rows":
     "Trascina per ridimensionare tutti e quattro i pannelli · Fai doppio clic per allineare le righe",
-  "Edit theme": "Modifica tema",
   "Explore {name}": "Esplora {name}",
   "Failed to read session: {message}": "Impossibile leggere la sessione: {message}",
   "Fresh on TV": "Novità in TV",
@@ -88,7 +83,6 @@ const catalog12: Record<string, string> = {
   "Hide all sources": "Nascondi tutte le fonti",
   "Hide controls": "Nascondi i controlli",
   "Hide controls, full grid": "Nascondi i controlli, mostra la griglia completa",
-  "Hide {title}": "Nascondi {title}",
   "Implement the {provider} object: popular, search, detail, chapters, {contentMethod}, and optional tags. Nothing else.":
     "Implementa l'oggetto {provider}: popular, search, detail, chapters, {contentMethod} e, facoltativamente, tags. Nient'altro.",
   "In Theatres": "Al cinema",
@@ -99,12 +93,10 @@ const catalog12: Record<string, string> = {
   "Keep editing": "Continua a modificare",
   "Leave without saving?": "Uscire senza salvare?",
   "Listening…": "In ascolto…",
-  "Loading chapter…": "Caricamento del capitolo…",
   "Loading {title}…": "Caricamento di {title}…",
   "Loved by reviewers today": "Apprezzati oggi dalla critica",
   M: "M",
   "Magnet stream": "Streaming da magnet",
-  "Max {count} files.": "Massimo {count} file.",
   Mid: "Medio",
   "Missing AudD key": "Chiave AudD mancante",
   "Missing Gemini API key": "Chiave API Gemini mancante",
@@ -125,12 +117,8 @@ const catalog12: Record<string, string> = {
   "Now watching on AniList": "In visione ora su AniList",
   "Now watching on MyAnimeList": "In visione ora su MyAnimeList",
   "On {service}, picked for you": "Su {service}, scelti per te",
-  "Only addon/debrid sources, never peer-to-peer": "Solo fonti Add-on/debrid, mai peer-to-peer",
   "Only continue if you fully trust this link":
     "Continua solo se ti fidi completamente di questo link",
-  "Only peer-to-peer torrent sources": "Solo fonti torrent peer-to-peer",
-  "PNG, JPG, WebP, GIF, MP4, WebM, MOV. Up to {count} files, 100 MB each.":
-    "PNG, JPG, WebP, GIF, MP4, WebM, MOV. Fino a {count} file, 100 MB ciascuno.",
   "Part of {name}": "Fa parte di {name}",
   "Paused on": "In pausa su",
   "Playing on {device}. Change device": "In riproduzione su {device}. Cambia dispositivo",
@@ -147,7 +135,6 @@ const catalog12: Record<string, string> = {
   "Resize columns": "Ridimensiona le colonne",
   "Resize rows": "Ridimensiona le righe",
   "Resume S{season} E{episode}": "Riprendi S{season} E{episode}",
-  "Save theme": "Salva il tema",
   "Screen Actors Guild Awards": "Screen Actors Guild Awards",
   "Screener Copy": "Copia screener",
   "Sending to {provider}": "Invio a {provider}",
@@ -169,31 +156,22 @@ const catalog12: Record<string, string> = {
   "Synced to MyAnimeList": "Sincronizzato con MyAnimeList",
   "Syncing to AniList": "Sincronizzazione con AniList",
   "Syncing to MyAnimeList": "Sincronizzazione con MyAnimeList",
-  "TTF, OTF, WOFF or WOFF2": "TTF, OTF, WOFF o WOFF2",
   "Tap a profile to switch": "Tocca un profilo per cambiare profilo",
   "Telecine Print": "Copia telecine",
   "That does not look like a valid magnet link or infohash.":
     "Non sembra essere un collegamento magnet o un infohash valido.",
-  "That file is not a valid font.": "Questo file non è un font valido.",
-  "That font is over 32 MB. Try a lighter file.":
-    "Il font supera i 32 MB. Prova un file più leggero.",
   "That's a normal security setting. Use the button below to open it in your browser instead.":
     "È una normale impostazione di sicurezza. Usa il pulsante qui sotto per aprirlo nel browser.",
   "The streaming engine is still starting up. Give it a moment and press Play again.":
     "Il motore di streaming si sta ancora avviando. Attendi un momento e premi di nuovo Riproduci.",
   "Theatrical Capture": "Ripresa in sala",
-  "Theme Studio": "Studio dei temi",
   "Theme is missing a name.": "Manca il nome del tema.",
-  "This file isn't a Harbor theme.": "Questo file non è un tema Harbor.",
-  "This file isn't a readable theme.": "Questo file non è un tema leggibile.",
   "This link goes to an external site that Harbor does not control or vouch for. Triple-check the address before you continue, and never enter your Harbor password anywhere but Harbor.":
     "Questo link porta a un sito esterno che Harbor non controlla né garantisce. Controlla tre volte l'indirizzo prima di continuare e non inserire mai la password di Harbor al di fuori di Harbor.",
   "This theme file is missing a name.": "In questo file del tema manca il nome.",
   "This theme file is missing its colors.": "In questo file del tema mancano i colori.",
   "This theme is missing a color ({color}).": "Nel tema manca un colore ({color}).",
   "This theme is missing its colors.": "Nel tema mancano i colori.",
-  "This theme's preview colors look invalid.":
-    "I colori di anteprima del tema non sembrano validi.",
   Tight: "Compatto",
   "Top Rated {genre}": "Film {genre} più apprezzati",
   "Top Rated {genre} Series": "Serie {genre} più apprezzate",
@@ -201,7 +179,6 @@ const catalog12: Record<string, string> = {
   Transcoding: "Transcodifica",
   "Tried IDs: {ids}": "ID provati: {ids}",
   Triple: "Triplo",
-  "Use a TTF, OTF, WOFF or WOFF2 file.": "Usa un file TTF, OTF, WOFF o WOFF2.",
   "Use debrid/addon sources and fall back to peer-to-peer":
     "Usa sorgenti debrid/Add-on e, se non disponibili, passa al peer-to-peer",
   "Venice Film Festival": "Festival del cinema di Venezia",
@@ -213,12 +190,8 @@ const catalog12: Record<string, string> = {
   Y: "Y",
   "You got {score} of {total} right!": "Hai risposto correttamente a {score} domande su {total}!",
   "You're leaving Harbor": "Stai per uscire da Harbor",
-  "Your changes to this theme aren't saved yet. They'll be lost if you leave now.":
-    "Le modifiche a questo tema non sono ancora state salvate. Se esci ora, andranno perse.",
   "Your remote streaming server is not reachable. Check its address in Settings.":
     "Il server di streaming remoto non è raggiungibile. Controllane l'indirizzo nelle Impostazioni.",
-  "Zipped themes aren't supported yet. Drop the theme file directly.":
-    "I temi compressi in formato ZIP non sono ancora supportati. Trascina direttamente il file del tema.",
   "a title": "un titolo",
   "an addon": "un Add-on",
   "cam rips": "copie riprese in sala",
@@ -242,11 +215,7 @@ const catalog12: Record<string, string> = {
   "{count} wins": "{count} vittorie",
   "{facet} filter: {value}": "Filtro {facet}: {value}",
   "{genreA} + {genreB}": "{genreA} + {genreB}",
-  "{name} ({format})": "{name} ({format})",
   "{name} + {n} more": "{name} + altri {n}",
-  "{name} +{count} more ({format})": "{name} + altri {count} ({format})",
-  "{name} is not an image or video.": "{name} non è un'immagine né un video.",
-  "{name} is over 100 MB.": "{name} supera i 100 MB.",
   "{name} wants you here": "{name} ti invita qui",
   "{name}, {role}, {shared}": "{name}, {role}, {shared}",
   "{name}, {shared}": "{name}, {shared}",

@@ -42,7 +42,6 @@ const downloads: Record<string, string> = {
   "Save to": "Сохранять в",
   "Saving to": "Сохраняется в",
   "Saving to system default": "Сохраняется в папку по умолчанию",
-  "Reset to default folder": "Вернуть папку по умолчанию",
   "Same file": "Тот же файл",
   "{shown} of {total} file from your computer": "{shown} из {total} файла с компьютера",
   "{shown} of {total} files from your computer": "{shown} из {total} файлов с компьютера",

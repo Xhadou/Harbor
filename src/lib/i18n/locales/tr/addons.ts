@@ -5,20 +5,14 @@ const addons: Record<string, string> = {
   "Addon order saved on this device": "Eklenti sırası bu cihaza kaydedildi",
   "Addon order synced to your Stremio account": "Eklenti sırası Stremio hesabınızla eşitlendi",
   "Anime done right": "Anime için doğru tercih",
-  "Anything you install in Harbor pushes back to your Stremio account so it shows up on mobile too. Sign in via the avatar in the bottom-left of the sidebar.":
-    "Harbor'da yüklediğiniz her şey Stremio hesabınıza da aktarılır ve mobilde de görünür. Kenar çubuğunun sol alt köşesindeki avatarı kullanarak oturum açın.",
   "Back to addons": "Eklentilere dön",
   "Back up current order": "Mevcut sıralamayı yedekle",
   "Backed up. The current account order is saved in the Backups panel.":
     "Yedeklendi. Hesabın mevcut sıralaması Yedekler paneline kaydedildi.",
   "Backup loaded into the editor. Addons added since stay at the end. Nothing changes until you press Save.":
     "Yedek, düzenleyiciye yüklendi. O zamandan beri eklenen eklentiler sonda kalır. Kaydet'e basana kadar hiçbir şey değişmez.",
-  "Best for debrid": "Debrid için en iyiler",
-  "Better posters, ratings, episode info.": "Daha iyi posterler, puanlar ve bölüm bilgileri.",
   "Browse by category": "Kategoriye göre göz at",
   "By community stars": "Topluluk puanına göre",
-  "Cached on Real-Debrid, TorBox, AllDebrid. Instant play.":
-    "Real-Debrid, TorBox ve AllDebrid'de önbelleğe alınmış. Anında oynatma.",
   "Captions in your language": "Dilinizde altyazılar",
   "Catalogs & metadata": "Kataloglar ve meta veriler",
   "Change the order addons are tried in": "Eklentilerin denenme sırasını değiştirin",
@@ -34,7 +28,6 @@ const addons: Record<string, string> = {
     "{name} kurulum sayfasını açmak için tıklayın. Seçeneklerinizi belirleyin, ardından verilen yükleme bağlantısını kopyalayıp eklentiyi güncellemek için aşağıya yapıştırın.",
   "Click to turn off": "Kapatmak için tıklayın",
   "Click to turn on": "Açmak için tıklayın",
-  "Common picks for a fresh setup.": "Yeni bir kurulum için sık tercih edilenler.",
   "Configure & install": "Yapılandır ve yükle",
   "Configure on the addon's setup page": "Eklentinin kurulum sayfasında yapılandırın",
   "Couldn't copy. Select the URL manually.": "Kopyalanamadı. URL'yi elle seçin.",
@@ -50,8 +43,6 @@ const addons: Record<string, string> = {
     "Popülerlik ve güvenilirliğe göre özenle seçildi. Ücretli tanıtımlara yer verilmez. Diğer eklentileri Göz At sekmesinde URL ile yükleyebilirsiniz.",
   "Debrid required": "Debrid gerekli",
   "Drag to reorder": "Yeniden sıralamak için sürükleyin",
-  "Essential addons": "Temel eklentiler",
-  "Free torrent + usenet": "Ücretsiz torrent + usenet",
   "Freshest on stremio-addons.net": "stremio-addons.net'teki en yeniler",
   "From stremio-addons.net": "stremio-addons.net kaynaklı",
   "Go back": "Geri dön",
@@ -80,7 +71,6 @@ const addons: Record<string, string> = {
   "Kitsu IDs, fansub-friendly, season-aware.":
     "Kitsu kimliklerini destekler, fansub dostudur ve sezonları doğru algılar.",
   "Kitsu, MAL, season-aware": "Kitsu, MAL, sezon uyumlu",
-  "Live streams that actually work.": "Gerçekten çalışan canlı yayınlar.",
   "Loading the catalog": "Katalog yükleniyor",
   "Loading…": "Yükleniyor…",
   "Looks like a re-configure of {name}. We'll replace the existing entry so you don't end up with two copies.":
@@ -90,13 +80,11 @@ const addons: Record<string, string> = {
   "Manifest URL copied": "Manifest URL'si kopyalandı",
   "More like this": "Buna benzer",
   "Most starred in 24 hours": "Son 24 saatte en çok yıldız alanlar",
-  "NSFW. Hidden until enabled.": "NSFW. Etkinleştirilene kadar gizlidir.",
   "No addons are synced to this account yet.": "Bu hesapla henüz eşitlenmiş eklenti yok.",
   "No addons installed yet": "Henüz yüklü eklenti yok",
   "No backups yet. Press the button above to save your first one.":
     "Henüz yedek yok. İlk yedeğinizi kaydetmek için yukarıdaki düğmeye basın.",
   "No installed addon matches that.": "Yüklü eklentiler arasında bununla eşleşen yok.",
-  "No subscription needed. Quality varies.": "Abonelik gerekmez. Kalite değişiklik gösterebilir.",
   "No velocity data yet": "Henüz hız verisi yok",
   "Nothing changes until you press Save. Leaving this page discards edits.":
     "Kaydet'e basana kadar hiçbir şey değişmez. Bu sayfadan ayrılırsanız düzenlemeler silinir.",
@@ -116,13 +104,8 @@ const addons: Record<string, string> = {
   "Paste manifest URL or stremio:// link":
     "Manifest URL'sini veya stremio:// bağlantısını yapıştırın",
   "Posters, ratings, lists": "Afişler, puanlar, listeler",
-  "Power tools": "Gelişmiş araçlar",
   "Project information": "Proje bilgileri",
-  "Proper search across providers, foreign-language coverage.":
-    "Sağlayıcılar genelinde kapsamlı arama ve yabancı dil desteği.",
   "Pulled from manifest": "Manifestten alındı",
-  "Quality-of-life upgrades. Sync, ratings, trailers.":
-    "Kullanımı kolaylaştıran geliştirmeler. Eşitleme, puanlar ve fragmanlar.",
   "Rate on stremio-addons.net": "stremio-addons.net'te puanla",
   "Re-configure this addon and apply the updated link":
     "Bu eklentiyi yeniden yapılandırıp güncellenen bağlantıyı uygulayın",
@@ -150,8 +133,6 @@ const addons: Record<string, string> = {
   "Something unexpected went wrong. Nothing may have been written. Retry to re-check.":
     "Beklenmeyen bir sorun oluştu. Hiçbir değişiklik kaydedilmemiş olabilir. Yeniden kontrol etmek için tekrar deneyin.",
   "Sports & live TV": "Spor ve canlı TV",
-  "Start here. The ones almost everyone has.":
-    "Buradan başlayın. Neredeyse herkesin kullandığı eklentiler.",
   "Stremio addon, packaged into Harbor's catalog.": "Harbor kataloğuna eklenmiş Stremio eklentisi.",
   "Stremio didn't confirm the save. Your collection may be unchanged. Retry will re-check before writing again.":
     "Stremio kaydı doğrulamadı. Koleksiyonunuz değişmemiş olabilir. Tekrar denerseniz yeniden yazmadan önce kontrol edilir.",

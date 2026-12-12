@@ -23,30 +23,21 @@ const catalog12: Record<string, string> = {
   "Show controls when pausing with keyboard":
     "Pokaż elementy sterujące po wstrzymaniu za pomocą klawiatury",
   "Show cursors": "Pokaż kursory",
-  "Show customization to members": "Pokazuj personalizację członkom",
-  "Show customization to visitors": "Pokaż personalizację odwiedzającym",
   "Show details": "Pokaż szczegóły",
   "Show downloaded file": "Pokaż pobrany plik",
   "Show each addon's results in the order it returned them, grouped by your addon list. Matches the Stremio and Vidi apps.":
     "Pokazuj wyniki każdego dodatku w kolejności, w jakiej je zwrócił, pogrupowane zgodnie z listą dodatków. Tak samo jak w aplikacjach Stremio i Vidi.",
-  "Show each source's full release filename on the condensed layout. The Stremio layout already shows it.":
-    "Pokazuj pełną nazwę pliku wydania dla każdego źródła w układzie kompaktowym. Układ Stremio już ją wyświetla.",
   "Show elapsed time": "Pokaż czas odtwarzania",
-  "Show email": "Pokazuj adres e-mail",
   "Show episode": "Pokaż odcinek",
   "Show episode description": "Pokazuj opis odcinka",
   "Show episode descriptions": "Pokazuj opisy odcinków",
   "Show episode ratings": "Pokazuj oceny odcinków",
   "Show estimated finish time": "Pokaż szacowany czas zakończenia",
   "Show every addon row": "Pokaż sekcję każdego dodatku",
-  "Show every stream, with no quality preference applied.":
-    "Pokaż wszystkie strumienie bez uwzględniania preferowanej jakości.",
   "Show everything": "Pokaż wszystko",
   "Show everything anyway": "Mimo to pokaż wszystko",
-  "Show featured book {number}: {title}": "Pokaż polecaną książkę {number}: {title}",
   "Show filters": "Pokaż filtry",
   "Show flagged": "Pokaż oznaczone",
-  "Show flagged ({n})": "Pokaż oznaczone ({n})",
   "Show format chips on stream rows": "Pokazuj etykiety formatów w wierszach strumieni",
   "Show full descriptions": "Pokazuj pełne opisy",
   "Show full documentation": "Pokaż pełną dokumentację",
@@ -54,7 +45,6 @@ const catalog12: Record<string, string> = {
   "Show hidden episodes": "Pokaż ukryte odcinki",
   "Show image": "Pokaż obraz",
   "Show in folder": "Pokaż w folderze",
-  "Show in nav": "Pokaż w nawigacji",
   "Show in windowed mode": "Pokazuj w trybie okienkowym",
   "Show instructions": "Pokaż instrukcje",
   "Show less": "Pokaż mniej",
@@ -63,19 +53,14 @@ const catalog12: Record<string, string> = {
   "Show me less like this": "Pokaż mniej podobnych",
   "Show me more like this": "Pokaż więcej podobnych",
   "Show more": "Pokaż więcej",
-  "Show more chapters": "Pokaż więcej rozdziałów",
   "Show my rating on movie posters": "Pokaż moją ocenę na plakatach filmów",
-  "Show off your taste": "Pochwal się swoim gustem",
   "Show off. [b]bold[/b], [color=gold]color[/color], [youtube]link[/youtube], [img]https://...[/img] and more.":
     "Pochwal się. [b]pogrubienie[/b], [color=gold]kolor[/color], [youtube]link[/youtube], [img]https://...[/img] i nie tylko.",
   "Show on Discord": "Pokaż na Discordzie",
-  "Show what you are listening to": "Pokaż, czego słuchasz",
   "Share the track, artist and album art while music plays, with a Listen in Harbor button.":
     "Udostępniaj utwór, wykonawcę i okładkę albumu podczas odtwarzania muzyki wraz z przyciskiem «Listen in Harbor».",
-  "Show on home": "Pokaż na stronie głównej",
   "Show or hide the playback stats overlay.":
     "Pokaż lub ukryj nakładkę ze statystykami odtwarzania.",
-  "Show original language": "Pokaż język oryginału",
   "Show others' drawings": "Pokaż rysunki innych osób",
   "Show pages": "Strony tytułów",
   "Show pages (resume scroll)": "Pokaż strony (wznów przewijanie)",
@@ -90,10 +75,7 @@ const catalog12: Record<string, string> = {
   "Show seconds": "Pokaż sekundy",
   "Show section": "Pokaż sekcję",
   "Show series name first in the player": "Najpierw pokazuj nazwę serialu w odtwarzaczu",
-  "Show sources hidden by the trust filter": "Pokaż źródła ukryte przez filtr zaufania",
-  "Show spoiler": "Pokaż spoiler",
   "Show stream quality under the title": "Pokazuj jakość strumienia pod tytułem",
-  "Show streams": "Pokaż źródła",
   "Show subtitle sync indicator": "Wyświetlaj wskaźnik synchronizacji napisów",
   "Show subtitles in Picture-in-Picture": "Pokazuj napisy w trybie Obraz w obrazie",
   "Show sync indicator": "Pokazuj wskaźnik synchronizacji",
@@ -104,21 +86,12 @@ const catalog12: Record<string, string> = {
   "Show the IMDb rating and synopsis on episodes across the list, grid, and panel layouts.":
     "Pokazuj ocenę IMDb i opis fabuły odcinków w układzie listy, siatki i panelu.",
   "Show the Skip button": "Pokazuj przycisk Pomiń",
-  "Show the addon's complete description instead of trimming it to a few lines. Turn off for shorter, tidier rows.":
-    "Pokazuj pełny opis dodatku zamiast skracać go do kilku wierszy. Wyłącz, aby wiersze były krótsze i bardziej uporządkowane.",
   "Show the clock while playing": "Pokazuj zegar podczas odtwarzania",
-  "Show the current offset when you adjust subtitle timing with Z or X.":
-    "Wyświetlaj bieżące przesunięcie podczas dostosowywania synchronizacji napisów klawiszami Z lub X.",
   "Show the full notes for this build": "Pokaż pełne informacje o tym wydaniu",
   "Show the in-player Identify-song button and Now Playing card.":
     "Pokaż w odtwarzaczu przycisk rozpoznawania utworu i kartę „Teraz odtwarzane”.",
-  "Show the player controls when you pause or resume using the keyboard. Turn off to keep them hidden so they do not cover subtitles.":
-    "Pokazuj elementy sterujące odtwarzacza po wstrzymaniu lub wznowieniu za pomocą klawiatury. Wyłącz tę opcję, aby pozostały ukryte i nie zasłaniały napisów.",
-  "Show the player controls when you pause or resume using the keyboard. Turn off to keep them hidden so they don't cover subtitles.":
-    "Pokazuj elementy sterujące odtwarzaczem, gdy wstrzymujesz lub wznawiasz odtwarzanie za pomocą klawiatury. Wyłącz tę opcję, aby pozostały ukryte i nie zasłaniały napisów.",
   "Show the report button on every P2P stream, not just likely new releases.":
     "Pokazuj przycisk zgłaszania przy każdym strumieniu P2P, a nie tylko przy prawdopodobnych nowościach.",
-  "Show them anyway": "Pokaż je mimo to",
   "Show this catalog": "Pokaż ten katalog",
   "Show this control": "Pokaż ten element sterujący",
   "Show this panel": "Pokaż ten panel",
@@ -126,28 +99,17 @@ const catalog12: Record<string, string> = {
   "Show title": "Pokaż tytuł",
   "Show release name": "Pokaż nazwę wydania",
   "Show track details": "Pokaż szczegóły ścieżki",
-  "Show translation": "Pokaż tłumaczenie",
-  "Show up to 6 of your lists on your profile": "Pokaż w profilu maksymalnie 6 swoich list",
-  "Show what you are actually watching, under the title in the player.":
-    "Pokazuj pod tytułem w odtwarzaczu informacje o faktycznie oglądanej treści.",
-  "Show what you're actually watching, under the title in the player.":
-    "Pokazuj pod tytułem w odtwarzaczu, co faktycznie oglądasz.",
   "Show while browsing": "Pokazuj podczas przeglądania",
   "Show while paused": "Pokazuj po wstrzymaniu",
   "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Harbor photo. Free at anilist.co.":
     "Wyświetlaj listy AniList jako rzędy na stronie Anime, synchronizuj postęp oglądania po ukończeniu odcinków i używaj awatara AniList jako zdjęcia w Harbor. Bezpłatnie na anilist.co.",
   "Show your AniList profile picture as your Harbor avatar.":
     "Używaj zdjęcia profilowego AniList jako awatara Harbor.",
-  "Show your Harbor profile picture on the community":
-    "Pokaż swoje zdjęcie profilowe Harbor w społeczności",
-  "Show your Letterboxd card": "Pokaż swoją kartę Letterboxd",
-  "Show your Simkl card": "Pokaż swoją kartę Simkl",
   "Show your favourite games, books and music on your profile":
     "Pokaż na swoim profilu ulubione gry, książki i muzykę",
   "Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Harbor's built-in window buttons.":
     "Pokazuj systemowy pasek tytułu z przyciskami minimalizacji, maksymalizacji i zamykania. Będą zawsze dostępne, także podczas odtwarzania filmu. Wyłącz tę opcję, aby używać wbudowanych przycisków okna Harbor.",
   "Show {count} more": "Pokaż jeszcze {count}",
-  "Show {count} replies": "Pokaż {count} odpowiedzi",
   "Show {label}": "Pokaż {label}",
   "Show {langs} only": "Pokaż tylko {langs}",
   "Show {name}": "Pokaż {name}",
@@ -162,32 +124,18 @@ const catalog12: Record<string, string> = {
   "Showing {name}": "Wyświetlanie: {name}",
   "Showing {shown} of {total} movies. Scroll to load more.":
     "Wyświetlono {shown} z {total} filmów. Przewiń, aby wczytać więcej.",
-  "Showing {shown} of {total} movies. Search to find the rest.":
-    "Wyświetlono {shown} z {total} filmów. Wyszukaj, aby znaleźć pozostałe.",
   "Showing {shown} of {total} shows. Scroll to load more.":
     "Wyświetlono {shown} z {total} seriali. Przewiń, aby wczytać więcej.",
-  "Showing {shown} of {total} shows. Search to find the rest.":
-    "Wyświetlono {shown} z {total} seriali. Wyszukaj, aby znaleźć pozostałe.",
-  "Showing {shown} of {total}.": "Wyświetlono {shown} z {total}.",
   "Showing {shown} of {total}. Refine the search to see more.":
     "Wyświetlono {shown} z {total}. Zawęź wyszukiwanie, aby zobaczyć więcej.",
   Shown: "Widoczne",
   "Shown at the same time as your main subtitle.": "Wyświetlane jednocześnie z głównymi napisami.",
-  "Shown badges": "Wyświetlane odznaki",
   "Shown on the card and at the top of the page.": "Widoczne na karcie i u góry strony.",
-  "Shown order": "Kolejność wyświetlania",
-  "Shows a small green dot on the player's subtitle button while a subtitle track is active. Turn it off if you would rather keep the controls clean.":
-    "Wyświetla małą zieloną kropkę na przycisku napisów odtwarzacza, gdy ścieżka napisów jest aktywna. Wyłącz tę opcję, jeśli wolisz zachować przejrzysty wygląd elementów sterujących.",
   "Shows as a bubble on your profile": "Wyświetlany jako dymek w Twoim profilu",
   "Shows each episode's rating. Add your free OMDb API key for real IMDb scores; without it, ratings fall back to TMDB.":
     "Pokazuje ocenę każdego odcinka. Dodaj bezpłatny klucz API OMDb, aby wyświetlać rzeczywiste oceny IMDb. Bez niego używane będą oceny z TMDB.",
-  "Shows in the browser tab; defaults to your avatar":
-    "Wyświetlany na karcie przeglądarki, domyślnie używany jest awatar",
   "Shows the episode synopsis on the cards. Turn it off to hide it.":
     "Pokazuje opis odcinka na kartach. Wyłącz tę opcję, aby go ukryć.",
-  "Shows the stream list every time.": "Za każdym razem pokazuje listę strumieni.",
-  "Shows titles suitable up to age {age}.":
-    "Wyświetla tytuły odpowiednie dla osób w wieku do {age} lat.",
   "Shows your Letterboxd catalogs on the home page and a Letterboxd panel on film pages.":
     "Wyświetla katalogi Letterboxd na stronie głównej oraz panel Letterboxd na stronach filmów.",
   Showtime: "Czas na seans",
@@ -196,26 +144,19 @@ const catalog12: Record<string, string> = {
   Shuffle: "Losuj",
   Side: "Bok",
   "Side by side": "Obok siebie",
-  "Side rail": "Panel boczny",
   Sidebar: "Pasek boczny",
   "Sidebar access": "Dostęp do paska bocznego",
-  "Sidebar layout": "Układ z paskiem bocznym",
   Sides: "Strony",
   "Sightings, contact, the unknown": "Obserwacje, kontakt, nieznane",
-  "Sign in from the My themes tab to join the conversation.":
-    "Zaloguj się na karcie Moje motywy, aby dołączyć do rozmowy.",
   "Sign in from the sidebar after saving. Library and addons stay separate.":
     "Po zapisaniu zaloguj się z paska bocznego. Biblioteka i dodatki pozostaną oddzielne.",
   "Sign in to Harbor": "Zaloguj się do Harbor",
-  "Sign in to Harbor to check availability.": "Zaloguj się do Harbor, aby sprawdzić dostępność.",
   "Sign in to Stremio": "Zaloguj się do Stremio",
   "Sign in to Stremio first so Harbor knows which watchlist to sync.":
     "Najpierw zaloguj się do Stremio, aby Harbor wiedział, którą listę do obejrzenia synchronizować.",
   "Sign in to Stremio first.": "Najpierw zaloguj się do Stremio.",
   "Sign in to Stremio first. The repair scans only the active profile's library.":
     "Najpierw zaloguj się do Stremio. Naprawa obejmuje tylko bibliotekę aktywnego profilu.",
-  "Sign in to Stremio first. This reads the active profile's library.":
-    "Najpierw zaloguj się do Stremio. Funkcja odczytuje bibliotekę aktywnego profilu.",
   "Sign in to Stremio first. This scans the active profile's library.":
     "Najpierw zaloguj się do Stremio. Spowoduje to przeskanowanie biblioteki aktywnego profilu.",
   "Sign in to Stremio first. Your installed addons sync from there.":
@@ -228,15 +169,11 @@ const catalog12: Record<string, string> = {
     "Zaloguj się do Stremio lub połącz Trakt, aby zobaczyć tutaj ostatnio oglądane materiały.",
   "Sign in to Stremio to organize the addons synced to your account.":
     "Zaloguj się do Stremio, aby uporządkować dodatki synchronizowane z Twoim kontem.",
-  "Sign in to comment": "Zaloguj się, aby skomentować",
   "Sign in to filter by your library": "Zaloguj się, aby filtrować według swojej biblioteki",
-  "Sign in to get a shareable link.": "Zaloguj się, aby uzyskać link do udostępnienia.",
-  "Sign in to leave a comment": "Zaloguj się, aby dodać komentarz",
   "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.":
     "Zaloguj się, aby zsynchronizować sekcję Kontynuuj oglądanie, listę do obejrzenia oraz wszystkie wcześniej skonfigurowane dodatki. Jest to opcjonalne, Harbor działa w pełni bez logowania.",
   "Sign in to pick up where you left off.":
     "Zaloguj się, aby kontynuować od miejsca, w którym przerwano.",
-  "Sign in to rate": "Zaloguj się, aby ocenić",
   "Sign in to see your library calendar": "Zaloguj się, aby zobaczyć kalendarz swojej biblioteki",
   "Sign in to sync your addons across devices":
     "Zaloguj się, aby synchronizować dodatki na wszystkich urządzeniach",
@@ -279,21 +216,13 @@ const catalog12: Record<string, string> = {
   "Simkl plan to watch": "Planowane do obejrzenia w Simkl",
   "Simkl premieres": "Premiery Simkl",
   "Simkl sign-in expired, reconnect it": "Sesja logowania w Simkl wygasła, połącz ponownie",
-  "Simple recovery": "Łatwe odzyskiwanie dostępu",
   Single: "Pojedynczo",
-  "Single -1:12 label, both ends collapse.":
-    "Jedna etykieta -1:12, obie skrajne etykiety są zwinięte.",
-  "Single 00:23 label, both ends collapse.":
-    "Jedna etykieta 00:23, obie skrajne etykiety są zwinięte.",
-  "Single page": "Pojedyncza strona",
   Site: "Witryna",
-  "Sits above the title strip": "Znajduje się nad paskiem tytułu",
   "Six horizontal stripes. Pairs with nyan cat dot.":
     "Sześć poziomych pasków. Pasuje do punktu z kotem Nyan.",
   "Six places to start. Tap one and we'll filter the catalog for you.":
     "Sześć kategorii na początek. Wybierz jedną, a przefiltrujemy katalog.",
   Size: "Rozmiar",
-  "Size outlier": "Nietypowy rozmiar",
   "Sketch & Screen": "Skecz i ekran",
   "Sketch Royalty": "Królewska liga skeczu",
   Skip: "Pomiń",
@@ -304,7 +233,6 @@ const catalog12: Record<string, string> = {
     "Pomiń ekran „Kto ogląda?” i zawsze uruchamiaj ten profil.",
   "Skip Who's watching and always start as this profile. PIN-locked profiles can't be a default.":
     "Pomijaj ekran „Kto ogląda?” i zawsze uruchamiaj ten profil. Profil chroniony kodem PIN nie może być domyślny.",
-  "Skip ad": "Pomiń reklamę",
   "Skip for now": "Pomiń na razie",
   "Skip if you'd rather just use Cinemeta. Harbor still works, you'll just see fewer rails.":
     "Pomiń, jeśli wolisz korzystać tylko z Cinemeta. Harbor nadal będzie działać, ale zobaczysz mniej sekcji.",
@@ -328,7 +256,6 @@ const catalog12: Record<string, string> = {
     "Przejdź do poprzedniego odcinka, jeśli jest dostępny.",
   "Skip, I can do this later": "Pomiń, mogę zrobić to później",
   "Skip, let Harbor choose": "Pomiń, niech Harbor wybierze",
-  "Skipped, not rated or not supported": "Pominięto, nie oceniono lub brak obsługi",
   "Sleep at end": "Uśpij po zakończeniu",
   "Sleep at end of episode": "Uśpij po zakończeniu odcinka",
   "Sleep timer in the top bar": "Wyłącznik czasowy na górnym pasku",
@@ -336,17 +263,13 @@ const catalog12: Record<string, string> = {
   "Slice of Life": "Okruchy życia",
   "Slide {number}": "Slajd {number}",
   Slider: "Suwak",
-  "Slightly lighter than background.": "Nieco jaśniejszy niż tło.",
   Slot: "Miejsce",
   "Slot is getting crowded ({count}/{limit}). May overflow on narrow screens.":
     "W tym miejscu robi się tłoczno ({count}/{limit}). Na wąskich ekranach zawartość może się nie mieścić.",
-  "Slot is getting crowded ({n}/{limit}). May overflow on narrow screens.":
-    "W sekcji robi się tłoczno ({n}/{limit}). Na wąskich ekranach zawartość może się nie zmieścić.",
   "Slow Burns": "Powolne budowanie napięcia",
   "Slow Reveal": "Powolne odkrywanie kart",
   "Slow addons and P2P sources often need more than 10 seconds to start. Raise this if streams are being skipped before they get a fair chance.":
     "Wolne dodatki i źródła P2P często potrzebują więcej niż 10 sekund na uruchomienie. Zwiększ tę wartość, jeśli strumienie są pomijane, zanim zdążą się uruchomić.",
-  "Slow down a moment before posting again": "Poczekaj chwilę przed ponownym opublikowaniem",
   "Slow or unstable connection": "Wolne lub niestabilne połączenie",
   "Slow playback by 0.25x.": "Zwolnij odtwarzanie o 0,25x.",
   "Slow, strange, and absorbing. Best with the lights down low.":
@@ -358,8 +281,6 @@ const catalog12: Record<string, string> = {
   "Slowly fade between a show's backdrop images while you read the page, instead of holding one still. Only runs when the show has more than one backdrop, and never when you have pinned one or asked for reduced motion.":
     "Powoli przełączaj obrazy tła serialu podczas przeglądania strony zamiast wyświetlać jeden nieruchomy obraz. Działa tylko wtedy, gdy serial ma więcej niż jedno tło, nigdy po przypięciu jednego z nich ani po włączeniu ograniczenia ruchu.",
   Small: "Mały",
-  "Small controls that sit around playback rather than in the picture.":
-    "Małe elementy sterujące rozmieszczone wokół obszaru odtwarzania, a nie na obrazie.",
   Smaller: "Mniejszy",
   "Smaller releases worth surfacing": "Mniejsze premiery warte wyróżnienia",
   "Smart resync with speech recognition":
@@ -376,7 +297,6 @@ const catalog12: Record<string, string> = {
   "Snapdragon SGSR upscaler": "Skaler Snapdragon SGSR",
   Social: "Społeczne",
   "Social links": "Linki do profili społecznościowych",
-  Socials: "Profile społecznościowe",
   "Soft (Reinhard)": "Łagodna (Reinhard)",
   "Soft blur with a floating pill.":
     "Delikatne rozmycie z unoszącym się elementem w kształcie kapsułki.",
@@ -403,7 +323,6 @@ const catalog12: Record<string, string> = {
   "Something else": "Coś innego",
   "Something unexpected went wrong. Nothing may have been written. Retry to re-check.":
     "Wystąpił nieoczekiwany błąd. Możliwe, że nic nie zostało zapisane. Spróbuj ponownie, aby to sprawdzić.",
-  "Something went wrong on the way there.": "Po drodze wystąpił problem.",
   "Something went wrong reaching Harbor. Check your connection and try again.":
     "Wystąpił problem z połączeniem z Harbor. Sprawdź połączenie i spróbuj ponownie.",
   "Something went wrong.": "Coś poszło nie tak.",
@@ -418,13 +337,8 @@ const catalog12: Record<string, string> = {
   "Sorry, Harbor crashed the last time it was running. You can review the details and choose whether to send a report.":
     "Niestety podczas ostatniego uruchomienia Harbor uległ awarii. Możesz przejrzeć szczegóły i zdecydować, czy wysłać raport.",
   Sort: "Sortuj",
-  "Sort by": "Sortuj według",
   "Sort by source": "Sortuj według źródła",
   "Sort episodes": "Sortuj odcinki",
-  "Sorted newest first, tap for oldest":
-    "Posortowano od najnowszych, dotknij, aby wyświetlić od najstarszych",
-  "Sorted oldest first, tap for newest":
-    "Posortowano od najstarszych, dotknij, aby wyświetlić od najnowszych",
   Sorting: "Sortowanie",
   "Sound effects": "Efekty dźwiękowe",
   "Sound effects volume": "Głośność efektów dźwiękowych",
@@ -433,12 +347,9 @@ const catalog12: Record<string, string> = {
   "Sound profile": "Profil dźwięku",
   "Sound style": "Styl dźwięku",
   Source: "Źródło",
-  "Source added": "Dodano źródło",
   "Source code": "Kod źródłowy",
   "Source filter": "Filtr źródła",
   "Source mode": "Tryb źródeł",
-  "Source name": "Nazwa źródła",
-  "Source overview": "Przegląd źródeł",
   "Source said": "Komunikat źródła",
   "Source settings": "Ustawienia źródeł",
   "Source:": "Źródło:",
@@ -461,7 +372,6 @@ const catalog12: Record<string, string> = {
   Space: "Spacja",
   "Space Exploration": "Eksploracja kosmosu",
   Spacefarer: "Podróżnik kosmiczny",
-  "Spaces: 2": "Spacje: 2",
   "Spaghetti Westerns": "Spaghetti westerny",
   Spain: "Hiszpania",
   "Spanish (Latin America)": "hiszpański (Ameryka Łacińska)",
@@ -478,8 +388,6 @@ const catalog12: Record<string, string> = {
   "Speed up": "Zwiększ prędkość",
   "Spinner stays forever and nothing in the player loads.":
     "Wskaźnik ładowania nie znika, a odtwarzacz niczego nie wczytuje.",
-  "Spinning disc beside the title with a small control bar.":
-    "Obracająca się płyta obok tytułu z małym paskiem sterowania.",
   "Spins up a tiny server on Cloudflare's free Workers tier. Stays online forever (or until you stop it). Friends connect by URL.":
     "Uruchamia mały serwer w bezpłatnym planie Workers od Cloudflare. Pozostaje online bezterminowo (lub do chwili, gdy go zatrzymasz). Znajomi łączą się przez adres URL.",
   "Spirit Award": "Nagroda Spirit",
@@ -499,7 +407,6 @@ const catalog12: Record<string, string> = {
     "Kwadratowy znak na pasku bocznym. Najlepiej sprawdza się przezroczysty plik PNG lub SVG.",
   "Square play button": "Kwadratowy przycisk odtwarzania",
   Stable: "Stabilna",
-  "Stable selectors": "Stabilne selektory",
   Stacked: "Jeden nad drugim",
   Stance: "Pozycja",
   "Standalone guide source to attach to existing playlists.":
@@ -507,29 +414,21 @@ const catalog12: Record<string, string> = {
   "Starring a Favorite": "Z ulubioną gwiazdą",
   Start: "Początek",
   "Start Over": "Zacznij od początku",
-  "Start Reading": "Zacznij czytać",
   "Start a new room": "Utwórz nowy pokój",
   "Start a room first.": "Najpierw utwórz pokój.",
   "Start a voyage": "Rozpocznij rejs",
-  "Start after": "Uruchom po",
   "Start another": "Rozpocznij kolejną",
   "Start anyway ({n} still loading)": "Rozpocznij mimo to ({n} nadal się wczytuje)",
-  "Start as": "Uruchom jako",
   "Start at number one": "Zacznij od numeru jeden",
   "Start from": "Zacznij od",
   "Start from a look": "Zacznij od wyglądu",
-  "Start from beginning": "Zacznij od początku",
   "Start from this computer": "Zacznij na tym komputerze",
-  "Start here. The ones almost everyone has.": "Zacznij tutaj. Te dodatki ma prawie każdy.",
-  "Start import": "Rozpocznij import",
-  "Start of manga": "Początek mangi",
   "Start or stop recording a GIF of the video (no subtitles). Saves to Pictures/Harbor.":
     "Rozpocznij lub zatrzymaj nagrywanie obrazu do pliku GIF (bez napisów). Plik zostanie zapisany w folderze Obrazy/Harbor.",
   "Start over": "Zacznij od nowa",
   "Start playback": "Rozpocznij odtwarzanie",
   "Start recording": "Rozpocznij nagrywanie",
   "Start server": "Uruchom serwer",
-  "Start the conversation": "Rozpocznij rozmowę",
   "Start trailers with audio": "Uruchamiaj zwiastuny z dźwiękiem",
   "Start typing to find people.": "Zacznij pisać, aby znaleźć osoby.",
   "Start typing to search movies and series.": "Zacznij pisać, aby wyszukać filmy i seriale.",
@@ -538,11 +437,9 @@ const catalog12: Record<string, string> = {
   "Start voyage": "Rozpocznij rejs",
   "Start watching": "Rozpocznij oglądanie",
   "Start week on Monday": "Zaczynaj tydzień w poniedziałek",
-  "Start with a template": "Zacznij od szablonu",
   "Start with subtitles off": "Rozpoczynaj z wyłączonymi napisami",
   "Start with these {count}": "Zacznij od tych {count} filmów",
   "Started at {time}": "Rozpoczęto o {time}",
-  Starters: "Na początek",
   Starting: "Uruchamianie",
   "Starting a show": "Rozpoczynanie oglądania",
   "Starting or joining a room. It has to happen on the device that is playing.":
@@ -588,8 +485,6 @@ const catalog12: Record<string, string> = {
   "Still {n}": "Jeszcze {n}",
   "Stoner Auteur": "Autor kina stonerskiego",
   "Stop ({n})": "Zatrzymaj ({n})",
-  "Stop auto-downloading": "Zatrzymaj automatyczne pobieranie",
-  "Stop auto-downloading {title}": "Zatrzymaj automatyczne pobieranie: {title}",
   "Stop drawing": "Przestań rysować",
   "Stop feeding the hero carousel (back to automatic)":
     "Przestań zasilać główną karuzelę (powrót do trybu automatycznego)",
@@ -599,24 +494,15 @@ const catalog12: Record<string, string> = {
     "Zatrzymuj odtwarzanie, gdy inne okno przejmie fokus.",
   "Stop recording": "Zatrzymaj nagrywanie",
   "Stop relay": "Zatrzymaj przekaźnik",
-  "Stop sample": "Zatrzymaj próbkę",
   "Stop showing as second subtitle": "Przestań wyświetlać jako drugie napisy",
   "Stop test": "Zakończ test",
-  "Stop {voice} sample": "Zatrzymaj próbkę głosu {voice}",
   "Stop-Motion": "Animacja poklatkowa",
   Stopped: "Zatrzymano",
   "Stopping…": "Zatrzymywanie…",
   "Stops and starts the engine. Cached stream files are kept.":
     "Zatrzymuje i uruchamia silnik. Pliki strumieni w pamięci podręcznej zostają zachowane.",
-  "Stops the TV playing to an empty room all night.":
-    "Zapobiega odtwarzaniu przez telewizor przez całą noc w pustym pokoju.",
   Storage: "Pamięć",
-  "Storage is full. Clear Harbor cache storage, then try saving again.":
-    "Pamięć jest pełna. Wyczyść pamięć podręczną Harbor, a następnie spróbuj zapisać ponownie.",
-  "Storage location": "Lokalizacja przechowywania",
   "Storage overview": "Przegląd pamięci",
-  "Store each title in its own folder with its EPUB or PDF":
-    "Przechowuj każdy tytuł w osobnym folderze wraz z plikiem EPUB lub PDF",
   "Stored as a small optimized webp.": "Zapisano jako mały, zoptymalizowany plik webp.",
   "Stored as a standalone EPG source. No channels are loaded for EPG-only entries; they're kept here for future attachment to existing playlists.":
     "Zapisano jako niezależne źródło EPG. W przypadku wpisów zawierających tylko EPG nie są wczytywane żadne kanały. Źródła te pozostają tutaj, aby można je było później dołączyć do istniejących playlist.",
@@ -624,7 +510,6 @@ const catalog12: Record<string, string> = {
     "Dane są przechowywane lokalnie na tym urządzeniu. Dane logowania nigdy nie opuszczają Twojego komputera. Jeśli nie można odtworzyć kanału, dostawca może ograniczać częstotliwość dostępu do współdzielonych kont. Odśwież playlistę lub skontaktuj się z dostawcą.",
   "Stories that reward your attention before the day gets loud.":
     "Historie, którym warto poświęcić uwagę, zanim dzień nabierze tempa.",
-  "Stories you love": "Historie, które kochasz",
   "Straight into the apps you already pay for.": "Prosto do aplikacji, za które już płacisz.",
   Stream: "Strumień",
   "Stream / addons": "Streaming / dodatki",
@@ -668,8 +553,6 @@ const catalog12: Record<string, string> = {
   "Streams directly from peers over your own connection.":
     "Strumieniuje bezpośrednio od peerów przez Twoje połączenie.",
   "Streams from peers": "Strumienie od innych użytkowników",
-  "Streams in these languages rank first. Toggle below to drop everything else.":
-    "Strumienie w tych językach są wyświetlane jako pierwsze. Włącz opcję poniżej, aby odrzucić wszystkie pozostałe.",
   "Streams over {cap} Mbps will rank lower, even when cached.":
     "Strumienie o przepływności powyżej {cap} Mb/s będą zajmować niższą pozycję, nawet jeśli znajdują się w pamięci podręcznej.",
   "Stremio ID": "Identyfikator Stremio",
@@ -679,7 +562,6 @@ const catalog12: Record<string, string> = {
   "Stremio account (email / sign out)": "Konto Stremio (adres e-mail / wylogowanie)",
   "Stremio addon, packaged into Harbor's catalog.":
     "Dodatek Stremio umieszczony w katalogu Harbor.",
-  "Stremio cards": "Karty Stremio",
   "Stremio did not accept that email and password.":
     "Stremio nie zaakceptowało tego adresu e-mail i hasła.",
   "Stremio didn't confirm the move. Your collection may be unchanged. Reload to see the current state.":
@@ -689,13 +571,9 @@ const catalog12: Record<string, string> = {
   "Stremio install links": "Łącza instalacyjne Stremio",
   "Stremio library repair": "Naprawa biblioteki Stremio",
   "Stremio library signed in": "Zalogowano do biblioteki Stremio",
-  "Stremio link": "Link Stremio",
   "Stremio link copied": "Skopiowano link Stremio",
-  "Stremio rail": "Panel Stremio",
   "Stremio reports a different order than was saved.":
     "Stremio zgłasza inną kolejność niż zapisana.",
-  "Stremio's typeface. Geometric humanist sans.":
-    "Krój pisma Stremio. Geometryczny, humanistyczny krój bezszeryfowy.",
   Stretch: "Rozciągnij",
   "Stretch the featured hero edge to edge and taller, across every layout.":
     "Rozciągnij wyróżniony baner od krawędzi do krawędzi i zwiększ jego wysokość we wszystkich układach.",
@@ -706,8 +584,6 @@ const catalog12: Record<string, string> = {
   Strikethrough: "Przekreślenie",
   "Strips the source list back to name and size.": "Ogranicza listę źródeł do nazwy i rozmiaru.",
   Strong: "Silne",
-  "Strong desktops with a dedicated graphics card":
-    "Wydajne komputery stacjonarne z dedykowaną kartą graficzną",
   Structured: "Strukturalny",
   Studio: "Studio",
   "Stunts & Spies": "Kaskaderzy i szpiedzy",
@@ -726,9 +602,7 @@ const catalog12: Record<string, string> = {
   "Submit bug report": "Wyślij zgłoszenie błędu",
   "Submit for review": "Prześlij do weryfikacji",
   "Submit report": "Wyślij zgłoszenie",
-  "Submit update": "Prześlij aktualizację",
   "Submitted for review": "Przesłano do weryfikacji",
-  "Submitting…": "Wysyłanie…",
   Subsource: "Subsource",
   "Subsource subtitle source": "Źródło napisów Subsource",
   Subtitle: "Napisy",

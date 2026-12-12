@@ -62,15 +62,12 @@ import liveWeb from "./pt/live-web";
 import nytTv from "./pt/nyt-tv";
 
 const pt: Record<string, string> = {
-  "collections.feed.more": "Carregar mais coleções",
-  "collections.feed.error": "Não foi possível carregar as coleções. Tente novamente.",
   "Show content ratings?": "Mostrar classificações de conteúdo?",
   "Age ratings and content notes when playback starts.":
     "Classificação etária e avisos de conteúdo no início da reprodução.",
   ...torrentDialog,
   ...floatingPlayer,
   Translations: "Traduções",
-  "Translating…": "Traduzindo…",
   "Showing {lang}": "Mostrando {lang}",
   "Show all": "Mostrar tudo",
   ...warhammerUniverse,

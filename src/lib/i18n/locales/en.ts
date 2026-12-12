@@ -20,8 +20,6 @@ import criticism from "./en/criticism";
 import soundtrack from "./en/soundtrack";
 
 const en: Record<string, string> = {
-  "collections.feed.more": "Load more collections",
-  "collections.feed.error": "Couldn't load collections. Try again.",
   ...torrentDialog,
   ...floatingPlayer,
   "sports.guide.athletes": "Athletes",
@@ -38,7 +36,6 @@ const en: Record<string, string> = {
   "sports.boxing.knockouts": "KOs",
   "sports.boxing.tba": "Fighter to be announced",
   Translations: "Translations",
-  "Translating…": "Translating…",
   "Showing {lang}": "Showing {lang}",
   "Waiting for {name}…": "Waiting for {name}…",
   "Keeping the source you were watching.": "Keeping the source you were watching.",
@@ -74,7 +71,6 @@ const en: Record<string, string> = {
   "nav.collections": "Collections",
   "nav.arabic": "العربية",
 
-  "common.search": "Search",
   "common.back": "Back",
   "common.play": "Play",
   "common.close": "Close",
@@ -82,14 +78,7 @@ const en: Record<string, string> = {
   "common.cancel": "Cancel",
   "common.confirm": "Confirm",
   "common.remove": "Remove",
-  "common.delete": "Delete",
-  "common.edit": "Edit",
-  "common.done": "Done",
-  "common.next": "Next",
-  "common.previous": "Previous",
-  "common.loading": "Loading",
   "common.retry": "Retry",
-  "common.more": "More",
 
   "search.placeholder": "Search movies, shows, people…",
 
@@ -103,8 +92,6 @@ const en: Record<string, string> = {
   "chrome.parentalOn": "Parental controls on",
   "chrome.lockedRequiresPin": "{label} (locked, requires PIN)",
   "chrome.lockedShort": "{label} · locked",
-  "chrome.harborHome": "Harbor home",
-  "chrome.sectionLibrary": "Library",
 
   "profile.whoWatching": "Who's watching",
   "profile.editThis": "Edit this profile",
@@ -124,7 +111,6 @@ const en: Record<string, string> = {
   "welcome.subtitle": "The interface is now in Arabic. You can switch back anytime from Settings.",
   "welcome.dismiss": "Get started",
 
-  "arabic.hub.title": "Arabic",
   "arabic.row.ramadan": "Ramadan 2026 Series",
   "arabic.row.drama": "Arabic Drama",
   "arabic.row.movies": "Arabic Movies",
@@ -162,7 +148,6 @@ const en: Record<string, string> = {
   "Reveal comments": "Reveal comments",
   "Comments are hidden": "Comments are hidden",
   "You haven't commented yet": "You haven't commented yet",
-  "Reveal image": "Reveal image",
   "Trakt Comments": "Trakt Comments",
   "Open on Trakt": "Open on Trakt",
 
@@ -192,8 +177,6 @@ const en: Record<string, string> = {
     "Comments on anime pages are blurred until you reveal them, even if they are not tagged as spoilers.",
 
   "Blur comments by default": "Blur comments by default",
-  "Comments on episode/show pages are blurred until you reveal them, even if they are not tagged as spoilers.":
-    "Comments on episode/show pages are blurred until you reveal them, even if they are not tagged as spoilers.",
   "Blur episode images on detail page": "Blur episode images on detail page",
   "Blurs the hero image and stills on the episode detail page until you click reveal.":
     "Blurs the hero image and stills on the episode detail page until you click reveal.",
@@ -336,14 +319,12 @@ const en: Record<string, string> = {
   "update.failed": "Update failed",
   "update.available": "Update available",
   "update.harborVersion": "Harbor {version}",
-  "update.downloadComplete": "Download complete",
   "update.fetching": "Fetching the latest version",
   "update.errorServer": "There was an error connecting to the update server.",
   "update.later": "Later",
   "update.download": "Download",
   "update.installRestart": "Install and restart",
   "update.restartAuto": "Harbor will restart automatically.",
-  "update.tryAgain": "Try again",
   "update.keepUsing": "Keep using Harbor while it downloads",
   "update.of": "{downloaded} of {total}",
   "mpv.conf": "mpv.conf",

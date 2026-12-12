@@ -22,13 +22,9 @@ const social: Record<string, string> = {
     "使用 WebSocket 升级访问 {code}：打开一个“一起看”房间。状态保存在 Durable Object 中，仅在当前会话期间保留。",
   "Set up a Cloudflare relay for Watch Together": "为一起看设置 Cloudflare 中继",
   "Watch Together panel": "一起观看面板",
-  "Watch party join button": "一起看“加入”按钮",
-  "Add a Join button with your room link while you're in a watch party.":
-    "加入一起看房间后，添加带有房间链接的“加入”按钮。",
   "Watch Together": "一起看",
   "Redeploy to pick up the latest Watch Together fixes. The in-app banner clears once the new version is live.":
     "请重新部署以获取最新的“一起看”修复。新版本上线后，应用内横幅会自动消失。",
-  "Running the latest Watch Together protocol.": "正在运行最新的“一起看”协议。",
   "Connect Discord or Telegram and Harbor posts a message when something you follow is about to drop. Hit Test to send yourself a sample first.":
     "连接 Discord 或 Telegram 后，你关注的内容即将上线时，Harbor 会发送消息。请先点击“测试”给自己发送一条示例消息。",
   "and confirms the worker is reachable and running a current version. A passing test means Watch Together rooms will connect.":
@@ -45,8 +41,6 @@ const social: Record<string, string> = {
   "Downloaded from community": "从社区下载",
   "Choose how Watch Together and the minimize, maximize, and close buttons look. Liquid glass replaces the clean transparent controls.":
     "选择“一起看”以及最小化、最大化和关闭按钮的样式。“液态玻璃”会取代“简洁透明”控件。",
-  "Harbor's backend runs on ElfHosted. They run our servers at no cost to the community.":
-    "Harbor 的后端运行在 ElfHosted 上。他们免费为社区运行我们的服务器。",
   "Keeping Harbor's backend online costs real money, and ElfHosted covers it so the community does not have to. Becoming a subscriber is the best way to keep that going, and it is not a donation. You get proper infrastructure for your own setup, and Harbor stays funded at the same time.":
     "维持 Harbor 后端在线需要真金白银，而 ElfHosted 承担了这笔费用，社区无需付费。订阅 ElfHosted 是让这一切持续下去的最佳方式，而且这不是捐款。你自己的部署可以获得完善的基础设施，同时 Harbor 也能继续获得资金支持。",
   "Harbor speaks Stremio's addon protocol, and the whole ecosystem of addons grows out of their work. Stremio is funded by its community, and supporters who chip in get early access to experimental features. If you have it to spare, send some their way too.":
@@ -55,36 +49,21 @@ const social: Record<string, string> = {
   "Edit your review": "编辑你的短评",
   "Write a review": "撰写短评",
   "Edit review": "编辑短评",
-  "Share your thoughts (optional)": "分享你的看法（可选）",
   "Save review": "保存短评",
-  "Invite member": "邀请成员",
   "Create a group to watch and share together.": "创建群组，一起观看和分享。",
   "Link and social": "链接与社交账号",
   "Social links": "社交链接",
   "Add friend": "添加好友",
-  "Sign in to leave a comment": "登录后即可发表评论",
-  "Leave a comment. No links.": "发表评论，请勿包含链接。",
-  "Unlike comment": "取消点赞评论",
-  "Like comment": "点赞评论",
-  "Delete comment": "删除评论",
   "Add your social links": "添加社交链接",
-  "In a watch party": "正在参加同看派对",
   Share: "分享",
   "Remove friend": "删除好友",
   "1 friend in common": "1 位共同好友",
   "You have reached {max} lists. Remove one to make room.":
     "列表数量已达到 {max} 个。请移除一个以腾出空间。",
-  "In a watch party of {count}": "正在参加 {count} 人观影派对",
   "Find people who watch what you watch. Join a group to share lists, post, and watch together.":
     "找到与你爱看相同内容的人。加入小组即可分享片单、发帖并一起观看。",
   "Groups are where people watch and read together. Start one and invite your friends.":
     "小组让大家一起观看和阅读。创建一个小组并邀请好友吧。",
-  "Invite only": "仅限邀请",
-  "It may be invite only, or it no longer exists.": "该小组可能仅限邀请加入，或已不存在。",
-  "Share something with {group}": "在 {group} 中分享内容",
-  "Share what you're watching, drop a recommendation, or announce a watch night.":
-    "分享你正在观看的内容、推荐作品，或发布观影夜活动。",
-  "Invite a member": "邀请成员",
   "Watch together": "一起观看",
   "Invite via link": "通过链接邀请",
   "Open invite link panel": "打开邀请链接面板",
@@ -113,12 +92,6 @@ const social: Record<string, string> = {
   Community: "社区",
   "community API. Star, browse, and contribute on their site.":
     "社区 API。可在其网站上加星、浏览和贡献内容。",
-  "Shared to the community": "已分享到社区",
-  "Share to the community": "分享到社区",
-  "Listed collections will appear in community browse when that rolls out.":
-    "社区浏览功能上线后，公开的合集将显示在其中。",
-  "Add up to {max} tags so people can find this in the community.":
-    "最多添加 {max} 个标签，方便其他人在社区中找到此合集。",
   "{count} community ratings on stremio-addons.net": "stremio-addons.net 上有 {count} 条社区评分",
   "{n} titles need review — help us identify them.": "有 {n} 部作品待确认，请帮助我们识别。",
   "1 title needs review — help us identify it.": "有 1 部作品待确认，请帮助我们识别。",
@@ -132,11 +105,8 @@ const social: Record<string, string> = {
   "Thanks. Sent for review.": "谢谢。已提交审核。",
   "Know a good one? Add a name, its API or site URL, and an icon if you have one. We review every suggestion before it goes live.":
     "知道合适的来源？请添加名称、API 或网站 URL，如果有图标也可一并添加。每条建议都会在上线前经过审核。",
-  "Only add repositories you trust. Harbor cannot vouch for third-party plugins.":
-    "仅添加您信任的仓库。Harbor 无法为第三方插件担保。",
   "We review every source. Yours will be reviewed and approved shortly if it checks out.":
     "我们会审核每个来源。如果您的来源通过检查，很快就会获批。",
-  "Could not respond to that invite.": "无法处理该邀请。",
   "Dismiss notification": "关闭通知",
   "Friend requests": "好友请求",
   Notification: "通知",
@@ -148,11 +118,7 @@ const social: Record<string, string> = {
   "{n} titles together": "共同参与 {n} 部作品",
   "A passing test means Watch Together rooms will connect from this machine.":
     "测试通过即表示同看房间可从此设备建立连接。",
-  "Browse community themes": "浏览社区主题",
   "Can post, moderate and invite": "可以发帖、管理和邀请成员",
-  "Community collections are unavailable right now.": "社区合集当前不可用。",
-  "Fresh looks shared by the Harbor community": "Harbor 社区分享的全新外观",
-  "Harbor's own community server": "Harbor 自有社区服务器",
   "How Watch Together and the window buttons are drawn.": "“一起看”和窗口按钮的显示方式。",
   "Leave this blank to keep it off, or enter the address of a server you run yourself.":
     "留空即保持关闭，或输入你自己运行的服务器地址。",
@@ -165,13 +131,10 @@ const social: Record<string, string> = {
   "Post, moderate and invite": "发帖、审核和邀请",
   "See what the people you follow are watching right now.": "查看你关注的人此刻正在观看什么。",
   "Share what you build and see who is using it.": "分享你的作品，并查看谁在使用它。",
-  "Sign in to comment": "登录后评论",
   "Starting or joining a room. It has to happen on the device that is playing.":
     "创建或加入房间。必须在正在播放的设备上操作。",
-  "Stops the TV playing to an empty room all night.": "防止电视对着空房间播放一整夜。",
   Together: "一起看",
   "Watch Together relay": "一起看中继",
-  "Community collections are coming soon": "社区合集即将推出",
   "Curated, themed sets you can make beautiful. A Studio Ghibli shelf, the best heist movies, a marathon for a rainy weekend.":
     "创建精美的主题精选集。比如吉卜力工作室作品合集、最佳劫案电影，或雨天周末马拉松片单。",
   "From the community": "来自社区",
@@ -198,45 +161,24 @@ const social: Record<string, string> = {
   "A share matching your months worked": "与你实际工作月数相对应的薪资",
   "Follow them out?": "要一起退出吗？",
   "Stay in party": "留在派对中",
-  "{staff} requested your diagnostics": "{staff} 请求获取你的诊断信息",
   "Harbor Staff": "Harbor 工作人员",
   "Share watch activity": "分享观看动态",
   "Share live watching status": "分享实时观看状态",
-  "Remove community photo": "移除社区头像",
-  "Remove your community photo": "移除你的社区头像",
-  "Highly rated by the community": "社区高分推荐",
-  "Share an icon pack": "分享图标包",
   "It goes to a quick review, then it's live for everyone.": "通过快速审核后，所有人都能使用。",
   "Submit for review": "提交审核",
   "Submitted for review": "已提交审核",
-  "Could not post your comment.": "无法发布评论。",
   "Share what you think. [b]bold[/b], [img]https://...[/img], and links welcome.":
     "分享你的想法。支持 [b]粗体[/b]、[img]https://...[/img] 和链接。",
-  "This comment can't be posted.": "无法发布这条评论。",
-  "Share a pack": "分享素材包",
-  "No community themes yet": "暂无社区主题",
-  "Browse community": "浏览社区",
-  "{actor} left a comment": "{actor} 留下了评论",
-  "No community themes yet. Be the first to share one.": "暂无社区主题。快来分享第一个吧。",
-  "Fresh from the community": "社区新作",
   "Made a look you love? Share it with the community in a couple of clicks and watch the downloads roll in.":
     "打造了心仪的外观？只需点击几下即可分享到社区，坐看下载量节节攀升。",
-  "The author submitted a new version that's in review. You're seeing the current published version until it's approved.":
-    "作者提交了新版本，目前正在审核。获批前，你看到的仍是当前已发布版本。",
-  "The most-downloaded creators in the community.": "社区中下载量最高的创作者。",
-  "No themes to share yet": "暂无可分享的主题",
-  "Pick one of your themes to share.": "选择一个要分享的主题。",
   "You have no key yet, so TMDB asks you to request one. Follow the link to create it.":
     "您还没有密钥，因此 TMDB 会提示您申请。点击链接即可创建。",
   "TMDB confirms the key is created. Follow the link it gives you to see your API key details.":
     "TMDB 会确认密钥已创建。点击其提供的链接，即可查看 API 密钥详情。",
   "Community index": "社区指数",
   "Ranked by the {site} community from their public index.": "根据{site}社区的公开指数排名。",
-  "Verified Harbor Staff": "已认证的 Harbor 员工",
-  "Share diagnostics": "分享诊断信息",
   "Sorry, Harbor crashed the last time it was running. You can review the details and choose whether to send a report.":
     "抱歉，Harbor 上次运行时崩溃了。你可以查看详情并选择是否发送报告。",
-  "Got one a friend shared? Drop it in.": "有朋友分享的主题？拖到这里即可。",
   "Update in review": "更新审核中",
   "Push updates, flip visibility, and track where each one is in review.":
     "推送更新、切换可见性并跟踪每个主题的审核状态。",

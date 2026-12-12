@@ -6,10 +6,6 @@ const plugins: Record<string, string> = {
   "Plugins run in the desktop app. Open Harbor on your computer to add and manage them.":
     "Плагины работают в настольном приложении. Откройте Harbor на компьютере, чтобы добавить их и управлять ими.",
   "Use plugins": "Использовать плагины",
-  "Plugins are small scripts that look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "Плагины: небольшие скрипты, которые ищут потоки на сайтах, неизвестных Harbor. Всё здесь установили вы сами из выбранных вами репозиториев.",
-  "Ask every enabled plugin for streams when you press Play. Turn this off to pause them all without removing anything.":
-    "Спрашивать потоки у каждого включённого плагина при нажатии «Воспроизвести». Выключите, чтобы приостановить все плагины, ничего не удаляя.",
   "Group by repository": "Группировать по репозиторию",
   "Show one source per repository in the picker instead of one per plugin. Useful when a repository ships many small providers.":
     "Показывать в списке потоков один источник на репозиторий вместо одного на плагин. Удобно, когда репозиторий содержит много мелких провайдеров.",
@@ -36,10 +32,6 @@ const plugins: Record<string, string> = {
   Script: "Скрипт",
   Verified: "Проверено",
   "v{version} available": "Доступна v{version}",
-  "Paused after {n} failures. Turn it back on to try again.":
-    "Приостановлен после {n} сбоев. Включите снова, чтобы повторить попытку.",
-  "Paused after {n} failures. Turn it back on to try again.#one":
-    "Приостановлен после {n} сбоя. Включите снова, чтобы повторить попытку.",
   "Needs Harbor {version} or newer.": "Требуется Harbor {version} или новее.",
   "This file is not a stream plugin.": "Этот файл не является плагином потоков.",
   "Turned off by its repository.": "Отключён репозиторием.",
@@ -99,10 +91,6 @@ const plugins: Record<string, string> = {
     "Подойдёт любая ссылка GitHub, raw или обычная. Harbor добавит /manifest.json, если его нет. Вставьте несколько, чтобы добавить все.",
   "Only https links are accepted.": "Принимаются только ссылки https.",
   "That link did not answer.": "Эта ссылка не ответила.",
-  "This does not look like a plugin repository. Harbor expects { name, plugins } or a provider-script manifest with scrapers.":
-    "Это не похоже на репозиторий плагинов. Harbor ожидает { name, plugins } или манифест скриптов провайдеров со scrapers.",
-  "This is a manga repository. Add it from the Manga page.":
-    "Это репозиторий манги. Добавьте его на странице «Манга».",
   "Already added.": "Уже добавлен.",
   "Added {repo} with {count} providers.": "{repo} добавлен: {count} провайдеров.",
   "Added {repo} with {count} providers.#one": "{repo} добавлен: {count} провайдер.",

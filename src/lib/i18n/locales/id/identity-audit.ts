@@ -11,13 +11,11 @@ const identityAudit: Record<string, string> = {
   Idle: "Tidak aktif",
   "K-Drama": "Drama Korea",
   Keyboard: "Papan ketik",
-  "Multi-view": "Multitampilan",
   Multiview: "Multitampilan",
   Offline: "Luring",
   Online: "Daring",
   Preset: "Prasetel",
   "Prime Time": "Jam tayang utama",
-  Screensaver: "Penghemat layar",
   "Stream offline": "Stream luring",
   TBD: "Belum ditentukan",
   Trailer: "Cuplikan",
@@ -26,18 +24,14 @@ const identityAudit: Record<string, string> = {
   "hdr-toys tone-mapping": "Pemetaan nada hdr-toys",
   "{n} addon#few": "{n} addon",
   "{n} addon#one": "{n} addon",
-  "#1 this week": "#1 minggu ini",
   "An unexpected runtime error occurred.": "Terjadi kesalahan runtime yang tidak terduga.",
   "Code: {code}": "Kode: {code}",
-  "Could not load this request.": "Permintaan ini tidak dapat dimuat.",
   "Detail:": "Detail:",
   "Live channel: {group}": "Saluran langsung: {group}",
   "Message: {message}": "Pesan: {message}",
-  Override: "Timpa",
   "Path: {path}": "Jalur: {path}",
   "Platform: {platform}": "Platform: {platform}",
   "Promise rejection": "Promise ditolak",
-  "Staff pick": "Pilihan staf",
   "Time: {time}": "Waktu: {time}",
   "Title: {title}": "Judul: {title}",
   "Unhandled promise rejection.": "Penolakan promise tidak ditangani.",
@@ -125,27 +119,17 @@ const identityAudit: Record<string, string> = {
   "{name} returned an error ({code}).": "{name} mengembalikan kesalahan ({code}).",
   "Add as many Jellyfin, Emby, or Plex servers as you use.":
     "Tambahkan server Jellyfin, Emby, atau Plex sebanyak yang Anda gunakan.",
-  "Add eBook sources from a repository you trust.":
-    "Tambahkan sumber eBook dari repositori tepercaya.",
   "All libraries": "Semua perpustakaan",
   "All servers": "Semua server",
-  "Applied separately to each connection. Cached titles remain available when a server is offline.":
-    "Diterapkan secara terpisah untuk setiap koneksi. Judul dalam cache tetap tersedia saat server luring.",
   "Ask every time": "Tanyakan setiap kali",
   "Ask when more than one server has a copy, or always prefer a specific server.":
     "Tanyakan saat lebih dari satu server memiliki salinan, atau selalu prioritaskan server tertentu.",
   "Ask which server": "Tanyakan server mana",
-  "Automatic refresh": "Penyegaran otomatis",
   "Available in {name}": "Tersedia di {name}",
-  "Bring your own server-rendered library aboard.":
-    "Hubungkan perpustakaan yang dirender server milik Anda.",
   "Browse addon sources": "Jelajahi sumber addon",
-  "Build your own library": "Bangun perpustakaan Anda sendiri",
   "Cached titles from this server will also be removed. Your media on the server will not be changed.":
     "Judul dalam cache dari server ini juga akan dihapus. Media Anda di server tidak akan diubah.",
   "Choose where to watch": "Pilih tempat menonton",
-  "Choose whether Play asks, prefers this device, online sources, or one of your home servers.":
-    "Pilih apakah Putar akan bertanya, memprioritaskan perangkat ini, sumber daring, atau salah satu server rumah Anda.",
   "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage.":
     "Hubungkan perpustakaan Jellyfin, Emby, dan Plex di perangkat ini. Kredensial tetap tersimpan di penyimpanan rahasia native.",
   "Connect Jellyfin, Emby, or Plex in Streaming sources.":
@@ -158,18 +142,12 @@ const identityAudit: Record<string, string> = {
   "Connect server": "Hubungkan server",
   "Connecting to home servers…": "Menghubungkan ke server rumah…",
   "Connecting…": "Menghubungkan…",
-  Connections: "Koneksi",
   "Copy the X-Plex-Token value from the XML page URL.":
     "Salin nilai X-Plex-Token dari URL halaman XML.",
   Disable: "Nonaktifkan",
-  "Download media": "Unduh media",
   "Download selected ({n})": "Unduh yang dipilih ({n})",
-  "Edge voices need the Harbor desktop app. Reading with the device voice.":
-    "Suara Edge memerlukan aplikasi desktop Harbor. Membaca dengan suara perangkat.",
   "Edit home server": "Edit server rumah",
-  Enrichment: "Pengayaan",
   "Every…": "Setiap…",
-  "Featured book": "Buku unggulan",
   "Harbor does not host any books. Open a folder on this device, install a source extension, or connect your own server. Metadata can describe a book, but a source is what lets Harbor open it.":
     "Harbor tidak menghosting buku apa pun. Buka folder di perangkat ini, instal ekstensi sumber, atau hubungkan server Anda sendiri. Metadata dapat mendeskripsikan buku, tetapi sumberlah yang memungkinkan Harbor membukanya.",
   "Harbor opens Plex in your browser. Your Plex password is never entered in Harbor.":
@@ -200,10 +178,7 @@ const identityAudit: Record<string, string> = {
   "Prefer online streams": "Prioritaskan stream daring",
   "Prefer this device": "Prioritaskan perangkat ini",
   "Preferred home server": "Server rumah pilihan",
-  "Preparing narration audio": "Menyiapkan audio narasi",
-  "Read eBooks in Harbor": "Baca eBook di Harbor",
   "Refresh interval in days": "Interval penyegaran dalam hari",
-  "Refresh policy": "Kebijakan penyegaran",
   "Remove folder?": "Hapus folder?",
   "Remove server": "Hapus server",
   "Remove {name}?": "Hapus {name}?",
@@ -217,12 +192,8 @@ const identityAudit: Record<string, string> = {
   "Sign in again": "Masuk kembali",
   "Sign in to Plex Web.": "Masuk ke Plex Web.",
   "Sign in with Plex": "Masuk dengan Plex",
-  "Sign in with Plex — Recommended": "Masuk dengan Plex (Disarankan)",
-  "Signed in — enter your server address below":
-    "Sudah masuk; masukkan alamat server Anda di bawah",
   "Switch quality without losing your place.":
     "Ganti kualitas tanpa kehilangan posisi tontonan Anda.",
-  "That voice": "Suara tersebut",
   "The current stream is still playing. Original remains available.":
     "Stream saat ini masih diputar. Versi asli tetap tersedia.",
   "This token can be temporary. Sign in with Plex is recommended.":
@@ -232,7 +203,6 @@ const identityAudit: Record<string, string> = {
   "You haven’t connected a media server": "Anda belum menghubungkan server media",
   days: "hari",
   "{n} episodes on home servers": "{n} episode di server rumah",
-  "{voice} could not be generated. {message}": "{voice} tidak dapat dibuat. {message}",
 };
 
 export default identityAudit;

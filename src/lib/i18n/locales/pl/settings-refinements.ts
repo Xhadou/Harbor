@@ -2,9 +2,6 @@ const settingsRefinements: Record<string, string> = {
   "Prefer IMDb IDs for anime": "Preferuj identyfikatory IMDb dla anime",
   "Use IMDb IDs for anime stream searches when a verified mapping is available. Otherwise, use the usual anime IDs.":
     "Używaj identyfikatorów IMDb przy wyszukiwaniu źródeł anime, jeśli dostępne jest zweryfikowane powiązanie. W przeciwnym razie używaj dotychczasowych identyfikatorów anime.",
-  "Playback cache folder": "Folder pamięci podręcznej odtwarzania",
-  "Temporary video buffering, including debrid streams. Applies when playback restarts; existing files stay in their current folder.":
-    "Tymczasowe buforowanie wideo, także strumieni debrid. Zmiana obowiązuje po ponownym rozpoczęciu odtwarzania; istniejące pliki pozostają w obecnym folderze.",
   "1 option formatted correctly": "1 opcja sformatowana poprawnie",
   "1. Open Movies\n2. Select a title\n3. Press Play\n4. Describe what happens":
     "1. Otwórz Filmy\n2. Wybierz tytuł\n3. Naciśnij Odtwórz\n4. Opisz, co się dzieje",
@@ -13,7 +10,6 @@ const settingsRefinements: Record<string, string> = {
   "A feature you need does not work.": "Potrzebna funkcja nie działa.",
   "A little more you.": "Bardziej po Twojemu.",
   "A small card with artwork beside the song title.": "Mała karta z grafiką obok tytułu utworu.",
-  "A small steamboat makes its way down the river.": "Mały parowiec płynie w dół rzeki.",
   "About {service}": "O usłudze {service}",
   "Account & setup": "Konto i konfiguracja",
   "Activity from adult addons is never shown on Discord.":
@@ -25,8 +21,6 @@ const settingsRefinements: Record<string, string> = {
     "Dodaj minutnik obok Pobranych. Wstrzymuj odtwarzanie po określonym czasie lub liczbie odcinków.",
   "Add an API key to use this source.": "Dodaj klucz API, aby korzystać z tego źródła.",
   "Add language": "Dodaj język",
-  "Add screenshots, a short recording, or a player log to help explain the problem.":
-    "Dodaj zrzuty ekranu, krótkie nagranie lub dziennik odtwarzacza, aby wyjaśnić problem.",
   "Add {language}": "Dodaj język: {language}",
   "Adds definition to edges. High values can create visible halos.":
     "Wyostrza krawędzie. Wysokie wartości mogą tworzyć widoczne obwódki.",
@@ -44,7 +38,6 @@ const settingsRefinements: Record<string, string> = {
     "Dostosowuje tony pośrednie, aby ciemne sceny były lepiej widoczne.",
   "Adjusts the difference between dark and light areas.":
     "Dostosowuje różnicę między ciemnymi a jasnymi obszarami.",
-  "All hands on deck": "Wszyscy na pokład",
   "All languages have been added.": "Dodano wszystkie języki.",
   "All subtitle sources use the same preferred language order.":
     "Wszystkie źródła napisów używają tej samej kolejności preferowanych języków.",
@@ -69,7 +62,6 @@ const settingsRefinements: Record<string, string> = {
   "Applying P2P setting…": "Stosowanie ustawienia P2P…",
   "Areas where data already exists let you choose how to combine it.":
     "W sekcjach, w których dane już istnieją, możesz wybrać sposób ich połączenia.",
-  Attachments: "Załączniki",
   Automatic: "Automatycznie",
   Avatar: "Awatar",
   "Awards cache": "Pamięć podręczna nagród",
@@ -92,7 +84,6 @@ const settingsRefinements: Record<string, string> = {
     "Utwórz nazwany filtr i stosuj go w wyborze źródeł, aby ograniczyć długą listę strumieni do tego, czego szukasz.",
   "Buster Keaton sets off to recover his stolen locomotive.":
     "Buster Keaton wyrusza, by odzyskać skradzioną lokomotywę.",
-  Canvas: "Tło",
   "Captions and quiet hints": "Podpisy i dyskretne wskazówki",
   "Cards need a TMDB key.": "Karty wymagają klucza TMDB.",
   "Cards need an MDBList key.": "Karty wymagają klucza MDBList.",
@@ -119,8 +110,6 @@ const settingsRefinements: Record<string, string> = {
     "Wybierz profil, aby się przełączyć. Użyj ołówka, aby edytować jego dane i ustawienia dostępu.",
   "Choose a starting point, then adjust it below.":
     "Wybierz punkt wyjścia, a następnie dostosuj go poniżej.",
-  "Choose a theme for Big Picture on your TV, or copy this computer's colors.":
-    "Wybierz motyw Big Picture na telewizorze lub skopiuj kolory z tego komputera.",
   "Choose an image file first.": "Najpierw wybierz plik obrazu.",
   "Choose the calendars to follow. A release appears once in your alerts, even if several calendars list it.":
     "Wybierz obserwowane kalendarze. Premiera pojawi się w powiadomieniach tylko raz, nawet jeśli jest w kilku kalendarzach.",
@@ -206,10 +195,7 @@ const settingsRefinements: Record<string, string> = {
     "Nie udało się skopiować adresu. Zaznacz go powyżej i skopiuj ręcznie.",
   "Couldn't reach Harbor. Check your connection and try again.":
     "Nie można połączyć się z Harbor. Sprawdź połączenie i spróbuj ponownie.",
-  "Covers everything. The taskbar is hidden.": "Zajmuje cały ekran. Pasek zadań jest ukryty.",
   "Create a stream filter": "Utwórz filtr strumieni",
-  "Create a theme or share one you've made with the Harbor community.":
-    "Stwórz motyw lub udostępnij własny społeczności Harbor.",
   "Create my account": "Utwórz moje konto",
   "Create profiles for the people who use Harbor. Each can have its own appearance, settings, and PIN.":
     "Utwórz profile dla osób korzystających z Harbor. Każdy może mieć własny wygląd, ustawienia i PIN.",
@@ -227,15 +213,12 @@ const settingsRefinements: Record<string, string> = {
     "Opisz, co Harbor zrobił zamiast tego, uwzględniając komunikaty na ekranie.",
   "Device compatibility": "Zgodność urządzenia",
   "Discovery languages": "Języki odkrywania",
-  "Down the river": "W dół rzeki",
   "Download more of a video ahead of playback to help prevent pauses on an unstable connection.":
     "Pobieraj większą część filmu z wyprzedzeniem, aby unikać przerw przy niestabilnym połączeniu.",
   "Download started": "Rozpoczęto pobieranie",
   "Download started for {name}.": "Rozpoczęto pobieranie: {name}.",
   "Download {name}": "Pobierz {name}",
-  "Drop attachments here, or click to browse": "Upuść załączniki tutaj lub kliknij, aby je wybrać",
   "Edit {label}": "Edytuj: {label}",
-  "Edit {label} color": "Edytuj kolor: {label}",
   "Elapsed and total": "Czas od początku i łączny",
   "Email address or Discord handle": "Adres e-mail lub nazwa użytkownika Discord",
   "Enable P2P streaming to run the local engine self-test.":
@@ -275,16 +258,9 @@ const settingsRefinements: Record<string, string> = {
     "Otrzymuj powiadomienia o premierach w Discord lub Telegram. Połącz miejsce docelowe, a następnie wybierz źródła i reguły powiadomień.",
   "Good picture quality with moderate graphics use. Recommended for most computers.":
     "Dobra jakość obrazu przy umiarkowanym obciążeniu grafiki. Zalecane dla większości komputerów.",
-  "Handles are at least {count} characters.": "Minimalna liczba znaków w identyfikatorze: {count}.",
-  "Handles are at most {count} characters.": "Maksymalna liczba znaków w identyfikatorze: {count}.",
   "Handles can use letters, numbers, and single hyphens only.":
     "Identyfikatory mogą zawierać tylko litery, cyfry i pojedyncze łączniki.",
-  "Handles cannot contain two hyphens in a row.":
-    "Identyfikator nie może zawierać dwóch łączników z rzędu.",
-  "Handles cannot start or end with a hyphen.":
-    "Identyfikator nie może zaczynać się ani kończyć łącznikiem.",
   "Handles need at least 3 characters.": "Identyfikator musi mieć co najmniej 3 znaki.",
-  "Handles need at least one letter.": "Identyfikator musi zawierać co najmniej jedną literę.",
   "Harbor Discover showing Steamboat Willie and The General":
     "Harbor Discover z filmami Steamboat Willie i The General",
   "Harbor checks the receiving device and uses ffmpeg when the stream needs conversion.":
@@ -306,12 +282,10 @@ const settingsRefinements: Record<string, string> = {
     "Licencja Harbor, projekty, na których się opiera, oraz ludzie i usługi, dzięki którym powstaje.",
   "Harbor's remote server isn't responding on port {WEB_PORT}. Check that the desktop server is running, or turn this setting off and on to restart it.":
     "Zdalny serwer Harbor nie odpowiada na porcie {WEB_PORT}. Sprawdź, czy serwer na komputerze działa, lub wyłącz i włącz to ustawienie, aby go uruchomić ponownie.",
-  "Harbor, with a few classics.": "Harbor z kilkoma klasykami.",
   "Help & about": "Pomoc i informacje",
   "Hex color": "Kolor szesnastkowy",
   "Hide suspicious files, mismatched releases, likely camera recordings and trailers. Also check file sizes and season packs.":
     "Ukrywaj podejrzane pliki, niepasujące wydania, prawdopodobne nagrania kamerą i zwiastuny. Sprawdzaj też rozmiary plików i pakiety sezonów.",
-  "Hide {name} from navigation": "Ukryj {name} w nawigacji",
   "High loads sharper artwork. Choose Balanced if browsing feels slow. This does not affect video quality.":
     "Wysoka ładuje ostrzejsze grafiki. Wybierz Zrównoważona, jeśli przeglądanie jest powolne. Nie wpływa to na jakość wideo.",
   "How long Harbor waits for each addon to return results.":
@@ -331,8 +305,6 @@ const settingsRefinements: Record<string, string> = {
     "Jeśli zdalny serwer jest niedostępny, zatrzymaj odtwarzanie zamiast strumieniować przez P2P z tego urządzenia.",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
     "Jeśli telewizor przycina krawędzie, dodaj margines, aby wszystko było widoczne.",
-  "Images, videos, TXT or LOG files. Up to {count} files, 100 MB each.":
-    "Obrazy, filmy, pliki TXT lub LOG. Do {count} plików, po 100 MB każdy.",
   "Included with your report: app and device details, enabled-service counts, the player check, and recent error messages.":
     "Raport zawiera szczegóły aplikacji i urządzenia, liczbę włączonych usług, test odtwarzacza i ostatnie komunikaty o błędach.",
   "Install SVP and check again before enabling it.":
@@ -392,11 +364,8 @@ const settingsRefinements: Record<string, string> = {
     "Dopasuj pobrane napisy do dźwięku w odtwarzaczu mpv. Wbudowane ścieżki napisów zachowują dotychczasowy czas.",
   "Match streams marked as cached or already in your debrid library.":
     "Dopasuj strumienie oznaczone jako zapisane w pamięci podręcznej lub już obecne w bibliotece debrid.",
-  "Maximum memory used for buffered video.":
-    "Maksymalna ilość pamięci używana do buforowania wideo.",
   "Maximum size (GB)": "Maksymalny rozmiar (GB)",
   Merge: "Scal",
-  "Minimize to preview (Ctrl/Cmd + P)": "Minimalizuj do podglądu (Ctrl/Cmd + P)",
   "Minimum seeders": "Minimalna liczba seedów",
   Motion: "Ruch",
   "Move earlier": "Zwiększ priorytet",
@@ -405,7 +374,6 @@ const settingsRefinements: Record<string, string> = {
   "Move {name} up": "Przenieś {name} w górę",
   "No custom options. Harbor uses your video settings.":
     "Brak własnych opcji. Harbor używa Twoich ustawień wideo.",
-  "No default profile": "Brak profilu domyślnego",
   "No preferences selected. Edit this filter to choose the streams you prefer.":
     "Nie wybrano preferencji. Edytuj ten filtr, aby wybrać preferowane strumienie.",
   "No preferences selected. This filter matches every stream.":
@@ -451,19 +419,15 @@ const settingsRefinements: Record<string, string> = {
     "Sprawdź wprowadzone dane i spróbuj ponownie.",
   "Please choose a different name.": "Wybierz inną nazwę.",
   "Please sign in again to continue.": "Zaloguj się ponownie, aby kontynuować.",
-  "Poster cards": "Karty plakatów",
   "Prepares cached debrid sources while you browse the picker so Play can start sooner. May create or update transfers on your debrid account before you press Play. P2P sources are excluded.":
     "Przygotowuje buforowane źródła debrid podczas przeglądania listy, aby odtwarzanie zaczęło się szybciej. Może tworzyć lub aktualizować transfery na koncie debrid przed naciśnięciem Odtwórz. Nie obejmuje źródeł P2P.",
   "Preparing {name}…": "Przygotowywanie: {name}…",
   "Preview artwork": "Grafika podglądu",
-  "Primary text you read": "Główny tekst do czytania",
   "Processes video while it plays. Uses extra graphics power.":
     "Przetwarza wideo podczas odtwarzania. Wykorzystuje dodatkową moc karty graficznej.",
   "Profile preferences": "Preferencje profilu",
   "Put your preferred language first. The TV tries the others in order.":
     "Umieść preferowany język na początku. Telewizor wypróbuje pozostałe po kolei.",
-  "Reduce judder during camera movement. The comparison below illustrates the effect.":
-    "Zmniejsz szarpanie podczas ruchu kamery. Poniższe porównanie pokazuje efekt.",
   "Reduces video processing to help older computers play smoothly and use less power.":
     "Ogranicza przetwarzanie wideo, aby starsze komputery odtwarzały płynniej i zużywały mniej energii.",
   "Remap the art for every format badge, write your own match rules, and import packs from the community.":
@@ -512,7 +476,6 @@ const settingsRefinements: Record<string, string> = {
     "Szukaj napisów w wielu językach w SUBDL. Wymaga klucza API.",
   "Search the Subsource community database. Requires an API key.":
     "Przeszukaj bazę społeczności Subsource. Wymaga klucza API.",
-  "Secondary copy sits here": "Tutaj znajduje się tekst pomocniczy",
   "See the resolution, HDR format and audio while you watch.":
     "Wyświetlaj rozdzielczość, format HDR i informacje o dźwięku podczas oglądania.",
   "See what Harbor stores on this computer and clear caches when you want the space back.":
@@ -530,7 +493,6 @@ const settingsRefinements: Record<string, string> = {
     "Skonfiguruj telewizor stąd. Wszystko na tej stronie jest zapisywane na koncie Harbor i pobierane przez Big Picture na telewizorze, więc nie musisz pisać pilotem.",
   "Sets the age level for the kids space.": "Ustawia poziom wiekowy dla strefy dziecięcej.",
   "Setting up SVP…": "Konfigurowanie SVP…",
-  "Share your style": "Podziel się swoim stylem",
   "Shared preferences": "Wspólne preferencje",
   "Sharpen lines and clean up color gradients in anime. Enable Anime4K to download its shader pack and choose a preset.":
     "Wyostrz linie i popraw przejścia kolorów w anime. Włącz Anime4K, aby pobrać pakiet shaderów i wybrać profil ustawień.",
@@ -540,8 +502,6 @@ const settingsRefinements: Record<string, string> = {
     "Pokazuj odznakę i liczbę klatek na sekundę podczas działania Anime4K.",
   "Show a green dot on the player's subtitle button when subtitles are active.":
     "Pokazuj zieloną kropkę na przycisku napisów odtwarzacza, gdy napisy są włączone.",
-  "Show a laurel tab on award-winning titles. Choose its position below.":
-    "Pokazuj zakładkę z laurem na nagrodzonych tytułach. Wybierz jej pozycję poniżej.",
   "Show all results returned by addons, including releases that do not match or may be suspicious.":
     "Pokazuj wszystkie wyniki dodatków, także wydania niedopasowane lub potencjalnie podejrzane.",
   "Show complete addon descriptions in the Stremio picker, downloads, and Big Picture.":
@@ -556,7 +516,6 @@ const settingsRefinements: Record<string, string> = {
     "Pokazuj przetłumaczone nazwy w języku wybranym powyżej. Wyłącz, aby zachować oryginalne tytuły.",
   "Show two subtitle languages at once. Useful for learning a language or watching together.":
     "Pokazuj napisy w dwóch językach jednocześnie. Przydatne do nauki języka lub wspólnego oglądania.",
-  "Show {name} in navigation": "Pokaż {name} w nawigacji",
   "Shows elapsed time and how much is left.": "Pokazuje czas, który upłynął, i czas pozostały.",
   "Shows elapsed time and the full duration.":
     "Pokazuje czas, który upłynął, i pełny czas trwania.",
@@ -589,7 +548,6 @@ const settingsRefinements: Record<string, string> = {
   "Start eligible peer-to-peer streams without asking for confirmation each time.":
     "Uruchamiaj odpowiednie strumienie peer-to-peer bez każdorazowego pytania o potwierdzenie.",
   "Start with data from {name}": "Zacznij od danych z {name}",
-  "Starter added": "Dodano szablon początkowy",
   "Startup & system": "Uruchamianie i system",
   "Stops playback when the daily limit is reached. A parent PIN lets you allow more time.":
     "Zatrzymuje odtwarzanie po osiągnięciu dziennego limitu. PIN rodzica pozwala przyznać więcej czasu.",
@@ -646,8 +604,6 @@ const settingsRefinements: Record<string, string> = {
     "Ta nazwa użytkownika jest już zajęta. Spróbuj innej.",
   "That verification attempt expired. Start it again.":
     "Ta próba weryfikacji wygasła. Rozpocznij ją ponownie.",
-  "The captain interrupts a quiet morning at the wheel.":
-    "Kapitan przerywa spokojny poranek przy sterze.",
   "The handful of settings most people set once.":
     "Kilka ustawień, które większość osób konfiguruje tylko raz.",
   "The handful of settings most people set once. Sign in, choose how Play behaves, and pick your look.":
@@ -712,8 +668,6 @@ const settingsRefinements: Record<string, string> = {
     "Używane tylko wtedy, gdy potrzebujemy dodatkowego szczegółu, aby odtworzyć błąd.",
   "Uses SVP to smooth motion inside Harbor's player. Install SVP once; Harbor uses its engine and opens SVP Manager when needed.":
     "Używa SVP do wygładzania ruchu w odtwarzaczu Harbor. Zainstaluj SVP raz; Harbor korzysta z jego silnika i otwiera SVP Manager w razie potrzeby.",
-  "Uses SVP's motion engine through VapourSynth. Restart playback to apply.":
-    "Używa silnika ruchu SVP przez VapourSynth. Uruchom odtwarzanie ponownie, aby zastosować zmianę.",
   "Uses the graphics card when supported, with a processor fallback. Recommended for most computers.":
     "Używa karty graficznej, jeśli jest obsługiwana, z procesorem jako opcją zapasową. Zalecane dla większości komputerów.",
   "Uses the modern GPU renderer for higher-quality video processing.":
@@ -759,7 +713,6 @@ const settingsRefinements: Record<string, string> = {
   "Your {n} custom shortcuts will return to their defaults.":
     "Twoje niestandardowe skróty ({n}) zostaną przywrócone do ustawień domyślnych.",
   code: "kod",
-  "each poster": "każdy plakat",
   "on hover": "po najechaniu",
   "poster image": "obraz plakatu",
   username: "nazwa użytkownika",
@@ -768,20 +721,13 @@ const settingsRefinements: Record<string, string> = {
     "{app} ma otwarty kod źródłowy. Sprawdź dostępne poprawki lub zaproponuj własną dla znalezionego problemu.",
   "{key} is used for {action}. Press another key or cancel.":
     "Klawisz {key} jest przypisany do czynności {action}. Naciśnij inny klawisz lub anuluj.",
-  "{label} color": "Kolor: {label}",
   "{name} cleared": "Wyczyszczono: {name}",
-  "{name} is not an image, video, or text log.":
-    "{name} nie jest obrazem, filmem ani dziennikiem tekstowym.",
   "{name} will be removed. Alerts from your other rules will continue.":
     "Reguła {name} zostanie usunięta. Powiadomienia z pozostałych reguł będą nadal działać.",
   "{n} options formatted correctly": "Poprawnie sformatowane opcje: {n}",
   "{seconds} seconds": "{seconds} s",
   "{used} used within a {quota} storage allowance. Video downloads and other files on disk are not included.":
     "Wykorzystano {used} z dostępnych {quota}. Nie obejmuje to pobranych filmów ani innych plików na dysku.",
-  "Public-domain books for the eBook library.":
-    "Książki z domeny publicznej do biblioteki eBooków.",
-  "Searchable catalog for Project Gutenberg books.":
-    "Przeszukiwalny katalog książek Project Gutenberg.",
   "Game metadata, artwork and release dates.": "Metadane, grafiki i daty premier gier.",
   "Live scores, schedules and standings.": "Wyniki na żywo, terminarze i tabele.",
   "Sports metadata, fixtures and results.": "Metadane sportowe, terminarze i wyniki.",

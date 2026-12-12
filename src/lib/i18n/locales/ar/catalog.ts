@@ -48,8 +48,6 @@ const catalog: Record<string, string> = {
   "Show as a normal row": "العرض كصف عادي",
   "Show as a Top 10 with big numerals": "العرض كأفضل 10 بأرقام كبيرة",
   "Show every addon row": "إظهار كل صفوف الإضافات",
-  "Show on home": "إظهار في الرئيسية",
-  "Hide from home": "إخفاء من الرئيسية",
   "Feature this catalog in the hero carousel": "إبراز هذا الكتالوج في شريط العرض الرئيسي",
   "Stop feeding the hero carousel (back to automatic)":
     "إيقاف تغذية شريط العرض الرئيسي (العودة إلى التلقائي)",

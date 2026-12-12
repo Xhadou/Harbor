@@ -15,7 +15,6 @@ const coverage: Record<string, string> = {
   Settings: "设置",
   "Share with {name}": "与 {name} 共享",
   "Switch to channel list (hide program guide)": "切换到频道列表（隐藏节目指南）",
-  eBook: "电子书",
   "An unexpected error occurred": "发生意外错误",
   Board: "看板",
   "nav.discover": "发现",
@@ -168,19 +167,14 @@ const coverage: Record<string, string> = {
   "Confirm your current PIN, then pick a new one.": "确认当前 PIN，然后设置新 PIN。",
   "nav.arabic": "阿拉伯语",
   "Subtitle appearance": "字幕外观",
-  "Show on home": "在首页显示",
   "Back to library": "返回媒体库",
   "{n} tabs require this profile's PIN.": "有 {n} 个标签页需要输入此个人资料的 PIN。",
   "Set up a Cloudflare relay for Watch Together": "为一起看设置 Cloudflare 中继",
   "The credentials in the URL are wrong. Edit the playlist and double check the username and password against what your provider sent.":
     "URL 中的凭据错误。请编辑播放列表，并仔细核对提供商发送的用户名和密码。",
-  "Hide manga": "隐藏漫画",
   "The host did not respond. The URL may have expired (many providers rotate domains), the server is down, or your network is blocking it. Contact your provider for an updated URL.":
     "主机未响应。URL 可能已过期（许多提供商会更换域名）、服务器已宕机，或你的网络阻止了连接。请联系提供商索取更新后的 URL。",
-  "Confirm your current PIN to remove the lock.": "确认当前 PIN 以解除锁定。",
-  "common.search": "搜索",
   "Subtitle color {color}": "字幕颜色 {color}",
-  "Hide from home": "从首页隐藏",
   Download: "下载",
   "Home layout": "首页布局",
   "Watch Together panel": "一起观看面板",
@@ -194,10 +188,8 @@ const coverage: Record<string, string> = {
   "Download failed": "下载失败",
   "Year, runtime, language, and country filters need TMDB. Genre browsing falls back to Cinemeta automatically.":
     "年份、时长、语言和国家筛选需要 TMDB。按类型浏览时会自动改用 Cinemeta。",
-  "Watch party join button": "一起看“加入”按钮",
   "The server responded but the playlist is not at that URL. Check for typos and verify with your provider.":
     "服务器已响应，但该 URL 下没有播放列表。请检查是否有拼写错误，并向提供商核实。",
-  "Live web (Jina Reader)": "实时网页（Jina Reader）",
   "The server is reachable but is not sending any data. Check the URL or contact your provider.":
     "服务器可以连接，但未发送任何数据。请检查 URL 或联系提供商。",
   "Save changes": "保存更改",
@@ -206,12 +198,9 @@ const coverage: Record<string, string> = {
   "Customize home": "自定义首页",
   "Download to disk": "下载到磁盘",
   "Original language": "原始语言",
-  "Add a Join button with your room link while you're in a watch party.":
-    "加入一起看房间后，添加带有房间链接的“加入”按钮。",
   "The playlist server is down or your network is blocking it. Try again in a few minutes.":
     "播放列表服务器已宕机，或你的网络阻止了连接。请几分钟后重试。",
   "No issues found. Your anime library looks clean.": "未发现问题。你的动漫媒体库一切正常。",
-  "Failed to load match details.": "无法加载比赛详情。",
   "PIN on": "PIN 已开启",
   "common.close": "关闭",
   "Forced subs with native audio": "原声时使用强制字幕",
@@ -235,7 +224,6 @@ const coverage: Record<string, string> = {
   "Redeploy to pick up the latest Watch Together fixes. The in-app banner clears once the new version is live.":
     "请重新部署以获取最新的“一起看”修复。新版本上线后，应用内横幅会自动消失。",
   "The playlist server actively refused the connection.": "播放列表服务器主动拒绝了连接。",
-  "Removes the Manga tab from the sidebar.": "从侧边栏移除漫画标签页。",
   "Server URL": "服务器 URL",
   "no tab locks": "没有锁定的标签页",
   "common.cancel": "取消",
@@ -244,7 +232,6 @@ const coverage: Record<string, string> = {
     "Cinemeta 未返回任何 {genre} 内容。请尝试其他类型或添加 TMDB 密钥。",
   Saved: "已保存",
   "Toggle guide layout": "切换节目指南布局",
-  "Running the latest Watch Together protocol.": "正在运行最新的“一起看”协议。",
   "Could not reach playlist server": "无法连接播放列表服务器",
   "Repair anime library": "修复动漫媒体库",
   "Server + login": "服务器 + 登录信息",
@@ -277,7 +264,6 @@ const coverage: Record<string, string> = {
     "像 Netflix 一样，在获奖影片上显示月桂奖标签。它会替代角落的获奖标记并居中显示，避免遮挡评分和片单按钮。请在下方选择其位置。",
   "Minimum file size (local scan)": "最小文件大小（本地扫描）",
   "PIN & sidebar locks": "PIN 和侧边栏锁定",
-  "common.delete": "删除",
   "This file is flagged as not web-playable. Try the mpv backend in Settings or pick another stream.":
     "此文件被标记为无法在网页中播放。请在“设置”中尝试使用 mpv 后端，或选择其他视频流。",
   "Original title": "原始标题",
@@ -286,12 +272,8 @@ const coverage: Record<string, string> = {
   "A relay URL is shareable. Anyone with the URL can join Watch Together rooms hosted on your relay. The unique":
     "中继 URL 可以共享。任何获得该 URL 的人都能加入由您的中继托管的“一起看”房间。唯一的",
   "Playlist is too large": "播放列表过大",
-  "MyAnimeList scores for anime titles. RPDB doesn't cover anime, so this stays optional.":
-    "显示动漫作品的 MyAnimeList 评分。RPDB 不涵盖动漫，因此此项为可选。",
-  "Caps file size. Unknown sizes still pass.": "限制文件大小。大小未知的文件仍可通过。",
   "Pick a PIN and which sidebar tabs require it.":
     "选择 PIN，并选择需要 PIN 才能访问的侧边栏标签页。",
-  "common.edit": "编辑",
   "Casting comes with the mpv backend": "投屏功能仅适用于 mpv 后端",
   "Title info": "标题信息",
   Sync: "同步",
@@ -300,10 +282,7 @@ const coverage: Record<string, string> = {
     "通过 WebSocket 升级打开“一起看”房间。状态保存在 Durable Object 中，仅在活动会话期间保留。",
   "Could not load this playlist": "无法加载此播放列表",
   "Hide anime": "隐藏动漫",
-  "Any badges.json link works: a raw gist, Pastebin, or repo file. Broken JSON gets auto-repaired.":
-    "任何 badges.json 链接均可使用，例如原始 gist、Pastebin 或仓库文件。损坏的 JSON 会自动修复。",
   "4-digit PIN is set.": "已设置 4 位 PIN。",
-  "common.done": "完成",
   "Cast to TV or speaker": "投屏到电视或扬声器",
   "Play movie": "播放电影",
   "Your copy runs {guest}, host's runs {host}. Sync may drift.":
@@ -315,10 +294,8 @@ const coverage: Record<string, string> = {
     "从首页移除“动漫”标签，以及所有“趋势”“热门”“即将上线”和“最新”动漫内容行。",
   "Export my setup": "导出我的设置",
   "No PIN set.": "未设置 PIN。",
-  "common.next": "下一步",
   "Subtitles are baked into the picture so they always show. Re-encodes the video.":
     "字幕将嵌入画面并始终显示，此操作会重新编码视频。",
-  "Movie's too new. Subtitles haven't been published yet.": "电影太新，字幕尚未发布。",
   "Next and Previous follow your queue": "“下一项”和“上一项”将按你的队列顺序跳转",
   "Settings for this profile (shared or independent)": "此个人资料的设置（共享或独立）",
   "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
@@ -328,10 +305,6 @@ const coverage: Record<string, string> = {
     "在剧集和动漫中，模糊尚未观看剧集的剧照、标题和简介。将鼠标悬停在某一集上可预览。",
   "Groq API key (gsk-...)": "Groq API 密钥（gsk-...）",
   "Set PIN": "设置 PIN",
-  "common.previous": "上一步",
-  "Add a TMDB key in Settings to see the cast for every title.":
-    "在“设置”中添加 TMDB 密钥，即可查看所有影片的演员阵容。",
-  "Show HI/SDH": "显示 HI/SDH",
   "URL saved": "URL 已保存",
   "Home style (Harbor curated / Classic Stremio)": "首页样式（Harbor 精选 / 经典 Stremio）",
   "Never contact the community server in either direction. Nothing is looked up and nothing is contributed from this device.":
@@ -339,10 +312,7 @@ const coverage: Record<string, string> = {
   "Match EPG": "匹配 EPG",
   "Hides anime from the Home Continue Watching row. It still appears in the Anime tab's own Continue Watching.":
     "从首页的“继续观看”内容栏中隐藏动漫。动漫仍会显示在“动漫”标签页自己的“继续观看”内容栏中。",
-  "Import a file instead": "改为导入文件",
   "Sidebar access": "侧边栏访问权限",
-  "common.loading": "正在加载",
-  "Cast information isn't available for this title.": "此影片暂无演员信息。",
   "Show others' drawings": "显示其他人的绘制内容",
   "Sync indicator position": "同步指示器位置",
   "Show an on-disk badge on cards": "在卡片上显示本地文件徽章",
@@ -364,13 +334,10 @@ const coverage: Record<string, string> = {
     "连接 AniList 账户，将你的动漫列表作为内容栏显示在“动漫”页面上。",
   "Jina API key (optional)": "Jina API 密钥（可选）",
   "Lock sidebar tabs": "锁定侧边栏标签页",
-  "common.more": "更多",
   "Any quality": "任意画质",
   Browse: "浏览",
   "Display Simkl Community Ratings": "显示 Simkl 社区评分",
   "Downloaded community badge packs": "已下载的社区徽章包",
-  "Harbor's backend runs on ElfHosted. They run our servers at no cost to the community.":
-    "Harbor 的后端运行在 ElfHosted 上。他们免费为社区运行我们的服务器。",
   "Search {n} EPG channels": "搜索 {n} 个 EPG 频道",
   "Minimum file size": "最小文件大小",
   "Locks only activate once a PIN is set.": "设置 PIN 后才会启用锁定。",
@@ -404,15 +371,12 @@ const coverage: Record<string, string> = {
   "Private mode (no community sync contact)": "私密模式（不连接社区同步）",
   "Badge art": "徽章图稿",
   "Add a review": "添加短评",
-  "Live EPG": "实时 EPG",
   "Comments on anime pages are blurred until you reveal them, even if they are not tagged as spoilers.":
     "动漫页面上的评论在你主动显示前会被模糊处理，即使未标记为剧透。",
   "Looks good": "没问题",
   "chrome.watchTogether": "一起看",
   "Cancel autoplay": "取消自动播放",
   Movie: "电影",
-  "A TOP 10 corner ribbon on the Top 10 rail posters. The watchlist marker auto-moves to the opposite corner so nothing overlaps.":
-    "Top 10 横栏海报角上的 TOP 10 丝带标记。片单标记会自动移到对角，避免重叠。",
   "Badge art back to default": "徽章图稿已恢复默认设置",
   "Edit your review": "编辑你的短评",
   "M3U playlist": "M3U 播放列表",
@@ -451,7 +415,6 @@ const coverage: Record<string, string> = {
   "No subtitles found yet. Try the search at the bottom.":
     "尚未找到字幕。请尝试使用底部的搜索功能。",
   "Edit layout": "编辑布局",
-  "Share your thoughts (optional)": "分享你的看法（可选）",
   "EPG / XMLTV only": "仅 EPG / XMLTV",
   Anime: "动漫",
   "The window and taskbar icon updates right away. The installed shortcut refreshes on the next update.":
@@ -461,8 +424,6 @@ const coverage: Record<string, string> = {
   "Does this stream look right?": "此视频流看起来正常吗？",
   Search: "搜索",
   "Queue drives Next/Previous": "由队列决定下一项/上一项",
-  "Every format badge Harbor can show on streams. Click one to swap its art, hide it, or reset it. Changes apply everywhere badges appear.":
-    "Harbor 可在片源上显示的所有格式徽章。点击任一徽章即可替换其图稿、隐藏或重置。更改会应用到所有显示徽章的位置。",
   "Save review": "保存短评",
   "Playlist URL": "播放列表 URL",
   "A new anime comes out": "有新动漫上线",
@@ -472,9 +433,7 @@ const coverage: Record<string, string> = {
   "chrome.lockedRequiresPin": "{label}（已锁定，需要 PIN）",
   "Download video": "下载视频",
   "Search {n} channels": "搜索 {n} 个频道",
-  "Show a bookmark on saved titles": "在已收藏的影片上显示书签",
   "Hide badge": "隐藏徽章",
-  "Invite member": "邀请成员",
   "EPG URL": "EPG URL",
   "Any new anime": "任意新动漫",
   "v3 API key": "v3 API 密钥",
@@ -490,20 +449,14 @@ const coverage: Record<string, string> = {
     "实时让动漫线条更锐利、渐变更干净。可在下方一键设置。",
   "subscriber API key": "订阅者 API 密钥",
   "Sign in": "登录",
-  "chrome.harborHome": "Harbor 首页",
-  "Instant Play: clicking Play queues the next stream automatically.":
-    "即时播放：点击播放会自动将下一个视频流加入队列。",
   "Show details": "显示详情",
   "Sync indicator": "同步指示器",
-  "One-click community packs. Rulesets bring full badge sets with their own matching; art remaps only swap the pictures on Harbor's built-in badges. Anything shared as a badges.json link on the Nuvio Discord or Reddit imports here too.":
-    "一键安装社区包。规则集提供自带匹配规则的完整徽章套装；图稿重映射仅替换 Harbor 内置徽章的图片。Nuvio Discord 或 Reddit 上以 badges.json 链接分享的内容也可在此导入。",
   "Link and social": "链接与社交账号",
   "Stored locally on this device. Credentials never leave your machine. If a channel fails to play, your provider may rate-limit shared accounts: refresh the playlist or check with them.":
     "数据存储在此设备本地，凭据绝不会离开你的设备。如果频道无法播放，可能是提供商对共享账号进行了限流：请刷新播放列表或联系提供商确认。",
   "Anime tweaks": "动漫优化",
   "mdblist api key": "MDBList API 密钥",
   "Sign out": "退出登录",
-  "chrome.sectionLibrary": "媒体库",
   "Local subtitle": "本地字幕",
   "Show downloaded file": "显示已下载的文件",
   "Updating separated settings per profile, which may have reset your theme and keys. Harbor still has your old setup saved. Bring it back on this profile, then reload.":
@@ -515,9 +468,6 @@ const coverage: Record<string, string> = {
     "Anime4K 实时放大、运动平滑，以及 SVP 的适用场景。所有动漫专属画质增强功能都集中在这里。",
   "Try again": "重试",
   "profile.whoWatching": "谁在看",
-  "Manual mode: clicking Play opens the source picker here.":
-    "手动模式：点击播放会在此处打开来源选择器。",
-  "Show flagged ({n})": "显示已标记项（{n}）",
   "Watchlist bookmark": "待看列表书签",
   "Settings for this profile": "此配置文件的设置",
   "Add friend": "添加好友",
@@ -531,19 +481,16 @@ const coverage: Record<string, string> = {
   "Keep the Library Watchlist tab limited to titles you added in Stremio. Turn this off to also include anything Stremio auto-added when you pressed play.":
     "让媒体库的“稍后观看”标签页仅显示你在 Stremio 中添加的作品。关闭此项后，还会显示你按下播放时由 Stremio 自动添加的所有内容。",
   "Show badge": "显示徽章",
-  "Sign in to leave a comment": "登录后即可发表评论",
   "My playlist": "我的播放列表",
   "Anime is drawn on twos and threes, so fast pans can judder. Smoothing fills in the gaps so motion glides.":
     "动漫通常一张画面会连续显示两到三帧，因此快速摇镜时可能出现抖动。平滑处理会补充中间帧，让运动更流畅。",
   "Copy link": "复制链接",
   "profile.new": "新建个人资料",
   "Saved as .ts (works in mpv, VLC, ffmpeg)": "已保存为 .ts（适用于 mpv、VLC、ffmpeg）",
-  "Show sources hidden by the trust filter": "显示被可信度筛选器隐藏的来源",
   "Your Stremio sign-in. Library, watch progress, and addons sync from here.":
     "你的 Stremio 登录账户。媒体库、观看进度和插件均从这里同步。",
   "The button set your layout is built on. Your customizations are kept separately for each style.":
     "布局所采用的按钮样式。每种样式的自定义设置会单独保留。",
-  "Leave a comment. No links.": "发表评论，请勿包含链接。",
   "EPG failed:": "EPG 加载失败：",
   "Download the desktop app to use anime enhancements.": "下载桌面应用以使用动漫增强功能。",
   "Export your entire Harbor setup to a single file, then restore it on a new computer or keep it as a backup.":
@@ -555,7 +502,6 @@ const coverage: Record<string, string> = {
   "Library & metadata": "媒体库和元数据",
   "Type what you want in plain language and let a model find it. Bring your own API key.":
     "用自然语言描述你想找的内容，让模型帮你查找。需使用你自己的 API 密钥。",
-  "Unlike comment": "取消点赞评论",
   "No playlist": "没有播放列表",
   "Crisp (anime & cartoons)": "清晰（动漫和卡通）",
   Privacy: "隐私",
@@ -566,7 +512,6 @@ const coverage: Record<string, string> = {
     "未缓存此片名的来源。请打开选择器页面刷新。",
   Simkl: "Simkl",
   "{themeName} theme": "{themeName} 主题",
-  "Like comment": "点赞评论",
   "Add another playlist": "添加另一个播放列表",
   "{n} avatars across film, TV, and anime.": "{n} 个涵盖电影、电视和动漫的头像。",
   "Stremio install links": "Stremio 安装链接",
@@ -579,7 +524,6 @@ const coverage: Record<string, string> = {
     "连接 Simkl 账户，将看完的内容标记为已观看，并在不同应用间同步计划观看列表。",
   "Stretch the featured hero edge to edge and taller, across every layout.":
     "在所有布局中，让推荐焦点横幅横向铺满并增加高度。",
-  "Delete comment": "删除评论",
   "Export as .m3u": "导出为 .m3u",
   anime: "动漫",
   "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app.":
@@ -601,10 +545,6 @@ const coverage: Record<string, string> = {
   "500px (recommended)": "500px（推荐）",
   "780px (large)": "780px（大）",
   "780px (small)": "780px（小）",
-  "A local folder": "本地文件夹",
-  'Add titles with the search above, or hit "Add to list" on any movie or show\'s page.':
-    "使用上方搜索添加影片，或在任意电影或剧集页面点击“添加到列表”。",
-  "Advanced: build a plugin": "高级：开发插件",
   "Also Known As": "又名",
   "Back in Harbor: Manga > Set up a source > Your server, and paste your server address (for example {localUrl}, or your LAN IP if it runs on another machine, e.g. {lanUrl}).":
     "返回 Harbor：进入“漫画 > 设置来源 > 你的服务器”，然后粘贴服务器地址（例如 {localUrl}；如果服务器运行在另一台设备上，则粘贴局域网 IP，例如 {lanUrl}）。",
@@ -612,18 +552,12 @@ const coverage: Record<string, string> = {
   "Couldn't save that font. It may be invalid, or storage is full.":
     "无法保存该字体。字体可能无效，或存储空间已满。",
   "Download and run Suwayomi Server:": "下载并运行 Suwayomi Server：",
-  "Every source you enable in Suwayomi then shows up in Harbor. Suwayomi keeps its extensions updated when a site changes, so they keep working.":
-    "你在 Suwayomi 中启用的每个来源随后都会显示在 Harbor 中。网站发生变化时，Suwayomi 会更新扩展，因此它们可以继续使用。",
-  "Everything else, through your own server (Suwayomi)":
-    "其他所有来源均通过你自己的服务器（Suwayomi）",
   "Expand {title} image": "放大 {title} 图片",
-  "Getting manga sources into Harbor": "将漫画来源添加到 Harbor",
   "Harbor also has an experimental plugin runtime. If you want to write a source plugin, see {path} in the Harbor repository. Only install plugins from repositories you trust.":
     "Harbor 还提供实验性插件运行时。如果你想编写来源插件，请查看 Harbor 仓库中的 {path}。请仅安装来自可信仓库的插件。",
   "Harbor ships no manga and no scrapers. It is a reader. You bring the sources, and what those sources contain belongs to whoever runs them, not to Harbor. There are two ways to add sources.":
     "Harbor 不附带任何漫画或抓取器，它只是阅读器。你需要自行提供来源；这些来源包含的内容归运行来源的人员所有，与 Harbor 无关。添加来源有两种方式。",
   "Import failed": "导入失败",
-  "It serves a web UI at {url}": "它会在 {url} 提供 Web 界面",
   "Manga > Set up a source > Local folder, and choose a folder of manga you already own (CBZ files or folders of images).":
     "进入“漫画 > 设置来源 > 本地文件夹”，然后选择一个包含你已拥有漫画的文件夹（CBZ 文件或图片文件夹）。",
   "Native Title": "原文标题",
@@ -631,28 +565,21 @@ const coverage: Record<string, string> = {
     "在浏览器中打开 {url}。进入“扩展 / 浏览”区域，添加社区来源仓库，然后安装所需来源（有数百个可用）。Suwayomi 使用与 Mihon / Tachiyomi 生态相同的扩展仓库。",
   "Press T to chat...": "按 T 键聊天…",
   "SIMKL rating picker": "SIMKL 评分选择器",
-  "Sharing diagnostics": "共享诊断信息",
   "That font is {size} MB. Max is 4 MB.": "该字体大小为 {size} MB，上限为 4 MB。",
-  "This is how you get hundreds of community sources.": "这样即可获取数百个社区来源。",
   'Try a different spelling, a person\'s name, a year like "1972", or a genre like "Horror".':
     "请尝试其他拼写、人名、类似“1972”的年份或“Horror”这样的类型。",
   'Unsupported font type ".{extension}". Use TTF, OTF, WOFF, or WOFF2.':
     "不支持字体类型“.{extension}”。请使用 TTF、OTF、WOFF 或 WOFF2。",
   '{deviceLabel} can\'t play this stream ({reasons}). Click "Pick another" first to load alternatives, then try casting again.':
     "{deviceLabel} 无法播放此视频流（{reasons}）。请先点击“选择其他来源”加载备选来源，然后再尝试投屏。",
-  "#1 this week": "本周第 1 名",
   "An unexpected runtime error occurred.": "发生意外运行时错误。",
   "Code: {code}": "代码：{code}",
-  "Could not load this request.": "无法加载此请求。",
   "Detail:": "详情：",
   "Live channel: {group}": "直播频道：{group}",
   "Message: {message}": "消息：{message}",
-  Override: "覆盖",
   "Path: {path}": "路径：{path}",
-  "Pattern (e.g. \\bremux\\b)": "模式（例如 \\bremux\\b）",
   "Platform: {platform}": "平台：{platform}",
   "Promise rejection": "Promise 被拒绝",
-  "Staff pick": "编辑精选",
   "Time: {time}": "时间：{time}",
   "Title: {title}": "标题：{title}",
   "Unhandled promise rejection.": "存在未处理的 Promise 拒绝。",
@@ -739,25 +666,17 @@ const coverage: Record<string, string> = {
   "{name} returned an error ({code}).": "{name} 返回错误（{code}）。",
   "Add as many Jellyfin, Emby, or Plex servers as you use.":
     "添加你使用的所有 Jellyfin、Emby 或 Plex 服务器。",
-  "Add eBook sources from a repository you trust.": "从你信任的仓库添加电子书来源。",
   "All libraries": "所有媒体库",
   "All servers": "所有服务器",
-  "Applied separately to each connection. Cached titles remain available when a server is offline.":
-    "此设置会分别应用于每个连接。服务器离线时，已缓存的影片仍可使用。",
   "Ask every time": "每次询问",
   "Ask when more than one server has a copy, or always prefer a specific server.":
     "当多个服务器都有副本时询问，或始终优先使用指定服务器。",
   "Ask which server": "询问使用哪个服务器",
-  "Automatic refresh": "自动刷新",
   "Available in {name}": "可在 {name} 中使用",
-  "Bring your own server-rendered library aboard.": "将你自己的服务器媒体库接入 Harbor。",
   "Browse addon sources": "浏览插件来源",
-  "Build your own library": "构建自己的媒体库",
   "Cached titles from this server will also be removed. Your media on the server will not be changed.":
     "此服务器中的已缓存影片也会被移除。服务器上的媒体不会发生变化。",
   "Choose where to watch": "选择播放位置",
-  "Choose whether Play asks, prefers this device, online sources, or one of your home servers.":
-    "选择点击“播放”时是询问、优先使用此设备、在线播放源，还是某个家庭服务器。",
   "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage.":
     "在此设备上连接 Jellyfin、Emby 和 Plex 媒体库。凭据会保存在系统安全存储中。",
   "Connect Jellyfin, Emby, or Plex in Streaming sources.":
@@ -770,18 +689,12 @@ const coverage: Record<string, string> = {
   "Connect server": "连接服务器",
   "Connecting to home servers…": "正在连接家庭服务器…",
   "Connecting…": "正在连接…",
-  Connections: "连接",
   "Copy the X-Plex-Token value from the XML page URL.":
     "从 XML 页面 URL 中复制 X-Plex-Token 的值。",
   Disable: "禁用",
-  "Download media": "下载媒体",
   "Download selected ({n})": "下载所选内容（{n}）",
-  "Edge voices need the Harbor desktop app. Reading with the device voice.":
-    "Edge 语音需要 Harbor 桌面应用。将改用设备语音朗读。",
   "Edit home server": "编辑家庭服务器",
-  Enrichment: "信息增强",
   "Every…": "每隔…",
-  "Featured book": "精选图书",
   "Harbor does not host any books. Open a folder on this device, install a source extension, or connect your own server. Metadata can describe a book, but a source is what lets Harbor open it.":
     "Harbor 不托管任何图书。你可以打开此设备上的文件夹、安装来源扩展，或连接自己的服务器。元数据可以描述图书，但只有来源才能让 Harbor 打开图书。",
   "Harbor opens Plex in your browser. Your Plex password is never entered in Harbor.":
@@ -812,10 +725,7 @@ const coverage: Record<string, string> = {
   "Prefer online streams": "优先使用在线播放源",
   "Prefer this device": "优先使用此设备",
   "Preferred home server": "首选家庭服务器",
-  "Preparing narration audio": "正在准备朗读音频",
-  "Read eBooks in Harbor": "在 Harbor 中阅读电子书",
   "Refresh interval in days": "刷新间隔（天）",
-  "Refresh policy": "刷新策略",
   "Remove folder?": "移除文件夹？",
   "Remove server": "移除服务器",
   "Remove {name}?": "移除 {name}？",
@@ -829,10 +739,7 @@ const coverage: Record<string, string> = {
   "Sign in again": "重新登录",
   "Sign in to Plex Web.": "登录 Plex Web。",
   "Sign in with Plex": "使用 Plex 登录",
-  "Sign in with Plex — Recommended": "使用 Plex 登录（推荐）",
-  "Signed in — enter your server address below": "已登录，请在下方输入服务器地址",
   "Switch quality without losing your place.": "切换画质而不丢失当前播放位置。",
-  "That voice": "该语音",
   "The current stream is still playing. Original remains available.":
     "当前视频流仍在播放，原始播放源仍可使用。",
   "This token can be temporary. Sign in with Plex is recommended.":
@@ -842,7 +749,6 @@ const coverage: Record<string, string> = {
   "You haven’t connected a media server": "你尚未连接媒体服务器",
   days: "天",
   "{n} episodes on home servers": "家庭服务器上有 {n} 集",
-  "{voice} could not be generated. {message}": "无法生成语音 {voice}。{message}",
   "Direct/debrid": "直连/debrid",
   "Audio verified": "已通过音频验证",
   "Watchlist overlaps ({n})": "观看列表重复项 ({n})",
@@ -861,9 +767,6 @@ const coverage: Record<string, string> = {
   "When the audio and subtitle use different languages, Harbor compares a release-matched subtitle in the audio language. It only offers a fix unless every safety check is measured.":
     "当音频和字幕使用不同语言时，Harbor 会与音频语言中匹配同一发行版本的字幕进行比较。除非所有安全检查都已完成测量，否则只会提供修正建议。",
   "New York Times": "New York Times",
-  "Bestseller lists in the eBook section.": "eBook 区域中的畅销书榜单。",
-  "New York Times · bestseller lists": "New York Times · 畅销书榜单",
-  "NYT Books API key": "NYT Books API 密钥",
   "Choose whether Harbor prefers direct and debrid sources, peer-to-peer torrents, or shows both.":
     "选择 Harbor 优先使用直连和 debrid 来源、点对点种子，或同时显示两者。",
   "Largest first": "从大到小",
@@ -892,7 +795,6 @@ const coverage: Record<string, string> = {
   "Open the editor to add the movies and shows that belong in this collection.":
     "打开编辑器，添加属于此合集的电影和剧集。",
   "Search movies and shows to add": "搜索电影和剧集并添加",
-  "Search movies, shows, anime": "搜索电影、剧集、动漫",
   "Powers everything on this page: the web app and the phone remote.":
     "为本页的所有功能提供支持：Web 应用和手机遥控器。",
   "Harbor on your other devices: the web app and the phone remote.":

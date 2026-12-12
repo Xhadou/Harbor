@@ -42,7 +42,6 @@ const live: Record<string, string> = {
   "Search {n} EPG channels": "搜索 {n} 个 EPG 频道",
   "Drag to resize the channel column": "拖动以调整频道栏宽度",
   "Connect a playlist to get started.": "连接播放列表即可开始使用。",
-  "Live EPG": "实时 EPG",
   "M3U playlist": "M3U 播放列表",
   "Direct .m3u or get.php URL with credentials baked in.":
     "直接使用 .m3u 或内含凭据的 get.php URL。",
@@ -79,7 +78,6 @@ const live: Record<string, string> = {
   "Move focus with the keyboard, like a TV remote.": "像使用电视遥控器一样，通过键盘移动焦点。",
   "TV navigation": "电视导航",
   "Hide Live TV": "隐藏直播电视",
-  "Removes the Live TV tab from the sidebar.": "从侧边栏移除“直播电视”标签。",
   "Adds a Playlists item to the navigation for browsing movies and shows from your M3U or Xtream playlists (the same ones you add for Live TV). Off by default to keep the nav tidy.":
     "在导航中添加“播放列表”入口，用于浏览 M3U 或 Xtream 播放列表中的电影和剧集（与添加到直播电视的播放列表相同）。默认关闭，以保持导航简洁。",
   "Sent. Check your channel.": "已发送，请检查你的频道。",
@@ -96,7 +94,6 @@ const live: Record<string, string> = {
   "Right-click a text channel, pick": "右键点击文本频道，然后选择",
   "A Live TV program is about to start": "直播电视节目即将开始",
   "Live TV": "直播电视",
-  "no channel": "未选择频道",
   "Harbor scans your IPTV playlists' EPG every 30 min for programs about to start.":
     "Harbor 每 30 分钟扫描一次 IPTV 播放列表的 EPG，查找即将开始的节目。",
   "Remote server": "远程服务器",
@@ -105,12 +102,9 @@ const live: Record<string, string> = {
   "Xtream credentials were left out of this backup.": "此备份不包含 Xtream 凭据。",
   "Adds a Playlists tab to the nav for your M3U and Xtream libraries.":
     "在导航栏中添加“播放列表”标签页，用于访问你的 M3U 和 Xtream 媒体库。",
-  "Looking for Harbor in your browser, the phone remote, or the manga reader remote? They moved to the Remotes page.":
-    "想找浏览器版 Harbor、手机遥控器或漫画阅读器遥控器？它们已移至“遥控器”页面。",
   "One switch powers everything on this page: the web app, the phone remote, and the manga reader remote.":
     "一个开关即可启用此页面的所有功能：Web 应用、手机遥控器和漫画阅读器遥控器。",
   "Phone remote": "手机遥控器",
-  "Manga reader remote": "漫画阅读器遥控器",
   "Flip the switch above and the phone remote and manga reader remote addresses appear here.":
     "打开上方开关后，手机遥控器和漫画阅读器遥控器的地址会显示在此处。",
   "Live TV caches": "直播电视缓存",
@@ -127,8 +121,6 @@ const live: Record<string, string> = {
     "用手机扫码登录，无需通过遥控器输入。",
   "Set up Live TV": "设置直播电视",
   'Remove playlist "{name}"?': "移除播放列表“{name}”？",
-  "Turn on controller support to light up your inputs here.":
-    "开启手柄支持后，你的操作会实时显示在这里。",
   "Connect a controller: every press and stick move shows up here, live.":
     "连接手柄后，每次按键和摇杆移动都会实时显示在这里。",
   "Press buttons and move the sticks. This mirrors your controller in real time.":
@@ -220,22 +212,18 @@ const live: Record<string, string> = {
   "Controller navigation": "控制器导航",
   "Use a gamepad or remote to move around Harbor": "使用游戏手柄或遥控器在 Harbor 中导航",
   "Launch straight into Big Picture when Harbor starts": "Harbor 启动时直接进入大屏模式",
-  "Test mode: your controller only moves this diagram. Press Esc to stop.":
-    "测试模式：控制器只能操控此示意图。按 Esc 停止。",
   "Test controller": "测试控制器",
   "Controller cursor": "控制器光标",
   "Another program already holds this port, usually a Stremio server that is running on this machine. Harbor tried its spare ports too. Stop that server, or leave it running and point Harbor at it in Remote streaming server below.":
     "另一个程序已占用此端口，通常是此电脑上正在运行的 Stremio 服务器。Harbor 也尝试了备用端口。请停止该服务器，或让其继续运行，并在下方的“远程流媒体服务器”中配置 Harbor 使用该服务器。",
   "Powers everything on this page: the web app, the phone remote, and the manga reader remote.":
     "为本页的所有功能提供支持：Web 应用、手机遥控器和漫画阅读器遥控器。",
-  "Size of the controller on-screen keyboard.": "控制器屏幕键盘的大小。",
   "Search {n} EPG channels#one": "搜索 {n} 个 EPG 频道",
   "Search {n} EPG channels#few": "搜索 {n} 个 EPG 频道",
   "this channel": "此频道",
   "Watch Live TV?": "要观看电视直播吗？",
   "Live TV can't be synced in a watch party, so playing {name} will leave your party. Everyone else can keep watching together.":
     "电视直播无法在观影派对中同步，因此播放 {name} 会使你离开派对。其他人仍可一起继续观看。",
-  "Back to remote": "返回遥控器",
   "Remote style": "遥控器样式",
   Remote: "遥控器",
   "On your Roku remote, press Home.": "按 Roku 遥控器上的 Home 键。",
@@ -250,7 +238,6 @@ const live: Record<string, string> = {
   "Change channel": "更换频道",
   "Search {n} channel": "搜索 {n} 个频道",
   "{n} channel": "{n} 个频道",
-  "Live TV · {scope} · {minutes} min lead": "电视直播 · {scope} · 提前 {minutes} 分钟",
 };
 
 export default live;

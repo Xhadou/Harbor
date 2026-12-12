@@ -1,12 +1,10 @@
 const settings: Record<string, string> = {
   ", {n} unrepairable": ", {n} irréparables",
-  "00:23 on the left, -1:12 on the right.": "00:23 à gauche, -1:12 à droite.",
   "0m left": "0 min restantes",
   "1 frame stored. Wiping rebuilds them next time you watch.":
     "1 image enregistrée. Si vous l’effacez, elle sera recréée lors de votre prochain visionnage.",
   "1 line skipped (not valid)": "1 ligne ignorée (non valide)",
   "1 min": "1 min",
-  "1 option active": "1 option active",
   "1 week": "1 semaine",
   "1 year": "1 an",
   "1.5 min": "1,5 min",
@@ -30,8 +28,6 @@ const settings: Record<string, string> = {
   "A Cloudflare Worker on your own account that hosts your Watch Together rooms.":
     "Un Worker Cloudflare sur votre propre compte, qui héberge vos salons de visionnage à plusieurs.",
   "A country releases something": "Un pays sort quelque chose",
-  "A couple of minutes of head start. Rides out a brief hiccup without much of a wait before playback begins.":
-    "Quelques minutes d’avance. Absorbe une brève coupure sans trop retarder le début de la lecture.",
   "A free Cloudflare account.": "Un compte Cloudflare gratuit.",
   "A free TMDB key is highly recommended. It unlocks the full Harbor experience. The rest are optional, and Cinemeta works out of the box without any.":
     "Une clé TMDB gratuite est vivement recommandée. Elle donne accès à l’expérience Harbor complète. Les autres sont facultatives, et Cinemeta fonctionne immédiatement sans aucune clé.",
@@ -50,14 +46,8 @@ const settings: Record<string, string> = {
     "Un second raccourci pour la même action, afin de préserver vos automatismes.",
   "A small badge over the video (with live FPS) that only appears when Anime4K is actually running. Follows your anime-only setting.":
     "Un petit badge superposé à la vidéo (avec les FPS en direct), qui apparaît uniquement lorsqu’Anime4K fonctionne réellement. Il respecte votre réglage « anime uniquement ».",
-  "A special thank you to the team at Stremio-Addons. Please consider supporting them.":
-    "Un grand merci tout particulier à l’équipe de Stremio-Addons. Pensez à les soutenir.",
   "A specific genre releases": "Une œuvre d’un genre précis sort",
-  "A specific summary lands faster than a long paragraph. Steps to reproduce help most of all.":
-    "Un résumé précis est plus vite compris qu’un long paragraphe. Les étapes permettant de reproduire le problème sont ce qui aide le plus.",
   "A streamer releases something": "Un service de streaming sort quelque chose",
-  "A TOP 10 corner ribbon on the Top 10 rail posters. The watchlist marker auto-moves to the opposite corner so nothing overlaps.":
-    "Un ruban TOP 10 dans un coin des affiches de la rangée Top 10. Le marqueur de la liste de suivi passe automatiquement dans le coin opposé pour éviter tout chevauchement.",
   "A typical Watch Together session uses a few hundred messages per hour. Solo and small-group use stays well under free tier limits.":
     "Une session Regarder ensemble classique utilise quelques centaines de messages par heure. Une utilisation en solo ou en petit groupe reste largement sous les limites de l’offre gratuite.",
   "About 200 lines of JavaScript, no dependencies. Read it before deploying if you want to know what runs.":
@@ -74,24 +64,11 @@ const settings: Record<string, string> = {
     "Les requêtes publicitaires, d’analyse et de suivi transitent sans modification.",
   Adaptive: "Adaptatif",
   "Adaptive Sharpen": "Accentuation adaptative",
-  "Add a Discord or Telegram URL above before creating rules.":
-    "Ajoutez ci-dessus une URL Discord ou Telegram avant de créer des règles.",
-  "Add a Join button with your room link while you're in a watch party.":
-    "Ajoutez un bouton Rejoindre avec le lien de votre salon pendant un visionnage groupé.",
-  "Add a TMDB key above to unlock this.":
-    "Ajoutez une clé TMDB ci-dessus pour déverrouiller cette fonctionnalité.",
-  "Add a TMDB key above to unlock.": "Ajoutez une clé TMDB ci-dessus pour déverrouiller.",
   "Add a TMDB key in Library settings.":
     "Ajoutez une clé TMDB dans les paramètres de la bibliothèque.",
-  "Add an MDBList key above to unlock.": "Ajoutez une clé MDBList ci-dessus pour déverrouiller.",
-  "Add an OMDb key above to unlock this.":
-    "Ajoutez une clé OMDb ci-dessus pour déverrouiller cette fonctionnalité.",
-  "Add an OMDb key above to unlock.": "Ajoutez une clé OMDb ci-dessus pour déverrouiller.",
   "Add Custom Source": "Ajouter une source personnalisée",
   "Add element": "Ajouter un élément",
   "add one in settings": "ajoutez-en un dans les paramètres",
-  "Add people in the Custom calendar manager first, then come back here.":
-    "Ajoutez d’abord des personnes dans le gestionnaire de calendrier personnalisé, puis revenez ici.",
   "Add rule": "Ajouter une règle",
   "Add Source": "Ajouter une source",
   "Addon not installed": "Extension non installée",
@@ -102,8 +79,6 @@ const settings: Record<string, string> = {
     "Ajoute une entrée Listes de lecture à la navigation pour parcourir les films et séries de vos listes de lecture M3U ou Xtream (celles que vous ajoutez aussi pour la TV en direct). Cette option est désactivée par défaut pour ne pas encombrer la navigation.",
   "Adds a Playlists tab to the nav for your M3U and Xtream libraries.":
     "Ajoute un onglet Listes de lecture à la navigation pour vos bibliothèques M3U et Xtream.",
-  "Adds a timer button next to Downloads. Set a time or episode limit from anywhere; playback pauses when it runs out.":
-    "Ajoute un bouton de minuterie à côté de Téléchargements. Définissez une durée ou un nombre maximal d’épisodes depuis n’importe quel écran ; la lecture se met en pause une fois la limite atteinte.",
   "Advance Continue Watching to the next episode": "Faire passer À suivre à l’épisode suivant",
   "Advanced (mpv.conf)": "Avancé (mpv.conf)",
   "After a moment on a slide, the featured title's trailer plays muted in the background. Uses more bandwidth.":
@@ -127,8 +102,6 @@ const settings: Record<string, string> = {
   "an unknown date": "une date inconnue",
   "and confirms the worker is reachable and running a current version. A passing test means Watch Together rooms will connect.":
     "et confirme que le worker est joignable et utilise une version à jour. Si le test réussit, les salons Regarder ensemble pourront se connecter.",
-  "And for the naughty ones: browsing or rating an adult addon never shows on Discord.":
-    "Et pour les plus coquins : parcourir ou noter une extension pour adultes n’apparaît jamais sur Discord.",
   "and your": "et votre",
   "Anime is drawn on twos and threes, so fast pans can judder. Smoothing fills in the gaps so motion glides.":
     "Dans les animes, un dessin est souvent conservé pendant deux ou trois images, ce qui peut faire saccader les travellings rapides. La fluidification comble les intervalles pour rendre les mouvements plus fluides.",
@@ -140,17 +113,12 @@ const settings: Record<string, string> = {
     "Anime4K et la fluidification des mouvements utilisent le moteur mpv intégré à l’application Harbor pour ordinateur. Ils n’ont aucun effet dans le navigateur.",
   "Anime4K real-time upscaling, smooth motion, and where SVP fits in. All the anime-specific picture enhancements in one place.":
     "Mise à l’échelle en temps réel avec Anime4K, fluidification des mouvements et place de SVP. Toutes les améliorations d’image propres aux animes au même endroit.",
-  "Anime4K shaders": "Shaders Anime4K",
   "Anime4K upscaling": "Mise à l’échelle Anime4K",
-  annoying: "agaçant",
-  "Any badges.json link works: a raw gist, Pastebin, or repo file. Broken JSON gets auto-repaired.":
-    "Tout lien badges.json fonctionne : gist brut, Pastebin ou fichier de dépôt. Le JSON invalide est réparé automatiquement.",
   "Any country": "Tous les pays",
   "Any genre": "Tous les genres",
   "Any new anime": "Tout nouvel anime",
   "Any new movie": "Tout nouveau film",
   "Any new series": "Toute nouvelle série",
-  "Any of your {n} tracked people": "N’importe laquelle des {n} personnalités que vous suivez",
   "Any streamer": "Toutes les plateformes",
   "Anything matching your Custom calendar: tracked people, genres, providers, countries.":
     "Tout ce qui correspond à votre calendrier personnalisé : personnalités suivies, genres, fournisseurs et pays.",
@@ -160,8 +128,6 @@ const settings: Record<string, string> = {
   "API token": "Jeton API",
   "App icon": "Icône de l’application",
   "App logo": "Logo de l’application",
-  "app unusable": "application inutilisable",
-  "Apply custom theme": "Appliquer le thème personnalisé",
   "Apply now": "Appliquer maintenant",
   "Apply {language}": "Appliquer {language}",
   "Art remap": "Remappage des illustrations",
@@ -173,20 +139,16 @@ const settings: Record<string, string> = {
   "Augments AI picks with current web results before asking the model. Powered by":
     "Enrichit les suggestions de l’IA avec les résultats web actuels avant d’interroger le modèle. Avec la technologie de",
   Authorized: "Autorisé",
-  "Authorized on this device": "Autorisé sur cet appareil",
   "Auto (recommended)": "Automatique (recommandé)",
   "Auto next episode": "Passage automatique à l’épisode suivant",
   "Auto-apply audio-derived sync fixes":
     "Appliquer automatiquement les corrections de synchronisation calculées à partir de l’audio",
   "Auto-deploy from Harbor": "Déployer automatiquement depuis Harbor",
-  "Auto-included. No keys, no library, no URLs. Just structural flags so reproductions go faster.":
-    "Inclus automatiquement. Aucune clé, aucune bibliothèque, aucune URL. Uniquement des indicateurs structurels pour accélérer les reproductions.",
   "Auto-play next episode": "Lire automatiquement l’épisode suivant",
   "Auto-skip intros": "Passer automatiquement les génériques de début",
   "Auto-skip stalled streams": "Ignorer automatiquement les flux bloqués",
   "Automatically play the next episode when the current one ends.":
     "Lire automatiquement l’épisode suivant à la fin de l’épisode en cours.",
-  AUTOMATIONS: "AUTOMATISATIONS",
   "Autoplay trailer on detail pages":
     "Lire automatiquement la bande-annonce sur les pages de détails",
   "Award Icons": "Icônes de récompenses",
@@ -227,8 +189,6 @@ const settings: Record<string, string> = {
   "Blur titles": "Flouter les titres",
   "Blurs the hero image and stills on the episode detail page until you click reveal.":
     "Floute l’image principale et les images de l’épisode sur la page de détails jusqu’à ce que vous cliquiez pour les révéler.",
-  Bokeh: "Bokeh",
-  "Bokeh background": "Arrière-plan bokeh",
   "Bold text": "Texte en gras",
   "Boost SDR video toward HDR": "Rapprocher les vidéos SDR du HDR",
   "Bot token": "Jeton du bot",
@@ -247,28 +207,19 @@ const settings: Record<string, string> = {
   "Browse pull requests": "Parcourir les pull requests",
   "Budget exhausted, resets at midnight UTC.": "Budget épuisé, réinitialisation à minuit UTC.",
   "Buffer size": "Taille de la mémoire tampon",
-  "Bug reporters get listed in the release notes when their report leads to a shipped fix. Leave blank to stay anonymous.":
-    "Les personnes signalant un bug sont mentionnées dans les notes de version lorsque leur signalement aboutit à un correctif publié. Laissez ce champ vide pour rester anonyme.",
-  "Bug reports": "Signalements de bugs",
   "Build a bigger buffer": "Créer un tampon plus volumineux",
   "Build a named quality preference once and set it active. The picker prefers streams that match it, including the instant pick, and falls back to the next best source when nothing matches. Each filter ANDs its dimensions and ignores any you leave blank.":
     "Créez une seule fois une préférence de qualité nommée et activez-la. Le sélecteur privilégie les flux correspondants, y compris pour la sélection instantanée, puis choisit la meilleure source suivante si aucun ne correspond. Chaque filtre combine ses critères avec l’opérateur ET et ignore ceux laissés vides.",
-  "Build a new theme": "Créer un nouveau thème",
   "Build a pack in any of these, export the JSON, host it as a gist, and paste the raw link below.":
     "Créez un pack dans l’un de ces outils, exportez le JSON, hébergez-le sous forme de gist, puis collez le lien brut ci-dessous.",
-  "Build a Theme": "Créer un thème",
   "Build identity. Useful when filing a bug report.":
     "Identifiant du build. Utile pour envoyer un signalement de bug.",
   "Built-in peer-to-peer streaming, served from your own machine.":
     "Streaming pair à pair intégré, diffusé depuis votre propre machine.",
-  "Bundled with Harbor. Plays anything you throw at it.":
-    "Fourni avec Harbor. Lit tout ce que vous lui confiez.",
   "By default, addon rails that duplicate the built-in ones (Trending, Popular, Top Rated, etc.) are merged so you don't see the same row twice. Turn this on to show every one, duplicates and all.":
     "Par défaut, les rangées des extensions qui font doublon avec celles intégrées (Tendances, Populaires, Les mieux notés, etc.) sont fusionnées afin de ne pas afficher deux fois la même rangée. Activez cette option pour toutes les afficher, doublons compris.",
   "by Harbor contributors": "par les contributeurs de Harbor",
   "by {name}": "par {name}",
-  "Caps file size. Unknown sizes still pass.":
-    "Limite la taille des fichiers. Ceux dont la taille est inconnue sont tout de même acceptés.",
   "Card size": "Taille des cartes",
   "Catalogs to show": "Catalogues à afficher",
   "Catch stremio:// install links inside Harbor":
@@ -279,22 +230,15 @@ const settings: Record<string, string> = {
   "Check logs in Cloudflare dashboard, then redeploy":
     "Consultez les journaux dans le tableau de bord Cloudflare, puis redéployez",
   "Check relay": "Vérifier le relais",
-  "Checking harborcommunity.site for a newer build.":
-    "Recherche d’une version plus récente sur harborcommunity.site.",
   "Checking {n} items…": "Vérification de {n} éléments…",
   "Checking…": "Vérification…",
   "Choose a model": "Choisir un modèle",
   "Choose an avatar": "Choisir un avatar",
-  "Choose file": "Choisir un fichier",
   "Choose folder": "Choisir un dossier",
   "Choose subtitles before playback": "Choisir les sous-titres avant la lecture",
   "Choose what happens when you hit Play on a title. Manual gives you full control over quality and source.":
     "Choisissez ce qui se passe lorsque vous appuyez sur Lire pour un titre. Le mode manuel vous donne un contrôle total sur la qualité et la source.",
-  "Cinematic overlay": "Superposition cinématographique",
-  "Claim your handle": "Réservez votre identifiant",
   "Classic Stremio": "Stremio classique",
-  "Classic. Was Harbor's original pair.": "Classique. C’était la combinaison d’origine de Harbor.",
-  "Clean modern. Sans across the board.": "Moderne et épuré. Police sans sérif partout.",
   "Cleaner grid for when your poster service already prints the title onto the artwork.":
     "Une grille plus épurée si votre service d’affiches inscrit déjà le titre sur l’image.",
   "Clear all": "Tout effacer",
@@ -329,7 +273,6 @@ const settings: Record<string, string> = {
   "Color & HDR": "Couleur et HDR",
   "Color presets, custom backgrounds, and the font pair Harbor renders in.":
     "Préréglages de couleurs, arrière-plans personnalisés et paire de polices utilisées par Harbor.",
-  "Color tokens": "Jetons de couleur",
   Colors: "Couleurs",
   "Come back here and hit {b1}. The Hello World can stay where it is. It's free and harmless.":
     "Revenez ici et appuyez sur {b1}. Le Hello World peut rester là où il est. Il est gratuit et sans danger.",
@@ -338,8 +281,6 @@ const settings: Record<string, string> = {
   "commentary, descriptive": "commentaire, audiodescription",
   "Comments on anime pages are blurred until you reveal them, even if they are not tagged as spoilers.":
     "Les commentaires des pages d’anime sont floutés jusqu’à ce que vous les affichiez, même s’ils ne sont pas signalés comme spoilers.",
-  "Comments on episode/show pages are blurred until you reveal them, even if they are not tagged as spoilers.":
-    "Les commentaires des pages d’épisode ou de série sont floutés jusqu’à ce que vous les affichiez, même s’ils ne sont pas signalés comme spoilers.",
   "Community sync server URL": "URL du serveur de synchronisation avec la communauté",
   Compact: "Compact",
   "Condensed shows a top pick, quality tiles, and a drawer. Stremio is a flat list grouped by addon, no scoring.":
@@ -363,10 +304,8 @@ const settings: Record<string, string> = {
   "Connect your Trakt account to scrobble playback, sync your watchlist, and pull personalized recommendations.":
     "Connectez votre compte Trakt pour enregistrer automatiquement votre progression, synchroniser votre liste de suivi et obtenir des recommandations personnalisées.",
   "Connected to relay": "Connecté au relais",
-  "Connected — {n} catalogs available": "Connecté, {n} catalogues disponibles",
   "Connection refused / DNS does not resolve": "Connexion refusée / échec de la résolution DNS",
   "Contact email or Discord": "Adresse e-mail ou Discord",
-  "Content advisory style": "Style de l’avertissement sur le contenu",
   "Content filters": "Filtres de contenu",
   "Continue to summary": "Continuer vers le résumé",
   "Continue Watching, then your installed addons. Every catalog renders as its own row, install order, no dedup, no hero.":
@@ -377,11 +316,9 @@ const settings: Record<string, string> = {
   "Copied. Paste it to your friend.": "Copié. Collez-le pour l’envoyer à votre ami.",
   "Copy filename": "Copier le nom du fichier",
   "Copy relay URL": "Copier l’URL du relais",
-  "Copy theme": "Copier le thème",
   "Copy Webhook URL": "Copier l’URL du webhook",
   "Corners keep it clear of subtitles along the bottom.":
     "Les coins permettent de ne pas masquer les sous-titres en bas.",
-  "cosmetic, minor": "esthétique, mineur",
   "Could not apply": "Impossible d’appliquer les modifications",
   "Could not build the backup file.": "Impossible de créer le fichier de sauvegarde.",
   "Could not reach the server within 1.5 seconds. Check the address and that the server machine is online.":
@@ -413,11 +350,9 @@ const settings: Record<string, string> = {
   "Create folders for movies and shows": "Créer des dossiers pour les films et les séries",
   "Create Harbor account": "Créer un compte Harbor",
   "Create Token": "Créer un jeton",
-  "Credit (optional)": "Crédit (facultatif)",
   "Credit me in the release notes if this report leads to a fix.":
     "Mentionnez-moi dans les notes de version si ce signalement aboutit à un correctif.",
   "Crisp (anime & cartoons)": "Nette (animes et dessins animés)",
-  "Crunch cards": "Cartes compactes",
   "Custom art": "Illustration personnalisée",
   "Custom calendar": "Calendrier personnalisé",
   "Custom cards": "Cartes personnalisées",
@@ -442,8 +377,6 @@ const settings: Record<string, string> = {
   "Cycle subtitles": "Changer de sous-titres",
   "Cycle subtitles (alt)": "Changer de sous-titres (autre raccourci)",
   "Cycle through available subtitle tracks.": "Parcourir les pistes de sous-titres disponibles.",
-  "Daily call counter for OMDb rating lookups. Reset if it stops returning fresh scores.":
-    "Compteur quotidien d’appels pour la récupération des notes OMDb. Réinitialisez-le s’il ne renvoie plus de notes actualisées.",
   "Debrid services": "Services de débridage",
   "Debrid-Link API key": "Clé API Debrid-Link",
   "Default (gold accent)": "Par défaut (accent doré)",
@@ -452,7 +385,6 @@ const settings: Record<string, string> = {
     "Format d’image par défaut avec le moteur mpv. Ajuster conserve la source telle quelle, avec d’éventuelles bandes noires ; les autres options étirent ou recadrent l’image pour remplir l’écran, ce qui est pratique pour les anciennes séries en 4:3 sur un téléviseur à écran large.",
   "Default. Harbor parses and scores every source and surfaces the best quality first.":
     "Par défaut. Harbor analyse et note chaque source, puis affiche d’abord la meilleure qualité.",
-  "Default. Humanist serif, warm sans.": "Par défaut. Serif humaniste, sans-serif chaleureuse.",
   "Default. Rejects size outliers, suspicious extensions, year/episode mismatches, season packs (for episode requests), trailers, and likely cams.":
     "Par défaut. Rejette les tailles aberrantes, les extensions suspectes, les incohérences d’année ou d’épisode, les packs de saisons (pour les recherches d’épisodes), les bandes-annonces et les probables vidéos filmées en salle.",
   "Default. Top pick at the top, quality tiles, and an All-Sources drawer. Harbor scores and ranks results.":
@@ -460,8 +392,6 @@ const settings: Record<string, string> = {
   "Delete layout": "Supprimer la disposition",
   "Delete rule": "Supprimer la règle",
   "Delete this font?": "Supprimer cette police ?",
-  "Delete this profile permanently? This cannot be undone.":
-    "Supprimer définitivement ce profil ? Cette action est irréversible.",
   "Delete {name}": "Supprimer {name}",
   "Deploy a relay": "Déployer un relais",
   "Deploy a relay (desktop only)": "Déployer un relais (ordinateur uniquement)",
@@ -476,10 +406,8 @@ const settings: Record<string, string> = {
     "Diagnostic, réglages manuels, options dont la plupart des utilisateurs n’auront jamais besoin.",
   "Diagonal stripes across the fill, retro vibe.":
     "Rayures diagonales sur le remplissage, ambiance rétro.",
-  "Dim overlay": "Voile sombre",
   "Direct P2P streaming": "Streaming direct en P2P",
   "Disable all": "Tout désactiver",
-  "Disable rule": "Désactiver la règle",
   "Disable P2P entirely": "Désactiver complètement le P2P",
   "Disabled because P2P is disabled above": "Désactivé, car le P2P l’est ci-dessus",
   "Disabled while strict remote streaming is on":
@@ -519,11 +447,6 @@ const settings: Record<string, string> = {
   "Downloading to": "Téléchargement vers",
   "Downloading {pct}%": "Téléchargement à {pct}%",
   "Downloads folder": "Dossier des téléchargements",
-  "Dracula sidebar": "Barre latérale Dracula",
-  "Drop a clip of the bug if you can. A 5-second screen recording usually says more than five paragraphs.":
-    "Ajoutez si possible un extrait montrant le bug. Un enregistrement d’écran de 5 secondes est généralement plus parlant que cinq paragraphes.",
-  "Drop screenshots or screen recordings, or click to browse":
-    "Déposez des captures ou des enregistrements d’écran, ou cliquez pour parcourir les fichiers",
   "Drop shadow": "Ombre portée",
   "Durable Object idle eviction": "Éviction des Durable Objects inactifs",
   "DVR / record": "DVR / enregistrer",
@@ -538,23 +461,17 @@ const settings: Record<string, string> = {
   "Easy on the eyes": "Agréable à regarder",
   "Easynews+": "Easynews+",
   "Edit Channel": "Modifier la chaîne",
-  "Edit colors": "Modifier les couleurs",
   "Edit Folder Images": "Modifier les images du dossier",
   "Edit layout": "Modifier la mise en page",
   "Edit player layout": "Modifier la disposition du lecteur",
   "Edit rule": "Modifier la règle",
-  "Editorial. Headline-strong display.": "Éditorial. Un affichage percutant, axé sur les titres.",
   "Elapsed and remaining": "Écoulé et restant",
   "Elapsed only": "Écoulé uniquement",
-  "Email or Discord": "E-mail ou Discord",
   "Embed mpv inside Harbor window": "Intégrer mpv dans la fenêtre Harbor",
-  "Empty. The dials above cover what most people ever need.":
-    "Vide. Les réglages ci-dessus couvrent les besoins de la plupart des utilisateurs.",
   "Enable all": "Tout activer",
   "Enable Anime4K": "Activer Anime4K",
   "Enable Letterboxd integration": "Activer l’intégration de Letterboxd",
   "Enable or disable rule": "Activer ou désactiver la règle",
-  "Enable rule": "Activer la règle",
   "Enable SVP": "Activer SVP",
   "Enable this to fetch Arabic descriptions for series and movies when available on TMDB.":
     "Activez cette option pour récupérer les descriptions en arabe des séries et des films lorsqu’elles sont disponibles sur TMDB.",
@@ -570,8 +487,6 @@ const settings: Record<string, string> = {
     "Épisodes et films des séries que vous avez enregistrées sur Stremio.",
   "Evens out quiet dialogue and loud action scenes with a dynamic normalizer.":
     "Équilibre les dialogues peu audibles et les scènes d’action bruyantes grâce à un normaliseur dynamique.",
-  "Every format badge Harbor can show on streams. Click one to swap its art, hide it, or reset it. Changes apply everywhere badges appear.":
-    "Tous les badges de format que Harbor peut afficher sur les flux. Cliquez sur l’un d’eux pour changer son illustration, le masquer ou le réinitialiser. Les modifications s’appliquent partout où les badges apparaissent.",
   "Every row": "Chaque ligne",
   "Every shortcut Harbor responds to. Click a binding to rebind it.":
     "Tous les raccourcis reconnus par Harbor. Cliquez sur une touche attribuée pour la modifier.",
@@ -607,7 +522,6 @@ const settings: Record<string, string> = {
   "Faster and quieter than P2P if you already pay for Usenet. Configure on the addon page, paste the manifest URL it returns.":
     "Plus rapide et plus discret que le P2P si vous payez déjà pour Usenet. Configurez-le sur la page de l’extension, puis collez l’URL du manifeste généré.",
   favorites: "favoris",
-  "feature broken": "fonctionnalité défectueuse",
   "Fetches DuckDuckGo results and feeds top hits into the model prompt.":
     "Récupère les résultats de DuckDuckGo et intègre les meilleurs au prompt du modèle.",
   "Fetching library index…": "Récupération de l’index de la médiathèque…",
@@ -618,27 +532,16 @@ const settings: Record<string, string> = {
   "Fill the top of the form to look exactly like this:":
     "Remplissez le haut du formulaire pour qu’il ressemble exactement à ceci :",
   "Filmic (Hable)": "Cinématographique (Hable)",
-  "Filter by media type after the sources merge. Leave them all on to send everything.":
-    "Filtrez par type de média après la fusion des sources. Laissez tout activé pour tout envoyer.",
-  "Filter by type after the sources merge. Leave them all on to send everything.":
-    "Filtrez par type après la fusion des sources. Laissez tout activé pour tout envoyer.",
   "Filters out streams from adult catalogs and addons. On by default.":
     "Exclut les flux issus de catalogues et d’extensions pour adultes. Activé par défaut.",
   "Finds anime saved under a movie or series id (which breaks Continue Watching and Trakt) and removes just those so they re-add correctly.":
     "Repère les anime enregistrés sous l’identifiant d’un film ou d’une série, ce qui perturbe Reprendre la lecture et Trakt, et supprime uniquement ceux-ci afin qu’ils soient ajoutés à nouveau correctement.",
   "Finish an episode and the card jumps to the next one instead of sitting at 0m left.":
     "Quand vous terminez un épisode, la carte passe au suivant au lieu de rester à 0 min restante.",
-  "Finish the install above first. Flipping this on now won't do anything until Harbor can find SVP's engine.":
-    "Terminez d’abord l’installation ci-dessus. Activer cette option maintenant n’aura aucun effet tant que Harbor ne trouvera pas le moteur de SVP.",
   "Finishing an anime episode updates your AniList progress. Forward only: it never lowers a count you already have.":
     "Terminer un épisode d’anime met à jour votre progression AniList. Uniquement à la hausse : cela ne réduit jamais un nombre déjà enregistré.",
   "Flags anime with an English dub. Also tags dub / sub / dual on stream sources.":
     "Signale les anime doublés en anglais. Ajoute aussi les tags dub / sub / dual aux sources de streaming.",
-  "Flat cards": "Cartes plates",
-  "Flat list of sources grouped by addon, with a filter dropdown. No re-ranking. Closest match to the Stremio app's stream picker.":
-    "Liste simple des sources regroupées par extension, avec un menu déroulant de filtrage. Aucun reclassement. C’est l’option la plus proche du sélecteur de flux de l’application Stremio.",
-  "Floating dock": "Dock flottant",
-  "Floats over the artwork": "S’affiche par-dessus l’illustration",
   "Focus GIF URL": "URL du GIF de sélection",
   "Focus search": "Focus sur la recherche",
   "for higher rate limits; leave blank for the free anonymous tier.":
@@ -657,13 +560,10 @@ const settings: Record<string, string> = {
     "Impose votre police, votre taille et votre couleur aux sous-titres stylisés. Utilisez cette option pour l’arabe ou pour tout sous-titre affichant des carrés. Peut affecter le karaoké et les panneaux.",
   "Forces the graphics card on. Smoothest and coolest, but a few old or unusual files may refuse to play. Switch back to Auto if something won't start.":
     "Maintient la carte graphique activée. Offre la lecture la plus fluide et chauffe le moins, mais certains fichiers anciens ou inhabituels peuvent refuser de se lancer. Revenez au mode Auto si un contenu ne démarre pas.",
-  "Forest sidebar": "Barre latérale Forêt",
   "Forget URL": "Oublier l’URL",
   "Found {n}: {names}. These are saved under the wrong id, which breaks Continue Watching and Trakt marking.":
     "{n} élément trouvé : {names}. Enregistré sous le mauvais identifiant, ce qui perturbe « Continuer à regarder » et le marquage Trakt.",
   "Free tier": "Offre gratuite",
-  "Fresh tomato for 60%+, splat for under.":
-    "Tomate fraîche à partir de 60 %, tomate écrasée en dessous.",
   "Fresh tomatoes for 60% and up, splat for anything under.":
     "Tomate fraîche à partir de 60 %, tomate écrasée en dessous.",
   "From any browser on your Wi-Fi": "Depuis n’importe quel navigateur connecté à votre Wi-Fi",
@@ -673,7 +573,6 @@ const settings: Record<string, string> = {
   "Full hero banner": "Bannière principale complète",
   "Full mode signs in with your Letterboxd password to also unlock your diary, friends activity and your personal ratings. Your password is sent only to Stremboxd to obtain a token — Harbor never stores it.":
     "Le mode complet utilise votre mot de passe Letterboxd pour vous connecter et débloquer aussi votre journal, l’activité de vos amis et vos notes personnelles. Votre mot de passe est envoyé uniquement à Stremboxd pour obtenir un jeton, Harbor ne le conserve jamais.",
-  "Full mode — diary, friends & ratings enabled": "Mode complet, journal, amis et notes activés",
   "Full quality hero image": "Image principale en pleine qualité",
   "Gamma (midtones)": "Gamma (tons moyens)",
   "Generate a Cloudflare API token with": "Générez un jeton d’API Cloudflare avec",
@@ -688,20 +587,7 @@ const settings: Record<string, string> = {
   "Get Harbor for desktop": "Télécharger Harbor pour ordinateur",
   "Get started": "Commencer",
   "Get SVP (free)": "Obtenir SVP (gratuit)",
-  "Give each score a home: on poster cards, on the detail page, or both. Flip the switch in each column.":
-    "Donnez sa place à chaque note : sur les fiches des affiches, sur la page de détails ou aux deux endroits. Activez l’option dans chaque colonne.",
-  "Glass cards": "Cartes en verre",
-  "Good-looking video without working your machine hard. Leave it here unless you have a reason to change.":
-    "Une belle image sans trop solliciter votre machine. Laissez ce réglage tel quel, sauf si vous avez une raison de le modifier.",
-  "Got a theme a friend shared? Drop it in.": "Un ami vous a partagé un thème ? Déposez-le ici.",
   "Groq API key (gsk-...)": "Clé API Groq (gsk-...)",
-  "Group Refresh on the left beside Back instead of the far right of the header.":
-    "Placer Actualiser à gauche, à côté de Retour, plutôt que tout à droite de l’en-tête.",
-  "Hairline cards": "Cartes à contour fin",
-  "Half an hour of head start. Only worth it on a badly unreliable connection.":
-    "Une demi-heure d’avance. N’en vaut la peine qu’avec une connexion vraiment peu fiable.",
-  "Hand-tuned colors. Edit them in the section above.":
-    "Couleurs réglées avec soin. Modifiez-les dans la section ci-dessus.",
   "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app.":
     "Harbor intercepte les liens d’installation stremio:// afin que la configuration et l’installation restent dans l’application.",
   "Harbor catches stremio:// install links so the configure-and-install flow stays inside the app. Every install also syncs to your Stremio account, so the official app remains the canonical home for your library.":
@@ -755,14 +641,11 @@ const settings: Record<string, string> = {
   "Harbor's native player chrome.": "L’interface native du lecteur de Harbor.",
   "Harbor's player applies the interpolation itself, embedded like normal playback, and starts SVP Manager in the tray for licensing. Restart playback to apply. If video goes black or won't start, turn this off.":
     "Le lecteur de Harbor applique lui-même l’interpolation, intégrée comme lors d’une lecture normale, et lance SVP Manager dans la zone de notification pour gérer la licence. Relancez la lecture pour appliquer ce réglage. Si l’image devient noire ou si la lecture ne démarre pas, désactivez cette option.",
-  "Harbor's public relay updates automatically; nothing to do.":
-    "Le relais public de Harbor se met à jour automatiquement, vous n’avez rien à faire.",
   "Hard stroke around each letter. High contrast.":
     "Trait net autour de chaque lettre. Contraste élevé.",
   "Hardware acceleration": "Accélération matérielle",
   "HDR only": "HDR uniquement",
   "HDR-to-SDR tonemapping": "Mappage tonal HDR vers SDR",
-  "Heads up": "Attention",
   "Heads up: Harbor was built in English. Multi-language support is partial, so your addons usually catch what Harbor's own filters miss. If you speak another language and want to help fill the gaps, the source is open.":
     "Attention : Harbor a été conçu en anglais. La prise en charge multilingue est partielle, vos extensions trouvent donc généralement ce que les filtres de Harbor laissent passer. Si vous parlez une autre langue et souhaitez aider à combler les lacunes, le code source est ouvert.",
   "Heads up: if Stremio is also installed, Windows may ask which app to use the first time a stremio:// link fires. Pick Harbor to make it stick.":
@@ -770,7 +653,6 @@ const settings: Record<string, string> = {
   "Heads up: {keys} can load outside scripts or open your player to the network. Only keep these if you know exactly what they do.":
     "Attention : {keys} peuvent charger des scripts externes ou exposer votre lecteur sur le réseau. Ne les conservez que si vous savez exactement ce qu’ils font.",
   "Health check returns 5xx": "La vérification de l’état renvoie une erreur 5xx",
-  "Health for {n} services below": "État des {n} services ci-dessous",
   "Hello World": "Bonjour tout le monde",
   "Hero carousel, Top 10, Trending, In Theaters, per-service rails.":
     "Carrousel principal, Top 10, Tendances, Au cinéma et rangées par service.",
@@ -784,8 +666,6 @@ const settings: Record<string, string> = {
   "Hide entire categories. Toggling these also removes the matching sidebar entries and rails.":
     "Masquez des catégories entières. Cela supprime également les entrées correspondantes de la barre latérale et les rangées associées.",
   "Hide Live TV": "Masquer la TV en direct",
-  "Hide manga": "Masquer les mangas",
-  "Hide pack instructions": "Masquer les instructions de la sélection",
   "Hide subtitles when the player shrinks into the floating PiP window.":
     "Masquer les sous-titres lorsque le lecteur se réduit dans la fenêtre PiP flottante.",
   "Hide the title": "Masquer le titre",
@@ -799,8 +679,6 @@ const settings: Record<string, string> = {
     "Masque les flux dans lesquels aucune langue préférée n’est détectée. Les versions multiaudio sont considérées comme correspondantes.",
   "Hit your daily quota? Use Harbor's public relay, or host your own.":
     "Quota quotidien atteint ? Utilisez le relais public de Harbor ou hébergez le vôtre.",
-  "Hitting Play jumps straight into playback with the best stream Harbor finds.":
-    "Appuyer sur Lecture démarre directement la lecture avec le meilleur flux trouvé par Harbor.",
   "Hitting Play opens the source list so you can choose quality, debrid, and audio yourself.":
     "Appuyer sur Lecture ouvre la liste des sources afin que vous puissiez choisir vous-même la qualité, le débrideur et la piste audio.",
   "Holds up to {size} in memory while a video plays.":
@@ -818,22 +696,16 @@ const settings: Record<string, string> = {
   "Hover the speaker to reveal a horizontal slider.":
     "Survolez le haut-parleur pour afficher un curseur horizontal.",
   "Hover to peek": "Survolez pour jeter un œil",
-  "How aggressively Harbor rejects shady or mismatched streams before showing them in the picker.":
-    "Avec quelle rigueur Harbor écarte les flux douteux ou non correspondants avant de les afficher dans le sélecteur.",
   "How big episode cards are in the strip and grid layouts. Bigger cards show larger artwork.":
     "Taille des cartes d’épisode dans les dispositions en bande et en grille. Les cartes plus grandes affichent des illustrations plus grandes.",
   "How far you can boost past 100 percent on the volume bar. Higher settings can get very loud.":
     "Jusqu’où le volume peut être amplifié au-delà de 100 % sur la barre de volume. Les réglages élevés peuvent produire un son très fort.",
   "How Harbor finds and resolves playable streams. Debrid keys and addon installs live here.":
     "Comment Harbor trouve et résout les flux lisibles. Les clés de débridage et les installations d’extensions se trouvent ici.",
-  "How Harbor squeezes HDR movies onto a normal screen. Auto is right for almost everyone; the curves below just change the look (punchy vs soft). Only matters on HDR sources.":
-    "Comment Harbor adapte les films HDR à un écran standard. Automatique convient à presque tout le monde ; les courbes ci-dessous modifient seulement le rendu (percutant ou doux). Cela ne concerne que les sources HDR.",
   "How sharp the trailer is when you hit the preview button. Auto picks from your connection speed. 1080p and Best merge separate video and audio with the bundled ffmpeg, so they take a beat longer to start.":
     "Qualité de la bande-annonce lorsque vous appuyez sur le bouton d’aperçu. Automatique la choisit selon le débit de votre connexion. 1080p et Optimale fusionnent la vidéo et l’audio séparés à l’aide de ffmpeg intégré, leur démarrage prend donc un peu plus de temps.",
   "How sharp trailers play. Auto follows your connection speed, and the Watch Trailer button targets 1080p. Pick 1080p or Best (up to 4K when the source has it) to force higher. 1080p and Best merge separate video and audio with the bundled ffmpeg, so they take a beat longer to start.":
     "Qualité de lecture des bandes-annonces. Automatique s’adapte au débit de votre connexion, et le bouton Voir la bande-annonce vise le 1080p. Choisissez 1080p ou Optimale (jusqu’à 4K si la source le permet) pour imposer une qualité supérieure. 1080p et Optimale fusionnent la vidéo et l’audio séparés à l’aide de ffmpeg intégré, leur démarrage prend donc un peu plus de temps.",
-  "How subtitles look during playback. Live preview below.":
-    "Apparence des sous-titres pendant la lecture. Aperçu en direct ci-dessous.",
   "How the on-screen controls read while you watch.":
     "Libellé des commandes à l’écran pendant le visionnage.",
   "How the volume widget behaves on click and hover.":
@@ -844,25 +716,14 @@ const settings: Record<string, string> = {
     "HTML5 lit tout ce que WebView2 prend en charge. mpv gère le TrueHD, le DTS-HD, l’AV1, les conteneurs inhabituels et le HDR. Le mode Auto choisit selon la source.",
   "https://posters.example.com or a pattern with {id}":
     "https://posters.example.com ou un modèle avec {id}",
-  Huge: "Énorme",
   "I have my token": "J’ai mon jeton",
   "Icon only": "Icône uniquement",
-  "If a stream hasn't started playing within 10 seconds (a dead source or an addon that's down), automatically try the next available stream. Off by default.":
-    "Si la lecture d’un flux ne démarre pas dans les 10 secondes (source inactive ou extension indisponible), essayer automatiquement le prochain flux disponible. Désactivé par défaut.",
   "If disabled, overviews and taglines remain in their original language. (Applies only inside the details page)":
     "Si cette option est désactivée, les résumés et les accroches restent dans leur langue d’origine. (S’applique uniquement à la page de détails)",
-  "If disabled, posters remain in their original language. (Applies only inside the details page)":
-    "Si cette option est désactivée, les affiches restent dans leur langue d’origine. (S’applique uniquement à la page de détails)",
-  "If disabled, titles remain in their original language.":
-    "Si cette option est désactivée, les titres restent dans leur langue d’origine.",
-  "If enabled, posters will display the Arabic title. Disable this to keep the original English poster.":
-    "Si cette option est activée, les affiches présenteront le titre en arabe. Désactivez-la pour conserver l’affiche originale en anglais.",
   "If the server is unreachable, playback fails instead of streaming locally. Use this when your VPN runs on the server machine and torrent traffic must never leave this one.":
     "Si le serveur est inaccessible, la lecture échoue au lieu de passer par un flux local. Utilisez cette option lorsque votre VPN fonctionne sur la machine serveur et que le trafic torrent ne doit jamais transiter par celle-ci.",
   "If the Watch Together popover shows an outdated-relay banner, redeploying with the steps above is the fix. The banner clears automatically the next time you connect once the relay reports the current version.":
     "Si la fenêtre Regarder ensemble affiche une bannière signalant un relais obsolète, redéployez-le en suivant les étapes ci-dessus. La bannière disparaîtra automatiquement lors de la prochaine connexion, dès que le relais indiquera la version actuelle.",
-  "If video keeps pausing to buffer, or you're on spotty Wi-Fi or a far-away server, this gives Harbor a bigger head start so playback rides through the rough patches.":
-    "Si la vidéo s’interrompt souvent pour charger la mémoire tampon, ou si votre Wi-Fi est instable ou votre serveur éloigné, cette option donne davantage d’avance à Harbor pour assurer une lecture fluide malgré les perturbations.",
   "If you exceed free tier, the Workers Paid plan is $5 per month and bumps the request allowance to 10 million per day.":
     "Si vous dépassez l’offre gratuite, l’abonnement Workers Paid coûte 5 $ par mois et porte le quota à 10 millions de requêtes par jour.",
   "Ignored titles": "Titres ignorés",
@@ -873,9 +734,6 @@ const settings: Record<string, string> = {
     "Image trop volumineuse. Les fichiers de badge doivent faire moins de 250 Ko.",
   "Image URL (optional)": "URL de l’image (facultatif)",
   "Import a .zip pack": "Importer un pack .zip",
-  "Import a file instead": "Importer plutôt un fichier",
-  "Import a Theme": "Importer un thème",
-  "Import any pack": "Importer n’importe quel pack",
   "in Harbor settings.": "dans les paramètres de Harbor.",
   "In Harbor: Settings, Harbor Relay, then": "Dans Harbor : Paramètres, Harbor Relay, puis",
   "In Harbor: Settings, Harbor Relay, then {kbd}. Paste the URL with {code1} as the scheme instead of {code2}.":
@@ -886,12 +744,9 @@ const settings: Record<string, string> = {
   Inspector: "Inspecteur",
   "Install a pack": "Installer un pack",
   "Install failed": "Échec de l’installation",
-  "Install SVP once (the free tier is enough). It bundles VapourSynth + svpflow; Harbor reuses them, no extra setup.":
-    "Installez SVP une seule fois (l’offre gratuite suffit). Il inclut VapourSynth + svpflow, Harbor les réutilise sans configuration supplémentaire.",
   "Install wrangler and authenticate:": "Installez wrangler et authentifiez-vous :",
   "Installed and detected. Harbor found its interpolation engine and will drive it directly.":
     "Installé et détecté. Harbor a trouvé son moteur d’interpolation et le pilotera directement.",
-  "Installed via {label}": "Installé via {label}",
   "Installing. Harbor will restart.": "Installation en cours. Harbor va redémarrer.",
   "Installing...": "Installation...",
   "Interface language": "Langue de l’interface",
@@ -925,12 +780,10 @@ const settings: Record<string, string> = {
     "Accéder à la recherche de la barre supérieure depuis n’importe où.",
   "Just change region": "Changer uniquement de région",
   "Keep anime in the Anime room only": "Garder les anime uniquement dans l’espace Anime",
-  "Keep Dolby Vision, HDR10, HLG. Drop SDR.": "Conserver Dolby Vision, HDR10 et HLG. Exclure SDR.",
   "Keep downloading after you leave": "Continuer le téléchargement après votre départ",
   "Keep frames for": "Conserver les images pendant",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
     "Gardez Harbor à portée de clic. Fermez-le dans la zone de notification au lieu de le quitter, et contrôlez-le depuis le menu de cette zone. Ces réglages sont également répercutés en temps réel dans ce menu.",
-  "Keep original": "Conserver l’original",
   "Keep the Harbor window above other windows.":
     "Garder la fenêtre Harbor au-dessus des autres fenêtres.",
   "Keep the Library Watchlist tab limited to titles you added in Stremio. Turn this off to also include anything Stremio auto-added when you pressed play.":
@@ -978,19 +831,15 @@ const settings: Record<string, string> = {
     "Éclaircit les ombres pour que les scènes plongées dans le noir soient enfin regardables.",
   "Lighter (w300)": "Plus léger (w300)",
   "Liked Films": "Films aimés",
-  "Likely cam": "Version CAM probable",
-  "Line-free video mode": "Mode vidéo sans lignes",
   "Live controller preview": "Aperçu des commandes en direct",
   "Live TV": "TV en direct",
   "Live TV reminder": "Rappel de TV en direct",
-  "Live web (Jina Reader)": "Web en direct (Jina Reader)",
   "Live-injected into the document. Use it to retheme buttons, change spacing, recolor anything.":
     "Injecté en direct dans le document. Utilisez-le pour modifier le thème des boutons, ajuster l’espacement ou changer n’importe quelle couleur.",
   "Living-room focus, floating glass chrome.":
     "Pensé pour le salon, avec un habillage vitré flottant.",
   "Load the highest-resolution artwork for the featured hero, the detail page hero, and unblurred stream picker backgrounds. Uses more bandwidth and video memory.":
     "Charger l’illustration dans la plus haute résolution disponible pour le contenu à la une, l’image de la page de détails et les arrière-plans non floutés du sélecteur de sources. Consomme davantage de bande passante et de mémoire vidéo.",
-  "Loading environment details…": "Chargement des informations sur l’environnement…",
   "Loading...": "Chargement...",
   "Loads a backup file and replaces your current setup with it. Perfect for a new computer. Your Stremio sign-in on this device stays as is.":
     "Charge un fichier de sauvegarde et remplace votre configuration actuelle par son contenu. Idéal pour un nouvel ordinateur. Votre connexion à Stremio sur cet appareil reste inchangée.",
@@ -1007,8 +856,6 @@ const settings: Record<string, string> = {
     "Longue chaîne contenant deux-points. Copiez-la. Collez-la dans le",
   "Lower volume (hold Shift for big steps).":
     "Baisser le volume (maintenez Shift pour de grands paliers).",
-  "Loyalties shatter as the survivors realize the enemy has been among them all along.":
-    "Les loyautés volent en éclats lorsque les survivants comprennent que l’ennemi était parmi eux depuis le début.",
   "Made with": "Créé avec",
   "Make everything bigger and easier to read: sidebar, menus, popups, every page. The whole interface scales live as you drag, so you can see the change right here. Great on 4K and ultrawide monitors, or whenever the text feels small.":
     "Agrandissez tout pour faciliter la lecture : barre latérale, menus, fenêtres contextuelles, toutes les pages. Toute l’interface se redimensionne en direct lorsque vous faites glisser le curseur, afin que vous puissiez voir le changement ici même. Idéal sur les écrans 4K et ultra-larges, ou dès que le texte vous semble trop petit.",
@@ -1017,8 +864,6 @@ const settings: Record<string, string> = {
   "Make the featured banner on Home bigger and sharper.":
     "Agrandir et améliorer la netteté de la bannière mise en avant sur l’accueil.",
   "Make your own": "Créez le vôtre",
-  "Make your own in the Theme Studio, or import one a friend shared.":
-    "Créez le vôtre dans le Studio de thèmes ou importez celui qu’un ami a partagé.",
   "Manual deploy with wrangler": "Déploiement manuel avec wrangler",
   "Manual picker": "Sélecteur manuel",
   "Maps HDR sources to SDR using bt.2446a. Recommended on SDR displays.":
@@ -1043,10 +888,6 @@ const settings: Record<string, string> = {
   "Missing TMDB Key": "Clé TMDB manquante",
   "Mix surround sound down to stereo": "Réduire le son surround en stéréo",
   "Modern (Spline)": "Moderne (Spline)",
-  "Monochrome (White)": "Monochrome (blanc)",
-  "More avatars coming soon": "D’autres avatars seront bientôt disponibles",
-  "More soon": "Bientôt davantage",
-  "Most computers · the default": "La plupart des ordinateurs · par défaut",
   "Motion smoothing": "Lissage des mouvements",
   "Move focus with the keyboard, like a TV remote.":
     "Déplacez la sélection au clavier, comme avec une télécommande de téléviseur.",
@@ -1067,12 +908,7 @@ const settings: Record<string, string> = {
   "MyAnimeList scores for anime titles.": "Notes MyAnimeList des anime.",
   "MyAnimeList scores for anime titles. RPDB doesn't cover anime, so this stays an opt-in.":
     "Notes MyAnimeList des anime. RPDB ne couvre pas les anime, cette option reste donc désactivée par défaut.",
-  "MyAnimeList scores for anime titles. RPDB doesn't cover anime, so this stays optional.":
-    "Notes MyAnimeList des anime. RPDB ne couvre pas les anime, cette option reste donc facultative.",
-  "Name (e.g. REMUX)": "Nom (p. ex. REMUX)",
   "name it Harbor, hit": "donnez-lui le nom Harbor, puis appuyez sur",
-  "Native to Harbor. No RPDB or ratings addon needed.":
-    "Intégré à Harbor. Aucune extension RPDB ou de notes n’est nécessaire.",
   "Native webview playback. Smooth and integrated, but limited codec coverage.":
     "Lecture native dans la webview. Fluide et intégrée, mais avec une prise en charge limitée des codecs.",
   NAVIGATION: "NAVIGATION",
@@ -1089,23 +925,13 @@ const settings: Record<string, string> = {
   "Night mode gently compresses loud moments for late-night watching. Profiles take effect when the next track loads and stack with the normalizer.":
     "Le mode nuit atténue en douceur les passages forts pour le visionnage tardif. Les profils s’appliquent au chargement de la piste suivante et se cumulent avec le normaliseur.",
   "NNEDI3 neural upscaler": "Mise à l’échelle neuronale NNEDI3",
-  "No automations yet. Hit New rule to wire one up.":
-    "Aucune automatisation pour le moment. Appuyez sur Nouvelle règle pour en configurer une.",
-  "No background image": "Aucune image d’arrière-plan",
-  "No badges match this title.": "Aucun badge ne correspond à ce titre.",
-  "no channel": "aucune chaîne",
   "No Cloudflare accounts found for this token.": "Aucun compte Cloudflare trouvé pour ce jeton.",
   "No custom rules yet. Add one below, or install a pack to bring some in.":
     "Aucune règle personnalisée pour le moment. Ajoutez-en une ci-dessous ou installez un pack pour en importer.",
-  "No dimensions set. This filter matches every stream.":
-    "Aucune dimension définie. Ce filtre correspond à tous les flux.",
   "No dot, just the bar.": "Pas de point, juste la barre.",
   "No filter. All bitrates considered equally.":
     "Aucun filtre. Tous les débits sont considérés de la même manière.",
   "No filter. Home shows every language.": "Aucun filtre. L’accueil affiche toutes les langues.",
-  "No filtering": "Aucun filtrage",
-  "No filtering. Every stream every addon returns shows up, including obvious junk. You'll be on your own.":
-    "Aucun filtrage. Tous les flux renvoyés par chaque extension s’affichent, y compris ceux manifestement indésirables. À vous de faire le tri.",
   "No frames stored yet. They'll appear here as you watch things.":
     "Aucune image enregistrée pour le moment. Elles apparaîtront ici au fil de vos visionnages.",
   "No Integrations option? You need the Manage Webhooks permission. Ask whoever owns the server.":
@@ -1115,8 +941,6 @@ const settings: Record<string, string> = {
   "No limit": "Aucune limite",
   "No rules match your search.": "Aucune règle ne correspond à votre recherche.",
   "No Way Out": "Sans issue",
-  "Noir cards": "Cartes noires",
-  "Nord sidebar": "Barre latérale Nord",
   "Normalize embedded subtitle size": "Uniformiser la taille des sous-titres intégrés",
   "Normalize loudness": "Normaliser le volume sonore",
   "Not running": "Non démarré",
@@ -1126,38 +950,24 @@ const settings: Record<string, string> = {
   "Note the URL Cloudflare returns. It looks like {code}.":
     "Notez l’URL renvoyée par Cloudflare. Elle ressemble à {code}.",
   "Nothing usable in that file": "Rien d’exploitable dans ce fichier",
-  "Now using": "Utilisation actuelle",
-  "Nudge the image to taste. Start with a one-tap look below, then fine-tune with the dials. Everything resets cleanly, so you can't break anything.":
-    "Ajustez l’image à votre goût. Commencez par appliquer l’un des styles ci-dessous d’un simple toucher, puis affinez le résultat avec les molettes. Tout peut être réinitialisé proprement, vous ne risquez donc rien.",
   "Off (use CPU)": "Désactivé (utiliser le processeur)",
-  "Older laptops · low-end · battery · anything that stutters":
-    "Anciens ordinateurs portables · entrée de gamme · sur batterie · tout appareil qui saccade",
   "OMDB daily budget": "Budget quotidien OMDB",
   "OMDb · Rotten Tomatoes scores": "OMDb · notes Rotten Tomatoes",
-  "On an HDR display, stretches normal (non-HDR) movies to use the extra brightness range. Leave off on a regular screen; it can look washed out.":
-    "Sur un écran HDR, étend les films standard (non HDR) à la plage de luminosité supplémentaire. Laissez cette option désactivée sur un écran classique, car l’image peut paraître délavée.",
   "On by default. Pipes every cast through ffmpeg as H.264 + AAC + MPEG-TS so Samsung, LG, Sony, and other DLNA TVs accept the stream regardless of source codec. Turn off only if you have a beefy receiver that handles raw HEVC/DTS and want max quality. Requires ffmpeg in PATH.":
     "Activé par défaut. Fait transiter chaque diffusion vers un appareil par ffmpeg au format H.264 + AAC + MPEG-TS, afin que les téléviseurs DLNA Samsung, LG, Sony et autres acceptent le flux, quel que soit le codec source. Ne désactivez cette option que si vous disposez d’un récepteur puissant compatible avec les flux HEVC/DTS bruts et souhaitez une qualité maximale. Nécessite ffmpeg dans PATH.",
   "On Cloudflare, click {b1}, then find {b2} and click {b3}.":
     "Sur Cloudflare, cliquez sur {b1}, puis recherchez {b2} et cliquez sur {b3}.",
   "on the left, then": "à gauche, puis",
-  "on the {themeName} theme.": "avec le thème {themeName}.",
   "On this computer": "Sur cet ordinateur",
   "On: addon rails that duplicate the built-ins show too, instead of folding into one.":
     "Activé : les rangées des extensions qui font doublon avec celles intégrées sont également affichées au lieu d’être fusionnées.",
   "On: only titles you bookmarked. Off: also keeps the ones Stremio added when you hit play.":
     "Activé : uniquement les titres ajoutés à vos favoris. Désactivé : conserve aussi ceux que Stremio a ajoutés lorsque vous avez lancé la lecture.",
-  "One choice that sets how hard your computer works to make video look its best. Pick the one that matches your machine. Takes effect on the next thing you play.":
-    "Un seul réglage détermine les ressources que votre ordinateur consacre à l’optimisation de l’image. Choisissez celui qui correspond à votre machine. Il s’appliquera à la prochaine lecture.",
   "One last thing on Cloudflare's side": "Une dernière chose du côté de Cloudflare",
-  "One-click community packs. Rulesets bring full badge sets with their own matching; art remaps only swap the pictures on Harbor's built-in badges. Anything shared as a badges.json link on the Nuvio Discord or Reddit imports here too.":
-    "Packs communautaires en un clic. Les jeux de règles ajoutent des ensembles complets d’insignes avec leurs propres critères d’association, tandis que les remappages graphiques remplacent uniquement les images des insignes intégrés de Harbor. Tout lien badges.json partagé sur le Discord ou le Reddit de Nuvio peut également être importé ici.",
   "Only enter URLs for relays you operate or trust. A relay only carries Watch Together sync messages (play, pause, seek). Nothing else passes through it.":
     "Saisissez uniquement les URL de relais que vous gérez ou auxquels vous faites confiance. Un relais ne transporte que les messages de synchronisation de Regarder ensemble (lecture, pause, déplacement dans la vidéo). Rien d’autre n’y transite.",
   "Only my favorited channels": "Uniquement mes chaînes favorites",
   "Only show streams in my languages": "Afficher uniquement les flux dans mes langues",
-  "Only streams already in your debrid library.":
-    "Uniquement les flux déjà présents dans votre bibliothèque de débridage.",
   "Open BotFather": "Ouvrir BotFather",
   "Open Cloudflare token page": "Ouvrir la page des jetons Cloudflare",
   "Open Cloudflare Workers": "Ouvrir Cloudflare Workers",
@@ -1195,12 +1005,8 @@ const settings: Record<string, string> = {
   Other: "Autre",
   "Outline color": "Couleur du contour",
   "Outline thickness": "Épaisseur du contour",
-  "Overlays your Letterboxd rating on catalog posters (when available).":
-    "Superpose votre note Letterboxd aux affiches du catalogue, lorsqu’elle est disponible.",
   "Packs & import": "Packs et importation",
-  PANELS: "PANNEAUX",
   Panels: "Cases",
-  "Paste an image URL (png, webp, svg)": "Collez l’URL d’une image (png, webp, svg)",
   "Paste it into Harbor.": "Collez-le dans Harbor.",
   "Paste JSON": "Coller le JSON",
   "Paste the manifest URL the configure page gave you":
@@ -1215,7 +1021,6 @@ const settings: Record<string, string> = {
   "PDF (print)": "PDF (impression)",
   "Peers, speed and progress chip on the player during torrent playback. Turn off to keep the player clean.":
     "Pastilles indiquant les pairs, la vitesse et la progression sur le lecteur pendant la lecture d’un torrent. Désactivez-les pour garder une interface épurée.",
-  "People (empty = all tracked)": "Personnes (vide = toutes celles suivies)",
   "permissions at": "autorisations sur",
   "personal key": "clé personnelle",
   "Pick a layout, set colors and fonts, save it to your library. No code needed.":
@@ -1228,16 +1033,10 @@ const settings: Record<string, string> = {
     "Choisissez un thème, puis réorganisez chaque bouton de l’interface du lecteur. Masquez ceux que vous n’utilisez jamais et mettez en avant ceux dont vous vous servez.",
   "Pick any name. Pick a username ending in":
     "Choisissez le nom de votre choix. Choisissez un nom d’utilisateur se terminant par",
-  "Pick the cap your link can sustain. Run a real speed test if you need a number.":
-    "Choisissez la limite que votre connexion peut supporter. Effectuez un véritable test de débit si vous avez besoin d’une valeur précise.",
   "Pick the Cloudflare account to deploy under.":
     "Choisissez le compte Cloudflare sous lequel effectuer le déploiement.",
   "Pick the playback engine and which quality chips show up on cards.":
     "Choisissez le moteur de lecture et les options de qualité affichées sur les cartes.",
-  "Pick which calendars feed your alerts. Items are deduped across sources before sending.":
-    "Choisissez les calendriers qui alimentent vos alertes. Avant l’envoi, les doublons provenant de différentes sources sont supprimés.",
-  "Pick which calendars feed your webhook. Items are deduped across sources before sending.":
-    "Choisissez les calendriers qui alimentent votre webhook. Avant l’envoi, les doublons provenant de différentes sources sont supprimés.",
   "Picks up right where you left off": "Reprend exactement là où vous vous étiez arrêté",
   "Picture adjustments": "Paramètres de l’image",
   "Picture quality": "Qualité d’image",
@@ -1274,8 +1073,6 @@ const settings: Record<string, string> = {
   "Popular · AIO": "Populaire · AIO",
   "Poster image quality": "Qualité d’image des affiches",
   "Poster size": "Taille des affiches",
-  "Poster translation is disabled because a custom poster service is active.":
-    "La traduction des affiches est désactivée, car un service d’affiches personnalisé est actif.",
   "Power-user knob. Inject your own CSS, JS, and HTML into Harbor. Lives in your local settings; nothing leaves your machine.":
     "Option pour utilisateurs avancés. Injectez vos propres CSS, JS et HTML dans Harbor. Ces éléments restent dans vos paramètres locaux, rien ne quitte votre machine.",
   "Preferred languages": "Langues préférées",
@@ -1287,14 +1084,10 @@ const settings: Record<string, string> = {
   "Previous frame": "Image vidéo précédente",
   "Private mode (no community sync contact)":
     "Mode privé (aucun contact pour la synchronisation communautaire)",
-  "Probes the server's settings endpoint from this device.":
-    "Teste le point de terminaison des paramètres du serveur depuis cet appareil.",
   "Provide a JSON link or paste it directly.": "Fournissez un lien JSON ou collez-le directement.",
   "Public mode uses just your username: watchlist, liked films, popular and Top 250. No password needed.":
     "Le mode public utilise uniquement votre nom d’utilisateur : liste de suivi, films aimés, contenus populaires et Top 250. Aucun mot de passe requis.",
   "Punchier color": "Couleurs plus percutantes",
-  "Push upcoming releases to Discord or Telegram. Pick which calendars feed the notifications.":
-    "Envoyez les prochaines sorties sur Discord ou Telegram. Choisissez les calendriers qui alimentent les notifications.",
   "Pushing {pushed} of {total}…": "Envoi de {pushed} sur {total}…",
   "Queue drives Next/Previous": "La file d’attente détermine Suivant/Précédent",
   "Raise volume (hold Shift for big steps).":
@@ -1326,12 +1119,10 @@ const settings: Record<string, string> = {
   "Redeploy to pick up the latest Watch Together fixes. The in-app banner clears once the new version is live.":
     "Redéployez pour bénéficier des derniers correctifs de Regarder ensemble. La bannière dans l’application disparaîtra dès que la nouvelle version sera en ligne.",
   "Reference (bt.2390)": "Référence (bt.2390)",
-  "Refresh button": "Bouton Actualiser",
   "Region & language": "Région et langue",
   "Relay deployment requires the Cloudflare API, which is unavailable to browser clients. Use the desktop build to deploy a Worker, then enter the resulting URL below.":
     "Le déploiement du relais nécessite l’API Cloudflare, qui n’est pas accessible aux clients web. Utilisez l’application pour ordinateur afin de déployer un Worker, puis saisissez ci-dessous l’URL obtenue.",
   "Relay docs": "Documentation du relais",
-  "Relay is current (v{version}).": "Le relais est à jour (v{version}).",
   "Relay is live": "Le relais est opérationnel",
   "Relay is up to date": "Le relais est à jour",
   "Relay needs update": "Le relais doit être mis à jour",
@@ -1343,25 +1134,17 @@ const settings: Record<string, string> = {
   "Relay URL": "URL du relais",
   "Relay verified end-to-end": "Relais vérifié de bout en bout",
   "Relay version status": "État de la version du relais",
-  "Relay version {version}. Update available.":
-    "Version {version} du relais. Mise à jour disponible.",
   "Reload source": "Recharger la source",
-  "Remaining only": "Restants uniquement",
   "Remember last stream": "Mémoriser le dernier flux",
   "Remote server": "Serveur distant",
   "Remote streaming server": "Serveur de streaming distant",
   "Remove list": "Supprimer la liste",
-  "Remove remap": "Supprimer la réaffectation",
   "Remove shows once you're caught up": "Supprimer les séries une fois à jour",
   "Remove {name}": "Supprimer {name}",
   "Removes the Anime tab and any Trending/Popular/Upcoming/New anime rows from Home.":
     "Masque l’onglet Anime ainsi que les rangées d’animes Tendances, Populaires, À venir et Nouveautés de l’accueil.",
   "Removes the Anime tab and every anime title from all rows everywhere: Home, Discover, Top 10, and catalogs. Western animation like Pixar is kept, and you can still find anime by searching.":
     "Masque l’onglet Anime et tous les titres d’anime dans toutes les rangées : accueil, découverte, Top 10 et catalogues. Les productions d’animation occidentales comme Pixar restent affichées, et vous pouvez toujours trouver des animes par la recherche.",
-  "Removes the Live TV tab from the sidebar.": "Masque l’onglet TV en direct de la barre latérale.",
-  "Removes the Manga tab from the sidebar.": "Masque l’onglet Manga de la barre latérale.",
-  "Render subtitles in a heavier weight. Turn off to use your font's normal weight.":
-    "Affiche les sous-titres avec une graisse plus forte. Désactivez cette option pour utiliser la graisse normale de votre police.",
   "Renders mpv inline so playback lives in Harbor itself. Disable to open it in a separate window instead.":
     "Intègre le rendu de mpv afin que la lecture s’effectue directement dans Harbor. Désactivez cette option pour l’ouvrir dans une fenêtre séparée.",
   "Repair anime library": "Réparer la bibliothèque d’animes",
@@ -1371,18 +1154,14 @@ const settings: Record<string, string> = {
     "Relancez le guide de prise en main ou réaffichez toutes les astuces masquées dans l’application.",
   "Replay walkthrough": "Relancer le guide de prise en main",
   "Report a bug": "Signaler un bug",
-  "Reset all": "Tout réinitialiser",
   "Reset all ({count})": "Tout réinitialiser ({count})",
-  "Reset all art": "Réinitialiser tous les visuels",
   "Reset all to default": "Tout réinitialiser aux valeurs par défaut",
   "Reset badges to default": "Réinitialiser les badges par défaut",
   "Reset counter": "Réinitialiser le compteur",
-  "Reset everything": "Tout réinitialiser",
   "Reset layout": "Réinitialiser la disposition",
   "Reset password (recovery key)": "Réinitialiser le mot de passe (clé de récupération)",
   "Reset picture": "Réinitialiser l’image",
   "Reset to defaults": "Rétablir les valeurs par défaut",
-  "Resize only": "Redimensionner uniquement",
   "Resize the row titles on Home and the title shown in the player, without scaling the rest of the interface. You can also lead the player title with the series name instead of the episode.":
     "Redimensionnez les titres des sections de l’accueil et le titre affiché dans le lecteur sans modifier l’échelle du reste de l’interface. Vous pouvez aussi afficher le nom de la série avant celui de l’épisode dans le lecteur.",
   "Resolution filter": "Filtre de résolution",
@@ -1402,8 +1181,6 @@ const settings: Record<string, string> = {
   "Reveal the show or movie artwork.": "Afficher l’illustration de la série ou du film.",
   "Reveal the show or movie artwork. Off keeps the title but hides the poster.":
     "Afficher l’illustration de la série ou du film. Si cette option est désactivée, le titre reste affiché, mais l’affiche est masquée.",
-  "Reviews on film pages are blurred until you reveal them.":
-    "Les avis sur les pages des films sont floutés jusqu’à ce que vous les affichiez.",
   "Rewrites every library item to match Stremio's exact schema. Run once if your Stremio app started crashing after Harbor synced playback.":
     "Réécrit chaque élément de la médiathèque pour le rendre parfaitement conforme au schéma de Stremio. À exécuter une fois si l’application Stremio a commencé à planter après la synchronisation de la lecture par Harbor.",
   "Ribbon corner": "Coin du ruban",
@@ -1417,9 +1194,6 @@ const settings: Record<string, string> = {
     "Panneau arrondi derrière le texte. Lisibilité optimale.",
   "Rounded square in the same color.": "Carré arrondi de la même couleur.",
   "Row titles": "Titres des lignes",
-  "Royal top bar": "Barre supérieure royale",
-  "RPDB already paints scores onto the poster. Toggle to override.":
-    "RPDB affiche déjà les notes sur l’affiche. Activez cette option pour les remplacer.",
   "rpdb key": "clé RPDB",
   "RPDB key above, https://btttr.cc, or a {imdbId} template":
     "Clé RPDB ci-dessus, https://btttr.cc, ou modèle {imdbId}",
@@ -1431,8 +1205,6 @@ const settings: Record<string, string> = {
   "Run test": "Lancer le test",
   "Run your own Harbor Relay": "Hébergez votre propre Harbor Relay",
   "Running self-test": "Autodiagnostic en cours",
-  "Running the latest Watch Together protocol.":
-    "Utilise la dernière version du protocole Regarder ensemble.",
   "Runs in the app's WebView. You're modding your own client. No sandbox, no safety net. Errors land in the console.":
     "S’exécute dans la WebView de l’application. Vous modifiez votre propre client. Aucun bac à sable ni filet de sécurité. Les erreurs s’affichent dans la console.",
   "Save a debrid key above (TorBox, Real-Debrid, AllDebrid, Premiumize, or Debrid-Link) to enable this.":
@@ -1452,7 +1224,6 @@ const settings: Record<string, string> = {
   "Save this {code} next to it:": "Enregistrez ce fichier {code} à côté :",
   "Saved frame": "Image enregistrée",
   "Saved {d} from Harbor {a}.": "Sauvegardé {d} depuis Harbor {a}.",
-  "Saved {when} from Harbor {app}.": "Sauvegardé {when} depuis Harbor {app}.",
   "Saves your whole Harbor setup to one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.":
     "Sauvegarde toute votre configuration Harbor dans un seul fichier : thème, disposition de l’accueil, paramètres, extensions, profils, liste de suivi, dispositions du lecteur, progression de lecture et plus encore. Votre connexion à Stremio est volontairement exclue.",
   "Saving…": "Enregistrement…",
@@ -1465,23 +1236,18 @@ const settings: Record<string, string> = {
   "Scale TV score badges": "Redimensionner les badges de note des cartes TV",
   "Shrink the score stack when several ratings are enabled.":
     "Réduire le groupe de badges lorsque plusieurs notes sont activées.",
-  "Score badges on cards": "Pastilles de note sur les cartes",
   "Score position": "Position de la note",
   "Screenshots and recordings": "Captures d’écran et enregistrements",
   "Scrobble to Simkl": "Scrobbler sur Simkl",
   "Scroll left": "Faire défiler vers la gauche",
   "Scroll right": "Faire défiler vers la droite",
-  "Search rules by name or pattern…": "Rechercher des règles par nom ou par motif…",
   "Search settings": "Rechercher dans les paramètres",
   "Searches and streams directly off Easynews. No debrid needed. Just your Easynews login.":
     "Effectue les recherches et lit les contenus directement depuis Easynews. Aucun service de débridage requis. Il suffit de vous connecter à Easynews.",
-  "See the mpv.conf your dials above generate":
-    "Voir le fichier mpv.conf généré par vos réglages ci-dessus",
   "Seeing empty boxes instead of letters? Choose Arabic under Font and switch to Use my style.":
     "Des cases vides s’affichent à la place des lettres ? Choisissez Arabe sous Police, puis activez Utiliser mon style.",
   "Seek back 30s": "Reculer de 30 s",
   "Seek bar": "Barre de progression",
-  "Seek bar style": "Style de la barre de progression",
   "Seek dot shape": "Forme du curseur de progression",
   "Seek forward 30s": "Avancer de 30 s",
   "Seek to the beginning.": "Revenir au début.",
@@ -1501,8 +1267,6 @@ const settings: Record<string, string> = {
   "Series tab": "Onglet Séries",
   "Server address": "Adresse du serveur",
   "Server reachable": "Serveur accessible",
-  "Server reachable in {ms}ms. Harbor will use it for torrent streaming.":
-    "Serveur accessible en {ms}ms. Harbor l’utilisera pour le streaming de torrents.",
   "Serves this exact install of Harbor as a web app on your network. Open it on a phone, laptop, or TV browser, sign in there, and it streams through this computer.":
     "Met cette installation précise de Harbor à disposition sur votre réseau sous forme d’application web. Ouvrez-la dans le navigateur d’un téléphone, d’un ordinateur portable ou d’un téléviseur, connectez-vous, puis le streaming passera par cet ordinateur.",
   "Serves this exact install of Harbor as a web app on your network. Open it on a phone, laptop, or TV browser, sign in there, and it streams through this computer. You can also use the phone remote to control playback and cast to another device on this machine.":
@@ -1535,12 +1299,10 @@ const settings: Record<string, string> = {
     "Avancer le minutage des sous-titres (Shift pour des ajustements précis).",
   "Shift subtitle timing later (Shift for fine steps).":
     "Retarder le minutage des sous-titres (Shift pour des ajustements précis).",
-  "Ships with Harbor. Always available.": "Fourni avec Harbor. Toujours disponible.",
   "Short seek back": "Petit saut en arrière",
   "Short seek forward": "Petit saut en avant",
   "Show 'Watching something' with no show name or poster.":
     "Afficher « Regarde quelque chose » sans nom ni affiche.",
-  "Show a bookmark on saved titles": "Afficher un marque-page sur les titres enregistrés",
   "Show a laurel award tab on winning titles, like Netflix. Replaces the corner award chip and sits centered so it clears the rating and watchlist pills. Pick where it sits below.":
     "Afficher un onglet de récompense orné de lauriers sur les titres primés, comme sur Netflix. Il remplace la pastille de récompense dans le coin et est centré pour ne pas chevaucher les pastilles de note et de liste de suivi. Choisissez son emplacement ci-dessous.",
   "Show AniList comments": "Afficher les commentaires AniList",
@@ -1559,7 +1321,6 @@ const settings: Record<string, string> = {
   "Show MAL score on cards": "Afficher la note MAL sur les fiches",
   "Show my rating on movie posters": "Afficher ma note sur les affiches de films",
   "Show on Discord": "Afficher sur Discord",
-  "Show what you are listening to": "Afficher ce que vous écoutez",
   "Share the track, artist and album art while music plays, with a Listen in Harbor button.":
     "Partagez le titre, l'artiste et la pochette pendant la lecture, avec un bouton « Listen in Harbor ».",
   "Show or hide the playback stats overlay.":
@@ -1572,8 +1333,6 @@ const settings: Record<string, string> = {
   "Show subtitles in Picture-in-Picture": "Afficher les sous-titres en mode Picture-in-Picture",
   "Show sync indicator": "Afficher l’indicateur de synchronisation",
   "Show tags on cards": "Afficher les étiquettes sur les cartes",
-  "Show the player controls when you pause or resume using the keyboard. Turn off to keep them hidden so they don't cover subtitles.":
-    "Afficher les commandes du lecteur lorsque vous mettez en pause ou reprenez la lecture avec le clavier. Désactivez cette option pour qu’elles restent masquées et ne recouvrent pas les sous-titres.",
   "Show this control": "Afficher cette commande",
   "Show this panel": "Afficher ce panneau",
   "Show thumbnail preview on hover": "Afficher un aperçu miniature au survol",
@@ -1585,8 +1344,6 @@ const settings: Record<string, string> = {
   shown: "affiché",
   "Shows your Letterboxd catalogs on the home page and a Letterboxd panel on film pages.":
     "Affiche vos catalogues Letterboxd sur la page d’accueil et un panneau Letterboxd sur les pages des films.",
-  "Side rail": "Barre latérale",
-  "Sidebar layout": "Disposition de la barre latérale",
   "Sign in to Harbor": "Se connecter à Harbor",
   "Sign in to Stremio first.": "Connectez-vous d’abord à Stremio.",
   "Sign in to Stremio first. The repair scans only the active profile's library.":
@@ -1596,21 +1353,13 @@ const settings: Record<string, string> = {
   "Sign in to sync your library, watch progress, and addons.":
     "Connectez-vous pour synchroniser votre médiathèque, votre progression de lecture et vos extensions.",
   "Sign out of Harbor account": "Se déconnecter du compte Harbor",
-  "Single -1:12 label, both ends collapse.":
-    "Un seul libellé -1:12, les deux extrémités se replient.",
-  "Single 00:23 label, both ends collapse.":
-    "Un seul libellé 00:23, les deux extrémités se replient.",
-  "Sits above the title strip": "Se place au-dessus du bandeau du titre",
   "Six horizontal stripes. Pairs with nyan cat dot.":
     "Six bandes horizontales. Associées au point nyan cat.",
-  "Size outlier": "Taille anormale",
   "Skip intros": "Passer les intros",
   "Skip to the next episode if available.": "Passer à l’épisode suivant s’il est disponible.",
   "Skip to the previous episode if available.": "Passer à l’épisode précédent s’il est disponible.",
   "Sleep at end of episode": "Mise en veille à la fin de l’épisode",
   "Sleep timer in the top bar": "Minuteur de veille dans la barre supérieure",
-  "Slot is getting crowded ({n}/{limit}). May overflow on narrow screens.":
-    "L’emplacement commence à être chargé ({n}/{limit}). Il risque de déborder sur les écrans étroits.",
   "Slow or unstable connection": "Connexion lente ou instable",
   "Slow playback by 0.25x.": "Ralentir la lecture de 0,25x.",
   Small: "Petit",
@@ -1647,7 +1396,6 @@ const settings: Record<string, string> = {
   "Square mark in the sidebar. Transparent PNG or SVG works best.":
     "Logo carré dans la barre latérale. Un fichier PNG transparent ou SVG offre le meilleur rendu.",
   "SSimSuperRes detail refinement": "Affinage des détails avec SSimSuperRes",
-  "Stable selectors": "Sélecteurs stables",
   "Start or stop recording a GIF of the video (no subtitles). Saves to Pictures/Harbor.":
     "Démarrer ou arrêter l’enregistrement d’un GIF de la vidéo (sans sous-titres). Enregistré dans Images/Harbor.",
   "Start server": "Démarrer le serveur",
@@ -1677,24 +1425,16 @@ const settings: Record<string, string> = {
   Streamers: "Fournisseurs de flux",
   "Streaming catalogs": "Catalogues de streaming",
   "Streaming sources": "Sources de streaming",
-  "Streams in these languages rank first. Toggle below to drop everything else.":
-    "Les flux dans ces langues sont classés en premier. Activez l’option ci-dessous pour exclure tous les autres.",
   "Streams over {cap} Mbps will rank lower, even when cached.":
     "Les flux dépassant {cap} Mbit/s seront moins bien classés, même s’ils sont en cache.",
   "Stremio account": "Compte Stremio",
-  "Stremio cards": "Cartes Stremio",
   "Stremio ID": "Identifiant Stremio",
   "Stremio install links": "Liens d’installation Stremio",
   "Stremio library repair": "Réparation de la médiathèque Stremio",
-  "Stremio rail": "Rangée Stremio",
-  "Stremio's typeface. Geometric humanist sans.":
-    "Police de caractères de Stremio. Sans sérif géométrique humaniste.",
   "stremio:// links now open in the Stremio app. Harbor will only install when you trigger it from inside Harbor.":
     "Les liens stremio:// s’ouvrent désormais dans l’application Stremio. Harbor ne lancera l’installation que depuis Harbor.",
   "Stretch the featured hero edge to edge and taller, across every layout.":
     "Étire la bannière principale d’un bord à l’autre et augmente sa hauteur dans toutes les mises en page.",
-  "Strong desktops with a dedicated graphics card":
-    "Ordinateurs de bureau puissants avec carte graphique dédiée",
   "Style the timeline at the bottom of the player. Swap the dot for a sticker, change the bar height, recolor it. Settings live-preview right here.":
     "Personnalisez la barre de progression en bas du lecteur. Remplacez le point par un autocollant, modifiez la hauteur de la barre et sa couleur. Prévisualisez ici les réglages en direct.",
   "Styled (ASS) subs keep their own fonts, colors, and effects. Truest to the release.":
@@ -1716,8 +1456,6 @@ const settings: Record<string, string> = {
   "Subtle audio feedback as you navigate and click. Off by default; pick a style to turn it on.":
     "De discrets retours sonores lors de la navigation et des clics. Désactivés par défaut, choisissez un style pour les activer.",
   "Summary needs at least 6 characters": "Le résumé doit comporter au moins 6 caractères",
-  "Suspicious file": "Fichier suspect",
-  "SVP (free)": "SVP (gratuit)",
   "SVP frame interpolation": "Interpolation d’images SVP",
   "SVP is installed but Harbor couldn't find its engine files (svpflow + VapourSynth). Try repairing the SVP install, or reopen SVP once.":
     "SVP est installé, mais Harbor n’a pas trouvé les fichiers de son moteur (svpflow + VapourSynth). Essayez de réparer l’installation de SVP ou rouvrez SVP une fois.",
@@ -1735,17 +1473,9 @@ const settings: Record<string, string> = {
   "System default": "Valeur par défaut du système",
   "System tray": "Zone de notification",
   "Takes about 10 seconds.": "Cela prend environ 10 secondes.",
-  "Tap again to delete {n} rules": "Touchez à nouveau pour supprimer {n} règles",
-  "Tap again to reset everything": "Touchez à nouveau pour tout réinitialiser",
-  "Tap again to reset {n}": "Touchez à nouveau pour réinitialiser {n}",
-  "Tap again to reset {n} badges": "Touchez à nouveau pour réinitialiser {n} badges",
-  "Tap to switch": "Touchez pour changer",
-  "Technical. IBM's open family.": "Technique. La famille libre d’IBM.",
   "Telegram bot": "Bot Telegram",
   "Telegram sends through a bot you create. You need two things: a":
     "Telegram effectue les envois via un bot que vous créez. Il vous faut deux éléments : un",
-  "Ten minutes of head start. Built for spotty Wi-Fi or a far-away server, at the cost of a longer wait before playback begins.":
-    "Dix minutes d’avance. Conçu pour un Wi-Fi instable ou un serveur éloigné, au prix d’une attente plus longue avant le début de la lecture.",
   Test: "Tester",
   "Test badge rules (Try it)": "Tester les règles des badges (Essayer)",
   "Test connection": "Tester la connexion",
@@ -1763,8 +1493,6 @@ const settings: Record<string, string> = {
   "The CPU decodes everything. Most compatible, but it runs hot and can stutter on 4K. Use this only if the picture glitches with hardware decoding on.":
     "Le CPU décode tout. C’est l’option la plus compatible, mais elle fait chauffer l’appareil et peut provoquer des saccades en 4K. Ne l’utilisez que si l’image présente des défauts lorsque le décodage matériel est activé.",
   "The default round dot.": "Le point rond par défaut.",
-  "The escape hatch for power users. One mpv option per line as key=value, exactly like mpv.conf. These apply last, so they override every dial above. Anything Harbor can't read is skipped, so a typo won't break playback. Restart playback to apply.":
-    "L’option de dernier recours pour les utilisateurs avancés. Saisissez une option mpv par ligne au format key=value, exactement comme dans mpv.conf. Ces options sont appliquées en dernier et remplacent donc tous les réglages ci-dessus. Tout ce que Harbor ne peut pas lire est ignoré, une faute de frappe ne bloquera donc pas la lecture. Redémarrez la lecture pour appliquer les modifications.",
   "The free tier is $0 for personal use. Just pick the first option, no payment needed.":
     "L’offre gratuite coûte $0 pour un usage personnel. Choisissez simplement la première option, aucun paiement n’est nécessaire.",
   "The Harbor relay is a Cloudflare Worker that hosts WebSocket rooms for Watch Together. Each user runs their own. There is no central Harbor server.":
@@ -1772,8 +1500,6 @@ const settings: Record<string, string> = {
   "The home hero trailer plays with sound and a mute button in the corner, then shows a replay button when it ends. Auto-rotation pauses so it stays on the featured title.":
     "La bande-annonce du contenu à la une sur l’accueil est lue avec le son et un bouton Muet dans un coin, puis un bouton Revoir apparaît à la fin. La rotation automatique se met en pause pour rester sur le titre présenté.",
   "The Last Stand": "Le Dernier Rempart",
-  "The little 4K · HDR · codec · audio chips that ride along each stream in the play picker.":
-    "Les petites pastilles 4K · HDR · codec · audio affichées avec chaque flux dans le sélecteur de lecture.",
   "The little 4K, HDR, codec, and audio chips that ride along each stream in the play picker.":
     "Les petites pastilles 4K, HDR, codec et audio affichées avec chaque flux dans le sélecteur de lecture.",
   "The little score chip printed on poster cards across your rows and grids.":
@@ -1784,7 +1510,6 @@ const settings: Record<string, string> = {
     "Les pastilles Nouveau, Au cinéma, Rediffusion et Récompenses. Désactivez-les pour alléger la grille. Les pastilles de note sont distinctes et se trouvent ci-dessous.",
   "The picker tags each stream with resolution, HDR flavor, codec, and audio format. Off hides them all.":
     "Le sélecteur indique pour chaque flux la résolution, le type de HDR, le codec et le format audio. Désactivé les masque tous.",
-  "The quick brown fox jumps over the lazy dog": "Portez ce vieux whisky au juge blond qui fume",
   "The quickest start and the least memory used. Good on a fast, steady connection, or on a machine that is short on memory.":
     "Le démarrage le plus rapide et la plus faible consommation de mémoire. Idéal avec une connexion rapide et stable, ou sur une machine qui manque de mémoire.",
   "The ratings row on a title's detail page, next to runtime and genre.":
@@ -1801,16 +1526,9 @@ const settings: Record<string, string> = {
     "La version web ne peut exécuter ni mpv, ni le générateur d’aperçus de navigation, ni le test de bande passante locale, ni votre propre relais Cloudflare. Pour profiter du passthrough HDR, de l’audio TrueHD ou DTS-HD et d’une navigation plus fluide, téléchargez l’application de bureau.",
   "The window and taskbar icon updates right away. The installed shortcut refreshes on the next update.":
     "L’icône de la fenêtre et de la barre des tâches est mise à jour immédiatement. Le raccourci installé sera actualisé lors de la prochaine mise à jour.",
-  "The yellow chip in the poster corner.": "La pastille jaune dans le coin de l’affiche.",
   "TheIntroDB · intro and credits timing":
     "TheIntroDB · minutage des génériques de début et de fin",
-  "Theme & appearance": "Thème et apparence",
-  "Theme cheat sheet": "Aide-mémoire des thèmes",
   "Theme Library": "Bibliothèque de thèmes",
-  "Themes you imported or built.": "Thèmes que vous avez importés ou créés.",
-  "THEN notify on": "ALORS notifier sur",
-  "These badges are drawn on posters as you browse. RPDB, in the keys above, is a separate option that bakes scores into the poster image itself.":
-    "Ces badges s’affichent sur les affiches pendant votre navigation. RPDB, dans les clés ci-dessus, est une option distincte qui intègre les notes directement à l’image de l’affiche.",
   "These tune the bundled mpv engine, which runs in the Harbor desktop app. They have no effect in the browser.":
     "Ces réglages ajustent le moteur mpv intégré, utilisé par l’application de bureau Harbor. Ils n’ont aucun effet dans le navigateur.",
   "TheTVDB · episode data": "TheTVDB · données des épisodes",
@@ -1825,7 +1543,6 @@ const settings: Record<string, string> = {
   "Tiles horizontally; the bar's height crops it vertically. Animated GIFs up to 2 MB play.":
     "Se répète horizontalement ; la hauteur de la barre la recadre verticalement. Les GIF animés jusqu’à 2 Mo sont lus.",
   "Time format": "Format de l’heure",
-  "Timing sources": "Sources de minutage",
   "Title text": "Texte du titre",
   "Titles you ignore on the advisory card never show it again.":
     "Les titres que vous ignorez depuis la carte d’avertissement ne l’affichent plus jamais.",
@@ -1865,17 +1582,14 @@ const settings: Record<string, string> = {
   "Trailer quality": "Qualité des bandes-annonces",
   "Trakt anticipated": "Les plus attendus sur Trakt",
   "Trakt anticipated picks up something": "Un titre devient très attendu sur Trakt",
-  "Translate descriptions": "Traduire les descriptions",
   "Translate descriptions and synopsis to Arabic":
     "Traduire les descriptions et les synopsis en arabe",
-  "Translate posters": "Traduire les affiches",
   "Translate series and movie posters to Arabic if available on TMDB":
     "Traduire les affiches de séries et de films en arabe si elles sont disponibles sur TMDB",
   "Translate titles": "Traduire les titres",
   "Trending · Cinemeta": "Tendances · Cinemeta",
   "True black menus": "Menus en noir absolu",
   "Try deploy again": "Réessayez le déploiement",
-  "Try it": "Essayer",
   "Trying source {n}": "Essai de la source {n}",
   "Turn it on in Player layout": "Activez cette option dans la disposition du lecteur",
   "Turn off to hide the sync badge during playback.":
@@ -1906,12 +1620,10 @@ const settings: Record<string, string> = {
   "Update now": "Mettre à jour maintenant",
   "Updating separated settings per profile, which may have reset your theme and keys. Harbor still has your old setup saved. Bring it back on this profile, then reload.":
     "La mise à jour a séparé les paramètres par profil, ce qui a pu réinitialiser votre thème et vos raccourcis clavier. Harbor a conservé votre ancienne configuration. Restaurez-la sur ce profil, puis rechargez.",
-  "Upload a pattern to tile across the bar": "Importer un motif à répéter sur toute la barre",
   "Upload font": "Importer une police",
   "Upload icon": "Importer une icône",
   "Upload image": "Importer une image",
   "Upload multiple images": "Importer plusieurs images",
-  "Upload nyan cat, a sticker, anything": "Importez Nyan Cat, un sticker, ce que vous voulez",
   "Upload photo": "Importer une photo",
   "Uploading worker, wiring durable object…": "Importation du worker, connexion du Durable Object…",
   "URL cannot be empty": "L’URL ne peut pas être vide",
@@ -1921,11 +1633,8 @@ const settings: Record<string, string> = {
   "Use a different URL": "Utiliser une autre URL",
   "Use arrows and Select/Space to move focus between player controls. Turn this off to keep arrows for seeking and Space for play/pause.":
     "Utilisez les touches fléchées et Select/Space pour déplacer le focus entre les commandes du lecteur. Désactivez cette option pour conserver les flèches pour l’avance et le retour, et Space pour la lecture/pause.",
-  "Use color to distinguish severity, or keep every advisory monochrome.":
-    "Utilisez des couleurs pour distinguer les niveaux de gravité, ou affichez tous les avertissements en monochrome.",
   "Use exclusively (never fall back to local)":
     "Utiliser exclusivement (ne jamais revenir au mode local)",
-  "Use Harbor's built-in engine (beta)": "Utiliser le moteur intégré de Harbor (bêta)",
   "Use Harbor's public relay": "Utiliser le relais public de Harbor",
   "Use in Nuvio": "Utiliser dans Nuvio",
   "Use live web context": "Utiliser le contexte web en temps réel",
@@ -1964,7 +1673,6 @@ const settings: Record<string, string> = {
   "Want to change the ratio mid-playback? The live aspect button is hidden by default to keep the player tidy.":
     "Vous souhaitez changer le format d’image pendant la lecture ? Le bouton de format d’image en direct est masqué par défaut pour ne pas encombrer le lecteur.",
   "Want to fix it yourself?": "Vous souhaitez résoudre le problème vous-même ?",
-  "Watch party join button": "Bouton pour rejoindre la séance de visionnage",
   "Watch Together": "Regarder ensemble",
   "Watch Together panel": "Panneau Regarder ensemble",
   "Watch Together rooms are routed through Harbor's hosted relay.":
@@ -1983,18 +1691,10 @@ const settings: Record<string, string> = {
   "What actually happened": "Ce qui s’est réellement passé",
   "What broke?": "Quel est le problème ?",
   "What gets sent": "Données envoyées",
-  "What gets through": "Ce qui passe",
-  "What the clock labels show on the seek bar.":
-    "Ce qu’indiquent les repères temporels sur la barre de progression.",
   "What the worker does": "Ce que fait le processus en arrière-plan",
   "What to send": "Éléments à envoyer",
   "What you expected": "Ce à quoi vous vous attendiez",
-  "Whatever your OS uses.": "Ce qu’utilise votre système d’exploitation.",
   WHEN: "QUAND",
-  "When a flagged ad plays, a Skip button slides in so you jump straight past it.":
-    "Lorsqu’une publicité signalée est diffusée, un bouton Ignorer apparaît pour passer directement à la suite.",
-  "When a movie or episode starts, briefly show its Common Sense Media parental guide (violence, nudity, profanity, substances) with severity. Fades on its own.":
-    "Au démarrage d’un film ou d’un épisode, affiche brièvement le guide parental de Common Sense Media (violence, nudité, grossièretés, substances) avec le niveau de gravité. Il disparaît automatiquement.",
   "When a release ships multiple audio tracks, Harbor selects the first match from this list.":
     "Lorsqu’une version propose plusieurs pistes audio, Harbor sélectionne la première langue correspondante dans cette liste.",
   "When an episode ends, automatically start the next one. Off lets the episode finish and stop.":
@@ -2005,8 +1705,6 @@ const settings: Record<string, string> = {
     "Au démarrage de la lecture, Harbor recherche et charge automatiquement un sous-titre dans l’une de ces langues, sans aucune recherche manuelle. La première correspondance disponible est utilisée, placez donc votre langue principale en premier.",
   "When the audio already matches your subtitle language, pick a forced track (foreign dialogue and signs only) instead of full subtitles. If the file has no forced track, subtitles stay off.":
     "Lorsque la langue audio correspond déjà à celle des sous-titres, sélectionne une piste forcée (uniquement les dialogues en langue étrangère et les inscriptions) plutôt que les sous-titres complets. Si le fichier ne contient aucune piste forcée, les sous-titres restent désactivés.",
-  "When the file ships its own subtitle track, keep it selected instead of switching to a downloaded one. Embedded tracks are usually the best synced.":
-    "Lorsque le fichier contient sa propre piste de sous-titres, conserve sa sélection au lieu de passer à une piste téléchargée. Les pistes intégrées sont généralement les mieux synchronisées.",
   "When the latest episode ends (Hide / Timer)":
     "À la fin du dernier épisode disponible (Masquer / Minuteur)",
   "When the Up Next pill appears before an episode ends. Auto scales to the episode length, so short episodes stop prompting so early. Off hides it.":
@@ -2017,18 +1715,11 @@ const settings: Record<string, string> = {
     "Lorsque vous quittez un titre, Harbor enregistre une image pour que la carte Continuer à regarder montre l’endroit où vous vous êtes arrêté. Réglez leur durée de conservation ou supprimez-les toutes.",
   "When you finish an episode, the Home Continue Watching card moves on to the next episode instead of sitting at 0 minutes left.":
     "À la fin d’un épisode, la carte Continuer à regarder de l’accueil passe à l’épisode suivant au lieu de rester sur celui-ci avec 0 minute restante.",
-  "When you have no debrid set up, or a torrent isn't cached, stream it straight from the bundled engine on localhost:11470. This connects to peers over your own connection, the same way Stremio's built-in streaming does.":
-    "Si aucun service de débridage n’est configuré ou qu’un torrent n’est pas en cache, diffuse-le directement depuis le moteur intégré sur localhost:11470. La connexion aux pairs passe alors par votre propre connexion Internet, comme avec le streaming intégré de Stremio.",
   "When you hit Play on something you've partly watched, show a prompt to resume from where you left off or start over. Also covers items synced from Stremio or Trakt.":
     "Lorsque vous lancez la lecture d’un contenu déjà commencé, affiche une invite permettant de reprendre là où vous vous êtes arrêté ou de recommencer depuis le début. S’applique aussi aux contenus synchronisés depuis Stremio ou Trakt.",
   "When you resume something you were watching, replay the exact stream you last used (same addon and source) instead of opening the picker again. Turn off to always choose fresh.":
     "Lorsque vous reprenez un contenu en cours, relancez exactement le dernier flux utilisé (même extension et même source) au lieu de rouvrir le sélecteur. Désactivez cette option pour toujours faire un nouveau choix.",
   "Where alerts go": "Où vont les alertes",
-  "Where Harbor saves videos when you hit Download in the player. Pick any folder, including one on a different drive.":
-    "Dossier dans lequel Harbor enregistre les vidéos lorsque vous appuyez sur Télécharger dans le lecteur. Vous pouvez choisir n’importe quel dossier, y compris sur un autre disque.",
-  "Where scores appear": "Où les notes apparaissent",
-  "Where the Refresh button sits in the picker header. Default keeps it on the right, across from Back.":
-    "Emplacement du bouton Actualiser dans l’en-tête du sélecteur. Par défaut, il reste à droite, à l’opposé du bouton Retour.",
   "Where your data lives": "Où sont stockées vos données",
   "Which account should the relay live in?": "Dans quel compte héberger le relais ?",
   "Which audio and subtitle languages rank first in stream lists.":
@@ -2048,7 +1739,6 @@ const settings: Record<string, string> = {
   "Worker deleted or URL wrong": "Worker supprimé ou URL incorrecte",
   "Workers Scripts": "Scripts Workers",
   "Working…": "Traitement en cours…",
-  "Wrong year": "Année incorrecte",
   "Xtream credentials were left out of this backup.":
     "Les identifiants Xtream ont été exclus de cette sauvegarde.",
   "You have unsaved changes that will be lost when switching profiles. Continue?":
@@ -2067,7 +1757,6 @@ const settings: Record<string, string> = {
   "Your color": "Votre couleur",
   "Your face in Watch Together rooms, sessions, and chat. Sits on top of your Stremio account.":
     "Votre visage dans les salons, les sessions et le chat de Regarder ensemble. Il se superpose à votre compte Stremio.",
-  "YOUR FILTERS": "VOS FILTRES",
   "Your Letterboxd password": "Votre mot de passe Letterboxd",
   "Your own badges, matched against the stream's name with a pattern. Great for release groups, providers, or anything the built-in badges don't cover. Imported packs land here too.":
     "Vos propres badges, associés au nom du flux à l’aide d’un motif. Idéal pour les groupes de publication, les fournisseurs ou tout ce que les badges intégrés ne couvrent pas. Les packs importés arrivent également ici.",
@@ -2077,7 +1766,6 @@ const settings: Record<string, string> = {
   "Your streaming server address": "L’adresse de votre serveur de streaming",
   "Your Stremio sign-in. Library, watch progress, and addons sync from here.":
     "Votre connexion Stremio. Votre médiathèque, votre progression de lecture et vos extensions sont synchronisés depuis ici.",
-  "Your themes": "Vos thèmes",
   "Your Trakt watchlist": "Votre liste à voir Trakt",
   "Zoom in": "Agrandir",
   "Zoom out": "Réduire",
@@ -2091,30 +1779,14 @@ const settings: Record<string, string> = {
   "{count} titles will never show the content advisory again.":
     "{count} titres n’afficheront plus jamais l’avertissement sur le contenu.",
   "{name} imported to your library": "{name} importé dans votre bibliothèque",
-  "{name} will be removed from Harbor. Anything you've set to use it will fall back to Inter.":
-    "{name} sera supprimé de Harbor. Tout ce qui était configuré pour l’utiliser repassera à Inter.",
   "{n} avatars across film, TV, and anime.": "{n} avatars de films, séries TV et anime.",
-  "{n} badges customized": "{n} badges personnalisés",
   "{n} chars": "{n} caractères",
-  "{n} custom": "{n} personnalisé",
-  "{n} enabled": "{n} activés",
-  "{n} frame stored. Wiping rebuilds them next time you watch.":
-    "{n} image enregistrée. Les effacer les recréera lors du prochain visionnage.",
   "{n} frames stored. Wiping rebuilds them next time you watch.":
     "{n} images enregistrées. Les effacer les recréera lors du prochain visionnage.",
   "{n} Harbor icons": "{n} icônes Harbor",
   "{n} items need repair.": "{n} éléments doivent être réparés.",
   "{n} lines skipped (not valid)": "{n} lignes ignorées (non valides)",
-  "{n} min lead": "{n} min d’avance",
-  "{n} options active": "{n} options actives",
-  "{n} rules · {m} on": "{n} règles · {m} activées",
   "{n} services need attention": "{n} services nécessitent votre attention",
-  "{n} tab locked": "{n} onglet verrouillé",
-  "{n} tab requires this profile's PIN.": "L’onglet {n} nécessite le code PIN de ce profil.",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.":
-    "{n} requête de traqueur bloquée pendant cette session. Harbor n’envoie aucune donnée de télémétrie.",
-  "{n} tracker requests blocked this session. Harbor itself sends zero telemetry.":
-    "{n} requêtes de traqueurs bloquées pendant cette session. Harbor n’envoie aucune donnée de télémétrie.",
   "{n}d left": "{n} j restants",
   "{repaired} fixed, {clean} already clean": "{repaired} corrigés, {clean} déjà corrects",
   "{themeName} theme": "Thème {themeName}",

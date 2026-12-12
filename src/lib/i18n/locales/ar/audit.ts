@@ -12,7 +12,6 @@ const audit: Record<string, string> = {
     "بعد العودة إلى TMDB، اضغط صورتك الشخصية أعلى اليسار واختر «الإعدادات» من القائمة.",
   "Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Harbor. Harbor saves it on its own.":
     "بعد العودة إلى صفحة API، مرّر إلى الأسفل. انسخ القيمة الموجودة تحت API Key والصقها في Harbor. سيحفظها Harbor تلقائيًا.",
-  "Bring your own keys": "استخدم مفاتيح API الخاصة بك",
   "Choose API in the sidebar": "اختر API من الشريط الجانبي",
   "Click Activate in the email": "اضغط «تفعيل» في رسالة البريد الإلكتروني",
   "Confirm personal use once more and tick the box to agree to the API terms.":
@@ -68,21 +67,9 @@ const audit: Record<string, string> = {
   "repo.json identifies and versions the plugin. Filtering, title cleanup, volumes, chapters, dates, and views are returned by example.plugin.js.":
     "يعرّف repo.json الإضافة وإصدارها. ويتولى example.plugin.js إرجاع التصفية وتنظيف العناوين والمجلدات والفصول والتواريخ والمشاهدات.",
 
-  "Changing the metadata language reloads Harbor so the new language takes effect. Apply when you're done with the options above.":
-    "يؤدي تغيير لغة البيانات الوصفية إلى إعادة تحميل Harbor لتطبيق اللغة الجديدة. اضغط «تطبيق» بعد الانتهاء من الخيارات أعلاه.",
-  "Cursor speed": "سرعة المؤشر",
-  "Export your Harbor setup to a single file — pick exactly what goes in. Restore brings back only what the file contains. Your Stremio sign-in is always left out.":
-    "صدّر إعداد Harbor إلى ملف واحد وحدّد بدقة ما يتضمنه. لا تستعيد عملية الاستعادة إلا ما يحتويه الملف، ولا تتضمن بيانات تسجيل الدخول إلى Stremio مطلقًا.",
-  "How quickly the Harbor cursor moves with the right stick.":
-    "سرعة تحرك مؤشر Harbor باستخدام العصا اليمنى.",
-  "Keyboard size": "حجم لوحة المفاتيح",
-  "On shows titles in your metadata language (English by default). Off keeps titles in English.":
-    "عند التفعيل، تظهر العناوين بلغة البيانات الوصفية، وهي الإنجليزية افتراضيًا. وعند التعطيل، تبقى العناوين بالإنجليزية.",
   "Player screen lock": "قفل شاشة المشغّل",
   "Show a lock control in the player that blocks mouse, keyboard, remote, and media-key input until you unlock it.":
     "يعرض زر قفل في المشغّل يمنع إدخال الفأرة ولوحة المفاتيح وجهاز التحكم ومفاتيح الوسائط حتى إلغاء القفل.",
-  "Size of the controller on-screen keyboard.":
-    "حجم لوحة المفاتيح التي تظهر على الشاشة عند استخدام جهاز التحكم.",
 
   Arabic: "العربية",
   "Chinese (Simplified)": "الصينية (المبسّطة)",
@@ -104,7 +91,6 @@ const audit: Record<string, string> = {
   "nav.catalogs": "الكتالوجات",
   "nav.kids": "المشاهدة",
   "nav.manga": "المانغا",
-  "System UI": "واجهة النظام",
   "Webhooks (Discord / Telegram)": "خطافات الويب (Discord / Telegram)",
 
   "Finish updating Harbor": "إكمال تحديث Harbor",
@@ -136,23 +122,15 @@ const audit: Record<string, string> = {
   Movies: "الأفلام",
   Documentary: "وثائقي",
 
-  "What everyone is reading": "ما يقرؤه الجميع",
-  "Critically Acclaimed": "أعمال حازت إشادة النقاد",
   "Beloved by readers and critics": "محبوب لدى القراء والنقاد",
-  "Featured at Anime Expo": "مختارات Anime Expo",
-  "Spotlighted at the show": "أعمال سلّط المعرض الضوء عليها",
   "Eisner Award Winners": "الفائزون بجائزة Eisner",
-  "The comics industry's highest honor": "أرفع تكريم في صناعة القصص المصوّرة",
   "Eisner Winner": "فائز بجائزة Eisner",
   "Harvey Award Winners": "الفائزون بجائزة Harvey",
-  "Best Manga honorees": "المكرّمون في فئة أفضل مانغا",
   "Harvey Winner": "فائز بجائزة Harvey",
   "Seiun Award Winners": "الفائزون بجائزة Seiun",
-  "Japan's top science-fiction comic honor": "أرفع جائزة يابانية لقصص الخيال العلمي المصوّرة",
   "Seiun Winner": "فائز بجائزة Seiun",
   "Anime Expo": "معرض Anime Expo",
 
-  Bingeing: "المشاهدة المتواصلة",
   "Episodes and spoilers": "الحلقات والحرق",
   "Getting around the TV": "التنقّل على التلفاز",
   "Languages on the TV": "اللغات على التلفاز",
@@ -167,8 +145,6 @@ const audit: Record<string, string> = {
   "500px (recommended)": "500 بكسل (موصى به)",
   "780px (large)": "780 بكسل (كبير)",
   "780px (small)": "780 بكسل (صغير)",
-  "A local folder": "مجلد محلي",
-  "Advanced: build a plugin": "متقدم: إنشاء إضافة",
   "Also Known As": "يُعرف أيضًا باسم",
   "Back in Harbor: Manga > Set up a source > Your server, and paste your server address (for example {localUrl}, or your LAN IP if it runs on another machine, e.g. {lanUrl}).":
     "ارجع إلى Harbor ثم انتقل إلى «المانغا > إعداد مصدر > خادمك»، والصق عنوان الخادم، مثل {localUrl}، أو عنوان IP على الشبكة المحلية إذا كان يعمل على جهاز آخر، مثل {lanUrl}.",
@@ -176,34 +152,23 @@ const audit: Record<string, string> = {
   "Couldn't save that font. It may be invalid, or storage is full.":
     "تعذّر حفظ هذا الخط. قد يكون غير صالح أو قد تكون مساحة التخزين ممتلئة.",
   "Download and run Suwayomi Server:": "نزّل Suwayomi Server وشغّله:",
-  "Every source you enable in Suwayomi then shows up in Harbor. Suwayomi keeps its extensions updated when a site changes, so they keep working.":
-    "سيظهر في Harbor كل مصدر تفعّله في Suwayomi. ويحدّث Suwayomi إضافاته عند تغيّر المواقع لتستمر في العمل.",
-  "Everything else, through your own server (Suwayomi)":
-    "كل المصادر الأخرى عبر خادمك الخاص (Suwayomi)",
   "Expand {title} image": "تكبير صورة {title}",
-  "Getting manga sources into Harbor": "إضافة مصادر المانغا إلى Harbor",
   "Harbor also has an experimental plugin runtime. If you want to write a source plugin, see {path} in the Harbor repository. Only install plugins from repositories you trust.":
     "يتضمن Harbor أيضًا بيئة تشغيل تجريبية للإضافات. إذا أردت كتابة إضافة مصدر، فراجع {path} في مستودع Harbor. لا تثبّت إلا إضافات من مستودعات تثق بها.",
   "Harbor ships no manga and no scrapers. It is a reader. You bring the sources, and what those sources contain belongs to whoever runs them, not to Harbor. There are two ways to add sources.":
     "لا يأتي Harbor بأي مانغا أو أدوات كشط، فهو قارئ فقط. أنت تضيف المصادر، ومحتوى تلك المصادر يخص الجهات التي تديرها لا Harbor. توجد طريقتان لإضافة المصادر.",
   "Import failed": "فشل الاستيراد",
-  "It serves a web UI at {url}": "يوفّر واجهة ويب على {url}",
   "Manga > Set up a source > Local folder, and choose a folder of manga you already own (CBZ files or folders of images).":
     "انتقل إلى «المانغا > إعداد مصدر > مجلد محلي»، ثم اختر مجلد مانغا تملكه بالفعل، سواء كان يحتوي ملفات CBZ أو مجلدات صور.",
   "Native Title": "العنوان الأصلي",
   "Open {url} in a browser. Go to the Extensions / Browse area, add a community source repository, then install the sources you want (hundreds are available). Suwayomi uses the same extension repos the Mihon / Tachiyomi ecosystem does.":
     "افتح {url} في متصفح. انتقل إلى قسم «الإضافات / تصفّح»، وأضف مستودع مصادر مجتمعيًا، ثم ثبّت المصادر التي تريدها، فهناك مئات المصادر. يستخدم Suwayomi مستودعات الإضافات نفسها في منظومة Mihon / Tachiyomi.",
   "SIMKL rating picker": "منتقي تقييم SIMKL",
-  "Sharing diagnostics": "مشاركة بيانات التشخيص",
   "That font is {size} MB. Max is 4 MB.": "حجم هذا الخط {size} ميغابايت. الحد الأقصى 4 ميغابايت.",
-  "This is how you get hundreds of community sources.":
-    "بهذه الطريقة تحصل على مئات المصادر المجتمعية.",
   'Unsupported font type ".{extension}". Use TTF, OTF, WOFF, or WOFF2.':
     "نوع الخط «.{extension}» غير مدعوم. استخدم TTF أو OTF أو WOFF أو WOFF2.",
-  "#1 this week": "الأول هذا الأسبوع",
   "An unexpected runtime error occurred.": "حدث خطأ غير متوقع أثناء التشغيل.",
   "Code: {code}": "الرمز: {code}",
-  "Could not load this request.": "تعذّر تحميل هذا الطلب.",
   "Detail:": "التفاصيل:",
   "Live channel: {group}": "القناة المباشرة: {group}",
   "Message: {message}": "الرسالة: {message}",
@@ -211,7 +176,6 @@ const audit: Record<string, string> = {
   "Platform: {platform}": "المنصة: {platform}",
   "Press T to chat...": "اضغط T للدردشة...",
   "Promise rejection": "رفض الوعد البرمجي",
-  "Staff pick": "اختيار فريق التحرير",
   "Time: {time}": "الوقت: {time}",
   "Title: {title}": "العنوان: {title}",
   "Unhandled promise rejection.": "حدث رفض غير معالَج لوعد برمجي.",
@@ -294,25 +258,17 @@ const audit: Record<string, string> = {
   "{name} returned an error ({code}).": "أعادت خدمة {name} خطأً ({code}).",
   "Add as many Jellyfin, Emby, or Plex servers as you use.":
     "أضف كل خوادم Jellyfin أو Emby أو Plex التي تستخدمها.",
-  "Add eBook sources from a repository you trust.": "أضف مصادر الكتب الإلكترونية من مستودع تثق به.",
   "All libraries": "كل المكتبات",
   "All servers": "كل الخوادم",
-  "Applied separately to each connection. Cached titles remain available when a server is offline.":
-    "يُطبّق على كل اتصال على حدة. تبقى العناوين المخزّنة مؤقتًا متاحة عندما يكون الخادم غير متصل.",
   "Ask every time": "السؤال في كل مرة",
   "Ask when more than one server has a copy, or always prefer a specific server.":
     "اسأل عند توفر نسخة على أكثر من خادم، أو فضّل دائمًا خادمًا محددًا.",
   "Ask which server": "السؤال عن الخادم",
-  "Automatic refresh": "التحديث التلقائي",
   "Available in {name}": "متاح في {name}",
-  "Bring your own server-rendered library aboard.": "أضف مكتبتك المستضافة على خادمك.",
   "Browse addon sources": "تصفّح مصادر الإضافات",
-  "Build your own library": "أنشئ مكتبتك الخاصة",
   "Cached titles from this server will also be removed. Your media on the server will not be changed.":
     "ستُزال أيضًا العناوين المخزّنة مؤقتًا من هذا الخادم. لن تتغير وسائطك على الخادم.",
   "Choose where to watch": "اختيار مكان المشاهدة",
-  "Choose whether Play asks, prefers this device, online sources, or one of your home servers.":
-    "اختر ما إذا كان زر «تشغيل» سيسألك، أو سيفضّل هذا الجهاز، أو مصادر الإنترنت، أو أحد خوادمك المنزلية.",
   "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage.":
     "صِل مكتبات Jellyfin وEmby وPlex على هذا الجهاز. تبقى بيانات الاعتماد في مخزن الأسرار الآمن في النظام.",
   "Connect Jellyfin, Emby, or Plex in Streaming sources.":
@@ -325,18 +281,12 @@ const audit: Record<string, string> = {
   "Connect server": "توصيل الخادم",
   "Connecting to home servers…": "جارٍ الاتصال بالخوادم المنزلية…",
   "Connecting…": "جارٍ الاتصال…",
-  Connections: "الاتصالات",
   "Copy the X-Plex-Token value from the XML page URL.":
     "انسخ قيمة X-Plex-Token من عنوان URL لصفحة XML.",
   Disable: "تعطيل",
-  "Download media": "تنزيل الوسائط",
   "Download selected ({n})": "تنزيل المحدد ({n})",
-  "Edge voices need the Harbor desktop app. Reading with the device voice.":
-    "تتطلب أصوات Edge تطبيق Harbor لسطح المكتب. ستتم القراءة بصوت الجهاز.",
   "Edit home server": "تعديل الخادم المنزلي",
-  Enrichment: "إثراء البيانات",
   "Every…": "كل…",
-  "Featured book": "كتاب مميز",
   "Harbor does not host any books. Open a folder on this device, install a source extension, or connect your own server. Metadata can describe a book, but a source is what lets Harbor open it.":
     "لا يستضيف Harbor أي كتب. افتح مجلدًا على هذا الجهاز، أو ثبّت امتداد مصدر، أو صِل خادمك الخاص. يمكن للبيانات الوصفية أن تصف الكتاب، لكن المصدر هو ما يتيح لـ Harbor فتحه.",
   "Harbor opens Plex in your browser. Your Plex password is never entered in Harbor.":
@@ -367,10 +317,7 @@ const audit: Record<string, string> = {
   "Prefer online streams": "تفضيل مصادر البث عبر الإنترنت",
   "Prefer this device": "تفضيل هذا الجهاز",
   "Preferred home server": "الخادم المنزلي المفضّل",
-  "Preparing narration audio": "جارٍ تجهيز صوت السرد",
-  "Read eBooks in Harbor": "قراءة الكتب الإلكترونية في Harbor",
   "Refresh interval in days": "الفاصل الزمني للتحديث بالأيام",
-  "Refresh policy": "سياسة التحديث",
   "Remove folder?": "إزالة المجلد؟",
   "Remove server": "إزالة الخادم",
   "Remove {name}?": "إزالة {name}؟",
@@ -384,10 +331,7 @@ const audit: Record<string, string> = {
   "Sign in again": "تسجيل الدخول مجددًا",
   "Sign in to Plex Web.": "سجّل الدخول إلى Plex Web.",
   "Sign in with Plex": "تسجيل الدخول باستخدام Plex",
-  "Sign in with Plex — Recommended": "تسجيل الدخول باستخدام Plex (موصى به)",
-  "Signed in — enter your server address below": "تم تسجيل الدخول. أدخل عنوان خادمك أدناه",
   "Switch quality without losing your place.": "بدّل الجودة من دون أن تفقد موضعك.",
-  "That voice": "ذلك الصوت",
   "The current stream is still playing. Original remains available.":
     "لا يزال البث الحالي قيد التشغيل. تبقى النسخة الأصلية متاحة.",
   "This token can be temporary. Sign in with Plex is recommended.":
@@ -397,7 +341,6 @@ const audit: Record<string, string> = {
   "You haven’t connected a media server": "لم توصّل خادم وسائط بعد",
   days: "أيام",
   "{n} episodes on home servers": "{n} حلقة على الخوادم المنزلية",
-  "{voice} could not be generated. {message}": "تعذّر إنشاء الصوت {voice}. {message}",
 };
 
 export default audit;

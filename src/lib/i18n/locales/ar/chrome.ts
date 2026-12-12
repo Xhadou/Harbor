@@ -16,7 +16,6 @@ const chrome: Record<string, string> = {
   "nav.collections": "المجموعات",
   "nav.arabic": "العربية",
 
-  "common.search": "بحث",
   "common.back": "رجوع",
   "common.play": "تشغيل",
   "common.close": "إغلاق",
@@ -24,14 +23,7 @@ const chrome: Record<string, string> = {
   "common.cancel": "إلغاء",
   "common.confirm": "تأكيد",
   "common.remove": "إزالة",
-  "common.delete": "حذف",
-  "common.edit": "تعديل",
-  "common.done": "تم",
-  "common.next": "التالي",
-  "common.previous": "السابق",
-  "common.loading": "جارٍ التحميل",
   "common.retry": "إعادة المحاولة",
-  "common.more": "المزيد",
 
   "search.placeholder": "ابحث عن أفلام ومسلسلات وأشخاص…",
 
@@ -45,8 +37,6 @@ const chrome: Record<string, string> = {
   "chrome.parentalOn": "الرقابة الأبوية مفعّلة",
   "chrome.lockedRequiresPin": "{label} (مقفل، يتطلب رمز PIN)",
   "chrome.lockedShort": "{label} · مقفل",
-  "chrome.harborHome": "صفحة Harbor الرئيسية",
-  "chrome.sectionLibrary": "المكتبة",
 
   "profile.whoWatching": "من يشاهد",
   "profile.editThis": "تعديل هذا الملف الشخصي",
@@ -65,7 +55,6 @@ const chrome: Record<string, string> = {
   "welcome.subtitle": "الواجهة الآن باللغة العربية. يمكنك التبديل في أي وقت من الإعدادات.",
   "welcome.dismiss": "ابدأ الآن",
 
-  "arabic.hub.title": "العربية",
   "arabic.row.ramadan": "مسلسلات رمضان 2026",
   "arabic.row.drama": "دراما عربية",
   "arabic.row.movies": "أفلام عربية",
@@ -75,7 +64,6 @@ const chrome: Record<string, string> = {
   "arabic.row.trending": "الرائج بالعربية",
 
   Board: "اللوحة",
-  eBook: "كتاب إلكتروني",
   Playlists: "قوائم التشغيل",
   Library: "المكتبة",
   "My Library": "مكتبتي",
@@ -112,7 +100,6 @@ const chrome: Record<string, string> = {
     "اختر رمز PIN مكوّنًا من 4 أرقام. سيُطلب منك إدخاله قبل فتح هذا الملف الشخصي.",
   "Enter current PIN": "أدخل رمز PIN الحالي",
   "Confirm your current PIN, then pick a new one.": "أكّد رمز PIN الحالي، ثم اختر رمزًا جديدًا.",
-  "Confirm your current PIN to remove the lock.": "أكّد رمز PIN الحالي لإزالة القفل.",
 
   "Use Trakt avatar": "استخدام صورة Trakt الرمزية",
   "Use AniList avatar": "استخدام صورة AniList الرمزية",

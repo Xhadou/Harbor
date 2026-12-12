@@ -43,15 +43,12 @@ import liveWeb from "./pl/live-web";
 import nytTv from "./pl/nyt-tv";
 
 const pl: Record<string, string> = {
-  "collections.feed.more": "Wczytaj więcej kolekcji",
-  "collections.feed.error": "Nie udało się wczytać kolekcji. Spróbuj ponownie.",
   "Show content ratings?": "Pokazywać klasyfikację treści?",
   "Age ratings and content notes when playback starts.":
     "Ograniczenia wiekowe i informacje o treści na początku odtwarzania.",
   ...torrentDialog,
   ...floatingPlayer,
   Translations: "Tłumaczenia",
-  "Translating…": "Tłumaczenie…",
   "Showing {lang}": "Wyświetlanie: {lang}",
   "Show all": "Pokaż wszystkie",
   ...warhammerUniverse,

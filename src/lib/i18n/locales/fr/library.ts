@@ -30,7 +30,6 @@ const library: Record<string, string> = {
   "No history yet.": "Aucun historique pour le moment.",
   "No picks loaded. TMDB might be unreachable.":
     "Aucune sélection chargée. TMDB est peut-être inaccessible.",
-  "No Simkl history yet.": "Aucun historique Simkl pour le moment.",
   "No {kind} releases this month. Try a different filter.":
     "Aucune sortie de type {kind} ce mois-ci. Essayez un autre filtre.",
   "Nothing anticipated this month": "Aucune sortie prévue ce mois-ci",
@@ -39,8 +38,6 @@ const library: Record<string, string> = {
   "Nothing from your library this month": "Aucun titre de votre médiathèque ce mois-ci",
   "Nothing in progress yet. Press Play on something.":
     "Aucun visionnage en cours. Lancez la lecture d’un titre.",
-  "Nothing on your Simkl plan-to-watch yet.":
-    "Aucun titre dans votre liste des titres à voir sur Simkl pour le moment.",
   "Nothing saved on Trakt yet.": "Rien d’enregistré sur Trakt pour le moment.",
   "Nothing this month": "Rien ce mois-ci",
   "Nothing watched yet": "Aucun visionnage pour le moment",
@@ -78,10 +75,7 @@ const library: Record<string, string> = {
     "Épisodes et films à venir de votre liste de suivi Trakt",
   "Upcoming items from your watchlist": "Éléments à venir de votre liste de suivi",
   "Watched {ago}": "Vu {ago}",
-  "Watchlist is what you've saved for later. History is everything you've watched. Local is files on your computer.":
-    "La liste à regarder contient les titres que vous avez enregistrés pour plus tard. L’historique contient tout ce que vous avez regardé. Les fichiers locaux sont ceux qui se trouvent sur votre ordinateur.",
   "Watchlist only": "Liste à regarder uniquement",
-  "What to include": "Éléments à inclure",
   "Your collection.": "Votre collection.",
   "Your saved shows have no episodes scheduled for this month. Switch to All upcoming to browse the full release calendar.":
     "Aucun épisode de vos séries enregistrées n’est prévu ce mois-ci. Passez à Toutes les sorties à venir pour consulter le calendrier complet.",

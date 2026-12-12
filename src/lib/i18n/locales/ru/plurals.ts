@@ -23,9 +23,6 @@ const plurals: Record<string, string> = {
   "All {total} channels loaded": "Загружены все {total} каналов",
   "All {total} channels loaded#one": "Загружен {total} канал",
   "All {total} channels loaded#few": "Загружены все {total} канала",
-  "Any of your {n} tracked people": "Любой из {n} отслеживаемых людей",
-  "Any of your {n} tracked people#one": "Любой из {n} отслеживаемого человека",
-  "Any of your {n} tracked people#few": "Любой из {n} отслеживаемых людей",
   "Back {n} seconds": "Назад на {n} секунд",
   "Back {n} seconds#one": "Назад на {n} секунду",
   "Back {n} seconds#few": "Назад на {n} секунды",
@@ -44,12 +41,6 @@ const plurals: Record<string, string> = {
   "Health for {n} services": "Состояние {n} сервисов",
   "Health for {n} services#one": "Состояние {n} сервиса",
   "Health for {n} services#few": "Состояние {n} сервисов",
-  "Health for {n} services below": "Состояние {n} сервисов ниже",
-  "Health for {n} services below#one": "Состояние {n} сервиса ниже",
-  "Health for {n} services below#few": "Состояние {n} сервисов ниже",
-  "Import {n} JavaScript sources": "Импортировать {n} источников JavaScript",
-  "Import {n} JavaScript sources#one": "Импортировать {n} источник JavaScript",
-  "Import {n} JavaScript sources#few": "Импортировать {n} источника JavaScript",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.":
     "Отправлять нечего. Все {n} позиций в списке к просмотру относятся к аниме, которое Trakt не отслеживает.",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.#one":
@@ -74,18 +65,6 @@ const plurals: Record<string, string> = {
   "Rising · +{n} stars in 24h": "Растёт · +{n} звёзд за 24 ч",
   "Rising · +{n} stars in 24h#one": "Растёт · +{n} звезда за 24 ч",
   "Rising · +{n} stars in 24h#few": "Растёт · +{n} звезды за 24 ч",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.":
-    "Сохранён harbor-anime-diagnostics.txt ({n} записей). Отправьте нам этот файл.",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.#one":
-    "Сохранён harbor-anime-diagnostics.txt ({n} запись). Отправьте нам этот файл.",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.#few":
-    "Сохранён harbor-anime-diagnostics.txt ({n} записи). Отправьте нам этот файл.",
-  "Saved {n} entries to {path}. Send us that file.":
-    "Сохранено {n} записей в {path}. Отправьте нам этот файл.",
-  "Saved {n} entries to {path}. Send us that file.#one":
-    "Сохранена {n} запись в {path}. Отправьте нам этот файл.",
-  "Saved {n} entries to {path}. Send us that file.#few":
-    "Сохранено {n} записи в {path}. Отправьте нам этот файл.",
   "Search {n} EPG channels": "Поиск по {n} каналам EPG",
   "Search {n} EPG channels#one": "Поиск по {n} каналу EPG",
   "Search {n} EPG channels#few": "Поиск по {n} каналам EPG",
@@ -119,9 +98,6 @@ const plurals: Record<string, string> = {
   "You've reached the end · {n} addons": "Это всё · {n} дополнений",
   "You've reached the end · {n} addons#one": "Это всё · {n} дополнение",
   "You've reached the end · {n} addons#few": "Это всё · {n} дополнения",
-  "in {n} weeks": "через {n} недель",
-  "in {n} weeks#one": "через {n} неделю",
-  "in {n} weeks#few": "через {n} недели",
   "{avg} avg · {n} rated": "{avg} средн. · {n} оценок",
   "{avg} avg · {n} rated#one": "{avg} средн. · {n} оценка",
   "{avg} avg · {n} rated#few": "{avg} средн. · {n} оценки",
@@ -131,12 +107,6 @@ const plurals: Record<string, string> = {
     "{count} оценка сообщества на stremio-addons.net",
   "{count} community ratings on stremio-addons.net#few":
     "{count} оценки сообщества на stremio-addons.net",
-  "{count} films, in the order you picked them. Nothing plays until you start.":
-    "{count} фильмов в выбранном вами порядке. Ничего не запустится, пока вы не начнёте.",
-  "{count} films, in the order you picked them. Nothing plays until you start.#one":
-    "{count} фильм в выбранном вами порядке. Ничего не запустится, пока вы не начнёте.",
-  "{count} films, in the order you picked them. Nothing plays until you start.#few":
-    "{count} фильма в выбранном вами порядке. Ничего не запустится, пока вы не начнёте.",
   "{count} friends in common": "{count} общих друзей",
   "{count} friends in common#one": "{count} общий друг",
   "{count} friends in common#few": "{count} общих друга",
@@ -173,12 +143,6 @@ const plurals: Record<string, string> = {
   "{n} awards": "{n} наград",
   "{n} awards#one": "{n} награда",
   "{n} awards#few": "{n} награды",
-  "{n} chapter": "{n} глав",
-  "{n} chapter#one": "{n} глава",
-  "{n} chapter#few": "{n} главы",
-  "{n} chapters": "{n} глав",
-  "{n} chapters#one": "{n} глава",
-  "{n} chapters#few": "{n} главы",
   "{n} countries": "{n} стран",
   "{n} countries#one": "{n} страна",
   "{n} countries#few": "{n} страны",
@@ -209,12 +173,6 @@ const plurals: Record<string, string> = {
   "{n} films": "{n} фильмов",
   "{n} films#one": "{n} фильм",
   "{n} films#few": "{n} фильма",
-  "{n} frame stored. Wiping rebuilds them next time you watch.":
-    "Сохранено {n} кадров. После очистки они создадутся заново при просмотре.",
-  "{n} frame stored. Wiping rebuilds them next time you watch.#one":
-    "Сохранён {n} кадр. После очистки он создастся заново при просмотре.",
-  "{n} frame stored. Wiping rebuilds them next time you watch.#few":
-    "Сохранено {n} кадра. После очистки они создадутся заново при просмотре.",
   "{n} genre": "{n} жанров",
   "{n} genre#one": "{n} жанр",
   "{n} genre#few": "{n} жанра",
@@ -269,18 +227,9 @@ const plurals: Record<string, string> = {
   "{n} sources": "{n} источников",
   "{n} sources#one": "{n} источник",
   "{n} sources#few": "{n} источника",
-  "{n} sources available": "Доступно {n} источников",
-  "{n} sources available#one": "Доступен {n} источник",
-  "{n} sources available#few": "Доступно {n} источника",
   "{n} tab": "{n} вкладок",
   "{n} tab#one": "{n} вкладка",
   "{n} tab#few": "{n} вкладки",
-  "{n} tab locked": "{n} вкладок заблокировано",
-  "{n} tab locked#one": "{n} вкладка заблокирована",
-  "{n} tab locked#few": "{n} вкладки заблокированы",
-  "{n} tab requires this profile's PIN.": "{n} вкладок требуют PIN этого профиля.",
-  "{n} tab requires this profile's PIN.#one": "{n} вкладка требует PIN этого профиля.",
-  "{n} tab requires this profile's PIN.#few": "{n} вкладки требуют PIN этого профиля.",
   "{n} tabs": "{n} вкладок",
   "{n} tabs#one": "{n} вкладка",
   "{n} tabs#few": "{n} вкладки",
@@ -304,12 +253,6 @@ const plurals: Record<string, string> = {
     "{n} названия требуют проверки – помогите их определить.",
   "{n} titles together#one": "{n} проект вместе",
   "{n} titles together#few": "{n} проекта вместе",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.":
-    "За сессию заблокировано {n} запросов трекеров. Сам Harbor не отправляет телеметрию.",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.#one":
-    "За сессию заблокирован {n} запрос трекеров. Сам Harbor не отправляет телеметрию.",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.#few":
-    "За сессию заблокировано {n} запроса трекеров. Сам Harbor не отправляет телеметрию.",
   "{n} votes": "{n} голосов",
   "{n} votes#one": "{n} голос",
   "{n} votes#few": "{n} голоса",

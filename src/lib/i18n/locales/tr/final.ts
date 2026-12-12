@@ -12,7 +12,6 @@ const finalResidual: Record<string, string> = {
   "A standout this week.": "Bu haftanın öne çıkanlarından.",
   "Add it in Settings → Library & metadata":
     "Ayarlar → Kütüphane ve meta veriler bölümünden ekleyin",
-  "Adding font…": "Yazı tipi ekleniyor…",
   "All topics": "Tüm konular",
   "AniList sync": "AniList eşitlemesi",
   "Audio not labeled": "Ses bilgisi belirtilmemiş",
@@ -35,7 +34,6 @@ const finalResidual: Record<string, string> = {
   "Copy {label}": "{label} öğesini kopyala",
   "Could not find any peers for this torrent yet. It may be dead or very low on seeders.":
     "Bu torrent için henüz eş bulunamadı. Torrent ölü veya seed sayısı çok düşük olabilir.",
-  "Could not read file": "Dosya okunamadı",
   "Could not start this torrent.": "Bu torrent başlatılamadı.",
   "Couldn't identify the song": "Şarkı tanımlanamadı",
   "Create a custom filter": "Özel filtre oluştur",
@@ -44,8 +42,6 @@ const finalResidual: Record<string, string> = {
   "Critics' Pick": "Eleştirmenlerin Seçimi",
   D: "G",
   Debrid: "Debrid",
-  'Designing "{name}"': '"{name}" tasarlanıyor',
-  "Designing a theme": "Tema tasarlanıyor",
   Destination: "Hedef",
   "Direct torrent play needs the Harbor desktop app.":
     "Torrentleri doğrudan oynatmak için Harbor masaüstü uygulaması gerekir.",
@@ -57,7 +53,6 @@ const finalResidual: Record<string, string> = {
     "Satırları yeniden boyutlandırmak için sürükleyin veya ok tuşlarını kullanın",
   "Drag to resize all four panels · Double-click to align rows":
     "Dört paneli de yeniden boyutlandırmak için sürükleyin · Satırları hizalamak için çift tıklayın",
-  "Edit theme": "Temayı düzenle",
   "Explore {name}": "{name} içeriğini keşfet",
   "Failed to read session: {message}": "Oturum okunamadı: {message}",
   "Fresh on TV": "TV'de Yeni",
@@ -85,7 +80,6 @@ const finalResidual: Record<string, string> = {
   "Hide all sources": "Tüm kaynakları gizle",
   "Hide controls": "Kontrolleri gizle",
   "Hide controls, full grid": "Kontrolleri gizle, tam ızgara",
-  "Hide {title}": "{title} öğesini gizle",
   "Implement the {provider} object: popular, search, detail, chapters, {contentMethod}, and optional tags. Nothing else.":
     "{provider} nesnesini uygulayın: popular, search, detail, chapters, {contentMethod} ve isteğe bağlı tags. Başka hiçbir şey eklemeyin.",
   "In Theatres": "Sinemalarda",
@@ -96,12 +90,10 @@ const finalResidual: Record<string, string> = {
   "Keep editing": "Düzenlemeye devam et",
   "Leave without saving?": "Kaydetmeden çıkılsın mı?",
   "Listening…": "Dinleniyor…",
-  "Loading chapter…": "Bölüm yükleniyor…",
   "Loading {title}…": "{title} yükleniyor…",
   "Loved by reviewers today": "Bugün eleştirmenlerden tam not aldı",
   M: "Dk",
   "Magnet stream": "Magnet yayını",
-  "Max {count} files.": "En fazla {count} dosya.",
   Mid: "Orta",
   "Missing AudD key": "AudD anahtarı eksik",
   "Missing Gemini API key": "Gemini API anahtarı eksik",
@@ -122,13 +114,8 @@ const finalResidual: Record<string, string> = {
   "Now watching on AniList": "AniList'te izleniyor",
   "Now watching on MyAnimeList": "MyAnimeList'te izleniyor",
   "On {service}, picked for you": "{service} platformunda sizin için seçilenler",
-  "Only addon/debrid sources, never peer-to-peer":
-    "Yalnızca eklenti/debrid kaynakları, eşler arası kaynakları asla kullanma",
   "Only continue if you fully trust this link":
     "Yalnızca bu bağlantıya tamamen güveniyorsanız devam edin",
-  "Only peer-to-peer torrent sources": "Yalnızca eşler arası torrent kaynakları",
-  "PNG, JPG, WebP, GIF, MP4, WebM, MOV. Up to {count} files, 100 MB each.":
-    "PNG, JPG, WebP, GIF, MP4, WebM, MOV. En fazla {count} dosya, her biri en çok 100 MB.",
   "Part of {name}": "{name} kapsamında",
   "Paused on": "Şurada duraklatıldı",
   "Playing on {device}. Change device": "{device} üzerinde oynatılıyor. Cihazı değiştir",
@@ -145,7 +132,6 @@ const finalResidual: Record<string, string> = {
   "Resize columns": "Sütunları yeniden boyutlandır",
   "Resize rows": "Satırları yeniden boyutlandır",
   "Resume S{season} E{episode}": "S{season} B{episode} bölümünden devam et",
-  "Save theme": "Temayı kaydet",
   "Screen Actors Guild Awards": "Ekran Oyuncuları Birliği Ödülleri",
   "Screener Copy": "Ön Gösterim Kopyası",
   "Sending to {provider}": "{provider} konumuna gönderiliyor",
@@ -167,30 +153,22 @@ const finalResidual: Record<string, string> = {
   "Synced to MyAnimeList": "MyAnimeList ile eşitlendi",
   "Syncing to AniList": "AniList ile eşitleniyor",
   "Syncing to MyAnimeList": "MyAnimeList ile eşitleniyor",
-  "TTF, OTF, WOFF or WOFF2": "TTF, OTF, WOFF veya WOFF2",
   "Tap a profile to switch": "Geçiş yapmak için bir profile dokunun",
   "Telecine Print": "Telesine Kopyası",
   "That does not look like a valid magnet link or infohash.":
     "Bu, geçerli bir magnet bağlantısı veya infohash gibi görünmüyor.",
-  "That file is not a valid font.": "Bu dosya geçerli bir yazı tipi değil.",
-  "That font is over 32 MB. Try a lighter file.":
-    "Bu yazı tipi 32 MB'tan büyük. Daha küçük bir dosya deneyin.",
   "That's a normal security setting. Use the button below to open it in your browser instead.":
     "Bu, normal bir güvenlik ayarıdır. Bunun yerine tarayıcınızda açmak için aşağıdaki düğmeyi kullanın.",
   "The streaming engine is still starting up. Give it a moment and press Play again.":
     "Yayın motoru hâlâ başlatılıyor. Biraz bekleyip Oynat'a tekrar basın.",
   "Theatrical Capture": "Sinema Çekimi",
-  "Theme Studio": "Tema Stüdyosu",
   "Theme is missing a name.": "Temanın adı eksik.",
-  "This file isn't a Harbor theme.": "Bu dosya bir Harbor teması değil.",
-  "This file isn't a readable theme.": "Bu dosya okunabilir bir tema değil.",
   "This link goes to an external site that Harbor does not control or vouch for. Triple-check the address before you continue, and never enter your Harbor password anywhere but Harbor.":
     "Bu bağlantı, Harbor'ın denetlemediği veya güvenilirliğini garanti etmediği harici bir siteye yönlendiriyor. Devam etmeden önce adresi üç kez kontrol edin ve Harbor parolanızı Harbor dışında hiçbir yere girmeyin.",
   "This theme file is missing a name.": "Bu tema dosyasının adı eksik.",
   "This theme file is missing its colors.": "Bu tema dosyasının renkleri eksik.",
   "This theme is missing a color ({color}).": "Bu temada bir renk eksik ({color}).",
   "This theme is missing its colors.": "Bu temanın renkleri eksik.",
-  "This theme's preview colors look invalid.": "Bu temanın önizleme renkleri geçersiz görünüyor.",
   Tight: "Dar",
   "Top Rated {genre}": "En Yüksek Puanlı {genre}",
   "Top Rated {genre} Series": "En Yüksek Puanlı {genre} Dizileri",
@@ -198,7 +176,6 @@ const finalResidual: Record<string, string> = {
   Transcoding: "Kod dönüştürülüyor",
   "Tried IDs: {ids}": "Denenen kimlikler: {ids}",
   Triple: "Üçlü",
-  "Use a TTF, OTF, WOFF or WOFF2 file.": "Bir TTF, OTF, WOFF veya WOFF2 dosyası kullanın.",
   "Use debrid/addon sources and fall back to peer-to-peer":
     "Debrid/eklenti kaynaklarını kullan, gerekirse eşler arası kaynaklara geç",
   "Venice Film Festival": "Venedik Film Festivali",
@@ -210,12 +187,8 @@ const finalResidual: Record<string, string> = {
   Y: "Y",
   "You got {score} of {total} right!": "{total} sorudan {score} tanesini doğru bildin!",
   "You're leaving Harbor": "Harbor'dan ayrılıyorsunuz",
-  "Your changes to this theme aren't saved yet. They'll be lost if you leave now.":
-    "Bu temadaki değişiklikleriniz henüz kaydedilmedi. Şimdi çıkarsanız değişiklikler kaybolacak.",
   "Your remote streaming server is not reachable. Check its address in Settings.":
     "Uzak yayın sunucunuza ulaşılamıyor. Ayarlar'daki adresini kontrol edin.",
-  "Zipped themes aren't supported yet. Drop the theme file directly.":
-    "Sıkıştırılmış temalar henüz desteklenmiyor. Tema dosyasını doğrudan bırakın.",
   "a title": "bir yapım",
   "an addon": "bir eklenti",
   "cam rips": "kamera çekimleri",
@@ -239,11 +212,7 @@ const finalResidual: Record<string, string> = {
   "{count} wins": "{count} ödül",
   "{facet} filter: {value}": "{facet} filtresi: {value}",
   "{genreA} + {genreB}": "{genreA} + {genreB}",
-  "{name} ({format})": "{name} ({format})",
   "{name} + {n} more": "{name} + {n} tane daha",
-  "{name} +{count} more ({format})": "{name} +{count} tane daha ({format})",
-  "{name} is not an image or video.": "{name} bir görsel veya video değil.",
-  "{name} is over 100 MB.": "{name} 100 MB'tan büyük.",
   "{name} wants you here": "{name} sizi burada görmek istiyor",
   "{name}, {role}, {shared}": "{name}, {role}, {shared}",
   "{name}, {shared}": "{name}, {shared}",

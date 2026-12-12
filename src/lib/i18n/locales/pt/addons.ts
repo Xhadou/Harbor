@@ -33,9 +33,6 @@ const addons: Record<string, string> = {
     "Reconfigure este addon e aplique o link atualizado",
   "Sign in to sync your addons across devices":
     "Entre para sincronizar seus addons entre dispositivos",
-  "Anything you install in Harbor pushes back to your Stremio account so it shows up on mobile too. Sign in via the avatar in the bottom-left of the sidebar.":
-    "Tudo que você instala no Harbor é enviado de volta para sua conta Stremio, para aparecer no celular também. Entre pelo avatar no canto inferior esquerdo da barra lateral.",
-  "Common picks for a fresh setup.": "Escolhas comuns para uma configuração nova.",
   "Browse by category": "Navegar por categoria",
   "Six places to start. Tap one and we'll filter the catalog for you.":
     "Seis pontos de partida. Toque em um e filtraremos o catálogo para você.",
@@ -187,26 +184,10 @@ const addons: Record<string, string> = {
     "Clique abaixo para abrir a página de configuração de {name}. Escolha suas opções, copie o link de instalação fornecido e cole abaixo para atualizar o addon.",
   "Click below to open {name}'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
     "Clique abaixo para abrir a página de configuração de {name} no navegador integrado do Harbor. Escolha suas opções. Ao clicar em Instalar na página deles, o Harbor captura o link automaticamente e atualiza o addon.",
-  "Essential addons": "Complementos essenciais",
-  "Start here. The ones almost everyone has.": "Comece por aqui. Os que quase todo mundo tem.",
-  "Best for debrid": "Melhor para debrid",
-  "Cached on Real-Debrid, TorBox, AllDebrid. Instant play.":
-    "Em cache no Real-Debrid, TorBox, AllDebrid. Reprodução instantânea.",
-  "Free torrent + usenet": "Torrent + usenet grátis",
-  "No subscription needed. Quality varies.": "Não é necessária assinatura. A qualidade varia.",
   "Anime done right": "Anime feito do jeito certo",
   "Kitsu IDs, fansub-friendly, season-aware.":
     "IDs do Kitsu, compatível com fansubs, reconhece temporadas.",
-  "Proper search across providers, foreign-language coverage.":
-    "Busca completa entre provedores, com cobertura de idiomas estrangeiros.",
-  "Better posters, ratings, episode info.":
-    "Pôsteres, avaliações e informações de episódios melhores.",
   "Sports & live TV": "Esportes e TV ao vivo",
-  "Live streams that actually work.": "Transmissões ao vivo que realmente funcionam.",
-  "Power tools": "Ferramentas avançadas",
-  "Quality-of-life upgrades. Sync, ratings, trailers.":
-    "Melhorias de qualidade de vida. Sincronização, avaliações, trailers.",
-  "NSFW. Hidden until enabled.": "Conteúdo adulto. Oculto até ser ativado.",
 };
 
 export default addons;

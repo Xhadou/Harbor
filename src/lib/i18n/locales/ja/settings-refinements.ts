@@ -2,9 +2,6 @@ const settingsRefinements: Record<string, string> = {
   "Prefer IMDb IDs for anime": "アニメでIMDb IDを優先する",
   "Use IMDb IDs for anime stream searches when a verified mapping is available. Otherwise, use the usual anime IDs.":
     "確認済みの対応情報がある場合、アニメのストリーム検索にIMDb IDを使用します。それ以外は通常のアニメIDを使用します。",
-  "Playback cache folder": "再生キャッシュフォルダー",
-  "Temporary video buffering, including debrid streams. Applies when playback restarts; existing files stay in their current folder.":
-    "debrid ストリームを含む動画の一時バッファーです。再生を再開すると適用され、既存のファイルは現在のフォルダーに残ります。",
   "1 option formatted correctly": "1個のオプションの書式が正しいです",
   "1. Open Movies\n2. Select a title\n3. Press Play\n4. Describe what happens":
     "1.「映画」を開く\n2. 作品を選ぶ\n3.「再生」を押す\n4. 起きたことを説明する",
@@ -14,7 +11,6 @@ const settingsRefinements: Record<string, string> = {
   "A little more you.": "もっと自分らしく。",
   "A small card with artwork beside the song title.":
     "曲名の横にアートワークを表示する小さなカードです。",
-  "A small steamboat makes its way down the river.": "小さな蒸気船が川を下っていきます。",
   "About {service}": "{service}について",
   "Account & setup": "アカウントと初期設定",
   "Activity from adult addons is never shown on Discord.":
@@ -26,8 +22,6 @@ const settingsRefinements: Record<string, string> = {
     "ダウンロードの横にタイマーを追加します。指定時間またはエピソード数の後に再生を一時停止します。",
   "Add an API key to use this source.": "このソースを使うにはAPIキーを追加してください。",
   "Add language": "言語を追加",
-  "Add screenshots, a short recording, or a player log to help explain the problem.":
-    "問題を説明するために、スクリーンショット、短い録画、プレーヤーのログを添付してください。",
   "Add {language}": "{language}を追加",
   "Adds definition to edges. High values can create visible halos.":
     "輪郭を鮮明にします。値を高くすると、目立つ縁取りが生じることがあります。",
@@ -43,7 +37,6 @@ const settingsRefinements: Record<string, string> = {
   "Adjusts middle tones to make dark scenes easier to see.":
     "中間の明るさを調整し、暗い場面を見やすくします。",
   "Adjusts the difference between dark and light areas.": "暗い部分と明るい部分の差を調整します。",
-  "All hands on deck": "全員集合",
   "All languages have been added.": "すべての言語が追加されています。",
   "All subtitle sources use the same preferred language order.":
     "すべての字幕ソースで同じ言語の優先順位を使用します。",
@@ -67,7 +60,6 @@ const settingsRefinements: Record<string, string> = {
   "Applying P2P setting…": "P2P設定を適用中…",
   "Areas where data already exists let you choose how to combine it.":
     "すでにデータがある項目では、データの統合方法を選べます。",
-  Attachments: "添付ファイル",
   Automatic: "自動",
   Avatar: "アバター",
   "Awards cache": "受賞情報のキャッシュ",
@@ -90,7 +82,6 @@ const settingsRefinements: Record<string, string> = {
     "名前付きフィルターを作成し、ソース選択画面で適用すると、多数のストリームから希望するものだけに絞り込めます。",
   "Buster Keaton sets off to recover his stolen locomotive.":
     "Buster Keaton は盗まれた機関車を取り戻すために旅立ちます。",
-  Canvas: "キャンバス",
   "Captions and quiet hints": "キャプションや控えめなヒント",
   "Cards need a TMDB key.": "カードにはTMDBキーが必要です。",
   "Cards need an MDBList key.": "カードにはMDBListキーが必要です。",
@@ -118,8 +109,6 @@ const settingsRefinements: Record<string, string> = {
     "切り替えるプロフィールを選んでください。鉛筆ボタンから詳細とアクセス設定を編集できます。",
   "Choose a starting point, then adjust it below.":
     "出発点となる設定を選び、下で調整してください。",
-  "Choose a theme for Big Picture on your TV, or copy this computer's colors.":
-    "テレビのBig Picture用テーマを選ぶか、このコンピューターの配色をコピーしてください。",
   "Choose an image file first.": "まず画像ファイルを選んでください。",
   "Choose the calendars to follow. A release appears once in your alerts, even if several calendars list it.":
     "フォローするカレンダーを選んでください。同じリリースが複数のカレンダーにあっても、通知は一度だけ表示されます。",
@@ -204,10 +193,7 @@ const settingsRefinements: Record<string, string> = {
     "アドレスをコピーできませんでした。上のアドレスを選択して手動でコピーしてください。",
   "Couldn't reach Harbor. Check your connection and try again.":
     "Harborに接続できませんでした。接続を確認して、もう一度お試しください。",
-  "Covers everything. The taskbar is hidden.": "画面全体を覆い、タスクバーを非表示にします。",
   "Create a stream filter": "ストリームフィルターを作成",
-  "Create a theme or share one you've made with the Harbor community.":
-    "テーマを作成したり、自作のテーマをHarborコミュニティで共有したりできます。",
   "Create my account": "アカウントを作成",
   "Create profiles for the people who use Harbor. Each can have its own appearance, settings, and PIN.":
     "Harbor を使う人ごとにプロフィールを作成します。外観、設定、PIN を個別に設定できます。",
@@ -225,16 +211,12 @@ const settingsRefinements: Record<string, string> = {
     "Harbor で実際に起きたことを、画面のメッセージも含めて説明してください。",
   "Device compatibility": "デバイスの互換性",
   "Discovery languages": "作品探索の言語",
-  "Down the river": "川を下って",
   "Download more of a video ahead of playback to help prevent pauses on an unstable connection.":
     "再生位置より先の動画を多めにダウンロードし、不安定な接続での中断を防ぎます。",
   "Download started": "ダウンロードを開始しました",
   "Download started for {name}.": "{name}のダウンロードを開始しました。",
   "Download {name}": "{name}をダウンロード",
-  "Drop attachments here, or click to browse":
-    "ここに添付ファイルをドロップするか、クリックして選択",
   "Edit {label}": "{label}を編集",
-  "Edit {label} color": "{label}の色を編集",
   "Elapsed and total": "経過時間と総時間",
   "Email address or Discord handle": "メールアドレスまたは Discord のユーザー名",
   "Enable P2P streaming to run the local engine self-test.":
@@ -274,16 +256,9 @@ const settingsRefinements: Record<string, string> = {
     "Discord や Telegram でリリース通知を受け取れます。送信先を接続してから、通知のソースとルールを選んでください。",
   "Good picture quality with moderate graphics use. Recommended for most computers.":
     "画質とグラフィックス負荷のバランスに優れています。ほとんどのコンピューターにおすすめです。",
-  "Handles are at least {count} characters.": "ハンドルネームは{count}文字以上必要です。",
-  "Handles are at most {count} characters.": "ハンドルネームは{count}文字以内にしてください。",
   "Handles can use letters, numbers, and single hyphens only.":
     "ハンドルネームには英数字と連続しないハイフンのみ使えます。",
-  "Handles cannot contain two hyphens in a row.":
-    "ハンドルネームにハイフンを2つ続けて使うことはできません。",
-  "Handles cannot start or end with a hyphen.":
-    "ハンドルネームの先頭と末尾にはハイフンを使えません。",
   "Handles need at least 3 characters.": "ハンドルネームは3文字以上必要です。",
-  "Handles need at least one letter.": "ハンドルネームには少なくとも1文字の英字が必要です。",
   "Harbor Discover showing Steamboat Willie and The General":
     "Steamboat Willie と The General を表示した Harbor の作品探索画面",
   "Harbor checks the receiving device and uses ffmpeg when the stream needs conversion.":
@@ -305,12 +280,10 @@ const settingsRefinements: Record<string, string> = {
     "Harbor のライセンス、基盤となるプロジェクト、支えている人々とサービスを紹介します。",
   "Harbor's remote server isn't responding on port {WEB_PORT}. Check that the desktop server is running, or turn this setting off and on to restart it.":
     "Harbor のリモートサーバーがポート {WEB_PORT} で応答していません。デスクトップサーバーの動作を確認するか、この設定をオフにしてからオンにし、再起動してください。",
-  "Harbor, with a few classics.": "名作をいくつか添えた Harbor。",
   "Help & about": "ヘルプと情報",
   "Hex color": "16進数カラー",
   "Hide suspicious files, mismatched releases, likely camera recordings and trailers. Also check file sizes and season packs.":
     "疑わしいファイル、一致しないリリース、カメラ撮影らしき動画、予告編を非表示にします。ファイルサイズとシーズンパックも確認します。",
-  "Hide {name} from navigation": "ナビゲーションから{name}を非表示",
   "High loads sharper artwork. Choose Balanced if browsing feels slow. This does not affect video quality.":
     "高設定では鮮明な画像を読み込みます。閲覧が遅い場合はバランスを選んでください。動画の画質には影響しません。",
   "How long Harbor waits for each addon to return results.":
@@ -330,8 +303,6 @@ const settingsRefinements: Record<string, string> = {
     "リモートサーバーが利用できない場合、このデバイスでのP2P再生に切り替えず、再生を停止します。",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
     "テレビで画面の端が切れる場合は、余白を追加して全体を表示します。",
-  "Images, videos, TXT or LOG files. Up to {count} files, 100 MB each.":
-    "画像、動画、TXT または LOG ファイル。最大 {count} ファイル、各100 MBまで。",
   "Included with your report: app and device details, enabled-service counts, the player check, and recent error messages.":
     "レポートにはアプリとデバイスの情報、有効なサービス数、プレーヤーの診断結果、最近のエラーメッセージが含まれます。",
   "Install SVP and check again before enabling it.":
@@ -392,10 +363,8 @@ const settingsRefinements: Record<string, string> = {
     "mpv プレーヤーで、ダウンロードした字幕を音声に合わせます。埋め込み字幕のタイミングは変更しません。",
   "Match streams marked as cached or already in your debrid library.":
     "キャッシュ済み、または debrid ライブラリ内にあると示されたストリームに一致します。",
-  "Maximum memory used for buffered video.": "動画のバッファに使用するメモリの上限です。",
   "Maximum size (GB)": "最大サイズ (GB)",
   Merge: "統合",
-  "Minimize to preview (Ctrl/Cmd + P)": "最小化してプレビュー (Ctrl/Cmd + P)",
   "Minimum seeders": "最小シーダー数",
   Motion: "モーション",
   "Move earlier": "優先順位を上げる",
@@ -404,7 +373,6 @@ const settingsRefinements: Record<string, string> = {
   "Move {name} up": "{name}を上に移動",
   "No custom options. Harbor uses your video settings.":
     "カスタムオプションはありません。Harbor は動画設定を使用します。",
-  "No default profile": "既定のプロフィールなし",
   "No preferences selected. Edit this filter to choose the streams you prefer.":
     "設定が選ばれていません。このフィルターを編集して好みのストリームを選んでください。",
   "No preferences selected. This filter matches every stream.":
@@ -450,19 +418,15 @@ const settingsRefinements: Record<string, string> = {
     "入力内容を確認して、もう一度お試しください。",
   "Please choose a different name.": "別の名前を選んでください。",
   "Please sign in again to continue.": "続けるには、もう一度ログインしてください。",
-  "Poster cards": "ポスターカード",
   "Prepares cached debrid sources while you browse the picker so Play can start sooner. May create or update transfers on your debrid account before you press Play. P2P sources are excluded.":
     "ソース一覧の閲覧中にキャッシュ済みの debrid ソースを準備し、再生開始を早めます。再生ボタンを押す前に debrid アカウントの転送を作成・更新する場合があります。P2P ソースは対象外です。",
   "Preparing {name}…": "{name}を準備中…",
   "Preview artwork": "プレビュー画像",
-  "Primary text you read": "読みやすい本文テキスト",
   "Processes video while it plays. Uses extra graphics power.":
     "再生中に映像を処理します。グラフィックスの負荷が増えます。",
   "Profile preferences": "プロフィールの設定",
   "Put your preferred language first. The TV tries the others in order.":
     "優先する言語を先頭にしてください。テレビでは他の言語を順番に試します。",
-  "Reduce judder during camera movement. The comparison below illustrates the effect.":
-    "カメラ移動時のカクつきを抑えます。下の比較で効果を確認できます。",
   "Reduces video processing to help older computers play smoothly and use less power.":
     "映像処理を減らし、古いコンピューターでも滑らかに再生して消費電力を抑えます。",
   "Remap the art for every format badge, write your own match rules, and import packs from the community.":
@@ -511,7 +475,6 @@ const settingsRefinements: Record<string, string> = {
     "SUBDL で多言語の字幕を検索します。API キーが必要です。",
   "Search the Subsource community database. Requires an API key.":
     "Subsource のコミュニティデータベースを検索します。API キーが必要です。",
-  "Secondary copy sits here": "補足のテキストはここに表示",
   "See the resolution, HDR format and audio while you watch.":
     "視聴中に解像度、HDR 形式、音声を確認できます。",
   "See what Harbor stores on this computer and clear caches when you want the space back.":
@@ -529,7 +492,6 @@ const settingsRefinements: Record<string, string> = {
     "ここからテレビを設定できます。このページの設定はすべて Harbor アカウントに保存され、テレビの Big Picture に反映されるので、リモコンで入力する必要はありません。",
   "Sets the age level for the kids space.": "キッズスペースの対象年齢を設定します。",
   "Setting up SVP…": "SVP を設定中…",
-  "Share your style": "あなたのスタイルを共有",
   "Shared preferences": "共有設定",
   "Sharpen lines and clean up color gradients in anime. Enable Anime4K to download its shader pack and choose a preset.":
     "アニメの線を鮮明にし、色の階調を整えます。Anime4K を有効にすると、シェーダーパックをダウンロードしてプリセットを選べます。",
@@ -539,8 +501,6 @@ const settingsRefinements: Record<string, string> = {
     "Anime4K の動作中にバッジとフレームレートを表示します。",
   "Show a green dot on the player's subtitle button when subtitles are active.":
     "字幕が有効なとき、プレーヤーの字幕ボタンに緑の点を表示します。",
-  "Show a laurel tab on award-winning titles. Choose its position below.":
-    "受賞作品に月桂樹のタブを表示します。位置は下で選んでください。",
   "Show all results returned by addons, including releases that do not match or may be suspicious.":
     "一致しない、または疑わしいリリースを含め、アドオンからの結果をすべて表示します。",
   "Show complete addon descriptions in the Stremio picker, downloads, and Big Picture.":
@@ -555,7 +515,6 @@ const settingsRefinements: Record<string, string> = {
     "上で選んだ言語の翻訳タイトルを表示します。原題を使う場合はオフにしてください。",
   "Show two subtitle languages at once. Useful for learning a language or watching together.":
     "2つの言語の字幕を同時に表示します。語学学習や一緒に視聴するときに便利です。",
-  "Show {name} in navigation": "ナビゲーションに{name}を表示",
   "Shows elapsed time and how much is left.": "経過時間と残り時間を表示します。",
   "Shows elapsed time and the full duration.": "経過時間と総時間を表示します。",
   "Shows elapsed time without a second time label.":
@@ -587,7 +546,6 @@ const settingsRefinements: Record<string, string> = {
   "Start eligible peer-to-peer streams without asking for confirmation each time.":
     "条件を満たす P2P ストリームを、毎回確認せずに再生します。",
   "Start with data from {name}": "{name}のデータで開始",
-  "Starter added": "ひな形を追加しました",
   "Startup & system": "起動とシステム",
   "Stops playback when the daily limit is reached. A parent PIN lets you allow more time.":
     "1日の上限に達すると再生を停止します。保護者用 PIN で時間を延長できます。",
@@ -645,7 +603,6 @@ const settingsRefinements: Record<string, string> = {
     "そのユーザー名はすでに使われています。別の名前をお試しください。",
   "That verification attempt expired. Start it again.":
     "認証の有効期限が切れました。最初からやり直してください。",
-  "The captain interrupts a quiet morning at the wheel.": "船長が舵を取る穏やかな朝を邪魔します。",
   "The handful of settings most people set once.": "多くの人が最初に一度だけ設定する項目です。",
   "The handful of settings most people set once. Sign in, choose how Play behaves, and pick your look.":
     "多くの人が最初に一度だけ設定する項目です。サインインして再生方法と外観を選びましょう。",
@@ -709,8 +666,6 @@ const settingsRefinements: Record<string, string> = {
     "不具合の再現に追加情報が必要な場合にのみ使用します。",
   "Uses SVP to smooth motion inside Harbor's player. Install SVP once; Harbor uses its engine and opens SVP Manager when needed.":
     "SVP で Harbor のプレーヤー内の動きを滑らかにします。一度インストールすれば、Harbor がそのエンジンを使用し、必要に応じて SVP Manager を開きます。",
-  "Uses SVP's motion engine through VapourSynth. Restart playback to apply.":
-    "VapourSynth 経由で SVP のモーションエンジンを使用します。適用するには再生をやり直してください。",
   "Uses the graphics card when supported, with a processor fallback. Recommended for most computers.":
     "対応していればグラフィックスカードを使い、非対応の場合は CPU を使います。ほとんどのコンピューターにおすすめです。",
   "Uses the modern GPU renderer for higher-quality video processing.":
@@ -757,7 +712,6 @@ const settingsRefinements: Record<string, string> = {
   "Your {n} custom shortcuts will return to their defaults.":
     "{n} 個のカスタムショートカットを既定に戻します。",
   code: "コード",
-  "each poster": "各ポスター",
   "on hover": "マウスを重ねたとき",
   "poster image": "ポスター画像",
   username: "ユーザー名",
@@ -766,19 +720,13 @@ const settingsRefinements: Record<string, string> = {
     "{app}はオープンソースです。既存の修正を探したり、見つけた問題の修正パッチを提供したりできます。",
   "{key} is used for {action}. Press another key or cancel.":
     "{key}は「{action}」に使用されています。別のキーを押すか、キャンセルしてください。",
-  "{label} color": "{label}の色",
   "{name} cleared": "{name}を消去しました",
-  "{name} is not an image, video, or text log.": "{name}は画像、動画、テキストログではありません。",
   "{name} will be removed. Alerts from your other rules will continue.":
     "{name}を削除します。他のルールによる通知は引き続き届きます。",
   "{n} options formatted correctly": "{n}個のオプションの書式が正しいです",
   "{seconds} seconds": "{seconds}秒",
   "{used} used within a {quota} storage allowance. Video downloads and other files on disk are not included.":
     "保存容量{quota}のうち{used}を使用中です。ダウンロードした動画やディスク上の他のファイルは含みません。",
-  "Public-domain books for the eBook library.":
-    "電子書籍ライブラリ向けのパブリックドメインの書籍。",
-  "Searchable catalog for Project Gutenberg books.":
-    "Project Gutenberg の書籍を検索できるカタログ。",
   "Game metadata, artwork and release dates.": "ゲームのメタデータ、画像、発売日。",
   "Live scores, schedules and standings.": "リアルタイムのスコア、日程、順位表。",
   "Sports metadata, fixtures and results.": "スポーツのメタデータ、試合日程、結果。",

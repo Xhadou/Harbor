@@ -20,9 +20,6 @@ const plurals: Record<string, string> = {
   "All {total} channels loaded": "{total}件のチャンネルをすべて読み込みました",
   "All {total} channels loaded#one": "全{total}チャンネルを読み込みました",
   "All {total} channels loaded#few": "全{total}チャンネルを読み込みました",
-  "Any of your {n} tracked people": "フォロー中の{n}人のいずれか",
-  "Any of your {n} tracked people#one": "フォロー中の{n}人のいずれか",
-  "Any of your {n} tracked people#few": "フォロー中の{n}人のいずれか",
   "Back {n} seconds": "{n}秒戻る",
   "Back {n} seconds#one": "{n}秒戻る",
   "Back {n} seconds#few": "{n}秒戻る",
@@ -41,12 +38,6 @@ const plurals: Record<string, string> = {
   "Health for {n} services": "{n}件のサービスの稼働状況",
   "Health for {n} services#one": "{n}件のサービスの稼働状況",
   "Health for {n} services#few": "{n}件のサービスの稼働状況",
-  "Health for {n} services below": "下記{n}件のサービスの稼働状況",
-  "Health for {n} services below#one": "下記{n}件のサービスの稼働状況",
-  "Health for {n} services below#few": "下記{n}件のサービスの稼働状況",
-  "Import {n} JavaScript sources": "{n}件のJavaScriptソースをインポート",
-  "Import {n} JavaScript sources#one": "{n}件のJavaScriptソースをインポート",
-  "Import {n} JavaScript sources#few": "{n}件のJavaScriptソースをインポート",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.":
     "送信できる項目がありません。ウォッチリストの全{n}件がアニメですが、Traktでは追跡できません。",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.#one":
@@ -71,18 +62,6 @@ const plurals: Record<string, string> = {
   "Rising · +{n} stars in 24h": "急上昇 · 24時間で星+{n}個",
   "Rising · +{n} stars in 24h#one": "急上昇 · 24時間で+{n}スター",
   "Rising · +{n} stars in 24h#few": "急上昇 · 24時間で+{n}スター",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.":
-    "harbor-anime-diagnostics.txt（{n}件）を保存しました。そのファイルをお送りください。",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.#one":
-    "harbor-anime-diagnostics.txtを保存しました（{n}件）。そのファイルをお送りください。",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.#few":
-    "harbor-anime-diagnostics.txtを保存しました（{n}件）。そのファイルをお送りください。",
-  "Saved {n} entries to {path}. Send us that file.":
-    "{n}件を{path}に保存しました。そのファイルをお送りください。",
-  "Saved {n} entries to {path}. Send us that file.#one":
-    "{n}件を{path}に保存しました。そのファイルをお送りください。",
-  "Saved {n} entries to {path}. Send us that file.#few":
-    "{n}件を{path}に保存しました。そのファイルをお送りください。",
   "Search {n} EPG channels": "{n}件のEPGチャンネルを検索",
   "Search {n} EPG channels#one": "{n}件のEPGチャンネルを検索",
   "Search {n} EPG channels#few": "{n}件のEPGチャンネルを検索",
@@ -116,9 +95,6 @@ const plurals: Record<string, string> = {
   "You've reached the end · {n} addons": "以上です・アドオン{n}件",
   "You've reached the end · {n} addons#one": "以上です · 全{n}件のアドオン",
   "You've reached the end · {n} addons#few": "以上です · 全{n}件のアドオン",
-  "in {n} weeks": "{n}週間後",
-  "in {n} weeks#one": "{n}週間後",
-  "in {n} weeks#few": "{n}週間後",
   "{avg} avg · {n} rated": "平均{avg}・{n}件の評価",
   "{avg} avg · {n} rated#one": "平均{avg} · {n}件の評価",
   "{avg} avg · {n} rated#few": "平均{avg} · {n}件の評価",
@@ -128,12 +104,6 @@ const plurals: Record<string, string> = {
     "stremio-addons.netでのコミュニティ評価{count}件",
   "{count} community ratings on stremio-addons.net#few":
     "stremio-addons.netでのコミュニティ評価{count}件",
-  "{count} films, in the order you picked them. Nothing plays until you start.":
-    "選んだ順に{count}本の映画を再生します。開始するまで再生されません。",
-  "{count} films, in the order you picked them. Nothing plays until you start.#one":
-    "選択した順に{count}本の映画を再生します。開始するまで何も再生されません。",
-  "{count} films, in the order you picked them. Nothing plays until you start.#few":
-    "選択した順に{count}本の映画を再生します。開始するまで何も再生されません。",
   "{count} friends in common": "共通の友達{count}人",
   "{count} friends in common#one": "共通の友達{count}人",
   "{count} friends in common#few": "共通の友達{count}人",
@@ -164,12 +134,6 @@ const plurals: Record<string, string> = {
   "{n} awards": "受賞{n}件",
   "{n} awards#one": "{n}件の受賞",
   "{n} awards#few": "{n}件の受賞",
-  "{n} chapter": "{n}章",
-  "{n} chapter#one": "{n}章",
-  "{n} chapter#few": "{n}章",
-  "{n} chapters": "{n}章",
-  "{n} chapters#one": "{n}章",
-  "{n} chapters#few": "{n}章",
   "{n} countries": "{n}か国",
   "{n} countries#one": "{n}か国",
   "{n} countries#few": "{n}か国",
@@ -200,12 +164,6 @@ const plurals: Record<string, string> = {
   "{n} films": "映画{n}本",
   "{n} films#one": "{n}本の映画",
   "{n} films#few": "{n}本の映画",
-  "{n} frame stored. Wiping rebuilds them next time you watch.":
-    "{n}フレーム保存済み。消去すると、次回の視聴時に再生成されます。",
-  "{n} frame stored. Wiping rebuilds them next time you watch.#one":
-    "{n}フレーム保存済み。消去すると、次回の視聴時に再生成されます。",
-  "{n} frame stored. Wiping rebuilds them next time you watch.#few":
-    "{n}フレームを保存済みです。消去すると、次回の視聴時に再生成されます。",
   "{n} genre": "{n}件のジャンル",
   "{n} genre#one": "{n}ジャンル",
   "{n} genre#few": "{n}ジャンル",
@@ -260,18 +218,9 @@ const plurals: Record<string, string> = {
   "{n} sources": "{n}件のソース",
   "{n} sources#one": "{n}件のソース",
   "{n} sources#few": "{n}件のソース",
-  "{n} sources available": "利用可能なソース: {n}件",
-  "{n} sources available#one": "利用可能なソース: {n}件",
-  "{n} sources available#few": "利用可能なソース: {n}件",
   "{n} tab": "{n}個のタブ",
   "{n} tab#one": "{n}個のタブ",
   "{n} tab#few": "{n}個のタブ",
-  "{n} tab locked": "{n}個のタブがロックされています",
-  "{n} tab locked#one": "{n}個のタブがロックされています",
-  "{n} tab locked#few": "{n}個のタブがロックされています",
-  "{n} tab requires this profile's PIN.": "{n}個のタブでこのプロフィールのPINが必要です。",
-  "{n} tab requires this profile's PIN.#one": "{n}個のタブでこのプロフィールのPINが必要です。",
-  "{n} tab requires this profile's PIN.#few": "{n}個のタブでこのプロフィールのPINが必要です。",
   "{n} tabs": "{n}個のタブ",
   "{n} tabs#one": "{n}個のタブ",
   "{n} tabs#few": "{n}個のタブ",
@@ -295,12 +244,6 @@ const plurals: Record<string, string> = {
     "{n}作品の確認が必要です。特定にご協力ください。",
   "{n} titles together#one": "{n}作品を一緒に",
   "{n} titles together#few": "{n}作品を一緒に",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.":
-    "このセッションでトラッカーのリクエストを{n}件ブロックしました。Harbor自体はテレメトリを一切送信しません。",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.#one":
-    "このセッションでトラッカーのリクエストを{n}件ブロックしました。Harbor自体はテレメトリを一切送信しません。",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.#few":
-    "このセッションでトラッカーのリクエストを{n}件ブロックしました。Harbor自体はテレメトリを一切送信しません。",
   "{n} votes": "{n}票",
   "{n} votes#one": "{n}票",
   "{n} votes#few": "{n}票",

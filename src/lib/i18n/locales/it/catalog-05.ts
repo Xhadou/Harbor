@@ -8,7 +8,6 @@ const catalog05: Record<string, string> = {
     "Caricamento della guida TV… Nel frattempo, i canali sono già disponibili per la riproduzione.",
   "Loading settings": "Caricamento delle Impostazioni",
   "Loading shows...": "Caricamento delle serie...",
-  "Loading sources...": "Caricamento delle fonti...",
   "Loading subtitle addons…": "Caricamento degli Add-on per i Sottotitoli…",
   "Loading the catalog": "Caricamento del catalogo",
   "Loading trailer": "Caricamento del trailer",
@@ -18,7 +17,6 @@ const catalog05: Record<string, string> = {
   "Loading your history…": "Caricamento della cronologia…",
   "Loading your library...": "Caricamento della Libreria...",
   "Loading your library…": "Caricamento della Libreria…",
-  "Loading your manga sources": "Caricamento delle fonti manga",
   "Loading {hostname}": "Caricamento di {hostname}",
   "Loading {label}": "Caricamento di {label}",
   "Loading {name}...": "Caricamento di {name}...",
@@ -31,16 +29,12 @@ const catalog05: Record<string, string> = {
     "Carica un file di backup e ripristina esattamente ciò che contiene, senza modificare il resto della configurazione. L'accesso a Stremio su questo dispositivo resta invariato.",
   "Loads full-resolution artwork instead of the lighter, softer version.":
     "Carica le immagini a piena risoluzione invece della versione più leggera e meno definita.",
-  "Loads full-resolution episode artwork (original) instead of lighter w300 images. Turn off for slow connections or low-end devices.":
-    "Carica le immagini originali degli episodi a piena risoluzione invece delle più leggere immagini w300. Disattiva questa opzione con connessioni lente o dispositivi poco potenti.",
   "Loads more of the video ahead of time before playing. Smoother on weak connections, uses a little more memory and takes a moment longer to start.":
     "Carica in anticipo una porzione maggiore del video prima della riproduzione. La riproduzione è più fluida con connessioni instabili, ma usa un po' più di memoria e richiede qualche istante in più per iniziare.",
   Local: "Locale",
   "Local engine": "Motore locale",
   "Local engine address": "Indirizzo del motore locale",
-  "Local folder": "Cartella locale",
   "Local library": "Libreria locale",
-  "Local only": "Solo locale",
   "Local playback preference (Ask / Play local / Stream)":
     "Preferenza per la riproduzione locale (Chiedi / Riproduci in locale / Streaming)",
   "Local storage is full, these ratings live on your account only.":
@@ -54,18 +48,13 @@ const catalog05: Record<string, string> = {
   "Lock player controls ({binding})": "Blocca i controlli del player ({binding})",
   "Lock sidebar tabs": "Blocca le schede della barra laterale",
   "Lock to season server": "Vincola al server della Stagione",
-  "Locked until": "Bloccato fino al",
   "Locks only activate once a PIN is set.":
     "I blocchi si attivano solo dopo aver impostato un PIN.",
-  "Login to Stremio": "Accedi a Stremio",
   Logo: "Logo",
   "Logo & app icon": "Logo e icona dell'app",
   "Logo & icon": "Logo e icona",
-  "Logo URL (optional, auto-detected if blank)":
-    "URL del logo (facoltativo, rilevato automaticamente se vuoto)",
   "Logo position": "Posizione del logo",
   "Logo reset to default": "Logo ripristinato a quello predefinito",
-  "Logo size": "Dimensioni del logo",
   Logos: "Loghi",
   "Logos and backdrops where TMDB comes up empty.":
     "Loghi e sfondi quando TMDB non restituisce risultati.",
@@ -74,28 +63,22 @@ const catalog05: Record<string, string> = {
   "Long Balls %": "Fuoricampo %",
   "Long string with a colon in it. Copy it. Paste it into the":
     "Una lunga stringa con due punti. Copiala. Incollala nel",
-  "Long strip": "Striscia lunga",
   "Long-press the box to paste.": "Tieni premuto il riquadro per incollare.",
   "Long-running comforts and new chapters worth pressing play on.":
     "Serie longeve da ritrovare e nuovi capitoli che meritano la visione.",
   "Longest binge": "Maratona più lunga",
   Look: "Aspetto",
-  "Look any of them up on Charity Navigator":
-    "Cerca una qualsiasi di queste organizzazioni su Charity Navigator",
   "Look at your TV.": "Guarda la TV.",
   "Look at your TV. It is already showing a new code. Scan that one.":
     "Guarda la TV. Mostra già un nuovo codice. Scansiona quello.",
   "Look offline to others": "Mostrati offline agli altri",
   'Looking for "{q}"': 'Ricerca di "{q}"',
-  "Looking for Harbor in your browser, the phone remote, or the manga reader remote? They moved to the Remotes page.":
-    "Cerchi Harbor nel browser, il telecomando sul telefono o quello del lettore manga? Ora sono nella pagina Telecomandi.",
   "Looking for peers…": "Ricerca di peer…",
   "Looking for sources": "Ricerca delle fonti",
   "Looking for sources…": "Ricerca delle fonti…",
   "Looking for subtitles…": "Ricerca dei Sottotitoli…",
   "Looking for who is on screen": "Riconoscimento di chi è sullo schermo",
   "Looking...": "Ricerca...",
-  "Looking…": "Ricerca…",
   "Looks good": "Va bene",
   "Looks like a re-configure of {name}. We'll replace the existing entry so you don't end up with two copies.":
     "Sembra una riconfigurazione di {name}. Sostituiremo la voce esistente per evitare che ne vengano create due copie.",
@@ -115,8 +98,6 @@ const catalog05: Record<string, string> = {
     "Riduci automaticamente il tasso d'interesse della carta",
   "Lower volume (hold Shift for big steps).":
     "Abbassa il volume (tieni premuto Shift per variazioni maggiori).",
-  "Loyalties shatter as the survivors realize the enemy has been among them all along.":
-    "Le alleanze si sgretolano quando i sopravvissuti si rendono conto che il nemico è sempre stato tra loro.",
   "Lunch-break comedies and slow-cooker dramas, ready when you are.":
     "Commedie da pausa pranzo e drammi a fuoco lento, pronti quando vuoi.",
   "M3U URL": "URL M3U",
@@ -126,13 +107,10 @@ const catalog05: Record<string, string> = {
   MAL: "MAL",
   "MAL Client ID": "ID client MAL",
   "MAL Score": "Punteggio MAL",
-  "MAL rows": "Righe MAL",
   MB: "MB",
   MDBList: "MDBList",
   "MDBList API key": "Chiave API MDBList",
   "MDBList · Letterboxd and Trakt scores": "MDBList · Punteggi Letterboxd e Trakt",
-  "MDBList's aggregate score across all sources.":
-    "Punteggio aggregato di MDBList per tutte le fonti.",
   "MGM+": "MGM+",
   "MKV container unsupported": "Contenitore MKV non supportato",
   MLB: "MLB",
@@ -159,7 +137,6 @@ const catalog05: Record<string, string> = {
   "Make it bigger for a TV across the room, smaller for a desk monitor.":
     "Ingrandiscila per una TV vista dall'altra parte della stanza o riducila per un monitor da scrivania.",
   "Make it yours": "Rendilo tuo",
-  "Make one folder for your library.": "Crea un'unica cartella per la tua libreria.",
   "Make sure the Roku is powered on and on the same Wi-Fi as your computer.":
     "Assicurati che il Roku sia acceso e connesso alla stessa rete Wi-Fi del computer.",
   "Make the featured banner on Home bigger and sharper.":
@@ -167,47 +144,28 @@ const catalog05: Record<string, string> = {
   "Make this the primary profile": "Imposta come profilo principale",
   "Make your first collection": "Crea la tua prima raccolta",
   "Make your own": "Creane uno tu",
-  "Make your own in the Theme Studio, or import one a friend shared.":
-    "Creane uno nel Theme Studio oppure importane uno condiviso da un amico.",
-  "Make your own source": "Crea la tua sorgente",
   Manage: "Gestisci",
-  "Manage Servers": "Gestisci server",
   "Manage addon": "Gestisci Add-on",
-  "Manage connection": "Gestisci connessione",
-  "Manage eBook sources": "Gestisci fonti eBook",
   "Manage every place Harbor can read from, whether it lives on disk or across the web.":
     "Gestisci tutte le posizioni da cui Harbor può leggere, sul disco o sul web.",
   "Manage members and posts": "Gestisci membri e post",
-  "Manage profiles": "Gestisci profili",
   "Manage recording": "Gestisci registrazione",
   "Manage subtitle addons in Streaming sources":
     "Gestisci gli Add-on per i sottotitoli in Sorgenti streaming",
   "Managed Plex, Emby, or Jellyfin, running in minutes with no hardware and no Docker.":
     "Plex, Emby o Jellyfin gestiti, operativi in pochi minuti senza hardware né Docker.",
   Manager: "Responsabile",
-  Managers: "Responsabili",
   Manga: "Manga",
-  "Manga adaptation": "Adattamento manga",
-  "Manga browse cache": "Cache di esplorazione dei manga",
-  "Manga cannot be matched to a Harbor title yet, so {n} were left out.":
-    "Non è ancora possibile associare i manga a un titolo Harbor, quindi {n} sono stati esclusi.",
-  "Manga reader remote": "Telecomando del lettore manga",
-  "Manga sources": "Sorgenti manga",
   "Manic Heart": "Cuore frenetico",
   "Manifest URL": "URL del manifest",
   "Manifest URL copied": "URL del manifest copiato",
   "Manual deploy with wrangler": "Distribuzione manuale con wrangler",
-  "Manual mode: clicking Play opens the source picker here.":
-    "Modalità manuale: facendo clic su Riproduci, qui si apre il selettore della sorgente.",
   "Manual offset": "Offset manuale",
   "Manual picker": "Selettore manuale",
   "Manual source FPS": "FPS manuali della sorgente",
-  "Maps HDR down to SDR with bt.2446a. Works on any display. Pick this if HDR looks washed-out or grey.":
-    "Converte l'HDR in SDR con bt.2446a. Funziona su qualsiasi schermo. Scegli questa opzione se l'HDR appare sbiadito o grigio.",
   "Maps HDR sources to SDR using bt.2446a. Recommended on SDR displays.":
     "Converte le sorgenti HDR in SDR con bt.2446a. Consigliato sugli schermi SDR.",
   "Mark all read": "Segna tutto come letto",
-  "Mark as Read": "Segna come letto",
   "Mark as unwatched": "Segna come non visto",
   "Mark as watched": "Segna come visto",
   "Mark season as unwatched": "Segna la stagione come non vista",
@@ -215,12 +173,8 @@ const catalog05: Record<string, string> = {
   "Mark watched": "Segna come visto",
   "Mark watched button": "Pulsante Segna come visto",
   "Mark watched on Trakt": "Segna come visto su Trakt",
-  "Mark watched up to here": "Segna come visto fino a qui",
-  "Marked as read": "Segnato come letto",
-  "Marked as unread": "Segnato come non letto",
   "Marked as watched": "Segnato come visto",
   "Marked watched": "Contrassegnato come visto",
-  "Marks every recurrence of this phrase": "Evidenzia ogni occorrenza di questa frase",
   "Marks movies and shows across Home, the catalogs, and detail pages when a matching file already exists in your local library.":
     "Contrassegna film e serie nella Home, nei cataloghi e nelle pagine dei dettagli quando nella libreria locale esiste già un file corrispondente.",
   Marquee: "Testo scorrevole",
@@ -232,12 +186,10 @@ const catalog05: Record<string, string> = {
   "Match evidence": "Elementi di corrispondenza",
   "Match the picture quality to your computer, smooth out weak connections, and fine-tune the mpv engine with plain-language controls.":
     "Adatta la qualità dell'immagine al computer, stabilizza le connessioni deboli e regola con precisione il motore mpv tramite comandi intuitivi.",
-  "Match this computer": "Adatta a questo computer",
   "Match with TMDB": "Associa con TMDB",
   Matched: "Associato",
   "Matching moments": "Momenti corrispondenti",
   "Matching the details": "Confronto dei dettagli",
-  "Matching titles to Harbor": "Associazione dei titoli a Harbor",
   Max: "Max",
   "Max badges per card": "Numero massimo di badge per scheda",
   "Max scores per card": "Numero massimo di punteggi per scheda",
@@ -259,21 +211,16 @@ const catalog05: Record<string, string> = {
   Members: "Membri",
   "Men of History": "Uomini della storia",
   Menu: "Menu",
-  "Menu / Options": "Menu / Opzioni",
-  "Menu items": "Voci di menu",
   Merged: "Unito",
   Message: "Messaggio",
   Metacritic: "Metacritic",
   Metadata: "Metadati",
-  "Metadata & translation": "Metadati e traduzione",
   "Metadata export": "Esportazione dei metadati",
   "Metadata language": "Lingua dei metadati",
   "Metadata providers": "Fornitori di metadati",
   "Metadata providers (TMDB, OMDb, RPDB, MDBList, Fanart, TVDB)":
     "Fornitori di metadati (TMDB, OMDb, RPDB, MDBList, Fanart, TVDB)",
   Metascore: "Metascore",
-  "Metascore (0-100), colored green / yellow / red.":
-    "Metascore (0-100), in verde / giallo / rosso.",
   Mexico: "Messico",
   "Midday Lineup": "Palinsesto di mezzogiorno",
   "Middle-earth Maker": "Creatore della Terra di Mezzo",
@@ -286,12 +233,8 @@ const catalog05: Record<string, string> = {
   Minecraft: "Minecraft",
   Minimal: "Minimale",
   "Minimal source rows": "Righe delle sorgenti minimali",
-  "Minimize panel": "Riduci a icona il pannello",
-  "Minimize to preview (Esc)": "Riduci ad anteprima (Esc)",
   "Minimum file size": "Dimensione minima del file",
   "Minimum file size (local scan)": "Dimensione minima del file (scansione locale)",
-  "Mirror plays + ratings to Trakt.tv. Uses Trakt's device flow: enter a short code in your browser.":
-    "Sincronizza riproduzioni e valutazioni con Trakt.tv. Usa il flusso per dispositivi di Trakt: inserisci un breve codice nel browser.",
   "Missing TMDB Key": "Chiave TMDB mancante",
   "Mix surround sound down to stereo": "Converti l'audio surround in stereo",
   "Mob & Cops": "Gangster e poliziotti",
@@ -319,7 +262,6 @@ const catalog05: Record<string, string> = {
   "Modern Warfare": "Guerra moderna",
   Mon: "Lun",
   Mono: "Mono",
-  "Monochrome (White)": "Monocromatico (bianco)",
   "Month to month, cancel anytime, and you can try the whole thing for $1 for a week.":
     "Pagamento mensile, disdici quando vuoi e prova tutto per una settimana a $1.",
   More: "Altro",
@@ -328,19 +270,15 @@ const catalog05: Record<string, string> = {
   "More Movies": "Altri film",
   "More Series": "Altre serie",
   "More actions": "Altre azioni",
-  "More avatars coming soon": "Altri avatar in arrivo",
-  "More by {author}": "Altro di {author}",
   "More episodes": "Altri episodi",
   "More for {name}": "Altro per {name}",
   "More from a Favorite Director": "Altro da un regista preferito",
   "More info": "Maggiori informazioni",
   "More like this": "Titoli simili",
-  "More of what you love.": "Più di ciò che ami.",
   "More options": "Altre opzioni",
   "More picture shaders": "Altri shader per l'immagine",
   "More ratings": "Altre valutazioni",
   "More shaders": "Altri shader",
-  "More soon": "Presto altre novità",
   "More stories like these": "Altre storie come queste",
   "More subtitle options": "Altre opzioni per i sottotitoli",
   "More timing controls": "Altri controlli di sincronizzazione",
@@ -348,22 +286,17 @@ const catalog05: Record<string, string> = {
   "More {category}": "Altri contenuti: {category}",
   "Morning Lineup": "Palinsesto del mattino",
   "Most Heartwarming Scene": "Scena più commovente",
-  "Most Popular": "Più popolari",
   "Most Popular on MAL": "Più popolari su MAL",
   "Most common cause: this account is at its max simultaneous connections. Close other devices and players using these credentials.":
     "La causa più comune è che questo account ha raggiunto il numero massimo di connessioni simultanee. Chiudi gli altri dispositivi e lettori che usano queste credenziali.",
-  "Most computers · the default": "La maggior parte dei computer · impostazione predefinita",
-  "Most installed": "Più installati",
   "Most popular": "Più popolari",
   "Most popular performers right now": "Interpreti più popolari del momento",
   "Most popular, critically acclaimed, award winners and more":
     "I più popolari, acclamati dalla critica, premiati e non solo",
-  "Most read right now": "I più letti del momento",
   "Most seeders": "Più seeder",
   "Most starred in 24 hours": "Con più stelle nelle ultime 24 ore",
   "Most-anticipated upcoming releases on Trakt": "Le uscite più attese in arrivo su Trakt",
   "Motion smoothing": "Fluidità del movimento",
-  "Mouse tracker": "Tracciamento del mouse",
   Move: "Sposta",
   "Move Harbor by dragging any empty space on a page, not just the top bar. Leave this off to keep clicks inside pages from nudging the window.":
     "Sposta Harbor trascinando qualsiasi spazio vuoto della pagina, non solo la barra superiore. Lascia disattivata questa opzione per evitare che i clic nelle pagine spostino la finestra.",
@@ -391,8 +324,6 @@ const catalog05: Record<string, string> = {
   Movie: "Film",
   "Movie Magic": "Magia del cinema",
   "Movie's too new": "Film troppo recente",
-  "Movie's too new. Subtitles haven't been published yet.":
-    "Il film è troppo recente. I sottotitoli non sono ancora stati pubblicati.",
   Movies: "Film",
   "Movies & Specials": "Film e speciali",
   "Movies & TV": "Film e TV",
@@ -409,25 +340,21 @@ const catalog05: Record<string, string> = {
   "Moving the window": "Spostamento della finestra",
   "Much better": "Molto meglio",
   "Much worse": "Molto peggio",
-  "Multi-view": "Vista multipla",
   Multiview: "Vista multipla",
   Music: "Musica",
   "Music Documentaries": "Documentari musicali",
   "Music Films": "Film musicali",
   "Music Roles": "Ruoli musicali",
   "Music by": "Musiche di",
-  "Music search needs an API key before it can run.": "Per cercare musica serve una chiave API.",
   "Must Protect": "Da proteggere",
   "Must Protect Character": "Personaggio da proteggere",
   Mute: "Disattiva audio",
   "Mute / Unmute": "Attiva/disattiva audio",
   "Mute all profile songs": "Disattiva tutti i brani dei profili",
   "Mute or unmute audio.": "Attiva o disattiva l'audio.",
-  "Mute page-turn sound": "Disattiva il suono del cambio pagina",
   "Mute trailer": "Disattiva l'audio del trailer",
   "Mute · M": "Disattiva audio · M",
   Muted: "Audio disattivato",
-  "Muted text": "Testo attenuato",
   My: "I miei",
   "My Library": "La mia raccolta",
   "My Library shows upcoming episodes from the shows you've saved on Stremio. Sign in to wire it up.":
@@ -441,20 +368,15 @@ const catalog05: Record<string, string> = {
   "My Watchlist": "La mia lista",
   "My collection": "La mia collezione",
   "My collections": "Le mie collezioni",
-  "My eBooks": "I miei eBook",
   "My filter": "Il mio filtro",
   "My layout": "Il mio layout",
   "My library": "La mia raccolta",
-  "My list": "La mia lista",
-  "My lists": "Le mie liste",
   "My playlist": "La mia playlist",
   "My provider": "Il mio provider",
   MyAnimeList: "MyAnimeList",
   "MyAnimeList scores for anime titles.": "Punteggi MyAnimeList per i titoli anime.",
   "MyAnimeList scores for anime titles. RPDB doesn't cover anime, so this stays an opt-in.":
     "Punteggi MyAnimeList per i titoli anime. RPDB non include gli anime, quindi questa opzione resta disattivata per impostazione predefinita.",
-  "MyAnimeList scores for anime titles. RPDB doesn't cover anime, so this stays optional.":
-    "Punteggi MyAnimeList per i titoli anime. RPDB non include gli anime, quindi questa opzione resta facoltativa.",
   Mystery: "Mistero",
   NASCAR: "NASCAR",
   NAVIGATION: "NAVIGAZIONE",
@@ -466,41 +388,27 @@ const catalog05: Record<string, string> = {
   NHL: "NHL",
   NNEDI3: "NNEDI3",
   "NNEDI3 neural upscaler": "Upscaler neurale NNEDI3",
-  "NSFW. Hidden until enabled.": "NSFW. Nascosto finché non viene abilitato.",
   "NVIDIA Image Scaling. A light spatial upscaler and sharpener, an alternative to FSR that runs well on any GPU.":
     "NVIDIA Image Scaling. Un upscaler spaziale leggero con filtro di nitidezza, alternativo a FSR e adatto a qualsiasi GPU.",
   "NVIDIA NIS": "NVIDIA NIS",
   "NVIDIA NIS upscaler": "Upscaler NVIDIA NIS",
   Name: "Nome",
-  "Name (e.g. REMUX)": "Nome (es. REMUX)",
-  "Name (optional)": "Nome (facoltativo)",
   "Name each file after its award ID. Harbor resizes them and skips anything it cannot match.":
     "Assegna a ogni file il relativo ID del premio. Harbor li ridimensiona e ignora quelli che non riesce ad associare.",
-  "Name each file after its slot": "Assegna a ogni file il nome del relativo slot",
   'Name each image file after its award ID and put them in a .zip, then use "Import a .zip pack" above. No JSON, no hosting needed. Harbor matches each file to its award, stores it locally, resizes it, and skips anything it doesn\'t recognize.':
     'Assegna a ogni file immagine il relativo ID del premio e inseriscili in un file .zip, poi usa "Importa un pacchetto .zip" qui sopra. Non servono JSON né hosting. Harbor associa ogni file al relativo premio, lo archivia in locale, lo ridimensiona e ignora quelli che non riconosce.',
   "Name it, tick the resolutions, sources, codecs and audio you want, and leave the rest blank.":
     "Dagli un nome, seleziona le risoluzioni, le sorgenti, i codec e l'audio desiderati e lascia vuoto il resto.",
   "Name this collection": "Dai un nome a questa collezione",
-  "Name your files, drop them in, done.":
-    "Assegna un nome ai file, trascinali qui e il gioco è fatto.",
-  "Name your first template": "Dai un nome al tuo primo modello",
   "Name your look": "Dai un nome al tuo stile",
-  "Name your theme": "Dai un nome al tema",
   "Names behind the biggest productions": "I nomi dietro le produzioni più importanti",
-  "Naming guide": "Guida alla denominazione",
-  "Native libmpv": "libmpv nativo",
-  "Native to Harbor. No RPDB or ratings addon needed.":
-    "Integrato in Harbor. Non servono RPDB né Add-on per le valutazioni.",
   "Native webview playback. Smooth and integrated, but limited codec coverage.":
     "Riproduzione nativa nella webview. Fluida e integrata, ma con supporto limitato per i codec.",
-  "Native-style hybrid bar": "Barra ibrida in stile nativo",
   "Native/Japanese": "Originale/giapponese",
   "Nature Films": "Film sulla natura",
   Nav: "Nav",
   Navigation: "Navigazione",
   "Navigation and selection are silent": "Navigazione e selezione silenziose",
-  "Navigation items": "Elementi di navigazione",
   "Nebula Award Winners": "Vincitori del premio Nebula",
   "Needs an API key": "Richiede una chiave API",
   "Needs an external subtitle": "Richiede sottotitoli esterni",
@@ -526,11 +434,7 @@ const catalog05: Record<string, string> = {
   "Never contact the community server in either direction. Nothing is looked up and nothing is contributed from this device.":
     "Non contattare mai il server della community, né in entrata né in uscita. Da questo dispositivo non viene cercato né condiviso nulla.",
   "Never hide the next episode": "Non nascondere mai l'episodio successivo",
-  "Never target official or licensed publisher sites.":
-    "Non prendere mai di mira siti ufficiali o di editori autorizzati.",
-  Nevermind: "Lascia perdere",
   New: "Nuovo",
-  "New & notable": "Novità da non perdere",
   "New Anime Releases": "Nuove uscite anime",
   "New Episodes": "Nuovi episodi",
   "New Episodes row": "Riga Nuovi episodi",
@@ -542,10 +446,6 @@ const catalog05: Record<string, string> = {
   "New Year, New Stories": "Anno nuovo, storie nuove",
   "New badge unlocked": "Nuovo badge sbloccato",
   "New collection": "Nuova collezione",
-  "New downloads are saved here. Chapters you already saved stay where they are.":
-    "I nuovi download vengono salvati qui. I capitoli già salvati restano dove sono.",
-  "New episode released since you last watched":
-    "Nuovo episodio uscito dall'ultima volta che hai guardato la serie",
   "New episodes": "Nuovi episodi",
   "New filter": "Nuovo filtro",
   "New hover style": "Nuovo stile al passaggio del mouse",
@@ -554,21 +454,16 @@ const catalog05: Record<string, string> = {
   "New look name": "Nome del nuovo stile",
   "New password": "Nuova password",
   "New profile": "Nuovo profilo",
-  "New profile comment": "Nuovo commento sul profilo",
   "New releases": "Nuove uscite",
   "New rule": "Nuova regola",
   "New seasons": "Nuove stagioni",
   "New shows and anime premiering this month, from Simkl":
     "Nuove serie e nuovi anime in anteprima questo mese, da Simkl",
-  "New template name": "Nome del nuovo modello",
   "New this week": "Novità della settimana",
   "New thread": "Nuova discussione",
   "New to the chart": "Novità in classifica",
-  "New versions are ready for themes you saved.":
-    "Sono disponibili nuove versioni dei temi che hai salvato.",
   "New voyage": "Nuovo viaggio",
   Newest: "Più recenti",
-  "Newest first": "Prima i più recenti",
   News: "Notizie",
   Next: "Avanti",
   "Next Episode": "Episodio successivo",
@@ -576,12 +471,10 @@ const catalog05: Record<string, string> = {
   "Next and Previous behavior": "Comportamento di Successivo e Precedente",
   "Next and Previous follow this show": "Successivo e Precedente seguono questa serie",
   "Next and Previous follow your queue": "Successivo e Precedente seguono la tua coda",
-  "Next chapter": "Capitolo successivo",
   "Next episode": "Episodio successivo",
   "Next episode prompt": "Avviso per l'episodio successivo",
   "Next episode prompt & auto-play": "Avviso per l'episodio successivo e riproduzione automatica",
   "Next featured": "Contenuto in evidenza successivo",
-  "Next featured book": "Libro in evidenza successivo",
   "Next frame": "Fotogramma successivo",
   "Next image": "Immagine successiva",
   "Next in {days}d {hours}h": "Tra {days}g {hours}h",
@@ -606,8 +499,6 @@ const catalog05: Record<string, string> = {
     "Nessun dispositivo Chromecast, DLNA o Roku trovato. Assicurati che la TV sia accesa, attiva e connessa alla stessa rete Wi-Fi.",
   "No Cloudflare accounts found for this token.":
     "Nessun account Cloudflare trovato per questo token.",
-  "No Docker, no server, nothing to configure.":
-    "Niente Docker, niente server, niente da configurare.",
   "No EPG channels match. This playlist's EPG source may be empty.":
     "Nessun canale EPG corrispondente. La sorgente EPG di questa playlist potrebbe essere vuota.",
   "No Frills": "Senza fronzoli",
@@ -618,35 +509,20 @@ const catalog05: Record<string, string> = {
     "Niente JavaScript. Script, gestori inline e URL javascript: vengono rimossi.",
   "No Label": "Nessuna etichetta",
   "No PIN set.": "Nessun PIN impostato.",
-  "No Simkl history yet.": "Ancora nessuna cronologia Simkl.",
   "No Simkl premieres this month": "Nessuna première Simkl questo mese",
-  "No Suwayomi server at this address": "Nessun server Suwayomi a questo indirizzo",
   "No Way Out": "Nessuna via d'uscita",
-  "No Wi-Fi address yet. Other devices cannot reach this computer.":
-    "Ancora nessun indirizzo Wi-Fi. Gli altri dispositivi non possono raggiungere questo computer.",
-  "No adaptations found.": "Nessun adattamento trovato.",
   "No addons are synced to this account yet.":
     "Nessun Add-on ancora sincronizzato con questo account.",
   "No addons installed yet": "Nessun Add-on ancora installato",
   "No affiliation, no referral links, and Harbor gets nothing from these. They are just places where money goes further than it does here.":
     "Nessuna affiliazione, nessun link di referral e Harbor non ci guadagna nulla. Sono solo posti in cui il denaro vale più che qui.",
-  "No approved themes yet": "Ancora nessun tema approvato",
   "No art": "Nessuna immagine",
   "No artists match that search": "Nessun artista corrisponde alla ricerca",
   "No audio: this stream's audio format (likely Dolby or DTS) is not supported by the HTML5 engine.":
     "Audio assente: il formato audio di questo stream, probabilmente Dolby o DTS, non è supportato dal motore HTML5.",
-  "No automations yet. Hit New rule to wire one up.":
-    "Ancora nessuna automazione. Premi Nuova regola per configurarne una.",
-  "No background image": "Nessuna immagine di sfondo",
   "No backups yet. Press the button above to save your first one.":
     "Ancora nessun backup. Premi il pulsante qui sopra per salvare il primo.",
   "No badges earned yet": "Ancora nessun badge ottenuto",
-  "No badges match this title.": "Nessun badge corrisponde a questo titolo.",
-  "No badges to show yet": "Ancora nessun badge da mostrare",
-  "No bookmarks yet. Save your spot with the button above, in any reading mode.":
-    "Ancora nessun segnalibro. Salva il punto di lettura con il pulsante qui sopra, in qualsiasi modalità di lettura.",
-  "No bookmarks yet. Save your spot with the button above.":
-    "Ancora nessun segnalibro. Salva il punto di lettura con il pulsante qui sopra.",
   "No books match that search": "Nessun libro corrisponde alla ricerca",
   "No cast information for this title.": "Nessuna informazione sul cast per questo titolo.",
   "No cast photos are available for this title.":
@@ -659,45 +535,26 @@ const catalog05: Record<string, string> = {
   "No channels match": "Nessun canale corrisponde",
   "No channels match. Try a different category or clear the search.":
     "Nessun canale corrisponde. Prova un'altra categoria o cancella la ricerca.",
-  "No chapters available in {lang} from this source.":
-    "Nessun capitolo disponibile in {lang} da questa fonte.",
-  "No chapters match your search.": "Nessun capitolo corrisponde alla ricerca.",
-  "No collections were found in the installed source catalog.":
-    "Nessuna raccolta trovata nel catalogo della fonte installata.",
   "No collections yet. Add a collections addon to browse curated sets.":
     "Ancora nessuna raccolta. Aggiungi un Add-on per le raccolte per sfogliare selezioni curate.",
   "No comments yet": "Ancora nessun commento",
-  "No comments yet. Be the first to say hello.": "Ancora nessun commento. Scrivi tu per primo.",
-  "No comments yet. Start the conversation.": "Ancora nessun commento. Avvia la conversazione.",
-  "No community themes yet": "Ancora nessun tema della community",
-  "No community themes yet. Be the first to share one.":
-    "Ancora nessun tema della community. Sii il primo a condividerne uno.",
   "No controllers detected. Connect one over USB or Bluetooth.":
     "Nessun controller rilevato. Collegane uno tramite USB o Bluetooth.",
   "No correction": "Nessuna correzione",
   "No correction (default)": "Nessuna correzione (predefinita)",
-  "No corrupted anime found. You're clean.": "Nessun anime danneggiato trovato. È tutto a posto.",
   "No credits available": "Nessun credito disponibile",
   "No crew information for this title.": "Nessuna informazione sulla troupe per questo titolo.",
-  "No custom code yet.": "Ancora nessun codice personalizzato.",
   "No custom rules yet. Add one below, or install a pack to bring some in.":
     "Ancora nessuna regola personalizzata. Aggiungine una qui sotto oppure installa un pacchetto per importarne alcune.",
   "No data shipped for this award yet.": "Non sono ancora disponibili dati per questo premio.",
-  "No data shipped for this award yet. Re-run":
-    "Non sono ancora disponibili dati per questo premio. Esegui di nuovo",
   "No date": "Nessuna data",
   "No debrid configured": "Nessun servizio debrid configurato",
   "No description available.": "Nessuna descrizione disponibile.",
-  "No description is available for this eBook.":
-    "Non è disponibile alcuna descrizione per questo eBook.",
   "No details available for this person.": "Nessun dettaglio disponibile su questa persona.",
-  "No dimensions set. This filter matches every stream.":
-    "Nessuna dimensione impostata. Questo filtro include tutti gli stream.",
   "No dot, just the bar.": "Niente punto, solo la barra.",
   "No downloadable episode files were found in this season package. Pick another package.":
     "Nessun file di episodio scaricabile trovato nel pacchetto di questa stagione. Scegli un altro pacchetto.",
   "No downloads yet": "Ancora nessun download",
-  "No eBooks found.": "Nessun eBook trovato.",
   "No entries on your AniList lists yet.": "Ancora nessun elemento nelle tue liste AniList.",
   "No entries on your MyAnimeList lists yet.":
     "Ancora nessun elemento nelle tue liste MyAnimeList.",
@@ -710,8 +567,6 @@ const catalog05: Record<string, string> = {
   "No events available yet.": "Ancora nessun evento disponibile.",
   "No extensions match your search": "Nessun Add-on corrisponde alla ricerca",
   "No favorites yet": "Ancora nessun preferito",
-  "No favorites yet. Save a movie or show to see it here.":
-    "Ancora nessun preferito. Salva un film o una serie per vederli qui.",
   "No favorites yet. Star a channel to pin it here.":
     "Ancora nessun preferito. Contrassegna un canale con una stella per fissarlo qui.",
   "No files from your computer yet. Add a folder in Settings.":
@@ -723,42 +578,26 @@ const catalog05: Record<string, string> = {
     "Nessun filtro. Tutti i bitrate hanno la stessa priorità.",
   "No filter. Home shows every language.":
     "Nessun filtro. Nella Home vengono mostrate tutte le lingue.",
-  "No filtering": "Nessun filtro",
-  "No filtering. Every stream every addon returns shows up, including obvious junk. You'll be on your own.":
-    "Nessun filtro. Verranno mostrati tutti gli stream restituiti da ogni Add-on, inclusi quelli chiaramente indesiderati. Dovrai cavartela da solo.",
   "No filters": "Nessun filtro",
   "No filters yet": "Ancora nessun filtro",
-  "No forms or popups. The canvas cannot navigate the page.":
-    "Niente moduli o popup. La tela non può cambiare pagina.",
   "No frames stored yet. They'll appear here as you watch things.":
     "Ancora nessun fotogramma salvato. Appariranno qui durante la visione.",
   "No friends to show yet": "Ancora nessun amico da mostrare",
-  "No friends yet": "Ancora nessun amico",
   "No games match that search": "Nessun gioco corrisponde alla ricerca",
-  "No groups match “{q}”": "Nessun gruppo corrisponde a “{q}”",
   "No history yet": "Ancora nessuna cronologia",
   "No history yet.": "Ancora nessuna cronologia.",
-  "No icon (text only)": "Nessuna icona (solo testo)",
-  "No icons match that search. Try Upload.":
-    "Nessuna icona corrisponde alla ricerca. Prova Carica.",
   "No installed addon matches that.": "Nessun Add-on installato corrisponde alla ricerca.",
   "No issues found. Your anime library looks clean.":
     "Nessun problema trovato. La tua raccolta di anime è in ordine.",
   "No items found in this section.": "Nessun elemento trovato in questa sezione.",
   "No language matches that search.": "Nessuna lingua corrisponde alla ricerca.",
   "No limit": "Nessun limite",
-  "No links added yet.": "Ancora nessun link aggiunto.",
-  "No lists featured yet": "Ancora nessuna lista in evidenza",
-  "No lists saved yet.": "Ancora nessuna lista salvata.",
-  "No lists to show": "Nessuna lista da mostrare",
   "No lists yet": "Ancora nessuna lista",
-  "No lists yet. Create your first one below.": "Ancora nessuna lista. Crea la prima qui sotto.",
   "No live or upcoming games right now.": "Nessuna partita in diretta o in programma al momento.",
   "No local episodes in this season.": "Nessun episodio locale in questa stagione.",
   "No location": "Nessuna posizione",
   "No locks. All sidebar tabs open without a PIN.":
     "Nessun blocco. Tutte le schede della barra laterale si aprono senza PIN.",
-  "No manga found": "Nessun manga trovato",
   "No match found": "Nessun risultato trovato",
   "No matches": "Nessun risultato",
   'No matches for "{query}"': 'Nessun risultato per "{query}"',
@@ -766,8 +605,6 @@ const catalog05: Record<string, string> = {
   "No matches yet. Try another title.": "Ancora nessun risultato. Prova un altro titolo.",
   "No matches.": "Nessun risultato.",
   "No matches. Try a different search.": "Nessun risultato. Prova una ricerca diversa.",
-  "No matches. Try another title.": "Nessun risultato. Prova un altro titolo.",
-  "No matching voices": "Nessuna voce corrispondente",
   "No metadata addon detected. Harbor is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.":
     "Nessun Add-on per i metadati rilevato. Harbor userà Cinemeta per continuare a caricare i titoli, ma riattivalo a meno che tu non ne stia installando uno.",
   "No more films to add. Start with what you picked.":
@@ -776,8 +613,6 @@ const catalog05: Record<string, string> = {
   "No movies here.": "Nessun film qui.",
   'No movies match "{query}".': 'Nessun film corrisponde a "{query}".',
   "No movies to show yet": "Ancora nessun film da mostrare",
-  "No nested iframes, objects, or embeds.":
-    "Niente iframe annidati, oggetti o contenuti incorporati.",
   "No network address": "Nessun indirizzo di rete",
   "No new subtitles found beyond what is already listed.":
     "Non sono stati trovati nuovi sottotitoli oltre a quelli già elencati.",
@@ -801,60 +636,42 @@ const catalog05: Record<string, string> = {
   "No profile": "Nessun profilo",
   "No program info": "Nessuna informazione sul programma",
   "No program info available": "Nessuna informazione disponibile sul programma",
-  "No public groups yet": "Ancora nessun gruppo pubblico",
   "No quality label": "Nessuna indicazione della qualità",
-  "No ratings yet": "Ancora nessuna valutazione",
   "No recent activity": "Nessuna attività recente",
   "No recent activity yet": "Ancora nessuna attività recente",
   "No reminders yet. Use the clock on a show's page to get told about new episodes and seasons.":
     "Ancora nessun promemoria. Usa l'orologio nella pagina di una serie per ricevere notifiche sui nuovi episodi e sulle nuove stagioni.",
-  "No repositories yet. Add one above to browse eBook extensions.":
-    "Ancora nessun repository. Aggiungine uno qui sopra per sfogliare gli Add-on per eBook.",
-  "No repositories yet. Add one above to start browsing plugins.":
-    "Ancora nessun repository. Aggiungine uno qui sopra per iniziare a sfogliare i plugin.",
   "No response": "Nessuna risposta",
   "No results found.": "Nessun risultato trovato.",
   "No reviews from your friends for this film.":
     "Nessuna recensione dei tuoi amici per questo film.",
   "No reviews yet.": "Ancora nessuna recensione.",
   "No rules match your search.": "Nessuna regola corrisponde alla ricerca.",
-  "No saved filters yet. Hit New filter to build one.":
-    "Ancora nessun filtro salvato. Premi Nuovo filtro per crearne uno.",
-  "No saved passages yet.": "Ancora nessun brano salvato.",
   "No saved profiles yet.": "Ancora nessun profilo salvato.",
   "No season package found": "Nessun pacchetto per la stagione trovato",
   "No series found": "Nessuna serie trovata",
   "No series to show yet": "Ancora nessuna serie da mostrare",
   "No services reported.": "Nessun servizio segnalato.",
-  "No shared collections yet": "Ancora nessuna raccolta condivisa",
   "No shows here.": "Nessuna serie qui.",
   'No shows match "{query}".': 'Nessuna serie corrisponde a "{query}".',
   "No source returned a stream": "Nessuna fonte ha restituito uno stream",
   "No source was found for any of these episodes. Try refreshing or another addon.":
     "Non è stata trovata alcuna fonte per nessuno di questi episodi. Prova ad aggiornare o a usare un altro Add-on.",
   "No sources": "Nessuna fonte",
-  "No sources cached": "Nessuna fonte nella cache",
   "No sources found": "Nessuna fonte trovata",
   "No sources found for this episode.": "Nessuna fonte trovata per questo episodio.",
   "No sources loaded for this title yet.":
     "Non è stata ancora caricata alcuna fonte per questo titolo.",
   "No sources match these filters": "Nessuna fonte corrisponde a questi filtri",
-  "No sources match your filter": "Nessuna fonte corrisponde al filtro",
   "No sources match your filter. Showing all sources.":
     "Nessuna fonte corrisponde al filtro. Vengono mostrate tutte le fonti.",
   "No status": "Nessuno stato",
-  "No story summary is available for this eBook.":
-    "Non è disponibile alcun riassunto della trama per questo eBook.",
   "No streaming sources yet": "Ancora nessuna fonte di streaming",
   "No streams match": "Nessuno stream corrisponde",
-  "No styling": "Nessuno stile",
-  "No subscription needed. Quality varies.": "Nessun abbonamento richiesto. La qualità varia.",
-  "No subtitle cues available": "Nessuna battuta dei sottotitoli disponibile",
   "No subtitle languages set": "Nessuna lingua dei sottotitoli impostata",
   "No subtitles": "Nessun sottotitolo",
   "No subtitles found yet. Try the search at the bottom.":
     "Ancora nessun sottotitolo trovato. Prova la ricerca in basso.",
-  "No subtitles found.": "Nessun sottotitolo trovato.",
   "No subtitles found. Start anyway, Harbor keeps looking while you watch.":
     "Nessun sottotitolo trovato. Avvia comunque: Harbor continuerà a cercare durante la visione.",
   "No subtitles found. Try another title above, or adjust the season and episode.":
@@ -863,8 +680,6 @@ const catalog05: Record<string, string> = {
   "No tabs selected": "Nessuna scheda selezionata",
   "No ads, no tracking. Your data stays on your device unless you turn on sync.":
     "Niente pubblicità, niente tracciamento. I tuoi dati restano sul dispositivo, a meno che tu non attivi la sincronizzazione.",
-  "No themes match your search.": "Nessun tema corrisponde alla ricerca.",
-  "No themes to share yet": "Ancora nessun tema da condividere",
   "No threads for this title yet.": "Ancora nessuna discussione per questo titolo.",
   "No timing change was needed. This subtitle already matches the audio.":
     "Non è stato necessario modificare la sincronizzazione. Questi sottotitoli sono già sincronizzati con l'audio.",
@@ -885,18 +700,12 @@ const catalog05: Record<string, string> = {
   "No winners match these filters.": "Nessun vincitore corrisponde a questi filtri.",
   "No {kind} releases this month. Try a different filter.":
     "Nessuna uscita di tipo {kind} questo mese. Prova un altro filtro.",
-  "Nobody has shared a collection yet.": "Nessuno ha ancora condiviso una raccolta.",
-  "Nobody told the sea.": "Nessuno l'ha detto al mare.",
   Noir: "Noir",
-  "Noir cards": "Schede noir",
   Nom: "Nome",
   Nomination: "Candidatura",
   Nominations: "Candidature",
   Nominee: "Candidato",
-  "Non-fiction": "Saggistica",
   None: "Nessuno",
-  "None installed yet. Add Stremio subtitle addons under Streaming sources.":
-    "Nessuno ancora installato. Aggiungi Add-on per sottotitoli di Stremio in Sorgenti streaming.",
   "None of Trakt's most-anticipated upcoming releases land in this month. Try a different month.":
     "Nessuna delle uscite più attese su Trakt è prevista per questo mese. Prova un altro mese.",
   "None of your addons returned a downloadable package for {season}. Harbor can still fetch the episodes one at a time, or you can refresh the sources.":
@@ -905,13 +714,10 @@ const catalog05: Record<string, string> = {
     "Nessuno dei tuoi Add-on ha restituito un pacchetto scaricabile per {season}. Aggiorna le sorgenti o controlla le impostazioni delle sorgenti.",
   "None yet": "Ancora nessuno",
   Nord: "Nord",
-  "Nord sidebar": "Barra laterale Nord",
   Normal: "Normale",
   "Normalize embedded subtitle size": "Uniforma le dimensioni dei sottotitoli integrati",
   "Normalize loudness": "Normalizza il volume",
   Norwegian: "Norvegese",
-  "Not allowed": "Non consentito",
-  "Not available": "Non disponibile",
   "Not connected": "Non connesso",
   "Not connected to your computer": "Non connesso al computer",
   "Not copied: {what}": "Non copiato: {what}",
@@ -920,13 +726,11 @@ const catalog05: Record<string, string> = {
   "Not enough rated work yet": "Non ci sono ancora abbastanza titoli valutati",
   "Not here? Add a custom award type on the previous screen and name its file anything you like.":
     "Non c'è? Aggiungi un tipo di premio personalizzato nella schermata precedente e assegna al file il nome che preferisci.",
-  "Not in this source": "Non presente in questa fonte",
   "Not installed": "Non installato",
   "Not interested": "Non mi interessa",
   "Not now": "Non ora",
   "Not officially released yet. Click to search anyway in case of an early release.":
     "Non è ancora uscito ufficialmente. Fai clic per cercarlo comunque, nel caso sia uscito in anticipo.",
-  "Not on this source": "Non disponibile su questa sorgente",
   "Not out yet": "Non ancora uscito",
   "Not provided": "Non fornito",
   "Not quit without long notice": "Non dimetterti senza un lungo preavviso",
@@ -962,8 +766,6 @@ const catalog05: Record<string, string> = {
   'Nothing found for "{q}"': 'Nessun risultato per "{q}"',
   'Nothing found for "{q}". {n} of your addons did not answer.':
     'Nessun risultato per "{q}". {n} dei tuoi Add-on non hanno risposto.',
-  "Nothing found here": "Nessun risultato qui",
-  "Nothing found.": "Nessun risultato.",
   "Nothing from your library lands this month. Toggle Watchlist off to see all releases.":
     "Nessun titolo della tua raccolta esce questo mese. Disattiva il filtro Lista per vedere tutte le uscite.",
   "Nothing from your library this month": "Nessun titolo della tua raccolta questo mese",
@@ -983,18 +785,14 @@ const catalog05: Record<string, string> = {
   "Nothing left in today's picks": "Hai esaurito i consigli di oggi",
   "Nothing left to confirm while P2P is disabled.":
     "Non resta nulla da confermare finché il P2P è disattivato.",
-  "Nothing left to post after removing links.":
-    "Dopo la rimozione dei link non resta nulla da pubblicare.",
   "Nothing matched this filter. Try another category or change your region in Settings.":
     "Nessuna corrispondenza con questo filtro. Prova un'altra categoria o cambia la regione nelle Impostazioni.",
   "Nothing matched. Try the franchise's first film name.":
     "Nessuna corrispondenza. Prova con il titolo del primo film della saga.",
   "Nothing on Simkl this month": "Nessun titolo su Simkl questo mese",
   "Nothing on Trakt this month": "Nessun titolo su Trakt questo mese",
-  "Nothing on your Simkl plan-to-watch yet.": "La tua Lista Da guardare su Simkl è ancora vuota.",
   "Nothing on your TV changes until you confirm you have saved this.":
     "Sulla TV non cambia nulla finché non confermi di aver salvato questa configurazione.",
-  "Nothing posted yet": "Non è stato ancora pubblicato nulla",
   "Nothing saved on Trakt yet.": "Non hai ancora salvato nulla su Trakt.",
   "Nothing saved yet. Add a title from any details page.":
     "Non hai ancora salvato nulla. Aggiungi un titolo da una pagina dei dettagli.",
@@ -1015,11 +813,8 @@ const catalog05: Record<string, string> = {
   "Nothing to show here right now.": "Al momento non c'è nulla da mostrare qui.",
   "Nothing to show here yet.": "Qui non c'è ancora nulla da mostrare.",
   "Nothing to show yet": "Ancora nulla da mostrare",
-  "Nothing tracked on Simkl yet": "Non hai ancora monitorato nulla su Simkl",
   "Nothing until next year begins": "Nessuna retribuzione fino all'inizio dell'anno successivo",
   "Nothing usable in that file": "Niente di utilizzabile in quel file",
-  "Nothing was imported": "Non è stato importato nulla",
-  "Nothing was saved.": "Non è stato salvato nulla.",
   "Nothing watched yet": "Non hai ancora guardato nulla",
   "Nothing watched yet.": "Non hai ancora guardato nulla.",
   "Nothing watched yet. Press play on something.":
@@ -1036,14 +831,11 @@ const catalog05: Record<string, string> = {
   "Now playing": "In riproduzione",
   "Now playing: {label}": "In riproduzione: {label}",
   "Now tap the last line of that section.": "Ora tocca l'ultima riga di quella sezione.",
-  "Now using": "Ora in uso",
   "Now watching": "Stai guardando",
   "Now-playing and a seven-day guide when your provider supplies it.":
     "In riproduzione e guida di sette giorni, se fornita dal provider.",
   "Nudge the daily Home rows toward your region and languages so local releases surface instead of the same worldwide list. Turn it off to see the unweighted picks.":
     "Adatta leggermente le righe quotidiane della Home alla tua area geografica e alle tue lingue, così da mostrare le uscite locali anziché sempre lo stesso elenco mondiale. Disattiva l'opzione per vedere i suggerimenti senza ponderazione.",
-  "Nudge the image to taste. Start with a one-tap look below, then fine-tune with the dials. Everything resets cleanly, so you can't break anything.":
-    "Regola l'immagine a tuo piacimento. Inizia scegliendo qui sotto un look con un tocco, poi perfezionalo con le manopole. Puoi ripristinare tutto facilmente, quindi non rischi di rovinare nulla.",
   "Number 1 answers first when you press Play, unless Settings has a stream priority.":
     "Il numero 1 viene scelto per primo quando premi Riproduci, a meno che nelle Impostazioni non sia definita una priorità degli stream.",
   "Number the titles": "Numera i titoli",
@@ -1074,20 +866,14 @@ const catalog05: Record<string, string> = {
   Official: "Ufficiale",
   "Official age rating": "Classificazione ufficiale per età",
   Offline: "Offline",
-  "Offline Reading": "Lettura offline",
   Offsides: "Fuorigioco",
   "Old-school Heat": "Calore rétro",
-  "Older laptops · low-end · battery · anything that stutters":
-    "Portatili meno recenti · fascia bassa · batteria · qualsiasi dispositivo che va a scatti",
   Oldest: "Meno recenti",
-  "Oldest first": "Meno recenti prima",
   On: "Attivato",
   "On Cloudflare, click {b1}, then find {b2} and click {b3}.":
     "Su Cloudflare, fai clic su {b1}, poi trova {b2} e fai clic su {b3}.",
   "On Edge": "Su Edge",
   "On Hold": "In sospeso",
-  "On Shelf": "Sullo scaffale",
-  "On Simkl": "Su Simkl",
   "On Stremio-Addons": "Su Stremio-Addons",
   "On Target %": "Tiri in porta %",
   "On The Air": "In onda",
@@ -1095,8 +881,6 @@ const catalog05: Record<string, string> = {
   "On a beta that's giving you trouble? Pick an earlier build below and run its installer over your current copy. Your library, settings, and downloads all stay put.":
     "Una versione beta ti dà problemi? Scegli qui sotto una build precedente ed esegui il relativo programma di installazione sulla copia attuale. Libreria, impostazioni e download resteranno invariati.",
   "On a voyage": "In viaggio",
-  "On an HDR display, stretches normal (non-HDR) movies to use the extra brightness range. Leave off on a regular screen; it can look washed out.":
-    "Su un display HDR, amplia la gamma di luminosità dei film normali (non HDR) per sfruttare la luminosità aggiuntiva. Lascialo disattivato su uno schermo normale, perché l'immagine potrebbe apparire sbiadita.",
   "On by default. Pipes every cast through ffmpeg as H.264 + AAC + MPEG-TS so Samsung, LG, Sony, and other DLNA TVs accept the stream regardless of source codec. Turn off only if you have a beefy receiver that handles raw HEVC/DTS and want max quality. Requires ffmpeg in PATH.":
     "Attivato per impostazione predefinita. Converte tramite ffmpeg ogni trasmissione in H.264 + AAC + MPEG-TS, così i TV DLNA Samsung, LG, Sony e di altre marche accettano lo stream indipendentemente dal codec sorgente. Disattivalo solo se hai un ricevitore potente che gestisce HEVC/DTS non elaborati e desideri la massima qualità. Richiede ffmpeg nel PATH.",
   "On by default: once you've watched every episode that has aired, the show leaves Continue Watching and returns when a new episode drops. Turn it off to keep caught-up shows on the row.":
@@ -1109,11 +893,8 @@ const catalog05: Record<string, string> = {
   "On screen": "Sullo schermo",
   "On shows titles in your metadata language (English by default). Off keeps each title's original language, so anime and foreign films show their native names.":
     "Se attivato, mostra i titoli nella lingua dei metadati (inglese per impostazione predefinita). Se disattivato, mantiene la lingua originale di ogni titolo, così anime e film stranieri mostrano i nomi originali.",
-  "On shows titles in your metadata language (English by default). Off keeps titles in English.":
-    "Se attivato, mostra i titoli nella lingua dei metadati (inglese per impostazione predefinita). Se disattivato, mantiene i titoli in inglese.",
   "On the card": "Sulla scheda",
   "On the poster": "Sulla locandina",
-  "On the taskbar": "Sulla barra delle applicazioni",
   "On the web, Harbor can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.":
     "Sul web, Harbor può accedere solo agli Add-on che consentono l'accesso dal browser (Torrentio, TorBox, Cinemeta). Per i titoli non ancora usciti, di solito non esiste ancora alcuna fonte.",
   "On themoviedb.org, open Settings.": "Su themoviedb.org, apri Impostazioni.",
@@ -1126,7 +907,6 @@ const catalog05: Record<string, string> = {
     "Sul tuo Roku, apri Streaming Channels dalla schermata Home.",
   "On your disk": "Sul disco",
   "On-screen keyboard": "Tastiera su schermo",
-  "On. New episodes grab themselves.": "Attivo. I nuovi episodi si scaricano da soli.",
   "On: addon rails that duplicate the built-ins show too, instead of folding into one.":
     "Attivo: vengono mostrate anche le sezioni degli Add-on che duplicano quelle integrate, anziché essere accorpate.",
   "On: only titles you bookmarked. Off: also keeps the ones Stremio added when you hit play.":
@@ -1135,16 +915,10 @@ const catalog05: Record<string, string> = {
   "Onboarding & hints": "Configurazione iniziale e suggerimenti",
   "Once you're in a room you can copy a link that joins anyone instantly: it sets the relay URL and the room code in one click.":
     "Una volta entrato in una stanza, puoi copiare un link che permette a chiunque di accedere all'istante: imposta l'URL del relay e il codice della stanza con un solo clic.",
-  "One @name that finds you across Harbor.": "Un unico @nome per farti trovare in tutto Harbor.",
-  "One Harbor, every screen.": "Un solo Harbor, su ogni schermo.",
   "One Piece, Naruto and more worlds": "One Piece, Naruto e tanti altri mondi",
-  "One choice that sets how hard your computer works to make video look its best. Pick the one that matches your machine. Takes effect on the next thing you play.":
-    "Un'unica scelta stabilisce quanto deve lavorare il computer per ottimizzare la qualità video. Scegli quella adatta al tuo dispositivo. Avrà effetto dal prossimo contenuto riprodotto.",
   "Keep your settings and profiles in sync across your devices.":
     "Mantieni impostazioni e profili sincronizzati su tutti i tuoi dispositivi.",
   "One last thing on Cloudflare's side": "Un'ultima cosa da fare su Cloudflare",
-  "One line for the picker (optional)": "Una riga per il selettore (facoltativa)",
-  "One line shown under the name.": "Una riga visualizzata sotto il nome.",
   "One list": "Un'unica lista",
   "One more episode": "Ancora un episodio",
   "One pick at a time, full screen, until something lands.":
@@ -1154,20 +928,14 @@ const catalog05: Record<string, string> = {
     "Un solo interruttore attiva tutto in questa pagina: l'app web, il telecomando per telefono e quello per il lettore manga.",
   "One switch serves Harbor on your network. Scan a code below with your phone, or open an address on any device on the same Wi-Fi.":
     "Un solo interruttore rende Harbor disponibile sulla tua rete. Scansiona uno dei codici qui sotto con il telefono oppure apri un indirizzo su qualsiasi dispositivo connesso alla stessa rete Wi-Fi.",
-  "One-click community packs. Rulesets bring full badge sets with their own matching; art remaps only swap the pictures on Harbor's built-in badges. Anything shared as a badges.json link on the Nuvio Discord or Reddit imports here too.":
-    "Pacchetti della community con un clic. I set di regole includono raccolte complete di badge con criteri di abbinamento propri; le rimappature grafiche sostituiscono solo le immagini dei badge integrati di Harbor. Puoi importare qui anche qualsiasi link badges.json condiviso sul Discord o Reddit di Nuvio.",
-  "One-off donation": "Donazione una tantum",
   "One-tap looks": "Stili con un tocco",
   "One-time setup downloads the shader pack (about 1 MB) into Harbor. No files to hunt down.":
     "La configurazione iniziale scarica il pacchetto di shader (circa 1 MB) in Harbor. Non devi cercare alcun file.",
-  Oneshot: "Storia autoconclusiva",
   Ongoing: "In corso",
   Online: "Online",
   "Online now": "Online ora",
   "Only 1 source after filtering": "Solo 1 fonte dopo i filtri",
   "Only 2 sources after filtering": "Solo 2 fonti dopo i filtri",
-  "Only add repositories you trust. Harbor cannot vouch for third-party plugins.":
-    "Aggiungi solo repository attendibili. Harbor non può garantire l'affidabilità dei plugin di terze parti.",
   "Only embedded subtitles are available right now.":
     "Al momento sono disponibili solo i sottotitoli incorporati.",
   "Only enter URLs for relays you operate or trust. A relay only carries Watch Together sync messages (play, pause, seek). Nothing else passes through it.":
@@ -1175,27 +943,18 @@ const catalog05: Record<string, string> = {
   "Only me": "Solo io",
   "Only my favorited channels": "Solo i miei canali preferiti",
   "Only on anime": "Solo negli anime",
-  "Only people you add can join": "Possono partecipare solo le persone che aggiungi",
   "Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.":
     "Mostra Continua a guardare solo per il profilo attivo. Ogni profilo vede esclusivamente i propri progressi, così ciò che guardi resta nascosto agli altri profili che condividono questo account Stremio.",
   "Only show streams in my languages": "Mostra solo gli stream nelle mie lingue",
-  "Only show titles in these original languages on the Home catalogs. Leave all off to show everything.":
-    "Mostra nei cataloghi della Home solo i titoli la cui lingua originale è tra queste. Lascia tutte le opzioni disattivate per mostrare tutto.",
   "Only show titles in these original languages on the Home rows. Leave all off to show everything.":
     "Mostra nelle righe della Home solo i titoli la cui lingua originale è tra queste. Lascia tutte le opzioni disattivate per mostrare tutto.",
-  "Only sites you have the right to read.": "Solo siti che hai il diritto di leggere.",
   "Only start the P2P engine when needed": "Avvia il motore P2P solo quando serve",
-  "Only streams already in your debrid library.":
-    "Solo gli stream già presenti nella tua libreria debrid.",
   "Only the cash you withdrew": "Il solo denaro che hai prelevato",
-  "Only the first {max} people you mention get notified.":
-    "Solo le prime {max} persone che menzioni riceveranno una notifica.",
   "Only the original sum borrowed": "Il solo capitale iniziale",
   "Only the primary profile can edit other profiles.":
     "Solo il profilo principale può modificare gli altri profili.",
   "Only turn this off if you already have a metadata addon installed, such as AIOMetadata or AIOStreams. Without one, titles and collections can open completely blank. Cinemeta can go stale and show released episodes as TBA, which is the reason to replace it.":
     "Disattiva questa opzione solo se hai già installato un Add-on per i metadati, come AIOMetadata o AIOStreams. Senza, titoli e raccolte potrebbero risultare completamente vuoti. Cinemeta può non aggiornarsi e mostrare come TBA episodi già pubblicati, motivo per cui conviene sostituirlo.",
-  "Only when I press play": "Solo quando premo Riproduci",
   "Only you can see your friends, badges, activity, and comments. Your name and avatar stay visible.":
     "Solo tu puoi vedere amici, badge, attività e commenti. Il tuo nome e il tuo avatar restano visibili.",
   Opacity: "Opacità",
@@ -1239,7 +998,8 @@ const catalog05: Record<string, string> = {
     "Il nome o la descrizione di questa collezione non è consentito.",
   "Sign in to Harbor to send collections to friends.":
     "Accedi a Harbor per inviare collezioni agli amici.",
-  "Add a movie or show to this collection first.": "Aggiungi prima un film o una serie a questa collezione.",
+  "Add a movie or show to this collection first.":
+    "Aggiungi prima un film o una serie a questa collezione.",
   "Could not load your friends.": "Impossibile caricare i tuoi amici.",
   "You have no friends yet. Add someone from their profile first.":
     "Non hai ancora amici. Aggiungi prima qualcuno dal suo profilo.",
@@ -1247,8 +1007,7 @@ const catalog05: Record<string, string> = {
     "Ricevono una copia. Le modifiche che farai in seguito non li raggiungono.",
   "A friend sent you a collection": "Un amico ti ha inviato una collezione",
   "From @{handle}": "Da @{handle}",
-  "This collection is no longer available.":
-    "Questa collezione non è più disponibile.",
+  "This collection is no longer available.": "Questa collezione non è più disponibile.",
   "Saved to your collections.": "Salvata nelle tue collezioni.",
   "You already have this collection.": "Hai già questa collezione.",
   "Could not save the collection.": "Impossibile salvare la collezione.",

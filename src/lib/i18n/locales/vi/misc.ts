@@ -9,7 +9,6 @@ const misc: Record<string, string> = {
   "Search title…": "Tìm kiếm tiêu đề…",
   "Search actors, directors…": "Tìm kiếm diễn viên, đạo diễn…",
   "Search countries...": "Tìm kiếm quốc gia...",
-  "Empty — click to add filters": "Trống - nhấp để thêm bộ lọc",
   "Add a TMDB key to browse by this filter.": "Thêm khóa TMDB để duyệt theo bộ lọc này.",
   "Add a TMDB key in settings first": "Trước tiên, hãy thêm khóa TMDB trong Cài đặt",
   "Add a TMDB key in Settings to see cast, related titles, and trailers here.":
@@ -36,8 +35,6 @@ const misc: Record<string, string> = {
   "Thanks! This helps us know the betas are heading the right way.":
     "Cảm ơn! Phản hồi này giúp chúng tôi biết các bản beta đang đi đúng hướng.",
   "{name}'s {sub}": "{sub} của {name}",
-  "Tune picks": "Tinh chỉnh đề xuất",
-  "Tune your Top Picks": "Tinh chỉnh Lựa chọn hàng đầu",
   "Set as theme backdrop": "Đặt làm ảnh nền chủ đề",
   "· currently hidden": "· hiện đang ẩn",
   'Results for "{query}"': 'Kết quả cho "{query}"',
@@ -54,11 +51,9 @@ const misc: Record<string, string> = {
   "In your watchlist": "Trong danh sách xem của bạn",
   "In watchlist": "Trong danh sách xem",
   "Watched on Trakt": "Đã xem trên Trakt",
-  "New episode released since you last watched": "Có tập mới phát hành kể từ lần xem gần nhất",
   "Paused on Simkl": "Đã tạm dừng trên Simkl",
   "Paused on Trakt": "Đã tạm dừng trên Trakt",
   "Remove from Continue Watching": "Xóa khỏi Xem tiếp",
-  "Rotten Tomatoes audience score": "Điểm khán giả Rotten Tomatoes",
   "Next:": "Tiếp theo:",
   "No program info": "Không có thông tin chương trình",
   "Open details": "Mở chi tiết",
@@ -80,13 +75,11 @@ const misc: Record<string, string> = {
   "Hosted elsewhere": "Được lưu trữ nơi khác",
   "A third party runs these plans. Harbor is not affiliated with them and receives nothing from a signup. Current pricing and terms are on their site.":
     "Các gói này do một bên thứ ba vận hành. Harbor không liên kết và không nhận gì từ việc đăng ký. Giá và điều khoản hiện tại nằm trên trang của họ.",
-  "{name} can run on a hosted instance": "{name} có thể chạy trên một phiên bản được lưu trữ",
   "A third party operates this. Harbor is not affiliated with them, does not resell it, and receives nothing if you sign up. Whatever it costs and whatever it includes is on their site.":
     "Một bên thứ ba vận hành dịch vụ này. Harbor không liên kết, không bán lại và không nhận gì nếu bạn đăng ký. Giá và nội dung nằm trên trang của họ.",
   "Show comments": "Hiện bình luận",
   "Hide comments": "Ẩn bình luận",
   "You haven't commented yet": "Bạn chưa bình luận",
-  "Reveal image": "Hiện ảnh",
   "Trakt Comments": "Bình luận trên Trakt",
   "Open on Trakt": "Mở trên Trakt",
   "AniList Comments": "Bình luận trên AniList",
@@ -141,10 +134,6 @@ const misc: Record<string, string> = {
   Thriller: "Giật gân",
   War: "Chiến tranh",
   Western: "Viễn Tây",
-  "Tune your picks": "Điều chỉnh đề xuất",
-  "More of what you love.": "Thêm nhiều nội dung bạn yêu thích.",
-  "Tap the genres you want more of. They steer the Top Picks row at the top of this page.":
-    "Nhấn vào các thể loại bạn muốn xem nhiều hơn. Lựa chọn này sẽ định hướng hàng Đề xuất hàng đầu ở đầu trang.",
   "None yet": "Chưa có",
   Installed: "Đã cài đặt",
   Updated: "Đã cập nhật",
@@ -161,13 +150,9 @@ const misc: Record<string, string> = {
   "https://...manifest.json or stremio://...": "https://...manifest.json hoặc stremio://...",
   Read: "Đọc",
   Reading: "Đang đọc",
-  Updating: "Đang cập nhật",
   Installing: "Đang cài đặt",
   addon: "tiện ích bổ sung",
-  "Holdup Matey!": "Khoan đã, thủy thủ!",
-  Nevermind: "Thôi bỏ đi",
   "Set sail": "Ra khơi",
-  "Welcome aboard": "Chào mừng lên tàu",
   "Recent searches": "Tìm kiếm gần đây",
   People: "Người",
   Episode: "Tập",
@@ -209,7 +194,6 @@ const misc: Record<string, string> = {
   "· This title is too new and no source has it cached yet.":
     "· Nội dung này quá mới và chưa có nguồn nào lưu vào bộ nhớ đệm.",
   "Browse streams manually": "Duyệt luồng phát thủ công",
-  "Send a bug report": "Gửi báo cáo lỗi",
   "Debrid is down": "Dịch vụ debrid đang ngừng hoạt động",
   "No streaming sources yet": "Chưa có nguồn phát trực tuyến",
   "· Install a stream addon (Torrentio, Comet, MediaFusion).":
@@ -231,7 +215,6 @@ const misc: Record<string, string> = {
   Inter: "Inter",
   Rounded: "Bo tròn",
   Serif: "Có chân",
-  "Couldn't read that font file.": "Không thể đọc tệp phông chữ đó.",
   Spanish: "Tiếng Tây Ban Nha",
   "Spanish (Latin America)": "Tiếng Tây Ban Nha (Mỹ Latinh)",
   French: "Tiếng Pháp",
@@ -258,7 +241,6 @@ const misc: Record<string, string> = {
   Hebrew: "Tiếng Do Thái",
   Thai: "Tiếng Thái",
   Vietnamese: "Tiếng Việt",
-  "Login to Stremio": "Đăng nhập Stremio",
   "Brings in your library, watchlist, and installed addons.":
     "Nhập thư viện, danh sách xem và các tiện ích bổ sung đã cài đặt.",
   "Remember me": "Ghi nhớ đăng nhập",
@@ -314,14 +296,12 @@ const misc: Record<string, string> = {
   "update.failed": "Cập nhật thất bại",
   "update.available": "Có bản cập nhật",
   "update.harborVersion": "Harbor {version}",
-  "update.downloadComplete": "Tải xuống hoàn tất",
   "update.fetching": "Đang tải phiên bản mới nhất",
   "update.errorServer": "Đã xảy ra lỗi khi kết nối với máy chủ cập nhật.",
   "update.later": "Để sau",
   "update.download": "Tải xuống",
   "update.installRestart": "Cài đặt và khởi động lại",
   "update.restartAuto": "Harbor sẽ tự động khởi động lại.",
-  "update.tryAgain": "Thử lại",
   "update.keepUsing": "Tiếp tục dùng Harbor trong khi tải xuống",
   "update.of": "{downloaded} trên {total}",
   "Hide password": "Ẩn mật khẩu",
@@ -352,7 +332,6 @@ const misc: Record<string, string> = {
   Discover: "Khám phá",
   Adult: "Người lớn",
   Hide: "Ẩn",
-  Starters: "Khởi đầu",
   Catalogs: "Danh mục",
   Torrents: "Torrent",
   New: "Mới",
@@ -371,7 +350,6 @@ const misc: Record<string, string> = {
   "in 24h": "trong 24 giờ",
   Removing: "Đang gỡ",
   Remove: "Gỡ",
-  "Stremio link": "Liên kết Stremio",
   copied: "đã sao chép",
   "'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
     "Trang thiết lập của tiện ích. Chọn các tùy chọn, sau đó sao chép liên kết cài đặt được cung cấp và dán vào bên dưới để cập nhật tiện ích bổ sung.",
@@ -380,8 +358,6 @@ const misc: Record<string, string> = {
   "We need to check your age before you sail ahead. Three quick questions a working adult would know in their sleep. Get them all right and the adult shelf opens.":
     "Chúng tôi cần xác minh độ tuổi trước khi bạn tiếp tục. Ba câu hỏi nhanh mà một người trưởng thành đang đi làm có thể trả lời dễ dàng. Trả lời đúng tất cả để mở nội dung người lớn.",
   "Top 10": "Top 10",
-  "Add a TMDB key in Settings to load Arabic content.":
-    "Thêm khóa TMDB trong Cài đặt để tải nội dung tiếng Ả Rập.",
   "Add a TMDB key for the full Harbor": "Thêm khóa TMDB để dùng đầy đủ Harbor",
   "Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.":
     "Khóa miễn phí mở khóa mục Thịnh hành, Đang chiếu rạp và danh mục theo từng dịch vụ. Chỉ mất 60 giây.",
@@ -478,7 +454,6 @@ const misc: Record<string, string> = {
     "Hiện đang dùng Cinemeta. Bạn có thể thêm khóa TMDB trong Cài đặt bất cứ khi nào sẵn sàng.",
   "Your Discovery Queue": "Hàng đợi khám phá của bạn",
   "{count} picks ready": "{count} lựa chọn đã sẵn sàng",
-  "Explore your queue": "Khám phá hàng đợi",
   "Browse by Award": "Duyệt theo giải thưởng",
   "Academy Awards": "Giải Oscar",
   "Best Picture and beyond": "Phim hay nhất và hơn thế nữa",
@@ -503,15 +478,8 @@ const misc: Record<string, string> = {
   Romance: "Lãng mạn",
   Mystery: "Bí ẩn",
   Music: "Âm nhạc",
-  "Share collection": "Chia sẻ bộ sưu tập",
   "Anyone with the link can open this collection once your Harbor server is live.":
     "Bất kỳ ai có liên kết đều có thể mở bộ sưu tập này khi máy chủ Harbor hoạt động.",
-  "Paste this code into Harbor to open the collection.": "Dán mã này vào Harbor để mở bộ sưu tập.",
-  "Shared to the community": "Đã chia sẻ với cộng đồng",
-  "Share to the community": "Chia sẻ với cộng đồng",
-  "Listed collections will appear in community browse when that rolls out.":
-    "Các bộ sưu tập được công khai sẽ xuất hiện trong mục khám phá cộng đồng khi tính năng này ra mắt.",
-  "Sign in to get a shareable link.": "Đăng nhập để nhận liên kết có thể chia sẻ.",
   Link: "Liên kết",
   Code: "Mã",
   "Removed from {page}": "Đã xóa khỏi {page}",
@@ -522,16 +490,10 @@ const misc: Record<string, string> = {
     "Bộ sưu tập sẽ xuất hiện thành một hàng riêng mà bạn có thể sắp xếp lại hoặc ẩn khỏi trang đó.",
   "This collection is no longer here.": "Bộ sưu tập này không còn ở đây.",
   "Back to collections": "Quay lại bộ sưu tập",
-  "Add to a page": "Thêm vào một trang",
   "Open the editor to add the movies, shows, and manga that belong in this collection.":
     "Mở trình chỉnh sửa để thêm phim điện ảnh, phim bộ và manga vào bộ sưu tập này.",
   "Add titles": "Thêm tựa phim",
   Tags: "Thẻ",
-  "Add up to {max} tags so people can find this in the community.":
-    "Thêm tối đa {max} thẻ để mọi người có thể tìm thấy bộ sưu tập này trong cộng đồng.",
-  "Remove tag": "Xóa thẻ",
-  "Tag limit reached": "Đã đạt giới hạn thẻ",
-  "Add a tag": "Thêm thẻ",
   "Report this profile": "Báo cáo hồ sơ này",
   "Offensive name or picture": "Tên hoặc ảnh xúc phạm",
   "Offensive text": "Nội dung xúc phạm",
@@ -548,25 +510,23 @@ const misc: Record<string, string> = {
     "Không gửi được báo cáo. Hãy kiểm tra kết nối và đăng nhập rồi thử lại.",
   "Send report": "Gửi báo cáo",
   "Send to a friend": "Gửi cho bạn bè",
-  "You are not friends with them anymore.":
-    "Bạn không còn là bạn bè với họ nữa.",
+  "You are not friends with them anymore.": "Bạn không còn là bạn bè với họ nữa.",
   "You have sent a lot of collections today. Try again tomorrow.":
     "Hôm nay bạn đã gửi quá nhiều bộ sưu tập. Hãy thử lại vào ngày mai.",
   "This collection's name or description is not allowed.":
     "Tên hoặc mô tả của bộ sưu tập này không được phép.",
   "Sign in to Harbor to send collections to friends.":
     "Đăng nhập Harbor để gửi bộ sưu tập cho bạn bè.",
-  "Add a movie or show to this collection first.": "Hãy thêm một bộ phim hoặc series vào bộ sưu tập này trước.",
+  "Add a movie or show to this collection first.":
+    "Hãy thêm một bộ phim hoặc series vào bộ sưu tập này trước.",
   "Could not load your friends.": "Không tải được danh sách bạn bè của bạn.",
   "You have no friends yet. Add someone from their profile first.":
     "Bạn chưa có bạn bè nào. Hãy thêm ai đó từ trang cá nhân của họ trước.",
   "They get a copy. Changes you make later do not reach them.":
     "Họ nhận được một bản sao. Những thay đổi bạn thực hiện sau đó sẽ không đến với họ.",
-  "A friend sent you a collection":
-    "Một người bạn đã gửi cho bạn một bộ sưu tập",
+  "A friend sent you a collection": "Một người bạn đã gửi cho bạn một bộ sưu tập",
   "From @{handle}": "Từ @{handle}",
-  "This collection is no longer available.":
-    "Bộ sưu tập này không còn khả dụng.",
+  "This collection is no longer available.": "Bộ sưu tập này không còn khả dụng.",
   "Saved to your collections.": "Đã lưu vào bộ sưu tập của bạn.",
   "You already have this collection.": "Bạn đã có bộ sưu tập này rồi.",
   "Could not save the collection.": "Không lưu được bộ sưu tập.",

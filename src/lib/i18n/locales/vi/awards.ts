@@ -1,7 +1,4 @@
 const awards: Record<string, string> = {
-  "No data shipped for this award yet. Re-run":
-    "Chưa có dữ liệu đi kèm cho giải thưởng này. Chạy lại",
-  "to refresh the bundled dataset.": "để làm mới bộ dữ liệu đi kèm.",
   "No data shipped for this award yet.": "Chưa có dữ liệu đi kèm cho giải thưởng này.",
   "No winners match these filters.": "Không có tác phẩm đoạt giải nào khớp với các bộ lọc này.",
   "No match found": "Không tìm thấy kết quả phù hợp",

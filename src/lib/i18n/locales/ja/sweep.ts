@@ -1,6 +1,5 @@
 const sweep: Record<string, string> = {
   Dismiss: "閉じる",
-  "+{n} more, search to find yours": "ほか{n}件。検索してお探しください",
   "1 day": "1日",
   "1 hour": "1時間",
   "1 hr": "1時間",
@@ -25,20 +24,17 @@ const sweep: Record<string, string> = {
   "3 to 24 characters. Letters, numbers and underscores.":
     "3～24文字。英字、数字、アンダースコアを使用できます。",
   "30 min": "30分",
-  "32 character key": "32文字のキー",
   "32 characters": "32文字",
   "32 neurons": "32ニューロン",
   "3D": "3D",
   "4 episodes": "4話",
   "4 hours": "4時間",
-  "40 character session ID": "40文字のセッションID",
   "45 min": "45分",
   "5 seconds": "5秒",
   "50 GB": "50 GB",
   "5k+": "5千+",
   "6 episodes": "6話",
   "6 hours": "6時間",
-  "6-digit code": "6桁のコード",
   "64 neurons": "64ニューロン",
   "8 seconds": "8秒",
   "8-0-4-1. Half the passes, kinder to weaker cards.":
@@ -56,20 +52,14 @@ const sweep: Record<string, string> = {
     "上部にメインバナーを表示し、その下にトップ10、トレンド、劇場公開中、各サービスの行を並べます。",
   "A high quality chroma upscaler. Fixes the color blur and bleeding of default chroma scaling, most visible on saturated edges and subtitles.":
     "高品質な色差アップスケーラーです。標準の色差スケーリングで生じる色のぼやけやにじみを補正します。彩度の高い輪郭や字幕で特に効果が分かります。",
-  "A name people can find you by across Harbor.":
-    "Harbor全体で、ほかのユーザーがあなたを見つけるための名前です。",
   "A neural network that doubles luma resolution. The sharpest general-purpose upscaler, strong on both live action and anime. Pick one variant.":
     "輝度解像度を2倍にするニューラルネットワークです。汎用アップスケーラーの中で最もシャープで、実写にもアニメにも優れています。バリアントを1つ選んでください。",
   "A passing test means Watch Together rooms will connect from this machine.":
     "テストに合格すると、この端末からWatch Togetherのルームに接続できるようになります。",
   "A public profile with your stats, lists, badges, and custom styling.":
     "統計、リスト、バッジ、カスタムスタイルを掲載できる公開プロフィールです。",
-  "A real poster with your scores on it. It swaps to an anime title every few seconds so you can check both sets.":
-    "あなたの評価が表示された実際のポスターです。数秒ごとにアニメ作品へ切り替わるため、両方の設定を確認できます。",
   "A relay we run. Nothing to set up, and it stays current on its own.":
     "当社が運用するリレーです。設定は不要で、自動的に最新の状態に保たれます。",
-  "A starting point for the dials. Hover one to see what it changes.":
-    "各調整値の初期設定です。項目にカーソルを合わせると、変更内容を確認できます。",
   "A to Z": "AからZ",
   "A trained luma doubler that is cheap enough to leave on. Excellent on anime and flat-shaded sources. Pick a radius, larger is sharper and heavier.":
     "学習済みの軽量な輝度2倍化処理で、常時オンでも快適に使えます。アニメやフラットな塗りの映像に最適です。半径を選んでください。大きいほどシャープになりますが、負荷も高くなります。",
@@ -107,18 +97,14 @@ const sweep: Record<string, string> = {
   Adding: "追加中",
   "Addon order (locked)": "アドオンの順序（固定）",
   "Addons ({n})": "アドオン（{n}）",
-  "Addons only": "アドオンのみ",
   Addresses: "アドレス",
   "Adds a row under Continue Watching listing episodes that aired recently for shows you were already watching. Dismiss them one at a time or clear the whole row. Off by default.":
     "「視聴を続ける」の下に、視聴中の作品で最近放送されたエピソードを表示する列を追加します。1件ずつ非表示にすることも、列全体を消去することもできます。デフォルトではオフです。",
   Admin: "管理者",
-  Admins: "管理者",
   Advanced: "詳細設定",
   "Advanced mpv options (mpv.conf)": "mpvの詳細オプション（mpv.conf）",
   "Affected settings:": "影響を受ける設定：",
   After: "後",
-  "Aggregators that search many sources can need 45s or more. Results appear as each addon answers, so a longer wait never delays the fast ones. Raise this if an addon usually shows nothing until you hit refresh a few times.":
-    "多数のソースを検索するアグリゲーターでは、45秒以上かかることがあります。結果は各アドオンから届き次第表示されるため、待機時間を長くしても速いアドオンの表示は遅れません。何度か更新しないと結果が表示されないアドオンがある場合は、この値を増やしてください。",
   Aired: "放送順",
   "Alcohol, Drugs & Smoking": "飲酒、薬物、喫煙",
   "All categories": "すべてのカテゴリー",
@@ -126,7 +112,6 @@ const sweep: Record<string, string> = {
   "All movies": "すべての映画",
   "All of them start on. Take off the ones you do not pay for.":
     "最初はすべてオンです。契約していないサービスをオフにしてください。",
-  "All selected": "すべて選択済み",
   "All set. Everything below came over from your phone.":
     "準備完了です。以下の内容はすべてスマートフォンから転送されました。",
   "All shows": "すべてのシリーズ",
@@ -145,8 +130,6 @@ const sweep: Record<string, string> = {
     "既存のチャンネルに番組表を追加するXMLTVアドレス",
   AniList: "AniList",
   "AniList connection": "AniList連携",
-  "AniList forum threads on anime detail pages.":
-    "アニメ詳細ページにAniListのフォーラムスレッドを表示します。",
   "Animation Kobe": "Animation Kobe",
   "Animation Kobe (detail logo)": "Animation Kobe（詳細ページのロゴ）",
   "Animation's finest": "アニメーションの傑作",
@@ -202,14 +185,12 @@ const sweep: Record<string, string> = {
   "Back to the window?": "ウィンドウに戻りますか？",
   Backdrop: "背景画像",
   "Backdrop detail": "背景のディテール",
-  "Background image / wallpaper": "背景画像 / 壁紙",
   Backing: "下地",
   Baeksang: "百想",
   Balanced: "バランス",
   Bar: "バー",
   Before: "変更前",
   "Before and after": "変更前と変更後",
-  Behaviour: "動作",
   Best: "最高",
   "Best Action": "最優秀アクション",
   "Best Adventure": "最優秀アドベンチャー",
@@ -248,7 +229,6 @@ const sweep: Record<string, string> = {
   "Big Picture closes. Harbor keeps running behind it.":
     "Big Pictureが閉じても、Harborはバックグラウンドで動作し続けます。",
   "Bigger buffer for slow connections": "低速回線向けの大容量バッファ",
-  "Bingeing on the TV": "テレビで一気見",
   Black: "ブラック",
   "Block mouse and keyboard input until you unlock the player.":
     "プレーヤーのロックを解除するまで、マウスとキーボードの入力を無効にします。",
@@ -259,7 +239,6 @@ const sweep: Record<string, string> = {
   "Blur comments and reviews by default": "コメントとレビューをデフォルトでぼかす",
   Book: "書籍",
   "Bookmark corner": "ブックマークの角",
-  Bookmarks: "しおり",
   Border: "枠線",
   "Both devices need to be on the same Wi-Fi network, and some guest networks block devices from seeing each other.":
     "両方のデバイスを同じWi-Fiネットワークに接続してください。ゲストネットワークによっては、デバイス同士を検出できない場合があります。",
@@ -275,12 +254,10 @@ const sweep: Record<string, string> = {
   "British independent film": "英国インディペンデント映画",
   Broadcast: "放送",
   "Broadcast networks": "放送ネットワーク",
-  "Browse community themes": "コミュニティテーマを見る",
   "Built into Harbor": "Harborに内蔵",
   "Buttons & sticks": "ボタンとスティック",
   "By year": "年別",
   CONTENT: "コンテンツ",
-  "Cabinet Grotesk + Switzer": "Cabinet Grotesk + Switzer",
   Cache: "キャッシュ",
   "Cache folder": "キャッシュフォルダ",
   "Cached on {name}": "{name} にキャッシュ済み",
@@ -291,44 +268,32 @@ const sweep: Record<string, string> = {
   "Can manage members and posts": "メンバーと投稿を管理できます",
   "Can post and take part": "投稿と参加ができます",
   "Can post, moderate and invite": "投稿、モデレーション、招待ができます",
-  "Captions, eyebrows.": "キャプション、アイブロウ。",
   "Captured directly from a film reel via a telecine machine. Picture is solid but colors can drift, and these are rare. Treat it as a stand-in until the official release lands.":
     "テレシネ装置でフィルムから直接取り込まれた映像です。画質は良好ですが、色が不安定な場合があり、流通もまれです。公式リリースまでの代替版とお考えください。",
   "Card behaviour": "カードの動作",
   Cards: "カード",
-  "Cards, panels.": "カード、パネル。",
   Casting: "キャスト",
-  Categories: "カテゴリー",
   Change: "変更",
-  "Change key": "キーを変更",
   "Change server": "サーバーを変更",
   "Change source, current source {name}": "ソースを変更、現在のソースは {name}",
-  "Change the look": "外観を変更",
   "Changes not saved to your Harbor account yet":
     "変更内容はまだHarborアカウントに保存されていません",
-  "Changes you make below will be saved on this computer, but they will not reach your TV. This is a fault in Harbor, not something you did.":
-    "以下の変更はこのパソコンに保存されますが、テレビには反映されません。これはHarborの不具合であり、お客様の操作が原因ではありません。",
   Chapters: "話",
   "Character of the Year": "今年のキャラクター",
   "Charities to give to instead": "代わりの寄付先",
-  "Checking your connection": "接続を確認中",
   "Checks that this network can reach trackers and peers.":
     "このネットワークからトラッカーやピアに接続できるか確認します。",
   "Chinese (Donghua)": "中国アニメ（Donghua）",
   Chips: "チップ",
   "Choose API in the left sidebar.": "左サイドバーでAPIを選択してください。",
   "Choose a source instead": "代わりにソースを選択",
-  "Choose image": "画像を選択",
   "Choose source": "ソースを選択",
   "Choose your language": "言語を選択",
-  "Choose your username": "ユーザー名を決める",
   "Choosing a track": "トラックを選択中",
   Cinema: "映画",
   Cinematic: "シネマティック",
   Circle: "円",
   Claim: "取得",
-  "Claim a handle": "ハンドルを取得",
-  "Claim your @handle": "自分の@ハンドルを取得",
   "Classic Hollywood": "クラシック・ハリウッド",
   "Clears the URL from Harbor. The Worker keeps running on Cloudflare.":
     "HarborからURLを削除します。WorkerはCloudflare上で引き続き稼働します。",
@@ -346,8 +311,6 @@ const sweep: Record<string, string> = {
   Combo: "コンボ",
   "Comments and reviews on detail pages stay blurred until you reveal them, even when they are not tagged as spoilers. This one switch covers Trakt and Letterboxd.":
     "詳細ページのコメントとレビューは、スポイラーとしてタグ付けされていない場合でも、表示するまでぼかされます。この設定はTraktとLetterboxdの両方に適用されます。",
-  "Community collections are unavailable right now.":
-    "コミュニティコレクションは現在利用できません。",
   "Compare before and after": "変更前と変更後を比較",
   "Comparison by {credit}": "比較画像: {credit}",
   Condensed: "コンパクト",
@@ -364,12 +327,10 @@ const sweep: Record<string, string> = {
   Contender: "候補",
   Contenders: "候補一覧",
   Content: "コンテンツ",
-  "Content Advisory": "コンテンツに関する注意",
   "Content filters (hide anime / manga / live tv / sports / adult)":
     "コンテンツフィルター（アニメ / 漫画 / ライブTV / スポーツ / 成人向けを非表示）",
   "Continue Watching first, then your addon catalogs in install order.":
     "まず「視聴を続ける」、次にアドオンのカタログをインストール順で表示します。",
-  "Continue with Discord": "Discordで続行",
   Contrast: "コントラスト",
   "Contrast Adaptive Sharpening": "コントラスト適応シャープニング",
   "Contrast Adaptive Sharpening (CAS)": "コントラスト適応シャープニング（CAS）",
@@ -405,7 +366,6 @@ const sweep: Record<string, string> = {
   "Couldn't load this playlist": "このプレイリストを読み込めませんでした",
   "Couldn't load your library. Try refreshing.":
     "ライブラリを読み込めませんでした。更新してみてください。",
-  "Couldn't post right now, try again": "現在投稿できません。もう一度お試しください",
   "Couldn't reach AniList. Check the connection and reopen Big Picture.":
     "AniListに接続できませんでした。接続を確認してBig Pictureを開き直してください。",
   "Couldn't reach Harbor. Showing this device only.":
@@ -467,12 +427,10 @@ const sweep: Record<string, string> = {
   Devices: "デバイス",
   Diagnostics: "診断",
   Diary: "日記",
-  "Didn't get it? Send another code": "届きませんか？別のコードを送信",
   Direction: "方向",
   Disconnect: "接続解除",
   "Discord confirmed. Pick a username and password to finish.":
     "Discordを確認しました。完了するにはユーザー名とパスワードを設定してください。",
-  "Discord linked": "Discordを連携しました",
   "Dismiss all": "すべて閉じる",
   "Disney+": "Disney+",
   "Display language on the TV": "テレビの表示言語",
@@ -499,14 +457,8 @@ const sweep: Record<string, string> = {
   Dracula: "Dracula",
   "Drag a dial and watch the still update. Each dial resets on its own.":
     "ダイヤルをドラッグすると静止画が更新されます。各ダイヤルは個別にリセットされます。",
-  "Drift through cinematic backdrops while Harbor sits idle.":
-    "Harborの待機中に、映画のような背景をゆっくり切り替えます。",
-  "Drops anything already finished out of the browse rows.":
-    "視聴済みの作品をブラウズ画面の一覧から除外します。",
   "DualSense connected": "DualSenseが接続されました",
   ED: "ED",
-  "Each curve shows how much of the bright range it keeps before rolling off.":
-    "各カーブは、減衰し始めるまで明部の階調をどれだけ維持するかを示します。",
   "Each shader is hosted by its author, not bundled with Harbor. Download the ones you want; Harbor chains them in the right order and applies them in the player.":
     "各シェーダーはHarborに同梱されず、作者が配布しています。必要なものをダウンロードすると、Harborが正しい順序で連結してプレイヤーに適用します。",
   "Each style keeps its own arrangement, icons and profiles, so switching back and forth never loses work.":
@@ -517,8 +469,6 @@ const sweep: Record<string, string> = {
   "Edge weight": "縁取りの太さ",
   "Edge-aware sharpening that lifts soft detail without the halos of a naive sharpen. An alternative to CAS, run one or the other, not both.":
     "エッジを認識して、単純なシャープ化で生じるハローを抑えながら、ぼやけた細部を鮮明にします。CASの代替機能なので、どちらか一方だけを使用してください。",
-  "Editing the TV": "TVを編集",
-  "Editing the TV for {name}": "{name}のTVを編集",
   ElegantFin: "ElegantFin",
   Elevated: "浮き上がり",
   "Embed a YouTube video": "YouTube動画を埋め込む",
@@ -540,12 +490,9 @@ const sweep: Record<string, string> = {
   "Episode spoilers on the TV": "TVでエピソードのネタバレを表示",
   "Episode titles, network info, and the alternate orderings.":
     "エピソード名、放送局情報、別のエピソード順。",
-  "Errors, destructive.": "エラー、取り消せない操作。",
   Esportes: "スポーツ",
   "Every 15 min": "15分ごと",
   "Every 30 min": "30分ごと",
-  "Every Harbor that announces itself on this network appears here as it answers, with the theme it is wearing.":
-    "このネットワーク上で通知を送信したHarborが、応答すると使用中のテーマとともにここに表示されます。",
   "Every addon": "すべてのアドオン",
   "Every episode of the season uses that same release.":
     "シーズン内の全エピソードに同じリリースを使用します。",
@@ -563,16 +510,11 @@ const sweep: Record<string, string> = {
     "このページの内容はすべてHarborアカウントに保存されます。次回のチェックイン時にTVへ反映されるため、リモコンを使わずにここですべて設定できます。",
   "Everything on this page of {genre} is hidden by your anime filter.":
     "この{genre}ページの作品は、アニメフィルターによってすべて非表示になっています。",
-  "Everything you pick is saved into one file. Restoring it later only touches what is in the file. Your Stremio sign-in is always left out.":
-    "選択した内容は1つのファイルに保存されます。後で復元しても、ファイルに含まれる項目だけが変更されます。Stremioのログイン情報は常に除外されます。",
   "Excellence Prize": "優秀賞",
   Expand: "展開",
   Expired: "期限切れ",
   "Export your setup": "設定をエクスポート",
   "Export {n} sections": "{n}セクションをエクスポート",
-  Extensions: "拡張機能",
-  "Extra scores are dropped from the end of the chip. Turn scores on or off in the list above.":
-    "表示しきれないスコアはチップの末尾から省略されます。上のリストでスコアの表示・非表示を切り替えられます。",
   "E{e}": "E{e}",
   FSRCNNX: "FSRCNNX",
   "FSRCNNX neural upscaler": "FSRCNNXニューラルアップスケーラー",
@@ -587,10 +529,6 @@ const sweep: Record<string, string> = {
   Feishin: "Feishin",
   "Fetches a small public test file over P2P, then reports UDP and HTTPS egress, DHT bootstrap and tracker reachability step by step.":
     "小さな公開テスト用ファイルをP2Pで取得し、UDPとHTTPSの外向き通信、DHTブートストラップ、トラッカーへの接続可否を順に報告します。",
-  "Filename hidden": "ファイル名を非表示",
-  "Filename shown": "ファイル名を表示",
-  "Files smaller than this are skipped when scanning a folder.":
-    "フォルダーのスキャン時、このサイズ未満のファイルはスキップされます。",
   Fill: "画面いっぱいに表示",
   "Fill the gaps": "隙間を埋める",
   "Fills the screen, edges cropped away": "画面全体に表示（端を切り抜き）",
@@ -603,8 +541,6 @@ const sweep: Record<string, string> = {
     "フィルモグラフィーはTMDBから取得します。このページに表示するには、セットアップでキーを追加してください。",
   "Find more": "さらに探す",
   "Finding titles…": "作品を検索中…",
-  "Fine tuning": "微調整",
-  "Finish creating my account": "アカウント作成を完了",
   "Finish later": "後で完了",
   "Finish setup on your phone": "スマートフォンでセットアップを完了",
   Finished: "視聴済み",
@@ -616,7 +552,6 @@ const sweep: Record<string, string> = {
   Flat: "フラット",
   "Flat / Bass boost / Vocal clarity / Less bass / Night mode":
     "フラット / 低音強調 / 音声明瞭化 / 低音抑制 / ナイトモード",
-  Flat_Style: "Flat_Style",
   "For series and anime, keep playing the rest of the season from the release you first picked. Applies whether Play is instant or manual.":
     "シリーズやアニメでは、最初に選んだリリースでシーズンの続きを再生します。再生が即時でも手動でも適用されます。",
   "Forced to 1.85:1": "1.85:1に固定",
@@ -628,14 +563,12 @@ const sweep: Record<string, string> = {
   Forever: "無期限",
   "Found peers, no data yet": "ピアを検出しました。データはまだありません",
   "Four things worth checking once.": "最初に確認しておきたい4項目。",
-  "Fraunces + Inter": "Fraunces + Inter",
   "Free, about two minutes. It unlocks Trending, In Theaters, Top Rated and every streaming service row.":
     "無料、所要時間は約2分です。「トレンド」「劇場公開中」「高評価」と、すべての配信サービスの列が利用可能になります。",
   "Free, two minutes. Unlocks Trending, In Theaters, Top Rated and every service rail.":
     "無料、所要時間は2分です。「トレンド」「劇場公開中」「高評価」と、全サービスのレールが利用可能になります。",
   "French cinema": "フランス映画",
   "Fresh from the studio": "スタジオから届いた新作",
-  "Fresh looks shared by the Harbor community": "Harborコミュニティが共有した最新テーマ",
   Friends: "フレンド",
   "Frightening & Intense Scenes": "恐怖を感じる激しいシーン",
   "From Japan": "日本発",
@@ -650,7 +583,6 @@ const sweep: Record<string, string> = {
     "Harborのフローティングコントロールに、曇りガラスのような屈折効果を加えます。",
   Fubo: "Fubo",
   FuboTV: "FuboTV",
-  "Full control of the group": "グループを完全に管理",
   "Full description": "詳細な説明",
   Gemini: "Gemini",
   "General Sans": "General Sans",
@@ -659,7 +591,6 @@ const sweep: Record<string, string> = {
   Genres: "ジャンル",
   "Get a free key at opensubtitles.com": "opensubtitles.comで無料キーを取得",
   "Get a relay": "リレーを取得",
-  "Give each addon": "各アドオンに付与",
   Glass: "ガラス",
   Global: "グローバル",
   "Glow and title": "グローとタイトル",
@@ -724,7 +655,6 @@ const sweep: Record<string, string> = {
   "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.":
     "Harbor内蔵のHDRからSDRへの変換がオンです。こちらを使用するには、「映像調整」でオフにしてください。両方を有効にすると、映像が二重に処理されます。",
   "Harbor's own bar": "Harbor独自のバー",
-  "Harbor's own community server": "Harbor独自のコミュニティサーバー",
   "Harbor's public relay": "Harborの公開リレー",
   "Harbors on your network": "ネットワーク上のHarbor",
   "Hard outline": "くっきりした輪郭",
@@ -750,8 +680,6 @@ const sweep: Record<string, string> = {
   High: "高",
   "High quality": "高画質",
   "Highest rated": "最高評価",
-  "Highlight, progress.": "ハイライト、進捗。",
-  "Highlighted blocks.": "ハイライトされたブロック。",
   Hit: "を押します",
   "Hold for more options": "長押しでその他のオプション",
   "Home catalogs": "ホームのカタログ",
@@ -764,9 +692,6 @@ const sweep: Record<string, string> = {
   "Hover the row": "行にカーソルを合わせてください",
   "How Watch Together and the window buttons are drawn.":
     "一緒に見る機能とウィンドウボタンの表示方法です。",
-  "How large a backdrop image the TV fetches. It does not change video quality. Balanced is the safe choice on older hardware.":
-    "テレビが取得する背景画像のサイズです。動画の画質には影響しません。古いハードウェアでは「バランス」がおすすめです。",
-  "How long Harbor waits before drifting off.": "Harborがスリープするまでの待機時間です。",
   "How long a saved frame sticks around before the oldest roll off.":
     "保存したフレームを保持する期間です。期間を過ぎると古いものから削除されます。",
   "How long files stay": "ファイルの保存期間",
@@ -782,11 +707,9 @@ const sweep: Record<string, string> = {
   "How to fix": "修正方法",
   Hulu: "Hulu",
   "I already have a TMDB account": "TMDBアカウントを持っています",
-  "I already have one": "すでに持っています",
   "I have one": "持っています",
   "I have saved my recovery code": "リカバリーコードを保存しました",
   "I need to sign up": "登録が必要です",
-  "IBM Plex": "IBM Plex",
   IMDb: "IMDb",
   "Identify song": "曲を識別",
   "Identify the current song": "再生中の曲を識別",
@@ -806,7 +729,6 @@ const sweep: Record<string, string> = {
   "In sync": "同期済み",
   "In the running this awards season, from the latest nominations and wins.":
     "最新のノミネート作品や受賞作品から、今シーズンの賞レース候補を紹介します。",
-  "In the sidebar": "サイドバー内",
   "In {name}": "{name}内",
   "Increase interface scale": "インターフェースの表示倍率を上げる",
   Independent: "インディペンデント",
@@ -824,8 +746,6 @@ const sweep: Record<string, string> = {
   "Interface scale (accessibility)": "インターフェースの拡大率（アクセシビリティ）",
   "Interface sounds on the TV": "テレビの操作音",
   "Internet speed / bandwidth": "インターネット速度 / 帯域幅",
-  "Interpolation invents frames between the drawn ones, so a pan travels in many small moves instead of a few big jumps.":
-    "補間によって描画済みのフレーム間に新しいフレームが生成されるため、パンが数回の大きな飛びではなく、多数の細かな動きになります。",
   Intros: "イントロ",
   Italic: "斜体",
   "JMAF (detail logo)": "JMAF（詳細ロゴ）",
@@ -860,7 +780,6 @@ const sweep: Record<string, string> = {
   "Last 5 years": "過去5年間",
   "Last few years": "ここ数年",
   Later: "後で",
-  "Latest chapters": "最新チャプター",
   "Layout, time format and volume style apply when you save.":
     "レイアウト、時刻形式、音量表示は保存時に適用されます。",
   Lead: "主演",
@@ -869,7 +788,6 @@ const sweep: Record<string, string> = {
   "Leave setup?": "設定を終了しますか？",
   "Leave this blank to keep it off, or enter the address of a server you run yourself.":
     "空欄のままにするとオフになります。自分で運用するサーバーのアドレスを入力することもできます。",
-  "Let the TV keep its own theme": "テレビ側のテーマを維持",
   Letterboxd: "Letterboxd",
   "Letterboxd connection": "Letterboxdとの連携",
   "Letterboxd, Trakt, Metacritic, and audience scores.":
@@ -879,10 +797,6 @@ const sweep: Record<string, string> = {
   "Lifestyle & Reality": "ライフスタイル＆リアリティ",
   Light: "ライト",
   "Lightest, for weaker cards.": "最も軽量。低性能のグラフィックカード向け。",
-  "Link Discord": "Discordと連携",
-  "Link a title": "作品を関連付ける",
-  "Linked as {username}": "{username}として連携済み",
-  "Linked to your Harbor account.": "Harborアカウントに連携済みです。",
   "Listening for Harbors": "Harborデバイスを検索中",
   Lists: "リスト",
   "Live TV source": "ライブTVのソース",
@@ -893,7 +807,6 @@ const sweep: Record<string, string> = {
   "Loading more collections...": "さらにコレクションを読み込んでいます...",
   "Loads a backup file and restores exactly what it contains, without touching the rest of your setup. Your Stremio sign-in on this device stays as is.":
     "バックアップファイルを読み込み、その内容だけを正確に復元します。その他の設定には影響しません。このデバイスのStremioへのログイン状態はそのまま維持されます。",
-  "Local folder": "ローカルフォルダー",
   "Local time": "現地時刻",
   "Local P2P engine": "ローカルP2Pエンジン",
   "Lock player controls": "プレイヤー操作をロック",
@@ -929,13 +842,9 @@ const sweep: Record<string, string> = {
     "サイドバー、メニュー、ポップアップ、すべてのページを大きくし、読みやすくします。",
   "Manage members and posts": "メンバーと投稿を管理",
   Manager: "マネージャー",
-  Managers: "マネージャー",
   Marquee: "マーキー",
-  "Match this computer": "このパソコンに合わせる",
-  "Matching titles to Harbor": "タイトルをHarborと照合中",
   Max: "最大",
   "Max {n} GB": "最大 {n} GB",
-  "Menu / Options": "メニュー / オプション",
   Merged: "統合",
   Message: "メッセージ",
   Metacritic: "Metacritic",
@@ -964,7 +873,6 @@ const sweep: Record<string, string> = {
   "Most Heartwarming Scene": "最も心温まるシーン",
   Movies: "映画",
   "Must Protect Character": "守ってあげたいキャラクター",
-  "Muted text": "控えめなテキスト",
   "My collection": "マイコレクション",
   MyAnimeList: "MyAnimeList",
   NASCAR: "NASCAR",
@@ -997,8 +905,6 @@ const sweep: Record<string, string> = {
   "New Face Award": "新人賞",
   "New Hollywood": "ニュー・ハリウッド",
   "New releases": "新着作品",
-  "New versions are ready for themes you saved.":
-    "保存したテーマの新しいバージョンを利用できます。",
   News: "ニュース",
   "Next episode prompt & auto-play": "次のエピソードの案内と自動再生",
   "No Harbor account yet": "Harborアカウントをお持ちでない場合",
@@ -1006,8 +912,6 @@ const sweep: Record<string, string> = {
   "No channels here": "ここにはチャンネルがありません",
   "No entries on your AniList lists yet.": "AniListのリストにはまだ作品がありません。",
   "No entries on your MyAnimeList lists yet.": "MyAnimeListのリストにはまだ作品がありません。",
-  "No favorites yet. Save a movie or show to see it here.":
-    "お気に入りはまだありません。映画や番組を保存すると、ここに表示されます。",
   "No files from your computer yet. Add a folder in Settings.":
     "パソコンから追加されたファイルはまだありません。設定でフォルダーを追加してください。",
   "No filter": "フィルターなし",
@@ -1022,8 +926,6 @@ const sweep: Record<string, string> = {
   "No sources match your filter. Showing all sources.":
     "フィルターに一致するソースがありません。すべてのソースを表示しています。",
   "No subtitle languages set": "字幕言語が設定されていません",
-  "Nobody has shared a collection yet.": "まだ誰もコレクションを共有していません。",
-  "Nobody told the sea.": "海には誰も知らせませんでした。",
   Noir: "ノワール",
   Nord: "Nord",
   Normal: "標準",
@@ -1069,19 +971,14 @@ const sweep: Record<string, string> = {
   "On its way": "近日登場",
   "On right now": "現在放送中",
   "On screen": "画面上",
-  "On the taskbar": "タスクバー上",
   "On themoviedb.org, open Settings.": "themoviedb.orgで設定を開きます。",
   Onboarding: "初期ガイド",
   "Onboarding & hints": "初期設定とヒント",
-  "One @name that finds you across Harbor.": "Harbor全体であなたを見つけられる共通の@名前。",
-  "One Harbor, every screen.": "1つのHarborを、すべての画面で。",
   "One release": "1件のリリース",
   "One-tap looks": "ワンタップスタイル",
-  Oneshot: "読み切り",
   "Only on anime": "アニメのみ",
   "Only show titles in these original languages on the Home rows. Leave all off to show everything.":
     "ホームのセクションには、原語がこれらの言語の作品だけを表示します。すべてオフにすると、すべての作品が表示されます。",
-  "Only when I press play": "再生を押したときのみ",
   "Open Account": "アカウントを開く",
   "Open AniList profile": "AniListプロフィールを開く",
   "Open Harbor on desktop to link Discord.":
@@ -1098,8 +995,6 @@ const sweep: Record<string, string> = {
     "DHTキャッシュと実行中の転送データが保存されているフォルダーを開きます。",
   "Opens the free signup page": "無料登録ページを開きます",
   "Opens your API settings page": "API設定ページを開きます",
-  "Optional. Add one to turn on automatic subtitle sync.":
-    "任意。追加すると字幕の自動同期が有効になります。",
   Options: "オプション",
   Original: "オリジナル",
   "Other devices": "ほかのデバイス",
@@ -1108,7 +1003,6 @@ const sweep: Record<string, string> = {
   "Overview, manual wrangler deploy, costs, and troubleshooting.":
     "概要、wranglerを使った手動デプロイ、費用、トラブルシューティング。",
   "Overwrite {n} TV settings": "{n}件のTV設定を上書き",
-  Owner: "オーナー",
   "P2P & servers": "P2Pとサーバー",
   "P2P only": "P2Pのみ",
   PBS: "PBS",
@@ -1117,7 +1011,6 @@ const sweep: Record<string, string> = {
   "Packs stay hosted by their maker. Harbor keeps the link, not the artwork.":
     "パックは作成者側でホストされます。Harborが保存するのはリンクのみで、画像は保存しません。",
   Page: "ページ",
-  "Page base.": "ページのベース。",
   "Paid. Bakes scores into the poster image itself.":
     "有料。評価をポスター画像自体に埋め込みます。",
   Pair: "ペアリング",
@@ -1137,7 +1030,6 @@ const sweep: Record<string, string> = {
   "Paste any YouTube link. Watch, share, shorts or embed all work.":
     "YouTube のリンクを貼り付けてください。watch、share、shorts、embed のすべてに対応しています。",
   "Paste your OpenSubtitles API key": "OpenSubtitles API キーを貼り付けてください",
-  "Paste your key": "キーを貼り付けてください",
   "Paste your v3 API key": "v3 API キーを貼り付けてください",
   Peacock: "Peacock",
   "Peers, speed and progress on the player while a P2P stream plays. Sits top left, clear of the exit button.":
@@ -1193,16 +1085,12 @@ const sweep: Record<string, string> = {
   "Player engine on the TV": "テレビのプレイヤーエンジン",
   "Player layout / chrome": "プレイヤーのレイアウト / 外観",
   "Playlist address": "プレイリストのアドレス",
-  "Plays the best stream straight away.": "最適なストリームをすぐに再生します。",
-  "Plays the trailer behind the hero after a short pause.":
-    "少し待つと、ヒーロー画像の背景で予告編を再生します。",
   "Plus Jakarta Sans": "Plus Jakarta Sans",
   "Pluto TV": "Pluto TV",
   "Pop out subtitles": "字幕を別ウィンドウで表示",
   "Pop the video into a small always-on-top window, or restore it.":
     "動画を小さな最前面ウィンドウに切り離すか、元に戻します。",
   Popular: "人気",
-  "Popular Manga": "人気のマンガ",
   "Portuguese (Brazil)": "ポルトガル語（ブラジル）",
   "Post, moderate and invite": "投稿、モデレーション、招待",
   Poster: "ポスター",
@@ -1220,8 +1108,6 @@ const sweep: Record<string, string> = {
   "Press the star on any channel to keep it at the top of the guide.":
     "チャンネルの星を押すと、番組ガイドの上部に固定できます。",
   Preview: "プレビュー",
-  "Preview style": "プレビューのスタイル",
-  "Primary copy.": "メインテキスト。",
   Privacy: "プライバシー",
   "Privacy & tracker blocking": "プライバシーとトラッカーブロック",
   "Private mode is on, so nothing is looked up or contributed from this device.":
@@ -1232,11 +1118,9 @@ const sweep: Record<string, string> = {
   Profile: "プロファイル",
   "Profiles (switch, add, edit)": "プロフィール（切り替え、追加、編集）",
   Provider: "プロバイダー",
-  "Provider keys": "プロバイダーキー",
   Public: "公開",
   "Publish a theme, share a list, keep both when you reinstall.":
     "テーマを公開し、リストを共有できます。再インストール後も両方を保持できます。",
-  "Publish themes": "テーマを公開",
   "Pulled from your Stremio account.": "Stremio アカウントから取得しました。",
   "Puts a Big Picture button in the top bar so you can switch to the ten-foot layout in one click. The keyboard shortcut keeps working either way.":
     "トップバーに Big Picture ボタンを追加し、ワンクリックでテレビ向けレイアウトに切り替えられるようにします。この設定にかかわらず、キーボードショートカットは引き続き使用できます。",
@@ -1257,12 +1141,9 @@ const sweep: Record<string, string> = {
   "Radius 3": "半径3",
   "Radius 4": "半径4",
   Rainbow: "レインボー",
-  Raised: "浮き出し",
-  "Ranked in the order you turn them on.": "有効にした順に順位付けされます。",
   Rated: "評価済み",
   "Re-download": "再ダウンロード",
   "Reaching your TV": "テレビに接続中",
-  "Read manga files you already have": "お持ちの漫画ファイルを読む",
   "Read the rest": "続きを読む",
   "Reading this device": "このデバイスで閲覧中",
   "Ready to play": "再生準備完了",
@@ -1274,7 +1155,6 @@ const sweep: Record<string, string> = {
   "Recent picks": "最近のおすすめ",
   "Recent releases": "最近のリリース",
   "Recover via Discord": "Discordで復旧",
-  "Recover via a code sent to Discord": "Discordに送信されたコードで復旧",
   "Recovery code": "復旧コード",
   "Rede aberta": "オープンネットワーク",
   "Reference quality, very heavy.": "最高基準の画質。処理負荷は非常に高いです。",
@@ -1284,7 +1164,6 @@ const sweep: Record<string, string> = {
   Relay: "リレー",
   Release: "リリース",
   Released: "公開済み",
-  Remap: "リマップ",
   "Remap stream badges": "ストリームバッジを再割り当て",
   "Remember your place on show pages": "作品ページの位置を記憶",
   "Remote control is off on that Harbor, so it cannot be driven from here.":
@@ -1299,7 +1178,6 @@ const sweep: Record<string, string> = {
     "この時間内に作品を再度開くと、再ダウンロードせずに再開します。",
   Repair: "修復",
   Replace: "置き換える",
-  "Replace selected data?": "選択したデータを置き換えますか？",
   "Replays the exact source you used last time.":
     "前回使用したものとまったく同じソースを再生します。",
   "Reset interface scale": "インターフェースの倍率をリセット",
@@ -1321,7 +1199,6 @@ const sweep: Record<string, string> = {
     "テレビでRotten Tomatoes、Metacritic、Letterboxd、Trakt、Simklの評価スコアを表示するには、テレビ側でMDBListキーを入力する必要があります。",
   "Row & player title size": "行とプレイヤーのタイトルサイズ",
   Rows: "行",
-  "Rows on Home": "ホームの行",
   Royal: "ロイヤル",
   Rules: "ルール",
   Ruleset: "ルールセット",
@@ -1333,7 +1210,6 @@ const sweep: Record<string, string> = {
     "アップスケーラーの後に実行し、2倍拡大で失われたディテールとシャープさを復元します。単独ではなく、FSRCNNXまたはRAVUとの併用がおすすめです。",
   "Runs on Cloudflare's free Workers tier. Takes about two minutes, and you can stop it from here later.":
     "Cloudflareの無料Workersプランで動作します。所要時間は約2分で、後からここで停止できます。",
-  "Runs the group": "グループを管理",
   "SAG Award": "SAG賞",
   SETUP: "セットアップ",
   SSimSuperRes: "SSimSuperRes",
@@ -1357,14 +1233,12 @@ const sweep: Record<string, string> = {
   "Save your recovery code": "リカバリーコードを保存してください",
   "Saved on that device. You can close this page, or use this phone as a remote.":
     "そのデバイスに保存しました。このページを閉じるか、このスマートフォンをリモコンとして使用できます。",
-  "Saved on this device": "このデバイスに保存済み",
   "Saved on this device. Another Harbor install starts fresh.":
     "このデバイスに保存されます。別のHarbor環境には引き継がれません。",
   "Saved {when} from Harbor {app}. Your Stremio sign-in stays as is.":
     "Harbor {app}から{when}に保存しました。Stremioのログイン状態は変わりません。",
   "Saves the relay URL and your Cloudflare token to a file.":
     "リレーURLとCloudflareトークンをファイルに保存します。",
-  "Saving to your profile": "プロフィールに保存中",
   "Scales the whole interface live as you drag.":
     "ドラッグすると、インターフェース全体の表示倍率がリアルタイムで変わります。",
   "Scan this with your phone camera to open the Harbor remote, then type straight into the search box.":
@@ -1372,13 +1246,9 @@ const sweep: Record<string, string> = {
   "Sci-fi, fantasy & horror": "SF・ファンタジー・ホラー",
   Screenshot: "スクリーンショット",
   "Search every source again": "すべてのソースを再検索",
-  "Search languages (Tamil, Telugu, ...)": "検索言語（タミル語、テルグ語など）",
   "Search title": "タイトルを検索",
   "Search your library": "ライブラリを検索",
-  "Searching works without a key. A key lets Harbor line subtitles up with the audio automatically.":
-    "キーがなくても検索できます。キーを設定すると、Harborが字幕を音声に合わせて自動同期します。",
   "Second line": "2行目",
-  "Secondary copy.": "補足テキスト。",
   "See every TVDB list": "TVDBの全リストを見る",
   "See the difference": "違いを見る",
   "See what the people you follow are watching right now.":
@@ -1387,22 +1257,15 @@ const sweep: Record<string, string> = {
   'Select "Request an API key" and pick Developer.':
     "「APIキーをリクエスト」を選択し、「開発者」を選びます。",
   Send: "送信",
-  "Send code": "コードを送信",
-  "Send the theme you are looking at right now, exactly as it is here.":
-    "現在表示しているテーマを、そのまま送信します。",
-  "Send to TV": "テレビに送信",
-  "Send to TV now": "今すぐテレビに送信",
   Sending: "送信中",
   "Sending to that Harbor": "接続先のHarborに送信中",
   "Sending to your TV": "テレビに送信中",
   Sent: "送信済み",
-  "Sentient + Switzer": "Sentient + Switzer",
   Series: "シリーズ",
   Server: "サーバー",
   "Server and privacy": "サーバーとプライバシー",
   Services: "サービス",
   "Services you have": "利用中のサービス",
-  "Session ID or v4 access token": "セッションIDまたはv4アクセストークン",
   "Set up Anime4K": "Anime4Kを設定",
   "Set up Harbor": "Harborを設定",
   "Set up my TV from this computer": "このパソコンからテレビを設定",
@@ -1431,21 +1294,13 @@ const sweep: Record<string, string> = {
   "Show an on disk badge on cards": "カードに「ディスクに保存済み」バッジを表示",
   "Show episode descriptions": "エピソードのあらすじを表示",
   "Show episode ratings": "エピソードの評価を表示",
-  "Show every stream, with no quality preference applied.":
-    "画質設定を適用せず、すべてのストリームを表示します。",
   "Show everything": "すべて表示",
   "Show instructions": "手順を表示",
-  "Show off your taste": "好みをアピール",
   "Show pages (resume scroll)": "作品ページ（スクロール位置を復元）",
   "Show the clock while playing": "再生中に時計を表示",
-  "Show the player controls when you pause or resume using the keyboard. Turn off to keep them hidden so they do not cover subtitles.":
-    "キーボードで一時停止または再開したときに、プレーヤーの操作パネルを表示します。字幕に重ならないよう非表示のままにするには、オフにしてください。",
   "Show track details": "トラックの詳細を表示",
-  "Show what you are actually watching, under the title in the player.":
-    "実際に視聴中の内容を、プレーヤーのタイトルの下に表示します。",
   "Show {label}": "{label}を表示",
   "Shown at the same time as your main subtitle.": "メイン字幕と同時に表示されます。",
-  "Shows the stream list every time.": "毎回ストリーム一覧を表示します。",
   Shrink: "縮小",
   Shudder: "Shudder",
   Sides: "見開き",
@@ -1453,8 +1308,6 @@ const sweep: Record<string, string> = {
     "視聴履歴を確認するには、Stremioにログインするか、設定でTraktを接続してください。",
   "Sign in to Stremio or connect Trakt in Settings to see your library here.":
     "ここにライブラリを表示するには、Stremioにログインするか、設定でTraktを接続してください。",
-  "Sign in to comment": "コメントするにはログイン",
-  "Sign in with Discord": "Discordでログイン",
   "Sign in with a server, username and password": "サーバー、ユーザー名、パスワードでログイン",
   "Signed in. Your library is on the TV.": "ログインしました。ライブラリをテレビで利用できます。",
   "Signing in to your Harbor account. Your profiles will appear in a moment.":
@@ -1478,11 +1331,8 @@ const sweep: Record<string, string> = {
     "スキップしてもHarborは動作します。ライブラリがローカルに保存されるだけです。",
   "Skip, I can do this later": "スキップして後で設定",
   Slider: "スライダー",
-  "Slightly lighter than background.": "背景よりわずかに明るい色。",
   "Slowly fade between a show's backdrop images while you read the page, instead of holding one still. Only runs when the show has more than one backdrop, and never when you have pinned one or asked for reduced motion.":
     "ページを見ている間、静止画を1枚表示する代わりに、作品の背景画像をゆっくり切り替えます。背景画像が複数ある場合にのみ動作し、画像を固定している場合や視差効果を減らす設定が有効な場合は動作しません。",
-  "Small controls that sit around playback rather than in the picture.":
-    "映像に重ねず、再生画面の周囲に配置する小さなコントロール。",
   "Smaller releases worth surfacing": "注目すべき小規模リリース",
   "Smooth motion (interpolation) & SVP": "滑らかな動き（フレーム補間）とSVP",
   "Smoothing off": "スムージング オフ",
@@ -1498,7 +1348,6 @@ const sweep: Record<string, string> = {
   "Sound on": "音声オン",
   "Sound profile": "サウンドプロファイル",
   "Sound style": "サウンドスタイル",
-  "Source extension": "ソースの拡張子",
   Sources: "ソース",
   "Sources & library": "ソースとライブラリ",
   "Sources by addon": "アドオン別のソース",
@@ -1514,7 +1363,6 @@ const sweep: Record<string, string> = {
   "Spoilers (blur)": "ネタバレ（ぼかし）",
   Spotify: "Spotify",
   Square: "正方形",
-  "Start as": "起動プロフィール",
   "Start at number one": "1番から開始",
   "Start from a look": "デザインから始める",
   "Start from this computer": "このコンピューターから開始",
@@ -1530,8 +1378,6 @@ const sweep: Record<string, string> = {
   Stopped: "停止",
   "Stops and starts the engine. Cached stream files are kept.":
     "エンジンを停止または起動します。キャッシュ済みのストリームファイルは保持されます。",
-  "Stops the TV playing to an empty room all night.":
-    "無人の部屋でテレビが一晩中再生し続けるのを防ぎます。",
   Storage: "ストレージ",
   "Straight into the apps you already pay for.": "契約中のアプリですぐに視聴できます。",
   "Stream badges": "ストリームバッジ",
@@ -1562,7 +1408,6 @@ const sweep: Record<string, string> = {
   "Subtitles off": "字幕オフ",
   "Subtitles on": "字幕オン",
   "Subtitles: {list}": "字幕：{list}",
-  "Subtle text": "控えめなテキスト",
   Summary: "概要",
   Surface: "サーフェス",
   "Swap in Better Posters, PostersPlus, or your own URL template.":
@@ -1574,10 +1419,8 @@ const sweep: Record<string, string> = {
     "プロフィール、テーマ、リスト、フレンドを同期します。いつでも設定できます。",
   "Syncs your profile, themes, lists and friends. Optional, and you can do it later.":
     "プロフィール、テーマ、リスト、フレンドを同期します。任意のため、後からでも設定できます。",
-  "System UI": "システムUI",
   "System tray & window behavior": "システムトレイとウィンドウの動作",
   "TAAF (detail logo)": "TAAF（詳細画面のロゴ）",
-  "TMDB API key (v3)": "TMDB APIキー（v3）",
   "TMDB API key, v3 auth": "TMDB APIキー、v3認証",
   "TMDB connected": "TMDBに接続済み",
   'TMDB did not accept that key. Check you copied the "API Key (v3 auth)" value, not the read access token.':
@@ -1589,20 +1432,15 @@ const sweep: Record<string, string> = {
   TV: "TVシリーズ",
   "TV Settings": "テレビ設定",
   "TV only": "テレビのみ",
-  "TV only. Older sets crop the outer edge of the picture. Nudge Harbor inward until nothing is cut off.":
-    "テレビのみ。古いテレビでは画面の外周が切れることがあります。何も切れなくなるまでHarborを内側に調整してください。",
   "TVDB list": "TVDBリスト",
   "TVDB lists are unavailable right now.": "TVDBリストは現在利用できません。",
   Taiwanese: "台湾語",
   Tamil: "タミル語",
   Tap: "タップ",
-  "Tap to switch. The pencil renames, recolors, or adds a PIN.":
-    "タップして切り替えます。鉛筆アイコンから名前や色の変更、PINの追加ができます。",
   Taste: "好み",
   Telecine: "テレシネ",
   "Telesync rip": "テレシンク版",
   "Television Award": "テレビ賞",
-  Template: "テンプレート",
   "Test relay connection": "リレー接続をテスト",
   "Test remote server connection": "リモートサーバー接続をテスト",
   Text: "テキスト",
@@ -1624,7 +1462,6 @@ const sweep: Record<string, string> = {
   "That's every TVDB list we could find.": "見つかったTVDBリストは以上です。",
   "That's every TVDB list we could reach. Some are unavailable right now.":
     "アクセスできたTVDBリストは以上です。一部は現在利用できません。",
-  "That's every shared collection right now.": "現在の共有コレクションは以上です。",
   "That's everything we could reach. Some sources are unavailable right now.":
     "アクセスできた項目は以上です。一部のソースは現在利用できません。",
   "The CW": "The CW",
@@ -1660,8 +1497,6 @@ const sweep: Record<string, string> = {
     "プロバイダーのサーバーに接続できませんでした。サーバーが停止しているか、インターネットに接続されていない可能性があります。",
   "The provider's server returned an error. Nothing on Harbor's side can fix this. Pick another source.":
     "プロバイダーのサーバーでエラーが発生しました。Harbor側では解決できません。別のソースを選んでください。",
-  "The same camera pan on each setting. The lit lane is what you get right now.":
-    "各設定で同じカメラのパン映像を再生します。点灯しているレーンが現在の設定です。",
   "The shape of the whole Home page. Everything below tunes the rows inside it.":
     "ホームページ全体のレイアウトです。以下の項目では、その中の各行を調整します。",
   "The source responded but the stream would not open. Try a different one.":
@@ -1673,9 +1508,6 @@ const sweep: Record<string, string> = {
     "2つの時刻表示は通常のコントロールです。レイアウトエディターでそれぞれ移動または非表示にできます。",
   TheTVDB: "TheTVDB",
   Theme: "テーマ",
-  "Theme Studio / your themes": "テーマスタジオ / マイテーマ",
-  "Theme on the TV": "テレビのテーマ",
-  "Theme preset": "テーマプリセット",
   "Themes and lists": "テーマとリスト",
   "Themes, lists and friends follow this account.":
     "テーマ、リスト、フレンドはこのアカウントに紐づきます。",
@@ -1687,7 +1519,6 @@ const sweep: Record<string, string> = {
     "これらの行を表示するにはTMDBキーが必要です。",
   "These settings belong to a profile, and this computer is not in one. Pick a profile and the TV will follow it.":
     "これらの設定はプロフィールに紐づいていますが、このパソコンはプロフィールに入っていません。プロフィールを選ぶと、テレビにもその設定が反映されます。",
-  "They said the harbour would be quiet tonight.": "今夜は港が静かだと言っていた。",
   "Things you still do on the TV itself": "テレビ本体で行う操作",
   "This Harbor takes commands from this computer. Forget it to take that back.":
     "このHarborは、このパソコンからの操作を受け付けます。解除するには登録を削除してください。",
@@ -1721,7 +1552,6 @@ const sweep: Record<string, string> = {
   "This source isn't cached on your debrid, so Harbor would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.":
     "このソースはdebridにキャッシュされていないため、Harborがピアから直接取得します。再生開始まで少し時間がかかることがあり、シード数の少ないtorrentではバッファリングが発生する場合があります。",
   "This source rejected the stream": "このソースがストリームを拒否しました",
-  "This source stays quiet until you add a key.": "キーを追加するまで、このソースは応答しません。",
   "Time well spent": "有意義な時間",
   "Titles and descriptions": "タイトルと説明",
   Together: "一緒に",
@@ -1747,7 +1577,6 @@ const sweep: Record<string, string> = {
   Trending: "トレンド",
   "Trending, Popular, In Theaters, and the per service rails.":
     "「トレンド」「人気」「上映中」と、サービス別のレール。",
-  Trimmed: "トリミング済み",
   "True stories": "実話",
   Tubi: "Tubi",
   "Turn Anime4K upscaling off.": "Anime4Kアップスケーリングをオフにします。",
@@ -1763,19 +1592,14 @@ const sweep: Record<string, string> = {
   "Turn on SVP above to choose where interpolation applies.":
     "補間を適用する範囲を選ぶには、上のSVPをオンにしてください。",
   "Turn on network serving": "ネットワーク配信をオン",
-  "Turn this on to arm the four rules below.": "オンにすると、下の4つのルールが有効になります。",
   "Turning them on": "オンにする方法",
   "Type the code showing on that Harbor.": "そのHarborに表示されているコードを入力してください。",
   Typeface: "書体",
-  Typography: "タイポグラフィ",
-  "Typography & custom fonts": "文字設定とカスタムフォント",
   "UFC / MMA": "UFC / MMA",
   "Unavailable, try another.": "利用できません。別のものをお試しください。",
   Underline: "下線",
   "Unfavorite {channel}": "{channel}をお気に入りから削除",
-  Universes: "ユニバース",
   Unlimited: "無制限",
-  Unlink: "リンクを解除",
   Unreachable: "接続不可",
   "Unsaved changes to your layout, time format and volume style.":
     "レイアウト、時刻形式、音量表示に未保存の変更があります。",
@@ -1790,14 +1614,12 @@ const sweep: Record<string, string> = {
   "Updates & rollback": "アップデートとロールバック",
   "Updating…": "更新中…",
   Upload: "アップロード",
-  "Upload a font": "フォントをアップロード",
   Upscaling: "アップスケーリング",
   "Use Cinemeta instead": "代わりにCinemetaを使用",
   "Use a different key": "別のキーを使用",
   "Use an existing relay": "既存のリレーを使用",
   "Use my own server": "自分のサーバーを使用",
   "Use the wss:// scheme, not https://.": "https://ではなくwss://スキームを使用してください。",
-  "Used at 55% / 25% alpha.": "55% / 25%のアルファ値で使用。",
   "Usenet (Easynews+)": "Usenet（Easynews+）",
   "Usernames can only use letters, numbers and underscores, 3 to 24 long.":
     "ユーザー名に使用できるのは英字、数字、アンダースコアのみで、3～24文字にしてください。",
@@ -1825,14 +1647,10 @@ const sweep: Record<string, string> = {
     "一度だけ表示される復旧キーをDiscordにも送信します。必ず保存してください。パスワードを忘れた場合にアカウントへ戻る唯一の方法です。",
   Webhooks: "Webhook",
   "Webhooks (Discord / Telegram)": "Webhook（Discord / Telegram）",
-  "What Play does when a movie or episode also exists on your disk.":
-    "映画やエピソードがディスクにもある場合の「再生」の動作。",
   "What do you like?": "何が好きですか？",
   "What gets blurred": "ぼかす対象",
-  "What gets translated": "翻訳する対象",
   "What people watched most": "最もよく視聴されている作品",
   "What should the backup include?": "バックアップに何を含めますか？",
-  "What shows on a card": "カードに表示する内容",
   "What usually fixes it": "通常の解決方法",
   "What you see": "表示内容",
   "What your catalogs are showing right now.": "現在カタログに表示されている内容。",
@@ -1840,25 +1658,15 @@ const sweep: Record<string, string> = {
   "What's new on the network": "ネットワークの新着",
   "When playback starts, Harbor finds and loads a subtitle in one of these languages. The first available match wins, so put your main language first.":
     "再生開始時に、Harborがこの中のいずれかの言語の字幕を検索して読み込みます。最初に見つかったものが使われるため、メインの言語を先頭にしてください。",
-  "When you open a profile": "プロフィールを開いたとき",
   "When you press Play": "「再生」を押したとき",
   "Where files live": "ファイルの保存先",
-  "Where the bookmark sits on the poster.": "ポスター上のブックマークの位置。",
   "Where to find the key": "キーの確認場所",
-  "Whether Harbor reports playback to Simkl while you watch.":
-    "視聴中の再生状況をHarborからSimklに送信するかどうか。",
-  "Whether finishing an episode updates your AniList progress.":
-    "エピソードを見終えたときにAniListの進捗を更新するかどうか。",
   "Whether subtitles are showing the moment a video starts.":
     "動画の再生開始時から字幕を表示するかどうか。",
   "Whether the card grows over the poster or slides out beside it.":
     "カードをポスター上で拡大するか、横にスライド表示するか。",
-  "Which Simkl lists show up as rows on your home screen.":
-    "ホーム画面に行として表示するSimklのリスト。",
   "Which end of the poster the score chip rides on.":
     "ポスターのどちら側に評価バッジを表示するか。",
-  "Which language anime titles appear in on poster cards.":
-    "ポスターカードに表示するアニメタイトルの言語。",
   "Which line sits where while both are on screen.": "両方の行を表示するときの各行の位置。",
   "Which service names the track when you tap Identify song in the player.":
     "プレイヤーで「曲を特定」をタップしたときに、曲名を特定するサービス。",
@@ -1867,7 +1675,6 @@ const sweep: Record<string, string> = {
   "Which subtitle languages, in order?": "字幕言語の優先順位は？",
   "While auto-sync is on": "自動同期がオンの間",
   White: "ホワイト",
-  "Who pays for the servers": "サーバー費用の負担者",
   "Who watches on the TV. The roster already syncs from your account, so add people here on the computer and they appear on the TV.":
     "TVで視聴する人。メンバーはアカウントから自動で同期されるため、パソコンでここに追加するとTVにも表示されます。",
   "Who's watching": "視聴する人",
@@ -1880,7 +1687,6 @@ const sweep: Record<string, string> = {
   "Wipes engine data and starts fresh on a new port.":
     "エンジンデータを消去し、新しいポートで最初から開始します。",
   Wordmark: "ワードマーク",
-  "Wrapping up": "仕上げ中",
   "X-Ray (cast on screen)": "X-Ray（画面内の出演者）",
   "XMLTV address": "XMLTVアドレス",
   "Xbox controller connected": "Xboxコントローラーが接続されました",
@@ -1889,8 +1695,6 @@ const sweep: Record<string, string> = {
   Yesterday: "昨日",
   "You are aboard.": "乗船しました。",
   "You are done.": "完了しました。",
-  "You are not signed in to a Harbor account, so nothing here can reach the TV.":
-    "Harborアカウントにログインしていないため、ここからTVへ送信できません。",
   "You are set up": "設定完了",
   "You have no lists yet.": "リストはまだありません。",
   "You have not made a collection yet.": "コレクションはまだ作成されていません。",
@@ -1915,9 +1719,6 @@ const sweep: Record<string, string> = {
   "Your collection": "あなたのコレクション",
   "Your debrid service can't process this right now.":
     "debridサービスは現在この処理を実行できません。",
-  "Your handle": "ハンドルネーム",
-  "Your handle, your themes, your settings. Signed in once, waiting on the next machine you open.":
-    "ハンドルネーム、テーマ、設定。一度サインインすれば、次に開くデバイスにも引き継がれます。",
   "Your library": "あなたのライブラリ",
   "Your library is aboard.": "ライブラリも乗船済みです。",
   "Your password stays on this phone. Only the sign-in token Stremio returns is sent to your TV.":

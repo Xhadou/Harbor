@@ -106,7 +106,6 @@ const catalog06: Record<string, string> = {
   "Opening MyAnimeList...": "Apertura di MyAnimeList...",
   "Opening stremio-addons.net in your browser to sign in and rate":
     "Apertura di stremio-addons.net nel browser per accedere e lasciare una valutazione",
-  "Opening…": "Apertura…",
   "Opens Stremio in your browser. Works with email, Facebook, and Apple accounts.":
     "Apre Stremio nel browser. Funziona con account email, Facebook e Apple.",
   "Opens Stremio in your browser. Works with email, Facebook, and Apple. Harbor never sees your password.":
@@ -119,8 +118,6 @@ const catalog06: Record<string, string> = {
   "Optional keys that unlock TMDB rails, baked-in poster ratings, fanart, and TVDB episode data.":
     "Chiavi facoltative che abilitano le sezioni TMDB, le valutazioni integrate nelle locandine, le fanart e i dati degli episodi TVDB.",
   "Optional overlays that appear over the video.": "Elementi facoltativi sovrapposti al video.",
-  "Optional. Add one to turn on automatic subtitle sync.":
-    "Facoltativo. Aggiungine una per attivare la sincronizzazione automatica dei sottotitoli.",
   Options: "Opzioni",
   "Options for the Library → Local tab: folders you scan from your own drive. When you export metadata, Harbor writes a Kodi-style .nfo and downloads artwork next to each file at the sizes below.":
     "Opzioni per la scheda Libreria → Locale: cartelle del tuo disco da analizzare. Quando esporti i metadati, Harbor crea un file .nfo in stile Kodi e scarica le immagini accanto a ogni file nelle dimensioni indicate qui sotto.",
@@ -133,8 +130,6 @@ const catalog06: Record<string, string> = {
   Order: "Ordine",
   "Organize addons": "Organizza gli Add-on",
   "Organize downloads into folders": "Organizza i download in cartelle",
-  "Organize downloads into folders by movie or series name":
-    "Organizza i download in cartelle in base al titolo del film o della serie",
   "Origin country": "Paese di origine",
   Original: "Originale",
   "Original language": "Lingua originale",
@@ -145,7 +140,6 @@ const catalog06: Record<string, string> = {
   "Other Work": "Altra opera",
   "Other devices": "Altri dispositivi",
   "Other sources": "Altre fonti",
-  "Other titles from the same author": "Altri titoli dello stesso autore",
   "Our all-time ranking of a body of work, fully explained.":
     "La nostra classifica di sempre di un insieme di opere, spiegata nel dettaglio.",
   "Outlaws & Bounty Hunters": "Fuorilegge e cacciatori di taglie",
@@ -159,8 +153,6 @@ const catalog06: Record<string, string> = {
     "Superato il limite, vengono eliminati prima i file meno recenti.",
   "Overall Record": "Bilancio complessivo",
   Overlay: "Sovrimpressione",
-  "Overlays your Letterboxd rating on catalog posters (when available).":
-    "Mostra la tua valutazione Letterboxd sulle locandine del catalogo, quando disponibile.",
   "Override embedded styles": "Ignora gli stili incorporati",
   "Override their existing will": "Modificare le sue disposizioni testamentarie",
   "Override {name}": "Sostituisci {name}",
@@ -171,17 +163,12 @@ const catalog06: Record<string, string> = {
   "Overwrite {n} TV settings": "Sovrascrivi {n} impostazioni TV",
   "Owe more, because interest keeps building on the rest":
     "Finisci per dovere di più, perché gli interessi continuano ad accumularsi sul saldo residuo",
-  Owner: "Proprietario",
-  "Ownership verified": "Proprietà verificata",
   P2P: "P2P",
   "P2P & servers": "P2P e server",
   "P2P only": "Solo P2P",
   "P2P sources, debrid-ready": "Fonti P2P, compatibili con debrid",
-  PANELS: "PANNELLI",
   PBS: "PBS",
   "PDF (print)": "PDF (stampa)",
-  "PDF print dialog opened": "Finestra di stampa PDF aperta",
-  "PDF print view ready": "Vista di stampa PDF pronta",
   PIN: "PIN",
   "PIN & sidebar locks": "PIN e blocchi della barra laterale",
   "PIN off": "PIN disattivato",
@@ -200,7 +187,6 @@ const catalog06: Record<string, string> = {
   "PNG, WEBP, SVG or GIF. Harbor shrinks it to 128px so it stays small on disk.":
     "PNG, WEBP, SVG o GIF. Harbor la riduce a 128px per occupare poco spazio su disco.",
   PREVIEW: "ANTEPRIMA",
-  "Pack name": "Nome del pacchetto",
   "Pack removed, badges back to default":
     "Pacchetto rimosso, badge ripristinati ai valori predefiniti",
   Packaged: "Incluso",
@@ -210,15 +196,7 @@ const catalog06: Record<string, string> = {
     "I pacchetti restano ospitati da chi li crea. Harbor conserva il link, non le immagini.",
   Page: "Pagina",
   "Page background": "Sfondo della pagina",
-  "Page background color": "Colore di sfondo della pagina",
-  "Page background image": "Immagine di sfondo della pagina",
-  "Page base.": "Base della pagina.",
   "Page failed to load": "Impossibile caricare la pagina",
-  "Page gap": "Spaziatura tra le pagine",
-  "Page width": "Larghezza della pagina",
-  "Page {n}": "Pagina {n}",
-  "Page {page} of {count}, tap to jump":
-    "Pagina {page} di {count}, tocca per passare a un'altra pagina",
   Paid: "A pagamento",
   "Paid. Bakes scores into the poster image itself.":
     "A pagamento. Incorpora i punteggi direttamente nell'immagine della locandina.",
@@ -233,7 +211,6 @@ const catalog06: Record<string, string> = {
   "Palme d'Or": "Palma d'oro",
   Panel: "Pannello",
   "Panel and play": "Pannello e riproduzione",
-  "Panel surface": "Superficie del pannello",
   Panels: "Pannelli",
   Paper: "Carta",
   "Paramount+": "Paramount+",
@@ -245,18 +222,13 @@ const catalog06: Record<string, string> = {
   "Parody Master": "Maestro della parodia",
   "Parsed playlists, program guide, and series info. Re-downloads on next open.":
     "Playlist, guida ai programmi e informazioni sulle serie analizzate. Verranno scaricate di nuovo alla prossima apertura.",
-  "Partially read": "Letto parzialmente",
   Pass: "Passaggio",
   "Pass Completion %": "% di passaggi completati",
-  "Passage {passage}": "Brano {passage}",
   Passes: "Passaggi",
   Password: "Password",
-  "Password updated": "Password aggiornata",
   "Past Midnight": "Dopo mezzanotte",
   Paste: "Incolla",
   "Paste JSON": "Incolla JSON",
-  "Paste a Trakt, MDBList, TMDB, Letterboxd, IMDb, or MAL list URL":
-    "Incolla l'URL di una Lista Trakt, MDBList, TMDB, Letterboxd, IMDb o MAL",
   "Paste a direct image link.": "Incolla un link diretto a un'immagine.",
   "Paste a direct video file link.": "Incolla un link diretto a un file video.",
   "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Harbor pulls the titles in and keeps the artwork sharp.":
@@ -266,7 +238,6 @@ const catalog06: Record<string, string> = {
   "Paste a track, album or playlist link.": "Incolla il link di un brano, un album o una playlist.",
   "Paste a wss:// URL that a friend or your community shared with you.":
     "Incolla un URL wss:// condiviso da un amico o dalla tua community.",
-  "Paste an image URL (png, webp, svg)": "Incolla l'URL di un'immagine (png, webp, svg)",
   "Paste any YouTube link. Watch, share, shorts or embed all work.":
     "Incolla un link YouTube qualsiasi. Sono supportati i link ai video, di condivisione, agli Shorts e di incorporamento.",
   "Paste invite link": "Incolla il link d'invito",
@@ -281,23 +252,13 @@ const catalog06: Record<string, string> = {
   "Paste the manifest URL, or click Install on the addon's configuration page above.":
     "Incolla l'URL del manifest oppure fai clic su Installa nella pagina di configurazione dell'Add-on qui sopra.",
   "Paste the address or token from AniList": "Incolla l'indirizzo o il token di AniList",
-  "Paste this code into Harbor to open the collection.":
-    "Incolla questo codice in Harbor per aprire la raccolta.",
   "Paste your API token first.": "Prima incolla il token API.",
   "Paste your OpenSubtitles API key": "Incolla la tua chiave API OpenSubtitles",
   "Paste your SUBDL API key": "Incolla la tua chiave API SUBDL",
   "Paste your Subsource API key": "Incolla la tua chiave API Subsource",
-  "Paste your key": "Incolla la tua chiave",
-  "Paste your repo.json URL into Extensions above, then install. That is how you bring any site's sources back.":
-    "Incolla l'URL del tuo repo.json in Estensioni qui sopra, quindi installalo. In questo modo puoi ripristinare le fonti di qualsiasi sito.",
-  "Paste your scraping config as JSON here, or grab the template above to start.":
-    "Incolla qui la configurazione di scraping in formato JSON oppure usa il modello qui sopra per iniziare.",
   "Paste your v3 API key": "Incolla la tua chiave API v3",
-  "Pattern (e.g. \\bremux\\b)": "Pattern (es. \\bremux\\b)",
   Pause: "Pausa",
   "Pause download": "Metti in pausa il download",
-  "Pause downloads": "Metti in pausa i download",
-  "Pause narration": "Metti in pausa la narrazione",
   "Pause when minimized": "Metti in pausa quando ridotto a icona",
   "Pause when unfocused": "Metti in pausa quando non è in primo piano",
   "Pause · Space": "Pausa · Spazio",
@@ -323,18 +284,15 @@ const catalog06: Record<string, string> = {
   "Penalty Kicks Taken": "Rigori tirati",
   "Pens currently in demand": "Penne attualmente richieste",
   People: "Persone",
-  "People (empty = all tracked)": "Persone (vuoto = tutte quelle seguite)",
   "People can pin a track to their profile. This controls what happens when you visit one.":
     "Le persone possono fissare un brano sul proprio profilo. Questa opzione stabilisce cosa succede quando ne visiti uno.",
   "People from the week's hottest titles, weighted by what is being talked about.":
     "Persone dai titoli più popolari della settimana, ordinate in base a quanto se ne parla.",
   "People have offered plenty of times and the answer has stayed no. If you were going to send something, send it to ElfHosted above so the infrastructure stays up, or to one of the charities below. Both do more good than paying me would.":
     "In molti si sono già offerti e la risposta è sempre stata no. Se volevi inviare qualcosa, mandalo a ElfHosted qui sopra per mantenere attiva l'infrastruttura oppure a uno degli enti di beneficenza qui sotto. Entrambe le opzioni fanno più bene che pagare me.",
-  "People you can mention": "Persone che puoi menzionare",
   "People you watch": "Persone che segui",
   "Percent Led": "Percentuale del tempo in vantaggio",
   Performance: "Prestazioni",
-  "Performance notice": "Avviso sulle prestazioni",
   "Period Greats": "I migliori del periodo",
   "Periodically match faces in the current frame against the cast to show who is on screen now. On-device, nothing leaves your machine. Uses a little more CPU while playing.":
     "Confronta periodicamente i volti nel fotogramma corrente con il cast per mostrare chi è sullo schermo. Tutto avviene sul dispositivo e nulla lascia il computer. Usa un po' più di CPU durante la riproduzione.",
@@ -364,14 +322,10 @@ const catalog06: Record<string, string> = {
     "Scegli un layout, imposta colori e font e salvalo nella libreria. Non serve programmare.",
   "Pick a layout, set colors and fonts. No code needed.":
     "Scegli un layout e imposta colori e font. Non serve programmare.",
-  "Pick a line when you hear it (1/2)": "Scegli una battuta quando la senti (1/2)",
-  "Pick a list to view it.": "Scegli una Lista per visualizzarla.",
   "Pick a look. Every color and surface updates instantly.":
     "Scegli uno stile. Tutti i colori e le superfici si aggiornano all'istante.",
   "Pick a metadata language above to translate overviews.":
     "Scegli qui sopra una lingua per i metadati per tradurre le panoramiche.",
-  "Pick a position, name it, then choose your menu items.":
-    "Scegli una posizione, assegnale un nome, quindi seleziona le voci di menu.",
   "Pick a profile to continue.": "Scegli un profilo per continuare.",
   "Pick a random title": "Scegli un titolo casuale",
   "Pick a source": "Scegli una fonte",
@@ -389,36 +343,24 @@ const catalog06: Record<string, string> = {
   "Pick a video": "Scegli un video",
   "Pick a world and dive into everything in it.":
     "Scegli un mondo e immergiti in tutto ciò che contiene.",
-  "Pick a z-index for your overlays that sits where you want it.":
-    "Scegli per le sovrapposizioni uno z-index che le collochi dove vuoi.",
   "Pick an avatar": "Scegli un avatar",
   "Pick another": "Scegline un altro",
-  "Pick another line near the end (2/2)": "Scegli un'altra battuta verso la fine (2/2)",
-  "Pick another source": "Scegli un'altra fonte",
   "Pick any name. Pick a username ending in":
     "Scegli un nome qualsiasi. Scegli un nome utente che termini con",
-  "Pick art": "Scegli la grafica",
   "Pick channels into the grid below. Audio follows the highlighted tile.":
     "Scegli i canali da inserire nella griglia qui sotto. L'audio segue il riquadro evidenziato.",
   "Pick film {n} of {total}": "Scegli il film {n} di {total}",
   "Pick how you authenticate. Everything is stored locally.":
     "Scegli come autenticarti. Tutto viene archiviato localmente.",
   "Pick it from the home view to follow.": "Sceglilo dalla home per seguirlo.",
-  "Pick lists from your library to show them here":
-    "Scegli dalla libreria le liste da mostrare qui",
-  "Pick one folder. Each subfolder inside is one manga, so name it exactly like the title. In each, add chapter folders of images or .cbz / .zip files. A cover.jpg sets a custom cover.":
-    "Scegli una cartella. Ogni sottocartella al suo interno corrisponde a un manga, quindi assegnale esattamente il titolo. In ciascuna aggiungi cartelle con le immagini dei capitoli oppure file .cbz / .zip. Un file cover.jpg imposta una copertina personalizzata.",
   "Pick one library folder. Each subfolder is one eBook. Put its chapters inside as TXT, Markdown, HTML, or EPUB files and optionally add a cover image.":
     "Scegli una cartella della libreria. Ogni sottocartella corrisponde a un eBook. Inserisci al suo interno i capitoli come file TXT, Markdown, HTML o EPUB e, facoltativamente, aggiungi un'immagine di copertina.",
-  "Pick one of your themes to share.": "Scegli uno dei tuoi temi da condividere.",
   "Pick one or many images. They collect in an Uploads set in your library. PNG, JPG, WebP, and GIF all work.":
     "Scegli una o più immagini. Verranno raccolte nel set Uploads della libreria. Sono supportati PNG, JPG, WebP e GIF.",
   "Pick one. You can change it any time.": "Scegline uno. Puoi cambiarlo in qualsiasi momento.",
   "Pick playlist": "Scegli una playlist",
   "Pick the Cloudflare account to deploy under.":
     "Scegli l'account Cloudflare su cui eseguire la distribuzione.",
-  "Pick the cap your link can sustain. Run a real speed test if you need a number.":
-    "Scegli il limite sostenibile dalla tua connessione. Se ti serve un valore, esegui un vero test di velocità.",
   "Pick the card that appears. Each tile previews the real thing.":
     "Scegli la scheda da mostrare. Ogni riquadro offre un'anteprima del risultato effettivo.",
   "Pick the palette Big Picture wears on the television. A theme this computer knows but the TV does not is sent whole, colors and all.":
@@ -427,19 +369,14 @@ const catalog06: Record<string, string> = {
     "Scegli il motore di riproduzione e gli indicatori di qualità da mostrare sulle schede.",
   "Pick the stats that show in the row at the top of your public profile. At least one has to stay visible.":
     "Scegli le statistiche da mostrare nella riga in alto del tuo profilo pubblico. Almeno una deve restare visibile.",
-  "Pick the subtitle that fits this release": "Scegli il sottotitolo adatto a questa versione",
   "Pick up an episode": "Riprendi un episodio",
   "Pick up exactly where you left off.": "Riprendi esattamente da dove avevi interrotto.",
   "Pick up partly-watched episodes and movies at your saved spot. Anything watched past 80% always restarts. Turn this off to always start from the beginning, handy if you rewatch shows.":
     "Riprendi episodi e film parzialmente visti dal punto salvato. I contenuti visti oltre l'80% ripartono sempre dall'inizio. Disattiva questa opzione per iniziare sempre da capo, utile se riguardi le serie.",
-  "Pick up the manga at {label}.": "Riprendi il manga da {label}.",
-  "Pick up the manga where the anime ends.": "Riprendi il manga da dove finisce l'anime.",
   "Pick up to five. It shapes what Harbor surfaces first.":
     "Scegline fino a cinque. Determineranno cosa Harbor mostra per primo.",
   "Pick up to {max} artists to show on your profile.":
     "Scegli fino a {max} artisti da mostrare sul tuo profilo.",
-  "Pick up to {max} badges to show by your name. Tap in the order you want them to appear.":
-    "Scegli fino a {max} badge da mostrare accanto al tuo nome. Tocca i badge nell'ordine in cui vuoi visualizzarli.",
   "Pick up to {max} books to show on your profile.":
     "Scegli fino a {max} libri da mostrare sul tuo profilo.",
   "Pick up to {max} games to show on your profile.":
@@ -447,7 +384,6 @@ const catalog06: Record<string, string> = {
   "Pick up to {max} lists to show on your public profile.":
     "Scegli fino a {max} liste da mostrare sul tuo profilo pubblico.",
   "Pick up where you left off": "Riprendi da dove avevi interrotto",
-  "Pick up where you left off.": "Riprendi da dove avevi interrotto.",
   "Pick what appears on your profile, and the order it shows in.":
     "Scegli cosa mostrare sul tuo profilo e in quale ordine.",
   "Pick what to save, then everything you choose lands in one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.":
@@ -457,10 +393,6 @@ const catalog06: Record<string, string> = {
     "Scegli cosa vuoi nel calendario. Combina liberamente persone seguite, generi, servizi di streaming, paesi e liste Trakt.",
   "Pick which audio and subtitle languages Harbor reaches for first.":
     "Scegli le lingue di audio e sottotitoli che Harbor deve cercare per prime.",
-  "Pick which calendars feed your alerts. Items are deduped across sources before sending.":
-    "Scegli quali calendari alimentano gli avvisi. Prima dell'invio, i duplicati tra le fonti vengono rimossi.",
-  "Pick which calendars feed your webhook. Items are deduped across sources before sending.":
-    "Scegli quali calendari alimentano il webhook. Prima dell'invio, i duplicati tra le fonti vengono rimossi.",
   "Pick which cards show on your profile, and the order they appear in":
     "Scegli quali schede mostrare sul tuo profilo e in quale ordine",
   "Pick which score anime cards show. IMDb falls back to MAL when a title has no IMDb rating yet.":
@@ -539,8 +471,6 @@ const catalog06: Record<string, string> = {
   "Play · Space": "Riproduci · Space",
   "Play, pause, seek, volume and casting from the couch.":
     "Controlla riproduzione, pausa, avanzamento, volume e trasmissione dal divano.",
-  "Play, then tap the line you hear at two spots (one early, one late) to fix drift.":
-    "Avvia la riproduzione, poi tocca la battuta che senti in due punti, uno all'inizio e uno verso la fine, per correggere la desincronizzazione.",
   PlayStation: "PlayStation",
   Playback: "Riproduzione",
   "Playback pauses when the timer runs out. Works for movies too: one movie counts as one episode.":
@@ -580,13 +510,8 @@ const catalog06: Record<string, string> = {
   "Playlist contained no channels": "La playlist non contiene canali",
   "Playlist is too large": "La playlist è troppo grande",
   Playlists: "Playlist",
-  "Plays + ratings sync from Harbor to Trakt.tv.":
-    "Le riproduzioni e le valutazioni vengono sincronizzate da Harbor a Trakt.tv.",
   "Plays a muted trailer in the backdrop when you open a title. Click the speaker to unmute. Falls back to the image when no trailer is available.":
     "Riproduce un trailer senza audio sullo sfondo quando apri un titolo. Fai clic sull'altoparlante per attivare l'audio. Se non è disponibile alcun trailer, mostra l'immagine.",
-  "Plays the best stream straight away.": "Riproduce subito lo stream migliore.",
-  "Plays the trailer behind the hero after a short pause.":
-    "Riproduce il trailer dietro la sezione hero dopo una breve pausa.",
   "Please add your TMDB API key in the Library & Metadata settings to view this folder.":
     "Aggiungi la tua chiave API TMDB nelle impostazioni Libreria e metadati per visualizzare questa cartella.",
   "Please choose a PNG, SVG, JPG, or WebP image.": "Scegli un'immagine PNG, SVG, JPG o WebP.",
@@ -600,10 +525,6 @@ const catalog06: Record<string, string> = {
     "Collega Harbor a un server di streaming su un altro computer, ad esempio il servizio Stremio su un server domestico. Gli stream P2P vengono scaricati e riprodotti da quel computer anziché da questo.",
   "Point Harbor at your self-hosted library to browse and install sources":
     "Collega Harbor alla tua libreria self-hosted per sfogliare e installare fonti",
-  "Point Harbor's built-in scraper at any HTML site with a config":
-    "Indirizza lo scraper integrato di Harbor verso qualsiasi sito HTML tramite una configurazione",
-  "Point Local folder at CBZ files or folders of images you already own.":
-    "In Cartella locale, seleziona file CBZ o cartelle di immagini che già possiedi.",
   Pointer: "Puntatore",
   "Points Conceded Off Turnovers": "Punti subiti dopo palle perse",
   "Points in Paint": "Punti in area",
@@ -615,16 +536,12 @@ const catalog06: Record<string, string> = {
   Popcornmeter: "Popcornmeter",
   Popular: "Popolari",
   "Popular Anime": "Anime popolari",
-  "Popular Manga": "Manga popolari",
   "Popular Movies": "Film popolari",
   "Popular Series": "Serie popolari",
   "Popular This Week": "Popolari questa settimana",
   "Popular community addons ranked by the public directory's stars. Install anything else by URL on the Browse tab.":
     "Add-on della community più popolari, ordinati in base alle stelle della directory pubblica. Installa qualsiasi altro Add-on tramite URL nella scheda Esplora.",
-  "Popular eBooks": "eBook popolari",
   "Popular on": "Popolari su",
-  "Popular titles from book metadata": "Titoli popolari in base ai metadati dei libri",
-  "Popular titles from the installed source": "Titoli popolari dalla fonte installata",
   "Popular · AIO": "Popolari · AIO",
   Popularity: "Popolarità",
   Port: "Porta",
@@ -633,7 +550,6 @@ const catalog06: Record<string, string> = {
   "Portuguese-Language": "In lingua portoghese",
   Position: "Posizione",
   "Position and size only": "Solo posizione e dimensioni",
-  "Position {position}": "Posizione {position}",
   Possession: "Possesso palla",
   "Possession %": "Possesso palla %",
   Post: "Pubblica",
@@ -646,18 +562,12 @@ const catalog06: Record<string, string> = {
   "Poster reset to default": "Poster ripristinato alle impostazioni predefinite",
   "Poster shine on hover": "Effetto lucido sul poster al passaggio del puntatore",
   "Poster size": "Dimensioni dei poster",
-  "Poster translation is disabled because a custom poster service is active.":
-    "La traduzione dei poster è disattivata perché è attivo un servizio di poster personalizzato.",
   Posters: "Poster",
   'Posters, logos, and title art load in the first available language from this list, falling back down the order. "Original" uses the title\'s own language. Put your main language first. Needs a TMDB key.':
     'Poster, loghi e grafiche dei titoli vengono caricati nella prima lingua disponibile in questo elenco, seguendo l\'ordine indicato. "Originale" usa la lingua del titolo. Metti per prima la tua lingua principale. Richiede una chiave TMDB.',
   'Posters, logos, and title art load in the first available language from this list. "Original" uses the title\'s own language. Needs a TMDB key.':
     'Poster, loghi e grafiche dei titoli vengono caricati nella prima lingua disponibile in questo elenco. "Originale" usa la lingua del titolo. Richiede una chiave TMDB.',
   "Posters, ratings, lists": "Poster, valutazioni, liste",
-  Posting: "Pubblicazione",
-  Posts: "Post",
-  "Posts are not available yet": "I post non sono ancora disponibili",
-  "Power tools": "Strumenti avanzati",
   "Power tools & diagnostics": "Strumenti avanzati e diagnostica",
   "Power-user knob. Inject your own CSS, JS, and HTML into Harbor. Lives in your local settings; nothing leaves your machine.":
     "Opzione per utenti esperti. Inserisci CSS, JS e HTML personalizzati in Harbor. Restano nelle impostazioni locali, senza lasciare il dispositivo.",
@@ -670,9 +580,6 @@ const catalog06: Record<string, string> = {
   "Prefer a server? Run every source through your own Suwayomi and point Harbor at it":
     "Preferisci un server? Fai passare tutte le fonti dal tuo Suwayomi e collegalo a Harbor",
   "Prefer embedded subtitles": "Preferisci i sottotitoli incorporati",
-  "Prefer my installed metadata addon": "Preferisci il mio Add-on di metadati installato",
-  "Preferred language for anime titles displayed on poster cards.":
-    "Lingua preferita per i titoli degli anime mostrati sulle schede poster.",
   "Preferred languages": "Lingue preferite",
   Preferring: "Applicazione della preferenza",
   "Premiered This Month": "Usciti questo mese",
@@ -681,8 +588,6 @@ const catalog06: Record<string, string> = {
   "Prepares up to two provider-confirmed cached debrid sources while the picker is open, so Play can start sooner. This may create or update transfers on your debrid account before you click Play. It never touches P2P or uncached sources, is rate-limited, and keeps prepared links in memory for two minutes only. Off by default.":
     "Prepara fino a due fonti debrid confermate dal provider come già in cache mentre il selettore è aperto, così la riproduzione può iniziare prima. Potrebbe creare o aggiornare trasferimenti sul tuo account debrid prima che tu prema Riproduci. Non usa mai fonti P2P o non presenti in cache, limita la frequenza delle richieste e conserva i link preparati in memoria solo per due minuti. Disattivato per impostazione predefinita.",
   Preparing: "Preparazione",
-  "Preparing PDF {completed}/{total}": "Preparazione del PDF {completed}/{total}",
-  "Preparing book…": "Preparazione del libro…",
   "Preparing download": "Preparazione del download",
   "Preparing stream": "Preparazione dello stream",
   "Preparing your images": "Preparazione delle immagini",
@@ -708,16 +613,12 @@ const catalog06: Record<string, string> = {
   Prev: "Prec.",
   Preview: "Anteprima",
   "Preview state": "Stato dell'anteprima",
-  "Preview style": "Stile dell'anteprima",
   "Preview unavailable. Click to open profile.":
     "Anteprima non disponibile. Fai clic per aprire il profilo.",
   Previous: "Precedente",
-  "Previous Episode": "Episodio precedente",
   "Previous channel": "Canale precedente",
-  "Previous chapter": "Capitolo precedente",
   "Previous episode": "Episodio precedente",
   "Previous featured": "Contenuto in evidenza precedente",
-  "Previous featured book": "Libro in evidenza precedente",
   "Previous frame": "Fotogramma precedente",
   "Previous image": "Immagine precedente",
   "Previous month": "Mese precedente",
@@ -726,11 +627,9 @@ const catalog06: Record<string, string> = {
   "Previous review": "Recensione precedente",
   "Prices are rising overall": "I prezzi aumentano nel complesso",
   Primary: "Principale",
-  "Primary copy.": "Testo principale.",
   "Primary profile": "Profilo principale",
   "Prime Time": "Prima serata",
   "Prime Video": "Prime Video",
-  "Print or save": "Stampa o salva",
   "Priority applies once you have two or more stream addons.":
     "La priorità si applica quando hai almeno due Add-on per gli stream.",
   Privacy: "Privacy",
@@ -745,10 +644,7 @@ const catalog06: Record<string, string> = {
   "Private mode stops all contact with this server in either direction.":
     "La modalità privata impedisce ogni comunicazione con questo server in entrambe le direzioni.",
   "Private profile": "Profilo privato",
-  "Private reading collection": "Raccolta di lettura privata",
   "Probably not cached. Pick another?": "Probabilmente non è nella cache. Sceglierne un'altra?",
-  "Probes the server's settings endpoint from this device.":
-    "Verifica l'endpoint delle impostazioni del server da questo dispositivo.",
   Processing: "Elaborazione",
   Producer: "Produttore",
   Producers: "Produttori",
@@ -784,37 +680,25 @@ const catalog06: Record<string, string> = {
   "Prompts guests to choose instead of auto-matching":
     "Chiede agli ospiti di scegliere invece di effettuare l'abbinamento automatico",
   Pronouns: "Pronomi",
-  "Proper search across providers, foreign-language coverage.":
-    "Ricerca efficace tra i provider e copertura dei contenuti in lingua straniera.",
   "Prove you are human": "Dimostra di essere una persona",
-  "Prove you own a real Stremio account.": "Dimostra di possedere un vero account Stremio.",
   "Provide a JSON link or paste it directly.":
     "Fornisci un link JSON oppure incollalo direttamente.",
   Provider: "Fornitore",
   "Provider blocked the request": "Il provider ha bloccato la richiesta",
   "Provider did not return valid data": "Il provider non ha restituito dati validi",
   "Provider is rate limiting": "Il provider sta limitando la frequenza delle richieste",
-  "Provider keys": "Chiavi dei provider",
   "Provider refused service": "Il provider ha rifiutato il servizio",
   "Provider returned a webpage, not a playlist":
     "Il provider ha restituito una pagina web, non una playlist",
   Provocations: "Provocazioni",
   Psychological: "Psicologico",
   Public: "Pubblico",
-  "Public group": "Gruppo pubblico",
-  "Public groups": "Gruppi pubblici",
   "Public mode uses just your username: watchlist, liked films, popular and Top 250. No password needed.":
     "La modalità pubblica usa solo il tuo nome utente: Lista, film con Mi piace, titoli popolari e Top 250. Non serve la password.",
-  "Publicly accessible pages only.": "Solo pagine accessibili pubblicamente.",
   "Publish a theme, share a list, keep both when you reinstall.":
     "Pubblica un tema, condividi una Lista e conservali entrambi dopo la reinstallazione.",
-  "Publish themes": "Pubblica temi",
   "Publish themes under your name and update them anytime.":
     "Pubblica temi a tuo nome e aggiornali in qualsiasi momento.",
-  "Publish your own": "Pubblica il tuo",
-  "Published by {names}": "Pubblicato da {names}",
-  "Publishing as": "Pubblicazione a nome di",
-  "Pulitzer Prize for Fiction": "Premio Pulitzer per la narrativa",
   "Pull money on a schedule": "Prelevare denaro dal conto alle scadenze previste",
   "Pull-you-under stories for the quietest part of the day.":
     "Storie avvincenti per il momento più tranquillo della giornata.",
@@ -824,8 +708,6 @@ const catalog06: Record<string, string> = {
   Pulse: "Battito",
   "Punchier color": "Colori più incisivi",
   "Pure Action": "Azione pura",
-  "Push upcoming releases to Discord or Telegram. Pick which calendars feed the notifications.":
-    "Invia le prossime uscite a Discord o Telegram. Scegli quali calendari alimentano le notifiche.",
   "Pushing {pushed} of {total}…": "Invio di {pushed} su {total}…",
   "Put your plugin file and a repo.json manifest on any static HTTPS host: GitHub Pages, a raw gist, an object store, your own server.":
     "Carica il file del plugin e un manifest repo.json su un qualsiasi host HTTPS statico: GitHub Pages, un gist raw, un archivio di oggetti o il tuo server.",
@@ -840,10 +722,7 @@ const catalog06: Record<string, string> = {
     "Qualcomm Snapdragon Game Super Resolution. Un upscaler spaziale a passaggio singolo che richiede pochissime risorse, un'alternativa più leggera a FSR per hardware a basso consumo.",
   Quality: "Qualità",
   "Quality badge style": "Stile del badge della qualità",
-  "Quality badges": "Badge di qualità",
   "Quality unverified": "Qualità non verificata",
-  "Quality-of-life upgrades. Sync, ratings, trailers.":
-    "Miglioramenti pratici. Sincronizzazione, valutazioni, trailer.",
   "Queens & Icons": "Regine e icone",
   Queue: "Coda",
   "Queue drives Next/Previous": "La coda gestisce Successivo/Precedente",
@@ -867,8 +746,6 @@ const catalog06: Record<string, string> = {
   "RAVU Lite prescaler": "Prescaler RAVU Lite",
   REC: "REC",
   RPDB: "RPDB",
-  "RPDB already paints scores onto the poster. Toggle to override.":
-    "RPDB mostra già i punteggi sulle locandine. Attiva l'opzione per sovrascriverli.",
   "RPDB key above, https://btttr.cc, or a {imdbId} template":
     "Chiave RPDB qui sopra, https://btttr.cc oppure un modello {imdbId}",
   "RPDB · scores baked into posters": "RPDB · punteggi incorporati nelle locandine",
@@ -879,21 +756,15 @@ const catalog06: Record<string, string> = {
   "Radius 4": "Raggio 4",
   Rainbow: "Arcobaleno",
   "Raise subtitles": "Alza i Sottotitoli",
-  "Raise this if an addon usually shows nothing until you hit refresh a few times.":
-    "Aumenta questo valore se un Add-on di solito non mostra nulla finché non aggiorni più volte.",
   "Raise this only if your TV cuts off the edges of the picture.":
     "Aumenta questo valore solo se la TV taglia i bordi dell'immagine.",
   "Raise volume (hold Shift for big steps).":
     "Alza il volume (tieni premuto Shift per incrementi maggiori).",
-  Raised: "Alzato",
   "Ramadan series, drama, films, Egyptian classics, and Gulf - all in one place.":
     "Serie del Ramadan, drammi, film, classici egiziani e produzioni del Golfo, tutto in un unico posto.",
   "Random avatar": "Avatar casuale",
-  "Rank #{n} this year": "Posizione #{n} quest'anno",
-  "Rank on MangaUpdates": "Posizione su MangaUpdates",
   "Ranked #1 of {total} for {acclaimed} acclaimed titles and {awards} major awards.":
     "Al 1º posto su {total} per {acclaimed} titoli acclamati e {awards} premi importanti.",
-  "Ranked in the order you turn them on.": "Ordinati in base all'ordine di attivazione.",
   "Ranking source": "Fonte della classifica",
   "Ranking the best matches": "Ordinamento delle corrispondenze migliori",
   Rate: "Valuta",
@@ -901,23 +772,15 @@ const catalog06: Record<string, string> = {
     "Valuta film, serie, anime e manga per creare la tua raccolta di valutazioni",
   "Rate on SIMKL": "Valuta su SIMKL",
   "Rate on stremio-addons.net": "Valuta su stremio-addons.net",
-  "Rate this": "Valuta questo contenuto",
   "Rate this build": "Valuta questa build",
   "Rate this film": "Valuta questo film",
-  "Rate this pack": "Valuta questo pacchetto",
-  "Rate this theme": "Valuta questo tema",
-  "Rate {count} stars": "Assegna {count} stelle",
   Rated: "Valutato",
   "Rated {r}+": "Classificazione {r}+",
-  "Rather not set any of this up?": "Preferisci non configurare nulla?",
   Rating: "Valutazione",
   "Rating /10": "Valutazione /10",
-  "Rating removed": "Valutazione rimossa",
-  "Rating saved": "Valutazione salvata",
   Ratings: "Valutazioni",
   "Ratings count from {movie}+ votes, {tv}+ for TV":
     "Conteggio delle valutazioni da {movie}+ voti, {tv}+ per la TV",
-  "Ratings need a Harbor account": "Per le valutazioni serve un account Harbor",
   "Raw Nerve": "Nervo scoperto",
   "Re-apply to the window and taskbar now":
     "Riapplica ora alla finestra e alla barra delle applicazioni",
@@ -928,7 +791,6 @@ const catalog06: Record<string, string> = {
   "Re-run deploy or paste the correct URL": "Esegui di nuovo il deploy o incolla l'URL corretto",
   "Re-runs the welcome flow and clears every dismissed tip.":
     "Ripete la procedura di benvenuto e ripristina tutti i suggerimenti ignorati.",
-  "Re-sync from your Harbor profile picture": "Risincronizza dalla tua immagine del profilo Harbor",
   Reach: "Portata",
   "Reach the network with harbor.http(url, opts) and parse HTML with harbor.parseHtml(html). There is no fetch, DOM, or storage in the sandbox.":
     "Accedi alla rete con harbor.http(url, opts) e analizza l'HTML con harbor.parseHtml(html). Nella sandbox non sono disponibili fetch, DOM o archiviazione.",
@@ -936,46 +798,22 @@ const catalog06: Record<string, string> = {
   Read: "Leggi",
   "Read EPUB, text, Markdown, and HTML books already on this device.":
     "Leggi libri EPUB, di testo, Markdown e HTML già presenti su questo dispositivo.",
-  "Read Now": "Leggi ora",
-  "Read chapter with Edge TTS": "Leggi il capitolo con Edge TTS",
-  "Read eBook files you already have": "Leggi i file eBook che possiedi già",
-  "Read from": "Leggi da",
-  "Read from your phone": "Leggi dal telefono",
   "Read full": "Leggi per intero",
-  "Read here": "Leggi qui",
-  "Read latest": "Leggi l'ultimo capitolo",
-  "Read manga files you already have": "Leggi i file manga che hai già",
-  "Read manga in Harbor": "Leggi manga su Harbor",
   "Read more": "Leggi altro",
   "Read now": "Leggi ora",
-  "Read on": "Leggi su",
-  "Read on this device": "Leggi su questo dispositivo",
-  "Read the Manga": "Leggi il manga",
-  "Read the complete chapter with Edge TTS": "Leggi il capitolo completo con Edge TTS",
   "Read the rest": "Leggi il resto",
   "Read titles, ids, and any poster/logo/backdrop already saved next to your files. Missing images are filled from TMDB.":
     "Leggi titoli, ID e qualsiasi poster, logo o sfondo già salvato accanto ai file. Le immagini mancanti vengono recuperate da TMDB.",
-  "Read {label}": "Leggi {label}",
-  "Reader closed on your computer": "Lettore chiuso sul computer",
   "Reader review": "Recensione del lettore",
-  "Reader settings": "Impostazioni di lettura",
-  "Readers also recommend": "Chi legge consiglia anche",
   Reading: "Lettura",
-  "Reading adjustments": "Regolazioni di lettura",
   "Reading manifest": "Lettura del manifest",
-  "Reading mode": "Modalità di lettura",
   "Reading new manifest": "Lettura del nuovo manifest",
-  "Reading progress": "Avanzamento della lettura",
-  "Reading settings": "Impostazioni di lettura",
   "Reading subtitles...": "Lettura dei sottotitoli...",
   "Reading the cast": "Lettura del cast",
   "Reading this device": "Lettura di questo dispositivo",
   "Reading your search": "Lettura della ricerca",
-  "Reading {chapter}": "Lettura di {chapter}",
-  "Reading…": "Lettura…",
   Ready: "Pronto",
   "Ready to play": "Pronto per la riproduzione",
-  "Ready to save": "Pronto per il salvataggio",
   "Ready to send": "Pronto per l'invio",
   "Ready when you are": "Pronto quando vuoi",
   "Real IMDb and Rotten Tomatoes scores.": "Punteggi reali di IMDb e Rotten Tomatoes.",
@@ -992,7 +830,6 @@ const catalog06: Record<string, string> = {
     "Upscaling degli anime in tempo reale. Uso intensivo della GPU.",
   Reality: "Reality",
   Rebounds: "Rimbalzi",
-  "Rebuild from the visual builder": "Ricrea con l'editor visuale",
   Rec: "Rec",
   "Recalling the season": "Ripensando alla stagione",
   Recap: "Riepilogo",
@@ -1007,19 +844,11 @@ const catalog06: Record<string, string> = {
   "Recent releases": "Uscite recenti",
   "Recent searches": "Ricerche recenti",
   "Recently finished": "Terminati di recente",
-  Recipes: "Ricette",
   "Recognized at the {award}.": "Premiato con {award}.",
-  "Recolor everything, swap fonts, resize posters, set a wallpaper.":
-    "Cambia i colori di tutto, sostituisci i font, ridimensiona i poster e imposta uno sfondo.",
-  "Recommendations are temporarily unavailable.":
-    "I consigli sono temporaneamente non disponibili.",
   Recommended: "Consigliati",
-  "Recommended eBooks": "eBook consigliati",
   "Recommended for You": "Consigliati per te",
   "Recommended for you": "Consigliati per te",
   Reconfigure: "Riconfigura",
-  Reconnecting: "Riconnessione",
-  "Reconnecting to your computer": "Riconnessione al computer",
   Record: "Registra",
   "Record GIF": "Registra GIF",
   "Record from TV (DVR)": "Registra dalla TV (DVR)",
@@ -1031,7 +860,6 @@ const catalog06: Record<string, string> = {
     "Registrazione · {pct}% · {remaining} · fai clic per gestire",
   Recordings: "Registrazioni",
   "Recover via Discord": "Recupera tramite Discord",
-  "Recover via a code sent to Discord": "Recupera con un codice inviato su Discord",
   "Recovery code": "Codice di recupero",
   "Recovery key": "Chiave di recupero",
   "Red Cards": "Cartellini rossi",
@@ -1044,30 +872,20 @@ const catalog06: Record<string, string> = {
   "Redeploy to pick up the latest Watch Together fixes. The in-app banner clears once the new version is live.":
     "Esegui di nuovo il deploy per ottenere le ultime correzioni di Watch Together. Il banner nell'app scomparirà quando la nuova versione sarà online.",
   Redo: "Ripeti",
-  "Redo (Ctrl/Cmd + Shift + Z)": "Ripeti (Ctrl/Cmd + Shift + Z)",
   Reference: "Riferimento",
   "Reference (bt.2390)": "Riferimento (bt.2390)",
-  "Reference passage": "Brano di riferimento",
   "Reference quality, very heavy.": "Qualità di riferimento, molto impegnativa.",
   Refine: "Affina",
   "Refine search": "Affina la ricerca",
-  "Reflowable eBook": "eBook con impaginazione adattabile",
   Refresh: "Aggiorna",
-  "Refresh button": "Pulsante Aggiorna",
-  "Refresh eBook source": "Aggiorna la fonte eBook",
-  "Refresh extensions": "Aggiorna Add-on",
-  "Refresh list": "Aggiorna Lista",
   "Refresh playlist": "Aggiorna playlist",
-  "Refresh source": "Aggiorna la fonte",
   "Refresh sources": "Aggiorna sorgenti",
-  "Refresh subtitles": "Aggiorna Sottotitoli",
   "Refreshing…": "Aggiornamento…",
   "Refusing the transaction": "Rifiutando la transazione",
   Region: "Regione",
   "Region & language": "Regione e lingua",
   Reinstall: "Reinstalla",
   "Related Anime": "Anime correlati",
-  "Related series": "Serie correlate",
   "Relative to your main subtitle size.":
     "In proporzione alla dimensione principale dei Sottotitoli.",
   Relay: "Relay",
@@ -1075,7 +893,6 @@ const catalog06: Record<string, string> = {
   "Relay deployment requires the Cloudflare API, which is unavailable to browser clients. Use the desktop build to deploy a Worker, then enter the resulting URL below.":
     "Il deploy del relay richiede l'API di Cloudflare, che non è disponibile nei client browser. Usa la versione desktop per distribuire un Worker, quindi inserisci qui sotto l'URL ottenuto.",
   "Relay docs": "Documentazione del relay",
-  "Relay is current (v{version}).": "Il relay è aggiornato (v{version}).",
   "Relay is live": "Il relay è online",
   "Relay is up to date": "Il relay è aggiornato",
   "Relay needs update": "Il relay deve essere aggiornato",
@@ -1088,8 +905,6 @@ const catalog06: Record<string, string> = {
   "Relay test passed": "Test del relay superato",
   "Relay verified end-to-end": "Relay verificato end-to-end",
   "Relay version status": "Stato della versione del relay",
-  "Relay version {version}. Update available.":
-    "Versione del relay {version}. Aggiornamento disponibile.",
   Release: "Versione",
   "Release compatibility": "Compatibilità della versione",
   Released: "Pubblicato",
@@ -1098,8 +913,6 @@ const catalog06: Record<string, string> = {
   "Reload list": "Ricarica Lista",
   "Reload original link": "Ricarica il link originale",
   "Relocate if they ask": "Trasferirti su sua richiesta",
-  "Remaining only": "Solo rimanenti",
-  Remap: "Riassegna",
   "Remap stream badges": "Riassegna i badge degli stream",
   "Remember last stream": "Ricorda l'ultimo stream",
   "Remember me": "Ricordami",
@@ -1130,13 +943,8 @@ const catalog06: Record<string, string> = {
     "I collegamenti per i dispositivi remoti vengono forniti dall'app desktop. Apri queste Impostazioni in Harbor sul computer per ottenerli.",
   Remove: "Rimuovi",
   "Remove all": "Rimuovi tutto",
-  "Remove all extensions ({n})": "Rimuovi tutti gli Add-on ({n})",
-  "Remove bookmark": "Rimuovi segnalibro",
   "Remove cached source (all episodes)": "Rimuovi la sorgente dalla cache (tutti gli Episodi)",
-  "Remove community photo": "Rimuovi la foto della community",
-  "Remove favorite": "Rimuovi dai preferiti",
   "Remove folder": "Rimuovi cartella",
-  "Remove font": "Rimuovi font",
   "Remove friend": "Rimuovi amico",
   "Remove friend?": "Rimuovere l'amico?",
   "Remove from AniList": "Rimuovi da AniList",
@@ -1144,38 +952,26 @@ const catalog06: Record<string, string> = {
   "Remove from Continue watching": "Rimuovi da Continua a guardare",
   "Remove from Home": "Rimuovi dalla Home",
   "Remove from MyAnimeList": "Rimuovi da MyAnimeList",
-  "Remove from continue reading": "Rimuovi da Continua a leggere",
   "Remove from favorites": "Rimuovi dai preferiti",
-  "Remove from featured": "Rimuovi dai contenuti in evidenza",
-  "Remove from history": "Rimuovi dalla cronologia",
   "Remove from library": "Rimuovi dalla raccolta",
   "Remove from list": "Rimuovi dalla Lista",
   "Remove from queue": "Rimuovi dalla coda",
   "Remove from saved": "Rimuovi dai salvati",
-  "Remove from showcase": "Rimuovi dalla vetrina",
   "Remove from watchlist": "Rimuovi dalla Lista",
   "Remove from {service}": "Rimuovi da {service}",
   "Remove image": "Rimuovi immagine",
   "Remove list": "Rimuovi Lista",
-  'Remove list "{name}"?': 'Rimuovere la Lista "{name}"?',
   "Remove pack": "Rimuovi pacchetto",
   'Remove playlist "{name}"?': 'Rimuovere la playlist "{name}"?',
   "Remove rating": "Rimuovi valutazione",
-  "Remove remap": "Rimuovi riassegnazione",
   "Remove reminder": "Rimuovi promemoria",
-  "Remove repository": "Rimuovi repository",
   "Remove shows once you're caught up": "Rimuovi le Serie quando sei in pari",
-  "Remove tag": "Rimuovi tag",
   "Remove this folder and its {n} items? Files on your disk are not deleted.":
     "Rimuovere questa cartella e i suoi {n} elementi? I file sul disco non verranno eliminati.",
   "Remove this folder and its {n} items? Files on your disk are not deleted.#few":
     "Rimuovere questa cartella e i suoi {n} elementi? I file sul disco non verranno eliminati.#few",
   "Remove this folder and its {n} items? Files on your disk are not deleted.#one":
     "Rimuovere questa cartella e il suo {n} elemento? I file sul disco non verranno eliminati.#one",
-  "Remove your community photo": "Rimuovi la tua foto dalla community",
-  "Remove {alias}": "Rimuovi {alias}",
-  "Remove {font}": "Rimuovi {font}",
-  "Remove {label}": "Rimuovi {label}",
   "Remove {name}": "Rimuovi {name}",
   "Remove {n}": "Rimuovi {n}",
   "Remove {n} items from your library? Files on your disk are not deleted.":
@@ -1185,13 +981,9 @@ const catalog06: Record<string, string> = {
   "Remove {n} items from your library? Files on your disk are not deleted.#one":
     "Rimuovere {n} elemento dalla raccolta? I file sul disco non verranno eliminati.#one",
   "Remove {query}": "Rimuovi {query}",
-  "Remove?": "Rimuovere?",
   Removed: "Rimosso",
   "Removed folder from your library": "Cartella rimossa dalla raccolta",
   'Removed from "{name}"': 'Rimosso da "{name}"',
-  "Removed from My List": "Rimosso da La mia Lista",
-  "Removed from Shelf": "Rimosso dallo scaffale",
-  "Removed from showcase": "Rimosso dalla vetrina",
   "Removed from {page}": "Rimosso da {page}",
   "Removed from {service}": "Rimosso da {service}",
   "Removed {n}. Rewatch and they re-add correctly.":
@@ -1200,16 +992,11 @@ const catalog06: Record<string, string> = {
     "Rimuove la scheda Anime e tutte le righe Anime di tendenza, Popolari, In arrivo e Nuovi dalla Home.",
   "Removes the Anime tab and every anime title from all rows everywhere: Home, Discover, Top 10, and catalogs. Western animation like Pixar is kept, and you can still find anime by searching.":
     "Rimuove la scheda Anime e tutti i titoli anime da ogni riga, ovunque: Home, Scopri, Top 10 e cataloghi. L'animazione occidentale, come Pixar, resta visibile e puoi comunque trovare gli anime tramite la ricerca.",
-  "Removes the Live TV tab from the sidebar.":
-    "Rimuove la scheda TV in diretta dalla barra laterale.",
-  "Removes the Manga tab from the sidebar.": "Rimuove la scheda Manga dalla barra laterale.",
   Removing: "Rimozione",
   "Removing...": "Rimozione...",
   "Removing…": "Rimozione…",
   Rename: "Rinomina",
   "Rename current": "Rinomina quello attuale",
-  "Rename item": "Rinomina elemento",
-  "Rename list": "Rinomina Lista",
   "Rename profile": "Rinomina profilo",
   "Rename row": "Rinomina riga",
   "Rename {name}": "Rinomina {name}",

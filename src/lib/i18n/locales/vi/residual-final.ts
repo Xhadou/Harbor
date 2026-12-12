@@ -19,45 +19,18 @@ const residualFinal: Record<string, string> = {
   "Harbor Relay docs": "Tài liệu Harbor Relay",
   "Harbor test message ({service}). If you can read this, your webhook is wired up.":
     "Tin nhắn thử nghiệm Harbor ({service}). Nếu bạn đọc được nội dung này, webhook đã được kết nối.",
-  "Use a TTF, OTF, WOFF or WOFF2 file.": "Dùng tệp TTF, OTF, WOFF hoặc WOFF2.",
-  "That font is over 32 MB. Try a lighter file.":
-    "Phông chữ này lớn hơn 32 MB. Hãy thử tệp nhẹ hơn.",
-  "That file is not a valid font.": "Tệp này không phải phông chữ hợp lệ.",
-  "Adding font…": "Đang thêm phông chữ…",
-  "TTF, OTF, WOFF or WOFF2": "TTF, OTF, WOFF hoặc WOFF2",
   "Browsing the theme library": "Đang duyệt thư viện giao diện",
   "This theme is missing a color ({color}).": "Giao diện này thiếu một màu ({color}).",
-  "This file isn't a readable theme.": "Không thể đọc tệp giao diện này.",
-  "This file isn't a Harbor theme.": "Tệp này không phải giao diện Harbor.",
   "Theme is missing a name.": "Giao diện chưa có tên.",
-  "This theme's preview colors look invalid.":
-    "Màu xem trước của giao diện này có vẻ không hợp lệ.",
   "This theme is missing its colors.": "Giao diện này thiếu bảng màu.",
   "This theme file is missing a name.": "Tệp giao diện này chưa có tên.",
   "This theme file is missing its colors.": "Tệp giao diện này thiếu bảng màu.",
-  "Zipped themes aren't supported yet. Drop the theme file directly.":
-    "Chưa hỗ trợ giao diện nén ZIP. Hãy thả trực tiếp tệp giao diện.",
-  "{name} +{count} more ({format})": "{name} +{count} mục khác ({format})",
-  "{name} ({format})": "{name} ({format})",
-  "Could not read file": "Không thể đọc tệp",
-  "Designing a theme": "Đang thiết kế giao diện",
-  "Theme Studio": "Xưởng giao diện",
-  "Save theme": "Lưu giao diện",
-  "Edit theme": "Sửa giao diện",
   "Leave without saving?": "Rời đi mà không lưu?",
-  "Your changes to this theme aren't saved yet. They'll be lost if you leave now.":
-    "Các thay đổi đối với giao diện này chưa được lưu. Chúng sẽ bị mất nếu bạn rời đi ngay.",
   "Keep editing": "Tiếp tục chỉnh sửa",
-  'Designing "{name}"': 'Đang thiết kế "{name}"',
   "Click to edit": "Nhấp để chỉnh sửa",
   Tight: "Hẹp",
   Mid: "Vừa",
   Wide: "Rộng",
-  "Max {count} files.": "Tối đa {count} tệp.",
-  "{name} is over 100 MB.": "{name} lớn hơn 100 MB.",
-  "{name} is not an image or video.": "{name} không phải là hình ảnh hoặc video.",
-  "PNG, JPG, WebP, GIF, MP4, WebM, MOV. Up to {count} files, 100 MB each.":
-    "PNG, JPG, WebP, GIF, MP4, WebM, MOV. Tối đa {count} tệp, mỗi tệp 100 MB.",
   M: "th",
   D: "ng",
   H: "g",
@@ -135,7 +108,6 @@ const residualFinal: Record<string, string> = {
   "Show {name}": "Hiện {name}",
   "Tap a profile to switch": "Chạm vào hồ sơ để chuyển",
   "Connect to your computer to switch": "Kết nối với máy tính để chuyển",
-  "Hide {title}": "Ẩn {title}",
   "Implement the {provider} object: popular, search, detail, chapters, {contentMethod}, and optional tags. Nothing else.":
     "Triển khai đối tượng {provider}: popular, search, detail, chapters, {contentMethod} và tags tùy chọn. Không thêm gì khác.",
   "Reach HTTP sources with harbor.http(url, opts), binary gRPC sources with harbor.grpc(url, protobufBytes, opts), and parse HTML with harbor.parseHtml(html). There is no fetch, DOM, or storage in the sandbox.":
@@ -147,7 +119,6 @@ const residualFinal: Record<string, string> = {
   "All topics": "Tất cả chủ đề",
   "Question {current} of {total}": "Câu {current}/{total}",
   "{score} right": "Đúng {score} câu",
-  "Loading chapter…": "Đang tải chương…",
   "(empty body)": "(nội dung trống)",
   "HTTP {status}: {body}": "HTTP {status}: {body}",
   "Network error": "Lỗi mạng",
@@ -215,9 +186,6 @@ const residualFinal: Record<string, string> = {
   "Source mode": "Chế độ nguồn",
   "Use debrid/addon sources and fall back to peer-to-peer":
     "Dùng nguồn debrid/tiện ích bổ sung và chuyển sang P2P khi cần",
-  "Only addon/debrid sources, never peer-to-peer":
-    "Chỉ dùng nguồn tiện ích bổ sung/debrid, không bao giờ dùng P2P",
-  "Only peer-to-peer torrent sources": "Chỉ dùng nguồn torrent P2P",
   "an addon": "một tiện ích bổ sung",
   "a title": "một tựa phim",
   "{name} wants you here": "{name} muốn bạn đến đây",
@@ -259,8 +227,6 @@ const residualFinal: Record<string, string> = {
   "500px (recommended)": "500px (khuyên dùng)",
   "780px (large)": "780px (lớn)",
   "780px (small)": "780px (nhỏ)",
-  "A local folder": "Thư mục cục bộ",
-  "Advanced: build a plugin": "Nâng cao: tạo plugin",
   "Also Known As": "Còn được biết đến với tên",
   "Back in Harbor: Manga > Set up a source > Your server, and paste your server address (for example {localUrl}, or your LAN IP if it runs on another machine, e.g. {lanUrl}).":
     "Quay lại Harbor: Manga > Thiết lập nguồn > Máy chủ của bạn, rồi dán địa chỉ máy chủ (ví dụ {localUrl}, hoặc địa chỉ IP LAN nếu máy chủ chạy trên thiết bị khác, chẳng hạn {lanUrl}).",
@@ -268,18 +234,12 @@ const residualFinal: Record<string, string> = {
   "Couldn't save that font. It may be invalid, or storage is full.":
     "Không thể lưu phông chữ đó. Phông chữ có thể không hợp lệ hoặc bộ nhớ đã đầy.",
   "Download and run Suwayomi Server:": "Tải xuống và chạy Suwayomi Server:",
-  "Every source you enable in Suwayomi then shows up in Harbor. Suwayomi keeps its extensions updated when a site changes, so they keep working.":
-    "Mọi nguồn bạn bật trong Suwayomi đều sẽ xuất hiện trong Harbor. Suwayomi luôn cập nhật các tiện ích mở rộng khi trang web thay đổi để chúng tiếp tục hoạt động.",
-  "Everything else, through your own server (Suwayomi)":
-    "Mọi nguồn khác, thông qua máy chủ riêng của bạn (Suwayomi)",
   "Expand {title} image": "Phóng to ảnh của {title}",
-  "Getting manga sources into Harbor": "Thêm nguồn manga vào Harbor",
   "Harbor also has an experimental plugin runtime. If you want to write a source plugin, see {path} in the Harbor repository. Only install plugins from repositories you trust.":
     "Harbor cũng có môi trường chạy plugin thử nghiệm. Nếu muốn viết plugin nguồn, hãy xem {path} trong kho mã Harbor. Chỉ cài đặt plugin từ những kho mã bạn tin cậy.",
   "Harbor ships no manga and no scrapers. It is a reader. You bring the sources, and what those sources contain belongs to whoever runs them, not to Harbor. There are two ways to add sources.":
     "Harbor không đi kèm manga hay trình thu thập dữ liệu nào. Đây là một ứng dụng đọc. Bạn tự thêm nguồn và nội dung trong các nguồn đó thuộc về bên vận hành nguồn, không phải Harbor. Có hai cách để thêm nguồn.",
   "Import failed": "Nhập dữ liệu thất bại",
-  "It serves a web UI at {url}": "Máy chủ cung cấp giao diện web tại {url}",
   "Manga > Set up a source > Local folder, and choose a folder of manga you already own (CBZ files or folders of images).":
     "Manga > Thiết lập nguồn > Thư mục cục bộ, rồi chọn một thư mục manga mà bạn đã sở hữu (tệp CBZ hoặc các thư mục chứa ảnh).",
   "Native Title": "Tên gốc",
@@ -287,23 +247,17 @@ const residualFinal: Record<string, string> = {
     "Mở {url} trong trình duyệt. Đi đến mục Extensions / Browse, thêm một kho nguồn cộng đồng, rồi cài đặt các nguồn bạn muốn (có hàng trăm nguồn). Suwayomi sử dụng cùng các kho tiện ích mở rộng với hệ sinh thái Mihon / Tachiyomi.",
   "Press T to chat...": "Nhấn T để trò chuyện...",
   "SIMKL rating picker": "Bộ chọn điểm SIMKL",
-  "Sharing diagnostics": "Đang chia sẻ dữ liệu chẩn đoán",
   "That font is {size} MB. Max is 4 MB.": "Phông chữ đó có dung lượng {size} MB. Tối đa là 4 MB.",
-  "This is how you get hundreds of community sources.":
-    "Đây là cách bạn có thể truy cập hàng trăm nguồn cộng đồng.",
   'Unsupported font type ".{extension}". Use TTF, OTF, WOFF, or WOFF2.':
     'Không hỗ trợ loại phông chữ ".{extension}". Hãy dùng TTF, OTF, WOFF hoặc WOFF2.',
-  "#1 this week": "Số 1 tuần này",
   "An unexpected runtime error occurred.": "Đã xảy ra lỗi thời gian chạy ngoài dự kiến.",
   "Code: {code}": "Mã: {code}",
-  "Could not load this request.": "Không thể tải yêu cầu này.",
   "Detail:": "Chi tiết:",
   "Live channel: {group}": "Kênh trực tiếp: {group}",
   "Message: {message}": "Thông báo: {message}",
   "Path: {path}": "Đường dẫn: {path}",
   "Platform: {platform}": "Nền tảng: {platform}",
   "Promise rejection": "Promise bị từ chối",
-  "Staff pick": "Lựa chọn của đội ngũ",
   "Time: {time}": "Thời gian: {time}",
   "Title: {title}": "Tiêu đề: {title}",
   "Unhandled promise rejection.": "Promise bị từ chối chưa được xử lý.",
@@ -393,27 +347,17 @@ const residualFinal: Record<string, string> = {
   "{name} returned an error ({code}).": "{name} đã trả về lỗi ({code}).",
   "Add as many Jellyfin, Emby, or Plex servers as you use.":
     "Thêm tất cả máy chủ Jellyfin, Emby hoặc Plex mà bạn sử dụng.",
-  "Add eBook sources from a repository you trust.":
-    "Thêm nguồn eBook từ một kho mã mà bạn tin cậy.",
   "All libraries": "Tất cả thư viện",
   "All servers": "Tất cả máy chủ",
-  "Applied separately to each connection. Cached titles remain available when a server is offline.":
-    "Áp dụng riêng cho từng kết nối. Các tựa phim đã lưu vào bộ nhớ đệm vẫn khả dụng khi máy chủ ngoại tuyến.",
   "Ask every time": "Luôn hỏi",
   "Ask when more than one server has a copy, or always prefer a specific server.":
     "Hỏi khi có nhiều máy chủ cùng lưu một bản hoặc luôn ưu tiên một máy chủ cụ thể.",
   "Ask which server": "Hỏi chọn máy chủ nào",
-  "Automatic refresh": "Tự động làm mới",
   "Available in {name}": "Có trong {name}",
-  "Bring your own server-rendered library aboard.":
-    "Đưa thư viện được kết xuất từ máy chủ của bạn vào Harbor.",
   "Browse addon sources": "Duyệt nguồn từ tiện ích bổ sung",
-  "Build your own library": "Xây dựng thư viện riêng",
   "Cached titles from this server will also be removed. Your media on the server will not be changed.":
     "Các tựa phim đã lưu vào bộ nhớ đệm từ máy chủ này cũng sẽ bị xóa. Nội dung đa phương tiện trên máy chủ sẽ không bị thay đổi.",
   "Choose where to watch": "Chọn nơi xem",
-  "Choose whether Play asks, prefers this device, online sources, or one of your home servers.":
-    "Chọn để nút Phát hỏi mỗi lần hoặc ưu tiên thiết bị này, nguồn trực tuyến hay một trong các máy chủ gia đình của bạn.",
   "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage.":
     "Kết nối các thư viện Jellyfin, Emby và Plex trên thiết bị này. Thông tin đăng nhập được lưu trong kho bí mật gốc của hệ điều hành.",
   "Connect Jellyfin, Emby, or Plex in Streaming sources.":
@@ -426,18 +370,12 @@ const residualFinal: Record<string, string> = {
   "Connect server": "Kết nối máy chủ",
   "Connecting to home servers…": "Đang kết nối với máy chủ gia đình…",
   "Connecting…": "Đang kết nối…",
-  Connections: "Kết nối",
   "Copy the X-Plex-Token value from the XML page URL.":
     "Sao chép giá trị X-Plex-Token từ URL của trang XML.",
   Disable: "Tắt",
-  "Download media": "Tải nội dung đa phương tiện",
   "Download selected ({n})": "Tải xuống mục đã chọn ({n})",
-  "Edge voices need the Harbor desktop app. Reading with the device voice.":
-    "Giọng Edge cần ứng dụng Harbor trên máy tính. Đang đọc bằng giọng nói của thiết bị.",
   "Edit home server": "Chỉnh sửa máy chủ gia đình",
-  Enrichment: "Bổ sung dữ liệu",
   "Every…": "Mỗi…",
-  "Featured book": "Sách nổi bật",
   "Harbor does not host any books. Open a folder on this device, install a source extension, or connect your own server. Metadata can describe a book, but a source is what lets Harbor open it.":
     "Harbor không lưu trữ bất kỳ cuốn sách nào. Hãy mở một thư mục trên thiết bị này, cài đặt tiện ích nguồn hoặc kết nối máy chủ riêng. Siêu dữ liệu có thể mô tả sách, nhưng Harbor cần nguồn để mở sách.",
   "Harbor opens Plex in your browser. Your Plex password is never entered in Harbor.":
@@ -468,10 +406,7 @@ const residualFinal: Record<string, string> = {
   "Prefer online streams": "Ưu tiên luồng trực tuyến",
   "Prefer this device": "Ưu tiên thiết bị này",
   "Preferred home server": "Máy chủ gia đình ưu tiên",
-  "Preparing narration audio": "Đang chuẩn bị âm thanh thuyết minh",
-  "Read eBooks in Harbor": "Đọc eBook trong Harbor",
   "Refresh interval in days": "Khoảng thời gian làm mới tính theo ngày",
-  "Refresh policy": "Chính sách làm mới",
   "Remove folder?": "Gỡ thư mục?",
   "Remove server": "Gỡ máy chủ",
   "Remove {name}?": "Gỡ {name}?",
@@ -485,11 +420,8 @@ const residualFinal: Record<string, string> = {
   "Sign in again": "Đăng nhập lại",
   "Sign in to Plex Web.": "Đăng nhập vào Plex Web.",
   "Sign in with Plex": "Đăng nhập bằng Plex",
-  "Sign in with Plex — Recommended": "Đăng nhập bằng Plex - Khuyên dùng",
-  "Signed in — enter your server address below": "Đã đăng nhập - hãy nhập địa chỉ máy chủ bên dưới",
   "Switch quality without losing your place.":
     "Chuyển chất lượng mà không làm mất vị trí đang xem.",
-  "That voice": "Giọng nói đó",
   "The current stream is still playing. Original remains available.":
     "Luồng hiện tại vẫn đang phát. Bản gốc vẫn khả dụng.",
   "This token can be temporary. Sign in with Plex is recommended.":
@@ -499,7 +431,6 @@ const residualFinal: Record<string, string> = {
   "You haven’t connected a media server": "Bạn chưa kết nối máy chủ đa phương tiện",
   days: "ngày",
   "{n} episodes on home servers": "{n} tập trên máy chủ gia đình",
-  "{voice} could not be generated. {message}": "Không thể tạo giọng {voice}. {message}",
 };
 
 export default residualFinal;

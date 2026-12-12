@@ -3,15 +3,7 @@ const lists: Record<string, string> = {
   "Add list": "リストを追加",
   "List URL or ID": "リストのURLまたはID",
   "No lists yet": "リストはまだありません",
-  "No lists saved yet.": "保存したリストはまだありません。",
   "Remove from list": "リストから削除",
-  'Remove list "{name}"?': "リスト「{name}」を削除しますか？",
-  "{source} list detected": "{source}のリストを検出しました",
-  "We'll name it from the URL.": "URLからリスト名を取得します。",
-  "Keep typing, or paste the full list URL.":
-    "入力を続けるか、リストの完全なURLを貼り付けてください。",
-  "Paste a Trakt, MDBList, TMDB, Letterboxd, IMDb, or MAL list URL":
-    "Trakt、MDBList、TMDB、Letterboxd、IMDb、MALのリストURLを貼り付け",
   "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Harbor pulls the titles in and keeps the artwork sharp.":
     "Trakt、MDBList、TMDB、Letterboxd、IMDb、MyAnimeListの公開リストを貼り付けてください。Harborが作品を取り込み、高画質なアートワークを表示します。",
   "Every collection": "すべてのコレクション",
@@ -22,7 +14,6 @@ const lists: Record<string, string> = {
   "That's every {category} collection we could find.":
     "見つかった「{category}」コレクションは以上です。",
   "From {source}": "{source}から",
-  "Name (optional)": "名前（任意）",
   "Custom length": "時間を指定",
   "Around {min} min": "約{min}分",
   "{media} between {lo}-{hi} minutes. Pick a length, not a wall of options.":

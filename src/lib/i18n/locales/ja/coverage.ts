@@ -14,8 +14,6 @@ const coverage: Record<string, string> = {
   "Shift + Arrows": "Shift + 矢印キー",
   "Short {word} {n} seconds": "短い{word}シーク: {n}秒",
   Arrows: "矢印キー",
-  "Saved on your device, but it couldn't be uploaded for others to see. Try again.":
-    "デバイスには保存されましたが、他の人が見られるようにアップロードできませんでした。もう一度お試しください。",
   "Number the titles": "作品に番号を付ける",
   "Show rank numbers on the cards. Drag the titles below to set the order.":
     "カードに順位を表示します。下の作品をドラッグして順番を設定してください。",
@@ -23,15 +21,12 @@ const coverage: Record<string, string> = {
     "「{name}」とその中のすべてが削除されます。この操作は元に戻せません。",
   Activity: "アクティビティ",
   Adaptations: "原作・アニメ化作品",
-  'Add titles with the search above, or hit "Add to list" on any movie or show\'s page.':
-    "上の検索から作品を追加するか、映画や番組のページで「リストに追加」を押してください。",
   "Add {label}": "{label}を追加",
   Added: "追加済み",
   'Added to "{name}"': "「{name}」に追加しました",
   Airing: "放送中",
   Align: "配置",
   Anime4K: "Anime4K",
-  Announcement: "お知らせ",
   Anonymous: "匿名",
   Arcs: "編",
   Ascending: "昇順",
@@ -41,7 +36,6 @@ const coverage: Record<string, string> = {
   Availability: "配信状況",
   Available: "利用可能",
   Awards: "受賞歴",
-  "Back to sign in": "サインインに戻る",
   Backdrops: "背景画像",
   Backups: "バックアップ",
   Badges: "バッジ",
@@ -57,10 +51,8 @@ const coverage: Record<string, string> = {
   Canceled: "キャンセル済み",
   Cast: "キャスト",
   Catalog: "カタログ",
-  "Change handle": "ハンドルを変更",
   Channel: "チャンネル",
   Characters: "キャラクター",
-  "Checking availability": "配信状況を確認中",
   Chime: "チャイム",
   Choose: "選択",
   "Choose one season package. Harbor will match and download every available episode from it.":
@@ -70,16 +62,9 @@ const coverage: Record<string, string> = {
   "Choose who can see the friends on your profile":
     "プロフィールの友達を誰に公開するか選択してください",
   Cinematography: "撮影",
-  "Claim one so people can find you across Harbor.":
-    "取得すると、Harborであなたを見つけてもらえるようになります。",
   Collapse: "折りたたむ",
-  "Community collections are coming soon": "コミュニティコレクションは近日公開予定です",
   Completed: "完了",
   Configurable: "設定可能",
-  "Confirm you own this Stremio account ({email}).":
-    "このStremioアカウント（{email}）がご本人のものであることを確認してください。",
-  "Confirm you own your Stremio account.":
-    "Stremioアカウントがご本人のものであることを確認してください。",
   "Continue Watching at top": "「視聴を続ける」を一番上に表示",
   "Control who can see your friends, activity, and stats.":
     "友達、アクティビティ、統計の公開範囲を管理します。",
@@ -98,7 +83,6 @@ const coverage: Record<string, string> = {
   Customize: "カスタマイズ",
   DVR: "DVR",
   "Delete this collection?": "このコレクションを削除しますか？",
-  'Deleted "{name}"': "「{name}」を削除しました",
   Descending: "降順",
   Description: "説明",
   Directing: "監督",
@@ -133,7 +117,6 @@ const coverage: Record<string, string> = {
   Filtered: "フィルター適用済み",
   Folders: "フォルダ",
   Forced: "強制字幕",
-  "Forgot password ?": "パスワードをお忘れですか？",
   Franchise: "シリーズ",
   "Friends list": "フレンドリスト",
   "From the community": "コミュニティから",
@@ -147,34 +130,27 @@ const coverage: Record<string, string> = {
     "見せたい作品にカバーと背景を設定しましょう。",
   Grand: "壮大",
   Grouped: "グループ化済み",
-  Groups: "グループ",
   Guide: "番組表",
   HI: "HI",
   Handle: "ハンドルネーム",
   "Harbor found episode sources, but none was a downloadable package for {season}. Try another addon or refresh the sources.":
     "Harborでエピソードのソースが見つかりましたが、{season}用にダウンロードできるパッケージはありませんでした。別のアドオンを試すか、ソースを更新してください。",
-  "Hide replies": "返信を非表示",
   Highlights: "ハイライト",
-  Horizontal: "横向き",
   Host: "ホスト",
-  "How people find you across Harbor.": "Harbor内であなたを見つけるために使われます。",
   ID: "ID",
   Imported: "インポート済み",
   "In this collection": "このコレクション内",
   Information: "情報",
   Interrupted: "中断",
   Invert: "反転",
-  "Join Harbor": "Harborに参加",
   Keep: "保持",
   Language: "言語",
   Latest: "最新",
   Leave: "退出",
-  "Linked to a real Stremio account.": "実在するStremioアカウントにリンクされています。",
   List: "リスト",
   Live: "ライブ",
   Loading: "読み込み中",
   Local: "ローカル",
-  "Locked until": "次の日時までロック",
   Logos: "ロゴ",
   Look: "外観",
   'Looking for "{q}"': "「{q}」を検索中",
@@ -201,7 +177,6 @@ const coverage: Record<string, string> = {
   'No matches for "{query}"': "「{query}」に一致する項目はありません",
   'No movies match "{query}".': "「{query}」に一致する映画はありません。",
   "No season package found": "シーズンパッケージが見つかりません",
-  "No shared collections yet": "共有コレクションはまだありません",
   'No shows match "{query}".': "「{query}」に一致する番組はありません。",
   Nominee: "ノミネート",
   "None of your addons returned a downloadable package for {season}. Refresh the sources or check your source settings.":
@@ -219,12 +194,10 @@ const coverage: Record<string, string> = {
     "デスクトップでHarborを開き、ブラウザで所有権を確認してください。",
   "Opens Stremio in your browser. Works with email, Facebook, and Apple. Harbor never sees your password.":
     "ブラウザでStremioを開きます。email、Facebook、Appleに対応しています。Harborがパスワードを取得することはありません。",
-  "Ownership verified": "所有権を確認済み",
   "Page background": "ページの背景",
   Paid: "有料",
   Paste: "貼り付け",
   Pause: "一時停止",
-  "Pause downloads": "ダウンロードを一時停止",
   PiP: "PiP",
   "Pick what appears on your profile, and the order it shows in.":
     "プロフィールに表示する内容と表示順を選択してください。",
@@ -236,14 +209,10 @@ const coverage: Record<string, string> = {
   Popcornmeter: "Popcornmeter",
   Post: "投稿",
   Posters: "ポスター",
-  Posting: "投稿中",
-  Posts: "投稿",
   Preferring: "優先中",
   Preparing: "準備中",
   Producers: "プロデューサー",
   Producing: "製作",
-  "Prove you own a real Stremio account.":
-    "実在するStremioアカウントの所有者であることを証明してください。",
   Pulse: "パルス",
   Queue: "キュー",
   Queued: "キューに追加済み",
@@ -277,8 +246,6 @@ const coverage: Record<string, string> = {
   Restored: "復元しました",
   Results: "結果",
   Resume: "再開",
-  "Resume downloads": "ダウンロードを再開",
-  "Retry downloads": "ダウンロードを再試行",
   Revenue: "興行収入",
   Review: "レビュー",
   Runtime: "再生時間",
@@ -286,9 +253,6 @@ const coverage: Record<string, string> = {
   Save: "保存",
   "Save to my collections": "自分のコレクションに保存",
   Saved: "保存済み",
-  "Saved from @{handle}. You can share their link, but only they can list it in the community.":
-    "@{handle}から保存しました。リンクは共有できますが、コミュニティに掲載できるのは本人だけです。",
-  "Saved to your collections": "コレクションに保存しました",
   Scanning: "スキャン中",
   "Scroll awards left": "受賞歴を左にスクロール",
   "Scroll awards right": "受賞歴を右にスクロール",
@@ -299,31 +263,23 @@ const coverage: Record<string, string> = {
   Seasons: "シーズン",
   Servers: "サーバー",
   Share: "共有",
-  "Shared collections from across Harbor will show up here soon.":
-    "Harbor全体で共有されたコレクションが、まもなくここに表示されます。",
-  "Show 1 reply": "1件の返信を表示",
   "Show More info button": "「詳細情報」ボタンを表示",
   "Show a Minecraft card on your profile. Leave the username blank to hide it.":
     "プロフィールにMinecraftカードを表示します。非表示にするには、ユーザー名を空欄にしてください。",
   "Show a Minecraft card with your username": "ユーザー名入りのMinecraftカードを表示",
   "Show a featured banner at the top of your library": "ライブラリ上部に注目バナーを表示",
   "Show subtitle sync indicator": "字幕同期インジケーターを表示",
-  "Show the current offset when you adjust subtitle timing with Z or X.":
-    "ZまたはXで字幕のタイミングを調整するとき、現在のオフセットを表示します。",
-  "Show {count} replies": "返信{count}件を表示",
   Showcase: "ショーケース",
   "Showing {name}": "{name}を表示中",
   Shown: "表示中",
   "Shown on the card and at the top of the page.": "カードとページ上部に表示されます。",
   Shows: "番組",
-  "Sign in to Harbor to check availability.": "Harborにログインして視聴可能か確認してください。",
   "Sign in to pick up where you left off.": "ログインして続きから再生してください。",
   "Sign in to upload a custom image.": "カスタム画像をアップロードするにはログインしてください。",
   "Signed in as {username}": "{username}としてログイン中",
   "Signed in to your Harbor account": "Harborアカウントにログイン済み",
   Silent: "サイレント",
   Size: "サイズ",
-  Socials: "ソーシャル",
   Someone: "不明なユーザー",
   Source: "ソース",
   "Source settings": "ソース設定",
@@ -347,15 +303,9 @@ const coverage: Record<string, string> = {
   TMDB: "TMDB",
   "Tap again to clear": "もう一度タップしてクリア",
   Thanks: "ありがとう",
-  "That handle is not valid.": "そのハンドルネームは無効です。",
-  "That handle is reserved.": "そのハンドルネームは予約されています。",
-  "That handle is taken.": "そのハンドルネームはすでに使用されています。",
-  "That handle is yours to claim.": "そのハンドルネームは取得できます。",
   "The 20-character key from when you created your account. Paste it or type each block.":
     "アカウント作成時に発行された20文字のキーです。貼り付けるか、ブロックごとに入力してください。",
   Thickness: "太さ",
-  "This collection does not have any titles in it right now.":
-    "現在、このコレクションに作品はありません。",
   "This font did not load. Remove it and upload it again.":
     "このフォントを読み込めませんでした。削除して、もう一度アップロードしてください。",
   "This source is not a downloadable season package. Pick another package.":
@@ -381,11 +331,8 @@ const coverage: Record<string, string> = {
   "Untitled collection": "無題のコレクション",
   Up: "上",
   Uploads: "アップロード",
-  "Use a different Stremio account": "別のStremioアカウントを使用",
   Verified: "認証済み",
   Verify: "認証する",
-  "Verify ownership": "所有権を確認",
-  "Verify with Stremio": "Stremioで認証",
   Verifying: "認証中",
   "Verifying...": "認証中...",
   Videos: "動画",
@@ -395,7 +342,6 @@ const coverage: Record<string, string> = {
   Watched: "視聴済み",
   "We'll show a one-time recovery key right after you sign up. Save it: it's the only way back in if you forget your password.":
     "登録直後に一度だけリカバリーキーを表示します。保存してください。パスワードを忘れた場合、これがアカウントに戻る唯一の方法です。",
-  "Welcome back": "おかえりなさい",
   "What ties these together? A studio, a mood, a marathon night.":
     "これらを結ぶものは？ スタジオ、ムード、夜通しの一気見。",
   "When people share a collection it shows up here. Build one you love and share it, that is how it starts.":
@@ -407,8 +353,6 @@ const coverage: Record<string, string> = {
   Xbox: "Xbox",
   Year: "年",
   You: "あなた",
-  "You are changing": "変更しようとしています",
-  "You can change your handle": "ハンドルネームは変更できます",
   "You will not be able to change it again for 14 days, and your old handle may be taken by someone else.":
     "今後14日間は再変更できず、以前のハンドルネームをほかの人に取得される可能性があります。",
   "Your Letterboxd watchlist is empty.": "Letterboxdのウォッチリストは空です。",
@@ -420,7 +364,6 @@ const coverage: Record<string, string> = {
   Yours: "あなたのもの",
   active: "適用中",
   added: "追加済み",
-  "after you claim it.": "取得後。",
   authenticated: "認証済み",
   avg: "平均",
   categories: "カテゴリ",
@@ -447,7 +390,6 @@ const coverage: Record<string, string> = {
   result: "件",
   results: "件",
   review: "レビュー",
-  "so pick one you'll keep.": "今後も使い続けるものを選んでください。",
   something: "何か",
   speed: "速度",
   "this season": "今シーズン",
@@ -456,7 +398,6 @@ const coverage: Record<string, string> = {
   to: "～",
   tomorrow: "明日",
   watched: "視聴済み",
-  yourhandle: "あなたのハンドルネーム",
   yourname: "あなたの名前",
   "{label} details": "{label}の詳細",
   "{n} / {max}": "{n} / {max}",
@@ -554,8 +495,6 @@ const coverage: Record<string, string> = {
   Synced: "同期済み",
   "When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own.":
     "字幕が早すぎたり遅すぎたりする場合、Harborが音声を解析してタイミングを自動調整します。",
-  "Downloaded subtitles can arrive after playback starts. Harbor switches from a temporary track when a stronger release match becomes available.":
-    "ダウンロード字幕は再生開始後に届くことがあります。リリースとの一致度が高い字幕が利用可能になると、Harborが一時的な字幕トラックから切り替えます。",
   "Only embedded subtitles are available right now.": "現在は埋め込み字幕のみ利用できます。",
   "Search all sources again": "すべてのソースを再検索",
   "Aligned here": "ここに同期済み",
@@ -588,8 +527,6 @@ const coverage: Record<string, string> = {
   "None of your addons returned a downloadable package for {season}. Harbor can still fetch the episodes one at a time, or you can refresh the sources.":
     "どのアドオンからも{season}のダウンロード可能なパッケージが返されませんでした。Harborでエピソードを1話ずつ取得するか、ソースを更新できます。",
   "Download episode by episode": "エピソードを1話ずつダウンロード",
-  "Test mode: your controller only moves this diagram. Press Esc to stop.":
-    "テストモード: コントローラーではこの図だけを動かせます。終了するにはEscを押してください。",
   "Stop test": "テストを停止",
   "Test controller": "コントローラーをテスト",
   Ring: "リング",
@@ -620,8 +557,6 @@ const coverage: Record<string, string> = {
   "Open here": "ここで開く",
   "Scan with your phone camera, or type the address above.":
     "スマートフォンのカメラでスキャンするか、上のアドレスを入力してください。",
-  "No Wi-Fi address yet. Other devices cannot reach this computer.":
-    "Wi-Fiアドレスをまだ取得できていません。他のデバイスからこのパソコンに接続できません。",
   "Harbor in a browser": "ブラウザー版Harbor",
   "This exact install, served as a web app. Open it on a phone, laptop or TV browser and it streams through this computer.":
     "このHarbor環境をそのままウェブアプリとして利用できます。スマートフォン、ノートパソコン、テレビのブラウザーで開くと、このパソコン経由でストリーミングされます。",
@@ -647,8 +582,6 @@ const coverage: Record<string, string> = {
   "500px (recommended)": "500px（推奨）",
   "780px (large)": "780px（大きめ）",
   "780px (small)": "780px（小さめ）",
-  "A local folder": "ローカルフォルダー",
-  "Advanced: build a plugin": "上級者向け: プラグインを作成",
   "Also Known As": "別名",
   "Back in Harbor: Manga > Set up a source > Your server, and paste your server address (for example {localUrl}, or your LAN IP if it runs on another machine, e.g. {lanUrl}).":
     "Harborに戻り、「マンガ」>「ソースを設定」>「自分のサーバー」を開いて、サーバーのアドレスを貼り付けます（例: {localUrl}。別のマシンで動作している場合は、{lanUrl}のようなLAN IPアドレス）。",
@@ -656,18 +589,12 @@ const coverage: Record<string, string> = {
   "Couldn't save that font. It may be invalid, or storage is full.":
     "フォントを保存できませんでした。フォントが無効か、ストレージの空き容量が不足している可能性があります。",
   "Download and run Suwayomi Server:": "Suwayomi Serverをダウンロードして起動します:",
-  "Every source you enable in Suwayomi then shows up in Harbor. Suwayomi keeps its extensions updated when a site changes, so they keep working.":
-    "Suwayomiで有効にしたソースはすべてHarborに表示されます。サイトの変更時にはSuwayomiが拡張機能を更新するため、引き続き利用できます。",
-  "Everything else, through your own server (Suwayomi)":
-    "その他のソースを自分のサーバー経由で追加（Suwayomi）",
   "Expand {title} image": "{title}の画像を拡大",
-  "Getting manga sources into Harbor": "Harborにマンガソースを追加する",
   "Harbor also has an experimental plugin runtime. If you want to write a source plugin, see {path} in the Harbor repository. Only install plugins from repositories you trust.":
     "Harborには実験的なプラグイン実行環境もあります。ソースプラグインを作成する場合は、Harborリポジトリの{path}を参照してください。信頼できるリポジトリのプラグインだけをインストールしてください。",
   "Harbor ships no manga and no scrapers. It is a reader. You bring the sources, and what those sources contain belongs to whoever runs them, not to Harbor. There are two ways to add sources.":
     "Harborにマンガやスクレイパーは同梱されていません。Harborはリーダーです。ソースはご自身で追加してください。各ソースのコンテンツはHarborではなく、そのソースの運営者に帰属します。ソースを追加する方法は2つあります。",
   "Import failed": "インポートに失敗しました",
-  "It serves a web UI at {url}": "Web UIは{url}で利用できます",
   "Manga > Set up a source > Local folder, and choose a folder of manga you already own (CBZ files or folders of images).":
     "「マンガ」>「ソースを設定」>「ローカルフォルダー」を開き、所有しているマンガのフォルダー（CBZファイルまたは画像フォルダー）を選択します。",
   "Native Title": "原題",
@@ -675,23 +602,17 @@ const coverage: Record<string, string> = {
     "ブラウザーで{url}を開きます。「Extensions / Browse」に移動し、コミュニティのソースリポジトリを追加して、使いたいソースをインストールしてください（数百種類利用できます）。Suwayomiでは、Mihon / Tachiyomiエコシステムと同じ拡張機能リポジトリが使用されます。",
   "Press T to chat...": "Tキーを押してチャット...",
   "SIMKL rating picker": "SIMKL評価ピッカー",
-  "Sharing diagnostics": "診断情報を共有",
   "That font is {size} MB. Max is 4 MB.": "このフォントは{size} MBです。上限は4 MBです。",
-  "This is how you get hundreds of community sources.":
-    "この方法で数百種類のコミュニティソースを利用できます。",
   'Unsupported font type ".{extension}". Use TTF, OTF, WOFF, or WOFF2.':
     "フォント形式「.{extension}」には対応していません。TTF、OTF、WOFF、WOFF2のいずれかを使用してください。",
-  "#1 this week": "今週第1位",
   "An unexpected runtime error occurred.": "予期しない実行時エラーが発生しました。",
   "Code: {code}": "コード: {code}",
-  "Could not load this request.": "このリクエストを読み込めませんでした。",
   "Detail:": "詳細:",
   "Live channel: {group}": "ライブチャンネル: {group}",
   "Message: {message}": "メッセージ: {message}",
   "Path: {path}": "パス: {path}",
   "Platform: {platform}": "プラットフォーム: {platform}",
   "Promise rejection": "Promiseの拒否",
-  "Staff pick": "スタッフのおすすめ",
   "Time: {time}": "時刻: {time}",
   "Title: {title}": "タイトル: {title}",
   "Unhandled promise rejection.": "未処理のPromise拒否です。",
@@ -781,27 +702,17 @@ const coverage: Record<string, string> = {
   "{name} returned an error ({code}).": "{name}からエラーが返されました（{code}）。",
   "Add as many Jellyfin, Emby, or Plex servers as you use.":
     "使用しているJellyfin、Emby、Plexサーバーをいくつでも追加できます。",
-  "Add eBook sources from a repository you trust.":
-    "信頼できるリポジトリから電子書籍ソースを追加します。",
   "All libraries": "すべてのライブラリ",
   "All servers": "すべてのサーバー",
-  "Applied separately to each connection. Cached titles remain available when a server is offline.":
-    "接続ごとに個別に適用されます。サーバーがオフラインでも、キャッシュ済みの作品は引き続き利用できます。",
   "Ask every time": "毎回確認",
   "Ask when more than one server has a copy, or always prefer a specific server.":
     "複数のサーバーに同じ作品がある場合は確認するか、特定のサーバーを常に優先します。",
   "Ask which server": "使用するサーバーを確認",
-  "Automatic refresh": "自動更新",
   "Available in {name}": "{name}で利用可能",
-  "Bring your own server-rendered library aboard.":
-    "自分のサーバーで配信するライブラリをHarborに追加します。",
   "Browse addon sources": "アドオンソースを見る",
-  "Build your own library": "自分のライブラリを作成",
   "Cached titles from this server will also be removed. Your media on the server will not be changed.":
     "このサーバーからキャッシュした作品も削除されます。サーバー上のメディアは変更されません。",
   "Choose where to watch": "視聴先を選択",
-  "Choose whether Play asks, prefers this device, online sources, or one of your home servers.":
-    "「再生」時に確認するか、このデバイス、オンラインソース、ホームサーバーのいずれかを優先するかを選択します。",
   "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage.":
     "このデバイスでJellyfin、Emby、Plexのライブラリに接続します。認証情報はネイティブのシークレットストレージに保存されます。",
   "Connect Jellyfin, Emby, or Plex in Streaming sources.":
@@ -814,18 +725,12 @@ const coverage: Record<string, string> = {
   "Connect server": "サーバーに接続",
   "Connecting to home servers…": "ホームサーバーに接続中…",
   "Connecting…": "接続中…",
-  Connections: "接続",
   "Copy the X-Plex-Token value from the XML page URL.":
     "XMLページのURLからX-Plex-Tokenの値をコピーしてください。",
   Disable: "無効にする",
-  "Download media": "メディアをダウンロード",
   "Download selected ({n})": "選択した項目をダウンロード（{n}件）",
-  "Edge voices need the Harbor desktop app. Reading with the device voice.":
-    "Edgeの音声にはHarborデスクトップアプリが必要です。デバイスの音声で読み上げます。",
   "Edit home server": "ホームサーバーを編集",
-  Enrichment: "メタデータ補完",
   "Every…": "間隔を選択…",
-  "Featured book": "注目の本",
   "Harbor does not host any books. Open a folder on this device, install a source extension, or connect your own server. Metadata can describe a book, but a source is what lets Harbor open it.":
     "Harborは本をホストしません。このデバイスのフォルダーを開くか、ソース拡張機能をインストールするか、ご自身のサーバーに接続してください。メタデータは本の情報を提供しますが、Harborで本を開くにはソースが必要です。",
   "Harbor opens Plex in your browser. Your Plex password is never entered in Harbor.":
@@ -856,10 +761,7 @@ const coverage: Record<string, string> = {
   "Prefer online streams": "オンラインストリームを優先",
   "Prefer this device": "このデバイスを優先",
   "Preferred home server": "優先するホームサーバー",
-  "Preparing narration audio": "朗読音声を準備中",
-  "Read eBooks in Harbor": "Harborで電子書籍を読む",
   "Refresh interval in days": "更新間隔（日数）",
-  "Refresh policy": "更新ポリシー",
   "Remove folder?": "フォルダーを削除しますか？",
   "Remove server": "サーバーを削除",
   "Remove {name}?": "{name}を削除しますか？",
@@ -873,11 +775,7 @@ const coverage: Record<string, string> = {
   "Sign in again": "もう一度サインイン",
   "Sign in to Plex Web.": "Plex Webにサインインします。",
   "Sign in with Plex": "Plexでサインイン",
-  "Sign in with Plex — Recommended": "Plexでサインイン（推奨）",
-  "Signed in — enter your server address below":
-    "サインインしました。下にサーバーアドレスを入力してください",
   "Switch quality without losing your place.": "再生位置を失わずに画質を切り替えます。",
-  "That voice": "その音声",
   "The current stream is still playing. Original remains available.":
     "現在のストリームは引き続き再生中です。元のストリームも利用できます。",
   "This token can be temporary. Sign in with Plex is recommended.":
@@ -887,7 +785,6 @@ const coverage: Record<string, string> = {
   "You haven’t connected a media server": "メディアサーバーに接続されていません",
   days: "日",
   "{n} episodes on home servers": "ホームサーバーに{n}話",
-  "{voice} could not be generated. {message}": "{voice}を生成できませんでした。{message}",
   "Direct/debrid": "直接/debrid",
   "Audio verified": "音声で確認済み",
   "Watchlist overlaps ({n})": "ウォッチリストの重複 ({n})",
@@ -906,9 +803,6 @@ const coverage: Record<string, string> = {
   "When the audio and subtitle use different languages, Harbor compares a release-matched subtitle in the audio language. It only offers a fix unless every safety check is measured.":
     "音声と字幕の言語が異なる場合、Harborは同じリリースに対応する音声言語の字幕と比較します。すべての安全性チェックを測定できない限り、修正は提案のみです。",
   "New York Times": "New York Times",
-  "Bestseller lists in the eBook section.": "eBookセクションのベストセラー一覧。",
-  "New York Times · bestseller lists": "New York Times · ベストセラー一覧",
-  "NYT Books API key": "NYT Books APIキー",
   "Choose whether Harbor prefers direct and debrid sources, peer-to-peer torrents, or shows both.":
     "Harborが直接およびdebridソース、P2Pトレントのどちらを優先するか、または両方を表示するかを選択します。",
   "Use {name}'s": "{name}のものを使う",
@@ -922,7 +816,6 @@ const coverage: Record<string, string> = {
   "Open the editor to add the movies and shows that belong in this collection.":
     "エディターを開いて、このコレクションに含める映画と番組を追加してください。",
   "Search movies and shows to add": "追加する映画と番組を検索",
-  "Search movies, shows, anime": "映画、ドラマ、アニメを検索",
   "Powers everything on this page: the web app and the phone remote.":
     "このページのすべての機能に必要です。ウェブアプリとスマートフォンリモコンが利用できます。",
   "Harbor on your other devices: the web app and the phone remote.":

@@ -5,14 +5,7 @@ const used: Record<string, string> = {
     "Ein kompakter vertikaler Regler, der über 100 Prozent hinaus verstärkt.",
   "AI (Gemini)": "KI (Gemini)",
   Accept: "Akzeptieren",
-  "Ad detected": "Werbung erkannt",
   "Add a TMDB key to load rankings": "Füge einen TMDB-Schlüssel hinzu, um Ranglisten zu laden",
-  "Add a manga source to open these": "Manga-Quelle hinzufügen, um diese zu öffnen",
-  "Add tags (anime, horror, cozy...)": "Tags hinzufügen (Anime, Horror, gemütlich...)",
-  "Add your TMDB key in Settings first":
-    "Füge zuerst deinen TMDB-Schlüssel in den Einstellungen hinzu",
-  "Add your TMDB key in Settings to search.":
-    "Füge deinen TMDB-Schlüssel in den Einstellungen hinzu, um die Suche zu verwenden.",
   "Addon wait time": "Add-on-Wartezeit",
   "Airing now": "Läuft gerade",
   "All countries": "Alle Länder",
@@ -31,28 +24,19 @@ const used: Record<string, string> = {
   "Blended from": "Zusammengestellt aus",
   "Blur up looks smoothest. Fade is lighter on older devices. Instant turns it off.":
     "Weichzeichnen wirkt am flüssigsten. Überblenden belastet ältere Geräte weniger. Sofort deaktiviert den Effekt.",
-  "Browse public groups": "Öffentliche Gruppen durchsuchen",
   "Buffers the whole file in the background as you watch, even while paused, so big remuxes pre-load and you can scrub a cached file with no re-buffering. Works for debrid and P2P streams. Uses more disk and bandwidth; cleared when you switch or close.":
     "Puffert während der Wiedergabe die gesamte Datei im Hintergrund, auch bei pausierter Wiedergabe. So werden große Remux-Dateien vorgeladen, und du kannst in einer zwischengespeicherten Datei vor- und zurückspulen, ohne erneut puffern zu müssen. Funktioniert mit Debrid- und P2P-Streams. Verbraucht mehr Speicherplatz und Bandbreite; der Zwischenspeicher wird beim Wechseln oder Schließen geleert.",
   "Bulk upload is not live yet, sending one rating per second.":
     "Der Massenupload ist noch nicht verfügbar, daher wird eine Bewertung pro Sekunde gesendet.",
-  "Cancel import": "Import abbrechen",
   Cancelling: "Wird abgebrochen",
-  "Checking SVP installation...": "SVP-Installation wird überprüft...",
   "Checking the local SVP and VapourSynth installation...":
     "Lokale SVP- und VapourSynth-Installation wird geprüft...",
   "Chinese Cinema": "Chinesisches Kino",
   "Chinese Films": "Chinesische Filme",
   "Clear genres": "Genreauswahl zurücksetzen",
   "Clear now": "Jetzt löschen",
-  "Click to choose a different file": "Klicken, um eine andere Datei auszuwählen",
-  "Confirm removing {n} files": "Entfernen von {n} Dateien bestätigen",
   "Connect {name} in Settings first": "Zuerst {name} in den Einstellungen verbinden",
-  "Could not be matched": "Keine Übereinstimmung gefunden",
-  "Could not change that role.": "Diese Rolle konnte nicht geändert werden.",
   "Could not load that skin.": "Dieser Skin konnte nicht geladen werden.",
-  "Could not respond to that invite.": "Auf diese Einladung konnte nicht geantwortet werden.",
-  "Could not save that edit.": "Diese Änderung konnte nicht gespeichert werden.",
   "Couldn't load rankings": "Ranglisten konnten nicht geladen werden",
   "Couldn't load this collection": "Diese Sammlung konnte nicht geladen werden",
   "Danish Cinema": "Dänisches Kino",
@@ -61,16 +45,11 @@ const used: Record<string, string> = {
   Department: "Abteilung",
   "Dismiss notification": "Benachrichtigung schließen",
   "Down {n} this week": "Diese Woche um {n} Plätze gefallen",
-  "Drop your export here, or click to browse":
-    "Ziehe deinen Export hierher oder klicke, um eine Datei auszuwählen",
   Earlier: "Früher",
   End: "Ende",
   "Explore the all-time greatest actors, directors and more":
     "Entdecke die größten Schauspieler, Regisseure und weitere Filmschaffende aller Zeiten",
-  "Failed to save": "Speichern fehlgeschlagen",
-  "Featured order": "Reihenfolge der Highlights",
   Filmography: "Filmografie",
-  "Find a group": "Gruppe suchen",
   Found: "Gefunden",
   "French Films": "Französische Filme",
   "Frequent Collaborators": "Häufige Mitwirkende",
@@ -91,7 +70,6 @@ const used: Record<string, string> = {
     "Harbors eigene Menüs und Beschriftungen. Untertitelsprachen folgen später, und du kannst beides in den Einstellungen ändern.",
   "Hide breakdown": "Aufschlüsselung ausblenden",
   "Hide card": "Karte ausblenden",
-  "Hide curated packs": "Kuratierte Pakete ausblenden",
   "Hide until the next episode airs, or keep showing a countdown to when it drops.":
     "Ausblenden, bis die nächste Folge erscheint, oder weiterhin einen Countdown bis zur Veröffentlichung anzeigen.",
   "High is sized to your screen and looks identical to full res on far less memory. Balanced saves the most. Maximum keeps original resolution.":
@@ -100,19 +78,10 @@ const used: Record<string, string> = {
   "How Harbor Rank works": "So funktioniert der Harbor-Rang",
   "How cards look across Home, Discover, and your library. The preview updates live.":
     "So sehen Karten auf der Startseite, unter Entdecken und in deiner Mediathek aus. Die Vorschau wird live aktualisiert.",
-  "How long Harbor waits for each addon to return streams. Aggregators that search many sources can need 45s or more. Results appear as each addon answers, so a longer wait never delays the fast ones.":
-    "So lange wartet Harbor bei jedem Add-on auf Streams. Aggregatoren, die viele Quellen durchsuchen, können 45 s oder länger benötigen. Ergebnisse erscheinen, sobald das jeweilige Add-on antwortet, daher verzögert eine längere Wartezeit niemals die schnellen Add-ons.",
   "How the four pillars are weighted": "Gewichtung der vier Säulen",
   "How this is ranked": "So entsteht diese Rangliste",
   "IMDb Top": "IMDb-Topliste",
-  "If you already rated a title, the imported score replaces it.":
-    "Wenn du einen Titel bereits bewertet hast, ersetzt die importierte Wertung deine bisherige.",
   "Import cancelled": "Import abgebrochen",
-  "Import from another source": "Aus einer anderen Quelle importieren",
-  "Import from {name}": "Aus {name} importieren",
-  "Import ratings": "Bewertungen importieren",
-  "Import your ratings": "Deine Bewertungen importieren",
-  "Imported {n} ratings from {name}": "{n} Bewertungen von {name} importiert",
   "Indian Cinema": "Indisches Kino",
   "Indian Films": "Indische Filme",
   Insert: "Einfügen",
@@ -122,8 +91,6 @@ const used: Record<string, string> = {
     "Installiert und erkannt. Harbor hat die nativen svpflow-Plugins und die VapourSynth-Skriptbibliothek gefunden.",
   "Installed packs": "Installierte Pakete",
   "Installed shaders": "Installierte Shader",
-  "Invited by {name}": "Von {name} eingeladen",
-  Invites: "Einladungen",
   "Italian Cinema": "Italienisches Kino",
   "Italian Films": "Italienische Filme",
   "Japanese Films": "Japanische Filme",
@@ -133,8 +100,6 @@ const used: Record<string, string> = {
     "Übrig gebliebene Installationsprogramme früherer Updates, zwischengespeicherte Trailer und temporäre Dateien für die Übertragung auf andere Geräte. Harbor löscht beim Start alte Dateien und behält nur das neueste Installationsprogramm.",
   "Local storage is full, these ratings live on your account only.":
     "Der lokale Speicher ist voll. Diese Bewertungen werden nur in deinem Konto gespeichert.",
-  "Manga cannot be matched to a Harbor title yet, so {n} were left out.":
-    "Manga können noch keinem Harbor-Titel zugeordnet werden, daher wurden {n} ausgelassen.",
   "Mark all read": "Alle als gelesen markieren",
   Minecraft: "Minecraft",
   "Modern Russian Series": "Moderne russische Serien",
@@ -149,23 +114,15 @@ const used: Record<string, string> = {
   "No people match these filters": "Keine Personen entsprechen diesen Filtern",
   "No titles clear that rating.": "Kein Titel überschreitet diese Bewertungsgrenze.",
   "Not enough rated work yet": "Noch nicht genügend Werke bewertet",
-  "Nothing found.": "Nichts gefunden.",
   "Nothing to preview yet.": "Noch keine Vorschau verfügbar.",
-  "Nothing was imported": "Nichts wurde importiert",
-  "Nothing was saved.": "Es wurde nichts gespeichert.",
   Notification: "Benachrichtigung",
   "On by default: once you've watched every episode that has aired, the show leaves Continue Watching and returns when a new episode drops. Turn it off to keep caught-up shows on the row.":
     "Standardmäßig aktiviert: Sobald du alle bisher ausgestrahlten Folgen angesehen hast, wird die Serie aus „Weiterschauen“ entfernt und kehrt bei Erscheinen einer neuen Folge zurück. Schalte dies aus, damit Serien, bei denen du auf dem neuesten Stand bist, in der Reihe bleiben.",
-  "Only people you add can join": "Nur von dir hinzugefügte Personen können beitreten",
-  "Only the first {max} people you mention get notified.":
-    "Nur die ersten {max} von dir erwähnten Personen werden benachrichtigt.",
   "Open {name}, ranked {rank}": "{name} öffnen, Rang {rank}",
   "Or browse curated packs and import a link":
     "Oder kuratierte Pakete durchsuchen und einen Link importieren",
   "People can pin a track to their profile. This controls what happens when you visit one.":
     "Andere können einen Titel an ihr Profil anheften. Hier legst du fest, was beim Besuch eines solchen Profils geschieht.",
-  "People you can mention": "Personen, die du erwähnen kannst",
-  "Pick another source": "Andere Quelle auswählen",
   "Pick your language": "Deine Sprache auswählen",
   "Popular community addons ranked by the public directory's stars. Install anything else by URL on the Browse tab.":
     "Beliebte Community-Add-ons, sortiert nach den Sternbewertungen des öffentlichen Verzeichnisses. Alles Weitere kannst du per URL im Tab „Entdecken“ installieren.",
@@ -175,8 +132,6 @@ const used: Record<string, string> = {
   "Profile songs": "Profilsongs",
   "Profile songs stay hidden and never play.":
     "Profilsongs bleiben verborgen und werden nie abgespielt.",
-  "Raise this if an addon usually shows nothing until you hit refresh a few times.":
-    "Erhöhe diesen Wert, wenn ein Add-on meist erst etwas anzeigt, nachdem du mehrmals aktualisiert hast.",
   "Ranked #1 of {total} for {acclaimed} acclaimed titles and {awards} major awards.":
     "Platz 1 von {total} für {acclaimed} gefeierte Titel und {awards} bedeutende Auszeichnungen.",
   "Ranking source": "Quelle der Rangliste",
@@ -184,7 +139,6 @@ const used: Record<string, string> = {
   "Ratings count from {movie}+ votes, {tv}+ for TV":
     "Bewertungsanzahl ab {movie}+ Stimmen, bei TV ab {tv}+",
   "Remove friend?": "Freund entfernen?",
-  "Remove from featured": "Aus den Highlights entfernen",
   "Review request": "Rezensionsanfrage",
   "Russian Animation": "Russische Animation",
   "Russian Cinema": "Russisches Kino",
@@ -194,33 +148,22 @@ const used: Record<string, string> = {
   SCORE: "PUNKTZAHL",
   "SVP is not supported by this Harbor package.":
     "SVP wird von diesem Harbor-Paket nicht unterstützt.",
-  "Search movies, shows, anime, manga": "Filme, Serien, Anime und Manga suchen",
   Shaders: "Shader",
   "Show card": "Karte anzeigen",
   "Showing last synced ranking": "Zuletzt synchronisierte Rangliste wird angezeigt",
-  "Shows a small green dot on the player's subtitle button while a subtitle track is active. Turn it off if you would rather keep the controls clean.":
-    "Zeigt einen kleinen grünen Punkt auf der Untertitel-Schaltfläche des Players, solange eine Untertitelspur aktiv ist. Deaktiviere dies, wenn du die Bedienelemente lieber schlicht halten möchtest.",
   "Sign in to your Harbor account first. Imported ratings are saved to your profile.":
     "Melde dich zuerst bei deinem Harbor-Konto an. Importierte Bewertungen werden in deinem Profil gespeichert.",
-  "Skip ad": "Werbung überspringen",
-  "Skipped, not rated or not supported": "Übersprungen, nicht bewertet oder nicht unterstützt",
   "Something went wrong reaching the ranking feed.":
     "Beim Abrufen des Ranking-Feeds ist ein Fehler aufgetreten.",
   Sort: "Sortieren",
   "Soviet Classics": "Sowjetische Klassiker",
   "Spanish-Language": "Spanischsprachig",
-  "Start import": "Import starten",
   "Subtitle indicator dot": "Untertitel-Anzeigepunkt",
   "Swedish Cinema": "Schwedisches Kino",
   "Swedish Films": "Schwedische Filme",
   "TV shows wide art cards with the logo on them. Poster is the classic grid.":
     "„TV“ zeigt breite Bildkarten mit Logo. „Poster“ verwendet das klassische Raster.",
   "Temporary files": "Temporäre Dateien",
-  "That import did not go through. Try again.":
-    "Dieser Import hat nicht funktioniert. Versuche es erneut.",
-  "The all-time greats": "Die Besten aller Zeiten",
-  "The server stopped responding, the rest stayed on this device.":
-    "Der Server antwortete nicht mehr, der Rest blieb auf diesem Gerät.",
   Timer: "Timer",
   "Top 100": "Top 100",
   "Top Manga": "Beste Manga",
@@ -230,8 +173,6 @@ const used: Record<string, string> = {
   "Trending in Russian": "Auf Russisch im Trend",
   "Up {n} spots this week": "Diese Woche um {n} Plätze gestiegen",
   "Up {n} this week": "Diese Woche um {n} Plätze gestiegen",
-  "User-made badge packs from the community store":
-    "Von Nutzern erstellte Abzeichenpakete aus dem Community-Store",
   Vertical: "Vertikal",
   "View badges": "Abzeichen anzeigen",
   "View {name}": "{name} anzeigen",
@@ -241,25 +182,18 @@ const used: Record<string, string> = {
   "When the latest episode ends": "Wenn die neueste Episode endet",
   "Where the logo and poster sit on a TV card.":
     "Wo Logo und Poster auf einer TV-Karte angezeigt werden.",
-  "Who runs this group": "Wer diese Gruppe leitet",
   "Why this rank": "Warum diese Platzierung",
   "Widen the department or country to see more.":
     "Erweitere die Auswahl bei Abteilung oder Land, um mehr zu sehen.",
   "You are all caught up.": "Du bist auf dem neuesten Stand.",
   "You are not a member yet. Accept to join and take part.":
     "Du bist noch kein Mitglied. Nimm die Einladung an, um beizutreten und mitzumachen.",
-  "You can always mute or stop a song from the card itself.":
-    "Du kannst einen Song jederzeit direkt auf der Karte stummschalten oder stoppen.",
   "You earned a new badge": "Du hast ein neues Abzeichen erhalten",
   "You earned the {name} badge": "Du hast das Abzeichen „{name}“ verdient",
-  "You were invited to {group}": "Du wurdest zu {group} eingeladen",
   "You were mentioned": "Du wurdest erwähnt",
   "Your Lists": "Deine Listen",
   "Your MAL Lists": "Deine MAL-Listen",
-  "Your handle across Harbor.": "Dein Benutzername in Harbor.",
   "acclaimed titles": "gefeierte Titel",
-  "and {count} more": "und {count} weitere",
-  "and {n} more": "und {n} weitere",
   "avg rating {r} across {n} titles": "Ø-Bewertung {r} bei {n} Titeln",
   edited: "bearbeitet",
   "from {source}": "von {source}",
@@ -268,22 +202,16 @@ const used: Record<string, string> = {
   "lead roles": "Hauptrollen",
   "major awards": "bedeutende Auszeichnungen",
   "no rated titles yet": "noch keine bewerteten Titel",
-  "or find a group": "oder eine Gruppe suchen",
   "ratings imported": "Bewertungen importiert",
   "wants to connect": "möchte eine Verbindung herstellen",
   "{avg} avg · {n} rated": "{avg} Ø · {n} Bewertungen",
   "{award} winner": "{award}-Gewinner",
   "{a} titles over 8.0, {b} over 9.0": "{a} Titel über 8,0, {b} über 9,0",
-  "{count} members in total": "Insgesamt {count} Mitglieder",
   "{honor} winner": "Gewinner von {honor}",
   "{label} · {pct}% of the final score": "{label} · {pct} % der Endwertung",
   "{name} Minecraft skin": "{name}-Minecraft-Skin",
-  "{name} invited you to {group}": "{name} hat dich zu {group} eingeladen",
   "{noms} noms": "{noms} Nominierungen",
-  "{n} could not be matched so far": "{n} konnten bisher nicht zugeordnet werden",
   "{n} of {total}": "{n} von {total}",
-  "{n} ratings were saved before you stopped.":
-    "{n} Bewertungen wurden gespeichert, bevor du abgebrochen hast.",
   "{n} titles together": "{n} Titel zusammen",
   "{n} versions": "{n} Versionen",
   "{n} versions on your disk": "{n} Versionen auf deinem Datenträger",

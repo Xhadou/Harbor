@@ -14,8 +14,6 @@ const awards: Record<string, string> = {
   "Founded {year}": "Fundado en {year}",
   "Honored writers": "Guionistas reconocidos",
   "No data shipped for this award yet.": "Aún no se proporcionaron datos para este premio.",
-  "No data shipped for this award yet. Re-run":
-    "Aún no se proporcionaron datos para este premio. Volver a ejecutar",
   "No match found": "No se encontró ninguna coincidencia",
   "No winners are catalogued for this award yet.":
     "Aún no hay ganadores registrados para este premio.",
@@ -23,7 +21,6 @@ const awards: Record<string, string> = {
   "recorded winners": "ganadores registrados",
   "Search by recipient or title…": "Buscar por destinatario o título…",
   "Search winners or categories…": "Buscar ganadores o categorías…",
-  "to refresh the bundled dataset.": "para actualizar el conjunto de datos incluido.",
   "View all {n} winners": "Ver los {n} ganadores",
   "Winning films & shows": "Películas y series ganadoras",
 };

@@ -2,9 +2,6 @@ const settingsRefinements: Record<string, string> = {
   "Prefer IMDb IDs for anime": "Anime için IMDb kimliklerini tercih et",
   "Use IMDb IDs for anime stream searches when a verified mapping is available. Otherwise, use the usual anime IDs.":
     "Doğrulanmış bir eşleme mevcutsa anime yayın aramalarında IMDb kimliklerini kullan. Aksi takdirde normal anime kimliklerini kullan.",
-  "Playback cache folder": "Oynatma önbelleği klasörü",
-  "Temporary video buffering, including debrid streams. Applies when playback restarts; existing files stay in their current folder.":
-    "Debrid akışları dahil geçici video arabelleği. Oynatma yeniden başlatıldığında uygulanır; mevcut dosyalar bulundukları klasörde kalır.",
   "1 option formatted correctly": "1 seçenek doğru biçimlendirildi",
   "1. Open Movies\n2. Select a title\n3. Press Play\n4. Describe what happens":
     "1. Filmler'i açın\n2. Bir yapım seçin\n3. Oynat'a basın\n4. Ne olduğunu açıklayın",
@@ -14,7 +11,6 @@ const settingsRefinements: Record<string, string> = {
   "A little more you.": "Biraz daha size özel.",
   "A small card with artwork beside the song title.":
     "Şarkı adının yanında görsel bulunan küçük bir kart.",
-  "A small steamboat makes its way down the river.": "Küçük bir buharlı tekne nehirde yol alıyor.",
   "About {service}": "{service} hakkında",
   "Account & setup": "Hesap ve kurulum",
   "Activity from adult addons is never shown on Discord.":
@@ -26,8 +22,6 @@ const settingsRefinements: Record<string, string> = {
     "İndirilenler'in yanına zamanlayıcı ekleyin. Belirlenen süre veya bölüm sayısından sonra oynatmayı duraklatın.",
   "Add an API key to use this source.": "Bu kaynağı kullanmak için bir API anahtarı ekleyin.",
   "Add language": "Dil ekle",
-  "Add screenshots, a short recording, or a player log to help explain the problem.":
-    "Sorunu açıklamak için ekran görüntüleri, kısa bir kayıt veya oynatıcı günlüğü ekleyin.",
   "Add {language}": "{language} ekle",
   "Adds definition to edges. High values can create visible halos.":
     "Kenarları belirginleştirir. Yüksek değerler görünür haleler oluşturabilir.",
@@ -44,7 +38,6 @@ const settingsRefinements: Record<string, string> = {
     "Karanlık sahneleri daha görünür kılmak için orta tonları ayarlar.",
   "Adjusts the difference between dark and light areas.":
     "Koyu ve açık alanlar arasındaki farkı ayarlar.",
-  "All hands on deck": "Hep birlikte iş başına",
   "All languages have been added.": "Tüm diller eklendi.",
   "All subtitle sources use the same preferred language order.":
     "Tüm altyazı kaynakları aynı tercih edilen dil sırasını kullanır.",
@@ -68,7 +61,6 @@ const settingsRefinements: Record<string, string> = {
   "Applying P2P setting…": "P2P ayarı uygulanıyor…",
   "Areas where data already exists let you choose how to combine it.":
     "Zaten veri bulunan alanlarda verilerin nasıl birleştirileceğini seçebilirsin.",
-  Attachments: "Ekler",
   Automatic: "Otomatik",
   Avatar: "Avatar",
   "Awards cache": "Ödül önbelleği",
@@ -91,7 +83,6 @@ const settingsRefinements: Record<string, string> = {
     "Bir kez adlandırılmış filtre oluşturun, ardından kalabalık yayın listesini tam istediğiniz hâle getirmek için kaynak seçicide uygulayın.",
   "Buster Keaton sets off to recover his stolen locomotive.":
     "Buster Keaton, çalınan lokomotifini geri almak için yola koyulur.",
-  Canvas: "Tuval",
   "Captions and quiet hints": "Açıklamalar ve sade ipuçları",
   "Cards need a TMDB key.": "Kartlar için TMDB anahtarı gerekir.",
   "Cards need an MDBList key.": "Kartlar için MDBList anahtarı gerekir.",
@@ -119,8 +110,6 @@ const settingsRefinements: Record<string, string> = {
     "Geçiş yapmak için bir profil seçin. Ayrıntılarını ve erişim ayarlarını düzenlemek için kalemi kullanın.",
   "Choose a starting point, then adjust it below.":
     "Bir başlangıç noktası seçin, ardından aşağıdan düzenleyin.",
-  "Choose a theme for Big Picture on your TV, or copy this computer's colors.":
-    "TV'nizdeki Big Picture için bir tema seçin veya bu bilgisayarın renklerini kopyalayın.",
   "Choose an image file first.": "Önce bir resim dosyası seçin.",
   "Choose the calendars to follow. A release appears once in your alerts, even if several calendars list it.":
     "Takip edilecek takvimleri seçin. Bir yapım birden fazla takvimde yer alsa da bildirimlerinizde yalnızca bir kez görünür.",
@@ -204,10 +193,7 @@ const settingsRefinements: Record<string, string> = {
     "Adres kopyalanamadı. Yukarıdan seçip elle kopyalayın.",
   "Couldn't reach Harbor. Check your connection and try again.":
     "Harbor'a ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
-  "Covers everything. The taskbar is hidden.": "Ekranın tamamını kaplar. Görev çubuğu gizlenir.",
   "Create a stream filter": "Yayın filtresi oluştur",
-  "Create a theme or share one you've made with the Harbor community.":
-    "Bir tema oluştur veya yaptığın bir temayı Harbor topluluğuyla paylaş.",
   "Create my account": "Hesabımı oluştur",
   "Create profiles for the people who use Harbor. Each can have its own appearance, settings, and PIN.":
     "Harbor'ı kullanan kişiler için profiller oluşturun. Her birinin kendi görünümü, ayarları ve PIN'i olabilir.",
@@ -225,15 +211,12 @@ const settingsRefinements: Record<string, string> = {
     "Harbor'ın bunun yerine ne yaptığını, ekrandaki mesajlarla birlikte açıklayın.",
   "Device compatibility": "Cihaz uyumluluğu",
   "Discovery languages": "Keşif dilleri",
-  "Down the river": "Nehir boyunca",
   "Download more of a video ahead of playback to help prevent pauses on an unstable connection.":
     "Kararsız bir bağlantıda duraklamaları önlemek için videonun daha büyük bölümünü oynatmadan önce indirin.",
   "Download started": "İndirme başladı",
   "Download started for {name}.": "{name} indirmesi başladı.",
   "Download {name}": "{name} indir",
-  "Drop attachments here, or click to browse": "Ekleri buraya bırakın veya seçmek için tıklayın",
   "Edit {label}": "{label} düzenle",
-  "Edit {label} color": "{label} rengini düzenle",
   "Elapsed and total": "Geçen ve toplam süre",
   "Email address or Discord handle": "E-posta adresi veya Discord kullanıcı adı",
   "Enable P2P streaming to run the local engine self-test.":
@@ -273,16 +256,9 @@ const settingsRefinements: Record<string, string> = {
     "Discord veya Telegram'da yeni içerik bildirimleri alın. Bir hedef bağlayın, ardından bildirim kaynaklarını ve kurallarını seçin.",
   "Good picture quality with moderate graphics use. Recommended for most computers.":
     "Orta düzey grafik kullanımıyla iyi görüntü kalitesi. Çoğu bilgisayar için önerilir.",
-  "Handles are at least {count} characters.": "Kullanıcı adları en az {count} karakter olmalıdır.",
-  "Handles are at most {count} characters.": "Kullanıcı adları en fazla {count} karakter olabilir.",
   "Handles can use letters, numbers, and single hyphens only.":
     "Kullanıcı adlarında yalnızca harfler, rakamlar ve tekli kısa çizgiler kullanılabilir.",
-  "Handles cannot contain two hyphens in a row.":
-    "Kullanıcı adlarında art arda iki kısa çizgi bulunamaz.",
-  "Handles cannot start or end with a hyphen.":
-    "Kullanıcı adları kısa çizgiyle başlayamaz veya bitemez.",
   "Handles need at least 3 characters.": "Kullanıcı adları en az 3 karakter olmalıdır.",
-  "Handles need at least one letter.": "Kullanıcı adlarında en az bir harf bulunmalıdır.",
   "Harbor Discover showing Steamboat Willie and The General":
     "Steamboat Willie ve The General gösterilen Harbor Keşfet sayfası",
   "Harbor checks the receiving device and uses ffmpeg when the stream needs conversion.":
@@ -304,12 +280,10 @@ const settingsRefinements: Record<string, string> = {
     "Harbor'ın lisansı, temel aldığı projeler ve onu mümkün kılan kişiler ile hizmetler.",
   "Harbor's remote server isn't responding on port {WEB_PORT}. Check that the desktop server is running, or turn this setting off and on to restart it.":
     "Harbor'ın uzak sunucusu {WEB_PORT} bağlantı noktasında yanıt vermiyor. Masaüstü sunucusunun çalıştığını kontrol edin veya yeniden başlatmak için bu ayarı kapatıp açın.",
-  "Harbor, with a few classics.": "Birkaç klasikle Harbor.",
   "Help & about": "Yardım ve hakkında",
   "Hex color": "Onaltılık renk",
   "Hide suspicious files, mismatched releases, likely camera recordings and trailers. Also check file sizes and season packs.":
     "Şüpheli dosyaları, eşleşmeyen sürümleri, olası kamera çekimlerini ve fragmanları gizleyin. Dosya boyutlarını ve sezon paketlerini de denetleyin.",
-  "Hide {name} from navigation": "{name} öğesini gezinmeden gizle",
   "High loads sharper artwork. Choose Balanced if browsing feels slow. This does not affect video quality.":
     "Yüksek, daha keskin görseller yükler. Gezinme yavaşsa Dengeli'yi seçin. Bu, video kalitesini etkilemez.",
   "How long Harbor waits for each addon to return results.":
@@ -329,8 +303,6 @@ const settingsRefinements: Record<string, string> = {
     "Uzak sunucu kullanılamıyorsa bu cihazdan P2P yayını yapmak yerine oynatmayı durdurun.",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
     "TV'niz kenarları kesiyorsa her şeyin görünmesi için kenar boşluğu ekleyin.",
-  "Images, videos, TXT or LOG files. Up to {count} files, 100 MB each.":
-    "Görüntü, video, TXT veya LOG dosyaları. En fazla {count} dosya; her biri 100 MB'a kadar.",
   "Included with your report: app and device details, enabled-service counts, the player check, and recent error messages.":
     "Raporunuza dahil edilenler: uygulama ve cihaz ayrıntıları, etkin hizmet sayıları, oynatıcı denetimi ve son hata mesajları.",
   "Install SVP and check again before enabling it.":
@@ -392,11 +364,8 @@ const settingsRefinements: Record<string, string> = {
     "İndirilen altyazıları mpv oynatıcıdaki sesle eşleştirin. Gömülü altyazı izleri mevcut zamanlamalarını korur.",
   "Match streams marked as cached or already in your debrid library.":
     "Önbelleğe alınmış veya debrid kitaplığınızda bulunan yayınları eşleştirir.",
-  "Maximum memory used for buffered video.":
-    "Video arabelleği için kullanılabilecek en fazla bellek.",
   "Maximum size (GB)": "En büyük boyut (GB)",
   Merge: "Birleştir",
-  "Minimize to preview (Ctrl/Cmd + P)": "Önizlemek için küçült (Ctrl/Cmd + P)",
   "Minimum seeders": "En az kaynak sayısı",
   Motion: "Hareket",
   "Move earlier": "Öne taşı",
@@ -405,7 +374,6 @@ const settingsRefinements: Record<string, string> = {
   "Move {name} up": "{name} öğesini yukarı taşı",
   "No custom options. Harbor uses your video settings.":
     "Özel seçenek yok. Harbor video ayarlarınızı kullanır.",
-  "No default profile": "Varsayılan profil yok",
   "No preferences selected. Edit this filter to choose the streams you prefer.":
     "Tercih seçilmedi. İstediğiniz yayınları seçmek için bu filtreyi düzenleyin.",
   "No preferences selected. This filter matches every stream.":
@@ -451,19 +419,15 @@ const settingsRefinements: Record<string, string> = {
     "Girdiğiniz bilgileri kontrol edip tekrar deneyin.",
   "Please choose a different name.": "Lütfen başka bir ad seçin.",
   "Please sign in again to continue.": "Devam etmek için tekrar oturum açın.",
-  "Poster cards": "Poster kartları",
   "Prepares cached debrid sources while you browse the picker so Play can start sooner. May create or update transfers on your debrid account before you press Play. P2P sources are excluded.":
     "Oynatmanın daha hızlı başlaması için seçicide gezinirken önbelleğe alınmış debrid kaynaklarını hazırlar. Oynat'a basmadan önce debrid hesabınızda aktarımlar oluşturabilir veya güncelleyebilir. P2P kaynakları dahil değildir.",
   "Preparing {name}…": "{name} hazırlanıyor…",
   "Preview artwork": "Önizleme görseli",
-  "Primary text you read": "Okuduğunuz ana metin",
   "Processes video while it plays. Uses extra graphics power.":
     "Videoyu oynatılırken işler. Ek grafik gücü kullanır.",
   "Profile preferences": "Profil tercihleri",
   "Put your preferred language first. The TV tries the others in order.":
     "Tercih ettiğiniz dili ilk sıraya koyun. TV diğerlerini sırayla dener.",
-  "Reduce judder during camera movement. The comparison below illustrates the effect.":
-    "Kamera hareketlerindeki takılmayı azaltın. Aşağıdaki karşılaştırma etkisini gösterir.",
   "Reduces video processing to help older computers play smoothly and use less power.":
     "Eski bilgisayarlarda daha akıcı oynatma ve daha az güç tüketimi için video işlemeyi azaltır.",
   "Remap the art for every format badge, write your own match rules, and import packs from the community.":
@@ -514,7 +478,6 @@ const settingsRefinements: Record<string, string> = {
     "SUBDL'de birden fazla dilde altyazı arayın. API anahtarı gerekir.",
   "Search the Subsource community database. Requires an API key.":
     "Subsource topluluk veritabanında arayın. API anahtarı gerekir.",
-  "Secondary copy sits here": "Yardımcı metin burada yer alır",
   "See the resolution, HDR format and audio while you watch.":
     "İzlerken çözünürlüğü, HDR biçimini ve sesi görün.",
   "See what Harbor stores on this computer and clear caches when you want the space back.":
@@ -532,7 +495,6 @@ const settingsRefinements: Record<string, string> = {
     "Televizyonunuzu buradan ayarlayın. Bu sayfadaki her şey Harbor hesabınıza kaydedilir ve TV'deki Big Picture tarafından alınır; böylece uzaktan kumandayla yazmanız gerekmez.",
   "Sets the age level for the kids space.": "Çocuk alanının yaş düzeyini belirler.",
   "Setting up SVP…": "SVP ayarlanıyor…",
-  "Share your style": "Tarzını paylaş",
   "Shared preferences": "Ortak tercihler",
   "Sharpen lines and clean up color gradients in anime. Enable Anime4K to download its shader pack and choose a preset.":
     "Animelerde çizgileri keskinleştirin ve renk geçişlerini düzeltin. Gölgelendirici paketini indirmek ve bir ön ayar seçmek için Anime4K'yı etkinleştirin.",
@@ -542,8 +504,6 @@ const settingsRefinements: Record<string, string> = {
     "Anime4K çalışırken rozet ve kare hızını gösterin.",
   "Show a green dot on the player's subtitle button when subtitles are active.":
     "Altyazılar etkinken oynatıcının altyazı düğmesinde yeşil nokta gösterin.",
-  "Show a laurel tab on award-winning titles. Choose its position below.":
-    "Ödüllü yapımlarda defne yapraklı sekme gösterin. Konumunu aşağıdan seçin.",
   "Show all results returned by addons, including releases that do not match or may be suspicious.":
     "Eşleşmeyen veya şüpheli olabilecek sürümler dahil eklentilerin döndürdüğü tüm sonuçları gösterin.",
   "Show complete addon descriptions in the Stremio picker, downloads, and Big Picture.":
@@ -558,7 +518,6 @@ const settingsRefinements: Record<string, string> = {
     "Çevrilmiş adları yukarıda seçilen dilde gösterin. Özgün adları korumak için kapatın.",
   "Show two subtitle languages at once. Useful for learning a language or watching together.":
     "Aynı anda iki altyazı dili gösterin. Dil öğrenirken veya birlikte izlerken kullanışlıdır.",
-  "Show {name} in navigation": "{name} öğesini gezinmede göster",
   "Shows elapsed time and how much is left.": "Geçen ve kalan süreyi gösterir.",
   "Shows elapsed time and the full duration.": "Geçen süreyi ve toplam süreyi gösterir.",
   "Shows elapsed time without a second time label.":
@@ -590,7 +549,6 @@ const settingsRefinements: Record<string, string> = {
   "Start eligible peer-to-peer streams without asking for confirmation each time.":
     "Uygun eşler arası yayınları her seferinde onay istemeden başlatın.",
   "Start with data from {name}": "{name} kaynağındaki verilerle başla",
-  "Starter added": "Başlangıç şablonu eklendi",
   "Startup & system": "Başlangıç ve sistem",
   "Stops playback when the daily limit is reached. A parent PIN lets you allow more time.":
     "Günlük sınıra ulaşıldığında oynatmayı durdurur. Ebeveyn PIN'i ile süre ekleyebilirsiniz.",
@@ -647,8 +605,6 @@ const settingsRefinements: Record<string, string> = {
     "Bu kullanıcı adı zaten alınmış. Başka bir ad deneyin.",
   "That verification attempt expired. Start it again.":
     "Bu doğrulama denemesinin süresi doldu. Yeniden başlatın.",
-  "The captain interrupts a quiet morning at the wheel.":
-    "Kaptan, dümen başındaki sakin sabahı böler.",
   "The handful of settings most people set once.":
     "Çoğu kişinin bir kez ayarladığı birkaç seçenek.",
   "The handful of settings most people set once. Sign in, choose how Play behaves, and pick your look.":
@@ -712,8 +668,6 @@ const settingsRefinements: Record<string, string> = {
     "Yalnızca hatayı yeniden oluşturmak için ek bir ayrıntıya ihtiyaç duyarsak kullanılır.",
   "Uses SVP to smooth motion inside Harbor's player. Install SVP once; Harbor uses its engine and opens SVP Manager when needed.":
     "Harbor oynatıcısında hareketleri yumuşatmak için SVP kullanır. SVP'yi bir kez yükleyin; Harbor motorunu kullanır ve gerektiğinde SVP Manager'ı açar.",
-  "Uses SVP's motion engine through VapourSynth. Restart playback to apply.":
-    "VapourSynth üzerinden SVP'nin hareket motorunu kullanır. Uygulamak için oynatmayı yeniden başlatın.",
   "Uses the graphics card when supported, with a processor fallback. Recommended for most computers.":
     "Destekleniyorsa ekran kartını kullanır, gerektiğinde işlemciye geçer. Çoğu bilgisayar için önerilir.",
   "Uses the modern GPU renderer for higher-quality video processing.":
@@ -760,7 +714,6 @@ const settingsRefinements: Record<string, string> = {
   "Your {n} custom shortcuts will return to their defaults.":
     "{n} özel kısayolunuz varsayılanlarına dönecek.",
   code: "kod",
-  "each poster": "her afiş",
   "on hover": "üzerine gelince",
   "poster image": "poster görseli",
   username: "kullanıcı adı",
@@ -769,19 +722,13 @@ const settingsRefinements: Record<string, string> = {
     "{app} açık kaynaklıdır. Mevcut düzeltmelere göz atın veya bulduğunuz sorun için bir yama gönderin.",
   "{key} is used for {action}. Press another key or cancel.":
     "{key}, {action} için kullanılıyor. Başka bir tuşa basın veya iptal edin.",
-  "{label} color": "{label} rengi",
   "{name} cleared": "{name} temizlendi",
-  "{name} is not an image, video, or text log.":
-    "{name} bir görüntü, video veya metin günlüğü değil.",
   "{name} will be removed. Alerts from your other rules will continue.":
     "{name} kaldırılacak. Diğer kurallarınızın bildirimleri devam edecek.",
   "{n} options formatted correctly": "{n} seçenek doğru biçimlendirildi",
   "{seconds} seconds": "{seconds} saniye",
   "{used} used within a {quota} storage allowance. Video downloads and other files on disk are not included.":
     "{quota} depolama sınırının {used} kadarı kullanılıyor. İndirilen videolar ve diskteki diğer dosyalar buna dahil değil.",
-  "Public-domain books for the eBook library.": "eKitap kütüphanesi için kamu malı kitaplar.",
-  "Searchable catalog for Project Gutenberg books.":
-    "Project Gutenberg kitaplarının aranabilir kataloğu.",
   "Game metadata, artwork and release dates.": "Oyun meta verileri, görselleri ve çıkış tarihleri.",
   "Live scores, schedules and standings.": "Canlı skorlar, fikstürler ve puan durumları.",
   "Sports metadata, fixtures and results.": "Spor meta verileri, fikstürler ve sonuçlar.",

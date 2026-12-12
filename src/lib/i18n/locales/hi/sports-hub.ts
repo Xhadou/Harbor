@@ -426,8 +426,6 @@ export default {
   "Watch on ESPN": "ESPN पर देखें",
   "Loading videos…": "वीडियो लोड हो रहे हैं…",
   "Videos are unavailable right now.": "वीडियो अभी उपलब्ध नहीं हैं।",
-  "No matching clips were published by this feed.":
-    "इस स्रोत ने कोई मेल खाने वाला क्लिप प्रकाशित नहीं किया है।",
   "Updated {time}": "अपडेट किया गया {time}",
   "Racing series": "रेसिंग सीरीज़",
   "Starting grid": "शुरुआती ग्रिड",

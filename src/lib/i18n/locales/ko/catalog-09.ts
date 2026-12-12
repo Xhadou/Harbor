@@ -3,7 +3,6 @@ const catalog09: Record<string, string> = {
   "Seek back 30s": "30초 뒤로",
   "Seek back or forward": "뒤로 또는 앞으로 탐색",
   "Seek bar": "탐색 막대",
-  "Seek bar style": "탐색 막대 스타일",
   "Seek dot shape": "탐색점 모양",
   "Seek forward": "앞으로 탐색",
   "Seek forward 10 seconds": "10초 앞으로 이동",
@@ -17,12 +16,8 @@ const catalog09: Record<string, string> = {
     '"모바일 앱으로 제어"를 선택하고 네트워크 액세스를 "기본값"으로 설정하세요.',
   'Select "Request an API key" and pick Developer.':
     '"Request an API key"를 선택하고 Developer를 고르세요.',
-  "Select a chapter": "챕터 선택",
-  "Select a passage to add a highlight, note, or reference.":
-    "하이라이트, 메모 또는 참조를 추가할 구절을 선택하세요.",
   "Select a subtitle track first.": "먼저 자막 트랙을 선택하세요.",
   "Select a subtitle track to sync": "동기화할 자막 트랙 선택",
-  "Select a volume to see its chapters.": "챕터를 보려면 권을 선택하세요.",
   "Select all": "모두 선택",
   "Select identified titles to export.": "내보낼 식별된 제목을 선택하세요.",
   "Select renderer": "렌더러 선택",
@@ -31,20 +26,13 @@ const catalog09: Record<string, string> = {
   "Self-test is disabled while strict remote streaming is on. It downloads a small test file over peer-to-peer on this machine.":
     "엄격한 원격 스트리밍이 켜져 있는 동안에는 자체 테스트를 사용할 수 없습니다. 이 기기에서 P2P로 작은 테스트 파일을 다운로드합니다.",
   Send: "보내기",
-  "Send a bug report": "버그 신고 보내기",
   "Send a bug report straight to the Harbor team. Screenshots and screen recordings welcome.":
     "Harbor 팀에 버그 신고를 바로 보냅니다. 스크린샷과 화면 녹화를 첨부해 주세요.",
-  "Send code": "코드 보내기",
   "Send rating": "평가 보내기",
-  "Send suggestion": "제안 보내기",
   "Send test": "테스트 전송",
-  "Send the theme you are looking at right now, exactly as it is here.":
-    "현재 보고 있는 테마를 여기 표시된 그대로 전송합니다.",
   "Send this title to your Harbor app": "이 작품을 Harbor 앱으로 보내기",
   "Send this to anyone you want to watch with. They paste it in their Settings → Harbor Relay. After that, share a 6-character room code from the people icon up top.":
     "함께 시청할 사람에게 이 주소를 보내세요. 상대방은 설정 → Harbor 릴레이에 붙여 넣으면 됩니다. 그런 다음 상단의 사람 아이콘에서 6자 방 코드를 공유하세요.",
-  "Send to TV": "TV로 보내기",
-  "Send to TV now": "지금 TV로 보내기",
   Sending: "전송 중",
   "Sending to Trakt…": "Trakt로 전송 중…",
   "Sending to that Harbor": "해당 Harbor로 전송 중",
@@ -58,9 +46,6 @@ const catalog09: Record<string, string> = {
   Sent: "전송됨",
   "Sent {n} to Trakt": "{n}개를 Trakt로 전송함",
   "Sent. Check your channel.": "전송했습니다. 채널을 확인하세요.",
-  "Sent. Thanks for the help!": "전송했습니다. 도와주셔서 감사합니다!",
-  "Sentient + Switzer": "Sentient + Switzer",
-  "Sequels & Prequels": "후속작 및 전작",
   Series: "시리즈",
   "Series for the part of the day that runs on coffee and snacks.":
     "커피와 간식으로 버티는 시간대에 어울리는 시리즈입니다.",
@@ -91,8 +76,6 @@ const catalog09: Record<string, string> = {
   "Server couldn't start:": "서버를 시작할 수 없음:",
   "Server did not respond": "서버가 응답하지 않았습니다",
   "Server reachable": "서버 연결 가능",
-  "Server reachable in {ms}ms. Harbor will use it for torrent streaming.":
-    "{ms}ms 만에 서버에 연결했습니다. Harbor에서 이 서버를 토렌트 스트리밍에 사용합니다.",
   "Server returned an empty response": "서버에서 빈 응답을 반환했습니다",
   Servers: "서버",
   "Serves this exact install of Harbor as a web app on your network. Open it on a phone, laptop, or TV browser, sign in there, and it streams through this computer.":
@@ -105,7 +88,6 @@ const catalog09: Record<string, string> = {
   Services: "서비스",
   "Services on the TV": "TV 서비스",
   "Services you have": "보유 중인 서비스",
-  "Session ID or v4 access token": "세션 ID 또는 v4 액세스 토큰",
   "Set PIN": "PIN 설정",
   "Set a 4-digit PIN": "4자리 PIN 설정",
   "Set a Harbor profile picture first": "먼저 Harbor 프로필 사진을 설정하세요",
@@ -186,36 +168,18 @@ const catalog09: Record<string, string> = {
     "시스템 EQ를 건드리지 않고 음색을 조절합니다. mpv 엔진에 적용되며 HTML5 엔진에서는 오디오가 원음 그대로 재생됩니다.",
   "Shape your anime feed.": "애니메이션 피드를 취향에 맞게 설정하세요.",
   Share: "공유",
-  "Share a pack": "팩 공유",
-  "Share a theme": "테마 공유",
-  "Share an icon pack": "아이콘 팩 공유",
-  "Share collection": "컬렉션 공유",
-  "Share diagnostics": "진단 정보 공유",
   "Share list": "목록 공유",
   "Share live watching status": "실시간 시청 상태 공유",
-  "Share profile": "프로필 공유",
-  "Share something with {group}": "{group}에 공유하기",
-  "Share to the community": "커뮤니티에 공유",
   "Share watch activity": "시청 활동 공유",
   "Share what you build and see who is using it.":
     "만든 것을 공유하고 누가 사용 중인지 확인하세요.",
   "Share what you think. [b]bold[/b], [img]https://...[/img], and links welcome.":
     "의견을 공유해 주세요. [b]굵게[/b], [img]https://...[/img], 링크를 사용할 수 있습니다.",
-  "Share what you're watching, drop a recommendation, or announce a watch night.":
-    "시청 중인 콘텐츠나 추천작을 공유하거나 함께 볼 시간을 공지하세요.",
   "Share with {name}": "{name}과(와) 공유",
-  "Share your thoughts (optional)": "의견을 남겨 주세요(선택 사항)",
   Shared: "공유됨",
-  "Shared collections from across Harbor will show up here soon.":
-    "Harbor 전역에서 공유된 컬렉션이 곧 여기에 표시됩니다.",
-  "Shared to the community": "커뮤니티에 공유됨",
-  "Shared transition curves. Use anywhere you transition.":
-    "공통 전환 곡선입니다. 전환 효과가 필요한 어디서나 사용할 수 있습니다.",
-  "Sharing your diagnostics": "진단 정보 공유 중",
   "Sharing your diagnostics for issue #{ticket}. Your session tokens, API keys, and passwords are removed before anything leaves your device.":
     "문제 #{ticket} 해결을 위해 진단 정보를 공유합니다. 기기에서 정보가 전송되기 전에 세션 토큰, API 키 및 비밀번호가 제거됩니다.",
   "Sharing your relay": "릴레이 공유",
-  "Sharing {name}'s Stremio": "{name}님의 Stremio 공유 중",
   "Sharp Wit": "날카로운 위트",
   "Sharp comedies, sunny worlds, and the occasional binge bait.":
     "재치 있는 코미디, 화사한 세계, 가끔은 멈출 수 없는 정주행 작품입니다.",
@@ -230,15 +194,12 @@ const catalog09: Record<string, string> = {
     "그래픽 카드 부하가 늘어나는 대신 더 선명하게 업스케일링하고 어두운 장면의 그라데이션을 더 부드럽게 표현합니다. 노트북과 내장 그래픽에서는 사용하지 않는 것이 좋습니다.",
   "Sharper, heavier.": "더 선명함, 부하 높음.",
   "Sharpest, heaviest.": "가장 선명함, 부하 가장 높음.",
-  Shelf: "서재",
-  "Shelves built from your installed source catalog": "설치된 소스 카탈로그로 구성된 서재",
   Shift: "Shift",
   "Shift + Arrows": "Shift + 화살표 키",
   "Shift subtitle timing earlier (Shift for fine steps).":
     "자막 타이밍을 앞당깁니다(미세 조절하려면 Shift를 누름).",
   "Shift subtitle timing later (Shift for fine steps).":
     "자막 타이밍을 늦춥니다(미세 조절하려면 Shift를 누름).",
-  "Ships with Harbor. Always available.": "Harbor에 기본 제공되며 언제든 사용할 수 있습니다.",
   Short: "단편",
   "Short of the Year": "Short of the Year",
   "Short seek (Shift + arrows)": "짧게 탐색(Shift + 방향키)",
@@ -255,10 +216,8 @@ const catalog09: Record<string, string> = {
   Show: "표시",
   "Show 'Watching something' with no show name or poster.":
     "작품명이나 포스터 없이 '무언가 시청 중'으로 표시합니다.",
-  "Show 1 reply": "답글 1개 보기",
   "Show Anime4K indicator": "Anime4K 표시기 표시",
   "Show DUB badge on anime cards": "애니메이션 카드에 더빙 배지 표시",
-  "Show HI/SDH": "HI/SDH 표시",
   "Show IMDb rating on episodes": "에피소드에 IMDb 평점 표시",
   "Show IMDb score on cards": "카드에 IMDb 평점 표시",
   "Show Letterboxd score on cards": "카드에 Letterboxd 점수 표시",
@@ -283,7 +242,6 @@ const catalog09: Record<string, string> = {
     "Harbor가 오프닝 또는 엔딩을 감지하면 오프닝 건너뛰기 / 엔딩 건너뛰기 버튼을 표시합니다. 표시하지 않으려면 이 옵션을 끄세요. 잘못 감지된 경우 버튼의 X를 눌러 해당 에피소드가 끝날 때까지 숨길 수도 있습니다.",
   "Show a Skip button when a known injected ad plays, and a small report button on new releases so you can mark ads for review.":
     "알려진 삽입 광고가 재생될 때 건너뛰기 버튼을 표시하고, 새로 공개된 콘텐츠에는 작은 신고 버튼을 표시하여 광고를 검토 대상으로 지정할 수 있게 합니다.",
-  "Show a bookmark on saved titles": "저장한 제목에 북마크 표시",
   "Show a button on the detail page to mark a title or episode as watched. Syncs to Trakt and Simkl if connected.":
     "상세 페이지에 작품 또는 에피소드를 시청 완료로 표시하는 버튼을 표시합니다. 연결된 경우 Trakt 및 Simkl과 동기화됩니다.",
   "Show a featured banner at the top of your library": "라이브러리 상단에 추천 배너 표시",
@@ -313,30 +271,21 @@ const catalog09: Record<string, string> = {
   "Show comments on detail pages": "상세 페이지에 댓글 표시",
   "Show controls when pausing with keyboard": "키보드로 일시 정지할 때 컨트롤 표시",
   "Show cursors": "커서 표시",
-  "Show customization to members": "멤버에게 사용자 설정 표시",
-  "Show customization to visitors": "방문자에게 꾸미기 표시",
   "Show details": "세부 정보 표시",
   "Show downloaded file": "다운로드한 파일 표시",
   "Show each addon's results in the order it returned them, grouped by your addon list. Matches the Stremio and Vidi apps.":
     "각 애드온이 반환한 순서대로 결과를 표시하고 애드온 목록에 따라 그룹화합니다. Stremio 및 Vidi 앱과 같은 방식입니다.",
-  "Show each source's full release filename on the condensed layout. The Stremio layout already shows it.":
-    "간략 레이아웃에 각 소스의 전체 릴리스 파일명을 표시합니다. Stremio 레이아웃에는 이미 표시됩니다.",
   "Show elapsed time": "경과 시간 표시",
-  "Show email": "이메일 표시",
   "Show episode": "에피소드 표시",
   "Show episode description": "에피소드 설명 표시",
   "Show episode descriptions": "에피소드 설명 표시",
   "Show episode ratings": "에피소드 평점 표시",
   "Show estimated finish time": "예상 종료 시간 표시",
   "Show every addon row": "모든 애드온 행 표시",
-  "Show every stream, with no quality preference applied.":
-    "화질 선호도를 적용하지 않고 모든 스트림을 표시합니다.",
   "Show everything": "모두 표시",
   "Show everything anyway": "그래도 모두 표시",
-  "Show featured book {number}: {title}": "추천 도서 {number} 표시: {title}",
   "Show filters": "필터 표시",
   "Show flagged": "신고된 항목 표시",
-  "Show flagged ({n})": "플래그 항목 표시({n})",
   "Show format chips on stream rows": "스트림 행에 형식 배지 표시",
   "Show full descriptions": "전체 설명 표시",
   "Show full documentation": "전체 문서 보기",
@@ -344,7 +293,6 @@ const catalog09: Record<string, string> = {
   "Show hidden episodes": "숨긴 에피소드 표시",
   "Show image": "프로그램 이미지",
   "Show in folder": "폴더에서 보기",
-  "Show in nav": "탐색 메뉴에 표시",
   "Show in windowed mode": "창 모드에서 표시",
   "Show instructions": "안내 표시",
   "Show less": "간략히 보기",
@@ -353,18 +301,13 @@ const catalog09: Record<string, string> = {
   "Show me less like this": "비슷한 작품 덜 보기",
   "Show me more like this": "비슷한 작품 더 보기",
   "Show more": "더 보기",
-  "Show more chapters": "챕터 더 보기",
   "Show my rating on movie posters": "영화 포스터에 내 평점 표시",
-  "Show off your taste": "취향 뽐내기",
   "Show off. [b]bold[/b], [color=gold]color[/color], [youtube]link[/youtube], [img]https://...[/img] and more.":
     "마음껏 꾸며 보세요. [b]굵게[/b], [color=gold]색상[/color], [youtube]링크[/youtube], [img]https://...[/img] 등을 사용할 수 있습니다.",
   "Show on Discord": "Discord에 표시",
-  "Show what you are listening to": "듣고 있는 음악 표시",
   "Share the track, artist and album art while music plays, with a Listen in Harbor button.":
     "음악을 재생하는 동안 곡, 아티스트, 앨범 아트를 공유하고 'Listen in Harbor' 버튼을 함께 표시합니다.",
-  "Show on home": "홈에 표시",
   "Show or hide the playback stats overlay.": "재생 통계 오버레이를 표시하거나 숨깁니다.",
-  "Show original language": "원문 보기",
   "Show others' drawings": "다른 사람의 그림 표시",
   "Show pages": "작품 페이지",
   "Show pages (resume scroll)": "작품 페이지(스크롤 위치 이어보기)",
@@ -380,10 +323,7 @@ const catalog09: Record<string, string> = {
   "Show seconds": "초 표시",
   "Show section": "섹션 표시",
   "Show series name first in the player": "플레이어에서 시리즈명 먼저 표시",
-  "Show sources hidden by the trust filter": "신뢰도 필터로 숨겨진 소스 표시",
-  "Show spoiler": "스포일러 표시",
   "Show stream quality under the title": "제목 아래에 스트림 화질 표시",
-  "Show streams": "스트림 표시",
   "Show subtitle sync indicator": "자막 동기화 표시기 표시",
   "Show subtitles in Picture-in-Picture": "화면 속 화면에 자막 표시",
   "Show sync indicator": "동기화 표시기 표시",
@@ -394,21 +334,12 @@ const catalog09: Record<string, string> = {
   "Show the IMDb rating and synopsis on episodes across the list, grid, and panel layouts.":
     "목록, 그리드 및 패널 레이아웃의 에피소드에 IMDb 평점과 줄거리를 표시합니다.",
   "Show the Skip button": "건너뛰기 버튼 표시",
-  "Show the addon's complete description instead of trimming it to a few lines. Turn off for shorter, tidier rows.":
-    "애드온 설명을 몇 줄로 줄이지 않고 전체 표시합니다. 더 짧고 깔끔한 행을 원하면 끄세요.",
   "Show the clock while playing": "재생 중 시계 표시",
-  "Show the current offset when you adjust subtitle timing with Z or X.":
-    "Z 또는 X로 자막 타이밍을 조정할 때 현재 오프셋을 표시합니다.",
   "Show the full notes for this build": "이 빌드의 전체 릴리스 노트 표시",
   "Show the in-player Identify-song button and Now Playing card.":
     "플레이어 내 곡 식별 버튼과 지금 재생 중 카드를 표시합니다.",
-  "Show the player controls when you pause or resume using the keyboard. Turn off to keep them hidden so they do not cover subtitles.":
-    "키보드로 일시 정지하거나 재생을 다시 시작할 때 플레이어 컨트롤을 표시합니다. 자막을 가리지 않도록 계속 숨기려면 끄세요.",
-  "Show the player controls when you pause or resume using the keyboard. Turn off to keep them hidden so they don't cover subtitles.":
-    "키보드로 일시 정지하거나 재개할 때 플레이어 컨트롤을 표시합니다. 자막을 가리지 않도록 계속 숨기려면 끄세요.",
   "Show the report button on every P2P stream, not just likely new releases.":
     "모든 P2P 스트림에 신고 버튼 표시(최신작으로 추정되는 항목만이 아님)",
-  "Show them anyway": "그래도 표시",
   "Show this catalog": "이 카탈로그 표시",
   "Show this control": "이 컨트롤 표시",
   "Show this panel": "이 패널 표시",
@@ -416,27 +347,17 @@ const catalog09: Record<string, string> = {
   "Show title": "제목 표시",
   "Show release name": "릴리스 이름 표시",
   "Show track details": "트랙 세부 정보 표시",
-  "Show translation": "번역 보기",
-  "Show up to 6 of your lists on your profile": "프로필에 목록을 최대 6개 표시합니다",
-  "Show what you are actually watching, under the title in the player.":
-    "플레이어의 제목 아래에 실제로 시청 중인 항목을 표시합니다.",
-  "Show what you're actually watching, under the title in the player.":
-    "플레이어의 제목 아래에 실제로 시청 중인 콘텐츠를 표시합니다.",
   "Show while browsing": "탐색 중에도 표시",
   "Show while paused": "일시 정지 중에도 표시",
   "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Harbor photo. Free at anilist.co.":
     "Anime 페이지에 AniList 목록을 레일로 표시하고, 에피소드를 끝까지 볼 때마다 시청 진행 상황을 동기화하며, AniList 아바타를 Harbor 프로필 사진으로 사용할 수 있습니다. anilist.co에서 무료로 이용할 수 있습니다.",
   "Show your AniList profile picture as your Harbor avatar.":
     "AniList 프로필 사진을 Harbor 아바타로 표시합니다.",
-  "Show your Harbor profile picture on the community": "커뮤니티에 Harbor 프로필 사진 표시",
-  "Show your Letterboxd card": "Letterboxd 카드 표시",
-  "Show your Simkl card": "Simkl 카드 표시",
   "Show your favourite games, books and music on your profile":
     "프로필에 좋아하는 게임, 책, 음악을 표시하세요",
   "Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Harbor's built-in window buttons.":
     "운영 체제의 최소화, 최대화, 닫기 버튼이 있는 기본 제목 표시줄을 표시합니다. 동영상 재생 중을 포함해 어디서나 사용할 수 있습니다. Harbor의 기본 제공 창 버튼을 사용하려면 이 옵션을 끄세요.",
   "Show {count} more": "{count}개 더 표시",
-  "Show {count} replies": "답글 {count}개 보기",
   "Show {label}": "{label} 표시",
   "Show {langs} only": "{langs}만 표시",
   "Show {n} more addons": "애드온 {n}개 더 표시",
@@ -456,32 +377,19 @@ const catalog09: Record<string, string> = {
   "Showing {name}": "{name} 표시 중",
   "Showing {shown} of {total} movies. Scroll to load more.":
     "영화 {total}개 중 {shown}개를 표시합니다. 스크롤하면 더 불러옵니다.",
-  "Showing {shown} of {total} movies. Search to find the rest.":
-    "영화 {total}개 중 {shown}개를 표시합니다. 나머지는 검색하여 찾으세요.",
   "Showing {shown} of {total} shows. Scroll to load more.":
     "시리즈 {total}개 중 {shown}개를 표시합니다. 스크롤하면 더 불러옵니다.",
-  "Showing {shown} of {total} shows. Search to find the rest.":
-    "시리즈 {total}개 중 {shown}개를 표시합니다. 나머지는 검색하여 찾으세요.",
-  "Showing {shown} of {total}.": "{total}개 중 {shown}개 표시 중.",
   "Showing {shown} of {total}. Refine the search to see more.":
     "{total}개 중 {shown}개 표시 중. 더 보려면 검색어를 구체화하세요.",
   Shown: "표시됨",
   "Shown at the same time as your main subtitle.": "기본 자막과 동시에 표시됩니다.",
-  "Shown badges": "표시할 배지",
   "Shown on the card and at the top of the page.": "카드와 페이지 상단에 표시됩니다.",
-  "Shown order": "표시 순서",
   Shows: "프로그램",
-  "Shows a small green dot on the player's subtitle button while a subtitle track is active. Turn it off if you would rather keep the controls clean.":
-    "자막 트랙이 활성화된 동안 플레이어의 자막 버튼에 작은 초록색 점을 표시합니다. 조작부를 깔끔하게 유지하려면 끄세요.",
   "Shows as a bubble on your profile": "프로필에 말풍선으로 표시됩니다",
   "Shows each episode's rating. Add your free OMDb API key for real IMDb scores; without it, ratings fall back to TMDB.":
     "각 에피소드의 평점을 표시합니다. 실제 IMDb 평점을 보려면 무료 OMDb API 키를 추가하세요. 키가 없으면 TMDB 평점이 대신 표시됩니다.",
-  "Shows in the browser tab; defaults to your avatar":
-    "브라우저 탭에 표시되며 기본값은 아바타입니다",
   "Shows the episode synopsis on the cards. Turn it off to hide it.":
     "카드에 에피소드 줄거리를 표시합니다. 숨기려면 이 옵션을 끄세요.",
-  "Shows the stream list every time.": "항상 스트림 목록을 표시합니다.",
-  "Shows titles suitable up to age {age}.": "{age}세 이하에게 적합한 콘텐츠를 표시합니다.",
   "Shows your Letterboxd catalogs on the home page and a Letterboxd panel on film pages.":
     "홈 페이지에 Letterboxd 카탈로그를, 영화 페이지에 Letterboxd 패널을 표시합니다.",
   Showtime: "상영 시간",
@@ -489,28 +397,21 @@ const catalog09: Record<string, string> = {
   Shudder: "Shudder",
   Shuffle: "무작위",
   Side: "측면",
-  "Side rail": "사이드 레일",
   Sidebar: "사이드바",
   "Sidebar access": "사이드바 접근",
-  "Sidebar layout": "사이드바 레이아웃",
   Sides: "양면",
   "Sightings, contact, the unknown": "목격, 접촉, 미지의 존재",
   "Sign in": "로그인",
-  "Sign in from the My themes tab to join the conversation.":
-    "대화에 참여하려면 내 테마 탭에서 로그인하세요.",
   "Sign in from the sidebar after saving. Library and addons stay separate.":
     "저장한 후 사이드바에서 로그인하세요. 라이브러리와 애드온은 별도로 유지됩니다.",
   "Sign in to": "서비스에 로그인",
   "Sign in to Harbor": "Harbor에 로그인",
-  "Sign in to Harbor to check availability.": "이용 가능 여부를 확인하려면 Harbor에 로그인하세요.",
   "Sign in to Stremio": "Stremio에 로그인",
   "Sign in to Stremio first so Harbor knows which watchlist to sync.":
     "Harbor에서 동기화할 관심 목록을 확인할 수 있도록 먼저 Stremio에 로그인하세요.",
   "Sign in to Stremio first.": "먼저 Stremio에 로그인하세요.",
   "Sign in to Stremio first. The repair scans only the active profile's library.":
     "먼저 Stremio에 로그인하세요. 복구 작업은 현재 프로필의 라이브러리만 검사합니다.",
-  "Sign in to Stremio first. This reads the active profile's library.":
-    "먼저 Stremio에 로그인하세요. 활성 프로필의 라이브러리를 불러옵니다.",
   "Sign in to Stremio first. This scans the active profile's library.":
     "먼저 Stremio에 로그인하세요. 활성 프로필의 라이브러리를 검색합니다.",
   "Sign in to Stremio first. Your installed addons sync from there.":
@@ -523,14 +424,10 @@ const catalog09: Record<string, string> = {
     "여기에서 시청 기록을 보려면 Stremio에 로그인하거나 Trakt를 연결하세요.",
   "Sign in to Stremio to organize the addons synced to your account.":
     "계정에 동기화된 애드온을 정리하려면 Stremio에 로그인하세요.",
-  "Sign in to comment": "댓글을 작성하려면 로그인",
   "Sign in to filter by your library": "내 라이브러리로 필터링하려면 로그인",
-  "Sign in to get a shareable link.": "공유 링크를 받으려면 로그인하세요.",
-  "Sign in to leave a comment": "댓글을 남기려면 로그인하세요",
   "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.":
     "로그인하면 이어보기, 관심 목록, 기존에 구성한 애드온을 그대로 동기화할 수 있습니다. 선택 사항이며, 로그아웃 상태에서도 Harbor의 모든 기능을 사용할 수 있습니다.",
   "Sign in to pick up where you left off.": "이어서 이용하려면 로그인하세요.",
-  "Sign in to rate": "평가하려면 로그인하세요",
   "Sign in to see your library calendar": "라이브러리 캘린더를 보려면 로그인",
   "Sign in to sync your addons across devices": "로그인하여 여러 기기에서 애드온을 동기화하세요.",
   "Sign in to sync your library, watch progress, and addons.":
@@ -539,7 +436,6 @@ const catalog09: Record<string, string> = {
   "Sign in to your Harbor account first. Imported ratings are saved to your profile.":
     "먼저 Harbor 계정에 로그인하세요. 가져온 평점은 프로필에 저장됩니다.",
   "Sign in with": "다음으로 로그인",
-  "Sign in with Discord": "Discord로 로그인",
   "Sign in with Stremio": "Stremio로 로그인",
   "Sign in with a server, username and password": "서버, 사용자 이름 및 비밀번호로 로그인",
   "Sign in with email": "이메일로 로그인",
@@ -574,20 +470,13 @@ const catalog09: Record<string, string> = {
   "Simkl plan to watch": "Simkl 시청 예정",
   "Simkl premieres": "Simkl 첫 공개작",
   "Simkl sign-in expired, reconnect it": "Simkl 로그인이 만료되었습니다. 다시 연결하세요.",
-  "Simple recovery": "간편한 복구",
   Single: "단면",
-  "Single -1:12 label, both ends collapse.": "-1:12 레이블 하나만 표시하며 양쪽 끝이 축소됩니다.",
-  "Single 00:23 label, both ends collapse.": "00:23 레이블 하나만 표시하며 양쪽 끝이 축소됩니다.",
-  "Single page": "한 페이지",
   Site: "사이트",
-  "Sits above the title strip": "제목 표시줄 위에 배치",
   "Six horizontal stripes. Pairs with nyan cat dot.":
     "가로줄 6개입니다. 냥캣 탐색점과 잘 어울립니다.",
   "Six places to start. Tap one and we'll filter the catalog for you.":
     "시작하기 좋은 여섯 가지입니다. 하나를 탭하면 카탈로그를 필터링해 드립니다.",
   Size: "크기",
-  "Size of the controller on-screen keyboard.": "컨트롤러용 화면 키보드의 크기입니다.",
-  "Size outlier": "비정상적인 크기",
   "Sketch & Screen": "스케치와 스크린",
   "Sketch Royalty": "스케치 코미디의 전설",
   Skip: "건너뛰기",
@@ -598,7 +487,6 @@ const catalog09: Record<string, string> = {
     "프로필 선택 화면을 건너뛰고 항상 이 프로필로 시작합니다.",
   "Skip Who's watching and always start as this profile. PIN-locked profiles can't be a default.":
     "시청자 선택을 건너뛰고 항상 이 프로필로 시작합니다. PIN으로 잠긴 프로필은 기본 프로필로 설정할 수 없습니다.",
-  "Skip ad": "광고 건너뛰기",
   "Skip for now": "나중에 하기",
   "Skip if you'd rather just use Cinemeta. Harbor still works, you'll just see fewer rails.":
     "Cinemeta만 사용하려면 건너뛰세요. Harbor는 계속 작동하지만 표시되는 콘텐츠 줄이 줄어듭니다.",
@@ -621,7 +509,6 @@ const catalog09: Record<string, string> = {
   "Skip to the previous episode if available.": "가능한 경우 이전 에피소드로 건너뜁니다.",
   "Skip, I can do this later": "건너뛰기, 나중에 설정",
   "Skip, let Harbor choose": "건너뛰고 Harbor가 선택",
-  "Skipped, not rated or not supported": "건너뜀, 평점 없음 또는 지원되지 않음",
   "Sleep at end": "종료 후 취침",
   "Sleep at end of episode": "에피소드 종료 시 취침",
   "Sleep timer": "취침 타이머",
@@ -631,17 +518,13 @@ const catalog09: Record<string, string> = {
   "Slide {number}": "슬라이드 {number}",
   "Slide {n}": "슬라이드 {n}",
   Slider: "슬라이더",
-  "Slightly lighter than background.": "배경보다 약간 밝습니다.",
   Slot: "슬롯",
   "Slot is getting crowded ({count}/{limit}). May overflow on narrow screens.":
     "슬롯이 혼잡해지고 있습니다({count}/{limit}). 좁은 화면에서는 넘칠 수 있습니다.",
-  "Slot is getting crowded ({n}/{limit}). May overflow on narrow screens.":
-    "슬롯이 혼잡해지고 있습니다({n}/{limit}). 좁은 화면에서는 넘칠 수 있습니다.",
   "Slow Burns": "서서히 타오르는 작품",
   "Slow Reveal": "서서히 드러나는 진실",
   "Slow addons and P2P sources often need more than 10 seconds to start. Raise this if streams are being skipped before they get a fair chance.":
     "느린 애드온과 P2P 소스는 시작하는 데 10초 넘게 걸리는 경우가 많습니다. 충분히 기다리기 전에 스트림을 건너뛴다면 이 값을 늘리세요.",
-  "Slow down a moment before posting again": "잠시 기다렸다가 다시 게시하세요",
   "Slow or unstable connection": "느리거나 불안정한 연결",
   "Slow playback by 0.25x.": "재생 속도를 0.25배 낮춥니다.",
   "Slow, strange, and absorbing. Best with the lights down low.":
@@ -653,8 +536,6 @@ const catalog09: Record<string, string> = {
   "Slowly fade between a show's backdrop images while you read the page, instead of holding one still. Only runs when the show has more than one backdrop, and never when you have pinned one or asked for reduced motion.":
     "페이지를 읽는 동안 한 장의 이미지를 고정하지 않고 작품의 배경 이미지를 천천히 전환합니다. 배경 이미지가 두 장 이상일 때만 작동하며, 이미지를 고정했거나 모션 감소를 요청한 경우에는 작동하지 않습니다.",
   Small: "작게",
-  "Small controls that sit around playback rather than in the picture.":
-    "화면 안이 아니라 재생 화면 주변에 배치되는 작은 컨트롤입니다.",
   Smaller: "더 작게",
   "Smaller releases worth surfacing": "주목할 만한 소규모 공개작",
   "Smart resync with speech recognition": "음성 인식으로 스마트 재동기화",
@@ -670,7 +551,6 @@ const catalog09: Record<string, string> = {
   "Snapdragon SGSR upscaler": "Snapdragon SGSR 업스케일러",
   Social: "소셜",
   "Social links": "소셜 링크",
-  Socials: "소셜",
   "Soft (Reinhard)": "부드럽게(Reinhard)",
   "Soft blur with a floating pill.": "부드러운 블러 효과의 플로팅 캡슐입니다.",
   "Soft grey": "부드러운 회색",
@@ -696,7 +576,6 @@ const catalog09: Record<string, string> = {
   "Something else": "기타",
   "Something unexpected went wrong. Nothing may have been written. Retry to re-check.":
     "예기치 않은 오류가 발생했습니다. 변경 사항이 저장되지 않았을 수 있습니다. 다시 시도하여 확인하세요.",
-  "Something went wrong on the way there.": "이동하는 중 문제가 발생했습니다.",
   "Something went wrong reaching Harbor. Check your connection and try again.":
     "Harbor에 연결하는 중 문제가 발생했습니다. 연결 상태를 확인하고 다시 시도하세요.",
   "Something went wrong.": "문제가 발생했습니다.",
@@ -711,11 +590,8 @@ const catalog09: Record<string, string> = {
   "Sorry, Harbor crashed the last time it was running. You can review the details and choose whether to send a report.":
     "죄송합니다. 지난 실행 중 Harbor가 충돌했습니다. 세부 정보를 검토한 후 보고서를 보낼지 선택할 수 있습니다.",
   Sort: "정렬",
-  "Sort by": "정렬 기준",
   "Sort by source": "소스순 정렬",
   "Sort episodes": "에피소드 정렬",
-  "Sorted newest first, tap for oldest": "최신순, 탭하여 오래된순으로 전환",
-  "Sorted oldest first, tap for newest": "오래된순, 탭하여 최신순으로 전환",
   Sorting: "정렬",
   "Sound effects": "효과음",
   "Sound effects volume": "효과음 음량",
@@ -724,13 +600,9 @@ const catalog09: Record<string, string> = {
   "Sound profile": "사운드 프로필",
   "Sound style": "사운드 스타일",
   Source: "소스",
-  "Source added": "소스 추가됨",
   "Source code": "소스 코드",
-  "Source extension": "소스 확장 프로그램",
   "Source filter": "소스 필터",
   "Source mode": "소스 모드",
-  "Source name": "소스 이름",
-  "Source overview": "소스 개요",
   "Source said": "소스 응답",
   "Source settings": "소스 설정",
   "Source:": "소스:",
@@ -753,7 +625,6 @@ const catalog09: Record<string, string> = {
   Space: "스페이스",
   "Space Exploration": "우주 탐사",
   Spacefarer: "우주 여행자",
-  "Spaces: 2": "공백: 2",
   "Spaghetti Westerns": "스파게티 웨스턴",
   Spain: "스페인",
   "Spanish (Latin America)": "스페인어(라틴 아메리카)",
@@ -771,8 +642,6 @@ const catalog09: Record<string, string> = {
   "Speed up": "속도 높이기",
   "Spinner stays forever and nothing in the player loads.":
     "로딩 표시가 계속되고 플레이어에 아무것도 로드되지 않습니다.",
-  "Spinning disc beside the title with a small control bar.":
-    "제목 옆에서 회전하는 디스크와 작은 컨트롤 바입니다.",
   "Spins up a tiny server on Cloudflare's free Workers tier. Stays online forever (or until you stop it). Friends connect by URL.":
     "Cloudflare 무료 Workers 요금제에 소형 서버를 구축합니다. 중지하기 전까지 계속 온라인으로 유지되며 친구는 URL로 접속합니다.",
   "Spirit Award": "스피릿 어워드",
@@ -792,38 +661,28 @@ const catalog09: Record<string, string> = {
     "사이드바의 정사각형 마크입니다. 투명 PNG 또는 SVG가 가장 적합합니다.",
   "Square play button": "정사각형 재생 버튼",
   Stable: "안정 버전",
-  "Stable selectors": "안정적인 선택자",
   Stance: "자세",
   "Standalone guide source to attach to existing playlists.":
     "기존 재생목록에 연결할 독립형 편성표 소스입니다.",
   "Starring a Favorite": "좋아하는 배우 출연작",
   Start: "시작",
   "Start Over": "처음부터 재생",
-  "Start Reading": "읽기 시작",
   "Start Watching": "시청 시작",
   "Start a new room": "새 방 만들기",
   "Start a room first.": "먼저 방을 만드세요.",
   "Start a voyage": "여정 시작",
-  "Start after": "시작 대기 시간",
   "Start another": "다른 여정 시작",
   "Start anyway ({n} still loading)": "그래도 시작({n}명 아직 로딩 중)",
-  "Start as": "시작 프로필",
   "Start at number one": "1번부터 시작",
   "Start from": "시작 테마",
   "Start from a look": "스타일로 시작",
-  "Start from beginning": "처음부터 시작",
   "Start from this computer": "이 컴퓨터에서 시작",
-  "Start here. The ones almost everyone has.":
-    "여기서 시작하세요. 거의 모두가 사용하는 애드온입니다.",
-  "Start import": "가져오기 시작",
-  "Start of manga": "만화 시작",
   "Start or stop recording a GIF of the video (no subtitles). Saves to Pictures/Harbor.":
     "자막 없이 동영상의 GIF 녹화를 시작하거나 중지합니다. Pictures/Harbor에 저장됩니다.",
   "Start over": "처음부터 다시",
   "Start playback": "재생 시작",
   "Start recording": "녹화 시작",
   "Start server": "서버 시작",
-  "Start the conversation": "대화 시작하기",
   "Start trailers with audio": "예고편을 소리와 함께 시작",
   "Start typing to find people.": "입력하여 사람을 찾아보세요.",
   "Start typing to search movies and series.": "입력하여 영화와 시리즈를 검색하세요.",
@@ -832,11 +691,9 @@ const catalog09: Record<string, string> = {
   "Start voyage": "여정 시작",
   "Start watching": "시청 시작",
   "Start week on Monday": "한 주를 월요일부터 시작",
-  "Start with a template": "템플릿으로 시작",
   "Start with subtitles off": "자막을 끈 상태로 시작",
   "Start with these {count}": "이 {count}편으로 시작",
   "Started at {time}": "{time}에 시작됨",
-  Starters: "시작용",
   Starting: "시작 중",
   "Starting a show": "프로그램 재생 시작",
   "Starting or joining a room. It has to happen on the device that is playing.":
@@ -886,8 +743,6 @@ const catalog09: Record<string, string> = {
   "Stoner Auteur": "대마초 코미디 작가주의",
   Stop: "중지",
   "Stop ({n})": "중지({n})",
-  "Stop auto-downloading": "자동 다운로드 중지",
-  "Stop auto-downloading {title}": "{title} 자동 다운로드 중지",
   "Stop drawing": "그리기 중지",
   "Stop feeding the hero carousel (back to automatic)":
     "히어로 캐러셀에 더 이상 제공하지 않기(자동으로 되돌리기)",
@@ -897,24 +752,15 @@ const catalog09: Record<string, string> = {
     "다른 창으로 포커스가 이동할 때마다 재생을 일시 정지합니다.",
   "Stop recording": "녹화 중지",
   "Stop relay": "릴레이 중지",
-  "Stop sample": "샘플 중지",
   "Stop showing as second subtitle": "두 번째 자막 표시 중지",
   "Stop test": "테스트 중지",
-  "Stop {voice} sample": "{voice} 샘플 중지",
   "Stop-Motion": "스톱모션",
   Stopped: "중지됨",
   "Stopping…": "중지 중…",
   "Stops and starts the engine. Cached stream files are kept.":
     "엔진을 중지하거나 시작합니다. 캐시된 스트림 파일은 유지됩니다.",
-  "Stops the TV playing to an empty room all night.":
-    "밤새 빈 방에서 TV가 재생되지 않도록 중지합니다.",
   Storage: "저장 공간",
-  "Storage is full. Clear Harbor cache storage, then try saving again.":
-    "저장 공간이 가득 찼습니다. Harbor 캐시 저장 공간을 비운 후 다시 저장해 보세요.",
-  "Storage location": "저장 위치",
   "Storage overview": "저장 공간 개요",
-  "Store each title in its own folder with its EPUB or PDF":
-    "각 작품을 EPUB 또는 PDF와 함께 별도 폴더에 저장",
   "Stored as a small optimized webp.": "최적화된 작은 webp 파일로 저장됩니다.",
   "Stored as a standalone EPG source. No channels are loaded for EPG-only entries; they're kept here for future attachment to existing playlists.":
     "독립형 EPG 소스로 저장됩니다. EPG 전용 항목에서는 채널을 불러오지 않으며, 나중에 기존 재생목록에 연결할 수 있도록 여기에 보관됩니다.",
@@ -922,7 +768,6 @@ const catalog09: Record<string, string> = {
     "이 기기에 로컬로 저장됩니다. 인증 정보는 기기 외부로 전송되지 않습니다. 채널이 재생되지 않으면 제공업체에서 공유 계정의 요청 횟수를 제한했을 수 있습니다. 재생목록을 새로 고치거나 제공업체에 문의하세요.",
   "Stories that reward your attention before the day gets loud.":
     "하루가 소란스러워지기 전 집중할수록 빛나는 이야기입니다.",
-  "Stories you love": "좋아하는 이야기",
   "Straight into the apps you already pay for.": "이미 구독 중인 앱에서 바로 시청하세요.",
   Stream: "스트리밍",
   "Stream / addons": "스트리밍 / 애드온",
@@ -964,8 +809,6 @@ const catalog09: Record<string, string> = {
   "Streams directly from peers over your own connection.":
     "사용 중인 인터넷 연결을 통해 피어에서 직접 스트리밍합니다.",
   "Streams from peers": "피어 스트림",
-  "Streams in these languages rank first. Toggle below to drop everything else.":
-    "이 언어의 스트림을 우선 표시합니다. 아래 옵션을 켜면 나머지는 모두 제외됩니다.",
   "Streams over {cap} Mbps will rank lower, even when cached.":
     "{cap}Mbps를 넘는 스트림은 캐시된 경우에도 순위가 낮아집니다.",
   Stremio: "Stremio",

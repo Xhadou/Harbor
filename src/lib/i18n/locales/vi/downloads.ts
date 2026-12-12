@@ -25,7 +25,6 @@ const downloads: Record<string, string> = {
   "Add files from your computer": "Thêm tệp từ máy tính",
   "Saving to": "Lưu vào",
   "Saving to system default": "Lưu vào thư mục mặc định của hệ thống",
-  "Reset to default folder": "Đặt lại về thư mục mặc định",
   "{shown} of {total} file from your computer": "{shown}/{total} tệp từ máy tính",
   "{shown} of {total} files from your computer": "{shown}/{total} tệp từ máy tính",
   "Point Harbor at a folder. We scan it for movies and shows, parse titles from filenames, and enrich them with TMDB so they look the same as everything else here. We just remember the path; nothing is copied or moved.":

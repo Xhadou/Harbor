@@ -419,7 +419,6 @@ export default {
   "Watch on ESPN": "在 ESPN 观看",
   "Loading videos…": "正在加载视频…",
   "Videos are unavailable right now.": "视频暂时不可用。",
-  "No matching clips were published by this feed.": "此数据源未发布匹配的视频片段。",
   "Updated {time}": "更新于 {time}",
   "Racing series": "赛车系列赛",
   "Starting grid": "发车阵列",

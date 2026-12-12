@@ -34,14 +34,12 @@ const library: Record<string, string> = {
   "No history yet.": "Aún no hay historial.",
   "No picks loaded. TMDB might be unreachable.":
     "No se cargaron selecciones. Es posible que TMDB no esté disponible.",
-  "No Simkl history yet.": "Aún no hay historial de Simkl.",
   "Nothing anticipated this month": "No hay nada previsto para este mes",
   "Nothing from your library lands this month. Toggle Watchlist off to see all releases.":
     "Nada de tu biblioteca se estrena este mes. Desactiva Lista de seguimiento para ver todos los estrenos.",
   "Nothing from your library this month": "Nada de tu biblioteca este mes",
   "Nothing in progress yet. Press Play on something.":
     "Aún no hay nada en progreso. Presiona Reproducir en algún título.",
-  "Nothing on your Simkl plan-to-watch yet.": "Aún no hay nada en tu lista de Simkl para ver.",
   "Nothing saved on Trakt yet.": "Aún no hay nada guardado en Trakt.",
   "Nothing this month": "Nada este mes",
   "Nothing watched yet": "Aún no has visto nada",
@@ -80,10 +78,7 @@ const library: Record<string, string> = {
     "Próximos episodios y películas de tu lista de seguimiento de Trakt",
   "Upcoming items from your watchlist": "Próximos elementos de tu lista de seguimiento",
   "Watched {ago}": "Visto {ago}",
-  "Watchlist is what you've saved for later. History is everything you've watched. Local is files on your computer.":
-    "La lista para ver contiene lo que guardaste para después. El historial incluye todo lo que viste. Local contiene los archivos de tu computadora.",
   "Watchlist only": "Solo la lista para ver",
-  "What to include": "Qué incluir",
   "Your collection.": "Tu colección.",
   "Your saved shows have no episodes scheduled for this month. Switch to All upcoming to browse the full release calendar.":
     "Tus series guardadas no tienen episodios programados para este mes. Cambia a Todos los próximos para consultar el calendario completo de estrenos.",

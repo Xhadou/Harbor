@@ -5,8 +5,6 @@ const catalog: Record<string, string> = {
   "500px (recommended)": "500px (disarankan)",
   "780px (large)": "780px (besar)",
   "780px (small)": "780px (kecil)",
-  "A local folder": "Folder lokal",
-  "Advanced: build a plugin": "Lanjutan: buat plugin",
   "Also Known As": "Juga Dikenal Sebagai",
   "Back in Harbor: Manga > Set up a source > Your server, and paste your server address (for example {localUrl}, or your LAN IP if it runs on another machine, e.g. {lanUrl}).":
     "Kembali ke Harbor: Manga > Siapkan sumber > Server Anda, lalu tempel alamat server Anda (misalnya {localUrl}, atau IP LAN Anda jika dijalankan di perangkat lain, misalnya {lanUrl}).",
@@ -14,14 +12,9 @@ const catalog: Record<string, string> = {
   "Couldn't save that font. It may be invalid, or storage is full.":
     "Font tersebut tidak dapat disimpan. Font mungkin tidak valid, atau penyimpanan penuh.",
   "Download and run Suwayomi Server:": "Unduh dan jalankan Suwayomi Server:",
-  "Every source you enable in Suwayomi then shows up in Harbor. Suwayomi keeps its extensions updated when a site changes, so they keep working.":
-    "Setiap sumber yang Anda aktifkan di Suwayomi kemudian akan muncul di Harbor. Suwayomi terus memperbarui ekstensinya saat situs berubah, sehingga tetap berfungsi.",
-  "Everything else, through your own server (Suwayomi)":
-    "Semua yang lain, melalui server Anda sendiri (Suwayomi)",
   "Expand {title} image": "Perbesar gambar {title}",
   France: "Prancis",
   Franchise: "Waralaba",
-  "Fraunces + Inter": "Fraunces + Inter",
   Free: "Gratis",
   "Free Throw %": "Persentase Lemparan Bebas",
   "Free at": "Gratis di",
@@ -31,7 +24,6 @@ const catalog: Record<string, string> = {
   "Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.":
     "Kunci gratis membuka Sedang Tren, Di Bioskop, dan katalog per layanan. 60 detik.",
   "Free tier": "Paket gratis",
-  "Free torrent + usenet": "Torrent + usenet gratis",
   "Free, about two minutes. It unlocks Trending, In Theaters, Top Rated and every streaming service row.":
     "Gratis, sekitar dua menit. Membuka Sedang Tren, Di Bioskop, Berperingkat Teratas, dan setiap baris layanan streaming.",
   "Free, two minutes. Unlocks Trending, In Theaters, Top Rated and every service rail.":
@@ -43,13 +35,8 @@ const catalog: Record<string, string> = {
   "French Films": "Film Prancis",
   "French cinema": "Sinema Prancis",
   "Frequent Collaborators": "Kolaborator yang Sering Bekerja Sama",
-  "Fresh from the community": "Terbaru dari komunitas",
   "Fresh from the studio": "Terbaru dari studio",
-  "Fresh looks shared by the Harbor community":
-    "Tampilan baru yang dibagikan oleh komunitas Harbor",
   "Fresh on TV": "Terbaru di TV",
-  "Fresh tomato for 60%+, splat for under.":
-    "Tomat segar untuk 60%+, tomat hancur untuk di bawahnya.",
   "Fresh tomatoes for 60% and up, splat for anything under.":
     "Tomat segar untuk 60% ke atas, tomat hancur untuk nilai di bawahnya.",
   "Freshest on stremio-addons.net": "Terbaru di stremio-addons.net",
@@ -90,15 +77,12 @@ const catalog: Record<string, string> = {
   FuboTV: "FuboTV",
   Full: "Penuh",
   "Full Roster": "Daftar Pemain Lengkap",
-  "Full control of the group": "Kontrol penuh atas grup",
   "Full description": "Deskripsi lengkap",
   "Full details": "Detail lengkap",
   "Full hero banner": "Banner hero penuh",
   "Full list": "Daftar lengkap",
   "Full mode signs in with your Letterboxd password to also unlock your diary, friends activity and your personal ratings. Your password is sent only to Stremboxd to obtain a token — Harbor never stores it.":
     "Mode penuh masuk dengan kata sandi Letterboxd Anda untuk turut membuka diari, aktivitas teman, dan peringkat pribadi Anda. Kata sandi Anda hanya dikirim ke Stremboxd untuk memperoleh token - Harbor tidak pernah menyimpannya.",
-  "Full mode — diary, friends & ratings enabled":
-    "Mode penuh - diari, teman & peringkat diaktifkan",
   "Full quality frames": "Frame kualitas penuh",
   "Full quality hero image": "Gambar hero kualitas penuh",
   "Full screen": "Layar penuh",
@@ -116,8 +100,6 @@ const catalog: Record<string, string> = {
   "GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Harbor handles the shaders.":
     "Shader GPU yang mempertajam garis dan memperhalus gradasi pada anime saat diputar. Pilih mode, Harbor akan menangani shader.",
   Gallery: "Galeri",
-  "Game search needs an API key before it can run.":
-    "Pencarian game memerlukan kunci API agar dapat dijalankan.",
   Games: "Game",
   "Games, coloring and ocean wonders": "Game, mewarnai, dan keajaiban laut",
   Gamma: "Gamma",
@@ -143,8 +125,6 @@ const catalog: Record<string, string> = {
   "Genres are only recorded for files scanned after this feature was added — re-add a folder to pick them up.":
     "Genre hanya dicatat untuk file yang dipindai setelah fitur ini ditambahkan; tambahkan kembali folder agar genre terdeteksi.",
   "Genres you want more of": "Genre yang ingin lebih sering Anda lihat",
-  "Gently magnify nearby posters as you move across a poster row, like a dock. Off by default.":
-    "Perbesar perlahan poster di sekitar saat Anda bergerak di sepanjang baris poster, seperti dock. Dinonaktifkan secara default.",
   "Gently magnify nearby posters as you move across a poster row.":
     "Perbesar perlahan poster di sekitar saat Anda bergerak di sepanjang baris poster.",
   "Genuine 48/60fps motion on anime, rendered right inside Harbor's player. SVP supplies the engine (VapourSynth + svpflow) and runs in your tray for licensing; Harbor's own player applies the interpolation, so it stays embedded and fully under your control. One-time install, then flip it on.":
@@ -168,24 +148,15 @@ const catalog: Record<string, string> = {
   "Get beta updates": "Dapatkan pembaruan beta",
   "Get one free at {url}": "Dapatkan satu secara gratis di {url}",
   "Get started": "Mulai",
-  "Get theme": "Dapatkan tema",
   "Get your free TMDB key": "Dapatkan kunci TMDB gratis Anda",
   "Get your free TheTVDB key": "Dapatkan kunci TheTVDB gratis Anda",
   "Get your key at subsource.net": "Dapatkan kunci Anda di subsource.net",
-  "Get your own": "Dapatkan milik Anda sendiri",
   "Get yours at": "Dapatkan milik Anda di",
-  "Get {name} hosted, plus {n} more addons.":
-    "Dapatkan hosting untuk {name}, plus {n} addon lainnya.",
   "Getting a code ready…": "Menyiapkan kode…",
   "Getting around the TV": "Menjelajahi TV",
-  "Getting manga sources into Harbor": "Menambahkan sumber manga ke Harbor",
   "Ghibli Magic": "Keajaiban Ghibli",
-  "Gilded Trophies": "Trofi Bersepuh",
   Girl: "Gadis",
   "GitHub username": "Nama pengguna GitHub",
-  "Give each addon": "Berikan setiap addon",
-  "Give each score a home: on poster cards, on the detail page, or both. Flip the switch in each column.":
-    "Tentukan tempat untuk setiap skor: di kartu poster, halaman detail, atau keduanya. Aktifkan sakelar di setiap kolom.",
   "Give it a cover, a background, and the titles you want to show off.":
     "Tambahkan sampul, latar belakang, dan judul yang ingin Anda pamerkan.",
   "Give to any charity below or subscribe to ElfHosted, and the badge lands on your profile.":
@@ -194,7 +165,6 @@ const catalog: Record<string, string> = {
     'Memberikan "pemberitahuan dua minggu sebelumnya" di tempat kerja berarti:',
   Glass: "Kaca",
   "Glass blur": "Keburaman kaca",
-  "Glass cards": "Kartu kaca",
   "Glass opacity": "Opasitas kaca",
   "Glass tint": "Warna kaca",
   Global: "Global",
@@ -209,7 +179,6 @@ const catalog: Record<string, string> = {
   "Go to host": "Buka host",
   "Go to live": "Buka siaran langsung",
   "Go to page {page}": "Buka halaman {page}",
-  "Go to pages {pages}": "Buka halaman {pages}",
   "Go to show": "Buka acara",
   "Golden Bear": "Beruang Emas",
   "Golden Globe": "Golden Globe",
@@ -220,13 +189,7 @@ const catalog: Record<string, string> = {
   Good: "Bagus",
   "Good Morning": "Selamat Pagi",
   "Good to know": "Perlu diketahui",
-  "Good-looking video without working your machine hard. Leave it here unless you have a reason to change.":
-    "Video yang tampak bagus tanpa membebani perangkat Anda. Biarkan opsi ini kecuali Anda punya alasan untuk mengubahnya.",
-  "Google Books API key": "Kunci API Google Books",
-  "Google Fonts family": "Famili Google Fonts",
-  "Got a theme a friend shared? Drop it in.": "Punya tema yang dibagikan teman? Masukkan di sini.",
   "Got it": "Mengerti",
-  "Got one a friend shared? Drop it in.": "Punya tema yang dibagikan teman? Masukkan di sini.",
   "Gothic Tales": "Kisah Gotik",
   "Gothic Whimsy": "Keunikan Gotik",
   "Goya Award": "Penghargaan Goya",
@@ -246,16 +209,12 @@ const catalog: Record<string, string> = {
   "Groq API key (gsk-...)": "Kunci API Groq (gsk-...)",
   "Groq runs open-source models on its LPU hardware with a generous free tier; every model listed below runs on the free tier.":
     "Groq menjalankan model sumber terbuka di perangkat keras LPU miliknya dengan paket gratis yang melimpah; semua model yang tercantum di bawah tersedia dalam paket gratis.",
-  "Group Refresh on the left beside Back instead of the far right of the header.":
-    "Kelompokkan Segarkan di sebelah kiri di samping Kembali, bukan di ujung kanan header.",
   "Group episodes by story arc": "Kelompokkan episode berdasarkan alur cerita",
-  "Group font": "Font grup",
   "Group the movies and shows you love. Rewatch shelf, weekend picks, whatever keeps them close.":
     "Kelompokkan film dan acara yang Anda sukai. Rak untuk ditonton ulang, pilihan akhir pekan, atau apa pun agar semuanya tetap dekat.",
   "Group the movies and shows you want to keep close.":
     "Kelompokkan film dan acara yang ingin Anda simpan dekat.",
   Grouped: "Dikelompokkan",
-  Groups: "Grup",
   "Groups are where people watch and read together. Start one and invite your friends.":
     "Grup adalah tempat orang menonton dan membaca bersama. Buat grup dan undang teman-teman Anda.",
   "Grown-ups only": "Khusus dewasa",
@@ -294,14 +253,9 @@ const catalog: Record<string, string> = {
     "HTML5 memutar semua yang didukung WebView2. mpv menangani TrueHD, DTS-HD, AV1, kontainer yang tidak umum, dan HDR. Otomatis memilih berdasarkan sumber.",
   "HTTP {status}: {body}": "HTTP {status}: {body}",
   "HW decode": "Dekode HW",
-  "Hairline cards": "Kartu bergaris tipis",
-  "Half an hour of head start. Only worth it on a badly unreliable connection.":
-    "Muatan awal setengah jam. Hanya sepadan pada koneksi yang benar-benar tidak dapat diandalkan.",
   "Half-hours, anthologies, and a few epics for the morning routine.":
     "Episode setengah jam, antologi, dan beberapa kisah epik untuk rutinitas pagi.",
   "Hall of Fame": "Hall of Fame",
-  "Hand-tuned colors. Edit them in the section above.":
-    "Warna yang disesuaikan secara manual. Edit di bagian atas.",
   Handle: "Nama pengguna",
   "Handles P2P playback and transcoding for this machine.":
     "Menangani pemutaran P2P dan transkode untuk perangkat ini.",
@@ -510,8 +464,6 @@ const catalog: Record<string, string> = {
   "Harbor {version} available": "Harbor {version} tersedia",
   "Harbor {version} downloaded but did not install on its own.":
     "Harbor {version} telah diunduh, tetapi tidak terinstal secara otomatis.",
-  "Harbor's backend runs on ElfHosted. They run our servers at no cost to the community.":
-    "Backend Harbor berjalan di ElfHosted. Mereka menjalankan server kami tanpa biaya bagi komunitas.",
   "Harbor's backend runs on ElfHosted. They took it on without being asked, and Harbor has never charged for anything.":
     "Backend Harbor berjalan di ElfHosted. Mereka menanganinya tanpa diminta, dan Harbor tidak pernah memungut biaya apa pun.",
   "Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.":
@@ -526,7 +478,6 @@ const catalog: Record<string, string> = {
     "Penginstal dalam aplikasi Harbor menganimasikan pemasangan manifes dan membuat Anda tetap dalam konteks. Apa pun yang diinstal Harbor juga disinkronkan ke akun Stremio Anda, sehingga aplikasi resmi tetap menjadi perpustakaan utama. Nonaktifkan opsi ini agar Stremio menjadi satu-satunya penangan tautan stremio://; Harbor tetap menginstal apa pun yang Anda picu dari dalam aplikasi (Konfigurasikan & instal, tempel, seret dan lepas).",
   "Harbor's native player chrome.": "Kontrol pemutar native Harbor.",
   "Harbor's own bar": "Bilah Harbor sendiri",
-  "Harbor's own community server": "Server komunitas Harbor sendiri",
   "Harbor's own menus and labels. Subtitle languages come later, and you can change both in Settings.":
     "Menu dan label Harbor sendiri. Bahasa subtitle akan tersedia nanti, dan keduanya dapat Anda ubah di Pengaturan.",
   "Harbor's player applies the interpolation itself, embedded like normal playback, and starts SVP Manager in the tray for licensing. Restart playback to apply. If video goes black or won't start, turn this off.":
@@ -534,8 +485,6 @@ const catalog: Record<string, string> = {
   "Harbor's public relay": "Relay publik Harbor",
   "Harbor's public relay has not rolled out the latest protocol yet.":
     "Relay publik Harbor belum menerapkan protokol terbaru.",
-  "Harbor's public relay updates automatically; nothing to do.":
-    "Relay publik Harbor diperbarui secara otomatis; Anda tidak perlu melakukan apa pun.",
   "Harbor's streaming server only runs in the desktop app.":
     "Server streaming Harbor hanya berjalan di aplikasi desktop.",
   "Harbor's temporary viewer requires HTTPS.": "Penampil sementara Harbor memerlukan HTTPS.",
@@ -549,7 +498,6 @@ const catalog: Record<string, string> = {
   "Hardware acceleration (hwdec)": "Akselerasi perangkat keras (hwdec)",
   "Harvey Award Winners": "Pemenang Harvey Award",
   "Harvey Winner": "Pemenang Harvey",
-  "Have a file?": "Punya file?",
   "Have a token from another device?": "Punya token dari perangkat lain?",
   "Have the policy cancelled automatically": "Batalkan polis secara otomatis",
   Head: "Kepala",
@@ -557,7 +505,6 @@ const catalog: Record<string, string> = {
     "Buka Temukan. Cinemeta dan OpenSubtitles menyediakan kebutuhan dasar; Torrentio + kunci debrid menyediakan hampir semua yang lain.",
   "Headings above every row on Home.": "Judul di atas setiap baris di Beranda.",
   "Headphone series": "Seri headphone",
-  "Heads up": "Perhatian",
   "Heads up: Harbor was built in English. Multi-language support is partial, so your addons usually catch what Harbor's own filters miss. If you speak another language and want to help fill the gaps, the source is open.":
     "Perhatian: Harbor dibuat dalam bahasa Inggris. Dukungan multibahasa masih terbatas, jadi addon Anda biasanya dapat menemukan konten yang tidak terjangkau oleh filter Harbor. Jika Anda menguasai bahasa lain dan ingin membantu melengkapinya, kode sumbernya terbuka.",
   "Heads up: if Stremio is also installed, Windows may ask which app to use the first time a stremio:// link fires. Pick Harbor to make it stick.":
@@ -576,9 +523,6 @@ const catalog: Record<string, string> = {
   "Health for {n} service#few": "Kesehatan untuk {n} layanan#few",
   "Health for {n} service#one": "Kesehatan untuk {n} layanan#one",
   "Health for {n} services": "Kesehatan untuk {n} layanan",
-  "Health for {n} services below": "Kesehatan untuk {n} layanan di bawah",
-  "Health for {n} services below#few": "Kesehatan untuk {n} layanan di bawah#few",
-  "Health for {n} services below#one": "Kesehatan untuk {n} layanan di bawah#one",
   "Health for {n} services#few": "Kesehatan untuk {n} layanan#few",
   "Health for {n} services#one": "Kesehatan untuk {n} layanan#one",
   "Heartbreak Chronicles": "Kronik Patah Hati",
@@ -605,7 +549,6 @@ const catalog: Record<string, string> = {
   "Hero trailers": "Trailer sorotan utama",
   "Hero, Top 10, Trending, In Theaters, per-service rails. Your addons append underneath.":
     "Sorotan utama, 10 Teratas, Sedang Tren, Sedang Tayang di Bioskop, deretan per layanan. Addon Anda ditambahkan di bawahnya.",
-  Hiatus: "Jeda",
   Hidden: "Tersembunyi",
   "Hidden Gems": "Permata Tersembunyi",
   "Hidden Gems from the {decade}": "Permata Tersembunyi dari dekade {decade}",
@@ -615,10 +558,7 @@ const catalog: Record<string, string> = {
   "Hidden by filter: {reason}": "Disembunyikan oleh filter: {reason}",
   "Hidden card": "Kartu tersembunyi",
   "Hidden catalogs": "Katalog tersembunyi",
-  "Hidden from visitors": "Disembunyikan dari pengunjung",
   "Hidden gems": "Permata tersembunyi",
-  "Hidden language": "Bahasa tersembunyi",
-  "Hidden sections": "Bagian tersembunyi",
   Hide: "Sembunyikan",
   "Hide HI/SDH": "Sembunyikan HI/SDH",
   "Hide Live TV": "Sembunyikan TV Langsung",
@@ -631,35 +571,25 @@ const catalog: Record<string, string> = {
   "Hide badge": "Sembunyikan lencana",
   "Hide breakdown": "Sembunyikan perincian",
   "Hide card": "Sembunyikan kartu",
-  "Hide card titles": "Sembunyikan judul kartu",
   "Hide category": "Sembunyikan kategori",
   "Hide controls": "Sembunyikan kontrol",
   "Hide controls, full grid": "Sembunyikan kontrol, tampilkan kisi penuh",
-  "Hide curated packs": "Sembunyikan paket pilihan",
   "Hide descriptions": "Sembunyikan deskripsi",
   "Hide details": "Sembunyikan detail",
-  "Hide email": "Sembunyikan email",
   "Hide entire categories. Toggling these also removes the matching sidebar entries and rails.":
     "Sembunyikan seluruh kategori. Mengaktifkan atau menonaktifkannya juga menghapus entri bilah samping dan deretan yang sesuai.",
   "Hide episode": "Sembunyikan episode",
   "Hide filters": "Sembunyikan filter",
-  "Hide from home": "Sembunyikan dari beranda",
-  "Hide from nav": "Sembunyikan dari navigasi",
   "Hide from your picks": "Sembunyikan dari pilihan Anda",
-  "Hide help": "Sembunyikan bantuan",
   "Hide hidden episodes": "Sembunyikan episode tersembunyi",
-  "Hide manga": "Sembunyikan manga",
   "Hide others' drawings": "Sembunyikan gambar orang lain",
-  "Hide pack instructions": "Sembunyikan petunjuk paket",
   "Hide password": "Sembunyikan kata sandi",
   "Hide preview": "Sembunyikan pratinjau",
-  "Hide replies": "Sembunyikan balasan",
   "Hide row": "Sembunyikan baris",
   "Hide search": "Sembunyikan pencarian",
   "Hide section": "Sembunyikan bagian",
   "Hide skip button after": "Sembunyikan tombol lewati setelah",
   "Hide spoilers": "Sembunyikan spoiler",
-  "Hide streams": "Sembunyikan stream",
   "Hide subtitles when the player shrinks into the floating PiP window.":
     "Sembunyikan subtitle saat pemutar mengecil menjadi jendela PiP mengambang.",
   "Hide subtitles window": "Sembunyikan jendela subtitle",
@@ -667,7 +597,6 @@ const catalog: Record<string, string> = {
   "Hide the title": "Sembunyikan judul",
   "Hide the top and bottom bars while reading. Arrows, page number, and bookmark stay; the bars return when your cursor reaches the screen edge.":
     "Sembunyikan bilah atas dan bawah saat membaca. Panah, nomor halaman, dan penanda tetap terlihat; bilah akan muncul kembali saat kursor mencapai tepi layar.",
-  "Hide this": "Sembunyikan ini",
   "Hide this Skip button": "Sembunyikan tombol Lewati ini",
   "Hide this catalog": "Sembunyikan katalog ini",
   "Hide this control": "Sembunyikan kontrol ini",
@@ -676,13 +605,11 @@ const catalog: Record<string, string> = {
   "Hide thumbnails": "Sembunyikan gambar mini",
   "Hide titles": "Sembunyikan judul",
   "Hide titles under posters": "Sembunyikan judul di bawah poster",
-  "Hide top banner": "Sembunyikan banner atas",
   "Hide unreleased titles": "Sembunyikan judul yang belum dirilis",
   "Hide until the next episode airs, or keep showing a countdown to when it drops.":
     "Sembunyikan hingga episode berikutnya tayang, atau tetap tampilkan hitung mundur hingga dirilis.",
   "Hide watched in catalogs": "Sembunyikan yang sudah ditonton di katalog",
   "Hide watched titles in catalogs": "Sembunyikan judul yang sudah ditonton di katalog",
-  "Hide {title}": "Sembunyikan {title}",
   "Hides anime from the Home Continue Watching row. It still appears in the Anime tab's own Continue Watching.":
     "Menyembunyikan anime dari baris Lanjutkan Menonton di Beranda. Anime tersebut tetap muncul di Lanjutkan Menonton pada tab Anime.",
   "Hides spoiler-prone episode details in episode lists until you have watched them.":
@@ -698,16 +625,10 @@ const catalog: Record<string, string> = {
   "High score, low fanfare": "Skor tinggi, minim sorotan",
   "High-contrast panel for busy scenes.": "Panel berkontras tinggi untuk adegan yang ramai.",
   "High-quality episode images": "Gambar episode berkualitas tinggi",
-  "Higher quality · slower": "Kualitas lebih tinggi · lebih lambat",
   "Highest rated": "Nilai tertinggi",
   Highlight: "Sorot",
-  "Highlight {color}": "Sorot {color}",
-  "Highlight, progress.": "Sorotan, progres.",
-  "Highlighted blocks.": "Blok yang disorot.",
-  "Highlighted passage": "Bagian yang disorot",
   Highlights: "Sorotan",
   "Highly Rated, Quietly Loved": "Berperingkat Tinggi, Diam-diam Dicintai",
-  "Highly rated by the community": "Berperingkat tinggi oleh komunitas",
   "Highly recommended. This is what gives you the full Harbor experience: Popular, Trending, In Theaters, and per-service rails. Free at":
     "Sangat direkomendasikan. Inilah yang memberi Anda pengalaman Harbor sepenuhnya: Populer, Sedang Tren, Sedang Tayang di Bioskop, dan deretan per layanan. Gratis di",
   Hindi: "Hindi",
@@ -720,8 +641,6 @@ const catalog: Record<string, string> = {
   "Hit your daily quota? Use Harbor's public relay, or host your own.":
     "Kuota harian habis? Gunakan relay publik Harbor, atau host sendiri.",
   Hits: "Film Populer",
-  "Hitting Play jumps straight into playback with the best stream Harbor finds.":
-    "Menekan Putar akan langsung memulai pemutaran dengan stream terbaik yang ditemukan Harbor.",
   "Hitting Play opens the source list so you can choose quality, debrid, and audio yourself.":
     "Menekan Putar akan membuka daftar sumber agar Anda dapat memilih sendiri kualitas, debrid, dan audio.",
   "Hold Ctrl or Cmd and scroll to resize Harbor's interface smoothly.":
@@ -734,7 +653,6 @@ const catalog: Record<string, string> = {
   "Holdover Picks": "Pilihan yang Masih Bertahan",
   "Holds up to {size} in memory while a video plays.":
     "Menyimpan hingga {size} di memori selama video diputar.",
-  "Holdup Matey!": "Tunggu Dulu, Kawan!",
   "Holiday Classics": "Film Klasik Liburan",
   "Holiday Warmth": "Kehangatan Liburan",
   Home: "Beranda",
@@ -754,7 +672,6 @@ const catalog: Record<string, string> = {
   "Home · Continue Watching": "Beranda · Lanjutkan Menonton",
   "Honored writers": "Penulis ternama",
   Hoopla: "Hoopla",
-  Horizontal: "Horizontal",
   "Horizontal view": "Tampilan horizontal",
   Horror: "Horor",
   "Horror & Supernatural": "Horor & Supernatural",
@@ -776,23 +693,15 @@ const catalog: Record<string, string> = {
   "How Harbor Rank works": "Cara kerja Peringkat Harbor",
   "How Harbor finds and resolves playable streams. Debrid keys and addon installs live here.":
     "Cara Harbor menemukan dan menyiapkan stream yang dapat diputar. Kunci debrid dan instalasi addon ada di sini.",
-  "How Harbor squeezes HDR movies onto a normal screen. Auto is right for almost everyone; the curves below just change the look (punchy vs soft). Only matters on HDR sources.":
-    "Cara Harbor menyesuaikan film HDR agar tampil di layar biasa. Otomatis cocok untuk hampir semua orang; kurva di bawah hanya mengubah tampilannya (tajam atau lembut). Hanya berpengaruh pada sumber HDR.",
   "How Play works": "Cara kerja Putar",
   "How Watch Together and the window buttons are drawn.":
     "Cara Watch Together dan tombol jendela ditampilkan.",
   "How a show or movie detail page behaves when you open it.":
     "Perilaku halaman detail acara atau film saat Anda membukanya.",
-  "How aggressively Harbor rejects shady or mismatched streams before showing them in the picker.":
-    "Seberapa ketat Harbor menolak stream mencurigakan atau tidak cocok sebelum menampilkannya di pemilih.",
-  "How award packs work": "Cara kerja paket penghargaan",
-  "How badge packs work": "Cara kerja paket lencana",
   "How big episode cards are in the strip and grid layouts. Bigger cards show larger artwork.":
     "Ukuran kartu episode dalam tata letak strip dan kisi. Kartu yang lebih besar menampilkan gambar yang lebih besar.",
   "How cards look across Home, Discover, and your library. The preview updates live.":
     "Tampilan kartu di Beranda, Jelajahi, dan perpustakaan Anda. Pratinjau diperbarui secara langsung.",
-  "How dark the gradient behind the featured title on Home is. 100% is the classic look; lower it to let more of the artwork show through.":
-    "Seberapa gelap gradien di belakang judul unggulan di Beranda. 100% adalah tampilan klasik; kurangi agar gambar lebih terlihat.",
   "How episodes are grouped for shows and anime. TVDB is the default: it gives the arc, DVD, and absolute orderings anime fans expect, with no key needed. TMDB keeps the plain aired order. Either way, every episode still plays and marks watched the same.":
     "Cara episode dikelompokkan untuk acara dan anime. TVDB adalah pilihan default: menyediakan urutan alur, DVD, dan absolut yang diharapkan penggemar anime, tanpa memerlukan kunci. TMDB mempertahankan urutan tayang biasa. Apa pun pilihannya, setiap episode tetap diputar dan ditandai sudah ditonton dengan cara yang sama.",
   "How far you can boost past 100 percent on the volume bar. Higher settings can get very loud.":
@@ -802,15 +711,7 @@ const catalog: Record<string, string> = {
   "How fast a held direction keeps moving the focus.":
     "Seberapa cepat fokus terus bergerak saat arah ditahan.",
   "How is this build treating you?": "Bagaimana pengalaman Anda dengan build ini?",
-  "How it works": "Cara kerjanya",
-  "How it'll look": "Tampilannya nanti",
   "How keys behave during playback.": "Perilaku tombol keyboard selama pemutaran.",
-  "How large a backdrop image the TV fetches. It does not change video quality. Balanced is the safe choice on older hardware.":
-    "Ukuran gambar latar yang diambil TV. Ini tidak mengubah kualitas video. Seimbang adalah pilihan aman untuk perangkat lama.",
-  "How long Harbor waits before drifting off.":
-    "Berapa lama Harbor menunggu sebelum beralih ke mode diam.",
-  "How long Harbor waits for each addon to return streams. Aggregators that search many sources can need 45s or more. Results appear as each addon answers, so a longer wait never delays the fast ones.":
-    "Berapa lama Harbor menunggu setiap addon mengembalikan stream. Agregator yang mencari banyak sumber mungkin memerlukan 45 dtk atau lebih. Hasil muncul saat setiap addon merespons, jadi waktu tunggu yang lebih lama tidak pernah memperlambat hasil yang cepat.",
   "How long a saved frame sticks around before the oldest roll off.":
     "Berapa lama frame yang disimpan bertahan sebelum yang terlama dihapus.",
   "How long files stay": "Berapa lama file disimpan",
@@ -829,11 +730,6 @@ const catalog: Record<string, string> = {
   "How often the profile screen appears when you have more than one profile.":
     "Seberapa sering layar profil muncul jika Anda memiliki lebih dari satu profil.",
   "How packs work": "Cara kerja paket",
-  "How people find you across Harbor.": "Cara orang menemukan Anda di Harbor.",
-  "How posters appear as they load. Blur up looks smoothest; Fade is lighter on older or low-power devices; Instant turns it off.":
-    "Tampilan poster saat dimuat. Buram bertahap terlihat paling mulus; Pudar lebih ringan untuk perangkat lama atau berdaya rendah; Instan menonaktifkan efek ini.",
-  "How quickly the Harbor cursor moves with the right stick.":
-    "Seberapa cepat kursor Harbor bergerak dengan stik kanan.",
   "How sharp the trailer is when you hit the preview button. Auto picks from your connection speed. 1080p and Best merge separate video and audio with the bundled ffmpeg, so they take a beat longer to start.":
     "Seberapa tajam trailer saat Anda menekan tombol pratinjau. Otomatis memilih berdasarkan kecepatan koneksi Anda. 1080p dan Terbaik menggabungkan video dan audio terpisah dengan ffmpeg bawaan, sehingga perlu sedikit lebih lama untuk mulai.",
   "How sharp trailers play, and when they start on their own.":
@@ -843,40 +739,30 @@ const catalog: Record<string, string> = {
   "How should the home screen read?": "Bagaimana sebaiknya tampilan layar beranda?",
   "How should we import this folder?": "Bagaimana sebaiknya folder ini diimpor?",
   "How solid the enhanced glass looks.": "Seberapa pekat tampilan kaca yang disempurnakan.",
-  "How subtitles look during playback. Live preview below.":
-    "Tampilan subtitle selama pemutaran. Pratinjau langsung di bawah.",
   "How the 4K and HDR tags beside the title look. Bar draws a vertical accent line and reveals each line as it appears; Chips shows small outlined pills that slide in.":
     "Tampilan tag 4K dan HDR di samping judul. Bilah menggambar garis aksen vertikal dan menampilkan setiap baris saat muncul; Chip menampilkan label kecil berbingkai yang bergeser masuk.",
   "How the Home page assembles its rails.": "Cara halaman Beranda menyusun deretnya.",
-  "How the buttons map in each context. This is a reference; the layout is fixed.":
-    "Pemetaan tombol dalam setiap konteks. Ini hanya referensi; tata letaknya tetap.",
-  "How the canvas works": "Cara kerja kanvas",
   "How the four pillars are weighted": "Bobot keempat pilar",
   "How the on-screen controls read while you watch.":
     "Tampilan kontrol di layar saat Anda menonton.",
   "How the volume widget behaves on click and hover.":
     "Perilaku widget volume saat diklik dan saat kursor diarahkan.",
-  "How this is measured": "Cara mengukurnya",
   "How this is ranked": "Cara menentukan peringkatnya",
   "How to fix": "Cara memperbaikinya",
   "How to get this": "Cara mendapatkannya",
   "How to make an award pack": "Cara membuat paket penghargaan",
   "How you appear in Watch Together, sessions, and chat. Sits on top of your Stremio account.":
     "Tampilan Anda di Watch Together, sesi, dan obrolan. Ditampilkan di atas akun Stremio Anda.",
-  Huge: "Sangat besar",
   "Hugo Award Winners": "Pemenang Penghargaan Hugo",
   Hulu: "Hulu",
   Hungarian: "Bahasa Hungaria",
   "I already have a TMDB account": "Saya sudah memiliki akun TMDB",
-  "I already have one": "Saya sudah punya",
-  "I authorized it": "Saya sudah mengotorisasinya",
   "I have my token": "Saya memiliki token",
   "I have one": "Saya punya",
   "I have saved my recovery code": "Saya telah menyimpan kode pemulihan saya",
   "I need to sign up": "Saya perlu mendaftar",
   "I've saved my recovery code somewhere safe.":
     "Saya telah menyimpan kode pemulihan saya di tempat yang aman.",
-  "IBM Plex": "IBM Plex",
   ID: "ID",
   "ID prefixes": "Awalan ID",
   IMDb: "IMDb",
@@ -890,8 +776,6 @@ const catalog: Record<string, string> = {
   "Icon packs and single-award art from the community":
     "Paket ikon dan gambar penghargaan tunggal dari komunitas",
   "Iconic Long-Runners": "Tayangan Ikonis Berumur Panjang",
-  "Identifies the song with Google Gemini (free tier, no usage cap). Get a key at":
-    "Mengidentifikasi lagu dengan Google Gemini (tingkat gratis, tanpa batas penggunaan). Dapatkan kunci di",
   "Identify every file by its name and pull fresh titles and artwork from TMDB.":
     "Identifikasi setiap file berdasarkan namanya dan ambil judul serta gambar terbaru dari TMDB.",
   "Identify song": "Identifikasi lagu",
@@ -903,18 +787,10 @@ const catalog: Record<string, string> = {
   "Idle for now": "Diam untuk saat ini",
   "If a stream hasn't started playing in time (a dead source or an addon that's down), automatically try the next available stream. Off by default.":
     "Jika stream belum mulai diputar tepat waktu (sumber mati atau addon tidak aktif), coba stream berikutnya yang tersedia secara otomatis. Nonaktif secara default.",
-  "If a stream hasn't started playing within 10 seconds (a dead source or an addon that's down), automatically try the next available stream. Off by default.":
-    "Jika stream belum mulai diputar dalam 10 detik (sumber mati atau addon tidak aktif), coba stream berikutnya yang tersedia secara otomatis. Nonaktif secara default.",
   "If a stream or the video player misbehaves, export the player log and attach it above. It saves to your Downloads folder.":
     "Jika stream atau pemutar video bermasalah, ekspor log pemutar dan lampirkan di atas. Log disimpan ke folder Unduhan Anda.",
   "If disabled, overviews and taglines remain in their original language. (Applies only inside the details page)":
     "Jika dinonaktifkan, ringkasan dan slogan tetap dalam bahasa aslinya. (Hanya berlaku di halaman detail)",
-  "If disabled, posters remain in their original language. (Applies only inside the details page)":
-    "Jika dinonaktifkan, poster tetap dalam bahasa aslinya. (Hanya berlaku di halaman detail)",
-  "If disabled, titles remain in their original language.":
-    "Jika dinonaktifkan, judul tetap dalam bahasa aslinya.",
-  "If enabled, posters will display the Arabic title. Disable this to keep the original English poster.":
-    "Jika diaktifkan, poster akan menampilkan judul dalam bahasa Arab. Nonaktifkan ini agar poster tetap dalam bahasa Inggris asli.",
   "If multiple Rokus appear, pick the one matching your TV's name.":
     "Jika beberapa Roku muncul, pilih yang namanya sesuai dengan nama TV Anda.",
   "If multiple streams are running, your IPTV provider may limit concurrent connections.":
@@ -929,10 +805,6 @@ const catalog: Record<string, string> = {
     "Jika server tidak dapat dijangkau, pemutaran akan gagal dan tidak melakukan streaming secara lokal. Gunakan ini jika VPN berjalan di mesin server dan lalu lintas torrent tidak boleh keluar dari mesin ini.",
   "If this account has Discord linked, we'll DM you a code to reset your password without the recovery key.":
     "Jika akun ini terhubung ke Discord, kami akan mengirimkan kode melalui DM untuk mereset kata sandi Anda tanpa kunci pemulihan.",
-  "If video keeps pausing to buffer, or you're on spotty Wi-Fi or a far-away server, this gives Harbor a bigger head start so playback rides through the rough patches.":
-    "Jika video terus dijeda untuk buffering, atau Wi-Fi Anda tidak stabil maupun servernya jauh, opsi ini memberi Harbor lebih banyak waktu untuk memuat di awal agar pemutaran tetap lancar saat koneksi bermasalah.",
-  "If you already rated a title, the imported score replaces it.":
-    "Jika Anda sudah memberi rating pada suatu judul, skor yang diimpor akan menggantikannya.",
   "If you exceed free tier, the Workers Paid plan is $5 per month and bumps the request allowance to 10 million per day.":
     "Jika Anda melampaui paket gratis, paket Workers Paid seharga $5 per bulan dan menaikkan batas permintaan menjadi 10 juta per hari.",
   "If you left a {service} username, you'll be tagged in the release notes when this lands.":
@@ -941,8 +813,6 @@ const catalog: Record<string, string> = {
     "Jika ingin menyumbangkan uang dan Anda menggunakan Harbor, langganan ElfHosted adalah pilihan paling bermanfaat. Anda mendapatkan instans terkelola, dan biaya server yang dibutuhkan Harbor tetap terbayar.",
   "If you were going to send something, send it to ElfHosted above so the servers stay paid for, or to one of the charities below. Both do more good with it.":
     "Jika Anda berniat mengirimkan sesuatu, kirimkan ke ElfHosted di atas agar biaya server tetap terbayar, atau ke salah satu badan amal di bawah. Keduanya dapat memanfaatkannya dengan lebih baik.",
-  "If you were going to send something, send it to ElfHosted or Stremio above, or to one of the charities below. They all do more good with it.":
-    "Jika Anda berniat mengirimkan sesuatu, kirimkan ke ElfHosted atau Stremio di atas, atau ke salah satu badan amal di bawah. Semuanya dapat memanfaatkannya dengan lebih baik.",
   "If you would rather give it away": "Jika Anda lebih memilih menyumbangkannya",
   "Ignore the paid tiers. Personal use is free, you are not a company. Just pick the first option and keep going.":
     "Abaikan paket berbayar. Penggunaan pribadi gratis, Anda bukan perusahaan. Cukup pilih opsi pertama dan lanjutkan.",
@@ -964,43 +834,22 @@ const catalog: Record<string, string> = {
   "Implement the {provider} object: popular, search, detail, chapters, {contentMethod}, and optional tags. Nothing else.":
     "Implementasikan objek {provider}: popular, search, detail, chapters, {contentMethod}, dan tags opsional. Jangan yang lain.",
   Import: "Impor",
-  "Import JavaScript sources": "Impor sumber JavaScript",
   "Import a .zip pack": "Impor paket .zip",
-  "Import a Theme": "Impor Tema",
   "Import a badge pack": "Impor paket lencana",
-  "Import a file instead": "Impor file sebagai gantinya",
   "Import a folder, keep your sets": "Impor folder, pertahankan set Anda",
-  "Import a set": "Impor set",
-  "Import a theme": "Impor tema",
-  "Import a theme file": "Impor file tema",
-  "Import any pack": "Impor paket apa pun",
   "Import badge packs (Nuvio)": "Impor paket lencana (Nuvio)",
   "Import cancelled": "Impor dibatalkan",
   "Import data from {name}": "Impor data dari {name}",
   "Import failed": "Impor gagal",
-  "Import failed, try again": "Impor gagal, coba lagi",
   "Import folder": "Impor folder",
-  "Import font": "Impor font",
   "Import from .nfo files": "Impor dari file .nfo",
   "Import from Trakt": "Impor dari Trakt",
-  "Import from another source": "Impor dari sumber lain",
   "Import from file...": "Impor dari file...",
-  "Import from {name}": "Impor dari {name}",
   "Import images": "Impor gambar",
-  "Import images or .zip": "Impor gambar atau .zip",
-  "Import ratings": "Impor rating",
-  "Import your ratings": "Impor rating Anda",
-  "Import {n} JavaScript sources": "Impor {n} sumber JavaScript",
-  "Import {n} JavaScript sources#few": "Impor {n} sumber JavaScript#few",
-  "Import {n} JavaScript sources#one": "Impor {n} sumber JavaScript#one",
   Imported: "Diimpor",
   "Imported and now playing": "Diimpor dan kini diputar",
-  "Imported {n} ratings from {name}": "Mengimpor {n} rating dari {name}",
-  "Imported {n} sources": "Mengimpor {n} sumber",
   "Imported {n} sources, {f} could not load": "Mengimpor {n} sumber, {f} gagal dimuat",
-  "Importing font…": "Mengimpor font…",
   "Importing {done} / {total}": "Mengimpor {done} / {total}",
-  "Importing {done} of {total}": "Mengimpor {done} dari {total}",
   "In Cinema": "Di Bioskop",
   "In Harbor: Settings, Harbor Relay, then": "Di Harbor: Pengaturan, Harbor Relay, lalu",
   "In Harbor: Settings, Harbor Relay, then {kbd}. Paste the URL with {code1} as the scheme instead of {code2}.":
@@ -1010,8 +859,6 @@ const catalog: Record<string, string> = {
   "In Theaters Now": "Sedang Tayang di Bioskop",
   "In Theatres": "Di Bioskop",
   "In Watchlist": "Di Daftar Tontonan",
-  "In a watch party": "Dalam pesta menonton",
-  "In a watch party of {count}": "Dalam pesta menonton bersama {count} orang",
   "In contention": "Dalam persaingan",
   "In order: {list}": "Secara berurutan: {list}",
   "In scene": "Dalam adegan",
@@ -1019,7 +866,6 @@ const catalog: Record<string, string> = {
   "In the player": "Di pemutar",
   "In the running this awards season, from the latest nominations and wins.":
     "Bersaing pada musim penghargaan ini, berdasarkan nominasi dan kemenangan terbaru.",
-  "In the sidebar": "Di bilah samping",
   "In this collection": "Dalam koleksi ini",
   "In watchlist": "Di daftar tontonan",
   "In your local library": "Di perpustakaan lokal Anda",

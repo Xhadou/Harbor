@@ -10,7 +10,6 @@ const extra: Record<string, string> = {
   "{langs} only": "Solo {langs}",
   "{n} anime titles will be left out (Trakt has no IDs for them).":
     "Se excluirán {n} títulos de anime (Trakt no tiene identificadores para ellos).",
-  "{n} connected": "{n} conectados",
   "{n} day ago": "Hace {n} día",
   "{n} days ago": "Hace {n} días",
   "{n} episodes · {file}": "{n} episodios · {file}",
@@ -26,7 +25,6 @@ const extra: Record<string, string> = {
   "{n} not matched": "{n} sin coincidencia",
   "{n} option": "{n} opción",
   "{n} options": "{n} opciones",
-  "{n} score badges enabled.": "{n} insignias de puntuación activadas.",
   "{n} seasons": "{n} temporadas",
   "{n} selected": "{n} seleccionados",
   "{n} service needs attention": "{n} servicio requiere atención",
@@ -60,8 +58,6 @@ const extra: Record<string, string> = {
     "Se abrió una pestaña del navegador en AniList. Aprueba Harbor allí, luego copia la dirección de la parte superior de esa pestaña (o el token, si muestra uno) y pégala abajo.",
   "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
     "Se abrió una pestaña del navegador en MyAnimeList. Autoriza a Harbor allí, luego copia el código o la URL de la página y pégalo abajo.",
-  "A debrid service is connected. You'll get instant, high-quality streams.":
-    "Hay un servicio de debrid conectado. Obtendrás fuentes instantáneas de alta calidad.",
   "A grown-up can enter the parent PIN to keep watching.":
     "Un adulto puede ingresar el PIN parental para seguir viendo.",
   "A safe, simple space: kid-friendly titles, big art, one-tap play, and a watch-time limit.":
@@ -86,15 +82,11 @@ const extra: Record<string, string> = {
     "Agrega una clave de TMDB en Configuración → Biblioteca para buscar.",
   "Add a TMDB key to export metadata.": "Agrega una clave de TMDB para exportar metadatos.",
   "Add an ad starting at the current time": "Agregar un anuncio que comience en el momento actual",
-  "Add an MDBList API key to unlock this.":
-    "Agrega una clave de API de MDBList para desbloquear esta función.",
   "Add to MAL": "Agregar a MAL",
   "Add to watchlist": "Agregar a la lista de seguimiento",
   "Added {n} to your Harbor watchlist": "Se agregaron {n} a tu lista de seguimiento de Harbor",
   "Added to stremio-addons.net in the last 14 days":
     "Agregado a stremio-addons.net en los últimos 14 días",
-  "Adds a blurred glass effect behind the stream picker panel.":
-    "Agrega un efecto de vidrio desenfocado detrás del panel de selección de fuentes.",
   "Adds a Seasons/Arcs switch on shows that have a story-arc grouping (like One Piece), so you can browse by saga instead of scrolling seasons. Needs a TMDB key. Off by default.":
     "Agrega un selector Temporadas/Arcos a las series agrupadas por arcos narrativos (como One Piece), para que puedas explorar por saga en vez de recorrer las temporadas. Requiere una clave de TMDB. Está desactivado de forma predeterminada.",
   "Adjust interface scale with wheel": "Ajustar la escala de la interfaz con la rueda",
@@ -136,8 +128,6 @@ const extra: Record<string, string> = {
   "Ask a grown-up to enter the parent PIN.": "Pídele a un adulto que ingrese el PIN parental.",
   "Ask a grown-up to switch profiles.": "Pídele a un adulto que cambie de perfil.",
   "Ask before leaving": "Preguntar antes de salir",
-  "Ask each time": "Preguntar cada vez",
-  "Asking AI…": "Consultando a la IA…",
   "at {time}": "a las {time}",
   "AudD · in-player song ID": "AudD · identificación de canciones en el reproductor",
   "AudD API token": "Token de API de AudD",
@@ -160,13 +150,11 @@ const extra: Record<string, string> = {
   "Automatically track what you are playing and save watch progress in real-time.":
     "Registrar automáticamente lo que reproduces y guardar el progreso de visualización en tiempo real.",
   "Average /10": "Promedio /10",
-  "Average Letterboxd rating out of 5.": "Calificación promedio de Letterboxd sobre 5.",
   "Avg ★ {rating}": "Prom. ★ {rating}",
   "Awards & Recognition": "Premios y reconocimientos",
   "Back {n} seconds": "Retroceder {n} segundos",
   "Back {n}s": "Retroceder {n} s",
   "Back 10s": "Retroceder 10 s",
-  "Backdrop size": "Tamaño del fondo",
   Behavior: "Comportamiento",
   Better: "Mejor",
   "Better match": "Mejor coincidencia",
@@ -186,7 +174,6 @@ const extra: Record<string, string> = {
   Build: "Compilación",
   "Build a named filter once, then apply it in the source picker to hide everything that doesn't match. Each filter ANDs its dimensions and ignores any you leave blank.":
     "Crea una vez un filtro con nombre y aplícalo en el selector de fuentes para ocultar todo lo que no coincida. Cada filtro aplica la condición Y entre sus criterios e ignora los que dejes en blanco.",
-  "Build your own palette": "Crea tu propia paleta",
   "Cache location": "Ubicación de la caché",
   "Cap how much disk the cache can use. When it goes over, Harbor deletes the oldest files first. Enforced on launch and as streams close.":
     "Limita cuánto espacio en disco puede usar la caché. Cuando se supera el límite, Harbor elimina primero los archivos más antiguos. Se aplica al iniciar y al cerrar las fuentes.",
@@ -206,10 +193,6 @@ const extra: Record<string, string> = {
   "Clear history": "Borrar historial",
   Clearing: "Borrando",
   "Clearing…": "Borrando…",
-  "Click a line": "Haz clic en una línea",
-  "Click another": "Haz clic en otro",
-  "Client ID": "ID de cliente",
-  "Client secret": "Secreto de cliente",
   "Close Harbor?": "¿Cerrar Harbor?",
   "Close image viewer": "Cerrar visor de imágenes",
   "Close match to host": "Cerrar coincidencia con el anfitrión",
@@ -217,8 +200,6 @@ const extra: Record<string, string> = {
   "Close search": "Cerrar búsqueda",
   "Code expired": "Código vencido",
   Comments: "Comentarios",
-  "Comments are blurred until you reveal them, even if they are not tagged as spoilers.":
-    "Los comentarios permanecen difuminados hasta que los reveles, aunque no estén marcados como spoilers.",
   "Community comments from Trakt that appear on movie and show pages.":
     "Comentarios de la comunidad de Trakt que aparecen en las páginas de películas y series.",
   Connect: "Conectar",
@@ -229,7 +210,6 @@ const extra: Record<string, string> = {
   "Connect your Trakt account to leave comments and reviews.":
     "Conecta tu cuenta de Trakt para dejar comentarios y reseñas.",
   "Connected as {username}": "Conectado como {username}",
-  "Connected as @{user}": "Conectado como @{user}",
   "Connected as @{username}": "Conectado como @{username}",
   "Connected to AniList": "Conectado a AniList",
   "Connected to MyAnimeList": "Conectado a MyAnimeList",
@@ -243,8 +223,6 @@ const extra: Record<string, string> = {
   "Copy diagnostics": "Copiar diagnóstico",
   "Copy diagnostics grabs the engine status and your P2P settings as JSON, handy to paste into a bug report. The engine folder holds the DHT cache (dht.json) and active transfer data.":
     "Copiar el diagnóstico obtiene el estado del motor y tus ajustes de P2P en formato JSON, lo que resulta útil para pegarlo en un informe de errores. La carpeta del motor contiene la caché DHT (dht.json) y los datos de transferencias activas.",
-  "Copy your Harbor watchlist over to Trakt, or pull your Trakt watchlist into Harbor. Safe to run again, Trakt skips anything it already has.":
-    "Copia tu lista de seguimiento de Harbor a Trakt o importa tu lista de seguimiento de Trakt a Harbor. Puedes volver a hacerlo sin problemas: Trakt omite lo que ya contiene.",
   "Corner radius": "Radio de las esquinas",
   "Could not identify this title on Trakt.": "No se pudo identificar este título en Trakt.",
   "Could not send: {error}": "No se pudo enviar: {error}",
@@ -273,8 +251,6 @@ const extra: Record<string, string> = {
   "Deselect all": "Deseleccionar todo",
   "Detail page trailers begin unmuted. Falls back to muted if the browser blocks sound until you interact.":
     "Los avances de las páginas de detalles comienzan con sonido. Si el navegador bloquea el sonido hasta que interactúes, se reproducen en silencio.",
-  "Detail pages show every available rating regardless of the card score toggles below. Turn this off to hide ratings on detail pages too.":
-    "Las páginas de detalles muestran todas las calificaciones disponibles, independientemente de los ajustes de puntuación de las tarjetas que aparecen abajo. Desactiva esta opción para ocultar también las calificaciones en las páginas de detalles.",
   Details: "Detalles",
   "Detecting devices...": "Detectando dispositivos...",
   DHT: "DHT",
@@ -283,11 +259,8 @@ const extra: Record<string, string> = {
   "Disconnect MyAnimeList? Your progress will stop syncing until you reconnect.":
     "¿Desconectar MyAnimeList? Tu progreso dejará de sincronizarse hasta que vuelvas a conectarte.",
   "Display panel": "Mostrar panel",
-  "Display SIMKL Community Ratings": "Mostrar calificaciones de la comunidad de SIMKL",
   "Display SIMKL community score badge on details pages.":
     "Mostrar la insignia de puntuación de la comunidad de SIMKL en las páginas de detalles.",
-  "Display the raw release filename under each source in the condensed picker. Off keeps rows compact.":
-    "Mostrar el nombre de archivo original del lanzamiento debajo de cada fuente en el selector compacto. Si se desactiva, las filas se mantienen compactas.",
   "Display today's trending movies, TV shows, and anime from Simkl.":
     "Mostrar las películas, series y animes en tendencia hoy en Simkl.",
   "Display upcoming episodes from your watching and plan-to-watch lists.":
@@ -297,7 +270,6 @@ const extra: Record<string, string> = {
   "Displays the resolution, HDR format and audio (e.g. 4K · Dolby Vision · TrueHD 7.1) under the movie or episode title while playing. Off by default.":
     "Muestra la resolución, el formato HDR y el audio (p. ej., 4K · Dolby Vision · TrueHD 7.1) debajo del título de la película o del episodio durante la reproducción. Desactivado de forma predeterminada.",
   "Don't ask me again": "No volver a preguntarme",
-  "Download anime diagnostics": "Descargar diagnósticos de anime",
   "Download the whole file while streaming":
     "Descargar el archivo completo durante la reproducción",
   "Download this build": "Descargar esta compilación",
@@ -305,15 +277,10 @@ const extra: Record<string, string> = {
     "Descarga el instalador de esta compilación y ejecútalo sobre tu copia actual",
   "Downloaded peer-to-peer stream files are kept on disk so reopening a title resumes instantly instead of starting over. Control how long they stay and where they live.":
     "Los archivos descargados de fuentes P2P se conservan en el disco para que, al volver a abrir un título, se reanude al instante en lugar de comenzar de nuevo. Controla cuánto tiempo permanecen y dónde se guardan.",
-  "Downloaded subtitles can arrive a moment after playback starts. Leave this off to keep whatever subtitle is already showing; turn it on to switch to the best language match as soon as it loads.":
-    "Los subtítulos descargados pueden llegar poco después de iniciar la reproducción. Deja esta opción desactivada para conservar el subtítulo que ya se muestra; actívala para cambiar a la mejor coincidencia de idioma en cuanto se cargue.",
-  "Drop a wallpaper behind the app. The dim slider keeps text readable.":
-    "Coloca un fondo de pantalla detrás de la aplicación. El control de atenuación mantiene el texto legible.",
   DVD: "DVD",
   "e.g. 1.35": "p. ej., 1.35",
   "e.g. 20": "p. ej., 20",
   Easy: "Fácil",
-  "Edit custom theme": "Editar tema personalizado",
   "Edit filter": "Editar filtro",
   "Edit hover style": "Editar estilo al pasar el cursor",
   "Edit row": "Editar fila",
@@ -327,22 +294,17 @@ const extra: Record<string, string> = {
   "Esc exits fullscreen first": "Esc sale primero de la pantalla completa",
   "Everyone who uses this Harbor gets their own watch history, avatar, color, and optional PIN. Switch anytime.":
     "Cada persona que usa este Harbor tiene su propio historial de reproducción, avatar, color y PIN opcional. Cambia de perfil cuando quieras.",
-  "Exit sync mode": "Salir del modo de sincronización",
   Experimental: "Experimental",
   Expiring: "Por vencer",
   "Export .nfo and artwork": "Exportar archivos .nfo e imágenes",
   "Export failed: {reason}": "Error al exportar: {reason}",
   "Export player log": "Exportar el registro del reproductor",
   "Export to Trakt": "Exportar a Trakt",
-  Exported: "Exportado",
   "Exported {n} titles": "Se exportaron {n} títulos",
   "Exported {ok}, {fail} failed": "Se exportaron {ok}; fallaron {fail}",
-  Exporting: "Exportando",
   "Exporting {done}/{total}…": "Exportando {done}/{total}…",
   Fade: "Fundido",
   Fail: "Error",
-  "Falls back to the TMDB rating only when a title has no IMDb score yet (mostly brand-new or unreleased). Off by default so cards prefer IMDb.":
-    "Usa la calificación de TMDB solo cuando un título aún no tiene puntuación de IMDb (principalmente si es nuevo o no se ha estrenado). Está desactivado de forma predeterminada para que las tarjetas prioricen IMDb.",
   Favorites: "Favoritos",
   "Featured {n}": "Destacados: {n}",
   "Finding peers": "Buscando pares",
@@ -352,8 +314,6 @@ const extra: Record<string, string> = {
     "Al terminar un episodio de anime, se actualiza tu progreso en MyAnimeList. Solo avanza: nunca reduce un conteo existente.",
   "Fix corrupted anime": "Corregir anime dañado",
   "Fix match": "Corregir coincidencia",
-  "Fixed shortcut": "Atajo fijo",
-  "Flagged ({n})": "Marcados ({n})",
   Forget: "Olvidar",
   Forward: "Avanzar",
   "Forward {n} seconds": "Avanzar {n} segundos",
@@ -387,7 +347,6 @@ const extra: Record<string, string> = {
     "Atención: este archivo es grande para la transmisión P2P, por lo que puede tardar en iniciar. Una fuente 1080p o un servicio de debrid cargará más rápido.",
   "Health for {n} service": "Estado de {n} servicio",
   "Health for {n} services": "Estado de {n} servicios",
-  "Hide email": "Ocultar correo electrónico",
   "Hide row": "Ocultar fila",
   "Hide this Skip button": "Ocultar este botón Omitir",
   "Hide unreleased titles": "Ocultar títulos aún no estrenados",
@@ -400,20 +359,15 @@ const extra: Record<string, string> = {
   "Home languages": "Idiomas de Inicio",
   "Home Rail Settings": "Configuración de las filas de Inicio",
   "Host is watching": "El anfitrión está viendo",
-  "How dark the gradient behind the featured title on Home is. 100% is the classic look; lower it to let more of the artwork show through.":
-    "La intensidad del degradado oscuro detrás del título destacado en Inicio. 100% es el aspecto clásico; bájala para dejar ver más de la imagen.",
   "How keys behave during playback.": "Cómo se comportan las teclas durante la reproducción.",
   "How much of each source's description the Stremio picker layout shows. Full keeps everything the addon sends, which matters for AIOStreams and other custom formats.":
     "Cuánto de la descripción de cada fuente muestra el diseño del selector de Stremio. Completa conserva todo lo que envía el complemento, lo cual es importante para AIOStreams y otros formatos personalizados.",
   "How often the profile screen appears when you have more than one profile.":
     "Con qué frecuencia aparece la pantalla de perfiles cuando tienes más de uno.",
   "How Play works": "Cómo funciona Reproducir",
-  "How posters appear as they load. Blur up looks smoothest; Fade is lighter on older or low-power devices; Instant turns it off.":
-    "Cómo aparecen los pósteres mientras se cargan. Desenfoque progresivo ofrece el aspecto más fluido; Fundido consume menos recursos en dispositivos antiguos o de baja potencia; Instantáneo lo desactiva.",
   "How should we import this folder?": "¿Cómo deberíamos importar esta carpeta?",
   "How you appear in Watch Together, sessions, and chat. Sits on top of your Stremio account.":
     "Cómo apareces en Watch Together, las sesiones y el chat. Se superpone a tu cuenta de Stremio.",
-  "I authorized it": "Ya lo autoricé",
   "Identify every file by its name and pull fresh titles and artwork from TMDB.":
     "Identifica cada archivo por su nombre y obtiene títulos e ilustraciones actualizados de TMDB.",
   "Identify this title before exporting.": "Identifica este título antes de exportarlo.",
@@ -458,20 +412,13 @@ const extra: Record<string, string> = {
   "Load more comments": "Cargar más comentarios",
   "Loading friends' reviews…": "Cargando reseñas de amigos…",
   "Loading Letterboxd…": "Cargando Letterboxd…",
-  "Loads full-resolution episode artwork (original) instead of lighter w300 images. Turn off for slow connections or low-end devices.":
-    "Carga las imágenes originales de los episodios en resolución completa en lugar de imágenes w300 más ligeras. Desactívalo si tienes una conexión lenta o un dispositivo de gama baja.",
   "Local library": "Biblioteca local",
   "Lock to season server": "Fijar al servidor de la temporada",
-  "Logo size": "Tamaño del logo",
   "Looking for sources…": "Buscando fuentes…",
-  "Looking…": "Buscando…",
   "Low-level knobs for the peer-to-peer engine, plus quick ways to grab debug info when a stream misbehaves.":
     "Controles avanzados para el motor P2P y atajos para obtener información de depuración cuando una fuente falla.",
   MAL: "MAL",
-  "MAL rows": "Filas de MAL",
   "Manual offset": "Desfase manual",
-  "Maps HDR down to SDR with bt.2446a. Works on any display. Pick this if HDR looks washed-out or grey.":
-    "Convierte HDR a SDR con bt.2446a. Funciona en cualquier pantalla. Elige esta opción si el HDR se ve deslavado o gris.",
   "Mark watched": "Marcar como visto",
   "Mark watched button": "Botón Marcar como visto",
   "Mark watched on Trakt": "Marcar como visto en Trakt",
@@ -480,12 +427,6 @@ const extra: Record<string, string> = {
     "Marca películas y series en Inicio, los catálogos y las páginas de detalles cuando ya existe un archivo coincidente en tu biblioteca local.",
   "Match with TMDB": "Vincular con TMDB",
   "Max badges per card": "Máximo de insignias por tarjeta",
-  "MDBList's aggregate score across all sources.":
-    "Puntuación agregada de MDBList de todas las fuentes.",
-  "Metascore (0-100), colored green / yellow / red.":
-    "Metascore (0-100), en verde / amarillo / rojo.",
-  "Mirror plays + ratings to Trakt.tv. Uses Trakt's device flow: enter a short code in your browser.":
-    "Sincroniza reproducciones y calificaciones con Trakt.tv. Usa el flujo para dispositivos de Trakt: ingresa un código corto en tu navegador.",
   "more events": "más eventos",
   "More Movies": "Más películas",
   "More Series": "Más series",
@@ -516,8 +457,6 @@ const extra: Record<string, string> = {
     "No se detectaron archivos .nfo. Se recomienda buscar coincidencias en TMDB.",
   "No .nfo files here": "No hay archivos .nfo aquí",
   "No art": "Sin material gráfico",
-  "No corrupted anime found. You're clean.":
-    "No se encontró ningún anime dañado. Todo está en orden.",
   "No episodes match your search": "Ningún episodio coincide con tu búsqueda",
   "No local episodes in this season.": "No hay episodios locales en esta temporada.",
   "No matches. Try a different search.": "No hay coincidencias. Prueba con otra búsqueda.",
@@ -525,8 +464,6 @@ const extra: Record<string, string> = {
   "No reviews from your friends for this film.":
     "No hay reseñas de tus amigos sobre esta película.",
   "No reviews yet.": "Aún no hay reseñas.",
-  "No saved filters yet. Hit New filter to build one.":
-    "Aún no hay filtros guardados. Presiona Nuevo filtro para crear uno.",
   "No services reported.": "Ningún servicio informó resultados.",
   "No sources": "No hay fuentes",
   "No sources loaded for this title yet.": "Aún no se cargaron fuentes para este título.",
@@ -547,8 +484,6 @@ const extra: Record<string, string> = {
     "Activado muestra los títulos en el idioma de tus metadatos (inglés de forma predeterminada). Desactivado conserva el idioma original de cada título, para que el anime y las películas extranjeras muestren sus nombres nativos.",
   "On the card": "En la tarjeta",
   "On this page": "En esta página",
-  "Only show titles in these original languages on the Home catalogs. Leave all off to show everything.":
-    "Mostrar solo títulos en estos idiomas originales en los catálogos de Inicio. Deja todas las opciones desactivadas para mostrar todo.",
   Open: "Abrir",
   "Open AniList again": "Volver a abrir AniList",
   "Open MyAnimeList again": "Abrir MyAnimeList de nuevo",
@@ -575,7 +510,6 @@ const extra: Record<string, string> = {
     "Pares, velocidad y progreso mientras se transmite un torrent. Aparece lejos del botón de salida, arriba a la izquierda.",
   "Pick a display and body pairing, or upload your own font to use across Harbor.":
     "Elige una combinación de fuente para títulos y texto, o sube tu propia fuente para usarla en todo Harbor.",
-  "Pick a list to view it.": "Elige una lista para verla.",
   "Pick a look. Every color and surface updates instantly.":
     "Elige un estilo. Todos los colores y las superficies se actualizan al instante.",
   "Pick a source once and Harbor keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. Skipped for anime.":
@@ -599,12 +533,8 @@ const extra: Record<string, string> = {
   "Play local": "Reproducir localmente",
   "Play to where the ad starts and add it, then play to the end and tap Now. You can also type the times. Add more than one if there are several.":
     "Reproduce hasta donde comienza el anuncio y agrégalo; luego reproduce hasta el final y toca Ahora. También puedes ingresar los tiempos. Agrega más de uno si hay varios.",
-  "Play, then tap the line you hear at two spots (one early, one late) to fix drift.":
-    "Reproduce y luego toca la línea que oigas en dos puntos, uno al principio y otro al final, para corregir el desfase.",
   "Player log": "Registro del reproductor",
   "Playing now": "Reproduciendo ahora",
-  "Plays + ratings sync from Harbor to Trakt.tv.":
-    "Sincroniza las reproducciones y calificaciones de Harbor con Trakt.tv.",
   "Plays a muted trailer in the backdrop when you open a title. Click the speaker to unmute. Falls back to the image when no trailer is available.":
     "Reproduce un tráiler silenciado de fondo cuando abres un título. Haz clic en el altavoz para activar el sonido. Si no hay ningún tráiler disponible, muestra la imagen.",
   "Pop-up position": "Posición de la ventana emergente",
@@ -613,9 +543,6 @@ const extra: Record<string, string> = {
   Position: "Posición",
   "Poster card style": "Estilo de las tarjetas de póster",
   "Power tools & diagnostics": "Herramientas avanzadas y diagnóstico",
-  "Prefer my installed metadata addon": "Preferir mi complemento de metadatos instalado",
-  "Preferred language for anime titles displayed on poster cards.":
-    "Idioma preferido para los títulos de anime que aparecen en las tarjetas de póster.",
   Previous: "Anterior",
   "Previous featured": "Contenido destacado anterior",
   "Previous image": "Imagen anterior",
@@ -631,11 +558,8 @@ const extra: Record<string, string> = {
   "Reader review": "Reseña del lector",
   "Real-time anime upscaling. GPU-intensive.":
     "Escalado de anime en tiempo real. Exige mucho de la GPU.",
-  "Recolor everything, swap fonts, resize posters, set a wallpaper.":
-    "Cambia todos los colores y las fuentes, ajusta el tamaño de los pósteres y establece un fondo de pantalla.",
   Recommended: "Recomendado",
   Redeploy: "Volver a implementar",
-  "Refresh list": "Actualizar lista",
   "Refresh playlist": "Actualizar lista de reproducción",
   "Refresh sources": "Actualizar fuentes",
   "Refreshing…": "Actualizando…",
@@ -654,12 +578,8 @@ const extra: Record<string, string> = {
   "Requesting code from Trakt…": "Solicitando código a Trakt…",
   Reset: "Restablecer",
   "Reset all ({n})": "Restablecer todo ({n})",
-  "Reset offset": "Restablecer desfase",
-  "Reset offset to 0": "Restablecer desfase a 0",
   "Reset to 0": "Restablecer a 0",
   "Reset to Stremio avatar": "Restablecer al avatar de Stremio",
-  "Rest the cursor on a poster to peek at it without opening. Off by default.":
-    "Deja el cursor sobre un póster para darle un vistazo sin abrirlo. Desactivado de forma predeterminada.",
   "Rest the cursor on a poster to peek at the rating, story, and quick actions without opening it.":
     "Deja el cursor sobre un póster para ver la calificación, la sinopsis y las acciones rápidas sin abrirlo.",
   Restarting: "Reiniciando",
@@ -679,18 +599,11 @@ const extra: Record<string, string> = {
     "Por ahora, funciona con Cinemeta. Agrega una clave de TMDB desde Configuración cuando quieras.",
   "Same file as host": "Mismo archivo que el anfitrión",
   "Save .txt": "Guardar .txt",
-  "Save cancelled.": "Se canceló el guardado.",
-  "Save credentials": "Guardar credenciales",
   "Save for later": "Guardar para después",
   "Save sharper frames instead of light thumbnails. They look crisper on the card but take more space, so fewer are kept before the oldest roll off.":
     "Guarda fotogramas más nítidos en lugar de miniaturas ligeras. Se ven más definidos en la tarjeta, pero ocupan más espacio, por lo que se conservan menos antes de eliminar los más antiguos.",
-  "Save sync": "Guardar sincronización",
   "Save the last 30 seconds": "Guardar los últimos 30 segundos",
   "Saved .nfo and artwork": "Se guardaron el archivo .nfo y las ilustraciones",
-  "Saved {n} entries to {path}. Send us that file.":
-    "Se guardaron {n} entradas en {path}. Envíanos ese archivo.",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.":
-    "Se guardó harbor-anime-diagnostics.txt ({n} entradas). Envíanos ese archivo.",
   "Saved stream filters": "Filtros de fuentes guardados",
   "Saved to Downloads as harbor-mpv-log.txt": "Guardado en Descargas como harbor-mpv-log.txt",
   "Saves a .txt of your watched anime + series entries so we can see the exact shape and finish the fix. Just titles, ids, and episode numbers.":
@@ -701,7 +614,6 @@ const extra: Record<string, string> = {
   "Scan for corruption": "Buscar archivos dañados",
   "Scanning your library…": "Escaneando tu biblioteca…",
   "Scanning…": "Escaneando…",
-  "Scrobble to SIMKL": "Registrar reproducciones en SIMKL",
   "Scroll cast left": "Desplazar reparto a la izquierda",
   "Scroll cast right": "Desplazar reparto a la derecha",
   "Scroll down": "Desplazarse hacia abajo",
@@ -741,9 +653,6 @@ const extra: Record<string, string> = {
   "Show an “on disk” badge on cards": "Mostrar una insignia «en disco» en las tarjetas",
   "Show audience score on cards": "Mostrar puntuación de la audiencia en las tarjetas",
   "Show comments on detail pages": "Mostrar comentarios en las páginas de detalles",
-  "Show each source's full release filename on the condensed layout. The Stremio layout already shows it.":
-    "Muestra el nombre completo del archivo de cada fuente en el diseño compacto. El diseño de Stremio ya lo muestra.",
-  "Show email": "Mostrar correo electrónico",
   "Show episode description": "Mostrar descripción del episodio",
   "Show full descriptions": "Mostrar descripciones completas",
   "Show IMDb rating on episodes": "Mostrar calificación de IMDb en los episodios",
@@ -761,8 +670,6 @@ const extra: Record<string, string> = {
   "Show stream quality under the title": "Mostrar la calidad de la fuente debajo del título",
   "Show tags on cards (New, In Cinema, Rerun, Awards)":
     "Mostrar etiquetas en las tarjetas (Nuevo, En cines, Reposición, Premios)",
-  "Show the addon's complete description instead of trimming it to a few lines. Turn off for shorter, tidier rows.":
-    "Mostrar la descripción completa del complemento en lugar de recortarla a unas cuantas líneas. Desactiva esta opción para obtener filas más compactas y ordenadas.",
   "Show the full notes for this build": "Mostrar las notas completas de esta versión",
   "Show the IMDb rating and synopsis on episodes across the list, grid, and panel layouts.":
     "Mostrar la calificación de IMDb y la sinopsis de los episodios en los diseños de lista, cuadrícula y panel.",
@@ -774,27 +681,18 @@ const extra: Record<string, string> = {
   "Show release name": "Mostrar el nombre del release",
   "Show Trakt score on cards": "Mostrar la puntuación de Trakt en las tarjetas",
   "Show Up Next on Simkl rail": "Mostrar A continuación en la fila de Simkl",
-  "Show what you're actually watching, under the title in the player.":
-    "Mostrar lo que realmente estás viendo debajo del título en el reproductor.",
   "Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Harbor's built-in window buttons.":
     "Mostrar la barra de título propia de tu sistema operativo con sus botones para minimizar, maximizar y cerrar. Permanecerán accesibles en todo momento, incluso mientras se reproduce un video. Desactiva esta opción para usar los botones de ventana integrados de Harbor.",
-  "Showing {shown} of {total}.": "Mostrando {shown} de {total}.",
   "Shows each episode's rating. Add your free OMDb API key for real IMDb scores; without it, ratings fall back to TMDB.":
     "Muestra la calificación de cada episodio. Agrega tu clave gratuita de la API de OMDb para obtener las calificaciones reales de IMDb; sin ella, se usan las de TMDB.",
   "Shows the episode synopsis on the cards. Turn it off to hide it.":
     "Muestra la sinopsis del episodio en las tarjetas. Desactívalo para ocultarla.",
-  "Shows titles suitable up to age {age}.":
-    "Muestra títulos aptos para personas de hasta {age} años.",
   "Sign in to Stremio first so Harbor knows which watchlist to sync.":
     "Primero inicia sesión en Stremio para que Harbor sepa qué lista de seguimiento debe sincronizar.",
-  "Sign in to Stremio first. This reads the active profile's library.":
-    "Primero inicia sesión en Stremio. Esto consulta la biblioteca del perfil activo.",
   "Sign in to Stremio first. This scans the active profile's library.":
     "Primero inicia sesión en Stremio. Esto analiza la biblioteca del perfil activo.",
   "Sign in with email": "Iniciar sesión con correo electrónico",
   "Sign in with Stremio": "Iniciar sesión con Stremio",
-  "SIMKL community rating. Works independently, no API key required.":
-    "Calificación de la comunidad de SIMKL. Funciona de forma independiente y no requiere clave de API.",
   "Skip injected ad?": "¿Omitir el anuncio insertado?",
   "Skip injected ads automatically": "Omitir automáticamente los anuncios insertados",
   "Skip intros & credits": "Omitir introducciones y créditos",
@@ -834,56 +732,36 @@ const extra: Record<string, string> = {
   "Subtitle sync": "Sincronización de subtítulos",
   "SVP couldn't start, playing without smoothing":
     "No se pudo iniciar SVP; se reproducirá sin suavizado",
-  "SVP is already handling frame interpolation. Turn off SVP below to use this instead. Running both delays the audio.":
-    "SVP ya se encarga de la interpolación de fotogramas. Desactiva SVP abajo para usar esta opción. Ejecutar ambos retrasa el audio.",
   "Switch profile": "Cambiar de perfil",
-  "Sync options": "Opciones de sincronización",
   "Sync your library, watch progress, and installed addons across every device.":
     "Sincroniza tu biblioteca, el progreso de reproducción y los complementos instalados en todos tus dispositivos.",
   "Sync your MyAnimeList watch progress and list as you finish episodes.":
     "Sincroniza el progreso de reproducción y la lista de MyAnimeList a medida que terminas episodios.",
-  "Tap a line to jump there, then nudge until the subtitles match what you hear.":
-    "Toca una línea para ir a ese punto y luego ajusta hasta que los subtítulos coincidan con lo que oyes.",
-  "Tap a line, then nudge": "Toca una línea y luego ajusta",
   "Tap one until your show plays nice and clear!":
     "Toca una opción hasta que tu serie se reproduzca bien y con claridad.",
   Testing: "Probando",
   "Text Sync": "Sincronización de texto",
   "Thanks. Sent for review.": "Gracias. Enviado para revisión.",
-  "That is a large correction ({n}%). One of the two points may be off, double-check them.":
-    "Es una corrección grande ({n}%). Uno de los dos puntos podría ser incorrecto; vuelve a revisarlos.",
-  "That list is private or doesn't exist. Public lists only.":
-    "Esa lista es privada o no existe. Solo se permiten listas públicas.",
   "The authorization code timed out before you finished. Try again.":
     "El código de autorización venció antes de que terminaras. Inténtalo de nuevo.",
   "The end time has to be after the start.":
     "La hora de finalización debe ser posterior a la de inicio.",
-  "The lighter fill showing how much is buffered or downloaded ahead. It hides automatically once a stream is fully cached (green dot).":
-    "El relleno más claro indica cuánto contenido se almacenó en búfer o se descargó por adelantado. Se oculta automáticamente cuando una fuente queda totalmente en caché (punto verde).",
   "The most-watched movies and series on {name} right now in {region}.":
     "Las películas y series más vistas en {name} ahora mismo en {region}.",
   "These two points are very close ({n}s apart). Pick one near the start and one near the end, or the timing can drift at the edges.":
     "Estos dos puntos están muy cerca (a {n}s de distancia). Elige uno cerca del inicio y otro cerca del final; de lo contrario, la sincronización puede desviarse en los extremos.",
   "This channel isn't responding": "Este canal no responde",
   "This is in your local library": "Está en tu biblioteca local",
-  "This list is empty, or its items couldn't be matched.":
-    "Esta lista está vacía o no se pudieron encontrar coincidencias para sus elementos.",
-  "This list needs your {key} API key. Add it in Settings, then refresh.":
-    "Esta lista necesita tu clave de API de {key}. Agrégala en Configuración y luego actualiza.",
   "This trailer plays on YouTube.": "Este tráiler se reproduce en YouTube.",
-  "This usually means antivirus removed the server file (stremio-server.exe). Add Harbor's install folder to your antivirus exclusions, then reinstall.":
-    "Esto suele significar que el antivirus eliminó el archivo del servidor (stremio-server.exe). Agrega la carpeta de instalación de Harbor a las exclusiones del antivirus y, luego, reinstálalo.",
   "Time's up!": "¡Se acabó el tiempo!",
   "TMDB Rating": "Calificación de TMDB",
   "To the side": "A un lado",
   "Toggle HDR to SDR": "Activar o desactivar la conversión de HDR a SDR",
-  "Tonemap to SDR": "Convertir tonos a SDR",
   Top: "Arriba",
   "Top 10 Movies on {name}": "Top 10 de películas en {name}",
   "Top 10 Series on {name}": "Top 10 de series en {name}",
   "Top left": "Arriba a la izquierda",
   "Top right": "Parte superior derecha",
-  "Torrent name": "Nombre del torrent",
   "Track everything you watch, see your watchlist, and get personalized recommendations on Harbor's home page. Free at trakt.tv.":
     "Registra todo lo que ves, consulta tu lista de seguimiento y recibe recomendaciones personalizadas en la página de inicio de Harbor. Gratis en trakt.tv.",
   "Track people": "Seguir personas",
@@ -892,8 +770,6 @@ const extra: Record<string, string> = {
     "Se alcanzó el límite de la cuenta de Trakt. Actualiza a Trakt VIP o reduce tu lista de seguimiento.",
   "Trakt comments are not available for anime titles.":
     "Los comentarios de Trakt no están disponibles para títulos de anime.",
-  "Trakt community rating as a percentage.":
-    "Calificación de la comunidad de Trakt como porcentaje.",
   "Trakt is having server trouble (HTTP {n}). Try again shortly.":
     "Trakt tiene problemas con el servidor (HTTP {n}). Inténtalo de nuevo en breve.",
   "Trakt is rate-limiting. Wait a minute and try again.":
@@ -912,14 +788,10 @@ const extra: Record<string, string> = {
   "Try a genre": "Prueba un género",
   "Tune the size and corner radius of every poster across Home, Discover, and your library. The preview updates live.":
     "Ajusta el tamaño y el radio de las esquinas de todos los pósteres en Inicio, Descubrir y tu biblioteca. La vista previa se actualiza en tiempo real.",
-  "Turn off for a cleaner grid. Score chips are controlled separately below.":
-    "Desactívalo para tener una cuadrícula más limpia. Las etiquetas de puntuación se controlan por separado abajo.",
   "Turn on to show the Trakt comments section on movies, shows, and episodes.":
     "Actívalo para mostrar la sección de comentarios de Trakt en películas, series y episodios.",
   TVDB: "TVDB",
-  "TVDB order": "Orden de TVDB",
   "Undo All": "Deshacer todo",
-  "Undo last anchor": "Deshacer el último anclaje",
   unknown: "desconocido",
   "unknown error": "error desconocido",
   "Unknown release": "Lanzamiento desconocido",
@@ -940,7 +812,6 @@ const extra: Record<string, string> = {
   "View on Letterboxd": "Ver en Letterboxd",
   "Volume pop-up while watching": "Ventana emergente de volumen durante la reproducción",
   Votes: "Votos",
-  "Waiting for Trakt…": "Esperando a Trakt…",
   "Waiting for you to authorize on simkl.com…": "Esperando que autorices en simkl.com…",
   "Waiting for you to authorize on trakt.tv…": "Esperando que autorices en trakt.tv…",
   "Watch from the beginning": "Ver desde el principio",
@@ -949,17 +820,11 @@ const extra: Record<string, string> = {
   "Watched by {name}": "Visto por {name}",
   Watching: "Viendo",
   "Watchlist badge": "Insignia de la lista para ver",
-  "We opened {url} in your browser. Enter the code below.":
-    "Abrimos {url} en tu navegador. Ingresa el código de abajo.",
   "We'll save your spot so you can pick up right where you left off.":
     "Guardaremos tu progreso para que retomes justo donde lo dejaste.",
   Web: "Web",
-  "What happens when you hit Play on a title. Instant just starts; Manual lets you pick the source.":
-    "Lo que ocurre cuando presionas Reproducir en un título. Instantáneo inicia la reproducción de inmediato; Manual te permite elegir la fuente.",
   "What is this title?": "¿Cuál es este título?",
   "What is this?": "¿Qué es esto?",
-  "What Play does when a movie or episode also exists on your disk. Autoplay always prefers the local copy unless set to Stream.":
-    "Lo que hace Reproducir cuando una película o un episodio también está en tu disco. La reproducción automática siempre prefiere la copia local, salvo que se configure en Transmisión.",
   "What should we watch?": "¿Qué vemos?",
   "When a movie or episode starts, briefly show its IMDb parental guide (violence, profanity, substances, frightening scenes and more) with severity. Fades on its own.":
     "Cuando comienza una película o un episodio, muestra brevemente su guía parental de IMDb (violencia, lenguaje ofensivo, sustancias, escenas aterradoras y más) con el nivel de gravedad. Desaparece por sí sola.",
@@ -968,8 +833,6 @@ const extra: Record<string, string> = {
     "Al reproducir automáticamente el siguiente episodio, conserva la misma versión/fuente que acabas de ver en lugar de la fuente mejor clasificada de Harbor. Si esa fuente no está disponible, usa la mejor fuente.",
   "When in fullscreen, Esc leaves fullscreen instead of closing the player. Press Esc again to close. Turn off to make Esc always close.":
     "En pantalla completa, Esc sale de ese modo en lugar de cerrar el reproductor. Presiona Esc otra vez para cerrarlo. Desactiva esta opción para que Esc siempre lo cierre.",
-  "When time's up, the ship sails away until a parent unlocks it.":
-    "Cuando se acaba el tiempo, el barco zarpa hasta que uno de los padres lo desbloquee.",
   "When you exit fullscreen, return the window to exactly where it was. Turn off to center it on screen instead.":
     "Cuando salgas de pantalla completa, devuelve la ventana exactamente a su posición anterior. Desactiva esta opción para centrarla en la pantalla.",
   "When you exit playback, keep the window fullscreen instead of dropping back to a window. Turn off to leave fullscreen automatically whenever the player closes.":
@@ -977,9 +840,6 @@ const extra: Record<string, string> = {
   "When you finish an episode or movie, remove its downloaded file right away. Something you stop partway through is kept so you can resume.":
     "Cuando termines un episodio o una película, elimina de inmediato el archivo descargado. Si detienes algo antes de terminar, se conserva para que puedas reanudarlo.",
   "Where do you want to start?": "¿Dónde quieres comenzar?",
-  "Where the volume overlay appears on the video.":
-    "Dónde aparece el indicador de volumen sobre el video.",
-  "Who's watching: {a} · Default: {b}": "Viendo: {a} · Predeterminado: {b}",
   Width: "Ancho",
   "With no TMDB key, the About panel pulls cast, crew, and title info from a free IMDb source. TMDB is still used whenever a key is set.":
     "Sin una clave de TMDB, el panel Acerca de obtiene el reparto, el equipo y la información del título de una fuente gratuita de IMDb. TMDB se sigue usando siempre que haya una clave configurada.",
@@ -990,7 +850,6 @@ const extra: Record<string, string> = {
   "You're on the latest build. Earlier builds show up here as new versions ship.":
     "Tienes la compilación más reciente. Las compilaciones anteriores aparecerán aquí a medida que se publiquen nuevas versiones.",
   "You've reached the end · {count} titles": "Llegaste al final · {count} títulos",
-  "Your filters": "Tus filtros",
   "Your library and watch progress sync here.":
     "Tu biblioteca y tu progreso de reproducción se sincronizan aquí.",
   "Your MAL: {name}": "Tu MAL: {name}",

@@ -439,8 +439,6 @@ export default {
   "Watch on ESPN": "Tonton di ESPN",
   "Loading videos…": "Memuat video…",
   "Videos are unavailable right now.": "Video tidak tersedia saat ini.",
-  "No matching clips were published by this feed.":
-    "Sumber data ini tidak menerbitkan klip yang cocok.",
   "Updated {time}": "Diperbarui {time}",
   "Racing series": "Seri balapan",
   "Starting grid": "Grid start",

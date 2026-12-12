@@ -154,7 +154,6 @@ const live: Record<string, string> = {
   summary: "сводка",
   lineups: "составы",
   stats: "статистика",
-  "Failed to load match details.": "Не удалось загрузить детали матча.",
   "No events available yet.": "Событий пока нет.",
   "Lineups not available yet.": "Составы пока недоступны.",
   "Statistics not available yet.": "Статистика пока недоступна.",
@@ -170,18 +169,12 @@ const live: Record<string, string> = {
   "Connect any IPTV provider. Channels are sorted by category, EPG is pulled automatically when your provider supplies it, and playback runs through native libmpv.":
     "Подключите любого IPTV-провайдера. Каналы сортируются по категориям, EPG подтягивается автоматически, если провайдер его предоставляет, а воспроизведение идёт через нативный libmpv.",
   "Connect a provider": "Подключить провайдера",
-  "Multi-view": "Мультиэкран",
   "Four channels at once, pre-spawned and swap-ready.":
     "Четыре канала сразу, заранее запущены и готовы к переключению.",
-  "Live EPG": "Живой EPG",
   "Now-playing and a seven-day guide when your provider supplies it.":
     "Что идёт сейчас и программа на семь дней, если провайдер её предоставляет.",
-  "Native libmpv": "Нативный libmpv",
   "HEVC, HDR, TrueHD, plus real subtitle and audio menus.":
     "HEVC, HDR, TrueHD, а также полноценные меню субтитров и аудио.",
-  "Local only": "Только локально",
-  "Credentials stored on this device. Nothing leaves your machine.":
-    "Учётные данные хранятся на этом устройстве. Ничего не покидает ваш компьютер.",
   "M3U playlist": "Плейлист M3U",
   "Direct .m3u or get.php URL with credentials baked in.":
     "Прямой .m3u или get.php URL со встроенными учётными данными.",
@@ -327,10 +320,6 @@ const live: Record<string, string> = {
   "This playlist has no shows. It may be live channels only, or an Xtream login that exposes shows separately.":
     "В этом плейлисте нет сериалов. Возможно, в нём только каналы или это подключение Xtream, где сериалы доступны отдельно.",
   "No shows here.": "Здесь нет сериалов.",
-  "Showing {shown} of {total} movies. Search to find the rest.":
-    "Показано {shown} из {total} фильмов. Используйте поиск, чтобы найти остальные.",
-  "Showing {shown} of {total} shows. Search to find the rest.":
-    "Показано {shown} из {total} сериалов. Используйте поиск, чтобы найти остальные.",
 };
 
 export default live;

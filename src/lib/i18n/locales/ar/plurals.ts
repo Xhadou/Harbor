@@ -13,8 +13,6 @@ const plurals: Record<string, string> = {
   "All {n} channels loaded#one": "تم تحميل جميع القنوات ({n})",
   "All {total} channels loaded#few": "تم تحميل كل القنوات البالغة {total}",
   "All {total} channels loaded#one": "تم تحميل كل القنوات البالغة {total}",
-  "Any of your {n} tracked people#few": "أي من الأشخاص المتابعين وعددهم {n}",
-  "Any of your {n} tracked people#one": "أي من الأشخاص المتابعين وعددهم {n}",
   "Back {n} seconds#few": "رجوع {n} ثانية",
   "Back {n} seconds#one": "رجوع {n} ثانية",
   "Checking {n} items…#few": "جارٍ فحص {n} عنصر…",
@@ -25,12 +23,8 @@ const plurals: Record<string, string> = {
   "Forward {n} seconds#one": "تقديم {n} ثانية",
   "Health for {n} service#few": "حالة {n} خدمة",
   "Health for {n} service#one": "حالة {n} خدمة",
-  "Health for {n} services below#few": "حالة {n} خدمات أدناه",
-  "Health for {n} services below#one": "حالة {n} خدمات أدناه",
   "Health for {n} services#few": "حالة {n} خدمات",
   "Health for {n} services#one": "حالة {n} خدمات",
-  "Import {n} JavaScript sources#few": "استيراد {n} مصدر JavaScript",
-  "Import {n} JavaScript sources#one": "استيراد {n} مصدر JavaScript",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.#few":
     "لا شيء لإرساله. جميع عناصر قائمة المشاهدة الـ {n} هي أنمي، وهو ما لا يستطيع Trakt تتبّعه.",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.#one":
@@ -47,14 +41,6 @@ const plurals: Record<string, string> = {
   "Rising · +{n} star in 24h#one": "صاعدة · +{n} نجمة خلال 24 ساعة",
   "Rising · +{n} stars in 24h#few": "صاعدة · +{n} نجوم خلال 24 ساعة",
   "Rising · +{n} stars in 24h#one": "صاعدة · +{n} نجوم خلال 24 ساعة",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.#few":
-    "تم حفظ harbor-anime-diagnostics.txt وفيه {n} إدخال. أرسل إلينا هذا الملف.",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.#one":
-    "تم حفظ harbor-anime-diagnostics.txt وفيه {n} إدخال. أرسل إلينا هذا الملف.",
-  "Saved {n} entries to {path}. Send us that file.#few":
-    "تم حفظ {n} إدخال في {path}. أرسل إلينا هذا الملف.",
-  "Saved {n} entries to {path}. Send us that file.#one":
-    "تم حفظ {n} إدخال في {path}. أرسل إلينا هذا الملف.",
   "Search {n} EPG channels#few": "البحث في {n} قناة دليل برامج",
   "Search {n} EPG channels#one": "البحث في {n} قناة دليل برامج",
   "Search {n} channels#few": "البحث في {n} قناة",
@@ -77,18 +63,12 @@ const plurals: Record<string, string> = {
   "You've reached the end · {count} titles#one": "لقد وصلت إلى النهاية · {count} عنوانًا",
   "You've reached the end · {n} addons#few": "لقد وصلت إلى النهاية · {n} إضافة",
   "You've reached the end · {n} addons#one": "لقد وصلت إلى النهاية · {n} إضافة",
-  "in {n} weeks#few": "خلال {n} أسابيع",
-  "in {n} weeks#one": "خلال {n} أسابيع",
   "{avg} avg · {n} rated#few": "متوسط {avg} · {n} مقيَّم",
   "{avg} avg · {n} rated#one": "متوسط {avg} · {n} مقيَّم",
   "{count} community ratings on stremio-addons.net#few":
     "{count} تقييم من المجتمع على stremio-addons.net",
   "{count} community ratings on stremio-addons.net#one":
     "{count} تقييم من المجتمع على stremio-addons.net",
-  "{count} films, in the order you picked them. Nothing plays until you start.#few":
-    "{count} أفلام، بالترتيب الذي اخترته. لن يبدأ التشغيل حتى تضغط ابدأ.",
-  "{count} films, in the order you picked them. Nothing plays until you start.#one":
-    "{count} أفلام، بالترتيب الذي اخترته. لن يبدأ التشغيل حتى تضغط ابدأ.",
   "{count} friends in common#few": "{count} أصدقاء مشتركون",
   "{count} friends in common#one": "{count} أصدقاء مشتركون",
   "{count} titles will never show the content advisory again.#few":
@@ -113,10 +93,6 @@ const plurals: Record<string, string> = {
   "{n} award#one": "{n} جائزة",
   "{n} awards#few": "{n} جوائز",
   "{n} awards#one": "{n} جوائز",
-  "{n} chapter#few": "{n} فصل",
-  "{n} chapter#one": "{n} فصل",
-  "{n} chapters#few": "{n} فصول",
-  "{n} chapters#one": "{n} فصول",
   "{n} countries#few": "{n} دول",
   "{n} countries#one": "{n} دول",
   "{n} country#few": "{n} دولة",
@@ -137,10 +113,6 @@ const plurals: Record<string, string> = {
   "{n} film#one": "{n} فيلم",
   "{n} films#few": "{n} أفلام",
   "{n} films#one": "{n} أفلام",
-  "{n} frame stored. Wiping rebuilds them next time you watch.#few":
-    "{n} إطار مخزّن. يعيد المسح بناءها في المرة القادمة التي تشاهد فيها.",
-  "{n} frame stored. Wiping rebuilds them next time you watch.#one":
-    "{n} إطار مخزّن. يعيد المسح بناءها في المرة القادمة التي تشاهد فيها.",
   "{n} genre#few": "{n} نوع",
   "{n} genre#one": "{n} نوع",
   "{n} genres#few": "{n} أنواع",
@@ -175,14 +147,8 @@ const plurals: Record<string, string> = {
   "{n} services need attention#one": "{n} خدمات تحتاج إلى انتباه",
   "{n} source#few": "{n} مصدر",
   "{n} source#one": "{n} مصدر",
-  "{n} sources available#few": "{n} مصدر متاح",
-  "{n} sources available#one": "{n} مصدر متاح",
   "{n} sources#few": "{n} مصدر",
   "{n} sources#one": "{n} مصدر",
-  "{n} tab locked#few": "تم قفل {n} تبويب",
-  "{n} tab locked#one": "تم قفل {n} تبويب",
-  "{n} tab requires this profile's PIN.#few": "يتطلب {n} تبويب رمز هذا الملف الشخصي.",
-  "{n} tab requires this profile's PIN.#one": "يتطلب {n} تبويب رمز هذا الملف الشخصي.",
   "{n} tab#few": "{n} علامة تبويب",
   "{n} tab#one": "{n} علامة تبويب",
   "{n} tabs locked#few": "تم قفل {n} تبويبات",
@@ -201,10 +167,6 @@ const plurals: Record<string, string> = {
   "{n} titles together#one": "{n} أعمال مشتركة",
   "{n} titles#few": "{n} عنوان",
   "{n} titles#one": "{n} عنوان",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.#few":
-    "حُظر {n} طلب تعقّب في هذه الجلسة. ولا يرسل Harbor نفسه أي قياسات.",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.#one":
-    "حُظر {n} طلب تعقّب في هذه الجلسة. ولا يرسل Harbor نفسه أي قياسات.",
   "{n} votes#few": "{n} صوت",
   "{n} votes#one": "{n} صوت",
   "{n} winner#few": "{n} فائز",

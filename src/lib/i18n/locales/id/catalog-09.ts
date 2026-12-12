@@ -71,37 +71,18 @@ const catalog: Record<string, string> = {
     "Sesuaikan suara tanpa menyentuh EQ sistem Anda. Berlaku pada mesin mpv; mesin HTML5 memutar audio tanpa perubahan.",
   "Shape your anime feed.": "Sesuaikan feed anime Anda.",
   Share: "Bagikan",
-  "Share a pack": "Bagikan paket",
-  "Share a theme": "Bagikan tema",
-  "Share an icon pack": "Bagikan paket ikon",
-  "Share collection": "Bagikan koleksi",
-  "Share diagnostics": "Bagikan diagnostik",
   "Share list": "Bagikan daftar",
   "Share live watching status": "Bagikan status menonton langsung",
-  "Share profile": "Bagikan profil",
-  "Share something with {group}": "Bagikan sesuatu dengan {group}",
-  "Share to the community": "Bagikan ke komunitas",
   "Share watch activity": "Bagikan aktivitas menonton",
   "Share what you build and see who is using it.":
     "Bagikan karya Anda dan lihat siapa yang menggunakannya.",
   "Share what you think. [b]bold[/b], [img]https://...[/img], and links welcome.":
     "Bagikan pendapat Anda. [b]tebal[/b], [img]https://...[/img], dan tautan dipersilakan.",
-  "Share what you're watching, drop a recommendation, or announce a watch night.":
-    "Bagikan apa yang sedang Anda tonton, berikan rekomendasi, atau umumkan acara nonton bareng.",
   "Share with {name}": "Bagikan dengan {name}",
-  "Share your thoughts (optional)": "Bagikan pendapat Anda (opsional)",
   Shared: "Dibagikan",
-  "Shared collections from across Harbor will show up here soon.":
-    "Koleksi bersama dari seluruh Harbor akan segera muncul di sini.",
-  "Shared to the community": "Dibagikan ke komunitas",
-  "Shared transition curves. Use anywhere you transition.":
-    "Kurva transisi bersama. Gunakan di mana pun Anda menerapkan transisi.",
-  "Sharing diagnostics": "Membagikan diagnostik",
-  "Sharing your diagnostics": "Membagikan diagnostik Anda",
   "Sharing your diagnostics for issue #{ticket}. Your session tokens, API keys, and passwords are removed before anything leaves your device.":
     "Membagikan diagnostik Anda untuk masalah #{ticket}. Token sesi, kunci API, dan kata sandi Anda dihapus sebelum apa pun meninggalkan perangkat Anda.",
   "Sharing your relay": "Membagikan relay Anda",
-  "Sharing {name}'s Stremio": "Membagikan Stremio milik {name}",
   "Sharp Wit": "Humor Tajam",
   "Sharp comedies, sunny worlds, and the occasional binge bait.":
     "Komedi cerdas, dunia cerah, dan sesekali tontonan yang bikin ketagihan.",
@@ -116,16 +97,12 @@ const catalog: Record<string, string> = {
     "Peningkatan resolusi yang lebih tajam dan gradasi yang lebih mulus dalam adegan gelap, dengan beban kartu grafis yang lebih tinggi. Hindari di laptop dan grafis terintegrasi.",
   "Sharper, heavier.": "Lebih tajam, lebih berat.",
   "Sharpest, heaviest.": "Paling tajam, paling berat.",
-  Shelf: "Rak",
-  "Shelves built from your installed source catalog":
-    "Rak yang dibuat dari katalog sumber terinstal Anda",
   Shift: "Shift",
   "Shift + Arrows": "Shift + Panah",
   "Shift subtitle timing earlier (Shift for fine steps).":
     "Majukan waktu subtitle (Shift untuk langkah kecil).",
   "Shift subtitle timing later (Shift for fine steps).":
     "Geser waktu subtitle lebih lambat (Shift untuk langkah kecil).",
-  "Ships with Harbor. Always available.": "Disertakan bersama Harbor. Selalu tersedia.",
   Short: "Pendek",
   "Short of the Year": "Film Pendek Terbaik Tahun Ini",
   "Short seek (Shift + arrows)": "Lompatan pendek (Shift + tombol panah)",
@@ -142,11 +119,9 @@ const catalog: Record<string, string> = {
   Show: "Acara",
   "Show 'Watching something' with no show name or poster.":
     "Tampilkan 'Sedang menonton sesuatu' tanpa nama acara atau poster.",
-  "Show 1 reply": "Tampilkan 1 balasan",
   "Show AniList comments": "Tampilkan komentar AniList",
   "Show Anime4K indicator": "Tampilkan indikator Anime4K",
   "Show DUB badge on anime cards": "Tampilkan lencana DUB pada kartu anime",
-  "Show HI/SDH": "Tampilkan HI/SDH",
   "Show IMDb rating on episodes": "Tampilkan rating IMDb pada episode",
   "Show IMDb score on cards": "Tampilkan skor IMDb pada kartu",
   "Show Letterboxd score on cards": "Tampilkan skor Letterboxd pada kartu",
@@ -171,7 +146,6 @@ const catalog: Record<string, string> = {
     "Tampilkan tombol Lewati Intro / Lewati Kredit saat Harbor mendeteksinya. Nonaktifkan ini agar tombol tidak pernah ditampilkan. Anda juga dapat mengetuk X pada tombol untuk menutup deteksi yang salah hingga episode selesai.",
   "Show a Skip button when a known injected ad plays, and a small report button on new releases so you can mark ads for review.":
     "Tampilkan tombol Lewati saat iklan sisipan yang dikenali diputar, serta tombol laporkan kecil pada rilisan baru agar Anda dapat menandai iklan untuk ditinjau.",
-  "Show a bookmark on saved titles": "Tampilkan penanda pada judul yang disimpan",
   "Show a button on the detail page to mark a title or episode as watched. Syncs to Trakt and Simkl if connected.":
     "Tampilkan tombol di halaman detail untuk menandai judul atau episode sebagai sudah ditonton. Disinkronkan ke Trakt dan Simkl jika terhubung.",
   "Show a featured banner at the top of your library":
@@ -203,30 +177,21 @@ const catalog: Record<string, string> = {
   "Show controls": "Tampilkan kontrol",
   "Show controls when pausing with keyboard": "Tampilkan kontrol saat dijeda dengan keyboard",
   "Show cursors": "Tampilkan kursor",
-  "Show customization to members": "Tampilkan penyesuaian kepada anggota",
-  "Show customization to visitors": "Tampilkan penyesuaian kepada pengunjung",
   "Show details": "Tampilkan detail",
   "Show downloaded file": "Tampilkan file yang diunduh",
   "Show each addon's results in the order it returned them, grouped by your addon list. Matches the Stremio and Vidi apps.":
     "Tampilkan hasil setiap addon sesuai urutan yang dikembalikan, dikelompokkan berdasarkan daftar addon Anda. Sama seperti aplikasi Stremio dan Vidi.",
-  "Show each source's full release filename on the condensed layout. The Stremio layout already shows it.":
-    "Tampilkan nama file rilisan lengkap dari setiap sumber pada tata letak ringkas. Tata letak Stremio sudah menampilkannya.",
   "Show elapsed time": "Tampilkan waktu berlalu",
-  "Show email": "Tampilkan email",
   "Show episode": "Tampilkan episode",
   "Show episode description": "Tampilkan deskripsi episode",
   "Show episode descriptions": "Tampilkan deskripsi episode",
   "Show episode ratings": "Tampilkan rating episode",
   "Show estimated finish time": "Tampilkan perkiraan waktu selesai",
   "Show every addon row": "Tampilkan setiap baris addon",
-  "Show every stream, with no quality preference applied.":
-    "Tampilkan setiap stream tanpa menerapkan preferensi kualitas.",
   "Show everything": "Tampilkan semuanya",
   "Show everything anyway": "Tetap tampilkan semuanya",
-  "Show featured book {number}: {title}": "Tampilkan buku unggulan {number}: {title}",
   "Show filters": "Tampilkan filter",
   "Show flagged": "Tampilkan yang ditandai",
-  "Show flagged ({n})": "Tampilkan yang ditandai ({n})",
   "Show format chips on stream rows": "Tampilkan chip format pada baris stream",
   "Show forum threads and comments from AniList on anime detail pages.":
     "Tampilkan utas forum dan komentar dari AniList di halaman detail anime.",
@@ -236,7 +201,6 @@ const catalog: Record<string, string> = {
   "Show hidden episodes": "Tampilkan episode tersembunyi",
   "Show image": "Tampilkan gambar",
   "Show in folder": "Tampilkan di folder",
-  "Show in nav": "Tampilkan di navigasi",
   "Show in windowed mode": "Tampilkan dalam mode berjendela",
   "Show instructions": "Tampilkan petunjuk",
   "Show less": "Tampilkan lebih sedikit",
@@ -245,19 +209,14 @@ const catalog: Record<string, string> = {
   "Show me less like this": "Tampilkan lebih sedikit yang seperti ini",
   "Show me more like this": "Tampilkan lebih banyak yang seperti ini",
   "Show more": "Tampilkan lebih banyak",
-  "Show more chapters": "Tampilkan lebih banyak bab",
   "Show my rating on movie posters": "Tampilkan rating saya di poster film",
-  "Show off your taste": "Pamerkan selera Anda",
   "Show off. [b]bold[/b], [color=gold]color[/color], [youtube]link[/youtube], [img]https://...[/img] and more.":
     "Pamerkan. [b]tebal[/b], [color=gold]warna[/color], [youtube]tautan[/youtube], [img]https://...[/img] dan lainnya.",
   "Show on Discord": "Tampilkan di Discord",
-  "Show what you are listening to": "Tampilkan yang sedang Anda dengarkan",
   "Share the track, artist and album art while music plays, with a Listen in Harbor button.":
     "Bagikan judul lagu, artis, dan sampul album saat musik diputar, lengkap dengan tombol «Listen in Harbor».",
-  "Show on home": "Tampilkan di beranda",
   "Show or hide the playback stats overlay.":
     "Tampilkan atau sembunyikan overlay statistik pemutaran.",
-  "Show original language": "Tampilkan bahasa asli",
   "Show others' drawings": "Tampilkan gambar karya orang lain",
   "Show pages": "Tampilkan halaman",
   "Show pages (resume scroll)": "Tampilkan halaman (lanjutkan gulir)",
@@ -273,11 +232,7 @@ const catalog: Record<string, string> = {
   "Show seconds": "Tampilkan detik",
   "Show section": "Tampilkan bagian",
   "Show series name first in the player": "Tampilkan nama seri terlebih dahulu di pemutar",
-  "Show sources hidden by the trust filter":
-    "Tampilkan sumber yang disembunyikan oleh filter kepercayaan",
-  "Show spoiler": "Tampilkan spoiler",
   "Show stream quality under the title": "Tampilkan kualitas stream di bawah judul",
-  "Show streams": "Tampilkan stream",
   "Show subtitle sync indicator": "Tampilkan indikator sinkronisasi subtitle",
   "Show subtitles in Picture-in-Picture": "Tampilkan subtitle dalam Gambar-dalam-Gambar",
   "Show sync indicator": "Tampilkan indikator sinkronisasi",
@@ -288,21 +243,12 @@ const catalog: Record<string, string> = {
   "Show the IMDb rating and synopsis on episodes across the list, grid, and panel layouts.":
     "Tampilkan rating IMDb dan sinopsis episode dalam tata letak daftar, kisi, dan panel.",
   "Show the Skip button": "Tampilkan tombol Lewati",
-  "Show the addon's complete description instead of trimming it to a few lines. Turn off for shorter, tidier rows.":
-    "Tampilkan deskripsi lengkap addon alih-alih memangkasnya menjadi beberapa baris. Nonaktifkan agar baris lebih ringkas dan rapi.",
   "Show the clock while playing": "Tampilkan jam saat memutar",
-  "Show the current offset when you adjust subtitle timing with Z or X.":
-    "Tampilkan offset saat ini ketika Anda menyesuaikan waktu subtitle dengan Z atau X.",
   "Show the full notes for this build": "Tampilkan catatan lengkap untuk build ini",
   "Show the in-player Identify-song button and Now Playing card.":
     "Tampilkan tombol Identifikasi lagu dan kartu Sedang Diputar di pemutar.",
-  "Show the player controls when you pause or resume using the keyboard. Turn off to keep them hidden so they do not cover subtitles.":
-    "Tampilkan kontrol pemutar saat Anda menjeda atau melanjutkan dengan keyboard. Nonaktifkan agar kontrol tetap tersembunyi sehingga tidak menutupi subtitle.",
-  "Show the player controls when you pause or resume using the keyboard. Turn off to keep them hidden so they don't cover subtitles.":
-    "Tampilkan kontrol pemutar saat Anda menjeda atau melanjutkan dengan keyboard. Nonaktifkan agar kontrol tetap tersembunyi sehingga tidak menutupi subtitle.",
   "Show the report button on every P2P stream, not just likely new releases.":
     "Tampilkan tombol laporan pada setiap stream P2P, bukan hanya yang kemungkinan merupakan rilisan baru.",
-  "Show them anyway": "Tetap tampilkan",
   "Show this catalog": "Tampilkan katalog ini",
   "Show this control": "Tampilkan kontrol ini",
   "Show this panel": "Tampilkan panel ini",
@@ -310,28 +256,17 @@ const catalog: Record<string, string> = {
   "Show title": "Tampilkan judul",
   "Show release name": "Tampilkan nama rilis",
   "Show track details": "Tampilkan detail trek",
-  "Show translation": "Tampilkan terjemahan",
-  "Show up to 6 of your lists on your profile": "Tampilkan hingga 6 daftar Anda di profil",
-  "Show what you are actually watching, under the title in the player.":
-    "Tampilkan apa yang sebenarnya sedang Anda tonton, di bawah judul dalam pemutar.",
-  "Show what you're actually watching, under the title in the player.":
-    "Tampilkan apa yang sebenarnya sedang Anda tonton, di bawah judul dalam pemutar.",
   "Show while browsing": "Tampilkan saat menjelajah",
   "Show while paused": "Tampilkan saat dijeda",
   "Show your AniList lists as rails on the Anime page, keep your watch progress in sync as you finish episodes, and use your AniList avatar as your Harbor photo. Free at anilist.co.":
     "Tampilkan daftar AniList Anda sebagai baris horizontal di halaman Anime, terus sinkronkan progres tontonan Anda saat menyelesaikan episode, dan gunakan avatar AniList sebagai foto Harbor Anda. Gratis di anilist.co.",
   "Show your AniList profile picture as your Harbor avatar.":
     "Tampilkan foto profil AniList Anda sebagai avatar Harbor.",
-  "Show your Harbor profile picture on the community":
-    "Tampilkan foto profil Harbor Anda di komunitas",
-  "Show your Letterboxd card": "Tampilkan kartu Letterboxd Anda",
-  "Show your Simkl card": "Tampilkan kartu Simkl Anda",
   "Show your favourite games, books and music on your profile":
     "Tampilkan game, buku, dan musik favorit Anda di profil",
   "Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Harbor's built-in window buttons.":
     "Tampilkan bilah judul bawaan sistem operasi Anda beserta tombol perkecil, perbesar, dan tutup. Tombol tersebut tetap dapat diakses di mana saja, termasuk saat video diputar. Nonaktifkan ini untuk menggunakan tombol jendela bawaan Harbor.",
   "Show {count} more": "Tampilkan {count} lainnya",
-  "Show {count} replies": "Tampilkan {count} balasan",
   "Show {label}": "Tampilkan {label}",
   "Show {langs} only": "Tampilkan hanya {langs}",
   "Show {name}": "Tampilkan {name}",
@@ -353,34 +288,21 @@ const catalog: Record<string, string> = {
   "Showing {name}": "Menampilkan {name}",
   "Showing {shown} of {total} movies. Scroll to load more.":
     "Menampilkan {shown} dari {total} film. Gulir untuk memuat lebih banyak.",
-  "Showing {shown} of {total} movies. Search to find the rest.":
-    "Menampilkan {shown} dari {total} film. Cari untuk menemukan sisanya.",
   "Showing {shown} of {total} shows. Scroll to load more.":
     "Menampilkan {shown} dari {total} acara. Gulir untuk memuat lebih banyak.",
-  "Showing {shown} of {total} shows. Search to find the rest.":
-    "Menampilkan {shown} dari {total} acara. Cari untuk menemukan sisanya.",
-  "Showing {shown} of {total}.": "Menampilkan {shown} dari {total}.",
   "Showing {shown} of {total}. Refine the search to see more.":
     "Menampilkan {shown} dari {total}. Persempit pencarian untuk melihat lebih banyak.",
   Shown: "Ditampilkan",
   "Shown at the same time as your main subtitle.":
     "Ditampilkan bersamaan dengan subtitle utama Anda.",
-  "Shown badges": "Lencana yang ditampilkan",
   "Shown on the card and at the top of the page.":
     "Ditampilkan pada kartu dan di bagian atas halaman.",
-  "Shown order": "Urutan tampilan",
   Shows: "Acara",
-  "Shows a small green dot on the player's subtitle button while a subtitle track is active. Turn it off if you would rather keep the controls clean.":
-    "Menampilkan titik hijau kecil pada tombol subtitle pemutar saat trek subtitle aktif. Nonaktifkan jika Anda ingin kontrol tetap rapi.",
   "Shows as a bubble on your profile": "Ditampilkan sebagai gelembung di profil Anda",
   "Shows each episode's rating. Add your free OMDb API key for real IMDb scores; without it, ratings fall back to TMDB.":
     "Menampilkan rating setiap episode. Tambahkan kunci API OMDb gratis Anda untuk skor IMDb asli; tanpanya, rating akan menggunakan TMDB.",
-  "Shows in the browser tab; defaults to your avatar":
-    "Ditampilkan di tab browser; defaultnya adalah avatar Anda",
   "Shows the episode synopsis on the cards. Turn it off to hide it.":
     "Menampilkan sinopsis episode pada kartu. Nonaktifkan untuk menyembunyikannya.",
-  "Shows the stream list every time.": "Selalu menampilkan daftar stream.",
-  "Shows titles suitable up to age {age}.": "Menampilkan judul yang sesuai hingga usia {age}.",
   "Shows your Letterboxd catalogs on the home page and a Letterboxd panel on film pages.":
     "Menampilkan katalog Letterboxd Anda di halaman beranda dan panel Letterboxd di halaman film.",
   Showtime: "Waktu tayang",
@@ -389,28 +311,21 @@ const catalog: Record<string, string> = {
   Shuffle: "Acak",
   Side: "Samping",
   "Side by side": "Berdampingan",
-  "Side rail": "Rel samping",
   Sidebar: "Bilah samping",
   "Sidebar access": "Akses bilah samping",
-  "Sidebar layout": "Tata letak bilah samping",
   Sides: "Sisi",
   "Sightings, contact, the unknown": "Penampakan, kontak, hal yang tak diketahui",
   "Sign in": "Masuk",
-  "Sign in from the My themes tab to join the conversation.":
-    "Masuk dari tab Tema saya untuk bergabung dalam percakapan.",
   "Sign in from the sidebar after saving. Library and addons stay separate.":
     "Masuk dari bilah samping setelah menyimpan. Perpustakaan dan addon tetap terpisah.",
   "Sign in to": "Masuk ke",
   "Sign in to Harbor": "Masuk ke Harbor",
-  "Sign in to Harbor to check availability.": "Masuk ke Harbor untuk memeriksa ketersediaan.",
   "Sign in to Stremio": "Masuk ke Stremio",
   "Sign in to Stremio first so Harbor knows which watchlist to sync.":
     "Masuk ke Stremio terlebih dahulu agar Harbor tahu daftar tontonan mana yang akan disinkronkan.",
   "Sign in to Stremio first.": "Masuk ke Stremio terlebih dahulu.",
   "Sign in to Stremio first. The repair scans only the active profile's library.":
     "Masuk ke Stremio terlebih dahulu. Perbaikan hanya memindai perpustakaan profil yang aktif.",
-  "Sign in to Stremio first. This reads the active profile's library.":
-    "Masuk ke Stremio terlebih dahulu. Ini membaca perpustakaan profil yang aktif.",
   "Sign in to Stremio first. This scans the active profile's library.":
     "Masuk ke Stremio terlebih dahulu. Ini memindai perpustakaan profil yang aktif.",
   "Sign in to Stremio first. Your installed addons sync from there.":
@@ -423,15 +338,11 @@ const catalog: Record<string, string> = {
     "Masuk ke Stremio atau hubungkan Trakt untuk melihat apa yang telah Anda tonton di sini.",
   "Sign in to Stremio to organize the addons synced to your account.":
     "Masuk ke Stremio untuk mengatur addon yang disinkronkan ke akun Anda.",
-  "Sign in to comment": "Masuk untuk berkomentar",
   "Sign in to filter by your library": "Masuk untuk memfilter berdasarkan perpustakaan Anda",
-  "Sign in to get a shareable link.": "Masuk untuk mendapatkan tautan yang dapat dibagikan.",
-  "Sign in to leave a comment": "Masuk untuk meninggalkan komentar",
   "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.":
     "Masuk untuk mencerminkan Lanjutkan Menonton, daftar tontonan, dan addon yang telah Anda kurasi. Opsional; Harbor tetap berfungsi penuh tanpa masuk.",
   "Sign in to pick up where you left off.":
     "Masuk untuk melanjutkan dari bagian terakhir yang Anda tonton.",
-  "Sign in to rate": "Masuk untuk memberi rating",
   "Sign in to see your library calendar": "Masuk untuk melihat kalender perpustakaan Anda",
   "Sign in to sync your addons across devices":
     "Masuk untuk menyinkronkan addon Anda di berbagai perangkat",
@@ -441,7 +352,6 @@ const catalog: Record<string, string> = {
   "Sign in to your Harbor account first. Imported ratings are saved to your profile.":
     "Masuk ke akun Harbor Anda terlebih dahulu. Rating yang diimpor disimpan ke profil Anda.",
   "Sign in with": "Masuk dengan",
-  "Sign in with Discord": "Masuk dengan Discord",
   "Sign in with Stremio": "Masuk dengan Stremio",
   "Sign in with a server, username and password":
     "Masuk dengan server, nama pengguna, dan kata sandi",
@@ -474,20 +384,13 @@ const catalog: Record<string, string> = {
   "Simkl plan to watch": "Rencana tontonan Simkl",
   "Simkl premieres": "Tayang perdana Simkl",
   "Simkl sign-in expired, reconnect it": "Sesi masuk Simkl kedaluwarsa, hubungkan kembali",
-  "Simple recovery": "Pemulihan sederhana",
   Single: "Tunggal",
-  "Single -1:12 label, both ends collapse.": "Satu label -1:12, kedua ujung diciutkan.",
-  "Single 00:23 label, both ends collapse.": "Satu label 00:23, kedua ujung diciutkan.",
-  "Single page": "Satu halaman",
   Site: "Situs",
-  "Sits above the title strip": "Berada di atas strip judul",
   "Six horizontal stripes. Pairs with nyan cat dot.":
     "Enam garis horizontal. Cocok dengan titik nyan cat.",
   "Six places to start. Tap one and we'll filter the catalog for you.":
     "Enam pilihan untuk memulai. Ketuk salah satunya dan kami akan memfilter katalog untuk Anda.",
   Size: "Ukuran",
-  "Size of the controller on-screen keyboard.": "Ukuran keyboard layar pada pengontrol.",
-  "Size outlier": "Pencilan ukuran",
   "Sketch & Screen": "Sketsa & Layar",
   "Sketch Royalty": "Kebangsawanan Sketsa",
   Skip: "Lewati",
@@ -498,7 +401,6 @@ const catalog: Record<string, string> = {
     "Lewati Siapa yang menonton dan selalu mulai sebagai profil ini.",
   "Skip Who's watching and always start as this profile. PIN-locked profiles can't be a default.":
     "Lewati Siapa yang menonton dan selalu mulai sebagai profil ini. Profil yang dikunci dengan PIN tidak dapat dijadikan default.",
-  "Skip ad": "Lewati iklan",
   "Skip for now": "Lewati untuk saat ini",
   "Skip if you'd rather just use Cinemeta. Harbor still works, you'll just see fewer rails.":
     "Lewati jika Anda lebih suka hanya menggunakan Cinemeta. Harbor tetap berfungsi, tetapi Anda hanya akan melihat lebih sedikit rel.",
@@ -521,7 +423,6 @@ const catalog: Record<string, string> = {
   "Skip to the previous episode if available.": "Lewati ke episode sebelumnya jika tersedia.",
   "Skip, I can do this later": "Lewati, saya bisa melakukannya nanti",
   "Skip, let Harbor choose": "Lewati, biarkan Harbor memilih",
-  "Skipped, not rated or not supported": "Dilewati, belum dinilai, atau tidak didukung",
   "Sleep at end": "Tidur di akhir",
   "Sleep at end of episode": "Tidur di akhir episode",
   "Sleep timer": "Timer tidur",
@@ -531,17 +432,13 @@ const catalog: Record<string, string> = {
   "Slide {number}": "Slide {number}",
   "Slide {n}": "Slide {n}",
   Slider: "Penggeser",
-  "Slightly lighter than background.": "Sedikit lebih terang daripada latar belakang.",
   Slot: "Slot",
   "Slot is getting crowded ({count}/{limit}). May overflow on narrow screens.":
     "Slot mulai penuh ({count}/{limit}). Mungkin meluber di layar sempit.",
-  "Slot is getting crowded ({n}/{limit}). May overflow on narrow screens.":
-    "Slot mulai penuh ({n}/{limit}). Mungkin meluber di layar sempit.",
   "Slow Burns": "Cerita yang Perlahan Memikat",
   "Slow Reveal": "Pengungkapan Perlahan",
   "Slow addons and P2P sources often need more than 10 seconds to start. Raise this if streams are being skipped before they get a fair chance.":
     "Addon lambat dan sumber P2P sering memerlukan lebih dari 10 detik untuk dimulai. Naikkan ini jika stream dilewati sebelum mendapat kesempatan yang cukup.",
-  "Slow down a moment before posting again": "Tunggu sebentar sebelum memposting lagi",
   "Slow or unstable connection": "Koneksi lambat atau tidak stabil",
   "Slow playback by 0.25x.": "Perlambat pemutaran sebesar 0.25x.",
   "Slow, strange, and absorbing. Best with the lights down low.":
@@ -553,8 +450,6 @@ const catalog: Record<string, string> = {
   "Slowly fade between a show's backdrop images while you read the page, instead of holding one still. Only runs when the show has more than one backdrop, and never when you have pinned one or asked for reduced motion.":
     "Transisikan gambar latar acara secara perlahan saat Anda membaca halaman, alih-alih menampilkan satu gambar saja. Hanya berjalan jika acara memiliki lebih dari satu gambar latar, dan tidak pernah saat Anda menyematkan salah satunya atau meminta pengurangan gerakan.",
   Small: "Kecil",
-  "Small controls that sit around playback rather than in the picture.":
-    "Kontrol kecil yang berada di sekitar pemutaran, bukan di dalam gambar.",
   Smaller: "Lebih kecil",
   "Smaller releases worth surfacing": "Rilisan kecil yang layak ditampilkan",
   "Smart resync with speech recognition": "Sinkronisasi ulang cerdas dengan pengenalan ucapan",
@@ -570,7 +465,6 @@ const catalog: Record<string, string> = {
   "Snapdragon SGSR upscaler": "Peningkat resolusi Snapdragon SGSR",
   Social: "Sosial",
   "Social links": "Tautan sosial",
-  Socials: "Media sosial",
   "Soft (Reinhard)": "Lembut (Reinhard)",
   "Soft blur with a floating pill.": "Buram lembut dengan pil mengambang.",
   "Soft grey": "Abu-abu lembut",
@@ -595,7 +489,6 @@ const catalog: Record<string, string> = {
   "Something else": "Hal lain",
   "Something unexpected went wrong. Nothing may have been written. Retry to re-check.":
     "Terjadi masalah tak terduga. Mungkin tidak ada yang tersimpan. Coba lagi untuk memeriksa ulang.",
-  "Something went wrong on the way there.": "Terjadi masalah dalam perjalanan ke sana.",
   "Something went wrong reaching Harbor. Check your connection and try again.":
     "Terjadi masalah saat menghubungi Harbor. Periksa koneksi Anda dan coba lagi.",
   "Something went wrong reaching the ranking feed.":
@@ -612,13 +505,8 @@ const catalog: Record<string, string> = {
   "Sorry, Harbor crashed the last time it was running. You can review the details and choose whether to send a report.":
     "Maaf, Harbor mengalami crash saat terakhir dijalankan. Anda dapat meninjau detailnya dan memilih apakah akan mengirim laporan.",
   Sort: "Urutkan",
-  "Sort by": "Urutkan berdasarkan",
   "Sort by source": "Urutkan berdasarkan sumber",
   "Sort episodes": "Urutkan episode",
-  "Sorted newest first, tap for oldest":
-    "Diurutkan dari terbaru, ketuk untuk mengurutkan dari terlama",
-  "Sorted oldest first, tap for newest":
-    "Diurutkan dari terlama, ketuk untuk mengurutkan dari terbaru",
   Sorting: "Pengurutan",
   "Sound effects": "Efek suara",
   "Sound effects volume": "Volume efek suara",
@@ -627,13 +515,9 @@ const catalog: Record<string, string> = {
   "Sound profile": "Profil suara",
   "Sound style": "Gaya suara",
   Source: "Sumber",
-  "Source added": "Sumber ditambahkan",
   "Source code": "Kode sumber",
-  "Source extension": "Ekstensi sumber",
   "Source filter": "Filter sumber",
   "Source mode": "Mode sumber",
-  "Source name": "Nama sumber",
-  "Source overview": "Ringkasan sumber",
   "Source said": "Sumber mengatakan",
   "Source settings": "Pengaturan sumber",
   "Source:": "Sumber:",
@@ -656,7 +540,6 @@ const catalog: Record<string, string> = {
   Space: "Antariksa",
   "Space Exploration": "Eksplorasi Antariksa",
   Spacefarer: "Penjelajah Antariksa",
-  "Spaces: 2": "Spasi: 2",
   "Spaghetti Westerns": "Western Spageti",
   Spain: "Spanyol",
   Spanish: "Bahasa Spanyol",
@@ -675,8 +558,6 @@ const catalog: Record<string, string> = {
   "Speed up": "Tingkatkan kecepatan",
   "Spinner stays forever and nothing in the player loads.":
     "Indikator terus berputar dan tidak ada yang dimuat di pemutar.",
-  "Spinning disc beside the title with a small control bar.":
-    "Cakram berputar di samping judul dengan bilah kontrol kecil.",
   "Spins up a tiny server on Cloudflare's free Workers tier. Stays online forever (or until you stop it). Friends connect by URL.":
     "Menjalankan server mini di paket Workers gratis Cloudflare. Tetap online selamanya (atau hingga Anda menghentikannya). Teman terhubung melalui URL.",
   "Spirit Award": "Penghargaan Spirit",
@@ -692,7 +573,6 @@ const catalog: Record<string, string> = {
   Spotify: "Spotify",
   Spotlight: "Sorotan",
   "Spotlight {n}": "Sorotan {n}",
-  "Spotlighted at the show": "Disorot di acara tersebut",
   "Spring Awakening": "Spring Awakening",
   Square: "Persegi",
   "Square looks best": "Bentuk persegi terlihat paling bagus",
@@ -700,7 +580,6 @@ const catalog: Record<string, string> = {
     "Tanda persegi di bilah sisi. PNG transparan atau SVG paling cocok.",
   "Square play button": "Tombol putar persegi",
   Stable: "Stabil",
-  "Stable selectors": "Selektor stabil",
   Stacked: "Bertumpuk",
   Stance: "Sikap",
   "Standalone guide source to attach to existing playlists.":
@@ -708,32 +587,22 @@ const catalog: Record<string, string> = {
   "Starring a Favorite": "Dibintangi Favorit",
   Start: "Mulai",
   "Start Over": "Mulai dari Awal",
-  "Start Reading": "Mulai Membaca",
   "Start Watching": "Mulai Menonton",
   "Start a new room": "Mulai ruang baru",
   "Start a room first.": "Mulai ruang terlebih dahulu.",
   "Start a voyage": "Mulai pelayaran",
-  "Start after": "Mulai setelah",
   "Start another": "Mulai yang lain",
   "Start anyway ({n} still loading)": "Tetap mulai ({n} masih dimuat)",
-  "Start as": "Mulai sebagai",
   "Start at number one": "Mulai dari nomor satu",
   "Start from": "Mulai dari",
   "Start from a look": "Mulai dari tampilan",
-  "Start from beginning": "Mulai dari awal",
   "Start from this computer": "Mulai dari komputer ini",
-  "Start here. The ones almost everyone has.":
-    "Mulai di sini. Pilihan yang dimiliki hampir semua orang.",
-  "Start import": "Mulai impor",
-  "Start of manga":
-    "Mulai atau hentikan perekaman GIF video (tanpa subtitle). Disimpan ke Pictures/Harbor.",
   "Start or stop recording a GIF of the video (no subtitles). Saves to Pictures/Harbor.":
     "Mulai dari awal",
   "Start over": "Mulai pemutaran",
   "Start playback": "Mulai merekam",
   "Start recording": "Mulai server",
   "Start server": "Mulai percakapan",
-  "Start the conversation": "Mulai trailer dengan audio",
   "Start trailers with audio": "Mulai mengetik untuk mencari orang.",
   "Start typing to find people.": "Mulai mengetik untuk mencari film dan serial.",
   "Start typing to search movies and series.":
@@ -742,11 +611,9 @@ const catalog: Record<string, string> = {
   "Start voyage": "Mulai menonton",
   "Start watching": "Mulai minggu pada hari Senin",
   "Start week on Monday": "",
-  "Start with a template": "Mulai dengan templat",
   "Start with subtitles off": "Mulai dengan subtitle nonaktif",
   "Start with these {count}": "Mulai dengan {count} ini",
   "Started at {time}": "Dimulai pada {time}",
-  Starters: "Pembuka",
   Starting: "Memulai",
   "Starting a probation period": "Memulai masa percobaan",
   "Starting a show": "Memulai acara",
@@ -800,8 +667,6 @@ const catalog: Record<string, string> = {
   "Stoner Auteur": "Sineas Stoner",
   Stop: "Hentikan",
   "Stop ({n})": "Hentikan ({n})",
-  "Stop auto-downloading": "Hentikan pengunduhan otomatis",
-  "Stop auto-downloading {title}": "Hentikan pengunduhan otomatis {title}",
   "Stop drawing": "Berhenti menggambar",
   "Stop feeding the hero carousel (back to automatic)":
     "Berhenti memasukkan ke karusel utama (kembali otomatis)",
@@ -811,24 +676,15 @@ const catalog: Record<string, string> = {
     "Hentikan pemutaran setiap kali jendela lain mendapat fokus.",
   "Stop recording": "Hentikan perekaman",
   "Stop relay": "Hentikan relai",
-  "Stop sample": "Hentikan sampel",
   "Stop showing as second subtitle": "Hentikan penayangan sebagai subtitle kedua",
   "Stop test": "Hentikan pengujian",
-  "Stop {voice} sample": "Hentikan sampel {voice}",
   "Stop-Motion": "Stop-Motion",
   Stopped: "Dihentikan",
   "Stopping…": "Menghentikan…",
   "Stops and starts the engine. Cached stream files are kept.":
     "Menghentikan dan menjalankan mesin. File stream dalam cache tetap disimpan.",
-  "Stops the TV playing to an empty room all night.":
-    "Mencegah TV terus memutar di ruangan kosong sepanjang malam.",
   Storage: "Penyimpanan",
-  "Storage is full. Clear Harbor cache storage, then try saving again.":
-    "Penyimpanan penuh. Bersihkan penyimpanan cache Harbor, lalu coba simpan lagi.",
-  "Storage location": "Lokasi penyimpanan",
   "Storage overview": "Ringkasan penyimpanan",
-  "Store each title in its own folder with its EPUB or PDF":
-    "Simpan setiap judul dalam folder tersendiri bersama EPUB atau PDF-nya",
   "Stored as a small optimized webp.": "Disimpan sebagai webp kecil yang dioptimalkan.",
   "Stored as a standalone EPG source. No channels are loaded for EPG-only entries; they're kept here for future attachment to existing playlists.":
     "Disimpan sebagai sumber EPG mandiri. Tidak ada saluran yang dimuat untuk entri khusus EPG; entri ini disimpan di sini untuk ditautkan ke playlist yang ada nanti.",
@@ -836,7 +692,6 @@ const catalog: Record<string, string> = {
     "Disimpan secara lokal di perangkat ini. Kredensial tidak pernah keluar dari perangkat Anda. Jika saluran gagal diputar, penyedia Anda mungkin membatasi laju akun bersama: segarkan playlist atau tanyakan kepada mereka.",
   "Stories that reward your attention before the day gets loud.":
     "Kisah yang menghargai perhatian Anda sebelum hari mulai riuh.",
-  "Stories you love": "Kisah yang Anda sukai",
   "Straight into the apps you already pay for.": "Langsung ke aplikasi yang sudah Anda bayar.",
   Stream: "Stream",
   "Stream / addons": "Stream / addon",
@@ -879,8 +734,6 @@ const catalog: Record<string, string> = {
   "Streams directly from peers over your own connection.":
     "Streaming langsung dari peer melalui koneksi Anda sendiri.",
   "Streams from peers": "Stream dari peer",
-  "Streams in these languages rank first. Toggle below to drop everything else.":
-    "Stream dalam bahasa ini diprioritaskan. Aktifkan opsi di bawah untuk membuang semua bahasa lainnya.",
   "Streams over {cap} Mbps will rank lower, even when cached.":
     "Stream di atas {cap} Mbps akan mendapat peringkat lebih rendah, meski tersedia di cache.",
   Stremio: "Stremio",
@@ -890,7 +743,6 @@ const catalog: Record<string, string> = {
   "Stremio account": "Akun Stremio",
   "Stremio account (email / sign out)": "Akun Stremio (email / keluar)",
   "Stremio addon, packaged into Harbor's catalog.": "Addon Stremio, dikemas dalam katalog Harbor.",
-  "Stremio cards": "Kartu Stremio",
   "Stremio did not accept that email and password.":
     "Stremio tidak menerima email dan kata sandi tersebut.",
   "Stremio didn't confirm the move. Your collection may be unchanged. Reload to see the current state.":
@@ -900,12 +752,9 @@ const catalog: Record<string, string> = {
   "Stremio install links": "Tautan penginstalan Stremio",
   "Stremio library repair": "Perbaikan perpustakaan Stremio",
   "Stremio library signed in": "Sudah masuk ke perpustakaan Stremio",
-  "Stremio link": "Tautan Stremio",
   "Stremio link copied": "Tautan Stremio disalin",
-  "Stremio rail": "Deretan Stremio",
   "Stremio reports a different order than was saved.":
     "Stremio melaporkan urutan yang berbeda dari yang disimpan.",
-  "Stremio's typeface. Geometric humanist sans.": "Rupa huruf Stremio. Sans humanis geometris.",
   Stretch: "Bentangkan",
   "Stretch the featured hero edge to edge and taller, across every layout.":
     "Bentangkan hero unggulan dari tepi ke tepi dan buat lebih tinggi di setiap tata letak.",
@@ -917,7 +766,6 @@ const catalog: Record<string, string> = {
   "Strips the source list back to name and size.":
     "Menyederhanakan daftar sumber menjadi nama dan ukuran saja.",
   Strong: "Kuat",
-  "Strong desktops with a dedicated graphics card": "Desktop bertenaga dengan kartu grafis khusus",
   Structured: "Terstruktur",
   Studio: "Studio",
   "Stunts & Spies": "Aksi & Mata-mata",
@@ -936,9 +784,7 @@ const catalog: Record<string, string> = {
   "Submit bug report": "Kirim laporan bug",
   "Submit for review": "Kirim untuk ditinjau",
   "Submit report": "Kirim laporan",
-  "Submit update": "Kirim pembaruan",
   "Submitted for review": "Dikirim untuk ditinjau",
-  "Submitting…": "Mengirim…",
   Subsource: "Subsource",
   "Subsource subtitle source": "Sumber subtitle Subsource",
   Subtitle: "Subtitle",

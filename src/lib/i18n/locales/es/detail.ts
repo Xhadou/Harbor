@@ -53,7 +53,6 @@ const detail: Record<string, string> = {
   Overview: "Resumen",
   "Play Episode": "Reproducir episodio",
   "Previous episode": "Episodio anterior",
-  "Previous Episode": "Episodio anterior",
   "Rating /10": "Calificación /10",
   Retry: "Reintentar",
   "Rotten Tomatoes Audience": "Audiencia de Rotten Tomatoes",

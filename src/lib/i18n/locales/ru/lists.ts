@@ -3,14 +3,7 @@ const lists: Record<string, string> = {
   "Add list": "Добавить список",
   "List URL or ID": "URL или ID списка",
   "No lists yet": "Списков пока нет",
-  "No lists saved yet.": "Сохранённых списков пока нет.",
   "Remove from list": "Удалить из списка",
-  'Remove list "{name}"?': "Удалить список «{name}»?",
-  "{source} list detected": "Обнаружен список {source}",
-  "We'll name it from the URL.": "Название возьмём из URL.",
-  "Keep typing, or paste the full list URL.": "Продолжайте вводить или вставьте полный URL списка.",
-  "Paste a Trakt, MDBList, TMDB, Letterboxd, IMDb, or MAL list URL":
-    "Вставьте URL списка Trakt, MDBList, TMDB, Letterboxd, IMDb или MAL",
   "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Harbor pulls the titles in and keeps the artwork sharp.":
     "Вставьте публичный список из Trakt, MDBList, TMDB, Letterboxd, IMDb или MyAnimeList. Harbor загрузит названия и подтянет чёткие обложки.",
   "Every collection": "Все коллекции",
@@ -21,7 +14,6 @@ const lists: Record<string, string> = {
   "That's every {category} collection we could find.":
     "Это все коллекции {category}, которые удалось найти.",
   "From {source}": "Из {source}",
-  "Name (optional)": "Название (необязательно)",
   "Custom length": "Своя длительность",
   "Around {min} min": "Около {min} мин",
   "{media} between {lo}-{hi} minutes. Pick a length, not a wall of options.":

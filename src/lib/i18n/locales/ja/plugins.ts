@@ -6,10 +6,6 @@ const plugins: Record<string, string> = {
   "Plugins run in the desktop app. Open Harbor on your computer to add and manage them.":
     "プラグインはデスクトップアプリで動作します。追加や管理はパソコンでHarborを開いて行ってください。",
   "Use plugins": "プラグインを使う",
-  "Plugins are small scripts that look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "プラグインは、Harborが知らないサイトでストリームを探す小さなスクリプトです。ここにあるものはすべて、あなたが選んだリポジトリから自分でインストールしたものです。",
-  "Ask every enabled plugin for streams when you press Play. Turn this off to pause them all without removing anything.":
-    "再生を押したときに、有効なすべてのプラグインにストリームを問い合わせます。オフにすると、何も削除せずにすべてを一時停止します。",
   "Group by repository": "リポジトリごとにまとめる",
   "Show one source per repository in the picker instead of one per plugin. Useful when a repository ships many small providers.":
     "ストリーム選択で、プラグインごとではなくリポジトリごとに1つのソースを表示します。小さなプロバイダーを多数含むリポジトリで便利です。",
@@ -32,8 +28,6 @@ const plugins: Record<string, string> = {
   Script: "スクリプト",
   Verified: "検証済み",
   "v{version} available": "v{version}が利用可能",
-  "Paused after {n} failures. Turn it back on to try again.":
-    "{n}回失敗したため一時停止しました。再試行するには、もう一度オンにしてください。",
   "Needs Harbor {version} or newer.": "Harbor {version}以降が必要です。",
   "This file is not a stream plugin.": "このファイルはストリームプラグインではありません。",
   "Turned off by its repository.": "リポジトリによって無効化されています。",
@@ -82,10 +76,6 @@ const plugins: Record<string, string> = {
     "GitHubのリンクならrawでなくても使えます。/manifest.jsonがなければHarborが補います。複数貼り付けるとまとめて追加できます。",
   "Only https links are accepted.": "httpsのリンクのみ使用できます。",
   "That link did not answer.": "そのリンクは応答しませんでした。",
-  "This does not look like a plugin repository. Harbor expects { name, plugins } or a provider-script manifest with scrapers.":
-    "プラグインリポジトリではないようです。Harborは{ name, plugins }か、scrapersを含むプロバイダースクリプトのマニフェストを想定しています。",
-  "This is a manga repository. Add it from the Manga page.":
-    "これはマンガのリポジトリです。マンガページから追加してください。",
   "Already added.": "すでに追加されています。",
   "Added {repo} with {count} providers.": "{repo}を追加しました（プロバイダー{count}件）。",
   "Your repositories": "あなたのリポジトリ",

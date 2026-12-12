@@ -21,9 +21,6 @@ const plurals: Record<string, string> = {
   "All {total} channels loaded": "Załadowano wszystkie {total} kanałów",
   "All {total} channels loaded#one": "Załadowano cały {total} kanał",
   "All {total} channels loaded#few": "Załadowano wszystkie {total} kanały",
-  "Any of your {n} tracked people": "Dowolna z obserwowanych osób ({n} osób)",
-  "Any of your {n} tracked people#one": "Dowolna obserwowana osoba ({n} osoba)",
-  "Any of your {n} tracked people#few": "Dowolne obserwowane osoby ({n} osoby)",
   "Back {n} seconds": "{n} sekund wstecz",
   "Back {n} seconds#one": "{n} sekunda wstecz",
   "Back {n} seconds#few": "{n} sekundy wstecz",
@@ -42,12 +39,6 @@ const plurals: Record<string, string> = {
   "Health for {n} services": "Stan: {n} usług",
   "Health for {n} services#one": "Stan: {n} usługa",
   "Health for {n} services#few": "Stan: {n} usługi",
-  "Health for {n} services below": "Stan {n} poniższych usług",
-  "Health for {n} services below#one": "Stan poniżej: {n} usługa",
-  "Health for {n} services below#few": "Stan poniżej: {n} usługi",
-  "Import {n} JavaScript sources": "Importuj {n} źródeł JavaScript",
-  "Import {n} JavaScript sources#one": "Importuj {n} źródło JavaScript",
-  "Import {n} JavaScript sources#few": "Importuj {n} źródła JavaScript",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.":
     "Nie ma nic do wysłania. Wszystkie {n} pozycji z listy obserwowanych to anime, których Trakt nie może śledzić.",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.#one":
@@ -72,18 +63,6 @@ const plurals: Record<string, string> = {
   "Rising · +{n} stars in 24h": "Rosnące · +{n} gwiazdek w ciągu 24 godz.",
   "Rising · +{n} stars in 24h#one": "Rosnące · +{n} gwiazdka w ciągu 24 godz.",
   "Rising · +{n} stars in 24h#few": "Rosnące · +{n} gwiazdki w ciągu 24 godz.",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.":
-    "Zapisano harbor-anime-diagnostics.txt ({n} wpisów). Prześlij nam ten plik.",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.#one":
-    "Zapisano harbor-anime-diagnostics.txt ({n} wpis). Prześlij nam ten plik.",
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.#few":
-    "Zapisano harbor-anime-diagnostics.txt ({n} wpisy). Prześlij nam ten plik.",
-  "Saved {n} entries to {path}. Send us that file.":
-    "Zapisano {n} wpisów w lokalizacji {path}. Prześlij nam ten plik.",
-  "Saved {n} entries to {path}. Send us that file.#one":
-    "Zapisano {n} wpis w lokalizacji {path}. Prześlij nam ten plik.",
-  "Saved {n} entries to {path}. Send us that file.#few":
-    "Zapisano {n} wpisy w lokalizacji {path}. Prześlij nam ten plik.",
   "Search {n} EPG channels": "Przeszukaj {n} kanałów EPG",
   "Search {n} EPG channels#one": "Przeszukaj {n} kanał EPG",
   "Search {n} EPG channels#few": "Przeszukaj {n} kanały EPG",
@@ -117,9 +96,6 @@ const plurals: Record<string, string> = {
   "You've reached the end · {n} addons": "To już koniec · {n} dodatków",
   "You've reached the end · {n} addons#one": "To już koniec · {n} dodatek",
   "You've reached the end · {n} addons#few": "To już koniec · {n} dodatki",
-  "in {n} weeks": "za {n} tygodni",
-  "in {n} weeks#one": "za {n} tydzień",
-  "in {n} weeks#few": "za {n} tygodnie",
   "{avg} avg · {n} rated": "śr. {avg} · {n} ocen",
   "{avg} avg · {n} rated#one": "{avg} śr. · oceniła {n} osoba",
   "{avg} avg · {n} rated#few": "{avg} śr. · oceniły {n} osoby",
@@ -129,12 +105,6 @@ const plurals: Record<string, string> = {
     "{count} ocena społeczności na stremio-addons.net",
   "{count} community ratings on stremio-addons.net#few":
     "{count} oceny społeczności na stremio-addons.net",
-  "{count} films, in the order you picked them. Nothing plays until you start.":
-    "{count} filmów w wybranej kolejności. Odtwarzanie rozpocznie się dopiero po uruchomieniu.",
-  "{count} films, in the order you picked them. Nothing plays until you start.#one":
-    "{count} film w wybranej kolejności. Odtwarzanie rozpocznie się dopiero po uruchomieniu.",
-  "{count} films, in the order you picked them. Nothing plays until you start.#few":
-    "{count} filmy w wybranej kolejności. Odtwarzanie rozpocznie się dopiero po uruchomieniu.",
   "{count} friends in common": "{count} wspólnych znajomych",
   "{count} friends in common#one": "{count} wspólny znajomy",
   "{count} friends in common#few": "{count} wspólnych znajomych",
@@ -165,12 +135,6 @@ const plurals: Record<string, string> = {
   "{n} awards": "{n} nagród",
   "{n} awards#one": "{n} nagroda",
   "{n} awards#few": "{n} nagrody",
-  "{n} chapter": "{n} rozdziałów",
-  "{n} chapter#one": "{n} rozdział",
-  "{n} chapter#few": "{n} rozdziały",
-  "{n} chapters": "{n} rozdziałów",
-  "{n} chapters#one": "{n} rozdział",
-  "{n} chapters#few": "{n} rozdziały",
   "{n} countries": "{n} krajów",
   "{n} countries#one": "{n} kraj",
   "{n} countries#few": "{n} kraje",
@@ -201,12 +165,6 @@ const plurals: Record<string, string> = {
   "{n} films": "{n} filmów",
   "{n} films#one": "{n} film",
   "{n} films#few": "{n} filmy",
-  "{n} frame stored. Wiping rebuilds them next time you watch.":
-    "Zapisano {n} klatek. Wyczyszczenie spowoduje ich ponowne utworzenie przy następnym oglądaniu.",
-  "{n} frame stored. Wiping rebuilds them next time you watch.#one":
-    "Zapisano {n} klatkę. Wyczyszczenie spowoduje jej ponowne utworzenie przy następnym oglądaniu.",
-  "{n} frame stored. Wiping rebuilds them next time you watch.#few":
-    "Zapisano {n} klatki. Wyczyszczenie spowoduje ich ponowne utworzenie przy następnym oglądaniu.",
   "{n} genre": "{n} gatunków",
   "{n} genre#one": "{n} gatunek",
   "{n} genre#few": "{n} gatunki",
@@ -261,18 +219,9 @@ const plurals: Record<string, string> = {
   "{n} sources": "{n} źródeł",
   "{n} sources#one": "{n} źródło",
   "{n} sources#few": "{n} źródła",
-  "{n} sources available": "{n} dostępnych źródeł",
-  "{n} sources available#one": "{n} dostępne źródło",
-  "{n} sources available#few": "{n} dostępne źródła",
   "{n} tab": "{n} kart",
   "{n} tab#one": "{n} karta",
   "{n} tab#few": "{n} karty",
-  "{n} tab locked": "{n} zablokowanych kart",
-  "{n} tab locked#one": "{n} zablokowana karta",
-  "{n} tab locked#few": "{n} zablokowane karty",
-  "{n} tab requires this profile's PIN.": "{n} kart wymaga kodu PIN tego profilu.",
-  "{n} tab requires this profile's PIN.#one": "{n} karta wymaga kodu PIN tego profilu.",
-  "{n} tab requires this profile's PIN.#few": "{n} karty wymagają kodu PIN tego profilu.",
   "{n} tabs": "{n} kart",
   "{n} tabs#one": "{n} karta",
   "{n} tabs#few": "{n} karty",
@@ -296,12 +245,6 @@ const plurals: Record<string, string> = {
     "{n} tytuły wymagają przeglądu - pomóż nam je zidentyfikować.",
   "{n} titles together#one": "Łącznie {n} tytuł",
   "{n} titles together#few": "Łącznie {n} tytuły",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.":
-    "W tej sesji zablokowano {n} żądań modułu śledzącego. Sam Harbor nie wysyła żadnych danych telemetrycznych.",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.#one":
-    "W tej sesji zablokowano {n} żądanie modułu śledzącego. Sam Harbor nie wysyła żadnych danych telemetrycznych.",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.#few":
-    "W tej sesji zablokowano {n} żądania modułu śledzącego. Sam Harbor nie wysyła żadnych danych telemetrycznych.",
   "{n} votes": "{n} głosów",
   "{n} votes#one": "{n} głos",
   "{n} votes#few": "{n} głosy",

@@ -1,31 +1,15 @@
 const catalog01: Record<string, string> = {
   "(empty body)": "(빈 본문)",
-  ", discards the first 1.2s so TCP slow-start doesn't tank the result, then measures until it has 150 MB or 8 seconds of steady-state transfer.":
-    ", TCP 느린 시작으로 결과가 저하되지 않도록 처음 1.2초를 제외한 후, 150 MB를 받거나 안정적인 전송이 8초간 이어질 때까지 측정합니다.",
-  "0 downloads": "다운로드 0건",
-  "0% shows the raw image. 100% covers it with the theme color. 60-80% is the readable sweet spot.":
-    "0%에서는 원본 이미지가 그대로 표시됩니다. 100%에서는 테마 색상이 이미지를 완전히 덮습니다. 가독성이 가장 좋은 범위는 60-80%입니다.",
-  "1 download": "다운로드 1건",
-  "1 experimental port": "실험적 포팅 1개",
   "1 hour before": "1시간 전",
-  "90s cooldown": "재시도 대기 90초",
-  "A 16:9 shot of your theme looks best": "테마를 16:9로 캡처한 이미지가 가장 잘 어울립니다",
   "A Short Tonight: {genre} Under 90": "오늘 밤의 짧은 영화: 90분 미만 {genre}",
   "A country releases something": "특정 국가에서 작품이 공개됨",
-  "A couple of minutes of head start. Rides out a brief hiccup without much of a wait before playback begins.":
-    "몇 분 분량을 미리 받아 둡니다. 재생이 시작되기까지 오래 기다리지 않으면서 짧은 끊김은 넘길 수 있습니다.",
   "A dead source is dropped and the next one starts.":
     "응답하지 않는 소스는 제외되고 다음 소스가 시작됩니다.",
-  "A debrid service is connected. You'll get instant, high-quality streams.":
-    "디브리드 서비스가 연결되었습니다. 고화질 스트림을 즉시 재생할 수 있습니다.",
   "A direct .m3u or .m3u8 address from your provider": "제공업체의 직접 .m3u 또는 .m3u8 주소",
   "A fast community subtitle index. Off by default; turn it on for extra coverage on newer or niche releases.":
     "빠른 커뮤니티 자막 색인입니다. 기본적으로 꺼져 있으며, 최신작이나 비주류 작품의 검색 범위를 넓히려면 켜세요.",
-  "A favorite title or one of your themes will appear here":
-    "즐겨찾는 작품이나 테마 중 하나가 여기에 표시됩니다",
   "A filter applies everywhere Harbor picks a stream: the source picker, the instant pick, and Big Picture on TV.":
     "필터는 소스 선택, 즉시 선택, TV의 Big Picture 등 Harbor가 스트림을 선택하는 모든 곳에 적용됩니다.",
-  "A folder you already have": "기존 폴더",
   "A free Cloudflare account.": "무료 Cloudflare 계정.",
   "A free TMDB key is highly recommended. It unlocks the full Harbor experience. The rest are optional, and Cinemeta works out of the box without any.":
     "무료 TMDB 키 사용을 적극 권장합니다. Harbor의 모든 기능을 이용할 수 있습니다. 나머지는 선택 사항이며 Cinemeta는 별도 설정 없이 작동합니다.",
@@ -39,14 +23,10 @@ const catalog01: Record<string, string> = {
     "상단의 히어로 콘텐츠에 이어 Top 10, 인기 콘텐츠, 극장 상영작 및 이용 중인 서비스 행이 표시됩니다.",
   "A high quality chroma upscaler. Fixes the color blur and bleeding of default chroma scaling, most visible on saturated edges and subtitles.":
     "고품질 크로마 업스케일러입니다. 기본 크로마 스케일링의 색상 번짐과 흐림을 보정하며, 채도가 높은 윤곽선과 자막에서 가장 눈에 띕니다.",
-  "A large multi-language subtitle database. Off until you add your free SUBDL API key.":
-    "대규모 다국어 자막 데이터베이스입니다. 무료 SUBDL API 키를 추가하기 전까지 꺼져 있습니다.",
   "A live preview of your player. Open the editor to move, hide, or reorder any control.":
     "플레이어의 실시간 미리보기입니다. 편집기를 열어 컨트롤을 이동하거나 숨기거나 순서를 변경하세요.",
   "A living shelf for new worlds, beloved stories, and the books you have yet to meet.":
     "새로운 세계와 사랑하는 이야기, 아직 만나지 못한 책으로 채워지는 살아 있는 서재입니다.",
-  "A name people can find you by across Harbor.":
-    "Harbor 전체에서 다른 사람이 회원님을 찾을 때 사용할 이름입니다.",
   "A name you keep watching": "계속 찾게 되는 이름",
   "A neural network that doubles luma resolution. The sharpest general-purpose upscaler, strong on both live action and anime. Pick one variant.":
     "휘도 해상도를 2배로 높이는 신경망입니다. 실사와 애니메이션 모두에 뛰어난 가장 선명한 범용 업스케일러입니다. 변형 하나를 선택하세요.",
@@ -60,8 +40,6 @@ const catalog01: Record<string, string> = {
     "통계, 목록, 배지, 사용자 지정 스타일이 표시되는 공개 프로필입니다.",
   "A quick age check before adult add-ons unlock. Answer three everyday questions any adult would know, and you're in.":
     "성인용 애드온을 잠금 해제하기 전에 간단히 연령을 확인합니다. 성인이라면 누구나 알 만한 일상적인 질문 세 개에 답하면 됩니다.",
-  "A real poster with your scores on it. It swaps to an anime title every few seconds so you can check both sets.":
-    "회원님의 점수가 표시된 실제 포스터입니다. 두 점수 세트를 모두 확인할 수 있도록 몇 초마다 애니메이션 작품으로 바뀝니다.",
   "A relay URL is shareable. Anyone with the URL can join Watch Together rooms hosted on your relay. The unique":
     "릴레이 URL은 공유할 수 있습니다. URL을 아는 사람은 누구나 해당 릴레이에서 호스팅되는 함께 보기 방에 참여할 수 있습니다. 고유한",
   "A relay URL is shareable. Anyone with the URL can join Watch Together rooms hosted on your relay. The unique {code} subdomain acts as the access token. There is no login.":
@@ -70,7 +48,6 @@ const catalog01: Record<string, string> = {
     "릴레이는 나와 친구 사이에서 재생, 일시 정지, 탐색 메시지를 전달하는 소형 Cloudflare Worker입니다. 동영상 데이터는 릴레이를 거치지 않습니다. 한 번의 클릭으로 직접 배포하거나(무료 요금제로 충분합니다) 친구의 초대 링크를 붙여 넣어 친구의 릴레이를 사용하세요.",
   "A relay we run. Nothing to set up, and it stays current on its own.":
     "Harbor에서 운영하는 릴레이입니다. 별도 설정이 필요 없으며 자동으로 최신 상태를 유지합니다.",
-  "A remarkable book for your shelf": "서재에 어울리는 주목할 만한 책",
   "A richer glass treatment. May look better while using more graphics resources.":
     "더 풍부한 글래스 효과입니다. 그래픽 리소스를 더 사용하지만 더 보기 좋을 수 있습니다.",
   "A safe, simple space: kid-friendly titles, big art, one-tap play, and a watch-time limit.":
@@ -79,7 +56,6 @@ const catalog01: Record<string, string> = {
     "애드온 순서의 안전 백업본입니다. Harbor에서 변경 사항을 저장하기 전에 자동으로 하나가 생성되며, 언제든 직접 저장할 수도 있습니다. 최근 5개가 보관됩니다.",
   "A second binding for the same action so muscle memory survives.":
     "익숙한 조작을 유지할 수 있도록 같은 동작에 두 번째 키를 지정합니다.",
-  "A short line shown under the name.": "이름 아래에 표시되는 짧은 문구입니다.",
   "A short run of films you'll actually finish. You pick every stop.":
     "끝까지 볼 수 있는 짧은 영화 여정입니다. 모든 경유지는 직접 선택합니다.",
   "A short, punchy description": "짧고 인상적인 설명",
@@ -87,16 +63,10 @@ const catalog01: Record<string, string> = {
     "Shift와 방향키를 함께 눌러 몇 초씩 미세하게 이동합니다.",
   "A small badge over the video (with live FPS) that only appears when Anime4K is actually running. Follows your anime-only setting.":
     "Anime4K가 실제로 실행 중일 때만 영상 위에 나타나는 작은 배지로, 실시간 FPS를 함께 표시합니다. 애니메이션 전용 설정을 따릅니다.",
-  "A special thank you to the team at Stremio-Addons. Please consider supporting them.":
-    "Stremio-Addons 팀에 특별히 감사드립니다. 이들을 후원해 주세요.",
   "A special thank you to the team at {team}. Please consider supporting them.":
     "{team} 팀에 특별히 감사드립니다. 이들을 후원해 주세요.",
   "A specific genre releases": "특정 장르의 작품이 공개됨",
-  "A specific summary lands faster than a long paragraph. Steps to reproduce help most of all.":
-    "긴 문단보다 구체적인 요약이 더 빠르게 전달됩니다. 재현 단계가 가장 큰 도움이 됩니다.",
   "A standout this week.": "이번 주의 주목작입니다.",
-  "A starting point for the dials. Hover one to see what it changes.":
-    "조절값의 시작점입니다. 각 항목에 마우스를 올리면 변경되는 내용을 볼 수 있습니다.",
   "A streamer releases something": "스트리밍 서비스에 새 작품이 공개됨",
   "A subtle tvOS style light sweep across a poster when you hover it. Off by default; the card lift stays either way.":
     "포스터에 마우스를 올리면 은은한 tvOS 스타일의 빛이 가로지릅니다. 기본적으로 꺼져 있으며, 카드가 떠오르는 효과는 설정과 관계없이 유지됩니다.",
@@ -105,7 +75,6 @@ const catalog01: Record<string, string> = {
     "상시 사용하기에 충분히 가벼운 학습형 휘도 2배 확대 방식입니다. 애니메이션과 플랫 셰이딩 소스에 탁월합니다. 반경을 선택하세요. 클수록 더 선명하고 부하가 큽니다.",
   "A typical Watch Together session uses a few hundred messages per hour. Solo and small-group use stays well under free tier limits.":
     "일반적인 함께 보기 세션은 시간당 메시지를 수백 개 사용합니다. 혼자 또는 소규모 그룹으로 사용하면 무료 요금제 한도를 크게 밑돕니다.",
-  "A warm, hand-drawn set of trophies.": "따뜻한 느낌의 손그림 트로피 세트입니다.",
   "A-Z": "가나다순",
   "AC-3 audio unsupported": "AC-3 오디오 지원 안 됨",
   "AI & The Future": "AI와 미래",
@@ -116,7 +85,6 @@ const catalog01: Record<string, string> = {
     "AI가 관련 결과를 찾지 못했습니다. 표현을 바꿔 보세요.",
   "AI model": "AI 모델",
   "AI picks": "AI 추천",
-  "AI prompt": "AI 프롬프트",
   "AI search": "AI 검색",
   "AI search failed. Tap to retry.": "AI 검색에 실패했습니다. 탭하여 다시 시도하세요.",
   "AI search provider (OpenRouter / Groq)": "AI 검색 제공업체(OpenRouter / Groq)",
@@ -131,10 +99,8 @@ const catalog01: Record<string, string> = {
     "AMD의 가볍고 자연스러운 샤프너입니다. 처리 체인의 마지막에 실행되며 단순 샤프닝에서 생기는 후광 없이 흐린 소스의 디테일을 살립니다.",
   "API budget": "API 할당량",
   "API budget (OMDb)": "API 할당량(OMDb)",
-  "API cheat sheet": "API 요약표",
   "API key": "API 키",
   "API token": "API 토큰",
-  AUTOMATIONS: "자동화",
   "AV1 unsupported": "AV1 지원 안 됨",
   AWAY: "원정",
   About: "정보",
@@ -182,7 +148,6 @@ const catalog01: Record<string, string> = {
   "Action & Adventure": "액션 및 어드벤처",
   "Action Heroine": "액션 히로인",
   "Action Hits": "인기 액션",
-  "Action failed": "작업 실패",
   Actions: "작업",
   Active: "활성",
   "Active and reachable": "활성 상태 및 연결 가능",
@@ -191,7 +156,6 @@ const catalog01: Record<string, string> = {
   "Actor, title, genre": "배우, 제목, 장르",
   "Actual size on screen": "화면의 실제 크기",
   Ad: "광고",
-  "Ad detected": "광고 감지됨",
   "Ad skip": "광고 건너뛰기",
   "Ad {n}": "광고 {n}",
   "Ad, analytics, and tracking requests pass through untouched.":
@@ -200,14 +164,8 @@ const catalog01: Record<string, string> = {
   Adaptive: "자동 조절",
   "Adaptive Sharpen": "적응형 선명화",
   Add: "추가",
-  "Add a Discord or Telegram URL above before creating rules.":
-    "규칙을 만들기 전에 위에 Discord 또는 Telegram URL을 추가하세요.",
   "Add a Google Books API key for book titles, covers, authors, and descriptions. Wikidata works automatically as the final metadata fallback.":
     "도서 제목, 표지, 저자, 설명을 가져오려면 Google Books API 키를 추가하세요. Wikidata는 최종 메타데이터 대체 소스로 자동 사용됩니다.",
-  "Add a Join button with your room link while you're in a watch party.":
-    "같이 보기 참여 중에는 방 링크가 연결된 참여 버튼을 추가합니다.",
-  "Add a TMDB key above to unlock this.": "이 기능을 사용하려면 위에 TMDB 키를 추가하세요.",
-  "Add a TMDB key above to unlock.": "잠금을 해제하려면 위에 TMDB 키를 추가하세요.",
   "Add a TMDB key for the full Harbor": "Harbor 전체 기능을 이용하려면 TMDB 키를 추가하세요.",
   "Add a TMDB key in Library settings.": "라이브러리 설정에서 TMDB 키를 추가하세요.",
   "Add a TMDB key in Settings to browse collections.":
@@ -218,12 +176,8 @@ const catalog01: Record<string, string> = {
     "설정에서 TMDB 키를 추가하면 이 페이지에 엄선된 시리즈 행이 표시됩니다.",
   "Add a TMDB key in Settings to identify the cast.":
     "출연진을 식별하려면 설정에서 TMDB 키를 추가하세요.",
-  "Add a TMDB key in Settings to load Arabic content.":
-    "아랍어 콘텐츠를 불러오려면 설정에서 TMDB 키를 추가하세요.",
   "Add a TMDB key in Settings to see cast, related titles, and trailers here.":
     "출연진, 관련 작품, 예고편을 보려면 설정에서 TMDB 키를 추가하세요.",
-  "Add a TMDB key in Settings to see the cast for every title.":
-    "설정에서 TMDB 키를 추가하면 모든 작품의 출연진을 볼 수 있습니다.",
   "Add a TMDB key in Settings to see the cast, crew and recommendations for every title.":
     "모든 작품의 출연진, 제작진 및 추천을 보려면 설정에서 TMDB 키를 추가하세요.",
   "Add a TMDB key in Settings to see the cast, crew, and details.":
@@ -244,17 +198,11 @@ const catalog01: Record<string, string> = {
   "Add a TMDB key to browse by this filter.": "이 필터로 둘러보려면 TMDB 키를 추가하세요.",
   "Add a TMDB key to export metadata.": "메타데이터를 내보내려면 TMDB 키를 추가하세요.",
   "Add a channel": "채널 추가",
-  "Add a cover image": "표지 이미지 추가",
-  "Add a custom award type": "사용자 지정 어워드 유형 추가",
   "Add a display name first. It is the name shown on your profile.":
     "먼저 표시 이름을 추가하세요. 프로필에 표시되는 이름입니다.",
   "Add a few friends and their watching, ratings, and favorites land here.":
     "친구를 추가하면 친구의 시청 내역, 평점, 즐겨찾기가 여기에 표시됩니다.",
   "Add a list": "목록 하나 추가",
-  "Add a local folder": "로컬 폴더 추가",
-  "Add a manga source": "만화 소스 추가",
-  "Add a manga source to open these": "이 항목을 열려면 만화 소스를 추가하세요",
-  "Add a movie or show to this list...": "이 목록에 영화 또는 시리즈 추가...",
   "Add a playlist": "재생목록 추가",
   "Add a profile for someone else and everyone keeps their own Continue Watching, watch history, and progress.":
     "다른 사람의 프로필을 추가하면 모두가 각자의 이어 보기, 시청 기록, 진행 상황을 유지할 수 있습니다.",
@@ -264,15 +212,10 @@ const catalog01: Record<string, string> = {
     "위에서 시리즈를 추가하면 Harbor가 설정한 조건에 따라 새 에피소드가 방영될 때마다 자동으로 다운로드합니다.",
   "Add a series to auto-download": "자동 다운로드할 시리즈 추가",
   "Add a source": "소스 추가",
-  "Add a tag": "태그 추가",
   "Add a video": "동영상 추가",
   "Add an M3U link or Xtream Codes login": "M3U 링크 또는 Xtream Codes 로그인 추가",
   "Add an M3U or Xtream playlist in Settings → Live TV to use the guide.":
     "가이드를 사용하려면 설정 → Live TV에서 M3U 또는 Xtream 재생목록을 추가하세요.",
-  "Add an MDBList API key to unlock this.": "이 기능을 사용하려면 MDBList API 키를 추가하세요.",
-  "Add an MDBList key above to unlock.": "잠금을 해제하려면 위에 MDBList 키를 추가하세요.",
-  "Add an OMDb key above to unlock this.": "이 기능을 사용하려면 위에 OMDb 키를 추가하세요.",
-  "Add an OMDb key above to unlock.": "잠금을 해제하려면 위에 OMDb 키를 추가하세요.",
   "Add an ad starting at the current time": "현재 시간에 시작하는 광고 추가",
   "Add an image": "이미지 추가",
   "Add anime to your AniList and they show up here, grouped by status and ready to edit.":
@@ -280,80 +223,43 @@ const catalog01: Record<string, string> = {
   "Add anime to your MyAnimeList and they show up here, grouped by status and ready to edit.":
     "MyAnimeList에 애니메이션을 추가하면 상태별로 분류되어 여기에 표시되며 바로 편집할 수 있습니다.",
   "Add another playlist": "다른 재생목록 추가",
-  "Add art to at least one slot to continue.": "계속하려면 하나 이상의 슬롯에 이미지를 추가하세요.",
-  "Add at least one item below.": "아래에 항목을 하나 이상 추가하세요.",
   "Add background": "배경 추가",
   "Add banner": "배너 추가",
-  "Add chapter folders of images, or .cbz / .zip files.":
-    "이미지가 든 챕터 폴더 또는 .cbz / .zip 파일을 추가하세요.",
   "Add element": "요소 추가",
   "Add every addon below to your Stremio account": "아래의 모든 애드온을 Stremio 계정에 추가",
-  "Add favorite": "즐겨찾기 추가",
-  "Add favourite artists": "좋아하는 아티스트 추가",
-  "Add favourite books": "좋아하는 책 추가",
-  "Add favourite games": "좋아하는 게임 추가",
   "Add files from your computer": "컴퓨터에서 파일 추가",
   "Add folder": "폴더 추가",
   "Add friend": "친구 추가",
   "Add friends to see them here.": "친구를 추가하면 여기에 표시됩니다.",
   "Add from URL": "URL에서 추가",
-  "Add from lists": "목록에서 추가",
-  "Add group photo": "그룹 사진 추가",
-  "Add image": "이미지 추가",
   "Add it in Settings → Library & metadata": "설정 → 라이브러리 및 메타데이터에서 추가하세요",
   "Add key": "키 추가",
   "Add list": "목록 추가",
-  "Add people in the Custom calendar manager first, then come back here.":
-    "먼저 사용자 지정 캘린더 관리자에서 인물을 추가한 후 여기로 돌아오세요.",
-  "Add photo": "사진 추가",
   "Add playlist": "재생목록 추가",
   "Add preset": "프리셋 추가",
   "Add profile": "프로필 추가",
-  "Add reference": "참조 추가",
   "Add rule": "규칙 추가",
-  "Add screenshot": "스크린샷 추가",
-  "Add server": "서버 추가",
-  "Add someone by their handle": "핸들로 사용자 추가",
-  "Add source": "소스 추가",
-  "Add source icon": "소스 아이콘 추가",
   "Add status": "상태 추가",
-  "Add tags (anime, horror, cozy...)": "태그 추가(애니메이션, 공포, 힐링...)",
   "Add titles": "콘텐츠 추가",
-  'Add titles with the search above, or hit "Add to list" on any movie or show\'s page.':
-    '위 검색창에서 작품을 추가하거나 영화 또는 프로그램 페이지에서 "목록에 추가"를 누르세요.',
   "Add to AniList": "AniList에 추가",
   "Add to Home Screen": "홈 화면에 추가",
   "Add to MAL": "MAL에 추가",
   "Add to My List": "내 목록에 추가",
-  "Add to Shelf": "서재에 추가",
   "Add to Simkl": "Simkl에 추가",
   "Add to Watchlist": "관심 목록에 추가",
-  "Add to a page": "페이지에 추가",
   "Add to favorites": "즐겨찾기에 추가",
   "Add to list": "목록에 추가",
-  "Add to my list": "내 리스트에 추가",
   "Add to queue": "대기열에 추가",
   "Add to tile {n}": "타일 {n}에 추가",
   "Add to watchlist": "관심 목록에 추가",
   "Add to your watchlist": "관심 목록에 추가",
   "Add to {name}": "{name}에 추가",
-  "Add trusted eBook sources from a Harbor-compatible repository.":
-    "Harbor 호환 저장소에서 신뢰할 수 있는 eBook 소스를 추가합니다.",
-  "Add up to 6 screenshots so people can see your theme in action. Optional, but they sell it.":
-    "스크린샷을 최대 6장 추가하여 테마가 적용된 모습을 보여 주세요. 선택 사항이지만 테마를 돋보이게 합니다.",
-  "Add up to {max} profiles. Enter your handle only, not the full link.":
-    "프로필을 최대 {max}개 추가하세요. 전체 링크가 아닌 핸들만 입력하세요.",
-  "Add up to {max} tags so people can find this in the community.":
-    "커뮤니티에서 쉽게 찾을 수 있도록 태그를 최대 {max}개 추가하세요.",
   "Add your Groq API key in Settings, AI search to use this model.":
     "이 모델을 사용하려면 설정의 AI 검색에서 Groq API 키를 추가하세요.",
   "Add your OpenRouter API key in Settings, AI search to use this model.":
     "이 모델을 사용하려면 설정의 AI 검색에서 OpenRouter API 키를 추가하세요.",
-  "Add your TMDB key in Settings first": "먼저 설정에서 TMDB 키를 추가하세요",
-  "Add your TMDB key in Settings to search.": "검색하려면 설정에서 TMDB 키를 추가하세요.",
   "Add your social links": "소셜 링크 추가",
   "Add {label}": "{label} 추가",
-  "Add {name}": "{name} 추가",
   "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.":
     "Harbor 관심 목록의 제목 {n}개를 Trakt에 추가할까요? Trakt에 이미 있는 제목은 건너뜁니다.",
   "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.#few":
@@ -372,10 +278,7 @@ const catalog01: Record<string, string> = {
   Added: "추가됨",
   'Added to "{name}"': '"{name}"에 추가됨',
   "Added to Harbor": "Harbor에 추가됨",
-  "Added to My List": "내 리스트에 추가됨",
-  "Added to Shelf": "서재에 추가됨",
   "Added to downloads": "다운로드에 추가됨",
-  "Added to library": "라이브러리에 추가됨",
   "Added to new list": "새 목록에 추가됨",
   "Added to stremio-addons.net in the last 14 days": "최근 14일 이내 stremio-addons.net에 추가됨",
   "Added to {page}": "{page}에 추가됨",
@@ -391,7 +294,6 @@ const catalog01: Record<string, string> = {
   "Addon wait time": "애드온 대기 시간",
   Addons: "애드온",
   "Addons ({n})": "애드온 ({n})",
-  "Addons only": "애드온만",
   "Addons you could install": "설치 가능한 애드온",
   Addresses: "주소",
   "Adds Letterboxd and Trakt community ratings to detail pages, covering what OMDb misses.":
@@ -406,12 +308,8 @@ const catalog01: Record<string, string> = {
     "탐색 메뉴에 M3U 및 Xtream 라이브러리용 재생목록 탭을 추가합니다.",
   "Adds a Seasons/Arcs switch on shows that have a story-arc grouping (like One Piece), so you can browse by saga instead of scrolling seasons. Needs a TMDB key. Off by default.":
     "스토리 아크별 그룹이 있는 시리즈(예: One Piece)에 시즌/아크 전환 옵션을 추가하여, 시즌을 계속 스크롤하는 대신 사가별로 탐색할 수 있습니다. TMDB 키가 필요합니다. 기본적으로 꺼져 있습니다.",
-  "Adds a blurred glass effect behind the stream picker panel.":
-    "스트림 선택 패널 뒤에 흐린 유리 효과를 추가합니다.",
   "Adds a row under Continue Watching listing episodes that aired recently for shows you were already watching. Dismiss them one at a time or clear the whole row. Off by default.":
     "이미 시청 중인 시리즈에서 최근 방영된 에피소드를 이어서 시청 아래의 행에 표시합니다. 하나씩 숨기거나 행 전체를 지울 수 있습니다. 기본값은 꺼짐입니다.",
-  "Adds a timer button next to Downloads. Set a time or episode limit from anywhere; playback pauses when it runs out.":
-    "다운로드 옆에 타이머 버튼을 추가합니다. 어디서든 시간 또는 에피소드 제한을 설정할 수 있으며, 시간이 다 되면 재생이 일시정지됩니다.",
   'Adds an "Ask AI" button to search, so you can type things like a plain-language request.':
     '검색에 "AI에게 묻기" 버튼을 추가하여 일상 언어로 요청을 입력할 수 있습니다.',
   "Adds an Identify-song button to the player that recognizes the current music via AudD and shows a Now Playing card. Off by default; needs an AudD key below.":
@@ -421,7 +319,6 @@ const catalog01: Record<string, string> = {
   "Adjust interface scale with wheel": "휠로 인터페이스 배율 조정",
   "Adjusted timing by": "조정된 타이밍",
   Admin: "관리자",
-  Admins: "관리자",
   "Adrenaline Rush": "아드레날린 폭발",
   Adult: "성인",
   "Advance Continue Watching to the next episode": "이어 보기를 다음 에피소드로 넘기기",
@@ -459,8 +356,6 @@ const catalog01: Record<string, string> = {
   "Afternoon Roll": "오후의 연속 재생",
   Age: "나이",
   "Age level": "연령 등급",
-  "Aggregators that search many sources can need 45s or more. Results appear as each addon answers, so a longer wait never delays the fast ones. Raise this if an addon usually shows nothing until you hit refresh a few times.":
-    "여러 소스를 검색하는 통합 애드온은 45초 이상 걸릴 수 있습니다. 각 애드온이 응답하는 즉시 결과가 표시되므로 대기 시간을 늘려도 빠른 애드온은 지연되지 않습니다. 새로 고침을 몇 번 해야 애드온 결과가 표시되는 경우 이 값을 늘리세요.",
   Aired: "방영됨",
   "Aired {date}": "{date} 방영",
   Airing: "방영 중",
@@ -470,19 +365,16 @@ const catalog01: Record<string, string> = {
   Alias: "별칭",
   Align: "정렬",
   "Align to now": "현재 시점에 맞추기",
-  "Align {dir}": "{dir} 정렬",
   Aligned: "맞춤",
   "Aligned here": "여기에 맞춤",
   Alignment: "정렬",
   All: "전체",
   "All Ages": "전 연령",
   "All Done": "모두 완료",
-  "All Extensions": "모든 확장 프로그램",
   "All addons": "모든 애드온",
   "All addons ({n})": "모든 애드온 ({n})",
   "All badges back to default": "모든 배지를 기본값으로 복원",
   "All categories": "모든 카테고리",
-  "All caught up": "최신 챕터까지 모두 읽음",
   "All channels": "모든 채널",
   "All complete": "모두 완료",
   "All content": "모든 콘텐츠",
@@ -494,16 +386,13 @@ const catalog01: Record<string, string> = {
   "All movies": "모든 영화",
   "All of them start on. Take off the ones you do not pay for.":
     "처음에는 모두 켜져 있습니다. 구독하지 않는 서비스는 해제하세요.",
-  "All packs": "모든 팩",
   "All playlists": "모든 재생목록",
   "All releases on GitHub": "GitHub의 모든 릴리스",
   "All reviews": "모든 리뷰",
-  "All selected": "모두 선택됨",
   "All set. Everything below came over from your phone.":
     "설정이 완료되었습니다. 아래의 모든 항목을 휴대폰에서 가져왔습니다.",
   "All shows": "모든 시리즈",
   "All sources": "모든 소스",
-  "All tags": "모든 태그",
   "All times": "전체 기간",
   "All upcoming": "전체 공개 예정작",
   "All upcoming needs a TMDB key": "모든 공개 예정 콘텐츠를 보려면 TMDB 키가 필요합니다",
@@ -525,13 +414,10 @@ const catalog01: Record<string, string> = {
     "AllDebrid에서 캐시 확인 엔드포인트 지원을 중단했으므로 실제로 재생을 누르기 전까지 스트림이 알 수 없음으로 표시될 수 있습니다.",
   "Allow rating movies, shows, and anime directly using the star picker.":
     "별점 선택기로 영화, 시리즈, 애니메이션을 바로 평가할 수 있습니다.",
-  Allowed: "허용됨",
   "Almost done": "거의 다 됐습니다",
   "Almost there": "거의 완료되었습니다",
   "Already have a TMDB login? Sign in and skip ahead. Otherwise press Register and fill in a username, password and email.":
     "이미 TMDB 계정이 있나요? 로그인하고 다음 단계로 넘어가세요. 없다면 등록을 누르고 사용자 이름, 비밀번호, 이메일을 입력하세요.",
-  "Already on the closest match for this release":
-    "이미 이 릴리스와 가장 일치하는 자막을 사용 중입니다",
   "Also Nominated": "함께 후보에 오름",
   "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.":
     "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.",
@@ -545,15 +431,12 @@ const catalog01: Record<string, string> = {
   "Always re-encode when casting (recommended)": "캐스팅 시 항상 재인코딩(권장)",
   "Always show the report button": "신고 버튼 항상 표시",
   "Always stream P2P": "항상 P2P로 스트리밍",
-  "Always yours": "언제나 내 소유",
   "Amazon-style X-Ray: open the cast while you watch and tap anyone for their bio and everything they have been in. On-device face matching to show who is on screen is coming next. Off by default.":
     "Amazon 스타일 X-Ray 기능입니다. 시청 중 출연진을 열고 인물을 누르면 약력과 모든 출연작을 볼 수 있습니다. 화면 속 인물을 식별하는 기기 내 얼굴 대조 기능도 곧 제공됩니다. 기본적으로 꺼져 있습니다.",
   Amber: "호박색",
   Ambience: "분위기",
-  "Ambient screensaver": "앰비언트 화면 보호기",
   "American Epics": "아메리칸 서사시",
   "American History": "미국사",
-  "An API key is needed": "API 키가 필요합니다",
   "An M3U link or Xtream Codes login. Entered on the TV so the credentials stay on it.":
     "M3U 링크 또는 Xtream Codes 로그인입니다. 자격 증명이 TV에만 저장되도록 TV에서 입력합니다.",
   "An XMLTV address to add listings to channels you already have":
@@ -561,22 +444,15 @@ const catalog01: Record<string, string> = {
   "An actor you keep watching": "계속 찾게 되는 배우",
   "An award pack is a single JSON file plus the images it points to. Host both anywhere public (your own server, a GitHub repo, etc.) and share the JSON URL. Harbor only stores the URLs you install, never the images.":
     "어워드 팩은 단일 JSON 파일과 이 파일이 가리키는 이미지로 구성됩니다. 둘 다 공개된 곳(자체 서버, GitHub 저장소 등)에 호스팅하고 JSON URL을 공유하세요. Harbor는 설치한 URL만 저장하며 이미지는 절대 저장하지 않습니다.",
-  "An empty selector before": "앞에 빈 선택자",
   "An error occurred": "오류가 발생했습니다.",
   "Anchor Selection": "앵커 선택",
   "Ancient Civilizations": "고대 문명",
-  "And for the naughty ones: browsing or rating an adult addon never shows on Discord.":
-    "성인용 애드온을 탐색하거나 평가한 활동은 Discord에 절대 표시되지 않습니다.",
   AniList: "AniList",
   "AniList Favorites": "AniList 즐겨찾기",
   "AniList connection": "AniList 연결",
-  "AniList forum threads on anime detail pages.":
-    "애니메이션 상세 페이지의 AniList 포럼 스레드입니다.",
-  "AniList rows": "AniList 행",
   "AniList sync": "AniList 동기화",
   "Animated GIFs are kept as-is to preserve animation, but this one is {size} and the cap is 2 MB. Try a shorter or lower-frame-rate version.":
     "애니메이션 GIF는 애니메이션을 유지하기 위해 원본 그대로 보관되지만, 이 파일의 크기는 {size}이고 한도는 2MB입니다. 더 짧거나 프레임 속도가 낮은 버전을 사용해 보세요.",
-  "Animated GIFs are welcome": "움직이는 GIF도 사용할 수 있습니다",
   "Animated Movies": "애니메이션 영화",
   "Animated Worlds": "애니메이션 세계",
   "Animated backdrop": "움직이는 배경",
@@ -626,12 +502,9 @@ const catalog01: Record<string, string> = {
   "Anime4K presets & modes": "Anime4K 프리셋 및 모드",
   "Anime4K real-time upscaling, smooth motion, and where SVP fits in. All the anime-specific picture enhancements in one place.":
     "Anime4K 실시간 업스케일링, 부드러운 모션 및 SVP 활용 방식을 설정합니다. 애니메이션 전용 화질 향상 기능을 한곳에서 관리할 수 있습니다.",
-  "Anime4K shaders": "Anime4K 셰이더",
   "Anime4K upscaling": "Anime4K 업스케일링",
   "Annie Award": "Annie Award",
   "Annie Awards": "Annie Awards",
-  Annotation: "주석",
-  Announcement: "공지",
   Anonymous: "익명",
   "Another phone is already setting this TV up.": "다른 휴대폰에서 이미 이 TV를 설정하고 있습니다.",
   "Another program already holds this port, usually a Stremio server that is running on this machine. Harbor tried its spare ports too. Stop that server, or leave it running and point Harbor at it in Remote streaming server below.":
@@ -639,14 +512,8 @@ const catalog01: Record<string, string> = {
   "Anti-War": "반전 영화",
   Anticipated: "기대작",
   Any: "모두",
-  "Any CSS: colors, gradients, grid, flex, animations, web fonts via @import from https.":
-    "모든 CSS: 색상, 그라데이션, 그리드, 플렉스, 애니메이션, https에서 @import로 불러오는 웹 글꼴.",
-  "Any HTML layout: headings, paragraphs, lists, tables, sections, divs.":
-    "모든 HTML 레이아웃: 제목, 문단, 목록, 표, 섹션, div.",
   "Any Stremio subtitle addons you have installed are searched here too.":
     "설치한 Stremio 자막 애드온도 여기에서 함께 검색됩니다.",
-  "Any badges.json link works: a raw gist, Pastebin, or repo file. Broken JSON gets auto-repaired.":
-    "모든 badges.json 링크를 사용할 수 있습니다. 원본 gist, Pastebin 또는 저장소 파일을 지원하며, 손상된 JSON은 자동 복구됩니다.",
   "Any country": "모든 국가",
   "Any genre": "모든 장르",
   "Any language": "모든 언어",
@@ -658,12 +525,8 @@ const catalog01: Record<string, string> = {
   "Any new movie": "모든 새 영화",
   "Any new series": "모든 새 시리즈",
   "Any of your {count} tracked people": "추적 중인 {count}명 중 아무나",
-  "Any of your {n} tracked people": "추적 중인 인물 {n}명 중 누구나",
-  "Any of your {n} tracked people#few": "추적 중인 인물 {n}명 중 누구든#few",
-  "Any of your {n} tracked people#one": "추적 중인 인물 {n}명 중 누구든#one",
   "Any quality": "모든 화질",
   "Any rating": "모든 평점",
-  "Any size works, we optimize it": "크기에 상관없이 최적화됩니다",
   "Any source": "모든 소스",
   "Any streamer": "모든 스트리밍 서비스",
   "Anyone can find and join from search": "누구나 검색으로 찾아 가입할 수 있음",
@@ -675,16 +538,12 @@ const catalog01: Record<string, string> = {
     "추적 중인 인물, 장르, 제공업체, 국가 등 사용자 지정 캘린더와 일치하는 모든 항목입니다.",
   "Anything you install here saves to your Stremio account, so your addons are ready when you open Stremio on your phone.":
     "여기에서 설치하는 모든 항목은 Stremio 계정에 저장되므로 휴대폰에서 Stremio를 열어도 애드온을 바로 사용할 수 있습니다.",
-  "Anything you install in Harbor pushes back to your Stremio account so it shows up on mobile too. Sign in via the avatar in the bottom-left of the sidebar.":
-    "Harbor에서 설치한 모든 항목은 Stremio 계정에도 반영되어 모바일에도 표시됩니다. 사이드바 왼쪽 아래의 아바타를 통해 로그인하세요.",
   "Anywhere in Harbor.": "Harbor 어디서나 적용됩니다.",
   App: "앱",
   "App icon": "앱 아이콘",
   "App logo": "앱 로고",
-  "App storage": "앱 저장 공간",
   "Appear offline": "오프라인으로 표시",
   Appearance: "모양",
-  "Appears in the community library once approved.": "승인되면 커뮤니티 라이브러리에 표시됩니다.",
   "Apple TV+": "Apple TV+",
   Applied: "적용됨",
   "Applies only to HDR sources when you play them.": "HDR 소스를 재생할 때만 적용됩니다.",
@@ -697,7 +556,6 @@ const catalog01: Record<string, string> = {
   "Apply SVP to": "SVP 적용 대상",
   "Apply and reload": "적용 후 다시 불러오기",
   "Apply custom subtitle FPS": "사용자 지정 자막 FPS 적용",
-  "Apply custom theme": "사용자 지정 테마 적용",
   "Apply it, then nudge if it's off.": "적용한 후 어긋나면 미세 조정하세요.",
   "Apply now": "지금 적용",
   "Apply {language}": "{language} 적용",
@@ -726,11 +584,9 @@ const catalog01: Record<string, string> = {
   "Ask a grown-up to switch profiles.": "프로필을 전환하려면 보호자에게 요청하세요.",
   "Ask after": "다음 시간 후 묻기",
   "Ask before leaving": "나가기 전에 묻기",
-  "Ask each time": "매번 묻기",
   "Ask if you are still watching": "계속 시청 중인지 묻기",
   "Ask if you're still watching": "계속 시청 중인지 확인",
   "Ask to resume or start over": "이어 보기 또는 처음부터 보기 확인",
-  "Asking AI…": "AI에 묻는 중…",
   "Asking that Harbor to show a code": "Harbor에 코드 표시 요청",
   "Asks first: carry on, or start over.": "먼저 이어서 볼지 처음부터 볼지 묻습니다.",
   Aspect: "화면 비율",
@@ -739,8 +595,6 @@ const catalog01: Record<string, string> = {
   "At Bats": "타수",
   "At least 6 characters.": "6자 이상이어야 합니다.",
   "At least 8 characters": "8자 이상",
-  "Attach a theme you shared before creating this account.":
-    "이 계정을 만들기 전에 공유한 테마를 연결하세요.",
   AudD: "AudD",
   "AudD API token": "AudD API 토큰",
   "AudD · in-player song ID": "AudD · 플레이어 내 노래 식별",
@@ -761,13 +615,11 @@ const catalog01: Record<string, string> = {
   Aurora: "Aurora",
   Australia: "호주",
   Author: "작성자",
-  "Author account": "작성자 계정",
   "Authorize Harbor on AniList": "AniList에서 Harbor 승인",
   "Authorize Harbor on MyAnimeList": "MyAnimeList에서 Harbor 승인",
   "Authorize Harbor on Simkl": "Simkl에서 Harbor 승인",
   "Authorize Harbor on Trakt": "Trakt에서 Harbor 승인",
   Authorized: "인증됨",
-  "Authorized on this device": "이 기기에서 인증됨",
   "Authorized {when}": "{when} 승인됨",
   Auto: "자동",
   "Auto (match video)": "자동(동영상에 맞춤)",
@@ -775,7 +627,6 @@ const catalog01: Record<string, string> = {
   "Auto follows your connection speed.": "자동은 연결 속도에 맞춥니다.",
   "Auto is best for most people. mpv handles the trickiest 4K, HDR, and audio formats.":
     "대부분의 사용자에게는 자동이 가장 좋습니다. mpv는 처리하기 까다로운 4K, HDR 및 오디오 형식을 지원합니다.",
-  "Auto next chapter": "다음 챕터 자동 이동",
   "Auto next episode": "다음 에피소드 자동 재생",
   "Auto sync": "자동 동기화",
   "Auto-adjusts styled (ASS) subtitles so dialogue stays the same size across files, while keeping their colors, fonts, and sign placement.":
@@ -785,11 +636,7 @@ const catalog01: Record<string, string> = {
   "Auto-deploy from Harbor": "Harbor에서 자동 배포",
   "Auto-download": "자동 다운로드",
   "Auto-download new episodes": "새 에피소드 자동 다운로드",
-  "Auto-downloading": "자동 다운로드 중",
-  "Auto-downloading new episodes": "새 에피소드 자동 다운로드 중",
   "Auto-hide the Skip button after": "건너뛰기 버튼 자동 숨김 시간",
-  "Auto-included. No keys, no library, no URLs. Just structural flags so reproductions go faster.":
-    "자동으로 포함됩니다. 키, 라이브러리, URL은 포함되지 않습니다. 문제를 더 빠르게 재현하기 위한 구조적 플래그만 포함됩니다.",
   "Auto-loading the best stream": "최적의 스트림을 자동으로 불러오는 중",
   "Auto-play next episode": "다음 에피소드 자동 재생",
   "Auto-play next episode on the TV": "TV에서 다음 에피소드 자동 재생",
@@ -814,12 +661,10 @@ const catalog01: Record<string, string> = {
   "Autoplay trailer on detail pages": "상세 페이지에서 예고편 자동 재생",
   Availability: "시청 가능 여부",
   Available: "시청 가능",
-  "Available sources": "이용 가능한 소스",
   "Avatars display as squares, so square images fill the tile cleanly. Others are center-cropped.":
     "아바타는 정사각형으로 표시되므로 정사각형 이미지가 타일을 깔끔하게 채웁니다. 다른 이미지는 중앙을 기준으로 잘립니다.",
   "Average /10": "평균 /10",
   "Average /5": "평균 /5",
-  "Average Letterboxd rating out of 5.": "Letterboxd 평균 평점(5점 만점)입니다.",
   "Average time": "평균 시간",
   "Avg ★ {rating}": "평균 ★ {rating}",
   Award: "상",
@@ -840,13 +685,10 @@ const catalog01: Record<string, string> = {
     "어워드는 정해진 목록이 아닙니다. 사용자 지정 어워드 유형을 추가하고 원하는 이름과 이미지를 지정하세요. 기본 트로피와 함께 표시됩니다.",
   Away: "자리 비움",
   "Awkward Hero": "어설픈 영웅",
-  "B / Circle": "B / Circle",
   BAFTA: "BAFTA",
   "BAFTA Awards": "BAFTA상",
   "BAFTA Television": "BAFTA 텔레비전상",
   "BAFTA Television Awards": "BAFTA TV상",
-  "BBCode works: [b] [url] [img] [youtube] [video] [quote]":
-    "사용 가능한 BBCode: [b] [url] [img] [youtube] [video] [quote]",
   "BG Art": "배경 미술",
   BIFA: "BIFA",
   BL: "BL",
@@ -862,18 +704,11 @@ const catalog01: Record<string, string> = {
     "에피소드 도중 나가면 카드에 진행률과 함께 중단한 정확한 프레임이 유지되어, 미리보기 이미지 대신 일시 정지된 화면처럼 보입니다.",
   "Back to Discover": "둘러보기로 돌아가기",
   "Back to addons": "애드온으로 돌아가기",
-  "Back to browse": "탐색으로 돌아가기",
   "Back to collections": "컬렉션으로 돌아가기",
-  "Back to details": "상세 정보로 돌아가기",
-  "Back to eBook actions": "eBook 작업으로 돌아가기",
-  "Back to editing": "편집으로 돌아가기",
   "Back to home": "홈으로 돌아가기",
   "Back to library": "라이브러리로 돌아가기",
-  "Back to lists": "목록으로 돌아가기",
   "Back to relay": "릴레이로 돌아가기",
-  "Back to remote": "리모컨으로 돌아가기",
   "Back to results": "결과로 돌아가기",
-  "Back to sign in": "로그인으로 돌아가기",
   "Back to the window?": "창으로 돌아갈까요?",
   "Back to top": "맨 위로",
   "Back to what's playing": "재생 중인 콘텐츠로 돌아가기",
@@ -885,16 +720,11 @@ const catalog01: Record<string, string> = {
   Backdrop: "배경",
   "Backdrop detail": "배경 이미지 세부 정보",
   "Backdrop reset to default": "배경 이미지를 기본값으로 초기화했습니다",
-  "Backdrop size": "배경 이미지 크기",
   Backdrops: "배경 이미지",
   "Backed up. The current account order is saved in the Backups panel.":
     "백업되었습니다. 현재 계정의 순서가 백업 패널에 저장되었습니다.",
   Background: "배경",
-  "Background color": "배경색",
-  "Background color must be a hex or rgb/hsl value.": "배경색은 hex 또는 rgb/hsl 값이어야 합니다.",
   "Background image": "배경 이미지",
-  "Background image / wallpaper": "배경 이미지 / 배경화면",
-  "Background image must be an https URL.": "배경 이미지는 https URL이어야 합니다.",
   "Background opacity": "배경 불투명도",
   Backing: "배경",
   Backspace: "백스페이스",
@@ -906,8 +736,6 @@ const catalog01: Record<string, string> = {
   "Bad username or password": "사용자 이름 또는 비밀번호가 잘못되었습니다",
   "Badge art": "배지 아트",
   "Badge art back to default": "배지 아트를 기본값으로 복원",
-  "Badge art packs you installed from the community store. Remove one to put its badges back to default.":
-    "커뮤니티 스토어에서 설치한 배지 아트 팩입니다. 팩을 제거하면 해당 배지가 기본값으로 돌아갑니다.",
   "Badge pack": "배지 팩",
   "Badge position": "배지 위치",
   "Badge remaps": "배지 재매핑",
@@ -923,18 +751,15 @@ const catalog01: Record<string, string> = {
   "Bar height": "바 높이",
   "Bar image": "바 이미지",
   "Bar style": "바 스타일",
-  "Basic authentication": "기본 인증",
   "Bass boost": "저음 강화",
   "Be My Valentine": "내 발렌타인이 되어 주세요",
   "Be the first to share a look. Publish a theme and it shows up here for everyone.":
     "가장 먼저 스타일을 공유해 보세요. 테마를 게시하면 모두가 이곳에서 볼 수 있습니다.",
   "Beautiful Monsters": "아름다운 괴물들",
-  "Because you watched": "시청한 콘텐츠를 바탕으로 추천",
   Before: "이전",
   "Before Trilogy": "비포 3부작",
   "Before and after": "전후",
   Behavior: "동작",
-  Behaviour: "동작",
   "Behind the sound": "사운드의 뒷이야기",
   "Beloved, slightly forgotten": "사랑받았지만 조금은 잊힌 작품",
   "Below ratings": "평점 아래",

@@ -5,8 +5,6 @@ const mediaStart: Record<string, string> = {
   "start.ways": "طرق البدء",
   "start.live.playlist": "أضف قائمة تشغيل باستخدام رابط M3U.",
   "start.live.guide": "أضف جدول البرامج لقنواتك.",
-  "start.manga.extensions": "أضف مصادر مانغا من مستودع تثق به.",
-  "start.server": "اربط مكتبة على خادمك الخاص.",
 };
 
 export default mediaStart;

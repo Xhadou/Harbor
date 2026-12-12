@@ -15,8 +15,6 @@ const coverage: Record<string, string> = {
   Activity: "Etkinlik",
   "Actual size on screen": "Ekrandaki gerçek boyut",
   Adaptations: "Uyarlamalar",
-  'Add titles with the search above, or hit "Add to list" on any movie or show\'s page.':
-    'Yukarıdaki aramayla başlık ekleyin veya herhangi bir film ya da dizinin sayfasında "Listeye ekle"ye tıklayın.',
   "Add {label}": "{label} ekle",
   Added: "Eklendi",
   'Added to "{name}"': '"{name}" listesine eklendi',
@@ -31,7 +29,6 @@ const coverage: Record<string, string> = {
   "Almost done": "Neredeyse bitti",
   "Animated backdrop": "Hareketli arka plan",
   Anime4K: "Anime4K",
-  Announcement: "Duyuru",
   Anonymous: "Anonim",
   "Another program already holds this port, usually a Stremio server that is running on this machine. Harbor tried its spare ports too. Stop that server, or leave it running and point Harbor at it in Remote streaming server below.":
     "Bu bağlantı noktası başka bir program tarafından kullanılıyor. Bu genellikle bu makinede çalışan bir Stremio sunucusudur. Harbor yedek bağlantı noktalarını da denedi. Bu sunucuyu durdurun veya çalışır durumda bırakıp aşağıdaki Uzak yayın sunucusu bölümünden Harbor'ı ona yönlendirin.",
@@ -44,7 +41,6 @@ const coverage: Record<string, string> = {
   Availability: "Kullanılabilirlik",
   Available: "Kullanılabilir",
   Awards: "Ödüller",
-  "Back to sign in": "Oturum açmaya dön",
   Backdrops: "Arka plan görselleri",
   Backspace: "Backspace",
   Backups: "Yedekler",
@@ -63,11 +59,9 @@ const coverage: Record<string, string> = {
   Canceled: "İptal edildi",
   Cast: "Oyuncular",
   Catalog: "Katalog",
-  "Change handle": "Kullanıcı adını değiştir",
   Channel: "Kanal",
   Characters: "Karakterler",
   "Checked {done} of {total} episodes.": "{total} bölümden {done} tanesi kontrol edildi.",
-  "Checking availability": "Kullanılabilirlik kontrol ediliyor",
   "Checking {total} episodes for sources.": "{total} bölüm için kaynaklar kontrol ediliyor.",
   Chime: "Çan sesi",
   Choose: "Seç",
@@ -78,17 +72,11 @@ const coverage: Record<string, string> = {
   "Choose who can see the friends on your profile":
     "Profilinizdeki arkadaşları kimlerin görebileceğini seçin",
   Cinematography: "Görüntü yönetimi",
-  "Claim one so people can find you across Harbor.":
-    "İnsanların sizi Harbor genelinde bulabilmesi için bir kullanıcı adı alın.",
   "Clear recent searches": "Son aramaları temizle",
   "Click anywhere to skip": "Atlamak için herhangi bir yere tıklayın",
   Collapse: "Daralt",
-  "Community collections are coming soon": "Topluluk koleksiyonları yakında kullanıma sunulacak",
   Completed: "Tamamlandı",
   Configurable: "Yapılandırılabilir",
-  "Confirm you own this Stremio account ({email}).":
-    "Bu Stremio hesabının ({email}) size ait olduğunu doğrulayın.",
-  "Confirm you own your Stremio account.": "Stremio hesabınızın size ait olduğunu doğrulayın.",
   "Continue Watching at top": "İzlemeye Devam Et bölümü en üstte",
   "Control who can see your friends, activity, and stats.":
     "Arkadaşlarınızı, etkinliğinizi ve istatistiklerinizi kimlerin görebileceğini belirleyin.",
@@ -114,7 +102,6 @@ const coverage: Record<string, string> = {
   DVR: "DVR",
   "Decrease {name}": "{name} değerini azalt",
   "Delete this collection?": "Bu koleksiyon silinsin mi?",
-  'Deleted "{name}"': '"{name}" silindi',
   Descending: "Azalan",
   Description: "Açıklama",
   "Didn't answer": "Yanıt vermedi",
@@ -125,8 +112,6 @@ const coverage: Record<string, string> = {
   Dot: "Nokta",
   Down: "Aşağı",
   "Download episode by episode": "Bölümleri tek tek indir",
-  "Downloaded subtitles can arrive after playback starts. Harbor switches from a temporary track when a stronger release match becomes available.":
-    "İndirilen altyazılar oynatma başladıktan sonra gelebilir. Harbor, sürümle daha iyi eşleşen bir altyazı kullanılabilir olduğunda geçici altyazı parçasından ona geçer.",
   "Drift fixed": "Kayma düzeltildi",
   "Drifting poster wall behind the interface. Turn off on low power devices.":
     "Arayüzün arkasında süzülen afiş duvarı. Düşük güçlü cihazlarda kapatın.",
@@ -162,7 +147,6 @@ const coverage: Record<string, string> = {
     "Yukarıdaki anahtarı açtığınızda adresler ve tarama kodları burada görünür.",
   Folders: "Klasörler",
   Forced: "Zorunlu",
-  "Forgot password ?": "Parolanızı mı unuttunuz?",
   Franchise: "Seri",
   "Friends list": "Arkadaş listesi",
   "From the community": "Topluluktan",
@@ -176,7 +160,6 @@ const coverage: Record<string, string> = {
     "Bir kapak ve arka plan ekleyip sergilemek istediğiniz içerikleri seçin.",
   Grand: "Büyük",
   Grouped: "Gruplandırılmış",
-  Groups: "Gruplar",
   Guide: "Rehber",
   HI: "HI",
   Handle: "Kullanıcı adı",
@@ -189,13 +172,10 @@ const coverage: Record<string, string> = {
   "Harbor in a browser": "Tarayıcıda Harbor",
   "Harbor's full video engine. Plays anything you throw at it.":
     "Harbor'ın tam donanımlı video motoru. Karşısına ne çıkarırsanız oynatır.",
-  "Hide replies": "Yanıtları gizle",
   Highlights: "Öne çıkanlar",
   "Hold to continue": "Devam etmek için basılı tutun",
   "Hold to skip or continue": "Atlamak veya devam etmek için basılı tutun",
-  Horizontal: "Yatay",
   Host: "Ev sahibi",
-  "How people find you across Harbor.": "İnsanların sizi Harbor genelinde nasıl bulacağı.",
   ID: "ID",
   Imported: "İçe aktarıldı",
   "In this collection": "Bu koleksiyonda",
@@ -204,7 +184,6 @@ const coverage: Record<string, string> = {
   "Interface sounds": "Arayüz sesleri",
   Interrupted: "Kesintiye uğradı",
   Invert: "Ters çevir",
-  "Join Harbor": "Harbor'a katıl",
   "Jump back in": "Kaldığınız yerden devam edin",
   Keep: "Koru",
   "Keep the clock on screen when the player is not fullscreen.":
@@ -220,7 +199,6 @@ const coverage: Record<string, string> = {
   "Leave Big Picture": "Big Picture'dan çık",
   Length: "Süre",
   Letters: "Harfler",
-  "Linked to a real Stremio account.": "Gerçek bir Stremio hesabına bağlı.",
   List: "Liste",
   Live: "Canlı",
   Loading: "Yükleniyor",
@@ -228,7 +206,6 @@ const coverage: Record<string, string> = {
   "Loading trailer...": "Fragman yükleniyor...",
   "Loading your library...": "Kütüphaneniz yükleniyor...",
   Local: "Yerel",
-  "Locked until": "Şu zamana kadar kilitli:",
   Logos: "Logolar",
   Look: "Görünüm",
   'Looking for "{q}"': '"{q}" aranıyor',
@@ -258,8 +235,6 @@ const coverage: Record<string, string> = {
   Networks: "Yayın ağları",
   "New collection": "Yeni koleksiyon",
   "New password": "Yeni parola",
-  "No Wi-Fi address yet. Other devices cannot reach this computer.":
-    "Henüz Wi-Fi adresi yok. Diğer cihazlar bu bilgisayara erişemez.",
   "No downloadable episode files were found in this season package. Pick another package.":
     "Bu sezon paketinde indirilebilir bölüm dosyası bulunamadı. Başka bir paket seçin.",
   'No episodes match "{q}"': '"{q}" ile eşleşen bölüm yok',
@@ -267,7 +242,6 @@ const coverage: Record<string, string> = {
   'No matches for "{query}"': '"{query}" için eşleşme yok',
   'No movies match "{query}".': '"{query}" ile eşleşen film yok.',
   "No season package found": "Sezon paketi bulunamadı",
-  "No shared collections yet": "Henüz paylaşılan koleksiyon yok",
   'No shows match "{query}".': '"{query}" ile eşleşen dizi yok.',
   "No source was found for any of these episodes. Try refreshing or another addon.":
     "Bu bölümlerin hiçbiri için kaynak bulunamadı. Yenilemeyi veya başka bir eklenti kullanmayı deneyin.",
@@ -309,14 +283,12 @@ const coverage: Record<string, string> = {
   "Open in Big Picture": "Big Picture'da aç",
   "Opens Stremio in your browser. Works with email, Facebook, and Apple. Harbor never sees your password.":
     "Stremio'yu tarayıcınızda açar. E-posta, Facebook ve Apple ile çalışır. Harbor şifrenizi hiçbir zaman görmez.",
-  "Ownership verified": "Sahiplik doğrulandı",
   "PNG, WEBP, SVG or GIF. Harbor shrinks it to 128px so it stays small on disk.":
     "PNG, WEBP, SVG veya GIF. Harbor, diskte az yer kaplaması için görseli 128px boyutuna küçültür.",
   "Page background": "Sayfa arka planı",
   Paid: "Ücretli",
   Paste: "Yapıştır",
   Pause: "Duraklat",
-  "Pause downloads": "İndirmeleri duraklat",
   Phone: "Telefon",
   PiP: "PiP",
   "Pick what appears on your profile, and the order it shows in.":
@@ -337,16 +309,12 @@ const coverage: Record<string, string> = {
   Popcornmeter: "Popcornmeter",
   Post: "Gönderi",
   Posters: "Posterler",
-  Posting: "Gönderiliyor",
-  Posts: "Gönderiler",
   "Powers everything on this page: the web app, the phone remote, and the manga reader remote.":
     "Bu sayfadaki her şeyi çalıştırır: web uygulaması, telefon kumandası ve manga okuyucu kumandası.",
   Preferring: "Tercih ediliyor",
   Preparing: "Hazırlanıyor",
   Producers: "Yapımcılar",
   Producing: "Yapım aşamasında",
-  "Prove you own a real Stremio account.":
-    "Gerçek bir Stremio hesabına sahip olduğunuzu doğrulayın.",
   Pulse: "Nabız",
   Queue: "Kuyruk",
   Queued: "Kuyruğa alındı",
@@ -386,8 +354,6 @@ const coverage: Record<string, string> = {
   Restored: "Geri yüklendi",
   Results: "Sonuçlar",
   Resume: "Devam et",
-  "Resume downloads": "İndirmeleri sürdür",
-  "Retry downloads": "İndirmeleri yeniden dene",
   Revenue: "Hasılat",
   Review: "İnceleme",
   Ring: "Halka",
@@ -396,11 +362,6 @@ const coverage: Record<string, string> = {
   Save: "Kaydet",
   "Save to my collections": "Koleksiyonlarıma kaydet",
   Saved: "Kaydedildi",
-  "Saved from @{handle}. You can share their link, but only they can list it in the community.":
-    "@{handle} kullanıcısından kaydedildi. Bağlantısını paylaşabilirsiniz ancak toplulukta yalnızca kendisi listeleyebilir.",
-  "Saved on your device, but it couldn't be uploaded for others to see. Try again.":
-    "Cihazınıza kaydedildi ancak başkalarının görebilmesi için yüklenemedi. Tekrar deneyin.",
-  "Saved to your collections": "Koleksiyonlarınıza kaydedildi",
   "Scan with your phone camera, or type the address above.":
     "Telefonunuzun kamerasıyla tarayın veya yukarıdaki adresi yazın.",
   Scanning: "Taranıyor",
@@ -416,11 +377,8 @@ const coverage: Record<string, string> = {
   Seasons: "Sezonlar",
   Servers: "Sunucular",
   Share: "Paylaş",
-  "Shared collections from across Harbor will show up here soon.":
-    "Harbor genelinde paylaşılan koleksiyonlar yakında burada görünecek.",
   "Shift + Arrows": "Shift + Ok tuşları",
   "Short {word} {n} seconds": "{word} {n} saniye kısa",
-  "Show 1 reply": "1 yanıtı göster",
   "Show More info button": "Daha fazla bilgi düğmesini göster",
   "Show a Minecraft card on your profile. Leave the username blank to hide it.":
     "Profilinizde bir Minecraft kartı gösterin. Kartı gizlemek için kullanıcı adını boş bırakın.",
@@ -432,16 +390,11 @@ const coverage: Record<string, string> = {
     "Kartlarda sıra numaralarını gösterin. Sıralamayı belirlemek için aşağıdaki başlıkları sürükleyin.",
   "Show subtitle sync indicator": "Altyazı eşitleme göstergesini göster",
   "Show the Big Picture button": "Big Picture düğmesini göster",
-  "Show the current offset when you adjust subtitle timing with Z or X.":
-    "Altyazı zamanlamasını Z veya X ile ayarlarken mevcut kaydırma değerini gösterin.",
-  "Show {count} replies": "{count} yanıtı göster",
   Showcase: "Vitrin",
   "Showing {name}": "{name} gösteriliyor",
   Shown: "Gösteriliyor",
   "Shown on the card and at the top of the page.": "Kartta ve sayfanın üst kısmında gösterilir.",
   Shows: "Diziler",
-  "Sign in to Harbor to check availability.":
-    "Kullanılabilirliği kontrol etmek için Harbor'da oturum açın.",
   "Sign in to pick up where you left off.": "Kaldığınız yerden devam etmek için oturum açın.",
   "Sign in to upload a custom image.": "Özel bir görsel yüklemek için oturum açın.",
   "Signed in as {username}": "{username} olarak oturum açıldı",
@@ -449,7 +402,6 @@ const coverage: Record<string, string> = {
   Silent: "Sessiz",
   Size: "Boyut",
   "Skip the launch": "Açılışı atla",
-  Socials: "Sosyal bağlantılar",
   Someone: "Birisi",
   "Sound pack: {name}": "Ses paketi: {name}",
   Source: "Kaynak",
@@ -489,13 +441,7 @@ const coverage: Record<string, string> = {
   "Tap the first line of the section you want to fix.":
     "Düzeltmek istediğiniz bölümün ilk repliğine dokunun.",
   "Test controller": "Kumandayı test et",
-  "Test mode: your controller only moves this diagram. Press Esc to stop.":
-    "Test modu: Kumandanız yalnızca bu şemayı kontrol eder. Durdurmak için Esc tuşuna basın.",
   Thanks: "Teşekkürler",
-  "That handle is not valid.": "Bu kullanıcı adı geçerli değil.",
-  "That handle is reserved.": "Bu kullanıcı adı kullanıma kapalı.",
-  "That handle is taken.": "Bu kullanıcı adı alınmış.",
-  "That handle is yours to claim.": "Bu kullanıcı adını alabilirsiniz.",
   "That image could not be used. Try a smaller PNG or WEBP.":
     "Bu görsel kullanılamadı. Daha küçük bir PNG veya WEBP deneyin.",
   "The 20-character key from when you created your account. Paste it or type each block.":
@@ -504,8 +450,6 @@ const coverage: Record<string, string> = {
     "Sağ çubuğun Harbor'da hareket ettirdiği işaretçi. Bir şekil seçin veya kendi görselinizi kullanın.",
   "These episodes are already downloading.": "Bu bölümler zaten indiriliyor.",
   Thickness: "Kalınlık",
-  "This collection does not have any titles in it right now.":
-    "Bu koleksiyonda şu anda hiç içerik yok.",
   "This exact install, served as a web app. Open it on a phone, laptop or TV browser and it streams through this computer.":
     "Bu kurulumun aynısı web uygulaması olarak sunulur. Telefon, dizüstü bilgisayar veya TV tarayıcısında açın; yayın bu bilgisayar üzerinden aktarılır.",
   "This font did not load. Remove it and upload it again.":
@@ -542,13 +486,10 @@ const coverage: Record<string, string> = {
   "Untitled collection": "Adsız koleksiyon",
   Up: "Yukarı",
   Uploads: "Yüklenenler",
-  "Use a different Stremio account": "Farklı bir Stremio hesabı kullan",
   "Use a gamepad or remote to move around Harbor":
     "Harbor'da gezinmek için oyun kumandası veya uzaktan kumanda kullanın",
   Verified: "Doğrulandı",
   Verify: "Doğrula",
-  "Verify ownership": "Sahipliği doğrula",
-  "Verify with Stremio": "Stremio ile doğrula",
   Verifying: "Doğrulanıyor",
   "Verifying...": "Doğrulanıyor...",
   Videos: "Videolar",
@@ -558,7 +499,6 @@ const coverage: Record<string, string> = {
   Watched: "İzlendi",
   "We'll show a one-time recovery key right after you sign up. Save it: it's the only way back in if you forget your password.":
     "Kaydolduktan hemen sonra size tek kullanımlık bir kurtarma anahtarı göstereceğiz. Bu anahtarı kaydedin: Şifrenizi unutursanız hesabınıza yeniden erişmenin tek yolu budur.",
-  "Welcome back": "Tekrar hoş geldiniz",
   "What ties these together? A studio, a mood, a marathon night.":
     "Bunları bir araya getiren ne? Bir stüdyo, bir ruh hâli, bir maraton gecesi.",
   "When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own.":
@@ -573,8 +513,6 @@ const coverage: Record<string, string> = {
   Xbox: "Xbox",
   Year: "Yıl",
   You: "Siz",
-  "You are changing": "Değiştiriyorsunuz",
-  "You can change your handle": "Kullanıcı adınızı değiştirebilirsiniz",
   "You will not be able to change it again for 14 days, and your old handle may be taken by someone else.":
     "14 gün boyunca tekrar değiştiremezsiniz ve eski kullanıcı adınızı başka biri alabilir.",
   "Your Letterboxd watchlist is empty.": "Letterboxd izleme listeniz boş.",
@@ -590,7 +528,6 @@ const coverage: Record<string, string> = {
   Yours: "Size ait",
   active: "aktif",
   added: "eklendi",
-  "after you claim it.": "aldıktan sonra.",
   authenticated: "kimliği doğrulandı",
   avg: "ort.",
   categories: "kategoriler",
@@ -621,7 +558,6 @@ const coverage: Record<string, string> = {
   result: "sonuç",
   results: "sonuç",
   review: "inceleme",
-  "so pick one you'll keep.": "bu yüzden uzun süre kullanacağınız bir ad seçin.",
   something: "bir şey",
   speed: "hız",
   "this season": "bu sezon",
@@ -630,7 +566,6 @@ const coverage: Record<string, string> = {
   to: "ila",
   tomorrow: "yarın",
   watched: "izlendi",
-  yourhandle: "kullanıcıadınız",
   yourname: "adınız",
   "{label} details": "{label} ayrıntıları",
   "{n} / {max}": "{n} / {max}",
@@ -650,8 +585,6 @@ const coverage: Record<string, string> = {
   "500px (recommended)": "500 px (önerilen)",
   "780px (large)": "780 px (büyük)",
   "780px (small)": "780 px (küçük)",
-  "A local folder": "Yerel bir klasör",
-  "Advanced: build a plugin": "İleri düzey: eklenti geliştirin",
   "Also Known As": "Diğer adları",
   "Back in Harbor: Manga > Set up a source > Your server, and paste your server address (for example {localUrl}, or your LAN IP if it runs on another machine, e.g. {lanUrl}).":
     "Harbor'da Manga > Kaynak ayarla > Sunucunuz bölümüne dönün ve sunucu adresinizi yapıştırın (örneğin {localUrl}; sunucu başka bir makinede çalışıyorsa yerel ağ IP adresiniz, örneğin {lanUrl}).",
@@ -659,18 +592,12 @@ const coverage: Record<string, string> = {
   "Couldn't save that font. It may be invalid, or storage is full.":
     "Bu yazı tipi kaydedilemedi. Geçersiz olabilir veya depolama alanı dolu olabilir.",
   "Download and run Suwayomi Server:": "Suwayomi Server'ı indirip çalıştırın:",
-  "Every source you enable in Suwayomi then shows up in Harbor. Suwayomi keeps its extensions updated when a site changes, so they keep working.":
-    "Suwayomi'de etkinleştirdiğiniz her kaynak daha sonra Harbor'da görünür. Suwayomi, bir site değiştiğinde uzantılarını güncel tutar; böylece çalışmaya devam ederler.",
-  "Everything else, through your own server (Suwayomi)":
-    "Diğer her şey, kendi sunucunuz (Suwayomi) üzerinden",
   "Expand {title} image": "{title} görselini büyüt",
-  "Getting manga sources into Harbor": "Harbor'a manga kaynağı ekleme",
   "Harbor also has an experimental plugin runtime. If you want to write a source plugin, see {path} in the Harbor repository. Only install plugins from repositories you trust.":
     "Harbor ayrıca deneysel bir eklenti çalışma zamanı sunar. Bir kaynak eklentisi yazmak istiyorsanız Harbor deposundaki {path} yoluna bakın. Yalnızca güvendiğiniz depolardan eklenti kurun.",
   "Harbor ships no manga and no scrapers. It is a reader. You bring the sources, and what those sources contain belongs to whoever runs them, not to Harbor. There are two ways to add sources.":
     "Harbor, manga veya kazıyıcı içermez; yalnızca bir okuyucudur. Kaynakları siz sağlarsınız ve bu kaynakların içeriği Harbor'a değil, onları işletenlere aittir. Kaynak eklemenin iki yolu vardır.",
   "Import failed": "İçe aktarma başarısız oldu",
-  "It serves a web UI at {url}": "{url} adresinde bir web arayüzü sunar",
   "Manga > Set up a source > Local folder, and choose a folder of manga you already own (CBZ files or folders of images).":
     "Manga > Kaynak ayarla > Yerel klasör bölümüne gidip sahibi olduğunuz mangaların bulunduğu bir klasörü seçin (CBZ dosyaları veya görsel klasörleri).",
   "Native Title": "Orijinal başlık",
@@ -678,23 +605,17 @@ const coverage: Record<string, string> = {
     "{url} adresini bir tarayıcıda açın. Uzantılar / Göz at bölümüne gidin, bir topluluk kaynak deposu ekleyin ve istediğiniz kaynakları kurun (yüzlerce seçenek vardır). Suwayomi, Mihon / Tachiyomi ekosistemiyle aynı uzantı depolarını kullanır.",
   "Press T to chat...": "Sohbet etmek için T'ye basın...",
   "SIMKL rating picker": "SIMKL puan seçici",
-  "Sharing diagnostics": "Tanılama verileri paylaşılıyor",
   "That font is {size} MB. Max is 4 MB.": "Bu yazı tipi {size} MB. En fazla 4 MB olabilir.",
-  "This is how you get hundreds of community sources.":
-    "Yüzlerce topluluk kaynağına böyle erişirsiniz.",
   'Unsupported font type ".{extension}". Use TTF, OTF, WOFF, or WOFF2.':
     '".{extension}" yazı tipi türü desteklenmiyor. TTF, OTF, WOFF veya WOFF2 kullanın.',
-  "#1 this week": "Bu hafta 1. sırada",
   "An unexpected runtime error occurred.": "Beklenmeyen bir çalışma zamanı hatası oluştu.",
   "Code: {code}": "Kod: {code}",
-  "Could not load this request.": "Bu istek yüklenemedi.",
   "Detail:": "Ayrıntı:",
   "Live channel: {group}": "Canlı kanal: {group}",
   "Message: {message}": "İleti: {message}",
   "Path: {path}": "Yol: {path}",
   "Platform: {platform}": "Platform: {platform}",
   "Promise rejection": "Promise reddi",
-  "Staff pick": "Editör seçimi",
   "Time: {time}": "Zaman: {time}",
   "Title: {title}": "Başlık: {title}",
   "Unhandled promise rejection.": "İşlenmeyen promise reddi.",
@@ -782,27 +703,17 @@ const coverage: Record<string, string> = {
   "{name} returned an error ({code}).": "{name} bir hata döndürdü ({code}).",
   "Add as many Jellyfin, Emby, or Plex servers as you use.":
     "Kullandığınız tüm Jellyfin, Emby veya Plex sunucularını ekleyin.",
-  "Add eBook sources from a repository you trust.":
-    "Güvendiğiniz bir depodan eKitap kaynakları ekleyin.",
   "All libraries": "Tüm kitaplıklar",
   "All servers": "Tüm sunucular",
-  "Applied separately to each connection. Cached titles remain available when a server is offline.":
-    "Her bağlantıya ayrı ayrı uygulanır. Sunucu çevrimdışıyken önbelleğe alınmış içerikler kullanılabilir kalır.",
   "Ask every time": "Her seferinde sor",
   "Ask when more than one server has a copy, or always prefer a specific server.":
     "Birden fazla sunucuda kopya varsa sor veya her zaman belirli bir sunucuyu tercih et.",
   "Ask which server": "Hangi sunucunun kullanılacağını sor",
-  "Automatic refresh": "Otomatik yenileme",
   "Available in {name}": "{name} üzerinde kullanılabilir",
-  "Bring your own server-rendered library aboard.":
-    "Kendi sunucunuzdaki medya kitaplığını Harbor'a taşıyın.",
   "Browse addon sources": "Eklenti kaynaklarına göz at",
-  "Build your own library": "Kendi kitaplığınızı oluşturun",
   "Cached titles from this server will also be removed. Your media on the server will not be changed.":
     "Bu sunucudan önbelleğe alınmış içerikler de kaldırılır. Sunucudaki medyanız değiştirilmez.",
   "Choose where to watch": "Nereden izleneceğini seçin",
-  "Choose whether Play asks, prefers this device, online sources, or one of your home servers.":
-    "Oynat'ın size sormasını, bu cihazı, çevrimiçi kaynakları veya ev sunucularınızdan birini tercih etmesini seçin.",
   "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage.":
     "Jellyfin, Emby ve Plex kitaplıklarını bu cihaza bağlayın. Kimlik bilgileri işletim sisteminin güvenli deposunda kalır.",
   "Connect Jellyfin, Emby, or Plex in Streaming sources.":
@@ -815,18 +726,12 @@ const coverage: Record<string, string> = {
   "Connect server": "Sunucu bağla",
   "Connecting to home servers…": "Ev sunucularına bağlanılıyor…",
   "Connecting…": "Bağlanılıyor…",
-  Connections: "Bağlantılar",
   "Copy the X-Plex-Token value from the XML page URL.":
     "XML sayfasının URL'sindeki X-Plex-Token değerini kopyalayın.",
   Disable: "Devre dışı bırak",
-  "Download media": "Medyayı indir",
   "Download selected ({n})": "Seçilenleri indir ({n})",
-  "Edge voices need the Harbor desktop app. Reading with the device voice.":
-    "Edge sesleri için Harbor masaüstü uygulaması gerekir. Cihazın sesiyle okunuyor.",
   "Edit home server": "Ev sunucusunu düzenle",
-  Enrichment: "Zenginleştirme",
   "Every…": "Her…",
-  "Featured book": "Öne çıkan kitap",
   "Harbor does not host any books. Open a folder on this device, install a source extension, or connect your own server. Metadata can describe a book, but a source is what lets Harbor open it.":
     "Harbor hiçbir kitabı barındırmaz. Bu cihazda bir klasör açın, kaynak uzantısı kurun veya kendi sunucunuzu bağlayın. Meta veriler kitabı tanımlayabilir ancak Harbor'ın kitabı açabilmesini sağlayan şey kaynaktır.",
   "Harbor opens Plex in your browser. Your Plex password is never entered in Harbor.":
@@ -857,10 +762,7 @@ const coverage: Record<string, string> = {
   "Prefer online streams": "Çevrimiçi yayınları tercih et",
   "Prefer this device": "Bu cihazı tercih et",
   "Preferred home server": "Tercih edilen ev sunucusu",
-  "Preparing narration audio": "Sesli okuma hazırlanıyor",
-  "Read eBooks in Harbor": "eKitapları Harbor'da okuyun",
   "Refresh interval in days": "Gün cinsinden yenileme aralığı",
-  "Refresh policy": "Yenileme ilkesi",
   "Remove folder?": "Klasör kaldırılsın mı?",
   "Remove server": "Sunucuyu kaldır",
   "Remove {name}?": "{name} kaldırılsın mı?",
@@ -874,10 +776,7 @@ const coverage: Record<string, string> = {
   "Sign in again": "Tekrar oturum aç",
   "Sign in to Plex Web.": "Plex Web'de oturum açın.",
   "Sign in with Plex": "Plex ile oturum aç",
-  "Sign in with Plex — Recommended": "Plex ile oturum aç (önerilir)",
-  "Signed in — enter your server address below": "Oturum açıldı. Sunucu adresinizi aşağıya girin",
   "Switch quality without losing your place.": "Kaldığınız yeri kaybetmeden kaliteyi değiştirin.",
-  "That voice": "O ses",
   "The current stream is still playing. Original remains available.":
     "Geçerli yayın oynatılmaya devam ediyor. Orijinal sürüm kullanılabilir durumda.",
   "This token can be temporary. Sign in with Plex is recommended.":
@@ -887,7 +786,6 @@ const coverage: Record<string, string> = {
   "You haven’t connected a media server": "Henüz bir medya sunucusu bağlamadınız",
   days: "gün",
   "{n} episodes on home servers": "Ev sunucularında {n} bölüm",
-  "{voice} could not be generated. {message}": "{voice} oluşturulamadı. {message}",
   "Direct/debrid": "Doğrudan/debrid",
   "Audio verified": "Sesle doğrulandı",
   "Watchlist overlaps ({n})": "İzleme listesindeki ortak öğeler ({n})",
@@ -908,9 +806,6 @@ const coverage: Record<string, string> = {
   "When the audio and subtitle use different languages, Harbor compares a release-matched subtitle in the audio language. It only offers a fix unless every safety check is measured.":
     "Ses ve altyazı farklı dillerde olduğunda Harbor, ses dilindeki aynı sürümle eşleşen bir altyazıyla karşılaştırır. Tüm güvenlik kontrolleri ölçülmedikçe yalnızca bir düzeltme önerir.",
   "New York Times": "New York Times",
-  "Bestseller lists in the eBook section.": "eBook bölümündeki çok satanlar listeleri.",
-  "New York Times · bestseller lists": "New York Times · çok satanlar listeleri",
-  "NYT Books API key": "NYT Books API anahtarı",
   "Choose whether Harbor prefers direct and debrid sources, peer-to-peer torrents, or shows both.":
     "Harbor'ın doğrudan ve debrid kaynaklarını mı, eşler arası torrentleri mi tercih edeceğini veya ikisini birden mi göstereceğini seçin.",
   "Largest first": "Önce en büyük",
@@ -941,7 +836,6 @@ const coverage: Record<string, string> = {
   "Open the editor to add the movies and shows that belong in this collection.":
     "Bu koleksiyona film ve dizi eklemek için düzenleyiciyi açın.",
   "Search movies and shows to add": "Eklemek için film ve dizi ara",
-  "Search movies, shows, anime": "Film, dizi, anime ara",
   "Powers everything on this page: the web app and the phone remote.":
     "Bu sayfadaki her şeyi çalıştırır: web uygulaması ve telefon kumandası.",
   "Harbor on your other devices: the web app and the phone remote.":

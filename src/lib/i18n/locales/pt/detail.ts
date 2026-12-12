@@ -30,7 +30,6 @@ const detail: Record<string, string> = {
   "Next episode": "Próximo episódio",
   "Next Episode": "Próximo episódio",
   "Previous episode": "Episódio anterior",
-  "Previous Episode": "Episódio anterior",
   "No episodes available for this season.": "Nenhum episódio disponível para esta temporada.",
   "No episodes found for this season.": "Nenhum episódio encontrado para esta temporada.",
   "No sources found for this episode.": "Nenhuma fonte encontrada para este episódio.",

@@ -1,13 +1,10 @@
 const catalogJL: Record<string, string> = {
   "JMAF (detail logo)": "JMAF (विस्तृत लोगो)",
-  "JPEG / PNG / WebP. Big files auto-compress to fit.":
-    "JPEG / PNG / WebP. बड़ी फ़ाइलें जगह के हिसाब से अपने-आप कंप्रेस हो जाती हैं।",
   "JSON (.json)": "JSON (.json)",
   "JSON URL": "JSON URL",
   "JSON cannot be empty": "JSON खाली नहीं हो सकता",
   Japan: "जापान",
   "Japan Media Arts Festival": "जापान मीडिया कला महोत्सव",
-  "Japan's top science-fiction comic honor": "जापान का सर्वोच्च साइंस-फिक्शन कॉमिक सम्मान",
   Japanese: "जापानी",
   "Japanese Cinema": "जापानी सिनेमा",
   "Japanese Films": "जापानी फ़िल्में",
@@ -16,8 +13,6 @@ const catalogJL: Record<string, string> = {
   "Jina API key (optional)": "Jina API कुंजी (वैकल्पिक)",
   "Jina Reader": "Jina रीडर",
   Join: "जुड़ें",
-  "Join Harbor": "Harbor से जुड़ें",
-  "Join group": "ग्रुप से जुड़ें",
   "Join the same network your TV is on, not the guest one.":
     "उसी नेटवर्क से जुड़ें जिससे आपका TV जुड़ा है, गेस्ट नेटवर्क से नहीं।",
   "Join this group to post and see what everyone is watching.":
@@ -47,8 +42,6 @@ const catalogJL: Record<string, string> = {
   "Jump to latest": "सबसे नए पर जाएँ",
   "Jump to live edge": "लाइव पॉइंट पर जाएँ",
   "Jump to now": "मौजूदा समय पर जाएँ",
-  "Jump to page": "पेज पर जाएँ",
-  "Jump to spread": "स्प्रेड पर जाएँ",
   "Jump to start": "शुरुआत पर जाएँ",
   "Jump to the top-bar search from anywhere.": "कहीं से भी टॉप बार के सर्च पर जाएँ।",
   "Just added": "हाल ही में जोड़ा गया",
@@ -102,7 +95,6 @@ const catalogJL: Record<string, string> = {
   "New recovery key": "नई रिकवरी कुंजी",
   Copy: "कॉपी करें",
   Done: "हो गया",
-  "Keep Dolby Vision, HDR10, HLG. Drop SDR.": "Dolby Vision, HDR10, HLG रखें। SDR हटाएँ।",
   "Keep Harbor a click away. Close it to the system tray instead of quitting, and control it from the tray menu. These also mirror into the tray menu live.":
     "Harbor को एक क्लिक की दूरी पर रखें। पूरी तरह बंद करने के बजाय इसे सिस्टम ट्रे में भेजें और ट्रे मेन्यू से कंट्रोल करें। ये बदलाव ट्रे मेन्यू में भी तुरंत दिखाई देते हैं।",
   "Keep Watching": "देखते रहें",
@@ -115,12 +107,8 @@ const catalogJL: Record<string, string> = {
   "Keep editing": "एडिट करना जारी रखें",
   "Keep frames for": "फ़्रेम इतने समय तक रखें",
   "Keep going": "जारी रखें",
-  "Keep going in the manga behind the anime you've been watching":
-    "आप जो ऐनिमे देख रहे हैं, उसके आगे की कहानी मंगा में जारी रखें",
-  "Keep it": "इसे रखें",
   "Keep it under 280 characters": "इसे 280 अक्षरों से कम रखें",
   "Keep it up": "ऐसे ही जारी रखें",
-  "Keep original": "मूल रखें",
   "Keep picking": "चुनते रहें",
   "Keep same source on next episode": "अगले एपिसोड में भी वही स्रोत रखें",
   "Keep setting up": "सेटअप जारी रखें",
@@ -133,10 +121,7 @@ const catalogJL: Record<string, string> = {
   "Keep the next episode visible": "अगला एपिसोड दिखाई देता रहे",
   "Keep the original look but apply your size and position.":
     "मूल रूप बनाए रखें, लेकिन अपना आकार और स्थान लागू करें।",
-  "Keep the original look, scaled by your size. It multiplies the built-in size, so different releases can still differ.":
-    "मूल रूप बनाए रखें और उसे आपके चुने हुए आकार के अनुसार स्केल करें। आपका चुना हुआ आकार बिल्ट-इन आकार के गुणक के रूप में लागू होता है, इसलिए अलग-अलग रिलीज़ का आकार फिर भी अलग हो सकता है।",
   "Keep the presence visible when playback is paused.": "प्लेबैक रुकने पर भी स्टेटस दिखाई देता रहे।",
-  "Keep typing, or paste the full list URL.": "टाइप करते रहें या सूची का पूरा URL पेस्ट करें।",
   "Keep watching": "देखते रहें",
   "Keep your local time visible during fullscreen playback and choose how it looks.":
     "फ़ुलस्क्रीन प्लेबैक के दौरान अपना स्थानीय समय दिखाते रहें और चुनें कि वह कैसा दिखे।",
@@ -154,7 +139,6 @@ const catalogJL: Record<string, string> = {
     "रख लिया गया। आगे बढ़ने पर आपका अकाउंट TV पर उपलब्ध हो जाएगा।",
   "Key rejected. Check it on Library & metadata.": "की स्वीकार नहीं हुई। इसे लाइब्रेरी और मेटाडेटा में जाँचें।",
   Keyboard: "कीबोर्ड",
-  "Keyboard size": "कीबोर्ड का आकार",
   "Kids & Family": "बच्चे और परिवार",
   "Kids profile": "बच्चों की प्रोफ़ाइल",
   "Kids profiles are not available in Big Picture yet.":
@@ -180,7 +164,6 @@ const catalogJL: Record<string, string> = {
   "Kung Fu & Chaos": "कुंग फू और अफ़रा-तफ़री",
   LANGUAGE: "भाषा",
   "LOOK & FEEL": "लुक और फ़ील",
-  LTR: "LTR",
   "Label the subfolders inside the folder you pick, and each one becomes its own set (like Heroes or Cats). Loose images in the folder go to Uploads.":
     "चुने गए फ़ोल्डर के हर सबफ़ोल्डर को नाम दें। हर सबफ़ोल्डर एक अलग सेट बन जाएगा, जैसे हीरोज़ या कैट्स। फ़ोल्डर में सीधे रखी इमेज अपलोड्स में जाएँगी।",
   "Landmark winners in science fiction and fantasy": "साइंस फ़िक्शन और फ़ैंटेसी के प्रतिष्ठित विजेता",
@@ -190,8 +173,6 @@ const catalogJL: Record<string, string> = {
   "Languages & subtitles": "भाषाएँ और सबटाइटल",
   "Languages on the TV": "TV पर भाषाएँ",
   Large: "बड़ा",
-  "Large centered cover on a dark card with the disc behind it.":
-    "गहरे रंग के कार्ड पर बीच में बड़ा कवर, जिसके पीछे डिस्क हो।",
   Larger: "और बड़ा",
   Largest: "सबसे बड़ा",
   "Largest Lead": "सबसे बड़ी बढ़त",
@@ -206,20 +187,15 @@ const catalogJL: Record<string, string> = {
     "पिछला स्रोत असल में अभी तक आपके डीब्रिड पर कैश नहीं हुआ है। दूसरा स्रोत आज़माया जा रहा है।",
   "Last synced {n}s ago.": "पिछली बार {n} सेकंड पहले सिंक हुआ।",
   "Last updated {ago}": "पिछली बार {ago} अपडेट हुआ",
-  "Last watched {when}": "पिछली बार {when} देखा",
   "Late Night": "देर रात",
   "Late Show": "देर रात का शो",
   "Late-night chapters": "देर रात के अध्याय",
-  "Late-night sci-fi crew": "देर रात की साइंस-फ़िक्शन टोली",
   Later: "बाद में",
   Latest: "नवीनतम",
-  "Latest chapter": "नवीनतम अध्याय",
-  "Latest chapters": "नवीनतम अध्याय",
   "Laugh Out Loud": "खुलकर हँसें",
   "Launch straight into Big Picture when Harbor starts": "Harbor शुरू होते ही सीधे बिग पिक्चर खोलें",
   "Launch straight into Big Picture when Harbor starts. Press Esc at any time to leave.":
     "Harbor शुरू होते ही सीधे बिग पिक्चर खोलें। बाहर निकलने के लिए कभी भी Esc दबाएँ।",
-  Layout: "लेआउट",
   "Layout editor": "लेआउट एडिटर",
   "Layout name": "लेआउट का नाम",
   "Layout, time format and volume style apply when you save.":
@@ -237,14 +213,12 @@ const catalogJL: Record<string, string> = {
   "Leave & watch live": "बाहर निकलकर लाइव देखें",
   "Leave Big Picture": "बिग पिक्चर से बाहर निकलें",
   "Leave Big Picture and open settings": "बिग पिक्चर से बाहर निकलकर सेटिंग्स खोलें",
-  "Leave a comment. No links.": "टिप्पणी लिखें। कोई लिंक नहीं।",
   "Leave blank to keep this off. Enter a URL to use a server you run yourself. Private mode below stops all contact either way.":
     "बंद रखने के लिए खाली छोड़ें। अपना सर्वर इस्तेमाल करने के लिए URL दर्ज करें। नीचे का निजी मोड दोनों स्थितियों में हर संपर्क रोक देता है।",
   "Leave empty to use your RPDB key above. Or paste":
     "ऊपर दी गई अपनी RPDB कुंजी इस्तेमाल करने के लिए खाली छोड़ें। या पेस्ट करें",
   "Leave everything below it alone. Scroll down, click {b1}, then {b2}. Copy the long string it shows you (you only see it once) and bring it back here.":
     "इसके नीचे की किसी भी चीज़ को न बदलें। नीचे स्क्रॉल करें, {b1} पर क्लिक करें, फिर {b2} पर। दिखाई देने वाली लंबी स्ट्रिंग कॉपी करें (यह केवल एक बार दिखती है) और यहाँ वापस लाएँ।",
-  "Leave group": "ग्रुप छोड़ें",
   "Leave room": "रूम छोड़ें",
   "Leave setup": "सेटअप छोड़ें",
   "Leave setup?": "सेटअप छोड़ना है?",
@@ -258,7 +232,6 @@ const catalogJL: Record<string, string> = {
   "Leave without saving?": "बिना सेव किए छोड़ें?",
   Left: "बायाँ",
   "Left edge": "बायाँ किनारा",
-  "Left to right": "बाएँ से दाएँ",
   "Leftover installers from past updates, cached trailers, and casting scratch files. Harbor clears old ones on launch, keeping only the most recent installer.":
     "पिछले अपडेट के बचे हुए इंस्टॉलर, कैश किए गए ट्रेलर और कास्टिंग की अस्थायी फ़ाइलें। Harbor शुरू होने पर पुरानी फ़ाइलें मिटा देता है और केवल सबसे नया इंस्टॉलर रखता है।",
   Legal: "कानूनी",
@@ -267,8 +240,6 @@ const catalogJL: Record<string, string> = {
   "Leone, Corbucci, dust and dynamite": "Leone, Corbucci, धूल और डायनामाइट",
   Less: "कम",
   "Less bass": "कम बेस",
-  "Let structural tiers auto-apply": "संरचनात्मक स्तर अपने आप लागू होने दें",
-  "Let the TV keep its own theme": "TV की अपनी थीम ही रहने दें",
   "Let your Discord friends see what you are watching, with the show poster and a live progress bar.":
     "Discord पर अपने दोस्तों को शो के पोस्टर और लाइव प्रोग्रेस बार के साथ यह देखने दें कि आप क्या देख रहे हैं।",
   "Let your Discord friends see what you are watching, with the show poster and a live progress bar. Desktop only, and only your own Discord client is involved (nothing touches a Harbor server).":
@@ -277,7 +248,6 @@ const catalogJL: Record<string, string> = {
     "ऊपरी कवर के बिना पूरे पेज का बैकग्राउंड दिखाएँ।",
   "Let your graphics card do the heavy lifting of decoding video. It saves battery and keeps the CPU cool. Auto is right for almost everyone; only switch if playback looks wrong or won't start.":
     "वीडियो डिकोड करने का भारी काम अपने ग्राफ़िक्स कार्ड को करने दें। इससे बैटरी बचती है और CPU ठंडा रहता है। लगभग सभी के लिए ऑटो सही है; इसे तभी बदलें जब प्लेबैक ठीक न दिखे या शुरू न हो।",
-  "Letter spacing": "अक्षरों के बीच की दूरी",
   Letterboxd: "Letterboxd",
   "Letterboxd Reviews": "Letterboxd समीक्षाएँ",
   "Letterboxd connection": "Letterboxd कनेक्शन",
@@ -291,7 +261,6 @@ const catalogJL: Record<string, string> = {
   "Library & metadata": "लाइब्रेरी और मेटाडेटा",
   "Library and addons will sync in once you're past setup.":
     "सेटअप पूरा होने के बाद लाइब्रेरी और ऐडऑन सिंक हो जाएँगे।",
-  "Library intelligence": "लाइब्रेरी इंटेलिजेंस",
   "Library is empty. Nothing to repair.": "लाइब्रेरी खाली है। ठीक करने के लिए कुछ नहीं है।",
   "Library is everything from Stremio, Trakt, and this device; Hide watched leaves only what you haven't watched yet. History is what you've watched. Local is files on your computer.":
     "लाइब्रेरी में Stremio, Trakt और इस डिवाइस का सारा कंटेंट होता है; “देखे गए छिपाएँ” से केवल वे शीर्षक बचते हैं जिन्हें आपने अभी तक नहीं देखा है। हिस्ट्री में वह होता है जो आपने देखा है। लोकल में आपके कंप्यूटर की फ़ाइलें होती हैं।",
@@ -306,7 +275,6 @@ const catalogJL: Record<string, string> = {
   "Share a collection on the Collections page to show it here.":
     "इसे यहाँ दिखाने के लिए कलेक्शन पेज पर कोई कलेक्शन शेयर करें।",
   "Add a collection": "कलेक्शन जोड़ें",
-  "Library sources": "लाइब्रेरी स्रोत",
   "Library, watch progress, and addon collection sync from this account.":
     "इस अकाउंट से लाइब्रेरी, देखने की प्रगति और ऐडऑन संग्रह सिंक होते हैं।",
   "Library, watch progress, and addons are syncing.": "लाइब्रेरी, देखने की प्रगति और ऐडऑन सिंक हो रहे हैं।",
@@ -318,33 +286,21 @@ const catalogJL: Record<string, string> = {
   "Lighter (w300)": "और हल्का (w300)",
   "Lightest, for weaker cards.": "सबसे हल्का, कमज़ोर ग्राफ़िक्स कार्ड के लिए।",
   "Lights Out": "बत्तियाँ बंद",
-  "Like comment": "टिप्पणी पसंद करें",
   "Like list": "सूची पसंद करें",
   "Liked Films": "पसंद की गई फ़िल्में",
-  "Likely cam": "संभवतः कैम रिकॉर्डिंग",
   Likes: "लाइक",
   "Limit reached": "सीमा पूरी हो गई है",
   "Limited Series & Miniseries": "सीमित सीरीज़ और मिनीसीरीज़",
-  "Line height": "लाइन की ऊँचाई",
   "Line spacing": "पंक्तियों के बीच की दूरी",
-  "Line tracker": "लाइन ट्रैकर",
-  "Line {line}": "लाइन {line}",
-  "Line-free video mode": "लाइन-मुक्त वीडियो मोड",
   "Lineups not available yet.": "लाइनअप अभी उपलब्ध नहीं हैं।",
   Link: "लिंक",
-  "Link Discord": "Discord लिंक करें",
   "Link Letterboxd and the films and lists you keep there show up right here.":
     "Letterboxd कनेक्ट करें और वहाँ रखी आपकी फ़िल्में व सूचियाँ यहीं दिखने लगेंगी।",
   "Link Simkl and everything you watch shows up right here.":
     "Simkl लिंक करें और आप जो कुछ भी देखते हैं, वह यहीं दिखाई देगा।",
-  "Link a title": "कोई शीर्षक लिंक करें",
   "Link and social": "लिंक और सोशल",
   "Link copied": "लिंक कॉपी हो गया",
-  "Linked as {username}": "{username} के रूप में लिंक किया गया",
-  "Linked to a real Stremio account.": "वास्तविक Stremio अकाउंट से लिंक है।",
-  "Linked to your Harbor account.": "आपके Harbor अकाउंट से लिंक है।",
   "Links are not allowed in comments": "टिप्पणियों में लिंक की अनुमति नहीं है",
-  "Links open in a new tab automatically.": "लिंक अपने आप नए टैब में खुलते हैं।",
   "Liquid Glass": "लिक्विड ग्लास",
   "Liquid glass": "लिक्विड ग्लास",
   List: "सूची",
@@ -355,8 +311,6 @@ const catalogJL: Record<string, string> = {
   "List renamed": "सूची का नाम बदला गया",
   "List settings": "सूची की सेटिंग्स",
   "List view": "लिस्ट व्यू",
-  "Listed collections will appear in community browse when that rolls out.":
-    "सामुदायिक ब्राउज़ सुविधा जारी होने पर सूचीबद्ध संग्रह उसमें दिखाई देंगे।",
   Listen: "सुनें",
   Listening: "सुन रहा है",
   "Listening for Harbors": "Harbor की तलाश जारी है",
@@ -365,7 +319,6 @@ const catalogJL: Record<string, string> = {
   Literary: "साहित्यिक",
   Live: "लाइव",
   "Live & Upcoming": "लाइव & आगामी",
-  "Live EPG": "लाइव EPG",
   "Live TV": "लाइव TV",
   "Live TV caches": "लाइव TV कैश",
   "Live TV can't be synced in a watch party, so playing {name} will leave your party. Everyone else can keep watching together.":
@@ -374,28 +327,23 @@ const catalogJL: Record<string, string> = {
   "Live TV reminder": "लाइव TV रिमाइंडर",
   "Live TV source": "लाइव TV स्रोत",
   "Live TV sources": "लाइव TV स्रोत",
-  "Live TV · {scope} · {minutes} min lead": "लाइव TV · {scope} · {minutes} मिनट पहले",
   "Live Wire": "जोश से भरपूर",
   "Live action": "लाइव एक्शन",
   "Live channel": "लाइव चैनल",
   "Live controller preview": "लाइव कंट्रोलर प्रीव्यू",
   "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
     "लाइव फ़ेस स्कैनिंग से डिवाइस पर AI मॉडल लोड होते हैं और प्लेबैक के दौरान RAM, CPU और GPU का इस्तेमाल काफ़ी बढ़ सकता है। अगर Harbor धीमा हो जाए या आपका डिवाइस गर्म हो जाए, तो इसे बंद कर दें।",
-  "Live for everyone": "सभी के लिए लाइव",
   "Live preview": "लाइव प्रीव्यू",
   "Live preview is on. Done and Save both keep what you've picked as your Custom theme. Reset reverts the editor to the saved palette.":
     "लाइव प्रीव्यू चालू है। ‘हो गया’ और ‘सेव’, दोनों आपके चुने हुए विकल्पों को आपकी कस्टम थीम के रूप में रखते हैं। रीसेट करने पर एडिटर सेव किए गए पैलेट पर लौट जाता है।",
   "Live state of Harbor's own P2P engine on this machine.":
     "इस मशीन पर Harbor के अपने P2P इंजन की लाइव स्थिति।",
-  "Live streams that actually work.": "लाइव स्ट्रीम जो सच में काम करती हैं।",
   "Live sync": "लाइव सिंक",
   "Live web": "लाइव वेब",
-  "Live web (Jina Reader)": "लाइव वेब (Jina Reader)",
   "Live-injected into the document. Use it to retheme buttons, change spacing, recolor anything.":
     "दस्तावेज़ में तुरंत लागू किया जाता है। इसका इस्तेमाल बटनों की थीम और स्पेसिंग बदलने या किसी भी चीज़ का रंग बदलने के लिए करें।",
   "Living-room focus, floating glass chrome.":
     "लिविंग रूम को ध्यान में रखकर बनाया गया, फ्लोटिंग ग्लास जैसा इंटरफ़ेस।",
-  "Ln {line}, Col {col}": "Ln {line}, Col {col}",
   "Load a .srt or .ass from your computer": "अपने कंप्यूटर से कोई .srt या .ass लोड करें",
   "Load effect": "लोड इफ़ेक्ट",
   "Load file": "फ़ाइल लोड करें",
@@ -409,25 +357,12 @@ const catalogJL: Record<string, string> = {
   "Loaded {name}": "{name} लोड हुआ",
   Loading: "लोड हो रहा है",
   "Loading Letterboxd…": "Letterboxd लोड हो रहा है…",
-  "Loading book collections…": "किताबों के कलेक्शन लोड हो रहे हैं…",
   "Loading channels…": "चैनल लोड हो रहे हैं…",
-  "Loading chapter": "अध्याय लोड हो रहा है",
-  "Loading chapter list…": "अध्यायों की सूची लोड हो रही है…",
-  "Loading chapter...": "चैप्टर लोड हो रहा है...",
-  "Loading chapters...": "चैप्टर लोड हो रहे हैं...",
-  "Loading chapter…": "अध्याय लोड हो रहा है…",
-  "Loading eBook…": "eBook लोड हो रही है…",
-  "Loading environment details…": "एनवायरनमेंट की जानकारी लोड हो रही है…",
   "Loading episode details...": "एपिसोड की जानकारी लोड हो रही है...",
   "Loading episodes...": "एपिसोड लोड हो रहे हैं...",
-  "Loading extensions...": "एक्सटेंशन लोड हो रहे हैं...",
-  "Loading extensions…": "एक्सटेंशन लोड हो रहे हैं…",
   "Loading favorites from other providers…": "अन्य प्रोवाइडरों से पसंदीदा आइटम लोड हो रहे हैं…",
   "Loading favorites…": "पसंदीदा आइटम लोड हो रहे हैं…",
   "Loading friends' reviews…": "दोस्तों की समीक्षाएँ लोड हो रही हैं…",
-  "Loading groups": "ग्रुप लोड हो रहे हैं",
-  "Loading history": "इतिहास लोड हो रहा है",
-  "Loading models…": "मॉडल लोड हो रहे हैं…",
   "Loading more": "और सामग्री लोड हो रही है",
   "Loading more channels ({n1} of {n2})": "और चैनल लोड हो रहे हैं ({n2} में से {n1})",
   "Loading more channels ({shown} of {total})": "और चैनल लोड हो रहे हैं ({total} में से {shown})",
@@ -441,7 +376,6 @@ const catalogJL: Record<string, string> = {
     "प्रोग्राम सूचियाँ लोड हो रही हैं… इस बीच चैनल चलाने के लिए तैयार हैं।",
   "Loading settings": "सेटिंग्स लोड हो रही हैं",
   "Loading shows...": "शो लोड हो रहे हैं...",
-  "Loading sources...": "स्रोत लोड हो रहे हैं...",
   "Loading subtitle addons…": "सबटाइटल ऐडऑन लोड हो रहे हैं…",
   "Loading the catalog": "कैटलॉग लोड हो रहा है",
   "Loading trailer": "ट्रेलर लोड हो रहा है",
@@ -451,7 +385,6 @@ const catalogJL: Record<string, string> = {
   "Loading your history…": "आपकी हिस्ट्री लोड हो रही है…",
   "Loading your library...": "आपकी लाइब्रेरी लोड हो रही है...",
   "Loading your library…": "आपकी लाइब्रेरी लोड हो रही है…",
-  "Loading your manga sources": "आपके मंगा स्रोत लोड हो रहे हैं",
   "Loading {hostname}": "{hostname} लोड हो रहा है",
   "Loading {label}": "{label} लोड हो रहा है",
   "Loading {name}...": "{name} लोड हो रहा है...",
@@ -465,16 +398,12 @@ const catalogJL: Record<string, string> = {
     "बैकअप फ़ाइल लोड करके उसमें मौजूद सभी चीज़ें ठीक उसी तरह बहाल करता है और आपके बाकी सेटअप को नहीं बदलता। इस डिवाइस पर आपका Stremio साइन-इन जैसा है वैसा ही रहता है।",
   "Loads full-resolution artwork instead of the lighter, softer version.":
     "हल्के और कम शार्प वर्ज़न के बजाय फुल-रिज़ॉल्यूशन आर्टवर्क लोड करता है।",
-  "Loads full-resolution episode artwork (original) instead of lighter w300 images. Turn off for slow connections or low-end devices.":
-    "हल्की w300 इमेज के बजाय फुल-रिज़ॉल्यूशन एपिसोड आर्टवर्क (ओरिजिनल) लोड करता है। धीमे कनेक्शन या कम क्षमता वाले डिवाइसों पर इसे बंद कर दें।",
   "Loads more of the video ahead of time before playing. Smoother on weak connections, uses a little more memory and takes a moment longer to start.":
     "चलाने से पहले वीडियो का बड़ा हिस्सा पहले ही लोड करता है। कमज़ोर कनेक्शन पर प्लेबैक अधिक सुचारू रहता है, लेकिन थोड़ी ज़्यादा मेमोरी लगती है और शुरू होने में थोड़ा अधिक समय लगता है।",
   Local: "लोकल",
   "Local engine": "लोकल इंजन",
   "Local engine address": "लोकल इंजन का पता",
-  "Local folder": "लोकल फ़ोल्डर",
   "Local library": "लोकल लाइब्रेरी",
-  "Local only": "सिर्फ़ लोकल",
   "Local playback preference (Ask / Play local / Stream)":
     "लोकल प्लेबैक प्राथमिकता (पूछें / लोकल चलाएँ / स्ट्रीम करें)",
   "Local storage is full, these ratings live on your account only.":
@@ -489,17 +418,12 @@ const catalogJL: Record<string, string> = {
   "Lock player controls ({binding})": "प्लेयर कंट्रोल लॉक करें ({binding})",
   "Lock sidebar tabs": "साइडबार टैब लॉक करें",
   "Lock to season server": "सीज़न सर्वर पर लॉक करें",
-  "Locked until": "तक लॉक है",
   "Locks only activate once a PIN is set.": "PIN सेट होने के बाद ही लॉक सक्रिय होते हैं।",
-  "Login to Stremio": "Stremio में लॉग इन करें",
   Logo: "लोगो",
   "Logo & app icon": "लोगो & ऐप आइकन",
   "Logo & icon": "लोगो & आइकन",
-  "Logo URL (optional, auto-detected if blank)":
-    "लोगो URL (वैकल्पिक, खाली होने पर अपने-आप पता लगाया जाएगा)",
   "Logo position": "लोगो की स्थिति",
   "Logo reset to default": "लोगो डिफ़ॉल्ट पर रीसेट किया गया",
-  "Logo size": "लोगो का आकार",
   Logos: "लोगो",
   "Logos and backdrops where TMDB comes up empty.": "जब TMDB पर कुछ न मिले, तब लोगो और बैकड्रॉप।",
   "Lone Stars": "अकेले सितारे",
@@ -507,27 +431,22 @@ const catalogJL: Record<string, string> = {
   "Long Balls %": "लंबी गेंदें %",
   "Long string with a colon in it. Copy it. Paste it into the":
     "कोलन वाली लंबी स्ट्रिंग। उसे कॉपी करें। फिर इसमें पेस्ट करें",
-  "Long strip": "लंबी पट्टी",
   "Long-press the box to paste.": "पेस्ट करने के लिए बॉक्स को देर तक दबाएँ।",
   "Long-running comforts and new chapters worth pressing play on.":
     "लंबे समय से सुकून देने वाले शो और नए चैप्टर, जिन्हें चलाने का मन हो।",
   "Longest binge": "सबसे लंबा बिंज",
   Look: "रूप-रंग",
-  "Look any of them up on Charity Navigator": "इनमें से किसी को भी Charity Navigator पर खोजें",
   "Look at your TV.": "अपने TV की ओर देखें।",
   "Look at your TV. It is already showing a new code. Scan that one.":
     "अपने TV को देखें। उस पर पहले से एक नया कोड दिख रहा है। उसे स्कैन करें।",
   "Look offline to others": "दूसरों को ऑफ़लाइन दिखें",
   'Looking for "{q}"': '"{q}" खोज रहे हैं',
-  "Looking for Harbor in your browser, the phone remote, or the manga reader remote? They moved to the Remotes page.":
-    "ब्राउज़र में Harbor, फ़ोन रिमोट या मंगा रीडर रिमोट खोज रहे हैं? इन्हें रिमोट्स पेज पर ले जाया गया है।",
   "Looking for peers…": "पीयर खोजे जा रहे हैं…",
   "Looking for sources": "स्रोत खोजे जा रहे हैं",
   "Looking for sources…": "स्रोत खोजे जा रहे हैं…",
   "Looking for subtitles…": "सबटाइटल खोजे जा रहे हैं…",
   "Looking for who is on screen": "स्क्रीन पर कौन है, यह पता लगाया जा रहा है",
   "Looking...": "खोज रहे हैं...",
-  "Looking…": "खोज रहे हैं…",
   "Looks good": "अच्छा लग रहा है",
   "Looks like a re-configure of {name}. We'll replace the existing entry so you don't end up with two copies.":
     "लगता है {name} को फिर से कॉन्फ़िगर किया जा रहा है। हम मौजूदा एंट्री बदल देंगे, ताकि इसकी दो कॉपियाँ न बनें।",
@@ -544,8 +463,6 @@ const catalogJL: Record<string, string> = {
   "Lower subtitles": "सबटाइटल नीचे करें",
   "Lower the card's interest rate automatically": "कार्ड की ब्याज दर अपने-आप कम हो जाए",
   "Lower volume (hold Shift for big steps).": "वॉल्यूम कम करें (ज़्यादा अंतर से घटाने के लिए Shift दबाए रखें)।",
-  "Loyalties shatter as the survivors realize the enemy has been among them all along.":
-    "जब बचे हुए लोगों को एहसास होता है कि दुश्मन शुरू से उनके बीच था, तो वफ़ादारियाँ टूट जाती हैं।",
   "Lunch-break comedies and slow-cooker dramas, ready when you are.":
     "लंच-ब्रेक कॉमेडी और धीमी आँच पर पके ड्रामा, जब चाहें चलाएँ।",
   "jina_...": "jina_...",
@@ -565,8 +482,6 @@ const catalogJL: Record<string, string> = {
   "limit reached": "सीमा पूरी हो गई",
   lineups: "लाइनअप",
   "link text": "लिंक का टेक्स्ट",
-  "list view": "लिस्ट व्यू",
-  "living library.": "जीवंत लाइब्रेरी.",
   "loading more…": "और लोड किया जा रहा है…",
   local: "लोकल",
   love: "प्यार",

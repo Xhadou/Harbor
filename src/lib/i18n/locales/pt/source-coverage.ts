@@ -13,28 +13,10 @@ const sourceCoverage: Record<string, string> = {
   "101+": "101+",
   "14s": "14 s",
   "20s": "20 s",
-  "Changing the metadata language reloads Harbor so the new language takes effect. Apply when you're done with the options above.":
-    "Alterar o idioma dos metadados recarrega o Harbor para aplicar o novo idioma. Faça a alteração depois de concluir as opções acima.",
   Colored: "Colorido",
-  "Content advisory style": "Estilo do aviso de conteúdo",
-  "Cursor speed": "Velocidade do cursor",
-  "Export your Harbor setup to a single file — pick exactly what goes in. Restore brings back only what the file contains. Your Stremio sign-in is always left out.":
-    "Exporte a configuração do Harbor para um único arquivo e escolha exatamente o que incluir. A restauração recupera apenas o conteúdo desse arquivo. O login do Stremio nunca é incluído.",
-  "How quickly the Harbor cursor moves with the right stick.":
-    "Define a velocidade do cursor do Harbor ao usar o analógico direito.",
-  "Keyboard size": "Tamanho do teclado",
-  "Monochrome (White)": "Monocromático (branco)",
-  "On shows titles in your metadata language (English by default). Off keeps titles in English.":
-    "Quando ativado, mostra os títulos no idioma dos metadados (inglês por padrão). Quando desativado, mantém os títulos em inglês.",
   "Player screen lock": "Bloqueio da tela do player",
   "Show a lock control in the player that blocks mouse, keyboard, remote, and media-key input until you unlock it.":
     "Mostra no player um controle que bloqueia o mouse, o teclado, o controle remoto e as teclas de mídia até ser desbloqueado.",
-  "Size of the controller on-screen keyboard.": "Tamanho do teclado virtual usado com o controle.",
-  "Use color to distinguish severity, or keep every advisory monochrome.":
-    "Use cores para diferenciar a gravidade ou mantenha todos os avisos monocromáticos.",
-  "When a movie or episode starts, briefly show its Common Sense Media parental guide (violence, nudity, profanity, substances) with severity. Fades on its own.":
-    "Ao iniciar um filme ou episódio, mostra brevemente o guia parental do Common Sense Media, com níveis de violência, nudez, linguagem imprópria e substâncias. O aviso desaparece sozinho.",
-  "{n} px/s": "{n} px/s",
   Detecting: "Detectando",
   Continuing: "Em andamento",
   Film: "Filme",
@@ -68,9 +50,6 @@ const sourceCoverage: Record<string, string> = {
   center: "centro",
   right: "direita",
   "Autoplay trailer on detail pages": "Reproduzir trailer automaticamente nas páginas de detalhes",
-  "YOUR FILTERS": "SEUS FILTROS",
-  "Change your handle?": "Alterar seu identificador?",
-  "once every 14 days": "uma vez a cada 14 dias",
   soon: "em breve",
   Sun: "Dom",
   Mon: "Seg",
@@ -149,7 +128,6 @@ const sourceCoverage: Record<string, string> = {
   "Get your free TMDB key": "Obtenha sua chave gratuita do TMDB",
   "Free forever for personal use. No payment, ever.":
     "Gratuita para sempre no uso pessoal. Nenhuma cobrança.",
-  "Bring your own keys": "Use suas próprias chaves",
   "Where you watch from": "De onde você assiste",
   "Sets streaming availability and the Now Playing release window. Pick a country and Harbor offers to match the interface, metadata, subtitle, and audio languages to it.":
     "Define a disponibilidade de streaming e a janela de lançamentos Em cartaz. Escolha um país e o Harbor poderá ajustar os idiomas da interface, dos metadados, das legendas e do áudio.",
@@ -163,7 +141,6 @@ const sourceCoverage: Record<string, string> = {
 
   // Targeted terminology and variant repairs that must win over broad sweep layers.
   "No correction (default)": "Sem correção (padrão)",
-  "Theme preset": "Tema predefinido",
   "No metadata addon detected. Harbor is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.":
     "Nenhum addon de metadados foi detectado. O Harbor está usando o Cinemeta para continuar carregando os títulos, mas reative esta opção a menos que esteja instalando outro addon.",
   "Auto sync": "Sincronização automática",
@@ -174,11 +151,8 @@ const sourceCoverage: Record<string, string> = {
   "Subtitle sync indicator": "Indicador de sincronização da legenda",
   "Sync Offset": "Deslocamento da sincronização",
   "Turn off auto-sync": "Desativar sincronização automática",
-  "Text sync unavailable for embedded tracks":
-    "Sincronização por texto indisponível para faixas incorporadas",
   "Sync unavailable": "Sincronização indisponível",
   "Subtitle sync": "Sincronização de legenda",
-  "Sync options": "Opções de sincronização",
   "Text Sync": "Sincronização por texto",
   "Home layout": "Layout do Início",
   "How the Home page assembles its rails.": "Como a página Início organiza suas fileiras.",
@@ -197,16 +171,10 @@ const sourceCoverage: Record<string, string> = {
   "Home hero shadow": "Sombra do destaque do Início",
   "Home languages": "Idiomas do Início",
   "Home Rail Settings": "Configurações das fileiras do Início",
-  "How dark the gradient behind the featured title on Home is. 100% is the classic look; lower it to let more of the artwork show through.":
-    "Define a intensidade do gradiente atrás do título em destaque no Início. 100% mantém o visual clássico; reduza para mostrar mais da arte.",
   "Marks movies and shows across Home, the catalogs, and detail pages when a matching file already exists in your local library.":
     "Marca filmes e séries no Início, nos catálogos e nas páginas de detalhes quando já existe um arquivo correspondente na biblioteca local.",
   "Movies and shows with a future release date stop appearing in the built-in home catalog rows, so Home only shows what you can watch right now.":
     "Filmes e séries com data de lançamento futura deixam de aparecer nas fileiras de catálogo integradas, para que o Início mostre apenas o que já pode ser assistido.",
-  "Only show titles in these original languages on the Home catalogs. Leave all off to show everything.":
-    "Mostra nos catálogos do Início apenas títulos com estes idiomas originais. Deixe todos desativados para mostrar tudo.",
-  "The quick brown fox jumps over the lazy dog":
-    "Um pequeno jabuti xereta viu dez cegonhas felizes",
   "Picture in Picture": "Imagem sobre imagem",
   "Stream / addons": "Stream / addons",
   "Live action": "Live-action",
@@ -370,24 +338,12 @@ const pluralForms: Record<string, readonly [string, string]> = {
   "After {n} episodes": ["Após {n} episódio", "Após {n} episódios"],
   "All {n} channels loaded": ["{n} canal carregado", "Todos os {n} canais carregados"],
   "All {total} channels loaded": ["{total} canal carregado", "Todos os {total} canais carregados"],
-  "Any of your {n} tracked people": [
-    "Qualquer uma das {n} pessoas que você acompanha",
-    "Qualquer uma das {n} pessoas que você acompanha",
-  ],
   "Back {n} seconds": ["Voltar {n} segundo", "Voltar {n} segundos"],
   "Checking {n} items…": ["Verificando {n} item…", "Verificando {n} itens…"],
   "Fetching {n} items…": ["Buscando {n} item…", "Buscando {n} itens…"],
   "Forward {n} seconds": ["Avançar {n} segundo", "Avançar {n} segundos"],
   "Health for {n} service": ["Status de {n} serviço", "Status de {n} serviços"],
   "Health for {n} services": ["Status de {n} serviço", "Status de {n} serviços"],
-  "Health for {n} services below": [
-    "Status de {n} serviço abaixo",
-    "Status de {n} serviços abaixo",
-  ],
-  "Import {n} JavaScript sources": [
-    "Importar {n} fonte JavaScript",
-    "Importar {n} fontes JavaScript",
-  ],
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.": [
     "Nada para enviar. O {n} item da lista é um anime que o Trakt não consegue acompanhar.",
     "Nada para enviar. Todos os {n} itens da lista são animes que o Trakt não consegue acompanhar.",
@@ -408,14 +364,6 @@ const pluralForms: Record<string, readonly [string, string]> = {
     "Em alta · +{n} estrela em 24 h",
     "Em alta · +{n} estrelas em 24 h",
   ],
-  "Saved harbor-anime-diagnostics.txt ({n} entries). Send us that file.": [
-    "harbor-anime-diagnostics.txt salvo ({n} entrada). Envie esse arquivo para nós.",
-    "harbor-anime-diagnostics.txt salvo ({n} entradas). Envie esse arquivo para nós.",
-  ],
-  "Saved {n} entries to {path}. Send us that file.": [
-    "{n} entrada salva em {path}. Envie esse arquivo para nós.",
-    "{n} entradas salvas em {path}. Envie esse arquivo para nós.",
-  ],
   "Search {n} EPG channels": ["Pesquisar {n} canal do EPG", "Pesquisar {n} canais do EPG"],
   "Search {n} channels": ["Pesquisar {n} canal", "Pesquisar {n} canais"],
   "Search {n} favorite": ["Pesquisar {n} favorito", "Pesquisar {n} favoritos"],
@@ -433,15 +381,10 @@ const pluralForms: Record<string, readonly [string, string]> = {
     "Você chegou ao fim · {n} addon",
     "Você chegou ao fim · {n} addons",
   ],
-  "in {n} weeks": ["em {n} semana", "em {n} semanas"],
   "{avg} avg · {n} rated": ["média {avg} · {n} avaliação", "média {avg} · {n} avaliações"],
   "{count} community ratings on stremio-addons.net": [
     "{count} avaliação da comunidade no stremio-addons.net",
     "{count} avaliações da comunidade no stremio-addons.net",
-  ],
-  "{count} films, in the order you picked them. Nothing plays until you start.": [
-    "{count} filme, na ordem escolhida. Nada é reproduzido até você iniciar.",
-    "{count} filmes, na ordem escolhida. Nada é reproduzido até você iniciar.",
   ],
   "{count} friends in common": ["{count} amigo em comum", "{count} amigos em comum"],
   "{label} · {n} collection": ["{label} · {n} coleção", "{label} · {n} coleções"],
@@ -458,8 +401,6 @@ const pluralForms: Record<string, readonly [string, string]> = {
   ],
   "{n} award": ["{n} prêmio", "{n} prêmios"],
   "{n} awards": ["{n} prêmio", "{n} prêmios"],
-  "{n} chapter": ["{n} capítulo", "{n} capítulos"],
-  "{n} chapters": ["{n} capítulo", "{n} capítulos"],
   "{n} countries": ["{n} país", "{n} países"],
   "{n} country": ["{n} país", "{n} países"],
   "{n} day ago": ["há {n} dia", "há {n} dias"],
@@ -470,10 +411,6 @@ const pluralForms: Record<string, readonly [string, string]> = {
   "{n} files": ["{n} arquivo", "{n} arquivos"],
   "{n} film": ["{n} filme", "{n} filmes"],
   "{n} films": ["{n} filme", "{n} filmes"],
-  "{n} frame stored. Wiping rebuilds them next time you watch.": [
-    "{n} quadro armazenado. A limpeza o recria na próxima reprodução.",
-    "{n} quadros armazenados. A limpeza os recria na próxima reprodução.",
-  ],
   "{n} genre": ["{n} gênero", "{n} gêneros"],
   "{n} genres": ["{n} gênero", "{n} gêneros"],
   "{n} item": ["{n} item", "{n} itens"],
@@ -501,13 +438,7 @@ const pluralForms: Record<string, readonly [string, string]> = {
   ],
   "{n} source": ["{n} fonte", "{n} fontes"],
   "{n} sources": ["{n} fonte", "{n} fontes"],
-  "{n} sources available": ["{n} fonte disponível", "{n} fontes disponíveis"],
   "{n} tab": ["{n} aba", "{n} abas"],
-  "{n} tab locked": ["{n} aba bloqueada", "{n} abas bloqueadas"],
-  "{n} tab requires this profile's PIN.": [
-    "{n} aba exige o PIN deste perfil.",
-    "{n} abas exigem o PIN deste perfil.",
-  ],
   "{n} tabs": ["{n} aba", "{n} abas"],
   "{n} tabs locked": ["{n} aba bloqueada", "{n} abas bloqueadas"],
   "{n} tabs require this profile's PIN.": [
@@ -521,10 +452,6 @@ const pluralForms: Record<string, readonly [string, string]> = {
     "{n} títulos precisam de revisão. Ajude-nos a identificá-los.",
   ],
   "{n} titles together": ["{n} título junto", "{n} títulos juntos"],
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.": [
-    "{n} solicitação de rastreador bloqueada nesta sessão. O Harbor não envia telemetria.",
-    "{n} solicitações de rastreador bloqueadas nesta sessão. O Harbor não envia telemetria.",
-  ],
   "{n} votes": ["{n} voto", "{n} votos"],
   "{n} winner": ["{n} vencedor", "{n} vencedores"],
   "{n} winners": ["{n} vencedor", "{n} vencedores"],

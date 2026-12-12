@@ -8,9 +8,6 @@ const settingsRefinements: Record<string, string> = {
   "Prefer IMDb IDs for anime": "Prefer IMDb IDs for anime",
   "Use IMDb IDs for anime stream searches when a verified mapping is available. Otherwise, use the usual anime IDs.":
     "Use IMDb IDs for anime stream searches when a verified mapping is available. Otherwise, use the usual anime IDs.",
-  "Playback cache folder": "Playback cache folder",
-  "Temporary video buffering, including debrid streams. Applies when playback restarts; existing files stay in their current folder.":
-    "Temporary video buffering, including debrid streams. Applies when playback restarts; existing files stay in their current folder.",
   "1 option formatted correctly": "1 option formatted correctly",
   "1. Open Movies\n2. Select a title\n3. Press Play\n4. Describe what happens":
     "1. Open Movies\n2. Select a title\n3. Press Play\n4. Describe what happens",
@@ -20,8 +17,6 @@ const settingsRefinements: Record<string, string> = {
   "A little more you.": "A little more you.",
   "A small card with artwork beside the song title.":
     "A small card with artwork beside the song title.",
-  "A small steamboat makes its way down the river.":
-    "A small steamboat makes its way down the river.",
   "About {service}": "About {service}",
   "Account & setup": "Account & setup",
   "Activity from adult addons is never shown on Discord.":
@@ -33,8 +28,6 @@ const settingsRefinements: Record<string, string> = {
     "Add a timer beside Downloads. Pause playback after a set time or number of episodes.",
   "Add an API key to use this source.": "Add an API key to use this source.",
   "Add language": "Add language",
-  "Add screenshots, a short recording, or a player log to help explain the problem.":
-    "Add screenshots, a short recording, or a player log to help explain the problem.",
   "Add {language}": "Add {language}",
   "Adds definition to edges. High values can create visible halos.":
     "Adds definition to edges. High values can create visible halos.",
@@ -52,7 +45,6 @@ const settingsRefinements: Record<string, string> = {
     "Adjusts middle tones to make dark scenes easier to see.",
   "Adjusts the difference between dark and light areas.":
     "Adjusts the difference between dark and light areas.",
-  "All hands on deck": "All hands on deck",
   "All languages have been added.": "All languages have been added.",
   "All subtitle sources use the same preferred language order.":
     "All subtitle sources use the same preferred language order.",
@@ -76,7 +68,6 @@ const settingsRefinements: Record<string, string> = {
   "Applying P2P setting…": "Applying P2P setting…",
   "Areas where data already exists let you choose how to combine it.":
     "Areas where data already exists let you choose how to combine it.",
-  Attachments: "Attachments",
   Automatic: "Automatic",
   Avatar: "Avatar",
   "Awards cache": "Awards cache",
@@ -99,7 +90,6 @@ const settingsRefinements: Record<string, string> = {
     "Build a named filter once, then apply it in the source picker to trim a noisy stream list down to exactly what you want.",
   "Buster Keaton sets off to recover his stolen locomotive.":
     "Buster Keaton sets off to recover his stolen locomotive.",
-  Canvas: "Canvas",
   "Captions and quiet hints": "Captions and quiet hints",
   "Cards need a TMDB key.": "Cards need a TMDB key.",
   "Cards need an MDBList key.": "Cards need an MDBList key.",
@@ -126,8 +116,6 @@ const settingsRefinements: Record<string, string> = {
     "Choose a profile to switch. Use the pencil to edit its details and access settings.",
   "Choose a starting point, then adjust it below.":
     "Choose a starting point, then adjust it below.",
-  "Choose a theme for Big Picture on your TV, or copy this computer's colors.":
-    "Choose a theme for Big Picture on your TV, or copy this computer's colors.",
   "Choose an image file first.": "Choose an image file first.",
   "Choose the calendars to follow. A release appears once in your alerts, even if several calendars list it.":
     "Choose the calendars to follow. A release appears once in your alerts, even if several calendars list it.",
@@ -210,10 +198,7 @@ const settingsRefinements: Record<string, string> = {
     "Couldn't copy the address. Select it above and copy it manually.",
   "Couldn't reach Harbor. Check your connection and try again.":
     "Couldn't reach Harbor. Check your connection and try again.",
-  "Covers everything. The taskbar is hidden.": "Covers everything. The taskbar is hidden.",
   "Create a stream filter": "Create a stream filter",
-  "Create a theme or share one you've made with the Harbor community.":
-    "Create a theme or share one you've made with the Harbor community.",
   "Create my account": "Create my account",
   "Create profiles for the people who use Harbor. Each can have its own appearance, settings, and PIN.":
     "Create profiles for the people who use Harbor. Each can have its own appearance, settings, and PIN.",
@@ -231,15 +216,12 @@ const settingsRefinements: Record<string, string> = {
     "Describe what Harbor did instead, including any message on screen.",
   "Device compatibility": "Device compatibility",
   "Discovery languages": "Discovery languages",
-  "Down the river": "Down the river",
   "Download more of a video ahead of playback to help prevent pauses on an unstable connection.":
     "Download more of a video ahead of playback to help prevent pauses on an unstable connection.",
   "Download started": "Download started",
   "Download started for {name}.": "Download started for {name}.",
   "Download {name}": "Download {name}",
-  "Drop attachments here, or click to browse": "Drop attachments here, or click to browse",
   "Edit {label}": "Edit {label}",
-  "Edit {label} color": "Edit {label} color",
   "Elapsed and total": "Elapsed and total",
   "Email address or Discord handle": "Email address or Discord handle",
   "Enable P2P streaming to run the local engine self-test.":
@@ -279,14 +261,9 @@ const settingsRefinements: Record<string, string> = {
     "Get release alerts in Discord or Telegram. Connect a destination, then choose the sources and rules for your alerts.",
   "Good picture quality with moderate graphics use. Recommended for most computers.":
     "Good picture quality with moderate graphics use. Recommended for most computers.",
-  "Handles are at least {count} characters.": "Handles are at least {count} characters.",
-  "Handles are at most {count} characters.": "Handles are at most {count} characters.",
   "Handles can use letters, numbers, and single hyphens only.":
     "Handles can use letters, numbers, and single hyphens only.",
-  "Handles cannot contain two hyphens in a row.": "Handles cannot contain two hyphens in a row.",
-  "Handles cannot start or end with a hyphen.": "Handles cannot start or end with a hyphen.",
   "Handles need at least 3 characters.": "Handles need at least 3 characters.",
-  "Handles need at least one letter.": "Handles need at least one letter.",
   "Harbor Discover showing Steamboat Willie and The General":
     "Harbor Discover showing Steamboat Willie and The General",
   "Harbor checks the receiving device and uses ffmpeg when the stream needs conversion.":
@@ -308,12 +285,10 @@ const settingsRefinements: Record<string, string> = {
     "Harbor's licence, the projects it is built on, and the people and services that make it possible.",
   "Harbor's remote server isn't responding on port {WEB_PORT}. Check that the desktop server is running, or turn this setting off and on to restart it.":
     "Harbor's remote server isn't responding on port {WEB_PORT}. Check that the desktop server is running, or turn this setting off and on to restart it.",
-  "Harbor, with a few classics.": "Harbor, with a few classics.",
   "Help & about": "Help & about",
   "Hex color": "Hex color",
   "Hide suspicious files, mismatched releases, likely camera recordings and trailers. Also check file sizes and season packs.":
     "Hide suspicious files, mismatched releases, likely camera recordings and trailers. Also check file sizes and season packs.",
-  "Hide {name} from navigation": "Hide {name} from navigation",
   "High loads sharper artwork. Choose Balanced if browsing feels slow. This does not affect video quality.":
     "High loads sharper artwork. Choose Balanced if browsing feels slow. This does not affect video quality.",
   "How long Harbor waits for each addon to return results.":
@@ -333,8 +308,6 @@ const settingsRefinements: Record<string, string> = {
     "If the remote server is unavailable, stop playback instead of streaming over P2P from this device.",
   "If your TV cuts off the edges, add a margin to keep everything visible.":
     "If your TV cuts off the edges, add a margin to keep everything visible.",
-  "Images, videos, TXT or LOG files. Up to {count} files, 100 MB each.":
-    "Images, videos, TXT or LOG files. Up to {count} files, 100 MB each.",
   "Included with your report: app and device details, enabled-service counts, the player check, and recent error messages.":
     "Included with your report: app and device details, enabled-service counts, the player check, and recent error messages.",
   "Install SVP and check again before enabling it.":
@@ -394,10 +367,8 @@ const settingsRefinements: Record<string, string> = {
     "Match downloaded subtitles to the audio in the mpv player. Embedded subtitle tracks keep their existing timing.",
   "Match streams marked as cached or already in your debrid library.":
     "Match streams marked as cached or already in your debrid library.",
-  "Maximum memory used for buffered video.": "Maximum memory used for buffered video.",
   "Maximum size (GB)": "Maximum size (GB)",
   Merge: "Merge",
-  "Minimize to preview (Ctrl/Cmd + P)": "Minimize to preview (Ctrl/Cmd + P)",
   "Minimum seeders": "Minimum seeders",
   Motion: "Motion",
   "Move earlier": "Move earlier",
@@ -406,7 +377,6 @@ const settingsRefinements: Record<string, string> = {
   "Move {name} up": "Move {name} up",
   "No custom options. Harbor uses your video settings.":
     "No custom options. Harbor uses your video settings.",
-  "No default profile": "No default profile",
   "No preferences selected. Edit this filter to choose the streams you prefer.":
     "No preferences selected. Edit this filter to choose the streams you prefer.",
   "No preferences selected. This filter matches every stream.":
@@ -452,19 +422,15 @@ const settingsRefinements: Record<string, string> = {
     "Please check the details you entered and try again.",
   "Please choose a different name.": "Please choose a different name.",
   "Please sign in again to continue.": "Please sign in again to continue.",
-  "Poster cards": "Poster cards",
   "Prepares cached debrid sources while you browse the picker so Play can start sooner. May create or update transfers on your debrid account before you press Play. P2P sources are excluded.":
     "Prepares cached debrid sources while you browse the picker so Play can start sooner. May create or update transfers on your debrid account before you press Play. P2P sources are excluded.",
   "Preparing {name}…": "Preparing {name}…",
   "Preview artwork": "Preview artwork",
-  "Primary text you read": "Primary text you read",
   "Processes video while it plays. Uses extra graphics power.":
     "Processes video while it plays. Uses extra graphics power.",
   "Profile preferences": "Profile preferences",
   "Put your preferred language first. The TV tries the others in order.":
     "Put your preferred language first. The TV tries the others in order.",
-  "Reduce judder during camera movement. The comparison below illustrates the effect.":
-    "Reduce judder during camera movement. The comparison below illustrates the effect.",
   "Reduces video processing to help older computers play smoothly and use less power.":
     "Reduces video processing to help older computers play smoothly and use less power.",
   "Remap the art for every format badge, write your own match rules, and import packs from the community.":
@@ -515,7 +481,6 @@ const settingsRefinements: Record<string, string> = {
     "Search SUBDL for subtitles in multiple languages. Requires an API key.",
   "Search the Subsource community database. Requires an API key.":
     "Search the Subsource community database. Requires an API key.",
-  "Secondary copy sits here": "Secondary copy sits here",
   "See the resolution, HDR format and audio while you watch.":
     "See the resolution, HDR format and audio while you watch.",
   "See what Harbor stores on this computer and clear caches when you want the space back.":
@@ -533,7 +498,6 @@ const settingsRefinements: Record<string, string> = {
     "Set up your television from here. Everything on this page is written to your Harbor account and picked up by Big Picture on the TV, so you never have to type on a remote.",
   "Sets the age level for the kids space.": "Sets the age level for the kids space.",
   "Setting up SVP…": "Setting up SVP…",
-  "Share your style": "Share your style",
   "Shared preferences": "Shared preferences",
   "Sharpen lines and clean up color gradients in anime. Enable Anime4K to download its shader pack and choose a preset.":
     "Sharpen lines and clean up color gradients in anime. Enable Anime4K to download its shader pack and choose a preset.",
@@ -543,8 +507,6 @@ const settingsRefinements: Record<string, string> = {
     "Show a badge and frame rate while Anime4K is running.",
   "Show a green dot on the player's subtitle button when subtitles are active.":
     "Show a green dot on the player's subtitle button when subtitles are active.",
-  "Show a laurel tab on award-winning titles. Choose its position below.":
-    "Show a laurel tab on award-winning titles. Choose its position below.",
   "Show all results returned by addons, including releases that do not match or may be suspicious.":
     "Show all results returned by addons, including releases that do not match or may be suspicious.",
   "Show complete addon descriptions in the Stremio picker, downloads, and Big Picture.":
@@ -559,7 +521,6 @@ const settingsRefinements: Record<string, string> = {
     "Show translated names in the language selected above. Turn off to keep original titles.",
   "Show two subtitle languages at once. Useful for learning a language or watching together.":
     "Show two subtitle languages at once. Useful for learning a language or watching together.",
-  "Show {name} in navigation": "Show {name} in navigation",
   "Shows elapsed time and how much is left.": "Shows elapsed time and how much is left.",
   "Shows elapsed time and the full duration.": "Shows elapsed time and the full duration.",
   "Shows elapsed time without a second time label.":
@@ -591,7 +552,6 @@ const settingsRefinements: Record<string, string> = {
   "Start eligible peer-to-peer streams without asking for confirmation each time.":
     "Start eligible peer-to-peer streams without asking for confirmation each time.",
   "Start with data from {name}": "Start with data from {name}",
-  "Starter added": "Starter added",
   "Startup & system": "Startup & system",
   "Stops playback when the daily limit is reached. A parent PIN lets you allow more time.":
     "Stops playback when the daily limit is reached. A parent PIN lets you allow more time.",
@@ -647,8 +607,6 @@ const settingsRefinements: Record<string, string> = {
     "That username is already taken. Try a different one.",
   "That verification attempt expired. Start it again.":
     "That verification attempt expired. Start it again.",
-  "The captain interrupts a quiet morning at the wheel.":
-    "The captain interrupts a quiet morning at the wheel.",
   "The handful of settings most people set once.": "The handful of settings most people set once.",
   "The handful of settings most people set once. Sign in, choose how Play behaves, and pick your look.":
     "The handful of settings most people set once. Sign in, choose how Play behaves, and pick your look.",
@@ -711,8 +669,6 @@ const settingsRefinements: Record<string, string> = {
     "Used only if we need one more detail to reproduce the bug.",
   "Uses SVP to smooth motion inside Harbor's player. Install SVP once; Harbor uses its engine and opens SVP Manager when needed.":
     "Uses SVP to smooth motion inside Harbor's player. Install SVP once; Harbor uses its engine and opens SVP Manager when needed.",
-  "Uses SVP's motion engine through VapourSynth. Restart playback to apply.":
-    "Uses SVP's motion engine through VapourSynth. Restart playback to apply.",
   "Uses the graphics card when supported, with a processor fallback. Recommended for most computers.":
     "Uses the graphics card when supported, with a processor fallback. Recommended for most computers.",
   "Uses the modern GPU renderer for higher-quality video processing.":
@@ -760,7 +716,6 @@ const settingsRefinements: Record<string, string> = {
   "Your {n} custom shortcuts will return to their defaults.":
     "Your {n} custom shortcuts will return to their defaults.",
   code: "code",
-  "each poster": "each poster",
   "on hover": "on hover",
   "poster image": "poster image",
   username: "username",
@@ -769,18 +724,13 @@ const settingsRefinements: Record<string, string> = {
     "{app} is open source. Browse existing fixes or contribute a patch for the problem you found.",
   "{key} is used for {action}. Press another key or cancel.":
     "{key} is used for {action}. Press another key or cancel.",
-  "{label} color": "{label} color",
   "{name} cleared": "{name} cleared",
-  "{name} is not an image, video, or text log.": "{name} is not an image, video, or text log.",
   "{name} will be removed. Alerts from your other rules will continue.":
     "{name} will be removed. Alerts from your other rules will continue.",
   "{n} options formatted correctly": "{n} options formatted correctly",
   "{seconds} seconds": "{seconds} seconds",
   "{used} used within a {quota} storage allowance. Video downloads and other files on disk are not included.":
     "{used} used within a {quota} storage allowance. Video downloads and other files on disk are not included.",
-  "Public-domain books for the eBook library.": "Public-domain books for the eBook library.",
-  "Searchable catalog for Project Gutenberg books.":
-    "Searchable catalog for Project Gutenberg books.",
   "Game metadata, artwork and release dates.": "Game metadata, artwork and release dates.",
   "Live scores, schedules and standings.": "Live scores, schedules and standings.",
   "Sports metadata, fixtures and results.": "Sports metadata, fixtures and results.",
