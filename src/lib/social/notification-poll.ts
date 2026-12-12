@@ -1,4 +1,5 @@
 import { socialGet } from "./client";
+import { createRateLimitBackoff, rateLimitDelayOf } from "./rate-limit";
 import { fetchPendingRequests, type PendingRequest } from "./friends";
 import {
   fetchAllNotifications,
@@ -23,6 +24,19 @@ export function msUntilNextPoll(lastAt: number, now: number, active: boolean): n
   return Math.max(0, lastAt + pollIntervalMs(active) - now);
 }
 
+// A 429 on any of the calls holds every poll back for the time the service asked (at most ten
+// minutes), so a refocus or a timer cannot keep asking while it is limiting this account.
+const pollBackoff = createRateLimitBackoff();
+
+export function forgetPollBackoff(): void {
+  pollBackoff.clear();
+}
+
+/** The interval since the last poll, or the rest of a 429 wait if that is longer. */
+export function msUntilPollAllowed(lastAt: number, now: number, active: boolean): number {
+  return Math.max(msUntilNextPoll(lastAt, now, active), pollBackoff.remaining(now));
+}
+
 export type NotificationState = NotificationFeed & { pending: PendingRequest[] };
 
 // A server that has not been updated answers the poll with a 404. That is remembered so the
@@ -45,6 +59,26 @@ export async function fetchNotificationState(
   now = Date.now(),
   active = false,
 ): Promise<NotificationState> {
+  const wait = pollBackoff.remaining(now);
+  if (wait > 0)
+    throw Object.assign(new Error("Notifications are rate limited."), {
+      status: 429,
+      retryAfterMs: wait,
+    });
+  try {
+    return await requestNotificationState(signal, now, active);
+  } catch (error) {
+    const delay = rateLimitDelayOf(error);
+    if (delay !== null) pollBackoff.note(delay, now);
+    throw error;
+  }
+}
+
+async function requestNotificationState(
+  signal: AbortSignal | undefined,
+  now: number,
+  active: boolean,
+): Promise<NotificationState> {
   if (pollRouteWorthAsking(now)) {
     try {
       const body = await socialGet<{
@@ -61,7 +95,11 @@ export async function fetchNotificationState(
   }
   const [feed, pending] = await Promise.all([
     fetchAllNotifications(signal),
-    fetchPendingRequests(signal).catch(() => [] as PendingRequest[]),
+    // A failed pending call leaves the list empty, but a rate limit has to reach the poll.
+    fetchPendingRequests(signal).catch((error: unknown) => {
+      if (rateLimitDelayOf(error) !== null) throw error;
+      return [] as PendingRequest[];
+    }),
   ]);
   return { ...feed, pending };
 }

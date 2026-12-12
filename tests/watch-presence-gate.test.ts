@@ -102,3 +102,20 @@ test("pausing for a break during a long film adds two sends, not a stream", () =
   check(watching(1800, 50 * MIN), 50 * MIN);
   assert.equal(sends - afterPlay, 2);
 });
+
+test("a rate-limited send holds every check back until the wait is over, then sends the latest", () => {
+  const gate = createPresenceGate();
+  assert.equal(gate.check(watching(0, 0), 0), true);
+  gate.failed(2 * MIN, 1000);
+  assert.equal(gate.check(watching(30, 30_000), 30_000), false);
+  assert.equal(gate.check(watching(30, 31_000, { paused: true }), 31_000), false);
+  assert.equal(gate.check(watching(60, 2 * MIN + 999), 2 * MIN + 999), false);
+  assert.equal(gate.check(watching(120, 2 * MIN + 1000), 2 * MIN + 1000), true);
+});
+
+test("a failure with no rate limit is retried at once, as before", () => {
+  const gate = createPresenceGate();
+  gate.check(watching(0, 0), 0);
+  gate.failed(undefined, 1000);
+  assert.equal(gate.check(watching(1, 1001), 1001), true);
+});

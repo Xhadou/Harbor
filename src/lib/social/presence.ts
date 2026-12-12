@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { safeFetch } from "@/lib/safe-fetch";
 import { authToken } from "@/lib/theme-auth";
 import { HARBOR_API_BASE } from "@/lib/config/endpoints";
+import { createRateLimitBackoff, retryAfterDelayMs } from "./rate-limit";
 
 export type PresenceStatus = "online" | "away" | "dnd" | "offline";
 
@@ -58,14 +59,31 @@ export function subscribeStatus(fn: () => void): () => void {
   };
 }
 
+const statusBackoff = createRateLimitBackoff();
+let statusRetry: ReturnType<typeof setTimeout> | undefined;
+
+// A 429 holds the save back for the time the service asked; what goes out afterwards is the
+// status as it is then, so changes made during the wait are not sent one by one.
+function retryStatusAfter(ms: number): void {
+  clearTimeout(statusRetry);
+  statusRetry = setTimeout(() => void savePresence(status).catch(() => {}), ms);
+}
+
 async function savePresence(next: PresenceStatus): Promise<void> {
   const token = authToken();
   if (!token) return;
-  await safeFetch(`${HARBOR_API_BASE}/themes/api/social/me/profile`, {
+  const wait = statusBackoff.remaining(Date.now());
+  if (wait > 0) return retryStatusAfter(wait);
+  const response = await safeFetch(`${HARBOR_API_BASE}/themes/api/social/me/profile`, {
     method: "PATCH",
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
     body: JSON.stringify({ presence: next }),
   });
+  if (response.status === 429) {
+    const delay = retryAfterDelayMs(response.headers.get("retry-after"));
+    statusBackoff.note(delay, Date.now());
+    retryStatusAfter(delay);
+  }
 }
 
 export function resolvePresence(value: unknown, online = false): PresenceStatus {
