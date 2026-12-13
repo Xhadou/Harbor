@@ -35,11 +35,14 @@ export function AccountRecoverForm({
   const [username, setUsername] = useState("");
   const [key, setKey] = useState("");
   const [password, setPassword] = useState("");
+  const [repeat, setRepeat] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AccountErrorMessage | null>(null);
 
   const usernameOk = USERNAME_RE.test(username.trim());
-  const keyReady = usernameOk && key.length >= RECOVERY_KEY_LENGTH && password.length >= 8;
+  const keyReady =
+    usernameOk && key.length >= RECOVERY_KEY_LENGTH && password.length >= 8 && repeat === password;
+  const mismatch = repeat.length > 0 && repeat !== password;
 
   const submitKey = async () => {
     if (!keyReady || busy) return;
@@ -61,6 +64,7 @@ export function AccountRecoverForm({
     setMode(next);
     setError(null);
     setPassword("");
+    setRepeat("");
   };
 
   const heading =
@@ -125,6 +129,14 @@ export function AccountRecoverForm({
               onChange={setPassword}
               placeholder={t("At least 8 characters")}
               onEnter={submitKey}
+            />
+            <PasswordField
+              label={t("Re-enter password")}
+              value={repeat}
+              onChange={setRepeat}
+              onEnter={submitKey}
+              hint={mismatch ? t("Passwords don't match.") : undefined}
+              tone={mismatch ? "danger" : "muted"}
             />
             {error && (
               <p
@@ -192,6 +204,14 @@ export function AccountRecoverForm({
             onChange={setPassword}
             placeholder={t("At least 8 characters")}
             onEnter={submitKey}
+          />
+          <PasswordField
+            label={t("Re-enter password")}
+            value={repeat}
+            onChange={setRepeat}
+            onEnter={submitKey}
+            hint={mismatch ? t("Passwords don't match.") : undefined}
+            tone={mismatch ? "danger" : "muted"}
           />
 
           {error && (
