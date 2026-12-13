@@ -62,13 +62,13 @@ export function VaultKeyPanel({ headingId, onDone }: { headingId: string; onDone
     };
   }, [step]);
 
-  // The key arriving by either way ends the step.
+  // The key arriving by either way ends the step, and so does the account turning out to have none.
   useEffect(() => {
     if (step === "checking") return;
     let alive = true;
     const read = () =>
       void vaultState().then((state) => {
-        if (alive && state === "ready") done.current();
+        if (alive && state !== "locked") done.current();
       });
     const off = subscribeVaultState(read);
     return () => {

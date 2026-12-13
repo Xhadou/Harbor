@@ -41,10 +41,18 @@ function device() {
     cryptoModule.exports,
   );
   const module = { exports: {} };
-  new Function("require", "module", "exports", "localStorage", compile("../src/lib/profile-sync/vault-keys.ts"))(
+  new Function(
+    "require",
+    "module",
+    "exports",
+    "localStorage",
+    compile("../src/lib/profile-sync/vault-keys.ts"),
+  )(
     requireIn({
       "@/lib/theme-auth": { currentAuthor: () => ({ id: "acct" }) },
-      "@/lib/storage-recovery": { setItemWithRecovery: (k: string, v: string) => storage.setItem(k, v) },
+      "@/lib/storage-recovery": {
+        setItemWithRecovery: (k: string, v: string) => storage.setItem(k, v),
+      },
       "./keys": {
         readJson: (k: string, fallback: unknown) => {
           const raw = storage.getItem(k);
@@ -122,4 +130,24 @@ test("signing out forgets the key unless another profile here is still on the ac
   assert.equal(await mac.keys.vaultState(), "ready");
   mac.keys.forgetVaultKeyOnSignOut("acct", () => false);
   assert.equal(await mac.keys.vaultState(), "locked");
+});
+
+test("a key record the account does not have is dropped, so a new key can be made", async () => {
+  const before = device();
+  await before.keys.setUpVault();
+  // The same record left behind on a device that moved to an account without one.
+  const moved = device();
+  sync(before, moved);
+  assert.equal(await moved.keys.vaultState(), "locked");
+
+  await moved.keys.vaultKeysSection.absent!();
+  assert.equal(await moved.keys.vaultState(), "off");
+  assert.equal((await moved.keys.setUpVault()).length, 24);
+});
+
+test("a device holding the key keeps its record when the server has none yet", async () => {
+  const mac = device();
+  await mac.keys.setUpVault();
+  await mac.keys.vaultKeysSection.absent!();
+  assert.notEqual(mac.keys.vaultKeysSection.read(""), null);
 });

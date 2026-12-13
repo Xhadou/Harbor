@@ -242,3 +242,19 @@ test("the service's own answer for a cleared document recreates it at revision 0
   ]);
   assert.equal(revs.revOf("s1:settings"), 1);
 });
+
+test("a pull tells an account section the server has nothing for it, unless a write is waiting", async () => {
+  const { engine, sections, queue } = load();
+  let told = 0;
+  sections.registerSection("vaultkeys", {
+    read: () => null,
+    write: () => true,
+    absent: () => void (told += 1),
+  });
+  await engine.runPull();
+  assert.equal(told, 1);
+
+  queue.enqueueDirty("account:vaultkeys");
+  await engine.runPull();
+  assert.equal(told, 1);
+});

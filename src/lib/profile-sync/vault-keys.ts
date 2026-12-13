@@ -138,7 +138,8 @@ export function vaultAccountId(): string | null {
 export async function setUpVault(): Promise<string> {
   const id = accountId();
   if (!id) throw new Error("Sign in to Harbor first.");
-  if (readKeysDoc()) throw new Error("This account already has a key. Approve this device instead.");
+  if (readKeysDoc())
+    throw new Error("This account already has a key. Approve this device instead.");
   const raw = newVaultKey();
   const code = randomCode(RECOVERY_CODE_LENGTH);
   const recovery = await wrapWithRecovery(raw, code, id);
@@ -256,6 +257,11 @@ export const vaultKeysSection: SectionAdapter = {
     if (!doc || typeof doc.kid !== "string" || !isRecoveryWrap(doc.recovery)) return true;
     writeKeysDoc(doc);
     return true;
+  },
+  // A record the account does not have, for a key this device does not have, was left by
+  // another account. Keeping it would lock every device with no key that could open it.
+  absent: async () => {
+    if (readKeysDoc() && (await vaultState()) === "locked") writeKeysDoc(null);
   },
 };
 
