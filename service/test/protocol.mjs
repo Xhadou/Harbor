@@ -322,6 +322,37 @@ ok(
 );
 [s, d] = await call("/sync/v1/state", null);
 ok("state needs sign-in", s === 401, d);
+// Apps send a value made from the password on the device; accounts made before still work.
+{
+  const login = "/themes/api/identity/api/login";
+  const register = "/themes/api/identity/api/register";
+  const key = "A".repeat(43);
+  const fresh = `k${Date.now().toString(36)}`;
+  let [ks, kd] = await call(register, { username: fresh, authKey: key });
+  ok("register without a password", ks === 201 && kd.token, kd);
+  [ks, kd] = await call(register, { username: `${fresh}x`, authKey: "short" });
+  ok("malformed sign-in key refused", ks === 422, kd);
+  [ks, kd] = await call(login, { username: fresh, authKey: key });
+  ok("sign in without a password", ks === 200 && kd.token, kd);
+  [ks, kd] = await call(login, { username: fresh, authKey: "B".repeat(43) });
+  ok("wrong sign-in key", ks === 401 && kd.error === "bad_credentials", kd);
+  [ks, kd] = await call(login, { username: fresh, password: "longenough1" });
+  ok("an older app is told to update", ks === 409 && kd.error === "update_required", kd);
+
+  const older = `o${Date.now().toString(36)}`;
+  await call(register, { username: older, password: "longenough1" });
+  [ks, kd] = await call(login, { username: older, authKey: key });
+  ok("older account asks for the password once", ks === 409 && kd.error === "password_upgrade", kd);
+  [ks, kd] = await call(login, { username: older, password: "wrong-password", authKey: key });
+  ok("upgrade needs the right password", ks === 401, kd);
+  [ks, kd] = await call(login, { username: older, password: "longenough1", authKey: key });
+  ok("upgrade", ks === 200 && kd.token, kd);
+  [ks, kd] = await call(login, { username: older, authKey: key });
+  ok("upgraded account signs in without the password", ks === 200, kd);
+  [ks, kd] = await call(login, { username: older, password: "longenough1" });
+  ok("upgraded account no longer takes the password", ks === 409, kd);
+}
+
 [s, d] = await call("/themes/api/identity/api/recover", {
   username: name,
   recoveryCode: "AAAAA-AAAAA-AAAAA-AAAAA",

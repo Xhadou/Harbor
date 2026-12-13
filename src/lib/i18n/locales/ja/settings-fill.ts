@@ -444,6 +444,11 @@ const settingsFill: Record<string, string> = {
   "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
     "リアルタイムの顔スキャンではデバイス上のAIモデルが読み込まれ、再生中のRAM、CPU、GPUの使用量が大幅に増える場合があります。Harborの動作が遅くなったり、デバイスが熱くなったりする場合はオフにしてください。",
   "Borderless window": "ボーダーレスウィンドウ",
+  "Re-enter password": "パスワードをもう一度入力",
+  "Passwords don't match.": "パスワードが一致しません。",
+  "Use your Harbor password": "Harbor のパスワードを使う",
+  "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
+    "一度入力すれば、サインイン情報が他のデバイスにも引き継がれます。パスワード自体は送信されません。",
 };
 
 export default settingsFill;

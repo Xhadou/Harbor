@@ -55,9 +55,29 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
         }.toMap()
         docs = kept
         prefs.edit().putString(DOCS, JsonObject(kept).toString()).apply()
+        unlockWithPassword()
     }
 
     private fun keyName(account: String) = "vaultKey.$account"
+
+    private fun passwordKeyName(account: String) = "passwordKey.$account"
+
+    /** From sign-in: what the password unlocks the vault key with, used after the next pull. */
+    fun rememberPasswordKey(wrapKey: ByteArray) {
+        val account = harbor.accountId ?: return
+        prefs.edit().putString(passwordKeyName(account), VaultCrypto.toBase64(wrapKey)).apply()
+    }
+
+    private fun unlockWithPassword() {
+        if (status() != VaultStatus.Locked) return
+        val account = harbor.accountId ?: return
+        val wrapKey = prefs.getString(passwordKeyName(account), null)?.let { runCatching { VaultCrypto.fromBase64(it) }.getOrNull() } ?: return
+        val wrap = (docs[KEYS] as? JsonObject)?.get("password") as? JsonObject ?: return
+        fun f(k: String) = wrap[k]?.jsonPrimitive?.contentOrNull
+        // Only the key the account uses now: a wrap left from an earlier one is not it.
+        if (f("kid") != accountKid()) return
+        VaultCrypto.unwrapWithPassword(f("kid") ?: return, f("iv") ?: return, f("ct") ?: return, wrapKey, account)?.let(::store)
+    }
 
     private fun storedKey(): ByteArray? {
         val account = harbor.accountId ?: return null
@@ -87,7 +107,7 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
     /** A Harbor sign-out forgets the key and the documents, as the Mac does. */
     fun forget() {
         val e = prefs.edit().remove(DOCS)
-        prefs.all.keys.filter { it.startsWith("vaultKey.") }.forEach { e.remove(it) }
+        prefs.all.keys.filter { it.startsWith("vaultKey.") || it.startsWith("passwordKey.") }.forEach { e.remove(it) }
         e.apply()
         docs = emptyMap()
         pending = null

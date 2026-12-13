@@ -84,8 +84,11 @@ export type SectionAdapter = {
   /** Return false to say the value could not be applied, which withholds its rev so the next pull retries. */
   write: (profileId: string, value: unknown) => void | boolean;
   merge?: (local: unknown, incoming: unknown) => unknown;
-  /** The server holds no document for this account section and none is waiting to be sent. */
-  absent?: () => void | Promise<void>;
+  /**
+   * Account sections, after a successful pull. `held` is false only when the server holds no
+   * document for the section and none is waiting to be sent.
+   */
+  afterPull?: (held: boolean) => void | Promise<void>;
 };
 
 export type SyncPhase =

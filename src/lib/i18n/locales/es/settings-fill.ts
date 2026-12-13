@@ -447,6 +447,11 @@ const settingsFill: Record<string, string> = {
     "X-Ray obtiene de TMDB el reparto y sus fotos. Sin una clave de TMDB, no hay un reparto con el cual comparar. Agrega tu clave gratuita en Biblioteca y metadatos.",
   "Your avatar and name across Harbor.": "Tu avatar y tu nombre en todo Harbor.",
   "Your Stremio library": "Tu biblioteca de Stremio",
+  "Re-enter password": "Repite la contraseña",
+  "Passwords don't match.": "Las contraseñas no coinciden.",
+  "Use your Harbor password": "Usa tu contraseña de Harbor",
+  "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
+    "Escríbela una vez y tus inicios de sesión te seguirán a tus otros dispositivos. La contraseña nunca se envía.",
 };
 
 export default settingsFill;

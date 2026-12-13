@@ -40,12 +40,16 @@ sends what is needed to keep it up to date: the title, the episode and how far y
 **Harbor account and sync (optional).** Signing in to a Harbor account lets your profiles follow
 you between a Mac and a TV. The account service is run by us on Cloudflare. It keeps:
 
-- Your username, and your password as a salted one-way hash. We never see the password. Also a
+- Your username, and a salted one-way hash of a value your device works out from your password;
+  the password itself is not sent to us. An account made with an older app (before Mac 1.0.37 or
+  TV 0.9.5) is sent its password one last time, when a newer app first signs in to it. Also a
   one-way hash of your recovery code, and a record of each device that is signed in.
 - Your synced profiles: each profile's name, chosen picture, whether it is a kids profile, and a
   kids profile's age setting and daily limit, which we can read; and your settings and layouts,
   which we can also read. Your sign-ins to other services, library, watch history and parent PIN
-  hash are sealed on your device with a key that stays on your devices, so we cannot read them.
+  hash are sealed on your device with a key we are never given. A copy of that key is kept with
+  your account, locked with your password and your recovery key, so we cannot read them. Anyone
+  who took the stored data could try to guess a weak password, so use a strong one.
 - Technical details any service sees: your internet address and the size and timing of requests.
   Failed sign-in attempts are counted for a short time to slow down guessing.
 

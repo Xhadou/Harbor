@@ -296,6 +296,8 @@ function isPortable(key: string): boolean {
   if (key.startsWith("harbor.update.")) return false;
   if (key === "harbor.auth" || key.startsWith("harbor.auth.")) return false;
   if (key === "harbor.together.clientId") return false;
+  // Made again from the password at each sign-in, so it never needs to travel.
+  if (key.startsWith("harbor.vault-password.")) return false;
   if (key === REMOVED_FEATURES_PURGED_KEY) return false;
   if (isRemovedFeatureKey(key)) return false;
   return true;

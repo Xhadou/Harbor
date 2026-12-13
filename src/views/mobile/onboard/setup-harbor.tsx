@@ -60,13 +60,17 @@ export function SetupHarbor({
   const [mode, setMode] = useState<"create" | "signin">("create");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [repeat, setRepeat] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const confirmed = delivery === "confirmed";
   const nameOk = USERNAME_RE.test(username);
   const nameBad = username.length > 0 && !nameOk;
-  const ready = nameOk && password.length >= 6;
+  const creating = mode === "create";
+  const mismatch = creating && repeat.length > 0 && repeat !== password;
+  const ready =
+    nameOk && (creating ? password.length >= 8 && repeat === password : password.length > 0);
 
   const submit = async () => {
     setError(null);
@@ -175,7 +179,7 @@ export function SetupHarbor({
               />
               <SetupField
                 label={t("Password")}
-                hint={mode === "create" ? t("At least 6 characters.") : undefined}
+                hint={mode === "create" ? t("At least 8 characters") : undefined}
                 value={password}
                 onChange={(v) => {
                   setPassword(v);
@@ -184,9 +188,23 @@ export function SetupHarbor({
                 }}
                 type="password"
                 autoComplete={mode === "create" ? "new-password" : "current-password"}
-                enterKeyHint="go"
+                enterKeyHint={creating ? "next" : "go"}
                 invalid={!!error}
               />
+              {creating && (
+                <SetupField
+                  label={t("Re-enter password")}
+                  value={repeat}
+                  onChange={(v) => {
+                    setRepeat(v);
+                    setError(null);
+                  }}
+                  type="password"
+                  autoComplete="new-password"
+                  enterKeyHint="go"
+                  invalid={mismatch}
+                />
+              )}
             </div>
           </SetupCard>
 
@@ -195,6 +213,7 @@ export function SetupHarbor({
               {t("Usernames can only use letters, numbers and underscores, 3 to 24 long.")}
             </SetupError>
           )}
+          {mismatch && <SetupError>{t("Passwords don't match.")}</SetupError>}
           {error && <SetupError>{error}</SetupError>}
           <SetupDeliveryError delivery={delivery} reject={reject} />
         </SetupForm>

@@ -47,13 +47,11 @@ export function VaultKeyPanel({ headingId, onDone }: { headingId: string; onDone
     const timer = setInterval(() => {
       void vaultState().then((state) => {
         if (!alive) return;
+        // The pull may be what unlocks: the password's key is applied at its end.
+        const pulled = getSyncStatus().lastPullAt >= startedAt;
+        if (!pulled && Date.now() - startedAt <= CHECK_LIMIT_MS) return;
         if (state === "locked") setStep("ask");
-        else if (
-          getSyncStatus().lastPullAt >= startedAt ||
-          Date.now() - startedAt > CHECK_LIMIT_MS
-        ) {
-          done.current();
-        }
+        else done.current();
       });
     }, CHECK_MS);
     return () => {

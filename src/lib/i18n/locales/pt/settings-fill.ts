@@ -451,6 +451,11 @@ const settingsFill: Record<string, string> = {
   "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
     "A detecção facial ao vivo carrega modelos de IA no dispositivo e pode aumentar significativamente o uso de RAM, CPU e GPU durante a reprodução. Desative-a se o Harbor ficar lento ou se o dispositivo aquecer.",
   "Borderless window": "Janela sem bordas",
+  "Re-enter password": "Digite a senha novamente",
+  "Passwords don't match.": "As senhas não coincidem.",
+  "Use your Harbor password": "Use sua senha do Harbor",
+  "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
+    "Digite uma vez e seus logins acompanham você nos outros dispositivos. A senha em si nunca é enviada.",
 };
 
 export default settingsFill;

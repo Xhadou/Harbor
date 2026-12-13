@@ -7,6 +7,7 @@ import {
   approveLink,
   cancelLink,
   checkLinkAnswer,
+  hasPasswordKey,
   replaceRecoveryKey,
   requestLink,
   setUpVault,
@@ -16,9 +17,11 @@ import {
   type VaultState,
 } from "@/lib/profile-sync/vault-keys";
 import { useT } from "@/lib/i18n";
+import { accountErrorMessage } from "@/lib/account/error-messages";
+import { confirmPassword } from "@/lib/account/identity";
 import { SettingRow } from "@/views/settings/kit";
 import { SButton } from "@/views/settings/ui";
-import { TextField } from "./fields";
+import { PasswordField, TextField } from "./fields";
 
 type Step =
   | { kind: "idle" }
@@ -223,6 +226,50 @@ export function VaultUnlockCard() {
     );
   }
 
+  // Signed in before the password unlocked the vault: asked for once, no sign-out needed.
+  const submitPassword = () =>
+    void run(async () => {
+      try {
+        await confirmPassword(input);
+      } catch (e) {
+        const message = accountErrorMessage(e);
+        throw new Error(message.kind === "built-in" ? t(message.key) : message.detail);
+      }
+      setInput("");
+    });
+
+  const passwordUnlock = (state === "off" || state === "locked") && !hasPasswordKey() && (
+    <div className="flex flex-col gap-3 px-1 pb-2">
+      <SettingRow
+        label={t("Use your Harbor password")}
+        desc={t(
+          "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.",
+        )}
+        icon={<KeyRound className="h-[18px] w-[18px]" />}
+      />
+      <PasswordField
+        label={t("Password")}
+        value={input}
+        onChange={setInput}
+        onEnter={submitPassword}
+      />
+      <div className="flex gap-2">
+        <SButton variant="primary" onClick={submitPassword} disabled={!input || busy}>
+          {t("Confirm")}
+        </SButton>
+      </div>
+    </div>
+  );
+
+  if (state === "off" && passwordUnlock) {
+    return (
+      <>
+        {passwordUnlock}
+        {errorLine}
+      </>
+    );
+  }
+
   if (state === "off") {
     return (
       <>
@@ -250,6 +297,7 @@ export function VaultUnlockCard() {
   if (state === "locked") {
     return (
       <>
+        {passwordUnlock}
         <SettingRow
           label={t("This device needs your key")}
           desc={t(

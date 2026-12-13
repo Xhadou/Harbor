@@ -1111,6 +1111,11 @@ const catalog04: Record<string, string> = {
   "Loading more": "Caricamento di altri elementi",
   "Loading more channels ({n1} of {n2})": "Caricamento di altri canali ({n1} di {n2})",
   "Loading more channels ({shown} of {total})": "Caricamento di altri canali ({shown} di {total})",
+  "Re-enter password": "Reinserisci la password",
+  "Passwords don't match.": "Le password non corrispondono.",
+  "Use your Harbor password": "Usa la password di Harbor",
+  "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
+    "Digitala una volta e i tuoi accessi ti seguono sugli altri dispositivi. La password non viene mai inviata.",
 };
 
 export default catalog04;

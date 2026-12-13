@@ -1558,6 +1558,11 @@ const settings: Record<string, string> = {
     "Önbelleğe alınmış kaynak çözümleme ve bulut kitaplığı erişimi.",
   "Both shows direct, debrid, and peer-to-peer results together. Direct/debrid keeps P2P results out of the way unless nothing else is available. P2P puts them first.":
     "Her ikisi, doğrudan, debrid ve eşler arası sonuçları birlikte gösterir. Doğrudan/debrid, başka bir şey yoksa P2P sonuçlarını geri planda tutar. P2P ise onları en öne koyar.",
+  "Re-enter password": "Parolayı yeniden girin",
+  "Passwords don't match.": "Parolalar eşleşmiyor.",
+  "Use your Harbor password": "Harbor parolanızı kullanın",
+  "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
+    "Bir kez yazın, oturum bilgileriniz diğer cihazlarınıza da gelsin. Parolanın kendisi asla gönderilmez.",
 };
 
 export default settings;

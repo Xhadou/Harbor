@@ -637,6 +637,11 @@ const catalog07: Record<string, string> = {
   "Most popular, critically acclaimed, award winners and more":
     "Najpopularniejsze, najwyżej oceniane przez krytyków, nagradzane i nie tylko",
   "Most seeders": "Najwięcej seedujących",
+  "Re-enter password": "Wpisz hasło ponownie",
+  "Passwords don't match.": "Hasła nie są takie same.",
+  "Use your Harbor password": "Użyj hasła Harbor",
+  "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
+    "Wpisz je raz, a Twoje logowania pojawią się na innych urządzeniach. Samo hasło nigdy nie jest wysyłane.",
 };
 
 export default catalog07;

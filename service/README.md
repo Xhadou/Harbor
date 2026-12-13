@@ -3,7 +3,8 @@
 Harbor's own account and sync service, a Cloudflare Worker with a D1 database. The Mac and TV
 apps use it for Harbor sign-in, profile sync, bug reports and a few launch-time files.
 
-- Accounts: username and password (PBKDF2), a recovery code shown once, short-lived signed
+- Accounts: username and password (the apps send a value derived from the password, never the
+  password; PBKDF2 here), a recovery code shown once, short-lived signed
   access tokens and rotating refresh tokens kept per device. Same paths and answers the apps
   used before, so they only needed a new address (`/identity/api/*`, `/auth/*`, with or without
   a `/themes/api` prefix).

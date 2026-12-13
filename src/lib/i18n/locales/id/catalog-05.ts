@@ -816,6 +816,11 @@ const catalog: Record<string, string> = {
   Multiview: "Multiview",
   Music: "Musik",
   "Music Documentaries": "Dokumenter Musik",
+  "Re-enter password": "Masukkan ulang kata sandi",
+  "Passwords don't match.": "Kata sandi tidak cocok.",
+  "Use your Harbor password": "Gunakan kata sandi Harbor Anda",
+  "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
+    "Ketik sekali dan info masuk Anda ikut ke perangkat lain. Kata sandi itu sendiri tidak pernah dikirim.",
 };
 
 export default catalog;

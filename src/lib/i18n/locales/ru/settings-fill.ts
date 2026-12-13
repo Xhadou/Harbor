@@ -450,6 +450,11 @@ const settingsFill: Record<string, string> = {
   "{count} added": "Добавлено: {count}",
   "Live face scanning loads on-device AI models and can significantly increase RAM, CPU, and GPU usage while playback is active. Turn it off if Harbor slows down or your device gets hot.":
     "Распознавание лиц в реальном времени загружает локальные модели ИИ и может заметно увеличить использование оперативной памяти, CPU и GPU во время воспроизведения. Отключите его, если Harbor замедляется или устройство нагревается.",
+  "Re-enter password": "Введите пароль ещё раз",
+  "Passwords don't match.": "Пароли не совпадают.",
+  "Use your Harbor password": "Используйте пароль Harbor",
+  "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
+    "Введите его один раз, и ваши входы появятся на других устройствах. Сам пароль никуда не отправляется.",
 };
 
 export default settingsFill;

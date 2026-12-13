@@ -89,17 +89,32 @@ class HarborAccount(private val prefs: SharedPreferences) {
     /** The account's id: the vault binds everything it seals to it. */
     val accountId: String? get() = prefs.getString("harborUserId", null)
 
-    suspend fun signIn(username: String, password: String) {
-        val body = buildJsonObject { put("username", username); put("password", password) }.toString()
-        val (code, text) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            val req = Request.Builder().url("$api/identity/api/login")
-                .header("User-Agent", "Mozilla/5.0 (Linux; Android 9) Harbor")
-                .post(body.toRequestBody("application/json".toMediaType())).build()
-            try {
-                Net.client.newCall(req).execute().use { it.code to it.body!!.string() }
-            } catch (e: java.io.IOException) {
-                throw networkFailure()
+    /** Returns what the password unlocks the vault with; the password itself stays here. */
+    suspend fun signIn(username: String, password: String): ByteArray {
+        val keys = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { passwordKeys(username, password) }
+        suspend fun post(sendPassword: Boolean): Pair<Int, String> {
+            val body = buildJsonObject {
+                put("username", username)
+                put("authKey", keys.authKey)
+                if (sendPassword) put("password", password)
+            }.toString()
+            return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val req = Request.Builder().url("$api/identity/api/login")
+                    .header("User-Agent", "Mozilla/5.0 (Linux; Android 9) Harbor")
+                    .post(body.toRequestBody("application/json".toMediaType())).build()
+                try {
+                    Net.client.newCall(req).execute().use { it.code to it.body!!.string() }
+                } catch (e: java.io.IOException) {
+                    throw networkFailure()
+                }
             }
+        }
+        var (code, text) = post(false)
+        // An account made before passwords stayed on the device: sent once, to move it over.
+        if (code != 200 && apiFailure(code, text).code == "password_upgrade") {
+            val again = post(true)
+            code = again.first
+            text = again.second
         }
         val d = runCatching { Parser.parseToJsonElement(text).jsonObject }.getOrNull()
         val t = d?.get("token")?.jsonPrimitive?.contentOrNull ?: throw apiFailure(code, text)
@@ -110,6 +125,7 @@ class HarborAccount(private val prefs: SharedPreferences) {
         prefs.edit().putString("harborToken", t).putString("harborRefresh", refresh)
             .putString("harborUser", d["user"]?.jsonObject?.get("username")?.jsonPrimitive?.contentOrNull ?: username)
             .putString("harborUserId", d["user"]?.jsonObject?.get("id")?.jsonPrimitive?.contentOrNull).apply()
+        return keys.wrapKey
     }
 
     fun signOut() {

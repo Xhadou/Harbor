@@ -112,12 +112,15 @@ export function AccountAuthForm({
   const [mode, setMode] = useState<Mode>(initialMode);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [repeat, setRepeat] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AccountErrorMessage | null>(null);
 
   const trimmed = username.trim();
   const usernameOk = USERNAME_RE.test(trimmed);
-  const passwordOk = mode === "register" ? password.length >= 8 : password.length > 0;
+  const passwordOk =
+    mode === "register" ? password.length >= 8 && repeat === password : password.length > 0;
+  const mismatch = mode === "register" && repeat.length > 0 && repeat !== password;
   const ready = usernameOk && passwordOk;
   const usernameHint =
     mode === "register" && trimmed.length > 0 && !usernameOk
@@ -278,6 +281,16 @@ export function AccountAuthForm({
         placeholder={mode === "register" ? t("At least 8 characters") : t("Your password")}
         onEnter={submit}
       />
+      {mode === "register" && (
+        <PasswordField
+          label={t("Re-enter password")}
+          value={repeat}
+          onChange={setRepeat}
+          onEnter={submit}
+          hint={mismatch ? t("Passwords don't match.") : undefined}
+          tone={mismatch ? "danger" : "muted"}
+        />
+      )}
     </>
   );
 
