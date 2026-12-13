@@ -44,13 +44,13 @@ two screens.
 
 ### Watching
 
-| | |
-|---|---|
-| **Player** | libmpv with picture in picture, custom subtitles, Anime4K upscaling shaders, skip intro and outro, remappable hotkeys and game controller support |
-| **Subtitle timing** | Auto Sync lines subtitles up with the speech in the video, using on-device speech detection |
-| **Source picking** | Results from all your add-ons, parsed and ranked by quality, language and reliability by a Rust core |
-| **Casting** | Chromecast, DLNA, AirPlay and Roku. Support differs from device to device |
-| **Together** | Watch parties with synced playback, chat, cursors and drawing |
+|                     |                                                                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Player**          | libmpv with picture in picture, custom subtitles, Anime4K upscaling shaders, skip intro and outro, remappable hotkeys and game controller support |
+| **Subtitle timing** | Auto Sync lines subtitles up with the speech in the video, using on-device speech detection                                                       |
+| **Source picking**  | Results from all your add-ons, parsed and ranked by quality, language and reliability by a Rust core                                              |
+| **Casting**         | Chromecast, DLNA, AirPlay and Roku. Support differs from device to device                                                                         |
+| **Together**        | Watch parties with synced playback, chat, cursors and drawing                                                                                     |
 
 ### Finding something
 
@@ -165,14 +165,14 @@ flowchart LR
   TV --> Addons
 ```
 
-| Folder | What is in it |
-|---|---|
-| `src/` | The Mac app's interface |
-| `src-tauri/` | Rust shell, player, casting and native commands |
-| `macos/HarborNative/` | The native Mac controls, in Swift |
-| `harbor-core/` | Stream parsing and ranking, in Rust |
-| `android-tv/` | Harbor TV |
-| `service/` | Accounts and sync, if you want to run your own |
+| Folder                | What is in it                                   |
+| --------------------- | ----------------------------------------------- |
+| `src/`                | The Mac app's interface                         |
+| `src-tauri/`          | Rust shell, player, casting and native commands |
+| `macos/HarborNative/` | The native Mac controls, in Swift               |
+| `harbor-core/`        | Stream parsing and ranking, in Rust             |
+| `android-tv/`         | Harbor TV                                       |
+| `service/`            | Accounts and sync, if you want to run your own  |
 
 ## FAQ
 
