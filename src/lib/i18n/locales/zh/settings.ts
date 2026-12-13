@@ -573,6 +573,11 @@ const settings: Record<string, string> = {
   "Colors, layout, and fonts. No code.": "自定义颜色、布局和字体，无需编写代码。",
   "Every color token, stable selector, {api} call, live hook (bell, account menu, avatar, status dot, unread badge), and copy-paste recipe.":
     "包含所有颜色令牌、稳定选择器、{api} 调用、实时钩子（通知铃、账号菜单、头像、状态圆点、未读徽标）和可直接复制粘贴的用法示例。",
+  "Re-enter password": "再次输入密码",
+  "Passwords don't match.": "两次输入的密码不一致。",
+  "Use your Harbor password": "使用你的 Harbor 密码",
+  "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
+    "输入一次，你的登录信息就会同步到其他设备。密码本身永远不会发送。",
 };
 
 export default settings;

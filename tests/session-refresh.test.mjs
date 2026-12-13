@@ -101,6 +101,15 @@ function fixture(options = {}) {
   modules["@/lib/account/authenticated-fetch"] = authenticated;
   const client = load("src/lib/account/client.ts");
   modules["./client"] = client;
+  // Deriving the keys has its own tests; here only the request and its answer matter.
+  modules["./password-keys"] = {
+    sendPassword: async (post, username) => ({
+      data: await post({ username, authKey: "fixture-key" }),
+      keys: { wrapKey: new Uint8Array(32) },
+    }),
+  };
+  modules["@/lib/profile-sync/vault-keys"] = { rememberPasswordKey: () => {} };
+  modules["@/lib/profile-sync/scheduler"] = { requestSyncPull: () => {} };
   const identity = load("src/lib/account/identity.ts");
   modules["./rate-limit"] = load("src/lib/social/rate-limit.ts");
   const social = load("src/lib/social/client.ts");

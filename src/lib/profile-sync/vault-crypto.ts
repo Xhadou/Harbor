@@ -2,24 +2,26 @@ import { getSecret, setSecret } from "@/lib/secret-store";
 
 /**
  * The account vault carries what a new device needs but the sync server must never read
- * or alter: each profile's Stremio session, API keys, custom script. The server is run by
- * upstream, not by the user, and it receives the Harbor password in clear at every sign-in,
- * so nothing derived from that password can protect anything from it.
+ * or alter: each profile's Stremio session, API keys, custom script.
  *
- * The vault key is therefore 32 random bytes made on the first device and never sent
- * anywhere unwrapped. A new device gets it one of two ways:
+ * The vault key is 32 random bytes made on the first device and never sent anywhere
+ * unwrapped. A new device gets it one of three ways:
+ *  - the password: the vault key wrapped under a value derived from it on the device
+ *    (account/password-keys.ts) is kept on the server, which is never sent that value or the
+ *    password. Someone holding the server's data can only guess passwords, slowly.
  *  - a device that has it hands it over (link): the new device shows a one-time code, the
  *    user types it on the other device. The code never touches the server and
  *    authenticates both directions, so a server in the middle can neither receive the key
  *    nor slip the new device a key of its own.
- *  - the recovery key, shown once at setup: the vault key wrapped under it is kept on the
- *    server, which cannot open it (120 random bits).
+ *  - the recovery key: the vault key wrapped under it is kept on the server, which cannot
+ *    open it (120 random bits).
  *
- * Every primitive is WebCrypto: AES-256-GCM, HKDF-SHA256, HMAC-SHA256, ECDH P-256.
+ * Every primitive is WebCrypto: AES-256-GCM, PBKDF2 and HKDF-SHA256, HMAC-SHA256, ECDH P-256.
  */
 
 const KEY_PREFIX = "harbor.vault-key.v2.";
 const LEGACY_KEY_PREFIX = "harbor.vault-key.v1.";
+const PASSWORD_KEY_PREFIX = "harbor.vault-password.v1.";
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
@@ -155,9 +157,8 @@ export function newVaultKey(): Uint8Array<ArrayBuffer> {
   return crypto.getRandomValues(new Uint8Array(32));
 }
 
-export function readVaultKey(accountId: string | null | undefined): Uint8Array<ArrayBuffer> | null {
-  if (!accountId) return null;
-  const raw = getSecret(KEY_PREFIX + accountId);
+function readKey(name: string): Uint8Array<ArrayBuffer> | null {
+  const raw = getSecret(name);
   if (!raw) return null;
   try {
     const bytes = fromBase64(raw);
@@ -167,6 +168,20 @@ export function readVaultKey(accountId: string | null | undefined): Uint8Array<A
   }
 }
 
+export function readVaultKey(accountId: string | null | undefined): Uint8Array<ArrayBuffer> | null {
+  return accountId ? readKey(KEY_PREFIX + accountId) : null;
+}
+
+/** What this account's password unlocks the vault key with; kept from sign-in. */
+export function readPasswordKey(accountId: string): Uint8Array<ArrayBuffer> | null {
+  return readKey(PASSWORD_KEY_PREFIX + accountId);
+}
+
+export function storePasswordKey(accountId: string, raw: Uint8Array): void {
+  setSecret(PASSWORD_KEY_PREFIX + accountId, toBase64(raw));
+  emit();
+}
+
 export function storeVaultKey(accountId: string, raw: Uint8Array<ArrayBuffer>): void {
   setSecret(KEY_PREFIX + accountId, toBase64(raw));
   emit();
@@ -174,6 +189,7 @@ export function storeVaultKey(accountId: string, raw: Uint8Array<ArrayBuffer>): 
 
 export function forgetVaultKey(accountId: string): void {
   setSecret(KEY_PREFIX + accountId, null);
+  setSecret(PASSWORD_KEY_PREFIX + accountId, null);
   emit();
 }
 
@@ -277,6 +293,37 @@ export async function unwrapWithRecovery(
     wrap,
     `harbor-vault-recovery|${accountId}`,
   );
+  if (!raw || raw.length !== 32 || (await keyIdOf(raw)) !== wrap.kid) return null;
+  return raw;
+}
+
+// ---------------------------------------------------------------- password
+
+export type PasswordWrap = { v: 1; kid: string; iv: string; ct: string };
+
+export function isPasswordWrap(value: unknown): value is PasswordWrap {
+  if (!value || typeof value !== "object") return false;
+  const v = value as Record<string, unknown>;
+  return (
+    v.v === 1 && typeof v.kid === "string" && typeof v.iv === "string" && typeof v.ct === "string"
+  );
+}
+
+export async function wrapWithPassword(
+  raw: Uint8Array<ArrayBuffer>,
+  wrapKey: Uint8Array<ArrayBuffer>,
+  accountId: string,
+): Promise<PasswordWrap> {
+  const sealed = await aesSeal(await aesKey(wrapKey), raw, `harbor-vault-password|${accountId}`);
+  return { v: 1, kid: await keyIdOf(raw), ...sealed };
+}
+
+export async function unwrapWithPassword(
+  wrap: PasswordWrap,
+  wrapKey: Uint8Array<ArrayBuffer>,
+  accountId: string,
+): Promise<Uint8Array<ArrayBuffer> | null> {
+  const raw = await aesOpen(await aesKey(wrapKey), wrap, `harbor-vault-password|${accountId}`);
   if (!raw || raw.length !== 32 || (await keyIdOf(raw)) !== wrap.kid) return null;
   return raw;
 }

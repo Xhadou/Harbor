@@ -428,24 +428,6 @@ async function postAuth(
   return d;
 }
 
-export async function registerAuthor(
-  username: string,
-  password: string,
-): Promise<{ recoveryCode: string }> {
-  const isCurrent = captureSessionScope();
-  const d = await postAuth("register", { username, password });
-  if (!isCurrent()) throw new Error("Account changed");
-  applyAuthResult(d);
-  return { recoveryCode: d.recoveryCode };
-}
-
-export async function loginAuthor(username: string, password: string): Promise<void> {
-  const isCurrent = captureSessionScope();
-  const d = await postAuth("login", { username, password });
-  if (!isCurrent()) throw new Error("Account changed");
-  applyAuthResult(d);
-}
-
 type SignOutHook = (token: string, accountId: string) => Promise<void>;
 const signOutHooks = new Set<SignOutHook>();
 
@@ -487,25 +469,4 @@ export async function logoutAuthor(): Promise<void> {
     ]);
   }
   if (token) await postAuth("logout", {}, token, AbortSignal.timeout(15_000)).catch(() => {});
-}
-
-export async function recoverAuthor(
-  username: string,
-  recoveryCode: string,
-  newPassword: string,
-): Promise<{ recoveryCode: string }> {
-  const isCurrent = captureSessionScope();
-  const d = await postAuth("recover", { username, recoveryCode, newPassword });
-  if (!isCurrent()) throw new Error("Account changed");
-  applyAuthResult(d);
-  return { recoveryCode: d.recoveryCode };
-}
-
-export async function changeAuthorPassword(
-  oldPassword: string,
-  newPassword: string,
-): Promise<void> {
-  const token = authToken();
-  if (!token) throw new Error("Sign in first.");
-  await postAuth("change-password", { oldPassword, newPassword }, token);
 }

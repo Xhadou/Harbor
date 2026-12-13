@@ -152,6 +152,14 @@ object VaultCrypto {
         return raw.takeIf { it.size == 32 && keyIdOf(it) == kid }
     }
 
+    // ------------------------------------------------------------ password
+
+    /** The vault key, or null if the password's key is not the one it was locked with. */
+    fun unwrapWithPassword(kid: String, iv: String, ct: String, wrapKey: ByteArray, accountId: String): ByteArray? {
+        val raw = aesOpen(wrapKey, iv, ct, "harbor-vault-password|$accountId") ?: return null
+        return raw.takeIf { it.size == 32 && keyIdOf(it) == kid }
+    }
+
     // ------------------------------------------------------------ linking a device
 
     class LinkRequest(val id: String, val pub: String, val name: String, val at: Long, val mac: String)

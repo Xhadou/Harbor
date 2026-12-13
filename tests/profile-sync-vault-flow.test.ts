@@ -140,7 +140,7 @@ test("a key record the account does not have is dropped, so a new key can be mad
   sync(before, moved);
   assert.equal(await moved.keys.vaultState(), "locked");
 
-  await moved.keys.vaultKeysSection.absent!();
+  await moved.keys.vaultKeysSection.afterPull!(false);
   assert.equal(await moved.keys.vaultState(), "off");
   assert.equal((await moved.keys.setUpVault()).length, 24);
 });
@@ -148,6 +148,68 @@ test("a key record the account does not have is dropped, so a new key can be mad
 test("a device holding the key keeps its record when the server has none yet", async () => {
   const mac = device();
   await mac.keys.setUpVault();
-  await mac.keys.vaultKeysSection.absent!();
+  await mac.keys.vaultKeysSection.afterPull!(false);
   assert.notEqual(mac.keys.vaultKeysSection.read(""), null);
+});
+
+const passwordKey = (fill: number) => new Uint8Array(32).fill(fill);
+
+test("turning on happens by itself at sign-in, and the same password unlocks another device", async () => {
+  const mac = device();
+  mac.keys.rememberPasswordKey("acct", passwordKey(1));
+  await mac.keys.vaultKeysSection.afterPull!(false);
+  assert.equal(await mac.keys.vaultState(), "ready");
+  assert.ok(mac.dirty.includes("vaultkeys"));
+
+  const air = device();
+  air.keys.rememberPasswordKey("acct", passwordKey(1));
+  sync(mac, air);
+  await air.keys.vaultKeysSection.afterPull!(true);
+  assert.equal(await air.keys.vaultState(), "ready");
+  assert.deepEqual(await air.keys.usableVaultKey(), await mac.keys.usableVaultKey());
+});
+
+test("a different password does not unlock", async () => {
+  const mac = device();
+  mac.keys.rememberPasswordKey("acct", passwordKey(1));
+  await mac.keys.vaultKeysSection.afterPull!(false);
+  const other = device();
+  other.keys.rememberPasswordKey("acct", passwordKey(2));
+  sync(mac, other);
+  await other.keys.vaultKeysSection.afterPull!(true);
+  assert.equal(await other.keys.vaultState(), "locked");
+});
+
+test("a device with the key locks it to the password, and again after the password changes", async () => {
+  const mac = device();
+  const recovery = await mac.keys.setUpVault();
+  mac.keys.rememberPasswordKey("acct", passwordKey(1));
+  await mac.keys.vaultKeysSection.afterPull!(true);
+  mac.keys.rememberPasswordKey("acct", passwordKey(2));
+  await mac.keys.vaultKeysSection.afterPull!(true);
+
+  const air = device();
+  air.keys.rememberPasswordKey("acct", passwordKey(2));
+  sync(mac, air);
+  await air.keys.vaultKeysSection.afterPull!(true);
+  assert.equal(await air.keys.vaultState(), "ready");
+  // The recovery key still works beside it.
+  const third = device();
+  sync(mac, third);
+  assert.equal(await third.keys.unlockWithRecoveryKey(recovery), true);
+});
+
+test("a record the server holds but this build cannot read is not replaced", async () => {
+  const mac = device();
+  mac.keys.rememberPasswordKey("acct", passwordKey(1));
+  await mac.keys.vaultKeysSection.afterPull!(true);
+  assert.equal(await mac.keys.vaultState(), "off");
+  assert.equal(mac.dirty.length, 0);
+});
+
+test("signing out forgets what the password unlocks with", async () => {
+  const mac = device();
+  mac.keys.rememberPasswordKey("acct", passwordKey(1));
+  mac.keys.forgetVaultKeyOnSignOut("acct", () => false);
+  assert.equal(mac.secrets.size, 0);
 });

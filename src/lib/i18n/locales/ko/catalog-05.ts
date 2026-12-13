@@ -830,6 +830,11 @@ const catalog05: Record<string, string> = {
   "Manage every place Harbor can read from, whether it lives on disk or across the web.":
     "디스크나 웹 등 Harbor에서 읽을 수 있는 모든 위치를 관리하세요.",
   "Manage members and posts": "멤버 및 게시물 관리",
+  "Re-enter password": "비밀번호 다시 입력",
+  "Passwords don't match.": "비밀번호가 일치하지 않습니다.",
+  "Use your Harbor password": "Harbor 비밀번호 사용",
+  "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
+    "한 번만 입력하면 로그인 정보가 다른 기기에도 따라갑니다. 비밀번호 자체는 전송되지 않습니다.",
 };
 
 export default catalog05;

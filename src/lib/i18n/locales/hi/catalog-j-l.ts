@@ -483,6 +483,11 @@ const catalogJL: Record<string, string> = {
   "loading more…": "और लोड किया जा रहा है…",
   local: "लोकल",
   love: "प्यार",
+  "Re-enter password": "पासवर्ड दोबारा डालें",
+  "Passwords don't match.": "पासवर्ड मेल नहीं खाते।",
+  "Use your Harbor password": "अपना Harbor पासवर्ड इस्तेमाल करें",
+  "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
+    "इसे एक बार लिखें और आपके साइन-इन आपके दूसरे डिवाइस पर भी पहुँच जाएँगे। पासवर्ड खुद कभी नहीं भेजा जाता।",
 };
 
 export default catalogJL;

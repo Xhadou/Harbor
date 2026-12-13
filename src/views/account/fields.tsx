@@ -115,6 +115,8 @@ export function PasswordField({
   placeholder,
   autoFocus,
   onEnter,
+  hint,
+  tone,
 }: {
   label: string;
   value: string;
@@ -122,6 +124,8 @@ export function PasswordField({
   placeholder?: string;
   autoFocus?: boolean;
   onEnter?: () => void;
+  hint?: string;
+  tone?: "muted" | "danger";
 }) {
   const [reveal, setReveal] = useState(false);
   const id = useId();
@@ -129,7 +133,7 @@ export function PasswordField({
   const input = useInputClass();
   const panel = useContext(FieldLook) === "panel";
   return (
-    <Field id={id} label={label}>
+    <Field id={id} label={label} hint={hint} tone={tone}>
       <div className="relative">
         <input
           id={id}

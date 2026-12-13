@@ -10,6 +10,7 @@ import {
   createLinkRequest,
   dropLegacyVaultKey,
   forgetVaultKey,
+  isPasswordWrap,
   isRecoveryWrap,
   keyIdOf,
   linkRequestMatches,
@@ -18,19 +19,24 @@ import {
   onVaultKeyChanged,
   openLinkResponse,
   randomCode,
+  readPasswordKey,
   readVaultKey,
+  storePasswordKey,
   storeVaultKey,
+  unwrapWithPassword,
   unwrapWithRecovery,
+  wrapWithPassword,
   wrapWithRecovery,
   type LinkRequest,
   type LinkResponse,
+  type PasswordWrap,
   type RecoveryWrap,
 } from "./vault-crypto";
 
 /**
  * Account-level state of the vault, on the server as two account sections:
  *  - vaultkeys: which key the account uses (its id) and that key wrapped under the
- *    recovery key. Neither lets the server open anything.
+ *    recovery key and under the password. None of it lets the server open anything.
  *  - vaultlink: devices asking for the key and the answers sealed to them, kept for
  *    LINK_TTL_MS. A request carries a public key; an answer is readable only by the device
  *    that holds the matching private key and the code the user typed.
@@ -39,7 +45,7 @@ const KEYS_LOCAL = "harbor.sync.vaultkeys";
 const LINK_LOCAL = "harbor.sync.vaultlink";
 const LINK_TTL_MS = 15 * 60_000;
 
-export type VaultKeysDoc = { kid: string; recovery: RecoveryWrap };
+export type VaultKeysDoc = { kid: string; recovery: RecoveryWrap; password?: PasswordWrap };
 type LinkDoc = { requests: Record<string, LinkRequest>; responses: Record<string, LinkResponse> };
 
 function accountId(): string | null {
@@ -134,19 +140,25 @@ export function vaultAccountId(): string | null {
 
 // ---------------------------------------------------------------- setup and recovery
 
+/** Writes the account's record for `raw` and returns the recovery key made with it. */
+async function createRecord(id: string, raw: Uint8Array<ArrayBuffer>): Promise<string> {
+  const code = randomCode(RECOVERY_CODE_LENGTH);
+  const recovery = await wrapWithRecovery(raw, code, id);
+  const wrapKey = readPasswordKey(id);
+  const password = wrapKey ? await wrapWithPassword(raw, wrapKey, id) : undefined;
+  storeVaultKey(id, raw);
+  writeKeysDoc({ kid: recovery.kid, recovery, ...(password ? { password } : {}) });
+  markSectionDirty("vaultkeys");
+  return code;
+}
+
 /** First device on the account. Returns the recovery key, to be shown once. */
 export async function setUpVault(): Promise<string> {
   const id = accountId();
   if (!id) throw new Error("Sign in to Harbor first.");
   if (readKeysDoc())
     throw new Error("This account already has a key. Approve this device instead.");
-  const raw = newVaultKey();
-  const code = randomCode(RECOVERY_CODE_LENGTH);
-  const recovery = await wrapWithRecovery(raw, code, id);
-  storeVaultKey(id, raw);
-  writeKeysDoc({ kid: recovery.kid, recovery });
-  markSectionDirty("vaultkeys");
-  return code;
+  return createRecord(id, newVaultKey());
 }
 
 /** A new recovery key for the same vault key; the old one stops working. */
@@ -156,9 +168,46 @@ export async function replaceRecoveryKey(): Promise<string> {
   if (!id || !raw) throw new Error("This device does not have the key.");
   const code = randomCode(RECOVERY_CODE_LENGTH);
   const recovery = await wrapWithRecovery(raw, code, id);
-  writeKeysDoc({ kid: recovery.kid, recovery });
+  writeKeysDoc({ ...readKeysDoc(), kid: recovery.kid, recovery });
   markSectionDirty("vaultkeys");
   return code;
+}
+
+// ---------------------------------------------------------------- password
+
+export function rememberPasswordKey(id: string, wrapKey: Uint8Array): void {
+  storePasswordKey(id, wrapKey);
+}
+
+export function hasPasswordKey(): boolean {
+  const id = accountId();
+  return !!id && !!readPasswordKey(id);
+}
+
+/**
+ * With the password's key this device can turn the vault on, open it, or lock the key it
+ * already has to the current password (the first time, and after a password change).
+ */
+async function settleWithPassword(held: boolean): Promise<void> {
+  const id = accountId();
+  const wrapKey = id ? readPasswordKey(id) : null;
+  if (!id || !wrapKey) return;
+  const doc = readKeysDoc();
+  if (!doc) {
+    // One this build cannot read is left alone.
+    if (!held) await createRecord(id, readVaultKey(id) ?? newVaultKey());
+    return;
+  }
+  const wrap = isPasswordWrap(doc.password) ? doc.password : null;
+  const opened = wrap ? await unwrapWithPassword(wrap, wrapKey, id) : null;
+  const current = opened && wrap?.kid === doc.kid ? opened : null;
+  const raw = await usableVaultKey();
+  if (!raw) {
+    if (current) storeVaultKey(id, current);
+  } else if (!current) {
+    writeKeysDoc({ ...doc, password: await wrapWithPassword(raw, wrapKey, id) });
+    markSectionDirty("vaultkeys");
+  }
 }
 
 export async function unlockWithRecoveryKey(input: string): Promise<boolean> {
@@ -258,10 +307,11 @@ export const vaultKeysSection: SectionAdapter = {
     writeKeysDoc(doc);
     return true;
   },
-  // A record the account does not have, for a key this device does not have, was left by
-  // another account. Keeping it would lock every device with no key that could open it.
-  absent: async () => {
-    if (readKeysDoc() && (await vaultState()) === "locked") writeKeysDoc(null);
+  afterPull: async (held) => {
+    // A record the account does not have, for a key this device does not have, was left by
+    // another account. Keeping it would lock every device with no key that could open it.
+    if (!held && readKeysDoc() && (await vaultState()) === "locked") writeKeysDoc(null);
+    await settleWithPassword(held);
   },
 };
 

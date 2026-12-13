@@ -447,6 +447,11 @@ const settingsFill: Record<string, string> = {
     "{n} extensions fonctionnent pour vous, avec Debridge inclus : comptes TorBox et Usenet. Aucun service de débridage ne doit donc être acheté séparément.",
   "{n} badges": "{n} badges",
   "{n} sec": "{n} s",
+  "Re-enter password": "Saisissez à nouveau le mot de passe",
+  "Passwords don't match.": "Les mots de passe ne correspondent pas.",
+  "Use your Harbor password": "Utiliser votre mot de passe Harbor",
+  "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
+    "Saisissez-le une fois et vos connexions vous suivent sur vos autres appareils. Le mot de passe n’est jamais envoyé.",
 };
 
 export default settingsFill;

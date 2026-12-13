@@ -453,6 +453,11 @@ const settingsFill: Record<string, string> = {
     "{n} Add-ons werden für dich ausgeführt. Debridge mit TorBox- und Usenet-Konten ist inklusive, sodass du keinen separaten Debrid-Dienst kaufen musst.",
   "{n} badges": "{n} Abzeichen",
   "{n} sec": "{n} Sek.",
+  "Re-enter password": "Passwort erneut eingeben",
+  "Passwords don't match.": "Die Passwörter stimmen nicht überein.",
+  "Use your Harbor password": "Harbor-Passwort verwenden",
+  "Type it once and your sign-ins follow you to your other devices. The password itself is never sent.":
+    "Einmal eingeben, und deine Anmeldungen folgen dir auf deine anderen Geräte. Das Passwort selbst wird nie gesendet.",
 };
 
 export default settingsFill;

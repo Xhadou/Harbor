@@ -180,10 +180,56 @@ function checkPassword(password: string): void {
   if (password.length > 200) throw new HttpError(422, "validation", "max-length");
 }
 
+/**
+ * Apps send a value derived from the password on the device (account/password-keys.ts), so
+ * the password never arrives here. An account set up that way has this before its hash;
+ * older apps send the password itself, and accounts they made have the bare hash.
+ */
+const DERIVED = "k1.";
+/** 32 bytes as base64url. */
+const AUTH_KEY = /^[A-Za-z0-9_-]{43}$/;
+
+type Credential = { secret: string; derived: boolean };
+
+/** A new sign-in secret from a request: the derived value when it sends one. */
+function newCredential(authKey: unknown, password: unknown): Credential {
+  const key = str(authKey, 100);
+  if (key) {
+    if (!AUTH_KEY.test(key)) throw new HttpError(422, "validation", "invalid");
+    return { secret: key, derived: true };
+  }
+  const plain = str(password, 400);
+  checkPassword(plain);
+  return { secret: plain, derived: false };
+}
+
+async function hashed(c: Credential, salt: Uint8Array): Promise<string> {
+  const hash = await derive(c.secret, salt, ITERATIONS);
+  return c.derived ? DERIVED + hash : hash;
+}
+
+/**
+ * Whether the request proves the account's password. It must send what the account keeps;
+ * the codes tell an app which that is.
+ */
+async function proves(row: UserRow | null, authKey: string, password: string): Promise<boolean> {
+  const derived = !row || row.hash.startsWith(DERIVED);
+  if (row && derived && !authKey) throw new HttpError(409, "update_required");
+  if (row && !derived && !password) throw new HttpError(409, "password_upgrade");
+  // Unknown names cost the same work, so the answer time does not say which names exist.
+  const salt = row ? fromB64url(row.salt) : new Uint8Array(16);
+  const got = await derive(
+    derived ? authKey || password : password,
+    salt,
+    row?.iterations ?? ITERATIONS,
+  );
+  return !!row && sameText(got, derived ? row.hash.slice(DERIVED.length) : row.hash);
+}
+
 /** Sets a new password; with `renewCode` the recovery code is replaced too and returned. */
-async function storeCredentials(env: Env, id: string, password: string, renewCode: boolean) {
+async function storeCredentials(env: Env, id: string, next: Credential, renewCode: boolean) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
-  const hash = await derive(password, salt, ITERATIONS);
+  const hash = await hashed(next, salt);
   if (!renewCode) {
     await env.DB.prepare("UPDATE users SET salt = ?, hash = ?, iterations = ? WHERE id = ?")
       .bind(b64url(salt), hash, ITERATIONS, id)
@@ -202,11 +248,10 @@ async function storeCredentials(env: Env, id: string, password: string, renewCod
 export async function register(request: Request, env: Env): Promise<Response> {
   const body = await readJson(request);
   const username = str(body.username, 64).trim();
-  const password = str(body.password, 400);
   if (username.length < 3) throw new HttpError(422, "validation", "too-short");
   if (!USERNAME.test(username)) throw new HttpError(422, "validation", "invalid");
   await checkUsername(env, username);
-  checkPassword(password);
+  const credential = newCredential(body.authKey, body.password);
   const ip = `signup:${clientAddress(request)}`;
   await checkRate(env, ip, 10);
   const key = username.toLowerCase();
@@ -226,7 +271,7 @@ export async function register(request: Request, env: Env): Promise<Response> {
       username,
       key,
       b64url(salt),
-      await derive(password, salt, ITERATIONS),
+      await hashed(credential, salt),
       ITERATIONS,
       await sha256(normalizeCode(code)),
       new Date().toISOString(),
@@ -250,20 +295,21 @@ export async function login(request: Request, env: Env): Promise<Response> {
   const body = await readJson(request);
   const username = str(body.username, 64).trim();
   const password = str(body.password, 400);
-  if (!username || !password) throw new HttpError(401, "bad_credentials");
+  const authKey = str(body.authKey, 100);
+  if (!username || !(password || authKey)) throw new HttpError(401, "bad_credentials");
   const keys = [`login:ip:${clientAddress(request)}`, `login:user:${username.toLowerCase()}`];
   for (const k of keys) await checkRate(env, k, 10);
   const row = await env.DB.prepare("SELECT * FROM users WHERE username_key = ?")
     .bind(username.toLowerCase())
     .first<UserRow>();
-  // Unknown names cost the same work, so the answer time does not say which names exist.
-  const salt = row ? fromB64url(row.salt) : new Uint8Array(16);
-  const got = await derive(password, salt, row?.iterations ?? ITERATIONS);
-  if (!row || !sameText(got, row.hash)) {
+  if (!(await proves(row, authKey, password)) || !row) {
     for (const k of keys) await noteFailure(env, k, 10 * 60 * 1000);
     throw new HttpError(401, "bad_credentials");
   }
   for (const k of keys) await clearFailures(env, k);
+  // The password proved an older account: keep the derived value from here on.
+  if (authKey && !row.hash.startsWith(DERIVED))
+    await storeCredentials(env, row.id, newCredential(authKey, ""), false);
   const session = await openSession(env, row.id);
   return json({ ...session, user: publicUser(row) });
 }
@@ -272,8 +318,7 @@ export async function recover(request: Request, env: Env): Promise<Response> {
   const body = await readJson(request);
   const username = str(body.username, 64).trim();
   const code = normalizeCode(str(body.recoveryCode, 80));
-  const password = str(body.password, 400) || str(body.newPassword, 400);
-  checkPassword(password);
+  const credential = newCredential(body.authKey, body.password || body.newPassword);
   const keys = [`recover:ip:${clientAddress(request)}`, `recover:user:${username.toLowerCase()}`];
   for (const k of keys) await checkRate(env, k, 5);
   const row = await env.DB.prepare("SELECT * FROM users WHERE username_key = ?")
@@ -285,7 +330,7 @@ export async function recover(request: Request, env: Env): Promise<Response> {
   }
   for (const k of keys) await clearFailures(env, k);
   const pending = await newSession(env, row.id);
-  const fresh = await storeCredentials(env, row.id, password, true);
+  const fresh = await storeCredentials(env, row.id, credential, true);
   // Everything signed in before is signed out: the code was needed because a password was lost.
   await env.DB.prepare("DELETE FROM sessions WHERE account = ?").bind(row.id).run();
   const session = await storeSession(env, pending);
@@ -357,14 +402,12 @@ export async function logout(request: Request, env: Env): Promise<Response> {
 export async function changePassword(request: Request, env: Env): Promise<Response> {
   const account = await accountOf(request, env);
   const body = await readJson(request);
-  const oldPassword = str(body.oldPassword, 400);
-  const next = str(body.newPassword, 400);
-  checkPassword(next);
+  const next = newCredential(body.newAuthKey, body.newPassword);
   const row = await userById(env, account);
   if (!row) throw new HttpError(401, "auth_required");
   const key = `login:user:${row.username_key}`;
   await checkRate(env, key, 10);
-  if (!sameText(await derive(oldPassword, fromB64url(row.salt), row.iterations), row.hash)) {
+  if (!(await proves(row, str(body.oldAuthKey, 100), str(body.oldPassword, 400)))) {
     await noteFailure(env, key, 10 * 60 * 1000);
     throw new HttpError(401, "bad_credentials");
   }

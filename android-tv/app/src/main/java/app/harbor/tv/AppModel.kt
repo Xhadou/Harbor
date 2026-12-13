@@ -427,7 +427,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         busy = true
         error = null
         viewModelScope.launch {
-            runCatching { harbor.signIn(username.trim(), password); pullAccount() }
+            runCatching { vault.rememberPasswordKey(harbor.signIn(username.trim(), password)); pullAccount() }
                 .onSuccess { stack.clear(); stack.add(Screen.Who) }
                 .onFailure { error = it.message ?: "Could not sign in to Harbor" }
             busy = false

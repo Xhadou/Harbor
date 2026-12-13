@@ -1,31 +1,63 @@
 import {
   applyAuthResult,
   applyServerUser,
+  currentAuthor,
   captureSessionScope,
   refreshToken,
   type RawUser,
 } from "@/lib/theme-auth";
+import { rememberPasswordKey } from "@/lib/profile-sync/vault-keys";
+import { requestSyncPull } from "@/lib/profile-sync/scheduler";
 import { getJson, postJson } from "./client";
+import { sendPassword } from "./password-keys";
 
 type AuthResult = { token: string; refresh: string; user: RawUser };
 type AuthResultWithCode = AuthResult & { recoveryCode: string };
+
+async function authenticate<T extends AuthResult>(
+  path: string,
+  username: string,
+  password: string,
+  fields?: Record<string, unknown>,
+): Promise<T> {
+  const isCurrent = captureSessionScope();
+  const { data, keys } = await sendPassword<T>(
+    (body) => postJson<T>(path, body),
+    username,
+    password,
+    fields,
+  );
+  if (!isCurrent()) throw new Error("Account changed");
+  // Kept before the session is applied: applying it starts the pull that uses it.
+  rememberPasswordKey(data.user.id, keys.wrapKey);
+  applyAuthResult(data);
+  return data;
+}
+
+/** The server is not sent the password, so only the app can hold it to a length. */
+function checkNewPassword(password: string): void {
+  if (password.length < 8) throw new Error("password_too_short");
+}
 
 export async function registerIdentity(
   username: string,
   password: string,
 ): Promise<{ recoveryCode: string }> {
-  const isCurrent = captureSessionScope();
-  const d = await postJson<AuthResultWithCode>("/identity/api/register", { username, password });
-  if (!isCurrent()) throw new Error("Account changed");
-  applyAuthResult(d);
+  checkNewPassword(password);
+  const d = await authenticate<AuthResultWithCode>("/identity/api/register", username, password);
   return { recoveryCode: d.recoveryCode };
 }
 
 export async function loginIdentity(username: string, password: string): Promise<void> {
-  const isCurrent = captureSessionScope();
-  const d = await postJson<AuthResult>("/identity/api/login", { username, password });
-  if (!isCurrent()) throw new Error("Account changed");
-  applyAuthResult(d);
+  await authenticate("/identity/api/login", username, password);
+}
+
+/** For a device signed in before passwords unlocked the vault: the same sign-in, in place. */
+export async function confirmPassword(password: string): Promise<void> {
+  const username = currentAuthor()?.username;
+  if (!username) throw new Error("Sign in first.");
+  await loginIdentity(username, password);
+  requestSyncPull();
 }
 
 export async function recoverIdentity(
@@ -33,14 +65,10 @@ export async function recoverIdentity(
   recoveryCode: string,
   password: string,
 ): Promise<{ recoveryCode: string }> {
-  const isCurrent = captureSessionScope();
-  const d = await postJson<AuthResultWithCode>("/identity/api/recover", {
-    username,
+  checkNewPassword(password);
+  const d = await authenticate<AuthResultWithCode>("/identity/api/recover", username, password, {
     recoveryCode,
-    password,
   });
-  if (!isCurrent()) throw new Error("Account changed");
-  applyAuthResult(d);
   return { recoveryCode: d.recoveryCode };
 }
 
