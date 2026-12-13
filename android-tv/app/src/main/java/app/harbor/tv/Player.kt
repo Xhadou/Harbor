@@ -1,5 +1,6 @@
 package app.harbor.tv
 
+import androidx.compose.runtime.snapshotFlow
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
@@ -542,33 +543,37 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         Spinner(visible = clock.buffering && !clock.failed && model.episodeLoading == null)
 
         val shown = phase != Phase.Down
-        val alpha by animateFloatAsState(
+        // Read while drawing: read here, every frame of a fade or slide composed the whole player.
+        val alpha = animateFloatAsState(
             if (shown) 1f else 0f,
             tween(if (shown) fx.fadeInMs + 120 else fx.fadeOutMs + 160),
             label = "chrome",
         )
+        val chromeThere by remember { derivedStateOf { alpha.value > 0f } }
         var chromeHeight by remember { mutableStateOf(0) }
         var barTop by remember { mutableStateOf(0f) }
         // Subtitles rise above the chrome while it shows, and settle back as it goes (the band's
         // empty top, where the gradient starts, doesn't count).
         val band = with(LocalDensity.current) { 96.dp.toPx() }
         val lifted = if (shown && rootHeight > 0f) ((chromeHeight - band) / rootHeight).coerceIn(SUB_FLOOR, 0.6f) else SUB_FLOOR
-        val subLift by animateFloatAsState(lifted, tween(if (shown) fx.fadeInMs + 120 else fx.fadeOutMs + 160), label = "subLift")
-        LaunchedEffect(subLift) { playerView?.subtitleView?.setBottomPaddingFraction(subLift) }
+        val subLift = animateFloatAsState(lifted, tween(if (shown) fx.fadeInMs + 120 else fx.fadeOutMs + 160), label = "subLift")
+        LaunchedEffect(playerView) { snapshotFlow { subLift.value }.collect { playerView?.subtitleView?.setBottomPaddingFraction(it) } }
         // The panel covers the right half: subtitles move into the left half with it, so none
         // runs underneath (the subtitle view lays its lines out inside its padding).
-        val subRight by animateFloatAsState(
+        val subRight = animateFloatAsState(
             if (panelOpen) PANEL_WIDTH else 0f,
             tween(if (panelOpen) fx.fadeInMs + 120 else fx.fadeOutMs + 120), label = "subRight",
         )
         // The lines are laid out once in the half they end in (padding) and slid there (translation),
         // not laid out again on every frame of the slide.
-        LaunchedEffect(subRight, panelOpen) {
-            playerView?.subtitleView?.let {
-                val pad = if (panelOpen || subRight > 0f) PANEL_WIDTH else 0f
-                val right = (it.width * pad).toInt()
-                if (it.paddingRight != right) it.setPadding(0, 0, right, 0)
-                it.translationX = (pad - subRight) * it.width / 2f
+        LaunchedEffect(panelOpen, playerView) {
+            snapshotFlow { subRight.value }.collect { slid ->
+                playerView?.subtitleView?.let {
+                    val pad = if (panelOpen || slid > 0f) PANEL_WIDTH else 0f
+                    val right = (it.width * pad).toInt()
+                    if (it.paddingRight != right) it.setPadding(0, 0, right, 0)
+                    it.translationX = (pad - slid) * it.width / 2f
+                }
             }
         }
         val subSize = model.tvSettings.subSize
@@ -576,7 +581,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         LaunchedEffect(subSize, playerView) {
             playerView?.subtitleView?.apply { setApplyEmbeddedFontSizes(subSize == SubSize.Medium); setFractionalTextSize(subSize.fraction) }
         }
-        if (shown || alpha > 0f) {
+        if (shown || chromeThere) {
             Chrome(
                 model, p, current, clock, scrub, up = phase == Phase.Up,
                 prev = prev, next = next,
@@ -589,7 +594,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                 onBarTop = { barTop = it },
                 modifier = Modifier.align(Alignment.BottomStart)
                     .onSizeChanged { chromeHeight = it.height }
-                    .graphicsLayer { this.alpha = alpha; compositingStrategy = CompositingStrategy.ModulateAlpha },
+                    .graphicsLayer { this.alpha = alpha.value; compositingStrategy = CompositingStrategy.ModulateAlpha },
             )
         }
 
@@ -597,7 +602,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         // the full chrome is taller than the room above the card. The identity sits left, the card right.
         var cardHeight by remember { mutableStateOf(0) }
         val room = with(LocalDensity.current) { (rootHeight - cardHeight - 40.dp.toPx() - 27.dp.toPx()).coerceAtLeast(0f) }
-        val lift by animateFloatAsState(if (shown) chromeHeight.toFloat().coerceAtMost(room) else 0f, tween(fx.fadeInMs + 120), label = "upNextLift")
+        val lift = animateFloatAsState(if (shown) chromeHeight.toFloat().coerceAtMost(room) else 0f, tween(fx.fadeInMs + 120), label = "upNextLift")
         if (next != null) UpNext(
             next, model.meta, clock, visible = upNext, countdown = autoPlay,
             loading = model.episodeLoading == next.id,
@@ -606,12 +611,12 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             onKeep = { keptWatching = true; runCatching { rootFocus.requestFocus() } },
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = PlayerEdge, bottom = 40.dp)
                 .onSizeChanged { cardHeight = it.height }
-                .graphicsLayer { translationY = -lift },
+                .graphicsLayer { translationY = -lift.value },
         )
 
         // With the controls up the pill sits just above the seek bar, beside the title, as on Netflix's TV app.
         val pillRise = with(LocalDensity.current) { (rootHeight - barTop - 40.dp.toPx() + 20.dp.toPx()).coerceAtLeast(0f) }
-        val skipLift by animateFloatAsState(if (shown && barTop > 0f) pillRise else 0f, tween(if (shown) fx.fadeInMs + 120 else fx.fadeOutMs + 160), label = "skipLift")
+        val skipLift = animateFloatAsState(if (shown && barTop > 0f) pillRise else 0f, tween(if (shown) fx.fadeInMs + 120 else fx.fadeOutMs + 160), label = "skipLift")
         SkipPill(
             label = if (outroNext) "Next episode" else segment?.kind?.label,
             visible = skipShown,
@@ -619,7 +624,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             onFocused = { skipFocused = it },
             onSkip = { segment?.let(::skip) },
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = PlayerEdge, bottom = 40.dp)
-                .graphicsLayer { translationY = -skipLift },
+                .graphicsLayer { translationY = -skipLift.value },
         )
 
         PlayerPanel(
@@ -887,7 +892,8 @@ private fun endsAt(leftMs: Long): String =
 private fun Round(icon: ImageVector, label: String, primary: Boolean = false, enabled: Boolean = true, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val fx = LocalFx.current
     var focused by remember { mutableStateOf(false) }
-    val named by animateFloatAsState(if (focused) 1f else 0f, tween(fx.fadeInMs), label = "roundName")
+    val named = animateFloatAsState(if (focused) 1f else 0f, tween(fx.fadeInMs), label = "roundName")
+    val naming by remember { derivedStateOf { named.value > 0f } }
     val size = if (primary) 64.dp else 52.dp
     // Light only when focused, the primary one included: the lit button is the one that has focus.
     val fill = when {
@@ -909,12 +915,12 @@ private fun Round(icon: ImageVector, label: String, primary: Boolean = false, en
             Image(icon, label, Modifier.size(if (primary) 32.dp else 26.dp), colorFilter = ColorFilter.tint(ink))
         }
         // Drawn outside the button's own box, so naming it moves none of its neighbours.
-        if (named > 0f) Text(
+        if (naming) Text(
             label, maxLines = 1, softWrap = false,
             style = H.label.copy(fontSize = 14.sp_(), fontWeight = FontWeight.Medium, color = H.text.copy(alpha = 0.9f)),
             modifier = Modifier.wrapContentSize(unbounded = true).graphicsLayer {
-                alpha = named
-                translationY = 54.dp.toPx() - (1f - named) * 6.dp.toPx()
+                alpha = named.value
+                translationY = 54.dp.toPx() - (1f - named.value) * 6.dp.toPx()
             },
         )
     }
@@ -934,17 +940,18 @@ private fun UpNext(
     val fx = LocalFx.current
     val context = LocalContext.current
     val density = LocalDensity.current
-    val shown by animateFloatAsState(if (visible) 1f else 0f, tween(if (visible) fx.fadeInMs + 160 else fx.fadeOutMs + 120), label = "upNext")
-    if (!visible && shown == 0f) return
+    val shown = animateFloatAsState(if (visible) 1f else 0f, tween(if (visible) fx.fadeInMs + 160 else fx.fadeOutMs + 120), label = "upNext")
+    val gone by remember { derivedStateOf { shown.value == 0f } }
+    if (!visible && gone) return
     val lead = (clock.duration * 0.04).toLong().coerceIn(15_000L, 45_000L)
     val left = ((clock.duration - clock.position).coerceAtLeast(0L) + 999) / 1000
     Row(
         modifier.width(560.dp)
             .graphicsLayer {
-                alpha = shown; compositingStrategy = CompositingStrategy.ModulateAlpha
-                translationY = (1f - shown) * with(density) { 12.dp.toPx() }
+                alpha = shown.value; compositingStrategy = CompositingStrategy.ModulateAlpha
+                translationY = (1f - shown.value) * with(density) { 12.dp.toPx() }
             }
-            .focusShadow { shown }
+            .focusShadow { shown.value }
             .background(Color(0xF216181B), RoundedCornerShape(18.dp))
             .focusProperties { canFocus = visible }
             .padding(18.dp),
@@ -987,14 +994,15 @@ private fun SkipPill(label: String?, visible: Boolean, focus: FocusRequester, on
     val density = LocalDensity.current
     var held by remember { mutableStateOf(label) }
     if (visible && label != null) held = label
-    val shown by animateFloatAsState(if (visible) 1f else 0f, tween(if (visible) fx.fadeInMs + 160 else fx.fadeOutMs + 120), label = "skipPill")
-    if (!visible && shown == 0f) return
+    val shown = animateFloatAsState(if (visible) 1f else 0f, tween(if (visible) fx.fadeInMs + 160 else fx.fadeOutMs + 120), label = "skipPill")
+    val gone by remember { derivedStateOf { shown.value == 0f } }
+    if (!visible && gone) return
     Box(
         modifier.graphicsLayer {
-            alpha = shown; compositingStrategy = CompositingStrategy.ModulateAlpha
-            translationY = (1f - shown) * with(density) { 12.dp.toPx() }
+            alpha = shown.value; compositingStrategy = CompositingStrategy.ModulateAlpha
+            translationY = (1f - shown.value) * with(density) { 12.dp.toPx() }
         }
-            .focusShadow { shown }
+            .focusShadow { shown.value }
             .background(Color(0xF216181B), RoundedCornerShape(14.dp))
             .focusProperties { canFocus = visible }
             .padding(8.dp),
@@ -1054,12 +1062,13 @@ private fun Spinner(visible: Boolean) {
     var late by remember { mutableStateOf(false) }
     LaunchedEffect(visible) { late = false; if (visible) { delay(350); late = true } }
     val fx = LocalFx.current
-    val shown by animateFloatAsState(if (visible && late) 1f else 0f, tween(fx.fadeInMs), label = "spinner")
-    if (shown == 0f) return
+    val shown = animateFloatAsState(if (visible && late) 1f else 0f, tween(fx.fadeInMs), label = "spinner")
+    val gone by remember { derivedStateOf { shown.value == 0f } }
+    if (gone) return
     val turn = rememberInfiniteTransition(label = "spin")
     val angle by turn.animateFloat(0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "angle")
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(56.dp).graphicsLayer { rotationZ = angle; alpha = shown }) {
+        Canvas(Modifier.size(56.dp).graphicsLayer { rotationZ = angle; alpha = shown.value }) {
             val w = 4.dp.toPx()
             drawArc(Color.White.copy(alpha = 0.85f), 0f, 100f, useCenter = false, topLeft = Offset(w, w), size = Size(size.width - 2 * w, size.height - 2 * w), style = Stroke(w, cap = StrokeCap.Round))
         }
@@ -1073,12 +1082,13 @@ private fun Notice(text: String?) {
     val fx = LocalFx.current
     var held by remember { mutableStateOf(text) }
     if (text != null) held = text
-    val shown by animateFloatAsState(if (text != null) 1f else 0f, tween(if (text != null) fx.fadeInMs else fx.fadeOutMs), label = "notice")
-    if (shown == 0f) return
+    val shown = animateFloatAsState(if (text != null) 1f else 0f, tween(if (text != null) fx.fadeInMs else fx.fadeOutMs), label = "notice")
+    val gone by remember { derivedStateOf { shown.value == 0f } }
+    if (gone) return
     Box(Modifier.fillMaxSize().padding(top = 56.dp), contentAlignment = Alignment.TopCenter) {
         Text(
             held.orEmpty(), style = H.label.copy(fontSize = 17.sp_()),
-            modifier = Modifier.graphicsLayer { alpha = shown; compositingStrategy = CompositingStrategy.ModulateAlpha }
+            modifier = Modifier.graphicsLayer { alpha = shown.value; compositingStrategy = CompositingStrategy.ModulateAlpha }
                 .background(Color(0xE6141619), RoundedCornerShape(50)).padding(horizontal = 22.dp, vertical = 10.dp),
         )
     }
