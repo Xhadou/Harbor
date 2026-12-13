@@ -214,6 +214,8 @@ and on [libmpv](https://mpv.io), [Tauri](https://tauri.app), [React](https://rea
 [Anime4K](https://github.com/bloc97/Anime4K) and many more, listed in the app under
 **Licenses & attribution**. Animation by
 [@stass_motion](https://pro.fiverr.com/freelancers/stass_motion).
+The Anime icon is <a href="https://www.flaticon.com/free-icons/anime" title="anime icons">designed by Three musketeers from Flaticon</a>.
+That artwork is Flaticon's and is not covered by the MIT License.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 

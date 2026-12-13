@@ -155,7 +155,7 @@ struct SidebarList: View {
                 }
             }
         } icon: {
-            Image(systemName: SidebarItem.resolvedSymbol(for: item.symbol))
+            symbol(for: item)
                 // Left to the list, the symbol takes a see-through tint that changes with the
                 // page behind the glass and all but disappears over a dark one. This holds
                 // the muted blue it shows at its best.
@@ -166,6 +166,13 @@ struct SidebarList: View {
         .contentShape(Rectangle())
         .simultaneousGesture(TapGesture().onEnded { model.rowClicked(item.id) })
         .tag(item.id)
+    }
+
+    private func symbol(for item: SidebarItem) -> Image {
+        if item.symbol == AnimeIcon.symbolName, let image = AnimeIcon.image {
+            return Image(nsImage: image)
+        }
+        return Image(systemName: SidebarItem.resolvedSymbol(for: item.symbol))
     }
 }
 

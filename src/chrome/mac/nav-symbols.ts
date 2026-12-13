@@ -9,7 +9,7 @@ export const NAV_SYMBOLS: Record<NavItemId, string> = {
   movies: "film",
   shows: "tv",
   kids: "popcorn",
-  anime: "sparkles.tv",
+  anime: "harbor.anime",
   live: "dot.radiowaves.left.and.right",
   sports: "sportscourt",
   vod: "play.rectangle.on.rectangle",

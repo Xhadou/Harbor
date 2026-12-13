@@ -15,7 +15,9 @@ struct SidebarItem: Codable, Equatable, Identifiable, Sendable {
 
     /// SF Symbol names vary by OS release; an unknown one would render blank.
     static func resolvedSymbol(for name: String) -> String {
-        NSImage(systemSymbolName: name, accessibilityDescription: nil) != nil ? name : "circle"
+        if name == AnimeIcon.symbolName { return name }
+        return NSImage(systemSymbolName: name, accessibilityDescription: nil) != nil
+            ? name : "circle"
     }
 }
 
