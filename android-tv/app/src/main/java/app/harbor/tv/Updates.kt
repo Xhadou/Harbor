@@ -16,7 +16,12 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import okhttp3.Request
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.InputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 
 /** A Harbor for TV release on GitHub that is newer than this install. */
 data class TvRelease(val version: String, val notes: List<String>, val apkUrl: String, val apkBytes: Long)
@@ -120,6 +125,20 @@ object Updates {
         )
     }.isSuccess
 
+    /** The APK's own compile profile, repacked as the file Android reads beside an APK; null if it has none. */
+    fun dexMetadata(apk: File): ByteArray? = ZipFile(apk).use { zip ->
+        val parts = listOf("prof", "profm").mapNotNull { ext -> zip.getEntry("assets/dexopt/baseline.$ext")?.let { ext to it } }
+        if (parts.none { it.first == "prof" }) return null
+        val bytes = ByteArrayOutputStream()
+        ZipOutputStream(bytes).use { out ->
+            parts.forEach { (ext, entry) ->
+                out.putNextEntry(ZipEntry("primary.$ext"))
+                zip.getInputStream(entry).use { it.copyTo(out) }
+            }
+        }
+        bytes.toByteArray()
+    }
+
     /**
      * Hands the APK to Android's installer. The result comes back as an [ACTION_STATUS] broadcast that
      * AppModel listens for. Not an activity intent: on Android 9 the installer is still on top when it
@@ -130,12 +149,17 @@ object Updates {
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
         val id = installer.createSession(params)
         installer.openSession(id).use { session ->
-            apk.inputStream().use { input ->
-                session.openWrite("harbor-tv", 0, apk.length()).use { out ->
-                    input.copyTo(out)
+            fun write(name: String, size: Long, input: InputStream) = input.use {
+                session.openWrite(name, 0, size).use { out ->
+                    it.copyTo(out)
                     session.fsync(out)
                 }
             }
+            write("base.apk", apk.length(), apk.inputStream())
+            // Android 9 to 11 compile the new version from this profile as they install it. Without
+            // it an update runs uncompiled until the TV's idle-time pass, which on a slow TV is
+            // the difference between stalls of 0.3 s and of 0.08 s. Newer Androids want another format.
+            if (Build.VERSION.SDK_INT in 28..30) dexMetadata(apk)?.let { write("base.dm", it.size.toLong(), it.inputStream()) }
             val intent = Intent(ACTION_STATUS).setPackage(context.packageName)
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
             session.commit(PendingIntent.getBroadcast(context, id, intent, flags).intentSender)
