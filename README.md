@@ -36,6 +36,12 @@ and your watch progress together.
 
 <sub>Harbor Mac with a demo library of public-domain films.</sub>
 
+| <img src="docs/media/screenshots/tv-title.png" alt="A title page for Nosferatu (1922) in Harbor TV"> | <img src="docs/media/screenshots/tv-settings.png" alt="Playback settings in Harbor TV"> |
+| :--------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------: |
+|                                    Made for the sofa and a remote                                    |                       Settings you can read from across the room                        |
+
+<sub>Harbor TV on the Android TV emulator.</sub>
+
 ## Why this Harbor
 
 This is an independent fork of [Harbor](https://github.com/Harborofficial/Harbor), rebuilt around
