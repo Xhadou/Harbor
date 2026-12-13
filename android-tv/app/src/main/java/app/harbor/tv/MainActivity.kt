@@ -38,7 +38,9 @@ class MainActivity : ComponentActivity() {
                     if (playing) { kotlinx.coroutines.delay(1_000); Stage.hidden = true } else Stage.hidden = false
                 }
                 // Titles, people and collections open out of the card pressed; the rest from the middle.
-                if (model.introArrived) ScreenSwitch(model.screen, depth = model.stack.size, fromCard = { it is Screen.Detail || it is Screen.Person || it is Screen.Collection }) { s ->
+                if (model.introArrived) ScreenSwitch(model.screen, depth = model.stack.size, fromCard = { it is Screen.Detail || it is Screen.Person || it is Screen.Collection },
+                    // Home stays composed under whatever is opened from it, so Back has nothing to rebuild.
+                    keep = Screen.Home.takeIf { it in model.stack }) { s ->
                     if (s is Screen.Play) StageHeld()
                     else if (s !is Screen.Detail && s !is Screen.Person && s !is Screen.Collection && s != Screen.Home && s != Screen.Collections) StageOf(null)
                     when (s) {

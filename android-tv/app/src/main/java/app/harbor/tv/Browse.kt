@@ -112,7 +112,15 @@ fun BrowseScreen(model: AppModel) {
         if (profile != lastProfile) { lastProfile = profile; focusPage++ }
     }
 
-    BackHandler(enabled = !railOpen || model.place != Place.Home) {
+    // Back on show after being kept underneath: the page takes focus again, on the card left.
+    val offstage = LocalOffstage.current
+    var wasOffstage by remember { mutableStateOf(false) }
+    LaunchedEffect(offstage) {
+        if (!offstage && wasOffstage) focusPage++
+        wasOffstage = offstage
+    }
+
+    BackHandler(enabled = !offstage && (!railOpen || model.place != Place.Home)) {
         if (!railOpen) runCatching { railEntry.requestFocus() }
         else {
             model.go(Place.Home)
@@ -268,6 +276,7 @@ private fun FeaturePage(
     top: (@Composable () -> Unit)? = null, rankRows: List<Row> = emptyList(), rows: LazyListScope.((Spotlight) -> Unit) -> Unit,
 ) {
     val back = model.returnTo[place]
+    val offstage = LocalOffstage.current
     var heroMode by remember { mutableStateOf(slides.isNotEmpty() && (back == null || back == HERO || back.startsWith("$FILTER/"))) }
     var slide by remember { mutableStateOf(slides.firstOrNull()) }
     var spotlight by remember { mutableStateOf(spotlights[place]) }
@@ -301,7 +310,7 @@ private fun FeaturePage(
                 if (slides.isNotEmpty()) item(key = "hero") {
                     Box(Modifier.onFocusChanged { if (it.hasFocus) heroMode = true }) {
                         HeroCarousel(
-                            slides, PageEdge, spot.modifier(HERO, first), shown = hero, onFocus = { spot.left(HERO) }, onSlide = { slide = it },
+                            slides, PageEdge, spot.modifier(HERO, first), shown = hero && !offstage, onFocus = { spot.left(HERO) }, onSlide = { slide = it },
                             onPlay = { m ->
                                 model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
                                 // A film goes straight to its sources; a series opens on its episodes.

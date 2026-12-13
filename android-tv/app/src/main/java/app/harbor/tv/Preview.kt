@@ -49,9 +49,9 @@ import kotlinx.coroutines.launch
  */
 object Previews {
     /** How long focus rests on a card before it opens. */
-    const val REST_MS = 2_000L
+    const val REST_MS = 1_000L
     /** When the trailer is looked up, well before the card opens (`PREVIEW_LOOKUP_MS`). */
-    const val LOOKUP_MS = 200L
+    const val LOOKUP_MS = 400L
     /** From the card opening to its trailer being fetched: the film comes in as the card settles. */
     const val TRAILER_AFTER_MS = 450L
 
@@ -98,7 +98,8 @@ private fun OpeningCard(meta: Meta, wideUrl: String, width: Dp, modifier: Modifi
             return@LaunchedEffect
         }
         delay(Previews.LOOKUP_MS)
-        if (Trailers.mode != TrailerMode.Off) Trailers.warm(meta, fx.trailerHeight)
+        // Alongside the rest, so a slow answer doesn't put off the opening.
+        if (Trailers.mode != TrailerMode.Off) launch { Trailers.warm(meta, fx.trailerHeight) }
         delay(Previews.REST_MS - Previews.LOOKUP_MS)
         open = true
         // At the row's end the opened card is wider than the room left: the row makes way.

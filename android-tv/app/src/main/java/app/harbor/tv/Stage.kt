@@ -61,6 +61,8 @@ object Stage {
 /** Sets the stage while the calling screen is shown. */
 @Composable
 fun StageOf(image: String?, dim: Float = 0f, trailer: Meta? = null, trailerWaitMs: Long = 2_500L, paused: Boolean = false, drift: Boolean = false) {
+    // A screen kept underneath another says nothing; coming back, this runs again.
+    if (LocalOffstage.current) return
     // Set during composition's apply, so the picture is asked for in the same frame as the page.
     androidx.compose.runtime.SideEffect {
         if (Stage.image != image) Stage.image = image
@@ -257,7 +259,7 @@ private val ShadeTints = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
 /** `url`: the stage's name for the picture, under which its shade's colour is kept. */
 private class StageShade(private val url: String) : coil.transform.Transformation {
-    override val cacheKey = "harbor.stageShade.v4"
+    override val cacheKey = "harbor.stageShade.v5"
     override suspend fun transform(input: android.graphics.Bitmap, size: coil.size.Size): android.graphics.Bitmap {
         val src = if (input.config == android.graphics.Bitmap.Config.HARDWARE) input.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else input
         val out = src.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
@@ -265,15 +267,16 @@ private class StageShade(private val url: String) : coil.transform.Transformatio
         val w = out.width.toFloat(); val h = out.height.toFloat()
         val all = android.graphics.RectF(0f, 0f, w, h)
         val soft = softened(src)
-        val smooth = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
-        val keep = android.graphics.Paint().apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN) }
+        val spread = android.graphics.BitmapShader(soft, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP)
+        spread.setLocalMatrix(android.graphics.Matrix().apply { setScale(w / soft.width, h / soft.height) })
+        val masked = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
         // The softened copy, kept where a mask says: fully at the start of the fade, gone at its end.
         fun softWhere(x0: Float, y0: Float, x1: Float, y1: Float, stops: FloatArray) {
-            val layer = c.saveLayer(all, null)
-            c.drawBitmap(soft, null, all, smooth)
-            keep.shader = android.graphics.LinearGradient(x0, y0, x1, y1, intArrayOf(-0x1000000, -0x1000000, 0), stops, android.graphics.Shader.TileMode.CLAMP)
-            c.drawRect(all, keep)
-            c.restoreToCount(layer)
+            // The mask and the picture as one shader: a layer for each was two more full-size
+            // bitmaps for every picture on the stage.
+            val mask = android.graphics.LinearGradient(x0, y0, x1, y1, intArrayOf(-0x1000000, -0x1000000, 0), stops, android.graphics.Shader.TileMode.CLAMP)
+            masked.shader = android.graphics.ComposeShader(spread, mask, android.graphics.PorterDuff.Mode.DST_IN)
+            c.drawRect(all, masked)
         }
         softWhere(0f, 0f, w, 0f, floatArrayOf(0f, 0.2f, 0.5f))
         softWhere(0f, h, 0f, 0f, floatArrayOf(0f, 0.14f, 0.36f))

@@ -150,12 +150,13 @@ object Trailers {
     private val background = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Main)
 
     /** Looks [meta]'s trailer up ahead of time, so an opening card plays it at once. */
-    fun warm(meta: Meta, maxHeight: Int) {
+    suspend fun warm(meta: Meta, maxHeight: Int) {
         if (maxHeight == 0) return
-        background.launch { idsFor(meta).takeIf { it.isNotEmpty() }?.let { picture(it, maxHeight) } }
+        // The caller's: moving on to another card drops what had not started yet.
+        withContext(Dispatchers.Default) { idsFor(meta).takeIf { it.isNotEmpty() }?.let { picture(it, maxHeight) } }
     }
 
-    private val metaIds = HashMap<String, List<String>>()
+    private val metaIds = java.util.concurrent.ConcurrentHashMap<String, List<String>>()
 
     /** The profile's TMDB key, where its Mac has one: set by the model. */
     var tmdbKey: () -> String? = { null }

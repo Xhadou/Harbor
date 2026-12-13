@@ -47,6 +47,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -83,6 +84,12 @@ import coil.transform.RoundedCornersTransformation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/** About as long as a page takes to open (see [ScreenSwitch]). */
+private const val PAGE_OPEN_MS = 600L
+/** The groups under the hero (episodes, cast, related, clips and facts), and the pause between them. */
+private const val ALL_PARTS = 4
+private const val PART_GAP_MS = 120L
+
 /** The title page's side margin: the Mac's `px-12`. */
 private val TitleEdge = PageEdge
 
@@ -107,6 +114,15 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
     // Focus in the rows under the episodes, where the hero is scrolled away.
     var below by remember { mutableStateOf(false) }
     val picking = model.streamsFor != null
+    // The episodes and rows under the hero are composed once the page has opened: all of it in the
+    // first frame held that frame for a quarter of a second. Coming back to a card down there,
+    // they are needed at once, for the card to take the focus.
+    var parts by remember { mutableIntStateOf(if (model.relatedReturn[d.id] != null) ALL_PARTS else 0) }
+    LaunchedEffect(Unit) {
+        if (parts == ALL_PARTS) return@LaunchedEffect
+        delay(PAGE_OPEN_MS)
+        while (parts < ALL_PARTS) { parts++; delay(PART_GAP_MS) }
+    }
 
     LaunchedEffect(meta?.id) {
         if (meta == null || picking) return@LaunchedEffect
@@ -198,87 +214,89 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                         }
                     }
                 }
-                // The episodes run to the screen's edges, as every row does; their heading keeps the margin.
-                if (series && meta != null) Stop(page, rest = 28.dp) {
-                    Episodes(model, meta, episodes, start = next, lib = lib) { v, from ->
-                        opener = from
-                        model.play(meta.type, v.id)
+                if (parts > 0) Column(Modifier.arrive(d.id, 0)) {
+                    // The episodes run to the screen's edges, as every row does; their heading keeps the margin.
+                    if (series && meta != null) Stop(page, rest = 28.dp) {
+                        Episodes(model, meta, episodes, start = next, lib = lib) { v, from ->
+                            opener = from
+                            model.play(meta.type, v.id)
+                        }
                     }
-                }
-                // Below the episodes, as the Mac orders its rails: the cast, then More Like This;
-                // then what the Apple TV app ends a title's page with, About.
-                // With focus down here the hero is out of sight, so its trailer rests.
-                Column(Modifier.onFocusChanged { below = it.hasFocus }) {
-                    val extras = model.extras?.takeIf { meta != null }
-                    val cast = extras?.cast?.takeIf { it.isNotEmpty() }
-                        ?: meta?.cast.orEmpty().map { CastMember(it, "", null) }
-                    // A kid profile's page ends with what to watch next, as the Mac's does: no people, clips or facts.
-                    if (cast.isNotEmpty() && !model.kid) {
-                        Spacer(Modifier.height(26.dp))
-                        Stop(page) {
-                            // Back from a person's page lands on their card again, as More Like This does.
-                            val back = model.relatedReturn[d.id]?.removePrefix(CAST_RETURN)
-                            TitleRow("Cast", startIndex = cast.indexOfFirst { it.id?.toString() == back }) {
-                                items(cast.size.coerceAtMost(MaxCast)) { i ->
-                                    val c = cast[i]
-                                    val me = remember { FocusRequester() }
-                                    if (c.id != null && model.relatedReturn[d.id] == "$CAST_RETURN${c.id}" && model.stack.lastOrNull() == d) LaunchedEffect(Unit) {
-                                        model.relatedReturn.remove(d.id)
-                                        runCatching { me.requestFocus() }.onFailure { runCatching { playFocus.requestFocus() } }
-                                    }
-                                    CastCard(c, Modifier.focusRequester(me)) {
-                                        c.id?.let {
-                                            model.relatedReturn[d.id] = "$CAST_RETURN$it"
-                                            model.openPerson(Screen.Person(it, c.name, c.photo))
+                    // Below the episodes, as the Mac orders its rails: the cast, then More Like This;
+                    // then what the Apple TV app ends a title's page with, About.
+                    // With focus down here the hero is out of sight, so its trailer rests.
+                    Column(Modifier.onFocusChanged { below = it.hasFocus }) {
+                        val extras = model.extras?.takeIf { meta != null }
+                        val cast = extras?.cast?.takeIf { it.isNotEmpty() }
+                            ?: meta?.cast.orEmpty().map { CastMember(it, "", null) }
+                        // A kid profile's page ends with what to watch next, as the Mac's does: no people, clips or facts.
+                        if (parts > 1 && cast.isNotEmpty() && !model.kid) {
+                            Spacer(Modifier.height(26.dp))
+                            Stop(page) {
+                                // Back from a person's page lands on their card again, as More Like This does.
+                                val back = model.relatedReturn[d.id]?.removePrefix(CAST_RETURN)
+                                TitleRow("Cast", startIndex = cast.indexOfFirst { it.id?.toString() == back }) {
+                                    items(cast.size.coerceAtMost(MaxCast)) { i ->
+                                        val c = cast[i]
+                                        val me = remember { FocusRequester() }
+                                        if (c.id != null && model.relatedReturn[d.id] == "$CAST_RETURN${c.id}" && model.stack.lastOrNull() == d) LaunchedEffect(Unit) {
+                                            model.relatedReturn.remove(d.id)
+                                            runCatching { me.requestFocus() }.onFailure { runCatching { playFocus.requestFocus() } }
+                                        }
+                                        CastCard(c, Modifier.focusRequester(me)) {
+                                            c.id?.let {
+                                                model.relatedReturn[d.id] = "$CAST_RETURN$it"
+                                                model.openPerson(Screen.Person(it, c.name, c.photo))
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
-                    }
-                    val related = extras?.related.orEmpty()
-                    if (related.isNotEmpty()) {
-                        Spacer(Modifier.height(22.dp))
-                        val width = cardWidth()
-                        val start = related.indexOfFirst { it.id == model.relatedReturn[d.id] }
-                        Stop(page) {
-                            TitleRow("More Like This", startIndex = start) {
-                                items(related, key = { it.id }) { m ->
-                                    val me = remember { FocusRequester() }
-                                    // Back from this card's title: focus lands on it again, as on the Mac.
-                                    if (m.id == model.relatedReturn[d.id] && model.stack.lastOrNull() == d) LaunchedEffect(Unit) {
-                                        model.relatedReturn.remove(d.id)
-                                        runCatching { me.requestFocus() }.onFailure { runCatching { playFocus.requestFocus() } }
-                                    }
-                                    PreviewCard(m, width, Modifier.focusRequester(me).holdMenu(model) { posterMenu(model, m, it) }, onFocus = {}) {
-                                        model.relatedReturn[d.id] = m.id
-                                        model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
+                        val related = extras?.related.orEmpty()
+                        if (parts > 2 && related.isNotEmpty()) {
+                            Spacer(Modifier.height(22.dp))
+                            val width = cardWidth()
+                            val start = related.indexOfFirst { it.id == model.relatedReturn[d.id] }
+                            Stop(page) {
+                                TitleRow("More Like This", startIndex = start) {
+                                    items(related, key = { it.id }) { m ->
+                                        val me = remember { FocusRequester() }
+                                        // Back from this card's title: focus lands on it again, as on the Mac.
+                                        if (m.id == model.relatedReturn[d.id] && model.stack.lastOrNull() == d) LaunchedEffect(Unit) {
+                                            model.relatedReturn.remove(d.id)
+                                            runCatching { me.requestFocus() }.onFailure { runCatching { playFocus.requestFocus() } }
+                                        }
+                                        PreviewCard(m, width, Modifier.focusRequester(me).holdMenu(model) { posterMenu(model, m, it) }, onFocus = {}) {
+                                            model.relatedReturn[d.id] = m.id
+                                            model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
-                    // Trailers & More, after More Like This as Netflix orders them: every trailer,
-                    // teaser and clip TMDB lists, each played full screen with its sound.
-                    // The title's own trailer (Cinemeta's, the one the Trailer button plays) leads.
-                    val clips = extras?.clips.orEmpty().let { all ->
-                        val own = meta?.trailerStreams.orEmpty().map { it.ytId }.toSet()
-                        all.sortedBy { if (it.ytId in own) 0 else 1 }
-                    }
-                    if (clips.isNotEmpty() && meta != null && !model.kid) {
-                        Spacer(Modifier.height(22.dp))
-                        Stop(page) {
-                            TitleRow("Trailers & More") {
-                                items(clips, key = { it.ytId }) { c ->
-                                    val me = remember { FocusRequester() }
-                                    ClipCard(c, Modifier.focusRequester(me)) { opener = me; clip = c }
+                        // Trailers & More, after More Like This as Netflix orders them: every trailer,
+                        // teaser and clip TMDB lists, each played full screen with its sound.
+                        // The title's own trailer (Cinemeta's, the one the Trailer button plays) leads.
+                        val clips = extras?.clips.orEmpty().let { all ->
+                            val own = meta?.trailerStreams.orEmpty().map { it.ytId }.toSet()
+                            all.sortedBy { if (it.ytId in own) 0 else 1 }
+                        }
+                        if (parts > 3 && clips.isNotEmpty() && meta != null && !model.kid) {
+                            Spacer(Modifier.height(22.dp))
+                            Stop(page) {
+                                TitleRow("Trailers & More") {
+                                    items(clips, key = { it.ytId }) { c ->
+                                        val me = remember { FocusRequester() }
+                                        ClipCard(c, Modifier.focusRequester(me)) { opener = me; clip = c }
+                                    }
                                 }
                             }
                         }
-                    }
-                    if (meta != null && !model.kid) {
-                        Spacer(Modifier.height(22.dp))
-                        Stop(page) { About(meta, episodes, model) }
+                        if (parts > 3 && meta != null && !model.kid) {
+                            Spacer(Modifier.height(22.dp))
+                            Stop(page) { About(meta, episodes, model) }
+                        }
                     }
                 }
                 // Room under the last part, so it too can rise to its line.
