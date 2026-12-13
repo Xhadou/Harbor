@@ -21,10 +21,18 @@ export function PlayerPreviewFrame({
     <figure className="hset-player-preview">
       <div className="hset-player-preview-screen" aria-hidden inert>
         {windowed && (
-          <div className="hset-player-preview-titlebar">
-            <span>Harbor</span>
-            <span>− &nbsp; □ &nbsp; ×</span>
-          </div>
+          <>
+            <div className="hset-player-preview-menubar">
+              <span />
+              <span />
+              <span />
+            </div>
+            <div className="hset-player-preview-titlebar">
+              <span />
+              <span />
+              <span />
+            </div>
+          </>
         )}
         <div className="hset-player-preview-picture">
           <img
@@ -36,7 +44,7 @@ export function PlayerPreviewFrame({
           {children}
         </div>
         {windowed && (
-          <div className="hset-player-preview-taskbar">
+          <div className="hset-player-preview-dock">
             <span />
             <span />
             <span />
