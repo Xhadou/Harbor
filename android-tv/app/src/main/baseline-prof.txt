@@ -1,0 +1,5 @@
+# Compile all of the app and its libraries ahead of time. An app installed outside the Play Store
+# has no usage profile, so Android translates its code while it runs; on a slow TV that is felt as
+# late presses and stalls. The whole of it is about 6.5 MB of code, small enough to take all.
+HSPL**->**(**)**
+L**;
