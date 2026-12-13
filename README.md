@@ -1,45 +1,125 @@
 <div align="center">
-<a name="readme-top"></a>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="/docs/media/harbor-wordmark-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="/docs/media/harbor-wordmark-light.svg">
-  <img src="/docs/media/harbor-wordmark-light.svg" width="320">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/harbor-wordmark-dark.svg">
+  <img src="docs/media/harbor-wordmark-light.svg" width="300" alt="Harbor">
 </picture>
 
-### A Stremio Client Built for Adventure!
+### A media player for your Mac and your TV
 
-Offering things like a native player, a stream ranking engine, Wikidata, watch parties, PiP, DVR, Live TV, anime, a theme engine, and much more. A new website will launch soon for an immersive experience.
+A native-feeling Mac app and a native Android TV app that bring your library, your add-ons<br/>
+and your watch progress together.
 
-<br/>
+[![Latest release](https://img.shields.io/github/v/release/Xhadou/Harbor?style=flat-square&label=Mac)](https://github.com/Xhadou/Harbor/releases/latest)
+![macOS](https://img.shields.io/badge/macOS-27%2B%20·%20Apple%20silicon-000000?style=flat-square&logo=apple)
+![Android TV](https://img.shields.io/badge/Android%20TV-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
+[![License](https://img.shields.io/badge/code-MIT-blue?style=flat-square)](LICENSE)
 
-[![Version][badge-version]][releases] &nbsp;
-[![License][badge-license]][license] &nbsp;
-[![Tauri][badge-tauri]][tauri] &nbsp;
-[![React][badge-react]][react] &nbsp;
-[![Rust core][badge-rust]][rust] &nbsp;
-[![Platforms][badge-platforms]][releases]
-
-<br/>
-
-[Why Harbor](#why-harbor) &middot; [Features](#feature-tour) &middot; [Home servers](#home-server-integrations) &middot; [Install](#install) &middot; [Configuration](#configuration) &middot; [Architecture](#architecture) &middot; [FAQ](#faq) &middot; [Contributing](#contributing)
+[**Download**](#download) · [Features](#what-you-get) · [Set up](#first-five-minutes) · [Privacy](#privacy) · [Build](#build-it-yourself) · [FAQ](#faq)
 
 </div>
 
-## Harbor for Mac (this fork)
+---
 
-This branch, `mac-native`, reshapes [Harbor](https://github.com/Harborofficial/Harbor) into an app that behaves like the ones that ship with macOS. Everything Harbor does is still here; what changes is how it sits on a Mac. The rest of this README is upstream's and describes Harbor on every platform.
+> [!IMPORTANT]
+> Harbor is a player and a client for the open Stremio add-on protocol. It hosts, indexes and ships
+> no media, and it comes with no content add-ons. Use it with your own files and with sources you
+> are allowed to access.
 
-**What is different on macOS**
+## Why this Harbor
 
-- **System window chrome.** The sidebar, search field, Back button and sidebar toggle are native AppKit and SwiftUI views (`macos/HarborNative`), drawn in the system's glass material and driven by the web app.
-- **Settings in the sidebar.** Opening Settings swaps the sidebar for its 32 pages in 10 groups, the way System Settings lists its panes, with compact system-style controls.
-- **One page layout.** Pages without an artwork hero share one title style, one left edge and one control size. Heroes keep their size when the interface is zoomed.
-- **System scrollbars and motion.** Scrollbars float over the content and show only while scrolling. Pages fade in when they change.
+This is an independent fork of [Harbor](https://github.com/Harborofficial/Harbor), rebuilt around
+two screens.
 
-**Requirements:** macOS 26 or later.
+- **On the Mac, it behaves like a Mac app.** The sidebar, search field, toolbar buttons, menus and
+  Dock menu are real AppKit and SwiftUI controls. Video plays through libmpv.
+- **On the TV, it is written for a remote.** Harbor TV is a native Kotlin app, not the desktop
+  interface squeezed onto a television.
+- **Your profiles follow you.** An optional Harbor account syncs profiles between the two, with
+  your sign-ins, library and history sealed on your device before they leave it.
+- **It is lighter than what it came from.** Sections that did not earn their place were removed
+  rather than hidden.
 
-**Build it for your own Mac**
+## What you get
+
+### Watching
+
+| | |
+|---|---|
+| **Player** | libmpv with picture in picture, custom subtitles, Anime4K upscaling shaders, skip intro and outro, remappable hotkeys and game controller support |
+| **Subtitle timing** | Auto Sync lines subtitles up with the speech in the video, using on-device speech detection |
+| **Source picking** | Results from all your add-ons, parsed and ranked by quality, language and reliability by a Rust core |
+| **Casting** | Chromecast, DLNA, AirPlay and Roku. Support differs from device to device |
+| **Together** | Watch parties with synced playback, chat, cursors and drawing |
+
+### Finding something
+
+- **Home, Discover, Movies, Shows and Anime**, with Continue Watching and a release calendar.
+- **Live TV** from your own M3U or Xtream playlists, with a programme guide.
+- **Sports** schedules and scores.
+- **Collections, catalogs and custom lists**, and collections you can send to a friend.
+
+### Your stuff
+
+- **Library and downloads**, local files included.
+- **Home servers:** Plex, Jellyfin and Emby, shown beside your other sources.
+- **Trackers:** Trakt, Simkl, MyAnimeList, AniList and Letterboxd.
+- **Profiles** with their own library and settings, **Kids profiles** with age limits, a daily time
+  limit and a parent PIN.
+- **16 interface languages.**
+
+## Download
+
+Everything is on the [Releases page](https://github.com/Xhadou/Harbor/releases).
+
+### Mac
+
+Requires Apple silicon and **macOS 27 or later**.
+
+1. Download `harbor-v<version>-macos-arm64.dmg` from the
+   [latest release](https://github.com/Xhadou/Harbor/releases/latest).
+2. Open it and drag **Harbor Mac** into Applications.
+3. Open it. The app is not notarized by Apple, so macOS may block it the first time. Go to
+   **System Settings › Privacy & Security** and choose **Open Anyway**, or run:
+
+   ```bash
+   xattr -dr com.apple.quarantine "/Applications/Harbor Mac.app"
+   ```
+
+After that it updates itself from inside the app.
+
+### Android TV
+
+Requires **Android TV 7.0 or later**.
+
+1. Get `harbor-tv-v<version>.apk` from the newest **Harbor TV** release on the
+   [Releases page](https://github.com/Xhadou/Harbor/releases).
+2. Sideload it, for example with the Downloader app or `adb install`.
+
+It then offers updates from inside the app. Harbor TV does not play torrents.
+
+## First five minutes
+
+1. **Add your sources.** Sign in to your Stremio account to bring your library and add-ons across,
+   or install add-ons one by one.
+2. **Add a free [TMDB key](https://www.themoviedb.org/settings/api)** in Settings. This is the one
+   step that makes the biggest difference: trending rows, trailers, cast and streaming availability.
+3. **Connect what you use:** a tracker, a home server or a debrid service. All optional.
+4. **Set up the TV.** Make a Harbor account on the Mac, then sign in to the same one on the TV.
+
+## Privacy
+
+No ads, no analytics, no tracking. Your profiles, settings and history stay on your device unless
+you turn on a feature that needs to send something, such as sync, a tracker or a public profile.
+
+The [privacy policy](PRIVACY.md) lists each of those, what is sent and who receives it. Note that a
+Harbor account **username is public**.
+
+## Build it yourself
+
+You need Node.js 24, [pnpm](https://pnpm.io), [Rust](https://rustup.rs) and Xcode's tools.
+
+### Mac
 
 ```bash
 brew install mpv pkgconf
@@ -48,646 +128,90 @@ pnpm run setup
 sh scripts/mac-build.sh
 ```
 
-The app lands in `src-tauri/target/<your-target>/release/bundle/macos/Harbor.app`. It links the mpv Homebrew installed, so it is only promised to run on your macOS version or newer.
+The app appears under `src-tauri/target/<target>/release/bundle/macos/`. It links the mpv that
+Homebrew installed, so it is only promised to run on your macOS version or newer. For development,
+use `pnpm tauri dev`.
 
-**Status.** A personal build: not notarised, no published releases, and only macOS is tested on this branch. Working notes, measurements and known gaps are in [`docs/mac-fork/BASELINE.md`](docs/mac-fork/BASELINE.md).
+### Android TV
 
-> [!NOTE]
-> Some information in this README is outdated. Please visit our [community Discord](https://discord.gg/yvafyeZmXh) for the latest updates and project information. It will be updated later.
-
-<p align="center">
-  <img src="/docs/media/hero.png" width="900">
-  <br/>
-  <sub>Harbor on launch: a rotating hero, Continue Watching, and full width rails. Works on Cinemeta out of the box; richer with a free TMDB key.</sub>
-</p>
-
-> [!IMPORTANT]
-> Harbor is a media player and a client for the open Stremio addon protocol. It hosts, indexes, and ships no media, and it bundles no content addons. Use it with your own media and sources you are authorized to access. See the [Disclaimer](#disclaimer).
-> Harbor is not for-profit and is a passion project. Please leave an issue if you have feedback or a bug, so we can better address you. It is HIGHLY recommended that you build your OWN Harbor from the latest source when available, as our bundled releases are not code signed (it is a free project) so to avoid any popups we suggest building it yourself. We will try to push updates frequently but we are sometimes segmented by our timezones so it may take some time for your bugs to be rolled into the update endpoint and for us to test it! Thank you for trying it out and helping us make it a better project!
-> **Mobile and TV apps are on the horizon.** Follow our [community Discord](https://discord.gg/yvafyeZmXh) for updates on their progress and availability.
-> <br/>
-
-ATTENTION: HARBOR DOES NOT AND WILL NOT ASK YOU FOR DONATIONS! If someone claims to be us and asks you for donations, IT IS NOT US. Have an issue? Open it on GitHub so everyone can see the report and follow its resolution. Want to donate to a good cause? Consider the National Pediatric Cancer Foundation (https://nationalpcf.org/), Electronic Frontier Foundation (https://www.eff.org/), or St. Jude's (https://www.stjude.org/). You can also find a charity at https://www.charitynavigator.org/.
-<br/>
-<br/>
-HARBOR IS AN OPEN CONCEPT AND NOT AN ENTITY. WE DO NOT PROFIT OR ACCEPT MONEY FOR IT. WE DO NOT PROVIDE ANY CONTENT OR TELL YOU HOW TO DO IT. IT IS JUST CODE ON A REPO. ITS CONTRIBUTORS ARE NOT RESPONSIBLE FOR WHAT YOU DO WITH IT OR WHAT STREMIO ADDONS AND SOURCES YOU ALREADY HAVE. FOLLOW ALL LAWS OF YOUR JURISDICTION.
-<br/>
-<br/>
-
-<details>
-<summary><kbd>Table of contents</kbd></summary>
-
-<br/>
-
-- [Why Harbor](#why-harbor)
-- [Feature Tour](#feature-tour)
-  - [Rooms and views](#rooms-and-views)
-  - [The stream engine](#the-stream-engine)
-  - [Home-server integrations](#home-server-integrations)
-  - [The player](#the-player)
-  - [Casting](#casting)
-  - [Together: watch parties](#together-watch-parties)
-  - [Live TV](#live-tv)
-  - [Anime](#anime)
-  - [Addons](#addons)
-  - [Themes and customization](#themes-and-customization)
-  - [Integrations](#integrations)
-  - [Quality of life extras](#quality-of-life-extras)
-- [Privacy](#privacy)
-- [Install](#install)
-- [Configuration](#configuration)
-- [Build from source](#build-from-source)
-- [Architecture](#architecture)
-- [Roadmap](#roadmap)
-- [FAQ](#faq)
-- [Contributing](#contributing)
-- [Disclaimer](#disclaimer)
-- [Acknowledgements](#acknowledgements)
-- [License](#license)
-
-</details>
-
-<br/>
-
-## Why Harbor
-
-**Harbor** is a self-contained desktop client for the Stremio ecosystem. Out of the box it runs on Cinemeta. Add a free TMDB key and it blossoms into your ultimate companion for discovering and watching content. Harbor was built around the Stremio addon ecosystem with deep native integration of popular services and features into the UI.
-
-- **A native player.** libmpv decodes virtually any codec and container, with HDR passthrough, skip intro/outro, Anime4K upscaling shaders, and more. Delivering the same quality you are used to, but on a native custom player.
-- **Customize it your way.** Harbor is built in Rust and Tauri, allowing full on-demand customization of the entire application. Harbor does not inject into Stremio Web; it is its own from-scratch shell, layered over the Stremio ecosystem, allowing you to go beyond traditional theming. Customize the player's UI, your fonts, seek bar, colors or the entire thing!
-- **Theme Studio & Editor** Noob friendly theme studio lets anyone create their own custom theme with no code. Those that want control over every file can use a built in code editor for your themes.
-- **Intelligent stream ranking.** A pure Rust engine (compiled to WASM, with a TypeScript fallback) that parses every stream, filters out scams and fakes, and ranks high quality sources first.
-- **Stream consistency checks.** Harbor compares file size, quality signals, year, and metadata across results to help identify mislabeled or unreliable sources.
-- **Go Deep.** Dive deep into your favorite shows, actors, genres and more. View lists of award recipients for the Oscars, BAFTA, Cannes, SAG, and more. Anime cast and award metadata, along with Episode/Season Deduplication and Merge. Your rows learn from your watch history and likes, to always suggest you your next best watch.
-- **Robust Appstore.** Harbor allows you to configure and install addons without leaving the desktop client by allowing you to natively install third-party addons via a built-in viewport. Easily manage your installed addons and browse for new ones in a bespoke experience that merges the Stremio Community Addons API with the [Stremio-addons.net](https://stremio-addons.net) API, giving you wide coverage and custom recommendations.
-- **Stremio-addons.net Integration.** The first platform with direct community ratings, top trending, and manifest feed to the [Stremio-addons.net](https://stremio-addons.net) API
-- **Watch together, on your own relay.** A synced watch party with live on-screen cursors and drawing, on a relay that deploys to your own Cloudflare account in one click. No central server.
-- **Live TV.** Bring M3U or Xtream playlists and get a real EPG grid guide, favorites, and catch-up. Missed the show? Play a rerun or record the next episode using built-in DVR. Switch channels in the live player at any time with the TV Guide.
-- **Stream switcher.** Switch streams in the player if a source is bad, without leaving playback to search results again. Start the next episode from the player controls or the full "Next Up" sidebar.
-- **Casts across the room.** DLNA/UPnP, Chromecast, AirPlay, and Roku via a bundled Rust cast server and a web cast receiver.
-- **Your home servers, in one player.** Connect Plex, Jellyfin, or Emby to browse their libraries, choose a server copy alongside local files and online streams, and keep progress in sync.
-- **Integrations.** Feature-rich Discord Rich Presence, webhooks for Discord and Telegram, Trakt Sync, and native integrations with TMDB, OMDB, Fanart.tv, RPDB, and more. Customize the location and which badges are shown.
-- **And much more! (seriously this would be very long)**
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-## Feature Tour
-
-<table>
-<tr>
-<td width="33%" valign="top">
-
-**Browse and discover**
-
-Ten primary rooms: Home, Discover, Movies, Shows, Anime, Live TV, Calendar, My Library, Addons, Settings. A taste scored Discover feed, a swipeable Discovery Queue, and a release Calendar that pulls from TMDB, your library, and Trakt.
-
-</td>
-<td width="33%" valign="top">
-
-**Play anything**
-
-Native libmpv with HDR passthrough, skip intro/outro, Anime4K shaders, custom subtitles, picture-in-picture, frame grab, A/B loop, sleep timer, fully remappable hotkeys, and more.
-
-</td>
-<td width="33%" valign="top">
-
-**Make it yours**
-
-Eleven themes and seven font pairings, a live theme studio for every token, custom backgrounds and fonts, import/export, and a theme library. Multiple profiles, parental PIN gates, 40+ regions, webhooks, and Telegram+Discord notifications.
-
-</td>
-</tr>
-</table>
-
-<table>
-<tr>
-<td width="50%" align="center">
-<img src="/docs/media/detail.png" width="100%"><br/>
-<sub><b>Detail page</b> &middot; ratings from IMDb, Rotten Tomatoes, and MAL, award laurels, cast and crew, episodes, and region aware Watch on chips.</sub>
-</td>
-<td width="50%" align="center">
-<img src="/docs/media/discover.png" width="100%"><br/>
-<sub><b>Discover</b> &middot; up to 14 rotating daily rails tuned by what you open, play, and save, plus a daily Critics Pick.</sub>
-</td>
-</tr>
-<tr>
-<td width="50%" align="center">
-<img src="/docs/media/player.png" width="100%"><br/>
-<sub><b>Player</b> &middot; native libmpv, trickplay seek previews, skip intro/outro, and a customizable seek bar.</sub>
-</td>
-<td width="50%" align="center">
-<img src="/docs/media/live-tv.png" width="100%"><br/>
-<sub><b>Live TV</b> &middot; M3U and Xtream playlists rendered as a real EPG grid guide with favorites and catchup.</sub>
-</td>
-</tr>
-<tr>
-<td colspan="2" align="center">
-<img src="/docs/media/together.jpg" width="80%"><br/>
-<sub><b>Together</b> &middot; synced playback, a live chat overlay, on screen cursors, and collaborative drawing.</sub>
-</td>
-</tr>
-<tr>
-<td colspan="2" align="center">
-<img src="/docs/media/themes.png" width="80%"><br/>
-<sub><b>Themes</b> &middot; eleven presets and a full visual studio. Colors, fonts, card and button shapes, backgrounds, and the entire nav layout.</sub>
-</td>
-</tr>
-</table>
-
-<br/>
-
-### Rooms and views
-
-Harbor is organized into ten primary rooms, each with its own cinematic hero and curated rails, plus per title flows layered on top.
-
-| Room           | What you get                                                                                                                                                                                                                                                                                                                                                   |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Home**       | Rotating four slide hero with an image derived color halo &middot; Continue Watching (16:9 cards, polled while focused) &middot; Top 10 numerals row &middot; trending, theaters, popular, and per service rails &middot; Trakt recommendation rails &middot; a drag to reorder row customizer &middot; a Classic Stremio mode that renders raw addon catalogs |
-| **Discover**   | A taste scored feed of up to 14 daily rails &middot; a cinematic featured banner that excludes what you have watched &middot; a genre tile grid &middot; a daily editorial Critics Pick &middot; a teaser into the swipeable Discovery Queue                                                                                                                   |
-| **Movies**     | A CinemaHero banner &middot; Top 10 Today numerals &middot; 15+ paginating rails: trending, in theaters, mood rows, all time greats, hidden gems, quick watches under 90 minutes, decade rows, world cinema rows, documentaries                                                                                                                                |
-| **Shows**      | A PeekHero banner &middot; Continue Watching for in progress series &middot; 18+ rails: on tonight, premiered this month, network rows (HBO, Apple TV+, AMC, FX and more), limited series, prestige drama, K-drama, British television                                                                                                                         |
-| **Anime**      | An award winner first hero with a personalized Top Picks panel &middot; a genre "tune picks" filter &middot; Continue Watching scoped to Kitsu/MAL &middot; 18 spec driven rails by era, genre, and ranking, with award badges on winners                                                                                                                      |
-| **Live TV**    | M3U and Xtream playlists as a real EPG grid guide &middot; categories and favorites &middot; a channel picker &middot; top network rows by region &middot; and catchup                                                                                                                                                                                         |
-| **Calendar**   | A month grid across five sources (All/TMDB, Library, Trakt watchlist, Trakt anticipated, Custom) &middot; filter pills with live counts &middot; a day modal with posters and synopses                                                                                                                                                                         |
-| **My Library** | Watchlist, History, Local files, library repair, and a full Trakt library browser when connected                                                                                                                                                                                                                                                               |
-| **Addons**     | Discover, Browse, and Installed tabs &middot; the [stremio-addons.net](https://stremio-addons.net) community index &middot; add by URL &middot; configurable addon setup viewport &middot; addon detail pages with related and recommended &middot; an adult age gate                                                                                          |
-| **Settings**   | Thirteen sections: account and profiles, library repair, Trakt, parental, relay, streaming keys, languages, player layout, hotkeys, bandwidth, themes, advanced, and onboarding replay                                                                                                                                                                         |
-
-Per title flows add **Detail**, **Person**, **Award**, **Service**, and **Filter** views on top of the rooms above, each with full backdrops, clickable award laurels, drill down modals, and per key scroll memory.
-
-> [!NOTE]
-> The Sports page will roll out in an upcoming release. Parental Controls are being reworked; any temporary stubs will be removed for parity. This note will be removed in a future release.
-
-> [!TIP]
-> Scroll position is remembered per view, per title, per person, and per filter. Navigate back and you land exactly where you left off.
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-### The stream engine
-
-When you press play, Harbor collects stream offers from every installed addon in parallel and runs them through a four stage pipeline. Inside the desktop app this runs in **harbor-core**, a pure Rust crate compiled to WASM and invoked from the UI, with a TypeScript fallback if it is ever unavailable.
-
-```
-parse  ->  trust  ->  score  ->  rank
-```
-
-| Stage     | What happens                                                                                                                                                                                                                                                                                                       |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Parse** | Extracts resolution, HDR flavor (Dolby Vision, HDR10, HDR10+, HLG), video codec, source type, audio codec and channel layout (Atmos, TrueHD, DTS-HD MA, 5.1/7.1), languages, file size, seeders, container, release group, edition tags, season/episode, and an anime aware filename pass for CRC and batch ranges |
-| **Trust** | Filters dead links, placeholders, low quality sources, trailers and extras, undersized files, and title, year, season, or episode mismatches using metadata and source reliability signals                                                                                                                         |
-| **Score** | Weighs availability, resolution, HDR, audio quality, source reliability, and preferred language matches; penalizes mismatches and implausible sizes. Every signal is recorded so the reason is inspectable                                                                                                         |
-| **Rank**  | Sorts into quality tiers (4K DV, 4K HDR, 4K, 1080p HDR, 1080p, 720p, SD) and surfaces the best cached pick first, with partial results streamed to the UI as addons respond                                                                                                                                        |
-
-Optional debrid integrations support **Real-Debrid, AllDebrid, Premiumize, Debrid-Link, and TorBox**. Harbor checks availability through your configured services and reads cache metadata supplied by addons. These services are not required to play local files or supported streams. All keys stay on your device. Use connected services only for content you are authorized to access.
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-### Home-server integrations
-
-Harbor can now work as a client for your existing media server. Connect a server once, then browse and play its versions alongside Harbor's local library and online sources—without moving or re-importing your files.
-
-<p align="center">
-  <a href="https://www.plex.tv/"><img src="https://cdn.simpleicons.org/plex/E5A00D" height="42" alt="Plex"></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="https://jellyfin.org/"><img src="https://cdn.simpleicons.org/jellyfin/AA5CC3" height="42" alt="Jellyfin"></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="https://emby.media/"><img src="https://cdn.simpleicons.org/emby/52B54B" height="42" alt="Emby"></a>
-</p>
-
-- **[Plex](https://www.plex.tv/), [Jellyfin](https://jellyfin.org/), and [Emby](https://emby.media/).** Add and manage connections from Harbor, then synchronize their libraries into one source-aware view.
-- **One title, every available copy.** A movie or episode can show local files, server versions, and online streams together, with provider, connection, quality, and direct-play/transcode context before playback.
-- **Reliable episode matching.** Harbor uses exact server episode items first and filename matching as a fallback. Dual-episode files are deduplicated while remaining available from each covered episode.
-- **Progress that follows you.** Resume and watched state synchronize with the home-server items Harbor can identify, while retaining Harbor's existing Stremio, Trakt, and Simkl tracking.
-- **Choose how Play behaves.** Ask every time, prefer this device, prefer online streams, or prefer a connected home server.
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-### The player
-
-A native libmpv player, with HLS and MPEG-TS engines for live and broadcast sources, and an Auto mode that picks the right backend per source.
-
-| Capability          | Detail                                                                                                                                                                                                                                                                                                                               |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Engines**         | Native libmpv (bundled) or HTML5, with an Auto mode; hls.js and mpegts.js for live; embedded or separate window mpv                                                                                                                                                                                                                  |
-| **Resilience**      | Auto retry and auto advance that detect black screens, frozen positions, and hard stalls; fallback to the Stremio Server HLS transcoder on a decode error; automatic live IPTV reconnect                                                                                                                                             |
-| **Picture**         | HDR passthrough, HDR to SDR tonemapping (bt.2446a), Anime4K GLSL upscaling shaders, a stats overlay                                                                                                                                                                                                                                  |
-| **Skip segments**   | Intro, outro, and recap detection from AniSkip, TheIntroDB, and embedded chapter markers                                                                                                                                                                                                                                             |
-| **Subtitles**       | OpenSubtitles v3 and Wyzie plus your subtitle addons, deduped and language ranked; SRT/VTT/ASS/SUB with encoding detection; **dual tracks**; full styling (font, size, color, outline, box, margin, alignment, custom font upload); SDH and forced flags; ASS override; per item delay; and a show/hide toggle in picture in picture |
-| **Resume and sync** | Picks up from your saved position, merged with Stremio library mtime; writes progress back every few seconds and flags watched at 85%                                                                                                                                                                                                |
-| **Convenience**     | Picture in picture, A/B loop, sleep timer, frame grab, stream download via bundled yt-dlp, next/previous episode with auto advance, and a fully remappable 21 action hotkey set                                                                                                                                                      |
-| **Seek bar**        | Flat, glass, pinstripe, rainbow, or custom image styles; adjustable height, color, and dot shape, or use custom JS, all with a live preview                                                                                                                                                                                          |
-| **Player Editor**   | Change your players UI layout, style, and more with a 1:1 player editor                                                                                                                                                                                                                                                              |
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-### Casting
-
-Send any playback across the room through a bundled Rust cast server and a web cast receiver.
-
-- **Chromecast** via Harbor's own CAF receiver (HLS, MP4, and unknown formats). (Visit harborstremio/cast-receiver-chrome)
-- **DLNA / UPnP** with vendor aware handling for Samsung, Sony, LG, Panasonic, and Hisense.
-- **AirPlay** discovery and playback.
-- **Roku** via the ECP protocol, with guidance for network access and Media Assistant. (Pre and post roku update) Does require Roku tv addons
-- An optional "always re-encode" path pipes streams through ffmpeg (H264 + AAC + MPEGTS) for maximum receiver compatibility, and playback resumes locally when casting stops.
-
-> [!NOTE]
-> Casting support varies by device. Chromecast receiver and DLNA/UPnP are tested and working, with verified success on devices such as Google Nest Hub + Chromecast Dongle and a Samsung Q60T. Apple TV 4K, HomePod, and Vision Pro require AirPlay 2 (Soon); legacy AirPlay 1 is rejected by most modern devices. Roku support is in testing please submit feedback!! If a device does not appear, please open an [issue][issues] with the model so we can expand the matrix.
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-### Together: watch parties
-
-- Create or join a room with a six character code; invite by link.
-- Synced play, pause, and seek with RTT adjusted clock alignment so everyone stays together.
-- Live chat, **on screen cursors** with named colors, and **collaborative drawing** over the video.
-- A host can summon everyone to a view or a title and send play invites that late joiners receive on connect.
-- The relay deploys to **your own Cloudflare account in one click** (deploy, check, and delete from inside Harbor). There is no central Harbor server in the loop.
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-### Live TV
-
-| Area             | Detail                                                                                                                                                                    |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Sources**      | M3U playlist URLs, Xtream Codes credentials (auto builds M3U + EPG), and standalone XMLTV; multiple playlists, on demand refresh, edit, delete, and export back to `.m3u` |
-| **Browser**      | A responsive channel grid with logos, live program titles and progress, favorites, and posters for matched titles                                                         |
-| **Categories**   | A chip strip and a searchable sidebar with counts; a Favorites virtual category; live text search                                                                         |
-| **Top networks** | Auto generated curated network rows by region (US, UK, Brazil and more), with HD preferring channel scoring                                                               |
-| **EPG guide**    | A horizontal timeline grid with a Now indicator and per program blocks; ended programs with catchup are replayable                                                        |
-| **Catchup**      | Auto detected timeshift across default, append, shift, flussonic, and Xtream methods                                                                                      |
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-### Anime
-
-Anime is a first class room with its own metadata stack. Metadata comes from **Kitsu** and **AniZip** for cross database ID mapping and per episode detail, with TMDB matching for logos and backdrops. Award winners from the Crunchyroll Awards, TAAF, JMAF, r/anime, and Animation Kobe are surfaced first and badged. Detail pages show MAL scores, streaming service chips (Crunchyroll, HIDIVE, Funimation and more), and an award corner. AniSkip drives skip intro/outro, and Anime4K shaders sharpen playback.
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-### Addons
-
-The Addons room is a full browser and installer for the Stremio ecosystem.
-
-- **Discover** trending and top community addons via the [stremio-addons.net](https://stremio-addons.net) index.
-- **Browse** by category and open an addon's detail page with related and recommended addons.
-- **Install** from the catalog, add by URL, or follow a `harbor://` / `stremio://` deep link.
-- **Configure** addons that require setup: Harbor opens the addon's own configuration view rather than installing without it.
-- **Manage** installed addons, which also sync to your Stremio account collection.
-- An age gate keeps adult addons behind an explicit opt in.
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-### Themes and customization
-
-Harbor's theme engine changes more than colors. A theme can reshape the entire navigation layout.
-
-|                  |                                                                                                                                                                |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **11 presets**   | Harbor (default), Nord, Stremio, Crunchy, Royal, Dracula, Forest, Noir, Aurora, MinUI, Velvet                                                                  |
-| **Layouts**      | Left sidebar, top dock, icon rail, Stremio rail, floating dock, or fully custom HTML/CSS chrome                                                                |
-| **Fonts**        | Seven pairings plus custom TTF/OTF/WOFF/WOFF2 upload                                                                                                           |
-| **Surfaces**     | Five card styles, four button styles, an optional animated bokeh layer, and a full bleed background image with a dim slider                                    |
-| **Theme Studio** | A live slide in editor with Look, Layout, and Code tabs; a 10 swatch color editor; a custom chrome builder; raw CSS/HTML/JS layers; and a built in cheat sheet |
-| **Library**      | Import and export `.harborstyle` files, manage a personal theme library, and apply, copy, download, or delete any theme, with a badge marking imported themes  |
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-### Integrations
-
-| Service             | What it adds                                                                                                                                                                                                                      |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Cinemeta**        | Works out of the box: catalogs, metadata, and posters with no key                                                                                                                                                                 |
-| **TMDB** (free key) | Trending, In Theaters, On The Air, Top Rated, and eight per service rails (Netflix, Disney+, Hulu, Prime, Apple TV+, Max, Paramount+, Peacock), region aware Watch on chips, trailers, full cast and crew, and IMDb ID resolution |
-| **RPDB**            | Bakes rating overlays directly onto posters, for both IMDb and TMDB ID schemes, with transparent fallback                                                                                                                         |
-| **OMDB**            | IMDb, Rotten Tomatoes, and Metascore ratings, a Certified Fresh flag, and structured award counts, with a daily request budget                                                                                                    |
-| **Fanart.tv**       | HD logos, backdrops, posters, banners, and thumbs for movies and series                                                                                                                                                           |
-| **Kitsu / AniZip**  | Anime metadata, cross database ID mapping, and per episode detail                                                                                                                                                                 |
-| **Trakt**           | OAuth device sign in, automatic scrobbling, watchlist and history, personalized movie and series recommendations, an Up Next calendar rail, and your avatar in the sidebar                                                        |
-| **Stremio**         | Account sign in, Continue Watching sync, installed-addon collection sync, and catalog, meta, stream, and subtitle resources from every installed addon                                                                            |
-| **Debrid**          | Optional Real-Debrid, AllDebrid, Premiumize, Debrid-Link, and TorBox integrations for availability checks and playback through your configured account                                                                            |
-
-Awards laurels surface across detail pages, covering Oscar, Emmy, BAFTA, Golden Globe, SAG, Cannes, Berlin, Critics Choice, and Annie/Kobe honors.
-
-> [!TIP]
-> A free TMDB key from [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api) is the single highest impact thing you can add. No payment required.
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-### Quality of life extras
-
-- **Multiple profiles**, each with its own parental settings, content hiding, and PIN. Switching profiles resets unlocks.
-- **Parental controls** that PIN gate any room and hide Anime or Live TV per profile.
-- **A player layout editor** with drag and drop placement of the on screen HUD.
-- **Languages** with 26 options and reordering.
-- **Hotkeys** with a rebind UI and conflict detection.
-- **Bandwidth** controls including a cap and a built in speed test.
-- **Library repair** for your Stremio library.
-- **Region awareness** across 40+ regions, driving theatrical windows and streaming availability.
-- **Notifications** via Discord webhooks and Telegram, with calendar sources, media type filters, and per rule routing.
-- **Discord Rich Presence** with poster art, live progress, and watch party size.
-- **A built in bug reporter** that auto collects safe diagnostics (no secret values).
-- **Backup and restore** of your full setup to a `.harbx` file.
-- **Classic Stremio home mode** that renders every addon catalog row.
-- **Deep links** for `harbor://` and `stremio://`, with single instance focus.
-- **Custom CSS, JS, and HTML overlays** for power users.
-- **Trickplay scrub previews** decoded on the fly for torrents and local files, so the seek bar shows the exact frame you are hovering.
-
-<p align="left">
-  <img src="/docs/media/trickplay.jpg" width="720">
-  <br/>
-  <sub>Trickplay seek previews, generated live for torrents and local files.</sub>
-</p>
-
-<p align="left">
-  <img src="/docs/media/richactivity.gif" width="320">
-  <br/>
-  <sub>Discord Rich Presence, cycling live as you browse and watch.</sub>
-</p>
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-## Privacy
-
-Harbor is built to keep your data on your machine.
-
-- **No telemetry.** Harbor collects no analytics and sends nothing home.
-- **Your keys stay local.** TMDB, RPDB, OMDB, Trakt, and debrid credentials live on your device.
-- **No central server.** Watch party relays deploy to your own Cloudflare account, and casting runs on your own network. Nothing is routed through a Harbor operated backend.
-- **A built in privacy blocker** at the WebView level, with a live counter.
-- **You choose your sources.** What metadata and streams Harbor sees is entirely determined by the addons and services you configure.
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-## Install
-
-Download the latest build for macOS from the [Releases page](https://github.com/Xhadou/Harbor/releases), or open Harbor in your browser.
-
-| Platform  | Format                                         |
-| --------- | ---------------------------------------------- |
-| **macOS** | `.dmg` (macOS 15.0 or newer, Apple silicon)    |
-| **Web**   | Open in any modern browser, nothing to install |
-
-> [!NOTE]
-> **First launch on macOS.** Harbor's macOS builds carry an ad-hoc code signature rather than an Apple Developer ID, so Gatekeeper reports it as coming from an unidentified developer and some antivirus tools flag the download. Drag Harbor to Applications, then either run `xattr -dr com.apple.quarantine /Applications/Harbor.app` in Terminal, or open **System Settings > Privacy & Security** and choose **Open Anyway**. If you would rather not trust a binary, [build from source](#build-from-source).
-
-**Out of the box, Harbor lets you browse Cinemeta's metadata catalog.** Playback and casting require your own media or a configured source you are authorized to access. Adding a free **TMDB key** in Settings is optional and unlocks the richer trending, theaters, per service, and Watch on experiences described above. Your installed Stremio addons merge in automatically when you sign in, deduplicated against the built in rails.
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-## Configuration
-
-All keys and preferences live in **Settings** and persist locally. Nothing is sent to a Harbor server.
-
-| Setting                | Default      | What it does                                                                                |
-| ---------------------- | ------------ | ------------------------------------------------------------------------------------------- |
-| `Stremio sign in`      | signed out   | Library sync, Continue Watching, and installed-addon collection                             |
-| `TMDB API key`         | none         | Unlocks trending, in theaters, on the air, top rated, per service rails, and Watch on chips |
-| `RPDB API key`         | none         | Bakes rating overlays onto posters                                                          |
-| `OMDB API key`         | none         | Adds Rotten Tomatoes and Metascore ratings and award counts                                 |
-| `Fanart.tv API key`    | none         | Adds HD logos, backdrops, and artwork                                                       |
-| `Region`               | `US`         | ISO 3166-1; drives theatrical windows and streaming availability                            |
-| `Debrid keys`          | none         | Real-Debrid, AllDebrid, Premiumize, Debrid-Link, TorBox; used by the stream engine          |
-| `Player engine`        | `Auto`       | Auto, native libmpv, or HTML5                                                               |
-| `Stream safety filter` | `Strict`     | Strict, Balanced, or Off; controls filtering of low quality sources and metadata mismatches |
-| `Trakt`                | disconnected | OAuth device sign in for scrobbling, watchlist, history, and recommendations                |
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-## Build from source
-
-Harbor is a Tauri 2 app: a React + TypeScript frontend and a Rust shell, with the stream engine living in the `harbor-core` Rust crate.
-
-**Prerequisites**
-
-- [Node.js](https://nodejs.org/) 24 LTS and [pnpm](https://pnpm.io/)
-- The [Rust toolchain](https://rustup.rs/) (stable)
-- The [Tauri 2 system prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS
-- [`wasm-pack`](https://rustwasm.github.io/wasm-pack/) (only needed to rebuild the WASM stream core)
-
-> [!IMPORTANT]
-> Before your first build, run `pnpm run setup`. It fetches the native sidecars (yt-dlp, ffmpeg, ffprobe) and bundled fonts into `src-tauri/`. These are platform specific and not committed, so a fresh clone will not build without this step.
-
-<details>
-<summary><b>Run in development</b></summary>
-
-<br/>
+Needs JDK 17 and the Android SDK.
 
 ```bash
-pnpm install
-pnpm run setup
-pnpm tauri dev
+cd android-tv
+./gradlew assembleDebug
 ```
 
-For frontend only iteration with hot reload:
+### Checks
 
 ```bash
-pnpm dev
+pnpm run typecheck
+pnpm run test
+cargo check --manifest-path src-tauri/Cargo.toml
 ```
 
-</details>
-
-<details>
-<summary><b>Build a release bundle</b></summary>
-
-<br/>
-
-```bash
-pnpm install
-pnpm run setup
-pnpm tauri build
-```
-
-Bundles are emitted for macOS (app and dmg).
-
-</details>
-
-<details>
-<summary><b>Rebuild the Rust stream core (harbor-core)</b></summary>
-
-<br/>
-
-```bash
-cargo test --manifest-path harbor-core/Cargo.toml
-wasm-pack build harbor-core --target web
-```
-
-</details>
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-## Architecture
+## How it fits together
 
 ```mermaid
-flowchart TD
-  subgraph Window["Harbor window (system web view)"]
-    UI["React 19 + TypeScript + Tailwind v4"]
-    Core["harbor-core (Rust to WASM)<br/>parse to trust to score to rank"]
-    UI --> Core
+flowchart LR
+  subgraph Mac["Harbor Mac"]
+    UI["React + TypeScript"] --> Shell["Tauri 2 · Rust"]
+    Native["AppKit + SwiftUI"] <--> UI
+    Shell --> MPV["libmpv"]
   end
-
-  subgraph Shell["Tauri 2 Rust shell"]
-    Player["libmpv player"]
-    Cast["Cast server (DLNA / Chromecast / AirPlay / Roku)"]
-    Sidecars["Sidecars: stremio-server, yt-dlp"]
-  end
-
-  subgraph Net["Open ecosystem and services"]
-    Stremio["Stremio addons + Cinemeta"]
-    Meta["TMDB / RPDB / OMDB / Fanart"]
-    Anime["Kitsu / AniZip"]
-    Trakt["Trakt"]
-    Debrid["Debrid: RD / AD / PM / DL / TorBox"]
-    Relay["Your Cloudflare relay (Together)"]
-  end
-
-  UI --> Shell
-  UI --> Stremio
-  UI --> Meta
-  UI --> Anime
-  UI --> Trakt
-  Core --> Debrid
-  UI --> Relay
+  TV["Harbor TV · Kotlin"]
+  Mac <-. "optional sync" .-> Service["Harbor service<br/>Cloudflare Workers"]
+  TV <-. "optional sync" .-> Service
+  Mac --> Addons["Your add-ons and services"]
+  TV --> Addons
 ```
 
-<details>
-<summary><kbd>Full stack and repo layout</kbd></summary>
-
-<br/>
-
-**Stack**
-
-- **Shell:** Tauri 2 (Rust + the system web view)
-- **Frontend:** React 19, TypeScript 5.8, Tailwind v4 (`@theme` tokens), Vite 7, Lucide icons
-- **Stream core:** `harbor-core`, a pure Rust crate compiled to WASM and rlib
-- **Player:** native libmpv, with hls.js and mpegts.js for live
-- **Casting:** a bundled Rust cast server plus a web cast receiver
-- **Sidecars:** `stremio-server`, `yt-dlp`
-
-**Repo layout**
-
-```
-src/                 React frontend (views, chrome, components, lib)
-src-tauri/           Rust shell, player, casting, sidecars
-  src/               cast.rs, dlna.rs, roku.rs, airplay.rs, transcode.rs, discord_rp.rs, ...
-harbor-core/         pure Rust stream engine (parse, trust, score) -> WASM
-cast-receiver/       web cast receiver app
-docs/media/          logos and screenshots
-```
-
-</details>
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-## Roadmap
-
-Directional, not a set of promises. Priorities shift with feedback.
-
-- [x] Native libmpv player with trickplay and skip segments
-- [x] Rust stream ranking core (`harbor-core`) compiled to WASM
-- [x] Watch parties with cursors and drawing on a self hosted relay
-- [x] Live TV EPG guide
-- [x] First class anime room with Kitsu and AniZip
-- [x] Theme studio with custom layouts
-- [x] macOS and web launch builds
-- [ ] Expanded casting device matrix (AirPlay 2, more Roku and Chromecast targets)
-- [ ] More translations
-- [ ] A growing theme gallery
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
+| Folder | What is in it |
+|---|---|
+| `src/` | The Mac app's interface |
+| `src-tauri/` | Rust shell, player, casting and native commands |
+| `macos/HarborNative/` | The native Mac controls, in Swift |
+| `harbor-core/` | Stream parsing and ranking, in Rust |
+| `android-tv/` | Harbor TV |
+| `service/` | Accounts and sync, if you want to run your own |
 
 ## FAQ
 
-**Does Harbor provide content?**
-No. Harbor hosts and indexes nothing. It is a client for the Stremio addon protocol, with a metadata catalog for discovery. Playback depends on your own media and the addons and services you configure. Only use sources you are authorized to access.
+**Does Harbor provide anything to watch?**
+No. What you can play depends on your own files and on the add-ons and services you set up.
 
-**Do I need a TMDB key?**
-No. Harbor works out of the box on Cinemeta. A free TMDB key is recommended because it unlocks trending rails, in theaters, top rated, per service rows, and Watch on chips.
+**Do I need an account?**
+No. A Harbor account is only for syncing and social features.
 
-**Is Harbor affiliated with Stremio?**
-No. Harbor is an independent open source client built on the open Stremio addon protocol, by someone who loves the ecosystem.
+**Do I need debrid or torrents?**
+No. Both are optional, and torrents are off on a fresh install.
 
-**Why Tauri instead of Electron?**
-Tauri uses the system WebView and a Rust backend, which keeps the app small and lets the stream ranking core run as compiled WebAssembly.
+**Is there a Windows or Linux version?**
+Not from this fork. See the [original project](https://github.com/Harborofficial/Harbor).
 
-**Do I need a debrid account?**
-No. Harbor supports local files and compatible streams without a debrid account. Debrid integrations are optional; use them only for content you are authorized to access and in accordance with the service's terms.
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
+**Something broke.**
+Use **Report a bug** in Settings, or open an
+[issue](https://github.com/Xhadou/Harbor/issues). Please leave passwords and tokens out.
 
 ## Contributing
 
-Contributions are very welcome, whether that is code, a bug report, a theme, or a docs fix.
+Bug reports and pull requests are welcome. Keep each change focused, run the checks above, and add
+screenshots for anything visual. [AGENTS.md](AGENTS.md) describes the conventions.
 
-**Getting started**
+## Credits
 
-1. Fork the repo and clone your fork.
-2. Follow [Build from source](#build-from-source) to get a dev build running.
-3. Create a branch, make your change, and run `pnpm build` to verify the frontend compiles.
-4. Open a pull request with a clear description of what changed and why, with screenshots for UI work.
+Harbor is built on [Harbor](https://github.com/Harborofficial/Harbor) by its original contributors,
+and on [libmpv](https://mpv.io), [Tauri](https://tauri.app), [React](https://react.dev),
+[Anime4K](https://github.com/bloc97/Anime4K) and many more, listed in the app under
+**Licenses & attribution**. Animation by
+[@stass_motion](https://pro.fiverr.com/freelancers/stass_motion).
 
-**Filing issues**
+This product uses the TMDB API but is not endorsed or certified by TMDB.
 
-- Found a bug? Open an [issue][issues] with steps to reproduce. Harbor also has a built in **Report a Bug** form in Settings that attaches safe diagnostics for you.
-- Have an idea? Start a [discussion][discussions] or open a feature request issue.
+## License and disclaimer
 
-We aim to respond to issues and pull requests promptly. Be kind, be specific, and assume good faith. We are glad you are here.
+Harbor's own code is [MIT](LICENSE). The Mac and TV downloads include GPL software, so those builds
+are distributed under the **GNU GPL, version 3 or later**, with the matching source on each release.
 
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-## Disclaimer
-
-> [!IMPORTANT]
-> Harbor is an independent, open source media player and a client for the open Stremio addon protocol. It is not affiliated with, endorsed by, or associated with Stremio Ltd. Harbor hosts no media, indexes no media, and ships no content addons. It provides no streams of its own and does not endorse piracy or unauthorized access to copyrighted content. Use Harbor only with media you own or are otherwise authorized to access. You choose which addons and sources to configure, and you are responsible for ensuring that your use complies with the laws of your jurisdiction and with the terms of any service you connect.
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-## Acknowledgements
-
-Harbor stands on the shoulders of a generous open ecosystem and the people who build it.
-
-- The **Stremio addon protocol** and the **Stremio** team, for an open, well designed standard worth building on.
-- The **[Stremio-addons.net](https://stremio-addons.net) Team** for providing an excellent service (please consider supporting them).
-- [@stass_motion](https://pro.fiverr.com/freelancers/stass_motion) for the lottie animations, he is fantastic consider supporting him.
-- **Cinemeta** and the wider **addon community**, whose work makes the experience possible out of the box.
-- **TMDB**, **Trakt**, **OMDB**, **Fanart.tv**, **RPDB**, **Kitsu**, and **AniZip** for the metadata that brings catalogs to life.
-- **libmpv** for a world class playback engine, and the **Anime4K** project for its upscaling shaders.
-- **Tauri**, **React**, **Vite**, **Tailwind CSS**, **Rust**, and **Lucide** for the foundation.
-- **OpenSubtitles**, **Wyzie**, **AniSkip**, and **TheIntroDB** for subtitles and skip data.
-
-Thank you to everyone, named and unnamed, whose open work Harbor builds upon.
-
-<p align="right"><a href="#readme-top">&#9650; back to top</a></p>
-
-## License
-
-[MIT](./LICENSE) &copy; 2026 Harbor contributors. Free Speech!
-
-<br/>
-
-<div align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="/docs/media/harbor-mark.svg">
-  <img src="/docs/media/harbor-mark.svg" width="48">
-</picture>
-<br/><br/>
-<sub>Built with care for the people who love good cinema and an open web. <a href="#readme-top">&#9650; back to top</a></sub>
-</div>
-
-<!-- reference links -->
-
-[releases]: https://github.com/Xhadou/Harbor/releases
-[issues]: https://github.com/Xhadou/Harbor/issues
-[discussions]: https://github.com/Xhadou/Harbor/discussions
-[license]: ./LICENSE
-[tauri]: https://v2.tauri.app/
-[react]: https://react.dev/
-[rust]: https://www.rust-lang.org/
-
-<!-- badges -->
-
-[badge-version]: https://img.shields.io/badge/version-0.9.21-D9A441?style=for-the-badge&labelColor=1a1a1a
-[badge-license]: https://img.shields.io/badge/license-MIT-D9A441?style=for-the-badge&labelColor=1a1a1a
-[badge-tauri]: https://img.shields.io/badge/Tauri-2-24C8DB?style=for-the-badge&logo=tauri&logoColor=white&labelColor=1a1a1a
-[badge-react]: https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=white&labelColor=1a1a1a
-[badge-rust]: https://img.shields.io/badge/core-Rust%20to%20WASM-DEA584?style=for-the-badge&logo=rust&logoColor=white&labelColor=1a1a1a
-[badge-platforms]: https://img.shields.io/badge/macOS%20%C2%B7%20Web-8a8a8a?style=for-the-badge&labelColor=1a1a1a
+Harbor comes with no warranty. It is not affiliated with or endorsed by Stremio, the original Harbor
+project, or any service it connects to. You are responsible for what you add to it and for following
+the law where you live and the terms of the services you use.
