@@ -30,9 +30,9 @@ and your watch progress together.
   <img src="docs/media/screenshots/mac-library.png" width="900" alt="My Library in Harbor Mac, showing four classic film posters beside the native sidebar">
 </p>
 
-| <img src="docs/media/screenshots/mac-subtitles.png" alt="Subtitle settings in Harbor Mac"> | <img src="docs/media/screenshots/mac-appearance.png" alt="App icon and launch artwork settings in Harbor Mac"> |
-| :----------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------: |
-|                                 Subtitles, set up your way                                 |                                     Make the icon and launch screen yours                                      |
+| <img src="docs/media/screenshots/mac-subtitles.png" alt="Subtitle style settings with a live preview in Harbor Mac"> | <img src="docs/media/screenshots/mac-appearance.png" alt="The app icon choices in Harbor Mac"> |
+| :------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------: |
+|                                              Subtitles, set up your way                                              |                                     Pick the icon you like                                     |
 
 <sub>Harbor Mac with a demo library of public-domain films.</sub>
 
