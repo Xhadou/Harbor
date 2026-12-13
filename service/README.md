@@ -18,6 +18,7 @@ apps use it for Harbor sign-in, profile sync, bug reports and a few launch-time 
 
 ```sh
 cd service
+pnpm install
 npx wrangler login                                  # once
 npx wrangler d1 create harbor-service               # put the id in wrangler.toml
 npx wrangler d1 execute harbor-service --remote --file schema.sql
