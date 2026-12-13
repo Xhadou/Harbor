@@ -1,5 +1,6 @@
 package app.harbor.tv
 
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -113,7 +114,7 @@ fun StageLayer() {
         layers.add(l)
         while (layers.size > 3) layers.removeAt(0)
     }
-    val dim by animateFloatAsState(Stage.dim, tween(fx.crossfadeMs * 2, easing = FastOutSlowInEasing), label = "stageDim")
+    val dim = animateFloatAsState(Stage.dim, tween(fx.crossfadeMs * 2, easing = FastOutSlowInEasing), label = "stageDim")
     Box(Modifier.fillMaxSize().drawWithContent { if (!Stage.hidden) drawContent() }.background(H.bg)) {
         layers.forEach { l ->
             key(l.url) {
@@ -139,40 +140,45 @@ fun StageLayer() {
                         val settle = if (fx.stageDrift) 0.04f * (1f - l.alpha.value) else 0f
                         val s = l.zoom.value + settle
                         scaleX = s; scaleY = s
+                        // The picture's fade, read while drawing: as an argument it composed every frame.
+                        alpha = l.alpha.value
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
                         // Grows from the top right, where the picture is whole, not from under the words.
                         transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.7f, 0.3f)
                     },
                     contentScale = ContentScale.Crop,
-                    alpha = l.alpha.value,
                     onSuccess = { l.loaded = true },
                 )
             }
         }
+        val mostlyDim by remember { derivedStateOf { dim.value > 0.5f } }
+        val dimmed by remember { derivedStateOf { dim.value > 0f } }
         Stage.trailer?.let { m ->
             key(m.id) {
-                TrailerLayer(m, waitMs = Stage.trailerWaitMs, paused = Stage.paused || dim > 0.5f) { on -> Stage.playing = on }
+                TrailerLayer(m, waitMs = Stage.trailerWaitMs, paused = Stage.paused || mostlyDim) { on -> Stage.playing = on }
             }
         }
         DisposableEffect(Unit) { onDispose { Stage.playing = false } }
         // A trailer has no shade painted in: while one plays, the same shade is drawn over it.
-        val trailerShade by animateFloatAsState(if (Stage.playing) 1f else 0f, tween(fx.crossfadeMs * 2), label = "trailerShade")
+        val trailerShade = animateFloatAsState(if (Stage.playing) 1f else 0f, tween(fx.crossfadeMs * 2), label = "trailerShade")
+        val shaded by remember { derivedStateOf { trailerShade.value > 0f } }
         // One small picture of the shade, stretched: a single textured quad, which every GPU
         // here draws cheaply, where two full-screen gradients cost the oldest one dearly. The
         // picture's own shade, in its own colour: the trailer takes the picture's place and
         // nothing else changes, the rows still sitting on the film instead of on a black band.
         // Made only while a trailer shows: moving across cards changes the picture far more often.
-        if (trailerShade > 0f) {
+        if (shaded) {
             val tint = Stage.image?.let { ShadeTints[it] } ?: H.bg.toArgb()
             val shade = remember(tint) { trailerShade(tint) }
             Box(
                 Modifier.fillMaxSize().drawBehind {
-                    drawImage(shade, dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt()), alpha = trailerShade, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low)
+                    drawImage(shade, dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt()), alpha = trailerShade.value, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low)
                 },
             )
         }
-        if (dim > 0f) Box(
+        if (dimmed) Box(
             Modifier.fillMaxSize()
-                .graphicsLayer { alpha = dim; compositingStrategy = CompositingStrategy.ModulateAlpha }
+                .graphicsLayer { alpha = dim.value; compositingStrategy = CompositingStrategy.ModulateAlpha }
                 .background(H.bg.copy(alpha = 0.86f)),
         )
     }

@@ -1,5 +1,6 @@
 package app.harbor.tv
 
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -440,8 +441,7 @@ private fun scoresOf(meta: Meta, model: AppModel): List<Score> {
 private fun TitleButton(label: String, icon: ImageVector, primary: Boolean, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val shape = RoundedCornerShape(12.dp)
-    val fill by androidx.compose.animation.animateColorAsState(
+    val fill = androidx.compose.animation.animateColorAsState(
         when {
             focused -> H.light
             primary -> Color.White.copy(alpha = 0.3f)
@@ -452,7 +452,7 @@ private fun TitleButton(label: String, icon: ImageVector, primary: Boolean, modi
     Row(
         modifier
             .controlLift(focused)
-            .background(fill, shape)
+            .roundFill(fill, 12.dp)
             .onFocusChanged { focused = it.isFocused}
             .clickable(interactionSource = null, indication = null, onClick = onClick)
             .animateContentSize(tween(fx.liftMs + 40))
@@ -499,7 +499,7 @@ internal fun TitleRow(title: String, startIndex: Int = -1, content: androidx.com
     var inRow by remember { mutableStateOf(false) }
     val lit by animateFloatAsState(if (inRow) 1f else 0f, tween(fx.liftMs + 80), label = "titleRowLit")
     Column(Modifier.onFocusChanged { inRow = it.hasFocus }) {
-        Text(title, style = H.headline.copy(color = H.text.copy(alpha = 0.66f + 0.34f * lit)), modifier = Modifier.padding(start = TitleEdge))
+        Text(title, style = H.headline, modifier = Modifier.padding(start = TitleEdge).litBy { 0.66f + 0.34f * lit })
         Spacer(Modifier.height(4.dp))
         CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides RowScroll) {
             LazyRow(
@@ -572,11 +572,11 @@ private fun About(meta: Meta, episodes: List<Video>, model: AppModel) {
 internal fun Panel(width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp = 212.dp, content: @Composable () -> Unit) {
     val fx = LocalFx.current
     var focused by remember { mutableStateOf(false) }
-    val fill by androidx.compose.animation.animateColorAsState(Color.White.copy(alpha = if (focused) 0.2f else 0.1f), tween(fx.liftMs), label = "panelFill")
+    val fill = androidx.compose.animation.animateColorAsState(Color.White.copy(alpha = if (focused) 0.2f else 0.1f), tween(fx.liftMs), label = "panelFill")
     Column(
         Modifier.width(width).height(height)
             .controlLift(focused, by = 0.5f)
-            .background(fill, RoundedCornerShape(CardRadius))
+            .roundFill(fill, CardRadius)
             .onFocusChanged { focused = it.isFocused }
             .focusable()
             .padding(horizontal = 18.dp, vertical = 16.dp),
@@ -618,8 +618,8 @@ private fun CastCard(c: CastMember, modifier: Modifier = Modifier, onOpen: () ->
         }
         Spacer(Modifier.height(16.dp))
         val lit by animateFloatAsState(if (focused) 1f else 0f, tween(fx.liftMs + 40), label = "castLit")
-        Text(c.name, style = H.label.copy(color = H.text.copy(alpha = 0.62f + 0.38f * lit), fontSize = 14.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        if (c.character.isNotBlank()) Text(c.character, style = H.caption.copy(color = H.text.copy(alpha = 0.42f + 0.3f * lit)), maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(c.name, modifier = Modifier.litBy { 0.62f + 0.38f * lit }, style = H.label.copy(fontSize = 14.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        if (c.character.isNotBlank()) Text(c.character, modifier = Modifier.litBy { 0.42f + 0.3f * lit }, style = H.caption.copy(color = H.text), maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -766,9 +766,10 @@ private fun SourcesPanel(model: AppModel, d: Screen.Detail, visible: Boolean) {
     var held by remember { mutableStateOf(model.streams) }
     val open = androidx.compose.runtime.rememberUpdatedState(visible)
     if (visible) held = model.streams
-    val dim by animateFloatAsState(if (visible) 1f else 0f, tween(if (visible) fx.fadeInMs + 160 else fx.fadeOutMs + 120), label = "sourcesDim")
+    val dim = animateFloatAsState(if (visible) 1f else 0f, tween(if (visible) fx.fadeInMs + 160 else fx.fadeOutMs + 120), label = "sourcesDim")
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
-        if (dim > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.62f * dim)))
+        val dimmed by remember { androidx.compose.runtime.derivedStateOf { dim.value > 0f } }
+        if (dimmed) Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = 0.62f * dim.value) })
         AnimatedVisibility(
             visible,
             enter = slideInHorizontally(tween(fx.fadeInMs + 200, easing = Settle)) { it },

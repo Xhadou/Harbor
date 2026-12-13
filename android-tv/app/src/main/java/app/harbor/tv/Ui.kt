@@ -270,13 +270,13 @@ private fun StreamRow(s: Stream, best: Boolean, modifier: Modifier, onClick: () 
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
     val tags = remember(s) { streamTags(s.name, s.detail) }
-    val fill by androidx.compose.animation.animateColorAsState(if (focused) H.light else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.06f), androidx.compose.animation.core.tween(fx.liftMs), label = "streamFill")
+    val fill = androidx.compose.animation.animateColorAsState(if (focused) H.light else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.06f), androidx.compose.animation.core.tween(fx.liftMs), label = "streamFill")
     val fg = if (focused) H.onLight else H.text
     val dim = if (focused) H.onLight.copy(alpha = 0.62f) else H.dim
     Row(
         modifier.fillMaxWidth()
             .controlLift(focused, by = 0.25f)
-            .background(fill, RoundedCornerShape(14.dp))
+            .roundFill(fill, 14.dp)
             .onFocusChanged { focused = it.isFocused }
             .clickable(enabled = s.playable, interactionSource = null, indication = null, onClick = onClick)
             .padding(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),

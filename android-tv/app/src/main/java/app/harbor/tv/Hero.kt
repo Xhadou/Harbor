@@ -370,7 +370,7 @@ internal fun PillButton(label: String, icon: ImageVector?, primary: Boolean, mod
     val fx = LocalFx.current
     // Glass until it has the focus, the primary one a little brighter: on tvOS the white button
     // is the focused one, and a white primary left nothing to say where the focus was.
-    val fill by androidx.compose.animation.animateColorAsState(
+    val fill = androidx.compose.animation.animateColorAsState(
         when {
             focused -> H.light
             primary -> Color.White.copy(alpha = 0.3f)
@@ -382,7 +382,7 @@ internal fun PillButton(label: String, icon: ImageVector?, primary: Boolean, mod
     Row(
         modifier
             .controlLift(focused, by = 0.7f)
-            .background(fill, RoundedCornerShape(12.dp))
+            .roundFill(fill, 12.dp)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = null, indication = null, onClick = onClick)
             .padding(start = if (icon != null) 20.dp else 26.dp, end = 26.dp, top = 12.dp, bottom = 12.dp),

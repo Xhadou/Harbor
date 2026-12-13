@@ -1,5 +1,6 @@
 package app.harbor.tv
 
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -85,13 +86,13 @@ fun FocusButton(label: String, modifier: Modifier = Modifier, primary: Boolean =
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
     // The primary one a little brighter at rest, as a pill button's is; focus fills either.
-    val fill by androidx.compose.animation.animateColorAsState(
+    val fill = androidx.compose.animation.animateColorAsState(
         if (focused) H.light else if (primary) Color.White.copy(alpha = 0.3f) else H.glass, tween(fx.liftMs), label = "btnFill",
     )
     Box(
         modifier
             .controlLift(focused)
-            .background(fill, RoundedCornerShape(12.dp))
+            .roundFill(fill, 12.dp)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = null, indication = null, onClick = onClick)
             .padding(horizontal = 26.dp, vertical = 12.dp),
@@ -111,14 +112,13 @@ fun FocusButton(label: String, modifier: Modifier = Modifier, primary: Boolean =
 fun FilterChip(label: String, chosen: Boolean, modifier: Modifier = Modifier, pad: androidx.compose.ui.unit.Dp = 18.dp, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val shape = RoundedCornerShape(50)
-    val fill by androidx.compose.animation.animateColorAsState(
+    val fill = androidx.compose.animation.animateColorAsState(
         if (focused) H.light else if (chosen) Color.White.copy(alpha = 0.2f) else Color.Transparent, tween(fx.liftMs), label = "chipFill",
     )
     Box(
         modifier
             .controlLift(focused)
-            .background(fill, shape)
+            .roundFill(fill)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = null, indication = null, onClick = onClick)
             .padding(horizontal = pad, vertical = 8.dp),
@@ -250,4 +250,20 @@ internal fun Eyebrow(text: String, modifier: Modifier = Modifier) {
         text.uppercase(), modifier = modifier, maxLines = 1,
         style = H.caption.copy(color = H.text.copy(alpha = 0.72f), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, fontSize = 12.sp_(), letterSpacing = androidx.compose.ui.unit.TextUnit(1.6f, androidx.compose.ui.unit.TextUnitType.Sp)),
     )
+}
+
+/**
+ * A rounded fill read while drawing (the default radius makes a pill, or a circle). A colour on
+ * its way, as a button takes the focus, then only redraws; read by `background`, it rebuilt the
+ * control on every frame of the change.
+ */
+internal fun Modifier.roundFill(color: androidx.compose.runtime.State<Color>, radius: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp.Infinity): Modifier = drawBehind {
+    val r = minOf(radius.toPx(), size.minDimension / 2)
+    drawRoundRect(color.value, cornerRadius = androidx.compose.ui.geometry.CornerRadius(r))
+}
+
+/** Brightness read while drawing, so words on their way to lit are not composed again each frame. */
+internal fun Modifier.litBy(alpha: () -> Float): Modifier = graphicsLayer {
+    this.alpha = alpha()
+    compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
 }

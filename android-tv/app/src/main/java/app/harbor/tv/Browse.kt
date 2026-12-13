@@ -188,7 +188,7 @@ internal fun Section(title: String, edge: androidx.compose.ui.unit.Dp = PageEdge
     val lit by androidx.compose.animation.core.animateFloatAsState(if (inRow) 1f else 0f, tween(fx.liftMs + 80), label = "rowLit")
     Column(Modifier.onFocusChanged { inRow = it.hasFocus }) {
         Row(Modifier.padding(start = edge, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = H.headline.copy(color = H.text.copy(alpha = 0.66f + 0.34f * lit)))
+            Text(title, style = H.headline, modifier = Modifier.litBy { 0.66f + 0.34f * lit })
             Text(
                 "›", style = H.headline.copy(fontSize = 24.sp_()),
                 modifier = Modifier.padding(start = 8.dp, bottom = 2.dp).graphicsLayer { alpha = lit; translationX = (1f - lit) * -6.dp.toPx() },
@@ -790,15 +790,14 @@ private fun SettingRow(title: String, detail: String, action: String?, modifier:
     val fx = LocalFx.current
     var focused by remember { mutableStateOf(false) }
     val lift by androidx.compose.animation.core.animateFloatAsState(if (focused) 1.02f else 1f, androidx.compose.animation.core.tween(fx.liftMs), label = "settingLift")
-    val fill by androidx.compose.animation.animateColorAsState(if (focused) H.light else androidx.compose.ui.graphics.Color.Transparent, androidx.compose.animation.core.tween(fx.liftMs), label = "settingFill")
-    val shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+    val fill = androidx.compose.animation.animateColorAsState(if (focused) H.light else androidx.compose.ui.graphics.Color.Transparent, androidx.compose.animation.core.tween(fx.liftMs), label = "settingFill")
     val focusable = action != null
     androidx.compose.foundation.layout.Row(
         Modifier.fillMaxWidth()
             .then(if (focusable) modifier.focusRequester(requesters.getOrPut(key) { FocusRequester() })
                 .onFocusChanged { focused = it.isFocused; if (it.isFocused) returns[Place.Settings] = key }
                 .graphicsLayer { scaleX = lift; scaleY = lift }
-                .background(fill, shape)
+                .roundFill(fill, 14.dp)
                 .clickable(interactionSource = null, indication = null, onClick = onClick) else Modifier)
             .padding(horizontal = 20.dp, vertical = 13.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,

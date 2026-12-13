@@ -105,10 +105,12 @@ internal fun pressSquish(focused: Boolean): Squish {
 @Composable
 internal fun Sheen(focused: Boolean) {
     val fx = LocalFx.current
-    val a by animateFloatAsState(if (focused) 1f else 0f, tween(fx.liftMs + 60), label = "sheen")
-    if (a <= 0f) return
+    val alpha = animateFloatAsState(if (focused) 1f else 0f, tween(fx.liftMs + 60), label = "sheen")
+    val lit by remember { androidx.compose.runtime.derivedStateOf { alpha.value > 0f } }
+    if (!lit) return
     Box(
         Modifier.fillMaxSize().drawBehind {
+            val a = alpha.value
             val r = androidx.compose.ui.geometry.CornerRadius(CardRadius.toPx())
             val hair = 1.dp.toPx()
             drawRoundRect(

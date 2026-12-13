@@ -105,13 +105,13 @@ private fun DocumentRow(name: String, kept: Boolean, modifier: Modifier, onFocus
     val fx = LocalFx.current
     var focused by remember { mutableStateOf(false) }
     val lift by animateFloatAsState(if (focused) 1.03f else 1f, tween(fx.liftMs), label = "documentLift")
-    val fill by animateColorAsState(if (focused) H.light else if (kept) H.surfaceHi else Color.Transparent, tween(fx.liftMs), label = "documentFill")
+    val fill = animateColorAsState(if (focused) H.light else if (kept) H.surfaceHi else Color.Transparent, tween(fx.liftMs), label = "documentFill")
     Text(
         name,
         modifier.fillMaxWidth()
             .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
             .graphicsLayer { scaleX = lift; scaleY = lift }
-            .background(fill, RoundedCornerShape(12.dp))
+            .roundFill(fill, 12.dp)
             .clickable(interactionSource = null, indication = null, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         style = H.label.copy(color = if (focused) H.onLight else H.text),
@@ -126,10 +126,10 @@ private fun DocumentText(paragraphs: List<String>, tmdbLogo: Boolean, onLeft: ()
     val scope = rememberCoroutineScope()
     val fx = LocalFx.current
     var focused by remember { mutableStateOf(false) }
-    val fill by animateColorAsState(if (focused) H.surfaceHi else H.surface, tween(fx.liftMs), label = "textFill")
+    val fill = animateColorAsState(if (focused) H.surfaceHi else H.surface, tween(fx.liftMs), label = "textFill")
     LazyColumn(
         Modifier.fillMaxSize()
-            .background(fill, RoundedCornerShape(18.dp))
+            .roundFill(fill, 18.dp)
             .onFocusChanged { focused = it.isFocused; onReading(it.isFocused) }
             .onPreviewKeyEvent { event ->
                 // Left goes back to this document's name, not to whichever row is level with it.

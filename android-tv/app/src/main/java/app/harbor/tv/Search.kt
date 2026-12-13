@@ -1,5 +1,6 @@
 package app.harbor.tv
 
+import androidx.compose.ui.draw.drawBehind
 import android.content.Intent
 import android.content.SharedPreferences
 import android.speech.RecognizerIntent
@@ -291,7 +292,7 @@ private fun QueryLine(query: String) {
     val blink by androidx.compose.animation.core.rememberInfiniteTransition(label = "caret").animateFloat(
         1f, 0f, androidx.compose.animation.core.infiniteRepeatable(tween(530, easing = androidx.compose.animation.core.FastOutLinearInEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "caretA",
     )
-    val lit by animateFloatAsState(if (query.isEmpty()) 0f else 1f, tween(LocalFx.current.liftMs + 100), label = "rule")
+    val lit = animateFloatAsState(if (query.isEmpty()) 0f else 1f, tween(LocalFx.current.liftMs + 100), label = "rule")
     Column {
         Row(Modifier.height(34.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -302,7 +303,7 @@ private fun QueryLine(query: String) {
             if (query.isNotEmpty()) Box(Modifier.padding(start = 2.dp).width(2.dp).height(26.dp).graphicsLayer { alpha = blink }.background(H.light))
         }
         Box(Modifier.fillMaxWidth().height(2.dp).background(H.surfaceHi)) {
-            Box(Modifier.fillMaxWidth(lit.coerceAtLeast(0.001f)).fillMaxHeight().background(H.light.copy(alpha = 0.8f)))
+            Box(Modifier.fillMaxSize().drawBehind { drawRect(H.light.copy(alpha = 0.8f), size = size.copy(width = size.width * lit.value)) })
         }
     }
 }
@@ -317,12 +318,12 @@ private fun QueryLine(query: String) {
 private fun SearchChip(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val fill by androidx.compose.animation.animateColorAsState(if (focused) H.light else Color.White.copy(alpha = 0.07f), tween(fx.liftMs), label = "chipFill")
+    val fill = androidx.compose.animation.animateColorAsState(if (focused) H.light else Color.White.copy(alpha = 0.07f), tween(fx.liftMs), label = "chipFill")
     val ink = if (focused) H.onLight else H.text.copy(alpha = 0.86f)
     Row(
         Modifier
             .controlLift(focused, by = 0.5f)
-            .background(fill, RoundedCornerShape(50))
+            .roundFill(fill)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = null, indication = null, onClick = onClick)
             .padding(start = if (icon != null) 14.dp else 20.dp, end = 20.dp, top = 9.dp, bottom = 9.dp),
@@ -380,14 +381,14 @@ private fun StartPane(model: AppModel, s: SearchState, onBehind: (String?) -> Un
 private fun KeyCap(label: String, icon: ImageVector?, width: Dp, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val fill by androidx.compose.animation.animateColorAsState(if (focused) H.light else Color.White.copy(alpha = 0.07f), tween(fx.liftMs), label = "keyFill")
+    val fill = androidx.compose.animation.animateColorAsState(if (focused) H.light else Color.White.copy(alpha = 0.07f), tween(fx.liftMs), label = "keyFill")
     val ink = if (focused) H.onLight else H.text
     Box(
         modifier
             .width(width).height(KeySize)
             // A wide key lifts by less, so every key rises the same few pixels.
             .controlLift(focused, by = if (width > KeySize * 1.5f) 0.35f else 1.2f)
-            .background(fill, RoundedCornerShape(9.dp))
+            .roundFill(fill, 9.dp)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = null, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
