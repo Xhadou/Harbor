@@ -290,12 +290,13 @@ internal class TrimMargins : coil.transform.Transformation {
         val src = if (input.config == android.graphics.Bitmap.Config.HARDWARE) input.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else input
         if (!src.hasAlpha()) return src
         val w = src.width; val h = src.height
-        val px = IntArray(w * h)
-        src.getPixels(px, 0, w, 0, 0, w, h)
+        // A line at a time: the whole logo at once was up to a megabyte on this TV's small heap,
+        // and set it collecting garbage as the focus moved along a row.
+        val line = IntArray(w)
         var l = w; var t = h; var r = -1; var b = -1
         for (y in 0 until h) {
-            val row = y * w
-            for (x in 0 until w) if ((px[row + x] ushr 24) > 24) {
+            src.getPixels(line, 0, w, 0, y, w, 1)
+            for (x in 0 until w) if ((line[x] ushr 24) > 24) {
                 if (x < l) l = x
                 if (x > r) r = x
                 if (y < t) t = y
