@@ -400,6 +400,9 @@ pub fn run() {
     let thumbs_state = thumbs::ThumbsState::new();
     let dvr_state = dvr::DvrState::new();
     let modal_overlay_state = modal_overlay::ModalOverlayState::new();
+    #[cfg(target_os = "macos")]
+    mac_native::prefer_overlay_scrollers();
+
     let app_builder = tauri::Builder::default();
     // Dev builds can run alongside installed Harbor and other dev instances.
     #[cfg(not(debug_assertions))]

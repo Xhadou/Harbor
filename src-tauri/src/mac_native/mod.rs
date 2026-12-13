@@ -23,6 +23,7 @@ type NativeCallback = extern "C" fn(kind: *const c_char, json: *const c_char);
 // Every one of these must be called on the main thread.
 extern "C" {
     fn harbor_native_abi_version() -> i32;
+    fn harbor_native_prefer_overlay_scrollers();
     fn harbor_native_install(ns_window: *mut c_void, callback: NativeCallback);
     fn harbor_native_sidebar_set(json: *const c_char);
     fn harbor_native_toolbar_set(json: *const c_char);
@@ -31,6 +32,12 @@ extern "C" {
 }
 
 static APP: OnceLock<AppHandle> = OnceLock::new();
+
+/// Scroll bars that float over the page, mouse or no mouse. Call before any web view is made.
+pub fn prefer_overlay_scrollers() {
+    // SAFETY: takes nothing and only reads and sets this process's preferences.
+    unsafe { harbor_native_prefer_overlay_scrollers() }
+}
 
 /// Turns a Swift callback into the Tauri event to emit. Malformed input is
 /// dropped rather than forwarded as a guess.
