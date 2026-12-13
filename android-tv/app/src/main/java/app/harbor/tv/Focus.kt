@@ -25,7 +25,10 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
@@ -170,16 +173,17 @@ internal fun Modifier.morphSource(focused: Boolean, picture: Any?): Modifier {
  * the new screen is in, so a second press can't act on the one that is leaving.
  */
 @Composable
-fun <T> ScreenSwitch(target: T, depth: Int, fromCard: (T) -> Boolean, modifier: Modifier = Modifier, content: @Composable (T) -> Unit) {
+fun <T : Any> ScreenSwitch(target: T, depth: Int, fromCard: (T) -> Boolean, modifier: Modifier = Modifier, keep: T? = null, content: @Composable (T) -> Unit) {
     val fx = LocalFx.current
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
     var shown by remember { mutableStateOf(target) }
     val alpha = remember { Animatable(1f) }
     val zoom = remember { Animatable(1f) }
     var lastDepth by remember { mutableStateOf(depth) }
     var origin by remember { mutableStateOf<Rect?>(null) }
     val screen = with(LocalDensity.current) { androidx.compose.ui.geometry.Size(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp.toPx(), androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp.toPx()) }
-    val outMs = fx.fadeOutMs + 50
-    val inMs = fx.fadeInMs + 120
+    val outMs = fx.fadeOutMs
+    val inMs = fx.fadeInMs
     LaunchedEffect(target) {
         if (target == shown) { alpha.animateTo(1f, tween(inMs)); zoom.animateTo(1f, tween(inMs)); return@LaunchedEffect }
         val forward = depth >= lastDepth
@@ -195,11 +199,17 @@ fun <T> ScreenSwitch(target: T, depth: Int, fromCard: (T) -> Boolean, modifier: 
             launch { alpha.animateTo(0f, tween(outMs, easing = Leave)) }
             launch { zoom.animateTo(1f + 0.07f * dir, tween(outMs, easing = Leave)) }
         }
+        // The screen staying composed underneath must not keep the focus, or a card there would
+        // go on resting, opening and playing where nobody can see it.
+        if (shown == keep) focus.clearFocus(force = true)
         shown = target
         zoom.snapTo(1f - 0.07f * dir)
+        // Composing a new page takes this TV a few frames' time. The arrival is timed by the
+        // clock, so it starts once that is over, or most of it would pass unseen.
+        awaitPage()
         coroutineScope {
             launch { alpha.animateTo(1f, tween(inMs, easing = Settle)) }
-            launch { zoom.animateTo(1f, tween(inMs + 200, easing = Settle)) }
+            launch { zoom.animateTo(1f, tween(inMs + 80, easing = Settle)) }
         }
     }
     Box(
@@ -211,8 +221,33 @@ fun <T> ScreenSwitch(target: T, depth: Int, fromCard: (T) -> Boolean, modifier: 
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
             .onPreviewKeyEvent { shown != target },
-    ) { content(shown) }
+    ) {
+        for (s in listOfNotNull(keep?.takeIf { it != shown }, shown)) key(s) {
+            val off = s != shown
+            androidx.compose.runtime.CompositionLocalProvider(LocalOffstage provides off) {
+                Box(Modifier.offstage(off)) { content(s) }
+            }
+        }
+    }
 }
+
+/** Waits out the frame that composes and draws a page just swapped in. */
+internal suspend fun awaitPage() { repeat(2) { androidx.compose.runtime.withFrameNanos { } } }
+
+/** True for a screen that is composed but not on show: it must not act, listen for Back or set the stage. */
+val LocalOffstage = androidx.compose.runtime.compositionLocalOf { false }
+
+/**
+ * Keeps a screen measured but never places it, so it is not drawn and takes no focus. Coming
+ * back to it is then one placement, where composing it again took this TV 200 to 300 ms.
+ */
+private fun Modifier.offstage(off: Boolean): Modifier = this
+    .layout { measurable, constraints ->
+        val p = measurable.measure(constraints)
+        layout(p.width, p.height) { if (!off) p.place(0, 0) }
+    }
+    // Back still has to reach the screen on show.
+    .onPreviewKeyEvent { off && it.key != Key.Back }
 
 /**
  * The pressed card's picture, crossing between two screens over both of them: going in, it
@@ -226,7 +261,7 @@ fun MorphFlight() {
     key(f) {
         val t = remember { Animatable(0f) }
         LaunchedEffect(Unit) {
-            t.animateTo(1f, tween(f.ms + 120, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+            t.animateTo(1f, tween(f.ms + 40, easing = androidx.compose.animation.core.FastOutSlowInEasing))
             if (Morph.flight === f) Morph.flight = null
         }
         Box(Modifier.fillMaxSize()) {

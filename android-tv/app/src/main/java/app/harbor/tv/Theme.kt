@@ -154,6 +154,7 @@ fun <T> FadeThrough(target: T, modifier: Modifier = Modifier, depth: Int = 0, co
         }
         shown = target
         zoom.snapTo(1f - 0.04f * dir)
+        awaitPage()
         kotlinx.coroutines.coroutineScope {
             launch { alpha.animateTo(1f, tween(fx.fadeInMs, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) }
             launch { zoom.animateTo(1f, tween(fx.fadeInMs + 160, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) }

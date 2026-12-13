@@ -166,7 +166,7 @@ object Tmdb {
     private val found = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     private suspend fun json(key: String, path: String, query: String = ""): JsonObject? = runCatching {
-        Parser.parseToJsonElement(Net.get("$API/$path?api_key=$key$query")).jsonObject
+        withContext(Dispatchers.Default) { Parser.parseToJsonElement(Net.get("$API/$path?api_key=$key$query")).jsonObject }
     }.getOrNull()
 
     /** "movie:550" or "tv:1399" for a title, or null when TMDB doesn't know it. */
@@ -438,14 +438,14 @@ object Stremio {
     private const val API = "https://api.strem.io/api"
     const val CINEMETA = "https://v3-cinemeta.strem.io"
 
-    private suspend fun call(path: String, body: JsonObject): JsonElement {
+    private suspend fun call(path: String, body: JsonObject): JsonElement = withContext(Dispatchers.Default) {
         val text = Net.post("$API/$path", body.toString())
         val obj = Parser.parseToJsonElement(text).jsonObject
         val error = obj["error"]
         if (error != null && error !is JsonNull) {
             throw IllegalStateException(error.jsonObject["message"]?.jsonPrimitive?.contentOrNull ?: "Request failed")
         }
-        return obj["result"] ?: JsonNull
+        obj["result"] ?: JsonNull
     }
 
     /** The key and, for sealing into a profile's vault, the account it belongs to (the Mac needs both). */
@@ -711,27 +711,29 @@ object Stremio {
         return if (extras.isEmpty()) id else "$id/" + extras.joinToString("&")
     }
 
-    suspend fun catalog(base: String, type: String, id: String): List<Meta> =
+    suspend fun catalog(base: String, type: String, id: String): List<Meta> = withContext(Dispatchers.Default) {
         Parser.parseToJsonElement(Net.get("$base/catalog/$type/$id.json")).jsonObject["metas"]
             ?.jsonArray?.mapNotNull { runCatching { Parser.decodeFromJsonElement<Meta>(it) }.getOrNull() }
             ?: emptyList()
+    }
 
     /** Meta from the addons that serve this id (TMDB-style library ids), then Cinemeta. */
-    suspend fun meta(addons: List<Addon>, type: String, id: String, name: String): Meta {
+    // A long series' page is hundreds of episodes: never decoded on the thread that draws.
+    suspend fun meta(addons: List<Addon>, type: String, id: String, name: String): Meta = withContext(Dispatchers.Default) {
         // A Kitsu id with no anime addon installed still has its page: anime-kitsu serves it.
         val bases = addons.filter { it.serves("meta", type, id) }.map { it.base } +
             listOfNotNull(Anime.KITSU_META.takeIf { id.startsWith("kitsu:") }) + CINEMETA
         var last: Throwable? = null
         for (base in bases) {
             try {
-                return Parser.decodeFromJsonElement(Parser.parseToJsonElement(Net.get("$base/meta/$type/$id.json")).jsonObject["meta"]!!)
+                return@withContext Parser.decodeFromJsonElement<Meta>(Parser.parseToJsonElement(Net.get("$base/meta/$type/$id.json")).jsonObject["meta"]!!)
             } catch (e: Exception) { last = e }
         }
         // Library ids like tmdb:movie:123 that no addon serves: find the same title in Cinemeta by name.
         if (id.startsWith("tmdb:") && name.isNotBlank()) {
             val q = java.net.URLEncoder.encode(name, "UTF-8").replace("+", "%20")
             val hit = catalog(CINEMETA, type, "top/search=$q").firstOrNull { it.name.equals(name, ignoreCase = true) }
-            if (hit != null) return meta(emptyList(), type, hit.id, "")
+            if (hit != null) return@withContext meta(emptyList(), type, hit.id, "")
         }
         throw last ?: IllegalStateException("No meta")
     }
