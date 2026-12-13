@@ -50,6 +50,7 @@ import rokuLogo from "@/assets/service-logos/roku.png";
 import chromecastMark from "@/assets/service-logos/chromecast.svg";
 import airplayMark from "@/assets/service-logos/airplayvideo.svg";
 import dlnaMark from "@/assets/service-logos/dlna.svg";
+import animeMark from "@/assets/service-logos/anime-flaticon.png";
 import easynewsLogo from "@/assets/addon-logos/easynews.png";
 import aiostreamsLogo from "@/assets/addon-logos/aiostreams.png";
 import aiostatusLogo from "@/assets/service-logos/aiostatus.png";
@@ -274,6 +275,15 @@ const PARTNERS: Credit[] = [
     url: "https://stremio-addons.net",
     logo: stremioAddonsLogo,
     fill: true,
+  },
+];
+
+const ICONS: Credit[] = [
+  {
+    name: "Three musketeers",
+    blurb: "Anime icon designed by Three musketeers from Flaticon",
+    url: "https://www.flaticon.com/free-icons/anime",
+    mono: animeMark,
   },
 ];
 
@@ -764,6 +774,9 @@ export function LicensesPanel() {
         </div>
       </Section>
 
+      {IS_MAC_EDITION && (
+        <Group title="Icons" subtitle="Artwork drawn by others and used in Harbor." items={ICONS} />
+      )}
       <Group
         title="Metadata and artwork"
         subtitle="Sources of the information and imagery shown in Harbor."

@@ -21,7 +21,7 @@ export const SETTINGS_SYMBOLS: Record<string, string> = {
   player: "play.rectangle",
   mpv: "slider.horizontal.3",
   shaders: "wand.and.stars",
-  anime: "sparkles.tv",
+  anime: "harbor.anime",
   language: "globe",
   subtitles: "captions.bubble",
   streaming: "server.rack",
