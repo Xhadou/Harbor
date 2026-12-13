@@ -5,7 +5,6 @@ import torrentDialog from "./tr/torrent-dialog";
 import warhammerUniverse from "./tr/warhammer-universe";
 import floatingPlayer from "./tr/floating-player";
 import mediaStart from "./tr/media-start";
-import spooktober from "./tr/spooktober";
 import listenTogether from "./tr/listen-together";
 import sportsConsent from "./tr/sports-consent";
 import sportsStatistics from "./tr/sports-statistics";
@@ -51,7 +50,6 @@ const tr: Record<string, string> = {
   "Show all": "Tümünü göster",
   ...warhammerUniverse,
   ...mediaStart,
-  ...spooktober,
   ...videoCast,
   ...contextActionsFallback,
 

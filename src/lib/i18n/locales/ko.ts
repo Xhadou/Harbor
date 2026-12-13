@@ -5,7 +5,6 @@ import torrentDialog from "./ko/torrent-dialog";
 import warhammerUniverse from "./ko/warhammer-universe";
 import floatingPlayer from "./ko/floating-player";
 import mediaStart from "./ko/media-start";
-import spooktober from "./ko/spooktober";
 import listenTogether from "./ko/listen-together";
 import sportsConsent from "./ko/sports-consent";
 import sportsStatistics from "./ko/sports-statistics";
@@ -51,7 +50,6 @@ const ko: Record<string, string> = {
   "Show all": "모두 표시",
   ...warhammerUniverse,
   ...mediaStart,
-  ...spooktober,
   ...videoCast,
   ...contextActionsFallback,
 

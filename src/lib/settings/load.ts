@@ -314,6 +314,7 @@ function parseStoredSettingsRaw(raw: string | null): {
         parsed.animeTitleLanguage = parsed.simklAnimeTitleLanguage;
       }
       delete parsed.simklAnimeTitleLanguage;
+      delete (parsed as Record<string, unknown>).spooktoberBanner;
       parsed._animeTitleLanguageV1 = true;
     }
     if (!parsed._subStyleV2) {
@@ -438,9 +439,6 @@ function parseStoredSettingsRaw(raw: string | null): {
       },
       libraryGroups: normalizeLibraryGroups(parsed.libraryGroups),
       libraryGroupSections: normalizeLibraryGroupSections(parsed.libraryGroupSections),
-      spooktoberBanner: ["disabled", "small", "below-hero"].includes(parsed.spooktoberBanner ?? "")
-        ? parsed.spooktoberBanner
-        : undefined,
       togetherRelayUrl: migratePublicRelayUrl(
         typeof parsed.togetherRelayUrl === "string"
           ? parsed.togetherRelayUrl

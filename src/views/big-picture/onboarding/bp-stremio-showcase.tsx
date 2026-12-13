@@ -1,6 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import streemur from "@/assets/streemur.png";
 import stremioWordmark from "@/assets/stremio-wordmark.png";
 import { useBpT } from "../bp-i18n";
 
@@ -59,11 +58,6 @@ export function BpStremioShowcase() {
               />
             </span>
           ))}
-          <img
-            src={streemur}
-            alt=""
-            className="absolute bottom-0 start-0 h-[clamp(104px,13.5vh,190px)] w-auto object-contain"
-          />
         </div>
 
         <div className="flex max-w-[40ch] items-start gap-[clamp(8px,0.8vw,14px)]">

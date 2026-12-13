@@ -133,18 +133,14 @@ import { profileMediaMeta } from "@/lib/social/profile-media-meta";
 import { useDiscordPresence } from "@/lib/discord/use-discord-presence";
 import { useWatchShare } from "@/lib/social/watch-presence";
 import { usePluginCataloguesAvailable } from "@/lib/streams/plugins/available";
-import { SpooktoberHome } from "@/views/spooktober/spooktober-home";
 import { Home } from "@/views/home";
 
 // Shell re-renders on its own state (idle-evict timers, memory pressure, immersive).
 // Memoizing the view stops that from cascading into a full re-render of the home feed, which the
 // profiler measured rendering ~18 times a second while the user was on other tabs.
-// The seasonal festival wraps Home; an edition without the seasonal pages mounts Home itself.
-const HomeRoot: typeof SpooktoberHome = HAS_SEASONAL ? SpooktoberHome : Home;
-const MemoSpooktoberHome = memo(HomeRoot);
+const MemoHome = memo(Home);
 
 import { useInstallFeatures } from "@/lib/features/install";
-import { HAS_SEASONAL } from "@/lib/features/edition";
 import { ParentalProvider } from "@/lib/parental";
 import { TraktProvider } from "@/lib/trakt/provider";
 import { AnilistProvider } from "@/lib/anilist/provider";
@@ -1575,7 +1571,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
           {homeAlive && (
             <div {...parkLayerProps(homeTop)} data-mac-bleed>
               <Profiled id="view.home">
-                <MemoSpooktoberHome active={homeTop} onReady={onReady} />
+                <MemoHome active={homeTop} onReady={onReady} />
               </Profiled>
             </div>
           )}

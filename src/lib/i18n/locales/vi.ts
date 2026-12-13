@@ -5,7 +5,6 @@ import torrentDialog from "./vi/torrent-dialog";
 import warhammerUniverse from "./vi/warhammer-universe";
 import floatingPlayer from "./vi/floating-player";
 import mediaStart from "./vi/media-start";
-import spooktober from "./vi/spooktober";
 import listenTogether from "./vi/listen-together";
 import sportsConsent from "./vi/sports-consent";
 import sportsStatistics from "./vi/sports-statistics";
@@ -71,7 +70,6 @@ const vi: Record<string, string> = {
   "Show all": "Hiển thị tất cả",
   ...warhammerUniverse,
   ...mediaStart,
-  ...spooktober,
   ...videoCast,
   ...contextActionsFallback,
 

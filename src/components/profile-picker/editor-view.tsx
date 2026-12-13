@@ -72,7 +72,7 @@ import {
 } from "@/lib/nuvio/nuvio-profiles";
 import { loadNuvioState } from "@/lib/nuvio/nuvio-client";
 import { AvatarRing } from "@/views/settings/account/avatar-ring";
-import { CatAvatar } from "@/components/icons/cat-avatar";
+import { DefaultAvatar } from "@/components/icons/default-avatar";
 import { resizeAvatar } from "@/views/settings/account/avatar-utils";
 import { pushAvatarToEcosystem } from "@/lib/account/avatar-sync";
 import { AvatarFan } from "@/components/avatar-picker/avatar-fan";
@@ -1269,7 +1269,7 @@ export function EditorView({
                             draggable={false}
                           />
                         ) : (
-                          <CatAvatar className="h-full w-full" />
+                          <DefaultAvatar className="h-full w-full" />
                         )}
                       </span>
                       <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-ink">

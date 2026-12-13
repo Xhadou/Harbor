@@ -5,7 +5,6 @@ import {
   Droplet,
   Image,
   MousePointer2,
-  Moon,
   Palette,
   Play,
   Sparkles,
@@ -25,7 +24,6 @@ import { Section, ToggleRow } from "../shared";
 import { SettingGroup, SettingRow, Nested } from "../kit";
 import { PosterCardSection } from "./display/poster-card-section";
 import { SFX } from "@/lib/sfx";
-import { isSpooktoberSeason } from "@/lib/spooktober-season";
 import { MacCardPreviewsSection } from "../mac-card-previews-section";
 import { MacPageLayoutSection } from "../mac-page-layout-section";
 
@@ -129,33 +127,6 @@ export function DisplaySection() {
     <>
       <MacPageLayoutSection />
       <MacCardPreviewsSection />
-      {isSpooktoberSeason() && (
-        <Section title="Spooktober" subtitle={t("Temporary seasonal settings for Spooktober.")}>
-          <SettingGroup>
-            <SettingRow
-              label={t("Spooktober banner")}
-              desc={t(
-                "Hide the banner, keep it small in the top-right corner of the hero, or show the full banner below the hero.",
-              )}
-              icon={<Moon size={18} />}
-            >
-              <Dropdown
-                value={settings.spooktoberBanner ?? "small"}
-                options={[
-                  { value: "disabled", label: t("Disabled") },
-                  { value: "small", label: t("Small - Top Right") },
-                  { value: "below-hero", label: t("Below hero") },
-                ]}
-                onChange={(value) =>
-                  update({
-                    spooktoberBanner: value as NonNullable<typeof settings.spooktoberBanner>,
-                  })
-                }
-              />
-            </SettingRow>
-          </SettingGroup>
-        </Section>
-      )}
       <PosterCardSection />
       <Section
         title={t("Title text")}

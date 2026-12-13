@@ -5,7 +5,6 @@ import torrentDialog from "./zh/torrent-dialog";
 import warhammerUniverse from "./zh/warhammer-universe";
 import floatingPlayer from "./zh/floating-player";
 import mediaStart from "./zh/media-start";
-import spooktober from "./zh/spooktober";
 import listenTogether from "./zh/listen-together";
 import sportsConsent from "./zh/sports-consent";
 import sportsStatistics from "./zh/sports-statistics";
@@ -52,7 +51,6 @@ const zh: Record<string, string> = {
   "Show all": "显示全部",
   ...warhammerUniverse,
   ...mediaStart,
-  ...spooktober,
   ...videoCast,
   ...contextActionsFallback,
 

@@ -1154,12 +1154,6 @@ const newStrings: Record<string, string> = {
   "Support Stremio, or give to any charity below, and the badge lands on your profile.":
     "支持 Stremio，或向下方任一慈善机构捐赠，徽章就会出现在你的个人资料上。",
   Halloween: "万圣节",
-  "Temporary seasonal settings for Spooktober.": "Spooktober 的限时季节性设置。",
-  "Spooktober banner": "Spooktober 横幅",
-  "Hide the banner, keep it small in the top-right corner of the hero, or show the full banner below the hero.":
-    "隐藏横幅、在焦点推荐右上角显示小横幅，或在焦点推荐下方显示完整横幅。",
-  "Small - Top Right": "小 - 右上角",
-  "Below hero": "焦点推荐下方",
   "Resize row headings, titles under poster cards, and the player title independently. You can also lead the player title with the series name instead of the episode.":
     "分别调整行标题、海报卡片下方的标题和播放器标题的大小。你也可以让播放器标题以剧集名称开头，而不是单集名称。",
   "Card title size": "卡片标题大小",

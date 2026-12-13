@@ -1206,12 +1206,6 @@ const newStrings: Record<string, string> = {
   "Support Stremio, or give to any charity below, and the badge lands on your profile.":
     "Dukung Stremio, atau berikan ke badan amal mana pun di bawah, dan lencana akan masuk ke profil Anda.",
   Halloween: "Halloween",
-  "Temporary seasonal settings for Spooktober.": "Pengaturan musiman sementara untuk Spooktober.",
-  "Spooktober banner": "Spanduk Spooktober",
-  "Hide the banner, keep it small in the top-right corner of the hero, or show the full banner below the hero.":
-    "Sembunyikan spanduk, tampilkan kecil di pojok kanan atas hero, atau tampilkan spanduk penuh di bawah hero.",
-  "Small - Top Right": "Kecil - Kanan Atas",
-  "Below hero": "Di bawah hero",
   "Resize row headings, titles under poster cards, and the player title independently. You can also lead the player title with the series name instead of the episode.":
     "Ubah ukuran judul baris, judul di bawah kartu poster, dan judul pemutar secara terpisah. Anda juga bisa mengawali judul pemutar dengan nama serial, bukan episode.",
   "Card title size": "Ukuran judul kartu",

@@ -5,7 +5,5 @@
 
 /** CloudStream and Aniyomi extensions, and the Java runtime they need. */
 export const HAS_ANDROID_EXTENSIONS = false;
-/** The seasonal pages, with their artwork. */
-export const HAS_SEASONAL = false;
 /** The download made by scripts/mac-build.sh, which carries GPL software. */
 export const IS_MAC_EDITION = true;

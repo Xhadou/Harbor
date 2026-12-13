@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CatAvatar } from "@/components/icons/cat-avatar";
+import { DefaultAvatar } from "@/components/icons/default-avatar";
 
 export function AvatarImage({
   src,
@@ -17,7 +17,7 @@ export function AvatarImage({
     setFailed(false);
   }, [src]);
 
-  if (!src || failed) return <CatAvatar className={className} />;
+  if (!src || failed) return <DefaultAvatar className={className} />;
 
   return (
     <img

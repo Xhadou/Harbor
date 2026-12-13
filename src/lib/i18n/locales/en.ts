@@ -4,7 +4,6 @@ import torrentDialog from "./en/torrent-dialog";
 import warhammerUniverse from "./en/warhammer-universe";
 import floatingPlayer from "./en/floating-player";
 import mediaStart from "./en/media-start";
-import spooktober from "./en/spooktober";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./en/settings-refinements";
@@ -41,7 +40,6 @@ const en: Record<string, string> = {
   "Keeping the source you were watching.": "Keeping the source you were watching.",
   "Show all": "Show all",
   ...mediaStart,
-  ...spooktober,
   ...videoCast,
   ...warhammerUniverse,
   Soccer: "Football",
