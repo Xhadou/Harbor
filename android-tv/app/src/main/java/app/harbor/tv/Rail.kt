@@ -65,6 +65,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import coil.compose.AsyncImage
@@ -128,7 +131,9 @@ private fun iconFor(p: Place): ImageVector = when (p) {
 fun Rail(model: AppModel, entry: FocusRequester, onOpen: (Boolean) -> Unit, onLeave: () -> Unit, onPick: (Place) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val progress by animateFloatAsState(if (open) 1f else 0f, tween(fx.liftMs + 140, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "rail")
+    val progress = animateFloatAsState(if (open) 1f else 0f, tween(fx.liftMs + 140, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "rail")
+    // Read while drawing: read here, it rebuilt the whole menu on every frame of the slide.
+    val showing by remember { androidx.compose.runtime.derivedStateOf { progress.value > 0f } }
     val pill = remember { RailPill() }
     val target = pill.focused?.let { pill.tops[it] }
     val y = remember { androidx.compose.animation.core.Animatable(0f) }
@@ -144,16 +149,16 @@ fun Rail(model: AppModel, entry: FocusRequester, onOpen: (Boolean) -> Unit, onLe
         }
     }
     Box(Modifier.fillMaxSize()) {
-        Hint(model) { progress }
+        Hint(model) { progress.value }
         // The page dims behind the open panel: one flat translucent rectangle, on every tier.
-        if (progress > 0f) Box(
+        if (showing) Box(
             Modifier.fillMaxSize()
-                .graphicsLayer { alpha = progress; compositingStrategy = CompositingStrategy.ModulateAlpha }
+                .graphicsLayer { alpha = progress.value; compositingStrategy = CompositingStrategy.ModulateAlpha }
                 .background(Color(0x8C000000)),
         )
-        if (progress > 0f) Box(
+        if (showing) Box(
             Modifier.fillMaxHeight().width(RailOpenWidth + 140.dp)
-                .graphicsLayer { translationX = -(1f - progress) * (RailOpenWidth + 140.dp).toPx() },
+                .graphicsLayer { translationX = -(1f - progress.value) * (RailOpenWidth + 140.dp).toPx() },
         ) {
             Box(Modifier.fillMaxHeight().width(RailOpenWidth).background(Color(0xFF111215)))
             // The panel's edge fades into the page instead of ending in a line.
@@ -165,8 +170,8 @@ fun Rail(model: AppModel, entry: FocusRequester, onOpen: (Boolean) -> Unit, onLe
         Column(
             Modifier.fillMaxHeight().width(RailWidth)
                 .graphicsLayer {
-                    alpha = progress
-                    translationX = -(1f - progress) * 48.dp.toPx()
+                    alpha = progress.value
+                    translationX = -(1f - progress.value) * 48.dp.toPx()
                     compositingStrategy = CompositingStrategy.ModulateAlpha
                 }
                 .onFocusChanged { if (it.hasFocus != open) { open = it.hasFocus; onOpen(it.hasFocus) } }
@@ -227,7 +232,7 @@ private fun Modifier.openWidth(): Modifier = layout { measurable, constraints ->
 private fun RailItem(icon: ImageVector, label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val fill by animateColorAsState(
+    val fill = animateColorAsState(
         when {
             focused -> Color.Transparent
             selected -> Color(0x1FFFFFFF)
@@ -235,7 +240,7 @@ private fun RailItem(icon: ImageVector, label: String, selected: Boolean, modifi
         },
         tween(fx.liftMs), label = "railFill",
     )
-    val ink by animateColorAsState(
+    val ink = animateColorAsState(
         when {
             focused -> H.onLight
             selected -> H.text
@@ -251,13 +256,14 @@ private fun RailItem(icon: ImageVector, label: String, selected: Boolean, modifi
             .clickable(interactionSource = null, indication = null, onClick = onClick)
             .openWidth()
             .padding(start = 20.dp)
-            .clip(RoundedCornerShape(23.dp)).background(fill),
+            .roundFill(fill, 23.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(52.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
-            Image(icon, label, Modifier.size(22.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale }, colorFilter = ColorFilter.tint(ink))
+            val painter = androidx.compose.ui.graphics.vector.rememberVectorPainter(icon)
+            Box(Modifier.size(22.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale }.drawBehind { with(painter) { draw(size, colorFilter = ColorFilter.tint(ink.value)) } }.semantics { contentDescription = label })
         }
-        Text(label, style = H.label.copy(color = ink, fontSize = 17.sp_()), maxLines = 1)
+        BasicText(label, style = H.label.copy(fontSize = 17.sp_()), maxLines = 1, color = { ink.value })
     }
 }
 
@@ -266,7 +272,7 @@ private fun RailItem(icon: ImageVector, label: String, selected: Boolean, modifi
 private fun ProfileItem(p: TvProfile, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val ink by animateColorAsState(if (focused) H.onLight else H.text, tween(fx.liftMs), label = "profInk")
+    val ink = animateColorAsState(if (focused) H.onLight else H.text, tween(fx.liftMs), label = "profInk")
     val context = LocalContext.current
     val px = with(LocalDensity.current) { 40.dp.toPx().toInt() }
     val request = remember(p.avatarUri, px) {
@@ -289,8 +295,8 @@ private fun ProfileItem(p: TvProfile, modifier: Modifier, onClick: () -> Unit) {
             }
         }
         Column {
-            Text(p.name, style = H.label.copy(color = ink, fontSize = 17.sp_()), maxLines = 1)
-            Text("Switch profile", style = H.caption.copy(color = ink.copy(alpha = 0.7f)), maxLines = 1)
+            BasicText(p.name, style = H.label.copy(fontSize = 17.sp_()), maxLines = 1, color = { ink.value })
+            BasicText("Switch profile", style = H.caption, maxLines = 1, color = { ink.value.copy(alpha = 0.7f) })
         }
     }
 }

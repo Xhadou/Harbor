@@ -266,12 +266,12 @@ internal fun ProfileGlow(glow: Color) {
 private fun PinKey(label: String, modifier: Modifier, small: Boolean = false, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val fill by androidx.compose.animation.animateColorAsState(if (focused) H.light else H.glass, tween(fx.liftMs), label = "pinFill")
+    val fill = androidx.compose.animation.animateColorAsState(if (focused) H.light else H.glass, tween(fx.liftMs), label = "pinFill")
     Box(
         modifier.size(54.dp)
             // The same lift and shadow as every control; a round key grows a little further.
             .controlLift(focused, round = true, by = 1f)
-            .background(fill, CircleShape)
+            .roundFill(fill)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = null, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,

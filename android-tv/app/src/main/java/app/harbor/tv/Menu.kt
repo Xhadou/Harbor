@@ -217,8 +217,9 @@ fun CardMenuPanel(model: AppModel) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
         // The page dims behind the menu, so the choice in front reads as the only thing to do. One
         // flat colour: every tier affords it.
-        val dim by animateFloatAsState(if (menu != null) 1f else 0f, tween(if (menu != null) fx.fadeInMs + 120 else fx.fadeOutMs + 120), label = "menuDim")
-        if (dim > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.58f * dim)))
+        val dim = animateFloatAsState(if (menu != null) 1f else 0f, tween(if (menu != null) fx.fadeInMs + 120 else fx.fadeOutMs + 120), label = "menuDim")
+        val dimmed by remember { androidx.compose.runtime.derivedStateOf { dim.value > 0f } }
+        if (dimmed) Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = 0.58f * dim.value) })
         AnimatedVisibility(
             menu != null,
             // Slid only, never faded: a fade would cut the sheet's shadow at its layer's edge.
@@ -271,20 +272,20 @@ fun CardMenuPanel(model: AppModel) {
 private fun MenuRow(label: String, modifier: Modifier, onClick: () -> Unit) {
     val fx = LocalFx.current
     var focused by remember { mutableStateOf(false) }
-    val lift by animateFloatAsState(if (focused) 1f else 0f, tween(fx.liftMs), label = "menuRow")
+    val lift = animateFloatAsState(if (focused) 1f else 0f, tween(fx.liftMs), label = "menuRow")
     Row(
         modifier.fillMaxWidth()
             .controlLift(focused, by = 0.3f)
-            .background(lerp(Color.Transparent, H.light, lift), RoundedCornerShape(12.dp))
+            .drawBehind { drawRoundRect(lerp(Color.Transparent, H.light, lift.value), cornerRadius = androidx.compose.ui.geometry.CornerRadius(12.dp.toPx())) }
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = null, indication = null, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
+        androidx.compose.foundation.text.BasicText(
             label, Modifier.weight(1f),
-            style = H.label.copy(color = lerp(H.text.copy(alpha = 0.86f), H.onLight, lift), fontSize = 17.sp_(), fontWeight = FontWeight.Medium),
-            maxLines = 1, overflow = TextOverflow.Ellipsis,
+            style = H.label.copy(fontSize = 17.sp_(), fontWeight = FontWeight.Medium),
+            maxLines = 1, overflow = TextOverflow.Ellipsis, color = { lerp(H.text.copy(alpha = 0.86f), H.onLight, lift.value) },
         )
     }
 }

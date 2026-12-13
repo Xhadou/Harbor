@@ -626,13 +626,13 @@ internal fun CompositionLocalScroll(content: @Composable () -> Unit) =
 private fun ChoiceRow(c: Choice, marks: Boolean, modifier: Modifier, onFocus: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
-    val fill by androidx.compose.animation.animateColorAsState(if (focused) H.light else Color.Transparent, tween(fx.liftMs), label = "choiceFill")
+    val fill = androidx.compose.animation.animateColorAsState(if (focused) H.light else Color.Transparent, tween(fx.liftMs), label = "choiceFill")
     val ink = if (focused) H.onLight else H.text
     Row(
         modifier.fillMaxWidth()
             .graphicsLayer { alpha = if (c.enabled) 1f else 0.45f; compositingStrategy = CompositingStrategy.ModulateAlpha }
             .controlLift(focused, by = 0.25f)
-            .background(fill, RoundedCornerShape(12.dp))
+            .roundFill(fill, 12.dp)
             .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
             .clickable(enabled = c.enabled, interactionSource = null, indication = null, onClick = c.onPick)
             .padding(start = if (marks) 12.dp else 16.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
