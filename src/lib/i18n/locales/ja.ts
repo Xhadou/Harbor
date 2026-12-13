@@ -5,7 +5,6 @@ import torrentDialog from "./ja/torrent-dialog";
 import warhammerUniverse from "./ja/warhammer-universe";
 import floatingPlayer from "./ja/floating-player";
 import mediaStart from "./ja/media-start";
-import spooktober from "./ja/spooktober";
 import listenTogether from "./ja/listen-together";
 import sportsConsent from "./ja/sports-consent";
 import sportsStatistics from "./ja/sports-statistics";
@@ -69,7 +68,6 @@ const ja: Record<string, string> = {
   "Show all": "すべて表示",
   ...warhammerUniverse,
   ...mediaStart,
-  ...spooktober,
   ...videoCast,
   ...contextActionsFallback,
 

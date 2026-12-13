@@ -2,7 +2,7 @@ import { isMacDesktop } from "@/lib/platform";
 import { fillStyle } from "@/components/slider";
 import { RotateCcw } from "../icons";
 import { useRef, useState } from "react";
-import seekPreviewBg from "@/assets/preview/seek-preview.png";
+import seekPreviewBg from "@/assets/settings-preview/the-general-still.webp";
 import { SeekBarVisual } from "@/components/player/transport/seek-bar-visual";
 import { useSettings, type Settings } from "@/lib/settings";
 import { ColorPopoverTrigger } from "../color-picker";

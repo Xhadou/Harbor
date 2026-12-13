@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type ReactNode,
 } from "react";
 import { BackToTop } from "@/components/back-to-top";
 import { HeroCarousel, type Slide } from "@/components/hero-carousel";
@@ -174,17 +173,7 @@ function unrepresentedCwItems(manual: LibraryItem[], pool: LibraryItem[]): Libra
   return out;
 }
 
-export function Home({
-  active = true,
-  onReady,
-  seasonalInvitation,
-  seasonalInvitationPlacement = "small",
-}: {
-  active?: boolean;
-  onReady?: () => void;
-  seasonalInvitation?: ReactNode;
-  seasonalInvitationPlacement?: "small" | "below-hero";
-}) {
+export function Home({ active = true, onReady }: { active?: boolean; onReady?: () => void }) {
   const selfStarted = isProfilerRunning() ? performance.now() : null;
   const { authKey, user } = useAuth();
   const { activeProfile, profiles } = useProfiles();
@@ -1541,14 +1530,6 @@ export function Home({
                     />
                   </div>
                 )}
-                {seasonalInvitation && seasonalInvitationPlacement === "small" && (
-                  <div
-                    data-hero-overlay-slot="seasonal"
-                    className="pointer-events-none absolute end-5 top-5 z-20 flex w-[min(360px,42%)] justify-end [&>*]:pointer-events-auto"
-                  >
-                    {seasonalInvitation}
-                  </div>
-                )}
               </div>
             )}
           {editMode && homeRowsCustom.hidden.includes("hero") && (
@@ -1571,11 +1552,6 @@ export function Home({
                 />
               </div>
             )}
-          {(seasonalInvitationPlacement === "below-hero" ||
-            settings.homeMode === "classic" ||
-            homeRowsCustom.hidden.includes("hero") ||
-            !showHero) &&
-            seasonalInvitation}
           {!cwTop && cwBlock}
           {settings.homeMode !== "classic" && (
             <div data-scroll-anchor="streaming">

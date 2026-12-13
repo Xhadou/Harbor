@@ -1,4 +1,4 @@
-import { CatAvatar } from "@/components/icons/cat-avatar";
+import { DefaultAvatar } from "@/components/icons/default-avatar";
 import { useT } from "@/lib/i18n";
 import { isMacDesktop } from "@/lib/platform";
 
@@ -30,7 +30,7 @@ export function AvatarRing({
       {src ? (
         <img src={src} alt="" className="h-full w-full object-cover" draggable={false} />
       ) : (
-        <CatAvatar className="h-full w-full" />
+        <DefaultAvatar className="h-full w-full" />
       )}
       <span className="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-canvas/85 to-transparent pb-2 text-[13px] font-bold uppercase leading-[17px] tracking-[0.72px] text-ink opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[tv-focused=true]:opacity-100">
         {t("Change")}

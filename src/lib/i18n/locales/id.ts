@@ -5,7 +5,6 @@ import torrentDialog from "./id/torrent-dialog";
 import warhammerUniverse from "./id/warhammer-universe";
 import floatingPlayer from "./id/floating-player";
 import mediaStart from "./id/media-start";
-import spooktober from "./id/spooktober";
 import listenTogether from "./id/listen-together";
 import sportsConsent from "./id/sports-consent";
 import sportsStatistics from "./id/sports-statistics";
@@ -51,7 +50,6 @@ const id: Record<string, string> = {
   "Show all": "Tampilkan semua",
   ...warhammerUniverse,
   ...mediaStart,
-  ...spooktober,
   ...videoCast,
   ...contextActionsFallback,
 

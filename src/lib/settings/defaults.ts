@@ -41,7 +41,6 @@ export const DEFAULT: Settings = {
     showWatchedBadge: true,
   },
   accountProvider: "stremio",
-  spooktoberBanner: undefined,
   soundTheme: "none",
   sfxVolume: 50,
   playerVolumeSfx: false,

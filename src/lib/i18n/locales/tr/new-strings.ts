@@ -1203,12 +1203,6 @@ const newStrings: Record<string, string> = {
   "Support Stremio, or give to any charity below, and the badge lands on your profile.":
     "Stremio'yu destekleyin veya aşağıdaki herhangi bir hayır kurumuna bağış yapın, rozet profilinize eklenir.",
   Halloween: "Cadılar Bayramı",
-  "Temporary seasonal settings for Spooktober.": "Spooktober için geçici mevsimlik ayarlar.",
-  "Spooktober banner": "Spooktober afişi",
-  "Hide the banner, keep it small in the top-right corner of the hero, or show the full banner below the hero.":
-    "Afişi gizleyin, kahramanın sağ üst köşesinde küçük tutun veya kahramanın altında tam afişi gösterin.",
-  "Small - Top Right": "Küçük - Sağ üst",
-  "Below hero": "Kahramanın altında",
   "Resize row headings, titles under poster cards, and the player title independently. You can also lead the player title with the series name instead of the episode.":
     "Satır başlıklarını, poster kartlarının altındaki başlıkları ve oynatıcı başlığını bağımsız olarak yeniden boyutlandırın. Oynatıcı başlığını bölüm yerine dizi adıyla da başlatabilirsiniz.",
   "Card title size": "Kart başlığı boyutu",

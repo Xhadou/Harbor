@@ -13,13 +13,11 @@ import blueprint from "@/assets/app-icons/blueprint.png";
 import watercolor from "@/assets/app-icons/watercolor.png";
 import animeInk from "@/assets/app-icons/anime-ink.png";
 import animeInkBw from "@/assets/app-icons/anime-ink-bw.png";
-import diamond from "@/assets/app-icons/stremio.png";
 import boat from "@/assets/app-icons/boat.png";
 
 export type AppIconPreset = { id: string; label: string; src: string };
 
 export const APP_ICON_PRESETS: AppIconPreset[] = [
-  { id: "diamond", label: "Stremio", src: diamond },
   { id: "liquid-glass", label: "Liquid Glass", src: liquidGlass },
   { id: "dark-lumina", label: "Dark Lumina", src: darkLumina },
   { id: "fluent-blue", label: "Fluent Blue", src: fluentBlue },

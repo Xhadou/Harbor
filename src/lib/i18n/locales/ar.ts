@@ -5,7 +5,6 @@ import torrentDialog from "./ar/torrent-dialog";
 import warhammerUniverse from "./ar/warhammer-universe";
 import floatingPlayer from "./ar/floating-player";
 import mediaStart from "./ar/media-start";
-import spooktober from "./ar/spooktober";
 import listenTogether from "./ar/listen-together";
 import sportsConsent from "./ar/sports-consent";
 import sportsStatistics from "./ar/sports-statistics";
@@ -74,7 +73,6 @@ const ar: Record<string, string> = {
   "Show all": "عرض الكل",
   ...warhammerUniverse,
   ...mediaStart,
-  ...spooktober,
   ...videoCast,
   ...contextActionsFallback,
 

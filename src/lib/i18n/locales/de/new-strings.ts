@@ -1228,13 +1228,6 @@ const newStrings: Record<string, string> = {
   "Support Stremio, or give to any charity below, and the badge lands on your profile.":
     "Unterstütze Stremio oder spende an eine der Organisationen unten, und das Abzeichen landet auf deinem Profil.",
   Halloween: "Halloween",
-  "Temporary seasonal settings for Spooktober.":
-    "Vorübergehende saisonale Einstellungen für Spooktober.",
-  "Spooktober banner": "Spooktober-Banner",
-  "Hide the banner, keep it small in the top-right corner of the hero, or show the full banner below the hero.":
-    "Blende das Banner aus, halte es klein in der oberen rechten Ecke des Hauptbereichs oder zeige das ganze Banner unter dem Hauptbereich.",
-  "Small - Top Right": "Klein – oben rechts",
-  "Below hero": "Unter dem Hauptbereich",
   "Resize row headings, titles under poster cards, and the player title independently. You can also lead the player title with the series name instead of the episode.":
     "Passe Reihenüberschriften, Titel unter Poster-Karten und den Player-Titel unabhängig voneinander in der Größe an. Du kannst den Player-Titel auch mit dem Serienamen statt der Folge beginnen lassen.",
   "Card title size": "Größe der Kartentitel",

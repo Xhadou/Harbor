@@ -1188,12 +1188,6 @@ const newStrings: Record<string, string> = {
   "Support Stremio, or give to any charity below, and the badge lands on your profile.":
     "Ủng hộ Stremio, hoặc quyên góp cho bất kỳ tổ chức từ thiện nào bên dưới, và huy hiệu sẽ xuất hiện trên hồ sơ của bạn.",
   Halloween: "Halloween",
-  "Temporary seasonal settings for Spooktober.": "Cài đặt theo mùa tạm thời cho Spooktober.",
-  "Spooktober banner": "Biểu ngữ Spooktober",
-  "Hide the banner, keep it small in the top-right corner of the hero, or show the full banner below the hero.":
-    "Ẩn biểu ngữ, giữ nhỏ ở góc trên bên phải của phần nổi bật, hoặc hiện biểu ngữ đầy đủ bên dưới phần nổi bật.",
-  "Small - Top Right": "Nhỏ - Góc trên bên phải",
-  "Below hero": "Dưới phần nổi bật",
   "Resize row headings, titles under poster cards, and the player title independently. You can also lead the player title with the series name instead of the episode.":
     "Đổi kích thước tiêu đề hàng, tiêu đề dưới thẻ áp phích và tiêu đề trình phát một cách độc lập. Bạn cũng có thể đặt tên phim bộ lên trước tiêu đề trình phát thay vì tên tập.",
   "Card title size": "Cỡ tiêu đề thẻ",

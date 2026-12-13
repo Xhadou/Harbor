@@ -48,17 +48,12 @@ function servePublicMediapipe() {
   };
 }
 
-// Source that belongs only to the sections the Mac edition leaves out (see
-// src/lib/features/edition.ts).
-const LEFT_OUT_OF_MAC_EDITION = /\/src\/(?:views|lib|components|hooks|assets)\/spooktober\//;
-
 // Files under public/ that only those sections load, plus four nothing loads at all
 // (pdfjs/ is copied there by scripts/pdfjs-assets.mjs for a reader that is gone; ort/ is a
 // second copy of what lib/face bundles itself; nosources.png and chest-open.png have no
 // reference left). The no-SIMD MediaPipe build is for engines older than any the Mac edition
 // runs on.
 const PUBLIC_LEFT_OUT_OF_MAC_EDITION = [
-  "spooktober",
   "pdfjs",
   "ort",
   "nosources.png",
@@ -129,9 +124,9 @@ function macEditionDiet(): Plugin {
 export default defineConfig(({ mode }) => {
   const android = mode === "android" || process.env.HARBOR_TARGET === "android";
   const devHost = process.env.TAURI_DEV_HOST;
-  // The Mac edition leaves the seasonal pages' files out of the build output. A build made
+  // The Mac edition leaves some files under public/ out of the build output. A build made
   // on a Mac is that edition unless HARBOR_EDITION says otherwise; the native side follows
-  // in scripts/tauri.mjs. What the code itself carries is fixed in src/lib/features/edition.ts.
+  // in scripts/tauri.mjs.
   const edition = process.env.HARBOR_EDITION ?? (process.platform === "darwin" ? "mac" : "full");
   const lean = !android && edition === "mac";
   return {
@@ -179,17 +174,6 @@ export default defineConfig(({ mode }) => {
           build: {
             rollupOptions: {
               input: { main: "index.html" },
-              // In the Mac edition nothing may run on behalf of a section that was left
-              // out. Without this, a module of that section that is still imported
-              // somewhere keeps whatever it does at load (stores, listeners) and all the
-              // code that work reaches, even though none of its exports is used.
-              ...(lean
-                ? {
-                    treeshake: {
-                      moduleSideEffects: (id: string) => !LEFT_OUT_OF_MAC_EDITION.test(id),
-                    },
-                  }
-                : {}),
             },
           },
         }),

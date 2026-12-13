@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import stremioDefaultAvatar from "@/assets/stremio-default-avatar.png";
+import defaultAvatar from "@/assets/default-avatar.png";
 
 const read = new Map<string, Promise<string | null>>();
 
@@ -29,13 +29,13 @@ export async function avatarData(src: string): Promise<string | null> {
   } catch {
     if (url.origin !== window.location.origin && /^https?:$/.test(url.protocol)) return url.href;
     // The account menu shows the default picture when an avatar fails to load.
-    return src === stremioDefaultAvatar ? null : avatarData(stremioDefaultAvatar);
+    return src === defaultAvatar ? null : avatarData(defaultAvatar);
   }
 }
 
 /** The account picture for the native sidebar; null for the default picture or while it is read. */
 export function useSidebarAvatarImage(src: string | null): string | null {
-  const wanted = src ?? stremioDefaultAvatar;
+  const wanted = src ?? defaultAvatar;
   const [result, setResult] = useState<{ src: string; image: string | null } | null>(null);
   useEffect(() => {
     let live = true;

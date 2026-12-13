@@ -5,7 +5,6 @@ import torrentDialog from "./hi/torrent-dialog";
 import warhammerUniverse from "./hi/warhammer-universe";
 import floatingPlayer from "./hi/floating-player";
 import mediaStart from "./hi/media-start";
-import spooktober from "./hi/spooktober";
 import listenTogether from "./hi/listen-together";
 import sportsConsent from "./hi/sports-consent";
 import sportsStatistics from "./hi/sports-statistics";
@@ -45,7 +44,6 @@ const hi: Record<string, string> = {
   "Show all": "सभी दिखाएँ",
   ...warhammerUniverse,
   ...mediaStart,
-  ...spooktober,
   ...videoCast,
   ...contextActionsFallback,
 

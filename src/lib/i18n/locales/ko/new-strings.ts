@@ -1189,12 +1189,6 @@ const newStrings: Record<string, string> = {
   "Support Stremio, or give to any charity below, and the badge lands on your profile.":
     "Stremio를 후원하거나 아래 자선 단체에 기부하면 프로필에 배지가 부여됩니다.",
   Halloween: "할로윈",
-  "Temporary seasonal settings for Spooktober.": "Spooktober 기간 한정 설정입니다.",
-  "Spooktober banner": "Spooktober 배너",
-  "Hide the banner, keep it small in the top-right corner of the hero, or show the full banner below the hero.":
-    "배너를 숨기거나, 히어로 오른쪽 위에 작게 표시하거나, 히어로 아래에 전체 배너로 표시합니다.",
-  "Small - Top Right": "작게 - 오른쪽 위",
-  "Below hero": "히어로 아래",
   "Resize row headings, titles under poster cards, and the player title independently. You can also lead the player title with the series name instead of the episode.":
     "행 제목, 포스터 카드 아래의 제목, 플레이어 제목의 크기를 각각 조절합니다. 플레이어 제목을 에피소드 대신 시리즈 이름으로 시작할 수도 있습니다.",
   "Card title size": "카드 제목 크기",
