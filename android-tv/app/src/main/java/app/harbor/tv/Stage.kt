@@ -158,13 +158,16 @@ fun StageLayer() {
         // here draws cheaply, where two full-screen gradients cost the oldest one dearly. The
         // picture's own shade, in its own colour: the trailer takes the picture's place and
         // nothing else changes, the rows still sitting on the film instead of on a black band.
-        val tint = Stage.image?.let { ShadeTints[it] } ?: H.bg.toArgb()
-        val shade = remember(tint) { trailerShade(tint) }
-        if (trailerShade > 0f) Box(
-            Modifier.fillMaxSize().drawBehind {
-                drawImage(shade, dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt()), alpha = trailerShade, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low)
-            },
-        )
+        // Made only while a trailer shows: moving across cards changes the picture far more often.
+        if (trailerShade > 0f) {
+            val tint = Stage.image?.let { ShadeTints[it] } ?: H.bg.toArgb()
+            val shade = remember(tint) { trailerShade(tint) }
+            Box(
+                Modifier.fillMaxSize().drawBehind {
+                    drawImage(shade, dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt()), alpha = trailerShade, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low)
+                },
+            )
+        }
         if (dim > 0f) Box(
             Modifier.fillMaxSize()
                 .graphicsLayer { alpha = dim; compositingStrategy = CompositingStrategy.ModulateAlpha }
@@ -197,6 +200,25 @@ internal fun StageCurtain(image: String?, visible: Boolean) {
     AsyncImage(request, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = alpha, colorFilter = darker)
 }
 
+/** The trailer shade's stops as position, strength pairs: across the picture, and down it. */
+private val ShadeAcross = floatArrayOf(0f, 0.86f, 0.36f, 0.6f, 0.72f, 0f)
+private val ShadeDown = floatArrayOf(0f, 0.4f, 0.2f, 0f, 0.32f, 0f, 0.58f, 0.42f, 0.84f, 0.86f, 1f, 1f)
+
+/** The strength at `t` of `stops` (position, strength pairs in order), straight between them. */
+internal fun ramp(t: Float, stops: FloatArray): Float {
+    if (t <= stops[0]) return stops[1]
+    var i = 2
+    while (i < stops.size) {
+        val x1 = stops[i]
+        if (t <= x1) {
+            val x0 = stops[i - 2]; val a0 = stops[i - 1]
+            return a0 + (stops[i + 1] - a0) * (t - x0) / (x1 - x0)
+        }
+        i += 2
+    }
+    return stops[stops.size - 1]
+}
+
 /**
  * The shade over a playing trailer: the stage picture's own ([StageShade]'s stops, in its
  * colour `tint`), so the film sits under the words and the rows exactly as its picture did.
@@ -205,19 +227,13 @@ internal fun StageCurtain(image: String?, visible: Boolean) {
 private fun trailerShade(tint: Int): androidx.compose.ui.graphics.ImageBitmap {
     val w = 96; val h = 54
     val px = IntArray(w * h)
-    fun ramp(t: Float, vararg stops: Pair<Float, Float>): Float {
-        if (t <= stops.first().first) return stops.first().second
-        for (i in 1 until stops.size) {
-            val (x1, a1) = stops[i]; val (x0, a0) = stops[i - 1]
-            if (t <= x1) return a0 + (a1 - a0) * (t - x0) / (x1 - x0)
-        }
-        return stops.last().second
-    }
     val rgb = tint and 0xFFFFFF
+    // One value a column and one a row. Nothing here may allocate per pixel: tens of thousands of
+    // small objects on every card set this TV collecting garbage in the middle of each movement.
+    val across = FloatArray(w) { ramp(it / (w - 1f), ShadeAcross) }
+    val down = FloatArray(h) { ramp(it / (h - 1f), ShadeDown) }
     for (y in 0 until h) for (x in 0 until w) {
-        val across = ramp(x / (w - 1f), 0f to 0.86f, 0.36f to 0.6f, 0.72f to 0f)
-        val down = ramp(y / (h - 1f), 0f to 0.4f, 0.2f to 0f, 0.32f to 0f, 0.58f to 0.42f, 0.84f to 0.86f, 1f to 1f)
-        val a = 1f - (1f - across) * (1f - down)
+        val a = 1f - (1f - across[x]) * (1f - down[y])
         px[y * w + x] = ((a * 255).toInt().coerceIn(0, 255) shl 24) or rgb
     }
     return android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
