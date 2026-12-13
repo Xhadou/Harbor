@@ -296,6 +296,16 @@ function settleRoster(docs: SyncDoc[]): void {
   if (rosterWired()) enqueueDirty(key);
 }
 
+/** Only after a full state GET: a section it does not list is one the server does not hold. */
+async function settleAbsentSections(docs: SyncDoc[]): Promise<void> {
+  const held = new Set(docs.map((d) => d.key));
+  const waiting = new Set(queueEntries().map((e) => e.key));
+  for (const section of registeredAccountSections()) {
+    const key = docKey(section, ACCOUNT_SCOPE);
+    if (!held.has(key) && !waiting.has(key)) await sectionAdapter(section)?.absent?.();
+  }
+}
+
 export async function runPull(signal?: AbortSignal): Promise<PullOutcome> {
   const arm = syncArm();
   if (arm !== "ok") {
@@ -341,6 +351,7 @@ export async function runPull(signal?: AbortSignal): Promise<PullOutcome> {
   }
 
   const applied = applyDocs(state.docs, firstPull);
+  await settleAbsentSections(state.docs);
   // settleRoster before markHydrationAfterPull: the syncIds are minted inside settleRoster
   // and hydration is computed from knownSyncIds(), so the old order left every
   // profile-scoped key unhydrated on a brand new account and withheld the user's very
