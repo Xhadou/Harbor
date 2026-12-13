@@ -156,10 +156,10 @@ struct SidebarList: View {
             }
         } icon: {
             Image(systemName: SidebarItem.resolvedSymbol(for: item.symbol))
-                // Left to the list, the symbol is drawn as a faint vibrant tint that all but
-                // disappears on the glass over Harbor's dark pages. A darkened accent keeps it
-                // quiet and still visible.
-                .foregroundStyle(Color.accentColor.mix(with: .black, by: 0.18))
+                // Left to the list, the symbol takes a see-through tint that changes with the
+                // page behind the glass and all but disappears over a dark one. This holds
+                // the muted blue it shows at its best.
+                .foregroundStyle(Color(.sRGB, red: 86 / 255, green: 107 / 255, blue: 118 / 255))
         }
         .badge(item.badge ?? 0)
         .frame(maxWidth: .infinity, alignment: .leading)
