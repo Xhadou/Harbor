@@ -6835,30 +6835,55 @@ button.hset-rail-me:hover,
   font-size: 13px;
   line-height: 19px;
 }
+.hset-player-preview-menubar,
 .hset-player-preview-titlebar {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  block-size: 18px;
+  flex: none;
   padding-inline: 8px;
-  flex: none;
-  background: #242626;
-  color: #ddd;
-  font-size: 8px;
 }
-.hset-player-preview-taskbar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  block-size: 15px;
-  flex: none;
-  background: #242626;
+.hset-player-preview-menubar {
+  gap: 7px;
+  block-size: 9px;
+  background: #18191a;
 }
-.hset-player-preview-taskbar > span {
-  inline-size: 7px;
-  block-size: 7px;
+.hset-player-preview-menubar > span {
+  inline-size: 14px;
+  block-size: 2px;
   border-radius: 1px;
+  background: #8d9292;
+}
+.hset-player-preview-titlebar {
+  gap: 4px;
+  block-size: 14px;
+  background: #2b2d2e;
+}
+.hset-player-preview-titlebar > span {
+  inline-size: 5px;
+  block-size: 5px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.hset-player-preview-titlebar > span:nth-child(2) {
+  background: #febc2e;
+}
+.hset-player-preview-titlebar > span:nth-child(3) {
+  background: #28c840;
+}
+.hset-player-preview-dock {
+  display: flex;
+  align-self: center;
+  gap: 4px;
+  flex: none;
+  margin-block: 3px;
+  padding: 3px 5px;
+  border-radius: 6px;
+  background: #2b2d2e;
+}
+.hset-player-preview-dock > span {
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 2.5px;
   background: #8d9292;
 }
 .hset-player-preview-stage {
