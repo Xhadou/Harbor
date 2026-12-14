@@ -119,9 +119,15 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
     // first frame held that frame for a quarter of a second. Coming back to a card down there,
     // they are needed at once, for the card to take the focus.
     var parts by remember { mutableIntStateOf(if (model.relatedReturn[d.id] != null) ALL_PARTS else 0) }
+    // A list of sources asked for as the page opens (a Continue Watching card) waits for the page:
+    // sliding in over a page still arriving, both stuttered.
+    var opened by remember { mutableStateOf(parts == ALL_PARTS) }
     LaunchedEffect(Unit) {
-        if (parts == ALL_PARTS) return@LaunchedEffect
+        if (opened) return@LaunchedEffect
         delay(PAGE_OPEN_MS)
+        opened = true
+        // And what is under the hero waits for the list, for the same reason.
+        if (model.streamsFor != null) delay(fx.fadeInMs + 200L)
         while (parts < ALL_PARTS) { parts++; delay(PART_GAP_MS) }
     }
 
@@ -305,7 +311,7 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
             }
         }
 
-        SourcesPanel(model, d, visible = picking)
+        SourcesPanel(model, d, visible = picking && opened)
         if (trailerOpen && meta != null) TrailerScreen(meta) { trailerOpen = false }
         clip?.let { c -> if (meta != null) key(c.ytId) { TrailerScreen(meta, listOf(c.ytId)) { clip = null } } }
     }
