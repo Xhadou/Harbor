@@ -605,6 +605,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         // Out of a film that played: back to its page, not to the list it was chosen from. A source
         // that never showed a picture leaves the list up, to choose another.
         if (left is Screen.Play && left.url == shownUrl) { streams = null; streamsFor = null }
+        // Left before its list of sources came up: nothing of it follows to the next page.
+        if (left is Screen.Detail) { streams = null; streamsFor = null }
         // A title opened from another's More Like This: going back shows the first one's page again.
         (stack.last() as? Screen.Detail)?.let { d ->
             val kept = pages[d.id]
