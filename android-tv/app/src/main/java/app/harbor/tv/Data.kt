@@ -385,7 +385,7 @@ data class Stream(
         val hevc = has("x265", "hevc", "h265", "h.265")
         val av1 = has("av1")
         val ten = has("10bit", "10-bit", "hi10")
-        val dv = has("dolby vision", "dovi") || Regex("\\bdv\\b").containsMatchIn(t)
+        val dv = has("dolby vision", "dovi") || DV_WORD.containsMatchIn(t)
         val hdr = has("hdr")
         if (hevc && !p.hevc) score -= 40
         if (av1 && !p.av1) score -= 40
@@ -402,6 +402,14 @@ data class Stream(
         return score
     }
 }
+
+private val DV_WORD = Regex("\\bdv\\b")
+
+/** Playable streams first, then by [Stream.score], each scored once; ties keep the addons' order. */
+internal fun ranked(streams: List<Stream>, device: DeviceProfile): List<Stream> =
+    streams.map { it to it.score(device) }
+        .sortedWith(compareByDescending<Pair<Stream, Int>> { it.first.playable }.thenByDescending { it.second })
+        .map { it.first }
 
 /** A subtitle file an addon offers: Stremio's `{ id, url, lang }`, `lang` most often ISO 639-2 ("eng"). */
 data class AddonSubtitle(val id: String, val url: String, val lang: String, val addon: String)
@@ -739,7 +747,8 @@ object Stremio {
     }
 
     /** Streams from every installed addon that serves this title, best first. */
-    suspend fun streams(addons: List<Addon>, type: String, id: String, device: DeviceProfile): List<Stream> = coroutineScope {
+    suspend fun streams(addons: List<Addon>, type: String, id: String, device: DeviceProfile): List<Stream> = withContext(Dispatchers.Default) {
+        // Off the main thread: a popular episode has hundreds of streams to read and rank.
         addons.filter { it.serves("stream", type, id) }.map { addon ->
             async {
                 runCatching {
@@ -758,7 +767,7 @@ object Stremio {
                         }
                 }.getOrDefault(emptyList())
             }
-        }.awaitAll().flatten().sortedWith(compareByDescending<Stream> { it.playable }.thenByDescending { it.score(device) })
+        }.awaitAll().flatten().let { ranked(it, device) }
     }
 
     /** Subtitles from every installed addon that serves them for this title or episode. */
