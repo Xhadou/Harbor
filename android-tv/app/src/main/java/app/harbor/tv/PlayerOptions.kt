@@ -73,11 +73,10 @@ class SoundEffects(private val session: Int) {
 
     fun apply(profile: SoundProfile, even: Boolean) {
         release()
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || (profile == SoundProfile.Flat && !even)) return
+        if (profile == SoundProfile.Flat && !even) return
         dp = runCatching { build(profile, even) }.onFailure { android.util.Log.w("HarborTV", "sound effects unavailable: $it") }.getOrNull()
     }
 
-    @androidx.annotation.RequiresApi(Build.VERSION_CODES.P)
     private fun build(profile: SoundProfile, even: Boolean): DynamicsProcessing {
         // Bands up to: 120 Hz, 400 Hz, 1.8 kHz, 4.5 kHz, the top.
         val cutoffs = floatArrayOf(120f, 400f, 1_800f, 4_500f, 20_000f)
@@ -108,11 +107,10 @@ class SoundEffects(private val session: Int) {
     }
 
     fun release() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) (dp as? DynamicsProcessing)?.let { runCatching { it.release() } }
+        (dp as? DynamicsProcessing)?.let { runCatching { it.release() } }
         dp = null
     }
 
-    companion object { val supported get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P }
 }
 
 /**

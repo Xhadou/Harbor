@@ -43,7 +43,6 @@ object PlayNext {
      * title is watched again. An empty list clears the row (a profile with a PIN, a sign-out).
      */
     suspend fun publish(context: Context, items: List<LibItem>) = withContext(Dispatchers.IO) {
-        if (Build.VERSION.SDK_INT < 26) return@withContext
         writes.withLock {
             runCatching {
                 val resolver = context.contentResolver
