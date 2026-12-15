@@ -5,7 +5,9 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,6 +33,25 @@ class SkipArrivalTest {
         assertEquals(listOf(recap), got)
         assertFalse(slow.isCompleted)
         assertTrue(cache.isEmpty())
+    }
+
+    @Test fun aWeakAnswerWaitsForTheSourceAboveIt() = runTest {
+        val chapters = CompletableDeferred<SourceAnswer>()
+        val seen = mutableListOf<List<SkipSegment>>()
+        val job = launch {
+            lookUp("k", mutableMapOf(), episode) {
+                mapOf(
+                    SkipSource.Chapters to suspend { chapters.await() },
+                    SkipSource.SkipDb to suspend { SourceAnswer(listOf(SkipSegment(SkipKind.Intro, 55_000, 140_000))) },
+                )
+            }.toList(seen)
+        }
+        runCurrent()
+        // SkipDB has answered; nothing is published while the chapters above it are still being read.
+        assertTrue(seen.all { it.isEmpty() })
+        chapters.complete(SourceAnswer(listOf(intro)))
+        job.join()
+        assertEquals(listOf(intro), seen.last())
     }
 
     @Test fun eachArrivalIsPublished() = runTest {

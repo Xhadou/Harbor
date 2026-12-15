@@ -441,9 +441,11 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             if (skipsToNext(s, clock.duration, next != null) && !model.mayPlayOn()) { player.pause(); keptWatching = true; asking = true; return@LaunchedEffect }
             skip(s)
             skippedNotice = when (s.kind) { SkipKind.Intro -> "Skipped the intro"; SkipKind.Recap -> "Skipped the recap"; SkipKind.Outro -> "Skipped the credits" }
-            delay(2_000)
-            skippedNotice = null
         }
+    }
+    // The skip itself changes the segment, which ends the effect above: the notice times out on its own.
+    LaunchedEffect(skippedNotice) {
+        if (skippedNotice != null) { delay(2_000); skippedNotice = null }
     }
     // The button takes focus as it comes, so OK skips; with the controls up, play keeps it.
     var skipFocused by remember { mutableStateOf(false) }

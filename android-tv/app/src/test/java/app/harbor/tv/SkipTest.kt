@@ -104,6 +104,47 @@ class SkipTest {
         assertEquals(listOf(seg(SkipKind.Recap, 0, 40)), mergeSources(answers + (SkipSource.SkipDb to SourceAnswer(outOfRange = setOf(SkipKind.Intro))), episode))
     }
 
+    @Test fun nothingBelowAPendingSourceIsTaken() {
+        // SkipDB has answered, but the file's own chapters haven't: skipping SkipDB's intro now
+        // would skip it again when the chapters came with other times.
+        val answers = mapOf(SkipSource.SkipDb to SourceAnswer(listOf(seg(SkipKind.Intro, 55, 140))))
+        assertEquals(emptyList<SkipSegment>(), mergeSources(answers, episode, pending = setOf(SkipSource.Chapters)))
+        assertEquals(emptyList<SkipSegment>(), mergeSources(answers, episode, pending = setOf(SkipSource.AniSkip)))
+        assertEquals(listOf(seg(SkipKind.Intro, 55, 140)), mergeSources(answers, episode, pending = setOf(SkipSource.TheIntroDb)))
+        val chapters = answers + (SkipSource.Chapters to SourceAnswer(listOf(seg(SkipKind.Intro, 60, 150))))
+        assertEquals(listOf(seg(SkipKind.Intro, 60, 150)), mergeSources(chapters, episode))
+    }
+
+    @Test fun previewsNeverStandInForCredits() {
+        val preview = seg(SkipKind.Outro, 2650, 2700).copy(preview = true)
+        // TheIntroDB knows only the preview; IntroDB.app's credits before it are still wanted.
+        val got = mergeSources(
+            mapOf(
+                SkipSource.TheIntroDb to SourceAnswer(listOf(preview)),
+                SkipSource.IntroDbApp to SourceAnswer(listOf(seg(SkipKind.Outro, 2550, 2640))),
+            ),
+            episode,
+        )
+        assertEquals(listOf(seg(SkipKind.Outro, 2550, 2640), preview), got)
+        // SkipDB's answer marks its preview, and a preview out of range vetoes no credits.
+        val skipDb = SkipTimes.skipDbAnswer(
+            Parser.parseToJsonElement(
+                """{"segments":{"preview":{"start_ms":2650000,"end_ms":2700000,"match":"out-of-range"},"outro":{"start_ms":2550000,"end_ms":2640000,"confidence":0.9}}}""",
+            ),
+        )
+        assertEquals(emptySet<SkipKind>(), skipDb.outOfRange)
+        assertEquals(listOf(SkipSegment(SkipKind.Outro, 2_550_000, 2_640_000)), skipDb.segments)
+        val marked = SkipTimes.skipDbAnswer(Parser.parseToJsonElement("""{"segments":{"preview":{"start_ms":2650000,"end_ms":2700000,"confidence":0.9}}}"""))
+        assertTrue(marked.segments.single().preview)
+    }
+
+    @Test fun longCreditsOnlyFromTheLastQuarter() {
+        val film = 6_000_000L
+        // An open-ended credits timing from a shorter cut: two thirds in, it would skip a third of the film.
+        assertEquals(emptyList<SkipSegment>(), usableSegments(listOf(SkipSegment(SkipKind.Outro, 4_000_000, film)), film))
+        assertEquals(listOf(SkipSegment(SkipKind.Outro, 4_600_000, film)), usableSegments(listOf(SkipSegment(SkipKind.Outro, 4_600_000, film)), film))
+    }
+
     @Test fun skipDbOutOfRangeIsSurfacedPerKind() {
         val got = SkipTimes.skipDbAnswer(
             Parser.parseToJsonElement(
