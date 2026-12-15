@@ -22,6 +22,7 @@ const inflight = new Map<string, Promise<RawResponse | null>>();
 const cooldowns = createCooldowns();
 
 let apiKey = "";
+let keyKnown = false;
 let epoch = 0;
 
 export function readTheIntroDbKey(settings: Settings): string {
@@ -34,6 +35,7 @@ export function theIntroDbKeyPatch(value: string): Partial<Settings> {
 }
 
 export function setTheIntroDbApiKey(key: string): void {
+  keyKnown = true;
   const next = key.trim();
   if (next === apiKey) return;
   apiKey = next;
@@ -41,6 +43,11 @@ export function setTheIntroDbApiKey(key: string): void {
   cache.clear();
   inflight.clear();
   cooldowns.clear();
+}
+
+/** False until a player or the settings page has passed the key in, or said there is none. */
+export function theIntroDbKeyKnown(): boolean {
+  return keyKnown;
 }
 
 function pickId(metaId: string): { tmdb?: string; imdb?: string } | null {
@@ -119,17 +126,17 @@ export async function fetchIntroDbSegments(
   const json = await fetchRaw(params.toString());
   if (!json) return [];
   const out: SkipSegment[] = [];
-  const collect = (spans: RawSpan[] | undefined, kind: SkipKind) => {
+  const collect = (spans: RawSpan[] | undefined, kind: SkipKind, preview = false) => {
     if (!spans) return;
     for (const s of spans) {
       const seg = spanToSegment(s, kind, durationSec);
-      if (seg) out.push(seg);
+      if (seg) out.push(preview ? { ...seg, preview } : seg);
     }
   };
   collect(json.intro, "intro");
   collect(json.recap, "recap");
   collect(json.credits, "outro");
-  collect(json.preview, "outro");
+  collect(json.preview, "outro", true);
   out.sort((a, b) => a.startSec - b.startSec);
   return out;
 }

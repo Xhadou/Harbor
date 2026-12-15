@@ -141,3 +141,11 @@ test("a new video skips its segments again", () => {
   c.at(62);
   assert.deepEqual(c.skips, [150, 150]);
 });
+
+test("a better source's timing of a segment already jumped is not jumped again", () => {
+  const state = skippedOnceFor(null, "tt1|1|2");
+  assert.equal(claimAutoSkip(state, seg("intro", 55, 140)), true);
+  assert.equal(claimAutoSkip(state, seg("intro", 60, 150)), false, "the same intro, retimed");
+  assert.equal(claimAutoSkip(state, seg("recap", 60, 150)), true, "another kind over it is new");
+  assert.equal(claimAutoSkip(state, seg("intro", 150, 200)), true, "an intro after it is new");
+});

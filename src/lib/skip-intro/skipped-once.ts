@@ -24,10 +24,18 @@ export function skippedOnceFor(current: SkippedOnce | null, videoKey: string): S
   return current && current.videoKey === videoKey ? current : { videoKey, keys: new Set() };
 }
 
-/** True the first time a segment comes up for auto-skip; false ever after. */
+/**
+ * True the first time a segment comes up for auto-skip; false ever after. A segment of the
+ * same kind over the same stretch counts as the same one: a better source arriving late with
+ * its own timing of an intro already jumped must not jump it again.
+ */
 export function claimAutoSkip(state: SkippedOnce, s: SkipSegment): boolean {
   const key = skipKey(s);
   if (state.keys.has(key)) return false;
+  for (const k of state.keys) {
+    const [kind, start, end] = k.split(":");
+    if (kind === s.kind && Number(start) < s.endSec && Number(end) > s.startSec) return false;
+  }
   state.keys.add(key);
   return true;
 }

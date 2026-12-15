@@ -6,4 +6,6 @@ export type SkipSegment = {
   startSec: number;
   endSec: number;
   source: SkipSource;
+  /** A next-episode preview after the credits: skipped like credits, never standing in for them. */
+  preview?: boolean;
 };

@@ -4,6 +4,19 @@ const MIN_OUTRO_START_FRACTION = 0.5;
 const MIN_SEGMENT_SEC = 2;
 const MAX_SEGMENT_SEC = 360;
 const FILE_END_SLACK_SEC = 1;
+/** Credits longer than the cap are trusted only from here on: an open-ended timing from another cut, stretched over a longer file, would take a scene for credits. */
+const LONG_CREDITS_START_FRACTION = 0.75;
+
+/** The sources in rank order: the file's titled chapters first, chapters guessed from their shape last. */
+export const SKIP_SOURCE_ORDER = [
+  "chapters",
+  "aniSkip",
+  "skipDb",
+  "introDb",
+  "introDbApp",
+  "unnamedChapters",
+] as const;
+export type SkipSourceName = (typeof SKIP_SOURCE_ORDER)[number];
 
 export type SkipSources = {
   durationSec: number;
@@ -18,6 +31,11 @@ export type SkipSources = {
   unnamedChapters?: SkipSegment[];
   /** Kinds SkipDB says do not fit this file's length. */
   skipDbOutOfRange?: readonly SkipKind[];
+  /**
+   * Sources still being asked. Nothing ranked below one is taken: a weaker timing skipped
+   * early would be skipped again when the better one came with other times.
+   */
+  pending?: readonly SkipSourceName[];
 };
 
 function fitFile(s: SkipSegment, durationSec: number): SkipSegment | null {
@@ -27,17 +45,23 @@ function fitFile(s: SkipSegment, durationSec: number): SkipSegment | null {
   const len = seg.endSec - seg.startSec;
   if (len < MIN_SEGMENT_SEC) return null;
   if (seg.kind === "outro" && seg.startSec < durationSec * MIN_OUTRO_START_FRACTION) return null;
-  const creditsToEnd = seg.kind === "outro" && seg.endSec >= durationSec - FILE_END_SLACK_SEC;
+  const creditsToEnd =
+    seg.kind === "outro" &&
+    seg.endSec >= durationSec - FILE_END_SLACK_SEC &&
+    seg.startSec >= durationSec * LONG_CREDITS_START_FRACTION;
   if (len > MAX_SEGMENT_SEC && !creditsToEnd) return null;
   return seg;
 }
 
 const overlaps = (a: SkipSegment, b: SkipSegment) => a.startSec < b.endSec && a.endSec > b.startSec;
+/** A preview after the credits is its own thing: it never takes the credits' place, nor they its. */
+const slot = (s: SkipSegment) => (s.preview ? `${s.kind}:preview` : s.kind);
 
 /**
  * One intro, recap and credits each, from the highest-ranked source that has one that fits:
  * the file's titled chapters, AniSkip, SkipDB, TheIntroDB, IntroDB.app, then chapters guessed
- * from their shape. Timings from different releases never add up to a second segment.
+ * from their shape. Timings from different releases never add up to a second segment, and a
+ * source only holds a kind once one of its segments is actually kept.
  */
 export function mergeSkipSources(sources: SkipSources): SkipSegment[] {
   const { durationSec } = sources;
@@ -47,27 +71,26 @@ export function mergeSkipSources(sources: SkipSources): SkipSegment[] {
     (list ?? []).filter((s) => !vetoed.has(s.kind));
   const fitting = (list: SkipSegment[] | undefined) =>
     (list ?? []).flatMap((s) => fitFile(s, durationSec) ?? []);
-
-  const ranked = [
-    sources.chapters,
-    sources.aniSkip,
-    sources.skipDb,
-    lengthBlind(sources.introDb),
-    lengthBlind(sources.introDbApp),
-    sources.unnamedChapters,
-  ].map(fitting);
-  const owner = new Map<SkipKind, number>();
-  ranked.forEach((list, rank) => {
-    for (const s of list) if (!owner.has(s.kind)) owner.set(s.kind, rank);
-  });
+  const pending = new Set(sources.pending ?? []);
 
   const merged: SkipSegment[] = [];
   const add = (s: SkipSegment) => {
-    if (!merged.some((m) => overlaps(m, s))) merged.push(s);
+    if (merged.some((m) => overlaps(m, s))) return false;
+    merged.push(s);
+    return true;
   };
   fitting(sources.ads).forEach(add);
-  ranked.forEach((list, rank) => {
-    for (const s of list) if (owner.get(s.kind) === rank) add(s);
-  });
+
+  const owner = new Map<string, SkipSourceName>();
+  for (const name of SKIP_SOURCE_ORDER) {
+    if (pending.has(name)) break;
+    const raw = sources[name];
+    const list = fitting(name === "introDb" || name === "introDbApp" ? lengthBlind(raw) : raw);
+    for (const s of list) {
+      const held = owner.get(slot(s));
+      if (held != null && held !== name) continue;
+      if (add(s)) owner.set(slot(s), name);
+    }
+  }
   return merged.sort((a, b) => a.startSec - b.startSec);
 }
