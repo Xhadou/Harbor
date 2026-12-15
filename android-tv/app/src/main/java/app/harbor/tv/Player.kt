@@ -127,8 +127,6 @@ private const val PEEK_MS = 1_800L
 /** Presses on the seek bar gather into one seek this long after the last (bp-player-scrub.tsx). */
 private const val COMMIT_MS = 420L
 private const val STEP_MS = 10_000L
-/** An episode this short is a stub or a recap: it never moves on by itself (use-auto-next-episode.ts). */
-private const val STUB_MAX_MS = 150_000L
 
 private val PlayerEdge = 56.dp
 /** Where subtitles sit with the chrome away: Media3's own default. */
@@ -274,6 +272,9 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     var keptWatching by remember { mutableStateOf(false) }
     // Are you still watching?: up instead of the next episode after a few in a row untouched.
     var asking by remember { mutableStateOf(false) }
+    // The Up Next countdown has started the next episode (or stopped for the question or the
+    // sleep timer): once per playback, whether or not the source switches under it.
+    val startedNext = remember(p) { booleanArrayOf(false) }
     val rootFocus = remember { FocusRequester() }
     val playFocus = remember { FocusRequester() }
     val keepFocus = remember { FocusRequester() }
@@ -307,6 +308,8 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                 if (player.duration > 0) clock.duration = player.duration
                 if (state == Player.STATE_ENDED) {
                     scrobbler.finished(player.duration.coerceAtLeast(0), player.duration.coerceAtLeast(0))
+                    // Up Next's countdown already saw this episode off: the sleep timer and the question counted it then.
+                    if (startedNext[0]) { if (model.episodeLoading == null) wake(); return }
                     // The natural end: on to the next episode, unless asked to stay or the sleep timer ends here.
                     val sleep = model.sleepTimer.episodeEnded()
                     if (sleep) sleepNotice = "Stopped by the sleep timer"
@@ -377,17 +380,6 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         }
     }
 
-    // Up Next: the last 4% of an episode, at least 15 s and at most 45 s (skip-pill-container.tsx).
-    val upNext by remember(next) {
-        derivedStateOf {
-            val d = clock.duration
-            val lead = (d * 0.04).toLong().coerceIn(15_000L, 45_000L)
-            val left = d - clock.position
-            next != null && !keptWatching && !clock.ended && d >= STUB_MAX_MS && left in 500L..lead
-        }
-    }
-    LaunchedEffect(upNext) { if (upNext && !panelOpen) runCatching { keepFocus.requestFocus() } }
-
     // Intros, recaps and credits (the Mac's skip-pill.tsx), looked up once the length is known and
     // taken up as each source answers.
     val skipSettings = remember { model.skipSettings() }
@@ -396,6 +388,28 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     LaunchedEffect(lengthKnown) {
         if (lengthKnown) SkipTimes.fetch(p.id, p.videoId, clock.duration, model.introDbKey(), p.url).collect { segments = it }
     }
+
+    // Up Next (skip-pill-container.tsx): with the credits as they start, else the lead before the
+    // end (the profile's nextEpisodeLeadSec; by default 4% of the episode, 15 to 45 s).
+    val leadSetting = remember { model.nextEpisodeLeadSec() }
+    val plan by remember(next) {
+        derivedStateOf { upNextPlan(segments, clock.duration, nextEpisodeLeadMs(leadSetting, clock.duration), next != null, autoPlay, skipSettings.autoOutro) }
+    }
+    val upNext by remember(next) { derivedStateOf { plan?.let { upNextDue(it, clock.position, clock.duration) } == true && !keptWatching && !clock.ended && !asking } }
+    LaunchedEffect(upNext) { if (upNext && !panelOpen) runCatching { keepFocus.requestFocus() } }
+    // The card's countdown runs out: the next episode, once in this playback, behind the same
+    // question and sleep timer as the episode's end, which then leaves it alone.
+    val countedOut by remember(next) { derivedStateOf { upNext && plan?.let { upNextLeftMs(it, clock.position, clock.duration) } == 0L } }
+    LaunchedEffect(countedOut) {
+        if (!countedOut || startedNext[0]) return@LaunchedEffect
+        startedNext[0] = true
+        when {
+            model.sleepTimer.episodeEnded() -> { player.pause(); keptWatching = true; sleepNotice = "Stopped by the sleep timer"; wake() }
+            model.mayPlayOn() -> playNext()
+            else -> { player.pause(); keptWatching = true; asking = true }
+        }
+    }
+
     val segment by remember { derivedStateOf { activeSegment(segments, clock.position) } }
     var dismissed by remember { mutableStateOf<SkipSegment?>(null) }
     val autoSkipped = remember { SkippedSegments() }
@@ -409,19 +423,20 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         if (segment != null && skipSettings.hideAfterSec > 0) { delay(skipSettings.hideAfterSec * 1000L); pastHide = true }
     }
     val skipFocus = remember { FocusRequester() }
-    val outroNext = segment?.let { skipsToNext(it, clock.duration, next != null) } == true
     fun skip(s: SkipSegment) {
         if (skipsToNext(s, clock.duration, next != null)) playNext()
         else { player.seekTo(s.endMs); clock.position = s.endMs }
     }
+    // Credits with a card are the card's: after Keep watching no pill offers them again.
     val skipShown = segment.let { s ->
-        s != null && s != dismissed && skipButtonWanted(s, skipSettings, autoSkipped) && !pastHide && !panelOpen && !upNext && !clock.ended && !asking
+        s != null && s != dismissed && skipButtonWanted(s, skipSettings, autoSkipped) && !cardStandsFor(s, plan) &&
+            !pastHide && !panelOpen && !upNext && !clock.ended && !asking
     }
     // Auto-skip once per segment in a playback, as the Mac's settings ask; seeking back into it
-    // plays it, with the button.
+    // plays it, with the button. Credits with a card aren't jumped: its short countdown is their skip.
     LaunchedEffect(segment) {
         val s = segment ?: return@LaunchedEffect
-        if (skipSettings.auto(s.kind) && autoSkipped.first(s)) {
+        if (autoSkips(s, skipSettings, plan) && autoSkipped.first(s)) {
             // Skipping the credits starts the next episode: that too waits on the question.
             if (skipsToNext(s, clock.duration, next != null) && !model.mayPlayOn()) { player.pause(); keptWatching = true; asking = true; return@LaunchedEffect }
             skip(s)
@@ -616,7 +631,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         val room = with(LocalDensity.current) { (rootHeight - cardHeight - 40.dp.toPx() - 27.dp.toPx()).coerceAtLeast(0f) }
         val lift = animateFloatAsState(if (shown) chromeHeight.toFloat().coerceAtMost(room) else 0f, tween(fx.fadeInMs + 120), label = "upNextLift")
         if (next != null) UpNext(
-            next, model.meta, clock, visible = upNext, countdown = autoPlay,
+            next, model.meta, clock, visible = upNext, plan = plan,
             loading = model.episodeLoading == next.id,
             keepFocus = keepFocus,
             onPlay = ::playNext,
@@ -630,7 +645,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         val pillRise = with(LocalDensity.current) { (rootHeight - barTop - 40.dp.toPx() + 20.dp.toPx()).coerceAtLeast(0f) }
         val skipLift = animateFloatAsState(if (shown && barTop > 0f) pillRise else 0f, tween(if (shown) fx.fadeInMs + 120 else fx.fadeOutMs + 160), label = "skipLift")
         SkipPill(
-            label = if (outroNext) "Next episode" else segment?.kind?.label,
+            label = segment?.kind?.label,
             visible = skipShown,
             focus = skipFocus,
             onFocused = { skipFocused = it },
@@ -941,12 +956,13 @@ private fun Round(icon: ImageVector, label: String, primary: Boolean = false, en
 /**
  * Up Next (bp-up-next.tsx): the next episode's still, its name, a ring counting down to it,
  * and Play now / Keep watching. Focus starts on Keep watching: a stray press then leaves the
- * end of this episode alone, and Play now is one press away.
+ * end of this episode alone, and Play now is one press away. No ring when the [plan] doesn't
+ * count; the clock is read here, so only the card redraws as it does.
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun UpNext(
-    ep: Video, meta: Meta?, clock: Clock, visible: Boolean, countdown: Boolean, loading: Boolean, keepFocus: FocusRequester,
+    ep: Video, meta: Meta?, clock: Clock, visible: Boolean, plan: UpNextPlan?, loading: Boolean, keepFocus: FocusRequester,
     onPlay: () -> Unit, onKeep: () -> Unit, modifier: Modifier,
 ) {
     val fx = LocalFx.current
@@ -955,8 +971,8 @@ private fun UpNext(
     val shown = animateFloatAsState(if (visible) 1f else 0f, tween(if (visible) fx.fadeInMs + 160 else fx.fadeOutMs + 120), label = "upNext")
     val gone by remember { derivedStateOf { shown.value == 0f } }
     if (!visible && gone) return
-    val lead = (clock.duration * 0.04).toLong().coerceIn(15_000L, 45_000L)
-    val left = ((clock.duration - clock.position).coerceAtLeast(0L) + 999) / 1000
+    val countdown = plan?.countdownMs
+    val leftMs = plan?.let { upNextLeftMs(it, clock.position, clock.duration) }
     Row(
         modifier.width(560.dp)
             .graphicsLayer {
@@ -986,7 +1002,10 @@ private fun UpNext(
             Row(verticalAlignment = Alignment.Top) {
                 Text("UP NEXT", style = H.label.copy(color = H.dim, fontSize = 13.sp_(), fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp_f()), modifier = Modifier.padding(top = 2.dp))
                 Spacer(Modifier.weight(1f))
-                if (countdown) Countdown(left.toInt(), progress = if (lead > 0) 1f - (left * 1000f / lead).coerceIn(0f, 1f) else 0f)
+                if (countdown != null && leftMs != null) Countdown(
+                    ((leftMs + 999) / 1000).toInt(),
+                    progress = if (countdown > 0) 1f - (leftMs.toFloat() / countdown).coerceIn(0f, 1f) else 0f,
+                )
             }
             Text(ep.label, style = H.label.copy(fontSize = 20.sp_()), maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text("S${ep.season} · E${ep.episode}", style = H.body.copy(fontSize = 14.sp_()), maxLines = 1)
