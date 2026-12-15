@@ -92,8 +92,8 @@ export function useBpStageRing(scope: RefObject<HTMLElement | null>, focusable: 
 export function BpUpNext({
   ep,
   mask,
-  remainingSec,
-  leadSec,
+  secondsLeft,
+  countdownSec,
   visible,
   onPlay,
   onCancel,
@@ -101,8 +101,9 @@ export function BpUpNext({
 }: {
   ep: PlayEpisode;
   mask?: SpoilerMask;
-  remainingSec: number;
-  leadSec: number;
+  /** Seconds to the next episode; with no countdown the card shows no ring. */
+  secondsLeft: number | null;
+  countdownSec: number | null;
   visible: boolean;
   onPlay: () => void;
   onCancel?: () => void;
@@ -130,8 +131,9 @@ export function BpUpNext({
     });
   }, [onCancel, visible]);
 
-  const seconds = Math.max(0, Math.ceil(remainingSec));
-  const progress = leadSec > 0 ? Math.min(1, Math.max(0, 1 - seconds / leadSec)) : 0;
+  const counting = secondsLeft != null && countdownSec != null && countdownSec > 0;
+  const seconds = counting ? Math.max(0, Math.ceil(secondsLeft)) : 0;
+  const progress = counting ? Math.min(1, Math.max(0, 1 - seconds / countdownSec)) : 0;
   const epLabel =
     typeof ep.season === "number" && typeof ep.episode === "number"
       ? `S${ep.imdbSeason ?? ep.season} · E${ep.imdbEpisode ?? ep.episode}`
@@ -151,7 +153,7 @@ export function BpUpNext({
       <div
         data-bp-up-next
         role="group"
-        aria-label={t("Up next in {s}s", { s: seconds })}
+        aria-label={counting ? t("Up next in {s}s", { s: seconds }) : t("Up Next")}
         className={`pointer-events-auto absolute end-[var(--bp-gutter)] flex w-[clamp(430px,36vw,780px)] max-w-[calc(100%-var(--bp-gutter)*2)] flex-col overflow-hidden transition-[opacity,transform,bottom] duration-[var(--bp-dur)] ease-[var(--bp-ease)] motion-reduce:transition-none ${
           visible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
         }`}
@@ -187,7 +189,9 @@ export function BpUpNext({
               <span className="pt-[2px] text-[clamp(11.5px,1.5vh,17px)] font-bold uppercase tracking-[0.14em] text-ink-subtle">
                 {t("Up Next")}
               </span>
-              <CountdownRing seconds={seconds} progress={progress} ticking={visible} />
+              {counting && (
+                <CountdownRing seconds={seconds} progress={progress} ticking={visible} />
+              )}
             </div>
 
             <h3 className="line-clamp-2 font-display text-[clamp(16px,2.35vh,32px)] font-semibold leading-[1.15] tracking-[-0.01em] text-ink">

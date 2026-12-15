@@ -102,6 +102,8 @@ export type PlayerOverlayLayersProps = {
   hasNextEpDisplay: boolean;
   nextEp: PlayEpisode | null;
   nextEpMask: Tools["nextEpMask"];
+  autoPlayNext: boolean;
+  onCountdownNext: () => void;
   pillsVisible: boolean;
   allowAutoSkip: boolean;
   seekTo: (sec: number) => void;
@@ -333,10 +335,12 @@ export const PlayerOverlayLayers = memo(function PlayerOverlayLayers(p: PlayerOv
         hasNextEpDisplay={p.hasNextEpDisplay}
         nextEp={p.nextEp}
         nextEpMask={p.nextEpMask}
+        autoPlayNext={p.autoPlayNext}
         pillsVisible={p.pillsVisible}
         allowAutoSkip={p.allowAutoSkip}
         onSkip={p.skipTo}
         onNextEpisode={p.playNext}
+        onCountdownNext={p.onCountdownNext}
         onCancelAutoNext={() => p.setAutoNextCancelled(true)}
         showChrome={p.showChrome}
         ab={p.ab}

@@ -612,6 +612,8 @@ const coverage: Record<string, string> = {
     "Скачайте фильм или эпизод, и здесь появятся ход загрузки и статус доступности без интернета.",
   "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
     "Небольшие скрипты, которые находят потоки на сайтах, неизвестных Harbor, установленные из выбранных вами репозиториев.",
+  "When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start.":
+    "Когда карточка «Далее» появляется перед концом серии, если время титров неизвестно. Если известно, она появляется с началом титров.",
 };
 
 export default coverage;

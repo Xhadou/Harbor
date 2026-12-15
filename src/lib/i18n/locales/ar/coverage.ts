@@ -608,6 +608,8 @@ const coverage: Record<string, string> = {
     "نزّل فيلمًا أو حلقة، وسيظهر هنا مع تقدمه وحالة توفره دون اتصال.",
   "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
     "سكربتات صغيرة تعثر على البثوث في مواقع لا يعرفها Harbor، تُثبَّت من مستودعات تختارها.",
+  "When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start.":
+    "متى تظهر بطاقة «التالي» قبل انتهاء الحلقة، عندما لا يكون توقيت شارة النهاية معروفًا. مع وجود توقيت، تظهر عند بدء شارة النهاية.",
 };
 
 export default coverage;

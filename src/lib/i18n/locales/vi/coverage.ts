@@ -618,6 +618,8 @@ const coverage: Record<string, string> = {
     "Tải xuống một phim hoặc tập phim để xem tiến trình và trạng thái ngoại tuyến tại đây.",
   "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
     "Những tập lệnh nhỏ tìm luồng phát trên các trang mà Harbor không biết, cài từ các kho lưu trữ bạn chọn.",
+  "When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start.":
+    "Thời điểm thẻ Tiếp theo xuất hiện trước khi tập kết thúc, khi không biết thời điểm phần danh đề. Nếu biết, thẻ xuất hiện khi danh đề bắt đầu.",
 };
 
 export default coverage;

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as skippedOnce from "../src/lib/skip-intro/skipped-once.ts";
 import { hookHarness } from "./helpers/hook-harness.ts";
+import * as upNext from "../src/lib/player/up-next.ts";
 
 const { claimAutoSkip, markSkipped, skipKey, skippedOnceFor } = skippedOnce;
 
@@ -58,6 +59,7 @@ function container(settings: Record<string, unknown>) {
   const h = hookHarness("src/views/player/skip-pill-container.tsx", "SkipPillContainer", {
     "react/jsx-runtime": { jsx: (_type: any, props: any) => props },
     "@/lib/player/playback-clock": { usePlaybackPosition: () => position },
+    "@/lib/player/up-next": upNext,
     "@/components/player/skip-pill": { SkipPill() {} },
     "@/views/big-picture/player/bp-skip-pill": { BpSkipPill() {} },
     "@/lib/skip-intro": { activeSegment: active },
@@ -80,6 +82,8 @@ function container(settings: Record<string, unknown>) {
     durationSec: 2700,
     hasNextEpisode: false,
     allowAutoSkip: true,
+    autoPlay: true,
+    onCountdownNext: () => {},
     onSkip: (sec: number) => {
       skips.push(sec);
       position = sec;

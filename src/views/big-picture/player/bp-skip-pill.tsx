@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ChevronsRight, FastForward, X } from "lucide-react";
+import { FastForward, X } from "lucide-react";
 import { AdSkipIcon } from "@/components/icons/adskip-icon";
 import { useGamepads } from "@/lib/gamepad/store";
 import { SFX } from "@/lib/sfx";
@@ -46,8 +46,8 @@ export function BpSkipPill({
   hasNextEp,
   nextEp,
   nextEpMask,
-  remainingSec,
-  leadSec,
+  secondsLeft,
+  countdownSec,
   visible,
   seedFocus = true,
   onSkip,
@@ -59,8 +59,9 @@ export function BpSkipPill({
   hasNextEp: boolean;
   nextEp: PlayEpisode | null;
   nextEpMask?: SpoilerMask;
-  remainingSec: number;
-  leadSec?: number;
+  /** The Up Next card's seconds to the next episode; null when it doesn't count. */
+  secondsLeft: number | null;
+  countdownSec: number | null;
   visible: boolean;
   seedFocus?: boolean;
   onSkip: () => void;
@@ -95,18 +96,14 @@ export function BpSkipPill({
     return () => window.clearTimeout(timer);
   }, [segment?.kind, segment?.startSec, segment?.endSec]);
 
-  const isOutroNext = mounted?.kind === "outro" && hasNextEp && Boolean(nextEp);
-  const finalLeadSec = typeof leadSec === "number" && leadSec > 0 ? leadSec : 15;
-  const asUpNext =
-    isOutroNext && Boolean(nextEp) && remainingSec > 0 && remainingSec <= finalLeadSec;
+  const asUpNext = mounted?.kind === "outro" && hasNextEp && Boolean(nextEp);
 
   // Read through a ref so the window listener binds once per arm instead of
   // resubscribing on every playback-clock tick.
   const fireRef = useRef<() => void>(onSkip);
   fireRef.current = () => {
     SFX.click();
-    if (isOutroNext) onNextEpisode();
-    else onSkip();
+    onSkip();
     // A blind skip lands somewhere the viewer cannot see. The scrub readout is
     // the cheapest way to show them where, without raising the full chrome.
     shell?.peekChrome();
@@ -135,8 +132,8 @@ export function BpSkipPill({
       <BpUpNext
         ep={nextEp}
         mask={nextEpMask}
-        remainingSec={remainingSec}
-        leadSec={finalLeadSec}
+        secondsLeft={secondsLeft}
+        countdownSec={countdownSec}
         visible={visible && show}
         seedFocus={seedFocus}
         onPlay={onNextEpisode}
@@ -152,10 +149,7 @@ export function BpSkipPill({
       ? t("Skip Intro")
       : mounted.kind === "recap"
         ? t("Skip Recap")
-        : isOutroNext
-          ? t("Next Episode")
-          : t("Skip Credits");
-  const Icon = isOutroNext ? ChevronsRight : FastForward;
+        : t("Skip Credits");
 
   return (
     <div
@@ -189,7 +183,7 @@ export function BpSkipPill({
           {isAd ? (
             <AdSkipIcon className="h-[clamp(21px,2.5vh,30px)] w-[clamp(21px,2.5vh,30px)]" />
           ) : (
-            <Icon size={24} strokeWidth={2.3} />
+            <FastForward size={24} strokeWidth={2.3} />
           )}
           {label}
           {/* Same glyph vocabulary as bp-hint-bar. That bar lives inside the
@@ -200,7 +194,7 @@ export function BpSkipPill({
           </span>
         </button>
 
-        {onDismiss && !isOutroNext && (
+        {onDismiss && (
           <button
             type="button"
             data-bp-focusable={focusable ? "" : undefined}

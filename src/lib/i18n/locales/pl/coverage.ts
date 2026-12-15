@@ -982,6 +982,8 @@ const coverage: Record<string, string> = {
     "Pobierz film lub odcinek, a pojawi się tutaj wraz z postępem i stanem offline.",
   "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
     "Małe skrypty, które znajdują strumienie na stronach, których Harbor nie zna, instalowane z wybranych przez Ciebie repozytoriów.",
+  "When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start.":
+    "Kiedy karta „Następny” pojawia się przed końcem odcinka, gdy moment napisów końcowych jest nieznany. Gdy jest znany, pojawia się wraz z początkiem napisów.",
 };
 
 export default coverage;

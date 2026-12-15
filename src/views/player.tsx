@@ -460,10 +460,15 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     [gateAdvance, goToEpisode],
   );
 
+  const autoPlayNext = settings.autoPlayNextEpisode && !queueOrSleepArmed;
+  // The Up Next card's countdown takes the same path as the file's end, still-watching gate
+  // included; Play now goes through onNextEpisode and is never asked.
+  const onCountdownNext = useCallback(() => autoAdvance(airedNext), [autoAdvance, airedNext]);
+
   useAutoNextEpisode({
     src,
     snap,
-    nextEp: settings.autoPlayNextEpisode && !queueOrSleepArmed ? airedNext : null,
+    nextEp: autoPlayNext ? airedNext : null,
     canChangeEpisode,
     cancelled: autoNextCancelled,
     startedNearEndRef,
@@ -1509,6 +1514,8 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     hasNextEpisode: hasNextEpisodeNow,
     hasNextEpDisplay: canChangeEpisode && !autoNextCancelled && !!airedNext,
     nextEp: canChangeEpisode && !autoNextCancelled ? airedNext : null,
+    autoPlayNext,
+    onCountdownNext,
     nextEpMask,
     pillsVisible: hasStarted || !inRoom,
     allowAutoSkip: !roomGuest && resumeReady,
