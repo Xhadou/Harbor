@@ -70,7 +70,13 @@ class AddonManagerTest {
         assertNull(AddonManager.normalise("not an address"))
         assertNull(AddonManager.normalise(""))
         assertNull(AddonManager.normalise("ftp://addon.example/manifest.json"))
-        // And back: where an addon's options are set.
-        assertEquals("https://torrentio.strem.fun/abc/configure", AddonManager.configureUrl("https://torrentio.strem.fun/abc/manifest.json"))
+        // And back: where an addon's options are set. Only the addon's own page: the configured
+        // path can hold a debrid key, and this address goes to the phone through Harbor's service.
+        assertEquals(
+            "https://torrentio.strem.fun/configure",
+            AddonManager.configurePage("https://torrentio.strem.fun/providers=yts,eztv|sort=qualitysize|realdebrid=ABCDEF0123456789/manifest.json"),
+        )
+        assertEquals("https://torrentio.strem.fun/configure", AddonManager.configurePage("https://torrentio.strem.fun/manifest.json?k=1"))
+        assertEquals("http://127.0.0.1:7000/configure", AddonManager.configurePage("http://user:secret@127.0.0.1:7000/abc/manifest.json"))
     }
 }
