@@ -150,8 +150,9 @@ private fun PhoneArea(s: HandoverSession) {
 private fun shownAddress(url: String) = url.substringAfter("://").substringBeforeLast('.')
 
 /**
- * [text] as a QR code in light modules on the page's dark, with the quiet zone the standard asks
- * for. Each run of modules in a row is one rectangle, on whole pixels so no seams show between rows.
+ * [text] as a QR code: dark modules on a light tile, the way every phone camera reads one (a
+ * light-on-dark code is read by some and not others), with the quiet zone the standard asks for.
+ * Each run of modules in a row is one rectangle, on whole pixels so no seams show between rows.
  */
 @Composable
 private fun QrCode(text: String, modifier: Modifier) {
@@ -161,11 +162,11 @@ private fun QrCode(text: String, modifier: Modifier) {
         val quiet = 4
         val cell = floor(size.minDimension / (count + quiet * 2))
         val origin = (size.minDimension - cell * count) / 2
-        drawRect(H.bg)
+        drawRoundRect(H.light, cornerRadius = androidx.compose.ui.geometry.CornerRadius(10.dp.toPx()))
         for ((y, row) in rows.withIndex()) {
             for (run in row) {
                 drawRect(
-                    H.light,
+                    H.onLight,
                     topLeft = Offset(origin + run.first * cell, origin + y * cell),
                     size = Size((run.last - run.first + 1) * cell, cell),
                 )
