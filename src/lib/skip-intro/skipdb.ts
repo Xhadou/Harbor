@@ -42,15 +42,16 @@ function parse(json: RawResponse): SkipDbResult {
   const s = json.segments;
   const segments: SkipSegment[] = [];
   const outOfRange = new Set<SkipKind>();
-  const add = (raw: RawSeg | null | undefined, kind: SkipKind) => {
-    if (raw?.match === "out-of-range") outOfRange.add(kind);
+  const add = (raw: RawSeg | null | undefined, kind: SkipKind, preview = false) => {
+    // A preview out of range says nothing about the credits.
+    if (raw?.match === "out-of-range" && !preview) outOfRange.add(kind);
     const seg = toSegment(raw, kind);
-    if (seg) segments.push(seg);
+    if (seg) segments.push(preview ? { ...seg, preview } : seg);
   };
   add(s?.intro, "intro");
   add(s?.recap, "recap");
   add(s?.outro, "outro");
-  add(s?.preview, "outro");
+  add(s?.preview, "outro", true);
   segments.sort((a, b) => a.startSec - b.startSec);
   return { segments, outOfRange: [...outOfRange] };
 }

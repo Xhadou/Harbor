@@ -129,3 +129,55 @@ test("without a known length there is no veto", () => {
   });
   assert.deepEqual(shape(merged), [["intro", 315, 331, "introdb"]]);
 });
+
+test("a preview is marked as one, and out of range it vetoes no credits", async () => {
+  const net = fakeFetch(() => ({
+    status: 200,
+    body: {
+      segments: {
+        preview: { start_ms: 2650000, end_ms: 2700000, match: "out-of-range", confidence: 0.9 },
+        outro: { start_ms: 2550000, end_ms: 2640000, match: "exact", confidence: 0.9 },
+      },
+    },
+  }));
+  const skipdb = loadProvider("src/lib/skip-intro/skipdb.ts", net.safeFetch);
+  const got = await skipdb.fetchSkipDbSegments("tt0903747", { season: 1, episode: 2 }, EPISODE);
+  assert.deepEqual(got.outOfRange, []);
+  assert.deepEqual(
+    got.segments.map((s: any) => [s.kind, s.startSec, s.preview ?? false]),
+    [["outro", 2550, false]],
+  );
+
+  const marked = loadProvider(
+    "src/lib/skip-intro/skipdb.ts",
+    fakeFetch(() => ({
+      status: 200,
+      body: { segments: { preview: { start_ms: 2650000, end_ms: 2700000, confidence: 0.9 } } },
+    })).safeFetch,
+  );
+  const previews = await marked.fetchSkipDbSegments(
+    "tt0903747",
+    { season: 1, episode: 2 },
+    EPISODE,
+  );
+  assert.equal(previews.segments[0].preview, true);
+
+  const introdb = loadProvider(
+    "src/lib/skip-intro/theintrodb.ts",
+    fakeFetch(() => ({
+      status: 200,
+      body: {
+        credits: [{ start_ms: 2550000, end_ms: null }],
+        preview: [{ start_ms: 2650000, end_ms: 2700000 }],
+      },
+    })).safeFetch,
+  );
+  const spans = await introdb.fetchIntroDbSegments("tt0903747", { season: 1, episode: 2 }, EPISODE);
+  assert.deepEqual(
+    spans.map((s: any) => [s.startSec, s.preview ?? false]),
+    [
+      [2550, false],
+      [2650, true],
+    ],
+  );
+});

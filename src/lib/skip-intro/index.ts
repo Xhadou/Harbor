@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Meta } from "../cinemeta";
 import type { Chapter } from "../player/bridge";
 import type { PlayEpisode, PlayerStreamRef } from "../view";
@@ -8,16 +8,59 @@ import { fingerprint } from "./fingerprint";
 import { fetchAniSkipSegments, kitsuToMal } from "./aniskip";
 import { splitChapterSegments } from "./chapters";
 import { fetchIntroDbAppSegments } from "./introdb-app";
-import { mergeSkipSources } from "./merge";
+import { mergeSkipSources, type SkipSourceName } from "./merge";
 import { fetchSkipDbSegments, type SkipDbResult } from "./skipdb";
-import { fetchIntroDbSegments, readTheIntroDbKey, setTheIntroDbApiKey } from "./theintrodb";
+import {
+  fetchIntroDbSegments,
+  readTheIntroDbKey,
+  setTheIntroDbApiKey,
+  theIntroDbKeyKnown,
+} from "./theintrodb";
 import type { SkipSegment } from "./types";
 import { getLocalCache } from "../simkl/activities";
 import { useSettings } from "../settings";
+import { loadStoredSettings } from "../settings/load";
 
 export type { SkipSegment, SkipKind, SkipSource } from "./types";
 
 const NO_SKIPDB: SkipDbResult = { segments: [], outOfRange: [] };
+/**
+ * How long the sources below one still being asked wait for it. A hung request must not
+ * hold every skip back for safe-fetch's 30 s; after this its answer still merges when it comes.
+ */
+const SOURCE_WAIT_MS = 8_000;
+
+type AskedSource = Exclude<SkipSourceName, "chapters" | "unnamedChapters">;
+const ALL_SETTLED: Record<AskedSource, boolean> = {
+  aniSkip: true,
+  skipDb: true,
+  introDb: true,
+  introDbApp: true,
+};
+
+/**
+ * Which of the asked sources have answered, failed, been found not to apply, or run past
+ * their wait. `start` marks one as being asked and returns the `done` to call however the
+ * ask ends; its cleanup marks it settled too, since the next ask restarts it.
+ */
+function useSettledSources() {
+  const [settled, setSettled] = useState(ALL_SETTLED);
+  const start = useCallback((name: AskedSource) => {
+    const mark = (value: boolean) =>
+      setSettled((prev) => (prev[name] === value ? prev : { ...prev, [name]: value }));
+    mark(false);
+    const timer = window.setTimeout(() => mark(true), SOURCE_WAIT_MS);
+    return () => {
+      window.clearTimeout(timer);
+      mark(true);
+    };
+  }, []);
+  const pending = useMemo(
+    () => (Object.keys(settled) as AskedSource[]).filter((name) => !settled[name]),
+    [settled],
+  );
+  return { start, pending };
+}
 
 function parseKitsuId(id: string): number | null {
   if (!id.startsWith("kitsu:")) return null;
@@ -77,21 +120,28 @@ export function useSkipSegments(
   );
   const episodeImdbId = episode?.imdbId ?? null;
   const [mapped, setMapped] = useState<{ kitsuId: number; number: number } | null>(null);
+  const { start, pending } = useSettledSources();
   useEffect(() => {
     setMapped(null);
     if (kitsuId != null || !animeIdentityEligible(meta.id, episode)) return;
+    // AniSkip is being asked from the moment the anime's identity is looked up.
+    const done = start("aniSkip");
     let cancelled = false;
     resolveAnimeIdentity(meta.id, episodeImdbId, coords)
       .then((identity) => {
-        if (!cancelled && identity)
-          setMapped({ kitsuId: identity.kitsuId, number: identity.number });
+        if (cancelled) return;
+        if (identity) setMapped({ kitsuId: identity.kitsuId, number: identity.number });
+        else done();
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) done();
+      });
     return () => {
       cancelled = true;
+      done();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [meta.id, kitsuId, episodeImdbId, coords]);
+  }, [meta.id, kitsuId, episodeImdbId, coords, start]);
   const aniSkipKitsuId = kitsuId ?? mapped?.kitsuId ?? null;
   const aniSkipEpisode = kitsuId != null ? epNum : mapped?.number;
   const introSeason = episode?.imdbSeason ?? episode?.season;
@@ -117,6 +167,7 @@ export function useSkipSegments(
   useEffect(() => {
     setAniSkip([]);
     if (aniSkipKitsuId == null || aniSkipEpisode == null || durationSec <= 0) return;
+    const done = start("aniSkip");
     let cancelled = false;
     (async () => {
       const malId = await kitsuToMal(aniSkipKitsuId);
@@ -124,16 +175,22 @@ export function useSkipSegments(
       const segs = await fetchAniSkipSegments(malId, aniSkipEpisode, durationSec);
       if (cancelled) return;
       setAniSkip(segs);
-    })().catch(() => {});
+    })()
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) done();
+      });
     return () => {
       cancelled = true;
+      done();
     };
-  }, [aniSkipKitsuId, aniSkipEpisode, durationSec]);
+  }, [aniSkipKitsuId, aniSkipEpisode, durationSec, start]);
 
   useEffect(() => {
     setIntroDb([]);
     if (durationSec <= 0) return;
     if (!introDbId.startsWith("tmdb:") && !introDbId.startsWith("tt")) return;
+    const done = start("introDb");
     let cancelled = false;
     const ep =
       introSeason != null && introEpisode != null
@@ -143,15 +200,20 @@ export function useSkipSegments(
       .then((segs) => {
         if (!cancelled) setIntroDb(segs);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) done();
+      });
     return () => {
       cancelled = true;
+      done();
     };
-  }, [introDbId, introSeason, introEpisode, durationSec, theIntroDbKey]);
+  }, [introDbId, introSeason, introEpisode, durationSec, theIntroDbKey, start]);
 
   useEffect(() => {
     setSkipDb(NO_SKIPDB);
     if (!skipImdbId || durationSec <= 0) return;
+    const done = start("skipDb");
     let cancelled = false;
     const ep =
       introSeason != null && introEpisode != null
@@ -161,25 +223,34 @@ export function useSkipSegments(
       .then((segs) => {
         if (!cancelled) setSkipDb(segs);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) done();
+      });
     return () => {
       cancelled = true;
+      done();
     };
-  }, [skipImdbId, introSeason, introEpisode, durationSec]);
+  }, [skipImdbId, introSeason, introEpisode, durationSec, start]);
 
   useEffect(() => {
     setIntroDbApp([]);
     if (!skipImdbId || introSeason == null || introEpisode == null) return;
+    const done = start("introDbApp");
     let cancelled = false;
     fetchIntroDbAppSegments(skipImdbId, { season: introSeason, episode: introEpisode })
       .then((segs) => {
         if (!cancelled) setIntroDbApp(segs);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) done();
+      });
     return () => {
       cancelled = true;
+      done();
     };
-  }, [skipImdbId, introSeason, introEpisode]);
+  }, [skipImdbId, introSeason, introEpisode, start]);
 
   const fromChapters = useMemo(
     () => splitChapterSegments(chapters, durationSec),
@@ -198,9 +269,23 @@ export function useSkipSegments(
         introDbApp,
         unnamedChapters: fromChapters.unnamed,
         skipDbOutOfRange: skipDb.outOfRange,
+        pending,
       }),
-    [aniSkip, skipDb, introDb, introDbApp, fromChapters, durationSec, adSegments],
+    [aniSkip, skipDb, introDb, introDbApp, fromChapters, durationSec, adSegments, pending],
   );
+}
+
+/**
+ * A prefetch can come before any player has passed TheIntroDB's key in; without it the
+ * answer would be fetched keyless and thrown away once the player set the key.
+ */
+function ensureTheIntroDbKey(): void {
+  if (theIntroDbKeyKnown()) return;
+  try {
+    setTheIntroDbApiKey(readTheIntroDbKey(loadStoredSettings()));
+  } catch {
+    // No stored settings to read: ask without a key, as before.
+  }
 }
 
 export function useAdSegments(
@@ -239,6 +324,7 @@ export function activeSegment(segments: SkipSegment[], positionSec: number): Ski
 }
 
 export function prefetchSegments(meta: Meta, episode?: PlayEpisode): void {
+  ensureTheIntroDbKey();
   const kitsuId = parseKitsuId(meta.id);
   const epNum = episode?.episode;
 

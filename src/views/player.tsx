@@ -1518,7 +1518,8 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     onCountdownNext,
     nextEpMask,
     pillsVisible: hasStarted || !inRoom,
-    allowAutoSkip: !roomGuest && resumeReady,
+    // A skip before the player takes commands would claim the segment without jumping it.
+    allowAutoSkip: !roomGuest && resumeReady && canControl,
     seekTo,
     skipTo,
     goToEpisode,

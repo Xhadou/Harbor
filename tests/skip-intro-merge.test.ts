@@ -191,3 +191,65 @@ test("segments of different kinds that overlap keep the higher-ranked one", () =
   });
   assert.deepEqual(shape(merged), [["intro", 0, 90, "chapters"]]);
 });
+
+test("nothing below a source still being asked is taken", () => {
+  // SkipDB has answered, the file's chapters are still being read: skipping SkipDB's intro now
+  // would skip it again when the chapters came with other times.
+  const sources = {
+    durationSec: EPISODE,
+    skipDb: [seg("intro", 55, 140, "skipdb")],
+    introDb: [seg("recap", 0, 40, "introdb")],
+  };
+  assert.deepEqual(mergeSkipSources({ ...sources, pending: ["chapters"] }), []);
+  assert.deepEqual(mergeSkipSources({ ...sources, pending: ["aniSkip"] }), []);
+  assert.deepEqual(shape(mergeSkipSources({ ...sources, pending: ["introDb"] })), [
+    ["intro", 55, 140, "skipdb"],
+  ]);
+  assert.deepEqual(shape(mergeSkipSources({ ...sources, pending: ["introDbApp"] })), [
+    ["recap", 0, 40, "introdb"],
+    ["intro", 55, 140, "skipdb"],
+  ]);
+});
+
+test("a preview never stands in for the credits", () => {
+  // TheIntroDB knows only the preview after the credits; IntroDB.app's credits are still wanted.
+  const preview = { ...seg("outro", 2650, 2700, "introdb"), preview: true };
+  const merged = mergeSkipSources({
+    durationSec: EPISODE,
+    introDb: [preview],
+    introDbApp: [seg("outro", 2550, 2640, "introdb-app")],
+  });
+  assert.deepEqual(merged, [seg("outro", 2550, 2640, "introdb-app"), preview]);
+});
+
+test("a source holds a kind only once one of its segments is kept", () => {
+  // SkipDB's recap overlaps the chapters' intro and is dropped; TheIntroDB's recap elsewhere is
+  // not kept from the viewer by SkipDB's claim.
+  const merged = mergeSkipSources({
+    durationSec: EPISODE,
+    chapters: [seg("intro", 60, 150, "chapters")],
+    skipDb: [seg("recap", 100, 180, "skipdb")],
+    introDb: [seg("recap", 0, 40, "introdb")],
+  });
+  assert.deepEqual(shape(merged), [
+    ["recap", 0, 40, "introdb"],
+    ["intro", 60, 150, "chapters"],
+  ]);
+});
+
+test("credits longer than the cap are trusted only from the last quarter", () => {
+  // An open-ended credits timing from a shorter cut: two thirds in, it would skip a third of the film.
+  assert.deepEqual(
+    mergeSkipSources({ durationSec: FILM, chapters: [seg("outro", FILM / 3, FILM, "chapters")] }),
+    [],
+  );
+  assert.deepEqual(
+    shape(
+      mergeSkipSources({
+        durationSec: FILM,
+        introDb: [seg("outro", FILM - 1500, FILM, "introdb")],
+      }),
+    ),
+    [["outro", FILM - 1500, FILM, "introdb"]],
+  );
+});
