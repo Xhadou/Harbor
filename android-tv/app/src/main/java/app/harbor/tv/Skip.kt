@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -19,8 +20,12 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.Request
+import okhttp3.Response
 import java.io.IOException
+import kotlin.coroutines.resumeWithException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
@@ -33,7 +38,8 @@ import java.util.concurrent.TimeUnit
 
 enum class SkipKind(val label: String) { Intro("Skip intro"), Recap("Skip recap"), Outro("Skip credits") }
 
-data class SkipSegment(val kind: SkipKind, val startMs: Long, val endMs: Long)
+/** [preview] marks a next-episode preview after the credits: skipped like credits, but never standing in for them. */
+data class SkipSegment(val kind: SkipKind, val startMs: Long, val endMs: Long, val preview: Boolean = false)
 
 /** The profile's skip settings from its Mac (Settings › Player); the Mac's defaults otherwise. */
 data class SkipSettings(
@@ -83,18 +89,20 @@ internal data class SourceAnswer(
 
 /**
  * One segment per kind, from the best source that has a usable one; a lower source never adds a
- * second of a kind, nor one overlapping what a better source gave. TheIntroDB and IntroDB.app
- * can't check the file's length, so a kind SkipDB finds out of range is left out of theirs, and
- * while SkipDB is [pending] they wait for its word.
+ * second of a kind, nor one overlapping what a better source gave. A preview is kept apart from
+ * the credits: one never takes the other's place. TheIntroDB and IntroDB.app can't check the
+ * file's length, so a kind SkipDB finds out of range is left out of theirs. Nothing below a
+ * source still [pending] is taken: a weaker answer skipped early would be skipped again when the
+ * better one came with other times.
  */
 internal fun mergeSources(answers: Map<SkipSource, SourceAnswer>, durationMs: Long, pending: Set<SkipSource> = emptySet()): List<SkipSegment> {
     val vetoed = if (durationMs > 0) answers[SkipSource.SkipDb]?.outOfRange.orEmpty() else emptySet()
     val merged = mutableListOf<SkipSegment>()
     for (source in SkipSource.entries) {
-        if (!source.knowsLength && durationMs > 0 && SkipSource.SkipDb in pending) continue
-        val taken = merged.map { it.kind }.toSet()
+        if (source in pending) break
+        val taken = merged.map { it.kind to it.preview }.toSet()
         for (s in usableSegments(answers[source]?.segments.orEmpty(), durationMs)) {
-            if (s.kind in taken || (!source.knowsLength && s.kind in vetoed)) continue
+            if ((s.kind to s.preview) in taken || (!source.knowsLength && s.kind in vetoed)) continue
             if (merged.any { s.startMs < it.endMs && s.endMs > it.startMs }) continue
             merged += s
         }
@@ -110,12 +118,16 @@ internal fun runsToEnd(s: SkipSegment, durationMs: Long) = s.kind == SkipKind.Ou
 /** Skipping credits goes on to the next episode only when nothing follows them; else it lands where they end. */
 internal fun skipsToNext(s: SkipSegment, durationMs: Long, hasNext: Boolean) = hasNext && runsToEnd(s, durationMs)
 
-/** Within the video, 2 s to 6 min long (credits to the end however long), and credits only in its second half. */
+/**
+ * Within the video, 2 s to 6 min long, and credits only in its second half. Credits that run to
+ * the end may be longer, but only from the last quarter on: an open-ended timing from another cut
+ * stretched over a longer file would otherwise take a scene for credits.
+ */
 internal fun usableSegments(segments: List<SkipSegment>, durationMs: Long): List<SkipSegment> {
     if (durationMs <= 0) return segments
     return segments.filter { it.startMs < durationMs }
         .map { if (it.endMs > durationMs) it.copy(endMs = durationMs) else it }
-        .filter { (it.endMs - it.startMs).let { len -> len >= 2_000L && (len <= 360_000L || runsToEnd(it, durationMs)) } }
+        .filter { (it.endMs - it.startMs).let { len -> len >= 2_000L && (len <= 360_000L || (runsToEnd(it, durationMs) && it.startMs >= durationMs * 3 / 4)) } }
         .filter { it.kind != SkipKind.Outro || it.startMs >= durationMs / 2 }
 }
 
@@ -192,20 +204,33 @@ object SkipTimes {
         }
     }
 
-    /** The body, or null for a 404 (nothing known); any other failure throws, so it isn't kept as "nothing". */
-    private suspend fun json(url: String, bearer: String? = null): JsonElement? = withContext(Dispatchers.IO) {
+    /**
+     * The body, or null for a 404 (nothing known); any other failure throws, so it isn't kept as
+     * "nothing". Leaving the player cancels the request, as Chapters.bytes does.
+     */
+    private suspend fun json(url: String, bearer: String? = null): JsonElement? {
+        val req = Request.Builder().url(url).apply { if (!bearer.isNullOrBlank()) header("Authorization", "Bearer $bearer") }.build()
+        val call = Net.client.newCall(req)
+        // Lower sources wait on the answers above them, so no source may hang for Net's 35 s.
+        call.timeout().timeout(8, TimeUnit.SECONDS)
         try {
-            val req = Request.Builder().url(url).apply { if (!bearer.isNullOrBlank()) header("Authorization", "Bearer $bearer") }.build()
-            val call = Net.client.newCall(req)
-            // TheIntroDB and IntroDB.app wait on SkipDB's answer, so no source may hang for Net's 35 s.
-            call.timeout().timeout(8, TimeUnit.SECONDS)
-            call.execute().use { r ->
-                when {
-                    r.isSuccessful -> Parser.parseToJsonElement(r.body!!.string())
-                    r.code == 404 -> null
-                    else -> throw IOException("HTTP ${r.code}")
-                }
+            return suspendCancellableCoroutine { c ->
+                c.invokeOnCancellation { call.cancel() }
+                call.enqueue(object : Callback {
+                    override fun onFailure(call: Call, e: IOException) = c.resumeWithException(e)
+                    override fun onResponse(call: Call, response: Response) = c.resumeWith(runCatching {
+                        response.use { r ->
+                            when {
+                                r.isSuccessful -> Parser.parseToJsonElement(r.body!!.string())
+                                r.code == 404 -> null
+                                else -> throw IOException("HTTP ${r.code}")
+                            }
+                        }
+                    })
+                })
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             android.util.Log.w("HarborTV", "skip times: ${url.substringBefore('?')} $e")
             throw e
@@ -231,8 +256,9 @@ object SkipTimes {
         val s = (body as? JsonObject)?.get("segments") as? JsonObject ?: return SourceAnswer()
         val fields = listOf("intro" to SkipKind.Intro, "recap" to SkipKind.Recap, "outro" to SkipKind.Outro, "preview" to SkipKind.Outro)
         return SourceAnswer(
-            segments = fields.mapNotNull { (field, kind) -> msSegment(s[field], kind, 0.35) },
-            outOfRange = fields.filter { (field, _) -> match(s[field]) == "out-of-range" }.map { it.second }.toSet(),
+            segments = fields.mapNotNull { (field, kind) -> msSegment(s[field], kind, 0.35)?.copy(preview = field == "preview") },
+            // A preview out of range says nothing about the credits.
+            outOfRange = fields.filter { (field, _) -> field != "preview" && match(s[field]) == "out-of-range" }.map { it.second }.toSet(),
         )
     }
 
@@ -266,7 +292,7 @@ object SkipTimes {
             val end = num(s, "end_ms") ?: durationMs.takeIf { it > 0 }?.toDouble() ?: return@mapNotNull null
             if (end > start) SkipSegment(kind, start.toLong(), end.toLong()) else null
         }
-        return SourceAnswer(spans("intro", SkipKind.Intro) + spans("recap", SkipKind.Recap) + spans("credits", SkipKind.Outro) + spans("preview", SkipKind.Outro))
+        return SourceAnswer(spans("intro", SkipKind.Intro) + spans("recap", SkipKind.Recap) + spans("credits", SkipKind.Outro) + spans("preview", SkipKind.Outro).map { it.copy(preview = true) })
     }
 
     private suspend fun aniSkip(kitsu: Long, episode: Long, sec: Long): SourceAnswer {
