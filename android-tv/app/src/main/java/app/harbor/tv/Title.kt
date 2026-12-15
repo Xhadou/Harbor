@@ -205,8 +205,9 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                         }
                         TitleButton(label, Icons.Filled.PlayArrow, primary = true, Modifier.focusRequester(playFocus)) {
                             opener = playFocus
-                            if (series && next != null) model.play(meta.type, next.id)
-                            else model.play(meta.type, meta.imdb_id ?: meta.id)
+                            // Resume carries on with the source last played from; Play asks which.
+                            if (series && next != null) model.play(meta.type, next.id, carryOn = resuming)
+                            else model.play(meta.type, meta.imdb_id ?: meta.id, carryOn = left != null)
                         }
                         if (!model.kid) TitleButton(
                             if (model.inLibrary) "In Watchlist" else "Add to Watchlist",
