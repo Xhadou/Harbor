@@ -1,0 +1,98 @@
+package app.harbor.tv
+
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ProfileEditTest {
+    private val roster = Parser.parseToJsonElement(
+        """{"profiles":[""" +
+            """{"syncId":"main","name":"Mum","avatar":null,"color":"#7dd3fc","isPrimary":true,"kid":null,"hideContent":{"adult":true},"lockedTabs":null,"settingsLinked":true,"createdAt":1,"updatedAt":1,"deletedAt":null,"future":"kept"},""" +
+            """{"syncId":"riya","name":"Riya","avatar":"/avatars/harbor_cat_01.webp","color":"#60a5fa","isPrimary":false,"kid":{"age":9,"curfewMinutes":null},"shareStremioWith":"main","settingsLinked":true,"createdAt":2,"updatedAt":2,"deletedAt":null}""" +
+            """],"v":3}""",
+    ).jsonObject
+
+    private fun profile(v: JsonObject, id: String) =
+        v["profiles"]!!.jsonArray.first { it.jsonObject["syncId"]!!.jsonPrimitive.content == id }.jsonObject
+
+    private fun str(o: JsonObject, k: String) = o[k]?.jsonPrimitive?.content
+
+    @Test fun addRenameRemove() {
+        val added = addProfile(roster, "s_new", "Dev", "#a78bfa", null, now = 50)!!
+        val dev = profile(added, "s_new")
+        assertEquals("Dev", str(dev, "name"))
+        assertEquals("#a78bfa", str(dev, "color"))
+        assertEquals("false", str(dev, "isPrimary"))
+        // As the Mac makes one: it uses the primary's Stremio login until it signs in to its own.
+        assertEquals("main", str(dev, "shareStremioWith"))
+        assertEquals(JsonNull, dev["kid"])
+        assertEquals(JsonNull, dev["deletedAt"])
+        assertEquals("50", str(dev, "createdAt"))
+        assertEquals("50", str(dev, "updatedAt"))
+        // Everything else as it was.
+        assertEquals(roster["v"], added["v"])
+        assertEquals(profile(roster, "main"), profile(added, "main"))
+        assertEquals(profile(roster, "riya"), profile(added, "riya"))
+
+        val renamed = renameProfile(added, "riya", "  Riya B  ", now = 60)!!
+        val riya = profile(renamed, "riya")
+        assertEquals("Riya B", str(riya, "name"))
+        assertEquals("60", str(riya, "updatedAt"))
+        assertEquals("/avatars/harbor_cat_01.webp", str(riya, "avatar"))
+        assertEquals(profile(roster, "riya")["kid"], riya["kid"])
+
+        val coloured = setProfileColour(renamed, "riya", "#fb923c", now = 61)!!
+        assertEquals("#fb923c", str(profile(coloured, "riya"), "color"))
+        // A colour takes the picture's place.
+        assertEquals(JsonNull, profile(coloured, "riya")["avatar"])
+        val pictured = setProfilePicture(coloured, "riya", "/avatars/harbor_space_01.webp", now = 62)!!
+        assertEquals("/avatars/harbor_space_01.webp", str(profile(pictured, "riya"), "avatar"))
+
+        val limited = setDailyLimit(pictured, "riya", 90, now = 63)!!
+        val kid = profile(limited, "riya")["kid"]!!.jsonObject
+        assertEquals("90", str(kid, "curfewMinutes"))
+        assertEquals("9", str(kid, "age"))
+        val grown = setKid(limited, "riya", false, now = 64)!!
+        assertEquals(JsonNull, profile(grown, "riya")["kid"])
+        val kidAgain = setKid(grown, "riya", true, now = 65)!!
+        assertEquals("7", str(profile(kidAgain, "riya")["kid"]!!.jsonObject, "age"))
+
+        val removed = removeProfile(kidAgain, "riya", active = "main", now = 70)!!
+        // A removal stays on the roster as a tombstone, so a third device doesn't send it back.
+        assertEquals("70", str(profile(removed, "riya"), "deletedAt"))
+        assertEquals("70", str(profile(removed, "riya"), "updatedAt"))
+        assertTrue(parseRoster(removed).none { it.syncId == "riya" })
+        assertEquals(listOf("main", "s_new"), parseRoster(removed).map { it.syncId })
+        assertEquals("kept", str(profile(removed, "main"), "future"))
+        assertEquals(roster["v"], removed["v"])
+    }
+
+    @Test fun firstProfileIsThePrimary() {
+        val empty = Parser.parseToJsonElement("{}").jsonObject
+        val first = addProfile(empty, "s_1", "Sam", "#7dd3fc", null, now = 5)!!
+        val sam = profile(first, "s_1")
+        assertEquals("true", str(sam, "isPrimary"))
+        assertNull(sam["shareStremioWith"])
+    }
+
+    @Test fun neverRemovesPrimaryOrActive() {
+        assertNull(removeProfile(roster, "main", active = "riya", now = 9))
+        assertNull(removeProfile(roster, "riya", active = "riya", now = 9))
+        assertNull(removeProfile(roster, "gone", active = "main", now = 9))
+        // A primary is never a kid profile, as on the Mac.
+        assertNull(setKid(roster, "main", true, now = 9))
+        assertNotNull(removeProfile(roster, "riya", active = "main", now = 9))
+    }
+
+    @Test fun aBlankNameChangesNothing() {
+        assertNull(renameProfile(roster, "riya", "   ", now = 9))
+        assertNull(addProfile(roster, "s_x", " ", "#7dd3fc", null, now = 9))
+    }
+}
