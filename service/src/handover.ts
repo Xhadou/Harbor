@@ -74,9 +74,10 @@ async function create(request: Request, env: Env): Promise<Response> {
   const ask = str(body.ask, 4096);
   const mac = str(body.mac, 64);
   if (!pub || !mac || !validAsk(ask)) throw new HttpError(422, "validation", "invalid");
-  // Counted like sign-ups: a TV left on an asking page opens six an hour.
+  // Counted like sign-ups: a TV left on an asking page opens six an hour, and every asking page
+  // opens one whether the phone is used or not.
   const ip = `handover:${clientAddress(request)}`;
-  await checkRate(env, ip, 30);
+  await checkRate(env, ip, 60);
   const key = randomToken();
   const expires = Date.now() + HANDOVER_MS;
   let id = "";

@@ -96,6 +96,19 @@ object VaultCrypto {
         return hmac(prk, info.toByteArray() + byteArrayOf(1))
     }
 
+    /** PBKDF2-HMAC-SHA256 for one 32-byte block, as WebCrypto's deriveBits(PBKDF2, 256). */
+    fun pbkdf2(password: ByteArray, salt: ByteArray, rounds: Int): ByteArray {
+        // Written out as passwordKeys is, whose time on a slow TV is known: 600,000 rounds in a couple of seconds.
+        val mac = Mac.getInstance("HmacSHA256").apply { init(SecretKeySpec(password, "HmacSHA256")) }
+        var block = mac.doFinal(salt + byteArrayOf(0, 0, 0, 1))
+        val out = block.copyOf()
+        repeat(rounds - 1) {
+            block = mac.doFinal(block)
+            for (i in out.indices) out[i] = (out[i].toInt() xor block[i].toInt()).toByte()
+        }
+        return out
+    }
+
     class Sealed(val iv: String, val ct: String)
 
     internal fun aesSeal(key: ByteArray, plain: ByteArray, aad: String): Sealed {

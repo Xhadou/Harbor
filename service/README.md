@@ -54,6 +54,19 @@ npx wrangler d1 execute harbor-service --remote --file migrations/0001_notificat
 without reading the whole table. `0002` adds `handovers`, where a TV asks a phone for text or a
 sign-in (`/tv`, `src/handover.ts`).
 
+A handover's code is eight characters from the same 32 as every Harbor code (40 bits), shown as
+`XXXX-XXXX`, and travels only in the address's fragment. Anyone holding a session's id can read
+its ask and the mac over it, this service included, so the mac's key starts from the code
+stretched with PBKDF2-HMAC-SHA256, 100,000 rounds, salted with the TV's public key for that
+session (the id is given after the TV signs): trying every code takes far longer than the ten
+minutes a session lives. The answer is sealed with ECDH between the TV's key and the phone's, the
+id and code mixed into its key, and bound to the id and both public keys. A MyAnimeList sign-in
+is the one answer that passes through here readable: MyAnimeList's token endpoint answers only a
+server, so the service exchanges the code and hands the tokens to the phone page, which seals
+them; nothing is kept. AniList's token goes from AniList to the phone without passing through
+here. A TV opens a session for every asking page, phone used or not, so each address may open 60
+an hour.
+
 A TV signing in to MyAnimeList through a phone needs the fork's MyAnimeList client id
 (`npx wrangler secret put MAL_CLIENT_ID`) and `<service address>/tv/oauth/mal/callback` among that
 app's redirect addresses. AniList sends the token back to the redirect address its app has
@@ -66,7 +79,7 @@ that app when it is not the Mac's.
 npx wrangler d1 execute harbor-service --local --file schema.sql
 npx wrangler dev --port 8788 --var TOKEN_KEY:local-test-key &
 node test/protocol.mjs                              # BASE=https://... runs it against a deployment
-node test/handover.mjs                              # start wrangler dev with --var MAL_CLIENT_ID:test-client
+node test/handover.mjs                              # start wrangler dev with --var MAL_CLIENT_ID:test-client; fresh database each run
 ```
 
 To also check sign-up without a signing key, start a second local server on the same database

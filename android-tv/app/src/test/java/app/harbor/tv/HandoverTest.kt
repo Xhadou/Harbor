@@ -3,6 +3,8 @@ package app.harbor.tv
 import java.io.File
 import java.security.interfaces.ECPublicKey
 import java.util.concurrent.TimeUnit
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -102,7 +104,7 @@ class HandoverTest {
     @Test fun sealsAndOpensRoundTrip() = runBlocking {
         val (fake, h) = setup()
         val s = h.open(ask)!!
-        assertTrue(s.code, Regex("^[A-HJ-NP-Z2-9]{3}-[A-HJ-NP-Z2-9]{3}$").matches(s.code))
+        assertTrue(s.code, Regex("^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$").matches(s.code))
         val id = idOf(s)
         assertEquals("https://h.example/tv#$id.${codeOf(s)}", s.url)
         val row = fake.rows.getValue(id)
@@ -123,7 +125,7 @@ class HandoverTest {
         val s = h.open(SignInAsk("MyAnimeList", "Sign in on your phone.", "mal"))!!
         val id = idOf(s)
         val row = fake.rows.getValue(id)
-        val other = generateSequence { VaultCrypto.randomCode(6) }.first { it != codeOf(s) }
+        val other = generateSequence { VaultCrypto.randomCode(HandoverCrypto.CODE_LENGTH) }.first { it != codeOf(s) }
         assertFalse(HandoverCrypto.askMatches(row.pub, row.ask, row.mac, other))
         fake.answer(id, phoneSeal(id, row.pub, other, mapOf("access_token" to "x")), row.pub)
         // Never opened, so the TV waits on until the session ends.
@@ -142,6 +144,39 @@ class HandoverTest {
         assertNull(waiting.await())
         assertNull(s.await())
         assertEquals(listOf(id to "Bearer owner-$id"), fake.deletes)
+    }
+
+    /**
+     * The ask's mac is readable by anyone holding the session's id, the service included, so the
+     * code behind it is stretched: PBKDF2-HMAC-SHA256, salted with the TV's key for this session.
+     */
+    @Test fun theMacKeyIsTheCodeStretched() {
+        assertEquals(8, HandoverCrypto.CODE_LENGTH)
+        assertEquals(100_000, HandoverCrypto.ROUNDS)
+        val pub = VaultCrypto.exportPub(VaultCrypto.newEcdh().public as ECPublicKey)
+        val code = VaultCrypto.randomCode(HandoverCrypto.CODE_LENGTH)
+        val stretched = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+            .generateSecret(PBEKeySpec(code.toCharArray(), pub.toByteArray(), 100_000, 256)).encoded
+        val ask = HandoverCrypto.askJson(this.ask)
+        val expected = VaultCrypto.hmac(VaultCrypto.hkdf(stretched, pub.toByteArray(), "harbor-handover-mac"), "ask|$pub|$ask".toByteArray())
+        assertEquals(VaultCrypto.toBase64(expected), HandoverCrypto.askMac(pub, ask, code))
+        // The quick key this replaced no longer signs.
+        val quick = VaultCrypto.hmac(VaultCrypto.hkdf(code.toByteArray(), pub.toByteArray(), "harbor-handover-mac"), "ask|$pub|$ask".toByteArray())
+        assertFalse(HandoverCrypto.askMatches(pub, ask, VaultCrypto.toBase64(quick), code))
+    }
+
+    /** Once per session, before the code shows. Prints its time; a slow TV's CPU is several times slower. */
+    @Test fun stretchingTheCodeIsQuickEnough() {
+        val pub = VaultCrypto.exportPub(VaultCrypto.newEcdh().public as ECPublicKey)
+        repeat(2) { HandoverCrypto.stretch(VaultCrypto.randomCode(HandoverCrypto.CODE_LENGTH), pub) }
+        val times = (1..5).map {
+            val code = VaultCrypto.randomCode(HandoverCrypto.CODE_LENGTH)
+            val began = System.nanoTime()
+            HandoverCrypto.stretch(code, pub)
+            (System.nanoTime() - began) / 1_000_000.0
+        }
+        println("handover code stretch on this JVM: ${times.joinToString { "%.1f".format(it) }} ms")
+        assertTrue("${times.min()} ms", times.min() < 1_000)
     }
 
     @Test fun offlineFallsBackToRemote() = runBlocking {

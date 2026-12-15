@@ -3,7 +3,7 @@
 //
 // Run against `npx wrangler dev --port 8788 --var MAL_CLIENT_ID:test-client` after
 // `npx wrangler d1 execute harbor-service --local --file schema.sql` (see README.md).
-// Use a fresh local database each time: sessions are limited to 30 an hour per address.
+// Use a fresh local database each time: sessions are limited to 60 an hour per address.
 //
 // Optional switch: LOCAL_DB_DIR=<the --persist-to directory> ages a session past its ten
 // minutes to check it ends; without it that check prints SKIP.
@@ -19,6 +19,7 @@ const ok = (name, cond, got) => {
   if (!cond) failed += 1;
   console.log(cond ? "PASS" : "FAIL", name, cond ? "" : JSON.stringify(got));
 };
+let opened = 0;
 const call = async (path, body, headers = {}, method) => {
   const r = await fetch(B + path, {
     method: method ?? (body ? "POST" : "GET"),
@@ -26,6 +27,7 @@ const call = async (path, body, headers = {}, method) => {
     body: body && JSON.stringify(body),
     redirect: "manual",
   });
+  if (path === "/tv/handover" && r.status === 201) opened += 1;
   return [r.status, await r.json().catch(() => null)];
 };
 const page = async (path) => {
@@ -73,22 +75,42 @@ const hkdf = async (secret, salt, info) => {
     ),
   );
 };
+// The code is stretched before it keys the ask's mac: anyone holding the id can read the mac.
+const stretch = async (code, pub) => {
+  const base = await crypto.subtle.importKey("raw", enc.encode(code), "PBKDF2", false, [
+    "deriveBits",
+  ]);
+  return new Uint8Array(
+    await crypto.subtle.deriveBits(
+      { name: "PBKDF2", hash: "SHA-256", salt: enc.encode(pub), iterations: 100000 },
+      base,
+      256,
+    ),
+  );
+};
+const macWith = async (raw, pub, askText) => {
+  const macKey = await crypto.subtle.importKey(
+    "raw",
+    raw,
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  return b64(
+    new Uint8Array(await crypto.subtle.sign("HMAC", macKey, enc.encode(`ask|${pub}|${askText}`))),
+  );
+};
 const tv = async (ask) => {
-  const code = randomCode(6);
+  const code = randomCode(8);
   const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, [
     "deriveBits",
   ]);
   const pub = b64(new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey)));
   const askText = JSON.stringify(ask);
-  const macKey = await crypto.subtle.importKey(
-    "raw",
-    await hkdf(enc.encode(code), enc.encode(pub), "harbor-handover-mac"),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const mac = b64(
-    new Uint8Array(await crypto.subtle.sign("HMAC", macKey, enc.encode(`ask|${pub}|${askText}`))),
+  const mac = await macWith(
+    await hkdf(await stretch(code, pub), enc.encode(pub), "harbor-handover-mac"),
+    pub,
+    askText,
   );
   return { code, pair, pub, body: { pub, ask: askText, mac } };
 };
@@ -155,6 +177,21 @@ let s, d;
   );
   ok("it says the answer is sealed to the TV", html.includes("only your TV can open it"), "");
   ok("it carries the sealing the TV checks", html.includes("harbor-handover-key"), "");
+  ok(
+    "it stretches the code as the TV does",
+    html.includes("PBKDF2") && html.includes("100000"),
+    "",
+  );
+  ok(
+    "it links an address in the help, opened apart from the page",
+    html.includes('rel: "noopener"') && html.includes('target: "_blank"'),
+    "",
+  );
+  ok(
+    "it says what happens to a MyAnimeList sign-in",
+    html.includes("passes it to this TV and keeps nothing"),
+    "",
+  );
   const [, again] = await page("/tv");
   ok("each answer has its own nonce", /nonce="([^"]+)"/.exec(again)[1] !== nonce, "");
 }
@@ -189,9 +226,28 @@ ok(
 );
 ok(
   "another code does not match it",
-  !(await phone.askMatches(d.pub, d.ask, d.mac, randomCode(6))),
+  !(await phone.askMatches(d.pub, d.ask, d.mac, randomCode(8))),
   "",
 );
+ok(
+  "a mac keyed by the code unstretched does not match it",
+  !(await phone.askMatches(
+    d.pub,
+    d.ask,
+    await macWith(
+      await hkdf(enc.encode(t.code), enc.encode(d.pub), "harbor-handover-mac"),
+      d.pub,
+      d.ask,
+    ),
+    t.code,
+  )),
+  "",
+);
+{
+  const began = performance.now();
+  await phone.askMatches(d.pub, d.ask, d.mac, t.code);
+  console.log(`     the phone's check took ${Math.round(performance.now() - began)} ms under node`);
+}
 ok(
   "an altered ask does not match it",
   !(await phone.askMatches(d.pub, d.ask.replace("Address", "Password"), d.mac, t.code)),
@@ -211,7 +267,7 @@ ok(
 );
 ok("what the service keeps is not the answer", !JSON.stringify(d).includes("addon.example"), d);
 {
-  const wrong = await phone.sealAnswer(id, randomCode(6), t.pub, { url: "elsewhere" });
+  const wrong = await phone.sealAnswer(id, randomCode(8), t.pub, { url: "elsewhere" });
   ok(
     "an answer sealed with another code does not open",
     (await tvOpens(t, id, wrong)) === null,
@@ -329,11 +385,15 @@ const malId = d.id;
 
 // Last, because it uses up this address's allowance.
 let limited = null;
-for (let i = 0; i < 31 && !limited; i += 1) {
+for (let i = 0; i < 61 && !limited; i += 1) {
   const more = await tv(textAsk);
   [s, d] = await call("/tv/handover", more.body);
   if (s === 429) limited = d;
 }
-ok("opening sessions is limited", limited?.error === "rate_limited", limited);
+ok(
+  "opening sessions is limited to 60 an hour",
+  limited?.error === "rate_limited" && opened === 60,
+  { limited, opened },
+);
 console.log(failed ? `${failed} FAILED` : "all passed");
 process.exit(failed ? 1 : 0);
