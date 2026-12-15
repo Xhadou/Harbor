@@ -2,6 +2,7 @@ import { accountOf, changePassword, login, logout, me, recover, refresh, registe
 import { listReports, moderate } from "./admin";
 import { cleanup, runCleanup } from "./cleanup";
 import { content } from "./content";
+import { handover } from "./handover";
 import { bugReport, feedback } from "./reports";
 import { rankFile, uploadRankings } from "./rankings";
 import { ratings } from "./simkl";
@@ -77,6 +78,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
       return await state(env, await accountOf(request, env));
     if (post && path === "/sync/v1/push")
       return await push(request, env, await accountOf(request, env));
+    const tv = await handover(request, env, path);
+    if (tv) return tv;
     const found = await social(request, env, path);
     if (found) return found;
     return json({ error: "not_found" }, 404);

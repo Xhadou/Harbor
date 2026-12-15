@@ -51,7 +51,14 @@ npx wrangler d1 execute harbor-service --remote --file migrations/0001_notificat
 ```
 
 `0001` adds the index that unfriending and answering a request need to find their notifications
-without reading the whole table.
+without reading the whole table. `0002` adds `handovers`, where a TV asks a phone for text or a
+sign-in (`/tv`, `src/handover.ts`).
+
+A TV signing in to MyAnimeList through a phone needs the fork's MyAnimeList client id
+(`npx wrangler secret put MAL_CLIENT_ID`) and `<service address>/tv/oauth/mal/callback` among that
+app's redirect addresses. AniList sends the token back to the redirect address its app has
+registered, which must be `<service address>/tv/oauth/anilist/callback`; `ANILIST_CLIENT_ID` names
+that app when it is not the Mac's.
 
 ## Test
 
@@ -59,6 +66,7 @@ without reading the whole table.
 npx wrangler d1 execute harbor-service --local --file schema.sql
 npx wrangler dev --port 8788 --var TOKEN_KEY:local-test-key &
 node test/protocol.mjs                              # BASE=https://... runs it against a deployment
+node test/handover.mjs                              # start wrangler dev with --var MAL_CLIENT_ID:test-client
 ```
 
 To also check sign-up without a signing key, start a second local server on the same database
