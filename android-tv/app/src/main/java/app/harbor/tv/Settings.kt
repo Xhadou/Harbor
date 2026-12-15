@@ -215,7 +215,7 @@ internal fun SettingsPage(model: AppModel, first: FocusRequester) {
             target = PageView(nav.topic, nav.path.toList()), depth = depth,
             modifier = Modifier.weight(0.66f).fillMaxHeight()
                 .graphicsLayer { alpha = faint; compositingStrategy = CompositingStrategy.ModulateAlpha }
-                // Left goes up a layer, as Back does, unless a row used it.
+                // Left goes up a layer, as Back does, unless a row used it (a tile with one on its left does).
                 .onKeyEvent {
                     if (it.key != Key.DirectionLeft || it.type != KeyEventType.KeyDown || !nav.inPage) return@onKeyEvent false
                     nav.up(); true
@@ -226,6 +226,7 @@ internal fun SettingsPage(model: AppModel, first: FocusRequester) {
             val at = view.path.lastOrNull()
             CompositionLocalProvider(
                 LocalSettingsInert provides !nav.inPage,
+                LocalSettingsLeaving provides (view.id != PageView(nav.topic, nav.path).id),
                 LocalSettingsRows provides SettingsRows(pageId, rows, spots, model.returnTo),
             ) {
                 SettingsScroll {

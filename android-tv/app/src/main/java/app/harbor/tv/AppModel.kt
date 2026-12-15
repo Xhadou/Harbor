@@ -126,7 +126,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Where Settings is, kept while the rest of the app is used. */
     val settingsNav = SettingsNav()
     /** How a phone answers what the TV asks for (a key, an address, a sign-in). */
-    var handover: Handover = HarborHandover(Net.client, "https://harbor-service.foreverwillin1.workers.dev")
+    var handover: Handover = HarborHandover(Net.client, HARBOR_SERVICE)
     private val sessions = Sessions(prefs, harbor, Updates.currentVersion(app))
     var vaultStatus by mutableStateOf(vault.status())
     /** The Stremio login Home uses: the profile's own from the vault, else the one typed on this TV. */
@@ -731,6 +731,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Looks now, from Settings: a version put off with Later is offered again here. */
     fun checkUpdateNow() {
         if (updateChecking) return
+        // A failed look is over once another starts; otherwise its notice would outlive a check that worked.
+        if (updateStatus is UpdateStatus.Failed) updateStatus = UpdateStatus.Idle
         updateChecking = true
         viewModelScope.launch {
             runCatching { Updates.latest(version) }
@@ -1354,11 +1356,23 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * The profile's synced settings; the primary's for a profile that has none synced, and the
-     * Mac's defaults where neither has any. Without a Harbor account, the ones kept on this TV.
+     * Mac's defaults where neither has any, with this TV's language where the Mac would have its
+     * own. Without a Harbor account, the ones kept on this TV.
      */
     private fun macSettings(): kotlinx.serialization.json.JsonObject? {
         val p = active ?: profiles.firstOrNull { it.isPrimary } ?: return profileSettings.read(DEVICE_PROFILE)
-        return profileSettings.read(p.syncId) ?: primarySyncId?.let { profileSettings.read(it) } ?: MacDefaults.settings
+        return profileSettings.read(p.syncId) ?: primarySyncId?.let { profileSettings.read(it) } ?: tvDefaults
+    }
+
+    /** This TV's language by the Mac's names, then English: what a profile starts with here. */
+    private fun tvLanguages(): List<String> =
+        preferredLangs().mapNotNull { k -> MAC_LANGUAGES.firstOrNull { langKey(it) == k } }.ifEmpty { listOf("English") }
+
+    private val tvDefaults: kotlinx.serialization.json.JsonObject by lazy {
+        val langs = kotlinx.serialization.json.JsonArray(tvLanguages().map { kotlinx.serialization.json.JsonPrimitive(it) })
+        // Audio keeps the Mac's Japanese after the TV's languages, for anime with no other dub.
+        val audio = kotlinx.serialization.json.JsonArray((tvLanguages() + "Japanese").distinct().map { kotlinx.serialization.json.JsonPrimitive(it) })
+        kotlinx.serialization.json.JsonObject(MacDefaults.settings + mapOf("preferredLanguages" to langs, "preferredSubLangs" to langs, "preferredAudioLangs" to audio))
     }
 
     /** The profile's audio and subtitle languages from its Mac. */
@@ -1422,7 +1436,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * its general languages, else English. Without any settings, this TV's language first, as playback does.
      */
     fun langList(field: String): List<String> {
-        val s = macSettings() ?: return preferredLangs().mapNotNull { k -> MAC_LANGUAGES.firstOrNull { langKey(it) == k } }.ifEmpty { listOf("English") }
+        val s = macSettings() ?: return tvLanguages()
         fun list(f: String) = (s[f] as? kotlinx.serialization.json.JsonArray)
             ?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull?.trim()?.takeIf(String::isNotEmpty) }.orEmpty()
         return list(field).ifEmpty { list("preferredLanguages") }.ifEmpty { listOf("English") }
@@ -1436,11 +1450,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     fun primaryHasKey(field: String): Boolean { keysRev; return primarySyncId?.let { vault.sealedSetting(it, field) } != null }
 
-    /** Seals a key typed or sent from a phone in the active profile's vault, or takes it out (null); it then uses its own. */
+    /** Seals a key typed or sent from a phone in the active profile's vault, or takes it out (null); once kept, it uses its own. */
     fun setKey(field: String, value: String?) {
         val p = active ?: return
         settingsNote = null
-        if (otherThanPrimary() != null) setSigninSource(field, "own")
         viewModelScope.launch {
             val ok = try {
                 vault.writeSealedSetting(p.syncId, field, value)
@@ -1450,7 +1463,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 android.util.Log.w("HarborTV", "key not saved: ${e.javaClass.simpleName}")
                 false
             }
-            if (ok) keysRev++ else settingsNote = "Couldn't save the key. Check the connection, then try again."
+            if (ok) {
+                if (otherThanPrimary() != null) setSigninSource(field, "own")
+                keysRev++
+            } else settingsNote = "Couldn't save the key. Check the connection, then try again."
         }
     }
 
