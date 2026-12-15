@@ -121,6 +121,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var rosterLoading by mutableStateOf(false)
 
     val vault = Vault(prefs, harbor)
+    /** The profile's synced settings, with the Mac's field names. */
+    var profileSettings: ProfileSettingsStore = ReadOnlyProfileSettings(vault)
+    /** Where Settings is, kept while the rest of the app is used. */
+    val settingsNav = SettingsNav()
+    /** How a phone answers what the TV asks for (a key, an address, a sign-in). */
+    var handover: Handover = NoHandover
     private val sessions = Sessions(prefs, harbor, Updates.currentVersion(app))
     var vaultStatus by mutableStateOf(vault.status())
     /** The Stremio login Home uses: the profile's own from the vault, else the one typed on this TV. */
@@ -684,6 +690,25 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             runCatching { Updates.latest(version) }
                 .onSuccess { r -> if (r != null && prefs.getString("updateLater", null) != r.version) update = r }
                 .onFailure { android.util.Log.w("HarborTV", "update check failed: $it") }
+        }
+    }
+
+    /** Settings › This TV is looking for a newer version. */
+    var updateChecking by mutableStateOf(false)
+        private set
+    /** Settings › This TV has looked, and this is the newest. */
+    var updateChecked by mutableStateOf(false)
+        private set
+
+    /** Looks now, from Settings: a version put off with Later is offered again here. */
+    fun checkUpdateNow() {
+        if (updateChecking) return
+        updateChecking = true
+        viewModelScope.launch {
+            runCatching { Updates.latest(version) }
+                .onSuccess { r -> update = r; updateChecked = r == null }
+                .onFailure { updateStatus = UpdateStatus.Failed("Couldn't reach the update server. Check the connection, then try again.") }
+            updateChecking = false
         }
     }
 

@@ -1,0 +1,160 @@
+package app.harbor.tv
+
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.TextUnitType
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.ExperimentalTvMaterial3Api
+import androidx.tv.material3.Text
+
+/*
+ * The rows a Settings page is made of, as tvOS lists them: the whole row is the control, its name
+ * and a line about it on the left, its value (or what pressing does) on the right. Focus fills the
+ * row white and lifts it. A row without an action is only read, and focus passes it by.
+ */
+
+/** True on the faint page shown beside the topics: its rows are only seen, never focused. */
+internal val LocalSettingsInert = staticCompositionLocalOf { false }
+
+/** The page's row focus: by row key, in the order composed, and in the page's spots for coming back from another screen. */
+internal class SettingsRows(
+    val pageId: String,
+    val byKey: LinkedHashMap<String, FocusRequester>,
+    val spots: HashMap<String, FocusRequester>,
+    val returns: MutableMap<Place, String>,
+)
+
+internal val LocalSettingsRows = staticCompositionLocalOf<SettingsRows?> { null }
+
+/**
+ * Makes this the row called [key] on its page: the focus comes back to it after a page it opened
+ * closes, and after a screen it opened (a sign-in, a PIN) is left. Nothing on the faint preview.
+ */
+@Composable
+fun Modifier.settingsSpot(key: String): Modifier {
+    if (LocalSettingsInert.current) return this
+    val rows = LocalSettingsRows.current ?: return this
+    val r = rows.byKey.getOrPut(key) { FocusRequester() }
+    val spot = "${rows.pageId}|$key"
+    rows.spots[spot] = r
+    return this.focusRequester(r).onFocusChanged { if (it.hasFocus) rows.returns[Place.Settings] = spot }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+fun SettingRow(title: String, detail: String = "", value: String? = null, key: String = title, onClick: (() -> Unit)?) {
+    val inert = LocalSettingsInert.current
+    val fx = LocalFx.current
+    var focused by remember { mutableStateOf(false) }
+    val lift by androidx.compose.animation.core.animateFloatAsState(if (focused) 1.02f else 1f, tween(fx.liftMs), label = "settingLift")
+    val fill = androidx.compose.animation.animateColorAsState(if (focused) H.light else Color.Transparent, tween(fx.liftMs), label = "settingFill")
+    val focusable = onClick != null && !inert
+    Row(
+        Modifier.fillMaxWidth()
+            .then(
+                if (focusable) Modifier.settingsSpot(key)
+                    .onFocusChanged { focused = it.isFocused }
+                    .graphicsLayer { scaleX = lift; scaleY = lift }
+                    .roundFill(fill, 14.dp)
+                    .clickable(interactionSource = null, indication = null) { onClick?.invoke() }
+                else Modifier,
+            )
+            .padding(horizontal = 20.dp, vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val ink = if (focused) H.onLight else H.text
+        Column(Modifier.weight(1f)) {
+            if (title.isNotEmpty()) Text(title, style = H.label.copy(color = ink, fontSize = 17.sp_()))
+            if (detail.isNotEmpty()) Text(detail, style = H.body.copy(color = if (focused) H.onLight.copy(alpha = 0.66f) else H.dim))
+        }
+        if (value != null) {
+            Spacer(Modifier.width(24.dp))
+            Text(value, style = H.label.copy(color = if (focused) H.onLight else H.dim, fontSize = 16.sp_()), maxLines = 1)
+        }
+    }
+}
+
+/** On or off; OK turns it over. */
+@Composable
+fun ToggleRow(title: String, detail: String, on: Boolean, key: String = title, onChange: (Boolean) -> Unit) =
+    SettingRow(title, detail, if (on) "On" else "Off", key) { onChange(!on) }
+
+/** One of a few; OK moves to the next, round to the first after the last. */
+@Composable
+fun <T> ChoiceRow(title: String, detail: String, options: List<T>, current: T, label: (T) -> String, key: String = title, onPick: (T) -> Unit) =
+    SettingRow(title, detail, label(current), key) {
+        val i = options.indexOf(current)
+        onPick(options[(i + 1).mod(options.size)])
+    }
+
+/** Opens a page under this one; [value] is its summary, shown before the ›. */
+@Composable
+fun PageRow(title: String, detail: String, value: String?, nav: SettingsNav, step: SettingsStep, key: String = title) =
+    SettingRow(title, detail, listOfNotNull(value, "›").joinToString("  "), key) { nav.open(step, from = key) }
+
+/** A heading over a few rows of a page. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+fun SettingsHeading(text: String) {
+    Text(
+        text.uppercase(),
+        style = H.caption.copy(color = H.faint, fontSize = 12.sp_(), fontWeight = FontWeight.SemiBold, letterSpacing = TextUnit(1.4f, TextUnitType.Sp)),
+        modifier = Modifier.padding(start = 20.dp, top = 22.dp, bottom = 2.dp),
+    )
+}
+
+/** A few words on a page, read rather than pressed. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+fun SettingsNote(text: String) {
+    Text(text, style = H.body.copy(color = H.dim), modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+}
+
+/**
+ * Signing out, disconnecting and removing ask for a second press: one stray press on a remote
+ * shouldn't undo what only a phone or computer can redo. The first press arms the row for 4 s.
+ */
+class Twice internal constructor() {
+    internal var armed by mutableStateOf<String?>(null)
+
+    fun label(id: String, label: String): String = if (armed == id) "Press again to ${label.replaceFirstChar { it.lowercase() }}" else label
+
+    fun press(id: String, act: () -> Unit) {
+        if (armed == id) { armed = null; act() } else armed = id
+    }
+}
+
+@Composable
+fun rememberTwice(): Twice {
+    val t = remember { Twice() }
+    LaunchedEffect(t.armed) { if (t.armed != null) { kotlinx.coroutines.delay(4_000); t.armed = null } }
+    return t
+}
+
+/** A page that no longer exists (a profile removed elsewhere, say): back up to the one above. */
+@Composable
+internal fun GonePage(nav: SettingsNav) {
+    LaunchedEffect(Unit) { nav.up() }
+}
