@@ -405,11 +405,15 @@ data class Stream(
 
 private val DV_WORD = Regex("\\bdv\\b")
 
-/** Playable streams first, then by [Stream.score], each scored once; ties keep the addons' order. */
-internal fun ranked(streams: List<Stream>, device: DeviceProfile): List<Stream> =
+/**
+ * Playable streams first, then by [Stream.score], each scored once; ties keep the addons' order.
+ * Then this TV's [choice] (SourcePrefs.kt): its quality first, and what it can't play left out.
+ */
+internal fun ranked(streams: List<Stream>, device: DeviceProfile, choice: SourceChoice = SourceChoice()): List<Stream> =
     streams.map { it to it.score(device) }
         .sortedWith(compareByDescending<Pair<Stream, Int>> { it.first.playable }.thenByDescending { it.second })
         .map { it.first }
+        .let { applyChoice(it, choice, device) }
 
 /** A subtitle file an addon offers: Stremio's `{ id, url, lang }`, `lang` most often ISO 639-2 ("eng"). */
 data class AddonSubtitle(val id: String, val url: String, val lang: String, val addon: String)
@@ -666,49 +670,63 @@ object Stremio {
         "duration" to JsonPrimitive(0), "video_id" to JsonNull, "watched" to JsonNull, "lastVidReleased" to JsonNull, "noNotif" to JsonPrimitive(false),
     )
 
-    suspend fun addons(authKey: String): List<Addon> {
-        val list = call("addonCollectionGet", buildJsonObject {
+    /** The account's addon collection as Stremio keeps it: in order, each descriptor whole. */
+    suspend fun addonCollection(authKey: String): List<JsonObject> =
+        call("addonCollectionGet", buildJsonObject {
             put("authKey", authKey)
             put("update", true)
-        }).jsonObject["addons"]?.jsonArray ?: return emptyList()
-        return list.mapNotNull { el ->
+        }).jsonObject["addons"]?.jsonArray.orEmpty().mapNotNull { it as? JsonObject }
+
+    /**
+     * Writes the whole collection back, as stremio-core's AddonCollectionSet does; its order is the
+     * order addons are asked in. Never empty: Stremio would take that as every addon removed.
+     */
+    suspend fun addonCollectionSet(authKey: String, addons: List<JsonObject>) {
+        require(addons.isNotEmpty()) { "an empty addon collection" }
+        call("addonCollectionSet", buildJsonObject {
+            put("type", "AddonCollectionSet")
+            put("authKey", authKey)
+            put("addons", JsonArray(addons))
+        })
+    }
+
+    suspend fun addons(authKey: String): List<Addon> = addonCollection(authKey).mapNotNull(::addonOf)
+
+    /** An installed addon as the app asks it for titles, sources and subtitles; null when its descriptor can't be read. */
+    fun addonOf(o: JsonObject): Addon? = runCatching {
+        val url = o["transportUrl"]!!.jsonPrimitive.content
+        val m = o["manifest"]!!.jsonObject
+        val topTypes = m["types"]?.jsonArray?.map { it.jsonPrimitive.content }
+        val topPrefixes = m["idPrefixes"]?.jsonArray?.map { it.jsonPrimitive.content }
+        val resources = m["resources"]!!.jsonArray.map { r ->
+            if (r is JsonPrimitive) {
+                Addon.Resource(r.content, topTypes, topPrefixes)
+            } else {
+                val ro = r.jsonObject
+                Addon.Resource(
+                    ro["name"]!!.jsonPrimitive.content,
+                    ro["types"]?.jsonArray?.map { it.jsonPrimitive.content } ?: topTypes,
+                    ro["idPrefixes"]?.jsonArray?.map { it.jsonPrimitive.content } ?: topPrefixes,
+                )
+            }
+        }
+        val catalogs = m["catalogs"]?.jsonArray.orEmpty().mapNotNull { c ->
             runCatching {
-                val o = el.jsonObject
-                val url = o["transportUrl"]!!.jsonPrimitive.content
-                val m = o["manifest"]!!.jsonObject
-                val topTypes = m["types"]?.jsonArray?.map { it.jsonPrimitive.content }
-                val topPrefixes = m["idPrefixes"]?.jsonArray?.map { it.jsonPrimitive.content }
-                val resources = m["resources"]!!.jsonArray.map { r ->
-                    if (r is JsonPrimitive) {
-                        Addon.Resource(r.content, topTypes, topPrefixes)
-                    } else {
-                        val ro = r.jsonObject
-                        Addon.Resource(
-                            ro["name"]!!.jsonPrimitive.content,
-                            ro["types"]?.jsonArray?.map { it.jsonPrimitive.content } ?: topTypes,
-                            ro["idPrefixes"]?.jsonArray?.map { it.jsonPrimitive.content } ?: topPrefixes,
-                        )
-                    }
-                }
-                val catalogs = m["catalogs"]?.jsonArray.orEmpty().mapNotNull { c ->
-                    runCatching {
-                        val co = c.jsonObject
-                        val extra = co["extra"]?.jsonArray.orEmpty().map { it.jsonObject }
-                        val required = extra.filter { it["isRequired"]?.jsonPrimitive?.booleanOrNull == true }.map { it["name"]?.jsonPrimitive?.contentOrNull } +
-                            co["extraRequired"]?.jsonArray.orEmpty().map { it.jsonPrimitive.contentOrNull }
-                        val genre = extra.firstOrNull { it["name"]?.jsonPrimitive?.contentOrNull == "genre" }
-                        Catalog(
-                            type = co["type"]!!.jsonPrimitive.content, id = co["id"]!!.jsonPrimitive.content,
-                            name = co["name"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-                            genres = genre?.get("options")?.jsonArray.orEmpty().mapNotNull { it.jsonPrimitive.contentOrNull },
-                            browsable = required.isEmpty(),
-                        )
-                    }.getOrNull()
-                }
-                Addon(url.removeSuffix("/manifest.json"), m["name"]?.jsonPrimitive?.contentOrNull ?: "Addon", resources, catalogs)
+                val co = c.jsonObject
+                val extra = co["extra"]?.jsonArray.orEmpty().map { it.jsonObject }
+                val required = extra.filter { it["isRequired"]?.jsonPrimitive?.booleanOrNull == true }.map { it["name"]?.jsonPrimitive?.contentOrNull } +
+                    co["extraRequired"]?.jsonArray.orEmpty().map { it.jsonPrimitive.contentOrNull }
+                val genre = extra.firstOrNull { it["name"]?.jsonPrimitive?.contentOrNull == "genre" }
+                Catalog(
+                    type = co["type"]!!.jsonPrimitive.content, id = co["id"]!!.jsonPrimitive.content,
+                    name = co["name"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                    genres = genre?.get("options")?.jsonArray.orEmpty().mapNotNull { it.jsonPrimitive.contentOrNull },
+                    browsable = required.isEmpty(),
+                )
             }.getOrNull()
         }
-    }
+        Addon(url.removeSuffix("/manifest.json"), m["name"]?.jsonPrimitive?.contentOrNull ?: "Addon", resources, catalogs)
+    }.getOrNull()
 
     /** A catalog's path with its extras, as addons expect them ("top/genre=Sci-Fi&skip=50"). */
     fun catalogPath(id: String, genre: String? = null, skip: Int = 0): String {
@@ -747,7 +765,7 @@ object Stremio {
     }
 
     /** Streams from every installed addon that serves this title, best first. */
-    suspend fun streams(addons: List<Addon>, type: String, id: String, device: DeviceProfile): List<Stream> = withContext(Dispatchers.Default) {
+    suspend fun streams(addons: List<Addon>, type: String, id: String, device: DeviceProfile, choice: SourceChoice = SourceChoice()): List<Stream> = withContext(Dispatchers.Default) {
         // Off the main thread: a popular episode has hundreds of streams to read and rank.
         addons.filter { it.serves("stream", type, id) }.map { addon ->
             async {
@@ -767,7 +785,7 @@ object Stremio {
                         }
                 }.getOrDefault(emptyList())
             }
-        }.awaitAll().flatten().let { ranked(it, device) }
+        }.awaitAll().flatten().let { ranked(it, device, choice) }
     }
 
     /** Subtitles from every installed addon that serves them for this title or episode. */
