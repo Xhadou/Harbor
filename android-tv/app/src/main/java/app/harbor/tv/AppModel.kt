@@ -428,6 +428,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Profiles, what other profiles may do, and a Harbor account made here (SettingsAccount.kt). */
+    val accountEdits = AccountEdits(this, prefs)
+
     fun signInHarbor(username: String, password: String) {
         if (busy) return
         busy = true
