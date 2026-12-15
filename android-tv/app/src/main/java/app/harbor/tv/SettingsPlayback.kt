@@ -26,6 +26,11 @@ private fun PlaybackTop(model: AppModel, nav: SettingsNav) {
     ToggleRow("Next episode", "Starts by itself when an episode ends", model.autoPlayNext()) {
         model.setSetting("autoPlayNextEpisode" to JsonPrimitive(it))
     }
+    ChoiceRow(
+        "Next episode prompt",
+        "When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start",
+        LEADS, model.nextEpisodeLeadSec().takeIf { it in LEADS } ?: -1, ::leadLabel,
+    ) { model.setSetting("nextEpisodeLeadSec" to JsonPrimitive(it)) }
     PageRow("Skipping", "Intros, recaps and credits", skippingSummary(model), nav, SettingsStep("skipping", "Skipping"))
     ChoiceRow("Picture", "How the picture fills the screen", Fit.entries, model.fit(), { it.label }) {
         model.setSetting("cropMode" to JsonPrimitive(it.key))
@@ -39,6 +44,18 @@ private fun PlaybackTop(model: AppModel, nav: SettingsNav) {
         if (model.tvSettings.trailers == TrailerMode.Off) "The Trailer button on a title still plays one" else "In the hero, an opened card and behind a title",
         model.tvSettings.trailers.label,
     ) { model.tvSettings.nextTrailers() }
+}
+
+/** The Mac's choices (up-next-tab.tsx): -1 is Auto, 4% of the episode within 15 to 45 s; 0 is off. */
+private val LEADS = listOf(-1, 0, 30, 45, 60, 90, 120)
+
+private fun leadLabel(sec: Int) = when (sec) {
+    -1 -> "Auto"
+    0 -> "Off"
+    60 -> "1 min"
+    90 -> "1.5 min"
+    120 -> "2 min"
+    else -> "$sec s"
 }
 
 private fun startSpeed(s: Float) = if (s == 1f) "Normal" else speedLabel(s)
