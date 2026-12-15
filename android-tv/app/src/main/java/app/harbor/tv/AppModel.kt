@@ -553,6 +553,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val own = vault.stremioKey(sourceOf(p))
         activeKey = own ?: authKey
         vaultLogin = own != null
+        // A Stremio login made on this TV before its Harbor account: the primary profile takes
+        // it, sealed, as signIn seals one made after, so the profile's other devices get it too.
+        if (own == null && authKey != null && harbor.signedIn && sourceOf(p) == primarySyncId && vault.status() == VaultStatus.Ready) adoptTvLogin(p)
         continueWatching = emptyList()
         newEpisodes = emptyList()
         newEpisodesFound = emptyList()
@@ -576,6 +579,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             if (harbor.signedIn) runCatching { pullAccount() }
             if (active?.syncId == p.syncId) loadHome()
+        }
+    }
+
+    private fun adoptTvLogin(p: TvProfile) {
+        val key = authKey ?: return
+        val into = sourceOf(p)
+        viewModelScope.launch {
+            val user = Stremio.user(key) ?: return@launch
+            val sealed = runCatching { vault.adoptStremio(into, key, user) }.getOrDefault(false)
+            if (sealed && active?.syncId == p.syncId) vaultLogin = true
         }
     }
 

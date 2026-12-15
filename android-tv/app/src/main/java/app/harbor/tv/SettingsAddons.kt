@@ -4,7 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.unit.dp
 import kotlinx.serialization.json.JsonObject
 
@@ -175,7 +179,10 @@ private fun CataloguePage(addons: AddonCollection, nav: SettingsNav) {
                     val now = addons.catalog as? CatalogResult.Loaded ?: return@Column
                     val installed = addons.list.orEmpty()
                     val installedIds = installed.mapNotNull(AddonManager::idOf).toSet()
-                    val (official, community) = now.addons.partition { it.official }
+                    // The rows come six a frame: 130 at once held the Hisense's first frame for most of a second.
+                    var shown by remember(now) { mutableStateOf(12) }
+                    LaunchedEffect(now) { while (shown < now.addons.size) { withFrameNanos {}; shown += 6 } }
+                    val (official, community) = now.addons.take(shown).partition { it.official }
                     if (official.isNotEmpty()) SettingsHeading("Stremio's own")
                     official.forEach { CatalogueRow(it, addons, installed, installedIds, nav) }
                     if (community.isNotEmpty()) SettingsHeading("From the community")

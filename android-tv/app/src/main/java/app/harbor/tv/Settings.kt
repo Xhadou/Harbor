@@ -121,6 +121,12 @@ class SettingsNav {
     /** The row that opened the page just left by [up], if it said. */
     fun returnKey(): String? = lastReturn
 
+    /** A page's title as the path shows it, once what it is named after (a profile) is renamed. */
+    fun retitle(key: String, title: String) {
+        val i = steps.indexOfFirst { it.key == key }
+        if (i >= 0 && steps[i].title != title) steps[i] = steps[i].copy(title = title)
+    }
+
     /** A key unique to the page on screen, for its rows' focus. */
     fun pageId(): String = (listOf(topic.name) + steps.map { it.key }).joinToString("/")
 }
@@ -364,5 +370,6 @@ private fun LayerSwap(target: PageView, depth: Int, modifier: Modifier, content:
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
             .onPreviewKeyEvent { shown.id != target.id && depth > 0 },
-    ) { content(shown) }
+        // The same page, retitled, is still the same page: drawn as it is now.
+    ) { content(if (shown.id == target.id) target else shown) }
 }
