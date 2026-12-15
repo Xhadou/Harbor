@@ -80,8 +80,9 @@ fun AskPage(model: AppModel, ask: Ask, onAnswer: (Map<String, String>) -> Unit) 
     var answered by remember(ask) { mutableStateOf(false) }
     // Set once the service has failed to answer, not while it is still being asked.
     var unreachable by remember(ask) { mutableStateOf(false) }
+    var attempt by remember(ask) { mutableStateOf(0) }
     fun answer(a: Map<String, String>) { if (!answered) { answered = true; onAnswer(a) } }
-    LaunchedEffect(ask) {
+    LaunchedEffect(ask, attempt) {
         while (!answered) {
             val began = System.currentTimeMillis()
             val s = model.handover.open(ask)
@@ -122,7 +123,22 @@ fun AskPage(model: AppModel, ask: Ask, onAnswer: (Map<String, String>) -> Unit) 
                 }
                 ask.help?.let { SettingsNote(it) }
             }
-            is SignInAsk -> SoftSwap(unreachable) { if (it) SettingsNote("This needs your phone, and Harbor's service can't be reached right now. Check the connection, then try again.") }
+            // Only a phone can answer, so one row keeps the focus on the page and says what's happening.
+            // One row, not one per state: a focused row swapped for another loses the focus to the rail.
+            is SignInAsk -> {
+                val s = session
+                val (title, detail, value) = when {
+                    unreachable -> Triple("Try again", "This needs your phone, and Harbor's service couldn't be reached. Check the connection first.", null)
+                    s == null -> Triple("Getting a code for your phone…", "", null)
+                    else -> Triple("Waiting for your phone", "Scan the code, or open the address and type the code in", "Cancel")
+                }
+                SettingRow(title, detail, value, key = "ask-phone") {
+                    when {
+                        unreachable -> { unreachable = false; attempt++ }
+                        s != null -> model.settingsNav.up()
+                    }
+                }
+            }
         }
     }
 }
