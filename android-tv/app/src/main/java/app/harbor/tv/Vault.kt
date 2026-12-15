@@ -277,6 +277,18 @@ class Vault(
     suspend fun writeStremio(syncId: String, authKey: String, user: JsonObject): Boolean =
         editSealed(syncId, "vault") { it["stremio"] = buildJsonObject { put("authKey", authKey); put("user", user) } }
 
+    /**
+     * Seals a Stremio sign-in this TV made before its Harbor account into a profile that has none
+     * yet, so the profile's other devices sign in with it too. One the profile already has stays:
+     * it may be newer, or another device's.
+     */
+    suspend fun adoptStremio(syncId: String, authKey: String, user: JsonObject): Boolean =
+        editSealedIf(syncId, "vault") { next ->
+            if (next["stremio"] != null) return@editSealedIf false
+            next["stremio"] = buildJsonObject { put("authKey", authKey); put("user", user) }
+            true
+        }
+
     /** The profile's own Stremio sign-in, as its Mac sealed it. */
     fun stremioKey(syncId: String): String? =
         (open(syncId, "vault") as? JsonObject)?.get("stremio")?.let { it as? JsonObject }

@@ -152,7 +152,8 @@ private fun NamePage(model: AppModel, id: String, nav: SettingsNav) {
     // A failed save asks again from the start: the page only ever takes its first answer.
     key(edits.attempt) {
         AskPage(model, TextAsk("Name", "As it shows on Who's watching", listOf(AskField("name", "Name", initial = p.name)))) { a ->
-            edits.change({ v, now -> renameProfile(v, id, a["name"].orEmpty(), now) }) { nav.up() }
+            val name = a["name"].orEmpty()
+            edits.change({ v, now -> renameProfile(v, id, name, now) }) { nav.retitle("profile:$id", name.trim()); nav.up() }
         }
     }
 }

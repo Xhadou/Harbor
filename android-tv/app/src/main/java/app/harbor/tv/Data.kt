@@ -470,6 +470,10 @@ object Stremio {
         return StremioLogin(r["authKey"]!!.jsonPrimitive.content, r["user"] as? JsonObject)
     }
 
+    /** The account a key belongs to, as `login` gives it; null when the key no longer works. */
+    suspend fun user(authKey: String): JsonObject? =
+        runCatching { call("getUser", buildJsonObject { put("authKey", authKey) }) as? JsonObject }.getOrNull()
+
     suspend fun library(authKey: String): List<LibItem> {
         val ids = call("datastoreMeta", buildJsonObject {
             put("authKey", authKey)
