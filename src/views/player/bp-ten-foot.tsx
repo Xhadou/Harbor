@@ -57,10 +57,12 @@ export type BpTenFootProps = {
   hasNextEpDisplay: boolean;
   nextEp: PlayEpisode | null;
   nextEpMask?: SpoilerMask;
+  autoPlayNext: boolean;
   pillsVisible: boolean;
   allowAutoSkip: boolean;
   onSkip: (sec: number) => void;
   onNextEpisode: () => void;
+  onCountdownNext: () => void;
   onCancelAutoNext: () => void;
   pendingResumeSec: number | null;
   onResume: () => void;
@@ -176,8 +178,10 @@ function BpTenFoot(props: BpTenFootProps) {
             nextEpMask={props.nextEpMask}
             visible={props.pillsVisible && !resuming}
             allowAutoSkip={props.allowAutoSkip}
+            autoPlay={props.autoPlayNext}
             onSkip={props.onSkip}
             onNextEpisode={props.onNextEpisode}
+            onCountdownNext={props.onCountdownNext}
             onCancelAutoNext={props.onCancelAutoNext}
           />
         </BpPlayerSlot>
@@ -337,10 +341,12 @@ export function BpTenFootLayer({ p }: { p: PlayerOverlayLayersProps }) {
       hasNextEpDisplay={p.hasNextEpDisplay}
       nextEp={p.nextEp}
       nextEpMask={p.nextEpMask}
+      autoPlayNext={p.autoPlayNext}
       pillsVisible={p.pillsVisible}
       allowAutoSkip={p.allowAutoSkip}
       onSkip={p.skipTo}
       onNextEpisode={p.playNext}
+      onCountdownNext={p.onCountdownNext}
       onCancelAutoNext={() => p.setAutoNextCancelled(true)}
       pendingResumeSec={p.pendingResumeSec}
       onResume={() => p.acknowledgeResume("resume")}

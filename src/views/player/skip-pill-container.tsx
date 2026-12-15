@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePlaybackPosition } from "@/lib/player/playback-clock";
+import { nextEpisodeLead, upNextFrom, upNextPlan, upNextSecondsLeft } from "@/lib/player/up-next";
 import { SkipPill } from "@/components/player/skip-pill";
 import { BpSkipPill } from "@/views/big-picture/player/bp-skip-pill";
 import { activeSegment, type SkipSegment } from "@/lib/skip-intro";
@@ -8,11 +9,7 @@ import { useSettings } from "@/lib/settings";
 import type { SpoilerMask } from "@/lib/spoilers";
 import type { PlayEpisode } from "@/lib/view";
 
-export function nextEpisodeLead(setting: number, durationSec: number): number {
-  if (setting === 0) return 0;
-  if (setting > 0) return setting;
-  return Math.min(45, Math.max(15, Math.round(durationSec * 0.04)));
-}
+export { nextEpisodeLead };
 
 export function SkipPillContainer({
   engine,
@@ -25,9 +22,11 @@ export function SkipPillContainer({
   nextEpMask,
   visible,
   allowAutoSkip = true,
+  autoPlay,
   tenFoot = false,
   onSkip,
   onNextEpisode,
+  onCountdownNext,
   onCancelAutoNext,
 }: {
   engine: "html5" | "mpv";
@@ -41,36 +40,81 @@ export function SkipPillContainer({
   nextEpMask?: SpoilerMask;
   visible: boolean;
   allowAutoSkip?: boolean;
+  /** The Up Next card counts down and starts the next episode itself. */
+  autoPlay: boolean;
   /** Swap the mouse pill for the D-pad one. All the timing logic is shared. */
   tenFoot?: boolean;
   onSkip: (sec: number) => void;
   onNextEpisode: () => void;
+  /** The player's auto-next path, so "Are you still watching?" applies to it. */
+  onCountdownNext: () => void;
   onCancelAutoNext: () => void;
 }) {
   const { settings } = useSettings();
   const positionSec = usePlaybackPosition();
   const realActiveSkip = activeSegment(skipSegments, positionSec);
   const leadSec = nextEpisodeLead(settings.nextEpisodeLeadSec, durationSec);
-  const syntheticOutro = useMemo(() => {
-    if (realActiveSkip) return null;
-    if (!hasNextEpisode) return null;
-    if (durationSec <= 0) return null;
-    if (leadSec <= 0) return null;
-    const remaining = durationSec - positionSec;
-    if (remaining > leadSec || remaining < 0.5) return null;
-    const hasRealOutro = skipSegments.some((s) => s.kind === "outro");
-    if (hasRealOutro) return null;
-    return {
-      kind: "outro" as const,
-      startSec: Math.max(0, durationSec - leadSec),
-      endSec: durationSec,
-      source: "chapters" as const,
-    };
-  }, [realActiveSkip, hasNextEpisode, durationSec, positionSec, skipSegments, leadSec]);
-  const remainingSec = Math.max(0, durationSec - positionSec);
+  const hasNext = hasNextEpisode && hasNextEpDisplay && nextEp != null && !skipped.upNextKept;
+  const plan = useMemo(
+    () =>
+      upNextPlan({
+        segments: skipSegments,
+        durationSec,
+        leadSec,
+        hasNext,
+        autoPlay,
+        autoSkipOutro: settings.autoSkipOutro,
+      }),
+    [skipSegments, durationSec, leadSec, hasNext, autoPlay, settings.autoSkipOutro],
+  );
+  const upNextShowing =
+    plan != null && positionSec >= plan.showAtSec && positionSec < durationSec - 0.5;
+  const shownAtSec = Math.min(skipped.upNextShownAtSec ?? positionSec, positionSec);
+  const secondsLeft =
+    plan && upNextShowing
+      ? upNextSecondsLeft(upNextFrom(plan, shownAtSec), positionSec, durationSec)
+      : null;
+  const upNextSegment = useMemo<SkipSegment | null>(() => {
+    if (!plan) return null;
+    const credits = plan.atCredits
+      ? skipSegments.find((s) => s.kind === "outro" && s.startSec === plan.showAtSec)
+      : undefined;
+    return (
+      credits ?? {
+        kind: "outro",
+        startSec: plan.showAtSec,
+        endSec: durationSec,
+        source: "chapters",
+      }
+    );
+  }, [plan, skipSegments, durationSec]);
+
+  useEffect(() => {
+    if (!plan) return;
+    if (upNextShowing) {
+      if (skipped.upNextShownAtSec == null || positionSec < skipped.upNextShownAtSec)
+        skipped.upNextShownAtSec = positionSec;
+    } else if (positionSec < plan.showAtSec) {
+      // Seeking back before the mark re-arms the card, to count in full when it shows again.
+      skipped.upNextShownAtSec = null;
+    }
+  }, [plan, upNextShowing, positionSec, skipped]);
+
+  const countdownDone = upNextShowing && secondsLeft === 0;
+  useEffect(() => {
+    if (!countdownDone || !allowAutoSkip || skipped.upNextFired) return;
+    skipped.upNextFired = true;
+    onCountdownNext();
+  }, [countdownDone, allowAutoSkip, skipped, onCountdownNext]);
 
   useEffect(() => {
     if (!allowAutoSkip || positionSec <= 0 || !realActiveSkip) return;
+    // With a next episode the card is the credits' skip: its countdown starts the episode.
+    // Claiming the credits here keeps Keep watching from turning into a seek past them.
+    if (realActiveSkip.kind === "outro" && plan) {
+      claimAutoSkip(skipped, realActiveSkip);
+      return;
+    }
     const wantSkip =
       (realActiveSkip.kind === "intro" && settings.autoSkipIntro) ||
       (realActiveSkip.kind === "recap" && settings.autoSkipRecap) ||
@@ -87,6 +131,7 @@ export function SkipPillContainer({
     allowAutoSkip,
     positionSec,
     realActiveSkip,
+    plan,
     skipped,
     onSkip,
   ]);
@@ -126,16 +171,24 @@ export function SkipPillContainer({
   }, [buttonKey]);
   const skipHidden =
     buttonKey != null && (buttonKey === autoHiddenKey || dismissedKeys.has(buttonKey));
-  const displaySkip = settings.showSkipButton && !skipHidden ? realActiveSkip : null;
-  const activeSkip = displaySkip ?? syntheticOutro;
+  // The card and the skip pill never show together; the card wins. With a next episode the
+  // credits only ever show as the card.
+  const displaySkip =
+    settings.showSkipButton &&
+    !skipHidden &&
+    !upNextShowing &&
+    !(plan && realActiveSkip?.kind === "outro")
+      ? realActiveSkip
+      : null;
+  const activeSkip = upNextShowing ? upNextSegment : displaySkip;
 
   const shared = {
     segment: activeSkip,
-    hasNextEp: hasNextEpDisplay && leadSec > 0,
+    hasNextEp: plan != null,
     nextEp,
     nextEpMask,
-    remainingSec,
-    leadSec,
+    secondsLeft,
+    countdownSec: plan?.countdownSec ?? null,
     visible,
     onSkip: () => {
       if (!activeSkip) return;
@@ -143,7 +196,10 @@ export function SkipPillContainer({
       onSkip(activeSkip.endSec);
     },
     onNextEpisode,
-    onCancelAutoNext,
+    onCancelAutoNext: () => {
+      skipped.upNextKept = true;
+      onCancelAutoNext();
+    },
     onDismiss:
       displaySkip && buttonKey
         ? () => setDismissedKeys((prev) => new Set(prev).add(buttonKey))

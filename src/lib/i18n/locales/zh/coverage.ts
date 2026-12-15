@@ -803,6 +803,8 @@ const coverage: Record<string, string> = {
     "下载电影或剧集后，它会显示在此处，并展示下载进度和离线状态。",
   "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
     "在 Harbor 不了解的网站上查找播放源的小脚本，从你选择的仓库安装。",
+  "When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start.":
+    "不知道片尾字幕的时间时，“即将播放”卡片在一集结束前多久出现。知道时间时，它会在片尾字幕开始时出现。",
 };
 
 export default coverage;

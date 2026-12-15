@@ -26,10 +26,12 @@ export const ToolsLayer = memo(function ToolsLayer({
   hasNextEpDisplay,
   nextEp,
   nextEpMask,
+  autoPlayNext,
   pillsVisible,
   allowAutoSkip,
   onSkip,
   onNextEpisode,
+  onCountdownNext,
   onCancelAutoNext,
   showChrome,
   ab,
@@ -52,10 +54,12 @@ export const ToolsLayer = memo(function ToolsLayer({
   hasNextEpDisplay: boolean;
   nextEp: PlayEpisode | null;
   nextEpMask: SkipProps["nextEpMask"];
+  autoPlayNext: boolean;
   pillsVisible: boolean;
   allowAutoSkip: boolean;
   onSkip: (sec: number) => void;
   onNextEpisode: () => void;
+  onCountdownNext: () => void;
   onCancelAutoNext: () => void;
   showChrome: boolean;
   ab: QuickToolsProps["ab"];
@@ -82,8 +86,10 @@ export const ToolsLayer = memo(function ToolsLayer({
             nextEpMask={nextEpMask}
             visible={pillsVisible}
             allowAutoSkip={allowAutoSkip}
+            autoPlay={autoPlayNext}
             onSkip={onSkip}
             onNextEpisode={onNextEpisode}
+            onCountdownNext={onCountdownNext}
             onCancelAutoNext={onCancelAutoNext}
           />
         )}

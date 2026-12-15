@@ -1,4 +1,4 @@
-import { ChevronsRight, FastForward, X } from "lucide-react";
+import { FastForward, X } from "lucide-react";
 import { Play } from "@/components/icons/play-filled";
 import { AdSkipIcon } from "@/components/icons/adskip-icon";
 import { useEffect, useState } from "react";
@@ -16,10 +16,10 @@ export function SkipPill({
   hasNextEp,
   nextEp,
   nextEpMask,
-  remainingSec,
-  leadSec,
+  secondsLeft,
+  countdownSec,
   visible,
-  countdownSec = 0,
+  hideCountdownSec = 0,
   onSkip,
   onNextEpisode,
   onCancelAutoNext,
@@ -30,10 +30,11 @@ export function SkipPill({
   hasNextEp: boolean;
   nextEp: PlayEpisode | null;
   nextEpMask?: SpoilerMask;
-  remainingSec: number;
-  leadSec?: number;
+  /** The Up Next card's seconds to the next episode; null when it doesn't count. */
+  secondsLeft: number | null;
+  countdownSec: number | null;
   visible: boolean;
-  countdownSec?: number;
+  hideCountdownSec?: number;
   onSkip: () => void;
   onNextEpisode: () => void;
   onCancelAutoNext?: () => void;
@@ -43,9 +44,9 @@ export function SkipPill({
   const [mounted, setMounted] = useState<SkipSegment | null>(segment);
   const [show, setShow] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const hasCountdown = countdownSec > 0;
+  const hasCountdown = hideCountdownSec > 0;
   const hasNextEpisodeTarget = hasNextEp && !!nextEp;
-  const [timeLeft, setTimeLeft] = useState(hasCountdown ? countdownSec : 0);
+  const [timeLeft, setTimeLeft] = useState(hasCountdown ? hideCountdownSec : 0);
   const isMountedOutroNext = mounted?.kind === "outro" && hasNextEpisodeTarget;
   const shouldCountdown = hasCountdown && !isMountedOutroNext;
 
@@ -53,7 +54,7 @@ export function SkipPill({
     if (segment) {
       setMounted(segment);
       const isNextEpisodePrompt = segment.kind === "outro" && hasNextEpisodeTarget;
-      setTimeLeft(hasCountdown && !isNextEpisodePrompt ? countdownSec : 0);
+      setTimeLeft(hasCountdown && !isNextEpisodePrompt ? hideCountdownSec : 0);
       const id = window.requestAnimationFrame(() => setShow(true));
       return () => window.cancelAnimationFrame(id);
     }
@@ -65,7 +66,7 @@ export function SkipPill({
     segment?.startSec,
     segment?.endSec,
     hasCountdown,
-    countdownSec,
+    hideCountdownSec,
     hasNextEpisodeTarget,
   ]);
 
@@ -88,17 +89,13 @@ export function SkipPill({
 
   if (!mounted) return null;
 
-  const isOutroNext = mounted.kind === "outro" && hasNextEp && !!nextEp;
-  const finalLeadSec = typeof leadSec === "number" && leadSec > 0 ? leadSec : 15;
-  const inCountdownWindow = isOutroNext && remainingSec > 0 && remainingSec <= finalLeadSec;
-
-  if (isOutroNext && inCountdownWindow && nextEp) {
+  if (mounted.kind === "outro" && hasNextEp && nextEp) {
     return (
       <UpNextCard
         ep={nextEp}
         mask={nextEpMask}
-        remainingSec={remainingSec}
-        leadSec={finalLeadSec}
+        secondsLeft={secondsLeft}
+        countdownSec={countdownSec}
         visible={visible && show}
         onPlay={onNextEpisode}
         onCancel={onCancelAutoNext}
@@ -113,14 +110,10 @@ export function SkipPill({
       ? t("Skip Intro")
       : mounted.kind === "recap"
         ? t("Skip Recap")
-        : isOutroNext
-          ? t("Next Episode")
-          : t("Skip Credits");
-  const action = isOutroNext ? onNextEpisode : onSkip;
-  const Icon = isOutroNext ? ChevronsRight : FastForward;
+        : t("Skip Credits");
   const isMpv = engine === "mpv";
   const countdownProgress = shouldCountdown
-    ? Math.max(0, Math.min(1, 1 - timeLeft / countdownSec))
+    ? Math.max(0, Math.min(1, 1 - timeLeft / hideCountdownSec))
     : 0;
 
   return (
@@ -155,13 +148,13 @@ export function SkipPill({
         >
           <button
             type="button"
-            onClick={action}
+            onClick={onSkip}
             className="inline-flex h-full w-full items-center gap-2 rounded-full bg-transparent px-5 pb-[2px] text-[14px] font-semibold text-white transition-transform active:scale-[0.97]"
           >
             {isAd ? (
               <AdSkipIcon className="h-[18px] w-[18px]" />
             ) : (
-              <Icon size={18} strokeWidth={2.2} />
+              <FastForward size={18} strokeWidth={2.2} />
             )}
             {label}
           </button>
@@ -181,7 +174,7 @@ export function SkipPill({
           </div>
         )}
       </div>
-      {onDismiss && !isOutroNext && (
+      {onDismiss && (
         <ThreeLiquidGlassSurface
           radius="9999px"
           shaderRadius={0.48}
@@ -219,23 +212,24 @@ export function SkipPill({
 function UpNextCard({
   ep,
   mask,
-  remainingSec,
-  leadSec,
+  secondsLeft,
+  countdownSec,
   visible,
   onPlay,
   onCancel,
 }: {
   ep: PlayEpisode;
   mask?: SpoilerMask;
-  remainingSec: number;
-  leadSec: number;
+  secondsLeft: number | null;
+  countdownSec: number | null;
   visible: boolean;
   onPlay: () => void;
   onCancel?: () => void;
 }) {
   const t = useT();
-  const seconds = Math.max(0, Math.ceil(remainingSec));
-  const progress = Math.min(1, Math.max(0, 1 - remainingSec / leadSec));
+  const counting = secondsLeft != null && countdownSec != null && countdownSec > 0;
+  const seconds = counting ? Math.max(0, Math.ceil(secondsLeft)) : 0;
+  const progress = counting ? Math.min(1, Math.max(0, 1 - secondsLeft / countdownSec)) : 0;
   const partSeason = splitFranchiseDisplaySeason(parseKitsuId(ep.kitsuStreamId ?? ""));
   const epLabel =
     typeof ep.season === "number" && typeof ep.episode === "number"
@@ -273,7 +267,7 @@ function UpNextCard({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/55">
-                {t("Up next in {s}s", { s: seconds })}
+                {counting ? t("Up next in {s}s", { s: seconds }) : t("Up Next")}
               </div>
               <div className="mt-0.5 truncate text-[13.5px] font-semibold text-white">{title}</div>
               {title !== epLabel && (
@@ -300,15 +294,17 @@ function UpNextCard({
             {t("Play now")}
           </button>
         </div>
-        <div
-          dir="ltr"
-          className="absolute inset-x-0 bottom-0 z-30 h-[3.5px] overflow-hidden bg-white/20"
-        >
+        {counting && (
           <div
-            className="h-full rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.95)] transition-[width] duration-150 ease-linear"
-            style={{ width: `${progress * 100}%` }}
-          />
-        </div>
+            dir="ltr"
+            className="absolute inset-x-0 bottom-0 z-30 h-[3.5px] overflow-hidden bg-white/20"
+          >
+            <div
+              className="h-full rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.95)] transition-[width] duration-150 ease-linear"
+              style={{ width: `${progress * 100}%` }}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

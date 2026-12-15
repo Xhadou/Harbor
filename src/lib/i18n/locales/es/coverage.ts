@@ -833,6 +833,8 @@ const coverage: Record<string, string> = {
     "Descarga una película o un episodio y aparecerá aquí con su progreso y estado sin conexión.",
   "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
     "Pequeños scripts que encuentran fuentes en sitios que Harbor no conoce, instalados desde repositorios que tú eliges.",
+  "When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start.":
+    "Cuándo aparece la tarjeta «A continuación» antes de que termine un episodio, si no se conoce el momento de los créditos. Si se conoce, aparece al empezar los créditos.",
 };
 
 export default coverage;

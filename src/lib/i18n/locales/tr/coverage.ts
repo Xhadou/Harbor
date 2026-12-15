@@ -846,6 +846,8 @@ const coverage: Record<string, string> = {
     "Bir film veya bölüm indirdiğinizde ilerleme ve çevrimdışı durumuyla burada görünür.",
   "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
     "Harbor'ın bilmediği sitelerde yayın bulan, seçtiğiniz depolardan yüklenen küçük betikler.",
+  "When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start.":
+    "Jenerik zamanı bilinmediğinde Sıradaki kartının bölüm bitmeden ne zaman görüneceği. Zaman biliniyorsa kart jenerik başladığında görünür.",
 };
 
 export default coverage;

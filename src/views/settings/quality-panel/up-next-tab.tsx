@@ -116,7 +116,7 @@ export function UpNextTab() {
       <Section
         title={t("Next episode prompt")}
         subtitle={t(
-          "When the Up Next pill appears before an episode ends. Auto scales to the episode length, so short episodes stop prompting so early. Off hides it.",
+          "When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start.",
         )}
       >
         <Segmented

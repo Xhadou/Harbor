@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { hookHarness } from "./helpers/hook-harness.ts";
+import * as upNext from "../src/lib/player/up-next.ts";
 import * as skippedOnce from "../src/lib/skip-intro/skipped-once.ts";
 
 test("a valid zero-start intro waits for playback and remains skippable after resume resolves", () => {
@@ -10,6 +11,7 @@ test("a valid zero-start intro waits for playback and remains skippable after re
   const h = hookHarness("src/views/player/skip-pill-container.tsx", "SkipPillContainer", {
     "react/jsx-runtime": { jsx: (_type: any, props: any) => props },
     "@/lib/player/playback-clock": { usePlaybackPosition: () => position },
+    "@/lib/player/up-next": upNext,
     "@/components/player/skip-pill": { SkipPill() {} },
     "@/views/big-picture/player/bp-skip-pill": { BpSkipPill() {} },
     "@/lib/skip-intro": {
@@ -33,7 +35,9 @@ test("a valid zero-start intro waits for playback and remains skippable after re
     durationSec: 1800,
     hasNextEpisode: false,
     allowAutoSkip: false,
+    autoPlay: true,
     onSkip: (sec: number) => skips.push(sec),
+    onCountdownNext: () => {},
   };
   h.render(args);
   position = 1;

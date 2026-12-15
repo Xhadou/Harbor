@@ -662,6 +662,8 @@ const coverage: Record<string, string> = {
     "영화 또는 에피소드를 다운로드하면 진행률과 오프라인 상태가 여기에 표시됩니다.",
   "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
     "Harbor가 모르는 사이트에서 스트림을 찾는 작은 스크립트로, 직접 선택한 저장소에서 설치합니다.",
+  "When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start.":
+    "크레딧 시점을 알 수 없을 때 에피소드가 끝나기 전 언제 '다음 화' 카드를 표시할지 정합니다. 시점을 알면 크레딧이 시작될 때 표시됩니다.",
 };
 
 export default coverage;

@@ -680,6 +680,8 @@ const coverage: Record<string, string> = {
     "Unduh film atau episode dan item tersebut akan muncul di sini beserta progres dan status offline-nya.",
   "Small scripts that find streams on sites Harbor does not know about, installed from repositories you choose.":
     "Skrip kecil yang menemukan stream di situs yang tidak dikenal Harbor, dipasang dari repositori pilihan Anda.",
+  "When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start.":
+    "Kapan kartu Berikutnya muncul sebelum episode berakhir, jika waktu kredit tidak diketahui. Jika diketahui, kartu muncul saat kredit dimulai.",
 };
 
 export default coverage;
