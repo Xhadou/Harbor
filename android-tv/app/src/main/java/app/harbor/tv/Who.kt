@@ -115,6 +115,12 @@ fun WhoScreen(model: AppModel) {
             Text(if (model.rosterLoading) "Getting your profiles…" else "Harbor has no profiles for this account yet.", style = H.body)
             Spacer(Modifier.height(20.dp))
             FocusButton("Try again", Modifier.focusRequester(first)) { model.refreshRoster() }
+            // An account made on a TV whose first profile didn't get through: one press makes it.
+            if (model.harbor.signedIn && !model.rosterLoading) {
+                Spacer(Modifier.height(12.dp))
+                FocusButton(if (model.accountEdits.working) "Making your profile…" else "Make my profile", Modifier) { model.accountEdits.firstProfile() }
+                SignInError(model.accountEdits.note)
+            }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(36.dp)) {
                 model.profiles.forEachIndexed { i, p ->
@@ -300,9 +306,26 @@ internal fun ProfileFace(p: TvProfile, size: androidx.compose.ui.unit.Dp, modifi
     }
 }
 
-@OptIn(ExperimentalTvMaterial3Api::class)
+/** Signing in to Harbor, or making an account here; a new account's recovery key once it is made. */
 @Composable
 fun HarborLoginScreen(model: AppModel) {
+    val edits = model.accountEdits
+    var creating by remember { mutableStateOf(false) }
+    val stage = when { edits.recovery != null -> 2; creating -> 1; else -> 0 }
+    // Back from the new account's form returns to signing in; from its recovery key, on to its profiles.
+    androidx.activity.compose.BackHandler(enabled = stage != 0) { if (stage == 2) edits.finishSignup() else creating = false }
+    SoftSwap(stage) { s ->
+        when (s) {
+            0 -> HarborSignIn(model) { model.error = null; edits.note = null; creating = true }
+            1 -> HarborSignUp(model) { edits.note = null; creating = false }
+            else -> HarborSignedUp(model, edits.recovery.orEmpty())
+        }
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun HarborSignIn(model: AppModel, onCreate: () -> Unit) {
     var user by remember { mutableStateOf("") }
     var pass by remember { mutableStateOf("") }
     var show by remember { mutableStateOf(false) }
@@ -314,5 +337,43 @@ fun HarborLoginScreen(model: AppModel) {
         SignInError(model.error)
         FocusButton(if (model.busy) "Signing in…" else "Sign in", Modifier.fillMaxWidth(), primary = true) { model.signInHarbor(user, pass) }
         FocusButton(if (show) "Hide password" else "Show password", Modifier.fillMaxWidth()) { show = !show }
+        FocusButton("Create a Harbor account", Modifier.fillMaxWidth(), onClick = onCreate)
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun HarborSignUp(model: AppModel, onSignIn: () -> Unit) {
+    val edits = model.accountEdits
+    var user by remember { mutableStateOf(edits.lastUsername) }
+    var pass by remember { mutableStateOf("") }
+    var again by remember { mutableStateOf("") }
+    var show by remember { mutableStateOf(false) }
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    SignInPage("Create a Harbor account", "Keeps profiles, library and progress in step on every device. The password stays on your devices.", model, first) {
+        Field("Username", user, false, ImeAction.Next, Modifier.focusRequester(first)) { user = it }
+        Field("Password, at least 8 characters", pass, !show, ImeAction.Next, Modifier) { pass = it }
+        Field("Password again", again, !show, ImeAction.Done, Modifier) { again = it }
+        SignInError(edits.note)
+        FocusButton(if (edits.working) "Making your account…" else "Create account", Modifier.fillMaxWidth(), primary = true) { edits.createAccount(user, pass, again) }
+        FocusButton(if (show) "Hide passwords" else "Show passwords", Modifier.fillMaxWidth()) { show = !show }
+        FocusButton("I have an account", Modifier.fillMaxWidth(), onClick = onSignIn)
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun HarborSignedUp(model: AppModel, code: String) {
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    SignInPage(
+        "Your account is ready",
+        if (code.isEmpty()) "Your profiles, library and progress now follow you to every device."
+        else "If you ever forget the password, this recovery key resets it. Write it down: it is shown only once.",
+        model, first,
+    ) {
+        if (code.isNotEmpty()) Text(code, style = H.title.copy(fontSize = 28.sp_()), modifier = Modifier.align(Alignment.CenterHorizontally))
+        FocusButton("Continue", Modifier.fillMaxWidth().focusRequester(first), primary = true) { model.accountEdits.finishSignup() }
     }
 }

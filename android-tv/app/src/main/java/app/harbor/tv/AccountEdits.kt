@@ -1,0 +1,178 @@
+package app.harbor.tv
+
+import android.content.SharedPreferences
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
+
+/**
+ * What Account & profiles changes: the household's profiles on the roster, what other profiles
+ * may do, and a Harbor account made on the TV. One change at a time; what went wrong is in [note].
+ */
+class AccountEdits internal constructor(private val model: AppModel, private val prefs: SharedPreferences) {
+    /** Why the last change didn't go through, in the words to show. */
+    var note by mutableStateOf<String?>(null)
+    var working by mutableStateOf(false)
+        private set
+    /** Counts failed answers, so a page asking again starts afresh. */
+    var attempt by mutableIntStateOf(0)
+        private set
+    /** The new account's recovery key, shown once after it is made; "" when the service sent none. */
+    var recovery by mutableStateOf<String?>(null)
+        private set
+    /** The username last tried for a new account, kept for the next try. */
+    var lastUsername by mutableStateOf("")
+        private set
+    private var seen by mutableIntStateOf(0)
+
+    // ------------------------------------------------------------ who may do what
+
+    private fun primary(): TvProfile? = model.profiles.firstOrNull { it.isPrimary }
+
+    private fun localKey() = "privileges.${model.harbor.accountId}"
+
+    /**
+     * The primary's privileges for the others. Its settings document says, once it carries them;
+     * until then what was last set on this TV, since the Mac keeps them on the machine they were set on.
+     */
+    fun privileges(): SecondaryPrivileges {
+        seen
+        val synced = primary()?.let { model.profileSettings.read(it.syncId) }
+        if (synced?.get(SecondaryPrivileges.SETTING) is JsonObject) return SecondaryPrivileges.from(synced)
+        val local = prefs.getString(localKey(), null)?.let { runCatching { Parser.parseToJsonElement(it) as? JsonObject }.getOrNull() }
+        return SecondaryPrivileges.from(local?.let { JsonObject(mapOf(SecondaryPrivileges.SETTING to it)) })
+    }
+
+    fun allows(what: Capability): Boolean = Permissions.allows(model.active, privileges(), what)
+
+    /** Whether the profile that is on sees `topic` in Settings. */
+    fun topicShown(topic: SettingsTopic): Boolean = Permissions.topicShown(model.active, privileges(), topic)
+
+    fun setPrivilege(field: String, on: Boolean) {
+        val main = primary() ?: return
+        if (!allows(Capability.Permissions)) return
+        val stored = model.profileSettings.read(main.syncId)?.get(SecondaryPrivileges.SETTING) as? JsonObject
+        val next = privileges().with(field, on).toJson(stored)
+        prefs.edit().putString(localKey(), next.toString()).apply()
+        seen++
+        note = null
+        model.viewModelScope.launch {
+            val saved = runCatching { model.profileSettings.write(main.syncId, mapOf(SecondaryPrivileges.SETTING to next)) }.getOrDefault(false)
+            if (!saved) android.util.Log.w("HarborTV", "privileges kept on this TV only")
+            seen++
+        }
+    }
+
+    // ------------------------------------------------------------ PINs (this TV's own)
+
+    fun hasPin(syncId: String): Boolean { seen; return model.pins.has(syncId) }
+
+    fun clearPin(syncId: String) { model.pins.clear(syncId); seen++ }
+
+    // ------------------------------------------------------------ profiles
+
+    /** Sends `edit` (the roster and the time) and adopts what was sent; `after` once it is in. */
+    fun change(edit: (JsonObject, Long) -> JsonObject?, after: () -> Unit = {}) {
+        if (working) return
+        working = true
+        note = null
+        model.viewModelScope.launch {
+            runCatching { model.harbor.editRoster { edit(it, System.currentTimeMillis()) } }
+                .onSuccess { list ->
+                    if (list == null) {
+                        note = "Couldn't change that profile. It may have changed on another device."
+                        attempt++
+                    } else {
+                        adopt(list)
+                        after()
+                    }
+                }
+                .onFailure {
+                    note = (it as? HarborException)?.message ?: "Couldn't save the change. Try again."
+                    attempt++
+                }
+            working = false
+        }
+    }
+
+    private fun adopt(list: List<TvProfile>) {
+        model.profiles = list
+        model.active = model.active?.let { a -> list.firstOrNull { it.syncId == a.syncId } ?: a }
+    }
+
+    fun add(name: String, after: () -> Unit) {
+        val id = newSyncId()
+        val colour = freeColour(model.profiles.map { it.color })
+        change({ v, now -> addProfile(v, id, name, colour, null, now) }, after)
+    }
+
+    fun remove(p: TvProfile, after: () -> Unit) {
+        if (!allows(Capability.OtherProfiles)) return
+        val active = model.active?.syncId
+        change({ v, now -> removeProfile(v, p.syncId, active, now) }) {
+            model.pins.clear(p.syncId)
+            after()
+        }
+    }
+
+    /**
+     * The account's first profile, named after the account, for an account with none. One that
+     * has profiles after all (a roster that didn't arrive) gets nothing added: its own are taken.
+     */
+    fun firstProfile() {
+        val name = model.harbor.username ?: return
+        change({ v, now -> if (parseRoster(v).isNotEmpty()) v else addProfile(v, newSyncId(), name, freeColour(emptyList()), null, now) })
+    }
+
+    // ------------------------------------------------------------ a new Harbor account
+
+    fun createAccount(username: String, password: String, again: String) {
+        if (working) return
+        val name = username.trim()
+        lastUsername = name
+        signupProblem(name, password, again)?.let { note = it; attempt++; return }
+        working = true
+        note = null
+        model.viewModelScope.launch {
+            try {
+                val made = model.harbor.register(name, password)
+                model.vault.rememberPasswordKey(made.wrapKey)
+                // As the Mac's first pull after sign-up: a new vault key, locked with the password.
+                model.harbor.accountId?.let { account ->
+                    runCatching {
+                        val doc = withContext(Dispatchers.Default) {
+                            vaultKeysDoc(VaultCrypto.newVaultKey(), made.wrapKey, account, VaultCrypto.randomCode(VaultCrypto.RECOVERY_CODE_LENGTH))
+                        }
+                        model.harbor.createVaultKeys(doc)
+                    }.onFailure { android.util.Log.w("HarborTV", "vault not set up at sign-up: ${it.javaClass.simpleName}") }
+                }
+                // Who's watching needs someone on the new account; the name can be changed in Settings.
+                runCatching { model.harbor.editRoster { v -> if (parseRoster(v).isNotEmpty()) null else addProfile(v, newSyncId(), name, freeColour(emptyList()), null, System.currentTimeMillis()) } }
+                    .onSuccess { list -> list?.let(::adopt) }
+                    .onFailure { android.util.Log.w("HarborTV", "first profile not made: ${it.javaClass.simpleName}") }
+                recovery = made.recoveryCode.orEmpty()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                note = (e as? HarborException)?.message ?: "Couldn't make the account. Try again."
+                attempt++
+            }
+            working = false
+        }
+    }
+
+    /** After the recovery key was shown: the new account's profiles, as after a sign-in. */
+    fun finishSignup() {
+        recovery = null
+        note = null
+        model.stack.clear()
+        model.stack.add(Screen.Who)
+        model.refreshRoster()
+    }
+}
