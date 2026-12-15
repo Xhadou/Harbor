@@ -1,0 +1,121 @@
+package app.harbor.tv
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.ExperimentalTvMaterial3Api
+import androidx.tv.material3.Text
+import kotlinx.coroutines.launch
+
+/*
+ * Long text on a TV: a key, an addon's address, a new account, a sign-in that needs a browser.
+ * The TV asks; a phone answers through Harbor's service, sealed so only this TV can read it
+ * (PhoneHandover.kt), and the remote can still type it where typing is possible.
+ */
+
+data class AskField(val key: String, val label: String, val secret: Boolean = false, val initial: String = "")
+
+sealed interface Ask {
+    val title: String
+    val hint: String
+}
+
+/** Text to paste or type: the answer maps each field's key to what was given. */
+data class TextAsk(override val title: String, override val hint: String, val fields: List<AskField>, val help: String? = null) : Ask
+
+/** A sign-in only a browser can do ("mal" or "anilist"): the answer carries the service's tokens. */
+data class SignInAsk(override val title: String, override val hint: String, val service: String) : Ask
+
+/** How a phone answers an [Ask]. */
+interface Handover {
+    /** Opens a session for [ask] on Harbor's service, or null when it can't be reached. */
+    suspend fun open(ask: Ask): HandoverSession?
+}
+
+interface HandoverSession {
+    /** The short code shown on the TV, as "K7Q-4MD". */
+    val code: String
+    /** The address the phone opens, which the QR code carries. */
+    val url: String
+    /** The phone's answer, by field key; null when cancelled or expired. */
+    suspend fun await(): Map<String, String>?
+    suspend fun cancel()
+}
+
+/** No phone: only the remote. */
+object NoHandover : Handover {
+    override suspend fun open(ask: Ask): HandoverSession? = null
+}
+
+/**
+ * A page that asks for [ask]: the phone's code beside the fields, which the remote can fill too
+ * (a [SignInAsk] has no fields: only a phone can do it). [onAnswer] gets the first full answer.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+fun AskPage(model: AppModel, ask: Ask, onAnswer: (Map<String, String>) -> Unit) {
+    var session by remember(ask) { mutableStateOf<HandoverSession?>(null) }
+    var answered by remember(ask) { mutableStateOf(false) }
+    fun answer(a: Map<String, String>) { if (!answered) { answered = true; onAnswer(a) } }
+    LaunchedEffect(ask) {
+        val s = model.handover.open(ask) ?: return@LaunchedEffect
+        session = s
+        s.await()?.let(::answer)
+    }
+    // Leaving the page ends the session, so a late answer from the phone lands nowhere.
+    DisposableEffect(ask) { onDispose { session?.let(::cancelLater) } }
+
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(ask.hint, style = H.body.copy(color = H.dim), modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp))
+        session?.let { PhoneArea(it) }
+        when (ask) {
+            is TextAsk -> {
+                if (session != null) SettingsHeading("Or type it with the remote")
+                val values = remember(ask) { mutableStateMapOf<String, String>().apply { ask.fields.forEach { put(it.key, it.initial) } } }
+                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ask.fields.forEachIndexed { i, f ->
+                        Field(
+                            f.label, values[f.key].orEmpty(), f.secret,
+                            if (i == ask.fields.lastIndex) ImeAction.Done else ImeAction.Next,
+                            Modifier.settingsSpot("field:${f.key}"),
+                        ) { values[f.key] = it }
+                    }
+                }
+                val full = ask.fields.all { !values[it.key].isNullOrBlank() }
+                SettingRow("Done", if (full) "" else "Fill in every field first", null, key = "ask-done") {
+                    if (full) answer(ask.fields.associate { it.key to values[it.key].orEmpty().trim() })
+                }
+                ask.help?.let { SettingsNote(it) }
+            }
+            is SignInAsk -> if (session == null) SettingsNote("This needs your phone, and Harbor's service can't be reached right now. Check the connection, then try again.")
+        }
+    }
+}
+
+/** Where the phone comes in: its address and the code to type there. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun PhoneArea(s: HandoverSession) {
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("On your phone, open", style = H.body.copy(color = H.dim))
+        Text(s.url, style = H.label)
+        Text(s.code, style = H.title.copy(fontSize = 26.sp_()))
+    }
+}
+
+@OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
+private fun cancelLater(s: HandoverSession) {
+    kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { s.cancel() } }
+}
