@@ -115,7 +115,7 @@ object Updates {
     }
 
     fun canInstall(context: Context): Boolean =
-        Build.VERSION.SDK_INT < 26 || context.packageManager.canRequestPackageInstalls()
+        context.packageManager.canRequestPackageInstalls()
 
     /** Opens the system page that allows Harbor to install apps. False when this TV has no such page. */
     fun askInstallPermission(context: Context): Boolean = runCatching {

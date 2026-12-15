@@ -15,7 +15,7 @@ android {
 
     defaultConfig {
         applicationId = "app.harbor.tv"
-        minSdk = 24
+        minSdk = 28
         targetSdk = 34
         versionCode = 16
         versionName = "0.9.6"

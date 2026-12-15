@@ -641,10 +641,10 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
                 OptionLine("fit", "Picture", fit.label, "How the picture fills the screen") {
                     fit = Fit.entries[(fit.ordinal + 1) % Fit.entries.size]; model.setFit(fit)
                 },
-                OptionLine("sound", "Sound", sound.label, if (SoundEffects.supported) "On this TV, not through a receiver passed the sound as is" else "Needs Android 9 or later", enabled = SoundEffects.supported) {
+                OptionLine("sound", "Sound", sound.label, "On this TV, not through a receiver passed the sound as is") {
                     sound = SoundProfile.entries[(sound.ordinal + 1) % SoundProfile.entries.size]; model.setSoundProfile(sound)
                 },
-                OptionLine("even", "Even loudness", if (even) "On" else "Off", "Quiet voices up, loud moments down", enabled = SoundEffects.supported) {
+                OptionLine("even", "Even loudness", if (even) "On" else "Off", "Quiet voices up, loud moments down") {
                     even = !even; model.setEvenLoudness(even)
                 },
                 OptionLine("sleep", "Sleep timer", model.sleepTimer.mode.label, model.sleepTimer.detail(sleepNow)) {

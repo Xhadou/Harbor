@@ -112,7 +112,6 @@ class MainActivity : ComponentActivity() {
      * down one tier (remembered for next launch). It only demotes, so the picture never flickers up and down.
      */
     private fun watchFrames() {
-        if (android.os.Build.VERSION.SDK_INT < 24) return
         var seen = 0
         var slow = 0
         val listener = android.view.Window.OnFrameMetricsAvailableListener { _, metrics, _ ->
