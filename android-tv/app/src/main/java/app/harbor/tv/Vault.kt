@@ -38,7 +38,11 @@ data class OwnerRecord(val on: Boolean, val t: Long)
  * key itself sits in the app's private preferences next to the Harbor and Stremio tokens:
  * on a TV those are what an attacker with the app's data would already have.
  */
-class Vault(private val prefs: SharedPreferences, private val harbor: HarborAccount) {
+class Vault(
+    private val prefs: SharedPreferences,
+    private val harbor: HarborAccount,
+    private val sync: SyncDocs = HarborSyncDocs(harbor),
+) {
     private var docs: Map<String, JsonElement> = loadDocs()
 
     private fun loadDocs(): Map<String, JsonElement> = runCatching {
@@ -210,7 +214,7 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
             return JsonObject(VaultCrypto.sealVault(raw, context, packed).mapValues { (_, v) -> if (v is Int) JsonPrimitive(v) else JsonPrimitive(v.toString()) })
         }
         fun bytes(doc: JsonObject) = doc.toString().toByteArray().size
-        var current: JsonObject? = harbor.state().firstOrNull { it.jsonObject["key"]?.jsonPrimitive?.contentOrNull == key }?.jsonObject
+        var current: JsonObject? = sync.state().firstOrNull { it.jsonObject["key"]?.jsonPrimitive?.contentOrNull == key }?.jsonObject
         repeat(4) {
             val rev = current?.get("rev")?.jsonPrimitive?.longOrNull ?: 0L
             val sealed = current?.get("value") as? JsonObject
@@ -226,7 +230,7 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
             val fit = fitForSend(JsonObject(next), System.currentTimeMillis(), budget) { bytes(seal(it)) } ?: throw tooLarge()
             if (fit.dropped > 0) android.util.Log.w("HarborTV", "$key over its size limit: ${fit.dropped} oldest entries left out")
             val doc = seal(fit.payload)
-            current = harbor.push(key, rev, doc) ?: run {
+            current = sync.push(key, rev, doc) ?: run {
                 docs = docs + (key to doc)
                 prefs.edit().putString(DOCS, JsonObject(docs).toString()).apply()
                 return true
@@ -312,6 +316,48 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
         privateContinueOf(open(syncId, "sealed.watching")) { open(syncId, "sealed.watched") }
 
     private fun num(e: JsonElement?): Long? = (e as? JsonPrimitive)?.let { it.longOrNull ?: it.doubleOrNull?.toLong() }
+
+    // ------------------------------------------------------------ settings set on this TV
+
+    /**
+     * Writes the profile's plain `settings` document: `change` gets what the service holds now, or
+     * `seed()` for a profile that has none, and returns the whole next document. The Mac replaces
+     * its copy with what it pulls (layout-sync/sections.ts), so every field goes, not only the
+     * changed ones. Again on a conflict. False when there is no Harbor account to write to; a
+     * failure to send throws a [HarborException].
+     */
+    suspend fun writeSettings(syncId: String, seed: () -> JsonObject, change: (JsonObject) -> JsonObject): Boolean {
+        if (harbor.accountId == null) return false
+        val key = "$syncId:settings"
+        var current: JsonObject? = sync.state().firstOrNull { it.jsonObject["key"]?.jsonPrimitive?.contentOrNull == key }?.jsonObject
+        repeat(4) {
+            val rev = current?.get("rev")?.jsonPrimitive?.longOrNull ?: 0L
+            val next = change(current?.get("value") as? JsonObject ?: seed())
+            if (next.toString().toByteArray().size > SyncLimits.limit(key)) throw tooLarge()
+            current = sync.push(key, rev, next) ?: run {
+                docs = docs + (key to next)
+                prefs.edit().putString(DOCS, JsonObject(docs).toString()).apply()
+                return true
+            }
+        }
+        throw keptRefusing()
+    }
+
+    /**
+     * Puts a key typed on this TV (`tmdbKey` and the other sealed settings) in the profile's vault,
+     * where its Mac keeps its own (vault-section.ts `settings`), or takes it out when null. The Mac
+     * takes a key it doesn't have yet; one it has stays, as with every key it is sent.
+     */
+    suspend fun writeSealedSetting(syncId: String, field: String, value: String?): Boolean =
+        editSealedIf(syncId, "vault") { next ->
+            val settings = ((next["settings"] as? JsonObject) ?: JsonObject(emptyMap())).toMutableMap()
+            val want = value?.takeIf { it.isNotBlank() }
+            if ((settings[field] as? JsonPrimitive)?.contentOrNull == want) return@editSealedIf false
+            if (want == null) settings.remove(field) else settings[field] = JsonPrimitive(want)
+            // As the Mac builds it: no `settings` when nothing in it holds anything.
+            if (settings.isEmpty()) next.remove("settings") else next["settings"] = JsonObject(settings)
+            true
+        }
 
     // ------------------------------------------------------------ recovery key
 
@@ -399,4 +445,16 @@ class Vault(private val prefs: SharedPreferences, private val harbor: HarborAcco
         /** How long a shown code stays good; a new one is asked for a little before. */
         const val CODE_LIFETIME_MS = LINK_TTL_MS - 60_000L
     }
+}
+
+/** The service's documents as the vault reads and writes them; a test hands in its own. */
+interface SyncDocs {
+    suspend fun state(): JsonArray
+    /** Null when taken; otherwise the server's current document, written on a stale revision. */
+    suspend fun push(key: String, baseRev: Long, value: JsonElement?): JsonObject?
+}
+
+private class HarborSyncDocs(private val harbor: HarborAccount) : SyncDocs {
+    override suspend fun state(): JsonArray = harbor.state()
+    override suspend fun push(key: String, baseRev: Long, value: JsonElement?): JsonObject? = harbor.push(key, baseRev, value)
 }
