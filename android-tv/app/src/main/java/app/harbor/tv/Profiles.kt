@@ -116,6 +116,12 @@ class HarborAccount(private val prefs: SharedPreferences) {
             code = again.first
             text = again.second
         }
+        keepSession(code, text, username)
+        return keys.wrapKey
+    }
+
+    /** The session a sign-in or sign-up answered with; returns the answer, or throws its failure. */
+    private fun keepSession(code: Int, text: String, username: String): JsonObject {
         val d = runCatching { Parser.parseToJsonElement(text).jsonObject }.getOrNull()
         val t = d?.get("token")?.jsonPrimitive?.contentOrNull ?: throw apiFailure(code, text)
         // Reset first: a renewal still on its way for the earlier session must not store over this one.
@@ -125,8 +131,59 @@ class HarborAccount(private val prefs: SharedPreferences) {
         prefs.edit().putString("harborToken", t).putString("harborRefresh", refresh)
             .putString("harborUser", d["user"]?.jsonObject?.get("username")?.jsonPrimitive?.contentOrNull ?: username)
             .putString("harborUserId", d["user"]?.jsonObject?.get("id")?.jsonPrimitive?.contentOrNull).apply()
-        return keys.wrapKey
+        return d
     }
+
+    // ------------------------------------------------------------ made and changed on the TV (SettingsAccount.kt)
+
+    /** A new account, and what its password locks the vault key with. */
+    class Registered(val wrapKey: ByteArray, val recoveryCode: String?)
+
+    /**
+     * Makes an account and signs in to it, as identity.ts `registerIdentity` does: the server is
+     * sent what the password proves, never the password.
+     */
+    suspend fun register(username: String, password: String): Registered {
+        val keys = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { passwordKeys(username, password) }
+        val body = buildJsonObject { put("username", username); put("authKey", keys.authKey) }.toString()
+        val (code, text) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val req = Request.Builder().url("$api/identity/api/register")
+                .header("User-Agent", "Mozilla/5.0 (Linux; Android 9) Harbor")
+                .post(body.toRequestBody("application/json".toMediaType())).build()
+            try {
+                Net.client.newCall(req).execute().use { it.code to it.body!!.string() }
+            } catch (e: java.io.IOException) {
+                throw networkFailure()
+            }
+        }
+        val d = keepSession(code, text, username)
+        return Registered(keys.wrapKey, d["recoveryCode"]?.jsonPrimitive?.contentOrNull)
+    }
+
+    /** Sends the account's first `vaultkeys` document; false when the account already has one. */
+    suspend fun createVaultKeys(doc: JsonObject): Boolean = push(VAULT_KEYS, 0L, doc) == null
+
+    /**
+     * Applies `edit` to the roster (an empty one when the account has none yet) and sends it,
+     * again on a conflict, as [setShareWith] does. Null when `edit` refused it (the profile has
+     * gone meanwhile); otherwise the roster as sent.
+     */
+    suspend fun editRoster(edit: (JsonObject) -> JsonObject?): List<TvProfile>? {
+        var current: JsonObject? = state().firstOrNull { keyOf(it) == ROSTER }?.jsonObject
+        repeat(4) {
+            val rev = current?.get("rev")?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: 0L
+            val value = current?.get("value") as? JsonObject ?: JsonObject(emptyMap())
+            val doc = edit(value) ?: return null
+            current = push(ROSTER, rev, doc) ?: run {
+                val roster = parseRoster(doc)
+                prefs.edit().putString("roster", encodeRoster(roster)).apply()
+                return roster
+            }
+        }
+        throw keptRefusing()
+    }
+
+    private val VAULT_KEYS = "account:vaultkeys"
 
     fun signOut() {
         renewals.reset()

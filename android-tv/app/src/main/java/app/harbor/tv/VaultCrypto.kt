@@ -160,6 +160,22 @@ object VaultCrypto {
         return raw.takeIf { it.size == 32 && keyIdOf(it) == kid }
     }
 
+    // ------------------------------------------------------------ a new account's key
+
+    /** vault-crypto.ts `newVaultKey`. */
+    fun newVaultKey(): ByteArray = ByteArray(32).also(random::nextBytes)
+
+    /** vault-crypto.ts `wrapWithPassword`: the key locked with what the password unlocks it with. */
+    fun wrapWithPassword(raw: ByteArray, wrapKey: ByteArray, accountId: String): Sealed =
+        aesSeal(wrapKey, raw, "harbor-vault-password|$accountId")
+
+    /** vault-crypto.ts `wrapWithRecovery`: the salt, and the key locked with the recovery code. */
+    fun wrapWithRecovery(raw: ByteArray, code: String, accountId: String): Pair<String, Sealed> {
+        val label = "harbor-vault-recovery|$accountId"
+        val salt = ByteArray(16).also(random::nextBytes)
+        return toBase64(salt) to aesSeal(hkdf(code.toByteArray(), salt, label), raw, label)
+    }
+
     // ------------------------------------------------------------ linking a device
 
     class LinkRequest(val id: String, val pub: String, val name: String, val at: Long, val mac: String)
