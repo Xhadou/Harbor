@@ -1,8 +1,16 @@
 package app.harbor.tv
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -12,12 +20,14 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import okhttp3.Request
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
 
 /*
- * Intros, recaps and credits to skip, from the same public services the Mac asks
- * (src/lib/skip-intro): AniSkip for Kitsu anime, SkipDB, TheIntroDB and IntroDB.app by IMDb id,
- * then the file's own chapters (Chapters.kt). The Mac's ad source needs its own fingerprints,
+ * Intros, recaps and credits to skip: the file's own titled chapters (Chapters.kt), then the
+ * same public services the Mac asks (src/lib/skip-intro): AniSkip for Kitsu anime, SkipDB,
+ * TheIntroDB and IntroDB.app by IMDb id. The Mac's ad source needs its own fingerprints,
  * which the TV doesn't have.
  */
 
@@ -55,124 +65,229 @@ data class SkipSettings(
 internal fun activeSegment(segments: List<SkipSegment>, positionMs: Long): SkipSegment? =
     segments.firstOrNull { positionMs >= it.startMs && positionMs < it.endMs - 750 }
 
-/** Earlier lists win where segments overlap (mergeSegments on the Mac). */
-internal fun mergeSegments(lists: List<List<SkipSegment>>): List<SkipSegment> {
+/** Where segments come from, best first. Only the file's own titled chapters are sure to fit it. */
+internal enum class SkipSource(val knowsLength: Boolean) {
+    Chapters(true), AniSkip(true), SkipDb(true), TheIntroDb(false), IntroDbApp(false),
+    /** Untitled chapters taken for themes by their place and length: the file's own times, but a guess. */
+    ChapterShapes(true),
+}
+
+/** One source's answer: its segments, the kinds it found out of range for this file's length, or that it failed. */
+internal data class SourceAnswer(
+    val segments: List<SkipSegment> = emptyList(),
+    val outOfRange: Set<SkipKind> = emptySet(),
+    val failed: Boolean = false,
+) {
+    companion object { val Failed = SourceAnswer(failed = true) }
+}
+
+/**
+ * One segment per kind, from the best source that has a usable one; a lower source never adds a
+ * second of a kind, nor one overlapping what a better source gave. TheIntroDB and IntroDB.app
+ * can't check the file's length, so a kind SkipDB finds out of range is left out of theirs, and
+ * while SkipDB is [pending] they wait for its word.
+ */
+internal fun mergeSources(answers: Map<SkipSource, SourceAnswer>, durationMs: Long, pending: Set<SkipSource> = emptySet()): List<SkipSegment> {
+    val vetoed = if (durationMs > 0) answers[SkipSource.SkipDb]?.outOfRange.orEmpty() else emptySet()
     val merged = mutableListOf<SkipSegment>()
-    for (list in lists) for (s in list) if (merged.none { s.startMs < it.endMs && s.endMs > it.startMs }) merged += s
+    for (source in SkipSource.entries) {
+        if (!source.knowsLength && durationMs > 0 && SkipSource.SkipDb in pending) continue
+        val taken = merged.map { it.kind }.toSet()
+        for (s in usableSegments(answers[source]?.segments.orEmpty(), durationMs)) {
+            if (s.kind in taken || (!source.knowsLength && s.kind in vetoed)) continue
+            if (merged.any { s.startMs < it.endMs && s.endMs > it.startMs }) continue
+            merged += s
+        }
+    }
     return merged.sortedBy { it.startMs }
 }
 
-/** Within the video, 2 s to 6 min long, and credits only in its second half. */
+private const val END_SLACK_MS = 5_000L
+
+/** Credits that run to the end of the file, or within a few seconds of it. */
+internal fun runsToEnd(s: SkipSegment, durationMs: Long) = s.kind == SkipKind.Outro && durationMs > 0 && s.endMs >= durationMs - END_SLACK_MS
+
+/** Skipping credits goes on to the next episode only when nothing follows them; else it lands where they end. */
+internal fun skipsToNext(s: SkipSegment, durationMs: Long, hasNext: Boolean) = hasNext && runsToEnd(s, durationMs)
+
+/** Within the video, 2 s to 6 min long (credits to the end however long), and credits only in its second half. */
 internal fun usableSegments(segments: List<SkipSegment>, durationMs: Long): List<SkipSegment> {
     if (durationMs <= 0) return segments
     return segments.filter { it.startMs < durationMs }
         .map { if (it.endMs > durationMs) it.copy(endMs = durationMs) else it }
-        .filter { (it.endMs - it.startMs) in 2_000L..360_000L }
+        .filter { (it.endMs - it.startMs).let { len -> len >= 2_000L && (len <= 360_000L || runsToEnd(it, durationMs)) } }
         .filter { it.kind != SkipKind.Outro || it.startMs >= durationMs / 2 }
 }
+
+/** What a skip is remembered by for the rest of the playback, whichever merge it came from. */
+internal val SkipSegment.key get() = "${kind.name}:$startMs:$endMs"
+
+/** The segments auto-skipped in this playback. */
+internal class SkippedSegments {
+    private val keys = mutableSetOf<String>()
+    /** True the first time only. */
+    fun first(s: SkipSegment) = keys.add(s.key)
+    operator fun contains(s: SkipSegment) = s.key in keys
+}
+
+/** The button shows unless the kind is skipped by itself; seeking back into a skipped one brings it. */
+internal fun skipButtonWanted(s: SkipSegment, settings: SkipSettings, skipped: SkippedSegments) =
+    settings.showButton && (!settings.auto(s.kind) || s in skipped)
+
+/**
+ * Asks every source at once and sends the merge again as each answers, so a recap at 0:00 needn't
+ * wait for the slowest. Kept for the session only when no source failed: one that did is asked
+ * again next time.
+ */
+internal fun lookUp(
+    key: String,
+    cache: MutableMap<String, List<SkipSegment>>,
+    durationMs: Long,
+    asks: CoroutineScope.() -> Map<SkipSource, suspend () -> SourceAnswer>,
+): Flow<List<SkipSegment>> = channelFlow {
+    cache[key]?.let { send(it); return@channelFlow }
+    val sources = asks()
+    val answers = mutableMapOf<SkipSource, SourceAnswer>()
+    val lock = Mutex()
+    coroutineScope {
+        for ((source, ask) in sources) launch {
+            val answer = try { ask() } catch (e: CancellationException) { throw e } catch (e: Exception) { SourceAnswer.Failed }
+            lock.withLock {
+                answers[source] = answer
+                send(mergeSources(answers, durationMs, sources.keys - answers.keys))
+            }
+        }
+    }
+    if (answers.values.none { it.failed }) cache[key] = mergeSources(answers, durationMs)
+}.distinctUntilChanged()
 
 object SkipTimes {
     private val cache = ConcurrentHashMap<String, List<SkipSegment>>()
     private val kitsuToMal = ConcurrentHashMap<Long, Long>()
 
     /**
-     * Every source at once; each failure only leaves its own part out. [titleId] is the title's id,
-     * [videoId] the episode's ("tt1234:2:8", "kitsu:42:8"), [introDbKey] TheIntroDB's optional key.
+     * Every source at once, each answer as it comes; a failure only leaves its own part out. [titleId]
+     * is the title's id, [videoId] the episode's ("tt1234:2:8", "kitsu:42:8"), [introDbKey] TheIntroDB's
+     * optional key.
      */
-    suspend fun fetch(titleId: String, videoId: String, durationMs: Long, introDbKey: String?, url: String? = null): List<SkipSegment> {
-        val key = "$videoId|${durationMs / 1000}"
-        cache[key]?.let { return it }
+    fun fetch(titleId: String, videoId: String, durationMs: Long, introDbKey: String?, url: String? = null): Flow<List<SkipSegment>> {
         val rest = videoId.removePrefix(titleId).removePrefix(":").split(':').mapNotNull { it.toLongOrNull() }
         val season = if (rest.size >= 2) rest[rest.size - 2] else null
         val episode = rest.lastOrNull()
         val sec = durationMs / 1000
         val imdb = titleId.takeIf { it.startsWith("tt") }
         val kitsu = titleId.takeIf { it.startsWith("kitsu:") }?.removePrefix("kitsu:")?.substringBefore(':')?.toLongOrNull()
-        val merged = coroutineScope {
-            val ani = async { if (kitsu != null && episode != null) aniSkip(kitsu, episode, sec) else emptyList() }
-            val skipDb = async { if (imdb != null) skipDb(imdb, season, episode, sec) else emptyList() }
-            val introDb = async { if (imdb != null) theIntroDb(imdb, season, episode, durationMs, introDbKey) else emptyList() }
-            val introApp = async { if (imdb != null && season != null && episode != null) introDbApp(imdb, season, episode) else emptyList() }
+        return lookUp("$videoId|$sec", cache, durationMs) {
             val chapters = async { Chapters.segments(url, durationMs) }
-            // The services first, the file's own chapters last, in the Mac's order.
-            mergeSegments(listOf(ani.await(), skipDb.await(), introDb.await(), introApp.await(), chapters.await()))
+            buildMap<SkipSource, suspend () -> SourceAnswer> {
+                put(SkipSource.Chapters) { chapters.await().titled }
+                put(SkipSource.ChapterShapes) { chapters.await().shaped }
+                if (kitsu != null && episode != null) put(SkipSource.AniSkip) { aniSkip(kitsu, episode, sec) }
+                if (imdb != null) {
+                    put(SkipSource.SkipDb) { skipDb(imdb, season, episode, sec) }
+                    put(SkipSource.TheIntroDb) { theIntroDb(imdb, season, episode, durationMs, introDbKey) }
+                    if (season != null && episode != null) put(SkipSource.IntroDbApp) { introDbApp(imdb, season, episode) }
+                }
+            }
         }
-        return usableSegments(merged, durationMs).also { cache[key] = it }
     }
 
+    /** The body, or null for a 404 (nothing known); any other failure throws, so it isn't kept as "nothing". */
     private suspend fun json(url: String, bearer: String? = null): JsonElement? = withContext(Dispatchers.IO) {
-        runCatching {
+        try {
             val req = Request.Builder().url(url).apply { if (!bearer.isNullOrBlank()) header("Authorization", "Bearer $bearer") }.build()
-            Net.client.newCall(req).execute().use { r -> if (r.isSuccessful) Parser.parseToJsonElement(r.body!!.string()) else null }
-        }.onFailure { android.util.Log.w("HarborTV", "skip times: ${url.substringBefore('?')} $it") }.getOrNull()
+            val call = Net.client.newCall(req)
+            // TheIntroDB and IntroDB.app wait on SkipDB's answer, so no source may hang for Net's 35 s.
+            call.timeout().timeout(8, TimeUnit.SECONDS)
+            call.execute().use { r ->
+                when {
+                    r.isSuccessful -> Parser.parseToJsonElement(r.body!!.string())
+                    r.code == 404 -> null
+                    else -> throw IOException("HTTP ${r.code}")
+                }
+            }
+        } catch (e: Exception) {
+            android.util.Log.w("HarborTV", "skip times: ${url.substringBefore('?')} $e")
+            throw e
+        }
     }
 
     private fun num(o: JsonObject?, k: String): Double? = (o?.get(k) as? JsonPrimitive)?.doubleOrNull
 
+    private fun match(raw: JsonElement?) = ((raw as? JsonObject)?.get("match") as? JsonPrimitive)?.contentOrNull
+
     /** `{start_ms, end_ms}`: SkipDB and IntroDB.app. */
     private fun msSegment(raw: JsonElement?, kind: SkipKind, minConfidence: Double = 0.0): SkipSegment? {
         val o = raw as? JsonObject ?: return null
-        if ((o["match"] as? JsonPrimitive)?.contentOrNull == "out-of-range") return null
+        if (match(o) == "out-of-range") return null
         num(o, "confidence")?.let { if (it < minConfidence) return null }
         val start = num(o, "start_ms") ?: return null
         val end = num(o, "end_ms") ?: return null
         return if (end > start) SkipSegment(kind, start.toLong(), end.toLong()) else null
     }
 
-    private suspend fun skipDb(imdb: String, season: Long?, episode: Long?, sec: Long): List<SkipSegment> {
+    /** SkipDB's timings as it gives them (an `adjusted` match already moved), and the kinds whose length it found out of range. */
+    internal fun skipDbAnswer(body: JsonElement?): SourceAnswer {
+        val s = (body as? JsonObject)?.get("segments") as? JsonObject ?: return SourceAnswer()
+        val fields = listOf("intro" to SkipKind.Intro, "recap" to SkipKind.Recap, "outro" to SkipKind.Outro, "preview" to SkipKind.Outro)
+        return SourceAnswer(
+            segments = fields.mapNotNull { (field, kind) -> msSegment(s[field], kind, 0.35) },
+            outOfRange = fields.filter { (field, _) -> match(s[field]) == "out-of-range" }.map { it.second }.toSet(),
+        )
+    }
+
+    private suspend fun skipDb(imdb: String, season: Long?, episode: Long?, sec: Long): SourceAnswer {
         val q = buildString {
             append("imdb_id=").append(imdb)
             if (season != null && episode != null) append("&season=").append(season).append("&episode=").append(episode)
             if (sec > 0) append("&duration=").append(sec)
         }
-        val s = (json("https://api.skipdb.tv/api/segments?$q") as? JsonObject)?.get("segments") as? JsonObject ?: return emptyList()
-        return listOfNotNull(
-            msSegment(s["intro"], SkipKind.Intro, 0.35), msSegment(s["recap"], SkipKind.Recap, 0.35),
-            msSegment(s["outro"], SkipKind.Outro, 0.35), msSegment(s["preview"], SkipKind.Outro, 0.35),
-        )
+        return skipDbAnswer(json("https://api.skipdb.tv/api/segments?$q")).also {
+            if (it.outOfRange.isNotEmpty()) android.util.Log.i("HarborTV", "skip times: SkipDB finds ${it.outOfRange} out of range for ${sec}s")
+        }
     }
 
-    private suspend fun introDbApp(imdb: String, season: Long, episode: Long): List<SkipSegment> {
-        val o = json("https://api.introdb.app/segments?imdb_id=$imdb&season=$season&episode=$episode") as? JsonObject ?: return emptyList()
-        return listOfNotNull(msSegment(o["intro"], SkipKind.Intro), msSegment(o["recap"], SkipKind.Recap), msSegment(o["outro"], SkipKind.Outro))
+    private suspend fun introDbApp(imdb: String, season: Long, episode: Long): SourceAnswer {
+        val o = json("https://api.introdb.app/segments?imdb_id=$imdb&season=$season&episode=$episode") as? JsonObject ?: return SourceAnswer()
+        return SourceAnswer(listOfNotNull(msSegment(o["intro"], SkipKind.Intro), msSegment(o["recap"], SkipKind.Recap), msSegment(o["outro"], SkipKind.Outro)))
     }
 
     /** Lists of `{start_ms, end_ms}`; a missing start is the beginning and a missing end the video's end. */
-    private suspend fun theIntroDb(imdb: String, season: Long?, episode: Long?, durationMs: Long, key: String?): List<SkipSegment> {
+    private suspend fun theIntroDb(imdb: String, season: Long?, episode: Long?, durationMs: Long, key: String?): SourceAnswer {
         val q = buildString {
             append("imdb_id=").append(imdb)
             if (season != null && episode != null) append("&season=").append(season).append("&episode=").append(episode)
             if (durationMs > 0) append("&duration_ms=").append(durationMs)
         }
-        val o = json("https://api.theintrodb.org/v4/media?$q", key) as? JsonObject ?: return emptyList()
+        val o = json("https://api.theintrodb.org/v4/media?$q", key) as? JsonObject ?: return SourceAnswer()
         fun spans(field: String, kind: SkipKind) = (o[field] as? JsonArray).orEmpty().mapNotNull { e ->
             val s = e as? JsonObject ?: return@mapNotNull null
             val start = num(s, "start_ms") ?: 0.0
             val end = num(s, "end_ms") ?: durationMs.takeIf { it > 0 }?.toDouble() ?: return@mapNotNull null
             if (end > start) SkipSegment(kind, start.toLong(), end.toLong()) else null
         }
-        return spans("intro", SkipKind.Intro) + spans("recap", SkipKind.Recap) + spans("credits", SkipKind.Outro) + spans("preview", SkipKind.Outro)
+        return SourceAnswer(spans("intro", SkipKind.Intro) + spans("recap", SkipKind.Recap) + spans("credits", SkipKind.Outro) + spans("preview", SkipKind.Outro))
     }
 
-    private suspend fun aniSkip(kitsu: Long, episode: Long, sec: Long): List<SkipSegment> {
+    private suspend fun aniSkip(kitsu: Long, episode: Long, sec: Long): SourceAnswer {
         val mal = kitsuToMal[kitsu] ?: run {
             val data = (json("https://kitsu.io/api/edge/anime/$kitsu/mappings") as? JsonObject)?.get("data") as? JsonArray
             val id = data?.firstNotNullOfOrNull { d ->
                 val a = (d as? JsonObject)?.get("attributes") as? JsonObject
                 if ((a?.get("externalSite") as? JsonPrimitive)?.contentOrNull == "myanimelist/anime") (a["externalId"] as? JsonPrimitive)?.contentOrNull?.toLongOrNull() else null
-            } ?: return emptyList()
+            } ?: return SourceAnswer()
             id.also { kitsuToMal[kitsu] = it }
         }
         val types = listOf("op", "ed", "mixed-op", "mixed-ed", "recap").joinToString("&") { "types=$it" }
-        val o = json("https://api.aniskip.com/v2/skip-times/$mal/$episode?$types&episodeLength=$sec") as? JsonObject ?: return emptyList()
-        if ((o["found"] as? JsonPrimitive)?.booleanOrNull != true) return emptyList()
-        return (o["results"] as? JsonArray).orEmpty().mapNotNull { r ->
+        val o = json("https://api.aniskip.com/v2/skip-times/$mal/$episode?$types&episodeLength=$sec") as? JsonObject ?: return SourceAnswer()
+        if ((o["found"] as? JsonPrimitive)?.booleanOrNull != true) return SourceAnswer()
+        return SourceAnswer((o["results"] as? JsonArray).orEmpty().mapNotNull { r ->
             val ro = r as? JsonObject ?: return@mapNotNull null
             val iv = ro["interval"] as? JsonObject
             val start = num(iv, "startTime") ?: return@mapNotNull null
             val end = num(iv, "endTime") ?: return@mapNotNull null
             val kind = when ((ro["skipType"] as? JsonPrimitive)?.contentOrNull) { "ed", "mixed-ed" -> SkipKind.Outro; "recap" -> SkipKind.Recap; else -> SkipKind.Intro }
             if (end > start) SkipSegment(kind, (start * 1000).toLong(), (end * 1000).toLong()) else null
-        }.sortedBy { it.startMs }
+        }.sortedBy { it.startMs })
     }
 }
