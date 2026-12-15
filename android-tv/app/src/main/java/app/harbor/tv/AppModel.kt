@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.put
 import kotlinx.coroutines.withContext
 
@@ -1385,6 +1386,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** Whether the next episode starts by itself: this TV's choice, else the profile's (autoPlayNextEpisode), else on. */
     fun autoPlayNext(): Boolean = tvSettings.autoPlay(trackOwner) ?: settingOn("autoPlayNextEpisode", true)
+
+    /** When Up Next comes without a credits timing: the profile's nextEpisodeLeadSec, 0 off, -1 (Auto) unset. */
+    fun nextEpisodeLeadSec(): Int = (setting("nextEpisodeLeadSec") as? kotlinx.serialization.json.JsonPrimitive)?.doubleOrNull?.toInt() ?: -1
 
     private fun macString(field: String): String? = (macSettings()?.get(field) as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull
 
