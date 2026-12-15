@@ -388,16 +388,17 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     }
     LaunchedEffect(upNext) { if (upNext && !panelOpen) runCatching { keepFocus.requestFocus() } }
 
-    // Intros, recaps and credits (the Mac's skip-pill.tsx), looked up once the length is known.
+    // Intros, recaps and credits (the Mac's skip-pill.tsx), looked up once the length is known and
+    // taken up as each source answers.
     val skipSettings = remember { model.skipSettings() }
     var segments by remember { mutableStateOf(emptyList<SkipSegment>()) }
     val lengthKnown = clock.duration > 0
     LaunchedEffect(lengthKnown) {
-        if (lengthKnown) segments = SkipTimes.fetch(p.id, p.videoId, clock.duration, model.introDbKey(), p.url)
+        if (lengthKnown) SkipTimes.fetch(p.id, p.videoId, clock.duration, model.introDbKey(), p.url).collect { segments = it }
     }
     val segment by remember { derivedStateOf { activeSegment(segments, clock.position) } }
     var dismissed by remember { mutableStateOf<SkipSegment?>(null) }
-    val autoSkipped = remember { mutableSetOf<SkipSegment>() }
+    val autoSkipped = remember { SkippedSegments() }
     var skippedNotice by remember { mutableStateOf<String?>(null) }
     // When the button came up, for the Mac's "hide after" setting.
     var shownSince by remember { mutableStateOf(0L) }
@@ -408,20 +409,21 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         if (segment != null && skipSettings.hideAfterSec > 0) { delay(skipSettings.hideAfterSec * 1000L); pastHide = true }
     }
     val skipFocus = remember { FocusRequester() }
-    val outroNext = segment?.kind == SkipKind.Outro && next != null
+    val outroNext = segment?.let { skipsToNext(it, clock.duration, next != null) } == true
     fun skip(s: SkipSegment) {
-        if (s.kind == SkipKind.Outro && next != null) playNext()
+        if (skipsToNext(s, clock.duration, next != null)) playNext()
         else { player.seekTo(s.endMs); clock.position = s.endMs }
     }
     val skipShown = segment.let { s ->
-        s != null && s != dismissed && skipSettings.showButton && !skipSettings.auto(s.kind) && !pastHide && !panelOpen && !upNext && !clock.ended
+        s != null && s != dismissed && skipButtonWanted(s, skipSettings, autoSkipped) && !pastHide && !panelOpen && !upNext && !clock.ended && !asking
     }
-    // Auto-skip once per segment, as the Mac's settings ask; seeking back into it plays it.
+    // Auto-skip once per segment in a playback, as the Mac's settings ask; seeking back into it
+    // plays it, with the button.
     LaunchedEffect(segment) {
         val s = segment ?: return@LaunchedEffect
-        if (skipSettings.auto(s.kind) && autoSkipped.add(s)) {
+        if (skipSettings.auto(s.kind) && autoSkipped.first(s)) {
             // Skipping the credits starts the next episode: that too waits on the question.
-            if (s.kind == SkipKind.Outro && next != null && !model.mayPlayOn()) { player.pause(); keptWatching = true; asking = true; return@LaunchedEffect }
+            if (skipsToNext(s, clock.duration, next != null) && !model.mayPlayOn()) { player.pause(); keptWatching = true; asking = true; return@LaunchedEffect }
             skip(s)
             skippedNotice = when (s.kind) { SkipKind.Intro -> "Skipped the intro"; SkipKind.Recap -> "Skipped the recap"; SkipKind.Outro -> "Skipped the credits" }
             delay(2_000)
