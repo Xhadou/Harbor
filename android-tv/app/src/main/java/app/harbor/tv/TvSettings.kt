@@ -6,9 +6,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /*
- * What this TV keeps for itself (Settings). Subtitle size is the TV's own: the screen is read
- * from the sofa, so the Mac's size doesn't carry. Auto-play starts from the profile's Mac and
- * can be changed here for this TV only; the TV never writes the Mac's settings.
+ * What this TV keeps for itself (Settings). Subtitle size and background are the TV's own: the
+ * screen is read from the sofa, so the Mac's look doesn't carry. Auto-play, fit and sound follow
+ * the profile's settings; a choice made in the player holds for this TV only, until the same
+ * setting is changed in Settings, which saves it to the profile (ProfileSettings.kt).
  */
 
 /** Subtitle text as a share of the picture's height; Medium is Media3's own default. */
@@ -19,6 +20,9 @@ enum class SubSize(val label: String, val fraction: Float) {
     Huge("Extra large", 0.08f),
 }
 
+/** What's behind subtitle text: as the TV's own caption settings have it, a dark box, or only a shadow. */
+enum class SubBackground(val label: String) { Standard("Standard"), Box("Dark box"), None("None") }
+
 class TvSettings(private val prefs: SharedPreferences) {
     var subSize by mutableStateOf(prefs.getString(SUB_SIZE, null)?.let { s -> SubSize.entries.firstOrNull { it.name == s } } ?: SubSize.Medium)
         private set
@@ -26,6 +30,14 @@ class TvSettings(private val prefs: SharedPreferences) {
     fun nextSubSize() {
         subSize = SubSize.entries[(subSize.ordinal + 1) % SubSize.entries.size]
         prefs.edit().putString(SUB_SIZE, subSize.name).apply()
+    }
+
+    var subBackground by mutableStateOf(prefs.getString(SUB_BACKGROUND, null)?.let { s -> SubBackground.entries.firstOrNull { it.name == s } } ?: SubBackground.Standard)
+        private set
+
+    fun nextSubBackground() {
+        subBackground = SubBackground.entries[(subBackground.ordinal + 1) % SubBackground.entries.size]
+        prefs.edit().putString(SUB_BACKGROUND, subBackground.name).apply()
     }
 
     /** Bumped on every change, so a page reading [autoPlay] redraws. */
@@ -61,6 +73,16 @@ class TvSettings(private val prefs: SharedPreferences) {
         optionsRev++
     }
 
+    /** Forgets this TV's own choice for a profile setting (by the Mac's field name), so the profile's is used. */
+    fun followProfile(profile: String, field: String) {
+        when (field) {
+            "autoPlayNextEpisode" -> if (prefs.contains(autoPlayKey(profile))) { prefs.edit().remove(autoPlayKey(profile)).apply(); autoPlayRev++ }
+            "cropMode" -> setOption(profile, "fit", null)
+            "audioProfile" -> setOption(profile, "sound", null)
+            "audioNormalize" -> setOption(profile, "even", null)
+        }
+    }
+
     /** A show's speed, as the Mac keeps one per show (player-prefs.ts rate). */
     fun speed(profile: String, show: String): Float? =
         prefs.getFloat("speed.$profile.$show", 0f).takeIf { it > 0f }
@@ -83,5 +105,5 @@ class TvSettings(private val prefs: SharedPreferences) {
         prefs.edit().putString(TRAILERS, trailers.name).apply()
     }
 
-    private companion object { const val SUB_SIZE = "sub_size"; const val TRAILERS = "trailers" }
+    private companion object { const val SUB_SIZE = "sub_size"; const val SUB_BACKGROUND = "sub_background"; const val TRAILERS = "trailers" }
 }
