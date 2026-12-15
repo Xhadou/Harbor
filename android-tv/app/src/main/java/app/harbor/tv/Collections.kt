@@ -98,7 +98,7 @@ fun CollectionsScreen(model: AppModel) {
                     Eyebrow("${COLLECTIONS_CATALOG.size} sagas and series")
                     Spacer(Modifier.height(6.dp))
                     Text("Collections", style = H.title.copy(fontSize = 40.sp_()))
-                    if (!model.hasTmdbKey()) Text("Posters and films need the TMDB key from Harbor on your Mac.", style = H.body.copy(color = H.dim))
+                    if (!model.hasTmdbKey()) Text("Posters and films need a TMDB key. Add one in Settings, under Connections & keys.", style = H.body.copy(color = H.dim))
                 }
             }
             items(rows, key = { it.first }) { (cat, list) ->
@@ -162,7 +162,7 @@ fun CollectionScreen(model: AppModel, s: Screen.Collection) {
                     }
                     when {
                         loading -> {}
-                        c == null -> Text("Its films need the TMDB key from Harbor on your Mac.", Modifier.padding(top = 10.dp), style = H.body.copy(color = H.dim))
+                        c == null -> Text("Its films need a TMDB key. Add one in Settings, under Connections & keys.", Modifier.padding(top = 10.dp), style = H.body.copy(color = H.dim))
                         c.parts.isEmpty() -> Text("No films listed.", Modifier.padding(top = 10.dp), style = H.body.copy(color = H.dim))
                     }
                 }

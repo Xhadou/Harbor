@@ -102,7 +102,7 @@ fun PersonScreen(model: AppModel, s: Screen.Person) {
                     }
                     when {
                         loading -> {}
-                        person == null -> Text("Their work needs the TMDB key from Harbor on your Mac.", Modifier.padding(top = 10.dp), style = H.body.copy(color = H.dim))
+                        person == null -> Text("Their work needs a TMDB key. Add one in Settings, under Connections & keys.", Modifier.padding(top = 10.dp), style = H.body.copy(color = H.dim))
                         person.rows.isEmpty() -> Text("No work on record.", Modifier.padding(top = 10.dp), style = H.body.copy(color = H.dim))
                     }
                 }

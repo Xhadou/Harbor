@@ -1,27 +1,96 @@
 package app.harbor.tv
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
 
-/** Playback: what plays next, skipping, and how the picture and sound start. */
+/*
+ * Playback: what plays next, skipping, and how the picture and sound start. These are the
+ * profile's (the Mac's field names), saved with it; trailers are this TV's own.
+ */
+
 @Composable
 internal fun PlaybackPage(model: AppModel, at: SettingsStep?, nav: SettingsNav) {
     when (at?.key) {
-        null -> PlaybackTop(model)
+        null -> PlaybackTop(model, nav)
+        "skipping" -> SkippingPage(model)
+        "sound" -> SoundPage(model)
         else -> GonePage(nav)
     }
+    SaveNote(model)
 }
 
 @Composable
-private fun PlaybackTop(model: AppModel) {
-    val macAuto = model.macAutoPlay()
-    val following = model.tvSettings.autoPlay(model.active?.syncId ?: "device") == null
-    ToggleRow(
-        "Next episode", "Starts by itself when an episode ends" + if (following && macAuto != null) ", as on your Mac" else "",
-        model.autoPlayNext(),
-    ) { model.setAutoPlayNext(it) }
+private fun PlaybackTop(model: AppModel, nav: SettingsNav) {
+    ToggleRow("Next episode", "Starts by itself when an episode ends", model.autoPlayNext()) {
+        model.setSetting("autoPlayNextEpisode" to JsonPrimitive(it))
+    }
+    PageRow("Skipping", "Intros, recaps and credits", skippingSummary(model), nav, SettingsStep("skipping", "Skipping"))
+    ChoiceRow("Picture", "How the picture fills the screen", Fit.entries, model.fit(), { it.label }) {
+        model.setSetting("cropMode" to JsonPrimitive(it.key))
+    }
+    PageRow("Sound", "Sound profile and even loudness", model.soundProfile().label, nav, SettingsStep("sound", "Sound"))
+    ChoiceRow("Speed", "Where every video starts; a show you changed keeps its own", SPEEDS, model.defaultSpeed().let { s -> SPEEDS.firstOrNull { it == s } ?: 1f }, ::startSpeed) {
+        model.setSetting("defaultPlaybackSpeed" to JsonPrimitive(it.toDouble()))
+    }
     SettingRow(
         "Trailers while browsing",
         if (model.tvSettings.trailers == TrailerMode.Off) "The Trailer button on a title still plays one" else "In the hero, an opened card and behind a title",
         model.tvSettings.trailers.label,
     ) { model.tvSettings.nextTrailers() }
+}
+
+private fun startSpeed(s: Float) = if (s == 1f) "Normal" else speedLabel(s)
+
+private fun skippingSummary(model: AppModel): String {
+    val auto = listOf("autoSkipIntro", "autoSkipRecap", "autoSkipOutro").count { model.settingOn(it, false) }
+    return when {
+        auto == 3 -> "All by itself"
+        auto > 0 -> "Some by itself"
+        model.settingOn("showSkipButton", true) -> "With a button"
+        else -> "Off"
+    }
+}
+
+@Composable
+private fun SkippingPage(model: AppModel) {
+    SettingsNote("Where Harbor knows where they are")
+    ToggleRow("Skip intros", "Without asking", model.settingOn("autoSkipIntro", false)) { model.setSetting("autoSkipIntro" to JsonPrimitive(it)) }
+    ToggleRow("Skip recaps", "Without asking", model.settingOn("autoSkipRecap", false)) { model.setSetting("autoSkipRecap" to JsonPrimitive(it)) }
+    ToggleRow("Skip credits", "Without asking", model.settingOn("autoSkipOutro", false)) { model.setSetting("autoSkipOutro" to JsonPrimitive(it)) }
+    val button = model.settingOn("showSkipButton", true)
+    ToggleRow("Skip button", "Offers to skip what isn't skipped by itself", button) { model.setSetting("showSkipButton" to JsonPrimitive(it)) }
+    // How long the button stays only means something while there is a button.
+    SoftSwap(button) { shown ->
+        if (shown) Column {
+            val hide = (model.setting("skipButtonHideSec") as? JsonPrimitive)?.doubleOrNull?.toInt()?.takeIf { it in HIDE_AFTER } ?: 0
+            ChoiceRow("Button stays", "Then goes, so a wrong one doesn't stay up", HIDE_AFTER, hide, { if (it == 0) "Until the part ends" else "$it seconds" }) {
+                model.setSetting("skipButtonHideSec" to JsonPrimitive(it))
+            }
+        }
+    }
+}
+
+/** The Mac's choices (intros-tab.tsx): 0 keeps it up for the whole part. */
+private val HIDE_AFTER = listOf(0, 5, 10, 15, 30)
+
+@Composable
+private fun SoundPage(model: AppModel) {
+    ChoiceRow("Sound profile", "How voices and bass come through", SoundProfile.entries, model.soundProfile(), { it.label }) {
+        model.setSetting("audioProfile" to JsonPrimitive(it.key))
+    }
+    ToggleRow("Even out loudness", "Quiet voices up, loud scenes down", model.evenLoudness()) {
+        model.setSetting("audioNormalize" to JsonPrimitive(it))
+    }
+}
+
+/** Why the last change didn't save, under the page it was made on. */
+@Composable
+internal fun SaveNote(model: AppModel) {
+    val note = model.settingsNote
+    androidx.compose.runtime.LaunchedEffect(note) {
+        if (note != null) { kotlinx.coroutines.delay(8_000); if (model.settingsNote == note) model.settingsNote = null }
+    }
+    SoftSwap(note) { if (it != null) SettingsNote(it) }
 }
