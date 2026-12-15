@@ -122,7 +122,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     val vault = Vault(prefs, harbor)
     /** The profile's synced settings, with the Mac's field names. */
-    var profileSettings: ProfileSettingsStore = ReadOnlyProfileSettings(vault)
+    var profileSettings: ProfileSettingsStore = VaultProfileSettings(vault, { primarySyncId }, prefs)
     /** Where Settings is, kept while the rest of the app is used. */
     val settingsNav = SettingsNav()
     /** How a phone answers what the TV asks for (a key, an address, a sign-in). */
@@ -215,7 +215,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val p = Place.Discover
         if (placeRows.containsKey(p)) return
         val key = tmdbKey()
-        if (key == null) { placeNote = placeNote + (p to "Discover needs the TMDB key from Harbor on your Mac."); return }
+        if (key == null) { placeNote = placeNote + (p to "Discover needs a TMDB key. Add one in Settings, under Connections & keys."); return }
         placeNote = placeNote - p
         placeRows = placeRows + (p to emptyList())
         val owner = active
@@ -381,7 +381,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** On a title page, the More Like This card that was opened, so Back lands on it. */
     val relatedReturn = HashMap<String, String>()
 
-    /** The TMDB key typed on a Mac, as the profile takes it (macKey). */
+    /** The TMDB key, as the profile takes it (macKey). */
     private fun tmdbKey(): String? = macKey("tmdbKey")
     init { Trailers.tmdbKey = { runCatching { tmdbKey() }.getOrNull() } }
     /** The open title's watched episodes ("season:episode"), and whether a film is watched. */
@@ -1165,7 +1165,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private fun sealed(field: String): String? = macKey(field)
 
     /**
-     * A key typed on a Mac: the profile's own, or the primary's when it takes the primary's
+     * A key typed on a Mac or here: the profile's own, or the primary's when it takes the primary's
      * (profile-keys.ts). Before a profile is chosen, the primary's. Without a primary, any
      * profile's, as before profiles chose.
      */
@@ -1324,9 +1324,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val trackPrefs = TrackPrefs()
     private val trackMemory = TrackMemory(prefs)
 
-    /** The profile's synced settings from its Mac; the primary's for a profile that has none synced. */
-    private fun macSettings(): kotlinx.serialization.json.JsonObject? =
-        active?.let { vault.settings(it.syncId) } ?: profiles.firstOrNull { it.isPrimary }?.let { vault.settings(it.syncId) }
+    /**
+     * The profile's synced settings; the primary's for a profile that has none synced, and the
+     * Mac's defaults where neither has any. Without a Harbor account, the ones kept on this TV.
+     */
+    private fun macSettings(): kotlinx.serialization.json.JsonObject? {
+        val p = active ?: profiles.firstOrNull { it.isPrimary } ?: return profileSettings.read(DEVICE_PROFILE)
+        return profileSettings.read(p.syncId) ?: primarySyncId?.let { profileSettings.read(it) } ?: MacDefaults.settings
+    }
 
     /** The profile's audio and subtitle languages from its Mac. */
     fun trackDefaults(): TrackDefaults = TrackDefaults.from(macSettings())
@@ -1336,13 +1341,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     val tvSettings = TvSettings(prefs)
 
-    /** The profile's Mac's auto-play setting, or null when none is synced. */
-    fun macAutoPlay(): Boolean? = (macSettings()?.get("autoPlayNextEpisode") as? kotlinx.serialization.json.JsonPrimitive)?.booleanOrNull
-
-    /** Whether the next episode starts by itself: this TV's choice, else the profile's Mac, else on. */
-    fun autoPlayNext(): Boolean = tvSettings.autoPlay(trackOwner) ?: macAutoPlay() ?: true
-
-    fun setAutoPlayNext(on: Boolean) = tvSettings.setAutoPlay(trackOwner, on)
+    /** Whether the next episode starts by itself: this TV's choice, else the profile's (autoPlayNextEpisode), else on. */
+    fun autoPlayNext(): Boolean = tvSettings.autoPlay(trackOwner) ?: settingOn("autoPlayNextEpisode", true)
 
     private fun macString(field: String): String? = (macSettings()?.get(field) as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull
 
@@ -1362,10 +1362,76 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private fun macEven() = (macSettings()?.get("audioNormalize") as? kotlinx.serialization.json.JsonPrimitive)?.booleanOrNull ?: false
     fun setEvenLoudness(on: Boolean) = tvSettings.setOption(trackOwner, "even", on.toString().takeIf { on != macEven() })
 
-    /** A show's speed, else the Mac's defaultPlaybackSpeed, else normal. */
-    fun speedFor(show: String): Float = tvSettings.speed(trackOwner, show)
-        ?: macString("defaultPlaybackSpeed")?.toFloatOrNull()?.takeIf { it in 0.25f..3f } ?: 1f
+    /** A show's speed, else the profile's defaultPlaybackSpeed. */
+    fun speedFor(show: String): Float = tvSettings.speed(trackOwner, show) ?: defaultSpeed()
+
+    /** Where every video starts: the profile's defaultPlaybackSpeed, else normal. */
+    fun defaultSpeed(): Float = macString("defaultPlaybackSpeed")?.toFloatOrNull()?.takeIf { it in 0.25f..3f } ?: 1f
     fun setSpeedFor(show: String, speed: Float) = tvSettings.setSpeed(trackOwner, show, speed)
+
+    // ------------------------------------------------------------ settings changed on this TV
+
+    /** Why the last change in Settings didn't save, shown there. */
+    var settingsNote by mutableStateOf<String?>(null)
+
+    /** A synced setting of the profile in use (the Mac's field name). */
+    fun setting(field: String): kotlinx.serialization.json.JsonElement? = macSettings()?.get(field)
+
+    fun settingOn(field: String, default: Boolean): Boolean =
+        (setting(field) as? kotlinx.serialization.json.JsonPrimitive)?.booleanOrNull ?: default
+
+    /** Saves synced settings (the Mac's field names) to the profile in use, letting go of this TV's own choice for each. */
+    fun setSetting(vararg changes: Pair<String, kotlinx.serialization.json.JsonElement?>) {
+        settingsNote = null
+        val owner = trackOwner
+        viewModelScope.launch {
+            if (!saveSetting(profileSettings, tvSettings, owner, changes.toMap())) settingsNote = "Couldn't save that. Check the connection, then try again."
+        }
+    }
+
+    /**
+     * A language list as playback reads it (TrackDefaults), by the Mac's names: the profile's, else
+     * its general languages, else English. Without any settings, this TV's language first, as playback does.
+     */
+    fun langList(field: String): List<String> {
+        val s = macSettings() ?: return preferredLangs().mapNotNull { k -> MAC_LANGUAGES.firstOrNull { langKey(it) == k } }.ifEmpty { listOf("English") }
+        fun list(f: String) = (s[f] as? kotlinx.serialization.json.JsonArray)
+            ?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull?.trim()?.takeIf(String::isNotEmpty) }.orEmpty()
+        return list(field).ifEmpty { list("preferredLanguages") }.ifEmpty { listOf("English") }
+    }
+
+    /** Bumped when a key is saved here, so Settings redraws. */
+    private var keysRev by mutableStateOf(0)
+
+    /** Whether the profile in use has [field] (a key such as tmdbKey): its own, or the primary's when it takes that. */
+    fun hasKey(field: String): Boolean { keysRev; return macKey(field) != null }
+
+    fun primaryHasKey(field: String): Boolean { keysRev; return primarySyncId?.let { vault.sealedSetting(it, field) } != null }
+
+    /** Seals a key typed or sent from a phone in the active profile's vault, or takes it out (null); it then uses its own. */
+    fun setKey(field: String, value: String?) {
+        val p = active ?: return
+        settingsNote = null
+        if (otherThanPrimary() != null) setSigninSource(field, "own")
+        viewModelScope.launch {
+            val ok = try {
+                vault.writeSealedSetting(p.syncId, field, value)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                android.util.Log.w("HarborTV", "key not saved: ${e.javaClass.simpleName}")
+                false
+            }
+            if (ok) keysRev++ else settingsNote = "Couldn't save the key. Check the connection, then try again."
+        }
+    }
+
+    /** A MyAnimeList or AniList sign-in sent from a phone, kept as the profile's own. */
+    fun connectAnime(t: Tracker, answer: Map<String, String>) {
+        val owner = signinProfile
+        settingsNote = null
+        viewModelScope.launch { trackers.signedIn(owner, t, answer)?.let { settingsNote = it } }
+    }
 
     /** The sleep timer, kept here so "end of next episode" outlives the episode's player. */
     val sleepTimer = SleepTimer()

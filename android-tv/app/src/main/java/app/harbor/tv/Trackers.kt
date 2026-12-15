@@ -27,12 +27,12 @@ import okhttp3.RequestBody.Companion.toRequestBody
 
 /*
  * Trakt and Simkl on the TV: connected here with a code shown on screen (as the Mac's Settings
- * do), and told what's playing (the Mac's scrobble-hook.ts). MyAnimeList and AniList arrive
- * only from the Mac, and are told an anime's episode progress (AnimeLists.kt). Each profile
- * uses its own or the primary's (see Trackers). Tokens never go in a log.
+ * do), and told what's playing (the Mac's scrobble-hook.ts). MyAnimeList and AniList arrive from
+ * the Mac or a sign-in done on a phone (Settings), and are told an anime's episode progress
+ * (AnimeLists.kt). Each profile uses its own or the primary's (see Trackers). Tokens never go in a log.
  */
 
-/** `anime`: connected only on the Mac, and given list progress rather than scrobbles. */
+/** `anime`: signed in to through a browser (the Mac's, or a phone's), and given list progress rather than scrobbles. */
 enum class Tracker(val label: String, val site: String, val key: String, val anime: Boolean = false) {
     Trakt("Trakt", "auth.trakt.tv/activate", "harbor.trakt.session.v1"),
     Simkl("Simkl", "simkl.com/pin", "harbor.simkl.session.v1"),
@@ -375,6 +375,41 @@ class Trackers(
             return null
         }
         return "The code ran out. Try again."
+    }
+
+    /**
+     * Keeps a MyAnimeList or AniList sign-in done on a phone as the profile's own, in the shape its
+     * Mac stores, so the vault carries it there too. The answer has `access_token`, `refresh_token`,
+     * `expires_at` and `username`; AniList's account id, which its shape needs, is asked for.
+     * Returns why not, or null when connected.
+     */
+    suspend fun signedIn(profile: String, t: Tracker, answer: Map<String, String>): String? {
+        if (!t.anime) return null
+        fun field(k: String) = answer[k]?.trim()?.takeIf { it.isNotEmpty() }
+        val access = field("access_token") ?: return "${t.label} didn't finish signing in. Try again."
+        // Seconds or milliseconds, whichever was sent: the Mac keeps milliseconds. Without one, an
+        // AniList token lasts a year and can't be renewed; MyAnimeList's is renewed when it's due.
+        val expires = field("expires_at")?.toLongOrNull()?.let { if (it < 100_000_000_000L) it * 1000 else it }
+            ?: (System.currentTimeMillis() + if (t == Tracker.AniList) 365L * 86_400_000 else 3_600_000L)
+        var session = TrackerSession(access, field("refresh_token"), expires, field("username"), field("user_id")?.toLongOrNull())
+        if (t == Tracker.Mal && session.refresh == null) return "${t.label} didn't finish signing in. Try again."
+        if (t == Tracker.AniList && session.userId == null) {
+            val query = buildJsonObject { put("query", "query { Viewer { id name } }") }
+            val viewer = runCatching {
+                val (code, body) = call("POST", "https://graphql.anilist.co", query, mapOf("Authorization" to "Bearer $access", "Accept" to "application/json"))
+                if (code == 200) Parser.parseToJsonElement(body).jsonObject["data"]?.jsonObject?.get("Viewer")?.jsonObject else null
+            }.getOrNull() ?: return "Couldn't reach AniList. Try again in a moment."
+            session = session.copy(userId = viewer.num("id") ?: return "Couldn't reach AniList. Try again in a moment.", username = session.username ?: viewer.str("name"))
+        }
+        if (t == Tracker.Mal && session.username == null) {
+            session = session.copy(username = runCatching {
+                val (code, body) = call("GET", "https://api.myanimelist.net/v2/users/@me", null, mapOf("Authorization" to "Bearer $access"))
+                if (code == 200) Parser.parseToJsonElement(body).jsonObject.str("name") else null
+            }.getOrNull())
+        }
+        if (source(profile, t.key) != "own") setSource(profile, t.key, "own")
+        save(profile, t, session)
+        return null
     }
 
     private suspend fun username(t: Tracker, s: TrackerSession): String? = when (t) {

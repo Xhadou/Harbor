@@ -581,6 +581,16 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         LaunchedEffect(subSize, playerView) {
             playerView?.subtitleView?.apply { setApplyEmbeddedFontSizes(subSize == SubSize.Medium); setFractionalTextSize(subSize.fraction) }
         }
+        val subBackground = model.tvSettings.subBackground
+        LaunchedEffect(subBackground, playerView) {
+            playerView?.subtitleView?.apply {
+                when (subBackground) {
+                    SubBackground.Standard -> setUserDefaultStyle()
+                    SubBackground.Box -> setStyle(subtitleStyle(0xB3000000.toInt(), androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_NONE))
+                    SubBackground.None -> setStyle(subtitleStyle(android.graphics.Color.TRANSPARENT, androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_DROP_SHADOW))
+                }
+            }
+        }
         if (shown || chromeThere) {
             Chrome(
                 model, p, current, clock, scrub, up = phase == Phase.Up,
@@ -1096,3 +1106,7 @@ private fun Notice(text: String?) {
 
 private fun Double.sp_f() = androidx.compose.ui.unit.TextUnit(this.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp)
 
+/** White words on [background]; [edge] keeps them readable without one. */
+private fun subtitleStyle(background: Int, edge: Int) = androidx.media3.ui.CaptionStyleCompat(
+    android.graphics.Color.WHITE, background, android.graphics.Color.TRANSPARENT, edge, android.graphics.Color.BLACK, null,
+)
