@@ -1,8 +1,14 @@
 package app.harbor.tv
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.Request
+import okhttp3.Response
+import java.io.IOException
+import kotlin.coroutines.resumeWithException
 
 /*
  * Skips from the file's own chapters, as the Mac reads them from mpv (skip-intro/chapters.ts).
@@ -12,14 +18,28 @@ import okhttp3.Request
 
 data class Chapter(val startMs: Long, val title: String)
 
+/** The skips a file's chapter titles name, and those only their place and length suggest. */
+internal class ChapterSkips(val titled: SourceAnswer, val shaped: SourceAnswer)
+
 object Chapters {
-    /** The skips the video's chapters name or shape; none for a file without chapters. */
-    suspend fun segments(url: String?, durationMs: Long): List<SkipSegment> {
-        if (url == null || !url.startsWith("http")) return emptyList()
-        val chapters = runCatching { read(url) }
-            .onFailure { android.util.Log.w("HarborTV", "chapters unreadable: ${it.javaClass.simpleName}") }
-            .getOrNull().orEmpty()
-        return toSegments(chapters, durationMs)
+    private const val TIME_BOX_MS = 4_000L
+
+    /**
+     * The skips the video's chapters name or shape; none for a file without chapters. A read that
+     * fails or outlasts its time-box counts as failed, so it is tried again on the next playback.
+     */
+    internal suspend fun segments(url: String?, durationMs: Long, read: suspend (String) -> List<Chapter> = ::readFile): ChapterSkips {
+        if (url == null || !url.startsWith("http")) return ChapterSkips(SourceAnswer(), SourceAnswer())
+        val chapters = try {
+            withTimeoutOrNull(TIME_BOX_MS) { read(url) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.w("HarborTV", "chapters unreadable: ${e.javaClass.simpleName}")
+            null
+        } ?: return ChapterSkips(SourceAnswer.Failed, SourceAnswer.Failed)
+        val (titled, shaped) = split(chapters, durationMs)
+        return ChapterSkips(SourceAnswer(titled), SourceAnswer(shaped))
     }
 
     private const val HEAD = 256 * 1024
@@ -38,23 +58,33 @@ object Chapters {
     private const val DISPLAY = 0x80L
     private const val STRING = 0x85L
 
-    private suspend fun read(url: String): List<Chapter> {
+    private suspend fun readFile(url: String): List<Chapter> {
         val head = bytes(url, 0, HEAD) ?: return emptyList()
         return parse(head) { offset, length -> bytes(url, offset, length) }
     }
 
-    /** `length` bytes from `offset`, or fewer at the end; a server that ignores ranges is read from the start. */
-    private suspend fun bytes(url: String, offset: Long, length: Int): ByteArray? = withContext(Dispatchers.IO) {
-        val req = Request.Builder().url(url).header("Range", "bytes=$offset-${offset + length - 1}").build()
-        Net.client.newCall(req).execute().use { r ->
-            if (!r.isSuccessful) return@withContext null
-            if (r.code != 206 && offset > 0) return@withContext null
-            val input = r.body?.byteStream() ?: return@withContext null
-            val out = ByteArray(length)
-            var n = 0
-            while (n < length) { val got = input.read(out, n, length - n); if (got < 0) break; n += got }
-            out.copyOf(n)
-        }
+    /**
+     * `length` bytes from `offset`, or fewer at the end; a server that ignores ranges is read from the
+     * start. Cancelling cancels the request, so the time-box holds even while a stalled read blocks.
+     */
+    private suspend fun bytes(url: String, offset: Long, length: Int): ByteArray? = suspendCancellableCoroutine { c ->
+        val call = Net.client.newCall(Request.Builder().url(url).header("Range", "bytes=$offset-${offset + length - 1}").build())
+        c.invokeOnCancellation { call.cancel() }
+        call.enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) = c.resumeWithException(e)
+            override fun onResponse(call: Call, response: Response) = c.resumeWith(runCatching {
+                response.use { r ->
+                    val input = r.body?.byteStream()
+                    if (!r.isSuccessful || (r.code != 206 && offset > 0) || input == null) null
+                    else {
+                        val out = ByteArray(length)
+                        var n = 0
+                        while (n < length) { val got = input.read(out, n, length - n); if (got < 0) break; n += got }
+                        out.copyOf(n)
+                    }
+                }
+            })
+        })
     }
 
     /** An element's id or size where it starts, and how many bytes that took. */
@@ -168,8 +198,12 @@ object Chapters {
     }
 
     /** Each chapter runs to the next one's start (chaptersToSegments on the Mac). */
-    internal fun toSegments(chapters: List<Chapter>, durationMs: Long): List<SkipSegment> {
-        if (chapters.isEmpty()) return emptyList()
+    internal fun toSegments(chapters: List<Chapter>, durationMs: Long): List<SkipSegment> =
+        split(chapters, durationMs).let { (titled, shaped) -> (titled + shaped).sortedBy { it.startMs } }
+
+    /** The skips chapter titles name, and those found by shape where no title names one. */
+    private fun split(chapters: List<Chapter>, durationMs: Long): Pair<List<SkipSegment>, List<SkipSegment>> {
+        if (chapters.isEmpty()) return emptyList<SkipSegment>() to emptyList()
         val sorted = chapters.sortedBy { it.startMs }
         fun span(i: Int) = sorted[i].startMs to (sorted.getOrNull(i + 1)?.startMs ?: if (durationMs > 0) durationMs else sorted[i].startMs + IDEAL_INTRO_MS)
         val named = sorted.indices.mapNotNull { i ->
@@ -192,6 +226,6 @@ object Chapters {
                 if (endings.size == 1) unnamed += SkipSegment(SkipKind.Outro, endings[0].first, endings[0].second)
             }
         }
-        return (named + unnamed).sortedBy { it.startMs }
+        return named to unnamed.sortedBy { it.startMs }
     }
 }
