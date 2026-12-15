@@ -117,7 +117,8 @@ fun AskPage(model: AppModel, ask: Ask, onAnswer: (Map<String, String>) -> Unit) 
                 }
                 val full = ask.fields.all { !values[it.key].isNullOrBlank() }
                 SettingRow("Done", if (full) "" else "Fill in every field first", null, key = "ask-done") {
-                    if (full) answer(ask.fields.associate { it.key to values[it.key].orEmpty().trim() })
+                    // A password keeps its spaces: the Mac takes it as typed, and the two must match.
+                    if (full) answer(ask.fields.associate { it.key to values[it.key].orEmpty().let { v -> if (it.secret) v else v.trim() } })
                 }
                 ask.help?.let { SettingsNote(it) }
             }
