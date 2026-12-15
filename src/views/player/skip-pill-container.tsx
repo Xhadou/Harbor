@@ -3,6 +3,7 @@ import { usePlaybackPosition } from "@/lib/player/playback-clock";
 import { SkipPill } from "@/components/player/skip-pill";
 import { BpSkipPill } from "@/views/big-picture/player/bp-skip-pill";
 import { activeSegment, type SkipSegment } from "@/lib/skip-intro";
+import { claimAutoSkip, markSkipped, type SkippedOnce } from "@/lib/skip-intro/skipped-once";
 import { useSettings } from "@/lib/settings";
 import type { SpoilerMask } from "@/lib/spoilers";
 import type { PlayEpisode } from "@/lib/view";
@@ -16,6 +17,7 @@ export function nextEpisodeLead(setting: number, durationSec: number): number {
 export function SkipPillContainer({
   engine,
   skipSegments,
+  skipped,
   durationSec,
   hasNextEpisode,
   hasNextEpDisplay,
@@ -30,6 +32,8 @@ export function SkipPillContainer({
 }: {
   engine: "html5" | "mpv";
   skipSegments: SkipSegment[];
+  /** Owned by the player, so it outlives this container's remounts during one video. */
+  skipped: SkippedOnce;
   durationSec: number;
   hasNextEpisode: boolean;
   hasNextEpDisplay: boolean;
@@ -65,10 +69,6 @@ export function SkipPillContainer({
   }, [realActiveSkip, hasNextEpisode, durationSec, positionSec, skipSegments, leadSec]);
   const remainingSec = Math.max(0, durationSec - positionSec);
 
-  const autoSkippedRef = useRef<SkipSegment | null>(null);
-  useEffect(() => {
-    autoSkippedRef.current = null;
-  }, [skipSegments]);
   useEffect(() => {
     if (!allowAutoSkip || positionSec <= 0 || !realActiveSkip) return;
     const wantSkip =
@@ -77,8 +77,7 @@ export function SkipPillContainer({
       (realActiveSkip.kind === "outro" && settings.autoSkipOutro) ||
       (realActiveSkip.kind === "ad" && settings.autoSkipAd);
     if (!wantSkip) return;
-    if (autoSkippedRef.current === realActiveSkip) return;
-    autoSkippedRef.current = realActiveSkip;
+    if (!claimAutoSkip(skipped, realActiveSkip)) return;
     onSkip(realActiveSkip.endSec);
   }, [
     settings.autoSkipIntro,
@@ -88,6 +87,7 @@ export function SkipPillContainer({
     allowAutoSkip,
     positionSec,
     realActiveSkip,
+    skipped,
     onSkip,
   ]);
 
@@ -138,7 +138,9 @@ export function SkipPillContainer({
     leadSec,
     visible,
     onSkip: () => {
-      if (activeSkip) onSkip(activeSkip.endSec);
+      if (!activeSkip) return;
+      if (displaySkip) markSkipped(skipped, displaySkip);
+      onSkip(activeSkip.endSec);
     },
     onNextEpisode,
     onCancelAutoNext,

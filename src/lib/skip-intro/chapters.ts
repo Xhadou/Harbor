@@ -87,18 +87,25 @@ function unnamedThemes(
   return out;
 }
 
-export function chaptersToSegments(chapters: Chapter[], durationSec: number): SkipSegment[] {
-  if (chapters.length === 0) return [];
+/** Titled chapters name the file's own timings; untitled ones are only a guess from their shape. */
+export function splitChapterSegments(
+  chapters: Chapter[],
+  durationSec: number,
+): { titled: SkipSegment[]; unnamed: SkipSegment[] } {
+  if (chapters.length === 0) return { titled: [], unnamed: [] };
   const sorted = [...chapters].sort((a, b) => a.startSec - b.startSec);
-  const out: SkipSegment[] = [];
+  const titled: SkipSegment[] = [];
   for (let i = 0; i < sorted.length; i++) {
     const kind = classify(sorted[i].title);
     if (!kind) continue;
     const span = spanOf(sorted, i, durationSec);
     if (span.endSec <= span.startSec) continue;
-    out.push({ kind, startSec: span.startSec, endSec: span.endSec, source: "chapters" });
+    titled.push({ kind, startSec: span.startSec, endSec: span.endSec, source: "chapters" });
   }
-  return [...out, ...unnamedThemes(sorted, durationSec, out)].sort(
-    (a, b) => a.startSec - b.startSec,
-  );
+  return { titled, unnamed: unnamedThemes(sorted, durationSec, titled) };
+}
+
+export function chaptersToSegments(chapters: Chapter[], durationSec: number): SkipSegment[] {
+  const { titled, unnamed } = splitChapterSegments(chapters, durationSec);
+  return [...titled, ...unnamed].sort((a, b) => a.startSec - b.startSec);
 }

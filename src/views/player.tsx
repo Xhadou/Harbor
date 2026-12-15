@@ -116,6 +116,7 @@ import { EndScreen } from "./player/end-screen";
 import { useEndScreen } from "./player/hooks/use-end-screen";
 import { LeaveConfirmModal } from "@/components/player/leave-confirm-modal";
 import { setSkipSegmentsView } from "@/lib/skip-intro/segment-store";
+import { skippedOnceFor } from "@/lib/skip-intro/skipped-once";
 import { markStreamDead, STUB_TTL_MS } from "@/lib/dead-streams";
 import type { VolumeIndicatorState } from "@/components/player/volume-indicator";
 import type { ToastInfo } from "@/views/addons/addons-types";
@@ -848,7 +849,7 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     mediaKey: `${src.meta.id}|${src.episode?.season ?? ""}|${src.episode?.episode ?? ""}`,
   });
 
-  const { rememberSubChoice, cycleSubtitles, playPauseToggle, seekStep, seekTo } =
+  const { rememberSubChoice, cycleSubtitles, playPauseToggle, seekStep, seekTo, skipTo } =
     usePlaybackControls({
       bridgeRef,
       snapRef,
@@ -1333,6 +1334,10 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     setSkipSegmentsView(skipSegments);
     return () => setSkipSegmentsView([]);
   }, [skipSegments]);
+  const skipVideoKey = `${src.meta.id}|${src.episode?.season ?? ""}|${src.episode?.episode ?? ""}`;
+  const [skippedOnce, setSkippedOnce] = useState(() => skippedOnceFor(null, skipVideoKey));
+  if (skippedOnce.videoKey !== skipVideoKey)
+    setSkippedOnce(skippedOnceFor(skippedOnce, skipVideoKey));
 
   useMpvEmbed({ engine, settings });
 
@@ -1500,6 +1505,7 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     pendingResumeSec,
     pendingSeekSec,
     skipSegments,
+    skippedOnce,
     hasNextEpisode: hasNextEpisodeNow,
     hasNextEpDisplay: canChangeEpisode && !autoNextCancelled && !!airedNext,
     nextEp: canChangeEpisode && !autoNextCancelled ? airedNext : null,
@@ -1507,6 +1513,7 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     pillsVisible: hasStarted || !inRoom,
     allowAutoSkip: !roomGuest && resumeReady,
     seekTo,
+    skipTo,
     goToEpisode,
     playNext,
     playPrev,

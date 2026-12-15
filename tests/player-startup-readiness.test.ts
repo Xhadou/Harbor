@@ -45,7 +45,12 @@ test("seek restart preserves mpv pause state and user seeks use fast keyframes",
   assert.match(mpv, /snap\.status = observedPaused === true \? "paused" : "playing"/);
   assert.match(mpv, /"absolute\+keyframes"/);
   assert.match(mpv, /"absolute\+exact"/);
-  assert.match(controls, /seek\(target, "keyframes"\)/);
+  assert.match(
+    controls,
+    /seekTo = useCallback\(\(sec: number\) => seekAbsolute\(sec, "keyframes"\)/,
+  );
+  // A skip must land past the segment end, which a keyframe seek can fall short of.
+  assert.match(controls, /skipTo = useCallback\(\(sec: number\) => seekAbsolute\(sec, "exact"\)/);
 });
 
 test("cinematic loader cannot hide from playback time before the first frame", () => {

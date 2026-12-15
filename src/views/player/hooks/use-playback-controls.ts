@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 import type { CastDeviceInfo } from "@/lib/cast";
-import type { PlayerBridge, PlayerSnapshot } from "@/lib/player/bridge";
+import type { PlayerBridge, PlayerSeekPrecision, PlayerSnapshot } from "@/lib/player/bridge";
 import { getPlaybackPosition } from "@/lib/player/playback-clock";
 import { writePlayerPrefs } from "@/lib/player-prefs";
 import {
@@ -256,8 +256,8 @@ export function usePlaybackControls(params: {
     notifyMediaSeeked(target);
   };
 
-  const seekTo = useCallback(
-    (sec: number) => {
+  const seekAbsolute = useCallback(
+    (sec: number, precision: PlayerSeekPrecision) => {
       const target = Math.max(0, sec);
       if (castDevice) {
         seekAccumRef.current = { target, at: performance.now(), clock: getPlaybackPosition() };
@@ -270,11 +270,15 @@ export function usePlaybackControls(params: {
         sendCommand({ action: "seek", positionSeconds: target });
         return;
       }
-      bridgeRef.current?.seek(target, "keyframes");
+      bridgeRef.current?.seek(target, precision);
       notifyMediaSeeked(target);
     },
     [castDevice, canControl, inRoom, isHost, sendCommand, seekCast, bridgeRef],
   );
+  const seekTo = useCallback((sec: number) => seekAbsolute(sec, "keyframes"), [seekAbsolute]);
+  // A keyframe seek can stop seconds short on sparse-GOP files, still inside the segment, so
+  // the theme keeps playing and the pill comes back. Skips land on the segment end exactly.
+  const skipTo = useCallback((sec: number) => seekAbsolute(sec, "exact"), [seekAbsolute]);
 
-  return { rememberSubChoice, cycleSubtitles, playPauseToggle, seekStep, seekTo };
+  return { rememberSubChoice, cycleSubtitles, playPauseToggle, seekStep, seekTo, skipTo };
 }

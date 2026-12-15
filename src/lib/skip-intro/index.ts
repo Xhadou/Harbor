@@ -6,9 +6,10 @@ import { animeIdentityEligible, resolveAnimeIdentity } from "../streams/anime-id
 import { fetchAdSegments } from "./adcorpus";
 import { fingerprint } from "./fingerprint";
 import { fetchAniSkipSegments, kitsuToMal } from "./aniskip";
-import { chaptersToSegments } from "./chapters";
+import { splitChapterSegments } from "./chapters";
 import { fetchIntroDbAppSegments } from "./introdb-app";
-import { fetchSkipDbSegments } from "./skipdb";
+import { mergeSkipSources } from "./merge";
+import { fetchSkipDbSegments, type SkipDbResult } from "./skipdb";
 import { fetchIntroDbSegments, readTheIntroDbKey, setTheIntroDbApiKey } from "./theintrodb";
 import type { SkipSegment } from "./types";
 import { getLocalCache } from "../simkl/activities";
@@ -16,27 +17,12 @@ import { useSettings } from "../settings";
 
 export type { SkipSegment, SkipKind, SkipSource } from "./types";
 
-const MIN_OUTRO_START_FRACTION = 0.5;
-const MAX_SEGMENT_SEC = 360;
+const NO_SKIPDB: SkipDbResult = { segments: [], outOfRange: [] };
 
 function parseKitsuId(id: string): number | null {
   if (!id.startsWith("kitsu:")) return null;
   const n = parseInt(id.slice("kitsu:".length).split(":")[0], 10);
   return Number.isFinite(n) ? n : null;
-}
-
-export function mergeSegments(sourcesInPriority: SkipSegment[][]): SkipSegment[] {
-  const merged: SkipSegment[] = [];
-  for (const list of sourcesInPriority) {
-    if (!list) continue;
-    for (const segment of list) {
-      const hasOverlap = merged.some(
-        (existing) => segment.startSec < existing.endSec && segment.endSec > existing.startSec,
-      );
-      if (!hasOverlap) merged.push(segment);
-    }
-  }
-  return merged.sort((a, b) => a.startSec - b.startSec);
 }
 
 function resolveAnimeToExternalId(metaId: string): string | null {
@@ -70,7 +56,7 @@ export function useSkipSegments(
 ): SkipSegment[] {
   const [aniSkip, setAniSkip] = useState<SkipSegment[]>([]);
   const [introDb, setIntroDb] = useState<SkipSegment[]>([]);
-  const [skipDb, setSkipDb] = useState<SkipSegment[]>([]);
+  const [skipDb, setSkipDb] = useState<SkipDbResult>(NO_SKIPDB);
   const [introDbApp, setIntroDbApp] = useState<SkipSegment[]>([]);
   const { settings } = useSettings();
   const theIntroDbKey = readTheIntroDbKey(settings);
@@ -164,7 +150,7 @@ export function useSkipSegments(
   }, [introDbId, introSeason, introEpisode, durationSec, theIntroDbKey]);
 
   useEffect(() => {
-    setSkipDb([]);
+    setSkipDb(NO_SKIPDB);
     if (!skipImdbId || durationSec <= 0) return;
     let cancelled = false;
     const ep =
@@ -196,23 +182,25 @@ export function useSkipSegments(
   }, [skipImdbId, introSeason, introEpisode]);
 
   const fromChapters = useMemo(
-    () => chaptersToSegments(chapters, durationSec),
+    () => splitChapterSegments(chapters, durationSec),
     [chapters, durationSec],
   );
 
-  return useMemo(() => {
-    const base = mergeSegments([adSegments, aniSkip, skipDb, introDb, introDbApp, fromChapters]);
-    if (durationSec <= 0) return base;
-    const minOutroStart = durationSec * MIN_OUTRO_START_FRACTION;
-    return base
-      .filter((s) => s.startSec < durationSec)
-      .map((s) => (s.endSec > durationSec ? { ...s, endSec: durationSec } : s))
-      .filter((s) => {
-        const len = s.endSec - s.startSec;
-        return len >= 2 && len <= MAX_SEGMENT_SEC;
-      })
-      .filter((s) => s.kind !== "outro" || s.startSec >= minOutroStart);
-  }, [aniSkip, skipDb, introDb, introDbApp, fromChapters, durationSec, adSegments]);
+  return useMemo(
+    () =>
+      mergeSkipSources({
+        durationSec,
+        ads: adSegments,
+        chapters: fromChapters.titled,
+        aniSkip,
+        skipDb: skipDb.segments,
+        introDb,
+        introDbApp,
+        unnamedChapters: fromChapters.unnamed,
+        skipDbOutOfRange: skipDb.outOfRange,
+      }),
+    [aniSkip, skipDb, introDb, introDbApp, fromChapters, durationSec, adSegments],
+  );
 }
 
 export function useAdSegments(
