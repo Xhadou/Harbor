@@ -181,6 +181,10 @@ internal fun SettingsPage(model: AppModel, first: FocusRequester) {
 
     BackHandler(enabled = nav.inPage && !offstage) { nav.up() }
 
+    // Only the topics this profile may see; a profile switch can hide the one that was open.
+    val topics = SettingsTopic.entries.filter { model.accountEdits.topicShown(it) }
+    LaunchedEffect(topics) { if (nav.topic !in topics) topics.firstOrNull()?.let { nav.choose(it) } }
+
     Row(Modifier.fillMaxSize()) {
         // The topics.
         Column(
@@ -188,7 +192,7 @@ internal fun SettingsPage(model: AppModel, first: FocusRequester) {
             Modifier.weight(0.34f).fillMaxHeight().padding(start = PageEdge, top = 88.dp, end = 12.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            SettingsTopic.entries.forEach { t ->
+            topics.forEach { t ->
                 val r = topicSpots.getOrPut(t) { FocusRequester() }
                 TopicRow(
                     t, chosen = nav.inPage && nav.topic == t,
@@ -202,7 +206,7 @@ internal fun SettingsPage(model: AppModel, first: FocusRequester) {
         val faint by androidx.compose.animation.core.animateFloatAsState(if (nav.inPage) 1f else 0.38f, tween(LocalFx.current.liftMs + 80), label = "settingsPage")
         val depth = if (nav.inPage) 1 + nav.path.size else 0
         LayerSwap(
-            target = nav.pageId(), depth = depth,
+            target = PageView(nav.topic, nav.path.toList()), depth = depth,
             modifier = Modifier.weight(0.66f).fillMaxHeight()
                 .graphicsLayer { alpha = faint; compositingStrategy = CompositingStrategy.ModulateAlpha }
                 // Left goes up a layer, as Back does, unless a row used it.
@@ -210,17 +214,18 @@ internal fun SettingsPage(model: AppModel, first: FocusRequester) {
                     if (it.key != Key.DirectionLeft || it.type != KeyEventType.KeyDown || !nav.inPage) return@onKeyEvent false
                     nav.up(); true
                 },
-        ) { pageId ->
+        ) { view ->
+            val pageId = view.id
             val rows = pages.getOrPut(pageId) { LinkedHashMap() }
-            val at = nav.path.lastOrNull()?.takeIf { pageId == nav.pageId() }
+            val at = view.path.lastOrNull()
             CompositionLocalProvider(
                 LocalSettingsInert provides !nav.inPage,
                 LocalSettingsRows provides SettingsRows(pageId, rows, spots, model.returnTo),
             ) {
                 SettingsScroll {
-                    if (nav.path.isNotEmpty()) Crumb(nav)
-                    else Text(nav.topic.note, style = H.body.copy(color = H.faint), modifier = Modifier.padding(start = 20.dp, bottom = 10.dp))
-                    when (nav.topic) {
+                    if (view.path.isNotEmpty()) Crumb(view)
+                    else Text(view.topic.note, style = H.body.copy(color = H.faint), modifier = Modifier.padding(start = 20.dp, bottom = 10.dp))
+                    when (view.topic) {
                         SettingsTopic.Account -> AccountPage(model, at, nav)
                         SettingsTopic.Playback -> PlaybackPage(model, at, nav)
                         SettingsTopic.Languages -> LanguagesPage(model, at, nav)
@@ -265,11 +270,19 @@ private fun TopicRow(t: SettingsTopic, chosen: Boolean, modifier: Modifier, onFo
     }
 }
 
+/**
+ * The page on the right as it is drawn: its topic and the pages opened under it. The page that is
+ * leaving keeps its own, so it doesn't redraw as the page arriving while it fades.
+ */
+private data class PageView(val topic: SettingsTopic, val path: List<SettingsStep>) {
+    val id: String get() = (listOf(topic.name) + path.map { it.key }).joinToString("/")
+}
+
 /** Where a page is: the topic, then each page above it, the last brightest. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun Crumb(nav: SettingsNav) {
-    val parts = listOf(nav.topic.label) + nav.path.map { it.title }
+private fun Crumb(view: PageView) {
+    val parts = listOf(view.topic.label) + view.path.map { it.title }
     Text(
         androidx.compose.ui.text.buildAnnotatedString {
             parts.forEachIndexed { i, p ->
@@ -316,15 +329,16 @@ private fun SettingsScroll(content: @Composable () -> Unit) {
  * second press can't act on the page that is leaving; a preview never holds them.
  */
 @Composable
-private fun LayerSwap(target: String, depth: Int, modifier: Modifier, content: @Composable (String) -> Unit) {
+private fun LayerSwap(target: PageView, depth: Int, modifier: Modifier, content: @Composable (PageView) -> Unit) {
     val fx = LocalFx.current
     var shown by remember { mutableStateOf(target) }
     var shownDepth by remember { mutableStateOf(depth) }
     val alpha = remember { androidx.compose.animation.core.Animatable(1f) }
     val shift = remember { androidx.compose.animation.core.Animatable(0f) }
     var sideways by remember { mutableStateOf(false) }
-    LaunchedEffect(target, depth) {
-        if (target == shown) {
+    LaunchedEffect(target.id, depth) {
+        if (target.id == shown.id) {
+            shown = target
             shownDepth = depth
             alpha.animateTo(1f, tween(fx.fadeInMs)); shift.animateTo(0f, tween(fx.fadeInMs)); return@LaunchedEffect
         }
@@ -349,6 +363,6 @@ private fun LayerSwap(target: String, depth: Int, modifier: Modifier, content: @
                 if (sideways) translationX = shift.value * 28.dp.toPx() else translationY = shift.value * 8.dp.toPx()
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
-            .onPreviewKeyEvent { shown != target && depth > 0 },
+            .onPreviewKeyEvent { shown.id != target.id && depth > 0 },
     ) { content(shown) }
 }
