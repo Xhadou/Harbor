@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { hookHarness } from "./helpers/hook-harness.ts";
+import * as skippedOnce from "../src/lib/skip-intro/skipped-once.ts";
 
 test("a valid zero-start intro waits for playback and remains skippable after resume resolves", () => {
   let position = 0;
@@ -14,6 +15,7 @@ test("a valid zero-start intro waits for playback and remains skippable after re
     "@/lib/skip-intro": {
       activeSegment: (_segments: any, at: number) => (at < 90 ? segment : null),
     },
+    "@/lib/skip-intro/skipped-once": skippedOnce,
     "@/lib/settings": {
       useSettings: () => ({
         settings: {
@@ -27,6 +29,7 @@ test("a valid zero-start intro waits for playback and remains skippable after re
   });
   const args = {
     skipSegments: [segment],
+    skipped: skippedOnce.skippedOnceFor(null, "tt1"),
     durationSec: 1800,
     hasNextEpisode: false,
     allowAutoSkip: false,

@@ -1,6 +1,7 @@
 import { safeFetch as fetch } from "@/lib/safe-fetch";
 import type { Settings } from "@/lib/settings";
 import type { SkipKind, SkipSegment } from "./types";
+import { createCooldowns } from "./cooldown";
 import { warnProviderFailure } from "./provider-log";
 
 type RawSpan = { start_ms: number | null; end_ms: number | null };
@@ -18,9 +19,7 @@ type TheIntroDbKeyed = { theIntroDbKey?: string };
 
 const cache = new Map<string, RawResponse | null>();
 const inflight = new Map<string, Promise<RawResponse | null>>();
-
-const FAILURE_COOLDOWN_MS = 10 * 60 * 1000;
-let coolingUntil = 0;
+const cooldowns = createCooldowns();
 
 let apiKey = "";
 let epoch = 0;
@@ -41,7 +40,7 @@ export function setTheIntroDbApiKey(key: string): void {
   epoch += 1;
   cache.clear();
   inflight.clear();
-  coolingUntil = 0;
+  cooldowns.clear();
 }
 
 function pickId(metaId: string): { tmdb?: string; imdb?: string } | null {
@@ -68,7 +67,7 @@ function spanToSegment(span: RawSpan, kind: SkipKind, durationSec: number): Skip
 async function fetchRaw(cacheKey: string): Promise<RawResponse | null> {
   const hit = cache.get(cacheKey);
   if (hit !== undefined) return hit;
-  if (Date.now() < coolingUntil) return null;
+  if (cooldowns.active(cacheKey)) return null;
   const pending = inflight.get(cacheKey);
   if (pending) return pending;
   const gen = epoch;
@@ -82,7 +81,7 @@ async function fetchRaw(cacheKey: string): Promise<RawResponse | null> {
       if (res.status === 404) {
         if (gen === epoch) cache.set(cacheKey, null);
       } else {
-        if (gen === epoch) coolingUntil = Date.now() + FAILURE_COOLDOWN_MS;
+        if (gen === epoch) cooldowns.fail(cacheKey, res);
         warnProviderFailure("theintrodb", res.status, cacheKey);
       }
       return null;
@@ -114,9 +113,8 @@ export async function fetchIntroDbSegments(
     params.set("season", String(episode.season));
     params.set("episode", String(episode.episode));
   }
-  if (Number.isFinite(durationSec) && durationSec > 0) {
-    params.set("duration_ms", String(Math.round(durationSec * 1000)));
-  }
+  // No duration_ms: the server answers the same without it, and leaving it out lets
+  // playback find the entry prefetch warmed before the file's length was known.
 
   const json = await fetchRaw(params.toString());
   if (!json) return [];

@@ -1,5 +1,6 @@
 import { safeFetch as fetch } from "@/lib/safe-fetch";
 import type { SkipKind, SkipSegment } from "./types";
+import { createCooldowns } from "./cooldown";
 import { warnProviderFailure } from "./provider-log";
 
 type RawSeg = {
@@ -18,11 +19,14 @@ type RawResponse = {
   };
 };
 
-const cache = new Map<string, SkipSegment[]>();
-const inflight = new Map<string, Promise<SkipSegment[]>>();
+/** `outOfRange` lists the kinds SkipDB knows but says do not fit the length it was sent. */
+export type SkipDbResult = { segments: SkipSegment[]; outOfRange: SkipKind[] };
 
-const FAILURE_COOLDOWN_MS = 10 * 60 * 1000;
-let coolingUntil = 0;
+const EMPTY: SkipDbResult = { segments: [], outOfRange: [] };
+
+const cache = new Map<string, SkipDbResult>();
+const inflight = new Map<string, Promise<SkipDbResult>>();
+const cooldowns = createCooldowns();
 
 function toSegment(raw: RawSeg | null | undefined, kind: SkipKind): SkipSegment | null {
   if (!raw) return null;
@@ -34,11 +38,28 @@ function toSegment(raw: RawSeg | null | undefined, kind: SkipKind): SkipSegment 
   return { kind, startSec: start / 1000, endSec: end / 1000, source: "skipdb" };
 }
 
+function parse(json: RawResponse): SkipDbResult {
+  const s = json.segments;
+  const segments: SkipSegment[] = [];
+  const outOfRange = new Set<SkipKind>();
+  const add = (raw: RawSeg | null | undefined, kind: SkipKind) => {
+    if (raw?.match === "out-of-range") outOfRange.add(kind);
+    const seg = toSegment(raw, kind);
+    if (seg) segments.push(seg);
+  };
+  add(s?.intro, "intro");
+  add(s?.recap, "recap");
+  add(s?.outro, "outro");
+  add(s?.preview, "outro");
+  segments.sort((a, b) => a.startSec - b.startSec);
+  return { segments, outOfRange: [...outOfRange] };
+}
+
 export function fetchSkipDbSegments(
   imdbId: string,
   episode: { season: number; episode: number } | undefined,
   durationSec: number,
-): Promise<SkipSegment[]> {
+): Promise<SkipDbResult> {
   const params = new URLSearchParams();
   params.set("imdb_id", imdbId);
   if (episode) {
@@ -49,36 +70,25 @@ export function fetchSkipDbSegments(
   const key = params.toString();
   const hit = cache.get(key);
   if (hit) return Promise.resolve(hit);
-  if (Date.now() < coolingUntil) return Promise.resolve([]);
+  if (cooldowns.active(key)) return Promise.resolve(EMPTY);
   const pending = inflight.get(key);
   if (pending) return pending;
   const p = (async () => {
     const res = await fetch(`https://api.skipdb.tv/api/segments?${key}`);
     if (!res.ok) {
       if (res.status === 404) {
-        cache.set(key, []);
+        cache.set(key, EMPTY);
       } else {
-        coolingUntil = Date.now() + FAILURE_COOLDOWN_MS;
+        cooldowns.fail(key, res);
         warnProviderFailure("skipdb", res.status, key);
       }
-      return [];
+      return EMPTY;
     }
-    const json = (await res.json()) as RawResponse;
-    const s = json.segments;
-    const out: SkipSegment[] = [];
-    const add = (raw: RawSeg | null | undefined, kind: SkipKind) => {
-      const seg = toSegment(raw, kind);
-      if (seg) out.push(seg);
-    };
-    add(s?.intro, "intro");
-    add(s?.recap, "recap");
-    add(s?.outro, "outro");
-    add(s?.preview, "outro");
-    out.sort((a, b) => a.startSec - b.startSec);
+    const out = parse((await res.json()) as RawResponse);
     cache.set(key, out);
     return out;
   })()
-    .catch((): SkipSegment[] => [])
+    .catch((): SkipDbResult => EMPTY)
     .finally(() => {
       inflight.delete(key);
     });

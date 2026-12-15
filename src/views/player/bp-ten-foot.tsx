@@ -6,6 +6,7 @@ import type { PlayerBridge, PlayerSnapshot } from "@/lib/player/bridge";
 import { writePlayerPrefs } from "@/lib/player-prefs";
 import { useSettings } from "@/lib/settings";
 import type { SkipSegment } from "@/lib/skip-intro";
+import type { SkippedOnce } from "@/lib/skip-intro/skipped-once";
 import type { SpoilerMask } from "@/lib/spoilers";
 import type { ScoredStream } from "@/lib/streams/types";
 import { rememberedChoiceFromLoad, type SubChoiceInput } from "@/lib/subtitles/subtitle-memory";
@@ -51,6 +52,7 @@ export type BpTenFootProps = {
   currentFileIdx: number | null;
   onSwitchStream: (stream: ScoredStream) => void | Promise<void>;
   skipSegments: SkipSegment[];
+  skipped: SkippedOnce;
   hasNextEpisode: boolean;
   hasNextEpDisplay: boolean;
   nextEp: PlayEpisode | null;
@@ -166,6 +168,7 @@ function BpTenFoot(props: BpTenFootProps) {
             tenFoot
             engine={engine}
             skipSegments={props.skipSegments}
+            skipped={props.skipped}
             durationSec={snap.durationSec}
             hasNextEpisode={props.hasNextEpisode}
             hasNextEpDisplay={props.hasNextEpDisplay}
@@ -329,13 +332,14 @@ export function BpTenFootLayer({ p }: { p: PlayerOverlayLayersProps }) {
       currentFileIdx={p.currentFileIdx ?? null}
       onSwitchStream={p.onSwitchStream}
       skipSegments={p.skipSegments}
+      skipped={p.skippedOnce}
       hasNextEpisode={p.hasNextEpisode}
       hasNextEpDisplay={p.hasNextEpDisplay}
       nextEp={p.nextEp}
       nextEpMask={p.nextEpMask}
       pillsVisible={p.pillsVisible}
       allowAutoSkip={p.allowAutoSkip}
-      onSkip={p.seekTo}
+      onSkip={p.skipTo}
       onNextEpisode={p.playNext}
       onCancelAutoNext={() => p.setAutoNextCancelled(true)}
       pendingResumeSec={p.pendingResumeSec}

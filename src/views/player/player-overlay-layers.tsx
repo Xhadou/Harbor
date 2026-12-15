@@ -97,6 +97,7 @@ export type PlayerOverlayLayersProps = {
   pendingResumeSec: number | null;
   pendingSeekSec: number | null;
   skipSegments: Tools["skipSegments"];
+  skippedOnce: Tools["skipped"];
   hasNextEpisode: boolean;
   hasNextEpDisplay: boolean;
   nextEp: PlayEpisode | null;
@@ -104,6 +105,8 @@ export type PlayerOverlayLayersProps = {
   pillsVisible: boolean;
   allowAutoSkip: boolean;
   seekTo: (sec: number) => void;
+  /** Seeks exactly, for skipping a segment; seekTo keeps keyframe seeks. */
+  skipTo: (sec: number) => void;
   goToEpisode: (ep: PlayEpisode | null) => void;
   playNext: () => void;
   playPrev: () => void;
@@ -324,6 +327,7 @@ export const PlayerOverlayLayers = memo(function PlayerOverlayLayers(p: PlayerOv
         pendingResumeSec={p.pendingResumeSec}
         pendingSeekSec={p.pendingSeekSec}
         skipSegments={p.skipSegments}
+        skipped={p.skippedOnce}
         durationSec={p.snap.durationSec}
         hasNextEpisode={p.hasNextEpisode}
         hasNextEpDisplay={p.hasNextEpDisplay}
@@ -331,7 +335,7 @@ export const PlayerOverlayLayers = memo(function PlayerOverlayLayers(p: PlayerOv
         nextEpMask={p.nextEpMask}
         pillsVisible={p.pillsVisible}
         allowAutoSkip={p.allowAutoSkip}
-        onSkip={p.seekTo}
+        onSkip={p.skipTo}
         onNextEpisode={p.playNext}
         onCancelAutoNext={() => p.setAutoNextCancelled(true)}
         showChrome={p.showChrome}

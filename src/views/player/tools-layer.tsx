@@ -20,6 +20,7 @@ export const ToolsLayer = memo(function ToolsLayer({
   pendingResumeSec,
   pendingSeekSec,
   skipSegments,
+  skipped,
   durationSec,
   hasNextEpisode,
   hasNextEpDisplay,
@@ -45,6 +46,7 @@ export const ToolsLayer = memo(function ToolsLayer({
   pendingResumeSec: number | null;
   pendingSeekSec: number | null;
   skipSegments: SkipProps["skipSegments"];
+  skipped: SkipProps["skipped"];
   durationSec: number;
   hasNextEpisode: boolean;
   hasNextEpDisplay: boolean;
@@ -72,6 +74,7 @@ export const ToolsLayer = memo(function ToolsLayer({
           <SkipPillContainer
             engine={engine}
             skipSegments={skipSegments}
+            skipped={skipped}
             durationSec={durationSec}
             hasNextEpisode={hasNextEpisode}
             hasNextEpDisplay={hasNextEpDisplay}
