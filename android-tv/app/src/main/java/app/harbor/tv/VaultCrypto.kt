@@ -87,7 +87,7 @@ object VaultCrypto {
 
     // ------------------------------------------------------------ primitives
 
-    private fun hmac(key: ByteArray, data: ByteArray): ByteArray =
+    internal fun hmac(key: ByteArray, data: ByteArray): ByteArray =
         Mac.getInstance("HmacSHA256").run { init(SecretKeySpec(key, "HmacSHA256")); doFinal(data) }
 
     /** HKDF-SHA256 for one 32-byte block, as WebCrypto's deriveBits(…, 256). */
@@ -98,7 +98,7 @@ object VaultCrypto {
 
     class Sealed(val iv: String, val ct: String)
 
-    private fun aesSeal(key: ByteArray, plain: ByteArray, aad: String): Sealed {
+    internal fun aesSeal(key: ByteArray, plain: ByteArray, aad: String): Sealed {
         val iv = ByteArray(12).also(random::nextBytes)
         val c = Cipher.getInstance("AES/GCM/NoPadding")
         c.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(128, iv))
@@ -107,7 +107,7 @@ object VaultCrypto {
     }
 
     /** Null unless this key sealed it with this `aad`, unaltered. WebCrypto puts the tag after the ciphertext, as Java does. */
-    private fun aesOpen(key: ByteArray, iv: String, ct: String, aad: String): ByteArray? = runCatching {
+    internal fun aesOpen(key: ByteArray, iv: String, ct: String, aad: String): ByteArray? = runCatching {
         val c = Cipher.getInstance("AES/GCM/NoPadding")
         c.init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(128, fromBase64(iv)))
         c.updateAAD(aad.toByteArray())
@@ -169,7 +169,7 @@ object VaultCrypto {
 
     private fun mac(key: ByteArray, parts: List<String>): ByteArray = hmac(key, parts.joinToString("|").toByteArray())
 
-    private fun newEcdh(): KeyPair = KeyPairGenerator.getInstance("EC").run { initialize(ECGenParameterSpec("secp256r1")); generateKeyPair() }
+    internal fun newEcdh(): KeyPair = KeyPairGenerator.getInstance("EC").run { initialize(ECGenParameterSpec("secp256r1")); generateKeyPair() }
 
     private fun fixed32(n: BigInteger): ByteArray {
         val b = n.toByteArray()
@@ -181,11 +181,11 @@ object VaultCrypto {
     }
 
     /** WebCrypto's "raw" P-256 public key: 0x04, X, Y. */
-    private fun exportPub(key: ECPublicKey): String = toBase64(byteArrayOf(4) + fixed32(key.w.affineX) + fixed32(key.w.affineY))
+    internal fun exportPub(key: ECPublicKey): String = toBase64(byteArrayOf(4) + fixed32(key.w.affineX) + fixed32(key.w.affineY))
 
     private val p256 by lazy { (newEcdh().public as ECPublicKey).params }
 
-    private fun importPub(pub: String): java.security.PublicKey {
+    internal fun importPub(pub: String): java.security.PublicKey {
         val b = fromBase64(pub)
         require(b.size == 65 && b[0] == 4.toByte()) { "not a P-256 key" }
         val point = ECPoint(BigInteger(1, b.copyOfRange(1, 33)), BigInteger(1, b.copyOfRange(33, 65)))
