@@ -29,8 +29,9 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import kotlinx.coroutines.async
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.delay
 
 /**
@@ -57,6 +58,49 @@ object Stage {
     var drift by mutableStateOf(false)
     /** Kept but not drawn: a screen that covers everything (the player) is on top. */
     var hidden by mutableStateOf(false)
+    /** The pictures the focus can move to next: made while it rests. */
+    var ahead by mutableStateOf(Ahead())
+}
+
+/** `beside`: the cards either side, made after a short rest; `across`: those above and below, after a longer one. */
+data class Ahead(val beside: List<String> = emptyList(), val across: List<String> = emptyList())
+
+/**
+ * The stage's pictures, made (decoded and shaded) once and kept: the one on show and those the
+ * focus can move to next, made ahead while it rests. A move then finds its picture ready, and it
+ * comes in with the words every time; made only when asked for, it took up to two seconds on the
+ * test TV, most of them reading and shading it. Kept apart from Coil's memory cache, 28 MB there:
+ * five stage pictures filled it and pushed the cards' own pictures out. Used on the main thread only.
+ */
+internal object StagePictures {
+    private const val KEEP = 6
+    private val made = object : LinkedHashMap<String, androidx.compose.ui.graphics.ImageBitmap>(KEEP, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, androidx.compose.ui.graphics.ImageBitmap>?) = size > KEEP
+    }
+    private val making = HashMap<String, kotlinx.coroutines.Deferred<androidx.compose.ui.graphics.ImageBitmap?>>()
+    // Not a screen's: a picture half made when the focus moves on is still finished and kept.
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate)
+    // Pictures made ahead are made one at a time on a thread of low priority: the moving cards come first.
+    private val early = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread({ android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); r.run() }, "stage-ahead")
+    }.asCoroutineDispatcher()
+
+    fun ready(url: String) = made[url]
+    fun isMaking(url: String) = url in making
+
+    /** The picture, made now unless it is made or being made already. `ahead`: not wanted yet. */
+    suspend fun make(context: android.content.Context, url: String, fx: Fx, ahead: Boolean = false): androidx.compose.ui.graphics.ImageBitmap? {
+        made[url]?.let { return it }
+        val job = making[url] ?: scope.async(start = kotlinx.coroutines.CoroutineStart.LAZY) {
+            try {
+                val request = stageRequest(context.applicationContext, url, fx).let { if (ahead) it.newBuilder().dispatcher(early).build() else it }
+                val result = coil.Coil.imageLoader(context).execute(request)
+                val bitmap = ((result as? coil.request.SuccessResult)?.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap
+                bitmap?.asImageBitmap()?.also { made[url] = it }
+            } finally { making.remove(url) }
+        }.also { making[url] = it; it.start() }
+        return job.await()
+    }
 }
 
 /** Sets the stage while the calling screen is shown. */
@@ -89,8 +133,8 @@ fun StageHeld() {
     }
 }
 
-/** A picture on the stage: it appears once it has loaded, so a slow picture never shows as a gap. */
-private class Layer(val url: String) { val alpha = Animatable(0f); val zoom = Animatable(1f); var loaded by mutableStateOf(false) }
+/** A picture on the stage: it goes up once it is made, so a slow picture never shows as a gap. */
+private class Layer(val url: String, val picture: androidx.compose.ui.graphics.ImageBitmap) { val alpha = Animatable(0f); val zoom = Animatable(1f) }
 
 /** The stage itself: drawn once, under every screen. */
 @Composable
@@ -99,42 +143,63 @@ fun StageLayer() {
     val context = LocalContext.current
     val layers = remember { mutableStateListOf<Layer>() }
     val wanted = Stage.image
-    // A new picture goes on top at 0 and fades in when it has loaded; those under it go once it is in.
+    val lastWant = remember { longArrayOf(0L) }
+    // A new picture goes on top at 0 and fades in once it is made; those under it go once it is in.
     LaunchedEffect(wanted) {
         if (wanted == null) {
             layers.forEach { l -> l.alpha.animateTo(0f, tween(fx.crossfadeMs * 2)) }
             layers.clear()
             return@LaunchedEffect
         }
+        val now = android.os.SystemClock.uptimeMillis()
+        val moving = now - lastWant[0] < STAGE_SETTLE_MS
+        lastWant[0] = now
         if (layers.lastOrNull()?.url == wanted) return@LaunchedEffect
-        // Moving fast along a row asks for a picture per card: only one that is rested on loads.
-        delay(STAGE_SETTLE_MS)
+        // A picture made ahead is ready now. One still to make is made at once after a rest;
+        // moving fast along a row, only the card rested on is made.
+        val picture = StagePictures.ready(wanted) ?: run {
+            if (moving && !StagePictures.isMaking(wanted)) delay(STAGE_SETTLE_MS)
+            StagePictures.make(context, wanted, fx)
+        } ?: return@LaunchedEffect
+        // It goes up as the card's own move ends, while the words are coming in: a picture changing
+        // under the moving cards has the whole screen redrawn on every frame of the move, and on
+        // the test TV half of those frames came late (from 200 ms too); from 300 ms they come as
+        // before. Made ahead, it is never later than this.
+        delay((STAGE_IN_MS - (android.os.SystemClock.uptimeMillis() - now)).coerceAtLeast(0L))
         layers.removeAll { it.url == wanted }
-        val l = Layer(wanted)
-        layers.add(l)
+        layers.add(Layer(wanted, picture))
         while (layers.size > 3) layers.removeAt(0)
+    }
+    // Once the focus rests and its own picture is up, the ones it can move to next are made, in
+    // turn: along the row first; up and down only once it has stopped moving along the row.
+    val ahead = Stage.ahead
+    LaunchedEffect(ahead) {
+        delay(STAGE_SETTLE_MS)
+        Stage.image?.takeIf { StagePictures.isMaking(it) }?.let { StagePictures.make(context, it, fx) }
+        for (u in ahead.beside) StagePictures.make(context, u, fx, ahead = true)
+        delay(AHEAD_ACROSS_MS)
+        for (u in ahead.across) StagePictures.make(context, u, fx, ahead = true)
     }
     val dim = animateFloatAsState(Stage.dim, tween(fx.crossfadeMs * 2, easing = FastOutSlowInEasing), label = "stageDim")
     Box(Modifier.fillMaxSize().drawWithContent { if (!Stage.hidden) drawContent() }.background(H.bg)) {
         layers.forEach { l ->
-            key(l.url) {
+            // By the layer itself: coming back to a picture puts a new layer of it on top.
+            key(l) {
                 val top = l === layers.lastOrNull()
-                LaunchedEffect(l.loaded, top) {
-                    if (!l.loaded) return@LaunchedEffect
+                LaunchedEffect(top) {
                     if (top) {
                         l.alpha.animateTo(1f, tween(fx.stageFadeMs, easing = LinearEasing))
                         layers.removeAll { it !== l }
                     }
                 }
                 // The slow move: one scale of one picture, a single textured quad a frame, cheap on every GPU.
-                LaunchedEffect(l.loaded, top, Stage.drift) {
-                    if (!l.loaded || !top) return@LaunchedEffect
+                LaunchedEffect(top, Stage.drift) {
+                    if (!top) return@LaunchedEffect
                     if (Stage.drift) l.zoom.animateTo(1.07f, tween(DRIFT_MS, easing = LinearEasing))
                     else l.zoom.animateTo(1f, tween(fx.stageFadeMs * 2, easing = FastOutSlowInEasing))
                 }
-                val request = remember(l.url) { stageRequest(context, l.url, fx) }
-                AsyncImage(
-                    request, null,
+                androidx.compose.foundation.Image(
+                    l.picture, null,
                     Modifier.fillMaxSize().graphicsLayer {
                         // A slow drift while it comes in, as the Apple TV app's artwork settles.
                         val settle = if (fx.stageDrift) 0.04f * (1f - l.alpha.value) else 0f
@@ -147,7 +212,6 @@ fun StageLayer() {
                         transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.7f, 0.3f)
                     },
                     contentScale = ContentScale.Crop,
-                    onSuccess = { l.loaded = true },
                 )
             }
         }
@@ -189,13 +253,15 @@ private fun stageRequest(context: android.content.Context, url: String, fx: Fx):
     return ImageRequest.Builder(context).data(url.removePrefix(AMBIENT))
         .size(if (ambient) 400 else if (fx.imageScale > 1f) 1920 else 1280, if (ambient) 600 else if (fx.imageScale > 1f) 1080 else 720)
         // The shade is painted into the picture once, as it loads: free on every frame after.
-        .transformations(if (ambient) AmbientWash(url) else StageShade(url)).build()
+        .transformations(if (ambient) AmbientWash(url) else StageShade(url))
+        // Kept by [StagePictures] instead.
+        .memoryCachePolicy(coil.request.CachePolicy.DISABLED).build()
 }
 
 /**
  * The stage's picture once more, over something that is not ready to be seen: the player keeps
  * the title's artwork up, darkened, until its first frame is on screen, then lets it go. The
- * stage's own request, so the picture comes from memory; one quad, its darkening a colour filter.
+ * stage's own picture, so it is ready made; one quad, its darkening a colour filter.
  */
 @Composable
 internal fun StageCurtain(image: String?, visible: Boolean) {
@@ -203,9 +269,9 @@ internal fun StageCurtain(image: String?, visible: Boolean) {
     val context = LocalContext.current
     val alpha by animateFloatAsState(if (visible) 1f else 0f, tween(if (visible) 0 else fx.stageFadeMs + 240, easing = LinearEasing), label = "curtain")
     if (image == null || alpha == 0f) return
-    val request = remember(image) { stageRequest(context, image, fx) }
+    val picture by androidx.compose.runtime.produceState(StagePictures.ready(image), image) { if (value == null) value = StagePictures.make(context, image, fx) }
     val darker = remember { androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix().apply { setToScale(0.56f, 0.56f, 0.56f, 1f) }) }
-    AsyncImage(request, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = alpha, colorFilter = darker)
+    picture?.let { androidx.compose.foundation.Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = alpha, colorFilter = darker) }
 }
 
 /** The trailer shade's stops as position, strength pairs: across the picture, and down it. */
@@ -249,6 +315,11 @@ private fun trailerShade(tint: Int): androidx.compose.ui.graphics.ImageBitmap {
 
 /** How long a picture must stay wanted before it is fetched: one move along a row is about 200 ms. */
 private const val STAGE_SETTLE_MS = 260L
+/** When after the focus moves its picture starts coming in. */
+private const val STAGE_IN_MS = 300L
+
+/** How much longer the focus must rest before the pictures of the rows above and below are made. */
+private const val AHEAD_ACROSS_MS = 700L
 
 /** How long the slow move takes: long enough that it is felt more than seen. */
 private const val DRIFT_MS = 24_000

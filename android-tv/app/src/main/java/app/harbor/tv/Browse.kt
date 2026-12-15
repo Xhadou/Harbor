@@ -50,6 +50,7 @@ import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Row
@@ -180,13 +181,25 @@ private fun wideWidth() = ((LocalConfiguration.current.screenWidthDp - PageEdge.
 
 @OptIn(ExperimentalTvMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-internal fun Section(title: String, edge: androidx.compose.ui.unit.Dp = PageEdge, startIndex: Int = 0, content: LazyListScope.() -> Unit) {
+internal fun Section(
+    title: String, edge: androidx.compose.ui.unit.Dp = PageEdge, startIndex: Int = 0,
+    /** The cards' ids and stage pictures, on a page that makes the next pictures ahead. */
+    ahead: AheadCards? = null,
+    content: LazyListScope.() -> Unit,
+) {
     // The row the focus is in says so: its heading brightens and a chevron comes after it, as the
     // Apple TV app marks the row in play; the others step back.
     var inRow by remember { mutableStateOf(false) }
     val fx = LocalFx.current
     val lit by androidx.compose.animation.core.animateFloatAsState(if (inRow) 1f else 0f, tween(fx.liftMs + 80), label = "rowLit")
-    Column(Modifier.onFocusChanged { inRow = it.hasFocus }) {
+    val state = rememberLazyListState((startIndex - 1).coerceAtLeast(0))
+    val rows = LocalAheadRows.current
+    val entry = if (rows != null && ahead != null) remember(ahead, state) { AheadRows.Row(ahead, state) } else null
+    if (entry != null) DisposableEffect(entry) {
+        rows!!.rows[title] = entry
+        onDispose { if (rows.rows[title] === entry) rows.rows.remove(title) }
+    }
+    Column(Modifier.onFocusChanged { inRow = it.hasFocus }.then(if (entry != null) Modifier.onPlaced { entry.y = it.positionInRoot().y } else Modifier)) {
         Row(Modifier.padding(start = edge, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = H.headline, modifier = Modifier.litBy { 0.66f + 0.34f * lit })
             Text(
@@ -195,7 +208,7 @@ internal fun Section(title: String, edge: androidx.compose.ui.unit.Dp = PageEdge
             )
         }
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides RowScroll) { LazyRow(
-            state = rememberLazyListState((startIndex - 1).coerceAtLeast(0)),
+            state = state,
             // Room above and below for a card's lift and shadow.
             contentPadding = PaddingValues(start = edge, end = edge, top = 16.dp, bottom = 18.dp),
             horizontalArrangement = Arrangement.spacedBy(CardGap),
@@ -203,6 +216,50 @@ internal fun Section(title: String, edge: androidx.compose.ui.unit.Dp = PageEdge
         ) }
     }
 }
+
+/**
+ * A feature page's rows as the stage needs them: the picture behind each card and where the
+ * cards are. While the focus rests, the pictures it can move to next are made ahead (the cards
+ * either side, and the card it would land on in the rows above and below), so the picture
+ * behind the page changes on the same frame as the words over it.
+ */
+internal class AheadRows {
+    class Row(val cards: AheadCards, val state: androidx.compose.foundation.lazy.LazyListState) { var y = 0f }
+    /** By the row's title, which starts its cards' keys. */
+    val rows = HashMap<String, Row>()
+    /** The carousel's picture: what is above the top row. */
+    var top: String? = null
+
+    /** The pictures around the card `key` ("row/id"): right then left, and down then up. */
+    fun around(key: String?): Ahead {
+        val sorted = rows.entries.sortedBy { it.value.y }
+        val at = if (key == null) -1 else sorted.indexOfFirst { (title, r) -> key.startsWith("$title/") && key.substring(title.length + 1) in r.cards.ids }
+        // The carousel (or anything above the rows): down goes to the top row's first card.
+        if (at < 0) return Ahead(across = listOfNotNull(sorted.firstOrNull()?.value?.let { landing(it, 0) }))
+        val (title, r) = sorted[at]
+        val i = r.cards.ids.indexOf(key!!.substring(title.length + 1))
+        // Up and down land on the card nearest the focused one's middle, as focus search does.
+        val x = r.state.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.let { it.offset + it.size / 2 }
+        return Ahead(
+            beside = listOfNotNull(r.cards.at(i + 1), r.cards.at(i - 1)),
+            across = listOfNotNull(
+                x?.let { sorted.getOrNull(at + 1)?.value?.let { below -> landing(below, x) } },
+                if (at == 0) top else x?.let { sorted.getOrNull(at - 1)?.value?.let { above -> landing(above, x) } },
+            ),
+        )
+    }
+
+    private fun landing(r: Row, x: Int): String? = r.state.layoutInfo.visibleItemsInfo
+        .minByOrNull { if (x >= it.offset && x < it.offset + it.size) 0 else minOf(kotlin.math.abs(it.offset - x), kotlin.math.abs(it.offset + it.size - x)) }
+        ?.let { r.cards.at(it.index) }
+}
+
+/** A row's cards for [AheadRows]: their ids, and the stage's picture for each, worked out only when asked. */
+internal class AheadCards(val ids: List<String>, private val picture: (Int) -> String?) {
+    fun at(i: Int): String? = if (i in ids.indices) picture(i) else null
+}
+
+internal val LocalAheadRows = androidx.compose.runtime.staticCompositionLocalOf<AheadRows?> { null }
 
 /**
  * A row that has gone up past the line the focused row sits on fades away, so the rows never
@@ -280,7 +337,8 @@ private fun FeaturePage(
     var heroMode by remember { mutableStateOf(slides.isNotEmpty() && (back == null || back == HERO || back.startsWith("$FILTER/"))) }
     var slide by remember { mutableStateOf(slides.firstOrNull()) }
     var spotlight by remember { mutableStateOf(spotlights[place]) }
-    val onSpot: (Spotlight) -> Unit = remember { { s -> heroMode = false; spotlight = s; spotlights[place] = s } }
+    val aheadRows = remember { AheadRows() }
+    val onSpot: (Spotlight) -> Unit = remember { { s -> heroMode = false; spotlight = s; spotlights[place] = s; Stage.ahead = aheadRows.around(model.returnTo[place]) } }
     val hero = heroMode && slides.isNotEmpty()
     // Each slide's place in its catalog, for the small capitals over its logo.
     val ranks = remember(slides, rankRows) { slides.associate { m -> m.id to rankRows.sortedByDescending { it.title.startsWith("Popular", true) }.firstNotNullOfOrNull { r -> r.items.indexOfFirst { it.id == m.id }.takeIf { it >= 0 }?.let { rankLabel(r.title, it) } } } }
@@ -294,6 +352,8 @@ private fun FeaturePage(
         dim = if (hero) 0f else if (Previews.opened != null) 0.55f else 0.3f,
         drift = hero,
     )
+    val heroPicture = if (slides.isNotEmpty()) slide?.let { it.background ?: backdropOf(it.id) } else null
+    androidx.compose.runtime.SideEffect { aheadRows.top = heroPicture }
     val list = rememberPageList(model, place)
     // Back up to the carousel: the whole of it comes back, from the top.
     LaunchedEffect(hero) { if (hero && (list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0)) list.animateScrollToItem(0) }
@@ -301,14 +361,14 @@ private fun FeaturePage(
     val scroll = remember { FeatureScroll { heroMode } }
     Box(Modifier.fillMaxSize()) {
         InfoPane(spotlight, visible = !hero, edge = PageEdge, brief = slides.isEmpty() && top != null)
-        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides scroll) {
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides scroll, LocalAheadRows provides aheadRows) {
             LazyColumn(
                 Modifier.fillMaxSize(), state = list, verticalArrangement = Arrangement.spacedBy(6.dp),
                 // Room under the last row, so it too can rise to the focus line.
                 contentPadding = PaddingValues(bottom = (screen * 0.5f).dp),
             ) {
                 if (slides.isNotEmpty()) item(key = "hero") {
-                    Box(Modifier.onFocusChanged { if (it.hasFocus) heroMode = true }) {
+                    Box(Modifier.onFocusChanged { if (it.hasFocus) { heroMode = true; Stage.ahead = aheadRows.around(null) } }) {
                         HeroCarousel(
                             slides, PageEdge, spot.modifier(HERO, first), shown = hero && !offstage, onFocus = { spot.left(HERO) }, onSlide = { slide = it },
                             onPlay = { m ->
@@ -372,7 +432,8 @@ private fun HomePage(model: AppModel, first: FocusRequester) {
 @Composable
 private fun ContinueSection(model: AppModel, spot: Spot, first: FocusRequester, edge: androidx.compose.ui.unit.Dp, onSpot: (Spotlight) -> Unit = {}) {
     val width = wideWidth()
-    Section(CONTINUE, edge, spot.indexIn(CONTINUE, model.continueWatching.map { it._id })) {
+    val ahead = remember(model.continueWatching) { val l = model.continueWatching; AheadCards(l.map { it._id }) { l[it].spotlight().picture } }
+    Section(CONTINUE, edge, spot.indexIn(CONTINUE, model.continueWatching.map { it._id }), ahead) {
         items(model.continueWatching, key = { it._id }) { c ->
             val key = "$CONTINUE/${c._id}"
             // A press carries straight on; the title's page is in the menu a held OK opens.
@@ -387,7 +448,8 @@ private fun ContinueSection(model: AppModel, spot: Spot, first: FocusRequester, 
 @Composable
 private fun NewEpisodesSection(model: AppModel, spot: Spot, first: FocusRequester, onSpot: (Spotlight) -> Unit) {
     val width = wideWidth()
-    Section(NEW, PageEdge, spot.indexIn(NEW, model.newEpisodes.map { it.key })) {
+    val ahead = remember(model.newEpisodes) { val l = model.newEpisodes; AheadCards(l.map { it.key }) { l[it].spotlight("New").picture } }
+    Section(NEW, PageEdge, spot.indexIn(NEW, model.newEpisodes.map { it.key }), ahead) {
         items(model.newEpisodes, key = { it.key }) { ep ->
             val key = "$NEW/${ep.key}"
             NewEpisodeCard(ep, width, spot.modifier(key, first).holdMenu(model) { newEpisodeMenu(model, ep, it) }, { spot.left(key); onSpot(ep.spotlight("New")) }) {
@@ -402,7 +464,8 @@ private fun NewEpisodesSection(model: AppModel, spot: Spot, first: FocusRequeste
 private fun ComingSoonSection(model: AppModel, spot: Spot, first: FocusRequester, onSpot: (Spotlight) -> Unit) {
     val width = wideWidth()
     val now = remember(model.comingSoon) { System.currentTimeMillis() }
-    Section(SOON, PageEdge, spot.indexIn(SOON, model.comingSoon.map { it.key })) {
+    val ahead = remember(model.comingSoon) { val l = model.comingSoon; AheadCards(l.map { it.key }) { l[it].spotlight(null).picture } }
+    Section(SOON, PageEdge, spot.indexIn(SOON, model.comingSoon.map { it.key }), ahead) {
         items(model.comingSoon, key = { it.key }) { ep ->
             val key = "$SOON/${ep.key}"
             val due = NewEpisodes.whenDue(ep.released, now)
@@ -548,7 +611,8 @@ private fun rankLabel(row: String, i: Int): String =
 private fun LazyListScope.metaRows(model: AppModel, rows: List<Row>, spot: Spot, first: FocusRequester, width: androidx.compose.ui.unit.Dp, onSpot: (Spotlight) -> Unit) {
     items(rows, key = { it.title }) { row ->
         Box(Modifier.fadeAbove()) {
-            Section(row.title, startIndex = spot.indexIn(row.title, row.items.map { it.id })) {
+            val ahead = remember(row.items) { val l = row.items; AheadCards(l.map { it.id }) { l[it].spotlight().picture } }
+            Section(row.title, startIndex = spot.indexIn(row.title, row.items.map { it.id }), ahead = ahead) {
                 items(row.items, key = { m -> m.id }) { m ->
                     val key = "${row.title}/${m.id}"
                     PreviewCard(m, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, label = false, opens = true, onFocus = { spot.left(key); onSpot(m.spotlight()) }) {
