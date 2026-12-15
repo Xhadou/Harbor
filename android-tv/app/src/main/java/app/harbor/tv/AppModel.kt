@@ -365,6 +365,18 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private var addons: List<Addon> = emptyList()
     private var library: List<LibItem> = emptyList()
 
+    // Addons & sources, from Settings.
+
+    /** The active login's addon collection, as Settings changes it; a change is in use at once. */
+    val addonCollection = AddonCollection(viewModelScope, key = { activeKey }) { changed ->
+        addons = changed
+        // Movies and Shows carry the addons' rows: fetched again the next time they open.
+        placeRows = emptyMap()
+    }
+
+    /** Which sources come first and which are left out: this TV's choice. */
+    private fun sourceChoice(): SourceChoice = tvSettings.sources.choice()
+
     var meta by mutableStateOf<Meta?>(null)
     /** The open title's cast and More Like This, from TMDB; null until they arrive or without a key. */
     var extras by mutableStateOf<TitleExtras?>(null)
@@ -1260,7 +1272,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             val key = withContext(Dispatchers.Default) { tmdbKey() }
             val id = if (key != null && videoId.startsWith("tmdb:")) runCatching { Tmdb.imdbId(key, videoId) }.getOrNull() ?: videoId else videoId
             val list = if (device == null) emptyList()
-                else runCatching { Stremio.streams(addons, d.type, id, device) }.getOrDefault(emptyList())
+                else runCatching { Stremio.streams(addons, d.type, id, device, sourceChoice()) }.getOrDefault(emptyList())
             // Left the page, or pressed Play, while it looked: nothing to start.
             if (resuming != d.id || stack.lastOrNull() != d) return@launch
             resuming = null
@@ -1285,7 +1297,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         failedSources.remove(videoId)
         viewModelScope.launch {
             val device = Device.profile
-            streams = runCatching { Stremio.streams(addons, type, videoId, device ?: error("no device profile")) }.getOrDefault(emptyList())
+            streams = runCatching { Stremio.streams(addons, type, videoId, device ?: error("no device profile"), sourceChoice()) }.getOrDefault(emptyList())
         }
     }
 
@@ -1308,7 +1320,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val device = Device.profile
             val list = if (device == null) emptyList()
-                else runCatching { Stremio.streams(addons, from.type, v.id, device) }.getOrDefault(emptyList())
+                else runCatching { Stremio.streams(addons, from.type, v.id, device, sourceChoice()) }.getOrDefault(emptyList())
             episodeLoading = null
             // Left the player while it looked: nothing to replace.
             if (stack.lastOrNull() != from) return@launch
