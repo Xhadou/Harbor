@@ -1203,34 +1203,24 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** The source whose picture last reached the screen: leaving it, there is nothing left to choose. */
     private var shownUrl: String? = null
 
-    /** The title a Continue Watching card is carrying on with, while its sources are asked for. */
+    /** The title whose Resume is carrying on, while its sources are asked for. */
     var resuming by mutableStateOf<String?>(null)
         private set
 
     /**
-     * A Continue Watching card pressed: straight back into it. The title's page opens and, behind
-     * its Play button's "Resuming…", the sources are asked for; the one last played from (or the
-     * same release, for the next episode) starts at once. Where this TV never played it, or that
-     * source is gone, the page opens on its list of sources instead, as Play does.
+     * Play on a title's page. As Resume (`carryOn`), behind its "Resuming…" the sources are asked
+     * for and the one last played from (or the same release, for the next episode) starts at once;
+     * where this TV never played it, or that source is gone, the list of sources comes up. Otherwise
+     * the list, except for a kid profile, which starts the best one at once as the Mac's Kids page does.
      */
-    fun resume(c: LibItem) {
-        val videoId = c.state?.video_id ?: c._id
-        val d = Screen.Detail(c.type, c._id, c.name, c.poster, c.state?.video_id)
-        openDetail(d)
-        val last = sourceMemory.get(trackOwner, c._id)
-        if (last == null || stack.lastOrNull() != d) { loadStreams(c.type, videoId); return }
-        start(d, videoId) { resumePick(it, last) }
-    }
-
-    /**
-     * Play on a title's page: the list of sources, except for a kid profile, which starts the
-     * best one at once as the Mac's Kids page does.
-     */
-    fun play(type: String, videoId: String) {
-        val d = stack.lastOrNull() as? Screen.Detail
-        if (!kid || d == null) return loadStreams(type, videoId)
+    fun play(type: String, videoId: String, carryOn: Boolean = false) {
+        val d = stack.lastOrNull() as? Screen.Detail ?: return loadStreams(type, videoId)
         val last = sourceMemory.get(trackOwner, d.id)
-        start(d, videoId) { list -> resumePick(list, last?.takeIf { it.videoId == videoId }) ?: list.firstOrNull { it.playable } }
+        when {
+            kid -> start(d, videoId) { list -> resumePick(list, last?.takeIf { it.videoId == videoId }) ?: list.firstOrNull { it.playable } }
+            carryOn && last != null -> start(d, videoId) { resumePick(it, last) }
+            else -> loadStreams(type, videoId)
+        }
     }
 
     /** Asks for the sources and plays the one `choose` takes; with none to take, their list comes up. */

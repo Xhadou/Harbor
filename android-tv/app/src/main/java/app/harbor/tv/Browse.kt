@@ -436,9 +436,9 @@ private fun ContinueSection(model: AppModel, spot: Spot, first: FocusRequester, 
     Section(CONTINUE, edge, spot.indexIn(CONTINUE, model.continueWatching.map { it._id }), ahead) {
         items(model.continueWatching, key = { it._id }) { c ->
             val key = "$CONTINUE/${c._id}"
-            // A press carries straight on; the title's page is in the menu a held OK opens.
+            // A press opens the title's page on its Resume, so another episode can be picked first.
             WideCard(c, width, spot.modifier(key, first).holdMenu(model) { continueMenu(model, c, it) }, { spot.left(key); onSpot(c.spotlight()) }, model.newCount(c._id)) {
-                model.resume(c)
+                model.openDetail(Screen.Detail(c.type, c._id, c.name, c.poster, c.state?.video_id))
             }
         }
     }
