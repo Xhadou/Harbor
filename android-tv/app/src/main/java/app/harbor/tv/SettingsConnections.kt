@@ -23,16 +23,24 @@ internal fun ConnectionsPage(model: AppModel, at: SettingsStep?, nav: SettingsNa
 
 private fun animeTracker(name: String) = Tracker.entries.firstOrNull { it.anime && it.name.lowercase() == name }
 
+/*
+ * A row whose press changes what it says (Connect, then Disconnect; Use my own, then Connect) is one
+ * SettingRow with its words worked out first: a row that changed into another would drop the focus.
+ * The "Or use the primary's" row goes away when pressed, so it hands the focus to the row above first.
+ */
+
 @Composable
 private fun ConnectionsTop(model: AppModel, nav: SettingsNav) {
     val twice = rememberTwice()
     val primaryName = model.otherThanPrimary()
+    val rows = LocalSettingsRows.current
     Tracker.entries.forEach { t ->
         val s = model.trackerSession(t)
+        val usesPrimary = primaryName != null && model.signinSource(t.key) == "primary"
         // MyAnimeList and AniList sign in through a phone, on a page with their list settings.
         if (t.anime) {
             val value = when {
-                primaryName != null && model.signinSource(t.key) == "primary" -> if (s != null) "$primaryName's" else "Not connected"
+                usesPrimary -> if (s != null) "$primaryName's" else "Not connected"
                 s != null -> "Connected"
                 else -> "Not connected"
             }
@@ -40,20 +48,42 @@ private fun ConnectionsTop(model: AppModel, nav: SettingsNav) {
             return@forEach
         }
         // A profile other than the primary uses the primary's connection or its own (Trackers).
-        if (primaryName != null && model.signinSource(t.key) == "primary") {
-            val detail = if (s != null) "Using $primaryName's" + (s.username?.let { " ($it)" } ?: "") else "$primaryName hasn't connected it"
-            SettingRow(t.label, detail, "Use my own") { model.setSigninSource(t.key, "own") }
-            return@forEach
+        val detail = when {
+            usesPrimary -> if (s != null) "Using $primaryName's" + (s.username?.let { " ($it)" } ?: "") else "$primaryName hasn't connected it"
+            s == null -> "Mark what you watch on ${t.label} as you watch it"
+            else -> "Connected" + (s.username?.let { " as $it" } ?: "")
         }
-        if (s == null) SettingRow(t.label, "Mark what you watch on ${t.label} as you watch it", "Connect") { model.connect(t) }
-        else SettingRow(t.label, "Connected" + (s.username?.let { " as $it" } ?: ""), twice.label(t.name, "Disconnect")) { twice.press(t.name) { model.disconnect(t) } }
-        if (primaryName != null && model.primaryHas(t)) {
-            SettingRow("", "Or use $primaryName's ${t.label}", "Use $primaryName's", key = "${t.label}-primary") { model.setSigninSource(t.key, "primary") }
+        val value = when {
+            usesPrimary -> "Use my own"
+            s == null -> "Connect"
+            else -> twice.label(t.name, "Disconnect")
+        }
+        SettingRow(t.label, detail, value) {
+            when {
+                usesPrimary -> model.setSigninSource(t.key, "own")
+                s == null -> model.connect(t)
+                else -> twice.press(t.name) { model.disconnect(t) }
+            }
+        }
+        if (!usesPrimary && primaryName != null && model.primaryHas(t)) {
+            SettingRow("", "Or use $primaryName's ${t.label}", "Use $primaryName's", key = "${t.label}-primary") {
+                rows?.focus(t.label)
+                model.setSigninSource(t.key, "primary")
+            }
         }
     }
     SettingsHeading("Keys and ratings")
     val set = KEYS.count { model.hasKey(it.field) }
-    PageRow("Keys", "For posters, ratings and skipping", if (set == 0) "None set" else "$set of ${KEYS.size} set", nav, SettingsStep("keys", "Keys"))
+    // Keys live sealed in the Harbor account: without one, the row says so and opens nothing.
+    val keysNote = when (model.vaultStatus) {
+        VaultStatus.Off -> if (model.harbor.signedIn) "Kept sealed with your Harbor account, which isn't set up for that yet" else "Kept with a Harbor account; sign in to one to set them"
+        else -> null
+    }
+    SettingRow(
+        "Keys", keysNote ?: "For posters, ratings and skipping",
+        if (keysNote != null) null else listOf(if (set == 0) "None set" else "$set of ${KEYS.size} set", "›").joinToString("  "),
+        onClick = if (keysNote != null) null else ({ nav.open(SettingsStep("keys", "Keys"), from = "Keys") }),
+    )
     PageRow(
         "Ratings on title pages", "Which scores a title's page shows",
         if (model.settingOn("showDetailRatings", true)) "On" else "Off", nav, SettingsStep("ratings", "Ratings on title pages"),
@@ -66,21 +96,38 @@ private fun AnimePage(model: AppModel, nav: SettingsNav, t: Tracker) {
     val primaryName = model.otherThanPrimary()
     val s = model.trackerSession(t)
     val prefix = t.name.lowercase()
-    when {
-        primaryName != null && model.signinSource(t.key) == "primary" -> {
-            val detail = if (s != null) "Using $primaryName's" + (s.username?.let { " ($it)" } ?: "") else "$primaryName hasn't connected it"
-            SettingRow(t.label, detail, "Use my own", key = "account") { model.setSigninSource(t.key, "own") }
-        }
-        // A build without its MyAnimeList app can't hold a connection (MacSession).
-        t == Tracker.Mal && BuildConfig.MAL_CLIENT_ID.isEmpty() ->
-            SettingRow(t.label, "This version of Harbor TV can't connect to MyAnimeList", null, key = "account", onClick = null)
-        s == null -> PageRow("Connect", "Sign in on your phone", null, nav, SettingsStep("signin:$prefix", "Connect ${t.label}"), key = "account")
-        else -> SettingRow(t.label, "Connected" + (s.username?.let { " as $it" } ?: ""), twice.label(t.name, "Disconnect"), key = "account") {
-            twice.press(t.name) { model.disconnect(t) }
-        }
+    val rows = LocalSettingsRows.current
+    val usesPrimary = primaryName != null && model.signinSource(t.key) == "primary"
+    // A build without its MyAnimeList app can't hold a connection (MacSession).
+    val noApp = t == Tracker.Mal && BuildConfig.MAL_CLIENT_ID.isEmpty()
+    val title = when {
+        usesPrimary || noApp || s != null -> t.label
+        else -> "Connect"
     }
-    if (primaryName != null && model.signinSource(t.key) == "own" && model.primaryHas(t)) {
-        SettingRow("", "Or use $primaryName's ${t.label}", "Use $primaryName's", key = "primary") { model.setSigninSource(t.key, "primary") }
+    val detail = when {
+        usesPrimary -> if (s != null) "Using $primaryName's" + (s.username?.let { " ($it)" } ?: "") else "$primaryName hasn't connected it"
+        noApp -> "This version of Harbor TV can't connect to MyAnimeList"
+        s == null -> "Sign in on your phone"
+        else -> "Connected" + (s.username?.let { " as $it" } ?: "")
+    }
+    val value = when {
+        usesPrimary -> "Use my own"
+        noApp -> null
+        s == null -> "›"
+        else -> twice.label(t.name, "Disconnect")
+    }
+    val act: (() -> Unit)? = when {
+        usesPrimary -> ({ model.setSigninSource(t.key, "own") })
+        noApp -> null
+        s == null -> ({ nav.open(SettingsStep("signin:$prefix", "Connect ${t.label}"), from = "account") })
+        else -> ({ twice.press(t.name) { model.disconnect(t) } })
+    }
+    SettingRow(title, detail, value, key = "account", onClick = act)
+    if (!usesPrimary && primaryName != null && model.primaryHas(t)) {
+        SettingRow("", "Or use $primaryName's ${t.label}", "Use $primaryName's", key = "primary") {
+            rows?.focus("account")
+            model.setSigninSource(t.key, "primary")
+        }
     }
     SettingsHeading("Your list")
     ToggleRow("Update as you watch", "An episode counts once most of it is watched", model.settingOn("${prefix}AutoSync", true)) {
@@ -118,11 +165,15 @@ private fun KeysPage(model: AppModel, nav: SettingsNav) {
     val primaryName = model.otherThanPrimary()
     KEYS.forEach { k ->
         // A profile other than the primary uses the primary's key or its own (profile-keys.ts).
-        if (primaryName != null && model.signinSource(k.field) == "primary") {
-            val detail = if (model.primaryHasKey(k.field)) "Using $primaryName's" else "$primaryName hasn't set one"
-            SettingRow(k.label, detail, "Use my own", key = k.field) { model.setSigninSource(k.field, "own") }
-        } else {
-            PageRow(k.label, k.detail, if (model.hasKey(k.field)) "Set" else "Not set", nav, SettingsStep("key:${k.field}", "${k.label} key"), key = k.field)
+        val usesPrimary = primaryName != null && model.signinSource(k.field) == "primary"
+        SettingRow(
+            k.label,
+            if (usesPrimary) (if (model.primaryHasKey(k.field)) "Using $primaryName's" else "$primaryName hasn't set one") else k.detail,
+            if (usesPrimary) "Use my own" else (if (model.hasKey(k.field)) "Set  ›" else "Not set  ›"),
+            key = k.field,
+        ) {
+            if (usesPrimary) model.setSigninSource(k.field, "own")
+            else nav.open(SettingsStep("key:${k.field}", "${k.label} key"), from = k.field)
         }
     }
 }

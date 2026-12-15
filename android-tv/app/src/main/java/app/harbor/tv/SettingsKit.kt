@@ -38,13 +38,19 @@ import androidx.tv.material3.Text
 /** True on the faint page shown beside the topics: its rows are only seen, never focused. */
 internal val LocalSettingsInert = staticCompositionLocalOf { false }
 
+/** True on a page that is fading out after Back or a change of layer: it must not act on what it finds. */
+internal val LocalSettingsLeaving = staticCompositionLocalOf { false }
+
 /** The page's row focus: by row key, in the order composed, and in the page's spots for coming back from another screen. */
 internal class SettingsRows(
     val pageId: String,
     val byKey: LinkedHashMap<String, FocusRequester>,
     val spots: HashMap<String, FocusRequester>,
     val returns: MutableMap<Place, String>,
-)
+) {
+    /** Moves the focus to the row called [key], if the page has one; a row about to go away hands its focus on this way. */
+    fun focus(key: String) { byKey[key]?.let { runCatching { it.requestFocus() } } }
+}
 
 internal val LocalSettingsRows = staticCompositionLocalOf<SettingsRows?> { null }
 
@@ -153,8 +159,12 @@ fun rememberTwice(): Twice {
     return t
 }
 
-/** A page that no longer exists (a profile removed elsewhere, say): back up to the one above. */
+/**
+ * A page that no longer exists (a profile removed elsewhere, say): back up to the one above. A page
+ * that is already leaving (removed by its own row, say) is gone by design, and must not pop a second layer.
+ */
 @Composable
 internal fun GonePage(nav: SettingsNav) {
-    LaunchedEffect(Unit) { nav.up() }
+    val leaving = LocalSettingsLeaving.current
+    LaunchedEffect(leaving) { if (!leaving) nav.up() }
 }

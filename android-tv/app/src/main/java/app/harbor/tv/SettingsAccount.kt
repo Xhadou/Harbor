@@ -25,7 +25,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
@@ -125,10 +132,11 @@ private fun ProfilePage(model: AppModel, id: String, nav: SettingsNav) {
     val twice = rememberTwice()
     PageRow("Name", "As it shows on Who's watching", p.name, nav, SettingsStep("name:$id", "Name"))
     PageRow("Colour or picture", "Shown on Who's watching and in the sidebar", if (p.avatar != null) "Picture" else colourName(p.color), nav, SettingsStep("look:$id", "Colour or picture"))
-    if (edits.hasPin(id)) SettingRow("PIN", "Asked for on this TV before ${p.name} opens", twice.label("pin", "Remove the PIN"), key = "PIN") {
-        twice.press("pin") { edits.clearPin(id) }
+    // One row either way: a row that changed into another would drop the focus with it.
+    val hasPin = edits.hasPin(id)
+    SettingRow("PIN", "Asked for on this TV before ${p.name} opens", if (hasPin) twice.label("pin", "Remove the PIN") else "Set a PIN", key = "PIN") {
+        if (hasPin) twice.press("pin") { edits.clearPin(id) } else model.push(Screen.Pin(p, true))
     }
-    else SettingRow("PIN", "Asked for on this TV before ${p.name} opens", "Set a PIN", key = "PIN") { model.push(Screen.Pin(p, true)) }
     // As on the Mac, only the primary makes a profile a kids profile, and the primary is never one.
     if (manages && !p.isPrimary) {
         ToggleRow("Kids profile", "Only titles for children, and a daily limit if you like", p.kid) { on ->
@@ -185,8 +193,8 @@ private fun LookPage(model: AppModel, id: String, nav: SettingsNav) {
     EditNote(edits.note)
     SettingsHeading("Colour")
     Row(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        PROFILE_COLOURS.forEach { (hex, _) ->
-            LookTile("colour:$hex", chosen = p.avatar == null && p.color.equals(hex, true), size = 44.dp, onClick = {
+        PROFILE_COLOURS.forEachIndexed { i, (hex, _) ->
+            LookTile("colour:$hex", chosen = p.avatar == null && p.color.equals(hex, true), size = 44.dp, hasLeft = i > 0, onClick = {
                 edits.change({ v, now -> setProfileColour(v, id, hex, now) }) { nav.up() }
             }) { Box(Modifier.size(44.dp).background(parseColor(hex), CircleShape)) }
         }
@@ -195,8 +203,8 @@ private fun LookPage(model: AppModel, id: String, nav: SettingsNav) {
     Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         pictures.chunked(8).forEach { line ->
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                line.forEach { path ->
-                    LookTile("picture:$path", chosen = p.avatar == path, size = 56.dp, onClick = {
+                line.forEachIndexed { i, path ->
+                    LookTile("picture:$path", chosen = p.avatar == path, size = 56.dp, hasLeft = i > 0, onClick = {
                         edits.change({ v, now -> setProfilePicture(v, id, path, now) }) { nav.up() }
                     }) { ProfileFace(p.copy(avatar = path), 56.dp) }
                 }
@@ -207,11 +215,13 @@ private fun LookPage(model: AppModel, id: String, nav: SettingsNav) {
 
 /**
  * A colour or a picture to pick: focus lifts it over a white disc, as every control fills white.
- * The one the profile has now carries a small white mark under it.
+ * The one the profile has now carries a small white mark under it. Left moves to the tile on its
+ * left where there is one ([hasLeft]); the page takes Left from the first tile and goes up a layer.
  */
 @Composable
-private fun LookTile(key: String, chosen: Boolean, size: Dp, onClick: () -> Unit, face: @Composable () -> Unit) {
+private fun LookTile(key: String, chosen: Boolean, size: Dp, hasLeft: Boolean, onClick: () -> Unit, face: @Composable () -> Unit) {
     val fx = LocalFx.current
+    val focusManager = LocalFocusManager.current
     var focused by remember { mutableStateOf(false) }
     val lift by animateFloatAsState(if (focused) 1f else 0f, tween(fx.liftMs), label = "lookLift")
     val inert = LocalSettingsInert.current
@@ -219,6 +229,9 @@ private fun LookTile(key: String, chosen: Boolean, size: Dp, onClick: () -> Unit
         Box(
             (if (inert) Modifier else Modifier.settingsSpot(key)
                 .onFocusChanged { focused = it.isFocused }
+                .onKeyEvent { e ->
+                    hasLeft && e.key == Key.DirectionLeft && e.type == KeyEventType.KeyDown && focusManager.moveFocus(FocusDirection.Left)
+                }
                 .clickable(interactionSource = null, indication = null, onClick = onClick))
                 .size(size + 8.dp)
                 .graphicsLayer { val s = 1f + 0.14f * lift; scaleX = s; scaleY = s },
@@ -254,12 +267,12 @@ private fun PermissionsPage(model: AppModel, nav: SettingsNav) {
     @Composable
     fun Allow(field: String, title: String, detail: String) = ToggleRow(title, detail, privs[field], key = field) { edits.setPrivilege(field, it) }
     SettingsNote("Every profile changes its own name, picture, PIN and preferences. These let profiles other than $main do more.")
-    SettingsHeading("On this TV and the Mac")
+    SettingsHeading("On every device")
     Allow("canAddProfiles", "Add profiles", "From Settings and Who's watching")
     Allow("canViewHarborAccount", "Harbor account", "See the account, and sign in or out of it")
     Allow("canViewProviderAccount", "$main's Stremio account", "Its login and its addons")
     Allow("canSignOutRoot", "Sign out of Stremio", "Sign this device out of its Stremio account")
-    SettingsHeading("On the Mac")
+    SettingsHeading("Only on the Mac app")
     Allow("canManageStartup", "Who's watching", "When Harbor asks who is watching, and its sound")
     Allow("canViewAccountProvider", "Stremio or Nuvio", "Switch the account Harbor uses")
 }

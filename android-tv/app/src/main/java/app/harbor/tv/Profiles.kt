@@ -65,9 +65,12 @@ internal suspend fun requestRenewal(refresh: String, send: suspend (body: String
     return Renewed(t, d["refresh"]?.jsonPrimitive?.contentOrNull ?: refresh)
 }
 
+/** The fork's service: Harbor accounts, the vault's sync sections, and the phone handover. */
+internal const val HARBOR_SERVICE = "https://harbor-service.foreverwillin1.workers.dev"
+
 /** Harbor's account server: the same sign-in and `profiles` roster the Mac app uses. */
 class HarborAccount(private val prefs: SharedPreferences) {
-    private val api = "https://harbor-service.foreverwillin1.workers.dev"
+    private val api = HARBOR_SERVICE
     /**
      * The fork's own sync service (service/): the sections upstream's server won't store,
      * the same protocol and the same Harbor sign-in. Mirrors own-backend.ts on the Mac.
