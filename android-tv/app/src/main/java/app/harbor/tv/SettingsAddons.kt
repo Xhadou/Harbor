@@ -135,8 +135,8 @@ private fun AddonPage(addons: AddonCollection, url: String, nav: SettingsNav) {
 private fun optionsAsk(title: String, hint: String, url: String) = TextAsk(
     title = title, hint = hint,
     fields = listOf(AskField("url", "The address it gives you")),
-    // The phone opens the address at the end of this line.
-    help = "Its options page: ${AddonManager.configureUrl(url)}",
+    // The phone page shows the address at the end of this line as a link.
+    help = "Its options page: ${AddonManager.configurePage(url)}",
 )
 
 @Composable

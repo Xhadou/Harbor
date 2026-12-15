@@ -25,9 +25,16 @@ async function hkdf(secret, salt, info) {
   const bits = await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info: enc.encode(info) }, base, 256);
   return new Uint8Array(bits);
 }
+// The mac is read by whoever holds the session's id, so its code is stretched first, salted with
+// the TV's key for this session, as the TV does (PhoneHandover.kt ROUNDS).
+async function stretch(code, pub) {
+  const base = await crypto.subtle.importKey("raw", enc.encode(code), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode(pub), iterations: 100000 }, base, 256);
+  return new Uint8Array(bits);
+}
 async function askMatches(pub, ask, mac, code) {
   try {
-    const raw = await hkdf(enc.encode(code), enc.encode(pub), "harbor-handover-mac");
+    const raw = await hkdf(await stretch(code, pub), enc.encode(pub), "harbor-handover-mac");
     const key = await crypto.subtle.importKey("raw", raw, { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
     return await crypto.subtle.verify("HMAC", key, unb64(mac), enc.encode("ask|" + pub + "|" + ask));
   } catch (e) {
@@ -68,8 +75,24 @@ function show(...nodes) {
   main.replaceChildren(...nodes.filter((n) => n != null));
   main.classList.add("in");
 }
-function sealedNote() {
-  return el("p", { className: "sealed", textContent: "Sealed on this phone with the code from your TV, so only your TV can open it. Harbor's service passes it on without reading it." });
+function sealedNote(service) {
+  const text = service === "mal"
+    ? "MyAnimeList sends its sign-in through Harbor's service, which passes it to this TV and keeps nothing."
+    : "Sealed on this phone with the code from your TV, so only your TV can open it. Harbor's service passes it on without reading it.";
+  return el("p", { className: "sealed", textContent: text });
+}
+/** The help line, with the first web address in it as a link to open apart from this page. */
+function helpLine(text) {
+  const p = el("p", { className: "help" });
+  const m = /https?:\/\/\S+/.exec(text);
+  let href = "";
+  try { if (m) href = new URL(m[0]).href; } catch (e) {}
+  if (!href) {
+    p.textContent = text;
+    return p;
+  }
+  p.append(text.slice(0, m.index), el("a", { href, textContent: m[0], rel: "noopener", target: "_blank" }), text.slice(m.index + m[0].length));
+  return p;
 }
 function message(title, text, action) {
   show(el("h1", { textContent: title }), el("p", { className: "hint", textContent: text }), action || null);
@@ -100,13 +123,13 @@ function offline(retry) {
 }
 function normalize(input) {
   const s = String(input || "").toUpperCase().replace(/[\s-]/g, "");
-  if (s.length !== 6) return "";
+  if (s.length !== 8) return "";
   for (const ch of s) if (!ALPHABET.includes(ch)) return "";
   return s;
 }
 
 function askCode(next, note) {
-  const input = el("input", { id: "code", autocomplete: "off", autocapitalize: "characters", spellcheck: false, placeholder: "K7Q-4MD", inputMode: "text" });
+  const input = el("input", { id: "code", autocomplete: "off", autocapitalize: "characters", spellcheck: false, placeholder: "K7QX-4MD2", inputMode: "text" });
   const form = el(
     "form",
     {},
@@ -118,7 +141,7 @@ function askCode(next, note) {
     e.preventDefault();
     const c = normalize(input.value);
     if (!c) {
-      input.setCustomValidity("Type the six letters and numbers on your TV.");
+      input.setCustomValidity("Type the eight letters and numbers on your TV.");
       input.reportValidity();
       return;
     }
@@ -127,7 +150,7 @@ function askCode(next, note) {
     next();
   });
   input.addEventListener("input", () => input.setCustomValidity(""));
-  show(el("h1", { textContent: "Type the code on your TV" }), el("p", { className: "hint", textContent: note || "It's the six letters and numbers under the address." }), form);
+  show(el("h1", { textContent: "Type the code on your TV" }), el("p", { className: "hint", textContent: note || "It's the eight letters and numbers under the address." }), form);
   input.focus();
 }
 
@@ -196,7 +219,7 @@ function textForm(s) {
     el("h1", { textContent: ask.title }),
     el("p", { className: "hint", textContent: ask.hint }),
     form,
-    ask.help ? el("p", { className: "help", textContent: ask.help }) : null,
+    ask.help ? helpLine(ask.help) : null,
     sealedNote(),
   );
   if (inputs[0]) inputs[0][1].focus();
@@ -212,7 +235,7 @@ function signIn(s) {
       busy("Opening " + name + "…");
       location.href = "/tv/oauth/" + encodeURIComponent(ask.service) + "/start?h=" + encodeURIComponent(id);
     }),
-    sealedNote(),
+    sealedNote(ask.service),
   );
 }
 
@@ -319,6 +342,7 @@ h1 { font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 8px
 .hint { color: #9c9fa6; margin: 0 0 18px; }
 .busy, .hint:last-child { margin: 0; }
 .help { color: #9c9fa6; font-size: 14px; margin: 14px 0 0; }
+.help a { color: #f5f5f7; overflow-wrap: anywhere; }
 .sealed { color: #63666d; font-size: 13px; margin: 18px 0 0; }
 form { display: flex; flex-direction: column; gap: 8px; }
 label { font-weight: 600; font-size: 15px; margin-top: 6px; }
