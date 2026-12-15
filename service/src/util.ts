@@ -8,6 +8,10 @@ export interface Env {
   SIMKL_CLIENT_ID: string;
   /** Lets the weekly refresh upload IMDb ratings; only the scheduled job knows it. */
   ADMIN_KEY: string;
+  /** This fork's MyAnimeList app, for a TV signing in through a phone (`wrangler secret put MAL_CLIENT_ID`). */
+  MAL_CLIENT_ID?: string;
+  /** The AniList app a phone signs a TV in with, when not the Mac's (src/lib/anilist/config.ts). */
+  ANILIST_CLIENT_ID?: string;
   /** Local tests only (`--var COUNT_QUERIES:1`): answers carry how many D1 queries they cost. */
   COUNT_QUERIES?: string;
 }

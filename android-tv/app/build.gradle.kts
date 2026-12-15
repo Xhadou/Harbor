@@ -87,6 +87,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     // Turns a trailer's YouTube id into a stream ExoPlayer can play (the Mac uses yt-dlp).
     implementation("com.github.teamnewpipe:NewPipeExtractor:v0.27.1")
+    // Draws the QR code a phone scans to answer what the TV asks (PhoneInput.kt).
+    implementation("com.google.zxing:core:3.5.4")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.4")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
@@ -112,7 +114,7 @@ abstract class LicenceNotices : DefaultTask() {
         id.startsWith("org.mozilla:") -> "Mozilla Public License 2.0"
         id.startsWith("org.jsoup:") -> "MIT License"
         id.startsWith("com.google.protobuf:") -> "BSD 3-Clause License"
-        listOf("androidx.", "org.jetbrains", "com.squareup.", "io.coil-kt:", "com.google.accompanist:", "com.google.guava:", "com.google.code.findbugs:")
+        listOf("androidx.", "org.jetbrains", "com.squareup.", "io.coil-kt:", "com.google.accompanist:", "com.google.guava:", "com.google.code.findbugs:", "com.google.zxing:")
             .any { id.startsWith(it) } -> apache
         else -> throw GradleException("No licence recorded for $id: add it to LicenceNotices in app/build.gradle.kts")
     }

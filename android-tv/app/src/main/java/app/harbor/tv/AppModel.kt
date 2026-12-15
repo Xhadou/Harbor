@@ -126,7 +126,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Where Settings is, kept while the rest of the app is used. */
     val settingsNav = SettingsNav()
     /** How a phone answers what the TV asks for (a key, an address, a sign-in). */
-    var handover: Handover = NoHandover
+    var handover: Handover = HarborHandover(Net.client, "https://harbor-service.foreverwillin1.workers.dev")
     private val sessions = Sessions(prefs, harbor, Updates.currentVersion(app))
     var vaultStatus by mutableStateOf(vault.status())
     /** The Stremio login Home uses: the profile's own from the vault, else the one typed on this TV. */
