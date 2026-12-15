@@ -65,19 +65,19 @@ async function derive(password: string, salt: Uint8Array, iterations: number): P
 
 // ------------------------------------------------------------------ limits
 
-function clientAddress(request: Request): string {
+export function clientAddress(request: Request): string {
   return request.headers.get("CF-Connecting-IP") ?? "unknown";
 }
 
 /** At most `max` failures per `windowMs` for one key; the next one waits for the window to end. */
-async function checkRate(env: Env, key: string, max: number): Promise<void> {
+export async function checkRate(env: Env, key: string, max: number): Promise<void> {
   const row = await env.DB.prepare("SELECT n, until FROM attempts WHERE key = ?")
     .bind(key)
     .first<{ n: number; until: number }>();
   if (row && row.until > Date.now() && row.n >= max) throw rateLimited(row.until);
 }
 
-async function noteFailure(env: Env, key: string, windowMs: number): Promise<void> {
+export async function noteFailure(env: Env, key: string, windowMs: number): Promise<void> {
   const now = Date.now();
   await env.DB.prepare(
     `INSERT INTO attempts (key, n, until) VALUES (?, 1, ?)

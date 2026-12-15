@@ -1,9 +1,12 @@
 package app.harbor.tv
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -12,11 +15,18 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import com.google.zxing.qrcode.encoder.Encoder
+import kotlin.math.floor
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /*
@@ -68,21 +78,33 @@ object NoHandover : Handover {
 fun AskPage(model: AppModel, ask: Ask, onAnswer: (Map<String, String>) -> Unit) {
     var session by remember(ask) { mutableStateOf<HandoverSession?>(null) }
     var answered by remember(ask) { mutableStateOf(false) }
+    // Set once the service has failed to answer, not while it is still being asked.
+    var unreachable by remember(ask) { mutableStateOf(false) }
     fun answer(a: Map<String, String>) { if (!answered) { answered = true; onAnswer(a) } }
     LaunchedEffect(ask) {
-        val s = model.handover.open(ask) ?: return@LaunchedEffect
-        session = s
-        s.await()?.let(::answer)
+        while (!answered) {
+            val began = System.currentTimeMillis()
+            val s = model.handover.open(ask)
+            session = s
+            if (s == null) { unreachable = true; break }
+            s.await()?.let { answer(it); return@LaunchedEffect }
+            // Ten minutes are up: a fresh code. One that ended early waits first, so it can't spin.
+            if (System.currentTimeMillis() - began < 60_000) delay(5_000)
+        }
     }
     // Leaving the page ends the session, so a late answer from the phone lands nowhere.
     DisposableEffect(ask) { onDispose { session?.let(::cancelLater) } }
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(ask.hint, style = H.body.copy(color = H.dim), modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp))
-        session?.let { PhoneArea(it) }
+        SoftSwap(session) { s ->
+            if (s != null) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                PhoneArea(s)
+                if (ask is TextAsk) SettingsHeading("Or type it with the remote")
+            }
+        }
         when (ask) {
             is TextAsk -> {
-                if (session != null) SettingsHeading("Or type it with the remote")
                 val values = remember(ask) { mutableStateMapOf<String, String>().apply { ask.fields.forEach { put(it.key, it.initial) } } }
                 Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     ask.fields.forEachIndexed { i, f ->
@@ -99,21 +121,74 @@ fun AskPage(model: AppModel, ask: Ask, onAnswer: (Map<String, String>) -> Unit) 
                 }
                 ask.help?.let { SettingsNote(it) }
             }
-            is SignInAsk -> if (session == null) SettingsNote("This needs your phone, and Harbor's service can't be reached right now. Check the connection, then try again.")
+            is SignInAsk -> SoftSwap(unreachable) { if (it) SettingsNote("This needs your phone, and Harbor's service can't be reached right now. Check the connection, then try again.") }
         }
     }
 }
 
-/** Where the phone comes in: its address and the code to type there. */
+/** Where the phone comes in: a code to scan, or the address and the code to type there. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun PhoneArea(s: HandoverSession) {
-    Column(Modifier.padding(horizontal = 20.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("On your phone, open", style = H.body.copy(color = H.dim))
-        Text(s.url, style = H.label)
-        Text(s.code, style = H.title.copy(fontSize = 26.sp_()))
+    Row(
+        Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(24.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        QrCode(s.url, Modifier.size(150.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Scan this with your phone, or open", style = H.body.copy(color = H.dim))
+            Text(shownAddress(s.url), style = H.label)
+            Text(s.code, style = H.title.copy(letterSpacing = 3.sp_()), modifier = Modifier.padding(top = 4.dp))
+            Text("It's sent to this TV only, sealed.", style = H.caption, modifier = Modifier.padding(top = 6.dp))
+        }
     }
 }
+
+/** The address without its scheme or code: the code is shown on its own, and the page asks for it. */
+private fun shownAddress(url: String) = url.substringAfter("://").substringBeforeLast('.')
+
+/**
+ * [text] as a QR code in light modules on the page's dark, with the quiet zone the standard asks
+ * for. Each run of modules in a row is one rectangle, on whole pixels so no seams show between rows.
+ */
+@Composable
+private fun QrCode(text: String, modifier: Modifier) {
+    val runs = remember(text) { qrRuns(text) }
+    Canvas(modifier) {
+        val (count, rows) = runs ?: return@Canvas
+        val quiet = 4
+        val cell = floor(size.minDimension / (count + quiet * 2))
+        val origin = (size.minDimension - cell * count) / 2
+        drawRect(H.bg)
+        for ((y, row) in rows.withIndex()) {
+            for (run in row) {
+                drawRect(
+                    H.light,
+                    topLeft = Offset(origin + run.first * cell, origin + y * cell),
+                    size = Size((run.last - run.first + 1) * cell, cell),
+                )
+            }
+        }
+    }
+}
+
+/** The module count across, and each row's runs of dark modules; null if [text] can't be encoded. */
+private fun qrRuns(text: String): Pair<Int, List<List<IntRange>>>? = runCatching {
+    val m = Encoder.encode(text, ErrorCorrectionLevel.M).matrix
+    m.width to (0 until m.height).map { y ->
+        buildList {
+            var x = 0
+            while (x < m.width) {
+                if (m.get(x, y).toInt() == 1) {
+                    val start = x
+                    while (x < m.width && m.get(x, y).toInt() == 1) x++
+                    add(start until x)
+                } else x++
+            }
+        }
+    }
+}.getOrNull()
 
 @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
 private fun cancelLater(s: HandoverSession) {
