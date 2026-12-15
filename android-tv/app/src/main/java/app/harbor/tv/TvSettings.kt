@@ -83,5 +83,8 @@ class TvSettings(private val prefs: SharedPreferences) {
         prefs.edit().putString(TRAILERS, trailers.name).apply()
     }
 
+    /** Which sources come first and which are left out (Settings › Addons & sources › Sources). */
+    val sources = SourcePrefs(prefs)
+
     private companion object { const val SUB_SIZE = "sub_size"; const val TRAILERS = "trailers" }
 }
