@@ -104,9 +104,15 @@ object AddonManager {
         return raw
     }
 
-    /** Where the addon's options are set: its manifest's address ending in `configure`. */
-    fun configureUrl(transportUrl: String): String =
-        transportUrl.replace(Regex("manifest\\.json(\\?.*)?$", RegexOption.IGNORE_CASE), "configure")
+    /**
+     * Where the addon's options are set: its own `/configure` page, without the path an installed
+     * addon is configured with, which can hold a key (Torrentio's debrid key) and goes to the phone.
+     */
+    fun configurePage(transportUrl: String): String {
+        val scheme = transportUrl.substringBefore("://").lowercase()
+        val host = transportUrl.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#').substringAfterLast('@')
+        return "$scheme://$host/configure"
+    }
 
     /** A descriptor for a manifest fetched from [url], as Stremio installs one; null when it isn't an addon's. */
     fun descriptor(url: String, manifest: JsonObject): JsonObject? {

@@ -29,6 +29,8 @@ import okhttp3.RequestBody.Companion.toRequestBody
  * a P-256 key and shows a short code; the phone page (service/src/handover-page.ts) seals its
  * answer to both, as a Mac answers this TV's link request. The code travels only in the address's
  * fragment, which a browser never sends, so the service passes the answer on without reading it.
+ * A MyAnimeList sign-in is the exception: its token endpoint answers only a server, so the service
+ * holds the tokens while it hands them to the phone, and keeps nothing.
  */
 class HarborHandover(
     private val http: OkHttpClient,
@@ -73,7 +75,7 @@ class HarborHandover(
         private val pub: String,
         private val deadline: Long,
     ) : HandoverSession {
-        override val code = rawCode.chunked(3).joinToString("-")
+        override val code = rawCode.chunked(4).joinToString("-")
         override val url = "$base/tv#$id.$rawCode"
         private val stopped = CompletableDeferred<Unit>()
 
@@ -138,8 +140,18 @@ class HarborHandover(
  * with ECDH between the TV's key and the phone's, and the code mixed into the derived key.
  */
 internal object HandoverCrypto {
-    /** 30 bits, read off the screen once: a session lives ten minutes and no answer is opened without it. */
-    const val CODE_LENGTH = 6
+    /** 40 bits, read off the screen once: a session lives ten minutes and no answer is opened without it. */
+    const val CODE_LENGTH = 8
+
+    /**
+     * The ask's mac is read by whoever holds the session's id, the service included, and a code
+     * found from it would let them sign an ask with a key of their own. Stretched, trying every
+     * code takes far longer than the ten minutes a session lives. 100,000 is the phone page's too.
+     */
+    const val ROUNDS = 100_000
+
+    /** The code as the mac's key starts from, salted with this session's own public key: the id comes later. */
+    fun stretch(code: String, pub: String): ByteArray = VaultCrypto.pbkdf2(code.toByteArray(), pub.toByteArray(), ROUNDS)
 
     /** What the phone page shows. Prefilled values stay on the TV: they can be keys. */
     fun askJson(ask: Ask): String = buildJsonObject {
@@ -162,7 +174,7 @@ internal object HandoverCrypto {
         }
     }.toString()
 
-    private fun macKey(pub: String, code: String) = VaultCrypto.hkdf(code.toByteArray(), pub.toByteArray(), "harbor-handover-mac")
+    private fun macKey(pub: String, code: String) = VaultCrypto.hkdf(stretch(code, pub), pub.toByteArray(), "harbor-handover-mac")
 
     fun askMac(pub: String, ask: String, code: String): String =
         VaultCrypto.toBase64(VaultCrypto.hmac(macKey(pub, code), "ask|$pub|$ask".toByteArray()))

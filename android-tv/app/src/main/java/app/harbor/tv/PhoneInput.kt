@@ -55,7 +55,7 @@ interface Handover {
 }
 
 interface HandoverSession {
-    /** The short code shown on the TV, as "K7Q-4MD". */
+    /** The short code shown on the TV, as "K7QX-4MD2". */
     val code: String
     /** The address the phone opens, which the QR code carries. */
     val url: String
@@ -100,7 +100,7 @@ fun AskPage(model: AppModel, ask: Ask, onAnswer: (Map<String, String>) -> Unit) 
         Text(ask.hint, style = H.body.copy(color = H.dim), modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp))
         SoftSwap(session) { s ->
             if (s != null) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                PhoneArea(s)
+                PhoneArea(s, phoneNote(ask))
                 if (ask is TextAsk) SettingsHeading("Or type it with the remote")
             }
         }
@@ -143,10 +143,15 @@ fun AskPage(model: AppModel, ask: Ask, onAnswer: (Map<String, String>) -> Unit) 
     }
 }
 
+/** What happens to the phone's answer on its way here. */
+private fun phoneNote(ask: Ask) =
+    if (ask is SignInAsk && ask.service == "mal") "MyAnimeList sends its sign-in through Harbor's service, which passes it to this TV and keeps nothing."
+    else "It's sent to this TV only, sealed."
+
 /** Where the phone comes in: a code to scan, or the address and the code to type there. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun PhoneArea(s: HandoverSession) {
+private fun PhoneArea(s: HandoverSession, note: String) {
     Row(
         Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(24.dp),
@@ -157,7 +162,7 @@ private fun PhoneArea(s: HandoverSession) {
             Text("Scan this with your phone, or open", style = H.body.copy(color = H.dim))
             Text(shownAddress(s.url), style = H.label)
             Text(s.code, style = H.title.copy(letterSpacing = 3.sp_()), modifier = Modifier.padding(top = 4.dp))
-            Text("It's sent to this TV only, sealed.", style = H.caption, modifier = Modifier.padding(top = 6.dp))
+            Text(note, style = H.caption, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }
