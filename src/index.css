@@ -9061,6 +9061,14 @@ html[data-os="macos"] .mac-title-facts .detail-pill {
 html[data-os="macos"] .mac-title-facts button.detail-pill:hover {
   color: #fff;
 }
+/* Several scores sit on the line as the other facts do: each by its own mark,
+   the same gap apart, without the capsule's dividers. */
+html[data-os="macos"] .mac-title-facts .detail-ratings {
+  column-gap: 14px;
+}
+html[data-os="macos"] .mac-title-facts .detail-ratings span[aria-hidden] {
+  display: none;
+}
 /* The page under a title's header: even gaps between its parts. */
 html[data-os="macos"] .mac-title-body {
   gap: 32px;

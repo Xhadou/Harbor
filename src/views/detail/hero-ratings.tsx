@@ -1,5 +1,5 @@
 import { Popcorn } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { ImdbIcon } from "@/components/icons/imdb-icon";
 import { MalLogo } from "@/components/icons/mal-logo";
 import { RtBadge } from "@/components/rt-badge";
@@ -78,6 +78,7 @@ export function HeroRatings({
   tmdbRating,
   ratingChain,
   max,
+  only,
 }: {
   rating?: string;
   isAnime: boolean;
@@ -94,6 +95,8 @@ export function HeroRatings({
   ratingChain?: string[];
   /** Show at most this many scores, in their usual order. */
   max?: number;
+  /** Show only these scores, by their keys below ("primary" is the title's own). */
+  only?: readonly string[];
 }) {
   const t = useT();
   const { settings } = useSettings();
@@ -120,7 +123,7 @@ export function HeroRatings({
     items.push(
       <ScoreItem
         compact={compact}
-        key="imdb"
+        key="primary"
         label={isAnime ? t("MyAnimeList") : ratingSource === "tmdb" ? t("TMDB") : t("IMDb")}
         sublabel={isAnime ? t("Score /10") : t("Rating /10")}
         onClick={
@@ -278,8 +281,9 @@ export function HeroRatings({
     );
   }
 
-  if (items.length === 0) return null;
-  const shown = max ? items.slice(0, max) : items;
+  const wanted = only ? items.filter((item) => only.includes(String((item as ReactElement).key))) : items;
+  if (wanted.length === 0) return null;
+  const shown = max ? wanted.slice(0, max) : wanted;
 
   if (bare) {
     return (
