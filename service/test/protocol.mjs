@@ -164,7 +164,7 @@ const second = d;
 ok("refresh rotates", s === 200 && d.refresh !== second.refresh && d.token, d);
 const rotated = d;
 [s, d] = await call("/themes/api/identity/api/token/refresh", { refresh: second.refresh });
-ok("the replaced credential works once more, briefly", s === 200, d);
+ok("the replaced credential still works while its successor is unused", s === 200, d);
 [s, d] = await call("/themes/api/identity/api/token/refresh", { refresh: "nope.nope" });
 ok("unknown refresh", s === 401 && d.error === "refresh_invalid", d);
 {
@@ -207,9 +207,22 @@ ok("unknown refresh", s === 401 && d.error === "refresh_invalid", d);
   );
   const after = await renew(o2[1].refresh);
   ok("and the session it belonged to is ended", after[0] === 401, after);
+  if (DB_DIR) {
+    // The answer to a renewal is lost and the device only tries again much later: a laptop
+    // that sent it during a few seconds awake, or a TV that lost the network.
+    const slept = await signIn();
+    await renew(slept.refresh);
+    sql("UPDATE sessions SET prev_until = 1;");
+    const woke = await renew(slept.refresh);
+    ok("a lost answer retried much later still renews", woke[0] === 200 && woke[1].refresh, woke);
+    const next = await renew(woke[1].refresh);
+    ok("and the credential it got then works", next[0] === 200, next);
+    const old = await renew(slept.refresh);
+    ok("once a newer one was used, the old one ends the session", old[0] === 401, old);
+  }
   // Renewals of one credential that overlap: the stored credential changes under all but the
   // first writer, which answers 409 refresh_conflict (a later reader may instead use the
-  // credential just replaced, which still works for its grace window). Overlap is a race, so it
+  // credential just replaced, which still works while its successor is unused). Overlap is a race, so it
   // is tried on a few fresh sessions until a conflict shows up.
   let raced = null;
   for (let round = 0; round < 6 && !raced; round += 1) {
