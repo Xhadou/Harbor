@@ -30,6 +30,7 @@ export function TopPeopleCta({ title }: { title?: string }) {
     <section>
       <button
         type="button"
+        data-opens-page
         onClick={() => openPeople({ focusSource: true })}
         className="group block w-full text-start"
       >

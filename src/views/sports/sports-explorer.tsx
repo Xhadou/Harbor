@@ -1,3 +1,4 @@
+import { growInto } from "@/lib/glide-height";
 import { lazy, Suspense, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, ExternalLink } from "lucide-react";
 import { useT } from "@/lib/i18n";
@@ -215,7 +216,12 @@ export function SportsExplorer({ onSport }: { onSport: (group: string) => void }
             ))}
           </div>
           {filtered.length > limit && (
-            <button className="sh-button mt-5" onClick={() => setLimit((count) => count + 36)}>
+            <button
+              className="sh-button mt-5"
+              onClick={(e) =>
+                growInto(e.currentTarget.parentElement, () => setLimit((count) => count + 36))
+              }
+            >
               {t("Show more")}
               <ChevronDown size={15} />
             </button>

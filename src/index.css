@@ -8387,39 +8387,37 @@ html.mac-page-vt.mac-player-vt:not(.mac-open-vt)::view-transition-old(mac-page-o
   animation-duration: 340ms;
   animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
 }
-/* Settings opened or closed with nothing to grow from (the menu bar, ⌘, the Dock
-   menu, a link): it comes forward out of a slight scale and goes back into it,
-   slowly enough to be seen whole, while the sidebar's rows change on the pane's
-   time (SidebarHost.rowAnimation). Opened from the gear it grows out of it
-   instead (the rules below), which these leave alone. */
-@keyframes mac-settings-in {
+/* A page gone into or come back out of with nothing to grow from (a menu, a search
+   result, a key, a page scrolled past what it opened from): it comes forward out of
+   a slight scale and goes back into it, slowly enough to be seen whole. Settings
+   does the same, while the sidebar's rows change on the pane's time
+   (SidebarHost.rowAnimation). One that grows out of the thing pressed uses the
+   rules below instead, which these leave alone. */
+@keyframes mac-drill-in {
   from {
     opacity: 0;
     transform: scale(0.97);
   }
 }
-@keyframes mac-settings-out {
+@keyframes mac-drill-out {
   to {
     opacity: 0;
     transform: scale(0.97);
   }
 }
-html.mac-page-vt.mac-settings-vt:not(.mac-open-vt)::view-transition-old(root),
-html.mac-page-vt.mac-settings-vt:not(.mac-open-vt)::view-transition-new(root) {
+html.mac-page-vt.mac-drill-vt:not(.mac-open-vt)::view-transition-old(root),
+html.mac-page-vt.mac-drill-vt:not(.mac-open-vt)::view-transition-new(root),
+html.mac-page-vt.mac-drill-vt:not(.mac-open-vt)::view-transition-old(mac-page-open) {
   animation-duration: 420ms;
   animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
-html.mac-page-vt.mac-settings-vt[data-settings-vt="open"]:not(
-    .mac-open-vt
-  )::view-transition-new(root) {
-  animation-name: mac-settings-in;
+html.mac-page-vt.mac-drill-vt[data-drill-vt="open"]:not(.mac-open-vt)::view-transition-new(root) {
+  animation-name: mac-drill-in;
 }
 /* Closing, Settings is the picture that moves, so it stays in front of the page coming back. */
-html.mac-page-vt.mac-settings-vt[data-settings-vt="close"]:not(
-    .mac-open-vt
-  )::view-transition-old(root) {
+html.mac-page-vt.mac-drill-vt[data-drill-vt="close"]:not(.mac-open-vt)::view-transition-old(root) {
   z-index: 1;
-  animation-name: mac-settings-out;
+  animation-name: mac-drill-out;
 }
 
 /* A page opening out of the card that was pressed, and closing back into it.

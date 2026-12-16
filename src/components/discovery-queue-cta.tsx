@@ -54,6 +54,7 @@ export function DiscoveryQueueCta({ items, title }: { items: FeedItem[]; title?:
       <button
         ref={ref}
         type="button"
+        data-opens-page
         onClick={openQueue}
         onPointerMove={onMove}
         onPointerLeave={onLeave}

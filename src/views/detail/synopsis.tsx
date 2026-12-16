@@ -1,20 +1,21 @@
+import { useGlideOpen } from "@/lib/glide-height";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 
 export function Synopsis({ text }: { text: string }) {
   const t = useT();
-  const [expanded, setExpanded] = useState(false);
   const [showToggle, setShowToggle] = useState(false);
   const ref = useRef<HTMLParagraphElement>(null);
+  const more = useGlideOpen(ref);
 
   useEffect(() => {
-    setExpanded(false);
+    more.reset();
     setShowToggle(false);
   }, [text]);
 
   useEffect(() => {
-    if (expanded) return;
+    if (more.shown) return;
     const el = ref.current;
     if (!el) return;
     const check = () => {
@@ -24,26 +25,26 @@ export function Synopsis({ text }: { text: string }) {
     const ro = new ResizeObserver(check);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [text, expanded]);
+  }, [text, more.shown]);
 
   return (
     <div className="max-w-3xl">
       <p
         ref={ref}
         data-tauri-drag-region="false"
-        className={`text-[16px] leading-relaxed text-ink-muted ${expanded ? "" : "line-clamp-4"}`}
+        className={`text-[16px] leading-relaxed text-ink-muted ${more.shown ? "" : "line-clamp-4"}`}
       >
         {text}
       </p>
       {showToggle && (
         <button
           type="button"
-          onClick={() => setExpanded((e) => !e)}
+          onClick={() => more.toggle()}
           className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-ink-muted transition-colors hover:text-ink"
         >
-          {expanded ? t("Show less") : t("Show more")}
+          {more.open ? t("Show less") : t("Show more")}
           <ChevronDown
-            className={`h-3.5 w-3.5 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+            className={`h-3.5 w-3.5 transition-transform duration-200 ${more.open ? "rotate-180" : ""}`}
           />
         </button>
       )}

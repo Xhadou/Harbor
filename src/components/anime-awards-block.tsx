@@ -53,6 +53,7 @@ function SourceGroup({ source, wins }: { source: AwardSourceId; wins: AwardWin[]
       <header className="flex flex-row items-center gap-5 lg:flex-col lg:items-start lg:gap-5">
         <button
           type="button"
+          data-opens-page
           onClick={() => openAnimeAward(source)}
           className="shrink-0 rounded-md transition-opacity hover:opacity-80"
           aria-label={t("Open {name} winners", { name: meta.name })}
@@ -62,6 +63,7 @@ function SourceGroup({ source, wins }: { source: AwardSourceId; wins: AwardWin[]
         <div className="flex flex-col gap-1.5">
           <button
             type="button"
+            data-opens-page="link"
             onClick={() => openAnimeAward(source)}
             className="group flex items-center gap-1.5 text-start text-[18px] font-medium tracking-tight text-ink transition-colors hover:text-accent"
           >
@@ -83,6 +85,7 @@ function SourceGroup({ source, wins }: { source: AwardSourceId; wins: AwardWin[]
           )}
           <button
             type="button"
+            data-opens-page="link"
             onClick={() => openAnimeAward(source)}
             className="mt-1 w-fit text-[11.5px] font-semibold uppercase tracking-[0.14em] text-accent transition-opacity hover:opacity-80"
           >

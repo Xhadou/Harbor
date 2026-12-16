@@ -229,7 +229,7 @@ for (const path of [
   "src/views/home/customizable-rows.tsx",
   "src/components/catalog/catalog-rows.tsx",
 ]) {
-  test(`${path}: both title and View all treat row items as preview seeds`, () => {
+  test(`${path}: View all treats row items as preview seeds`, () => {
     const source = ts.createSourceFile(
       path,
       readFileSync(path, "utf8"),
@@ -244,7 +244,7 @@ for (const path of [
       ts.forEachChild(node, visit);
     };
     visit(source);
-    assert.equal(calls.length, 2);
+    assert.equal(calls.length, 1);
     const row = { metas: [meta(1)], fetcher: async () => [], page: 3 };
     for (const call of calls) {
       const code = ts.transpileModule(

@@ -1,3 +1,4 @@
+import { useGlideOpen } from "@/lib/glide-height";
 import { Loader2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
@@ -32,8 +33,8 @@ export function PersonPanel({
     () => tmdbPersonCached(personId) ?? null,
   );
   const [loading, setLoading] = useState(!person);
-  const [expanded, setExpanded] = useState(false);
   const bioRef = useRef<HTMLParagraphElement>(null);
+  const more = useGlideOpen(bioRef);
   const [bioClamped, setBioClamped] = useState(false);
 
   useEffect(() => {
@@ -91,13 +92,13 @@ export function PersonPanel({
 
   useLayoutEffect(() => {
     const el = bioRef.current;
-    if (!el || expanded) return;
+    if (!el || more.shown) return;
     const measure = () => setBioClamped(el.scrollHeight > el.clientHeight + 1);
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [bio, expanded]);
+  }, [bio, more.shown]);
 
   return (
     <div className="flex flex-col gap-7 px-6 pb-8 pt-1 sm:px-8">
@@ -127,17 +128,17 @@ export function PersonPanel({
             <div className="pt-0.5">
               <p
                 ref={bioRef}
-                className={`text-[14px] leading-relaxed text-white/72 ${expanded ? "" : "line-clamp-4"}`}
+                className={`text-[14px] leading-relaxed text-white/72 ${more.shown ? "" : "line-clamp-4"}`}
               >
                 {bio}
               </p>
               {bioClamped && (
                 <button
                   type="button"
-                  onClick={() => setExpanded((v) => !v)}
+                  onClick={() => more.toggle()}
                   className="mt-1 text-[12.5px] font-semibold text-white/55 transition-colors hover:text-white/90"
                 >
-                  {expanded ? t("Show less") : t("Read more")}
+                  {more.open ? t("Show less") : t("Read more")}
                 </button>
               )}
             </div>

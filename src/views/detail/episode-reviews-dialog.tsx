@@ -1,3 +1,4 @@
+import { useGlideOpen } from "@/lib/glide-height";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ExternalLink, Heart, Loader2, MessageSquareText, Star, X } from "lucide-react";
 import { HoverTooltip } from "@/components/hover-tooltip";
@@ -279,11 +280,12 @@ export function ReviewCard({
   const t = useT();
   const [localRevealed, setLocalRevealed] = useState(!review.spoiler);
   const revealed = controlledRevealed ?? localRevealed;
-  const [expanded, setExpanded] = useState(false);
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const more = useGlideOpen(textRef);
   const long = review.text.length > LONG_REVIEW;
 
   return (
-    <article className="rounded-xl bg-elevated p-4 ring-1 ring-edge">
+    <article data-arrives="" className="rounded-xl bg-elevated p-4 ring-1 ring-edge">
       <div className="flex flex-wrap items-center gap-2">
         {review.avatar ? (
           <img
@@ -347,9 +349,10 @@ export function ReviewCard({
             </h3>
           )}
           <p
+            ref={textRef}
             dir="auto"
             className={`whitespace-pre-wrap break-words text-[13.5px] leading-relaxed text-ink-muted ${
-              long && !expanded ? "line-clamp-[7]" : ""
+              long && !more.shown ? "line-clamp-[7]" : ""
             }`}
           >
             {tr.display(review.text)}
@@ -371,10 +374,10 @@ export function ReviewCard({
       {long && revealed && (
         <button
           type="button"
-          onClick={() => setExpanded((v) => !v)}
+          onClick={more.toggle}
           className="mt-1.5 text-[12px] font-semibold text-ink transition-colors hover:text-amber-300"
         >
-          {expanded ? t("Show less") : t("Read more")}
+          {more.open ? t("Show less") : t("Read more")}
         </button>
       )}
     </article>

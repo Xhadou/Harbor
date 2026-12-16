@@ -23,6 +23,7 @@ export function SharedListHero({
     <div className="flex flex-col items-center gap-6 text-center">
       <button
         type="button"
+        data-opens-page="link"
         onClick={openMaker}
         disabled={!openMaker}
         className="group inline-flex flex-col items-center gap-3 disabled:cursor-default"
@@ -61,6 +62,7 @@ export function SharedListHero({
         {openMaker && (
           <button
             type="button"
+            data-opens-page="link"
             onClick={openMaker}
             className="group inline-flex h-8 items-center gap-1 rounded-full bg-surface px-3.5 text-[12.5px] font-semibold text-ink ring-1 ring-edge transition-colors hover:bg-raised"
           >

@@ -1,3 +1,4 @@
+import { growInto } from "@/lib/glide-height";
 import { useState } from "react";
 import { UserRound } from "lucide-react";
 import { useT } from "@/lib/i18n";
@@ -98,7 +99,12 @@ function PlayerTable({
             </table>
           </div>
           {table.rows.length > limit && (
-            <button className="sh-button" onClick={() => setLimit((value) => value + 60)}>
+            <button
+              className="sh-button"
+              onClick={(e) =>
+                growInto(e.currentTarget.parentElement, () => setLimit((value) => value + 60))
+              }
+            >
               {t("Show more")}
             </button>
           )}

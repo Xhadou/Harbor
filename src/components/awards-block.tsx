@@ -169,6 +169,7 @@ function CuratedAccolade({ entry }: { entry: CanonEntry }) {
             </span>
             <button
               type="button"
+              data-opens-page="link"
               onClick={() => openCuratedList(listId)}
               className="min-w-0 flex-1 text-start font-medium leading-tight text-ink underline decoration-ink/30 underline-offset-2 transition-colors hover:decoration-ink"
             >
@@ -246,6 +247,7 @@ function AwardGroup({ type, entries }: { type: AwardType; entries: AwardEntry[] 
             ) : (
               <button
                 type="button"
+                data-opens-page="link"
                 onClick={() => openAward(type)}
                 className="rounded-sm text-start transition-colors hover:text-accent"
               >

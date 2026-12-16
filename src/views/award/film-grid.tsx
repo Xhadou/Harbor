@@ -1,3 +1,4 @@
+import { growInto } from "@/lib/glide-height";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, type RefObject, type CSSProperties } from "react";
 import { PickCard } from "@/components/pick-card";
@@ -31,6 +32,7 @@ export function FilmGrid({
   tint: string;
 }) {
   const t = useT();
+  const grid = useRef<HTMLDivElement>(null);
   const skeleton = loading && films.length === 0;
   if (!skeleton && films.length === 0) return null;
   const shown = expanded ? films : films.slice(0, PREVIEW);
@@ -38,7 +40,7 @@ export function FilmGrid({
   return (
     <section className="flex flex-col gap-7">
       <Header title={t("Winning films & shows")} count={skeleton ? null : total} tint={tint} />
-      <div className={GRID}>
+      <div ref={grid} className={GRID}>
         {skeleton
           ? Array.from({ length: PREVIEW }).map((_, i) => <PosterSkeleton key={i} index={i} />)
           : shown.map((m) => <PickCard key={m.id} meta={m} />)}
@@ -51,7 +53,7 @@ export function FilmGrid({
         <div className="flex justify-center pt-1">
           <button
             type="button"
-            onClick={onViewAll}
+            onClick={() => growInto(grid.current, onViewAll)}
             className="group flex items-center gap-2 rounded-full border border-edge-soft bg-elevated/50 px-5 py-2.5 text-[13.5px] font-semibold text-ink transition-colors hover:bg-elevated"
           >
             {t("View all {n} winners", { n: total })}

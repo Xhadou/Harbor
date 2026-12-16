@@ -44,6 +44,7 @@ export function CollectionRow({
       scrollKey={`collection-${collection.id}`}
       title={
         <button
+          data-opens-page="link"
           onClick={() => openCollection(collection.id)}
           className="group inline-flex items-center gap-1.5 text-start transition-colors hover:text-ink"
         >

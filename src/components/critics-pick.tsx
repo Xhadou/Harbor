@@ -509,6 +509,7 @@ export function CriticsPick({ meta, title }: { meta: Meta; title?: string }) {
                   </span>
                   <button
                     type="button"
+                    data-opens-page="link"
                     onClick={() => openPerson(data.director!.id)}
                     className="truncate text-ink underline-offset-2 transition-colors hover:underline"
                   >

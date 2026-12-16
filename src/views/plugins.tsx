@@ -258,6 +258,7 @@ export function Plugins({ active = true }: { active?: boolean }) {
                   </div>
                   <button
                     type="button"
+                    data-opens-page="link"
                     onClick={() =>
                       // Deliberately no `initial`: page one is walked again rather than seeded with
                       // the shelves' rows, which are capped. Seeded, the walk would resume at page

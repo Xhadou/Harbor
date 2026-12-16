@@ -1,3 +1,4 @@
+import { useGlideOpen } from "@/lib/glide-height";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
@@ -9,9 +10,9 @@ import { useT } from "@/lib/i18n";
 export function AddonDocumentation({ slug }: { slug: string }) {
   const t = useT();
   const [text, setText] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState(false);
   const [needsToggle, setNeedsToggle] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const more = useGlideOpen(bodyRef);
 
   useEffect(() => {
     let cancelled = false;
@@ -30,7 +31,7 @@ export function AddonDocumentation({ slug }: { slug: string }) {
   }, [slug]);
 
   useEffect(() => {
-    if (expanded || !text) return;
+    if (more.shown || !text) return;
     const el = bodyRef.current;
     if (!el) return;
     const check = () => {
@@ -40,7 +41,7 @@ export function AddonDocumentation({ slug }: { slug: string }) {
     const ro = new ResizeObserver(check);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [text, expanded]);
+  }, [text, more.shown]);
 
   if (!text) return null;
 
@@ -57,7 +58,7 @@ export function AddonDocumentation({ slug }: { slug: string }) {
       <div
         ref={bodyRef}
         className={`prose-doc max-w-3xl text-[14px] leading-relaxed text-ink-muted ${
-          expanded ? "" : "max-h-[420px] overflow-hidden"
+          more.shown ? "" : "max-h-[420px] overflow-hidden"
         }`}
       >
         <ReactMarkdown
@@ -170,14 +171,14 @@ export function AddonDocumentation({ slug }: { slug: string }) {
       {needsToggle && (
         <button
           type="button"
-          onClick={() => setExpanded((e) => !e)}
+          onClick={() => more.toggle()}
           className="mt-4 inline-flex items-center gap-1 text-[11.5px] font-bold uppercase tracking-[0.18em] text-accent transition-opacity hover:opacity-80"
         >
-          {expanded ? t("Show less") : t("Show full documentation")}
+          {more.open ? t("Show less") : t("Show full documentation")}
           <ChevronDown
             size={12}
             strokeWidth={2.6}
-            className={`transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+            className={`transition-transform duration-200 ${more.open ? "rotate-180" : ""}`}
           />
         </button>
       )}

@@ -1,3 +1,4 @@
+import { growInto } from "@/lib/glide-height";
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowUpRight, LoaderCircle, Search, Shield, Trophy } from "lucide-react";
 import { ModalShell } from "@/components/modal-shell";
@@ -237,7 +238,12 @@ export function TeamProfile({ team, onClose }: { team: TeamIdentity; onClose: ()
                 ))}
               </div>
               {roster.length > limit && (
-                <button className="sh-button" onClick={() => setLimit((value) => value + 60)}>
+                <button
+                  className="sh-button"
+                  onClick={(e) =>
+                    growInto(e.currentTarget.parentElement, () => setLimit((value) => value + 60))
+                  }
+                >
                   {t("Show more")}
                 </button>
               )}

@@ -51,7 +51,6 @@ export function BrandTiles({ kind, title }: { kind: BrandKind; title?: string })
       shape="tile"
       alwaysActive
       onViewAll={() => openBrands(kind)}
-      viewAllLabel={t("See all")}
     >
       {brands.slice(0, 18).map((b) => (
         <BrandTile key={b.id} brand={b} />
@@ -72,6 +71,7 @@ export function BrandTile({ brand, facts }: { brand: BrandSummary; facts?: strin
   return (
     <button
       type="button"
+      data-opens-page
       onClick={open}
       aria-label={brand.name}
       className="group relative aspect-[5/4] w-full cursor-pointer overflow-hidden rounded-2xl border border-edge-soft bg-elevated text-start transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] hover:-translate-y-1"

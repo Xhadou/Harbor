@@ -73,7 +73,7 @@ function FactCard({ fact }: { fact: Fact }) {
 function Chip({ children, onClick }: { children: React.ReactNode; onClick?: () => void }) {
   if (!onClick) return <span className="brand-chip cursor-default">{children}</span>;
   return (
-    <button type="button" onClick={onClick} className="brand-chip">
+    <button type="button" data-opens-page="link" onClick={onClick} className="brand-chip">
       {children}
     </button>
   );
