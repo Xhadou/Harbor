@@ -34,6 +34,12 @@ class TrailerZoomTest {
         assertEquals(1.154f, barZoom(trailerBar(bars), 16f / 9), 0.003f)
     }
 
+    @Test fun darkShotsDoNotMakeATwoToOneTrailersBarsLookThicker() {
+        // Counted from a real one: in its dark shots only a corner logo is lit, rows above the bar.
+        val bars = listOf(4f / 90) + List(40) { 5f / 90 } + List(7) { 6f / 90 } + List(12) { 9f / 90 } + List(5) { 25f / 90 }
+        assertEquals(1.154f, barZoom(trailerBar(bars), 16f / 9), 0.003f)
+    }
+
     @Test fun withTooFewFramesItZoomsAsBefore() {
         assertEquals(1.36f, barZoom(trailerBar(listOf(0f, 0f, 0f)), 16f / 9), 0.001f)
         assertEquals(1.36f, barZoom(null, 16f / 9), 0.001f)

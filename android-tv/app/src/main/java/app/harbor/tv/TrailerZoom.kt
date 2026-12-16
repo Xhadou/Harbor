@@ -43,11 +43,11 @@ internal fun frameBar(argb: IntArray, width: Int, height: Int): Float? {
 }
 
 /**
- * One trailer's bar, from its frames': the bar four in five of them have no more of. Trailers
- * open on full-frame cards and cut to the odd dark shot, which must not decide it either way.
+ * One trailer's bar, from its frames': the middle one. Trailers open on full-frame cards, which
+ * read as no bar, and cut to dark shots, which read as more: neither is most of a trailer.
  */
 internal fun trailerBar(bars: List<Float>): Float? =
-    bars.takeIf { it.size >= ENOUGH_FRAMES }?.sorted()?.let { it[(it.size - 1) * 4 / 5] }
+    bars.takeIf { it.size >= ENOUGH_FRAMES }?.sorted()?.let { it[(it.size - 1) / 2] }
 
 /** How far to enlarge a picture of [videoAspect] to lose a [bar] measured on 16:9 preview frames. */
 internal fun barZoom(bar: Float?, videoAspect: Float): Float {
