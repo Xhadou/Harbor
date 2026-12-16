@@ -4,7 +4,8 @@
 import { registerSection } from "@/lib/profile-sync/sections";
 import type { ProfileSectionKey, SectionAdapter } from "@/lib/profile-sync/types";
 import { DEFAULT as DEFAULT_SETTINGS } from "@/lib/settings/defaults";
-import { isPlainSyncedSetting, pickKnownSettings } from "./settings-fields";
+import { primaryProfileId } from "@/lib/active-profile-id";
+import { PRIMARY_SETTING_FIELDS, isPlainSyncedSetting, pickKnownSettings } from "./settings-fields";
 import { vaultSection } from "./vault-section";
 import { vaultKeysSection, vaultLinkSection } from "@/lib/profile-sync/vault-keys";
 import { devicesSection } from "@/lib/profile-sync/sessions";
@@ -47,6 +48,13 @@ function settingsSection(field: keyof Settings): SectionAdapter {
   };
 }
 
+/** What `profileId`'s own `settings` section carries. */
+function carries(profileId: string): (field: string) => boolean {
+  const primary = profileId === primaryProfileId();
+  return (field) =>
+    isPlainSyncedSetting(field) && (primary || !PRIMARY_SETTING_FIELDS.includes(field));
+}
+
 /**
  * Every setting that is neither the machine's own, nor sealed, nor carried by a section
  * above. Replaced whole on pull like the other settings sections.
@@ -55,11 +63,11 @@ const plainSettingsSection: SectionAdapter = {
   read: (profileId) => {
     const settings = readSettingsFor(profileId);
     if (!settings) return null;
-    return pickKnownSettings(settings, DEFAULT_SETTINGS, isPlainSyncedSetting);
+    return pickKnownSettings(settings, DEFAULT_SETTINGS, carries(profileId));
   },
   write: (profileId, value) => {
     if (value == null || typeof value !== "object" || Array.isArray(value)) return false;
-    const patch = pickKnownSettings(value, DEFAULT_SETTINGS, isPlainSyncedSetting);
+    const patch = pickKnownSettings(value, DEFAULT_SETTINGS, carries(profileId));
     return writeSettingsFor(profileId, patch as Partial<Settings>);
   },
 };
