@@ -228,10 +228,10 @@ const { useAnimeTvdbPanel } = load("src/views/detail/anime-episodes/use-anime-tv
     pickLocalizedText: (cands: Array<{ text?: string | null }>) =>
       cands.find((c) => c?.text != null && c.text !== "")?.text,
   },
-  "@/lib/providers/harbor-imdb": {
+  "@/lib/providers/imdb-scores": {
     // The backend grid for tt7441658 carries a rating for every "2:N" key,
     // unaired episodes included.
-    harborImdbEpisodesCached: () =>
+    backupEpisodeScoresCached: () =>
       new Map([
         ["2:1", 7.8],
         ["2:2", 8],

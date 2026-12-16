@@ -1,5 +1,8 @@
 import { isUpcomingDate } from "@/lib/dates";
-import { useHarborEpisodeRatings } from "@/views/detail/use-episode-imdb-ratings";
+import {
+  useBackupEpisodeRatings,
+  useRankedEpisodeRatings,
+} from "@/views/detail/use-episode-imdb-ratings";
 import { withEpisodeImdbRatings } from "@/lib/providers/anime-episode-enrich";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Meta } from "@/lib/cinemeta";
@@ -282,10 +285,26 @@ export function useBpAnimeDetail(meta: Meta | null, opts?: BpAnimeDetailOptions)
     orderOn && !tvdb.active,
   );
 
-  const ratings = useHarborEpisodeRatings(isAnime ? imdbId : null);
+  const backupRatings = useBackupEpisodeRatings(isAnime ? imdbId : null);
   const unratedVisible = tvdb.panel
     ? tvdb.panel.visibleEpisodes
     : (order?.visibleEpisodes ?? episodes);
+  const ratingSeasons = useMemo(
+    () => [
+      ...new Set(
+        unratedVisible
+          .map((e) => e.imdbSeason ?? e.seasonNumber)
+          .filter((n): n is number => n != null && n > 0),
+      ),
+    ],
+    [unratedVisible],
+  );
+  const ratings = useRankedEpisodeRatings(
+    isAnime ? imdbId : null,
+    backupRatings,
+    ratingSeasons,
+    settings.omdbKey,
+  );
   const visible = useMemo(
     () =>
       withEpisodeImdbRatings(unratedVisible, ratings, {

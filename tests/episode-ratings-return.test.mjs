@@ -79,7 +79,7 @@ function ratingsHarness() {
   const { useEpisodeImdbRatings } = load("src/views/detail/use-episode-imdb-ratings.ts", {
     react,
     "@/lib/omdb-season-queue": { createOmdbSeasonQueue },
-    "@/lib/providers/harbor-imdb": { harborImdbEpisodes: () => new Promise(() => {}) },
+    "@/lib/providers/imdb-scores": { backupEpisodeScores: () => new Promise(() => {}) },
     "@/lib/providers/omdb": {
       omdbSeasonRatings: (key, id, season) =>
         new Promise((resolve) => requests.push({ id, season, resolve })),

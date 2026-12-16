@@ -8,7 +8,7 @@ import { tmdbIdFromImdb, tmdbImdbId, useTmdbVote } from "@/lib/providers/tmdb";
 import { needsImdbForPoster, needsTmdbForPoster } from "@/lib/providers/rpdb";
 import { useSimklCardScores, useSimklCardScoresByAnimeId } from "@/lib/simkl/ratings";
 import type { CardBadge } from "@/components/card-score-stack";
-import { harborImdbTitle } from "@/lib/providers/harbor-imdb";
+import { imdbTitleScore } from "@/lib/providers/imdb-scores";
 import { isCardAnimeId } from "@/lib/card-anime";
 import { observe } from "@/lib/visibility";
 import { useProfiledEffect } from "@/components/profiled";
@@ -37,7 +37,7 @@ export function useCardScoreState<T extends HTMLElement>({
   const wantAnimeImdb =
     isAnime && settings.showMalBadge && settings.animeCardRating === "imdb" && !!animeImdbId;
   const ratingTt = isAnime ? (wantAnimeImdb ? animeImdbId : undefined) : imdbId;
-  const [harborRating, setHarborRating] = useState<string>();
+  const [lookedUp, setLookedUp] = useState<string>();
   const wantBatchScores =
     settings.showPopcornBadge ||
     settings.showMetacriticBadge ||
@@ -67,7 +67,7 @@ export function useCardScoreState<T extends HTMLElement>({
   useProfiledEffect(
     "card.rating",
     () => {
-      setHarborRating(undefined);
+      setLookedUp(undefined);
       if (!ratingTt?.startsWith("tt")) return;
       if (isAnime ? !settings.showMalBadge : !settings.showImdbBadge) return;
       const element = cardRef.current;
@@ -77,10 +77,10 @@ export function useCardScoreState<T extends HTMLElement>({
       const off = observe(element, (visible) => {
         if (!visible || started) return;
         started = true;
-        harborImdbTitle(ratingTt)
+        imdbTitleScore(settings.omdbKey, ratingTt)
           .then((rating) => {
             if (!cancelled && rating != null) {
-              startTransition(() => setHarborRating(rating.toFixed(1)));
+              startTransition(() => setLookedUp(rating.toFixed(1)));
             }
           })
           .catch(() => {});
@@ -90,7 +90,7 @@ export function useCardScoreState<T extends HTMLElement>({
         off();
       };
     },
-    [ratingTt, isAnime, settings.showImdbBadge, settings.showMalBadge, cardRef],
+    [ratingTt, isAnime, settings.omdbKey, settings.showImdbBadge, settings.showMalBadge, cardRef],
   );
 
   useEffect(() => {
@@ -157,15 +157,15 @@ export function useCardScoreState<T extends HTMLElement>({
 
   const cardImdbValue = isAnime
     ? undefined
-    : (harborRating ??
-      omdb?.imdbRating ??
+    : (omdb?.imdbRating ??
+      lookedUp ??
       cinemetaRating ??
       (meta.id.startsWith("tt") ? meta.imdbRating : undefined));
   const resolvedAnimeRating = wantAnimeImdb
-    ? (harborRating ?? animeOmdb?.imdbRating ?? animeCinemeta ?? meta.imdbRating)
+    ? (animeOmdb?.imdbRating ?? lookedUp ?? animeCinemeta ?? meta.imdbRating)
     : animeRating;
   const resolvedAnimeSource: "imdb" | "mal" =
-    wantAnimeImdb && (harborRating || animeOmdb?.imdbRating || animeCinemeta) ? "imdb" : "mal";
+    wantAnimeImdb && (lookedUp || animeOmdb?.imdbRating || animeCinemeta) ? "imdb" : "mal";
   const cardRating = isAnime
     ? settings.showMalBadge
       ? resolvedAnimeRating

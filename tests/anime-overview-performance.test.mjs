@@ -201,8 +201,8 @@ function detailFixture() {
   ];
   const no = async () => null;
   const f = load("src/lib/providers/anime-detail.ts", {
-    "@/lib/providers/harbor-imdb": {
-      harborImdbEpisodes: async () => {
+    "@/lib/providers/imdb-scores": {
+      backupEpisodeScores: async () => {
         ratingLoads++;
         return new Map([["2:1", 8.2]]);
       },

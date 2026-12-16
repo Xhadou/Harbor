@@ -396,12 +396,25 @@ export async function omdbScores(
   load();
   const fresh = shouldServeFromCache(imdbId);
   if (fresh) return fresh;
+  if (recentMiss(imdbId)) return null;
   if (inflight.has(imdbId)) return inflight.get(imdbId)!;
   rolloverIfStale();
   if (budget.exhausted || budget.keyInvalid) return null;
   const p = performFetch(key, imdbId, type).finally(() => inflight.delete(imdbId));
   inflight.set(imdbId, p);
   return p;
+}
+
+/** For posters and lists: what is held, and a new request only while the day's reserve is untouched. */
+export async function omdbScoresForList(key: string, imdbId?: string): Promise<OmdbScores | null> {
+  if (!key || !imdbId || !imdbId.startsWith("tt")) return null;
+  load();
+  const fresh = shouldServeFromCache(imdbId);
+  if (fresh) return fresh;
+  if (inflight.has(imdbId)) return inflight.get(imdbId)!;
+  rolloverIfStale();
+  if (budget.used >= Math.floor(budget.limit * PREFETCH_THRESHOLD)) return null;
+  return omdbScores(key, imdbId);
 }
 
 export async function omdbPrefetch(key: string, imdbId?: string, type?: string): Promise<void> {

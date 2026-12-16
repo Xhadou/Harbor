@@ -7,7 +7,7 @@ import {
   isAnimeId,
 } from "@/lib/series-episodes";
 import { useSettings } from "@/lib/settings";
-import { harborImdbEpisodes } from "@/lib/providers/harbor-imdb";
+import { useEpisodeImdbRatings } from "@/views/detail/use-episode-imdb-ratings";
 import {
   applyTmdbEpisodeNames,
   needsTmdbEpisodeDetails,
@@ -39,21 +39,9 @@ export function useSeasonBrowser(
   const [season, setSeason] = useState<number>(current?.imdbSeason ?? current?.season ?? 1);
   const [episodes, setEpisodes] = useState<PlayEpisode[]>([]);
   const [loading, setLoading] = useState(false);
-  const [imdbRatings, setImdbRatings] = useState<Map<string, number>>(new Map());
+  const imdbRatings = useEpisodeImdbRatings(open ? effMeta.id : null, season, settings.omdbKey);
   const loadedSeasonMetaRef = useRef<string | null>(null);
   const loadedEpisodeKeyRef = useRef("");
-
-  useEffect(() => {
-    if (!open) return;
-    let cancelled = false;
-    setImdbRatings(new Map());
-    void harborImdbEpisodes(effMeta.id).then((map) => {
-      if (!cancelled && map.size > 0) setImdbRatings(map);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [open, effMeta.id]);
 
   useEffect(() => {
     if (!open || overrideMeta) return;

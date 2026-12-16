@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { harborImdbTitle, harborImdbTitleCached } from "@/lib/providers/harbor-imdb";
+import { imdbTitleScore, imdbTitleScoreCached } from "@/lib/providers/imdb-scores";
 import { creditToMeta, tmdbImdbCached, tmdbImdbId, type PersonCredit } from "@/lib/providers/tmdb";
 import { createRequestScheduler } from "@/lib/request-scheduler";
 import { useSettings } from "@/lib/settings";
@@ -11,7 +11,7 @@ function seedFromCache(ids: string[]): Map<string, string> {
   for (const id of ids) {
     const tt = tmdbImdbCached(id);
     if (!tt) continue;
-    const cached = harborImdbTitleCached(tt);
+    const cached = imdbTitleScoreCached(tt);
     if (cached != null) seed.set(id, cached.toFixed(1));
   }
   return seed;
@@ -32,7 +32,7 @@ export function useCreditImdbRatings(credits: PersonCredit[]): Map<string, strin
       void scheduler
         .schedule(`person-imdb:${id}`, async () => {
           const tt = await tmdbImdbId(key, id);
-          return tt ? await harborImdbTitle(tt) : null;
+          return tt ? await imdbTitleScore(settings.omdbKey, tt) : null;
         })
         .then((value) => {
           if (cancelled || value == null) return;
@@ -47,7 +47,7 @@ export function useCreditImdbRatings(credits: PersonCredit[]): Map<string, strin
     return () => {
       cancelled = true;
     };
-  }, [ids, settings.tmdbKey]);
+  }, [ids, settings.tmdbKey, settings.omdbKey]);
 
   return ratings;
 }
