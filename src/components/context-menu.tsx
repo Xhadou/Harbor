@@ -227,6 +227,11 @@ export function ContextMenu() {
       : null,
     state?.session,
   );
+  // The menu stays open to say what it queued when a tracker could not confirm it.
+  const [queuedUnchecked, setQueuedUnchecked] = useState<{
+    session: number;
+    label: string;
+  } | null>(null);
   const [watchedError, setWatchedError] = useState<{ session: number; message: string } | null>(
     null,
   );
@@ -498,7 +503,8 @@ export function ContextMenu() {
     }
     if (queueSurface && organizedMedia && (!episodeScope || targetEpisode)) {
       const exactTarget = meta.type === "movie" || !!targetEpisode;
-      const queued = exactTarget && queueIndexOf(meta, targetEpisode) >= 0;
+      const added = queuedUnchecked?.session === state.session ? queuedUnchecked.label : null;
+      const queued = !!added || (exactTarget && queueIndexOf(meta, targetEpisode) >= 0);
 
       items.push(
         <Item
@@ -506,7 +512,7 @@ export function ContextMenu() {
           icon={
             queued ? <Check size={14} strokeWidth={2} /> : <ListPlus size={14} strokeWidth={2} />
           }
-          label={queued ? t("In your queue") : t("Add to queue")}
+          label={added ?? (queued ? t("In your queue") : t("Add to queue"))}
           accent={queued}
           disabled={queued}
           onClick={async () => {
@@ -552,7 +558,7 @@ export function ContextMenu() {
               }
             }
 
-            const episode = await resolveQueueEpisode({
+            const pick = await resolveQueueEpisode({
               meta,
               imdbId: targetImdb,
               tmdbKey: appSettings.tmdbKey,
@@ -563,14 +569,22 @@ export function ContextMenu() {
 
             assertCurrent();
 
-            if (!episode) {
+            if (!pick) {
               throw new Error(
                 "Could not find an episode to add. Open the title and choose an episode.",
               );
             }
 
+            const { episode, unchecked } = pick;
             queueAdd(meta, episode);
-            close();
+            if (unchecked.length === 0) {
+              close();
+              return;
+            }
+            setQueuedUnchecked({
+              session,
+              label: `${t("Added")} S${episode.imdbSeason ?? episode.season} · E${episode.imdbEpisode ?? episode.episode}`,
+            });
           }}
         />,
       );
