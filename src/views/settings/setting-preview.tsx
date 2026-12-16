@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 
@@ -40,7 +41,7 @@ export function HoverPreviewCard({
   if (!open) return null;
 
   return createPortal(
-    <div
+    <SoftDiv
       ref={cardRef}
       role="tooltip"
       style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999 }}
@@ -49,7 +50,7 @@ export function HoverPreviewCard({
       }`}
     >
       {children}
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

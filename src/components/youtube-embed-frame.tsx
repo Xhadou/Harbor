@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { X } from "lucide-react";
 import { useEffect } from "react";
 import { useT } from "@/lib/i18n";
@@ -40,7 +41,8 @@ export function YouTubeEmbedFrame({
   }, [onClose]);
 
   return (
-    <div
+    <SoftDiv
+      data-arrives=""
       role="region"
       aria-label={title}
       onClick={(event) => event.stopPropagation()}
@@ -65,6 +67,6 @@ export function YouTubeEmbedFrame({
       >
         <X size={16} />
       </button>
-    </div>
+    </SoftDiv>
   );
 }

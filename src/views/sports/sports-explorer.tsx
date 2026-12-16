@@ -1,3 +1,4 @@
+import { SoftSwap } from "@/components/soft-swap";
 import { growInto } from "@/lib/glide-height";
 import { lazy, Suspense, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, ExternalLink } from "lucide-react";
@@ -97,138 +98,145 @@ export function SportsExplorer({ onSport }: { onSport: (group: string) => void }
           {t("Leagues")} · {DIRECTORY_COMPETITIONS.length}
         </button>
       </div>
-      {mode === "leagues" && (
-        <div className="sh-explore-league-toolbar">
-          <SportsSelect
-            ariaLabel={t("Filter by sport")}
-            value={sport}
-            onChange={(value) => {
-              setSport(value);
-              setLimit(36);
-            }}
-            options={[
-              { value: "all", label: t("All sports"), left: <SportIcon name="trophy" size={20} /> },
-              ...HUB_GROUPS.map((group) => ({
-                value: group.key,
-                label: getGroupLabel(group),
-                left: <SportIcon name={group.key} size={20} />,
-              })),
-            ]}
-          />
-          <span>
-            {t("Leagues")} · {filtered.length}
-          </span>
-          {sport !== "all" && (
-            <button className="sh-button" onClick={() => onSport(sport)}>
-              {t("Schedule")}
-              <ArrowRight size={16} />
-            </button>
-          )}
-        </div>
-      )}
-      {mode === "sports" ? (
-        <div className="sh-explore-grid">
-          {HUB_GROUPS.filter((group) => filtered.some((item) => item.group === group.key)).map(
-            (group) => {
-              const leagues = DIRECTORY_COMPETITIONS.filter((item) => item.group === group.key);
-              const featured = leagues
-                .filter((item) => item.logo && !/ESPN-icon-|data:image/i.test(item.logo))
-                .slice(0, 3);
-              return (
-                <article className="sh-explore-sport" key={group.key} data-sport={group.key}>
-                  <button
-                    className="sh-explore-sport-main"
-                    onClick={() => browseLeagues(group.key)}
-                  >
-                    <SportIcon name={group.key} size={32} />
-                    <div className="sh-league-art">
-                      {featured.map((item) => (
-                        <LeagueLogo key={item.key} league={item} size={52} />
-                      ))}
-                    </div>
-                    <strong>{getGroupLabel(group)}</strong>
-                    <small>
-                      {(featured.length ? featured : leagues)
-                        .slice(0, 3)
-                        .map(getLeagueLabel)
-                        .join(" · ")}
-                    </small>
-                  </button>
-                  <div className="sh-explore-sport-footer">
-                    <button
-                      onClick={() => browseLeagues(group.key)}
-                      aria-label={`${getGroupLabel(group)} · ${t("Leagues")} · ${leagues.length}`}
-                    >
-                      {t("Leagues")}
-                      <span>{leagues.length}</span>
-                    </button>
-                    <button
-                      onClick={() => onSport(group.key)}
-                      aria-label={`${getGroupLabel(group)} · ${t("Schedule")}`}
-                    >
-                      {t("Schedule")}
-                      <ArrowRight size={15} />
-                    </button>
-                  </div>
-                </article>
-              );
-            },
-          )}
-        </div>
-      ) : (
-        <>
-          <div className="sh-league-directory">
-            {filtered.slice(0, limit).map((item) => (
-              <button
-                className="sh-league-directory-card"
-                key={item.key}
-                onClick={(event) => {
-                  if (item.fixturesUrl) {
-                    void openUrl(item.fixturesUrl);
-                    return;
-                  }
-                  trigger.current = event.currentTarget;
-                  setLeague(item);
-                }}
-              >
-                <LeagueLogo league={item} size={46} />
-                <span>
-                  <strong>{getLeagueLabel(item)}</strong>
-                  <small>
-                    {getGroupLabel(
-                      HUB_GROUPS.find((group) => group.key === item.group) || {
-                        label: item.group,
-                        labelEn: item.group,
-                      },
-                    )}{" "}
-                    ·{" "}
-                    {t(
-                      item.fixturesUrl
-                        ? "Official website"
-                        : /^\d+$/.test(item.path)
-                          ? "Schedule"
-                          : "League guide",
-                    )}
-                  </small>
-                </span>
-                {item.fixturesUrl ? <ExternalLink size={16} /> : <ArrowRight size={16} />}
+      <SoftSwap swapKey={mode}>
+        {mode === "leagues" && (
+          <div className="sh-explore-league-toolbar">
+            <SportsSelect
+              ariaLabel={t("Filter by sport")}
+              value={sport}
+              onChange={(value) => {
+                setSport(value);
+                setLimit(36);
+              }}
+              options={[
+                {
+                  value: "all",
+                  label: t("All sports"),
+                  left: <SportIcon name="trophy" size={20} />,
+                },
+                ...HUB_GROUPS.map((group) => ({
+                  value: group.key,
+                  label: getGroupLabel(group),
+                  left: <SportIcon name={group.key} size={20} />,
+                })),
+              ]}
+            />
+            <span>
+              {t("Leagues")} · {filtered.length}
+            </span>
+            {sport !== "all" && (
+              <button className="sh-button" onClick={() => onSport(sport)}>
+                {t("Schedule")}
+                <ArrowRight size={16} />
               </button>
-            ))}
+            )}
           </div>
-          {filtered.length > limit && (
-            <button
-              className="sh-button mt-5"
-              onClick={(e) =>
-                growInto(e.currentTarget.parentElement, () => setLimit((count) => count + 36))
-              }
-            >
-              {t("Show more")}
-              <ChevronDown size={15} />
-            </button>
-          )}
-        </>
-      )}
-      {!filtered.length && <p className="sh-empty">{t("No leagues match your search.")}</p>}
+        )}
+        {mode === "sports" ? (
+          <div className="sh-explore-grid">
+            {HUB_GROUPS.filter((group) => filtered.some((item) => item.group === group.key)).map(
+              (group) => {
+                const leagues = DIRECTORY_COMPETITIONS.filter((item) => item.group === group.key);
+                const featured = leagues
+                  .filter((item) => item.logo && !/ESPN-icon-|data:image/i.test(item.logo))
+                  .slice(0, 3);
+                return (
+                  <article className="sh-explore-sport" key={group.key} data-sport={group.key}>
+                    <button
+                      className="sh-explore-sport-main"
+                      onClick={() => browseLeagues(group.key)}
+                    >
+                      <SportIcon name={group.key} size={32} />
+                      <div className="sh-league-art">
+                        {featured.map((item) => (
+                          <LeagueLogo key={item.key} league={item} size={52} />
+                        ))}
+                      </div>
+                      <strong>{getGroupLabel(group)}</strong>
+                      <small>
+                        {(featured.length ? featured : leagues)
+                          .slice(0, 3)
+                          .map(getLeagueLabel)
+                          .join(" · ")}
+                      </small>
+                    </button>
+                    <div className="sh-explore-sport-footer">
+                      <button
+                        onClick={() => browseLeagues(group.key)}
+                        aria-label={`${getGroupLabel(group)} · ${t("Leagues")} · ${leagues.length}`}
+                      >
+                        {t("Leagues")}
+                        <span>{leagues.length}</span>
+                      </button>
+                      <button
+                        onClick={() => onSport(group.key)}
+                        aria-label={`${getGroupLabel(group)} · ${t("Schedule")}`}
+                      >
+                        {t("Schedule")}
+                        <ArrowRight size={15} />
+                      </button>
+                    </div>
+                  </article>
+                );
+              },
+            )}
+          </div>
+        ) : (
+          <>
+            <div className="sh-league-directory">
+              {filtered.slice(0, limit).map((item) => (
+                <button
+                  className="sh-league-directory-card"
+                  key={item.key}
+                  onClick={(event) => {
+                    if (item.fixturesUrl) {
+                      void openUrl(item.fixturesUrl);
+                      return;
+                    }
+                    trigger.current = event.currentTarget;
+                    setLeague(item);
+                  }}
+                >
+                  <LeagueLogo league={item} size={46} />
+                  <span>
+                    <strong>{getLeagueLabel(item)}</strong>
+                    <small>
+                      {getGroupLabel(
+                        HUB_GROUPS.find((group) => group.key === item.group) || {
+                          label: item.group,
+                          labelEn: item.group,
+                        },
+                      )}{" "}
+                      ·{" "}
+                      {t(
+                        item.fixturesUrl
+                          ? "Official website"
+                          : /^\d+$/.test(item.path)
+                            ? "Schedule"
+                            : "League guide",
+                      )}
+                    </small>
+                  </span>
+                  {item.fixturesUrl ? <ExternalLink size={16} /> : <ArrowRight size={16} />}
+                </button>
+              ))}
+            </div>
+            {filtered.length > limit && (
+              <button
+                className="sh-button mt-5"
+                onClick={(e) =>
+                  growInto(e.currentTarget.parentElement, () => setLimit((count) => count + 36))
+                }
+              >
+                {t("Show more")}
+                <ChevronDown size={15} />
+              </button>
+            )}
+          </>
+        )}
+        {!filtered.length && <p className="sh-empty">{t("No leagues match your search.")}</p>}
+      </SoftSwap>
+
       <Suspense fallback={null}>
         {league && (
           <Guide

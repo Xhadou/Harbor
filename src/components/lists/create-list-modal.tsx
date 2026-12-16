@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MAX_LISTS, sharedLists, type ListStore } from "@/lib/custom-lists";
@@ -47,7 +48,7 @@ export function CreateListModal({
   };
 
   return createPortal(
-    <div
+    <SoftDiv
       data-harbor-context-layer={contextLayer || undefined}
       data-context-submenu={contextLayer || undefined}
       data-harbor-menu-panel={contextLayer || undefined}
@@ -163,7 +164,7 @@ export function CreateListModal({
           </button>
         </div>
       </form>
-    </div>,
+    </SoftDiv>,
     contextLayer ? (document.fullscreenElement ?? document.body) : document.body,
   );
 }

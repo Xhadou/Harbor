@@ -1,3 +1,4 @@
+import { useLeaveSoftly } from "@/lib/soft-leave";
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
@@ -11,6 +12,7 @@ export function QueueClearConfirm({
 }) {
   const t = useT();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  useLeaveSoftly(dialogRef);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const descriptionId = useId();

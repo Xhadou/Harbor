@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { ArrowLeft, Fish, Gamepad2, Hash, Puzzle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -90,7 +91,7 @@ export function KidsPlayZone({ onClose }: { onClose: () => void }) {
   const active = ACTIVITIES.find((a) => a.id === activity) ?? null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[150] flex flex-col overflow-hidden animate-in fade-in duration-200">
+    <SoftDiv className="fixed inset-0 z-[150] flex flex-col overflow-hidden animate-in fade-in duration-200">
       <UnderwaterScene />
       <header
         data-tauri-drag-region
@@ -169,7 +170,7 @@ export function KidsPlayZone({ onClose }: { onClose: () => void }) {
           </div>
         )}
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

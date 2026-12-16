@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { ChevronDown } from "lucide-react";
 import { Search } from "@/components/icons/search-icon";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -80,7 +81,10 @@ function PillSelect({
         />
       </button>
       {open && (
-        <div className="absolute start-0 top-[calc(100%+8px)] z-30 flex max-h-[340px] w-[300px] max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-2xl border border-edge bg-canvas shadow-[0_24px_60px_-18px_rgba(0,0,0,0.7)] backdrop-blur-xl">
+        <SoftDiv
+          data-arrives="pop"
+          className="absolute start-0 top-[calc(100%+8px)] z-30 flex max-h-[340px] w-[300px] max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-2xl border border-edge bg-canvas shadow-[0_24px_60px_-18px_rgba(0,0,0,0.7)] backdrop-blur-xl"
+        >
           {searchable && options.length > 6 && (
             <div className="flex items-center gap-2 border-b border-edge-soft px-3.5 py-2.5">
               <Search size={14} className="text-ink-subtle" />
@@ -123,7 +127,7 @@ function PillSelect({
               );
             })}
           </div>
-        </div>
+        </SoftDiv>
       )}
     </div>
   );

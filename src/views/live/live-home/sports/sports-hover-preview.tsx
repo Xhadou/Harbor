@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useRef, useState } from "react";
 import { Spinner } from "@/components/spinner";
 import { createPortal } from "react-dom";
@@ -97,7 +98,7 @@ function PreviewPortal({
   if (!container) return null;
 
   return createPortal(
-    <div
+    <SoftDiv
       className="pointer-events-none fixed z-[9999] flex w-[300px] -translate-x-1/2 -translate-y-[calc(100%+12px)] flex-col gap-3 overflow-hidden rounded-xl bg-elevated p-4 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.78)] ring-1 ring-edge-soft animate-preview-in"
       style={{ top: pos.top, left: pos.left, transformOrigin: "bottom" }}
     >
@@ -151,7 +152,7 @@ function PreviewPortal({
           )}
         </div>
       )}
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

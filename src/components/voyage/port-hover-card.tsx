@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Meta } from "@/lib/cinemeta";
@@ -146,7 +147,8 @@ export function PortHoverCard({
       : 24;
 
   return createPortal(
-    <div
+    <SoftDiv
+      data-arrives=""
       ref={ref}
       id={id}
       role="tooltip"
@@ -223,7 +225,7 @@ export function PortHoverCard({
         </div>
         <div className="px-4 pb-3 text-[11px] text-ink-subtle">{t("Click to choose")}</div>
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

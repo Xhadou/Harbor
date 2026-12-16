@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { hubLeague } from "@/lib/sports/hub-data";
 import { legacyEsportsMatch } from "@/lib/sports/legacy-esports-match";
 import { Check, Link2, X, Play, ChevronDown, Settings2 } from "lucide-react";
@@ -406,7 +407,7 @@ function AttachPopover({
   const attached = new Set(attachedIds);
 
   return (
-    <div className="animate-menu-pop absolute start-0 top-full z-40 mt-1 w-[min(440px,100%)] overflow-hidden rounded-lg border border-edge bg-elevated shadow-[0_18px_44px_-12px_rgba(0,0,0,0.6)]">
+    <SoftDiv className="animate-menu-pop absolute start-0 top-full z-40 mt-1 w-[min(440px,100%)] overflow-hidden rounded-lg border border-edge bg-elevated shadow-[0_18px_44px_-12px_rgba(0,0,0,0.6)]">
       <div className="flex items-center justify-between gap-2 px-3 pt-2.5">
         <span className="truncate text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
           {t("Always use for {league}", { league: leagueName })}
@@ -459,7 +460,7 @@ function AttachPopover({
         <Link2 size={13} className="shrink-0 text-ink-subtle" />
         {t("Find a stream on a web page")}
       </button>
-    </div>
+    </SoftDiv>
   );
 }
 

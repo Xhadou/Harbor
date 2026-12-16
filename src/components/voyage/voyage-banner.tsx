@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { FlameStreak } from "@/components/icons/flame-streak";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
@@ -127,7 +128,7 @@ export function VoyageBanner({ pool }: { pool: Meta[] }) {
         {expanded ? (
           <VoyageInline active={active} onClose={collapse} />
         ) : (
-          <div className="voyage-intro">
+          <SoftDiv data-arrives="" className="voyage-intro">
             <div
               className="absolute inset-y-0 z-0 overflow-hidden [transform:skewX(-8deg)]"
               style={{ left: "39%", right: "-34px" }}
@@ -191,7 +192,7 @@ export function VoyageBanner({ pool }: { pool: Meta[] }) {
                 {cta}
               </span>
             </div>
-          </div>
+          </SoftDiv>
         )}
       </div>
       <style>{`

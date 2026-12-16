@@ -1,3 +1,4 @@
+import { SoftSwap } from "@/components/soft-swap";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { useAnilist } from "@/lib/anilist/provider";
@@ -102,14 +103,16 @@ export function LibraryPanel() {
         )}
       </div>
 
-      {tab === "library" && <WatchlistTab />}
-      {tab === "history" && <HistoryTab />}
-      {tab === "local" && <LocalTab />}
-      {tab === "trakt" && traktConnected && <TraktTab />}
-      {tab === "anilist" && anilistConnected && <AnilistTab />}
-      {tab === "simkl" && simklConnected && <SimklTab />}
-      {tab === "letterboxd" && lb.isActive && <LetterboxdTab />}
-      {tab === "mal" && malConnected && <MalTab />}
+      <SoftSwap swapKey={tab} className="flex flex-col">
+        {tab === "library" && <WatchlistTab />}
+        {tab === "history" && <HistoryTab />}
+        {tab === "local" && <LocalTab />}
+        {tab === "trakt" && traktConnected && <TraktTab />}
+        {tab === "anilist" && anilistConnected && <AnilistTab />}
+        {tab === "simkl" && simklConnected && <SimklTab />}
+        {tab === "letterboxd" && lb.isActive && <LetterboxdTab />}
+        {tab === "mal" && malConnected && <MalTab />}
+      </SoftSwap>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Mail, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -49,7 +50,7 @@ export function ShareModal({ target, onClose }: { target: ShareTarget; onClose: 
   };
 
   return createPortal(
-    <div
+    <SoftDiv
       className="animate-fade-in fixed inset-0 z-[210] flex items-center justify-center bg-canvas/70 p-4 backdrop-blur"
       onClick={onClose}
     >
@@ -115,7 +116,7 @@ export function ShareModal({ target, onClose }: { target: ShareTarget; onClose: 
           )}
         </div>
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

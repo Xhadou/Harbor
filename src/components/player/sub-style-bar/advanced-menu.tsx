@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { ChevronDown, Minus, Plus, Settings2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -82,7 +83,8 @@ export function AdvancedMenu() {
                 setOpen(false);
               }}
             />
-            <div
+            <SoftDiv
+              data-arrives="pop"
               ref={menuRef}
               className="fixed z-[320] w-[260px] rounded-md bg-elevated p-2 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)]"
               style={{ top: pos.top, left: pos.left }}
@@ -167,7 +169,7 @@ export function AdvancedMenu() {
                   />
                 </span>
               </button>
-            </div>
+            </SoftDiv>
           </>,
           document.body,
         )}

@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Check, ChevronDown, ListPlus } from "lucide-react";
 import { Play } from "@/components/icons/play-filled";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -60,7 +61,10 @@ function SeasonDropdown({
         />
       </button>
       {open && (
-        <div className="absolute left-0 top-full z-30 mt-1.5 max-h-72 w-56 overflow-y-auto rounded-xl bg-neutral-900/95 p-1.5 ring-1 ring-white/12 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.9)] backdrop-blur-xl [scrollbar-width:thin]">
+        <SoftDiv
+          data-arrives="pop"
+          className="absolute left-0 top-full z-30 mt-1.5 max-h-72 w-56 overflow-y-auto rounded-xl bg-neutral-900/95 p-1.5 ring-1 ring-white/12 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.9)] backdrop-blur-xl [scrollbar-width:thin]"
+        >
           {options.map((o) => (
             <button
               key={o.key}
@@ -78,7 +82,7 @@ function SeasonDropdown({
               {o.label}
             </button>
           ))}
-        </div>
+        </SoftDiv>
       )}
     </div>
   );

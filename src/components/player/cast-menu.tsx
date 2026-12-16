@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Cast, Loader2, Subtitles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { discoverCastDevices, type CastDeviceInfo } from "@/lib/cast";
@@ -99,7 +100,7 @@ export function CastMenu({
   if (!open) return null;
 
   return (
-    <div
+    <SoftDiv
       ref={wrapRef}
       dir={dir}
       role="dialog"
@@ -223,6 +224,6 @@ export function CastMenu({
           </button>
         </div>
       )}
-    </div>
+    </SoftDiv>
   );
 }

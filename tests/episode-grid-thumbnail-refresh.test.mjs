@@ -28,6 +28,7 @@ function loadCard(posters) {
   return load("src/views/detail/episode-grid-card.tsx", {
     react: React,
     "react/jsx-runtime": jsxRuntime,
+    "@/components/soft-swap": { SoftDiv: "div", SoftSwap: "div" },
     "lucide-react": new Proxy({}, { get: () => stub }),
     "@/components/episode-release-countdown": { EpisodeReleaseCountdown: stub },
     "@/components/icons/play-filled": { Play: stub },

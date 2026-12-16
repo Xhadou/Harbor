@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { ChevronLeft, ChevronRight, ExternalLink, Quote, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -79,7 +80,8 @@ export function OverviewModal({
   const canOpenTitle = !!poster && !!onOpenTitle;
 
   return createPortal(
-    <div
+    <SoftDiv
+      data-arrives=""
       role="dialog"
       aria-modal="true"
       aria-label={t("{title} overview", { title })}
@@ -217,7 +219,7 @@ export function OverviewModal({
           </>
         )}
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

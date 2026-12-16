@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { isMacDesktop } from "@/lib/platform";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -148,7 +149,10 @@ export function StremioLayout({
           />
         </button>
         {filterOpen && (
-          <div className="absolute inset-x-0 top-full z-10 mt-1 max-h-80 overflow-y-auto rounded-2xl bg-elevated p-1.5 ring-1 ring-edge shadow-[0_18px_44px_-14px_rgba(0,0,0,0.7)]">
+          <SoftDiv
+            data-arrives="pop"
+            className="absolute inset-x-0 top-full z-10 mt-1 max-h-80 overflow-y-auto rounded-2xl bg-elevated p-1.5 ring-1 ring-edge shadow-[0_18px_44px_-14px_rgba(0,0,0,0.7)]"
+          >
             <button
               onClick={() => {
                 setFilter("all");
@@ -182,7 +186,7 @@ export function StremioLayout({
                 <span className="text-[12px] text-ink-subtle">{opt.count}</span>
               </button>
             ))}
-          </div>
+          </SoftDiv>
         )}
       </div>
       {mac && (

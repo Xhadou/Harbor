@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { AudioLines, ChevronDown, Loader2 } from "lucide-react";
 import { UiIcon } from "@/components/ui-icon";
 import { useEffect, useRef, useState } from "react";
@@ -110,7 +111,7 @@ export function SyncControl({
       </button>
 
       {open && (
-        <div className="absolute end-0 top-[calc(100%+6px)] z-[60] w-[206px] overflow-hidden rounded-md bg-elevated py-1 shadow-[0_18px_44px_-18px_rgba(0,0,0,0.85)] animate-menu-pop">
+        <SoftDiv className="absolute end-0 top-[calc(100%+6px)] z-[60] w-[206px] overflow-hidden rounded-md bg-elevated py-1 shadow-[0_18px_44px_-18px_rgba(0,0,0,0.85)] animate-menu-pop">
           <button
             type="button"
             disabled={!canLiveSync || !onLiveSync}
@@ -173,7 +174,7 @@ export function SyncControl({
               </span>
             )}
           </button>
-        </div>
+        </SoftDiv>
       )}
     </div>
   );

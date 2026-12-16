@@ -1,3 +1,4 @@
+import { SoftSwap } from "@/components/soft-swap";
 import { growInto } from "@/lib/glide-height";
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowUpRight, LoaderCircle, Search, Shield, Trophy } from "lucide-react";
@@ -168,181 +169,186 @@ export function TeamProfile({ team, onClose }: { team: TeamIdentity; onClose: ()
               </button>
             </div>
           )}
-          {tab === "Overview" && (
-            <>
-              {!!data?.facts.length && (
-                <dl className="sh-team-profile-facts">
-                  {data.facts.map((fact, index) => (
-                    <div key={`${fact.label}:${index}`}>
-                      <dt>{t(fact.label)}</dt>
-                      <dd>
-                        <TeamFactValue label={fact.label} value={fact.value} />
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-              {data?.description && (
-                <section>
-                  <h3>{t("About the team")}</h3>
-                  <p className="sh-team-profile-description">{data.description}</p>
-                </section>
-              )}
-              {!loading && !data?.description && !data?.facts.length && (
-                <p className="sh-team-profile-empty">
-                  {t("Team history has not been published by this source.")}
-                </p>
-              )}
-            </>
-          )}
-          {tab === "Roster" && (
-            <>
-              {data?.rosterLimited && (
-                <p className="sh-team-profile-empty">
-                  {t("This source may provide a partial roster.")}
-                </p>
-              )}
-              <label className="sh-team-profile-search">
-                <Search size={16} />
-                <input
-                  aria-label={t("Search players")}
-                  placeholder={t("Search players")}
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.target.value);
-                    setLimit(60);
-                  }}
-                />
-              </label>
-              <div className="sh-team-profile-roster">
-                {roster.slice(0, limit).map((player, index) => (
-                  <button
-                    key={`${player.id}:${index}`}
-                    disabled={!player.id && !player.profileUrl}
-                    onClick={(event) => {
-                      playerTrigger.current = event.currentTarget;
-                      setAthlete(player);
+          <SoftSwap swapKey={tab}>
+            {tab === "Overview" && (
+              <>
+                {!!data?.facts.length && (
+                  <dl className="sh-team-profile-facts">
+                    {data.facts.map((fact, index) => (
+                      <div key={`${fact.label}:${index}`}>
+                        <dt>{t(fact.label)}</dt>
+                        <dd>
+                          <TeamFactValue label={fact.label} value={fact.value} />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {data?.description && (
+                  <section>
+                    <h3>{t("About the team")}</h3>
+                    <p className="sh-team-profile-description">{data.description}</p>
+                  </section>
+                )}
+                {!loading && !data?.description && !data?.facts.length && (
+                  <p className="sh-team-profile-empty">
+                    {t("Team history has not been published by this source.")}
+                  </p>
+                )}
+              </>
+            )}
+            {tab === "Roster" && (
+              <>
+                {data?.rosterLimited && (
+                  <p className="sh-team-profile-empty">
+                    {t("This source may provide a partial roster.")}
+                  </p>
+                )}
+                <label className="sh-team-profile-search">
+                  <Search size={16} />
+                  <input
+                    aria-label={t("Search players")}
+                    placeholder={t("Search players")}
+                    value={query}
+                    onChange={(event) => {
+                      setQuery(event.target.value);
+                      setLimit(60);
                     }}
+                  />
+                </label>
+                <div className="sh-team-profile-roster">
+                  {roster.slice(0, limit).map((player, index) => (
+                    <button
+                      key={`${player.id}:${index}`}
+                      disabled={!player.id && !player.profileUrl}
+                      onClick={(event) => {
+                        playerTrigger.current = event.currentTarget;
+                        setAthlete(player);
+                      }}
+                    >
+                      <TeamImage src={player.image} player />
+                      <span>
+                        <strong>{player.name}</strong>
+                        <small>
+                          {[player.position, player.jersey ? `#${player.jersey}` : ""]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </small>
+                      </span>
+                      <ArrowUpRight size={15} />
+                    </button>
+                  ))}
+                </div>
+                {roster.length > limit && (
+                  <button
+                    className="sh-button"
+                    onClick={(e) =>
+                      growInto(e.currentTarget.parentElement, () => setLimit((value) => value + 60))
+                    }
                   >
-                    <TeamImage src={player.image} player />
+                    {t("Show more")}
+                  </button>
+                )}
+                {!loading && !roster.length && (
+                  <p className="sh-team-profile-empty">
+                    {t(
+                      query
+                        ? "No players match your search."
+                        : "A roster has not been published by this source.",
+                    )}
+                  </p>
+                )}
+              </>
+            )}
+            {tab === "Statistics" && (
+              <>
+                {data?.statistics.length ? (
+                  <dl className="sh-team-profile-facts">
+                    {data.statistics.map((stat, index) => (
+                      <div key={`${stat.label}:${index}`}>
+                        <dt>{stat.label}</dt>
+                        <dd>{stat.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  !loading && (
+                    <p className="sh-team-profile-empty">
+                      {t("Team statistics have not been published by this source.")}
+                    </p>
+                  )
+                )}
+              </>
+            )}
+            {tab === "Results" && (
+              <>
+                {data?.events.map((event, index) => (
+                  <div className="sh-team-profile-event" key={`${event.id}:${index}`}>
                     <span>
-                      <strong>{player.name}</strong>
+                      <strong>{event.name}</strong>
                       <small>
-                        {[player.position, player.jersey ? `#${player.jersey}` : ""]
+                        {[
+                          event.date
+                            ? new Date(event.date).toLocaleDateString(locale, {
+                                year: "numeric",
+                                month: "short",
+                                day: "numeric",
+                              })
+                            : "",
+                          event.status,
+                        ]
                           .filter(Boolean)
                           .join(" · ")}
                       </small>
                     </span>
-                    <ArrowUpRight size={15} />
-                  </button>
-                ))}
-              </div>
-              {roster.length > limit && (
-                <button
-                  className="sh-button"
-                  onClick={(e) =>
-                    growInto(e.currentTarget.parentElement, () => setLimit((value) => value + 60))
-                  }
-                >
-                  {t("Show more")}
-                </button>
-              )}
-              {!loading && !roster.length && (
-                <p className="sh-team-profile-empty">
-                  {t(
-                    query
-                      ? "No players match your search."
-                      : "A roster has not been published by this source.",
-                  )}
-                </p>
-              )}
-            </>
-          )}
-          {tab === "Statistics" && (
-            <>
-              {data?.statistics.length ? (
-                <dl className="sh-team-profile-facts">
-                  {data.statistics.map((stat, index) => (
-                    <div key={`${stat.label}:${index}`}>
-                      <dt>{stat.label}</dt>
-                      <dd>{stat.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : (
-                !loading && (
-                  <p className="sh-team-profile-empty">
-                    {t("Team statistics have not been published by this source.")}
-                  </p>
-                )
-              )}
-            </>
-          )}
-          {tab === "Results" && (
-            <>
-              {data?.events.map((event, index) => (
-                <div className="sh-team-profile-event" key={`${event.id}:${index}`}>
-                  <span>
-                    <strong>{event.name}</strong>
-                    <small>
-                      {[
-                        event.date
-                          ? new Date(event.date).toLocaleDateString(locale, {
-                              year: "numeric",
-                              month: "short",
-                              day: "numeric",
-                            })
-                          : "",
-                        event.status,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </small>
-                  </span>
-                  <b>{event.score}</b>
-                  {event.sourceUrl && (
-                    <button
-                      className="sh-icon"
-                      aria-label={event.name}
-                      onClick={() => openUrl(event.sourceUrl!)}
-                    >
-                      <ArrowUpRight size={16} />
-                    </button>
-                  )}
-                </div>
-              ))}
-              {!loading && !data?.events.length && (
-                <p className="sh-team-profile-empty">
-                  {t("Results have not been published by this source.")}
-                </p>
-              )}
-            </>
-          )}
-          {tab === "Honors" && (
-            <>
-              {data?.honors.map((honor, index) => (
-                <section className="sh-team-profile-honor" key={`${honor.title}:${index}`}>
-                  <Trophy size={22} />
-                  <div>
-                    <h3>{t(honor.title)}</h3>
-                    {honor.season && <small>{honor.season}</small>}
-                    {honor.detail && <p>{honor.detail}</p>}
-                    {honor.sourceUrl && (
-                      <button className="sh-text-button" onClick={() => openUrl(honor.sourceUrl!)}>
-                        {t("Source")}
-                        <ArrowUpRight size={13} />
+                    <b>{event.score}</b>
+                    {event.sourceUrl && (
+                      <button
+                        className="sh-icon"
+                        aria-label={event.name}
+                        onClick={() => openUrl(event.sourceUrl!)}
+                      >
+                        <ArrowUpRight size={16} />
                       </button>
                     )}
                   </div>
-                </section>
-              ))}
-              {!loading && !data?.honors.length && (
-                <p className="sh-team-profile-empty">
-                  {t("Honors have not been published by this source.")}
-                </p>
-              )}
-            </>
-          )}
+                ))}
+                {!loading && !data?.events.length && (
+                  <p className="sh-team-profile-empty">
+                    {t("Results have not been published by this source.")}
+                  </p>
+                )}
+              </>
+            )}
+            {tab === "Honors" && (
+              <>
+                {data?.honors.map((honor, index) => (
+                  <section className="sh-team-profile-honor" key={`${honor.title}:${index}`}>
+                    <Trophy size={22} />
+                    <div>
+                      <h3>{t(honor.title)}</h3>
+                      {honor.season && <small>{honor.season}</small>}
+                      {honor.detail && <p>{honor.detail}</p>}
+                      {honor.sourceUrl && (
+                        <button
+                          className="sh-text-button"
+                          onClick={() => openUrl(honor.sourceUrl!)}
+                        >
+                          {t("Source")}
+                          <ArrowUpRight size={13} />
+                        </button>
+                      )}
+                    </div>
+                  </section>
+                ))}
+                {!loading && !data?.honors.length && (
+                  <p className="sh-team-profile-empty">
+                    {t("Honors have not been published by this source.")}
+                  </p>
+                )}
+              </>
+            )}
+          </SoftSwap>
           {!!sources.length && (
             <footer className="sh-team-profile-sources">
               <span>{t("Sources")}</span>

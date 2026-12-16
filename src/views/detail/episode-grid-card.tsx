@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { CalendarClock, CalendarDays, Check, Info, RotateCcw } from "lucide-react";
 import { EpisodeReleaseCountdown } from "@/components/episode-release-countdown";
 import { Play } from "@/components/icons/play-filled";
@@ -262,7 +263,7 @@ export function EpisodePreview({
   const { openEpisodeDetail } = useView();
   const { settings } = useSettings();
   return (
-    <div className="group animate-popover-in absolute -inset-x-2 -top-2 z-30 overflow-hidden rounded-2xl border border-edge bg-elevated shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)]">
+    <SoftDiv className="group animate-popover-in absolute -inset-x-2 -top-2 z-30 overflow-hidden rounded-2xl border border-edge bg-elevated shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)]">
       <button
         onClick={() => g.play({ resume: !watched && ratio > 0.01 })}
         onContextMenu={onContext}
@@ -382,6 +383,6 @@ export function EpisodePreview({
           </HoverTooltip>
         </div>
       </div>
-    </div>
+    </SoftDiv>
   );
 }

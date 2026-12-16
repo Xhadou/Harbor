@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useState } from "react";
 import { X, Check, Settings2 } from "lucide-react";
 import { useT, useUiLanguage } from "@/lib/i18n";
@@ -56,7 +57,8 @@ export function SportsCustomizeModal({ selected, onSave, onClose }: SportsCustom
   }
 
   return (
-    <div
+    <SoftDiv
+      data-arrives=""
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{ backdropFilter: "blur(12px)", backgroundColor: "rgba(0,0,0,0.65)" }}
       onClick={(e) => {
@@ -192,7 +194,7 @@ export function SportsCustomizeModal({ selected, onSave, onClose }: SportsCustom
           </div>
         </div>
       </div>
-    </div>
+    </SoftDiv>
   );
 }
 

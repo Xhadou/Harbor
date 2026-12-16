@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Film, Loader2, Minus, Plus, Tv } from "lucide-react";
 import { useLayoutEffect, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
@@ -29,7 +30,8 @@ export function TitleSuggestDropdown({
   if (!rect) return null;
 
   return createPortal(
-    <div
+    <SoftDiv
+      data-arrives="pop"
       data-title-suggest-dropdown=""
       className="fixed z-[2000] overflow-hidden rounded-md bg-elevated shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)]"
       style={{ top: rect.top, left: rect.left, width: rect.width }}
@@ -81,7 +83,7 @@ export function TitleSuggestDropdown({
           ))
         )}
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

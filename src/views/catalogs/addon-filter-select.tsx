@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { AllAddonsIcon } from "@/components/icons/harbor-glyphs";
@@ -69,7 +70,10 @@ export function AddonFilterSelect({
         />
       </button>
       {open && (
-        <div className="absolute start-0 top-[calc(100%+6px)] z-40 w-[280px] overflow-hidden rounded-2xl border border-edge bg-canvas shadow-[0_24px_60px_-18px_rgba(0,0,0,0.7)] backdrop-blur-xl">
+        <SoftDiv
+          data-arrives="pop"
+          className="absolute start-0 top-[calc(100%+6px)] z-40 w-[280px] overflow-hidden rounded-2xl border border-edge bg-canvas shadow-[0_24px_60px_-18px_rgba(0,0,0,0.7)] backdrop-blur-xl"
+        >
           <div className="flex max-h-[380px] flex-col overflow-y-auto p-1.5 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-edge-soft">
             <Row
               active={value === "all"}
@@ -99,7 +103,7 @@ export function AddonFilterSelect({
               </Row>
             ))}
           </div>
-        </div>
+        </SoftDiv>
       )}
     </div>
   );

@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AI_MODELS, GROQ_MODELS, PROVIDER_NAME, providerForModel } from "@/lib/ai-models";
@@ -127,7 +128,7 @@ export function AiModeButton({
       {open &&
         rect &&
         createPortal(
-          <div
+          <SoftDiv
             ref={menuRef}
             className="animate-ai-entrance fixed z-[300] w-80 overflow-hidden rounded-2xl border border-edge-soft bg-canvas py-1.5 shadow-2xl"
             style={{ top: rect.bottom + 8, right: Math.max(8, window.innerWidth - rect.right) }}
@@ -172,7 +173,7 @@ export function AiModeButton({
                 );
               })}
             </div>
-          </div>,
+          </SoftDiv>,
           document.body,
         )}
     </div>

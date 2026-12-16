@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Download, Ellipsis, FolderOpen, Trash2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { DownloadCancelIcon, DownloadPauseResumeIcon } from "@/components/download-action-icons";
@@ -90,7 +91,7 @@ export function DownloadsButton() {
         )}
       </button>
       {open && (
-        <div
+        <SoftDiv
           id={popoverId}
           role="region"
           aria-label={t("Downloads")}
@@ -115,7 +116,7 @@ export function DownloadsButton() {
               <DownloadRow key={d.id} d={d} t={t} onOpen={() => goToShow(d)} />
             ))}
           </div>
-        </div>
+        </SoftDiv>
       )}
     </div>
   );

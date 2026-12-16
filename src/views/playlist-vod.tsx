@@ -1,3 +1,4 @@
+import { SoftSwap } from "@/components/soft-swap";
 import { Film, Tv } from "lucide-react";
 import { Search } from "@/components/icons/search-icon";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
@@ -277,80 +278,82 @@ export function PlaylistVodView({ active }: { active: boolean }) {
       </header>
 
       <div ref={scrollRef} onScroll={onScroll} className="flex-1 overflow-y-auto px-6 pt-6 pb-16">
-        {viewError && tabItemCount === 0 ? (
-          <Notice text={viewError} onRetry={refresh} />
-        ) : tabLoading && (tab === "movies" ? movies.length === 0 : series.length === 0) ? (
-          <Notice text={t("Loading playlist...")} />
-        ) : selected ? (
-          <SeriesDetail
-            key={`${selected.id}:${selected.seasons.join(",")}`}
-            series={selected}
-            loading={loadingSeriesId === selected.id}
-            onBack={() => setSelected(null)}
-            onPlay={(ep) => playEpisode(selected, ep)}
-          />
-        ) : tab === "movies" ? (
-          movies.length === 0 ? (
-            <Notice text={emptyMoviesText(t, library.movies.length, q)} />
+        <SoftSwap swapKey={selected ? "show" : tab}>
+          {viewError && tabItemCount === 0 ? (
+            <Notice text={viewError} onRetry={refresh} />
+          ) : tabLoading && (tab === "movies" ? movies.length === 0 : series.length === 0) ? (
+            <Notice text={t("Loading playlist...")} />
+          ) : selected ? (
+            <SeriesDetail
+              key={`${selected.id}:${selected.seasons.join(",")}`}
+              series={selected}
+              loading={loadingSeriesId === selected.id}
+              onBack={() => setSelected(null)}
+              onPlay={(ep) => playEpisode(selected, ep)}
+            />
+          ) : tab === "movies" ? (
+            movies.length === 0 ? (
+              <Notice text={emptyMoviesText(t, library.movies.length, q)} />
+            ) : (
+              <>
+                {viewError && <CatalogWarning text={viewError} onRetry={refresh} />}
+                <CatalogProgress
+                  loading={tabLoading}
+                  loaded={library.movies.length}
+                  total={providerTotal}
+                  kind="movies"
+                />
+                <CapNote shown={visibleMovies.length} total={movies.length} kind="movies" />
+                <div className="grid gap-x-4 gap-y-6" style={gridStyle}>
+                  {visibleMovies.map((m) => (
+                    <VodCard
+                      key={m.id}
+                      kind="movie"
+                      title={m.title}
+                      year={m.year}
+                      logo={m.logo}
+                      seed={m.title}
+                      onClick={() => playMovie(m)}
+                    />
+                  ))}
+                </div>
+              </>
+            )
+          ) : series.length === 0 ? (
+            <Notice text={emptyShowsText(t, library.series.length, q)} />
           ) : (
             <>
               {viewError && <CatalogWarning text={viewError} onRetry={refresh} />}
               <CatalogProgress
                 loading={tabLoading}
-                loaded={library.movies.length}
+                loaded={library.series.length}
                 total={providerTotal}
-                kind="movies"
+                kind="shows"
               />
-              <CapNote shown={visibleMovies.length} total={movies.length} kind="movies" />
+              <CapNote shown={visibleSeries.length} total={series.length} kind="shows" />
               <div className="grid gap-x-4 gap-y-6" style={gridStyle}>
-                {visibleMovies.map((m) => (
+                {visibleSeries.map((s) => (
                   <VodCard
-                    key={m.id}
-                    kind="movie"
-                    title={m.title}
-                    year={m.year}
-                    logo={m.logo}
-                    seed={m.title}
-                    onClick={() => playMovie(m)}
+                    key={s.id}
+                    kind="series"
+                    title={s.title}
+                    year={null}
+                    logo={s.logo}
+                    seed={s.title}
+                    subtitle={
+                      s.xtreamSeriesId
+                        ? (s.group ?? t("Open to load episodes"))
+                        : s.episodes.length === 1
+                          ? t("{n} episode", { n: 1 })
+                          : t("{n} episodes", { n: s.episodes.length })
+                    }
+                    onClick={() => openSeries(s)}
                   />
                 ))}
               </div>
             </>
-          )
-        ) : series.length === 0 ? (
-          <Notice text={emptyShowsText(t, library.series.length, q)} />
-        ) : (
-          <>
-            {viewError && <CatalogWarning text={viewError} onRetry={refresh} />}
-            <CatalogProgress
-              loading={tabLoading}
-              loaded={library.series.length}
-              total={providerTotal}
-              kind="shows"
-            />
-            <CapNote shown={visibleSeries.length} total={series.length} kind="shows" />
-            <div className="grid gap-x-4 gap-y-6" style={gridStyle}>
-              {visibleSeries.map((s) => (
-                <VodCard
-                  key={s.id}
-                  kind="series"
-                  title={s.title}
-                  year={null}
-                  logo={s.logo}
-                  seed={s.title}
-                  subtitle={
-                    s.xtreamSeriesId
-                      ? (s.group ?? t("Open to load episodes"))
-                      : s.episodes.length === 1
-                        ? t("{n} episode", { n: 1 })
-                        : t("{n} episodes", { n: s.episodes.length })
-                  }
-                  onClick={() => openSeries(s)}
-                />
-              ))}
-            </div>
-          </>
-        )}
+          )}
+        </SoftSwap>
       </div>
     </main>
   );

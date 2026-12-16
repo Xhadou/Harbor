@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { PlayerSnapshot } from "@/lib/player/bridge";
@@ -57,7 +58,8 @@ export function PipVolume({
         {muted ? <VolumeX size={16} strokeWidth={2.2} /> : <Volume2 size={16} strokeWidth={2.2} />}
       </button>
       {open && (
-        <div
+        <SoftDiv
+          data-arrives="pop"
           data-tauri-drag-region="false"
           onMouseDown={(e) => e.stopPropagation()}
           className="absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 flex h-7 items-center gap-2 rounded-full border border-white/12 bg-black/85 px-3 backdrop-blur-md shadow-[0_10px_30px_-10px_rgba(0,0,0,0.7)]"
@@ -89,7 +91,7 @@ export function PipVolume({
           >
             {Math.round((muted ? 0 : snap.volume) * 100)}%
           </span>
-        </div>
+        </SoftDiv>
       )}
     </div>
   );

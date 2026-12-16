@@ -500,7 +500,13 @@ export function AddonsView({ active = true }: { active?: boolean }) {
 
       <div ref={scrollRef} className="mac-pad flex-1 overflow-y-auto px-12 pb-20 pt-6">
         <SoftSwap
-          swapKey={loading && allAddons.length === 0 ? "loading" : tab}
+          swapKey={
+            loading && allAddons.length === 0
+              ? "loading"
+              : tab === "browse"
+                ? `browse-${browseMode}-${categoryFilter ?? "all"}`
+                : tab
+          }
           className={loading && allAddons.length === 0 ? "h-full" : undefined}
         >
           {loading && allAddons.length === 0 ? (

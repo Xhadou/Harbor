@@ -1,3 +1,4 @@
+import { useLeaveSoftly } from "@/lib/soft-leave";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { invoke } from "@tauri-apps/api/core";
@@ -73,6 +74,7 @@ function BroadcastPlayer({
   const t = useT();
   const { replacePlayerSrc, exitPlayback } = actions;
   const root = useRef<HTMLElement>(null);
+  useLeaveSoftly(root);
   const stage = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ width: 534, height: 300, scale: 1 });
   const trigger = useRef(document.activeElement as HTMLElement | null);
@@ -214,6 +216,7 @@ function BroadcastPlayer({
   return createPortal(
     <section
       ref={root}
+      data-arrives=""
       className="sports-embed-player"
       data-docked={docked}
       data-minimized={minimized && docked}

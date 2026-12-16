@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
@@ -43,7 +44,10 @@ export function LetterboxdRowMenu({
         <Pencil size={13} strokeWidth={2.2} />
       </button>
       {open && (
-        <div className="absolute start-0 top-7 z-50 flex flex-col gap-0.5 rounded-xl border border-edge-soft bg-canvas p-1.5 shadow-xl">
+        <SoftDiv
+          data-arrives="pop"
+          className="absolute start-0 top-7 z-50 flex flex-col gap-0.5 rounded-xl border border-edge-soft bg-canvas p-1.5 shadow-xl"
+        >
           <button
             onClick={() => {
               onMoveUp();
@@ -81,7 +85,7 @@ export function LetterboxdRowMenu({
             {hidden ? <Eye size={14} strokeWidth={2.2} /> : <EyeOff size={14} strokeWidth={2.2} />}
             {hidden ? t("Show") : t("Hide")}
           </button>
-        </div>
+        </SoftDiv>
       )}
     </div>
   );

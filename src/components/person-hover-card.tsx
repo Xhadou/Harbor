@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { AwardLogo, laurelColorFor } from "@/components/icons/award-logo";
@@ -57,7 +58,7 @@ export function PersonHoverCard({
   const photo = person?.profilePath ? `${IMG}/w185${person.profilePath}` : null;
 
   return createPortal(
-    <div
+    <SoftDiv
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
       style={{ left, top, width: CARD_W }}
@@ -122,7 +123,7 @@ export function PersonHoverCard({
           })}
         </div>
       )}
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

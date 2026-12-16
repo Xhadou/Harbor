@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import {
   cloneElement,
   isValidElement,
@@ -208,7 +209,8 @@ export function HoverTooltip({
       {open &&
         pos &&
         createPortal(
-          <div
+          <SoftDiv
+            data-arrives=""
             ref={tipRef}
             className="pointer-events-none fixed z-[2000]"
             data-harbor-context-layer={contextMenu || undefined}
@@ -285,7 +287,7 @@ export function HoverTooltip({
                 )}
               </div>
             </div>
-          </div>,
+          </SoftDiv>,
           contextMenu ? (document.fullscreenElement ?? document.body) : document.body,
         )}
     </div>

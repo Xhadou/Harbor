@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import {
   ArrowDownUp,
   ArrowDownWideNarrow,
@@ -112,7 +113,7 @@ export function GenreMenu({
         <ChevronDown size={13} className={`transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="absolute end-0 top-[calc(100%+6px)] z-50 max-h-[320px] w-56 overflow-y-auto rounded-xl border border-edge bg-elevated p-1 shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)] animate-popover-in">
+        <SoftDiv className="absolute end-0 top-[calc(100%+6px)] z-50 max-h-[320px] w-56 overflow-y-auto rounded-xl border border-edge bg-elevated p-1 shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)] animate-popover-in">
           {count > 0 && (
             <button
               type="button"
@@ -148,7 +149,7 @@ export function GenreMenu({
               </button>
             );
           })}
-        </div>
+        </SoftDiv>
       )}
     </div>
   );
@@ -203,7 +204,7 @@ export function SortMenu({
           <ChevronDown size={13} className={`transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
         {open && (
-          <div className="absolute end-0 top-[calc(100%+6px)] z-50 w-44 rounded-xl border border-edge bg-elevated p-1 shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)] animate-popover-in">
+          <SoftDiv className="absolute end-0 top-[calc(100%+6px)] z-50 w-44 rounded-xl border border-edge bg-elevated p-1 shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)] animate-popover-in">
             {options.map(([k, label]) => (
               <button
                 key={k}
@@ -222,7 +223,7 @@ export function SortMenu({
                 {sortKey === k && <Check size={14} strokeWidth={2.4} className="text-accent" />}
               </button>
             ))}
-          </div>
+          </SoftDiv>
         )}
       </div>
       <button

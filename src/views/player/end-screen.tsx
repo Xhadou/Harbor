@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { meta as fetchCinemetaMeta, narrowMediaType } from "@/lib/cinemeta";
@@ -545,7 +546,8 @@ export function EndScreen({
 
       {/* Expanded card for the focused tile */}
       {current && expandBottom != null && showExpand && (
-        <div
+        <SoftDiv
+          data-arrives="pop"
           className="absolute z-20 overflow-hidden rounded-[14px] border-2 border-white/85 bg-[#0d0f17] shadow-[0_0_0_4px_rgba(111,140,255,0.28),0_34px_70px_rgba(0,0,0,0.75)] transition-[left,bottom] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{
             left: expandLeft,
@@ -637,7 +639,7 @@ export function EndScreen({
               </button>
             </div>
           </div>
-        </div>
+        </SoftDiv>
       )}
 
       {/* Whole cards only: the page is sized to fit the row exactly. */}

@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Loader2, X } from "lucide-react";
@@ -145,7 +146,7 @@ export function IdentifyModal({
   };
 
   return createPortal(
-    <div
+    <SoftDiv
       role="dialog"
       aria-modal="true"
       aria-label={t("What is this title?")}
@@ -258,7 +259,7 @@ export function IdentifyModal({
           </div>
         )}
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

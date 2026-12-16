@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Check, Flag, Loader2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -54,7 +55,7 @@ function ReportModal({ handle, onClose }: { handle: string; onClose: () => void 
   };
 
   return createPortal(
-    <div
+    <SoftDiv
       className="animate-fade-in fixed inset-0 z-[230] flex items-start justify-center bg-canvas/80 p-4 pt-[12vh]"
       onClick={onClose}
     >
@@ -140,7 +141,7 @@ function ReportModal({ handle, onClose }: { handle: string; onClose: () => void 
           </>
         )}
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

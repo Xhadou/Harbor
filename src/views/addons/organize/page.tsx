@@ -312,7 +312,7 @@ export function OrganizeAddonsPage({
                 />
               </button>
               {backupsOpen && (
-                <div className="absolute end-0 top-[calc(100%+12px)] z-20 max-h-[64vh] w-[min(92vw,420px)] overflow-y-auto rounded-2xl border border-edge bg-elevated shadow-[0_28px_72px_-20px_rgba(0,0,0,0.7)] animate-popover-in">
+                <SoftDiv className="absolute end-0 top-[calc(100%+12px)] z-20 max-h-[64vh] w-[min(92vw,420px)] overflow-y-auto rounded-2xl border border-edge bg-elevated shadow-[0_28px_72px_-20px_rgba(0,0,0,0.7)] animate-popover-in">
                   <BackupsPanel
                     refreshKey={backupsKey}
                     busy={saving}
@@ -320,7 +320,7 @@ export function OrganizeAddonsPage({
                     onBackupNow={handleBackupNow}
                     onRestore={handleRestore}
                   />
-                </div>
+                </SoftDiv>
               )}
             </div>
           )}

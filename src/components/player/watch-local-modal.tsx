@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Check, HardDrive, RotateCcw, Wifi } from "lucide-react";
@@ -54,7 +55,7 @@ export function WatchLocalModal() {
   if (!state.open) return null;
 
   return createPortal(
-    <div
+    <SoftDiv
       className="pointer-events-auto fixed inset-0 z-[210] flex items-center justify-center bg-black/72 backdrop-blur-md animate-in fade-in duration-200"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeWatchLocalConfirm();
@@ -133,7 +134,7 @@ export function WatchLocalModal() {
           {t("Remember my choice")}
         </button>
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

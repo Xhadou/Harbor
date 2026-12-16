@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Check, Gauge, LoaderCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { PlayerSrc } from "@/lib/view";
@@ -58,7 +59,7 @@ export function HomeServerQualityControl({
       onClick={(event) => event.stopPropagation()}
     >
       {open && (
-        <div className="absolute bottom-[calc(100%+12px)] left-1/2 w-56 max-w-[calc(100vw-32px)] -translate-x-1/2 animate-menu-pop overflow-hidden rounded-md bg-elevated p-1.5 text-ink shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)]">
+        <SoftDiv className="absolute bottom-[calc(100%+12px)] left-1/2 w-56 max-w-[calc(100vw-32px)] -translate-x-1/2 animate-menu-pop overflow-hidden rounded-md bg-elevated p-1.5 text-ink shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)]">
           <div className="px-3 pb-2 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
             Home server quality
           </div>
@@ -80,7 +81,7 @@ export function HomeServerQualityControl({
               </button>
             );
           })}
-        </div>
+        </SoftDiv>
       )}
       <Tooltip label={`Home server quality · ${label}`}>
         <button

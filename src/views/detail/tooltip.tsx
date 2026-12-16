@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -15,7 +16,7 @@ export function Tooltip({
   side?: Side;
 }) {
   const triggerRef = useRef<HTMLSpanElement>(null);
-  const tipRef = useRef<HTMLSpanElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [coords, setCoords] = useState<{ left: number; top: number } | null>(null);
   const timer = useRef<number | null>(null);
@@ -90,7 +91,7 @@ export function Tooltip({
       {children}
       {visible &&
         createPortal(
-          <span
+          <SoftDiv
             ref={tipRef}
             aria-hidden
             className="pointer-events-none fixed z-[9999] max-w-[280px] rounded-lg bg-canvas/95 px-3 py-2 text-[12px] font-medium leading-snug text-ink shadow-[0_8px_24px_rgba(0,0,0,0.55)] backdrop-blur-md ring-1 ring-edge-soft/40"
@@ -103,7 +104,7 @@ export function Tooltip({
             }}
           >
             {label}
-          </span>,
+          </SoftDiv>,
           document.body,
         )}
     </span>

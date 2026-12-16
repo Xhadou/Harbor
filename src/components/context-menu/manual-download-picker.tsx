@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { ArrowDownToLine, Check, ImageOff, LoaderCircle, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -189,7 +190,8 @@ export function ManualDownloadPicker({
   if (!visible) return null;
 
   return createPortal(
-    <div
+    <SoftDiv
+      data-arrives=""
       data-harbor-context-layer
       data-context-submenu
       data-harbor-menu-panel
@@ -477,7 +479,7 @@ export function ManualDownloadPicker({
           </div>
         )}
       </div>
-    </div>,
+    </SoftDiv>,
     document.fullscreenElement ?? document.body,
   );
 }

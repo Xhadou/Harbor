@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Info, X } from "lucide-react";
@@ -194,7 +195,7 @@ export function AvatarCatalogModal({
   const contentKey = query ? "search" : section;
 
   return createPortal(
-    <div
+    <SoftDiv
       className="animate-scrim-in fixed inset-0 z-[300] flex items-center justify-center p-4 sm:p-8"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -314,7 +315,7 @@ export function AvatarCatalogModal({
         {dragging && <AvatarDropOverlay />}
       </div>
       {helpOpen && <AvatarPackHelp onClose={() => setHelpOpen(false)} />}
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }
@@ -368,13 +369,13 @@ function Disclaimer() {
         <Info size={12.5} strokeWidth={2.2} />
       </button>
       {show && (
-        <div className="animate-popover-in absolute start-0 top-full z-20 mt-1.5 w-[300px] rounded-md border border-edge-soft bg-elevated/97 px-3.5 py-3 text-start shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)] backdrop-blur-md">
+        <SoftDiv className="animate-popover-in absolute start-0 top-full z-20 mt-1.5 w-[300px] rounded-md border border-edge-soft bg-elevated/97 px-3.5 py-3 text-start shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)] backdrop-blur-md">
           <p className="text-[12px] leading-relaxed text-ink-muted">
             {t(
               "These avatars are Harbor originals. Imported packs are stored only on this device: you choose what goes in them, and you are responsible for that content.",
             )}
           </p>
-        </div>
+        </SoftDiv>
       )}
     </span>
   );

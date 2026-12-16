@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { FileText, Film, X } from "lucide-react";
@@ -30,7 +31,7 @@ export function ScanModeModal({
   if (!isOpen) return null;
 
   return createPortal(
-    <div
+    <SoftDiv
       role="dialog"
       aria-modal="true"
       aria-label={t("How should we import this folder?")}
@@ -80,7 +81,7 @@ export function ScanModeModal({
           />
         </div>
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

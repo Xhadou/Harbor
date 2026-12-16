@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Check, Eye } from "lucide-react";
 import { HoverTooltip } from "@/components/hover-tooltip";
 import { EpisodeRatingBadge } from "./episode-rating-badge";
@@ -374,7 +375,8 @@ function EpisodeStripCard({
       {preview &&
         !spoilered &&
         createPortal(
-          <div
+          <SoftDiv
+            data-arrives=""
             ref={popupRef}
             onMouseEnter={cancelPreviewTimer}
             onMouseLeave={leavePreview}
@@ -417,7 +419,7 @@ function EpisodeStripCard({
               }
               t={t}
             />
-          </div>,
+          </SoftDiv>,
           document.body,
         )}
       {reviewsOpen && reviewsImdbId && (

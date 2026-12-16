@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import {
   ArrowUpToLine,
   Check,
@@ -128,7 +129,10 @@ export function SourcePicker({
           />
         </button>
         {open && (
-          <div className="absolute start-0 top-[calc(100%+8px)] z-[100] w-[340px] overflow-hidden rounded-2xl border border-edge-soft bg-elevated shadow-[0_18px_50px_-15px_rgba(0,0,0,0.6)]">
+          <SoftDiv
+            data-arrives="pop"
+            className="absolute start-0 top-[calc(100%+8px)] z-[100] w-[340px] overflow-hidden rounded-2xl border border-edge-soft bg-elevated shadow-[0_18px_50px_-15px_rgba(0,0,0,0.6)]"
+          >
             {mode === "list" && (
               <>
                 <div className="border-b border-edge-soft/55 p-3 empty:hidden">
@@ -222,7 +226,7 @@ export function SourcePicker({
                 }}
               />
             )}
-          </div>
+          </SoftDiv>
         )}
       </div>
       <button
@@ -427,7 +431,8 @@ function PortalMenu({
   }, [onClose, triggerRef]);
 
   return createPortal(
-    <div
+    <SoftDiv
+      data-arrives="pop"
       ref={menuRef}
       className="fixed z-[9999] w-[220px] overflow-hidden rounded-xl border border-edge-soft bg-canvas shadow-[0_14px_40px_-10px_rgba(0,0,0,0.7)]"
       style={{
@@ -439,7 +444,7 @@ function PortalMenu({
       onClick={(e) => e.stopPropagation()}
     >
       {children}
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

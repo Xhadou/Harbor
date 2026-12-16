@@ -408,102 +408,110 @@ export function ProfilePickerModal() {
           {pickerView.kind === "create" && (
             <EditorView mode={{ kind: "create" }} onCancel={finishEditor} onDone={finishEditor} />
           )}
-          {pickerView.kind === "edit" &&
-            (() => {
-              const target = profiles.find(
-                (p) => p.id === pickerView.profileId || p.id === `nuvio-${pickerView.profileId}`,
-              );
-              if (!target) {
-                return <NotFoundFallback onBack={finishEditor} />;
-              }
-              return (
-                <EditorView
-                  mode={{ kind: "edit", profile: target }}
-                  onCancel={finishEditor}
-                  onDone={finishEditor}
-                />
-              );
-            })()}
-          {pickerView.kind === "unlock" &&
-            (isNuvio
-              ? (() => {
-                  const target = nuvioState.profiles.find(
+          {(pickerView.kind === "edit" || isUnlock) && (
+            <SoftDiv key={pickerView.kind} className="flex w-full flex-col items-center">
+              {pickerView.kind === "edit" &&
+                (() => {
+                  const target = profiles.find(
                     (p) =>
-                      String(p.profile_index) === pickerView.profileId ||
-                      `nuvio-${p.profile_index}` === pickerView.profileId,
+                      p.id === pickerView.profileId || p.id === `nuvio-${pickerView.profileId}`,
                   );
-                  if (!target || !target.pin_enabled) {
-                    return <NotFoundFallback onBack={goList} />;
+                  if (!target) {
+                    return <NotFoundFallback onBack={finishEditor} />;
                   }
                   return (
-                    <NuvioPasswordPrompt
-                      profile={target}
-                      onSuccess={() =>
-                        enterApp(pickerView.profileId, nuvioEntryProfile(target), () => {
-                          setActiveNuvioProfile(target.profile_index, { unlocked: true });
-                          closePicker();
-                        })
+                    <EditorView
+                      mode={{ kind: "edit", profile: target }}
+                      onCancel={finishEditor}
+                      onDone={finishEditor}
+                    />
+                  );
+                })()}
+              {pickerView.kind === "unlock" &&
+                (isNuvio
+                  ? (() => {
+                      const target = nuvioState.profiles.find(
+                        (p) =>
+                          String(p.profile_index) === pickerView.profileId ||
+                          `nuvio-${p.profile_index}` === pickerView.profileId,
+                      );
+                      if (!target || !target.pin_enabled) {
+                        return <NotFoundFallback onBack={goList} />;
                       }
-                      onCancel={goList}
-                    />
-                  );
-                })()
-              : (() => {
-                  const target = profiles.find((p) => p.id === pickerView.profileId);
-                  if (!target || !target.passwordHash) {
-                    return <NotFoundFallback onBack={goList} />;
-                  }
-                  return (
-                    <PasswordPrompt
-                      profile={target}
-                      onSuccess={() =>
-                        enterApp(pickerView.profileId, target, () =>
-                          selectProfile(target.id, { unlocked: true }),
-                        )
+                      return (
+                        <NuvioPasswordPrompt
+                          profile={target}
+                          onSuccess={() =>
+                            enterApp(pickerView.profileId, nuvioEntryProfile(target), () => {
+                              setActiveNuvioProfile(target.profile_index, { unlocked: true });
+                              closePicker();
+                            })
+                          }
+                          onCancel={goList}
+                        />
+                      );
+                    })()
+                  : (() => {
+                      const target = profiles.find((p) => p.id === pickerView.profileId);
+                      if (!target || !target.passwordHash) {
+                        return <NotFoundFallback onBack={goList} />;
                       }
-                      onCancel={goList}
-                    />
-                  );
-                })())}
-          {pickerView.kind === "unlock-for-edit" &&
-            (isNuvio
-              ? (() => {
-                  const target = nuvioState.profiles.find(
-                    (p) =>
-                      String(p.profile_index) === pickerView.profileId ||
-                      `nuvio-${p.profile_index}` === pickerView.profileId,
-                  );
-                  if (!target || !target.pin_enabled) {
-                    return <NotFoundFallback onBack={goList} />;
-                  }
-                  return (
-                    <NuvioPasswordPrompt
-                      profile={target}
-                      subtitle={t("Enter the 4-digit PIN to edit this profile.")}
-                      onSuccess={() => {
-                        markNuvioProfileUnlocked(target.profile_index);
-                        setPickerView({ kind: "edit", profileId: String(target.profile_index) });
-                      }}
-                      onCancel={goList}
-                    />
-                  );
-                })()
-              : (() => {
-                  const target = profiles.find((p) => p.id === pickerView.profileId);
-                  if (!target || !target.passwordHash) {
-                    return <NotFoundFallback onBack={goList} />;
-                  }
-                  return (
-                    <PasswordPrompt
-                      profile={target}
-                      onSuccess={() => {
-                        selectProfile(target.id, { unlocked: true });
-                        setPickerView({ kind: "edit", profileId: target.id });
-                      }}
-                      onCancel={goList}
-                    />
-                  );
-                })())}
+                      return (
+                        <PasswordPrompt
+                          profile={target}
+                          onSuccess={() =>
+                            enterApp(pickerView.profileId, target, () =>
+                              selectProfile(target.id, { unlocked: true }),
+                            )
+                          }
+                          onCancel={goList}
+                        />
+                      );
+                    })())}
+              {pickerView.kind === "unlock-for-edit" &&
+                (isNuvio
+                  ? (() => {
+                      const target = nuvioState.profiles.find(
+                        (p) =>
+                          String(p.profile_index) === pickerView.profileId ||
+                          `nuvio-${p.profile_index}` === pickerView.profileId,
+                      );
+                      if (!target || !target.pin_enabled) {
+                        return <NotFoundFallback onBack={goList} />;
+                      }
+                      return (
+                        <NuvioPasswordPrompt
+                          profile={target}
+                          subtitle={t("Enter the 4-digit PIN to edit this profile.")}
+                          onSuccess={() => {
+                            markNuvioProfileUnlocked(target.profile_index);
+                            setPickerView({
+                              kind: "edit",
+                              profileId: String(target.profile_index),
+                            });
+                          }}
+                          onCancel={goList}
+                        />
+                      );
+                    })()
+                  : (() => {
+                      const target = profiles.find((p) => p.id === pickerView.profileId);
+                      if (!target || !target.passwordHash) {
+                        return <NotFoundFallback onBack={goList} />;
+                      }
+                      return (
+                        <PasswordPrompt
+                          profile={target}
+                          onSuccess={() => {
+                            selectProfile(target.id, { unlocked: true });
+                            setPickerView({ kind: "edit", profileId: target.id });
+                          }}
+                          onCancel={goList}
+                        />
+                      );
+                    })())}
+            </SoftDiv>
+          )}
         </div>
         {moreBelow && (
           <>

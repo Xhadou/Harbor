@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Check, ChevronDown } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { SOURCE_SORTS, type SourceSort } from "@/lib/streams/source-sort";
@@ -66,7 +67,10 @@ export function SourceSortMenu({
             onClick={onClose}
             className="fixed inset-0 z-10 cursor-default"
           />
-          <div className="absolute start-0 top-full z-20 mt-1 min-w-[176px] rounded-xl bg-elevated p-1 ring-1 ring-edge shadow-[0_18px_44px_-14px_rgba(0,0,0,0.7)]">
+          <SoftDiv
+            data-arrives="pop"
+            className="absolute start-0 top-full z-20 mt-1 min-w-[176px] rounded-xl bg-elevated p-1 ring-1 ring-edge shadow-[0_18px_44px_-14px_rgba(0,0,0,0.7)]"
+          >
             {SOURCE_SORTS.map((option) => (
               <button
                 key={option}
@@ -85,7 +89,7 @@ export function SourceSortMenu({
                 />
               </button>
             ))}
-          </div>
+          </SoftDiv>
         </>
       )}
     </div>

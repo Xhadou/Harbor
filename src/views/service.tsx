@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { ChevronLeft, ChevronRight, SlidersHorizontal } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BackToTop } from "@/components/back-to-top";
@@ -324,7 +325,10 @@ function CategoryFab({ active, onChange }: { active: Category; onChange: (c: Cat
   return (
     <div data-filter-fab className="fixed bottom-16 end-5 z-40">
       {open && (
-        <div className="absolute bottom-full end-0 mb-2 max-h-[60vh] w-44 overflow-y-auto rounded-2xl border border-edge-soft/60 bg-canvas py-1.5 shadow-2xl">
+        <SoftDiv
+          data-arrives="pop"
+          className="absolute bottom-full end-0 mb-2 max-h-[60vh] w-44 overflow-y-auto rounded-2xl border border-edge-soft/60 bg-canvas py-1.5 shadow-2xl"
+        >
           {CATEGORIES.map((c) => (
             <button
               key={c.id}
@@ -341,7 +345,7 @@ function CategoryFab({ active, onChange }: { active: Category; onChange: (c: Cat
               {t(c.label)}
             </button>
           ))}
-        </div>
+        </SoftDiv>
       )}
       <button
         onClick={() => setOpen((v) => !v)}

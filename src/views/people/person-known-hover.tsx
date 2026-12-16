@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { meta as fetchCinemetaMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
@@ -116,7 +117,7 @@ export function KnownTileHover({ meta, rect }: { meta: Meta; rect: DOMRect }) {
   const year = meta.releaseInfo ?? full?.releaseInfo;
 
   return createPortal(
-    <div
+    <SoftDiv
       style={placement(rect)}
       className="pointer-events-none fixed z-[150] overflow-hidden rounded-lg border border-edge bg-elevated/95 shadow-[0_24px_64px_-18px_rgba(0,0,0,0.8)] backdrop-blur-xl animate-popover-in motion-reduce:animate-none"
     >
@@ -140,7 +141,7 @@ export function KnownTileHover({ meta, rect }: { meta: Meta; rect: DOMRect }) {
         )}
         {people && <p className="truncate text-[11.5px] text-ink-subtle">{people}</p>}
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

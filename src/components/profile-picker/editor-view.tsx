@@ -11,6 +11,8 @@ import {
   User as UserIcon,
 } from "@/views/settings/icons";
 import { useEffect, useRef, useState } from "react";
+import { SoftDiv } from "@/components/soft-swap";
+import { growInto } from "@/lib/glide-height";
 import traktLogo from "@/assets/trakt.svg";
 import simklLogo from "@/assets/simkl.png";
 import { AddonsIcon } from "@/components/icons/addons-icon";
@@ -232,6 +234,8 @@ export function EditorView({
   const [subView, setSubView] = useState<SubView>({ kind: "main" });
   const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  // What the Kids switch changes, so the panel can grow or shrink into it.
+  const belowRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (document.activeElement === document.body) {
@@ -907,478 +911,495 @@ export function EditorView({
         </div>
       </div>
 
-      {showAdvanced && !isPrimary && <KidToggle value={draftKid} onChange={setDraftKid} />}
+      <div ref={belowRef} className="flex flex-col gap-4">
+        {showAdvanced && !isPrimary && (
+          <KidToggle
+            value={draftKid}
+            onChange={(next) => growInto(belowRef.current, () => setDraftKid(next))}
+          />
+        )}
 
-      {draftKid && (
-        <KidsSetupPanel
-          avatar={avatar}
-          setAvatar={(v) => {
-            setAvatar(v);
-            setAvatarSource("builtin");
-          }}
-          kid={draftKid}
-          setKid={setDraftKid}
-          parentPin={draftParentPin}
-          setParentPin={setDraftParentPin}
-          hasExistingPin={!!editing?.kid?.parentPinHash}
-        />
-      )}
+        {draftKid && (
+          <SoftDiv data-arrives="rise">
+            <KidsSetupPanel
+              avatar={avatar}
+              setAvatar={(v) => {
+                setAvatar(v);
+                setAvatarSource("builtin");
+              }}
+              kid={draftKid}
+              setKid={setDraftKid}
+              parentPin={draftParentPin}
+              setParentPin={setDraftParentPin}
+              hasExistingPin={!!editing?.kid?.parentPinHash}
+            />
+          </SoftDiv>
+        )}
 
-      {(showAdvanced || isOwnProfile) && !draftKid && (
-        <SecurityRow
-          locked={locked}
-          lockedTabs={editing?.lockedTabs ?? draftLockedTabs}
-          onOpen={() => setSubView({ kind: "security" })}
-          canLockTabs={canEditAdvanced}
-        />
-      )}
+        {(showAdvanced || isOwnProfile) && !draftKid && (
+          <SecurityRow
+            locked={locked}
+            lockedTabs={editing?.lockedTabs ?? draftLockedTabs}
+            onOpen={() => setSubView({ kind: "security" })}
+            canLockTabs={canEditAdvanced}
+          />
+        )}
 
-      {showAdvanced && !draftKid && isNuvio && !isPrimary && (
-        <div className="flex flex-col gap-1.5">
-          <span className={PANEL_SECTION_LABEL}>{t("Nuvio account")}</span>
+        {showAdvanced && !draftKid && isNuvio && !isPrimary && (
           <div className="flex flex-col gap-1.5">
-            <ShareOption
-              active={usesPrimaryAddons}
-              onClick={() => setUsesPrimaryAddons(true)}
-              icon={<Link2 size={14} strokeWidth={2.2} />}
-              title={t("Use primary addons")}
-              sub={t("Inherit installed addons and providers configured by the primary profile.")}
-            />
-            <ShareOption
-              active={!usesPrimaryAddons}
-              onClick={() => setUsesPrimaryAddons(false)}
-              icon={<UserIcon size={14} strokeWidth={2.2} />}
-              title={t("Use separate addons")}
-              sub={t("Install and configure independent addons and providers for this profile.")}
-            />
+            <span className={PANEL_SECTION_LABEL}>{t("Nuvio account")}</span>
+            <div className="flex flex-col gap-1.5">
+              <ShareOption
+                active={usesPrimaryAddons}
+                onClick={() => setUsesPrimaryAddons(true)}
+                icon={<Link2 size={14} strokeWidth={2.2} />}
+                title={t("Use primary addons")}
+                sub={t("Inherit installed addons and providers configured by the primary profile.")}
+              />
+              <ShareOption
+                active={!usesPrimaryAddons}
+                onClick={() => setUsesPrimaryAddons(false)}
+                icon={<UserIcon size={14} strokeWidth={2.2} />}
+                title={t("Use separate addons")}
+                sub={t("Install and configure independent addons and providers for this profile.")}
+              />
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {showAdvanced && !draftKid && !isNuvio && canShare && primary && (
-        <div className="flex flex-col gap-1.5">
-          <span className={PANEL_SECTION_LABEL}>{t("Stremio account")}</span>
+        {showAdvanced && !draftKid && !isNuvio && canShare && primary && (
           <div className="flex flex-col gap-1.5">
-            <ShareOption
-              active={shareWith === primary.id}
-              onClick={() => {
-                if (!editing) {
-                  setShareWith(primary.id);
-                  resetImportChoice();
-                } else {
-                  setConfirmingShare(true);
-                }
-              }}
-              icon={<Link2 size={14} strokeWidth={2.2} />}
-              title={t("Share with {name}", { name: primary.name })}
-              sub={t("Use the primary profile's Stremio library, watchlist, and addons.")}
-            />
-            <ShareOption
-              active={shareWith === null}
-              onClick={() => {
-                setShareWith(null);
-                setConfirmingShare(false);
-                resetImportChoice();
-              }}
-              icon={<UserIcon size={14} strokeWidth={2.2} />}
-              title={t("Use a separate Stremio account")}
-              sub={t("Sign in from the sidebar after saving. Library and addons stay separate.")}
-            />
-            {confirmingShare && (
-              <div className={`flex items-center gap-2 px-3 py-2 text-[13px] ${PANEL_CARD}`}>
-                <span className="min-w-0 flex-1 leading-snug text-ink-subtle">
-                  {t(
-                    "Switch to sharing? This profile will use {name}'s library, watchlist and addons. Its own data is kept but hidden until you switch back.",
-                    { name: primary.name },
-                  )}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setConfirmingShare(false)}
-                  className="shrink-0 text-ink-muted transition-colors hover:text-ink"
-                >
-                  {t("common.cancel")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
+            <span className={PANEL_SECTION_LABEL}>{t("Stremio account")}</span>
+            <div className="flex flex-col gap-1.5">
+              <ShareOption
+                active={shareWith === primary.id}
+                onClick={() => {
+                  if (!editing) {
                     setShareWith(primary.id);
                     resetImportChoice();
-                    setConfirmingShare(false);
-                  }}
-                  className={`shrink-0 ${PANEL_CONFIRM}`}
-                >
-                  {t("common.confirm")}
-                </button>
-              </div>
-            )}
-            {importPanelOpen && !importExpanded && (
-              <button
-                type="button"
-                onClick={() => setImportExpanded(true)}
-                className={`${PANEL_CHIP} h-8 self-start`}
-              >
-                {t("Import data from {name}", { name: primary.name })}
-              </button>
-            )}
-            {importPanelOpen && importExpanded && (
-              <div className={`mt-1 flex flex-col gap-2 p-3 ${PANEL_CARD}`}>
-                <span className="text-[15px] font-semibold text-ink">
-                  {t(isCreate ? "Start with data from {name}" : "Import data from {name}", {
-                    name: primary?.name ?? "",
-                  })}
-                </span>
-                <div className="flex flex-col gap-1">
-                  <ImportRow
-                    checked={importSelection.settings}
-                    label={t("Settings")}
-                    onClick={() => toggleImportDomain("settings")}
-                  />
-                  <ImportRow
-                    checked={importSelection.addons}
-                    label={t("Addons ({n})", { n: sourceSummary?.addons.length ?? 0 })}
-                    onClick={() => toggleImportDomain("addons")}
-                  />
-                  {importSelection.addons && (sourceSummary?.addons.length ?? 0) > 0 && (
-                    <div className="ms-6 flex flex-col gap-1">
-                      {(sourceSummary?.addons ?? []).map((addon: ImportAddonPreview) => (
-                        <ImportRow
-                          key={addon.transportUrl}
-                          compact
-                          checked={selectedAddons.has(addon.transportUrl)}
-                          label={addon.name}
-                          onClick={() => toggleImportAddon(addon.transportUrl)}
-                        />
-                      ))}
-                    </div>
-                  )}
-                  <ImportRow
-                    checked={importSelection.watchlist}
-                    label={t("Watchlist ({n})", { n: sourceSummary?.watchlistCount ?? 0 })}
-                    onClick={() => toggleImportDomain("watchlist")}
-                  />
-                  <ImportRow
-                    checked={importSelection.favorites}
-                    label={t("Favorites ({n})", { n: sourceSummary?.favoriteCount ?? 0 })}
-                    onClick={() => toggleImportDomain("favorites")}
-                  />
-                  <ImportRow
-                    checked={importSelection.watched}
-                    label={t("Watched history")}
-                    onClick={() => toggleImportDomain("watched")}
-                  />
-                  <ImportRow
-                    checked={importSelection.continueWatching}
-                    label={t("Continue watching")}
-                    onClick={() => toggleImportDomain("continueWatching")}
-                  />
-                </div>
-                {(overlaps.watchlist?.overlapCount ?? 0) > 0 && (
-                  <ConflictRow
-                    label={t("Watchlist overlaps ({n})", {
-                      n: overlaps.watchlist?.overlapCount ?? 0,
-                    })}
-                    value={domainChoices.watchlist ?? "merge"}
-                    onChange={(v) => setDomainChoices((prev) => ({ ...prev, watchlist: v }))}
-                  />
-                )}
-                {(overlaps.favorites?.overlapCount ?? 0) > 0 && (
-                  <ConflictRow
-                    label={t("Favorites overlap ({n})", {
-                      n: overlaps.favorites?.overlapCount ?? 0,
-                    })}
-                    value={domainChoices.favorites ?? "merge"}
-                    onChange={(v) => setDomainChoices((prev) => ({ ...prev, favorites: v }))}
-                  />
-                )}
-                {(overlaps.addons?.overlapCount ?? 0) > 0 && (
-                  <ConflictRow
-                    label={t("Addons overlap ({n})", {
-                      n: overlaps.addons?.overlapCount ?? 0,
-                    })}
-                    value={domainChoices.addons ?? "merge"}
-                    onChange={(v) => setDomainChoices((prev) => ({ ...prev, addons: v }))}
-                  />
-                )}
-                <p className="text-[14px] leading-snug text-ink-subtle">
-                  {t(
-                    isCreate
-                      ? "Copied once — afterwards this profile keeps its own copy. Nothing stays linked to Primary."
-                      : "Areas where data already exists let you choose how to combine it.",
-                  )}
-                </p>
-                {!isCreate && (
-                  <div className="flex items-center justify-end gap-2 pt-1 text-[14px]">
-                    {!confirmingImport ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            resetImportChoice();
-                            setImportExpanded(false);
-                          }}
-                          className="text-ink-muted transition-colors hover:text-ink"
-                        >
-                          {t("common.cancel")}
-                        </button>
-                        <button
-                          type="button"
-                          disabled={!importAnySelected}
-                          onClick={() => setConfirmingImport(true)}
-                          className={PANEL_CONFIRM}
-                        >
-                          {t("Import")}
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <span className="text-ink-subtle">{t("Import selected data?")}</span>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmingImport(false)}
-                          className="text-ink-muted transition-colors hover:text-ink"
-                        >
-                          {t("common.cancel")}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={applyImportToExisting}
-                          className={PANEL_CONFIRM}
-                        >
-                          {t("common.confirm")}
-                        </button>
-                      </>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {showAdvanced && !draftKid && editing && !isPrimary && (
-        <div className="flex flex-col gap-1.5">
-          <span className={PANEL_SECTION_LABEL}>{t("Primary profile")}</span>
-          <div className={`flex items-center gap-3 p-3 ${PANEL_CARD}`}>
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent/12 text-accent">
-              <Crown size={16} strokeWidth={2.2} />
-            </span>
-            <div className="flex min-w-0 flex-1 flex-col">
-              <span className="text-[15px] font-semibold text-ink">
-                {t("Make this the primary profile")}
-              </span>
-              <span className="text-[14px] leading-snug text-ink-subtle">
-                {t(
-                  "The primary manages profiles and can't be deleted. Transfer it here to delete the old one.",
-                )}
-              </span>
-            </div>
-            {!confirmingPrimary ? (
-              <button
-                type="button"
-                onClick={() => setConfirmingPrimary(true)}
-                className={`${PANEL_CHIP} h-8 shrink-0`}
-              >
-                {t("Set as primary")}
-              </button>
-            ) : (
-              <div className="flex shrink-0 items-center gap-2 text-[14px]">
-                <button
-                  type="button"
-                  onClick={() => setConfirmingPrimary(false)}
-                  className="text-ink-muted transition-colors hover:text-ink"
-                >
-                  {t("common.cancel")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPrimary(editing.id);
-                    onDone();
-                  }}
-                  className={PANEL_CONFIRM}
-                >
-                  {t("common.confirm")}
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {showAdvanced && !draftKid && editing && isPrimary && transferTargets.length > 0 && (
-        <div className="flex flex-col gap-1.5">
-          <span className={PANEL_SECTION_LABEL}>{t("Primary profile")}</span>
-          <div className={`flex flex-col gap-2.5 p-3 ${PANEL_CARD}`}>
-            <div className="flex items-center gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent/12 text-accent">
-                <Crown size={16} strokeWidth={2.2} />
-              </span>
-              <div className="flex min-w-0 flex-1 flex-col">
-                <span className="text-[15px] font-semibold text-ink">
-                  {t("This is the primary profile")}
-                </span>
-                <span className="text-[14px] leading-snug text-ink-subtle">
-                  {t(
-                    "It manages profiles and can't be deleted. Hand primary to another profile to delete this one.",
-                  )}
-                </span>
-              </div>
-            </div>
-            {!transferOpen ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setTransferOpen(true);
-                  setTransferSourcePin("");
-                  setTransferTargetPin("");
+                  } else {
+                    setConfirmingShare(true);
+                  }
                 }}
-                className={`${PANEL_CHIP} h-8 self-start`}
-              >
-                {t("Transfer to another profile")}
-              </button>
-            ) : (
-              <div className="flex flex-col gap-1.5">
-                {(isNuvio ? nuvioTransferTargets : transferTargets).map((p) => {
-                  const sel = transferTarget === p.id;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => {
-                        setTransferTarget(p.id);
-                        setTransferTargetPin("");
-                        setTransferError(null);
-                      }}
-                      className={`flex items-center gap-2.5 rounded-lg border p-2 text-start transition-colors ${
-                        sel
-                          ? "border-accent bg-accent/10"
-                          : "border-edge-soft hover:border-edge hover:bg-elevated/40"
-                      }`}
-                    >
-                      <span
-                        className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-elevated"
-                        style={{ boxShadow: `0 0 0 2px ${p.color}` }}
-                      >
-                        {p.avatar ? (
-                          <img
-                            src={p.avatar}
-                            alt=""
-                            className="h-full w-full object-cover"
-                            draggable={false}
-                          />
-                        ) : (
-                          <DefaultAvatar className="h-full w-full" />
-                        )}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-ink">
-                        {p.name}
-                      </span>
-                      {sel && (
-                        <Check size={15} className="shrink-0 text-accent" strokeWidth={2.6} />
-                      )}
-                    </button>
-                  );
-                })}
-                {transferError && (
-                  <p className="text-xs font-medium text-red-400">{transferError}</p>
-                )}
-                {(transferSourcePinRequired || transferTargetPinRequired) && (
-                  <div className="flex flex-wrap items-end gap-3 pt-1">
-                    {transferSourcePinRequired && (
-                      <label className="flex flex-col gap-1.5 text-[13px] text-ink-muted">
-                        {t("Primary profile PIN")}
-                        <input
-                          type="password"
-                          inputMode="numeric"
-                          autoComplete="off"
-                          maxLength={4}
-                          value={transferSourcePin}
-                          onChange={(e) =>
-                            setTransferSourcePin(e.target.value.replace(/\D/g, "").slice(0, 4))
-                          }
-                          aria-label={t("Primary profile PIN")}
-                          className={`${PANEL_INPUT} w-32 tracking-[0.3em]`}
-                        />
-                      </label>
+                icon={<Link2 size={14} strokeWidth={2.2} />}
+                title={t("Share with {name}", { name: primary.name })}
+                sub={t("Use the primary profile's Stremio library, watchlist, and addons.")}
+              />
+              <ShareOption
+                active={shareWith === null}
+                onClick={() => {
+                  setShareWith(null);
+                  setConfirmingShare(false);
+                  resetImportChoice();
+                }}
+                icon={<UserIcon size={14} strokeWidth={2.2} />}
+                title={t("Use a separate Stremio account")}
+                sub={t("Sign in from the sidebar after saving. Library and addons stay separate.")}
+              />
+              {confirmingShare && (
+                <SoftDiv
+                  data-arrives="rise"
+                  className={`flex items-center gap-2 px-3 py-2 text-[13px] ${PANEL_CARD}`}
+                >
+                  <span className="min-w-0 flex-1 leading-snug text-ink-subtle">
+                    {t(
+                      "Switch to sharing? This profile will use {name}'s library, watchlist and addons. Its own data is kept but hidden until you switch back.",
+                      { name: primary.name },
                     )}
-                    {transferTargetPinRequired && (
-                      <label className="flex flex-col gap-1.5 text-[13px] text-ink-muted">
-                        {t("Target profile PIN")}
-                        <input
-                          type="password"
-                          inputMode="numeric"
-                          autoComplete="off"
-                          maxLength={4}
-                          value={transferTargetPin}
-                          onChange={(e) =>
-                            setTransferTargetPin(e.target.value.replace(/\D/g, "").slice(0, 4))
-                          }
-                          aria-label={t("Target profile PIN")}
-                          className={`${PANEL_INPUT} w-32 tracking-[0.3em]`}
-                        />
-                      </label>
-                    )}
-                  </div>
-                )}
-                <div className="flex items-center justify-end gap-2 pt-1 text-[14px]">
+                  </span>
                   <button
                     type="button"
-                    disabled={transferBusy}
-                    onClick={() => {
-                      setTransferOpen(false);
-                      setTransferTarget(null);
-                      setTransferError(null);
-                      setTransferSourcePin("");
-                      setTransferTargetPin("");
-                    }}
-                    className="text-ink-muted transition-colors hover:text-ink disabled:opacity-40"
+                    onClick={() => setConfirmingShare(false)}
+                    className="shrink-0 text-ink-muted transition-colors hover:text-ink"
                   >
                     {t("common.cancel")}
                   </button>
                   <button
                     type="button"
-                    disabled={!transferTarget || transferBusy || (isNuvio && !transferPinsReady)}
-                    onClick={async () => {
-                      if (!transferTarget || transferBusy) return;
-                      setTransferBusy(true);
-                      setTransferError(null);
-                      try {
-                        if (isNuvio) {
-                          const targetSlot = parseInt(transferTarget.replace(/\D/g, ""), 10);
-                          const ok = await transferPrimaryNuvioProfile(targetSlot, {
-                            sourcePin: transferSourcePinRequired ? transferSourcePin : undefined,
-                            targetPin: transferTargetPinRequired ? transferTargetPin : undefined,
-                          });
-                          if (!ok) {
-                            setTransferError(
-                              t(
-                                "Failed to transfer primary profile. Please check credentials and try again.",
-                              ),
-                            );
-                            setTransferBusy(false);
-                            return;
-                          }
-                        } else {
-                          setPrimary(transferTarget);
-                        }
-                        onDone();
-                      } catch (err: any) {
-                        setTransferError(err?.message || t("Failed to transfer primary profile."));
-                        setTransferBusy(false);
-                      }
+                    onClick={() => {
+                      setShareWith(primary.id);
+                      resetImportChoice();
+                      setConfirmingShare(false);
+                    }}
+                    className={`shrink-0 ${PANEL_CONFIRM}`}
+                  >
+                    {t("common.confirm")}
+                  </button>
+                </SoftDiv>
+              )}
+              {importPanelOpen && !importExpanded && (
+                <button
+                  type="button"
+                  onClick={() => setImportExpanded(true)}
+                  className={`${PANEL_CHIP} h-8 self-start`}
+                >
+                  {t("Import data from {name}", { name: primary.name })}
+                </button>
+              )}
+              {importPanelOpen && importExpanded && (
+                <SoftDiv
+                  data-arrives="rise"
+                  className={`mt-1 flex flex-col gap-2 p-3 ${PANEL_CARD}`}
+                >
+                  <span className="text-[15px] font-semibold text-ink">
+                    {t(isCreate ? "Start with data from {name}" : "Import data from {name}", {
+                      name: primary?.name ?? "",
+                    })}
+                  </span>
+                  <div className="flex flex-col gap-1">
+                    <ImportRow
+                      checked={importSelection.settings}
+                      label={t("Settings")}
+                      onClick={() => toggleImportDomain("settings")}
+                    />
+                    <ImportRow
+                      checked={importSelection.addons}
+                      label={t("Addons ({n})", { n: sourceSummary?.addons.length ?? 0 })}
+                      onClick={() => toggleImportDomain("addons")}
+                    />
+                    {importSelection.addons && (sourceSummary?.addons.length ?? 0) > 0 && (
+                      <div className="ms-6 flex flex-col gap-1">
+                        {(sourceSummary?.addons ?? []).map((addon: ImportAddonPreview) => (
+                          <ImportRow
+                            key={addon.transportUrl}
+                            compact
+                            checked={selectedAddons.has(addon.transportUrl)}
+                            label={addon.name}
+                            onClick={() => toggleImportAddon(addon.transportUrl)}
+                          />
+                        ))}
+                      </div>
+                    )}
+                    <ImportRow
+                      checked={importSelection.watchlist}
+                      label={t("Watchlist ({n})", { n: sourceSummary?.watchlistCount ?? 0 })}
+                      onClick={() => toggleImportDomain("watchlist")}
+                    />
+                    <ImportRow
+                      checked={importSelection.favorites}
+                      label={t("Favorites ({n})", { n: sourceSummary?.favoriteCount ?? 0 })}
+                      onClick={() => toggleImportDomain("favorites")}
+                    />
+                    <ImportRow
+                      checked={importSelection.watched}
+                      label={t("Watched history")}
+                      onClick={() => toggleImportDomain("watched")}
+                    />
+                    <ImportRow
+                      checked={importSelection.continueWatching}
+                      label={t("Continue watching")}
+                      onClick={() => toggleImportDomain("continueWatching")}
+                    />
+                  </div>
+                  {(overlaps.watchlist?.overlapCount ?? 0) > 0 && (
+                    <ConflictRow
+                      label={t("Watchlist overlaps ({n})", {
+                        n: overlaps.watchlist?.overlapCount ?? 0,
+                      })}
+                      value={domainChoices.watchlist ?? "merge"}
+                      onChange={(v) => setDomainChoices((prev) => ({ ...prev, watchlist: v }))}
+                    />
+                  )}
+                  {(overlaps.favorites?.overlapCount ?? 0) > 0 && (
+                    <ConflictRow
+                      label={t("Favorites overlap ({n})", {
+                        n: overlaps.favorites?.overlapCount ?? 0,
+                      })}
+                      value={domainChoices.favorites ?? "merge"}
+                      onChange={(v) => setDomainChoices((prev) => ({ ...prev, favorites: v }))}
+                    />
+                  )}
+                  {(overlaps.addons?.overlapCount ?? 0) > 0 && (
+                    <ConflictRow
+                      label={t("Addons overlap ({n})", {
+                        n: overlaps.addons?.overlapCount ?? 0,
+                      })}
+                      value={domainChoices.addons ?? "merge"}
+                      onChange={(v) => setDomainChoices((prev) => ({ ...prev, addons: v }))}
+                    />
+                  )}
+                  <p className="text-[14px] leading-snug text-ink-subtle">
+                    {t(
+                      isCreate
+                        ? "Copied once — afterwards this profile keeps its own copy. Nothing stays linked to Primary."
+                        : "Areas where data already exists let you choose how to combine it.",
+                    )}
+                  </p>
+                  {!isCreate && (
+                    <div className="flex items-center justify-end gap-2 pt-1 text-[14px]">
+                      {!confirmingImport ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              resetImportChoice();
+                              setImportExpanded(false);
+                            }}
+                            className="text-ink-muted transition-colors hover:text-ink"
+                          >
+                            {t("common.cancel")}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!importAnySelected}
+                            onClick={() => setConfirmingImport(true)}
+                            className={PANEL_CONFIRM}
+                          >
+                            {t("Import")}
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <span className="text-ink-subtle">{t("Import selected data?")}</span>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmingImport(false)}
+                            className="text-ink-muted transition-colors hover:text-ink"
+                          >
+                            {t("common.cancel")}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={applyImportToExisting}
+                            className={PANEL_CONFIRM}
+                          >
+                            {t("common.confirm")}
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  )}
+                </SoftDiv>
+              )}
+            </div>
+          </div>
+        )}
+
+        {showAdvanced && !draftKid && editing && !isPrimary && (
+          <div className="flex flex-col gap-1.5">
+            <span className={PANEL_SECTION_LABEL}>{t("Primary profile")}</span>
+            <div className={`flex items-center gap-3 p-3 ${PANEL_CARD}`}>
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent/12 text-accent">
+                <Crown size={16} strokeWidth={2.2} />
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col">
+                <span className="text-[15px] font-semibold text-ink">
+                  {t("Make this the primary profile")}
+                </span>
+                <span className="text-[14px] leading-snug text-ink-subtle">
+                  {t(
+                    "The primary manages profiles and can't be deleted. Transfer it here to delete the old one.",
+                  )}
+                </span>
+              </div>
+              {!confirmingPrimary ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmingPrimary(true)}
+                  className={`${PANEL_CHIP} h-8 shrink-0`}
+                >
+                  {t("Set as primary")}
+                </button>
+              ) : (
+                <div className="flex shrink-0 items-center gap-2 text-[14px]">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingPrimary(false)}
+                    className="text-ink-muted transition-colors hover:text-ink"
+                  >
+                    {t("common.cancel")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPrimary(editing.id);
+                      onDone();
                     }}
                     className={PANEL_CONFIRM}
                   >
-                    {transferBusy ? t("Transferring...") : t("Transfer primary")}
+                    {t("common.confirm")}
                   </button>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+
+        {showAdvanced && !draftKid && editing && isPrimary && transferTargets.length > 0 && (
+          <div className="flex flex-col gap-1.5">
+            <span className={PANEL_SECTION_LABEL}>{t("Primary profile")}</span>
+            <div className={`flex flex-col gap-2.5 p-3 ${PANEL_CARD}`}>
+              <div className="flex items-center gap-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent/12 text-accent">
+                  <Crown size={16} strokeWidth={2.2} />
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-[15px] font-semibold text-ink">
+                    {t("This is the primary profile")}
+                  </span>
+                  <span className="text-[14px] leading-snug text-ink-subtle">
+                    {t(
+                      "It manages profiles and can't be deleted. Hand primary to another profile to delete this one.",
+                    )}
+                  </span>
+                </div>
+              </div>
+              {!transferOpen ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTransferOpen(true);
+                    setTransferSourcePin("");
+                    setTransferTargetPin("");
+                  }}
+                  className={`${PANEL_CHIP} h-8 self-start`}
+                >
+                  {t("Transfer to another profile")}
+                </button>
+              ) : (
+                <div className="flex flex-col gap-1.5">
+                  {(isNuvio ? nuvioTransferTargets : transferTargets).map((p) => {
+                    const sel = transferTarget === p.id;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => {
+                          setTransferTarget(p.id);
+                          setTransferTargetPin("");
+                          setTransferError(null);
+                        }}
+                        className={`flex items-center gap-2.5 rounded-lg border p-2 text-start transition-colors ${
+                          sel
+                            ? "border-accent bg-accent/10"
+                            : "border-edge-soft hover:border-edge hover:bg-elevated/40"
+                        }`}
+                      >
+                        <span
+                          className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-elevated"
+                          style={{ boxShadow: `0 0 0 2px ${p.color}` }}
+                        >
+                          {p.avatar ? (
+                            <img
+                              src={p.avatar}
+                              alt=""
+                              className="h-full w-full object-cover"
+                              draggable={false}
+                            />
+                          ) : (
+                            <DefaultAvatar className="h-full w-full" />
+                          )}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-ink">
+                          {p.name}
+                        </span>
+                        {sel && (
+                          <Check size={15} className="shrink-0 text-accent" strokeWidth={2.6} />
+                        )}
+                      </button>
+                    );
+                  })}
+                  {transferError && (
+                    <p className="text-xs font-medium text-red-400">{transferError}</p>
+                  )}
+                  {(transferSourcePinRequired || transferTargetPinRequired) && (
+                    <div className="flex flex-wrap items-end gap-3 pt-1">
+                      {transferSourcePinRequired && (
+                        <label className="flex flex-col gap-1.5 text-[13px] text-ink-muted">
+                          {t("Primary profile PIN")}
+                          <input
+                            type="password"
+                            inputMode="numeric"
+                            autoComplete="off"
+                            maxLength={4}
+                            value={transferSourcePin}
+                            onChange={(e) =>
+                              setTransferSourcePin(e.target.value.replace(/\D/g, "").slice(0, 4))
+                            }
+                            aria-label={t("Primary profile PIN")}
+                            className={`${PANEL_INPUT} w-32 tracking-[0.3em]`}
+                          />
+                        </label>
+                      )}
+                      {transferTargetPinRequired && (
+                        <label className="flex flex-col gap-1.5 text-[13px] text-ink-muted">
+                          {t("Target profile PIN")}
+                          <input
+                            type="password"
+                            inputMode="numeric"
+                            autoComplete="off"
+                            maxLength={4}
+                            value={transferTargetPin}
+                            onChange={(e) =>
+                              setTransferTargetPin(e.target.value.replace(/\D/g, "").slice(0, 4))
+                            }
+                            aria-label={t("Target profile PIN")}
+                            className={`${PANEL_INPUT} w-32 tracking-[0.3em]`}
+                          />
+                        </label>
+                      )}
+                    </div>
+                  )}
+                  <div className="flex items-center justify-end gap-2 pt-1 text-[14px]">
+                    <button
+                      type="button"
+                      disabled={transferBusy}
+                      onClick={() => {
+                        setTransferOpen(false);
+                        setTransferTarget(null);
+                        setTransferError(null);
+                        setTransferSourcePin("");
+                        setTransferTargetPin("");
+                      }}
+                      className="text-ink-muted transition-colors hover:text-ink disabled:opacity-40"
+                    >
+                      {t("common.cancel")}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!transferTarget || transferBusy || (isNuvio && !transferPinsReady)}
+                      onClick={async () => {
+                        if (!transferTarget || transferBusy) return;
+                        setTransferBusy(true);
+                        setTransferError(null);
+                        try {
+                          if (isNuvio) {
+                            const targetSlot = parseInt(transferTarget.replace(/\D/g, ""), 10);
+                            const ok = await transferPrimaryNuvioProfile(targetSlot, {
+                              sourcePin: transferSourcePinRequired ? transferSourcePin : undefined,
+                              targetPin: transferTargetPinRequired ? transferTargetPin : undefined,
+                            });
+                            if (!ok) {
+                              setTransferError(
+                                t(
+                                  "Failed to transfer primary profile. Please check credentials and try again.",
+                                ),
+                              );
+                              setTransferBusy(false);
+                              return;
+                            }
+                          } else {
+                            setPrimary(transferTarget);
+                          }
+                          onDone();
+                        } catch (err: any) {
+                          setTransferError(
+                            err?.message || t("Failed to transfer primary profile."),
+                          );
+                          setTransferBusy(false);
+                        }
+                      }}
+                      className={PANEL_CONFIRM}
+                    >
+                      {transferBusy ? t("Transferring...") : t("Transfer primary")}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
 
       <div className="flex items-center justify-between gap-3 border-t border-edge-soft pt-3">
         <div className="flex items-center gap-3">

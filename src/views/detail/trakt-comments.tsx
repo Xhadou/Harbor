@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import traktLogo from "@/assets/trakt.svg";
 import "./trakt-comments.css";
 import { useCallback, useEffect, useMemo, useRef, useState, useId } from "react";
@@ -633,7 +634,10 @@ export function TraktComments({ resolution }: { resolution: IdResolution | null 
                 <ChevronDown size={12} />
               </button>
               {showSort && (
-                <div className="absolute end-0 top-full z-50 mt-1 min-w-[100px] overflow-hidden rounded-xl bg-elevated ring-1 ring-edge shadow-lg">
+                <SoftDiv
+                  data-arrives="pop"
+                  className="absolute end-0 top-full z-50 mt-1 min-w-[100px] overflow-hidden rounded-xl bg-elevated ring-1 ring-edge shadow-lg"
+                >
                   {SORTS.map((s) => (
                     <button
                       key={s}
@@ -648,7 +652,7 @@ export function TraktComments({ resolution }: { resolution: IdResolution | null 
                       {t(SORT_LABEL[s])}
                     </button>
                   ))}
-                </div>
+                </SoftDiv>
               )}
             </div>
             <button

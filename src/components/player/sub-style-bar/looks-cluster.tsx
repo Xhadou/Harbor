@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Check, Plus, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -205,13 +206,14 @@ function PresetTip({ label, children }: { label: string; children: ReactNode }) 
       {children}
       {pos &&
         createPortal(
-          <div
+          <SoftDiv
+            data-arrives=""
             role="tooltip"
             className="pointer-events-none fixed z-[330] -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg border border-white/10 bg-black/90 px-2.5 py-1 text-[12px] font-medium text-white shadow-[0_10px_30px_-12px_rgba(0,0,0,0.7)] backdrop-blur-md"
             style={{ top: pos.top, left: pos.left }}
           >
             {label}
-          </div>,
+          </SoftDiv>,
           document.body,
         )}
     </div>

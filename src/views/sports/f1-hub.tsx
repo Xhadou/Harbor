@@ -1,3 +1,4 @@
+import { SoftSwap } from "@/components/soft-swap";
 import { useState, useEffect } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useT } from "@/lib/i18n";
@@ -233,71 +234,73 @@ export function F1Hub({ game }: { game?: SportsGame }) {
           </button>
         </div>
       )}
-      {tab === "drivers" ? (
-        <div className="sh-f1-standings">
-          <div className="sh-f1-table-head">
-            <span>{t("Pos")}</span>
-            <span>{t("Driver")}</span>
-            <span className="sh-stat-label">
-              <SportIcon name="trophy" size={16} />
-              {t("Wins")}
-            </span>
-            <span>{t("Points")}</span>
-          </div>
-          {list?.DriverStandings?.map((standing) => (
-            <button key={standing.Driver.driverId} onClick={() => setDriver(standing)}>
-              <b className="sh-standing-position">
-                {standing.position}
-                {standing.position === "1" && <SportIcon name="crown" size={17} />}
-              </b>
-              <span className="sh-f1-driver-name">
-                <DriverPortrait driver={standing.Driver} portraits={portraits} />
-                <span>
-                  <strong>
-                    {standing.Driver.givenName} {standing.Driver.familyName}
-                  </strong>
-                  <small>{standing.Constructors.map((item) => item.name).join(" · ")}</small>
-                </span>
+      <SoftSwap swapKey={tab}>
+        {tab === "drivers" ? (
+          <div className="sh-f1-standings">
+            <div className="sh-f1-table-head">
+              <span>{t("Pos")}</span>
+              <span>{t("Driver")}</span>
+              <span className="sh-stat-label">
+                <SportIcon name="trophy" size={16} />
+                {t("Wins")}
               </span>
-              <span>{standing.wins}</span>
-              <strong>
-                {standing.points}
-                <ArrowRight size={14} />
-              </strong>
-            </button>
-          ))}
-          {drivers.loading && <p role="status">{t("Loading standings…")}</p>}
-        </div>
-      ) : (
-        <div className="sh-f1-standings">
-          <div className="sh-f1-table-head">
-            <span>{t("Pos")}</span>
-            <span>{t("Constructor")}</span>
-            <span className="sh-stat-label">
-              <SportIcon name="trophy" size={16} />
-              {t("Wins")}
-            </span>
-            <span>{t("Points")}</span>
-          </div>
-          {teamList?.ConstructorStandings?.map((standing) => (
-            <div key={standing.Constructor.constructorId}>
-              <b className="sh-standing-position">
-                {standing.position}
-                {standing.position === "1" && <SportIcon name="crown" size={17} />}
-              </b>
-              <strong>{standing.Constructor.name}</strong>
-              <span>{standing.wins}</span>
-              <strong>{standing.points}</strong>
+              <span>{t("Points")}</span>
             </div>
-          ))}
-          {constructors.loading && <p role="status">{t("Loading standings…")}</p>}
-        </div>
-      )}
-      <p className="sh-f1-credit">
-        {t(
-          "Results: Jolpica. Driver images: OpenF1 / Formula 1. Circuit outlines: Tomislav Bacinger (MIT).",
+            {list?.DriverStandings?.map((standing) => (
+              <button key={standing.Driver.driverId} onClick={() => setDriver(standing)}>
+                <b className="sh-standing-position">
+                  {standing.position}
+                  {standing.position === "1" && <SportIcon name="crown" size={17} />}
+                </b>
+                <span className="sh-f1-driver-name">
+                  <DriverPortrait driver={standing.Driver} portraits={portraits} />
+                  <span>
+                    <strong>
+                      {standing.Driver.givenName} {standing.Driver.familyName}
+                    </strong>
+                    <small>{standing.Constructors.map((item) => item.name).join(" · ")}</small>
+                  </span>
+                </span>
+                <span>{standing.wins}</span>
+                <strong>
+                  {standing.points}
+                  <ArrowRight size={14} />
+                </strong>
+              </button>
+            ))}
+            {drivers.loading && <p role="status">{t("Loading standings…")}</p>}
+          </div>
+        ) : (
+          <div className="sh-f1-standings">
+            <div className="sh-f1-table-head">
+              <span>{t("Pos")}</span>
+              <span>{t("Constructor")}</span>
+              <span className="sh-stat-label">
+                <SportIcon name="trophy" size={16} />
+                {t("Wins")}
+              </span>
+              <span>{t("Points")}</span>
+            </div>
+            {teamList?.ConstructorStandings?.map((standing) => (
+              <div key={standing.Constructor.constructorId}>
+                <b className="sh-standing-position">
+                  {standing.position}
+                  {standing.position === "1" && <SportIcon name="crown" size={17} />}
+                </b>
+                <strong>{standing.Constructor.name}</strong>
+                <span>{standing.wins}</span>
+                <strong>{standing.points}</strong>
+              </div>
+            ))}
+            {constructors.loading && <p role="status">{t("Loading standings…")}</p>}
+          </div>
         )}
-      </p>
+        <p className="sh-f1-credit">
+          {t(
+            "Results: Jolpica. Driver images: OpenF1 / Formula 1. Circuit outlines: Tomislav Bacinger (MIT).",
+          )}
+        </p>
+      </SoftSwap>
     </section>
   );
 }

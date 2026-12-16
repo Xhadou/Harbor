@@ -1,3 +1,4 @@
+import { SoftSwap } from "@/components/soft-swap";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowUpRight, LoaderCircle, UserRound } from "lucide-react";
 import { ModalShell } from "@/components/modal-shell";
@@ -307,102 +308,104 @@ export function NascarHub({
         </div>
         <span className="sh-nascar-count">{race.season}</span>
       </div>
-      {tab === "Event schedule" ? (
-        <div className="sh-nascar-sessions">
-          {race.sessions.map((session) => (
-            <div key={session.id}>
-              <strong>{session.name}</strong>
-              <span>{date(session.startMs)}</span>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <>
-          {tab === "Standings" && standingsState === "loading" && !standings && (
-            <div className="sh-nascar-loading" role="status">
-              <LoaderCircle size={18} className="animate-spin" />
-              {t("Loading standings…")}
-            </div>
-          )}
-          {tab === "Standings" && standingsState === "error" && (
-            <div className="sh-feed-note">
-              {t("Standings are unavailable.")}
-              <button className="sh-text-button" onClick={() => setRetry((n) => n + 1)}>
-                {t("Retry")}
-              </button>
-            </div>
-          )}
-          <div className="sh-nascar-table-scroll" role="region" tabIndex={0} aria-label={t(tab)}>
-            <table className="sh-nascar-table">
-              <thead>
-                <tr>
-                  {headers.map((label) => (
-                    <th key={label}>{t(label)}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {(tab === "Standings" ? standings?.standings || [] : race.results).map((row) => {
-                  const metrics =
-                    "grid" in row || tab !== "Standings"
-                      ? (() => {
-                          const result = row as NascarRaceData["results"][number];
-                          return [
-                            value(result.grid),
-                            value(result.laps),
-                            value(result.lapsLed),
-                            result.delta || (result.position === 1 ? t("Leader") : "—"),
-                            value(result.points),
-                            result.status || "—",
-                          ];
-                        })()
-                      : (() => {
-                          const result = row as NascarStandings["standings"][number];
-                          return [
-                            value(result.points),
-                            value(result.wins),
-                            value(result.top5),
-                            value(result.top10),
-                            value(result.starts),
-                          ];
-                        })();
-                  return (
-                    <tr key={row.driver.id}>
-                      <td>{value(row.position)}</td>
-                      <td>
-                        <button
-                          onClick={(event) => choose(row.driver, event.currentTarget)}
-                          aria-label={`${t("Career profile")}: ${row.driver.name}`}
-                        >
-                          <Portrait driver={row.driver} />
-                          <span>
-                            <strong>
-                              {row.driver.carNumber && (
-                                <span className="sh-nascar-number">{row.driver.carNumber}</span>
-                              )}
-                              {row.driver.name}
-                            </strong>
-                            <small>{row.driver.team || row.driver.manufacturer}</small>
-                          </span>
-                          <ArrowUpRight size={14} aria-hidden="true" />
-                        </button>
-                      </td>
-                      {metrics.map((metric, index) => (
-                        <td key={index}>{metric}</td>
-                      ))}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+      <SoftSwap swapKey={tab}>
+        {tab === "Event schedule" ? (
+          <div className="sh-nascar-sessions">
+            {race.sessions.map((session) => (
+              <div key={session.id}>
+                <strong>{session.name}</strong>
+                <span>{date(session.startMs)}</span>
+              </div>
+            ))}
           </div>
-          {tab === "Results" && !race.results.length && (
-            <p className="text-sm text-ink-muted">
-              {t("Entrants and starting positions appear when the feed publishes them.")}
-            </p>
-          )}
-        </>
-      )}
+        ) : (
+          <>
+            {tab === "Standings" && standingsState === "loading" && !standings && (
+              <div className="sh-nascar-loading" role="status">
+                <LoaderCircle size={18} className="animate-spin" />
+                {t("Loading standings…")}
+              </div>
+            )}
+            {tab === "Standings" && standingsState === "error" && (
+              <div className="sh-feed-note">
+                {t("Standings are unavailable.")}
+                <button className="sh-text-button" onClick={() => setRetry((n) => n + 1)}>
+                  {t("Retry")}
+                </button>
+              </div>
+            )}
+            <div className="sh-nascar-table-scroll" role="region" tabIndex={0} aria-label={t(tab)}>
+              <table className="sh-nascar-table">
+                <thead>
+                  <tr>
+                    {headers.map((label) => (
+                      <th key={label}>{t(label)}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {(tab === "Standings" ? standings?.standings || [] : race.results).map((row) => {
+                    const metrics =
+                      "grid" in row || tab !== "Standings"
+                        ? (() => {
+                            const result = row as NascarRaceData["results"][number];
+                            return [
+                              value(result.grid),
+                              value(result.laps),
+                              value(result.lapsLed),
+                              result.delta || (result.position === 1 ? t("Leader") : "—"),
+                              value(result.points),
+                              result.status || "—",
+                            ];
+                          })()
+                        : (() => {
+                            const result = row as NascarStandings["standings"][number];
+                            return [
+                              value(result.points),
+                              value(result.wins),
+                              value(result.top5),
+                              value(result.top10),
+                              value(result.starts),
+                            ];
+                          })();
+                    return (
+                      <tr key={row.driver.id}>
+                        <td>{value(row.position)}</td>
+                        <td>
+                          <button
+                            onClick={(event) => choose(row.driver, event.currentTarget)}
+                            aria-label={`${t("Career profile")}: ${row.driver.name}`}
+                          >
+                            <Portrait driver={row.driver} />
+                            <span>
+                              <strong>
+                                {row.driver.carNumber && (
+                                  <span className="sh-nascar-number">{row.driver.carNumber}</span>
+                                )}
+                                {row.driver.name}
+                              </strong>
+                              <small>{row.driver.team || row.driver.manufacturer}</small>
+                            </span>
+                            <ArrowUpRight size={14} aria-hidden="true" />
+                          </button>
+                        </td>
+                        {metrics.map((metric, index) => (
+                          <td key={index}>{metric}</td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            {tab === "Results" && !race.results.length && (
+              <p className="text-sm text-ink-muted">
+                {t("Entrants and starting positions appear when the feed publishes them.")}
+              </p>
+            )}
+          </>
+        )}
+      </SoftSwap>
       <footer className="sh-nascar-credit">
         <span>
           {t("Data and portraits supplied by NASCAR.")} ·{" "}

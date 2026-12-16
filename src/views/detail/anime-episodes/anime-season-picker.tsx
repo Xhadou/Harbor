@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -132,7 +133,7 @@ export function AnimeSeasonPicker({
       </button>
       {menu &&
         createPortal(
-          <div
+          <SoftDiv
             ref={menuRef}
             onMouseDown={(e) => e.stopPropagation()}
             style={{ right: menu.right, top: menu.top, bottom: menu.bottom }}
@@ -141,7 +142,7 @@ export function AnimeSeasonPicker({
             <div className="overflow-y-auto" style={{ maxHeight: menu.maxH }}>
               {seasonIdxs.map(renderEntry)}
             </div>
-          </div>,
+          </SoftDiv>,
           document.body,
         )}
     </>

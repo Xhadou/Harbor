@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { useT } from "@/lib/i18n";
@@ -66,7 +67,7 @@ export function SportsMoreMenu({
       </button>
 
       {open && (
-        <div className="animate-menu-pop absolute end-0 top-[calc(100%+6px)] z-50 max-h-[320px] w-[240px] overflow-y-auto overflow-x-hidden rounded-lg border border-edge bg-elevated py-1 shadow-[0_18px_44px_-12px_rgba(0,0,0,0.6)]">
+        <SoftDiv className="animate-menu-pop absolute end-0 top-[calc(100%+6px)] z-50 max-h-[320px] w-[240px] overflow-y-auto overflow-x-hidden rounded-lg border border-edge bg-elevated py-1 shadow-[0_18px_44px_-12px_rgba(0,0,0,0.6)]">
           {items.map((it) => (
             <button
               key={it.key}
@@ -81,7 +82,7 @@ export function SportsMoreMenu({
               {it.key === selected && <Check size={13} className="shrink-0 text-accent" />}
             </button>
           ))}
-        </div>
+        </SoftDiv>
       )}
     </div>
   );

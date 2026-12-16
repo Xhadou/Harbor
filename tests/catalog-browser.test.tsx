@@ -22,6 +22,7 @@ test("catalog browsing preserves genre selection and pagination and resets on ca
   const mocks: Record<string, unknown> = {
     react: React,
     "react/jsx-runtime": jsx,
+    "@/components/soft-swap": { SoftDiv: "div", SoftSwap: "div" },
     "lucide-react": { ChevronDown: () => <svg /> },
     "@/components/icons/search-icon": { Search: () => <svg /> },
     "@/lib/i18n": { useT: () => (key: string) => key },

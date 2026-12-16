@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -274,7 +275,7 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
   const seasonLabel = (s: number) => (s === 0 ? t("Specials") : `S${String(s).padStart(2, "0")}`);
 
   return createPortal(
-    <div
+    <SoftDiv
       role="dialog"
       aria-modal="true"
       aria-label={payload.title}
@@ -618,7 +619,7 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
           </div>
         )}
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

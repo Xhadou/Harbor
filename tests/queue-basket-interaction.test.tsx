@@ -87,6 +87,7 @@ async function setup(extraDependencies: Record<string, unknown> = {}) {
         notify();
       },
     },
+    "@/lib/soft-leave": { leaveSoftly() {}, useLeaveSoftly() {} },
     ...extraDependencies,
   };
   const output = ts.transpileModule(

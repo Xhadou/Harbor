@@ -1,3 +1,5 @@
+import { SoftDiv } from "@/components/soft-swap";
+import { SoftSwap } from "@/components/soft-swap";
 import { SportsSelect } from "./sports/sports-select";
 import { SportsHotEventsSkeleton, SportsRailSkeleton } from "./sports/sports-skeletons";
 import { LeagueLogo } from "./sports/league-logo";
@@ -358,17 +360,19 @@ function SportsHubView({ active = false }: { active?: boolean }) {
         <SportsRefreshButton busy={busy} onRefresh={() => setRefresh((n) => n + 1)} />
       </nav>
       {tab === "home" && group !== "esports" && (
-        <HubCarousel
-          games={heroes}
-          active={active && !setup}
-          onOpen={open}
-          onCustomize={() => setSetup(true)}
-          loading={busy}
-          stale={board.stale || upcoming.stale}
-        />
+        <SoftDiv data-arrives="">
+          <HubCarousel
+            games={heroes}
+            active={active && !setup}
+            onOpen={open}
+            onCustomize={() => setSetup(true)}
+            loading={busy}
+            stale={board.stale || upcoming.stale}
+          />
+        </SoftDiv>
       )}
       {tab === "home" && group === "esports" && !browsing && (
-        <div className="sh-carousel" ref={setEsportsHeroTarget} />
+        <SoftDiv data-arrives="" className="sh-carousel" ref={setEsportsHeroTarget} />
       )}
       <div className="sh-body" ref={bodyRef}>
         <SportsNoProviderNote />
@@ -463,220 +467,222 @@ function SportsHubView({ active = false }: { active?: boolean }) {
             </div>
           </>
         )}
-        {tab !== "hot" && group !== "esports" && (statusStale || failures > 0) && (
-          <div className="sh-feed-note" role="status">
-            <span>
-              {t(
-                tab === "live"
-                  ? "Some live scores are unavailable."
-                  : statusStale
-                    ? "Showing saved schedules while feeds reconnect."
-                    : "Some feeds did not respond. Available events are still shown.",
-              )}
-              {brokenLeagues.length > 0 && ` · ${brokenShown}`}
-              {latest > 0 &&
-                ` · ${t("Last update")} ${new Date(latest).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })}`}
-            </span>
-            <button
-              className="sh-text-button"
-              disabled={busy}
-              onClick={() => setRefresh((n) => n + 1)}
-            >
-              {t("Retry")}
-            </button>
-          </div>
-        )}
-        {tab !== "explore" && tab !== "hot" && tab !== "live" && group === "esports" && (
-          <Suspense fallback={<SportsRailSkeleton />}>
-            {browsing ? (
-              <EsportsArena active={active && !setup} refresh={refresh} />
-            ) : (
-              <EsportsMatchRail
-                heroTarget={tab === "home" ? esportsHeroTarget : null}
-                leagueKeys={leagues}
-                active={active && !setup}
-                refresh={refresh}
-                onExplore={() => setBrowsing(true)}
-              />
-            )}
-          </Suspense>
-        )}
-        {tab === "home" && group !== "esports" && (
-          <>
-            {!fav.personalized && !settings.sportsLeagues.length && (
-              <button className="sh-personalize-banner" onClick={() => setSetup(true)}>
-                <span className="sh-banner-icon">
-                  <Star size={22} />
-                </span>
-                <span>
-                  <strong>{t("Less searching. More of your sport.")}</strong>
-                  <small>
-                    {t("Pick your sports, leagues and teams. We will bring them to the front.")}
-                  </small>
-                </span>
-                <span className="sh-banner-action">
-                  {t("Make it yours")}
-                  <ArrowRight size={18} />
-                </span>
+        <SoftSwap swapKey={`${tab}-${group}`}>
+          {tab !== "hot" && group !== "esports" && (statusStale || failures > 0) && (
+            <div className="sh-feed-note" role="status">
+              <span>
+                {t(
+                  tab === "live"
+                    ? "Some live scores are unavailable."
+                    : statusStale
+                      ? "Showing saved schedules while feeds reconnect."
+                      : "Some feeds did not respond. Available events are still shown.",
+                )}
+                {brokenLeagues.length > 0 && ` · ${brokenShown}`}
+                {latest > 0 &&
+                  ` · ${t("Last update")} ${new Date(latest).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })}`}
+              </span>
+              <button
+                className="sh-text-button"
+                disabled={busy}
+                onClick={() => setRefresh((n) => n + 1)}
+              >
+                {t("Retry")}
               </button>
-            )}
-            <HubRow
-              title={t(
-                live.some((game) => game.savedAt === undefined)
-                  ? "Live now"
-                  : "Latest saved scores",
+            </div>
+          )}
+          {tab !== "explore" && tab !== "hot" && tab !== "live" && group === "esports" && (
+            <Suspense fallback={<SportsRailSkeleton />}>
+              {browsing ? (
+                <EsportsArena active={active && !setup} refresh={refresh} />
+              ) : (
+                <EsportsMatchRail
+                  heroTarget={tab === "home" ? esportsHeroTarget : null}
+                  leagueKeys={leagues}
+                  active={active && !setup}
+                  refresh={refresh}
+                  onExplore={() => setBrowsing(true)}
+                />
               )}
-              description={t("The action happening across your sports.")}
-              games={live}
-              onOpen={open}
-              stale={board.stale}
-            />
-            <HubRow
-              title={t("Your teams")}
-              games={following.filter((g) => g.state !== "post")}
-              onOpen={open}
-              stale={board.stale || upcoming.stale}
-            />
-            {day !== today && (
-              <HubSchedule
-                title={dateTitle}
-                games={board.games}
+            </Suspense>
+          )}
+          {tab === "home" && group !== "esports" && (
+            <>
+              {!fav.personalized && !settings.sportsLeagues.length && (
+                <button className="sh-personalize-banner" onClick={() => setSetup(true)}>
+                  <span className="sh-banner-icon">
+                    <Star size={22} />
+                  </span>
+                  <span>
+                    <strong>{t("Less searching. More of your sport.")}</strong>
+                    <small>
+                      {t("Pick your sports, leagues and teams. We will bring them to the front.")}
+                    </small>
+                  </span>
+                  <span className="sh-banner-action">
+                    {t("Make it yours")}
+                    <ArrowRight size={18} />
+                  </span>
+                </button>
+              )}
+              <HubRow
+                title={t(
+                  live.some((game) => game.savedAt === undefined)
+                    ? "Live now"
+                    : "Latest saved scores",
+                )}
+                description={t("The action happening across your sports.")}
+                games={live}
                 onOpen={open}
                 stale={board.stale}
-                loading={board.pending > 0}
-                failed={board.failed > 0}
               />
-            )}
-            <HubRow
-              title={t("Coming up")}
-              description={t("Clear your calendar. These are worth a look.")}
-              games={diverseEvents(coming)}
-              onOpen={open}
-              stale={upcoming.stale}
-            />
-            {(group === "all" || group === "combat" || group === "boxing") && (
               <HubRow
-                title={t("Fight nights")}
-                description={t("The headline events. The full card. The next big matchup.")}
-                games={fights}
+                title={t("Your teams")}
+                games={following.filter((g) => g.state !== "post")}
+                onOpen={open}
+                stale={board.stale || upcoming.stale}
+              />
+              {day !== today && (
+                <HubSchedule
+                  title={dateTitle}
+                  games={board.games}
+                  onOpen={open}
+                  stale={board.stale}
+                  loading={board.pending > 0}
+                  failed={board.failed > 0}
+                />
+              )}
+              <HubRow
+                title={t("Coming up")}
+                description={t("Clear your calendar. These are worth a look.")}
+                games={diverseEvents(coming)}
                 onOpen={open}
                 stale={upcoming.stale}
               />
-            )}
-            {pitchGame && <HubPitchSpotlight game={pitchGame} active={active} onOpen={open} />}
-            {group === "all" && esportsLeagues.length > 0 && (
-              <Suspense fallback={<SportsRailSkeleton />}>
-                <EsportsMatchRail
-                  leagueKeys={esportsLeagues}
-                  active={active && !setup}
-                  refresh={refresh}
-                  onExplore={() => {
-                    setBrowsing(true);
-                    setGroup("esports");
-                    setLeagueFilter("");
-                    scrollRef.current?.scrollTo({ top: 0 });
-                  }}
+              {(group === "all" || group === "combat" || group === "boxing") && (
+                <HubRow
+                  title={t("Fight nights")}
+                  description={t("The headline events. The full card. The next big matchup.")}
+                  games={fights}
+                  onOpen={open}
+                  stale={upcoming.stale}
                 />
-              </Suspense>
-            )}
-            {day === today && (
+              )}
+              {pitchGame && <HubPitchSpotlight game={pitchGame} active={active} onOpen={open} />}
+              {group === "all" && esportsLeagues.length > 0 && (
+                <Suspense fallback={<SportsRailSkeleton />}>
+                  <EsportsMatchRail
+                    leagueKeys={esportsLeagues}
+                    active={active && !setup}
+                    refresh={refresh}
+                    onExplore={() => {
+                      setBrowsing(true);
+                      setGroup("esports");
+                      setLeagueFilter("");
+                      scrollRef.current?.scrollTo({ top: 0 });
+                    }}
+                  />
+                </Suspense>
+              )}
+              {day === today && (
+                <HubSchedule
+                  title={dateTitle}
+                  games={board.games}
+                  onOpen={open}
+                  stale={board.stale}
+                  loading={board.pending > 0}
+                  failed={board.failed > 0}
+                />
+              )}
+              {!filtered.length && (
+                <div className="sh-empty">
+                  <CalendarDays size={30} />
+                  <h2>
+                    {t(
+                      busy
+                        ? "Your sports are on their way"
+                        : "No events available for this selection",
+                    )}
+                  </h2>
+                  <p>
+                    {t(
+                      busy
+                        ? "Browse sports or set up your favorites while schedules arrive."
+                        : "Try another sport or date. Saved schedules will appear here when a feed is unavailable.",
+                    )}
+                  </p>
+                  <button className="sh-button" onClick={() => setTab("explore")}>
+                    {t("Explore sports")}
+                    <ArrowRight size={16} />
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+          {tab === "live" && (
+            <>
               <HubSchedule
-                title={dateTitle}
-                games={board.games}
+                key="live-now"
+                title={t("Live now")}
+                games={liveNow}
                 onOpen={open}
                 stale={board.stale}
-                loading={board.pending > 0}
-                failed={board.failed > 0}
+                loading={busy}
+                failed={failures > 0 || board.stale}
+                liveOnly
               />
-            )}
-            {!filtered.length && (
-              <div className="sh-empty">
-                <CalendarDays size={30} />
-                <h2>
-                  {t(
-                    busy
-                      ? "Your sports are on their way"
-                      : "No events available for this selection",
-                  )}
-                </h2>
-                <p>
-                  {t(
-                    busy
-                      ? "Browse sports or set up your favorites while schedules arrive."
-                      : "Try another sport or date. Saved schedules will appear here when a feed is unavailable.",
-                  )}
-                </p>
-                <button className="sh-button" onClick={() => setTab("explore")}>
-                  {t("Explore sports")}
-                  <ArrowRight size={16} />
-                </button>
-              </div>
-            )}
-          </>
-        )}
-        {tab === "live" && (
-          <>
+              {(group === "all" || group === "esports") && (
+                <Suspense fallback={<SportsRailSkeleton />}>
+                  <EsportsMatchRail
+                    liveOnly
+                    active={active && !setup}
+                    refresh={refresh}
+                    onExplore={() => {
+                      setTab("home");
+                      setBrowsing(true);
+                      setGroup("esports");
+                      setLeagueFilter("");
+                      scrollRef.current?.scrollTo({ top: 0 });
+                    }}
+                  />
+                </Suspense>
+              )}
+            </>
+          )}
+          {tab === "schedule" && group !== "esports" && (
             <HubSchedule
-              key="live-now"
-              title={t("Live now")}
-              games={liveNow}
+              title={dateTitle}
+              games={board.games}
               onOpen={open}
               stale={board.stale}
-              loading={busy}
-              failed={failures > 0 || board.stale}
-              liveOnly
+              loading={board.pending > 0}
+              failed={board.failed > 0}
             />
-            {(group === "all" || group === "esports") && (
-              <Suspense fallback={<SportsRailSkeleton />}>
-                <EsportsMatchRail
-                  liveOnly
-                  active={active && !setup}
-                  refresh={refresh}
-                  onExplore={() => {
-                    setTab("home");
-                    setBrowsing(true);
-                    setGroup("esports");
-                    setLeagueFilter("");
-                    scrollRef.current?.scrollTo({ top: 0 });
-                  }}
-                />
-              </Suspense>
-            )}
-          </>
-        )}
-        {tab === "schedule" && group !== "esports" && (
-          <HubSchedule
-            title={dateTitle}
-            games={board.games}
-            onOpen={open}
-            stale={board.stale}
-            loading={board.pending > 0}
-            failed={board.failed > 0}
-          />
-        )}
-        {tab === "hot" && (
-          <Suspense fallback={<SportsHotEventsSkeleton />}>
-            <HotEvents
-              seed={all}
-              active={active && !setup}
-              refresh={refresh}
-              favourites={fav.teams}
-              onOpen={open}
-              onExplore={() => setTab("explore")}
+          )}
+          {tab === "hot" && (
+            <Suspense fallback={<SportsHotEventsSkeleton />}>
+              <HotEvents
+                seed={all}
+                active={active && !setup}
+                refresh={refresh}
+                favourites={fav.teams}
+                onOpen={open}
+                onExplore={() => setTab("explore")}
+              />
+            </Suspense>
+          )}
+          {tab === "explore" && (
+            <SportsExplorer
+              onSport={(key) => {
+                setBrowsing(true);
+                setGroup(key);
+                setLeagueFilter("");
+                setTab("home");
+                scrollRef.current?.scrollTo({ top: 0 });
+              }}
             />
-          </Suspense>
-        )}
-        {tab === "explore" && (
-          <SportsExplorer
-            onSport={(key) => {
-              setBrowsing(true);
-              setGroup(key);
-              setLeagueFilter("");
-              setTab("home");
-              scrollRef.current?.scrollTo({ top: 0 });
-            }}
-          />
-        )}
+          )}
+        </SoftSwap>
         <footer className="sh-footer">
           <span>{t("Schedules and scores: ESPN · TheSportsDB")}</span>
           <span>{t("Coverage varies by league. Streams depend on your available sources.")}</span>

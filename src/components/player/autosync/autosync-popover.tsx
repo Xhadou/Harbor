@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import {
   Check,
   ChevronDown,
@@ -209,7 +210,7 @@ export function AutosyncPopover({ handle }: { handle: AutoSyncHandle }) {
         </button>
 
         {open && hasPanel && (
-          <div className="absolute top-full mt-2 w-[min(88vw,360px)] rounded-md bg-elevated p-3 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none">
+          <SoftDiv className="absolute top-full mt-2 w-[min(88vw,360px)] rounded-md bg-elevated p-3 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none">
             <span className="absolute -top-1.5 start-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-s border-t border-edge bg-elevated" />
             <button
               type="button"
@@ -244,7 +245,7 @@ export function AutosyncPopover({ handle }: { handle: AutoSyncHandle }) {
               onRevert={handle.revert}
               onKeep={() => setDismissed(true)}
             />
-          </div>
+          </SoftDiv>
         )}
       </div>
     </div>

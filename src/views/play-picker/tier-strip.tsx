@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Info, Zap } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -127,7 +128,7 @@ function QualityDisclaimer() {
       {open &&
         pos &&
         createPortal(
-          <div
+          <SoftDiv
             style={{ top: pos.top, left: pos.left, width: 320 }}
             className="pointer-events-none fixed z-[145] flex flex-col gap-2 rounded-xl border border-edge bg-elevated/97 px-4 py-3.5 text-start shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)] animate-popover-in"
           >
@@ -141,7 +142,7 @@ function QualityDisclaimer() {
               Harbor pushes obvious mismatches down the ranking, but if a top result looks
               suspicious, scroll the source list or pick the Theater Capture tier instead.
             </p>
-          </div>,
+          </SoftDiv>,
           document.body,
         )}
     </span>

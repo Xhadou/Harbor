@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Check, Plus } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import publicmetadbLogo from "@/assets/publicmetadb.svg";
@@ -204,9 +205,12 @@ export function AddToPmdbButton({
         </button>
       </HoverTooltip>
       {error && (
-        <div className="absolute start-0 top-full z-40 mt-1.5 whitespace-nowrap rounded-lg bg-danger px-2.5 py-1 text-[11.5px] font-semibold text-white shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
+        <SoftDiv
+          data-arrives="pop"
+          className="absolute start-0 top-full z-40 mt-1.5 whitespace-nowrap rounded-lg bg-danger px-2.5 py-1 text-[11.5px] font-semibold text-white shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
+        >
           {t(error)}
-        </div>
+        </SoftDiv>
       )}
     </div>
   );

@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { ArrowLeft } from "lucide-react";
 import { Search } from "@/components/icons/search-icon";
 import { UiIcon } from "@/components/ui-icon";
@@ -357,13 +358,14 @@ export function TogetherButton({
         trigger
       )}
       {ownsModal && !cleanModal && (
-        <div
+        <SoftDiv
+          data-arrives="pop"
           className={`harbor-wt-modal absolute z-50 ${
             above ? "bottom-[calc(100%-1px)] start-0" : "end-0 top-[calc(100%-1px)]"
           }`}
         >
           <TogetherPopover placement={popoverPlacement} connectStyle={connectStyle} />
-        </div>
+        </SoftDiv>
       )}
       {ownsModal && cleanModal && <TogetherModalShell />}
     </div>

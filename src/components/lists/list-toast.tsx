@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Check, CircleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -32,7 +33,7 @@ export function ListToastHost() {
   if (!toast) return null;
 
   return createPortal(
-    <div
+    <SoftDiv
       role={toast.tone === "error" ? "alert" : "status"}
       style={{
         bottom: "calc(1.5rem)",
@@ -52,7 +53,7 @@ export function ListToastHost() {
         </span>
         <span className="text-[12.5px] font-medium text-ink">{toast.text}</span>
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }
