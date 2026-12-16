@@ -18,7 +18,13 @@
   cursor: pointer;
   transition:
     background-color 160ms ease,
-    border-color 160ms ease;
+    border-color 160ms ease,
+    opacity 200ms ease;
+}
+
+/* The open panel stands where the button is. */
+.queue-basket-trigger[aria-expanded="true"] {
+  opacity: 0;
 }
 
 .queue-basket-trigger:dir(ltr) {
@@ -91,8 +97,9 @@
 .queue-basket-dialog {
   position: fixed;
   inset: auto;
-  inset-inline-end: 1rem;
-  bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+  /* Over the queue button's own corner, so it covers the button it grows from. */
+  inset-inline-end: 24px;
+  bottom: 88px;
   width: min(30rem, calc(100vw - 2rem));
   max-width: none;
   max-height: 80dvh;
@@ -104,8 +111,14 @@
   background: rgb(0 0 0 / 45%);
 }
 
+/* It grows out of the queue button it was opened from. */
 .queue-basket-dialog[open] {
-  animation: queue-basket-trigger-enter 180ms ease-out;
+  transform-origin: bottom right;
+  animation: queue-basket-panel-enter 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.queue-basket-dialog[open]:dir(rtl) {
+  transform-origin: bottom left;
 }
 
 .queue-basket-row[data-dragging="true"] {
@@ -139,6 +152,56 @@
   box-shadow:
     0 16px 40px rgb(0 0 0 / 35%),
     0 0 0 2px #ef4444;
+}
+
+.queue-row-art {
+  position: relative;
+  display: flex;
+  flex: 0 0 104px;
+  align-items: center;
+  justify-content: center;
+  width: 104px;
+  height: 60px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--color-canvas);
+  color: var(--color-ink-subtle);
+  cursor: pointer;
+}
+
+.queue-row-art:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.queue-row-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.queue-row-art__play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 45%);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.queue-row-art:hover .queue-row-art__play,
+.queue-row-art:focus-visible .queue-row-art__play {
+  opacity: 1;
+}
+
+@keyframes queue-basket-panel-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(12px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
