@@ -148,6 +148,7 @@ export function SourceFolderCard({
     <>
       <button
         type="button"
+        data-opens-page
         onClick={handleClick}
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}

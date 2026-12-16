@@ -300,6 +300,7 @@ function WinnerRow({
                 {settings.tmdbKey ? (
                   <button
                     type="button"
+                    data-opens-page="link"
                     onClick={() => onRecipientClick(r)}
                     disabled={resolving}
                     className="text-start transition-colors hover:text-ink disabled:cursor-default disabled:hover:text-ink-muted"
@@ -321,6 +322,7 @@ function WinnerRow({
                 {n.imdb ? (
                   <button
                     type="button"
+                    data-opens-page="link"
                     onClick={() => onNomineeClick(n)}
                     className="text-start transition-colors hover:text-ink-muted"
                   >

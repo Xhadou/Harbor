@@ -100,6 +100,7 @@ export function DownloadsButton() {
             <span className="text-[13.5px] font-semibold text-ink">{t("Downloads")}</span>
             <button
               type="button"
+              data-opens-page="link"
               onClick={() => {
                 setOpen(false);
                 setView("downloads");

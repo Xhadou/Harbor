@@ -103,6 +103,7 @@ function CountryTile({ iso, name }: { iso: string; name: string }) {
   return (
     <button
       type="button"
+      data-opens-page
       onClick={() => openFilter({ kind: "country", mediaType: "movie", name, iso })}
       className="group relative aspect-[5/4] w-full cursor-pointer overflow-hidden rounded-2xl border border-edge-soft bg-elevated text-start transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] hover:-translate-y-1"
     >

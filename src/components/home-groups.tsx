@@ -15,6 +15,7 @@ export function HomeGroups({ title, groups }: { title?: string; groups: LibraryG
           key={group.id}
           type="button"
           aria-label={group.name}
+          data-opens-page
           onClick={() => {
             sessionStorage.setItem("harbor.library.open-group", group.id);
             localStorage.setItem("harbor.library.tab", "groups");

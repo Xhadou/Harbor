@@ -583,12 +583,13 @@ function openingPageKey(stack: Frame[]): string | null {
 const PICKER_CHANGE_CLASS = "mac-picker-vt";
 
 /**
- * On the root while Settings opens or closes, beside `data-settings-vt` saying which.
- * Opened from the sidebar's gear it grows out of it (page-opening.ts); opened any other
- * way it has nothing to grow from, and comes and goes as a slow fade instead.
+ * On the root while a page is gone into or come back out of (Settings included), beside
+ * `data-drill-vt` saying which. Where there is something to grow from it grows out of it
+ * (page-opening.ts); with nothing, it comes and goes as a slow fade instead. The sidebar's
+ * sections, which replace each other, keep the quick cross-fade.
  */
-const SETTINGS_CHANGE_CLASS = "mac-settings-vt";
-const SETTINGS_DIRECTION = "data-settings-vt";
+const DRILL_CHANGE_CLASS = "mac-drill-vt";
+const DRILL_DIRECTION = "data-drill-vt";
 
 /** On the root while a page gives way to the player opening over the whole window. */
 const PLAYER_CHANGE_CLASS = "mac-player-vt";
@@ -791,7 +792,6 @@ export function ViewProvider({ children }: { children: ReactNode }) {
     const opening = pageOpening(openingPageKey(from), () => openingPageKey(stackRef.current));
     const isPicker = (stack: Frame[]) => stack[stack.length - 1]?.kind === "picker";
     const isSettings = (stack: Frame[]) => stack[stack.length - 1]?.kind === "settings";
-    const isPerson = (stack: Frame[]) => stack[stack.length - 1]?.kind === "person";
     const fromPicker = isPicker(from);
     const fromSettings = isSettings(from);
     commitWithPageTransition(
@@ -807,16 +807,17 @@ export function ViewProvider({ children }: { children: ReactNode }) {
         else if (changed && (fromPicker || isPicker(stackRef.current)))
           document.documentElement.classList.add(PICKER_CHANGE_CLASS);
         const toSettings = isSettings(stackRef.current);
-        // A person's page opened or left with nothing to grow from or close into (a
-        // director's name, a menu) takes the same slow fade as Settings.
-        const deeper = stackRef.current.length > from.length;
-        const personInOrOut =
-          (deeper && isPerson(stackRef.current)) ||
-          (stackRef.current.length < from.length && isPerson(from));
-        if (changed && (fromSettings !== toSettings || personInOrOut)) {
-          document.documentElement.classList.add(SETTINGS_CHANGE_CLASS);
-          const opening = fromSettings !== toSettings ? toSettings : deeper;
-          document.documentElement.setAttribute(SETTINGS_DIRECTION, opening ? "open" : "close");
+        const settingsInOrOut = fromSettings !== toSettings;
+        // The source picker and the player have their own time, with the sidebar's slide.
+        const pageInOrOut =
+          !toPlayer &&
+          !fromPicker &&
+          !isPicker(stackRef.current) &&
+          stackRef.current.length !== from.length;
+        if (changed && (settingsInOrOut || pageInOrOut)) {
+          document.documentElement.classList.add(DRILL_CHANGE_CLASS);
+          const opening = settingsInOrOut ? toSettings : stackRef.current.length > from.length;
+          document.documentElement.setAttribute(DRILL_DIRECTION, opening ? "open" : "close");
         }
         return changed;
       },
@@ -828,9 +829,9 @@ export function ViewProvider({ children }: { children: ReactNode }) {
           document.documentElement.classList.remove(
             PICKER_CHANGE_CLASS,
             PLAYER_CHANGE_CLASS,
-            SETTINGS_CHANGE_CLASS,
+            DRILL_CHANGE_CLASS,
           );
-          document.documentElement.removeAttribute(SETTINGS_DIRECTION);
+          document.documentElement.removeAttribute(DRILL_DIRECTION);
         },
       },
     );

@@ -39,6 +39,7 @@ function CuratedListTile({ list }: { list: CuratedList }) {
   return (
     <button
       type="button"
+      data-opens-page
       onClick={() => openCuratedList(list.id)}
       aria-label={`${t(list.curator)}: ${t(list.title)}`}
       className="group relative aspect-[5/4] min-h-[196px] w-full cursor-pointer overflow-hidden rounded-2xl border border-edge-soft bg-elevated text-start transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] hover:-translate-y-1"

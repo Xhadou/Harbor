@@ -49,6 +49,7 @@ export function AwardChips({
           <button
             key={c.type}
             type="button"
+            data-opens-page="link"
             onClick={(e) => {
               e.stopPropagation();
               openAward(c.type);

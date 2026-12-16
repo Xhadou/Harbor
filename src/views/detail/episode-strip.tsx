@@ -361,6 +361,7 @@ function EpisodeStripCard({
           <HoverTooltip label={t("Episode details")} align="center" className="shrink-0">
             <button
               type="button"
+              data-opens-page="link"
               onClick={() => openEpisodeDetail(meta.id, ep.seasonNumber, ep.episodeNumber, meta)}
               aria-label={t("Episode details")}
               className="flex items-center justify-center rounded-full p-1.5 text-ink-subtle transition-colors hover:bg-elevated hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"

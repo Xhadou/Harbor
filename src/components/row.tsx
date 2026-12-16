@@ -21,6 +21,7 @@ import { useT, useUiLanguage, isRtl as checkRtl } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { MAC_ROW_GAP, macRowFit } from "@/lib/mac-row-fit";
 import { isMacDesktop } from "@/lib/platform";
+import { noteOpeningPress } from "@/lib/page-opening";
 import { useViewActions } from "@/lib/view";
 import { resetPosterDock as resetPosterDockItems, updatePosterDock } from "@/lib/poster-dock";
 import { scrollDeltaToRevealCard } from "@/lib/poster-backdrop-expansion";
@@ -1188,7 +1189,11 @@ export function Row({
               {onViewAll && (
                 <button
                   type="button"
-                  onClick={onViewAll}
+                  onClick={() => {
+                    // The page opens out of this row's cards (page-opening.ts).
+                    if (trackRef.current) noteOpeningPress(trackRef.current);
+                    onViewAll();
+                  }}
                   className={`mac-type-small group/va inline-flex shrink-0 items-center gap-1 text-[12.5px] font-medium transition-colors ${viewAllClassName}`}
                 >
                   {t(viewAllLabel)}

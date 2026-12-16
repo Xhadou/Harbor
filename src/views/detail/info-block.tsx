@@ -204,6 +204,7 @@ export function InfoBlock({ detail, isAnime = false }: { detail: TmdbDetail; isA
                       <span key={c.label} className="flex items-center">
                         <button
                           type="button"
+                          data-opens-page="link"
                           onClick={c.onClick}
                           className="rounded-md text-ink underline-offset-4 transition-colors hover:text-accent hover:underline"
                         >

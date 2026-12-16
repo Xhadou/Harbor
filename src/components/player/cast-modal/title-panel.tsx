@@ -1,3 +1,4 @@
+import { useGlideOpen } from "@/lib/glide-height";
 import { isMacDesktop } from "@/lib/platform";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { Play } from "@/components/icons/play-filled";
@@ -59,8 +60,8 @@ export function TitlePanel({
 }) {
   const t = useT();
   const { detail, loading, needsKey } = useTitleDetail(meta, tmdbKey, true);
-  const [expanded, setExpanded] = useState(false);
   const overviewRef = useRef<HTMLParagraphElement>(null);
+  const more = useGlideOpen(overviewRef);
   const [overviewClamped, setOverviewClamped] = useState(false);
 
   const title = detail?.title ?? meta.name ?? "";
@@ -135,13 +136,13 @@ export function TitlePanel({
 
   useLayoutEffect(() => {
     const el = overviewRef.current;
-    if (!el || expanded) return;
+    if (!el || more.shown) return;
     const measure = () => setOverviewClamped(el.scrollHeight > el.clientHeight + 1);
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [overview, expanded]);
+  }, [overview, more.shown]);
 
   useEffect(() => {
     onBackdrop?.(detail?.backdrop ?? meta.background ?? null);
@@ -278,17 +279,17 @@ export function TitlePanel({
         <div className="max-w-3xl px-0.5">
           <p
             ref={overviewRef}
-            className={`text-[15.5px] leading-relaxed text-white/78 ${expanded ? "" : "line-clamp-3"}`}
+            className={`text-[15.5px] leading-relaxed text-white/78 ${more.shown ? "" : "line-clamp-3"}`}
           >
             {overview}
           </p>
           {overviewClamped && (
             <button
               type="button"
-              onClick={() => setExpanded((v) => !v)}
+              onClick={() => more.toggle()}
               className="mt-1 text-[12.5px] font-semibold text-white/55 transition-colors hover:text-white/90"
             >
-              {expanded ? t("Show less") : t("Read more")}
+              {more.open ? t("Show less") : t("Read more")}
             </button>
           )}
         </div>

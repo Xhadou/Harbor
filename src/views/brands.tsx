@@ -198,6 +198,7 @@ export function BrandsView({ brand }: { brand: BrandKind }) {
               />
               <button
                 type="button"
+                data-opens-page="link"
                 onClick={() => openBrand(b)}
                 className="flex flex-col gap-1 text-start"
               >

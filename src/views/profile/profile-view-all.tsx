@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Award, X } from "lucide-react";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
@@ -43,7 +44,7 @@ export function ProfileViewAll({
   }, [onClose]);
 
   return createPortal(
-    <div
+    <SoftDiv
       className="animate-fade-in fixed inset-0 z-[175] flex items-stretch justify-center bg-canvas/85 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
@@ -73,7 +74,7 @@ export function ProfileViewAll({
           )}
         </div>
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

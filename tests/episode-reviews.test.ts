@@ -116,6 +116,9 @@ test("a spoiler review hides its title along with its body", () => {
       },
       "@/components/hover-tooltip": { HoverTooltip: ({ children }: any) => children },
       "@/components/modal-shell": {},
+      "@/lib/glide-height": {
+        useGlideOpen: () => ({ open: false, shown: false, toggle: () => {}, reset: () => {} }),
+      },
       "@/lib/i18n": { useT: () => (text: string) => text },
       "@/lib/window": { openUrl: () => {} },
       "@/lib/episode-reviews": {},
@@ -307,6 +310,9 @@ test("'Translate all' covers the reviews on screen, minus spoilers still hidden"
     "lucide-react": new Proxy({}, { get: () => icon }),
     "@/components/hover-tooltip": {},
     "@/components/modal-shell": {},
+    "@/lib/glide-height": {
+      useGlideOpen: () => ({ open: false, shown: false, toggle: () => {}, reset: () => {} }),
+    },
     "@/lib/i18n": {},
     "@/lib/window": {},
     "@/lib/episode-reviews": {},
@@ -389,6 +395,9 @@ test("Longest drains review pagination before presenting the sorted result", asy
       "@/components/modal-shell": {
         ModalShell: ({ children }: any) => React.createElement("div", null, children),
         useModalExit: (onClose: () => void) => ({ closing: false, close: onClose }),
+      },
+      "@/lib/glide-height": {
+        useGlideOpen: () => ({ open: false, shown: false, toggle: () => {}, reset: () => {} }),
       },
       "@/lib/i18n": { useT: () => (text: string) => text },
       "@/lib/window": { openUrl: () => {} },

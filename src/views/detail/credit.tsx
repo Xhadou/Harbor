@@ -16,6 +16,7 @@ export function Credit({ label, people }: { label: string; people: PersonRef[] }
               {resolved ? (
                 <button
                   data-person-card
+                  data-opens-page="link"
                   onClick={() => openPerson(p.id)}
                   className="cursor-pointer rounded text-ink underline-offset-4 transition-colors hover:text-accent hover:underline"
                 >

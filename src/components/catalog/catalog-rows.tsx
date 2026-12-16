@@ -1,4 +1,3 @@
-import { ChevronRight } from "lucide-react";
 import { memo, useMemo } from "react";
 import { LazyMount } from "@/components/lazy-mount";
 import { PickCard } from "@/components/pick-card";
@@ -84,34 +83,6 @@ function isBuiltInCatalogRow(key: string): boolean {
   );
 }
 
-function RowTitle({
-  row,
-  title,
-  kids = false,
-}: {
-  row: CatalogRow;
-  title: string;
-  kids?: boolean;
-}) {
-  const t = useT();
-  const { openGrid } = useViewActions();
-  if (!row.fetcher) return <>{title}</>;
-  return (
-    <button
-      onClick={() => openGrid({ title, fetcher: row.fetcher!, initial: row.metas, initialPage: 0 })}
-      className={`group/see inline-flex items-center gap-1.5 transition-colors ${
-        kids ? "text-[#0e3a43] hover:text-[#1f8f88]" : "text-ink hover:text-ink-muted"
-      }`}
-    >
-      {title}
-      <span className="inline-flex items-center gap-0.5 text-[12px] font-medium text-ink-subtle opacity-0 transition-opacity duration-200 group-hover/see:opacity-100">
-        {t("See all")}
-        <ChevronRight size={14} strokeWidth={2.4} className="dir-icon" />
-      </span>
-    </button>
-  );
-}
-
 // Memoized for the same reason as the home rows: these views re-render while their rows load, and
 // rebuilding the whole row tree each time cascades into every card. Callers pass stable props
 // (memoized rows, useCallback handlers, string prefixes).
@@ -164,7 +135,7 @@ export const CatalogRows = memo(function CatalogRows({
         const rowEl =
           row.variant === "rank" ? (
             <Row
-              title={<RowTitle row={row} title={title} kids={kids} />}
+              title={title}
               titleClassName={kids ? "text-[#0e3a43]" : "text-ink"}
               titleScale={kids ? 1.28 : 1}
               min={216}
@@ -179,7 +150,7 @@ export const CatalogRows = memo(function CatalogRows({
             </Row>
           ) : (
             <Row
-              title={<RowTitle row={row} title={title} kids={kids} />}
+              title={title}
               titleClassName={kids ? "text-[#0e3a43]" : "text-ink"}
               titleScale={kids ? 1.28 : 1}
               {...posterRow}

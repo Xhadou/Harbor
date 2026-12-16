@@ -38,6 +38,7 @@ function FranchiseTile({ franchise, tmdbKey }: { franchise: Franchise; tmdbKey: 
   return (
     <button
       type="button"
+      data-opens-page
       onClick={open}
       className="group relative block aspect-[16/10] w-full overflow-hidden rounded-3xl ring-2 ring-white shadow-[0_14px_34px_-16px_rgba(20,40,60,0.5)] transition duration-300 ease-out hover:-translate-y-1.5 hover:shadow-[0_22px_46px_-16px_rgba(20,40,60,0.6)] active:scale-[0.98]"
     >

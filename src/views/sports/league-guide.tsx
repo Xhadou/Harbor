@@ -1,3 +1,4 @@
+import { growInto } from "@/lib/glide-height";
 import { TeamProfileLink } from "./team-profile-link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, LoaderCircle, Search, X } from "lucide-react";
@@ -260,7 +261,12 @@ export function LeagueGuide({ league, onClose }: { league: LeagueDef; onClose: (
               </label>
               <LeagueGuideAthletes athletes={athletes.slice(0, limit)} league={league} />
               {athletes.length > limit && (
-                <button className="sh-button mt-4" onClick={() => setLimit((count) => count + 60)}>
+                <button
+                  className="sh-button mt-4"
+                  onClick={(e) =>
+                    growInto(e.currentTarget.parentElement, () => setLimit((count) => count + 60))
+                  }
+                >
                   {t("Show more")}
                 </button>
               )}
@@ -330,7 +336,12 @@ export function LeagueGuide({ league, onClose }: { league: LeagueDef; onClose: (
                 ))}
               </div>
               {teams.length > limit && (
-                <button className="sh-button mt-4" onClick={() => setLimit((count) => count + 60)}>
+                <button
+                  className="sh-button mt-4"
+                  onClick={(e) =>
+                    growInto(e.currentTarget.parentElement, () => setLimit((count) => count + 60))
+                  }
+                >
                   {t("Show more")}
                 </button>
               )}

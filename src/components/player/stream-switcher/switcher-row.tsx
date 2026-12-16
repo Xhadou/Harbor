@@ -1,3 +1,4 @@
+import { useGlideOpen } from "@/lib/glide-height";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, Loader2 } from "lucide-react";
 import { AddonLogo } from "@/components/addon-logo";
@@ -69,9 +70,9 @@ export function SwitcherRow({
   match?: "same" | "close" | null;
 }) {
   const t = useT();
-  const [expanded, setExpanded] = useState(false);
   const [overflows, setOverflows] = useState(false);
   const descRef = useRef<HTMLParagraphElement>(null);
+  const more = useGlideOpen(descRef);
 
   const addonId = isCurrent && currentAddon ? currentAddon.id : stream.addonId;
   const addonName =
@@ -93,11 +94,11 @@ export function SwitcherRow({
   const facts = isMacDesktop();
 
   useLayoutEffect(() => {
-    if (expanded) return;
+    if (more.shown) return;
     const el = descRef.current;
     if (!el) return;
     setOverflows(el.scrollHeight > el.clientHeight + 1);
-  }, [description, expanded]);
+  }, [description, more.shown]);
 
   return (
     <li>
@@ -133,7 +134,7 @@ export function SwitcherRow({
               <p
                 ref={descRef}
                 className={`whitespace-pre-line text-[12.5px] leading-snug text-ink-muted ${
-                  expanded ? "" : "line-clamp-2"
+                  more.shown ? "" : "line-clamp-2"
                 }`}
               >
                 {description}
@@ -144,15 +145,15 @@ export function SwitcherRow({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  setExpanded((v) => !v);
+                  more.toggle();
                 }}
                 className="mt-0.5 inline-flex w-fit items-center gap-1 text-[11.5px] font-semibold text-ink-subtle transition-colors hover:text-ink"
               >
-                {expanded ? t("Show less") : t("Show more")}
+                {more.open ? t("Show less") : t("Show more")}
                 <ChevronDown
                   size={12}
                   strokeWidth={2.4}
-                  className={`transition-transform duration-200 motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`}
+                  className={`transition-transform duration-200 motion-reduce:transition-none ${more.open ? "rotate-180" : ""}`}
                 />
               </button>
             )}

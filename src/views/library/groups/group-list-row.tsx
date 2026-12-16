@@ -1,3 +1,4 @@
+import { SoftSwap } from "@/components/soft-swap";
 import { useEffect, useRef, useState } from "react";
 import { PickCard } from "@/components/pick-card";
 import { Row } from "@/components/row";
@@ -83,25 +84,27 @@ export function GroupListRow({
           {t("Back to group")}
         </button>
       )}
-      {expanded ? (
-        <>
-          <h2 className="text-xl font-semibold text-ink">{list.name}</h2>
-          <div
-            className="grid gap-5"
-            style={{ gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))" }}
-          >
-            {page.items.map((meta) => (
+      <SoftSwap swapKey={expanded ? "all" : "row"} className="flex flex-col gap-3">
+        {expanded ? (
+          <>
+            <h2 className="text-xl font-semibold text-ink">{list.name}</h2>
+            <div
+              className="grid gap-5"
+              style={{ gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))" }}
+            >
+              {page.items.map((meta) => (
+                <PickCard key={`${meta.type}:${meta.id}`} meta={meta} />
+              ))}
+            </div>
+          </>
+        ) : (
+          <Row title={list.name} onViewAll={onExpand}>
+            {page.items.slice(0, 20).map((meta) => (
               <PickCard key={`${meta.type}:${meta.id}`} meta={meta} />
             ))}
-          </div>
-        </>
-      ) : (
-        <Row title={list.name} onViewAll={onExpand}>
-          {page.items.slice(0, 20).map((meta) => (
-            <PickCard key={`${meta.type}:${meta.id}`} meta={meta} />
-          ))}
-        </Row>
-      )}
+          </Row>
+        )}
+      </SoftSwap>
       {loading && (
         <p role="status" className="text-sm text-ink-muted">
           {t("Loading…")}

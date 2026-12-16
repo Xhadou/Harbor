@@ -27,6 +27,10 @@ import { isMacDesktop } from "./platform";
  * a Top 10 card, a Continue Watching card, a streaming service's tile and the
  * hero all work the same way. A page opened by anything else (the sidebar, a
  * search result, the keyboard with nothing pressed) keeps the plain cross-fade.
+ *
+ * A text link or a pill (`data-opens-page="link"`) grows into the page without
+ * its own picture: scaled up to the window, its words would flash by as giant
+ * letters.
  */
 
 const NAME = "mac-page-open";
@@ -81,12 +85,25 @@ const STEPS_ID = "mac-open-steps";
 
 type Bezier = [number, number, number, number];
 type Box = { left: number; top: number; width: number; height: number };
-type Plan = { direction: "open" | "close"; card: Box; page: Box };
+type Plan = { direction: "open" | "close"; card: Box; page: Box; bare: boolean };
 type Step = { offset: number; transform: string; opacity?: number };
 
-type Origin = { picture: WeakRef<HTMLElement>; again: string | null };
+/** `label` finds a `data-opens-page` part again on a page rebuilt on the way back. */
+type Origin = {
+  picture: WeakRef<HTMLElement>;
+  again: string | null;
+  label: string | null;
+  bare: boolean;
+};
 
-let pressed: { picture: HTMLElement; again: string | null; at: number } | null = null;
+type Press = {
+  picture: HTMLElement;
+  again: string | null;
+  label: string | null;
+  bare: boolean;
+  at: number;
+};
+let pressed: Press | null = null;
 let watching = false;
 let marked: HTMLElement | null = null;
 /** What each open page came out of, by the page's key. */
@@ -112,6 +129,8 @@ export function watchOpeningPresses(): void {
           origin.closest(ORIGIN_CARD)?.querySelector<HTMLElement>(ORIGIN_PICTURE) ??
           origin,
         again: origin.matches(ORIGIN_ONLY_ONE) ? ORIGIN_ONLY_ONE : null,
+        label: origin.matches("[data-opens-page]") ? labelOf(origin) : null,
+        bare: origin.getAttribute("data-opens-page") === "link",
         at: performance.now(),
       };
     },
@@ -120,12 +139,19 @@ export function watchOpeningPresses(): void {
 }
 
 /**
- * Notes a press the document never saw: a native control (the sidebar's Settings
- * gear), drawn by the page as `picture`, an element standing where the control is.
+ * Notes what a page opens out of when the press alone does not say: a native
+ * control (the sidebar's Settings gear), drawn by the page as `picture`, an
+ * element standing where the control is; or a row whose "View all" was pressed,
+ * which opens out of the row's cards.
  */
 export function noteOpeningPress(picture: HTMLElement): void {
   if (!isMacDesktop()) return;
-  pressed = { picture, again: null, at: performance.now() };
+  pressed = { picture, again: null, label: null, bare: false, at: performance.now() };
+}
+
+/** What a part says, to know it again. */
+function labelOf(el: Element): string | null {
+  return el.textContent?.trim() || el.getAttribute("aria-label");
 }
 
 function mark(el: HTMLElement): void {
@@ -198,8 +224,12 @@ function originOnScreen(origin: Origin | undefined): HTMLElement | null {
   if (!origin) return null;
   const picture = origin.picture.deref();
   if (picture && onScreen(picture)) return picture;
-  if (!origin.again) return null;
-  return [...document.querySelectorAll<HTMLElement>(origin.again)].find(onScreen) ?? null;
+  if (origin.again) {
+    return [...document.querySelectorAll<HTMLElement>(origin.again)].find(onScreen) ?? null;
+  }
+  if (!origin.label) return null;
+  const parts = document.querySelectorAll<HTMLElement>(".harbor-layer-active [data-opens-page]");
+  return [...parts].find((el) => labelOf(el) === origin.label && onScreen(el)) ?? null;
 }
 
 function boxOf(el: Element): Box {
@@ -264,7 +294,14 @@ function steps(plan: Plan): { frame: Step[]; page: Step[]; card: Step[] } {
     card.push({
       offset: t,
       transform: `scale(${cardCover / sx}, ${cardCover / sy})`,
-      opacity: opening ? 1 - fade(t, 0.26, 0.4) : fade(t, 0.22, 0.72),
+      // A link's picture only shows as the frame lands on it.
+      opacity: plan.bare
+        ? opening
+          ? 0
+          : fade(t, 0.86, 1)
+        : opening
+          ? 1 - fade(t, 0.26, 0.4)
+          : fade(t, 0.22, 0.72),
     });
   }
   return { frame, page, card };
@@ -311,6 +348,8 @@ export function pageOpening(
   if (!isMacDesktop()) return undefined;
   let leaving: "card" | "page" | null = null;
   let again: string | null = null;
+  let label: string | null = null;
+  let bare = false;
   /** Where the thing being left was, measured before the page changed under it. */
   let leftAt: Box | null = null;
   let plan: Plan | null = null;
@@ -321,6 +360,8 @@ export function pageOpening(
       if (press && performance.now() - press.at < PRESS_FRESH_MS && onScreen(press.picture)) {
         leftAt = boxOf(press.picture);
         again = press.again;
+        label = press.label;
+        bare = press.bare;
         mark(press.picture);
         leaving = "card";
         return;
@@ -341,14 +382,15 @@ export function pageOpening(
       if (leaving === "card") {
         const key = toKey();
         if (!left || !key || !leftAt) return;
-        openedFrom.set(key, { picture: new WeakRef(left), again });
+        openedFrom.set(key, { picture: new WeakRef(left), again, label, bare });
         mark(page);
-        plan = { direction: "open", card: leftAt, page: boxOf(page) };
+        plan = { direction: "open", card: leftAt, page: boxOf(page), bare };
       } else if (leaving === "page") {
-        const card = originOnScreen(fromKey ? openedFrom.get(fromKey) : undefined);
-        if (!card || !leftAt) return;
+        const origin = fromKey ? openedFrom.get(fromKey) : undefined;
+        const card = originOnScreen(origin);
+        if (!origin || !card || !leftAt) return;
         mark(card);
-        plan = { direction: "close", card: boxOf(card), page: leftAt };
+        plan = { direction: "close", card: boxOf(card), page: leftAt, bare: origin.bare };
       } else {
         return;
       }

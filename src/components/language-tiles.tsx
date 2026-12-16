@@ -75,6 +75,7 @@ function LanguageTile({ lang }: { lang: Lang }) {
   return (
     <button
       type="button"
+      data-opens-page
       onClick={() =>
         openFilter({ kind: "language", mediaType: "tv", name: lang.name, iso: lang.iso })
       }

@@ -197,6 +197,7 @@ export function EpisodeRow({
       <HoverTooltip label={t("Episode details")} align="center" className="shrink-0 self-center">
         <button
           type="button"
+          data-opens-page="link"
           onClick={() => openEpisodeDetail(meta.id, ep.seasonNumber, ep.episodeNumber, meta)}
           aria-label={t("Episode details")}
           className="flex h-10 w-10 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-elevated hover:text-ink"
