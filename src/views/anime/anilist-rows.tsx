@@ -8,11 +8,12 @@ import { AnimeRowStatus } from "./anime-row-status";
 export function AnilistRows() {
   const t = useT();
   const { rails, loading, error, retry } = useAnilistAnimeRailsState();
+  const status = error || (loading && rails.length === 0);
+  if (!status && rails.length === 0) return null;
   return (
-    <>
-      {(error || (loading && rails.length === 0)) && (
-        <AnimeRowStatus title={t("Your AniList")} loading={loading} onRetry={retry} />
-      )}
+    // Several rows in one block of the page, so they need the page's own gap between them.
+    <div className="flex flex-col gap-12">
+      {status && <AnimeRowStatus title={t("Your AniList")} loading={loading} onRetry={retry} />}
       {rails.map((rail) => {
         const label =
           rail.key === "recommended"
@@ -41,6 +42,6 @@ export function AnilistRows() {
           </div>
         );
       })}
-    </>
+    </div>
   );
 }
