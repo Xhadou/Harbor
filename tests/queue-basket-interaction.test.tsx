@@ -60,7 +60,7 @@ async function setup(extraDependencies: Record<string, unknown> = {}) {
     "@/hooks/use-queue-surface": { useQueueSurface: () => true },
     "@/lib/i18n": { useT: () => (key: string) => key },
     "./queue-basket.css": {},
-    "./queue-clear-confirm": { QueueClearConfirm: empty },
+    "./queue-row-art": { QueueRowArt: empty },
     "@/lib/queue": {
       useQueue: () =>
         React.useSyncExternalStore(
@@ -274,6 +274,27 @@ test("canceling an activated touch drag outside never removes an item", async (t
     assert.equal(document.querySelector(".queue-basket-drag-preview"), null);
   } finally {
     t.mock.timers.reset();
+    await h.cleanup();
+  }
+});
+
+test("clearing is confirmed inside the panel before anything is removed", async () => {
+  const h = await setup();
+  const press = (label: string) =>
+    React.act(() =>
+      [...document.querySelectorAll("button")]
+        .find((button) => button.textContent === label && !button.disabled)!
+        .click(),
+    );
+  try {
+    await press("Clear");
+    assert.deepEqual(h.ids(), ["a", "b", "c"]);
+    await press("Cancel");
+    assert.deepEqual(h.ids(), ["a", "b", "c"]);
+    await press("Clear");
+    await press("Clear");
+    assert.deepEqual(h.ids(), []);
+  } finally {
     await h.cleanup();
   }
 });

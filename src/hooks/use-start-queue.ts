@@ -1,10 +1,12 @@
 import { useCallback } from "react";
-import { getQueueStartItem } from "@/lib/queue";
+import { getQueueStartItem, type QueueItem } from "@/lib/queue";
 import { useSettings } from "@/lib/settings";
 import { usePlayerNavigation } from "@/lib/view";
 
 type StartQueueOptions = {
   resume?: boolean;
+  /** Plays this entry instead of the start or resume point. */
+  item?: QueueItem;
 };
 
 export function useStartQueue() {
@@ -12,8 +14,8 @@ export function useStartQueue() {
   const { openPicker } = usePlayerNavigation();
 
   return useCallback(
-    ({ resume = false }: StartQueueOptions = {}) => {
-      const item = getQueueStartItem(resume);
+    ({ resume = false, item: chosen }: StartQueueOptions = {}) => {
+      const item = chosen ?? getQueueStartItem(resume);
       if (!item) return false;
 
       update({ queueDrivesNav: true });
