@@ -26,6 +26,28 @@ class RatingsTest {
         assertEquals(82, r.rtCritics); assertEquals(64, r.metacritic); assertEquals(null, r.rtAudience)
     }
 
+    @Test fun omdbGivesItsImdbScore() {
+        assertEquals("8.2", Ratings.parse(obj("""{"Response":"True","imdbRating":"8.2"}"""), null).imdb)
+        assertEquals(null, Ratings.parse(obj("""{"Response":"True","imdbRating":"N/A"}"""), null).imdb)
+    }
+
+    /** The anime catalog's own number is not IMDb's, whatever field it comes in. */
+    @Test fun anAnimeCatalogsNumberIsNeverShownAsImdbs() {
+        val got = headScores("kitsu:42586", listed = "8.7", anime = AnimeScores("8.5", "8.2"), omdbImdb = null, rt = 90)
+        assertEquals(HeadScores("8.5", "8.2", 90), got)
+        assertEquals(null, headScores("kitsu:42586", "8.7", null, null, null).imdb)
+    }
+
+    @Test fun omdbsScoreComesFirst() {
+        assertEquals("8.1", headScores("kitsu:42586", "8.7", AnimeScores("8.5", "8.2"), "8.1", null).imdb)
+        assertEquals("7.1", headScores("tt1", "7.3", null, "7.1", null).imdb)
+    }
+
+    @Test fun withoutOmdbTheListedImdbScoreStands() {
+        assertEquals(HeadScores(null, "7.3", null), headScores("tt1", "7.3", null, null, null))
+        assertEquals("7.1", headScores("tt1", "", null, "7.1", null).imdb)
+    }
+
     @Test fun nothingIsEmpty() {
         assertTrue(Ratings.parse(null, null).isEmpty)
         assertTrue(Ratings.parse(obj("""{"Response":"True","Metascore":"N/A","Ratings":[]}"""), null).isEmpty)
