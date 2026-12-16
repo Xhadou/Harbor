@@ -351,3 +351,65 @@ test("base64 of any size matches the byte-by-byte encoding and round-trips", () 
     assert.deepEqual(mod.fromBase64(text), bytes, `size ${size}`);
   }
 });
+
+/** This device's settings for "me", opened against what the server last had. */
+function changedElsewhere(local: string, seen: unknown, incoming: unknown) {
+  const h = loadSection({ roster: [{ id: "me", isPrimary: true }] });
+  h.settings.set("me", { rdKey: local, customJs: "", theme: "dark" });
+  h.mod.applyVaultPayload("me", incoming, seen);
+  return h.settings.get("me")?.rdKey;
+}
+
+const keys = (rdKey?: string) => ({ settings: rdKey ? { rdKey } : {} });
+
+test("a key changed on another device replaces the one left unchanged here", () => {
+  assert.equal(changedElsewhere("old", keys("old"), keys("new")), "new");
+});
+
+test("a key changed here since the server last had it stays", () => {
+  assert.equal(changedElsewhere("mine", keys("old"), keys("old")), "mine");
+  assert.equal(changedElsewhere("mine", keys("old"), keys("theirs")), "mine");
+});
+
+test("a key removed on another device is removed here too", () => {
+  assert.equal(changedElsewhere("old", keys("old"), {}), "");
+});
+
+test("with nothing to compare with, a key held here is never touched", () => {
+  assert.equal(changedElsewhere("mine", undefined, keys("theirs")), "mine");
+  assert.equal(changedElsewhere("mine", undefined, {}), "mine");
+});
+
+test("only keys are removed; other sealed settings stay", () => {
+  const h = loadSection({ roster: [{ id: "me", isPrimary: true }] });
+  h.settings.set("me", { rdKey: "", customJs: "js", theme: "dark" });
+  h.mod.applyVaultPayload("me", {}, { settings: { customJs: "js" } });
+  assert.equal(h.settings.get("me")?.customJs, "js");
+});
+
+test("a profile's own key changed on another device replaces its copy", () => {
+  const h = loadSection({
+    roster: [{ id: "me", isPrimary: true }, { id: "kid" }],
+    primaryKeys: { rdKey: "primary" },
+  });
+  h.settings.set("kid", { rdKey: "", customJs: "", theme: "dark" });
+  h.own.set("kid", { rdKey: "old" });
+  h.mod.applyVaultPayload("kid", keys("new"), keys("old"));
+  assert.equal(h.own.get("kid")?.rdKey, "new");
+  h.mod.applyVaultPayload("kid", {}, keys("new"));
+  assert.equal(h.own.get("kid")?.rdKey, "");
+});
+
+test("a Stremio sign-in changed on another device is taken up", () => {
+  const h = loadSection({ roster: [{ id: "me" }] });
+  h.storage.setItem("harbor.auth.me", JSON.stringify(session));
+  h.settings.set("me", { rdKey: "", customJs: "", theme: "dark" });
+  const next = { ...session, authKey: "newer-key" };
+  h.mod.applyVaultPayload("me", { stremio: next }, { stremio: session });
+  assert.deepEqual(JSON.parse(h.storage.getItem("harbor.auth.me")!), next);
+});
+
+test("settings that are not loaded yet are reported, so nothing is counted as taken", () => {
+  const h = loadSection({ roster: [{ id: "me" }] });
+  assert.equal(h.mod.applyVaultPayload("me", keys("new")), false);
+});

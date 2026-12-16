@@ -259,3 +259,21 @@ test("after a pull an account section learns whether the server holds it", async
   await engine.runPull();
   assert.deepEqual(told, [false, true]);
 });
+
+test("a section is told which of its documents the server accepted", async () => {
+  const { engine, sections, queue, revs, server } = load();
+  const taken: unknown[] = [];
+  sections.registerSection("settings", {
+    read: () => ({ a: 1 }),
+    write: () => true,
+    accepted: (profileId, value) => void taken.push([profileId, value]),
+  });
+  revs.markHydrated("s1:settings");
+  queue.enqueueDirty("s1:settings");
+  server.push = async (writes) => ({
+    serverTime: "",
+    results: writes.map((w) => ({ key: w.key, ok: true as const, rev: 2 })),
+  });
+  await engine.runPush();
+  assert.deepEqual(taken, [["p1", { a: 1 }]]);
+});

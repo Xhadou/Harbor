@@ -564,6 +564,9 @@ export async function runPush(): Promise<PushOutcome> {
     if (result.ok) {
       setRev(key, result.rev);
       if (entry.serialized) markSent(key, entry.serialized);
+      if ("value" in entry.write) {
+        sectionAdapter(entry.section)?.accepted?.(entry.profileId, entry.write.value);
+      }
       clearParked(key);
       dropFromQueue(key);
       setNotSyncing(key, false);

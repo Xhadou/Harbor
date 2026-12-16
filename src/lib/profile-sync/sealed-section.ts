@@ -34,8 +34,17 @@ export type SealedSpec = {
   account?: boolean;
   /** What this device holds. Structurally empty means there is nothing to seal. */
   readPlain: (profileId: string) => unknown;
-  /** Merges what another device sealed into this device's stores. */
-  applyPlain: (profileId: string, payload: unknown) => void;
+  /**
+   * Merges what another device sealed into this device's stores. `seen` is what the server
+   * held before this, for a `threeWay` section that has it; return false when nothing could be
+   * applied yet, so `payload` is not counted as seen.
+   */
+  applyPlain: (profileId: string, payload: unknown, seen?: unknown) => void | boolean;
+  /**
+   * Keep the last document the server is known to have held, to tell a change made on
+   * another device from one made here. Never a seal the server has not accepted.
+   */
+  threeWay?: boolean;
   /** Gzip before sealing, for the stores that grow (watched marks run to thousands of keys). */
   compress?: boolean;
   /** Storage key prefix of the last seal; set only to keep one an older build wrote. */
@@ -119,6 +128,7 @@ export function sealedInboxPrefix(section: SectionKey): string {
 export function makeSealedSection(spec: SealedSpec): SealedSection {
   const cachePrefix = spec.cachePrefix ?? sealedCachePrefix(spec.section);
   const inboxPrefix = sealedInboxPrefix(spec.section);
+  const seenPrefix = `harbor.sync.sealed-seen.${spec.section}.`;
   const slot = (profileId: string) => (spec.account ? ACCOUNT_ID : profileId);
   const ids = () => (spec.account ? [""] : readLocalRoster().map((p) => p.id));
 
@@ -137,6 +147,15 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
     const syncId = spec.account ? ACCOUNT_ID : syncIdFor(profileId);
     if (!account || !syncId) return null;
     return spec.context ? spec.context(account, syncId) : `${account}|${syncId}|${spec.section}`;
+  };
+
+  const confirm = (profileId: string, sealed: unknown) => {
+    if (!spec.threeWay || !isSealedVault(sealed)) return;
+    try {
+      localStorage.setItem(seenPrefix + slot(profileId), JSON.stringify(sealed));
+    } catch {
+      /* without it, only what this device does not have is taken */
+    }
   };
 
   // One at a time per document: a reseal racing an open would seal the stores from before
@@ -202,7 +221,11 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
       localStorage.removeItem(inboxPrefix + slot(profileId));
       // Sealed under a key this account no longer uses: nothing to take from it.
       if (payload == null) return;
-      spec.applyPlain(profileId, payload);
+      const before = spec.threeWay ? readStored(seenPrefix, profileId) : null;
+      const seen = before ? await unpack(await openVault(key, context, before)) : null;
+      if (spec.applyPlain(profileId, payload, seen ?? undefined) !== false) {
+        confirm(profileId, waiting);
+      }
       // The server holds this exact document, so it is what the next reseal compares to.
       try {
         localStorage.setItem(cachePrefix + slot(profileId), JSON.stringify(waiting));
@@ -266,7 +289,10 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
       // Every pull hands over the whole account again. The document this device sealed or
       // last opened needs no second opening.
       const known = readStored(cachePrefix, profileId);
-      if (known && known.iv === value.iv && known.ct === value.ct) return true;
+      if (known && known.iv === value.iv && known.ct === value.ct) {
+        confirm(profileId, value);
+        return true;
+      }
       try {
         localStorage.setItem(inboxPrefix + slot(profileId), JSON.stringify(value));
       } catch {
@@ -276,6 +302,7 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
       void openInbox(profileId);
       return true;
     },
+    accepted: confirm,
   };
 
   const handle: SealedSection = { adapter, schedule, stop, refresh, openInbox };
