@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Rss, RotateCw, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -47,7 +48,7 @@ export function AutoDownloadModal({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   return createPortal(
-    <div
+    <SoftDiv
       className="animate-fade-in fixed inset-0 z-[230] flex items-center justify-center bg-canvas/80 px-6"
       onClick={onClose}
     >
@@ -100,7 +101,7 @@ export function AutoDownloadModal({ onClose }: { onClose: () => void }) {
           )}
         </div>
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

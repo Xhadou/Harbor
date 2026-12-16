@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
@@ -61,7 +62,7 @@ export function AddSourceModal({
   if (!isOpen) return null;
 
   return createPortal(
-    <div
+    <SoftDiv
       className="animate-in fade-in pointer-events-auto fixed inset-0 z-[170] flex items-center justify-center bg-black/60 backdrop-blur-sm duration-200"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -149,7 +150,7 @@ export function AddSourceModal({
           </button>
         </div>
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

@@ -8355,18 +8355,20 @@ html[data-os="macos"]:not(.mac-page-vt) .harbor-layer-active > * {
 }
 /* Where the web view can cross-fade two pages (see src/lib/page-transition.ts)
    that replaces the fade-up: the page being left stays as a picture until the
-   new one is laid out, so the fade is seen whole. */
+   new one is laid out, so the fade is seen whole. It eases in as well as out: on the
+   app's usual curve two thirds of the change was in the first frame, which read as
+   a cut. */
 html.mac-page-vt::view-transition-old(root),
 html.mac-page-vt::view-transition-new(root) {
-  animation-duration: 220ms;
-  animation-timing-function: var(--ease-out);
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 /* What was marked to open or close a page, when the change turned out to be
    neither (a card that starts playback, a title page left for its source
    picker): it has no other side, and goes with its page on the page's time. */
 html.mac-page-vt:not(.mac-open-vt)::view-transition-old(mac-page-open) {
-  animation-duration: 220ms;
-  animation-timing-function: var(--ease-out);
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 /* To the source picker and back: the sidebar slides away, or in, as the page
    changes (SidebarHost.slideDuration and slideCurve). The pages change over

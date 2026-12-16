@@ -106,6 +106,7 @@ test("a spoiler review hides its title along with its body", () => {
     {
       react: React,
       "react/jsx-runtime": jsxRuntime,
+      "@/components/soft-swap": { SoftDiv: "div", SoftSwap: "div" },
       "lucide-react": {
         ExternalLink: icon,
         Heart: icon,
@@ -307,6 +308,7 @@ test("'Translate all' covers the reviews on screen, minus spoilers still hidden"
   }>("src/views/detail/episode-reviews-dialog.tsx", {
     react: React,
     "react/jsx-runtime": jsxRuntime,
+    "@/components/soft-swap": { SoftDiv: "div", SoftSwap: "div" },
     "lucide-react": new Proxy({}, { get: () => icon }),
     "@/components/hover-tooltip": {},
     "@/components/modal-shell": {},
@@ -390,6 +392,7 @@ test("Longest drains review pagination before presenting the sorted result", asy
     {
       react: React,
       "react/jsx-runtime": jsxRuntime,
+      "@/components/soft-swap": { SoftDiv: "div", SoftSwap: "div" },
       "lucide-react": new Proxy({}, { get: () => icon }),
       "@/components/hover-tooltip": { HoverTooltip: ({ children }: any) => children },
       "@/components/modal-shell": {
@@ -455,6 +458,7 @@ function loadGridCard(onReviews: () => void = () => {}) {
     {
       react: React,
       "react/jsx-runtime": jsxRuntime,
+      "@/components/soft-swap": { SoftDiv: "div", SoftSwap: "div" },
       "lucide-react": new Proxy({}, { get: () => () => null }),
       "@/components/episode-release-countdown": { EpisodeReleaseCountdown: () => null },
       "@/components/icons/play-filled": { Play: () => null },

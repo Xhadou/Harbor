@@ -1,3 +1,4 @@
+import { SoftSwap } from "@/components/soft-swap";
 import { growInto } from "@/lib/glide-height";
 import { TeamProfileLink } from "./team-profile-link";
 import { useEffect, useRef, useState } from "react";
@@ -158,67 +159,56 @@ export function LeagueGuide({ league, onClose }: { league: LeagueDef; onClose: (
               </button>
             </div>
           )}
-          {tab === "Overview" && (
-            <>
-              {data.description ? (
-                <div className="sh-league-guide-description">
-                  {data.description.length > 1100 ? (
-                    <>
-                      <p>{data.description.slice(0, data.description.lastIndexOf(" ", 1100))}…</p>
-                      <details>
-                        <summary className="cursor-pointer py-3 font-semibold">
-                          {t("Read more")}
-                        </summary>
-                        <p>
-                          {data.description.slice(data.description.lastIndexOf(" ", 1100)).trim()}
-                        </p>
-                      </details>
-                    </>
-                  ) : (
-                    <p>{data.description}</p>
-                  )}
-                </div>
-              ) : (
-                status !== "loading" && (
-                  <p className="sh-league-guide-description">
-                    {t(
-                      individual
-                        ? "sports.guide.athleteIntro"
-                        : "Browse the published teams and standings, or visit the competition’s official website.",
+          <SoftSwap swapKey={tab}>
+            {tab === "Overview" && (
+              <>
+                {data.description ? (
+                  <div className="sh-league-guide-description">
+                    {data.description.length > 1100 ? (
+                      <>
+                        <p>{data.description.slice(0, data.description.lastIndexOf(" ", 1100))}…</p>
+                        <details>
+                          <summary className="cursor-pointer py-3 font-semibold">
+                            {t("Read more")}
+                          </summary>
+                          <p>
+                            {data.description.slice(data.description.lastIndexOf(" ", 1100)).trim()}
+                          </p>
+                        </details>
+                      </>
+                    ) : (
+                      <p>{data.description}</p>
                     )}
-                  </p>
-                )
-              )}
-              {!!people.length && (
-                <>
-                  <h3 className="mt-6 mb-4">{t("sports.guide.athletes")}</h3>
-                  <LeagueGuideAthletes athletes={people.slice(0, 6)} league={league} />
-                  {people.length > 6 && (
-                    <button className="sh-button mt-4" onClick={() => setTab("Athletes")}>
-                      {t("sports.guide.viewAthletes")}
-                      <ArrowUpRight size={15} />
-                    </button>
-                  )}
-                </>
-              )}
-              {!!data.teams.length && (
-                <>
-                  <h3 className="mt-6 mb-4">{t("Teams")}</h3>
-                  <div className="sh-league-guide-teams">
-                    {data.teams.slice(0, 6).map((team) => (
-                      <div className="sh-league-guide-team" key={team.id}>
-                        <TeamProfileLink
-                          team={{
-                            id: team.id,
-                            name: team.name,
-                            logo: team.logo,
-                            league: league.key,
-                            source: data.provider,
-                          }}
-                        >
-                          <Artwork key={team.logo} src={team.logo} sport={league.group} />
-                        </TeamProfileLink>
-                        <div>
+                  </div>
+                ) : (
+                  status !== "loading" && (
+                    <p className="sh-league-guide-description">
+                      {t(
+                        individual
+                          ? "sports.guide.athleteIntro"
+                          : "Browse the published teams and standings, or visit the competition’s official website.",
+                      )}
+                    </p>
+                  )
+                )}
+                {!!people.length && (
+                  <>
+                    <h3 className="mt-6 mb-4">{t("sports.guide.athletes")}</h3>
+                    <LeagueGuideAthletes athletes={people.slice(0, 6)} league={league} />
+                    {people.length > 6 && (
+                      <button className="sh-button mt-4" onClick={() => setTab("Athletes")}>
+                        {t("sports.guide.viewAthletes")}
+                        <ArrowUpRight size={15} />
+                      </button>
+                    )}
+                  </>
+                )}
+                {!!data.teams.length && (
+                  <>
+                    <h3 className="mt-6 mb-4">{t("Teams")}</h3>
+                    <div className="sh-league-guide-teams">
+                      {data.teams.slice(0, 6).map((team) => (
+                        <div className="sh-league-guide-team" key={team.id}>
                           <TeamProfileLink
                             team={{
                               id: team.id,
@@ -228,84 +218,84 @@ export function LeagueGuide({ league, onClose }: { league: LeagueDef; onClose: (
                               source: data.provider,
                             }}
                           >
-                            <strong>{team.name}</strong>
+                            <Artwork key={team.logo} src={team.logo} sport={league.group} />
                           </TeamProfileLink>
-                          <small>{team.location || team.country || team.abbr}</small>
+                          <div>
+                            <TeamProfileLink
+                              team={{
+                                id: team.id,
+                                name: team.name,
+                                logo: team.logo,
+                                league: league.key,
+                                source: data.provider,
+                              }}
+                            >
+                              <strong>{team.name}</strong>
+                            </TeamProfileLink>
+                            <small>{team.location || team.country || team.abbr}</small>
+                          </div>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                  {data.teams.length > 6 && (
-                    <button className="sh-button mt-4" onClick={() => setTab("Teams")}>
-                      {t("View all teams")}
-                      <ArrowUpRight size={15} />
-                    </button>
-                  )}
-                </>
-              )}
-            </>
-          )}
-          {tab === "Athletes" && (
-            <>
-              <label className="sh-board-search mb-4">
-                <Search size={16} />
-                <input
-                  aria-label={t("sports.guide.searchAthletes")}
-                  placeholder={t("sports.guide.searchAthletes")}
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.target.value);
-                    setLimit(60);
-                  }}
-                />
-              </label>
-              <LeagueGuideAthletes athletes={athletes.slice(0, limit)} league={league} />
-              {athletes.length > limit && (
-                <button
-                  className="sh-button mt-4"
-                  onClick={(e) =>
-                    growInto(e.currentTarget.parentElement, () => setLimit((count) => count + 60))
-                  }
-                >
-                  {t("Show more")}
-                </button>
-              )}
-              {!athletes.length && status !== "loading" && (
-                <p className="sh-league-guide-description">
-                  {t(people.length ? "sports.guide.noAthleteMatch" : "sports.guide.noAthletes")}
-                </p>
-              )}
-            </>
-          )}
-          {tab === "Teams" && (
-            <>
-              <label className="sh-board-search mb-4">
-                <Search size={16} />
-                <input
-                  aria-label={t("Search teams")}
-                  placeholder={t("Search teams")}
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.target.value);
-                    setLimit(60);
-                  }}
-                />
-              </label>
-              <div className="sh-league-guide-teams">
-                {teams.slice(0, limit).map((team) => (
-                  <div className="sh-league-guide-team" key={team.id}>
-                    <TeamProfileLink
-                      team={{
-                        id: team.id,
-                        name: team.name,
-                        logo: team.logo,
-                        league: league.key,
-                        source: data.provider,
-                      }}
-                    >
-                      <Artwork key={team.logo} src={team.logo} sport={league.group} />
-                    </TeamProfileLink>
-                    <div>
+                      ))}
+                    </div>
+                    {data.teams.length > 6 && (
+                      <button className="sh-button mt-4" onClick={() => setTab("Teams")}>
+                        {t("View all teams")}
+                        <ArrowUpRight size={15} />
+                      </button>
+                    )}
+                  </>
+                )}
+              </>
+            )}
+            {tab === "Athletes" && (
+              <>
+                <label className="sh-board-search mb-4">
+                  <Search size={16} />
+                  <input
+                    aria-label={t("sports.guide.searchAthletes")}
+                    placeholder={t("sports.guide.searchAthletes")}
+                    value={query}
+                    onChange={(event) => {
+                      setQuery(event.target.value);
+                      setLimit(60);
+                    }}
+                  />
+                </label>
+                <LeagueGuideAthletes athletes={athletes.slice(0, limit)} league={league} />
+                {athletes.length > limit && (
+                  <button
+                    className="sh-button mt-4"
+                    onClick={(e) =>
+                      growInto(e.currentTarget.parentElement, () => setLimit((count) => count + 60))
+                    }
+                  >
+                    {t("Show more")}
+                  </button>
+                )}
+                {!athletes.length && status !== "loading" && (
+                  <p className="sh-league-guide-description">
+                    {t(people.length ? "sports.guide.noAthleteMatch" : "sports.guide.noAthletes")}
+                  </p>
+                )}
+              </>
+            )}
+            {tab === "Teams" && (
+              <>
+                <label className="sh-board-search mb-4">
+                  <Search size={16} />
+                  <input
+                    aria-label={t("Search teams")}
+                    placeholder={t("Search teams")}
+                    value={query}
+                    onChange={(event) => {
+                      setQuery(event.target.value);
+                      setLimit(60);
+                    }}
+                  />
+                </label>
+                <div className="sh-league-guide-teams">
+                  {teams.slice(0, limit).map((team) => (
+                    <div className="sh-league-guide-team" key={team.id}>
                       <TeamProfileLink
                         team={{
                           id: team.id,
@@ -315,162 +305,176 @@ export function LeagueGuide({ league, onClose }: { league: LeagueDef; onClose: (
                           source: data.provider,
                         }}
                       >
-                        <strong>{team.name}</strong>
+                        <Artwork key={team.logo} src={team.logo} sport={league.group} />
                       </TeamProfileLink>
-                      <small>
-                        {[team.location || team.country, team.venue?.name]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </small>
-                      {(team.website || team.sourceUrl) && (
-                        <button
-                          className="sh-text-button mt-2 inline-flex items-center gap-1 text-xs"
-                          onClick={() => openUrl(team.website || team.sourceUrl!)}
+                      <div>
+                        <TeamProfileLink
+                          team={{
+                            id: team.id,
+                            name: team.name,
+                            logo: team.logo,
+                            league: league.key,
+                            source: data.provider,
+                          }}
                         >
-                          {t(team.website ? "Team website" : "Team profile")}
-                          <ArrowUpRight size={12} />
-                        </button>
-                      )}
+                          <strong>{team.name}</strong>
+                        </TeamProfileLink>
+                        <small>
+                          {[team.location || team.country, team.venue?.name]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </small>
+                        {(team.website || team.sourceUrl) && (
+                          <button
+                            className="sh-text-button mt-2 inline-flex items-center gap-1 text-xs"
+                            onClick={() => openUrl(team.website || team.sourceUrl!)}
+                          >
+                            {t(team.website ? "Team website" : "Team profile")}
+                            <ArrowUpRight size={12} />
+                          </button>
+                        )}
+                      </div>
                     </div>
+                  ))}
+                </div>
+                {teams.length > limit && (
+                  <button
+                    className="sh-button mt-4"
+                    onClick={(e) =>
+                      growInto(e.currentTarget.parentElement, () => setLimit((count) => count + 60))
+                    }
+                  >
+                    {t("Show more")}
+                  </button>
+                )}
+                {!teams.length && status !== "loading" && (
+                  <p className="sh-league-guide-description">
+                    {t(
+                      data.teams.length
+                        ? "No teams match your search."
+                        : "A team list has not been published by this feed.",
+                    )}
+                  </p>
+                )}
+              </>
+            )}
+            {tab === "Standings" && (
+              <>
+                {table && (
+                  <p className="text-xs text-ink-muted mb-4">{table.season || data.season}</p>
+                )}
+                {table && table.groups.length > 1 && (
+                  <div
+                    className="sh-league-guide-groups"
+                    role="group"
+                    aria-label={t("Standings groups")}
+                  >
+                    {table.groups.map((item) => (
+                      <button
+                        key={item.id}
+                        aria-pressed={selectedGroup?.id === item.id}
+                        onClick={() => setGroup(item.id)}
+                      >
+                        {item.name}
+                      </button>
+                    ))}
                   </div>
-                ))}
-              </div>
-              {teams.length > limit && (
-                <button
-                  className="sh-button mt-4"
-                  onClick={(e) =>
-                    growInto(e.currentTarget.parentElement, () => setLimit((count) => count + 60))
-                  }
-                >
-                  {t("Show more")}
+                )}
+                {selectedGroup?.rows.length ? (
+                  <div
+                    className="sh-league-guide-table"
+                    role="region"
+                    tabIndex={0}
+                    aria-label={t("Standings")}
+                  >
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>{t("Position")}</th>
+                          <th>
+                            {t(
+                              selectedGroup.rows.some((row) => row.athlete)
+                                ? "sports.guide.athlete"
+                                : "Team",
+                            )}
+                          </th>
+                          {columns.map((column) => (
+                            <th key={column.name} title={column.label}>
+                              {column.abbr || column.label}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {selectedGroup.rows.map((row) => (
+                          <tr key={`${row.teamId}:${row.name}`}>
+                            <td>{row.rank || "—"}</td>
+                            <td>
+                              {row.athlete ? (
+                                <LeagueGuideAthlete athlete={row.athlete} league={league} />
+                              ) : (
+                                <TeamProfileLink
+                                  className="sh-team-table-link"
+                                  team={{
+                                    id: row.teamId,
+                                    name: row.name,
+                                    logo: row.logo,
+                                    league: league.key,
+                                    source: data.provider,
+                                  }}
+                                >
+                                  <Artwork key={row.logo} src={row.logo} />
+                                  <strong>{row.name}</strong>
+                                </TeamProfileLink>
+                              )}
+                            </td>
+                            {columns.map((column) => (
+                              <td key={column.name}>
+                                {row.cells.find((cell) => cell.name === column.name)?.display ||
+                                  "—"}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  status !== "loading" && (
+                    <p className="sh-league-guide-description">
+                      {t("Standings have not been published by this feed.")}
+                    </p>
+                  )
+                )}
+              </>
+            )}
+            <footer className="sh-league-guide-links">
+              {data.website && (
+                <button className="sh-button" onClick={() => openUrl(data.website!)}>
+                  {t("Competition website")}
+                  <ArrowUpRight size={15} />
                 </button>
               )}
-              {!teams.length && status !== "loading" && (
+              {data.sourceUrl && (
+                <button className="sh-text-button" onClick={() => openUrl(data.sourceUrl!)}>
+                  {data.provider === "espn" ? "ESPN" : "TheSportsDB"}
+                  <ArrowUpRight size={14} />
+                </button>
+              )}
+              {data.limited && status !== "loading" && (
                 <p className="sh-league-guide-description">
                   {t(
-                    data.teams.length
-                      ? "No teams match your search."
-                      : "A team list has not been published by this feed.",
+                    "This public feed supplies a limited selection of teams and standings. Visit the competition website for complete coverage.",
                   )}
                 </p>
               )}
-            </>
-          )}
-          {tab === "Standings" && (
-            <>
-              {table && (
-                <p className="text-xs text-ink-muted mb-4">{table.season || data.season}</p>
+              {data.partial && status !== "loading" && (
+                <span className="text-xs text-ink-muted self-center">
+                  {t("Showing the metadata available from this provider.")}
+                </span>
               )}
-              {table && table.groups.length > 1 && (
-                <div
-                  className="sh-league-guide-groups"
-                  role="group"
-                  aria-label={t("Standings groups")}
-                >
-                  {table.groups.map((item) => (
-                    <button
-                      key={item.id}
-                      aria-pressed={selectedGroup?.id === item.id}
-                      onClick={() => setGroup(item.id)}
-                    >
-                      {item.name}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {selectedGroup?.rows.length ? (
-                <div
-                  className="sh-league-guide-table"
-                  role="region"
-                  tabIndex={0}
-                  aria-label={t("Standings")}
-                >
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>{t("Position")}</th>
-                        <th>
-                          {t(
-                            selectedGroup.rows.some((row) => row.athlete)
-                              ? "sports.guide.athlete"
-                              : "Team",
-                          )}
-                        </th>
-                        {columns.map((column) => (
-                          <th key={column.name} title={column.label}>
-                            {column.abbr || column.label}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {selectedGroup.rows.map((row) => (
-                        <tr key={`${row.teamId}:${row.name}`}>
-                          <td>{row.rank || "—"}</td>
-                          <td>
-                            {row.athlete ? (
-                              <LeagueGuideAthlete athlete={row.athlete} league={league} />
-                            ) : (
-                              <TeamProfileLink
-                                className="sh-team-table-link"
-                                team={{
-                                  id: row.teamId,
-                                  name: row.name,
-                                  logo: row.logo,
-                                  league: league.key,
-                                  source: data.provider,
-                                }}
-                              >
-                                <Artwork key={row.logo} src={row.logo} />
-                                <strong>{row.name}</strong>
-                              </TeamProfileLink>
-                            )}
-                          </td>
-                          {columns.map((column) => (
-                            <td key={column.name}>
-                              {row.cells.find((cell) => cell.name === column.name)?.display || "—"}
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                status !== "loading" && (
-                  <p className="sh-league-guide-description">
-                    {t("Standings have not been published by this feed.")}
-                  </p>
-                )
-              )}
-            </>
-          )}
-          <footer className="sh-league-guide-links">
-            {data.website && (
-              <button className="sh-button" onClick={() => openUrl(data.website!)}>
-                {t("Competition website")}
-                <ArrowUpRight size={15} />
-              </button>
-            )}
-            {data.sourceUrl && (
-              <button className="sh-text-button" onClick={() => openUrl(data.sourceUrl!)}>
-                {data.provider === "espn" ? "ESPN" : "TheSportsDB"}
-                <ArrowUpRight size={14} />
-              </button>
-            )}
-            {data.limited && status !== "loading" && (
-              <p className="sh-league-guide-description">
-                {t(
-                  "This public feed supplies a limited selection of teams and standings. Visit the competition website for complete coverage.",
-                )}
-              </p>
-            )}
-            {data.partial && status !== "loading" && (
-              <span className="text-xs text-ink-muted self-center">
-                {t("Showing the metadata available from this provider.")}
-              </span>
-            )}
-          </footer>
+            </footer>
+          </SoftSwap>
         </div>
       </article>
     </ModalShell>

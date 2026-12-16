@@ -43,6 +43,7 @@ function harness(layout: "list" | "grid" | "strip", videos: NonNullable<Meta["vi
   };
   const mocks: Record<string, any> = {
     "react/jsx-runtime": jsx,
+    "@/components/soft-swap": { SoftDiv: "div", SoftSwap: "div" },
     react: {
       useMemo: (fn: any) => fn(),
       useEffect() {},

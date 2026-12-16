@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { AudioMenuBody } from "@/components/player/audio-menu";
 import type { TrackInfo } from "@/lib/player/bridge";
 
@@ -17,7 +18,8 @@ type Props = {
 
 export function AudioModal({ state, onSelect, onDelay, onClose }: Props) {
   return (
-    <div
+    <SoftDiv
+      data-arrives=""
       className="fixed inset-0 flex items-end justify-end"
       style={{ background: "transparent" }}
       onClick={(e) => {
@@ -38,6 +40,6 @@ export function AudioModal({ state, onSelect, onDelay, onClose }: Props) {
           onClose={onClose}
         />
       </div>
-    </div>
+    </SoftDiv>
   );
 }

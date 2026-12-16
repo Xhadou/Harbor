@@ -117,6 +117,14 @@ export function leaveSoftly(el: HTMLElement, ms: number = LEAVE_MS): void {
   ghost.removeAttribute("id");
   ghost.removeAttribute("data-arrives");
   for (const withId of ghost.querySelectorAll("[id]")) withId.removeAttribute("id");
+  // A copied player would fetch and start again for the moment it is on screen: a black box stands in.
+  for (const player of ghost.querySelectorAll("iframe, video, audio")) {
+    const still = document.createElement("div");
+    still.className = player.className;
+    still.setAttribute("style", player.getAttribute("style") ?? "");
+    still.style.background = "#000";
+    player.replaceWith(still);
+  }
   // Out of the flow and pinned to where the real one is, so what takes its place is laid out under it.
   Object.assign(ghost.style, {
     position: "fixed",

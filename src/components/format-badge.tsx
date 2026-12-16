@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, Info } from "lucide-react";
@@ -472,7 +473,7 @@ function BadgeWithTooltip({ note, children }: { note: QualityNote; children: Rea
       {open &&
         pos &&
         createPortal(
-          <div
+          <SoftDiv
             style={{
               top: pos.top,
               left: pos.left,
@@ -493,7 +494,7 @@ function BadgeWithTooltip({ note, children }: { note: QualityNote; children: Rea
               {t(note.title)}
             </span>
             <p className="text-[12.5px] leading-snug text-ink-muted">{t(note.body)}</p>
-          </div>,
+          </SoftDiv>,
           document.body,
         )}
     </span>

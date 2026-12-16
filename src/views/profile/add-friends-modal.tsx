@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Check, Loader2, UserPlus, X } from "lucide-react";
 import { Search } from "@/components/icons/search-icon";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -92,7 +93,7 @@ export function AddFriendsModal({
   };
 
   return createPortal(
-    <div
+    <SoftDiv
       className="animate-fade-in fixed inset-0 z-[230] flex items-start justify-center bg-canvas/80 p-4 pt-[12vh]"
       onClick={onClose}
     >
@@ -167,7 +168,7 @@ export function AddFriendsModal({
           ))}
         </div>
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

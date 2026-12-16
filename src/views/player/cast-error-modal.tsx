@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { createPortal } from "react-dom";
 import { useEffect } from "react";
 import { useT } from "@/lib/i18n";
@@ -29,7 +30,7 @@ export function CastErrorModal({
   if (!error) return null;
 
   return createPortal(
-    <div className="pointer-events-auto fixed inset-0 z-[210] flex animate-[harbor-cast-err-in_180ms_ease-out] items-center justify-center bg-canvas/85 backdrop-blur-md">
+    <SoftDiv className="pointer-events-auto fixed inset-0 z-[210] flex animate-[harbor-cast-err-in_180ms_ease-out] items-center justify-center bg-canvas/85 backdrop-blur-md">
       <div
         className="relative mx-6 w-full max-w-[440px] rounded-xl border border-edge bg-elevated p-7 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]"
         onClick={(e) => e.stopPropagation()}
@@ -95,7 +96,7 @@ export function CastErrorModal({
           to { opacity: 1; transform: translateY(0) scale(1); }
         }
       `}</style>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

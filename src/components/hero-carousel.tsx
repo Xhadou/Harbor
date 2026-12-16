@@ -127,6 +127,11 @@ export function HeroCarousel({
     onActiveRef.current?.(safeActive);
   }, [safeActive]);
 
+  // The slide being turned away from stays built while the turn plays: a marker picked
+  // further along would otherwise take its picture out before the new one has faded in.
+  const [turn, setTurn] = useState({ at: safeActive, from: safeActive });
+  if (turn.at !== safeActive) setTurn({ at: safeActive, from: turn.at });
+
   if (slides.length === 0) {
     return (
       <SoftDiv
@@ -289,7 +294,8 @@ export function HeroCarousel({
           {slides.map((s, i) => {
             const isActive = i === safeActive;
             const distance = Math.abs(i - safeActive);
-            const shouldMount = distance <= 1 || dragging;
+            const near = distance <= 1 || i === turn.from;
+            const shouldMount = near || dragging;
             // A slide is only unmounted when the list itself changes (fresher titles come in
             // under an open page): the one on screen then fades into what takes its place.
             return (
@@ -306,7 +312,7 @@ export function HeroCarousel({
                     meta={s.meta}
                     rank={s.rank}
                     active={isActive}
-                    loadBackdrop={distance <= 1}
+                    loadBackdrop={near}
                     full={full}
                     fullQuality={fullQuality}
                     playTrailer={playTrailers && isActive && !dragging}

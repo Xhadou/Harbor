@@ -1,3 +1,4 @@
+import { leaveSoftly } from "@/lib/soft-leave";
 import { ListVideo, Play, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -307,7 +308,10 @@ function QueueBasketContent() {
     if (!dialog) return;
 
     if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
+    if (!open && dialog.open) {
+      leaveSoftly(dialog);
+      dialog.close();
+    }
   }, [open, hasItems]);
 
   if (!hasItems) return null;

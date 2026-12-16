@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Download, Globe2, HardDrive, X, Play as ContextPlay, Server } from "lucide-react";
@@ -81,7 +82,7 @@ function VersionsModal({ payload }: { payload: LocalVersionsPayload }) {
   };
 
   return createPortal(
-    <div
+    <SoftDiv
       ref={modalRef}
       role="dialog"
       aria-modal="true"
@@ -302,7 +303,7 @@ function VersionsModal({ payload }: { payload: LocalVersionsPayload }) {
           )}
         </div>
       </div>
-    </div>,
+    </SoftDiv>,
     portalTarget,
   );
 }

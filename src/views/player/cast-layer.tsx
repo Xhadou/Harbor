@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect } from "react";
 import { CastMenu } from "@/components/player/cast-menu";
 import { getPlaybackPosition } from "@/lib/player/playback-clock";
@@ -92,7 +93,10 @@ export function CastLayer({
       )}
       <CastErrorModal error={cast.castErrorInfo} onDismiss={cast.dismissCastErrorInfo} />
       {cast.castIncompatError && (
-        <div className="pointer-events-auto absolute left-1/2 top-20 z-30 flex max-w-[520px] -translate-x-1/2 items-start gap-3 rounded-2xl border border-amber-300/40 bg-amber-400/15 px-4 py-3 text-[12.5px] leading-relaxed text-amber-50 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)] backdrop-blur-md">
+        <SoftDiv
+          data-arrives="pop"
+          className="pointer-events-auto absolute left-1/2 top-20 z-30 flex max-w-[520px] -translate-x-1/2 items-start gap-3 rounded-2xl border border-amber-300/40 bg-amber-400/15 px-4 py-3 text-[12.5px] leading-relaxed text-amber-50 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)] backdrop-blur-md"
+        >
           <span className="flex-1">{cast.castIncompatError}</span>
           <button
             type="button"
@@ -111,7 +115,7 @@ export function CastLayer({
           >
             {t("Dismiss")}
           </button>
-        </div>
+        </SoftDiv>
       )}
     </>
   );

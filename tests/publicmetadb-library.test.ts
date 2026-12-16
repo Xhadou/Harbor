@@ -87,6 +87,7 @@ async function fixture() {
   const common = {
     react: React,
     "react/jsx-runtime": jsxRuntime,
+    "@/components/soft-swap": { SoftDiv: "div", SoftSwap: "div" },
     "@/lib/publicmetadb/lists": lists,
     "@/lib/publicmetadb/watchlist": watchlist,
     "@/lib/publicmetadb/session": session,
@@ -150,6 +151,7 @@ test("PMDB library restores a session changed before subscription, saves default
       {
         react: React,
         "react/jsx-runtime": jsxRuntime,
+        "@/components/soft-swap": { SoftDiv: "div", SoftSwap: "div" },
         "./client": {},
         "./history": {},
         "./ids": {},

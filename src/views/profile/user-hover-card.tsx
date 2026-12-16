@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import {
   cloneElement,
   useEffect,
@@ -231,7 +232,7 @@ export function ProfileHoverCard({
   const locationFlag = summary?.location ? regionFlagSrc(summary.location) : null;
 
   return createPortal(
-    <div
+    <SoftDiv
       ref={cardRef}
       onContextMenu={(event) => open(event, userContextTarget(handle))}
       role="button"
@@ -351,7 +352,7 @@ export function ProfileHoverCard({
           </div>
         )}
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

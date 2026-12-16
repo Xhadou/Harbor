@@ -1,3 +1,4 @@
+import { SoftSwap } from "@/components/soft-swap";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   ArrowRight,
@@ -545,244 +546,246 @@ export function EsportsHub({ active, refresh = 0 }: { active: boolean; refresh?:
         </button>
       </div>
       <div ref={content} className="ea-content">
-        {section === "matches" && (
-          <EsportsEventsRow
-            feeds={relevantFeeds}
-            games={rowGames}
-            active={active}
-            refresh={refresh + retry}
-            onOpen={setEventPage}
-          />
-        )}
-        {(section === "matches" || section === "results") && (
-          <>
-            <div className="ea-board-heading">
-              <div>
-                <h3>{t(section === "results" ? "Recent results" : "Match center")}</h3>
-                <p>
-                  {t(
-                    section === "results"
-                      ? "Completed matches from the last 48 hours."
-                      : "Live first. Your next series right behind it.",
-                  )}
-                </p>
-              </div>
-              <div className="ea-filters">
-                <label>
-                  <Search size={16} />
-                  <input
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                    placeholder={t("Find a team or tournament")}
-                    aria-label={t("Find a team or tournament")}
-                  />
-                </label>
-                <label className="ea-date">
-                  <CalendarDays size={16} />
-                  <input
-                    type="date"
-                    aria-label={t("Choose date")}
-                    value={date}
-                    onChange={(event) => setDate(event.target.value)}
-                  />
-                  {date && (
-                    <button onClick={() => setDate("")} aria-label={t("Clear date filter")}>
-                      ×
-                    </button>
-                  )}
-                </label>
-              </div>
-            </div>
-            {events.length > 1 && (
-              <div
-                className="ea-event-filters"
-                ref={leagueRail}
-                {...leagueHandlers}
-                role="group"
-                aria-label={t("Filter by tournament")}
-              >
-                <button aria-pressed={!tournament} onClick={() => setTournament("")}>
-                  <Trophy size={17} />
-                  {t("All tournaments")}
-                </button>
-                {events.map((event) => (
-                  <button
-                    key={event.key}
-                    aria-pressed={tournament === event.key}
-                    onClick={() => setTournament(event.key)}
-                  >
-                    <EsportsImage
-                      src={event.logo}
-                      fallback={gameDef(event.game)?.logo}
-                      name={event.name}
-                    />
-                    {event.name}
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="ea-match-groups" aria-busy={busy}>
-              {grouped.slice(0, 30).map(({ key, games }) => (
-                <section key={key} className="ea-match-group">
-                  <header>
-                    <EsportsImage
-                      src={games[0].event.logo}
-                      fallback={gameDef(games[0].game)?.logo}
-                      name={games[0].event.name}
-                    />
-                    <div>
-                      <strong>{games[0].event.name}</strong>
-                      <small>{gameDef(games[0].game)?.name}</small>
-                    </div>
-                    <span>
-                      {new Date(games[0].startMs).toLocaleDateString(locale, {
-                        weekday: "short",
-                        month: "short",
-                        day: "numeric",
-                      })}
-                    </span>
-                  </header>
-                  {games.slice(0, 40).map((item) => (
-                    <EsportsMatchRow
-                      key={item.id}
-                      match={item}
-                      onOpen={() => setMatch(item)}
-                      onWatch={setStream}
-                      onTeam={(team) => setSelectedTeam({ game: item.game, team })}
-                    />
-                  ))}
-                </section>
-              ))}
-            </div>
-            {busy && !mainMatches.length && (
-              <div className="ea-skeletons" aria-label={t("Loading matches…")} role="status">
-                {[0, 1, 2].map((index) => (
-                  <div key={index}>
-                    <i />
-                    <span />
-                    <i />
-                  </div>
-                ))}
-              </div>
-            )}
-            {!busy && !filtered.length && (
-              <div className="ea-empty">
-                <CalendarDays size={28} />
-                <h3>
-                  {t(
-                    search || tournament || date
-                      ? "No matches for these filters"
-                      : section === "results"
-                        ? "No recent results reported"
-                        : "No live or upcoming matches reported",
-                  )}
-                </h3>
-                <p>
-                  {t(
-                    search || tournament || date
-                      ? "Try another team, tournament or date."
-                      : "The free feeds do not cover every competition. Explore the official schedule and broadcasts below.",
-                  )}
-                </p>
-                {(search || tournament || date) && (
-                  <button
-                    className="sh-button"
-                    onClick={() => {
-                      setSearch("");
-                      setTournament("");
-                      setDate("");
-                    }}
-                  >
-                    {t("Clear filters")}
-                  </button>
-                )}
-              </div>
-            )}
-            <div className="ea-feed-health" role="status">
-              {relevantFeeds.map((feed) => (
-                <span key={feed!.game}>
-                  <i className={feed!.status === "ready" ? "is-ready" : ""} />
-                  {gameDef(feed!.game)?.shortName} ·{" "}
-                  {t(
-                    feed!.status === "ready"
-                      ? "Updated"
-                      : feed!.status === "stale"
-                        ? "Saved schedule"
-                        : "Official schedule available",
-                  )}
-                </span>
-              ))}
-              {busy && <span>{t("Updating schedules…")}</span>}
-            </div>
-            {!filtered.length && !busy && (
-              <BroadcastTiles
-                games={displayGames.slice(0, selected === "all" ? 4 : 1)}
-                onWatch={setStream}
-              />
-            )}
-          </>
-        )}
-        {section === "teams" && (
-          <EsportsTeams
-            selected={selected}
-            teams={recentTeams}
-            matches={matches}
-            rankings={rankings}
-            rankingsLoading={rankingsLoading}
-            rankingsFailed={rankingsFailed}
-            onTeam={setTeamId}
-            onMatch={setMatch}
-            loading={busy || teamsLoading}
-            failed={teamsFailed}
-            onRetry={() => setRetry((value) => value + 1)}
-          />
-        )}
-        {section === "watch" && (
-          <>
-            <div className="ea-board-heading">
-              <div>
-                <h3>{t("The front row is yours")}</h3>
-                <p>
-                  {t(
-                    "Official Twitch, YouTube and organizer broadcasts. No imported playlist needed.",
-                  )}
-                </p>
-              </div>
-            </div>
-            <BroadcastTiles games={displayGames} onWatch={setStream} />
-          </>
-        )}
-        {section === "matches" &&
-          recentTeams.length > 0 &&
-          (selected === "all" || selected === "dota2") && (
-            <section className="ea-team-section">
+        <SoftSwap swapKey={section}>
+          {section === "matches" && (
+            <EsportsEventsRow
+              feeds={relevantFeeds}
+              games={rowGames}
+              active={active}
+              refresh={refresh + retry}
+              onOpen={setEventPage}
+            />
+          )}
+          {(section === "matches" || section === "results") && (
+            <>
               <div className="ea-board-heading">
                 <div>
-                  <h3>{t("Teams to know")}</h3>
-                  <p>{t("Dota 2 · active teams, real records")}</p>
+                  <h3>{t(section === "results" ? "Recent results" : "Match center")}</h3>
+                  <p>
+                    {t(
+                      section === "results"
+                        ? "Completed matches from the last 48 hours."
+                        : "Live first. Your next series right behind it.",
+                    )}
+                  </p>
                 </div>
-                <button className="sh-button" onClick={() => changeSection("teams")}>
-                  {t("All teams")}
-                  <ArrowRight size={16} />
-                </button>
+                <div className="ea-filters">
+                  <label>
+                    <Search size={16} />
+                    <input
+                      value={search}
+                      onChange={(event) => setSearch(event.target.value)}
+                      placeholder={t("Find a team or tournament")}
+                      aria-label={t("Find a team or tournament")}
+                    />
+                  </label>
+                  <label className="ea-date">
+                    <CalendarDays size={16} />
+                    <input
+                      type="date"
+                      aria-label={t("Choose date")}
+                      value={date}
+                      onChange={(event) => setDate(event.target.value)}
+                    />
+                    {date && (
+                      <button onClick={() => setDate("")} aria-label={t("Clear date filter")}>
+                        ×
+                      </button>
+                    )}
+                  </label>
+                </div>
               </div>
-              <div className="ea-team-rail" ref={teamsRail} {...teamsHandlers}>
-                {recentTeams.slice(0, 8).map((team) => (
-                  <button key={team.id} onClick={() => setTeamId(team.id)}>
-                    <EsportsImage src={team.logo} name={team.name} />
-                    <strong>{team.name}</strong>
-                    <small>
-                      {team.wins ?? "—"} {t("W")} · {team.losses ?? "—"} {t("L")}
-                    </small>
-                    <span>
-                      {t("Players & stats")}
-                      <ArrowRight size={14} />
-                    </span>
+              {events.length > 1 && (
+                <div
+                  className="ea-event-filters"
+                  ref={leagueRail}
+                  {...leagueHandlers}
+                  role="group"
+                  aria-label={t("Filter by tournament")}
+                >
+                  <button aria-pressed={!tournament} onClick={() => setTournament("")}>
+                    <Trophy size={17} />
+                    {t("All tournaments")}
                   </button>
+                  {events.map((event) => (
+                    <button
+                      key={event.key}
+                      aria-pressed={tournament === event.key}
+                      onClick={() => setTournament(event.key)}
+                    >
+                      <EsportsImage
+                        src={event.logo}
+                        fallback={gameDef(event.game)?.logo}
+                        name={event.name}
+                      />
+                      {event.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="ea-match-groups" aria-busy={busy}>
+                {grouped.slice(0, 30).map(({ key, games }) => (
+                  <section key={key} className="ea-match-group">
+                    <header>
+                      <EsportsImage
+                        src={games[0].event.logo}
+                        fallback={gameDef(games[0].game)?.logo}
+                        name={games[0].event.name}
+                      />
+                      <div>
+                        <strong>{games[0].event.name}</strong>
+                        <small>{gameDef(games[0].game)?.name}</small>
+                      </div>
+                      <span>
+                        {new Date(games[0].startMs).toLocaleDateString(locale, {
+                          weekday: "short",
+                          month: "short",
+                          day: "numeric",
+                        })}
+                      </span>
+                    </header>
+                    {games.slice(0, 40).map((item) => (
+                      <EsportsMatchRow
+                        key={item.id}
+                        match={item}
+                        onOpen={() => setMatch(item)}
+                        onWatch={setStream}
+                        onTeam={(team) => setSelectedTeam({ game: item.game, team })}
+                      />
+                    ))}
+                  </section>
                 ))}
               </div>
-            </section>
+              {busy && !mainMatches.length && (
+                <div className="ea-skeletons" aria-label={t("Loading matches…")} role="status">
+                  {[0, 1, 2].map((index) => (
+                    <div key={index}>
+                      <i />
+                      <span />
+                      <i />
+                    </div>
+                  ))}
+                </div>
+              )}
+              {!busy && !filtered.length && (
+                <div className="ea-empty">
+                  <CalendarDays size={28} />
+                  <h3>
+                    {t(
+                      search || tournament || date
+                        ? "No matches for these filters"
+                        : section === "results"
+                          ? "No recent results reported"
+                          : "No live or upcoming matches reported",
+                    )}
+                  </h3>
+                  <p>
+                    {t(
+                      search || tournament || date
+                        ? "Try another team, tournament or date."
+                        : "The free feeds do not cover every competition. Explore the official schedule and broadcasts below.",
+                    )}
+                  </p>
+                  {(search || tournament || date) && (
+                    <button
+                      className="sh-button"
+                      onClick={() => {
+                        setSearch("");
+                        setTournament("");
+                        setDate("");
+                      }}
+                    >
+                      {t("Clear filters")}
+                    </button>
+                  )}
+                </div>
+              )}
+              <div className="ea-feed-health" role="status">
+                {relevantFeeds.map((feed) => (
+                  <span key={feed!.game}>
+                    <i className={feed!.status === "ready" ? "is-ready" : ""} />
+                    {gameDef(feed!.game)?.shortName} ·{" "}
+                    {t(
+                      feed!.status === "ready"
+                        ? "Updated"
+                        : feed!.status === "stale"
+                          ? "Saved schedule"
+                          : "Official schedule available",
+                    )}
+                  </span>
+                ))}
+                {busy && <span>{t("Updating schedules…")}</span>}
+              </div>
+              {!filtered.length && !busy && (
+                <BroadcastTiles
+                  games={displayGames.slice(0, selected === "all" ? 4 : 1)}
+                  onWatch={setStream}
+                />
+              )}
+            </>
           )}
+          {section === "teams" && (
+            <EsportsTeams
+              selected={selected}
+              teams={recentTeams}
+              matches={matches}
+              rankings={rankings}
+              rankingsLoading={rankingsLoading}
+              rankingsFailed={rankingsFailed}
+              onTeam={setTeamId}
+              onMatch={setMatch}
+              loading={busy || teamsLoading}
+              failed={teamsFailed}
+              onRetry={() => setRetry((value) => value + 1)}
+            />
+          )}
+          {section === "watch" && (
+            <>
+              <div className="ea-board-heading">
+                <div>
+                  <h3>{t("The front row is yours")}</h3>
+                  <p>
+                    {t(
+                      "Official Twitch, YouTube and organizer broadcasts. No imported playlist needed.",
+                    )}
+                  </p>
+                </div>
+              </div>
+              <BroadcastTiles games={displayGames} onWatch={setStream} />
+            </>
+          )}
+          {section === "matches" &&
+            recentTeams.length > 0 &&
+            (selected === "all" || selected === "dota2") && (
+              <section className="ea-team-section">
+                <div className="ea-board-heading">
+                  <div>
+                    <h3>{t("Teams to know")}</h3>
+                    <p>{t("Dota 2 · active teams, real records")}</p>
+                  </div>
+                  <button className="sh-button" onClick={() => changeSection("teams")}>
+                    {t("All teams")}
+                    <ArrowRight size={16} />
+                  </button>
+                </div>
+                <div className="ea-team-rail" ref={teamsRail} {...teamsHandlers}>
+                  {recentTeams.slice(0, 8).map((team) => (
+                    <button key={team.id} onClick={() => setTeamId(team.id)}>
+                      <EsportsImage src={team.logo} name={team.name} />
+                      <strong>{team.name}</strong>
+                      <small>
+                        {team.wins ?? "—"} {t("W")} · {team.losses ?? "—"} {t("L")}
+                      </small>
+                      <span>
+                        {t("Players & stats")}
+                        <ArrowRight size={14} />
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+        </SoftSwap>
       </div>
       <footer className="ea-attribution">
         <span>{t("Scores and schedules: Riot Games · OpenDota · Bo3.gg · BLAST.tv")}</span>

@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { ArrowUp, ExternalLink, X } from "lucide-react";
 import { Search } from "@/components/icons/search-icon";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -85,7 +86,7 @@ export function TopRankModal() {
   const meta = DEPT_LABELS[openDept];
 
   return createPortal(
-    <div
+    <SoftDiv
       className="animate-scrim-in fixed inset-0 z-[175] flex items-stretch justify-center bg-canvas/80 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
@@ -167,7 +168,7 @@ export function TopRankModal() {
           <ArrowUp size={14} strokeWidth={2.2} />
         </button>
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

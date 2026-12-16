@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Check, ExternalLink, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -36,7 +37,7 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
   };
 
   return createPortal(
-    <div
+    <SoftDiv
       className="mac-scrim animate-scrim-in fixed inset-0 z-[240] flex items-center justify-center p-8"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -150,7 +151,7 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
           </button>
         </div>
       </form>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

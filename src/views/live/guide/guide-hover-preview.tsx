@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useState } from "react";
 import { Spinner } from "@/components/spinner";
 import { createPortal } from "react-dom";
@@ -48,7 +49,8 @@ export function GuideHoverPreview({
   if (!mount) return null;
 
   return createPortal(
-    <div
+    <SoftDiv
+      data-arrives=""
       aria-hidden
       className="harbor-guide-preview pointer-events-none fixed z-[120] overflow-hidden rounded-[10px] bg-black shadow-[0_24px_60px_-18px_rgba(0,0,0,0.85)] ring-1 ring-edge-soft"
       style={{ insetInlineEnd: 24, bottom: 24, width: 288, aspectRatio: "16 / 9" }}
@@ -87,7 +89,7 @@ export function GuideHoverPreview({
           {title || channel.name}
         </span>
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

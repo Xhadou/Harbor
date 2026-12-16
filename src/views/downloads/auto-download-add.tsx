@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Plus } from "lucide-react";
 import { Search } from "@/components/icons/search-icon";
 import { useEffect, useRef, useState } from "react";
@@ -88,7 +89,10 @@ export function AutoDownloadAdd() {
         />
       </div>
       {showPanel && (
-        <div className="absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-xl border border-edge bg-elevated shadow-[0_20px_50px_-15px_rgba(0,0,0,0.7)]">
+        <SoftDiv
+          data-arrives="pop"
+          className="absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-xl border border-edge bg-elevated shadow-[0_20px_50px_-15px_rgba(0,0,0,0.7)]"
+        >
           {loading && results.length === 0 ? (
             <p className="px-4 py-3 text-[13px] text-ink-subtle">{t("Searching...")}</p>
           ) : results.length === 0 ? (
@@ -100,7 +104,7 @@ export function AutoDownloadAdd() {
               ))}
             </ul>
           )}
-        </div>
+        </SoftDiv>
       )}
     </div>
   );

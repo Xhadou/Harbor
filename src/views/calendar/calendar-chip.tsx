@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Poster, usePosterChain } from "@/components/poster";
@@ -127,7 +128,7 @@ function ChipTooltip({
   const posterSizeClass = isLarge ? "h-[180px] w-[120px]" : "h-[120px] w-[80px]";
 
   return createPortal(
-    <div
+    <SoftDiv
       ref={tipRef}
       onClick={(e) => e.stopPropagation()}
       style={{ left: pos.left, top: pos.top, opacity: pos.ready ? 1 : 0 }}
@@ -167,7 +168,7 @@ function ChipTooltip({
       {item.overview && (
         <p className="line-clamp-4 text-[12px] leading-relaxed text-ink-muted">{item.overview}</p>
       )}
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, Loader2, MapPin, Trophy, X } from "lucide-react";
@@ -45,7 +46,7 @@ export function TennisTournamentsModal({ onClose }: { onClose: () => void }) {
   }, []);
 
   return createPortal(
-    <div
+    <SoftDiv
       className="animate-fade-in fixed inset-0 z-[240] flex items-stretch justify-center bg-canvas/85 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
@@ -91,7 +92,7 @@ export function TennisTournamentsModal({ onClose }: { onClose: () => void }) {
           )}
         </div>
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { ChevronDown, ExternalLink } from "lucide-react";
 import { useEffect, useId, useRef, type RefObject } from "react";
 import { HarborMark } from "@/components/icons/harbor-mark";
@@ -97,7 +98,7 @@ export function ExternalLinkSplitButton({
         </button>
       )}
       {hasAlternate && menuOpen && (
-        <div
+        <SoftDiv
           id={menuId}
           role="menu"
           aria-label={t("Alternate link destination")}
@@ -122,7 +123,7 @@ export function ExternalLinkSplitButton({
               {alternate === "harbor" ? t("Continue in Harbor") : t("Continue in browser")}
             </span>
           </button>
-        </div>
+        </SoftDiv>
       )}
     </div>
   );

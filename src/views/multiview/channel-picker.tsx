@@ -319,7 +319,10 @@ function PlaylistDropdown({
         />
       </button>
       {open && (
-        <div className="absolute start-0 top-[calc(100%+6px)] z-[310] w-[240px] overflow-hidden rounded-xl border border-edge-soft bg-elevated shadow-[0_18px_50px_-15px_rgba(0,0,0,0.6)]">
+        <SoftDiv
+          data-arrives="pop"
+          className="absolute start-0 top-[calc(100%+6px)] z-[310] w-[240px] overflow-hidden rounded-xl border border-edge-soft bg-elevated shadow-[0_18px_50px_-15px_rgba(0,0,0,0.6)]"
+        >
           <PlaylistOption
             label={t("All playlists")}
             sub={total === 1 ? t("{n} channel", { n: total }) : t("{n} channels", { n: total })}
@@ -351,7 +354,7 @@ function PlaylistDropdown({
               />
             );
           })}
-        </div>
+        </SoftDiv>
       )}
     </div>
   );

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
+import { SoftDiv } from "@/components/soft-swap";
 
 const GAP = 6;
 const EDGE = 8;
@@ -122,8 +123,9 @@ export function AnchoredMenu({
   return createPortal(
     <>
       {backdrop && <div className="fixed inset-0 z-[300]" onMouseDown={onClose} />}
-      <div
+      <SoftDiv
         ref={menuRef}
+        data-arrives="pop"
         data-anchored-up={pos?.up || undefined}
         className={`fixed z-[310] flex flex-col ${fitContent ? "overflow-y-auto" : ""}`}
         style={{
@@ -136,7 +138,7 @@ export function AnchoredMenu({
         }}
       >
         {children}
-      </div>
+      </SoftDiv>
     </>,
     document.body,
   );

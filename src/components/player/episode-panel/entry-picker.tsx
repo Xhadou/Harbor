@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -56,7 +57,7 @@ export function EntryPicker({
         />
       </button>
       {open && (
-        <div
+        <SoftDiv
           role="listbox"
           className="absolute end-0 top-full z-30 mt-2 max-h-[52vh] w-64 overflow-y-auto rounded-md bg-elevated p-1.5 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] animate-in fade-in slide-in-from-top-1 duration-150"
         >
@@ -97,7 +98,7 @@ export function EntryPicker({
               <span className="truncate">{entry.label}</span>
             </button>
           ))}
-        </div>
+        </SoftDiv>
       )}
     </div>
   );

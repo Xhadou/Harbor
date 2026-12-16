@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Globe } from "lucide-react";
 import { countryFlagSrc } from "@/components/flag";
@@ -61,7 +62,10 @@ export function LocationSelect({
         />
       </button>
       {open && (
-        <div className="absolute z-30 mt-1 max-h-64 w-full overflow-y-auto rounded-md border border-edge bg-elevated py-1 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)]">
+        <SoftDiv
+          data-arrives="pop"
+          className="absolute z-30 mt-1 max-h-64 w-full overflow-y-auto rounded-md border border-edge bg-elevated py-1 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)]"
+        >
           <Option
             label={t("No location")}
             selected={!value}
@@ -82,7 +86,7 @@ export function LocationSelect({
               }}
             />
           ))}
-        </div>
+        </SoftDiv>
       )}
     </div>
   );

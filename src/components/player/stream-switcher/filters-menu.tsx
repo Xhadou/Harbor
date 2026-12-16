@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { ChevronDown, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AddonLogo } from "@/components/addon-logo";
@@ -119,7 +120,10 @@ export function FiltersMenu({ filters }: { filters: SwitcherFilters }) {
       </button>
 
       {open && (
-        <div className="absolute end-0 top-full z-30 mt-2 max-h-[68vh] w-[288px] overflow-y-auto rounded-md bg-elevated p-3 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)]">
+        <SoftDiv
+          data-arrives="pop"
+          className="absolute end-0 top-full z-30 mt-2 max-h-[68vh] w-[288px] overflow-y-auto rounded-md bg-elevated p-3 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)]"
+        >
           <Section label={t("Sources")}>
             <div className="flex gap-1.5">
               {(
@@ -261,7 +265,7 @@ export function FiltersMenu({ filters }: { filters: SwitcherFilters }) {
               {t("Reset filters")}
             </button>
           )}
-        </div>
+        </SoftDiv>
       )}
     </div>
   );

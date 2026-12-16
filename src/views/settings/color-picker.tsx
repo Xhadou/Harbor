@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { captureFocusReturn } from "@/lib/keyboard-navigation";
@@ -233,7 +234,8 @@ export function ColorPopoverTrigger({
                 setOpen(false);
               }}
             />
-            <div
+            <SoftDiv
+              data-arrives="pop"
               className="fixed z-[320]"
               style={{
                 top: pos?.top ?? 0,
@@ -242,7 +244,7 @@ export function ColorPopoverTrigger({
               }}
             >
               {panel}
-            </div>
+            </SoftDiv>
           </>,
           document.body,
         )}

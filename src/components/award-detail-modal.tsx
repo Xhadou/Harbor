@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { addonOnlyMetadata } from "@/lib/metadata-policy";
 import { ExternalLink, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -124,7 +125,7 @@ export function AwardDetailModal({
   if (!pos) return null;
 
   return createPortal(
-    <div
+    <SoftDiv
       ref={ref}
       role="dialog"
       aria-label={typeTitle}
@@ -167,7 +168,7 @@ export function AwardDetailModal({
           </li>
         ))}
       </ul>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

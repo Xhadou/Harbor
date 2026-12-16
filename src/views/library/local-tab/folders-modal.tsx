@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, Folder, FolderPlus, Loader2, RefreshCw, Trash2, X } from "lucide-react";
@@ -45,7 +46,7 @@ export function FoldersModal({
   if (!isOpen) return null;
 
   return createPortal(
-    <div
+    <SoftDiv
       role="dialog"
       aria-modal="true"
       aria-label={t("Your folders")}
@@ -192,7 +193,7 @@ export function FoldersModal({
           </div>
         )}
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import {
   AlertTriangle,
   Check,
@@ -975,7 +976,10 @@ function FilterSelect({
         <ChevronDown size={13} className={open ? "rotate-180" : ""} />
       </button>
       {open && (
-        <div className="absolute end-0 top-[calc(100%+6px)] z-50 min-w-44 rounded-xl border border-edge bg-elevated p-1 shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)]">
+        <SoftDiv
+          data-arrives="pop"
+          className="absolute end-0 top-[calc(100%+6px)] z-50 min-w-44 rounded-xl border border-edge bg-elevated p-1 shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)]"
+        >
           {options.map((option) => (
             <button
               key={option.value}
@@ -990,7 +994,7 @@ function FilterSelect({
               {option.value === value && <Check size={14} className="text-accent" />}
             </button>
           ))}
-        </div>
+        </SoftDiv>
       )}
     </div>
   );

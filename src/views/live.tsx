@@ -1,3 +1,4 @@
+import { SoftSwap } from "@/components/soft-swap";
 import { X } from "lucide-react";
 import { Search } from "@/components/icons/search-icon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -394,80 +395,85 @@ export function LiveView({ active }: { active: boolean }) {
               mode === "guide" ? "flex flex-col overflow-hidden" : "overflow-y-auto px-6 pt-5"
             }`}
           >
-            {state.kind === "error" ? (
-              <ErrorBlock
-                message={state.message}
-                onRetry={() => {
-                  if (activeId) clearPlaylistCache(activeId);
-                  refresh();
-                }}
-              />
-            ) : state.kind === "loading" ? (
-              mode === "guide" ? (
-                <GuideSkeleton />
+            <SoftSwap
+              swapKey={state.kind === "ready" ? mode : state.kind}
+              className={mode === "guide" ? "flex min-h-0 flex-1 flex-col" : undefined}
+            >
+              {state.kind === "error" ? (
+                <ErrorBlock
+                  message={state.message}
+                  onRetry={() => {
+                    if (activeId) clearPlaylistCache(activeId);
+                    refresh();
+                  }}
+                />
+              ) : state.kind === "loading" ? (
+                mode === "guide" ? (
+                  <GuideSkeleton />
+                ) : (
+                  <GridSkeleton />
+                )
               ) : (
-                <GridSkeleton />
-              )
-            ) : (
-              <>
-                {mode === "home" && playlist && (
-                  <LiveHome
-                    channels={shownChannels}
-                    epg={epg}
-                    nowMs={nowMs}
-                    sourceId={activeId ?? ""}
-                    region={region}
-                    favorites={favorites}
-                    onPlay={handlePlay}
-                    onOpenCategory={(g) => {
-                      setGroup(g);
-                      setMode("grid");
-                    }}
-                  />
-                )}
-                {mode !== "home" && playlist && visible.length === 0 && (
-                  <EmptyResult
-                    onClear={() => {
-                      setQuery("");
-                      setGroup(null);
-                    }}
-                  />
-                )}
-                {visible.length > 0 && mode === "grid" && (
-                  <div className="flex flex-col gap-6">
-                    {showTopRows && (
-                      <TopNetworksRows
-                        rows={topRows}
-                        channels={regionChannels}
-                        onPlay={handlePlay}
-                      />
-                    )}
-                    <ChannelGrid
-                      channels={visible}
-                      onPlay={handlePlay}
-                      onInfo={(meta) => openMeta(meta, { liveContext: true })}
+                <>
+                  {mode === "home" && playlist && (
+                    <LiveHome
+                      channels={shownChannels}
                       epg={epg}
                       nowMs={nowMs}
-                      resetKey={`${activeId}|${group ?? ""}|${query}`}
+                      sourceId={activeId ?? ""}
+                      region={region}
+                      favorites={favorites}
+                      onPlay={handlePlay}
+                      onOpenCategory={(g) => {
+                        setGroup(g);
+                        setMode("grid");
+                      }}
                     />
-                  </div>
-                )}
-                {visible.length > 0 && mode === "guide" && (
-                  <GuideView
-                    channels={visible}
-                    epg={epg}
-                    epgLoading={epgLoading}
-                    epgConfigured={epgConfigured}
-                    epgError={epgError}
-                    nowMs={nowMs}
-                    onPlay={handlePlay}
-                    onPlayCatchup={handlePlayCatchup}
-                    resetKey={`${activeId}|${group ?? ""}|${query}`}
-                    scrollKey={activeId ?? ""}
-                  />
-                )}
-              </>
-            )}
+                  )}
+                  {mode !== "home" && playlist && visible.length === 0 && (
+                    <EmptyResult
+                      onClear={() => {
+                        setQuery("");
+                        setGroup(null);
+                      }}
+                    />
+                  )}
+                  {visible.length > 0 && mode === "grid" && (
+                    <div className="flex flex-col gap-6">
+                      {showTopRows && (
+                        <TopNetworksRows
+                          rows={topRows}
+                          channels={regionChannels}
+                          onPlay={handlePlay}
+                        />
+                      )}
+                      <ChannelGrid
+                        channels={visible}
+                        onPlay={handlePlay}
+                        onInfo={(meta) => openMeta(meta, { liveContext: true })}
+                        epg={epg}
+                        nowMs={nowMs}
+                        resetKey={`${activeId}|${group ?? ""}|${query}`}
+                      />
+                    </div>
+                  )}
+                  {visible.length > 0 && mode === "guide" && (
+                    <GuideView
+                      channels={visible}
+                      epg={epg}
+                      epgLoading={epgLoading}
+                      epgConfigured={epgConfigured}
+                      epgError={epgError}
+                      nowMs={nowMs}
+                      onPlay={handlePlay}
+                      onPlayCatchup={handlePlayCatchup}
+                      resetKey={`${activeId}|${group ?? ""}|${query}`}
+                      scrollKey={activeId ?? ""}
+                    />
+                  )}
+                </>
+              )}
+            </SoftSwap>
           </div>
         )}
       </div>

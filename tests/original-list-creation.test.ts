@@ -14,6 +14,7 @@ function loader(extra: Record<string, unknown> = {}) {
   const deps: Record<string, unknown> = {
     react: React,
     "react/jsx-runtime": jsx,
+    "@/components/soft-swap": { SoftDiv: "div", SoftSwap: "div" },
     "react-dom": ReactDom,
     "lucide-react": icons,
     "@/lib/custom-lists": lists,

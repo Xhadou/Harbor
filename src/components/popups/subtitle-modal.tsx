@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect } from "react";
 import { SubtitleMenuBody } from "@/components/player/subtitle-menu";
 import {
@@ -63,7 +64,8 @@ export function SubtitleModal({
   useEffect(() => () => clearTranslationJobs(), []);
 
   return (
-    <div
+    <SoftDiv
+      data-arrives=""
       className="fixed inset-0 flex items-end justify-end"
       style={{ background: "transparent" }}
       onClick={(e) => {
@@ -92,6 +94,6 @@ export function SubtitleModal({
           />
         </div>
       </ResizableSubtitlePanel>
-    </div>
+    </SoftDiv>
   );
 }

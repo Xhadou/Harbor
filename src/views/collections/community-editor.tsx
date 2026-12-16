@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import {
   ArrowLeft,
   Check,
@@ -737,7 +738,7 @@ function LeaveWithoutSaving({
     return () => window.removeEventListener("keydown", onKey, true);
   }, [onKeepEditing]);
   return createPortal(
-    <div
+    <SoftDiv
       data-arrives=""
       className="fixed inset-0 z-[120] flex items-center justify-center bg-black/55 p-6"
       onClick={onKeepEditing}
@@ -778,7 +779,7 @@ function LeaveWithoutSaving({
           </div>
         </div>
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

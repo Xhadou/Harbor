@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Check, ChevronDown, Download, Pencil, Plus, RotateCcw, Trash2, Upload, X } from "../icons";
 import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from "react";
 import { createPortal } from "react-dom";
@@ -394,7 +395,7 @@ function LayoutDialog({ dialog, onClose }: { dialog: Dialog; onClose: () => void
   };
 
   return createPortal(
-    <div
+    <SoftDiv
       className="harbor-layout-dialog animate-scrim-in fixed inset-0 z-[400] grid place-items-center p-8"
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -455,7 +456,7 @@ function LayoutDialog({ dialog, onClose }: { dialog: Dialog; onClose: () => void
           </button>
         </div>
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

@@ -1,3 +1,4 @@
+import { SoftSwap } from "@/components/soft-swap";
 import { LayoutGrid, List } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BackToTop } from "@/components/back-to-top";
@@ -138,51 +139,53 @@ export function AwardView({ awardType }: { awardType: AwardType }) {
 
         <ModeToggle mode={mode} onSelect={selectMode} tint={tint} />
 
-        {mode === "list" ? (
-          <AwardList awardType={awardType} tint={tint} />
-        ) : !hasKey ? (
-          <p className="rounded-2xl border border-edge-soft bg-elevated/30 p-6 text-[14px] leading-relaxed text-ink-muted">
-            {t("Add a TMDB key in Settings to unlock posters and the artists behind this award.")}
-          </p>
-        ) : (
-          <div className="flex flex-col gap-16">
-            <FilmGrid
-              films={films}
-              total={awardFilmTotal(awardType)}
-              loading={loadingFilms}
-              loadingMore={loadingMore}
-              expanded={expanded}
-              done={filmsDone}
-              onViewAll={onViewAll}
-              onLoadMore={loadMore}
-              scrollRoot={scrollRef}
-              tint={tint}
-            />
-            <PeopleRail
-              title={t("Celebrated actors")}
-              people={people.actors}
-              loading={loadingPeople}
-              tint={tint}
-            />
-            <PeopleRail
-              title={t("Acclaimed directors")}
-              people={people.directors}
-              loading={loadingPeople}
-              tint={tint}
-            />
-            <PeopleRail
-              title={t("Honored writers")}
-              people={people.writers}
-              loading={loadingPeople}
-              tint={tint}
-            />
-            {isEmpty && (
-              <p className="rounded-2xl border border-edge-soft bg-elevated/30 p-6 text-[14px] leading-relaxed text-ink-muted">
-                {t("No winners are catalogued for this award yet.")}
-              </p>
-            )}
-          </div>
-        )}
+        <SoftSwap swapKey={mode}>
+          {mode === "list" ? (
+            <AwardList awardType={awardType} tint={tint} />
+          ) : !hasKey ? (
+            <p className="rounded-2xl border border-edge-soft bg-elevated/30 p-6 text-[14px] leading-relaxed text-ink-muted">
+              {t("Add a TMDB key in Settings to unlock posters and the artists behind this award.")}
+            </p>
+          ) : (
+            <div className="flex flex-col gap-16">
+              <FilmGrid
+                films={films}
+                total={awardFilmTotal(awardType)}
+                loading={loadingFilms}
+                loadingMore={loadingMore}
+                expanded={expanded}
+                done={filmsDone}
+                onViewAll={onViewAll}
+                onLoadMore={loadMore}
+                scrollRoot={scrollRef}
+                tint={tint}
+              />
+              <PeopleRail
+                title={t("Celebrated actors")}
+                people={people.actors}
+                loading={loadingPeople}
+                tint={tint}
+              />
+              <PeopleRail
+                title={t("Acclaimed directors")}
+                people={people.directors}
+                loading={loadingPeople}
+                tint={tint}
+              />
+              <PeopleRail
+                title={t("Honored writers")}
+                people={people.writers}
+                loading={loadingPeople}
+                tint={tint}
+              />
+              {isEmpty && (
+                <p className="rounded-2xl border border-edge-soft bg-elevated/30 p-6 text-[14px] leading-relaxed text-ink-muted">
+                  {t("No winners are catalogued for this award yet.")}
+                </p>
+              )}
+            </div>
+          )}
+        </SoftSwap>
       </div>
       <BackToTop scrollRef={scrollRef} />
     </main>

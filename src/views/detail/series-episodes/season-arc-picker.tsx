@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -155,7 +156,7 @@ export function SeasonArcPicker({
       </button>
       {menu &&
         createPortal(
-          <div
+          <SoftDiv
             ref={menuRef}
             onMouseDown={(e) => e.stopPropagation()}
             style={{ right: menu.right, top: menu.top, bottom: menu.bottom }}
@@ -185,7 +186,7 @@ export function SeasonArcPicker({
               )}
               {extraItems.map(renderRow)}
             </div>
-          </div>,
+          </SoftDiv>,
           document.body,
         )}
     </>

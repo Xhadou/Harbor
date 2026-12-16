@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
@@ -72,7 +73,7 @@ export function GraphPanel({
   if (!pos) return null;
 
   return createPortal(
-    <div
+    <SoftDiv
       ref={ref}
       role="dialog"
       aria-label={title}
@@ -95,7 +96,7 @@ export function GraphPanel({
         </button>
       </header>
       <ul className="flex-1 overflow-y-auto px-2 py-1.5 [scrollbar-width:thin]">{children}</ul>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

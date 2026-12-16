@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Check, ChevronDown, Puzzle } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
@@ -65,7 +66,10 @@ export function PluginPicker({
         <ChevronDown size={14} className="text-ink-subtle" />
       </button>
       {open && (
-        <div className="absolute end-0 z-30 mt-1.5 w-[260px] overflow-hidden rounded-lg border border-edge-soft bg-raised shadow-[0_16px_40px_-12px_rgba(0,0,0,0.6)]">
+        <SoftDiv
+          data-arrives="pop"
+          className="absolute end-0 z-30 mt-1.5 w-[260px] overflow-hidden rounded-lg border border-edge-soft bg-raised shadow-[0_16px_40px_-12px_rgba(0,0,0,0.6)]"
+        >
           {plugins.length > 6 && (
             <div className="border-b border-edge-soft/60 p-2">
               <input
@@ -93,7 +97,7 @@ export function PluginPicker({
               />
             ))}
           </div>
-        </div>
+        </SoftDiv>
       )}
     </div>
   );

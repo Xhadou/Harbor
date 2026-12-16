@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Check, Loader2, Send, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -145,7 +146,7 @@ export function SendCollectionModal({
   }
 
   return createPortal(
-    <div
+    <SoftDiv
       className="animate-fade-in fixed inset-0 z-[230] flex items-center justify-center bg-canvas/80"
       onClick={onClose}
     >
@@ -180,7 +181,7 @@ export function SendCollectionModal({
           {t("Close")}
         </button>
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

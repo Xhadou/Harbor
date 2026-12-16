@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Check, ChevronDown, Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 import { FormatBadge, type BadgeKind } from "@/components/format-badge";
@@ -190,7 +191,8 @@ function FacetMenu({
             onClick={onClose}
             className="fixed inset-0 z-10 cursor-default"
           />
-          <div
+          <SoftDiv
+            data-arrives="pop"
             className={`absolute start-0 top-full z-20 mt-1 grid w-max min-w-[176px] gap-x-2.5 rounded-xl bg-elevated p-1 ring-1 ring-edge shadow-[0_18px_44px_-14px_rgba(0,0,0,0.7)] ${
               badgeSlot ? "grid-cols-[auto_1fr_auto_auto]" : "grid-cols-[1fr_auto_auto]"
             }`}
@@ -214,7 +216,7 @@ function FacetMenu({
                 onClick={() => onPick(o.key)}
               />
             ))}
-          </div>
+          </SoftDiv>
         </>
       )}
     </div>

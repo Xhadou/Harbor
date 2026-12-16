@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { ListPlus, RotateCcw, Plus, SlidersHorizontal } from "lucide-react";
 import { PencilOutlineIcon } from "@/components/icons/pencil-outline";
 import { useEffect, useRef, useState } from "react";
@@ -74,7 +75,10 @@ export function CustomizeBar({
             {t("Add a collection")}
           </button>
           {listMenuOpen && (
-            <div className="absolute bottom-full end-0 mb-1.5 max-h-60 w-52 overflow-y-auto rounded-lg border border-edge-soft bg-canvas/95 p-1 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.75)] backdrop-blur-md">
+            <SoftDiv
+              data-arrives="pop"
+              className="absolute bottom-full end-0 mb-1.5 max-h-60 w-52 overflow-y-auto rounded-lg border border-edge-soft bg-canvas/95 p-1 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.75)] backdrop-blur-md"
+            >
               {availableListRows!.map((l) => (
                 <button
                   key={l.id}
@@ -88,7 +92,7 @@ export function CustomizeBar({
                   <span className="truncate">{l.name}</span>
                 </button>
               ))}
-            </div>
+            </SoftDiv>
           )}
         </div>
       )}
@@ -99,7 +103,10 @@ export function CustomizeBar({
             {t("Options")}
           </button>
           {optMenuOpen && (
-            <div className="absolute bottom-full end-0 mb-1.5 w-64 overflow-hidden rounded-lg border border-edge-soft bg-canvas/95 p-1 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.75)] backdrop-blur-md">
+            <SoftDiv
+              data-arrives="pop"
+              className="absolute bottom-full end-0 mb-1.5 w-64 overflow-hidden rounded-lg border border-edge-soft bg-canvas/95 p-1 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.75)] backdrop-blur-md"
+            >
               <OptionToggle
                 label={t("Square play button")}
                 on={!!customization.playButtonSquare}
@@ -117,7 +124,7 @@ export function CustomizeBar({
                   onClick={onToggleCwTop}
                 />
               )}
-            </div>
+            </SoftDiv>
           )}
         </div>
       )}

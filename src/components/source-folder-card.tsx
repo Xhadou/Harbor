@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { addonBaseUrl } from "@/lib/addon-url";
 import { useCallback, useState } from "react";
 import { useView } from "@/lib/view";
@@ -213,7 +214,7 @@ export function SourceFolderCard({
 
       {errorAddon &&
         createPortal(
-          <div
+          <SoftDiv
             className="pointer-events-auto fixed inset-0 z-[170] flex items-center justify-center bg-black/72 backdrop-blur-md animate-in fade-in duration-200"
             onClick={(e) => {
               if (e.target === e.currentTarget) setErrorAddon(null);
@@ -252,13 +253,13 @@ export function SourceFolderCard({
                 </button>
               </div>
             </div>
-          </div>,
+          </SoftDiv>,
           document.body,
         )}
 
       {missingTmdbKey &&
         createPortal(
-          <div
+          <SoftDiv
             className="pointer-events-auto fixed inset-0 z-[170] flex items-center justify-center bg-black/72 backdrop-blur-md animate-in fade-in duration-200"
             onClick={(e) => {
               if (e.target === e.currentTarget) setMissingTmdbKey(false);
@@ -293,7 +294,7 @@ export function SourceFolderCard({
                 </button>
               </div>
             </div>
-          </div>,
+          </SoftDiv>,
           document.body,
         )}
 

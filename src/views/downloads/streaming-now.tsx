@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { Radio, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -54,7 +55,7 @@ function StreamingNowModal({
   }, [onClose]);
 
   return createPortal(
-    <div
+    <SoftDiv
       className="animate-fade-in fixed inset-0 z-[230] flex items-center justify-center bg-canvas/80 px-6"
       onClick={onClose}
     >
@@ -89,7 +90,7 @@ function StreamingNowModal({
           ))}
         </ul>
       </div>
-    </div>,
+    </SoftDiv>,
     document.body,
   );
 }

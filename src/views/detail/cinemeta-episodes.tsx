@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { getViewedSeason, setViewedSeason } from "@/lib/season-view-pref";
 import type { Season } from "@/lib/providers/tmdb";
 import { EpisodeReleaseCountdown } from "@/components/episode-release-countdown";
@@ -620,7 +621,7 @@ function SeasonDropdown({
       </button>
       {menu &&
         createPortal(
-          <div
+          <SoftDiv
             ref={menuRef}
             onMouseDown={(e) => e.stopPropagation()}
             style={{ right: menu.right, top: menu.top, bottom: menu.bottom }}
@@ -656,7 +657,7 @@ function SeasonDropdown({
                 );
               })}
             </div>
-          </div>,
+          </SoftDiv>,
           document.body,
         )}
     </>

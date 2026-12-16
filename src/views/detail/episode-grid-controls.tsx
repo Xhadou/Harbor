@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { ArrowDownUp, Check, CheckCheck, ChevronDown, EyeOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
@@ -59,7 +60,7 @@ function SortMenu({ sort, onSort }: { sort: Sort; onSort: (s: Sort) => void }) {
         />
       </button>
       {open && (
-        <div className="animate-fade-in absolute end-0 top-full z-30 mt-2 w-40 overflow-hidden rounded-lg border border-edge bg-elevated py-1.5 shadow-[0_18px_44px_-12px_rgba(0,0,0,0.6)]">
+        <SoftDiv className="animate-fade-in absolute end-0 top-full z-30 mt-2 w-40 overflow-hidden rounded-lg border border-edge bg-elevated py-1.5 shadow-[0_18px_44px_-12px_rgba(0,0,0,0.6)]">
           {(["oldest", "newest"] as const).map((s) => (
             <button
               key={s}
@@ -75,7 +76,7 @@ function SortMenu({ sort, onSort }: { sort: Sort; onSort: (s: Sort) => void }) {
               {sort === s && <Check size={14} strokeWidth={2.5} className="text-ink" />}
             </button>
           ))}
-        </div>
+        </SoftDiv>
       )}
     </div>
   );

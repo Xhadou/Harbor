@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -137,7 +138,7 @@ export function TvdbOrderPanel({
       </button>
       {menu &&
         createPortal(
-          <div
+          <SoftDiv
             ref={menuRef}
             onMouseDown={(e) => e.stopPropagation()}
             style={{
@@ -224,7 +225,7 @@ export function TvdbOrderPanel({
                     );
                   })}
             </div>
-          </div>,
+          </SoftDiv>,
           document.body,
         )}
     </>

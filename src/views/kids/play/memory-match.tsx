@@ -1,3 +1,4 @@
+import { SoftDiv } from "@/components/soft-swap";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PartyPopper, RotateCcw } from "lucide-react";
 import { useT } from "@/lib/i18n";
@@ -130,7 +131,7 @@ export function MemoryMatch() {
         })}
       </div>
       {won && (
-        <div className="fixed inset-0 z-30 flex flex-col items-center justify-center gap-6 bg-[#0a2a3f]/75 animate-in fade-in duration-200">
+        <SoftDiv className="fixed inset-0 z-30 flex flex-col items-center justify-center gap-6 bg-[#0a2a3f]/75 animate-in fade-in duration-200">
           {confetti.map((c, i) => (
             <img
               key={i}
@@ -161,7 +162,7 @@ export function MemoryMatch() {
               {t("Play again")}
             </button>
           </div>
-        </div>
+        </SoftDiv>
       )}
     </div>
   );
