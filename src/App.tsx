@@ -91,6 +91,7 @@ import { RemoteHostMount } from "@/lib/remote/host-mount";
 import { RemoteOpenBridge } from "@/lib/remote/remote-open-bridge";
 import { PlayOnModal } from "@/components/play-on-modal";
 import { ControllerConnectedToast } from "@/components/controller-connected-toast";
+import { SignedOutNotice } from "@/components/signed-out-notice";
 import { GamepadRunner } from "@/components/gamepad-runner";
 import { ProfileIdentitySync } from "@/lib/profile-identity-sync";
 import { HarborAvatarSync } from "@/components/harbor-avatar-sync";
@@ -505,6 +506,7 @@ export function App({ onReady }: { onReady?: () => void }) {
                                               <PlayOnModal />
                                               <GamepadRunner />
                                               <ControllerConnectedToast />
+                                              <SignedOutNotice />
                                               <AfterFirstPaint>
                                                 <DiscordPresence />
                                                 <WatchPresenceRunner />

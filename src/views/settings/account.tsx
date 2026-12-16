@@ -14,6 +14,7 @@ import { SettingsScopeCard } from "./account/settings-scope-card";
 import { StremioCard } from "./account/stremio-card";
 import { SyncedAddonsCard } from "./account/synced-addons-card";
 import { HarborAccountPanel } from "@/views/account/harbor-account-panel";
+import { sessionEnded } from "@/lib/theme-auth";
 
 import { NuvioCard } from "./account/nuvio-card";
 import { NuvioSyncedAddonsCard } from "./account/nuvio-synced-addons-card";
@@ -87,7 +88,8 @@ export function AccountStub() {
       : [{ id: "stremio" as const, label: t("Stremio") }]),
   ];
 
-  const [tab, setTab] = useState<Tab>("you");
+  // A sign-in the service ended opens on the tab that says so and signs back in.
+  const [tab, setTab] = useState<Tab>(() => (sessionEnded() ? "harbor" : "you"));
   // Every profile but a kid's picks the primary's Stremio login or its own here, so it can
   // open this tab; the primary's credentials stay behind the privilege (stremio-card.tsx).
   const choosesStremio = !isNuvio && !isPrimary && !!activeProfile && !activeProfile.kid;

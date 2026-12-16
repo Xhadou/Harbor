@@ -8,6 +8,7 @@ const SESSION_PREFIX = "harbor.theme-session.";
 // One Harbor sign-in for every profile.
 const SHARED_KEY = SESSION_PREFIX + "shared";
 const PROFILES_KEY = "harbor.profiles.v1";
+const ENDED_KEY = "harbor.account.ended";
 const REPAIR_FLAG = "harbor.theme-session.repaired.v2";
 
 function isNuvioMode(): boolean {
@@ -198,7 +199,26 @@ let loadedProfile = activeProfileId();
 let session: Session | null = readSession();
 let sessionGeneration = 0;
 
+/** The service refused this device's sign-in, and nobody has signed in or out here since. */
+export function sessionEnded(): boolean {
+  try {
+    return localStorage.getItem(ENDED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markSessionEnded(ended: boolean): void {
+  try {
+    if (ended) localStorage.setItem(ENDED_KEY, "1");
+    else localStorage.removeItem(ENDED_KEY);
+  } catch {
+    /* the notice is the only thing lost */
+  }
+}
+
 function setSession(next: Session | null): void {
+  if (next) markSessionEnded(false);
   if (next?.user.id !== session?.user.id) sessionGeneration += 1;
   session = next;
   loadedProfile = activeProfileId();
@@ -375,6 +395,7 @@ export async function refreshToken(rejectedToken?: string): Promise<boolean> {
       if (!matches(origin)) return false;
       // Only an explicit invalid-refresh response is evidence of an ended session.
       if (r.status === 401 && d?.error === "refresh_invalid") {
+        markSessionEnded(true);
         save(null);
         return false;
       }
@@ -451,6 +472,7 @@ export async function logoutAuthor(): Promise<void> {
   if (pending && pending.refresh === session?.refresh) pending.revokeOnComplete = true;
   refreshes.delete(sessionKey());
   sessionGeneration += 1;
+  markSessionEnded(false);
   setSession(null);
   // The account vault forgets this account's key on this device (see vault-keys.ts).
   if (signedOut && typeof window !== "undefined") {

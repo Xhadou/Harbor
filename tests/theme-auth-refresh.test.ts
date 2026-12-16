@@ -123,3 +123,22 @@ test("a new login for the same author invalidates the earlier refresh", async ()
   assert.equal(await pending, false);
   assert.equal(h.auth.authToken(), "fixture-new-login");
 });
+
+test("a refused renewal is remembered until someone signs in or out here", async () => {
+  const h = harness();
+  h.login("author-a");
+  const refused = h.auth.refreshToken();
+  h.pending[0](Response.json({ error: "refresh_invalid" }, { status: 401 }));
+  assert.equal(await refused, false);
+  assert.equal(h.auth.currentAuthor(), null);
+  assert.equal(h.auth.sessionEnded(), true);
+  h.login("author-a");
+  assert.equal(h.auth.sessionEnded(), false);
+});
+
+test("signing out on purpose is not reported as being signed out", async () => {
+  const h = harness();
+  h.values.set("harbor.account.ended", "1");
+  await h.auth.logoutAuthor();
+  assert.equal(h.auth.sessionEnded(), false);
+});

@@ -9,6 +9,12 @@ const settingsRefinements: Record<string, string> = {
   "30 seconds (default)": "30초(기본값)",
   "A feature you need does not work.": "필요한 기능이 작동하지 않습니다.",
   "A little more you.": "조금 더 나답게.",
+  "You've been signed out of Harbor": "Harbor에서 로그아웃되었습니다",
+  "Nothing on this Mac is syncing until you sign in again.":
+    "다시 로그인할 때까지 이 Mac에서는 아무것도 동기화되지 않습니다.",
+  "You've been signed out.": "로그아웃되었습니다.",
+  "Nothing on this Mac is syncing. Sign in again and it carries on.":
+    "이 Mac에서는 아무것도 동기화되지 않고 있습니다. 다시 로그인하면 이어집니다.",
   "About {service}": "{service} 정보",
   "Account & setup": "계정 및 초기 설정",
   "Activity from adult addons is never shown on Discord.":

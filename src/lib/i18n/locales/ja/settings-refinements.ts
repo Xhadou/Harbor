@@ -9,6 +9,12 @@ const settingsRefinements: Record<string, string> = {
   "30 seconds (default)": "30秒（既定）",
   "A feature you need does not work.": "必要な機能が使えません。",
   "A little more you.": "もっと自分らしく。",
+  "You've been signed out of Harbor": "Harbor からサインアウトされました",
+  "Nothing on this Mac is syncing until you sign in again.":
+    "再びサインインするまで、この Mac では何も同期されません。",
+  "You've been signed out.": "サインアウトされました。",
+  "Nothing on this Mac is syncing. Sign in again and it carries on.":
+    "この Mac では何も同期されていません。もう一度サインインすると再開します。",
   "About {service}": "{service}について",
   "Account & setup": "アカウントと初期設定",
   "Activity from adult addons is never shown on Discord.":
