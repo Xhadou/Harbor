@@ -35,7 +35,7 @@ data class Fx(
     /** Fade-through between screens: the old one out, then the new one in; they never overlap. */
     val fadeOutMs: Int,
     val fadeInMs: Int,
-    /** Tallest trailer to fetch. Every tier plays them (the owner's choice, 2026-12-09): a hardware decoder and one textured quad, which the oldest TV here affords. */
+    /** Tallest trailer to fetch for a card ([Trailers.bigHeight] for larger ones). Every tier plays them (the owner's choice, 2026-12-09): a hardware decoder and one textured quad, which the oldest TV here affords. */
     val trailerHeight: Int,
     /** A poster opening wide into its preview, and closing back (the Mac's 680 and 560 ms at the top). */
     val previewOpenMs: Int,
@@ -72,6 +72,8 @@ class DeviceProfile(
     val passthroughAc3: Boolean,
     val passthroughDts: Boolean,
     val passthroughTrueHd: Boolean,
+    /** Tallest VP9 a hardware decoder takes, or 0. YouTube has nothing above 1080p in H.264. */
+    val vp9Height: Int = 0,
 ) {
     val fx: Fx get() = fxFor(tier)
 
@@ -152,7 +154,7 @@ object Device {
 
     private fun DeviceProfile.copy(tier: Tier) = DeviceProfile(
         tier, ramMb, cores, sdk, glEs, displayHeight, refreshHz, maxVideoHeight, hevc, hevc10, av1,
-        dolbyVision, displayHdr10, displayDolbyVision, passthroughEac3, passthroughAc3, passthroughDts, passthroughTrueHd,
+        dolbyVision, displayHdr10, displayDolbyVision, passthroughEac3, passthroughAc3, passthroughDts, passthroughTrueHd, vp9Height,
     )
 
     private fun detect(context: Context): DeviceProfile {
@@ -183,6 +185,8 @@ object Device {
             }.getOrDefault(false)
         }
 
+        val vp9Height = decoders("video/x-vnd.on2.vp9").maxOfOrNull { height(it, "video/x-vnd.on2.vp9") } ?: 0
+
         val am2 = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val encodings = am2.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
             .filter { it.type == AudioDeviceInfo.TYPE_HDMI || it.type == AudioDeviceInfo.TYPE_HDMI_ARC }
@@ -204,6 +208,7 @@ object Device {
             passthroughAc3 = AudioFormat.ENCODING_AC3 in encodings,
             passthroughDts = AudioFormat.ENCODING_DTS in encodings || AudioFormat.ENCODING_DTS_HD in encodings,
             passthroughTrueHd = AudioFormat.ENCODING_DOLBY_TRUEHD in encodings,
+            vp9Height = vp9Height,
         )
     }
 

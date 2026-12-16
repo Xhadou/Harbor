@@ -219,7 +219,7 @@ fun StageLayer() {
         val dimmed by remember { derivedStateOf { dim.value > 0f } }
         Stage.trailer?.let { m ->
             key(m.id) {
-                TrailerLayer(m, waitMs = Stage.trailerWaitMs, paused = Stage.paused || mostlyDim) { on -> Stage.playing = on }
+                TrailerLayer(m, waitMs = Stage.trailerWaitMs, maxHeight = Trailers.bigHeight, paused = Stage.paused || mostlyDim) { on -> Stage.playing = on }
             }
         }
         DisposableEffect(Unit) { onDispose { Stage.playing = false } }
