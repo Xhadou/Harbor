@@ -88,8 +88,11 @@ fun BrowseScreen(model: AppModel) {
         Place.Settings -> true
         Place.Search -> true
     }
-    LaunchedEffect(focusPage, model.place, ready) {
-        if (focusPage == 0 || !ready) return@LaunchedEffect
+    // Kept composed under another page (a title opened straight from the TV's home screen), this
+    // one asks for nothing: focus taken here sits on a card nobody sees, and the remote is dead.
+    val offstage = LocalOffstage.current
+    LaunchedEffect(focusPage, model.place, ready, offstage) {
+        if (offstage || focusPage == 0 || !ready) return@LaunchedEffect
         // The first card is composed a few frames after its data; ask until it exists.
         // A request can be taken before the card is placed and do nothing, so check where focus went.
         repeat(40) {
@@ -114,7 +117,6 @@ fun BrowseScreen(model: AppModel) {
     }
 
     // Back on show after being kept underneath: the page takes focus again, on the card left.
-    val offstage = LocalOffstage.current
     var wasOffstage by remember { mutableStateOf(false) }
     LaunchedEffect(offstage) {
         if (!offstage && wasOffstage) focusPage++
