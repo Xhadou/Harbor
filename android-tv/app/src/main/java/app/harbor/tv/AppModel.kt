@@ -1179,6 +1179,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Rotten Tomatoes, Metacritic and the rest for titles opened, by IMDb id. */
     val ratings = androidx.compose.runtime.mutableStateMapOf<String, TitleRatings>()
 
+    /** MyAnimeList's and IMDb's scores for the anime pages opened, by the page's title id. */
+    val animeScores = androidx.compose.runtime.mutableStateMapOf<String, AnimeScores>()
+
     /** Which ratings the profile's Mac shows on a title page (its showXDetail toggles; all on by default). */
     fun ratingShown(field: String): Boolean {
         val s = macSettings()
@@ -1186,14 +1189,35 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return on("showDetailRatings") && on(field)
     }
 
-    private fun loadRatings(m: Meta) {
-        val imdb = (m.imdb_id ?: m.id).substringBefore(':').takeIf { it.startsWith("tt") } ?: return
-        if (ratings.containsKey(imdb)) return
+    /**
+     * The scores for a page just opened. OMDb is asked first; a kid's page shows no other
+     * ratings, so it asks only where IMDb's own number is missing (an anime from Kitsu), and
+     * only then, with nothing from OMDb, is the backup asked.
+     */
+    private fun loadScores(m: Meta, kid: Boolean) {
+        val tt = (m.imdb_id ?: m.id).substringBefore(':').takeIf { it.startsWith("tt") }
+        val kitsu = if (m.id.startsWith("kitsu:")) m.id.split(':').getOrNull(1)?.toLongOrNull() else null
+        // An anime is a Kitsu page, or a drawn title ARM knows by its IMDb id.
+        val drawn = kitsu != null || (tt != null && m.genres.any { it == "Animation" || it == "Anime" })
         val omdb = sealed("omdbKey"); val mdb = sealed("mdblistKey")
-        if (omdb == null && mdb == null) { android.util.Log.i("HarborTV", "ratings: no OMDb or MDBList key from the Mac"); return }
+        if (omdb == null && mdb == null) android.util.Log.i("HarborTV", "ratings: no OMDb or MDBList key from the Mac")
         viewModelScope.launch {
-            val got = runCatching { Ratings.fetch(omdb, mdb, imdb, m.type) }.getOrNull() ?: return@launch
-            if (!got.isEmpty) ratings[imdb] = got
+            val mal = async {
+                if (!drawn || animeScores[m.id]?.mal != null) return@async animeScores[m.id]?.mal
+                runCatching {
+                    val id = if (kitsu != null) Anime.malOfKitsu(kitsu) else Anime.malOfImdb(tt!!, m.type == "series")
+                    id?.let { Anime.score(it) }
+                }.getOrNull()
+            }
+            val other = if (tt == null || (kid && kitsu == null) || (omdb == null && mdb == null)) null
+                else ratings[tt] ?: runCatching { Ratings.fetch(omdb, mdb, tt, m.type) }.getOrNull()
+            if (!kid && tt != null && other?.isEmpty == false) ratings[tt] = other
+            if (drawn) {
+                val imdb = if (kitsu == null || tt == null) null
+                    else other?.imdb ?: animeScores[m.id]?.imdb ?: runCatching { Ratings.backupImdb(tt) }.getOrNull()
+                val got = AnimeScores(mal.await(), imdb)
+                if (got.mal != null || got.imdb != null) animeScores[m.id] = got
+            }
         }
     }
 
@@ -1240,7 +1264,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 .onSuccess {
                     if ((stack.lastOrNull() as? Screen.Detail)?.id != d.id) return@onSuccess
                     meta = it; pages[d.id] = Page(it, null); refreshWatched(); refreshInLibrary()
-                    if (!kid) loadRatings(it)
+                    loadScores(it, kid)
                     if (key == null) return@onSuccess
                     val safeOn = if (kid) today() else null
                     val more = runCatching { Tmdb.extras(key, it, macString("region")?.takeIf { r -> r.length == 2 } ?: "US", safeOn) }

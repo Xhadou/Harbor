@@ -14,8 +14,26 @@ data class TitleRatings(
     val letterboxd: Double? = null,
     val metacritic: Int? = null,
     val trakt: Int? = null,
+    /** IMDb's score as OMDb has it: the one shown, when there is a key. */
+    val imdb: String? = null,
 ) {
-    val isEmpty get() = rtCritics == null && rtAudience == null && letterboxd == null && metacritic == null && trakt == null
+    val isEmpty get() = rtCritics == null && rtAudience == null && letterboxd == null && metacritic == null && trakt == null && imdb == null
+}
+
+/** An anime's own two numbers: MyAnimeList's score, and IMDb's (OMDb's, else the backup's). */
+data class AnimeScores(val mal: String?, val imdb: String?)
+
+/** The scores on a title's first line, in the Mac's order. */
+internal data class HeadScores(val mal: String?, val imdb: String?, val rt: Int?)
+
+/**
+ * OMDb's IMDb score comes first. Without one, `listed`, the number the page's catalog gave,
+ * stands where it is IMDb's (Cinemeta's); the anime catalog's (a `kitsu:` page) is not, so
+ * that page takes the backup's instead.
+ */
+internal fun headScores(id: String, listed: String?, anime: AnimeScores?, omdbImdb: String?, rt: Int?): HeadScores {
+    val other = if (id.startsWith("kitsu:")) anime?.imdb else listed?.takeIf { it.isNotBlank() }
+    return HeadScores(anime?.mal, omdbImdb ?: other, rt)
 }
 
 /**
@@ -60,7 +78,17 @@ object Ratings {
             letterboxd = mdbScore("letterboxd"),
             metacritic = mdbScore("metacritic")?.let { Math.round(it).toInt() } ?: metascore,
             trakt = mdbScore("trakt")?.let { Math.round(it).toInt() },
+            imdb = omdb?.get("imdbRating")?.jsonPrimitive?.contentOrNull?.takeIf { it.toDoubleOrNull() != null },
         )
+    }
+
+    /**
+     * The backup for IMDb's score, for an anime page OMDb gave none for. This is the TV's one
+     * read of Harbor's IMDb service.
+     */
+    suspend fun backupImdb(tt: String): String? {
+        val got = json("$HARBOR_SERVICE/api/imdb/title/$tt")["rating"]?.jsonPrimitive?.doubleOrNull
+        return got?.takeIf { it > 0 }?.let { "%.1f".format(java.util.Locale.US, it) }
     }
 
     private suspend fun json(url: String): JsonObject = Parser.parseToJsonElement(Net.get(url)).jsonObject

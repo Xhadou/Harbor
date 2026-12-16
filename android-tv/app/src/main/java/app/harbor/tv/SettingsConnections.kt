@@ -227,6 +227,7 @@ private fun KeyPage(model: AppModel, nav: SettingsNav, k: KeyInfo) {
 
 /** The scores a title's page can show beside IMDb's, by the Mac's fields (ratingShown reads them). */
 private val RATINGS = listOf(
+    "showMalDetail" to "MyAnimeList",
     "showRtDetail" to "Rotten Tomatoes",
     "showRtAudienceDetail" to "Rotten Tomatoes audience",
     "showLetterboxdDetail" to "Letterboxd",

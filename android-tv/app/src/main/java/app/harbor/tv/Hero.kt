@@ -104,8 +104,11 @@ internal fun factsOf(m: Meta) = listOfNotNull(
     m.genres.take(2).joinToString(", ").ifBlank { null },
 ).joinToString("  ·  ")
 
+/** The score a card's facts may show: MyAnimeList's or IMDb's. The anime catalog's is neither. */
+internal fun listedScore(m: Meta) = m.imdbRating?.takeIf { it.isNotBlank() && !m.id.startsWith("kitsu:") }
+
 internal fun Meta.spotlight() = Spotlight(
-    id, name, logo ?: logoOf(imdb_id ?: id), background ?: backdropOf(imdb_id ?: id) ?: ambientOf(poster), factsOf(this), imdbRating?.takeIf { it.isNotBlank() },
+    id, name, logo ?: logoOf(imdb_id ?: id), background ?: backdropOf(imdb_id ?: id) ?: ambientOf(poster), factsOf(this), listedScore(this),
     description?.takeIf { it.isNotBlank() }, this,
 )
 
@@ -208,7 +211,7 @@ private fun HeroWords(m: Meta, eyebrow: String?) {
             }
         }
         Spacer(Modifier.height(18.dp))
-        Box(Modifier.arrive(m.id, 2)) { FactsLine(factsOf(m), m.imdbRating?.takeIf { it.isNotBlank() }) }
+        Box(Modifier.arrive(m.id, 2)) { FactsLine(factsOf(m), listedScore(m), mal = m.id.startsWith("mal:")) }
         Spacer(Modifier.height(10.dp))
         Text(
             m.description.orEmpty(), style = H.body.copy(color = H.text.copy(alpha = 0.78f), fontSize = 15.sp_(), lineHeight = 22.sp_()),
@@ -241,7 +244,7 @@ fun InfoPane(spot: Spotlight?, visible: Boolean, edge: Dp, modifier: Modifier = 
                 LogoOrName(s.name, s.logo, maxHeight = 72.dp, maxWidth = 300.dp, style = H.title)
                 if (s.facts.isNotBlank() || s.rating != null) {
                     Spacer(Modifier.height(12.dp))
-                    FactsLine(s.facts, s.rating)
+                    FactsLine(s.facts, s.rating, mal = s.key.startsWith("mal:"))
                 }
                 s.text?.let {
                     Spacer(Modifier.height(6.dp))
@@ -255,12 +258,12 @@ fun InfoPane(spot: Spotlight?, visible: Boolean, edge: Dp, modifier: Modifier = 
 /** "2025  ·  53 min  ·  Crime, Drama", then the IMDb badge and rating. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-internal fun FactsLine(facts: String, rating: String?) {
+internal fun FactsLine(facts: String, rating: String?, mal: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(22.dp)) {
         if (facts.isNotBlank()) Text(facts, style = H.label.copy(color = H.text.copy(alpha = 0.82f), fontWeight = FontWeight.Medium), maxLines = 1)
         rating?.let { r ->
             if (facts.isNotBlank()) Spacer(Modifier.width(14.dp))
-            ImdbBadge()
+            if (mal) MalBadge() else ImdbBadge()
             Spacer(Modifier.width(6.dp))
             Text(r, style = H.label)
         }
@@ -269,13 +272,21 @@ internal fun FactsLine(facts: String, rating: String?) {
 
 /** Kept for the callers that write facts from a whole meta. */
 @Composable
-internal fun Facts(m: Meta) = FactsLine(factsOf(m), m.imdbRating?.takeIf { it.isNotBlank() })
+internal fun Facts(m: Meta) = FactsLine(factsOf(m), listedScore(m), mal = m.id.startsWith("mal:"))
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 internal fun ImdbBadge() {
     Box(Modifier.background(Color(0xFFF5C518), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp)) {
         Text("IMDb", style = H.label.copy(color = Color.Black, fontSize = 11.sp_(), fontWeight = FontWeight.ExtraBold))
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+internal fun MalBadge() {
+    Box(Modifier.background(Color(0xFF2E51A2), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp)) {
+        Text("MAL", style = H.label.copy(color = Color.White, fontSize = 11.sp_(), fontWeight = FontWeight.ExtraBold))
     }
 }
 

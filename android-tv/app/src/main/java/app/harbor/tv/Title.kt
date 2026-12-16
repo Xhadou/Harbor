@@ -345,9 +345,9 @@ private fun TitleHero(d: Screen.Detail, meta: Meta?, eyebrow: String?, page: Sto
 
 /**
  * The title's facts, set as the Apple TV app sets them: plain words on a line with dots between
- * (year, runtime, genres), never boxes; the ratings on a line of their own under them when
- * there are several, in the Mac's order: IMDb, Rotten Tomatoes, its audience, Letterboxd,
- * Metacritic, Trakt.
+ * (year, runtime, genres), never boxes; the scores are the Mac's three, MyAnimeList's (anime),
+ * IMDb's and Rotten Tomatoes', on a line of their own when there are several. The rest of the
+ * profile's ratings are in About, at the foot of the page.
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -357,18 +357,20 @@ private fun TitleFacts(meta: Meta?, watched: Boolean, model: AppModel) {
         meta.releaseInfo?.takeIf { it.isNotBlank() }, meta.runtime?.takeIf { it.isNotBlank() },
         meta.genres.take(3).joinToString(", ").ifBlank { null },
     ).joinToString("  ·  ")
-    val imdb = meta.imdbRating?.takeIf { it.isNotBlank() }
-    val scores = scoresOf(meta, model)
+    val head = headOf(meta, model)
+    // A badge on its own sits on the facts' own line; anything more takes a line of its own.
+    val alone = head.rt == null && (head.mal == null) != (head.imdb == null)
+    val several = !alone && (head.mal != null || head.imdb != null || head.rt != null)
     val age = model.extras?.rating
     val ink = H.label.copy(color = H.text.copy(alpha = 0.86f), fontSize = 15.sp_(), fontWeight = FontWeight.Medium)
     Column {
         Row(Modifier.height(22.dp), verticalAlignment = Alignment.CenterVertically) {
             if (words.isNotBlank()) Text(words, style = ink, maxLines = 1)
             age?.let { if (words.isNotBlank()) Spacer(Modifier.width(14.dp)); AgeMark(it) }
-            // With no other ratings to stand beside, IMDb's sits on the facts' own line.
-            if (scores.isEmpty() && imdb != null) {
+            if (alone) {
                 if (words.isNotBlank()) Spacer(Modifier.width(16.dp))
-                ImdbBadge(); Spacer(Modifier.width(6.dp)); Text(imdb, style = H.label)
+                head.mal?.let { Badged({ MalBadge() }, it) }
+                head.imdb?.let { Badged({ ImdbBadge() }, it) }
             }
             if (watched) {
                 Spacer(Modifier.width(16.dp))
@@ -377,20 +379,36 @@ private fun TitleFacts(meta: Meta?, watched: Boolean, model: AppModel) {
                 Text("Watched", style = ink.copy(color = H.text))
             }
         }
-        if (scores.isNotEmpty()) {
+        if (several) {
             Spacer(Modifier.height(6.dp))
             Row(Modifier.height(22.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (imdb != null) { ImdbBadge(); Spacer(Modifier.width(6.dp)); Text(imdb, style = H.label); Spacer(Modifier.width(18.dp)) }
-                scores.forEach { sc ->
-                    sc.tint?.let { Box(Modifier.size(8.dp).background(it, RoundedCornerShape(2.dp))); Spacer(Modifier.width(6.dp)) }
-                    Text(sc.name, style = ink.copy(color = H.text.copy(alpha = 0.62f)), maxLines = 1)
-                    Spacer(Modifier.width(6.dp))
-                    Text(sc.value, style = H.label, maxLines = 1)
-                    Spacer(Modifier.width(18.dp))
-                }
+                head.mal?.let { Badged({ MalBadge() }, it); Spacer(Modifier.width(18.dp)) }
+                head.imdb?.let { Badged({ ImdbBadge() }, it); Spacer(Modifier.width(18.dp)) }
+                head.rt?.let { Badged({ Text("Rotten Tomatoes", style = ink.copy(color = H.text.copy(alpha = 0.62f)), maxLines = 1) }, "$it%") }
             }
         }
     }
+}
+
+/** A score after whose it is. Some arrive after the page has, so each fades in. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun Badged(whose: @Composable () -> Unit, value: String) {
+    Row(Modifier.arrive(value, 0, rise = 0.dp), verticalAlignment = Alignment.CenterVertically) {
+        whose()
+        Spacer(Modifier.width(6.dp))
+        Text(value, style = H.label, maxLines = 1)
+    }
+}
+
+/** The first line's scores for this page, as the profile's ratings switches leave them. */
+private fun headOf(meta: Meta, model: AppModel): HeadScores {
+    val other = model.ratings[(meta.imdb_id ?: meta.id).substringBefore(':')]
+    val got = headScores(
+        meta.id, meta.imdbRating, model.animeScores[meta.id], other?.imdb,
+        other?.rtCritics?.takeIf { model.ratingShown("showRtDetail") },
+    )
+    return if (model.ratingShown("showMalDetail")) got else got.copy(mal = null)
 }
 
 /** The age rating, as a TV app sets it: the letters in a thin outline, quiet beside the facts. */
@@ -536,7 +554,8 @@ private fun About(meta: Meta, episodes: List<Video>, model: AppModel) {
         episodes.size.takeIf { it > 0 }?.let { "Episodes" to if (seasons > 1) "$it in $seasons seasons" else "$it" },
         meta.genres.takeIf { it.isNotEmpty() }?.let { "Genres" to it.take(4).joinToString(", ") },
     )
-    val scores = listOfNotNull(meta.imdbRating?.takeIf { it.isNotBlank() }?.let { Score("IMDb", it) }) + scoresOf(meta, model)
+    val head = headOf(meta, model)
+    val scores = listOfNotNull(head.mal?.let { Score("MyAnimeList", it) }, head.imdb?.let { Score("IMDb", it) }) + scoresOf(meta, model)
     val about = meta.description?.takeIf { it.isNotBlank() }
     if (about == null && facts.isEmpty() && scores.isEmpty()) return
     TitleRow("About") {

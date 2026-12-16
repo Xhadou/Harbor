@@ -27,4 +27,26 @@ class AnimeTest {
         assertEquals("series", metas[0].type); assertEquals("8.3", metas[0].imdbRating)
         assertEquals("movie", metas[1].type); assertEquals("p7", metas[1].poster)
     }
+
+    private fun entries(s: String) = Json.parseToJsonElement(s) as kotlinx.serialization.json.JsonArray
+
+    @Test fun aShowTakesItsFirstSeasonsEntry() {
+        val found = entries(
+            """[{"media":"MOVIE","myanimelist":null,"themoviedb-season":0},
+                {"media":"TV","myanimelist":47778,"themoviedb-season":2},
+                {"media":"SPECIAL","myanimelist":1,"themoviedb-season":0},
+                {"media":"TV","myanimelist":38000,"themoviedb-season":1}]""",
+        )
+        assertEquals(38000L, Anime.pickMal(found, series = true))
+    }
+
+    @Test fun aFilmTakesTheFilmsEntry() {
+        val found = entries("""[{"media":"TV","myanimelist":38000},{"media":"MOVIE","myanimelist":40456}]""")
+        assertEquals(40456L, Anime.pickMal(found, series = false))
+    }
+
+    @Test fun aTitleArmDoesNotKnowHasNoScore() {
+        assertEquals(null, Anime.pickMal(entries("[]"), series = true))
+        assertEquals(null, Anime.pickMal(entries("""[{"media":"TV","myanimelist":null}]"""), series = true))
+    }
 }

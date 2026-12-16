@@ -1,5 +1,6 @@
 package app.harbor.tv
 
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
@@ -101,6 +102,37 @@ object Anime {
         kitsu[mal]?.let { return it }
         val o = runCatching { Parser.parseToJsonElement(Net.get("https://relations.yuna.moe/api/ids?source=myanimelist&id=$mal")).jsonObject }.getOrNull()
         return o?.num("kitsu")?.also { kitsu[mal] = it }
+    }
+
+    /** The MyAnimeList id of a Kitsu entry, through ARM. */
+    suspend fun malOfKitsu(kitsu: Long): Long? =
+        Parser.parseToJsonElement(Net.get("https://relations.yuna.moe/api/ids?source=kitsu&id=$kitsu")).jsonObject.num("myanimelist")
+
+    /** The MyAnimeList id behind an IMDb id; ARM lists none for what isn't anime. */
+    suspend fun malOfImdb(tt: String, series: Boolean): Long? =
+        pickMal(Parser.parseToJsonElement(Net.get("https://relations.yuna.moe/api/v2/imdb?id=$tt")).jsonArray, series)
+
+    /**
+     * One IMDb id covers every season, special and film of a show. A film's page takes the film;
+     * a show's takes its first season's entry.
+     */
+    internal fun pickMal(entries: JsonArray, series: Boolean): Long? {
+        val known = entries.mapNotNull { it as? JsonObject }.filter { it.num("myanimelist") != null }
+        val kinds = if (series) setOf("TV", "ONA") else setOf("MOVIE")
+        val best = known.filter { it.str("media") in kinds }.minWithOrNull(
+            compareBy<JsonObject>(
+                { it.num("themoviedb-season")?.takeIf { s -> s > 0 } ?: Long.MAX_VALUE },
+                { it.num("myanimelist")!! },
+            ),
+        )
+        return (best ?: known.firstOrNull())?.num("myanimelist")
+    }
+
+    /** MyAnimeList's score for a title, from the same mirrors as its lists. */
+    suspend fun score(mal: Long): String? {
+        val body = runCatching { Net.get("$BASE/anime/$mal") }.getOrNull() ?: Net.get("$FALLBACK/anime/$mal")
+        val got = (Parser.parseToJsonElement(body).jsonObject["data"] as? JsonObject)?.get("score")?.jsonPrimitive?.doubleOrNull
+        return got?.takeIf { it > 0 }?.let { "%.1f".format(java.util.Locale.US, it) }
     }
 
     private fun JsonObject.str(k: String) = this[k]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
