@@ -572,6 +572,20 @@ export function animeDetails(
   return beginDetailLoad(settings, meta, key, listeners, retry, maxAge);
 }
 
+// AniZip can take many seconds; past this the page goes up without it.
+const ANIZIP_WAIT_MS = 2000;
+
+/** The value if it arrives in time, `undefined` if it is still on its way. */
+function soon<T>(work: Promise<T>, ms: number): Promise<T | undefined> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(undefined), ms);
+    void work.then((value) => {
+      clearTimeout(timer);
+      resolve(value);
+    });
+  });
+}
+
 async function loadAnimeDetails(
   settings: Settings,
   meta: Meta,
@@ -679,7 +693,7 @@ async function loadAnimeDetails(
     addonMetaPromise,
     rawEpisodesPromise,
     streamersPromise,
-    aniZipPromise,
+    soon(aniZipPromise, ANIZIP_WAIT_MS),
   ]);
 
   const episodes = buildKitsuEpisodes(addonMeta, kitsuRawEpisodes);
@@ -687,14 +701,15 @@ async function loadAnimeDetails(
     let tmdbEpsRaw: TmdbEpisode[] | null = null;
     let tmdbEnRaw: TmdbEpisode[] | null = null;
     if (localized && settings.tmdbKey && kind === "tv") {
-      const tmdbEpisodesId = Number(aniZip?.mappings?.themoviedb_id);
+      const mapping = await aniZipPromise;
+      const tmdbEpisodesId = Number(mapping?.mappings?.themoviedb_id);
       if (tmdbEpisodesId > 0) {
         // TMDB sometimes merges multiple cours into a single generalized season (e.g. a 25-episode
         // "season 1" covering two 12/13-episode seasons). AniZip carries the real per-cour season
         // numbers, so fetch every season it reports plus season 1 (where TMDB may have merged them)
         // and concatenate, letting the merge match by absolute episode number.
         const seasons = new Set<number>([1]);
-        for (const az of Object.values(aniZip?.episodes ?? {})) {
+        for (const az of Object.values(mapping?.episodes ?? {})) {
           if (az.seasonNumber != null && az.seasonNumber > 0) seasons.add(az.seasonNumber);
         }
         const fetchTmdb = (l: string) =>
@@ -719,13 +734,20 @@ async function loadAnimeDetails(
     }
     return { loc: tmdbEpsRaw, en: tmdbEnRaw };
   })();
-  mergeAniZipEpisodes(episodes, aniZip, { lang: localized ? iso1 : undefined, targetLang: iso1 });
+  const aniZipLate = aniZip === undefined;
+  const aniZipOpts = { lang: localized ? iso1 : undefined, targetLang: iso1 };
+  mergeAniZipEpisodes(episodes, aniZip ?? null, aniZipOpts);
   // AniZip often carries a new season's ids before its episode records, and
   // the addon labels the cour "season 1" — the window must land before the
   // TVDB merge or the cour's identity-less rows match franchise season 1.
-  await applyAnidbSeasonWindow(episodes, kitsuId);
+  // Without AniZip this would only wait for it again; the background pass does both.
+  if (!aniZipLate) await applyAnidbSeasonWindow(episodes, kitsuId);
   let seriesImdb = aniZip?.mappings?.imdb_id ?? episodes.find((e) => e.imdbId)?.imdbId ?? null;
-  if (!seriesImdb) seriesImdb = await kitsuToImdb(kitsuId).catch(() => null);
+  if (!seriesImdb) {
+    seriesImdb = aniZipLate
+      ? (addonMeta?.imdb_id ?? null)
+      : await kitsuToImdb(kitsuId).catch(() => null);
+  }
   // Fetch ratings independently of translations, title fallbacks and artwork.
   if (seriesImdb) void backupEpisodeScores(seriesImdb).catch(() => {});
   if (seriesImdb?.startsWith("tt")) {
@@ -740,6 +762,13 @@ async function loadAnimeDetails(
   // private snapshot, so React never observes partially mutated episode rows.
   const enrichedEpisodes = episodes.map((episode) => ({ ...episode }));
   const enrichMetadataPromise = (async () => {
+    // Same order as above: AniZip's ids first, so the TVDB merge matches the right season.
+    if (aniZipLate) {
+      const late = await aniZipPromise;
+      seriesImdb ??= late?.mappings?.imdb_id ?? null;
+      mergeAniZipEpisodes(enrichedEpisodes, late, aniZipOpts);
+      await applyAnidbSeasonWindow(enrichedEpisodes, kitsuId);
+    }
     const [tvdbEpsRaw, tmdb] = await Promise.all([tvdbEpisodesPromise, tmdbEpisodesPromise]);
     mergeTvdbEpisodes(enrichedEpisodes, tvdbEpsRaw?.loc ?? null, {
       lang: localized ? iso1 : undefined,
@@ -765,7 +794,8 @@ async function loadAnimeDetails(
     // Last resort: MAL names episodes the other providers leave unnamed (it
     // carries English and romaji early). Only rows with no real title are filled.
     if (episodesMissingTitle(enrichedEpisodes)) {
-      const malId = aniZip?.mappings?.mal_id ?? (await kitsuToMal(kitsuId).catch(() => null));
+      const malId =
+        (await aniZipPromise)?.mappings?.mal_id ?? (await kitsuToMal(kitsuId).catch(() => null));
       if (malId != null) {
         const malEps = await malEpisodeTitles(malId).catch(() => null);
         applyMalEpisodeTitles(enrichedEpisodes, malEps);

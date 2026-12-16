@@ -10,7 +10,6 @@ import {
   type ReactNode,
 } from "react";
 import { AnimeGenrePicker } from "@/components/anime-genre-picker";
-import { preloadAnimeGenreArt } from "@/lib/anime-genre-art-map";
 import { AnimeHero, AnimeHeroSkeleton } from "@/components/anime-hero";
 import { MacPageHero } from "@/components/mac-page-hero";
 import { isMacDesktop } from "@/lib/platform";
@@ -646,11 +645,6 @@ export function AnimeView({ active = true }: { active?: boolean }) {
     heroMetas,
     isAnimeWatched,
   ]);
-  useEffect(() => {
-    if (!active) return;
-    const timer = window.setTimeout(preloadAnimeGenreArt, 1500);
-    return () => window.clearTimeout(timer);
-  }, [active]);
   const [staticPoolReady, setStaticPoolReady] = useState(0);
   useEffect(() => {
     if (!active) return;

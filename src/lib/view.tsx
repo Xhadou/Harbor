@@ -18,6 +18,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { putNewRequestsFirst } from "@/lib/request-scheduler";
 import { registerProfileDestination, subscribeOpenProfile } from "@/lib/social/open-profile";
 import { currentAuthor } from "@/lib/theme-auth";
 import { isNuvioProviderActive, loadNuvioState } from "@/lib/nuvio/nuvio-client";
@@ -1121,6 +1122,8 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       }
       // A manga entry saved before the section was removed has no detail page to open.
       if (m.type === "manga") return;
+      // The title's own data goes ahead of what the screen underneath still has queued.
+      putNewRequestsFirst();
       if (m.isCollection) {
         setNavStack((cur) => {
           const t = cur[cur.length - 1];

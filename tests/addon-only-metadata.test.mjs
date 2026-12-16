@@ -443,7 +443,7 @@ test("a configured TMDB key reaches the network in addon-only mode", async () =>
         },
       },
       "@/lib/request-scheduler": {
-        createRequestScheduler: () => ({ schedule: (_key, work) => work() }),
+        createRequestScheduler: () => ({ schedule: (_key, work) => work(), promote() {} }),
       },
       "./tmdb-catalog-cache": { createCatalogCache: () => ({}), isCatalogPath: () => false },
       "@/lib/cache": { lruSet() {} },

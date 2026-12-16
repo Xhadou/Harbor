@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 // @ts-expect-error Node test types are outside the browser tsconfig.
 import test from "node:test";
 import ts from "typescript";
+import { createRequestScheduler } from "../src/lib/request-scheduler.ts";
 
 function load(path: string, mocks: Record<string, unknown>) {
   const source = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -30,6 +31,7 @@ function mockAniZip(options: {
   const aliases = options.aliases ?? [];
   const api = load("src/lib/providers/anizip.ts", {
     "@/lib/metadata-policy": { addonOnlyMetadata: () => false, useTmdbTopMatch: () => true },
+    "@/lib/request-scheduler": { createRequestScheduler },
     "@/lib/safe-fetch": {
       safeFetch: async () => {
         fetches++;
