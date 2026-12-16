@@ -17,8 +17,6 @@ import {
 
 const ACCESS_MS = 60 * 60 * 1000;
 const REFRESH_MS = 120 * 24 * 60 * 60 * 1000;
-/** A renewal's answer can be lost on the way back; the credential it replaced works for this long. */
-const GRACE_MS = 2 * 60 * 1000;
 /** Workers allow at most 100,000 for PBKDF2. */
 const ITERATIONS = 100_000;
 const enc = new TextEncoder();
@@ -346,13 +344,15 @@ export async function refresh(request: Request, env: Env): Promise<Response> {
     account: string;
     hash: string;
     prev_hash: string | null;
-    prev_until: number;
     expires: number;
   }>();
   if (!row || row.expires < Date.now()) throw new HttpError(401, "refresh_invalid");
   const given = await sha256(secret);
   const current = sameText(given, row.hash);
-  const previous = !!row.prev_hash && row.prev_until > Date.now() && sameText(given, row.prev_hash);
+  // A renewal's answer can be lost on the way back (a laptop asleep again, a TV off the network),
+  // and the device may not try again for days. So the replaced credential works for as long as
+  // the one that replaced it has not been used; using it makes it the previous one below.
+  const previous = !!row.prev_hash && sameText(given, row.prev_hash);
   if (!current && !previous) {
     // A credential that was already replaced: the session is not trusted any more.
     await env.DB.prepare("DELETE FROM sessions WHERE sid = ?").bind(sid).run();
@@ -362,16 +362,13 @@ export async function refresh(request: Request, env: Env): Promise<Response> {
   if (!user) throw new HttpError(401, "refresh_invalid");
   const token = await accessToken(env, row.account, sid);
   const fresh = randomToken(32);
-  // A retry with the previous credential (its answer was lost) also gets a fresh one, and the
-  // credential it presented stays previous for the rest of its window; the unused one from the
-  // lost answer is dropped. Handing the previous one back would leave the device with a
-  // credential that stops working when the window closes.
+  // A retry with the previous credential also gets a fresh one and stays the previous one; the
+  // unused one from the lost answer is dropped.
   const prevHash = current ? row.hash : row.prev_hash;
-  const prevUntil = current ? Date.now() + GRACE_MS : row.prev_until;
   const r = await env.DB.prepare(
-    "UPDATE sessions SET hash = ?, prev_hash = ?, prev_until = ?, expires = ? WHERE sid = ? AND hash = ?",
+    "UPDATE sessions SET hash = ?, prev_hash = ?, expires = ? WHERE sid = ? AND hash = ?",
   )
-    .bind(await sha256(fresh), prevHash, prevUntil, Date.now() + REFRESH_MS, sid, row.hash)
+    .bind(await sha256(fresh), prevHash, Date.now() + REFRESH_MS, sid, row.hash)
     .run();
   // Another renewal changed the session first; the credential made here was never stored.
   if (!r.meta.changes) throw new HttpError(409, "refresh_conflict");

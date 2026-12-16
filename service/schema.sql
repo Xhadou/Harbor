@@ -11,7 +11,8 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 -- One row per signed-in device. `hash` is the current refresh secret; the one it replaced stays
--- valid for a short while, so a device that never saw the answer to its renewal is not signed out.
+-- valid until the current one is used, so a device that never saw the answer to its renewal is
+-- not signed out. `prev_until` is no longer read.
 CREATE TABLE IF NOT EXISTS sessions (
   sid TEXT PRIMARY KEY,
   account TEXT NOT NULL,
