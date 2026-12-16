@@ -477,6 +477,7 @@
   overflow-x: auto;
   scroll-snap-type: x proximity;
   padding: 4px 3px 14px;
+  scroll-padding-inline: 3px;
   scrollbar-width: auto;
   scrollbar-color: auto;
 }
