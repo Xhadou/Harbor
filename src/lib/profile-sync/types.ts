@@ -84,6 +84,8 @@ export type SectionAdapter = {
   /** Return false to say the value could not be applied, which withholds its rev so the next pull retries. */
   write: (profileId: string, value: unknown) => void | boolean;
   merge?: (local: unknown, incoming: unknown) => unknown;
+  /** The server stored this value as it was sent. */
+  accepted?: (profileId: string, value: unknown) => void;
   /**
    * Account sections, after a successful pull. `held` is false only when the server holds no
    * document for the section and none is waiting to be sent.

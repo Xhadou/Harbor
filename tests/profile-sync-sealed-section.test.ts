@@ -50,6 +50,7 @@ function device(opts: {
   compress?: boolean;
   fit?: Fit;
   limit?: number;
+  threeWay?: boolean;
   idle?: (run: () => void, options: { timeout: number }) => number;
   cancelIdle?: (handle: number) => void;
 }) {
@@ -64,6 +65,7 @@ function device(opts: {
     store: { ...opts.store },
     dirty: [] as string[],
     notSyncing: new Set<string>(),
+    seen: [] as unknown[],
   };
   const mod = load<Sealed>(
     "../src/lib/profile-sync/sealed-section.ts",
@@ -100,9 +102,11 @@ function device(opts: {
     section: "watching" as never,
     compress: opts.compress,
     fit: opts.fit,
+    threeWay: opts.threeWay,
     readPlain: () => state.store,
     // Per title, the larger number wins.
-    applyPlain: (_id, payload) => {
+    applyPlain: (_id, payload, seen) => {
+      state.seen.push(seen);
       for (const [k, v] of Object.entries(payload as Record<string, number>)) {
         if (!(k in state.store) || v > state.store[k]) state.store[k] = v;
       }
@@ -340,4 +344,31 @@ test("a second change while a reseal waits for idle joins it", async () => {
   a.section.schedule("kid", 0);
   await pause();
   assert.equal(waiting.length, 2);
+});
+
+test("what is compared with is what the server accepted, never a seal still waiting", async () => {
+  const other = device({ hasKey: true, store: { c: 3 } });
+  await other.section.refresh("kid");
+  const theirs = other.section.adapter.read("kid");
+
+  const a = device({ hasKey: true, store: { a: 1 }, threeWay: true });
+  await a.section.refresh("kid");
+  a.section.adapter.accepted!("kid", a.section.adapter.read("kid"));
+  a.state.store.b = 2;
+  await a.section.refresh("kid"); // sealed, not accepted
+  a.section.adapter.write("kid", theirs);
+  await a.section.openInbox("kid");
+  assert.deepEqual(a.state.seen, [{ a: 1 }]);
+});
+
+test("a pull handing back this device's own seal shows the server has it", async () => {
+  const other = device({ hasKey: true, store: { c: 3 } });
+  await other.section.refresh("kid");
+
+  const a = device({ hasKey: true, store: { a: 1 }, threeWay: true });
+  await a.section.refresh("kid");
+  a.section.adapter.write("kid", a.section.adapter.read("kid"));
+  a.section.adapter.write("kid", other.section.adapter.read("kid"));
+  await a.section.openInbox("kid");
+  assert.deepEqual(a.state.seen, [{ a: 1 }]);
 });

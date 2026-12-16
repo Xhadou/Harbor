@@ -134,13 +134,31 @@ export function buildVaultPayload(profileId: string): VaultPayload {
 }
 
 /**
- * Fills what this device does not have and never overwrites what it does: a signed-in
- * profile keeps its own Stremio session, a key typed here stays. Signing out on one
- * device therefore does not sign the others out.
+ * Whether the value here gives way to the other device's: it is missing, or nobody changed it
+ * here since the server last had it (`seen`) and someone did elsewhere.
  */
-export function applyVaultPayload(profileId: string, payload: unknown): void {
-  if (!payload || typeof payload !== "object") return;
+function givesWay(mine: unknown, theirs: unknown, seen: unknown): boolean {
+  if (isEmptyValue(mine)) return true;
+  if (seen === undefined) return false;
+  const same = JSON.stringify(mine) === JSON.stringify(seen);
+  return same && JSON.stringify(theirs) !== JSON.stringify(seen);
+}
+
+/** A key the server had, that nobody changed here, and that another device has since removed. */
+function removedElsewhere(mine: unknown, theirs: unknown, seen: unknown): boolean {
+  return theirs === undefined && !isEmptyValue(seen) && mine === seen;
+}
+
+/**
+ * Takes what this device does not have, and what another device changed that nobody changed
+ * here (`seen` is the document the server last held). So a key typed or removed on the TV
+ * arrives, and one typed here stays. Signing out on one device does not sign the others out.
+ * False when the profile's settings could not be read, so nothing counts as taken.
+ */
+export function applyVaultPayload(profileId: string, payload: unknown, seen?: unknown): boolean {
+  if (!payload || typeof payload !== "object") return true;
   const p = payload as VaultPayload;
+  const before = seen && typeof seen === "object" ? (seen as VaultPayload) : undefined;
   // Newest wins for these, wherever they came from; a change here reseals what was sent.
   const tookSignins = p.signins ? applySignins(profileId, p.signins) : false;
   const tookSources = p.sources ? applySources(profileId, p.sources) : false;
@@ -156,7 +174,7 @@ export function applyVaultPayload(profileId: string, payload: unknown): void {
     s.authKey &&
     s.user &&
     typeof s.user === "object" &&
-    !readStremio(profileId)
+    givesWay(readStremio(profileId)?.authKey, s.authKey, before?.stremio?.authKey)
   ) {
     try {
       localStorage.setItem(
@@ -169,6 +187,8 @@ export function applyVaultPayload(profileId: string, payload: unknown): void {
     }
   }
   const incoming = pickKnownSettings(p.settings, DEFAULT_SETTINGS, (f) => SEALED.has(f));
+  const had = before?.settings ?? {};
+  const removed = Object.keys(had).filter((f) => isKeyField(f) && !p.settings?.[f]);
   if (primaryProfileId() && profileId !== primaryProfileId()) {
     // Another profile's keys are its own ones. A key equal to the primary's is an older
     // build's copy of the shared settings, not one the profile chose.
@@ -177,17 +197,33 @@ export function applyVaultPayload(profileId: string, payload: unknown): void {
     for (const [field, value] of Object.entries(incoming)) {
       if (!isKeyField(field)) continue;
       delete (incoming as Record<string, unknown>)[field];
-      if (typeof value === "string" && value && !own[field] && value !== theirs[field])
+      if (
+        typeof value === "string" &&
+        value &&
+        value !== theirs[field] &&
+        givesWay(own[field], value, had[field])
+      )
         writeOwnKey(profileId, field, value);
+    }
+    for (const field of removed) {
+      if (isKeyField(field) && removedElsewhere(own[field], undefined, had[field]))
+        writeOwnKey(profileId, field, "");
     }
   }
   const current = readSettingsFor(profileId) as unknown as Record<string, unknown> | null;
-  if (!current) return;
+  if (!current) return false;
   const patch: Record<string, unknown> = {};
   for (const [field, value] of Object.entries(incoming)) {
-    if (!isEmptyValue(value) && isEmptyValue(current[field])) patch[field] = value;
+    if (!isEmptyValue(value) && givesWay(current[field], value, had[field])) patch[field] = value;
+  }
+  const primaryId = primaryProfileId();
+  if (!primaryId || profileId === primaryId) {
+    for (const field of removed) {
+      if (removedElsewhere(current[field], incoming[field], had[field])) patch[field] = "";
+    }
   }
   if (Object.keys(patch).length > 0) writeSettingsFor(profileId, patch as Partial<Settings>);
+  return true;
 }
 
 /**
@@ -199,8 +235,10 @@ const vault = makeSealedSection({
   section: "vault",
   cachePrefix: "harbor.sync.vault.",
   context: (account, syncId) => `${account}|${syncId}`,
-  readPlain: buildVaultPayload,
+  // Settings that could not be read would seal as "no keys", which other devices act on.
+  readPlain: (profileId) => (readSettingsFor(profileId) ? buildVaultPayload(profileId) : null),
   applyPlain: applyVaultPayload,
+  threeWay: true,
 });
 
 /** Debounced: sign-ins and settings saves come in bursts. */
