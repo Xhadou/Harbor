@@ -59,6 +59,7 @@ import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.downloader.Downloader
 import org.schabi.newpipe.extractor.downloader.Request
 import org.schabi.newpipe.extractor.downloader.Response
+import org.schabi.newpipe.extractor.stream.Frameset
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.VideoStream
 
@@ -95,8 +96,16 @@ object Trailers {
     /** A trailer's picture-only stream, its best sound for when it is played full screen, and whose they are. */
     class Picked(val video: String, val audio: String?, val id: String)
     /** What YouTube serves for one id: its picture-only streams and its best sound. */
-    private class Served(val pictures: List<VideoStream>, val audio: String?)
+    private class Served(val pictures: List<VideoStream>, val audio: String?, val frames: List<Frameset>)
     private val found = HashMap<String, Served?>()
+    private val bars = HashMap<String, Float>()
+
+    /** The black bar baked into [ytId]'s picture ([barZoom]), or null where it can't be told. */
+    suspend fun bar(ytId: String): Float? {
+        bars[ytId]?.let { return it }
+        val frames = served(ytId)?.frames ?: return null
+        return measureBar(frames)?.also { bars[ytId] = it }
+    }
 
     private object OkDownloader : Downloader() {
         override fun execute(request: Request): Response {
@@ -260,7 +269,7 @@ object Trailers {
                 // AAC first, as H.264 first: every TV decodes it.
                 val sounds = info.audioStreams.filter { it.isUrl }
                 val audio = (sounds.filter { it.format == MediaFormat.M4A }.ifEmpty { sounds }).maxByOrNull { it.averageBitrate }?.content
-                Served(info.videoOnlyStreams.filter { it.isUrl }, audio)
+                Served(info.videoOnlyStreams.filter { it.isUrl }, audio, info.previewFrames)
             }.onFailure { android.util.Log.w("HarborTV", "trailer $ytId: ${it.message}") }.getOrNull()
         }
         found[ytId] = answer
@@ -312,13 +321,17 @@ fun TrailerLayer(meta: Meta, waitMs: Long, maxHeight: Int, paused: Boolean = fal
     var shown by remember { mutableStateOf(false) }
     var ended by remember { mutableStateOf(false) }
     var aspect by remember { mutableStateOf(0f) }
+    var bar by remember { mutableStateOf<Float?>(null) }
     var refusals by remember { mutableStateOf(0) }
     val report = rememberUpdatedState(onShowing)
     val pausedNow = rememberUpdatedState(paused)
 
     LaunchedEffect(meta.id, refusals) {
         if (refusals == 0) delay(waitMs) else picked?.let { Trailers.forget(it.id) }
-        picked = Trailers.resolve(meta, maxHeight, sound)
+        val answer = Trailers.resolve(meta, maxHeight, sound)
+        // Measured before the picture starts, so it never changes size in front of anyone.
+        bar = answer?.let { Trailers.bar(it.id) }
+        picked = answer
     }
     val player = remember {
         val load = DefaultLoadControl.Builder()
@@ -355,7 +368,7 @@ fun TrailerLayer(meta: Meta, waitMs: Long, maxHeight: Int, paused: Boolean = fal
             override fun onRenderedFirstFrame() { shown = true }
             override fun onVideoSizeChanged(size: VideoSize) {
                 if (size.height > 0) aspect = size.width * size.pixelWidthHeightRatio / size.height
-                if (size.height > 0) android.util.Log.i("HarborTV", "trailer ${meta.id}: ${size.width}x${size.height} of $maxHeight")
+                if (size.height > 0) android.util.Log.i("HarborTV", "trailer ${meta.id}: ${size.width}x${size.height} of $maxHeight, zoom ${barZoom(bar, aspect)}")
             }
             override fun onPlaybackStateChanged(state: Int) {
                 if (state == Player.STATE_ENDED) {
@@ -395,7 +408,7 @@ fun TrailerLayer(meta: Meta, waitMs: Long, maxHeight: Int, paused: Boolean = fal
                 player.setVideoTextureView(v)
                 v.alpha = 0f
                 v.isFocusable = false
-                v.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> v.cover(v.tag as? Float ?: 0f) }
+                v.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> (v.tag as? Pair<*, *>)?.let { (a, b) -> v.cover(a as Float, b as Float?) } }
                 // In a card the picture keeps the card's corners: the view's own outline clip,
                 // which the renderer does for a rounded rectangle without a mask.
                 if (cornerPx > 0f) {
@@ -409,7 +422,8 @@ fun TrailerLayer(meta: Meta, waitMs: Long, maxHeight: Int, paused: Boolean = fal
         },
         update = { v ->
             v.alpha = alpha.value
-            if (v.tag != aspect) { v.tag = aspect; v.cover(aspect) }
+            val shape = aspect to bar
+            if (v.tag != shape) { v.tag = shape; v.cover(aspect, bar) }
         },
         // The scaled picture would otherwise draw past the hero, over the rows below. A view's
         // holder takes part in focus; a picture never should, or focus vanishes into it.
@@ -421,13 +435,12 @@ fun TrailerLayer(meta: Meta, waitMs: Long, maxHeight: Int, paused: Boolean = fal
  * Fills the view with the picture and crops what spills over, as the Mac's `object-cover` does.
  * A TextureView otherwise stretches the frame to its own shape, and the hero is wider than 16:9.
  */
-private fun TextureView.cover(videoAspect: Float) {
+private fun TextureView.cover(videoAspect: Float, bar: Float?) {
     if (videoAspect <= 0f || width == 0 || height == 0) return
     val viewAspect = width.toFloat() / height
     val m = android.graphics.Matrix()
-    // Most trailers are a wide film letterboxed into a 16:9 frame: the black bars are in the
-    // picture itself. Behind the page the trailer is scenery, so it is enlarged past the bars.
-    val z = LETTERBOX_ZOOM
+    // Behind the page the trailer is scenery: it is enlarged past the bars in its own picture.
+    val z = barZoom(bar, videoAspect)
     if (videoAspect > viewAspect) m.setScale(videoAspect / viewAspect * z, z, width / 2f, height / 2f)
     else m.setScale(z, viewAspect / videoAspect * z, width / 2f, height / 2f)
     setTransform(m)
@@ -573,9 +586,3 @@ private fun TextureView.fit(videoAspect: Float) {
     else m.setScale(videoAspect / viewAspect, 1f, width / 2f, height / 2f)
     setTransform(m)
 }
-
-/**
- * 2.39:1 in a 16:9 frame fills it at about 1.34×. At 1.3 a sliver of bar stayed along the top
- * of the screen, a hard dark line over the page; 1.36 takes it all, with a little to spare.
- */
-private const val LETTERBOX_ZOOM = 1.36f
