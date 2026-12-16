@@ -95,7 +95,6 @@ export const DEVICE_SETTING_FIELDS = [
   // Local profile ids: minted per device, meaningless on another one.
   "defaultProfileId",
   "nuvioDefaultProfileId",
-  "secondaryPrivileges",
   "nuvioSecondaryPrivileges",
 ] as const;
 
@@ -118,6 +117,12 @@ export const SEALED_SETTING_FIELDS = [
   "togetherRelayUrl",
   "togetherCfAccountId",
 ] as const;
+
+/**
+ * The primary's word on what the household's other profiles may do: it travels with the
+ * primary's settings and with no other profile's, whose copy of it decides nothing.
+ */
+export const PRIMARY_SETTING_FIELDS: readonly string[] = ["secondaryPrivileges"];
 
 /** Synced through their own sections (layout-sync/sections.ts SETTINGS_SECTIONS). */
 const OWN_SECTION_FIELDS = ["homeRows", "animeRows", "navCustomization", "streaming"];
