@@ -111,7 +111,12 @@ fun WhoScreen(model: AppModel) {
     Column(Modifier.fillMaxSize().padding(horizontal = 96.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text("Who's watching?", style = H.display.copy(fontSize = 40.sp_()), modifier = Modifier.arrive(Unit, 0))
         Spacer(Modifier.height(56.dp))
-        if (model.profiles.isEmpty()) {
+        if (model.profiles.isEmpty() && model.harborEnded && model.harbor.signedIn) {
+            // Not an account without profiles: one this TV can no longer read.
+            Text("Harbor signed this TV out. Sign in again to get your profiles.", style = H.body)
+            Spacer(Modifier.height(20.dp))
+            FocusButton("Sign in", Modifier.focusRequester(first)) { model.error = null; model.push(Screen.HarborLogin) }
+        } else if (model.profiles.isEmpty()) {
             Text(if (model.rosterLoading) "Getting your profiles…" else "Harbor has no profiles for this account yet.", style = H.body)
             Spacer(Modifier.height(20.dp))
             FocusButton("Try again", Modifier.focusRequester(first)) { model.refreshRoster() }

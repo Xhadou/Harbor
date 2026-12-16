@@ -40,7 +40,8 @@ import kotlinx.coroutines.delay
 @Composable
 fun VaultStrip(model: AppModel, modifier: Modifier = Modifier) {
     // A session Harbor ended says so first: nothing here is current until it is signed in again.
-    if (model.harborEnded && model.harbor.signedIn) return SessionStrip(model, modifier)
+    // Without profiles, Who's watching says it in place of the list instead.
+    if (model.harborEnded && model.harbor.signedIn) return if (model.profiles.isNotEmpty()) SessionStrip(model, modifier) else Unit
     val locked = model.vaultStatus == VaultStatus.Locked
     if (!locked && (model.vaultStatus != VaultStatus.Off || !model.harbor.signedIn || model.profiles.isEmpty())) return
     Row(
