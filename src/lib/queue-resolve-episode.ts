@@ -15,6 +15,12 @@ type ProgressPoint = {
   finished: boolean;
 };
 
+export type QueuePick = {
+  episode: PlayEpisode;
+  /** Trackers that could not say whether this episode was already watched. */
+  unchecked: string[];
+};
+
 type ResolveQueueEpisodeOptions = {
   meta: Meta;
   explicitEpisode?: PlayEpisode;
@@ -33,8 +39,8 @@ export async function resolveQueueEpisode({
   libraryItem,
   privateOnly,
   isCurrent,
-}: ResolveQueueEpisodeOptions): Promise<PlayEpisode | null> {
-  if (explicitEpisode) return explicitEpisode;
+}: ResolveQueueEpisodeOptions): Promise<QueuePick | null> {
+  if (explicitEpisode) return { episode: explicitEpisode, unchecked: [] };
 
   const assertCurrent = () => {
     if (!isCurrent()) {
@@ -170,10 +176,14 @@ export async function resolveQueueEpisode({
 
   if (!selected) return null;
 
-  const key = `${selected.season}:${selected.episode}`;
-  if (!watched.has(key) && snapshot.providers.some((provider) => provider.watched === null)) {
-    throw new Error("Could not verify episode progress. Try again.");
-  }
+  // Queueing is undone with one press, so a tracker that cannot be read (rate
+  // limit, no entry for this title) is reported, not a reason to refuse.
+  const known = watched.has(`${selected.season}:${selected.episode}`);
+  const unchecked = known
+    ? []
+    : snapshot.providers.flatMap((provider) =>
+        provider.watched === null ? [provider.provider] : [],
+      );
 
-  return selected;
+  return { episode: selected, unchecked };
 }
