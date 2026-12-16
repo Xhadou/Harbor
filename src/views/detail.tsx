@@ -226,6 +226,7 @@ import {
   chainedPrimaryRating,
   detailImdbRating,
   fetchDetailImdbRating,
+  validImdbRating,
 } from "@/lib/detail-imdb-rating";
 import { LetterboxdReviews } from "./detail/letterboxd-reviews";
 import { AnilistComments } from "./detail/anilist-comments";
@@ -235,6 +236,9 @@ import { searchAnime } from "@/lib/search";
 import { useTraktRelated } from "@/lib/providers/trakt-related";
 
 const NO_METAS: Meta[] = [];
+/* The Mac's facts line carries only these, each with its own mark: MyAnimeList on anime, IMDb
+   and Rotten Tomatoes. */
+const MAC_TITLE_SCORES = ["primary", "anime-imdb", "rt-critics"] as const;
 
 function parseYear(v: string | number | undefined | null): number {
   if (v == null) return 0;
@@ -2605,9 +2609,9 @@ export function DetailView({
         mediaType={meta.type === "movie" ? "movie" : "show"}
         ratingChain={ratingChain}
         ratingSource={primaryRating.source}
-        animeImdbRating={harborImdbRating}
+        animeImdbRating={harborImdbRating ?? validImdbRating(scores?.imdbRating)}
         onOpenUrl={openUrl}
-        max={mac ? 1 : undefined}
+        only={mac ? MAC_TITLE_SCORES : undefined}
       />
       {runtime && (
         <HoverTooltip
