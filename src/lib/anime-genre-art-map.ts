@@ -16,15 +16,3 @@ export const ANIME_GENRE_ART: Record<string, string> = {
   Sports: "https://assets.fanart.tv/fanart/haikyuu-5fae8651d2f9f.jpg",
   Music: "https://assets.fanart.tv/fanart/bocchi-the-rock-63b695bd6e991.jpg",
 };
-
-let warmed = false;
-
-export function preloadAnimeGenreArt(): void {
-  if (warmed || typeof window === "undefined") return;
-  warmed = true;
-  for (const url of Object.values(ANIME_GENRE_ART)) {
-    const img = new Image();
-    img.decoding = "async";
-    img.src = url;
-  }
-}

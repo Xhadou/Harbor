@@ -131,6 +131,7 @@ export async function get<T>(
   const cacheable = isCatalogPath(path);
   const cached = cacheable ? catalogCache.get<T>(target) : undefined;
   if (cached !== undefined) return cached;
+  tmdbRequests.promote(target);
   const shared = tmdbInflight.get(target);
   if (shared) {
     const data = await (shared as Promise<T | null>);

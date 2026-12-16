@@ -1,4 +1,5 @@
 import { addonOnlyMetadata } from "@/lib/metadata-policy";
+import { createRequestScheduler } from "@/lib/request-scheduler";
 import { safeFetch } from "@/lib/safe-fetch";
 import { recordAnimeCwId, recordAnilistMalAlias } from "@/lib/anime-cw-ids";
 import {
@@ -12,7 +13,6 @@ import {
 } from "@/lib/anime-identity-db";
 
 const ENDPOINT = "https://api.ani.zip/mappings";
-const GAP_MS = 90;
 const NEG_TTL_MS = 120000;
 const NEG_PERSIST_TTL_MS = 6 * 60 * 60 * 1000;
 const INCOMPLETE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -34,24 +34,19 @@ function rememberNegative(query: string, at: number): void {
   while (negCache.size > MEMORY_MAX) negCache.delete(negCache.keys().next().value!);
 }
 
-let queue: Promise<unknown> = Promise.resolve();
+// Several at once: a single line made a title page wait behind every poster's lookup.
+const requests = createRequestScheduler({ concurrency: 4 });
 function throttled(url: string, ac: AbortController): Promise<Response> {
-  const run = queue.then(async () => {
+  return requests.schedule(url, async () => {
     const timer = setTimeout(() => ac.abort(), TIMEOUT_MS);
     try {
-      return await safeFetch(url, { signal: ac.signal });
+      const res = await safeFetch(url, { signal: ac.signal });
+      if (res.status === 429) requests.pauseFor(1000);
+      return res;
     } finally {
       clearTimeout(timer);
     }
   });
-  const settled = run.then(
-    () => undefined,
-    () => undefined,
-  );
-  queue = Promise.race([settled, new Promise((r) => setTimeout(r, 5000))]).then(
-    () => new Promise((r) => setTimeout(r, GAP_MS)),
-  );
-  return run;
 }
 
 export type AniZipEpisode = {
@@ -226,6 +221,7 @@ async function get(
     const negAt = negCache.get(query);
     if (negAt != null && Date.now() - negAt < NEG_TTL_MS) return null;
   }
+  requests.promote(`${ENDPOINT}?${query}`);
   const existing = inflight.get(query);
   if (existing) return existing;
   const p = (async () => {

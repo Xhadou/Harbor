@@ -122,6 +122,8 @@ async function get<T>(path: string, maxAge?: number, identity = false): Promise<
     (maxAge === undefined || now - hit.t < Math.min(TTL, maxAge))
   )
     return hit.v as T;
+  // The same request may already be waiting behind a poster wall.
+  requests.promote(url);
   const generation = mediaCacheGeneration();
   return loadMedia<T>(
     "kitsu-resource",

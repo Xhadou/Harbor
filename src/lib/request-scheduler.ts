@@ -6,11 +6,25 @@ export type RequestSchedulerSnapshot = {
 
 export type RequestScheduler = {
   schedule<T>(key: string, task: () => Promise<T>): Promise<T>;
+  /** Moves a request that is still waiting up to the current title's place in line. */
+  promote(key: string): void;
   pauseFor(milliseconds: number): void;
   snapshot(): RequestSchedulerSnapshot;
 };
 
+// Shared by every scheduler: raising it sends all work already waiting to the back.
+let generation = 0;
+
+/**
+ * Called when a title is opened: what is asked for from now on goes ahead of the backlog the
+ * screen underneath left behind (posters, translations), which still runs afterwards.
+ */
+export function putNewRequestsFirst(): void {
+  generation += 1;
+}
+
 type QueueEntry<T> = {
+  generation: number;
   key: string;
   task: () => Promise<T>;
   promise: Promise<T>;
@@ -29,6 +43,20 @@ export function createRequestScheduler(options: { concurrency: number }): Reques
   let active = 0;
   let pausedUntil = 0;
   let pauseTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const place = (entry: QueueEntry<unknown>) => {
+    const older = queue.findIndex((waiting) => waiting.generation < entry.generation);
+    if (older < 0) queue.push(entry);
+    else queue.splice(older, 0, entry);
+  };
+
+  const promote = (key: string) => {
+    const at = queue.findIndex((waiting) => waiting.key === key);
+    if (at < 0 || queue[at].generation === generation) return;
+    const [entry] = queue.splice(at, 1);
+    entry.generation = generation;
+    place(entry);
+  };
 
   const armPauseTimer = () => {
     if (pauseTimer != null) clearTimeout(pauseTimer);
@@ -67,7 +95,10 @@ export function createRequestScheduler(options: { concurrency: number }): Reques
   return {
     schedule<T>(key: string, task: () => Promise<T>): Promise<T> {
       const existing = inFlight.get(key) as Promise<T> | undefined;
-      if (existing) return existing;
+      if (existing) {
+        promote(key);
+        return existing;
+      }
 
       let resolve!: (value: T | PromiseLike<T>) => void;
       let reject!: (reason?: unknown) => void;
@@ -75,12 +106,14 @@ export function createRequestScheduler(options: { concurrency: number }): Reques
         resolve = res;
         reject = rej;
       });
-      const entry: QueueEntry<T> = { key, task, promise, resolve, reject };
+      const entry: QueueEntry<T> = { generation, key, task, promise, resolve, reject };
       inFlight.set(key, promise);
-      queue.push(entry as QueueEntry<unknown>);
+      place(entry as QueueEntry<unknown>);
       drain();
       return promise;
     },
+
+    promote,
 
     pauseFor(milliseconds: number): void {
       if (!Number.isFinite(milliseconds) || milliseconds <= 0) return;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createRequestScheduler } from "../src/lib/request-scheduler.ts";
+import { createRequestScheduler, putNewRequestsFirst } from "../src/lib/request-scheduler.ts";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -74,4 +74,63 @@ test("settled keys can run again without retained in-flight entries", async () =
   assert.deepEqual(scheduler.snapshot(), { active: 0, queued: 0, inFlight: 0 });
   assert.equal(await run(), 2);
   assert.deepEqual(scheduler.snapshot(), { active: 0, queued: 0, inFlight: 0 });
+});
+
+test("a title just opened is served before what was already waiting", async () => {
+  const scheduler = createRequestScheduler({ concurrency: 1 });
+  const gate = deferred<void>();
+  const ran: string[] = [];
+  const ask = (key: string) =>
+    scheduler.schedule(key, async () => {
+      ran.push(key);
+    });
+
+  const busy = scheduler.schedule("busy", () => gate.promise);
+  const posters = [ask("poster-1"), ask("poster-2"), ask("poster-3")];
+  putNewRequestsFirst();
+  const title = [ask("title-detail"), ask("title-episodes")];
+  gate.resolve();
+  await Promise.all([busy, ...posters, ...title]);
+
+  assert.deepEqual(ran, ["title-detail", "title-episodes", "poster-1", "poster-2", "poster-3"]);
+});
+
+test("a waiting request the opened title also needs moves forward", async () => {
+  const scheduler = createRequestScheduler({ concurrency: 1 });
+  const gate = deferred<void>();
+  const ran: string[] = [];
+  const ask = (key: string) =>
+    scheduler.schedule(key, async () => {
+      ran.push(key);
+    });
+
+  const busy = scheduler.schedule("busy", () => gate.promise);
+  const posters = [ask("poster-1"), ask("poster-2"), ask("poster-3")];
+  putNewRequestsFirst();
+  scheduler.promote("poster-3");
+  scheduler.promote("never-asked-for");
+  const title = ask("title-episodes");
+  gate.resolve();
+  await Promise.all([busy, ...posters, title]);
+
+  assert.deepEqual(ran, ["poster-3", "title-episodes", "poster-1", "poster-2"]);
+});
+
+test("asking again for a waiting request moves it forward too", async () => {
+  const scheduler = createRequestScheduler({ concurrency: 1 });
+  const gate = deferred<void>();
+  const ran: string[] = [];
+  const ask = (key: string) =>
+    scheduler.schedule(key, async () => {
+      ran.push(key);
+    });
+
+  const busy = scheduler.schedule("busy", () => gate.promise);
+  const posters = [ask("poster-1"), ask("poster-2")];
+  putNewRequestsFirst();
+  const again = ask("poster-2");
+  gate.resolve();
+  await Promise.all([busy, again, ...posters]);
+
+  assert.deepEqual(ran, ["poster-2", "poster-1"]);
 });
