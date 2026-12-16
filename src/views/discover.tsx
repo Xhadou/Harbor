@@ -538,7 +538,7 @@ export function Discover({ active = true }: { active?: boolean }) {
       className="mac-pad flex-1 overflow-y-auto overflow-x-hidden px-12 pb-20 pt-28"
     >
       <ScrollRootContext.Provider value={scrollEl}>
-        <div {...contentDrag} data-context-page-background className="flex flex-col gap-14">
+        <div {...contentDrag} data-context-page-background className="flex flex-col gap-12">
           {pageRows.editMode || !hiddenFeatured ? (
             <div className="relative">
               {pageRows.editMode && (
