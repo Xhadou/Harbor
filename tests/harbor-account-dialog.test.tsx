@@ -125,6 +125,22 @@ async function fixture(
       readOwnKeys: unused,
     },
     "@/lib/profile-sync/use-credential-source": { useCredentialSource: () => null },
+    // A sign-in keeps what the password unlocks and asks for a sync; no dialog test reads either.
+    "@/lib/profile-sync/vault-keys": { rememberPasswordKey: () => {} },
+    "@/lib/profile-sync/scheduler": { requestSyncPull: () => {} },
+    // Turning a password into keys is slow on purpose and has its own test
+    // (account-password-keys.test.ts). Here the request goes out at once.
+    "./password-keys": {
+      sendPassword: async (
+        post: (body: object) => Promise<unknown>,
+        username: string,
+        _password: string,
+        fields: object = {},
+      ) => ({
+        data: await post({ ...fields, username, authKey: "fixture-auth-key" }),
+        keys: { wrapKey: new Uint8Array(32) },
+      }),
+    },
   });
   dependencies["@/lib/i18n"].sourceTranslationKey = (key: string) => key;
   add("@/lib/keyboard-navigation", "lib/keyboard-navigation.ts");
@@ -276,6 +292,7 @@ for (const mode of ["register", "recover"]) {
       await f.click(f.button(mode === "register" ? "Create account" : "Forgot password?"));
       await f.input("Username", "captain");
       await f.input(mode === "register" ? "Password" : "New password", "password123");
+      await f.input("Re-enter password", "password123");
       if (mode === "recover") {
         for (let i = 1; i <= 4; i++) await f.input(`Recovery key block ${i} of 4`, "ABCDE");
       }
@@ -488,6 +505,7 @@ for (const mode of ["register", "recover"]) {
       await f.click(f.button(mode === "register" ? "Create account" : "Forgot password?"));
       await f.input("Username", "captain");
       await f.input(mode === "register" ? "Password" : "New password", "password123");
+      await f.input("Re-enter password", "password123");
       if (mode === "recover") {
         for (let i = 1; i <= 4; i++) await f.input(`Recovery key block ${i} of 4`, "ABCDE");
       }
