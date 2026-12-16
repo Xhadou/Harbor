@@ -9,10 +9,12 @@ export function EpisodeResultRow({
   video,
   onPlay,
   index,
+  art,
 }: {
   video: Video;
   onPlay: () => void;
   index?: number;
+  art?: string;
 }) {
   const t = useT();
   const staggered = index != null;
@@ -28,6 +30,7 @@ export function EpisodeResultRow({
       <div className="relative w-40 shrink-0 overflow-hidden rounded-lg">
         <Poster
           src={video.thumbnail || undefined}
+          fallbacks={[art]}
           seed={String(video.id ?? video.episode)}
           ratio="landscape"
           lazy

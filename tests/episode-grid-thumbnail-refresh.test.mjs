@@ -114,3 +114,119 @@ test("a refreshed primary still replaces a fallback after enrichment", async () 
     await React.act(async () => root.unmount());
   }
 });
+
+test("an episode with no working picture shows the title's art, not a blank plate", async () => {
+  const dom = new JSDOM("<div id='root'></div>", { url: "https://fixture.invalid" });
+  Object.assign(globalThis, {
+    window: dom.window,
+    document: dom.window.document,
+    HTMLElement: dom.window.HTMLElement,
+    Node: dom.window.Node,
+    IS_REACT_ACT_ENVIRONMENT: true,
+  });
+
+  const posters = [];
+  const EpisodeGridCard = loadCard(posters);
+  const root = createRoot(document.getElementById("root"));
+  const meta = { id: "tt1", name: "Example", type: "series", background: "show-art.jpg" };
+  const progress = { ratio: 0, watched: false, startedAt: 0 };
+  const unaired = {
+    key: "tt1:1:2",
+    number: 2,
+    season: 1,
+    title: "Episode 2",
+    stills: [],
+    airDate: null,
+    play: () => {},
+  };
+
+  try {
+    await React.act(async () =>
+      root.render(React.createElement(EpisodeGridCard, { meta, g: unaired, progress })),
+    );
+    assert.equal(posters.at(-1)?.src, "show-art.jpg");
+
+    await React.act(async () =>
+      root.render(
+        React.createElement(EpisodeGridCard, {
+          meta,
+          g: { ...unaired, key: "tt1:1:3", stills: ["missing.jpg"] },
+          progress,
+        }),
+      ),
+    );
+    assert.equal(posters.at(-1)?.src, "missing.jpg");
+    await React.act(async () => posters.at(-1)?.onError?.());
+    assert.equal(posters.at(-1)?.src, "show-art.jpg");
+  } finally {
+    await React.act(async () => root.unmount());
+  }
+});
+
+test("a list row falls back to the title's art without handing it to playback", async () => {
+  const dom = new JSDOM("<div id='root'></div>", { url: "https://fixture.invalid" });
+  Object.assign(globalThis, {
+    window: dom.window,
+    document: dom.window.document,
+    HTMLElement: dom.window.HTMLElement,
+    Node: dom.window.Node,
+    IS_REACT_ACT_ENVIRONMENT: true,
+  });
+
+  const posters = [];
+  const played = [];
+  const stub = () => null;
+  const { EpisodeRow } = load("src/views/detail/series-episode-row.tsx", {
+    react: React,
+    "react/jsx-runtime": jsxRuntime,
+    "lucide-react": new Proxy({}, { get: () => stub }),
+    "@/components/episode-release-countdown": { EpisodeReleaseCountdown: stub },
+    "@/components/icons/play-filled": { Play: stub },
+    "@/components/hover-tooltip": { HoverTooltip: stub },
+    "./episode-rating-badge": { EpisodeRatingBadge: stub },
+    "@/components/poster": {
+      Poster: (props) => {
+        posters.push(props);
+        return React.createElement("span", { "data-src": props.src });
+      },
+    },
+    "@/lib/dates": { formatAirDate: () => "" },
+    "@/lib/episode-progress": { formatRelativeWatched: () => "" },
+    "@/lib/settings": { useSettings: () => ({ settings: {} }) },
+    "@/lib/spoilers": { SPOILER_TEXT_CLASS: "spoiler", SPOILER_THUMB_CLASS: "spoiler-thumb" },
+    "@/lib/view": { useView: () => ({}) },
+    "@/lib/local-library/use-series-play": {
+      useLocalAwareSeriesPlay: () => (request) => played.push(request),
+    },
+    "@/lib/i18n": { useT: () => (text, vars) => text.replace("{n}", String(vars?.n ?? "")) },
+    "@/lib/bidi": { bidiIsolate: (text) => text },
+    "@/lib/skip-intro": { prefetchSegments: () => {} },
+    "./badges": { NewBadge: stub, UpcomingBadge: stub },
+    "./episode-download-button": { EpisodeDownloadButton: stub },
+    "./episode-reviews-dialog": { EpisodeReviewsButton: stub },
+    "./helpers": { isNewEpisode: () => false, isUpcomingEpisode: () => true },
+  });
+
+  const root = createRoot(document.getElementById("root"));
+  const meta = { id: "tt1", name: "Example", type: "series", background: "show-art.jpg" };
+  const ep = { id: 7, seasonNumber: 1, episodeNumber: 2, name: "Episode 2", stillPath: null };
+
+  try {
+    await React.act(async () =>
+      root.render(
+        React.createElement(EpisodeRow, {
+          meta,
+          ep,
+          progress: { ratio: 0, watched: false, startedAt: 0 },
+        }),
+      ),
+    );
+    assert.equal(posters.at(-1)?.src, "show-art.jpg");
+
+    await React.act(async () => document.querySelector("button").click());
+    assert.equal(played.length, 1);
+    assert.equal(played[0].episode.still, undefined);
+  } finally {
+    await React.act(async () => root.unmount());
+  }
+});

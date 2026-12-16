@@ -49,14 +49,16 @@ export function EpisodeGridCard({
   const [imgIdx, setImgIdx] = useState(0);
   // Enrichment can replace a broken addon still with a working provider still
   // for the same episode. Retry the new primary instead of staying on fallback.
-  const stillsKey = g.stills.join("\n");
+  // The title's art is the last resort, so an unaired episode never shows a blank plate.
+  const pictures = cardMeta.background ? [...g.stills, cardMeta.background] : g.stills;
+  const stillsKey = pictures.join("\n");
   useEffect(() => setImgIdx(0), [g.key, stillsKey]);
   const [preview, setPreview] = useState(false);
   const [reviewsOpen, setReviewsOpen] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const still = g.stills[Math.min(imgIdx, Math.max(0, g.stills.length - 1))];
+  const still = pictures[Math.min(imgIdx, Math.max(0, pictures.length - 1))];
   const airDate = formatAirDate(g.airDate);
   const watched = progress.watched;
   const partial = !watched && progress.ratio > 0.01;
@@ -105,7 +107,7 @@ export function EpisodeGridCard({
               seed={g.key}
               ratio="landscape"
               lazy
-              onError={() => setImgIdx((i) => Math.min(i + 1, Math.max(0, g.stills.length - 1)))}
+              onError={() => setImgIdx((i) => Math.min(i + 1, Math.max(0, pictures.length - 1)))}
             />
           </div>
           <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-[11px] font-semibold text-ink">

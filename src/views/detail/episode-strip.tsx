@@ -282,7 +282,7 @@ function EpisodeStripCard({
       >
         <div className={spoiler?.thumb ? SPOILER_THUMB_CLASS : undefined}>
           <Poster
-            src={still}
+            src={still ?? meta.background}
             seed={String(ep.id)}
             ratio="landscape"
             className=""
@@ -398,7 +398,7 @@ function EpisodeStripCard({
                 upcoming: isUpcomingDate(ep.airDate),
                 play: handlePlayClick,
               }}
-              still={still}
+              still={still ?? meta.background}
               watched={progress.watched}
               minsLeft={
                 !progress.watched && progress.ratio > 0.01 && ep.runtime
