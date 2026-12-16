@@ -477,6 +477,7 @@ export function CinemetaEpisodeRow({
         <div className="relative w-[200px] shrink-0 overflow-hidden rounded-lg">
           <Poster
             src={ep.thumbnail}
+            fallbacks={[meta.background]}
             seed={ep.id ?? `${meta.id}-${ep.season}-${epNumber}`}
             ratio="landscape"
             lazy

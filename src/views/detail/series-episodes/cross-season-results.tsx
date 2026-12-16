@@ -58,6 +58,7 @@ export function CrossSeasonResults({
         <EpisodeResultRow
           key={v.id ?? `${v.season}-${v.episode}`}
           video={v}
+          art={meta.background}
           onPlay={() => play(v)}
         />
       ))}
