@@ -326,12 +326,19 @@ fun HarborLoginScreen(model: AppModel) {
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun HarborSignIn(model: AppModel, onCreate: () -> Unit) {
-    var user by remember { mutableStateOf("") }
+    // Signed out by Harbor, it is the same account coming back: its name is already in.
+    val again = model.harborEnded && model.harbor.signedIn
+    var user by remember { mutableStateOf(if (again) model.harbor.username.orEmpty() else "") }
     var pass by remember { mutableStateOf("") }
     var show by remember { mutableStateOf(false) }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
-    SignInPage("Your Harbor account", "Use the username and password from Harbor on your computer.", model, first) {
+    SignInPage(
+        "Your Harbor account",
+        if (again) "Harbor signed this TV out. Sign in again to bring in what changed on your other devices."
+        else "Sign in with your Harbor username and password.",
+        model, first,
+    ) {
         Field("Username", user, false, ImeAction.Next, Modifier.focusRequester(first)) { user = it }
         Field("Password", pass, !show, ImeAction.Done, Modifier) { pass = it }
         SignInError(model.error)

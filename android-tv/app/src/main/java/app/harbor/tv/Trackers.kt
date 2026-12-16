@@ -328,7 +328,7 @@ class Trackers(
                     o.num("interval")?.toInt() ?: 5, now + (o.num("expires_in") ?: 900) * 1000,
                 )
             }
-            Tracker.Mal, Tracker.AniList -> error("${t.label} is connected on the Mac")
+            Tracker.Mal, Tracker.AniList -> error("${t.label} is connected with a phone, from its page in Settings")
         }
     }
 
@@ -367,7 +367,7 @@ class Trackers(
                             else -> { if (o.str("error") == "slow_down") interval += 5; null }
                         }
                     }
-                    Tracker.Mal, Tracker.AniList -> return "${d.tracker.label} is connected on the Mac."
+                    Tracker.Mal, Tracker.AniList -> return "${d.tracker.label} is connected with a phone, from its page in Settings."
                 }
             }.getOrNull() ?: continue
             if (source(profile, d.tracker.key) != "own") setSource(profile, d.tracker.key, "own")

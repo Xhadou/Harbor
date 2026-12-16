@@ -116,6 +116,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private var authKey: String? = prefs.getString("authKey", null)
 
     val harbor = HarborAccount(prefs)
+    /** Harbor ended this TV's session: what shows is the last copy until a sign-in (Who.kt, Settings). */
+    var harborEnded by mutableStateOf(harbor.ended)
+        private set
+    init { harbor.onEndedChange = { e -> viewModelScope.launch { harborEnded = e } } }
     val pins = PinStore(prefs)
     var profiles by mutableStateOf(harbor.cachedRoster())
     var active by mutableStateOf<TvProfile?>(null)
@@ -672,7 +676,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     val sealed = into != null && harbor.signedIn && login.user != null &&
                         runCatching { vault.writeStremio(into, login.authKey, login.user) }.getOrDefault(false)
                     if (forOwn != null && !sealed) {
-                        error = "Couldn't keep the sign-in with this profile. Check that this TV is linked to your Mac."
+                        error = "Couldn't keep the sign-in with this profile. Check your connection, and that this TV is unlocked in Settings › Connections & keys."
                         return@onSuccess
                     }
                     ownLoginFor = null

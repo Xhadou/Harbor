@@ -88,6 +88,24 @@ class HarborAccount(private val prefs: SharedPreferences) {
     @Volatile private var refresh: String? = prefs.getString("harborRefresh", null)
 
     val signedIn: Boolean get() = token != null
+
+    /**
+     * Harbor refused this session and renewing it failed: what the TV shows is its last copy,
+     * and nothing new comes in until someone signs in again. Kept across launches, so the next
+     * launch says so before its first pull; a sign-in or sign-out clears it.
+     */
+    @Volatile var ended: Boolean = prefs.getBoolean("harborEnded", false)
+        private set
+    /** Told of every change to [ended], from whichever thread saw it. */
+    @Volatile var onEndedChange: ((Boolean) -> Unit)? = null
+
+    private fun setEnded(value: Boolean) {
+        if (ended == value) return
+        ended = value
+        prefs.edit().putBoolean("harborEnded", value).apply()
+        onEndedChange?.invoke(value)
+    }
+
     val username: String? get() = prefs.getString("harborUser", null)
     /** The account's id: the vault binds everything it seals to it. */
     val accountId: String? get() = prefs.getString("harborUserId", null)
@@ -131,6 +149,7 @@ class HarborAccount(private val prefs: SharedPreferences) {
         renewals.reset()
         token = t
         refresh = d["refresh"]?.jsonPrimitive?.contentOrNull
+        setEnded(false)
         prefs.edit().putString("harborToken", t).putString("harborRefresh", refresh)
             .putString("harborUser", d["user"]?.jsonObject?.get("username")?.jsonPrimitive?.contentOrNull ?: username)
             .putString("harborUserId", d["user"]?.jsonObject?.get("id")?.jsonPrimitive?.contentOrNull).apply()
@@ -191,6 +210,7 @@ class HarborAccount(private val prefs: SharedPreferences) {
     fun signOut() {
         renewals.reset()
         token = null; refresh = null
+        setEnded(false)
         prefs.edit().remove("harborToken").remove("harborRefresh").remove("harborUser").remove("harborUserId").remove("roster").apply()
     }
 
@@ -225,11 +245,15 @@ class HarborAccount(private val prefs: SharedPreferences) {
         }
         try {
             val began = renewals.generation
+            val session = renewals.epoch
             var r = once()
             if (r.code == 401) {
                 val renewed = try { renewals.after401(began) } catch (e: Throwable) { r.close(); throw e }
                 if (renewed) { r.close(); r = once() }
             }
+            // Still refused, and no sign-in or sign-out came meanwhile: this session is over.
+            if (r.code == 401 && renewals.epoch == session) setEnded(true)
+            else if (r.isSuccessful) setEnded(false)
             r.use {
                 val text = it.body?.string().orEmpty()
                 if (!it.isSuccessful) throw apiFailure(it.code, text)

@@ -70,7 +70,13 @@ private fun AccountTop(model: AppModel, nav: SettingsNav) {
         val n = model.profiles.size
         PageRow("Profiles", "Everyone on this account", if (n == 1) "1 profile" else "$n profiles", nav, SettingsStep("profiles", "Profiles"))
     }
-    if (model.harbor.signedIn) {
+    if (model.harbor.signedIn && model.harborEnded) {
+        // Anyone may sign the same account back in: it takes its password, and every profile needs it.
+        SettingRow(
+            "Harbor account", "Harbor signed this TV out. What's here is from before; sign in again to bring in changes from your other devices",
+            "Sign in",
+        ) { model.error = null; model.push(Screen.HarborLogin) }
+    } else if (model.harbor.signedIn) {
         if (edits.allows(Capability.HarborAccount)) SettingRow(
             "Harbor account", "Signed in as ${model.harbor.username.orEmpty()}. Profiles, library and progress, kept in step on every device",
             twice.label("harbor", "Sign out of Harbor"),
