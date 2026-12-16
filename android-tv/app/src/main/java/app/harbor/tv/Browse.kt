@@ -617,7 +617,7 @@ private fun LazyListScope.metaRows(model: AppModel, rows: List<Row>, spot: Spot,
             Section(row.title, startIndex = spot.indexIn(row.title, row.items.map { it.id }), ahead = ahead) {
                 items(row.items, key = { m -> m.id }) { m ->
                     val key = "${row.title}/${m.id}"
-                    PreviewCard(m, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, label = false, opens = true, onFocus = { spot.left(key); onSpot(m.spotlight()) }) {
+                    PreviewCard(m, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, label = false, opens = true, onFocus = { spot.left(key); model.cardFocused(m.id); onSpot(m.spotlight()) }) {
                         model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
                     }
                 }
