@@ -9,6 +9,12 @@ const settingsRefinements: Record<string, string> = {
   "30 seconds (default)": "30 detik (bawaan)",
   "A feature you need does not work.": "Fitur yang Anda perlukan tidak berfungsi.",
   "A little more you.": "Lebih mencerminkan diri Anda.",
+  "You've been signed out of Harbor": "Anda telah dikeluarkan dari Harbor",
+  "Nothing on this Mac is syncing until you sign in again.":
+    "Tidak ada yang disinkronkan di Mac ini sampai Anda masuk lagi.",
+  "You've been signed out.": "Anda telah dikeluarkan.",
+  "Nothing on this Mac is syncing. Sign in again and it carries on.":
+    "Tidak ada yang disinkronkan di Mac ini. Masuk lagi dan sinkronisasi akan berlanjut.",
   "About {service}": "Tentang {service}",
   "Account & setup": "Akun & penyiapan",
   "Activity from adult addons is never shown on Discord.":

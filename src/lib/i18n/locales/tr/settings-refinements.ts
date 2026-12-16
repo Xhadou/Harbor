@@ -9,6 +9,12 @@ const settingsRefinements: Record<string, string> = {
   "30 seconds (default)": "30 saniye (varsayılan)",
   "A feature you need does not work.": "İhtiyaç duyduğunuz bir özellik çalışmıyor.",
   "A little more you.": "Biraz daha size özel.",
+  "You've been signed out of Harbor": "Harbor oturumunuz kapatıldı",
+  "Nothing on this Mac is syncing until you sign in again.":
+    "Yeniden giriş yapana kadar bu Mac’te hiçbir şey eşitlenmez.",
+  "You've been signed out.": "Oturumunuz kapatıldı.",
+  "Nothing on this Mac is syncing. Sign in again and it carries on.":
+    "Bu Mac’te hiçbir şey eşitlenmiyor. Yeniden giriş yapın, eşitleme kaldığı yerden sürsün.",
   "About {service}": "{service} hakkında",
   "Account & setup": "Hesap ve kurulum",
   "Activity from adult addons is never shown on Discord.":

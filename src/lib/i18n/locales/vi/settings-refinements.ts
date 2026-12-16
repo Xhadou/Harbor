@@ -9,6 +9,12 @@ const settingsRefinements: Record<string, string> = {
   "30 seconds (default)": "30 giây (mặc định)",
   "A feature you need does not work.": "Một tính năng bạn cần không hoạt động.",
   "A little more you.": "Thêm một chút dấu ấn riêng.",
+  "You've been signed out of Harbor": "Bạn đã bị đăng xuất khỏi Harbor",
+  "Nothing on this Mac is syncing until you sign in again.":
+    "Không có gì trên máy Mac này được đồng bộ cho đến khi bạn đăng nhập lại.",
+  "You've been signed out.": "Bạn đã bị đăng xuất.",
+  "Nothing on this Mac is syncing. Sign in again and it carries on.":
+    "Không có gì trên máy Mac này đang được đồng bộ. Đăng nhập lại để tiếp tục.",
   "About {service}": "Giới thiệu {service}",
   "Account & setup": "Tài khoản và thiết lập",
   "Activity from adult addons is never shown on Discord.":
