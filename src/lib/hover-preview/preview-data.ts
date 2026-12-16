@@ -1,6 +1,6 @@
 import type { Meta } from "../cinemeta";
 import { animeKitsuMeta } from "../providers/anime-kitsu-addon";
-import { harborImdbTitleCached } from "../providers/harbor-imdb";
+import { imdbTitleScoreCached } from "../providers/imdb-scores";
 import { omdbScoresCached } from "../providers/omdb";
 import { tmdbImdbCached } from "../providers/tmdb";
 import { tmdbLiteMeta } from "../providers/tmdb/tmdb-lite";
@@ -108,10 +108,8 @@ function deriveRating(meta: Meta, isAnime: boolean): PreviewData["rating"] {
   }
   const imdbId = meta.id.startsWith("tt") ? meta.id : (tmdbImdbCached(meta.id) ?? undefined);
   if (imdbId) {
-    const harbor = harborImdbTitleCached(imdbId);
-    if (typeof harbor === "number" && harbor > 0) return { kind: "imdb", value: harbor.toFixed(1) };
-    const real = omdbScoresCached(imdbId)?.imdbRating;
-    if (real) return { kind: "imdb", value: real };
+    const score = imdbTitleScoreCached(imdbId);
+    if (score != null && score > 0) return { kind: "imdb", value: score.toFixed(1) };
   }
   if (meta.id.startsWith("tt") && meta.imdbRating) {
     return { kind: "imdb", value: meta.imdbRating };

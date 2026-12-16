@@ -16,7 +16,7 @@ import {
 import { tmdbLanguageIso } from "@/lib/providers/tmdb/tmdb-client";
 import { pickPreferredEpisodeOverview, pickPreferredEpisodeTitle } from "@/lib/localized-text";
 import { isUpcomingDate } from "@/lib/dates";
-import { harborImdbEpisodesCached } from "@/lib/providers/harbor-imdb";
+import { backupEpisodeScoresCached } from "@/lib/providers/imdb-scores";
 import {
   fetchTvdbOrderBySeriesId,
   waitForTvdbSeasonNames,
@@ -274,7 +274,7 @@ export function useAnimeTvdbPanel(
     const subset = new Map<string, KitsuEpisode[]>();
     const claimed = new Set<number>();
     const claimedExtras = new Set<string>();
-    const imdbMap = imdbId ? harborImdbEpisodesCached(imdbId) : undefined;
+    const imdbMap = imdbId ? backupEpisodeScoresCached(imdbId) : undefined;
     for (const s of ordering.seasons) {
       if (s.seasonNumber < 0) continue;
       if (foreignSeasons?.has(s.seasonNumber)) continue;

@@ -59,11 +59,15 @@ function fixture() {
     },
     { Date: { now: () => now } },
   );
-  const { useHarborEpisodeRatings } = load(
+  const { useBackupEpisodeRatings } = load(
     "src/views/detail/use-episode-imdb-ratings.ts",
     {
       react: React,
-      "@/lib/providers/harbor-imdb": provider,
+      "@/lib/providers/imdb-scores": {
+        backupEpisodeScores: provider.harborImdbEpisodes,
+        backupEpisodeScoresCached: provider.harborImdbEpisodesCached,
+        subscribeBackupEpisodeScores: provider.subscribeHarborImdbEpisodes,
+      },
       "@/lib/providers/omdb": {},
       "@/lib/search": { searchCinemeta: async () => ({ series: [] }) },
       "@/lib/omdb-season-queue": {
@@ -82,7 +86,7 @@ function fixture() {
   );
   return {
     ...provider,
-    useHarborEpisodeRatings,
+    useBackupEpisodeRatings,
     requests,
     timers,
     evict: () => evict(true),
@@ -105,7 +109,7 @@ function fixture() {
 
 const { withEpisodeImdbRatings } = load("src/lib/providers/anime-episode-enrich.ts", {
   "@/lib/providers/anime-mapping": {},
-  "@/lib/providers/harbor-imdb": {},
+  "@/lib/providers/imdb-scores": {},
   "@/lib/anime-fillers": {},
   "@/lib/providers/anime-tvdb-thumbs": {},
   "@/lib/cinemeta": {},
@@ -151,7 +155,7 @@ test("ratings reach a mounted episode view without any metadata or franchise upd
     const episodes = [episode()];
     let rows;
     function View() {
-      const ratings = f.useHarborEpisodeRatings("tt1");
+      const ratings = f.useBackupEpisodeRatings("tt1");
       rows = withEpisodeImdbRatings(episodes, ratings);
       return rows[0].rating ?? "waiting";
     }
@@ -174,7 +178,7 @@ test("changing titles isolates late responses and unsubscribes the old cache", a
   await withRoot(async (root) => {
     const f = fixture();
     function View({ id }) {
-      return f.useHarborEpisodeRatings(id).get("2:1") ?? "waiting";
+      return f.useBackupEpisodeRatings(id).get("2:1") ?? "waiting";
     }
     await React.act(() => root.render(React.createElement(View, { id: "tt1" })));
     await React.act(() => root.render(React.createElement(View, { id: "tt2" })));
@@ -191,7 +195,7 @@ test("empty responses retry once after backoff, and title changes cancel retries
   await withRoot(async (root) => {
     const f = fixture();
     function View({ id }) {
-      return f.useHarborEpisodeRatings(id).get("2:1") ?? "waiting";
+      return f.useBackupEpisodeRatings(id).get("2:1") ?? "waiting";
     }
     await React.act(() => root.render(React.createElement(View, { id: "tt1" })));
     await React.act(async () => f.respond(0, {}));
@@ -212,7 +216,7 @@ test("a successful retry updates badges without leaving the view", async () => {
   await withRoot(async (root) => {
     const f = fixture();
     function View() {
-      return f.useHarborEpisodeRatings("tt1").get("2:1") ?? "waiting";
+      return f.useBackupEpisodeRatings("tt1").get("2:1") ?? "waiting";
     }
     await React.act(() => root.render(React.createElement(View)));
     await React.act(async () => f.respond(0, {}));

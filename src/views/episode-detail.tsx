@@ -11,7 +11,7 @@ import { useScrollMemory, useView, type EpisodeDetailPlayback, type PlayEpisode 
 import { useT } from "@/lib/i18n";
 import { openUrl } from "@/lib/window";
 import { useOmdbScores, omdbScores as fetchOmdbScores } from "@/lib/providers/omdb";
-import { harborImdbEpisodes } from "@/lib/providers/harbor-imdb";
+import { backupEpisodeScores } from "@/lib/providers/imdb-scores";
 import { useTmdbImdbId } from "@/lib/providers/tmdb";
 import { HeroRatings } from "@/views/detail/hero-ratings";
 import { CastCard } from "@/views/detail/cast-card";
@@ -54,16 +54,16 @@ export function EpisodeDetailView({
   const omdbScores = useOmdbScores(imdbId ?? undefined);
   const episodeImdbId = episodeData?.imdbId ?? undefined;
   const episodeOmdbScores = useOmdbScores(episodeImdbId);
-  const [harborEpisodeRating, setHarborEpisodeRating] = useState<string | undefined>();
+  const [backupEpisodeRating, setBackupEpisodeRating] = useState<string | undefined>();
   useEffect(() => {
-    setHarborEpisodeRating(undefined);
+    setBackupEpisodeRating(undefined);
     if (!imdbId || !imdbId.startsWith("tt")) return;
     let cancelled = false;
-    void harborImdbEpisodes(imdbId)
+    void backupEpisodeScores(imdbId)
       .then((map) => {
         if (cancelled) return;
         const r = map.get(`${season}:${episode}`);
-        if (r != null) setHarborEpisodeRating(r.toFixed(1));
+        if (r != null) setBackupEpisodeRating(r.toFixed(1));
       })
       .catch(() => {});
     return () => {
@@ -152,10 +152,10 @@ export function EpisodeDetailView({
   const background =
     getImageUrl(episodeData?.stillPath, "original") ?? seriesMeta?.background ?? undefined;
 
-  // Episode rating: hosted IMDb → OMDB (via episode IMDb ID) → TMDB vote_average → none
+  // Episode rating: OMDb (by the episode's IMDb id) → the backup → TMDB vote_average → none
   const episodeRating =
-    harborEpisodeRating ??
     episodeOmdbScores?.imdbRating ??
+    backupEpisodeRating ??
     (episodeData?.voteAverage && episodeData.voteAverage > 0
       ? episodeData.voteAverage.toFixed(1)
       : undefined);

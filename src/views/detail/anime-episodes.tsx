@@ -389,12 +389,6 @@ export const AnimeEpisodes = memo(function AnimeEpisodes({
     episodes.find((ep) => ep.imdbSeason != null)?.imdbSeason ??
     null;
   const yearMatch = /(\d{4})/.exec(meta.releaseInfo ?? "");
-  const { ratings, season: ratingSeason } = useEntryEpisodeRatings(
-    imdbId ?? null,
-    entrySeason,
-    meta.name ?? null,
-    yearMatch ? Number(yearMatch[1]) : null,
-  );
   const unratedDisplay = tvdbPanel.panel
     ? tvdbPanel.panel.visibleEpisodes
     : !activeIsAnchor
@@ -402,6 +396,24 @@ export const AnimeEpisodes = memo(function AnimeEpisodes({
       : effectiveOrder
         ? effectiveOrder.visibleEpisodes
         : episodes;
+  const ratingSeasons = useMemo(
+    () => [
+      ...new Set(
+        unratedDisplay
+          .map((e) => e.imdbSeason ?? e.seasonNumber)
+          .filter((n): n is number => n != null && n > 0),
+      ),
+    ],
+    [unratedDisplay],
+  );
+  const { ratings, season: ratingSeason } = useEntryEpisodeRatings(
+    imdbId ?? null,
+    entrySeason,
+    meta.name ?? null,
+    yearMatch ? Number(yearMatch[1]) : null,
+    ratingSeasons,
+    settings.omdbKey,
+  );
   const baseDisplay = useMemo(
     () =>
       withEpisodeImdbRatings(unratedDisplay, ratings, {

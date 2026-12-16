@@ -84,7 +84,7 @@ export function useBpEpisodeFacts(
       const base = tmdbFacts.get(k);
       const inSeason = k.startsWith(prefix);
       const num = Number(k.slice(k.indexOf(":") + 1));
-      const raw = enrich.imdb.get(k) ?? (inSeason ? enrich.omdb.get(num) : undefined);
+      const raw = (inSeason ? enrich.omdb.get(num) : undefined) ?? enrich.imdb.get(k);
       const imdbVal = raw != null && Number.isFinite(raw) && raw > 0 ? raw : null;
       const tmdbVal = base?.rating != null && base.rating > 0 ? base.rating : null;
       const tv = inSeason ? enrich.tvdb.get(num) : undefined;

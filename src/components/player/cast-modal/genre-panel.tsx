@@ -1,6 +1,7 @@
 import { Loader2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
+import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { tmdbDiscover } from "@/lib/providers/tmdb/tmdb-catalogs";
 import { resolveImdbScore } from "./use-card-imdb";
@@ -41,6 +42,7 @@ export function GenrePanel({
   onActiveGenre?: (genreId: number, mediaType: "movie" | "tv") => void;
 }) {
   const t = useT();
+  const omdbKey = useSettings().settings.omdbKey;
   const [mediaType, setMediaType] = useState(mediaTypeProp);
   const [genre, setGenre] = useState(() => ({
     name: genreName,
@@ -85,7 +87,9 @@ export function GenrePanel({
         let passing = r.filter((m) => m.poster);
         if (imdbFilter) {
           const scored = await Promise.all(
-            passing.map((m) => resolveImdbScore(m.id, tmdbKey).then((s) => [m, s] as const)),
+            passing.map((m) =>
+              resolveImdbScore(m.id, tmdbKey, omdbKey).then((s) => [m, s] as const),
+            ),
           );
           if (cancelled) return;
           passing = scored.filter(([, s]) => s != null && s >= minRating).map(([m]) => m);
@@ -106,7 +110,7 @@ export function GenrePanel({
     return () => {
       cancelled = true;
     };
-  }, [params, page, mediaType, tmdbKey, genre.id, filters.minRating]);
+  }, [params, page, mediaType, tmdbKey, omdbKey, genre.id, filters.minRating]);
 
   useEffect(() => {
     const el = sentinelRef.current;

@@ -181,7 +181,7 @@ function seasonPanel(episodes, pool, currentId) {
     "@/lib/providers/tmdb/tmdb-client": { tmdbLanguageIso: () => "en" },
     "@/lib/localized-text": { pickPreferredEpisodeOverview, pickPreferredEpisodeTitle },
     "@/lib/dates": { isUpcomingDate },
-    "@/lib/providers/harbor-imdb": { harborImdbEpisodesCached: () => undefined },
+    "@/lib/providers/imdb-scores": { backupEpisodeScoresCached: () => undefined },
     "@/lib/providers/tvdb-order": {
       seasonDateRange: () => ({ from: "2026-10-20", to: "2026-10-20" }),
     },

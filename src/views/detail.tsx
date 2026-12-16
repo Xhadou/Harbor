@@ -57,7 +57,7 @@ import { lastPlayedEpisode, readResumeEntry, saveResumeMs } from "@/lib/resume";
 import { advancePastFinished } from "@/lib/detail-resume-advance";
 import { localCwEntry, localCwVersion, subscribeLocalCw } from "@/lib/local-cw";
 import { omdbPrefetch, omdbScores, type OmdbScores } from "@/lib/providers/omdb";
-import { harborImdbTitle } from "@/lib/providers/harbor-imdb";
+import { imdbTitleScore } from "@/lib/providers/imdb-scores";
 import { awardSummary, pickHeroAwards, useAwards } from "@/lib/providers/wikidata";
 import { mergeBundledAwards } from "@/lib/awards-history";
 import {
@@ -417,7 +417,7 @@ export function DetailView({
   const [trailerOpen, setTrailerOpen] = useState(false);
   const [scores, setScores] = useState<OmdbScores | null>(null);
   const [cinemetaRating, setCinemetaRating] = useState<string | null>(null);
-  const [harborImdbRating, setHarborImdbRating] = useState<string | null>(null);
+  const [lookedUpImdb, setLookedUpImdb] = useState<string | null>(null);
   const [watchProviders, setWatchProviders] = useState<WatchProvider[]>([]);
   const ratingChain = settings.addonOnlyMetadata
     ? (sourceText.chains?.ratings ?? settings.metadataSources?.ratings)
@@ -569,19 +569,19 @@ export function DetailView({
     stickyAwardName.current = null;
   }, [meta.id]);
   useEffect(() => {
-    setHarborImdbRating(null);
+    setLookedUpImdb(null);
     const tt = detail?.imdbId ?? (meta.id.startsWith("tt") ? meta.id : null);
     if (!tt || !tt.startsWith("tt")) return;
     let cancelled = false;
-    harborImdbTitle(tt)
+    imdbTitleScore(settings.omdbKey, tt, "title")
       .then((r) => {
-        if (!cancelled && r != null) setHarborImdbRating(r.toFixed(1));
+        if (!cancelled && r != null) setLookedUpImdb(r.toFixed(1));
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [detail?.imdbId, meta.id]);
+  }, [detail?.imdbId, meta.id, settings.omdbKey]);
   const addonNative = liveContext || isAddonNativeMeta(meta);
   const capstanMeta = useCapstanDetail(meta);
   const capstanCanonicalId = capstanMeta?.canonicalId ?? null;
@@ -1697,7 +1697,7 @@ export function DetailView({
     detailSource: detail?.ratingSource,
     cinemeta: cinemetaRating,
     omdb: scores?.imdbRating,
-    harbor: harborImdbRating,
+    backup: lookedUpImdb,
   });
   const malRating = useMalRating(
     isAnime
@@ -2609,7 +2609,7 @@ export function DetailView({
         mediaType={meta.type === "movie" ? "movie" : "show"}
         ratingChain={ratingChain}
         ratingSource={primaryRating.source}
-        animeImdbRating={harborImdbRating ?? validImdbRating(scores?.imdbRating)}
+        animeImdbRating={validImdbRating(scores?.imdbRating) ?? lookedUpImdb}
         onOpenUrl={openUrl}
         only={mac ? MAC_TITLE_SCORES : undefined}
       />

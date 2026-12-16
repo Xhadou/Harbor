@@ -258,7 +258,7 @@ test("the anime episode list fills aired placeholders from its pool", () => {
 test("episode artwork prefers TMDB and falls back to Cinemeta", async () => {
   const { episodeArtworkFor } = load("src/lib/providers/anime-episode-enrich.ts", {
     "@/lib/providers/anime-mapping": { kitsuToMal: async () => null, kitsuToTvdb: async () => 1 },
-    "@/lib/providers/harbor-imdb": { harborImdbEpisodes: async () => new Map() },
+    "@/lib/providers/imdb-scores": { backupEpisodeScores: async () => new Map() },
     "@/lib/anime-fillers": { fillerEpisodes: async () => new Set() },
     "@/lib/providers/anime-tvdb-thumbs": { fetchTvdbThumbs: async () => null },
     "@/lib/dates": load("src/lib/dates.ts", {}),

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
-import { harborImdbTitle } from "@/lib/providers/harbor-imdb";
+import { imdbTitleScore } from "@/lib/providers/imdb-scores";
 import { tmdbImdbId } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 
@@ -23,18 +23,22 @@ async function resolveTt(id: string, tmdbKey: string): Promise<string | null> {
   return tt;
 }
 
-async function resolveScore(tt: string): Promise<string | null> {
+async function resolveScore(tt: string, omdbKey: string): Promise<string | null> {
   if (scoreCache.has(tt)) return scoreCache.get(tt) ?? null;
-  const rating = await harborImdbTitle(tt);
+  const rating = await imdbTitleScore(omdbKey, tt);
   const score = rating != null ? rating.toFixed(1) : null;
   scoreCache.set(tt, score);
   return score;
 }
 
-export async function resolveImdbScore(id: string, tmdbKey: string): Promise<number | null> {
+export async function resolveImdbScore(
+  id: string,
+  tmdbKey: string,
+  omdbKey: string,
+): Promise<number | null> {
   const tt = await resolveTt(id, tmdbKey);
   if (!tt) return null;
-  const score = await resolveScore(tt);
+  const score = await resolveScore(tt, omdbKey);
   return score == null ? null : Number(score);
 }
 
@@ -52,12 +56,12 @@ export function useCardImdb(meta: Meta): { imdb: string | null } {
     (async () => {
       const tt = await resolveTt(meta.id, settings.tmdbKey);
       if (cancelled || !tt) return;
-      const score = await resolveScore(tt);
+      const score = await resolveScore(tt, settings.omdbKey);
       if (!cancelled) setImdb(score);
     })();
     return () => {
       cancelled = true;
     };
-  }, [meta.id, settings.tmdbKey]);
+  }, [meta.id, settings.tmdbKey, settings.omdbKey]);
   return { imdb };
 }

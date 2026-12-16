@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { meta as fetchCinemetaMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { useOmdbScores } from "@/lib/providers/omdb";
-import { harborImdbTitle } from "@/lib/providers/harbor-imdb";
+import { imdbTitleScore } from "@/lib/providers/imdb-scores";
+import { useSettings } from "@/lib/settings";
 
 export function useImdbRating(meta: Meta, resolvedImdb?: string | null): string | undefined {
+  const omdbKey = useSettings().settings.omdbKey;
   const omdb = useOmdbScores(resolvedImdb ?? undefined);
   const [cinemetaRating, setCinemetaRating] = useState<string | undefined>(undefined);
-  const [harborRating, setHarborRating] = useState<string | undefined>(undefined);
+  const [lookedUp, setLookedUp] = useState<string | undefined>(undefined);
   const isImdbId = meta.id.startsWith("tt");
   useEffect(() => {
     setCinemetaRating(undefined);
@@ -22,20 +24,18 @@ export function useImdbRating(meta: Meta, resolvedImdb?: string | null): string 
     };
   }, [isImdbId, resolvedImdb, meta.type]);
   useEffect(() => {
-    setHarborRating(undefined);
+    setLookedUp(undefined);
     const tt = isImdbId ? meta.id : resolvedImdb;
     if (!tt || !tt.startsWith("tt")) return;
     let cancelled = false;
-    harborImdbTitle(tt)
+    imdbTitleScore(omdbKey, tt)
       .then((r) => {
-        if (!cancelled && r != null) setHarborRating(r.toFixed(1));
+        if (!cancelled && r != null) setLookedUp(r.toFixed(1));
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [isImdbId, meta.id, resolvedImdb]);
-  return (
-    harborRating ?? omdb?.imdbRating ?? cinemetaRating ?? (isImdbId ? meta.imdbRating : undefined)
-  );
+  }, [isImdbId, meta.id, resolvedImdb, omdbKey]);
+  return omdb?.imdbRating ?? lookedUp ?? cinemetaRating ?? (isImdbId ? meta.imdbRating : undefined);
 }

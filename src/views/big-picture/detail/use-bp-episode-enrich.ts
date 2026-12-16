@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { harborImdbEpisodes, harborImdbEpisodesCached } from "@/lib/providers/harbor-imdb";
+import { backupEpisodeScores, backupEpisodeScoresCached } from "@/lib/providers/imdb-scores";
 import { omdbSeasonRatings } from "@/lib/providers/omdb";
 import { tvdbEpisodes, tvdbSeriesByImdb, type TvdbEpisode } from "@/lib/providers/tvdb";
 import { useSettings } from "@/lib/settings";
@@ -25,16 +25,16 @@ export function useBpEpisodeEnrich(imdbId: string | null, season: number): BpEpi
   const tvdbKey = settings.tvdbKey;
 
   const [imdb, setImdb] = useState<Map<string, number>>(
-    () => (imdbId ? harborImdbEpisodesCached(imdbId) : undefined) ?? NO_IMDB,
+    () => (imdbId ? backupEpisodeScoresCached(imdbId) : undefined) ?? NO_IMDB,
   );
   const [omdb, setOmdb] = useState<BpSeasonMap<Map<number, number>>>(OMDB_AT);
   const [tvdb, setTvdb] = useState<BpSeasonMap<Map<number, TvdbEpisode>>>(TVDB_AT);
 
   useEffect(() => {
-    setImdb((imdbId ? harborImdbEpisodesCached(imdbId) : undefined) ?? NO_IMDB);
+    setImdb((imdbId ? backupEpisodeScoresCached(imdbId) : undefined) ?? NO_IMDB);
     if (!imdbId) return;
     let cancelled = false;
-    void harborImdbEpisodes(imdbId)
+    void backupEpisodeScores(imdbId)
       .then((m) => {
         if (!cancelled && m.size > 0) setImdb(m);
       })

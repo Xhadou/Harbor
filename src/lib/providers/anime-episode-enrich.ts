@@ -1,5 +1,5 @@
 import { kitsuToMal, kitsuToTvdb } from "@/lib/providers/anime-mapping";
-import { harborImdbEpisodes } from "@/lib/providers/harbor-imdb";
+import { backupEpisodeScores } from "@/lib/providers/imdb-scores";
 import { fillerEpisodes } from "@/lib/anime-fillers";
 import { fetchTvdbThumbs } from "@/lib/providers/anime-tvdb-thumbs";
 import { meta as fetchCinemetaMeta } from "@/lib/cinemeta";
@@ -210,7 +210,7 @@ export function withEpisodeImdbRatings(
 
 async function enrichHarborImdb(episodes: KitsuEpisode[], imdbId: string | null): Promise<void> {
   if (!imdbId || !imdbId.startsWith("tt")) return;
-  const map = await harborImdbEpisodes(imdbId).catch(() => null);
+  const map = await backupEpisodeScores(imdbId).catch(() => null);
   if (!map || map.size === 0) return;
   const unaired = unairedIndexes(episodes);
   for (const [i, ep] of episodes.entries()) {

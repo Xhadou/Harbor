@@ -56,7 +56,7 @@ function enrichModule({
 } = {}) {
   return load("src/lib/providers/anime-episode-enrich.ts", {
     "@/lib/providers/anime-mapping": { kitsuToMal: async () => null, kitsuToTvdb: async () => 1 },
-    "@/lib/providers/harbor-imdb": { harborImdbEpisodes: async () => ratings },
+    "@/lib/providers/imdb-scores": { backupEpisodeScores: async () => ratings },
     "@/lib/anime-fillers": { fillerEpisodes: async () => new Set() },
     "@/lib/providers/anime-tvdb-thumbs": { fetchTvdbThumbs: async () => thumbs },
     "@/lib/cinemeta": { meta: async () => ({ videos }) },

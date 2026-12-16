@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type RefObject } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { externalToKitsu, kitsuToImdb } from "@/lib/providers/anime-mapping";
 import { cinemetaRatingPrefetch, useCinemetaRating } from "@/lib/providers/cinemeta-rating";
-import { harborImdbTitle } from "@/lib/providers/harbor-imdb";
+import { imdbTitleScore } from "@/lib/providers/imdb-scores";
 import { mdblistCardPrefetch, useMdblistCardScores } from "@/lib/providers/mdblist-batch";
 import { omdbPrefetch, useOmdbScores } from "@/lib/providers/omdb";
 import { tmdbImdbId, useTmdbImdbId, useTmdbVote } from "@/lib/providers/tmdb";
@@ -173,7 +173,7 @@ export function useBpCardBadges(
 
   const visible = useBpCardVisible(ref);
   const [animeImdb, setAnimeImdb] = useState<string>();
-  const [harborRating, setHarborRating] = useState<string>();
+  const [lookedUp, setLookedUp] = useState<string>();
 
   // A card shows one anime score and animeCardRating picks which. A detail page
   // shows both, so there the IMDb chip alone is enough to want the mapping.
@@ -187,7 +187,7 @@ export function useBpCardBadges(
 
   useEffect(() => {
     setAnimeImdb(undefined);
-    setHarborRating(undefined);
+    setLookedUp(undefined);
   }, [meta.id]);
 
   useEffect(() => {
@@ -206,15 +206,15 @@ export function useBpCardBadges(
   useEffect(() => {
     if (!visible || !ratingTt || !ratingTt.startsWith("tt")) return;
     let cancelled = false;
-    harborImdbTitle(ratingTt)
+    imdbTitleScore(settings.omdbKey, ratingTt)
       .then((r) => {
-        if (!cancelled && r != null) setHarborRating(r.toFixed(1));
+        if (!cancelled && r != null) setLookedUp(r.toFixed(1));
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [visible, ratingTt]);
+  }, [visible, ratingTt, settings.omdbKey]);
 
   const hasInlineImdb = meta.id.startsWith("tt") && !!meta.imdbRating;
   const wantCinemetaRating = gate.imdb && !isAnime && !hasInlineImdb;
@@ -268,8 +268,8 @@ export function useBpCardBadges(
 
   const imdbValue = isAnime
     ? undefined
-    : (harborRating ??
-      omdb?.imdbRating ??
+    : (omdb?.imdbRating ??
+      lookedUp ??
       cinemetaRating ??
       (meta.id.startsWith("tt") ? meta.imdbRating : undefined));
   const primary = isAnime
@@ -286,13 +286,13 @@ export function useBpCardBadges(
   // an IMDb one. Drawing it beside the IMDb mark is what BP did before.
   const animeValue =
     isAnime && gate.mal
-      ? animeWantsImdb && harborRating && !gate.pairAnimeImdb
-        ? harborRating
+      ? animeWantsImdb && lookedUp && !gate.pairAnimeImdb
+        ? lookedUp
         : meta.imdbRating
       : undefined;
   const animeSource: "imdb" | "mal" =
-    animeWantsImdb && harborRating && !gate.pairAnimeImdb ? "imdb" : "mal";
-  const animeImdbValue = isAnime && gate.pairAnimeImdb && gate.imdb ? harborRating : undefined;
+    animeWantsImdb && lookedUp && !gate.pairAnimeImdb ? "imdb" : "mal";
+  const animeImdbValue = isAnime && gate.pairAnimeImdb && gate.imdb ? lookedUp : undefined;
 
   const rtCritics = omdb?.rtCritics ?? null;
   const omdbFirst =
