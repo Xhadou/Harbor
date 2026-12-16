@@ -103,7 +103,8 @@ export type PlayerOverlayLayersProps = {
   nextEp: PlayEpisode | null;
   nextEpMask: Tools["nextEpMask"];
   autoPlayNext: boolean;
-  onCountdownNext: () => void;
+  /** True when the still-watching question held the next episode back. */
+  onCountdownNext: () => boolean;
   pillsVisible: boolean;
   allowAutoSkip: boolean;
   seekTo: (sec: number) => void;
