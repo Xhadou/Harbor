@@ -35,11 +35,13 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
@@ -73,14 +75,28 @@ object Trailers {
     /** Seconds skipped at the start: trailers open on a ratings card (`heroTrailerLeadIn` on the Mac). */
     const val LEAD_IN_MS = 7_000L
 
+    /**
+     * Tallest trailer for the stage (the hero's, a title page's) and the full screen one, on every
+     * tier. There it covers the panel. A card's trailer is small and stays at its tier's
+     * [Fx.trailerHeight].
+     *
+     * 1440 where the TV decodes VP9 up to 4K in hardware: YouTube's 1080p is thinly packed, and
+     * the stage enlarges its picture past the black bars ([LETTERBOX_ZOOM]), which from 1440
+     * lines is one for one on a 1080 panel.
+     */
+    val bigHeight: Int
+        get() = Device.profile?.takeIf { it.vp9Height >= 2160 && it.displayHeight >= 1080 }?.let { 1440 } ?: 1080
+
     /** This TV's choice, kept by [TvSettings]; read by every trailer that plays by itself. */
     var mode by mutableStateOf(TrailerMode.Sound)
 
     private val lock = Mutex()
     private var ready = false
-    /** A trailer's picture-only stream, and its best sound for when it is played full screen. */
-    class Picked(val video: String, val audio: String?)
-    private val found = HashMap<String, Picked?>()
+    /** A trailer's picture-only stream, its best sound for when it is played full screen, and whose they are. */
+    class Picked(val video: String, val audio: String?, val id: String)
+    /** What YouTube serves for one id: its picture-only streams and its best sound. */
+    private class Served(val pictures: List<VideoStream>, val audio: String?)
+    private val found = HashMap<String, Served?>()
 
     private object OkDownloader : Downloader() {
         override fun execute(request: Request): Response {
@@ -97,7 +113,8 @@ object Trailers {
      * A playable picture-only URL from the first of [ytIds] YouTube will serve here, no taller
      * than [maxHeight], or null. Several ids, as on the Mac: a trailer can be blocked in one
      * country and its re-upload not. H.264 first: every TV decodes it in hardware. Answers are
-     * kept for the session, so a slide that comes round again starts at once.
+     * kept for the session, so a slide that comes round again starts at once, until YouTube
+     * refuses one's links ([forget]).
      */
     suspend fun picture(ytIds: List<String>, maxHeight: Int): String? {
         for (id in ytIds) one(id, maxHeight)?.let { return it.video }
@@ -110,7 +127,8 @@ object Trailers {
      */
     suspend fun forBackground(ytIds: List<String>, maxHeight: Int, sound: Boolean): Picked? {
         if (sound) withSound(ytIds, maxHeight)?.let { return it }
-        return picture(ytIds, maxHeight)?.let { Picked(it, null) }
+        for (id in ytIds) one(id, maxHeight)?.let { return Picked(it.video, null, id) }
+        return null
     }
 
     /** The picture, with the sound laid alongside where there is one. */
@@ -124,11 +142,14 @@ object Trailers {
 
     /**
      * A trailer taken off the screen mid-sentence: its sound falls away over a moment instead of
-     * stopping dead, then its player is let go. The picture has already gone with its view.
+     * stopping dead, then its player is let go. The picture has already gone with its view, and
+     * its track is dropped at once: an old TV has room for one video decoder, and whatever took
+     * this trailer's place (the full screen one, the film) failed to start while it held it.
      */
     @OptIn(UnstableApi::class)
     fun fadeAndRelease(player: ExoPlayer) {
         if (player.volume <= 0.01f || !player.isPlaying) { player.release(); return }
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true).build()
         background.launch {
             val from = player.volume
             val steps = 12
@@ -136,6 +157,12 @@ object Trailers {
             player.release()
         }
     }
+
+    /**
+     * Times a trailer's links are asked for afresh after YouTube refuses them. The second ask
+     * usually works; a title has been seen refused twice running.
+     */
+    const val ASK_AGAIN = 2
 
     /** How long a trailer's sound takes to come up, and to fall away. */
     const val SOUND_IN_MS = 900
@@ -204,29 +231,61 @@ object Trailers {
         return if (more.isEmpty()) null else withSound(more, maxHeight)
     }
 
-    private suspend fun one(ytId: String, maxHeight: Int): Picked? = lock.withLock {
+    private suspend fun one(ytId: String, maxHeight: Int): Picked? {
+        val served = served(ytId) ?: return null
+        val vp9Height = Device.profile?.vp9Height ?: 0
+        val video = sharpest(
+            served.pictures, maxHeight, { it.height }, { it.fps },
+            avc = { it.codec?.startsWith("avc1") == true },
+            // Plain VP9 only: its 10-bit profile is HDR, which these views do not show right.
+            vp9 = { (it.codec == "vp9" || it.codec?.startsWith("vp09.00") == true) && it.height <= vp9Height },
+        )
+        return video?.content?.let { Picked(it, served.audio, ytId) }
+    }
+
+    /**
+     * Drops what was kept for [ytId]. YouTube now and then hands out links it then refuses (403);
+     * kept, they left that title without a trailer until the app was closed. Asked again, it
+     * gives links that work.
+     */
+    suspend fun forget(ytId: String) = lock.withLock<Unit> { found.remove(ytId) }
+
+    private suspend fun served(ytId: String): Served? = lock.withLock {
         found[ytId]?.let { return it }
         if (found.containsKey(ytId)) return null
-        val url = withContext(Dispatchers.IO) {
+        val answer = withContext(Dispatchers.IO) {
             runCatching {
                 if (!ready) { NewPipe.init(OkDownloader); ready = true }
                 val info = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$ytId")
-                val video = pick(info.videoOnlyStreams, maxHeight)?.content ?: return@runCatching null
                 // AAC first, as H.264 first: every TV decodes it.
                 val sounds = info.audioStreams.filter { it.isUrl }
                 val audio = (sounds.filter { it.format == MediaFormat.M4A }.ifEmpty { sounds }).maxByOrNull { it.averageBitrate }?.content
-                Picked(video, audio)
+                Served(info.videoOnlyStreams.filter { it.isUrl }, audio)
             }.onFailure { android.util.Log.w("HarborTV", "trailer $ytId: ${it.message}") }.getOrNull()
         }
-        found[ytId] = url
-        url
+        found[ytId] = answer
+        answer
     }
+}
 
-    private fun pick(streams: List<VideoStream>, maxHeight: Int): VideoStream? {
-        val usable = streams.filter { it.isUrl && it.height in 1..maxHeight }
-        val avc = usable.filter { it.codec?.startsWith("avc1") == true }
-        return (avc.ifEmpty { usable }).maxByOrNull { it.height * 1000 + it.fps }
-    }
+/** Which stream YouTube turned away, and how: the picture and the sound are asked for apart. */
+@OptIn(UnstableApi::class)
+private fun refused(error: PlaybackException): String? =
+    (error.cause as? HttpDataSource.InvalidResponseCodeException)
+        ?.let { " (${it.responseCode}, itag ${it.dataSpec.uri.getQueryParameter("itag")})" }
+
+/**
+ * The sharpest of [streams] no taller than [maxHeight], of those the TV decodes: H.264, and the
+ * [vp9] it has a decoder for. Of two the same height H.264, which every TV plays best, then one
+ * at up to 30 frames a second, as an old TV drops frames from a faster one. Anything else only
+ * where there is neither.
+ */
+internal fun <T> sharpest(
+    streams: List<T>, maxHeight: Int, height: (T) -> Int, fps: (T) -> Int, avc: (T) -> Boolean, vp9: (T) -> Boolean,
+): T? {
+    val usable = streams.filter { height(it) in 1..maxHeight }
+    return usable.filter { avc(it) || vp9(it) }.ifEmpty { usable }
+        .maxWithOrNull(compareBy<T> { height(it) }.thenBy { avc(it) }.thenBy { fps(it) <= 30 }.thenBy { fps(it) })
 }
 
 /**
@@ -240,7 +299,7 @@ object Trailers {
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun TrailerLayer(meta: Meta, waitMs: Long, paused: Boolean = false, corner: androidx.compose.ui.unit.Dp = 0.dp, onShowing: (Boolean) -> Unit = {}) {
+fun TrailerLayer(meta: Meta, waitMs: Long, maxHeight: Int, paused: Boolean = false, corner: androidx.compose.ui.unit.Dp = 0.dp, onShowing: (Boolean) -> Unit = {}) {
     val fx = LocalFx.current
     val cornerPx = with(androidx.compose.ui.platform.LocalDensity.current) { corner.toPx() }
     val mode = Trailers.mode
@@ -253,12 +312,13 @@ fun TrailerLayer(meta: Meta, waitMs: Long, paused: Boolean = false, corner: andr
     var shown by remember { mutableStateOf(false) }
     var ended by remember { mutableStateOf(false) }
     var aspect by remember { mutableStateOf(0f) }
+    var refusals by remember { mutableStateOf(0) }
     val report = rememberUpdatedState(onShowing)
     val pausedNow = rememberUpdatedState(paused)
 
-    LaunchedEffect(meta.id) {
-        delay(waitMs)
-        picked = Trailers.resolve(meta, fx.trailerHeight, sound)
+    LaunchedEffect(meta.id, refusals) {
+        if (refusals == 0) delay(waitMs) else picked?.let { Trailers.forget(it.id) }
+        picked = Trailers.resolve(meta, maxHeight, sound)
     }
     val player = remember {
         val load = DefaultLoadControl.Builder()
@@ -270,7 +330,7 @@ fun TrailerLayer(meta: Meta, waitMs: Long, paused: Boolean = false, corner: andr
     }
     LaunchedEffect(picked) {
         val p = picked ?: return@LaunchedEffect
-        player.setMediaSource(Trailers.source(p, sound), Trailers.LEAD_IN_MS)
+        player.setMediaSource(Trailers.source(p, sound), maxOf(Trailers.LEAD_IN_MS, player.currentPosition))
         player.prepare()
         player.playWhenReady = !paused
     }
@@ -295,17 +355,26 @@ fun TrailerLayer(meta: Meta, waitMs: Long, paused: Boolean = false, corner: andr
             override fun onRenderedFirstFrame() { shown = true }
             override fun onVideoSizeChanged(size: VideoSize) {
                 if (size.height > 0) aspect = size.width * size.pixelWidthHeightRatio / size.height
+                if (size.height > 0) android.util.Log.i("HarborTV", "trailer ${meta.id}: ${size.width}x${size.height} of $maxHeight")
             }
             override fun onPlaybackStateChanged(state: Int) {
-                if (state == Player.STATE_ENDED) { ended = true; shown = false }
+                if (state == Player.STATE_ENDED) {
+                    player.videoDecoderCounters?.let { android.util.Log.i("HarborTV", "trailer ${meta.id}: ${it.droppedBufferCount} dropped, ${it.renderedOutputBufferCount} shown") }
+                    ended = true; shown = false
+                }
             }
             override fun onPlayerError(error: PlaybackException) {
-                android.util.Log.w("HarborTV", "trailer ${meta.id}: ${error.errorCodeName}")
+                val refusal = refused(error)
+                android.util.Log.w("HarborTV", "trailer ${meta.id}: ${error.errorCodeName}${refusal.orEmpty()}")
                 shown = false
+                if (refusal != null && refusals < Trailers.ASK_AGAIN) refusals++
             }
         }
         player.addListener(listener)
-        onDispose { player.removeListener(listener); player.clearVideoSurface(); Trailers.fadeAndRelease(player); report.value(false) }
+        onDispose {
+            player.videoDecoderCounters?.let { android.util.Log.i("HarborTV", "trailer ${meta.id}: ${it.droppedBufferCount} dropped, ${it.renderedOutputBufferCount} shown") }
+            player.removeListener(listener); player.clearVideoSurface(); Trailers.fadeAndRelease(player); report.value(false)
+        }
     }
     // Paused while the app is away, so a trailer never plays to an empty room.
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -381,6 +450,8 @@ fun TrailerScreen(meta: Meta, ids: List<String>? = null, onClose: () -> Unit) {
     var failed by remember { mutableStateOf(false) }
     var aspect by remember { mutableStateOf(0f) }
     var position by remember { mutableStateOf(0f) }
+    var playing by remember { mutableStateOf<String?>(null) }
+    var refusals by remember { mutableStateOf(0) }
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
     val player = remember {
         ExoPlayer.Builder(context)
@@ -391,10 +462,12 @@ fun TrailerScreen(meta: Meta, ids: List<String>? = null, onClose: () -> Unit) {
         runCatching { focus.requestFocus() }
         cover.animateTo(1f, tween(fx.fadeInMs))
     }
-    LaunchedEffect(meta.id) {
-        val picked = if (ids != null) Trailers.withSound(ids, fx.trailerHeight) else Trailers.resolveWithSound(meta, fx.trailerHeight)
+    LaunchedEffect(meta.id, refusals) {
+        playing?.let { Trailers.forget(it) }
+        val picked = if (ids != null) Trailers.withSound(ids, Trailers.bigHeight) else Trailers.resolveWithSound(meta, Trailers.bigHeight)
         if (picked == null) { failed = true; return@LaunchedEffect }
-        player.setMediaSource(Trailers.source(picked, withSound = true))
+        playing = picked.id
+        player.setMediaSource(Trailers.source(picked, withSound = true), player.currentPosition)
         player.prepare()
         player.playWhenReady = true
     }
@@ -420,8 +493,9 @@ fun TrailerScreen(meta: Meta, ids: List<String>? = null, onClose: () -> Unit) {
             }
             override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED) leaving = true }
             override fun onPlayerError(error: PlaybackException) {
-                android.util.Log.w("HarborTV", "trailer ${meta.id}: ${error.errorCodeName}")
-                failed = true
+                val refusal = refused(error)
+                android.util.Log.w("HarborTV", "trailer ${meta.id}: ${error.errorCodeName}${refusal.orEmpty()}")
+                if (refusal != null && refusals < Trailers.ASK_AGAIN) refusals++ else failed = true
             }
         }
         player.addListener(listener)

@@ -177,7 +177,7 @@ private fun OpeningCard(meta: Meta, wideUrl: String, width: Dp, modifier: Modifi
                 Modifier.fillMaxSize().graphicsLayer { alpha = progress.value; compositingStrategy = CompositingStrategy.ModulateAlpha },
                 contentScale = ContentScale.Crop,
             )
-            if (trailerLive) TrailerLayer(meta, waitMs = Previews.TRAILER_AFTER_MS, paused = !open, corner = CardRadius) { Previews.playing = it }
+            if (trailerLive) TrailerLayer(meta, waitMs = Previews.TRAILER_AFTER_MS, maxHeight = fx.trailerHeight, paused = !open, corner = CardRadius) { Previews.playing = it }
             Sheen(focused)
         }
     }
