@@ -62,7 +62,8 @@ export type BpTenFootProps = {
   allowAutoSkip: boolean;
   onSkip: (sec: number) => void;
   onNextEpisode: () => void;
-  onCountdownNext: () => void;
+  /** True when the still-watching question held the next episode back. */
+  onCountdownNext: () => boolean;
   onCancelAutoNext: () => void;
   pendingResumeSec: number | null;
   onResume: () => void;

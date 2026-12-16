@@ -47,7 +47,8 @@ export function SkipPillContainer({
   onSkip: (sec: number) => void;
   onNextEpisode: () => void;
   /** The player's auto-next path, so "Are you still watching?" applies to it. */
-  onCountdownNext: () => void;
+  /** True when the still-watching question held the next episode back. */
+  onCountdownNext: () => boolean;
   onCancelAutoNext: () => void;
 }) {
   const { settings } = useSettings();
@@ -104,7 +105,8 @@ export function SkipPillContainer({
   useEffect(() => {
     if (!countdownDone || !allowAutoSkip || skipped.upNextFired) return;
     skipped.upNextFired = true;
-    onCountdownNext();
+    // Paused for the question, the card would sit at 0 s behind it: it goes, as on the TV.
+    if (onCountdownNext()) skipped.upNextKept = true;
   }, [countdownDone, allowAutoSkip, skipped, onCountdownNext]);
 
   useEffect(() => {

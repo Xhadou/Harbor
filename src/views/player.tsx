@@ -463,7 +463,16 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
   const autoPlayNext = settings.autoPlayNextEpisode && !queueOrSleepArmed;
   // The Up Next card's countdown takes the same path as the file's end, still-watching gate
   // included; Play now goes through onNextEpisode and is never asked.
-  const onCountdownNext = useCallback(() => autoAdvance(airedNext), [autoAdvance, airedNext]);
+  // Held by the question, the credits stop under it, as on the TV: it returns true so the card
+  // steps aside instead of sitting at 0 s behind the prompt.
+  const onCountdownNext = useCallback((): boolean => {
+    if (airedNext && gateAdvance(airedNext)) {
+      if (snapRef.current.status === "playing") bridgeRef.current?.pause("still watching");
+      return true;
+    }
+    goToEpisode(airedNext);
+    return false;
+  }, [gateAdvance, goToEpisode, airedNext, bridgeRef, snapRef]);
 
   useAutoNextEpisode({
     src,

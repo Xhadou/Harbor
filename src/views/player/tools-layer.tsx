@@ -59,7 +59,8 @@ export const ToolsLayer = memo(function ToolsLayer({
   allowAutoSkip: boolean;
   onSkip: (sec: number) => void;
   onNextEpisode: () => void;
-  onCountdownNext: () => void;
+  /** True when the still-watching question held the next episode back. */
+  onCountdownNext: () => boolean;
   onCancelAutoNext: () => void;
   showChrome: boolean;
   ab: QuickToolsProps["ab"];
