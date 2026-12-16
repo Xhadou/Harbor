@@ -1235,11 +1235,29 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return vault.sealedSetting(from, field)
     }
 
+    /** The Kitsu entry of each MyAnimeList id asked for here; one that failed is asked again. */
+    private val kitsuAsked = HashMap<Long, kotlinx.coroutines.Deferred<Long?>>()
+    private var cardAhead: kotlinx.coroutines.Job? = null
+
+    private fun kitsuFor(mal: Long) = kitsuAsked.getOrPut(mal) {
+        viewModelScope.async { Anime.kitsuOf(mal).also { if (it == null) kitsuAsked.remove(mal) } }
+    }
+
+    /**
+     * A card has the focus. A MyAnimeList card can't open until its Kitsu entry is known, so the
+     * lookup starts once the focus rests on it, and the press doesn't wait for it.
+     */
+    fun cardFocused(id: String) {
+        cardAhead?.cancel()
+        val mal = id.removePrefix("mal:").takeIf { id.startsWith("mal:") }?.toLongOrNull() ?: return
+        cardAhead = viewModelScope.launch { kotlinx.coroutines.delay(400); kitsuFor(mal) }
+    }
+
     fun openDetail(d: Screen.Detail) {
         // An anime card from MyAnimeList opens as its Kitsu entry, which anime-kitsu and the addons know.
         Regex("^mal:(\\d+)$").find(d.id)?.let { m ->
             viewModelScope.launch {
-                val kitsu = Anime.kitsuOf(m.groupValues[1].toLong())
+                val kitsu = kitsuFor(m.groupValues[1].toLong()).await()
                 if (kitsu == null) { android.util.Log.w("HarborTV", "anime ${d.id} has no Kitsu entry"); return@launch }
                 openDetail(d.copy(id = "kitsu:$kitsu"))
             }
