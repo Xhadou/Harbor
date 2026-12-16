@@ -119,7 +119,7 @@ export function AnimeEpisodeRow({
             {ep.number}
           </span>
           {settings.showEpisodeRating && ep.rating != null && ep.rating > 0 && (
-            <span className="absolute bottom-2 start-2 z-[6] drop-shadow-md">
+            <span className="pointer-events-none absolute bottom-2 start-2 z-[6] flex items-center gap-1.5 rounded-md bg-black/55 px-1.5 py-0.5 drop-shadow-md backdrop-blur-sm">
               <EpisodeRatingBadge value={ep.rating} isImdb={!!ep.ratingIsImdb} />
             </span>
           )}
