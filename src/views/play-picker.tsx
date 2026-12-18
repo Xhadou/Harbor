@@ -32,7 +32,6 @@ import { peekCachedLogo, resolveLogo } from "@/lib/logo";
 import {
   readPlayback,
   isPlaybackActorCurrent,
-  readLastSeriesPlayback,
   streamMatchesPreferredSource,
   streamMatchesRememberedSource,
   streamMatchesSource,
@@ -41,7 +40,6 @@ import {
   preferredSourceAddonPending,
   streamOfferedByAddon,
 } from "@/lib/playback-history";
-import { readSeasonLock } from "@/lib/season-lock";
 import { continuationStream } from "@/lib/player/continue-playback";
 import { useSettings } from "@/lib/settings";
 import type { ScoredStream, Tier } from "@/lib/streams/types";
@@ -93,6 +91,7 @@ import { useAddons } from "./play-picker/use-addons";
 import { useAnimeAltTitles } from "./play-picker/use-anime-alt-titles";
 import { useImdbId } from "./play-picker/use-imdb-id";
 import { usePipelineResult } from "./play-picker/use-pipeline-result";
+import { usePreferredSeriesSource } from "./play-picker/use-preferred-series-source";
 import { animeAbsoluteFromStreamIds } from "@/lib/streams/anime-identity";
 import { useStreamIds } from "./play-picker/use-stream-ids";
 import { findLocalEpisodeVersions, findLocalMovieVersions } from "@/lib/local-library/versions";
@@ -252,19 +251,10 @@ export function PlayPicker({
     [meta, seasonLogo],
   );
   const isAnimeMetaId = /^(kitsu|mal|anilist|anidb):/.test(meta.id);
-  const seasonLock = settings.seasonSourceLock && (meta.type === "series" || isAnimeMetaId);
-  const seasonLockEntry = useMemo(
-    () =>
-      seasonLock ? readSeasonLock(meta.id, isAnimeMetaId ? null : (episode?.season ?? null)) : null,
-    [seasonLock, meta.id, episode?.season, isAnimeMetaId],
-  );
-  const lastSeriesSource = useMemo(
-    () =>
-      seasonLockEntry ??
-      (settings.keepSourceNextEpisode && !!autoPlay && (meta.type === "series" || isAnimeMetaId)
-        ? readLastSeriesPlayback(meta.id)
-        : null),
-    [seasonLockEntry, meta.id, meta.type, isAnimeMetaId, settings.keepSourceNextEpisode, autoPlay],
+  const { seasonLock, seasonLockEntry, lastSeriesSource } = usePreferredSeriesSource(
+    meta,
+    episode,
+    !!autoPlay,
   );
   const lastSeriesSourceIsLineage = seasonLockEntry == null;
   const [resolving, setResolving] = useState<ResolvingSelection | null>(null);
