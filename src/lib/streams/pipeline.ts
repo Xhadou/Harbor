@@ -118,6 +118,8 @@ export type PipelineInput = {
   animeSplitPart?: number;
   presetStreams?: Stream[];
   addonTimeoutMs?: number;
+  /** Asked ahead of the viewer: keep the addons' answers for the picker to take over. */
+  prefetch?: boolean;
   addonRanks?: AddonRankFn | null;
   forcedAddonBases?: Array<{ base: string; id: string }>;
   /** Remembered source preference; each addon retains its own playback candidates. */
@@ -360,6 +362,7 @@ export async function runPipeline(
           input.addonTimeoutMs,
           input.addonRanks,
           input.forcedAddonBases,
+          input.prefetch,
         ),
   ]);
   // An older asynchronous parse must never replace the completed picker. Finish

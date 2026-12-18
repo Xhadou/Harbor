@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { Ban, Check, Plus } from "lucide-react";
+import { TitleStreamPrefetch } from "@/components/title-stream-prefetch";
 import { Play } from "@/components/icons/play-filled";
 import { animePlayEpisode } from "./detail/anime-play-episode";
 import {
@@ -2248,6 +2249,19 @@ export function DetailView({
     [playMeta.videos, cinemetaFull?.videos],
   );
 
+  // What Play would start, so its sources can be found before it is pressed.
+  const playTarget = useMemo<PlayEpisode | undefined>(() => {
+    if (loading || !isSeries) return undefined;
+    if (isAnime) return animePlayEpisode(animeEpisodes, lastPlay, idAnime, animeCanonicalId);
+    const season = lastPlay?.season ?? 1;
+    const episode = lastPlay?.episode ?? 1;
+    return { season, episode, name: episodeName(season, episode) };
+  }, [loading, isSeries, isAnime, animeEpisodes, lastPlay, idAnime, animeCanonicalId, episodeName]);
+  const canPrefetchStreams =
+    !loading &&
+    (settings.instantPlay || settings.instantPlaybackPreparation) &&
+    (isSeries ? !!playTarget : playMeta.type === "movie");
+
   const smartPlay = useCallback(
     async (forcePicker = false) => {
       if (inSession) claimHost(true);
@@ -2695,6 +2709,14 @@ export function DetailView({
       data-mac-bleed="absolute"
       className="harbor-detail-enter absolute inset-0 z-30 overflow-y-auto bg-canvas"
     >
+      {canPrefetchStreams && (
+        <TitleStreamPrefetch
+          key={`${playMeta.id}|${playTarget?.season ?? ""}|${playTarget?.episode ?? ""}`}
+          meta={playMeta}
+          episode={playTarget}
+          active={topKind === "meta"}
+        />
+      )}
       <section className="relative">
         <div
           data-tauri-drag-region

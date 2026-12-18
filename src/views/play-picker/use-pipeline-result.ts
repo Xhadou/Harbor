@@ -37,6 +37,7 @@ export function usePipelineResult({
   filterDisabled,
   animeTitles,
   preferredAddonId = null,
+  prefetch = false,
 }: {
   meta: Meta;
   episode: PlayEpisode | undefined;
@@ -50,6 +51,7 @@ export function usePipelineResult({
   filterDisabled: boolean;
   animeTitles: string[] | null;
   preferredAddonId?: string | null;
+  prefetch?: boolean;
 }) {
   const [result, setResult] = useState<PipelineResult | null>(null);
   const [loading, setLoading] = useState(true);
@@ -127,21 +129,24 @@ export function usePipelineResult({
       settledAddonIds: [],
     });
     setPipelineStartedAt(performance.now());
+    const input = buildEpisodePipelineInput({
+      meta,
+      episode,
+      imdbId,
+      imdbIdVerified,
+      streamIds,
+      addons,
+      debrids,
+      settings,
+      strictMode,
+      filterDisabled,
+      animeTitles,
+      preferredAddonId,
+      // Fetching ahead keeps plugins out unless they are allowed to run in the background.
+      resolvePinnedPlugin: prefetch ? settings.pluginsBackground : undefined,
+    });
     runPipeline(
-      buildEpisodePipelineInput({
-        meta,
-        episode,
-        imdbId,
-        imdbIdVerified,
-        streamIds,
-        addons,
-        debrids,
-        settings,
-        strictMode,
-        filterDisabled,
-        animeTitles,
-        preferredAddonId,
-      }),
+      { ...input, prefetch },
       ac.signal,
       (partial) => {
         if (ac.signal.aborted) return;
