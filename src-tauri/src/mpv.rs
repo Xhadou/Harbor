@@ -680,7 +680,8 @@ fn network_timeout_for(url: &str) -> &'static str {
     if is_local_network_url(url) {
         "600"
     } else {
-        "60"
+        // How long a silent connection is waited on before reconnecting.
+        "20"
     }
 }
 
@@ -822,6 +823,13 @@ pub async fn mpv_start(
                 return Err("mac render install timeout".into());
             }
         }
+    }
+
+    // mpv 0.42 fetches http(s) with libcurl, which ignores network-timeout: a
+    // connection that goes quiet (a Wi-Fi change) is waited on indefinitely.
+    // FFmpeg's networking honors it and the reconnect options set below.
+    if let Err(e) = mpv.set_property("curl-enabled", "no") {
+        eprintln!("[harbor::mpv] curl-enabled rejected: {:?}", e);
     }
 
     let is_live = args.is_live.unwrap_or(false);
