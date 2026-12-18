@@ -78,6 +78,7 @@ import {
   readActualPlaybackForTarget,
 } from "@/lib/playback-history";
 import { continuationFor, canReuseRecentRemotePlayback } from "@/lib/player/continue-playback";
+import { ContinuePrefetch } from "@/components/continue-prefetch";
 import { readResumeEntry } from "@/lib/resume";
 import { isCwDismissed } from "@/lib/cw-dismiss";
 import { localCwEntry } from "@/lib/local-cw";
@@ -89,6 +90,11 @@ import { registerDockCard } from "@/lib/dock-menu";
 // own arc name appended to the title (e.g. "... - The Separation"). Keep the
 // TYBW title but drop the per-cour subtitle. This is a closed set of the four
 // cour subtitles; do not add anime names here.
+/** A pointer crossing the row asks for nothing; one resting on a card does. */
+const POINTED_DELAY_MS = 300;
+/** Home has to be looked at for a moment before the first card's sources are asked for. */
+const SIGHT_DELAY_MS = 1500;
+
 const ANIME_ARC_STRIP: ReadonlyArray<{ matcher: string; replace: string }> = [
   { matcher: "The Blood Warfare", replace: "" },
   { matcher: "The Separation", replace: "" },
@@ -116,6 +122,8 @@ type Props = {
    * Overrides the default play behaviour. The local library row passes this
    * because it already knows the file on disk and can handle a `local:` id.
    */
+  /** Fetch this card's sources as soon as Home is shown, not only when it is pointed at. */
+  prefetchOnSight?: boolean;
   onPlayOverride?: (
     episode: PlayEpisode | undefined,
     assertCurrent: () => void,
@@ -129,9 +137,10 @@ export const ContinueCard = memo(function ContinueCard({
   watched = false,
   onDismiss,
   onPlayOverride,
+  prefetchOnSight,
   leaving = false,
 }: Props) {
-  const { openMeta, openPicker, openPlayer } = useView();
+  const { openMeta, openPicker, openPlayer, topKind } = useView();
   const t = useT();
   const { settings } = useSettings();
   const { authKey } = useAuth();
@@ -222,6 +231,7 @@ export const ContinueCard = memo(function ContinueCard({
   const [translatedTitle, setTranslatedTitle] = useState<string | null>(null);
   const [imgIdx, setImgIdx] = useState(0);
   const cardRef = useRef<HTMLButtonElement>(null);
+  const [pointedAt, setPointedAt] = useState(false);
 
   const candidates = useMemo(() => {
     const thumb = upNext ? undefined : snapshot;
@@ -864,10 +874,23 @@ export const ContinueCard = memo(function ContinueCard({
     <div
       className={`group relative w-full min-w-0 animate-in fade-in-50 zoom-in-[0.98] duration-300 ease-out ${mac ? "mac-cw-root mac-lift" : ""}`}
       onContextMenu={onCardContext}
+      onPointerEnter={() => setPointedAt(true)}
+      onPointerLeave={() => setPointedAt(false)}
+      onFocus={() => setPointedAt(true)}
+      onBlur={() => setPointedAt(false)}
       data-leaving-key={item._id}
       data-leaving={leaving ? "" : undefined}
       inert={leaving || undefined}
     >
+      {hydratedMeta && !onPlayOverride && !playbackBlocked && !leaving && (
+        <ContinuePrefetch
+          key={`${item._id}|${item.state?.video_id ?? ""}`}
+          active={pointedAt || (!!prefetchOnSight && topKind === "home")}
+          delayMs={pointedAt ? POINTED_DELAY_MS : SIGHT_DELAY_MS}
+          meta={meta}
+          resolveEpisode={resolveEpisode}
+        />
+      )}
       <button
         ref={cardRef}
         type="button"

@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { canReuseRecentRemotePlayback } from "../src/lib/player/continue-playback.ts";
+import {
+  canReuseRecentRemotePlayback,
+  reopensSavedLink,
+} from "../src/lib/player/continue-playback.ts";
 
 function saved(url: string, extra: Record<string, unknown> = {}) {
   const now = 1_000_000;
@@ -108,4 +111,18 @@ test("debrid failover bypasses prepared CDN links after a media-open error", () 
     /const prepared =\s*refreshAfterFailure\s*\?\s*null\s*:\s*await getPreparedDebridLink/,
   );
   assert.match(retry, /hint,\s*true, \/\/ The original debrid link failed to open/);
+});
+
+test("sources are fetched ahead only for a card that will not reopen its saved link", () => {
+  const recent = {
+    ...saved("https://cdn.example.test/video.mp4").actual,
+    playedAt: Date.now() - 60_000,
+  };
+  const reopens = (change: Record<string, unknown>) =>
+    reopensSavedLink({ ...recent, ...change } as never);
+  assert.equal(reopens({}), true);
+  assert.equal(reopens({ completed: true }), false);
+  assert.equal(reopens({ src: { ...recent.src, homeServer: {} } }), false);
+  assert.equal(reopens({ playedAt: Date.now() - 3 * 60 * 60 * 1000 }), false);
+  assert.equal(reopensSavedLink(null), false);
 });

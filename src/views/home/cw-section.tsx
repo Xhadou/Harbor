@@ -88,13 +88,14 @@ export function CWSection({ signedIn, isNuvio, items, watchedSet, onDismiss, loa
         >
           {[
             ...(showQueueCard ? [<QueueContinueCard key="continue-queue" />] : []),
-            ...entries.map(({ key, item, leaving }) => (
+            ...entries.map(({ key, item, leaving }, index) => (
               <ContinueCard
                 key={key}
                 item={item}
                 watched={watchedSet ? isLibraryItemWatched(item, watchedSet) : false}
                 onDismiss={onDismiss}
                 leaving={leaving}
+                prefetchOnSight={index === 0}
               />
             )),
           ]}
