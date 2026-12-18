@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { Ban, Check, Plus } from "lucide-react";
-import { TitleStreamPrefetch } from "@/components/title-stream-prefetch";
+import { StreamPrefetch } from "@/components/stream-prefetch";
 import { Play } from "@/components/icons/play-filled";
 import { animePlayEpisode } from "./detail/anime-play-episode";
 import {
@@ -2257,10 +2257,7 @@ export function DetailView({
     const episode = lastPlay?.episode ?? 1;
     return { season, episode, name: episodeName(season, episode) };
   }, [loading, isSeries, isAnime, animeEpisodes, lastPlay, idAnime, animeCanonicalId, episodeName]);
-  const canPrefetchStreams =
-    !loading &&
-    (settings.instantPlay || settings.instantPlaybackPreparation) &&
-    (isSeries ? !!playTarget : playMeta.type === "movie");
+  const canPrefetchStreams = !loading && (isSeries ? !!playTarget : playMeta.type === "movie");
 
   const smartPlay = useCallback(
     async (forcePicker = false) => {
@@ -2710,7 +2707,7 @@ export function DetailView({
       className="harbor-detail-enter absolute inset-0 z-30 overflow-y-auto bg-canvas"
     >
       {canPrefetchStreams && (
-        <TitleStreamPrefetch
+        <StreamPrefetch
           key={`${playMeta.id}|${playTarget?.season ?? ""}|${playTarget?.episode ?? ""}`}
           meta={playMeta}
           episode={playTarget}

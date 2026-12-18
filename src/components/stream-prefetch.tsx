@@ -17,16 +17,22 @@ const DWELL_MS = 700;
 
 type Target = { meta: Meta; episode: PlayEpisode | undefined };
 
-/** Finds the sources for what Play would start while its title page is still being read, so that
+/** Finds the sources for what Play would start while the viewer is still looking at it, so that
  * pressing Play does not begin by waiting for the addons. */
-export function TitleStreamPrefetch({ active, ...target }: Target & { active: boolean }) {
+export function StreamPrefetch({
+  active,
+  delayMs = DWELL_MS,
+  ...target
+}: Target & { active: boolean; delayMs?: number }) {
+  const { settings } = useSettings();
+  const wanted = settings.instantPlay || settings.instantPlaybackPreparation;
   const [armed, setArmed] = useState(false);
 
   useEffect(() => {
-    if (!active || armed) return;
-    const timer = window.setTimeout(() => setArmed(true), DWELL_MS);
+    if (!active || armed || !wanted) return;
+    const timer = window.setTimeout(() => setArmed(true), delayMs);
     return () => window.clearTimeout(timer);
-  }, [active, armed]);
+  }, [active, armed, wanted, delayMs]);
 
   return armed ? <Fetch {...target} /> : null;
 }

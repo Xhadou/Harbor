@@ -53,6 +53,7 @@ function harness(
       isPlaybackRedirectCandidate: () => false,
       resolvePlaybackRedirect: async ({ url }: { url: string }) => url,
     },
+    "@/components/continue-prefetch": { ContinuePrefetch: () => null },
     "@/lib/player/continue-playback": {
       continuationFor: (target: { id: string }) => ({ id: target.id }),
       canReuseRecentRemotePlayback: () => false,

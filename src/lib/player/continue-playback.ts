@@ -115,6 +115,13 @@ export function canReuseRecentRemotePlayback(
   );
 }
 
+/** Whether a Continue Watching press plays the saved link as it is, without asking for sources. */
+export function reopensSavedLink(target: ActualPlayback | null): boolean {
+  return (
+    !!target && !target.completed && !target.src.homeServer && canReuseRecentRemotePlayback(target)
+  );
+}
+
 export async function continueActualPlayback(
   target: ActualPlayback,
   options: { restart?: boolean; actor?: PlaybackActor },
