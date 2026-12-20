@@ -17,6 +17,7 @@ android {
         applicationId = "app.harbor.tv"
         minSdk = 28
         targetSdk = 34
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = 20
         versionName = "0.10.3"
         // MyAnimeList's terms ask that this app's client id not be disclosed, so it comes from
@@ -61,6 +62,9 @@ android {
         compose = true
         buildConfig = true
     }
+    // The decoder is native code for four kinds of processor; compressed, the APK stays small to
+    // download, and the TV unpacks only its own.
+    packaging { jniLibs { useLegacyPackaging = true } }
 }
 
 dependencies {
@@ -79,6 +83,8 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.5.1")
     implementation("androidx.media3:media3-exoplayer-hls:1.5.1")
     implementation("androidx.media3:media3-ui:1.5.1")
+    // FFmpeg's sound decoders (Dolby, DTS), which many TVs have none of. Jellyfin's build, GPL-3.0.
+    implementation("org.jellyfin.media3:media3-ffmpeg-decoder:1.5.0+1")
     implementation("androidx.tvprovider:tvprovider:1.0.0")
     implementation("androidx.media3:media3-datasource-okhttp:1.5.1")
     implementation("io.coil-kt:coil-compose:2.7.0")
@@ -92,6 +98,8 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.4")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }
 
 /**
@@ -110,6 +118,7 @@ abstract class LicenceNotices : DefaultTask() {
     private fun licenceOf(id: String): String = when {
         id.startsWith("com.github.teamnewpipe:NewPipeExtractor:", ignoreCase = true) -> "GNU GPL, version 3 or later"
         id.startsWith("com.github.teamnewpipe:nanojson:", ignoreCase = true) -> apache
+        id.startsWith("org.jellyfin.media3:") -> "GNU GPL, version 3"
         id.startsWith("com.android.tools:desugar_jdk_libs") -> "GNU GPL, version 2, with the Classpath Exception"
         id.startsWith("org.mozilla:") -> "Mozilla Public License 2.0"
         id.startsWith("org.jsoup:") -> "MIT License"
@@ -134,7 +143,9 @@ abstract class LicenceNotices : DefaultTask() {
             "About Harbor TV" to """
                 |Harbor TV $v
                 |
-                |This app includes NewPipeExtractor, which is under the GNU General Public License, so Harbor TV is distributed under the GNU GPL, version 3 or later. Harbor's own code is under the MIT License.
+                |This app includes NewPipeExtractor and Jellyfin's build of FFmpeg's sound decoders, which are under the GNU General Public License, so Harbor TV is distributed under the GNU GPL, version 3. Harbor's own code is under the MIT License.
+                |
+                |FFmpeg (ffmpeg.org) is under the GNU Lesser General Public License, version 2.1 or later.
                 |
                 |It comes with no warranty, to the extent the law allows. You may copy, change and share it under the terms of the GPL.
                 |
@@ -149,6 +160,7 @@ abstract class LicenceNotices : DefaultTask() {
                 licence + "\n" + ids.joinToString("\n")
             } + "\n\nSIL Open Font License 1.1\nInter, the typeface",
             "GNU GPL 3.0" to text("GPL-3.0-or-later.txt"),
+            "GNU LGPL 2.1" to text("LGPL-2.1.txt"),
             "GNU GPL 2.0, Classpath Exception" to text("GPL-2.0-classpath-exception.txt"),
             "Apache License 2.0" to text("Apache-2.0.txt"),
             "Mozilla Public License 2.0" to text("MPL-2.0.txt"),

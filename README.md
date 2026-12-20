@@ -227,8 +227,10 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ## License and disclaimer
 
-Harbor's own code is [MIT](LICENSE). The Mac and TV downloads include GPL software, so those builds
-are distributed under the **GNU GPL, version 3 or later**, with the matching source on each release.
+Harbor's own code is [MIT](LICENSE). The Mac and TV downloads include GPL software, so the Mac
+builds are distributed under the **GNU GPL, version 3 or later** and the TV builds under **version 3**,
+with the matching source on each release. The TV app decodes Dolby and DTS sound with
+[FFmpeg](https://ffmpeg.org) (LGPL), built by the [Jellyfin project](https://github.com/jellyfin/jellyfin-androidx-media).
 
 Harbor comes with no warranty. It is not affiliated with or endorsed by Stremio, the original Harbor
 project, or any service it connects to. You are responsible for what you add to it and for following

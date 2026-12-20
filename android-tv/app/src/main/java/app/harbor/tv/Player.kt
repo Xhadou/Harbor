@@ -199,7 +199,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             .setBufferDurationsMs(15_000, 30_000, 1_500, 3_000)
             .setTargetBufferBytes(24 * 1024 * 1024)
             .build()
-        ExoPlayer.Builder(context, delayedTextRenderers(context, subDelay))
+        ExoPlayer.Builder(context, playerRenderers(context, subDelay))
             .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http)))
             .setLoadControl(load)
             .build().apply {

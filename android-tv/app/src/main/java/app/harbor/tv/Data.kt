@@ -396,8 +396,6 @@ data class Stream(
         else if (hdr) score += if (p.displayHdr10) 5 else -8
         if (has("x264", "h264", "avc", "h.264") && !hevc) score += 3
         if (has("atmos", "ddp", "eac3", "e-ac3", "dd+")) score += if (p.passthroughEac3) 3 else 0
-        if (has("truehd") && !p.passthroughTrueHd) score -= 4
-        if (has("dts") && !has("dts-hd") && !p.passthroughDts) score -= 2
         if (has("remux")) score += if (p.tier == Tier.PREMIUM) 2 else -5
         return score
     }
