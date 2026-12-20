@@ -18,8 +18,8 @@ android {
         minSdk = 28
         targetSdk = 34
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 20
-        versionName = "0.10.3"
+        versionCode = 21
+        versionName = "0.10.4"
         // MyAnimeList's terms ask that this app's client id not be disclosed, so it comes from
         // ~/.gradle/gradle.properties and is never kept in the source. Without it MyAnimeList
         // is not used in that build.
