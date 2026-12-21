@@ -103,10 +103,13 @@ public enum Anime {
         re.stringByReplacingMatches(in: t, range: NSRange(location: 0, length: t.utf16.count), withTemplate: "")
     }
 
-    public static func franchiseKey(_ name: String) -> String {
+    public static func franchiseKey(_ name: String) -> String { franchiseName(name).lowercased() }
+
+    /// A title without the season or part it is of: "Bleach" for "Bleach Season 2".
+    public static func franchiseName(_ name: String) -> String {
         var t = name
         for re in strip { t = removing(re, from: t) }
-        return removing(tail, from: t).trimmed.lowercased()
+        return removing(tail, from: t).trimmed
     }
 
     /// The Kitsu entry in ARM's answer for a MyAnimeList id; nil when it has none.
