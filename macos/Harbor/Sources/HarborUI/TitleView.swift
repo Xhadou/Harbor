@@ -103,7 +103,7 @@ struct TitleView: View {
             }
         }
         .background(Theme.canvas)
-        .overlay(alignment: .topLeading) { backButton }
+        .overlay(alignment: .topLeading) { BackButton(action: model.back) }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .focusable()
         .focusEffectDisabled()
@@ -118,23 +118,9 @@ struct TitleView: View {
         .task { await title.load(model) }
     }
 
-    private var backButton: some View {
-        Button(action: model.back) {
-            Image(systemName: "chevron.left")
-                .font(.system(size: 15, weight: .semibold))
-                .frame(width: 36, height: 36)
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(Theme.ink)
-        .glassEffect(.regular.interactive(), in: .circle)
-        .padding(.leading, 20)
-        .padding(.top, 52)
-        .help(String(localized: "common.back", defaultValue: "Back"))
-        .keyboardShortcut("[", modifiers: .command)
-    }
-
     // MARK: Hero
+
+    static let backdropWidth: CGFloat = 1600
 
     private var hero: some View {
         let height = max(600, viewport.height * 0.78).rounded()
@@ -142,10 +128,10 @@ struct TitleView: View {
         return ZStack(alignment: .bottomLeading) {
             ZStack {
                 RemoteImage(t.poster, width: 200, height: 300)
-                    .frame(maxWidth: .infinity).frame(height: height)
+                    .frame(minWidth: 0, maxWidth: .infinity).frame(height: height)
                     .blur(radius: 48).opacity(0.6).clipped()
-                RemoteImage(t.backdrop, width: 1600, height: height)
-                    .frame(maxWidth: .infinity).frame(height: height).clipped()
+                RemoteImage(t.backdrop, width: Self.backdropWidth, height: height)
+                    .frame(minWidth: 0, maxWidth: .infinity).frame(height: height).clipped()
                 LinearGradient(stops: [.init(color: Theme.canvas, location: 0), .init(color: Theme.canvas, location: 0.03),
                                        .init(color: Theme.canvas.opacity(0.55), location: 0.45), .init(color: .clear, location: 1)],
                                startPoint: .bottom, endPoint: .top)
@@ -190,7 +176,8 @@ struct TitleView: View {
                 Label(playLabel, systemImage: "play.fill")
             }
             .buttonStyle(OnArtButton(primary: true))
-            .lift(focus == -1 && focused, width: 160)
+            .compositingGroup() // the button casts the shadow, not its words
+            .lift(focus == -1 && active, width: 160)
             .disabled(title.meta == nil && !title.ref.isMovie)
             if title.ref.isMovie, let m = title.meta {
                 Button {
@@ -263,6 +250,8 @@ struct TitleView: View {
                     Text(seasonName(title.season))
                 }
                 .menuStyle(.button)
+                .buttonStyle(.glass)
+                .tint(Theme.ink)
                 .fixedSize()
             }
             Text(String(localized: "\(title.episodes.count) episodes"))
@@ -275,13 +264,14 @@ struct TitleView: View {
             }
             .id(title.season)
             .transition(.opacity)
+            .padding(.horizontal, -16) // the rows' own inset, so the stills line up with the heading
         }
     }
 
     private func seasonName(_ s: Int) -> String { s == 0 ? String(localized: "Specials") : String(localized: "Season \(s)") }
 
     private func episodeRow(_ v: Video, index: Int) -> some View {
-        let lit = (focus == index && focused) || hovered == v.id
+        let lit = (focus == index && active) || hovered == v.id
         let seen = title.watched.contains(v.key)
         let partWay = title.place?.state?.videoId == v.id ? title.place?.progress : nil
         return Button { play(v) } label: {
@@ -322,7 +312,7 @@ struct TitleView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 18)
-            .background(RoundedRectangle(cornerRadius: 14).fill(Theme.elevated.opacity(lit ? 0.45 : 0)))
+            .background(RoundedRectangle(cornerRadius: 14).fill(Theme.raised.opacity(lit ? 0.6 : 0)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -357,5 +347,26 @@ struct TitleView: View {
 
     private func activate() {
         if focus < 0 { playMain() } else if title.episodes.indices.contains(focus) { play(title.episodes[focus]) }
+    }
+}
+
+/// The way back, in the same place on every page: on the page's own left margin.
+struct BackButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "chevron.left")
+                .font(.system(size: 15, weight: .semibold))
+                .frame(width: 36, height: 36)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Theme.ink)
+        .glassEffect(.regular.interactive(), in: .circle)
+        .padding(.leading, Theme.pageInset)
+        .padding(.top, 52)
+        .help(String(localized: "common.back", defaultValue: "Back"))
+        .keyboardShortcut("[", modifiers: .command)
     }
 }

@@ -128,7 +128,8 @@ public struct RemoteImage: View {
                 Image(decorative: ready, scale: 1)
                     .resizable()
                     .aspectRatio(contentMode: contentMode)
-                    .transition(.opacity.animation(.easeOut(duration: 0.25)))
+                    // Fades in only when it had to be fetched; a picture already here is just there.
+                    .transition(loaded == nil ? .identity : .opacity.animation(.easeOut(duration: 0.25)))
             }
         }
         .task(id: url) {

@@ -14,7 +14,6 @@ extension EnvironmentValues {
 struct MainView: View {
     let model: AppModel
     @State private var frames = FrameBook()
-    @State private var container: CGRect = .zero
     @State private var columns: NavigationSplitViewVisibility = .all
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -23,21 +22,26 @@ struct MainView: View {
             Sidebar(model: model)
                 .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 300)
         } detail: {
-            ZStack {
-                PlaceView(model: model, frames: frames)
-                    .allowsHitTesting(model.pages.isEmpty)
-                ForEach(Array(model.pages.enumerated()), id: \.element.id) { i, entry in
-                    page(entry, top: i == model.pages.count - 1)
-                        .zIndex(Double(i + 1))
-                        .transition(transition(entry))
-                        .allowsHitTesting(i == model.pages.count - 1)
+            // A reader, so nothing on a page can push the split view about: pages are given the
+            // detail's size and never ask for one.
+            GeometryReader { geo in
+                let container = geo.frame(in: .global)
+                ZStack(alignment: .topLeading) {
+                    PlaceView(model: model, frames: frames)
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .allowsHitTesting(model.pages.isEmpty)
+                    ForEach(Array(model.pages.enumerated()), id: \.element.id) { i, entry in
+                        page(entry, top: i == model.pages.count - 1)
+                            .frame(width: geo.size.width, height: geo.size.height)
+                            .zIndex(Double(i + 1))
+                            .transition(transition(entry, container: container))
+                            .allowsHitTesting(i == model.pages.count - 1)
+                    }
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Theme.canvas)
             .clipped()
             .ignoresSafeArea(.container, edges: .top)
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { container = $0 }
             .toolbar(removing: .title)
             .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         }
@@ -51,7 +55,7 @@ struct MainView: View {
         }
     }
 
-    private func transition(_ entry: PageEntry) -> AnyTransition {
+    private func transition(_ entry: PageEntry, container: CGRect) -> AnyTransition {
         if reduceMotion { return .opacity }
         switch entry.page {
         case .title(let ref):
@@ -68,9 +72,9 @@ struct MainView: View {
     }
 }
 
-/// A page growing out of the card that was pressed, and shrinking back into it: the page is drawn
-/// whole, scaled down to the card's width at its place, clipped to the card's shape, with the
-/// card's own picture over it that fades as the page takes the window.
+/// A page growing out of the card that was pressed, and shrinking back into it. One rectangle goes
+/// from the card's place to the window's; the page is scaled to its width, and the card's own
+/// picture fills it at first and fades as the page takes over.
 struct ZoomFromCard: ViewModifier, Animatable {
     var progress: Double
     let origin: CGRect
@@ -85,28 +89,29 @@ struct ZoomFromCard: ViewModifier, Animatable {
     func body(content: Content) -> some View {
         let p = progress
         let full = container.size
-        let start = origin.offsetBy(dx: -container.minX, dy: -container.minY)
-        let x = start.minX * (1 - p)
-        let y = start.minY * (1 - p)
+        // The poster alone: the card's frame has its words under the picture too.
+        let start = CGRect(x: origin.minX - container.minX, y: origin.minY - container.minY,
+                           width: origin.width, height: origin.width * 1.5)
         let width = start.width + (full.width - start.width) * p
         let height = start.height + (full.height - start.height) * p
-        let scale = max(width / max(full.width, 1), 0.01)
-        let radius = Theme.cardRadius * (1 - p) / scale
         content
             .frame(width: full.width, height: full.height)
-            .overlay(alignment: .top) {
-                RemoteImage(art, width: start.width, height: start.height)
-                    .frame(width: full.width, height: height / scale)
-                    .clipped()
-                    .opacity(max(0, 1 - p * 1.8))
-                    .allowsHitTesting(false)
+            .scaleEffect(max(width / max(full.width, 1), 0.01), anchor: .topLeading)
+            .frame(width: width, height: height, alignment: .topLeading)
+            .background(Theme.canvas)
+            .overlay {
+                if p < 1 {
+                    RemoteImage(art, width: start.width, height: start.height)
+                        .scaleEffect(max(width / max(start.width, 1), height / max(start.height, 1)))
+                        .frame(width: width, height: height)
+                        .opacity(max(0, min(1, 1.15 - p * 2.4)))
+                        .allowsHitTesting(false)
+                }
             }
-            .mask(alignment: .top) {
-                RoundedRectangle(cornerRadius: radius, style: .continuous).frame(height: height / scale)
-            }
-            .scaleEffect(scale, anchor: .topLeading)
-            .offset(x: x, y: y)
+            .clipShape(.rect(cornerRadius: Theme.cardRadius * (1 - p), style: .continuous))
             .shadow(color: .black.opacity(0.5 * (1 - p)), radius: 20, y: 12)
+            .offset(x: start.minX * (1 - p), y: start.minY * (1 - p))
+            .frame(width: full.width, height: full.height, alignment: .topLeading)
     }
 }
 

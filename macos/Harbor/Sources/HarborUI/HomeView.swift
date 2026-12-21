@@ -87,6 +87,12 @@ struct HomeView: View {
             }
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
+        .task(id: focus) {
+            // The backdrop of a card that is stayed on, so its page opens with the picture there.
+            guard let f = focus, (try? await Task.sleep(for: .milliseconds(200))) != nil,
+                  let url = rows.first(where: { $0.id == f.row })?.items.first(where: { $0.id == f.item })?.backdrop else { return }
+            ImageCache.shared.prefetch([url], pixels: ImageCache.bucket(TitleView.backdropWidth * 2))
+        }
         .focusable()
         .focusEffectDisabled()
         .focused($focused)
@@ -155,7 +161,7 @@ struct HeroView: View {
         ZStack(alignment: .bottomLeading) {
             ZStack {
                 RemoteImage(item.backdrop, width: 1600, height: height)
-                    .frame(maxWidth: .infinity)
+                    .frame(minWidth: 0, maxWidth: .infinity)
                     .frame(height: height)
                     .clipped()
                     .id(item.id)

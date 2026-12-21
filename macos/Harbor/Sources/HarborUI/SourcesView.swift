@@ -16,7 +16,7 @@ struct SourcesView: View {
     var body: some View {
         ZStack(alignment: .top) {
             RemoteImage(request.title.backdrop, width: 1600, height: 900)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                 .blur(radius: 60)
                 .opacity(0.35)
                 .clipped()
@@ -37,17 +37,7 @@ struct SourcesView: View {
             }
         }
         .background(Theme.canvas)
-        .overlay(alignment: .topLeading) {
-            Button(action: model.back) {
-                Image(systemName: "chevron.left").font(.system(size: 15, weight: .semibold)).frame(width: 36, height: 36).contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(Theme.ink)
-            .glassEffect(.regular.interactive(), in: .circle)
-            .padding(.leading, 20)
-            .padding(.top, 52)
-            .keyboardShortcut("[", modifiers: .command)
-        }
+        .overlay(alignment: .topLeading) { BackButton(action: model.back) }
         .focusable()
         .focusEffectDisabled()
         .focused($focused)
@@ -106,7 +96,7 @@ struct SourcesView: View {
 
     private func row(_ s: ScoredStream, index: Int, playedLast: Bool) -> some View {
         let facts = SourceDescription.facts(s.parsed)
-        let lit = (index == focus && focused) || hovered == index
+        let lit = (index == focus && active) || hovered == index
         let line = (facts.facts + [s.parsed.stream.addonName]).filter { !$0.isEmpty }.joined(separator: " · ")
         return Button { play(s) } label: {
             HStack(spacing: 20) {
@@ -132,9 +122,9 @@ struct SourcesView: View {
                     .background(Capsule().fill(lit ? AnyShapeStyle(.white) : AnyShapeStyle(Theme.fill)))
             }
             .padding(18)
-            .background(RoundedRectangle(cornerRadius: 16).fill(Theme.elevated.opacity(lit ? 0.75 : 0.4)))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(playedLast ? Theme.accent.opacity(0.6) : Theme.edge.opacity(0.25), lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: 16).fill(Theme.raised.opacity(lit ? 1 : 0.7)))
             .contentShape(Rectangle())
+            .compositingGroup()
             .lift(lit, width: 900)
         }
         .buttonStyle(.plain)
