@@ -2,6 +2,7 @@ import { cwIsPrivate, separateLibraryScope } from "@/lib/cw-profile";
 import { claimSharedResume, unmixSharedResume } from "./resume";
 import { inheritLogin, progressToShare, shareProgress } from "./login-handover";
 import { isNuvioProviderActive } from "@/lib/active-profile-id";
+import { nameForUnnamed } from "./guest-name";
 import { purgeProfileStorage } from "./profile-purge";
 import { persistCritical } from "./storage-recovery";
 import {
@@ -469,7 +470,7 @@ function readState(): ProfilesState {
       }
       if (isThisPrimary) {
         if (isPlaceholderName(p.name)) {
-          next.name = fallbackName;
+          next.name = nameForUnnamed(p.name, fallbackName);
         } else {
           try {
             const nuvio = loadNuvioState();
