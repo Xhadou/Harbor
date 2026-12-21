@@ -77,7 +77,7 @@ private fun AccountTop(model: AppModel, nav: SettingsNav) {
     if (stremioChoice == "primary" || stremioChoice == "other") {
         val holder = model.stremioHolder() ?: mainName
         SettingRow(
-            "Stremio", model.shareNote ?: if (model.hasStremio) "Using $holder's account" else "Not signed in, as $holder isn't. Harbor keeps this profile's watchlist",
+            "Stremio", model.shareNote ?: if (model.hasStremio) "Using $holder's account" else "Not signed in. Harbor keeps this profile's watchlist",
             if (model.hasStremio) "Use my own" else "Sign in",
         ) { model.useOwnStremio() }
     } else {
