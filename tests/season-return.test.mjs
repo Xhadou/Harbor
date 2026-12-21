@@ -66,7 +66,6 @@ test("Cinemeta episode grids restore the saved season after recreation", () => {
     "@/components/season-stepper": { SeasonStepper: "SeasonStepper", seasonStepKeys: () => [] },
     "./use-open-at-episode": { useOpenAtEpisode: () => () => {} },
     "@/lib/episode-progress": { resumeDefaultSeason: () => 1 },
-    "@/lib/spoilers": { episodeSpoilerMasks: () => new Map() },
     "./episode-groups": { groupEpisodes, episodeNumber, episodeSeason },
     "./helpers": { isUpcomingDate: () => false },
     "./episode-grid": { EpisodeGrid },

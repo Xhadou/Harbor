@@ -1,5 +1,6 @@
 import reviews from "./id/reviews";
 import playOrders from "./id/play-orders";
+import pickerModern from "./id/picker-modern";
 import customArtwork from "./id/custom-artwork";
 import torrentDialog from "./id/torrent-dialog";
 import warhammerUniverse from "./id/warhammer-universe";
@@ -85,6 +86,7 @@ const id: Record<string, string> = {
   ...nytTv,
   ...customArtwork,
   ...playOrders,
+  ...pickerModern,
   ...reviews,
   ...queueBasket,
   ...smartPicture,

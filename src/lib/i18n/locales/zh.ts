@@ -1,5 +1,6 @@
 import reviews from "./zh/reviews";
 import playOrders from "./zh/play-orders";
+import pickerModern from "./zh/picker-modern";
 import customArtwork from "./zh/custom-artwork";
 import torrentDialog from "./zh/torrent-dialog";
 import warhammerUniverse from "./zh/warhammer-universe";
@@ -88,6 +89,7 @@ const zh: Record<string, string> = {
   ...nytTv,
   ...customArtwork,
   ...playOrders,
+  ...pickerModern,
   ...reviews,
   ...queueBasket,
   ...smartPicture,

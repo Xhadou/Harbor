@@ -783,10 +783,6 @@ const settingsRefinements: Record<string, string> = {
   "Pick a drive with room to spare. Harbor only writes inside its own subfolder.":
     "Выберите диск с достаточным запасом места. Harbor пишет только в свою подпапку.",
   "Disk cache folder": "Папка кэша на диске",
-  "Harbor couldn't find this episode's file in this source. Pick another source.":
-    "Harbor не нашёл файл этого эпизода в этом источнике. Выберите другой источник.",
-  "Your debrid couldn't serve the selected file from this source. Pick another source.":
-    "Ваш debrid-сервис не смог отдать выбранный файл из этого источника. Выберите другой источник.",
   "Local subtitles": "Локальные субтитры",
   "Choose a folder to automatically load matching subtitles for movies and episodes.":
     "Выберите папку, чтобы автоматически загружать подходящие субтитры к фильмам и сериям.",

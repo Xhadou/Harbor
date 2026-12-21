@@ -782,10 +782,6 @@ const settingsRefinements: Record<string, string> = {
   "Pick a drive with room to spare. Harbor only writes inside its own subfolder.":
     "اختر محركًا فيه مساحة كافية. لا يكتب Harbor إلا داخل مجلده الفرعي الخاص.",
   "Disk cache folder": "مجلد ذاكرة التخزين المؤقت على القرص",
-  "Harbor couldn't find this episode's file in this source. Pick another source.":
-    "لم يتمكن Harbor من العثور على ملف هذه الحلقة في هذا المصدر. اختر مصدرًا آخر.",
-  "Your debrid couldn't serve the selected file from this source. Pick another source.":
-    "لم تتمكن خدمة الديبريد من تقديم الملف المحدد من هذا المصدر. اختر مصدرًا آخر.",
   "Local subtitles": "الترجمات المحلية",
   "Choose a folder to automatically load matching subtitles for movies and episodes.":
     "اختر مجلدًا لتحميل الترجمات المطابقة للأفلام والحلقات تلقائيًا.",

@@ -1,5 +1,6 @@
 import reviews from "./vi/reviews";
 import playOrders from "./vi/play-orders";
+import pickerModern from "./vi/picker-modern";
 import customArtwork from "./vi/custom-artwork";
 import torrentDialog from "./vi/torrent-dialog";
 import warhammerUniverse from "./vi/warhammer-universe";
@@ -125,6 +126,7 @@ const vi: Record<string, string> = {
   ...nytTv,
   ...customArtwork,
   ...playOrders,
+  ...pickerModern,
   ...reviews,
   ...queueBasket,
   ...smartPicture,

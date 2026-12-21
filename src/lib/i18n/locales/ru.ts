@@ -1,5 +1,6 @@
 import reviews from "./ru/reviews";
 import playOrders from "./ru/play-orders";
+import pickerModern from "./ru/picker-modern";
 import customArtwork from "./ru/custom-artwork";
 import torrentDialog from "./ru/torrent-dialog";
 import warhammerUniverse from "./ru/warhammer-universe";
@@ -138,6 +139,7 @@ const ru: Record<string, string> = {
   ...nytTv,
   ...customArtwork,
   ...playOrders,
+  ...pickerModern,
   ...reviews,
   ...queueBasket,
   ...smartPicture,

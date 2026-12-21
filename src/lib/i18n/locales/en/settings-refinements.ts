@@ -793,10 +793,6 @@ const settingsRefinements: Record<string, string> = {
   "Pick a drive with room to spare. Harbor only writes inside its own subfolder.":
     "Pick a drive with room to spare. Harbor only writes inside its own subfolder.",
   "Disk cache folder": "Disk cache folder",
-  "Harbor couldn't find this episode's file in this source. Pick another source.":
-    "Harbor couldn't find this episode's file in this source. Pick another source.",
-  "Your debrid couldn't serve the selected file from this source. Pick another source.":
-    "Your debrid couldn't serve the selected file from this source. Pick another source.",
   "Local subtitles": "Local subtitles",
   "Choose a folder to automatically load matching subtitles for movies and episodes.":
     "Choose a folder to automatically load matching subtitles for movies and episodes.",

@@ -3,6 +3,7 @@ import type { ControllerCursorId } from "@/lib/gamepad/cursor";
 import type { CustomList } from "@/lib/lists/types";
 import type { SourceRow } from "@/lib/custom-sources";
 import type { CustomStreamFilter } from "@/lib/streams/custom-filters";
+import type { ModernSort } from "@/lib/streams/modern-sort";
 import type { SourceSort } from "@/lib/streams/source-sort";
 import type { SyncIndicatorPosition } from "@/lib/sync-toast-position";
 import type { FullscreenClockFormat, FullscreenClockStyle } from "@/lib/local-time";
@@ -715,7 +716,10 @@ export type Settings = {
   anilistSyncIndicator: boolean;
   malSyncIndicator: boolean;
   syncIndicatorPosition: SyncIndicatorPosition;
-  pickerLayout: "condensed" | "stremio";
+  pickerLayout: "condensed" | "stremio" | "modern";
+  /** Read it through readModernSort: the stored value is not checked. */
+  pickerModernSort: ModernSort | null;
+  pickerModernBackdrop: boolean;
   streamSort: "harbor" | "addon";
   sourceSort: SourceSort;
   streamPriority: StreamPriorityEntry[];
