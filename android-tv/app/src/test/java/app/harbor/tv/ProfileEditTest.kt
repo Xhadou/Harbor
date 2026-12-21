@@ -6,6 +6,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -126,5 +127,12 @@ class ProfileEditTest {
         // The roster changed under the TV: whoever was given the login isn't who takes it over.
         assertNull(removeProfile(handedOn, "main", active = "riya", heir = "tiya", now = 80))
         assertNull(removeProfile(handedOn, "main", active = "riya", heir = null, now = 80))
+    }
+
+    @Test fun aRemovedProfilesPreferencesAreFoundWhereverItsIdIs() {
+        val gone = removedProfiles(Parser.parseToJsonElement("""{"profiles":[{"syncId":"s_a","deletedAt":5},{"syncId":"s_b","deletedAt":null},{"syncId":"s_c"}]}"""))
+        assertEquals(setOf("s_a"), gone)
+        listOf("sharedPin.s_a", "pinTries.own.s_a", "speed.s_a.tt1", "recentSearches/s_a", "tracker.trakt.s_a").forEach { assertTrue(it, keptFor(it, gone)) }
+        listOf("sharedPin.s_ab", "lastProfile", "speed.s_b.tt1").forEach { assertFalse(it, keptFor(it, gone)) }
     }
 }

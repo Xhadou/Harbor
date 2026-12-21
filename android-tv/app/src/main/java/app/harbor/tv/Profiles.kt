@@ -31,6 +31,10 @@ data class TvProfile(
     val kid: Boolean = false,
     /** A kid profile's daily watching limit, if it has one. */
     val curfewMinutes: Int? = null,
+    /** A kid profile's age, which decides how old its films may be meant for. */
+    val age: Int? = null,
+    /** The places its sidebar leaves out until its PIN is typed (lockable-tabs.ts keys). */
+    val lockedTabs: Set<String> = emptySet(),
 ) {
     /** Avatars are bundled with the app, the same files the Mac uses. A profile still naming a
      *  removed one shows its initial, as the Mac does. */
@@ -312,6 +316,8 @@ class HarborAccount(private val prefs: SharedPreferences) {
         return result["current"]?.jsonObject ?: throw unexpectedAnswer()
     }
 
+    fun removed(docs: JsonArray): Set<String> = removedProfiles(docs.firstOrNull { keyOf(it) == ROSTER }?.jsonObject?.get("value"))
+
     /** The household's profiles from a fresh [state]; the last good copy is kept for offline launches. */
     fun roster(docs: JsonArray): List<TvProfile> {
         val doc = docs.firstOrNull { keyOf(it) == ROSTER }
@@ -377,16 +383,30 @@ internal fun parseRoster(v: kotlinx.serialization.json.JsonElement?): List<TvPro
             shareWith = o["shareStremioWith"]?.jsonPrimitive?.contentOrNull?.takeIf { s -> s != "null" && s.isNotBlank() },
             kid = kid != null,
             curfewMinutes = kid?.get("curfewMinutes")?.jsonPrimitive?.contentOrNull?.toIntOrNull(),
+            age = (kid?.get("age") as? JsonPrimitive)?.contentOrNull?.toIntOrNull(),
+            lockedTabs = (o["lockedTabs"] as? JsonObject)?.filterValues { v -> (v as? JsonPrimitive)?.contentOrNull == "true" }?.keys?.toSet().orEmpty(),
         )
     }
 }
+
+/** The profiles removed from the account, on any device: a removed one stays on the document, marked. */
+internal fun removedProfiles(v: kotlinx.serialization.json.JsonElement?): Set<String> =
+    ((v as? JsonObject)?.get("profiles") as? JsonArray).orEmpty().mapNotNull { e ->
+        val o = e as? JsonObject ?: return@mapNotNull null
+        val at = (o["deletedAt"] as? JsonPrimitive)?.contentOrNull
+        (o["syncId"] as? JsonPrimitive)?.contentOrNull?.takeIf { at != null }
+    }.toSet()
+
+/** Whether a preference is kept for one of `profiles`: its id is a part of the key ("curfew.<id>", "speed.<id>.<show>"). */
+internal fun keptFor(key: String, profiles: Set<String>): Boolean = key.split('.', '/').any { it in profiles }
 
 internal fun encodeRoster(list: List<TvProfile>): String = buildJsonArray {
     list.forEach { p ->
         add(buildJsonObject {
             put("syncId", p.syncId); put("name", p.name); p.avatar?.let { put("avatar", it) }; put("color", p.color); put("isPrimary", p.isPrimary)
             p.shareWith?.let { put("shareStremioWith", it) }
-            if (p.kid) put("kid", buildJsonObject { p.curfewMinutes?.let { put("curfewMinutes", it) } })
+            if (p.kid) put("kid", buildJsonObject { p.curfewMinutes?.let { put("curfewMinutes", it) }; p.age?.let { put("age", it) } })
+            if (p.lockedTabs.isNotEmpty()) put("lockedTabs", buildJsonObject { p.lockedTabs.forEach { put(it, true) } })
         })
     }
 }.toString()

@@ -87,11 +87,8 @@ class PinStore(private val prefs: SharedPreferences, private val now: () -> Long
         if (theirs.newerThan(entry(id))) keep(id, theirs)
     }
 
-    /** The profile is gone: so is everything about its PIN. */
-    fun forget(id: String) {
-        prefs.edit().remove("pin.$id").remove("sharedPin.$id").apply()
-        changes++
-    }
+    /** The preferences changed under it: whatever shows a PIN looks again. */
+    fun changed() { changes++ }
 }
 
 /**
@@ -134,8 +131,6 @@ class PinGuard(private val prefs: SharedPreferences, private val now: () -> Long
         write(key, wrong, if (wait > 0) now() + wait else 0)
         return false
     }
-
-    fun forget(id: String) = prefs.edit().remove(key(id, false)).remove(key(id, true)).apply()
 
     private companion object {
         const val FREE_TRIES = 5

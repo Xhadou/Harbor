@@ -64,7 +64,10 @@ sealed interface PinAsk {
 class Row(val title: String, val items: List<Meta>)
 
 /** The rail's places. Home and the browse pages share one screen; the rail switches between them. */
-enum class Place(val label: String) { Search("Search"), Home("Home"), Movies("Movies"), Shows("Shows"), Discover("Discover"), Anime("Anime"), Library("My Library"), Settings("Settings") }
+enum class Place(val label: String, /** What the Mac calls it when locking it (lockable-tabs.ts). */ val lockKey: String? = null) {
+    Search("Search"), Home("Home"), Movies("Movies", "movies"), Shows("Shows", "shows"), Discover("Discover", "discover"),
+    Anime("Anime", "anime"), Library("My Library", "library"), Settings("Settings"),
+}
 
 /** Cinemeta's genres worth a row on Movies and Shows, in the order they are shown. */
 internal val PLACE_GENRES = listOf("Action", "Comedy", "Drama", "Thriller", "Sci-Fi", "Animation", "Crime", "Documentary")
@@ -187,9 +190,23 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var placeNote by mutableStateOf<Map<Place, String>>(emptyMap())
         private set
 
+    /** The profile whose PIN was typed for its locked places; they lock again when the profile changes. */
+    private var unlockedFor by mutableStateOf<String?>(null)
+
+    /** The profile that is on has places locked. The PIN that opened the profile doesn't open them:
+     *  a grown-up types it and hands over the remote. Without a PIN there is nothing to lock with. */
+    private val locked: Boolean get() = active?.let { it.lockedTabs.isNotEmpty() && pins.has(it.syncId) && unlockedFor != it.syncId } == true
+
+    /** Whether the sidebar offers the place. */
+    fun shown(p: Place): Boolean = !(locked && p.lockKey in active?.lockedTabs.orEmpty())
+
     /** Opens a rail place; Movies, Shows and Discover fetch their rows once. */
     fun go(p: Place) {
         if (kid && p != Place.Home) return
+        if (!shown(p)) return
+        val me = active
+        // As on the Mac: Settings asks for the PIN, and the places it held back come with it.
+        if (p == Place.Settings && locked && me != null) return push(Screen.Pin(me, PinAsk.Own { unlockedFor = me.syncId; go(p) }))
         place = p
         if (p == Place.Discover) return discover()
         if (p == Place.Anime) return anime()
@@ -473,6 +490,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         vaultStatus = vault.status()
         mergeSignins()
         mergePins()
+        forgetProfiles(harbor.removed(docs))
         // Signed out from another device that was on the account first.
         if (runCatching { sessions.settle(docs) }.getOrDefault(false)) signOutHarbor(announce = false)
     }
@@ -543,6 +561,17 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         else -> then()
     }
 
+    /** Removed profiles leave nothing on this TV: PINs, tries, the day's watching, sign-ins, choices, searches. */
+    fun forgetProfiles(ids: Set<String>) {
+        if (ids.isEmpty()) return
+        val keys = prefs.all.keys.filter { keptFor(it, ids) }
+        if (keys.isEmpty()) return
+        val e = prefs.edit()
+        keys.forEach { e.remove(it) }
+        e.apply()
+        pins.changed()
+    }
+
     /** After a pull: a PIN changed on another device counts here, one changed here goes to the account. */
     private fun mergePins() {
         profiles.forEach { p -> vault.pin(p.syncId)?.let { pins.take(p.syncId, it) } }
@@ -583,6 +612,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun enter(p: TvProfile) {
+        if (active?.syncId != p.syncId) unlockedFor = null
         active = p
         prefs.edit().putString("lastProfile", p.syncId).apply()
         continueReady = false
@@ -911,12 +941,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private suspend fun kidPages(key: String?): Pair<List<Meta>, List<Row>> = coroutineScope {
         val day = today()
         if (key != null) {
-            val pool = KID_HERO.map { q -> async { runCatching { Tmdb.list(key, "discover/movie", "movie", q) { kidSafeTmdb(it, day) } }.getOrNull().orEmpty() } }
+            val pool = kidHeroLists(active?.age).map { q -> async { runCatching { Tmdb.list(key, "discover/movie", "movie", q) { kidSafeTmdb(it, day) } }.getOrNull().orEmpty() } }
                 .awaitAll().flatten().distinctBy { it.id }.filter { it.background != null }
             // Ten of them, a different ten each day.
             val from = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR) * 10
             val hero = if (pool.size <= 10) pool else List(10) { pool[(from + it) % pool.size] }
-            val rows = KID_ROWS.map { r -> async { Row(r.title, runCatching { Tmdb.list(key, "discover/${r.kind}", r.kind, r.query) { kidSafeTmdb(it, day) } }.getOrNull().orEmpty()) } }
+            val rows = kidRows(active?.age).map { r -> async { Row(r.title, runCatching { Tmdb.list(key, "discover/${r.kind}", r.kind, r.query) { kidSafeTmdb(it, day) } }.getOrNull().orEmpty()) } }
                 .awaitAll()
             hero to kidShelves(rows, hero.map { it.id }.toSet())
         } else {

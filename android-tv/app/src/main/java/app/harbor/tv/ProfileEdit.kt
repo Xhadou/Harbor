@@ -25,6 +25,9 @@ internal val PROFILE_COLOURS = listOf(
 /** A kid profile's daily limits, as the Mac offers them (kids-setup-panel.tsx). */
 internal val DAILY_LIMITS: List<Int?> = listOf(null, 30, 60, 90, 120, 180)
 
+/** The ages the Mac offers for a kid profile (kids-setup-panel.tsx). */
+internal val KID_AGES: List<Int> = listOf(3, 5, 7, 9, 12)
+
 internal fun dailyLimitLabel(minutes: Int?): String = when (minutes) {
     null -> "No limit"
     60 -> "1 hour a day"
@@ -117,6 +120,11 @@ internal fun setKid(value: JsonObject, syncId: String, on: Boolean, now: Long): 
         kid != null -> emptyMap()
         else -> mapOf("kid" to JsonObject(mapOf("age" to JsonPrimitive(KID_AGE), "curfewMinutes" to JsonNull)))
     }
+}
+
+internal fun setKidAge(value: JsonObject, syncId: String, age: Int, now: Long): JsonObject? = editOne(value, syncId, now) { p ->
+    val kid = p["kid"] as? JsonObject ?: return@editOne null
+    mapOf("kid" to JsonObject(kid + ("age" to JsonPrimitive(age))))
 }
 
 /** A kid profile's daily limit in minutes; null for none. */

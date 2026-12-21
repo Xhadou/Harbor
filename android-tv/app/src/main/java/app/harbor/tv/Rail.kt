@@ -201,7 +201,7 @@ fun Rail(model: AppModel, entry: FocusRequester, onOpen: (Boolean) -> Unit, onLe
                 Spacer(Modifier.height(14.dp))
             }
             // A kid profile has its one page and the way to ask for another profile.
-            val places = if (model.kid) listOf(Place.Home) else listOf(Place.Search, Place.Home, Place.Movies, Place.Shows, Place.Discover, Place.Anime, Place.Library)
+            val places = if (model.kid) listOf(Place.Home) else listOf(Place.Search, Place.Home, Place.Movies, Place.Shows, Place.Discover, Place.Anime, Place.Library).filter(model::shown)
             places.forEach { p ->
                 RailItem(iconFor(p), model.nameOf(p), selected = model.place == p, (if (model.place == p) Modifier.focusRequester(entry) else Modifier).railSpot(pill, p.name)) { onPick(p) }
             }

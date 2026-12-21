@@ -34,9 +34,11 @@ class KidsTest {
     }
 
     @Test fun theRosterCarriesTheDailyLimit() {
-        val roster = parseRoster(json("""{"profiles":[{"syncId":"k","name":"Tiya","kid":{"age":7,"curfewMinutes":60}},{"syncId":"m","name":"Mum","kid":null},{"syncId":"f","name":"Ria","kid":{"age":9,"curfewMinutes":null}}]}"""))
+        val roster = parseRoster(json("""{"profiles":[{"syncId":"k","name":"Tiya","kid":{"age":7,"curfewMinutes":60}},{"syncId":"m","name":"Mum","kid":null,"lockedTabs":{"anime":true,"movies":false}},{"syncId":"f","name":"Ria","kid":{"age":9,"curfewMinutes":null}}]}"""))
         assertEquals(listOf(true, false, true), roster.map { it.kid })
         assertEquals(listOf(60, null, null), roster.map { it.curfewMinutes })
+        assertEquals(listOf(7, null, 9), roster.map { it.age })
+        assertEquals(listOf(emptySet(), setOf("anime"), emptySet()), roster.map { it.lockedTabs })
         // The copy kept for offline launches keeps it too.
         assertEquals(roster, parseRoster(Parser.parseToJsonElement(encodeRoster(roster))))
     }
@@ -83,12 +85,21 @@ class KidsTest {
     @Test fun theRowsAreTheMacsKidsRowsHeldToPg() {
         assertEquals(
             listOf("Trending for Kids", "Animated Movies", "G and PG Picks", "Kids TV", "Family TV Nights", "Adventures", "Sing-Along and Musicals"),
-            KID_ROWS.map { it.title },
+            kidRows(7).map { it.title },
         )
-        KID_ROWS.forEach { r ->
+        kidRows(7).forEach { r ->
             assertTrue(r.title, "include_adult=false" in r.query && "without_genres=" in r.query && "27" in r.query)
             if (r.kind == "movie") assertTrue(r.title, "certification_country=US" in r.query && "certification.lte=PG" in r.query)
         }
+    }
+
+    @Test fun theYoungestGetOnlyWhatIsRatedForEveryone() {
+        assertEquals(
+            listOf("Trending for Kids", "Animated Movies", "Family Movies", "Kids TV", "Adventures", "Sing-Along and Musicals"),
+            kidRows(5).map { it.title },
+        )
+        (kidRows(5).filter { it.kind == "movie" }.map { it.query } + kidHeroLists(5)).forEach { assertTrue(it, "certification.lte=G&" in it) }
+        (kidRows(9).filter { it.kind == "movie" }.map { it.query } + kidHeroLists(null)).forEach { assertTrue(it, "certification.lte=PG&" in it) }
     }
 
     @Test fun aTitleShowsOnceAndThinRowsAreDropped() {

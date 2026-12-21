@@ -53,6 +53,7 @@ internal fun AccountPage(model: AppModel, at: SettingsStep?, nav: SettingsNav) {
         key.startsWith("profile:") -> ProfilePage(model, key.substringAfter(':'), nav)
         key.startsWith("name:") -> NamePage(model, key.substringAfter(':'), nav)
         key.startsWith("look:") -> LookPage(model, key.substringAfter(':'), nav)
+        key.startsWith("age:") -> AgePage(model, key.substringAfter(':'), nav)
         key.startsWith("limit:") -> LimitPage(model, key.substringAfter(':'), nav)
         else -> GonePage(nav)
     }
@@ -149,6 +150,7 @@ private fun ProfilePage(model: AppModel, id: String, nav: SettingsNav) {
             edits.change({ v, now -> setKid(v, id, on, now) })
         }
         Reveal(p.kid) {
+            PageRow("Age", "Up to 6, only films rated for everyone", "${p.age ?: 7}", nav, SettingsStep("age:$id", "Age"))
             PageRow("Daily limit", "How long ${p.name} can watch each day", dailyLimitLabel(p.curfewMinutes), nav, SettingsStep("limit:$id", "Daily limit"))
         }
     }
@@ -247,6 +249,19 @@ private fun LookTile(key: String, chosen: Boolean, size: Dp, hasLeft: Boolean, o
             face()
         }
         Box(Modifier.padding(top = 6.dp).size(6.dp).graphicsLayer { alpha = if (chosen) 1f else 0f }.background(H.light, CircleShape))
+    }
+}
+
+@Composable
+private fun AgePage(model: AppModel, id: String, nav: SettingsNav) {
+    val edits = model.accountEdits
+    val p = model.profiles.firstOrNull { it.syncId == id }?.takeIf { it.kid } ?: return GonePage(nav)
+    if (!edits.allows(Capability.OtherProfiles)) return GonePage(nav)
+    EditNote(edits.note)
+    KID_AGES.forEach { a ->
+        SettingRow("$a", "", if (a == (p.age ?: 7)) "Now" else null, key = "age-$a") {
+            edits.change({ v, now -> setKidAge(v, id, a, now) }) { nav.up() }
+        }
     }
 }
 

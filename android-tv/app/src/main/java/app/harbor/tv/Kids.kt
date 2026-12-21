@@ -55,30 +55,36 @@ internal fun kidSafeTmdb(result: JsonObject, today: String): Boolean {
 /** A kids' row as TMDB's discover takes it (kids-specs.ts). */
 internal class KidRow(val title: String, val kind: String, val query: String)
 
-private const val KID_MOVIE = "&certification_country=US&certification.lte=PG&include_adult=false"
+/** Up to this age only what is rated for everyone; from it on, what a parent may want to look at too. */
+private const val YOUNG_UNTIL = 6
+
+private fun young(age: Int?) = age != null && age <= YOUNG_UNTIL
+
+private fun kidMovie(age: Int?) = "&certification_country=US&certification.lte=${if (young(age)) "G" else "PG"}&include_adult=false"
 private const val NO_SCARES = "&without_genres=27,53"
 
-private fun movies(title: String, genres: String, votes: Int, without: String = NO_SCARES) =
-    KidRow(title, "movie", "&with_genres=$genres&vote_count.gte=$votes&sort_by=popularity.desc$without$KID_MOVIE")
+private fun movies(age: Int?, title: String, genres: String, votes: Int, without: String = NO_SCARES) =
+    KidRow(title, "movie", "&with_genres=$genres&vote_count.gte=$votes&sort_by=popularity.desc$without${kidMovie(age)}")
 
 private fun shows(title: String, genres: String) =
     KidRow(title, "tv", "&with_genres=$genres&sort_by=popularity.desc$NO_SCARES&include_adult=false")
 
-internal val KID_ROWS: List<KidRow> = listOf(
-    movies("Trending for Kids", "10751,16", 200),
-    movies("Animated Movies", "16", 150),
-    movies("G and PG Picks", "10751", 100, without = "&without_genres=16,27,53"),
+/** For the youngest no Family TV: TMDB rates no shows, and that genre runs to teenagers'. */
+internal fun kidRows(age: Int?): List<KidRow> = listOfNotNull(
+    movies(age, "Trending for Kids", "10751,16", 200),
+    movies(age, "Animated Movies", "16", 150),
+    movies(age, if (young(age)) "Family Movies" else "G and PG Picks", "10751", 100, without = "&without_genres=16,27,53"),
     shows("Kids TV", "10762"),
-    shows("Family TV Nights", "10751"),
-    movies("Adventures", "12,10751", 120),
-    movies("Sing-Along and Musicals", "10402,10751", 50),
+    shows("Family TV Nights", "10751").takeIf { !young(age) },
+    movies(age, "Adventures", "12,10751", 120),
+    movies(age, "Sing-Along and Musicals", "10402,10751", 50),
 )
 
 /** The three lists the Mac's Kids hero is drawn from. */
-internal val KID_HERO: List<String> = listOf(
-    "&with_genres=10751&vote_average.gte=7.0&vote_count.gte=800&sort_by=vote_average.desc$NO_SCARES$KID_MOVIE",
-    "&with_genres=16&vote_count.gte=500&sort_by=popularity.desc$NO_SCARES$KID_MOVIE",
-    "&with_genres=10751&vote_count.gte=400&sort_by=popularity.desc$NO_SCARES$KID_MOVIE",
+internal fun kidHeroLists(age: Int?): List<String> = listOf(
+    "&with_genres=10751&vote_average.gte=7.0&vote_count.gte=800&sort_by=vote_average.desc$NO_SCARES${kidMovie(age)}",
+    "&with_genres=16&vote_count.gte=500&sort_by=popularity.desc$NO_SCARES${kidMovie(age)}",
+    "&with_genres=10751&vote_count.gte=400&sort_by=popularity.desc$NO_SCARES${kidMovie(age)}",
 )
 
 /** As the Mac's Kids page: a title shows once, and a row left with under four is not shown. */

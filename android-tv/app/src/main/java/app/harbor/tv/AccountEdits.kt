@@ -111,8 +111,7 @@ class AccountEdits internal constructor(private val model: AppModel, private val
         val active = model.active?.syncId
         val heir = loginHeir(model.profiles, p.syncId)
         fun remove(done: () -> Unit = {}) = change({ v, now -> removeProfile(v, p.syncId, active, heir, now) }) {
-            model.pins.forget(p.syncId)
-            model.pinGuard.forget(p.syncId)
+            model.forgetProfiles(setOf(p.syncId))
             done()
             after()
         }
