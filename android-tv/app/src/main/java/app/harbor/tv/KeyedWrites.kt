@@ -116,6 +116,69 @@ internal fun editOwnership(next: MutableMap<String, JsonElement>, ids: Collectio
     next["owners"] = owners ?: JsonObject(emptyMap())
 }
 
+/** One addon of a profile without a Stremio login, as its sealed library lists it. */
+data class AddonEntry(val url: String, val id: String, val name: String, val order: Int)
+
+/** The addons of a profile without a Stremio login, in order. */
+internal fun addonsOf(payload: JsonElement?): List<AddonEntry> = storeItems(payload, "addons").mapNotNull { (url, e) ->
+    val v = e["v"] as? JsonObject ?: return@mapNotNull null
+    AddonEntry(url, v["id"].text() ?: return@mapNotNull null, v["name"].text() ?: "Addon", v["order"].millis()?.toInt() ?: Int.MAX_VALUE)
+}.sortedBy { it.order }
+
+/**
+ * The addon list changed from `before` to `after`: what left is a removal, and only entries
+ * that differ are written, so an addon another device added meanwhile stays.
+ */
+internal fun editAddons(next: MutableMap<String, JsonElement>, before: List<AddonEntry>, after: List<AddonEntry>, t: Long) {
+    var store = next["addons"]
+    val kept = after.map { it.url }.toSet()
+    for (a in before) if (a.url !in kept) store = keyedWith(store, a.url, t, null)
+    val had = addonsOf(JsonObject(next)).associateBy { it.url }
+    for (a in after) if (had[a.url] != a) store = keyedWith(store, a.url, t, buildJsonObject {
+        put("transportUrl", a.url); put("id", a.id); put("name", a.name); put("order", a.order)
+    })
+    if (store != null) next["addons"] = store
+}
+
+/** A title on the watchlist Harbor keeps, and every id it is known by there. */
+internal class KeptTitle(val item: LibItem, val forms: List<String>)
+
+/** The watchlist of a profile without a Stremio login; the IMDb id is used where there is one. */
+internal fun titlesOf(payload: JsonElement?): List<KeptTitle> = storeItems(payload, "titles").mapNotNull { (key, e) ->
+    val v = e["v"] as? JsonObject ?: return@mapNotNull null
+    val id = v["imdbId"].text()?.takeIf { it.startsWith("tt") } ?: v["id"].text() ?: key
+    val item = LibItem(
+        _id = id, name = v["name"].text().orEmpty(), type = if (v["type"].text() == "movie") "movie" else "series", poster = v["poster"].text(),
+        _mtime = java.time.Instant.ofEpochMilli(v["addedAt"].millis() ?: e["t"].millis() ?: 0L).toString(),
+    )
+    KeptTitle(item, listOf(id, key).distinct())
+}.distinctBy { it.item._id }
+
+/** Takes off what is now in the profile's Stremio account: titles by any of their ids, addons by address. */
+internal fun editCarried(next: MutableMap<String, JsonElement>, titles: Collection<String>, addons: Collection<String>, t: Long) {
+    val listed = storeItems(JsonObject(next), "titles").keys
+    for (key in titles) if (key in listed) next["titles"] = keyedWith(next["titles"], key, t, null)
+    for (url in addons) next["addons"] = keyedWith(next["addons"], url, t, null)
+}
+
+/** Puts a title on that watchlist, or takes it off under every id it is known by (`forms`). */
+internal fun editTitle(next: MutableMap<String, JsonElement>, m: Meta, forms: Collection<String>, on: Boolean, t: Long) {
+    val under = storeItems(JsonObject(next), "titles").filter { (key, e) -> key in forms || (e["v"] as? JsonObject)?.get("imdbId").text() in forms }.keys
+    var store = next["titles"]
+    if (on) {
+        if (under.isNotEmpty()) return
+        store = keyedWith(store, m.id, t, buildJsonObject {
+            put("id", m.id); put("type", if (m.type == "movie") "movie" else "series"); put("name", m.name)
+            m.poster?.let { put("poster", it) }
+            m.imdb_id?.takeIf { it.startsWith("tt") }?.let { put("imdbId", it) }
+            put("addedAt", t)
+        })
+    } else for (key in under + forms) store = keyedWith(store, key, t, null)
+    if (store != null) next["titles"] = store
+}
+
+private fun JsonElement?.text(): String? = (this as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
+
 /** The entries of one store of a sealed payload, by key. */
 internal fun storeItems(payload: JsonElement?, store: String): Map<String, JsonObject> =
     ((payload as? JsonObject)?.get(store) as? JsonObject)?.get("items")?.let { it as? JsonObject }

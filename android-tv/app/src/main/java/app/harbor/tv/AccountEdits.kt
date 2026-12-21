@@ -125,8 +125,23 @@ class AccountEdits internal constructor(private val model: AppModel, private val
             attempt++
             return
         }
-        val login = model.vault.stremioLogin(p.syncId) ?: return remove()
+        val login = model.vault.stremioLogin(p.syncId)
         if (working) return
+        if (login == null) {
+            // No Stremio account: the addons the others use are the ones Harbor keeps with this profile.
+            val addons = model.vault.addons(p.syncId)
+            if (addons.isEmpty()) return remove()
+            working = true
+            note = null
+            model.viewModelScope.launch {
+                val passed = runCatching { model.vault.recordAddons(heir, emptyList(), addons) }.getOrDefault(false)
+                working = false
+                if (passed) return@launch remove()
+                note = "Couldn't pass on ${p.name}'s addons. Try again."
+                attempt++
+            }
+            return
+        }
         working = true
         note = null
         model.viewModelScope.launch {

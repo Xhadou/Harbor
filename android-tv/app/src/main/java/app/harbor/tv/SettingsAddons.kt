@@ -35,16 +35,12 @@ internal fun AddonsPage(model: AppModel, at: SettingsStep?, nav: SettingsNav) {
 @Composable
 private fun AddonsTop(model: AppModel, nav: SettingsNav) {
     val addons = model.addonCollection
-    if (addons.hasLogin) {
-        PageRow("Installed", "Their order, their options, and removing one", addons.list?.size?.toString(), nav, SettingsStep("installed", "Installed"))
-        PageRow("Add an addon", "From Stremio's catalogue, or by its address", null, nav, SettingsStep("add", "Add an addon"))
-    }
+    PageRow("Installed", "Their order, their options, and removing one", addons.list?.size?.toString(), nav, SettingsStep("installed", "Installed"))
+    PageRow("Add an addon", "From Stremio's catalogue, or by its address", null, nav, SettingsStep("add", "Add an addon"))
     PageRow("Sources", "Which come first, and which are left out", model.tvSettings.sources.quality.label, nav, SettingsStep("sources", "Sources"))
     SettingsNote(
-        when {
-            !addons.hasLogin -> "Sign in to Stremio to add and order addons."
-            else -> "This profile's addons come from its Stremio account, on every device."
-        },
+        if (addons.stremio) "This profile's addons come from its Stremio account, on every device."
+        else "Harbor keeps this profile's addons, on every device signed in to your Harbor account.",
     )
 }
 
@@ -85,18 +81,20 @@ private fun InstalledPage(addons: AddonCollection, nav: SettingsNav) {
             when (state) {
                 0 -> { Waiting("Reading your addons…"); HandFocus(WAIT) }
                 1 -> {
-                    SettingRow("Try again", "Your addons couldn't be read from Stremio", null, key = WAIT) { addons.load(fresh = true) }
+                    SettingRow("Try again", "Your addons couldn't be read", null, key = WAIT) { addons.load(fresh = true) }
                     HandFocus(WAIT)
                 }
                 else -> {
                     val shown = addons.list.orEmpty()
-                    SettingsNote("Harbor asks them in this order, and their sources and rows follow it.")
+                    SettingsNote(if (shown.isEmpty()) "None yet. Addons bring sources, subtitles and more titles." else "Harbor asks them in this order, and their sources and rows follow it.")
                     shown.forEach { a ->
                         val url = AddonManager.urlOf(a) ?: return@forEach
                         val name = AddonManager.nameOf(a)
                         PageRow(name, AddonManager.gives(a), null, nav, SettingsStep("addon:$url", name), key = "addon:$url")
                     }
-                    HandFocus(shown.firstNotNullOfOrNull { AddonManager.urlOf(it) }?.let { "addon:$it" })
+                    // Something to stand on: without it the remote would fall out of the page.
+                    if (shown.isEmpty()) PageRow("Add an addon", "From Stremio's catalogue, or by its address", null, nav, SettingsStep("add", "Add an addon"), key = "add")
+                    HandFocus(shown.firstNotNullOfOrNull { AddonManager.urlOf(it) }?.let { "addon:$it" } ?: "add")
                     Notice(addons)
                 }
             }
@@ -123,8 +121,8 @@ private fun AddonPage(addons: AddonCollection, url: String, nav: SettingsNav) {
     if (AddonManager.configurable(a)) {
         PageRow("Set up its options", "On the addon's own page, with your phone", null, nav, SettingsStep("configure:$url", "Options"), key = "configure")
     }
-    if (AddonManager.isProtected(a)) SettingRow("Remove", "Stremio keeps this addon", null, key = "remove", onClick = null)
-    else SettingRow(twice.label("remove", "Remove"), "From this Stremio account, on every device", null, key = "remove") {
+    if (addons.stremio && AddonManager.isProtected(a)) SettingRow("Remove", "Stremio keeps this addon", null, key = "remove", onClick = null)
+    else SettingRow(twice.label("remove", "Remove"), if (addons.stremio) "From this Stremio account, on every device" else "From this profile, on every device", null, key = "remove") {
         twice.press("remove") { addons.remove(url, name) }
     }
     Notice(addons)

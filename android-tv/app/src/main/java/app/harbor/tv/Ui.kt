@@ -109,7 +109,7 @@ fun LoginScreen(model: AppModel) {
     val forProfile = model.ownLoginFor?.let { id -> model.profiles.firstOrNull { it.syncId == id }?.name }
     SignInPage(
         if (forProfile != null) "$forProfile's Stremio account" else "Sign in to Stremio",
-        if (forProfile != null) "Its library and addons stay with $forProfile." else "Your library, Continue Watching and addons come with it.",
+        if (forProfile != null) "Its library and addons stay with $forProfile." else "Optional. It brings your library, addons and Continue Watching.",
         model, first,
     ) {
         Field("Email", email, false, ImeAction.Next, Modifier.focusRequester(first)) { email = it }
@@ -118,8 +118,9 @@ fun LoginScreen(model: AppModel) {
         FocusButton(if (model.busy) "Signing in…" else "Sign in", Modifier.fillMaxWidth(), primary = true) { model.signIn(email, password) }
         // Nothing is under this page for a profile without a Stremio login: these are the ways out.
         if (model.ownLoginFor == null && model.stack.size == 1) {
+            FocusButton("Continue without Stremio", Modifier.fillMaxWidth()) { model.continueWithoutStremio() }
+            // Who's watching also has signing out of Harbor.
             FocusButton("Switch profile", Modifier.fillMaxWidth()) { model.switchProfile() }
-            if (model.heldBy() == null && model.accountEdits.allows(Capability.HarborAccount)) SignOutButton(model, Modifier.fillMaxWidth())
         }
     }
 }

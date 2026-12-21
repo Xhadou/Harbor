@@ -75,12 +75,17 @@ private fun AccountTop(model: AppModel, nav: SettingsNav) {
     val stremioChoice = model.stremioSource()
     val mainName = model.otherThanPrimary()
     if (stremioChoice == "primary" || stremioChoice == "other") {
-        SettingRow("Stremio", model.shareNote ?: "Using ${model.stremioHolder() ?: mainName}'s account", "Use my own") { model.useOwnStremio() }
+        val holder = model.stremioHolder() ?: mainName
+        SettingRow(
+            "Stremio", model.shareNote ?: if (model.hasStremio) "Using $holder's account" else "Not signed in, as $holder isn't. Harbor keeps this profile's watchlist",
+            if (model.hasStremio) "Use my own" else "Sign in",
+        ) { model.useOwnStremio() }
     } else {
-        if (!model.vaultLogin && edits.allows(Capability.SignOutStremio)) SettingRow("Stremio", "Signed in on this TV", twice.label("stremio", "Sign out")) { twice.press("stremio") { model.signOut() } }
+        if (!model.hasStremio && model.active?.kid != true) SettingRow("Stremio", "Not signed in. Harbor keeps your watchlist, addons and progress", "Sign in") { model.signInStremio() }
+        if (model.hasStremio && !model.vaultLogin && edits.allows(Capability.SignOutStremio)) SettingRow("Stremio", "Signed in on this TV", twice.label("stremio", "Sign out")) { twice.press("stremio") { model.signOut() } }
         // Sharing hides this profile's own library and addons until it switches back: asked twice.
         if (stremioChoice == "own") SettingRow(
-            if (model.vaultLogin) "Stremio" else "", model.shareNote ?: "Or use $mainName's. This profile's own library stays, hidden",
+            if (model.hasStremio && model.vaultLogin) "Stremio" else "", model.shareNote ?: "Or use $mainName's. This profile's own library stays, hidden",
             twice.label("share", "Use $mainName's"), key = "stremio-share",
         ) { twice.press("share") { model.usePrimaryStremio() } }
     }

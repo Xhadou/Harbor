@@ -5,6 +5,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -60,9 +63,9 @@ object AddonManager {
     }
 
     /** The list without the addon at [url]; null when it can't be removed or isn't there. */
-    fun remove(list: List<JsonObject>, url: String): List<JsonObject>? {
+    fun remove(list: List<JsonObject>, url: String, keepProtected: Boolean = true): List<JsonObject>? {
         val a = list.firstOrNull { urlOf(it) == url } ?: return null
-        if (isProtected(a)) return null
+        if (keepProtected && isProtected(a)) return null
         return list.filter { it !== a }
     }
 
@@ -126,17 +129,69 @@ object AddonManager {
     }
 }
 
+/** Where a profile's addons are kept, as Stremio describes them, in order. */
+interface AddonShelf {
+    /** Tells one shelf from another. */
+    val id: String
+    val stremio: Boolean
+    suspend fun read(): List<JsonObject>
+    suspend fun write(before: List<JsonObject>, next: List<JsonObject>)
+}
+
+/** The Stremio account's own collection. */
+class StremioShelf(private val key: String) : AddonShelf {
+    override val id get() = key
+    override val stremio get() = true
+    override suspend fun read() = Stremio.addonCollection(key)
+    override suspend fun write(before: List<JsonObject>, next: List<JsonObject>) = Stremio.addonCollectionSet(key, next)
+}
+
 /**
- * The active login's addon collection, as the Settings pages show and change it. Every change
+ * The addons of a profile without a Stremio login: sealed in its Harbor account as addresses and
+ * names. What each addon says of itself is asked of the addon, once while the app runs; one that
+ * doesn't answer keeps its place in the list and is asked again the next time.
+ */
+class HarborShelf(private val vault: Vault, private val syncId: String) : AddonShelf {
+    override val id get() = "harbor:$syncId"
+    override val stremio get() = false
+
+    override suspend fun read(): List<JsonObject> = coroutineScope {
+        vault.addons(syncId).map { a -> async { described[a.url] ?: ask(a.url) ?: bare(a) } }.awaitAll()
+    }
+
+    override suspend fun write(before: List<JsonObject>, next: List<JsonObject>) {
+        next.forEach { a -> AddonManager.urlOf(a)?.takeIf { (a["manifest"] as? JsonObject)?.containsKey("resources") == true }?.let { described[it] = a } }
+        if (!vault.recordAddons(syncId, entries(before), entries(next))) throw IllegalStateException("not sealed")
+    }
+
+    private suspend fun ask(url: String): JsonObject? =
+        runCatching { AddonManager.descriptor(url, Parser.parseToJsonElement(Net.get(url)) as JsonObject) }.getOrNull()?.also { described[url] = it }
+
+    private fun bare(a: AddonEntry) = buildJsonObject {
+        put("transportUrl", a.url)
+        putJsonObject("manifest") { put("id", a.id); put("name", a.name) }
+    }
+
+    companion object {
+        private val described = java.util.concurrent.ConcurrentHashMap<String, JsonObject>()
+
+        internal fun entries(list: List<JsonObject>): List<AddonEntry> = list.mapIndexedNotNull { i, a ->
+            AddonEntry(AddonManager.urlOf(a) ?: return@mapIndexedNotNull null, AddonManager.idOf(a) ?: return@mapIndexedNotNull null, AddonManager.nameOf(a), i)
+        }
+    }
+}
+
+/**
+ * The active profile's addon collection, as the Settings pages show and change it. Every change
  * reads the collection fresh and applies itself to that, so what another device changed since the
  * page opened isn't written over; [applied] then gets the addons as the rest of the app uses them.
  */
 class AddonCollection(
     private val scope: CoroutineScope,
-    private val key: () -> String?,
+    private val shelf: () -> AddonShelf?,
     private val applied: (List<Addon>) -> Unit,
 ) {
-    /** The collection in order; null until it is read for this login. */
+    /** The collection in order; null until it is read for this profile. */
     var list by mutableStateOf<List<JsonObject>?>(null)
         private set
     /** True when the collection couldn't be read. */
@@ -160,7 +215,8 @@ class AddonCollection(
     private val moved = HashMap<String, String>()
     private var noticeJob: Job? = null
 
-    val hasLogin: Boolean get() = key() != null
+    /** Whether the addons are a Stremio account's, rather than kept by Harbor. */
+    val stremio: Boolean get() = shelf()?.stremio == true
 
     fun follow(url: String): String {
         var u = url
@@ -174,17 +230,18 @@ class AddonCollection(
         noticeJob = scope.launch { kotlinx.coroutines.delay(8_000); if (notice == text) notice = null }
     }
 
-    /** Reads the collection, unless it was read for this login already and [fresh] isn't asked. */
+    /** Reads the collection, unless it was read for this profile already and [fresh] isn't asked. */
     fun load(fresh: Boolean = false) {
-        val k = key() ?: return
+        val from = shelf() ?: return
+        val k = from.id
         if (!fresh && listFor == k && list != null) return
         if (listFor != k) list = null
         listFor = k
         unreadable = false
         scope.launch {
-            runCatching { Stremio.addonCollection(k) }
-                .onSuccess { if (key() == k) list = it }
-                .onFailure { if (key() == k && list == null) unreadable = true }
+            runCatching { from.read() }
+                .onSuccess { if (shelf()?.id == k) list = it }
+                .onFailure { if (shelf()?.id == k && list == null) unreadable = true }
         }
     }
 
@@ -198,25 +255,27 @@ class AddonCollection(
     private class Refused(message: String) : Exception(message)
 
     private fun change(at: String, done: (List<JsonObject>) -> String, edit: suspend (List<JsonObject>) -> List<JsonObject>) {
-        val k = key() ?: return
+        val on = shelf() ?: return
+        val k = on.id
         if (working != null) return
         working = at
         failedAt = null
         scope.launch {
             val result = runCatching {
-                val next = edit(Stremio.addonCollection(k))
-                Stremio.addonCollectionSet(k, next)
+                val now = on.read()
+                val next = edit(now)
+                on.write(now, next)
                 next
             }
             working = null
-            if (key() != k) return@launch
+            if (shelf()?.id != k) return@launch
             result.onSuccess { next ->
                 list = next; listFor = k; unreadable = false
                 applied(next.mapNotNull(Stremio::addonOf))
                 say(done(next))
             }.onFailure {
                 failedAt = at
-                say((it as? Refused)?.message ?: "Stremio didn't take the change. Check the connection, then try again.")
+                say((it as? Refused)?.message ?: if (on.stremio) "Stremio didn't take the change. Check the connection, then try again." else "Couldn't save the change. Check the connection, and that this TV is unlocked in Settings › Connections & keys.")
             }
         }
     }
@@ -231,7 +290,7 @@ class AddonCollection(
     }
 
     fun remove(url: String, name: String) =
-        change(url, { "$name is removed." }) { AddonManager.remove(it, url) ?: throw Refused("Stremio keeps this addon.") }
+        change(url, { "$name is removed." }) { AddonManager.remove(it, url, keepProtected = stremio) ?: throw Refused("Stremio keeps this addon.") }
 
     /** Installs the addon at [address] (typed, pasted, or sent from a phone). */
     fun install(address: String) {

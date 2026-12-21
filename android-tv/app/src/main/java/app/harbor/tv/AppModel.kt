@@ -142,7 +142,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private val sessions = Sessions(prefs, harbor, Updates.currentVersion(app))
     var vaultStatus by mutableStateOf(vault.status())
     /** The Stremio login Home uses: the profile's own from the vault, else the one typed on this TV. */
-    private var activeKey: String? = authKey
+    private var activeKey by mutableStateOf(authKey)
+    /** Whether the active profile has a Stremio login; without one Harbor keeps its watchlist, addons and places. */
+    val hasStremio: Boolean get() = activeKey != null
     /** True when that login came from the vault, so this TV has nothing of its own to sign out of. */
     var vaultLogin by mutableStateOf(false)
     /** The active profile shares a Stremio library and keeps its own Continue Watching apart from it. */
@@ -387,8 +389,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     // Addons & sources, from Settings.
 
-    /** The active login's addon collection, as Settings changes it; a change is in use at once. */
-    val addonCollection = AddonCollection(viewModelScope, key = { activeKey }) { changed ->
+    /** Where the active profile's addons are: its Stremio account, or its Harbor account without one. */
+    private fun addonShelf(): AddonShelf? =
+        activeKey?.let { StremioShelf(it) } ?: active?.let { HarborShelf(vault, sourceOf(it)) }
+
+    /** The active profile's addon collection, as Settings changes it; a change is in use at once. */
+    val addonCollection = AddonCollection(viewModelScope, shelf = ::addonShelf) { changed ->
         addons = changed
         // Movies and Shows carry the addons' rows: fetched again the next time they open.
         placeRows = emptyMap()
@@ -469,9 +475,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (!startedOnce) { startedOnce = true; return }
         // A new day gives the watching back.
         if (screen == Screen.TimeUp && !timeUp()) active?.let { enter(it) }
-        if (screen != Screen.Home || activeKey == null) return
+        if (screen != Screen.Home) return
         viewModelScope.launch {
             if (harbor.signedIn) runCatching { pullAccount() }
+            takeNewLogin()
             loadHome()
         }
     }
@@ -731,15 +738,39 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         pickedGenre = emptyMap()
         search.reset()
         stack.clear()
-        stack.add(if (activeKey == null) Screen.Login else if (timeUp(p)) Screen.TimeUp else Screen.Home)
-        if (activeKey == null) return
+        // Stremio is offered once to a profile without it; a child isn't asked for a sign-in.
+        val asks = activeKey == null && !p.kid && !withoutStremio(p)
+        stack.add(if (asks) Screen.Login else if (timeUp(p)) Screen.TimeUp else Screen.Home)
+        if (asks) return
         takeLink()
         // The vault from launch can be hours old: what this profile watched elsewhere since
         // is only in a fresh pull. The Stremio key is read before it, so a failed pull costs nothing.
         viewModelScope.launch {
             if (harbor.signedIn) runCatching { pullAccount() }
-            if (active?.syncId == p.syncId) loadHome()
+            if (active?.syncId == p.syncId) {
+                takeNewLogin()
+                loadHome()
+            }
         }
+    }
+
+    /** Whether the profile uses Harbor without a Stremio login: chosen on this TV, or seen from what it keeps. */
+    private fun withoutStremio(p: TvProfile): Boolean =
+        prefs.getBoolean(NO_STREMIO + sourceOf(p), false) || vault.addons(sourceOf(p)).isNotEmpty() || vault.titles(p.syncId).isNotEmpty()
+
+    /** From the sign-in page: Home without a Stremio login. Settings offers signing in later. */
+    fun continueWithoutStremio() {
+        val p = active ?: return
+        error = null
+        prefs.edit().putBoolean(NO_STREMIO + sourceOf(p), true).apply()
+        enter(p)
+    }
+
+    /** A Stremio login made on another device since this profile was opened without one. */
+    private fun takeNewLogin() {
+        if (activeKey != null) return
+        activeKey = active?.let { vault.stremioKey(sourceOf(it)) } ?: return
+        vaultLogin = true
     }
 
     private fun adoptTvLogin(p: TvProfile) {
@@ -837,9 +868,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         return@onSuccess
                     }
                     ownLoginFor = null
+                    val kept = activeKey == null
                     if (forOwn != null && p != null) {
                         // Signed in: now the profile stops using the primary's login.
                         applyShare(p, null)
+                        if (kept && vaultLogin) loginPassedOn(forOwn, login.authKey, overNewer = false)
                         return@onSuccess
                     }
                     activeKey = login.authKey
@@ -851,6 +884,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     stack.clear()
                     stack.add(Screen.Home)
                     loadHome()
+                    if (kept && into != null) loginPassedOn(into, login.authKey, overNewer = false)
                 }
                 .onFailure { error = it.message ?: "Could not sign in" }
             busy = false
@@ -1000,15 +1034,23 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (pool.size >= 14) prefs.edit().putString("introPosters", pool.joinToString("\n")).apply()
     }
 
+    /** The active profile's library and addons: Stremio's, or without a login the ones Harbor keeps. */
+    private suspend fun libraryNow(key: String?): List<LibItem> =
+        if (key != null) Stremio.library(key) else active?.let { p -> vault.titles(p.syncId).map { it.item } }.orEmpty()
+
+    private suspend fun addonsNow(): List<Addon> = addonShelf()?.read().orEmpty().mapNotNull(Stremio::addonOf)
+
     fun loadHome() {
-        val key = activeKey ?: return
+        val key = activeKey
+        if (key == null && active == null) return
         val shelf = shelfFor(active)
         privateWatching = shelf?.privateWatching == true
         if (kid) return loadKidHome(key, shelf)
         viewModelScope.launch {
             // Parsed off the main thread: these land while the opening is still moving.
-            val lib = async(Dispatchers.Default) { runCatching { Stremio.library(key) }.getOrDefault(emptyList()) }
-            val add = async(Dispatchers.Default) { runCatching { Stremio.addons(key) }.getOrDefault(emptyList()) }
+            if (key != null) withContext(Dispatchers.Default) { carryIntoStremio(key) }
+            val lib = async(Dispatchers.Default) { runCatching { libraryNow(key) }.getOrDefault(emptyList()) }
+            val add = async(Dispatchers.Default) { runCatching { addonsNow() }.getOrDefault(emptyList()) }
             val movies = async(Dispatchers.Default) { runCatching { Stremio.catalog(Stremio.CINEMETA, "movie", "top") }.getOrDefault(emptyList()) }
             val series = async(Dispatchers.Default) { runCatching { Stremio.catalog(Stremio.CINEMETA, "series", "top") }.getOrDefault(emptyList()) }
             library = lib.await()
@@ -1035,11 +1077,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * family and funny-cartoon films, under what the child left part-way. No library or
      * recommendations rows.
      */
-    private fun loadKidHome(key: String, shelf: Shelf?) {
+    private fun loadKidHome(key: String?, shelf: Shelf?) {
         val owner = active?.syncId
         viewModelScope.launch {
-            val lib = async(Dispatchers.Default) { runCatching { Stremio.library(key) }.getOrDefault(emptyList()) }
-            val add = async(Dispatchers.Default) { runCatching { Stremio.addons(key) }.getOrDefault(emptyList()) }
+            val lib = async(Dispatchers.Default) { runCatching { libraryNow(key) }.getOrDefault(emptyList()) }
+            val add = async(Dispatchers.Default) { runCatching { addonsNow() }.getOrDefault(emptyList()) }
             val shelves = async(Dispatchers.Default) { kidPages(tmdbKey()) }
             library = lib.await()
             addons = add.await()
@@ -1136,7 +1178,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** [toggleLibrary] for any title, such as a card's from the hold menu. */
     fun setLibrary(m: Meta, on: Boolean) {
-        val key = activeKey ?: return
+        val key = activeKey
         val forms = listOfNotNull(m.id, m.imdb_id).distinct()
         val writeId = m.imdb_id?.takeIf { it.startsWith("tt") } ?: m.id
         // Shown at once; the cloud and the vault follow.
@@ -1144,6 +1186,19 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         else saved.filter { it.id !in forms }
         refreshInLibrary()
         val profile = active
+        if (key == null) {
+            profile ?: return
+            viewModelScope.launch {
+                val sealed = runCatching { vault.recordTitle(profile.syncId, m, forms, on) }.getOrDefault(false)
+                if (!sealed) android.util.Log.w("HarborTV", "watchlist change not sealed")
+                // As the account holds it now: a change that didn't get there shows as not made.
+                if (active?.syncId == profile.syncId && activeKey == null) {
+                    library = vault.titles(profile.syncId).map { it.item }
+                    refreshSaved()
+                }
+            }
+            return
+        }
         val shared = shelfFor(profile) != null
         viewModelScope.launch {
             runCatching {
@@ -1268,6 +1323,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Signs the profile in to Stremio from Settings, when it has none. */
+    fun signInStremio() {
+        error = null
+        ownLoginFor = null
+        push(Screen.Login)
+    }
+
     fun usePrimaryStremio() {
         val p = active ?: return
         val login = primaryLogin ?: return
@@ -1298,15 +1360,65 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             }
     }
 
+    /** One at a time: Home can load again while the first is still carrying. */
+    private val carrying = kotlinx.coroutines.sync.Mutex()
+
     /**
-     * `heir` now holds the login its profile used through one that was removed, so its Continue
-     * Watching is the cloud's: what it was part-way through goes there, where its own place wins.
+     * What Harbor kept while the active login's profiles had no Stremio account goes into it: the
+     * watchlists, and the addons after its own. Nothing there is overwritten, and only what is
+     * there afterwards leaves Harbor's lists, so a lost connection is made up for the next time.
      */
-    fun loginPassedOn(heir: String, key: String) {
+    private suspend fun carryIntoStremio(key: String) = carrying.withLock {
+        val holder = active?.let(::sourceOf) ?: return@withLock
+        val group = profiles.filter { sourceOf(it) == holder }.map { it.syncId }.sortedByDescending { it == holder }
+        val kept = group.associateWith { vault.titles(it) }.filterValues { it.isNotEmpty() }
+        val ownAddons = vault.addons(holder)
+        if (kept.isEmpty() && ownAddons.isEmpty()) return@withLock
+        runCatching {
+            val carriedAddons = if (ownAddons.isEmpty()) emptyList() else {
+                val there = Stremio.addonCollection(key)
+                // Every Stremio account has some: none means the answer wasn't its list, and writing would replace it.
+                check(there.isNotEmpty()) { "no addon list" }
+                val missing = HarborShelf(vault, holder).read().filter { a -> there.none { AddonManager.urlOf(it) == AddonManager.urlOf(a) || AddonManager.idOf(it) == AddonManager.idOf(a) } }
+                // One that didn't answer has nothing to tell Stremio yet: it waits for the next time.
+                val (ready, silent) = missing.partition { (it["manifest"] as? kotlinx.serialization.json.JsonObject)?.containsKey("resources") == true }
+                if (ready.isNotEmpty()) Stremio.addonCollectionSet(key, there + ready)
+                ownAddons.map { it.url } - silent.mapNotNull(AddonManager::urlOf).toSet()
+            }
+            val inCloud = if (kept.isEmpty()) mutableSetOf() else Stremio.library(key).filter { !it.removed }.map { it._id }.toMutableSet()
+            for (syncId in group) {
+                val done = ArrayList<String>()
+                for (title in kept[syncId].orEmpty()) {
+                    val m = title.item
+                    val had = title.forms.any { it in inCloud }
+                    val t = System.currentTimeMillis()
+                    // The records a shared login goes by, as setLibrary writes them.
+                    if (syncId != holder) {
+                        if (!had && title.forms.none { it in vault.owners(holder) }) vault.recordOwnership(holder, title.forms, false, t - 1)
+                        vault.recordOwnership(syncId, title.forms, true, t)
+                    }
+                    if (!had) Stremio.setInLibrary(key, m._id, m.type, m.name, m.poster, true)
+                    inCloud += m._id
+                    done += title.forms
+                }
+                val addons = if (syncId == holder) carriedAddons else emptyList()
+                if (done.isNotEmpty() || addons.isNotEmpty()) vault.recordCarried(syncId, done, addons)
+            }
+        }.onFailure { android.util.Log.w("HarborTV", "not all carried into Stremio: ${it.javaClass.simpleName}") }
+    }
+
+    /**
+     * `heir` now holds a Stremio login, so its Continue Watching is the cloud's: what it was
+     * part-way through goes there. One taking over a removed profile's login has its own place
+     * win; one that has just signed in keeps a newer place its Stremio account already had.
+     */
+    fun loginPassedOn(heir: String, key: String, overNewer: Boolean = true) {
         val under = vault.privateContinue(heir).filter { it._id.startsWith("tt") }.reversed()
         GlobalScope.launch {
+            val there = if (overNewer) emptyMap() else runCatching { Stremio.library(key) }.getOrNull()?.associateBy { it._id } ?: return@launch
             for (item in under) {
                 val s = item.state ?: continue
+                if ((there[item._id]?.let(NewEpisodes::lastWatchedMs) ?: 0L) > item.mtimeMs) continue
                 runCatching { Stremio.saveProgress(key, item.type, item._id, item.name, item.poster, s.video_id ?: item._id, s.timeOffset, s.duration, null) }
                     .onFailure { android.util.Log.w("HarborTV", "progress not passed on: ${it.javaClass.simpleName}") }
             }
@@ -1781,7 +1893,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** Called when playback pauses or the player closes; it never stalls playback, and a save the network drops is tried again. */
     fun saveProgress(p: Screen.Play, offsetMs: Long, durationMs: Long) {
-        val key = activeKey ?: return
         if (offsetMs < 5_000 || durationMs <= 0) return
         val seq = ++saveSeq
         // The shared cloud's Continue Watching is the login holder's: writing there would put this
@@ -1791,6 +1902,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             savePrivateProgress(profile, p, offsetMs, durationMs, seq)
             return
         }
+        val key = activeKey ?: return
         val videos = meta?.takeIf { it.id == p.id || it.imdb_id == p.id }?.videos
         GlobalScope.launch {
             val saved = retrying(seq) {
@@ -2028,7 +2140,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Opens the held title's page over Home, once there is a profile and a Home to go back to. */
     private fun takeLink() {
         val l = pendingLink ?: return
-        if (stack.firstOrNull() != Screen.Home || activeKey == null) return
+        if (stack.firstOrNull() != Screen.Home) return
         pendingLink = null
         // A link from the TV's home screen may be any title: a kid profile opens none from outside.
         if (kid) return
@@ -2157,6 +2269,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     private fun shelfFor(p: TvProfile?): Shelf? {
         p ?: return null
+        // Without a Stremio login everything is the profile's own, kept by Harbor.
+        if (activeKey == null) return Shelf({ true }, true, vault.privateContinue(p.syncId))
         val source = sourceOf(p)
         val sharers = profiles.filter { it.syncId != p.syncId && sourceOf(it) == source }
         if (sharers.isEmpty()) return null
@@ -2169,6 +2283,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return Shelf(owns, private, if (private) vault.privateContinue(p.syncId) else emptyList())
     }
 }
+
+/** Before a login holder's id in the preferences: Stremio was offered there, and left out. */
+private const val NO_STREMIO = "noStremio."
 
 /** Episodes in a row, with no press of the remote, before the player asks whether anyone is still watching. */
 const val STILL_WATCHING_AFTER = 3

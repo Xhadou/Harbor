@@ -338,6 +338,20 @@ class Vault(
             id to OwnerRecord(on, v["t"]?.jsonPrimitive?.longOrNull ?: e["t"]?.jsonPrimitive?.longOrNull ?: 0L)
         }.toMap()
 
+    /** The watchlist and addons of a profile without a Stremio login (private-sections.ts `titles`, `addons`). */
+    internal fun titles(syncId: String): List<KeptTitle> = titlesOf(open(syncId, "sealed.library"))
+    fun addons(syncId: String): List<AddonEntry> = addonsOf(open(syncId, "sealed.library"))
+
+    suspend fun recordTitle(syncId: String, m: Meta, forms: Collection<String>, on: Boolean): Boolean =
+        editSealed(syncId, "sealed.library") { next -> editTitle(next, m, forms, on, System.currentTimeMillis()) }
+
+    /** Drops from the lists what has gone into the profile's Stremio account. */
+    suspend fun recordCarried(syncId: String, titles: Collection<String>, addons: Collection<String>): Boolean =
+        editSealed(syncId, "sealed.library") { next -> editCarried(next, titles, addons, System.currentTimeMillis()) }
+
+    suspend fun recordAddons(syncId: String, before: List<AddonEntry>, after: List<AddonEntry>): Boolean =
+        editSealed(syncId, "sealed.library") { next -> editAddons(next, before, after, System.currentTimeMillis()) }
+
     /** The profile's own watched marks, as raw keys per store; empty for the primary, whose marks are Stremio's. */
     fun watchedMarks(syncId: String): WatchedMarks {
         val payload = open(syncId, "sealed.watched")
