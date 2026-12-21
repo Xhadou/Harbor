@@ -183,7 +183,7 @@ function harness(
     {
       "@/lib/context-review": { isContextReview: () => options.contextReview === true },
       react: { useSyncExternalStore: (_subscribe: unknown, snapshot: () => unknown) => snapshot() },
-      "@tauri-apps/plugin-updater": {
+      "./native-check": {
         async check(init: unknown) {
           calls.headers.push(init);
           if (config.nativeWait) await config.nativeWait;

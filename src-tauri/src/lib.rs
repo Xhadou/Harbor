@@ -49,6 +49,8 @@ mod anime4k;
 #[cfg(desktop)]
 mod app_icon;
 #[cfg(desktop)]
+mod app_update;
+#[cfg(desktop)]
 mod asr_model;
 #[cfg(desktop)]
 mod browser;
@@ -705,6 +707,7 @@ pub fn run() {
             mpv::mpv_gif_stop,
             mpv::mpv_gif_abort,
             mpv::mpv_clip_save,
+            app_update::app_update_check,
             captions::captions_open,
             captions::captions_close,
             captions::captions_push,

@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from "react";
-import { check } from "@tauri-apps/plugin-updater";
 import { isContextReview } from "@/lib/context-review";
 import { t } from "@/lib/i18n";
 import {
@@ -8,6 +7,7 @@ import {
   UPDATE_CHANNEL_KEY,
   type UpdateChannel,
 } from "./channel";
+import { check } from "./native-check";
 
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 const DISMISS_KEY = "harbor.update.dismissed";
