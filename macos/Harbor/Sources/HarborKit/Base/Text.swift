@@ -49,10 +49,15 @@ extension String {
     }
 
     /// Kotlin `trim()`.
-    var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
+    var trimmed: String {
+        let u = unicodeScalars
+        guard let first = u.firstIndex(where: { !$0.isKotlinWhitespace }) else { return "" }
+        let last = u.lastIndex(where: { !$0.isKotlinWhitespace })!
+        return String(u[first...last])
+    }
 
     /// Kotlin `isBlank()`.
-    var isBlank: Bool { trimmed.isEmpty }
+    var isBlank: Bool { unicodeScalars.allSatisfy(\.isKotlinWhitespace) }
 
     /// The same string with `nil` for the blank ones, for `takeIf { it.isNotBlank() }`.
     var nilIfBlank: String? { isBlank ? nil : self }
@@ -72,6 +77,12 @@ extension Optional where Wrapped == String {
 }
 
 extension String {
+    /// Kotlin `String.equals(other, ignoreCase = true)`.
+    func equalsIgnoringCase(_ other: String) -> Bool {
+        let a = Array(utf16), b = Array(other.utf16)
+        return a.count == b.count && zip(a, b).allSatisfy { Self.sameIgnoringCase($0, $1) }
+    }
+
     /// Kotlin `String.contains(other, ignoreCase = true)`: a UTF-16 unit matches when either its
     /// upper or its lower case does, one unit to one unit.
     func containsIgnoringCase(_ other: String) -> Bool {
@@ -86,7 +97,7 @@ extension String {
         return false
     }
 
-    private static func sameIgnoringCase(_ a: UInt16, _ b: UInt16) -> Bool {
+    static func sameIgnoringCase(_ a: UInt16, _ b: UInt16) -> Bool {
         if a == b { return true }
         func single(_ u: UInt16, _ map: (Unicode.Scalar) -> String) -> UInt16 {
             guard let s = Unicode.Scalar(u) else { return u }
@@ -95,5 +106,41 @@ extension String {
         }
         return single(a, { $0.properties.uppercaseMapping }) == single(b, { $0.properties.uppercaseMapping })
             || single(a, { $0.properties.lowercaseMapping }) == single(b, { $0.properties.lowercaseMapping })
+    }
+}
+
+extension String {
+    /// `URLEncoder.encode(s, "UTF-8")`: letters, digits and `.-*_` stay, a space is `+`, the rest is
+    /// percent-encoded from its UTF-8 bytes in capitals.
+    var formURLEncoded: String {
+        var out = ""
+        for b in utf8 {
+            switch b {
+            case UInt8(ascii: "a")...UInt8(ascii: "z"), UInt8(ascii: "A")...UInt8(ascii: "Z"), UInt8(ascii: "0")...UInt8(ascii: "9"),
+                 UInt8(ascii: "."), UInt8(ascii: "-"), UInt8(ascii: "*"), UInt8(ascii: "_"):
+                out.unicodeScalars.append(Unicode.Scalar(b))
+            case UInt8(ascii: " "):
+                out += "+"
+            default:
+                out += "%" + String(b, radix: 16, uppercase: true).leftPadded(to: 2)
+            }
+        }
+        return out
+    }
+
+    private func leftPadded(to n: Int) -> String { count >= n ? self : String(repeating: "0", count: n - count) + self }
+
+    /// Kotlin `==` on strings: the same UTF-16 units, where Swift's `==` takes canonically equal text as equal.
+    func sameUnits(_ other: String) -> Bool { utf8.elementsEqual(other.utf8) }
+}
+
+extension Unicode.Scalar {
+    /// Kotlin `Char.isWhitespace`: Java's whitespace or any space separator (so not U+0085, but the
+    /// separators U+001C to U+001F).
+    var isKotlinWhitespace: Bool {
+        switch value {
+        case 0x09...0x0D, 0x1C...0x1F: true
+        default: [.spaceSeparator, .lineSeparator, .paragraphSeparator].contains(properties.generalCategory)
+        }
     }
 }
