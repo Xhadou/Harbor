@@ -38,4 +38,22 @@ class LastSourceTest {
     @Test fun `nothing remembered, nothing picked`() {
         assertNull(resumePick(listOf(stream("a")), null))
     }
+
+    private fun marks(list: List<Stream>, last: LastSource?, video: String) = list.map { lastPlayedMark(it, list, last, video) }
+
+    @Test fun `the source last played says so`() {
+        val list = listOf(stream("a", group = "g"), stream("b", group = "h"))
+        assertEquals(listOf(null, "LAST PLAYED"), marks(list, LastSource("tt1", "b", "torrentio", "h"), "tt1"))
+        // Its link has changed since: the same release of the same video is still it.
+        assertEquals(listOf("LAST PLAYED", null), marks(list, LastSource("tt1", "old", "torrentio", "g"), "tt1"))
+    }
+
+    @Test fun `another episode marks the release, once`() {
+        val list = listOf(stream("a", group = "g"), stream("b", group = "g"))
+        assertEquals(listOf("SAME RELEASE AS LAST TIME", null), marks(list, LastSource("tt1:1:1", "old", "torrentio", "g"), "tt1:1:2"))
+    }
+
+    @Test fun `nothing remembered, nothing marked`() {
+        assertEquals(listOf(null, null), marks(listOf(stream("a"), stream("b")), null, "tt1"))
+    }
 }

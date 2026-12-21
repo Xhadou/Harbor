@@ -38,6 +38,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.PlayArrow
@@ -53,6 +54,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -147,10 +149,11 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
     val lib = model.libraryItem(d.type, d.id, meta?.id, meta?.imdb_id)
     val episodes = meta?.videos.orEmpty().filter { it.season > 0 }.sortedWith(compareBy({ it.season }, { it.episode }))
     val series = meta != null && meta.type != "movie" && episodes.isNotEmpty()
-    // Where Play goes: the episode last played; else the first one not yet watched.
-    val lastPlayed = d.resumeVideo?.let { v -> episodes.firstOrNull { it.id == v } }
-        ?: lib?.takeIf { d.resumeVideo == null }?.let { at -> episodes.firstOrNull { it.id == at.state?.video_id } ?: episodes.firstOrNull { holdsPlaceIn(at, d.id, it.id) } }
-    val next = lastPlayed ?: episodes.firstOrNull { "${it.season}:${it.episode}" !in model.watchedEpisodes } ?: episodes.firstOrNull()
+    val partWay = lib?.inProgress(model.watchedPoint(lib._id)) == true
+    // Where Play goes and the episodes open: the one left part-way, else the first not yet watched.
+    val last = lib ?: model.lastPlace(d.type, d.id, meta?.id, meta?.imdb_id)
+    val opening = if (series) openingEpisode(episodes, model.watchedEpisodes, d.resumeVideo, lib?.takeIf { partWay }, last, System.currentTimeMillis()) else null
+    val next = opening?.episode
 
     // Scrolled down to the episodes and rows, the picture sinks behind them, step by step.
     val pageScroll = rememberScrollState()
@@ -193,22 +196,21 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                     meta?.description?.takeIf { it.isNotBlank() }?.let { Spacer(Modifier.height(14.dp)); Box(Modifier.arrive(meta.id, 2)) { Synopsis(it) } }
                     Spacer(Modifier.height(24.dp))
                     if (meta != null) Row(Modifier.arrive(meta.id, 3), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        // A new episode opened from Home is played from its start, not resumed.
-                        val resuming = lastPlayed != null && (d.resumeVideo == null || d.resumeVideo == lib?.state?.video_id)
+                        val resuming = opening?.resume ?: partWay
                         // Resuming says how much is left, as the Apple TV app's Play button does.
-                        val partWay = lib?.inProgress == true
                         val left = lib?.takeIf { partWay }?.let { timeLeft(it) }
                         val label = when {
-                            model.resuming == d.id -> if (lastPlayed == null && !partWay) "Starting…" else "Resuming…"
-                            series && lastPlayed != null -> "${if (resuming) "Resume" else "Play"} S${lastPlayed.season} · E${lastPlayed.episode}" +
-                                (if (resuming && left != null && holdsPlaceIn(lib, d.id, lastPlayed.id)) "  ·  $left" else "")
+                            model.resuming == d.id -> if (resuming) "Resuming…" else "Starting…"
+                            // A show nobody has started just says Play.
+                            next != null && (resuming || last != null || next != episodes.first()) ->
+                                "${if (resuming) "Resume" else "Play"} S${next.season} · E${next.episode}" + (if (resuming && left != null) "  ·  $left" else "")
                             !series && partWay -> listOfNotNull("Resume", left).joinToString("  ·  ")
                             else -> "Play"
                         }
                         TitleButton(label, Icons.Filled.PlayArrow, primary = true, Modifier.focusRequester(playFocus)) {
                             opener = playFocus
                             // Resume carries on with the source last played from; Play asks which.
-                            if (series && next != null) model.play(meta.type, next.id, carryOn = resuming)
+                            if (next != null) model.play(meta.type, next.id, carryOn = resuming)
                             else model.play(meta.type, meta.imdb_id ?: meta.id, carryOn = partWay)
                         }
                         if (!model.kid) TitleButton(
@@ -662,42 +664,97 @@ private fun initials(name: String) = name.split(' ').filter { it.isNotBlank() }.
 @Composable
 private fun Episodes(model: AppModel, meta: Meta, all: List<Video>, start: Video?, lib: LibItem?, onPlay: (Video, FocusRequester) -> Unit) {
     val seasons = all.map { it.season }.distinct()
-    var season by remember(meta.id) { mutableStateOf(start?.season ?: seasons.first()) }
+    // Follows the episode the page opens on until the viewer comes in here; from then on it is theirs.
+    var picked by remember(meta.id) { mutableStateOf<Int?>(null) }
+    val season = picked ?: start?.season ?: seasons.first()
+    // The season the tile at a row's end leads to, while its row comes in to take the focus.
+    var stepping by remember(meta.id) { mutableStateOf<Int?>(null) }
     // Coming into the seasons, the focus lands on the one on show, not whichever is nearest.
     val shown = remember { FocusRequester() }
+    val chips = rememberLazyListState((seasons.indexOf(season) - 2).coerceAtLeast(0))
+    // Up from any episode is to the seasons: the first ones stand under the heading, where Up found the page's buttons.
+    val toSeasons = Modifier.focusProperties {
+        if (chips.layoutInfo.visibleItemsInfo.any { it.key == season }) up = shown
+    }
     Row(Modifier.padding(start = TitleEdge).height(60.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("Episodes", style = H.headline)
         if (seasons.size > 1) CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides RowScroll) {
             LazyRow(
-                state = rememberLazyListState((seasons.indexOf(season) - 2).coerceAtLeast(0)),
+                state = chips,
                 modifier = Modifier.padding(start = 8.dp).weight(1f).fadeEdges(start = 18.dp, end = 40.dp)
                     .focusProperties { enter = { shown } }.focusGroup(),
                 contentPadding = PaddingValues(start = 14.dp, end = TitleEdge, top = 12.dp, bottom = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                items(seasons, key = { it }) { s -> FilterChip("Season $s", chosen = s == season, modifier = if (s == season) Modifier.focusRequester(shown) else Modifier) { season = s } }
+                items(seasons, key = { it }) { s -> FilterChip("Season $s", chosen = s == season, modifier = if (s == season) Modifier.focusRequester(shown) else Modifier) { picked = s } }
             }
         }
     }
-    FadeThrough(season) { s ->
+    FadeThrough(season) { s -> key(s) {
+        // Each season's row is its own: where it is scrolled to, and where the focus last was.
         val list = all.filter { it.season == s }
-        val startIndex = list.indexOfFirst { it.id == start?.id }.coerceAtLeast(0)
+        val following = seasons.getOrNull(seasons.indexOf(s) + 1)
+        val startIndex = landingIn(list, start, model.watchedEpisodes, System.currentTimeMillis())
         val state = rememberLazyListState(initialFirstVisibleItemIndex = (startIndex - 1).coerceAtLeast(0))
+        // Coming into the row, the focus lands where the page opens, or where it last was.
+        val landing = remember { FocusRequester() }
+        var left by remember { mutableStateOf<Int?>(null) }
+        val land = left ?: startIndex
+        LaunchedEffect(startIndex) { if (picked == null) state.scrollToItem((startIndex - 1).coerceAtLeast(0)) }
+        LaunchedEffect(Unit) {
+            if (stepping != s) return@LaunchedEffect
+            // The row takes a frame or two to lay its cards out.
+            repeat(10) { withFrameNanos { }; if (runCatching { landing.requestFocus() }.isSuccess) { stepping = null; return@LaunchedEffect } }
+            stepping = null
+        }
         CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides RowScroll) {
             LazyRow(
                 state = state,
                 horizontalArrangement = Arrangement.spacedBy(CardGap),
                 contentPadding = PaddingValues(start = TitleEdge, end = TitleEdge, top = 16.dp, bottom = 16.dp),
-                modifier = Modifier.fillMaxWidth().focusProperties { canFocus = false },
+                modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.hasFocus && picked == null) picked = s }
+                    .focusProperties { canFocus = false; enter = { if (state.layoutInfo.visibleItemsInfo.any { it.index == land }) landing else FocusRequester.Default } }
+                    .focusGroup(),
             ) {
                 items(list.size, key = { list[it].id }) { i ->
                     val v = list[i]
                     val progress = lib?.takeIf { holdsPlaceIn(it, meta.id, v.id) }?.progress ?: 0f
-                    val watched = "${v.season}:${v.episode}" in model.watchedEpisodes
-                    EpisodeTile(v, watched, progress, upNext = v.id == start?.id && !watched, Modifier.holdMenu(model) { episodeMenu(model, meta, v, watched, it) }, onPlay, art = meta.background ?: backdropOf(meta.imdb_id ?: meta.id))
+                    val watched = v.key in model.watchedEpisodes
+                    EpisodeTile(v, watched, progress, upNext = v.id == start?.id && !watched, toSeasons.then(if (i == land) Modifier.focusRequester(landing) else Modifier).onFocusChanged { if (it.isFocused) left = i }.holdMenu(model) { episodeMenu(model, meta, v, watched, it) }, onPlay, art = meta.background ?: backdropOf(meta.imdb_id ?: meta.id))
+                }
+                if (following != null) item(key = "season") {
+                    val count = all.count { it.season == following }
+                    NextSeason(following, count, toSeasons.then(if (land == list.size) Modifier.focusRequester(landing) else Modifier).onFocusChanged { if (it.isFocused) left = list.size }) {
+                        stepping = following; picked = following
+                    }
                 }
             }
         }
+    } }
+}
+
+/** The end of a season's episodes: on to the next one, without going back up to the seasons. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun NextSeason(season: Int, episodes: Int, modifier: Modifier, onOpen: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    Column(
+        Modifier.width(170.dp).height(260.dp * 9f / 16f)
+            .cardLift(focused)
+            .background(H.surface, RoundedCornerShape(CardRadius))
+            .onFocusChanged { focused = it.isFocused }
+            .then(modifier)
+            .clickable(interactionSource = null, indication = null, onClick = onOpen)
+            .padding(horizontal = 18.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Season $season", style = H.label.copy(fontSize = 17.sp_(), fontWeight = FontWeight.SemiBold, color = if (focused) H.text else H.text.copy(alpha = 0.85f)), maxLines = 1)
+            Spacer(Modifier.width(4.dp))
+            Image(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp), colorFilter = ColorFilter.tint(if (focused) H.text else H.dim))
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(if (episodes == 1) "1 episode" else "$episodes episodes", style = H.body.copy(fontSize = 13.sp_()), maxLines = 1)
     }
 }
 

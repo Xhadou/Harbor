@@ -134,4 +134,16 @@ class AnimeListsTest {
         assertEquals(ani, MacSession.decode(Tracker.AniList, """{"accessToken":"t","createdAt":1,"expiresAt":2000000000000,"userId":7,"userName":"me","avatar":null}"""))
         assertNull(MacSession.decode(Tracker.AniList, """{"accessToken":"t","expiresAt":2,"userName":"me"}"""))
     }
+
+    @Test fun aChosenPointMovesWhenTheEpisodeCounts() {
+        val dur = 1_440_000L
+        fun sentAt(point: Double?, share: Double): List<Boolean> {
+            val sent = mutableListOf<Boolean>()
+            AnimeWatch(point) { sent += it }.at(Math.round(dur * share), dur)
+            return sent
+        }
+        assertEquals(listOf(true), sentAt(null, 0.7))
+        assertEquals(listOf(false), sentAt(0.9, 0.85))
+        assertEquals(listOf(true), sentAt(0.5, 0.5))
+    }
 }

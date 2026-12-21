@@ -581,11 +581,12 @@ class Trackers(
 
 /**
  * One playback's scrobbles (scrobble-hook.ts): start when it plays, pause when it stops, and at
- * the end a stop (watched) from 90% on, else a pause that other devices can resume from. Clips
- * under 150 s aren't sent.
+ * the end a stop (watched) from 90% on, or the watched `point` the profile chose, else a pause
+ * that other devices can resume from. Clips under 150 s aren't sent.
  */
-class Scrobbler(private val send: (action: String, progress: Double) -> Unit) {
+class Scrobbler(point: Double? = null, private val send: (action: String, progress: Double) -> Unit) {
     private var last: String? = null
+    private val watchedAt = point ?: WATCHED_RATIO
 
     private fun pct(pos: Long, dur: Long) = pos * 100.0 / dur
 
@@ -603,12 +604,12 @@ class Scrobbler(private val send: (action: String, progress: Double) -> Unit) {
     fun finished(pos: Long, dur: Long) {
         if (dur < STUB_MS || last == null || last == "stop") return
         val p = pct(pos, dur)
-        if (p >= WATCHED_PCT) { last = "stop"; send("stop", 100.0) }
+        if (pos.toDouble() / dur >= watchedAt) { last = "stop"; send("stop", 100.0) }
         else if (last == "start") { last = "pause"; send("pause", p) }
     }
 
     companion object {
         private const val STUB_MS = 150_000L
-        const val WATCHED_PCT = 90.0
+        const val WATCHED_RATIO = 0.9
     }
 }

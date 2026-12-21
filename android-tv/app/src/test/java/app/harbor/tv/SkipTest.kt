@@ -240,4 +240,43 @@ class SkipTest {
         assertEquals(8, s.hideAfterSec)
         assertEquals(SkipSettings(), SkipSettings.from(null))
     }
+
+    @Test fun aSkipIsTakenBackToWhereTheViewerWas() {
+        val intro = seg(SkipKind.Intro, 60, 150)
+        assertEquals(SkipUndo(listOf(intro), 72_000), undoAfter(intro, 72_000, showing = null))
+        // A later skip, elsewhere, is its own.
+        val outro = seg(SkipKind.Outro, 1200, 1290)
+        assertEquals(SkipUndo(listOf(outro), 1_200_000), undoAfter(outro, 1_200_000, SkipUndo(listOf(intro), 72_000)))
+    }
+
+    @Test fun skipsThatRunTogetherAreTakenBackTogether() {
+        val recap = seg(SkipKind.Recap, 0, 40)
+        val intro = seg(SkipKind.Intro, 40, 130)
+        val first = undoAfter(recap, 250, null)
+        assertEquals(SkipUndo(listOf(recap, intro), 250), undoAfter(intro, 40_100, first))
+    }
+
+    @Test fun anUndoneSegmentIsOfferedNotSkippedAgain() {
+        val auto = SkipSettings(autoIntro = true, autoRecap = true)
+        val skipped = SkippedSegments()
+        val intro = seg(SkipKind.Intro, 60, 150)
+        assertTrue(skipped.first(intro))
+        skipped.undo(intro)
+        assertFalse(skipped.first(intro))
+        assertTrue(skipButtonWanted(intro, auto, skipped))
+        // A better source moves it a little: still the one the viewer went back to.
+        val moved = seg(SkipKind.Intro, 63, 152)
+        assertFalse(skipped.first(moved))
+        assertTrue(skipButtonWanted(moved, auto, skipped))
+        // Anything else is skipped as before.
+        assertTrue(skipped.first(seg(SkipKind.Recap, 0, 59)))
+        assertTrue(skipped.first(seg(SkipKind.Intro, 600, 690)))
+    }
+
+    @Test fun aButtonSkipTakenBackIsNotThenSkippedByItself() {
+        val skipped = SkippedSegments()
+        val recap = seg(SkipKind.Recap, 0, 40)
+        skipped.undo(recap)
+        assertFalse(skipped.first(recap))
+    }
 }

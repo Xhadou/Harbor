@@ -304,4 +304,17 @@ class KeyedWritesTest {
         val w = watching("a" to entry("a", "series", 0, hour, 5))
         assertEquals(emptyList<String>(), ids(w))
     }
+
+    @Test fun aChosenPointDecidesFilmsAndEpisodesAlike() {
+        val at70 = (hour * 0.7).toLong()
+        val w = watching("a" to entry("a", "movie", at70, hour, 5), "b" to entry("b", "series", at70, hour, 6), "kitsu:1" to entry("kitsu:1", "series", at70, hour, 7))
+        fun left(titles: Double?, anime: Double?) = privateContinueOf(w, { if (animeId(it)) anime else titles }) { null }.map { it._id }
+        assertEquals(listOf("kitsu:1", "b", "a"), left(null, null))
+        assertEquals(listOf("kitsu:1"), left(0.7, null))
+        assertEquals(listOf("b", "a"), left(0.75, 0.6))
+        // The whole way: only the very end takes them off.
+        assertEquals(listOf("kitsu:1", "b", "a"), left(1.0, 1.0))
+        // The last place is still known once it is off the row.
+        assertEquals(listOf("kitsu:1", "b", "a"), privatePlacesOf(w).map { it._id })
+    }
 }

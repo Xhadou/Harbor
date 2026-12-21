@@ -184,12 +184,34 @@ internal fun storeItems(payload: JsonElement?, store: String): Map<String, JsonO
     ((payload as? JsonObject)?.get(store) as? JsonObject)?.get("items")?.let { it as? JsonObject }
         ?.mapNotNull { (k, v) -> (v as? JsonObject)?.let { k to it } }?.toMap().orEmpty()
 
+/** A LocalCwEntry (local-cw.ts) as a library item: where the profile last was in a title, finished or not. */
+private fun placeOf(key: String, e: JsonObject): Pair<Long, LibItem>? {
+    val v = e["v"] as? JsonObject ?: return null
+    val id = v["id"]?.jsonPrimitive?.contentOrNull ?: key
+    val t = v["t"].millis() ?: e["t"].millis() ?: 0L
+    val pos = v["positionMs"].millis()?.takeIf { it > 0 } ?: return null
+    return t to LibItem(
+        _id = id,
+        name = v["name"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+        type = v["type"]?.jsonPrimitive?.contentOrNull ?: "movie",
+        poster = v["poster"]?.jsonPrimitive?.contentOrNull,
+        _mtime = isoOf(t),
+        state = LibState(timeOffset = pos, duration = v["durationMs"].millis() ?: 0L, video_id = v["videoId"]?.jsonPrimitive?.contentOrNull ?: id),
+    )
+}
+
+/** Where the profile last was in each title it keeps to itself, newest first, finished and dismissed ones too. */
+internal fun privatePlacesOf(watching: JsonElement?): List<LibItem> =
+    storeItems(watching, "cw").mapNotNull { (key, e) -> placeOf(key, e) }
+        .sortedByDescending { it.first }.map { it.second }.distinctBy { it._id }
+
 /**
  * The profile's own Continue Watching (local-cw.ts entries), newest first, without finished or
  * dismissed ones. `watched` is the profile's sealed watched marks; it is asked for only when a
- * film's mark has to be looked up, so a list of episodes opens nothing more.
+ * film's mark has to be looked up, so a list of episodes opens nothing more. `point` is the
+ * watched point the profile chose for a title, if it did.
  */
-internal fun privateContinueOf(watching: JsonElement?, watched: () -> JsonElement?): List<LibItem> {
+internal fun privateContinueOf(watching: JsonElement?, point: (String) -> Double? = { null }, watched: () -> JsonElement?): List<LibItem> {
     val dismissed = storeItems(watching, "dismissed").mapValues { (_, e) -> e["t"].millis() ?: 0L }
     // A film marked watched hides its saved place unless it was played again after the mark.
     val filmMarks by lazy {
@@ -197,25 +219,13 @@ internal fun privateContinueOf(watching: JsonElement?, watched: () -> JsonElemen
         (storeItems(marks, "movies") + storeItems(marks, "flags")).mapValues { (_, e) -> e["t"].millis() ?: 0L }
     }
     return storeItems(watching, "cw").mapNotNull { (key, e) ->
-        val v = e["v"] as? JsonObject ?: return@mapNotNull null
-        val id = v["id"]?.jsonPrimitive?.contentOrNull ?: key
-        val t = v["t"].millis() ?: e["t"].millis() ?: 0L
+        val (t, item) = placeOf(key, e) ?: return@mapNotNull null
+        val id = item._id
         if ((dismissed[key] ?: dismissed[id] ?: -1L) >= t) return@mapNotNull null
-        val pos = v["positionMs"].millis() ?: 0L
-        val dur = v["durationMs"].millis() ?: 0L
-        if (pos <= 0) return@mapNotNull null
-        val type = v["type"]?.jsonPrimitive?.contentOrNull ?: "movie"
+        val place = item.state!!
         // Films follow the film rule (done at 90%, or marked watched); an episode keeps its card until 92%.
-        if (type == "movie") {
-            if (movieDoneWith(pos, dur, (filmMarks[id] ?: filmMarks[key] ?: -1L) >= t)) return@mapNotNull null
-        } else if (episodeDoneWith(pos, dur)) return@mapNotNull null
-        t to LibItem(
-            _id = id,
-            name = v["name"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-            type = type,
-            poster = v["poster"]?.jsonPrimitive?.contentOrNull,
-            _mtime = isoOf(t),
-            state = LibState(timeOffset = pos, duration = dur, video_id = v["videoId"]?.jsonPrimitive?.contentOrNull ?: id),
-        )
+        val done = if (item.type == "movie") movieDoneWith(place.timeOffset, place.duration, (filmMarks[id] ?: filmMarks[key] ?: -1L) >= t, point(id))
+            else episodeDoneWith(place.timeOffset, place.duration, point(id))
+        if (done) null else t to item
     }.sortedByDescending { it.first }.map { it.second }.distinctBy { it._id }
 }

@@ -187,6 +187,8 @@ internal fun Section(
     title: String, edge: androidx.compose.ui.unit.Dp = PageEdge, startIndex: Int = 0,
     /** The cards' ids and stage pictures, on a page that makes the next pictures ahead. */
     ahead: AheadCards? = null,
+    /** The addon the row comes from, said quietly after its name. */
+    from: String? = null,
     content: LazyListScope.() -> Unit,
 ) {
     // The row the focus is in says so: its heading brightens and a chevron comes after it, as the
@@ -208,6 +210,9 @@ internal fun Section(
                 "›", style = H.headline.copy(fontSize = 24.sp_()),
                 modifier = Modifier.padding(start = 8.dp, bottom = 2.dp).graphicsLayer { alpha = lit; translationX = (1f - lit) * -6.dp.toPx() },
             )
+            SoftSwap(from) { name ->
+                if (name != null) Text(name, style = H.body.copy(fontSize = 14.sp_(), color = H.dim), maxLines = 1, modifier = Modifier.padding(start = 12.dp, top = 3.dp))
+            }
         }
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides RowScroll) { LazyRow(
             state = state,
@@ -373,9 +378,9 @@ private fun FeaturePage(
                     Box(Modifier.onFocusChanged { if (it.hasFocus) { heroMode = true; Stage.ahead = aheadRows.around(null) } }) {
                         HeroCarousel(
                             slides, PageEdge, spot.modifier(HERO, first), shown = hero && !offstage, onFocus = { spot.left(HERO) }, onSlide = { slide = it },
-                            resumes = { m -> model.libraryItem(m.type, m.id, m.imdb_id)?.inProgress == true },
+                            resumes = { m -> model.partWay(m) != null },
                             onPlay = { m ->
-                                val left = model.libraryItem(m.type, m.id, m.imdb_id)?.takeIf { it.inProgress }
+                                val left = model.partWay(m)
                                 model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
                                 // A film goes straight to its sources; a series opens on its episodes,
                                 // unless one was left part-way: that one carries on.
@@ -618,7 +623,7 @@ private fun LazyListScope.metaRows(model: AppModel, rows: List<Row>, spot: Spot,
     items(rows, key = { it.title }) { row ->
         Box(Modifier.fadeAbove()) {
             val ahead = remember(row.items) { val l = row.items; AheadCards(l.map { it.id }) { l[it].spotlight().picture } }
-            Section(row.title, startIndex = spot.indexIn(row.title, row.items.map { it.id }), ahead = ahead) {
+            Section(row.title, startIndex = spot.indexIn(row.title, row.items.map { it.id }), ahead = ahead, from = addonLabel(row.title, row.addon).takeIf { model.addonNames }) {
                 items(row.items, key = { m -> m.id }) { m ->
                     val key = "${row.title}/${m.id}"
                     PreviewCard(m, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, label = false, opens = true, onFocus = { spot.left(key); model.cardFocused(m.id); onSpot(m.spotlight()) }) {

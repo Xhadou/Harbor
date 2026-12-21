@@ -38,6 +38,10 @@ internal fun holdsPlaceIn(item: LibItem, title: String, videoId: String): Boolea
     return at != null && at == episodeNumbers(videoId)
 }
 
+/** The episode an item's saved place is in, of a show's list. */
+internal fun episodeOf(item: LibItem, videos: List<Video>): Video? =
+    videos.firstOrNull { it.id == item.state?.video_id } ?: videos.firstOrNull { holdsPlaceIn(item, it.id, it.id) }
+
 /** Season and episode off the end of a video id, whichever id of the title it starts with. */
 private fun episodeNumbers(videoId: String): Pair<Int, Int>? {
     val parts = videoId.split(':')

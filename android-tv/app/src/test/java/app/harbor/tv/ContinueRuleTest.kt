@@ -48,27 +48,27 @@ class ContinueRuleTest {
         LibItem("tt1", "Title", type, removed = removed, temp = temp, state = LibState(timeOffset = offset, duration = hour, flaggedWatched = flagged))
 
     @Test fun theLibraryKeepsAPartPlayedFilmOnTheRow() {
-        assertTrue(item("movie", hour / 2, 0).inProgress)
+        assertTrue(item("movie", hour / 2, 0).inProgress(null))
     }
 
     @Test fun theLibraryDropsAFilmMarkedWatchedWithLittleProgress() {
-        assertFalse(item("movie", hour / 4, 1).inProgress)
+        assertFalse(item("movie", hour / 4, 1).inProgress(null))
     }
 
     @Test fun theLibraryDropsAFilmAtNinetyPercent() {
-        assertFalse(item("movie", (hour * 0.91).toLong(), 0).inProgress)
+        assertFalse(item("movie", (hour * 0.91).toLong(), 0).inProgress(null))
     }
 
     @Test fun theLibraryKeepsAFilmMarkedWatchedAtEightyPercent() {
-        assertTrue(item("movie", (hour * 0.8).toLong(), 1).inProgress)
+        assertTrue(item("movie", (hour * 0.8).toLong(), 1).inProgress(null))
     }
 
     @Test fun anEpisodeCardIsNotJudgedByTheFilmRule() {
-        assertTrue(item("series", hour / 4, 1).inProgress)
-        assertEquals(false, item("series", (hour * 0.96).toLong(), 0).inProgress)
+        assertTrue(item("series", hour / 4, 1).inProgress(null))
+        assertEquals(false, item("series", (hour * 0.96).toLong(), 0).inProgress(null))
     }
 
     @Test fun aFilmWithNoPlaceSavedIsNotOnTheRow() {
-        assertFalse(item("movie", 0, 0).inProgress)
+        assertFalse(item("movie", 0, 0).inProgress(null))
     }
 }

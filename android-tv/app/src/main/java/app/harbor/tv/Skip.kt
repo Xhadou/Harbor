@@ -157,10 +157,34 @@ internal val SkipSegment.key get() = "${kind.name}:$startMs:$endMs"
 /** The segments auto-skipped in this playback. */
 internal class SkippedSegments {
     private val keys = mutableSetOf<String>()
-    /** True the first time only. */
-    fun first(s: SkipSegment) = keys.add(s.key)
-    operator fun contains(s: SkipSegment) = s.key in keys
+    private val undone = mutableListOf<SkipSegment>()
+    /** True the first time only, and never for one the viewer went back to. */
+    fun first(s: SkipSegment) = s !in this && keys.add(s.key)
+    operator fun contains(s: SkipSegment) = s.key in keys || undone.any { it.sameAs(s) }
+    /** The viewer took the skip back: from now on the segment only offers its button, under any source's times. */
+    fun undo(s: SkipSegment) { undone += s }
+
+    private fun SkipSegment.sameAs(o: SkipSegment) =
+        kind == o.kind && preview == o.preview && startMs < o.endMs && o.startMs < endMs
 }
+
+/** How long "Undo skip" stays. */
+internal const val UNDO_SKIP_MS = 4_000L
+
+/** A skip that can be taken back: what was jumped, and where the viewer was. */
+internal data class SkipUndo(val segments: List<SkipSegment>, val backToMs: Long)
+
+/**
+ * The undo after skipping [s] from [fromMs]. A skip that runs straight into the next one (a recap,
+ * then the intro) while the last could still be taken back is one jump to the viewer, so its undo
+ * goes back to before both.
+ */
+internal fun undoAfter(s: SkipSegment, fromMs: Long, showing: SkipUndo?): SkipUndo =
+    if (showing != null && fromMs - showing.segments.last().endMs in 0..CHAINED_MS) SkipUndo(showing.segments + s, showing.backToMs)
+    else SkipUndo(listOf(s), fromMs)
+
+/** A second skip this soon after the first landed is the same jump. */
+private const val CHAINED_MS = 1_500L
 
 /** The button shows unless the kind is skipped by itself; seeking back into a skipped one brings it. */
 internal fun skipButtonWanted(s: SkipSegment, settings: SkipSettings, skipped: SkippedSegments) =

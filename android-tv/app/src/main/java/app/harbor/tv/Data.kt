@@ -88,9 +88,12 @@ data class LibItem(
 
     // A title watched without adding it to the library is stored removed + temp (Stremio's own
     // rule, and the Mac's isCwMember): it still belongs in Continue Watching.
-    val inProgress: Boolean
-        get() = (!removed || temp) && (state?.timeOffset ?: 0) > 0 &&
-            if (type == "movie") !movieDoneWith(state!!.timeOffset, state.duration, state.flaggedWatched > 0) else progress < 0.95f
+    /** Left part-way, short of the profile's watched `point` where it chose one. */
+    fun inProgress(point: Double?): Boolean = (!removed || temp) && (state?.timeOffset ?: 0) > 0 && when {
+        type == "movie" -> !movieDoneWith(state!!.timeOffset, state.duration, state.flaggedWatched > 0, point)
+        point != null -> !positionFinished(state!!.timeOffset, state.duration, point)
+        else -> progress < 0.95f
+    }
 
     val mtimeMs: Long
         get() = isoMs(_mtime)
@@ -108,6 +111,8 @@ data class Video(
     val released: String? = null,
 ) {
     val label: String get() = title ?: name ?: "Episode $episode"
+    /** How watched episodes are listed. */
+    val key: String get() = "$season:$episode"
 }
 
 @Serializable
@@ -493,8 +498,9 @@ object Stremio {
      * and a series episode is ticked in the item's watched field when `videos` is the series'
      * episode list. Edits the stored library item when there is one, so fields this app does
      * not model survive, and keeps its library membership: playing a title never adds it.
+     * With a watched `point` chosen, that is the one mark for both watched and finished.
      */
-    suspend fun saveProgress(authKey: String, type: String, id: String, name: String, poster: String?, videoId: String, offsetMs: Long, durationMs: Long, videos: List<Video>?) {
+    suspend fun saveProgress(authKey: String, type: String, id: String, name: String, poster: String?, videoId: String, offsetMs: Long, durationMs: Long, videos: List<Video>?, point: Double?) {
         val now = java.time.Instant.now().toString()
         val existing = call("datastoreGet", buildJsonObject {
             put("authKey", authKey)
@@ -508,8 +514,8 @@ object Stremio {
         val series = type != "movie"
         val prevVideo = (old["video_id"] as? JsonPrimitive)?.contentOrNull
         val videoChanged = prevVideo != null && prevVideo != videoId
-        val nowFlagged = ratio > WATCHED_RATIO
-        val meaningfulResume = offsetMs >= REWATCH_RESUME_MS && ratio < WATCHED_RATIO
+        val nowFlagged = countsAsWatched(offsetMs, durationMs, point)
+        val meaningfulResume = offsetMs >= REWATCH_RESUME_MS && ratio < (point ?: CW_WATCHED_RATIO)
         val prevFlagged = if (videoChanged || meaningfulResume) 0L else num("flaggedWatched")
         val timesWatched = if (nowFlagged && prevFlagged == 0L) num("timesWatched") + 1 else num("timesWatched")
         val watched = (old["watched"] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotEmpty() }
@@ -517,7 +523,7 @@ object Stremio {
         val ticked = if (nowFlagged && series && id.startsWith("tt") && !videos.isNullOrEmpty()) WatchedBits.withWatched(watched, videos, videoId) else null
         val state = JsonObject(BLANK_STATE + old + mapOf(
             "lastWatched" to JsonPrimitive(now),
-            "timeOffset" to JsonPrimitive(if (ratio >= CW_FINISHED_RATIO) 0 else offsetMs),
+            "timeOffset" to JsonPrimitive(if (positionFinished(offsetMs, durationMs, point)) 0 else offsetMs),
             "duration" to JsonPrimitive(durationMs),
             "video_id" to JsonPrimitive(videoId),
             "timeWatched" to JsonPrimitive(offsetMs),
@@ -662,8 +668,7 @@ object Stremio {
             set.takeIf { it.isNotEmpty() }
         }
 
-    /** Stremio's thresholds (stremio-core constants.rs): watched past 70%; a replay restarts the count. */
-    const val WATCHED_RATIO = 0.7
+    /** A replay restarts the count (stremio-core constants.rs). */
     private const val REWATCH_RESUME_MS = 45_000L
 
     private val BLANK_STATE: Map<String, JsonElement> = mapOf(

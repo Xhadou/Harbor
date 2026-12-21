@@ -248,6 +248,12 @@ internal fun PosterCard(title: String, poster: String?, progress: Float, width: 
 internal fun StreamList(model: AppModel, streams: List<Stream>?, title: String, modifier: Modifier = Modifier) {
     val first = remember { FocusRequester() }
     LaunchedEffect(streams) { if (!streams.isNullOrEmpty()) runCatching { first.requestFocus() } }
+    // Read as the list comes: what it is for is gone while the list slides away.
+    val (last, lastFor) = remember(streams) {
+        val d = model.stack.lastOrNull { it is Screen.Detail } as? Screen.Detail
+        val video = model.streamsFor
+        (if (d != null && video != null) model.lastSource(d, video) else null) to video
+    }
     when {
         streams == null -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // Placeholders the shape of the rows to come, while the addons answer.
@@ -258,7 +264,7 @@ internal fun StreamList(model: AppModel, streams: List<Stream>?, title: String, 
         else -> LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 24.dp)) {
             items(streams.size) { i ->
                 val s = streams[i]
-                StreamRow(s, best = i == 0 && s.playable, if (i == 0) Modifier.focusRequester(first) else Modifier) {
+                StreamRow(s, listOfNotNull("BEST FOR THIS TV".takeIf { i == 0 && s.playable }, lastPlayedMark(s, streams, last, lastFor)), if (i == 0) Modifier.focusRequester(first) else Modifier) {
                     s.url?.let { url ->
                         // Progress is saved under the library's own id, even when the meta came from another id.
                         val d = model.stack.lastOrNull { it is Screen.Detail } as? Screen.Detail
@@ -274,12 +280,12 @@ internal fun StreamList(model: AppModel, streams: List<Stream>?, title: String, 
 /**
  * One source: its resolution in a block on the left; then where it comes from, what it carries
  * (HDR, Atmos, codec) as small badges, the file's own name quietly under them; on the right its
- * size and seeders, and "Instant" where a debrid service already holds it. The first, ranked best
- * for this TV, says so.
+ * size and seeders, and "Instant" where a debrid service already holds it. [marks] stand over it:
+ * the first, ranked best for this TV, says so, as does the one last played.
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun StreamRow(s: Stream, best: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun StreamRow(s: Stream, marks: List<String>, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
     val tags = remember(s) { streamTags(s.name, s.detail) }
@@ -305,8 +311,8 @@ private fun StreamRow(s: Stream, best: Boolean, modifier: Modifier, onClick: () 
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            if (best) Text(
-                "BEST FOR THIS TV", maxLines = 1,
+            if (marks.isNotEmpty()) Text(
+                marks.joinToString("  ·  "), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 style = H.caption.copy(color = fg, fontSize = 10.sp_(), fontWeight = FontWeight.Bold, letterSpacing = androidx.compose.ui.unit.TextUnit(1.2f, androidx.compose.ui.unit.TextUnitType.Sp)),
                 modifier = Modifier.padding(bottom = 2.dp),
             )

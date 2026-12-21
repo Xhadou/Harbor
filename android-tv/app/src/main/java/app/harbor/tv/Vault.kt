@@ -325,6 +325,9 @@ class Vault(
     /** The profile's plain settings as its Mac syncs them (the `settings` section): never the machine's own. */
     fun settings(syncId: String): JsonObject? = docs["$syncId:settings"] as? JsonObject
 
+    /** How the profile's Home is arranged on its Mac (the `home` section, its homeRows). */
+    fun home(syncId: String): JsonObject? = docs["$syncId:home"] as? JsonObject
+
     /** A sealed setting of the profile, such as the TMDB key its Mac holds (vault-section.ts). */
     fun sealedSetting(syncId: String, field: String): String? =
         ((open(syncId, "vault") as? JsonObject)?.get("settings") as? JsonObject)?.get(field)
@@ -363,8 +366,11 @@ class Vault(
     }
 
     /** The profile's own Continue Watching (local-cw.ts entries), newest first, without finished or dismissed ones. */
-    fun privateContinue(syncId: String): List<LibItem> =
-        privateContinueOf(open(syncId, "sealed.watching")) { open(syncId, "sealed.watched") }
+    fun privateContinue(syncId: String, point: (String) -> Double?): List<LibItem> =
+        privateContinueOf(open(syncId, "sealed.watching"), point) { open(syncId, "sealed.watched") }
+
+    /** Where the profile last was in each title it keeps to itself, finished ones too. */
+    fun privatePlaces(syncId: String): List<LibItem> = privatePlacesOf(open(syncId, "sealed.watching"))
 
     private fun num(e: JsonElement?): Long? = (e as? JsonPrimitive)?.let { it.longOrNull ?: it.doubleOrNull?.toLong() }
 
@@ -377,9 +383,15 @@ class Vault(
      * changed ones. Again on a conflict. False when there is no Harbor account to write to; a
      * failure to send throws a [HarborException].
      */
-    suspend fun writeSettings(syncId: String, seed: () -> JsonObject, change: (JsonObject) -> JsonObject): Boolean {
+    suspend fun writeSettings(syncId: String, seed: () -> JsonObject, change: (JsonObject) -> JsonObject): Boolean =
+        writePlain("$syncId:settings", seed, change)
+
+    /** The same for the profile's `home` document. */
+    suspend fun writeHome(syncId: String, change: (JsonObject) -> JsonObject): Boolean =
+        writePlain("$syncId:home", { HOME_ROWS }, change)
+
+    private suspend fun writePlain(key: String, seed: () -> JsonObject, change: (JsonObject) -> JsonObject): Boolean {
         if (harbor.accountId == null) return false
-        val key = "$syncId:settings"
         var current: JsonObject? = sync.state().firstOrNull { it.jsonObject["key"]?.jsonPrimitive?.contentOrNull == key }?.jsonObject
         repeat(4) {
             val rev = current?.get("rev")?.jsonPrimitive?.longOrNull ?: 0L
@@ -492,7 +504,7 @@ class Vault(
         private const val KEYS = "account:vaultkeys"
         private const val LINK = "account:vaultlink"
         private const val LINK_TTL_MS = 15 * 60_000L
-        private val SECTIONS = listOf("vault", "sealed.library", "sealed.watching", "sealed.watched", "settings")
+        private val SECTIONS = listOf("vault", "sealed.library", "sealed.watching", "sealed.watched", "settings", "home")
         /** How long a shown code stays good; a new one is asked for a little before. */
         const val CODE_LIFETIME_MS = LINK_TTL_MS - 60_000L
     }

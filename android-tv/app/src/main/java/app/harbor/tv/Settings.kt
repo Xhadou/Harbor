@@ -102,9 +102,10 @@ class SettingsNav {
     /** Moves from the topics into the topic's page. */
     fun enter() { inPage = true; lastReturn = null }
 
-    fun open(step: SettingsStep, from: String? = null) {
+    /** Opens a page from the row [from]; the focus starts on its row [on], or its first. */
+    fun open(step: SettingsStep, from: String? = null, on: String? = null) {
         steps.add(step); openers.add(from)
-        inPage = true; lastReturn = null
+        inPage = true; lastReturn = on
     }
 
     /** Up one layer: a page to the one under it, the topic's page to the topics. False at the topics. */
@@ -118,7 +119,7 @@ class SettingsNav {
         return false
     }
 
-    /** The row that opened the page just left by [up], if it said. */
+    /** The row to put the focus on: the one that opened the page just left by [up], or where a page just opened starts. */
     fun returnKey(): String? = lastReturn
 
     /** A page's title as the path shows it, once what it is named after (a profile) is renamed. */

@@ -2,6 +2,7 @@ package app.harbor.tv
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
 
@@ -16,6 +17,9 @@ internal fun PlaybackPage(model: AppModel, at: SettingsStep?, nav: SettingsNav) 
         null -> PlaybackTop(model, nav)
         "skipping" -> SkippingPage(model)
         "sound" -> SoundPage(model)
+        "watched" -> WatchedPage(model, nav)
+        "watched-titles" -> WatchedPointPage(model, nav, TITLES_WATCHED)
+        "watched-anime" -> WatchedPointPage(model, nav, ANIME_WATCHED)
         else -> GonePage(nav)
     }
     SaveNote(model)
@@ -32,6 +36,7 @@ private fun PlaybackTop(model: AppModel, nav: SettingsNav) {
         LEADS, model.nextEpisodeLeadSec().takeIf { it in LEADS } ?: -1, ::leadLabel,
     ) { model.setSetting("nextEpisodeLeadSec" to JsonPrimitive(it)) }
     PageRow("Skipping", "Intros, recaps and credits", skippingSummary(model), nav, SettingsStep("skipping", "Skipping"))
+    PageRow("Counts as watched", "How far into something you have to be", watchedSummary(model), nav, SettingsStep("watched", "Counts as watched"))
     ChoiceRow("Picture", "How the picture fills the screen", Fit.entries, model.fit(), { it.label }) {
         model.setSetting("cropMode" to JsonPrimitive(it.key))
     }
@@ -91,6 +96,44 @@ private fun SkippingPage(model: AppModel) {
 
 /** The Mac's choices (intros-tab.tsx): 0 keeps it up for the whole part. */
 private val HIDE_AFTER = listOf(0, 5, 10, 15, 30)
+
+private fun watchedChoice(model: AppModel, field: String): Int? = watchedPercent(model.setting(field))?.let { Math.round(it).toInt() }
+
+private fun pointLabel(percent: Int?) = when (percent) {
+    null -> "Automatic"
+    100 -> "The very end"
+    else -> "$percent%"
+}
+
+private fun watchedSummary(model: AppModel): String {
+    val titles = watchedChoice(model, TITLES_WATCHED)
+    val anime = watchedChoice(model, ANIME_WATCHED)
+    return if (titles == anime) pointLabel(titles) else "${pointLabel(titles)}, anime ${pointLabel(anime).replaceFirstChar(Char::lowercase)}"
+}
+
+@Composable
+private fun WatchedPage(model: AppModel, nav: SettingsNav) {
+    val titles = pointLabel(watchedChoice(model, TITLES_WATCHED))
+    val anime = pointLabel(watchedChoice(model, ANIME_WATCHED))
+    PageRow("Films and shows", "", titles, nav, SettingsStep("watched-titles", "Films and shows"), on = titles)
+    PageRow("Anime", "Its endings and previews often start earlier", anime, nav, SettingsStep("watched-anime", "Anime"), on = anime)
+    SettingsNote("Past this point it's ticked and leaves Continue Watching. Anything short of it carries on from where you stopped. The same on every device.")
+}
+
+@Composable
+private fun WatchedPointPage(model: AppModel, nav: SettingsNav, field: String) {
+    val now = watchedChoice(model, field)
+    fun pick(percent: Int?) {
+        model.setSetting(field to (percent?.let(::JsonPrimitive) ?: JsonNull))
+        nav.up()
+    }
+    PointRow("Automatic", "Ticked after 70%, and leaves Continue Watching near the end", now == null) { pick(null) }
+    WATCHED_POINTS.forEach { p -> PointRow(pointLabel(p), if (p == 100) "Only when it has played out" else "", now == p) { pick(p) } }
+}
+
+@Composable
+private fun PointRow(label: String, about: String, chosen: Boolean, onPick: () -> Unit) =
+    SettingRow(label, about, if (chosen) "Chosen" else null, key = label, onClick = onPick)
 
 @Composable
 private fun SoundPage(model: AppModel) {

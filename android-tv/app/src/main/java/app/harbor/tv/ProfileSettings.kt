@@ -167,7 +167,7 @@ internal object MacDefaults {
         "seekForwardStepSec":10,"seekBackStepShortSec":3,"seekForwardStepShortSec":3,"shareWatchPresence":false,"playerEscExitsFullscreen":true,
         "playerConfirmLeave":true,"bigPictureButton":true,"bigPictureSound":"cinematic","bigPictureMosaic":true,"bigPictureBackdropZoom":true,
         "tabHotkeys":true,"audioNormalize":false,"audioProfile":"off","nextEpisodeLeadSec":-1,"endScreenLeadSec":-1,"endScreenCountdownSec":15,
-        "endScreenOnZero":"close","autoPlayNextEpisode":true,"stillWatching":false,"stillWatchingAfter":3,"keyboardPauseShowsControls":true,
+        "endScreenOnZero":"close","autoPlayNextEpisode":true,"animeWatchedThreshold":null,"nonAnimeWatchedThreshold":null,"stillWatching":false,"stillWatchingAfter":3,"keyboardPauseShowsControls":true,
         "hideWatchedInCatalogs":false,"hideWatchedInHero":false,"hideWatchedInMoreLikeThis":false,"moreLikeThisOnAiringSeries":false,
         "hideUnreleased":false,"localEpisodeSortDesc":false,"localReviewDismissedCount":0,"smoothScroll":false,"externalContinueWatching":false,
         "cwSources":{"library":true,"trakt":false,"simkl":false,"local":true,"publicmetadb":false},"cwClearProviderProgress":false,

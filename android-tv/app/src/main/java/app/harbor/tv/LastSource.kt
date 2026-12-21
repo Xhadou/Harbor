@@ -26,6 +26,16 @@ internal fun resumePick(streams: List<Stream>, last: LastSource?): Stream? {
         ?: playable.firstOrNull { last.bingeGroup != null && it.bingeGroup == last.bingeGroup && it.addon == last.addon }
 }
 
+/**
+ * What a list of sources says on the one [resumePick] would carry on with: the source this video
+ * was played from, or for another episode of the show, the release the last one played from.
+ */
+internal fun lastPlayedMark(s: Stream, streams: List<Stream>, last: LastSource?, videoId: String?): String? = when {
+    last == null || s !== resumePick(streams, last) -> null
+    s.url == last.url || last.videoId == videoId -> "LAST PLAYED"
+    else -> "SAME RELEASE AS LAST TIME"
+}
+
 /** Each profile's last source per title, on this TV: links are this TV's addons' own. */
 class SourceMemory(private val prefs: SharedPreferences) {
     private fun key(profile: String) = "sources.$profile"

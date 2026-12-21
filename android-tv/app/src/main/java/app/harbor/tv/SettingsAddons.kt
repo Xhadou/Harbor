@@ -38,6 +38,8 @@ private fun AddonsTop(model: AppModel, nav: SettingsNav) {
     PageRow("Installed", "Their order, their options, and removing one", addons.list?.size?.toString(), nav, SettingsStep("installed", "Installed"))
     PageRow("Add an addon", "From Stremio's catalogue, or by its address", null, nav, SettingsStep("add", "Add an addon"))
     PageRow("Sources", "Which come first, and which are left out", model.tvSettings.sources.quality.label, nav, SettingsStep("sources", "Sources"))
+    ToggleRow("Addon names", "Beside a row of titles: which addon it comes from", model.addonNames) { model.setAddonNames(it) }
+    SaveNote(model)
     SettingsNote(
         if (addons.stremio) "This profile's addons come from its Stremio account, on every device."
         else "Harbor keeps this profile's addons, on every device signed in to your Harbor account.",

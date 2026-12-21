@@ -37,4 +37,17 @@ class ScrobbleTest {
         assertEquals(emptyList<String>(), run { playing(0, 100_000); finished(100_000, 100_000) })
         assertEquals(emptyList<String>(), run { finished(3_500_000, 3_600_000) })
     }
+
+    @Test fun aChosenPointDecidesWhatIsSentAsWatched() {
+        val dur = 3_600_000L
+        fun end(point: Double?, at: Double): String {
+            val sent = mutableListOf<String>()
+            Scrobbler(point) { a, p -> sent += "$a ${p.toInt()}" }.apply { playing(0, dur); finished((dur * at).toLong(), dur) }
+            return sent.last()
+        }
+        assertEquals("stop 100", end(0.6, 0.6))
+        assertEquals("pause 59", end(0.6, 0.59))
+        assertEquals("pause 95", end(1.0, 0.95))
+        assertEquals("stop 100", end(1.0, 1.0))
+    }
 }

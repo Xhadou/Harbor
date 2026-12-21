@@ -115,10 +115,10 @@ fun <T> ChoiceRow(title: String, detail: String, options: List<T>, current: T, l
         onPick(options[(i + 1).mod(options.size)])
     }
 
-/** Opens a page under this one; [value] is its summary, shown before the ›. */
+/** Opens a page under this one; [value] is its summary, shown before the ›. [on] is the row the page starts on, if not its first. */
 @Composable
-fun PageRow(title: String, detail: String, value: String?, nav: SettingsNav, step: SettingsStep, key: String = title) =
-    SettingRow(title, detail, listOfNotNull(value, "›").joinToString("  "), key) { nav.open(step, from = key) }
+fun PageRow(title: String, detail: String, value: String?, nav: SettingsNav, step: SettingsStep, key: String = title, on: String? = null) =
+    SettingRow(title, detail, listOfNotNull(value, "›").joinToString("  "), key) { nav.open(step, from = key, on = on) }
 
 /** A heading over a few rows of a page. */
 @OptIn(ExperimentalTvMaterial3Api::class)

@@ -140,14 +140,15 @@ internal suspend fun splitEntry(media: MediaNode, target: Int, fetch: suspend (L
 
 /**
  * One playback's list updates: Watching once from 90 s, the episode once from 70% (the Mac's
- * TASTE_MIN_SEC and SYNC_RATIO).
+ * TASTE_MIN_SEC and SYNC_RATIO) or the watched `point` the profile chose.
  */
-class AnimeWatch(private val send: (ready: Boolean) -> Unit) {
+class AnimeWatch(point: Double? = null, private val send: (ready: Boolean) -> Unit) {
     private var sent = 0
+    private val share = point ?: CW_WATCHED_RATIO
 
     fun at(pos: Long, dur: Long) {
         if (pos < MIN_MS) return
-        if (dur > 0 && pos * 10 >= dur * 7) { if (sent < 2) { sent = 2; send(true) } }
+        if (dur > 0 && pos.toDouble() / dur >= share) { if (sent < 2) { sent = 2; send(true) } }
         else if (sent < 1) { sent = 1; send(false) }
     }
 

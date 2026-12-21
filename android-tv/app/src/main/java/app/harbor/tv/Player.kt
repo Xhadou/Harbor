@@ -3,6 +3,7 @@ package app.harbor.tv
 import androidx.compose.runtime.snapshotFlow
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
@@ -34,6 +35,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.Forward10
@@ -124,6 +126,9 @@ private enum class Phase { Up, Peek, Down }
 /** The Mac's timings (use-bp-player-chrome.ts). */
 private const val IDLE_UP_MS = 4_600L
 private const val PEEK_MS = 1_800L
+/** A second press sooner than this is the same press. */
+private const val DOUBLE_PRESS_MS = 400L
+private const val UNDO_LABEL = "Undo skip"
 /** Presses on the seek bar gather into one seek this long after the last (bp-player-scrub.tsx). */
 private const val COMMIT_MS = 420L
 private const val STEP_MS = 10_000L
@@ -283,14 +288,24 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     fun playNext() { next?.let { model.playEpisode(p, it) } }
     // Off, the Up Next card still offers the episode but nothing starts by itself (the Mac's autoPlayNextEpisode).
     val autoPlay = remember { model.autoPlayNext() }
-    val anime = remember { AnimeWatch { ready -> model.animeProgress(p, ready) } }
+    // The share of it that counts as watched, where the profile chose one.
+    val point = remember { model.watchedPoint(p.id) }
+    val anime = remember { AnimeWatch(point) { ready -> model.animeProgress(p, ready) } }
+    // Going on from the credits, or running out, sees the episode off: a point past where the
+    // credits start would otherwise never be reached.
+    val seenOff = remember { booleanArrayOf(false) }
+    fun moveOn() { seenOff[0] = true; playNext() }
+    fun reached(): Long {
+        val over = player.playbackState == Player.STATE_ENDED || (seenOff[0] && model.episodeFailed == null)
+        return if (point != null && over && player.duration > 0) player.duration else player.currentPosition
+    }
 
     DisposableEffect(Unit) {
         val save = {
-            model.saveProgress(p, player.currentPosition, player.duration.coerceAtLeast(0))
-            anime.at(player.currentPosition, player.duration.coerceAtLeast(0))
+            model.saveProgress(p, reached(), player.duration.coerceAtLeast(0))
+            anime.at(reached(), player.duration.coerceAtLeast(0))
         }
-        val scrobbler = Scrobbler { action, progress -> model.scrobble(p, action, progress) }
+        val scrobbler = Scrobbler(point) { action, progress -> model.scrobble(p, action, progress) }
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 clock.playing = isPlaying
@@ -328,7 +343,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             }
         }
         player.addListener(listener)
-        onDispose { scrub.flush(); save(); scrobbler.finished(player.currentPosition, player.duration.coerceAtLeast(0)); player.removeListener(listener); player.release() }
+        onDispose { scrub.flush(); save(); scrobbler.finished(reached(), player.duration.coerceAtLeast(0)); player.removeListener(listener); player.release() }
     }
     // The sleep timer's countdown: when it runs out, a pause with the controls up, as a press would.
     LaunchedEffect(Unit) {
@@ -403,7 +418,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         startedNext[0] = true
         when {
             model.sleepTimer.episodeEnded() -> { player.pause(); keptWatching = true; sleepNotice = "Stopped by the sleep timer"; wake() }
-            model.mayPlayOn() -> playNext()
+            model.mayPlayOn() -> moveOn()
             else -> { player.pause(); keptWatching = true; asking = true }
         }
     }
@@ -421,12 +436,31 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         if (segment != null && skipSettings.hideAfterSec > 0) { delay(skipSettings.hideAfterSec * 1000L); pastHide = true }
     }
     val skipFocus = remember { FocusRequester() }
+    // "Undo skip", in the button's place for a few seconds after a skip.
+    var undo by remember { mutableStateOf<SkipUndo?>(null) }
+    val undoSince = remember { longArrayOf(0L) }
     fun skip(s: SkipSegment) {
-        if (skipsToNext(s, clock.duration, next != null)) playNext()
-        else { player.seekTo(s.endMs); clock.position = s.endMs }
+        if (skipsToNext(s, clock.duration, next != null)) { moveOn(); return }
+        undo = undoAfter(s, player.currentPosition, undo)
+        undoSince[0] = System.currentTimeMillis()
+        player.seekTo(s.endMs); clock.position = s.endMs
     }
+    fun undoSkip() {
+        // The second press of a double press on Skip isn't one on the undo that took its place.
+        if (System.currentTimeMillis() - undoSince[0] < DOUBLE_PRESS_MS) return
+        val u = undo ?: return
+        u.segments.forEach(autoSkipped::undo)
+        undo = null
+        skippedNotice = null
+        player.seekTo(u.backToMs); clock.position = u.backToMs
+        if (clock.ended) player.play()
+    }
+    LaunchedEffect(undo) { if (undo != null) { delay(UNDO_SKIP_MS); undo = null } }
+    // Seeking somewhere else is the viewer's own move: there is nothing left to take back.
+    LaunchedEffect(scrub.pending != null) { if (scrub.pending != null) undo = null }
+    val undoShown = undo != null && !panelOpen && !upNext && !asking
     // Credits with a card are the card's: after Keep watching no pill offers them again.
-    val skipShown = segment.let { s ->
+    val skipShown = !undoShown && segment.let { s ->
         s != null && s != dismissed && skipButtonWanted(s, skipSettings, autoSkipped) && !cardStandsFor(s, plan) &&
             !pastHide && !panelOpen && !upNext && !clock.ended && !asking
     }
@@ -447,14 +481,15 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     }
     // The button takes focus as it comes, so OK skips; with the controls up, play keeps it.
     var skipFocused by remember { mutableStateOf(false) }
-    val skipShownNow by rememberUpdatedState(skipShown)
+    val pillShown = skipShown || undoShown
+    val skipShownNow by rememberUpdatedState(pillShown)
     suspend fun focusSkip() {
         // The pill attaches a frame or two after it is asked for.
         repeat(10) { if (skipFocused) return; runCatching { skipFocus.requestFocus() }; withFrameNanos { } }
     }
-    LaunchedEffect(skipShown) {
-        if (skipShown && phase != Phase.Up) focusSkip()
-        else if (!skipShown && skipFocused) runCatching { rootFocus.requestFocus() }
+    LaunchedEffect(pillShown) {
+        if (pillShown && phase != Phase.Up) focusSkip()
+        else if (!pillShown && skipFocused) runCatching { (if (phase == Phase.Up) playFocus else rootFocus).requestFocus() }
     }
     // Up puts focus on play/pause; away, the skip pill holds it while it shows, else the screen
     // itself, so no hidden button takes a key.
@@ -483,6 +518,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         // Back from the question leaves the player, as its second button does.
         asking -> { asking = false; false }
         panelOpen -> { panelOpen = false; true }
+        undoShown && phase == Phase.Down -> { undo = null; true }
         skipShown && phase == Phase.Down -> { dismissed = segment; true }
         upNext -> { keptWatching = true; runCatching { rootFocus.requestFocus() }; true }
         phase != Phase.Down -> { scrub.flush(); phase = Phase.Down; true }
@@ -634,7 +670,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
             next, model.meta, clock, visible = upNext, plan = plan,
             loading = model.episodeLoading == next.id,
             keepFocus = keepFocus,
-            onPlay = ::playNext,
+            onPlay = ::moveOn,
             onKeep = { keptWatching = true; runCatching { rootFocus.requestFocus() } },
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = PlayerEdge, bottom = 40.dp)
                 .onSizeChanged { cardHeight = it.height }
@@ -645,11 +681,12 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         val pillRise = with(LocalDensity.current) { (rootHeight - barTop - 40.dp.toPx() + 20.dp.toPx()).coerceAtLeast(0f) }
         val skipLift = animateFloatAsState(if (shown && barTop > 0f) pillRise else 0f, tween(if (shown) fx.fadeInMs + 120 else fx.fadeOutMs + 160), label = "skipLift")
         SkipPill(
-            label = segment?.kind?.label,
-            visible = skipShown,
+            label = if (undoShown) UNDO_LABEL else segment?.kind?.label,
+            icon = if (undoShown) Icons.AutoMirrored.Filled.Undo else Icons.Filled.FastForward,
+            visible = pillShown,
             focus = skipFocus,
             onFocused = { skipFocused = it },
-            onSkip = { segment?.let(::skip) },
+            onPress = { if (undoShown) undoSkip() else segment?.let(::skip) },
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = PlayerEdge, bottom = 40.dp)
                 .graphicsLayer { translationY = -skipLift.value },
         )
@@ -682,7 +719,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
 
         StillWatching(
             visible = asking, show = model.meta?.name, next = next,
-            onContinue = { asking = false; keptWatching = false; playNext() },
+            onContinue = { asking = false; keptWatching = false; moveOn() },
             onDone = { asking = false; model.back() },
         )
 
@@ -1018,13 +1055,13 @@ private fun UpNext(
     }
 }
 
-/** "Skip intro" at the bottom right, as the Mac's skip pill: it rises in, and holds its label while it fades out. */
+/** "Skip intro" at the bottom right, as the Mac's skip pill, then "Undo skip" in its place: it rises in, and holds its label while it fades out. */
 @Composable
-private fun SkipPill(label: String?, visible: Boolean, focus: FocusRequester, onFocused: (Boolean) -> Unit, onSkip: () -> Unit, modifier: Modifier) {
+private fun SkipPill(label: String?, icon: ImageVector, visible: Boolean, focus: FocusRequester, onFocused: (Boolean) -> Unit, onPress: () -> Unit, modifier: Modifier) {
     val fx = LocalFx.current
     val density = LocalDensity.current
-    var held by remember { mutableStateOf(label) }
-    if (visible && label != null) held = label
+    var held by remember { mutableStateOf(label.orEmpty() to icon) }
+    if (visible && label != null) held = label to icon
     val shown = animateFloatAsState(if (visible) 1f else 0f, tween(if (visible) fx.fadeInMs + 160 else fx.fadeOutMs + 120), label = "skipPill")
     val gone by remember { derivedStateOf { shown.value == 0f } }
     if (!visible && gone) return
@@ -1038,7 +1075,7 @@ private fun SkipPill(label: String?, visible: Boolean, focus: FocusRequester, on
             .focusProperties { canFocus = visible }
             .padding(8.dp),
     ) {
-        CardButton(held.orEmpty(), Icons.Filled.FastForward, primary = true, enabled = visible, modifier = Modifier.focusRequester(focus).onFocusChanged { onFocused(it.isFocused) }, onClick = onSkip)
+        CardButton(held.first, held.second, primary = true, enabled = visible, modifier = Modifier.focusRequester(focus).onFocusChanged { onFocused(it.isFocused) }, onClick = onPress)
     }
 }
 
@@ -1060,12 +1097,19 @@ private fun CardButton(label: String, icon: ImageVector, primary: Boolean, enabl
             .background(fill, shape)
             .onFocusChanged { focused = it.isFocused }
             .clickable(enabled = enabled, interactionSource = null, indication = null, onClick = onClick)
+            // Outside the padding: it clips, and the words need the room to rise.
+            .animateContentSize(tween(fx.fadeInMs + 60))
             .padding(start = 14.dp, end = 18.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Image(icon, null, Modifier.size(20.dp), colorFilter = ColorFilter.tint(ink))
-        Spacer(Modifier.width(8.dp))
-        Text(label, style = H.label.copy(color = ink, fontSize = 15.sp_()))
+        // New words change softly in place, and the button grows or shrinks to them.
+        SoftSwap(label to icon) { (words, picture) ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Image(picture, null, Modifier.size(20.dp), colorFilter = ColorFilter.tint(ink))
+                Spacer(Modifier.width(8.dp))
+                Text(words, style = H.label.copy(color = ink, fontSize = 15.sp_()), maxLines = 1, softWrap = false)
+            }
+        }
     }
 }
 
