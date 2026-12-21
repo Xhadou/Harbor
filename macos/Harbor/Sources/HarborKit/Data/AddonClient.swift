@@ -1,0 +1,74 @@
+import Foundation
+
+// Asking the installed addons and Cinemeta for titles, sources and subtitles (Data.kt `Stremio`'s
+// catalog, meta, streams and subtitles). Sources come unranked in the addons' order: the Mac ranks
+// them with StreamPipeline, not with the TV's device score.
+
+public struct AddonClient: Sendable {
+    private let http: HTTPClient
+
+    public init(http: HTTPClient = URLSessionHTTP()) { self.http = http }
+
+    public func catalog(_ base: String, type: String, id: String) async throws -> [Meta] {
+        let o = try await http.getObject("\(base)/catalog/\(type)/\(id).json")
+        return (o["metas"]?.array ?? []).compactMap(Meta.init(json:))
+    }
+
+    /// Meta from the addons that serve this id (TMDB-style library ids), anime-kitsu for a Kitsu
+    /// id, then Cinemeta; a `tmdb:` id that none serves is found in Cinemeta by its name.
+    public func meta(_ addons: [Addon], type: String, id: String, name: String) async throws -> Meta {
+        var last: Error?
+        for base in Stremio.metaBases(addons, type: type, id: id) {
+            do {
+                if let meta = try await http.getObject("\(base)/meta/\(type)/\(id).json")["meta"].flatMap(Meta.init(json:)) { return meta }
+                last = unexpectedAnswer()
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                last = error
+            }
+        }
+        if let search = Stremio.nameSearchPath(id: id, name: name) {
+            let hits = (try? await catalog(Stremio.cinemeta, type: type, id: search)) ?? []
+            if let hit = hits.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) {
+                return try await meta([], type: type, id: hit.id, name: "")
+            }
+        }
+        throw last ?? unexpectedAnswer()
+    }
+
+    /// Streams from every installed addon that serves this title, all asked at once, listed in the
+    /// addons' order. One that fails gives none.
+    public func streams(_ addons: [Addon], type: String, id: String) async -> [Stream] {
+        await fromEach(addons.filter { $0.serves("stream", type: type, id: id) }) { addon in
+            Stream.list(in: .object(try await http.getObject("\(addon.base)/stream/\(type)/\(id).json")), addon: addon.name)
+        }
+    }
+
+    /// Subtitles from every installed addon that serves them for this title or episode, once per file.
+    public func subtitles(_ addons: [Addon], type: String, id: String) async -> [AddonSubtitle] {
+        let all = await fromEach(addons.filter { $0.serves("subtitles", type: type, id: id) }) { addon in
+            AddonSubtitle.list(in: try await http.getObject("\(addon.base)/subtitles/\(type)/\(id).json")["subtitles"], addon: addon.name)
+        }
+        var seen = Set<String>()
+        return all.filter { seen.insert($0.url).inserted }
+    }
+
+    private func fromEach<T: Sendable>(_ addons: [Addon], _ ask: @escaping @Sendable (Addon) async throws -> [T]) async -> [T] {
+        await withTaskGroup(of: (Int, [T]).self) { group in
+            for (i, addon) in addons.enumerated() {
+                group.addTask {
+                    do {
+                        return (i, try await ask(addon))
+                    } catch {
+                        Log.data.info("\(addon.name, privacy: .public): \(Log.kind(error), privacy: .public)")
+                        return (i, [])
+                    }
+                }
+            }
+            var answers = [[T]](repeating: [], count: addons.count)
+            for await (i, list) in group { answers[i] = list }
+            return answers.flatMap { $0 }
+        }
+    }
+}
