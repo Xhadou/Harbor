@@ -13,7 +13,7 @@ public struct RootView: View {
         ZStack {
             Theme.canvas.ignoresSafeArea()
             screen
-                .id(screenKey)
+                .id("\(screenKey)-\(model.language)")
                 .transition(screenTransition)
             if let request = model.playback {
                 PlayerScreen(app: model, request: request)
@@ -24,6 +24,8 @@ public struct RootView: View {
         }
         .environment(\.windowWidth, width)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .environment(\.layoutDirection, model.language == "ar" ? .rightToLeft : .leftToRight)
+        .environment(\.locale, Locale(identifier: model.language))
         .preferredColorScheme(.dark)
         .tint(Theme.accent)
         .frame(minWidth: 960, minHeight: 600)

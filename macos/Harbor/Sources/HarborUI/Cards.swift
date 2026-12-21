@@ -79,7 +79,7 @@ struct PosterCard: View {
             HStack(spacing: 4) {
                 if watched {
                     Image(systemName: "checkmark").font(.system(size: 10, weight: .bold))
-                    Text(String(localized: "Watched"))
+                    Text(tr("Watched"))
                     if !parts.isEmpty { Text("·") }
                 }
                 Text(parts.joined(separator: " · "))
@@ -136,9 +136,9 @@ struct ContinueCard: View {
         let leftMs = max(0, item.durationMs - item.offsetMs)
         let minutes = Int((Double(leftMs) / 60_000).rounded(.up))
         let left = minutes >= 60
-            ? String(localized: "\(minutes / 60)h \(minutes % 60)m left")
-            : String(localized: "\(minutes)m left")
-        if let s = item.season, let e = item.episode { return "S\(s) E\(e) · \(left)" }
+            ? tr("{h}h {m}m left", ["h": minutes / 60, "m": minutes % 60])
+            : tr("{m}m left", ["m": minutes])
+        if let s = item.season, let e = item.episode { return tr("S{s} E{e}", ["s": s, "e": e]) + " · \(left)" }
         return left
     }
 }

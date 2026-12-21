@@ -61,6 +61,7 @@ public final class AppModel {
     /// Its progress goes to its own vault, not to a Stremio library it doesn't hold.
     @ObservationIgnored private(set) var privateWatching = true
     @ObservationIgnored private var library: [LibItem] = []
+    public private(set) var language: String
     @ObservationIgnored private(set) var settings: JSON.Object?
     @ObservationIgnored private var homeTask: Task<Void, Never>?
     @ObservationIgnored private var saveSeq = 0
@@ -68,6 +69,9 @@ public final class AppModel {
     public init(environment: [String: String] = ProcessInfo.processInfo.environment) {
         self.environment = environment
         let store = DefaultsStore()
+        let language = Words.normalize(environment["HARBOR_DEV_LANGUAGE"] ?? store.string("uiLanguage"))
+        self.language = language
+        Words.current = Self.words(language)
         let secrets = KeychainStore(service: AppPaths.bundleId)
         let service = HarborEnvironment.serviceURL(environment)
         let harbor = HarborAccount(store: store, secrets: secrets, api: service)
@@ -141,7 +145,7 @@ public final class AppModel {
             await refreshAccount()
             go(.who)
         } catch {
-            accountNote = (error as? HarborError)?.message ?? String(localized: "Something went wrong. Try again.")
+            accountNote = (error as? HarborError)?.message ?? tr("Something went wrong. Try again.")
         }
     }
 
@@ -272,6 +276,7 @@ public final class AppModel {
         homeLoading = true
         defer { homeLoading = false }
         settings = await profileSettings.read(p.syncId)
+        if let l = settings?["uiLanguage"]?.string { speak(l) }
         let source = holder(p)
         let key = await vault.stremioKey(source)
         activeKey = key
@@ -345,9 +350,15 @@ public final class AppModel {
 
     /// "Popular Movies", "Featured Series": Stremio's catalogue names say only what kind of list it is.
     static func rowTitle(_ c: Catalog) -> String {
-        let name = c.name.isEmpty ? String(localized: "Popular") : c.name
-        let kind = c.type == "movie" ? String(localized: "Movies") : String(localized: "Series")
-        return name.localizedCaseInsensitiveContains(kind) ? name : "\(name) \(kind)"
+        let words = Words.current
+        let name = c.name.isEmpty ? trKey("Popular") : c.name
+        let kind = c.type == "movie" ? trKey("Movies") : trKey("Series")
+        if name.localizedCaseInsensitiveContains(kind) { return words.text(name) }
+        let whole = "\(name) \(kind)"
+        _ = [trKey("Popular Movies"), trKey("Popular Series"), trKey("New"), trKey("Featured")]
+        let known = words.text(whole)
+        // English word order doesn't carry over, so an unknown pair is set side by side.
+        return words.language == "en" || known != whole ? known : "\(words.text(kind)) · \(words.text(name))"
     }
 
     /// For testing without a Settings screen yet: `HARBOR_DEV_ADDONS` (manifest addresses, comma
@@ -634,6 +645,21 @@ public final class AppModel {
     // MARK: Player settings the profile synced
 
     var skipSettings: SkipSettings { SkipSettings(settings: settings) }
+    /// The language picked in Harbor's settings, kept for the next launch's first screens.
+    func speak(_ code: String) {
+        let code = Words.normalize(environment["HARBOR_DEV_LANGUAGE"] ?? code)
+        guard code != language, playback == nil else { return }
+        Words.current = Self.words(code)
+        store.set(code, for: "uiLanguage")
+        withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { language = code }
+    }
+
+    private static func words(_ code: String) -> Words {
+        guard let folder = Bundle.main.resourceURL?.appending(path: "Strings") else { return Words(language: "en", table: [:], english: [:]) }
+        return Words(language: code, folder: folder)
+    }
+
+    var seekShortSec: Double { prefs.seekShortSec }
     var prefs: PlayerPrefs { PlayerPrefs(settings: settings) }
     var autoPlayNext: Bool { prefs.autoPlayNext }
     var nextEpisodeLeadSec: Int { prefs.nextEpisodeLeadSec }

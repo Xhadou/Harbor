@@ -24,6 +24,9 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin" "$app/Contents/MacOS/Harbor Native"
 [ -f "$repo/src-tauri/icons/icon.icns" ] && cp "$repo/src-tauri/icons/icon.icns" "$app/Contents/Resources/AppIcon.icns"
 
+mkdir "$app/Contents/Resources/Strings"
+for f in "$pkg"/Strings/??.json; do cp "$f" "$app/Contents/Resources/Strings/"; done
+
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

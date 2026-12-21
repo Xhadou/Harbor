@@ -11,7 +11,7 @@ struct HomeView: View {
     var heading: String?
     /// Continue Watching above the rows: Home and My Library.
     var withContinue = false
-    var empty = String(localized: "Nothing to show yet. Your addons' catalogues appear here.")
+    var empty = tr("Nothing to show yet")
 
     @State private var focus: CardID?
     @State private var byKeys = false
@@ -51,7 +51,7 @@ struct HomeView: View {
                     }
                     if showsContinue {
                         ShelfRowView(
-                            rowId: Self.continueRow, title: String(localized: "Continue Watching"), items: model.home.continueWatching,
+                            rowId: Self.continueRow, title: tr("Continue Watching"), items: model.home.continueWatching,
                             cell: wide, focus: focus, frames: frames, onHover: hover,
                             onPress: { item, _ in model.resume(item) },
                             card: { item, lit in ContinueCard(item: item, width: wide, lit: lit) })
@@ -93,14 +93,10 @@ struct HomeView: View {
                   let url = rows.first(where: { $0.id == f.row })?.items.first(where: { $0.id == f.item })?.backdrop else { return }
             ImageCache.shared.prefetch([url], pixels: ImageCache.bucket(TitleView.backdropWidth * 2))
         }
-        .focusable()
-        .focusEffectDisabled()
-        .focused($focused)
+        .holdsKeys($focused, when: model.pages.isEmpty, model: model)
         .onAppear {
-            focused = true
             Timing.mark("home painted (\(rows.count) rows, \(model.home.continueWatching.count) continue)")
         }
-        .onChange(of: model.pages.isEmpty) { _, empty in if empty { focused = true } }
         .onKeyPress(.leftArrow) { move(dx: -1, dy: 0) }
         .onKeyPress(.rightArrow) { move(dx: 1, dy: 0) }
         .onKeyPress(.upArrow) { move(dx: 0, dy: -1) }
@@ -195,13 +191,13 @@ struct HeroView: View {
                             model.open(item)
                         }
                     } label: {
-                        Label(String(localized: "Play"), systemImage: "play.fill")
+                        Label(tr("Play"), systemImage: "play.fill")
                     }
                     .buttonStyle(OnArtButton(primary: true))
                     Button {
                         model.open(item)
                     } label: {
-                        Label(String(localized: "More info"), systemImage: "info.circle")
+                        Label(tr("More info"), systemImage: "info.circle")
                     }
                     .buttonStyle(OnArtButton())
                 }

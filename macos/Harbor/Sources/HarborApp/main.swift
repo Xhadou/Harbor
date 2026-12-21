@@ -1,5 +1,6 @@
 import AppKit
 import HarborUI
+import HarborKit
 import SwiftUI
 
 /// Harbor, native: one window, the app's menus, and the account model behind every screen.
@@ -17,11 +18,11 @@ struct HarborApp: App {
         .defaultSize(width: 1440, height: 900)
         .commands {
             CommandGroup(replacing: .newItem) {}
-            CommandMenu(String(localized: "Profile")) {
-                Button(String(localized: "Switch profile")) { model.switchProfile() }
+            CommandMenu(tr("Profile")) {
+                Button(tr("Switch profile")) { model.switchProfile() }
                     .keyboardShortcut("p", modifiers: [.command, .shift])
                     .disabled(model.active == nil)
-                Button(String(localized: "Reload")) { model.refreshHome() }
+                Button(tr("Reload")) { model.refreshHome() }
                     .keyboardShortcut("r", modifiers: .command)
                     .disabled(model.active == nil)
             }

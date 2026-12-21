@@ -1,0 +1,36 @@
+{
+ "Play S{s}:E{e}": {
+  "ar": "تشغيل م{s}:ح{e}",
+  "zh": "播放 S{s}:E{e}",
+  "fr": "Lire S{s}:E{e}",
+  "de": "S{s}:E{e} abspielen",
+  "hi": "S{s}:E{e} चलाएँ",
+  "id": "Putar S{s}:E{e}",
+  "it": "Riproduci S{s}:E{e}",
+  "ja": "S{s}:E{e}を再生",
+  "ko": "S{s}:E{e} 재생",
+  "pl": "Odtwórz S{s}:O{e}",
+  "pt": "Reproduzir T{s}:E{e}",
+  "ru": "Воспроизвести S{s}:E{e}",
+  "es": "Reproducir T{s}:E{e}",
+  "tr": "S{s}:E{e} oynat",
+  "vi": "Phát M{s}:T{e}"
+ },
+ "Track {n}": {
+  "ar": "المسار {n}",
+  "zh": "轨道 {n}",
+  "fr": "Piste {n}",
+  "de": "Spur {n}",
+  "hi": "ट्रैक {n}",
+  "id": "Trek {n}",
+  "it": "Traccia {n}",
+  "ja": "トラック{n}",
+  "ko": "트랙 {n}",
+  "pl": "Ścieżka {n}",
+  "pt": "Faixa {n}",
+  "ru": "Дорожка {n}",
+  "es": "Pista {n}",
+  "tr": "Parça {n}",
+  "vi": "Bản âm thanh {n}"
+ }
+}

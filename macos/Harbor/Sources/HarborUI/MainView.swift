@@ -21,6 +21,8 @@ struct MainView: View {
         NavigationSplitView(columnVisibility: $columns) {
             Sidebar(model: model)
                 .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 300)
+                // Only the toggle goes while something plays: the window buttons stay with the player.
+                .toolbar(removing: model.playback == nil ? nil : .sidebarToggle)
         } detail: {
             // A reader, so nothing on a page can push the split view about: pages are given the
             // detail's size and never ask for one.
@@ -80,6 +82,7 @@ struct ZoomFromCard: ViewModifier, Animatable {
     let origin: CGRect
     let container: CGRect
     let art: String?
+    @Environment(\.layoutDirection) private var direction
 
     nonisolated var animatableData: Double {
         get { progress }
@@ -95,6 +98,7 @@ struct ZoomFromCard: ViewModifier, Animatable {
         let width = start.width + (full.width - start.width) * p
         let height = start.height + (full.height - start.height) * p
         content
+            .environment(\.layoutDirection, direction)
             .frame(width: full.width, height: full.height)
             .scaleEffect(max(width / max(full.width, 1), 0.01), anchor: .topLeading)
             .frame(width: width, height: height, alignment: .topLeading)
@@ -112,6 +116,37 @@ struct ZoomFromCard: ViewModifier, Animatable {
             .shadow(color: .black.opacity(0.5 * (1 - p)), radius: 20, y: 12)
             .offset(x: start.minX * (1 - p), y: start.minY * (1 - p))
             .frame(width: full.width, height: full.height, alignment: .topLeading)
+            .environment(\.layoutDirection, .leftToRight) // the rectangles are measured from the left
+    }
+}
+
+extension View {
+    /// The page on top has the keyboard: when it opens, when what covered it closes, and when the
+    /// player over it goes.
+    func holdsKeys(_ focused: FocusState<Bool>.Binding, when active: Bool, model: AppModel) -> some View {
+        modifier(HoldsKeys(focused: focused, active: active, playing: model.playback != nil))
+    }
+}
+
+private struct HoldsKeys: ViewModifier {
+    let focused: FocusState<Bool>.Binding
+    let active: Bool
+    let playing: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .focusable()
+            .focusEffectDisabled()
+            .focused(focused)
+            // Again on the next turns: a view still on its way out keeps the keyboard until it has gone.
+            .task(id: active && !playing) {
+                guard active && !playing else { return }
+                focused.wrappedValue = true
+                for wait in [60, 300] {
+                    guard (try? await Task.sleep(for: .milliseconds(wait))) != nil else { return }
+                    if !focused.wrappedValue { focused.wrappedValue = true }
+                }
+            }
     }
 }
 
@@ -146,9 +181,9 @@ struct Sidebar: View {
         HStack(spacing: 8) {
             if let p = model.active {
                 Menu {
-                    Button(String(localized: "Switch profile"), systemImage: "person.2", action: model.switchProfile)
+                    Button(tr("Switch profile"), systemImage: "person.2", action: model.switchProfile)
                     Divider()
-                    Button(String(localized: "Sign out"), systemImage: "rectangle.portrait.and.arrow.right") {
+                    Button(tr("Sign out"), systemImage: "rectangle.portrait.and.arrow.right") {
                         Task { await model.signOut() }
                     }
                 } label: {
@@ -185,9 +220,9 @@ struct PlaceView: View {
             case .shows: HomeView(model: model, frames: frames, rows: model.rows(for: .shows), hero: false, heading: Place.shows.title)
             case .library:
                 HomeView(model: model, frames: frames,
-                         rows: model.home.saved.isEmpty ? [] : [ShelfRow(id: "saved", title: String(localized: "Watchlist"), type: "", items: model.home.saved)],
+                         rows: model.home.saved.isEmpty ? [] : [ShelfRow(id: "saved", title: tr("Watchlist"), type: "", items: model.home.saved)],
                          heading: Place.library.title, withContinue: true,
-                         empty: String(localized: "What you watch and save shows up here."))
+                         empty: tr("Nothing saved yet. Add a title from any details page."))
             }
         }
         .id(model.place)

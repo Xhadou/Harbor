@@ -27,9 +27,9 @@ struct PlayerScreen: View {
             }
             if let error = state.error {
                 VStack(spacing: 10) {
-                    Text(String(localized: "This source didn't play.")).font(Typeface.heading)
+                    Text(tr("Harbor couldn't play this source")).font(Typeface.heading)
                     Text(error.message).font(Typeface.body).foregroundStyle(Theme.inkMuted)
-                    Button(String(localized: "common.back", defaultValue: "Back")) { model.close() }
+                    Button(tr("common.back")) { model.close() }
                 }
                 .padding(28)
                 .glassEffect(.regular, in: .rect(cornerRadius: Theme.panelRadius))
@@ -52,6 +52,8 @@ struct PlayerScreen: View {
             focused = true
             model.start()
         }
+        .onChange(of: model.controlsShown) { _, on in WindowButtons.show(on) }
+        .onDisappear { WindowButtons.show(true) }
         .onKeyPress(phases: [.down, .repeat, .up]) { press in key(press) }
     }
 
@@ -72,7 +74,7 @@ struct PlayerScreen: View {
             }
             if model.undo != nil {
                 Button { model.undoSkip() } label: {
-                    Label(String(localized: "Undo skip"), systemImage: "arrow.uturn.backward")
+                    Label(tr("Undo skip"), systemImage: "arrow.uturn.backward")
                         .font(.system(size: 13, weight: .semibold))
                         .padding(.horizontal, 16).frame(height: 36)
                 }
@@ -97,9 +99,9 @@ struct PlayerScreen: View {
 
     private func skipLabel(_ kind: SkipKind) -> String {
         switch kind {
-        case .intro: String(localized: "Skip Intro")
-        case .recap: String(localized: "Skip Recap")
-        case .outro: String(localized: "Skip Credits")
+        case .intro: tr("Skip Intro")
+        case .recap: tr("Skip Recap")
+        case .outro: tr("Skip Credits")
         }
     }
 
@@ -120,8 +122,8 @@ struct PlayerScreen: View {
         guard press.phase != .up else { return .ignored }
         let back = app.seekBackSec, forward = app.seekForwardSec
         switch press.key {
-        case .leftArrow: model.seek(by: shift ? -3 : -back)
-        case .rightArrow: model.seek(by: shift ? 3 : forward)
+        case .leftArrow: model.seek(by: shift ? -app.seekShortSec : -back)
+        case .rightArrow: model.seek(by: shift ? app.seekShortSec : forward)
         case .upArrow: model.volume(by: shift ? 50 : 5)
         case .downArrow: model.volume(by: shift ? -50 : -5)
         case .home: model.player.seek(to: 0)
@@ -164,6 +166,21 @@ struct PlayerScreen: View {
     }
 }
 
+/// The close, minimise and zoom buttons, which fade with the player's controls.
+@MainActor
+enum WindowButtons {
+    static func show(_ on: Bool) {
+        guard let window = NSApp.windows.first(where: { $0.title == "Harbor" }) else { return }
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = on ? 0.2 : 0.4
+            for kind in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+                window.standardWindowButton(kind)?.animator().alphaValue = on ? 1 : 0
+            }
+        }
+        if !on { NSCursor.setHiddenUntilMouseMoves(true) }
+    }
+}
+
 /// "Up next in 12s": the next episode, Play now, and a way to stay (skip-pill.tsx UpNextCard).
 struct UpNextCard: View {
     let title: TitleRef
@@ -180,14 +197,14 @@ struct UpNextCard: View {
                 .background(Theme.elevated)
                 .clipShape(.rect(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 4) {
-                Text(leftMs > 0 && countdownMs != nil ? String(localized: "Up next in \(Int((Double(leftMs) / 1000).rounded(.up)))s") : String(localized: "Up Next"))
-                    .font(Typeface.small.weight(.semibold)).foregroundStyle(Theme.inkMuted)
-                Text("S\(video.season) E\(video.episode) · \(video.label)")
+                Text(leftMs > 0 && countdownMs != nil ? tr("Up next in {s}s", ["s": Int((Double(leftMs) / 1000).rounded(.up))]) : tr("Up Next"))
+                    .font(Typeface.small.weight(.semibold)).foregroundStyle(.white.opacity(0.8))
+                Text(tr("S{s} E{e}", ["s": video.season, "e": video.episode]) + " · \(video.label)")
                     .font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(2)
-                Spacer(minLength: 6)
+                Spacer(minLength: 6).frame(maxHeight: 24)
                 HStack(spacing: 8) {
                     Button(action: play) {
-                        Label(String(localized: "Play now"), systemImage: "play.fill")
+                        Label(tr("Play now"), systemImage: "play.fill")
                             .font(.system(size: 12, weight: .semibold))
                             .padding(.horizontal, 12).frame(height: 28)
                             .foregroundStyle(.black)
@@ -198,13 +215,14 @@ struct UpNextCard: View {
                         Image(systemName: "xmark").font(.system(size: 11, weight: .bold)).frame(width: 28, height: 28)
                     }
                     .buttonStyle(.plain)
-                    .help(String(localized: "Cancel autoplay"))
+                    .help(tr("Cancel autoplay"))
                 }
             }
             .frame(width: 170, alignment: .leading)
         }
         .padding(12)
         .frame(width: 360, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
         .overlay(alignment: .bottom) {
             if let total = countdownMs, total > 0 {
                 GeometryReader { g in
@@ -229,7 +247,8 @@ struct ControlsOverlay: View {
         VStack(spacing: 0) {
             top
             Spacer()
-            bottom
+            // A timeline runs left to right in every language.
+            bottom.environment(\.layoutDirection, .leftToRight)
         }
     }
 
@@ -239,7 +258,7 @@ struct ControlsOverlay: View {
                 Image(systemName: "chevron.left").font(.system(size: 16, weight: .semibold)).frame(width: 36, height: 36).contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .help(String(localized: "common.back", defaultValue: "Back"))
+            .help(tr("common.back"))
             VStack(alignment: .leading, spacing: 2) {
                 Text(model.request.title.name).font(.system(size: 17, weight: .semibold))
                 if let line = subtitle { Text(line).font(Typeface.body).foregroundStyle(.white.opacity(0.7)) }
@@ -259,7 +278,7 @@ struct ControlsOverlay: View {
         var parts: [String] = []
         if let se = seasonEpisode(r.title.id, r.title.isMovie ? nil : r.videoId) {
             let name = r.meta?.videos.first { $0.id == r.videoId }?.label
-            parts.append("S\(se.season) E\(se.episode)" + (name.map { " · \($0)" } ?? ""))
+            parts.append(tr("S{s} E{e}", ["s": se.season, "e": se.episode]) + (name.map { " · \($0)" } ?? ""))
         }
         if let s = r.sourceLabel { parts.append(s) }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
@@ -281,17 +300,17 @@ struct ControlsOverlay: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: 22) {
-                    Button { model.seek(by: -model.seekBack) } label: { icon("gobackward.10") }.buttonStyle(.plain)
+                    Button { model.seek(by: -model.seekBack) } label: { icon(seekIcon("gobackward", model.seekBack)) }.buttonStyle(.plain)
                     Button { model.player.togglePause() } label: {
                         Image(systemName: state.paused ? "play.fill" : "pause.fill").font(.system(size: 28)).frame(width: 44, height: 44)
                             .contentTransition(.symbolEffect(.replace))
                     }
                     .buttonStyle(.plain)
-                    Button { model.seek(by: model.seekForward) } label: { icon("goforward.10") }.buttonStyle(.plain)
+                    Button { model.seek(by: model.seekForward) } label: { icon(seekIcon("goforward", model.seekForward)) }.buttonStyle(.plain)
                     if model.nextVideo != nil {
                         Button { model.playNext() } label: { icon("forward.end.fill") }
                             .buttonStyle(.plain)
-                            .help(String(localized: "Next episode"))
+                            .help(tr("Next episode"))
                     }
                 }
                 HStack(spacing: 14) {
@@ -311,6 +330,11 @@ struct ControlsOverlay: View {
         .background(LinearGradient(colors: [.clear, .black.opacity(0.25), .black.opacity(0.7)], startPoint: .top, endPoint: .bottom))
     }
 
+    /// The symbol with the step in it, where there is one for that many seconds.
+    private func seekIcon(_ base: String, _ seconds: Double) -> String {
+        [5, 10, 15, 30, 45, 60, 75, 90].contains(seconds) ? "\(base).\(Int(seconds))" : base
+    }
+
     private func icon(_ name: String) -> some View {
         Image(systemName: name).font(.system(size: 18, weight: .medium)).frame(width: 32, height: 32).contentShape(Rectangle())
     }
@@ -319,7 +343,7 @@ struct ControlsOverlay: View {
         let tracks = kind == .audio ? state.audioTracks : state.subtitleTracks
         return Menu {
             if kind == .sub {
-                Toggle(String(localized: "Off"), isOn: Binding(get: { !tracks.contains(where: \.selected) }, set: { _ in model.player.select(.sub, number: nil) }))
+                Toggle(tr("Off"), isOn: Binding(get: { !tracks.contains(where: \.selected) }, set: { _ in model.player.select(.sub, number: nil) }))
             }
             ForEach(tracks) { t in
                 Toggle(trackName(t), isOn: Binding(get: { t.selected }, set: { _ in model.player.select(kind, number: t.number) }))
@@ -332,25 +356,25 @@ struct ControlsOverlay: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .disabled(tracks.isEmpty)
-        .help(kind == .audio ? String(localized: "Audio") : String(localized: "Subtitles"))
+        .help(kind == .audio ? tr("Audio") : tr("Subtitles"))
     }
 
     private func trackName(_ t: Track) -> String {
         var parts: [String] = []
         let lang = langKey(t.lang)
-        parts.append(lang == "und" ? (t.title ?? String(localized: "Track \(t.number)")) : langName(lang))
-        if let title = t.title, lang != "und", !title.isEmpty, title.lowercased() != langName(lang).lowercased() { parts.append(title) }
+        parts.append(lang == "und" ? (t.title ?? tr("Track {n}", ["n": t.number])) : langName(lang, in: Locale(identifier: Words.current.language)))
+        if let title = t.title, lang != "und", !title.isEmpty, title.lowercased() != langName(lang, in: Locale(identifier: Words.current.language)).lowercased() { parts.append(title) }
         if let codec = t.codec { parts.append(codec.uppercased()) }
         if let ch = t.channels, t.kind == .audio { parts.append(TrackLabels.channelLabel(layout: nil, count: Double(ch))) }
-        if t.forced { parts.append(String(localized: "Forced")) }
-        if t.external { parts.append(String(localized: "External")) }
+        if t.forced { parts.append(tr("Forced")) }
+        if t.external { parts.append(tr("External")) }
         return parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private var speedMenu: some View {
         Menu {
             ForEach([0.5, 0.75, 1, 1.25, 1.5, 1.75, 2], id: \.self) { s in
-                Toggle(s == 1 ? String(localized: "Normal") : "\(s.formatted())×", isOn: Binding(get: { abs(state.speed - s) < 0.01 }, set: { _ in model.setSpeed(s) }))
+                Toggle(s == 1 ? tr("Normal") : "\(s.formatted())×", isOn: Binding(get: { abs(state.speed - s) < 0.01 }, set: { _ in model.setSpeed(s) }))
             }
         } label: {
             Text(abs(state.speed - 1) < 0.01 ? "1×" : "\(state.speed.formatted())×")
@@ -361,7 +385,7 @@ struct ControlsOverlay: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
-        .help(String(localized: "Speed"))
+        .help(tr("Speed"))
     }
 }
 

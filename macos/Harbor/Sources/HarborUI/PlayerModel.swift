@@ -216,7 +216,7 @@ final class PlayerModel {
             if let next = await app.playNext(after: current) {
                 load(next)
             } else {
-                notice = String(localized: "Couldn't find a source for the next episode.")
+                notice = tr("Could not find a source for the next episode.")
                 if state.ended { close() }
             }
             startingNext = false

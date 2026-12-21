@@ -33,25 +33,25 @@ struct SignInView: View {
         VStack(spacing: 32) {
             VStack(spacing: 18) {
                 HarborMark(size: 64)
-                Text(String(localized: "welcome.title", defaultValue: "Welcome to Harbor"))
+                Text(tr("welcome.title"))
                     .font(.system(size: 34, weight: .semibold))
                     .foregroundStyle(Theme.ink)
             }
             VStack(spacing: 20) {
                 Picker("", selection: $creating.animation(Motion.pick(Motion.quick, reduce: reduceMotion))) {
-                    Text(String(localized: "Sign in")).tag(false)
-                    Text(String(localized: "Create account")).tag(true)
+                    Text(tr("Sign in")).tag(false)
+                    Text(tr("Create account")).tag(true)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .frame(width: 260)
 
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(creating ? String(localized: "Create your Harbor account") : String(localized: "Sign in to Harbor"))
+                    Text(creating ? tr("Create your Harbor account") : tr("Sign in to Harbor"))
                         .font(Typeface.heading)
                         .foregroundStyle(Theme.ink)
-                    Text(creating ? String(localized: "Keep your settings and profiles in sync across your devices.")
-                                  : String(localized: "Sign in to pick up where you left off."))
+                    Text(creating ? tr("Keep your settings and profiles in sync across your devices.")
+                                  : tr("Sign in to pick up where you left off."))
                         .font(Typeface.body)
                         .foregroundStyle(Theme.inkMuted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -61,35 +61,35 @@ struct SignInView: View {
                 .transition(.opacity)
 
                 VStack(spacing: 12) {
-                    labelled(String(localized: "Username")) {
-                        TextField(String(localized: "yourname"), text: $username)
+                    labelled(tr("Username")) {
+                        TextField(tr("yourname"), text: $username)
                             .textContentType(.username)
                             .focused($field, equals: .username)
                             .onSubmit { field = .password }
                     }
                     if creating, !username.isEmpty, username.wholeMatch(of: Self.usernameRule) == nil {
-                        hint(String(localized: "3 to 24 letters, numbers, or underscores."))
+                        hint(tr("3 to 24 letters, numbers, or underscores."))
                     }
-                    labelled(String(localized: "Password")) {
-                        SecureField(creating ? String(localized: "At least 8 characters") : String(localized: "Your password"), text: $password)
+                    labelled(tr("Password")) {
+                        SecureField(creating ? tr("At least 8 characters") : tr("Your password"), text: $password)
                             .textContentType(creating ? .newPassword : .password)
                             .focused($field, equals: .password)
                             .onSubmit { creating ? (field = .again) : submit() }
                     }
                     if creating {
-                        labelled(String(localized: "Re-enter password")) {
+                        labelled(tr("Re-enter password")) {
                             SecureField("", text: $again)
                                 .textContentType(.newPassword)
                                 .focused($field, equals: .again)
                                 .onSubmit(submit)
                         }
                         .transition(.opacity.combined(with: .move(edge: .top)))
-                        if !again.isEmpty, again != password { hint(String(localized: "Passwords don't match.")) }
+                        if !again.isEmpty, again != password { hint(tr("Passwords don't match.")) }
                     }
                 }
 
                 if creating {
-                    Text(String(localized: "We'll show a one-time recovery key right after you sign up. Save it: it's the only way back in if you forget your password."))
+                    Text(tr("We'll show a one-time recovery key right after you sign up. Save it: it's the only way back in if you forget your password."))
                         .font(Typeface.small)
                         .foregroundStyle(Theme.inkSubtle)
                         .fixedSize(horizontal: false, vertical: true)
@@ -106,7 +106,7 @@ struct SignInView: View {
 
                 Button(action: submit) {
                     ZStack {
-                        Text(creating ? String(localized: "Create my account") : String(localized: "Sign in"))
+                        Text(creating ? tr("Create my account") : tr("Sign in"))
                             .opacity(model.busy ? 0 : 1)
                         if model.busy { ProgressView().controlSize(.small) }
                     }
@@ -169,8 +169,8 @@ struct RecoveryView: View {
         VStack(spacing: 24) {
             HarborMark(size: 56)
             VStack(spacing: 8) {
-                Text(String(localized: "Save your recovery key")).font(.system(size: 28, weight: .semibold)).foregroundStyle(Theme.ink)
-                Text(String(localized: "It's the only way back in if you forget your password. Harbor can't show it again."))
+                Text(tr("Your recovery key")).font(.system(size: 28, weight: .semibold)).foregroundStyle(Theme.ink)
+                Text(tr("Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around."))
                     .font(Typeface.lead).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center)
             }
             Text(code)
@@ -180,13 +180,13 @@ struct RecoveryView: View {
                 .padding(.horizontal, 24).padding(.vertical, 16)
                 .background(Theme.fillWell, in: .rect(cornerRadius: Theme.panelRadius))
             HStack(spacing: 12) {
-                Button(copied ? String(localized: "Copied") : String(localized: "Copy")) {
+                Button(copied ? tr("Copied") : tr("Copy")) {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(code, forType: .string)
                     copied = true
                 }
                 .controlSize(.large)
-                Button(String(localized: "I've saved it"), action: model.recoverySaved)
+                Button(tr("I've saved it"), action: model.recoverySaved)
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
                     .keyboardShortcut(.defaultAction)
@@ -230,10 +230,10 @@ struct WhoView: View {
     var body: some View {
         VStack(spacing: 40) {
             VStack(spacing: 10) {
-                Text(String(localized: "Who's watching?"))
+                Text(tr("Who's watching?"))
                     .font(.system(size: 40, weight: .medium))
                     .foregroundStyle(Theme.ink)
-                Text(String(localized: "Pick a profile to continue."))
+                Text(tr("Pick a profile to continue."))
                     .font(.system(size: 14))
                     .foregroundStyle(Theme.inkMuted)
             }
@@ -293,7 +293,7 @@ struct WhoView: View {
                                 .foregroundStyle(Theme.ink)
                                 .frame(width: 28, height: 28)
                                 .glassEffect(.regular, in: .circle)
-                                .accessibilityLabel(String(localized: "PIN"))
+                                .accessibilityLabel(tr("PIN"))
                         }
                     }
                     .scaleEffect(lit ? 1.04 : 1)
@@ -326,10 +326,10 @@ struct PinView: View {
         VStack(spacing: 28) {
             Avatar(profile: profile, size: 72)
             VStack(spacing: 8) {
-                Text(String(localized: "Enter \(profile.name)'s PIN"))
+                Text(tr("Enter {name}'s PIN", ["name": profile.name]))
                     .font(.system(size: 34, weight: .semibold))
                     .foregroundStyle(Theme.ink)
-                Text(String(localized: "Profile is locked. Enter the 4-digit PIN to continue."))
+                Text(tr("Profile is locked. Enter the 4-digit PIN to continue."))
                     .font(Typeface.lead)
                     .foregroundStyle(Theme.inkMuted)
             }
@@ -339,15 +339,15 @@ struct PinView: View {
             .offset(x: shake)
             ZStack {
                 if waitMs > 0 {
-                    Text(String(localized: "Too many tries. Try again in \(Int((Double(waitMs) / 1000).rounded(.up)))s."))
+                    Text(tr("Too many tries. Try again in {seconds}s.", ["seconds": Int((Double(waitMs) / 1000).rounded(.up))]))
                         .foregroundStyle(Theme.danger)
                 } else if wrong {
-                    Text(String(localized: "Wrong PIN")).foregroundStyle(Theme.danger)
+                    Text(tr("Wrong PIN")).foregroundStyle(Theme.danger)
                 }
             }
             .font(Typeface.body)
             .frame(height: 18)
-            Button(String(localized: "common.back", defaultValue: "Back"), action: model.cancelPin)
+            Button(tr("common.back"), action: model.cancelPin)
                 .buttonStyle(.plain)
                 .foregroundStyle(Theme.inkMuted)
                 .keyboardShortcut(.cancelAction)

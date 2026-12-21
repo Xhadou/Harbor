@@ -151,3 +151,16 @@ struct PlayerPrefsTests {
         #expect(p.defaultSpeed == 1 && p.volumeBoostMax == 4)
     }
 }
+
+struct SkipLookUpTests {
+    @Test func theFilesOwnChaptersStayWhenOtherSourcesAnswerLater() async {
+        let own = Chapters.skips([Chapter(0, "Cold open"), Chapter(30_000, "Opening titles"), Chapter(70_000, "The harbour at night")], durationMs: 300_000)
+        var seen: [[SkipSegment]] = []
+        for await merged in lookUp(key: "t", cache: SkipCache(), durationMs: 300_000, asks: { [
+            .chapters: { own.titled },
+            .chapterShapes: { own.shaped },
+            .skipDb: { try await Task.sleep(for: .milliseconds(50)); return SourceAnswer([SkipSegment(.recap, 4_000, 93_000)]) },
+        ] }) { seen.append(merged) }
+        #expect(seen.last == [SkipSegment(.intro, 30_000, 70_000)])
+    }
+}

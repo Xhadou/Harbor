@@ -83,6 +83,8 @@ struct TitleView: View {
     @State private var hovered: String?
     @FocusState private var focused: Bool
 
+    @State private var pastHero = false
+
     init(model: AppModel, ref: TitleRef, active: Bool) {
         self.model = model
         self.active = active
@@ -98,18 +100,26 @@ struct TitleView: View {
                 }
             }
             .scrollIndicators(.automatic)
+            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > $0.containerSize.height * 0.55 } action: { _, past in
+                withAnimation(Motion.quick) { pastHero = past }
+            }
             .onChange(of: focus) { _, f in
                 withAnimation(Motion.quick) { proxy.scrollTo(f < 0 ? "top" : "ep\(f)", anchor: .center) }
             }
         }
         .background(Theme.canvas)
+        .overlay(alignment: .top) {
+            // Past the picture, words fade out before they reach the back button.
+            LinearGradient(stops: [.init(color: Theme.canvas, location: 0), .init(color: Theme.canvas, location: 0.7), .init(color: Theme.canvas.opacity(0), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+                .frame(height: 128)
+                .opacity(pastHero ? 1 : 0)
+                .allowsHitTesting(false)
+        }
         .overlay(alignment: .topLeading) { BackButton(action: model.back) }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
-        .focusable()
-        .focusEffectDisabled()
-        .focused($focused)
-        .onAppear { focused = active }
-        .onChange(of: active) { _, on in if on { focused = true; Task { await title.refresh(model) } } }
+        .holdsKeys($focused, when: active, model: model)
+        .onChange(of: active) { _, on in if on { Task { await title.refresh(model) } } }
         .onChange(of: model.playback == nil) { _, closed in if closed && active { Task { await title.refresh(model) } } }
         .onKeyPress(.escape) { model.back(); return .handled }
         .onKeyPress(.upArrow) { move(-1) }
@@ -186,24 +196,24 @@ struct TitleView: View {
                         if await model.setWatched(m, video: nil, on: on) { withAnimation(Motion.quick) { title.filmWatched = on } }
                     }
                 } label: {
-                    Label(title.filmWatched ? String(localized: "Watched") : String(localized: "Mark watched"),
+                    Label(title.filmWatched ? tr("Watched") : tr("Mark watched"),
                           systemImage: title.filmWatched ? "checkmark" : "eye")
                 }
                 .buttonStyle(OnArtButton())
             }
             if title.failed {
-                Text(String(localized: "Couldn't load this title. Try again.")).font(Typeface.body).foregroundStyle(Theme.inkMuted)
+                Text(tr("Couldn't load this title.")).font(Typeface.body).foregroundStyle(Theme.inkMuted)
             }
         }
     }
 
     private var playLabel: String {
         if title.ref.isMovie {
-            return title.resumeMs(title.ref.id) != nil ? String(localized: "Resume") : String(localized: "Play")
+            return title.resumeMs(title.ref.id) != nil ? tr("Resume") : tr("Play")
         }
-        guard let o = title.opening else { return String(localized: "Play") }
+        guard let o = title.opening else { return tr("Play") }
         let s = o.episode.season, e = o.episode.episode
-        return o.resume ? String(localized: "Resume S\(s):E\(e)") : String(localized: "Play S\(s):E\(e)")
+        return o.resume ? tr("Resume S{s}:E{e}", ["s": s, "e": e]) : tr("Play S{s}:E{e}", ["s": s, "e": e])
     }
 
     private func playMain() {
@@ -241,7 +251,7 @@ struct TitleView: View {
     private var episodesSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 16) {
-                Text(String(localized: "Episodes")).font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.ink)
+                Text(tr("Episodes")).font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.ink)
                 Menu {
                     ForEach(title.seasons, id: \.self) { s in
                         Button(seasonName(s)) { withAnimation(Motion.quick) { title.season = s; focus = -1 } }
@@ -254,7 +264,7 @@ struct TitleView: View {
                 .tint(Theme.ink)
                 .fixedSize()
             }
-            Text(String(localized: "\(title.episodes.count) episodes"))
+            Text(tr("{n} episodes", ["n": title.episodes.count]))
                 .font(Typeface.small).foregroundStyle(Theme.inkSubtle)
                 .padding(.bottom, 8)
             LazyVStack(alignment: .leading, spacing: 0) {
@@ -268,7 +278,7 @@ struct TitleView: View {
         }
     }
 
-    private func seasonName(_ s: Int) -> String { s == 0 ? String(localized: "Specials") : String(localized: "Season \(s)") }
+    private func seasonName(_ s: Int) -> String { s == 0 ? tr("Specials") : tr("Season {n}", ["n": s]) }
 
     private func episodeRow(_ v: Video, index: Int) -> some View {
         let lit = (focus == index && active) || hovered == v.id
@@ -295,7 +305,7 @@ struct TitleView: View {
                     .clipShape(.rect(cornerRadius: 10))
                     .lift(lit, width: 200)
                     if seen {
-                        Label(String(localized: "Watched"), systemImage: "checkmark")
+                        Label(tr("Watched"), systemImage: "checkmark")
                             .font(Typeface.small)
                             .foregroundStyle(Theme.inkMuted)
                             .labelStyle(.titleAndIcon)
@@ -320,7 +330,7 @@ struct TitleView: View {
         .animation(lit ? Motion.liftIn : Motion.liftOut, value: lit)
         .contextMenu {
             if let m = title.meta {
-                Button(seen ? String(localized: "Mark unwatched") : String(localized: "Mark watched")) {
+                Button(seen ? tr("Mark as unwatched") : tr("Mark watched")) {
                     Task {
                         if await model.setWatched(m, video: v, on: !seen) {
                             withAnimation(Motion.quick) { if seen { title.watched.remove(v.key) } else { title.watched.insert(v.key) } }
@@ -332,9 +342,9 @@ struct TitleView: View {
     }
 
     private func meta(_ v: Video) -> String {
-        var parts = ["S\(v.season) E\(v.episode)"]
+        var parts = [tr("S{s} E{e}", ["s": v.season, "e": v.episode])]
         if let r = v.released, let ms = Optional(isoMs(r)), ms > 0 {
-            parts.append(Date(timeIntervalSince1970: Double(ms) / 1000).formatted(date: .abbreviated, time: .omitted))
+            parts.append(Date(timeIntervalSince1970: Double(ms) / 1000).formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: Locale(identifier: Words.current.language))))
         }
         return parts.joined(separator: " · ")
     }
@@ -366,7 +376,7 @@ struct BackButton: View {
         .glassEffect(.regular.interactive(), in: .circle)
         .padding(.leading, Theme.pageInset)
         .padding(.top, 52)
-        .help(String(localized: "common.back", defaultValue: "Back"))
+        .help(tr("common.back"))
         .keyboardShortcut("[", modifiers: .command)
     }
 }

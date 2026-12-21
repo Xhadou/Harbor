@@ -113,10 +113,10 @@ public enum Place: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .home: String(localized: "nav.home", defaultValue: "Home")
-        case .movies: String(localized: "nav.movies", defaultValue: "Movies")
-        case .shows: String(localized: "nav.shows", defaultValue: "Shows")
-        case .library: String(localized: "nav.library", defaultValue: "My Library")
+        case .home: tr("nav.home")
+        case .movies: tr("nav.movies")
+        case .shows: tr("nav.shows")
+        case .library: tr("nav.library")
         }
     }
 

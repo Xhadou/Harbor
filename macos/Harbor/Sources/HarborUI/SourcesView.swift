@@ -38,11 +38,7 @@ struct SourcesView: View {
         }
         .background(Theme.canvas)
         .overlay(alignment: .topLeading) { BackButton(action: model.back) }
-        .focusable()
-        .focusEffectDisabled()
-        .focused($focused)
-        .onAppear { focused = active }
-        .onChange(of: active) { _, on in if on { focused = true } }
+        .holdsKeys($focused, when: active, model: model)
         .onKeyPress(.escape) { model.back(); return .handled }
         .onKeyPress(.upArrow) { focus = max(focus - 1, 0); return .handled }
         .onKeyPress(.downArrow) { focus = min(focus + 1, max((ranked?.count ?? 1) - 1, 0)); return .handled }
@@ -61,10 +57,10 @@ struct SourcesView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(String(localized: "Sources")).font(Typeface.small.weight(.semibold)).foregroundStyle(Theme.inkSubtle).textCase(.uppercase)
+            Text(tr("Sources")).font(Typeface.small.weight(.semibold)).foregroundStyle(Theme.inkSubtle).textCase(.uppercase)
             Text(request.title.name).font(.system(size: 30, weight: .bold)).foregroundStyle(Theme.ink)
             if let v = request.episode {
-                Text("S\(v.season) E\(v.episode) · \(v.label)").font(Typeface.lead).foregroundStyle(Theme.inkMuted)
+                Text(tr("S{s} E{e}", ["s": v.season, "e": v.episode]) + " · \(v.label)").font(Typeface.lead).foregroundStyle(Theme.inkMuted)
             }
         }
     }
@@ -73,9 +69,8 @@ struct SourcesView: View {
         if let ranked {
             if ranked.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(String(localized: "No sources found")).font(Typeface.heading).foregroundStyle(Theme.ink)
-                    Text(String(localized: "None of your addons has this one. Add one that does in Settings › Addons."))
-                        .font(Typeface.body).foregroundStyle(Theme.inkMuted)
+                    Text(tr("No sources found")).font(Typeface.heading).foregroundStyle(Theme.ink)
+                    Text(request.title.name).font(Typeface.body).foregroundStyle(Theme.inkMuted)
                 }
                 .padding(.top, 24)
             } else {
@@ -88,7 +83,7 @@ struct SourcesView: View {
         } else {
             HStack(spacing: 10) {
                 ProgressView().controlSize(.small)
-                Text(String(localized: "Loading sources")).font(Typeface.body).foregroundStyle(Theme.inkMuted)
+                Text(tr("Searching sources…")).font(Typeface.body).foregroundStyle(Theme.inkMuted)
             }
             .padding(.top, 24)
         }
@@ -104,7 +99,7 @@ struct SourcesView: View {
                     HStack(spacing: 8) {
                         Text(facts.quality).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
                         if playedLast {
-                            Label(String(localized: "Played last"), systemImage: "clock.arrow.circlepath")
+                            Label(tr("Played last"), systemImage: "clock.arrow.circlepath")
                                 .font(Typeface.caption.weight(.semibold))
                                 .foregroundStyle(Theme.accent)
                         }
@@ -115,7 +110,7 @@ struct SourcesView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Label(String(localized: "Play"), systemImage: "play.fill")
+                Label(tr("Play"), systemImage: "play.fill")
                     .font(.system(size: 13, weight: .semibold))
                     .padding(.horizontal, 14).frame(height: 32)
                     .foregroundStyle(lit ? .black : Theme.ink)
