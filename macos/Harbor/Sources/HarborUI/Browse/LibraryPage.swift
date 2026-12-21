@@ -44,7 +44,7 @@ struct LibraryPage: View {
                 .background(alignment: .top) { KeyScroller(nav: nav, proxy: proxy) }
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .cardKeys(nav, focused: $focused, when: model.pages.isEmpty && !searching, model: model)
         .onAppear {
@@ -105,7 +105,7 @@ struct LibraryPage: View {
                 VStack(alignment: .leading, spacing: 36) {
                     ForEach(groups) { g in
                         let row = "\(session.libraryTab)-\(g.id)"
-                        VStack(alignment: .leading, spacing: 14) {
+                        VStack(alignment: .leading, spacing: CardSizes.headGap) {
                             if groups.count > 1 || session.libraryView.sort == .recent && session.libraryView.byDate {
                                 Text(Self.shown(g.title)).font(Typeface.heading).foregroundStyle(Theme.ink)
                             }

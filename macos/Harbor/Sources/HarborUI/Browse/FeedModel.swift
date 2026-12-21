@@ -45,7 +45,10 @@ final class FeedModel {
     /// How long the page waits to be whole before it shows what there is.
     private static let patience: TimeInterval = 3.5
 
-    init(_ loader: RowsLoader) { self.loader = loader }
+    /// The title under the id addons know it by: its logo is kept under that one.
+    @ObservationIgnored private let resolve: (TitleRef) async -> TitleRef
+
+    init(_ loader: RowsLoader, resolve: @escaping (TitleRef) async -> TitleRef = { $0 }) { self.loader = loader; self.resolve = resolve }
 
     func start() {
         guard running == nil else { return }
@@ -77,6 +80,16 @@ final class FeedModel {
         if state == .ready { withAnimation(Motion.screen) { rows = leading + rows.filter { r in !leading.contains { $0.key == r.key } } } }
     }
 
+    private func logos() {
+        Task { [weak self, resolve, hero] in
+            for (i, t) in hero.enumerated() where t.logoArt == nil {
+                let logo = await resolve(t).logoArt
+                guard let self, self.hero.indices.contains(i) else { return }
+                if let logo { withAnimation(Motion.quick) { self.hero[i].logo = logo } }
+            }
+        }
+    }
+
     private func take(_ page: BrowsePage) {
         if page.state == .loading, state == .loading, Date().timeIntervalSince(began) < Self.patience || page.rows.count < 3 { return }
         missing = page.missing.count
@@ -94,7 +107,7 @@ final class FeedModel {
             next = leading + next
         }
         if next != rows { rows = next }
-        if hero.isEmpty, !page.hero.isEmpty { hero = page.hero.prefix(8).map(TitleRef.init) }
+        if hero.isEmpty, !page.hero.isEmpty { hero = page.hero.prefix(8).map(TitleRef.init); logos() }
         let to: State = switch page.state {
         case .loading: next.isEmpty ? .loading : .ready
         case .ready: .ready

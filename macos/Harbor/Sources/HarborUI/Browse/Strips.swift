@@ -17,6 +17,8 @@ struct CardSizes: Equatable {
 
     static let words: CGFloat = 44
     static let gridGap: CGFloat = 20
+    /// From a row's name to its cards: enough that a lifted card stays clear of it.
+    static let headGap: CGFloat = 18
 
     init(width: CGFloat, windowWidth: CGFloat) {
         available = max(width - Theme.pageInset, 300)
@@ -299,14 +301,14 @@ struct RowPlaceholder: View {
     var count = 9
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: CardSizes.headGap) {
             Bar(width: 170, height: 13).frame(height: 22).padding(.leading, Theme.pageInset)
             HStack(alignment: .top, spacing: Theme.rowGap) {
                 ForEach(0..<count, id: \.self) { _ in CardPlaceholder(width: cell, picture: picture) }
             }
             .padding(.leading, Theme.pageInset)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
         .clipped()
         .accessibilityHidden(true)
     }

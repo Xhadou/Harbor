@@ -83,7 +83,7 @@ struct UnderPage<Content: View>: View {
         .background(Theme.canvas)
         .overlay(alignment: .top) { TopFade().opacity(scrolled ? 1 : 0) }
         .overlay(alignment: .topLeading) { BackButton(action: model.back) }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .cardKeys(nav, focused: focused, when: active, model: model, escape: model.back)
         .onAppear { nav.lines = lines }

@@ -48,7 +48,8 @@ private struct FeedBones: View {
             .padding(.bottom, -8)
             ForEach(0..<3, id: \.self) { _ in RowPlaceholder(cell: sizes.poster, picture: sizes.poster * 1.5) }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        // Both ends given, or the overflowing rows would widen it and stand centred.
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
         .clipped()
     }
 }
@@ -116,7 +117,7 @@ private struct FeedRows: View {
             }
         }
         .animation(Motion.quick, value: feed.state)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .cardKeys(nav, focused: $focused, when: model.pages.isEmpty, model: model)
         .onAppear {
@@ -147,7 +148,9 @@ private struct FeedRows: View {
     // MARK: Parts
 
     @ViewBuilder private func head(_ height: CGFloat) -> some View {
-        if feed.hero.isEmpty {
+        if feed.state == .loading {
+            Color.clear.frame(height: height)
+        } else if feed.hero.isEmpty {
             PageHeading(title: place.title).id("top")
         } else {
             HeroView(model: model, items: feed.hero, height: height, nav: nav)
@@ -203,8 +206,8 @@ private struct FeedRows: View {
         case .networks: tiles(e, tr("Top networks"), TileList.networks, sizes)
         case .collections:
             let id = "extra-\(e.rawValue)", picture = (sizes.wide * 9 / 16).rounded(), sagas = session.sagas
-            RowSlot(id: id, height: 22 + 14 + picture + 8 + CardSizes.words) {
-                VStack(alignment: .leading, spacing: 14) {
+            RowSlot(id: id, height: 22 + CardSizes.headGap + picture + 8 + CardSizes.words) {
+                VStack(alignment: .leading, spacing: CardSizes.headGap) {
                     RowHeading(title: tr("Collections"), all: { model.backToPlace(.collections) })
                     Strip(row: id, items: sagas.front, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words) { s, rect in
                         model.open(.saga(s.saga), from: rect.map { PageOrigin(rect: $0, art: sagas.art(s.saga), aspect: 9 / 16) })
@@ -215,8 +218,8 @@ private struct FeedRows: View {
             }
         case .people:
             let id = "extra-\(e.rawValue)", ranks = session.ranks
-            RowSlot(id: id, height: 22 + 14 + sizes.person + 10 + CardSizes.words) {
-                VStack(alignment: .leading, spacing: 14) {
+            RowSlot(id: id, height: 22 + CardSizes.headGap + sizes.person + 10 + CardSizes.words) {
+                VStack(alignment: .leading, spacing: CardSizes.headGap) {
                     RowHeading(title: tr("Top People"), all: { model.open(.people) })
                     Strip(row: id, items: ranks.front, nav: nav, cell: sizes.person, height: sizes.person + 10 + CardSizes.words, spacing: 20) { p, rect in
                         model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo, aspect: 1, round: true) })
@@ -231,8 +234,8 @@ private struct FeedRows: View {
 
     private func tiles(_ e: Extra, _ title: String, _ list: [TileList.Tile], _ sizes: CardSizes) -> some View {
         let id = "extra-\(e.rawValue)", height = TileCard.height(sizes.tile)
-        return RowSlot(id: id, height: 22 + 14 + height) {
-            VStack(alignment: .leading, spacing: 14) {
+        return RowSlot(id: id, height: 22 + CardSizes.headGap + height) {
+            VStack(alignment: .leading, spacing: CardSizes.headGap) {
                 RowHeading(title: title)
                 Strip(row: id, items: list, nav: nav, cell: sizes.tile, height: height) { t, rect in
                     model.open(.list(.filter(t.filter, kind: t.kind)), from: rect.map { PageOrigin(rect: $0, art: session.tiles.known(t.id), aspect: 0.68) })
@@ -264,8 +267,8 @@ struct TitleRow: View {
 
     var body: some View {
         let picture = sizes.poster * 1.5
-        RowSlot(id: row, height: 22 + 14 + picture + 8 + CardSizes.words, first: first) {
-            VStack(alignment: .leading, spacing: 14) {
+        RowSlot(id: row, height: 22 + CardSizes.headGap + picture + 8 + CardSizes.words, first: first) {
+            VStack(alignment: .leading, spacing: CardSizes.headGap) {
                 RowHeading(title: title, kicker: kicker, addon: addon, all: all)
                 Strip(row: row, items: items, nav: nav, cell: ranked ? RankCard.cell(sizes.poster) : sizes.poster, height: picture + 8 + CardSizes.words, more: more) { t, rect in
                     model.open(t, from: rect.map { posterOrigin(t, $0) })

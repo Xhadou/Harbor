@@ -209,7 +209,7 @@ struct PersonScreen: View {
             row("known", tr("Known For"), person.knownFor, sizes, first: true)
             row("best", tr("Top Performances"), person.best, sizes)
             if !person.others.isEmpty {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: CardSizes.headGap) {
                     RowHeading(title: tr("Often works with"))
                     Strip(row: "others", items: person.others, nav: nav, cell: sizes.person, height: sizes.person + 10 + CardSizes.words, spacing: 20) { p, rect in
                         model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo, aspect: 1, round: true) })

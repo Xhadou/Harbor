@@ -19,9 +19,9 @@ struct MainView: View {
     var body: some View {
         NavigationSplitView(columnVisibility: $columns) {
             Sidebar(model: model)
-                .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 300)
                 // Only the toggle goes while something plays: the window buttons stay with the player.
                 .toolbar(removing: model.playback == nil ? nil : .sidebarToggle)
+                .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 300)
         } detail: {
             // A reader, so nothing on a page can push the split view about: pages are given the
             // detail's size and never ask for one.

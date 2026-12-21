@@ -90,7 +90,7 @@ final class BrowseSession {
         case .kids: browsing.kids()
         default: browsing.discover(store: store, profile: profile.syncId, seen: seen)
         }
-        let f = FeedModel(loader)
+        let f = FeedModel(loader) { [weak self] t in await self?.resolved(t) ?? t }
         feeds[place] = f
         if place == .anime { shelves(into: f) }
         return f

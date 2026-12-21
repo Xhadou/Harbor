@@ -127,7 +127,7 @@ struct CalendarPage: View {
                 .background(alignment: .top) { KeyScroller(nav: nav, proxy: proxy) }
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .cardKeys(nav, focused: $focused, when: model.pages.isEmpty && day == nil, model: model)
         .onAppear { nav.lines = lines }

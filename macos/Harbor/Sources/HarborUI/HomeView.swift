@@ -35,7 +35,7 @@ struct HomeView: View {
             }
             .scrollIndicators(.automatic)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .cardKeys(nav, focused: $focused, when: model.pages.isEmpty, model: model)
         .onAppear {
@@ -63,7 +63,7 @@ struct ContinueRow: View {
     var body: some View {
         let items = model.home.continueWatching, picture = sizes.wide * 9 / 16
         if !items.isEmpty {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: CardSizes.headGap) {
                 RowHeading(title: tr("Continue Watching"))
                 Strip(row: Self.row, items: items, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words) { item, _ in model.resume(item) } card: { item, _, lit in
                     ContinueCard(item: item, width: sizes.wide, lit: lit)
@@ -186,6 +186,7 @@ struct TitlePlate: View {
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)
                 .frame(maxWidth: 640, alignment: .leading)
+                .transition(.opacity)
         }
     }
 }

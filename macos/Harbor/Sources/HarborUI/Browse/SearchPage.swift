@@ -209,7 +209,7 @@ struct SearchScreen: View {
             }
             if session.hasKey {
                 let n = tileColumns, w = ((sizes.available - Theme.pageInset - CGFloat(n - 1) * CardSizes.gridGap) / CGFloat(n)).rounded(.down)
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: CardSizes.headGap) {
                     Text(tr("Try a genre")).font(Typeface.heading).foregroundStyle(Theme.ink)
                     LazyVGrid(columns: Array(repeating: GridItem(.fixed(w), spacing: CardSizes.gridGap), count: n), alignment: .leading, spacing: CardSizes.gridGap) {
                         ForEach(TileList.genres) { t in
@@ -300,7 +300,7 @@ struct SearchScreen: View {
     @ViewBuilder private func all(_ sizes: CardSizes) -> some View {
         if let t = search.top { topMatch(t, sizes) }
         if !search.people.isEmpty {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: CardSizes.headGap) {
                 RowHeading(title: tr("People"))
                 Strip(row: "people", items: search.people, nav: nav, cell: sizes.person, height: sizes.person + 10 + CardSizes.words, spacing: 20) { p, rect in open(p, rect) } card: { p, _, lit in
                     PersonCard(name: p.name, caption: p.note, photo: p.photo, width: sizes.person, lit: lit)
@@ -334,7 +334,7 @@ struct SearchScreen: View {
 
     private func topMatch(_ t: TitleRef, _ sizes: CardSizes) -> some View {
         let poster: CGFloat = 132, tall = poster * 1.5
-        return VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: CardSizes.headGap) {
             Text(tr("Top match")).font(Typeface.heading).foregroundStyle(Theme.ink).frame(height: 22)
             CardButton(id: CardID(row: "top", item: "top"), nav: nav, press: { rect in
                 search.remember()

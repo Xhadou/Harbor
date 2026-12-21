@@ -130,7 +130,7 @@ struct CollectionsPage: View {
                 .background(alignment: .top) { KeyScroller(nav: nav, proxy: proxy) }
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .cardKeys(nav, focused: $focused, when: model.pages.isEmpty && !searching && model.editing == nil, model: model)
         .onAppear { nav.lines = lines }
@@ -152,7 +152,7 @@ struct CollectionsPage: View {
 
     @ViewBuilder private func mine(_ sizes: CardSizes) -> some View {
         let picture = (sizes.wide * 9 / 16).rounded()
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: CardSizes.headGap) {
             RowHeading(title: tr("Your collections"))
             if session.mine.isEmpty {
                 Button { model.editing = CollectionDraft() } label: {

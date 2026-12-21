@@ -355,7 +355,7 @@ struct TitleView: View {
     /// Who is in it. Without TMDB they are names alone, and lead nowhere.
     @ViewBuilder private func cast(_ sizes: CardSizes) -> some View {
         if let first = title.people.first {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: CardSizes.headGap) {
                 RowHeading(title: tr("Cast"))
                 if first.number == 0 {
                     Text(title.people.map(\.name).joined(separator: " · ")).font(Typeface.lead).foregroundStyle(Theme.inkMuted).padding(.horizontal, Theme.pageInset)

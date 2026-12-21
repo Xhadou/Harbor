@@ -1,3 +1,4 @@
+import AppKit
 import HarborKit
 import SwiftUI
 
@@ -34,7 +35,7 @@ struct SearchBox: ViewModifier {
                 .searchable(text: Bindable(search).text, placement: .toolbar, prompt: tr("Search"))
                 .searchFocused($focused)
                 .onSubmit(of: .search) { submit(search) }
-                .onChange(of: focused) { _, on in if on { model.openSearch() } else if model.searching { model.searching = false } }
+                .onChange(of: focused) { _, on in if on { PlainField.apply(); model.openSearch() } else if model.searching { model.searching = false } }
                 .onChange(of: model.searching) { _, on in if on != focused { focused = on } }
                 .onChange(of: search.text) { _, t in if !t.isEmpty, model.pages.last?.page != .search { model.openSearch() } }
                 .onChange(of: model.pages.contains { $0.page == .search }) { _, open in if !open { search.text = "" } }
@@ -48,6 +49,19 @@ struct SearchBox: ViewModifier {
         search.remember()
         let q = search.text.trimmingCharacters(in: .whitespaces)
         if let p = search.people.first(where: { $0.name.caseInsensitiveCompare(q) == .orderedSame }), search.top?.name.caseInsensitiveCompare(q) != .orderedSame { model.open(.person(p), from: nil) } else if let t = search.top ?? search.groups.first?.items.first { model.open(t) }
+    }
+}
+
+/// The system's search field without its blue: the ring goes, as the open page says the field has
+/// the keyboard, and the caret is the colour of the words.
+@MainActor private enum PlainField {
+    static func apply() {
+        for w in NSApp.windows {
+            for case let item as NSSearchToolbarItem in w.toolbar?.items ?? [] {
+                item.searchField.focusRingType = .none
+                (item.searchField.currentEditor() as? NSTextView)?.insertionPointColor = .white
+            }
+        }
     }
 }
 
