@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { WatchedNote } from "@/components/watched-mark";
 import { EpisodeReleaseCountdown } from "@/components/episode-release-countdown";
 import { Play } from "@/components/icons/play-filled";
 import { pickEpisodeName } from "@/lib/providers/tmdb";
@@ -64,11 +64,6 @@ export function BpEpisodeCard({
         <span className="absolute inset-0 flex items-center justify-center bg-[var(--bp-void)]/55 opacity-0 transition-opacity duration-[var(--bp-dur)] group-data-[bp-focus=true]:opacity-100 motion-reduce:transition-none">
           <Play size={26} className="fill-ink text-ink" strokeWidth={0} />
         </span>
-        {watched && (
-          <span className="absolute end-2 top-2 flex h-[22px] w-[22px] items-center justify-center rounded-full bg-[var(--bp-live)] text-[var(--bp-void)]">
-            <Check size={13} strokeWidth={3.2} />
-          </span>
-        )}
         {rating != null && settings.showEpisodeRating !== false && (
           <BpEpisodeRating value={rating} isImdb={!!fact?.ratingIsImdb} />
         )}
@@ -88,8 +83,10 @@ export function BpEpisodeCard({
         <span className="line-clamp-1 text-[clamp(13px,1.8vh,20.5px)] font-semibold text-ink">
           {name || epLabel}
         </span>
-        {facts.length > 0 && (
+        {(watched || facts.length > 0) && (
           <span className="line-clamp-1 text-[clamp(10.5px,1.35vh,15px)] font-medium tabular-nums text-ink-subtle">
+            {watched && <WatchedNote />}
+            {watched && facts.length > 0 && " · "}
             {facts.join(" · ")}
           </span>
         )}

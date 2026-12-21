@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { WatchedNote } from "@/components/watched-mark";
 import { Play } from "@/components/icons/play-filled";
 import type { Meta } from "@/lib/cinemeta";
 import type { KitsuEpisode } from "@/lib/providers/kitsu";
@@ -56,9 +56,8 @@ export function MovieEntryCard({
         {t("Play movie")}
       </span>
       {watched && (
-        <span className="absolute end-4 top-4 flex items-center gap-1.5 rounded-full bg-success/20 px-2.5 py-1 text-[12px] font-semibold text-success backdrop-blur-sm">
-          <Check size={13} strokeWidth={3} />
-          {t("Watched")}
+        <span className="absolute bottom-5 end-6 text-[13px] font-medium text-ink-muted drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
+          <WatchedNote />
         </span>
       )}
     </button>

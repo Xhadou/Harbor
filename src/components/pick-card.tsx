@@ -3,7 +3,8 @@ import { oneCardBadge } from "@/lib/card-one-badge";
 import { isMacDesktop } from "@/lib/platform";
 import { cardBadgeCaption } from "@/lib/card-badge-caption";
 import { heroFacts } from "@/lib/hero-facts";
-import { Bookmark, Check } from "lucide-react";
+import { Bookmark } from "lucide-react";
+import { WatchedMark, WatchedNote } from "@/components/watched-mark";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TopTenRibbon } from "@/components/top-ten-ribbon";
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
@@ -42,7 +43,7 @@ import {
 import { CustomHoverOverlay, customHoverPosterProps } from "./pick-card/custom-hover";
 import { ExpandingCardArtwork, useExpandingCard } from "./pick-card/use-expanding-card";
 import { PosterPreview, PosterPreviewUnder } from "./card-preview/poster-preview";
-import { smartPlayEpisode } from "@/lib/smart-play";
+import { smartPlayEpisode, titleInProgress } from "@/lib/smart-play";
 import { useCardPreview } from "./card-preview/use-card-preview";
 import { getCustomHover } from "@/lib/custom-hover";
 import {
@@ -132,10 +133,11 @@ const PosterCard = memo(function PosterCard({
     expandingCard.previewWidth,
     expandingCard.previews && !kids && (meta.type === "movie" || meta.type === "series"),
   );
+  const previewResumes = preview.present && titleInProgress(meta);
   // An anime's episode is picked on its own page, as on the hero.
   const previewPlay = isCardAnimeId(meta.id)
     ? undefined
-    : () => openPicker(meta, smartPlayEpisode(meta));
+    : () => openPicker(meta, smartPlayEpisode(meta), { resume: previewResumes });
   const previewMore = () => openMeta(meta, isCardAnimeId(meta.id) ? { exact: true } : undefined);
   const prepareWide = expandingCard.prepare;
   useEffect(() => {
@@ -191,6 +193,7 @@ const PosterCard = memo(function PosterCard({
     : null;
   // macOS: the art carries no score; it is a line under the title (when titles are shown).
   const scoreUnderTitle = mac && !kids && !settings.hidePosterTitles;
+  const showWatched = settings.showWatchedBadge && watched;
   const hasDub = mac ? onlyBadge === "dub" : dubbed;
   const hasStatusBadge = mac ? onlyBadge === "status" : statusBadge;
   const showAward = !mac || onlyBadge === "award";
@@ -640,6 +643,7 @@ const PosterCard = memo(function PosterCard({
             open={preview.open}
             foot={settings.hidePosterTitles}
             onPlay={previewPlay}
+            resumes={previewResumes}
             onMore={previewMore}
           />
         )}
@@ -747,15 +751,7 @@ const PosterCard = memo(function PosterCard({
               <Bookmark size={11} strokeWidth={2.6} fill="currentColor" />
             </span>
           )}
-          {settings.showWatchedBadge && watched && (
-            <span
-              className={`pointer-events-none absolute flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-white ring-1 ring-emerald-300/40 ${watchedPos}`}
-              title={t("Watched")}
-              aria-label={t("Watched")}
-            >
-              <Check size={12} strokeWidth={3} />
-            </span>
-          )}
+          {showWatched && !scoreUnderTitle && <WatchedMark className={watchedPos} />}
           {settings.showLocalLibraryBadge && inLocalLibrary && (
             <LocalDot
               title={t("In your local library")}
@@ -792,17 +788,35 @@ const PosterCard = memo(function PosterCard({
                 className="line-clamp-1 text-[11px] leading-tight text-ink-subtle"
                 title={reasonDetail}
               >
+                {scoreUnderTitle && showWatched && (
+                  <>
+                    <WatchedNote />
+                    {" · "}
+                  </>
+                )}
                 {reason}
               </p>
             ) : (
               scoreUnderTitle &&
-              cardBadges[0] && <p className="mac-card-caption">{cardBadgeCaption(cardBadges[0])}</p>
+              (showWatched || cardBadges[0]) && (
+                <p className="mac-card-caption">
+                  {showWatched && <WatchedNote />}
+                  {showWatched && cardBadges[0] && " · "}
+                  {cardBadges[0] && cardBadgeCaption(cardBadges[0])}
+                </p>
+              )
             )}
             {preview.present && (
               <span
                 className="mac-card-caption mac-under-facts"
                 data-open={preview.open ? "true" : undefined}
               >
+                {scoreUnderTitle && showWatched && (
+                  <>
+                    <WatchedNote />
+                    {" · "}
+                  </>
+                )}
                 {[cardBadges[0] ? cardBadgeCaption(cardBadges[0]) : null, ...heroFacts(meta)]
                   .filter(Boolean)
                   .join(" · ")}
@@ -810,7 +824,12 @@ const PosterCard = memo(function PosterCard({
             )}
           </div>
           {preview.present && (
-            <PosterPreviewUnder open={preview.open} onPlay={previewPlay} onMore={previewMore} />
+            <PosterPreviewUnder
+              open={preview.open}
+              onPlay={previewPlay}
+              resumes={previewResumes}
+              onMore={previewMore}
+            />
           )}
         </div>
       )}

@@ -1,3 +1,4 @@
+import { WatchedMark } from "@/components/watched-mark";
 import { useState } from "react";
 import { EpisodeReleaseCountdown } from "@/components/episode-release-countdown";
 import { Check, ChevronDown, Download, Hourglass, RotateCcw, X } from "lucide-react";
@@ -104,14 +105,7 @@ export function EpisodeRow({
               <EpisodeRatingBadge value={ratingVal} isImdb={imdbVal != null} />
             </span>
           )}
-          {watched && !isCurrent && (
-            <span
-              title={t("Watched")}
-              className="absolute end-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/55 text-emerald-400 ring-1 ring-white/15 backdrop-blur-sm"
-            >
-              <Check size={12} strokeWidth={3} />
-            </span>
-          )}
+          {watched && !isCurrent && <WatchedMark className="end-1 top-1" />}
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
           <div className="flex items-start justify-between gap-2">

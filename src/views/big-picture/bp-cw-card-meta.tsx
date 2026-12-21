@@ -1,5 +1,6 @@
+import { BpWatchedMark } from "./bp-card-state-marks";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
-import { Check, Clock } from "lucide-react";
+import { Clock } from "lucide-react";
 import { Play } from "@/components/icons/play-filled";
 import simklLogo from "@/assets/simkl.png";
 import traktLogo from "@/assets/trakt.svg";
@@ -317,13 +318,7 @@ export function BpCwCardBadges({ watched, newEpisode }: { watched: boolean; newE
       aria-hidden
       className="pointer-events-none absolute start-[clamp(11px,1.3vw,20px)] top-[clamp(11px,1.3vw,20px)] z-[1] flex items-center gap-[clamp(5px,0.5vw,9px)]"
     >
-      {watched && (
-        <span
-          className={`flex w-[clamp(21px,2.7vh,32px)] justify-center rounded-full border-transparent bg-[var(--color-ink)] text-[var(--color-canvas)] ${BADGE}`}
-        >
-          <Check className="h-[clamp(11px,1.4vh,17px)] w-auto" strokeWidth={3.2} />
-        </span>
-      )}
+      {watched && <BpWatchedMark label="" />}
       {newEpisode > 0 && (
         <span
           className={`flex rounded-sm border-transparent bg-[var(--color-ink)] px-[clamp(6px,0.62vw,11px)] text-[clamp(9.8px,1.22vh,14px)] font-bold leading-none tracking-[0.04em] text-[var(--color-canvas)] ${BADGE}`}

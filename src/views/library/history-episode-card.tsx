@@ -168,8 +168,8 @@ export function HistoryEpisodeCard({
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-canvas/80 to-transparent" />
           {entry.watched ? (
             <div className="absolute bottom-2 start-2 flex items-center gap-1.5 rounded-md bg-canvas/95 px-2 py-1 text-[11px]">
-              <RotateCcw size={11} strokeWidth={2.4} className="shrink-0 text-emerald-300" />
-              <span className="shrink-0 font-medium text-emerald-200">{t("Watched")}</span>
+              <RotateCcw size={11} strokeWidth={2.4} className="shrink-0 text-ink-muted" />
+              <span className="shrink-0 font-medium text-ink-muted">{t("Watched")}</span>
             </div>
           ) : remaining ? (
             <div className="absolute bottom-2 start-2 flex items-center gap-1.5 rounded-md bg-canvas/95 px-2 py-1 text-[11px]">

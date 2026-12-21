@@ -520,7 +520,7 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
                         </span>
                       ) : (
                         watchedAgo && (
-                          <span className="text-[11px] text-emerald-300/85">
+                          <span className="text-[11px] text-ink-subtle">
                             {t("Watched {ago}", { ago: watchedAgo })}
                           </span>
                         )

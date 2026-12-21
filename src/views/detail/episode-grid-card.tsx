@@ -1,5 +1,6 @@
 import { SoftDiv } from "@/components/soft-swap";
-import { CalendarClock, CalendarDays, Check, Info, RotateCcw } from "lucide-react";
+import { CalendarClock, CalendarDays, Info, RotateCcw } from "lucide-react";
+import { WatchedNote } from "@/components/watched-mark";
 import { EpisodeReleaseCountdown } from "@/components/episode-release-countdown";
 import { Play } from "@/components/icons/play-filled";
 import { HoverTooltip } from "@/components/hover-tooltip";
@@ -143,6 +144,12 @@ export function EpisodeGridCard({
             {g.filler && <FillerBadge />}
           </span>
           <span className="text-[11.5px] text-ink-subtle">
+            {watched && (
+              <>
+                <WatchedNote />
+                {" · "}
+              </>
+            )}
             {bidiIsolate(g.seasonLabel ? `${g.seasonLabel} · E${g.number}` : `E${g.number}`)}
             {g.runtime ? ` · ${bidiIsolate(t("{n} min", { n: g.runtime }))}` : ""}
             {airDate ? ` · ${bidiIsolate(airDate)}` : ""}
@@ -219,13 +226,7 @@ function StatusTag({
   runtime: number | null;
   t: T;
 }) {
-  if (watched)
-    return (
-      <span className="absolute bottom-2 end-2 flex items-center gap-1 rounded-md bg-canvas/90 px-1.5 py-0.5 text-[10.5px] font-semibold text-success">
-        <Check size={11} strokeWidth={3} />
-        {t("Watched")}
-      </span>
-    );
+  if (watched) return null;
   if (minsLeft > 0)
     return (
       <span className="absolute bottom-2 end-2 rounded-md bg-canvas/90 px-1.5 py-0.5 text-[10.5px] font-semibold text-accent">

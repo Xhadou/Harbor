@@ -1,3 +1,4 @@
+import { WatchedMark } from "@/components/watched-mark";
 import { SoftDiv } from "@/components/soft-swap";
 import { Check, ChevronDown, ListPlus } from "lucide-react";
 import { Play } from "@/components/icons/play-filled";
@@ -405,9 +406,7 @@ export function EpisodePicker({
                       {ep.episode}
                     </span>
                     {prog.watched && (
-                      <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-400/90 text-black ring-1 ring-black/20 transition-opacity duration-200 group-hover:opacity-0">
-                        <Check size={12} strokeWidth={3.2} />
-                      </span>
+                      <WatchedMark className="right-1 top-1 transition-opacity duration-200 group-hover:opacity-0" />
                     )}
                     {!prog.watched && prog.ratio > 0.02 && (
                       <div className="absolute inset-x-0 bottom-0 h-1 bg-black/50">

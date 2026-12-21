@@ -1,4 +1,5 @@
-import { Check, Eye } from "lucide-react";
+import { Eye } from "lucide-react";
+import { WatchedNote } from "@/components/watched-mark";
 import { HoverTooltip } from "@/components/hover-tooltip";
 import { useMemo, useCallback } from "react";
 import { DragStrip } from "@/components/drag-strip";
@@ -248,11 +249,6 @@ function AnimeEpisodeStripCard({
         <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-[11px] font-semibold text-ink transition-opacity group-hover:opacity-0">
           {ep.number}
         </span>
-        {progress.watched && (
-          <span className="absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-success/20 text-success backdrop-blur-sm transition-opacity group-hover:opacity-0">
-            <Check size={12} strokeWidth={3} />
-          </span>
-        )}
         {progress.ratio > 0.01 && (
           <div className="absolute inset-x-0 bottom-0 z-10 h-[3px] bg-black/55 transition-opacity group-hover:opacity-0">
             <div
@@ -277,6 +273,12 @@ function AnimeEpisodeStripCard({
             {ep.filler && <FillerBadge />}
           </span>
           <span className="text-[11.5px] text-ink-subtle">
+            {progress.watched && (
+              <>
+                <WatchedNote />
+                {" · "}
+              </>
+            )}
             {showSeason
               ? `S${ep.imdbSeason ?? ep.seasonNumber ?? 1} · E${ep.number}`
               : `E${ep.number}`}

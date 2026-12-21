@@ -231,6 +231,7 @@ test("both strip and grid information buttons pass the same playback payload as 
       animeSeasonKey: () => 1,
     },
     "@/lib/dates": { formatAirDate: (value) => value },
+    "@/components/watched-mark": { WatchedNote: () => null, WatchedMark: () => null },
     "@/lib/i18n": { useT: () => (value) => value },
     "./episode-grid": { EpisodeGrid: marker("grid") },
     "./badges": { FillerBadge: marker("filler"), UpcomingBadge: marker("upcoming") },

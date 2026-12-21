@@ -479,6 +479,7 @@ function loadGridCard(onReviews: () => void = () => {}) {
       "@/components/poster": { Poster: () => null },
       "@/lib/skip-intro": { prefetchSegments: () => {} },
       "@/lib/dates": { formatAirDate: () => "" },
+      "@/components/watched-mark": { WatchedNote: () => null, WatchedMark: () => null },
       "@/lib/i18n": {
         useT: () => (text: string, vars?: { n?: number }) =>
           text.replace("{n}", String(vars?.n ?? "")),

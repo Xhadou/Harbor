@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { WatchedNote } from "@/components/watched-mark";
 import { EpisodeReleaseCountdown } from "@/components/episode-release-countdown";
 import { Play } from "@/components/icons/play-filled";
 import { Poster } from "@/components/poster";
@@ -123,11 +123,6 @@ export function AnimeEpisodeRow({
               <EpisodeRatingBadge value={ep.rating} isImdb={!!ep.ratingIsImdb} />
             </span>
           )}
-          {progress.watched && (
-            <span className="absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-success/20 text-success backdrop-blur-sm">
-              <Check size={12} strokeWidth={3} />
-            </span>
-          )}
           {progress.ratio > 0.01 && (
             <div className="absolute inset-x-1 bottom-1 h-[3px] overflow-hidden rounded-full bg-black/55">
               <div
@@ -160,8 +155,13 @@ export function AnimeEpisodeRow({
                 .filter(Boolean)
                 .join("  ·  ")}
             </span>
-            {progress.watched && watchedAgo && (
-              <span className="text-success/90">· {t("Watched {ago}", { ago: watchedAgo })}</span>
+            {progress.watched && (
+              <span className="text-ink-muted">
+                ·{" "}
+                <WatchedNote>
+                  {watchedAgo ? t("Watched {ago}", { ago: watchedAgo }) : null}
+                </WatchedNote>
+              </span>
             )}
             {!progress.watched && progress.ratio > 0.01 && watchedAgo && (
               <span className="text-accent/85">

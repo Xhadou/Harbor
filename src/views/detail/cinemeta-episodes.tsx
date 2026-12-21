@@ -2,7 +2,8 @@ import { SoftDiv } from "@/components/soft-swap";
 import { getViewedSeason, setViewedSeason } from "@/lib/season-view-pref";
 import type { Season } from "@/lib/providers/tmdb";
 import { EpisodeReleaseCountdown } from "@/components/episode-release-countdown";
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { WatchedNote } from "@/components/watched-mark";
 import { Play } from "@/components/icons/play-filled";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -497,17 +498,18 @@ export function CinemetaEpisodeRow({
               <EpisodeRatingBadge value={imdbRating} isImdb />
             </span>
           )}
-          {watched && (
-            <span className="absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-accent text-canvas shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
-              <Check size={13} strokeWidth={3} />
-            </span>
-          )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <h4 className="truncate text-[16px] font-semibold text-ink">
             {ep.name || ep.title || formatAired(aired) || t("Episode {n}", { n: epNumber })}
           </h4>
           <p className="text-[12px] text-ink-subtle">
+            {watched && (
+              <>
+                <WatchedNote />
+                {"  ·  "}
+              </>
+            )}
             {[
               ep.season != null ? `S${ep.season} E${epNumber}` : null,
               runtime ? t("{n} min", { n: runtime }) : null,

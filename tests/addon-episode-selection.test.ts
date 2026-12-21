@@ -69,6 +69,7 @@ function harness(layout: "list" | "grid" | "strip", videos: NonNullable<Meta["vi
     "@/lib/local-library/use-series-play": {
       useLocalAwareSeriesPlay: () => (input: any) => picked.push(input),
     },
+    "@/components/watched-mark": { WatchedNote: () => null, WatchedMark: () => null },
     "@/lib/i18n": { useT: () => (key: string) => key },
     "./episode-download-button": { EpisodeDownloadButton: "EpisodeDownloadButton" },
     "./episode-reviews-dialog": { EpisodeReviewsButton: "EpisodeReviewsButton" },

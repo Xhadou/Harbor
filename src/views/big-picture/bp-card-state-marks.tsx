@@ -89,6 +89,19 @@ export function BpStateCircle({ label, children }: { label: string; children: Re
   );
 }
 
+/** A bare tick, with only enough shade behind it to be read on a bright poster. */
+export function BpWatchedMark({ label }: { label: string }) {
+  return (
+    <span
+      className="flex h-[1em] w-[1em] shrink-0 items-center justify-center bg-[radial-gradient(closest-side,rgba(0,0,0,0.62),rgba(0,0,0,0.4)_60%,transparent)] text-[clamp(26px,3.3vh,42px)] text-ink"
+      title={label}
+      aria-label={label}
+    >
+      <Check className={GLYPH} strokeWidth={2.8} />
+    </span>
+  );
+}
+
 // Exported because watchlistBadge: "topStart" puts this in the marks column,
 // which BpCardMarks owns.
 export function BpWatchlistMark() {
@@ -166,12 +179,8 @@ export function BpCardStateMarks({
   ) : null;
   const bookmark = state.inWatchlist ? <BpWatchlistMark /> : null;
   // A watched check is neither actionable nor live, so it does not get
-  // --bp-live. The ring and the glyph carry it.
-  const watched = state.watched ? (
-    <BpStateCircle label={t("Watched")}>
-      <Check className={GLYPH} strokeWidth={3} />
-    </BpStateCircle>
-  ) : null;
+  // --bp-live, nor a ring that would make it look like something to press.
+  const watched = state.watched ? <BpWatchedMark label={t("Watched")} /> : null;
   const local = state.inLocal ? (
     <BpStateCircle label={t("In your local library")}>
       <HardDrive className={GLYPH} strokeWidth={2.6} />

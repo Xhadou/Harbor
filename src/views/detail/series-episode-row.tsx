@@ -1,4 +1,5 @@
-import { Check, Eye } from "lucide-react";
+import { Eye } from "lucide-react";
+import { WatchedNote } from "@/components/watched-mark";
 import { EpisodeReleaseCountdown } from "@/components/episode-release-countdown";
 import { Play } from "@/components/icons/play-filled";
 import { HoverTooltip } from "@/components/hover-tooltip";
@@ -131,11 +132,6 @@ export function EpisodeRow({
           <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-[11px] font-semibold text-ink">
             {ep.episodeNumber}
           </span>
-          {progress.watched && (
-            <span className="absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-success/20 text-success backdrop-blur-sm">
-              <Check size={12} strokeWidth={3} />
-            </span>
-          )}
           {settings.showEpisodeRating && ratingValue != null && ratingValue > 0 && (
             <div className="pointer-events-none absolute bottom-2 start-2 z-[5] flex items-center gap-1.5 rounded-md bg-black/55 px-1.5 py-0.5 drop-shadow-md backdrop-blur-sm">
               <EpisodeRatingBadge value={ratingValue} isImdb={ratingIsImdb} />
@@ -168,8 +164,13 @@ export function EpisodeRow({
                 .map(bidiIsolate)
                 .join("  ·  ")}
             </span>
-            {progress.watched && watchedAgo && (
-              <span className="text-success/90">· {t("Watched {ago}", { ago: watchedAgo })}</span>
+            {progress.watched && (
+              <span className="text-ink-muted">
+                ·{" "}
+                <WatchedNote>
+                  {watchedAgo ? t("Watched {ago}", { ago: watchedAgo }) : null}
+                </WatchedNote>
+              </span>
             )}
             {!progress.watched && progress.ratio > 0.01 && watchedAgo && (
               <span className="text-accent/85">

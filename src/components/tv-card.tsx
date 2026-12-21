@@ -16,7 +16,8 @@ import {
   hoverPreviewFocus,
   hoverPreviewLeave,
 } from "@/lib/hover-preview/store";
-import { Bookmark, Check } from "lucide-react";
+import { Bookmark } from "lucide-react";
+import { WatchedMark } from "@/components/watched-mark";
 import { LocalDot } from "@/components/local-badge";
 import { TopTenRibbon } from "@/components/top-ten-ribbon";
 import {
@@ -472,13 +473,7 @@ export function TvCardArtwork({
           <Bookmark size={12} fill="currentColor" />
         </span>
       )}
-      {card.showWatchedBadge && watched && (
-        <span
-          className={`absolute z-20 grid h-6 w-6 place-items-center rounded-full bg-emerald-500 text-white ${watchedPosition}`}
-        >
-          <Check size={12} />
-        </span>
-      )}
+      {card.showWatchedBadge && watched && <WatchedMark className={`z-20 ${watchedPosition}`} />}
       {card.showLocalLibraryBadge && inLocalLibrary && (
         <LocalDot
           title="In your local library"
