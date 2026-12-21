@@ -28,7 +28,7 @@ import {
   directTorrentEnabled,
   engineP2pEligible,
   isHostedTorrentServerUrl,
-  isVideoFile,
+  isVideoFileName,
   localTorrentAllowed,
   trackersFromSources,
   type TorrentFile,
@@ -39,7 +39,7 @@ import {
   remoteStreamServerUrl,
 } from "@/lib/stremio-server";
 import type { ParsedStream, ScoredStream } from "./types";
-import { matchEpisodeFileIndex, type EpisodeHint } from "./episode-file";
+import { correctedEpisodeFileIndex, pickEpisodeFile, type EpisodeHint } from "./episode-file";
 
 export type ResolveResult =
   | { ok: true; data: DirectLink; via: string; readiness?: LinkReadiness }
@@ -58,9 +58,9 @@ const VIDEO_EXT_RE =
   /\.(mkv|mp4|avi|mov|m4v|webm|ts|m3u8|mpd|flv|wmv|m2ts|mpg|mpeg|ogv|3gp)(\?|#|$)/i;
 const REMOTE_CREATE_TIMEOUT_MS = 15000;
 
-type RemoteEngineFailure = "unreachable" | "no-files" | null;
+type EngineFailure = "unreachable" | "no-files" | "episode-unconfirmed" | null;
 
-let lastRemoteEngineFailure: RemoteEngineFailure = null;
+let lastEngineFailure: EngineFailure = null;
 
 async function probeIsWebPage(
   url: string,
@@ -129,6 +129,9 @@ export async function resolveStream(
     const direct = await tryTorrentEngine(stream, signal, hint);
     if (direct) return { ok: true, data: direct, via: "p2p" };
     if (signal.aborted) return { ok: false, code: "aborted", tried };
+    if (lastEngineFailure === "episode-unconfirmed") {
+      return { ok: false, code: "episode-unconfirmed", tried };
+    }
   }
 
   if (stream.url && stream.url !== "#") {
@@ -371,11 +374,15 @@ async function tryLocalEngine(
   try {
     if (added.files.length === 0 || signal.aborted) return null;
     const filename = stream.behaviorHints?.filename ?? stream.behaviorHints?.fileName ?? null;
-    let chosenIdx = stream.fileIdx;
-    if (chosenIdx == null || chosenIdx < 0) {
-      const season = hint?.season ?? stream.season;
-      const episode = hint?.episode ?? stream.episode;
-      chosenIdx = selectEngineFileIdx(added.files, season, episode);
+    const chosenIdx = selectEngineFileIdx(
+      added.files,
+      hint?.season ?? stream.season,
+      hint?.episode ?? stream.episode,
+      stream.fileIdx,
+    );
+    if (chosenIdx == null) {
+      lastEngineFailure = "episode-unconfirmed";
+      return null;
     }
     if (!(await torrentEngineSelect(added.info_hash, chosenIdx))) return null;
     if (signal.aborted) return null;
@@ -415,9 +422,10 @@ async function tryRemoteEngine(
     base,
   );
   if (!created || created.files.length === 0 || signal.aborted) return null;
-  let chosenIdx = stream.fileIdx;
-  if (chosenIdx == null || chosenIdx < 0) {
-    chosenIdx = selectEngineFileIdx(created.files, season, episode);
+  const chosenIdx = selectEngineFileIdx(created.files, season, episode, stream.fileIdx);
+  if (chosenIdx == null) {
+    lastEngineFailure = "episode-unconfirmed";
+    return null;
   }
   const filename = stream.behaviorHints?.filename ?? stream.behaviorHints?.fileName ?? null;
   return {
@@ -440,15 +448,17 @@ async function tryTorrentEngine(
   signal: AbortSignal,
   hint?: EpisodeHint,
 ): Promise<DirectLink | null> {
-  lastRemoteEngineFailure = null;
+  lastEngineFailure = null;
   const remoteBase = remoteStreamServerUrl();
   if (remoteBase) {
     if (await probeStremioServer(false, remoteBase)) {
       const remote = await tryRemoteEngine(stream, signal, remoteBase, hint);
       if (remote) return remote;
-      lastRemoteEngineFailure = "no-files";
+      // The file list is the torrent's own, so the local engine would find no episode file either.
+      if (lastEngineFailure === "episode-unconfirmed") return null;
+      lastEngineFailure = "no-files";
     } else {
-      lastRemoteEngineFailure = "unreachable";
+      lastEngineFailure = "unreachable";
     }
   }
   return tryLocalEngine(stream, signal, hint);
@@ -463,12 +473,13 @@ function registerAbortCleanup(added: AddResult, signal: AbortSignal): () => void
 }
 
 function engineFailureCode(): string {
-  if (lastRemoteEngineFailure === "unreachable") {
+  if (lastEngineFailure === "unreachable") {
     return remoteStreamServerStrict()
       ? "remote-server-unreachable-strict"
       : "remote-server-unreachable";
   }
-  if (lastRemoteEngineFailure === "no-files") return "engine-no-peers";
+  if (lastEngineFailure === "no-files") return "engine-no-peers";
+  if (lastEngineFailure === "episode-unconfirmed") return "episode-unconfirmed";
   if (!localTorrentAllowed()) return "direct-torrent-disabled";
   const err = lastEngineAddError();
   if (err && /metadata timed out|no peers/i.test(err)) return "engine-no-peers";
@@ -479,14 +490,23 @@ function selectEngineFileIdx(
   files: TorrentFile[],
   season?: number | null,
   episode?: number | null,
-): number {
-  const vids = files.filter(isVideoFile);
-  const pool = vids.length > 0 ? vids : files;
-  const mi = matchEpisodeFileIndex(
-    pool.map((f) => f.name),
-    { season: season ?? null, episode: episode ?? null },
-  );
-  if (mi >= 0) return pool[mi].idx;
-  const largest = pool.reduce((a, b) => (b.length > a.length ? b : a));
-  return largest.idx;
+  addonIdx?: number | null,
+): number | null {
+  const hint = { season: season ?? null, episode: episode ?? null };
+  if (addonIdx != null && addonIdx >= 0) {
+    const at = files.findIndex((f) => f.idx === addonIdx);
+    if (at < 0) return addonIdx;
+    const corrected = correctedEpisodeFileIndex(
+      files.map((f) => f.path),
+      at,
+      hint,
+    );
+    return files[corrected].idx;
+  }
+  const pick = pickEpisodeFile(files, undefined, hint, {
+    name: (f) => f.path,
+    size: (f) => f.length,
+    isVideo: isVideoFileName,
+  });
+  return pick.ok ? pick.file.idx : null;
 }

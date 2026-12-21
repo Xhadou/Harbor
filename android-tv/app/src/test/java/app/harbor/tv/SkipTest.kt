@@ -156,6 +156,25 @@ class SkipTest {
         assertFalse(got.failed)
     }
 
+    @Test fun skipDbsOwnShiftIsUndone() {
+        // Family Guy S4E27 asked with a 1314 s file: the theme really runs to 31 s.
+        val got = SkipTimes.skipDbAnswer(
+            Parser.parseToJsonElement("""{"segments":{"intro":{"start_ms":-10300,"end_ms":20700,"adjusted":true,"offset_ms":-10300,"match":"shifted","confidence":0.82}}}"""),
+        )
+        assertEquals(listOf(SkipSegment(SkipKind.Intro, 0, 31_000)), got.segments)
+    }
+
+    @Test fun twoSourcesThatAgreeOutvoteOneAlone() {
+        val answers = mapOf(
+            SkipSource.SkipDb to SourceAnswer(listOf(seg(SkipKind.Intro, 21, 52))),
+            SkipSource.TheIntroDb to SourceAnswer(listOf(seg(SkipKind.Intro, 0, 30))),
+            SkipSource.IntroDbApp to SourceAnswer(listOf(seg(SkipKind.Intro, 1, 31))),
+        )
+        assertEquals(listOf(seg(SkipKind.Intro, 0, 30)), mergeSources(answers, episode))
+        val titled = answers + (SkipSource.Chapters to SourceAnswer(listOf(seg(SkipKind.Intro, 60, 150))))
+        assertEquals(listOf(seg(SkipKind.Intro, 60, 150)), mergeSources(titled, episode))
+    }
+
     @Test fun keepsOnlyUsableSegments() {
         val d = 1_400_000L
         val got = usableSegments(

@@ -8,6 +8,7 @@ import {
 export type TorrentFile = {
   idx: number;
   name: string;
+  path: string;
   length: number;
 };
 
@@ -70,8 +71,12 @@ export function isHostedTorrentServerUrl(url: string | null | undefined): boolea
   return parsed.port === String(DEFAULT_BUNDLED_PORT);
 }
 
+export function isVideoFileName(name: string): boolean {
+  return VIDEO_EXT.test(name);
+}
+
 export function isVideoFile(f: TorrentFile): boolean {
-  return VIDEO_EXT.test(f.name);
+  return isVideoFileName(f.name);
 }
 
 export type CreatedTorrent = { files: TorrentFile[]; guessedFileIdx: number | null };
@@ -112,6 +117,7 @@ export async function createAndListFiles(
     const files = raw.map((f, idx) => ({
       idx: typeof f.idx === "number" ? f.idx : idx,
       name: fileName(f),
+      path: (f.path || fileName(f)).replace(/\\/g, "/"),
       length: Number(f.length ?? f.size ?? 0) || 0,
     }));
     const guessedFileIdx =

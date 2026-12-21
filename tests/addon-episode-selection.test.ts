@@ -1,3 +1,4 @@
+import * as spoilers from "../src/lib/spoilers.ts";
 // @ts-expect-error Node test types are intentionally outside the browser-only tsconfig.
 import assert from "node:assert/strict";
 // @ts-expect-error Node test types are intentionally outside the browser-only tsconfig.
@@ -71,6 +72,7 @@ function harness(layout: "list" | "grid" | "strip", videos: NonNullable<Meta["vi
     },
     "@/components/watched-mark": { WatchedNote: () => null, WatchedMark: () => null },
     "@/lib/i18n": { useT: () => (key: string) => key },
+    "@/lib/spoilers": spoilers,
     "./episode-download-button": { EpisodeDownloadButton: "EpisodeDownloadButton" },
     "./episode-reviews-dialog": { EpisodeReviewsButton: "EpisodeReviewsButton" },
     "@/lib/episode-progress": {

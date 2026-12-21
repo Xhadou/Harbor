@@ -221,6 +221,8 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     bridgeRef.current?.setMuted(true);
     setAppChromeHidden(false);
   }, [leaving, setAppChromeHidden]);
+  // The URL actually playing (manual swap, transcode or src.url) for recovery reloads; set once the switcher is known.
+  const activeUrlRef = useRef<string | null>(null);
   const selfFrameReadyRef = useRef(false);
   const { fullscreen, toggleFullscreen } = useFullscreen();
   const { snap, engine, bridgeReady, bridgeKey, embedActive, svpActive } = usePlayerBridge({
@@ -324,9 +326,10 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     engineFailure: genuineFailure,
     isP2pEngine,
     engineStats,
+    activeUrlRef,
   });
 
-  useWakeReconnect({ bridgeRef, src, snap });
+  useWakeReconnect({ bridgeRef, src, snap, activeUrlRef });
 
   useEffect(() => {
     if (roomSnapshot.state !== "joined") return;
@@ -522,6 +525,7 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     snap,
     debrids,
   });
+  activeUrlRef.current = liveUrl !== src.url ? liveUrl : (transcodedUrl ?? src.url);
   const activeMediaSrc = useMemo(
     () =>
       liveUrl === src.url && liveStreamRef === src.streamRef

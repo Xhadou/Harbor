@@ -17,6 +17,7 @@ export type EngineStatus = {
 export type EngineFile = {
   idx: number;
   name: string;
+  path: string;
   length: number;
 };
 

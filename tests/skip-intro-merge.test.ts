@@ -253,3 +253,31 @@ test("credits longer than the cap are trusted only from the last quarter", () =>
     [["outro", FILM - 1500, FILM, "introdb"]],
   );
 });
+
+test("two sources that agree outvote a better-ranked one alone", () => {
+  // Family Guy S6E6: SkipDB has the previous episode's intro, the other two agree.
+  const merged = mergeSkipSources({
+    durationSec: EPISODE,
+    skipDb: [seg("intro", 20.8, 52.3, "skipdb")],
+    introDb: [seg("intro", 0, 30.5, "introdb")],
+    introDbApp: [seg("intro", 0.5, 31.5, "introdb-app")],
+  });
+  assert.deepEqual(shape(merged), [["intro", 0, 30.5, "introdb"]]);
+});
+
+test("a source another one backs, and the file's own chapters, are never outvoted", () => {
+  const backed = mergeSkipSources({
+    durationSec: EPISODE,
+    skipDb: [seg("intro", 0, 31, "skipdb")],
+    introDb: [seg("intro", 0, 30, "introdb")],
+    introDbApp: [seg("intro", 22, 52, "introdb-app")],
+  });
+  assert.deepEqual(shape(backed), [["intro", 0, 31, "skipdb"]]);
+  const titled = mergeSkipSources({
+    durationSec: EPISODE,
+    chapters: [seg("intro", 60, 150, "chapters")],
+    skipDb: [seg("intro", 0, 90, "skipdb")],
+    introDb: [seg("intro", 1, 91, "introdb")],
+  });
+  assert.deepEqual(shape(titled), [["intro", 60, 150, "chapters"]]);
+});

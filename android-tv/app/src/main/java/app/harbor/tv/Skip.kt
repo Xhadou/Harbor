@@ -1,5 +1,6 @@
 package app.harbor.tv
 
+import kotlin.math.abs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -87,22 +88,41 @@ internal data class SourceAnswer(
     companion object { val Failed = SourceAnswer(failed = true) }
 }
 
+private const val AGREE_MS = 5_000L
+
+/**
+ * Whether two other sources agree on a different timing for this kind while none backs [s], as the
+ * Mac's merge has it. The file's own titled chapters are never outvoted.
+ */
+private fun outvoted(source: SkipSource, s: SkipSegment, all: List<Pair<SkipSource, SkipSegment>>): Boolean {
+    fun agree(a: Pair<SkipSource, SkipSegment>, b: Pair<SkipSource, SkipSegment>) = a.first != b.first &&
+        a.second.kind == b.second.kind && a.second.preview == b.second.preview &&
+        abs(a.second.startMs - b.second.startMs) <= AGREE_MS && abs(a.second.endMs - b.second.endMs) <= AGREE_MS
+    val own = source to s
+    if (source == SkipSource.Chapters || all.any { agree(own, it) }) return false
+    return all.any { o -> o.first != source && o.second.kind == s.kind && o.second.preview == s.preview && all.any { agree(o, it) } }
+}
+
 /**
  * One segment per kind, from the best source that has a usable one; a lower source never adds a
  * second of a kind, nor one overlapping what a better source gave. A preview is kept apart from
  * the credits: one never takes the other's place. TheIntroDB and IntroDB.app can't check the
  * file's length, so a kind SkipDB finds out of range is left out of theirs. Nothing below a
  * source still [pending] is taken: a weaker answer skipped early would be skipped again when the
- * better one came with other times.
+ * better one came with other times. A timing two others contradict together is passed over.
  */
 internal fun mergeSources(answers: Map<SkipSource, SourceAnswer>, durationMs: Long, pending: Set<SkipSource> = emptySet()): List<SkipSegment> {
     val vetoed = if (durationMs > 0) answers[SkipSource.SkipDb]?.outOfRange.orEmpty() else emptySet()
+    val usable = SkipSource.entries.associateWith { source ->
+        usableSegments(answers[source]?.segments.orEmpty(), durationMs).filter { source.knowsLength || it.kind !in vetoed }
+    }
+    val all = usable.flatMap { (source, list) -> list.map { source to it } }
     val merged = mutableListOf<SkipSegment>()
     for (source in SkipSource.entries) {
         if (source in pending) break
         val taken = merged.map { it.kind to it.preview }.toSet()
-        for (s in usableSegments(answers[source]?.segments.orEmpty(), durationMs)) {
-            if ((s.kind to s.preview) in taken || (!source.knowsLength && s.kind in vetoed)) continue
+        for (s in usable.getValue(source)) {
+            if ((s.kind to s.preview) in taken || outvoted(source, s, all)) continue
             if (merged.any { s.startMs < it.endMs && s.endMs > it.startMs }) continue
             merged += s
         }
@@ -246,12 +266,15 @@ object SkipTimes {
         val o = raw as? JsonObject ?: return null
         if (match(o) == "out-of-range") return null
         num(o, "confidence")?.let { if (it < minConfidence) return null }
-        val start = num(o, "start_ms") ?: return null
-        val end = num(o, "end_ms") ?: return null
+        // SkipDB moves a segment by the whole length difference, as if the file were cut at its start;
+        // most differ at the end, so its own shift is undone.
+        val shift = if ((o["adjusted"] as? JsonPrimitive)?.booleanOrNull == true) num(o, "offset_ms") ?: 0.0 else 0.0
+        val start = (num(o, "start_ms") ?: return null) - shift
+        val end = (num(o, "end_ms") ?: return null) - shift
         return if (end > start) SkipSegment(kind, start.toLong(), end.toLong()) else null
     }
 
-    /** SkipDB's timings as it gives them (an `adjusted` match already moved), and the kinds whose length it found out of range. */
+    /** SkipDB's timings, its own shift undone, and the kinds whose length it found out of range. */
     internal fun skipDbAnswer(body: JsonElement?): SourceAnswer {
         val s = (body as? JsonObject)?.get("segments") as? JsonObject ?: return SourceAnswer()
         val fields = listOf("intro" to SkipKind.Intro, "recap" to SkipKind.Recap, "outro" to SkipKind.Outro, "preview" to SkipKind.Outro)

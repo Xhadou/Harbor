@@ -31,7 +31,10 @@ struct Session {
     profile: TranscodeProfile,
     burn_sub: Option<(String, String)>,
     prebuffer: Option<watch::Receiver<PrebufferState>>,
-    created_at: Instant,
+    /// Refreshed by every request, so cleanup drops only sessions nobody fetches any more.
+    last_used: Instant,
+    /// Held by each response still sending this session's data; a stream played for hours is never dropped.
+    streaming: Arc<()>,
 }
 
 #[derive(Clone)]
@@ -151,7 +154,8 @@ impl ProxyState {
                     profile: args.profile.unwrap_or_default(),
                     burn_sub: None,
                     prebuffer: None,
-                    created_at: Instant::now(),
+                    last_used: Instant::now(),
+                    streaming: Default::default(),
                 };
                 self.sessions.write().await.insert(id.clone(), session);
                 let qs = query.map(|q| format!("?{}", q)).unwrap_or_default();
@@ -185,7 +189,8 @@ impl ProxyState {
             profile: args.profile.unwrap_or_default(),
             burn_sub: None,
             prebuffer,
-            created_at: Instant::now(),
+            last_used: Instant::now(),
+            streaming: Default::default(),
         };
         self.sessions.write().await.insert(id.clone(), session);
         let suffix = if args.transcode { ".ts" } else { "" };
@@ -251,7 +256,8 @@ impl ProxyState {
                 profile: args.profile.unwrap_or_default(),
                 burn_sub: None,
                 prebuffer: None,
-                created_at: Instant::now(),
+                last_used: Instant::now(),
+                streaming: Default::default(),
             };
             self.sessions.write().await.insert(id.clone(), session);
             let qs = query.map(|q| format!("?{}", q)).unwrap_or_default();
@@ -270,7 +276,8 @@ impl ProxyState {
             profile: args.profile.unwrap_or_default(),
             burn_sub,
             prebuffer: None,
-            created_at: Instant::now(),
+            last_used: Instant::now(),
+            streaming: Default::default(),
         };
         self.sessions.write().await.insert(id.clone(), session);
         let suffix = if args.transcode { ".ts" } else { "" };
@@ -279,6 +286,14 @@ impl ProxyState {
             session_id: id,
             url,
         }
+    }
+
+    /// The session a request asks for, marked as used so cleanup leaves it alone.
+    async fn touch_session(&self, id: &str) -> Option<Session> {
+        let mut map = self.sessions.write().await;
+        let session = map.get_mut(id)?;
+        session.last_used = Instant::now();
+        Some(session.clone())
     }
 
     pub async fn unregister(&self, session_id: &str) {
@@ -309,14 +324,13 @@ impl ProxyState {
     }
 
     pub async fn gc_idle(&self) -> usize {
-        const PROXY_MAX_AGE: Duration = Duration::from_secs(3 * 60 * 60);
         const HLS_IDLE: Duration = Duration::from_secs(5 * 60);
         let now = Instant::now();
         let mut removed = {
             let mut map = self.sessions.write().await;
             let stale: Vec<String> = map
                 .iter()
-                .filter(|(_, s)| now.duration_since(s.created_at) > PROXY_MAX_AGE)
+                .filter(|(_, s)| session_expired(s, now))
                 .map(|(k, _)| k.clone())
                 .collect();
             for k in &stale {
@@ -328,6 +342,25 @@ impl ProxyState {
         removed += self.audio.gc().await;
         removed
     }
+}
+
+const PROXY_MAX_AGE: Duration = Duration::from_secs(3 * 60 * 60);
+
+/// A relayed stream expires three hours after its last request and send.
+fn session_expired(session: &Session, now: Instant) -> bool {
+    Arc::strong_count(&session.streaming) == 1
+        && now.duration_since(session.last_used) > PROXY_MAX_AGE
+}
+
+/// Keeps `session` alive for as long as `response` is still sending its body.
+fn hold_while_streaming(session: &Session, response: Response) -> Response {
+    let guard = session.streaming.clone();
+    let (parts, body) = response.into_parts();
+    let body = body.into_data_stream().map(move |chunk| {
+        let _streaming = &guard;
+        chunk
+    });
+    Response::from_parts(parts, Body::from_stream(body))
 }
 
 pub(crate) fn shutdown(app: &tauri::AppHandle) {
@@ -686,18 +719,12 @@ async fn handle_stream(
         .and_then(|v| v.to_str().ok())
         .unwrap_or("(no-range)");
     eprintln!("[harbor::proxy] req id={id} ua={ua} range={range}");
-    let session = {
-        let map = state.sessions.read().await;
-        match map.get(&id) {
-            Some(s) => s.clone(),
-            None => {
-                return (StatusCode::NOT_FOUND, "session not found").into_response();
-            }
-        }
+    let Some(session) = state.touch_session(&id).await else {
+        return (StatusCode::NOT_FOUND, "session not found").into_response();
     };
 
     if session.transcode {
-        return handle_transcode(
+        let response = handle_transcode(
             &session.url,
             session.audio_url.as_deref(),
             &session.headers,
@@ -705,6 +732,7 @@ async fn handle_stream(
             session.burn_sub.as_ref(),
         )
         .await;
+        return hold_while_streaming(&session, response);
     }
 
     if let Some(response) = prepared_prefix_response(&session, &headers) {
@@ -713,7 +741,8 @@ async fn handle_stream(
     }
 
     let response = forward_upstream(&state, &session, &session.url, &headers, false).await;
-    manifest_route(&state, &session, &id, response).await
+    let response = manifest_route(&state, &session, &id, response).await;
+    hold_while_streaming(&session, response)
 }
 
 async fn handle_playlist(
@@ -731,12 +760,8 @@ async fn handle_playlist(
         .and_then(|v| v.to_str().ok())
         .unwrap_or("(no-range)");
     eprintln!("[harbor::proxy] playlist req id={id} path={rest} ua={ua} range={range}");
-    let session = {
-        let map = state.sessions.read().await;
-        match map.get(&id) {
-            Some(s) => s.clone(),
-            None => return (StatusCode::NOT_FOUND, "session not found").into_response(),
-        }
+    let Some(session) = state.touch_session(&id).await else {
+        return (StatusCode::NOT_FOUND, "session not found").into_response();
     };
     let base = match session.base_url.as_deref() {
         Some(b) => b,

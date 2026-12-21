@@ -6,7 +6,11 @@ import {
   parseEpisodeSpan,
 } from "../src/lib/episode-span.ts";
 import { parseFilename } from "../src/lib/local-library.ts";
-import { episodeVariantMatch, matchEpisodeFileIndex } from "../src/lib/streams/episode-file.ts";
+import {
+  correctedEpisodeFileIndex,
+  episodeVariantMatch,
+  matchEpisodeFileIndex,
+} from "../src/lib/streams/episode-file.ts";
 
 for (const filename of [
   "Show.S01E01E02.mkv",
@@ -75,4 +79,57 @@ test("containment and file selection include either covered episode", () => {
     0,
   );
   assert.equal(episodeSpanLabel(span), "S01E01–E02");
+});
+
+const seasonPack = [1, 2, 3, 4].map(
+  (e) => `The.Summer.I.Turned.Pretty.S02E0${e}.1080p.AMZN.WEBRip.x265-edge2020.mkv`,
+);
+
+test("a season-pack file index naming another episode is corrected", () => {
+  assert.equal(correctedEpisodeFileIndex(seasonPack, 0, { season: 2, episode: 3 }), 2);
+});
+
+test("a file index that names the requested episode is kept", () => {
+  assert.equal(correctedEpisodeFileIndex(seasonPack, 2, { season: 2, episode: 3 }), 2);
+});
+
+test("the addon file index is kept when no file names the requested episode", () => {
+  assert.equal(correctedEpisodeFileIndex(seasonPack, 0, { season: 1, episode: 15 }), 0);
+  assert.equal(correctedEpisodeFileIndex(["Show.Part.One.mkv"], 0, { season: 2, episode: 3 }), 0);
+  assert.equal(correctedEpisodeFileIndex(seasonPack, 0, undefined), 0);
+});
+
+test("file selection never returns a subtitle or other non-video match", () => {
+  assert.equal(
+    matchEpisodeFileIndex(["Show.S02E03.srt", "Show.S02E04.mkv"], { season: 2, episode: 3 }),
+    -1,
+  );
+  assert.equal(
+    matchEpisodeFileIndex(["Show.S02E03.srt", "Show.S02E03.mkv"], { season: 2, episode: 3 }),
+    1,
+  );
+});
+
+test("a bare episode file name counts only directly inside a season folder", () => {
+  const names = [
+    "Show/Season 1/03.mkv",
+    "Show/S02/E03.mkv",
+    "Show/Season 2/Extras/03.mkv",
+    "Show/Season 2/Episode 04.mkv",
+  ];
+  assert.equal(matchEpisodeFileIndex(names, { season: 2, episode: 3 }), 1);
+  assert.equal(matchEpisodeFileIndex(names, { season: 2, episode: 4 }), 3);
+  assert.equal(matchEpisodeFileIndex(names, { season: 1, episode: 3 }), 0);
+  assert.equal(matchEpisodeFileIndex(["Show/Extras/03.mkv"], { season: 1, episode: 3 }), -1);
+});
+
+test("a folder naming a season pack does not override the file name", () => {
+  const names = ["Show.S02E01-E02/Show.S02E01.mkv", "Show.S02E01-E02/Show.S02E02.mkv"];
+  assert.equal(matchEpisodeFileIndex(names, { season: 2, episode: 2 }), 1);
+});
+
+test("a season-folder file index naming another episode is corrected", () => {
+  const pack = ["Show/Season 1/01.mkv", "Show/Season 2/01.mkv", "Show/Season 2/02.mkv"];
+  assert.equal(correctedEpisodeFileIndex(pack, 0, { season: 2, episode: 2 }), 2);
+  assert.equal(correctedEpisodeFileIndex(pack, 2, { season: 2, episode: 2 }), 2);
 });

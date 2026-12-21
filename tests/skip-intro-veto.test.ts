@@ -76,13 +76,13 @@ test("SkipDB reports out-of-range per kind instead of dropping it silently", asy
   assert.deepEqual([...result.outOfRange].sort(), ["intro", "outro"]);
 });
 
-test("SkipDB's adjusted timings are used as given", async () => {
+test("SkipDB's own shift is undone, so an intro ends when it really does", async () => {
   const { skipdb } = skipDbWith(shifted);
   const result = await skipdb.fetchSkipDbSegments("tt0903747", { season: 1, episode: 2 }, 2895);
   assert.deepEqual(result.outOfRange, []);
   assert.deepEqual(shape(result.segments), [
-    ["intro", 309, 325, "skipdb"],
-    ["outro", 2844, 2895, "skipdb"],
+    ["intro", 315, 331, "skipdb"],
+    ["outro", 2850, 2901, "skipdb"],
   ]);
 });
 

@@ -10,6 +10,8 @@ const require = createRequire(import.meta.url);
 test("a TMDB outage fallback keeps the season's IMDb ratings on its rows", () => {
   const CinemetaEpisodeRow = () => null;
   const { CinemetaFallback } = load("src/views/detail/series-episodes/cinemeta-fallback.tsx", {
+    "@/lib/settings": { useSettings: () => ({ settings: {} }) },
+    "@/lib/spoilers": { episodeSpoilerMasks: (_s, items) => new Map(items.map((i) => [i, NO_MASK])), spoilerMaskFor: () => NO_MASK, NO_MASK },
     react: { useMemo: (fn) => fn() },
     "@/lib/i18n": { useT: () => (value) => value },
     "../cinemeta-episodes": { CinemetaEpisodeRow },
@@ -22,10 +24,13 @@ test("a TMDB outage fallback keeps the season's IMDb ratings on its rows", () =>
       { season: 3, episode: 1 },
     ],
     imdbRatings: new Map([["3:1", 8.3]]),
+    watchedFor: () => false,
   });
   assert.equal(tree.props.children.length, 1);
   assert.equal(tree.props.children[0].props.imdbRating, 8.3);
 });
+const NO_MASK = { thumb: false, title: false, desc: false };
+
 function load(path, mocks) {
   const source = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
   const code = ts.transpileModule(source, {
@@ -179,6 +184,7 @@ test("Cinemeta episode grids receive genuine episode IMDb badges", () => {
     },
     "@/lib/local-library/use-series-play": { useLocalAwareSeriesPlay: () => () => {} },
     "@/lib/episode-progress": { resumeDefaultSeason: () => 3 },
+    "@/lib/spoilers": { episodeSpoilerMasks: (_s, items) => new Map(items.map((i) => [i, NO_MASK])), spoilerMaskFor: () => NO_MASK, NO_MASK },
     "@/lib/season-view-pref": { getViewedSeason: () => undefined, setViewedSeason: () => {} },
     "./episode-groups": { groupEpisodes, episodeNumber, episodeSeason },
     "./helpers": { isUpcomingDate: () => false },
