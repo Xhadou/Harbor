@@ -15,10 +15,10 @@ import kotlinx.serialization.json.jsonObject
  * A profile's settings as its Mac keeps them: the plain `settings` document, with the Mac's field
  * names, written whole so the Mac takes it as it takes one from another Mac. A profile that has
  * none yet (one made on a TV, an owner without a Mac) starts from what the primary uses, else the
- * Mac's defaults. Without a Harbor account, this TV keeps the document for itself.
+ * Mac's defaults.
  */
 
-/** The profile Harbor without an account keeps settings for, as [AppModel]'s choices are kept. */
+/** What a TV kept its choices under before Harbor needed an account; the main profile takes them (DeviceOwner.kt). */
 internal const val DEVICE_PROFILE = "device"
 
 class VaultProfileSettings(
@@ -78,6 +78,15 @@ class VaultProfileSettings(
     /** Where a profile without a document starts: what it was using, the primary's, else the Mac's defaults. */
     private fun seed(syncId: String): JsonObject =
         primary()?.takeIf { it != syncId }?.let { vault.settings(it) } ?: MacDefaults.settings
+
+    /** Settings chosen before this TV had an account go to `main`, unless it has settings already. */
+    suspend fun giveDeviceSettingsTo(main: String) {
+        val prefs = local ?: return
+        val chosen = stored(DEVICE_PROFILE) ?: return
+        val changes = chosen.filter { (k, v) -> MacDefaults.settings[k] != v }
+        if (vault.settings(main) == null && changes.isNotEmpty() && !write(main, changes)) return
+        prefs.edit().remove(LOCAL).apply()
+    }
 
     private companion object { const val LOCAL = "settings.device" }
 }

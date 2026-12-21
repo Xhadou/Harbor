@@ -118,10 +118,11 @@ internal suspend fun retrySave(waitsMs: LongArray, stillWanted: () -> Boolean, a
 @OptIn(DelicateCoroutinesApi::class)
 class AppModel(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("harbor", 0)
-    private var authKey: String? = prefs.getString("authKey", null)
-
-    val harbor = HarborAccount(prefs)
-    /** Harbor ended this TV's session: what shows is the last copy until a sign-in (Who.kt, Settings). */
+    val harbor = HarborAccount(prefs).also { it.finishSignOut() }
+    private val owner = DeviceOwner(prefs).also { it.settle(harbor.accountId.takeIf { _ -> harbor.signedIn }) }
+    /** The Stremio login typed on this TV and not sealed with a profile. */
+    private var authKey: String? = prefs.getString(DeviceOwner.STREMIO, null)
+    /** Harbor ended this TV's session: the sign-in page comes up, once a player that is on has closed. */
     var harborEnded by mutableStateOf(harbor.ended)
         private set
     init { harbor.onEndedChange = { e -> viewModelScope.launch { harborEnded = e } } }
@@ -147,14 +148,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** The active profile shares a Stremio library and keeps its own Continue Watching apart from it. */
     private var privateWatching = false
 
-    // Who's watching comes first on every launch once Harbor has told us who lives here.
-    val stack = mutableStateListOf<Screen>(
-        when {
-            profiles.isNotEmpty() || harbor.signedIn -> Screen.Who
-            authKey == null -> Screen.Login
-            else -> Screen.Home
-        },
-    )
+    // Who's watching comes first on every launch; without a Harbor account there is only its sign-in.
+    val stack = mutableStateListOf<Screen>(if (harbor.signedIn && !harbor.ended) Screen.Who else Screen.HarborLogin)
     val screen: Screen get() = stack.last()
 
     /** Posters for the opening's wall, from the last Home that loaded, so it never waits on the network. */
@@ -430,13 +425,38 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var streamsFor by mutableStateOf<String?>(null)
 
     init {
-        if (screen == Screen.Home) loadHome() else viewModelScope.launch {
-            // Cinemeta's top lists need no sign-in, so the opening has posters for next launch either way.
-            runCatching { withContext(Dispatchers.Default) { Stremio.catalog(Stremio.CINEMETA, "movie", "top") } }
-                .onSuccess(::saveIntroPool)
-        }
+        poolForAnyone()
+        if (screen == Screen.HarborLogin) GlobalScope.launch { PlayNext.publish(getApplication(), emptyList()) }
         if (harbor.signedIn) refreshRoster()
         checkForUpdate()
+        // The film that is on is seen out; anything else gives way to the sign-in at once.
+        viewModelScope.launch {
+            androidx.compose.runtime.snapshotFlow { harborEnded to (screen is Screen.Play) }.collect { (ended, playing) ->
+                if (ended && !playing && harbor.signedIn && screen != Screen.HarborLogin) {
+                    active = null
+                    clearPlayNext()
+                    stack.clear()
+                    stack.add(Screen.HarborLogin)
+                } else if (!ended && harbor.signedIn && screen == Screen.HarborLogin && !busy && !accountEdits.busy && leaving?.isActive != true) {
+                    // The session turned out to be good after all.
+                    stack.clear()
+                    stack.add(Screen.Who)
+                }
+            }
+        }
+    }
+
+    /** Cinemeta's top lists need no sign-in, so the opening has posters for next launch either way. */
+    private fun poolForAnyone() = viewModelScope.launch {
+        runCatching { withContext(Dispatchers.Default) { Stremio.catalog(Stremio.CINEMETA, "movie", "top") } }
+            .onSuccess(::saveIntroPool)
+    }
+
+    /** The TV's own home screen shows nothing of an account that isn't signed in. */
+    @OptIn(DelicateCoroutinesApi::class)
+    private fun clearPlayNext() {
+        continueReady = false
+        GlobalScope.launch { PlayNext.publish(getApplication(), emptyList()) }
     }
 
     private var startedOnce = false
@@ -473,21 +493,59 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         busy = true
         error = null
         viewModelScope.launch {
-            runCatching { vault.rememberPasswordKey(harbor.signIn(username.trim(), password)); pullAccount() }
+            runCatching {
+                finishLeaving()
+                val key = harbor.signIn(username.trim(), password)
+                arrived()
+                vault.rememberPasswordKey(key)
+                pullAccount()
+            }
                 .onSuccess { stack.clear(); stack.add(Screen.Who) }
                 .onFailure { error = it.message ?: "Could not sign in to Harbor" }
             busy = false
         }
     }
 
+    /** True while this TV has something of its own to bring into the account that signs in. */
+    val bringsAlong: Boolean get() = authKey != null && owner.current == null
+
+    /** A sign-out still on its way must not end the session of whoever signs in next. */
+    suspend fun finishLeaving() { leaving?.join() }
+    private var leaving: kotlinx.coroutines.Job? = null
+
+    /** Someone signed in: another account's profiles and login are put away first, this one's come back. */
+    fun arrived() {
+        val account = harbor.accountId ?: return
+        if (owner.arrive(account)) {
+            vault.forget()
+            prefs.edit().remove("roster").apply()
+            profiles = emptyList()
+            active = null
+        }
+        authKey = prefs.getString(DeviceOwner.STREMIO, null)
+        activeKey = authKey
+    }
+
+    /** What was chosen on this TV before it had an account becomes the main profile's. */
+    private suspend fun giveChoices() {
+        val main = primarySyncId ?: return
+        owner.giveChoicesTo(main)
+        trackers.giveDeviceSigninsTo(main)
+        (profileSettings as? VaultProfileSettings)?.giveDeviceSettingsTo(main)
+    }
+
     /** Profiles and the vault's sealed documents, from one pull. */
     private suspend fun pullAccount() {
+        val account = harbor.accountId
         val docs = harbor.state()
+        // Signed out, or someone else signed in, while it was on its way: none of it is theirs.
+        if (harbor.accountId != account || leaving?.isActive == true) return
         profiles = withContext(Dispatchers.Default) { harbor.roster(docs) }
         // The profile that is on takes the changes too (a new daily limit).
         active = active?.let { a -> profiles.firstOrNull { it.syncId == a.syncId } ?: a }
         vault.ingest(docs)
         vaultStatus = vault.status()
+        giveChoices()
         mergeSignins()
         mergePins()
         forgetProfiles(harbor.removed(docs))
@@ -495,21 +553,31 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (runCatching { sessions.settle(docs) }.getOrDefault(false)) signOutHarbor(announce = false)
     }
 
-    fun signOutHarbor(announce: Boolean = true) {
+    /**
+     * Out of Harbor, to its sign-in page. What this TV keeps for the account is hidden until the same
+     * one signs in again; with `erase`, the account is gone and so is that.
+     */
+    fun signOutHarbor(announce: Boolean = true, erase: Boolean = false) {
         // The other devices' lists drop this TV; the token it needs goes right after.
-        if (announce) GlobalScope.launch {
-            kotlinx.coroutines.withTimeoutOrNull(3_000) { sessions.announceSignOut() }
-            harbor.signOut()
+        if (announce) {
+            harbor.beginSignOut()
+            leaving = GlobalScope.launch {
+                kotlinx.coroutines.withTimeoutOrNull(3_000) { sessions.announceSignOut() }
+                harbor.signOut()
+            }
         } else harbor.signOut()
         vault.forget()
         vaultStatus = vault.status()
-        // The TV's home screen shows nothing of an account that left.
-        continueReady = false
-        GlobalScope.launch { PlayNext.publish(getApplication(), emptyList()) }
+        owner.leave(erase)
+        authKey = null
+        activeKey = null
+        clearPlayNext()
+        poolForAnyone()
         profiles = emptyList()
         active = null
+        error = null
         stack.clear()
-        stack.add(if (authKey == null) Screen.Login else Screen.Home)
+        stack.add(Screen.HarborLogin)
     }
 
     /** A kid profile is on: only its own pages, with no way out of them but the parent PIN. */
@@ -520,7 +588,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** The kid profile a parent PIN keeps this TV on: the one that is on, or was last. */
     fun heldBy(): TvProfile? {
-        val on = active ?: prefs.getString("lastProfile", null)?.let { id -> profiles.firstOrNull { it.syncId == id } }
+        val on = active ?: prefs.getString(DeviceOwner.LAST_PROFILE, null)?.let { id -> profiles.firstOrNull { it.syncId == id } }
         return on?.takeIf { it.kid && vault.parentPin(it.syncId) != null }
     }
 
@@ -584,6 +652,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Removed profiles leave nothing on this TV: PINs, tries, the day's watching, sign-ins, choices, searches. */
     fun forgetProfiles(ids: Set<String>) {
         if (ids.isEmpty()) return
+        trackers.forget(ids)
         val keys = prefs.all.keys.filter { keptFor(it, ids) }
         if (keys.isEmpty()) return
         val e = prefs.edit()
@@ -634,7 +703,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun enter(p: TvProfile) {
         if (active?.syncId != p.syncId) unlockedFor = null
         active = p
-        prefs.edit().putString("lastProfile", p.syncId).apply()
+        prefs.edit().putString(DeviceOwner.LAST_PROFILE, p.syncId).apply()
         continueReady = false
         kidHero = emptyList()
         // The TV's home screen would offer the last grown-up's titles to a child.

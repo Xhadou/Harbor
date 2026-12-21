@@ -20,6 +20,8 @@ class AccountEdits internal constructor(private val model: AppModel, private val
     var note by mutableStateOf<String?>(null)
     var working by mutableStateOf(false)
         private set
+    /** A new account is being made, or its recovery key is still to be written down. */
+    val busy: Boolean get() = working || recovery != null
     /** Counts failed answers, so a page asking again starts afresh. */
     var attempt by mutableIntStateOf(0)
         private set
@@ -159,7 +161,9 @@ class AccountEdits internal constructor(private val model: AppModel, private val
         note = null
         model.viewModelScope.launch {
             try {
+                model.finishLeaving()
                 val made = model.harbor.register(name, password)
+                model.arrived()
                 model.vault.rememberPasswordKey(made.wrapKey)
                 // As the Mac's first pull after sign-up: a new vault key, locked with the password.
                 model.harbor.accountId?.let { account ->
@@ -193,10 +197,10 @@ class AccountEdits internal constructor(private val model: AppModel, private val
         model.viewModelScope.launch {
             try {
                 model.harbor.deleteAccount(password)
-                val gone = model.profiles.map { it.syncId }.toSet()
-                prefs.edit().remove(localKey()).apply()
+                // The account's id too: what is kept for the account itself goes with its profiles.
+                val gone = model.profiles.map { it.syncId }.toSet() + setOfNotNull(model.harbor.accountId)
                 // Out of the profile first: leaving it writes some of what is then cleared.
-                model.signOutHarbor(announce = false)
+                model.signOutHarbor(announce = false, erase = true)
                 model.forgetProfiles(gone)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e

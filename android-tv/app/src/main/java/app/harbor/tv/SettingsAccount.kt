@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,8 +35,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.ExperimentalTvMaterial3Api
-import androidx.tv.material3.Text
 
 /** Account & profiles: the profile, the household's profiles, the Harbor account, and the Stremio login each profile uses. */
 @Composable
@@ -48,7 +45,6 @@ internal fun AccountPage(model: AppModel, at: SettingsStep?, nav: SettingsNav) {
         key == "profiles" -> ProfilesPage(model, nav)
         key == "add-profile" -> AddProfilePage(model, nav)
         key == "permissions" -> PermissionsPage(model, nav)
-        key == "harbor-signup" -> SignupPage(model, nav)
         key == "harbor-delete" -> DeleteAccountPage(model, nav)
         key.startsWith("profile:") -> ProfilePage(model, key.substringAfter(':'), nav)
         key.startsWith("name:") -> NamePage(model, key.substringAfter(':'), nav)
@@ -71,22 +67,10 @@ private fun AccountTop(model: AppModel, nav: SettingsNav) {
         val n = model.profiles.size
         PageRow("Profiles", "Everyone on this account", if (n == 1) "1 profile" else "$n profiles", nav, SettingsStep("profiles", "Profiles"))
     }
-    if (model.harbor.signedIn && model.harborEnded) {
-        // Anyone may sign the same account back in: it takes its password, and every profile needs it.
-        SettingRow(
-            "Harbor account", "Harbor signed this TV out. What's here is from before; sign in again to bring in changes from your other devices",
-            "Sign in",
-        ) { model.error = null; model.push(Screen.HarborLogin) }
-    } else if (model.harbor.signedIn) {
-        if (edits.allows(Capability.HarborAccount)) SettingRow(
-            "Harbor account", "Signed in as ${model.harbor.username.orEmpty()}. Profiles, library and progress, kept in step on every device",
-            twice.label("harbor", "Sign out of Harbor"),
-        ) { twice.press("harbor") { model.signOutHarbor() } }
-    } else {
-        // A TV signed in to Stremio alone otherwise has no way back to its Harbor profiles.
-        SettingRow("Harbor account", "Bring your profiles, library and progress", "Sign in") { model.push(Screen.HarborLogin) }
-        PageRow("Create a Harbor account", "Profiles, library and progress, kept in step on every device", null, nav, SettingsStep("harbor-signup", "Create a Harbor account"))
-    }
+    if (edits.allows(Capability.HarborAccount)) SettingRow(
+        "Harbor account", "Signed in as ${model.harbor.username.orEmpty()}. Profiles, library and progress, kept in step on every device",
+        twice.label("harbor", "Sign out of Harbor"),
+    ) { twice.press("harbor") { model.signOutHarbor() } }
     // A profile other than the primary uses the primary's Stremio login or its own, as on the Mac.
     val stremioChoice = model.stremioSource()
     val mainName = model.otherThanPrimary()
@@ -315,50 +299,6 @@ private fun PermissionsPage(model: AppModel, nav: SettingsNav) {
     SettingsHeading("Only on the Mac app")
     Allow("canManageStartup", "Who's watching", "When Harbor asks who is watching, and its sound")
     Allow("canViewAccountProvider", "Stremio or Nuvio", "Switch the account Harbor uses")
-}
-
-/** A new Harbor account: a username and a password, then the recovery key, shown once. */
-@Composable
-private fun SignupPage(model: AppModel, nav: SettingsNav) {
-    val edits = model.accountEdits
-    // Making the account signs in before its key and first profile are sent: the page stays meanwhile.
-    if (model.harbor.signedIn && edits.recovery == null && !edits.working) return GonePage(nav)
-    SoftSwap(edits.recovery) { code ->
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (code != null) RecoveryShown(model, code)
-            else {
-                EditNote(edits.note ?: "Making your account…".takeIf { edits.working })
-                AskPage(
-                    model,
-                    TextAsk(
-                        "Create a Harbor account", "Keeps profiles, library and progress in step on every device",
-                        listOf(AskField("username", "Username", initial = edits.lastUsername), AskField("password", "Password", secret = true), AskField("again", "Password again", secret = true)),
-                        help = "A username is 3 to 24 letters, numbers or underscores; a password, at least 8 characters. The password stays on your devices.",
-                    ),
-                    edits.attempt,
-                ) { a -> edits.createAccount(a["username"].orEmpty(), a["password"].orEmpty(), a["again"].orEmpty()) }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-private fun RecoveryShown(model: AppModel, code: String) {
-    val rows = LocalSettingsRows.current
-    // The form it replaces had the focus; it goes to Continue once that is on screen.
-    LaunchedEffect(Unit) {
-        repeat(30) {
-            if (rows?.byKey?.get("signup-continue")?.let { r -> runCatching { r.requestFocus() }.isSuccess } == true) return@LaunchedEffect
-            kotlinx.coroutines.delay(60)
-        }
-    }
-    SettingsNote(
-        if (code.isEmpty()) "Your account is ready."
-        else "Your account is ready. If you ever forget the password, this recovery key resets it. Write it down: it is shown only once.",
-    )
-    if (code.isNotEmpty()) Text(code, style = H.title.copy(fontSize = 28.sp_()), modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp))
-    SettingRow("Continue", "To Who's watching", null, key = "signup-continue") { model.accountEdits.finishSignup() }
 }
 
 /** What went wrong with the last change, coming in and going out softly. */

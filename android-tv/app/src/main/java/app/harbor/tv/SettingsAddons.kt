@@ -43,7 +43,6 @@ private fun AddonsTop(model: AppModel, nav: SettingsNav) {
     SettingsNote(
         when {
             !addons.hasLogin -> "Sign in to Stremio to add and order addons."
-            model.active == null && !model.harbor.signedIn -> "Your addons come from your Stremio account, on every device."
             else -> "This profile's addons come from its Stremio account, on every device."
         },
     )

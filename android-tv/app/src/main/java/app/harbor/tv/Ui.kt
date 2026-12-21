@@ -116,8 +116,19 @@ fun LoginScreen(model: AppModel) {
         Field("Password", password, true, ImeAction.Done, Modifier) { password = it }
         SignInError(model.error)
         FocusButton(if (model.busy) "Signing in…" else "Sign in", Modifier.fillMaxWidth(), primary = true) { model.signIn(email, password) }
-        if (!model.harbor.signedIn && model.ownLoginFor == null) FocusButton("Use my Harbor profiles", Modifier.fillMaxWidth()) { model.push(Screen.HarborLogin) }
+        // Nothing is under this page for a profile without a Stremio login: these are the ways out.
+        if (model.ownLoginFor == null && model.stack.size == 1) {
+            FocusButton("Switch profile", Modifier.fillMaxWidth()) { model.switchProfile() }
+            if (model.heldBy() == null && model.accountEdits.allows(Capability.HarborAccount)) SignOutButton(model, Modifier.fillMaxWidth())
+        }
     }
+}
+
+/** Signs this TV out of Harbor, on a second press as in Settings: one stray press shouldn't undo the sign-in. */
+@Composable
+internal fun SignOutButton(model: AppModel, modifier: Modifier = Modifier) {
+    val twice = rememberTwice()
+    FocusButton(twice.label("harbor", "Sign out of Harbor"), modifier) { twice.press("harbor") { model.signOutHarbor() } }
 }
 
 /** The light behind the sign-in pages: Who's watching's glow, before there is a profile to colour it. */

@@ -307,6 +307,22 @@ class Trackers(
         writeMap(SIGNINS, all)
     }
 
+    /** Connections made before this TV had an account: the main profile's, unless the account has its own. */
+    @Synchronized fun giveDeviceSigninsTo(main: String) {
+        val all = signins().toMutableMap()
+        val here = all.remove(DEVICE_PROFILE) ?: return
+        all[main] = here.filterValues { it.v != null }.mapValues { (_, e) -> SigninEntry(1, e.v) } + all[main].orEmpty()
+        writeMap(SIGNINS, all)
+    }
+
+    /** Profiles that are gone: their connections and choices leave this TV. */
+    @Synchronized fun forget(profiles: Set<String>) {
+        for (key in listOf(SIGNINS, SOURCES)) {
+            val all = readMap(key)
+            if (all.keys.any { it in profiles }) writeMap(key, all - profiles)
+        }
+    }
+
     /** The code to show, from the tracker. */
     suspend fun deviceCode(t: Tracker): DeviceCode {
         val now = System.currentTimeMillis()

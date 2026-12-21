@@ -74,9 +74,9 @@ private fun ConnectionsTop(model: AppModel, nav: SettingsNav) {
     }
     SettingsHeading("Keys and ratings")
     val set = KEYS.count { model.hasKey(it.field) }
-    // Keys live sealed in the Harbor account: without one, the row says so and opens nothing.
+    // Keys live sealed in the Harbor account: until it is set up for them, the row says so and opens nothing.
     val keysNote = when (model.vaultStatus) {
-        VaultStatus.Off -> if (model.harbor.signedIn) "Kept sealed with your Harbor account, which isn't set up for that yet" else "Kept with a Harbor account; sign in to one to set them"
+        VaultStatus.Off -> "Kept sealed with your Harbor account, which isn't set up for that yet"
         else -> null
     }
     SettingRow(
@@ -187,10 +187,7 @@ private fun keysReady(model: AppModel): Boolean {
             SettingsNote("Keys are kept sealed with your Harbor account. Unlock it on this TV to set them here.")
             SettingRow("Unlock", "With a code from another device, or your recovery key", "›") { model.push(Screen.Unlock) }
         }
-        VaultStatus.Off -> SettingsNote(
-            if (model.harbor.signedIn) "Keys are kept sealed with your Harbor account, which isn't set up for that yet."
-            else "Keys are kept with a Harbor account. Sign in to one to set them here.",
-        )
+        VaultStatus.Off -> SettingsNote("Keys are kept sealed with your Harbor account, which isn't set up for that yet.")
     }
     return false
 }

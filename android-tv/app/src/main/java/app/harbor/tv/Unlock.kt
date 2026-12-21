@@ -33,8 +33,6 @@ import kotlinx.coroutines.delay
 
 /** Whether [VaultStrip] has something to say. */
 internal fun vaultStripShows(model: AppModel): Boolean = when {
-    // Without profiles, Who's watching says the session ended in place of the list instead.
-    model.harborEnded && model.harbor.signedIn -> model.profiles.isNotEmpty()
     model.vaultStatus == VaultStatus.Locked -> true
     else -> model.vaultStatus == VaultStatus.Off && model.harbor.signedIn && model.profiles.isNotEmpty()
 }
@@ -48,8 +46,6 @@ internal fun vaultStripShows(model: AppModel): Boolean = when {
 @Composable
 fun VaultStrip(model: AppModel, modifier: Modifier = Modifier) {
     if (!vaultStripShows(model)) return
-    // A session Harbor ended says so first: nothing here is current until it is signed in again.
-    if (model.harborEnded && model.harbor.signedIn) return SessionStrip(model, modifier)
     val locked = model.vaultStatus == VaultStatus.Locked
     Row(
         modifier.widthIn(max = 820.dp).background(H.surface, RoundedCornerShape(16.dp)).padding(horizontal = 22.dp, vertical = 16.dp),
@@ -67,27 +63,6 @@ fun VaultStrip(model: AppModel, modifier: Modifier = Modifier) {
         }
         if (locked) FocusButton("Unlock") { model.push(Screen.Unlock) }
         else FocusButton(if (model.rosterLoading) "Checking…" else "Check again") { if (!model.rosterLoading) model.refreshRoster() }
-    }
-}
-
-/** Harbor signed this TV out: the profiles shown are the last copy, so changes from other devices don't arrive. */
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-private fun SessionStrip(model: AppModel, modifier: Modifier) {
-    Row(
-        modifier.widthIn(max = 820.dp).background(H.surface, RoundedCornerShape(16.dp)).padding(horizontal = 22.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f, fill = false).padding(end = 20.dp)) {
-            Text("Harbor signed this TV out", style = H.label)
-            Spacer(Modifier.height(4.dp))
-            Text(
-                "These profiles are from before, so changes made on your other devices won't show. Sign in again to bring them in.",
-                style = H.body,
-                maxLines = 2,
-            )
-        }
-        FocusButton("Sign in") { model.error = null; model.push(Screen.HarborLogin) }
     }
 }
 

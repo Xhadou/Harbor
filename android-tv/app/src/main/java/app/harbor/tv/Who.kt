@@ -117,12 +117,7 @@ fun WhoScreen(model: AppModel) {
     Column(Modifier.fillMaxSize().padding(horizontal = 96.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text("Who's watching?", style = H.display.copy(fontSize = 40.sp_()), modifier = Modifier.arrive(Unit, 0))
         Spacer(Modifier.height((56 - 24 * close).dp))
-        if (model.profiles.isEmpty() && model.harborEnded && model.harbor.signedIn) {
-            // Not an account without profiles: one this TV can no longer read.
-            Text("Harbor signed this TV out. Sign in again to get your profiles.", style = H.body)
-            Spacer(Modifier.height(20.dp))
-            FocusButton("Sign in", Modifier.focusRequester(first)) { model.error = null; model.push(Screen.HarborLogin) }
-        } else if (model.profiles.isEmpty()) {
+        if (model.profiles.isEmpty()) {
             Text(if (model.rosterLoading) "Getting your profiles…" else "Harbor has no profiles for this account yet.", style = H.body)
             Spacer(Modifier.height(20.dp))
             FocusButton("Try again", Modifier.focusRequester(first)) { model.refreshRoster() }
@@ -131,6 +126,8 @@ fun WhoScreen(model: AppModel) {
                 Spacer(Modifier.height(12.dp))
                 FocusButton(if (model.accountEdits.working) "Making your profile…" else "Make my profile", Modifier) { model.accountEdits.firstProfile() }
                 SignInError(model.accountEdits.note)
+                Spacer(Modifier.height(12.dp))
+                SignOutButton(model)
             }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(36.dp)) {
@@ -397,12 +394,16 @@ private fun HarborSignIn(model: AppModel, onCreate: () -> Unit) {
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     SignInPage(
         "Your Harbor account",
-        if (again) "Harbor signed this TV out. Sign in again to bring in what changed on your other devices."
-        else "Sign in with your Harbor username and password.",
+        when {
+            again -> "Harbor signed this TV out. Sign in again to go on."
+            model.bringsAlong -> "Harbor now needs an account. What is on this TV moves into it."
+            else -> "Sign in with your Harbor username and password."
+        },
         model, first,
     ) {
-        Field("Username", user, false, ImeAction.Next, Modifier.focusRequester(first)) { user = it }
-        Field("Password", pass, !show, ImeAction.Done, Modifier) { pass = it }
+        // With the name already in, only the password is left to type.
+        Field("Username", user, false, ImeAction.Next, if (again) Modifier else Modifier.focusRequester(first)) { user = it }
+        Field("Password", pass, !show, ImeAction.Done, if (again) Modifier.focusRequester(first) else Modifier) { pass = it }
         SignInError(model.error)
         FocusButton(if (model.busy) "Signing in…" else "Sign in", Modifier.fillMaxWidth(), primary = true) { model.signInHarbor(user, pass) }
         FocusButton(if (show) "Hide password" else "Show password", Modifier.fillMaxWidth()) { show = !show }
@@ -442,7 +443,11 @@ private fun HarborSignedUp(model: AppModel, code: String) {
         else "If you ever forget the password, this recovery key resets it. Write it down: it is shown only once.",
         model, first,
     ) {
-        if (code.isNotEmpty()) Text(code, style = H.title.copy(fontSize = 28.sp_()), modifier = Modifier.align(Alignment.CenterHorizontally))
+        if (code.isNotEmpty()) Text(
+            // On one line whatever its letters: a key broken in two is copied wrong.
+            code, style = H.title.copy(fontSize = 24.sp_()), maxLines = 1, softWrap = false,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Visible, modifier = Modifier.align(Alignment.CenterHorizontally),
+        )
         FocusButton("Continue", Modifier.fillMaxWidth().focusRequester(first), primary = true) { model.accountEdits.finishSignup() }
     }
 }

@@ -261,11 +261,19 @@ class HarborAccount(private val prefs: SharedPreferences) {
 
     private val VAULT_KEYS = "account:vaultkeys"
 
+    /** A sign-out has begun that still tells the account's other devices; [signOut] completes it. */
+    fun beginSignOut() = prefs.edit().putBoolean(LEAVING, true).apply()
+
+    /** The app was closed before a sign-out was through: it is completed now. */
+    fun finishSignOut() { if (prefs.getBoolean(LEAVING, false)) signOut() }
+
+    private val LEAVING = "harborLeaving"
+
     fun signOut() {
         renewals.reset()
         token = null; refresh = null
         setEnded(false)
-        prefs.edit().remove("harborToken").remove("harborRefresh").remove("harborUser").remove("harborUserId").remove("roster").apply()
+        prefs.edit().remove(LEAVING).remove("harborToken").remove("harborRefresh").remove("harborUser").remove("harborUserId").remove("roster").apply()
     }
 
     /**
