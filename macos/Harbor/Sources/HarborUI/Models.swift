@@ -1,0 +1,170 @@
+import Foundation
+import HarborKit
+
+/// A title as a card knows it: enough to draw the card and open the page before its details arrive.
+public struct TitleRef: Hashable, Sendable, Codable, Identifiable {
+    public var id: String
+    public var type: String
+    public var name: String
+    public var poster: String?
+    public var background: String?
+    public var logo: String?
+    public var description: String?
+    public var releaseInfo: String?
+    public var imdbRating: String?
+    public var genres: [String] = []
+
+    public init(id: String, type: String, name: String, poster: String? = nil, background: String? = nil, logo: String? = nil,
+                description: String? = nil, releaseInfo: String? = nil, imdbRating: String? = nil, genres: [String] = []) {
+        self.id = id; self.type = type; self.name = name; self.poster = poster; self.background = background; self.logo = logo
+        self.description = description; self.releaseInfo = releaseInfo; self.imdbRating = imdbRating; self.genres = genres
+    }
+
+    public init(_ m: Meta) {
+        self.init(id: m.id, type: m.type, name: m.name, poster: m.poster, background: m.background, logo: m.logo,
+                  description: m.description, releaseInfo: m.releaseInfo, imdbRating: m.imdbRating, genres: m.genres)
+    }
+
+    public init(_ item: LibItem) {
+        self.init(id: item.id, type: item.type, name: item.name, poster: item.poster)
+    }
+
+    public var isMovie: Bool { type == "movie" }
+
+    /// Stremio's art service has a backdrop and a logo for every IMDb title; others carry their own.
+    public var backdrop: String? {
+        background ?? (id.hasPrefix("tt") ? "https://images.metahub.space/background/medium/\(id.prefix { $0 != ":" })/img" : poster)
+    }
+
+    public var logoArt: String? {
+        logo ?? (id.hasPrefix("tt") ? "https://images.metahub.space/logo/medium/\(id.prefix { $0 != ":" })/img" : nil)
+    }
+}
+
+/// A row of Home: an addon catalogue, or Continue Watching.
+public struct ShelfRow: Hashable, Sendable, Codable, Identifiable {
+    public var id: String
+    public var title: String
+    /// The addon a row came from, shown beside its name where the name doesn't say it.
+    public var addon: String?
+    public var type: String
+    public var items: [TitleRef]
+}
+
+/// A Continue Watching card: the title, where it was left, and which episode.
+public struct ContinueItem: Hashable, Sendable, Codable, Identifiable {
+    public var title: TitleRef
+    public var videoId: String
+    public var offsetMs: Int
+    public var durationMs: Int
+    public var season: Int?
+    public var episode: Int?
+
+    public var id: String { title.id }
+    public var progress: Double { durationMs > 0 ? min(1, Double(offsetMs) / Double(durationMs)) : 0 }
+
+    public init(title: TitleRef, videoId: String, offsetMs: Int, durationMs: Int, season: Int? = nil, episode: Int? = nil) {
+        self.title = title; self.videoId = videoId; self.offsetMs = offsetMs; self.durationMs = durationMs
+        self.season = season; self.episode = episode
+    }
+
+    public init(_ item: LibItem) {
+        let state = item.state
+        let video = state?.videoId ?? item.id
+        let se = seasonEpisode(item.id, item.type == "movie" ? nil : video)
+        self.init(title: TitleRef(item), videoId: video, offsetMs: state?.timeOffset ?? 0, durationMs: state?.duration ?? 0,
+                  season: state?.season ?? se?.season, episode: state?.episode ?? se?.episode)
+    }
+}
+
+/// What Home shows; kept on disk per profile so the next launch paints it before anything loads.
+public struct HomeContent: Hashable, Sendable, Codable {
+    public var hero: [TitleRef] = []
+    public var continueWatching: [ContinueItem] = []
+    public var rows: [ShelfRow] = []
+    public var saved: [TitleRef] = []
+
+    public init() {}
+
+    public var isEmpty: Bool { rows.isEmpty && continueWatching.isEmpty }
+
+    static func file(_ syncId: String) -> URL {
+        AppPaths.caches.appendingPathComponent("home-\(syncId.filter { $0.isLetter || $0.isNumber || $0 == "_" || $0 == "-" }).json")
+    }
+
+    public static func cached(_ syncId: String) -> HomeContent? {
+        guard let data = try? Data(contentsOf: file(syncId)) else { return nil }
+        return try? JSONDecoder().decode(HomeContent.self, from: data)
+    }
+
+    public func keep(_ syncId: String) {
+        let copy = self
+        Task.detached(priority: .utility) { copy.write(syncId) }
+    }
+
+    /// `keep` before the app quits, done when this returns.
+    func write(_ syncId: String) {
+        if let data = try? JSONEncoder().encode(self) { try? data.write(to: Self.file(syncId), options: .atomic) }
+    }
+}
+
+/// The sidebar's places this stage has.
+public enum Place: String, CaseIterable, Identifiable, Sendable {
+    case home, movies, shows, library
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .home: tr("nav.home")
+        case .movies: tr("nav.movies")
+        case .shows: tr("nav.shows")
+        case .library: tr("nav.library")
+        }
+    }
+
+    public var symbol: String {
+        switch self {
+        case .home: "house"
+        case .movies: "film"
+        case .shows: "tv"
+        case .library: "books.vertical"
+        }
+    }
+}
+
+/// What the sources list is for: a title, and the episode when it is a show.
+public struct SourcesRequest: Hashable, Sendable {
+    public var title: TitleRef
+    public var videoId: String
+    public var episode: Video?
+    /// Where to start, when the viewer asked to carry on.
+    public var startMs: Int?
+}
+
+/// A page laid over the place: a title, or the sources of one of its videos.
+public enum Page: Hashable, Sendable {
+    case title(TitleRef)
+    case sources(SourcesRequest)
+}
+
+public struct PageEntry: Identifiable, Hashable, Sendable {
+    public let id = UUID()
+    public var page: Page
+    /// The card the title grew out of, in window coordinates: where it shrinks back to.
+    public var origin: CGRect?
+}
+
+/// What to play: a link for one video of a title, and where to start.
+public struct PlaybackRequest: Hashable, Sendable, Identifiable {
+    public let id = UUID()
+    public var title: TitleRef
+    public var meta: Meta?
+    public var videoId: String
+    public var url: String
+    public var addon: String?
+    public var bingeGroup: String?
+    /// "1080p WEB-DL": what the source list called it, for the player's title.
+    public var sourceLabel: String?
+    public var startMs: Int?
+    public var subtitles: [AddonSubtitle] = []
+}

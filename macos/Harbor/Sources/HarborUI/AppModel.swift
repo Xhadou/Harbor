@@ -1,0 +1,736 @@
+import Foundation
+import HarborKit
+import Observation
+import OSLog
+import SwiftUI
+
+let log = Logger(subsystem: AppPaths.bundleId, category: "app")
+
+/// The app's state and what changes it (the TV's AppModel.kt, in the order it does things): the
+/// Harbor account and its profiles, the profile that is on, its Home, the pages laid over it, and
+/// what is playing. Screens read it and call into it; nothing else talks to the account.
+@MainActor
+@Observable
+public final class AppModel {
+    public enum Phase: Equatable {
+        case signIn
+        /// After sign-up: the recovery key, shown once.
+        case recovery(String)
+        case who
+        case pin(Profile)
+        case main
+    }
+
+    public private(set) var phase: Phase
+    public private(set) var profiles: [Profile] = []
+    public private(set) var active: Profile?
+    public private(set) var vaultStatus: VaultStatus = .off
+    public var accountNote: String?
+    public private(set) var busy = false
+
+    public var place: Place = .home
+    public private(set) var pages: [PageEntry] = []
+    public private(set) var playback: PlaybackRequest?
+    public private(set) var home = HomeContent()
+    public private(set) var homeLoading = false
+
+    /// Films the profile has seen, for the "Watched" words under their posters.
+    public private(set) var watchedFilms: Set<String> = []
+
+    /// The active profile's addons, as its shelf holds them.
+    public private(set) var addons: [Addon] = []
+
+    // MARK: Services
+
+    @ObservationIgnored let store: Store
+    @ObservationIgnored let secrets: Store
+    @ObservationIgnored let harbor: HarborAccount
+    @ObservationIgnored let vault: Vault
+    @ObservationIgnored let sessions: Sessions
+    @ObservationIgnored let edits: AccountEdits
+    @ObservationIgnored let profileSettings: VaultProfileSettings
+    @ObservationIgnored let pins: PinStore
+    @ObservationIgnored let pinGuard: PinGuard
+    @ObservationIgnored let client = AddonClient()
+    @ObservationIgnored let stremio = StremioAPI()
+    @ObservationIgnored let sourceMemory: SourceMemory
+    @ObservationIgnored let environment: [String: String]
+
+    /// The active profile's Stremio key, when it (or the profile it shares with) has one.
+    @ObservationIgnored private var activeKey: String?
+    /// Its progress goes to its own vault, not to a Stremio library it doesn't hold.
+    @ObservationIgnored private(set) var privateWatching = true
+    @ObservationIgnored private var library: [LibItem] = []
+    public private(set) var language: String
+    @ObservationIgnored private(set) var settings: JSON.Object?
+    @ObservationIgnored private var homeTask: Task<Void, Never>?
+    @ObservationIgnored private var saveSeq = 0
+
+    public init(environment: [String: String] = ProcessInfo.processInfo.environment) {
+        self.environment = environment
+        let store = DefaultsStore()
+        let language = Words.normalize(environment["HARBOR_DEV_LANGUAGE"] ?? store.string("uiLanguage"))
+        self.language = language
+        Words.current = Self.words(language)
+        let secrets = KeychainStore(service: AppPaths.bundleId)
+        let service = HarborEnvironment.serviceURL(environment)
+        let harbor = HarborAccount(store: store, secrets: secrets, api: service)
+        let vault = Vault(store: store, secrets: secrets, harbor: harbor)
+        let settings = VaultProfileSettings(vault: vault, local: store)
+        self.store = store
+        self.secrets = secrets
+        self.harbor = harbor
+        self.vault = vault
+        profileSettings = settings
+        sessions = Sessions(store: store, harbor: harbor, device: .mac(appVersion: Self.version))
+        edits = AccountEdits(harbor: harbor, vault: vault, settings: settings, store: store)
+        pins = PinStore(store: store)
+        pinGuard = PinGuard(store: store)
+        sourceMemory = SourceMemory(store)
+        if harbor.signedIn && !harbor.ended {
+            profiles = harbor.cachedRoster()
+            phase = .who
+        } else {
+            phase = .signIn
+        }
+        if service != harborService { log.notice("using the Harbor service at \(service, privacy: .public)") }
+        Task {
+            await harbor.finishSignOut()
+            vaultStatus = await vault.status()
+            if harbor.signedIn { await refreshAccount() }
+        }
+        Task.detached(priority: .background) { ImageCache.shared.trimDisk() }
+        Timing.mark("model ready")
+    }
+
+    static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1" }
+
+    public var username: String? { harbor.username }
+
+    // MARK: Account
+
+    /// Profiles and the vault's sealed documents, from one pull.
+    func pullAccount() async throws {
+        let account = harbor.accountId
+        let docs = try await harbor.state()
+        if harbor.accountId != account { return }
+        profiles = harbor.roster(docs)
+        if let a = active { active = profiles.first { $0.syncId == a.syncId } ?? a }
+        await vault.ingest(docs)
+        vaultStatus = await vault.status()
+        for p in profiles {
+            if let shared = await vault.pin(p.syncId) { pins.take(p.syncId, shared) }
+        }
+        if (try? await sessions.settle(docs)) == true { await signOut(announce: false) }
+    }
+
+    func refreshAccount() async {
+        do {
+            try await pullAccount()
+            if profiles.isEmpty, harbor.signedIn, case .done(let list, _) = await edits.firstProfile() { profiles = list }
+        } catch {
+            log.warning("account pull failed: \(String(describing: error), privacy: .public)")
+            if harbor.ended { await signOut(announce: false) }
+        }
+    }
+
+    public func signIn(username: String, password: String) async {
+        guard !busy else { return }
+        busy = true
+        accountNote = nil
+        defer { busy = false }
+        do {
+            let wrap = try await harbor.signIn(username: username.trimmingCharacters(in: .whitespaces), password: password)
+            await vault.rememberPasswordKey(wrap)
+            await refreshAccount()
+            go(.who)
+        } catch {
+            accountNote = (error as? HarborError)?.message ?? tr("Something went wrong. Try again.")
+        }
+    }
+
+    public func signUp(username: String, password: String, again: String) async {
+        guard !busy else { return }
+        busy = true
+        accountNote = nil
+        defer { busy = false }
+        switch await edits.createAccount(username: username, password: password, again: again) {
+        case .made(let code, let list):
+            if let list { profiles = list }
+            await refreshAccount()
+            go(code.isEmpty ? .who : .recovery(code))
+        case .refused(let why): accountNote = why
+        case .ignored: break
+        }
+    }
+
+    public func recoverySaved() { go(.who) }
+
+    public func signOut(announce: Bool = true) async {
+        if announce {
+            await harbor.beginSignOut()
+            _ = await withTaskGroup(of: Void.self) { g in
+                g.addTask { [sessions] in await sessions.announceSignOut() }
+                g.addTask { try? await Task.sleep(for: .seconds(3)) }
+                await g.next()
+                g.cancelAll()
+            }
+        }
+        await harbor.signOut()
+        await vault.forget()
+        vaultStatus = await vault.status()
+        settingUp = false
+        homeTask?.cancel()
+        active = nil
+        profiles = []
+        pages = []
+        playback = nil
+        home = HomeContent()
+        go(.signIn)
+    }
+
+    /// Whether the last change of screen went further in (sign-in, picker, Home) or back out.
+    public private(set) var forward = true
+    /// The main window is being built under the screen before it.
+    public private(set) var settingUp = false
+
+    private func go(_ next: Phase) {
+        let way = Self.depth(next) >= Self.depth(phase)
+        guard way != forward else {
+            withAnimation(Motion.pick(Motion.screen, reduce: reduceMotion)) { phase = next }
+            return
+        }
+        // The screen going away takes its way out from the render before it leaves: the way is
+        // set first, and the change follows on the next turn.
+        forward = way
+        Task { @MainActor in
+            withAnimation(Motion.pick(Motion.screen, reduce: reduceMotion)) { phase = next }
+        }
+    }
+
+    private static func depth(_ p: Phase) -> Int {
+        switch p {
+        case .signIn: 0
+        case .recovery: 1
+        case .who: 2
+        case .pin: 3
+        case .main: 4
+        }
+    }
+
+    var reduceMotion: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+
+    // MARK: Who's watching
+
+    public func hasPin(_ p: Profile) -> Bool { pins.has(p.syncId) }
+
+    public func choose(_ p: Profile) {
+        if pins.has(p.syncId) { go(.pin(p)) } else { enter(p) }
+    }
+
+    public func switchProfile() {
+        homeTask?.cancel()
+        settingUp = false
+        pages = []
+        playback = nil
+        go(.who)
+    }
+
+    public enum PinAnswer: Equatable { case right, wrong, wait(Int) }
+
+    /// Checks a typed PIN against the wait the wrong tries have earned.
+    public func tryPin(_ p: Profile, _ pin: String) -> PinAnswer {
+        let wait = pinGuard.waitMs(p.syncId)
+        if wait > 0 { return .wait(wait) }
+        if pinGuard.guarded(p.syncId, verify: { pins.check(p.syncId, pin) }) {
+            enter(p)
+            return .right
+        }
+        let after = pinGuard.waitMs(p.syncId)
+        return after > 0 ? .wait(after) : .wrong
+    }
+
+    public func pinWaitMs(_ p: Profile) -> Int { pinGuard.waitMs(p.syncId) }
+
+    public func cancelPin() { go(.who) }
+
+    public func enter(_ p: Profile) {
+        homeTask?.cancel()
+        active = p
+        place = .home
+        pages = []
+        home = HomeContent.cached(p.syncId) ?? HomeContent()
+        Timing.mark(home.isEmpty ? "home shown (nothing cached)" : "home shown from cache")
+        settingUp = true
+        homeTask = Task { [weak self] in
+            guard let self else { return }
+            // One turn for the main window to be built, out of sight, before anything moves.
+            try? await Task.sleep(for: .milliseconds(20))
+            guard !Task.isCancelled, active?.syncId == p.syncId else { return }
+            Timing.mark("home moves in")
+            go(.main)
+            settingUp = false
+            // What the network brings waits for the movement to finish.
+            let settled = ContinuousClock.now + .milliseconds(600)
+            if harbor.signedIn { try? await pullAccount() }
+            await loadHome(notBefore: settled)
+        }
+    }
+
+    // MARK: Home
+
+    private func holder(_ p: Profile) -> String { loginHolder(profiles, p.syncId) }
+
+    func point(_ id: String) -> Double? { WatchedPoints(settings: settings).of(anime: animeId(id)) }
+
+    func loadHome(notBefore settled: ContinuousClock.Instant = .now) async {
+        guard let p = active else { return }
+        homeLoading = true
+        defer { homeLoading = false }
+        settings = await profileSettings.read(p.syncId)
+        if let l = settings?["uiLanguage"]?.string { speak(l) }
+        let source = holder(p)
+        let key = await vault.stremioKey(source)
+        activeKey = key
+        privateWatching = key == nil || source != p.syncId
+        let shelf: AddonShelf = key.map { StremioShelf(key: $0, api: stremio) } ?? HarborShelf(vault: vault, syncId: source)
+        if key == nil { await seedDevAddons(shelf) }
+        async let readAddons = (try? await shelf.read()) ?? []
+        async let readLibrary: [LibItem] = key != nil ? ((try? await stremio.library(key!)) ?? []) : await vault.titles(p.syncId).map(\.item)
+        let found = await readAddons.compactMap(Stremio.addonOf)
+        guard active?.syncId == p.syncId else { return }
+        addons = found
+        library = await readLibrary
+        watchedFilms = privateWatching
+            ? await vault.watchedMarks(p.syncId).movies
+            : Set(library.filter { ($0.state?.flaggedWatched ?? 0) > 0 || ($0.state?.timesWatched ?? 0) > 0 }.map(\.id))
+        var next = HomeContent()
+        next.continueWatching = await continueItems(p)
+        var seenSaved = Set<String>()
+        next.saved = library.filter { seenSaved.insert($0.id).inserted }.filter { !$0.removed && !$0.temp }.sorted { $0.mtimeMs > $1.mtimeMs }.map(TitleRef.init)
+        next.rows = await catalogueRows(found)
+        next.hero = Array(next.rows.first?.items.filter { $0.backdrop != nil }.prefix(6) ?? [])
+        try? await Task.sleep(until: settled)
+        guard active?.syncId == p.syncId, !Task.isCancelled else { return }
+        if next != home { withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home = next } }
+        next.keep(p.syncId)
+        Timing.mark("home loaded")
+    }
+
+    private func continueItems(_ p: Profile) async -> [ContinueItem] {
+        let items: [LibItem]
+        if privateWatching {
+            let points = WatchedPoints(settings: settings)
+            items = await vault.privateContinue(p.syncId) { points.of(anime: animeId($0)) }
+        } else {
+            items = library.filter { !$0.removed && $0.inProgress(point: point($0.id)) }.sorted { $0.mtimeMs > $1.mtimeMs }
+        }
+        return items.prefix(20).map(ContinueItem.init)
+    }
+
+    /// Each addon's browsable film and show catalogues, in the addons' order; Cinemeta's top lists
+    /// when none has any, so Home is never bare.
+    private func catalogueRows(_ addons: [Addon]) async -> [ShelfRow] {
+        var wanted: [(Addon, Catalog)] = []
+        for a in addons {
+            for c in a.catalogs where c.browsable && (c.type == "movie" || c.type == "series") { wanted.append((a, c)) }
+        }
+        if wanted.isEmpty {
+            let cinemeta = Addon(base: Stremio.cinemeta, name: "Cinemeta", resources: [], catalogs: [
+                Catalog(type: "movie", id: "top", name: "Popular", genres: [], browsable: true),
+                Catalog(type: "series", id: "top", name: "Popular", genres: [], browsable: true),
+            ])
+            wanted = cinemeta.catalogs.map { (cinemeta, $0) }
+        }
+        wanted = Array(wanted.prefix(14))
+        let client = client
+        let lists = await withTaskGroup(of: (Int, [Meta]).self) { group in
+            for (i, (a, c)) in wanted.enumerated() {
+                group.addTask { (i, (try? await client.catalog(a.base, type: c.type, id: c.id)) ?? []) }
+            }
+            var out = [[Meta]](repeating: [], count: wanted.count)
+            for await (i, list) in group { out[i] = list }
+            return out
+        }
+        return wanted.enumerated().compactMap { i, pair in
+            let (a, c) = pair
+            var seen = Set<String>()
+            let items = lists[i].filter { seen.insert($0.id).inserted }.prefix(40).map(TitleRef.init)
+            guard !items.isEmpty else { return nil }
+            return ShelfRow(id: "\(a.base)|\(c.type)|\(c.id)", title: Self.rowTitle(c), addon: a.name, type: c.type, items: Array(items))
+        }
+    }
+
+    /// "Popular Movies", "Featured Series": Stremio's catalogue names say only what kind of list it is.
+    static func rowTitle(_ c: Catalog) -> String {
+        let words = Words.current
+        let name = c.name.isEmpty ? trKey("Popular") : c.name
+        let kind = c.type == "movie" ? trKey("Movies") : trKey("Series")
+        if name.localizedCaseInsensitiveContains(kind) { return words.text(name) }
+        let whole = "\(name) \(kind)"
+        _ = [trKey("Popular Movies"), trKey("Popular Series"), trKey("New"), trKey("Featured")]
+        let known = words.text(whole)
+        // English word order doesn't carry over, so an unknown pair is set side by side.
+        return words.language == "en" || known != whole ? known : "\(words.text(kind)) · \(words.text(name))"
+    }
+
+    /// For testing without a Settings screen yet: `HARBOR_DEV_ADDONS` (manifest addresses, comma
+    /// separated) are added to a profile without a Stremio login, sealed into its vault as Settings would.
+    private func seedDevAddons(_ shelf: AddonShelf) async {
+        let urls = (environment["HARBOR_DEV_ADDONS"] ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        guard !urls.isEmpty, vaultStatus == .ready, let before = try? await shelf.read() else { return }
+        var next = before
+        for url in urls where !before.contains(where: { AddonManager.urlOf($0) == url }) {
+            guard let manifest = try? await URLSessionHTTP().send(HTTPRequest("GET", url)).json?.object,
+                  let d = AddonManager.descriptor(url: url, manifest: manifest), let added = AddonManager.add(next, d) else { continue }
+            next = added
+        }
+        if next.count != before.count { try? await shelf.write(before: before, next: next) }
+    }
+
+    public func refreshHome() {
+        homeTask?.cancel()
+        homeTask = Task { await loadHome() }
+    }
+
+    public func rows(for place: Place) -> [ShelfRow] {
+        switch place {
+        case .home: home.rows
+        case .movies: home.rows.filter { $0.type == "movie" }
+        case .shows: home.rows.filter { $0.type == "series" }
+        case .library: []
+        }
+    }
+
+    // MARK: Pages
+
+    public func open(_ title: TitleRef, from origin: CGRect? = nil) {
+        withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) {
+            pages.append(PageEntry(page: .title(title), origin: origin))
+        }
+    }
+
+    public func showSources(_ request: SourcesRequest) {
+        withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) {
+            pages.append(PageEntry(page: .sources(request)))
+        }
+    }
+
+    public func back() {
+        guard !pages.isEmpty else { return }
+        withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) { _ = pages.removeLast() }
+    }
+
+    public func backToPlace(_ p: Place) {
+        withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) {
+            pages = []
+            place = p
+        }
+    }
+
+    // MARK: Titles
+
+    public func meta(_ ref: TitleRef) async throws -> Meta {
+        try await client.meta(addons, type: ref.type, id: ref.id, name: ref.name)
+    }
+
+    /// Where the profile left each title: its own places, or the Stremio library's.
+    func place(of ref: TitleRef, imdb: String? = nil) async -> LibItem? {
+        let ids = idForms([ref.id] + (imdb.map { [$0] } ?? []))
+        if privateWatching, let p = active {
+            return await vault.privatePlaces(p.syncId).first { ids.contains($0.id) }
+        }
+        return findItem(library, type: ref.type, ids: ids)
+    }
+
+    struct Watched { var episodes: Set<String>; var film: Bool }
+
+    /// The open title's watched state, as the Mac decides it (context-watched-state.ts).
+    func watched(_ meta: Meta, place: LibItem?) async -> Watched {
+        guard let p = active else { return Watched(episodes: [], film: false) }
+        let ids = idForms([meta.id] + (meta.imdbId.map { [$0] } ?? []))
+        let marks = await vault.watchedMarks(p.syncId)
+        let cloud = privateWatching ? nil : findItem(library, type: meta.type, ids: ids)
+        if meta.type == "movie" {
+            let film = ownFilmWatched(ids: ids, marks: marks, place: place, point: point(meta.id))
+                || (cloud?.state.map { $0.flaggedWatched > 0 || $0.timesWatched > 0 } ?? false)
+            return Watched(episodes: [], film: film)
+        }
+        return Watched(episodes: episodesWatched(ids: ids, cloud: cloud, videos: meta.videos, marks: marks, place: place, point: point(meta.id)), film: false)
+    }
+
+    /// Ticks or unticks a film, or one episode, where the profile keeps its marks.
+    public func setWatched(_ meta: Meta, video: Video?, on: Bool) async -> Bool {
+        guard let p = active else { return false }
+        do {
+            if privateWatching {
+                let id = meta.id, s = video?.season, e = video?.episode
+                let done = on ? try await vault.recordWatched(p.syncId, id: id, season: s, episode: e)
+                              : try await vault.recordUnwatched(p.syncId, id: id, season: s, episode: e)
+                if done && video == nil { if on { watchedFilms.insert(id) } else { watchedFilms.remove(id) } }
+                return done
+            }
+            guard let key = activeKey else { return false }
+            if let video {
+                try await stremio.setEpisodeWatched(key, id: meta.id, name: meta.name, poster: meta.poster, videos: meta.videos,
+                                                    season: video.season, episode: video.episode, on: on)
+            } else {
+                try await stremio.setMovieWatched(key, id: meta.id, name: meta.name, poster: meta.poster, on: on)
+                if on { watchedFilms.insert(meta.id) } else { watchedFilms.remove(meta.id) }
+            }
+            library = (try? await stremio.library(key)) ?? library
+            return true
+        } catch {
+            log.warning("watched mark not saved: \(String(describing: error), privacy: .public)")
+            return false
+        }
+    }
+
+    // MARK: Sources
+
+    public func sources(_ request: SourcesRequest) async -> [ScoredStream] {
+        let streams = await client.addonStreams(addons, type: request.title.type, id: request.videoId)
+        let clock = StreamClock(now: Date(), year: Calendar.current.component(.year, from: Date()), timeZone: .current)
+        return await Task.detached(priority: .userInitiated) {
+            RankedSources.rank(streams, type: request.title.type, clock: clock)
+        }.value
+    }
+
+    func lastSource(_ title: TitleRef) -> LastSource? {
+        guard let p = active else { return nil }
+        return sourceMemory.get(profile: p.syncId, title: title.id)
+    }
+
+    /// The source that carries on from the last one: the same link, else the same release.
+    func carryOn(_ ranked: [ScoredStream], last: LastSource?) -> ScoredStream? {
+        guard let last else { return nil }
+        if let same = ranked.first(where: { $0.parsed.stream.url == last.url }) { return same }
+        return ranked.first { s in
+            last.bingeGroup != nil && s.parsed.stream.behaviorHints?.bingeGroup == last.bingeGroup && s.parsed.stream.addonName == last.addon
+        }
+    }
+
+    public func play(_ s: ScoredStream, for request: SourcesRequest, meta: Meta?) {
+        guard let url = s.parsed.stream.url else { return }
+        let facts = SourceDescription.facts(s.parsed)
+        var startMs = request.startMs
+        if startMs == nil { startMs = resumeMs(request.title, videoId: request.videoId) }
+        let req = PlaybackRequest(
+            title: request.title, meta: meta, videoId: request.videoId, url: url, addon: s.parsed.stream.addonName,
+            bingeGroup: s.parsed.stream.behaviorHints?.bingeGroup, sourceLabel: facts.quality, startMs: startMs)
+        start(req)
+    }
+
+    func start(_ req: PlaybackRequest) {
+        if let p = active {
+            sourceMemory.put(profile: p.syncId, title: req.title.id,
+                             source: LastSource(videoId: req.videoId, url: req.url, addon: req.addon, bingeGroup: req.bingeGroup))
+        }
+        withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { playback = req }
+    }
+
+    /// Continue Watching: straight back in with the source last played, else the list of sources.
+    public func resume(_ item: ContinueItem) {
+        Task {
+            let meta = try? await meta(item.title)
+            let request = SourcesRequest(
+                title: meta.map(TitleRef.init) ?? item.title, videoId: item.videoId,
+                episode: meta?.videos.first { $0.id == item.videoId }, startMs: item.offsetMs > 5_000 ? item.offsetMs : nil)
+            let last = lastSource(item.title)
+            if let last, last.videoId == item.videoId {
+                let ranked = await sources(request)
+                if let pick = carryOn(ranked, last: last) {
+                    play(pick, for: request, meta: meta)
+                    return
+                }
+            }
+            showSources(request)
+        }
+    }
+
+    /// Where to start a video: the saved place when it is this video and not finished.
+    func resumeMs(_ title: TitleRef, videoId: String) -> Int? {
+        let item = home.continueWatching.first { $0.title.id == title.id && $0.videoId == videoId }
+        guard let item, item.offsetMs > 5_000, !positionFinished(timeOffset: item.offsetMs, duration: item.durationMs, point: point(title.id)) else { return nil }
+        return item.offsetMs
+    }
+
+    public func closePlayer() {
+        withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) { playback = nil }
+        refreshContinue()
+    }
+
+    /// The next episode, from the request's own episode list.
+    func nextEpisode(after req: PlaybackRequest) -> Video? {
+        guard let videos = req.meta?.videos, !videos.isEmpty else { return nil }
+        let ordered = videos.filter { $0.season > 0 }.sorted { ($0.season, $0.episode) < ($1.season, $1.episode) }
+        guard let i = ordered.firstIndex(where: { $0.id == req.videoId }), i + 1 < ordered.count else { return nil }
+        return ordered[i + 1]
+    }
+
+    /// The next episode from the same release when its addon has it, else the best ranked source.
+    func playNext(after req: PlaybackRequest) async -> PlaybackRequest? {
+        guard let next = nextEpisode(after: req) else { return nil }
+        let request = SourcesRequest(title: req.title, videoId: next.id, episode: next)
+        let ranked = await sources(request)
+        let last = LastSource(videoId: req.videoId, url: req.url, addon: req.addon, bingeGroup: req.bingeGroup)
+        guard let pick = carryOn(ranked, last: last) ?? ranked.first, let url = pick.parsed.stream.url else { return nil }
+        let out = PlaybackRequest(
+            title: req.title, meta: req.meta, videoId: next.id, url: url, addon: pick.parsed.stream.addonName,
+            bingeGroup: pick.parsed.stream.behaviorHints?.bingeGroup, sourceLabel: SourceDescription.facts(pick.parsed).quality, startMs: nil)
+        if let p = active {
+            sourceMemory.put(profile: p.syncId, title: out.title.id,
+                             source: LastSource(videoId: out.videoId, url: out.url, addon: out.addon, bingeGroup: out.bingeGroup))
+        }
+        return out
+    }
+
+    // MARK: Progress
+
+    /// Closes what is playing, saving its place. The player sets it while it is up.
+    @ObservationIgnored var leavePlayer: (() -> Void)?
+    @ObservationIgnored private var saving: Task<Void, Never>?
+
+    /// The window was closed: nothing plays on unseen.
+    public func windowClosed() { leavePlayer?() }
+
+    /// Before quitting: saves the place and gives the write a moment to go out. A slow network
+    /// doesn't hold the app open past `limit`.
+    public func settle(limit: Duration = .seconds(3)) async {
+        leavePlayer?()
+        if let active, !home.isEmpty { home.write(active.syncId) }
+        guard let saving else { return }
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            var waiting: CheckedContinuation<Void, Never>? = done
+            let finish = { @MainActor in waiting?.resume(); waiting = nil }
+            Task { await saving.value; finish() }
+            Task { try? await Task.sleep(for: limit); finish() }
+        }
+    }
+
+    /// On pause, on close, and every minute while playing; never stalls playback, and a save the
+    /// network drops is tried again unless a newer one has come since.
+    func saveProgress(_ req: PlaybackRequest, offsetMs: Int, durationMs: Int) {
+        guard offsetMs >= 5_000, durationMs > 0, let profile = active else { return }
+        saveSeq += 1
+        let seq = saveSeq
+        let point = point(req.title.id)
+        // A sources list still open under the player starts from here the next time.
+        let left = positionFinished(timeOffset: offsetMs, duration: durationMs, point: point) ? nil : offsetMs
+        for i in pages.indices {
+            if case .sources(var r) = pages[i].page, r.title.id == req.title.id, r.videoId == req.videoId {
+                r.startMs = left
+                pages[i].page = .sources(r)
+            }
+        }
+        if privateWatching {
+            let now = nowMs()
+            let progress = OwnProgress.make(id: req.title.id, type: req.title.type, name: req.title.name, poster: req.title.poster,
+                                            videoId: req.videoId, offsetMs: offsetMs, durationMs: durationMs, point: point, now: now)
+            // Shown here at once; the vault write follows.
+            var cw = home.continueWatching.filter { $0.title.id != req.title.id }
+            if !progress.done {
+                var item = ContinueItem(progress.item(now: now))
+                item.title = req.title
+                cw.insert(item, at: 0)
+            }
+            home.continueWatching = cw
+            home.keep(profile.syncId)
+            if progress.watched && req.title.isMovie { watchedFilms.insert(req.title.id) }
+            let vault = vault
+            saving = Task.detached { [weak self] in
+                _ = await retrySave(waitsMs: [0, 2_000, 8_000, 30_000], stillWanted: { @Sendable in true }) {
+                    let current = await MainActor.run { self?.saveSeq ?? seq }
+                    if current != seq { return true }
+                    do {
+                        let ok = try await vault.recordWatching(profile.syncId, cw: progress.cw, resumeKey: progress.resumeKey,
+                                                                resume: progress.resume, finishedMovie: progress.finishedMovie)
+                        log.info("vault watching write \(ok ? "sent" : "not sent", privacy: .public)")
+                        if progress.watched, !alreadyMarked(await vault.watchedMarks(profile.syncId), id: req.title.id,
+                                                             season: progress.season, episode: progress.episode) {
+                            let sent = try await vault.recordWatched(profile.syncId, id: req.title.id, season: progress.season, episode: progress.episode)
+                            log.info("vault watched write \(sent ? "sent" : "not sent", privacy: .public)")
+                        }
+                        return true
+                    } catch {
+                        log.warning("vault write failed: \(String(describing: error), privacy: .public)")
+                        return !((error as? HarborError)?.retryable ?? true)
+                    }
+                }
+            }
+        } else if let key = activeKey {
+            let stremio = stremio
+            let videos = req.meta?.videos
+            saving = Task.detached {
+                _ = await retrySave(waitsMs: [0, 2_000, 8_000, 30_000], stillWanted: { true }) {
+                    do {
+                        try await stremio.saveProgress(key, type: req.title.type, id: req.title.id, name: req.title.name, poster: req.title.poster,
+                                                       videoId: req.videoId, offsetMs: offsetMs, durationMs: durationMs, videos: videos, point: point)
+                        return true
+                    } catch { return false }
+                }
+            }
+        }
+    }
+
+    /// After the player closes: Continue Watching as the vault now has it.
+    func refreshContinue() {
+        guard let p = active else { return }
+        Task {
+            // Read before the save lands, the vault would put the old place back.
+            await saving?.value
+            let items = await continueItems(p)
+            guard playback == nil, active?.syncId == p.syncId, !items.isEmpty || privateWatching else { return }
+            withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home.continueWatching = items }
+            home.keep(p.syncId)
+        }
+    }
+
+    // MARK: Player settings the profile synced
+
+    var skipSettings: SkipSettings { SkipSettings(settings: settings) }
+    /// The language picked in Harbor's settings, kept for the next launch's first screens.
+    func speak(_ code: String) {
+        let code = Words.normalize(environment["HARBOR_DEV_LANGUAGE"] ?? code)
+        guard code != language, playback == nil else { return }
+        Words.current = Self.words(code)
+        store.set(code, for: "uiLanguage")
+        withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { language = code }
+    }
+
+    private static func words(_ code: String) -> Words {
+        guard let folder = Bundle.main.resourceURL?.appending(path: "Strings") else { return Words(language: "en", table: [:], english: [:]) }
+        return Words(language: code, folder: folder)
+    }
+
+    var seekShortSec: Double { prefs.seekShortSec }
+    var prefs: PlayerPrefs { PlayerPrefs(settings: settings) }
+    var autoPlayNext: Bool { prefs.autoPlayNext }
+    var nextEpisodeLeadSec: Int { prefs.nextEpisodeLeadSec }
+    var seekBackSec: Double { prefs.seekBackSec }
+    var seekForwardSec: Double { prefs.seekForwardSec }
+    var defaultSpeed: Double { prefs.defaultSpeed }
+    var trackDefaults: TrackDefaults { TrackDefaults.from(settings) }
+}
+
+/// Moments from process start, for the cold-start measurement: printed when HARBOR_TIMING is set.
+public enum Timing {
+    static let on = ProcessInfo.processInfo.environment["HARBOR_TIMING"] != nil
+
+    public static func mark(_ what: String) {
+        guard on else { return }
+        print(String(format: "timing %8.1f ms  %@", sinceStart() * 1000, what))
+        fflush(stdout)
+    }
+
+    /// Seconds since the process began, from the kernel's start time.
+    static func sinceStart() -> Double {
+        var info = kinfo_proc()
+        var size = MemoryLayout<kinfo_proc>.stride
+        var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()]
+        guard sysctl(&mib, 4, &info, &size, nil, 0) == 0 else { return 0 }
+        let start = info.kp_proc.p_un.__p_starttime
+        let began = Double(start.tv_sec) + Double(start.tv_usec) / 1_000_000
+        return Date().timeIntervalSince1970 - began
+    }
+}

@@ -250,3 +250,12 @@ public enum Chapters {
         return (named, unnamed.enumerated().sorted { ($0.element.startMs, $0.offset) < ($1.element.startMs, $1.offset) }.map(\.element))
     }
 }
+
+extension Chapters {
+    /// The skips a chapter list mpv read from the file names or shapes, as the two answers the merge
+    /// takes them as (chapters, chapterShapes).
+    public static func skips(_ chapters: [Chapter], durationMs: Int) -> ChapterSkips {
+        let (titled, shaped) = split(chapters, durationMs: durationMs)
+        return ChapterSkips(titled: SourceAnswer(titled), shaped: SourceAnswer(shaped))
+    }
+}

@@ -235,6 +235,13 @@ public final class SkipCache: Sendable {
     }
 }
 
+/// A type rather than a tuple: optimised (Swift 6.4), a tuple handed back by a child task lost its
+/// source, and every answer passed for the first one's. `swift test -c release` catches it.
+private struct Arrival: Sendable {
+    let source: SkipSource
+    let answer: SourceAnswer
+}
+
 /// Asks every source at once and sends the merge again as each answers, so a recap at 0:00 needn't
 /// wait for the slowest. Kept for the session only when no source failed: one that did is asked
 /// again next time. Leaving the stream early cancels the sources still being asked.
@@ -254,15 +261,15 @@ public func lookUp(
             let sources = asks()
             var answers: [SkipSource: SourceAnswer] = [:]
             var last: [SkipSegment]?
-            await withTaskGroup(of: (SkipSource, SourceAnswer).self) { group in
+            await withTaskGroup(of: Arrival.self) { group in
                 for (source, ask) in sources {
                     group.addTask {
-                        do { return (source, try await ask()) } catch { return (source, .failed) }
+                        do { return Arrival(source: source, answer: try await ask()) } catch { return Arrival(source: source, answer: .failed) }
                     }
                 }
-                for await (source, answer) in group {
+                for await arrival in group {
                     if Task.isCancelled { break }
-                    answers[source] = answer
+                    answers[arrival.source] = arrival.answer
                     let merged = mergeSources(answers, durationMs: durationMs, pending: Set(sources.keys).subtracting(answers.keys))
                     // Only a change is sent.
                     if merged != last { last = merged; continuation.yield(merged) }

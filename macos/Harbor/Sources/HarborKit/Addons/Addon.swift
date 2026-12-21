@@ -35,12 +35,15 @@ public struct Addon: Hashable, Sendable {
     public let name: String
     let resources: [Resource]
     public let catalogs: [Catalog]
+    /// The manifest's id ("com.linvo.cinemeta"); empty when it gave none. Ranking tells addons apart by it.
+    public let id: String
 
-    public init(base: String, name: String, resources: [Resource], catalogs: [Catalog] = []) {
+    public init(base: String, name: String, resources: [Resource], catalogs: [Catalog] = [], id: String = "") {
         self.base = base
         self.name = name
         self.resources = resources
         self.catalogs = catalogs
+        self.id = id
     }
 
     public func serves(_ resource: String, type: String, id: String) -> Bool {
@@ -122,7 +125,8 @@ public enum Stremio {
             base: url.removeSuffix("/manifest.json"),
             name: try m["name"]?.primitiveContentOrNull() ?? "Addon",
             resources: resources,
-            catalogs: catalogs
+            catalogs: catalogs,
+            id: (try? m["id"]?.primitiveContentOrNull()) ?? ""
         )
     }
 
