@@ -184,9 +184,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
     val fx = LocalFx.current
     val scope = rememberCoroutineScope()
     val startMs = remember {
-        p.startMs?.let { return@remember it }
-        val st = model.libraryItem(p.id)?.state
-        if (st != null && st.video_id == p.videoId && st.timeOffset > 0) st.timeOffset else 0L
+        p.startMs ?: model.placeIn(p)
     }
     // Another source of the same video keeps the addon subtitle in use, in its first prepare.
     val seeded = remember { model.trackPrefs.textSub?.takeIf { model.trackPrefs.textVideo == p.videoId } }

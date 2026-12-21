@@ -135,7 +135,7 @@ internal fun NewEpisode.spotlight(due: String?) = Spotlight(
 @Composable
 fun HeroCarousel(
     slides: List<Meta>, edge: Dp, playFocus: Modifier, shown: Boolean, onFocus: () -> Unit, onSlide: (Meta) -> Unit,
-    onPlay: (Meta) -> Unit, onInfo: (Meta) -> Unit, top: (@Composable () -> Unit)? = null, eyebrow: (Meta) -> String? = { null },
+    resumes: (Meta) -> Boolean, onPlay: (Meta) -> Unit, onInfo: (Meta) -> Unit, top: (@Composable () -> Unit)? = null, eyebrow: (Meta) -> String? = { null },
 ) {
     if (slides.isEmpty()) return
     val fx = LocalFx.current
@@ -177,7 +177,7 @@ fun HeroCarousel(
                 Modifier.focusProperties { enter = { play } }.focusGroup(),
                 horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
-                PillButton("Play", Icons.Filled.PlayArrow, primary = true, playFocus.focusRequester(play).onFocusChanged { if (it.isFocused) onFocus() }) { onPlay(meta) }
+                PillButton(if (resumes(meta)) "Resume" else "Play", Icons.Filled.PlayArrow, primary = true, playFocus.focusRequester(play).onFocusChanged { if (it.isFocused) onFocus() }) { onPlay(meta) }
                 PillButton(
                     "More info", Icons.Outlined.Info, primary = false,
                     Modifier.onFocusChanged { if (it.isFocused) onFocus() }.onPreviewKeyEvent {

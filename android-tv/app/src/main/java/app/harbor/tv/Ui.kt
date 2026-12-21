@@ -250,7 +250,8 @@ internal fun StreamList(model: AppModel, streams: List<Stream>?, title: String, 
                     s.url?.let { url ->
                         // Progress is saved under the library's own id, even when the meta came from another id.
                         val d = model.stack.lastOrNull { it is Screen.Detail } as? Screen.Detail
-                        model.push(Screen.Play(url, title, d?.type ?: "movie", d?.id ?: "", d?.name ?: title, d?.poster, model.streamsFor ?: d?.id ?: "", s.addon, s.bingeGroup))
+                        val video = model.streamsFor ?: d?.id ?: ""
+                        model.push(Screen.Play(url, title, d?.type ?: "movie", d?.let { model.playIdOf(it, video) } ?: "", d?.name ?: title, d?.poster, video, s.addon, s.bingeGroup))
                     }
                 }
             }

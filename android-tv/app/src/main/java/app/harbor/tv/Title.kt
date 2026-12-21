@@ -144,11 +144,12 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
         else if (overlaid && meta != null) { overlaid = false; runCatching { (opener ?: playFocus).requestFocus() } }
     }
 
-    val lib = model.libraryItem(d.id) ?: meta?.imdb_id?.let(model::libraryItem)
+    val lib = model.libraryItem(d.type, d.id, meta?.id, meta?.imdb_id)
     val episodes = meta?.videos.orEmpty().filter { it.season > 0 }.sortedWith(compareBy({ it.season }, { it.episode }))
     val series = meta != null && meta.type != "movie" && episodes.isNotEmpty()
     // Where Play goes: the episode last played; else the first one not yet watched.
-    val lastPlayed = (d.resumeVideo ?: lib?.state?.video_id)?.let { v -> episodes.firstOrNull { it.id == v } }
+    val lastPlayed = d.resumeVideo?.let { v -> episodes.firstOrNull { it.id == v } }
+        ?: lib?.takeIf { d.resumeVideo == null }?.let { at -> episodes.firstOrNull { it.id == at.state?.video_id } ?: episodes.firstOrNull { holdsPlaceIn(at, d.id, it.id) } }
     val next = lastPlayed ?: episodes.firstOrNull { "${it.season}:${it.episode}" !in model.watchedEpisodes } ?: episodes.firstOrNull()
 
     // Scrolled down to the episodes and rows, the picture sinks behind them, step by step.
@@ -195,19 +196,20 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                         // A new episode opened from Home is played from its start, not resumed.
                         val resuming = lastPlayed != null && (d.resumeVideo == null || d.resumeVideo == lib?.state?.video_id)
                         // Resuming says how much is left, as the Apple TV app's Play button does.
-                        val left = lib?.takeIf { it.inProgress }?.let { timeLeft(it) }
+                        val partWay = lib?.inProgress == true
+                        val left = lib?.takeIf { partWay }?.let { timeLeft(it) }
                         val label = when {
-                            model.resuming == d.id -> if (lastPlayed == null && left == null) "Starting…" else "Resuming…"
+                            model.resuming == d.id -> if (lastPlayed == null && !partWay) "Starting…" else "Resuming…"
                             series && lastPlayed != null -> "${if (resuming) "Resume" else "Play"} S${lastPlayed.season} · E${lastPlayed.episode}" +
-                                (if (resuming && left != null && lib?.state?.video_id == lastPlayed.id) "  ·  $left" else "")
-                            !series && left != null -> "Resume  ·  $left"
+                                (if (resuming && left != null && holdsPlaceIn(lib, d.id, lastPlayed.id)) "  ·  $left" else "")
+                            !series && partWay -> listOfNotNull("Resume", left).joinToString("  ·  ")
                             else -> "Play"
                         }
                         TitleButton(label, Icons.Filled.PlayArrow, primary = true, Modifier.focusRequester(playFocus)) {
                             opener = playFocus
                             // Resume carries on with the source last played from; Play asks which.
                             if (series && next != null) model.play(meta.type, next.id, carryOn = resuming)
-                            else model.play(meta.type, meta.imdb_id ?: meta.id, carryOn = left != null)
+                            else model.play(meta.type, meta.imdb_id ?: meta.id, carryOn = partWay)
                         }
                         if (!model.kid) TitleButton(
                             if (model.inLibrary) "In Watchlist" else "Add to Watchlist",
@@ -690,7 +692,7 @@ private fun Episodes(model: AppModel, meta: Meta, all: List<Video>, start: Video
             ) {
                 items(list.size, key = { list[it].id }) { i ->
                     val v = list[i]
-                    val progress = lib?.state?.takeIf { it.video_id == v.id && it.duration > 0 }?.let { it.timeOffset.toFloat() / it.duration } ?: 0f
+                    val progress = lib?.takeIf { holdsPlaceIn(it, meta.id, v.id) }?.progress ?: 0f
                     val watched = "${v.season}:${v.episode}" in model.watchedEpisodes
                     EpisodeTile(v, watched, progress, upNext = v.id == start?.id && !watched, Modifier.holdMenu(model) { episodeMenu(model, meta, v, watched, it) }, onPlay, art = meta.background ?: backdropOf(meta.imdb_id ?: meta.id))
                 }
@@ -753,16 +755,19 @@ private fun EpisodeTile(v: Video, watched: Boolean, progress: Float, upNext: Boo
                 modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
                     .background(if (upNext) H.light else H.bg.copy(alpha = 0.85f), RoundedCornerShape(5.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
             )
-            // Watched: a round white tick in the corner, the still dimmed under it.
-            if (watched) Box(
-                Modifier.align(Alignment.BottomEnd).padding(8.dp).size(24.dp).background(H.light, androidx.compose.foundation.shape.CircleShape),
-                contentAlignment = Alignment.Center,
-            ) { Image(Icons.Filled.Check, "Watched", Modifier.size(16.dp), colorFilter = ColorFilter.tint(H.onLight)) }
             if (progress > 0f && !watched) ProgressLine(progress, Modifier.align(Alignment.BottomStart).padding(horizontal = 10.dp, vertical = 10.dp))
         }
         Spacer(Modifier.height(14.dp))
         Text(if (Regex("(?i)episode \\d+").matches(v.label.trim())) v.label else "${v.episode}. ${v.label}", style = H.label.copy(color = if (focused) H.text else H.text.copy(alpha = 0.85f), fontSize = 15.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        airDate(v.released)?.let { Text(it, style = H.body.copy(fontSize = 13.sp_()), maxLines = 1) }
+        // Watched is said in the line under the title; the still, dimmed, stays clear.
+        val aired = airDate(v.released)
+        if (watched || aired != null) Row(verticalAlignment = Alignment.CenterVertically) {
+            if (watched) {
+                Image(Icons.Filled.Check, null, Modifier.size(14.dp), colorFilter = ColorFilter.tint(H.dim))
+                Spacer(Modifier.width(4.dp))
+            }
+            Text(listOfNotNull("Watched".takeIf { watched }, aired).joinToString("  ·  "), style = H.body.copy(fontSize = 13.sp_()), maxLines = 1)
+        }
         v.overview?.takeIf { it.isNotBlank() }?.let {
             Spacer(Modifier.height(2.dp))
             Text(it, style = H.body.copy(fontSize = 13.sp_(), lineHeight = 19.sp_(), color = H.dim.copy(alpha = if (focused) 1f else 0.8f)), maxLines = 2, overflow = TextOverflow.Ellipsis)

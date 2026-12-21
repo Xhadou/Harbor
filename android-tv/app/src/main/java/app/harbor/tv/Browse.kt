@@ -373,10 +373,14 @@ private fun FeaturePage(
                     Box(Modifier.onFocusChanged { if (it.hasFocus) { heroMode = true; Stage.ahead = aheadRows.around(null) } }) {
                         HeroCarousel(
                             slides, PageEdge, spot.modifier(HERO, first), shown = hero && !offstage, onFocus = { spot.left(HERO) }, onSlide = { slide = it },
+                            resumes = { m -> model.libraryItem(m.type, m.id, m.imdb_id)?.inProgress == true },
                             onPlay = { m ->
+                                val left = model.libraryItem(m.type, m.id, m.imdb_id)?.takeIf { it.inProgress }
                                 model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
-                                // A film goes straight to its sources; a series opens on its episodes.
-                                if (m.type == "movie") model.play(m.type, m.imdb_id ?: m.id)
+                                // A film goes straight to its sources; a series opens on its episodes,
+                                // unless one was left part-way: that one carries on.
+                                if (m.type == "movie") model.play(m.type, m.imdb_id ?: m.id, carryOn = left != null)
+                                else left?.state?.video_id?.let { model.play(m.type, it, carryOn = true) }
                             },
                             onInfo = { m -> model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster)) },
                             top = top,

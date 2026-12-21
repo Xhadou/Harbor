@@ -1451,7 +1451,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      */
     fun play(type: String, videoId: String, carryOn: Boolean = false) {
         val d = stack.lastOrNull() as? Screen.Detail ?: return loadStreams(type, videoId)
-        val last = sourceMemory.get(trackOwner, d.id)
+        val last = listOf(playIdOf(d, videoId), d.id).distinct().firstNotNullOfOrNull { sourceMemory.get(trackOwner, it) }
         when {
             kid -> start(d, videoId) { list -> resumePick(list, last?.takeIf { it.videoId == videoId }) ?: list.firstOrNull { it.playable } }
             carryOn && last != null -> start(d, videoId) { resumePick(it, last) }
@@ -1476,7 +1476,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             val pick = choose(list)
             if (pick == null) { streamsFor = id; streams = list; return@launch }
             val name = meta?.name?.takeIf { it.isNotBlank() } ?: d.name
-            val play = Screen.Play(pick.url!!, name, d.type, d.id, name, d.poster, id, pick.addon, pick.bingeGroup)
+            val play = Screen.Play(pick.url!!, name, d.type, playIdOf(d, id), name, d.poster, id, pick.addon, pick.bingeGroup)
             push(play)
             // The list is for the player's own Source panel and its fallback, and for Back. Set once
             // the player has the screen, so the page doesn't slide its sources in as it leaves.
@@ -1821,11 +1821,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         watchedEpisodes = episodesWatched(ids, cloud, m.videos, marks)
     }
 
-    private fun idForms(of: List<String>): List<String> = of.flatMap { id ->
-        val clean = id.replace(Regex("^(series|movie|tmdb):"), "")
-        listOf(id, clean, "tmdb:$clean", "series:$clean", "movie:$clean")
-    }.distinct()
-
     /** A show's watched "season:episode" keys: the profile's own marks, else the cloud item's field. */
     private fun episodesWatched(ids: List<String>, cloud: LibItem?, videos: List<Video>, marks: WatchedMarks): Set<String> {
         val fromCloud = WatchedBits.decode(cloud?.state?.watched, videos).orEmpty()
@@ -2062,9 +2057,21 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Where playback resumes from: the profile's own progress when it keeps it apart. */
-    fun libraryItem(id: String): LibItem? =
-        if (privateWatching) continueWatching.firstOrNull { it._id == id }
-        else library.firstOrNull { it._id == id } ?: continueWatching.firstOrNull { it._id == id }
+    fun libraryItem(type: String, vararg ids: String?): LibItem? {
+        val known = ids.filterNotNull().distinct()
+        return (if (privateWatching) null else findItem(library, type, known)) ?: findItem(continueWatching, type, known)
+    }
+
+    /** The saved place in the video about to play, by any id its title goes by; 0 without one. */
+    fun placeIn(p: Screen.Play): Long {
+        val m = metaFor(p.id)
+        val item = libraryItem(p.type, p.id, m?.id, m?.imdb_id) ?: return 0L
+        return item.state?.timeOffset?.takeIf { it > 0 && holdsPlaceIn(item, p.id, p.videoId) } ?: 0L
+    }
+
+    /** The id what plays from a title's page is kept under ([playId]). */
+    fun playIdOf(d: Screen.Detail, videoId: String): String =
+        playId(d.id, metaFor(d.id)?.let { m -> listOf(m.imdb_id, m.id).firstOrNull { it?.startsWith("tt") == true } } ?: videoId)
 
     /**
      * What a profile sharing a Stremio login sees of it (profile-library.ts on the Mac): its
