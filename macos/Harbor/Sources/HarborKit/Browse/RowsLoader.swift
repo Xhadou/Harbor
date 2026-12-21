@@ -15,6 +15,8 @@ public struct RowSpec: Sendable {
     /// It may show what other rows show.
     let repeats: Bool
     let pages: Bool
+    /// The rows it shares its titles with, where `RowRules.Repeats.franchise` keeps them apart.
+    var pool = ""
     let fetch: @Sendable (Int) async throws -> [Meta]
 
     public init(
@@ -72,6 +74,8 @@ public struct RowRules: Sendable {
         case notHero
         /// Once, but a row short of `least` is topped up from its own list; `first` choose before the others (Discover).
         case topUp(least: Int, first: [String])
+        /// A show and its later seasons are one title, shown once within each pool of rows (Anime).
+        case franchise
         case any
     }
     public var repeats: Repeats
@@ -256,6 +260,17 @@ func arrange(_ loaded: [(spec: RowSpec, items: [Meta], hasMore: Bool)], hero: [M
     case .any: for r in rest { shown[r.spec.key] = r.items }
     case .notHero: for r in rest { shown[r.spec.key] = r.spec.repeats ? r.items : r.items.filter { !seen.contains($0.id) } }
     case .once: for r in rest { shown[r.spec.key] = r.spec.repeats ? r.items : r.items.filter { seen.insert($0.id).inserted } }
+    case .franchise:
+        let held = Set(hero.map { Anime.franchiseKey($0.name) })
+        var pools: [String: Set<String>] = [:]
+        for r in rest {
+            shown[r.spec.key] = r.spec.repeats ? r.items : r.items.compactMap { m in
+                guard pools[r.spec.pool, default: held].insert(Anime.franchiseKey(m.name)).inserted else { return nil }
+                var m = m
+                m.name = Anime.franchiseName(m.name)
+                return m
+            }
+        }
     case .topUp(let least, let first):
         let guarded = seen
         for r in first.compactMap({ k in rest.first { $0.spec.key == k || $0.spec.key.startsWith(k + ":") } }) + rest where shown[r.spec.key] == nil {

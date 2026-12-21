@@ -9,6 +9,10 @@ public struct BrowseOptions: Hashable, Sendable {
     public var translateTitles = true
     /// `hideContent.anime`: no Japanese animation outside the Anime page.
     public var hideAnime = false
+    /// `hideContent.adult`: on unless switched off.
+    public var hideAdult = true
+    /// `animeExcludeOrigins`: countries kept out of the Anime page's big picture ("CN").
+    public var hiddenOrigins: Set<String> = []
     /// The streaming services ticked in Settings, by the Mac's names ("netflix").
     public var services: [String] = []
     /// `feedLocaleBias`: titles in the profile's languages come first on Discover.
@@ -24,6 +28,8 @@ public struct BrowseOptions: Hashable, Sendable {
         language = s.content("tmdbLanguage")?.trimmed ?? ""
         translateTitles = s.bool("translateTitles") ?? true
         hideAnime = s.object("hideContent")?.bool("anime") ?? false
+        hideAdult = s.object("hideContent")?.bool("adult") ?? true
+        hiddenOrigins = Set(s.strings("animeExcludeOrigins") ?? [])
         services = (s.object("streaming") ?? JSON.Object()).compactMap { $1.looseBool == true ? $0 : nil }
         localeBias = s.bool("feedLocaleBias") ?? true
         languages = Set((s.strings("preferredLanguages") ?? []).compactMap(Self.code) + [Self.code(language.substringBefore("-"))].compactMap { $0 })
@@ -119,32 +125,51 @@ public struct BrowseTitle: Hashable, Sendable {
     }
 }
 
-/// Lets so many requests through at once, the rest in the order they came.
+/// Lets so many requests through at once, the rest in the order they came. One that is cancelled
+/// gives up its place.
 actor RequestGate {
     private var free: Int
-    private var waiting: [CheckedContinuation<Void, Never>] = []
+    private var waiting: [(id: Int, turn: CheckedContinuation<Bool, Never>)] = []
+    private var nextId = 0
     init(_ limit: Int) { free = limit }
 
-    func enter() async {
+    private func enter() async throws {
         if free > 0 { free -= 1; return }
-        await withCheckedContinuation { waiting.append($0) }
+        let id = nextId
+        nextId += 1
+        let mine = await withTaskCancellationHandler {
+            await withCheckedContinuation { c in
+                if Task.isCancelled { c.resume(returning: false) } else { waiting.append((id, c)) }
+            }
+        } onCancel: { Task { await self.abandon(id) } }
+        if !mine { throw CancellationError() }
     }
 
-    func leave() {
-        if waiting.isEmpty { free += 1 } else { waiting.removeFirst().resume() }
+    private func abandon(_ id: Int) {
+        guard let i = waiting.firstIndex(where: { $0.id == id }) else { return }
+        waiting.remove(at: i).turn.resume(returning: false)
+    }
+
+    private func leave() {
+        if waiting.isEmpty { free += 1 } else { waiting.removeFirst().turn.resume(returning: true) }
     }
 
     func run<T: Sendable>(_ work: @Sendable () async throws -> T) async throws -> T {
-        await enter()
-        do {
-            try Task.checkCancellation()
-            let v = try await work()
-            leave()
-            return v
-        } catch {
-            leave()
-            throw error
-        }
+        try await enter()
+        defer { leave() }
+        try Task.checkCancellation()
+        return try await work()
+    }
+}
+
+/// The work's answer, or nil when it fails or takes longer than this.
+func within<T: Sendable>(_ ms: Int, _ work: @escaping @Sendable () async throws -> T) async -> T? {
+    await withTaskGroup(of: T?.self) { group in
+        group.addTask { try? await work() }
+        group.addTask { try? await Task.sleep(for: .milliseconds(ms)); return nil }
+        let first = await group.next() ?? nil
+        group.cancelAll()
+        return first
     }
 }
 

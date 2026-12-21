@@ -44,6 +44,8 @@ public struct Taste: Hashable, Sendable {
 public struct Browsing: Sendable {
     public let tmdb: TmdbBrowse
     public let cinemeta: CinemetaBrowse
+    let animeCatalogs: AnimeCatalogs
+    let aniList: AniListBrowse
     public let gate: KidsGate
     public let options: BrowseOptions
     public let clock: BrowseClock
@@ -58,6 +60,8 @@ public struct Browsing: Sendable {
         options = BrowseOptions(settings: settings)
         tmdb = TmdbBrowse(http: http, key: tmdbKey, options: options, clock: clock, sleep: sleep)
         cinemeta = CinemetaBrowse(http: http)
+        animeCatalogs = AnimeCatalogs(http: http, hideAdult: options.hideAdult, clock: clock, sleep: sleep)
+        aniList = AniListBrowse(http: http, clock: clock)
         viewer = Viewer(profile)
         gate = KidsGate(tmdb: tmdb, viewer: viewer)
         self.http = http; self.clock = clock; self.sleep = sleep
