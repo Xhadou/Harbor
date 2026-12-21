@@ -147,3 +147,27 @@ public func removeProfile(_ value: JSON.Object, syncId: String, active: String?,
     }
     return next
 }
+
+// MARK: Locks and scope
+
+/// The sidebar's places a profile can put behind its PIN, by the current app's names (lockable-tabs.ts).
+public let lockableTabs: [(key: String, name: String)] = [
+    ("discover", trKey("Discover")), ("movies", trKey("Movies")), ("shows", trKey("Shows")), ("sports", trKey("Sports")),
+    ("anime", trKey("Anime")), ("liveTv", trKey("Live TV")), ("calendar", trKey("Calendar")), ("library", trKey("My Library")),
+    ("addons", trKey("Addons")),
+]
+
+/// Which places wait for the PIN. As the current app writes it: every place named, or null when none does.
+public func setLockedTabs(_ value: JSON.Object, syncId: String, tabs: Set<String>, now: Int) -> JSON.Object? {
+    editOne(value, syncId, now) { p in
+        if tabs.isEmpty { return [("lockedTabs", .null)] }
+        // A place a newer build added stays as it was.
+        let kept = p["lockedTabs"]?.object ?? JSON.Object()
+        return [("lockedTabs", .object(kept.setting(lockableTabs.map { ($0.key, JSON.bool(tabs.contains($0.key))) })))]
+    }
+}
+
+/// On the household's shared settings, or on its own.
+public func setSettingsLinked(_ value: JSON.Object, syncId: String, linked: Bool, now: Int) -> JSON.Object? {
+    editOne(value, syncId, now) { _ in [("settingsLinked", .bool(linked))] }
+}

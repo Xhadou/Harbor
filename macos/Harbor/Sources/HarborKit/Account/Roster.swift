@@ -21,14 +21,16 @@ public struct Profile: Hashable, Sendable {
     public var age: Int?
     /// The places its sidebar leaves out until its PIN is typed (lockable-tabs.ts keys).
     public var lockedTabs: Set<String>
+    /// On the settings the household shares; false keeps settings of its own.
+    public var settingsLinked: Bool
 
     public init(
         syncId: String, name: String, avatar: String? = nil, color: String, isPrimary: Bool, shareWith: String? = nil,
-        kid: Bool = false, curfewMinutes: Int? = nil, age: Int? = nil, lockedTabs: Set<String> = []
+        kid: Bool = false, curfewMinutes: Int? = nil, age: Int? = nil, lockedTabs: Set<String> = [], settingsLinked: Bool = true
     ) {
         self.syncId = syncId; self.name = name; self.avatar = avatar; self.color = color; self.isPrimary = isPrimary
         self.shareWith = shareWith; self.kid = kid; self.curfewMinutes = curfewMinutes; self.age = age
-        self.lockedTabs = lockedTabs
+        self.lockedTabs = lockedTabs; self.settingsLinked = settingsLinked
     }
 }
 
@@ -79,7 +81,8 @@ public func parseRoster(_ v: JSON?) -> [Profile] {
             kid: kid != nil,
             curfewMinutes: kid?["curfewMinutes"]?.text?.toInt,
             age: kid?["age"]?.text?.toInt,
-            lockedTabs: Set((o["lockedTabs"]?.object ?? JSON.Object()).compactMap { k, v in v.text == "true" ? k : nil })
+            lockedTabs: Set((o["lockedTabs"]?.object ?? JSON.Object()).compactMap { k, v in v.text == "true" ? k : nil }),
+            settingsLinked: o["settingsLinked"]?.text != "false"
         ))
     }
     return out
@@ -120,6 +123,7 @@ public func encodeRoster(_ list: [Profile]) -> String {
             for k in p.lockedTabs.sorted() { tabs[k] = .bool(true) }
             o["lockedTabs"] = .object(tabs)
         }
+        if !p.settingsLinked { o["settingsLinked"] = .bool(false) }
         return .object(o)
     }).serialized
 }

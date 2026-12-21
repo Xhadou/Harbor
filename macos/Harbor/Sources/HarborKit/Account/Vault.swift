@@ -39,15 +39,15 @@ public struct SigninEntry: Hashable, Sendable {
 /// key and the key the password unlocks it with sit in `secrets` (the keychain).
 public actor Vault {
     private let store: Store
-    private let secrets: Store
-    private let harbor: HarborAccount
-    private let sync: SyncDocs
-    private let now: @Sendable () -> Int
-    private var docs: JSON.Object
+    let secrets: Store
+    let harbor: HarborAccount
+    let sync: SyncDocs
+    let now: @Sendable () -> Int
+    var docs: JSON.Object
     private var pending: VaultCrypto.PendingLink?
 
     private static let docsKey = "vaultDocs"
-    private static let keys = "account:vaultkeys"
+    static let keys = "account:vaultkeys"
     private static let link = "account:vaultlink"
     private static let linkTtlMs = 15 * 60_000
     private static let sections = ["vault", "sealed.library", "sealed.watching", "sealed.watched", "settings", "home"]
@@ -64,9 +64,9 @@ public actor Vault {
         docs = store.string(Self.docsKey).flatMap { try? JSON(parsing: $0) }?.object ?? JSON.Object()
     }
 
-    private func saveDocs() { store.set(JSON.object(docs).serialized, for: Self.docsKey) }
+    func saveDocs() { store.set(JSON.object(docs).serialized, for: Self.docsKey) }
 
-    private static func keyOf(_ d: JSON) -> String? { d["key"]?.text }
+    static func keyOf(_ d: JSON) -> String? { d["key"]?.text }
 
     /// Keeps the documents the vault needs from a fresh pull; everything else is ignored.
     public func ingest(_ state: [JSON]) {
@@ -81,7 +81,7 @@ public actor Vault {
     }
 
     private func keyName(_ account: String) -> String { "vaultKey.\(account)" }
-    private func passwordKeyName(_ account: String) -> String { "passwordKey.\(account)" }
+    func passwordKeyName(_ account: String) -> String { "passwordKey.\(account)" }
 
     /// From sign-in: what the password unlocks the vault key with, used after the next pull.
     public func rememberPasswordKey(_ wrapKey: Data) {
@@ -115,9 +115,9 @@ public actor Vault {
         return VaultCrypto.keyId(of: raw) == kid ? .ready : .locked
     }
 
-    private func usableKey() -> Data? { status() == .ready ? storedKey() : nil }
+    func usableKey() -> Data? { status() == .ready ? storedKey() : nil }
 
-    private func storeKey(_ raw: Data) {
+    func storeKey(_ raw: Data) {
         guard let account = harbor.accountId else { return }
         secrets.set(raw.base64EncodedString(), for: keyName(account))
     }
@@ -203,7 +203,7 @@ public actor Vault {
     /// sends it back, again on a conflict. False when this Mac can't seal for the account (vault
     /// locked); a failure to send (no connection, the server refusing, the section not fitting) is
     /// thrown as a `HarborError` so the caller knows the change is not in the cloud.
-    private func editSealedIf(_ syncId: String, _ section: String, _ change: (inout JSON.Object) -> Bool) async throws -> Bool {
+    func editSealedIf(_ syncId: String, _ section: String, _ change: (inout JSON.Object) -> Bool) async throws -> Bool {
         guard let raw = usableKey(), let account = harbor.accountId else { return false }
         let key = "\(syncId):\(section)"
         // The profile vault keeps the first vault build's binding and isn't packed (vault-section.ts).
@@ -491,7 +491,7 @@ public actor Vault {
 
     /// Read, change and write the account's link document, again on a conflict. Entries older than
     /// the link lifetime drop out, as on the Mac.
-    private func editLink(_ change: (inout JSON.Object, inout JSON.Object) -> Void) async throws {
+    func editLink(_ change: (inout JSON.Object, inout JSON.Object) -> Void) async throws {
         var current = try await sync.state().first { Self.keyOf($0) == Self.link }?.object
         for _ in 0..<4 {
             let rev = current?["rev"]?.looseInt ?? 0
