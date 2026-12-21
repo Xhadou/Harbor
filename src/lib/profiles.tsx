@@ -20,9 +20,7 @@ import { isRemovedBuiltinAvatar } from "./avatars/catalog";
 // Concrete modules, not the barrel: it re-exports ProfileSyncRunner, and pulling the
 // whole sync layer in from the profile provider is how a cycle gets built by accident.
 import { configureRosterStore } from "./profile-sync/roster-store";
-import { readIdMap } from "./profile-sync/id-map";
-import { unbindAccount } from "./profile-sync/revs";
-import { clearRosterSectionState, noteProfileDeleted } from "./profile-sync/roster-section";
+import { noteProfileDeleted } from "./profile-sync/roster-section";
 import { launchProfile, refuseProfileSelect } from "./profile-sync/profile-lock";
 import { subscribeSecretsReady } from "./secret-store";
 import {
@@ -539,7 +537,7 @@ function pickColor(existing: Profile[]): ProfileColor {
 }
 
 /**
- * Profiles a Harbor sign-out took off this device. They belong to the account and come back
+ * Profiles a Harbor sign-out took off this device, up to 1.0.49. They belong to the account and come back
  * from it at the next sign-in; what they held only here (tracker sign-ins, a
  * password, a parent PIN) stays where it was, under the same id, and is theirs again then.
  */
@@ -1119,56 +1117,12 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
     return () => configureRosterStore(null);
   }, []);
 
-  // Signing out of Harbor takes the account's profiles off this device: they belong to the
-  // account and come back with the next sign-in. Profiles that never reached the account
-  // stay, since nothing could bring them back. No tombstones: the account keeps them all.
-  // An account that was deleted leaves its profiles here for the same reason: they are this
-  // device's own from then on, and a new account takes them up as it would any others.
+  // Signing out closes the app behind the sign-in page (components/account-gate) and leaves
+  // every profile where it is; whoever signs in next is asked for the PINs again.
   useEffect(() => {
-    const onSignedOut = (e: Event) => {
-      if (isNuvioProviderActive()) return;
-      if ((e as CustomEvent<{ deleted?: boolean }>).detail?.deleted) {
-        unbindAccount();
-        clearRosterSectionState();
-        return;
-      }
-      const synced = readIdMap();
-      const current = profilesRef.current;
-      const leaving = current.filter((p) => synced[p.id]);
-      if (leaving.length === 0) return;
-      const ids = new Set(leaving.map((p) => p.id));
-      writeSignedOut([...readSignedOut().filter((p) => !ids.has(p.id)), ...leaving]);
-      unbindAccount();
-      setState((s) => {
-        let profiles = s.profiles.filter((p) => !ids.has(p.id));
-        if (profiles.length === 0) {
-          const stand: Profile = {
-            id: newId(),
-            name: defaultPrimaryName(),
-            avatar: null,
-            color: PROFILE_COLORS[0],
-            isPrimary: true,
-            shareStremioWith: null,
-            passwordHash: null,
-            hideContent: null,
-            lockedTabs: null,
-            kid: null,
-            createdAt: Date.now(),
-            bootstrap: true,
-          };
-          profiles = [stand];
-        } else if (!profiles.some((p) => p.isPrimary)) {
-          const first = profiles.findIndex((p) => !p.kid);
-          const at = first < 0 ? 0 : first;
-          profiles = profiles.map((p, i) => (i === at ? { ...p, isPrimary: true, kid: null } : p));
-        }
-        const stillHere = profiles.some((p) => p.id === s.activeId);
-        return { profiles, activeId: stillHere ? s.activeId : profiles[0].id };
-      });
-    };
-    window.addEventListener("harbor:harbor-signed-out", onSignedOut);
-    return () => window.removeEventListener("harbor:harbor-signed-out", onSignedOut);
-  }, []);
+    window.addEventListener("harbor:harbor-signed-out", clearSessionUnlocks);
+    return () => window.removeEventListener("harbor:harbor-signed-out", clearSessionUnlocks);
+  }, [clearSessionUnlocks]);
 
   // Keeps every profile that is on the primary's Stremio account on the primary's login.
   // Runs again when a login arrives or the roster changes, because another device can

@@ -702,9 +702,12 @@ const catalog: Record<string, string> = {
   "Delete Harbor account": "Hapus akun Harbor",
   "Removes the account and everything stored with it.":
     "Menghapus akun dan semua yang tersimpan di dalamnya.",
-  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Your profiles stay on this device, and your other devices are signed out. Stremio and your other services keep what they have.":
-    "Ini menghapus {username}, halaman publiknya, teman-temannya, dan semua yang disinkronkan ke akun itu. Tindakan ini tidak dapat dibatalkan. Profil Anda tetap ada di perangkat ini, dan perangkat Anda yang lain akan dikeluarkan. Data di Stremio dan layanan Anda yang lain tidak berubah.",
   "That password isn't right. Try again.": "Kata sandi itu salah. Coba lagi.",
+  "Harbor now needs an account. Your profiles and settings on this Mac move into it.":
+    "Harbor kini memerlukan akun. Profil dan pengaturan Anda di Mac ini dipindahkan ke akun tersebut.",
+  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.":
+    "Ini menghapus {username}, halaman publiknya, teman-temannya, dan semua yang disinkronkan ke akun itu. Tindakan ini tidak dapat dibatalkan. Profilnya dihapus dari Mac ini, dan perangkat Anda yang lain akan dikeluarkan. Video yang Anda unduh tetap ada di foldernya. Data di Stremio dan layanan Anda yang lain tidak berubah.",
+  "Welcome to Harbor": "Selamat datang di Harbor",
   "Take the PIN off": "Hapus PIN",
   "Back to the PIN": "Kembali ke PIN",
   "Type the Harbor password for {name}. It takes this PIN off on all your devices.":

@@ -1432,10 +1432,13 @@ const sweep: Record<string, string> = {
   "Delete Harbor account": "Harbor-Konto löschen",
   "Removes the account and everything stored with it.":
     "Entfernt das Konto und alles, was damit gespeichert ist.",
-  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Your profiles stay on this device, and your other devices are signed out. Stremio and your other services keep what they have.":
-    "Damit werden {username}, die öffentliche Seite, die Freunde und alles, was damit synchronisiert wurde, gelöscht. Das lässt sich nicht rückgängig machen. Deine Profile bleiben auf diesem Gerät, deine anderen Geräte werden abgemeldet. Stremio und deine anderen Dienste behalten ihre Daten.",
   "That password isn't right. Try again.":
     "Das Passwort ist nicht richtig. Versuch es noch einmal.",
+  "Harbor now needs an account. Your profiles and settings on this Mac move into it.":
+    "Harbor braucht jetzt ein Konto. Deine Profile und Einstellungen auf diesem Mac werden darin übernommen.",
+  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.":
+    "Damit werden {username}, die öffentliche Seite, die Freunde und alles, was damit synchronisiert wurde, gelöscht. Das lässt sich nicht rückgängig machen. Die Profile werden von diesem Mac entfernt, deine anderen Geräte werden abgemeldet. Heruntergeladene Videos bleiben in ihrem Ordner. Stremio und deine anderen Dienste behalten ihre Daten.",
+  "Welcome to Harbor": "Willkommen bei Harbor",
   "Take the PIN off": "PIN entfernen",
   "Back to the PIN": "Zurück zur PIN",
   "Type the Harbor password for {name}. It takes this PIN off on all your devices.":

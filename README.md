@@ -12,7 +12,7 @@ and your watch progress together.
 
 [![Latest release](https://img.shields.io/github/v/release/Xhadou/Harbor?style=flat-square&label=Mac)](https://github.com/Xhadou/Harbor/releases/latest)
 ![macOS](https://img.shields.io/badge/macOS-27%2B%20·%20Apple%20silicon-000000?style=flat-square&logo=apple)
-![Android TV](https://img.shields.io/badge/Android%20TV-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
+![Android TV](https://img.shields.io/badge/Android%20TV-9%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
 [![License](https://img.shields.io/badge/code-MIT-blue?style=flat-square)](LICENSE)
 
 [**Download**](#download) · [Features](#what-you-get) · [Set up](#first-five-minutes) · [Privacy](#privacy) · [Build](#build-it-yourself) · [FAQ](#faq)
@@ -51,7 +51,7 @@ two screens.
   Dock menu are real AppKit and SwiftUI controls. Video plays through libmpv.
 - **On the TV, it is written for a remote.** Harbor TV is a native Kotlin app, not the desktop
   interface squeezed onto a television.
-- **Your profiles follow you.** An optional Harbor account syncs profiles between the two, with
+- **Your profiles follow you.** A free Harbor account keeps profiles in step between the two, with
   your sign-ins, library and history sealed on your device before they leave it.
 - **It is lighter than what it came from.** Sections that did not earn their place were removed
   rather than hidden.
@@ -106,7 +106,7 @@ After that it updates itself from inside the app.
 
 ### Android TV
 
-Requires **Android TV 7.0 or later**.
+Requires **Android TV 9 or later**.
 
 1. Get `harbor-tv-v<version>.apk` from the newest **Harbor TV** release on the
    [Releases page](https://github.com/Xhadou/Harbor/releases).
@@ -116,17 +116,20 @@ It then offers updates from inside the app. Harbor TV does not play torrents.
 
 ## First five minutes
 
-1. **Add your sources.** Sign in to your Stremio account to bring your library and add-ons across,
+1. **Make a Harbor account** when the app opens, or sign in to the one you have. Write down the
+   recovery code: it is shown once.
+2. **Add your sources.** Sign in to your Stremio account to bring your library and add-ons across,
    or install add-ons one by one.
-2. **Add a free [TMDB key](https://www.themoviedb.org/settings/api)** in Settings. This is the one
+3. **Add a free [TMDB key](https://www.themoviedb.org/settings/api)** in Settings. This is the one
    step that makes the biggest difference: trending rows, trailers, cast and streaming availability.
-3. **Connect what you use:** a tracker, a home server or a debrid service. All optional.
-4. **Set up the TV.** Make a Harbor account on the Mac, then sign in to the same one on the TV.
+4. **Connect what you use:** a tracker, a home server or a debrid service. All optional.
+5. **Set up the TV.** Sign in there with the same Harbor account.
 
 ## Privacy
 
 No ads, no analytics, no tracking. Your profiles, settings and history stay on your device unless
-you turn on a feature that needs to send something, such as sync, a tracker or a public profile.
+you turn on a feature that needs to send something, such as a tracker or a public profile. Your
+Harbor account keeps your profiles in step between devices.
 
 The [privacy policy](PRIVACY.md) lists each of those, what is sent and who receives it. Note that a
 Harbor account **username is public**.
@@ -196,7 +199,8 @@ flowchart LR
 No. What you can play depends on your own files and on the add-ons and services you set up.
 
 **Do I need an account?**
-No. A Harbor account is only for syncing and social features.
+Yes, a Harbor account: a username and a password, no email address. It keeps your profiles in step
+between devices. Signing out hides everything on that device until the same account signs in again.
 
 **Do I need debrid or torrents?**
 No. Both are optional, and torrents are off on a fresh install.

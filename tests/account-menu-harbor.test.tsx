@@ -8,6 +8,7 @@ import * as jsxRuntime from "react/jsx-runtime";
 import { createRoot } from "react-dom/client";
 import * as icons from "lucide-react";
 import ts from "typescript";
+import * as deviceOwner from "../src/lib/account/device-owner.ts";
 import { AvatarImage } from "../src/components/avatar-image.tsx";
 
 function load(file: string, dependencies: Record<string, any>) {
@@ -83,6 +84,7 @@ async function fixture(harborSignedIn = false, stremioSignedIn = false, kid = fa
     "react/jsx-runtime": jsxRuntime,
     "react-dom": ReactDOM,
     "lucide-react": icons,
+    "@/lib/account/device-owner": deviceOwner,
     "@/lib/config/endpoints": { HARBOR_API_BASE: "https://fixture.invalid" },
     "@/lib/safe-fetch": {
       safeFetch: async (url: string, options: RequestInit) => {

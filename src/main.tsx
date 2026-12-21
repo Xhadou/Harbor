@@ -7,6 +7,7 @@ import { ensureUiLocale } from "@/lib/i18n/load-locale";
 import { applyOsDataset, isMacDesktop } from "@/lib/platform";
 import { firstScreenPainted } from "@/lib/first-screen";
 import { loadLottie } from "@/lib/lottie-lazy";
+import { settleOwnerChange } from "@/lib/account/parked-data";
 import { loadSecrets } from "@/lib/secret-store";
 import { moveSecretsOutOfStoredSettings } from "@/lib/settings/secret-fields";
 import { loadInstallFeatures } from "@/lib/features/install";
@@ -222,6 +223,10 @@ async function mount() {
   if (!isAuxWindow) startRequestLog();
   await loadInstallFeatures();
   await Promise.all([awardsReady, loadSecrets(), ensureUiLocale(getUiLanguage())]);
+  if (!isAuxWindow && !isRemote && (await settleOwnerChange().catch(() => false))) {
+    window.location.reload();
+    return;
+  }
   // Keys an older build left in stored copies of the settings move to the secret store.
   if (!isAuxWindow && "__TAURI_INTERNALS__" in window) moveSecretsOutOfStoredSettings();
   if (!isModal && !isCaptions) void initSubtitleCache();

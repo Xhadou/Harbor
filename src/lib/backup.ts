@@ -10,6 +10,7 @@ import {
 } from "@/lib/secret-store";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
 import { isRemovedFeatureKey, REMOVED_FEATURES_PURGED_KEY } from "@/lib/removed-feature-keys";
+import { PARKED_SECRETS_PREFIX } from "@/lib/account/device-owner";
 import { localLibraryReady, readLocalLibrary, restoreLocalLibrary } from "@/lib/local-library";
 import {
   isSealedEntries,
@@ -296,6 +297,8 @@ function isPortable(key: string): boolean {
   if (key.startsWith("harbor.update.")) return false;
   if (key === "harbor.auth" || key.startsWith("harbor.auth.")) return false;
   if (key === "harbor.together.clientId") return false;
+  // Who this device belongs to, and what it keeps for accounts that are signed out.
+  if (key.startsWith("harbor.account.") || key.startsWith(PARKED_SECRETS_PREFIX)) return false;
   // Made again from the password at each sign-in, so it never needs to travel.
   if (key.startsWith("harbor.vault-password.")) return false;
   if (key === REMOVED_FEATURES_PURGED_KEY) return false;

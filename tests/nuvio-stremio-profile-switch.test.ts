@@ -98,7 +98,7 @@ test("Profile navigation and handle update on account provider change", async ()
   assert.equal(opened?.handle, "nuvio_harbor_handle");
   assert.equal(opened?.options?.isMyProfile, true);
 
-  // 2. Setup Stremio state with primary profile and separate Harbor session
+  // 2. Setup Stremio state with a primary profile; the Harbor sign-in is the device's, not the mode's
   localStorage.setItem("harbor.account-provider", "stremio");
   localStorage.setItem(
     "harbor.profiles.v1",
@@ -110,20 +110,12 @@ test("Profile navigation and handle update on account provider change", async ()
       ],
     }),
   );
-  localStorage.setItem(
-    "harbor.theme-session.p_stremio_1",
-    JSON.stringify({
-      token: "tok_stremio_harbor",
-      user: { id: "u_stremio_harbor", username: "StremioHarbor", handle: "stremio_harbor_handle" },
-    }),
-  );
-
   reloadSession(true);
 
-  // In Stremio mode, openMyProfile must open Stremio's Harbor authorized handle ("stremio_harbor_handle")
+  // In Stremio mode, openMyProfile still opens the one Harbor account
   const okStremio = await openMyProfile();
   assert.equal(okStremio, true);
-  assert.equal(opened?.handle, "stremio_harbor_handle");
+  assert.equal(opened?.handle, "nuvio_harbor_handle");
   assert.equal(opened?.options?.isMyProfile, true);
 
   unsub();

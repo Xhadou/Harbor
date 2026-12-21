@@ -333,9 +333,12 @@ const sweepF: Record<string, string> = {
   "Forgot PIN?": "忘记 PIN 码？",
   "Delete Harbor account": "删除 Harbor 账号",
   "Removes the account and everything stored with it.": "移除该账号及其中保存的所有内容。",
-  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Your profiles stay on this device, and your other devices are signed out. Stremio and your other services keep what they have.":
-    "这将删除 {username}、其公开页面、好友以及同步到该账号的所有内容，且无法撤销。你的个人资料会保留在此设备上，其他设备将被登出。Stremio 和你的其他服务中的数据不受影响。",
   "That password isn't right. Try again.": "密码不正确，请重试。",
+  "Harbor now needs an account. Your profiles and settings on this Mac move into it.":
+    "Harbor 现在需要账户。你在这台 Mac 上的个人资料和设置会转入该账户。",
+  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.":
+    "这将删除 {username}、其公开页面、好友以及同步到该账户的所有内容，且无法撤销。其个人资料会从这台 Mac 上移除，你的其他设备将被登出。已下载的视频仍保留在其文件夹中。Stremio 和你的其他服务中的数据不受影响。",
+  "Welcome to Harbor": "欢迎使用 Harbor",
   "Take the PIN off": "移除 PIN 码",
   "Back to the PIN": "返回 PIN 码",
   "Type the Harbor password for {name}. It takes this PIN off on all your devices.":

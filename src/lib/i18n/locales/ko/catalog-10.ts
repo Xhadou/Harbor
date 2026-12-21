@@ -751,9 +751,12 @@ const catalog10: Record<string, string> = {
   "Delete Harbor account": "Harbor 계정 삭제",
   "Removes the account and everything stored with it.":
     "계정과 계정에 저장된 모든 내용을 삭제합니다.",
-  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Your profiles stay on this device, and your other devices are signed out. Stremio and your other services keep what they have.":
-    "{username} 계정과 공개 페이지, 친구, 동기화된 모든 내용이 삭제됩니다. 이 작업은 되돌릴 수 없습니다. 프로필은 이 기기에 그대로 남고 다른 기기에서는 로그아웃됩니다. Stremio와 다른 서비스의 데이터는 그대로 유지됩니다.",
   "That password isn't right. Try again.": "비밀번호가 올바르지 않습니다. 다시 시도해 주세요.",
+  "Harbor now needs an account. Your profiles and settings on this Mac move into it.":
+    "이제 Harbor를 사용하려면 계정이 필요합니다. 이 Mac의 프로필과 설정은 계정으로 옮겨집니다.",
+  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.":
+    "{username} 계정과 공개 페이지, 친구, 동기화된 모든 내용이 삭제됩니다. 이 작업은 되돌릴 수 없습니다. 프로필은 이 Mac에서 제거되고 다른 기기에서는 로그아웃됩니다. 다운로드한 동영상은 폴더에 그대로 남습니다. Stremio와 다른 서비스의 데이터는 그대로 유지됩니다.",
+  "Welcome to Harbor": "Harbor에 오신 것을 환영합니다",
   "Take the PIN off": "PIN 해제",
   "Back to the PIN": "PIN으로 돌아가기",
   "Type the Harbor password for {name}. It takes this PIN off on all your devices.":

@@ -184,6 +184,11 @@ export async function flushSecrets(): Promise<void> {
   await persistSoon();
 }
 
+/** Whether everything written here has reached the disk (always so where there is no store). */
+export function secretsSaved(): boolean {
+  return !rustAvailable || changed.size === 0;
+}
+
 export async function loadSecrets(): Promise<void> {
   if (loaded) return;
   loaded = true;

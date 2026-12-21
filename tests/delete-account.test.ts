@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 // @ts-expect-error Node test types are outside the browser tsconfig.
 import test from "node:test";
 import ts from "typescript";
+import * as deviceOwner from "../src/lib/account/device-owner.ts";
 import { passwordErrorMessage } from "../src/lib/account/error-messages.ts";
 import * as passwordKeys from "../src/lib/account/password-keys.ts";
 
@@ -57,6 +58,7 @@ function harness(answers: [number, unknown][]) {
     },
   };
   const auth = load("lib/theme-auth.ts", {
+    "@/lib/account/device-owner": deviceOwner,
     "@/lib/config/endpoints": endpoints,
     "@/lib/safe-fetch": safe,
   });
@@ -100,7 +102,11 @@ test("deleting the account proves the password without sending it, then signs ou
     false,
     "nothing asks for a sign-in to an account that is gone",
   );
-  // The profiles listen for this: `deleted` is what keeps them on the device.
+  assert.deepEqual(
+    deviceOwner.ownerChange(),
+    { from: "u1", to: null, stage: "parked" },
+    "the next launch clears its profiles without putting them away",
+  );
   assert.deepEqual(h.ended, [{ accountId: "u1", deleted: true }]);
 });
 
@@ -122,4 +128,6 @@ test("an ordinary sign-out is not taken for a deletion", async () => {
   const h = harness([[200, { ok: true }]]);
   await h.auth.logoutAuthor();
   assert.deepEqual(h.ended, [{ accountId: "u1", deleted: false }]);
+  assert.equal(deviceOwner.ownerChange(), null, "everything stays for the next sign-in");
+  assert.equal(deviceOwner.deviceOwner(), "u1");
 });

@@ -5,9 +5,12 @@ const catalog09: Record<string, string> = {
   "Delete Harbor account": "Elimina l'account Harbor",
   "Removes the account and everything stored with it.":
     "Rimuove l'account e tutto ciò che contiene.",
-  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Your profiles stay on this device, and your other devices are signed out. Stremio and your other services keep what they have.":
-    "Questa azione elimina {username}, la sua pagina pubblica, i suoi amici e tutto ciò che vi è sincronizzato. Non si può annullare. I tuoi profili restano su questo dispositivo e gli altri dispositivi vengono disconnessi. Stremio e gli altri tuoi servizi conservano i loro dati.",
   "That password isn't right. Try again.": "La password non è corretta. Riprova.",
+  "Harbor now needs an account. Your profiles and settings on this Mac move into it.":
+    "Ora Harbor richiede un account. I tuoi profili e le impostazioni di questo Mac vengono trasferiti nell'account.",
+  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.":
+    "Questa azione elimina {username}, la sua pagina pubblica, i suoi amici e tutto ciò che vi è sincronizzato. Non si può annullare. I suoi profili vengono rimossi da questo Mac e gli altri dispositivi vengono disconnessi. I video scaricati restano nella loro cartella. Stremio e gli altri tuoi servizi conservano i loro dati.",
+  "Welcome to Harbor": "Benvenuto in Harbor",
   "Take the PIN off": "Rimuovi il PIN",
   "Back to the PIN": "Torna al PIN",
   "Type the Harbor password for {name}. It takes this PIN off on all your devices.":

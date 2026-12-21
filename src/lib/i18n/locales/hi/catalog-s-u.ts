@@ -1878,9 +1878,12 @@ const catalogSU: Record<string, string> = {
   "Forgot PIN?": "PIN भूल गए?",
   "Delete Harbor account": "Harbor अकाउंट हटाएँ",
   "Removes the account and everything stored with it.": "अकाउंट और उसमें सहेजी गई हर चीज़ को हटाता है।",
-  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Your profiles stay on this device, and your other devices are signed out. Stremio and your other services keep what they have.":
-    "इससे {username}, उसका सार्वजनिक पेज, उसके दोस्त और उससे सिंक की गई हर चीज़ हट जाएगी। इसे वापस नहीं लाया जा सकता। आपकी प्रोफ़ाइलें इस डिवाइस पर रहेंगी और आपके दूसरे डिवाइस साइन आउट हो जाएँगे। Stremio और आपकी दूसरी सेवाओं का डेटा वैसा ही रहेगा।",
   "That password isn't right. Try again.": "यह पासवर्ड सही नहीं है। फिर से कोशिश करें।",
+  "Harbor now needs an account. Your profiles and settings on this Mac move into it.":
+    "Harbor के लिए अब खाता ज़रूरी है। इस Mac की आपकी प्रोफ़ाइलें और सेटिंग्स उसमें चली जाएँगी।",
+  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.":
+    "इससे {username}, उसका सार्वजनिक पेज, उसके दोस्त और उससे सिंक की गई हर चीज़ हट जाएगी। इसे वापस नहीं लाया जा सकता। उसकी प्रोफ़ाइलें इस Mac से हट जाएँगी और आपके दूसरे डिवाइस साइन आउट हो जाएँगे। डाउनलोड किए गए वीडियो अपने फ़ोल्डर में रहेंगे। Stremio और आपकी दूसरी सेवाओं का डेटा वैसा ही रहेगा।",
+  "Welcome to Harbor": "Harbor में आपका स्वागत है",
   "Take the PIN off": "PIN हटाएँ",
   "Back to the PIN": "PIN पर वापस जाएँ",
   "Type the Harbor password for {name}. It takes this PIN off on all your devices.":

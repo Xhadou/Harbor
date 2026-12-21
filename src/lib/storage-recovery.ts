@@ -64,7 +64,7 @@ const PRUNABLE_PREFIXES = [
   "harbor.tvdbo.",
 ];
 
-function isPrunable(key: string): boolean {
+export function isPrunable(key: string): boolean {
   return PRUNABLE_PREFIXES.some((p) => key.startsWith(p));
 }
 

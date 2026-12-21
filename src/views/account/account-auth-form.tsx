@@ -85,22 +85,27 @@ export function AccountAuthForm({
   onClose,
   inline = false,
   initialMode = "register",
+  initialUsername = "",
   embedded = false,
   onSignIn,
   onBusyChange,
   headingId,
   trailing,
+  underMark = false,
 }: {
   onRecovery?: (code: string) => void;
   onClose?: () => void;
   inline?: boolean;
   initialMode?: Mode;
+  initialUsername?: string;
   embedded?: boolean;
   onSignIn?: () => void;
   onBusyChange?: (busy: boolean) => void;
   /** Embedded only: the id the panel's dialog is labelled by, and what sits at the header's end. */
   headingId?: string;
   trailing?: ReactNode;
+  /** Embedded only: the page already shows Harbor's mark over the panel. */
+  underMark?: boolean;
 }) {
   const t = useT();
   const { closing, close } = useModalExit(() => onClose?.());
@@ -110,7 +115,7 @@ export function AccountAuthForm({
   const prevMode = useRef(-1);
   const [view, setView] = useState<"auth" | "recover">("auth");
   const [mode, setMode] = useState<Mode>(initialMode);
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState(initialUsername);
   const [password, setPassword] = useState("");
   const [repeat, setRepeat] = useState("");
   const [busy, setBusy] = useState(false);
@@ -304,9 +309,11 @@ export function AccountAuthForm({
     return (
       <div className="flex flex-col">
         <div className="flex items-center gap-3 px-2.5 pb-2.5 pt-2">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink/[0.07] text-ink">
-            <HarborMark className="h-[18px] w-[18px]" />
-          </span>
+          {!underMark && (
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink/[0.07] text-ink">
+              <HarborMark className="h-[18px] w-[18px]" />
+            </span>
+          )}
           <div className="min-w-0 flex-1">
             <h2
               id={headingId}
@@ -314,7 +321,11 @@ export function AccountAuthForm({
             >
               {heading}
             </h2>
-            <p className="mt-0.5 truncate text-[11.5px] text-ink-subtle">{subtitle}</p>
+            <p
+              className={`mt-0.5 text-[11.5px] text-ink-subtle ${underMark ? "leading-4" : "truncate"}`}
+            >
+              {subtitle}
+            </p>
           </div>
           {trailing}
         </div>

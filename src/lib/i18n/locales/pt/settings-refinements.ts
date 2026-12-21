@@ -9,9 +9,6 @@ const settingsRefinements: Record<string, string> = {
   "30 seconds (default)": "30 segundos (padrão)",
   "A feature you need does not work.": "Um recurso de que você precisa não funciona.",
   "A little more you.": "Um pouco mais do seu jeito.",
-  "You've been signed out of Harbor": "Você foi desconectado do Harbor",
-  "Nothing on this Mac is syncing until you sign in again.":
-    "Nada neste Mac é sincronizado até você entrar de novo.",
   "You've been signed out.": "Você foi desconectado.",
   "Nothing on this Mac is syncing. Sign in again and it carries on.":
     "Nada neste Mac está sendo sincronizado. Entre de novo e a sincronização continua.",

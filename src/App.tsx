@@ -91,7 +91,7 @@ import { RemoteHostMount } from "@/lib/remote/host-mount";
 import { RemoteOpenBridge } from "@/lib/remote/remote-open-bridge";
 import { PlayOnModal } from "@/components/play-on-modal";
 import { ControllerConnectedToast } from "@/components/controller-connected-toast";
-import { SignedOutNotice } from "@/components/signed-out-notice";
+import { AccountGate } from "@/components/account-gate/account-gate";
 import { GamepadRunner } from "@/components/gamepad-runner";
 import { ProfileIdentitySync } from "@/lib/profile-identity-sync";
 import { HarborAvatarSync } from "@/components/harbor-avatar-sync";
@@ -443,99 +443,100 @@ export function App({ onReady }: { onReady?: () => void }) {
                                         <ContextMenuProvider>
                                           <TopRankModalProvider>
                                             <HarborErrorBoundary>
-                                              <ProfileIdentitySync />
-                                              <HarborAvatarSync />
-                                              <HarborNameSync />
                                               <SettingsProfileBridge />
                                               <TrackerProfileBridge />
                                               {/* Carries profiles, layouts and the rest over the Harbor
                                                   sign-in. It was only mounted in the TV app, so a desktop
                                                   sign-in restored nothing. */}
                                               <ProfileSyncRunner />
-                                              <AnilistAvatarSync />
-                                              <MalAvatarSync />
-                                              <MiddleClickScroll />
                                               <ThemeBackdrop />
-                                              <Profiled id="startup.watchlist-sync">
-                                                <WatchlistSync />
-                                              </Profiled>
-                                              {isMobileWeb() || isRemoteRoute() ? (
-                                                <>
-                                                  <Suspense fallback={null}>
-                                                    <MobileShell />
-                                                  </Suspense>
-                                                  <RevealOnMount onReady={onReady} />
-                                                </>
-                                              ) : (
-                                                <Profiled id="shell">
-                                                  <Shell onReady={onReady} />
+                                              <Gate onReady={onReady}>
+                                                <ProfileIdentitySync />
+                                                <HarborAvatarSync />
+                                                <HarborNameSync />
+                                                <AnilistAvatarSync />
+                                                <MalAvatarSync />
+                                                <MiddleClickScroll />
+                                                <Profiled id="startup.watchlist-sync">
+                                                  <WatchlistSync />
                                                 </Profiled>
-                                              )}
-                                              {!isMobileWeb() && !isRemoteRoute() && (
-                                                <Suspense fallback={null}>
-                                                  <OnboardingModal />
-                                                </Suspense>
-                                              )}
-                                              <TogetherInviteToast />
-                                              <TogetherFloater />
-                                              <TogetherHostLeavingPrompt />
-                                              <TogetherSummonToast />
-                                              <TogetherParticipantLeftToast />
-                                              <AnilistSyncToast />
-                                              <MalSyncToast />
-                                              <ListToastHost />
-                                              <TogetherLeaveForLiveModal />
-                                              <AfterFirstPaint>
-                                                <TogetherLocationPublisher />
-                                                <IdleAwayRunner />
-                                                <SessionRefreshRunner />
-                                                <StremioLeachedExpungeRunner />
-                                                <NuvioSyncLoopRunner />
-                                                <RemoteHostMount />
-                                                <RemoteOpenBridge />
-                                              </AfterFirstPaint>
-                                              <AfterFirstPaint delayMs={1500}>
-                                                <StatsSyncRunner />
-                                                <ActivitySyncRunner />
-                                              </AfterFirstPaint>
-                                              <AfterFirstPaint>
-                                                <MediaServerSyncRunner />
-                                                <NuvioMutationRetryRunner />
-                                                <AutoDownloadRunner />
-                                                <RemindersRunner />
-                                              </AfterFirstPaint>
-                                              <PlayOnModal />
-                                              <GamepadRunner />
-                                              <ControllerConnectedToast />
-                                              <SignedOutNotice />
-                                              <AfterFirstPaint>
-                                                <DiscordPresence />
-                                                <WatchPresenceRunner />
-                                              </AfterFirstPaint>
-                                              <Profiled id="startup.context-menu">
-                                                <ContextMenu />
-                                              </Profiled>
-                                              <PageContextNavigationDialogs />
-                                              <AnnouncementGlobal />
-                                              <WatchLocalModal />
-                                              <LocalEpisodesModal />
-                                              <LocalVersionsModal />
-                                              <HoverPreview />
-                                              <CustomHoverCssMount />
-                                              <TopRankModal />
-                                              <ProfilePickerModal />
-                                              <ProfileEntryStage />
-                                              <ConfirmActionModal />
-                                              <CurfewGuard />
-                                              <Profiled id="search.overlay">
-                                                <SearchOverlay />
-                                              </Profiled>
-                                              <SearchHotkey />
+                                                {isMobileWeb() || isRemoteRoute() ? (
+                                                  <>
+                                                    <Suspense fallback={null}>
+                                                      <MobileShell />
+                                                    </Suspense>
+                                                    <RevealOnMount onReady={onReady} />
+                                                  </>
+                                                ) : (
+                                                  <Profiled id="shell">
+                                                    <Shell onReady={onReady} />
+                                                  </Profiled>
+                                                )}
+                                                {!isMobileWeb() && !isRemoteRoute() && (
+                                                  <Suspense fallback={null}>
+                                                    <OnboardingModal />
+                                                  </Suspense>
+                                                )}
+                                                <TogetherInviteToast />
+                                                <TogetherFloater />
+                                                <TogetherHostLeavingPrompt />
+                                                <TogetherSummonToast />
+                                                <TogetherParticipantLeftToast />
+                                                <AnilistSyncToast />
+                                                <MalSyncToast />
+                                                <ListToastHost />
+                                                <TogetherLeaveForLiveModal />
+                                                <AfterFirstPaint>
+                                                  <TogetherLocationPublisher />
+                                                  <IdleAwayRunner />
+                                                  <SessionRefreshRunner />
+                                                  <StremioLeachedExpungeRunner />
+                                                  <NuvioSyncLoopRunner />
+                                                  <RemoteHostMount />
+                                                  <RemoteOpenBridge />
+                                                </AfterFirstPaint>
+                                                <AfterFirstPaint delayMs={1500}>
+                                                  <StatsSyncRunner />
+                                                  <ActivitySyncRunner />
+                                                </AfterFirstPaint>
+                                                <AfterFirstPaint>
+                                                  <MediaServerSyncRunner />
+                                                  <NuvioMutationRetryRunner />
+                                                  <AutoDownloadRunner />
+                                                  <RemindersRunner />
+                                                </AfterFirstPaint>
+                                                <PlayOnModal />
+                                                <GamepadRunner />
+                                                <ControllerConnectedToast />
+                                                <AfterFirstPaint>
+                                                  <DiscordPresence />
+                                                  <WatchPresenceRunner />
+                                                </AfterFirstPaint>
+                                                <Profiled id="startup.context-menu">
+                                                  <ContextMenu />
+                                                </Profiled>
+                                                <PageContextNavigationDialogs />
+                                                <AnnouncementGlobal />
+                                                <WatchLocalModal />
+                                                <LocalEpisodesModal />
+                                                <LocalVersionsModal />
+                                                <HoverPreview />
+                                                <TopRankModal />
+                                                <ProfilePickerModal />
+                                                <ProfileEntryStage />
+                                                <ConfirmActionModal />
+                                                <CurfewGuard />
+                                                <Profiled id="search.overlay">
+                                                  <SearchOverlay />
+                                                </Profiled>
+                                                <SearchHotkey />
+                                                <EmbedViewportRoot />
+                                                <InstallerViewportRoot />
+                                                <VoyageRoot />
+                                              </Gate>
                                               <LinkOutInterstitial />
-                                              <EmbedViewportRoot />
-                                              <InstallerViewportRoot />
                                               <UpdateRoot />
-                                              <VoyageRoot />
+                                              <CustomHoverCssMount />
                                             </HarborErrorBoundary>
                                             <ErrorView />
                                             <DevErrorTrigger />
@@ -560,6 +561,12 @@ export function App({ onReady }: { onReady?: () => void }) {
       </ProfilesProvider>
     </SettingsProvider>
   );
+}
+
+/** The phone's web page is let in by the Mac that serves it, and has no account of its own. */
+function Gate({ onReady, children }: { onReady?: () => void; children: ReactNode }) {
+  if (isMobileWeb() || isRemoteRoute()) return <>{children}</>;
+  return <AccountGate onReady={onReady}>{children}</AccountGate>;
 }
 
 function TogetherFloater() {

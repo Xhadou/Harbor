@@ -65,6 +65,8 @@ function fixture(transport: (url: string, init: RequestInit) => Promise<Response
   }
   // Only storage, transport and the public endpoint are controlled. Session
   // generation, refresh rotation, retry and response guards use production code.
+  dependencies["@/lib/profile-sync/keys"] = load("src/lib/profile-sync/keys.ts");
+  dependencies["@/lib/account/device-owner"] = load("src/lib/account/device-owner.ts");
   const auth = load<typeof import("../src/lib/theme-auth.ts")>("src/lib/theme-auth.ts");
   dependencies["@/lib/theme-auth"] = auth;
   dependencies["@/lib/account/authenticated-fetch"] = load(
@@ -72,12 +74,15 @@ function fixture(transport: (url: string, init: RequestInit) => Promise<Response
   );
   dependencies["./rate-limit"] = load("src/lib/social/rate-limit.ts");
   const api = load<typeof import("../src/lib/social/client.ts")>("src/lib/social/client.ts");
-  const login = (id: string) =>
+  const login = (id: string) => {
+    // As after the device changed hands: an account that is not its owner waits for that.
+    values.delete("harbor.account.owner");
     auth.applyAuthResult({
       token: `access-${id}`,
       refresh: `refresh-${id}`,
       user: { id, username: id },
     });
+  };
   login("author-a");
   return {
     auth,

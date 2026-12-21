@@ -6,6 +6,7 @@ import * as React from "react";
 import * as ReactDOM from "react-dom";
 import * as jsxRuntime from "react/jsx-runtime";
 import ts from "typescript";
+import * as deviceOwner from "../src/lib/account/device-owner.ts";
 import * as icons from "lucide-react";
 import * as geometry from "../src/lib/keyboard-navigation/geometry.ts";
 import * as backdropExpansion from "../src/lib/poster-backdrop-expansion.ts";
@@ -74,6 +75,7 @@ async function fixture(
       useT: () => (key: string, values?: Record<string, unknown>) =>
         key.replace(/\{(\w+)\}/g, (_, name) => String(values?.[name] ?? name)),
     },
+    "@/lib/account/device-owner": deviceOwner,
     "@/lib/config/endpoints": { HARBOR_API_BASE: "https://fixture.invalid" },
     "@/lib/safe-fetch": {
       safeFetch: async (path: string, init: RequestInit) => {

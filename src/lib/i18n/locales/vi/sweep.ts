@@ -1408,9 +1408,12 @@ const sweep: Record<string, string> = {
   "Delete Harbor account": "Xóa tài khoản Harbor",
   "Removes the account and everything stored with it.":
     "Xóa tài khoản và mọi thứ được lưu trong đó.",
-  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Your profiles stay on this device, and your other devices are signed out. Stremio and your other services keep what they have.":
-    "Thao tác này xóa {username}, trang công khai, bạn bè và mọi thứ đã đồng bộ với tài khoản. Không thể hoàn tác. Hồ sơ của bạn vẫn ở lại thiết bị này, còn các thiết bị khác sẽ bị đăng xuất. Stremio và các dịch vụ khác của bạn vẫn giữ nguyên dữ liệu.",
   "That password isn't right. Try again.": "Mật khẩu không đúng. Hãy thử lại.",
+  "Harbor now needs an account. Your profiles and settings on this Mac move into it.":
+    "Harbor nay cần có tài khoản. Hồ sơ và cài đặt của bạn trên máy Mac này sẽ được chuyển vào tài khoản đó.",
+  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.":
+    "Thao tác này xóa {username}, trang công khai, bạn bè và mọi thứ đã đồng bộ với tài khoản. Không thể hoàn tác. Các hồ sơ của tài khoản bị gỡ khỏi máy Mac này, còn các thiết bị khác sẽ bị đăng xuất. Video bạn đã tải xuống vẫn ở trong thư mục của chúng. Stremio và các dịch vụ khác của bạn vẫn giữ nguyên dữ liệu.",
+  "Welcome to Harbor": "Chào mừng đến với Harbor",
   "Take the PIN off": "Gỡ mã PIN",
   "Back to the PIN": "Quay lại mã PIN",
   "Type the Harbor password for {name}. It takes this PIN off on all your devices.":

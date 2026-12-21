@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 // @ts-expect-error Node test types are intentionally outside the browser-only tsconfig.
 import test from "node:test";
 import ts from "typescript";
+import * as deviceOwner from "../src/lib/account/device-owner.ts";
 import * as seal from "../src/lib/backup-seal.ts";
 
 type BackupModule = typeof import("../src/lib/backup");
@@ -25,6 +26,7 @@ function loadBackup(overrides: Record<string, unknown>): BackupModule {
       REMOVED_FEATURES_PURGED_KEY: "harbor.removed-features.purged.v1",
     },
     "@/lib/local-library": empty,
+    "@/lib/account/device-owner": deviceOwner,
     "@/lib/backup-seal": seal,
     ...overrides,
   };

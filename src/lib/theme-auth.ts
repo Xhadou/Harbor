@@ -1,12 +1,21 @@
 import { HARBOR_API_BASE } from "@/lib/config/endpoints";
+import {
+  belongsToAnother,
+  eraseWithAccount,
+  holdArrival,
+  ownerChange,
+  setDeviceOwner,
+} from "@/lib/account/device-owner";
 import { safeFetch } from "@/lib/safe-fetch";
 
 const API = `${HARBOR_API_BASE}/themes/api`;
 const ORIGIN = HARBOR_API_BASE;
 const LEGACY_SESSION_KEY = "harbor.theme-session";
 const SESSION_PREFIX = "harbor.theme-session.";
-// One Harbor sign-in for every profile.
-const SHARED_KEY = SESSION_PREFIX + "shared";
+// One Harbor sign-in for this device, whichever profile is on and whichever service feeds it.
+export const SESSION_KEY = SESSION_PREFIX + "shared";
+// Nuvio mode used to keep a sign-in of its own.
+const NUVIO_KEY = SESSION_PREFIX + "nuvio";
 const PROFILES_KEY = "harbor.profiles.v1";
 const ENDED_KEY = "harbor.account.ended";
 const REPAIR_FLAG = "harbor.theme-session.repaired.v2";
@@ -40,16 +49,7 @@ function readProfilesRaw(): {
   }
 }
 function activeProfileId(): string {
-  if (isNuvioMode()) {
-    try {
-      const shared = localStorage.getItem(SESSION_PREFIX + "nuvio");
-      if (!shared) {
-        const slot1 = localStorage.getItem(SESSION_PREFIX + "nuvio-1");
-        if (slot1) localStorage.setItem(SESSION_PREFIX + "nuvio", slot1);
-      }
-    } catch {}
-    return "nuvio";
-  }
+  if (isNuvioMode()) return "nuvio";
   const s = readProfilesRaw();
   if (s && typeof s.activeId === "string" && s.activeId) return s.activeId;
   const primary = s?.profiles?.find((p) => p?.isPrimary);
@@ -63,9 +63,6 @@ function primaryProfileId(): string {
   const primary = s?.profiles?.find((p) => p?.isPrimary);
   return (primary && typeof primary.id === "string" && primary.id) || activeProfileId();
 }
-function sessionKey(): string {
-  return isNuvioMode() ? SESSION_PREFIX + "nuvio" : SHARED_KEY;
-}
 /**
  * Whether what the active profile does may be written to the Harbor account by itself.
  * The sign-in is shared, but the account's name, picture, activity and ratings are the
@@ -74,16 +71,22 @@ function sessionKey(): string {
 export function isAccountOwnerProfile(): boolean {
   return isNuvioMode() || activeProfileId() === primaryProfileId();
 }
-/** Moves a sign-in kept the old way (one per profile, the primary's here) to the shared key. */
+/**
+ * Moves a sign-in kept an older way to the one key: one per profile (the primary's here), or
+ * Nuvio mode's own, which wins over the other while that mode is the one in use.
+ */
 function migrateSessions(): void {
-  if (isNuvioMode()) return;
   try {
+    const nuvio = isNuvioMode();
     const primary = primaryProfileId();
-    const keys = primary ? [SESSION_PREFIX + primary, LEGACY_SESSION_KEY] : [LEGACY_SESSION_KEY];
-    for (const key of keys) {
+    const profileKeys = [...(primary ? [SESSION_PREFIX + primary] : []), LEGACY_SESSION_KEY];
+    const nuvioKeys = [NUVIO_KEY, SESSION_PREFIX + "nuvio-1"];
+    for (const key of [...nuvioKeys, ...(nuvio ? [] : profileKeys)]) {
       const old = localStorage.getItem(key);
       if (!old) continue;
-      if (!localStorage.getItem(SHARED_KEY)) localStorage.setItem(SHARED_KEY, old);
+      if (!localStorage.getItem(SESSION_KEY) || (nuvio && key === NUVIO_KEY)) {
+        localStorage.setItem(SESSION_KEY, old);
+      }
       localStorage.removeItem(key);
     }
   } catch {
@@ -167,7 +170,7 @@ function parseSession(raw: string | null): Session | null {
 
 function readSession(): Session | null {
   try {
-    return parseSession(localStorage.getItem(sessionKey()));
+    return parseSession(localStorage.getItem(SESSION_KEY));
   } catch {
     return null;
   }
@@ -184,7 +187,7 @@ function repairCopiedSessions(): void {
     for (let i = localStorage.length - 1; i >= 0; i -= 1) {
       const k = localStorage.key(i);
       if (!k || !k.startsWith(SESSION_PREFIX)) continue;
-      if (k === SESSION_PREFIX + primary) continue;
+      if (k === SESSION_PREFIX + primary || k === SESSION_KEY) continue;
       const other = parseSession(localStorage.getItem(k));
       if (other && other.user?.id && other.user.id === mine.user?.id) localStorage.removeItem(k);
     }
@@ -198,6 +201,7 @@ migrateSessions();
 let loadedProfile = activeProfileId();
 let session: Session | null = readSession();
 let sessionGeneration = 0;
+claimDevice();
 
 /** The service refused this device's sign-in, and nobody has signed in or out here since. */
 export function sessionEnded(): boolean {
@@ -233,13 +237,17 @@ function setSession(next: Session | null): void {
   session = next;
   loadedProfile = activeProfileId();
   try {
-    const key = sessionKey();
-    if (next) localStorage.setItem(key, JSON.stringify(next));
-    else localStorage.removeItem(key);
+    if (next) localStorage.setItem(SESSION_KEY, JSON.stringify(next));
+    else localStorage.removeItem(SESSION_KEY);
   } catch {
     /* ignore */
   }
   for (const fn of subs) fn();
+}
+
+/** A sign-in made before owners were written down says whose things these are. */
+function claimDevice(): void {
+  if (session && !ownerChange()) setDeviceOwner(session.user.id);
 }
 
 export function reloadSession(force = false): void {
@@ -249,6 +257,7 @@ export function reloadSession(force = false): void {
   loadedProfile = id;
   migrateSessions();
   session = readSession();
+  claimDevice();
   for (const fn of subs) fn();
 }
 
@@ -283,11 +292,28 @@ export function refreshTokenValue(): string | null {
   return session ? (session.refresh ?? null) : null;
 }
 
+/**
+ * A sign-in to an account other than the one this device's things belong to is not applied
+ * here: it waits until those are out of its way (lib/account/parked-data.ts), or the first
+ * sync would send one person's profiles to the other.
+ */
 export function applyAuthResult(d: {
   token: string;
   refresh?: string | null;
   user: RawUser;
 }): void {
+  if (belongsToAnother(d.user.id)) {
+    const waiting: Session = {
+      token: d.token,
+      refresh: d.refresh ?? null,
+      user: toAuthor(d.user),
+      refreshedAt: Date.now(),
+    };
+    holdArrival(d.user.id, JSON.stringify(waiting));
+    for (const fn of subs) fn();
+    return;
+  }
+  setDeviceOwner(d.user.id);
   sessionGeneration += 1;
   setSession({
     token: d.token,
@@ -325,12 +351,12 @@ type RefreshState = {
   retryAt: number;
   revokeOnComplete?: boolean;
 };
-const refreshes = new Map<string, RefreshState>();
+let refreshState: RefreshState | null = null;
 
 export function sessionRefreshDelay(): number | null {
   reloadSession();
   if (!session?.refresh) return null;
-  const state = refreshes.get(sessionKey());
+  const state = refreshState;
   const retryAt = state?.refresh === session.refresh ? state.retryAt : 0;
   const due =
     state?.refresh === session.refresh && state.failures
@@ -349,11 +375,10 @@ export async function refreshToken(rejectedToken?: string): Promise<boolean> {
   if (rejectedToken && captured.token !== rejectedToken) return true;
   const refresh = captured.refresh;
   if (!refresh) return false;
-  const key = sessionKey();
-  let state = refreshes.get(key);
+  let state = refreshState;
   if (!state || state.refresh !== refresh) {
     state = { refresh, failures: 0, retryAt: 0 };
-    refreshes.set(key, state);
+    refreshState = state;
   }
   if (state.promise) return (await state.promise) && isCurrent();
   if (Date.now() < state.retryAt) return false;
@@ -362,26 +387,6 @@ export async function refreshToken(rejectedToken?: string): Promise<boolean> {
     value?.user.id === captured.user.id &&
     value.token === captured.token &&
     value.refresh === refresh;
-  const stored = () => {
-    if (sessionKey() === key) return session;
-    try {
-      return parseSession(localStorage.getItem(key));
-    } catch {
-      return null;
-    }
-  };
-  const save = (next: Session | null) => {
-    if (sessionKey() === key) setSession(next);
-    else {
-      // Rotation consumes the old credential: retain it only in its unchanged origin profile.
-      try {
-        if (next) localStorage.setItem(key, JSON.stringify(next));
-        else localStorage.removeItem(key);
-      } catch {
-        /* Storage may be unavailable. Never write into the active profile instead. */
-      }
-    }
-  };
   attempt.promise = (async () => {
     try {
       const r = await safeFetch(`${API}/identity/api/token/refresh`, {
@@ -401,12 +406,12 @@ export async function refreshToken(rejectedToken?: string): Promise<boolean> {
         }
         return false;
       }
-      const origin = stored();
+      const origin = session;
       if (!matches(origin)) return false;
       // Only an explicit invalid-refresh response is evidence of an ended session.
       if (r.status === 401 && d?.error === "refresh_invalid") {
         markSessionEnded(origin?.user.username || "1");
-        save(null);
+        setSession(null);
         return false;
       }
       if (
@@ -417,7 +422,7 @@ export async function refreshToken(rejectedToken?: string): Promise<boolean> {
         !d.refresh
       )
         throw new Error("Refresh failed");
-      save({ ...origin!, token: d.token, refresh: d.refresh, refreshedAt: Date.now() });
+      setSession({ ...origin!, token: d.token, refresh: d.refresh, refreshedAt: Date.now() });
       return true;
     } catch {
       attempt.failures += 1;
@@ -477,9 +482,9 @@ export function onSignOutWithToken(hook: SignOutHook): () => void {
 /** Clears this device's sign-in and tells the app whose it was; `deleted` when that account is gone. */
 function clearSignIn(deleted: boolean): string | null {
   const signedOut = session?.user?.id ?? null;
-  const pending = refreshes.get(sessionKey());
-  if (pending && pending.refresh === session?.refresh) pending.revokeOnComplete = true;
-  refreshes.delete(sessionKey());
+  if (refreshState && refreshState.refresh === session?.refresh)
+    refreshState.revokeOnComplete = true;
+  refreshState = null;
   sessionGeneration += 1;
   markSessionEnded(null);
   setSession(null);
@@ -496,8 +501,12 @@ function clearSignIn(deleted: boolean): string | null {
   return signedOut;
 }
 
-/** After the service deleted the account: there is nothing left to say goodbye to or revoke. */
+/**
+ * After the service deleted the account: there is nothing left to say goodbye to or revoke,
+ * and what the account kept on this device goes with it at the restart that follows.
+ */
 export function forgetDeletedAccount(): void {
+  if (session) eraseWithAccount(session.user.id);
   clearSignIn(true);
 }
 

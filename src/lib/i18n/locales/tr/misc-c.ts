@@ -602,9 +602,12 @@ const miscC: Record<string, string> = {
   "Delete Harbor account": "Harbor hesabını sil",
   "Removes the account and everything stored with it.":
     "Hesabı ve içinde saklanan her şeyi kaldırır.",
-  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Your profiles stay on this device, and your other devices are signed out. Stremio and your other services keep what they have.":
-    "Bu işlem {username} hesabını, herkese açık sayfasını, arkadaşlarını ve onunla eşitlenen her şeyi siler. Geri alınamaz. Profilleriniz bu cihazda kalır, diğer cihazlarınızda oturum kapatılır. Stremio ve diğer hizmetlerinizdeki veriler olduğu gibi kalır.",
   "That password isn't right. Try again.": "Bu parola doğru değil. Tekrar deneyin.",
+  "Harbor now needs an account. Your profiles and settings on this Mac move into it.":
+    "Harbor artık bir hesap gerektiriyor. Bu Mac'teki profilleriniz ve ayarlarınız hesaba taşınır.",
+  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.":
+    "Bu işlem {username} hesabını, herkese açık sayfasını, arkadaşlarını ve onunla eşitlenen her şeyi siler. Geri alınamaz. Profilleri bu Mac'ten kaldırılır, diğer cihazlarınızda oturum kapatılır. İndirdiğiniz videolar klasörlerinde kalır. Stremio ve diğer hizmetlerinizdeki veriler olduğu gibi kalır.",
+  "Welcome to Harbor": "Harbor'a hoş geldiniz",
   "Take the PIN off": "PIN'i kaldır",
   "Back to the PIN": "PIN'e dön",
   "Type the Harbor password for {name}. It takes this PIN off on all your devices.":

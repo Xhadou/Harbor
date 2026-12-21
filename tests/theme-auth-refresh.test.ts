@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
+import * as deviceOwner from "../src/lib/account/device-owner.ts";
 
 function harness() {
   const values = new Map<string, string>();
@@ -28,6 +29,7 @@ function harness() {
   select("a");
   const pending: Array<(response: Response) => void> = [];
   const dependencies = {
+    "@/lib/account/device-owner": deviceOwner,
     "@/lib/config/endpoints": { HARBOR_API_BASE: "https://fixture.invalid" },
     "@/lib/safe-fetch": {
       safeFetch: async () => new Promise<Response>((resolve) => pending.push(resolve)),
@@ -58,38 +60,56 @@ function harness() {
   return { auth, select, login, resolve, pending, values };
 }
 
-test("a token refresh cannot apply an old account's credentials to a newly signed-in one", async () => {
+test("an account that is not this device's waits, and the one signed in goes on", async () => {
   const h = harness();
   h.login("author-a");
   const refresh = h.auth.refreshToken();
   h.select("b");
   assert.equal(h.auth.currentAuthor()?.id, "author-a", "every profile shares the sign-in");
   h.login("author-b");
-  h.resolve(0, "old-a");
-  assert.equal(await refresh, false);
-  assert.equal(h.auth.authToken(), "fixture-access-author-b");
-  h.select("a");
-  assert.equal(h.auth.authToken(), "fixture-access-author-b");
+  assert.equal(h.auth.currentAuthor()?.id, "author-a");
+  assert.deepEqual(deviceOwner.ownerChange(), { from: "author-a", to: "author-b" });
+  assert.equal(JSON.parse(deviceOwner.takeArrival()!).token, "fixture-access-author-b");
+  h.resolve(0, "a");
+  await refresh;
+  assert.equal(h.auth.authToken(), "fixture-renewed-a");
 });
 
-test("an old account's completion does not clear the new one's pending refresh", async () => {
+test("a renewal from before a sign-out does not touch the next sign-in's", async () => {
   const h = harness();
   h.login("author-a");
-  const a = h.auth.refreshToken();
-  const sameA = h.auth.refreshToken();
+  const before = h.auth.refreshToken();
+  const same = h.auth.refreshToken();
   assert.equal(h.pending.length, 1, "concurrent callers share the transport request");
-  h.login("author-b");
-  const b = h.auth.refreshToken();
-  assert.equal(h.pending.length, 2);
-  h.resolve(0, "a");
-  assert.equal(await a, false);
-  assert.equal(await sameA, false);
-  const sameB = h.auth.refreshToken();
-  assert.equal(h.pending.length, 2);
-  h.resolve(1, "b");
-  assert.equal(await b, true);
-  assert.equal(await sameB, true);
-  assert.equal(h.auth.authToken(), "fixture-renewed-b");
+  void h.auth.logoutAuthor();
+  assert.equal(h.pending.length, 2, "the sign-out tells the service");
+  assert.equal(h.auth.currentAuthor(), null);
+  h.login("author-a");
+  const after = h.auth.refreshToken();
+  assert.equal(h.pending.length, 3);
+  h.resolve(0, "old");
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(h.pending.length, 4, "the late token is handed straight back");
+  h.pending[3](Response.json({}));
+  assert.equal(await before, false);
+  assert.equal(await same, false);
+  const sameAfter = h.auth.refreshToken();
+  h.resolve(2, "new");
+  assert.equal(await after, true);
+  assert.equal(await sameAfter, true);
+  assert.equal(h.auth.authToken(), "fixture-renewed-new");
+});
+
+test("a sign-in Nuvio mode kept for itself becomes the device's one", () => {
+  const h = harness();
+  h.values.set(
+    "harbor.theme-session.nuvio",
+    JSON.stringify({ token: "fixture-nuvio", user: { id: "n", username: "n" } }),
+  );
+  h.auth.reloadSession(true);
+  assert.equal(h.auth.authToken(), "fixture-nuvio");
+  assert.equal(h.values.has("harbor.theme-session.nuvio"), false);
+  assert.equal(deviceOwner.deviceOwner(), "n");
 });
 
 test("only the primary profile's activity may be written to the account", () => {

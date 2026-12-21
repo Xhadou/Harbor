@@ -25,6 +25,9 @@ project.
 - Sign-in tokens for the services you connect. On the Mac they are kept in the macOS Keychain; on
   the TV, in the app's private storage.
 
+Signing out of Harbor hides this data on the device: it stays there, but is only shown again when the
+same Harbor account signs in. Another account signing in on the device doesn't see it.
+
 Uninstalling the app removes this data from the device.
 
 ## What is sent, and to whom
@@ -37,8 +40,8 @@ sends what is needed to keep it up to date: the title, the episode and how far y
 - Trakt, Simkl, MyAnimeList and AniList: your lists and what you watch.
 - Others you set up in Settings, such as Nuvio.
 
-**Harbor account and sync (optional).** Signing in to a Harbor account lets your profiles follow
-you between a Mac and a TV. The account service is run by us on Cloudflare. It keeps:
+**Harbor account and sync.** The apps need a Harbor account. It lets your profiles follow you
+between a Mac and a TV. The account service is run by us on Cloudflare. It keeps:
 
 - Your username, and a salted one-way hash of a value your device works out from your password;
   the password itself is not sent to us. An account made with an older app (before Mac 1.0.37 or
@@ -127,16 +130,16 @@ services you connect are meant for adults.
 
 ## Your choices
 
-- Disconnect any service in Settings. Signing out of Harbor sets synced profiles aside on the
-  device; they come back if you sign in again.
-- Switch off optional features you do not want, such as torrents or sync.
+- Disconnect any service in Settings. Signing out of Harbor sets your profiles and settings aside on
+  the device; they come back when the same account signs in again.
+- Switch off optional features you do not want, such as torrents.
 - Delete your Harbor account in the app, from the primary profile: "Delete Harbor account" is in
   Settings under Harbor account on the Mac, and under Account & profiles on the TV. It asks for your
   password, and can't be undone. It removes the account, its recovery code, its signed-in devices, its synced profiles and settings, its
   profile page, status, activity and friends, collections sent or received that are still waiting,
   and reports about it. A report you sent about someone else is kept without your name until it is
-  deleted as described above. On the Mac your profiles stay on the device; on a TV the account's
-  profiles are removed from it. Your other devices are signed out.
+  deleted as described above. The account's profiles are also removed from the Mac or TV you delete it on;
+  videos you downloaded stay in their folder. Your other devices are signed out.
   Cloudflare, which hosts the database, keeps its recent history for up to 30 days so it can be
   restored after a fault; what you deleted is gone from there too once that time is over.
 - If you have an older version of the app, or have lost both your password and your recovery key,

@@ -1553,9 +1553,12 @@ const sweep: Record<string, string> = {
   "Delete Harbor account": "Harborアカウントを削除",
   "Removes the account and everything stored with it.":
     "アカウントと、そこに保存されているすべてのデータを削除します。",
-  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Your profiles stay on this device, and your other devices are signed out. Stremio and your other services keep what they have.":
-    "{username}と、その公開ページ、フレンド、同期されたすべてのデータを削除します。この操作は取り消せません。プロフィールはこのデバイスに残り、ほかのデバイスはサインアウトされます。Stremioやほかのサービスのデータはそのまま残ります。",
   "That password isn't right. Try again.": "パスワードが正しくありません。もう一度お試しください。",
+  "Harbor now needs an account. Your profiles and settings on this Mac move into it.":
+    "Harborの利用にはアカウントが必要になりました。このMacのプロフィールと設定はアカウントに引き継がれます。",
+  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.":
+    "{username}と、その公開ページ、フレンド、同期されたすべてのデータを削除します。この操作は取り消せません。プロフィールはこのMacから削除され、ほかのデバイスはサインアウトされます。ダウンロードした動画はフォルダに残ります。Stremioやほかのサービスのデータはそのまま残ります。",
+  "Welcome to Harbor": "Harborへようこそ",
   "Take the PIN off": "PINを解除",
   "Back to the PIN": "PINに戻る",
   "Type the Harbor password for {name}. It takes this PIN off on all your devices.":

@@ -43,9 +43,12 @@ const catalog14: Record<string, string> = {
   "Delete Harbor account": "Usuń konto Harbor",
   "Removes the account and everything stored with it.":
     "Usuwa konto i wszystko, co jest w nim zapisane.",
-  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Your profiles stay on this device, and your other devices are signed out. Stremio and your other services keep what they have.":
-    "Spowoduje to usunięcie konta {username}, jego strony publicznej, znajomych i wszystkiego, co było z nim zsynchronizowane. Tego nie można cofnąć. Twoje profile zostaną na tym urządzeniu, a pozostałe urządzenia zostaną wylogowane. Dane w Stremio i innych usługach pozostaną bez zmian.",
   "That password isn't right. Try again.": "To hasło jest nieprawidłowe. Spróbuj ponownie.",
+  "Harbor now needs an account. Your profiles and settings on this Mac move into it.":
+    "Harbor wymaga teraz konta. Twoje profile i ustawienia z tego Maca zostaną do niego przeniesione.",
+  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.":
+    "Spowoduje to usunięcie konta {username}, jego strony publicznej, znajomych i wszystkiego, co było z nim zsynchronizowane. Tego nie można cofnąć. Profile tego konta zostaną usunięte z tego Maca, a pozostałe urządzenia zostaną wylogowane. Pobrane filmy zostaną w swoim folderze. Dane w Stremio i innych usługach pozostaną bez zmian.",
+  "Welcome to Harbor": "Witamy w Harbor",
   "Take the PIN off": "Usuń kod PIN",
   "Back to the PIN": "Wróć do kodu PIN",
   "Type the Harbor password for {name}. It takes this PIN off on all your devices.":

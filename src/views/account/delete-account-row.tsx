@@ -30,7 +30,7 @@ export function DeleteAccountRow({ username }: { username: string }) {
     setBusy(true);
     setError(null);
     try {
-      // The panel shows the signed-out page once the account is gone, taking this with it.
+      // The app closes behind the sign-in page once the account is gone, taking this with it.
       await deleteIdentity(password);
     } catch (e) {
       const said = passwordErrorMessage(e);
@@ -56,7 +56,7 @@ export function DeleteAccountRow({ username }: { username: string }) {
         width={480}
         title={t("Delete Harbor account")}
         sub={t(
-          "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Your profiles stay on this device, and your other devices are signed out. Stremio and your other services keep what they have.",
+          "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.",
           { username },
         )}
         actions={

@@ -286,7 +286,7 @@ test("openMyProfile prioritizes Harbor-authorized handle over profile name in Nu
   assert.equal(isMyProfileOpt, true);
 
   // 2. Without Harbor session, handle falls back to primary profile name ("heisenberg")
-  localStorage.removeItem("harbor.theme-session.nuvio");
+  localStorage.removeItem("harbor.theme-session.shared");
   reloadSession(true);
 
   unsub = subscribeOpenProfile((h, opts) => {

@@ -9,9 +9,6 @@ const settingsRefinements: Record<string, string> = {
   "30 seconds (default)": "30 सेकंड (डिफ़ॉल्ट)",
   "A feature you need does not work.": "आपको जिस सुविधा की ज़रूरत है, वह काम नहीं करती।",
   "A little more you.": "थोड़ा और आपके जैसा।",
-  "You've been signed out of Harbor": "आप Harbor से साइन आउट हो गए हैं",
-  "Nothing on this Mac is syncing until you sign in again.":
-    "दोबारा साइन इन करने तक इस Mac पर कुछ भी सिंक नहीं होगा।",
   "You've been signed out.": "आप साइन आउट हो गए हैं।",
   "Nothing on this Mac is syncing. Sign in again and it carries on.":
     "इस Mac पर कुछ भी सिंक नहीं हो रहा है। दोबारा साइन इन करें और सिंक जारी रहेगा।",

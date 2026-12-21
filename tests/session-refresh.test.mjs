@@ -83,6 +83,8 @@ function fixture(options = {}) {
     "@/lib/config/endpoints": { HARBOR_API_BASE: "https://example.invalid" },
     "@/lib/safe-fetch": { safeFetch: transport },
   };
+  // As after the device changed hands: an account that is not its owner waits for that.
+  const handOver = () => storage.delete("harbor.account.owner");
   function load(path) {
     const source = ts.transpileModule(readFileSync(path, "utf8"), {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -94,6 +96,8 @@ function fixture(options = {}) {
     }, exports);
     return exports;
   }
+  modules["@/lib/profile-sync/keys"] = load("src/lib/profile-sync/keys.ts");
+  modules["@/lib/account/device-owner"] = load("src/lib/account/device-owner.ts");
   const auth = load("src/lib/theme-auth.ts");
   modules["@/lib/theme-auth"] = auth;
   const authenticated = load("src/lib/account/authenticated-fetch.ts");
@@ -130,6 +134,7 @@ function fixture(options = {}) {
     document,
     flush,
     authenticated: authenticated.authenticatedFetch,
+    handOver,
     stored: () => JSON.parse(storage.get("harbor.theme-session.shared") ?? "null"),
     advance: async (ms) => {
       now += ms;
@@ -234,6 +239,7 @@ test("late rotation and logout cannot overwrite a newly signed-in account", asyn
   const h = fixture({ fetch: () => d.promise });
   const pending = h.auth.refreshToken();
   const logout = h.auth.logoutAuthor();
+  h.handOver();
   h.auth.applyAuthResult(fixtureSession("c"));
   d.resolve(rotated());
   await Promise.all([pending, logout]);
@@ -243,6 +249,7 @@ test("late rotation and logout cannot overwrite a newly signed-in account", asyn
 
 test("login without a refresh token never inherits another account's credential", () => {
   const h = fixture();
+  h.handOver();
   h.auth.applyAuthResult({ token: "new", user: { id: "c", username: "c" } });
   assert.equal(h.auth.refreshTokenValue(), null);
 });
@@ -408,6 +415,7 @@ test("runner notices sign-in after mounting while signed out", async () => {
   await h.auth.logoutAuthor();
   h.requests.length = 0;
   const stop = h.runner.startSessionRefresh();
+  h.handOver();
   h.auth.applyAuthResult(fixtureSession("c"));
   await h.advance(6 * HOUR);
   assert.equal(h.requests.length, 1);
