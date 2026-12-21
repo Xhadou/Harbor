@@ -5,12 +5,21 @@ import PackageDescription
 // CAOpenGLLayer on purpose (libmpv's render API), so the warnings say nothing.
 let silenceGL: [SwiftSetting] = [.unsafeFlags(["-Xcc", "-DGL_SILENCE_DEPRECATION"])]
 
+// macos/scripts/build-engine.sh puts the Rust library there. Without it these stay undefined, the
+// package builds as before and `Engine.isBuilt` is false.
+let engineLibrary: [LinkerSetting] = [
+    .unsafeFlags(["-L\(Context.packageDirectory)/../HarborEngine/lib"]
+        + ["start", "call", "stop", "free_string"].flatMap { ["-Xlinker", "-U", "-Xlinker", "_harbor_engine_\($0)"] }),
+    .linkedFramework("Security"), .linkedFramework("CoreFoundation"), .linkedLibrary("iconv"),
+]
+
 let package = Package(
     name: "Harbor",
     platforms: [.macOS("26.0")],
     products: [
         .library(name: "HarborKit", targets: ["HarborKit"]),
         .library(name: "HarborPlayer", targets: ["HarborPlayer"]),
+        .library(name: "HarborEngine", targets: ["HarborEngine"]),
     ],
     targets: [
         // Rules and data. No SwiftUI and no AppKit, so all of it runs in tests.
@@ -24,5 +33,10 @@ let package = Package(
         .testTarget(name: "HarborPlayerTests", dependencies: ["HarborPlayer", "HarborKit"], resources: [.copy("Fixtures")]),
         // Plays a file in a window, to check the picture by eye: HarborPlayerDemo <file>.
         .executableTarget(name: "HarborPlayerDemo", dependencies: ["HarborPlayer"], swiftSettings: silenceGL),
+
+        // The Rust helpers: torrents, stream proxy, downloads, casting, trailers.
+        .target(name: "CHarborEngine", path: "Sources/CHarborEngine"),
+        .target(name: "HarborEngine", dependencies: ["CHarborEngine"], linkerSettings: engineLibrary),
+        .testTarget(name: "HarborEngineTests", dependencies: ["HarborEngine"]),
     ]
 )
