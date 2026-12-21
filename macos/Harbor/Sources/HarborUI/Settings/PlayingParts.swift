@@ -63,8 +63,8 @@ struct DialsPart: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 26) {
             VStack(alignment: .leading, spacing: 12) {
-                SettingHeading(group: tr("One-tap looks"))
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: 12)], spacing: 12) {
+                SettingHeading(group: tr("One-tap looks")).padding(.top, 14)
+                Grid2 {
                     ForEach(PictureLook.all) { look in
                         LookCard(look: look, on: PictureDial.all.allSatisfy { (model.tweak($0.key) ?? "") == (look.values[$0.key] ?? "") }) {
                             model.setTweaks(look.changes)
@@ -88,6 +88,14 @@ struct DialsPart: View {
                 .buttonStyle(.setting)
                 .disabled(PictureDial.all.allSatisfy { model.tweak($0.key) == nil })
         }
+    }
+}
+
+/// Two side by side.
+private struct Grid2<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) { content }
     }
 }
 

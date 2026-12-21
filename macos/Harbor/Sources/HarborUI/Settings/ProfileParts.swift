@@ -19,7 +19,6 @@ struct ProfilesPart: View {
         let _ = model.center.pinsChanged
         VStack(alignment: .leading, spacing: 34) {
             VStack(alignment: .leading, spacing: 12) {
-                SettingHeading(group: tr("Everyone on this Harbor"))
                 SettingLines {
                     ForEach(model.profiles, id: \.syncId) { p in
                         let mine = p.syncId == model.active?.syncId, may = model.isMain || mine
@@ -200,6 +199,9 @@ struct ProfileFields: View {
                         Button(has ? tr("Change") : tr("Set PIN"), action: newPin).buttonStyle(.setting)
                     }
                 }
+            }
+            if !profile.kid { SettingHeading(group: tr("Lock sidebar tabs")).padding(.top, 14) }
+            SettingLines {
                 if !profile.kid {
                     ForEach(lockableTabs, id: \.key) { tab in
                         let on = profile.lockedTabs.contains(tab.key)

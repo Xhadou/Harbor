@@ -141,6 +141,18 @@ public struct SourcesRequest: Hashable, Sendable {
     public var episode: Video?
     /// Where to start, when the viewer asked to carry on.
     public var startMs: Int?
+    /// Plays by itself once the sources are in, as the profile's settings say; the list otherwise.
+    public var auto: AutoPick?
+}
+
+/// Which source a press of Play may start without asking.
+public struct AutoPick: Hashable, Sendable {
+    /// The very stream this video was last played from.
+    public var last = false
+    /// The release the season is being watched from.
+    public var season = false
+    /// The best ranked one.
+    public var best = false
 }
 
 /// A page laid over the place: a title, or the sources of one of its videos.
@@ -167,6 +179,11 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
     public var bingeGroup: String?
     /// "1080p WEB-DL": what the source list called it, for the player's title.
     public var sourceLabel: String?
+    /// "DV", "HDR10+": what the source said of its picture.
+    public var hdr: String?
     public var startMs: Int?
     public var subtitles: [AddonSubtitle] = []
+    /// Started by itself: a source that doesn't come up gives way to the next of `others`.
+    public var auto = false
+    public var others: [ScoredStream] = []
 }

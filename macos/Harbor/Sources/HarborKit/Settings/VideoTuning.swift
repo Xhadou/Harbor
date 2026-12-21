@@ -70,6 +70,7 @@ public struct VideoTuning: Sendable {
         options = out.filter { !keys.contains($0.0) } + own
     }
 
+    public static let linesField = "mpvExtraOptions"
     static let tweaks = Set(PictureDial.all.map(\.key) + ["tone-mapping"])
 
     /// Automatic keeps the player's own cache; the others are held to an eighth of the memory.

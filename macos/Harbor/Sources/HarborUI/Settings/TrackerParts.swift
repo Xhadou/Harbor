@@ -7,10 +7,15 @@ import SwiftUI
 struct TrackersPart: View {
     let model: AppModel
 
+    /// MyAnimeList needs an app of this build's own; without one there is nothing to connect with.
+    private var offered: [Tracker] {
+        Tracker.allCases.filter { $0 != .mal || !BrowserSignIn.malClientId.isEmpty || model.center.connections[.mal]?.connected == true }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 34) {
             SettingLines {
-                ForEach(Tracker.allCases, id: \.self) { t in TrackerLine(model: model, tracker: t) }
+                ForEach(offered, id: \.self) { t in TrackerLine(model: model, tracker: t) }
             }
             if model.center.connections[.simkl]?.connected == true {
                 SettingLines {
@@ -46,7 +51,7 @@ private struct TrackerLine: View {
                     if state.connected {
                         Button(tr("Disconnect")) { act(state) }.buttonStyle(.setting)
                     } else {
-                        Button(tr("Connect {service}", ["service": tracker.label])) { act(state) }.buttonStyle(.settingMain).disabled(!possible)
+                        Button(tr("Connect {service}", ["service": tracker.label])) { act(state) }.buttonStyle(.setting).disabled(!possible)
                     }
                 }
             }

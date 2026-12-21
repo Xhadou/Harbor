@@ -51,15 +51,33 @@ struct SourcesView: View {
             async let details = try? model.meta(request.title)
             let list = await found
             meta = await details
+            guard !Task.isCancelled else { return }
+            if let auto = request.auto, active, let pick = model.pick(auto, from: list, title: request.title) {
+                model.play(pick, for: filled, meta: meta, others: list.filter { $0 != pick })
+                model.dropSources()
+                return
+            }
             withAnimation(Motion.quick) { ranked = list }
         }
+    }
+
+    /// The request with what its details added: a card knows little more than a name.
+    private var filled: SourcesRequest {
+        guard let meta else { return request }
+        var r = request
+        r.episode = r.episode ?? meta.videos.first { $0.id == r.videoId }
+        r.title.genres = r.title.genres.isEmpty ? meta.genres : r.title.genres
+        r.title.background = r.title.background ?? meta.background
+        r.title.logo = r.title.logo ?? meta.logo
+        r.title.releaseInfo = r.title.releaseInfo ?? meta.releaseInfo
+        return r
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(tr("Sources")).font(Typeface.small.weight(.semibold)).foregroundStyle(Theme.inkSubtle).textCase(.uppercase)
             Text(request.title.name).font(.system(size: 30, weight: .bold)).foregroundStyle(Theme.ink)
-            if let v = request.episode {
+            if let v = filled.episode {
                 Text(tr("S{s} E{e}", ["s": v.season, "e": v.episode]) + " · \(v.label)").font(Typeface.lead).foregroundStyle(Theme.inkMuted)
             }
         }
@@ -105,8 +123,9 @@ struct SourcesView: View {
                         }
                     }
                     Text(line).font(Typeface.small).foregroundStyle(Theme.inkMuted).lineLimit(1)
-                    if let name = s.parsed.stream.behaviorHints?.filename ?? s.parsed.stream.title?.split(separator: "\n").first.map(String.init) {
-                        Text(name).font(Typeface.caption).foregroundStyle(Theme.inkSubtle).lineLimit(1).truncationMode(.middle)
+                    if let words = description(s), !words.isEmpty {
+                        Text(words).font(Typeface.caption).foregroundStyle(Theme.inkSubtle).multilineTextAlignment(.leading)
+                            .lineLimit(model.flag("fullStreamDescription") ? nil : 1).truncationMode(.middle).padding(.top, 2)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -126,7 +145,16 @@ struct SourcesView: View {
         .onHover { hovered = $0 ? index : (hovered == index ? nil : hovered) }
     }
 
+    /// The addon's own words about it, and the release's name when that is asked for.
+    private func description(_ s: ScoredStream) -> String? {
+        let stream = s.parsed.stream
+        let own = (stream.title ?? stream.description)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let file = stream.behaviorHints?.filename
+        guard model.flag("pickerShowFilename"), let file, own?.contains(file) != true else { return own ?? file }
+        return [own, file].compactMap { $0 }.joined(separator: "\n")
+    }
+
     private func play(_ s: ScoredStream) {
-        model.play(s, for: request, meta: meta)
+        model.play(s, for: filled, meta: meta)
     }
 }

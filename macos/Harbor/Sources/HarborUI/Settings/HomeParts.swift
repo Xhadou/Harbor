@@ -7,9 +7,9 @@ struct AppLanguagePart: View {
 
     var body: some View {
         SettingLines {
-            ForEach(appLanguages, id: \.code) { l in
+            ForEach(Words.languages) { l in
                 let on = model.language == l.code
-                SettingLine(id: "language.\(l.code)", title: l.native, press: { model.change("uiLanguage", .string(l.code)) }) {
+                SettingLine(id: "language.\(l.code)", title: l.nativeLabel, press: { model.change("uiLanguage", .string(l.code)) }) {
                     Image(systemName: "checkmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ink).opacity(on ? 1 : 0)
                 }
                 .accessibilityAddTraits(on ? .isSelected : [])

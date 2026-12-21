@@ -185,7 +185,7 @@ struct HeroView: View {
                 HStack(spacing: 12) {
                     Button {
                         if item.isMovie {
-                            model.showSources(SourcesRequest(title: item, videoId: item.id))
+                            model.launch(SourcesRequest(title: item, videoId: item.id))
                         } else {
                             model.open(item)
                         }

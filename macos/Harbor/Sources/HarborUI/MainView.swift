@@ -56,6 +56,7 @@ struct MainView: View {
         .navigationSplitViewStyle(.balanced)
         .overlay { SettingsLayer(model: model, detail: detail) }
         .overlay { SettingsPinGate(model: model) }
+        .environment(\.cardLook, model.cardLook)
     }
 
     @ViewBuilder private func page(_ entry: PageEntry, top: Bool) -> some View {

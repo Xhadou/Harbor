@@ -482,6 +482,16 @@ public final class AppModel {
         }
     }
 
+    /// The sources a playback started from by itself go from under the player, unseen: leaving it
+    /// goes back to where Play was pressed.
+    func dropSources() {
+        Task {
+            try? await Task.sleep(for: .milliseconds(700))
+            guard playback != nil, case .sources(let r)? = pages.last?.page, r.auto != nil else { return }
+            pages.removeLast()
+        }
+    }
+
     public func back() {
         guard !pages.isEmpty else { return }
         withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) { _ = pages.removeLast() }
@@ -555,10 +565,11 @@ public final class AppModel {
     // MARK: Sources
 
     public func sources(_ request: SourcesRequest) async -> [ScoredStream] {
-        let streams = await client.addonStreams(addons, type: request.title.type, id: request.videoId)
+        let choices = StreamChoices(settings: settings), asked = asked(request)
+        let streams = await client.addonStreams(addons, type: request.title.type, id: request.videoId, choices: choices)
         let clock = StreamClock(now: Date(), year: Calendar.current.component(.year, from: Date()), timeZone: .current)
         return await Task.detached(priority: .userInitiated) {
-            RankedSources.rank(streams, type: request.title.type, clock: clock)
+            RankedSources.rank(streams, for: asked, choices: choices, clock: clock)
         }.value
     }
 
@@ -576,48 +587,37 @@ public final class AppModel {
         }
     }
 
-    public func play(_ s: ScoredStream, for request: SourcesRequest, meta: Meta?) {
+    /// `others`: what to try when `s` was started by itself and doesn't come up.
+    public func play(_ s: ScoredStream, for request: SourcesRequest, meta: Meta?, others: [ScoredStream]? = nil) {
         guard let url = s.parsed.stream.url else { return }
-        let facts = SourceDescription.facts(s.parsed)
         var startMs = request.startMs
         if startMs == nil { startMs = resumeMs(request.title, videoId: request.videoId) }
-        let req = PlaybackRequest(
+        start(PlaybackRequest(
             title: request.title, meta: meta, videoId: request.videoId, url: url, addon: s.parsed.stream.addonName,
-            bingeGroup: s.parsed.stream.behaviorHints?.bingeGroup, sourceLabel: facts.quality, startMs: startMs)
-        start(req)
+            bingeGroup: s.parsed.stream.behaviorHints?.bingeGroup, sourceLabel: SourceDescription.facts(s.parsed).quality,
+            hdr: s.parsed.hdrFormat?.rawValue, startMs: startMs, auto: others != nil, others: others ?? []))
     }
 
     func start(_ req: PlaybackRequest) {
-        if let p = active {
-            sourceMemory.put(profile: p.syncId, title: req.title.id,
-                             source: LastSource(videoId: req.videoId, url: req.url, addon: req.addon, bingeGroup: req.bingeGroup))
-        }
+        remember(req)
         withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { playback = req }
     }
 
-    /// Continue Watching: straight back in with the source last played, else the list of sources.
+    func remember(_ req: PlaybackRequest) {
+        guard let p = active else { return }
+        sourceMemory.put(profile: p.syncId, title: req.title.id,
+                         source: LastSource(videoId: req.videoId, url: req.url, addon: req.addon, bingeGroup: req.bingeGroup))
+    }
+
+    /// Continue Watching: straight back in with the source last played, else as Play does.
     public func resume(_ item: ContinueItem) {
-        Task {
-            let meta = try? await meta(item.title)
-            let request = SourcesRequest(
-                title: meta.map(TitleRef.init) ?? item.title, videoId: item.videoId,
-                episode: meta?.videos.first { $0.id == item.videoId }, startMs: item.offsetMs > 5_000 ? item.offsetMs : nil)
-            let last = lastSource(item.title)
-            if let last, last.videoId == item.videoId {
-                let ranked = await sources(request)
-                if let pick = carryOn(ranked, last: last) {
-                    play(pick, for: request, meta: meta)
-                    return
-                }
-            }
-            showSources(request)
-        }
+        launch(SourcesRequest(title: item.title, videoId: item.videoId, startMs: flag("resumePlayback") && item.offsetMs > 5_000 ? item.offsetMs : nil))
     }
 
     /// Where to start a video: the saved place when it is this video and not finished.
     func resumeMs(_ title: TitleRef, videoId: String) -> Int? {
         let item = home.continueWatching.first { $0.title.id == title.id && $0.videoId == videoId }
-        guard let item, item.offsetMs > 5_000, !positionFinished(timeOffset: item.offsetMs, duration: item.durationMs, point: point(title.id)) else { return nil }
+        guard flag("resumePlayback"), let item, item.offsetMs > 5_000, !positionFinished(timeOffset: item.offsetMs, duration: item.durationMs, point: point(title.id)) else { return nil }
         return item.offsetMs
     }
 
@@ -634,20 +634,20 @@ public final class AppModel {
         return ordered[i + 1]
     }
 
-    /// The next episode from the same release when its addon has it, else the best ranked source.
+    /// The next episode from the same release when the profile keeps to it and its addon has it, else the best ranked source.
     func playNext(after req: PlaybackRequest) async -> PlaybackRequest? {
         guard let next = nextEpisode(after: req) else { return nil }
         let request = SourcesRequest(title: req.title, videoId: next.id, episode: next)
         let ranked = await sources(request)
-        let last = LastSource(videoId: req.videoId, url: req.url, addon: req.addon, bingeGroup: req.bingeGroup)
+        let last = flag("keepSourceNextEpisode") || flag("seasonSourceLock")
+            ? LastSource(videoId: req.videoId, url: req.url, addon: req.addon, bingeGroup: req.bingeGroup) : nil
         guard let pick = carryOn(ranked, last: last) ?? ranked.first, let url = pick.parsed.stream.url else { return nil }
         let out = PlaybackRequest(
             title: req.title, meta: req.meta, videoId: next.id, url: url, addon: pick.parsed.stream.addonName,
-            bingeGroup: pick.parsed.stream.behaviorHints?.bingeGroup, sourceLabel: SourceDescription.facts(pick.parsed).quality, startMs: nil)
-        if let p = active {
-            sourceMemory.put(profile: p.syncId, title: out.title.id,
-                             source: LastSource(videoId: out.videoId, url: out.url, addon: out.addon, bingeGroup: out.bingeGroup))
-        }
+            bingeGroup: pick.parsed.stream.behaviorHints?.bingeGroup, sourceLabel: SourceDescription.facts(pick.parsed).quality,
+            hdr: pick.parsed.hdrFormat?.rawValue, startMs: nil,
+            auto: true, others: ranked.filter { $0 != pick })
+        remember(out)
         return out
     }
 

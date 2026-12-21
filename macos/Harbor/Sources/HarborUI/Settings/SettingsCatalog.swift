@@ -169,10 +169,9 @@ enum SettingsCatalog {
         ]),
         SettingsTab(id: "upnext", label: trKey("Up next"), sections: [
             SettingsSection(
-                title: trKey("Next episode prompt"),
-                subtitle: trKey("When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start."),
                 rows: [
-                    menu("nextEpisodeLeadSec", trKey("Next episode prompt"), nil, [
+                    menu("nextEpisodeLeadSec", trKey("Next episode prompt"),
+                         trKey("When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start."), [
                         (-1, trKey("Auto")), (0, trKey("Off")), (30, trKey("30s")), (45, trKey("45s")), (60, trKey("1 min")), (90, trKey("1.5 min")), (120, trKey("2 min")),
                     ]),
                     toggle("autoPlayNextEpisode", trKey("Auto-play next episode"),
@@ -350,7 +349,7 @@ enum SettingsCatalog {
         ]),
         SettingsTab(id: "look", label: trKey("Look"), sections: [
             SettingsSection(title: trKey("Subtitle style"), view: .subtitlePreview),
-            SettingsSection(group: trKey("Background"), rows: [
+            SettingsSection(rows: [
                 segments("subStyle", trKey("Background"), nil, [("shadow", trKey("Drop shadow")), ("outline", trKey("Outline")), ("box", trKey("Black bar"))]),
                 slider("subBoxOpacity", trKey("Background opacity"), trKey("How solid the panel behind the text looks over the video."), 0.2...1, step: 0.05, unit: .percent, shown: style("box")),
                 color("subBoxColor", trKey("Box color"), trKey("The color of the panel behind the text."), shown: style("box")),
@@ -369,7 +368,7 @@ enum SettingsCatalog {
                     ("inter", "Inter"), ("system", trKey("System")), ("rounded", trKey("Rounded")), ("serif", trKey("Serif")), ("arabic", trKey("Arabic")),
                 ]),
             ]),
-            SettingsSection(group: trKey("Styled (ASS) subtitles"), rows: [
+            SettingsSection(rows: [
                 SettingsRow(id: "subAssOverride", label: trKey("Styled (ASS) subtitles"),
                             control: .menu { _ in assHow.map { SettingsOption(value: $0.0, label: $0.1) } },
                             get: { $0.setting("subAssOverride") == "strip" ? "force" : $0.setting("subAssOverride") }),
@@ -403,11 +402,9 @@ enum SettingsCatalog {
             ]),
         ]),
         SettingsTab(id: "filters", label: trKey("Filters"), sections: [
-            SettingsSection(title: trKey("Stream safety filter"), subtitle: trKey("Choose which addon results appear when you pick a stream."), rows: [
-                SettingsRow(id: "streamFilterLevel", label: trKey("Stream safety filter"),
+            SettingsSection(rows: [
+                SettingsRow(id: "streamFilterLevel", label: trKey("Stream safety filter"), desc: trKey("Choose which addon results appear when you pick a stream."),
                             control: .segments([("strict", trKey("Strict")), ("balanced", trKey("Balanced")), ("off", trKey("Off"))].map { SettingsOption(value: $0.0, label: $0.1) })),
-            ]),
-            SettingsSection(title: trKey("Addon wait time"), rows: [
                 SettingsRow(id: "addonTimeoutSec", label: trKey("Addon wait time"), desc: trKey("How long Harbor waits for each addon to return results."), control: .menu { _ in
                     [15, 30, 45, 60, 90].map {
                         SettingsOption(value: JSON($0), label: $0 == 30 ? tr("30 seconds (default)") : tr("{seconds} seconds", ["seconds": $0]), plain: true)
@@ -416,9 +413,9 @@ enum SettingsCatalog {
             ]),
         ]),
         SettingsTab(id: "sorting", label: trKey("Sorting"), sections: [
-            SettingsSection(title: trKey("Result order"),
-                            subtitle: trKey("Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes."), rows: [
-                segments("streamSort", trKey("Result order"), nil, [("harbor", trKey("Harbor ranking")), ("addon", trKey("Addon order"))]),
+            SettingsSection(rows: [
+                segments("streamSort", trKey("Result order"),
+                         trKey("Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes."), [("harbor", trKey("Harbor ranking")), ("addon", trKey("Addon order"))]),
             ]),
             SettingsSection(title: trKey("Stream priority"),
                             subtitle: trKey("Results from addons higher in this list come first. If one finds nothing, the next fills in."),
@@ -526,8 +523,8 @@ enum SettingsCatalog {
 
     private static let tuning = SettingsPage(id: "mpv", label: trKey("Video tuning"), symbol: "slider.horizontal.3", more: true, tabs: [
         SettingsTab(id: "quality", label: trKey("Quality"), sections: [
-            SettingsSection(title: trKey("Picture quality"), subtitle: trKey("Balance picture quality and performance. Changes apply to the next video you play."), rows: [
-                SettingsRow(id: "mpvQuality", label: trKey("Picture quality"), control: .menu { _ in
+            SettingsSection(rows: [
+                SettingsRow(id: "mpvQuality", label: trKey("Picture quality"), desc: trKey("Balance picture quality and performance. Changes apply to the next video you play."), control: .menu { _ in
                     [("performance", trKey("Smooth on weak PCs")), ("balanced", trKey("Balanced")), ("quality", trKey("Maximum quality"))]
                         .map { SettingsOption(value: $0.0, label: $0.1) }
                 }),
@@ -546,9 +543,8 @@ enum SettingsCatalog {
             ]),
         ]),
         SettingsTab(id: "network", label: trKey("Network"), sections: [
-            SettingsSection(title: trKey("Slow or unstable connection"),
-                            subtitle: trKey("Download more of a video ahead of playback to help prevent pauses on an unstable connection."), rows: [
-                menu("mpvBufferSize", trKey("Buffer size"), nil, [
+            SettingsSection(rows: [
+                menu("mpvBufferSize", trKey("Buffer size"), trKey("Download more of a video ahead of playback to help prevent pauses on an unstable connection."), [
                     ("auto", trKey("Auto")), ("small", trKey("Small")), ("medium", trKey("Medium")), ("large", trKey("Large")), ("max", trKey("Maximum")),
                 ]),
             ]),

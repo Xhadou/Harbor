@@ -13,26 +13,6 @@ public let settingsLanguages: [String] = [
     "Swahili", "Amharic", "Afrikaans", "Hausa", "Yoruba", "Igbo", "Zulu",
 ]
 
-/// The languages of Harbor itself (i18n/languages.ts), each in its own words.
-public let appLanguages: [(code: String, native: String)] = [
-    ("en", "English"),
-    ("ar", "العربية"),
-    ("zh", "简体中文"),
-    ("fr", "Français"),
-    ("de", "Deutsch"),
-    ("hi", "हिन्दी"),
-    ("id", "Bahasa Indonesia"),
-    ("it", "Italiano"),
-    ("ja", "日本語"),
-    ("ko", "한국어"),
-    ("pl", "Polski"),
-    ("pt", "Português"),
-    ("ru", "Русский"),
-    ("es", "Español"),
-    ("tr", "Türkçe"),
-    ("vi", "Tiếng Việt"),
-]
-
 /// A stored language's name in the words of `language`; one with a region keeps its stored name.
 public func languageLabel(_ stored: String, language: String) -> String {
     if language == "en" || stored.contains("(") || stored.contains(" ") { return stored }
