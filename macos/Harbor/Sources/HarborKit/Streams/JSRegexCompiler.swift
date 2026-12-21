@@ -29,32 +29,7 @@ struct JSRegexCompiler {
     /// The other characters that match `c` when case is ignored.
     func caseVariants(_ c: UInt32) -> [UInt32] {
         guard ignoreCase else { return [] }
-        var out: [UInt32] = []
-        if c < 128 {
-            if (c >= 0x41 && c <= 0x5A) || (c >= 0x61 && c <= 0x7A) { out.append(c ^ 0x20) }
-            // With `u`, case folding is Unicode's simple folding, which joins these to ASCII letters.
-            if unicode {
-                if c == 0x73 || c == 0x53 { out.append(0x17F) }
-                if c == 0x6B || c == 0x4B { out.append(0x212A) }
-            }
-            return out
-        }
-        guard let sc = Unicode.Scalar(c) else { return [] }
-        let s = String(sc)
-        for mapped in [s.lowercased(), s.uppercased()] {
-            let us = Array(mapped.unicodeScalars)
-            guard us.count == 1 else { continue }
-            let v = us[0].value
-            if v == c { continue }
-            // Without `u`, a character never matches an ASCII one through case.
-            if !unicode, v < 128 || v > 0xFFFF || c > 0xFFFF { continue }
-            out.append(v)
-        }
-        if unicode {
-            if c == 0x17F { out += [0x73, 0x53] }
-            if c == 0x212A { out += [0x6B, 0x4B] }
-        }
-        return out
+        return (unicode ? JSCaseClasses.folded[c] : JSCaseClasses.canonicalized[c]) ?? []
     }
 
     func folded(_ s: JSCharSet) -> JSCharSet {
