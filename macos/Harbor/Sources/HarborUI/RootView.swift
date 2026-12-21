@@ -12,9 +12,23 @@ public struct RootView: View {
     public var body: some View {
         ZStack {
             Theme.canvas.ignoresSafeArea()
-            screen
-                .id("\(screenKey)-\(model.language)")
-                .transition(screenTransition)
+            // Built still and unseen first, then shown: building it takes longer than a frame, and
+            // would otherwise come out of the movement. It only fades, both ways: scaled, every card's
+            // place in the window would change on each frame and all of it be laid out again.
+            if model.phase == .main || model.settingUp {
+                let shown = model.phase == .main
+                MainView(model: model)
+                    .opacity(shown ? 1 : 0.01)
+                    .allowsHitTesting(shown)
+                    .accessibilityHidden(!shown)
+                    .id("main-\(model.active?.syncId ?? "")-\(model.language)")
+                    .transition(.asymmetric(insertion: .identity, removal: .opacity))
+            }
+            if model.phase != .main {
+                screen
+                    .id("\(screenKey)-\(model.language)")
+                    .transition(screenTransition)
+            }
             if let request = model.playback {
                 PlayerScreen(app: model, request: request)
                     .id(request.id)
@@ -37,7 +51,7 @@ public struct RootView: View {
         case .recovery(let code): RecoveryView(model: model, code: code)
         case .who: WhoView(model: model)
         case .pin(let p): PinView(model: model, profile: p)
-        case .main: MainView(model: model)
+        case .main: EmptyView()
         }
     }
 
@@ -47,7 +61,7 @@ public struct RootView: View {
         case .recovery: "recovery"
         case .who: "who"
         case .pin(let p): "pin-\(p.syncId)"
-        case .main: "main-\(model.active?.syncId ?? "")"
+        case .main: "main"
         }
     }
 
@@ -58,6 +72,10 @@ public struct RootView: View {
         let forward = model.forward
         return .asymmetric(
             insertion: .opacity.combined(with: .scale(scale: forward ? 1.04 : 0.96)),
-            removal: .opacity.combined(with: .scale(scale: forward ? 0.96 : 1.04)))
+            removal: leaving)
+    }
+
+    private var leaving: AnyTransition {
+        reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: model.forward ? 0.96 : 1.04))
     }
 }

@@ -261,8 +261,7 @@ struct WhoView: View {
             shown = true
             Timing.mark("who's watching shown")
         }
-        .onKeyPress(.leftArrow) { move(-1) }
-        .onKeyPress(.rightArrow) { move(1) }
+        .onSideKeys(move)
         .onKeyPress(.return) { pick() }
         .onKeyPress(.space) { pick() }
     }

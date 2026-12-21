@@ -97,8 +97,7 @@ struct HomeView: View {
         .onAppear {
             Timing.mark("home painted (\(rows.count) rows, \(model.home.continueWatching.count) continue)")
         }
-        .onKeyPress(.leftArrow) { move(dx: -1, dy: 0) }
-        .onKeyPress(.rightArrow) { move(dx: 1, dy: 0) }
+        .onSideKeys { move(dx: $0, dy: 0) }
         .onKeyPress(.upArrow) { move(dx: 0, dy: -1) }
         .onKeyPress(.downArrow) { move(dx: 0, dy: 1) }
         .onKeyPress(.return) { press() }

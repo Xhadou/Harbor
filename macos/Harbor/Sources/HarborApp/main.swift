@@ -44,9 +44,11 @@ struct HarborApp: App {
 /// Closing the window leaves Harbor in the Dock, whose icon brings it back; only Quit ends it.
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
     weak var model: AppModel?
+    private let meter = FrameMeter()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Timing.mark("launched")
+        meter.start(NSApp.windows.first)
         NotificationCenter.default.addObserver(self, selector: #selector(closed(_:)), name: NSWindow.willCloseNotification, object: nil)
     }
 

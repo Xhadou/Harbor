@@ -179,6 +179,7 @@ public final class AppModel {
         await harbor.signOut()
         await vault.forget()
         vaultStatus = await vault.status()
+        settingUp = false
         homeTask?.cancel()
         active = nil
         profiles = []
@@ -190,6 +191,8 @@ public final class AppModel {
 
     /// Whether the last change of screen went further in (sign-in, picker, Home) or back out.
     public private(set) var forward = true
+    /// The main window is being built under the screen before it.
+    public private(set) var settingUp = false
 
     private func go(_ next: Phase) {
         let way = Self.depth(next) >= Self.depth(phase)
@@ -227,6 +230,7 @@ public final class AppModel {
 
     public func switchProfile() {
         homeTask?.cancel()
+        settingUp = false
         pages = []
         playback = nil
         go(.who)
@@ -257,11 +261,19 @@ public final class AppModel {
         pages = []
         home = HomeContent.cached(p.syncId) ?? HomeContent()
         Timing.mark(home.isEmpty ? "home shown (nothing cached)" : "home shown from cache")
-        go(.main)
+        settingUp = true
         homeTask = Task { [weak self] in
             guard let self else { return }
+            // One turn for the main window to be built, out of sight, before anything moves.
+            try? await Task.sleep(for: .milliseconds(20))
+            guard !Task.isCancelled, active?.syncId == p.syncId else { return }
+            Timing.mark("home moves in")
+            go(.main)
+            settingUp = false
+            // What the network brings waits for the movement to finish.
+            let settled = ContinuousClock.now + .milliseconds(600)
             if harbor.signedIn { try? await pullAccount() }
-            await loadHome()
+            await loadHome(notBefore: settled)
         }
     }
 
@@ -271,7 +283,7 @@ public final class AppModel {
 
     func point(_ id: String) -> Double? { WatchedPoints(settings: settings).of(anime: animeId(id)) }
 
-    func loadHome() async {
+    func loadHome(notBefore settled: ContinuousClock.Instant = .now) async {
         guard let p = active else { return }
         homeLoading = true
         defer { homeLoading = false }
@@ -298,8 +310,9 @@ public final class AppModel {
         next.saved = library.filter { seenSaved.insert($0.id).inserted }.filter { !$0.removed && !$0.temp }.sorted { $0.mtimeMs > $1.mtimeMs }.map(TitleRef.init)
         next.rows = await catalogueRows(found)
         next.hero = Array(next.rows.first?.items.filter { $0.backdrop != nil }.prefix(6) ?? [])
+        try? await Task.sleep(until: settled)
         guard active?.syncId == p.syncId, !Task.isCancelled else { return }
-        withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home = next }
+        if next != home { withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home = next } }
         next.keep(p.syncId)
         Timing.mark("home loaded")
     }

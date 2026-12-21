@@ -80,6 +80,8 @@ struct TitleView: View {
     @State private var title: TitleModel
     @State private var viewport: CGSize = .zero
     @State private var focus = -1
+    /// Right of Play, on a film: Mark watched.
+    @State private var onWatched = false
     @State private var hovered: String?
     @FocusState private var focused: Bool
 
@@ -124,6 +126,7 @@ struct TitleView: View {
         .onKeyPress(.escape) { model.back(); return .handled }
         .onKeyPress(.upArrow) { move(-1) }
         .onKeyPress(.downArrow) { move(1) }
+        .onSideKeys(side)
         .onKeyPress(.return) { activate(); return .handled }
         .task { await title.load(model) }
     }
@@ -187,24 +190,23 @@ struct TitleView: View {
             }
             .buttonStyle(OnArtButton(primary: true))
             .compositingGroup() // the button casts the shadow, not its words
-            .lift(focus == -1 && active, width: 160)
+            .lift(focus == -1 && !onWatched && active, width: 160)
             .disabled(title.meta == nil && !title.ref.isMovie)
             if title.ref.isMovie, let m = title.meta {
-                Button {
-                    Task {
-                        let on = !title.filmWatched
-                        if await model.setWatched(m, video: nil, on: on) { withAnimation(Motion.quick) { title.filmWatched = on } }
-                    }
-                } label: {
+                Button { toggleFilm(m) } label: {
                     Label(title.filmWatched ? tr("Watched") : tr("Mark watched"),
                           systemImage: title.filmWatched ? "checkmark" : "eye")
                 }
                 .buttonStyle(OnArtButton())
+                .lift(onWatched && active, width: 160)
+                .transition(.opacity)
             }
             if title.failed {
                 Text(tr("Couldn't load this title.")).font(Typeface.body).foregroundStyle(Theme.inkMuted)
             }
         }
+        .animation(Motion.quick, value: title.meta != nil)
+        .animation(Motion.quick, value: title.failed)
     }
 
     private var playLabel: String {
@@ -355,7 +357,28 @@ struct TitleView: View {
         return .handled
     }
 
+    /// Between a film's two buttons; on a show, to the season before or after.
+    private func side(_ by: Int) -> KeyPress.Result {
+        withAnimation(Motion.quick) {
+            if title.ref.isMovie {
+                onWatched = by > 0 && title.meta != nil
+            } else if let i = title.seasons.firstIndex(of: title.season), title.seasons.indices.contains(i + by) {
+                title.season = title.seasons[i + by]
+                focus = min(focus, 0)
+            }
+        }
+        return .handled
+    }
+
+    private func toggleFilm(_ m: Meta) {
+        Task {
+            let on = !title.filmWatched
+            if await model.setWatched(m, video: nil, on: on) { withAnimation(Motion.quick) { title.filmWatched = on } }
+        }
+    }
+
     private func activate() {
+        if onWatched, let m = title.meta { return toggleFilm(m) }
         if focus < 0 { playMain() } else if title.episodes.indices.contains(focus) { play(title.episodes[focus]) }
     }
 }

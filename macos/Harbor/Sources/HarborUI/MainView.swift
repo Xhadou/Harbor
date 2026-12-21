@@ -32,6 +32,10 @@ struct MainView: View {
                     PlaceView(model: model, frames: frames)
                         .frame(width: geo.size.width, height: geo.size.height)
                         .allowsHitTesting(model.pages.isEmpty)
+                        // A page's last row of pixels lets the one below through; cover it.
+                        .overlay(alignment: .bottom) {
+                            Theme.canvas.frame(height: 3).opacity(model.pages.isEmpty ? 0 : 1).allowsHitTesting(false)
+                        }
                     ForEach(Array(model.pages.enumerated()), id: \.element.id) { i, entry in
                         page(entry, top: i == model.pages.count - 1)
                             .frame(width: geo.size.width, height: geo.size.height)
@@ -125,6 +129,23 @@ extension View {
     /// player over it goes.
     func holdsKeys(_ focused: FocusState<Bool>.Binding, when active: Bool, model: AppModel) -> some View {
         modifier(HoldsKeys(focused: focused, active: active, playing: model.playback != nil))
+    }
+}
+
+extension View {
+    /// Left and right as steps through a row, which runs from the right in Arabic.
+    func onSideKeys(_ step: @escaping (Int) -> KeyPress.Result) -> some View { modifier(SideKeys(step: step)) }
+}
+
+private struct SideKeys: ViewModifier {
+    let step: (Int) -> KeyPress.Result
+    @Environment(\.layoutDirection) private var direction
+
+    func body(content: Content) -> some View {
+        let next = direction == .rightToLeft ? -1 : 1
+        content
+            .onKeyPress(.leftArrow) { step(-next) }
+            .onKeyPress(.rightArrow) { step(next) }
     }
 }
 
