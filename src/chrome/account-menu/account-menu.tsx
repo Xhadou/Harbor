@@ -220,7 +220,10 @@ export function AccountMenu({
               // unlock itself: selectProfile refuses otherwise and the press does
               // nothing at all.
               if (target.passwordHash) ctrl.openPicker({ kind: "unlock", profileId: target.id });
-              else switchProfileUnderVeil(target, () => selectProfile(target.id));
+              else
+                switchProfileUnderVeil(target, () =>
+                  selectProfile(target.id, { parentAllowed: true }),
+                );
             },
             onCancel: () => setPendingSwitch(null),
           }}

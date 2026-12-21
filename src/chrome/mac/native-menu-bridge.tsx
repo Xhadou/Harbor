@@ -69,7 +69,8 @@ export function NativeMenuBridge({ playerActive }: { playerActive: boolean }) {
         if (!choice) return;
         const plan = planDockLaunch(choice, atLaunch.current.profiles);
         if (!plan) return;
-        if (plan.selectProfileId) atLaunch.current.selectProfile(plan.selectProfileId);
+        // Refused while a parent PIN holds a child's profile: then its title is not played either.
+        if (plan.selectProfileId && !atLaunch.current.selectProfile(plan.selectProfileId)) return;
         setLaunch(plan.action);
       })
       .catch((e) => console.warn("[harbor] mac_native_dock_take failed", e));
@@ -78,7 +79,10 @@ export function NativeMenuBridge({ playerActive }: { playerActive: boolean }) {
   useEffect(() => {
     if (!launch || pickerOpen) return;
     setLaunch(null);
-    runDock.current(launch, launch.action === "search" ? LAUNCH_SEARCH_WAIT_MS : LAUNCH_PLAY_WAIT_MS);
+    runDock.current(
+      launch,
+      launch.action === "search" ? LAUNCH_SEARCH_WAIT_MS : LAUNCH_PLAY_WAIT_MS,
+    );
   }, [launch, pickerOpen]);
 
   useEffect(() => {

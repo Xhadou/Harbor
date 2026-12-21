@@ -20,7 +20,7 @@ import { configureRosterStore } from "./profile-sync/roster-store";
 import { readIdMap } from "./profile-sync/id-map";
 import { unbindAccount } from "./profile-sync/revs";
 import { noteProfileDeleted } from "./profile-sync/roster-section";
-import { refuseProfileSelect } from "./profile-sync/profile-lock";
+import { launchProfile, refuseProfileSelect } from "./profile-sync/profile-lock";
 import { subscribeSecretsReady } from "./secret-store";
 import { SHARED_LOGIN_REPAIRED_KEY, planSharedLoginRepair, stremioAccountOf } from "./shared-login";
 import type { LocalProfileLike } from "./profile-sync/types";
@@ -233,8 +233,11 @@ type ProfilesValue = {
   openPicker: (view?: PickerView) => void;
   setPickerView: (view: PickerView) => void;
   closePicker: () => void;
-  /** False when the profile is locked and this call did not prove the PIN. */
-  selectProfile: (id: string, opts?: { unlocked?: boolean }) => boolean;
+  /**
+   * False when refused: the profile is locked and this call did not prove its PIN, or a parent
+   * PIN holds the child's profile that is on and this call did not prove that one.
+   */
+  selectProfile: (id: string, opts?: { unlocked?: boolean; parentAllowed?: boolean }) => boolean;
   sessionUnlockedIds: Set<string>;
   createProfile: (input: {
     name: string;
@@ -363,12 +366,6 @@ function readDefaultProfileId(): string {
   } catch {
     return "";
   }
-}
-function launchDefault(profiles: Profile[]): Profile | null {
-  const id = readDefaultProfileId();
-  if (!id) return null;
-  const p = profiles.find((x) => x.id === id);
-  return p && !p.passwordHash ? p : null;
 }
 const LAST_SELECT_KEY = "harbor.profile.lastSelectAt";
 function readLastProfileSelectAt(): number {
@@ -728,7 +725,7 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
       return initial;
     }
     migrateLegacyStremioAuth(loaded.profiles);
-    const def = launchDefault(loaded.profiles);
+    const def = launchProfile(loaded.profiles, loaded.activeId, readDefaultProfileId());
     const resolved = def ? { ...loaded, activeId: def.id } : loaded;
     writeState(resolved);
     return resolved;
@@ -854,6 +851,8 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
   // changing identity, which several consumers put straight into their own dep arrays.
   const profilesRef = useRef(state.profiles);
   profilesRef.current = state.profiles;
+  const activeIdRef = useRef(state.activeId);
+  activeIdRef.current = state.activeId;
   const unlockedRef = useRef(sessionUnlockedIds);
   unlockedRef.current = sessionUnlockedIds;
 
@@ -898,7 +897,7 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
     };
   }, [clearSessionUnlocks]);
 
-  const selectProfile = useCallback((id: string, opts?: { unlocked?: boolean }) => {
+  const selectProfile = useCallback<ProfilesValue["selectProfile"]>((id, opts) => {
     if (isNuvioProviderActive() || id.startsWith("nuvio-")) {
       const match = id.match(/\d+/);
       const slot = match ? parseInt(match[0], 10) : 1;
@@ -914,7 +913,8 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
     // pass { unlocked: true } after verifying, so they are unaffected and the remote
     // now fails closed.
     const target = profilesRef.current.find((p) => p.id === id) ?? null;
-    if (refuseProfileSelect(target, unlockedRef.current, opts)) return false;
+    const leaving = profilesRef.current.find((p) => p.id === activeIdRef.current);
+    if (refuseProfileSelect(target, unlockedRef.current, opts, leaving)) return false;
     if (opts?.unlocked) {
       setSessionUnlockedIds((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
     }

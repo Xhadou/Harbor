@@ -269,14 +269,14 @@ export function ProfilePickerModal() {
     initials: p.name.slice(0, 2).toUpperCase() || "P",
   });
 
-  const proceedSelect = (id: string) => {
+  const proceedSelect = (id: string, parentAllowed = false) => {
     const target = profiles.find((p) => p.id === id);
     if (target?.passwordHash) {
       setPickerView({ kind: "unlock", profileId: id });
       return;
     }
-    if (target) enterApp(id, target, () => selectProfile(id));
-    else selectProfile(id);
+    if (target) enterApp(id, target, () => selectProfile(id, { parentAllowed }));
+    else selectProfile(id, { parentAllowed });
   };
 
   const handleSelect = (id: string) => {
@@ -553,7 +553,7 @@ export function ProfilePickerModal() {
               onUnlock: () => {
                 const targetId = parentalPromptStremio;
                 setParentalPromptStremio(null);
-                proceedSelect(targetId);
+                proceedSelect(targetId, true);
               },
               onCancel: () => setParentalPromptStremio(null),
             }}
