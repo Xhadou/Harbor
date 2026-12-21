@@ -58,3 +58,16 @@ func browsing(_ http: HTTPClient, profile: Profile? = grownUp, settings: JSON.Ob
 func meta(_ id: String, _ name: String = "", type: String = "movie", year: String? = nil, genres: [String] = []) -> Meta {
     Meta(id: id, type: type, name: name.isEmpty ? id : name, poster: "p", releaseInfo: year, genres: genres)
 }
+
+/// One of the vault's packed sections, sealed as another device seals it.
+func sealedElsewhere(_ payload: JSON.Object, _ profile: String, _ section: String) -> JSON {
+    let packed = JSON.object(["z": .string(VaultCrypto.gzip(JSON.object(payload).serialized).base64EncodedString())]).serialized
+    return VaultCrypto.sealVault(testVaultKey, context: "acct|\(profile)|\(section)", plain: packed)
+}
+
+/// The same opened as another device opens it.
+func openedHere(_ service: FakeService, _ profile: String, _ section: String) throws -> JSON.Object {
+    let s = service.value("\(profile):\(section)")!
+    let text = VaultCrypto.openVault(testVaultKey, context: "acct|\(profile)|\(section)", kid: s["kid"]!.text!, iv: s["iv"]!.text!, ct: s["ct"]!.text!)!
+    return try JSON(parsing: VaultCrypto.gunzip(Data(base64Encoded: try JSON(parsing: text)["z"]!.text!)!)!).object!
+}
