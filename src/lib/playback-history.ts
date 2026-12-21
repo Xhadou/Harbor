@@ -722,14 +722,37 @@ export function readActualPlaybackForTarget(
   season?: number,
   episode?: number,
 ): ActualPlayback | null {
-  const entry = readAll()[entryKey(metaId, season, episode)]?.actual;
-  const actor = capturePlaybackActor();
-  return entry &&
-    validActualPlayback(entry) &&
-    entry.actor.storageProfileId === actor.storageProfileId &&
-    entry.actor.accountId === actor.accountId
-    ? entry
-    : null;
+  const { actual } = selectedActualState(
+    readAll()[entryKey(metaId, season, episode)],
+    capturePlaybackActor(),
+  );
+  return actual && validActualPlayback(actual) ? actual : null;
+}
+
+/** The listed source this movie or episode was last played from, by this profile. */
+export function findLastPlayedStream<T extends Parameters<typeof streamMatchesEntry>[0]>(
+  streams: readonly T[],
+  metaId: string,
+  season?: number,
+  episode?: number,
+): T | null {
+  const playback = readActualPlaybackForTarget(metaId, season, episode);
+  const source = playback?.src.streamRef;
+  if (!playback || !source) return null;
+  const saved: PlaybackEntry = {
+    ...source,
+    url: playback.src.historyUrl || playback.src.url,
+    urlFingerprint: playback.sourceFingerprint,
+    savedAt: playback.playedAt,
+  };
+  return (
+    streams.find(
+      (stream) =>
+        (!source.addonId || streamOfferedByAddon(stream, source.addonId)) &&
+        (!source.infoHash || !!stream.infoHash) &&
+        streamMatchesEntry(stream, saved),
+    ) ?? null
+  );
 }
 
 export function playbackSourceKey(

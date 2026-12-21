@@ -1,4 +1,4 @@
-import { FastForward, X } from "lucide-react";
+import { FastForward, Undo2, X } from "lucide-react";
 import { Play } from "@/components/icons/play-filled";
 import { AdSkipIcon } from "@/components/icons/adskip-icon";
 import { useEffect, useState } from "react";
@@ -207,6 +207,76 @@ export function SkipPill({
       )}
     </div>
   );
+}
+
+/** Takes the Skip button's place for a few seconds after a skip, and gives it back. */
+export function UndoSkipPill({
+  engine,
+  visible,
+  onUndo,
+}: {
+  engine: "html5" | "mpv";
+  visible: boolean;
+  onUndo?: () => void;
+}) {
+  const t = useT();
+  const { mounted, show } = usePillPresence(!!onUndo, 240);
+  if (!mounted) return null;
+  return (
+    <div
+      className={`pointer-events-none absolute end-7 z-30 transition-all duration-200 ease-out ${
+        visible && show
+          ? "bottom-44 opacity-100 translate-y-0"
+          : "bottom-40 opacity-0 translate-y-2"
+      }`}
+    >
+      <ThreeLiquidGlassSurface
+        radius="9999px"
+        shaderRadius={0.48}
+        intensity={0.3}
+        refractionStrength={0.08}
+        interactive={false}
+        alwaysActive
+        experimentalStyle={{
+          background: engine === "mpv" ? "rgba(8,12,18,0.35)" : "transparent",
+          backdropFilter: "blur(18px) saturate(1.25)",
+          WebkitBackdropFilter: "blur(18px) saturate(1.25)",
+        }}
+        style={{
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.10), inset 0 -1px 0 rgba(0,0,0,0.05)",
+        }}
+        className={`relative inline-flex h-[42px] w-fit overflow-hidden ${visible && show ? "pointer-events-auto" : ""}`}
+        surfaceClassName="border border-white/[0.08]"
+        contentClassName="flex h-full w-full"
+      >
+        <button
+          type="button"
+          onClick={onUndo}
+          className="inline-flex h-full w-full items-center gap-2 rounded-full bg-transparent px-5 pb-[2px] text-[14px] font-semibold text-white transition-transform active:scale-[0.97]"
+        >
+          <Undo2 size={18} strokeWidth={2.2} />
+          {t("Undo skip")}
+        </button>
+      </ThreeLiquidGlassSurface>
+    </div>
+  );
+}
+
+/** Mounted from the first ask until the exit has played. */
+export function usePillPresence(wanted: boolean, exitMs: number) {
+  const [mounted, setMounted] = useState(wanted);
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (wanted) {
+      setMounted(true);
+      const id = window.requestAnimationFrame(() => setShow(true));
+      return () => window.cancelAnimationFrame(id);
+    }
+    setShow(false);
+    const timer = window.setTimeout(() => setMounted(false), exitMs);
+    return () => window.clearTimeout(timer);
+  }, [wanted, exitMs]);
+  return { mounted, show };
 }
 
 function UpNextCard({

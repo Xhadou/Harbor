@@ -12,9 +12,9 @@ import {
   SIMKL_APP_VERSION,
   SIMKL_CLIENT_ID,
   SIMKL_USER_AGENT,
-  SIMKL_WATCHED_RATIO,
 } from "./config";
 import { getSession } from "./session";
+import { configuredWatchedThreshold, isAnimePlayback } from "@/lib/watched-threshold";
 
 type Snap = {
   status: string;
@@ -25,7 +25,7 @@ type Snap = {
 type LastAction = "start" | "pause" | "stop" | null;
 
 const STUB_MAX_SEC = 150;
-const WATCHED_MARK_PCT = SIMKL_WATCHED_RATIO * 100;
+const WATCHED_MARK_PCT = 90;
 
 function srcInfo(src: PlayerSrc): ScrobbleInfo {
   const raw = src.meta.releaseInfo ? String(src.meta.releaseInfo).slice(0, 4) : "";
@@ -41,6 +41,8 @@ export function useSimklScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }):
   const { isConnected } = useSimkl();
   const { settings } = useSettings();
   const enabled = isConnected && settings.simklScrobbleEnabled;
+  const pickedPct = configuredWatchedThreshold(settings, isAnimePlayback(src));
+  const watchedMarkPct = pickedPct ?? WATCHED_MARK_PCT;
   const lastActionRef = useRef<LastAction>(null);
   const lastKeyRef = useRef<string | null>(null);
   const infoRef = useRef<ScrobbleInfo>(srcInfo(src));
@@ -49,6 +51,7 @@ export function useSimklScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }):
     metaId: src.meta.id,
     episode: src.episode,
     info: infoRef.current,
+    watchedMarkPct,
   });
   const progressRef = useRef(0);
   const loadResetSeenRef = useRef(true);
@@ -58,8 +61,15 @@ export function useSimklScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }):
   const episode = src.episode?.episode;
   const key = `${metaId}|${season ?? ""}|${episode ?? ""}`;
 
-  const stopArgsRef = useRef({ metaId, episode: src.episode, snap, info: infoRef.current });
-  stopArgsRef.current = { metaId, episode: src.episode, snap, info: infoRef.current };
+  const stopArgs = {
+    metaId,
+    episode: src.episode,
+    snap,
+    info: infoRef.current,
+    watchedMarkPct,
+  };
+  const stopArgsRef = useRef(stopArgs);
+  stopArgsRef.current = stopArgs;
 
   useEffect(() => {
     if (!enabled) return;
@@ -69,7 +79,7 @@ export function useSimklScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }):
       if (lastActionRef.current !== "start" && lastActionRef.current !== "pause") return;
       const live = (getPlaybackPosition() / a.snap.durationSec) * 100;
       const progress = Math.min(100, Math.max(0, progressRef.current, live));
-      const action = progress >= WATCHED_MARK_PCT ? "stop" : "pause";
+      const action = progress >= a.watchedMarkPct ? "stop" : "pause";
       sendBeacon(a.metaId, a.episode, action === "stop" ? 100 : progress, action, a.info);
       if (action === "stop") {
         recordPendingWatch(a.metaId, a.episode, a.info?.imdb);
@@ -85,7 +95,7 @@ export function useSimklScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }):
       const prev = prevIdentityRef.current;
       const prevProgress = progressRef.current;
       if (enabled && lastActionRef.current !== "stop") {
-        if (prevProgress >= WATCHED_MARK_PCT) {
+        if (prevProgress >= prev.watchedMarkPct) {
           sendBeacon(prev.metaId, prev.episode, 100, "stop", prev.info);
           void recordWatchedFallback(prev.metaId, prev.episode, prev.info).then((ok) => {
             if (!ok) recordPendingWatch(prev.metaId, prev.episode, prev.info?.imdb);
@@ -99,8 +109,13 @@ export function useSimklScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }):
       loadResetSeenRef.current = false;
     }
     lastKeyRef.current = key;
-    prevIdentityRef.current = { metaId, episode: src.episode, info: infoRef.current };
-  }, [enabled, key, metaId, src.episode]);
+    prevIdentityRef.current = {
+      metaId,
+      episode: src.episode,
+      info: infoRef.current,
+      watchedMarkPct,
+    };
+  }, [enabled, key, metaId, src.episode, watchedMarkPct]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -116,8 +131,14 @@ export function useSimklScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }):
                 Math.max(0, progressRef.current, (getPlaybackPosition() / snap.durationSec) * 100),
               )
             : 100;
-        sendBeacon(metaId, src.episode, endPct, "stop", infoRef.current);
-        if (endPct >= WATCHED_MARK_PCT) {
+        const watched = endPct >= watchedMarkPct;
+        if (watched && pickedPct != null) {
+          sendBeacon(metaId, src.episode, 100, "stop", infoRef.current);
+        } else {
+          const action = pickedPct == null ? "stop" : "pause";
+          sendBeacon(metaId, src.episode, endPct, action, infoRef.current);
+        }
+        if (watched) {
           const ep = src.episode;
           const info = infoRef.current;
           void recordWatchedFallback(metaId, ep, info).then((ok) => {
@@ -145,7 +166,7 @@ export function useSimklScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }):
       void simklScrobble("pause", metaId, src.episode, progress, infoRef.current);
       lastActionRef.current = "pause";
     }
-  }, [enabled, metaId, src.episode, snap.status, snap.durationSec]);
+  }, [enabled, metaId, src.episode, snap.status, snap.durationSec, pickedPct, watchedMarkPct]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -163,7 +184,7 @@ export function useSimklScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }):
       if (a.snap.durationSec >= STUB_MAX_SEC) {
         const live = (getPlaybackPosition() / a.snap.durationSec) * 100;
         const progress = Math.min(100, Math.max(progressRef.current, live));
-        const action = progress >= WATCHED_MARK_PCT ? "stop" : "pause";
+        const action = progress >= a.watchedMarkPct ? "stop" : "pause";
         sendBeacon(a.metaId, a.episode, action === "stop" ? 100 : progress, action, a.info);
         if (action === "stop") {
           recordPendingWatch(a.metaId, a.episode, a.info?.imdb);

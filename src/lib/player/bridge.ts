@@ -15,6 +15,7 @@ export type TrackInfo = {
   channelCount?: number;
   title?: string;
   external?: boolean;
+  imported?: boolean;
   prepared?: boolean;
   autoSelectionEligible?: boolean;
   externalFilename?: string;
@@ -142,6 +143,12 @@ export type PlayerBridge = {
   setVolume: (v: number) => void;
   setMuted: (m: boolean) => void;
   setRate: (r: number) => void;
+  /**
+   * Watch-party drift correction: multiplies the real playback speed without
+   * changing the user's speed in `snap.rate`. Players that cannot change speed
+   * smoothly leave it out, and the room falls back to seeking.
+   */
+  setSyncRateFactor?: (factor: number) => void;
   setAudioTrack: (id: string) => void;
   setSubtitleTrack: (id: string | null, origin?: SubtitleSelectionOrigin) => void;
   canAutoSelectSubtitle?: () => boolean;
@@ -157,6 +164,8 @@ export type PlayerBridge = {
   setVideoEq: (name: string, value: number) => void;
   setAnime4kShaders: (shaders: string[]) => void;
   setShaderProps?: (props: Record<string, string>) => void;
+  /** An mpv property as mpv holds it now; null when it cannot be read. Other engines leave this out. */
+  readProp?: (name: string) => Promise<string | null>;
   addSubtitle: (
     url: string,
     lang?: string,

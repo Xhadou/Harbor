@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { emptySnapshot } from "../../src/lib/player/bridge.ts";
-import { isNaturalEnd } from "../../src/lib/player/playback-end.ts";
+import { isPlaybackFinished } from "../../src/lib/player/playback-end.ts";
 import { playerLoadIdentity } from "../../src/lib/player/load-identity.ts";
 import { animeTrackerTarget } from "../../src/lib/tracker-progress.ts";
 
@@ -91,13 +91,20 @@ export function playbackPersistenceHarness(kind: "local" | "cloud" = "local") {
       return () => listeners.delete(fn);
     },
     useSettings: () => ({ settings: { anilistAutoSync: false, malAutoSync: false } }),
+    isAnimePlayback: (src: any) =>
+      src.meta.type === "anime" ||
+      src.isAnime === true ||
+      !!src.episode?.kitsuStreamId ||
+      /^(kitsu|mal|anilist|anidb):/.test(src.meta.id),
+    configuredWatchedThreshold: (settings: any, anime: boolean) =>
+      (anime ? settings.animeWatchedThreshold : settings.nonAnimeWatchedThreshold) ?? null,
     ANIME_CLOUD_ID: /^(kitsu|mal|anilist|anidb):/,
     CLOUD_OK: /^(tt|tmdb:)/,
     syncSeriesWatchedToStremio: (...args: any[]) => {
       synced.push(args);
       return Promise.resolve();
     },
-    isNaturalEnd,
+    isPlaybackFinished,
     playerLoadIdentity,
     cloudWriteId: (id: string, resolved: string, verified: boolean) =>
       id.startsWith("tt") ? id : verified ? resolved : null,
@@ -186,13 +193,15 @@ export function playbackPersistenceHarness(kind: "local" | "cloud" = "local") {
     switchTrackerSession() {
       trackerSession = {};
     },
-    enableAnimeSync() {
+    enableAnimeSync(watchedThreshold: number | null = null) {
       dependencies.useSettings = () => ({
         settings: {
           anilistAutoSync: true,
           malAutoSync: true,
           anilistCountRewatches: true,
           malCountRewatches: true,
+          animeWatchedThreshold: watchedThreshold,
+          nonAnimeWatchedThreshold: watchedThreshold,
         },
       });
       dependencies.animeIdentityEligible = () => true;

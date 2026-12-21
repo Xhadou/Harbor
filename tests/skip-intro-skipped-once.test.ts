@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as skippedOnce from "../src/lib/skip-intro/skipped-once.ts";
+import * as hotkeys from "../src/lib/hotkeys.ts";
+import * as interactionLock from "../src/lib/player/interaction-lock.ts";
 import { hookHarness } from "./helpers/hook-harness.ts";
 import * as upNext from "../src/lib/player/up-next.ts";
 
@@ -56,26 +58,44 @@ function container(settings: Record<string, unknown>) {
   const skips: number[] = [];
   const active = (segments: Seg[], at: number) =>
     segments.find((s) => at >= s.startSec && at < s.endSec - 0.75) ?? null;
-  const h = hookHarness("src/views/player/skip-pill-container.tsx", "SkipPillContainer", {
-    "react/jsx-runtime": { jsx: (_type: any, props: any) => props },
-    "@/lib/player/playback-clock": { usePlaybackPosition: () => position },
-    "@/lib/player/up-next": upNext,
-    "@/components/player/skip-pill": { SkipPill() {} },
-    "@/views/big-picture/player/bp-skip-pill": { BpSkipPill() {} },
-    "@/lib/skip-intro": { activeSegment: active },
-    "@/lib/skip-intro/skipped-once": skippedOnce,
-    "@/lib/settings": {
-      useSettings: () => ({
-        settings: {
-          autoSkipIntro: true,
-          autoSkipRecap: true,
-          nextEpisodeLeadSec: 0,
-          skipButtonHideSec: 0,
-          ...settings,
-        },
-      }),
+  const h = hookHarness(
+    "src/views/player/skip-pill-container.tsx",
+    "SkipPillContainer",
+    {
+      "react/jsx-runtime": {
+        Fragment: "fragment",
+        jsx: (_type: any, props: any) => props,
+        jsxs: (_type: any, props: any) => props.children[0],
+      },
+      "@/lib/hotkeys": hotkeys,
+      "@/lib/player/interaction-lock": interactionLock,
+      "@/lib/player/playback-clock": { usePlaybackPosition: () => position },
+      "@/lib/player/up-next": upNext,
+      "@/components/player/skip-pill": { SkipPill() {}, UndoSkipPill() {} },
+      "@/views/big-picture/player/bp-skip-pill": { BpSkipPill() {}, BpUndoSkipPill() {} },
+      "@/lib/skip-intro": { activeSegment: active },
+      "@/lib/skip-intro/skipped-once": skippedOnce,
+      "@/lib/settings": {
+        useSettings: () => ({
+          settings: {
+            autoSkipIntro: true,
+            autoSkipRecap: true,
+            nextEpisodeLeadSec: 0,
+            skipButtonHideSec: 0,
+            ...settings,
+          },
+        }),
+      },
     },
-  });
+    {
+      window: {
+        setTimeout: () => 0,
+        clearTimeout() {},
+        addEventListener() {},
+        removeEventListener() {},
+      },
+    },
+  );
   const args: Record<string, any> = {
     skipSegments: [seg("recap", 0, 40), seg("intro", 60, 150)],
     skipped: skippedOnceFor(null, "tt1|1|2"),

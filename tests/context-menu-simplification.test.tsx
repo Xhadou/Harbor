@@ -54,6 +54,7 @@ function harness() {
   let copied = 0;
   let queueSurface = false;
   const queued: string[] = [];
+  let queueShows: { id: string }[] = [];
   let player: any = null;
   let mac = false;
   const played: unknown[][] = [];
@@ -106,6 +107,16 @@ function harness() {
     "@/lib/deep-link": { shareDeepLink: (type: string, id: string) => `${type}:${id}` },
     "@/lib/auth": { useAuth: () => ({ user: null }) },
     "@/lib/queue": {
+      QUEUE_OPEN_EVENT: "harbor:open-queue",
+      canQueueNewEpisodes: (meta: { type: string }) => meta.type === "series",
+      queueShowFor: (list: { id: string }[], meta: { id: string }) =>
+        list.find((show) => show.id === meta.id),
+      toggleQueueShow: (meta: { id: string }) => {
+        queueShows = queueShows.some((show) => show.id === meta.id) ? [] : [{ id: meta.id }];
+      },
+      useQueue: () => queued,
+      useQueueShows: () => queueShows,
+      useQueueHistory: () => [],
       queueAdd: (meta: { id: string }) => queued.push(meta.id),
       queueIndexOf: (meta: { id: string }) => queued.indexOf(meta.id),
     },
@@ -502,6 +513,25 @@ test("Play in a title's menu says Resume when the title was left part-way", asyn
     const meta = { id: "part-way", type: "movie", name: "Film", poster: "fixture.png" };
     await h.open({ kind: "meta", meta } as any);
     assert.equal(h.labels()[0], "Resume");
+  } finally {
+    await h.dispose();
+  }
+});
+
+test("a series can be told to queue its new episodes, with a check that shows it", async () => {
+  const h = harness();
+  h.queueSurface = true;
+  await h.render();
+  const command = () =>
+    document.querySelector<HTMLButtonElement>('[data-context-action="queue:new-episodes"]');
+  try {
+    await h.open({ kind: "meta", meta: { id: "film", type: "movie", name: "Film" } });
+    assert.equal(command(), null);
+    await h.open({ kind: "meta", meta: { id: "show", type: "series", name: "Show" } });
+    assert.equal(command()!.getAttribute("aria-checked"), "false");
+    await React.act(async () => command()!.click());
+    await h.open({ kind: "meta", meta: { id: "show", type: "series", name: "Show" } });
+    assert.equal(command()!.getAttribute("aria-checked"), "true");
   } finally {
     await h.dispose();
   }

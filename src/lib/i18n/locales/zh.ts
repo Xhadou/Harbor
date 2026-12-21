@@ -1,5 +1,6 @@
 import reviews from "./zh/reviews";
 import playOrders from "./zh/play-orders";
+import pickerModern from "./zh/picker-modern";
 import customArtwork from "./zh/custom-artwork";
 import torrentDialog from "./zh/torrent-dialog";
 import warhammerUniverse from "./zh/warhammer-universe";
@@ -14,6 +15,7 @@ import sportsHub from "./zh/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./zh/settings-refinements";
+import watching from "./zh/watching";
 import coverage from "./zh/coverage";
 import subtitles from "./zh/subtitles";
 import sweepA from "./zh/sweep-a";
@@ -37,6 +39,7 @@ import plugins from "./zh/plugins";
 import brands from "./zh/brands";
 import bpSports from "./zh/bp-sports";
 import queueBasket from "./zh/queue-basket";
+import smartPicture from "./zh/smart-picture";
 import liveWeb from "./zh/live-web";
 
 import nytTv from "./zh/nyt-tv";
@@ -86,9 +89,12 @@ const zh: Record<string, string> = {
   ...nytTv,
   ...customArtwork,
   ...playOrders,
+  ...pickerModern,
   ...reviews,
   ...queueBasket,
+  ...smartPicture,
   ...liveWeb,
+  ...watching,
 };
 
 export default zh;

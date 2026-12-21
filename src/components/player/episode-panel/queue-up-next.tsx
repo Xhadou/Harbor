@@ -6,6 +6,8 @@ import { usePlayerNavigation, type PlayEpisode } from "@/lib/view";
 import { parseKitsuId } from "@/lib/providers/kitsu";
 import { splitFranchiseDisplaySeason } from "@/lib/streams/anime-identity-core";
 import { useT } from "@/lib/i18n";
+import { QueueClearConfirm } from "@/components/queue-basket/queue-clear-confirm";
+import { useState } from "react";
 
 export function QueueUpNext({
   meta,
@@ -20,6 +22,7 @@ export function QueueUpNext({
 }) {
   const t = useT();
   const queue = useQueue();
+  const [confirmClear, setConfirmClear] = useState(false);
   const { openPicker } = usePlayerNavigation();
   if (queue.length === 0) return null;
   const currentIdx = queueIndexOf(meta, currentEpisode);
@@ -37,7 +40,7 @@ export function QueueUpNext({
         {!roomGuest && (
           <button
             type="button"
-            onClick={() => queueClear()}
+            onClick={() => setConfirmClear(true)}
             className="text-[11px] font-medium text-ink-subtle transition-colors hover:text-ink"
           >
             {t("Clear")}
@@ -134,6 +137,15 @@ export function QueueUpNext({
           </div>
         );
       })}
+      {confirmClear && (
+        <QueueClearConfirm
+          onCancel={() => setConfirmClear(false)}
+          onConfirm={() => {
+            setConfirmClear(false);
+            queueClear();
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -13,6 +13,8 @@ import {
 import { getSession as getSimklSession, subscribeSession } from "@/lib/simkl/session";
 import { manualWatchedState } from "@/lib/manual-watched";
 import {
+  CW_FINISHED_RATIO,
+  cwItemFinishedRatio,
   episodeFromVideoId,
   isAnimeCwItem,
   isCwMember,
@@ -49,7 +51,6 @@ import { dedupeCwItems } from "@/lib/cw-dedupe";
 import { cwNextDisplayCoords } from "@/lib/cw-next-display";
 import { seasonIndex } from "@/lib/season-index";
 
-const FINISHED_RATIO = 0.9;
 const ANIME_ID = /^(kitsu|mal|anilist|anidb):/;
 
 const EMPTY_TRAKT_WATCHED: Set<string> = new Set();
@@ -62,8 +63,8 @@ function isFinishedSeries(i: LibraryItem): boolean {
   if (i.type !== "series" || !i.state) return false;
   const dur = i.state.duration ?? 0;
   const off = i.state.timeOffset ?? 0;
-  if ((i.state.flaggedWatched ?? 0) > 0) return dur <= 0 || off / dur >= FINISHED_RATIO;
-  return dur > 0 && off / dur >= FINISHED_RATIO;
+  if ((i.state.flaggedWatched ?? 0) > 0) return dur <= 0 || off / dur >= cwItemFinishedRatio(i);
+  return dur > 0 && off / dur >= cwItemFinishedRatio(i);
 }
 
 function currentEpisode(i: LibraryItem): { season: number; episode: number } | null {
@@ -190,12 +191,13 @@ export function shouldDropFinished(
   effCur: { season: number; episode: number },
   nextEp: PlayEpisode | null | undefined,
   hideCaughtUp = false,
+  finishRatio = CW_FINISHED_RATIO,
 ): boolean {
   if (!fetchOk || list.length === 0) return false;
   const finaleEp = list[list.length - 1];
   const dur = state?.duration ?? 0;
   const off = state?.timeOffset ?? 0;
-  const midEpisode = off > 0 && (dur <= 0 || off / dur < FINISHED_RATIO);
+  const midEpisode = off > 0 && (dur <= 0 || off / dur < finishRatio);
   const freshMidResume =
     animeMode === "only" && midEpisode && finaleEp != null && effCur.episode < finaleEp.episode;
   if (freshMidResume || midEpisode) return false;
@@ -282,6 +284,13 @@ function watchedPredicate(
       undefined,
       aniSet,
       simklSet,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      isAnimeCwItem(i),
     );
     if (prog.watched || manualWatchedState(i._id, season, episode, altIds) === true) return true;
     if (season === cur.season && episode === cur.episode) return finished;
@@ -339,10 +348,9 @@ export function useCwAdvance(
   const { settings } = useSettings();
   const hideCaughtUp = settings.cwHideCaughtUp;
   const { activeProfile, profiles } = useProfiles();
-  const privacyOwner =
-    hidesSharedCw(settings, activeProfile, profiles)
-      ? (activeProfile?.id ?? null)
-      : null;
+  const privacyOwner = hidesSharedCw(settings, activeProfile, profiles)
+    ? (activeProfile?.id ?? null)
+    : null;
   const simklSession = useSyncExternalStore(subscribeSession, getSimklSession, getSimklSession);
   const simklEnabled = settings.cwSources.simkl;
   const profileId = activeProfile?.id ?? null;
@@ -892,6 +900,7 @@ export function useCwAdvance(
             effCur,
             nextEp,
             hideCaughtUp,
+            cwItemFinishedRatio(i),
           ) ||
             (animeCwEnd === "hide" &&
               (!nextEp || !nextEpAired(list, nextEp, isAnime, effCur.season))))
@@ -1033,6 +1042,8 @@ export function useCwAdvance(
     simklEnabled,
     simkl,
     settings.cwSources,
+    settings.animeWatchedThreshold,
+    settings.nonAnimeWatchedThreshold,
   ]);
 
   if (

@@ -284,6 +284,12 @@ function parseStoredSettingsRaw(raw: string | null): {
     // A calendar source that is no longer offered opens on the default one.
     if ((parsed.calendarSource as string | undefined) === "games")
       parsed.calendarSource = DEFAULT.calendarSource;
+    if (typeof parsed.togetherAutoStart !== "boolean")
+      parsed.togetherAutoStart = DEFAULT.togetherAutoStart;
+    if (typeof parsed.togetherHostOnlyControls !== "boolean")
+      parsed.togetherHostOnlyControls = DEFAULT.togetherHostOnlyControls;
+    if (!["keep-playing", "auto", "always"].includes(parsed.togetherDropPolicy as string))
+      parsed.togetherDropPolicy = DEFAULT.togetherDropPolicy;
     if (parsed.aiSearchProvider !== "groq" && parsed.aiSearchProvider !== "openrouter") {
       parsed.aiSearchProvider = parsed.aiSearchModel
         ? providerTabFor(parsed.aiSearchModel)
@@ -515,6 +521,10 @@ function parseStoredSettingsRaw(raw: string | null): {
         ...parsed.letterboxd,
       },
       preferredSubLangs: (parsed.preferredSubLangs ?? DEFAULT.preferredSubLangs).map(languageName),
+      localSubtitleFolder:
+        typeof parsed.localSubtitleFolder === "string"
+          ? parsed.localSubtitleFolder
+          : DEFAULT.localSubtitleFolder,
       preferredAudioLangs: (parsed.preferredAudioLangs ?? DEFAULT.preferredAudioLangs).map((lang) =>
         lang === ORIGINAL_AUDIO_LANG ? lang : languageName(lang),
       ),

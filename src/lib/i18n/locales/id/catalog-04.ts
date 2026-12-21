@@ -243,8 +243,6 @@ const catalog: Record<string, string> = {
     "Pilih statistik yang ditampilkan pada baris di bagian atas profil publik Anda. Setidaknya satu harus tetap terlihat.",
   "Pick up an episode": "Lanjutkan satu episode",
   "Pick up exactly where you left off.": "Lanjutkan tepat dari bagian terakhir yang Anda tonton.",
-  "Pick up partly-watched episodes and movies at your saved spot. Anything watched past 80% always restarts. Turn this off to always start from the beginning, handy if you rewatch shows.":
-    "Lanjutkan episode dan film yang belum selesai dari posisi tersimpan. Apa pun yang telah ditonton lebih dari 80% akan selalu dimulai ulang. Nonaktifkan ini agar selalu memulai dari awal, cocok jika Anda menonton ulang acara.",
   "Pick up to five. It shapes what Harbor surfaces first.":
     "Pilih hingga lima. Pilihan ini menentukan apa yang pertama kali ditampilkan Harbor.",
   "Pick up to {max} artists to show on your profile.":

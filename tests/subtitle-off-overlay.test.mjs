@@ -19,11 +19,13 @@ const jsx = (type, props) => ({ type, props });
 let popoutOpen = false;
 new Function("require", "module", "exports", compiled)(
   (id) => {
-    if (id === "react") return { memo: (component) => component };
+    if (id === "react") return { memo: (component) => component, useEffect() {} };
     if (id === "react/jsx-runtime") return { jsx, jsxs: jsx, Fragment: "fragment" };
     if (id === "@/lib/i18n") return { useT: () => (text) => text };
     if (id === "@/lib/player/captions-popout-state")
       return { useCaptionsPopoutOpen: () => popoutOpen };
+    if (id === "@/lib/player/console")
+      return { setPlayerConsoleOpen() {}, usePlayerConsoleOpen: () => false };
     if (id.startsWith("@/components/player/")) {
       return new Proxy({}, { get: (_, name) => name });
     }
@@ -47,6 +49,7 @@ for (const engine of ["mpv", "html5"]) {
         pipMode: false,
         subAssNative: false,
         volumeIndicator: { visible: false },
+        actionIndicator: { visible: false, feedback: null },
         contentAdvisory: { categories: [] },
       });
       const overlay = tree.props.children.find((child) => child?.type === "SubtitleOverlay");
@@ -63,6 +66,7 @@ test("opening the subtitle pop-out hides the duplicate player overlay", () => {
     const tree = module.exports.StageOverlays({
       snap: { subtitleTracks: [{ selected: true }], subText: "Cue" },
       volumeIndicator: { visible: false },
+      actionIndicator: { visible: false, feedback: null },
       contentAdvisory: { categories: [] },
     });
     assert.equal(

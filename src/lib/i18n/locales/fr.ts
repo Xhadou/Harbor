@@ -1,5 +1,6 @@
 import reviews from "./fr/reviews";
 import playOrders from "./fr/play-orders";
+import pickerModern from "./fr/picker-modern";
 import customArtwork from "./fr/custom-artwork";
 import torrentDialog from "./fr/torrent-dialog";
 import warhammerUniverse from "./fr/warhammer-universe";
@@ -14,6 +15,7 @@ import sportsHub from "./fr/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./fr/settings-refinements";
+import watching from "./fr/watching";
 import inventory from "./fr/inventory";
 import wired from "./fr/wired";
 import sweep from "./fr/sweep";
@@ -52,6 +54,7 @@ import plugins from "./fr/plugins";
 import brands from "./fr/brands";
 import bpSports from "./fr/bp-sports";
 import queueBasket from "./fr/queue-basket";
+import smartPicture from "./fr/smart-picture";
 import liveWeb from "./fr/live-web";
 
 import nytTv from "./fr/nyt-tv";
@@ -117,9 +120,12 @@ const fr: Record<string, string> = {
   ...nytTv,
   ...customArtwork,
   ...playOrders,
+  ...pickerModern,
   ...reviews,
   ...queueBasket,
+  ...smartPicture,
   ...liveWeb,
+  ...watching,
 };
 
 export default fr;

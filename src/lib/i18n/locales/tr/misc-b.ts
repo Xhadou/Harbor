@@ -848,8 +848,6 @@ const miscB: Record<string, string> = {
   "Pick the palette Big Picture wears on the television. A theme this computer knows but the TV does not is sent whole, colors and all.":
     "Big Picture'ın televizyonda kullanacağı renk paletini seçin. Bu bilgisayarın bildiği ancak TV'nin bilmediği bir tema, renkleriyle birlikte bütünüyle gönderilir.",
   "Pick up exactly where you left off.": "Tam olarak kaldığınız yerden devam edin.",
-  "Pick up partly-watched episodes and movies at your saved spot. Anything watched past 80% always restarts. Turn this off to always start from the beginning, handy if you rewatch shows.":
-    "Kısmen izlenmiş bölümlere ve filmlere kaldığınız yerden devam edin. %80'den fazlası izlenen içerikler her zaman baştan başlar. Dizileri yeniden izliyorsanız her zaman baştan başlatmak için bunu kapatın.",
   "Pick up to five. It shapes what Harbor surfaces first.":
     "En fazla beş tane seçin. Harbor'ın önce neleri öne çıkaracağını belirler.",
   "Pick what to save, then everything you choose lands in one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.":

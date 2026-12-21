@@ -3,6 +3,7 @@ import type { ControllerCursorId } from "@/lib/gamepad/cursor";
 import type { CustomList } from "@/lib/lists/types";
 import type { SourceRow } from "@/lib/custom-sources";
 import type { CustomStreamFilter } from "@/lib/streams/custom-filters";
+import type { ModernSort } from "@/lib/streams/modern-sort";
 import type { SourceSort } from "@/lib/streams/source-sort";
 import type { SyncIndicatorPosition } from "@/lib/sync-toast-position";
 import type { FullscreenClockFormat, FullscreenClockStyle } from "@/lib/local-time";
@@ -227,6 +228,9 @@ export type Settings = {
   bigPicturePlayerUi: "tenFoot" | "desktop";
   resumePrompt: boolean;
   resumePlayback: boolean;
+  /** Percent of playback that marks an episode or movie watched; null keeps each service's own cut-off. */
+  animeWatchedThreshold: number | null;
+  nonAnimeWatchedThreshold: number | null;
   keepFullscreenOnExit: boolean;
   fullscreenRestorePosition: boolean;
   contentAdvisoryToast: boolean;
@@ -245,6 +249,7 @@ export type Settings = {
   episodeLayout: "list" | "strip" | "grid";
   episodeCardScale: number;
   episodeSort: "oldest" | "newest";
+  episodeAutoScroll: boolean;
   showEpisodeRating: boolean;
   showEpisodeDescription: boolean;
   episodeHiding: boolean;
@@ -289,6 +294,16 @@ export type Settings = {
   togetherCfDeployed: boolean;
   togetherShareCursors: boolean;
   togetherGuestsPick: boolean;
+  /** Host's room starts by itself, after a short cancellable countdown, once everyone is ready. */
+  togetherAutoStart: boolean;
+  /** Only the host can play, pause and seek in the host's room. */
+  togetherHostOnlyControls: boolean;
+  /**
+   * What the host's room does when someone's connection drops: keep playing
+   * (default), pause and wait in rooms of up to 3 people, or always wait.
+   */
+  togetherDropPolicy: "keep-playing" | "auto" | "always";
+  togetherChatHistoryOpen: boolean;
   discordRichPresence: boolean;
   discordHideTitle: boolean;
   discordShowWhenPaused: boolean;
@@ -350,6 +365,11 @@ export type Settings = {
   streamCacheDir: string;
   /** Legacy custom mpv cache folder; only used to clean up old leftovers. */
   playbackCacheDir: string;
+  /** Opt-in: mpv buffers network streams on disk instead of RAM. */
+  playerDiskCache: boolean;
+  /** Parent folder for the disk cache; empty uses the app cache folder. */
+  playerDiskCacheDir: string;
+  playerDiskCacheMaxGb: number;
   remoteStreamServerUrl: string;
   remoteStreamServerStrict: boolean;
   castAlwaysTranscode: boolean;
@@ -359,7 +379,18 @@ export type Settings = {
   playerAnime4kFolder: string;
   playerAnime4kOverride: string;
   playerShaders: Record<string, { enabled: boolean; variant?: string; dir?: string }>;
+  /** Harbor picks the shader chain per video; the manual Anime4K and shader choices rest. */
+  playerSmartPicture: boolean;
+  playerSmartLook: "faithful" | "stylized";
+  playerSmartStrength: "light" | "balanced" | "max";
+  playerSmartSharpen: boolean;
+  playerSmartLineThinner: boolean;
+  /** Folder of each downloaded Smart picture pack, by pack id. */
+  playerSmartDirs: Record<string, string>;
+  /** Levels the slow-GPU guard took off, by content and resolution ("anime:FHD"). */
+  playerSmartStepDown: Record<string, number>;
   preferredSubLangs: string[];
+  localSubtitleFolder: string;
   preferredAudioLangs: string[];
   subFontSize: number;
   subFontColor: string;
@@ -661,6 +692,7 @@ export type Settings = {
     playButtonSquare?: boolean;
     secondaryMoreInfo?: boolean;
     cwTop?: boolean;
+    addonNames?: boolean;
   };
   navCustomization: {
     order: string[];
@@ -684,7 +716,10 @@ export type Settings = {
   anilistSyncIndicator: boolean;
   malSyncIndicator: boolean;
   syncIndicatorPosition: SyncIndicatorPosition;
-  pickerLayout: "condensed" | "stremio";
+  pickerLayout: "condensed" | "stremio" | "modern";
+  /** Read it through readModernSort: the stored value is not checked. */
+  pickerModernSort: ModernSort | null;
+  pickerModernBackdrop: boolean;
   streamSort: "harbor" | "addon";
   sourceSort: SourceSort;
   streamPriority: StreamPriorityEntry[];

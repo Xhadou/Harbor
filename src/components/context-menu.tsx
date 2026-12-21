@@ -20,6 +20,7 @@ import {
   Share2,
   UserPlus,
   ListPlus,
+  ListVideo,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useActiveAddon } from "@/lib/active-addon";
@@ -46,6 +47,7 @@ import {
   setContextWatched,
   requireMediaActionSuccess,
 } from "@/lib/media-context-actions";
+import type { ContextAction } from "@/lib/context-actions";
 import { useContextWatchedState } from "@/lib/context-watched-state";
 import { setMovieWatchedWithConfirmation } from "@/lib/movie-watched-action";
 import { useTmdbImdbId } from "@/lib/providers/tmdb";
@@ -83,7 +85,17 @@ import { useManualDownload } from "./context-menu/use-manual-download";
 import { LastPlaybackCommand } from "./context-menu/last-playback-command";
 import { MenuBrandFooter } from "./context-menu/menu-brand-footer";
 import { playerContextSources } from "./context-menu/player-actions";
-import { queueAdd, queueIndexOf } from "@/lib/queue";
+import {
+  QUEUE_OPEN_EVENT,
+  canQueueNewEpisodes,
+  queueAdd,
+  queueIndexOf,
+  queueShowFor,
+  toggleQueueShow,
+  useQueue,
+  useQueueHistory,
+  useQueueShows,
+} from "@/lib/queue";
 import { captureMembershipProfile, isMembershipProfileCurrent } from "@/lib/membership-operations";
 import { ANIME_CLOUD_ID, cloudWriteId, libraryGetOneStrict, type LibraryItem } from "@/lib/stremio";
 import { resolveQueueEpisode } from "@/lib/queue-resolve-episode";
@@ -114,6 +126,9 @@ const VIEW_LABELS: Record<ViewSummonable, string> = {
 export function ContextMenu() {
   const { state, close: closeCurrent, completeClose, open } = useContextMenu();
   const queueSurface = useQueueSurface();
+  const queueIsEmpty = useQueue().length === 0;
+  const queueShows = useQueueShows();
+  const hasQueueHistory = useQueueHistory().length > 0;
   const queueMenuRef = useRef(state);
   queueMenuRef.current = state;
 
@@ -589,6 +604,36 @@ export function ContextMenu() {
         />,
       );
     }
+    if (queueSurface && canQueueNewEpisodes(meta)) {
+      const newEpisodes: ContextAction = {
+        id: "queue:new-episodes",
+        icon: <ListVideo size={14} strokeWidth={2} />,
+        label: t("Add new episodes to queue"),
+        checked: !!queueShowFor(queueShows, meta, targetImdb),
+        dismiss: "keep-open",
+        run: () => toggleQueueShow(meta, targetImdb),
+      };
+      items.push(
+        <ActionItems
+          key="queue-new-episodes"
+          source={{ actions: () => [newEpisodes], isValid: state.target.isValid }}
+          onClose={close}
+        />,
+      );
+    }
+    // With something queued, the queue button is on the page already.
+    if (queueSurface && queueIsEmpty && (queueShows.length > 0 || hasQueueHistory))
+      items.push(
+        <Item
+          key="open-queue"
+          icon={<ListVideo size={14} strokeWidth={2} />}
+          label={t("Open your queue")}
+          onClick={() => {
+            close(false);
+            window.dispatchEvent(new Event(QUEUE_OPEN_EVENT));
+          }}
+        />,
+      );
     if (!state.target.player && (meta.type === "movie" || meta.type === "series")) {
       items.push(
         <Item

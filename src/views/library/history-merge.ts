@@ -1,5 +1,6 @@
 import { episodeFromVideoId, libraryMetaType, type LibraryItem } from "@/lib/stremio";
 import type { HistoryItem } from "@/lib/trakt/history";
+import { reachedWatched } from "@/lib/watched-threshold";
 import { parseTs, type WatchlistMerged } from "./shared";
 
 export type HistoryEntry = WatchlistMerged & {
@@ -65,7 +66,7 @@ export function mergeHistory(stremio: LibraryItem[], trakt: HistoryItem[]): Hist
       watched:
         (item.state?.flaggedWatched ?? 0) > 0 ||
         (item.state?.timesWatched ?? 0) > 0 ||
-        progress >= 0.9,
+        reachedWatched(item._id, off, dur, 90, item.type === "anime"),
       durationMs: dur,
       timeOffsetMs: off,
       watchedAt: parseTs(item.state?.lastWatched ?? item._mtime),

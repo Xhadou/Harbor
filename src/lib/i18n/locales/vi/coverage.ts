@@ -2,6 +2,25 @@ const coverage: Record<string, string> = {
   "The update didn't download. Check your connection, then retry.":
     "Không tải được bản cập nhật. Hãy kiểm tra kết nối rồi thử lại.",
   "Download from GitHub": "Tải xuống từ GitHub",
+  "{name} lost connection. Waiting for them to come back…":
+    "{name} đã mất kết nối. Đang chờ quay lại…",
+  "When someone drops": "Khi có người rớt mạng",
+  "Keep playing": "Tiếp tục phát",
+  "Always wait": "Luôn chờ",
+  "Everyone else carries on": "Mọi người khác vẫn xem tiếp",
+  "Pauses and waits in rooms of up to 3 people": "Tạm dừng và chờ trong phòng tối đa 3 người",
+  "Pauses and waits up to 2 minutes for them to rejoin":
+    "Tạm dừng và chờ tối đa 2 phút để họ quay lại",
+  "Waiting for {names} to reconnect…": "Đang chờ {names} kết nối lại…",
+  "Rejoin watch party": "Tham gia lại buổi xem chung",
+  Rejoin: "Tham gia lại",
+  "Update your relay to use this": "Hãy cập nhật relay để dùng tính năng này",
+  "Waiting for {names} to load…": "Đang chờ {names} tải xong…",
+  "Start when everyone is ready": "Bắt đầu khi mọi người sẵn sàng",
+  "Counts down, then plays for the room": "Đếm ngược rồi phát cho cả phòng",
+  "Starting in {n}… Cancel": "Bắt đầu sau {n}… Hủy",
+  "Starting together in {n}…": "Cùng bắt đầu sau {n}…",
+  "Waiting for {name} to load…": "Đang chờ {name} tải xong…",
   "Waiting for {name}…": "Đang chờ {name}…",
   "Keeping the source you were watching.": "Giữ nguyên nguồn bạn đang xem.",
   "Sound descriptions": "Mô tả âm thanh",
@@ -264,6 +283,7 @@ const coverage: Record<string, string> = {
   Servers: "Máy chủ",
   Share: "Chia sẻ",
   "Show More info button": "Hiện nút Thông tin thêm",
+  "Show addon names": "Hiển thị tên tiện ích bổ sung",
   "Show a Minecraft card on your profile. Leave the username blank to hide it.":
     "Hiện thẻ Minecraft trên hồ sơ của bạn. Để trống tên người dùng để ẩn thẻ.",
   "Show a Minecraft card with your username": "Hiện thẻ Minecraft kèm tên người dùng của bạn",
@@ -620,6 +640,23 @@ const coverage: Record<string, string> = {
     "Những tập lệnh nhỏ tìm luồng phát trên các trang mà Harbor không biết, cài từ các kho lưu trữ bạn chọn.",
   "When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start.":
     "Thời điểm thẻ Tiếp theo xuất hiện trước khi tập kết thúc, khi không biết thời điểm phần danh đề. Nếu biết, thẻ xuất hiện khi danh đề bắt đầu.",
+  "Host options": "Tùy chọn của chủ phòng",
+  "Only I control playback": "Chỉ mình tôi điều khiển phát",
+  "Guests can't play, pause or skip": "Khách không thể phát, tạm dừng hoặc tua",
+  "{name} locked playback": "{name} đã khóa điều khiển phát",
+  "{name} unlocked playback": "{name} đã mở khóa điều khiển phát",
+  "Only {name} can control playback": "Chỉ {name} mới điều khiển được việc phát",
+  "{name} paused": "{name} đã tạm dừng",
+  "{name} resumed": "{name} đã tiếp tục phát",
+  "{name} skipped to {time}": "{name} đã tua đến {time}",
+  "{name} skipped": "{name} đã tua",
+  React: "Bày tỏ cảm xúc",
+  Reactions: "Cảm xúc",
+  " · loading": " · đang tải",
+  " · {n}s behind": " · chậm {n} giây",
+  " · {n}s ahead": " · nhanh {n} giây",
+  "−{n}s": "−{n} giây",
+  "+{n}s": "+{n} giây",
 };
 
 export default coverage;

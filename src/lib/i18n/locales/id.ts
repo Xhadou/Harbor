@@ -1,5 +1,6 @@
 import reviews from "./id/reviews";
 import playOrders from "./id/play-orders";
+import pickerModern from "./id/picker-modern";
 import customArtwork from "./id/custom-artwork";
 import torrentDialog from "./id/torrent-dialog";
 import warhammerUniverse from "./id/warhammer-universe";
@@ -14,6 +15,7 @@ import sportsHub from "./id/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./id/settings-refinements";
+import watching from "./id/watching";
 import coverage from "./id/coverage";
 import subtitles from "./id/subtitles";
 import catalog01 from "./id/catalog-01";
@@ -35,6 +37,7 @@ import plugins from "./id/plugins";
 import brands from "./id/brands";
 import bpSports from "./id/bp-sports";
 import queueBasket from "./id/queue-basket";
+import smartPicture from "./id/smart-picture";
 import liveWeb from "./id/live-web";
 
 import nytTv from "./id/nyt-tv";
@@ -83,10 +86,13 @@ const id: Record<string, string> = {
   ...nytTv,
   ...customArtwork,
   ...playOrders,
+  ...pickerModern,
   ...reviews,
   ...queueBasket,
+  ...smartPicture,
   ...liveWeb,
   ...newStrings,
+  ...watching,
 };
 
 export default id;

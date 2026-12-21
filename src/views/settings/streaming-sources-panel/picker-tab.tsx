@@ -1,7 +1,8 @@
 import { isMacDesktop } from "@/lib/platform";
 import { useId } from "react";
 import { PickerLayoutPreview } from "./picker-layout-preview";
-import { useSettings } from "@/lib/settings";
+import { bidiIsolate } from "@/lib/bidi";
+import { useSettings, type Settings } from "@/lib/settings";
 import { tvHover } from "@/lib/keyboard-navigation";
 import { Section, Segmented, ToggleRow } from "../shared";
 import { SettingRow, NotOnMac } from "../kit";
@@ -15,9 +16,13 @@ export function PickerTab() {
     <>
       <Section
         title={t("Picker layout")}
-        subtitle={t(
+        subtitle={`${t(
           "Condensed shows a top pick, quality tiles, and a drawer. Stremio is a flat list grouped by addon, no scoring.",
-        )}
+        )} ${bidiIsolate(
+          t(
+            "Table puts the picture and the filters at the side and every source in one list you sort by its headings.",
+          ),
+        )}`}
       >
         {/* The second column held the preview, which a Mac does not show. */}
         <div
@@ -78,15 +83,25 @@ export function PickerTab() {
         />
         <ToggleRow
           label={t("Show full descriptions")}
-          sub={
+          sub={`${
             isMacDesktop()
               ? t("Show complete addon descriptions in the Stremio picker and downloads.")
               : t(
                   "Show complete addon descriptions in the Stremio picker, downloads, and Big Picture.",
                 )
-          }
+          } ${bidiIsolate(
+            t(
+              "In Table it shows file names in full, and the addon's whole description where there is no file name.",
+            ),
+          )}`}
           value={settings.fullStreamDescription}
           onChange={(v) => update({ fullStreamDescription: v })}
+        />
+        <ToggleRow
+          label={t("Artwork behind the picker")}
+          sub={t("Shows the title's artwork behind the whole picker. Table only.")}
+          value={settings.pickerModernBackdrop}
+          onChange={(v) => update({ pickerModernBackdrop: v })}
         />
       </Section>
     </>
@@ -97,14 +112,15 @@ function PickerLayoutPicker({
   value,
   onChange,
 }: {
-  value: "condensed" | "stremio";
-  onChange: (v: "condensed" | "stremio") => void;
+  value: Settings["pickerLayout"];
+  onChange: (v: Settings["pickerLayout"]) => void;
 }) {
   const t = useT();
   const name = useId();
   const options = [
     { id: "condensed", label: t("Condensed") },
     { id: "stremio", label: t("Stremio") },
+    { id: "modern", label: t("Table") },
   ] as const;
 
   return (

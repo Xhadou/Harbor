@@ -5,6 +5,7 @@ import { parseKitsuId } from "@/lib/providers/kitsu";
 import { splitFranchiseDisplaySeason } from "@/lib/streams/anime-identity-core";
 import { lastPlayedEpisode } from "@/lib/resume";
 import { animeSeasonKey, matchPlayedEpisode, poolHasSeason } from "./anime-season-key";
+import { useSettings } from "@/lib/settings";
 
 export function useAnimePreferredSeason({
   episodes,
@@ -25,6 +26,7 @@ export function useAnimePreferredSeason({
   pmdbWatched?: Set<string>;
   mwVersion: number;
 }): string | null {
+  const { settings } = useSettings();
   return useMemo(() => {
     if (episodes.length === 0) return null;
     const local = createEpisodeProgressSnapshot();
@@ -98,6 +100,7 @@ export function useAnimePreferredSeason({
         pmdbWatched,
         ep.absoluteNumber,
         local,
+        true,
       );
       if (
         isCurrent &&
@@ -134,5 +137,15 @@ export function useAnimePreferredSeason({
     if (playedSeason != null) return String(playedSeason);
     return String(maxSeason);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [episodes, metaId, trackId, traktWatched, anilistWatched, malWatched, pmdbWatched, mwVersion]);
+  }, [
+    episodes,
+    metaId,
+    trackId,
+    traktWatched,
+    anilistWatched,
+    malWatched,
+    pmdbWatched,
+    mwVersion,
+    settings.animeWatchedThreshold,
+  ]);
 }

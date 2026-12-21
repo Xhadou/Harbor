@@ -103,6 +103,7 @@ function fixture(initialNuvioActive = true, nuvioSignedIn = true) {
     "@/lib/anime-detect": {
       detectAnimeForCw: async () => {},
     },
+    "@/lib/watched-threshold": { watchedThresholdForId: () => 90 },
     "@/lib/render-cause": { noteNotify: () => {} },
     "@/lib/nuvio/nuvio-playback": {
       fetchNuvioPlaybackItems: async () => providers.nuvio(),

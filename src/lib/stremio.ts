@@ -5,6 +5,7 @@ import { isNuvioProviderActive } from "@/lib/active-profile-id";
 import { collectAllNuvioItemIds } from "@/lib/nuvio/nuvio-client";
 import { sanitizeStremioLocalCw } from "@/lib/local-cw";
 import { manualWatchedState } from "@/lib/manual-watched";
+import { watchedThresholdForId } from "@/lib/watched-threshold";
 
 const API = "https://api.strem.io/api";
 
@@ -12,18 +13,26 @@ export const CW_FINISHED_RATIO = 0.9;
 /** Stremio's WATCHED_THRESHOLD_COEF: past this share a video counts as watched. */
 export const CW_WATCHED_RATIO = 0.7;
 
+type CwTitle = { id: string; isAnime?: boolean };
+
+/** The share past which a title is finished with: the viewer's own percentage once picked. */
+export function cwFinishedRatio(title: CwTitle): number {
+  return watchedThresholdForId(title.id, title.isAnime, CW_FINISHED_RATIO * 100) / 100;
+}
+
 /**
  * Whether a film is finished with, for Continue Watching. As Stremio does, a film counts as
  * watched past 70% but stays there to be finished until it is closed in its credits (90%).
  * Playback flags a film only past 70%, so a flagged film short of that was marked watched
- * by hand, and is done with too.
+ * by hand, and is done with too. A percentage picked in Settings replaces the 90%.
  */
 export function movieDoneWith(
   state: { timeOffset: number; flaggedWatched?: number },
   duration: number,
+  title: CwTitle,
 ): boolean {
   const ratio = duration > 0 ? state.timeOffset / duration : 0;
-  if (duration > 0 && ratio >= CW_FINISHED_RATIO) return true;
+  if (duration > 0 && ratio >= cwFinishedRatio(title)) return true;
   return (state.flaggedWatched ?? 0) > 0 && ratio < CW_WATCHED_RATIO;
 }
 
@@ -35,10 +44,11 @@ export function movieDoneWith(
  * beside low progress is never a rewatch.
  */
 export function localCwFlaggedWatched(
-  entry: { type: string; positionMs: number; durationMs: number },
+  entry: CwTitle & { type: string; positionMs: number; durationMs: number },
   markedWatched: boolean,
 ): 0 | 1 {
-  if (entry.durationMs > 0 && entry.positionMs / entry.durationMs >= CW_FINISHED_RATIO) return 1;
+  if (entry.durationMs > 0 && entry.positionMs / entry.durationMs >= cwFinishedRatio(entry))
+    return 1;
   return entry.type === "movie" && markedWatched ? 1 : 0;
 }
 
@@ -98,6 +108,14 @@ export function isAnimeCwItem(i: LibraryItem): boolean {
   return /^(kitsu|mal|anilist|anidb):/.test(i._id) || i.isAnime === true || isDetectedAnime(i._id);
 }
 
+function cwTitle(i: LibraryItem): CwTitle {
+  return { id: i._id, isAnime: i.isAnime };
+}
+
+export function cwItemFinishedRatio(i: LibraryItem): number {
+  return cwFinishedRatio(cwTitle(i));
+}
+
 export function episodeFromVideoId(
   videoId: string | undefined | null,
 ): { season: number; episode: number } | null {
@@ -136,12 +154,12 @@ export function cwMemberViaResume(i: LibraryItem): boolean {
   if (i.removed && !i.temp) return false;
   if (!i.state) return (resumeForItem(i)?.ms ?? 0) > 0;
   const duration = i.state.duration ?? 0;
-  if (i.type === "movie" && movieDoneWith(i.state, duration)) return false;
+  if (i.type === "movie" && movieDoneWith(i.state, duration, cwTitle(i))) return false;
   if (i.state.timeOffset > 0) return false;
   if ((i.state.flaggedWatched ?? 0) > 0) return false;
   const local = resumeForItem(i)?.ms ?? 0;
   if (local <= 0) return false;
-  if (duration > 0 && local / duration >= CW_FINISHED_RATIO) return false;
+  if (duration > 0 && local / duration >= cwItemFinishedRatio(i)) return false;
   return true;
 }
 
@@ -176,7 +194,7 @@ export function isCwMember(i: LibraryItem): boolean {
     const offset = i.state.timeOffset ?? 0;
     const duration = i.state.duration ?? 0;
     if (offset <= 0 || (i.state.flaggedWatched ?? 0) > 0) return false;
-    if (duration > 0 && offset / duration >= CW_FINISHED_RATIO) return false;
+    if (duration > 0 && offset / duration >= cwItemFinishedRatio(i)) return false;
     return true;
   }
   if (!i.state) {
@@ -184,7 +202,7 @@ export function isCwMember(i: LibraryItem): boolean {
     return local > 0;
   }
   const duration = i.state.duration ?? 0;
-  if (i.type === "movie" && movieDoneWith(i.state, duration)) return false;
+  if (i.type === "movie" && movieDoneWith(i.state, duration, cwTitle(i))) return false;
   if (i.state.timeOffset > 0) return true;
   if (i.state && i.state.season == null && i.state.video_id) {
     const se = episodeFromVideoId(i.state.video_id);
@@ -228,7 +246,7 @@ export function isCwMember(i: LibraryItem): boolean {
   }
   const local = resumeForItem(i)?.ms ?? 0;
   if (local <= 0) return false;
-  if (duration > 0 && local / duration >= CW_FINISHED_RATIO) return false;
+  if (duration > 0 && local / duration >= cwItemFinishedRatio(i)) return false;
   return true;
 }
 

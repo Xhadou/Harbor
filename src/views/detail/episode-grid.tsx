@@ -17,12 +17,15 @@ export function EpisodeGrid<T extends { number: number } = GridEpisode>({
   present,
   itemKey,
   markRatingSeasons = false,
+  openAt,
 }: {
   meta: Meta;
   episodes: T[];
   present?: (item: T) => GridEpisode;
   itemKey?: (item: T) => string;
   markRatingSeasons?: boolean;
+  /** The episode whose page shows until the viewer turns to another. */
+  openAt?: number;
   progressFor: (g: GridEpisode) => Progress;
   spoilerFor?: (g: GridEpisode) => SpoilerMask;
   onContextMenu?: (
@@ -45,7 +48,17 @@ export function EpisodeGrid<T extends { number: number } = GridEpisode>({
   const keyFor = (item: T | undefined) =>
     item ? (itemKey?.(item) ?? (item as unknown as GridEpisode).key) : "";
   const resetKey = `${sort}:${displayed.length}:${keyFor(displayed[0])}:${keyFor(displayed[displayed.length - 1])}`;
-  useEffect(() => setPage(0), [resetKey]);
+  const turnedRef = useRef(false);
+  const openPage =
+    openAt == null
+      ? 0
+      : Math.max(0, Math.floor(displayed.findIndex((e) => e.number === openAt) / PAGE_SIZE));
+  useEffect(() => {
+    turnedRef.current = false;
+  }, [resetKey]);
+  useEffect(() => {
+    if (!turnedRef.current) setPage(openPage);
+  }, [resetKey, openPage]);
 
   const pageCount = Math.max(1, Math.ceil(displayed.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount - 1);
@@ -56,6 +69,7 @@ export function EpisodeGrid<T extends { number: number } = GridEpisode>({
   );
 
   const change = (p: number) => {
+    turnedRef.current = true;
     setPage(p);
     requestAnimationFrame(() =>
       wrapRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),

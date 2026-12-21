@@ -1,15 +1,20 @@
-import { MessageCircle, Send } from "lucide-react";
+import { History, MessageCircle, Send, SmilePlus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { nameColor } from "@/lib/together/colors";
+import { groupOverlayMessages, overlayMessages } from "@/lib/together/chat-overlay-messages";
 import type { PanelCorner } from "@/lib/player-chrome";
 import type { ChatMessage } from "@/lib/together/provider";
-import type { Participant } from "@/lib/together/protocol";
+import { REACTION_EMOJI, type Participant, type ReactionEmoji } from "@/lib/together/protocol";
 import { useSelfIdentity } from "@/lib/together/use-self-identity";
 import { useT } from "@/lib/i18n";
+import { registerChatHistoryDismiss } from "@/lib/together/chat-history-dismiss";
+import { useSettings } from "@/lib/settings";
+import { SoftDiv } from "@/components/soft-swap";
 
-const RECENT_WINDOW_MS = 7000;
 const COMPOSE_TIMEOUT_MS = 4500;
-const GROUP_GAP_MS = 90_000;
+const STICK_TO_BOTTOM_PX = 24;
+/** The reaction row closes this long after the last tap. */
+const REACT_IDLE_MS = 5000;
 
 const CORNER_POSITION: Record<PanelCorner, string> = {
   "top-left": "top-20 left-6 items-start",
@@ -26,9 +31,12 @@ export function ChatOverlay({
   forceVisible,
   corner = "bottom-left",
   hidden = false,
+  onReact,
 }: {
   messages: ChatMessage[];
   onSend: (text: string) => void;
+  /** Present only when the relay passes reactions on. */
+  onReact?: (emoji: ReactionEmoji) => void;
   selfId: string;
   participants: Participant[];
   forceVisible: boolean;
@@ -39,9 +47,17 @@ export function ChatOverlay({
   const selfIdentity = useSelfIdentity();
   const [composing, setComposing] = useState(false);
   const [draft, setDraft] = useState("");
+  const { settings } = useSettings();
+  const keepHistoryOpen = settings.togetherChatHistoryOpen;
+  const [historyOpen, setHistoryOpen] = useState(keepHistoryOpen);
   const [tickNow, setTickNow] = useState(() => Date.now());
   const inputRef = useRef<HTMLInputElement>(null);
+  const [reacting, setReacting] = useState(false);
+  const [reactTouchedAt, setReactTouchedAt] = useState(0);
+  const firstReactionRef = useRef<HTMLButtonElement>(null);
   const composeTimer = useRef<number | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const stickToBottom = useRef(true);
 
   useEffect(() => {
     const id = window.setInterval(() => setTickNow(Date.now()), 1000);
@@ -69,6 +85,47 @@ export function ChatOverlay({
   }, [composing]);
 
   useEffect(() => {
+    setHistoryOpen(keepHistoryOpen);
+  }, [keepHistoryOpen]);
+
+  // A hidden overlay draws nothing, so it must not take an Escape/Back step.
+  useEffect(() => {
+    if (!historyOpen || keepHistoryOpen || hidden) return;
+    return registerChatHistoryDismiss(() => setHistoryOpen(false));
+  }, [historyOpen, keepHistoryOpen, hidden]);
+
+  useEffect(() => {
+    if (!reacting || hidden) return;
+    return registerChatHistoryDismiss(() => setReacting(false));
+  }, [reacting, hidden]);
+  useEffect(() => {
+    if (!reacting) return;
+    const id = window.setTimeout(() => setReacting(false), REACT_IDLE_MS);
+    return () => window.clearTimeout(id);
+  }, [reacting, reactTouchedAt]);
+  useEffect(() => {
+    if (!onReact) setReacting(false);
+  }, [onReact]);
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (!historyOpen || !el) return;
+    stickToBottom.current = true;
+    el.scrollTop = el.scrollHeight;
+  }, [historyOpen]);
+
+  // New messages follow the bottom only when the reader was already there.
+  // Keyed on the newest message: the stored chat is capped, so its length stops
+  // changing once the cap is reached.
+  const newest = messages.at(-1);
+  const newestKey = newest ? `${newest.from}-${newest.at}` : "";
+  useEffect(() => {
+    const el = listRef.current;
+    if (!historyOpen || !el || !stickToBottom.current) return;
+    el.scrollTop = el.scrollHeight;
+  }, [historyOpen, newestKey]);
+
+  useEffect(() => {
     if (!composing) return;
     if (composeTimer.current) window.clearTimeout(composeTimer.current);
     composeTimer.current = window.setTimeout(() => {
@@ -82,20 +139,13 @@ export function ChatOverlay({
     };
   }, [composing, draft]);
 
-  const recent = useMemo(
-    () => messages.filter((m) => tickNow - m.at < RECENT_WINDOW_MS).slice(-6),
-    [messages, tickNow],
+  const visible = useMemo(
+    () => overlayMessages(messages, tickNow, historyOpen),
+    [messages, tickNow, historyOpen],
   );
-  const grouped = useMemo(
-    () =>
-      recent.map((m, i) => {
-        const prev = recent[i - 1];
-        const isContinuation = !!prev && prev.from === m.from && m.at - prev.at < GROUP_GAP_MS;
-        return { message: m, isContinuation };
-      }),
-    [recent],
-  );
-  const showStream = recent.length > 0 || forceVisible || composing;
+  const grouped = useMemo(() => groupOverlayMessages(visible), [visible]);
+  const showStream = visible.length > 0 || forceVisible || composing || reacting;
+  const align = corner.endsWith("right") ? "items-end" : "items-start";
 
   const submit = () => {
     const txt = draft.trim();
@@ -112,20 +162,41 @@ export function ChatOverlay({
         showStream ? "opacity-100" : "opacity-0"
       }`}
     >
-      {grouped.map(({ message, isContinuation }) => {
-        const isSelf = message.from === selfId;
-        const ident = isSelf ? selfIdentity : participants.find((p) => p.id === message.from);
-        return (
-          <Bubble
-            key={`${message.from}-${message.at}`}
-            message={message}
-            isSelf={isSelf}
-            isContinuation={isContinuation}
-            avatar={ident?.avatar ?? null}
-            color={ident?.color ?? null}
-          />
-        );
-      })}
+      <SoftDiv
+        key={historyOpen ? "history" : "recent"}
+        ref={listRef}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          stickToBottom.current =
+            el.scrollHeight - el.scrollTop - el.clientHeight < STICK_TO_BOTTOM_PX;
+        }}
+        className={`max-w-full ${
+          historyOpen
+            ? "pointer-events-auto max-h-[45vh] overflow-y-scroll overscroll-contain pe-1"
+            : ""
+        }`}
+      >
+        {/* In the history an old message goes above the visible part, where a fading copy would show. */}
+        <div
+          data-leave={historyOpen ? "at-once" : undefined}
+          className={`flex max-w-full flex-col ${align}`}
+        >
+          {grouped.map(({ message, isContinuation }) => {
+            const isSelf = message.from === selfId;
+            const ident = isSelf ? selfIdentity : participants.find((p) => p.id === message.from);
+            return (
+              <Bubble
+                key={`${message.from}-${message.at}`}
+                message={message}
+                isSelf={isSelf}
+                isContinuation={isContinuation}
+                avatar={ident?.avatar ?? null}
+                color={ident?.color ?? null}
+              />
+            );
+          })}
+        </div>
+      </SoftDiv>
       {composing ? (
         <form
           onSubmit={(e) => {
@@ -152,16 +223,95 @@ export function ChatOverlay({
           </button>
         </form>
       ) : (
-        <button
-          onClick={() => {
-            setComposing(true);
-            setTimeout(() => inputRef.current?.focus(), 30);
-          }}
-          className="pointer-events-auto mt-3 inline-flex w-fit items-center gap-1.5 rounded-full border border-white/12 bg-black/45 px-3 py-1.5 text-[11.5px] font-semibold uppercase tracking-[0.18em] text-white/65 backdrop-blur-md transition-colors hover:bg-black/65 hover:text-white"
+        // From the right-hand corners the row runs leftwards, so opening the reactions moves nothing.
+        <div
+          className={`pointer-events-auto mt-3 flex items-center gap-1.5 ${
+            corner.endsWith("right") ? "flex-row-reverse" : ""
+          }`}
         >
-          <MessageCircle size={11} strokeWidth={2.4} />
-          {t("Press T")}
-        </button>
+          <button
+            onClick={() => {
+              setComposing(true);
+              setTimeout(() => inputRef.current?.focus(), 30);
+            }}
+            className="inline-flex w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/12 bg-black/45 px-3 py-1.5 text-[11.5px] font-semibold uppercase tracking-[0.18em] text-white/65 backdrop-blur-md transition-colors hover:bg-black/65 hover:text-white"
+          >
+            <MessageCircle size={11} strokeWidth={2.4} />
+            {t("Press T")}
+          </button>
+          {onReact && (
+            <button
+              onClick={() => {
+                setReacting((open) => !open);
+                setReactTouchedAt(Date.now());
+                setTimeout(() => firstReactionRef.current?.focus({ preventScroll: true }), 30);
+              }}
+              aria-expanded={reacting}
+              aria-label={t("React")}
+              title={t("React")}
+              className={`flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full border border-white/12 backdrop-blur-md transition-colors hover:bg-black/65 hover:text-white ${
+                reacting ? "bg-white/20 text-white" : "bg-black/45 text-white/65"
+              }`}
+            >
+              <SmilePlus size={13} strokeWidth={2.2} />
+            </button>
+          )}
+          {messages.length > 0 && (
+            <button
+              onClick={() => setHistoryOpen((open) => !open)}
+              aria-pressed={historyOpen}
+              aria-label={t("Chat history")}
+              title={t("Chat history")}
+              className={`flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full border border-white/12 backdrop-blur-md transition-colors hover:bg-black/65 hover:text-white ${
+                historyOpen ? "bg-white/20 text-white" : "bg-black/45 text-white/65"
+              }`}
+            >
+              <History size={12} strokeWidth={2.4} />
+            </button>
+          )}
+          {onReact && reacting && (
+            <SoftDiv
+              role="group"
+              aria-label={t("Reactions")}
+              onKeyDown={(e) => {
+                // Inside the row Space reacts with the focused button and the arrows move between them.
+                if (![" ", "ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+                e.stopPropagation();
+                // TV spatial navigation (a capture listener) may already have moved focus.
+                if (e.key === " " || e.defaultPrevented) return;
+                e.preventDefault();
+                const buttons = [...e.currentTarget.querySelectorAll("button")];
+                const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+                const last = buttons.length - 1;
+                const next =
+                  e.key === "Home"
+                    ? 0
+                    : e.key === "End"
+                      ? last
+                      : e.key === "ArrowLeft"
+                        ? Math.max(0, at - 1)
+                        : Math.min(last, at + 1);
+                buttons[next]?.focus();
+              }}
+              className="-my-0.5 flex shrink-0 items-center gap-0.5 rounded-full border border-white/12 bg-black/55 px-1 py-0.5 backdrop-blur-md animate-popover-in"
+            >
+              {REACTION_EMOJI.map((emoji, i) => (
+                <button
+                  key={emoji}
+                  ref={i === 0 ? firstReactionRef : undefined}
+                  onClick={() => {
+                    onReact(emoji);
+                    setReactTouchedAt(Date.now());
+                  }}
+                  aria-label={emoji}
+                  className="flex h-7 w-7 items-center justify-center rounded-full text-[17px] transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/70"
+                >
+                  {emoji}
+                </button>
+              ))}
+            </SoftDiv>
+          )}
+        </div>
       )}
     </div>
   );
@@ -183,18 +333,20 @@ function Bubble({
   const tint = color ?? nameColor(message.name);
   if (isContinuation) {
     return (
-      <div
+      <SoftDiv
+        data-arrives=""
         className={`pointer-events-auto flex max-w-full ${isSelf ? "self-end" : ""}`}
         style={{ marginTop: 2, paddingInlineStart: isSelf ? 0 : 32 }}
       >
         <span className="break-words rounded-2xl border border-white/10 bg-black/55 px-3 py-1.5 text-[13.5px] leading-snug text-white backdrop-blur-xl">
           {message.text}
         </span>
-      </div>
+      </SoftDiv>
     );
   }
   return (
-    <div
+    <SoftDiv
+      data-arrives=""
       className={`pointer-events-auto mt-1.5 flex max-w-full items-start gap-2 rounded-2xl border border-white/10 bg-black/55 px-3 py-1.5 backdrop-blur-xl ${
         isSelf ? "self-end" : ""
       }`}
@@ -217,6 +369,6 @@ function Bubble({
         </span>
         <span className="break-words text-[13.5px] leading-snug text-white">{message.text}</span>
       </div>
-    </div>
+    </SoftDiv>
   );
 }

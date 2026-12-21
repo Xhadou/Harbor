@@ -16,15 +16,42 @@ export type QueueItem = {
   addedAt: number;
 };
 
+/** An item that was played to its end from the queue. */
+export type QueueHistoryItem = QueueItem & { finishedAt: number };
+
+/** A show whose new episodes join the queue by themselves. */
+export type QueueShow = {
+  id: string;
+  meta: Meta;
+  imdbId?: string;
+  enabledAt: number;
+  checkedAt: number;
+  /** Episodes already queued, watched or taken out by hand ("season:episode"). */
+  handled: string[];
+};
+
+/** Opens the queue panel at the shows and finished items, for when nothing is queued. */
+export const QUEUE_OPEN_EVENT = "harbor:open-queue";
+
+const HISTORY_LIMIT = 20;
+
 const KEY = "harbor.queue.v1";
 const SLEEP_KEY = "harbor.queue.sleepAtEnd.v1";
 const RESUME_KEY = "harbor.queue.resumeItem.v1";
 
 const PREFIX = "harbor.queue.v2.";
 const MIGRATION_KEY = "harbor.queue.migration.v2";
-type QueueState = { items: QueueItem[]; resumeItemId: string | null; sleepAtEnd: boolean };
+type QueueState = {
+  items: QueueItem[];
+  history: QueueHistoryItem[];
+  shows: QueueShow[];
+  resumeItemId: string | null;
+  sleepAtEnd: boolean;
+};
 let scope: string | null | undefined;
 let items: QueueItem[] = [];
+let history: QueueHistoryItem[] = [];
+let shows: QueueShow[] = [];
 let resumeItemId: string | null = null;
 let sleepAtEnd = false;
 let playingKey: string | null = null;
@@ -75,6 +102,31 @@ function migrateLegacy(): void {
   }
 }
 
+function readHistory(value: unknown): QueueHistoryItem[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(
+      (entry: QueueHistoryItem | null) =>
+        typeof entry?.id === "string" &&
+        typeof entry.meta?.id === "string" &&
+        Number.isFinite(entry.finishedAt),
+    )
+    .slice(0, HISTORY_LIMIT);
+}
+
+function readShows(value: unknown): QueueShow[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(
+    (entry: QueueShow | null) =>
+      typeof entry?.id === "string" &&
+      typeof entry.meta?.id === "string" &&
+      canQueueNewEpisodes(entry.meta) &&
+      Number.isFinite(entry.enabledAt) &&
+      Number.isFinite(entry.checkedAt) &&
+      Array.isArray(entry.handled),
+  );
+}
+
 function syncScope(): string | null {
   const next = storeKey();
   if (scope === next) return next;
@@ -88,6 +140,8 @@ function syncScope(): string | null {
       if (parsed && Array.isArray(parsed.items)) {
         state = {
           items: parsed.items,
+          history: readHistory(parsed.history),
+          shows: readShows(parsed.shows),
           resumeItemId: typeof parsed.resumeItemId === "string" ? parsed.resumeItemId : null,
           sleepAtEnd: parsed.sleepAtEnd === true,
         };
@@ -97,6 +151,8 @@ function syncScope(): string | null {
     }
   }
   items = state?.items ?? [];
+  history = state?.history ?? [];
+  shows = state?.shows ?? [];
   resumeItemId = state?.resumeItemId ?? null;
   sleepAtEnd = state?.sleepAtEnd ?? false;
   return next;
@@ -104,7 +160,7 @@ function syncScope(): string | null {
 
 function persist(): void {
   if (!scope) return;
-  const state = { items, resumeItemId, sleepAtEnd };
+  const state: QueueState = { items, history, shows, resumeItemId, sleepAtEnd };
   cache.set(scope, state);
   persistCritical(scope, JSON.stringify(state));
   listeners.forEach((l) => l());
@@ -153,9 +209,127 @@ export function queueAdd(meta: Meta, episode?: PlayEpisode): void {
   persist();
 }
 
+/** The storage the queue is in now: one per profile, null while nobody is chosen. */
+export function queueScope(): string | null {
+  return syncScope();
+}
+
+export function canQueueNewEpisodes(meta: Pick<Meta, "type">): boolean {
+  return meta.type === "series" || meta.type === "anime";
+}
+
+export function getQueueShows(): QueueShow[] {
+  syncScope();
+  return shows;
+}
+
+export function useQueueShows(): QueueShow[] {
+  return useSyncExternalStore(subscribe, getQueueShows, getQueueShows);
+}
+
+/** The same show can be opened under another id (a TMDB row, an IMDb page). */
+export function queueShowFor(
+  list: QueueShow[],
+  meta: Pick<Meta, "id">,
+  imdbId?: string | null,
+): QueueShow | undefined {
+  const ids = new Set([meta.id, imdbId].filter(Boolean));
+  return list.find((entry) => ids.has(entry.meta.id) || (!!entry.imdbId && ids.has(entry.imdbId)));
+}
+
+export function toggleQueueShow(meta: Meta, imdbId?: string | null, now = Date.now()): void {
+  if (!syncScope() || !canQueueNewEpisodes(meta)) return;
+  const existing = queueShowFor(shows, meta, imdbId);
+  if (existing) {
+    shows = shows.filter((entry) => entry !== existing);
+  } else {
+    // An episode list saved now would only go stale, and it can be large.
+    const { videos: _videos, ...rest } = meta;
+    shows = [
+      ...shows,
+      {
+        id: rid(),
+        meta: rest,
+        ...(imdbId ? { imdbId } : {}),
+        enabledAt: now,
+        checkedAt: 0,
+        handled: [],
+      },
+    ];
+  }
+  persist();
+}
+
+export function removeQueueShow(id: string): void {
+  if (!syncScope() || !shows.some((entry) => entry.id === id)) return;
+  shows = shows.filter((entry) => entry.id !== id);
+  persist();
+}
+
+/** Each episode is offered once: a watched one is only noted, and one taken out by hand stays out. */
+export function applyQueueShowEpisodes(
+  owner: string,
+  showId: string,
+  candidates: { episode: PlayEpisode; watched: boolean }[],
+  now = Date.now(),
+): void {
+  if (syncScope() !== owner) return;
+  const show = shows.find((entry) => entry.id === showId);
+  if (!show) return;
+  const handled = new Set(show.handled);
+  for (const { episode, watched } of candidates) {
+    const key = `${episode.season}:${episode.episode}`;
+    if (handled.has(key)) continue;
+    handled.add(key);
+    const k = keyOf(show.meta, episode);
+    if (watched || items.some((entry) => keyOf(entry.meta, entry.episode) === k)) continue;
+    items = [...items, { id: rid(), meta: show.meta, episode, addedAt: now }];
+  }
+  shows = shows.map((entry) =>
+    entry === show ? { ...entry, checkedAt: now, handled: [...handled] } : entry,
+  );
+  persist();
+}
+
+function rememberTakenOut(removed: QueueItem[]): void {
+  shows = shows.map((show) => {
+    const keys = removed
+      .filter((item) => item.episode && queueShowFor([show], item.meta))
+      .map((item) => `${item.episode!.season}:${item.episode!.episode}`);
+    return keys.length ? { ...show, handled: [...new Set([...show.handled, ...keys])] } : show;
+  });
+}
+
+/** Moves an item that played to its end into the history. False when it is no longer queued. */
+export function queueFinish(id: string): boolean {
+  if (!syncScope()) return false;
+  const item = items.find((entry) => entry.id === id);
+  if (!item) return false;
+  rememberTakenOut([item]);
+  history = [{ ...item, id: rid(), finishedAt: Date.now() }, ...history].slice(0, HISTORY_LIMIT);
+  replaceQueueItems(items.filter((entry) => entry.id !== id));
+  return true;
+}
+
+export function queueHistoryClear(): void {
+  if (!syncScope() || history.length === 0) return;
+  history = [];
+  persist();
+}
+
+export function getQueueHistory(): QueueHistoryItem[] {
+  syncScope();
+  return history;
+}
+
+export function useQueueHistory(): QueueHistoryItem[] {
+  return useSyncExternalStore(subscribe, getQueueHistory, getQueueHistory);
+}
+
 export function queueRemove(id: string): void {
   if (!syncScope()) return;
   if (!items.some((item) => item.id === id)) return;
+  rememberTakenOut(items.filter((item) => item.id === id));
   replaceQueueItems(items.filter((item) => item.id !== id));
 }
 
@@ -170,6 +344,7 @@ export function queueToggle(meta: Meta, episode?: PlayEpisode): void {
 export function queueClear(): void {
   if (!syncScope()) return;
   if (items.length === 0 && !resumeItemId) return;
+  rememberTakenOut(items);
   resumeItemId = null;
   items = [];
   persist();

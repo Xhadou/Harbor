@@ -13,12 +13,14 @@ import { useT } from "@/lib/i18n";
 import { bidiLines } from "@/lib/bidi";
 import type { ScoredStream } from "@/lib/streams/types";
 import { EditionChip } from "./edition-chip";
+import { PlayedLastNote } from "./played-last-note";
 
 export function StremioRow({
   stream,
   failed,
   addonLogo,
   match = null,
+  playedLast = false,
   onPlay,
   download = false,
   downloadState = "idle",
@@ -28,6 +30,7 @@ export function StremioRow({
   failed: boolean;
   addonLogo: string | null;
   match?: "same" | "close" | null;
+  playedLast?: boolean;
   onPlay: () => void;
   download?: boolean;
   downloadState?: "idle" | "preparing" | "queued";
@@ -58,7 +61,7 @@ export function StremioRow({
   return (
     <div
       className={`mac-card mac-source-row flex items-stretch gap-5 rounded-2xl bg-elevated/40 p-5 ring-1 transition-colors ${
-        failed ? "ring-danger/40 bg-danger/5" : "ring-edge-soft/50"
+        failed ? "ring-danger/40 bg-danger/5" : playedLast ? "ring-accent/45" : "ring-edge-soft/50"
       }`}
     >
       <div
@@ -73,9 +76,14 @@ export function StremioRow({
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
         {mac ? (
-          <SourceFactsText stream={stream} from={addonName} />
+          <SourceFactsText
+            stream={stream}
+            from={addonName}
+            note={playedLast && <PlayedLastNote />}
+          />
         ) : (
           <>
+            {playedLast && <PlayedLastNote />}
             <p className="whitespace-pre-line text-[16px] font-semibold leading-snug text-ink [overflow-wrap:anywhere]">
               {bidiLines(headline)}
             </p>

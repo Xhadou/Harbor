@@ -42,6 +42,7 @@ function harness(
   const movieWatched = extra.movieWatched ?? new Set<string>();
   const noop = () => {};
   const mocks = {
+    "@/lib/watched-threshold": { watchedThreshold: () => 85, watchedThresholdForId: () => 85 },
     "@/lib/auth": { useAuth: () => ({ authKey: null }) },
     "@/lib/profiles": {
       useProfiles: () => ({ activeProfile: { id: "test" }, profiles: [] }),
@@ -72,6 +73,7 @@ function harness(
       library: async () => [],
       isAnimeCwItem: () => true,
       localCwFlaggedWatched,
+      cwItemFinishedRatio: () => 0.9,
     },
     "@/lib/movie-watched": {
       isMovieWatchedLocal: (id: string) => movieWatched.has(id),

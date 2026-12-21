@@ -2,6 +2,25 @@ const coverage: Record<string, string> = {
   "The update didn't download. Check your connection, then retry.":
     "Güncelleme indirilemedi. Bağlantınızı kontrol edip yeniden deneyin.",
   "Download from GitHub": "GitHub'dan indir",
+  "{name} lost connection. Waiting for them to come back…":
+    "{name} bağlantıyı kaybetti. Dönmesi bekleniyor…",
+  "When someone drops": "Biri düştüğünde",
+  "Keep playing": "Oynatmaya devam et",
+  "Always wait": "Her zaman bekle",
+  "Everyone else carries on": "Diğerleri izlemeye devam eder",
+  "Pauses and waits in rooms of up to 3 people": "En fazla 3 kişilik odalarda duraklatıp bekler",
+  "Pauses and waits up to 2 minutes for them to rejoin":
+    "Duraklatır ve dönmeleri için 2 dakikaya kadar bekler",
+  "Waiting for {names} to reconnect…": "{names} yeniden bağlanana kadar bekleniyor…",
+  "Rejoin watch party": "İzleme partisine yeniden katıl",
+  Rejoin: "Yeniden katıl",
+  "Update your relay to use this": "Bunu kullanmak için aktarıcını güncelle",
+  "Waiting for {names} to load…": "{names} yüklenene kadar bekleniyor…",
+  "Start when everyone is ready": "Herkes hazır olunca başlat",
+  "Counts down, then plays for the room": "Geri sayar, ardından oda için oynatır",
+  "Starting in {n}… Cancel": "{n} içinde başlıyor… İptal",
+  "Starting together in {n}…": "{n} saniye içinde birlikte başlıyor…",
+  "Waiting for {name} to load…": "{name} yüklenene kadar bekleniyor…",
   "Waiting for {name}…": "{name} bekleniyor…",
   "Keeping the source you were watching.": "İzlediğiniz kaynak korunuyor.",
   "Sound descriptions": "Ses açıklamaları",
@@ -380,6 +399,7 @@ const coverage: Record<string, string> = {
   "Shift + Arrows": "Shift + Ok tuşları",
   "Short {word} {n} seconds": "{word} {n} saniye kısa",
   "Show More info button": "Daha fazla bilgi düğmesini göster",
+  "Show addon names": "Eklenti adlarını göster",
   "Show a Minecraft card on your profile. Leave the username blank to hide it.":
     "Profilinizde bir Minecraft kartı gösterin. Kartı gizlemek için kullanıcı adını boş bırakın.",
   "Show a Minecraft card with your username": "Kullanıcı adınızla bir Minecraft kartı gösterin",
@@ -848,6 +868,23 @@ const coverage: Record<string, string> = {
     "Harbor'ın bilmediği sitelerde yayın bulan, seçtiğiniz depolardan yüklenen küçük betikler.",
   "When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start.":
     "Jenerik zamanı bilinmediğinde Sıradaki kartının bölüm bitmeden ne zaman görüneceği. Zaman biliniyorsa kart jenerik başladığında görünür.",
+  "Host options": "Oda sahibi seçenekleri",
+  "Only I control playback": "Oynatmayı yalnızca ben kontrol ederim",
+  "Guests can't play, pause or skip": "Konuklar oynatamaz, duraklatamaz veya atlayamaz",
+  "{name} locked playback": "{name} oynatmayı kilitledi",
+  "{name} unlocked playback": "{name} oynatma kilidini açtı",
+  "Only {name} can control playback": "Oynatmayı yalnızca {name} kontrol edebilir",
+  "{name} paused": "{name} duraklattı",
+  "{name} resumed": "{name} devam ettirdi",
+  "{name} skipped to {time}": "{name} {time} anına atladı",
+  "{name} skipped": "{name} atladı",
+  React: "Tepki ver",
+  Reactions: "Tepkiler",
+  " · loading": " · yükleniyor",
+  " · {n}s behind": " · {n} sn geride",
+  " · {n}s ahead": " · {n} sn önde",
+  "−{n}s": "−{n} sn",
+  "+{n}s": "+{n} sn",
 };
 
 export default coverage;

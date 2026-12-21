@@ -89,6 +89,7 @@ function harness() {
         },
         persistCritical() {},
       };
+    if (file === "watched-threshold") return { watchedThresholdForId: () => 92 };
     if (file === "player/playback-history-source") return playbackHistorySource;
     const mod = { exports: {} };
     cache.set(file, mod.exports);

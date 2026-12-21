@@ -13,6 +13,7 @@ export type HomeRowCustomization = {
   playButtonSquare?: boolean;
   secondaryMoreInfo?: boolean;
   cwTop?: boolean;
+  addonNames?: boolean;
 };
 
 export function applyHomeRowCustomization(
@@ -119,6 +120,22 @@ export function toggleCwTop(custom: HomeRowCustomization): HomeRowCustomization 
   return { ...custom, cwTop: !custom.cwTop };
 }
 
+export function toggleAddonNames(custom: HomeRowCustomization): HomeRowCustomization {
+  return { ...custom, addonNames: !custom.addonNames };
+}
+
+/** The addon name to show beside a row's title, or null when there is nothing to add. */
+export function homeRowAddonLabel(
+  row: Pick<HomeRow, "addonName">,
+  title: string,
+  show: boolean,
+): string | null {
+  const name = row.addonName?.trim();
+  if (!show || !name) return null;
+  // "Trakt Trending" from the addon "Trakt" already says where it comes from.
+  return title.toLowerCase().includes(name.toLowerCase()) ? null : name;
+}
+
 /**
  * Moves Home's own list rows to collection rows: clears `listRows` and renames
  * each `list-<id>` key in the order, hidden, renamed, numbered and hero
@@ -152,5 +169,6 @@ export function resetHomeRows(): HomeRowCustomization {
     playButtonSquare: false,
     secondaryMoreInfo: false,
     cwTop: false,
+    addonNames: false,
   };
 }

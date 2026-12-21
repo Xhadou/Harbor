@@ -1,5 +1,6 @@
 import reviews from "./ja/reviews";
 import playOrders from "./ja/play-orders";
+import pickerModern from "./ja/picker-modern";
 import customArtwork from "./ja/custom-artwork";
 import torrentDialog from "./ja/torrent-dialog";
 import warhammerUniverse from "./ja/warhammer-universe";
@@ -14,6 +15,7 @@ import sportsHub from "./ja/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./ja/settings-refinements";
+import watching from "./ja/watching";
 import addons from "./ja/addons";
 import appFill from "./ja/app-fill";
 import awards from "./ja/awards";
@@ -53,6 +55,7 @@ import plugins from "./ja/plugins";
 import brands from "./ja/brands";
 import bpSports from "./ja/bp-sports";
 import queueBasket from "./ja/queue-basket";
+import smartPicture from "./ja/smart-picture";
 import liveWeb from "./ja/live-web";
 
 import nytTv from "./ja/nyt-tv";
@@ -119,9 +122,12 @@ const ja: Record<string, string> = {
   ...nytTv,
   ...customArtwork,
   ...playOrders,
+  ...pickerModern,
   ...reviews,
   ...queueBasket,
+  ...smartPicture,
   ...liveWeb,
+  ...watching,
 };
 
 export default ja;

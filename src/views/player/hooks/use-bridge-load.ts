@@ -11,6 +11,7 @@ import { releaseStreamProxy, retainStreamProxy } from "@/lib/stream-proxy";
 import { playerLoadIdentity } from "@/lib/player/load-identity";
 import { isPlaybackActorCurrent } from "@/lib/playback-history";
 import { initialTrackSelector } from "@/lib/player/track-preferences";
+import { isAnimePlayback, watchedThreshold } from "@/lib/watched-threshold";
 
 const RESUME_PROMPT_MIN_SEC = 30;
 // Same ratio that marks an episode watched (PLAYBACK_FINISH_RATIO), so anything still unwatched resumes.
@@ -50,6 +51,10 @@ export function useBridgeLoad(params: {
   } = params;
 
   const { settings } = useSettings();
+  // A ref: a new percentage must not reload the video that is playing.
+  const restartRatioRef = useRef(RESTART_THRESHOLD);
+  restartRatioRef.current =
+    watchedThreshold(settings, isAnimePlayback(src), RESTART_THRESHOLD * 100) / 100;
   const resumePromptRef = useRef(settings.resumePrompt);
   resumePromptRef.current = settings.resumePrompt;
   const resumePlaybackRef = useRef(settings.resumePlayback);
@@ -114,6 +119,7 @@ export function useBridgeLoad(params: {
             season,
             episode,
             openingVid,
+            finishRatio: restartRatioRef.current,
           });
       let resolved: Awaited<typeof resumePromise>;
       try {
@@ -127,7 +133,7 @@ export function useBridgeLoad(params: {
       const runtimeMin = src.episode?.runtime ?? null;
       const durationMs = runtimeMin && runtimeMin > 0 ? runtimeMin * 60_000 : 0;
       const finishedNearEnd =
-        resolved.finished || (durationMs > 0 && startMs / durationMs >= RESTART_THRESHOLD);
+        resolved.finished || (durationMs > 0 && startMs / durationMs >= restartRatioRef.current);
       // A source replacement (for example a home-server quality switch) carries
       // an explicit position and must preserve it regardless of the user's
       // automatic resume preference. That preference only governs stored resume

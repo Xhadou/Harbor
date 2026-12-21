@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
-import { movieDoneWith, CW_FINISHED_RATIO } from "../src/lib/stremio";
+import { cwFinishedRatio, movieDoneWith } from "../src/lib/stremio";
 
 type Place = { ms: number; t: number; pct?: number };
 type Card = { type: string; positionMs: number; durationMs: number; t: number };
@@ -21,7 +21,8 @@ function harness() {
       readResumeEntry: (id: string) => films.get(id) ?? null,
       lastPlayedEpisode: (id: string) => shows.get(id) ?? null,
     },
-    "./stremio": { movieDoneWith, CW_FINISHED_RATIO },
+    "./stremio": { cwFinishedRatio, movieDoneWith },
+    "./watched-threshold": { isAnimeTitle: () => false },
   };
   const output = ts.transpileModule(readFileSync("src/lib/smart-play.ts", "utf8"), {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },

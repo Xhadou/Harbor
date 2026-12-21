@@ -457,8 +457,6 @@ const settings: Record<string, string> = {
     "اختر مظهرًا. يتحدّث كل لون وكل سطح فورًا.",
   "Pick a source once and Harbor keeps playing the rest of that season from the same release, no re-picking. Works best with a debrid season pack. For anime it locks the whole series to that release.":
     "اختر مصدرًا مرة واحدة وسيواصل Harbor تشغيل بقية ذلك الموسم من الإصدار نفسه، دون إعادة اختيار. يعمل بأفضل صورة مع حزمة موسم debrid. أما بالنسبة للأنمي، فيقفل المسلسل بأكمله على ذلك الإصدار.",
-  "Pick up partly-watched episodes and movies at your saved spot. Anything watched past 80% always restarts. Turn this off to always start from the beginning, handy if you rewatch shows.":
-    "تابع الحلقات والأفلام المُشاهَدة جزئيًا من موضعك المحفوظ. أي شيء تمت مشاهدة أكثر من 80% منه يُعاد تشغيله من البداية دائمًا. عطّل هذا الخيار لتبدأ من البداية دائمًا، وهو مفيد إذا كنت تعيد مشاهدة المسلسلات.",
   "Pick which audio and subtitle languages Harbor reaches for first.":
     "اختر لغتي الصوت والترجمة اللتين يلجأ إليهما Harbor أولًا.",
   "Pick which score anime cards show. IMDb falls back to MAL when a title has no IMDb rating yet.":

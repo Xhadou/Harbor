@@ -8,6 +8,7 @@ import {
   Eraser,
   Eye,
   Layers,
+  LayoutTemplate,
   ListTree,
   Pencil,
   SlidersHorizontal,
@@ -19,11 +20,18 @@ import {
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { useT } from "@/lib/i18n";
 import { ANIME4K_MODES } from "@/lib/player/anime4k-modes";
-import { moreMenuRows, type MoreMenuAction, type MoreMenuRow } from "@/lib/player/more-menu-rows";
+import {
+  moreMenuRows,
+  withLayoutRow,
+  type MoreMenuAction,
+  type MoreMenuRow,
+} from "@/lib/player/more-menu-rows";
+import { setLayoutEditorOpen } from "@/lib/player/layout-editor";
 import { watchEscape, watchOutsideMouseDown } from "@/lib/player/overlay-dismiss";
 import { SHADER_CATALOG } from "@/lib/player/shader-catalog";
 import type { PlayerControlId } from "@/lib/player-chrome";
 import { useSettings } from "@/lib/settings";
+import { smartPictureOn } from "@/views/player/hooks/use-anime4k";
 import { CROP_PRESETS } from "@/views/player/hooks/use-video-fill";
 import type { ControlContext } from "./control-renderer";
 import { ProgressRing } from "./download-button";
@@ -45,6 +53,7 @@ const ROW_ICONS: Record<string, LucideIcon> = {
   draw: Pencil,
   "draw-clear": Eraser,
   "draw-hide-others": Eye,
+  "edit-layout": LayoutTemplate,
 };
 
 const DOWNLOAD_ICONS: Partial<Record<MoreMenuAction["kind"], LucideIcon>> = {
@@ -109,27 +118,30 @@ export function MoreMenu({
 
   const crop = CROP_PRESETS.find((m) => m.id === (ctx.cropMode ?? "fit"));
   const anime4k = ANIME4K_MODES.find((m) => m.id === ctx.anime4kMode);
-  const rows = moreMenuRows(controls, {
-    engine: ctx.engine,
-    isLiveChannel: ctx.isLiveChannel,
-    hasChapters: ctx.snap.chapters.some((c) => Number.isFinite(c.startSec)),
-    canCrop: !!ctx.onCropMode,
-    cropLabel: crop && crop.id !== "fit" ? t(crop.label) : null,
-    canShade: !!ctx.onAnime4kMode,
-    anime4kAvailable: !!ctx.anime4kAvailable,
-    anime4kLabel: anime4k ? t(anime4k.label) : null,
-    hasInstalledShaders: SHADER_CATALOG.some((e) => settings.playerShaders?.[e.id]?.dir),
-    download,
-    canDownload: !!(
-      ctx.onDownloadStart &&
-      ctx.onDownloadCancel &&
-      ctx.onDownloadReveal &&
-      onDownloadReset
-    ),
-    showDraw: ctx.showDraw,
-    drawMode: ctx.drawMode,
-    hideOthersDrawings: ctx.hideOthersDrawings,
-  });
+  const rows = withLayoutRow(
+    moreMenuRows(controls, {
+      engine: ctx.engine,
+      isLiveChannel: ctx.isLiveChannel,
+      hasChapters: ctx.snap.chapters.some((c) => Number.isFinite(c.startSec)),
+      canCrop: !!ctx.onCropMode,
+      cropLabel: crop && crop.id !== "fit" ? t(crop.label) : null,
+      canShade: !!ctx.onAnime4kMode,
+      anime4kAvailable: !!ctx.anime4kAvailable,
+      anime4kLabel: anime4k ? t(anime4k.label) : null,
+      hasInstalledShaders: SHADER_CATALOG.some((e) => settings.playerShaders?.[e.id]?.dir),
+      smartPicture: smartPictureOn(settings),
+      download,
+      canDownload: !!(
+        ctx.onDownloadStart &&
+        ctx.onDownloadCancel &&
+        ctx.onDownloadReveal &&
+        onDownloadReset
+      ),
+      showDraw: ctx.showDraw,
+      drawMode: ctx.drawMode,
+      hideOthersDrawings: ctx.hideOthersDrawings,
+    }),
+  );
 
   if (rows.length === 0 && !ctx.editing) return null;
 
@@ -163,6 +175,9 @@ export function MoreMenu({
         break;
       case "draw-hide-others":
         ctx.onToggleHideOthers();
+        break;
+      case "edit-layout":
+        setLayoutEditorOpen(true);
         break;
     }
     setOpen(false);

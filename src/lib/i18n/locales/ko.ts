@@ -1,5 +1,6 @@
 import reviews from "./ko/reviews";
 import playOrders from "./ko/play-orders";
+import pickerModern from "./ko/picker-modern";
 import customArtwork from "./ko/custom-artwork";
 import torrentDialog from "./ko/torrent-dialog";
 import warhammerUniverse from "./ko/warhammer-universe";
@@ -14,6 +15,7 @@ import sportsHub from "./ko/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./ko/settings-refinements";
+import watching from "./ko/watching";
 import coverage from "./ko/coverage";
 import subtitles from "./ko/subtitles";
 import newStrings from "./ko/new-strings";
@@ -35,6 +37,7 @@ import plugins from "./ko/plugins";
 import brands from "./ko/brands";
 import bpSports from "./ko/bp-sports";
 import queueBasket from "./ko/queue-basket";
+import smartPicture from "./ko/smart-picture";
 import liveWeb from "./ko/live-web";
 
 import nytTv from "./ko/nyt-tv";
@@ -83,9 +86,12 @@ const ko: Record<string, string> = {
   ...nytTv,
   ...customArtwork,
   ...playOrders,
+  ...pickerModern,
   ...reviews,
   ...queueBasket,
+  ...smartPicture,
   ...liveWeb,
+  ...watching,
 };
 
 export default ko;

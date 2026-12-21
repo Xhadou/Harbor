@@ -1548,6 +1548,11 @@ const newStrings: Record<string, string> = {
   "Saudi Super Cup": "सऊदी सुपर कप",
   "Iraq Stars League": "इराक़ स्टार्स लीग",
   "Jordanian Pro League": "जॉर्डन प्रो लीग",
+  "Playback console": "प्लेबैक कंसोल",
+  "Problems only": "केवल समस्याएँ",
+  "Type an mpv option, or help": "mpv का कोई विकल्प लिखें, या help",
+  "Not a command. Type help for examples.": "यह कमांड नहीं है। उदाहरणों के लिए help लिखें।",
+  "Next season": "अगला सीज़न",
 };
 
 export default newStrings;

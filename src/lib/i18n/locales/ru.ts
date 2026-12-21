@@ -1,5 +1,6 @@
 import reviews from "./ru/reviews";
 import playOrders from "./ru/play-orders";
+import pickerModern from "./ru/picker-modern";
 import customArtwork from "./ru/custom-artwork";
 import torrentDialog from "./ru/torrent-dialog";
 import warhammerUniverse from "./ru/warhammer-universe";
@@ -14,6 +15,7 @@ import sportsHub from "./ru/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./ru/settings-refinements";
+import watching from "./ru/watching";
 import gap from "./ru/gap";
 import updateChannel from "./ru/update-channel";
 import coverage from "./ru/coverage";
@@ -62,6 +64,7 @@ import plugins from "./ru/plugins";
 import brands from "./ru/brands";
 import bpSports from "./ru/bp-sports";
 import queueBasket from "./ru/queue-basket";
+import smartPicture from "./ru/smart-picture";
 import liveWeb from "./ru/live-web";
 
 import nytTv from "./ru/nyt-tv";
@@ -136,9 +139,12 @@ const ru: Record<string, string> = {
   ...nytTv,
   ...customArtwork,
   ...playOrders,
+  ...pickerModern,
   ...reviews,
   ...queueBasket,
+  ...smartPicture,
   ...liveWeb,
+  ...watching,
 };
 
 export default ru;

@@ -11,6 +11,7 @@ export type MoreMenuAction =
   | { kind: "draw-toggle" }
   | { kind: "draw-clear" }
   | { kind: "draw-hide-others" }
+  | { kind: "edit-layout" }
   | { kind: "none" };
 
 export type MoreMenuRow = {
@@ -38,6 +39,8 @@ export type MoreMenuState = {
   /** Set when an Anime4K mode is forced on. */
   anime4kLabel: string | null;
   hasInstalledShaders: boolean;
+  /** Smart picture picks the shaders, so both shader menus show its choice instead. */
+  smartPicture?: boolean;
   download: DownloadStatus | undefined;
   canDownload: boolean;
   showDraw: boolean;
@@ -87,9 +90,14 @@ function rowsFor(control: PlayerControlId, s: MoreMenuState): MoreMenuRow[] {
       return mpv && s.canCrop ? [panel("picture", "Picture and aspect ratio", s.cropLabel)] : [];
     case "anime4k-menu":
       return mpv && s.canShade && s.anime4kAvailable
-        ? [panel("anime4k", "Anime4K", s.anime4kLabel)]
+        ? [
+            s.smartPicture
+              ? panel("anime4k", "Smart picture")
+              : panel("anime4k", "Anime4K", s.anime4kLabel),
+          ]
         : [];
     case "shader-menu":
+      if (mpv && s.canShade && s.smartPicture) return [panel("shaders", "Smart picture")];
       if (!mpv || !s.canShade || !(s.anime4kAvailable || s.hasInstalledShaders)) return [];
       return [panel("shaders", s.anime4kAvailable ? "Anime4K and shaders" : "Shaders")];
     case "screenshot":
@@ -144,4 +152,18 @@ export function moreMenuRows(
   s: MoreMenuState,
 ): MoreMenuRow[] {
   return controls.flatMap((control) => rowsFor(control, s));
+}
+
+/** The menu's own last row: the layout editor, once the menu has anything else to show. */
+export function withLayoutRow(rows: MoreMenuRow[]): MoreMenuRow[] {
+  if (rows.length === 0) return rows;
+  return [
+    ...rows,
+    {
+      key: "edit-layout",
+      group: "actions",
+      label: "Edit player layout",
+      action: { kind: "edit-layout" },
+    },
+  ];
 }

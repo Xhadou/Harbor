@@ -254,3 +254,56 @@ test("outgoing anime tracker sync uses its own resolved ID and reaches both trac
     ],
   );
 });
+
+test("anime tracker sync keeps its 70% cut-off until a percentage is picked", async () => {
+  for (const [threshold, synced] of [
+    [null, true],
+    [85, false],
+  ] as const) {
+    const h = resumeAutosaveHarness();
+    h.enableAnimeSync(threshold);
+    const p = playbackParams();
+    p.src.meta.id = "tmdb:tv:100";
+    h.render(p);
+    h.render({
+      ...p,
+      snap: { ...p.snap, status: "playing", positionSec: 2700, durationSec: 3600 },
+    });
+    h.clock(2700);
+    h.clock(0);
+    h.render(playbackParams(2, 1, { resolvedImdbId: "tt200" }));
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.equal(h.trackerProgress.length > 0, synced, `threshold ${threshold}`);
+    assert.equal(h.trackerStatus.length > 0, !synced, `threshold ${threshold}`);
+  }
+});
+
+test("an episode short of the picked percentage keeps its place, one past it is finished", () => {
+  for (const [threshold, position, finished] of [
+    [95, 3300, false],
+    [95, 3450, true],
+    [60, 2100, false],
+    [60, 2200, true],
+    [null, 3060, false],
+    [null, 3300, true],
+  ] as const) {
+    const h = resumeAutosaveHarness();
+    h.enableAnimeSync(threshold);
+    const p = playbackParams();
+    h.render(p);
+    h.render({
+      ...p,
+      snap: { ...p.snap, status: "playing", positionSec: position, durationSec: 3600 },
+    });
+    h.clock(position);
+    h.tick();
+    const label = `${threshold} at ${position}`;
+    assert.equal(h.cleared.length > 0, finished, label);
+    assert.equal(
+      h.writes.some((write) => write[1] === position * 1000),
+      !finished,
+      label,
+    );
+  }
+});

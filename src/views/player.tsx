@@ -1,5 +1,5 @@
 import { WheelVolume, type WheelSample } from "@/lib/player/wheel-volume";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { writePlayerPrefs } from "@/lib/player-prefs";
 import { nextAudioTrack, stepSubFontSize, trackDisplayName } from "@/lib/player/track-cycle";
 import { SportsDockControls } from "./sports/dock-controls";
@@ -19,6 +19,7 @@ import { nameColor } from "@/lib/together/colors";
 import { useTogether } from "@/lib/together/provider";
 import { buildPlayInvite } from "@/lib/together/build-invite";
 import { useView, type PlayerSrc, type PlayEpisode } from "@/lib/view";
+import { configuredWatchedThreshold, isAnimePlayback } from "@/lib/watched-threshold";
 import { useQueue, useSleepAtEnd, queueItemAfter, setQueuePlaying } from "@/lib/queue";
 import { useSkipSegments, useAdSegments } from "@/lib/skip-intro";
 import { withinAdWindow } from "@/lib/ad-report/window";
@@ -59,8 +60,15 @@ import { usePlayerWatched } from "./player/hooks/use-player-watched";
 import { useHoldSpeed } from "./player/hooks/use-hold-speed";
 import { EXTERNAL_PLAYER_CLOSED_EVENT } from "@/lib/player/external-mpv";
 import { useRoomSync } from "./player/hooks/use-room-sync";
+import { setHostMove } from "@/lib/together/host-move";
+import { playbackKey } from "@/lib/together/client";
+import { useRoomActivityNotice } from "./player/hooks/use-room-activity-notice";
+import { useFloatingReactions } from "./player/hooks/use-floating-reactions";
+import { createReactionLimiter } from "@/lib/together/reactions";
+import { RELAY_SOCIAL_VERSION, type ReactionEmoji } from "@/lib/together/protocol";
 import { useHostSource } from "./player/hooks/use-host-source";
 import { useLobbyGate } from "./player/hooks/use-lobby-gate";
+import type { RoomSyncPillNotice } from "./player/room-sync-pill";
 import { hostSourceMatchesMedia } from "@/lib/together/room-derive";
 import { useLiveChannelOverlay } from "./player/hooks/use-live-channel-overlay";
 import { useStreamSwitcher } from "./player/hooks/use-stream-switcher";
@@ -97,6 +105,8 @@ import { usePlaybackPresence } from "./player/hooks/use-playback-presence";
 import { usePlayerExit } from "./player/hooks/use-player-exit";
 import { usePendingSeekApply } from "./player/hooks/use-pending-seek-apply";
 import { usePlayerHotkeys } from "./player/hooks/use-player-hotkeys";
+import { usePlayerOsd } from "./player/hooks/use-player-osd";
+import type { ActionFeedback } from "@/components/player/action-indicator";
 import { clearMediaControls, updateMediaControls } from "@/lib/media-session";
 import { usePlayerMedia } from "./player/hooks/use-player-media";
 import { useTrickplay } from "./player/hooks/use-trickplay";
@@ -107,7 +117,8 @@ import { useBridgeLoad } from "./player/hooks/use-bridge-load";
 import { useSportsDockSurface } from "./player/hooks/use-sports-dock-surface";
 import { useVideoFill } from "./player/hooks/use-video-fill";
 import { useLivePictureEq } from "./player/hooks/use-live-picture-eq";
-import { useAnime4k } from "./player/hooks/use-anime4k";
+import { smartPictureOn, useAnime4k } from "./player/hooks/use-anime4k";
+import { useSmartPicture } from "./player/hooks/use-smart-picture";
 import { useSdrBoostGate } from "./player/hooks/use-sdr-boost-gate";
 import { PlayerOverlayLayers, type PlayerOverlayLayersProps } from "./player/player-overlay-layers";
 import { StillWatchingPrompt } from "./player/still-watching-prompt";
@@ -129,6 +140,10 @@ import { PlayerInteractionLockControls } from "@/components/player/player-intera
 import { usePlayerInteractionLock } from "./player/hooks/use-player-interaction-lock";
 import { isNextAired } from "@/lib/cw-resurface";
 import { exitAnyFullscreen } from "@/lib/fullscreen-state";
+import { dismissChatHistory } from "@/lib/together/chat-history-dismiss";
+import { setLayoutEditorOpen, useLayoutEditorOpen } from "@/lib/player/layout-editor";
+
+const InPlayerLayoutEditor = lazy(() => import("./settings/player-layout-panel/in-player-editor"));
 
 /** `leaving`: closed, and kept a moment to fade out over the page (lib/player-leave.ts). */
 export function PlayerView({ src, leaving = false }: { src: PlayerSrc; leaving?: boolean }) {
@@ -167,6 +182,8 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
   const isKid = useActiveKid() != null;
   const t = useT();
   const chromeTheme = resolveChromeTheme(settings.playerChromeTheme);
+  const layoutEditorOpen = useLayoutEditorOpen();
+  useEffect(() => () => setLayoutEditorOpen(false), []);
   useEffect(() => {
     const root = document.documentElement;
     if (!settings.playerMenuBlack) {
@@ -203,6 +220,10 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     participantLocations,
     startRoom,
     hostSource,
+    sendStatus,
+    sendReaction,
+    onReaction,
+    setActivePlayback,
   } = useTogether();
   const stageRef = useRef<HTMLDivElement>(null);
   const refreshDockGeometry = useCallback(
@@ -344,6 +365,8 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
   const canControl = !inRoom || hasStarted;
   const guestPickRef = useRef(settings.togetherGuestsPick);
   guestPickRef.current = settings.togetherGuestsPick;
+  const hostOnlyRef = useRef(settings.togetherHostOnlyControls);
+  hostOnlyRef.current = settings.togetherHostOnlyControls;
 
   usePauseOnInactive({ bridgeRef, snapRef });
 
@@ -424,7 +447,12 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     setAutoNextCancelled(false);
   }, [src.url]);
 
-  const startedNearEndRef = useStartedNearEnd(src.url, snap.status, snap.durationSec);
+  const startedNearEndRef = useStartedNearEnd(
+    src.url,
+    snap.status,
+    snap.durationSec,
+    configuredWatchedThreshold(settings, isAnimePlayback(src)),
+  );
 
   const queue = useQueue();
   const queueSessionAvailable = queueSessionIndex(src, queue) >= 0;
@@ -491,7 +519,6 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
   const ab = useAbLoop({
     bridgeRef,
     durationSec: snap.durationSec,
-    enabled: quickToolsEnabled,
     resetKey: src.url,
   });
   const sleep = useSleepTimer({
@@ -594,6 +621,7 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     liveStreamRef,
     snap,
     guestPickRef,
+    hostOnlyRef,
     publishState,
   });
   const guestHostSource =
@@ -626,9 +654,11 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     snapRef,
     hostSourceRef,
     guestPickRef,
+    hostOnlyRef,
     publishState,
   });
 
+  const stayInRoomRef = useRef(false);
   const { closePlayer, onStubEject } = usePlayerExit({
     src: activeMediaSrc,
     season,
@@ -648,22 +678,29 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     clearInvite,
     exitPlayback,
     openPicker,
+    stayInRoomRef,
   });
   closePlayerRef.current = () => void closePlayer();
   // Leaving for another title must go through the same teardown as exiting
   // playback: snapshot, resume, cast, PiP, room and fullscreen, then the picker.
   const playFromEndScreen = useCallback(
     (meta: Parameters<typeof openPicker>[0]) => {
-      void closePlayer().finally(() => openPicker(meta, undefined, { autoPlay: true }));
+      stayInRoomRef.current = true;
+      if (inRoom && isHost) setHostMove("armed", playbackKey(src.meta.id, src.episode));
+      void closePlayer().finally(() => {
+        stayInRoomRef.current = false;
+        openPicker(meta, undefined, { autoPlay: true });
+      });
     },
-    [closePlayer, openPicker],
+    [closePlayer, openPicker, inRoom, isHost, src.meta.id, src.episode],
   );
   const endScreen = useEndScreen({
     src,
     snap,
     enabled: !docked && !pipMode && !src.pipDocked,
     leadSec: settings.endScreenLeadSec,
-    countdownSec: settings.endScreenCountdownSec,
+    // In a room only the host's choice moves everyone; guests wait for it.
+    countdownSec: inRoom && !isHost ? 0 : settings.endScreenCountdownSec,
     onZero: settings.endScreenOnZero,
     tmdbKey: settings.tmdbKey,
     isLive: isLiveLike,
@@ -699,6 +736,7 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     if (leaving) return;
     const onLocalBack = (e: Event) => {
       e.preventDefault();
+      if (dismissChatHistory()) return;
       void backFromPlayer();
     };
     window.addEventListener("harbor:local-back", onLocalBack);
@@ -713,6 +751,7 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     wrap: true,
     arrows: chromeVisible && !pipMode,
     onBack: () => {
+      if (dismissChatHistory()) return true;
       void backFromPlayer();
       return true;
     },
@@ -832,7 +871,18 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     !liveOverlay.isLive &&
     settings.playerEngine !== "auto";
 
-  const { inRoomRef, isHostRef, initialSyncDoneRef } = useRoomSync({
+  const {
+    inRoomRef,
+    isHostRef,
+    initialSyncDoneRef,
+    startTogether,
+    syncNotice,
+    waitingFor,
+    skipWaiting,
+    keepWatching,
+    activity: roomActivity,
+    noteLocalAction,
+  } = useRoomSync({
     inRoom,
     isHost,
     hasStarted,
@@ -845,14 +895,23 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     bridgeRef,
     hostSourceRef,
     guestPickRef,
+    hostOnlyRef,
     publishState,
     onIncomingState,
     onIncomingCommand,
     markReady,
+    sendStatus,
+    claimHost,
+    dropPolicy: settings.togetherDropPolicy,
     suppressOutgoingFor,
     setForeignNotice,
     cast: cast.sync,
   });
+  const activeKey = playbackKey(src.meta.id, src.episode);
+  useEffect(() => {
+    setActivePlayback(activeKey);
+    return () => setActivePlayback(null);
+  }, [activeKey, setActivePlayback]);
 
   const lobby = useLobbyGate({
     inRoom,
@@ -861,10 +920,94 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     setHasStarted,
     roomSnapshot,
     startRoom,
+    startTogether,
+    autoStart: settings.togetherAutoStart,
     suppressOutgoingFor,
     bridgeRef,
     initialSyncDoneRef,
     mediaKey: `${src.meta.id}|${src.episode?.season ?? ""}|${src.episode?.episode ?? ""}`,
+  });
+
+  const roomSyncNotice = useMemo<{
+    notice: RoomSyncPillNotice;
+    onKeepWatching?: () => void;
+  } | null>(() => {
+    if (!inRoom || !hasStarted) return null;
+    if (syncNotice?.kind === "countdown") return { notice: syncNotice };
+    const people = roomSnapshot.participants;
+    const nameOf = (id: string | null) => people.find((p) => p.id === id)?.name ?? t("Host");
+    // The host's last anchor says whether it waits for people who drop.
+    const roomWaitsOnDrop = roomSnapshot.syncState?.waitOnDrop === true;
+    if (isHost) {
+      if (waitingFor.length === 0) return null;
+      const names = waitingFor.map(nameOf);
+      const dropped = waitingFor.some((id) => {
+        const p = people.find((q) => q.id === id);
+        return !p || p.away || !p.ready;
+      });
+      return {
+        notice: dropped ? { kind: "reconnect", names } : { kind: "waiting", names },
+        onKeepWatching: skipWaiting,
+      };
+    }
+    if (roomSnapshot.hostAway)
+      return roomWaitsOnDrop
+        ? {
+            notice: { kind: "host-away", host: nameOf(roomSnapshot.hostClientId) },
+            onKeepWatching: keepWatching,
+          }
+        : null;
+    if (syncNotice?.kind === "host-buffering")
+      return { notice: { kind: "host-buffering", host: nameOf(roomSnapshot.hostClientId) } };
+    // Only while the room actually holds; a skipped guest still loading or away plays on.
+    if (roomSnapshot.syncState?.playing !== false) return null;
+    const away = people.filter((p) => p.id !== clientId && p.away).map((p) => p.name);
+    if (roomWaitsOnDrop && away.length > 0) return { notice: { kind: "reconnect", names: away } };
+    const loading = people
+      .filter((p) => p.id !== clientId && roomSnapshot.participantStatus[p.id] === "buffering")
+      .map((p) => p.name);
+    return loading.length > 0 ? { notice: { kind: "waiting", names: loading } } : null;
+  }, [
+    inRoom,
+    hasStarted,
+    isHost,
+    clientId,
+    syncNotice,
+    waitingFor,
+    skipWaiting,
+    keepWatching,
+    roomSnapshot.participants,
+    roomSnapshot.participantStatus,
+    roomSnapshot.hostAway,
+    roomSnapshot.hostClientId,
+    roomSnapshot.syncState?.playing,
+    roomSnapshot.syncState?.waitOnDrop,
+    t,
+  ]);
+
+  const reactionsSupported = inRoom && (roomSnapshot.relayVersion ?? 0) >= RELAY_SOCIAL_VERSION;
+  const { reactions: floatingReactions, add: addFloatingReaction } = useFloatingReactions({
+    enabled: reactionsSupported,
+    onReaction,
+  });
+  const reactionLimiterRef = useRef(createReactionLimiter());
+  const reactToRoom = useCallback(
+    (emoji: ReactionEmoji) => {
+      if (!reactionLimiterRef.current()) return;
+      sendReaction(emoji);
+      addFloatingReaction(emoji, selfName);
+    },
+    [sendReaction, addFloatingReaction, selfName],
+  );
+
+  const activityNotice = useRoomActivityNotice({
+    inRoom,
+    isHost,
+    hasStarted,
+    participants: roomSnapshot.participants,
+    hostClientId: roomSnapshot.hostClientId,
+    hostOnly: roomSnapshot.syncState?.mediaId ? roomSnapshot.syncState.hostOnly === true : null,
+    activity: roomActivity,
   });
 
   const { rememberSubChoice, cycleSubtitles, playPauseToggle, seekStep, seekTo, skipTo } =
@@ -883,6 +1026,9 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
       togglePlayCast: cast.togglePlayCast,
       seekCast: cast.seekCast,
       sendCommand,
+      controlLocked: roomSnapshot.syncState?.hostOnly === true,
+      onControlLocked: activityNotice.showLockedOut,
+      onRoomAction: noteLocalAction,
     });
 
   returnToPlayerRef.current = async (options = {}) => {
@@ -950,6 +1096,9 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     volume: snap.volume,
     muted: snap.muted,
   });
+  const osd = usePlayerOsd();
+  const hideOsd = osd.hide;
+  const osdFlash = osd.flash;
   const volumeHudEnabled = settings.playerVolumeHud;
   const showVolumeFeedback = useCallback(
     (volume: number, muted: boolean) => {
@@ -957,13 +1106,14 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
       if (volumeIndicatorTimerRef.current != null) {
         window.clearTimeout(volumeIndicatorTimerRef.current);
       }
+      hideOsd();
       setVolumeIndicator({ visible: true, volume, muted });
       volumeIndicatorTimerRef.current = window.setTimeout(() => {
         setVolumeIndicator((current) => ({ ...current, visible: false }));
         volumeIndicatorTimerRef.current = null;
       }, 1200);
     },
-    [volumeHudEnabled],
+    [volumeHudEnabled, hideOsd],
   );
   useEffect(() => {
     return () => {
@@ -973,7 +1123,45 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     };
   }, []);
 
-  const videoFill = useVideoFill(bridgeRef, src.url, playing);
+  const showActionFeedback = useCallback(
+    (feedback: ActionFeedback) => {
+      // One card at a time in the shared slot: an action replaces a volume card still on screen.
+      if (volumeIndicatorTimerRef.current != null) {
+        window.clearTimeout(volumeIndicatorTimerRef.current);
+        volumeIndicatorTimerRef.current = null;
+      }
+      setVolumeIndicator((current) => (current.visible ? { ...current, visible: false } : current));
+      osdFlash(feedback);
+    },
+    [osdFlash],
+  );
+  // The Anime4K badge already reports the mode, so the card only confirms a change while it is off.
+  const flashAnime4k = (on: boolean) => {
+    // Smart picture has no badge, so its card always confirms the change.
+    if (smartPictureOn(settings)) {
+      showActionFeedback({
+        icon: "upscale",
+        title: t("Smart picture"),
+        value: on ? t("On") : t("Off"),
+      });
+      return;
+    }
+    if (settings.playerAnime4kIndicator) return;
+    showActionFeedback({ icon: "upscale", title: "Anime4K", value: on ? t("On") : t("Off") });
+  };
+  // Ctrl+=, Ctrl+- and Ctrl+0 scale the interface app-wide; the player confirms the new scale.
+  const uiScaleSeen = useRef(settings.uiScale);
+  useEffect(() => {
+    if (uiScaleSeen.current === settings.uiScale) return;
+    uiScaleSeen.current = settings.uiScale;
+    showActionFeedback({
+      icon: "zoom",
+      title: t("Interface scale"),
+      value: `${Math.round(settings.uiScale * 100)}%`,
+    });
+  }, [settings.uiScale, showActionFeedback, t]);
+
+  const videoFill = useVideoFill(bridgeRef, src.url, playing, showActionFeedback);
   useLivePictureEq(bridgeRef, src.url);
   const anime4k = useAnime4k(
     bridgeRef,
@@ -982,6 +1170,15 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     snap.videoWidth,
     snap.videoSourceWidth,
     bridgeReady,
+    snap.videoSourceHeight,
+    snap.firstFrameReady,
+  );
+  useSmartPicture(bridgeRef, bridgeKey, src.url, snap.status === "playing" && !snap.buffering, () =>
+    showActionFeedback({
+      icon: "upscale",
+      title: t("Smart picture"),
+      value: t("Running lighter"),
+    }),
   );
   const holdSpeed = useHoldSpeed({
     enabled: !drawMode && !pipMode && !screenLocked,
@@ -1102,6 +1299,7 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     cycleSubtitles,
     cycleAudio,
     onSubSize: stepSubtitleSize,
+    onEditLayout: bigPictureActive ? undefined : () => setLayoutEditorOpen(true),
     canShowShortcuts,
     playNext,
     playPrev,
@@ -1113,13 +1311,16 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     toggleDvr: () => setDvrOpen((v) => !v),
     sleep,
     quickToolsEnabled,
+    ab,
     frameGrab,
     onToggleAnime4k: () => {
       if (!anime4k.available) {
         showSyncToast("error", t("Anime4K isn't set up yet. Turn it on in Settings under Anime."));
         return;
       }
-      anime4k.setMode(anime4k.mode === "off" ? "auto" : "off");
+      const turningOn = anime4k.mode === "off";
+      anime4k.setMode(turningOn ? "auto" : "off");
+      flashAnime4k(turningOn);
     },
     onAnime4kOn: () => {
       if (!anime4k.available) {
@@ -1127,9 +1328,11 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
         return;
       }
       anime4k.setMode("auto");
+      flashAnime4k(true);
     },
     onAnime4kOff: () => {
       anime4k.setMode("off");
+      flashAnime4k(false);
     },
     onReloadSource: reloadSource,
     onRestartServer: restartStreamServer,
@@ -1137,6 +1340,7 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     clip,
     videoFill,
     onVolumeFeedback: showVolumeFeedback,
+    onOsd: showActionFeedback,
   });
 
   useEffect(() => {
@@ -1395,7 +1599,12 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
   // button, the X-ray overlay and the P2P chip, and none of them belong on a
   // television. Big Picture renders its own.
   const showChrome =
-    !screenLocked && !loaderActive && !loaderShowing && !tenFoot && (chromeVisible || drawMode);
+    !screenLocked &&
+    !layoutEditorOpen &&
+    !loaderActive &&
+    !loaderShowing &&
+    !tenFoot &&
+    (chromeVisible || drawMode);
   const liveShellSnap =
     cast.castDevice && !cast.audioRouting
       ? { ...snap, status: (cast.castPlaying ? "playing" : "paused") as typeof snap.status }
@@ -1483,7 +1692,7 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     subtitleOffsetSec,
     volumeIndicator,
     volumeHudPosition: settings.playerVolumeHudPosition,
-    videoFillPill: videoFill.pill,
+    actionIndicator: osd.state,
     cropMode: videoFill.mode,
     onCropMode: videoFill.setMode,
     anime4kMode: anime4k.mode,
@@ -1578,6 +1787,8 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     participants: roomSnapshot.participants,
     hostClientId: roomSnapshot.hostClientId,
     syncState: roomSnapshot.syncState,
+    participantStatus: roomSnapshot.participantStatus,
+    participantOffset: roomSnapshot.participantOffset,
     avatarsVisible: chromeVisible || !playing,
     presenceMap,
     participantLocations,
@@ -1586,12 +1797,19 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     avatarsHidden,
     chat,
     sendChat,
+    onReact: reactionsSupported ? reactToRoom : undefined,
+    reactions: floatingReactions,
     chromeVisible,
     chatCorner,
     chatHidden,
     isHost,
     staleIds: lobby.staleIds,
     guestEscapeReady: lobby.guestEscapeReady,
+    autoStartAt: lobby.autoStartAt,
+    onCancelAutoStart: lobby.cancelAutoStart,
+    syncNotice: roomSyncNotice?.notice ?? null,
+    onKeepWatching: roomSyncNotice?.onKeepWatching,
+    activityNotice: activityNotice.notice,
     onStart: lobby.startHost,
     onPlayWithoutSync: lobby.playWithoutSync,
     guestHostSource,
@@ -1748,6 +1966,11 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
         />
       )}
       {!docked && <PlayerOverlayLayers {...overlayProps} />}
+      {layoutEditorOpen && !leaving && (
+        <Suspense fallback={null}>
+          <InPlayerLayoutEditor theme={chromeTheme} onClose={() => setLayoutEditorOpen(false)} />
+        </Suspense>
+      )}
       {endScreen.open && (
         <EndScreen
           mode={endScreen.mode}

@@ -423,8 +423,6 @@ const catalog07: Record<string, string> = {
     "공개 프로필 상단 행에 표시할 통계를 선택하세요. 최소 하나는 표시해야 합니다.",
   "Pick up an episode": "에피소드 한 편 보기",
   "Pick up exactly where you left off.": "중단한 지점부터 정확히 이어서 감상하세요.",
-  "Pick up partly-watched episodes and movies at your saved spot. Anything watched past 80% always restarts. Turn this off to always start from the beginning, handy if you rewatch shows.":
-    "보다 만 에피소드와 영화를 저장된 위치부터 이어서 재생합니다. 80% 넘게 본 콘텐츠는 항상 처음부터 다시 시작합니다. 프로그램을 다시 볼 때처럼 항상 처음부터 시작하려면 끄세요.",
   "Pick up to five. It shapes what Harbor surfaces first.":
     "최대 5개를 선택하세요. Harbor에서 먼저 표시할 콘텐츠에 반영됩니다.",
   "Pick up to {max} artists to show on your profile.":

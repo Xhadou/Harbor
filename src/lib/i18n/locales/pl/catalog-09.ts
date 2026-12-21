@@ -451,8 +451,6 @@ const catalog09: Record<string, string> = {
     "Wybierz statystyki wyświetlane w wierszu u góry Twojego profilu publicznego. Co najmniej jedna musi pozostać widoczna.",
   "Pick up an episode": "Wybierz odcinek",
   "Pick up exactly where you left off.": "Wznów dokładnie od miejsca, w którym przerwano.",
-  "Pick up partly-watched episodes and movies at your saved spot. Anything watched past 80% always restarts. Turn this off to always start from the beginning, handy if you rewatch shows.":
-    "Wznawiaj częściowo obejrzane odcinki i filmy od zapisanego miejsca. Materiały obejrzane w ponad 80% zawsze są odtwarzane od początku. Wyłącz tę opcję, aby zawsze rozpoczynać od początku, co przydaje się podczas ponownego oglądania seriali.",
   "Pick up to five. It shapes what Harbor surfaces first.":
     "Wybierz maksymalnie pięć. Wpływa to na treści, które Harbor wyświetla w pierwszej kolejności.",
   "Pick up to {max} artists to show on your profile.":

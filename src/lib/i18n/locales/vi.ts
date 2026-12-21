@@ -1,5 +1,6 @@
 import reviews from "./vi/reviews";
 import playOrders from "./vi/play-orders";
+import pickerModern from "./vi/picker-modern";
 import customArtwork from "./vi/custom-artwork";
 import torrentDialog from "./vi/torrent-dialog";
 import warhammerUniverse from "./vi/warhammer-universe";
@@ -14,6 +15,7 @@ import sportsHub from "./vi/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./vi/settings-refinements";
+import watching from "./vi/watching";
 import coverage from "./vi/coverage";
 import subtitles from "./vi/subtitles";
 import gap from "./vi/gap";
@@ -55,6 +57,7 @@ import plugins from "./vi/plugins";
 import brands from "./vi/brands";
 import bpSports from "./vi/bp-sports";
 import queueBasket from "./vi/queue-basket";
+import smartPicture from "./vi/smart-picture";
 import liveWeb from "./vi/live-web";
 
 import nytTv from "./vi/nyt-tv";
@@ -123,9 +126,12 @@ const vi: Record<string, string> = {
   ...nytTv,
   ...customArtwork,
   ...playOrders,
+  ...pickerModern,
   ...reviews,
   ...queueBasket,
+  ...smartPicture,
   ...liveWeb,
+  ...watching,
 };
 
 export default vi;

@@ -8,8 +8,14 @@ import {
   type PlayerSource,
   type TrackInfo,
 } from "../bridge";
-import { fetchAndParse, findActiveCue } from "@/lib/subtitles/parser";
-import { SubtitlePreparationError, prepareSubtitle } from "@/lib/subtitles/prepare";
+import { findActiveCue, parseSubtitle } from "@/lib/subtitles/parser";
+import { decodeSubtitleBytes } from "@/lib/subtitles/encoding";
+import {
+  SubtitlePreparationError,
+  SUBTITLE_PREPARATION_LIMITS,
+  prepareSubtitle,
+} from "@/lib/subtitles/prepare";
+import { readNonNetworkSubtitleBytes } from "@/lib/subtitles/save-to-disk";
 import { stripSdhText } from "@/lib/subtitles/sdh-filter";
 import { subtitleTrackDownloadHeaders } from "@/lib/subtitles/provider-auth";
 import { takePreparedSubtitle } from "@/lib/subtitles/prepared-registry";
@@ -42,6 +48,8 @@ let DOCUMENT_PIP_KNOWN_BROKEN = false;
 
 export function createHtml5Bridge(): PlayerBridge {
   let video: HTMLVideoElement | null = null;
+  // Watch-party drift correction on top of the user's speed; never shown in snap.rate.
+  let syncRateFactor = 1;
   let host: HTMLElement | null = null;
   let snap: PlayerSnapshot = initialPlayerSnapshot();
   const listeners = new Set<(s: PlayerSnapshot) => void>();
@@ -109,7 +117,10 @@ export function createHtml5Bridge(): PlayerBridge {
     snap.buffering = !video.ended && video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA;
     snap.volume = pendingVolume;
     snap.muted = video.muted;
-    snap.rate = video.playbackRate;
+    snap.rate =
+      syncRateFactor === 1
+        ? video.playbackRate
+        : Math.round((video.playbackRate / syncRateFactor) * 1000) / 1000;
     snap.audioTracks = readHlsAudioTracks() ?? readAudioTracks(video);
     snap.subtitleTracks = readCustomSubtitleTracks();
     snap.subDelaySec = subDelaySec;
@@ -168,6 +179,7 @@ export function createHtml5Bridge(): PlayerBridge {
       selected: t.id === activeSubId,
       secondary: t.id === secondarySubId,
       external: t.external,
+      imported: t.metadata?.imported,
       prepared: t.metadata?.prepared === true || (t.cues != null && t.cues.length > 0),
       autoSelectionEligible: t.metadata?.autoSelectionEligible,
       url: t.originalUrl ?? t.url,
@@ -330,7 +342,12 @@ export function createHtml5Bridge(): PlayerBridge {
           };
           clearPendingSub(track.originalUrl ?? track.url);
         } else {
-          const cues = await fetchAndParse(track.url, { ...track.metadata, lang: track.lang });
+          const options = { ...track.metadata, lang: track.lang };
+          const bytes = await readNonNetworkSubtitleBytes(
+            track.url,
+            SUBTITLE_PREPARATION_LIMITS.subtitleFileBytes,
+          );
+          const cues = parseSubtitle(decodeSubtitleBytes(bytes, options), options.format);
           if (requestMediaRevision !== mediaRevision || !subTracks.includes(track)) return false;
           track.cues = cues;
         }
@@ -573,17 +590,6 @@ export function createHtml5Bridge(): PlayerBridge {
         if (activeSubId === oldTrack.id) activeSubId = null;
       }
     }
-    let resolvedUrl = url;
-    if (
-      !/^(https?|blob|data):/i.test(url) &&
-      typeof window !== "undefined" &&
-      "__TAURI_INTERNALS__" in window
-    ) {
-      try {
-        const { convertFileSrc } = await import("@tauri-apps/api/core");
-        resolvedUrl = convertFileSrc(url);
-      } catch {}
-    }
     if (requestMediaRevision !== mediaRevision) {
       prepared?.cleanup();
       return false;
@@ -595,7 +601,7 @@ export function createHtml5Bridge(): PlayerBridge {
     }
     const track: SubTrack = {
       id,
-      url: resolvedUrl,
+      url,
       originalUrl: metadata?.originalUrl ?? url,
       lang: addLang,
       title,
@@ -615,7 +621,7 @@ export function createHtml5Bridge(): PlayerBridge {
       cleanup: prepared?.cleanup,
     };
     subTracks.push(track);
-    noteSubtitleOrigin(resolvedUrl, url);
+    noteSubtitleOrigin(url, sourceUrl);
     if (selectionRequest) {
       let loaded: boolean;
       try {
@@ -959,7 +965,14 @@ export function createHtml5Bridge(): PlayerBridge {
       if (video) video.muted = m;
     },
     setRate(r) {
-      if (video) video.playbackRate = r;
+      if (video) video.playbackRate = r * syncRateFactor;
+    },
+    setSyncRateFactor(factor) {
+      const next = Number.isFinite(factor) && factor > 0 ? factor : 1;
+      if (next === syncRateFactor) return;
+      const userRate = video ? Math.round((video.playbackRate / syncRateFactor) * 1000) / 1000 : 1;
+      syncRateFactor = next;
+      if (video) video.playbackRate = userRate * next;
     },
     setAudioTrack(id) {
       if (hls && Array.isArray(hls.audioTracks) && hls.audioTracks.length > 0) {

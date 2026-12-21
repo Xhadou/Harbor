@@ -1630,5 +1630,10 @@ const newStrings: Record<string, string> = {
     "Puoi aggiungere fino a {count} catalogo. Rimuovilo prima.",
   "{n} streaming sources are ready.#one": "{n} fonte di streaming è pronta.",
   "Use at least {n} characters.#one": "Usa almeno {n} carattere.",
+  "Playback console": "Console di riproduzione",
+  "Problems only": "Solo problemi",
+  "Type an mpv option, or help": "Scrivi un'opzione di mpv, o help",
+  "Not a command. Type help for examples.": "Non è un comando. Scrivi help per gli esempi.",
+  "Next season": "Stagione successiva",
 };
 export default newStrings;

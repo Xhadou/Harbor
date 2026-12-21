@@ -1585,5 +1585,11 @@ const newStrings: Record<string, string> = {
   "Jordanian Pro League": "Jordańska Pro League",
   "{n} titles from {name}#one": "{n} tytuł z {name}",
   "{n} titles from {name}#few": "{n} tytuły z {name}",
+  "Playback console": "Konsola odtwarzania",
+  "Problems only": "Tylko problemy",
+  "Type an mpv option, or help": "Wpisz opcję mpv lub help",
+  "Not a command. Type help for examples.":
+    "To nie jest polecenie. Wpisz help, aby zobaczyć przykłady.",
+  "Next season": "Następny sezon",
 };
 export default newStrings;

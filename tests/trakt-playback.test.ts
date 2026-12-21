@@ -22,6 +22,7 @@ function load(respond: (path: string, opts: { method?: string }) => Promise<Resp
   const requests: Array<{ path: string; method?: string }> = [];
   const source = readFileSync(new URL("../src/lib/trakt/playback.ts", import.meta.url), "utf8");
   const mocks: Record<string, unknown> = {
+    "@/lib/watched-threshold": { watchedThresholdForId: () => 85 },
     "./client": {
       traktRequest: async (path: string, opts: { method?: string } = {}) =>
         (await respond(path, opts)).data,

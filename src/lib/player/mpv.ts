@@ -18,11 +18,13 @@ import { isMacDesktop } from "@/lib/platform";
 import { makeSafeTauriUnlisten } from "@/lib/tauri-unlisten";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { autoBufferProfile, formatMpvBytes, isBlockedDiskCacheOptionLine } from "./buffer-profile";
+import type { MpvDiskCache } from "./disk-cache";
 import { getTotalPhysBytes } from "@/lib/native-memory";
 import type { SubtitleLoadMetadata } from "@/lib/subtitles/types";
 import type { SubCue } from "@/lib/subtitles/parser";
 import {
   markMpvSubtitleFpsSessionRecreated,
+  readMpvProp,
   resetMpvSubtitleFpsForTransition,
 } from "./mpv-properties";
 import { SUBTITLE_FPS_TRANSITION_FAILED_EVENT } from "./subtitle-fps";
@@ -106,6 +108,7 @@ type ExternalSubtitleMetadata = {
   provider?: string;
   providerDerived?: boolean;
   localTrusted?: boolean;
+  imported?: boolean;
   fps?: number;
   downloads?: number;
   author?: string;
@@ -141,6 +144,7 @@ export type MpvOptions = {
   renderer?: "gpu-next" | "gpu";
   forceYuv420p?: boolean;
   extraOptions?: string;
+  diskCache?: MpvDiskCache | null;
   getEmbedRect?: () => Promise<MpvRect | null> | MpvRect | null;
 };
 
@@ -260,6 +264,8 @@ function normalizeMediaPath(path: string): string {
 export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
   let host: HTMLElement | null = null;
   let snap: PlayerSnapshot = initialPlayerSnapshot();
+  // Watch-party drift correction on top of the user's speed; never shown in snap.rate.
+  let syncRateFactor = 1;
   let profileAf = "";
   let hdrToSdr = mpvOptions?.hdrToSdr ?? true;
   const applyAudioFilters = () => {
@@ -329,7 +335,8 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
     profile: "standard" | "high-bitrate",
     phase: BufferPhase,
   ) => {
-    if (hasCustomBufferPolicy(mpvOptions?.extraOptions)) return;
+    // The disk cache sets its own byte cap natively; the RAM phases would shrink it.
+    if (mpvOptions?.diskCache || hasCustomBufferPolicy(mpvOptions?.extraOptions)) return;
     await Promise.all(
       defaultVodBufferProperties(profile, phase).map(async ([name, value]) => {
         try {
@@ -679,6 +686,7 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
         channelCount,
         title: extMeta?.title || title,
         external,
+        imported: extMeta?.imported,
         prepared: extMeta?.prepared,
         autoSelectionEligible: extMeta?.autoSelectionEligible,
         externalFilename,
@@ -1085,6 +1093,9 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
             macEdr: opts.macEdr === true,
             isLive: src.isLive === true,
             startupProfile: nextStartupProfile,
+            diskCache: opts.diskCache != null,
+            diskCacheDir: opts.diskCache?.dir || null,
+            diskCacheMaxBytes: opts.diskCache?.maxBytes ?? null,
             headers: src.headers ?? null,
             renderer: opts.renderer ?? "gpu-next",
             forceYuv420p: opts.forceYuv420p === true,
@@ -1146,7 +1157,13 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
     setRate(r) {
       snap.rate = r;
       emit();
-      invoke("mpv_set_property", { name: "speed", value: r }).catch(() => {});
+      invoke("mpv_set_property", { name: "speed", value: r * syncRateFactor }).catch(() => {});
+    },
+    setSyncRateFactor(factor) {
+      const next = Number.isFinite(factor) && factor > 0 ? factor : 1;
+      if (next === syncRateFactor) return;
+      syncRateFactor = next;
+      invoke("mpv_set_property", { name: "speed", value: snap.rate * next }).catch(() => {});
     },
     setAudioTrack(id) {
       invoke("mpv_set_property", { name: "aid", value: Number(id) || id }).catch(() => {});
@@ -1281,6 +1298,9 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
           console.warn("[shaders] companion prop failed", name, e),
         );
       }
+    },
+    readProp(name) {
+      return readMpvProp(name);
     },
     async addSubtitle(url, lang, title, select, metadata, origin = "manual"): Promise<boolean> {
       return await addSubtitleInternal(url, lang, title, select, metadata, origin);
@@ -1593,6 +1613,7 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
         provider: metadata?.provider,
         providerDerived: metadata?.providerDerived,
         localTrusted: metadata?.localTrusted,
+        imported: metadata?.imported,
         fps: metadata?.fps,
         downloads: metadata?.downloads,
         author: metadata?.author,

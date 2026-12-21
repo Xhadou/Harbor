@@ -1,16 +1,36 @@
 import { leaveSoftly } from "@/lib/soft-leave";
 import { ListVideo, Play, Trash2, X } from "lucide-react";
+import { SoftDiv } from "@/components/soft-swap";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useStartQueue } from "@/hooks/use-start-queue";
 import { useT } from "@/lib/i18n";
-import { queueClear, queueRemove, queueReorder, useQueue, useQueueResumeItem } from "@/lib/queue";
+import {
+  QUEUE_OPEN_EVENT,
+  queueClear,
+  queueHistoryClear,
+  queueRemove,
+  queueReorder,
+  useQueue,
+  useQueueHistory,
+  useQueueResumeItem,
+  useQueueShows,
+} from "@/lib/queue";
+import { useSettings } from "@/lib/settings";
+import { usePlayerNavigation } from "@/lib/view";
 import "./queue-basket.css";
+import { collapseRow } from "./collapse-row";
+import { QueueHistoryPanel } from "./queue-history-panel";
 import { QueueRowArt } from "./queue-row-art";
+import { QueueShowsPanel } from "./queue-shows-panel";
+import { useQueueNewEpisodes } from "@/hooks/use-queue-new-episodes";
 import { useQueueSurface } from "@/hooks/use-queue-surface";
 import { useQueueGesture, type QueueDragPoint } from "./use-queue-gesture";
 
+type Panel = "queue" | "history" | "shows";
+
 export function QueueBasket() {
+  useQueueNewEpisodes();
   const visible = useQueueSurface();
 
   return visible ? <QueueBasketContent /> : null;
@@ -32,6 +52,12 @@ function QueueBasketContent() {
   const reorderHintId = useId();
   const [announcement, setAnnouncement] = useState("");
   const hasItems = queue.length > 0;
+  const history = useQueueHistory();
+  const shows = useQueueShows();
+  const [panel, setPanel] = useState<Panel>("queue");
+  const hasMore = history.length > 0 || shows.length > 0;
+  const { settings } = useSettings();
+  const { openPicker } = usePlayerNavigation();
   const listRef = useRef<HTMLOListElement>(null);
   const rowRefs = useRef(new Map<string, HTMLLIElement>());
   const queueRef = useRef(queue);
@@ -275,7 +301,7 @@ function QueueBasketContent() {
   };
 
   const gesture = useQueueGesture({
-    enabled: open && hasItems,
+    enabled: open && hasItems && panel === "queue",
     version: queue,
     listRef,
     start: startDrag,
@@ -285,8 +311,24 @@ function QueueBasketContent() {
   });
 
   useEffect(() => {
-    if (!open || !hasItems) cancelDrag();
-  }, [open, hasItems, cancelDrag]);
+    if (!open || !hasItems || panel !== "queue") cancelDrag();
+  }, [open, hasItems, panel, cancelDrag]);
+
+  // The queue button is only there while something is queued; the title menu opens the rest.
+  useEffect(() => {
+    const openMore = () => {
+      setPanel(shows.length > 0 ? "shows" : "history");
+      setOpen(true);
+    };
+    window.addEventListener(QUEUE_OPEN_EVENT, openMore);
+    return () => window.removeEventListener(QUEUE_OPEN_EVENT, openMore);
+  }, [shows.length]);
+
+  const hadItems = useRef(hasItems);
+  useEffect(() => {
+    if (hadItems.current && !hasItems && panel === "queue") setOpen(false);
+    hadItems.current = hasItems;
+  }, [hasItems, panel]);
 
   useEffect(() => {
     return () => {
@@ -300,12 +342,6 @@ function QueueBasketContent() {
   useEffect(() => {
     if (!open) setConfirmClear(false);
 
-    if (!hasItems) {
-      setOpen(false);
-      setConfirmClear(false);
-      return;
-    }
-
     const dialog = dialogRef.current;
     if (!dialog) return;
 
@@ -318,43 +354,49 @@ function QueueBasketContent() {
       leaveSoftly(dialog);
       dialog.close();
     }
-  }, [open, hasItems]);
+  }, [open]);
 
-  if (!hasItems) return null;
+  if (!hasItems && !hasMore && !open) return null;
 
   const upNext = resumeItem ?? queue[0];
 
-  // The row fades and closes its gap before the list loses it.
-  const removeItem = (id: string) => {
-    const row = rowRefs.current.get(id);
-    const done = () => {
+  const removeItem = (id: string) =>
+    collapseRow(rowRefs.current.get(id), () => {
       queueRemove(id);
       if (queueRef.current.length > 1) dialogRef.current?.focus();
-    };
-    if (!row?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      done();
-      return;
-    }
-    row.style.overflow = "hidden";
-    row.animate(
-      [
-        { height: `${row.offsetHeight}px`, opacity: 1 },
-        { height: "0px", opacity: 0, paddingBlock: "0px", marginBlock: "0px" },
-      ],
-      { duration: 240, easing: "cubic-bezier(0.2,0.8,0.2,1)", fill: "forwards" },
-    ).onfinish = done;
+    });
+
+  const showPanel = (next: Panel) => {
+    gesture.cancel();
+    setConfirmClear(false);
+    setPanel(next);
   };
 
-  const clearAll = () => {
+  const closePanel = () => {
     const dialog = dialogRef.current;
     if (dialog?.open) {
       leaveSoftly(dialog);
       dialog.close();
     }
-    setConfirmClear(false);
     setOpen(false);
+  };
+
+  const clearAll = () => {
+    setConfirmClear(false);
+    if (panel === "history") {
+      queueHistoryClear();
+      return;
+    }
+    closePanel();
     queueClear();
   };
+
+  const canClear = panel === "queue" ? hasItems : panel === "history" && history.length > 0;
+  const tabs: { panel: Panel; label: string }[] = [
+    { panel: "queue", label: t("Queue") },
+    { panel: "history", label: t("Finished") },
+    { panel: "shows", label: t("Shows") },
+  ];
 
   const footerButton =
     "flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 " +
@@ -369,44 +411,49 @@ function QueueBasketContent() {
 
   return createPortal(
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        title={t("Your queue")}
-        aria-label={`${t("Your queue")} · ${t("{count} in queue", {
-          count: queue.length,
-        })}`}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls={dialogId}
-        className="queue-basket-trigger"
-      >
-        <span className="queue-basket-trigger-content">
-          <span
-            className="queue-basket-trigger-poster"
-            data-placeholder={!previewPoster || failedPoster === previewPoster}
-            aria-hidden="true"
-          >
-            {previewPoster && failedPoster !== previewPoster ? (
-              <img
-                key={previewPoster}
-                src={previewPoster}
-                alt=""
-                draggable={false}
-                onError={() => setFailedPoster(previewPoster)}
-              />
-            ) : (
-              <ListVideo size={20} />
-            )}
-          </span>
+      {hasItems && (
+        <button
+          type="button"
+          onClick={() => {
+            setPanel("queue");
+            setOpen(true);
+          }}
+          title={t("Your queue")}
+          aria-label={`${t("Your queue")} · ${t("{count} in queue", {
+            count: queue.length,
+          })}`}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-controls={dialogId}
+          className="queue-basket-trigger"
+        >
+          <span className="queue-basket-trigger-content">
+            <span
+              className="queue-basket-trigger-poster"
+              data-placeholder={!previewPoster || failedPoster === previewPoster}
+              aria-hidden="true"
+            >
+              {previewPoster && failedPoster !== previewPoster ? (
+                <img
+                  key={previewPoster}
+                  src={previewPoster}
+                  alt=""
+                  draggable={false}
+                  onError={() => setFailedPoster(previewPoster)}
+                />
+              ) : (
+                <ListVideo size={20} />
+              )}
+            </span>
 
-          <span className="queue-basket-trigger-label">{t("Queue")}</span>
+            <span className="queue-basket-trigger-label">{t("Queue")}</span>
 
-          <span className="queue-basket-count" aria-hidden="true">
-            {queue.length}
+            <span className="queue-basket-count" aria-hidden="true">
+              {queue.length}
+            </span>
           </span>
-        </span>
-      </button>
+        </button>
+      )}
 
       <dialog
         ref={dialogRef}
@@ -431,27 +478,51 @@ function QueueBasketContent() {
               </p>
             </div>
             <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => {
-                  gesture.cancel();
-                  setConfirmClear(true);
-                }}
-                disabled={confirmClear}
-                className="h-9 rounded-lg px-3 text-sm font-medium text-ink-subtle transition-colors hover:bg-red-500/10 hover:text-red-400 disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-              >
-                {t("Clear")}
-              </button>
+              {canClear && (
+                <SoftDiv data-arrives="">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      gesture.cancel();
+                      setConfirmClear(true);
+                    }}
+                    disabled={confirmClear}
+                    className="h-9 rounded-lg px-3 text-sm font-medium text-ink-subtle transition-colors hover:bg-red-500/10 hover:text-red-400 disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  >
+                    {t("Clear")}
+                  </button>
+                </SoftDiv>
+              )}
               <button
                 type="button"
                 className={iconButton}
                 aria-label={t("Close")}
-                onClick={() => setOpen(false)}
+                onClick={closePanel}
               >
                 <X size={20} aria-hidden="true" />
               </button>
             </div>
           </header>
+
+          {(hasMore || panel !== "queue") && (
+            <div className="flex shrink-0 gap-1 px-3 pt-3">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.panel}
+                  type="button"
+                  aria-pressed={panel === tab.panel}
+                  onClick={() => showPanel(tab.panel)}
+                  className={`h-8 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                    panel === tab.panel
+                      ? "bg-raised text-ink"
+                      : "text-ink-subtle hover:bg-raised/60 hover:text-ink"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          )}
 
           <p id={reorderHintId} className="sr-only">
             {t("Move up")}: Alt + ↑. {t("Move down")}: Alt + ↓.
@@ -459,132 +530,162 @@ function QueueBasketContent() {
           <p aria-live="polite" aria-atomic="true" className="sr-only">
             {announcement}
           </p>
-          <ol ref={listRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
-            {queue.map((item, index) => (
-              <li
-                key={item.id}
-                tabIndex={0}
-                aria-describedby={reorderHintId}
-                aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-                data-queue-item-id={item.id}
-                onPointerDown={(event) => gesture.onPointerDown(event, item.id)}
-                onPointerMove={gesture.onPointerMove}
-                onPointerUp={gesture.onPointerUp}
-                onPointerCancel={gesture.onPointerCancel}
-                onLostPointerCapture={gesture.onPointerCancel}
-                onContextMenu={(event) => event.preventDefault()}
-                onKeyDown={(event) => {
-                  if (event.target !== event.currentTarget) return;
-                  if (event.key === "Escape" && dragRef.current) {
+          {panel !== "queue" && (
+            <div key={panel} data-arrives="" className="flex min-h-0 flex-1 flex-col">
+              {panel === "history" ? (
+                <QueueHistoryPanel
+                  onPlay={(item) => {
+                    setOpen(false);
+                    openPicker(item.meta, item.episode, {
+                      autoPlay: settings.instantPlay,
+                      resume: true,
+                    });
+                  }}
+                />
+              ) : (
+                <QueueShowsPanel buttonClass={iconButton} />
+              )}
+            </div>
+          )}
+          {panel === "queue" && !hasItems && (
+            <p data-arrives="" className="px-6 py-14 text-center text-sm text-ink-subtle">
+              {t("Your queue is empty.")}
+            </p>
+          )}
+          {panel === "queue" && hasItems && (
+            <ol
+              ref={listRef}
+              data-arrives=""
+              className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3"
+            >
+              {queue.map((item, index) => (
+                <li
+                  key={item.id}
+                  tabIndex={0}
+                  aria-describedby={reorderHintId}
+                  aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+                  data-queue-item-id={item.id}
+                  onPointerDown={(event) => gesture.onPointerDown(event, item.id)}
+                  onPointerMove={gesture.onPointerMove}
+                  onPointerUp={gesture.onPointerUp}
+                  onPointerCancel={gesture.onPointerCancel}
+                  onLostPointerCapture={gesture.onPointerCancel}
+                  onContextMenu={(event) => event.preventDefault()}
+                  onKeyDown={(event) => {
+                    if (event.target !== event.currentTarget) return;
+                    if (event.key === "Escape" && dragRef.current) {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      gesture.cancel();
+                      return;
+                    }
+                    if (
+                      !event.altKey ||
+                      event.ctrlKey ||
+                      event.metaKey ||
+                      event.shiftKey ||
+                      (event.key !== "ArrowUp" && event.key !== "ArrowDown")
+                    )
+                      return;
                     event.preventDefault();
                     event.stopPropagation();
                     gesture.cancel();
-                    return;
-                  }
-                  if (
-                    !event.altKey ||
-                    event.ctrlKey ||
-                    event.metaKey ||
-                    event.shiftKey ||
-                    (event.key !== "ArrowUp" && event.key !== "ArrowDown")
-                  )
-                    return;
-                  event.preventDefault();
-                  event.stopPropagation();
-                  gesture.cancel();
-                  const target = index + (event.key === "ArrowUp" ? -1 : 1);
-                  if (target < 0 || target >= queue.length) return;
-                  const ids = queue.map((entry) => entry.id);
-                  [ids[index], ids[target]] = [ids[target], ids[index]];
-                  queueReorder(ids);
-                  setAnnouncement(`${item.meta.name}: ${target + 1} / ${queue.length}`);
-                  event.currentTarget.scrollIntoView({ block: "nearest" });
-                }}
-                ref={(node) => {
-                  if (node) rowRefs.current.set(item.id, node);
-                  else rowRefs.current.delete(item.id);
-                }}
-                data-dragging={dragId === item.id || undefined}
-                className="queue-basket-row relative flex items-center gap-3 rounded-xl bg-raised p-3 cursor-grab select-none touch-pan-y active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-              >
-                <QueueRowArt
-                  item={item}
-                  label={t("Play {name}", { name: item.meta.name })}
-                  onPlay={() => {
-                    if (startQueue({ item })) setOpen(false);
+                    const target = index + (event.key === "ArrowUp" ? -1 : 1);
+                    if (target < 0 || target >= queue.length) return;
+                    const ids = queue.map((entry) => entry.id);
+                    [ids[index], ids[target]] = [ids[target], ids[index]];
+                    queueReorder(ids);
+                    setAnnouncement(`${item.meta.name}: ${target + 1} / ${queue.length}`);
+                    event.currentTarget.scrollIntoView({ block: "nearest" });
                   }}
-                />
+                  ref={(node) => {
+                    if (node) rowRefs.current.set(item.id, node);
+                    else rowRefs.current.delete(item.id);
+                  }}
+                  data-dragging={dragId === item.id || undefined}
+                  className="queue-basket-row relative flex items-center gap-3 rounded-xl bg-raised p-3 cursor-grab select-none touch-pan-y active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  <QueueRowArt
+                    item={item}
+                    label={t("Play {name}", { name: item.meta.name })}
+                    onPlay={() => {
+                      if (startQueue({ item })) setOpen(false);
+                    }}
+                  />
 
-                <div className="min-w-0 flex-1">
-                  {item.id === upNext.id && (
-                    <p className="mb-0.5 text-[11px] font-semibold uppercase tracking-wide text-accent">
-                      {t("Up next")}
-                    </p>
-                  )}
-                  <p className="line-clamp-1 text-sm font-semibold">{item.meta.name}</p>
-                  {item.episode && (
-                    <p className="mt-0.5 line-clamp-1 text-xs text-ink-subtle">
-                      {`S${item.episode.imdbSeason ?? item.episode.season} · E${item.episode.imdbEpisode ?? item.episode.episode}`}
-                      {item.episode.name ? ` · ${item.episode.name}` : ""}
-                    </p>
-                  )}
+                  <div className="min-w-0 flex-1">
+                    {item.id === upNext?.id && (
+                      <p className="mb-0.5 text-[11px] font-semibold uppercase tracking-wide text-accent">
+                        {t("Up next")}
+                      </p>
+                    )}
+                    <p className="line-clamp-1 text-sm font-semibold">{item.meta.name}</p>
+                    {item.episode && (
+                      <p className="mt-0.5 line-clamp-1 text-xs text-ink-subtle">
+                        {`S${item.episode.imdbSeason ?? item.episode.season} · E${item.episode.imdbEpisode ?? item.episode.episode}`}
+                        {item.episode.name ? ` · ${item.episode.name}` : ""}
+                      </p>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    className={iconButton}
+                    aria-label={`${t("Remove from queue")}: ${item.meta.name}`}
+                    onClick={() => removeItem(item.id)}
+                  >
+                    <Trash2 size={17} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
+
+          {(confirmClear || (panel === "queue" && hasItems)) && (
+            <footer
+              key={confirmClear ? "confirm" : "play"}
+              data-arrives=""
+              className="border-t border-edge p-3"
+            >
+              {confirmClear ? (
+                <div className="flex items-center gap-2">
+                  <p className="min-w-0 flex-1 px-2 text-sm font-semibold">
+                    {panel === "history" ? t("Clear this list?") : t("Clear your queue?")}
+                  </p>
+                  <button
+                    type="button"
+                    ref={(node) => node?.focus()}
+                    onClick={() => setConfirmClear(false)}
+                    className={`${footerButton} bg-raised hover:bg-elevated`}
+                  >
+                    {t("Cancel")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={clearAll}
+                    className={`${footerButton} bg-red-600 text-white hover:bg-red-700`}
+                  >
+                    {t("Clear")}
+                  </button>
                 </div>
-
-                <button
-                  type="button"
-                  className={iconButton}
-                  aria-label={`${t("Remove from queue")}: ${item.meta.name}`}
-                  onClick={() => removeItem(item.id)}
-                >
-                  <Trash2 size={17} aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ol>
-
-          <footer
-            key={confirmClear ? "confirm" : "play"}
-            data-arrives=""
-            className="border-t border-edge p-3"
-          >
-            {confirmClear ? (
-              <div className="flex items-center gap-2">
-                <p className="min-w-0 flex-1 px-2 text-sm font-semibold">
-                  {t("Clear your queue?")}
-                </p>
-                <button
-                  type="button"
-                  ref={(node) => node?.focus()}
-                  onClick={() => setConfirmClear(false)}
-                  className={`${footerButton} bg-raised hover:bg-elevated`}
-                >
-                  {t("Cancel")}
-                </button>
-                <button
-                  type="button"
-                  onClick={clearAll}
-                  className={`${footerButton} bg-red-600 text-white hover:bg-red-700`}
-                >
-                  {t("Clear")}
-                </button>
-              </div>
-            ) : (
-              <div className="flex">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (startQueue({ resume: hasStartedQueue })) {
-                      setOpen(false);
-                    }
-                  }}
-                  className={`${footerButton} flex-1 bg-ink text-canvas hover:opacity-85`}
-                >
-                  <Play size={16} fill="currentColor" aria-hidden="true" />
-                  {hasStartedQueue ? t("Continue your queue") : t("Start your queue")}
-                </button>
-              </div>
-            )}
-          </footer>
+              ) : (
+                <div className="flex">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (startQueue({ resume: hasStartedQueue })) {
+                        setOpen(false);
+                      }
+                    }}
+                    className={`${footerButton} flex-1 bg-ink text-canvas hover:opacity-85`}
+                  >
+                    <Play size={16} fill="currentColor" aria-hidden="true" />
+                    {hasStartedQueue ? t("Continue your queue") : t("Start your queue")}
+                  </button>
+                </div>
+              )}
+            </footer>
+          )}
         </div>
       </dialog>
     </>,

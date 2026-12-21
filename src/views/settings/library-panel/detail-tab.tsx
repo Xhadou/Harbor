@@ -161,6 +161,14 @@ export function DetailTab() {
 
         <SettingGroup label={t("Browsing")}>
           <ToggleRow
+            label={t("Open shows at the next episode")}
+            sub={t(
+              "A show's page scrolls to the episode you are on, or the first one you have not watched.",
+            )}
+            value={settings.episodeAutoScroll}
+            onChange={(v) => update({ episodeAutoScroll: v })}
+          />
+          <ToggleRow
             label={t("Hide and skip episodes")}
             sub={t(
               "Adds a Hide option when you right-click an episode. Hidden episodes disappear from the list and are skipped by Up Next. A Show hidden toggle on each show lets you bring them back.",

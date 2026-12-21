@@ -21,6 +21,7 @@ import { readSettingsFile, writeSettingsFile } from "./settings/file-store";
 import { torrentEngineSetEnabled } from "./torrent/local-engine";
 import { loadFontData, saveFontData } from "./font-storage";
 import { isRemovedBuiltinAvatar } from "./avatars/catalog";
+import { legacyCleanupDeletesActiveCache } from "@/lib/player/disk-cache";
 import {
   forkToProfile,
   loadEffective,
@@ -44,6 +45,7 @@ import {
   routeKeyPatch,
 } from "./profile-sync/profile-keys";
 import { SECRETS_READY, subscribeSecretChanges } from "./secret-store";
+import { setCurrentWatchedThresholds } from "./watched-threshold";
 
 export type {
   ContentCategory,
@@ -100,6 +102,7 @@ export function SettingsProvider({
     setUiLanguage(s.uiLanguage, s.region);
     return s;
   });
+  setCurrentWatchedThresholds(settings);
   const [settingsReady, setSettingsReady] = useState(false);
   // Bumped when a key the active profile reads changes outside its settings: its own keys,
   // the primary's, or where it takes them from (profile-keys.ts).
@@ -169,11 +172,16 @@ export function SettingsProvider({
   // Remove the app-owned subfolder from a custom playback cache chosen in an
   // older version. The path stays until cleanup succeeds, so an offline drive
   // is retried on the next launch instead of being forgotten.
+  const legacyCleanupBlocked = legacyCleanupDeletesActiveCache(settings);
   useEffect(() => {
     const dir = settings.playbackCacheDir;
     if (!settingsReady || !dir || !("__TAURI_INTERNALS__" in window)) return;
     let cancelled = false;
-    void invoke("cleanup_legacy_playback_cache", { dir })
+    // While the opt-in disk cache writes to that subfolder, forget the legacy path without deleting it.
+    const cleanup = legacyCleanupBlocked
+      ? Promise.resolve()
+      : invoke("cleanup_legacy_playback_cache", { dir });
+    void cleanup
       .then(() => {
         if (!cancelled) {
           setSettings((s) => (s.playbackCacheDir ? { ...s, playbackCacheDir: "" } : s));
@@ -183,7 +191,7 @@ export function SettingsProvider({
     return () => {
       cancelled = true;
     };
-  }, [settingsReady, settings.playbackCacheDir]);
+  }, [settingsReady, settings.playbackCacheDir, legacyCleanupBlocked]);
 
   useEffect(() => {
     setSettings((s) => (isRemovedBuiltinAvatar(s.harborAvatar) ? { ...s, harborAvatar: null } : s));

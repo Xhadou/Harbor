@@ -1313,8 +1313,6 @@ const settings: Record<string, string> = {
     "Wähle das Cloudflare-Konto für die Bereitstellung aus.",
   "Pick the playback engine and which quality chips show up on cards.":
     "Wähle die Wiedergabe-Engine und welche Qualitäts-Chips auf Karten angezeigt werden.",
-  "Pick up partly-watched episodes and movies at your saved spot. Anything watched past 80% always restarts. Turn this off to always start from the beginning, handy if you rewatch shows.":
-    "Setze teilweise angesehene Folgen und Filme an der gespeicherten Stelle fort. Inhalte, die zu mehr als 80 % angesehen wurden, beginnen immer von vorn. Schalte dies aus, um immer am Anfang zu beginnen, etwa wenn du Serien erneut ansiehst.",
   "Pick which audio and subtitle languages Harbor reaches for first.":
     "Wähle, welche Sprachen Harbor bei Tonspuren und Untertiteln zuerst verwenden soll.",
   "Pick which score anime cards show. IMDb falls back to MAL when a title has no IMDb rating yet.":

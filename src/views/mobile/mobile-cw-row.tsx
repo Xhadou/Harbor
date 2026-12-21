@@ -41,6 +41,7 @@ import {
   isCwMember,
   library,
   libraryMetaType,
+  cwItemFinishedRatio,
   localCwFlaggedWatched,
   type LibraryItem,
 } from "@/lib/stremio";
@@ -196,7 +197,7 @@ export function useMobileCw(limit = 14): LibraryItem[] {
         const offset = i.state?.timeOffset ?? 0;
         const dur = i.state?.duration ?? 0;
         if (offset <= 0 || (i.state?.flaggedWatched ?? 0) > 0) return false;
-        if (dur > 0 && offset / dur >= 0.9) return false;
+        if (dur > 0 && offset / dur >= cwItemFinishedRatio(i)) return false;
       }
       return true;
     });
@@ -243,6 +244,8 @@ export function useMobileCw(limit = 14): LibraryItem[] {
     activeProfile?.id,
     isNuvioProvider,
     settings.cwSources,
+    settings.animeWatchedThreshold,
+    settings.nonAnimeWatchedThreshold,
   ]);
   useEffect(() => {
     void warmCwAnimeIdentities(cards, { tmdbKey: settings.tmdbKey });

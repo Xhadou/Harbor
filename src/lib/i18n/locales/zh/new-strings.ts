@@ -1519,6 +1519,11 @@ const newStrings: Record<string, string> = {
   "Saudi Super Cup": "沙特超级杯",
   "Iraq Stars League": "伊拉克星级联赛",
   "Jordanian Pro League": "约旦职业联赛",
+  "Playback console": "播放控制台",
+  "Problems only": "仅显示问题",
+  "Type an mpv option, or help": "输入 mpv 选项，或 help",
+  "Not a command. Type help for examples.": "这不是命令。输入 help 查看示例。",
+  "Next season": "下一季",
 };
 
 export default newStrings;

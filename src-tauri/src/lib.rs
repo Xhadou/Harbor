@@ -178,6 +178,7 @@ pub(crate) fn shutdown_services(app: &tauri::AppHandle) {
     discord_rp::shutdown(app);
     #[cfg(desktop)]
     external_player::shutdown();
+    temp_prune::clear_session_playback_cache();
     crash_report::mark_clean_exit();
 }
 
@@ -671,6 +672,7 @@ pub fn run() {
             temp_prune::temp_usage_bytes,
             temp_prune::temp_clear,
             temp_prune::cleanup_legacy_playback_cache,
+            temp_prune::clear_playback_disk_cache,
             download::download_start,
             download::download_cancel,
             download_files::download_file_info,
@@ -700,6 +702,7 @@ pub fn run() {
             mpv::mpv_set_geometry,
             mpv::mpv_force_below,
             mpv::mpv_export_log,
+            mpv::mpv_log_since,
             mpv::mpv_on_pip_changed,
             mpv::mpv_screenshot_data_url,
             mpv::mpv_save_screenshot,

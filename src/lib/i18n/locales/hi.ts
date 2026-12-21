@@ -1,5 +1,6 @@
 import reviews from "./hi/reviews";
 import playOrders from "./hi/play-orders";
+import pickerModern from "./hi/picker-modern";
 import customArtwork from "./hi/custom-artwork";
 import torrentDialog from "./hi/torrent-dialog";
 import warhammerUniverse from "./hi/warhammer-universe";
@@ -14,6 +15,7 @@ import sportsHub from "./hi/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./hi/settings-refinements";
+import watching from "./hi/watching";
 import catalogSymbols from "./hi/catalog-symbols";
 import catalogAC from "./hi/catalog-a-c";
 import catalogDF from "./hi/catalog-d-f";
@@ -29,6 +31,7 @@ import plugins from "./hi/plugins";
 import brands from "./hi/brands";
 import bpSports from "./hi/bp-sports";
 import queueBasket from "./hi/queue-basket";
+import smartPicture from "./hi/smart-picture";
 import liveWeb from "./hi/live-web";
 
 import nytTv from "./hi/nyt-tv";
@@ -71,10 +74,13 @@ const hi: Record<string, string> = {
   ...nytTv,
   ...customArtwork,
   ...playOrders,
+  ...pickerModern,
   ...reviews,
   ...queueBasket,
+  ...smartPicture,
   ...liveWeb,
   ...newStrings,
+  ...watching,
 };
 
 export default hi;

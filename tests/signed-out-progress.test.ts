@@ -65,6 +65,7 @@ function home(stored: Record<string, unknown>, separate = false) {
     load<LocalCw>("../src/lib/local-cw.ts", {
       "./cw-profile": cw,
       "./active-profile-id": { isNuvioProviderActive: () => false, getNuvioActiveSlot: () => 1 },
+      "./watched-threshold": { watchedThresholdForId: () => 92 },
     });
   const json = (key: string) => JSON.parse(data.get(key) ?? "null");
   return { data, put, json, cw, progress, localCw };

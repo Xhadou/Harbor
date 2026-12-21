@@ -2496,6 +2496,27 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
   },
 
   {
+    label: "Smart picture",
+    section: "shaders",
+    tab: "smart",
+    anchorTitle: "Smart picture",
+    keywords: [
+      "smart picture",
+      "automatic shaders",
+      "auto shaders",
+      "auto upscale",
+      "upscale",
+      "upscaling",
+      "mpv-anime-build",
+      "anime build",
+      "fsrcnnx",
+      "nnedi3",
+      "sharpen",
+      "line thinner",
+      "weak gpu",
+    ],
+  },
+  {
     label: "Anime4K upscaling",
     section: "shaders",
     tab: "anime4k",
@@ -4388,6 +4409,9 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     tab: "picker",
     anchorTitle: "Picker layout",
     keywords: [
+      "table layout",
+      "modern picker",
+      "sortable list",
       "condensed",
       "stremio layout",
       "picker style",
@@ -4416,6 +4440,20 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "trim",
       "tidier rows",
       "addon description",
+      "full file names",
+    ],
+  },
+  {
+    label: "Artwork behind the picker",
+    section: "streaming",
+    tab: "picker",
+    anchorTitle: "Picker details",
+    keywords: [
+      "picker artwork",
+      "picker background",
+      "picker backdrop",
+      "source list background",
+      "table layout",
     ],
   },
   {
@@ -4816,6 +4854,13 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "cc",
       "subtitels",
     ],
+  },
+  {
+    label: "Local subtitles",
+    section: "subtitles",
+    tab: "languages",
+    anchorTitle: "Local subtitles",
+    keywords: ["subtitle folder", "local captions", "automatic local subtitles", "subtitle files"],
   },
   {
     label: "Start with subtitles off",
@@ -5222,6 +5267,19 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "continue watching",
       "start from beginning",
       "rewatch shows",
+    ],
+  },
+  {
+    label: "Counts as watched",
+    section: "player",
+    tab: "play",
+    anchorTitle: "Counts as watched",
+    keywords: [
+      "watched percentage",
+      "watched threshold",
+      "mark watched",
+      "completion percent",
+      "anime watched percentage",
     ],
   },
   {
@@ -5783,6 +5841,21 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "preload video",
       "smoother on weak wifi",
       "buffer boost",
+    ],
+  },
+  {
+    label: "Cache streams on disk",
+    section: "mpv",
+    tab: "network",
+    anchorTitle: "Disk cache",
+    keywords: [
+      "disk cache",
+      "cache on disk",
+      "playback cache folder",
+      "low memory",
+      "save ram",
+      "mpv cache",
+      "cache location",
     ],
   },
   {
@@ -6367,6 +6440,27 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["end key", "skip to end", "finish", "last seconds"],
   },
   {
+    label: "Set loop start (A)",
+    section: "hotkeys",
+    tab: "keys",
+    anchorTitle: "Player",
+    keywords: ["ab loop start", "loop point a", "repeat section", "shift i"],
+  },
+  {
+    label: "Set loop end (B)",
+    section: "hotkeys",
+    tab: "keys",
+    anchorTitle: "Player",
+    keywords: ["ab loop end", "loop point b", "repeat section", "shift o"],
+  },
+  {
+    label: "Clear A-B loop",
+    section: "hotkeys",
+    tab: "keys",
+    anchorTitle: "Player",
+    keywords: ["stop ab loop", "clear loop", "end repeat", "shift l"],
+  },
+  {
     label: "Volume up",
     section: "hotkeys",
     tab: "keys",
@@ -6400,6 +6494,13 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     tab: "keys",
     anchorTitle: "Player",
     keywords: ["alternate subtitle key", "c key", "muscle memory", "second binding"],
+  },
+  {
+    label: "Cycle subtitles backward",
+    section: "hotkeys",
+    tab: "keys",
+    anchorTitle: "Player",
+    keywords: ["previous subtitle", "reverse subtitle cycle", "shift s", "subtitles back"],
   },
   {
     label: "Subtitle delay −0.1s",
@@ -7611,6 +7712,13 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "clear finished",
       "hide watched shows",
     ],
+  },
+  {
+    label: "Open shows at the next episode",
+    section: "library",
+    tab: "detail",
+    anchorTitle: "Episode cards",
+    keywords: ["scroll to episode", "first unwatched", "next up", "jump to episode"],
   },
   {
     label: "Hide and skip episodes",
@@ -10305,7 +10413,9 @@ export function SettingsNav({
           : "max",
     anime: settings.playerMotionInterp || settings.playerSvp ? "on" : null,
     shaders:
-      settings.playerAnime4k || Object.values(settings.playerShaders ?? {}).some((s) => s?.enabled)
+      settings.playerSmartPicture ||
+      settings.playerAnime4k ||
+      Object.values(settings.playerShaders ?? {}).some((s) => s?.enabled)
         ? "on"
         : null,
     playerLayout: null,

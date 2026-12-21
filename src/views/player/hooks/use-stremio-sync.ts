@@ -13,6 +13,7 @@ import { recordAnimePlayId } from "@/lib/anime-cw-ids";
 import type { PlayerSrc } from "@/lib/view";
 import { resumeLibraryGetOne } from "@/lib/player/resume-start";
 import { playerLoadIdentity } from "@/lib/player/load-identity";
+import { isAnimePlayback, watchedThresholdForId } from "@/lib/watched-threshold";
 
 const ANIME_SCHEME = /^(kitsu|mal|anilist|anidb):/;
 
@@ -21,6 +22,7 @@ const BASE_REFRESH_MS = 30000;
 const MIN_POSITION_SEC = 6;
 // Stremio's own thresholds (stremio-core constants.rs): a video counts as watched past 70%
 // of it, and closing it past 90% (the credits) takes it out of Continue Watching.
+// A percentage picked in Settings takes the place of both.
 const WATCHED_RATIO = 0.7;
 const CREDITS_RATIO = 0.9;
 
@@ -417,6 +419,9 @@ async function writeLibraryItem(
   const offsetMs = Math.max(0, Math.floor(positionSec * 1000));
   const durationMs = Math.max(0, Math.floor(snap.durationSec * 1000));
   const watchedRatio = positionSec / Math.max(1, snap.durationSec);
+  const anime = isAnimePlayback(src);
+  const watchedCut = watchedThresholdForId(canonicalId, anime, WATCHED_RATIO * 100) / 100;
+  const creditsCut = watchedThresholdForId(canonicalId, anime, CREDITS_RATIO * 100) / 100;
   const isSeries = src.meta.type === "series" || !!src.episode;
   const derivedVid = vidOverride ?? videoIdFor(src, canonicalId);
   if (isSeries && src.episode && !derivedVid) return null;
@@ -438,10 +443,10 @@ async function writeLibraryItem(
   const durationShrunk =
     !src.episode && priorDuration > 0 && durationMs > 0 && durationMs < priorDuration * 0.7;
   const playedReal = snap.status !== "error" && !durationShrunk;
-  const nowFlagged = durationMs > 0 && watchedRatio > WATCHED_RATIO && playedReal;
+  const nowFlagged = durationMs > 0 && watchedRatio >= watchedCut && playedReal;
   const meaningfulResume =
-    playedReal && durationMs > 0 && offsetMs >= 45000 && watchedRatio < WATCHED_RATIO;
-  const pastCredits = durationMs > 0 && watchedRatio > CREDITS_RATIO && playedReal;
+    playedReal && durationMs > 0 && offsetMs >= 45000 && watchedRatio < watchedCut;
+  const pastCredits = durationMs > 0 && watchedRatio >= creditsCut && playedReal;
   // A film closed in its credits is done with: no progress left, so it leaves Continue
   // Watching (a series moves on to its next episode elsewhere).
   const filmDone = isTerminal && pastCredits && !isSeries;

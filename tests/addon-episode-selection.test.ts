@@ -47,6 +47,7 @@ function harness(layout: "list" | "grid" | "strip", videos: NonNullable<Meta["vi
     "@/components/soft-swap": { SoftDiv: "div", SoftSwap: "div" },
     react: {
       useMemo: (fn: any) => fn(),
+      useCallback: (fn: any) => fn,
       useEffect() {},
       useRef: (current: any) => ({ current }),
       useState: (initial: any) => [typeof initial === "function" ? initial() : initial, () => {}],
@@ -75,6 +76,9 @@ function harness(layout: "list" | "grid" | "strip", videos: NonNullable<Meta["vi
     "@/lib/spoilers": spoilers,
     "./episode-download-button": { EpisodeDownloadButton: "EpisodeDownloadButton" },
     "./episode-reviews-dialog": { EpisodeReviewsButton: "EpisodeReviewsButton" },
+    "@/lib/opening-episode": { openingEpisode: () => null },
+    "@/components/season-stepper": { SeasonStepper: "SeasonStepper", seasonStepKeys: () => [] },
+    "./use-open-at-episode": { useOpenAtEpisode: () => () => {} },
     "@/lib/episode-progress": {
       resumeDefaultSeason: (_id: any, stats: any) => stats[0]?.seasonNumber ?? 0,
     },

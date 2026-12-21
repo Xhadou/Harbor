@@ -727,56 +727,15 @@ const settingsRefinements: Record<string, string> = {
     "설정 사이드바는 Abiyyu가 그린 것이 아닌 별도의 아이콘 세트를 사용합니다.",
   "Controller button glyphs:": "컨트롤러 버튼 기호:",
   "Previous season": "이전 시즌",
-  "Next season": "다음 시즌",
-  "Jump to the next unwatched episode": "다음 미시청 에피소드로 이동",
-  "Scroll the episode list to the first episode you have not watched when you open a show or change season.":
-    "프로그램을 열거나 시즌을 바꿀 때 아직 보지 않은 첫 에피소드로 목록을 스크롤합니다.",
-  "Loading releases…": "출시 정보를 불러오는 중…",
-  "Checking {done} of {total} titles": "{total}개 중 {done}개 작품 확인 중",
   "Undo skip": "건너뛰기 취소",
-  "Hide Undo skip": "건너뛰기 취소 숨기기",
   "Jump back to where you were before the last skip, while Undo skip is showing.":
     "건너뛰기 취소가 표시되는 동안 마지막으로 건너뛰기 전 위치로 돌아갑니다.",
   "Skip intro / credits": "오프닝 / 엔딩 건너뛰기",
   "Skip the intro, recap, credits or ad that is playing now.":
     "지금 재생 중인 오프닝, 요약, 엔딩 크레딧 또는 광고를 건너뜁니다.",
   "Auto-skip": "자동 건너뛰기",
-  Recaps: "요약",
   Credits: "엔딩 크레딧",
-  "Injected ads": "삽입된 광고",
-  "Scroll over the speed button to change speed": "속도 버튼 위에서 스크롤하여 속도 변경",
-  "Wheel up speeds playback up and wheel down slows it down, by the speed step above.":
-    "휠을 위로 올리면 빨라지고 아래로 내리면 느려집니다(위의 속도 단계 단위).",
   Resumed: "재개됨",
-  "Speed pop-up": "속도 팝업",
-  "Speed pop-up while watching": "시청 중 속도 팝업",
-  "Speed pop-up position": "속도 팝업 위치",
-  "Show the playback speed when you change it with a shortcut or the speed menu.":
-    "단축키나 속도 메뉴로 재생 속도를 바꿀 때 표시합니다.",
-  "This remote isn't paired. Scan the QR code in Harbor's settings on your computer again.":
-    "이 리모컨은 페어링되지 않았습니다. 컴퓨터의 Harbor 설정에서 QR 코드를 다시 스캔하세요.",
-  "Pair {name} with this Harbor?": "{name}을(를) 이 Harbor와 페어링할까요?",
-  "Type this code on that computer. Only pair computers you trust.":
-    "해당 컴퓨터에 이 코드를 입력하세요. 신뢰하는 컴퓨터만 페어링하세요.",
-  "Another computer": "다른 컴퓨터",
-  "Paired computers": "페어링된 컴퓨터",
-  "These computers paired with this Harbor and can send it titles with Play on.":
-    "이 컴퓨터들은 이 Harbor와 페어링되어 Play on으로 작품을 보낼 수 있습니다.",
-  "No computer has paired with this Harbor yet.": "아직 이 Harbor와 페어링한 컴퓨터가 없습니다.",
-  "This theme's script is turned off": "이 테마의 스크립트가 꺼져 있습니다",
-  "This theme's script is running": "이 테마의 스크립트가 실행 중입니다",
-  "Theme scripts get full access to Harbor and your files. Only run a script from a theme you trust.":
-    "테마 스크립트는 Harbor와 파일에 대한 모든 권한을 갖습니다. 신뢰하는 테마의 스크립트만 실행하세요.",
-  "Run this theme's script": "이 테마의 스크립트 실행",
-  "Turn off script": "스크립트 끄기",
-  "Previous channel (Live TV)": "이전 채널(라이브 TV)",
-  "Stop GIF recording": "GIF 녹화 중지",
-  "Save the last {n} seconds": "최근 {n}초 저장",
-  "Clip length": "클립 길이",
-  "How many seconds Save video clip keeps, counting back from where you are.":
-    "동영상 클립 저장이 현재 위치에서 거슬러 올라가 보관하는 초 수입니다.",
-  "Save the last seconds of video, set by Clip length, as a clip with audio, choosing subtitles on or off. Saves to Pictures/Harbor.":
-    "클립 길이에 맞춰 영상의 마지막 몇 초를 오디오가 있는 클립으로 저장합니다. 자막 포함 여부를 고를 수 있습니다. Pictures/Harbor에 저장합니다.",
   "Cycle subtitles backward": "자막 역순 전환",
   "Cycle through subtitle tracks in reverse order.": "자막 트랙을 역순으로 전환합니다.",
   "Set loop start (A)": "반복 시작 지정 (A)",
@@ -788,47 +747,15 @@ const settingsRefinements: Record<string, string> = {
   "Click any binding to rebind it. Press Esc while capturing to cancel. Shift counts, so K and Shift+K can do different things.":
     "단축키를 클릭해 변경하세요. 입력 중 Esc를 누르면 취소됩니다. Shift도 구분하므로 K와 Shift+K에 서로 다른 기능을 지정할 수 있습니다.",
   "A-B loop": "A-B 반복",
-  "Looping {a} – {b}": "{a} – {b} 반복 중",
-  "Start set at {a}": "시작점 {a}",
-  "Show stats": "통계 표시",
-  "Hide stats": "통계 숨기기",
-  "Open search": "검색 열기",
-  "Open or close the search overlay.": "검색 창을 열거나 닫습니다.",
-  "Next room": "다음 메뉴",
-  "Go to the next room in the sidebar. Off while the player is open.":
-    "사이드바의 다음 메뉴로 이동합니다. 플레이어가 열려 있으면 꺼집니다.",
-  "Previous room": "이전 메뉴",
-  "Go to the previous room in the sidebar. Off while the player is open.":
-    "사이드바의 이전 메뉴로 이동합니다. 플레이어가 열려 있으면 꺼집니다.",
-  "Go to room 1-9": "메뉴 1-9로 이동",
-  "Hold this modifier and press 1-9 to open that sidebar room. When changing it, press any digit with the modifier you want, or Delete to turn it off. Off while the player is open.":
-    "이 보조 키를 누른 채 1-9를 누르면 해당 사이드바 메뉴가 열립니다. 바꾸려면 원하는 보조 키와 아무 숫자를 누르고, 끄려면 Delete를 누르세요. 플레이어가 열려 있으면 꺼집니다.",
-  "Toggle window fullscreen": "창 전체 화면 전환",
-  "Make Harbor's window fill the screen, or restore it.":
-    "Harbor 창을 화면 가득 채우거나 원래대로 되돌립니다.",
-  "Toggle memory monitor": "메모리 모니터 전환",
-  "Show or hide the memory and cache monitor.": "메모리 및 캐시 모니터를 표시하거나 숨깁니다.",
-  "Show test error page": "테스트 오류 페이지 표시",
-  "Open Harbor's error page with a sample error, to check how it looks.":
-    "예시 오류로 Harbor 오류 페이지를 열어 모양을 확인합니다.",
-  "Jump through video 0-9": "영상 이동 0-9",
-  "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want, or Delete to turn it off.":
-    "0-9를 누르면 영상의 해당 10분의 1 지점으로 이동합니다(0은 처음, 5는 중간). 바꾸려면 원하는 보조 키와 아무 숫자를 누르고, 끄려면 Delete를 누르세요.",
-  "Write a chat message": "채팅 메시지 쓰기",
-  "Open the watch-party chat box (in a Together room).":
-    "함께 보기 채팅 상자를 엽니다(Together 방에서).",
-  "Enter or exit fullscreen while reading.": "읽는 중 전체 화면을 켜거나 끕니다.",
   "Press {key}": "{key} 누르기",
-  "Press a modifier + digit…": "보조 키 + 숫자를 누르세요…",
   Developer: "개발자",
-  "Jump to {time}": "{time}(으)로 이동",
   "Start set": "시작점 설정됨",
   "End set": "끝점 설정됨",
   "Checking GitHub for a newer build.": "GitHub에서 새 빌드를 확인하는 중입니다.",
-  "Harbor checks its GitHub releases for new versions and installs them in place. Nothing installs until you choose to, and a dismissed update never nags you again.":
-    "Harbor는 GitHub에서 새 버전을 확인하고 현재 위치에 설치합니다. 사용자가 선택하기 전에는 아무것도 설치되지 않으며, 무시한 업데이트는 다시 알리지 않습니다.",
-  "Harbor offers the newest build again on its next check. Dismiss that update to stay on the earlier one.":
-    "Harbor는 다음 확인 때 최신 빌드를 다시 제안합니다. 이전 빌드를 계속 사용하려면 그 업데이트를 무시하세요.",
+  "Harbor couldn't find this episode's file in this source. Pick another source.":
+    "Harbor가 이 소스에서 이 에피소드의 파일을 찾지 못했습니다. 다른 소스를 선택하세요.",
+  "Your debrid couldn't serve the selected file from this source. Pick another source.":
+    "디브리드 서비스가 이 소스에서 선택한 파일을 제공하지 못했습니다. 다른 소스를 선택하세요.",
   "Disk cache": "디스크 캐시",
   "Buffer streams in a folder on disk instead of memory. Useful on low-memory computers or for big remuxes. Off keeps buffering in memory.":
     "스트림을 메모리 대신 디스크의 폴더에 버퍼링합니다. 메모리가 적은 컴퓨터나 큰 리먹스에 유용합니다. 끄면 메모리에서 버퍼링합니다.",
@@ -841,10 +768,47 @@ const settingsRefinements: Record<string, string> = {
   "Pick a drive with room to spare. Harbor only writes inside its own subfolder.":
     "여유 공간이 충분한 드라이브를 선택하세요. Harbor는 자체 하위 폴더 안에만 기록합니다.",
   "Disk cache folder": "디스크 캐시 폴더",
-  "Harbor couldn't find this episode's file in this source. Pick another source.":
-    "Harbor가 이 소스에서 이 에피소드의 파일을 찾지 못했습니다. 다른 소스를 선택하세요.",
-  "Your debrid couldn't serve the selected file from this source. Pick another source.":
-    "디브리드 서비스가 이 소스에서 선택한 파일을 제공하지 못했습니다. 다른 소스를 선택하세요.",
+  "Local subtitles": "로컬 자막",
+  "Choose a folder to automatically load matching subtitles for movies and episodes.":
+    "영화와 에피소드에 맞는 자막을 자동으로 불러올 폴더를 선택하세요.",
+  "Subtitle folder": "자막 폴더",
+  "No folder selected": "선택한 폴더 없음",
+  "Harbor can't read this folder, so no subtitles load from it. Choose it again or pick another folder.":
+    "Harbor가 이 폴더를 읽을 수 없어 여기서 자막을 불러오지 않습니다. 다시 선택하거나 다른 폴더를 선택하세요.",
+  "Send anyway": "그래도 보내기",
+  "Discard message": "메시지 삭제",
+  "This message may already have been delivered. Sending it again can post it twice.":
+    "이 메시지는 이미 전달되었을 수 있습니다. 다시 보내면 두 번 게시될 수 있습니다.",
+  "Save the last": "마지막 저장",
+  Shorter: "짧게",
+  Longer: "길게",
+  "Right-click or hold for more options": "오른쪽 클릭하거나 길게 눌러 더 많은 옵션 보기",
+  "Short seek": "짧은 이동",
+  "Change seek steps": "이동 간격 변경",
+  Started: "시작됨",
+  Screenshots: "스크린샷",
+  GIFs: "GIF",
+  "Video clips": "비디오 클립",
+  "Player captures": "플레이어 캡처",
+  "Pictures/Harbor": "사진/Harbor",
+  "Save the current frame (video only, no subtitles) as a PNG to the Screenshots folder.":
+    "현재 프레임(영상만, 자막 없음)을 PNG로 스크린샷 폴더에 저장합니다.",
+  "Start or stop recording a GIF of the video (no subtitles). Saves to the GIFs folder.":
+    "영상의 GIF 녹화를 시작하거나 멈춥니다(자막 없음). GIF 폴더에 저장합니다.",
+  "Save the last seconds of video, set by Clip length, as a clip with audio, choosing subtitles on or off. Saves to the Video clips folder.":
+    "영상의 마지막 몇 초(클립 길이에 따라)를 소리가 있는 클립으로, 자막 포함 여부를 골라 저장합니다. 비디오 클립 폴더에 저장합니다.",
+  "Start downloading the video you are watching, or cancel a download in progress.":
+    "보고 있는 영상의 다운로드를 시작하거나 진행 중인 다운로드를 취소합니다.",
+  "Open the list of devices to cast to.": "캐스트할 기기 목록을 엽니다.",
+  "Cycle audio tracks backward": "오디오 트랙 거꾸로 전환",
+  "Switch to the previous audio track.": "이전 오디오 트랙으로 전환합니다.",
+  "Drop here": "여기에 놓기",
+  "Drop here to hide": "여기에 놓아 숨기기",
+  "Click any control to edit it, or drag it to a new spot.":
+    "컨트롤을 클릭해 편집하거나 새 위치로 끌어다 놓으세요.",
+  "Show {label}, or drag it onto the player": "{label} 표시 또는 플레이어로 끌어다 놓기",
+  "Open the layout editor over the video, without leaving playback.":
+    "재생을 멈추지 않고 영상 위에서 레이아웃 편집기를 엽니다.",
 };
 
 export default settingsRefinements;

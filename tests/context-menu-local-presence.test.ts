@@ -50,7 +50,17 @@ function harness(presentation: "baseline" | "popout") {
     },
     "@/lib/membership-operations": { captureMembershipProfile: () => ({ activeId: "fixture" }) },
     "@/lib/membership-actions": { membershipFailureMessage: () => "Error" },
-    "@/lib/queue": { queueAdd() {}, queueIndexOf: () => -1, useQueue: () => [] },
+    "@/lib/queue": {
+      QUEUE_OPEN_EVENT: "harbor:open-queue",
+      canQueueNewEpisodes: (meta: { type: string }) => meta.type === "series",
+      queueShowFor: () => undefined,
+      toggleQueueShow: () => {},
+      useQueueShows: () => [],
+      useQueueHistory: () => [],
+      queueAdd() {},
+      queueIndexOf: () => -1,
+      useQueue: () => [],
+    },
     "@/hooks/use-queue-surface": { useQueueSurface: () => false },
     "@/components/lists/list-toast": { emitListToast() {} },
     "@/lib/page-collection-rows": {

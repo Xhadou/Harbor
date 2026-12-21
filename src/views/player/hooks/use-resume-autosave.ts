@@ -31,7 +31,8 @@ import { useProfiles } from "@/lib/profiles";
 import type { PlayerSrc, PlayEpisode } from "@/lib/view";
 import { ANIME_CLOUD_ID, CLOUD_OK } from "@/lib/stremio";
 import { syncSeriesWatchedToStremio } from "@/lib/stremio-episode-watched";
-import { isNaturalEnd } from "@/lib/player/playback-end";
+import { isPlaybackFinished } from "@/lib/player/playback-end";
+import { configuredWatchedThreshold, isAnimePlayback } from "@/lib/watched-threshold";
 import { playerLoadIdentity } from "@/lib/player/load-identity";
 
 const TICK_MS = 4000;
@@ -39,6 +40,7 @@ const MIN_POSITION_SEC = 5;
 const TASTE_MIN_SEC = 90;
 // Stremio's thresholds (stremio-core constants.rs, and use-stremio-sync): watched past 70%,
 // done with (resume point and Continue Watching card cleared) once past the credits at 90%.
+// A percentage picked in Settings takes the place of all three.
 const WATCHED_RATIO = 0.7;
 const DONE_RATIO = 0.9;
 const REWATCH_RESUME_SEC = 45;
@@ -132,6 +134,8 @@ function getNuvioOwnerId(): string | undefined {
 export function useResumeAutosave(params: ResumeAutosaveParams) {
   const { src, snap, season, episode } = params;
   const { settings } = useSettings();
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
   const { activeProfile } = useProfiles();
   const ownerId = getNuvioOwnerId() ?? activeProfile?.id;
   const taughtRef = useRef<Set<string>>(new Set());
@@ -222,10 +226,11 @@ export function useResumeAutosave(params: ResumeAutosaveParams) {
     if (pos < MIN_POSITION_SEC) return;
     const seasonForeign = splitSeasonForeign(s, se);
     const cs = seasonForeign ? se : canonSeason(s, se);
-    const finished =
-      (sn.durationSec > 0 && pos / sn.durationSec >= WATCHED_RATIO) || isNaturalEnd(sn, pos);
-    const done =
-      (sn.durationSec > 0 && pos / sn.durationSec >= DONE_RATIO) || isNaturalEnd(sn, pos);
+    const pickedPct = configuredWatchedThreshold(settingsRef.current, isAnimePlayback(s));
+    const picked = pickedPct == null ? null : pickedPct / 100;
+    const watchedRatio = picked ?? WATCHED_RATIO;
+    const finished = isPlaybackFinished(sn, pos, watchedRatio);
+    const done = isPlaybackFinished(sn, pos, picked ?? DONE_RATIO);
     current.lastSaved = pos * 1000;
     const covered =
       s.episodeSpan && cs === s.episodeSpan.season
@@ -323,7 +328,7 @@ export function useResumeAutosave(params: ResumeAutosaveParams) {
       s.meta.type === "movie" &&
       sn.durationSec > 0 &&
       pos >= REWATCH_RESUME_SEC &&
-      pos / sn.durationSec < WATCHED_RATIO &&
+      pos / sn.durationSec < watchedRatio &&
       (movieWasWatched || localCwEntry(id, true, current.ownerId) !== null);
     if (rewatchMovie && movieWasWatched) setMovieWatchedLocal(id, false);
     if (
@@ -359,7 +364,8 @@ export function useResumeAutosave(params: ResumeAutosaveParams) {
     const profile = activeProfileId();
     const anilistSession = getAnilistSession();
     const malSession = getMalSession();
-    const syncReady = finished || (sn.durationSec > 0 && pos / sn.durationSec >= SYNC_RATIO);
+    const syncReady =
+      finished || (sn.durationSec > 0 && pos / sn.durationSec >= (picked ?? SYNC_RATIO));
     const fireTrackers = (tid: string, tep: number | undefined): void => {
       // Resolution may finish after a profile switch or tracker reconnect.
       if (activeProfileId() !== profile || activeSessionRef.current.ownerId !== current.ownerId)

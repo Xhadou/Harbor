@@ -1,5 +1,6 @@
 import reviews from "./ar/reviews";
 import playOrders from "./ar/play-orders";
+import pickerModern from "./ar/picker-modern";
 import customArtwork from "./ar/custom-artwork";
 import torrentDialog from "./ar/torrent-dialog";
 import warhammerUniverse from "./ar/warhammer-universe";
@@ -15,6 +16,7 @@ import bpSports from "./ar/bp-sports";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./ar/settings-refinements";
+import watching from "./ar/watching";
 import uiFallback from "./ui-fallback";
 import updateChannel from "./ar/update-channel";
 import coverage from "./ar/coverage";
@@ -60,6 +62,7 @@ import contextActions from "./ar/context-actions";
 import nytTv from "./ar/nyt-tv";
 
 import queueBasket from "./ar/queue-basket";
+import smartPicture from "./ar/smart-picture";
 import liveWeb from "./ar/live-web";
 
 const ar: Record<string, string> = {
@@ -127,10 +130,13 @@ const ar: Record<string, string> = {
   ...nytTv,
   ...customArtwork,
   ...playOrders,
+  ...pickerModern,
   ...contextActions,
   ...reviews,
   ...queueBasket,
+  ...smartPicture,
   ...liveWeb,
+  ...watching,
 };
 
 export default ar;

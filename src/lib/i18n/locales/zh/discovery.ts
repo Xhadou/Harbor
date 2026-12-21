@@ -503,6 +503,7 @@ const discovery: Record<string, string> = {
   "Show rank numbers on the cards. Drag the titles below to set the order.":
     "在卡片上显示排名编号。拖动下方作品以调整顺序。",
   "Show More info button": "显示“更多信息”按钮",
+  "Show addon names": "显示插件名称",
   "We'll show a one-time recovery key right after you sign up. Save it: it's the only way back in if you forget your password.":
     "注册后，我们会立即显示一次恢复密钥。请妥善保存：如果忘记密码，这是重新登录的唯一方式。",
   "Couldn't load this title.": "无法加载此作品。",

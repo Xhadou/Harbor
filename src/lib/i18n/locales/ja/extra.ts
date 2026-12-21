@@ -573,8 +573,6 @@ const extra: Record<string, string> = {
   "Pick an avatar": "アバターを選ぶ",
   "Pick OLED for perfect-black panels to unlock shadow detail in tonemapped HDR.":
     "完全な黒を表示できるパネルではOLEDを選ぶと、トーンマッピングされたHDRの暗部ディテールを引き出せます。",
-  "Pick up partly-watched episodes and movies at your saved spot. Anything watched past 80% always restarts. Turn this off to always start from the beginning, handy if you rewatch shows.":
-    "途中まで視聴したエピソードや映画を、保存した位置から再開します。80%を超えて視聴した作品は常に最初から再生されます。番組を見直す場合など、常に最初から再生したいときはオフにしてください。",
   "Pick which audio and subtitle languages Harbor reaches for first.":
     "Harborで優先する音声と字幕の言語を選んでください。",
   "Pick which score anime cards show. IMDb falls back to MAL when a title has no IMDb rating yet.":

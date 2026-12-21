@@ -9,6 +9,7 @@ import { recentlyPlayed, watchTitleKey } from "@/lib/playback-history";
 import { animeFranchiseKey, stripFranchiseSuffix } from "@/lib/providers/jikan";
 import { adultContentHidden, isAdultAnime } from "@/lib/addons-store/adult-filter";
 import type { LibraryItem } from "@/lib/stremio";
+import { reachedWatched } from "@/lib/watched-threshold";
 
 export const ANIME_GENRE_TO_JIKAN: Record<string, number> = {
   Action: 1,
@@ -104,7 +105,7 @@ function isFinished(item: LibraryItem): boolean {
   if (!s) return false;
   if (s.flaggedWatched === 1) return true;
   if (s.watched) return true;
-  return s.duration > 0 && s.timeOffset / s.duration >= 0.9;
+  return reachedWatched(item._id, s.timeOffset, s.duration, 90, true);
 }
 
 export function finishedFranchises(libItems: LibraryItem[]): {

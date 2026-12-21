@@ -69,6 +69,7 @@ function harness(respond: () => Promise<Response>) {
     "@/lib/active-profile-id": { activeScopedProfileId: () => "p_a" },
     "@/lib/cw-dismiss": { isCwDismissed: () => false },
     "@/lib/resume": { readResumeEntry: () => undefined, saveResumeMs: () => {} },
+    "@/lib/watched-threshold": { watchedThresholdForId: () => 85 },
   });
   return {
     playback,

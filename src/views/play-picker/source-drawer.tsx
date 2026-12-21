@@ -15,6 +15,7 @@ import { sortStreams } from "@/lib/streams/source-sort";
 import type { ScoredStream } from "@/lib/streams/types";
 import type { PlayEpisode } from "@/lib/view";
 import { EditionChip } from "./edition-chip";
+import { PlayedLastNote } from "./played-last-note";
 import { SourceSortMenu } from "./source-sort-menu";
 import {
   addonInstanceKey,
@@ -33,6 +34,7 @@ export function SourceDrawer({
   addonCount,
   usedAddons,
   streams,
+  lastPlayedStream,
   debrids,
   getAddonLogo,
   matchFor,
@@ -48,6 +50,7 @@ export function SourceDrawer({
   addonCount: number;
   usedAddons: Array<{ id: string; name: string; logo: string | null }>;
   streams: ScoredStream[];
+  lastPlayedStream?: ScoredStream | null;
   debrids: ReturnType<typeof useDebridClients>;
   getAddonLogo: (addonId: string) => string | null;
   matchFor?: (s: ScoredStream) => "same" | "close" | null;
@@ -136,6 +139,7 @@ export function SourceDrawer({
               debrids={debrids}
               addonLogo={getAddonLogo(s.addonId)}
               match={matchFor ? matchFor(s) : null}
+              playedLast={s === lastPlayedStream}
               onPlay={() => onPlay(s)}
               resolving={resolvingId !== null && s.infoHash === resolvingId}
               divider={i > 0}
@@ -181,6 +185,7 @@ function SourceRow({
   debrids,
   addonLogo,
   match,
+  playedLast,
   onPlay,
   resolving,
   divider,
@@ -192,6 +197,7 @@ function SourceRow({
   debrids: ReturnType<typeof useDebridClients>;
   addonLogo: string | null;
   match: "same" | "close" | null;
+  playedLast: boolean;
   onPlay: () => void;
   resolving: boolean;
   divider: boolean;
@@ -242,9 +248,17 @@ function SourceRow({
             size="xl"
           />
         )}
-        {facts && <SourceFactsText stream={stream} from={contributor} extra={seeds} />}
+        {facts && (
+          <SourceFactsText
+            stream={stream}
+            from={contributor}
+            extra={seeds}
+            note={playedLast && <PlayedLastNote />}
+          />
+        )}
         {!facts && (
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            {playedLast && <PlayedLastNote />}
             <div className="flex min-w-0 items-center gap-2">
               <p className="min-w-0 truncate font-mono text-[14px] text-ink">{title}</p>
               <EditionChip stream={stream} />

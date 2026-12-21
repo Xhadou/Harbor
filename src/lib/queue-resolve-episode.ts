@@ -4,7 +4,7 @@ import { localWatched, readContextWatchedSnapshot } from "@/lib/context-watched-
 import { fetchEpisodeList, isAnimeId } from "@/lib/series-episodes";
 import { lastPlayedEpisode } from "@/lib/resume";
 import { localCwEntry } from "@/lib/local-cw";
-import { episodeFromVideoId, type LibraryItem } from "@/lib/stremio";
+import { cwFinishedRatio, episodeFromVideoId, type LibraryItem } from "@/lib/stremio";
 import { selectQueueEpisode } from "@/lib/queue-episode";
 
 type ProgressPoint = {
@@ -68,7 +68,7 @@ export async function resolveQueueEpisode({
         season: resume.season,
         episode: resume.episode,
         t: resume.t,
-        finished: (resume.pct ?? 0) >= 0.9,
+        finished: (resume.pct ?? 0) >= cwFinishedRatio({ id, isAnime: anime }),
       });
     }
 
@@ -84,7 +84,9 @@ export async function resolveQueueEpisode({
         season: local.season,
         episode: local.episode,
         t: local.t,
-        finished: local.durationMs > 0 && local.positionMs / local.durationMs >= 0.9,
+        finished:
+          local.durationMs > 0 &&
+          local.positionMs / local.durationMs >= cwFinishedRatio({ id, isAnime: anime }),
       });
     }
   }
@@ -109,7 +111,10 @@ export async function resolveQueueEpisode({
         season,
         episode,
         t: Number.isFinite(at) ? at : 0,
-        finished: duration > 0 ? offset / duration >= 0.9 : (state?.flaggedWatched ?? 0) > 0,
+        finished:
+          duration > 0
+            ? offset / duration >= cwFinishedRatio({ id: libraryItem._id, isAnime: anime })
+            : (state?.flaggedWatched ?? 0) > 0,
       });
     }
   }
