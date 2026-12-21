@@ -259,12 +259,12 @@ public actor TmdbBrowse {
     }
 
     /// The results as titles, with the English name where TMDB had no translation.
-    func read(_ results: [JSON], path: String, kind: (JSON) -> String?, params: [String: String]) async throws -> [BrowseTitle] {
+    func read(_ results: [JSON], path: String, kind: (JSON) -> String?, params: [String: String], list: String = "results") async throws -> [BrowseTitle] {
         var english: [String: String] = [:]
         if results.contains(where: { e in kind(e).map { k in e.object.map { BrowseTitle.untranslated($0, k, options) } ?? false } ?? false }) {
             var p = params
             p["language"] = "en-US"
-            for e in (try? await get(path, p))?["results"]?.array ?? [] {
+            for e in (try? await get(path, p))?[list]?.array ?? [] {
                 if let o = e.object, let id = o.text("id"), let name = o.content("title") ?? o.content("name") { english[id] = name.trimmed }
             }
         }
@@ -323,3 +323,6 @@ extension String {
             .filter { $0.isASCII && ($0.isLetter || $0.isNumber) }
     }
 }
+
+/// A picture of TMDB's in one of its widths: "w342".
+func tmdbImage(_ path: String, _ width: String) -> String { "https://image.tmdb.org/t/p/\(width)\(path)" }
