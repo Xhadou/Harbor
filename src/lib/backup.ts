@@ -303,6 +303,8 @@ function isPortable(key: string): boolean {
   if (key.startsWith("harbor.vault-password.")) return false;
   if (key === REMOVED_FEATURES_PURGED_KEY) return false;
   if (isRemovedFeatureKey(key)) return false;
+  // A link back to a watch party on this device, not something to restore elsewhere.
+  if (key === "harbor.together.lastRoom") return false;
   return true;
 }
 

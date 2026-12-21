@@ -2228,6 +2228,7 @@ const uiFallback: Record<string, string> = {
   Rejoin: "Rejoin",
   "Keep watching": "Keep watching",
   "Update your relay to use this": "Update your relay to use this",
+  "Host options": "Host options",
   "Only I control playback": "Only I control playback",
   "Guests can't play, pause or skip": "Guests can't play, pause or skip",
   "{name} locked playback": "{name} locked playback",

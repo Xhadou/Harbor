@@ -2,6 +2,26 @@ const coverage: Record<string, string> = {
   "The update didn't download. Check your connection, then retry.":
     "L'aggiornamento non è stato scaricato. Controlla la connessione, poi riprova.",
   "Download from GitHub": "Scarica da GitHub",
+  "{name} lost connection. Waiting for them to come back…":
+    "{name} ha perso la connessione. In attesa che torni…",
+  "When someone drops": "Quando qualcuno si disconnette",
+  "Keep playing": "Continua la riproduzione",
+  "Always wait": "Attendi sempre",
+  "Everyone else carries on": "Gli altri continuano a guardare",
+  "Pauses and waits in rooms of up to 3 people":
+    "Mette in pausa e attende nelle stanze fino a 3 persone",
+  "Pauses and waits up to 2 minutes for them to rejoin":
+    "Mette in pausa e attende fino a 2 minuti il loro ritorno",
+  "Waiting for {names} to reconnect…": "In attesa che {names} si riconnettano…",
+  "Rejoin watch party": "Rientra nella visione di gruppo",
+  Rejoin: "Rientra",
+  "Update your relay to use this": "Aggiorna il relay per usare questa funzione",
+  "Waiting for {names} to load…": "In attesa che {names} carichino…",
+  "Start when everyone is ready": "Avvia quando tutti sono pronti",
+  "Counts down, then plays for the room": "Fa il conto alla rovescia, poi avvia per la stanza",
+  "Starting in {n}… Cancel": "Inizio tra {n}… Annulla",
+  "Starting together in {n}…": "Si parte insieme tra {n}…",
+  "Waiting for {name} to load…": "In attesa che {name} carichi…",
   "Waiting for {name}…": "In attesa di {name}…",
   "Keeping the source you were watching.": "Mantengo la sorgente che stavi guardando.",
   "Sound descriptions": "Descrizioni sonore",
@@ -1154,6 +1174,23 @@ const coverage: Record<string, string> = {
     "Piccoli script che trovano stream su siti che Harbor non conosce, installati da repository che scegli tu.",
   "When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start.":
     "Quando compare la scheda «Prossimo» prima della fine di un episodio, se il momento dei titoli di coda non è noto. Se è noto, compare all'inizio dei titoli di coda.",
+  "Host options": "Opzioni dell'host",
+  "Only I control playback": "Solo io controllo la riproduzione",
+  "Guests can't play, pause or skip": "Gli ospiti non possono avviare, mettere in pausa o saltare",
+  "{name} locked playback": "{name} ha bloccato la riproduzione",
+  "{name} unlocked playback": "{name} ha sbloccato la riproduzione",
+  "Only {name} can control playback": "Solo {name} può controllare la riproduzione",
+  "{name} paused": "{name} ha messo in pausa",
+  "{name} resumed": "{name} ha ripreso",
+  "{name} skipped to {time}": "{name} è passato a {time}",
+  "{name} skipped": "{name} ha saltato",
+  React: "Reagisci",
+  Reactions: "Reazioni",
+  " · loading": " · caricamento",
+  " · {n}s behind": " · {n} s indietro",
+  " · {n}s ahead": " · {n} s avanti",
+  "−{n}s": "−{n} s",
+  "+{n}s": "+{n} s",
 };
 
 export default coverage;

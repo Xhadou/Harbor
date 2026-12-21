@@ -25,6 +25,7 @@ import type { ActionFeedback } from "@/components/player/action-indicator";
 import { fmtTime } from "@/components/player/transport/transport-utils";
 import { useT } from "@/lib/i18n";
 import { subtitleTrackLanguageLabel } from "@/lib/subtitles/track-label";
+import { dismissChatHistory } from "@/lib/together/chat-history-dismiss";
 
 export function useKeyboardShortcuts(params: {
   bridgeRef: RefObject<PlayerBridge | null>;
@@ -265,6 +266,10 @@ export function useKeyboardShortcuts(params: {
         if (getLeaveConfirm().open) return;
         if (drawMode) {
           setDrawMode(false);
+          return;
+        }
+        if (dismissChatHistory()) {
+          e.preventDefault();
           return;
         }
         if (returnToPreview) {

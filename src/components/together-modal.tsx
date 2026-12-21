@@ -11,7 +11,9 @@ import { useT } from "@/lib/i18n";
 import { Tooltip } from "@/views/detail/tooltip";
 import { Avatar } from "./together-modal/avatar";
 import { ChatPanel } from "./together-modal/chat-panel";
-import { GuestPickToggle } from "./together-modal/guest-pick-toggle";
+import { ChatHistoryToggle } from "./together-modal/chat-history-toggle";
+import { RELAY_SYNC_STATUS_VERSION } from "@/lib/together/protocol";
+import { HostOptions } from "./together-modal/host-options";
 import { InvitePanel } from "./together-modal/invite-panel";
 import { ReturnToVideo } from "./together-modal/return-to-video";
 import { TogetherRelayBanner } from "./together-relay-banner";
@@ -400,7 +402,13 @@ export function TogetherPopover({
               onSend={sendChat}
             />
 
-            {snapshot.hostClientId === clientId && <GuestPickToggle />}
+            {snapshot.hostClientId === clientId && (
+              <HostOptions
+                dropPolicySupported={(snapshot.relayVersion ?? 0) >= RELAY_SYNC_STATUS_VERSION}
+              />
+            )}
+
+            <ChatHistoryToggle />
 
             <button
               onClick={() => update({ togetherShareCursors: !settings.togetherShareCursors })}
