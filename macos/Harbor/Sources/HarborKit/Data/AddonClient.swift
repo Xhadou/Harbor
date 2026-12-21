@@ -5,7 +5,7 @@ import Foundation
 // them with StreamPipeline, not with the TV's device score.
 
 public struct AddonClient: Sendable {
-    private let http: HTTPClient
+    let http: HTTPClient
 
     public init(http: HTTPClient = URLSessionHTTP()) { self.http = http }
 
