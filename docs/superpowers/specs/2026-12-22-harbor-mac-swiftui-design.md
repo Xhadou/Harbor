@@ -42,20 +42,21 @@ is not needed. HDR output was not tried.
       Sources/HarborUI/      screens and the pieces they share
       Sources/HarborApp/     app entry, menus, dock, window
       Tests/                 HarborKitTests, HarborPlayerTests
-    harbor-core/             gains a C interface beside its web one
     macos/HarborNative/      sidebar, search field, dock menu: moved over when used
 
 - **HarborKit** is an actor-based port of the TV logic. Its storage is a small protocol, so
   tests use memory. Secrets go in the Keychain. The Harbor password never leaves the device:
   same rule and same key derivation as today.
-- **Stream parsing and ranking** come from `harbor-core`, so sources are read and ordered the
-  same way as in the current app. JSON in, JSON out over C; nothing else crosses.
+- **Stream parsing and ranking** are ported from `src/lib/streams` (TypeScript). `harbor-core`
+  looks like the shared version but isn't: the Mac app doesn't use it for this and it lacks the
+  later fixes. The port is checked by running both on the same recorded streams and comparing
+  every field and the final order.
 - **HarborPlayer** treats mpv as the source of truth. Events arrive on mpv's own thread and are
   published to the main actor; no waiting inside mpv callbacks.
 - **Images**: decoded off the main thread at the size they are shown, memory cache in front of a
   disk cache, the next row fetched before it scrolls in.
-- **Rust helpers** (stream proxy, torrents, casting) are kept as Rust and linked in through
-  the same C layer when their stage comes. They need their Tauri entry points separated first.
+- **Rust helpers** (stream proxy, torrents, casting) are kept as Rust and linked in through a
+  small C layer when their stage comes. They need their Tauri entry points separated first.
 
 ## The bar
 
@@ -72,8 +73,8 @@ is not needed. HDR output was not tried.
 
 Each stage ends with a build that runs, passing tests, and screenshots that were looked at.
 
-1. **Core.** HarborKit with ported tests; `harbor-core` C interface; crypto checked against the
-   same fixtures the TV uses.
+1. **Core.** HarborKit with ported tests; stream parsing and ranking compared with the
+   TypeScript; crypto checked against the same fixtures the TV uses.
 2. **First watchable app.** Sign-in, who's watching, PIN, sidebar, Home, title page, sources,
    player with tracks, skip, next episode and resume; progress saved to the account.
 3. **Browse.** Search, Discover, Movies, Shows, Anime, Library, Collections, Calendar, People,
