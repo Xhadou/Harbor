@@ -116,7 +116,7 @@ struct ZoomFromCard: ViewModifier, Animatable {
             .background(Theme.canvas)
             .overlay {
                 if p < 1 {
-                    RemoteImage(origin.art, width: start.width, height: start.height)
+                    RemoteImage(origin.art, width: start.width, height: start.height, atOnce: true)
                         .frame(width: start.width, height: start.height)
                         .scaleEffect(max(width / max(start.width, 1), height / max(start.height, 1)))
                         .frame(width: width, height: height)
