@@ -132,7 +132,7 @@ export function useLocalSubtitleAutoload(params: {
             prefs?.subLang,
           );
         const existing = tracks.find((track) => matchesLocalPath(track, match.path));
-        if (existing?.imported) {
+        if (existing) {
           if (select) {
             localSubRef.current = { ...match, pending: false };
             if (!existing.selected) bridge.setSubtitleTrack(existing.id, "automatic");

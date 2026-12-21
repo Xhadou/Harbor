@@ -438,3 +438,25 @@ test("switching movies invalidates a pending scan even when the player bridge is
     ["/subs/Another Film.2022.eng.srt"],
   );
 });
+
+test("a file mpv already loaded beside the video is not added again", async (t) => {
+  const player = subtitlePlayer(t, () => [file("交差点.2024.eng.srt")]);
+  await player.render({
+    snap: {
+      ...player.snap,
+      subtitleTracks: [
+        {
+          id: "1",
+          label: "交差点.2024.eng.srt",
+          kind: "subtitle",
+          external: true,
+          externalFilename: "/subs/交差点.2024.eng.srt",
+          selected: false,
+        },
+      ],
+    },
+  });
+  assert.deepEqual(player.paths, ["/subs"]);
+  assert.equal(player.bridge.addSubtitle.mock.callCount(), 0);
+  assert.deepEqual(player.bridge.setSubtitleTrack.mock.calls[0]?.arguments, ["1", "automatic"]);
+});

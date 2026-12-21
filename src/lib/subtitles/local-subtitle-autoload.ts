@@ -8,7 +8,9 @@ import type { LocalSubtitleMedia } from "./local-subtitle-matching";
 const ANIME_PART_SUFFIX = /[\s._:–—-]+\(?(?:part|cour)[\s._-]+\d{1,3}\)?\s*$/i;
 
 export function matchesLocalPath(track: TrackInfo | null, path: string): boolean {
-  return track?.external === true && (track.originalUrl === path || track.url === path);
+  if (track?.external !== true) return false;
+  // mpv loads a subtitle beside the video by itself; it names that file only by its path.
+  return track.originalUrl === path || track.url === path || track.externalFilename === path;
 }
 
 export function localSubtitleMedia(src: PlayerSrc): LocalSubtitleMedia | null {
