@@ -20,6 +20,8 @@ final class SearchModel {
 
     var text = "" { didSet { if text != oldValue { typed() } } }
     var kind = Kind.all
+    /// Something is typed. Set on its own, so the page changes over with a fade: the field writes `text` without one.
+    private(set) var asking = false
     private(set) var query = ""
     private(set) var top: TitleRef?
     private(set) var groups: [Group] = []
@@ -52,7 +54,7 @@ final class SearchModel {
     var isEmpty: Bool { text.trimmingCharacters(in: .whitespaces).isEmpty }
 
     private func typed() {
-        if isEmpty { withAnimation(Motion.quick) { clear() } } else if !waiting { withAnimation(Motion.quick) { waiting = true } }
+        if isEmpty { withAnimation(Motion.quick) { clear() } } else if !waiting { withAnimation(Motion.quick) { asking = true; waiting = true } }
         began = Date()
         let before = sent, text = text
         // In the order they were typed.
@@ -60,7 +62,7 @@ final class SearchModel {
     }
 
     private func clear() {
-        top = nil; groups = []; people = []; intent = nil; waiting = false; nothing = false; tmdbDown = false; query = ""; kind = .all; pendingAddons = 0
+        asking = false; top = nil; groups = []; people = []; intent = nil; waiting = false; nothing = false; tmdbDown = false; query = ""; kind = .all; pendingAddons = 0
     }
 
     /// Answers come from several places in any order. They are shown together once all are in, or
@@ -141,9 +143,12 @@ struct SearchScreen: View {
     }
 
     var body: some View {
+        let asking = search.asking
         UnderPage(model: model, nav: nav, active: active && !model.searching, focused: $focused, lines: lines) { sizes in
             let _ = (shape.columns = sizes.columns)
-            if search.isEmpty { start(sizes).transition(.opacity) } else { found(sizes).transition(.opacity) }
+            ZStack(alignment: .topLeading) {
+                if asking { VStack(alignment: .leading, spacing: 0) { found(sizes) }.transition(.opacity) } else { VStack(alignment: .leading, spacing: 0) { start(sizes) }.transition(.opacity) }
+            }
         }
         .background(FieldKeys(active: active && model.searching) { nav.move(dx: 0, dy: 1); model.searching = false })
         .onAppear {
@@ -154,7 +159,7 @@ struct SearchScreen: View {
     }
 
     private func lines() -> [CardNav.Line] {
-        if search.isEmpty { return [.init(row: "recent", items: search.recent, columns: 1), .init(row: "genres", items: TileList.genres.map(\.id), columns: tileColumns)] }
+        if !search.asking { return [.init(row: "recent", items: search.recent, columns: 1), .init(row: "genres", items: TileList.genres.map(\.id), columns: tileColumns)] }
         var out: [CardNav.Line] = []
         if search.kind == .all {
             if search.top != nil { out.append(.init(row: "top", items: ["top"])) }
