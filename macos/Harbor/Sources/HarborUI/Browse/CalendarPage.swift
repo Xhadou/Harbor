@@ -282,8 +282,11 @@ private struct DayCell: View {
     let lit: Bool
     let loading: Bool
 
+    /// Too narrow for a name: posters alone, side by side.
+    private var narrow: Bool { width < 112 }
+
     var body: some View {
-        let shown = Array(day.releases.prefix(height > 150 ? 3 : 2)), more = day.releases.count - shown.count
+        let shown = Array(day.releases.prefix(narrow ? 2 : height > 150 ? 3 : 2)), more = day.releases.count - shown.count
         VStack(alignment: .leading, spacing: 5) {
             HStack {
                 Text(verbatim: "\(day.day)")
@@ -292,10 +295,12 @@ private struct DayCell: View {
                     .frame(minWidth: 24, minHeight: 24)
                     .background { if day.isToday { Circle().fill(Theme.ink) } }
                 Spacer(minLength: 0)
-                if more > 0 { Text(tr("+{n} more", ["n": more])).font(Typeface.caption).foregroundStyle(Theme.inkSubtle).lineLimit(1) }
+                if more > 0 { Text(narrow ? "+\(more)" : tr("+{n} more", ["n": more])).font(Typeface.caption).foregroundStyle(Theme.inkSubtle).lineLimit(1) }
             }
             .padding(.leading, day.isToday ? -2 : 0)
-            ForEach(shown) { r in
+            if narrow {
+                HStack(spacing: 6) { ForEach(shown) { r in let w = min((width - 24) / 2, 40); RemoteImage(r.title.poster, width: w, height: w * 1.5).frame(width: w, height: w * 1.5).background(Theme.raised).clipShape(.rect(cornerRadius: 5)) } }
+            } else { ForEach(shown) { r in
                 HStack(spacing: 7) {
                     RemoteImage(r.title.poster, width: 22, height: 33).frame(width: 22, height: 33).background(Theme.raised).clipShape(.rect(cornerRadius: 4))
                     VStack(alignment: .leading, spacing: 1) {
@@ -306,7 +311,7 @@ private struct DayCell: View {
                     Spacer(minLength: 0)
                 }
                 .transition(.opacity)
-            }
+            } }
             Spacer(minLength: 0)
         }
         .padding(9)
