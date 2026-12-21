@@ -1,7 +1,10 @@
 import { useSyncExternalStore } from "react";
+import { onTasteProfileChange, tasteKey } from "@/lib/discover/taste-scope";
 import { persistCritical } from "@/lib/storage-recovery";
 
-const KEY = "harbor.hiddenepisodes.v1";
+/** Each profile hides its own; the device-wide key held everyone's before that. */
+const DEVICE_KEY = "harbor.hiddenepisodes.v1";
+const storeKey = () => tasteKey(`${DEVICE_KEY}.`, [DEVICE_KEY]);
 
 const subs = new Set<() => void>();
 let version = 0;
@@ -10,7 +13,7 @@ let cache: Set<string> | null = null;
 function load(): Set<string> {
   if (cache) return cache;
   try {
-    const arr = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    const arr = JSON.parse(localStorage.getItem(storeKey()) ?? "[]");
     cache = new Set(
       Array.isArray(arr) ? arr.filter((x): x is string => typeof x === "string") : [],
     );
@@ -26,10 +29,16 @@ function key(metaId: string, season: number, episode: number): string {
 
 function persist(next: Set<string>): void {
   cache = next;
-  persistCritical(KEY, JSON.stringify([...next]));
+  persistCritical(storeKey(), JSON.stringify([...next]));
   version += 1;
   for (const fn of subs) fn();
 }
+
+onTasteProfileChange(() => {
+  cache = null;
+  version += 1;
+  for (const fn of subs) fn();
+});
 
 export function isEpisodeHidden(metaId: string, season: number, episode: number): boolean {
   return load().has(key(metaId, season, episode));

@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { onTasteProfileChange, tasteKey } from "@/lib/discover/taste-scope";
 import { MOVIE_GENRES } from "@/lib/feed/tags";
 import { metaLooksAnime } from "@/lib/anime-detect";
 import { useParental } from "@/lib/parental";
@@ -65,7 +66,9 @@ type SearchValue = SearchState & SearchActions;
 // stable actions from the open flag from the query data lets the chrome subscribe to just the
 // slice it reads: opening the box or typing now leaves `Shell` and the nav alone.
 export type { SearchData } from "./search-context-state";
-const RECENT_KEY = "harbor.search.recent";
+/** Each profile has its own; the device-wide key held everyone's before that. */
+const DEVICE_RECENT_KEY = "harbor.search.recent";
+const recentKey = () => tasteKey(`${DEVICE_RECENT_KEY}.`, [DEVICE_RECENT_KEY]);
 const MAX_RECENT = 8;
 const SOURCE_TIMEOUT_MS = 8000;
 const TMDB_CACHE_TTL_MS = 60_000;
@@ -148,7 +151,7 @@ function upsertAddonQuery(list: AddonQuery[], q: AddonQuery): AddonQuery[] {
 
 function loadRecent(): string[] {
   try {
-    const raw = localStorage.getItem(RECENT_KEY);
+    const raw = localStorage.getItem(recentKey());
     if (!raw) return [];
     const arr = JSON.parse(raw);
     if (!Array.isArray(arr)) return [];
@@ -156,7 +159,7 @@ function loadRecent(): string[] {
     const clean = all.filter((x) => !isMagnetInput(x) && !isDirectVideoUrl(x)).slice(0, MAX_RECENT);
     if (clean.length !== all.length) {
       try {
-        localStorage.setItem(RECENT_KEY, JSON.stringify(clean));
+        localStorage.setItem(recentKey(), JSON.stringify(clean));
       } catch {
         /* noop */
       }
@@ -169,7 +172,7 @@ function loadRecent(): string[] {
 
 function saveRecent(items: string[]): void {
   try {
-    localStorage.setItem(RECENT_KEY, JSON.stringify(items.slice(0, MAX_RECENT)));
+    localStorage.setItem(recentKey(), JSON.stringify(items.slice(0, MAX_RECENT)));
   } catch {
     /* noop */
   }
@@ -190,6 +193,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
   const [aiHold, setAiHold] = useState(false);
   const [retryNonce, setRetryNonce] = useState(0);
   const [recent, setRecent] = useState<string[]>(() => loadRecent());
+  useEffect(() => onTasteProfileChange(() => setRecent(loadRecent())), []);
   const debounceRef = useRef<number | null>(null);
   const requestGuardRef = useRef(createSearchRequestGuard());
   const tmdbCacheRef = useRef<SearchCache<SearchResults | null>>(new Map());

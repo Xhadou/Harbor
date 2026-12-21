@@ -1,5 +1,6 @@
 import { traktRequest, traktRequestWithResponse, TraktApiError } from "./client";
 import { getSession } from "./session";
+import { activeScopedProfileId } from "@/lib/active-profile-id";
 import { isCwDismissed } from "@/lib/cw-dismiss";
 import { readResumeEntry, saveResumeMs } from "@/lib/resume";
 import type { LibraryItem } from "@/lib/stremio";
@@ -99,8 +100,10 @@ function toLibraryItem(raw: RawPlayback): LibraryItem | null {
   return item;
 }
 
-export const TRAKT_PLAYBACK_CACHE_KEY = "harbor.trakt.playback_items";
-let memoryTraktPlaybackCache: LibraryItem[] | null = null;
+/** One copy per profile, so a switch never opens on what the last profile was watching. */
+const TRAKT_PLAYBACK_CACHE_KEY = "harbor.trakt.playback_items";
+const playbackCacheKey = () => `${TRAKT_PLAYBACK_CACHE_KEY}.${activeScopedProfileId()}`;
+let memoryTraktPlaybackCache: { key: string; items: LibraryItem[] } | null = null;
 
 function isValidTraktPlaybackItem(item: LibraryItem): boolean {
   if (!item || item.external !== "trakt" || !item.state) return false;
@@ -113,20 +116,21 @@ function isValidTraktPlaybackItem(item: LibraryItem): boolean {
 }
 
 export function readCachedTraktPlaybackItems(): LibraryItem[] {
-  if (memoryTraktPlaybackCache && memoryTraktPlaybackCache.length > 0) {
-    return memoryTraktPlaybackCache.filter(isValidTraktPlaybackItem);
+  const key = playbackCacheKey();
+  if (memoryTraktPlaybackCache?.key === key && memoryTraktPlaybackCache.items.length > 0) {
+    return memoryTraktPlaybackCache.items.filter(isValidTraktPlaybackItem);
   }
   if (typeof window === "undefined") return [];
   try {
-    const raw = localStorage.getItem(TRAKT_PLAYBACK_CACHE_KEY);
+    const raw = localStorage.getItem(key);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
         const valid = parsed.filter(isValidTraktPlaybackItem);
-        memoryTraktPlaybackCache = valid;
+        memoryTraktPlaybackCache = { key, items: valid };
         if (valid.length !== parsed.length) {
           try {
-            localStorage.setItem(TRAKT_PLAYBACK_CACHE_KEY, JSON.stringify(valid));
+            localStorage.setItem(key, JSON.stringify(valid));
           } catch {}
         }
         return valid;
@@ -136,11 +140,15 @@ export function readCachedTraktPlaybackItems(): LibraryItem[] {
   return [];
 }
 
-export function writeCachedTraktPlaybackItems(items: LibraryItem[]): void {
-  memoryTraktPlaybackCache = items;
+export function writeCachedTraktPlaybackItems(
+  items: LibraryItem[],
+  key = playbackCacheKey(),
+): void {
+  memoryTraktPlaybackCache = { key, items };
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(TRAKT_PLAYBACK_CACHE_KEY, JSON.stringify(items));
+    localStorage.setItem(key, JSON.stringify(items));
+    localStorage.removeItem(TRAKT_PLAYBACK_CACHE_KEY);
   } catch {}
 }
 
@@ -148,7 +156,7 @@ export function clearCachedTraktPlaybackItems(): void {
   memoryTraktPlaybackCache = null;
   if (typeof window === "undefined") return;
   try {
-    localStorage.removeItem(TRAKT_PLAYBACK_CACHE_KEY);
+    localStorage.removeItem(playbackCacheKey());
   } catch {}
 }
 
@@ -269,12 +277,13 @@ function itemsFromRaw(raw: RawPlayback[], backfill: boolean, dedupe = true): Lib
 
 export async function fetchTraktPlaybackItems(fresh = false): Promise<LibraryItem[]> {
   if (!getSession()) return [];
+  const key = playbackCacheKey();
   let raw: RawPlayback[];
   try {
     raw = await traktRequest<RawPlayback[]>("/sync/playback?limit=40");
   } catch (e) {
     if (e instanceof TraktApiError && e.status === 404) {
-      writeCachedTraktPlaybackItems([]);
+      writeCachedTraktPlaybackItems([], key);
       return [];
     }
     if (fresh) throw e;
@@ -285,6 +294,6 @@ export async function fetchTraktPlaybackItems(fresh = false): Promise<LibraryIte
   if (!Array.isArray(raw)) return [];
 
   const items = itemsFromRaw(raw, true);
-  writeCachedTraktPlaybackItems(items);
+  writeCachedTraktPlaybackItems(items, key);
   return items;
 }

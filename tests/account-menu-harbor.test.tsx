@@ -191,6 +191,7 @@ async function fixture(harborSignedIn = false, stremioSignedIn = false, kid = fa
       },
     },
     "@/components/parental-pin-modal": { ParentalPinModal: () => null },
+    "@/lib/parental": { useParental: () => ({ locked: false }) },
     "@/lib/pin-guard": { parentPin: (id: string) => `parent:${id}` },
     "@/lib/profile-password": { verifyProfilePassword: async () => true },
     "@/chrome/sidebar/status-control": { StatusDot: () => null, StatusPicker: () => null },

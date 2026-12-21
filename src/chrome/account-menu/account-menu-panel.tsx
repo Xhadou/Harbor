@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
+import { useParental } from "@/lib/parental";
 import { getSecondaryPrivileges } from "@/lib/profiles/privileges";
 import { ProfileAvatar, SubtitleText } from "./account-menu-parts";
 import type { AccountMenuController } from "./use-account-menu";
@@ -82,6 +83,8 @@ export function AccountMenuPanel({
   } = ctrl;
 
   const kid = activeKid != null;
+  // While its locks are on, a profile can be left but not edited: the locks are set there.
+  const { locked } = useParental();
 
   const [nuvioState, setNuvioState] = useState(() => loadNuvioState());
 
@@ -258,7 +261,7 @@ export function AccountMenuPanel({
           {(showHeader || otherStremioProfiles.length > 0 || otherNuvioProfiles.length > 0) && (
             <div className={RULE} />
           )}
-          {isPrimary && author && (
+          {!locked && isPrimary && author && (
             <button onClick={viewMyProfile} className={ITEM} {...row()}>
               <UserRound size={16} strokeWidth={2} className={ICON} />
               {t("View my profile")}
@@ -275,25 +278,27 @@ export function AccountMenuPanel({
             <Users size={16} strokeWidth={2} className={ICON} />
             {t("profile.whoWatching")}
           </button>
-          <button
-            onClick={() => {
-              if (isNuvio) {
-                openPicker({
-                  kind: "edit",
-                  profileId: String(activeNuvioProfile?.profile_index ?? 1),
-                });
-              } else if (activeProfile) {
-                openPicker({ kind: "edit", profileId: activeProfile.id });
-              }
-              setMenuOpen(false);
-            }}
-            className={ITEM}
-            {...row()}
-          >
-            <Pencil size={16} strokeWidth={2} className={ICON} />
-            {t("profile.editThis")}
-          </button>
-          {canAddProfiles && (
+          {!locked && (
+            <button
+              onClick={() => {
+                if (isNuvio) {
+                  openPicker({
+                    kind: "edit",
+                    profileId: String(activeNuvioProfile?.profile_index ?? 1),
+                  });
+                } else if (activeProfile) {
+                  openPicker({ kind: "edit", profileId: activeProfile.id });
+                }
+                setMenuOpen(false);
+              }}
+              className={ITEM}
+              {...row()}
+            >
+              <Pencil size={16} strokeWidth={2} className={ICON} />
+              {t("profile.editThis")}
+            </button>
+          )}
+          {!locked && canAddProfiles && (
             <button
               onClick={() => {
                 openPicker({ kind: "create" });
@@ -322,7 +327,7 @@ export function AccountMenuPanel({
           )}
 
           {/* NUVIO SIGN OUT / SIGN IN */}
-          {canSignOutRoot && isNuvio && nuvioState.session && (
+          {!locked && canSignOutRoot && isNuvio && nuvioState.session && (
             <>
               <div className={RULE} />
               <button
@@ -339,7 +344,7 @@ export function AccountMenuPanel({
             </>
           )}
 
-          {canSignOutRoot && isNuvio && !nuvioState.session && (
+          {!locked && canSignOutRoot && isNuvio && !nuvioState.session && (
             <>
               <div className={RULE} />
               <button
@@ -357,7 +362,7 @@ export function AccountMenuPanel({
           )}
 
           {/* HARBOR SIGN OUT / SIGN IN */}
-          {author ? (
+          {locked ? null : author ? (
             <>
               <div className={RULE} />
               <button onClick={signOutHarbor} className={ITEM} {...row()}>

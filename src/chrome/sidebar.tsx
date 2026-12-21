@@ -21,10 +21,9 @@ import { useSidebarNavigation } from "./context-page-navigation";
 export function Sidebar() {
   const editing = useNavEditMode();
   const { view, setView, chromeHidden } = useView();
-  const { locked, unlock, pinLock } = useParental();
+  const { unlock, pinLock } = useParental();
   const { settings } = useSettings();
   const kid = useActiveKid();
-  const t = useT();
   const [pendingPinView, setPendingPinView] = useState<View | null>(null);
 
   const { mark: customMark, wordmark: customWordmark } = useHarborLogo();
@@ -134,33 +133,7 @@ export function Sidebar() {
             <SidebarBigPictureEntry collapsed={collapsed} />
             <CollapseToggle collapsed={collapsed} />
           </div>
-          {locked ? (
-            <div
-              className={`flex w-full items-center justify-center gap-3 rounded-xl py-2.5 ${
-                collapsed ? "" : "lg:justify-start lg:px-3"
-              }`}
-            >
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-edge-soft bg-elevated/50 text-ink-subtle">
-                <Lock size={17} />
-              </div>
-              {!collapsed && (
-                <div
-                  data-harbor-sidebar-label
-                  aria-hidden={collapsed || undefined}
-                  className="hidden min-w-0 flex-1 lg:block"
-                >
-                  <div className="truncate text-[13.5px] font-medium text-ink-muted">
-                    {t("chrome.locked")}
-                  </div>
-                  <div className="truncate text-[12px] text-ink-subtle">
-                    {t("chrome.parentalOn")}
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : (
-            <ProfileChip collapsed={collapsed} />
-          )}
+          <ProfileChip collapsed={collapsed} />
         </div>
       </aside>
       {pendingPinView && (

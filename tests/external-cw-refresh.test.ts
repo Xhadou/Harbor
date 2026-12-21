@@ -29,8 +29,10 @@ function fixture() {
   const sessions = { simkl: {}, trakt: {}, publicmetadb: {} };
   const detectionBatches: LibraryItem[][] = [];
   const nuvio = { signedIn: false, active: false, fetches: 0 };
+  const profile = { id: "p_a" };
   const mocks: Record<string, unknown> = {
     react: {},
+    "@/lib/active-profile-id": { activeScopedProfileId: () => profile.id },
     "@/lib/simkl/playback": { fetchSimklPlaybackItems: () => providers.simkl() },
     "@/lib/trakt/playback": { fetchTraktPlaybackItems: () => providers.trakt() },
     "@/lib/publicmetadb/playback": {
@@ -102,6 +104,7 @@ function fixture() {
   );
   return {
     api,
+    profile,
     providers,
     connected,
     sessions,
@@ -343,5 +346,33 @@ test("the Nuvio mount refresh is freshness-gated", () => {
   assert.match(
     source,
     /const fresh = fetchedAt > 0 && Date\.now\(\) - fetchedAt < STALE_MS;[\s\S]*?refreshExternalCw\(!fresh\)/,
+  );
+});
+
+test("a profile that comes on never sees what the last one was watching", async () => {
+  const f = fixture();
+  f.providers.simkl = async () => [item("simkl", "dad-show")];
+  await f.api.refreshExternalCw(true);
+  assert.deepEqual(
+    f.api.listExternalCw().map((i) => i._id),
+    ["dad-show"],
+  );
+
+  // Dad's next answer is still on its way when Mum's profile comes on.
+  let answer: (list: LibraryItem[]) => void = () => {};
+  f.providers.simkl = () => new Promise((resolve) => (answer = resolve));
+  void f.api.refreshExternalCw(true);
+  await settle();
+  f.profile.id = "p_b";
+  f.listeners["harbor:active-profile-changed"]();
+  assert.deepEqual(f.api.listExternalCw(), []);
+
+  f.providers.simkl = async () => [item("simkl", "mum-show")];
+  answer([item("simkl", "dad-show")]);
+  await settle();
+  await settle();
+  assert.deepEqual(
+    f.api.listExternalCw().map((i) => i._id),
+    ["mum-show"],
   );
 });

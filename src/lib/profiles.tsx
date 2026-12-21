@@ -2,6 +2,7 @@ import { cwIsPrivate, separateLibraryScope } from "@/lib/cw-profile";
 import { claimSharedResume, unmixSharedResume } from "./resume";
 import { inheritLogin, progressToShare, shareProgress } from "./login-handover";
 import { isNuvioProviderActive } from "@/lib/active-profile-id";
+import { purgeProfileStorage } from "./profile-purge";
 import { persistCritical } from "./storage-recovery";
 import {
   createContext,
@@ -109,65 +110,6 @@ export type KidConfig = {
 };
 
 export const DEFAULT_KID: KidConfig = { age: 7, curfewMinutes: null, parentPinHash: null };
-
-// Every namespaced key a profile owns. Kept as one list because deleteProfile and the
-// sync roster apply both purge, and a key that only one of them knows about is a leak
-// that outlives the profile.
-const PROFILE_KEY_PREFIXES = [
-  "harbor.auth.",
-  "harbor.theme-session.",
-  "harbor.localcw.v1.",
-  "harbor.localcw.private.v1.",
-  "harbor.resume.private.v1.",
-  "harbor.cw.dismissed.private.v1.",
-  "harbor.favorites.v1.",
-  "harbor.charfavorites.v1.",
-  // Manga is gone, but a profile made on an older build still owns these.
-  "harbor.mangafav.v1.",
-  "harbor.mangaread.v1.",
-  "harbor.manga.match.mal.v1.",
-  "harbor.manga.match.anilist.v1.",
-  "harbor.localwatchlist.v1.",
-  "harbor.settings.",
-  "harbor.nuvio.profile-map.",
-  "harbor.trakt.session.v1.",
-  "harbor.simkl.session.v1.",
-  "harbor.anilist.session.v1.",
-  "harbor.mal.session.v1.",
-  "harbor.simkl.cache.v2.",
-  "harbor.anilist.synced.v1.",
-  "harbor.mal.synced.v1.",
-  "harbor.moviewatched.v1.",
-  "harbor.moviewatched.at.v1.",
-  "harbor.watchedFlag.v1.",
-  "harbor.manualwatched.v1.",
-  "harbor.manualunwatched.v1.",
-  "harbor.manualwatched.meta.v1.",
-  "harbor.manualwatched.dismissed.v1.",
-  "harbor.manualunwatched.at.v1.",
-  "harbor.manualwatched.fromremote.v1.",
-  "harbor.watchevents.v1.",
-  "harbor.playback-history.v1.",
-  "harbor.watchlist.v1.",
-  "harbor.watchlist.aggregate.v1.",
-  "harbor.installed-addons.",
-  "harbor.addons.disabled.",
-  "harbor.stremio.freshwatched.v1.",
-];
-
-function purgeProfileStorage(id: string): void {
-  try {
-    for (const prefix of PROFILE_KEY_PREFIXES) localStorage.removeItem(`${prefix}${id}`);
-    // What the sync layer keeps per profile (sealed copies, what is waiting to be opened,
-    // merge shadows) all ends in the profile's id.
-    for (let index = localStorage.length - 1; index >= 0; index -= 1) {
-      const key = localStorage.key(index);
-      if (key?.startsWith("harbor.sync.") && key.endsWith(`.${id}`)) localStorage.removeItem(key);
-    }
-  } catch {
-    /* ignore */
-  }
-}
 
 /**
  * The wire carries no secrets, and no shareStremioWith on docs from older builds, so those
@@ -548,9 +490,11 @@ function readState(): ProfilesState {
             }
           } catch {}
         }
-        if (identity.color) next.color = identity.color;
+        // Only what the profile never had: the shared settings follow whoever is on, so
+        // taking them at every launch gave the primary another profile's colour and picture.
+        if (!p.color && identity.color) next.color = identity.color;
         if (
-          p.avatar == null &&
+          p.avatar === undefined &&
           identity.avatar != null &&
           !identity.avatar.startsWith("/kids/avatars/")
         ) {

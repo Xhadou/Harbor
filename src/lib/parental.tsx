@@ -24,6 +24,8 @@ type ParentalValue = {
   clearPin: () => void;
   lock: () => void;
   unlock: (pin: string) => Promise<boolean>;
+  /** For a prompt that checked the PIN itself. */
+  pinProved: () => void;
   /** What counts wrong tries of the PIN `unlock` takes; undefined where the account counts them. */
   pinLock?: PinLock;
 };
@@ -31,7 +33,7 @@ type ParentalValue = {
 const Ctx = createContext<ParentalValue | null>(null);
 
 export function ParentalProvider({ children }: { children: ReactNode }) {
-  const { activeProfile, updateProfile, sessionUnlockedIds } = useProfiles();
+  const { activeProfile, updateProfile } = useProfiles();
 
   const hiddenTabs: HiddenTabs = useMemo(
     () => ({ ...DEFAULT_HIDDEN, ...activeProfile?.lockedTabs }),
@@ -46,8 +48,9 @@ export function ParentalProvider({ children }: { children: ReactNode }) {
     setSessionUnlockedFor(null);
   }, [activeProfile?.id]);
 
-  const loginUnlocked = !!activeProfile && sessionUnlockedIds.has(activeProfile.id);
-  const locked = wantsLock && sessionUnlockedFor !== activeProfile?.id && !loginUnlocked;
+  // The PIN typed to open the profile does not lift its locks: often a grown-up types it and
+  // hands over. They lift when it is typed for Settings, until the profile changes.
+  const locked = wantsLock && sessionUnlockedFor !== activeProfile?.id;
 
   const setTabHidden = useCallback(
     (tab: LockableTab, hidden: boolean) => {
@@ -104,6 +107,7 @@ export function ParentalProvider({ children }: { children: ReactNode }) {
   );
 
   const activeId = activeProfile?.id;
+  const pinProved = useCallback(() => setSessionUnlockedFor(activeId ?? null), [activeId]);
   const pinLock = useMemo(
     () => (activeId && !activeId.startsWith("nuvio-") ? ownPin(activeId) : undefined),
     [activeId],
@@ -119,9 +123,10 @@ export function ParentalProvider({ children }: { children: ReactNode }) {
       clearPin,
       lock,
       unlock,
+      pinProved,
       pinLock,
     }),
-    [hasPin, locked, hiddenTabs, setTabHidden, setPin, clearPin, lock, unlock, pinLock],
+    [hasPin, locked, hiddenTabs, setTabHidden, setPin, clearPin, lock, unlock, pinProved, pinLock],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

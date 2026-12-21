@@ -117,6 +117,7 @@ import { DvrProvider } from "@/lib/dvr/provider";
 import { FavoritesProvider } from "@/lib/iptv/favorites";
 import { LocalWatchlistProvider } from "@/lib/local-watchlist";
 import { useSettings } from "@/lib/settings";
+import { SettingsGate } from "@/components/settings-gate";
 import {
   flushPendingTorrentRemovals,
   reconcilePendingTorrentRemovals,
@@ -1956,6 +1957,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
       <SportsReminderLoop />
       <MemoryHud />
       <TabHotkeys />
+      <SettingsGate />
       {!player && <OfflineBanner />}
     </div>
   );

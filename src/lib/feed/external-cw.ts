@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
+import { activeScopedProfileId } from "@/lib/active-profile-id";
 import { noteNotify } from "@/lib/render-cause";
 import { detectAnimeForCw } from "@/lib/anime-detect";
 import { fetchSimklPlaybackItems, readCachedSimklPlaybackItems } from "@/lib/simkl/playback";
@@ -145,8 +146,8 @@ function merge(lists: LibraryItem[][]): LibraryItem[] {
   return [...byId.values()].sort((a, b) => activityOf(b) - activityOf(a));
 }
 
-// Pre-populate items synchronously on module load from disk cache
-let items: LibraryItem[] = (() => {
+/** What this profile's services last had in progress, from the copies on disk. */
+function cachedItems(): LibraryItem[] {
   if (typeof window === "undefined") return EMPTY;
   const initialLists: LibraryItem[][] = [];
   if (isNuvioSignedIn() && isNuvioProviderActive()) {
@@ -169,7 +170,11 @@ let items: LibraryItem[] = (() => {
     } catch {}
   }
   return initialLists.length > 0 ? merge(initialLists) : EMPTY;
-})();
+}
+
+// Pre-populate items synchronously on module load from disk cache
+let items: LibraryItem[] = cachedItems();
+let itemsProfile = activeScopedProfileId();
 
 let fetchedAt = 0;
 let inflight: Promise<void> | null = null;
@@ -297,6 +302,7 @@ export function setExternalCwSources(mask: {
 }
 
 async function runRefresh(gen: number, force = false): Promise<boolean> {
+  const profile = activeScopedProfileId();
   const enabled: Array<{
     source: "simkl" | "trakt" | "publicmetadb" | "nuvio";
     fetch: () => Promise<LibraryItem[]>;
@@ -331,6 +337,8 @@ async function runRefresh(gen: number, force = false): Promise<boolean> {
 
   // If a newer generation has already finished and applied, ignore this superseded run
   if (gen < lastAppliedGen) return true;
+  // Asked for by a profile that has since been left; the switch asks again for the new one.
+  if (activeScopedProfileId() !== profile) return true;
   lastAppliedGen = gen;
 
   const complete = results.every((r) => r !== null);
@@ -486,7 +494,11 @@ function onProfileChange(): void {
   lastNuvio = isNuvioSignedIn() && isNuvioProviderActive();
   fetchedAt = 0;
 
-  if (isNuvioSignedIn() && sourceMask.nuvio && isNuvioProviderActive()) {
+  const profile = activeScopedProfileId();
+  if (profile !== itemsProfile) {
+    itemsProfile = profile;
+    setItems(cachedItems());
+  } else if (isNuvioSignedIn() && sourceMask.nuvio && isNuvioProviderActive()) {
     const currentSlot = resolveNuvioProfileIndex();
     const cached = getCachedNuvioItemsForSlot(currentSlot);
     if (cached.length > 0) {

@@ -1,6 +1,9 @@
 import { useSyncExternalStore } from "react";
+import { onTasteProfileChange, tasteKey } from "@/lib/discover/taste-scope";
 
-const KEY = "harbor.iptv.pins.v1";
+/** Each profile pins its own; the device-wide key held everyone's before that. */
+const DEVICE_KEY = "harbor.iptv.pins.v1";
+const storeKey = () => tasteKey(`${DEVICE_KEY}.`, [DEVICE_KEY]);
 
 let cache: string[] | null = null;
 const listeners = new Set<() => void>();
@@ -8,7 +11,7 @@ const listeners = new Set<() => void>();
 function load(): string[] {
   if (cache) return cache;
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(storeKey());
     const parsed = raw ? JSON.parse(raw) : [];
     cache = Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
   } catch {
@@ -20,10 +23,15 @@ function load(): string[] {
 function persist(next: string[]) {
   cache = next;
   try {
-    localStorage.setItem(KEY, JSON.stringify(next));
+    localStorage.setItem(storeKey(), JSON.stringify(next));
   } catch {}
   for (const l of listeners) l();
 }
+
+onTasteProfileChange(() => {
+  cache = null;
+  for (const l of listeners) l();
+});
 
 export function togglePin(channelId: string): void {
   const cur = load();

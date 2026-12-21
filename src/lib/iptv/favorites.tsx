@@ -7,10 +7,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { onTasteProfileChange, tasteKey } from "@/lib/discover/taste-scope";
 import type { IptvChannel } from "./types";
 
-const STORAGE_KEY = "harbor.iptv.favorites.v2";
-const LEGACY_KEY = "harbor.iptv.favorites.v1";
+/** Each profile has its own; the device-wide keys held everyone's before that. */
+const DEVICE_KEY = "harbor.iptv.favorites.v2";
+const LEGACY_DEVICE_KEY = "harbor.iptv.favorites.v1";
+export const favoritesKey = () => tasteKey(`${DEVICE_KEY}.`, [DEVICE_KEY]);
+const legacyKey = () => tasteKey(`${LEGACY_DEVICE_KEY}.`, [LEGACY_DEVICE_KEY]);
 export const FAVORITES_GROUP_KEY = "__FAVORITES__";
 
 export type StoredFavorite = {
@@ -51,10 +55,10 @@ function fromChannel(ch: IptvChannel): StoredFavorite {
   };
 }
 
-function readInitial(): Map<string, StoredFavorite> {
+function readFavorites(): Map<string, StoredFavorite> {
   const map = new Map<string, StoredFavorite>();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(favoritesKey());
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
@@ -75,7 +79,7 @@ function readInitial(): Map<string, StoredFavorite> {
     }
   } catch {}
   try {
-    const legacy = localStorage.getItem(LEGACY_KEY);
+    const legacy = localStorage.getItem(legacyKey());
     if (legacy) {
       const parsed = JSON.parse(legacy);
       if (Array.isArray(parsed)) {
@@ -98,53 +102,80 @@ function readInitial(): Map<string, StoredFavorite> {
   return map;
 }
 
+const openFavorites = () => ({
+  key: favoritesKey(),
+  legacy: legacyKey(),
+  items: readFavorites(),
+});
+
 export function FavoritesProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<Map<string, StoredFavorite>>(() => readInitial());
+  // The list and the profile it belongs to change together, so one profile's channels are
+  // never written under another's key.
+  const [{ key, legacy, items }, setStored] = useState(openFavorites);
+  const setItems = useCallback(
+    (change: (prev: Map<string, StoredFavorite>) => Map<string, StoredFavorite>) =>
+      setStored((prev) => {
+        const next = change(prev.items);
+        return next === prev.items ? prev : { ...prev, items: next };
+      }),
+    [],
+  );
+  useEffect(() => onTasteProfileChange(() => setStored(openFavorites())), []);
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(items.values())));
+      localStorage.setItem(key, JSON.stringify(Array.from(items.values())));
+      localStorage.removeItem(legacy);
     } catch {}
-  }, [items]);
+  }, [key, legacy, items]);
 
-  const toggle = useCallback((channel: IptvChannel) => {
-    setItems((prev) => {
-      const next = new Map(prev);
-      if (next.has(channel.id)) next.delete(channel.id);
-      else next.set(channel.id, fromChannel(channel));
-      return next;
-    });
-  }, []);
+  const toggle = useCallback(
+    (channel: IptvChannel) => {
+      setItems((prev) => {
+        const next = new Map(prev);
+        if (next.has(channel.id)) next.delete(channel.id);
+        else next.set(channel.id, fromChannel(channel));
+        return next;
+      });
+    },
+    [setItems],
+  );
 
-  const hydrate = useCallback((channels: IptvChannel[]) => {
-    setItems((prev) => {
-      let changed = false;
-      const next = new Map(prev);
-      for (const ch of channels) {
-        const ex = next.get(ch.id);
-        if (ex && !ex.url && ch.url) {
-          next.set(ch.id, fromChannel(ch));
-          changed = true;
+  const hydrate = useCallback(
+    (channels: IptvChannel[]) => {
+      setItems((prev) => {
+        let changed = false;
+        const next = new Map(prev);
+        for (const ch of channels) {
+          const ex = next.get(ch.id);
+          if (ex && !ex.url && ch.url) {
+            next.set(ch.id, fromChannel(ch));
+            changed = true;
+          }
         }
-      }
-      return changed ? next : prev;
-    });
-  }, []);
+        return changed ? next : prev;
+      });
+    },
+    [setItems],
+  );
 
-  const removeForSource = useCallback((sourceId: string) => {
-    if (!sourceId) return;
-    setItems((prev) => {
-      let changed = false;
-      const next = new Map(prev);
-      for (const [id, fav] of prev) {
-        if (fav.sourceId === sourceId || id.startsWith(`${sourceId}::`)) {
-          next.delete(id);
-          changed = true;
+  const removeForSource = useCallback(
+    (sourceId: string) => {
+      if (!sourceId) return;
+      setItems((prev) => {
+        let changed = false;
+        const next = new Map(prev);
+        for (const [id, fav] of prev) {
+          if (fav.sourceId === sourceId || id.startsWith(`${sourceId}::`)) {
+            next.delete(id);
+            changed = true;
+          }
         }
-      }
-      return changed ? next : prev;
-    });
-  }, []);
+        return changed ? next : prev;
+      });
+    },
+    [setItems],
+  );
 
   const ids = useMemo(() => new Set(items.keys()), [items]);
   const has = useCallback((id: string) => items.has(id), [items]);

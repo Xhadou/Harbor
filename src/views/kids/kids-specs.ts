@@ -3,12 +3,15 @@ import { recentlyPlayed } from "@/lib/playback-history";
 import { tmdbDiscover } from "@/lib/providers/tmdb";
 import { rotateDaily, type RowSpec } from "../movies/movie-specs";
 
-const KID_MOVIE: Record<string, string> = {
+/** Up to this age only G films are shown; the TV app draws the line at the same place. */
+const LITTLE_ONES = 6;
+
+const kidMovie = (age: number): Record<string, string> => ({
   certification_country: "US",
-  "certification.lte": "PG",
+  "certification.lte": age <= LITTLE_ONES ? "G" : "PG",
   without_genres: "27,53",
   include_adult: "false",
-};
+});
 
 const KID_TV: Record<string, string> = {
   without_genres: "27,53",
@@ -18,7 +21,9 @@ const KID_TV: Record<string, string> = {
 export async function buildKidsHero(
   key: string,
   seen: ReturnType<typeof recentlyPlayed>,
+  age: number,
 ): Promise<Meta[]> {
+  const films = kidMovie(age);
   const [familyTop, animPop, familyPop] = await Promise.all([
     tmdbDiscover(key, "movie", {
       with_genres: "10751",
@@ -26,21 +31,21 @@ export async function buildKidsHero(
       "vote_count.gte": "800",
       sort_by: "vote_average.desc",
       page: "1",
-      ...KID_MOVIE,
+      ...films,
     }).catch(() => [] as Meta[]),
     tmdbDiscover(key, "movie", {
       with_genres: "16",
       "vote_count.gte": "500",
       sort_by: "popularity.desc",
       page: "1",
-      ...KID_MOVIE,
+      ...films,
     }).catch(() => [] as Meta[]),
     tmdbDiscover(key, "movie", {
       with_genres: "10751",
       "vote_count.gte": "400",
       sort_by: "popularity.desc",
       page: "1",
-      ...KID_MOVIE,
+      ...films,
     }).catch(() => [] as Meta[]),
   ]);
   const pool: Meta[] = [];
@@ -55,8 +60,10 @@ export async function buildKidsHero(
   return rotateDaily(pool, 10, seen);
 }
 
-export function kidsSpecs(key: string): RowSpec[] {
-  return [
+export function kidsSpecs(key: string, age: number): RowSpec[] {
+  const films = kidMovie(age);
+  const little = age <= LITTLE_ONES;
+  const rows: RowSpec[] = [
     {
       key: "trending-kids",
       title: "Trending for Kids",
@@ -66,7 +73,7 @@ export function kidsSpecs(key: string): RowSpec[] {
           "vote_count.gte": "200",
           sort_by: "popularity.desc",
           page: String(p),
-          ...KID_MOVIE,
+          ...films,
         }),
     },
     {
@@ -78,18 +85,18 @@ export function kidsSpecs(key: string): RowSpec[] {
           "vote_count.gte": "150",
           sort_by: "popularity.desc",
           page: String(p),
-          ...KID_MOVIE,
+          ...films,
         }),
     },
     {
       key: "g-pg-picks",
-      title: "G and PG Picks",
+      title: little ? "Family Movies" : "G and PG Picks",
       fetcher: (p) =>
         tmdbDiscover(key, "movie", {
           "vote_count.gte": "100",
           sort_by: "popularity.desc",
           page: String(p),
-          ...KID_MOVIE,
+          ...films,
           with_genres: "10751",
           without_genres: "16,27,53",
         }),
@@ -125,7 +132,7 @@ export function kidsSpecs(key: string): RowSpec[] {
           "vote_count.gte": "120",
           sort_by: "popularity.desc",
           page: String(p),
-          ...KID_MOVIE,
+          ...films,
         }),
     },
     {
@@ -137,8 +144,10 @@ export function kidsSpecs(key: string): RowSpec[] {
           "vote_count.gte": "50",
           sort_by: "popularity.desc",
           page: String(p),
-          ...KID_MOVIE,
+          ...films,
         }),
     },
   ];
+  // Family series carry no rating to go by, and many are made for older children.
+  return little ? rows.filter((row) => row.key !== "family-tv") : rows;
 }

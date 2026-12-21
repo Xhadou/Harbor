@@ -68,6 +68,7 @@ import { BpOnboarding, useBpOnboardingGate } from "./bp-onboarding";
 import { BP_ONBOARD_STEP_VIEWS } from "./onboarding";
 import { bigPictureChromeState, bpActiveTab, bpTvShell, cycleTab } from "./bp-logic";
 import { BpWhoIsWatching } from "./bp-who-is-watching";
+import { BpSettingsGate } from "./bp-settings-gate";
 import { useBpWhoLayer } from "./bp-who-is-watching-layer";
 import { useBpProfileReset } from "./use-bp-profile-reset";
 import { forceBpMeta } from "./bp-focus-meta";
@@ -495,7 +496,11 @@ export function BigPictureShell() {
                   onSelect={openDetail}
                 />
               )}
-              {route.kind === "settings" && <BpSettings />}
+              {route.kind === "settings" && (
+                <BpSettingsGate>
+                  <BpSettings />
+                </BpSettingsGate>
+              )}
             </Suspense>
           </main>
           {sources && (

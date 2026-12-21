@@ -9,6 +9,7 @@ import {
   type LastFiredState,
   type WebhookKind,
 } from "./calendar";
+import { favoritesKey } from "./iptv/favorites";
 import { getCachedPlaylist } from "./iptv/store";
 import { fetchAndParseXmltv, indexProgramsByChannel } from "./iptv/xmltv";
 import { computeTvgIdCounts, epgProgramsForChannel } from "./iptv/epg-resolver";
@@ -144,7 +145,7 @@ function matchesTrigger(
 
 function loadIptvFavorites(): Set<string> {
   try {
-    const raw = localStorage.getItem("harbor.iptv.favorites.v2");
+    const raw = localStorage.getItem(favoritesKey());
     if (!raw) return new Set();
     const parsed = JSON.parse(raw) as Record<string, { id?: string } | unknown>;
     const ids = new Set<string>();

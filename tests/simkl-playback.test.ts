@@ -55,6 +55,7 @@ function playback(sessions: unknown[], existing?: { ms: number; t: number }) {
       },
       SimklApiError: StubSimklApiError,
     },
+    "@/lib/active-profile-id": { activeScopedProfileId: () => "p_a" },
     "@/lib/cw-dismiss": { isCwDismissed: () => false },
     "@/lib/resume": {
       readResumeEntry: () => existing,

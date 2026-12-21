@@ -7,6 +7,7 @@ import { TmdbNudge } from "@/components/nudge";
 import { topMovies, type Meta } from "@/lib/cinemeta";
 import { recentlyPlayed } from "@/lib/playback-history";
 import { listPager } from "@/lib/list-pager";
+import { DEFAULT_KID, useActiveKid } from "@/lib/profiles";
 import { hasPageRowChanges, resetPageRows, usePageRows } from "@/lib/page-rows";
 import { useSettings } from "@/lib/settings";
 import { useScrollMemory } from "@/lib/view";
@@ -30,6 +31,7 @@ type KidsRow = {
 
 export function Kids({ active = true }: { active?: boolean }) {
   const { settings } = useSettings();
+  const age = useActiveKid()?.age ?? DEFAULT_KID.age;
   const pageRows = usePageRows("kids");
   const [hero, setHero] = useState<Meta[]>([]);
   const [rows, setRows] = useState<KidsRow[]>([]);
@@ -63,10 +65,10 @@ export function Kids({ active = true }: { active?: boolean }) {
     (async () => {
       const seen = recentlyPlayed();
       if (settings.tmdbKey) {
-        const heroPool = await buildKidsHero(settings.tmdbKey, seen).catch(() => [] as Meta[]);
+        const heroPool = await buildKidsHero(settings.tmdbKey, seen, age).catch(() => [] as Meta[]);
         if (cancelled) return;
         setHero(dropUnsafeGenres(dropUnreleased(heroPool)));
-        const specs = kidsSpecs(settings.tmdbKey);
+        const specs = kidsSpecs(settings.tmdbKey, age);
         const firstPages = await Promise.all(
           specs.map((s) => s.fetcher(1).catch(() => [] as Meta[])),
         );
@@ -109,7 +111,7 @@ export function Kids({ active = true }: { active?: boolean }) {
     return () => {
       cancelled = true;
     };
-  }, [settings.tmdbKey]);
+  }, [settings.tmdbKey, age]);
 
   const loadMore = useCallback((rowKey: string) => {
     if (loadingRef.current.has(rowKey)) return;

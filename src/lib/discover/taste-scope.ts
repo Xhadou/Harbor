@@ -47,9 +47,11 @@ const scopeEvents = [
   "harbor:account-provider-changed",
 ];
 
-/** Calls `fn` with the old profile id whenever the taste profile actually changes. */
-export function onTasteProfileChange(fn: (previous: string) => void): void {
-  if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
+/** Calls `fn` with the old profile id whenever the taste profile actually changes. Returns a stop. */
+export function onTasteProfileChange(fn: (previous: string) => void): () => void {
+  if (typeof window === "undefined" || typeof window.addEventListener !== "function") {
+    return () => {};
+  }
   let current = tasteProfileId();
   const check = () => {
     const next = tasteProfileId();
@@ -59,6 +61,9 @@ export function onTasteProfileChange(fn: (previous: string) => void): void {
     fn(previous);
   };
   for (const event of scopeEvents) window.addEventListener(event, check);
+  return () => {
+    for (const event of scopeEvents) window.removeEventListener(event, check);
+  };
 }
 
 const migratedPrefixes = new Set<string>();

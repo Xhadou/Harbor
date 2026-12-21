@@ -66,6 +66,7 @@ function harness(respond: () => Promise<Response>) {
   const playback = loadModule("src/lib/trakt/playback.ts", {
     "./client": client,
     "./session": sessionMock,
+    "@/lib/active-profile-id": { activeScopedProfileId: () => "p_a" },
     "@/lib/cw-dismiss": { isCwDismissed: () => false },
     "@/lib/resume": { readResumeEntry: () => undefined, saveResumeMs: () => {} },
   });

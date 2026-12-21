@@ -3,6 +3,7 @@ import { getSession } from "./session";
 import { simklEntryIdKeys, simklEpisodeWatchKeys, simklLookupIds } from "./ids";
 import type { SimklEpisodeCoords } from "./ids";
 import { loadSimklProgress } from "./list-status";
+import { activeScopedProfileId } from "@/lib/active-profile-id";
 import { isCwDismissed } from "@/lib/cw-dismiss";
 import { readResumeEntry, saveResumeBatch } from "@/lib/resume";
 import type { LibraryItem } from "@/lib/stremio";
@@ -184,8 +185,10 @@ export async function hasActiveSimklPlayback(
   return false;
 }
 
-export const SIMKL_PLAYBACK_CACHE_KEY = "harbor.simkl.playback_items";
-let memorySimklPlaybackCache: LibraryItem[] | null = null;
+/** One copy per profile, so a switch never opens on what the last profile was watching. */
+const SIMKL_PLAYBACK_CACHE_KEY = "harbor.simkl.playback_items";
+const playbackCacheKey = () => `${SIMKL_PLAYBACK_CACHE_KEY}.${activeScopedProfileId()}`;
+let memorySimklPlaybackCache: { key: string; items: LibraryItem[] } | null = null;
 
 function isValidSimklPlaybackItem(item: LibraryItem): boolean {
   if (!item || item.external !== "simkl" || !item.state) return false;
@@ -198,20 +201,21 @@ function isValidSimklPlaybackItem(item: LibraryItem): boolean {
 }
 
 export function readCachedSimklPlaybackItems(): LibraryItem[] {
-  if (memorySimklPlaybackCache && memorySimklPlaybackCache.length > 0) {
-    return memorySimklPlaybackCache.filter(isValidSimklPlaybackItem);
+  const key = playbackCacheKey();
+  if (memorySimklPlaybackCache?.key === key && memorySimklPlaybackCache.items.length > 0) {
+    return memorySimklPlaybackCache.items.filter(isValidSimklPlaybackItem);
   }
   if (typeof window === "undefined") return [];
   try {
-    const raw = localStorage.getItem(SIMKL_PLAYBACK_CACHE_KEY);
+    const raw = localStorage.getItem(key);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
         const valid = parsed.filter(isValidSimklPlaybackItem);
-        memorySimklPlaybackCache = valid;
+        memorySimklPlaybackCache = { key, items: valid };
         if (valid.length !== parsed.length) {
           try {
-            localStorage.setItem(SIMKL_PLAYBACK_CACHE_KEY, JSON.stringify(valid));
+            localStorage.setItem(key, JSON.stringify(valid));
           } catch {}
         }
         return valid;
@@ -221,11 +225,15 @@ export function readCachedSimklPlaybackItems(): LibraryItem[] {
   return [];
 }
 
-export function writeCachedSimklPlaybackItems(items: LibraryItem[]): void {
-  memorySimklPlaybackCache = items;
+export function writeCachedSimklPlaybackItems(
+  items: LibraryItem[],
+  key = playbackCacheKey(),
+): void {
+  memorySimklPlaybackCache = { key, items };
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(SIMKL_PLAYBACK_CACHE_KEY, JSON.stringify(items));
+    localStorage.setItem(key, JSON.stringify(items));
+    localStorage.removeItem(SIMKL_PLAYBACK_CACHE_KEY);
   } catch {}
 }
 
@@ -233,7 +241,7 @@ export function clearCachedSimklPlaybackItems(): void {
   memorySimklPlaybackCache = null;
   if (typeof window === "undefined") return;
   try {
-    localStorage.removeItem(SIMKL_PLAYBACK_CACHE_KEY);
+    localStorage.removeItem(playbackCacheKey());
   } catch {}
 }
 
@@ -342,12 +350,13 @@ async function itemsFromRaw(
 export async function fetchSimklPlaybackItems(fresh = false): Promise<LibraryItem[]> {
   const owner = getSession();
   if (!owner) return [];
+  const key = playbackCacheKey();
   let raw: RawSession[];
   try {
     raw = await simklRequest<RawSession[]>("/sync/playback?hide_watched=true&limit=40");
   } catch (e) {
     if (e instanceof SimklApiError && e.status === 404) {
-      writeCachedSimklPlaybackItems([]);
+      writeCachedSimklPlaybackItems([], key);
       return [];
     }
     if (fresh) throw e;
@@ -401,6 +410,6 @@ export async function fetchSimklPlaybackItems(fresh = false): Promise<LibraryIte
     }
   } catch {}
 
-  writeCachedSimklPlaybackItems(items);
+  writeCachedSimklPlaybackItems(items, key);
   return items;
 }

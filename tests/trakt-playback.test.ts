@@ -36,6 +36,7 @@ function load(respond: (path: string, opts: { method?: string }) => Promise<Resp
       TraktApiError: StubTraktApiError,
     },
     "./session": { getSession: () => ({}) },
+    "@/lib/active-profile-id": { activeScopedProfileId: () => "p_a" },
     "@/lib/cw-dismiss": { isCwDismissed: () => true },
     "@/lib/resume": {
       readResumeEntry: () => undefined,

@@ -45,6 +45,7 @@ function harness() {
     },
     "@/lib/social/open-group": { subscribeOpenGroup: () => () => {} },
     "./discover": { trackEvent: () => {}, profileFromMeta: () => ({}) },
+    "./settings-gate": { enterSettings: (open: () => void) => open() },
     "./settings": { useSettings: () => ({ settings: {} }) },
     "./smooth-scroll": {},
     "./together/provider": { useTogether: () => ({ snapshot: { state: "idle" } }) },

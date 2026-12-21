@@ -5,6 +5,7 @@ import { readTeamCatalogDisk, writeTeamCatalogDisk } from "./team-catalog-storag
 import { HUB_LEAGUES, parseDbEvents } from "./hub-data";
 import { SPORTSDB_LEAGUES } from "./providers/sportsdb";
 import { loadTeamProviderJson, readSportsDbTeamSchedule } from "./team-provider";
+import { onTasteProfileChange, tasteKey } from "@/lib/discover/taste-scope";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
 import { sortGames, type LeagueDef, type SportsGame, type SportsSide } from "@/lib/sports/espn";
 
@@ -30,7 +31,9 @@ export type TeamOutcome = "win" | "draw" | "loss";
 
 export type TeamRef = { name: string; abbr: string };
 
-const STORAGE_KEY = "harbor.sports.favourites.v1";
+/** Each profile has its own; the device-wide key held everyone's before that. */
+const DEVICE_KEY = "harbor.sports.favourites.v1";
+const storeKey = () => tasteKey(`${DEVICE_KEY}.`, [DEVICE_KEY]);
 const BASE = "https://site.api.espn.com/apis/site/v2/sports";
 const EMPTY: SportsFavourites = { leagues: [], teams: [], home: {} };
 
@@ -81,7 +84,7 @@ function normalise(raw: unknown): SportsFavourites {
 
 export function readFavourites(): SportsFavourites {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(storeKey());
     if (raw != null && raw !== cacheJson) {
       cache = normalise(JSON.parse(raw));
       cacheJson = raw;
@@ -97,7 +100,7 @@ export function writeFavourites(next: SportsFavourites): boolean {
   cacheJson = JSON.stringify(next);
   let persisted = false;
   try {
-    persisted = setItemWithRecovery(STORAGE_KEY, cacheJson);
+    persisted = setItemWithRecovery(storeKey(), cacheJson);
   } catch (e) {
     console.warn("[sports-favourites] storage write failed", e);
   }
@@ -113,6 +116,13 @@ export function subscribeFavourites(cb: () => void): () => void {
 }
 
 readFavourites();
+
+onTasteProfileChange(() => {
+  cache = EMPTY;
+  cacheJson = "";
+  readFavourites();
+  notify();
+});
 
 export function leagueOf(leagueKey: string): LeagueDef | undefined {
   return (

@@ -1,7 +1,10 @@
 import { useSyncExternalStore } from "react";
+import { onTasteProfileChange, tasteKey } from "@/lib/discover/taste-scope";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
 
-const KEY = "harbor.reminders.v1";
+/** Each profile has its own reminders; the device-wide keys held everyone's before that. */
+const DEVICE_KEY = "harbor.reminders.v1";
+const storeKey = () => tasteKey(`${DEVICE_KEY}.`, [DEVICE_KEY]);
 
 export type ReminderTone = "chime" | "pulse" | "silent";
 
@@ -22,7 +25,7 @@ type Store = Record<string, ReminderEntry>;
 
 function read(): Store {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(storeKey());
     return raw ? (JSON.parse(raw) as Store) : {};
   } catch {
     return {};
@@ -37,7 +40,7 @@ function emit() {
 }
 
 function persist() {
-  setItemWithRecovery(KEY, JSON.stringify(cache));
+  setItemWithRecovery(storeKey(), JSON.stringify(cache));
 }
 
 function subscribe(fn: () => void): () => void {
@@ -90,11 +93,12 @@ export function removeReminder(metaId: string): void {
   emit();
 }
 
-const UNSEEN_KEY = "harbor.reminders.unseen.v1";
+const DEVICE_UNSEEN_KEY = "harbor.reminders.unseen.v1";
+const unseenKey = () => tasteKey(`${DEVICE_UNSEEN_KEY}.`, [DEVICE_UNSEEN_KEY]);
 
 function readUnseen(): string[] {
   try {
-    const raw = localStorage.getItem(UNSEEN_KEY);
+    const raw = localStorage.getItem(unseenKey());
     const arr = raw ? (JSON.parse(raw) as unknown) : [];
     return Array.isArray(arr) ? arr.filter((x): x is string => typeof x === "string") : [];
   } catch {
@@ -105,7 +109,7 @@ function readUnseen(): string[] {
 let unseen: string[] = readUnseen();
 
 function persistUnseen(): void {
-  setItemWithRecovery(UNSEEN_KEY, JSON.stringify(unseen));
+  setItemWithRecovery(unseenKey(), JSON.stringify(unseen));
 }
 
 export function markReminderUnseen(metaId: string): void {
@@ -148,6 +152,12 @@ function listSnapshot(): ReminderEntry[] {
 }
 subs.add(() => {
   snapshot = listReminders();
+});
+
+onTasteProfileChange(() => {
+  cache = read();
+  unseen = readUnseen();
+  emit();
 });
 
 function note(ctx: AudioContext, freq: number, at: number, dur: number, kind: OscillatorType) {

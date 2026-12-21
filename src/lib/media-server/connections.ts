@@ -51,6 +51,13 @@ export function removeMediaServerConnection(id: string, profileId = activeProfil
   write(all().filter((c) => c.id !== id || c.profileId !== profileId));
   setSecret(`${TOKEN}.${profileId}.${id}`, null);
 }
+/** Takes every server a removed profile had connected off this device. */
+export function removeMediaServerConnections(profileId: string) {
+  const gone = all().filter((c) => c.profileId === profileId);
+  if (gone.length === 0) return;
+  write(all().filter((c) => c.profileId !== profileId));
+  for (const c of gone) setSecret(`${TOKEN}.${profileId}.${c.id}`, null);
+}
 export function mediaServerToken(connection: MediaServerConnection) {
   return getSecret(`${TOKEN}.${connection.profileId}.${connection.id}`);
 }

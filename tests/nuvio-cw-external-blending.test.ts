@@ -54,6 +54,7 @@ function fixture(initialNuvioActive = true, nuvioSignedIn = true) {
 
   const mocks: Record<string, unknown> = {
     react: {},
+    "@/lib/active-profile-id": { activeScopedProfileId: () => "nuvio-1" },
     "@/lib/simkl/playback": {
       fetchSimklPlaybackItems: () => providers.simkl(),
       readCachedSimklPlaybackItems: () => simklCache,

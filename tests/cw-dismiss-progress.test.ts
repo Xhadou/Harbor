@@ -701,6 +701,7 @@ test("external backfills preserve dismissals and save true remote progress only 
           },
         ],
       },
+      "@/lib/active-profile-id": { activeScopedProfileId: () => "p_a" },
       "@/lib/cw-dismiss": { isCwDismissed: () => dismissed },
       "@/lib/resume": {
         readResumeEntry: () => existing,

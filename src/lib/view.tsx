@@ -28,6 +28,7 @@ import type { PeopleDept, RankSource } from "./harbor-rank";
 import { profileFromMeta, trackEvent } from "./discover";
 import type { StreamingService } from "./settings";
 import { useSettings } from "./settings";
+import { enterSettings } from "./settings-gate";
 import { useSmoothWheel } from "./smooth-scroll";
 import { useTogether } from "./together/provider";
 import { beginMarathonAdvance } from "./fullscreen-state";
@@ -963,111 +964,116 @@ export function ViewProvider({ children }: { children: ReactNode }) {
         window.requestAnimationFrame(fireScrollTop);
         window.setTimeout(fireScrollTop, 60);
       }
-      setNavStack((s) => {
-        const t = s[s.length - 1];
-        if (v === "home") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "home" }];
-        }
-        if (v === "anime") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "anime" }];
-        }
-        if (v === "discover") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "discover" }];
-        }
-        if (v === "catalogs") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "catalogs" }];
-        }
-        if (v === "plugins") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "plugins" }];
-        }
-        if (v === "addons") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "addons" }];
-        }
-        if (v === "calendar") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "calendar" }];
-        }
-        if (v === "wrapped") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "wrapped" }];
-        }
-        if (v === "downloads") {
-          if (t.kind === "downloads") return s;
-          return pushFrame(s, { kind: "downloads" });
-        }
-        if (v === "movies") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "movies" }];
-        }
-        if (v === "shows") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "shows" }];
-        }
-        if (v === "kids") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "kids" }];
-        }
-        if (v === "library") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "library" }];
-        }
-        if (v === "collections-hub") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "collections-hub" }];
-        }
-        if (v === "live") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "live" }];
-        }
-        if (v === "sports") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "sports" }];
-        }
-        if (v === "vod") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "vod" }];
-        }
-        if (v === "people") {
-          scrollMem.current.clear();
-          rowScrollMem.current.clear();
-          return [{ kind: "people", nonce: Date.now() }];
-        }
-        if (t.kind === "settings") return s;
-        return pushFrame(s, { kind: "settings" });
-      });
+      const go = () =>
+        setNavStack((s) => {
+          const t = s[s.length - 1];
+          if (v === "home") {
+            scrollMem.current.clear();
+            rowScrollMem.current.clear();
+            return [{ kind: "home" }];
+          }
+          if (v === "anime") {
+            scrollMem.current.clear();
+            rowScrollMem.current.clear();
+            return [{ kind: "anime" }];
+          }
+          if (v === "discover") {
+            scrollMem.current.clear();
+            rowScrollMem.current.clear();
+            return [{ kind: "discover" }];
+          }
+          if (v === "catalogs") {
+            scrollMem.current.clear();
+            rowScrollMem.current.clear();
+            return [{ kind: "catalogs" }];
+          }
+          if (v === "plugins") {
+            scrollMem.current.clear();
+            rowScrollMem.current.clear();
+            return [{ kind: "plugins" }];
+          }
+          if (v === "addons") {
+            scrollMem.current.clear();
+            rowScrollMem.current.clear();
+            return [{ kind: "addons" }];
+          }
+          if (v === "calendar") {
+            scrollMem.current.clear();
+            rowScrollMem.current.clear();
+            return [{ kind: "calendar" }];
+          }
+          if (v === "wrapped") {
+            scrollMem.current.clear();
+            rowScrollMem.current.clear();
+            return [{ kind: "wrapped" }];
+          }
+          if (v === "downloads") {
+            if (t.kind === "downloads") return s;
+            return pushFrame(s, { kind: "downloads" });
+          }
+          if (v === "movies") {
+            scrollMem.current.clear();
+            rowScrollMem.current.clear();
+            return [{ kind: "movies" }];
+          }
+          if (v === "shows") {
+            scrollMem.current.clear();
+            rowScrollMem.current.clear();
+            return [{ kind: "shows" }];
+          }
+          if (v === "kids") {
+            scrollMem.current.clear();
+            rowScrollMem.current.clear();
+            return [{ kind: "kids" }];
+          }
+          if (v === "library") {
+            scrollMem.current.clear();
+            rowScrollMem.current.clear();
+            return [{ kind: "library" }];
+          }
+          if (v === "collections-hub") {
+            scrollMem.current.clear();
+            rowScrollMem.current.clear();
+            return [{ kind: "collections-hub" }];
+          }
+          if (v === "live") {
+            scrollMem.current.clear();
+            rowScrollMem.current.clear();
+            return [{ kind: "live" }];
+          }
+          if (v === "sports") {
+            scrollMem.current.clear();
+            rowScrollMem.current.clear();
+            return [{ kind: "sports" }];
+          }
+          if (v === "vod") {
+            scrollMem.current.clear();
+            rowScrollMem.current.clear();
+            return [{ kind: "vod" }];
+          }
+          if (v === "people") {
+            scrollMem.current.clear();
+            rowScrollMem.current.clear();
+            return [{ kind: "people", nonce: Date.now() }];
+          }
+          if (t.kind === "settings") return s;
+          return pushFrame(s, { kind: "settings" });
+        });
+      if (v === "settings") enterSettings(go);
+      else go();
     },
     [setNavStack],
   );
 
   const openSettings = useCallback(
     (section?: SettingsSection) => {
-      setSectionReq((r) => ({ section: section ?? null, nonce: r.nonce + 1 }));
-      setNavStack((s) => {
-        const t = s[s.length - 1];
-        if (t.kind === "settings") return s;
-        return pushFrame(s, { kind: "settings" });
+      enterSettings(() => {
+        setSectionReq((r) => ({ section: section ?? null, nonce: r.nonce + 1 }));
+        setNavStack((s) => {
+          const t = s[s.length - 1];
+          if (t.kind === "settings") return s;
+          return pushFrame(s, { kind: "settings" });
+        });
       });
     },
     [setNavStack],

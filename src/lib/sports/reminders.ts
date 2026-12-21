@@ -1,12 +1,15 @@
 import { useSyncExternalStore } from "react";
+import { onTasteProfileChange, tasteKey } from "@/lib/discover/taste-scope";
 import type { SportsGame } from "./espn-types";
 import type { SportsReminder } from "./reminder-state";
 export type { SportsReminder } from "./reminder-state";
-const KEY = "harbor.sports.reminders.v1";
+/** Each profile has its own; the device-wide key held everyone's before that. */
+const DEVICE_KEY = "harbor.sports.reminders.v1";
+const storeKey = () => tasteKey(`${DEVICE_KEY}.`, [DEVICE_KEY]);
 const subscribers = new Set<() => void>();
 function read(): SportsReminder[] {
   try {
-    const values: unknown = JSON.parse(localStorage.getItem(KEY) || "[]");
+    const values: unknown = JSON.parse(localStorage.getItem(storeKey()) || "[]");
     return Array.isArray(values)
       ? values
           .filter(
@@ -44,7 +47,7 @@ export function saveSportsReminder(entry: SportsReminder | null, id = entry?.id)
   const next = read().filter((item) => item.id !== id);
   if (entry) next.push(entry);
   try {
-    localStorage.setItem(KEY, JSON.stringify(next.slice(-200)));
+    localStorage.setItem(storeKey(), JSON.stringify(next.slice(-200)));
     cache = next.slice(-200);
     emit();
     return true;
@@ -60,11 +63,15 @@ function subscribe(fn: () => void) {
 }
 if (typeof window !== "undefined")
   window.addEventListener("storage", (event) => {
-    if (event.key === KEY) {
+    if (event.key === storeKey()) {
       cache = read();
       emit();
     }
   });
+onTasteProfileChange(() => {
+  cache = read();
+  emit();
+});
 export function useSportsReminders() {
   return useSyncExternalStore(subscribe, () => cache);
 }

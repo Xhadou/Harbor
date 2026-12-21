@@ -3,7 +3,6 @@ import { avatarFace, useAccountAvatarInputs } from "@/chrome/account-menu/accoun
 import { AccountMenu } from "@/chrome/account-menu/account-menu";
 import { useSidebarNavigation } from "@/chrome/context-page-navigation";
 import { useT } from "@/lib/i18n";
-import { useParental } from "@/lib/parental";
 import { useSearchActions } from "@/lib/search-context";
 import { useProfiles } from "@/lib/profiles";
 import { useUnseenReminderCount } from "@/lib/reminders";
@@ -53,7 +52,6 @@ export function NativeSidebarBridge({
   const reminderCount = useUnseenReminderCount();
   const { go, pinModal } = useGatedNavigation();
   const toggleSidebar = useSidebarToggle();
-  const { locked } = useParental();
   const collapsed = settings.sidebarCollapsed;
   // Non-null while Settings is on screen: its pages take the list's place.
   const settingsNav = useSyncExternalStore(...settingsNavStore);
@@ -90,15 +88,12 @@ export function NativeSidebarBridge({
     slide,
     ...navigation,
     ...(settingsNav ? { items: settingsNav.items, sections: settingsNav.sections } : null),
-    // Under parental lock the profile cannot be switched, as in the React sidebar.
-    account: locked
-      ? null
-      : {
-          name: profileName,
-          initials: face.kind === "initials" ? face.initials : profileInitials(profileName),
-          color: face.kind === "initials" ? face.color : (face.ring ?? undefined),
-          image: face.kind === "image" ? (avatarImage ?? undefined) : undefined,
-        },
+    account: {
+      name: profileName,
+      initials: face.kind === "initials" ? face.initials : profileInitials(profileName),
+      color: face.kind === "initials" ? face.color : (face.ring ?? undefined),
+      image: face.kind === "image" ? (avatarImage ?? undefined) : undefined,
+    },
   });
   useEffect(() => {
     pushNativeJson("mac_native_sidebar_set", payload);
@@ -184,22 +179,20 @@ export function NativeSidebarBridge({
   return (
     <>
       {pinModal}
-      {!locked && (
-        <div
-          ref={accountAnchor}
-          className="fixed bottom-3 z-[70]"
-          style={{ insetInlineStart: "var(--mac-sidebar-inset)" }}
-        >
-          <AccountMenu
-            trigger="avatar"
-            placement="up"
-            align="start"
-            showSettings
-            onOpenSettings={() => setView("settings")}
-            triggerClassName="pointer-events-none block h-px w-px overflow-hidden opacity-0"
-          />
-        </div>
-      )}
+      <div
+        ref={accountAnchor}
+        className="fixed bottom-3 z-[70]"
+        style={{ insetInlineStart: "var(--mac-sidebar-inset)" }}
+      >
+        <AccountMenu
+          trigger="avatar"
+          placement="up"
+          align="start"
+          showSettings
+          onOpenSettings={() => setView("settings")}
+          triggerClassName="pointer-events-none block h-px w-px overflow-hidden opacity-0"
+        />
+      </div>
     </>
   );
 }
