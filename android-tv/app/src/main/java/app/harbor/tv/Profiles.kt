@@ -37,6 +37,30 @@ data class TvProfile(
     val avatarUri: String? get() = avatar?.takeIf { it.startsWith("/") && !it.startsWith("/avatars/harbor_face_") && it != "/avatars/harbor_misc_02.webp" }?.let { "file:///android_asset$it" }
 }
 
+/**
+ * The profile that holds the Stremio login `id` uses: itself, or the one its link leads to
+ * (shared-login.ts on the Mac). What the login's cloud holds with no record of its own is that
+ * profile's, whoever is primary. Links that lead in a circle are settled on the primary.
+ */
+internal fun loginHolder(profiles: List<TvProfile>, id: String): String {
+    val seen = ArrayList<String>()
+    var at = id
+    while (at !in seen) {
+        seen += at
+        val next = profiles.firstOrNull { it.syncId == at }?.shareWith ?: return at
+        if (next == at || profiles.none { it.syncId == next }) return at
+        at = next
+    }
+    val circle = seen.drop(seen.indexOf(at))
+    return circle.firstOrNull { x -> profiles.any { it.syncId == x && it.isPrimary } } ?: circle.min()
+}
+
+/** Who takes over the login `id` holds when that profile goes; null when nobody else uses it. */
+internal fun loginHeir(profiles: List<TvProfile>, id: String): String? {
+    val users = profiles.filter { it.syncId != id && loginHolder(profiles, it.syncId) == id }
+    return (users.firstOrNull { it.isPrimary } ?: users.firstOrNull { !it.kid } ?: users.firstOrNull())?.syncId
+}
+
 /** The session a renewal answered with. */
 internal class Renewed(val token: String, val refresh: String)
 

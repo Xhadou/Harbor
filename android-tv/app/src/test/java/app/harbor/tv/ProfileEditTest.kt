@@ -64,7 +64,7 @@ class ProfileEditTest {
         val kidAgain = setKid(grown, "riya", true, now = 65)!!
         assertEquals("7", str(profile(kidAgain, "riya")["kid"]!!.jsonObject, "age"))
 
-        val removed = removeProfile(kidAgain, "riya", active = "main", now = 70)!!
+        val removed = removeProfile(kidAgain, "riya", active = "main", heir = null, now = 70)!!
         // A removal stays on the roster as a tombstone, so a third device doesn't send it back.
         assertEquals("70", str(profile(removed, "riya"), "deletedAt"))
         assertEquals("70", str(profile(removed, "riya"), "updatedAt"))
@@ -83,16 +83,48 @@ class ProfileEditTest {
     }
 
     @Test fun neverRemovesPrimaryOrActive() {
-        assertNull(removeProfile(roster, "main", active = "riya", now = 9))
-        assertNull(removeProfile(roster, "riya", active = "riya", now = 9))
-        assertNull(removeProfile(roster, "gone", active = "main", now = 9))
+        assertNull(removeProfile(roster, "main", active = "riya", heir = null, now = 9))
+        assertNull(removeProfile(roster, "riya", active = "riya", heir = null, now = 9))
+        assertNull(removeProfile(roster, "gone", active = "main", heir = null, now = 9))
         // A primary is never a kid profile, as on the Mac.
         assertNull(setKid(roster, "main", true, now = 9))
-        assertNotNull(removeProfile(roster, "riya", active = "main", now = 9))
+        assertNotNull(removeProfile(roster, "riya", active = "main", heir = null, now = 9))
     }
 
     @Test fun aBlankNameChangesNothing() {
         assertNull(renameProfile(roster, "riya", "   ", now = 9))
         assertNull(addProfile(roster, "s_x", " ", "#7dd3fc", null, now = 9))
+    }
+
+    // Riya is the primary now, still on the Stremio login Mum holds.
+    private val handedOn = Parser.parseToJsonElement(
+        """{"profiles":[""" +
+            """{"syncId":"main","name":"Mum","color":"#7dd3fc","isPrimary":false,"kid":null,"createdAt":1,"updatedAt":1,"deletedAt":null},""" +
+            """{"syncId":"riya","name":"Riya","color":"#60a5fa","isPrimary":true,"kid":null,"shareStremioWith":"main","createdAt":2,"updatedAt":2,"deletedAt":null},""" +
+            """{"syncId":"tiya","name":"Tiya","color":"#60a5fa","isPrimary":false,"kid":{"age":7},"shareStremioWith":"main","createdAt":3,"updatedAt":3,"deletedAt":null}""" +
+            """]}""",
+    ).jsonObject
+
+    @Test fun theLoginStaysWithItsHolderWhenThePrimaryChanges() {
+        val list = parseRoster(handedOn)
+        assertEquals("main", loginHolder(list, "riya"))
+        assertEquals("main", loginHolder(list, "main"))
+        // A new profile goes straight to the holder, not through the primary.
+        assertEquals("main", str(profile(addProfile(handedOn, "s_new", "Dev", "#a78bfa", null, now = 9)!!, "s_new"), "shareStremioWith"))
+        val circle = list.map { if (it.syncId == "main") it.copy(shareWith = "riya") else it }
+        assertEquals("riya", loginHolder(circle, "tiya"))
+    }
+
+    @Test fun removingTheHolderPassesTheLoginOn() {
+        assertEquals("riya", loginHeir(parseRoster(handedOn), "main"))
+        assertNull(loginHeir(parseRoster(handedOn), "tiya"))
+        val next = removeProfile(handedOn, "main", active = "riya", heir = "riya", now = 80)!!
+        assertEquals(listOf("riya", "tiya"), parseRoster(next).map { it.syncId })
+        assertEquals(JsonNull, profile(next, "riya")["shareStremioWith"])
+        assertEquals("riya", str(profile(next, "tiya"), "shareStremioWith"))
+        assertEquals("80", str(profile(next, "tiya"), "updatedAt"))
+        // The roster changed under the TV: whoever was given the login isn't who takes it over.
+        assertNull(removeProfile(handedOn, "main", active = "riya", heir = "tiya", now = 80))
+        assertNull(removeProfile(handedOn, "main", active = "riya", heir = null, now = 80))
     }
 }

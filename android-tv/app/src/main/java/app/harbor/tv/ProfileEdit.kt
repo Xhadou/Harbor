@@ -65,14 +65,15 @@ private fun editOne(value: JsonObject, syncId: String, now: Long, change: (JsonO
 }
 
 /**
- * Adds a profile, as the Mac's `createProfile`: not the primary, on the primary's Stremio login,
+ * Adds a profile, as the Mac's `createProfile`: not the primary, on the login the primary uses,
  * not a kid. The first profile on an account with none is its primary.
  */
 internal fun addProfile(value: JsonObject, syncId: String, name: String, colour: String, avatar: String?, now: Long): JsonObject? {
     val clean = cleanName(name) ?: return null
     val list = profilesOf(value)
     if (list.any { idOf(it) == syncId }) return null
-    val primary = list.firstOrNull { live(it) && (it as? JsonObject)?.get("isPrimary")?.jsonPrimitive?.contentOrNull == "true" }?.let(::idOf)
+    val household = parseRoster(value)
+    val login = household.firstOrNull { it.isPrimary }?.let { loginHolder(household, it.syncId) }
     val first = list.none(::live)
     val profile = buildMap<String, JsonElement> {
         put("syncId", JsonPrimitive(syncId))
@@ -84,7 +85,7 @@ internal fun addProfile(value: JsonObject, syncId: String, name: String, colour:
         put("hideContent", JsonNull)
         put("lockedTabs", JsonNull)
         put("settingsLinked", JsonPrimitive(true))
-        if (!first && primary != null) put("shareStremioWith", JsonPrimitive(primary))
+        if (!first && login != null) put("shareStremioWith", JsonPrimitive(login))
         put("createdAt", JsonPrimitive(now))
         put("updatedAt", JsonPrimitive(now))
         put("deletedAt", JsonNull)
@@ -128,11 +129,21 @@ internal fun setDailyLimit(value: JsonObject, syncId: String, minutes: Int?, now
 /**
  * Takes a profile off the account. It stays on the roster marked removed (a tombstone, as
  * roster-section.ts `noteProfileDeleted` leaves), or a device that still has it sends it back.
- * Never the primary, and never the profile that is on.
+ * Never the primary, and never the profile that is on. A Stremio login it held for others goes
+ * to `heir` ([loginHeir]), whom they are linked to instead; null refuses a roster on which
+ * someone else would now take it over.
  */
-internal fun removeProfile(value: JsonObject, syncId: String, active: String?, now: Long): JsonObject? {
+internal fun removeProfile(value: JsonObject, syncId: String, active: String?, heir: String?, now: Long): JsonObject? {
     if (syncId == active) return null
-    return editOne(value, syncId, now) { p ->
+    val household = parseRoster(value)
+    if (loginHeir(household, syncId) != heir) return null
+    var next = editOne(value, syncId, now) { p ->
         if (p["isPrimary"]?.jsonPrimitive?.contentOrNull == "true") null else mapOf("deletedAt" to JsonPrimitive(now))
+    } ?: return null
+    if (heir == null) return next
+    for (p in household) {
+        if (p.syncId == syncId || loginHolder(household, p.syncId) != syncId) continue
+        next = withShare(next, p.syncId, heir.takeIf { it != p.syncId }, now) ?: return null
     }
+    return next
 }

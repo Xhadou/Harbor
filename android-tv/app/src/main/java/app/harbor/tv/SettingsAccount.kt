@@ -89,8 +89,8 @@ private fun AccountTop(model: AppModel, nav: SettingsNav) {
     // A profile other than the primary uses the primary's Stremio login or its own, as on the Mac.
     val stremioChoice = model.stremioSource()
     val mainName = model.otherThanPrimary()
-    if (stremioChoice == "primary") {
-        SettingRow("Stremio", model.shareNote ?: "Using $mainName's account", "Use my own") { model.useOwnStremio() }
+    if (stremioChoice == "primary" || stremioChoice == "other") {
+        SettingRow("Stremio", model.shareNote ?: "Using ${model.stremioHolder() ?: mainName}'s account", "Use my own") { model.useOwnStremio() }
     } else {
         if (!model.vaultLogin && edits.allows(Capability.SignOutStremio)) SettingRow("Stremio", "Signed in on this TV", twice.label("stremio", "Sign out")) { twice.press("stremio") { model.signOut() } }
         // Sharing hides this profile's own library and addons until it switches back: asked twice.

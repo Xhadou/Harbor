@@ -290,9 +290,14 @@ class Vault(
         }
 
     /** The profile's own Stremio sign-in, as its Mac sealed it. */
-    fun stremioKey(syncId: String): String? =
-        (open(syncId, "vault") as? JsonObject)?.get("stremio")?.let { it as? JsonObject }
-            ?.get("authKey")?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
+    fun stremioKey(syncId: String): String? = stremioLogin(syncId)?.first
+
+    /** The same with the account it is for, to hand to another profile. */
+    fun stremioLogin(syncId: String): Pair<String, JsonObject>? {
+        val s = (open(syncId, "vault") as? JsonObject)?.get("stremio") as? JsonObject ?: return null
+        val key = (s["authKey"] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() } ?: return null
+        return key to (s["user"] as? JsonObject ?: JsonObject(emptyMap()))
+    }
 
     /** The hash of the PIN a grown-up set on the Mac to hold a kid profile, if any. */
     fun parentPin(syncId: String): String? = parentPinOf(open(syncId, "vault"))

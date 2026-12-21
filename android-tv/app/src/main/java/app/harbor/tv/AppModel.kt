@@ -558,9 +558,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val own = vault.stremioKey(sourceOf(p))
         activeKey = own ?: authKey
         vaultLogin = own != null
-        // A Stremio login made on this TV before its Harbor account: the primary profile takes
+        // A Stremio login made on this TV before its Harbor account: the primary's login takes
         // it, sealed, as signIn seals one made after, so the profile's other devices get it too.
-        if (own == null && authKey != null && harbor.signedIn && sourceOf(p) == primarySyncId && vault.status() == VaultStatus.Ready) adoptTvLogin(p)
+        if (own == null && authKey != null && harbor.signedIn && sourceOf(p) == primaryLogin && vault.status() == VaultStatus.Ready) adoptTvLogin(p)
         continueWatching = emptyList()
         newEpisodes = emptyList()
         newEpisodesFound = emptyList()
@@ -598,8 +598,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** The profile whose Stremio login `p` uses: its own, or the one it shares. */
-    private fun sourceOf(p: TvProfile): String =
-        p.shareWith?.takeIf { id -> profiles.any { it.syncId == id } } ?: p.syncId
+    private fun sourceOf(p: TvProfile): String = loginHolder(profiles, p.syncId)
+
+    /** The profile holding the login the primary uses: what "use the primary's" links to. */
+    private val primaryLogin get() = profiles.firstOrNull { it.isPrimary }?.let(::sourceOf)
 
     fun cancelVaultLink() {
         viewModelScope.launch { runCatching { vault.cancelLink() } }
@@ -969,22 +971,22 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 if (shared && profile != null) {
                     val t = System.currentTimeMillis()
                     val group = profiles.filter { sourceOf(it) == sourceOf(profile) }
-                    val primary = group.firstOrNull { it.isPrimary }?.syncId
+                    val holder = sourceOf(profile)
                     val records = group.associate { it.syncId to vault.owners(it.syncId) }
                     fun record(syncId: String) = forms.firstNotNullOfOrNull { records[syncId]?.get(it) }
-                    // An untagged title already in the cloud is the primary's: pinned to them
+                    // An untagged title already in the cloud is the login holder's: pinned to them
                     // first, so this profile adding it doesn't take it from their library.
                     val inCloud = library.any { it._id in forms && !it.removed }
-                    if (on && inCloud && primary != null && primary != profile.syncId && record(primary) == null &&
-                        group.none { it.syncId != primary && record(it.syncId)?.on == true }
-                    ) vault.recordOwnership(primary, forms, true, t - 1)
+                    if (on && inCloud && holder != profile.syncId && record(holder) == null &&
+                        group.none { it.syncId != holder && record(it.syncId)?.on == true }
+                    ) vault.recordOwnership(holder, forms, true, t - 1)
                     // A title the cloud didn't hold is this profile's alone: without a record of
-                    // that, taking it out again would leave it to the primary (untagged = theirs).
-                    if (on && !inCloud && primary != null && primary != profile.syncId && record(primary) == null)
-                        vault.recordOwnership(primary, forms, false, t - 1)
+                    // that, taking it out again would leave it to the holder (untagged = theirs).
+                    if (on && !inCloud && holder != profile.syncId && record(holder) == null)
+                        vault.recordOwnership(holder, forms, false, t - 1)
                     // Whether another profile on the login still has it (libraryHeldByOthers).
                     keepCloud = !on && group.filter { it.syncId != profile.syncId }.any { other ->
-                        record(other.syncId)?.on ?: (other.syncId == primary &&
+                        record(other.syncId)?.on ?: (other.syncId == holder &&
                             group.none { it.syncId != other.syncId && it.syncId != profile.syncId && record(it.syncId)?.on == true })
                     }
                     // Taken off the watchlist mid-watch, the cloud keeps it as removed + temp and it
@@ -1056,14 +1058,23 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var shareNote by mutableStateOf<String?>(null)
 
     /**
-     * "primary" or "own": whose Stremio login the active profile uses, when it may choose (a
-     * profile other than the primary, not a kid, on a Harbor account). Null otherwise.
+     * "primary", "other" (another profile's that isn't the primary's, [stremioHolder]) or "own":
+     * whose Stremio login the active profile uses, when it may choose (a profile other than the
+     * primary, not a kid, on a Harbor account). Null otherwise, and for the profile holding the
+     * login the primary uses.
      */
     fun stremioSource(): String? {
         val p = active ?: return null
         if (p.isPrimary || p.kid || !harbor.signedIn || otherThanPrimary() == null) return null
-        return if (sourceOf(p) != p.syncId) "primary" else "own"
+        return when (sourceOf(p)) {
+            p.syncId -> if (primaryLogin == p.syncId) null else "own"
+            primaryLogin -> "primary"
+            else -> "other"
+        }
     }
+
+    /** The name of the profile whose Stremio login the active one uses. */
+    fun stremioHolder(): String? = active?.let { p -> profiles.firstOrNull { it.syncId == sourceOf(p) }?.name }
 
     /** Its own Stremio login: the one sealed in its vault, else signed in here first. */
     fun useOwnStremio() {
@@ -1079,9 +1090,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     fun usePrimaryStremio() {
         val p = active ?: return
-        val main = profiles.firstOrNull { it.isPrimary } ?: return
+        val login = primaryLogin ?: return
         shareNote = null
-        changeShare(p, main.syncId)
+        changeShare(p, login)
     }
 
     private fun changeShare(p: TvProfile, to: String?) {
@@ -1105,6 +1116,22 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 shareNote = "Couldn't change it. Try again."
                 if (stack.lastOrNull() == Screen.Login) error = shareNote
             }
+    }
+
+    /**
+     * `heir` now holds the login its profile used through one that was removed, so its Continue
+     * Watching is the cloud's: what it was part-way through goes there, where its own place wins.
+     */
+    fun loginPassedOn(heir: String, key: String) {
+        val under = vault.privateContinue(heir).filter { it._id.startsWith("tt") }.reversed()
+        GlobalScope.launch {
+            for (item in under) {
+                val s = item.state ?: continue
+                runCatching { Stremio.saveProgress(key, item.type, item._id, item.name, item.poster, s.video_id ?: item._id, s.timeOffset, s.duration, null) }
+                    .onFailure { android.util.Log.w("HarborTV", "progress not passed on: ${it.javaClass.simpleName}") }
+            }
+            withContext(Dispatchers.Main) { loadHome() }
+        }
     }
 
     /** "own" or "primary": where the active profile takes a sign-in or key from. */
@@ -1577,7 +1604,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val key = activeKey ?: return
         if (offsetMs < 5_000 || durationMs <= 0) return
         val seq = ++saveSeq
-        // The shared cloud's Continue Watching is the primary's: writing there would put this
+        // The shared cloud's Continue Watching is the login holder's: writing there would put this
         // profile's progress on theirs. Its own goes to the vault, where its Mac keeps it.
         val profile = active
         if (privateWatching && profile != null) {
@@ -1935,8 +1962,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /**
      * What a profile sharing a Stremio login sees of it (profile-library.ts on the Mac): its
      * own record for a title decides; without one, a title another sharer added is theirs and
-     * an untagged one is the primary's. Null for a profile with a login to itself. Without
-     * the vault key there are no records, so the primary keeps the library and the others
+     * an untagged one is the login holder's. Null for a profile with a login to itself. Without
+     * the vault key there are no records, so the holder keeps the library and the others
      * start empty, until this TV is unlocked.
      */
     private class Shelf(val owns: (String) -> Boolean, val privateWatching: Boolean, val privateContinue: List<LibItem>)
@@ -1946,13 +1973,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val source = sourceOf(p)
         val sharers = profiles.filter { it.syncId != p.syncId && sourceOf(it) == source }
         if (sharers.isEmpty()) return null
-        val primary = (listOf(p) + sharers).firstOrNull { it.isPrimary }?.syncId
         val mine = vault.owners(p.syncId)
         val theirs = sharers.map { vault.owners(it.syncId) }
         val owns = { id: String ->
-            mine[id]?.on ?: if (theirs.any { it[id]?.on == true }) false else p.syncId == primary
+            mine[id]?.on ?: if (theirs.any { it[id]?.on == true }) false else p.syncId == source
         }
-        val private = !p.isPrimary
+        val private = p.syncId != source
         return Shelf(owns, private, if (private) vault.privateContinue(p.syncId) else emptyList())
     }
 }

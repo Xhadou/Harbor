@@ -115,9 +115,33 @@ class AccountEdits internal constructor(private val model: AppModel, private val
     fun remove(p: TvProfile, after: () -> Unit) {
         if (!allows(Capability.OtherProfiles)) return
         val active = model.active?.syncId
-        change({ v, now -> removeProfile(v, p.syncId, active, now) }) {
+        val heir = loginHeir(model.profiles, p.syncId)
+        fun remove(done: () -> Unit = {}) = change({ v, now -> removeProfile(v, p.syncId, active, heir, now) }) {
             model.pins.clear(p.syncId)
+            done()
             after()
+        }
+        if (heir == null) return remove()
+        // Others use the Stremio login this profile holds. It is sealed for the one taking it over
+        // first: with the profile gone, nothing else on the account would hold it.
+        if (model.vault.status() == VaultStatus.Locked) {
+            note = "Others use ${p.name}'s Stremio account. Unlock this TV first, so it can be passed on"
+            attempt++
+            return
+        }
+        val login = model.vault.stremioLogin(p.syncId) ?: return remove()
+        if (working) return
+        working = true
+        note = null
+        model.viewModelScope.launch {
+            val sealed = runCatching { model.vault.writeStremio(heir, login.first, login.second) }.getOrDefault(false)
+            working = false
+            if (!sealed) {
+                note = "Couldn't pass on ${p.name}'s Stremio account. Try again."
+                attempt++
+                return@launch
+            }
+            remove { model.loginPassedOn(heir, login.first) }
         }
     }
 
