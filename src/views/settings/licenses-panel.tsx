@@ -2,6 +2,7 @@ import { useCallback, type CSSProperties } from "react";
 import { ArrowUpRight, Check, Download } from "./icons";
 import { openUrl } from "@/lib/window";
 import { useT } from "@/lib/i18n";
+import { PRIVACY_URL, TERMS_URL } from "@/lib/updater/release-links";
 import { APP_VERSION } from "@/lib/build-info";
 import { IS_MAC_EDITION } from "@/lib/features/edition";
 import { Section } from "./shared";
@@ -751,16 +752,19 @@ export function LicensesPanel() {
               )
             : t("Harbor is free and open source software, released under the MIT License.")}
         </p>
-        {IS_MAC_EDITION && (
-          <SButton
-            className="justify-self-start"
-            onClick={() =>
-              void openUrl(`https://github.com/Xhadou/Harbor/releases/tag/v${APP_VERSION}`)
-            }
-          >
-            {t("Source code for this version")}
-          </SButton>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {IS_MAC_EDITION && (
+            <SButton
+              onClick={() =>
+                void openUrl(`https://github.com/Xhadou/Harbor/releases/tag/v${APP_VERSION}`)
+              }
+            >
+              {t("Source code for this version")}
+            </SButton>
+          )}
+          <SButton onClick={() => void openUrl(TERMS_URL)}>{t("Terms of Use")}</SButton>
+          <SButton onClick={() => void openUrl(PRIVACY_URL)}>{t("Privacy Policy")}</SButton>
+        </div>
       </div>
 
       <Section

@@ -134,6 +134,8 @@ Harbor account keeps your profiles in step between devices.
 The [privacy policy](PRIVACY.md) lists each of those, what is sent and who receives it. Note that a
 Harbor account **username is public**.
 
+Using Harbor or making an account means agreeing to the [terms of use](TERMS.md).
+
 ## Build it yourself
 
 You need Node.js 24, [pnpm](https://pnpm.io), [Rust](https://rustup.rs) and Xcode's tools.

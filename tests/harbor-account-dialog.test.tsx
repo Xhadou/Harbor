@@ -162,6 +162,8 @@ async function fixture(
   add("./recovery-key-input", "views/account/recovery-key-input.tsx");
   add("./account-recover-form", "views/account/account-recover-form.tsx");
   add("./account-value-props", "views/account/account-value-props.tsx");
+  add("@/lib/updater/release-links", "lib/updater/release-links.ts");
+  add("./account-terms", "views/account/account-terms.tsx");
   add("./account-auth-form", "views/account/account-auth-form.tsx");
   add("./recovery-code-panel", "views/account/recovery-code-panel.tsx");
   // The step after a sign-in. The real one asks the sync layer whether this device has the
@@ -264,6 +266,23 @@ test("Harbor dialog defaults to sign in, labels the dialog and closes after real
     assert.equal(f.closes(), 1);
     assert.equal(document.querySelector("[role='dialog']"), null);
     assert.equal(document.activeElement, f.opener);
+  } finally {
+    await f.close();
+  }
+});
+
+test("making an account shows what it agrees to; signing in doesn't", async () => {
+  const f = await fixture();
+  try {
+    const text = () => document.querySelector("[role='dialog']")!.textContent ?? "";
+    assert.ok(!text().includes("Terms of Use"));
+    await f.click(f.button("Create account"));
+    assert.ok(
+      text().includes(
+        "By creating an account you agree to the Terms of Use and the Privacy Policy.",
+      ),
+    );
+    assert.ok(f.button("Terms of Use") && f.button("Privacy Policy"));
   } finally {
     await f.close();
   }

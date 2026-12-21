@@ -7,6 +7,7 @@ import { loginIdentity, registerIdentity } from "@/lib/account/identity";
 import { accountErrorMessage, type AccountErrorMessage } from "@/lib/account/error-messages";
 import { PasswordField, TextField } from "./fields";
 import { AccountRecoverForm } from "./account-recover-form";
+import { AccountTerms } from "./account-terms";
 import { AccountValueProps } from "./account-value-props";
 import { useT } from "@/lib/i18n";
 import { Section } from "@/views/settings/shared";
@@ -367,6 +368,9 @@ export function AccountAuthForm({
                 {recoveryNote}
               </p>
             )}
+            {mode === "register" && (
+              <AccountTerms className="text-[11.5px] leading-[16px] text-ink-subtle" />
+            )}
           </div>
           <div className={PANEL_RULE} />
           <button type="submit" disabled={!ready || busy} className={PANEL_ACTION}>
@@ -475,6 +479,15 @@ export function AccountAuthForm({
               <KeyRound size={13} className="mt-0.5 shrink-0" />
               {recoveryNote}
             </p>
+          )}
+          {mode === "register" && (
+            <AccountTerms
+              className={
+                inline
+                  ? "text-[15.5px] leading-[22px] text-ink-muted"
+                  : "text-[14px] leading-[21px] text-ink-muted"
+              }
+            />
           )}
 
           <div className="flex items-center justify-end gap-3">

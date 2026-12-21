@@ -421,7 +421,7 @@ private fun HarborSignUp(model: AppModel, onSignIn: () -> Unit) {
     var show by remember { mutableStateOf(false) }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
-    SignInPage("Create a Harbor account", "Keeps profiles, library and progress in step on every device. The password stays on your devices.", model, first) {
+    SignInPage("Create a Harbor account", "By creating one you agree to the Terms of Use and Privacy Policy at github.com/Xhadou/Harbor.", model, first) {
         Field("Username", user, false, ImeAction.Next, Modifier.focusRequester(first)) { user = it }
         Field("Password, at least 8 characters", pass, !show, ImeAction.Next, Modifier) { pass = it }
         Field("Password again", again, !show, ImeAction.Done, Modifier) { again = it }
