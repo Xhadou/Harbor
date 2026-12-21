@@ -1436,7 +1436,9 @@ export function useKeyboardNavigation(options: TVNavigationOptions = {}) {
         return;
       }
 
-      if (dir && activeIsSearch && !isEditingSearch) {
+      // A field that opened ready to type in takes W, A, S and D as letters.
+      const typesLetter = e.key.length === 1 && !isNavigatingSearch;
+      if (dir && activeIsSearch && !isEditingSearch && !typesLetter) {
         if (!arrowsRef.current) return;
         e.preventDefault();
         e.stopPropagation();

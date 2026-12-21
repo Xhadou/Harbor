@@ -155,14 +155,17 @@ export function PasswordField({
           spellCheck={false}
           className={`${input} ${panel ? "pe-9" : "pe-11"}`}
         />
-        <button
-          type="button"
-          onClick={() => setReveal((r) => !r)}
-          aria-label={reveal ? t("Hide password") : t("Show password")}
-          className={`absolute inset-y-0 end-0 flex ${panel ? "w-9" : "w-11"} items-center justify-center text-ink-subtle transition-all duration-150 hover:text-ink active:scale-90`}
-        >
-          {reveal ? <EyeOff size={16} strokeWidth={2} /> : <Eye size={16} strokeWidth={2} />}
-        </button>
+        {/* The keyboard's focus ring makes what it is on `relative`, so the place is the wrapper's. */}
+        <span className="absolute inset-y-0 end-0 flex">
+          <button
+            type="button"
+            onClick={() => setReveal((r) => !r)}
+            aria-label={reveal ? t("Hide password") : t("Show password")}
+            className={`flex ${panel ? "w-9" : "w-11"} items-center justify-center text-ink-subtle transition-all duration-150 hover:text-ink active:scale-90`}
+          >
+            {reveal ? <EyeOff size={16} strokeWidth={2} /> : <Eye size={16} strokeWidth={2} />}
+          </button>
+        </span>
       </div>
     </Field>
   );
