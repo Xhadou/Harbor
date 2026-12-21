@@ -9,7 +9,7 @@ use discord_rich_presence::{DiscordIpc, DiscordIpcClient};
 use serde::Deserialize;
 use tauri::{AppHandle, Manager};
 
-const APP_ID: &str = "1510339683215736892";
+const APP_ID: &str = "1584579101849686018";
 /// The Harbor mark is uploaded to the Discord application, so it renders even when no
 /// external artwork is available. It is the large image when nothing else fills that spot,
 /// and the small badge over a real poster otherwise.
