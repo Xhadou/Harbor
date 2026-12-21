@@ -447,8 +447,10 @@ struct SeekBar: View {
                         .padding(.horizontal, 10).padding(.vertical, 6)
                         .glassEffect(.regular, in: .rect(cornerRadius: 10))
                         .fixedSize()
-                        .alignmentGuide(.leading) { d in d.width / 2 - w * at }
-                        .offset(y: -50)
+                        // No width of its own, so it is centred on the pointer; kept off the window's edges.
+                        .frame(width: 0)
+                        .offset(x: min(max(w * at, 40), w - 40), y: chapter?.isEmpty == false ? -50 : -36)
+                        .transition(.opacity)
                         .allowsHitTesting(false)
                     }
                 }
@@ -468,6 +470,7 @@ struct SeekBar: View {
                         scrub = nil
                     })
                 .animation(Motion.quick, value: h)
+                .animation(Motion.quick, value: hover == nil)
             }
             .frame(height: 22)
             Text(clock(duration)).font(Typeface.small.monospacedDigit()).foregroundStyle(.white.opacity(0.7)).frame(minWidth: 44, alignment: .leading)
