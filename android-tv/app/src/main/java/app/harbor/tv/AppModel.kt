@@ -30,7 +30,7 @@ sealed interface Screen {
     /** Getting the account's vault key: a code for another device, or the recovery key. */
     data object Unlock : Screen
     /** `setting` = choosing a new PIN for the profile instead of unlocking it; `parent` = the parent PIN holding a kid profile is asked for. */
-    data class Pin(val profile: TvProfile, val setting: Boolean, val parent: ParentAsk? = null) : Screen
+    data class Pin(val profile: TvProfile, val ask: PinAsk) : Screen
     /** A kid profile has watched its day's limit. */
     data object TimeUp : Screen
     data class Detail(val type: String, val id: String, val name: String, val poster: String?, val resumeVideo: String? = null) : Screen
@@ -53,10 +53,12 @@ sealed interface Screen {
     ) : Screen
 }
 
-/** What a grown-up's PIN is being asked for. */
-sealed interface ParentAsk {
-    data class SwitchTo(val to: TvProfile) : ParentAsk
-    data object KeepWatching : ParentAsk
+/** Which PIN is typed, and what the right one does. */
+sealed interface PinAsk {
+    data object Set : PinAsk
+    class Own(val then: () -> Unit) : PinAsk
+    /** The one a grown-up set to hold a child's profile. */
+    class Parent(val then: () -> Unit) : PinAsk
 }
 
 class Row(val title: String, val items: List<Meta>)
@@ -121,6 +123,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         private set
     init { harbor.onEndedChange = { e -> viewModelScope.launch { harborEnded = e } } }
     val pins = PinStore(prefs)
+    val pinGuard = PinGuard(prefs)
     var profiles by mutableStateOf(harbor.cachedRoster())
     var active by mutableStateOf<TvProfile?>(null)
     var rosterLoading by mutableStateOf(false)
@@ -469,6 +472,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         vault.ingest(docs)
         vaultStatus = vault.status()
         mergeSignins()
+        mergePins()
         // Signed out from another device that was on the account first.
         if (runCatching { sessions.settle(docs) }.getOrDefault(false)) signOutHarbor(announce = false)
     }
@@ -505,24 +509,54 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Picks a profile. Leaving a held kid profile asks for the parent PIN; then the profile's own, if it has one. */
     fun choose(p: TvProfile) {
         val held = heldBy()
-        if (held != null && needsParentPin(held, p, vault.parentPin(held.syncId))) push(Screen.Pin(held, false, ParentAsk.SwitchTo(p)))
+        if (held != null && needsParentPin(held, p, vault.parentPin(held.syncId))) push(Screen.Pin(held, PinAsk.Parent { open(p) }))
         else open(p)
     }
 
     private fun open(p: TvProfile) {
-        if (pins.has(p.syncId)) push(Screen.Pin(p, false)) else enter(p)
+        if (pins.has(p.syncId)) push(Screen.Pin(p, PinAsk.Own { enter(p) })) else enter(p)
     }
 
-    fun parentPinRight(held: TvProfile, pin: String): Boolean = vault.parentPin(held.syncId) == parentPinHash(pin)
+    /** The parent PIN, typed at the end of the day's watching, gives this day back. */
+    fun askToKeepWatching(held: TvProfile) = push(Screen.Pin(held, PinAsk.Parent {
+        saveCurfew(held.syncId, curfewOf(held.syncId).copy(unlocked = true))
+        enter(active ?: held)
+    }))
 
-    fun parentAllowed(held: TvProfile, ask: ParentAsk) {
-        back()
-        when (ask) {
-            is ParentAsk.SwitchTo -> open(ask.to)
-            ParentAsk.KeepWatching -> {
-                saveCurfew(held.syncId, curfewOf(held.syncId).copy(unlocked = true))
-                enter(active ?: held)
-            }
+    /** Whether `pin` is the one `s` asks for. Counted: too many wrong ones have to wait. */
+    fun pinRight(s: Screen.Pin, pin: String): Boolean {
+        val id = s.profile.syncId
+        val parent = s.ask is PinAsk.Parent
+        return pinGuard.guard(id, parent) { if (parent) vault.parentPin(id) == pinHash(pin) else pins.check(id, pin) }
+            .also { if (it) sendPins() }
+    }
+
+    fun setPin(p: TvProfile, pin: String) { pins.set(p.syncId, pin); sendPins() }
+
+    /** Takes a profile's PIN off, once it has been typed. */
+    fun removePin(p: TvProfile) = push(Screen.Pin(p, PinAsk.Own { pins.clear(p.syncId); sendPins() }))
+
+    /** Does `then` once the profile's PIN, or the parent PIN holding it, is typed; at once for a profile with neither. */
+    fun withPin(p: TvProfile, then: () -> Unit) = when {
+        pins.has(p.syncId) -> push(Screen.Pin(p, PinAsk.Own(then)))
+        p.kid && vault.parentPin(p.syncId) != null -> push(Screen.Pin(p, PinAsk.Parent(then)))
+        else -> then()
+    }
+
+    /** After a pull: a PIN changed on another device counts here, one changed here goes to the account. */
+    private fun mergePins() {
+        profiles.forEach { p -> vault.pin(p.syncId)?.let { pins.take(p.syncId, it) } }
+        sendPins()
+    }
+
+    /** What doesn't get through now goes with the next pull. */
+    private fun sendPins() = viewModelScope.launch {
+        if (!harbor.signedIn) return@launch
+        profiles.forEach { p ->
+            val mine = pins.entry(p.syncId) ?: return@forEach
+            if (!mine.newerThan(vault.pin(p.syncId))) return@forEach
+            runCatching { vault.writePin(p.syncId, mine) }
+                .onFailure { android.util.Log.w("HarborTV", "PIN kept on this TV for now: ${it.javaClass.simpleName}") }
         }
     }
 
@@ -1809,10 +1843,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** The launcher's Play Next row follows Continue Watching; a profile with a PIN shows nothing there, as on the Mac's Dock menu. */
     private fun followContinueOnLauncher() = viewModelScope.launch {
-        androidx.compose.runtime.snapshotFlow { continueWatching }.collectLatest { list ->
+        androidx.compose.runtime.snapshotFlow { continueWatching to (active?.let { pins.has(it.syncId) } == true) }.collectLatest { (list, pinned) ->
             kotlinx.coroutines.delay(1_500)
             if (!continueReady) return@collectLatest
-            val locked = kid || active?.let { pins.has(it.syncId) } == true
+            val locked = kid || pinned
             PlayNext.publish(getApplication(), if (locked) emptyList() else list)
         }
     }

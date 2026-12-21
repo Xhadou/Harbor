@@ -299,6 +299,17 @@ class Vault(
         return key to (s["user"] as? JsonObject ?: JsonObject(emptyMap()))
     }
 
+    /** The profile's own PIN as its vault carries it; null when it never had one. */
+    fun pin(syncId: String): SharedPin? = SharedPin.of(open(syncId, "vault"), "pin")
+
+    /** Seals a PIN set or taken off on this TV, unless another device changed it later. */
+    suspend fun writePin(syncId: String, pin: SharedPin): Boolean =
+        editSealedIf(syncId, "vault") { next ->
+            if (!pin.newerThan(SharedPin.of(JsonObject(next), "pin"))) return@editSealedIf false
+            next["pin"] = pin.json()
+            true
+        }
+
     /** The hash of the PIN a grown-up set on the Mac to hold a kid profile, if any. */
     fun parentPin(syncId: String): String? = parentPinOf(open(syncId, "vault"))
 

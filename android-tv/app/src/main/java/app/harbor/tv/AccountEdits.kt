@@ -69,12 +69,6 @@ class AccountEdits internal constructor(private val model: AppModel, private val
         }
     }
 
-    // ------------------------------------------------------------ PINs (this TV's own)
-
-    fun hasPin(syncId: String): Boolean { seen; return model.pins.has(syncId) }
-
-    fun clearPin(syncId: String) { model.pins.clear(syncId); seen++ }
-
     // ------------------------------------------------------------ profiles
 
     /** Sends `edit` (the roster and the time) and adopts what was sent; `after` once it is in. */
@@ -117,7 +111,8 @@ class AccountEdits internal constructor(private val model: AppModel, private val
         val active = model.active?.syncId
         val heir = loginHeir(model.profiles, p.syncId)
         fun remove(done: () -> Unit = {}) = change({ v, now -> removeProfile(v, p.syncId, active, heir, now) }) {
-            model.pins.clear(p.syncId)
+            model.pins.forget(p.syncId)
+            model.pinGuard.forget(p.syncId)
             done()
             after()
         }

@@ -13,7 +13,7 @@ class KidsTest {
 
     @Test fun theParentPinHashIsTheMacs() {
         // profile-password.ts: hex SHA-256 of "harbor-profile-v1|<pin>".
-        assertEquals("01518c38d87661a706edc3935059fcdef892261e32f8aec8cc7ac549b5d17284", parentPinHash("1234"))
+        assertEquals("01518c38d87661a706edc3935059fcdef892261e32f8aec8cc7ac549b5d17284", pinHash("1234"))
     }
 
     @Test fun theVaultsParentPinIsReadAndARemovedOneIsNone() {

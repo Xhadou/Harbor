@@ -1,6 +1,5 @@
 package app.harbor.tv
 
-import java.security.MessageDigest
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -11,14 +10,9 @@ import kotlinx.serialization.json.contentOrNull
  * search or settings, a plainer title page, a daily watching limit and a parent PIN to leave.
  */
 
-/** profile-password.ts, so a PIN set on the Mac opens here. */
-internal fun parentPinHash(pin: String): String =
-    MessageDigest.getInstance("SHA-256").digest("harbor-profile-v1|$pin".toByteArray()).joinToString("") { "%02x".format(it) }
-
 /** The hash in a profile's vault (vault-section.ts `parentPin`); null when none, or removed. */
 internal fun parentPinOf(vault: JsonElement?): String? =
-    ((vault as? JsonObject)?.get("parentPin") as? JsonObject)?.get("v")
-        ?.let { it as? JsonPrimitive }?.takeIf { it.isString }?.content
+    SharedPin.of(vault, "parentPin")?.hash
 
 /** Whether going from `from` to `to` leaves a child's profile that a grown-up's PIN holds. */
 internal fun needsParentPin(from: TvProfile?, to: TvProfile, hash: String?): Boolean =

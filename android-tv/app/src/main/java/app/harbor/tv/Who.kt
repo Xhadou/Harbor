@@ -92,7 +92,6 @@ private fun ProfileTile(p: TvProfile, locked: Boolean, modifier: Modifier = Modi
 fun WhoScreen(model: AppModel) {
     val first = remember { FocusRequester() }
     var pointed by remember { mutableStateOf<TvProfile?>(null) }
-    var pinsVersion by remember { mutableStateOf(0) }
     LaunchedEffect(model.profiles.isNotEmpty()) {
         repeat(20) { if (runCatching { first.requestFocus() }.isSuccess) return@LaunchedEffect; kotlinx.coroutines.delay(60) }
     }
@@ -130,7 +129,7 @@ fun WhoScreen(model: AppModel) {
             Row(horizontalArrangement = Arrangement.spacedBy(36.dp)) {
                 model.profiles.forEachIndexed { i, p ->
                     Box(Modifier.arrive(Unit, 2 + i, rise = 28.dp)) {
-                        ProfileTile(p, pinsVersion >= 0 && model.pins.has(p.syncId), if (i == 0) Modifier.focusRequester(first) else Modifier, { pointed = p }) { model.choose(p) }
+                        ProfileTile(p, model.pins.has(p.syncId), if (i == 0) Modifier.focusRequester(first) else Modifier, { pointed = p }) { model.choose(p) }
                     }
                 }
             }
@@ -138,9 +137,9 @@ fun WhoScreen(model: AppModel) {
             // Held on a child's profile, nothing here may take a lock off or sign the TV out.
             if (model.heldBy() == null) Row(Modifier.arrive(Unit, 3 + model.profiles.size), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 val target = pointed ?: model.profiles.first()
-                val hasPin = pinsVersion >= 0 && model.pins.has(target.syncId)
+                val hasPin = model.pins.has(target.syncId)
                 PillButton(if (hasPin) "Remove ${target.name}'s PIN" else "Set a PIN for ${target.name}", null, primary = false, Modifier) {
-                    if (hasPin) { model.pins.clear(target.syncId); pinsVersion++ } else model.push(Screen.Pin(target, true))
+                    if (hasPin) model.removePin(target) else model.push(Screen.Pin(target, PinAsk.Set))
                 }
                 // A second press, as in Settings: one stray press shouldn't undo the sign-in.
                 var armed by remember { mutableStateOf(false) }
@@ -160,22 +159,26 @@ fun PinScreen(model: AppModel, s: Screen.Pin) {
     var firstEntry by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var wrong by remember { mutableStateOf(0) }
+    val then = when (val ask = s.ask) { is PinAsk.Own -> ask.then; is PinAsk.Parent -> ask.then; PinAsk.Set -> null }
+    fun waiting() = if (then == null) 0L else model.pinGuard.waitMs(s.profile.syncId, parent = s.ask is PinAsk.Parent)
+    // Too many wrong ones: the keys rest until the wait is over, which is said and counted down.
+    var wait by remember { mutableStateOf(waiting()) }
+    LaunchedEffect(wait > 0) { while (wait > 0) { kotlinx.coroutines.delay(500); wait = waiting() }; message = null }
     val start = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { start.requestFocus() } }
 
     fun press(d: String) {
-        if (entry.length >= 4) return
+        if (entry.length >= 4 || wait > 0) return
         entry += d
         message = null
         if (entry.length < 4) return
         val pin = entry
         entry = ""
-        if (s.parent != null) {
-            if (model.parentPinRight(s.profile, pin)) model.parentAllowed(s.profile, s.parent) else { message = "That PIN is not right"; wrong++ }
-        } else if (!s.setting) {
-            if (model.pins.check(s.profile.syncId, pin)) model.enter(s.profile) else { message = "That PIN is not right"; wrong++ }
+        if (then != null) {
+            if (model.pinRight(s, pin)) { model.back(); then() }
+            else { message = "That PIN is not right"; wait = waiting(); wrong++ }
         } else if (firstEntry == null) firstEntry = pin
-        else if (firstEntry == pin) { model.pins.set(s.profile.syncId, pin); model.back() }
+        else if (firstEntry == pin) { model.setPin(s.profile, pin); model.back() }
         else { firstEntry = null; message = "The two PINs did not match. Start again."; wrong++ }
     }
 
@@ -192,8 +195,8 @@ fun PinScreen(model: AppModel, s: Screen.Pin) {
         Spacer(Modifier.height(14.dp))
         Text(
             when {
-                s.parent != null -> "A grown-up: enter the parent PIN"
-                !s.setting -> "Enter ${s.profile.name}'s PIN"
+                s.ask is PinAsk.Parent -> "A grown-up: enter the parent PIN"
+                then != null -> "Enter ${s.profile.name}'s PIN"
                 firstEntry == null -> "Choose a PIN for ${s.profile.name}"
                 else -> "Enter it once more"
             },
@@ -212,7 +215,7 @@ fun PinScreen(model: AppModel, s: Screen.Pin) {
             }
         }
         Spacer(Modifier.height(10.dp))
-        Text(message.orEmpty(), style = H.body.copy(color = Color(0xFFFF8A80)), modifier = Modifier.height(24.dp))
+        Text(if (wait > 0) "Too many tries. Try again in ${waitText(wait)}" else message.orEmpty(), style = H.body.copy(color = Color(0xFFFF8A80)), modifier = Modifier.height(24.dp))
         Spacer(Modifier.height(8.dp))
         Column(Modifier.arrive(Unit, 2), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9")).forEach { row ->
@@ -249,7 +252,7 @@ fun TimeUpScreen(model: AppModel) {
         )
         Spacer(Modifier.height(34.dp))
         Row(Modifier.arrive(Unit, 3), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            if (held != null) PillButton("Parent PIN", null, primary = true, Modifier.focusRequester(first)) { model.push(Screen.Pin(held, false, ParentAsk.KeepWatching)) }
+            if (held != null) PillButton("Parent PIN", null, primary = true, Modifier.focusRequester(first)) { model.askToKeepWatching(held) }
             PillButton("Switch profile", null, primary = held == null, if (held == null) Modifier.focusRequester(first) else Modifier) { model.switchProfile() }
         }
     }

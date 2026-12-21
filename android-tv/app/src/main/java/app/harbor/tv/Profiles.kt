@@ -391,16 +391,6 @@ internal fun encodeRoster(list: List<TvProfile>): String = buildJsonArray {
     }
 }.toString()
 
-/** A profile PIN lives on this TV only: the server never carries one (see profile-sync/types.ts). */
-class PinStore(private val prefs: SharedPreferences) {
-    private fun hash(id: String, pin: String): String =
-        MessageDigest.getInstance("SHA-256").digest("harbor-tv|$id|$pin".toByteArray()).joinToString("") { "%02x".format(it) }
-    fun has(id: String) = prefs.contains("pin.$id")
-    fun check(id: String, pin: String) = prefs.getString("pin.$id", null) == hash(id, pin)
-    fun set(id: String, pin: String) = prefs.edit().putString("pin.$id", hash(id, pin)).apply()
-    fun clear(id: String) = prefs.edit().remove("pin.$id").apply()
-}
-
 /**
  * The roster `value` with profile `syncId` linked to `shareWith`'s Stremio login (null: its own)
  * and stamped `now`; every other field and profile as it was. Null when the profile isn't there.

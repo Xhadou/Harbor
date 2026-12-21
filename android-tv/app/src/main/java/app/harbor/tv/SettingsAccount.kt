@@ -127,7 +127,7 @@ private fun ProfilesPage(model: AppModel, nav: SettingsNav) {
     EditNote(edits.note)
 }
 
-/** One profile: its name and look, its PIN on this TV, and for the primary, kids and removing it. */
+/** One profile: its name and look, its PIN, and for the primary, kids and removing it. */
 @Composable
 private fun ProfilePage(model: AppModel, id: String, nav: SettingsNav) {
     val edits = model.accountEdits
@@ -139,9 +139,9 @@ private fun ProfilePage(model: AppModel, id: String, nav: SettingsNav) {
     PageRow("Name", "As it shows on Who's watching", p.name, nav, SettingsStep("name:$id", "Name"))
     PageRow("Colour or picture", "Shown on Who's watching and in the sidebar", if (p.avatar != null) "Picture" else colourName(p.color), nav, SettingsStep("look:$id", "Colour or picture"))
     // One row either way: a row that changed into another would drop the focus with it.
-    val hasPin = edits.hasPin(id)
-    SettingRow("PIN", "Asked for on this TV before ${p.name} opens", if (hasPin) twice.label("pin", "Remove the PIN") else "Set a PIN", key = "PIN") {
-        if (hasPin) twice.press("pin") { edits.clearPin(id) } else model.push(Screen.Pin(p, true))
+    val hasPin = model.pins.has(id)
+    SettingRow("PIN", "Asked for before ${p.name} opens, on every device", if (hasPin) "Remove the PIN" else "Set a PIN", key = "PIN") {
+        if (hasPin) model.removePin(p) else model.push(Screen.Pin(p, PinAsk.Set))
     }
     // As on the Mac, only the primary makes a profile a kids profile, and the primary is never one.
     if (manages && !p.isPrimary) {
@@ -153,7 +153,7 @@ private fun ProfilePage(model: AppModel, id: String, nav: SettingsNav) {
         }
     }
     if (manages && !p.isPrimary && !mine) SettingRow("Remove ${p.name}", "Takes the profile off this account, on every device", twice.label("remove", "Remove"), key = "remove") {
-        twice.press("remove") { edits.remove(p) { nav.up() } }
+        twice.press("remove") { model.withPin(p) { edits.remove(p) { nav.up() } } }
     }
     EditNote(edits.note)
 }
