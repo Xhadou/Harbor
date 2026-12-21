@@ -1,3 +1,4 @@
+import { useInProgress } from "@/hooks/use-in-progress";
 import { Star } from "lucide-react";
 import { Play } from "@/components/icons/play-filled";
 import { SaveIcon, SkipIcon, ThumbsDownIcon } from "@/components/icons/harbor-glyphs";
@@ -34,6 +35,7 @@ export function FeedHero({
   const { openMeta, openPicker } = useView();
   const t = useT();
   const meta = item.meta;
+  const inProgress = useInProgress(meta);
   const description = useLocalizedOverview(meta);
   const resolvedImdb = useTmdbImdbId(meta.id);
   const live = useLiveImdbRating(meta);
@@ -161,12 +163,15 @@ export function FeedHero({
             <button
               type="button"
               onClick={() =>
-                openPicker(meta, smartPlayEpisode(meta), { autoPlay: settings.instantPlay })
+                openPicker(meta, smartPlayEpisode(meta), {
+                  autoPlay: settings.instantPlay,
+                  resume: inProgress,
+                })
               }
               className="harbor-feed-cta flex h-12 items-center gap-2.5 rounded-full bg-ink px-7 text-[15px] font-semibold text-canvas shadow-[0_2px_10px_-4px_rgba(0,0,0,0.4)] transition-[background-color,transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:bg-ink/90 hover:shadow-[0_10px_26px_-10px_rgba(0,0,0,0.55)]"
             >
               <Play size={18} fill="currentColor" />
-              <span>{t("Play now")}</span>
+              <span>{inProgress ? t("Resume") : t("Play now")}</span>
             </button>
             <SecondaryAction
               icon={<SaveIcon size={18} />}

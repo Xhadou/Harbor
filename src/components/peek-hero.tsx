@@ -1,3 +1,4 @@
+import { useInProgress } from "@/hooks/use-in-progress";
 import { Play } from "@/components/icons/play-filled";
 import { useEffect, useRef, useState } from "react";
 import { ImdbIcon } from "@/components/icons/imdb-icon";
@@ -196,6 +197,7 @@ function PeekSlide({
   const t = useT();
   const { settings } = useSettings();
   const { openMeta, openPicker } = useView();
+  const inProgress = useInProgress(meta);
   const resolvedImdb = useTmdbImdbId(meta.id);
   const imdbRating = useImdbRating(meta, resolvedImdb);
   const [logoState, setLogo] = useState<string | undefined>(meta.logo);
@@ -294,12 +296,15 @@ function PeekSlide({
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  openPicker(meta, smartPlayEpisode(meta), { autoPlay: settings.instantPlay });
+                  openPicker(meta, smartPlayEpisode(meta), {
+                    autoPlay: settings.instantPlay,
+                    resume: inProgress,
+                  });
                 }}
                 className="flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-[13px] font-semibold text-canvas transition-transform hover:scale-[1.04] active:scale-[0.97]"
               >
                 <Play size={14} fill="currentColor" />
-                {t("Play")}
+                {inProgress ? t("Resume") : t("Play")}
               </button>
               <button
                 onClick={(e) => {

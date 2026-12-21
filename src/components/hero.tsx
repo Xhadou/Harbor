@@ -1,3 +1,4 @@
+import { useInProgress } from "@/hooks/use-in-progress";
 import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   Check,
@@ -107,6 +108,7 @@ export const Hero = memo(function Hero({
   const description = useLocalizedOverview(meta, true);
   const resolvedImdb = useTmdbImdbId(meta.id);
   const inWatchlist = useInWatchlist(meta.id, [resolvedImdb]);
+  const inProgress = useInProgress(meta);
   const [bgUrl, setBgUrl] = useState<string | undefined>(meta.background);
   const onContextMenu = useHeroContext(meta, bgUrl);
   const [bgResolved, setBgResolved] = useState<boolean>(!!meta.background);
@@ -477,8 +479,12 @@ export const Hero = memo(function Hero({
                   playOpensTitle
                     ? undefined
                     : () =>
-                        openPicker(meta, smartPlayEpisode(meta), { autoPlay: settings.instantPlay })
+                        openPicker(meta, smartPlayEpisode(meta), {
+                          autoPlay: settings.instantPlay,
+                          resume: inProgress,
+                        })
                 }
+                resumes={inProgress}
                 onInfo={() => openMeta({ ...meta, logo: logo ?? meta.logo })}
                 onOverControls={setOverControls}
               />
@@ -513,7 +519,7 @@ export const Hero = memo(function Hero({
                     className={`flex h-12 items-center gap-2.5 ${actionRadius} bg-ink px-7 text-[15px] font-semibold text-canvas transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]`}
                   >
                     <Play size={18} fill="currentColor" />
-                    {t("Play")}
+                    {inProgress ? t("Resume") : t("Play")}
                   </button>
                   {moreInfo ? (
                     <button

@@ -157,6 +157,7 @@ function harness() {
     "@/lib/smart-play": {
       smartPlayEpisode: (meta: { type: string }) =>
         meta.type === "series" ? { season: 1, episode: 1 } : undefined,
+      titleInProgress: (meta: { id: string }) => meta.id === "part-way",
     },
     "@/lib/settings": {
       useSettings: () => ({
@@ -488,6 +489,19 @@ test("on macOS a title's menu opens with Play, which resumes through the picker"
       [meta, { season: 1, episode: 1 }, { autoPlay: true, resume: true }],
     ]);
     assert.equal(h.state, null, "playing closes the menu");
+  } finally {
+    await h.dispose();
+  }
+});
+
+test("Play in a title's menu says Resume when the title was left part-way", async () => {
+  const h = harness();
+  h.mac = true;
+  await h.render();
+  try {
+    const meta = { id: "part-way", type: "movie", name: "Film", poster: "fixture.png" };
+    await h.open({ kind: "meta", meta } as any);
+    assert.equal(h.labels()[0], "Resume");
   } finally {
     await h.dispose();
   }

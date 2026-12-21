@@ -94,7 +94,7 @@ async function fixture({ presentation = false, pageShare = false, watched = fals
     "@/components/lists/list-toast": { emitListToast: empty },
     "@/lib/deep-link": { shareDeepLink: empty },
     "@/lib/platform": { isMacDesktop: () => false },
-    "@/lib/smart-play": { smartPlayEpisode: () => undefined },
+    "@/lib/smart-play": { smartPlayEpisode: () => undefined, titleInProgress: () => false },
     "@/lib/settings": {
       useSettings: () => ({ settings: { navCustomization: {} }, update: empty }),
     },

@@ -52,7 +52,7 @@ import { useTmdbImdbId } from "@/lib/providers/tmdb";
 import { MyListSubmenu } from "./context-menu/my-list-submenu";
 import { useSettings } from "@/lib/settings";
 import { isMacDesktop } from "@/lib/platform";
-import { smartPlayEpisode } from "@/lib/smart-play";
+import { smartPlayEpisode, titleInProgress } from "@/lib/smart-play";
 import { DropShowConfirmModal } from "@/components/drop-show-confirm-modal";
 import { getAnimeCanonicalId, getAnimeCwId } from "@/lib/anime-cw-ids";
 import { useCanDropShow } from "@/lib/drop-show-eligibility";
@@ -417,7 +417,7 @@ export function ContextMenu() {
       <Item
         key="play"
         icon={<Play size={14} strokeWidth={2} />}
-        label={t("Play")}
+        label={!targetEpisode && titleInProgress(meta) ? t("Resume") : t("Play")}
         onClick={() => {
           openPicker(meta, targetEpisode ?? smartPlayEpisode(meta), {
             autoPlay: appSettings.instantPlay,

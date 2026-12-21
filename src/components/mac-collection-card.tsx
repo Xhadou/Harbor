@@ -8,7 +8,7 @@ import { useRowCardExpansion } from "@/components/row-card-expansion";
 import { collectionPreview, type CollectionPreview } from "@/lib/card-preview/collection-film";
 import { useT } from "@/lib/i18n";
 import { expandedCardWidth } from "@/lib/poster-backdrop-expansion";
-import { smartPlayEpisode } from "@/lib/smart-play";
+import { smartPlayEpisode, titleInProgress } from "@/lib/smart-play";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 
@@ -89,7 +89,10 @@ export function MacCollectionPoster({
   // At rest every card says the same thing; the years belong to the open card.
   const { films, full: facts } = useCollectionFacts(count, details);
   const film = details?.film ?? null;
-  const play = film ? () => openPicker(film, smartPlayEpisode(film)) : undefined;
+  const resumes = !!film && titleInProgress(film);
+  const play = film
+    ? () => openPicker(film, smartPlayEpisode(film), { resume: resumes })
+    : undefined;
   const allFilms = t("All films");
 
   return (
@@ -139,6 +142,7 @@ export function MacCollectionPoster({
             open={preview.open}
             foot={settings.hidePosterTitles}
             onPlay={play}
+            resumes={resumes}
             onMore={onOpen}
             moreLabel={allFilms}
           />
@@ -167,6 +171,7 @@ export function MacCollectionPoster({
             <PosterPreviewUnder
               open={preview.open}
               onPlay={play}
+              resumes={resumes}
               onMore={onOpen}
               moreLabel={allFilms}
             />
@@ -209,6 +214,7 @@ export function MacCollectionCard({
   const { full: facts } = useCollectionFacts(count, current);
   const art = backdrop?.replace("/t/p/original/", "/t/p/w780/");
   const film = current?.film;
+  const resumes = !!film && titleInProgress(film);
 
   return (
     <div
@@ -243,7 +249,10 @@ export function MacCollectionCard({
         onWanted={() => setWanted(true)}
         play={
           film
-            ? { label: t("Play"), onClick: () => openPicker(film, smartPlayEpisode(film)) }
+            ? {
+                label: resumes ? t("Resume") : t("Play"),
+                onClick: () => openPicker(film, smartPlayEpisode(film), { resume: resumes }),
+              }
             : undefined
         }
         more={{ label: t("All films"), onClick: onOpen }}

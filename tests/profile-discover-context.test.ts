@@ -373,6 +373,8 @@ function criticsLoader(
       }),
     },
     "@/lib/window": { openUrl() {} },
+    "@/hooks/use-in-progress": { useInProgress: () => false },
+    "@/lib/smart-play": { smartPlayEpisode: () => undefined },
     "./critics-pick/cast-chip": {
       CastChip: ({ member, onClick }: { member: { name: string }; onClick: () => void }) =>
         React.createElement("button", { onClick }, member.name),

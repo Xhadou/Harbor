@@ -1,3 +1,5 @@
+import { smartPlayEpisode } from "@/lib/smart-play";
+import { useInProgress } from "@/hooks/use-in-progress";
 import { ChevronLeft, ChevronRight, ExternalLink, Quote, Star } from "lucide-react";
 import { Play } from "@/components/icons/play-filled";
 import { useTitleContext } from "@/components/context-menu/use-title-context";
@@ -34,6 +36,7 @@ import { RtBadge } from "./rt-badge";
 export function CriticsPick({ meta, title }: { meta: Meta; title?: string }) {
   const { settings } = useSettings();
   const { openMeta, openPicker, openPerson } = useView();
+  const inProgress = useInProgress(meta);
   const t = useT();
   const backdrop = upsizeTmdb(meta.background ?? meta.poster);
   const artwork = rpdbPoster(settings.rpdbKey, meta.id, backdrop);
@@ -537,11 +540,11 @@ export function CriticsPick({ meta, title }: { meta: Meta; title?: string }) {
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                openPicker(meta);
+                openPicker(meta, smartPlayEpisode(meta), { resume: inProgress });
               }}
               className="rounded-full bg-ink px-6 py-2 text-[13px] font-semibold text-canvas transition-colors duration-200 hover:bg-ink/90"
             >
-              {t("Play")}
+              {inProgress ? t("Resume") : t("Play")}
             </button>
           </div>
         </aside>

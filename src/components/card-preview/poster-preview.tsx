@@ -16,6 +16,8 @@ const press = (run: () => void) => (event: MouseEvent) => {
 type PreviewActions = {
   /** Left out for a title whose episode is picked on its own page. */
   onPlay?: () => void;
+  /** The title was left part-way, and Play carries on from there. */
+  resumes?: boolean;
   onMore: () => void;
   /** What the second button says where "More info" is not it (a collection: "All films"). */
   moreLabel?: string;
@@ -39,6 +41,7 @@ export function PosterPreview({
   open,
   foot,
   onPlay,
+  resumes,
   onMore,
   moreLabel,
 }: PreviewActions & {
@@ -75,6 +78,7 @@ export function PosterPreview({
           <span className="mac-pv-actions">
             <PreviewButtons
               onPlay={onPlay}
+              resumes={resumes}
               onMore={onMore}
               moreLabel={moreLabel}
               quiet="mac-btn-onart-quiet"
@@ -97,7 +101,13 @@ export function PosterPreview({
   );
 }
 
-function PreviewButtons({ onPlay, onMore, moreLabel, quiet }: PreviewActions & { quiet: string }) {
+function PreviewButtons({
+  onPlay,
+  resumes,
+  onMore,
+  moreLabel,
+  quiet,
+}: PreviewActions & { quiet: string }) {
   const t = useT();
   return (
     <>
@@ -109,7 +119,7 @@ function PreviewButtons({ onPlay, onMore, moreLabel, quiet }: PreviewActions & {
           className="mac-btn mac-btn-onart inline-flex"
         >
           <Play size={11} fill="currentColor" />
-          {t("Play")}
+          {resumes ? t("Resume") : t("Play")}
         </span>
       )}
       <span
@@ -134,12 +144,13 @@ function PreviewButtons({ onPlay, onMore, moreLabel, quiet }: PreviewActions & {
 export function PosterPreviewUnder({
   open,
   onPlay,
+  resumes,
   onMore,
   moreLabel,
 }: PreviewActions & { open: boolean }) {
   const buttons = useRef<HTMLSpanElement>(null);
   // Measured again when a button comes or goes (a collection's Play waits for its film).
-  const shown = `${onPlay ? "play" : ""}|${moreLabel ?? ""}`;
+  const shown = `${onPlay ? (resumes ? "resume" : "play") : ""}|${moreLabel ?? ""}`;
   useLayoutEffect(() => {
     const node = buttons.current;
     const caption = node?.closest<HTMLElement>(".mac-card-under");
@@ -154,6 +165,7 @@ export function PosterPreviewUnder({
       <span ref={buttons} className="mac-under-btns">
         <PreviewButtons
           onPlay={onPlay}
+          resumes={resumes}
           onMore={onMore}
           moreLabel={moreLabel}
           quiet="mac-btn-secondary"

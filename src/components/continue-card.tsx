@@ -1115,7 +1115,7 @@ export const ContinueCard = memo(function ContinueCard({
           facts={macCaption}
           description={meta.description}
           play={{
-            label: t("Play"),
+            label: progress > 0 && !upNext ? t("Resume") : t("Play"),
             onClick: () => void commands.play().catch(() => {}),
             disabled: pending || playbackBlocked,
           }}

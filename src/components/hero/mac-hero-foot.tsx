@@ -13,6 +13,7 @@ export function MacHeroFoot({
   imdbRating,
   rtCritics,
   onPlay,
+  resumes,
   onInfo,
   onOverControls,
 }: {
@@ -21,6 +22,8 @@ export function MacHeroFoot({
   rtCritics?: number | null;
   /** Absent when the title cannot be started from the hero. */
   onPlay?: () => void;
+  /** The title was left part-way, and Play carries on from there. */
+  resumes?: boolean;
   onInfo: () => void;
   onOverControls: (over: boolean) => void;
 }) {
@@ -59,7 +62,7 @@ export function MacHeroFoot({
               className="mac-btn mac-btn-lg mac-btn-onart flex"
             >
               <Play size={13} fill="currentColor" />
-              {t("Play")}
+              {resumes ? t("Resume") : t("Play")}
             </button>
             <button
               type="button"

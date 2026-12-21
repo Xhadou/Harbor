@@ -1,3 +1,5 @@
+import { smartPlayEpisode } from "@/lib/smart-play";
+import { useInProgress } from "@/hooks/use-in-progress";
 import { Play } from "@/components/icons/play-filled";
 import { useEffect, useRef, useState } from "react";
 import { PickCard } from "@/components/pick-card";
@@ -21,6 +23,12 @@ export function KidsDetailView({
   const t = useT();
   const { settings } = useSettings();
   const { openPicker } = useView();
+  const leftAt = smartPlayEpisode(meta);
+  // Opened for an episode, Play is a Resume only when that is the one left part-way.
+  const inProgress =
+    useInProgress(meta) &&
+    (!episodeHint ||
+      (episodeHint.season === leftAt?.season && episodeHint.episode === leftAt?.episode));
   const [base, setBase] = useState<Meta | null>(null);
   const [detail, setDetail] = useState<TmdbDetail | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -60,9 +68,7 @@ export function KidsDetailView({
   );
 
   const onPlay = () => {
-    const isSeries = meta.type === "series";
-    const hint = episodeHint ?? (isSeries ? { season: 1, episode: 1 } : undefined);
-    openPicker(meta, hint, { autoPlay: true, resume: true });
+    openPicker(meta, episodeHint ?? leftAt, { autoPlay: true, resume: true });
   };
 
   return (
@@ -108,7 +114,7 @@ export function KidsDetailView({
               <Play size={26} strokeWidth={0} fill="currentColor" className="ms-0.5" />
             </span>
             <span className="font-display text-[22px] font-extrabold tracking-tight">
-              {t("Play")}
+              {inProgress ? t("Resume") : t("Play")}
             </span>
           </button>
         </div>

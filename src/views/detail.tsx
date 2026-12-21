@@ -82,6 +82,8 @@ import {
 } from "@/lib/stremio";
 import { decodeWatchedEpisodes, stremioMovieWatched } from "@/lib/stremio-watched";
 import { cloudWatchedIsActiveProfile } from "@/lib/active-profile-id";
+import { privateCwProfileId } from "@/lib/cw-profile";
+import { filmInProgress } from "@/lib/smart-play";
 import { setEpisodesWatchedStremio } from "@/lib/stremio-watched-sync";
 import { mergeAnimeDetailExtras } from "@/lib/providers/anime-detail-extras";
 import { useHideAnimeMetas } from "@/lib/anime-hide";
@@ -2483,6 +2485,18 @@ export function DetailView({
           | "SQUARE"
           | "LANDSCAPE") || "POSTER",
     });
+  // Read again when Continue Watching changes (localCwVer), as watching or clearing it does.
+  const filmLeftPartWay = useMemo(
+    () =>
+      meta.type === "movie" &&
+      filmInProgress(
+        [meta.id, detail?.imdbId, detail && `tmdb:movie:${detail.id}`].filter(
+          (id): id is string => !!id,
+        ),
+        privateCwProfileId() ? null : libraryItem,
+      ),
+    [meta.id, meta.type, detail, libraryItem, localCwVer, watchedMark],
+  );
   const smartPlayLabel =
     inSession && !liveContext
       ? t("Play Together")
@@ -2494,7 +2508,9 @@ export function DetailView({
               lastPlay.season,
             e: animeResumeTarget?.imdbEpisode ?? lastPlay.episode,
           })
-        : t("Play");
+        : filmLeftPartWay
+          ? t("Resume")
+          : t("Play");
 
   const isDroppableSeries =
     !liveContext &&

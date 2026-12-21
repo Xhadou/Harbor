@@ -1,3 +1,4 @@
+import { useInProgress } from "@/hooks/use-in-progress";
 import { ChevronRight, Info } from "lucide-react";
 import { HERO_FULL_HEIGHT, heroTrailerLeadIn } from "@/components/hero-size";
 import { Play } from "@/components/icons/play-filled";
@@ -225,6 +226,7 @@ function CinemaSlide({
   const t = useT();
   const { settings } = useSettings();
   const { openMeta, openPicker } = useView();
+  const inProgress = useInProgress(meta);
   const description = useLocalizedOverview(meta);
   const resolvedImdb = useTmdbImdbId(meta.id);
   const imdbRating = useImdbRating(meta, resolvedImdb);
@@ -385,12 +387,15 @@ function CinemaSlide({
           <div className="mt-2 flex items-center gap-3">
             <button
               onClick={() =>
-                openPicker(meta, smartPlayEpisode(meta), { autoPlay: settings.instantPlay })
+                openPicker(meta, smartPlayEpisode(meta), {
+                  autoPlay: settings.instantPlay,
+                  resume: inProgress,
+                })
               }
               className="flex h-12 items-center gap-2.5 rounded-md bg-ink px-7 text-[14.5px] font-semibold text-canvas transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]"
             >
               <Play size={17} fill="currentColor" />
-              {t("Play")}
+              {inProgress ? t("Resume") : t("Play")}
             </button>
             <button
               onClick={() => openMeta(meta)}
