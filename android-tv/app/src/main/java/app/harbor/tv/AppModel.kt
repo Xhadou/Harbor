@@ -554,6 +554,26 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Takes a profile's PIN off, once it has been typed. */
     fun removePin(p: TvProfile) = push(Screen.Pin(p, PinAsk.Own { pins.clear(p.syncId); sendPins() }))
 
+    /**
+     * Takes the PIN `s` asks for off, on every device, for whoever knows the Harbor password.
+     * Null once it is off, otherwise why it isn't.
+     */
+    suspend fun forgetPin(s: Screen.Pin, password: String): String? {
+        val id = s.profile.syncId
+        val parent = s.ask is PinAsk.Parent
+        try {
+            vault.rememberPasswordKey(harbor.signIn(harbor.username.orEmpty(), password))
+            if (parent) { if (!vault.clearParentPin(id)) return "The PIN couldn't be taken off here. Take it off on your computer." }
+            else { pins.clear(id); sendPins() }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return e.message ?: "Something went wrong. Try again."
+        }
+        pinGuard.forget(id, parent)
+        return null
+    }
+
     /** Does `then` once the profile's PIN, or the parent PIN holding it, is typed; at once for a profile with neither. */
     fun withPin(p: TvProfile, then: () -> Unit) = when {
         pins.has(p.syncId) -> push(Screen.Pin(p, PinAsk.Own(then)))

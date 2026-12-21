@@ -310,6 +310,15 @@ class Vault(
             true
         }
 
+    /** Takes the parent PIN off a kid profile everywhere; false when this TV can't open its vault. */
+    suspend fun clearParentPin(syncId: String, now: Long = System.currentTimeMillis()): Boolean =
+        editSealedIf(syncId, "vault") { next ->
+            val set = SharedPin.of(JsonObject(next), "parentPin")
+            if (set?.hash == null) return@editSealedIf false
+            next["parentPin"] = SharedPin(maxOf(now, set.t + 1), null).json()
+            true
+        }
+
     /** The hash of the PIN a grown-up set on the Mac to hold a kid profile, if any. */
     fun parentPin(syncId: String): String? = parentPinOf(open(syncId, "vault"))
 

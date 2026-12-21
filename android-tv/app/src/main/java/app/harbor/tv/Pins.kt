@@ -132,6 +132,9 @@ class PinGuard(private val prefs: SharedPreferences, private val now: () -> Long
         return false
     }
 
+    /** The PIN is off: the tries against it count for nothing any more. */
+    fun forget(id: String, parent: Boolean) = prefs.edit().remove(key(id, parent)).apply()
+
     private companion object {
         const val FREE_TRIES = 5
         const val FIRST_WAIT_MS = 30_000L

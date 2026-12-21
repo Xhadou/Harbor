@@ -1,6 +1,8 @@
 package app.harbor.tv
 
 import java.security.MessageDigest
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -77,6 +79,38 @@ class PinsTest {
         assertTrue(guard.guard("mum", false) { true })
         wrong()
         assertEquals(0, guard.waitMs("mum", false))
+    }
+
+    @Test fun aForgottenPinTakesItsTriesWithIt() {
+        repeat(6) { guard.guard("kid", false) { false }; guard.guard("kid", true) { false } }
+        guard.forget("kid", parent = true)
+        assertEquals(0, guard.waitMs("kid", true))
+        assertEquals("its other PIN still waits", 30_000, guard.waitMs("kid", false))
+    }
+
+    @Test fun aForgottenParentPinComesOffInTheVaultAndNothingElseDoes() = runTest {
+        prefs.map["harborUserId"] = "acct"
+        val raw = ByteArray(32) { (it * 7 + 3).toByte() }
+        prefs.map["vaultKey.acct"] = VaultCrypto.toBase64(raw)
+        val service = FakeService()
+        val vault = Vault(prefs, HarborAccount(prefs), service)
+        assertTrue("none to take off", vault.clearParentPin("kid", clock))
+        assertTrue(service.writes.isEmpty())
+        // As the Mac sealed it, with a clock ahead of this TV's.
+        val set = kotlinx.serialization.json.buildJsonObject { put("parentPin", SharedPin(clock + 50, pinHash("1234")).json()) }
+        service.docs["kid:vault"] = 1L to kotlinx.serialization.json.JsonObject(
+            VaultCrypto.sealVault(raw, "acct|kid", set.toString())
+                .mapValues { (_, v) -> if (v is Int) kotlinx.serialization.json.JsonPrimitive(v) else kotlinx.serialization.json.JsonPrimitive(v.toString()) },
+        )
+        assertTrue(vault.writePin("kid", SharedPin(clock, pinHash("9999"))))
+        assertEquals(pinHash("1234"), vault.parentPin("kid"))
+        assertTrue(vault.clearParentPin("kid", clock))
+        assertNull(vault.parentPin("kid"))
+        val sealed = service.docs["kid:vault"]!!.second as kotlinx.serialization.json.JsonObject
+        fun f(k: String) = (sealed[k] as kotlinx.serialization.json.JsonPrimitive).content
+        val plain = VaultCrypto.openVault(raw, "acct|kid", f("kid"), f("iv"), f("ct"))!!
+        assertEquals("newer than the one it takes off", clock + 51, SharedPin.of(Parser.parseToJsonElement(plain), "parentPin")!!.t)
+        assertEquals("the child's own PIN stays", pinHash("9999"), vault.pin("kid")!!.hash)
     }
 
     @Test fun aWaitIsSaidInWords() {

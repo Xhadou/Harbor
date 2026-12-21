@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import coil.compose.AsyncImage
+import kotlinx.coroutines.launch
 
 internal fun parseColor(hex: String): Color = runCatching { Color(android.graphics.Color.parseColor(hex)) }.getOrDefault(Color(0xFF888888))
 
@@ -165,7 +166,6 @@ fun PinScreen(model: AppModel, s: Screen.Pin) {
     var wait by remember { mutableStateOf(waiting()) }
     LaunchedEffect(wait > 0) { while (wait > 0) { kotlinx.coroutines.delay(500); wait = waiting() }; message = null }
     val start = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { start.requestFocus() } }
 
     fun press(d: String) {
         if (entry.length >= 4 || wait > 0) return
@@ -182,6 +182,9 @@ fun PinScreen(model: AppModel, s: Screen.Pin) {
         else { firstEntry = null; message = "The two PINs did not match. Start again."; wrong++ }
     }
 
+    var forgot by remember { mutableStateOf(false) }
+    if (then != null && forgot) return ForgotPin(model, s, onBack = { forgot = false }) { model.back(); then() }
+
     val fx = LocalFx.current
     // A wrong PIN shakes the dots, as tvOS's passcode field does; nothing else moves.
     val shake = remember { androidx.compose.animation.core.Animatable(0f) }
@@ -189,6 +192,7 @@ fun PinScreen(model: AppModel, s: Screen.Pin) {
         if (wrong == 0) return@LaunchedEffect
         listOf(14f, -12f, 9f, -6f, 3f, 0f).forEach { shake.animateTo(it, tween(55)) }
     }
+    LaunchedEffect(Unit) { runCatching { start.requestFocus() } }
     ProfileGlow(parseColor(s.profile.color))
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         ProfileFace(s.profile, 64.dp, Modifier.arrive(Unit, 0))
@@ -229,6 +233,48 @@ fun PinScreen(model: AppModel, s: Screen.Pin) {
                 PinKey("Delete", Modifier, icon = androidx.compose.material.icons.Icons.AutoMirrored.Outlined.Backspace) { entry = entry.dropLast(1) }
             }
         }
+        // Only the account's password can vouch for someone, so without an account there is nothing to offer.
+        if (then != null && model.harbor.username != null) {
+            Spacer(Modifier.height(14.dp))
+            PillButton("Forgot PIN?", null, primary = false, Modifier.arrive(Unit, 3)) { entry = ""; message = null; forgot = true }
+        }
+    }
+}
+
+/** In place of the keys: the Harbor password, which takes a PIN nobody remembers off on every device. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun ForgotPin(model: AppModel, s: Screen.Pin, onBack: () -> Unit, onOff: () -> Unit) {
+    var pass by remember { mutableStateOf("") }
+    var show by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    // Back returns to the keys, not to what the PIN stands in front of.
+    androidx.activity.compose.BackHandler(onBack = onBack)
+    SignInPage(
+        "Forgot PIN?",
+        "Type the Harbor password for ${model.harbor.username}. It takes " +
+            (if (s.ask is PinAsk.Parent) "the parent PIN" else "${s.profile.name}'s PIN") + " off on all your devices.",
+        model, first,
+    ) {
+        Field("Harbor password", pass, !show, ImeAction.Done, Modifier.focusRequester(first)) { pass = it; error = null }
+        SignInError(error)
+        FocusButton(if (busy) "Checking…" else "Take the PIN off", Modifier.fillMaxWidth(), primary = true) {
+            if (busy || pass.isEmpty()) return@FocusButton
+            busy = true
+            error = null
+            // Going back meanwhile ends it: whoever left changed their mind about going in.
+            scope.launch {
+                error = model.forgetPin(s, pass)
+                busy = false
+                if (error == null) onOff()
+            }
+        }
+        FocusButton(if (show) "Hide password" else "Show password", Modifier.fillMaxWidth()) { show = !show }
+        FocusButton("Back to the PIN", Modifier.fillMaxWidth(), onClick = onBack)
     }
 }
 
