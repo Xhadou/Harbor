@@ -7,6 +7,8 @@ public struct ProfileLibrary: Hashable, Sendable {
     /// What it watched or began, last watched first.
     public var history: [LibraryEntry] = []
 
+    public init(saved: [LibraryEntry] = [], history: [LibraryEntry] = []) { self.saved = saved; self.history = history }
+
     public func contains(_ ids: [String]) -> Bool { saved.contains { e in e.ids.contains(where: ids.contains) } }
     public func contains(_ m: Meta) -> Bool { contains([m.id] + (m.imdbId.map { [$0] } ?? [])) }
 

@@ -23,6 +23,14 @@ public struct BrowseClock: Sendable {
         return Wall(year: c.year, month: c.month, day: c.day, hour: rest / 3_600_000, minute: rest / 60_000 % 60)
     }
 
+    /// When a day begins here.
+    func start(year: Int, month: Int, day: Int) -> Int {
+        let utc = ISODate.days(year: year, month: month, day: day) * dayLength
+        func offset(_ ms: Int) -> Int { zone.secondsFromGMT(for: Date(timeIntervalSince1970: Double(ms) / 1000)) * 1000 }
+        // Asked again at the first answer: the offset may change that very day.
+        return utc - offset(utc - offset(utc))
+    }
+
     /// Today here: "2026-12-22".
     public var today: String { wall().date }
 
