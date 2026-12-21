@@ -40,6 +40,12 @@ const catalog14: Record<string, string> = {
   "Too many requests from your IP. Wait a minute and try again.":
     "Z Twojego adresu IP wysłano zbyt wiele żądań. Odczekaj minutę i spróbuj ponownie.",
   "Forgot PIN?": "Nie pamiętasz kodu PIN?",
+  "Delete Harbor account": "Usuń konto Harbor",
+  "Removes the account and everything stored with it.":
+    "Usuwa konto i wszystko, co jest w nim zapisane.",
+  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Your profiles stay on this device, and your other devices are signed out. Stremio and your other services keep what they have.":
+    "Spowoduje to usunięcie konta {username}, jego strony publicznej, znajomych i wszystkiego, co było z nim zsynchronizowane. Tego nie można cofnąć. Twoje profile zostaną na tym urządzeniu, a pozostałe urządzenia zostaną wylogowane. Dane w Stremio i innych usługach pozostaną bez zmian.",
+  "That password isn't right. Try again.": "To hasło jest nieprawidłowe. Spróbuj ponownie.",
   "Take the PIN off": "Usuń kod PIN",
   "Back to the PIN": "Wróć do kodu PIN",
   "Type the Harbor password for {name}. It takes this PIN off on all your devices.":

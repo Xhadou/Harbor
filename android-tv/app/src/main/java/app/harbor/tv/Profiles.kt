@@ -93,6 +93,17 @@ internal suspend fun requestRenewal(refresh: String, send: suspend (body: String
     return Renewed(t, d["refresh"]?.jsonPrimitive?.contentOrNull ?: refresh)
 }
 
+/**
+ * Runs `post` without the password, and again with it only for an account made before passwords
+ * stayed on the device, which the server can check in no other way.
+ */
+internal suspend fun <T> withPasswordUpgrade(post: suspend (sendPassword: Boolean) -> T): T = try {
+    post(false)
+} catch (e: HarborException) {
+    if (e.code != "password_upgrade") throw e
+    post(true)
+}
+
 /** The fork's service: Harbor accounts, the vault's sync sections, and the phone handover. */
 internal const val HARBOR_SERVICE = "https://harbor-service.foreverwillin1.workers.dev"
 
@@ -231,6 +242,21 @@ class HarborAccount(private val prefs: SharedPreferences) {
             }
         }
         throw keptRefusing()
+    }
+
+    /**
+     * Deletes the account and everything the service keeps for it. The password is asked for again
+     * and, as at sign-in, stays here; the caller signs this TV out.
+     */
+    suspend fun deleteAccount(password: String) {
+        val name = username ?: throw unexpectedAnswer()
+        val keys = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { passwordKeys(name, password) }
+        withPasswordUpgrade { sendPassword ->
+            authed("$api/auth/delete-account", buildJsonObject {
+                put("authKey", keys.authKey)
+                if (sendPassword) put("password", password)
+            }.toString())
+        }
     }
 
     private val VAULT_KEYS = "account:vaultkeys"

@@ -4,7 +4,7 @@ import { buildExtensionsModule } from "./build-extensions-module.mjs";
  *
  * Builds src-tauri/resources/capstan/, everything the extension bridge needs to run
  * on a machine with no Java installed. tauri.conf.json ships that directory as a
- * resource, the same way it ships fonts/ and the stream blocker, and runs this from
+ * resource, the same way it ships fonts/, and runs this from
  * beforeBuildCommand so no bundle is produced without it.
  *
  * What lands there:

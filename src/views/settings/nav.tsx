@@ -7504,6 +7504,13 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["sign out", "logout", "log off", "harbor account", "disconnect"],
   },
   {
+    label: "Delete Harbor account",
+    section: "account",
+    tab: "harbor",
+    anchorTitle: "Harbor account",
+    keywords: ["delete account", "close account", "remove account", "erase my data", "gdpr"],
+  },
+  {
     label: "Verified status",
     section: "account",
     tab: "harbor",

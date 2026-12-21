@@ -18,6 +18,19 @@ class HarborErrorTest {
         assertEquals("That username and password don't match. Check both and try again.", e.message)
     }
 
+    @Test fun thePasswordIsSentOnlyToAnAccountThatNeedsItOnce() = kotlinx.coroutines.runBlocking {
+        val sent = mutableListOf<Boolean>()
+        withPasswordUpgrade { sent += it }
+        assertEquals(listOf(false), sent)
+        sent.clear()
+        withPasswordUpgrade { sent += it; if (!it) throw apiFailure(409, """{"error":"password_upgrade"}""") }
+        assertEquals(listOf(false, true), sent)
+        sent.clear()
+        val refused = runCatching { withPasswordUpgrade<Unit> { sent += it; throw apiFailure(403, """{"error":"bad_credentials"}""") } }
+        assertEquals("bad_credentials", (refused.exceptionOrNull() as HarborException).code)
+        assertEquals(listOf(false), sent)
+    }
+
     @Test fun neverShowsTheStatusNumber() {
         for ((status, body) in listOf(429 to "", 500 to "oops", 401 to "{}", 418 to """{"error":"mystery_code"}""")) {
             val m = apiFailure(status, body).message!!
@@ -58,6 +71,11 @@ class HarborErrorTest {
         assertEquals("Please sign in again to continue.", accountMessage("auth_required", null, 401))
         assertEquals("Your session expired. Sign in again.", accountMessage("refresh_invalid", null, 401))
         assertEquals("That username and recovery key don't match.", accountMessage("recovery_invalid", null, 401))
+    }
+
+    @Test fun aPageAskingOnlyForThePasswordSpeaksOnlyOfThePassword() {
+        assertEquals("That password isn't right. Try again.", passwordMessage(apiFailure(403, """{"error":"bad_credentials"}""")))
+        assertEquals("Couldn't reach Harbor. Check your connection and try again.", passwordMessage(networkFailure()))
     }
 
     @Test fun anUnknownCodeFallsBackToTheStatus() {

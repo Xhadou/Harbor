@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { fetchMe } from "@/lib/account/identity";
-import { currentAuthor, subscribeAuthor } from "@/lib/theme-auth";
+import { currentAuthor, isAccountOwnerProfile, subscribeAuthor } from "@/lib/theme-auth";
 import { useT } from "@/lib/i18n";
 import { Section } from "@/views/settings/shared";
 import { RecoveryReveal } from "./recovery-reveal";
@@ -8,6 +8,7 @@ import { AccountAuthForm } from "./account-auth-form";
 import { AccountIdentityCard } from "./account-identity-card";
 import { VaultUnlockCard } from "./vault-unlock-card";
 import { ActiveSessions } from "./active-sessions";
+import { DeleteAccountRow } from "./delete-account-row";
 import { SignedOutHero } from "./signed-out-hero";
 
 export function HarborAccountPanel() {
@@ -55,6 +56,7 @@ export function HarborAccountPanel() {
       <AccountIdentityCard author={author} />
       <VaultUnlockCard />
       <ActiveSessions />
+      {isAccountOwnerProfile() && <DeleteAccountRow username={author.username} />}
       {authOpen && <AccountAuthForm onRecovery={setReveal} onClose={() => setAuthOpen(false)} />}
       {reveal && <RecoveryReveal code={reveal} onDone={() => setReveal(null)} />}
     </Section>

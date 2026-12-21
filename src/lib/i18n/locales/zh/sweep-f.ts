@@ -331,6 +331,11 @@ const sweepF: Record<string, string> = {
   "Too many requests from your IP. Wait a minute and try again.":
     "你的 IP 请求过多。请等待一分钟后重试。",
   "Forgot PIN?": "忘记 PIN 码？",
+  "Delete Harbor account": "删除 Harbor 账号",
+  "Removes the account and everything stored with it.": "移除该账号及其中保存的所有内容。",
+  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Your profiles stay on this device, and your other devices are signed out. Stremio and your other services keep what they have.":
+    "这将删除 {username}、其公开页面、好友以及同步到该账号的所有内容，且无法撤销。你的个人资料会保留在此设备上，其他设备将被登出。Stremio 和你的其他服务中的数据不受影响。",
+  "That password isn't right. Try again.": "密码不正确，请重试。",
   "Take the PIN off": "移除 PIN 码",
   "Back to the PIN": "返回 PIN 码",
   "Type the Harbor password for {name}. It takes this PIN off on all your devices.":

@@ -599,6 +599,12 @@ const miscC: Record<string, string> = {
   Tomorrow: "Yarın",
   Tonight: "Bu Gece",
   "Forgot PIN?": "PIN'i unuttunuz mu?",
+  "Delete Harbor account": "Harbor hesabını sil",
+  "Removes the account and everything stored with it.":
+    "Hesabı ve içinde saklanan her şeyi kaldırır.",
+  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Your profiles stay on this device, and your other devices are signed out. Stremio and your other services keep what they have.":
+    "Bu işlem {username} hesabını, herkese açık sayfasını, arkadaşlarını ve onunla eşitlenen her şeyi siler. Geri alınamaz. Profilleriniz bu cihazda kalır, diğer cihazlarınızda oturum kapatılır. Stremio ve diğer hizmetlerinizdeki veriler olduğu gibi kalır.",
+  "That password isn't right. Try again.": "Bu parola doğru değil. Tekrar deneyin.",
   "Take the PIN off": "PIN'i kaldır",
   "Back to the PIN": "PIN'e dön",
   "Type the Harbor password for {name}. It takes this PIN off on all your devices.":

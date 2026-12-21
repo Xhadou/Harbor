@@ -4,6 +4,7 @@ import {
   currentAuthor,
   captureSessionScope,
   endedUsername,
+  forgetDeletedAccount,
   refreshToken,
   type RawUser,
 } from "@/lib/theme-auth";
@@ -76,6 +77,21 @@ export async function recoverIdentity(
     recoveryCode,
   });
   return { recoveryCode: d.recoveryCode };
+}
+
+/**
+ * Deletes the signed-in account and everything the service keeps for it. The password is asked
+ * for again and, as at sign-in, is not sent.
+ */
+export async function deleteIdentity(password: string): Promise<void> {
+  const username = currentAuthor()?.username;
+  if (!username) throw new Error("auth_required");
+  await sendPassword(
+    (body) => postJson("/auth/delete-account", body, { bearer: true }),
+    username,
+    password,
+  );
+  forgetDeletedAccount();
 }
 
 export async function refreshSession(): Promise<void> {

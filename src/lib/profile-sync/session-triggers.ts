@@ -1,5 +1,5 @@
 import { onSignOutWithToken, subscribeAuthor } from "@/lib/theme-auth";
-import { announceSignOut, settleEnds, touchOwnSession } from "./sessions";
+import { announceSignOut, forgetDeletedSessions, settleEnds, touchOwnSession } from "./sessions";
 import { getSyncStatus, subscribeSyncStatus } from "./status";
 
 const HEARTBEAT_MS = 30 * 60_000;
@@ -23,6 +23,12 @@ export function startSessionTriggers(): () => void {
     if (getSyncStatus().everPulled) touchOwnSession();
   });
   const offSignOut = onSignOutWithToken(announceSignOut);
+  const onSignedOut = (e: Event) => {
+    const { accountId, deleted } = (e as CustomEvent<{ accountId: string; deleted?: boolean }>)
+      .detail;
+    if (deleted) forgetDeletedSessions(accountId);
+  };
+  window.addEventListener("harbor:harbor-signed-out", onSignedOut);
   const timer = window.setInterval(() => {
     if (document.visibilityState === "visible" && getSyncStatus().everPulled) touchOwnSession();
   }, HEARTBEAT_MS);
@@ -30,6 +36,7 @@ export function startSessionTriggers(): () => void {
     offStatus();
     offAuthor();
     offSignOut();
+    window.removeEventListener("harbor:harbor-signed-out", onSignedOut);
     window.clearInterval(timer);
   };
 }

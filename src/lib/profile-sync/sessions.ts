@@ -245,6 +245,13 @@ export function dropOwnSession(account: string): void {
   localStorage.removeItem(ORDER_PREFIX + account);
 }
 
+/** The account was deleted: its list of devices goes, so a new account does not start with it. */
+export function forgetDeletedSessions(account: string): void {
+  dropOwnSession(account);
+  localStorage.removeItem(DOC_LOCAL);
+  emit();
+}
+
 // ---------------------------------------------------------------- reading
 
 /**

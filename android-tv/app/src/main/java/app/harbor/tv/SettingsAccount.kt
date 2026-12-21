@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -50,6 +49,7 @@ internal fun AccountPage(model: AppModel, at: SettingsStep?, nav: SettingsNav) {
         key == "add-profile" -> AddProfilePage(model, nav)
         key == "permissions" -> PermissionsPage(model, nav)
         key == "harbor-signup" -> SignupPage(model, nav)
+        key == "harbor-delete" -> DeleteAccountPage(model, nav)
         key.startsWith("profile:") -> ProfilePage(model, key.substringAfter(':'), nav)
         key.startsWith("name:") -> NamePage(model, key.substringAfter(':'), nav)
         key.startsWith("look:") -> LookPage(model, key.substringAfter(':'), nav)
@@ -107,6 +107,29 @@ private fun AccountTop(model: AppModel, nav: SettingsNav) {
             nav, SettingsStep("permissions", "What other profiles may do"),
         )
     }
+    // Last, away from what is pressed every day.
+    if (model.harbor.signedIn && !model.harborEnded && edits.allows(Capability.DeleteAccount)) {
+        PageRow("Delete Harbor account", "The account and everything stored with it", null, nav, SettingsStep("harbor-delete", "Delete Harbor account"))
+    }
+}
+
+/** Deletes the account once its password has been typed again. */
+@Composable
+private fun DeleteAccountPage(model: AppModel, nav: SettingsNav) {
+    val edits = model.accountEdits
+    if (!edits.working && (!model.harbor.signedIn || model.harborEnded || !edits.allows(Capability.DeleteAccount))) return GonePage(nav)
+    EditNote(edits.note ?: "Deleting the account…".takeIf { edits.working })
+    AskPage(
+        model,
+        TextAsk(
+            "Delete Harbor account",
+            "This deletes ${model.harbor.username.orEmpty()}, its profiles, its public page and everything synced to it. It can't be undone.",
+            listOf(AskField("password", "Password", secret = true)),
+            help = "Your profiles leave this TV, and your other devices are signed out. Stremio and your other services keep what they have.",
+            done = "Delete the account",
+        ),
+        edits.attempt,
+    ) { a -> edits.deleteAccount(a["password"].orEmpty()) }
 }
 
 /** Every profile on the account; the ones this profile may change open their page. */
@@ -166,11 +189,9 @@ private fun NamePage(model: AppModel, id: String, nav: SettingsNav) {
     val p = model.profiles.firstOrNull { it.syncId == id } ?: return GonePage(nav)
     EditNote(edits.note)
     // A failed save asks again from the start: the page only ever takes its first answer.
-    key(edits.attempt) {
-        AskPage(model, TextAsk("Name", "As it shows on Who's watching", listOf(AskField("name", "Name", initial = p.name)))) { a ->
-            val name = a["name"].orEmpty()
-            edits.change({ v, now -> renameProfile(v, id, name, now) }) { nav.retitle("profile:$id", name.trim()); nav.up() }
-        }
+    AskPage(model, TextAsk("Name", "As it shows on Who's watching", listOf(AskField("name", "Name", initial = p.name))), edits.attempt) { a ->
+        val name = a["name"].orEmpty()
+        edits.change({ v, now -> renameProfile(v, id, name, now) }) { nav.retitle("profile:$id", name.trim()); nav.up() }
     }
 }
 
@@ -179,10 +200,8 @@ private fun AddProfilePage(model: AppModel, nav: SettingsNav) {
     val edits = model.accountEdits
     if (!model.harbor.signedIn || !edits.allows(Capability.AddProfiles)) return GonePage(nav)
     EditNote(edits.note)
-    key(edits.attempt) {
-        AskPage(model, TextAsk("Add a profile", "Its name, as it shows on Who's watching. A colour, a picture and a PIN come after.", listOf(AskField("name", "Name")))) { a ->
-            edits.add(a["name"].orEmpty()) { nav.up() }
-        }
+    AskPage(model, TextAsk("Add a profile", "Its name, as it shows on Who's watching. A colour, a picture and a PIN come after.", listOf(AskField("name", "Name"))), edits.attempt) { a ->
+        edits.add(a["name"].orEmpty()) { nav.up() }
     }
 }
 
@@ -309,16 +328,15 @@ private fun SignupPage(model: AppModel, nav: SettingsNav) {
             if (code != null) RecoveryShown(model, code)
             else {
                 EditNote(edits.note ?: "Making your account…".takeIf { edits.working })
-                key(edits.attempt) {
-                    AskPage(
-                        model,
-                        TextAsk(
-                            "Create a Harbor account", "Keeps profiles, library and progress in step on every device",
-                            listOf(AskField("username", "Username", initial = edits.lastUsername), AskField("password", "Password", secret = true), AskField("again", "Password again", secret = true)),
-                            help = "A username is 3 to 24 letters, numbers or underscores; a password, at least 8 characters. The password stays on your devices.",
-                        ),
-                    ) { a -> edits.createAccount(a["username"].orEmpty(), a["password"].orEmpty(), a["again"].orEmpty()) }
-                }
+                AskPage(
+                    model,
+                    TextAsk(
+                        "Create a Harbor account", "Keeps profiles, library and progress in step on every device",
+                        listOf(AskField("username", "Username", initial = edits.lastUsername), AskField("password", "Password", secret = true), AskField("again", "Password again", secret = true)),
+                        help = "A username is 3 to 24 letters, numbers or underscores; a password, at least 8 characters. The password stays on your devices.",
+                    ),
+                    edits.attempt,
+                ) { a -> edits.createAccount(a["username"].orEmpty(), a["password"].orEmpty(), a["again"].orEmpty()) }
             }
         }
     }

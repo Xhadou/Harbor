@@ -1608,6 +1608,12 @@ const sweep: Record<string, string> = {
   "Tokyo Anime Award Festival": "Tokyo Anime Award Festival",
   Tomorrow: "Demain",
   "Forgot PIN?": "PIN oublié ?",
+  "Delete Harbor account": "Supprimer le compte Harbor",
+  "Removes the account and everything stored with it.":
+    "Supprime le compte et tout ce qu'il contient.",
+  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Your profiles stay on this device, and your other devices are signed out. Stremio and your other services keep what they have.":
+    "Cette action supprime {username}, sa page publique, ses amis et tout ce qui y est synchronisé. Elle est irréversible. Vos profils restent sur cet appareil et vos autres appareils sont déconnectés. Stremio et vos autres services gardent leurs données.",
+  "That password isn't right. Try again.": "Ce mot de passe est incorrect. Réessayez.",
   "Take the PIN off": "Retirer le PIN",
   "Back to the PIN": "Revenir au PIN",
   "Type the Harbor password for {name}. It takes this PIN off on all your devices.":

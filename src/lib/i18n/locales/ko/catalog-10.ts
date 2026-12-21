@@ -748,6 +748,12 @@ const catalog10: Record<string, string> = {
   "Too many requests from your IP. Wait a minute and try again.":
     "사용 중인 IP에서 너무 많은 요청을 보냈습니다. 잠시 후 다시 시도하세요.",
   "Forgot PIN?": "PIN을 잊으셨나요?",
+  "Delete Harbor account": "Harbor 계정 삭제",
+  "Removes the account and everything stored with it.":
+    "계정과 계정에 저장된 모든 내용을 삭제합니다.",
+  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Your profiles stay on this device, and your other devices are signed out. Stremio and your other services keep what they have.":
+    "{username} 계정과 공개 페이지, 친구, 동기화된 모든 내용이 삭제됩니다. 이 작업은 되돌릴 수 없습니다. 프로필은 이 기기에 그대로 남고 다른 기기에서는 로그아웃됩니다. Stremio와 다른 서비스의 데이터는 그대로 유지됩니다.",
+  "That password isn't right. Try again.": "비밀번호가 올바르지 않습니다. 다시 시도해 주세요.",
   "Take the PIN off": "PIN 해제",
   "Back to the PIN": "PIN으로 돌아가기",
   "Type the Harbor password for {name}. It takes this PIN off on all your devices.":

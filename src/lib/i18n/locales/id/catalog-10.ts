@@ -699,6 +699,12 @@ const catalog: Record<string, string> = {
   "Too many requests from your IP. Wait a minute and try again.":
     "Terlalu banyak permintaan dari IP Anda. Tunggu sebentar dan coba lagi.",
   "Forgot PIN?": "Lupa PIN?",
+  "Delete Harbor account": "Hapus akun Harbor",
+  "Removes the account and everything stored with it.":
+    "Menghapus akun dan semua yang tersimpan di dalamnya.",
+  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Your profiles stay on this device, and your other devices are signed out. Stremio and your other services keep what they have.":
+    "Ini menghapus {username}, halaman publiknya, teman-temannya, dan semua yang disinkronkan ke akun itu. Tindakan ini tidak dapat dibatalkan. Profil Anda tetap ada di perangkat ini, dan perangkat Anda yang lain akan dikeluarkan. Data di Stremio dan layanan Anda yang lain tidak berubah.",
+  "That password isn't right. Try again.": "Kata sandi itu salah. Coba lagi.",
   "Take the PIN off": "Hapus PIN",
   "Back to the PIN": "Kembali ke PIN",
   "Type the Harbor password for {name}. It takes this PIN off on all your devices.":

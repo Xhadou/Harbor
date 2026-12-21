@@ -22,7 +22,7 @@ import { isRemovedBuiltinAvatar } from "./avatars/catalog";
 import { configureRosterStore } from "./profile-sync/roster-store";
 import { readIdMap } from "./profile-sync/id-map";
 import { unbindAccount } from "./profile-sync/revs";
-import { noteProfileDeleted } from "./profile-sync/roster-section";
+import { clearRosterSectionState, noteProfileDeleted } from "./profile-sync/roster-section";
 import { launchProfile, refuseProfileSelect } from "./profile-sync/profile-lock";
 import { subscribeSecretsReady } from "./secret-store";
 import {
@@ -1122,9 +1122,16 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
   // Signing out of Harbor takes the account's profiles off this device: they belong to the
   // account and come back with the next sign-in. Profiles that never reached the account
   // stay, since nothing could bring them back. No tombstones: the account keeps them all.
+  // An account that was deleted leaves its profiles here for the same reason: they are this
+  // device's own from then on, and a new account takes them up as it would any others.
   useEffect(() => {
-    const onSignedOut = () => {
+    const onSignedOut = (e: Event) => {
       if (isNuvioProviderActive()) return;
+      if ((e as CustomEvent<{ deleted?: boolean }>).detail?.deleted) {
+        unbindAccount();
+        clearRosterSectionState();
+        return;
+      }
       const synced = readIdMap();
       const current = profilesRef.current;
       const leaving = current.filter((p) => synced[p.id]);

@@ -32,6 +32,10 @@ private val BY_CODE = mapOf(
     "too_many_writes" to "That is too much to sync at once. Try again in a moment.",
 )
 
+/** For a page that asks only for the password of the account already signed in. */
+internal fun passwordMessage(e: HarborException): String? =
+    if (e.code == "bad_credentials") "That password isn't right. Try again." else e.message
+
 private val BY_REASON = mapOf(
     "password_too_short" to "Your password needs to be at least 8 characters.",
     "too-short" to "That name is too short. Use at least 3 characters.",

@@ -2,6 +2,12 @@ const catalog09: Record<string, string> = {
   "Too many requests from your IP. Wait a minute and try again.":
     "Troppe richieste dal tuo IP. Attendi un minuto e riprova.",
   "Forgot PIN?": "PIN dimenticato?",
+  "Delete Harbor account": "Elimina l'account Harbor",
+  "Removes the account and everything stored with it.":
+    "Rimuove l'account e tutto ciò che contiene.",
+  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Your profiles stay on this device, and your other devices are signed out. Stremio and your other services keep what they have.":
+    "Questa azione elimina {username}, la sua pagina pubblica, i suoi amici e tutto ciò che vi è sincronizzato. Non si può annullare. I tuoi profili restano su questo dispositivo e gli altri dispositivi vengono disconnessi. Stremio e gli altri tuoi servizi conservano i loro dati.",
+  "That password isn't right. Try again.": "La password non è corretta. Riprova.",
   "Take the PIN off": "Rimuovi il PIN",
   "Back to the PIN": "Torna al PIN",
   "Type the Harbor password for {name}. It takes this PIN off on all your devices.":

@@ -474,9 +474,8 @@ export function onSignOutWithToken(hook: SignOutHook): () => void {
   };
 }
 
-export async function logoutAuthor(): Promise<void> {
-  reloadSession();
-  const token = authToken();
+/** Clears this device's sign-in and tells the app whose it was; `deleted` when that account is gone. */
+function clearSignIn(deleted: boolean): string | null {
   const signedOut = session?.user?.id ?? null;
   const pending = refreshes.get(sessionKey());
   if (pending && pending.refresh === session?.refresh) pending.revokeOnComplete = true;
@@ -488,12 +487,24 @@ export async function logoutAuthor(): Promise<void> {
   if (signedOut && typeof window !== "undefined") {
     try {
       window.dispatchEvent(
-        new CustomEvent("harbor:harbor-signed-out", { detail: { accountId: signedOut } }),
+        new CustomEvent("harbor:harbor-signed-out", { detail: { accountId: signedOut, deleted } }),
       );
     } catch {
       // Signing out never fails over a notice; the key then stays until the next sign-out.
     }
   }
+  return signedOut;
+}
+
+/** After the service deleted the account: there is nothing left to say goodbye to or revoke. */
+export function forgetDeletedAccount(): void {
+  clearSignIn(true);
+}
+
+export async function logoutAuthor(): Promise<void> {
+  reloadSession();
+  const token = authToken();
+  const signedOut = clearSignIn(false);
   if (token && signedOut && signOutHooks.size > 0) {
     await Promise.race([
       Promise.allSettled([...signOutHooks].map((hook) => hook(token, signedOut))),

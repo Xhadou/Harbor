@@ -42,6 +42,8 @@ enum class Capability {
     AddProfiles,
     /** The Harbor account: signing out, signing in, making one. */
     HarborAccount,
+    /** Deleting the Harbor account, everyone's profiles with it. */
+    DeleteAccount,
     /** The Stremio account the primary signed in with, and its addons. */
     StremioAccount,
     /** Signing this TV out of its Stremio account. */
@@ -65,7 +67,7 @@ object Permissions {
         if (profile.kid) return false
         return when (what) {
             Capability.OwnProfile -> true
-            Capability.OtherProfiles, Capability.Permissions -> false
+            Capability.OtherProfiles, Capability.Permissions, Capability.DeleteAccount -> false
             Capability.AddProfiles -> privileges["canAddProfiles"]
             Capability.HarborAccount -> privileges["canViewHarborAccount"]
             Capability.StremioAccount -> privileges["canViewProviderAccount"]

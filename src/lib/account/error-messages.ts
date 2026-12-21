@@ -50,6 +50,7 @@ const BY_REASON = {
 const VALIDATION_ERROR_KEY = "Please check the details you entered and try again.";
 const NETWORK_ERROR_KEY = "Couldn't reach Harbor. Check your connection and try again.";
 const GENERIC_ERROR_KEY = "Something went wrong. Try again.";
+const WRONG_PASSWORD_KEY = "That password isn't right. Try again.";
 const SNAKE_CODE_RE = /^[a-z0-9]+(_[a-z0-9]+)+$/;
 
 export type AccountErrorKey =
@@ -57,7 +58,8 @@ export type AccountErrorKey =
   | (typeof BY_REASON)[keyof typeof BY_REASON]
   | typeof VALIDATION_ERROR_KEY
   | typeof NETWORK_ERROR_KEY
-  | typeof GENERIC_ERROR_KEY;
+  | typeof GENERIC_ERROR_KEY
+  | typeof WRONG_PASSWORD_KEY;
 
 export type AccountErrorMessage =
   | { kind: "built-in"; key: AccountErrorKey }
@@ -116,4 +118,12 @@ export function accountErrorMessage(err: unknown): AccountErrorMessage {
   if (SNAKE_CODE_RE.test(rawCode.trim())) return builtIn(GENERIC_ERROR_KEY);
   if (code) return { kind: "detail", detail: code };
   return builtIn(GENERIC_ERROR_KEY);
+}
+
+/** For a form that asks only for the password of the account already signed in. */
+export function passwordErrorMessage(err: unknown): AccountErrorMessage {
+  const said = accountErrorMessage(err);
+  return said.kind === "built-in" && said.key === BY_CODE.bad_credentials
+    ? builtIn(WRONG_PASSWORD_KEY)
+    : said;
 }

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Effective 12 December 2026. This covers **Harbor Mac** and **Harbor TV**, the apps published at
+Effective 21 December 2026. This covers **Harbor Mac** and **Harbor TV**, the apps published at
 <https://github.com/Xhadou/Harbor>.
 
 ## The short version
@@ -130,10 +130,21 @@ services you connect are meant for adults.
 - Disconnect any service in Settings. Signing out of Harbor sets synced profiles aside on the
   device; they come back if you sign in again.
 - Switch off optional features you do not want, such as torrents or sync.
-- To have your Harbor account and everything stored for it deleted, open an issue at
-  <https://github.com/Xhadou/Harbor/issues> and give your account's name. Do not post passwords,
-  tokens or other private details; ask there for a private way to send what is needed. For
-  Stremio, Trakt, Simkl, MyAnimeList or AniList data, use those services.
+- Delete your Harbor account in the app, from the primary profile: "Delete Harbor account" is in
+  Settings under Harbor account on the Mac, and under Account & profiles on the TV. It asks for your
+  password, and can't be undone. It removes the account, its recovery code, its signed-in devices, its synced profiles and settings, its
+  profile page, status, activity and friends, collections sent or received that are still waiting,
+  and reports about it. A report you sent about someone else is kept without your name until it is
+  deleted as described above. On the Mac your profiles stay on the device; on a TV the account's
+  profiles are removed from it. Your other devices are signed out.
+  Cloudflare, which hosts the database, keeps its recent history for up to 30 days so it can be
+  restored after a fault; what you deleted is gone from there too once that time is over.
+- If you have an older version of the app, or have lost both your password and your recovery key,
+  open an issue at <https://github.com/Xhadou/Harbor/issues> and give your account's name. Do not
+  post passwords, tokens or other private details; ask there for a private way to send what is
+  needed.
+- Deleting a Harbor account does not touch Stremio, Trakt, Simkl, MyAnimeList, AniList or any other
+  service you connected. For the data they hold, use those services.
 
 ## Changes
 

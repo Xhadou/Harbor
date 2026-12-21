@@ -35,6 +35,7 @@ class PermissionsTest {
         // Some things stay the primary's whatever is allowed.
         assertFalse(Permissions.allows(sharing, allowed, Capability.Permissions))
         assertFalse(Permissions.allows(sharing, allowed, Capability.OtherProfiles))
+        assertFalse(Permissions.allows(sharing, allowed, Capability.DeleteAccount))
 
         // A kid profile has no Settings at all.
         val all = SecondaryPrivileges(SecondaryPrivileges.FIELDS.associateWith { true })

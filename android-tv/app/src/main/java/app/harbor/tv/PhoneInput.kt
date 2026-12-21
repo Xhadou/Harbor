@@ -43,7 +43,7 @@ sealed interface Ask {
 }
 
 /** Text to paste or type: the answer maps each field's key to what was given. */
-data class TextAsk(override val title: String, override val hint: String, val fields: List<AskField>, val help: String? = null) : Ask
+data class TextAsk(override val title: String, override val hint: String, val fields: List<AskField>, val help: String? = null, val done: String = "Done") : Ask
 
 /** A sign-in only a browser can do ("mal" or "anilist"): the answer carries the service's tokens. */
 data class SignInAsk(override val title: String, override val hint: String, val service: String) : Ask
@@ -72,17 +72,19 @@ object NoHandover : Handover {
 /**
  * A page that asks for [ask]: the phone's code beside the fields, which the remote can fill too
  * (a [SignInAsk] has no fields: only a phone can do it). [onAnswer] gets the first full answer.
+ * After a refusal, raising [again] asks from the start. The page stays the same one meanwhile: a
+ * new one in its place would take the focused row away, and the focus would go to the rail.
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-fun AskPage(model: AppModel, ask: Ask, onAnswer: (Map<String, String>) -> Unit) {
-    var session by remember(ask) { mutableStateOf<HandoverSession?>(null) }
-    var answered by remember(ask) { mutableStateOf(false) }
+fun AskPage(model: AppModel, ask: Ask, again: Int = 0, onAnswer: (Map<String, String>) -> Unit) {
+    var session by remember(ask, again) { mutableStateOf<HandoverSession?>(null) }
+    var answered by remember(ask, again) { mutableStateOf(false) }
     // Set once the service has failed to answer, not while it is still being asked.
-    var unreachable by remember(ask) { mutableStateOf(false) }
-    var attempt by remember(ask) { mutableStateOf(0) }
+    var unreachable by remember(ask, again) { mutableStateOf(false) }
+    var attempt by remember(ask, again) { mutableStateOf(0) }
     fun answer(a: Map<String, String>) { if (!answered) { answered = true; onAnswer(a) } }
-    LaunchedEffect(ask, attempt) {
+    LaunchedEffect(ask, again, attempt) {
         while (!answered) {
             val began = System.currentTimeMillis()
             val s = model.handover.open(ask)
@@ -94,7 +96,7 @@ fun AskPage(model: AppModel, ask: Ask, onAnswer: (Map<String, String>) -> Unit) 
         }
     }
     // Leaving the page ends the session, so a late answer from the phone lands nowhere.
-    DisposableEffect(ask) { onDispose { session?.let(::cancelLater) } }
+    DisposableEffect(ask, again) { onDispose { session?.let(::cancelLater) } }
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(ask.hint, style = H.body.copy(color = H.dim), modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp))
@@ -106,7 +108,7 @@ fun AskPage(model: AppModel, ask: Ask, onAnswer: (Map<String, String>) -> Unit) 
         }
         when (ask) {
             is TextAsk -> {
-                val values = remember(ask) { mutableStateMapOf<String, String>().apply { ask.fields.forEach { put(it.key, it.initial) } } }
+                val values = remember(ask, again) { mutableStateMapOf<String, String>().apply { ask.fields.forEach { put(it.key, it.initial) } } }
                 Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     ask.fields.forEachIndexed { i, f ->
                         Field(
@@ -117,7 +119,7 @@ fun AskPage(model: AppModel, ask: Ask, onAnswer: (Map<String, String>) -> Unit) 
                     }
                 }
                 val full = ask.fields.all { !values[it.key].isNullOrBlank() }
-                SettingRow("Done", if (full) "" else "Fill in every field first", null, key = "ask-done") {
+                SettingRow(ask.done, if (full) "" else "Fill in every field first", null, key = "ask-done") {
                     // A password keeps its spaces: the Mac takes it as typed, and the two must match.
                     if (full) answer(ask.fields.associate { it.key to values[it.key].orEmpty().let { v -> if (it.secret) v else v.trim() } })
                 }

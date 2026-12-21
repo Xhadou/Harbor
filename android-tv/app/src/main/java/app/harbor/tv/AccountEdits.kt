@@ -185,6 +185,29 @@ class AccountEdits internal constructor(private val model: AppModel, private val
         }
     }
 
+    /** Deletes the Harbor account for good, and with it what this TV keeps for its profiles. */
+    fun deleteAccount(password: String) {
+        if (working || !allows(Capability.DeleteAccount)) return
+        working = true
+        note = null
+        model.viewModelScope.launch {
+            try {
+                model.harbor.deleteAccount(password)
+                val gone = model.profiles.map { it.syncId }.toSet()
+                prefs.edit().remove(localKey()).apply()
+                // Out of the profile first: leaving it writes some of what is then cleared.
+                model.signOutHarbor(announce = false)
+                model.forgetProfiles(gone)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                note = (e as? HarborException)?.let(::passwordMessage) ?: "Couldn't delete the account. Try again."
+                attempt++
+            }
+            working = false
+        }
+    }
+
     /** After the recovery key was shown: the new account's profiles, as after a sign-in. */
     fun finishSignup() {
         recovery = null
