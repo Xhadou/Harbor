@@ -1,10 +1,11 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { createQuitMenu, dockRecent, subscribeDockRecent } from "@/lib/dock-menu";
+import { createQuitMenu, dockRecent, subscribeDockRecent, type DockRecent } from "@/lib/dock-menu";
 import { useT } from "@/lib/i18n/translate";
-import { useProfiles } from "@/lib/profiles";
+import { useActiveKid, useProfiles } from "@/lib/profiles";
 import { pushNativeState } from "./native-events";
 
 const quitMenu = createQuitMenu();
+const NONE: DockRecent[] = [];
 
 /** Home's list is empty until its library has loaded; saving then would lose the titles. */
 const SETTLE_MS = 5000;
@@ -17,7 +18,10 @@ const SETTLE_MS = 5000;
  */
 export function useDockMenuState(playerActive: boolean): void {
   const t = useT();
-  const recent = useSyncExternalStore(subscribeDockRecent, dockRecent, dockRecent);
+  const listed = useSyncExternalStore(subscribeDockRecent, dockRecent, dockRecent);
+  // Home can still hold the last grown-up's titles, so a child's profile lists none.
+  const isKid = useActiveKid() !== null;
+  const recent = isKid ? NONE : listed;
   useEffect(() => {
     pushNativeState(
       "mac_native_dock_set",

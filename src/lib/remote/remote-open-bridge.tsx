@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { isBigPictureActive, pushBigPicture } from "@/lib/big-picture";
 import type { Meta } from "@/lib/cinemeta";
-import { useProfiles } from "@/lib/profiles";
+import { useActiveKid, useProfiles } from "@/lib/profiles";
 import { useView, type PlayEpisode } from "@/lib/view";
 import { useSettings } from "@/lib/settings";
 import { resolveLocalPlayVersions } from "@/lib/local-library/playback";
@@ -53,6 +53,7 @@ export function RemoteOpenBridge() {
   const { openMeta, openPerson, openPicker, openPlayer, openService, setView } = useView();
   const { settings } = useSettings();
   const { selectProfile } = useProfiles();
+  const isKid = useActiveKid() !== null;
   useEffect(() => {
     const onSetProfile = (e: Event) => {
       const id = (e as CustomEvent<string>).detail;
@@ -64,7 +65,8 @@ export function RemoteOpenBridge() {
   useEffect(() => {
     const onOpen = (e: Event) => {
       const d = (e as CustomEvent<RemoteOpen>).detail;
-      if (!d) return;
+      // A child's profile opens only what its own pages offer.
+      if (!d || isKid) return;
       if (d.action === "goView") {
         setView(d.view as Parameters<typeof setView>[0]);
         return;
@@ -156,6 +158,6 @@ export function RemoteOpenBridge() {
     };
     window.addEventListener("harbor:remote-open", onOpen);
     return () => window.removeEventListener("harbor:remote-open", onOpen);
-  }, [openMeta, openPerson, openPicker, openPlayer, openService, setView, settings]);
+  }, [openMeta, openPerson, openPicker, openPlayer, openService, setView, settings, isKid]);
   return null;
 }

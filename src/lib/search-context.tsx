@@ -10,6 +10,8 @@ import {
 import { MOVIE_GENRES } from "@/lib/feed/tags";
 import { metaLooksAnime } from "@/lib/anime-detect";
 import { useParental } from "@/lib/parental";
+import { useActiveKid, useProfiles } from "@/lib/profiles";
+import { useSearchOpenState } from "@/lib/search-open-state";
 import {
   searchAll,
   searchAnime,
@@ -178,7 +180,9 @@ export function SearchProvider({ children }: { children: ReactNode }) {
   const playlists = usePlaylists();
   const { authKey } = useAuth();
   const { hiddenTabs } = useParental();
-  const [open, setOpen] = useState(false);
+  const kid = useActiveKid();
+  const { pickerOpen } = useProfiles();
+  const [open, setOpen] = useSearchOpenState(kid !== null || pickerOpen);
   const [query, setQueryState] = useState("");
   const [results, setResults] = useState<SearchResults | null>(null);
   const [addonQueries, setAddonQueries] = useState<AddonQuery[]>([]);

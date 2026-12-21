@@ -1270,6 +1270,11 @@ function Shell({ onReady }: { onReady?: () => void }) {
     );
   }, []);
 
+  const kidRef = useRef(kid);
+  useEffect(() => {
+    kidRef.current = kid;
+  }, [kid]);
+
   useEffect(() => {
     let dispose: (() => void) | null = null;
     void import("@/lib/deep-link").then(
@@ -1289,6 +1294,8 @@ function Shell({ onReady }: { onReady?: () => void }) {
             setView("addons");
           });
           const stopOpen = onDeepLinkOpen(({ type, id, videoId }) => {
+            // A link may be to any title: a child's profile opens none from outside.
+            if (kidRef.current) return;
             if (type === "person") {
               const personId = Number(id);
               if (Number.isInteger(personId) && personId > 0) openPerson(personId);
