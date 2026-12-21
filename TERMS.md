@@ -58,14 +58,14 @@ to run Harbor. Anyone signed in can report a profile.
 ## Fair use of the service
 
 Don't attack, overload or probe the account service or the Watch Together relay, make accounts in
-bulk, or try to reach other people's data. If you find a security problem, tell us before telling
-others.
+bulk, or try to reach other people's data. If you find a security problem, write to us privately
+(see Contact) before telling others.
 
 ## If the rules are broken
 
 We may hide, clear or rename a profile, or suspend or delete an account, that breaks these terms or
 the law, or puts the service or other people at risk. The owner is told in the app where that is
-possible. If you think we got it wrong, open an issue.
+possible. If you think we got it wrong, write to us (see Contact).
 
 ## Ending it
 
@@ -95,5 +95,7 @@ you accept it.
 
 ## Contact
 
-<https://github.com/Xhadou/Harbor/issues>. Issues are public, so don't put passwords or private
-details in one; ask there for a private way to send them.
+Anything private, a security problem, or a notice about something you own: <foreverwillin1@gmail.com>.
+
+Anything that can be public: <https://github.com/Xhadou/Harbor/issues>. Don't put passwords or private
+details in an issue.

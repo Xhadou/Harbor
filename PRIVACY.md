@@ -32,11 +32,13 @@ Uninstalling the app removes this data from the device.
 
 ## What is sent, and to whom
 
-**Services you connect.** When you connect one, you sign in on that service's own page. Harbor
-never sees your password. After that, Harbor reads your lists from it and, when you watch,
+**Services you connect.** All of them are optional. When you connect one, you sign in on that
+service's own page, and Harbor never sees your password. Stremio is the exception where you type its
+email and password into the app: they go to Stremio only, and are not kept. After that, Harbor reads your lists from it and, when you watch,
 sends what is needed to keep it up to date: the title, the episode and how far you got.
 
-- Stremio account: your library, add-ons and watch state.
+- Stremio account: your library, add-ons and watch state. Without one, your watchlist, add-ons and
+  watch state stay in Harbor: on your device, and sealed in your Harbor account as described below.
 - Trakt, Simkl, MyAnimeList and AniList: your lists and what you watch.
 - Others you set up in Settings, such as Nuvio.
 
@@ -89,7 +91,7 @@ said at that moment, so it can still be judged if the text changes. Reports are 
 the person who runs Harbor. A profile can then be hidden, cleared, or renamed, or the account
 deleted, and the owner is told in the app. Reports are used for nothing else. A report is
 deleted automatically 30 days after it was sent if it was dealt with or dismissed, and after 90
-days if nobody has looked at it. To have one removed sooner, ask in an issue (see "Your choices").
+days if nobody has looked at it. To have one removed sooner, write to <foreverwillin1@gmail.com>.
 
 **Watch Together (optional).** Harbor's public relay, also run by us on Cloudflare, passes play,
 pause, seek, chat and presence between the people in a room, which is a six-character code. It
@@ -107,6 +109,11 @@ ask them for. On the Mac, torrents are off unless you turn them on; when they ar
 people in the swarm can see your internet address. The TV app does not use torrents.
 
 **Trailers.** Trailers are played from YouTube, which can see your internet address.
+
+**Games.** The Play page of a kids profile on the Mac shows small games made by people on Scratch.
+Opening the page loads their pictures from Scratch, and a game runs inside Scratch's own player. Scratch
+(scratch.mit.edu) can see your internet address and that the page or a game was opened. Harbor sends
+it nothing about the child or the profile. The TV app has no games.
 
 **Updates.** The apps ask GitHub whether a newer release exists, so GitHub sees your internet
 address.
@@ -143,9 +150,8 @@ services you connect are meant for adults.
   Cloudflare, which hosts the database, keeps its recent history for up to 30 days so it can be
   restored after a fault; what you deleted is gone from there too once that time is over.
 - If you have an older version of the app, or have lost both your password and your recovery key,
-  open an issue at <https://github.com/Xhadou/Harbor/issues> and give your account's name. Do not
-  post passwords, tokens or other private details; ask there for a private way to send what is
-  needed.
+  write to <foreverwillin1@gmail.com> and give your account's name. Never send a password or a
+  recovery key; we don't need them.
 - Deleting a Harbor account does not touch Stremio, Trakt, Simkl, MyAnimeList, AniList or any other
   service you connected. For the data they hold, use those services.
 
@@ -156,4 +162,6 @@ repository.
 
 ## Contact
 
-<https://github.com/Xhadou/Harbor/issues>
+Anything private, including a question about your data or a request to delete it: <foreverwillin1@gmail.com>.
+
+Anything that can be public: <https://github.com/Xhadou/Harbor/issues>.
