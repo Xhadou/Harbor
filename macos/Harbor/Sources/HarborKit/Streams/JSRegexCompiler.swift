@@ -85,11 +85,13 @@ struct JSRegexCompiler {
             for (k, b) in branches.enumerated() {
                 if k < branches.count - 1 {
                     let s = ops.count
+                    let f = first(of: b)
                     ops.append(.split(0, 0))
                     emit(b)
                     jumps.append(ops.count)
                     ops.append(.jmp(0))
-                    ops[s] = .split(s + 1, ops.count)
+                    // A branch that needs a particular first character is not worth entering without it.
+                    ops[s] = f.nullable ? .split(s + 1, ops.count) : .splitFirst(s + 1, ops.count, lo: f.lo, hi: f.hi, nonASCII: f.nonASCII)
                 } else {
                     emit(b)
                 }

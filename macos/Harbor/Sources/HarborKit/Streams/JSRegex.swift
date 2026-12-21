@@ -10,9 +10,7 @@ import Foundation
 /// cheap to rule out. One is made per text and shared by every pattern that runs over it.
 public final class JSHaystack {
     public let units: [UInt16]
-    fileprivate var frames: [JSRegex.Frame] = []
-    fileprivate var caps: [Int] = []
-    fileprivate var slots: [Int] = []
+    fileprivate let scratch = JSScratch()
     private var seen: (UInt64, UInt64)?
     private var bigrams: [UInt64] = []
 
@@ -61,6 +59,64 @@ public final class JSHaystack {
     }
 }
 
+/// The backtracking state a search works in, kept as raw memory because the matcher pushes and pops it millions of
+/// times a second and array uniqueness checks showed up as a third of the time. One is held per text and reused.
+final class JSScratch {
+    var frames = UnsafeMutablePointer<JSRegex.Frame>.allocate(capacity: 256)
+    var frameCapacity = 256
+    var caps = UnsafeMutablePointer<Int>.allocate(capacity: 16)
+    var capCapacity = 16
+    var slots = UnsafeMutablePointer<Int>.allocate(capacity: 16)
+    var slotCapacity = 16
+
+    deinit {
+        frames.deallocate()
+        caps.deallocate()
+        slots.deallocate()
+    }
+
+    func reserve(caps n: Int, slots m: Int) {
+        if n > capCapacity {
+            caps.deallocate()
+            caps = .allocate(capacity: n)
+            capCapacity = n
+        }
+        if m > slotCapacity {
+            slots.deallocate()
+            slots = .allocate(capacity: m)
+            slotCapacity = m
+        }
+    }
+}
+
+struct JSFrameStack {
+    var base: UnsafeMutablePointer<JSRegex.Frame>
+    var count = 0
+    var capacity: Int
+
+    @inline(__always)
+    mutating func push(_ f: JSRegex.Frame) {
+        if count == capacity { grow() }
+        base[count] = f
+        count += 1
+    }
+
+    @inline(__always)
+    mutating func pop() -> JSRegex.Frame {
+        count -= 1
+        return base[count]
+    }
+
+    @inline(never)
+    private mutating func grow() {
+        let bigger = UnsafeMutablePointer<JSRegex.Frame>.allocate(capacity: capacity * 2)
+        bigger.update(from: base, count: count)
+        base.deallocate()
+        base = bigger
+        capacity *= 2
+    }
+}
+
 public struct JSMatch: Sendable {
     /// Start and end offset of the whole match, then of each group; -1 for a group that did not take part.
     public let caps: [Int]
@@ -86,6 +142,7 @@ enum JSOp: Sendable {
     case one(JSSingle)
     case rep1(JSSingle, min: Int, max: Int)
     case split(Int, Int)
+    case splitFirst(Int, Int, lo: UInt64, hi: UInt64, nonASCII: Bool)
     case jmp(Int)
     case save(Int)
     case resetCaps(Int, Int)
@@ -117,6 +174,8 @@ public final class JSRegex: Sendable {
     private let firstHi: UInt64
     private let firstNonASCII: Bool
     private let useFirst: Bool
+    /// 1 when the pattern starts with `\b`, 2 when with `\B`: start positions that fail it are skipped without a run.
+    private let leadingBoundary: Int
     private let required: [[UInt8]]
 
     public let source: String
@@ -141,6 +200,7 @@ public final class JSRegex: Sendable {
         wordSet = ic && uni ? JSClassEscapes.wordIgnoringCaseUnicode : JSClassEscapes.word
         let first = c.first(of: tree)
         useFirst = !first.nullable
+        if case .wordBoundary(let neg)? = c.ops.first { leadingBoundary = neg ? 2 : 1 } else { leadingBoundary = 0 }
         firstLo = first.lo
         firstHi = first.hi
         firstNonASCII = first.nonASCII
@@ -155,7 +215,7 @@ public final class JSRegex: Sendable {
     /// The first match at or after `from`, as `exec` of a non-sticky expression finds it.
     public func firstMatch(_ h: JSHaystack, from: Int = 0) -> JSMatch? {
         guard search(h, from: from) != nil else { return nil }
-        return JSMatch(caps: Array(h.caps[0..<(2 * (groupCount + 1))]))
+        return JSMatch(caps: Array(UnsafeBufferPointer(start: h.scratch.caps, count: 2 * (groupCount + 1))))
     }
 
     public func firstMatch(_ s: String) -> JSMatch? { firstMatch(JSHaystack(s)) }
@@ -180,6 +240,12 @@ public final class JSRegex: Sendable {
         i + 1 < u.count && u[i] & 0xFC00 == 0xD800 && u[i + 1] & 0xFC00 == 0xDC00
     }
 
+    /// Whether a pattern that is a single character class, such as `[abc]`, accepts the code point.
+    func classContains(_ c: UInt32) -> Bool {
+        guard ops.count == 2, case .one(.set(let i)) = ops[0] else { fatalError("JSRegex /\(source)/ is not a single class") }
+        return sets[i].contains(c)
+    }
+
     // MARK: Searching
 
     private func search(_ h: JSHaystack, from: Int) -> Int? {
@@ -194,19 +260,14 @@ public final class JSRegex: Sendable {
             if !possible { return nil }
         }
         let capCount = 2 * (groupCount + 1)
-        var frames = h.frames
-        h.frames = []
-        var caps = h.caps
-        h.caps = []
-        var slots = h.slots
-        h.slots = []
-        if caps.count < capCount { caps = [Int](repeating: -1, count: capCount) }
-        if slots.count < slotCount { slots = [Int](repeating: -1, count: slotCount) }
+        let scratch = h.scratch
+        scratch.reserve(caps: capCount, slots: slotCount)
+        let caps = scratch.caps, slots = scratch.slots
+        for k in 0..<slotCount { slots[k] = -1 }
+        var frames = JSFrameStack(base: scratch.frames, capacity: scratch.frameCapacity)
         defer {
-            frames.removeAll(keepingCapacity: true)
-            h.frames = frames
-            h.caps = caps
-            h.slots = slots
+            scratch.frames = frames.base
+            scratch.frameCapacity = frames.capacity
         }
         return h.units.withUnsafeBufferPointer { t -> Int? in
             var s = from
@@ -223,15 +284,24 @@ public final class JSRegex: Sendable {
                     }
                     if s >= n { return nil }
                 }
+                let step = unicode && s + 1 < n && t[s] & 0xFC00 == 0xD800 && t[s + 1] & 0xFC00 == 0xDC00 ? 2 : 1
+                if leadingBoundary != 0 {
+                    let before = s > 0 && isWord(t[s - 1])
+                    let after = s < n && isWord(t[s])
+                    if (before != after) != (leadingBoundary == 1) {
+                        s += step
+                        continue
+                    }
+                }
                 for k in 0..<capCount { caps[k] = -1 }
-                let e = run(t, n, 0, s, 0, -1, &frames, &caps, &slots)
+                let e = run(t, n, 0, s, 0, -1, &frames, caps, slots)
                 if e >= 0 {
                     caps[0] = s
                     caps[1] = e
                     return s
                 }
-                frames.removeAll(keepingCapacity: true)
-                s += unicode && s + 1 < n && t[s] & 0xFC00 == 0xD800 && t[s + 1] & 0xFC00 == 0xDC00 ? 2 : 1
+                frames.count = 0
+                s += step
             }
             return nil
         }
@@ -260,7 +330,10 @@ public final class JSRegex: Sendable {
     }
 
     @inline(__always)
-    private func isWord(_ u: UInt16) -> Bool { wordSet.contains(UInt32(u)) }
+    private func isWord(_ u: UInt16) -> Bool {
+        if u < 128 { return (u >= 0x61 && u <= 0x7A) || (u >= 0x41 && u <= 0x5A) || (u >= 0x30 && u <= 0x39) || u == 0x5F }
+        return wordSet.contains(UInt32(u))
+    }
 
     @inline(__always)
     private func isLineTerminator(_ u: UInt16) -> Bool { u == 0x0A || u == 0x0D || u == 0x2028 || u == 0x2029 }
@@ -275,7 +348,7 @@ public final class JSRegex: Sendable {
     /// above `base` are this call's; on failure they are all gone.
     private func run(
         _ t: UnsafeBufferPointer<UInt16>, _ n: Int, _ startPC: Int, _ startPos: Int, _ base: Int, _ requireEnd: Int,
-        _ frames: inout [Frame], _ caps: inout [Int], _ slots: inout [Int]
+        _ frames: inout JSFrameStack, _ caps: UnsafeMutablePointer<Int>, _ slots: UnsafeMutablePointer<Int>
     ) -> Int {
         var pc = startPC
         var pos = startPos
@@ -297,26 +370,38 @@ public final class JSRegex: Sendable {
                 if count < mn {
                     failed = true
                 } else {
-                    if p > minPos { frames.append(Frame(kind: 3, a: pc + 1, b: minPos, c: stepBack(t, p, minPos))) }
+                    if p > minPos { frames.push(Frame(kind: 3, a: pc + 1, b: minPos, c: stepBack(t, p, minPos))) }
                     pos = p
                     pc += 1
                 }
             case .split(let x, let y):
-                frames.append(Frame(kind: 0, a: y, b: pos, c: 0))
+                frames.push(Frame(kind: 0, a: y, b: pos, c: 0))
                 pc = x
+            case .splitFirst(let x, let y, let lo, let hi, let non):
+                var enter = false
+                if pos < n {
+                    let u = t[pos]
+                    enter = u < 128 ? (u < 64 ? lo & (1 << UInt64(u)) != 0 : hi & (1 << UInt64(u - 64)) != 0) : non
+                }
+                if enter {
+                    frames.push(Frame(kind: 0, a: y, b: pos, c: 0))
+                    pc = x
+                } else {
+                    pc = y
+                }
             case .jmp(let x): pc = x
             case .save(let k):
-                frames.append(Frame(kind: 1, a: k, b: caps[k], c: 0))
+                frames.push(Frame(kind: 1, a: k, b: caps[k], c: 0))
                 caps[k] = pos
                 pc += 1
             case .resetCaps(let lo, let hi):
                 for k in lo..<hi where caps[k] != -1 {
-                    frames.append(Frame(kind: 1, a: k, b: caps[k], c: 0))
+                    frames.push(Frame(kind: 1, a: k, b: caps[k], c: 0))
                     caps[k] = -1
                 }
                 pc += 1
             case .markPos(let k):
-                frames.append(Frame(kind: 2, a: k, b: slots[k], c: 0))
+                frames.push(Frame(kind: 2, a: k, b: slots[k], c: 0))
                 slots[k] = pos
                 pc += 1
             case .checkProgress(let k):
@@ -337,11 +422,11 @@ public final class JSRegex: Sendable {
                 let mark = frames.count
                 var matched = false
                 if !behind {
-                    matched = run(t, n, pc + 1, pos, mark, -1, &frames, &caps, &slots) >= 0
+                    matched = run(t, n, pc + 1, pos, mark, -1, &frames, caps, slots) >= 0
                 } else {
                     var w = wmin
                     while w <= wmax, w <= pos {
-                        if run(t, n, pc + 1, pos - w, mark, pos, &frames, &caps, &slots) >= 0 {
+                        if run(t, n, pc + 1, pos - w, mark, pos, &frames, caps, slots) >= 0 {
                             matched = true
                             break
                         }
@@ -350,16 +435,16 @@ public final class JSRegex: Sendable {
                 }
                 if matched {
                     if neg {
-                        unwind(&frames, to: mark, &caps, &slots)
+                        unwind(&frames, to: mark, caps, slots)
                         failed = true
                     } else {
                         // A lookahead is atomic: its alternatives are dropped, its captures stay.
                         var keep = mark
-                        for k in mark..<frames.count where frames[k].kind == 1 || frames[k].kind == 2 {
-                            frames[keep] = frames[k]
+                        for k in mark..<frames.count where frames.base[k].kind == 1 || frames.base[k].kind == 2 {
+                            frames.base[keep] = frames.base[k]
                             keep += 1
                         }
-                        frames.removeSubrange(keep...)
+                        frames.count = keep
                         pc = next
                     }
                 } else if neg {
@@ -374,7 +459,7 @@ public final class JSRegex: Sendable {
             if failed {
                 var resumed = false
                 while frames.count > base {
-                    let f = frames.removeLast()
+                    let f = frames.pop()
                     switch f.kind {
                     case 0:
                         pc = f.a
@@ -385,7 +470,7 @@ public final class JSRegex: Sendable {
                     default:
                         pc = f.a
                         pos = f.c
-                        if f.c > f.b { frames.append(Frame(kind: 3, a: f.a, b: f.b, c: stepBack(t, f.c, f.b))) }
+                        if f.c > f.b { frames.push(Frame(kind: 3, a: f.a, b: f.b, c: stepBack(t, f.c, f.b))) }
                         resumed = true
                     }
                     if resumed { break }
@@ -395,9 +480,9 @@ public final class JSRegex: Sendable {
         }
     }
 
-    private func unwind(_ frames: inout [Frame], to mark: Int, _ caps: inout [Int], _ slots: inout [Int]) {
+    private func unwind(_ frames: inout JSFrameStack, to mark: Int, _ caps: UnsafeMutablePointer<Int>, _ slots: UnsafeMutablePointer<Int>) {
         while frames.count > mark {
-            let f = frames.removeLast()
+            let f = frames.pop()
             if f.kind == 1 { caps[f.a] = f.b } else if f.kind == 2 { slots[f.a] = f.b }
         }
     }

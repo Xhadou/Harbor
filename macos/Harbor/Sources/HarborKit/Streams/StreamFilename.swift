@@ -5,7 +5,7 @@ enum StreamFilename {
     // Written out as code points, one for each emoji in the original class, so none is lost on the way.
     private static let noise =
         #"\s\#u{1F464}\#u{1F465}\#u{1F4BE}\#u{1F4E6}\#u{26A1}\#u{1F310}\#u{1F4FA}\#u{1F3AC}\#u{1F50A}\#u{1F4C5}\#u{2699}\#u{FE0F}\#u{1F517}\#u{1F4C2}\#u{1F9D1}\#u{200D}\#u{1F4BB}\#u{1F1EC}\#u{1F1E7}\#u{1F1FA}\#u{1F1F8}\#u{1F30D}\#u{1F575}\#u{FE0F}\#u{200D}\#u{2642}\#u{FE0F}\#u{1F511}"#
-    private static let noiseRx = JSRegex("^[" + noise + "]+|[" + noise + "]+$", "u")
+    private static let noiseClass = JSRegex("[" + noise + "]", "u")
     private static let emojiStart = JSRegex(
         "^[" + String(noise.dropFirst(2)) + "]", "u")
 
@@ -60,12 +60,27 @@ enum StreamFilename {
 
     /// `line.replace(NOISE, "")`: the decoration the addons put around a line, at its start and end.
     private static func stripNoise(_ u: [UInt16]) -> [UInt16] {
-        let h = JSHaystack(units: u)
-        var out = u
-        let matches = noiseRx.allMatches(h)
-        if matches.isEmpty { return u }
-        for m in matches.reversed() { out.removeSubrange(m.start..<m.end) }
-        return out
+        var start = 0
+        while start < u.count {
+            var c = UInt32(u[start]), width = 1
+            if u[start] & 0xFC00 == 0xD800, start + 1 < u.count, u[start + 1] & 0xFC00 == 0xDC00 {
+                c = 0x10000 + ((c - 0xD800) << 10) + UInt32(u[start + 1] - 0xDC00)
+                width = 2
+            }
+            if !noiseClass.classContains(c) { break }
+            start += width
+        }
+        var end = u.count
+        while end > start {
+            var c = UInt32(u[end - 1]), width = 1
+            if end - 2 >= start, u[end - 1] & 0xFC00 == 0xDC00, u[end - 2] & 0xFC00 == 0xD800 {
+                c = 0x10000 + ((UInt32(u[end - 2]) - 0xD800) << 10) + UInt32(u[end - 1] - 0xDC00)
+                width = 2
+            }
+            if !noiseClass.classContains(c) { break }
+            end -= width
+        }
+        return start == 0 && end == u.count ? u : Array(u[start..<end])
     }
 
     private static func score(_ line: [UInt16]) -> Double {
