@@ -48,6 +48,7 @@ final class PlayerModel {
     }
 
     func start() {
+        app?.leavePlayer = { [weak self] in self?.close() }
         load(request)
         ticking = Task { [weak self] in
             while !Task.isCancelled {
@@ -305,6 +306,7 @@ final class PlayerModel {
         skipLookup?.cancel()
         let player = player
         Task { await player.shutdown() }
+        app?.leavePlayer = nil
         app?.closePlayer()
     }
 }

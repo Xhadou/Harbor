@@ -11,13 +11,24 @@ struct HarborApp: App {
     var body: some Scene {
         Window("Harbor", id: "main") {
             RootView(model: model)
-                .onAppear { Timing.mark("window shown") }
+                .onAppear {
+                    Timing.mark("window shown")
+                    delegate.model = model
+                }
         }
         .windowStyle(.hiddenTitleBar)
         .windowToolbarStyle(.unified)
         .defaultSize(width: 1440, height: 900)
         .commands {
             CommandGroup(replacing: .newItem) {}
+            CommandGroup(before: .sidebar) {
+                ForEach(Array(Place.allCases.enumerated()), id: \.element) { i, place in
+                    Button(place.title) { model.backToPlace(place) }
+                        .keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command)
+                }
+                .disabled(model.active == nil || model.playback != nil)
+                Divider()
+            }
             CommandMenu(tr("Profile")) {
                 Button(tr("Switch profile")) { model.switchProfile() }
                     .keyboardShortcut("p", modifiers: [.command, .shift])
@@ -30,12 +41,29 @@ struct HarborApp: App {
     }
 }
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
+/// Closing the window leaves Harbor in the Dock, whose icon brings it back; only Quit ends it.
+@MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
+    weak var model: AppModel?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         Timing.mark("launched")
+        NotificationCenter.default.addObserver(self, selector: #selector(closed(_:)), name: NSWindow.willCloseNotification, object: nil)
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    @MainActor @objc private func closed(_ note: Notification) {
+        if (note.object as? NSWindow)?.identifier?.rawValue == "main" { model?.windowClosed() }
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard let model else { return .terminateNow }
+        Task {
+            await model.settle()
+            sender.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
+    }
 }
 
 Timing.mark("main")

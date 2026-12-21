@@ -574,6 +574,26 @@ public final class AppModel {
 
     // MARK: Progress
 
+    /// Closes what is playing, saving its place. The player sets it while it is up.
+    @ObservationIgnored var leavePlayer: (() -> Void)?
+    @ObservationIgnored private var saving: Task<Void, Never>?
+
+    /// The window was closed: nothing plays on unseen.
+    public func windowClosed() { leavePlayer?() }
+
+    /// Before quitting: saves the place and gives the write a moment to go out. A slow network
+    /// doesn't hold the app open past `limit`.
+    public func settle(limit: Duration = .seconds(3)) async {
+        leavePlayer?()
+        guard let saving else { return }
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            var waiting: CheckedContinuation<Void, Never>? = done
+            let finish = { @MainActor in waiting?.resume(); waiting = nil }
+            Task { await saving.value; finish() }
+            Task { try? await Task.sleep(for: limit); finish() }
+        }
+    }
+
     /// On pause, on close, and every minute while playing; never stalls playback, and a save the
     /// network drops is tried again unless a newer one has come since.
     func saveProgress(_ req: PlaybackRequest, offsetMs: Int, durationMs: Int) {
@@ -596,7 +616,7 @@ public final class AppModel {
             home.keep(profile.syncId)
             if progress.watched && req.title.isMovie { watchedFilms.insert(req.title.id) }
             let vault = vault
-            Task.detached { [weak self] in
+            saving = Task.detached { [weak self] in
                 _ = await retrySave(waitsMs: [0, 2_000, 8_000, 30_000], stillWanted: { @Sendable in true }) {
                     let current = await MainActor.run { self?.saveSeq ?? seq }
                     if current != seq { return true }
@@ -619,7 +639,7 @@ public final class AppModel {
         } else if let key = activeKey {
             let stremio = stremio
             let videos = req.meta?.videos
-            Task.detached {
+            saving = Task.detached {
                 _ = await retrySave(waitsMs: [0, 2_000, 8_000, 30_000], stillWanted: { true }) {
                     do {
                         try await stremio.saveProgress(key, type: req.title.type, id: req.title.id, name: req.title.name, poster: req.title.poster,

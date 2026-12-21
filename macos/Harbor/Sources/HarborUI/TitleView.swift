@@ -366,7 +366,7 @@ struct BackButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: "chevron.left")
+            Image(systemName: "chevron.backward")
                 .font(.system(size: 15, weight: .semibold))
                 .frame(width: 36, height: 36)
                 .contentShape(Circle())

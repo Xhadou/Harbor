@@ -255,7 +255,7 @@ struct ControlsOverlay: View {
     private var top: some View {
         HStack(alignment: .center, spacing: 14) {
             Button { model.close() } label: {
-                Image(systemName: "chevron.left").font(.system(size: 16, weight: .semibold)).frame(width: 36, height: 36).contentShape(Circle())
+                Image(systemName: "chevron.backward").font(.system(size: 16, weight: .semibold)).frame(width: 36, height: 36).contentShape(Circle())
             }
             .buttonStyle(.plain)
             .help(tr("common.back"))

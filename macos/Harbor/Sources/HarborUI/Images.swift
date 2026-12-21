@@ -111,7 +111,14 @@ public struct RemoteImage: View {
     let url: String?
     let pixels: Int
     var contentMode: ContentMode = .fill
-    @State private var loaded: CGImage?
+    @State private var loaded: Loaded?
+
+    /// Held by the view for as long as it is shown: the memory cache may drop it at any time.
+    private struct Loaded {
+        let url: String
+        let image: CGImage
+        let fetched: Bool
+    }
     @Environment(\.displayScale) private var scale
 
     /// `width` and `height` in points: the picture is decoded for the larger side at this screen's scale.
@@ -122,20 +129,25 @@ public struct RemoteImage: View {
     }
 
     public var body: some View {
-        let ready = loaded ?? url.flatMap { ImageCache.shared.cached($0, pixels: pixels) }
+        let ready = loaded?.image ?? url.flatMap { ImageCache.shared.cached($0, pixels: pixels) }
         ZStack {
             if let ready {
                 Image(decorative: ready, scale: 1)
                     .resizable()
                     .aspectRatio(contentMode: contentMode)
                     // Fades in only when it had to be fetched; a picture already here is just there.
-                    .transition(loaded == nil ? .identity : .opacity.animation(.easeOut(duration: 0.25)))
+                    .transition(loaded?.fetched != true ? .identity : .opacity.animation(.easeOut(duration: 0.25)))
             }
         }
         .task(id: url) {
-            guard let url, loaded == nil, ImageCache.shared.cached(url, pixels: pixels) == nil else { return }
-            let image = await ImageCache.shared.image(url, pixels: pixels)
-            if !Task.isCancelled { loaded = image }
+            guard let url, loaded?.url != url else { return }
+            if let here = ImageCache.shared.cached(url, pixels: pixels) {
+                loaded = Loaded(url: url, image: here, fetched: false)
+                return
+            }
+            // The old picture stays until the new one is here.
+            guard let image = await ImageCache.shared.image(url, pixels: pixels), !Task.isCancelled else { return }
+            loaded = Loaded(url: url, image: image, fetched: true)
         }
     }
 }
