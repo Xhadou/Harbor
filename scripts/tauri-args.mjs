@@ -2,9 +2,8 @@
 
 // The Mac edition leaves its optional parts out of the native side as well as the
 // frontend (vite.config.ts reads the same HARBOR_EDITION). Plugins stay, and Silero speech
-// detection is built in (the Auto Sync playback path needs it); two
-// resource folders are struck from the bundle: the Android extension runtime, and
-// the stream blocker, which only the Windows webview loads (privacy.rs).
+// detection is built in (the Auto Sync playback path needs it); one
+// resource folder is struck from the bundle: the Android extension runtime.
 export function shouldBuildMacEdition(platform, args, env) {
   const command = args[0];
   return (
@@ -19,7 +18,7 @@ export function shouldBuildMacEdition(platform, args, env) {
 
 // A null in a merged config removes the key (JSON Merge Patch).
 const WITHOUT_UNUSED_RESOURCES = JSON.stringify({
-  bundle: { resources: { "resources/capstan/": null, "resources/harbor-stream-blocker/": null } },
+  bundle: { resources: { "resources/capstan/": null } },
 });
 
 // Cargo's own flags go after the `--` that ends the Tauri options.

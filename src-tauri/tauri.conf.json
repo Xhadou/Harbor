@@ -70,7 +70,6 @@
     "resources": {
       "fonts/*": "fonts/",
       "THIRD-PARTY-NOTICES.txt": "notices/",
-      "resources/harbor-stream-blocker/": "resources/harbor-stream-blocker/",
       "resources/capstan/": "resources/capstan/",
       "resources/moonshine/": "resources/moonshine/"
     },
