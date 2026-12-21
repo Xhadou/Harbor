@@ -69,6 +69,31 @@ public struct AddonCatalogue: Hashable, Sendable, Identifiable {
     }
 }
 
+/// A catalogue that can be searched, whichever way its manifest says so (search-addons.ts).
+struct SearchableCatalogue: Hashable, Sendable {
+    let addonId: String
+    let addon: String
+    let logo: String?
+    let base: String
+    let type: String
+    let catalogId: String
+
+    static func of(_ addons: [JSON.Object]) -> [SearchableCatalogue] {
+        addons.flatMap { a -> [SearchableCatalogue] in
+            guard let url = a.content("transportUrl"), let m = a.object("manifest"), let addonId = m.content("id") else { return [] }
+            return (m.array("catalogs") ?? []).compactMap(\.object).compactMap { c in
+                guard let type = c.content("type")?.nilIfBlank, let id = c.content("id")?.nilIfBlank, type.lowercased() != "addon_catalog",
+                      (c.array("extra") ?? []).contains(where: { $0["name"]?.text == "search" }) || c.strings("extraSupported")?.contains("search") == true else { return nil }
+                return SearchableCatalogue(addonId: addonId, addon: m.content("name") ?? addonId, logo: m.content("logo"), base: addonBase(url), type: type, catalogId: id)
+            }
+        }
+    }
+
+    func url(_ query: String) -> String { addonURL(base, "catalog/\(type)/\(catalogId)/search=\(query.queryEncoded).json") }
+    /// AIOMetadata's own search is long; the others' answers are cut shorter.
+    var isLong: Bool { ["com.aio.metadata", "aio-metadata"].contains(addonId.lowercased()) }
+}
+
 /// addon-url.ts `addonBaseUrl`: the address without its manifest. What follows a "?" stays: it
 /// can be the addon's sign-in.
 func addonBase(_ transportUrl: String) -> String {
