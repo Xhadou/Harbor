@@ -71,21 +71,27 @@ fn streams_a_torrent_seeded_on_this_mac() {
     });
     assert_eq!(stats(first)["streamLen"], swarm.files[0].bytes.len());
 
-    status("torrent_engine_pause").unwrap();
     let paused = || call("torrent_engine_list", json!({})).unwrap()[0]["paused"] == true;
-    assert!(paused());
     status("torrent_engine_pause").unwrap();
-    status("torrent_engine_resume").unwrap();
-    assert!(!paused());
+    assert!(paused());
+    // Already so, which is no error.
+    status("torrent_engine_pause").unwrap();
 
+    // Chosen while paused: librqbit can lose its only peer when files are chosen in the moment
+    // it lets go of a peer it has no use for.
     call(
         "torrent_engine_select_set",
         json!({ "infoHash": hash, "fileIdxs": [first, second] }),
     )
     .unwrap();
+    assert!(!paused());
     until("both episodes", 20, || {
         (stats(second)["finished"] == true).then_some(())
     });
+    status("torrent_engine_resume").unwrap();
+    status("torrent_engine_pause").unwrap();
+    status("torrent_engine_resume").unwrap();
+    assert!(!paused());
 
     let again = call(
         "torrent_engine_add",

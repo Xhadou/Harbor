@@ -2,6 +2,7 @@
 //! to itself: loopback only, its own directories and its own TMPDIR.
 #![allow(dead_code)]
 
+pub mod chromecast;
 pub mod seed;
 
 use std::collections::HashMap;
@@ -138,7 +139,7 @@ pub fn config() -> Value {
         "cacheDir": home().join("cache"),
         "downloadDir": home().join("downloads"),
         "ytDlp": home().join("yt-dlp"),
-        "isolated": true,
+        "isolated": true, "log": std::env::var_os("HARBOR_ENGINE_LOG").is_some(),
     })
 }
 
