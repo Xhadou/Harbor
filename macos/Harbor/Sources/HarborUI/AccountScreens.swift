@@ -325,16 +325,18 @@ struct PinView: View {
     @State private var wrong = false
     @State private var shake: CGFloat = 0
     @State private var waitMs = 0
+    /// A grown-up's PIN is asked for first, to leave a child's profile.
+    @State private var parents = false
     @FocusState private var focused: Bool
 
     var body: some View {
         VStack(spacing: 28) {
             Avatar(profile: profile, size: 72)
             VStack(spacing: 8) {
-                Text(tr("Enter {name}'s PIN", ["name": profile.name]))
+                Text(parents ? tr("Parent PIN") : tr("Enter {name}'s PIN", ["name": profile.name]))
                     .font(.system(size: 34, weight: .semibold))
                     .foregroundStyle(Theme.ink)
-                Text(tr("Profile is locked. Enter the 4-digit PIN to continue."))
+                Text(parents ? tr("A parent's PIN is needed to leave the kids profile.") : tr("Profile is locked. Enter the 4-digit PIN to continue."))
                     .font(Typeface.lead)
                     .foregroundStyle(Theme.inkMuted)
             }
@@ -365,6 +367,7 @@ struct PinView: View {
         .focused($focused)
         .onAppear {
             focused = true
+            parents = model.holdsParentPin(profile)
             waitMs = model.pinWaitMs(profile)
         }
         .onKeyPress(characters: .decimalDigits, phases: .down) { press in
@@ -410,6 +413,7 @@ struct PinView: View {
         let typed = digits
         switch model.tryPin(profile, typed) {
         case .right: break
+        case .next: withAnimation(Motion.quick) { parents = false; digits = "" }
         case .wrong:
             failed()
         case .wait(let ms):

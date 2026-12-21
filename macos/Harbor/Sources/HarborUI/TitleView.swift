@@ -14,6 +14,12 @@ final class TitleModel {
     var filmWatched = false
     var season = 1
     var opening: Opening?
+    var extras: TitleExtras?
+    var ratings: TitleRatings?
+    /// The film series it is part of.
+    var series: TmdbCollection?
+    var people: [PersonRef] = []
+    var related: [TitleRef] = []
 
     init(ref: TitleRef) { self.ref = ref }
 
@@ -36,6 +42,32 @@ final class TitleModel {
             failed = meta == nil
         }
         await refresh(model)
+        await more(model)
+    }
+
+    /// The cast, titles like it, its age rating and scores: what TMDB and the rating services add.
+    private func more(_ model: AppModel) async {
+        guard let m = meta, let b = model.browse, extras == nil else { return }
+        let kid = b.isKid
+        if !kid { Task { let r = await b.ratings(m); withAnimation(Motion.quick) { ratings = r } } }
+        guard let key = b.tmdbKey else {
+            withAnimation(Motion.quick) { people = kid ? [] : m.cast.map { PersonRef(number: 0, name: $0, photo: nil) } }
+            return
+        }
+        async let found = b.tmdb.extras(key, m, region: b.browsing.options.region, kidsOn: kid ? b.browsing.clock.today : nil)
+        async let part = b.browsing.series(of: m)
+        let x = await found
+        let like = await b.browsing.gate.allowed(x?.related ?? []).map(TitleRef.init)
+        withAnimation(Motion.quick) {
+            extras = x
+            if !kid { people = (x?.cast ?? []).prefix(30).compactMap { c in c.id.map { PersonRef(number: $0, name: c.name, photo: c.photo, note: c.character) } } }
+            if !kid, people.isEmpty { people = m.cast.map { PersonRef(number: 0, name: $0, photo: nil) } }
+            var seen = Set(people.map(\.id))
+            if people.first?.number != 0 { people = people.filter { seen.remove($0.id) != nil } }
+            related = like
+        }
+        let s = await part
+        if let s, s.parts.count > 1 { withAnimation(Motion.quick) { series = s } }
     }
 
     func refresh(_ model: AppModel) async {
@@ -62,11 +94,12 @@ final class TitleModel {
 }
 
 private extension TitleRef {
-    /// Details that arrived win; what the card already had fills what they lack.
+    /// Details that arrived win; what the card already had fills what they lack. The pictures stay
+    /// the card's: the page has grown out of them.
     func merging(_ card: TitleRef) -> TitleRef {
         var t = self
-        t.poster = t.poster ?? card.poster
-        t.background = t.background ?? card.background
+        t.poster = card.poster ?? t.poster
+        t.background = card.background ?? t.background
         t.logo = t.logo ?? card.logo
         return t
     }
@@ -79,13 +112,14 @@ struct TitleView: View {
     let active: Bool
     @State private var title: TitleModel
     @State private var viewport: CGSize = .zero
-    @State private var focus = -1
-    /// Right of Play, on a film: Mark watched.
-    @State private var onWatched = false
-    @State private var hovered: String?
+    @State private var nav = CardNav()
     @FocusState private var focused: Bool
 
     @State private var pastHero = false
+    @Environment(\.windowWidth) private var windowWidth
+
+    private var session: BrowseSession? { model.browse }
+    private var kid: Bool { model.active?.kid == true }
 
     init(model: AppModel, ref: TitleRef, active: Bool) {
         self.model = model
@@ -100,13 +134,11 @@ struct TitleView: View {
                     hero
                     bodyContent
                 }
+                .background(alignment: .top) { KeyScroller(nav: nav, proxy: proxy) }
             }
             .scrollIndicators(.automatic)
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > $0.containerSize.height * 0.55 } action: { _, past in
                 withAnimation(Motion.quick) { pastHero = past }
-            }
-            .onChange(of: focus) { _, f in
-                withAnimation(Motion.quick) { proxy.scrollTo(f < 0 ? "top" : "ep\(f)", anchor: .center) }
             }
         }
         .background(Theme.canvas)
@@ -124,11 +156,41 @@ struct TitleView: View {
         .onChange(of: active) { _, on in if on { Task { await title.refresh(model) } } }
         .onChange(of: model.playback == nil) { _, closed in if closed && active { Task { await title.refresh(model) } } }
         .onKeyPress(.escape) { model.back(); return .handled }
-        .onKeyPress(.upArrow) { move(-1) }
-        .onKeyPress(.downArrow) { move(1) }
+        .onKeyPress(.upArrow) { nav.move(dx: 0, dy: -1); return .handled }
+        .onKeyPress(.downArrow) { nav.move(dx: 0, dy: 1); return .handled }
         .onSideKeys(side)
-        .onKeyPress(.return) { activate(); return .handled }
+        .onKeyPress(.return) { if !nav.press() { playMain() }; return .handled }
+        .onAppear {
+            nav.lines = { [title] in lines(title) }
+            nav.onDwell = { [title] id in if id.row == "related", let t = title.related.first(where: { $0.id == id.item }) { model.browse?.rested(on: t) } }
+            nav.set(Self.play)
+        }
         .task { await title.load(model) }
+    }
+
+    private static let play = CardID(row: "top", item: "play")
+
+    private func lines(_ t: TitleModel) -> [CardNav.Line] {
+        var top = ["play"]
+        if t.ref.isMovie, t.meta != nil, !kid { top.append("watched") }
+        if session != nil, !kid { top.append("save") }
+        if !trailers.isEmpty { top.append("trailer") }
+        return [.init(row: "top", items: top), .init(row: "episodes", items: t.ref.isMovie ? [] : t.episodes.map(\.id), columns: 1),
+                .init(row: "cast", items: t.people.first?.number == 0 ? [] : t.people.map(\.id)), .init(row: "series", items: seriesFilms.map(\.id)),
+                .init(row: "related", items: t.related.map(\.id))]
+    }
+
+    /// Left and right step along a row; among the episodes, to the season before or after.
+    private func side(_ by: Int) -> KeyPress.Result {
+        if nav.focus?.row == "episodes" {
+            if let i = title.seasons.firstIndex(of: title.season), title.seasons.indices.contains(i + by) { pick(title.seasons[i + by], first: true) }
+        } else { nav.move(dx: by, dy: 0) }
+        return .handled
+    }
+
+    private func pick(_ season: Int, first: Bool = false) {
+        withAnimation(Motion.quick) { title.season = season }
+        if first, let e = title.episodes.first { nav.set(CardID(row: "episodes", item: e.id)) }
     }
 
     // MARK: Hero
@@ -171,35 +233,59 @@ struct TitleView: View {
     private var facts: some View {
         let m = title.meta
         let year = m?.releaseInfo ?? title.ref.releaseInfo
-        let parts: [String] = [year, (m?.genres ?? title.ref.genres).prefix(3).joined(separator: ", "), m?.runtime]
+        let parts: [String] = [year, (m?.genres ?? title.ref.genres).prefix(3).map(GenreNames.shown).joined(separator: ", "), m?.runtime]
             .compactMap { $0 }.filter { !$0.isEmpty }
         return HStack(spacing: 12) {
-            ForEach(parts, id: \.self) { Text($0) }
-            if let r = m?.imdbRating ?? title.ref.imdbRating, !r.isEmpty {
-                Text("IMDb \(r)")
+            if let r = title.extras?.rating {
+                Text(r).font(.system(size: 11, weight: .semibold)).padding(.horizontal, 6).frame(height: 19).background(Theme.fill, in: .rect(cornerRadius: 5)).transition(.opacity)
             }
+            ForEach(parts, id: \.self) { Text($0) }
+            if !kid { ForEach(scores, id: \.name) { s in Text("\(s.name) \(s.value)").foregroundStyle(Theme.ink.opacity(0.86)).transition(.opacity) } }
         }
         .font(.system(size: 13, weight: .medium))
         .foregroundStyle(Theme.inkMuted)
+        .lineLimit(1)
+    }
+
+    /// The scores there are, in the released app's order (hero-ratings.tsx).
+    private var scores: [(name: String, value: String)] {
+        let id = title.meta?.id ?? title.ref.id, r = title.ratings
+        let head = headScores(id: id, listed: title.meta?.imdbRating ?? (id.hasPrefix("tt") && title.ref.id.hasPrefix("tt") ? title.ref.imdbRating : nil), anime: nil, omdbImdb: r?.imdb, rt: r?.rtCritics)
+        var out: [(String, String)] = []
+        if let v = head.imdb { out.append(("IMDb", v)) }
+        if let v = head.rt { out.append(("Rotten Tomatoes", "\(v)%")) }
+        if let v = r?.rtAudience { out.append((tr("Audience"), "\(v)%")) }
+        if let v = r?.metacritic { out.append(("Metacritic", "\(v)")) }
+        if let v = r?.letterboxd { out.append(("Letterboxd", String(format: "%.1f", v))) }
+        if let v = r?.trakt { out.append(("Trakt", "\(v)%")) }
+        return out
+    }
+
+    /// Its trailers, best first, where something here can play one.
+    private var trailers: [Clip] {
+        guard model.trailer != nil, !kid else { return [] }
+        if let c = title.extras?.clips, !c.isEmpty { return c }
+        return (title.meta?.trailerStreams ?? []).filter { !$0.ytId.isEmpty }.map { Clip(ytId: $0.ytId, name: $0.title ?? title.ref.name, kind: "Trailer") }
     }
 
     private var actions: some View {
         HStack(spacing: 12) {
-            Button(action: playMain) {
-                Label(playLabel, systemImage: "play.fill")
+            ArtAction(id: Self.play, nav: nav, primary: true, title: playLabel, symbol: "play.fill", action: playMain)
+                .disabled(title.meta == nil && !title.ref.isMovie)
+            if title.ref.isMovie, let m = title.meta, !kid {
+                ArtAction(id: CardID(row: "top", item: "watched"), nav: nav, title: title.filmWatched ? tr("Watched") : tr("Mark watched"), symbol: title.filmWatched ? "checkmark" : "eye") { toggleFilm(m) }
+                    .transition(.opacity)
             }
-            .buttonStyle(OnArtButton(primary: true))
-            .compositingGroup() // the button casts the shadow, not its words
-            .lift(focus == -1 && !onWatched && active, width: 160)
-            .disabled(title.meta == nil && !title.ref.isMovie)
-            if title.ref.isMovie, let m = title.meta {
-                Button { toggleFilm(m) } label: {
-                    Label(title.filmWatched ? tr("Watched") : tr("Mark watched"),
-                          systemImage: title.filmWatched ? "checkmark" : "eye")
-                }
-                .buttonStyle(OnArtButton())
-                .lift(onWatched && active, width: 160)
-                .transition(.opacity)
+            if let session, !kid {
+                let saved = session.isSaved(title.ref)
+                ArtAction(id: CardID(row: "top", item: "save"), nav: nav, title: saved ? tr("In your library") : tr("Add to library"), symbol: saved ? "bookmark.fill" : "bookmark") { model.save(title.ref, !saved) }
+                    .contentTransition(.opacity)
+                    .animation(Motion.quick, value: saved)
+                    .contextMenu { CollectionsMenu(model: model, session: session, title: title.ref) }
+                    .transition(.opacity)
+            }
+            if !trailers.isEmpty {
+                ArtAction(id: CardID(row: "top", item: "trailer"), nav: nav, title: tr("Trailer"), symbol: "movieclapper") { model.trailer?(title.ref, trailers) }.transition(.opacity)
             }
             if title.failed {
                 Text(tr("Couldn't load this title.")).font(Typeface.body).foregroundStyle(Theme.inkMuted)
@@ -233,21 +319,55 @@ struct TitleView: View {
     // MARK: Body
 
     private var bodyContent: some View {
-        VStack(alignment: .leading, spacing: 40) {
+        let sizes = CardSizes(width: max(viewport.width, 400), windowWidth: windowWidth)
+        return VStack(alignment: .leading, spacing: 44) {
             if let d = title.meta?.description ?? title.ref.description, !d.isEmpty {
                 Text(d)
                     .font(.system(size: 15))
                     .foregroundStyle(Theme.ink.opacity(0.86))
                     .lineSpacing(3)
                     .frame(maxWidth: 720, alignment: .leading)
+                    .padding(.horizontal, Theme.pageInset)
             }
             if !title.ref.isMovie, title.meta != nil, !title.seasons.isEmpty {
-                episodesSection
+                episodesSection.padding(.horizontal, Theme.pageInset)
+            }
+            cast(sizes)
+            if seriesFilms.count > 1, let s = title.series {
+                TitleRow(model: model, session: session, nav: nav, row: "series", title: s.name, items: seriesFilms, sizes: sizes,
+                         all: kid ? nil : { model.open(.saga(Saga(id: s.id, name: s.name, backdrop: s.backdrop, count: s.parts.count)), from: nil) })
+                    .transition(.opacity)
+            }
+            if !title.related.isEmpty {
+                TitleRow(model: model, session: session, nav: nav, row: "related", title: kid ? tr("More to explore") : tr("More like this"), items: title.related, sizes: sizes).transition(.opacity)
+            }
+            if !kid, let session, !session.hasKey, title.meta != nil {
+                Text(tr("With a TMDB key, this page also has photos of the cast, their other work, and titles like this one."))
+                    .font(Typeface.body).foregroundStyle(Theme.inkSubtle).padding(.horizontal, Theme.pageInset)
             }
         }
-        .padding(.horizontal, Theme.pageInset)
         .padding(.top, 8)
         .padding(.bottom, 96)
+    }
+
+    private var seriesFilms: [TitleRef] { title.series?.parts.map(TitleRef.init) ?? [] }
+
+    /// Who is in it. Without TMDB they are names alone, and lead nowhere.
+    @ViewBuilder private func cast(_ sizes: CardSizes) -> some View {
+        if let first = title.people.first {
+            VStack(alignment: .leading, spacing: 14) {
+                RowHeading(title: tr("Cast"))
+                if first.number == 0 {
+                    Text(title.people.map(\.name).joined(separator: " · ")).font(Typeface.lead).foregroundStyle(Theme.inkMuted).padding(.horizontal, Theme.pageInset)
+                } else {
+                    Strip(row: "cast", items: title.people, nav: nav, cell: sizes.person, height: sizes.person + 10 + CardSizes.words, spacing: 20) { p, rect in
+                        model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo, aspect: 1, round: true) })
+                    } card: { p, _, lit in PersonCard(name: p.name, caption: p.note, photo: p.photo, width: sizes.person, lit: lit) }
+                }
+            }
+            .id("cast")
+            .transition(.opacity)
+        }
     }
 
     private var episodesSection: some View {
@@ -256,7 +376,7 @@ struct TitleView: View {
                 Text(tr("Episodes")).font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.ink)
                 Menu {
                     ForEach(title.seasons, id: \.self) { s in
-                        Button(seasonName(s)) { withAnimation(Motion.quick) { title.season = s; focus = -1 } }
+                        Button(seasonName(s)) { pick(s) }
                     }
                 } label: {
                     Text(seasonName(title.season))
@@ -270,9 +390,7 @@ struct TitleView: View {
                 .font(Typeface.small).foregroundStyle(Theme.inkSubtle)
                 .padding(.bottom, 8)
             LazyVStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(title.episodes.enumerated()), id: \.element.id) { i, v in
-                    episodeRow(v, index: i).id("ep\(i)")
-                }
+                ForEach(title.episodes, id: \.id) { v in episodeRow(v) }
             }
             .id(title.season)
             .transition(.opacity)
@@ -282,10 +400,11 @@ struct TitleView: View {
 
     private func seasonName(_ s: Int) -> String { s == 0 ? tr("Specials") : tr("Season {n}", ["n": s]) }
 
-    private func episodeRow(_ v: Video, index: Int) -> some View {
-        let lit = (focus == index && active) || hovered == v.id
+    private func episodeRow(_ v: Video) -> some View {
+        let id = CardID(row: "episodes", item: v.id), lit = nav.lit(id).on
         let seen = title.watched.contains(v.key)
         let partWay = title.place?.state?.videoId == v.id ? title.place?.progress : nil
+        let _ = nav.pressing(id) { play(v) }
         return Button { play(v) } label: {
             HStack(alignment: .top, spacing: 20) {
                 VStack(alignment: .leading, spacing: 6) {
@@ -328,10 +447,11 @@ struct TitleView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .onHover { hovered = $0 ? v.id : (hovered == v.id ? nil : hovered) }
+        .onHover { nav.hover(id, $0) }
+        .id(id.key)
         .animation(lit ? Motion.liftIn : Motion.liftOut, value: lit)
         .contextMenu {
-            if let m = title.meta {
+            if let m = title.meta, !kid {
                 Button(seen ? tr("Mark as unwatched") : tr("Mark watched")) {
                     Task {
                         if await model.setWatched(m, video: v, on: !seen) {
@@ -351,35 +471,11 @@ struct TitleView: View {
         return parts.joined(separator: " · ")
     }
 
-    private func move(_ by: Int) -> KeyPress.Result {
-        let count = title.ref.isMovie ? 0 : title.episodes.count
-        focus = min(max(focus + by, -1), count - 1)
-        return .handled
-    }
-
-    /// Between a film's two buttons; on a show, to the season before or after.
-    private func side(_ by: Int) -> KeyPress.Result {
-        withAnimation(Motion.quick) {
-            if title.ref.isMovie {
-                onWatched = by > 0 && title.meta != nil
-            } else if let i = title.seasons.firstIndex(of: title.season), title.seasons.indices.contains(i + by) {
-                title.season = title.seasons[i + by]
-                focus = min(focus, 0)
-            }
-        }
-        return .handled
-    }
-
     private func toggleFilm(_ m: Meta) {
         Task {
             let on = !title.filmWatched
             if await model.setWatched(m, video: nil, on: on) { withAnimation(Motion.quick) { title.filmWatched = on } }
         }
-    }
-
-    private func activate() {
-        if onWatched, let m = title.meta { return toggleFilm(m) }
-        if focus < 0 { playMain() } else if title.episodes.indices.contains(focus) { play(title.episodes[focus]) }
     }
 }
 

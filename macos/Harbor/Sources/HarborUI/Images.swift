@@ -71,7 +71,7 @@ public final class ImageCache: @unchecked Sendable {
     private func load(_ url: String, pixels: Int) async -> CGImage? {
         let path = file(url)
         var data = try? Data(contentsOf: path)
-        if data == nil, let remote = URL(string: url) {
+        if data == nil, let remote = URL(string: DevTmdb.address(url)) {
             guard let (body, response) = try? await session.data(from: remote),
                   (response as? HTTPURLResponse).map({ (200...299).contains($0.statusCode) }) ?? true, !body.isEmpty else { return nil }
             try? body.write(to: path, options: .atomic)
@@ -120,6 +120,7 @@ public struct RemoteImage: View {
         let fetched: Bool
     }
     @Environment(\.displayScale) private var scale
+    @Environment(\.artLive) private var live
 
     /// `width` and `height` in points: the picture is decoded for the larger side at this screen's scale.
     public init(_ url: String?, width: CGFloat, height: CGFloat, contentMode: ContentMode = .fill) {
@@ -129,7 +130,7 @@ public struct RemoteImage: View {
     }
 
     public var body: some View {
-        let ready = loaded?.image ?? url.flatMap { ImageCache.shared.cached($0, pixels: pixels) }
+        let ready = !live ? nil : loaded?.image ?? url.flatMap { ImageCache.shared.cached($0, pixels: pixels) }
         ZStack {
             if let ready {
                 Image(decorative: ready, scale: 1)
@@ -139,7 +140,8 @@ public struct RemoteImage: View {
                     .transition(loaded?.fetched != true ? .identity : .opacity.animation(.easeOut(duration: 0.25)))
             }
         }
-        .task(id: url) {
+        .task(id: live ? url : nil) {
+            guard live else { loaded = nil; return }
             guard let url, loaded?.url != url else { return }
             if let here = ImageCache.shared.cached(url, pixels: pixels) {
                 loaded = Loaded(url: url, image: here, fetched: false)
@@ -152,9 +154,15 @@ public struct RemoteImage: View {
     }
 }
 
+extension EnvironmentValues {
+    /// False far from what is on screen: pictures there are let go of until they are near again.
+    @Entry var artLive = true
+}
+
 /// Where this app keeps its files: its own, never the released app's.
 public enum AppPaths {
-    public static let bundleId = "app.harbor.mac.native"
+    /// A test build has an id, and with it storage, of its own.
+    public static let bundleId = Bundle.main.bundleIdentifier ?? "app.harbor.mac.native"
 
     public static var caches: URL {
         let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent(bundleId, isDirectory: true)

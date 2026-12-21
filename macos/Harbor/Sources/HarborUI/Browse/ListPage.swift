@@ -1,0 +1,358 @@
+import HarborKit
+import Observation
+import SwiftUI
+
+/// All of one thing: a genre, a country, a studio, or a row of another page in full.
+public enum ListPage: Hashable, Sendable {
+    /// `kind` is "movie" or "tv".
+    case filter(TitleFilter, kind: String)
+    case row(Place, key: String, title: String)
+}
+
+/// A grid's titles as they come, page after page.
+@MainActor
+@Observable
+final class GridModel {
+    private(set) var items: [TitleRef] = []
+    private(set) var loading = false
+    private(set) var done = false
+    private(set) var failure: BrowseFailure?
+    @ObservationIgnored private let grid: TitleGrid
+    @ObservationIgnored private var task: Task<Void, Never>?
+
+    init(_ grid: TitleGrid) { self.grid = grid }
+
+    func more() {
+        guard task == nil, !done else { return }
+        loading = true
+        task = Task { [weak self, grid] in
+            let shown = await grid.more()
+            guard let self else { return }
+            let had = items.count
+            if shown.items.count > had { items += shown.items.dropFirst(had).map(TitleRef.init) }
+            done = shown.done
+            failure = shown.failure
+            loading = false
+            task = nil
+            // A page can hold nothing new; the reader waits for one that does.
+            if !shown.done, shown.failure == nil, items.count == had { more() }
+        }
+    }
+}
+
+struct ListScreen: View {
+    let model: AppModel
+    let session: BrowseSession
+    let list: ListPage
+    let active: Bool
+
+    var body: some View {
+        switch list {
+        case .filter(let filter, let kind): FilterScreen(model: model, session: session, filter: filter, kind: kind, active: active)
+        case .row(let place, let key, let title): RowScreen(model: model, session: session, feed: session.feed(place), key: key, title: title, active: active)
+        }
+    }
+}
+
+/// The scroll view, keys, back button and fading top every page laid over a place has.
+struct UnderPage<Content: View>: View {
+    let model: AppModel
+    let nav: CardNav
+    let active: Bool
+    var focused: FocusState<Bool>.Binding
+    var lines: () -> [CardNav.Line]
+    @ViewBuilder let content: (CardSizes) -> Content
+    @State private var viewport: CGSize = .zero
+    @State private var scrolled = false
+    @Environment(\.windowWidth) private var windowWidth
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.vertical) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Color.clear.frame(height: 0).id("top")
+                    if viewport.width > 0 { content(CardSizes(width: viewport.width, windowWidth: windowWidth)) }
+                }
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+                .padding(.bottom, 72)
+                .background(alignment: .top) { KeyScroller(nav: nav, proxy: proxy) }
+            }
+            .scrollIndicators(.automatic)
+            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > 24 } action: { _, past in withAnimation(Motion.quick) { scrolled = past } }
+        }
+        .background(Theme.canvas)
+        .overlay(alignment: .top) { TopFade().opacity(scrolled ? 1 : 0) }
+        .overlay(alignment: .topLeading) { BackButton(action: model.back) }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
+        .cardKeys(nav, focused: focused, when: active, model: model, escape: model.back)
+        .onAppear { nav.lines = lines }
+    }
+}
+
+/// Words fade out under the top of a page before they reach the back button.
+struct TopFade: View {
+    var body: some View {
+        LinearGradient(stops: [.init(color: Theme.canvas, location: 0), .init(color: Theme.canvas.opacity(0.94), location: 0.62), .init(color: Theme.canvas.opacity(0), location: 1)],
+                       startPoint: .top, endPoint: .bottom)
+            .frame(height: 118)
+            .allowsHitTesting(false)
+    }
+}
+
+/// A row in full ("See all"). Its titles are the row's own, so what it has loaded is there at once.
+private struct RowScreen: View {
+    let model: AppModel
+    let session: BrowseSession
+    let feed: FeedModel
+    let key: String
+    let title: String
+    let active: Bool
+    @State private var nav = CardNav()
+    @FocusState private var focused: Bool
+
+    private var row: FeedModel.Row? { feed.rows.first { $0.key == key } }
+
+    var body: some View {
+        UnderPage(model: model, nav: nav, active: active, focused: $focused,
+                  lines: { [feed, key] in [.init(row: "grid", items: feed.rows.first { $0.key == key }?.items.map(\.id) ?? [], columns: columns)] }) { sizes in
+            let _ = remember(sizes.columns)
+            PageHeading(title: title, note: row?.kicker, under: true).padding(.bottom, 28)
+            TitleGridView(model: model, session: session, nav: nav, row: "grid", items: row?.items ?? [], sizes: sizes, loading: row?.hasMore == true, more: { feed.more(key) })
+        }
+        .onAppear { nav.onDwell = { id in if let t = row?.items.first(where: { $0.id == id.item }) { session.rested(on: t) } } }
+    }
+
+    private var columns: Int { shape.columns }
+    @State private var shape = GridShape()
+    private func remember(_ n: Int) { shape.columns = n }
+}
+
+/// How many cards the grid has side by side, for the arrow keys. Not observed: nothing is drawn from it.
+final class GridShape { var columns = 1 }
+
+/// Everything of a genre, a language, a studio (filter.tsx): what stands out in it, in rows, or all
+/// of it in one grid that can be sorted and narrowed.
+private struct FilterScreen: View {
+    let model: AppModel
+    let session: BrowseSession
+    let filter: TitleFilter
+    let active: Bool
+    @State private var kind: String
+    @State private var showsAll = false
+    @State private var sort = TitleSort.popular
+    @State private var genre: Int?
+    @State private var decade: Int?
+    @State private var feeds: [String: FeedModel] = [:]
+    @State private var grid: GridModel?
+    @State private var gridKey = ""
+    @State private var nav = CardNav()
+    @State private var shape = GridShape()
+    @FocusState private var focused: Bool
+
+    init(model: AppModel, session: BrowseSession, filter: TitleFilter, kind: String, active: Bool) {
+        self.model = model; self.session = session; self.filter = filter; self.active = active
+        _kind = State(initialValue: kind)
+    }
+
+    /// Shows have genres of their own, by other numbers.
+    private var asked: TitleFilter {
+        guard case .genre(_, let name) = filter else { return filter }
+        return (kind == "movie" ? Genres.movieId(name) : Genres.tvId(name)).map { .genre(id: $0, name: name) } ?? filter
+    }
+
+    private var kinds: [String] {
+        switch filter {
+        case .genre(_, let name): [Genres.movieId(name) != nil ? "movie" : nil, Genres.tvId(name) != nil ? "tv" : nil].compactMap { $0 }
+        case .studio, .runtime: ["movie"]
+        case .network: ["tv"]
+        case .year, .country, .language: ["movie", "tv"]
+        }
+    }
+
+    private var name: String {
+        switch filter {
+        case .genre(_, let n): GenreNames.shown(n)
+        case .year(let y): String(y)
+        case .runtime(let m): tr("{n} min", ["n": m])
+        case .studio(_, let n), .network(_, let n): n
+        case .country(let iso, let n): TileList.countryName(iso, n)
+        case .language(let iso, let n): Locale(identifier: Words.current.language).localizedString(forLanguageCode: iso).map { $0.prefix(1).uppercased() + $0.dropFirst() } ?? n
+        }
+    }
+
+    private var feed: FeedModel? { feeds[kind] }
+
+    var body: some View {
+        UnderPage(model: model, nav: nav, active: active, focused: $focused, lines: lines) { sizes in
+            let _ = (shape.columns = sizes.columns)
+            PageHeading(title: name, under: true)
+            controls.padding(.top, 22).padding(.bottom, 30)
+            if showsAll {
+                everything(sizes).transition(.opacity)
+            } else {
+                rows(sizes).id(kind).transition(.opacity)
+            }
+        }
+        .onAppear { open(); nav.onDwell = dwell }
+        .onChange(of: kind) { genre = nil; open() }
+        .onChange(of: [sort.rawValue, "\(genre ?? 0)", "\(decade ?? 0)", "\(showsAll)", kind]) { if showsAll { makeGrid() } }
+    }
+
+    private func open() {
+        if feeds[kind] == nil { feeds[kind] = FeedModel(session.browsing.titles(by: asked, kind: kind)) }
+        feeds[kind]?.start()
+    }
+
+    private func makeGrid() {
+        let key = "\(kind)|\(sort)|\(genre ?? 0)|\(decade ?? 0)"
+        guard key != gridKey else { return }
+        gridKey = key
+        let next = GridModel(session.browsing.grid(by: asked, kind: kind, sort: sort, genre: genre, decade: decade))
+        next.more()
+        withAnimation(Motion.quick) { grid = next }
+    }
+
+    private func dwell(_ id: CardID) {
+        let t = id.row == "grid" ? grid?.items.first { $0.id == id.item } : feed?.rows.first { $0.key == id.row }?.items.first { $0.id == id.item }
+        if let t { session.rested(on: t) }
+    }
+
+    private func lines() -> [CardNav.Line] {
+        showsAll ? [.init(row: "grid", items: grid?.items.map(\.id) ?? [], columns: shape.columns)]
+            : (feed?.rows ?? []).map { .init(row: $0.key, items: $0.items.map(\.id)) }
+    }
+
+    private var controls: some View {
+        HStack(spacing: 12) {
+            if kinds.count > 1 { PillPicker(kinds.map { ($0, $0 == "movie" ? tr("Movies") : tr("Shows")) }, value: $kind) }
+            PillPicker([(false, tr("Highlights")), (true, tr("Everything"))], value: $showsAll)
+            Spacer(minLength: 0)
+            if showsAll {
+                HStack(spacing: 8) {
+                    if !isGenre {
+                        ChoiceMenu(title: tr("Genre"), none: tr("Any genre"), options: (kind == "movie" ? Genres.movie : Genres.tv).map { ($0.id, GenreNames.shown($0.name)) }, value: $genre)
+                    }
+                    if !isYear { ChoiceMenu(title: tr("Decade"), none: tr("Any year"), options: decades, value: $decade) }
+                    SortMenu(options: TitleSort.allCases.map { ($0, SortNames.shown($0.label)) }, value: $sort)
+                }
+                .disabled(!session.hasKey)
+                .opacity(session.hasKey ? 1 : 0)
+                .transition(.opacity)
+            }
+        }
+        .padding(.horizontal, Theme.pageInset)
+        .animation(Motion.quick, value: showsAll)
+    }
+
+    private var isGenre: Bool { if case .genre = filter { true } else { false } }
+    private var isYear: Bool { if case .year = filter { true } else { false } }
+    private var decades: [(Int, String)] {
+        let now = session.browsing.clock.wall().year / 10 * 10
+        return stride(from: now, through: 1950, by: -10).map { ($0, "\($0)–\($0 + 9)") }
+    }
+
+    @ViewBuilder private func rows(_ sizes: CardSizes) -> some View {
+        if let feed {
+            switch feed.state {
+            case .loading:
+                VStack(alignment: .leading, spacing: 44) { ForEach(0..<3, id: \.self) { _ in RowPlaceholder(cell: sizes.poster, picture: sizes.poster * 1.5) } }
+            case .failed(let why): FailureNote(why: why, model: model, retry: feed.retry)
+            case .empty: PageNote(symbol: "film.stack", title: tr("Nothing here yet."), text: tr("Nothing matches. Try something else."))
+            case .ready:
+                VStack(alignment: .leading, spacing: 44) {
+                    ForEach(Array(feed.rows.enumerated()), id: \.element.id) { i, r in
+                        TitleRow(model: model, session: session, nav: nav, row: r.key, title: r.title, kicker: r.kicker, items: r.items, sizes: sizes, first: i < 2, more: { feed.more(r.key) })
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func everything(_ sizes: CardSizes) -> some View {
+        if let grid {
+            if let why = grid.failure, grid.items.isEmpty {
+                FailureNote(why: why, model: model, retry: grid.more)
+            } else if grid.done, grid.items.isEmpty {
+                PageNote(symbol: "film.stack", title: tr("Nothing here yet."), text: tr("Nothing matches. Try something else."))
+            } else {
+                TitleGridView(model: model, session: session, nav: nav, row: "grid", items: grid.items, sizes: sizes, loading: !grid.done, more: grid.more)
+                    .id(gridKey)
+                    .transition(.opacity)
+            }
+        }
+    }
+}
+
+/// Any of a list, or none: the picked one's name takes the place of the menu's.
+struct ChoiceMenu<Value: Hashable>: View {
+    let title: String
+    let none: String
+    let options: [(Value, String)]
+    @Binding var value: Value?
+
+    var body: some View {
+        Menu {
+            Button { value = nil } label: { check(none, value == nil) }
+            Divider()
+            ForEach(options, id: \.0) { o in Button { value = o.0 } label: { check(o.1, value == o.0) } }
+        } label: { MenuPill(text: options.first { $0.0 == value }?.1 ?? title, on: value != nil) }
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            .fixedSize()
+    }
+}
+
+struct SortMenu<Value: Hashable>: View {
+    let options: [(Value, String)]
+    @Binding var value: Value
+    var symbol: String? = "arrow.up.arrow.down"
+
+    var body: some View {
+        Menu {
+            ForEach(options, id: \.0) { o in Button { value = o.0 } label: { check(o.1, value == o.0) } }
+        } label: { MenuPill(text: options.first { $0.0 == value }?.1 ?? "", symbol: symbol) }
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .accessibilityLabel(symbol == nil ? tr("Source") : tr("Sort"))
+    }
+}
+
+@ViewBuilder private func check(_ text: String, _ on: Bool) -> some View {
+    if on { Label(text, systemImage: "checkmark") } else { Text(text) }
+}
+
+private struct MenuPill: View {
+    let text: String
+    var symbol: String?
+    var on = false
+    @State private var over = false
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if let symbol { Image(systemName: symbol).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.inkMuted) }
+            Text(text)
+            Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).foregroundStyle(on ? .black.opacity(0.6) : Theme.inkSubtle)
+        }
+        .font(.system(size: 13, weight: .medium))
+        .foregroundStyle(on ? Color.black : Theme.ink)
+        .padding(.horizontal, 14)
+        .frame(height: 34)
+        .background(on ? AnyShapeStyle(Theme.ink) : AnyShapeStyle(over ? Theme.fill : Theme.fillWell), in: .capsule)
+        .contentShape(Capsule())
+        .onHover { over = $0 }
+        .animation(Motion.quick, value: over)
+        .animation(Motion.quick, value: on)
+    }
+}
+
+/// The names of the ways to sort, which HarborKit gives in English.
+enum SortNames {
+    static func shown(_ s: String) -> String { Words.current.text(s) }
+    static let keys = [
+        trKey("Popular"), trKey("Top rated"), trKey("Newest"), trKey("Oldest"), trKey("Recent"), trKey("A-Z"), trKey("Year"), trKey("Popularity"), trKey("Rating"),
+    ]
+}

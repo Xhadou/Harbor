@@ -1,0 +1,285 @@
+import HarborKit
+import Observation
+import SwiftUI
+
+/// One profile looking for something to watch: its `Browsing` and what every page made from it
+/// shares. Made when the profile's Home opens and dropped when it leaves, so nothing of one
+/// profile is ever shown to the next.
+@MainActor
+@Observable
+final class BrowseSession {
+    @ObservationIgnored let profile: Profile
+    @ObservationIgnored let browsing: Browsing
+    @ObservationIgnored let settings: JSON.Object?
+    /// The addons' descriptors as the shelf holds them.
+    @ObservationIgnored let descriptors: [JSON.Object]
+    @ObservationIgnored let tmdbKey: String?
+    @ObservationIgnored let store: Store
+    /// The profile's keys for the rating services.
+    @ObservationIgnored var omdbKey: String?
+    @ObservationIgnored var mdblistKey: String?
+    @ObservationIgnored private let http: HTTPClient
+    @ObservationIgnored let tmdb: Tmdb
+    @ObservationIgnored let people: People
+    @ObservationIgnored let titles: TitleLibrary
+    @ObservationIgnored let collections: MyCollections
+    @ObservationIgnored let collectionRows: CollectionRows
+    @ObservationIgnored let trackers: Trackers
+    @ObservationIgnored let ids: IdBook
+    @ObservationIgnored private var feeds: [Place: FeedModel] = [:]
+
+    @ObservationIgnored private(set) lazy var search = SearchModel(self)
+    @ObservationIgnored private(set) lazy var calendar = CalendarModel(self)
+    @ObservationIgnored private(set) lazy var sagas = SagasModel(self)
+    @ObservationIgnored private(set) lazy var ranks = PeopleModel(self)
+    @ObservationIgnored let tiles: TileArt
+    /// What My Library is showing, kept while the profile is in use.
+    var libraryView: LibraryView
+    var libraryTab = LibraryTab.saved
+
+    enum LibraryState: Equatable { case loading, ready, failed }
+    private(set) var library = ProfileLibrary()
+    private(set) var libraryState = LibraryState.loading
+    /// The library's and history's ids under every name they go by here.
+    private(set) var savedIds: Set<String> = []
+    private(set) var watchedIds: Set<String> = []
+    @ObservationIgnored private var watched: Set<String>
+    /// The profile's own collections, newest change first.
+    private(set) var mine: [TitleCollection] = []
+
+    var hasKey: Bool { browsing.tmdb.hasKey }
+    var isKid: Bool { browsing.viewer.isKid }
+
+    init(profile: Profile, profiles: [Profile], settings: JSON.Object?, descriptors: [JSON.Object], tmdbKey: String?, watched: Set<String>,
+         model: AppModel, service: String) {
+        self.profile = profile
+        self.settings = settings
+        self.descriptors = descriptors
+        self.tmdbKey = tmdbKey
+        self.watched = watched
+        store = model.store
+        let http = DevTmdb.http
+        self.http = http
+        browsing = Browsing(profile: profile, settings: settings, tmdbKey: tmdbKey, http: http)
+        tmdb = Tmdb(http: http)
+        people = browsing.people(service: service, saved: FileStore("people"))
+        let points = WatchedPoints(settings: settings)
+        titles = TitleLibrary(profile: profile, profiles: profiles, settings: settings, vault: model.vault, stremio: model.stremio,
+                              gate: browsing.gate, point: { points.of(anime: animeId($0)) })
+        collections = MyCollections(model.store, profile: profile.syncId)
+        collectionRows = CollectionRows(model.store)
+        let main = profiles.first(where: \.isPrimary)?.syncId
+        trackers = Trackers(store: model.store, secrets: model.secrets, version: AppModel.version, primary: { main })
+        ids = IdBook()
+        tiles = TileArt(browsing)
+        libraryView = LibraryView(settings: settings)
+        watchedIds = watched
+        mine = profile.kid ? [] : collections.all
+    }
+
+    // MARK: Pages of rows
+
+    func feed(_ place: Place) -> FeedModel {
+        if let f = feeds[place] { return f }
+        let seen = SeenTitles(ids: watched)
+        let pinned = PinnedCatalogues(store)
+        let loader: RowsLoader = switch place {
+        case .movies: browsing.movies(lead: pinned.rows(.movies, browsing) + browsing.rows(.movies, collectionRows, collections), seen: seen)
+        case .shows: browsing.shows(lead: pinned.rows(.shows, browsing) + browsing.rows(.shows, collectionRows, collections))
+        case .anime: browsing.anime(addons: AddonCatalogue.of(descriptors), own: pinned.rows(.anime, browsing) + browsing.rows(.anime, collectionRows, collections))
+        case .kids: browsing.kids()
+        default: browsing.discover(store: store, profile: profile.syncId, seen: seen)
+        }
+        let f = FeedModel(loader)
+        feeds[place] = f
+        if place == .anime { shelves(into: f) }
+        return f
+    }
+
+    /// The profile's MyAnimeList and AniList, over Anime's own rows, where it is signed in there.
+    private func shelves(into feed: FeedModel) {
+        let id = profile.syncId
+        Task { [browsing, trackers] in
+            async let mal = trackers.session(id, .mal)
+            async let aniList = trackers.session(id, .aniList)
+            let (m, a) = await (mal, aniList)
+            guard m != nil || a != nil, let rows = try? await browsing.animeShelves(mal: m, aniList: a) else { return }
+            feed.lead(rows)
+        }
+    }
+
+    /// The pages most likely opened next, asked for once Home stands, so they open with their rows there.
+    func warm() async {
+        if isKid { feed(.kids).start(); return }
+        for place in [Place.movies, .shows, .discover] {
+            guard (try? await Task.sleep(for: .milliseconds(900))) != nil else { return }
+            feed(place).start()
+        }
+    }
+
+    // MARK: The library
+
+    func loadLibrary() async {
+        if libraryState == .failed { libraryState = .loading }
+        do {
+            take(try await titles.load())
+            libraryState = .ready
+        } catch is CancellationError {
+        } catch { if libraryState != .ready { libraryState = .failed } }
+        await learnIds()
+    }
+
+    private func take(_ next: ProfileLibrary) {
+        library = next
+        refreshIds()
+    }
+
+    private func refreshIds() {
+        var saved = Set<String>(), seen = watched
+        for e in library.saved { for id in e.ids { saved.insert(id); if let t = ids.tmdb(id) { saved.insert(t) } } }
+        for id in watched { if let t = ids.tmdb(id) { seen.insert(t) } }
+        if saved != savedIds { savedIds = saved }
+        if seen != watchedIds { watchedIds = seen }
+    }
+
+    /// TMDB's rows know a title by TMDB's number, the library and what was watched by its IMDb id:
+    /// both are looked up once and kept, so "Watched" and "in the library" show on either.
+    private func learnIds() async {
+        guard hasKey else { return }
+        let kinds = Dictionary((library.saved + library.history).map { ($0.id, $0.item.type) }) { a, _ in a }
+        let wanted = (library.saved.map(\.id) + Array(watched)).filter { $0.hasPrefix("tt") }.map { ($0, kinds[$0] ?? "movie") }
+        guard (try? await Task.sleep(for: .seconds(3))) != nil else { return }
+        if await ids.learn(wanted, from: browsing) { refreshIds() }
+    }
+
+    func isSaved(_ t: TitleRef) -> Bool { savedIds.contains(t.id) || (ids.imdb(t.id).map(savedIds.contains) ?? false) }
+
+    func isWatched(_ t: TitleRef) -> Bool { t.isMovie && (watchedIds.contains(t.id) || (ids.imdb(t.id).map(watchedIds.contains) ?? false)) }
+
+    func markedWatched(_ id: String, _ on: Bool) {
+        if on { watched.insert(id) } else { watched.remove(id) }
+        refreshIds()
+    }
+
+    enum SaveAnswer { case done, locked, failed }
+
+    func save(_ t: TitleRef, _ on: Bool) async -> SaveAnswer {
+        let known = await resolved(t)
+        var meta = Meta(id: known.id, type: known.type, name: known.name, poster: known.poster)
+        meta.imdbId = known.id.hasPrefix("tt") ? known.id : nil
+        do {
+            take(try await titles.set(meta, on: on))
+            if on { savedIds.insert(t.id) } else { savedIds.remove(t.id) }
+            return .done
+        } catch is TitleLibrary.Locked { return .locked } catch { return .failed }
+    }
+
+    // MARK: What a child may open
+
+    /// Titles found fit, under every id they go by.
+    @ObservationIgnored private var approved: Set<String> = []
+
+    /// Whether the Kids page itself shows it: its shelves are chosen for the child's age.
+    func offered(_ t: TitleRef) -> Bool {
+        guard isKid else { return true }
+        if approved.contains(t.id) { return true }
+        guard let f = feeds[.kids], f.hero.contains(where: { $0.id == t.id }) || f.rows.contains(where: { r in r.items.contains { $0.id == t.id } }) else { return false }
+        approved.insert(t.id)
+        return true
+    }
+
+    func fits(_ t: TitleRef) async -> Bool {
+        if offered(t) { return true }
+        guard await browsing.gate.allows(id: t.id, type: t.type) else { return false }
+        approved.insert(t.id)
+        return true
+    }
+
+    // MARK: Ids
+
+    /// The title under the id addons know it by. The card's picture and name stay.
+    func resolved(_ t: TitleRef) async -> TitleRef {
+        guard !t.id.hasPrefix("tt"), !t.id.hasPrefix("kitsu:") else { return t }
+        var out = t
+        defer { if approved.contains(t.id) { approved.insert(out.id) } }
+        if let known = ids.imdb(t.id) { out.id = known; return out }
+        guard let found = await browsing.addonId(of: t.id) else { return t }
+        ids.keep(t.id, found)
+        out.id = found
+        return out
+    }
+
+    /// The pointer or the keys rest on a card: what opening it needs is asked for now.
+    func rested(on t: TitleRef) {
+        Task { _ = await resolved(t) }
+        if let art = t.backdrop { ImageCache.shared.prefetch([art], pixels: ImageCache.bucket(TitleView.backdropWidth * 2)) }
+    }
+
+    func ratings(_ m: Meta) async -> TitleRatings? {
+        await Ratings.fetch(http, imdb: m.imdbId ?? m.id, movie: m.type == "movie", omdbKey: omdbKey, mdblistKey: mdblistKey)
+    }
+
+    // MARK: Collections
+
+    /// The pages whose rows a collection stands on are made again when next opened.
+    func refresh(_ pages: Set<CollectionRows.Page>) {
+        for p in pages { feeds[p == .movies ? .movies : p == .shows ? .shows : p == .anime ? .anime : .home] = nil }
+    }
+
+    func reloadCollections() { mine = isKid ? [] : collections.all }
+}
+
+/// Which IMDb id each TMDB number is, and the year of each title: found once and kept on disk.
+@MainActor
+final class IdBook {
+    private struct Entry: Codable { var tmdb: String?; var year: Int? }
+    private nonisolated static let file = "ids"
+    private let store = FileStore("ids")
+    private var byImdb: [String: Entry] = [:]
+    private var byOther: [String: String] = [:]
+
+    init() {
+        guard let text = store.string(Self.file), let kept = try? JSONDecoder().decode([String: Entry].self, from: Data(text.utf8)) else { return }
+        byImdb = kept
+        for (id, e) in kept { if let t = e.tmdb { byOther[t] = id } }
+    }
+
+    func tmdb(_ imdb: String) -> String? { byImdb[imdb]?.tmdb }
+    func imdb(_ other: String) -> String? { byOther[other] }
+    func year(_ id: String) -> Int? { byImdb[id]?.year }
+    func keep(_ other: String, _ id: String) {
+        byOther[other] = id
+        if id.hasPrefix("tt") { byImdb[id, default: Entry()].tmdb = other; save() }
+    }
+    func keepYears(_ years: [String: Int]) {
+        for (id, y) in years { byImdb[id, default: Entry()].year = y }
+        if !years.isEmpty { save() }
+    }
+
+    private func save() {
+        let copy = byImdb, store = store
+        Task.detached(priority: .utility) { if let d = try? JSONEncoder().encode(copy) { store.set(String(decoding: d, as: UTF8.self), for: Self.file) } }
+    }
+
+    /// Asks TMDB about the ids not known yet, a few at a time. True when something was learnt.
+    func learn(_ wanted: [(id: String, type: String)], from browsing: Browsing) async -> Bool {
+        let missing = wanted.filter { byImdb[$0.id]?.tmdb == nil }
+        var learnt = false
+        for start in stride(from: 0, to: missing.count, by: 4) {
+            if Task.isCancelled { break }
+            let found = await withTaskGroup(of: (String, BrowseTitle?).self) { group in
+                for w in missing[start..<min(start + 4, missing.count)] { group.addTask { (w.id, try? await browsing.title(imdb: w.id, type: w.type)) } }
+                var out: [(String, BrowseTitle?)] = []
+                for await f in group { out.append(f) }
+                return out
+            }
+            for case let (id, title?) in found {
+                byImdb[id] = Entry(tmdb: title.meta.id, year: title.meta.releaseInfo.flatMap { Int($0.prefix(4)) } ?? byImdb[id]?.year)
+                byOther[title.meta.id] = id
+                learnt = true
+            }
+        }
+        if learnt { save() }
+        return learnt
+    }
+}

@@ -1,0 +1,475 @@
+import HarborKit
+import SwiftUI
+
+/// The sizes every row and grid takes from the window: one place, so a placeholder is as tall as
+/// what replaces it.
+struct CardSizes: Equatable {
+    var available: CGFloat
+    var poster: CGFloat
+    var wide: CGFloat
+    var tile: CGFloat
+    var person: CGFloat
+    /// A grid across the page: its cards fill the width with no part of another.
+    var columns: Int
+    var gridPoster: CGFloat
+    var wideColumns: Int
+    var gridWide: CGFloat
+
+    static let words: CGFloat = 44
+    static let gridGap: CGFloat = 20
+
+    init(width: CGFloat, windowWidth: CGFloat) {
+        available = max(width - Theme.pageInset, 300)
+        poster = RowFit.fit(available: available, min: RowFit.posterMin, windowWidth: windowWidth).cell
+        wide = RowFit.fit(available: available, min: 260, windowWidth: windowWidth).cell
+        tile = RowFit.fit(available: available, min: 200, windowWidth: windowWidth).cell
+        person = RowFit.fit(available: available, min: 116, windowWidth: windowWidth).cell
+        let across = max(width - Theme.pageInset * 2, 260)
+        func grid(_ min: CGFloat, least: Int) -> (Int, CGFloat) {
+            let target = RowFit.target(min: min, windowWidth: windowWidth)
+            let n = max(least, Int(((across + Self.gridGap) / (target + Self.gridGap)).rounded()))
+            return (n, ((across - CGFloat(n - 1) * Self.gridGap) / CGFloat(n)).rounded(.down))
+        }
+        (columns, gridPoster) = grid(RowFit.posterMin, least: 2)
+        (wideColumns, gridWide) = grid(270, least: 2)
+    }
+}
+
+// MARK: Rows
+
+/// A row's name and what stands beside it, with a way to all of it.
+struct RowHeading: View {
+    let title: String
+    var kicker: String?
+    var addon: String?
+    var all: (() -> Void)?
+    @State private var over = false
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(title).font(Typeface.heading).foregroundStyle(Theme.ink)
+            if let kicker, !kicker.isEmpty {
+                Text(kicker).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
+            } else if let label = addonLabel(title: title, addon: addon) {
+                Text(label).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
+            }
+            Spacer(minLength: 12)
+            if let all {
+                Button(action: all) {
+                    HStack(spacing: 3) {
+                        Text(tr("See all"))
+                        Image(systemName: "chevron.forward").font(.system(size: 10, weight: .semibold))
+                    }
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(over ? Theme.ink : Theme.inkMuted)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .onHover { over = $0 }
+                .animation(Motion.quick, value: over)
+            }
+        }
+        .lineLimit(1)
+        .frame(height: 22)
+        .padding(.horizontal, Theme.pageInset)
+    }
+}
+
+/// Cards side by side with part of the next one in view. Tells the page which card is first in
+/// view, and asks for more as its end comes near.
+struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == String {
+    let row: String
+    let items: [Item]
+    let nav: CardNav
+    let cell: CGFloat
+    let height: CGFloat
+    var spacing = Theme.rowGap
+    var more: (() -> Void)?
+    let press: (Item, CGRect?) -> Void
+    @ViewBuilder let card: (Item, Int, Bool) -> Card
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            LazyHStack(alignment: .top, spacing: spacing) {
+                ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
+                    CardButton(id: CardID(row: row, item: item.id), nav: nav, press: { press(item, $0) }) { lit in card(item, i, lit) }
+                        .onAppear { if i >= items.count - 5 { more?() } }
+                }
+            }
+            .padding(.horizontal, Theme.pageInset)
+            .padding(.vertical, 18)
+        }
+        .scrollIndicators(.never)
+        .scrollClipDisabled()
+        .onScrollGeometryChange(for: Int.self) { g in
+            max(0, Int(((g.contentOffset.x + cell * 0.3) / (cell + spacing)).rounded(.down)))
+        } action: { _, first in nav.first[row] = first }
+        .frame(height: height + 36)
+        .padding(.vertical, -18)
+    }
+}
+
+private enum Reach { case near, between, far }
+
+/// Holds a row's place on the page. What is in it is built when it comes within a screen or so,
+/// and lets go of its pictures when it is far off again, so a long page costs what is near.
+struct RowSlot<Content: View>: View {
+    let id: String
+    let height: CGFloat
+    @ViewBuilder let content: () -> Content
+    @State private var reach = Reach.far
+    @State private var built = false
+
+    init(id: String, height: CGFloat, first: Bool = false, @ViewBuilder content: @escaping () -> Content) {
+        self.id = id
+        self.height = height
+        self.content = content
+        _reach = State(initialValue: first ? .near : .far)
+        _built = State(initialValue: first)
+    }
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Color.clear
+            if built { content().environment(\.artLive, reach != .far) }
+        }
+        .frame(height: height, alignment: .top)
+        .id(id)
+        .onGeometryChange(for: Reach.self) { g in
+            let f = g.frame(in: .scrollView(axis: .vertical)), page = g.bounds(of: .scrollView(axis: .vertical))?.height ?? 900
+            if f.maxY > -page * 0.7 && f.minY < page * 1.9 { return .near }
+            return f.maxY > -page * 1.4 && f.minY < page * 2.6 ? .between : .far
+        } action: { now in
+            // Between the two it stays as it was, so it isn't built and dropped at one edge.
+            if now == .between { return }
+            reach = now
+            if now == .near { built = true }
+        }
+    }
+}
+
+// MARK: Cards
+
+/// A Top 10 card: the place in the list, large, with the poster over its edge (top-rank-card.tsx).
+struct RankCard: View {
+    let title: TitleRef
+    let rank: Int
+    let width: CGFloat
+    let lit: Bool
+    var watched = false
+
+    static func cell(_ poster: CGFloat) -> CGFloat { (poster * 1.46).rounded() }
+
+    var body: some View {
+        let cell = Self.cell(width)
+        ZStack(alignment: .topTrailing) {
+            Text(verbatim: "\(rank)")
+                .font(.system(size: width * 1.32, weight: .black, design: .rounded))
+                .tracking(rank > 9 ? -width * 0.16 : 0)
+                .foregroundStyle(LinearGradient(colors: [Theme.ink.opacity(0.42), Theme.ink.opacity(0.1)], startPoint: .top, endPoint: .bottom))
+                .lineLimit(1)
+                .fixedSize()
+                .frame(width: cell, height: width * 1.5, alignment: .bottomLeading)
+                .offset(x: rank > 9 ? -width * 0.08 : 0, y: width * 0.16)
+                .accessibilityHidden(true)
+            PosterCard(title: title, width: width, lit: lit, watched: watched)
+        }
+        .frame(width: cell, height: width * 1.5 + 8 + CardSizes.words, alignment: .topTrailing)
+        .clipShape(Rectangle().inset(by: -24))
+    }
+}
+
+/// A picture as wide as a screen with its name under it: a collection, a saga.
+struct WideCard: View {
+    let name: String
+    var caption: String?
+    let art: String?
+    let width: CGFloat
+    let lit: Bool
+
+    var body: some View {
+        let height = (width * 9 / 16).rounded()
+        VStack(alignment: .leading, spacing: 8) {
+            RemoteImage(art, width: width, height: height)
+                .frame(width: width, height: height)
+                .background(Theme.elevated)
+                .clipShape(.rect(cornerRadius: Theme.cardRadius))
+                .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(.white.opacity(0.06), lineWidth: 0.5).blendMode(.plusLighter))
+                .lift(lit, width: width)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name).font(Typeface.cardTitle).foregroundStyle(lit ? Theme.ink : Theme.ink.opacity(0.92))
+                if let caption { Text(caption).font(Typeface.cardCaption).foregroundStyle(Theme.inkSubtle) }
+            }
+            .lineLimit(1)
+            .frame(width: width, height: CardSizes.words, alignment: .topLeading)
+            .belowLift(lit, width: width, height: height)
+        }
+    }
+}
+
+/// A person: a round picture, their name and what they are known for.
+struct PersonCard: View {
+    let name: String
+    var caption: String?
+    let photo: String?
+    let width: CGFloat
+    let lit: Bool
+
+    var body: some View {
+        VStack(spacing: 10) {
+            PersonPicture(name: name, photo: photo, width: width, height: width)
+                .clipShape(.circle)
+                .lift(lit, width: width)
+            VStack(spacing: 2) {
+                Text(name).font(.system(size: 13.5, weight: .medium)).foregroundStyle(lit ? Theme.ink : Theme.ink.opacity(0.92))
+                if let caption, !caption.isEmpty { Text(caption).font(Typeface.small).foregroundStyle(Theme.inkSubtle) }
+            }
+            .lineLimit(1)
+            .frame(width: width, height: CardSizes.words, alignment: .top)
+            .belowLift(lit, width: width, height: width)
+        }
+    }
+}
+
+/// Their photo, or their initials where there is none.
+struct PersonPicture: View {
+    let name: String
+    let photo: String?
+    let width: CGFloat
+    let height: CGFloat
+
+    var body: some View {
+        ZStack {
+            Theme.elevated
+            if let photo {
+                RemoteImage(photo, width: width, height: height * (width >= height ? 1.5 : 1))
+                    .frame(width: width, height: height, alignment: .top)
+            } else {
+                Text(initials).font(.system(size: width * 0.3, weight: .medium)).foregroundStyle(Theme.inkSubtle)
+            }
+        }
+        .frame(width: width, height: height)
+    }
+
+    private var initials: String { name.split(separator: " ").prefix(2).compactMap { $0.first.map(String.init) }.joined().uppercased() }
+}
+
+/// A coloured tile with a picture behind its name: a genre, a language, a country.
+struct TileCard: View {
+    let name: String
+    var note: String?
+    let art: String?
+    let hue: Double
+    let width: CGFloat
+    let lit: Bool
+
+    var body: some View {
+        let height = (width * 0.68).rounded()
+        let tone = Color(hue: hue, saturation: 0.55, brightness: 0.34)
+        ZStack(alignment: .bottomLeading) {
+            tone
+            RemoteImage(art, width: width, height: height)
+                .frame(width: width, height: height)
+                .opacity(0.8)
+            LinearGradient(stops: [.init(color: tone.opacity(0.95), location: 0), .init(color: tone.opacity(0.45), location: 0.55), .init(color: tone.opacity(0.05), location: 1)],
+                           startPoint: .bottomLeading, endPoint: .topTrailing)
+            VStack(alignment: .leading, spacing: 2) {
+                if let note { Text(note).font(Typeface.small).foregroundStyle(.white.opacity(0.7)) }
+                Text(name).font(.system(size: 20, weight: .semibold)).foregroundStyle(.white)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .padding(16)
+        }
+        .frame(width: width, height: height)
+        .clipShape(.rect(cornerRadius: Theme.cardRadius))
+        .lift(lit, width: width)
+    }
+
+    static func height(_ width: CGFloat) -> CGFloat { (width * 0.68).rounded() }
+}
+
+// MARK: While it loads
+
+/// Rows as they will stand, before what is in them is here. Still: a page that shimmers draws the
+/// eye to nothing.
+struct RowPlaceholder: View {
+    let cell: CGFloat
+    let picture: CGFloat
+    var count = 9
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Bar(width: 170, height: 13).frame(height: 22).padding(.leading, Theme.pageInset)
+            HStack(alignment: .top, spacing: Theme.rowGap) {
+                ForEach(0..<count, id: \.self) { _ in CardPlaceholder(width: cell, picture: picture) }
+            }
+            .padding(.leading, Theme.pageInset)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .clipped()
+        .accessibilityHidden(true)
+    }
+}
+
+struct CardPlaceholder: View {
+    let width: CGFloat
+    let picture: CGFloat
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            RoundedRectangle(cornerRadius: Theme.cardRadius).fill(Theme.elevated.opacity(0.55)).frame(width: width, height: picture)
+            Bar(width: width * 0.7, height: 10).frame(height: CardSizes.words, alignment: .top).padding(.top, 4)
+        }
+        .frame(height: picture + 8 + CardSizes.words, alignment: .top)
+    }
+}
+
+struct Bar: View {
+    let width: CGFloat
+    let height: CGFloat
+    var body: some View { Capsule().fill(Theme.elevated.opacity(0.7)).frame(width: width, height: height) }
+}
+
+// MARK: Words
+
+/// A page's name, where every page has it.
+struct PageHeading<Trailing: View>: View {
+    let title: String
+    var note: String?
+    /// A page laid over another has the way back above its name.
+    var under = false
+    @ViewBuilder var trailing: () -> Trailing
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 16) {
+            VStack(alignment: .leading, spacing: 5) {
+                Text(title).font(.system(size: 34, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(2)
+                if let note { Text(note).font(Typeface.lead).foregroundStyle(Theme.inkMuted).fixedSize(horizontal: false, vertical: true) }
+            }
+            Spacer(minLength: 0)
+            trailing()
+        }
+        .padding(.horizontal, Theme.pageInset)
+        .padding(.top, under ? 112 : 64)
+    }
+}
+
+extension PageHeading where Trailing == EmptyView {
+    init(title: String, note: String? = nil, under: Bool = false) { self.init(title: title, note: note, under: under) { EmptyView() } }
+}
+
+/// What a page says when it has nothing to show, and what can be done about it.
+struct PageNote: View {
+    let symbol: String
+    let title: String
+    let text: String
+    var action: (title: String, run: () -> Void)?
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Image(systemName: symbol).font(.system(size: 34, weight: .light)).foregroundStyle(Theme.inkSubtle).padding(.bottom, 4)
+            Text(title).font(.system(size: 20, weight: .semibold)).foregroundStyle(Theme.ink)
+            Text(text).font(Typeface.lead).foregroundStyle(Theme.inkMuted).frame(maxWidth: 440)
+            if let action { Button(action.title, action: action.run).buttonStyle(PillButton()).padding(.top, 6) }
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 72)
+        .padding(.horizontal, Theme.pageInset)
+        .transition(.opacity)
+    }
+}
+
+/// The app's quiet button: a fill, no border.
+struct PillButton: ButtonStyle {
+    var on = false
+    var large = false
+    @State private var over = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 13, weight: .medium))
+            .lineLimit(1)
+            .padding(.horizontal, 14)
+            .frame(height: large ? 36 : 30)
+            .foregroundStyle(on ? Color.black : Theme.ink)
+            .background(on ? AnyShapeStyle(Theme.ink) : AnyShapeStyle(over ? Theme.fillHover : Theme.fill), in: .capsule)
+            .opacity(configuration.isPressed ? 0.75 : 1)
+            .contentShape(Capsule())
+            .animation(Motion.quick, value: on)
+            .animation(Motion.quick, value: over)
+            .onHover { over = $0 }
+    }
+}
+
+/// One of a few, in a row of pills: the picked one's fill slides from pill to pill.
+struct PillPicker<Value: Hashable>: View {
+    let options: [(value: Value, label: String, count: Int?)]
+    @Binding var value: Value
+    @Namespace private var space
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(_ options: [(value: Value, label: String)], value: Binding<Value>) {
+        self.options = options.map { ($0.value, $0.label, nil) }
+        _value = value
+    }
+
+    init(counted options: [(value: Value, label: String, count: Int?)], value: Binding<Value>) {
+        self.options = options
+        _value = value
+    }
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(options, id: \.value) { o in
+                let on = o.value == value
+                Button { withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { value = o.value } } label: {
+                    HStack(spacing: 6) {
+                        Text(o.label)
+                        if let c = o.count { Text(verbatim: "\(c)").monospacedDigit().opacity(0.55) }
+                    }
+                    .font(.system(size: 13, weight: .medium))
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.horizontal, 14)
+                    .frame(height: 28)
+                    .foregroundStyle(on ? Color.black : Theme.inkMuted)
+                    .background { if on { Capsule().fill(Theme.ink).matchedGeometryEffect(id: "on", in: space) } }
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(3)
+        .background(Theme.fillWell, in: .capsule)
+    }
+}
+
+/// A search box inside a page.
+struct PageSearchField: View {
+    let prompt: String
+    @Binding var text: String
+    var focus: FocusState<Bool>.Binding
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.inkSubtle)
+            TextField("", text: $text, prompt: Text(prompt).foregroundStyle(Theme.inkSubtle))
+                .textFieldStyle(.plain)
+                .font(Typeface.body)
+                .focused(focus)
+            if !text.isEmpty {
+                Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.inkSubtle) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(tr("Clear search"))
+                    .transition(.opacity)
+            }
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 34)
+        .background(Theme.fillWell, in: .capsule)
+        .animation(Motion.quick, value: text.isEmpty)
+    }
+}

@@ -108,28 +108,10 @@ public struct HomeContent: Hashable, Sendable, Codable {
     }
 }
 
-/// The sidebar's places this stage has.
+/// The sidebar's places (Browse/Places.swift has their names and order).
 public enum Place: String, CaseIterable, Identifiable, Sendable {
-    case home, movies, shows, library
+    case home, discover, movies, shows, kids, anime, library, collections, calendar
     public var id: String { rawValue }
-
-    public var title: String {
-        switch self {
-        case .home: tr("nav.home")
-        case .movies: tr("nav.movies")
-        case .shows: tr("nav.shows")
-        case .library: tr("nav.library")
-        }
-    }
-
-    public var symbol: String {
-        switch self {
-        case .home: "house"
-        case .movies: "film"
-        case .shows: "tv"
-        case .library: "books.vertical"
-        }
-    }
 }
 
 /// What the sources list is for: a title, and the episode when it is a show.
@@ -141,17 +123,32 @@ public struct SourcesRequest: Hashable, Sendable {
     public var startMs: Int?
 }
 
-/// A page laid over the place: a title, or the sources of one of its videos.
+/// A page laid over the place: a title, the sources of one of its videos, or one of Browse's.
 public enum Page: Hashable, Sendable {
     case title(TitleRef)
     case sources(SourcesRequest)
+    case search
+    case list(ListPage)
+    case person(PersonRef)
+    case people
+    case saga(Saga)
+    case collection(String)
+}
+
+/// What a page grew out of: where that was in the window, and the picture it showed.
+public struct PageOrigin: Hashable, Sendable {
+    public var rect: CGRect
+    public var art: String?
+    /// The picture's height against its width: 1.5 for a poster.
+    public var aspect: CGFloat = 1.5
+    public var round = false
 }
 
 public struct PageEntry: Identifiable, Hashable, Sendable {
     public let id = UUID()
     public var page: Page
-    /// The card the title grew out of, in window coordinates: where it shrinks back to.
-    public var origin: CGRect?
+    /// The card the page grew out of: where it shrinks back to.
+    public var origin: PageOrigin?
 }
 
 /// What to play: a link for one video of a title, and where to start.
