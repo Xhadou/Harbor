@@ -81,6 +81,11 @@ public final class Player {
     public func set(_ property: String, _ value: String) { core.set(property, value) }
     public func command(_ args: [String]) { core.command(args) }
 
+    /// The same, with mpv's answer: nil when it did it, else why not.
+    public func run(_ args: [String]) async -> String? { await core.run(args) }
+    public func write(_ property: String, _ value: String) async -> String? { await core.write(property, value) }
+    public func listen(_ level: String) { core.listen(level) }
+
     /// A property as mpv formats it, for diagnostics; the UI reads `state`.
     public func property(_ name: String) async -> String? { await core.string(name) }
 

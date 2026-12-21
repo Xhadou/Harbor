@@ -25,7 +25,8 @@ public final class MPVCore: @unchecked Sendable {
     public static let observed = [
         "time-pos", "duration", "pause", "eof-reached", "paused-for-cache", "demuxer-cache-duration",
         "seeking", "idle-active", "speed", "volume", "mute", "track-list", "chapter-list",
-        "dwidth", "dheight", "path", "hwdec-current",
+        "dwidth", "dheight", "path", "hwdec-current", "width", "height", "video-params/gamma", "sub-delay", "audio-delay",
+        "ab-loop-a", "ab-loop-b",
     ]
 
     private static let log = Logger(subsystem: "Harbor", category: "mpv")
@@ -165,6 +166,33 @@ public final class MPVCore: @unchecked Sendable {
                 Self.log.warning("mpv set \(name, privacy: .public) failed: \(String(cString: mpv_error_string(status)), privacy: .public)")
             }
         }
+    }
+
+    /// `command` that says what came of it: nil, or mpv's reason.
+    public func run(_ args: [String]) async -> String? {
+        await withCheckedContinuation { done in
+            queue.async {
+                guard let h = self.handle else { return done.resume(returning: "closed") }
+                let status = Self.withCStrings(args) { mpv_command(h, $0) }
+                done.resume(returning: status < 0 ? String(cString: mpv_error_string(status)) : nil)
+            }
+        }
+    }
+
+    /// `set` that says what came of it: nil, or mpv's reason.
+    public func write(_ name: String, _ value: String) async -> String? {
+        await withCheckedContinuation { done in
+            queue.async {
+                guard let h = self.handle else { return done.resume(returning: "closed") }
+                let status = mpv_set_property_string(h, name, value)
+                done.resume(returning: status < 0 ? String(cString: mpv_error_string(status)) : nil)
+            }
+        }
+    }
+
+    /// How much mpv says: "warn" as a rule, "v" while the console is open.
+    public func listen(_ level: String) {
+        queue.async { if let h = self.handle { mpv_request_log_messages(h, level) } }
     }
 
     /// Reads a property as mpv formats it, for diagnostics. Mpv's own state reaches the UI by

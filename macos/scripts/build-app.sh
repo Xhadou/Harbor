@@ -29,6 +29,10 @@ cp "$bin" "$app/Contents/MacOS/Harbor Native"
 mkdir "$app/Contents/Resources/Strings"
 for f in "$pkg"/Strings/??.json; do cp "$f" "$app/Contents/Resources/Strings/"; done
 
+# Subtitles are drawn in Inter unless the profile picks another face.
+mkdir "$app/Contents/Resources/Fonts"
+cp "$repo"/android-tv/app/src/main/res/font/inter_{regular,bold}.ttf "$app/Contents/Resources/Fonts/"
+
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

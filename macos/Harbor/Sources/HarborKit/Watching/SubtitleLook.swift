@@ -25,6 +25,7 @@ public struct SubtitleLook: Hashable, Sendable {
     public var spacing = 0.0
     public var hideSdh = false
     public var liftsAboveControls = true
+    public var font = "inter"
 
     public init() {}
 
@@ -47,6 +48,30 @@ public struct SubtitleLook: Hashable, Sendable {
         spacing = between("subLineSpacing", -10, 50, spacing)
         hideSdh = s.bool("subHideSdh") ?? hideSdh
         liftsAboveControls = s.bool("subLiftAboveControls") ?? liftsAboveControls
+        font = s.string("subFontFamily") ?? font
+        if font.hasPrefix("custom:") {
+            let id = font.dropFirst(7)
+            let own = (s.array("customFonts") ?? []).first { $0["id"]?.string == String(id) }
+            customFont = own?["family"]?.string ?? own?["name"]?.string
+        }
+    }
+
+    var customFont: String?
+
+    /// The faces to choose from; the viewer's own fonts come after them.
+    public static let fonts: [(id: String, label: String)] = [
+        ("inter", trKey("Inter")), ("system", trKey("System")), ("rounded", trKey("Rounded")), ("serif", trKey("Serif")), ("arabic", trKey("Arabic")),
+    ]
+
+    /// The font mpv is asked for: Inter comes with the app, the others with every Mac.
+    var family: String {
+        switch font {
+        case "system": "Helvetica Neue"
+        case "rounded": "Arial Rounded MT Bold"
+        case "serif": "Times New Roman"
+        case "arabic": "Geeza Pro"
+        default: customFont ?? "Inter"
+        }
     }
 
     /// Everything but the place, which moves with the controls.
@@ -54,6 +79,7 @@ public struct SubtitleLook: Hashable, Sendable {
         let box = style == "box"
         return [
             ("sub-font-size", "32"),
+            ("sub-font", family),
             ("sub-scale", number(min(4, max(0.4, size / 32)))),
             ("sub-color", Self.color(color, opacity)),
             ("sub-border-color", Self.color(borderColor, opacity)),
