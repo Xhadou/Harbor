@@ -88,14 +88,14 @@ public enum AddonRanking {
         if special { rest = rest.map { $0 == 0x5C ? 0x2F : $0 } }
         let hasAuthority = rest.count >= 2 && rest[0] == 0x2F && rest[1] == 0x2F
         if !hasAuthority {
-            if !special { return "" }
+            if !special || scheme == "file" { return "" }
             // `http:example.com` is read as `http://example.com`, after any run of slashes.
             var i = 0
             while i < rest.count, rest[i] == 0x2F { i += 1 }
             rest = Array(rest[i...])
         } else {
             var i = 0
-            if special { while i < rest.count, rest[i] == 0x2F { i += 1 } } else { i = 2 }
+            if special, scheme != "file" { while i < rest.count, rest[i] == 0x2F { i += 1 } } else { i = 2 }
             rest = Array(rest[i...])
         }
         u = rest

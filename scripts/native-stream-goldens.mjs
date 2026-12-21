@@ -728,6 +728,40 @@ const modeGroup = [];
   add({ title: "no playable source" });
 }
 
+// Anime releases whose names carry a part or a franchise entry.
+const animeExtraGroup = [];
+{
+  const add = (title, extra = {}) => {
+    animeExtraGroup.push(corpus.length);
+    corpus.push({ addonId: "example.anime", addonName: "Anime", name: "Anime 1080p", title, infoHash: hex(40), ...extra });
+  };
+  add("[SubsPlease] JoJo's Bizarre Adventure - Stardust Crusaders - 05 (1080p) [ABCD1234].mkv");
+  add("JoJo Phantom Blood 01 1080p BluRay");
+  add("JoJo's Bizarre Adventure Battle Tendency ep 3 720p");
+  add("[Judas] JoJo no Kimyou na Bouken - Diamond is Unbreakable - 10 [1080p][HEVC].mkv");
+  add("JoJo Golden Wind - 12 1080p WEB-DL");
+  add("[ASW] Ougon no Kaze - 03 [1080p HEVC].mkv");
+  add("JoJo Stone Ocean 3 1080p Part 1");
+  add("JoJo Steel Ball Run 1 1080p");
+  add("[Erai-raws] Bleach - Sennen Kessen-hen - Ketsubetsu-tan - 03 [1080p][Multiple Subtitle].mkv");
+  add("Bleach Thousand-Year Blood War The Separation 03 1080p WEB-DL");
+  add("Bleach TYBW The Conflict - 05 1080p");
+  add("Bleach Soukoku-tan 05 1080p");
+  add("Bleach Thousand-Year Blood War Part 3 - 06 1080p");
+  add("Bleach Thousand Year Blood War Cour 2 E07 1080p");
+  add("Bleach Thousand-Year Blood War Season 2 Episode 5");
+  add("Bleach The Calamity - 04 1080p");
+  add("Bleach Kashin-tan 04 1080p");
+  add("[SubsPlease] Sousou no Frieren - 12 (1080p) [A1B2C3D4].mkv", { behaviorHints: { filename: "[SubsPlease] Sousou no Frieren - 12 (1080p) [A1B2C3D4].mkv", videoSize: 1300000000 } });
+  add("One Piece 1100 1080p", { description: "One.Piece.S21E1100.1080p.WEB.H264-GRP.mkv" });
+  add("[Erai-raws] One Piece - 1100 [1080p].mkv");
+  add("Naruto Shippuuden S01E500 720p");
+  add("Attack on Titan Season 4 Part 2 - 08");
+  add("Attack on Titan S04E08 1080p");
+  add("Attack on Titan 08 1080p BATCH");
+  add("[Anime Time] Spy x Family S02 Complete 1080p");
+}
+
 // ---------------------------------------------------------------------------------------------
 // Output shapes. Defaults are left out; the Swift test leaves them out the same way.
 // ---------------------------------------------------------------------------------------------
@@ -1099,4 +1133,338 @@ const ni = (v) => (typeof v === "number" && Number.isNaN(v) ? null : v);
     rxs.push({ p: source, f: flags, r: results });
   }
   write("streams-regex.json", { texts: TEXTS, rxs });
+}
+
+// --- titles, transport modes, custom filters, facts, sorting, identity ------------------------
+const parsedAll = corpus.map((s) => parseStream(s));
+{
+  const extra = ["Rocky", "Rocky 2", "Rocky II", "Rocky IV", "Rocky 4", "Part II", "Movie 3", "Toy Story", "Toy Story 3", "Apollo 13", "District 9", "Blade Runner", "Sharknado 2: The Second One", "Zootopia",
+    "Alien Romulus", "Alien 3", "Ocean's 12", "The Matrix Reloaded", "No. 5", "Number 9", "Chapter 2", "Part 3", "X", "V", "IV", "Fast & Furious 6", "Seven", "   ", "", "Café Society", "Café", "Cafe", "A B", "AB",
+    "the of and", "Movie #4", "Movie nº 2", "Movie № 7", "Movie Nr. 3", "Movie (2019) 2", "Movie Part 2", "Movie Volume 3", "Movie XI", "Movie 21", "Movie 1", "Movie 0", "Movie 02", "Movie ii", "Dr. Strangelove", "Star Wars: Episode V"];
+  const E = [...new Set([...MOVIES.map((m) => m[0]), ...SERIES.map((x) => x[0]), ...ANIME.map((a) => a[0]), ...extra])];
+  const P = [];
+  const pIndex = new Map();
+  const pi = (t) => {
+    if (!pIndex.has(t)) pIndex.set(t, P.push(t) - 1);
+    return pIndex.get(t);
+  };
+  const pairs = [];
+  const add = (e, p, py, ey) => pairs.push([E.indexOf(e), pi(p), nul(py), nul(ey), titleMatches(e, p, py ?? null, ey ?? null) ? 1 : 0, titleTokensPresent(e, p) ? 1 : 0]);
+  for (const g of groups) {
+    for (const i of pickN(g.indices, 3)) add(g.work.title, parsedAll[i].parsedTitle, parsedAll[i].year, g.work.year);
+    if (chance(0.3)) add(g.work.title, parsedAll[pick(pick(groups).indices)].parsedTitle, pick([null, 2010, 2020]), g.work.year);
+  }
+  for (let i = 0; i < 260; i++) {
+    const e = pick(E);
+    const pt = chance(0.5) ? pick(E) : parsedAll[int(0, parsedAll.length - 1)].parsedTitle;
+    add(e, pt, pick([null, 1999, 2010, 2019, 2020, 2024, 2025, 2026]), pick([null, 1999, 2010, 2019, 2020, 2024, 2025, 2026]));
+  }
+  for (const e of extra) for (const q of pickN(E.concat(extra), 6)) add(e, q, pick([null, 2020]), pick([null, 2020, 2021]));
+  write("streams-titles.json", { e: E, p: P, pairs });
+}
+
+{
+  const flagsOf = (raw, p) =>
+    (cachedMod.hasUncachedMarker(raw) ? 1 : 0) | (cachedMod.hasCachedMarker(raw) ? 2 : 0) | (cachedMod.hasDebridMarker(raw) ? 4 : 0) | (cachedMod.isP2pStream(p) ? 8 : 0) | (cachedMod.isP2pStream(raw) ? 16 : 0) |
+    (modeMod.hasDirectMediaEvidence(p) ? 32 : 0) | (modeMod.hasDirectMediaEvidence(raw) ? 64 : 0) | (cachedMod.isCached(p, ["rd"]) ? 128 : 0) | (cachedMod.isCached(p, ["tb", "rd", "ad"]) ? 256 : 0) | (cachedMod.isCached(p, []) ? 512 : 0) |
+    (modeMod.hasVideoFileExtension(raw.url) ? 1024 : 0);
+  const flags = corpus.map((raw, i) => flagsOf(raw, parsedAll[i]));
+  const subsets = [];
+  const MODES = ["p2p", "addons", "both", "weird", null];
+  const subsetPool = [...corpus.keys()];
+  for (let n = 0; n < 60; n++) {
+    const idx = n < 24 ? pickN([...modeGroup, ...pickN(subsetPool, 4)], int(4, 14)) : pickN(subsetPool, int(4, 14));
+    for (const mode of MODES) {
+      subsets.push([idx, mode, modeMod.filterStreamsByMode(idx.map((i) => parsedAll[i]), mode ?? undefined).map((x) => idx.find((i) => parsedAll[i] === x)), modeMod.filterStreamsByMode(idx.map((i) => corpus[i]), mode ?? undefined).map((x) => idx.find((i) => corpus[i] === x))]);
+    }
+  }
+  const ranges = ["https://a/b.mkv", "x.MP4?x", "x.mp4#f", "y.m3u8", "x.ts ", "  x.avi", "x.mkv.zip", "no", "", null, undefined, "x.3gp?", "x.mpeg", "x.m2ts#"].map((v) => [nul(v), modeMod.hasVideoFileExtension(v)]);
+  write("streams-modes.json", { flags: flags.join(","), subsets, ranges });
+}
+
+{
+  const RES_O = customFilters.RESOLUTION_OPTIONS, SRC_O = customFilters.SOURCE_OPTIONS, COD_O = customFilters.CODEC_OPTIONS, AUD_O = customFilters.AUDIO_OPTIONS;
+  const list = (opts) => (chance(0.5) ? undefined : chance(0.15) ? [] : pickN(chance(0.1) ? [...opts, "Foo"] : opts, int(1, 3)));
+  const filters = [];
+  for (let n = 0; n < 90; n++) {
+    const f = { id: `f${n}`, name: `Filter ${n}` };
+    const r = list(RES_O), so = list(SRC_O), c = list(COD_O), a = list(AUD_O);
+    if (r) f.resolution = r;
+    if (so) f.source = so;
+    if (c) f.codec = c;
+    if (a) f.audio = a;
+    if (chance(0.3)) f.requireHdr = chance(0.8);
+    if (chance(0.3)) f.cachedOnly = chance(0.8);
+    if (chance(0.4)) f.minSeeders = pick([null, 0, -1, 5, 30, 100, 2.5]);
+    if (chance(0.4)) f.maxSizeGb = pick([null, 0, 2, 10, 0.5, 1.5, -3, 1e-9]);
+    const idx = pickN([...corpus.keys()], 60);
+    filters.push({ f, sum: customFilters.summarizeFilter(f), empty: customFilters.isFilterEmpty(f), idx, m: idx.filter((i) => customFilters.matchesCustomFilter(parsedAll[i], f)) });
+  }
+  write("streams-filters.json", { filters });
+}
+
+{
+  const facts = [];
+  for (let i = 0; i < parsedAll.length; i += 5) {
+    const f = sourceFacts.sourceFacts(parsedAll[i]);
+    facts.push([i, f.quality, f.facts]);
+  }
+  const SIZES = [null, undefined, 0, -1, 1, 1023, 1024, 1048575, 1048576, 1572864, 1073741823, 1073741824, 1610612736, 1717986918, 5e11, 1.05e12, 1e15, 1e21, 0.5, 100 * 1048576, 1048576 * 1023.6, 1073741824 * 9.95, 1073741824 * 9.96, 1073741824 * 99.95];
+  const sizes = SIZES.map((v) => [nul(v), sourceFacts.formatSourceSize(v)]);
+  const channels = [];
+  for (const layout of ["mono", "Stereo", "5.1", "5.1(side)", "7.1.2", "unknown6", "unknown", "", null, undefined, "  Stereo ", "quad", "5.1(side)(x)", "Mono(x)", "unknown2", "UNKNOWN8", "7.1(wide)", "3.0", "2.1", "stereo-downmix"]) {
+    for (const count of [null, undefined, 0, 1, 2, 3, 6, 7, 8, 10, -1, 2.5]) channels.push([nul(layout), nul(count), trackLabels.channelLabel(layout, count)]);
+  }
+  const sorts = [];
+  for (let n = 0; n < 40; n++) {
+    const idx = pickN([...corpus.keys()], 14);
+    for (const order of ["default", "size-desc", "size-asc", "seeders-desc"]) {
+      const out = sourceSort.sortStreams(idx.map((i) => parsedAll[i]), order);
+      sorts.push([idx, order, out.map((x) => idx.find((i) => parsedAll[i] === x))]);
+    }
+  }
+  write("streams-facts.json", { facts, sizes, channels, sorts });
+}
+
+{
+  const keys = corpus.map((raw) => {
+    const k = identity.streamKey(raw);
+    return typeof k === "string" ? fnv(k) : "-";
+  });
+  const full = modeGroup.map((i) => {
+    const k = identity.streamKey(corpus[i]);
+    return [i, typeof k === "string" ? k : null];
+  });
+  write("streams-identity.json", { keys: keys.join(","), full });
+}
+
+// --- stream ids, episode files, addons, anime ---------------------------------------------------
+{
+  const METAS = ["tt0944947", "tt1234567", "tt", "kitsu:12345", "kitsu:43078", "kitsu:46903", "kitsu:1:2", "mal:5114", "anilist:21", "anidb:5", "tmdb:123", "tmdb:tv:456", "tmdb:movie:789", "custom:abc", "", "tt999:1:2", "kitsu:", "imdb:tt1", "tmdb:movie:", "mal:1"];
+  const IMDB = [null, "tt555", "xx1", "", "tt", "tt0944947"];
+  const KITSU_IDS = [undefined, undefined, undefined, "kitsu:43078:5", "kitsu:46903:12", "kitsu:100:3", "kitsu:43078:0", "kitsu:48015:1", "mal:77:2", ""];
+  const maybe = (p, v) => (chance(p) ? v : undefined);
+  const mkEpisode = () => {
+    if (chance(0.25)) return undefined;
+    const e = { season: int(0, 4), episode: int(1, 30) };
+    const img = maybe(0.5, pick(["tt555", "tt0944947", "xx9", ""]));
+    if (img !== undefined) e.imdbId = img;
+    if (chance(0.55)) e.imdbSeason = pick([0, 1, 2, 3, e.season]);
+    if (chance(0.55)) e.imdbEpisode = pick([1, 5, 13, 26, e.episode, e.episode + 12]);
+    const k = pick(KITSU_IDS);
+    if (k !== undefined) e.kitsuStreamId = k;
+    if (chance(0.15)) e.videoId = pick(["tt555:1:2", "custom-video", "kitsu:1:1", ""]);
+    return e;
+  };
+  const cases = [];
+  for (let n = 0; n < 340; n++) {
+    const meta = pick(METAS), ep = mkEpisode(), imdb = pick(IMDB), def = maybe(0.2, pick(["vid1", "", "tt555"]));
+    cases.push([meta, ep ?? 0, imdb, nul(def), streamIds.buildStreamIds(meta, ep, imdb, def)]);
+  }
+  const preferred = [];
+  for (let n = 0; n < 160; n++) {
+    const meta = pick(METAS), ep = mkEpisode(), imdb = pick(IMDB);
+    const ids = streamIds.buildStreamIds(meta, ep, imdb);
+    const more = chance(0.3) ? ["kitsu:12:1", ...ids] : chance(0.2) ? ["mal:2:3"] : ids;
+    const verified = chance(0.5);
+    preferred.push([meta, ep ?? 0, imdb, verified ? 1 : 0, more, nul(streamIds.preferredAnimeImdbStreamId(meta, ep, imdb, verified, more))]);
+  }
+  const unverified = [];
+  for (let n = 0; n < 80; n++) {
+    const meta = pick(METAS), ep = mkEpisode();
+    unverified.push([meta, ep ?? 0, nul(streamIds.unverifiedAnimeSeasonId(meta, ep))]);
+  }
+  const catalog = [];
+  for (let n = 0; n < 80; n++) {
+    const meta = pick(METAS), ep = mkEpisode();
+    const ids = chance(0.5) ? streamIds.buildStreamIds(meta, ep, null) : [`${meta}:${ep?.season}:${ep?.episode}`, ep?.videoId ?? "z"];
+    catalog.push([meta, ep ?? 0, ids, streamIds.catalogEpisodeStreamId(meta, ep, ids)]);
+  }
+  write("streams-ids.json", { cases, preferred, unverified, catalog });
+}
+
+{
+  const NAMES = [
+    "Show.S01E02.1080p.WEB.mkv", "Season 2/03.mkv", "S02/E03.mkv", "Season 02\\Episode 4.mp4", "E03.mkv", "03 - Title.mkv", "Show - 05 [1080p].mkv", "Show.1x04.mkv", "Show S01E01-E03.mkv", "Show S01E01E02.mkv", "readme.txt",
+    "Sample/sample.mkv", "Show.S02E10.720p.WEB.mkv", "Complete/Season 1/Show.S01E05.mkv", "Season 1/Episode 07.mkv", "season-3/ep12.avi", "S3/12 Title.mp4", "S1/001.mkv", "Season 1/2024.mkv", "Show/Season 4/Show.S04E01.mkv",
+    "Show/Season 4/02.mp4", "Show/S04/E02.mkv", "Show.S01E02-S01E04.mkv", "Show.S01E01-02.mkv", "Show.S01E02.mkv.part", "a//b///c.mkv", "/leading/slash/S01E01.mkv", "trailing/", "", "Season 1/", "Season 1/.mkv", "S01E01", "Show.S100E01.mkv",
+    "Show.Season.2.Episode.5.mkv", "Show 2x05 1080p.mkv", "Show.0205.mkv", "Show.S02.E05.mkv", "Show.S02.E05.E06.mkv", "SHOW.S02E05.MKV", "Season 02/EP 05.mkv", "Season 02/Ep.05.mkv", "Season 02/episode05.mkv", "Season 0/01.mkv",
+    "Extras/Season 1/01.mkv", "Show S01E10 - Title.m2ts", "Show.S01E10.mpeg", "Show.S01E10.3gp?x=1", "Show.S01E10.mkv#frag", "Show.S01E10.ts", "04.avi", "4.avi", "Season 3/0004.mkv", "Season 3/12345.mkv", "S03/E1234.mkv", "S003/E12.mkv",
+  ];
+  const spans = NAMES.map((n) => {
+    const sp = episodeFile.fileEpisodeSpan(n);
+    return [n, sp ? [sp.season, sp.episode, sp.episodeEnd, episodeSpan.episodeSpanLabel(sp)] : null];
+  });
+  const texts = [...NAMES, ...parsedAll.filter((_, i) => i % 7 === 0).map((p) => p.title ?? p.name ?? "").slice(0, 150)];
+  const textSpans = texts.map((t) => {
+    const sp = episodeSpan.parseEpisodeSpan(t);
+    return sp ? [sp.season, sp.episode, sp.episodeEnd] : 0;
+  });
+  const hints = () => (chance(0.1) ? undefined : { season: chance(0.9) ? int(1, 4) : null, episode: chance(0.9) ? int(1, 12) : null });
+  const matches = [];
+  for (let n = 0; n < 120; n++) {
+    const names = pickN(NAMES, int(1, 7));
+    const h = hints();
+    matches.push([names, h ?? 0, episodeFile.matchEpisodeFileIndex(names, h), h && h.season != null ? names.map((x) => episodeFile.correctedEpisodeFileIndex(names, int(0, names.length - 1), h)).length : 0]);
+  }
+  const isVideo = (n) => /\.(mkv|mp4|avi|mov|m4v|webm|ts)$/i.test(n);
+  const picks = [];
+  for (let n = 0; n < 140; n++) {
+    const files = pickN(NAMES, int(0, 6)).map((name) => ({ name, size: pick([0, 100, 5e8, 1e9, 1e9, 3e9]) }));
+    const h = hints();
+    const fileIdx = chance(0.5) ? undefined : int(-1, files.length);
+    const r = episodeFile.pickEpisodeFile(files, fileIdx, h, { name: (f) => f.name, size: (f) => f.size, isVideo });
+    picks.push([files.map((f) => [f.name, f.size]), nul(fileIdx), h ?? 0, r.ok ? files.indexOf(r.file) : r.code]);
+  }
+  const corrected = [];
+  for (let n = 0; n < 100; n++) {
+    const names = pickN(NAMES, int(1, 6));
+    const h = hints();
+    const chosen = int(-1, names.length);
+    corrected.push([names, chosen, h ?? 0, episodeFile.correctedEpisodeFileIndex(names, chosen, h)]);
+  }
+  const variants = [];
+  for (let n = 0; n < 160; n++) {
+    const t = pick(NAMES.concat(["Show S01E02", "show season 2 episode 5", "Show E05", "Show.Season.01.Ep.07", "Show s1e5", "S01 E05", "Show 105"]));
+    const season = chance(0.85) ? int(0, 4) : null;
+    const episode = int(1, 12);
+    variants.push([t, season, episode, episodeFile.episodeVariantMatch(t, season, episode) ? 1 : 0]);
+  }
+  write("streams-episodes.json", { spans, texts, textSpans, matches: matches.map((m) => m.slice(0, 3)), picks, corrected, variants });
+}
+
+{
+  const mk = (id, name, url, resources = ["stream"]) => ({ manifest: { ...(id === undefined ? {} : { id }), ...(name === undefined ? {} : { name }), resources }, transportUrl: url });
+  const addons = [
+    mk("com.stremio.torrentio.addon", "Torrentio", "https://torrentio.strem.fun/manifest.json"),
+    mk("community.comet", "Comet", "https://comet.elfhosted.com/x/manifest.json"),
+    mk("community.mediafusion", "MediaFusion", "https://mediafusion.elfhosted.com/manifest.json"),
+    mk("community.aiostreams", "AIOStreams", "https://aiostreams.example.com/stremio/uuid/manifest.json"),
+    mk("x", "AIO Streams Custom", "https://x.example/manifest.json", [{ name: "stream", types: ["movie"] }, "catalog"]),
+    mk("aiostatus", "AIOStatus", "https://status.example/manifest.json", ["stream"]),
+    mk("x2", "AIO Status", "https://y.example/manifest.json", ["catalog"]),
+    mk("x3", "stremio-status", "https://z.example/--status--/manifest.json", [{ name: "stream" }]),
+    mk("x4", "Stremio  Status", "https://z.example/a/manifest.json", []),
+    mk("org.stremio.local", "Local Files", "http://127.0.0.1:11470/local-addon/manifest.json", ["meta", "stream"]),
+    mk("other", "Other", "https://example.com/LOCAL-ADDON/manifest.json"),
+    mk("app.torbox.stremio", "TorBox", "https://stremio.torbox.app/x/manifest.json"),
+    mk("TorBox.Other", "TorBox", "https://stremio.torbox.app/manifest.json"),
+    mk(undefined, "No Id Addon", "https://noid.example:8443/manifest.json"),
+    mk("", "Empty Id", "https://empty.example/manifest.json"),
+    mk("  Spaced.Id  ", "Spaced", "https://spaced.example/manifest.json"),
+    mk("ID.Upper", undefined, "https://upper.example/manifest.json", [{ name: "meta" }, { name: "stream" }]),
+    mk("jackettio", "Jackettio", "https://jackettio.example/manifest.json", ["stream"]),
+    mk("cometish", "Not Comet But Cometary", "https://c.example/manifest.json"),
+    mk("torrentio-clone", "My Torrentio", "https://t.example/manifest.json"),
+    mk("mf", "MEDIAFUSION", "https://MF.example/manifest.json"),
+    mk("p", "Plain", "stremio://plain.example/manifest.json"),
+    mk(undefined, undefined, "not a url"),
+    mk("Cafe", "Café", "https://caf\u00e9.example/manifest.json"),
+  ];
+  const info = addons.map((a) => ({
+    fam: addonDetect.detectAddonFamily(a),
+    ranked: addonDetect.isAddonRanked(a),
+    status: addonDetect.isStatusOnlyAddon(a),
+    local: addonDetect.isStremioLocalAddon(a),
+    retired: addonDetect.isRetiredTorboxAddon(a),
+    key: addonPriority.addonKey(a),
+    declares: addonPriority.declaresStream(a),
+  }));
+  const ranks = [];
+  for (let n = 0; n < 40; n++) {
+    const idx = pickN([...addons.keys()], int(1, 8));
+    const prefs = pickN(info.map((i) => i.key), int(0, 5)).map((key) => ({ key }));
+    if (chance(0.2)) prefs.push({ key: "unknown.key" });
+    if (chance(0.1)) prefs.push(prefs[0] ?? { key: "dup" });
+    const fn = addonPriority.resolveAddonRanks(idx.map((i) => addons[i]), prefs);
+    ranks.push([idx, prefs.map((p) => p.key), fn ? idx.map((ai, k) => fn(k, addons[ai])) : null]);
+  }
+  const URLS = ["https://torrentio.strem.fun/manifest.json", "http://127.0.0.1:11470/x", "https://Example.COM:443/a", "https://example.com:8080/", "stremio://torrentio.strem.fun/x/manifest.json", "https://user:pw@host.example/p",
+    "http://[::1]:7000/x", "HTTPS://UPPER.Example/", "https://exa mple.com/", "not a url", "", "example.com/manifest.json", "//example.com/x", "https:/example.com", "https:example.com", "file:///etc/hosts", "mailto:a@b.c", "data:text/plain,hi",
+    "https://example.com?x=1", "https://example.com#x", "http://a.b:80/", "wss://x.y:443", "https://1.2.3.4/", "https://EXAMPLE.com./", "https://a_b.example/", "http://localhost:3000", "stremio://", "custom://Host.Example/x", "https://example.com:99999/",
+    "https://example.com:abc/", "  https://padded.example/x  ", "https://tab\t.example/", "https:\\\\back.example\\x", "http://a.b:0080/", "ws://x:80", "ftp://f.example:21/x", "ftp://f.example:2121/x", "https://@host.example/", "https://u@host.example:81/", "HTTP://X.Y:8080",
+    "https://xn--nxasmq6b.example/", "https://[2001:db8::1]:8443/x", "https://a.b/c?d=e#f", "https://a.b\\c", "//", "https://", "http://:80/", "custom:opaque", "custom:/path", "custom:///x", "s:x@y"];
+  const hosts = URLS.map((u) => [u, addonPriority.hostOf ? 0 : 0]);
+  hosts.length = 0;
+  const { hostOf } = await src("addons-store/reorder.ts");
+  for (const u of URLS) hosts.push([u, hostOf(u)]);
+  write("streams-addons.json", { addons, info, ranks, hosts });
+}
+
+// --- anime ---------------------------------------------------------------------------------------
+{
+  const { enhanceAnimeStreams } = await src("streams/anitomy.ts");
+  const TITLES = ["Sousou no Frieren", "Attack on Titan", "One Piece", "Spy x Family", "Dr. Stone", "Jujutsu Kaisen 2nd Season", "86 - Eighty Six", "Re:Zero kara Hajimeru Isekai Seikatsu", "Mob Psycho 100 III", "Kimetsu no Yaiba",
+    "Gintama°", "K-On!!", "[Oshi no Ko]", "Bleach - Sennen Kessen-hen", "Made in Abyss", "Fate stay night - Unlimited Blade Works", "Steins;Gate 0", "Boku no Hero Academia", "Hunter x Hunter (2011)", "Cowboy Bebop 1998"];
+  const AG = ["SubsPlease", "Erai-raws", "ASW", "EMBER", "Judas", "Anime Time", "Tsundere-Raws", "ToonsHub", "NC-Raws", "DKB", "Group With Space", "A_B", "x", ""];
+  const form = () => {
+    const t = pick(TITLES), g = pick(AG), ep = int(1, 1100), s = int(1, 4), h = hex(8).toUpperCase(), r = pick(["1080p", "720p", "480p", "2160p", "4K", "UHD"]);
+    const e2 = String(ep).padStart(2, "0");
+    return pick([
+      `[${g}] ${t} - ${e2} (${r}) [${h}].mkv`, `[${g}] ${t} S${s}E${e2} [${r}][HEVC].mkv`, `${t.replace(/ /g, ".")}.S0${s}E${e2}.${r}.WEB.H264-${g.replace(/\s/g, "")}.mkv`, `[${g}] ${t} - ${e2}v2 [${r}].mkv`,
+      `[${g}] ${t} [${e2}][${r}].mkv`, `[${g}] ${t} Season ${s} - ${e2} [WEB ${r} x264 AAC].mkv`, `${t} - ${e2}-${int(ep + 2, ep + 12)} [BATCH] ${r}`, `[${g}] ${t} (Batch) 2019 [${r}]`, `${t} Episode ${ep} - Some Title [${r}]`,
+      `[${g}] ${t} - ${e2} - Episode Title Here [${r}].mkv`, `${t} ${r} 2020 - ${e2}.mkv`, `[${g}][${t}][${e2}][${r}][HEVC]`, `[${g}] ${t} - ${ep} (1080p) [${h}].MKV`, `${t} - 2019 - S${s} - ${e2}.mp4`, `[${g}] ${t} COMPLETE ${r}`,
+      `${t}-${g.replace(/\s/g, "")}.mkv`, `${t}-12345.mkv`, `${t} - ${e2}.srt`, `[${g}]${t}-${e2}.avi`, `${t} 1999 ${e2}`, `${t} E${ep} ${r}`, `${t}.EP${ep}.${r}`, `[${g}] ${t} Season Pack ${r}`, `[${g}] ${t} - ${e2} [${h}] [${r}]`, `[${h}] ${t}`,
+      `${t}`, `[${g}]`, `[] x`, `- 01`, `${t} - 01 - 02 - 03`, `${t} 12-14 ${r}`, `${t} 1-12`, `${t} 0-999`, `${t} 1-1000`,
+    ]);
+  };
+  const raws = [];
+  for (let i = 0; i < 170; i++) {
+    const name = form();
+    const o = { addonId: "example.anime", addonName: "Anime" };
+    const where = int(0, 5);
+    if (where === 0) o.title = name;
+    else if (where === 1) o.behaviorHints = { filename: name };
+    else if (where === 2) {
+      o.name = "Anime 1080p";
+      o.description = `📄 ${name}\n💾 1.2GB`;
+    } else if (where === 3) {
+      o.title = `${name}\n👤 12 💾 1.4 GB`;
+      o.name = "Torrentio\n1080p";
+    } else if (where === 4) {
+      o.title = "x";
+      o.name = name;
+    } else {
+      o.title = `Some.Other.Name.S01E01.1080p-GRP\n${name}`;
+      o.behaviorHints = { bingeGroup: "x" };
+    }
+    if (chance(0.5)) o.infoHash = hex(40);
+    raws.push(o);
+  }
+  for (const i of animeExtraGroup) raws.push(JSON.parse(JSON.stringify(corpus[i])));
+  const enhanced = raws.map((r) => parseStream(JSON.parse(JSON.stringify(r))));
+  await enhanceAnimeStreams(enhanced);
+  const enhance = raws.map((r, i) => ({ r, o: parsedFields(enhanced[i]) }));
+
+  const animeIdx = [];
+  for (const g of groups) if (g.work.isAnime) animeIdx.push(...g.indices);
+  animeIdx.push(...animeExtraGroup);
+  const ENTRY = [null, ["JoJo's Bizarre Adventure: Stardust Crusaders"], ["Phantom Blood", "Battle Tendency"], ["Bleach: Thousand-Year Blood War"], ["Golden Wind", "Stone Ocean"], ["Steel Ball Run"], ["Diamond is Unbreakable"], []];
+  const partitions = [];
+  for (let n = 0; n < 60; n++) {
+    const idx = pickN(chance(0.5) ? animeExtraGroup.concat(pickN(animeIdx, 8)) : animeIdx, int(5, 16));
+    const ep = int(1, 30);
+    const valid = chance(0.7) ? [ep] : [ep, ep + 12, 0, -1, 2.5];
+    const coords = chance(0.5) ? null : pick([[[1, ep]], [[1, ep], [17, ep + 13]], [[2, ep]], [[4, ep], [1, ep]]]);
+    const part = chance(0.5) ? null : int(1, 4);
+    const titles = pick(ENTRY);
+    let drop;
+    try {
+      const r = animeCore.partitionByExactAnimeEpisode(idx.map((i) => parsedAll[i]), new Set(valid), coords ?? undefined, part ?? undefined, titles);
+      drop = r.drop.map((x) => idx.find((i) => parsedAll[i] === x));
+    } catch {
+      continue;
+    }
+    partitions.push([idx, valid, coords, part, titles, drop]);
+  }
+  const SPLIT = ["kitsu:43078:5", "kitsu:46903:1", "kitsu:48015:12", "kitsu:49444:0", "kitsu:49444:30", "kitsu:12:3", "kitsu:43078", "mal:1:2", "", null, undefined, "kitsu:43078:5x", "kitsu:0043078:5", "kitsu:43078:05", "kitsu:46903:99999999999"];
+  const split = SPLIT.map((id) => [nul(id), animeCore.splitAnimeStreamCoordinates(id)]);
+  const scoped = ["kitsu:1:5", "mal:77:12", "kitsu:1", "anilist:1:2", "", null, "kitsu:1:5:6", "mal:x:2", "kitsu:12:0012"].map((id) => [id, animeCore.animeAbsoluteFromScopedId(id)]);
+  const pairs = [];
+  const NV = [undefined, null, 0, 1, 2, 5, 2.5, -1, 100];
+  for (let n = 0; n < 60; n++) {
+    const e = { season: pick(NV), episode: pick(NV), imdbSeason: pick(NV), imdbEpisode: pick(NV) };
+    pairs.push([e, animeCore.animeCoordPairs(e)]);
+  }
+  write("streams-anime.json", { enhance, partitions, split, scoped, pairs });
 }
