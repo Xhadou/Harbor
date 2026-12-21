@@ -518,7 +518,6 @@ export function AddonsView({ active = true }: { active?: boolean }) {
               installedIds={installedIds}
               onOpen={openAddonDetail}
               onCategorySelect={goToCategory}
-              authKey={authKey}
               onRefetch={refetch}
             />
           ) : tab === "browse" ? (

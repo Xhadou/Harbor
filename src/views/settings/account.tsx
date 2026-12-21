@@ -1,6 +1,7 @@
 import { SoftDiv } from "@/components/soft-swap";
 import { SettingGroup } from "./kit";
 import { useSettings } from "@/lib/settings";
+import { useAuth } from "@/lib/auth";
 import { useEffect, useState } from "react";
 import { Info, Link2 } from "./icons";
 import { useT } from "@/lib/i18n";
@@ -315,6 +316,7 @@ function ProfilesTab() {
 
 function StremioTab({ manage, own }: { manage: boolean; own: boolean }) {
   const t = useT();
+  const { authKey } = useAuth();
   return (
     <>
       {manage && (
@@ -334,7 +336,7 @@ function StremioTab({ manage, own }: { manage: boolean; own: boolean }) {
       >
         <StremioCard showBorrowed={manage} />
       </Section>
-      {(manage || own) && (
+      {authKey && (manage || own) && (
         <Section
           title={t("Synced addons")}
           subtitle={t(

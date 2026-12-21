@@ -41,16 +41,6 @@ export function SyncedAddonsCard() {
     if (authKey && addons == null) void sync();
   }, [authKey]);
 
-  if (!authKey) {
-    return (
-      <SettingRow
-        icon={<Puzzle size={18} strokeWidth={2} />}
-        label={t("Your collection")}
-        desc={t("Sign in to Stremio first. Your installed addons sync from there.")}
-      />
-    );
-  }
-
   const count = addons?.length ?? null;
   const MAX_VISIBLE = 4;
 
