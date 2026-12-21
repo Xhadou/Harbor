@@ -23,7 +23,9 @@ final class VideoRenderer: @unchecked Sendable {
         var attributes: [CGLPixelFormatAttribute] = [
             kCGLPFAOpenGLProfile, CGLPixelFormatAttribute(kCGLOGLPVersion_3_2_Core.rawValue),
             kCGLPFAAccelerated, kCGLPFADoubleBuffer,
-            kCGLPFAColorSize, CGLPixelFormatAttribute(64), kCGLPFAColorFloat,
+            // 8 bits, as the current app uses outside HDR. Core Animation reads a float
+            // surface as linear light, which would encode mpv's output a second time.
+            kCGLPFAColorSize, CGLPixelFormatAttribute(24),
             kCGLPFAAllowOfflineRenderers,
             CGLPixelFormatAttribute(0),
         ]
