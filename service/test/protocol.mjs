@@ -64,6 +64,25 @@ const sql = (text) => {
     throw e;
   }
 };
+const rowsOf = (query) =>
+  JSON.parse(
+    execFileSync(
+      "npx",
+      [
+        "wrangler",
+        "d1",
+        "execute",
+        "harbor-service",
+        "--local",
+        "--persist-to",
+        DB_DIR,
+        "--json",
+        "--command",
+        query,
+      ],
+      { cwd: new URL("..", import.meta.url).pathname, stdio: "pipe" },
+    ).toString(),
+  )[0].results;
 const name = `tester${Date.now() % 1e6}`;
 if (process.env.BASE_NO_KEY) {
   const noKey = process.env.BASE_NO_KEY;
@@ -1427,6 +1446,75 @@ if (process.env.ADMIN_KEY) {
   });
   ok("the added word blocks a name", s === 422, d);
   await call("/themes/api/admin/blocked", { remove: ["zzzquux"] }, admin, "PUT");
+}
+// ---- deleting an account: its owner, with the password, and nothing of it left behind
+{
+  const gone = "/themes/api/auth/delete-account";
+  const id = buddy.user.id;
+  await call(
+    "/sync/v1/push",
+    { writes: [{ key: "account:profiles", baseRev: 0, value: { profiles: [] } }] },
+    buddy.token,
+  );
+  await call(`${A}/report`, { handle: friendName, reason: "spam" }, outsider.token);
+  [s, d] = await call(gone, { password: "longenough1" });
+  ok("deleting an account needs sign-in", s === 401, d);
+  [s, d] = await call(gone, { password: "wrong-password" }, buddy.token);
+  ok(
+    "a wrong password deletes nothing, and is not mistaken for signed out",
+    s === 403 && d.error === "bad_credentials",
+    d,
+  );
+  [s, d] = await call(gone, {}, buddy.token);
+  ok("nor does no password", s === 409 || s === 403, d);
+  [s, d] = await call("/themes/api/identity/api/me", null, buddy.token);
+  ok("the account is still there", s === 200 && d.user.id === id, d);
+  [s, d] = await call(gone, { password: "longenough1" }, buddy.token);
+  ok("the owner deletes the account", s === 200 && d.ok === true, d);
+  [s, d] = await call("/themes/api/identity/api/me", null, buddy.token);
+  ok("its access token stops at once", s === 401 && d.error === "auth_required", d);
+  [s, d] = await call("/sync/v1/state", null, buddy.token);
+  ok("another device is told it is signed out, not that the account is empty", s === 401, d);
+  [s, d] = await call(
+    "/sync/v1/push",
+    { writes: [{ key: "account:profiles", baseRev: 0, value: { profiles: [] } }] },
+    buddy.token,
+  );
+  ok("and can store nothing more", s === 401, d);
+  [s, d] = await call("/themes/api/identity/api/token/refresh", { refresh: buddy.refresh });
+  ok("its sessions are over", s === 401 && d.error === "refresh_invalid", d);
+  [s, d] = await call("/themes/api/identity/api/login", {
+    username: friendName,
+    password: "longenough1",
+  });
+  ok("it cannot sign in", s === 401 && d.error === "bad_credentials", d);
+  [s, d] = await call(`${A}/u/${friendName}`);
+  ok("its page is gone", s === 404, d);
+  [s, d] = await call(`${A}/friends`, null, recovered.token);
+  ok(
+    "it is on nobody's friends list",
+    s === 200 && !d.friends.some((f) => f.handle === friendName.toLowerCase()),
+    d,
+  );
+  [s, d] = await call("/themes/api/identity/api/me", null, outsider.token);
+  ok("other accounts are untouched", s === 200, d);
+  if (DB_DIR) {
+    const left = rowsOf(
+      `SELECT (SELECT COUNT(*) FROM users WHERE id = '${id}')
+        + (SELECT COUNT(*) FROM docs WHERE account = '${id}')
+        + (SELECT COUNT(*) FROM sessions WHERE account = '${id}')
+        + (SELECT COUNT(*) FROM profiles WHERE account = '${id}')
+        + (SELECT COUNT(*) FROM activity WHERE account = '${id}')
+        + (SELECT COUNT(*) FROM friends WHERE a = '${id}' OR b = '${id}')
+        + (SELECT COUNT(*) FROM shares WHERE sender = '${id}' OR recipient = '${id}')
+        + (SELECT COUNT(*) FROM notifications WHERE account = '${id}' OR actor = '${id}')
+        + (SELECT COUNT(*) FROM moderation WHERE account = '${id}')
+        + (SELECT COUNT(*) FROM reports WHERE body LIKE '%${id}%' OR json_extract(body, '$.handle') = '${friendName.toLowerCase()}') AS n,
+        (SELECT COUNT(*) FROM reports WHERE kind = 'profile') AS reports`,
+    )[0];
+    ok("no row names the account any more", left.n === 0, left);
+    ok("the report it sent stays, unsigned", left.reports > 0, left);
+  } else console.log("SKIP rows left after a deletion (set LOCAL_DB_DIR)");
 }
 // Last, because it uses up the sign-in allowance for this address.
 for (let i = 0; i < 12; i += 1)

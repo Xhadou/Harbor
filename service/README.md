@@ -8,6 +8,11 @@ apps use it for Harbor sign-in, profile sync, bug reports and a few launch-time 
   access tokens and rotating refresh tokens kept per device. Same paths and answers the apps
   used before, so they only needed a new address (`/identity/api/*`, `/auth/*`, with or without
   a `/themes/api` prefix).
+- Deleting an account: `POST /auth/delete-account`, signed in, with the same password proof as a
+  sign-in. A wrong password is 403 `bad_credentials`, not 401, so an app does not take it for an
+  ended session. Everything stored for the account goes in one batch (`src/removal.ts`, which the
+  operator's `delete` uses too), and an access token still in its hour stops working with it. Deploy
+  the service before releasing an app with the button: an older one answers 404.
 - Sync: `/sync/v1/state` and `/sync/v1/push`, every section the apps know
   (`src/lib/profile-sync/types.ts`). Most documents are sealed by the apps before they arrive.
 - `/v1/reports` (bug reports, attachments are not kept), `/v1/feedback`,

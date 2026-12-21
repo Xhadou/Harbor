@@ -116,9 +116,10 @@ async function applyWrite(env: Env, account: string, w: Write) {
     // the empty document, so a clear made elsewhere is not silently undone.
     if (w.baseRev !== 0) return conflict(env, account, w.key);
     const r = await env.DB.prepare(
-      "INSERT INTO docs (account, key, rev, at, value) VALUES (?, ?, 1, ?, ?) ON CONFLICT DO NOTHING",
+      // The account may have been deleted since the request was let in.
+      "INSERT INTO docs (account, key, rev, at, value) SELECT id, ?, 1, ?, ? FROM users WHERE id = ? ON CONFLICT DO NOTHING",
     )
-      .bind(account, w.key, at, value)
+      .bind(w.key, at, value, account)
       .run();
     return r.meta.changes ? { key: w.key, ok: true, rev: 1 } : conflict(env, account, w.key);
   }

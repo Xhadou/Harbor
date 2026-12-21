@@ -1,4 +1,5 @@
 import { checkUsername } from "./moderation";
+import { accountRemoval, reportRemoval } from "./removal";
 import {
   type Env,
   HttpError,
@@ -114,8 +115,19 @@ export async function accessToken(env: Env, account: string, sid: string): Promi
   return `v1.${payload}.${await sign(key, `v1.${payload}`)}`;
 }
 
-/** The account a request is signed in as; 401 when the token is absent, forged or past its end. */
+/**
+ * The account a request is signed in as; 401 when the token is absent, forged or past its end, or
+ * the account has been deleted: a token lives for an hour, and a device still holding one would
+ * otherwise go on storing things for an account that is gone.
+ */
 export async function accountOf(request: Request, env: Env): Promise<string> {
+  const account = await claimedAccount(request, env);
+  const row = await env.DB.prepare("SELECT 1 AS x FROM users WHERE id = ?").bind(account).first();
+  if (!row) throw new HttpError(401, "auth_required");
+  return account;
+}
+
+async function claimedAccount(request: Request, env: Env): Promise<string> {
   const key = tokenKey(env);
   const header = request.headers.get("Authorization") ?? "";
   const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
@@ -409,5 +421,28 @@ export async function changePassword(request: Request, env: Env): Promise<Respon
     throw new HttpError(401, "bad_credentials");
   }
   await storeCredentials(env, account, next, false);
+  return json({ ok: true });
+}
+
+/**
+ * Deletes the signed-in account and everything kept for it, at once and for good. It takes the
+ * password again: a device left signed in is not enough. A wrong one answers 403, not 401, which
+ * the apps would read as an ended session.
+ */
+export async function deleteAccount(request: Request, env: Env): Promise<Response> {
+  const account = await accountOf(request, env);
+  const body = await readJson(request);
+  const row = await userById(env, account);
+  if (!row) throw new HttpError(401, "auth_required");
+  const key = `login:user:${row.username_key}`;
+  await checkRate(env, key, 10);
+  if (!(await proves(row, str(body.authKey, 100), str(body.password, 400)))) {
+    await noteFailure(env, key, 10 * 60 * 1000);
+    throw new HttpError(403, "bad_credentials");
+  }
+  await env.DB.batch([
+    ...reportRemoval(env, account, row.username_key),
+    ...accountRemoval(env, account),
+  ]);
   return json({ ok: true });
 }

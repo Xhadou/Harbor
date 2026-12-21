@@ -1,4 +1,14 @@
-import { accountOf, changePassword, login, logout, me, recover, refresh, register } from "./auth";
+import {
+  accountOf,
+  changePassword,
+  deleteAccount,
+  login,
+  logout,
+  me,
+  recover,
+  refresh,
+  register,
+} from "./auth";
 import { listReports, moderate } from "./admin";
 import { cleanup, runCleanup } from "./cleanup";
 import { content } from "./content";
@@ -73,6 +83,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     if (post && path === "/identity/api/token/refresh") return await refresh(request, env);
     if (post && path === "/auth/logout") return await logout(request, env);
     if (post && path === "/auth/change-password") return await changePassword(request, env);
+    if (post && path === "/auth/delete-account") return await deleteAccount(request, env);
     if (request.method === "GET" && path === "/identity/api/me") return await me(request, env);
     if (request.method === "GET" && path === "/sync/v1/state")
       return await state(env, await accountOf(request, env));

@@ -153,15 +153,17 @@ async function profileOf(env: Env, account: string): Promise<ProfileRow> {
   const select = `SELECT ${PROFILE_COLUMNS} FROM profiles WHERE account = ?`;
   const row = await env.DB.prepare(select).bind(account).first<ProfileRow>();
   if (row) return row;
-  await env.DB.prepare("INSERT OR IGNORE INTO profiles (account) VALUES (?)").bind(account).run();
+  await env.DB.prepare("INSERT OR IGNORE INTO profiles (account) SELECT id FROM users WHERE id = ?")
+    .bind(account)
+    .run();
   return (await env.DB.prepare(select).bind(account).first<ProfileRow>()) as ProfileRow;
 }
 
 async function touch(env: Env, account: string): Promise<void> {
   await env.DB.prepare(
-    "INSERT INTO profiles (account, seen) VALUES (?, ?) ON CONFLICT(account) DO UPDATE SET seen = excluded.seen",
+    "INSERT INTO profiles (account, seen) SELECT id, ? FROM users WHERE id = ? ON CONFLICT(account) DO UPDATE SET seen = excluded.seen",
   )
-    .bind(account, Date.now())
+    .bind(Date.now(), account)
     .run();
 }
 
