@@ -121,7 +121,13 @@ struct SignInView: View {
         }
         .padding(40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onAppear { field = .username }
+        .task {
+            // Again after the screen before has gone: until then it still has the keyboard.
+            for wait in [0, 60, 400] {
+                try? await Task.sleep(for: .milliseconds(wait))
+                if field == nil { field = .username }
+            }
+        }
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.accountNote)
     }
 
