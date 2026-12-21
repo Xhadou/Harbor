@@ -125,7 +125,7 @@ struct TitleView: View {
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .holdsKeys($focused, when: active, model: model)
         .onChange(of: active) { _, on in if on { Task { await title.refresh(model) } } }
-        .onChange(of: model.playback == nil) { _, closed in if closed && active { Task { await title.refresh(model) } } }
+        .onChange(of: model.playback == nil) { _, closed in if closed && active { Task { await model.progressSaved(); await title.refresh(model) } } }
         .onKeyPress(.escape) { model.back(); return .handled }
         .onKeyPress(.upArrow) { move(-1) }
         .onKeyPress(.downArrow) { move(1) }

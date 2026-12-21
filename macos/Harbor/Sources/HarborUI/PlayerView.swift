@@ -46,7 +46,11 @@ struct PlayerScreen: View {
             }
         }
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.prompt)
-        .onChange(of: model.prompt) { _, p in if p == nil { focused = true } }
+        .onChange(of: model.prompt == nil) { _, answered in
+            guard answered else { return }
+            // Once the question has gone: focus given while it still holds it is lost with it.
+            Task { try? await Task.sleep(for: .milliseconds(300)); focused = true }
+        }
         .ignoresSafeArea()
         .contentShape(Rectangle())
         .onContinuousHover { phase in if case .active = phase { model.activity() } }

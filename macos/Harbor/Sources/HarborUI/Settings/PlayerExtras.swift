@@ -99,7 +99,7 @@ struct PlayerPromptView: View {
             .multilineTextAlignment(.center)
             .padding(28)
             .frame(width: 420)
-            .glassEffect(.regular, in: .rect(cornerRadius: 24))
+            .glassEffect(.regular.tint(.black.opacity(0.4)), in: .rect(cornerRadius: 24))
         }
         .focusable()
         .focusEffectDisabled()

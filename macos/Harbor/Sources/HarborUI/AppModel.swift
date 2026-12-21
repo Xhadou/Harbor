@@ -740,6 +740,9 @@ public final class AppModel {
         }
     }
 
+    /// Once the place just left is in the vault, so a page reads it and not the one before.
+    func progressSaved() async { await saving?.value }
+
     /// After the player closes: Continue Watching as the vault now has it.
     func refreshContinue() {
         guard let p = active else { return }
