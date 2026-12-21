@@ -8,5 +8,4 @@ extension PlayerModel {
     var canDownload: Bool { false }
     var canCast: Bool { false }
     var casting: Bool { false }
-    func togglePictureInPicture() {}
 }

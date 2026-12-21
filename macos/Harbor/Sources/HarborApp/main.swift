@@ -26,7 +26,7 @@ struct HarborApp: App {
                     Button(place.title) { model.backToPlace(place) }
                         .keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command)
                 }
-                .disabled(model.active == nil || model.playback != nil)
+                .disabled(model.active == nil || model.playerCovers)
                 Divider()
             }
             CommandMenu(tr("Profile")) {

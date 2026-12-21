@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 /// One playback: mpv, its picture and its state. Commands go to mpv and return at once; the
 /// outcome shows up in `state` when mpv reports it.
@@ -8,6 +8,9 @@ public final class Player {
     /// The picture, for `PlayerVideoView`; nil when playing without video.
     public let videoLayer: MPVLayer?
     let renderer: VideoRenderer?
+    /// The view that shows the layer, and the place it has in the player's own screen.
+    var videoView: VideoHostView?
+    weak var home: NSView?
     let core: MPVCore
 
     public init(_ configuration: PlayerConfiguration = PlayerConfiguration()) {

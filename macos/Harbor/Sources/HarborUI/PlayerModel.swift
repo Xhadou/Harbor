@@ -22,6 +22,7 @@ final class PlayerModel {
     let console = ConsoleLog()
     @ObservationIgnored private var nowPlaying: NowPlaying?
     @ObservationIgnored private let keys = KeyWatch()
+    @ObservationIgnored private(set) lazy var pip = PictureInPicture(model: self)
     /// Where the bar is being dragged to.
     var scrubbing: Double?
     var layout: PlayerLayout { didSet { keepLayout() } }
@@ -646,6 +647,7 @@ final class PlayerModel {
         watchingSwarm?.cancel()
         keys.stop()
         nowPlaying?.stop()
+        pip.end()
         seekPictures.close()
         subtitles.stop()
         picture.stop()

@@ -48,10 +48,27 @@ extension KeyStroke {
 }
 
 extension PlayerModel {
+    /// The small window answers to what makes sense in it; Escape puts the film back.
+    private func inPicture(_ e: NSEvent, _ stroke: KeyStroke) -> Bool {
+        if e.modifierFlags.contains(.command) { return false }
+        guard let a = hotkeys.action(for: stroke) else { return false }
+        guard e.type == .keyDown else { return true }
+        switch a {
+        case .close, .pictureInPicture, .fullScreen: pip.leave()
+        case .playPause: if !e.isARepeat { togglePause() }
+        case .seekBack, .seekForward, .seekBackShort, .seekForwardShort, .seekBack30, .seekForward30, .toStart, .toEnd,
+             .volumeUp, .volumeDown, .mute, .subtitles, .subtitlesAlt, .subtitlesBack, .audio, .nextEpisode, .previousEpisode, .skip: perform(a)
+        default: return true
+        }
+        pip.activity()
+        return true
+    }
+
     /// True when the key was the player's.
     func key(_ e: NSEvent) -> Bool {
-        guard let window = NSApp.keyWindow, window === Self.window else { return false }
         let stroke = KeyStroke(e)
+        if pip.on { return pip.hasKeys && inPicture(e, stroke) }
+        guard let window = NSApp.keyWindow, window === Self.window else { return false }
         if tools.askLeave {
             guard e.type == .keyDown else { return true }
             if stroke.key == "Escape" { _ = tools.closeTop() } else if stroke.key == "Enter" { leave() }

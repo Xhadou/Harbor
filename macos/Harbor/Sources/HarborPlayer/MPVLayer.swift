@@ -49,33 +49,51 @@ public struct PlayerVideoView: NSViewRepresentable {
 
     public init(player: Player) { self.player = player }
 
-    public func makeCoordinator() -> Coordinator { Coordinator(renderer: player.renderer) }
+    public func makeCoordinator() -> Coordinator { Coordinator(player: player) }
 
     public func makeNSView(context: Context) -> NSView {
-        let view = VideoHostView()
-        view.wantsLayer = true
-        view.layer = player.videoLayer ?? CALayer()
-        view.layer?.backgroundColor = NSColor.black.cgColor
-        context.coordinator.renderer?.show(in: player.videoLayer)
-        return view
+        let place = NSView()
+        player.home = place
+        player.showVideo(in: place)
+        player.renderer?.show(in: player.videoLayer)
+        return place
     }
 
     public func updateNSView(_ view: NSView, context: Context) {}
 
     public static func dismantleNSView(_ view: NSView, coordinator: Coordinator) {
-        coordinator.renderer?.show(in: nil)
+        coordinator.player?.renderer?.show(in: nil)
     }
 
-    public final class Coordinator {
-        let renderer: VideoRenderer?
-        init(renderer: VideoRenderer?) { self.renderer = renderer }
+    @MainActor public final class Coordinator {
+        weak var player: Player?
+        init(player: Player) { self.player = player }
     }
 }
 
+extension Player {
+    /// Moves the picture into another view, in any window: mpv and what it has read stay as they are.
+    public func showVideo(in place: NSView) {
+        let view = videoView ?? VideoHostView()
+        if videoView == nil {
+            view.wantsLayer = true
+            view.layer = videoLayer ?? CALayer()
+            view.layer?.backgroundColor = NSColor.black.cgColor
+            view.autoresizingMask = [.width, .height]
+            videoView = view
+        }
+        view.frame = place.bounds
+        place.addSubview(view, positioned: .below, relativeTo: nil)
+    }
+
+    /// Back to the view SwiftUI shows it in.
+    public func returnVideo() { if let home { showVideo(in: home) } }
+}
+
 /// Keeps the layer's pixel scale in step with the screen the window is on.
-private final class VideoHostView: NSView {
+final class VideoHostView: NSView {
     override func viewDidChangeBackingProperties() {
         super.viewDidChangeBackingProperties()
-        layer?.contentsScale = window?.backingScaleFactor ?? 2
+        if let scale = window?.backingScaleFactor { layer?.contentsScale = scale }
     }
 }

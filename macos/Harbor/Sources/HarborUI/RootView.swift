@@ -31,6 +31,9 @@ public struct RootView: View {
             }
             if let request = model.playback {
                 PlayerScreen(app: model, request: request)
+                    .opacity(model.playingAside ? 0 : 1)
+                    .allowsHitTesting(!model.playingAside)
+                    .accessibilityHidden(model.playingAside)
                     .id(request.id)
                     .zIndex(10)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.94)))

@@ -22,7 +22,7 @@ struct MainView: View {
             Sidebar(model: model)
                 .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 300)
                 // Only the toggle goes while something plays: the window buttons stay with the player.
-                .toolbar(removing: model.playback == nil ? nil : .sidebarToggle)
+                .toolbar(removing: model.playerCovers ? .sidebarToggle : nil)
         } detail: {
             // A reader, so nothing on a page can push the split view about: pages are given the
             // detail's size and never ask for one.
@@ -128,7 +128,7 @@ extension View {
     /// The page on top has the keyboard: when it opens, when what covered it closes, and when the
     /// player over it goes.
     func holdsKeys(_ focused: FocusState<Bool>.Binding, when active: Bool, model: AppModel) -> some View {
-        modifier(HoldsKeys(focused: focused, active: active, playing: model.playback != nil))
+        modifier(HoldsKeys(focused: focused, active: active, playing: model.playerCovers))
     }
 }
 

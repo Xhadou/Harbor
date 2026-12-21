@@ -31,6 +31,10 @@ public final class AppModel {
     public var place: Place = .home
     public private(set) var pages: [PageEntry] = []
     public private(set) var playback: PlaybackRequest?
+    /// The film plays in a window of its own and Harbor is there to browse.
+    var playingAside = false
+    /// The player covers the window.
+    public var playerCovers: Bool { playback != nil && !playingAside }
     public private(set) var home = HomeContent()
     public private(set) var homeLoading = false
 
@@ -187,6 +191,7 @@ public final class AppModel {
         active = nil
         profiles = []
         pages = []
+        leavePlayer?()
         playback = nil
         home = HomeContent()
         go(.signIn)
@@ -235,6 +240,7 @@ public final class AppModel {
         homeTask?.cancel()
         settingUp = false
         pages = []
+        leavePlayer?()
         playback = nil
         go(.who)
     }
@@ -536,6 +542,8 @@ public final class AppModel {
 
     func start(_ req: PlaybackRequest) {
         noteSource(req)
+        // Something else plays in its own window: this takes its place.
+        if playback != nil { leavePlayer?() }
         withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { playback = req }
     }
 
