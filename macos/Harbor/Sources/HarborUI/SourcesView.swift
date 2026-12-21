@@ -92,7 +92,8 @@ struct SourcesView: View {
     private func row(_ s: ScoredStream, index: Int, playedLast: Bool) -> some View {
         let facts = SourceDescription.facts(s.parsed)
         let lit = (index == focus && active) || hovered == index
-        let line = (facts.facts + [s.parsed.stream.addonName]).filter { !$0.isEmpty }.joined(separator: " · ")
+        let swarm = TorrentSource(s.parsed.stream) == nil ? [] : ["P2P", s.parsed.seeders.map { tr("{n} seeders", ["n": Int($0)]) } ?? ""]
+        let line = (facts.facts + swarm + [s.parsed.stream.addonName]).filter { !$0.isEmpty }.joined(separator: " · ")
         return Button { play(s) } label: {
             HStack(spacing: 20) {
                 VStack(alignment: .leading, spacing: 4) {

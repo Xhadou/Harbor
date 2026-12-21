@@ -1,0 +1,130 @@
+import Foundation
+import HarborEngine
+import HarborKit
+
+/// A source ready for mpv.
+struct OpenedSource: Sendable {
+    var url: String
+    var headers: [String: String] = [:]
+    var live = false
+    var highBitrate = false
+    var torrent: OpenTorrent?
+    var proxy: StreamProxy.Session?
+
+    var opening: StreamOpening { StreamOpening(url: url, headers: headers, live: live, highBitrate: highBitrate) }
+}
+
+struct OpenTorrent: Hashable, Sendable {
+    var infoHash: String
+    var file: Int
+}
+
+enum OpenFailure: Error, Equatable {
+    /// No file of the torrent is surely the episode asked for.
+    case wrongEpisode
+    case failed(String)
+}
+
+/// Makes of a picked source what mpv can open (streams/resolve.ts): a link as it is, or where its
+/// addon redirects to; a torrent from the engine's server; a YouTube video's own address; and the
+/// proxy or ffmpeg where the plain link did not start.
+@MainActor
+final class SourceOpener {
+    private unowned let extras: Extras
+    private var leaving: [String: Task<Void, Never>] = [:]
+    private var held: Set<String> = []
+
+    init(extras: Extras) { self.extras = extras }
+
+    /// The answer where nothing has to be asked first, so an ordinary link starts at once.
+    func immediate(_ r: PlaybackRequest, attempt: SourceAttempt) -> OpenedSource? {
+        guard attempt == .first || attempt == .again else { return nil }
+        guard let source = r.source else { return OpenedSource(url: r.url) }
+        guard let url = source.stream.url, !url.isEmpty else { return nil }
+        let headers = StreamSetup.headers(of: source.stream)
+        if attempt == .first, StreamSetup.isRedirectCandidate(url, headers: headers) { return nil }
+        return OpenedSource(url: url, headers: headers, live: r.isLive, highBitrate: StreamSetup.isHighBitrate(source))
+    }
+
+    func open(_ r: PlaybackRequest, attempt: SourceAttempt) async throws -> OpenedSource {
+        if let now = immediate(r, attempt: attempt) { return now }
+        guard let source = r.source else { return OpenedSource(url: r.url) }
+        let stream = source.stream
+        let high = StreamSetup.isHighBitrate(source)
+        if let url = stream.url, !url.isEmpty {
+            let headers = StreamSetup.headers(of: stream)
+            var out = OpenedSource(url: url, headers: headers, live: r.isLive, highBitrate: high)
+            guard let engine = extras.engine() else { return out }
+            if attempt == .first {
+                if let direct = try? await engine.proxy.resolveRedirect(url) { out.url = direct }
+                return out
+            }
+            var ask = StreamProxy.Source(url, headers: headers)
+            ask.transcode = attempt == .repacked
+            let session = try await engine.proxy.open(ask)
+            return OpenedSource(url: session.url, live: r.isLive, highBitrate: high, proxy: session)
+        }
+        if let torrent = TorrentSource(stream) { return try await open(torrent, for: r, highBitrate: high) }
+        if let id = stream.ytId, let engine = extras.engine() {
+            let live = try await engine.trailers.resolve(id, quality: .p1080)
+            if live.audioURL == nil && !live.transcode { return OpenedSource(url: live.url, headers: live.headers) }
+            var ask = StreamProxy.Source(live.url, headers: live.headers, audioURL: live.audioURL)
+            ask.transcode = live.transcode
+            let session = try await engine.proxy.open(ask)
+            return OpenedSource(url: session.url, proxy: session)
+        }
+        throw OpenFailure.failed("unknown kind of source")
+    }
+
+    // MARK: Torrents
+
+    private func open(_ t: TorrentSource, for r: PlaybackRequest, highBitrate: Bool) async throws -> OpenedSource {
+        leaving.removeValue(forKey: t.infoHash)?.cancel()
+        let engine = try await extras.torrents()
+        let added = try await engine.add(magnet: t.magnet, trackers: t.trackers, file: t.fileIdx)
+        held.insert(added.infoHash)
+        let hint = r.numbers.map { EpisodeHint(season: $0.season, episode: $0.episode) }
+        let files = added.files.map { TorrentSource.File(index: $0.index, path: $0.path, length: $0.length) }
+        guard let file = t.pick(files, episode: hint) else {
+            release(OpenTorrent(infoHash: added.infoHash, file: -1))
+            throw OpenFailure.wrongEpisode
+        }
+        try Task.checkCancellation()
+        try await engine.select(file: file, of: added.infoHash)
+        return OpenedSource(url: added.streamURL(for: file), live: false, highBitrate: highBitrate,
+                            torrent: OpenTorrent(infoHash: added.infoHash, file: file))
+    }
+
+    func stats(_ t: OpenTorrent) async -> TorrentEngine.Stats? {
+        guard Engine.shared.isRunning else { return nil }
+        return try? await Engine.shared.torrents.stats(of: t.infoHash, file: t.file)
+    }
+
+    /// Lets go of what opening the source started. A torrent goes a moment later, unless the next
+    /// episode comes from it too; its pieces stay for as long as the settings say.
+    func release(_ s: OpenedSource) {
+        if let p = s.proxy { Task { try? await Engine.shared.proxy.close(p) } }
+        if let t = s.torrent { release(t) }
+    }
+
+    func release(_ t: OpenTorrent) {
+        leaving[t.infoHash]?.cancel()
+        let purge = TorrentStore(settings: extras.app.settings).hours == 0
+        leaving[t.infoHash] = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(1200))
+            guard !Task.isCancelled, let self else { return }
+            leaving[t.infoHash] = nil
+            held.remove(t.infoHash)
+            guard Engine.shared.isRunning, !extras.keepsTorrent(t.infoHash) else { return }
+            try? await Engine.shared.torrents.remove(t.infoHash, deleteFiles: purge)
+        }
+    }
+
+    func releaseAll() async {
+        for task in leaving.values { task.cancel() }
+        leaving = [:]
+        let purge = TorrentStore(settings: extras.app.settings).hours == 0
+        for hash in held where !extras.keepsTorrent(hash) { try? await Engine.shared.torrents.remove(hash, deleteFiles: purge) }
+        held = []
+    }
+}

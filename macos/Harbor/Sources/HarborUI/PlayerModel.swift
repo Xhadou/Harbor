@@ -1,4 +1,5 @@
 import AppKit
+import HarborEngine
 import HarborKit
 import HarborPlayer
 import Observation
@@ -9,7 +10,7 @@ import Observation
 @MainActor
 @Observable
 final class PlayerModel {
-    let player = Player()
+    let player: Player
     private(set) var request: PlaybackRequest
     @ObservationIgnored private weak var app: AppModel?
 
@@ -34,7 +35,6 @@ final class PlayerModel {
     @ObservationIgnored private var ticking: Task<Void, Never>?
     @ObservationIgnored private var holdSpeed: (base: Double, task: Task<Void, Never>?)?
     @ObservationIgnored private var closed = false
-    @ObservationIgnored private var loadedAt = Date()
     @ObservationIgnored private static let skipCache = SkipCache()
 
     var state: PlayerState { player.state }
@@ -42,6 +42,7 @@ final class PlayerModel {
     var seekForward: Double { app?.seekForwardSec ?? 10 }
 
     init(request: PlaybackRequest, app: AppModel) {
+        player = Player(PlayerConfiguration(extra: MpvTuning(settings: app.settings).atStart))
         self.request = request
         self.app = app
         nextVideo = app.nextEpisode(after: request)
@@ -72,17 +73,158 @@ final class PlayerModel {
         nextVideo = app?.nextEpisode(after: req)
         skipLookup?.cancel()
         skipLookup = nil
-        loadedAt = Date()
-        player.load(req.url, start: req.startMs.map { Double($0) / 1000 })
+        mended = false
+        askedAt = Date()
+        open(attempt: .first, startMs: req.startMs)
         if let speed = app?.defaultSpeed, speed != 1 { player.setSpeed(speed) }
         lastSave = Date()
         log.info("playing \(req.videoId, privacy: .public) from \(req.startMs ?? 0)")
     }
 
+    // MARK: Opening the source
+
+    /// What mpv was given last; nil while that is still being found out.
+    private(set) var opened: OpenedSource?
+    private(set) var failure: SourceError?
+    /// How the torrent is doing, while one plays.
+    private(set) var swarm: Swarm?
+    /// mpv's count of files when this one was asked for: until it goes up, what mpv says is about
+    /// the file before.
+    private var filesBefore = 0
+    @ObservationIgnored private var attempt = SourceAttempt.first
+    @ObservationIgnored private var opening: Task<Void, Never>?
+    @ObservationIgnored private var watchingSwarm: Task<Void, Never>?
+    /// A broken connection has been picked up again once.
+    @ObservationIgnored private var mended = false
+    @ObservationIgnored private var askedAt = Date()
+
+    /// This file is the one mpv talks about.
+    var current: Bool { opened != nil && state.files > filesBefore }
+    /// Nothing of this file has been seen yet.
+    var awaitingFrame: Bool { !(current && state.started) }
+
+    private func open(attempt: SourceAttempt, startMs: Int?) {
+        self.attempt = attempt
+        failure = nil
+        opening?.cancel()
+        let before = opened
+        opened = nil
+        filesBefore = state.files
+        guard let opener = app?.extras.opener else { return }
+        if let now = opener.immediate(request, attempt: attempt) {
+            hand(now, startMs: startMs)
+            if let before { opener.release(before) }
+            return
+        }
+        if request.source.flatMap({ TorrentSource($0.stream) }) != nil {
+            swarm = Swarm()
+            // Its files are not even known until a peer says them.
+            watchingSwarm?.cancel()
+            watchingSwarm = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(75))
+                guard !Task.isCancelled, let self, self.opened == nil else { return }
+                self.swarm?.phase = .none
+            }
+        }
+        // The film before must not play on under the loader.
+        player.stop()
+        let request = request
+        opening = Task { [weak self] in
+            do {
+                let source = try await opener.open(request, attempt: attempt)
+                guard let self, !Task.isCancelled else { opener.release(source); return }
+                self.hand(source, startMs: startMs)
+            } catch is CancellationError {
+            } catch {
+                guard let self, !Task.isCancelled else { return }
+                log.warning("source not opened: \(error.localizedDescription, privacy: .public)")
+                // Nobody had it: the loader says so, with a way to try again.
+                if self.swarm != nil, error as? OpenFailure == nil { self.swarm?.phase = .none; return }
+                self.failed(status: nil)
+            }
+            if let before { opener.release(before) }
+        }
+    }
+
+    private func hand(_ source: OpenedSource, startMs: Int?) {
+        opened = source
+        for (k, v) in StreamSetup.options(source.opening) { player.set(k, v) }
+        let tuning = MpvTuning(settings: app?.settings)
+        for (k, v) in tuning.perFile { player.set(k, v) }
+        if let cache = tuning.diskCache, !source.live, let folder = DiskCacheFolder.ready(cache) {
+            for (k, v) in MpvTuning.options(cache, folder: folder) { player.set(k, v) }
+        } else {
+            player.set("cache-on-disk", "no")
+        }
+        player.load(source.url, start: startMs.map { Double($0) / 1000 })
+        watch(source.torrent)
+    }
+
+    private func watch(_ torrent: OpenTorrent?) {
+        watchingSwarm?.cancel()
+        guard let torrent, let opener = app?.extras.opener else { swarm = nil; return }
+        let since = Date()
+        if swarm == nil { swarm = Swarm() }
+        watchingSwarm = Task { [weak self] in
+            while !Task.isCancelled {
+                if let s = await opener.stats(torrent) {
+                    guard let self, !Task.isCancelled else { return }
+                    var next = self.swarm ?? Swarm()
+                    next.take(s, waited: self.awaitingFrame ? Date().timeIntervalSince(since) : 0)
+                    if next != self.swarm { self.swarm = next }
+                }
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+
+    /// The same again some other way, or the card that says what happened.
+    private func failed(status: Int?) {
+        let place = state.position > 5 && current ? state.positionMs : request.startMs
+        let next = attempt.next(local: request.source == nil, torrent: opened?.torrent != nil || swarm != nil,
+                                live: request.isLive, hasEngine: Engine.isBuilt, refused: status)
+        if let next {
+            log.notice("source failed (\(status ?? -1)), trying once more: \(next.rawValue)")
+            open(attempt: next, startMs: place)
+        } else {
+            failure = SourceError(status: status, host: nil)
+            player.stop()
+        }
+    }
+
+    /// 45 seconds without a word from the source: said, though mpv may go on trying under the card.
+    private func giveUpIfSilent() {
+        guard awaitingFrame, failure == nil, let opened, opened.torrent == nil, !request.isLive, request.source != nil, state.duration == nil,
+              !StreamSetup.isLocalNetwork(request.url), Date().timeIntervalSince(askedAt) > 45 else {
+            // It came after all.
+            if failure != nil, current, state.started { failure = nil }
+            return
+        }
+        failure = SourceError(status: 0, host: nil)
+    }
+
+    func retry() {
+        askedAt = Date()
+        swarm = nil
+        open(attempt: .first, startMs: state.position > 5 ? state.positionMs : request.startMs)
+    }
+
+    /// The list of sources, with the player gone from over it.
+    func chooseSource() { app?.chooseSource(for: request); close() }
+
     // MARK: The tick
 
     private func tick() {
         guard !closed else { return }
+        guard current else {
+            giveUpIfSilent()
+            return
+        }
+        giveUpIfSilent()
+        if state.error != nil, failure == nil {
+            failed(status: state.error?.httpStatus)
+            return
+        }
         let pos = state.positionMs
         let dur = state.durationMs ?? 0
         if !tracksApplied, !state.tracks.isEmpty { applyTracks(); placeSubtitles() }
@@ -127,8 +269,13 @@ final class PlayerModel {
         }
         if !state.paused, Date().timeIntervalSince(lastSave) >= 60 { save() }
 
-        // A new file's start clears `ended`; until mpv says it has started, the old end still shows.
-        if state.ended, Date().timeIntervalSince(loadedAt) > 1.5, !startingNext {
+        if state.ended, !startingNext {
+            // Well before the end the connection broke: picked up again where it stopped, once.
+            if request.source != nil, !request.isLive, !mended, endedEarly(positionSec: state.position, durationSec: state.duration) {
+                mended = true
+                open(attempt: .again, startMs: pos)
+                return
+            }
             if nextVideo != nil, app?.autoPlayNext ?? true { playNext() } else { close() }
         }
 
@@ -348,8 +495,13 @@ final class PlayerModel {
         closed = true
         ticking?.cancel()
         skipLookup?.cancel()
-        let player = player
-        Task { await player.shutdown() }
+        opening?.cancel()
+        watchingSwarm?.cancel()
+        let player = player, opener = app?.extras.opener, source = opened
+        Task {
+            await player.shutdown()
+            if let source { opener?.release(source) }
+        }
         app?.leavePlayer = nil
         app?.closePlayer()
     }

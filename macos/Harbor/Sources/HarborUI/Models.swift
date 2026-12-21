@@ -160,11 +160,33 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
     public var title: TitleRef
     public var meta: Meta?
     public var videoId: String
+    /// What names the source (`AddonStream.sourceKey`): mostly its link. `SourceOpener` makes of it
+    /// what mpv is given.
     public var url: String
+    /// The source as it was picked; nil for a file on this Mac.
+    public var source: ParsedStream?
     public var addon: String?
     public var bingeGroup: String?
     /// "1080p WEB-DL": what the source list called it, for the player's title.
     public var sourceLabel: String?
     public var startMs: Int?
     public var subtitles: [AddonSubtitle] = []
+
+    init(title: TitleRef, meta: Meta?, videoId: String, source: ParsedStream, startMs: Int?) {
+        self.title = title; self.meta = meta; self.videoId = videoId; self.source = source; self.startMs = startMs
+        url = source.stream.sourceKey ?? ""
+        addon = source.stream.addonName
+        bingeGroup = source.stream.behaviorHints?.bingeGroup
+        sourceLabel = SourceDescription.facts(source).quality
+    }
+
+    public var isLive: Bool { ["tv", "channel"].contains(title.type) }
+
+    public var episode: Video? { title.isMovie ? nil : meta?.videos.first { $0.id == videoId } }
+
+    /// Season and episode, from the episode list or the video's own id.
+    public var numbers: (season: Int, episode: Int)? {
+        if let e = episode { return (e.season, e.episode) }
+        return seasonEpisode(title.id, title.isMovie ? nil : videoId).map { ($0.season, $0.episode) }
+    }
 }

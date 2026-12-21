@@ -1,6 +1,7 @@
 #!/bin/bash
 # Builds the native app in release and assembles "Harbor Native.app".
 #   macos/scripts/build-app.sh [output folder]     (default: macos/Harbor/.build/app)
+# HARBOR_BUNDLE_ID gives a test build an id, storage and keychain service of its own.
 # Its own bundle id (app.harbor.mac.native), storage and keychain service, so it never touches the
 # released Harbor. libmpv is linked from Homebrew for now (brew install mpv). Signed with an Apple
 # Development identity when the keychain has one, which keeps keychain access across rebuilds;
@@ -11,6 +12,7 @@ macos="$(cd "$(dirname "$0")/.." && pwd)"
 pkg="$macos/Harbor"
 repo="$(cd "$macos/.." && pwd)"
 out="${1:-$pkg/.build/app}"
+bundle="${HARBOR_BUNDLE_ID:-app.harbor.mac.native}"
 app="$out/Harbor Native.app"
 version="$(git -C "$repo" describe --tags --match 'v*' --abbrev=0 2>/dev/null | sed 's/^v//' || true)"
 version="${version:-0.1.0}"
@@ -32,7 +34,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleIdentifier</key><string>app.harbor.mac.native</string>
+  <key>CFBundleIdentifier</key><string>$bundle</string>
   <key>CFBundleName</key><string>Harbor Native</string>
   <key>CFBundleDisplayName</key><string>Harbor Native</string>
   <key>CFBundleExecutable</key><string>Harbor Native</string>

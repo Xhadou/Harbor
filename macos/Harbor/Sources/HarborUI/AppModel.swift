@@ -55,6 +55,8 @@ public final class AppModel {
     @ObservationIgnored let stremio = StremioAPI()
     @ObservationIgnored let sourceMemory: SourceMemory
     @ObservationIgnored let environment: [String: String]
+    /// Everything around playback that outlives one film: the engine, downloads, casting, parties.
+    @ObservationIgnored private(set) lazy var extras = Extras(app: self)
 
     /// The active profile's Stremio key, when it (or the profile it shares with) has one.
     @ObservationIgnored private var activeKey: String?
@@ -101,6 +103,7 @@ public final class AppModel {
         }
         Task.detached(priority: .background) { ImageCache.shared.trimDisk() }
         Timing.mark("model ready")
+        DevRun.begin(self)
     }
 
     static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1" }
@@ -287,7 +290,7 @@ public final class AppModel {
         guard let p = active else { return }
         homeLoading = true
         defer { homeLoading = false }
-        settings = await profileSettings.read(p.syncId)
+        settings = Self.devSettings(await profileSettings.read(p.syncId), environment)
         if let l = settings?["uiLanguage"]?.string { speak(l) }
         let source = holder(p)
         let key = await vault.stremioKey(source)
@@ -386,6 +389,14 @@ public final class AppModel {
             next = added
         }
         if next.count != before.count { try? await shelf.write(before: before, next: next) }
+    }
+
+    /// `HARBOR_DEV_SETTINGS`, a JSON object laid over the profile's settings for one run.
+    private static func devSettings(_ s: JSON.Object?, _ environment: [String: String]) -> JSON.Object? {
+        guard let raw = environment["HARBOR_DEV_SETTINGS"], let over = (try? JSON(parsing: raw))?.object else { return s }
+        var out = s ?? JSON.Object()
+        for (k, v) in over { out[k] = v }
+        return out
     }
 
     public func refreshHome() {
@@ -491,8 +502,9 @@ public final class AppModel {
     public func sources(_ request: SourcesRequest) async -> [ScoredStream] {
         let streams = await client.addonStreams(addons, type: request.title.type, id: request.videoId)
         let clock = StreamClock(now: Date(), year: Calendar.current.component(.year, from: Date()), timeZone: .current)
+        let torrents = TorrentRules(settings: settings)
         return await Task.detached(priority: .userInitiated) {
-            RankedSources.rank(streams, type: request.title.type, clock: clock)
+            RankedSources.rank(streams, type: request.title.type, torrents: torrents, clock: clock)
         }.value
     }
 
@@ -504,21 +516,15 @@ public final class AppModel {
     /// The source that carries on from the last one: the same link, else the same release.
     func carryOn(_ ranked: [ScoredStream], last: LastSource?) -> ScoredStream? {
         guard let last else { return nil }
-        if let same = ranked.first(where: { $0.parsed.stream.url == last.url }) { return same }
+        if let same = ranked.first(where: { $0.parsed.stream.sourceKey == last.url }) { return same }
         return ranked.first { s in
             last.bingeGroup != nil && s.parsed.stream.behaviorHints?.bingeGroup == last.bingeGroup && s.parsed.stream.addonName == last.addon
         }
     }
 
     public func play(_ s: ScoredStream, for request: SourcesRequest, meta: Meta?) {
-        guard let url = s.parsed.stream.url else { return }
-        let facts = SourceDescription.facts(s.parsed)
-        var startMs = request.startMs
-        if startMs == nil { startMs = resumeMs(request.title, videoId: request.videoId) }
-        let req = PlaybackRequest(
-            title: request.title, meta: meta, videoId: request.videoId, url: url, addon: s.parsed.stream.addonName,
-            bingeGroup: s.parsed.stream.behaviorHints?.bingeGroup, sourceLabel: facts.quality, startMs: startMs)
-        start(req)
+        let startMs = request.startMs ?? resumeMs(request.title, videoId: request.videoId)
+        start(PlaybackRequest(title: request.title, meta: meta, videoId: request.videoId, source: s.parsed, startMs: startMs))
     }
 
     func start(_ req: PlaybackRequest) {
@@ -560,6 +566,12 @@ public final class AppModel {
         refreshContinue()
     }
 
+    /// The sources of what is playing, under the player: there already when it was picked from them.
+    func chooseSource(for req: PlaybackRequest) {
+        if case .sources(let r)? = pages.last?.page, r.title.id == req.title.id, r.videoId == req.videoId { return }
+        showSources(SourcesRequest(title: req.title, videoId: req.videoId, episode: req.episode, startMs: req.startMs))
+    }
+
     /// The next episode, from the request's own episode list.
     func nextEpisode(after req: PlaybackRequest) -> Video? {
         guard let videos = req.meta?.videos, !videos.isEmpty else { return nil }
@@ -574,10 +586,8 @@ public final class AppModel {
         let request = SourcesRequest(title: req.title, videoId: next.id, episode: next)
         let ranked = await sources(request)
         let last = LastSource(videoId: req.videoId, url: req.url, addon: req.addon, bingeGroup: req.bingeGroup)
-        guard let pick = carryOn(ranked, last: last) ?? ranked.first, let url = pick.parsed.stream.url else { return nil }
-        let out = PlaybackRequest(
-            title: req.title, meta: req.meta, videoId: next.id, url: url, addon: pick.parsed.stream.addonName,
-            bingeGroup: pick.parsed.stream.behaviorHints?.bingeGroup, sourceLabel: SourceDescription.facts(pick.parsed).quality, startMs: nil)
+        guard let pick = carryOn(ranked, last: last) ?? ranked.first else { return nil }
+        let out = PlaybackRequest(title: req.title, meta: req.meta, videoId: next.id, source: pick.parsed, startMs: nil)
         if let p = active {
             sourceMemory.put(profile: p.syncId, title: out.title.id,
                              source: LastSource(videoId: out.videoId, url: out.url, addon: out.addon, bingeGroup: out.bingeGroup))
@@ -599,13 +609,16 @@ public final class AppModel {
     public func settle(limit: Duration = .seconds(3)) async {
         leavePlayer?()
         if let active, !home.isEmpty { home.write(active.syncId) }
-        guard let saving else { return }
+        async let engineGone: Void = extras.stop()
+        defer { log.info("settled") }
+        guard let saving else { return await engineGone }
         await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
             var waiting: CheckedContinuation<Void, Never>? = done
             let finish = { @MainActor in waiting?.resume(); waiting = nil }
             Task { await saving.value; finish() }
             Task { try? await Task.sleep(for: limit); finish() }
         }
+        await engineGone
     }
 
     /// On pause, on close, and every minute while playing; never stalls playback, and a save the
@@ -711,6 +724,7 @@ public final class AppModel {
     var seekForwardSec: Double { prefs.seekForwardSec }
     var defaultSpeed: Double { prefs.defaultSpeed }
     var trackDefaults: TrackDefaults { TrackDefaults.from(settings) }
+    var playerExtras: PlayerExtras { PlayerExtras(settings: settings) }
 }
 
 /// Moments from process start, for the cold-start measurement: printed when HARBOR_TIMING is set.

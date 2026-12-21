@@ -50,6 +50,10 @@ public struct Track: Hashable, Sendable, Identifiable {
 
 public struct PlayerError: Hashable, Sendable {
     public var message: String
+    /// What the server answered, when it refused: 403, 404…
+    public var httpStatus: Int?
+
+    public init(message: String, httpStatus: Int? = nil) { self.message = message; self.httpStatus = httpStatus }
 }
 
 /// What the player is doing, as mpv last said. Changed only by mpv's events, on the main actor;
@@ -79,6 +83,10 @@ public final class PlayerState {
     public private(set) var ended = false
     public private(set) var error: PlayerError?
     public private(set) var idle = true
+    /// How many files mpv has opened, so a caller can tell the one it asked for from the one before.
+    public private(set) var files = 0
+    /// The file now open has shown its first frame.
+    public private(set) var started = false
     public private(set) var path: String?
     /// The picture's display size (after aspect correction), once video is decoding.
     public private(set) var videoWidth: Int?
@@ -88,6 +96,7 @@ public final class PlayerState {
     public private(set) var closed = false
 
     private var entry: Int64?
+    private var refused: Int?
 
     public init() {}
 
@@ -115,9 +124,14 @@ public final class PlayerState {
             chapters = []
             ended = false
             error = nil
+            refused = nil
+            files += 1
+            started = false
             loading = true
         case .fileLoaded: break
-        case .playbackRestart: loading = false
+        case .playbackRestart:
+            loading = false
+            started = true
         case .seek: break
         case .endFile(let id, let reason, let message):
             // A stop or a replacement is ours; only the file now playing can end or fail.
@@ -125,10 +139,11 @@ public final class PlayerState {
             loading = false
             switch reason {
             case .eof: ended = true
-            case .error: error = PlayerError(message: message ?? "playback failed")
+            case .error: error = PlayerError(message: message ?? "playback failed", httpStatus: refused)
             default: break
             }
-        case .log: break
+        case .log(_, _, let text):
+            if let m = text.firstMatch(of: /HTTP error (\d{3})/) { refused = Int(m.1) }
         case .shutdown: closed = true
         }
     }

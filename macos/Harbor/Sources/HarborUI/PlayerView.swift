@@ -21,25 +21,21 @@ struct PlayerScreen: View {
         ZStack {
             Color.black
             PlayerVideoView(player: model.player)
-            if state.waiting || (state.duration == nil && state.error == nil) {
+            if !model.awaitingFrame, state.buffering || state.seeking {
                 ProgressView().controlSize(.large).tint(.white)
                     .transition(.opacity)
-            }
-            if let error = state.error {
-                VStack(spacing: 10) {
-                    Text(tr("Harbor couldn't play this source")).font(Typeface.heading)
-                    Text(error.message).font(Typeface.body).foregroundStyle(Theme.inkMuted)
-                    Button(tr("common.back")) { model.close() }
-                }
-                .padding(28)
-                .glassEffect(.regular, in: .rect(cornerRadius: Theme.panelRadius))
+                    .allowsHitTesting(false)
             }
             ControlsOverlay(model: model)
                 .opacity(model.controlsShown ? 1 : 0)
                 .allowsHitTesting(model.controlsShown)
                 .animation(model.controlsShown ? Motion.quick : .easeOut(duration: 0.4), value: model.controlsShown)
             pills
+            cover
         }
+        .animation(Motion.pick(.easeOut(duration: 0.32), reduce: reduceMotion), value: model.awaitingFrame)
+        .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.failure)
+        .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: state.buffering || state.seeking)
         .ignoresSafeArea()
         .contentShape(Rectangle())
         .onContinuousHover { phase in if case .active = phase { model.activity() } }
@@ -55,6 +51,30 @@ struct PlayerScreen: View {
         .onChange(of: model.controlsShown) { _, on in WindowButtons.show(on) }
         .onDisappear { WindowButtons.show(true) }
         .onKeyPress(phases: [.down, .repeat, .up]) { press in key(press) }
+    }
+
+    // MARK: What stands before the film or in its place
+
+    @ViewBuilder private var cover: some View {
+        if let swarm = model.swarm, !model.awaitingFrame, model.controlsShown, app.playerExtras.peerChip {
+            SwarmChip(swarm: swarm)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .padding(.leading, 78).padding(.top, 104)
+                .allowsHitTesting(false)
+                .transition(.opacity)
+        }
+        if model.awaitingFrame, model.failure == nil {
+            LoaderView(request: model.request, swarm: model.swarm, buffering: state.buffering, cancel: { model.close() }, retry: { model.retry() })
+                .transition(.opacity)
+        }
+        if let failure = model.failure {
+            ZStack {
+                FilmBackdrop(request: model.request).contentShape(Rectangle()).onTapGesture {}
+                SourceErrorCard(error: failure, retry: { model.retry() }, choose: model.request.source == nil ? nil : { model.chooseSource() })
+            }
+            .overlay(alignment: .topLeading) { BackButton(action: { model.close() }) }
+            .transition(.opacity)
+        }
     }
 
     // MARK: Skip pill and Up Next

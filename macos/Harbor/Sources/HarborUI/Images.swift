@@ -154,7 +154,8 @@ public struct RemoteImage: View {
 
 /// Where this app keeps its files: its own, never the released app's.
 public enum AppPaths {
-    public static let bundleId = "app.harbor.mac.native"
+    /// A test build has an id, and with it storage, of its own.
+    public static let bundleId = Bundle.main.bundleIdentifier ?? "app.harbor.mac.native"
 
     public static var caches: URL {
         let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent(bundleId, isDirectory: true)

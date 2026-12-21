@@ -30,3 +30,24 @@ public struct PlayerPrefs: Hashable, Sendable {
         volumeBoostMax = number("volumeBoostMax", in: 1...6) ?? volumeBoostMax
     }
 }
+
+/// More of the player's choices, for what the Mac shows around the film (settings/defaults.ts).
+public struct PlayerExtras: Hashable, Sendable {
+    public var peerChip = true
+    public var seekPictures = true
+    public var confirmLeave = true
+    public var escLeavesFullScreen = true
+    public var castConverts = true
+    public var hdrToSdr = true
+    public var macEDR = false
+
+    public init(settings s: JSON.Object?) {
+        peerChip = s?.bool("playerP2pChip") ?? true
+        seekPictures = s?.bool("seekPreviewEnabled") ?? true
+        confirmLeave = s?.bool("playerConfirmLeave") ?? true
+        escLeavesFullScreen = s?.bool("playerEscExitsFullscreen") ?? true
+        castConverts = s?.bool("castAlwaysTranscode") ?? true
+        hdrToSdr = s?.bool("playerHdrToSdr") ?? true
+        macEDR = s?.bool("playerMacEdr") ?? false
+    }
+}
