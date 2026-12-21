@@ -8,13 +8,17 @@ import { tvFocus } from "@/lib/keyboard-navigation";
 import { navOwnsFocus } from "@/lib/keyboard-navigation/geometry";
 import { useT } from "@/lib/i18n";
 import { useProfiles } from "@/lib/profiles";
+import { loginHolder } from "@/lib/shared-login";
 import { isNuvioProviderActive } from "@/lib/active-profile-id";
 import { ROW_DESC_BASE, Segmented } from "../shared";
+
+type LoginSource = "primary" | "own" | "other";
 
 /**
  * A profile other than the primary uses the primary's Stremio login or one of its own
  * (`shareStremioWith`), as with the other sign-ins. Null for the primary, kid profiles
- * (the profile editor doesn't offer it them either) and Nuvio.
+ * (the profile editor doesn't offer it them either), Nuvio, and the profile holding the login
+ * the primary uses. "other": it uses a login that isn't the primary's, held by `otherName`.
  */
 function useStremioSource() {
   const { profiles, activeProfile, updateProfile } = useProfiles();
@@ -22,11 +26,16 @@ function useStremioSource() {
   if (!activeProfile || !primary || activeProfile.id === primary.id) return null;
   if (activeProfile.kid || isNuvioProviderActive()) return null;
   const id = activeProfile.id;
+  const shared = loginHolder(profiles, primary.id);
+  if (shared === id) return null;
+  const holder = loginHolder(profiles, id);
+  const source: LoginSource = holder === id ? "own" : holder === shared ? "primary" : "other";
   return {
-    source: (activeProfile.shareStremioWith ? "primary" : "own") as "primary" | "own",
+    source,
     primaryName: primary.name,
-    set: (v: "primary" | "own") =>
-      updateProfile(id, { shareStremioWith: v === "primary" ? primary.id : null }),
+    otherName: profiles.find((p) => p.id === holder)?.name ?? "",
+    set: (v: LoginSource) =>
+      v !== "other" && updateProfile(id, { shareStremioWith: v === "primary" ? shared : null }),
   };
 }
 
@@ -39,6 +48,9 @@ function StremioSource({ c }: { c: NonNullable<ReturnType<typeof useStremioSourc
       <Segmented
         value={confirming ? "primary" : c.source}
         options={[
+          ...(c.source === "other"
+            ? [{ value: "other" as const, label: t("Use {name}'s", { name: c.otherName }) }]
+            : []),
           { value: "primary", label: t("Use {name}'s", { name }) },
           { value: "own", label: t("Use my own") },
         ]}
@@ -68,9 +80,11 @@ function StremioSource({ c }: { c: NonNullable<ReturnType<typeof useStremioSourc
           </SButton>
         </div>
       ) : (
-        c.source === "primary" && (
+        c.source !== "own" && (
           <p className={`max-w-[70ch] ${ROW_DESC_BASE} text-ink-subtle`}>
-            {t("Using {name}'s Stremio account.", { name })}
+            {t("Using {name}'s Stremio account.", {
+              name: c.source === "other" ? c.otherName : name,
+            })}
           </p>
         )
       )}
@@ -86,7 +100,8 @@ export function StremioCard({ showBorrowed = true }: { showBorrowed?: boolean } 
   const t = useT();
   const { user, signOut } = useAuth();
   const source = useStremioSource();
-  const borrowing = source?.source === "primary";
+  const borrowing = !!source && source.source !== "own";
+  const lender = source?.source === "other" ? source.otherName : source?.primaryName;
   const stremioUser = user ?? readPrimaryStremioSession()?.user ?? null;
   const [reveal, setReveal] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
@@ -125,7 +140,7 @@ export function StremioCard({ showBorrowed = true }: { showBorrowed?: boolean } 
           label={t("Not signed in")}
           desc={
             borrowing
-              ? t("{name} hasn't signed in to Stremio yet.", { name: source.primaryName })
+              ? t("{name} hasn't signed in to Stremio yet.", { name: lender ?? "" })
               : t("Sign in to sync your library, watch progress, and addons.")
           }
         >
@@ -171,7 +186,7 @@ export function StremioCard({ showBorrowed = true }: { showBorrowed?: boolean } 
         </span>
       </SettingRow>
 
-      {/* Signing out here would sign the primary out: the login is theirs. */}
+      {/* Signing out here would sign the other profile out: the login is theirs. */}
       {!borrowing && (
         <SettingRow
           icon={<LogOut size={18} strokeWidth={2} />}

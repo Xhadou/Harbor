@@ -1,5 +1,6 @@
 import type { ExternalCwSource } from "@/lib/stremio";
-import { resumeStore } from "./cw-profile";
+import { RESUME_OWNER_KEY, resumeStore } from "./cw-profile";
+import { primaryLoginHolder, type LoginProfile } from "./shared-login";
 import { isNuvioProviderActive as isNuvioMode, getNuvioActiveSlot } from "./active-profile-id";
 
 const KEY = "harbor.resume";
@@ -40,7 +41,7 @@ function ownKey(profileId: string): string {
     : PRIVATE_PREFIX + profileId;
 }
 
-/** Where a profile's positions are read: its own list, or the primary's. */
+/** Where a profile's positions are read: its own list, or the device's first one. */
 function readKey(ownerId?: string): string {
   const eff = effectiveOwner(ownerId);
   if (eff?.startsWith("nuvio-")) return ownKey(eff);
@@ -49,7 +50,7 @@ function readKey(ownerId?: string): string {
 }
 
 /**
- * Where a playback by `owner` is kept. The primary's list also keeps a copy under the owner,
+ * Where a playback by `owner` is kept. The shared list also keeps a copy under the owner,
  * for when its Continue Watching becomes private; any other list is the owner's alone, so
  * one profile never moves another's position.
  */
@@ -61,13 +62,14 @@ function playedKeys(owner: string): string[] {
 
 /**
  * Where a position nobody played here goes: one read from the Stremio cloud or from a tracker
- * (`source`). Under a profile keeping its progress apart, what its login's cloud holds is the
- * primary's, and anything else is nobody's here, so it is not kept.
+ * (`source`). Under a profile keeping its progress apart, what its login's cloud holds goes to
+ * that login's list, and a tracker's position is nobody's here, so it is not kept.
  */
 function importedKey(source?: ExternalCwSource): string | null {
   const { own, apart } = resumeStore();
-  if (apart) return apart === "primary" && !source ? KEY : null;
-  return own ? ownKey(own) : KEY;
+  if (apart && source) return null;
+  const list = apart ? apart.own : own;
+  return list ? ownKey(list) : KEY;
 }
 
 function resumeTargetKeys(rawOwner?: string): string[] {
@@ -213,6 +215,33 @@ export function readResumeEntry(
 /** Every position of the active profile, by title and episode. */
 export function resumeEntries(): Readonly<Record<string, { ms: number; t: number }>> {
   return readAll();
+}
+
+/**
+ * Writes down whose login the device's first list belongs to, before the primary role can
+ * move. A record of a profile that has since gone is replaced.
+ */
+export function claimSharedResume(profiles: readonly LoginProfile[]): void {
+  try {
+    const recorded = localStorage.getItem(RESUME_OWNER_KEY);
+    if (recorded && profiles.some((p) => p.id === recorded)) return;
+    const holder = primaryLoginHolder(profiles);
+    if (holder) localStorage.setItem(RESUME_OWNER_KEY, holder);
+  } catch {
+    /* worked out from the primary until it can be kept */
+  }
+}
+
+/**
+ * `heir` takes over the login `from` held, and with it the login's list of positions. Its own
+ * positions win over the ones already there.
+ */
+export function inheritResume(from: string, heir: string): void {
+  const { own, apart } = resumeStore(from);
+  const list = apart ? apart.own : own;
+  const theirs = readAll(list ? ownKey(list) : KEY);
+  writeAll({ ...theirs, ...readAll(ownKey(heir)) }, list ? ownKey(heir) : KEY);
+  if (!list) localStorage.setItem(RESUME_OWNER_KEY, heir);
 }
 
 const UNMIXED_KEY = "harbor.resume.unmixed.v1";

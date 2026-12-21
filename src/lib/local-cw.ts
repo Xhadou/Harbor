@@ -205,6 +205,15 @@ export function saveLocalCw(entry: LocalCwEntry, ownerId?: string, shared = true
   emit();
 }
 
+/** `heir` takes over the login `from` held: its shared list, with the heir's own entries on top. */
+export function inheritLocalCw(from: string, heir: string): void {
+  const all = { ...readAll(KEY_PREFIX + from), ...readAll(PRIVATE_PREFIX + heir) };
+  if (Object.keys(all).length === 0) return;
+  capEntries(all);
+  writeAll(KEY_PREFIX + heir, all);
+  emit();
+}
+
 /** One storage write and one notification for a cloud commit or progress pull. */
 export function saveLocalCwBatch(entries: LocalCwEntry[], ownerId?: string, shared = true): void {
   const valid = entries.filter(

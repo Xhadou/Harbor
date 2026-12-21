@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
 import * as keyed from "../src/lib/profile-sync/keyed-merge.ts";
+import * as sharedLogin from "../src/lib/shared-login.ts";
 import * as watchedByMerge from "../src/lib/profile-sync/watched-by-merge.ts";
 
 type Spec = {
@@ -71,6 +72,7 @@ function device(roster: Array<{ id: string; isPrimary?: boolean }>, idMap: Recor
     },
     "@/lib/profile-sync/vault-keys": { usableVaultKey: async () => new Uint8Array(32) },
     "@/lib/profile-sync/watched-by-merge": watchedByMerge,
+    "@/lib/shared-login": sharedLogin,
     "@/lib/storage-recovery": {
       setItemWithRecovery: (k: string, v: string) => {
         storage.setItem(k, v);

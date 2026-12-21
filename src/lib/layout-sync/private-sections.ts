@@ -30,6 +30,7 @@ import {
   normalizeWatchedBy,
   type WatchedByMap,
 } from "@/lib/profile-sync/watched-by-merge";
+import { primaryLoginHolder } from "@/lib/shared-login";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
 import { readWatchedByMap, replaceWatchedByMap } from "@/lib/watched-by";
 
@@ -221,8 +222,8 @@ export function applyPrivatePayload(stores: Store[], profileId: string, payload:
 const fitKeyed = (plain: unknown, budget: number, sizeOf: (plain: unknown) => Promise<number>) =>
   trimKeyedPayload(plain as Record<string, KeyedDoc>, budget, sizeOf);
 
-function isPrimary(profileId: string): boolean {
-  return readLocalRoster().find((p) => p.id === profileId)?.isPrimary === true;
+function holdsPrimaryLogin(profileId: string): boolean {
+  return primaryLoginHolder(readLocalRoster()) === profileId;
 }
 
 /** Another device's Continue Watching was merged into storage; the stores re-read it. */
@@ -255,16 +256,17 @@ const watching = makeSealedSection({
 });
 
 /**
- * The primary's watched marks are the Stremio account's own and are reconciled with the
- * Stremio cloud; sending them this way as well would let one path undo the other.
+ * The watched marks of the profile holding the household's Stremio login (the primary,
+ * unless the role was handed on) are the account's own and are reconciled with the cloud; sending them this way as well would let one path undo the other.
  */
 const watched = makeSealedSection({
   section: "sealed.watched",
   compress: true,
   fit: fitKeyed,
-  readPlain: (profileId) => (isPrimary(profileId) ? null : buildPrivatePayload(WATCHED, profileId)),
+  readPlain: (profileId) =>
+    holdsPrimaryLogin(profileId) ? null : buildPrivatePayload(WATCHED, profileId),
   applyPlain: (profileId, payload) => {
-    if (isPrimary(profileId)) return;
+    if (holdsPrimaryLogin(profileId)) return;
     if (applyPrivatePayload(WATCHED, profileId, payload)) emitWindow("harbor:watched-changed");
   },
 });

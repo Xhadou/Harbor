@@ -74,12 +74,18 @@ function household(opts: { separate?: boolean; active?: string } = {}) {
   );
   const cloud = new Set<string>();
   lib.setLibraryCloudProbe((id) => cloud.has(id));
+  /** As "Set as primary" leaves the roster: the role moves, the links stay. */
+  const handPrimaryTo = (id: string) => {
+    const roster = JSON.parse(storage.getItem("harbor.profiles.v1")!);
+    for (const p of roster.profiles) p.isPrimary = p.id === id;
+    storage.setItem("harbor.profiles.v1", JSON.stringify(roster));
+  };
   const become = (id: string) => {
     const roster = JSON.parse(storage.getItem("harbor.profiles.v1")!);
     storage.setItem("harbor.profiles.v1", JSON.stringify({ ...roster, activeId: id }));
   };
   lib.subscribeLibOwners(() => void (notices.count += 1));
-  return { storage, cw, lib, cloud, notices, become };
+  return { storage, cw, lib, cloud, notices, become, handPrimaryTo };
 }
 
 test("with separation off every profile sees the whole shared library", () => {
@@ -179,12 +185,25 @@ test("a separate library keeps cloud Continue Watching for the primary only", ()
   assert.equal(h.cw.cwIsPrivate({ cwPerProfile: true }, true, true), true, "old switch unchanged");
 });
 
-test("the separation scope names the primary and every profile on the login", () => {
+test("the separation scope names the login's holder and every profile on the login", () => {
   const h = household({ active: "dad" });
   assert.deepEqual(h.cw.separateLibraryScope(), {
     profileId: "dad",
-    isPrimary: false,
-    primaryId: "mum",
+    holderId: "mum",
     sharers: ["mum", "kid"],
   });
+});
+
+test("handing the primary role on moves nobody's library or Continue Watching", () => {
+  const h = household({ active: "dad" });
+  h.cloud.add("tt1");
+  h.lib.recordLibraryOwnership(["tt2"], true);
+  h.handPrimaryTo("dad");
+  assert.equal(h.lib.ownsLibraryItem(["tt1"]), false, "still Mum's");
+  assert.equal(h.lib.ownsLibraryItem(["tt2"]), true);
+  assert.equal(h.cw.cwProfileScope().private, true, "Dad's progress stays off Mum's cloud");
+  h.become("mum");
+  assert.equal(h.lib.ownsLibraryItem(["tt1"]), true);
+  assert.equal(h.lib.ownsLibraryItem(["tt2"]), false);
+  assert.equal(h.cw.cwProfileScope().private, false);
 });

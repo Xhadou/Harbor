@@ -152,11 +152,11 @@ export function watchedStoreProfileId(): string {
 
 /**
  * Whether the shared Stremio cloud's watched marks belong to the active profile. They do
- * unless the library is separated and this is not the primary, which owns what was there.
+ * unless the library is separated and another profile holds the login: what was there is its.
  */
 export function cloudWatchedIsActiveProfile(): boolean {
   const scope = separateLibraryScope();
-  return !scope || scope.isPrimary;
+  return !scope || scope.profileId === scope.holderId;
 }
 
 export function isStremioActivePrimary(

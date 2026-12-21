@@ -62,6 +62,7 @@ import { useSimkl } from "@/lib/simkl/provider";
 import { useSettings } from "@/lib/settings";
 import { getSecondaryPrivileges } from "@/lib/profiles/privileges";
 import { isStremioActivePrimary, isNuvioProviderActive } from "@/lib/active-profile-id";
+import { primaryLoginHolder } from "@/lib/shared-login";
 import {
   uploadNuvioCustomAvatar,
   createNuvioProfile,
@@ -142,6 +143,7 @@ export function EditorView({
   const nuvioSlot = editing ? parseInt(editing.id.replace(/\D/g, ""), 10) || null : null;
   const activeNuvioSlot = nuvioState.activeProfileIndex || 1;
   const primary = profiles.find((p) => p.isPrimary);
+  const sharedLogin = primaryLoginHolder(profiles);
   const transferTargets = profiles.filter((p) => !p.isPrimary && !p.kid);
   const nuvioTransferTargets = profiles.filter((p) => {
     const slot = parseInt(p.id.replace(/\D/g, ""), 10);
@@ -184,7 +186,7 @@ export function EditorView({
   >(null);
   const [color, setColor] = useState<ProfileColor>(editing?.color ?? nextProfileColor(profiles));
   const [shareWith, setShareWith] = useState<string | null>(
-    editing ? editing.shareStremioWith : (primary?.id ?? null),
+    editing ? editing.shareStremioWith : sharedLogin,
   );
   const [importSelection, setImportSelection] = useState<Record<ImportDomain, boolean>>({
     settings: false,
@@ -266,7 +268,12 @@ export function EditorView({
   const isPrimary = isNuvio
     ? nuvioSlot === 1 || (!editing && nuvioState.profiles.length === 0)
     : editing?.isPrimary === true;
-  const canShare = !isPrimary && !!primary && primary.id !== editing?.id;
+  // The profile holding the login the primary uses has nothing to choose: it is that login.
+  const canShare = !isPrimary && !!primary && !!sharedLogin && sharedLogin !== editing?.id;
+  const sharesOther =
+    shareWith !== null && shareWith !== sharedLogin
+      ? profiles.find((p) => p.id === shareWith)
+      : undefined;
   const locked = editing ? !!editing.passwordHash : draftPin != null;
   const isCreate = mode.kind === "create";
   const importPanelOpen = !isPrimary && canShare && !!primary && shareWith === null;
@@ -971,11 +978,20 @@ export function EditorView({
           <div className="flex flex-col gap-1.5">
             <span className={PANEL_SECTION_LABEL}>{t("Stremio account")}</span>
             <div className="flex flex-col gap-1.5">
+              {sharesOther && (
+                <ShareOption
+                  active
+                  onClick={() => setConfirmingShare(false)}
+                  icon={<Link2 size={14} strokeWidth={2.2} />}
+                  title={t("Share with {name}", { name: sharesOther.name })}
+                  sub={t("Using {name}'s Stremio account.", { name: sharesOther.name })}
+                />
+              )}
               <ShareOption
-                active={shareWith === primary.id}
+                active={shareWith === sharedLogin}
                 onClick={() => {
                   if (!editing) {
-                    setShareWith(primary.id);
+                    setShareWith(sharedLogin);
                     resetImportChoice();
                   } else {
                     setConfirmingShare(true);
@@ -1017,7 +1033,7 @@ export function EditorView({
                   <button
                     type="button"
                     onClick={() => {
-                      setShareWith(primary.id);
+                      setShareWith(sharedLogin);
                       resetImportChoice();
                       setConfirmingShare(false);
                     }}

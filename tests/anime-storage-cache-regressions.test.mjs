@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
+import * as sharedLogin from "../src/lib/shared-login.ts";
 
 function harness() {
   const data = new Map();
@@ -66,7 +67,11 @@ test("a large episode scan reads storage once and a fresh snapshot follows profi
   h.data.set("harbor.resume.private.v1.bob", '{"kitsu:12|s1e1":{"ms":120000,"t":200}}');
   h.data.set("harbor.manualwatched.v1.primary", '["kitsu:12|1|2"]');
   const cw = h.load("cw-profile");
-  const resume = h.load("resume", { "./cw-profile": cw, "./active-profile-id": h.profiles });
+  const resume = h.load("resume", {
+    "./cw-profile": cw,
+    "./active-profile-id": h.profiles,
+    "./shared-login": sharedLogin,
+  });
   const manual = h.load("manual-watched", {
     "./active-profile-id": h.profiles,
     "@/lib/render-cause": { noteNotify: () => {} },
@@ -129,7 +134,8 @@ test("selected profiles stay independent while watched state follows Stremio sha
   assert.equal(h.profiles.stremioProfileId(), "primary");
   assert.equal(h.profiles.primaryProfileId(), "primary");
   const resume = h.load("resume", {
-    "./cw-profile": { resumeStore: () => ({ own: "alice", apart: "primary" }) },
+    "./cw-profile": { resumeStore: () => ({ own: "alice", apart: { own: null } }) },
+    "./shared-login": sharedLogin,
     "./active-profile-id": h.profiles,
   });
   resume.saveResumeMs(
@@ -184,6 +190,7 @@ test("provider fallback remains cached and reacts to legacy settings and explici
   const h = harness();
   const resume = h.load("resume", {
     "./cw-profile": { resumeStore: () => ({ own: null, apart: false }) },
+    "./shared-login": sharedLogin,
     "./active-profile-id": h.profiles,
   });
   h.data.set("harbor.settings.shared", '{"theme":"dark"}');
@@ -213,6 +220,7 @@ test("resume and watched flags use the same provider when legacy settings disagr
   h.data.set("harbor.settings", '{"accountProvider":"nuvio"}');
   const resume = h.load("resume", {
     "./cw-profile": { resumeStore: () => ({ own: null, apart: false }) },
+    "./shared-login": sharedLogin,
     "./active-profile-id": h.profiles,
   });
   assert.equal(h.profiles.isNuvioProviderActive(), false);

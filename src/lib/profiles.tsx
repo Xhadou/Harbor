@@ -1,5 +1,6 @@
 import { cwIsPrivate, separateLibraryScope } from "@/lib/cw-profile";
-import { unmixSharedResume } from "./resume";
+import { claimSharedResume, unmixSharedResume } from "./resume";
+import { inheritLogin, progressToShare, shareProgress } from "./login-handover";
 import { isNuvioProviderActive } from "@/lib/active-profile-id";
 import { persistCritical } from "./storage-recovery";
 import {
@@ -23,7 +24,16 @@ import { unbindAccount } from "./profile-sync/revs";
 import { noteProfileDeleted } from "./profile-sync/roster-section";
 import { launchProfile, refuseProfileSelect } from "./profile-sync/profile-lock";
 import { subscribeSecretsReady } from "./secret-store";
-import { SHARED_LOGIN_REPAIRED_KEY, planSharedLoginRepair, stremioAccountOf } from "./shared-login";
+import {
+  SHARED_LOGIN_REPAIRED_KEY,
+  loginHeir,
+  loginHolder,
+  planSharedLoginRepair,
+  primaryLoginHolder,
+  stremioAccountOf,
+} from "./shared-login";
+import { credentialsMoved } from "./profile-sync/account-signins";
+import { handOverPrimary } from "./profile-sync/primary-handover";
 import type { LocalProfileLike } from "./profile-sync/types";
 import type { NuvioProfile } from "./nuvio/nuvio-types";
 import { loadNuvioState } from "./nuvio/nuvio-client";
@@ -611,6 +621,14 @@ function writeSignedOut(list: Profile[]): void {
   }
 }
 
+/** The profile's sign-in changed under it: whoever reads it looks again, and it is sealed again. */
+function announceLogin(profileId: string): void {
+  window.dispatchEvent(
+    new CustomEvent("harbor:stremio-session-adopted", { detail: { profileId } }),
+  );
+  window.dispatchEvent(new CustomEvent("harbor:stremio-session-changed"));
+}
+
 function newId(): string {
   return `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -723,10 +741,12 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
       const initial: ProfilesState = { profiles: [primary], activeId: primary.id };
       writeState(initial);
       migrateLegacyStremioAuth(initial.profiles);
+      claimSharedResume(initial.profiles);
       return initial;
     }
     migrateLegacyStremioAuth(loaded.profiles);
     unmixSharedResume(loaded.profiles);
+    claimSharedResume(loaded.profiles);
     const def = launchProfile(loaded.profiles, loaded.activeId, readDefaultProfileId());
     const resolved = def ? { ...loaded, activeId: def.id } : loaded;
     writeState(resolved);
@@ -990,14 +1010,13 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
 
   const createProfile = useCallback<ProfilesValue["createProfile"]>(
     ({ name, avatar, color, kid }) => {
-      const primary = state.profiles.find((p) => p.isPrimary) ?? state.profiles[0];
       const created: Profile = {
         id: newId(),
         name: name.trim().slice(0, 32) || "Profile",
         avatar: avatar ?? null,
         color,
         isPrimary: false,
-        shareStremioWith: primary?.id ?? null,
+        shareStremioWith: primaryLoginHolder(state.profiles) ?? state.profiles[0]?.id ?? null,
         passwordHash: null,
         hideContent: null,
         lockedTabs: null,
@@ -1080,11 +1099,26 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
       // delete never reaches a third device: it still holds the profile, pushes it back
       // up, and it reappears on the two devices that deleted it.
       noteProfileDeleted(id);
+      const heir = loginHeir(state.profiles, id);
+      if (heir) {
+        // Someone else still uses the login it holds, so it goes to them, with the library.
+        const progress = progressToShare(heir);
+        const session = localStorage.getItem(`harbor.auth.${id}`);
+        inheritLogin(id, heir);
+        if (session) void shareProgress(JSON.parse(session).authKey, progress);
+      }
       purgeProfileStorage(id);
+      if (heir) announceLogin(heir);
       setState((s) => {
         const profiles = s.profiles
           .filter((p) => p.id !== id)
-          .map((p) => (p.shareStremioWith === id ? { ...p, shareStremioWith: null } : p));
+          .map((p) =>
+            p.id === heir
+              ? { ...p, shareStremioWith: null }
+              : p.shareStremioWith === id
+                ? { ...p, shareStremioWith: heir }
+                : p,
+          );
         const activeId = s.activeId === id ? (profiles[0]?.id ?? null) : s.activeId;
         return { profiles, activeId };
       });
@@ -1100,7 +1134,19 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
       read: () => profilesRef.current,
       stashed: readSignedOut,
       apply: (plan) => {
-        for (const id of plan.dropLocalIds) purgeProfileStorage(id);
+        for (const id of plan.dropLocalIds) {
+          // Deleted on another device, which gave the login it held to one of its users.
+          const heirs = new Set(
+            profilesRef.current
+              .filter((p) => p.id !== id && loginHolder(profilesRef.current, p.id) === id)
+              .filter((p) => plan.replaceWith.some((n) => n.id === p.id))
+              .map((p) => loginHolder(plan.replaceWith, p.id)),
+          );
+          const [heir] = heirs;
+          if (heirs.size === 1) inheritLogin(id, heir, false);
+          purgeProfileStorage(id);
+          if (heirs.size === 1) announceLogin(heir);
+        }
         const signedOut = readSignedOut();
         const back = new Set(plan.replaceWith.map((p) => p.id));
         if (signedOut.some((p) => back.has(p.id))) {
@@ -1186,7 +1232,7 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
       setState((s) => ({
         ...s,
         profiles: s.profiles.map((p) =>
-          plan.link[p.id] ? { ...p, shareStremioWith: plan.link[p.id] } : p,
+          plan.link[p.id] !== undefined ? { ...p, shareStremioWith: plan.link[p.id] } : p,
         ),
       }));
     }
@@ -1220,22 +1266,23 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
       }
       return;
     }
-    setState((s) => {
-      if (!s.profiles.some((p) => p.id === id && !p.isPrimary && !p.kid)) return s;
-      const nextProfiles = s.profiles.map((p) =>
-        p.id === id
-          ? { ...p, isPrimary: true, kid: null, shareStremioWith: null }
-          : p.isPrimary
-            ? { ...p, isPrimary: false }
-            : p,
-      );
-      const nextState = {
-        ...s,
-        profiles: nextProfiles,
-      };
-      writeState(nextState);
-      return nextState;
-    });
+    if (!profilesRef.current.some((p) => p.id === id && !p.isPrimary && !p.kid)) return;
+    // The role moves and nothing else does. Whoever holds the Stremio login goes on holding
+    // it, so every library stays where it was, and each profile keeps the connections it had.
+    claimSharedResume(profilesRef.current);
+    handOverPrimary(id);
+    const profiles = profilesRef.current.map((p) =>
+      p.id === id
+        ? { ...p, isPrimary: true, kid: null }
+        : p.isPrimary
+          ? { ...p, isPrimary: false }
+          : p,
+    );
+    // Read by the sync and sign-in modules before the next render.
+    profilesRef.current = profiles;
+    writeState({ profiles, activeId: activeIdRef.current });
+    setState((s) => ({ ...s, profiles }));
+    credentialsMoved();
     window.dispatchEvent(new CustomEvent("harbor:profiles-updated"));
     window.dispatchEvent(new CustomEvent("harbor:active-profile-changed"));
     window.dispatchEvent(new CustomEvent("harbor:secondary-privileges-changed"));
@@ -1401,7 +1448,11 @@ export function hidesSharedCw(
   active: Profile | null,
   profiles: Profile[],
 ): boolean {
-  return cwIsPrivate(settings, anyProfileSharesStremioWith(active, profiles), !!active?.isPrimary);
+  return cwIsPrivate(
+    settings,
+    anyProfileSharesStremioWith(active, profiles),
+    !!active && stremioSourceProfileId(active, profiles) === active.id,
+  );
 }
 
 export function anyProfileSharesStremioWith(active: Profile | null, profiles: Profile[]): boolean {

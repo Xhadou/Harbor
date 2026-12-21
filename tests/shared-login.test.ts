@@ -2,7 +2,13 @@
 import assert from "node:assert/strict";
 // @ts-expect-error Node test types are outside the browser tsconfig.
 import test from "node:test";
-import { planSharedLoginRepair, stremioAccountOf } from "../src/lib/shared-login.ts";
+import {
+  loginHeir,
+  loginHolder,
+  planSharedLoginRepair,
+  primaryLoginHolder,
+  stremioAccountOf,
+} from "../src/lib/shared-login.ts";
 
 const accounts = (map: Record<string, string>) => (id: string) => map[id] ?? null;
 
@@ -74,4 +80,59 @@ test("the account of a stored login is read without a key present counting as si
   assert.equal(stremioAccountOf(JSON.stringify({ authKey: "", user: { _id: "acc-1" } })), null);
   assert.equal(stremioAccountOf("not json"), null);
   assert.equal(stremioAccountOf(null), null);
+});
+
+// After "Set as primary": Dad is the primary and still uses the login Mum holds.
+const handedOn = [
+  { id: "mum", shareStremioWith: null },
+  { id: "dad", isPrimary: true, shareStremioWith: "mum" },
+  { id: "kid", shareStremioWith: "mum", kid: {} },
+];
+
+test("the profile holding the login stays the holder when another becomes the primary", () => {
+  assert.equal(primaryLoginHolder(handedOn), "mum");
+  assert.deepEqual(planSharedLoginRepair(handedOn, accounts({ mum: "acc-1" }), true), {
+    link: {},
+    dropSessions: [],
+  });
+  // Signed in again by hand on its own: back on Mum's login, not Mum on Dad's.
+  assert.deepEqual(
+    planSharedLoginRepair(handedOn, accounts({ mum: "acc-1", dad: "acc-1" }), false),
+    { link: {}, dropSessions: ["dad"] },
+  );
+});
+
+test("a link through another linked profile is shortened to the login's holder", () => {
+  const plan = planSharedLoginRepair(
+    [...handedOn, { id: "new", shareStremioWith: "dad" }],
+    accounts({ mum: "acc-1" }),
+    false,
+  );
+  assert.deepEqual(plan.link, { new: "mum" });
+});
+
+test("links in a circle are settled on the primary", () => {
+  const circle = [
+    { id: "mum", shareStremioWith: "dad" },
+    { id: "dad", isPrimary: true, shareStremioWith: "mum" },
+    { id: "kid", shareStremioWith: "mum" },
+  ];
+  assert.equal(loginHolder(circle, "kid"), "dad");
+  assert.deepEqual(planSharedLoginRepair(circle, accounts({}), false).link, {
+    dad: null,
+    kid: "dad",
+  });
+});
+
+test("a deleted holder's login goes to the primary, then a grown-up, then anyone on it", () => {
+  assert.equal(loginHeir(handedOn, "mum"), "dad");
+  const others = [
+    { id: "mum", shareStremioWith: null },
+    { id: "kid", shareStremioWith: "mum", kid: {} },
+    { id: "aunt", shareStremioWith: "mum" },
+    { id: "dad", isPrimary: true, shareStremioWith: null },
+  ];
+  assert.equal(loginHeir(others, "mum"), "aunt");
+  assert.equal(loginHeir(others.slice(0, 2), "mum"), "kid");
+  assert.equal(loginHeir(others, "kid"), null);
 });

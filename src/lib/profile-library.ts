@@ -8,8 +8,9 @@ import { setItemWithRecovery } from "@/lib/storage-recovery";
  * union (stremio.com still shows everything) and Harbor records, per profile, which
  * titles that profile put in its library. Views filter the cloud through these records.
  *
- * A title nobody has a record for belongs to the primary profile, so turning this on
- * leaves the existing library with the primary and starts every other profile empty.
+ * A title nobody has a record for belongs to the profile holding the login (the primary,
+ * unless the role was handed on since), so turning this on leaves the existing library
+ * there and starts every other profile empty.
  */
 export const LIB_OWNER_PREFIX = "harbor.libowner.v1.";
 export const LIB_OWNER_MAX = 1200;
@@ -115,26 +116,26 @@ export function recordLibraryOwnership(
   if (list.length === 0) return;
   const alreadyInCloud = on && list.some((id) => cloudProbe(id));
   const t = Date.now();
-  const primary = scope.primaryId;
-  // An untagged title in the cloud is the primary's. Another profile adding it would
-  // otherwise read as "theirs" and take it out of the primary's library, so pin it first.
-  if (on && alreadyInCloud && primary && primary !== scope.profileId) {
+  const holder = scope.holderId;
+  // An untagged title in the cloud is the login holder's. Another profile adding it would
+  // otherwise read as "theirs" and take it out of the holder's library, so pin it first.
+  if (on && alreadyInCloud && holder !== scope.profileId) {
     const group = [scope.profileId, ...scope.sharers];
-    const primaryMap = readLibOwners(primary);
-    if (!entryFor(primaryMap, list) && profileOwns(primary, group, primary, list)) {
-      const pinned: LibOwnerMap = { ...primaryMap };
+    const holderMap = readLibOwners(holder);
+    if (!entryFor(holderMap, list) && profileOwns(holder, group, holder, list)) {
+      const pinned: LibOwnerMap = { ...holderMap };
       for (const id of list) pinned[id] = { on: true, t: t - 1 };
-      replaceLibOwners(primary, pinned);
+      replaceLibOwners(holder, pinned);
     }
   }
   // A title the cloud didn't hold is this profile's alone. Without a record saying the
-  // primary doesn't have it, removing it again would leave it untagged, so the primary's.
-  if (on && !alreadyInCloud && primary && primary !== scope.profileId) {
-    const primaryMap = readLibOwners(primary);
-    if (!entryFor(primaryMap, list)) {
-      const absent: LibOwnerMap = { ...primaryMap };
+  // holder doesn't have it, removing it again would leave it untagged, so the holder's.
+  if (on && !alreadyInCloud && holder !== scope.profileId) {
+    const holderMap = readLibOwners(holder);
+    if (!entryFor(holderMap, list)) {
+      const absent: LibOwnerMap = { ...holderMap };
       for (const id of list) absent[id] = { on: false, t: t - 1 };
-      replaceLibOwners(primary, absent);
+      replaceLibOwners(holder, absent);
     }
   }
   const next: LibOwnerMap = { ...readLibOwners(scope.profileId) };
@@ -146,18 +147,18 @@ export function recordLibraryOwnership(
 /**
  * Whether `profileId` has the title, among the profiles sharing one login. Its own record
  * decides; without one, a title another profile added is theirs, and an untagged title
- * is the primary's.
+ * is the login holder's.
  */
 function profileOwns(
   profileId: string,
   group: readonly string[],
-  primaryId: string | null,
+  holderId: string,
   ids: readonly string[],
 ): boolean {
   const own = entryFor(readLibOwners(profileId), ids);
   if (own) return own.on;
   if (group.some((p) => p !== profileId && entryFor(readLibOwners(p), ids)?.on)) return false;
-  return profileId === primaryId;
+  return profileId === holderId;
 }
 
 /**
@@ -168,7 +169,7 @@ export function ownsLibraryItem(ids: Iterable<string | null | undefined>): boole
   const scope = separateLibraryScope();
   if (!scope) return true;
   const group = [scope.profileId, ...scope.sharers];
-  return profileOwns(scope.profileId, group, scope.primaryId, cleanIds(ids));
+  return profileOwns(scope.profileId, group, scope.holderId, cleanIds(ids));
 }
 
 /**
@@ -180,7 +181,7 @@ export function libraryHeldByOthers(ids: Iterable<string | null | undefined>): b
   if (!scope) return false;
   const list = cleanIds(ids);
   const group = [scope.profileId, ...scope.sharers];
-  return scope.sharers.some((p) => profileOwns(p, group, scope.primaryId, list));
+  return scope.sharers.some((p) => profileOwns(p, group, scope.holderId, list));
 }
 
 export function subscribeLibOwners(fn: () => void): () => void {

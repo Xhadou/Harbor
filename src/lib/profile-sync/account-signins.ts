@@ -243,6 +243,25 @@ registerCredentialItems([], (profileId, item, primary) =>
   }),
 );
 
+/** Moves `from`'s copy of a sign-in to `to`, whose own it replaces (primary-handover.ts). */
+export function handOverSignin(key: string, from: string, to: string): void {
+  if (ACCOUNT_WIDE.has(key)) return;
+  adoptDeviceWide(key);
+  const value = getSecret(slot(key, from));
+  setSecret(slot(key, to), value);
+  if (value != null) setSecret(slot(key, from), null);
+}
+
+/** Writes a choice down for a profile that is still the primary, whose own choices don't count yet. */
+export function recordSource(profileId: string, item: string, v: Source): void {
+  putSource(profileId, item, { t: Date.now(), v });
+}
+
+/** After the primary changed: everything that reads a sign-in or key reads it again. */
+export function credentialsMoved(): void {
+  sourcesChanged();
+}
+
 // ------------------------------------------------------------ sync
 
 /** When each copy last changed on this device, and what it was then (as a hash); by stored key. */

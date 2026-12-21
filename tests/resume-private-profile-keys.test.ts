@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 // @ts-expect-error Node test types are intentionally outside the browser-only tsconfig.
 import test from "node:test";
 import ts from "typescript";
+import * as sharedLogin from "../src/lib/shared-login.ts";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -56,6 +57,7 @@ function harness(privateProfileId: string | null, stored: Record<string, unknown
   };
   const api = load("src/lib/resume.ts", {
     "./cw-profile": load("src/lib/cw-profile.ts", {}),
+    "./shared-login": sharedLogin,
     "./active-profile-id": { isNuvioProviderActive: () => false, getNuvioActiveSlot: () => 1 },
   });
   return {
@@ -212,4 +214,35 @@ test("positions that leaked into the primary's list are taken back out, once", (
   data.set(PRIVATE("alice"), JSON.stringify({ tt3: { ms: 30_000, t: 80 } }));
   api.unmixSharedResume(roster);
   assert.equal(data.get(SHARED), after);
+});
+
+test("the shared list stays with its login when another profile becomes the primary", () => {
+  const { api, data } = harness("carol", {
+    [SHARED]: { tt1: { ms: 10_000, t: 1 } },
+    [PRIVATE("carol")]: { tt1: { ms: 20_000, t: 2 } },
+  });
+  const roster = JSON.parse(data.get("harbor.profiles.v1")!);
+  api.claimSharedResume(roster.profiles);
+  for (const p of roster.profiles) p.isPrimary = p.id === "carol";
+  data.set("harbor.profiles.v1", JSON.stringify(roster));
+  assert.equal(api.readResumeMs("tt1"), 20_000, "Carol's own, not the list of the old primary");
+  data.set("harbor.profiles.v1", JSON.stringify({ ...roster, activeId: "primary" }));
+  assert.equal(api.readResumeMs("tt1"), 10_000);
+});
+
+test("whoever takes over a login takes its positions, and keeps their own", () => {
+  const { api, data } = harness("bob", {
+    [SHARED]: { tt1: { ms: 10_000, t: 9 }, tt2: { ms: 5_000, t: 1 } },
+    [PRIVATE("bob")]: { tt1: { ms: 20_000, t: 2 } },
+  });
+  const roster = JSON.parse(data.get("harbor.profiles.v1")!);
+  api.claimSharedResume(roster.profiles);
+  api.inheritResume("primary", "bob");
+  const profiles = [
+    { id: "bob", isPrimary: true },
+    { id: "alice", shareStremioWith: "bob" },
+  ];
+  data.set("harbor.profiles.v1", JSON.stringify({ activeId: "bob", profiles }));
+  assert.equal(api.readResumeMs("tt1"), 20_000);
+  assert.equal(api.readResumeMs("tt2"), 5_000);
 });

@@ -96,6 +96,18 @@ export function persistEffective(settings: Settings, profileId: string, linked: 
   return json;
 }
 
+/** Changes a profile's stored settings while another profile is on: the mirror stays the active one's. */
+export function storeBlobFor(settings: Settings, profileId: string, linked: boolean): void {
+  const source = sourceKeyFor(profileId, linked);
+  lastSavedAt = Math.max(Date.now(), lastSavedAt + 1);
+  const stored = JSON.parse(serializeSettings(settings)) as Record<string, unknown>;
+  writeSettingsSecrets(source, takeSecrets(stored));
+  setItemWithRecovery(
+    source,
+    JSON.stringify({ ...stored, _savedAt: lastSavedAt, _savedSource: source }),
+  );
+}
+
 /** A failed browser write must not hide a newer disk copy on the next launch. */
 export function recoverSettingsFile(
   raw: string | null,

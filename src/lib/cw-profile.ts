@@ -13,14 +13,20 @@ let settingsFlags: { cwPerProfile: boolean; libraryPerProfile: boolean } = {
   libraryPerProfile: true,
 };
 
+/**
+ * The profile whose login the device's first resume list (`harbor.resume`) belongs to. Written
+ * down once: it stays with that login when another profile becomes the primary.
+ */
+export const RESUME_OWNER_KEY = "harbor.resume.owner.v1";
+
 type SharedLoginScope = {
   profileId: string;
+  /** The profile holding the Stremio login this one uses; itself when it has its own. */
   sharedId: string;
-  isPrimary: boolean;
-  /** The primary profile, when it is in this login's group. */
-  primaryId: string | null;
-  /** Whether the household has a primary profile at all. */
-  hasPrimary: boolean;
+  /** Whether this profile holds the login: what the cloud holds untagged is then its own. */
+  holdsLogin: boolean;
+  /** Whose login `harbor.resume` belongs to; null without profiles. */
+  resumeOwner: string | null;
   /** Other local profile ids signed in through the same Stremio login. */
   sharers: string[];
   flags: { cwPerProfile: boolean; libraryPerProfile: boolean };
@@ -70,14 +76,17 @@ function sharedLoginScope(ownerId?: string): SharedLoginScope {
     };
     settingsRaw = rawSettings;
   }
+  const primary = profiles.find((p) => p.isPrimary);
+  const recorded = localStorage.getItem(RESUME_OWNER_KEY);
   return {
     profileId,
     sharedId,
-    isPrimary: !!profiles.find((p) => p.id === profileId)?.isPrimary,
-    primaryId:
-      profiles.find((p) => p.isPrimary && (p.id === profileId || sharers.includes(p.id)))?.id ??
-      null,
-    hasPrimary: profiles.some((p) => p.isPrimary),
+    holdsLogin: profileId === sharedId,
+    resumeOwner: profiles.some((p) => p.id === recorded)
+      ? recorded
+      : primary
+        ? source(primary)
+        : null,
     sharers,
     flags: settingsFlags,
   };
@@ -85,16 +94,16 @@ function sharedLoginScope(ownerId?: string): SharedLoginScope {
 
 /**
  * Whether Continue Watching comes from the profile's private stores instead of the shared
- * cloud. A separate library makes it private for every profile but the primary, which
- * keeps the cloud's: with the library separated, nobody else writes progress there.
+ * cloud. A separate library makes it private for every profile but the one holding the
+ * login, which keeps the cloud's: with the library separated, nobody else writes progress there.
  */
 export function cwIsPrivate(
   flags: { cwPerProfile?: boolean; libraryPerProfile?: boolean },
   sharesLogin: boolean,
-  isPrimary: boolean,
+  holdsLogin: boolean,
 ): boolean {
   if (!sharesLogin) return false;
-  return !!flags.cwPerProfile || (!!flags.libraryPerProfile && !isPrimary);
+  return !!flags.cwPerProfile || (!!flags.libraryPerProfile && !holdsLogin);
 }
 
 /** Read the playback owner without pulling React providers into persistence modules. */
@@ -121,7 +130,7 @@ export function cwProfileScope(ownerId?: string): {
     return {
       profileId: s.profileId,
       sharedId: s.sharedId,
-      private: cwIsPrivate(s.flags, s.sharers.length > 0, s.isPrimary),
+      private: cwIsPrivate(s.flags, s.sharers.length > 0, s.holdsLogin),
     };
   } catch {
     return { profileId: ownerId ?? "", sharedId: ownerId ?? "", private: false };
@@ -134,25 +143,26 @@ export function privateCwProfileId(): string | null {
 }
 
 export type ResumeStore = {
-  /** The profile whose own list holds the positions; null for the primary's list. */
+  /** The profile whose own list holds the positions; null for the device's first list. */
   own: string | null;
-  /** Set when the profile keeps its progress apart from its login: whose that login is. */
-  apart: false | "primary" | "other";
+  /** Set when the profile keeps its progress apart from its login: the login's own list. */
+  apart: false | { own: string | null };
 };
 
 /**
  * Which list of resume positions a profile reads and writes (the active one, or `ownerId`).
- * Only the primary's login uses the primary's list: a profile keeping its progress apart has
- * its own, and so has one with a Stremio login of its own.
+ * Only the login `harbor.resume` belongs to uses that list: a profile keeping its progress
+ * apart has its own, and so has one with another Stremio login.
  */
 export function resumeStore(ownerId?: string): ResumeStore {
   try {
     if (isNuvioActive()) return { own: cwProfileScope(ownerId).profileId, apart: false };
     const s = sharedLoginScope(ownerId);
-    if (cwIsPrivate(s.flags, s.sharers.length > 0, s.isPrimary))
-      return { own: s.profileId, apart: s.primaryId ? "primary" : "other" };
-    const elsewhere = s.hasPrimary && s.primaryId === null && s.sharedId !== "";
-    return { own: elsewhere ? s.sharedId : null, apart: false };
+    const elsewhere = s.resumeOwner !== null && s.resumeOwner !== s.sharedId && s.sharedId !== "";
+    const own = elsewhere ? s.sharedId : null;
+    if (cwIsPrivate(s.flags, s.sharers.length > 0, s.holdsLogin))
+      return { own: s.profileId, apart: { own } };
+    return { own, apart: false };
   } catch {
     return { own: null, apart: false };
   }
@@ -164,8 +174,8 @@ export function resumeStore(ownerId?: string): ResumeStore {
  */
 export function separateLibraryScope(): {
   profileId: string;
-  isPrimary: boolean;
-  primaryId: string | null;
+  /** The profile holding the login: a title with no record is its own. */
+  holderId: string;
   sharers: string[];
 } | null {
   try {
@@ -174,8 +184,7 @@ export function separateLibraryScope(): {
     if (!s.flags.libraryPerProfile || s.sharers.length === 0 || !s.profileId) return null;
     return {
       profileId: s.profileId,
-      isPrimary: s.isPrimary,
-      primaryId: s.primaryId,
+      holderId: s.sharedId,
       sharers: s.sharers,
     };
   } catch {
