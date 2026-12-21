@@ -119,6 +119,7 @@ struct RowSlot<Content: View>: View {
     let id: String
     let height: CGFloat
     @ViewBuilder let content: () -> Content
+    @Environment(\.artLive) private var live
     @State private var reach = Reach.far
     @State private var built = false
 
@@ -133,7 +134,7 @@ struct RowSlot<Content: View>: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             Color.clear
-            if built { content().environment(\.artLive, reach != .far) }
+            if built { content().environment(\.artLive, live && reach != .far) }
         }
         .frame(height: height, alignment: .top)
         .id(id)

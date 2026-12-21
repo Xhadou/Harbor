@@ -31,6 +31,7 @@ struct MainView: View {
                     PlaceView(model: model)
                         .frame(width: geo.size.width, height: geo.size.height)
                         .allowsHitTesting(model.pages.isEmpty)
+                        .environment(\.artLive, model.pages.count < 2)
                         // A page's last row of pixels lets the one below through; cover it.
                         .overlay(alignment: .bottom) {
                             Theme.canvas.frame(height: 3).opacity(model.pages.isEmpty ? 0 : 1).allowsHitTesting(false)
@@ -41,6 +42,9 @@ struct MainView: View {
                             .zIndex(Double(i + 1))
                             .transition(transition(entry, container: container))
                             .allowsHitTesting(i == model.pages.count - 1)
+                            // The one under the top keeps its pictures for the way back; those further
+                            // down get theirs again when they are next.
+                            .environment(\.artLive, i >= model.pages.count - 2)
                     }
                 }
             }
