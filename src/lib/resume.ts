@@ -1,5 +1,5 @@
 import type { ExternalCwSource } from "@/lib/stremio";
-import { privateCwProfileId } from "./cw-profile";
+import { resumeStore } from "./cw-profile";
 import { isNuvioProviderActive as isNuvioMode, getNuvioActiveSlot } from "./active-profile-id";
 
 const KEY = "harbor.resume";
@@ -34,29 +34,45 @@ function effectiveOwner(ownerId?: string): string | undefined {
   return ownerId;
 }
 
-function resumeTargetKeys(rawOwner?: string): string[] {
-  const eff = effectiveOwner(rawOwner);
-  if (eff && eff.startsWith("nuvio-")) {
-    const acc = nuvioAccountId();
-    return [`${PRIVATE_PREFIX}${acc}.${eff}`];
-  }
-  if (eff) return [KEY, PRIVATE_PREFIX + eff];
-  return [readKey()];
+function ownKey(profileId: string): string {
+  return profileId.startsWith("nuvio-")
+    ? `${PRIVATE_PREFIX}${nuvioAccountId()}.${profileId}`
+    : PRIVATE_PREFIX + profileId;
 }
 
+/** Where a profile's positions are read: its own list, or the primary's. */
 function readKey(ownerId?: string): string {
   const eff = effectiveOwner(ownerId);
-  if (eff && eff.startsWith("nuvio-")) {
-    const acc = nuvioAccountId();
-    return `${PRIVATE_PREFIX}${acc}.${eff}`;
-  }
-  const profileId = privateCwProfileId();
-  if (!profileId) return KEY;
-  if (profileId.startsWith("nuvio-")) {
-    const acc = nuvioAccountId();
-    return `${PRIVATE_PREFIX}${acc}.${profileId}`;
-  }
-  return PRIVATE_PREFIX + profileId;
+  if (eff?.startsWith("nuvio-")) return ownKey(eff);
+  const { own } = resumeStore();
+  return own ? ownKey(own) : KEY;
+}
+
+/**
+ * Where a playback by `owner` is kept. The primary's list also keeps a copy under the owner,
+ * for when its Continue Watching becomes private; any other list is the owner's alone, so
+ * one profile never moves another's position.
+ */
+function playedKeys(owner: string): string[] {
+  if (owner.startsWith("nuvio-")) return [ownKey(owner)];
+  const { own } = resumeStore(owner);
+  return [...new Set([own ? ownKey(own) : KEY, ownKey(owner)])];
+}
+
+/**
+ * Where a position nobody played here goes: one read from the Stremio cloud or from a tracker
+ * (`source`). Under a profile keeping its progress apart, what its login's cloud holds is the
+ * primary's, and anything else is nobody's here, so it is not kept.
+ */
+function importedKey(source?: ExternalCwSource): string | null {
+  const { own, apart } = resumeStore();
+  if (apart) return apart === "primary" && !source ? KEY : null;
+  return own ? ownKey(own) : KEY;
+}
+
+function resumeTargetKeys(rawOwner?: string): string[] {
+  const eff = effectiveOwner(rawOwner);
+  return eff ? playedKeys(eff) : [readKey()];
 }
 
 type Entry = { ms: number; t: number; s?: number; pct?: number; source?: ExternalCwSource };
@@ -120,16 +136,8 @@ export function saveResumeMs(
   };
   // Imported/cloud progress never establishes a profile's playback ownership.
   const eff = effectiveOwner(ownerId);
-  const targetKeys: string[] = [];
-  if (eff && eff.startsWith("nuvio-")) {
-    const acc = nuvioAccountId();
-    targetKeys.push(`${PRIVATE_PREFIX}${acc}.${eff}`);
-  } else if (eff) {
-    targetKeys.push(KEY, PRIVATE_PREFIX + eff);
-  } else {
-    targetKeys.push(KEY);
-  }
-  for (const key of targetKeys) {
+  const imported = eff ? null : importedKey(source);
+  for (const key of eff ? playedKeys(eff) : imported ? [imported] : []) {
     const all = readAll(key);
     all[entryKey(id, season, episode)] = entry;
     writeAll(all, key);
@@ -150,9 +158,8 @@ export function saveResumeBatch(
 ): void {
   if (entries.length === 0) return;
   const eff = effectiveOwner(ownerId);
-  const key = eff && eff.startsWith("nuvio-") ? `${PRIVATE_PREFIX}${nuvioAccountId()}.${eff}` : KEY;
-  const all = readAll(key);
   const now = Date.now();
+  const byKey = new Map<string, Record<string, Entry>>();
   for (const e of entries) {
     if (!Number.isFinite(e.ms) || e.ms < 0) continue;
     if (typeof e.season === "number" && typeof e.episode === "number") {
@@ -160,6 +167,10 @@ export function saveResumeBatch(
     }
     const p =
       e.pct !== undefined && Number.isFinite(e.pct) && e.pct >= 0 && e.pct <= 1 ? e.pct : undefined;
+    const key = eff?.startsWith("nuvio-") ? ownKey(eff) : importedKey(e.source);
+    if (!key) continue;
+    const all = byKey.get(key) ?? readAll(key);
+    byKey.set(key, all);
     all[entryKey(e.id, e.season, e.episode)] = {
       ms: e.ms,
       t: e.t ?? now,
@@ -167,7 +178,7 @@ export function saveResumeBatch(
       ...(e.source !== undefined ? { source: e.source } : {}),
     };
   }
-  writeAll(all, key);
+  for (const [key, all] of byKey) writeAll(all, key);
 }
 
 export function readResumeMs(
@@ -197,6 +208,43 @@ export function readResumeEntry(
         ...(e.source !== undefined ? { source: e.source } : {}),
       }
     : null;
+}
+
+/** Every position of the active profile, by title and episode. */
+export function resumeEntries(): Readonly<Record<string, { ms: number; t: number }>> {
+  return readAll();
+}
+
+const UNMIXED_KEY = "harbor.resume.unmixed.v1";
+
+/**
+ * Once: takes other profiles' positions back out of the primary's list, where builds before
+ * this one also wrote them. Such an entry is the very one in that profile's own list, saved at
+ * the same moment; the primary's own last position takes its place, if it has one.
+ */
+export function unmixSharedResume(
+  profiles: ReadonlyArray<{ id: string; isPrimary: boolean }>,
+): void {
+  try {
+    if (localStorage.getItem(UNMIXED_KEY)) return;
+    const primary = profiles.find((p) => p.isPrimary);
+    if (!primary || isNuvioMode()) return;
+    const mine = readAll(ownKey(primary.id));
+    const shared = { ...readAll(KEY) };
+    for (const { id } of profiles) {
+      if (id === primary.id || !resumeStore(id).own) continue;
+      for (const [at, theirs] of Object.entries(readAll(ownKey(id)))) {
+        const entry = shared[at];
+        if (!entry || entry.t !== theirs.t || entry.ms !== theirs.ms) continue;
+        if (mine[at]) shared[at] = mine[at];
+        else delete shared[at];
+      }
+    }
+    writeAll(shared, KEY, true);
+    localStorage.setItem(UNMIXED_KEY, "1");
+  } catch {
+    /* the next launch tries again */
+  }
 }
 
 /** One synchronous episode scan reads its profile and storage snapshot once. */
@@ -235,13 +283,10 @@ export function clearAllNuvioResume(): void {
 
 export function clearAllResumeForProfile(profileId?: string): void {
   try {
-    if (profileId) {
-      const k = `${PRIVATE_PREFIX}${profileId}`;
-      localStorage.removeItem(k);
-      parsedResume.delete(k);
+    for (const key of profileId ? playedKeys(profileId) : [KEY]) {
+      localStorage.removeItem(key);
+      parsedResume.delete(key);
     }
-    localStorage.removeItem(KEY);
-    parsedResume.delete(KEY);
   } catch {}
 }
 

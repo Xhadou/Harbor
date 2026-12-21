@@ -20,6 +20,7 @@ function load(file, storage, fetcher, idb = {}) {
     () => ({
       mappingStore: () => ({}),
       privateCwProfileId: () => "",
+      resumeStore: () => ({ own: null, apart: false }),
       isNuvioProviderActive: () => false,
       getNuvioActiveSlot: () => 1,
       animeDbReadProvider: idb.read ?? (async () => null),

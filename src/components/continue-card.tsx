@@ -26,7 +26,7 @@ import {
 } from "@/lib/stremio";
 import { useHasNewEpisode } from "@/lib/new-episodes";
 import { Tooltip } from "@/views/detail/tooltip";
-import { useProfiles, sharesStremioStorage } from "@/lib/profiles";
+import { cardWatcher, useProfiles } from "@/lib/profiles";
 import { useAuth } from "@/lib/auth";
 import { useSettings } from "@/lib/settings";
 import { useView, type PlayEpisode } from "@/lib/view";
@@ -145,13 +145,7 @@ export const ContinueCard = memo(function ContinueCard({
   const { settings } = useSettings();
   const { authKey } = useAuth();
   const { profiles, activeProfile } = useProfiles();
-  const watcherId = getWatchedBy(item._id);
-  const watcher = watcherId ? profiles.find((p) => p.id === watcherId) : null;
-  const showWatcher =
-    !!watcher &&
-    !!activeProfile &&
-    watcher.id !== activeProfile.id &&
-    sharesStremioStorage(activeProfile, watcher, profiles);
+  const watcher = cardWatcher(getWatchedBy(item._id), activeProfile, profiles);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
   const { open: openContextMenu } = useContextMenu();
@@ -1003,7 +997,7 @@ export const ContinueCard = memo(function ContinueCard({
               )}
             </div>
           )}
-          {showWatcher && watcher && (
+          {watcher && (
             <div
               className={`absolute z-[1] ${mac ? "bottom-5 start-2.5" : "bottom-2.5 end-2"}`}
               title={t("Watched by {name}", { name: watcher.name })}

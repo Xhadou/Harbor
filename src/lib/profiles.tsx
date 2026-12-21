@@ -1,4 +1,5 @@
-import { cwIsPrivate } from "@/lib/cw-profile";
+import { cwIsPrivate, separateLibraryScope } from "@/lib/cw-profile";
+import { unmixSharedResume } from "./resume";
 import { isNuvioProviderActive } from "@/lib/active-profile-id";
 import { persistCritical } from "./storage-recovery";
 import {
@@ -725,6 +726,7 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
       return initial;
     }
     migrateLegacyStremioAuth(loaded.profiles);
+    unmixSharedResume(loaded.profiles);
     const def = launchProfile(loaded.profiles, loaded.activeId, readDefaultProfileId());
     const resolved = def ? { ...loaded, activeId: def.id } : loaded;
     writeState(resolved);
@@ -1374,6 +1376,20 @@ export function sharesStremioStorage(
 ): boolean {
   if (!a || !b) return false;
   return stremioSourceProfileId(a, profiles) === stremioSourceProfileId(b, profiles);
+}
+
+/**
+ * The profile to show on a Continue Watching card as the one who watched it: another one in the
+ * same Continue Watching. With libraries kept separate the row is the active profile's alone.
+ */
+export function cardWatcher(
+  watcherId: string | null,
+  active: Profile | null,
+  profiles: Profile[],
+): Profile | null {
+  if (!watcherId || !active || watcherId === active.id || separateLibraryScope()) return null;
+  const watcher = profiles.find((p) => p.id === watcherId) ?? null;
+  return sharesStremioStorage(active, watcher, profiles) ? watcher : null;
 }
 
 /**

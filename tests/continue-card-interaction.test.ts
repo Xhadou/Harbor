@@ -89,7 +89,7 @@ function harness(
     "@/views/detail/tooltip": { Tooltip: ({ children }: any) => children },
     "@/lib/profiles": {
       useProfiles: () => ({ profiles: [], activeProfile: { id: profile } }),
-      sharesStremioStorage: () => false,
+      cardWatcher: () => null,
     },
     "@/lib/auth": { useAuth: () => ({ authKey: "fixture-auth" }) },
     "@/lib/settings": {

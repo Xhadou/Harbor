@@ -10,7 +10,7 @@ import { providerMappedEpisode } from "@/lib/cw-anime-episode";
 import { resolveCwAnimeVideo } from "@/lib/cw-anime-video";
 import { peekCachedLogo, resolveLogo } from "@/lib/logo";
 import { useHasNewEpisode } from "@/lib/new-episodes";
-import { useProfiles, type Profile } from "@/lib/profiles";
+import { cardWatcher, useProfiles, type Profile } from "@/lib/profiles";
 import { useProxiedImageSrc } from "@/lib/remote-image-proxy";
 import { fetchSeasonEpisodes } from "@/lib/series-episodes";
 import { useSettings } from "@/lib/settings";
@@ -106,17 +106,14 @@ function airFields(item: LibraryItem): { waiting: boolean; at: string | undefine
 // title is often the resolved tt entry. One watch, two ids. The write-side dual
 // key belongs in use-stremio-sync; this only recovers the tt -> anime direction
 // that anime-cw-ids already records.
-function useCwWatcher(mediaId: string, activeId: string | undefined): Profile | null {
-  const { profiles } = useProfiles();
+function useCwWatcher(mediaId: string): Profile | null {
+  const { profiles, activeProfile } = useProfiles();
   // The mapping is hydrated asynchronously from IndexedDB. A late hydration
   // must refresh the watched-by badge even when the media id is unchanged.
   const idVersion = useSyncExternalStore(subscribeAnimeCwIds, animeCwIdsVersion);
   const animeId = useMemo(() => getAnimeCwId(mediaId), [mediaId, idVersion]);
   const watcherId = useWatchedBy(mediaId, animeId);
-  // Never the active profile's own face. That rule is the whole reason the
-  // badge carries meaning.
-  if (!watcherId || watcherId === activeId) return null;
-  return profiles.find((p) => p.id === watcherId) ?? null;
+  return cardWatcher(watcherId, activeProfile, profiles);
 }
 
 function useAirCountdown(at: string | undefined): string {
@@ -265,7 +262,7 @@ export function useBpCwCardMeta(
   const newEpisode = useHasNewEpisode(item);
   const countdown = useAirCountdown(air.at);
   const { logo, episodeTitle, mappedEpisode } = useCwLogoAndTitle(item, ref);
-  const watcher = useCwWatcher(item._id, activeId);
+  const watcher = useCwWatcher(item._id);
   return {
     watched: isLibraryItemWatched(item, traktKeySet),
     newEpisode,

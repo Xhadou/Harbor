@@ -12,35 +12,55 @@ const SHARED = "harbor.resume";
 const PRIVATE = (id: string) => `harbor.resume.private.v1.${id}`;
 
 // Run the real resume module with isolated storage and a chosen private-profile scope.
-function harness(privateProfileId: string | null) {
-  const data = new Map<string, string>();
-  let failingKey: string | null = null;
-  const mocks: Record<string, unknown> = {
-    "./cw-profile": { privateCwProfileId: () => privateProfileId },
-    "./active-profile-id": { isNuvioProviderActive: () => false, getNuvioActiveSlot: () => 1 },
+function harness(privateProfileId: string | null, stored: Record<string, unknown> = {}) {
+  // `bob` and `alice` share the primary's login; `carol` signed in to Stremio herself.
+  const roster = {
+    activeId: privateProfileId ?? "primary",
+    profiles: [
+      { id: "primary", isPrimary: true },
+      { id: "alice", shareStremioWith: "primary" },
+      { id: "bob", shareStremioWith: "primary" },
+      { id: "carol", shareStremioWith: null },
+    ],
   };
-  const output = ts.transpileModule(read("src/lib/resume.ts"), {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
-  }).outputText;
-  const module = { exports: {} };
-  new Function("require", "module", "exports", "localStorage", output)(
-    (name: string) => {
-      assert.ok(Object.hasOwn(mocks, name), `Unexpected dependency: ${name}`);
-      return mocks[name];
-    },
-    module,
-    module.exports,
-    {
-      getItem: (k: string) => data.get(k) ?? null,
-      setItem: (k: string, v: string) => {
-        if (k === failingKey) throw new Error("Fixture storage unavailable");
-        data.set(k, v);
-      },
-      removeItem: (k: string) => data.delete(k),
-    },
+  const data = new Map<string, string>(
+    Object.entries({ "harbor.profiles.v1": roster, ...stored }).map(([k, v]) => [
+      k,
+      JSON.stringify(v),
+    ]),
   );
+  let failingKey: string | null = null;
+  const storage = {
+    getItem: (k: string) => data.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      if (k === failingKey) throw new Error("Fixture storage unavailable");
+      data.set(k, v);
+    },
+    removeItem: (k: string) => data.delete(k),
+  };
+  const load = (path: string, mocks: Record<string, unknown>) => {
+    const output = ts.transpileModule(read(path), {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+    }).outputText;
+    const module = { exports: {} };
+    new Function("require", "module", "exports", "localStorage", output)(
+      (name: string) => {
+        assert.ok(Object.hasOwn(mocks, name), `Unexpected dependency: ${name}`);
+        return mocks[name];
+      },
+      module,
+      module.exports,
+      storage,
+    );
+    return module.exports;
+  };
+  const api = load("src/lib/resume.ts", {
+    "./cw-profile": load("src/lib/cw-profile.ts", {}),
+    "./active-profile-id": { isNuvioProviderActive: () => false, getNuvioActiveSlot: () => 1 },
+  });
   return {
-    api: module.exports as typeof import("../src/lib/resume"),
+    api: api as typeof import("../src/lib/resume"),
+    roster: roster.profiles.map((p) => ({ id: p.id, isPrimary: p.id === "primary" })),
     data,
     failWritesTo: (key: string) => {
       failingKey = key;
@@ -54,8 +74,8 @@ const keysIn = (data: Map<string, string>, key: string) =>
 test("local playback that passes its owner is readable under a private profile", () => {
   const { api, data } = harness("alice");
   api.saveResumeMs("tt1", 90_000, 1, 4, undefined, undefined, undefined, "alice");
-  // The owner write must land in BOTH scopes, because reads resolve to the private key.
-  assert.deepEqual(keysIn(data, SHARED), ["tt1|s1e4"]);
+  // Only its own list: the shared one is the primary's, whose position this must not move.
+  assert.equal(data.has(SHARED), false);
   assert.deepEqual(keysIn(data, PRIVATE("alice")), ["tt1|s1e4"]);
   assert.equal(api.readResumeMs("tt1", 1, 4), 90_000);
 });
@@ -82,11 +102,12 @@ test("imported progress stays shared and never claims private ownership", () => 
   assert.equal(data.has(PRIVATE("alice")), false);
 });
 
-test("clearing with an owner empties both scopes", () => {
+test("a profile clearing a title leaves the primary's position alone", () => {
   const { api, data } = harness("alice");
+  api.saveResumeMs("tt1", 60_000, 1, 4, undefined, undefined, undefined, "primary");
   api.saveResumeMs("tt1", 90_000, 1, 4, undefined, undefined, undefined, "alice");
   api.clearResume("tt1", 1, 4, "alice");
-  assert.deepEqual(keysIn(data, SHARED), []);
+  assert.deepEqual(keysIn(data, SHARED), ["tt1|s1e4"]);
   assert.deepEqual(keysIn(data, PRIVATE("alice")), []);
   assert.equal(api.readResumeMs("tt1", 1, 4), 0);
 });
@@ -113,7 +134,7 @@ test("an acknowledged context action clears only the active private resume scope
   api.clearResume("tt1", 1, 4, { acknowledged: true });
   assert.deepEqual(keysIn(data, PRIVATE("alice")), []);
   assert.deepEqual(keysIn(data, PRIVATE("bob")), ["tt1|s1e4"]);
-  assert.deepEqual(keysIn(data, SHARED), ["tt1|s1e4"]);
+  assert.equal(data.has(SHARED), false);
 });
 
 test("failed acknowledged private removal reports failure and invalidates the mutated cache", () => {
@@ -126,5 +147,69 @@ test("failed acknowledged private removal reports failure and invalidates the mu
     /Fixture storage unavailable/,
   );
   assert.equal(h.api.readResumeMs("tt1", 1, 4), 90_000);
-  assert.deepEqual(keysIn(h.data, SHARED), ["tt1|s1e4"]);
+});
+
+test("the primary keeps its own position whatever the others watch", () => {
+  const { api } = harness(null);
+  api.saveResumeMs(
+    "tt1",
+    101_000,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    "primary",
+  );
+  for (const other of ["alice", "carol"])
+    api.saveResumeMs("tt1", 10_000, undefined, undefined, undefined, undefined, undefined, other);
+  assert.equal(api.readResumeMs("tt1"), 101_000);
+});
+
+test("a profile with a Stremio login of its own reads and writes only its own list", () => {
+  const { api, data } = harness("carol", { [SHARED]: { tt1: { ms: 101_000, t: 5 } } });
+  assert.equal(api.readResumeMs("tt1"), 0);
+  api.saveResumeBatch([{ id: "tt2", ms: 1_000 }]);
+  api.saveResumeMs("tt3", 2_000, undefined, undefined, undefined, undefined, "trakt");
+  assert.deepEqual(keysIn(data, SHARED), ["tt1"]);
+  assert.deepEqual(keysIn(data, PRIVATE("carol")), ["tt2", "tt3"]);
+  assert.equal(api.readResumeMs("tt2"), 1_000);
+});
+
+test("a tracker's positions under a sharing profile don't reach the primary's list", () => {
+  const { api, data } = harness("alice");
+  api.saveResumeMs("tt1", 1_000, undefined, undefined, undefined, undefined, "trakt");
+  api.saveResumeBatch([{ id: "tt2", ms: 1_000, source: "simkl" }]);
+  assert.equal(data.has(SHARED), false);
+});
+
+test("signing one profile out of Stremio leaves the primary's positions", () => {
+  const { api, data } = harness("carol", { [SHARED]: { tt1: { ms: 101_000, t: 5 } } });
+  api.clearAllResumeForProfile("carol");
+  assert.deepEqual(keysIn(data, SHARED), ["tt1"]);
+  api.clearAllResumeForProfile("primary");
+  assert.equal(data.has(SHARED), false);
+});
+
+test("positions that leaked into the primary's list are taken back out, once", () => {
+  const { api, data, roster } = harness(null, {
+    [SHARED]: {
+      tt1: { ms: 10_677, t: 60 },
+      tt2: { ms: 20_000, t: 70 },
+      tt3: { ms: 30_000, t: 80 },
+      tt4: { ms: 40_000, t: 95 },
+    },
+    [PRIVATE("primary")]: { tt1: { ms: 101_518, t: 40 }, tt3: { ms: 30_000, t: 80 } },
+    [PRIVATE("alice")]: { tt1: { ms: 10_677, t: 60 }, tt4: { ms: 41_000, t: 90 } },
+    [PRIVATE("carol")]: { tt2: { ms: 20_000, t: 70 } },
+  });
+  api.unmixSharedResume(roster);
+  assert.equal(api.readResumeMs("tt1"), 101_518);
+  assert.equal(api.readResumeMs("tt2"), 0);
+  assert.equal(api.readResumeMs("tt3"), 30_000);
+  assert.equal(api.readResumeMs("tt4"), 40_000);
+  const after = data.get(SHARED);
+  data.set(PRIVATE("alice"), JSON.stringify({ tt3: { ms: 30_000, t: 80 } }));
+  api.unmixSharedResume(roster);
+  assert.equal(data.get(SHARED), after);
 });

@@ -19,6 +19,8 @@ type SharedLoginScope = {
   isPrimary: boolean;
   /** The primary profile, when it is in this login's group. */
   primaryId: string | null;
+  /** Whether the household has a primary profile at all. */
+  hasPrimary: boolean;
   /** Other local profile ids signed in through the same Stremio login. */
   sharers: string[];
   flags: { cwPerProfile: boolean; libraryPerProfile: boolean };
@@ -75,6 +77,7 @@ function sharedLoginScope(ownerId?: string): SharedLoginScope {
     primaryId:
       profiles.find((p) => p.isPrimary && (p.id === profileId || sharers.includes(p.id)))?.id ??
       null,
+    hasPrimary: profiles.some((p) => p.isPrimary),
     sharers,
     flags: settingsFlags,
   };
@@ -128,6 +131,31 @@ export function cwProfileScope(ownerId?: string): {
 export function privateCwProfileId(): string | null {
   const scope = cwProfileScope();
   return scope.private ? scope.profileId : null;
+}
+
+export type ResumeStore = {
+  /** The profile whose own list holds the positions; null for the primary's list. */
+  own: string | null;
+  /** Set when the profile keeps its progress apart from its login: whose that login is. */
+  apart: false | "primary" | "other";
+};
+
+/**
+ * Which list of resume positions a profile reads and writes (the active one, or `ownerId`).
+ * Only the primary's login uses the primary's list: a profile keeping its progress apart has
+ * its own, and so has one with a Stremio login of its own.
+ */
+export function resumeStore(ownerId?: string): ResumeStore {
+  try {
+    if (isNuvioActive()) return { own: cwProfileScope(ownerId).profileId, apart: false };
+    const s = sharedLoginScope(ownerId);
+    if (cwIsPrivate(s.flags, s.sharers.length > 0, s.isPrimary))
+      return { own: s.profileId, apart: s.primaryId ? "primary" : "other" };
+    const elsewhere = s.hasPrimary && s.primaryId === null && s.sharedId !== "";
+    return { own: elsewhere ? s.sharedId : null, apart: false };
+  } catch {
+    return { own: null, apart: false };
+  }
 }
 
 /**
