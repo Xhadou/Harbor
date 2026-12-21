@@ -1,0 +1,591 @@
+import HarborKit
+import SwiftUI
+
+// Settings' pages, tabs and rows, in the released Mac app's order (mac-pages.ts and its panels). A
+// row for something this app can't do yet isn't here; what is stored for it stays as it is.
+
+struct SettingsPage: Identifiable {
+    let id: String
+    let label: String
+    let symbol: String
+    /// Behind "More settings".
+    var more = false
+    let tabs: [SettingsTab]
+}
+
+struct SettingsTab: Identifiable {
+    let id: String
+    let label: String
+    let sections: [SettingsSection]
+}
+
+struct SettingsSection {
+    var title: String?
+    var subtitle: String?
+    /// A quiet name over some of a section's rows.
+    var group: String?
+    var rows: [SettingsRow] = []
+    /// Drawn by a view of its own; `rows` are then only what search finds in it.
+    var view: SettingsPart?
+    var shown: @MainActor (AppModel) -> Bool = { _ in true }
+}
+
+/// The parts that aren't plain rows.
+enum SettingsPart {
+    case you, profiles, harborAccount, stremio, addons, trackers
+    case appLanguage, homeRows, streamPriority, streamFilters, subtitlePreview
+    case dials, mpvOptions, shortcuts
+    case keys([KeyRow])
+    case languages(String, original: Bool)
+    case about
+}
+
+struct KeyRow {
+    let field: String
+    let label: String
+    let desc: String
+    let placeholder: String
+}
+
+struct SettingsOption: Hashable {
+    let value: JSON
+    let label: String
+    /// Shown as it is, not looked up.
+    var plain = false
+}
+
+enum SettingsControl {
+    case toggle
+    /// Two or three choices side by side.
+    case segments([SettingsOption])
+    case menu(@MainActor (AppModel) -> [SettingsOption])
+    case slider(ClosedRange<Double>, step: Double, unit: SettingsUnit)
+    case color
+    case text(String)
+}
+
+enum SettingsUnit { case plain, percent, times }
+
+struct SettingsRow: Identifiable {
+    /// The settings field, or a name of the row's own.
+    let id: String
+    let label: String
+    var desc: String?
+    var control: SettingsControl = .toggle
+    var shown: @MainActor (AppModel) -> Bool = { _ in true }
+    var get: (@MainActor (AppModel) -> JSON?)?
+    var set: (@MainActor (AppModel, JSON) -> Void)?
+}
+
+@MainActor
+enum SettingsCatalog {
+    static func page(_ id: String) -> SettingsPage? { pages.first { $0.id == id } }
+
+    static let pages: [SettingsPage] = [
+        general, account, trackers, playback, languages, subtitles, sources, appearance, shortcuts, advanced, tuning, streamFilters,
+    ]
+
+    // MARK: Pieces
+
+    private static func toggle(
+        _ id: String, _ label: String, _ desc: String? = nil, shown: @escaping @MainActor (AppModel) -> Bool = { _ in true }
+    ) -> SettingsRow {
+        SettingsRow(id: id, label: label, desc: desc, shown: shown)
+    }
+
+    private static func segments(
+        _ id: String, _ label: String, _ desc: String? = nil, _ options: [(JSON, String)], shown: @escaping @MainActor (AppModel) -> Bool = { _ in true }
+    ) -> SettingsRow {
+        SettingsRow(id: id, label: label, desc: desc, control: .segments(options.map { SettingsOption(value: $0.0, label: $0.1) }), shown: shown)
+    }
+
+    private static func menu(
+        _ id: String, _ label: String, _ desc: String? = nil, _ options: [(JSON, String)], shown: @escaping @MainActor (AppModel) -> Bool = { _ in true }
+    ) -> SettingsRow {
+        let list = options.map { SettingsOption(value: $0.0, label: $0.1) }
+        return SettingsRow(id: id, label: label, desc: desc, control: .menu { _ in list }, shown: shown)
+    }
+
+    private static func slider(
+        _ id: String, _ label: String, _ desc: String? = nil, _ range: ClosedRange<Double>, step: Double, unit: SettingsUnit = .plain,
+        shown: @escaping @MainActor (AppModel) -> Bool = { _ in true }
+    ) -> SettingsRow {
+        SettingsRow(id: id, label: label, desc: desc, control: .slider(range, step: step, unit: unit), shown: shown)
+    }
+
+    private static func color(_ id: String, _ label: String, _ desc: String, shown: @escaping @MainActor (AppModel) -> Bool = { _ in true }) -> SettingsRow {
+        SettingsRow(id: id, label: label, desc: desc, control: .color, shown: shown)
+    }
+
+    private static func seconds(_ n: Int) -> SettingsOption {
+        SettingsOption(value: JSON(n), label: n == 1 ? tr("1 second") : tr("{n} seconds", ["n": n]), plain: true)
+    }
+
+    private static func step(_ id: String, _ label: String, _ desc: String) -> SettingsRow {
+        SettingsRow(id: id, label: label, desc: desc, control: .menu { _ in [1, 3, 5, 10, 15, 30, 60, 90].map(seconds) })
+    }
+
+    private static func point(_ id: String, _ label: String, _ desc: String) -> SettingsRow {
+        SettingsRow(id: id, label: label, desc: desc, control: .menu { _ in
+            [SettingsOption(value: .null, label: trKey("Automatic"))]
+                + [50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100].map { SettingsOption(value: JSON($0), label: "\($0)%", plain: true) }
+        })
+    }
+
+    // MARK: General
+
+    private static let general = SettingsPage(id: "general", label: trKey("General"), symbol: "gearshape", tabs: [
+        SettingsTab(id: "playing", label: trKey("Playing"), sections: [
+            SettingsSection(group: trKey("Playback"), rows: [
+                segments("instantPlay", trKey("When you press Play"),
+                         trKey("Instant starts the best-ranked stream straight away. Pick a source opens the stream list every time, so you choose the release, quality and provider yourself."),
+                         [(true, trKey("Instant")), (false, trKey("Pick a source"))]),
+                toggle("seasonSourceLock", trKey("Stay on one source for a season"),
+                       trKey("For series and anime, keep playing the rest of the season from the release you first picked. Applies whether Play is instant or manual.")),
+                toggle("rememberLastStream", trKey("Remember last stream"),
+                       trKey("When you resume something you were watching, replay the exact stream you last used (same addon and source) instead of opening the picker again. Turn off to always choose fresh.")),
+            ]),
+            SettingsSection(group: trKey("Resume"), rows: [
+                toggle("resumePlayback", trKey("Resume where you left off"),
+                       trKey("Pick up partly-watched episodes and movies at your saved spot. Anything already watched starts again from the beginning. Turn this off to always start from the beginning, handy if you rewatch shows.")),
+                toggle("resumePrompt", trKey("Ask to resume or start over"),
+                       trKey("When you hit Play on something you've partly watched, show a prompt to resume from where you left off or start over. Also covers items synced from Stremio or Trakt."),
+                       shown: { $0.flag("resumePlayback") }),
+            ]),
+            SettingsSection(group: trKey("Counts as watched"), rows: [
+                point("nonAnimeWatchedThreshold", trKey("Movies and series"),
+                      trKey("How much has to play before a title is marked watched and leaves Continue Watching. Trackers follow it too.")),
+                point("animeWatchedThreshold", trKey("Anime series and films"), trKey("The same for anime, which often ends early.")),
+            ]),
+            SettingsSection(group: trKey("Streams"), rows: [
+                toggle("autoNextStreamOnStall", trKey("Auto-skip stalled streams"),
+                       trKey("If a stream hasn't started playing in time (a dead source or an addon that's down), automatically try the next available stream. Off by default.")),
+                SettingsRow(id: "autoNextStreamOnStallSec", label: trKey("How long to wait first"),
+                            desc: trKey("Slow addons and P2P sources often need more than 10 seconds to start. Raise this if streams are being skipped before they get a fair chance."),
+                            control: .menu { _ in [10, 20, 30, 45, 60].map(seconds) }, shown: { $0.flag("autoNextStreamOnStall") }),
+                toggle("keepSourceNextEpisode", trKey("Keep same source on next episode"),
+                       trKey("When auto-playing the next episode, keep the same release/source you were just watching instead of Harbor's top-ranked stream. Falls back to the best stream if that source isn't available.")),
+            ]),
+        ]),
+        SettingsTab(id: "upnext", label: trKey("Up next"), sections: [
+            SettingsSection(
+                title: trKey("Next episode prompt"),
+                subtitle: trKey("When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start."),
+                rows: [
+                    menu("nextEpisodeLeadSec", trKey("Next episode prompt"), nil, [
+                        (-1, trKey("Auto")), (0, trKey("Off")), (30, trKey("30s")), (45, trKey("45s")), (60, trKey("1 min")), (90, trKey("1.5 min")), (120, trKey("2 min")),
+                    ]),
+                    toggle("autoPlayNextEpisode", trKey("Auto-play next episode"),
+                           trKey("When an episode ends, automatically start the next one. Off lets the episode finish and stop.")),
+                    toggle("stillWatching", trKey("Ask if you're still watching"),
+                           trKey("After several episodes auto-play in a row with no input, pause and check you're still there before continuing. Off by default."),
+                           shown: { $0.flag("autoPlayNextEpisode") }),
+                    menu("stillWatchingAfter", trKey("Still watching check-in"), trKey("How many episodes auto-play back to back before Harbor pauses to ask."),
+                         [(2, trKey("After 2")), (3, trKey("After 3")), (4, trKey("After 4")), (5, trKey("After 5"))],
+                         shown: { $0.flag("autoPlayNextEpisode") && $0.flag("stillWatching") }),
+                ]),
+        ]),
+        SettingsTab(id: "window", label: trKey("Window"), sections: [
+            SettingsSection(title: trKey("Window behavior"), subtitle: trKey("Choose what happens when you close, minimize, or switch away from Harbor."), rows: [
+                toggle("trayAlwaysOnTop", trKey("Always on top"), trKey("Keep the Harbor window above other windows.")),
+                toggle("pauseMinimized", trKey("Pause when minimized"), trKey("Stop playback when you minimize Harbor to the Dock.")),
+                toggle("pauseUnfocused", trKey("Pause when unfocused"), trKey("Stop playback whenever another window takes focus.")),
+            ]),
+        ]),
+    ])
+
+    // MARK: Account
+
+    private static let account = SettingsPage(id: "account", label: trKey("Account"), symbol: "person.crop.circle", tabs: [
+        SettingsTab(id: "you", label: trKey("You"), sections: [
+            SettingsSection(title: trKey("Your profile"), subtitle: trKey("Your avatar and name across Harbor."), rows: [
+                toggle("you", trKey("Display name")), toggle("you", trKey("Choose an avatar")), toggle("you", trKey("Your color")),
+                toggle("you", trKey("Settings for this profile")), toggle("you", trKey("PIN")),
+            ], view: .you),
+        ]),
+        SettingsTab(id: "profiles", label: trKey("Profiles"), sections: [
+            SettingsSection(title: trKey("Profiles"),
+                            subtitle: trKey("Create profiles for the people who use Harbor. Each can have its own appearance, settings, and PIN."), rows: [
+                toggle("profiles", trKey("Add profile")), toggle("profiles", trKey("Kids profile")), toggle("profiles", trKey("Lock sidebar tabs")),
+                toggle("profiles", trKey("Parent PIN")), toggle("profiles", trKey("Privileges for secondary profiles")),
+            ], view: .profiles),
+        ]),
+        SettingsTab(id: "harbor", label: trKey("Harbor account"), sections: [
+            SettingsSection(rows: [
+                toggle("harbor", trKey("Active sessions")), toggle("harbor", trKey("Add a device")), toggle("harbor", trKey("Recovery key")),
+                toggle("harbor", trKey("Sign out")), toggle("harbor", trKey("Delete Harbor account")),
+            ], view: .harborAccount),
+        ]),
+        SettingsTab(id: "stremio", label: trKey("Stremio"), sections: [
+            SettingsSection(title: trKey("Stremio account"), subtitle: trKey("Library, watch progress, and addon collection sync from this account."),
+                            rows: [toggle("stremio", trKey("Stremio account"))], view: .stremio),
+            SettingsSection(title: trKey("Addons"), rows: [toggle("addons", trKey("Addons")), toggle("addons", trKey("Add from URL"))], view: .addons),
+        ]),
+    ])
+
+    private static let trackers = SettingsPage(id: "trackers", label: trKey("Trackers"), symbol: "arrow.triangle.2.circlepath", tabs: [
+        SettingsTab(id: "trackers", label: trKey("Trackers"), sections: [
+            SettingsSection(rows: Tracker.allCases.map { toggle("tracker.\($0.name)", $0.label) }, view: .trackers),
+        ]),
+    ])
+
+    // MARK: Playback
+
+    private static let playback = SettingsPage(id: "playback", label: trKey("Playback"), symbol: "play.rectangle", tabs: [
+        SettingsTab(id: "sound", label: trKey("Sound"), sections: [
+            SettingsSection(title: trKey("Audio"), rows: [
+                toggle("audioNormalize", trKey("Normalize loudness"), trKey("Evens out quiet dialogue and loud action scenes with a dynamic normalizer.")),
+                toggle("mpvDownmixStereo", trKey("Mix surround sound down to stereo"),
+                       trKey("Turn on if you watch on a laptop or headphones and dialogue feels too quiet next to the effects. Leave off if you have a real surround setup or a soundbar.")),
+                menu("audioProfile", trKey("Sound profile"),
+                     trKey("Night mode gently compresses loud moments for late-night watching. Profiles take effect when the next track loads and stack with the normalizer."), [
+                    ("off", trKey("Flat")), ("bass", trKey("Bass boost")), ("voice", trKey("Vocal clarity")), ("bass-reduce", trKey("Less bass")), ("night", trKey("Night mode")),
+                ]),
+                SettingsRow(id: "volumeBoostMax", label: trKey("Maximum volume boost"),
+                            desc: trKey("How far you can boost past 100 percent on the volume bar. Higher settings can get very loud."),
+                            control: .menu { _ in
+                                [("1", "100%"), ("1.5", "150%"), ("2", "200%"), ("3", "300%"), ("4", "400%"), ("6", "600%")]
+                                    .map { SettingsOption(value: .number($0.0), label: $0.1, plain: true) }
+                            }),
+                SettingsRow(id: "audioDevice", label: trKey("Output device"), control: .menu { _ in
+                    [SettingsOption(value: "", label: trKey("System default"))]
+                        + AudioOutputs.all().map { SettingsOption(value: .string($0.id), label: $0.name, plain: true) }
+                }),
+            ]),
+        ]),
+        SettingsTab(id: "onscreen", label: trKey("On screen"), sections: [
+            SettingsSection(title: trKey("Stream quality in player"), rows: [
+                toggle("showQualityInfo", trKey("Show stream quality under the title"), trKey("See the resolution, HDR format and audio while you watch.")),
+                segments("qualityBadgeStyle", trKey("Quality badge style"), nil, [("bar", trKey("Bar")), ("chips", trKey("Chips"))], shown: { $0.flag("showQualityInfo") }),
+            ]),
+            SettingsSection(title: trKey("Playback controls"), rows: [
+                toggle("keyboardPauseShowsControls", trKey("Show controls when pausing with keyboard"),
+                       trKey("Turn off to keep the controls hidden when you pause or resume with the keyboard.")),
+            ]),
+        ]),
+        SettingsTab(id: "skipping", label: trKey("Skipping"), sections: [
+            SettingsSection(
+                title: trKey("Skip intros & credits"),
+                subtitle: trKey("Harbor finds intro and credits timing from AniSkip, TheIntroDB, and the file's own chapters, then shows a Skip button at the right moment."),
+                rows: [
+                    toggle("showSkipButton", trKey("Show the Skip button"),
+                           trKey("Show a Skip Intro / Skip Credits button when Harbor detects one. Turn this off to never show it. You can also tap the X on the button to dismiss a wrong one for the rest of the episode.")),
+                    toggle("autoSkipIntro", trKey("Auto-skip intros"),
+                           trKey("Jump past openings automatically the moment one starts. Seeking back into an intro replays it without skipping again. The Skip button follows the setting above.")),
+                    toggle("autoSkipRecap", trKey("Auto-skip recaps"), trKey("Automatically jump past recap segments.")),
+                    toggle("autoSkipOutro", trKey("Auto-skip credit outros"), trKey("Automatically skip ending credits and trigger the next episode countdown immediately.")),
+                    menu("skipButtonHideSec", trKey("Auto-hide the Skip button after"),
+                         trKey("Hides the button on its own after a few seconds so a wrong one doesn't sit there the whole episode."),
+                         [(0, trKey("Off")), (5, trKey("5s")), (10, trKey("10s")), (15, trKey("15s")), (30, trKey("30s"))], shown: { $0.flag("showSkipButton") }),
+                ]),
+            keySection(nil, [
+                KeyRow(field: "theIntroDbKey", label: trKey("TheIntroDB · intro and credits timing"), desc: "", placeholder: trKey("Paste your TheIntroDB API key")),
+            ]),
+        ]),
+    ])
+
+    private static func keySection(_ title: String?, _ keys: [KeyRow], subtitle: String? = nil) -> SettingsSection {
+        SettingsSection(title: title, subtitle: subtitle, rows: keys.map { toggle($0.field, $0.label) }, view: .keys(keys))
+    }
+
+    // MARK: Languages
+
+    private static let languages = SettingsPage(id: "languages", label: trKey("Languages"), symbol: "globe", tabs: [
+        SettingsTab(id: "app", label: trKey("Harbor"), sections: [
+            SettingsSection(title: trKey("Display language"),
+                            subtitle: trKey("The language of Harbor's menus, buttons, and labels. Audio, subtitles, and title information have their own language settings."),
+                            rows: [toggle("uiLanguage", trKey("Display language"))], view: .appLanguage),
+        ]),
+        SettingsTab(id: "audio", label: trKey("Audio"), sections: [
+            SettingsSection(title: trKey("Audio languages"), subtitle: trKey("When a release ships multiple audio tracks, Harbor selects the first match from this list."),
+                            rows: [toggle("preferredAudioLangs", trKey("Audio languages"))], view: .languages("preferredAudioLangs", original: true)),
+            SettingsSection(title: trKey("Skip these tracks"),
+                            subtitle: trKey("Applies to both audio and subtitle tracks. You can still pick a skipped track by hand in the player."), rows: [
+                SettingsRow(id: "trackBlockWords", label: trKey("Never auto-select tracks containing"), desc: trKey("Tracks whose name contains one of these words are skipped."),
+                            control: .text(trKey("commentary, descriptive")),
+                            get: { .string(($0.setting("trackBlockWords")?.array ?? []).compactMap(\.text).joined(separator: ", ")) },
+                            set: { model, v in
+                                var seen = Set<String>()
+                                let words = (v.text ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty && seen.insert($0).inserted }
+                                model.change("trackBlockWords", .array(words.map(JSON.string)))
+                            }),
+            ]),
+        ]),
+        SettingsTab(id: "discovery", label: trKey("What you see"), sections: [
+            SettingsSection(title: trKey("Stream ranking"), subtitle: trKey("Sources in these languages sort to the top of the picker."),
+                            rows: [toggle("preferredLanguages", trKey("Stream ranking"))], view: .languages("preferredLanguages", original: false)),
+            SettingsSection(rows: [
+                toggle("requirePreferredLanguage", trKey("Only show streams in my languages"),
+                       trKey("Hides streams with no detected preferred language. Multi-audio releases count as a match.")),
+            ]),
+        ]),
+    ])
+
+    // MARK: Subtitles
+
+    private static func style(_ s: String) -> @MainActor (AppModel) -> Bool { { ($0.setting("subStyle")?.string ?? "shadow") == s } }
+    private static let assHow: [(JSON, String)] = [
+        ("no", trKey("Keep the file's look")), ("scale", trKey("Match my size")), ("font", trKey("Change font only")), ("force", trKey("Use my style")),
+    ]
+
+    private static let subtitles = SettingsPage(id: "subtitles", label: trKey("Subtitles"), symbol: "captions.bubble", tabs: [
+        SettingsTab(id: "languages", label: trKey("Languages"), sections: [
+            SettingsSection(title: trKey("Subtitle languages"), subtitle: trKey("Harbor looks for subtitles in this order. Put your preferred language first."),
+                            rows: [toggle("preferredSubLangs", trKey("Subtitle languages"))], view: .languages("preferredSubLangs", original: false)),
+            SettingsSection(title: trKey("Choosing a track"), subtitle: trKey("Which subtitle Harbor lands on when more than one is available."), rows: [
+                toggle("forcedSubsWhenNativeAudio", trKey("Forced subs with native audio"),
+                       trKey("When the audio already matches your subtitle language, pick a forced track (foreign dialogue and signs only) instead of full subtitles. If the file has no forced track, subtitles stay off.")),
+            ]),
+            SettingsSection(title: trKey("Turning them on"), subtitle: trKey("Whether subtitles are showing the moment a video starts."), rows: [
+                toggle("subtitlesOffByDefault", trKey("Start with subtitles off"), trKey("Find subtitles without showing them automatically. You can turn them on in the player.")),
+            ]),
+            SettingsSection(title: trKey("Dual subtitles"), subtitle: trKey("Show two subtitle languages at once. Useful for learning a language or watching together."), rows: [
+                SettingsRow(id: "secondarySubLang", label: trKey("Second subtitle language"), desc: trKey("Shown at the same time as your main subtitle."), control: .menu { model in
+                    [SettingsOption(value: "", label: trKey("Off"))]
+                        + settingsLanguages.map { SettingsOption(value: .string($0), label: languageLabel($0, language: model.language), plain: true) }
+                }),
+                segments("subSecondaryPlacement", trKey("Where it shows"), trKey("Which line sits where while both are on screen."),
+                         [("top", trKey("Top of the screen")), ("bottom", trKey("Above the main line"))], shown: { !($0.setting("secondarySubLang")?.string ?? "").isEmpty }),
+            ]),
+        ]),
+        SettingsTab(id: "look", label: trKey("Look"), sections: [
+            SettingsSection(title: trKey("Subtitle style"), view: .subtitlePreview),
+            SettingsSection(group: trKey("Background"), rows: [
+                segments("subStyle", trKey("Background"), nil, [("shadow", trKey("Drop shadow")), ("outline", trKey("Outline")), ("box", trKey("Black bar"))]),
+                slider("subBoxOpacity", trKey("Background opacity"), trKey("How solid the panel behind the text looks over the video."), 0.2...1, step: 0.05, unit: .percent, shown: style("box")),
+                color("subBoxColor", trKey("Box color"), trKey("The color of the panel behind the text."), shown: style("box")),
+                slider("subBorderSize", trKey("Outline thickness"), trKey("How heavy the stroke around each letter is."), 1...6, step: 0.5, shown: style("outline")),
+            ]),
+            SettingsSection(group: trKey("Text"), rows: [
+                slider("subFontSize", trKey("Subtitle font size"), trKey("How large subtitles are drawn on the video, at any window size."), 16...120, step: 1),
+                toggle("subBold", trKey("Bold text"), trKey("Renders subtitles in a heavier weight. Turn off to use your font's normal weight.")),
+                slider("subOpacity", trKey("Opacity"), trKey("Fade the text back if it sits too hard over bright scenes."), 0.2...1, step: 0.05, unit: .percent),
+                slider("subMarginY", trKey("Distance from bottom"), trKey("Lift subtitles clear of a letterbox bar or a burned-in logo."), 0...100, step: 1),
+                segments("subAlignX", trKey("Alignment"), trKey("Where a subtitle line sits across the width of the video."),
+                         [("left", trKey("Left")), ("center", trKey("Center")), ("right", trKey("Right"))]),
+                color("subFontColor", trKey("Text color"), trKey("The fill color of the subtitle letters themselves.")),
+                color("subBorderColor", trKey("Outline color"), trKey("The stroke or halo drawn behind the letters.")),
+                menu("subFontFamily", trKey("Font"), nil, [
+                    ("inter", "Inter"), ("system", trKey("System")), ("rounded", trKey("Rounded")), ("serif", trKey("Serif")), ("arabic", trKey("Arabic")),
+                ]),
+            ]),
+            SettingsSection(group: trKey("Styled (ASS) subtitles"), rows: [
+                SettingsRow(id: "subAssOverride", label: trKey("Styled (ASS) subtitles"),
+                            control: .menu { _ in assHow.map { SettingsOption(value: $0.0, label: $0.1) } },
+                            get: { $0.setting("subAssOverride") == "strip" ? "force" : $0.setting("subAssOverride") }),
+                SettingsRow(id: "subAssOverride.strip", label: trKey("Also remove hardcoded styling"),
+                            desc: trKey("Removes tags the subtitle hardcodes per line, such as its own font or colors. Needed when Use my style does not change the text. Breaks signs and karaoke."),
+                            shown: { ["force", "strip"].contains($0.setting("subAssOverride")?.string) },
+                            get: { .bool($0.setting("subAssOverride") == "strip") },
+                            set: { $0.change("subAssOverride", $1 == true ? "strip" : "force") }),
+            ]),
+            SettingsSection(group: trKey("Sound descriptions"), rows: [
+                toggle("subHideSdh", trKey("Hide sound effects and speaker names"),
+                       trKey("Removes bracketed descriptions like [door creaks] and shouted speaker labels like JOHN: while subtitles play, so a release that only ships an SDH track still reads as plain dialogue. Song lyrics, ordinary parentheses and non-Latin scripts are left alone. Skipped on forced and picture-based tracks.")),
+            ]),
+            SettingsSection(group: trKey("Elsewhere"), rows: [
+                toggle("subLiftAboveControls", trKey("Move subtitles above player controls"),
+                       trKey("Lifts subtitles while the player controls are showing so the controls never cover them. Subtitles you have already placed higher stay where they are.")),
+            ]),
+        ]),
+    ])
+
+    // MARK: Sources
+
+    private static let sources = SettingsPage(id: "sources", label: trKey("Sources"), symbol: "server.rack", tabs: [
+        SettingsTab(id: "services", label: trKey("Services"), sections: [
+            keySection(trKey("Debrid services"), [
+                KeyRow(field: "rdKey", label: trKey("Real-Debrid API token"), desc: "real-debrid.com/apitoken", placeholder: trKey("API token")),
+                KeyRow(field: "tbKey", label: trKey("TorBox API key"), desc: "torbox.app/settings", placeholder: trKey("API key")),
+                KeyRow(field: "adKey", label: trKey("AllDebrid API key"), desc: "alldebrid.com/apikeys", placeholder: trKey("API key")),
+                KeyRow(field: "pmKey", label: trKey("Premiumize API key"), desc: "premiumize.me/account", placeholder: trKey("API key")),
+                KeyRow(field: "dlKey", label: trKey("Debrid-Link API key"), desc: "debrid-link.com/webapp/apikey", placeholder: trKey("API key")),
+            ]),
+        ]),
+        SettingsTab(id: "filters", label: trKey("Filters"), sections: [
+            SettingsSection(title: trKey("Stream safety filter"), subtitle: trKey("Choose which addon results appear when you pick a stream."), rows: [
+                SettingsRow(id: "streamFilterLevel", label: trKey("Stream safety filter"),
+                            control: .segments([("strict", trKey("Strict")), ("balanced", trKey("Balanced")), ("off", trKey("Off"))].map { SettingsOption(value: $0.0, label: $0.1) })),
+            ]),
+            SettingsSection(title: trKey("Addon wait time"), rows: [
+                SettingsRow(id: "addonTimeoutSec", label: trKey("Addon wait time"), desc: trKey("How long Harbor waits for each addon to return results."), control: .menu { _ in
+                    [15, 30, 45, 60, 90].map {
+                        SettingsOption(value: JSON($0), label: $0 == 30 ? tr("30 seconds (default)") : tr("{seconds} seconds", ["seconds": $0]), plain: true)
+                    }
+                }),
+            ]),
+        ]),
+        SettingsTab(id: "sorting", label: trKey("Sorting"), sections: [
+            SettingsSection(title: trKey("Result order"),
+                            subtitle: trKey("Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes."), rows: [
+                segments("streamSort", trKey("Result order"), nil, [("harbor", trKey("Harbor ranking")), ("addon", trKey("Addon order"))]),
+            ]),
+            SettingsSection(title: trKey("Stream priority"),
+                            subtitle: trKey("Results from addons higher in this list come first. If one finds nothing, the next fills in."),
+                            rows: [toggle("streamPriority", trKey("Stream priority"))], view: .streamPriority),
+        ]),
+        SettingsTab(id: "picker", label: trKey("Picker"), sections: [
+            SettingsSection(title: trKey("Picker details"), rows: [
+                toggle("pickerShowFilename", trKey("Show release name")),
+                toggle("fullStreamDescription", trKey("Show full descriptions")),
+            ]),
+        ]),
+    ])
+
+    // MARK: Appearance
+
+    private static let appearance = SettingsPage(id: "appearance", label: trKey("Appearance"), symbol: "paintpalette", tabs: [
+        SettingsTab(id: "home", label: trKey("Home"), sections: [
+            SettingsSection(title: trKey("Rows"), rows: [toggle("homeRows", trKey("Rows"))], view: .homeRows),
+            SettingsSection(rows: [
+                SettingsRow(id: addonNamesKey, label: trKey("Show addon names"), get: { .bool($0.homeArrangement.addonNames) }, set: { model, v in
+                    model.arrangeHome { $0[addonNamesKey] = v }
+                }),
+                toggle("hideWatchedInCatalogs", trKey("Hide watched titles in catalogs"),
+                       trKey("Movies you've watched and shows you've made progress on stop appearing in the built-in catalog rows, using your local watch history (and Trakt if connected). Continue Watching is never touched.")),
+            ]),
+        ]),
+        SettingsTab(id: "cards", label: trKey("Cards"), sections: [
+            SettingsSection(title: trKey("Titles"), rows: [
+                toggle("showWatchedBadge", trKey("Watched badge"), trKey("Puts a check on titles you have already finished.")),
+                toggle("hidePosterTitles", trKey("Hide titles under posters"), trKey("Cleaner grid when your poster service already prints the title on the artwork.")),
+            ]),
+        ]),
+        SettingsTab(id: "detail", label: trKey("Title pages"), sections: [
+            SettingsSection(title: trKey("Title pages"), subtitle: trKey("How a show or movie detail page behaves when you open it."), rows: [
+                toggle("showWatchedButton", trKey("Mark watched button"),
+                       trKey("Show a button on the detail page to mark a title or episode as watched. Syncs to Trakt and Simkl if connected.")),
+            ]),
+            SettingsSection(title: trKey("Spoilers"), rows: [
+                toggle("hideSpoilers", trKey("Blur spoilers"), trKey("Hides spoiler-prone episode details in episode lists until you have watched them.")),
+                toggle("spoilerHideThumbnails", trKey("Blur thumbnails"), trKey("Frosts the still image on each unwatched episode in the list."), shown: { $0.flag("hideSpoilers") }),
+                toggle("spoilerHideTitles", trKey("Blur titles"), trKey("Hides the episode name, which often gives the twist away on its own."), shown: { $0.flag("hideSpoilers") }),
+                toggle("spoilerHideDescriptions", trKey("Blur descriptions"), trKey("Hides the synopsis text under each unwatched episode."), shown: { $0.flag("hideSpoilers") }),
+                toggle("spoilerSkipNext", trKey("Keep the next episode visible"), trKey("Leave the episode you are up to clear and only blur the ones after it."), shown: { $0.flag("hideSpoilers") }),
+            ]),
+            SettingsSection(title: trKey("Episode cards"), rows: [
+                toggle("showEpisodeDescription", trKey("Show episode description"), trKey("Shows the episode synopsis on the cards. Turn it off to hide it.")),
+            ]),
+        ]),
+        SettingsTab(id: "interface", label: trKey("Interface"), sections: [
+            SettingsSection(title: trKey("Title text"),
+                            subtitle: trKey("Resize row headings, titles under poster cards, and the player title independently. You can also lead the player title with the series name instead of the episode."), rows: [
+                slider("rowTitleScale", trKey("Row titles"), trKey("Headings above every row on Home."), 0.8...1.6, step: 0.05, unit: .percent),
+                slider("cardTitleScale", trKey("Card title size"), trKey("Movie and TV show titles beneath poster cards."), 0.8...1.6, step: 0.05, unit: .percent),
+                slider("playerTitleScale", trKey("Player title"), trKey("The title shown at the top of the player."), 0.8...1.6, step: 0.05, unit: .percent),
+                toggle("playerTitleSeriesFirst", trKey("Show series name first in the player"),
+                       trKey("Lead with the show name instead of the episode title at the top of the player.")),
+            ]),
+        ]),
+    ])
+
+    // MARK: Shortcuts
+
+    private static let shortcuts = SettingsPage(id: "shortcuts", label: trKey("Shortcuts"), symbol: "keyboard", tabs: [
+        SettingsTab(id: "keys", label: trKey("Shortcuts"), sections: [
+            SettingsSection(rows: Hotkeys.all.map { toggle("key.\($0.id)", $0.label) }, view: .shortcuts),
+        ]),
+        SettingsTab(id: "behaviour", label: trKey("Behavior"), sections: [
+            SettingsSection(title: trKey("During playback"), subtitle: trKey("How keys behave during playback."), rows: [
+                toggle("playerEscExitsFullscreen", trKey("Esc exits fullscreen first"),
+                       trKey("When in fullscreen, Esc leaves fullscreen instead of closing the player. Press Esc again to close. Turn off to make Esc always close.")),
+                toggle("playerConfirmLeave", trKey("Ask before leaving"),
+                       trKey("When Esc would close the player, show a quick confirm first. You can tick \"Don't ask me again\" in that prompt to always leave on Esc.")),
+            ]),
+            SettingsSection(group: trKey("Seek step"), rows: [
+                step("seekBackStepSec", trKey("Back"), trKey("Choose how far the keyboard arrows and player seek buttons jump.")),
+                step("seekForwardStepSec", trKey("Forward"), trKey("Choose how far the keyboard arrows and player seek buttons jump.")),
+            ]),
+            SettingsSection(group: trKey("Short seek (Shift + arrows)"), rows: [
+                step("seekBackStepShortSec", trKey("Back"), trKey("A shorter jump on Shift plus the arrow keys, for nudging a few seconds at a time.")),
+                step("seekForwardStepShortSec", trKey("Forward"), trKey("A shorter jump on Shift plus the arrow keys, for nudging a few seconds at a time.")),
+            ]),
+        ]),
+    ])
+
+    // MARK: Advanced
+
+    private static let advanced = SettingsPage(id: "advanced", label: trKey("Advanced"), symbol: "gearshape.2", tabs: [
+        SettingsTab(id: "metadata", label: trKey("Metadata"), sections: [
+            keySection(trKey("Metadata providers"), [
+                KeyRow(field: "tmdbKey", label: trKey("TMDB · catalogs and rails"), desc: trKey("Trending, Popular, In Theaters, and the per service rails."), placeholder: trKey("v3 API key")),
+                KeyRow(field: "omdbKey", label: trKey("OMDb · Rotten Tomatoes scores"), desc: trKey("Real IMDb and Rotten Tomatoes scores."), placeholder: trKey("8-character key")),
+                KeyRow(field: "tvdbKey", label: trKey("TheTVDB · episode data"), desc: trKey("Episode titles, network info, and the alternate orderings."), placeholder: trKey("subscriber API key")),
+                KeyRow(field: "mdblistKey", label: trKey("MDBList · Letterboxd and Trakt scores"), desc: trKey("Letterboxd, Trakt, Metacritic, and audience scores."), placeholder: trKey("mdblist api key")),
+                KeyRow(field: "fanartKey", label: trKey("Fanart.tv · logos and backdrops"), desc: trKey("Logos and backdrops where TMDB comes up empty."), placeholder: trKey("personal key")),
+                KeyRow(field: "rpdbKey", label: trKey("RPDB · scores baked into posters"), desc: trKey("Paid. Bakes scores into the poster image itself."), placeholder: trKey("rpdb key")),
+            ], subtitle: trKey("Add TMDB for more catalogs and artwork. Other providers add the features listed below. You can use Harbor with Cinemeta without adding a key.")),
+        ]),
+        SettingsTab(id: "about", label: trKey("About"), sections: [
+            SettingsSection(title: trKey("About"), subtitle: trKey("Build identity. Useful when filing a bug report."),
+                            rows: [toggle("about", trKey("Version")), toggle("about", trKey("Build"))], view: .about),
+        ]),
+    ])
+
+    // MARK: Video tuning
+
+    private static let tuning = SettingsPage(id: "mpv", label: trKey("Video tuning"), symbol: "slider.horizontal.3", more: true, tabs: [
+        SettingsTab(id: "quality", label: trKey("Quality"), sections: [
+            SettingsSection(title: trKey("Picture quality"), subtitle: trKey("Balance picture quality and performance. Changes apply to the next video you play."), rows: [
+                SettingsRow(id: "mpvQuality", label: trKey("Picture quality"), control: .menu { _ in
+                    [("performance", trKey("Smooth on weak PCs")), ("balanced", trKey("Balanced")), ("quality", trKey("Maximum quality"))]
+                        .map { SettingsOption(value: $0.0, label: $0.1) }
+                }),
+                menu("mpvHwdec", trKey("Hardware acceleration"), nil, [("auto", trKey("Auto")), ("on", trKey("Force on")), ("off", trKey("Off (use CPU)"))]),
+                toggle("mpvForceYuv420p", trKey("Simple color mode"), trKey("Converts video to 8-bit color for compatibility with older graphics cards. This disables HDR.")),
+            ]),
+        ]),
+        SettingsTab(id: "picture", label: trKey("Picture"), sections: [
+            SettingsSection(title: trKey("Picture adjustments"), subtitle: trKey("Choose a look or adjust each setting. Reset picture restores the original values."),
+                            rows: PictureDial.all.map { toggle("mpvTweaks.\($0.key)", $0.label) }, view: .dials),
+            SettingsSection(title: trKey("Color & HDR"), subtitle: trKey("Adjust how HDR video appears on your screen. Auto is recommended."), rows: [
+                SettingsRow(id: "mpvTweaks.tone-mapping", label: trKey("Tone-mapping curve"), control: .menu { _ in
+                    [("", trKey("Auto (recommended)")), ("bt.2390", trKey("Reference (bt.2390)")), ("hable", trKey("Filmic (Hable)")), ("mobius", trKey("Balanced (Mobius)")),
+                     ("reinhard", trKey("Soft (Reinhard)")), ("spline", trKey("Modern (Spline)"))].map { SettingsOption(value: $0.0, label: $0.1) }
+                }, get: { .string($0.tweak("tone-mapping") ?? "") }, set: { $0.setTweaks(["tone-mapping": $1.text.flatMap { $0.isEmpty ? nil : $0 }]) }),
+            ]),
+        ]),
+        SettingsTab(id: "network", label: trKey("Network"), sections: [
+            SettingsSection(title: trKey("Slow or unstable connection"),
+                            subtitle: trKey("Download more of a video ahead of playback to help prevent pauses on an unstable connection."), rows: [
+                menu("mpvBufferSize", trKey("Buffer size"), nil, [
+                    ("auto", trKey("Auto")), ("small", trKey("Small")), ("medium", trKey("Medium")), ("large", trKey("Large")), ("max", trKey("Maximum")),
+                ]),
+            ]),
+        ]),
+        SettingsTab(id: "advanced", label: trKey("mpv.conf"), sections: [
+            SettingsSection(title: trKey("Advanced (mpv.conf)"),
+                            subtitle: trKey("Enter one mpv option per line, such as brightness=5. These override the video settings on other pages. Incorrect options can affect playback. Restart playback to apply changes."),
+                            rows: [toggle("mpvExtraOptions", trKey("Advanced (mpv.conf)"))], view: .mpvOptions),
+        ]),
+    ])
+
+    private static let streamFilters = SettingsPage(id: "streamFilters", label: trKey("Stream filters"), symbol: "line.3.horizontal.decrease.circle", more: true, tabs: [
+        SettingsTab(id: "filters", label: trKey("Stream filters"), sections: [
+            SettingsSection(title: trKey("Saved stream filters"),
+                            subtitle: trKey("Save the stream quality you prefer. Streams must match every category you set; leave a category blank to accept any value. If nothing matches, Harbor uses the next best available source."),
+                            rows: [toggle("customStreamFilters", trKey("New filter"))], view: .streamFilters),
+        ]),
+    ])
+
+    // MARK: Search
+
+    struct Hit: Identifiable {
+        let page: SettingsPage
+        let tab: SettingsTab
+        let row: SettingsRow
+        var id: String { "\(page.id).\(tab.id).\(row.id).\(row.label)" }
+    }
+
+    static var hits: [Hit] {
+        pages.flatMap { p in p.tabs.flatMap { t in t.sections.flatMap { s in s.rows.map { Hit(page: p, tab: t, row: $0) } } } }
+    }
+
+    /// Rows and their descriptions in the picked language and in English, so either finds them.
+    static func search(_ hits: [Hit]) -> SettingsSearch {
+        SettingsSearch(hits.map { h in
+            SettingsSearch.Entry(label: tr(h.row.label), words: [h.row.label, h.row.desc, h.tab.label, h.page.label].compactMap { $0 }
+                + [h.row.desc, h.tab.label, h.page.label].compactMap { $0.map { tr($0) } })
+        })
+    }
+}

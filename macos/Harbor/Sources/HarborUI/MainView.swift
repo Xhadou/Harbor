@@ -15,12 +15,13 @@ struct MainView: View {
     let model: AppModel
     @State private var frames = FrameBook()
     @State private var columns: NavigationSplitViewVisibility = .all
+    @State private var detail: CGRect = .zero
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columns) {
-            Sidebar(model: model)
-                .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 300)
+            SidebarColumn(model: model)
+                .navigationSplitViewColumnWidth(min: 240, ideal: 240, max: 300)
                 // Only the toggle goes while something plays: the window buttons stay with the player.
                 .toolbar(removing: model.playback == nil ? nil : .sidebarToggle)
         } detail: {
@@ -31,7 +32,7 @@ struct MainView: View {
                 ZStack(alignment: .topLeading) {
                     PlaceView(model: model, frames: frames)
                         .frame(width: geo.size.width, height: geo.size.height)
-                        .allowsHitTesting(model.pages.isEmpty)
+                        .allowsHitTesting(model.pages.isEmpty && !model.center.isOpen)
                         // A page's last row of pixels lets the one below through; cover it.
                         .overlay(alignment: .bottom) {
                             Theme.canvas.frame(height: 3).opacity(model.pages.isEmpty ? 0 : 1).allowsHitTesting(false)
@@ -47,17 +48,20 @@ struct MainView: View {
             }
             .background(Theme.canvas)
             .clipped()
+            .background { WindowFrame { detail = $0 } }
             .ignoresSafeArea(.container, edges: .top)
             .toolbar(removing: .title)
             .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         }
         .navigationSplitViewStyle(.balanced)
+        .overlay { SettingsLayer(model: model, detail: detail) }
+        .overlay { SettingsPinGate(model: model) }
     }
 
     @ViewBuilder private func page(_ entry: PageEntry, top: Bool) -> some View {
         switch entry.page {
-        case .title(let ref): TitleView(model: model, ref: ref, active: top)
-        case .sources(let request): SourcesView(model: model, request: request, active: top)
+        case .title(let ref): TitleView(model: model, ref: ref, active: top && !model.center.isOpen)
+        case .sources(let request): SourcesView(model: model, request: request, active: top && !model.center.isOpen)
         }
     }
 
@@ -173,6 +177,20 @@ private struct HoldsKeys: ViewModifier {
 
 // MARK: Sidebar
 
+/// The app's places, or Settings' pages while it is open.
+private struct SidebarColumn: View {
+    let model: AppModel
+
+    var body: some View {
+        let open = model.center.isOpen
+        ZStack {
+            Sidebar(model: model).opacity(open ? 0 : 1).allowsHitTesting(!open).accessibilityHidden(open)
+            if open { SettingsSidebar(model: model).transition(.opacity) }
+        }
+        .frame(minWidth: 240, maxWidth: .infinity)
+    }
+}
+
 struct Sidebar: View {
     let model: AppModel
 
@@ -182,7 +200,7 @@ struct Sidebar: View {
             set: { if let p = $0 { model.backToPlace(p) } })
         ) {
             Section {
-                ForEach(Place.allCases) { p in
+                ForEach(model.places) { p in
                     Label {
                         Text(p.title)
                     } icon: {
@@ -220,6 +238,14 @@ struct Sidebar: View {
                 .fixedSize()
             }
             Spacer(minLength: 0)
+            Button(action: model.toggleSettings) {
+                Image(systemName: "gearshape").font(.system(size: 15)).foregroundStyle(Theme.inkMuted)
+                    .frame(width: 28, height: 28).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(tr("Settings"))
+            .accessibilityLabel(tr("Settings"))
+            .background { WindowFrame { model.center.button = $0 } }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)

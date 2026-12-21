@@ -103,11 +103,11 @@ public actor AccountEdits {
         let now = now
         do {
             guard let list = try await harbor.editRoster({ edit($0, now()) }) else {
-                return .refused("Couldn't change that profile. It may have changed on another device.")
+                return .refused(trKey("Couldn't change that profile. It may have changed on another device."))
             }
             return .done(list)
         } catch {
-            return .refused((error as? HarborError)?.message ?? "Couldn't save the change. Try again.")
+            return .refused((error as? HarborError)?.message ?? trKey("Couldn't save the change. Try again."))
         }
     }
 
@@ -126,7 +126,7 @@ public actor AccountEdits {
         let removal: @Sendable (JSON.Object, Int) -> JSON.Object? = { v, now in removeProfile(v, syncId: p.syncId, active: activeId, heir: heir, now: now) }
         guard let heir else { return await change(removal) }
         if await vault.status() == .locked {
-            return .refused("Others use \(p.name)'s Stremio account. Unlock this Mac first, so it can be passed on")
+            return .refused(tr("Others use {name}'s Stremio account. Unlock this Mac first, so it can be passed on", ["name": p.name]))
         }
         guard begin() else { return .ignored }
         defer { working = false }
@@ -135,12 +135,12 @@ public actor AccountEdits {
             let addons = await vault.addons(p.syncId)
             if !addons.isEmpty {
                 let passed = (try? await vault.recordAddons(heir, before: [], after: addons)) ?? false
-                if !passed { return .refused("Couldn't pass on \(p.name)'s addons. Try again.") }
+                if !passed { return .refused(tr("Couldn't pass on {name}'s addons. Try again.", ["name": p.name])) }
             }
             return await send(removal)
         }
         let sealed = (try? await vault.writeStremio(heir, authKey: login.authKey, user: login.user)) ?? false
-        if !sealed { return .refused("Couldn't pass on \(p.name)'s Stremio account. Try again.") }
+        if !sealed { return .refused(tr("Couldn't pass on {name}'s Stremio account. Try again.", ["name": p.name])) }
         let result = await send(removal)
         guard case .done(let list, _) = result else { return result }
         return .done(list, passedOn: PassedLogin(heir: heir, authKey: login.authKey))
@@ -198,7 +198,7 @@ public actor AccountEdits {
         } catch is CancellationError {
             return .ignored
         } catch {
-            return .refused((error as? HarborError)?.message ?? "Couldn't make the account. Try again.")
+            return .refused((error as? HarborError)?.message ?? trKey("Couldn't make the account. Try again."))
         }
     }
 
@@ -215,7 +215,7 @@ public actor AccountEdits {
         } catch is CancellationError {
             return .ignored
         } catch {
-            return .refused((error as? HarborError).map(passwordMessage) ?? "Couldn't delete the account. Try again.")
+            return .refused((error as? HarborError).map(passwordMessage) ?? trKey("Couldn't delete the account. Try again."))
         }
     }
 }

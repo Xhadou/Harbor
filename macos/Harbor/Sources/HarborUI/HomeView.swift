@@ -93,7 +93,7 @@ struct HomeView: View {
                   let url = rows.first(where: { $0.id == f.row })?.items.first(where: { $0.id == f.item })?.backdrop else { return }
             ImageCache.shared.prefetch([url], pixels: ImageCache.bucket(TitleView.backdropWidth * 2))
         }
-        .holdsKeys($focused, when: model.pages.isEmpty, model: model)
+        .holdsKeys($focused, when: model.pages.isEmpty && !model.center.isOpen, model: model)
         .onAppear {
             Timing.mark("home painted (\(rows.count) rows, \(model.home.continueWatching.count) continue)")
         }

@@ -39,7 +39,7 @@ public func colourName(_ hex: String) -> String {
 public func newSyncId() -> String { "s_" + UUID().uuidString.lowercased() }
 
 private let nameMax = 32
-private let kidAge = 7
+public let kidAge = 7
 
 private func idOf(_ e: JSON) -> String? { e.object?["syncId"]?.text }
 
@@ -93,6 +93,14 @@ public func renameProfile(_ value: JSON.Object, syncId: String, name: String, no
 /// A colour of its own: the picture goes, and the profile shows its initial on the colour.
 public func setProfileColour(_ value: JSON.Object, syncId: String, colour: String, now: Int) -> JSON.Object? {
     editOne(value, syncId, now) { _ in [("color", .string(colour)), ("avatar", .null)] }
+}
+
+/// The picture put back beside a changed colour, whichever kind it is.
+public func keepPicture(_ value: JSON.Object, syncId: String, picture: String) -> JSON.Object? {
+    var list = profilesOf(value)
+    guard let at = list.firstIndex(where: { idOf($0) == syncId && live($0) }), let p = list[at].object else { return nil }
+    list[at] = .object(p.setting([("avatar", .string(picture))]))
+    return value.setting([("profiles", .array(list))])
 }
 
 /// One of the pictures bundled with the apps ("/avatars/…" or "/kids/avatars/…"), the only kind every device can show.

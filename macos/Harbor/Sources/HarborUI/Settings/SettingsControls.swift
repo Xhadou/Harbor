@@ -1,0 +1,497 @@
+import AppKit
+import HarborKit
+import SwiftUI
+
+// The pieces every Settings page is made of: rows on the canvas with a hairline between them, white
+// switches, system menus. Rows tell `SettingsKeys` where they are, so the arrow keys can move
+// among them and Return can press the one that is lit.
+
+/// Which rows are on screen, top to bottom, and the one the keyboard is on.
+@MainActor
+@Observable
+final class SettingsKeys {
+    var lit: String?
+    @ObservationIgnored private var rows: [String: Row] = [:]
+
+    struct Row {
+        var frame: CGRect
+        var press: (() -> Void)?
+        var step: ((Int) -> Void)?
+    }
+
+    func place(_ id: String, _ row: Row) { rows[id] = row }
+
+    /// What a press does follows what the row shows; not observed, so a row may say it while it draws.
+    func refresh(_ id: String, press: (() -> Void)?, step: ((Int) -> Void)?) {
+        rows[id]?.press = press
+        rows[id]?.step = step
+    }
+
+    func drop(_ id: String) {
+        rows[id] = nil
+        if lit == id { lit = nil }
+    }
+
+    func clear() { lit = nil }
+
+    /// The next row up or down, by where the rows stand.
+    func move(_ by: Int) {
+        let order = rows.sorted { $0.value.frame.minY < $1.value.frame.minY }.map(\.key)
+        guard !order.isEmpty else { return }
+        guard let now = lit.flatMap({ order.firstIndex(of: $0) }) else {
+            lit = by > 0 ? order.first : order.last
+            return
+        }
+        lit = order[min(max(now + by, 0), order.count - 1)]
+    }
+
+    func press() { lit.flatMap { rows[$0] }?.press?() }
+    func step(_ by: Int) { lit.flatMap { rows[$0] }?.step?(by) }
+}
+
+private struct SettingsKeysKey: EnvironmentKey { static let defaultValue: SettingsKeys? = nil }
+extension EnvironmentValues {
+    var settingsKeys: SettingsKeys? {
+        get { self[SettingsKeysKey.self] }
+        set { self[SettingsKeysKey.self] = newValue }
+    }
+}
+
+// MARK: Rows
+
+/// A title, what it means, and its control at the end. With `press` the whole row is a button.
+struct SettingLine<Lead: View, Control: View>: View {
+    let id: String
+    let title: String
+    var desc: String?
+    var danger = false
+    var press: (() -> Void)?
+    var step: ((Int) -> Void)?
+    @ViewBuilder var lead: Lead
+    @ViewBuilder var control: Control
+
+    @Environment(\.settingsKeys) private var keys
+    @State private var hovered = false
+    @State private var frame: CGRect = .zero
+
+    var body: some View {
+        let lit = keys?.lit == id
+        let _ = keys?.refresh(id, press: press, step: step)
+        HStack(spacing: 24) {
+            HStack(spacing: 14) {
+                lead
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).font(.system(size: 15, weight: .medium)).foregroundStyle(danger ? Theme.danger : Theme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let desc, !desc.isEmpty {
+                        Text(desc).font(.system(size: 13)).foregroundStyle(Theme.inkMuted).lineSpacing(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .frame(maxWidth: 620, alignment: .leading)
+            }
+            Spacer(minLength: 0)
+            control
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 14)
+        .frame(minHeight: 60)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Theme.elevated.opacity(lit || (hovered && press != nil) ? 1 : 0)))
+        .contentShape(Rectangle())
+        .onTapGesture { press?() }
+        .onHover { hovered = $0 }
+        .animation(.easeOut(duration: 0.15), value: hovered)
+        .animation(.easeOut(duration: 0.15), value: lit)
+        .id(id)
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("settings")) } action: { frame = $0; tell() }
+        .onAppear { tell() }
+        .onDisappear { keys?.drop(id) }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func tell() { keys?.place(id, .init(frame: frame, press: press, step: step)) }
+}
+
+extension SettingLine where Lead == EmptyView {
+    init(id: String, title: String, desc: String? = nil, danger: Bool = false, press: (() -> Void)? = nil, step: ((Int) -> Void)? = nil,
+         @ViewBuilder control: () -> Control) {
+        self.init(id: id, title: title, desc: desc, danger: danger, press: press, step: step, lead: { EmptyView() }, control: control)
+    }
+}
+
+/// Rows with a hairline between them.
+struct SettingLines<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Group(subviews: content) { rows in
+                ForEach(Array(rows.enumerated()), id: \.element.id) { i, row in
+                    if i > 0 { Rectangle().fill(Theme.ink.opacity(0.05)).frame(height: 1).padding(.horizontal, 14) }
+                    row
+                }
+            }
+        }
+        .padding(.horizontal, -14)
+    }
+}
+
+struct SettingHeading: View {
+    var title: String?
+    var subtitle: String?
+    var group: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let title { Text(title).font(.system(size: 20, weight: .semibold)).foregroundStyle(Theme.ink) }
+            if let subtitle {
+                Text(subtitle).font(.system(size: 13.5)).foregroundStyle(Theme.inkMuted).lineSpacing(2)
+                    .frame(maxWidth: 640, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+            }
+            if let group {
+                Text(group).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(Theme.inkSubtle)
+            }
+        }
+    }
+}
+
+// MARK: Controls
+
+/// On is a white track with a dark knob, as in the released app; the system's own would be blue.
+struct WhiteSwitch: View {
+    let on: Bool
+    let flip: () -> Void
+
+    var body: some View {
+        Button(action: flip) {
+            Capsule().fill(on ? Theme.ink : Theme.edge)
+                .frame(width: 42, height: 25)
+                .overlay(alignment: on ? .trailing : .leading) {
+                    Circle().fill(on ? Theme.canvas : Theme.ink).frame(width: 19, height: 19).padding(3)
+                }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .animation(Motion.quick, value: on)
+        .accessibilityAddTraits(on ? [.isToggle, .isSelected] : .isToggle)
+    }
+}
+
+/// Choices side by side; the picked one is filled with ink.
+struct Segments<Value: Hashable>: View {
+    let options: [(Value, String)]
+    let picked: Value?
+    let pick: (Value) -> Void
+    @Namespace private var space
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(options, id: \.0) { value, label in
+                let on = value == picked
+                Button { pick(value) } label: {
+                    Text(label)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(on ? Theme.canvas : Theme.inkMuted)
+                        .lineLimit(1)
+                        .padding(.horizontal, 14).frame(height: 30)
+                        .background { if on { RoundedRectangle(cornerRadius: 8).fill(Theme.ink).matchedGeometryEffect(id: "on", in: space) } }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(3)
+        .background(Theme.elevated, in: .rect(cornerRadius: 11))
+        .fixedSize()
+        .animation(Motion.quick, value: picked)
+    }
+}
+
+/// A button of the page: filled with ink for the main one, a quiet fill for the rest.
+struct SettingButtonStyle: ButtonStyle {
+    var main = false
+    var danger = false
+    @Environment(\.isEnabled) private var enabled
+    @State private var hovered = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 13, weight: .semibold))
+            .lineLimit(1)
+            .foregroundStyle(main ? Theme.canvas : danger ? Theme.danger : Theme.ink)
+            .padding(.horizontal, 16).frame(height: 34)
+            .background(main ? Theme.ink.opacity(hovered ? 0.88 : 1) : hovered ? Theme.raised : Theme.elevated, in: .rect(cornerRadius: 10))
+            .opacity(enabled ? configuration.isPressed ? 0.75 : 1 : 0.45)
+            .fixedSize()
+            .contentShape(Rectangle())
+            .onHover { hovered = $0 }
+            .animation(.easeOut(duration: 0.15), value: hovered)
+    }
+}
+
+extension ButtonStyle where Self == SettingButtonStyle {
+    static var setting: SettingButtonStyle { .init() }
+    static var settingMain: SettingButtonStyle { .init(main: true) }
+    static var settingDanger: SettingButtonStyle { .init(danger: true) }
+}
+
+/// A round symbol button at a row's end: move, remove, rename.
+struct SettingIcon: View {
+    let symbol: String
+    let label: String
+    var danger = false
+    let action: () -> Void
+    @Environment(\.isEnabled) private var enabled
+    @State private var hovered = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 13, weight: .medium))
+                .foregroundStyle(danger && hovered ? Theme.danger : hovered ? Theme.ink : Theme.inkMuted)
+                .frame(width: 30, height: 30)
+                .background(Circle().fill(Theme.raised.opacity(hovered ? 1 : 0)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .opacity(enabled ? 1 : 0.3)
+        .onHover { hovered = $0 }
+        .help(label)
+        .accessibilityLabel(label)
+    }
+}
+
+/// The system's menu under a button that says what is picked; `opener` opens it from the keyboard.
+struct MenuButton: View {
+    let label: String
+    let items: [MenuItem]
+    let opener: MenuOpener
+
+    struct MenuItem {
+        var title: String
+        var on = false
+        var action: () -> Void
+    }
+
+    var body: some View {
+        Button { opener.open(items) } label: {
+            HStack(spacing: 8) {
+                Text(label).font(.system(size: 13, weight: .medium)).lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold)).foregroundStyle(Theme.inkMuted)
+            }
+            .foregroundStyle(Theme.ink)
+            .padding(.horizontal, 14).frame(height: 34)
+            .background(Theme.elevated, in: .rect(cornerRadius: 10))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .background(MenuAnchor(opener: opener))
+    }
+}
+
+@MainActor
+final class MenuOpener: NSObject {
+    fileprivate weak var view: NSView?
+    private var items: [MenuButton.MenuItem] = []
+
+    func open(_ items: [MenuButton.MenuItem]) {
+        self.items = items
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        if Words.current.language == "ar" { menu.userInterfaceLayoutDirection = .rightToLeft }
+        var picked: NSMenuItem?
+        for (i, item) in items.enumerated() {
+            let m = NSMenuItem(title: item.title, action: #selector(choose(_:)), keyEquivalent: "")
+            m.target = self
+            m.tag = i
+            m.state = item.on ? .on : .off
+            if item.on { picked = m }
+            menu.addItem(m)
+        }
+        // On the next turn: the menu runs its own loop, which must not start inside a view's update.
+        Task { @MainActor in
+            guard let view else { return }
+            menu.popUp(positioning: picked, at: NSPoint(x: 0, y: view.isFlipped ? 0 : view.bounds.height), in: view)
+        }
+    }
+
+    @objc private func choose(_ item: NSMenuItem) {
+        guard items.indices.contains(item.tag) else { return }
+        items[item.tag].action()
+    }
+}
+
+/// What else a row can do, behind three dots; the row's own press opens it too.
+struct RowMenu: View {
+    let items: [MenuButton.MenuItem]
+    let opener: MenuOpener
+
+    var body: some View {
+        SettingIcon(symbol: "ellipsis", label: tr("More")) { opener.open(items) }.background(MenuAnchor(opener: opener))
+    }
+}
+
+struct MenuAnchor: NSViewRepresentable {
+    let opener: MenuOpener
+    func makeNSView(context: Context) -> NSView {
+        let v = NSView()
+        opener.view = v
+        return v
+    }
+    func updateNSView(_ v: NSView, context: Context) { opener.view = v }
+}
+
+/// A field as sign-in draws it. Escape leaves it, for the page to take the keyboard back.
+struct SettingField: View {
+    let placeholder: String
+    @Binding var text: String
+    var secure = false
+    var width: CGFloat = 260
+    var focus: FocusState<Bool>.Binding
+    var submit: () -> Void = {}
+    @Environment(\.settingsLeaveField) private var leave
+
+    var body: some View {
+        Group {
+            if secure { SecureField(placeholder, text: $text) } else { TextField(placeholder, text: $text) }
+        }
+        .textFieldStyle(.plain)
+        .font(.system(size: 14))
+        .focused(focus)
+        .onSubmit(submit)
+        .onExitCommand { focus.wrappedValue = false; leave() }
+        .padding(.horizontal, 12)
+        .frame(width: width, height: 34)
+        .background(Theme.fillWell, in: .rect(cornerRadius: Theme.controlRadius))
+        .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius).strokeBorder(Theme.ink.opacity(0.12), lineWidth: 0.5))
+    }
+}
+
+private struct LeaveFieldKey: EnvironmentKey { static let defaultValue: @MainActor () -> Void = {} }
+extension EnvironmentValues {
+    /// Gives the keyboard back to the page.
+    var settingsLeaveField: @MainActor () -> Void {
+        get { self[LeaveFieldKey.self] }
+        set { self[LeaveFieldKey.self] = newValue }
+    }
+}
+
+// MARK: A row from the catalogue
+
+struct CatalogRow: View {
+    let model: AppModel
+    let row: SettingsRow
+    @State private var opener = MenuOpener()
+    @State private var draft = ""
+    @FocusState private var typing: Bool
+    @Environment(\.settingsLeaveField) private var leave
+
+    private var value: JSON? { row.get.map { $0(model) } ?? model.setting(row.id) }
+
+    private func put(_ v: JSON) { if let set = row.set { set(model, v) } else { model.change(row.id, v) } }
+
+    var body: some View {
+        let title = tr(row.label), desc = row.desc.map { tr($0) }
+        switch row.control {
+        case .toggle:
+            let on = value?.looseBool ?? false
+            SettingLine(id: row.id, title: title, desc: desc, press: { put(.bool(!on)) }, step: { put(.bool($0 > 0)) }) {
+                WhiteSwitch(on: on) { put(.bool(!on)) }
+            }
+        case .segments(let options):
+            let now = options.firstIndex { same($0.value, value) }
+            SettingLine(id: row.id, title: title, desc: desc, step: { step(options, now, $0) }) {
+                Segments(options: options.enumerated().map { ($0.offset, words($0.element)) }, picked: now) { put(options[$0].value) }
+            }
+        case .menu(let make):
+            let options = make(model)
+            let now = options.firstIndex { same($0.value, value) }
+            let items = options.enumerated().map { i, o in MenuButton.MenuItem(title: words(o), on: i == now) { put(o.value) } }
+            SettingLine(id: row.id, title: title, desc: desc, press: { opener.open(items) }, step: { step(options, now, $0) }) {
+                MenuButton(label: now.map { words(options[$0]) } ?? value?.text ?? "", items: items, opener: opener)
+            }
+        case .slider(let range, let step, let unit):
+            let now = min(max(value?.looseDouble ?? range.lowerBound, range.lowerBound), range.upperBound)
+            SettingLine(id: row.id, title: title, desc: desc, step: { slide(now + Double($0) * step, range, step) }) {
+                SliderControl(value: now, range: range, step: step, text: unit.text(now)) { slide($0, range, step) }
+            }
+        case .color:
+            SettingLine(id: row.id, title: title, desc: desc) {
+                ColorPicker("", selection: Binding(
+                    get: { Color(css: value?.text ?? "#FFFFFF") },
+                    set: { if let hex = $0.hex { put(.string(hex)) } }), supportsOpacity: false)
+                    .labelsHidden()
+            }
+        case .text(let placeholder):
+            SettingLine(id: row.id, title: title, desc: desc, press: { typing = true }) {
+                SettingField(placeholder: tr(placeholder), text: $draft, focus: $typing, submit: { typing = false; leave() })
+            }
+            .onAppear { draft = value?.text ?? "" }
+            .onChange(of: draft) { _, d in if typing { put(.string(d)) } }
+        }
+    }
+
+    private func words(_ o: SettingsOption) -> String { o.plain ? o.label : tr(o.label) }
+
+    private func same(_ a: JSON, _ b: JSON?) -> Bool {
+        if a == b || (a.isNull && b == nil) { return true }
+        if let x = a.double, let y = b?.double { return x == y }
+        return false
+    }
+
+    private func step(_ options: [SettingsOption], _ now: Int?, _ by: Int) {
+        let next = min(max((now ?? 0) + by, 0), options.count - 1)
+        if next != now { put(options[next].value) }
+    }
+
+    private func slide(_ v: Double, _ range: ClosedRange<Double>, _ step: Double) {
+        let steps = ((v - range.lowerBound) / step).rounded()
+        put(JSON.tidy(min(max(range.lowerBound + steps * step, range.lowerBound), range.upperBound)))
+    }
+}
+
+extension SettingsUnit {
+    @MainActor func text(_ v: Double) -> String {
+        switch self {
+        case .plain: v.formatted(.number.precision(.fractionLength(0...2)))
+        case .percent: "\(Int((v * 100).rounded()))%"
+        case .times: "\(v.formatted(.number.precision(.fractionLength(0...2))))×"
+        }
+    }
+}
+
+extension JSON {
+    /// A number without the dust sums leave: 0.65, not 0.6500000000000001; and 5, not 5.0.
+    static func tidy(_ v: Double) -> JSON {
+        let r = (v * 1000).rounded() / 1000
+        return r == r.rounded() ? JSON(Int(r)) : .number(String(r))
+    }
+}
+
+struct SliderControl: View {
+    let value: Double
+    let range: ClosedRange<Double>
+    let step: Double
+    let text: String
+    let slide: (Double) -> Void
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Slider(value: Binding(get: { value }, set: { slide($0) }), in: range)
+                .tint(Theme.ink)
+                .controlSize(.small)
+                .frame(width: 200)
+            Text(text).font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundStyle(Theme.ink)
+                .frame(width: 48, alignment: .trailing)
+        }
+    }
+}
+
+extension Color {
+    /// "#RRGGBB", as settings and the roster store a colour.
+    var hex: String? {
+        guard let c = NSColor(self).usingColorSpace(.sRGB) else { return nil }
+        func part(_ v: CGFloat) -> Int { Int((min(max(v, 0), 1) * 255).rounded()) }
+        return String(format: "#%02X%02X%02X", part(c.redComponent), part(c.greenComponent), part(c.blueComponent))
+    }
+}

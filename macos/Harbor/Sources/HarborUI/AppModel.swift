@@ -33,6 +33,8 @@ public final class AppModel {
     public private(set) var playback: PlaybackRequest?
     public private(set) var home = HomeContent()
     public private(set) var homeLoading = false
+    /// The catalogues as they came, before the profile's arrangement.
+    @ObservationIgnored private var allRows: [ShelfRow] = []
 
     /// Films the profile has seen, for the "Watched" words under their posters.
     public private(set) var watchedFilms: Set<String> = []
@@ -52,9 +54,16 @@ public final class AppModel {
     @ObservationIgnored let pins: PinStore
     @ObservationIgnored let pinGuard: PinGuard
     @ObservationIgnored let client = AddonClient()
-    @ObservationIgnored let stremio = StremioAPI()
+    @ObservationIgnored let stremio: StremioAPI
+    @ObservationIgnored let trackers: Trackers
+    @ObservationIgnored let device: DeviceSettings
+    @ObservationIgnored let settingsWriter: SettingsWriter
+    /// Settings: what is open in it, and what it is saving.
+    let center: SettingsCenter
     @ObservationIgnored let sourceMemory: SourceMemory
     @ObservationIgnored let environment: [String: String]
+    @ObservationIgnored let signins: SigninSync
+    @ObservationIgnored let outside: OutsideHTTP
 
     /// The active profile's Stremio key, when it (or the profile it shares with) has one.
     @ObservationIgnored private var activeKey: String?
@@ -62,7 +71,8 @@ public final class AppModel {
     @ObservationIgnored private(set) var privateWatching = true
     @ObservationIgnored private var library: [LibItem] = []
     public private(set) var language: String
-    @ObservationIgnored private(set) var settings: JSON.Object?
+    /// The active profile's settings, with this Mac's own beside them.
+    var settings: JSON.Object?
     @ObservationIgnored private var homeTask: Task<Void, Never>?
     @ObservationIgnored private var saveSeq = 0
 
@@ -76,11 +86,24 @@ public final class AppModel {
         let service = HarborEnvironment.serviceURL(environment)
         let harbor = HarborAccount(store: store, secrets: secrets, api: service)
         let vault = Vault(store: store, secrets: secrets, harbor: harbor)
-        let settings = VaultProfileSettings(vault: vault, local: store)
+        let main: @Sendable () -> String? = { harbor.cachedRoster().first(where: \.isPrimary)?.syncId }
+        let settings = VaultProfileSettings(vault: vault, primary: main, local: store)
+        let http = OutsideHTTP(environment)
+        let device = DeviceSettings(store: store)
+        let signins = SigninSync(vault: vault)
+        let trackers = Trackers(store: store, secrets: secrets, version: Self.version, primary: main, http: http, malApp: BrowserSignIn.malClientId) { signins.send($0) }
+        signins.trackers = trackers
         self.store = store
         self.secrets = secrets
         self.harbor = harbor
         self.vault = vault
+        stremio = StremioAPI(http: http)
+        outside = http
+        self.trackers = trackers
+        self.signins = signins
+        self.device = device
+        settingsWriter = SettingsWriter(vault: vault, profiles: settings, device: device)
+        center = SettingsCenter(store: store)
         profileSettings = settings
         sessions = Sessions(store: store, harbor: harbor, device: .mac(appVersion: Self.version))
         edits = AccountEdits(harbor: harbor, vault: vault, settings: settings, store: store)
@@ -121,7 +144,15 @@ public final class AppModel {
         for p in profiles {
             if let shared = await vault.pin(p.syncId) { pins.take(p.syncId, shared) }
         }
+        await signins.merge(profiles)
+        await readConnections()
         if (try? await sessions.settle(docs)) == true { await signOut(announce: false) }
+    }
+
+    /// The profiles as a change here left them.
+    func takeProfiles(_ list: [Profile]) {
+        profiles = list
+        if let a = active { active = list.first { $0.syncId == a.syncId } ?? a }
     }
 
     func refreshAccount() async {
@@ -176,6 +207,7 @@ public final class AppModel {
                 g.cancelAll()
             }
         }
+        leaveSettings()
         await harbor.signOut()
         await vault.forget()
         vaultStatus = await vault.status()
@@ -229,6 +261,7 @@ public final class AppModel {
     }
 
     public func switchProfile() {
+        leaveSettings()
         homeTask?.cancel()
         settingUp = false
         pages = []
@@ -240,14 +273,9 @@ public final class AppModel {
 
     /// Checks a typed PIN against the wait the wrong tries have earned.
     public func tryPin(_ p: Profile, _ pin: String) -> PinAnswer {
-        let wait = pinGuard.waitMs(p.syncId)
-        if wait > 0 { return .wait(wait) }
-        if pinGuard.guarded(p.syncId, verify: { pins.check(p.syncId, pin) }) {
-            enter(p)
-            return .right
-        }
-        let after = pinGuard.waitMs(p.syncId)
-        return after > 0 ? .wait(after) : .wrong
+        let answer = provePin(p, pin)
+        if answer == .right { enter(p) }
+        return answer
     }
 
     public func pinWaitMs(_ p: Profile) -> Int { pinGuard.waitMs(p.syncId) }
@@ -256,6 +284,7 @@ public final class AppModel {
 
     public func enter(_ p: Profile) {
         homeTask?.cancel()
+        settings = nil
         active = p
         place = .home
         pages = []
@@ -279,7 +308,7 @@ public final class AppModel {
 
     // MARK: Home
 
-    private func holder(_ p: Profile) -> String { loginHolder(profiles, p.syncId) }
+    func holder(_ p: Profile) -> String { loginHolder(profiles, p.syncId) }
 
     func point(_ id: String) -> Double? { WatchedPoints(settings: settings).of(anime: animeId(id)) }
 
@@ -287,7 +316,8 @@ public final class AppModel {
         guard let p = active else { return }
         homeLoading = true
         defer { homeLoading = false }
-        settings = await profileSettings.read(p.syncId)
+        settings = await readSettings(p.syncId)
+        applyWindowLevel()
         if let l = settings?["uiLanguage"]?.string { speak(l) }
         let source = holder(p)
         let key = await vault.stremioKey(source)
@@ -308,8 +338,9 @@ public final class AppModel {
         next.continueWatching = await continueItems(p)
         var seenSaved = Set<String>()
         next.saved = library.filter { seenSaved.insert($0.id).inserted }.filter { !$0.removed && !$0.temp }.sorted { $0.mtimeMs > $1.mtimeMs }.map(TitleRef.init)
-        next.rows = await catalogueRows(found)
-        next.hero = Array(next.rows.first?.items.filter { $0.backdrop != nil }.prefix(6) ?? [])
+        allRows = await catalogueRows(found)
+        next.rows = arranged(allRows)
+        next.hero = Self.hero(next.rows)
         try? await Task.sleep(until: settled)
         guard active?.syncId == p.syncId, !Task.isCancelled else { return }
         if next != home { withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home = next } }
@@ -342,7 +373,13 @@ public final class AppModel {
             ])
             wanted = cinemeta.catalogs.map { (cinemeta, $0) }
         }
-        wanted = Array(wanted.prefix(14))
+        // Every row is offered in Settings; only the ones that show are asked for.
+        let look = homeArrangement
+        let named = wanted.map { a, c in (HomeArrangement.key(addonId: a.id.isEmpty ? a.base : a.id, type: c.type, catalog: c.id), a, c) }
+        center.homeChoices = named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) }
+        let order = look.ordered(named.map(\.0)).filter { !look.hidden.contains($0) }.prefix(14)
+        let kept = order.compactMap { key in named.first { $0.0 == key } }
+        wanted = kept.map { ($0.1, $0.2) }
         let client = client
         let lists = await withTaskGroup(of: (Int, [Meta]).self) { group in
             for (i, (a, c)) in wanted.enumerated() {
@@ -357,8 +394,37 @@ public final class AppModel {
             var seen = Set<String>()
             let items = lists[i].filter { seen.insert($0.id).inserted }.prefix(40).map(TitleRef.init)
             guard !items.isEmpty else { return nil }
-            return ShelfRow(id: "\(a.base)|\(c.type)|\(c.id)", title: Self.rowTitle(c), addon: a.name, type: c.type, items: Array(items))
+            return ShelfRow(id: "\(a.base)|\(c.type)|\(c.id)", title: Self.rowTitle(c), addon: a.name, type: c.type, items: Array(items), key: kept[i].0)
         }
+    }
+
+    /// The rows as the profile arranged them, without what it has seen when it asked for that.
+    private func arranged(_ rows: [ShelfRow]) -> [ShelfRow] {
+        let look = homeArrangement, hideSeen = flag("hideWatchedInCatalogs")
+        let seen = hideSeen ? watchedFilms.union(library.filter { $0.type == "series" && ($0.state?.timeOffset ?? 0) > 0 }.map(\.id))
+            .union(home.continueWatching.filter { !$0.title.isMovie }.map(\.id)) : []
+        let byKey = Dictionary(rows.map { ($0.key ?? $0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return look.ordered(rows.map { $0.key ?? $0.id }).filter { !look.hidden.contains($0) }.compactMap { key in
+            guard var row = byKey[key] else { return nil }
+            if let name = look.renamed[key] { row.title = name }
+            if !look.addonNames { row.addon = nil }
+            if !seen.isEmpty { row.items = row.items.filter { !seen.contains($0.id) } }
+            return row.items.isEmpty ? nil : row
+        }
+    }
+
+    private static func hero(_ rows: [ShelfRow]) -> [TitleRef] { Array(rows.first?.items.filter { $0.backdrop != nil }.prefix(6) ?? []) }
+
+    /// Home follows a change to its arrangement at once; a row not asked for before is fetched.
+    func arrangeRows() {
+        let look = homeArrangement, have = Set(allRows.map { $0.key ?? $0.id })
+        let rows = arranged(allRows)
+        withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) {
+            home.rows = rows
+            home.hero = Self.hero(rows)
+        }
+        if let p = active { home.keep(p.syncId) }
+        if look.ordered(center.homeChoices.map(\.key)).filter({ !look.hidden.contains($0) }).prefix(14).contains(where: { !have.contains($0) }) { refreshHome() }
     }
 
     /// "Popular Movies", "Featured Series": Stremio's catalogue names say only what kind of list it is.
@@ -599,7 +665,8 @@ public final class AppModel {
     public func settle(limit: Duration = .seconds(3)) async {
         leavePlayer?()
         if let active, !home.isEmpty { home.write(active.syncId) }
-        guard let saving else { return }
+        let progress = saving
+        let saving = Task { await flushSettings(); await progress?.value }
         await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
             var waiting: CheckedContinuation<Void, Never>? = done
             let finish = { @MainActor in waiting?.resume(); waiting = nil }

@@ -49,6 +49,8 @@ public struct ShelfRow: Hashable, Sendable, Codable, Identifiable {
     public var addon: String?
     public var type: String
     public var items: [TitleRef]
+    /// The row's name in the profile's arrangement of Home.
+    public var key: String?
 }
 
 /// A Continue Watching card: the title, where it was left, and which episode.

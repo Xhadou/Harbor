@@ -5,7 +5,7 @@ import Foundation
 /// text of a value and not at whether it was quoted. A value of the wrong kind is `nil`.
 extension JSON {
     /// `booleanOrNull`: the words true and false, quoted or not.
-    var looseBool: Bool? {
+    public var looseBool: Bool? {
         switch self {
         case .bool(let b): b
         case .string(let s): s == "true" ? true : (s == "false" ? false : nil)
@@ -14,7 +14,7 @@ extension JSON {
     }
 
     /// `longOrNull`: a whole number, as a number or as text.
-    var looseInt: Int? {
+    public var looseInt: Int? {
         switch self {
         case .number: int
         case .string(let s): Int(s)
@@ -26,7 +26,7 @@ extension JSON {
     var looseInt32: Int? { looseInt.flatMap { Int32(exactly: $0) != nil ? $0 : nil } }
 
     /// `doubleOrNull`: a number, as a number or as text.
-    var looseDouble: Double? {
+    public var looseDouble: Double? {
         switch self {
         case .number(let n): Double(n)
         case .string(let s): Num.double(s)
@@ -72,7 +72,7 @@ extension JSON.Object {
     func int32(_ key: String) -> Int? { self[key]?.looseInt32 }
     func bool(_ key: String) -> Bool? { self[key]?.looseBool }
     func double(_ key: String) -> Double? { self[key]?.looseDouble }
-    func strings(_ key: String) -> [String]? { self[key]?.array.map { $0.compactMap(\.text) } }
+    public func strings(_ key: String) -> [String]? { self[key]?.array.map { $0.compactMap(\.text) } }
 
     /// The same object with `pairs` set over it, new keys last.
     func setting(_ pairs: [(String, JSON)]) -> JSON.Object {

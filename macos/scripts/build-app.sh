@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds the native app in release and assembles "Harbor Native.app".
 #   macos/scripts/build-app.sh [output folder]     (default: macos/Harbor/.build/app)
-# Its own bundle id (app.harbor.mac.native), storage and keychain service, so it never touches the
+# Its own bundle id (app.harbor.mac.native; HARBOR_BUNDLE_ID makes a separate test copy), storage and keychain service, so it never touches the
 # released Harbor. libmpv is linked from Homebrew for now (brew install mpv). Signed with an Apple
 # Development identity when the keychain has one, which keeps keychain access across rebuilds;
 # ad hoc otherwise.
@@ -27,12 +27,27 @@ cp "$bin" "$app/Contents/MacOS/Harbor Native"
 mkdir "$app/Contents/Resources/Strings"
 for f in "$pkg"/Strings/??.json; do cp "$f" "$app/Contents/Resources/Strings/"; done
 
+# The profile pictures the other apps offer, by the paths the roster stores.
+mkdir -p "$app/Contents/Resources/avatars" "$app/Contents/Resources/kids/avatars"
+cp "$repo"/public/avatars/*.webp "$app/Contents/Resources/avatars/"
+cp "$repo"/public/kids/avatars/kid-*.webp "$app/Contents/Resources/kids/avatars/"
+
+# Subtitle fonts (scripts/fetch-fonts.mjs); without them the system's stand in.
+mkdir "$app/Contents/Resources/Fonts"
+for f in "$repo"/src-tauri/fonts/*.ttf "$repo"/src-tauri/fonts/*.otf "$repo"/src-tauri/fonts/LICENSE*; do
+  [ -f "$f" ] && cp "$f" "$app/Contents/Resources/Fonts/"
+done
+
+# MyAnimeList signs in with an app of the build's own; its public id comes from the environment.
+mal=""
+[ -n "${HARBOR_MAL_CLIENT_ID:-}" ] && mal="<key>HarborMalClientId</key><string>$HARBOR_MAL_CLIENT_ID</string>"
+
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleIdentifier</key><string>app.harbor.mac.native</string>
+  <key>CFBundleIdentifier</key><string>${HARBOR_BUNDLE_ID:-app.harbor.mac.native}</string>
   <key>CFBundleName</key><string>Harbor Native</string>
   <key>CFBundleDisplayName</key><string>Harbor Native</string>
   <key>CFBundleExecutable</key><string>Harbor Native</string>
@@ -43,6 +58,8 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>LSMinimumSystemVersion</key><string>26.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.entertainment</string>
+  <key>ATSApplicationFontsPath</key><string>Fonts</string>
+  $mal
   <key>NSPrincipalClass</key><string>NSApplication</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
