@@ -242,6 +242,8 @@ struct UpNextCard: View {
 struct ControlsOverlay: View {
     let model: PlayerModel
     private var state: PlayerState { model.state }
+    @State private var height: CGFloat = 0
+    @State private var bottomHeight: CGFloat = 0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -250,6 +252,12 @@ struct ControlsOverlay: View {
             // A timeline runs left to right in every language.
             bottom.environment(\.layoutDirection, .leftToRight)
         }
+        .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0; measure() }
+    }
+
+    /// What subtitles have to stay above while the controls are up.
+    private func measure() {
+        if height > 0 { model.coverShare = (bottomHeight + 28) / height }
     }
 
     private var top: some View {
@@ -323,6 +331,7 @@ struct ControlsOverlay: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
+        .onGeometryChange(for: CGFloat.self, of: \.size.height) { bottomHeight = $0; measure() }
         .foregroundStyle(.white)
         .padding(.horizontal, 28)
         .padding(.top, 60)

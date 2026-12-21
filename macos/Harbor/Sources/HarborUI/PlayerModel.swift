@@ -13,7 +13,7 @@ final class PlayerModel {
     private(set) var request: PlaybackRequest
     @ObservationIgnored private weak var app: AppModel?
 
-    var controlsShown = true
+    var controlsShown = true { didSet { if controlsShown != oldValue { placeSubtitles() } } }
     private(set) var segments: [SkipSegment] = []
     private(set) var activeSkip: SkipSegment?
     private(set) var undo: SkipUndo?
@@ -49,6 +49,8 @@ final class PlayerModel {
 
     func start() {
         app?.leavePlayer = { [weak self] in self?.close() }
+        look = SubtitleLook(settings: app?.settings)
+        for (name, value) in look.properties { player.set(name, value) }
         load(request)
         ticking = Task { [weak self] in
             while !Task.isCancelled {
@@ -83,7 +85,8 @@ final class PlayerModel {
         guard !closed else { return }
         let pos = state.positionMs
         let dur = state.durationMs ?? 0
-        if !tracksApplied, !state.tracks.isEmpty { applyTracks() }
+        if !tracksApplied, !state.tracks.isEmpty { applyTracks(); placeSubtitles() }
+        if styledSubtitle != placedStyled { placedStyled = styledSubtitle; placeSubtitles() }
         if skipLookup == nil, dur > 0, !state.loading { lookUpSkips(durationMs: dur) }
 
         // Skips: the button while a segment plays, or the skip itself when the profile asks for it.
@@ -139,6 +142,47 @@ final class PlayerModel {
     func activity() {
         lastActivity = Date()
         if !controlsShown { controlsShown = true }
+    }
+
+    // MARK: Subtitles
+
+    @ObservationIgnored private var look = SubtitleLook()
+    @ObservationIgnored private var subtitlePos: Double?
+    @ObservationIgnored private var placedStyled = false
+    @ObservationIgnored private var gliding: Task<Void, Never>?
+    /// How much of the window, from the bottom, the controls cover; the player's view measures it.
+    @ObservationIgnored var coverShare = 0.0 { didSet { if coverShare != oldValue { placeSubtitles() } } }
+
+    /// Moves the subtitles clear of the controls, and back down when those go.
+    private func placeSubtitles() {
+        let share = controlsShown ? coverShare : 0
+        gliding?.cancel()
+        gliding = Task {
+            let to = look.position(coverShare: share, area: await area(), styled: styledSubtitle)
+            guard !Task.isCancelled, to != subtitlePos else { return }
+            let from = subtitlePos ?? to
+            let start = Date()
+            let still = subtitlePos == nil || app?.reduceMotion ?? false
+            while !Task.isCancelled {
+                let t = still ? 1 : min(1, Date().timeIntervalSince(start) / 0.26)
+                let now = from + (to - from) * (1 - pow(1 - t, 3))
+                subtitlePos = now
+                player.set("sub-pos", String(format: "%.2f", now))
+                if t >= 1 { return }
+                try? await Task.sleep(for: .milliseconds(16))
+            }
+        }
+    }
+
+    private var styledSubtitle: Bool {
+        ["ass", "ssa"].contains(state.subtitleTracks.first(where: \.selected)?.codec ?? "")
+    }
+
+    private func area() async -> SubtitleLook.Area? {
+        guard let h = await player.property("osd-dimensions/h").flatMap(Double.init) else { return nil }
+        let top = await player.property("osd-dimensions/mt").flatMap(Double.init) ?? 0
+        let bottom = await player.property("osd-dimensions/mb").flatMap(Double.init) ?? 0
+        return .init(height: h, top: top, bottom: bottom)
     }
 
     // MARK: Skips

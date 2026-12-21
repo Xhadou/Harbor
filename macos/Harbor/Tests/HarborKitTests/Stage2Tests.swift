@@ -164,3 +164,26 @@ struct SkipLookUpTests {
         #expect(seen.last == [SkipSegment(.intro, 30_000, 70_000)])
     }
 }
+
+struct SubtitleLookTests {
+    @Test func sitsAtTheMarginAndAboveTheControls() {
+        let look = SubtitleLook()
+        #expect(look.position(coverShare: 0, area: nil, styled: false) == 88)
+        #expect(look.position(coverShare: 0, area: nil, styled: true) == 100)
+        // A fifth of the window covered: its lower edge is 21% up, less mpv's own margin.
+        let lifted = look.position(coverShare: 0.2, area: nil, styled: false)
+        #expect(abs(lifted - 80.34) < 0.01)
+        // Bars as tall as the controls: nothing to clear.
+        let bars = SubtitleLook.Area(height: 1000, top: 200, bottom: 200)
+        #expect(look.position(coverShare: 0.2, area: bars, styled: true) == 100)
+    }
+
+    @Test func readsTheProfilesChoices() {
+        let look = SubtitleLook(settings: ["subFontSize": 48, "subStyle": "box", "subBoxOpacity": 0.5, "subLiftAboveControls": false])
+        let props = Dictionary(uniqueKeysWithValues: look.properties)
+        #expect(props["sub-scale"] == "1.50")
+        #expect(props["sub-shadow-color"] == "#80000000")
+        #expect(props["sub-border-style"] == "background-box")
+        #expect(look.position(coverShare: 0.3, area: nil, styled: false) == 88)
+    }
+}
