@@ -32,9 +32,26 @@ enum Num {
         return (n < 0 ? "-" : "") + "\(magnitude / 10).\(magnitude % 10)"
     }
 
+    private static let javaFloat = try! NSRegularExpression(pattern: #"^[+-]?(?:NaN|Infinity|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?[fFdD]?|0[xX](?:[0-9a-fA-F]+\.?[0-9a-fA-F]*|\.[0-9a-fA-F]+)[pP][+-]?\d+[fFdD]?)$"#)
+
+    /// Kotlin `String.toDoubleOrNull()`: what Java's `Double.parseDouble` takes, so "NaN", "Infinity",
+    /// a trailing f or d and hex floats too, and no other spelling of infinity or not-a-number.
     static func double(_ s: String) -> Double? {
-        let t = s.trimmingCharacters(in: .whitespaces)
-        guard !t.isEmpty, t.utf8.allSatisfy({ $0 < 0x80 }) else { return nil }
-        return Double(t)
+        var t = Substring(s)
+        while let f = t.unicodeScalars.first, f.value <= 0x20 { t = t.dropFirst() }
+        while let l = t.unicodeScalars.last, l.value <= 0x20 { t = t.dropLast() }
+        let text = String(t)
+        guard text.utf8.allSatisfy({ $0 < 0x80 }),
+              javaFloat.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil else { return nil }
+        var body = text
+        let negative = body.hasPrefix("-")
+        if body.hasPrefix("-") || body.hasPrefix("+") { body.removeFirst() }
+        if body == "NaN" { return .nan }
+        if body == "Infinity" { return negative ? -.infinity : .infinity }
+        if let last = body.last, "fFdD".contains(last), !body.lowercased().hasPrefix("0x") || body.lowercased().contains("p") {
+            body.removeLast()
+        }
+        guard let v = Double(body) else { return nil }
+        return negative ? -v : v
     }
 }
