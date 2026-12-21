@@ -100,7 +100,8 @@ function storeKey(privateOnly = false, ownerId?: string): string {
     const acc = nuvioAccountId();
     return `${KEY_PREFIX}${acc}.${scope.profileId}`;
   }
-  if (privateOnly) return PRIVATE_PREFIX + scope.profileId;
+  // Without a Stremio login there is no list to share: asking for it answers the profile's own.
+  if (privateOnly || scope.signedOut) return PRIVATE_PREFIX + scope.profileId;
   const id = scope.sharedId;
   return id ? KEY_PREFIX + id : LEGACY_KEY;
 }
@@ -404,8 +405,16 @@ export function clearAllNuvioLocalCw(): void {
 }
 
 export function clearAllLocalCw(ownerId?: string): void {
+  // A sign-out clears the login's list after the session is gone, when storeKey no longer
+  // leads to it.
   const keys = ownerId
-    ? [storeKey(true, ownerId), storeKey(false, ownerId)]
+    ? [
+        ...new Set([
+          storeKey(true, ownerId),
+          storeKey(false, ownerId),
+          ...(isNuvioMode() ? [] : [KEY_PREFIX + cwProfileScope(ownerId).sharedId]),
+        ]),
+      ]
     : [storeKey(!!privateCwProfileId())];
   let changed = false;
   for (const key of keys) {
@@ -433,7 +442,7 @@ if (typeof window !== "undefined") {
   const identity = () => {
     const s = cwProfileScope();
     const acc = isNuvioMode() || s.profileId.startsWith("nuvio-") ? nuvioAccountId() : "";
-    return `${acc}|${s.profileId}|${s.sharedId}`;
+    return `${acc}|${s.profileId}|${s.sharedId}|${s.signedOut ? "out" : ""}`;
   };
   let lastProfile = identity();
   const onProfileChange = () => {
@@ -450,6 +459,8 @@ if (typeof window !== "undefined") {
   });
   window.addEventListener("harbor:active-profile-changed", onProfileChange);
   window.addEventListener("harbor:profiles-updated", onProfileChange);
+  window.addEventListener("harbor:stremio-session-changed", onProfileChange);
+  window.addEventListener("harbor:stremio-session-adopted", onProfileChange);
   window.addEventListener("harbor:nuvio-profile-changed", onProfileChange);
   window.addEventListener("harbor:nuvio-state-changed", onProfileChange);
   window.addEventListener("harbor:account-provider-changed", () => {

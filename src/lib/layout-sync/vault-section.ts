@@ -245,4 +245,10 @@ export function startVaultTriggers(): () => void {
   };
 }
 
+/** The key of the Stremio login the account holds for a profile; null when it was signed out of. */
+export async function accountStremioKey(profileId: string): Promise<string | null> {
+  const doc = (await vault.peek(profileId)) as VaultPayload | null;
+  return doc?.stremio?.authKey ?? null;
+}
+
 export const vaultSection = vault.adapter;

@@ -5,7 +5,8 @@ import { hostOf, pushBackup } from "./reorder";
 export type MoveStep = "preparing" | "saving" | "verifying";
 
 export type MoveResult =
-  | { ok: true; moved: number; skipped: string[] }
+  /** `held`: the transport URLs of `device` the account has now, moved or there already. */
+  | { ok: true; moved: number; skipped: string[]; held: string[] }
   | { ok: false; stage: "fetch" | "write" | "verify"; skipped: string[] };
 
 function displayName(item: InstalledAddon): string {
@@ -45,12 +46,15 @@ export async function moveDeviceAddonsToAccount(
   if (cloud == null) return { ok: false, stage: "fetch", skipped };
   const have = new Set(cloud.map((a) => a.transportUrl));
   const additions: Addon[] = [];
-  for (const a of prepared) {
-    if (have.has(a.transportUrl)) continue;
-    have.add(a.transportUrl);
+  // The manifests arrive in any order; the add-ons keep the one they had here.
+  for (const { transportUrl } of device) {
+    const a = prepared.find((p) => p.transportUrl === transportUrl);
+    if (!a || have.has(transportUrl)) continue;
+    have.add(transportUrl);
     additions.push(a);
   }
-  if (additions.length === 0) return { ok: true, moved: 0, skipped };
+  const held = device.map((a) => a.transportUrl).filter((url) => have.has(url));
+  if (additions.length === 0) return { ok: true, moved: 0, skipped, held };
   pushBackup(cloud);
   onStep?.("saving");
   const wrote = await setUserAddonsRaw(authKey, [...cloud, ...additions.map(asCollectionEntry)]);
@@ -61,5 +65,5 @@ export async function moveDeviceAddonsToAccount(
     readBack != null &&
     additions.every((a) => readBack.some((r) => r.transportUrl === a.transportUrl));
   if (!confirmed) return { ok: false, stage: "verify", skipped };
-  return { ok: true, moved: additions.length, skipped };
+  return { ok: true, moved: additions.length, skipped, held };
 }

@@ -1,3 +1,4 @@
+import { withoutStremioLogin } from "./cw-profile";
 import { inheritLocalCw, listLocalCw, type LocalCwEntry } from "./local-cw";
 import { inheritResume } from "./resume";
 import { libraryGetOneStrict, type LibraryItem } from "./stremio";
@@ -45,6 +46,8 @@ export function inheritLogin(from: string, heir: string, replace = true): void {
     if (LOGIN_STORES.includes(prefix) || localStorage.getItem(prefix + heir) == null)
       localStorage.setItem(prefix + heir, value);
   }
+  // Without a session there is no login to take over, and what `from` watched is its own.
+  if (!session && withoutStremioLogin(from)) return;
   inheritLocalCw(from, heir);
   inheritResume(from, heir);
 }
@@ -58,17 +61,27 @@ export function progressToShare(profileId: string): LocalCwEntry[] {
  * Puts progress a profile kept apart on the Stremio login it now holds, where every device
  * reads it from. A title already there keeps everything but the place in it. What can't be
  * sent now is queued (stremio-write-queue.ts).
+ *
+ * `onlyNewer` leaves a title alone whose place in the cloud is as recent or later. Answers
+ * whether every title could be read, so the caller can try the rest again.
  */
 export async function shareProgress(
   authKey: string,
   entries: readonly LocalCwEntry[],
-): Promise<void> {
+  onlyNewer = false,
+): Promise<boolean> {
+  let read = true;
   for (const e of [...entries].sort((a, b) => a.t - b.t)) {
     const base = await libraryGetOneStrict(authKey, e.id).catch(() => undefined);
     // Unread is not absent: writing over it could drop the title from the library.
-    if (base === undefined) continue;
+    if (base === undefined) {
+      read = false;
+      continue;
+    }
+    if (onlyNewer && base && Date.parse(String(base.state?.lastWatched ?? "")) >= e.t) continue;
     await cloudLibraryPut(authKey, progressItem(e, base, new Date().toISOString()));
   }
+  return read;
 }
 
 export function progressItem(e: LocalCwEntry, base: LibraryItem | null, now: string): LibraryItem {

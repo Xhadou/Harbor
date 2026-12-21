@@ -730,6 +730,10 @@ if (typeof window !== "undefined") {
   subscribeLibOwners(() => {
     for (const s of subs) s();
   });
+  // Another device's changes to the watchlist were merged into storage by the sync layer.
+  window.addEventListener("harbor:profile-library-synced", () => {
+    for (const s of subs) s();
+  });
   window.addEventListener("harbor:active-profile-changed", onProfileChange);
   window.addEventListener("harbor:profiles-updated", onProfileChange);
   window.addEventListener("harbor:nuvio-profile-changed", onProfileChange);

@@ -24,8 +24,12 @@ function harness(privateProfileId: string | null, stored: Record<string, unknown
       { id: "carol", shareStremioWith: null },
     ],
   };
+  const logins = {
+    "harbor.auth.primary": { authKey: "key-primary" },
+    "harbor.auth.carol": { authKey: "key-carol" },
+  };
   const data = new Map<string, string>(
-    Object.entries({ "harbor.profiles.v1": roster, ...stored }).map(([k, v]) => [
+    Object.entries({ "harbor.profiles.v1": roster, ...logins, ...stored }).map(([k, v]) => [
       k,
       JSON.stringify(v),
     ]),
@@ -243,6 +247,20 @@ test("whoever takes over a login takes its positions, and keeps their own", () =
     { id: "alice", shareStremioWith: "bob" },
   ];
   data.set("harbor.profiles.v1", JSON.stringify({ activeId: "bob", profiles }));
+  data.set("harbor.auth.bob", data.get("harbor.auth.primary")!);
   assert.equal(api.readResumeMs("tt1"), 20_000);
   assert.equal(api.readResumeMs("tt2"), 5_000);
+});
+
+test("a profile without a Stremio login reads and writes only its own list", () => {
+  const { api, data } = harness("alice", { "harbor.auth.primary": null });
+  data.set(
+    "harbor.settings.shared",
+    JSON.stringify({ libraryPerProfile: false, _libraryPerProfileV1: true }),
+  );
+  api.saveResumeMs("tt1", 1_000, undefined, undefined, undefined, undefined, undefined, "alice");
+  api.saveResumeMs("tt2", 2_000, undefined, undefined, undefined, undefined, "trakt");
+  assert.deepEqual(keysIn(data, PRIVATE("alice")), ["tt1", "tt2"]);
+  assert.equal(data.has(SHARED), false);
+  assert.equal(api.readResumeMs("tt1"), 1_000);
 });

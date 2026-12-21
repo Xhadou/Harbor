@@ -15,6 +15,7 @@ function load(stored: Record<string, string>, remote: Record<string, unknown> = 
   const calls: string[] = [];
   const sent: LibraryItem[] = [];
   const mocks: Record<string, unknown> = {
+    "./cw-profile": { withoutStremioLogin: (id: string) => !data.has(`harbor.auth.${id}`) },
     "./local-cw": {
       inheritLocalCw: (a: string, b: string) => calls.push(`cw ${a}>${b}`),
       listLocalCw: () => [],
@@ -103,4 +104,29 @@ test("progress goes to the login's cloud; a title that can't be read isn't writt
   assert.equal(film.state?.watched, "bits");
   assert.equal(show.state?.video_id, "tt2:1:4");
   assert.equal(show.removed && show.temp, true, "Continue Watching only");
+});
+
+test("without a sign-in the heir gets the shared lists, and nobody else's progress", () => {
+  const h = load({ "harbor.installed-addons.mum": "addons" });
+  h.api.inheritLogin("mum", "dad");
+  assert.equal(h.data.get("harbor.installed-addons.dad"), "addons");
+  assert.deepEqual(h.calls, []);
+});
+
+test("at a sign-in a later place in the cloud stands, and what could not be read is owed", async () => {
+  const at = (_id: string, t: number) => ({
+    [_id]: { _id, removed: true, state: { lastWatched: new Date(t).toISOString() } },
+  });
+  const cloud = { ...at("tt1", 5_000), ...at("tt2", 1_000), ...at("tt4", 9_000) };
+  const h = load({}, { ...cloud, tt3: "unreachable" });
+  const entries = [
+    entry("tt1", { t: 4_000 }),
+    entry("tt2", { t: 4_000 }),
+    entry("tt4", { t: 9_000 }),
+    entry("tt5"),
+  ];
+  assert.equal(await h.api.shareProgress("key", entries, true), true);
+  assert.deepEqual(h.sent.map((i) => i._id).sort(), ["tt2", "tt5"]);
+  assert.equal(await h.api.shareProgress("key", [entry("tt3")], true), false);
+  assert.equal(h.sent.length, 2);
 });

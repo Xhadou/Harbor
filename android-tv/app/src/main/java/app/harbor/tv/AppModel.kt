@@ -478,7 +478,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (screen != Screen.Home) return
         viewModelScope.launch {
             if (harbor.signedIn) runCatching { pullAccount() }
-            takeNewLogin()
+            followLogin()
             loadHome()
         }
     }
@@ -748,7 +748,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             if (harbor.signedIn) runCatching { pullAccount() }
             if (active?.syncId == p.syncId) {
-                takeNewLogin()
+                followLogin()
                 loadHome()
             }
         }
@@ -766,11 +766,17 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         enter(p)
     }
 
-    /** A Stremio login made on another device since this profile was opened without one. */
-    private fun takeNewLogin() {
-        if (activeKey != null) return
-        activeKey = active?.let { vault.stremioKey(sourceOf(it)) } ?: return
-        vaultLogin = true
+    /** After a pull: the login another device signed in to since this profile was opened, or signed out of. */
+    private fun followLogin() {
+        val p = active ?: return
+        val now = vault.stremioKey(sourceOf(p))
+        if (now != null) {
+            activeKey = now
+            vaultLogin = true
+        } else if (vaultLogin && vault.status() == VaultStatus.Ready) {
+            activeKey = authKey
+            vaultLogin = false
+        }
     }
 
     private fun adoptTvLogin(p: TvProfile) {
@@ -1370,6 +1376,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      */
     private suspend fun carryIntoStremio(key: String) = carrying.withLock {
         val holder = active?.let(::sourceOf) ?: return@withLock
+        // Signed out on another device meanwhile: the lists are what that profile goes on with.
+        if (vault.stremioKey(holder) != key) return@withLock
         val group = profiles.filter { sourceOf(it) == holder }.map { it.syncId }.sortedByDescending { it == holder }
         val kept = group.associateWith { vault.titles(it) }.filterValues { it.isNotEmpty() }
         val ownAddons = vault.addons(holder)

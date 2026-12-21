@@ -280,6 +280,11 @@ export function secretsLoaded(): boolean {
   return loaded;
 }
 
+/** Whether the app could not read its store: every sign-in then only looks signed out. */
+export function secretsUnreadable(): boolean {
+  return !rustAvailable && typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+}
+
 export function subscribeSecretsReady(fn: () => void): () => void {
   if (loaded && rustAvailable) fn();
   if (typeof window !== "undefined") {

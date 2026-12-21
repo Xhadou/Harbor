@@ -293,8 +293,13 @@ export function useAddonsCatalog(adultsAllowed: boolean): {
   useEffect(() => {
     const onChange = (e: Event) => {
       const detail = (e as CustomEvent<{ id?: string; installed?: boolean }>).detail;
-      const id = detail?.id;
-      const next = detail?.installed;
+      // Without one the whole list may have changed, as when another device's is merged in.
+      if (!detail) {
+        setTick((t) => t + 1);
+        return;
+      }
+      const id = detail.id;
+      const next = detail.installed;
       if (!id || typeof next !== "boolean") return;
       setById((prev) => {
         const r = prev.get(id);

@@ -187,6 +187,10 @@ export type InstalledAddon = {
   id: string;
   transportUrl: string;
   installedAt: number;
+  /** When it was last moved in the list, so another device takes over the new order. */
+  changedAt?: number;
+  /** The name it came with from another device, until and after its manifest is here. */
+  name?: string;
   manifest?: Addon["manifest"];
 };
 
@@ -257,7 +261,22 @@ export function loadInstalled(): InstalledAddon[] {
   }
 }
 
+const installedListeners = new Set<() => void>();
+
+/** Called after this device's list of add-ons was saved. Returns a stop. */
+export function subscribeInstalled(fn: () => void): () => void {
+  installedListeners.add(fn);
+  return () => {
+    installedListeners.delete(fn);
+  };
+}
+
 function saveInstalled(list: InstalledAddon[]) {
+  writeInstalled(list);
+  for (const fn of installedListeners) fn();
+}
+
+function writeInstalled(list: InstalledAddon[]) {
   const slim = list.map((a) => ({ ...a, manifest: slimManifest(a.manifest) }));
   try {
     localStorage.setItem(storeKey("installed"), JSON.stringify(slim));
@@ -267,6 +286,8 @@ function saveInstalled(list: InstalledAddon[]) {
         id: a.id,
         transportUrl: a.transportUrl,
         installedAt: a.installedAt,
+        changedAt: a.changedAt,
+        name: a.name ?? a.manifest?.name,
       }));
       try {
         localStorage.setItem(storeKey("installed"), JSON.stringify(stripped));
@@ -282,7 +303,24 @@ function saveInstalled(list: InstalledAddon[]) {
 export function reorderInstalled(urlSequence: string[]): void {
   const items = loadInstalled();
   if (items.length < 2) return;
-  saveInstalled(applyOrderToItems(items, urlSequence));
+  const now = Date.now();
+  saveInstalled(
+    applyOrderToItems(items, urlSequence).map((a, i) =>
+      a.transportUrl === items[i].transportUrl ? a : { ...a, changedAt: now },
+    ),
+  );
+}
+
+/** An update keeps the place of the copy it replaces, here and on the profile's other devices. */
+function putInstalled(
+  before: InstalledAddon[],
+  replaced: InstalledAddon[],
+  entry: InstalledAddon,
+): InstalledAddon[] {
+  const next = before.filter((a) => !replaced.includes(a));
+  const at = before.findIndex((a) => replaced.includes(a));
+  next.splice(at < 0 ? next.length : at, 0, entry);
+  return next;
 }
 
 function preserveOrderOnReplace(oldUrls: string[], newUrl: string): void {
@@ -479,14 +517,19 @@ export async function installAddon(id: string, transportUrl: string): Promise<Ad
   const canonicalId = manifest.id || id;
   const before = loadInstalled();
   // Deduplicate by ID (handles URL changes during updates) and by URL (re-installs)
-  const next = before.filter((a) => a.id !== canonicalId && a.transportUrl !== transportUrl);
   const replaced = before.filter((a) => a.id === canonicalId || a.transportUrl === transportUrl);
   const replacedUrls = replaced.map((a) => a.transportUrl);
   if (replaced.length > 0) {
     preserveOrderOnReplace(replacedUrls, transportUrl);
   }
-  next.push({ id: canonicalId, transportUrl, installedAt: Date.now(), manifest });
-  saveInstalled(next);
+  saveInstalled(
+    putInstalled(before, replaced, {
+      id: canonicalId,
+      transportUrl,
+      installedAt: Date.now(),
+      manifest,
+    }),
+  );
   const addon: Addon = { manifest, transportUrl };
   if (isNuvioProviderActive()) {
     const { resolveEffectiveNuvioAddonSlot, addAddonToNuvio } =
@@ -513,9 +556,6 @@ export async function installFromUrl(
   const replacedById = before.some((a) => a.id === id);
   const replacedByOld = replaceId != null && before.some((a) => a.id === replaceId);
   // Deduplicate by ID (updates), URL (re-installs), or explicit replaceId
-  const next = before.filter(
-    (a) => a.id !== id && a.transportUrl !== parsed.url && (!replaceId || a.id !== replaceId),
-  );
   const replaced = before.filter(
     (a) =>
       a.id === id || a.transportUrl === parsed.url || (replaceId != null && a.id === replaceId),
@@ -524,8 +564,14 @@ export async function installFromUrl(
   if (replaced.length > 0) {
     preserveOrderOnReplace(replacedUrls, parsed.url);
   }
-  next.push({ id, transportUrl: parsed.url, installedAt: Date.now(), manifest });
-  saveInstalled(next);
+  saveInstalled(
+    putInstalled(before, replaced, {
+      id,
+      transportUrl: parsed.url,
+      installedAt: Date.now(),
+      manifest,
+    }),
+  );
   const addon: Addon = { manifest, transportUrl: parsed.url };
   let synced = false;
   if (isNuvioProviderActive()) {
@@ -592,7 +638,9 @@ export async function fetchInstalledAddons(): Promise<Addon[]> {
     }
     try {
       const manifest = await fetchManifestAt(entry.transportUrl);
-      const updated = loadInstalled().map((e) => (e.id === entry.id ? { ...e, manifest } : e));
+      const updated = loadInstalled().map((e) =>
+        e.transportUrl === entry.transportUrl ? { ...e, manifest } : e,
+      );
       saveInstalled(updated);
       return { manifest, transportUrl: entry.transportUrl };
     } catch {

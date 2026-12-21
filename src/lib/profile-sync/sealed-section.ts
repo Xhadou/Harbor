@@ -32,8 +32,11 @@ export type SealedSpec = {
   section: SectionKey;
   /** One document for the whole account instead of one per profile. */
   account?: boolean;
-  /** What this device holds. Structurally empty means there is nothing to seal. */
-  readPlain: (profileId: string) => unknown;
+  /**
+   * What this device holds. Structurally empty means there is nothing to seal. `before` is the
+   * document it last sealed or opened, which this one replaces.
+   */
+  readPlain: (profileId: string, before?: unknown) => unknown;
   /**
    * Merges what another device sealed into this device's stores. `seen` is what the server
    * held before this, for a `threeWay` section that has it; return false when nothing could be
@@ -71,6 +74,8 @@ export type SealedSection = {
   stop: () => void;
   refresh: (profileId: string) => Promise<void>;
   openInbox: (profileId: string) => Promise<void>;
+  /** The document last sealed or opened here; null without one, or while a newer one waits. */
+  peek: (profileId: string) => Promise<unknown>;
 };
 
 const ACCOUNT_ID = "account";
@@ -178,10 +183,10 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
       if (!key || !context) return;
       // What arrived first: sealing over it would send the server a copy without it.
       if (readStored(inboxPrefix, profileId)) return;
-      const plain = spec.readPlain(profileId);
-      if (isStructurallyEmpty(plain)) return;
       const cached = readStored(cachePrefix, profileId);
       const before = cached ? await unpack(await openVault(key, context, cached)) : null;
+      const plain = spec.readPlain(profileId, before ?? undefined);
+      if (isStructurallyEmpty(plain)) return;
       const beforeKey = before != null ? stable(before) : null;
       if (beforeKey !== null && beforeKey === stable(plain)) return;
       const seal = async (payload: unknown) =>
@@ -233,6 +238,18 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
         /* the next reseal sends a fresh one */
       }
     }).then(() => refresh(profileId));
+
+  const peek = async (profileId: string) => {
+    let doc: unknown = null;
+    await inOrder(profileId, async () => {
+      const cached = readStored(cachePrefix, profileId);
+      if (!cached || readStored(inboxPrefix, profileId)) return;
+      const key = await usableVaultKey();
+      const context = contextFor(profileId);
+      if (key && context) doc = await unpack(await openVault(key, context, cached));
+    });
+    return doc;
+  };
 
   // Sealing reads stores, serialises, compresses and encrypts the whole document: let the
   // browser pick a quiet moment (after five seconds at the latest) rather than a busy one.
@@ -305,7 +322,7 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
     accepted: confirm,
   };
 
-  const handle: SealedSection = { adapter, schedule, stop, refresh, openInbox };
+  const handle: SealedSection = { adapter, schedule, stop, refresh, openInbox, peek };
   all.push({ spec, handle });
   return handle;
 }

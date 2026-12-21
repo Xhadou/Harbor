@@ -105,16 +105,20 @@ export function setLibraryCloudProbe(probe: (id: string) => boolean): void {
   cloudProbe = probe;
 }
 
-/** Record that the active profile added or removed a title. No-op unless separation is on. */
+/**
+ * Record that a profile added or removed a title: the active one, or `of.ownerId`, where the
+ * caller has read the cloud itself. No-op unless separation is on.
+ */
 export function recordLibraryOwnership(
   ids: Iterable<string | null | undefined>,
   on: boolean,
+  of?: { ownerId: string; inCloud: boolean },
 ): void {
-  const scope = separateLibraryScope();
+  const scope = separateLibraryScope(of?.ownerId);
   if (!scope) return;
   const list = cleanIds(ids);
   if (list.length === 0) return;
-  const alreadyInCloud = on && list.some((id) => cloudProbe(id));
+  const alreadyInCloud = on && (of ? of.inCloud : list.some((id) => cloudProbe(id)));
   const t = Date.now();
   const holder = scope.holderId;
   // An untagged title in the cloud is the login holder's. Another profile adding it would

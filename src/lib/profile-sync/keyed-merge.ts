@@ -22,7 +22,9 @@ export type KeyedDoc = { items: Record<string, KeyedEntry>; gone: Record<string,
 export type Shadow = { seen: Record<string, number>; gone: Record<string, number> };
 
 /** The entry's own time, for stores whose entries carry one. */
-export type Stamp = (value: unknown) => number | undefined;
+export type Stamp = (value: unknown, key: string) => number | undefined;
+/** What an entry both sides have becomes; `mine` is undefined when only the other had it. */
+export type Combine = (mine: unknown, theirs: unknown) => unknown;
 
 const DAY = 24 * 60 * 60 * 1000;
 const GONE_KEEP_MS = 90 * DAY;
@@ -63,7 +65,8 @@ export function normalizeKeyedDoc(raw: unknown): KeyedDoc {
   return { items, gone: numbers(r.gone) };
 }
 
-function pruneGone(gone: Record<string, number>, now: number): Record<string, number> {
+/** Drops the removal records that no longer travel: too old, or more than are kept. */
+export function pruneGone(gone: Record<string, number>, now: number): Record<string, number> {
   const kept = Object.keys(gone).filter((k) => gone[k] >= now - GONE_KEEP_MS);
   if (kept.length > GONE_MAX) {
     kept.sort((a, b) => gone[b] - gone[a]);
@@ -101,7 +104,7 @@ export function trackStore(
     const known = shadow.seen[key];
     // The time remembered for a key whose own time runs ahead, so it stays the same.
     const t = notAhead(
-      stamp?.(current[key]) ?? known ?? now,
+      stamp?.(current[key], key) ?? known ?? now,
       now,
       known !== undefined ? notAhead(known, now) : now,
     );
@@ -121,6 +124,9 @@ export function trackStore(
 /**
  * Merges what another device holds into this store. Per key the later write wins, and a
  * removal wins over any write that is not later than it.
+ *
+ * With `combine`, two copies written at the same time are brought to one: without that, two
+ * devices describing one entry differently would each go on sending their own.
  */
 export function mergeKeyed(
   current: Record<string, unknown> | null,
@@ -128,6 +134,7 @@ export function mergeKeyed(
   incoming: KeyedDoc,
   now: number,
   stamp?: Stamp,
+  combine?: Combine,
 ): { next: Record<string, unknown>; shadow: Shadow; changed: boolean } {
   const mine = trackStore(current, shadow, now, stamp);
   const next = { ...current };
@@ -137,8 +144,15 @@ export function mergeKeyed(
   for (const [key, entry] of Object.entries(incoming.items)) {
     const t = notAhead(entry.t, now);
     if (gone[key] !== undefined && gone[key] >= t) continue;
-    if (seen[key] !== undefined && seen[key] >= t) continue;
-    next[key] = entry.v === undefined ? true : entry.v;
+    if (seen[key] !== undefined && seen[key] >= t) {
+      if (!combine || seen[key] > t) continue;
+      const both = combine(next[key], entry.v);
+      if (JSON.stringify(both) === JSON.stringify(next[key])) continue;
+      next[key] = both;
+      changed = true;
+      continue;
+    }
+    next[key] = combine ? combine(next[key], entry.v) : entry.v === undefined ? true : entry.v;
     seen[key] = t;
     delete gone[key];
     changed = true;

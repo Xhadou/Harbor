@@ -51,6 +51,7 @@ function household(opts: { separate?: boolean; active?: string } = {}) {
       ],
     }),
   );
+  storage.setItem("harbor.auth.mum", JSON.stringify({ authKey: "key-mum" }));
   storage.setItem(
     "harbor.settings.shared",
     JSON.stringify({ libraryPerProfile: opts.separate ?? true, _libraryPerProfileV1: true }),
@@ -93,7 +94,7 @@ test("with separation off every profile sees the whole shared library", () => {
   assert.equal(h.cw.separateLibraryScope(), null);
   assert.equal(h.lib.ownsLibraryItem(["tt1"]), true);
   h.lib.recordLibraryOwnership(["tt1"], false);
-  assert.equal(h.storage.data.size, 2, "no records are written while it is off");
+  assert.equal(h.storage.data.size, 3, "no records are written while it is off");
 });
 
 test("untagged titles stay with the primary and other profiles start empty", () => {

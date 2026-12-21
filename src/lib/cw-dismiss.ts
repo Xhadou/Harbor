@@ -4,7 +4,7 @@ import { clearResume, readResumeEntry } from "./resume";
 import { setItemWithRecovery } from "./storage-recovery";
 import { episodeFromVideoId, type LibraryItem } from "./stremio";
 import { cloudLibraryPut } from "./stremio-write-queue";
-import { privateCwProfileId } from "./cw-profile";
+import { keepsProgressApart, privateCwProfileId } from "./cw-profile";
 import { isNuvioSignedIn } from "./nuvio/nuvio-client";
 import { removeExternalCwItem } from "@/lib/feed/external-cw";
 import {
@@ -440,7 +440,7 @@ export type CwDismissResult = {
 
 function providerDismissSources(): CwProviderSource[] {
   try {
-    if (privateCwProfileId()) return [];
+    if (keepsProgressApart()) return [];
     const settings = loadStoredSettings();
     if (settings.cwClearProviderProgress !== true) return [];
     // Clearing is independent of which sources feed the row. A tracker can be
@@ -879,6 +879,8 @@ if (typeof window !== "undefined") {
   });
   window.addEventListener("harbor:active-profile-changed", refresh);
   window.addEventListener("harbor:profiles-updated", refresh);
+  window.addEventListener("harbor:stremio-session-changed", refresh);
+  window.addEventListener("harbor:stremio-session-adopted", refresh);
   window.addEventListener("harbor:nuvio-profile-changed", refresh);
   window.addEventListener("harbor:nuvio-state-changed", refresh);
   window.addEventListener("harbor:account-provider-changed", refresh);

@@ -40,6 +40,7 @@ const snapshot = {
 
 function configure(privateCw = false): void {
   values.clear();
+  values.set("harbor.auth.one", JSON.stringify({ authKey: "fixture" }));
   values.set(
     "harbor.profiles.v1",
     JSON.stringify({

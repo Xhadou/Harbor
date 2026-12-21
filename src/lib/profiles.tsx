@@ -23,7 +23,8 @@ import { isRemovedBuiltinAvatar } from "./avatars/catalog";
 import { configureRosterStore } from "./profile-sync/roster-store";
 import { noteProfileDeleted } from "./profile-sync/roster-section";
 import { launchProfile, refuseProfileSelect } from "./profile-sync/profile-lock";
-import { subscribeSecretsReady } from "./secret-store";
+import { secretsUnreadable, subscribeSecretsReady } from "./secret-store";
+import { moveSignedOutProgress } from "./signed-out-progress";
 import {
   SHARED_LOGIN_REPAIRED_KEY,
   loginHeir,
@@ -690,6 +691,7 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
     migrateLegacyStremioAuth(loaded.profiles);
     unmixSharedResume(loaded.profiles);
     claimSharedResume(loaded.profiles);
+    if (!secretsUnreadable()) moveSignedOutProgress(loaded.profiles);
     const def = launchProfile(loaded.profiles, loaded.activeId, readDefaultProfileId());
     const resolved = def ? { ...loaded, activeId: def.id } : loaded;
     writeState(resolved);

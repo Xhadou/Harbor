@@ -11,7 +11,7 @@ import * as watchedByMerge from "../src/lib/profile-sync/watched-by-merge.ts";
 
 type Spec = {
   section: string;
-  readPlain: (profileId: string) => unknown;
+  readPlain: (profileId: string, before?: unknown) => unknown;
   applyPlain: (profileId: string, payload: unknown) => void;
   fit?: (
     plain: unknown,
@@ -25,19 +25,50 @@ type Spec = {
  * builds them. Sealing itself is covered in profile-sync-sealed-section.test.ts; here the
  * "wire" is the payload, round-tripped through JSON.
  */
-function device(roster: Array<{ id: string; isPrimary?: boolean }>, idMap: Record<string, string>) {
+function device(
+  roster: Array<{ id: string; isPrimary?: boolean; shareStremioWith?: string }>,
+  idMap: Record<string, string>,
+  // Profiles with a Stremio session of their own; left out, all of them have one.
+  signedIn = roster.map((p) => p.id),
+) {
   const data = new Map<string, string>();
   const storage = {
     getItem: (k: string) => data.get(k) ?? null,
     setItem: (k: string, v: string) => void data.set(k, String(v)),
     removeItem: (k: string) => void data.delete(k),
   };
+  const use = (id: string) =>
+    storage.setItem("harbor.profiles.v1", JSON.stringify({ activeId: id, profiles: roster }));
+  use(roster[0].id);
+  const signIn = (id: string) =>
+    storage.setItem(`harbor.auth.${id}`, JSON.stringify({ authKey: `key-${id}` }));
+  signedIn.forEach(signIn);
+  const load = (path: string, require: (name: string) => unknown) => {
+    const output = ts.transpileModule(readFileSync(new URL(path, import.meta.url), "utf8"), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    }).outputText;
+    const exports = {};
+    new Function("require", "exports", "localStorage", output)(require, exports, storage);
+    return exports;
+  };
+  const recovery = {
+    setItemWithRecovery: (k: string, v: string) => {
+      storage.setItem(k, v);
+      return true;
+    },
+  };
+  const cwProfile = load("../src/lib/cw-profile.ts", () => ({}));
   const specs = new Map<string, Spec>();
+  const last = new Map<string, unknown>();
   const events: string[] = [];
   const cleared: string[] = [];
   const libOwners = new Map<string, Record<string, { on: boolean; t: number }>>();
   let watchedBy: Record<string, { p: string; t: number }> = {};
   const mocks: Record<string, unknown> = {
+    "@/lib/cw-profile": cwProfile,
+    "./signed-out-stores": load("../src/lib/layout-sync/signed-out-stores.ts", (name) =>
+      name === "@/lib/cw-profile" ? cwProfile : recovery,
+    ),
     "@/lib/profile-library": {
       LIB_OWNER_MAX: 1200,
       mergeLibOwners: (a: object, b: object) => ({ ...a, ...b }),
@@ -60,7 +91,11 @@ function device(roster: Array<{ id: string; isPrimary?: boolean }>, idMap: Recor
     "@/lib/profile-sync/sealed-section": {
       makeSealedSection: (spec: Spec) => {
         specs.set(spec.section, spec);
-        return { adapter: { section: spec.section }, schedule: () => {} };
+        return {
+          adapter: { section: spec.section },
+          schedule: () => {},
+          peek: async (id: string) => last.get(`${spec.section} ${id}`) ?? null,
+        };
       },
     },
     "@/lib/profile-sync/sections": {
@@ -73,12 +108,7 @@ function device(roster: Array<{ id: string; isPrimary?: boolean }>, idMap: Recor
     "@/lib/profile-sync/vault-keys": { usableVaultKey: async () => new Uint8Array(32) },
     "@/lib/profile-sync/watched-by-merge": watchedByMerge,
     "@/lib/shared-login": sharedLogin,
-    "@/lib/storage-recovery": {
-      setItemWithRecovery: (k: string, v: string) => {
-        storage.setItem(k, v);
-        return true;
-      },
-    },
+    "@/lib/storage-recovery": recovery,
     "@/lib/watched-by": {
       readWatchedByMap: () => watchedBy,
       replaceWatchedByMap: (next: typeof watchedBy) => void (watchedBy = next),
@@ -88,7 +118,11 @@ function device(roster: Array<{ id: string; isPrimary?: boolean }>, idMap: Recor
     readFileSync(new URL("../src/lib/layout-sync/private-sections.ts", import.meta.url), "utf8"),
     { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } },
   ).outputText;
-  const module = { exports: {} as { privateSections: Record<string, { write: Function }> } };
+  const module = {
+    exports: {} as typeof import("../src/lib/layout-sync/private-sections.ts") & {
+      privateSections: Record<string, { write: Function }>;
+    },
+  };
   new Function("require", "module", "exports", "localStorage", "window", "CustomEvent", output)(
     (name: string) => {
       assert.ok(name in mocks, `Unexpected dependency: ${name}`);
@@ -112,13 +146,25 @@ function device(roster: Array<{ id: string; isPrimary?: boolean }>, idMap: Recor
     cleared,
     libOwners,
     json,
+    use,
+    signIn,
+    signOut: (id: string) => storage.removeItem(`harbor.auth.${id}`),
+    api: module.exports,
     sections: module.exports.privateSections,
     watchedBy: () => watchedBy,
     setWatchedBy: (next: typeof watchedBy) => void (watchedBy = next),
-    send: (section: string, id: string) =>
-      JSON.parse(JSON.stringify(specs.get(section)!.readPlain(id) ?? null)),
-    receive: (section: string, id: string, payload: unknown) =>
-      specs.get(section)!.applyPlain(id, payload),
+    /** What this device seals. As in sealed-section.ts, it is given the document it replaces. */
+    send: (section: string, id: string) => {
+      const at = `${section} ${id}`;
+      const plain = specs.get(section)!.readPlain(id, last.get(at)) ?? null;
+      const doc = JSON.parse(JSON.stringify(plain));
+      if (doc && Object.keys(doc).length > 0) last.set(at, doc);
+      return doc;
+    },
+    receive: (section: string, id: string, payload: unknown) => {
+      specs.get(section)!.applyPlain(id, payload);
+      last.set(`${section} ${id}`, payload);
+    },
     /** The section's trimming, with the plain JSON length standing in for the sealed size. */
     fit: (section: string, plain: unknown, budget: number) =>
       specs.get(section)!.fit?.(plain, budget, async (p) => JSON.stringify(p).length) ?? null,
@@ -345,4 +391,208 @@ test("a set store holding something that is not a list is not there, so it recor
     "tt1",
     "tt2",
   ]);
+});
+
+const TITLES = "harbor.watchlist.v1.";
+const ADDONS = "harbor.installed-addons.";
+const film = (id: string, addedAt: number, more: object = {}) => ({
+  id,
+  type: "movie",
+  name: `Film ${id}`,
+  addedAt,
+  ...more,
+});
+const addon = (n: string, installedAt: number, more: object = {}) => ({
+  id: `addon.${n}`,
+  transportUrl: `https://${n}.example/key/manifest.json`,
+  installedAt,
+  ...more,
+});
+const urlOf = (n: string) => addon(n, 0).transportUrl;
+
+/** Two devices of a household with no Stremio login; Dad uses whatever login Mum has. */
+const signedOut = (p: string, signedIn: string[] = []) =>
+  device(
+    [
+      { id: `${p}-mum`, isPrimary: true },
+      { id: `${p}-dad`, shareStremioWith: `${p}-mum` },
+    ],
+    { [`${p}-mum`]: "s-mum", [`${p}-dad`]: "s-dad" },
+    signedIn,
+  );
+type Device = ReturnType<typeof signedOut>;
+const put = (d: Device, key: string, value: unknown) =>
+  d.storage.setItem(key, JSON.stringify(value));
+/** Runs both ways until neither device has anything new, as reseals and pulls do. */
+function settle(a: Device, b: Device, section: string, who: string) {
+  for (let round = 0; round < 4; round += 1) {
+    b.receive(section, `b-${who}`, a.send(section, `a-${who}`));
+    a.receive(section, `a-${who}`, b.send(section, `b-${who}`));
+  }
+  const [mine, theirs] = [a.send(section, `a-${who}`), b.send(section, `b-${who}`)];
+  assert.deepEqual(mine, theirs, "both seal the same document, so neither goes on sending");
+  return mine;
+}
+
+test("without a Stremio login the watchlist travels, a removal too, and extras stay behind", () => {
+  const a = signedOut("a");
+  const b = signedOut("b");
+  put(a, `${TITLES}a-dad`, [
+    film("tt1", 100, { poster: "https://img.example/1.jpg", imdbId: "tt1", videos: [{ id: "v" }] }),
+    film("tmdb:tv:2", 200, { type: "series", poster: "data:image/png;base64,AAAA", imdbId: null }),
+  ]);
+  const doc = a.send("sealed.library", "a-dad");
+  assert.deepEqual(doc.titles.items, {
+    tt1: {
+      t: 100,
+      v: {
+        id: "tt1",
+        type: "movie",
+        name: "Film tt1",
+        poster: "https://img.example/1.jpg",
+        imdbId: "tt1",
+        addedAt: 100,
+      },
+    },
+    "tmdb:tv:2": {
+      t: 200,
+      v: { id: "tmdb:tv:2", type: "series", name: "Film tmdb:tv:2", addedAt: 200 },
+    },
+  });
+  put(b, `${TITLES}b-dad`, [film("tt1", 50, { videos: [{ id: "mine" }] }), film("tt3", 300)]);
+  settle(a, b, "sealed.library", "dad");
+  assert.deepEqual(
+    b.json(`${TITLES}b-dad`).map((e: { id: string }) => e.id),
+    ["tt1", "tt3", "tmdb:tv:2"],
+  );
+  assert.deepEqual(b.json(`${TITLES}b-dad`)[0].videos, [{ id: "mine" }], "its own extras stay");
+  assert.equal(b.storage.getItem(`${TITLES}b-mum`), null, "nobody else's list is touched");
+  assert.ok(b.events.includes("harbor:profile-library-synced"));
+
+  put(b, `${TITLES}b-dad`, []);
+  settle(a, b, "sealed.library", "dad");
+  assert.deepEqual(a.json(`${TITLES}a-dad`), [], "the last one removed is removed everywhere");
+});
+
+test("the add-ons travel in order with the profile holding the login, manifests staying put", () => {
+  const a = signedOut("a");
+  const b = signedOut("b");
+  put(a, `${ADDONS}a-mum`, [
+    addon("one", 10, { manifest: { id: "addon.one", name: "One", resources: ["stream"] } }),
+    addon("two", 20, { manifest: { id: "addon.two", name: "Two" } }),
+  ]);
+  put(a, `${ADDONS}a-dad`, [addon("stray", 5)]);
+  const doc = a.send("sealed.library", "a-mum");
+  assert.deepEqual(doc.addons.items[urlOf("one")], {
+    t: 10,
+    v: { transportUrl: urlOf("one"), id: "addon.one", name: "One", order: 0 },
+  });
+  assert.equal(JSON.stringify(doc).includes("resources"), false);
+  assert.deepEqual(a.send("sealed.library", "a-dad"), {}, "a profile sharing the login sends none");
+
+  settle(a, b, "sealed.library", "mum");
+  const order = (d: Device, id: string) =>
+    d.json(`${ADDONS}${id}`).map((x: { id: string }) => x.id);
+  assert.deepEqual(order(b, "b-mum"), ["addon.one", "addon.two"]);
+  assert.equal(b.json(`${ADDONS}b-mum`)[0].name, "One");
+  assert.ok(b.events.includes("harbor:addons-changed"));
+
+  // Moved on one device, one taken out and one put in on the other.
+  const [one, two] = a.json(`${ADDONS}a-mum`);
+  put(a, `${ADDONS}a-mum`, [
+    { ...two, changedAt: 500 },
+    { ...one, changedAt: 500 },
+  ]);
+  settle(a, b, "sealed.library", "mum");
+  assert.deepEqual(order(b, "b-mum"), ["addon.two", "addon.one"]);
+  put(b, `${ADDONS}b-mum`, [...b.json(`${ADDONS}b-mum`).slice(1), addon("three", 600)]);
+  settle(a, b, "sealed.library", "mum");
+  assert.deepEqual(order(a, "a-mum"), ["addon.one", "addon.three"]);
+  assert.equal(a.json(`${ADDONS}a-mum`)[0].manifest.name, "One", "its manifest is still there");
+});
+
+test("an arranged add-on list shows an order that arrives", () => {
+  const b = signedOut("b");
+  put(b, `${ADDONS}b-mum`, [addon("one", 10), addon("two", 20)]);
+  put(b, "harbor.addonOrder", [urlOf("one"), "https://other.example/manifest.json", urlOf("two")]);
+  const v = (n: string, order: number) => ({
+    t: 900,
+    v: { transportUrl: urlOf(n), id: `addon.${n}`, name: n, order },
+  });
+  b.receive("sealed.library", "b-mum", {
+    addons: { items: { [urlOf("two")]: v("two", 0), [urlOf("one")]: v("one", 1) }, gone: {} },
+  });
+  assert.deepEqual(b.json("harbor.addonOrder"), [
+    urlOf("two"),
+    "https://other.example/manifest.json",
+    urlOf("one"),
+  ]);
+});
+
+test("a Stremio login or a missing store removes nothing on the other device", () => {
+  const a = signedOut("a");
+  const b = signedOut("b");
+  put(a, `${TITLES}a-mum`, [film("tt1", 100)]);
+  put(a, `${ADDONS}a-mum`, [addon("one", 10)]);
+  settle(a, b, "sealed.library", "mum");
+
+  // Signed in: its own lists are Stremio's now. What the account holds is handed on as it is.
+  a.signIn("a-mum");
+  put(a, `${TITLES}a-mum`, []);
+  put(a, `${ADDONS}a-mum`, []);
+  a.libOwners.set("a-mum", { tt9: { on: true, t: 5 } });
+  const signedIn = a.send("sealed.library", "a-mum");
+  assert.ok(signedIn.titles.items.tt1 && signedIn.addons.items[urlOf("one")]);
+  assert.deepEqual([signedIn.titles.gone, signedIn.addons.gone], [{}, {}]);
+  b.receive("sealed.library", "b-mum", signedIn);
+  assert.equal(b.json(`${TITLES}b-mum`).length, 1);
+  // Nothing is applied under a login either.
+  put(b, `${TITLES}b-mum`, [...b.json(`${TITLES}b-mum`), film("tt2", 200)]);
+  a.receive("sealed.library", "a-mum", b.send("sealed.library", "b-mum"));
+  assert.deepEqual(a.json(`${TITLES}a-mum`), []);
+
+  // Signed out again with the store cleared: not there is not emptied, and it comes back.
+  a.signOut("a-mum");
+  a.storage.removeItem(`${TITLES}a-mum`);
+  a.storage.removeItem(`${ADDONS}a-mum`);
+  settle(a, b, "sealed.library", "mum");
+  assert.deepEqual(b.json(`${TITLES}b-mum`).length, 2);
+  assert.deepEqual(a.json(`${TITLES}a-mum`).length, 2);
+  assert.equal(a.json(`${ADDONS}a-mum`).length, 1);
+});
+
+test("entries that make no sense are not stored, and not taken from the account either", () => {
+  const b = signedOut("b");
+  const odd = { tt1: { t: 5, v: { id: "tt2", type: "movie" } }, tt3: { t: 5, v: "x" } };
+  b.receive("sealed.library", "b-mum", { titles: { items: odd, gone: {} } });
+  assert.equal(b.storage.getItem(`${TITLES}b-mum`), null);
+  put(b, `${TITLES}b-mum`, [film("tt4", 10)]);
+  const sent = b.send("sealed.library", "b-mum").titles;
+  assert.deepEqual(Object.keys(sent.items).sort(), ["tt1", "tt3", "tt4"]);
+  assert.deepEqual(sent.gone, {});
+});
+
+test("the primary's watched marks travel only while there is no Stremio login", () => {
+  const a = signedOut("a");
+  const b = signedOut("b");
+  put(a, "harbor.moviewatched.v1.a-mum", ["tt1"]);
+  settle(a, b, "sealed.watched", "mum");
+  assert.deepEqual(b.json("harbor.moviewatched.v1.b-mum"), ["tt1"]);
+  a.signIn("a-mum");
+  assert.equal(a.send("sealed.watched", "a-mum"), null);
+  a.receive("sealed.watched", "a-mum", { movies: { items: { tt2: { t: 9 } }, gone: {} } });
+  assert.deepEqual(a.json("harbor.moviewatched.v1.a-mum"), ["tt1"]);
+});
+
+test("Continue Watching of the only profile travels without a Stremio login", () => {
+  const roster = (id: string) => device([{ id, isPrimary: true }], { [id]: "s-mum" }, []) as Device;
+  const [a, b] = [roster("a-mum"), roster("b-mum")];
+  put(a, "harbor.localcw.private.v1.a-mum", { tt1: film("tt1", 0, { t: 100 }) });
+  settle(a, b, "sealed.watching", "mum");
+  assert.ok(b.json("harbor.localcw.private.v1.b-mum").tt1);
+  // A device whose stores were cleared hands on what the account still has.
+  a.storage.removeItem("harbor.localcw.private.v1.a-mum");
+  put(a, "harbor.sync.shadow.cw.a-mum", { seen: {}, gone: {} });
+  put(a, "harbor.localcw.private.v1.a-mum", { tt2: film("tt2", 0, { t: 200 }) });
+  assert.deepEqual(Object.keys(a.send("sealed.watching", "a-mum").cw.items).sort(), ["tt1", "tt2"]);
 });

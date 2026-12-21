@@ -2,6 +2,7 @@
 // The Continue Watching and watched stores are NOT imported here: they reach the settings
 // module, which imports this layer's sections, and that would close a cycle. They are told
 // by window event that storage changed, and private-triggers.ts watches them for changes.
+import { withoutStremioLogin } from "@/lib/cw-profile";
 import {
   mergeLibOwners,
   normalizeLibOwners,
@@ -13,9 +14,12 @@ import {
   mergeKeyed,
   normalizeKeyedDoc,
   normalizeShadow,
+  pruneGone,
   trackStore,
   trimKeyedPayload,
+  type Combine,
   type KeyedDoc,
+  type KeyedEntry,
   type Shadow,
   type Stamp,
 } from "@/lib/profile-sync/keyed-merge";
@@ -33,6 +37,18 @@ import {
 import { primaryLoginHolder } from "@/lib/shared-login";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
 import { readWatchedByMap, replaceWatchedByMap } from "@/lib/watched-by";
+import {
+  addonTimes,
+  fillFrom,
+  isAddon,
+  isTitle,
+  keepsAddons,
+  keepsTitles,
+  localAddons,
+  localTitles,
+  saveAddons,
+  saveTitles,
+} from "./signed-out-stores";
 
 /**
  * What makes a profile's page its own, for profiles that share one Stremio login: which
@@ -40,6 +56,9 @@ import { readWatchedByMap, replaceWatchedByMap } from "@/lib/watched-by";
  * has one library per account, so none of this can live there; it travels over the Harbor
  * sign-in instead, sealed with the account's vault key, because it is a household's viewing
  * history and the sync server is not the user's.
+ *
+ * A profile with no Stremio login has no other place at all, so its watchlist and its
+ * add-ons travel here too (signed-out-stores.ts).
  *
  * Each store is merged per key with removals carried (keyed-merge.ts): two devices of one
  * profile both add, and neither's copy is ever replaced whole. What travels is limited by
@@ -53,9 +72,24 @@ type Store = {
   kind: "set" | "map";
   /** Null when the store is not there at all, as after a sign-out (see trackStore). */
   read: (profileId: string) => Record<string, unknown> | null;
-  write: (profileId: string, next: Record<string, unknown>) => boolean;
+  write: (
+    profileId: string,
+    next: Record<string, unknown>,
+    times: Record<string, number>,
+  ) => boolean;
   /** The entry's own time, where entries carry one. */
   stamp?: Stamp;
+  /**
+   * Set for a list something else keeps while the profile has a Stremio login. Then this
+   * device neither sends nor applies it: what another device sealed is handed on as it came.
+   */
+  signedOut?: {
+    keeps: (profileId: string) => boolean;
+    /** Each entry's own time, where the entry as it travels does not say. */
+    times?: (profileId: string) => Record<string, number>;
+    valid: (key: string, value: unknown) => boolean;
+    combine: Combine;
+  };
   /** Runs after a merge changed the store, with what it now holds. */
   afterWrite?: (profileId: string, next: Record<string, unknown>) => void;
 };
@@ -119,6 +153,26 @@ const LIBRARY: Store[] = [
     },
     write: (profileId, next) => replaceLibOwners(profileId, normalizeLibOwners(next)),
   },
+  {
+    name: "titles",
+    kind: "map",
+    stamp: (v) => (v as { addedAt?: number }).addedAt,
+    signedOut: { keeps: keepsTitles, valid: isTitle, combine: fillFrom },
+    read: localTitles,
+    write: saveTitles,
+    afterWrite: () => emitWindow(PRIVATE_LIBRARY_SYNCED),
+  },
+  {
+    name: "addons",
+    kind: "map",
+    signedOut: { keeps: keepsAddons, times: addonTimes, valid: isAddon, combine: fillFrom },
+    read: localAddons,
+    write: saveAddons,
+    afterWrite: () => {
+      emitWindow(PRIVATE_LIBRARY_SYNCED);
+      emitWindow("harbor:addons-changed");
+    },
+  },
 ];
 
 const WATCHING: Store[] = [
@@ -176,20 +230,68 @@ function writeShadow(store: Store, profileId: string, before: Shadow, next: Shad
   setItemWithRecovery(`${SHADOW_PREFIX}${store.name}.${profileId}`, encoded);
 }
 
-export function buildPrivatePayload(stores: Store[], profileId: string): Record<string, KeyedDoc> {
+const inUse = (store: Store, profileId: string): boolean =>
+  !store.signedOut || store.signedOut.keeps(profileId);
+
+/**
+ * An entry of a signed-out list keeps the time it was agreed at when that is later than its
+ * own (an add-on moved elsewhere has no time of its own here). One that is here although it
+ * was recorded as gone was put back, or kept while a Stremio login held the list: it is newer.
+ */
+function stampFor(store: Store, profileId: string, shadow: Shadow): Stamp | undefined {
+  if (!store.signedOut) return store.stamp;
+  const times = store.signedOut.times?.(profileId);
+  return (value, key) => {
+    const at = Math.max(times?.[key] ?? store.stamp?.(value, key) ?? 0, shadow.seen[key] ?? 0);
+    const gone = shadow.gone[key];
+    return gone !== undefined && gone >= at ? gone + 1 : at;
+  };
+}
+
+/** `doc` with what `before` holds and this device neither has nor removed. */
+function handOn(doc: KeyedDoc, before: KeyedDoc, now: number): KeyedDoc {
+  const items = { ...doc.items };
+  const gone = { ...doc.gone };
+  for (const [key, at] of Object.entries(before.gone)) {
+    if (items[key] && items[key].t > at) continue;
+    gone[key] = Math.max(gone[key] ?? 0, at);
+  }
+  for (const [key, entry] of Object.entries(before.items)) {
+    if (!(key in items) && !(gone[key] >= entry.t)) items[key] = entry;
+  }
+  return { items, gone: pruneGone(gone, now) };
+}
+
+const storeDoc = (payload: unknown, store: Store): KeyedDoc =>
+  normalizeKeyedDoc((payload as Record<string, unknown> | null | undefined)?.[store.name]);
+
+/**
+ * `before` is the document this one replaces. Given it, what is in there and not here is kept
+ * in: with no Stremio login the document can be the only copy a device has, the TV's always.
+ */
+export function buildPrivatePayload(
+  stores: Store[],
+  profileId: string,
+  before?: unknown,
+): Record<string, KeyedDoc> {
   const out: Record<string, KeyedDoc> = {};
   const now = Date.now();
+  const handsOn = withoutStremioLogin(profileId);
   for (const store of stores) {
     const shadow = readShadow(store, profileId);
     const tracked = trackStore(
-      store.read(profileId),
+      inUse(store, profileId) ? store.read(profileId) : null,
       shadow,
       now,
-      store.stamp,
+      stampFor(store, profileId, shadow),
       store.kind === "map",
     );
     writeShadow(store, profileId, shadow, tracked.shadow);
-    if (!isStructurallyEmpty(tracked.doc)) out[store.name] = tracked.doc;
+    const doc =
+      before && (handsOn || store.signedOut)
+        ? handOn(tracked.doc, storeDoc(before, store), now)
+        : tracked.doc;
+    if (!isStructurallyEmpty(doc)) out[store.name] = doc;
   }
   return out;
 }
@@ -200,22 +302,51 @@ export function applyPrivatePayload(stores: Store[], profileId: string, payload:
   const now = Date.now();
   let touched = false;
   for (const store of stores) {
-    const incoming = normalizeKeyedDoc((payload as Record<string, unknown>)[store.name]);
+    if (!inUse(store, profileId)) continue;
+    const incoming = storeDoc(payload, store);
     // A map entry that arrives without its value has nothing to store.
     if (store.kind === "map") {
       for (const [key, entry] of Object.entries(incoming.items)) {
-        if (entry.v == null) delete incoming.items[key];
+        if (entry.v == null || store.signedOut?.valid(key, entry.v) === false) {
+          delete incoming.items[key];
+        }
       }
     }
     if (isStructurallyEmpty(incoming)) continue;
     const shadow = readShadow(store, profileId);
-    const merged = mergeKeyed(store.read(profileId), shadow, incoming, now, store.stamp);
-    if (merged.changed && !store.write(profileId, merged.next)) continue;
+    const merged = mergeKeyed(
+      store.read(profileId),
+      shadow,
+      incoming,
+      now,
+      stampFor(store, profileId, shadow),
+      store.signedOut?.combine,
+    );
+    if (merged.changed && !store.write(profileId, merged.next, merged.shadow.seen)) continue;
     if (merged.changed) store.afterWrite?.(profileId, merged.next);
     writeShadow(store, profileId, shadow, merged.shadow);
     touched = touched || merged.changed;
   }
   return touched;
+}
+
+/**
+ * Takes in what arrived for a signed-out list while the profile still looked signed in, as
+ * when its document comes before the profile's own record. Nothing removed here comes back.
+ */
+function takeMissed(profileId: string, before: unknown): void {
+  for (const store of LIBRARY) {
+    if (!store.signedOut?.keeps(profileId)) continue;
+    const shadow = readShadow(store, profileId);
+    const local = store.read(profileId) ?? {};
+    const missed = Object.entries(storeDoc(before, store).items).filter(
+      ([key]) => !(key in local) && shadow.seen[key] === undefined,
+    );
+    if (missed.length === 0) continue;
+    applyPrivatePayload([store], profileId, {
+      [store.name]: { items: Object.fromEntries(missed), gone: {} },
+    });
+  }
 }
 
 /** Oldest entries first, across the payload's stores (keyed-merge.ts). */
@@ -229,6 +360,9 @@ function holdsPrimaryLogin(profileId: string): boolean {
 /** Another device's Continue Watching was merged into storage; the stores re-read it. */
 export const PRIVATE_WATCHING_SYNCED = "harbor:profile-watching-synced";
 
+/** The watchlist or the add-ons of a profile without a Stremio login came in, or changed. */
+export const PRIVATE_LIBRARY_SYNCED = "harbor:profile-library-synced";
+
 function emitWindow(name: string): void {
   if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(name));
 }
@@ -237,17 +371,64 @@ const library = makeSealedSection({
   section: "sealed.library",
   compress: true,
   fit: fitKeyed,
-  readPlain: (profileId) => buildPrivatePayload(LIBRARY, profileId),
+  readPlain: (profileId, before) => {
+    if (before) takeMissed(profileId, before);
+    return buildPrivatePayload(LIBRARY, profileId, before);
+  },
   applyPlain: (profileId, payload) => {
     applyPrivatePayload(LIBRARY, profileId, payload);
+    // Not this device's to show: signin-carry.ts puts them in the Stremio account.
+    if (!withoutStremioLogin(profileId) && listsAnything(payload)) {
+      emitWindow(PRIVATE_LIBRARY_SYNCED);
+    }
   },
 });
+
+const SIGNED_OUT = LIBRARY.filter((store) => store.signedOut);
+
+const listsAnything = (payload: unknown): boolean =>
+  SIGNED_OUT.some((store) => Object.keys(storeDoc(payload, store).items).length > 0);
+
+export type SignedOutList = "titles" | "addons";
+
+/** What the account still lists as kept without a Stremio login for this profile. */
+export async function sealedSignedOutLists(
+  profileId: string,
+): Promise<Record<SignedOutList, Record<string, KeyedEntry>>> {
+  const doc = await library.peek(profileId);
+  const out: Record<string, Record<string, KeyedEntry>> = {};
+  for (const store of SIGNED_OUT) {
+    const items = Object.entries(storeDoc(doc, store).items);
+    const gone = readShadow(store, profileId).gone;
+    out[store.name] = Object.fromEntries(
+      items.filter(([key, e]) => store.signedOut!.valid(key, e.v) && !(gone[key] >= e.t)),
+    );
+  }
+  return out;
+}
+
+/** When this device took `key` off the profile's list; -1 if it did not. */
+export function goneFromList(list: SignedOutList, profileId: string, key: string): number {
+  const store = SIGNED_OUT.find((s) => s.name === list)!;
+  return readShadow(store, profileId).gone[key] ?? -1;
+}
+
+/** These are in the Stremio account now, so the profile's own list lets go of them. */
+export function letGoOf(list: SignedOutList, profileId: string, entries: Map<string, number>) {
+  if (entries.size === 0) return;
+  const store = SIGNED_OUT.find((s) => s.name === list)!;
+  const shadow = readShadow(store, profileId);
+  const gone = { ...shadow.gone };
+  for (const [key, t] of entries) gone[key] = Math.max(gone[key] ?? 0, t, Date.now());
+  writeShadow(store, profileId, shadow, { ...shadow, gone });
+  library.schedule(profileId);
+}
 
 const watching = makeSealedSection({
   section: "sealed.watching",
   compress: true,
   fit: fitKeyed,
-  readPlain: (profileId) => buildPrivatePayload(WATCHING, profileId),
+  readPlain: (profileId, before) => buildPrivatePayload(WATCHING, profileId, before),
   applyPlain: (profileId, payload) => {
     if (!applyPrivatePayload(WATCHING, profileId, payload)) return;
     emitWindow(PRIVATE_WATCHING_SYNCED);
@@ -257,16 +438,21 @@ const watching = makeSealedSection({
 
 /**
  * The watched marks of the profile holding the household's Stremio login (the primary,
- * unless the role was handed on) are the account's own and are reconciled with the cloud; sending them this way as well would let one path undo the other.
+ * unless the role was handed on) are the account's own and are reconciled with the cloud;
+ * sending them this way as well would let one path undo the other. Without a login there is
+ * no cloud to hold them, and they travel like any other profile's.
  */
+const marksAreTheAccounts = (profileId: string): boolean =>
+  holdsPrimaryLogin(profileId) && !withoutStremioLogin(profileId);
+
 const watched = makeSealedSection({
   section: "sealed.watched",
   compress: true,
   fit: fitKeyed,
-  readPlain: (profileId) =>
-    holdsPrimaryLogin(profileId) ? null : buildPrivatePayload(WATCHED, profileId),
+  readPlain: (profileId, before) =>
+    marksAreTheAccounts(profileId) ? null : buildPrivatePayload(WATCHED, profileId, before),
   applyPlain: (profileId, payload) => {
-    if (holdsPrimaryLogin(profileId)) return;
+    if (marksAreTheAccounts(profileId)) return;
     if (applyPrivatePayload(WATCHED, profileId, payload)) emitWindow("harbor:watched-changed");
   },
 });

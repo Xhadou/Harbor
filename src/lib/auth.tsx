@@ -109,6 +109,21 @@ export function resolveEffectiveStremioAuthKey(authKey?: string | null): string 
 }
 
 /**
+ * What the profile's stores held when they were last sealed. They are being cleared, not
+ * emptied by hand: read against this, whatever is kept next would send the rest to the
+ * profile's other devices as removed (profile-sync/keyed-merge.ts).
+ */
+function forgetSyncedKeys(profileId: string): void {
+  const stores = ["cw", "resume", "dismissed", "titles"];
+  stores.push("flags", "movies", "episodes", "unwatched", "meta", "watchedAt", "unwatchedAt");
+  for (const store of stores) {
+    const key = `harbor.sync.shadow.${store}.${profileId}`;
+    const raw = localStorage.getItem(key);
+    if (raw) localStorage.setItem(key, JSON.stringify({ ...JSON.parse(raw), seen: {} }));
+  }
+}
+
+/**
  * Clears the stores of one profile's Stremio account. `global` also clears what belongs to
  * whichever profile is on screen (the unscoped stores and the in-memory caches): leave it
  * off when the profile being purged is not the one on screen.
@@ -174,6 +189,7 @@ export function purgeStremioAccountData(profileId?: string, global = true): void
       );
     }
     for (const k of keys) localStorage.removeItem(k);
+    forgetSyncedKeys(pid);
   } catch {}
 
   if (typeof window !== "undefined") {
