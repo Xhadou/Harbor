@@ -257,15 +257,14 @@ public func malRefreshForm(clientId: String, refresh: String) -> String {
     formEncoded([("client_id", clientId), ("grant_type", "refresh_token"), ("refresh_token", refresh)])
 }
 
-/// `name=value` pairs as OkHttp's `FormBody.Builder` writes them: a space is `+`, and the
-/// characters of its form encode set, `%`, `+`, controls and everything past ASCII are %XX.
+/// `name=value` pairs as OkHttp's `FormBody.Builder` writes them: the characters of its form
+/// encode set (a space among them, as `%20`), `%`, `+`, controls and everything past ASCII are %XX.
 func formEncoded(_ pairs: [(String, String)]) -> String {
     let encodeSet = Set(" \"':;<=>@[]^`{}|/\\?#&!$(),~+%".utf8)
     func encode(_ s: String) -> String {
         var out = ""
         for b in s.utf8 {
-            if b == 0x20 { out += "+" }
-            else if b < 0x20 || b >= 0x7F || encodeSet.contains(b) { out += String(format: "%%%02X", b) }
+            if b < 0x20 || b >= 0x7F || encodeSet.contains(b) { out += String(format: "%%%02X", b) }
             else { out.unicodeScalars.append(Unicode.Scalar(b)) }
         }
         return out

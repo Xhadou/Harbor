@@ -11,7 +11,7 @@ struct AnimeListsTests {
     }
 
     @Test func formValuesAreEncodedAsOkHttpDoes() {
-        #expect(malRefreshForm(clientId: "a b", refresh: "x+y%z/é&=") == "client_id=a+b&grant_type=refresh_token&refresh_token=x%2By%25z%2F%C3%A9%26%3D")
+        #expect(malRefreshForm(clientId: "a b", refresh: "x+y%z/é&=") == "client_id=a%20b&grant_type=refresh_token&refresh_token=x%2By%25z%2F%C3%A9%26%3D")
         #expect(formEncoded([("k", "~!*'()-._")]) == "k=%7E%21*%27%28%29-._")
         #expect(formEncoded([("k", "\n\u{7F}")]) == "k=%0A%7F")
     }

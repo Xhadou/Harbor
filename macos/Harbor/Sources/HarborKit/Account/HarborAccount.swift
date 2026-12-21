@@ -1,0 +1,346 @@
+import Foundation
+import Synchronization
+
+/// The fork's service: Harbor accounts, the vault's sync sections, and the phone handover.
+public let harborService = "https://harbor-service.foreverwillin1.workers.dev"
+
+/// The session a renewal answered with.
+public struct Renewed: Sendable, Equatable {
+    public let token: String
+    public let refresh: String
+}
+
+/// Asks `send` (the HTTP call: status and body for a request body, throwing `Unreachable` when the
+/// server can't be reached) to trade `refresh` for a new session. Nil when the server refused it
+/// for good; a network failure or a busy server throws a retryable `HarborError`, and neither is a
+/// refusal. The server may rotate the secret; when it does not send a new one the old stays.
+public func requestRenewal(_ refresh: String, send: (String) async throws -> (Int, String)) async throws -> Renewed? {
+    let body = JSON.object(["refresh": .string(refresh)]).serialized
+    let code: Int, text: String
+    do {
+        (code, text) = try await send(body)
+    } catch is Unreachable {
+        throw networkFailure()
+    }
+    if !(200...299).contains(code) {
+        let failure = apiFailure(code, text)
+        if failure.retryable { throw failure }
+        return nil
+    }
+    guard let d = (try? JSON(parsing: text))?.object, let t = d["token"]?.text else { throw unexpectedAnswer() }
+    return Renewed(token: t, refresh: d["refresh"]?.text ?? refresh)
+}
+
+/// Runs `post` without the password, and again with it only for an account made before passwords
+/// stayed on the device, which the server can check in no other way.
+public func withPasswordUpgrade<T>(_ post: (Bool) async throws -> T) async throws -> T {
+    do {
+        return try await post(false)
+    } catch let e as HarborError where e.code == "password_upgrade" {
+        return try await post(true)
+    }
+}
+
+private func keyOf(_ d: JSON) -> String { d["key"]?.text ?? "" }
+
+/// Every document on the account from `fetch` (a base URL's `/sync/v1/state` docs): the roster
+/// from `api`, the sections `isOwn` names from `ownSync`. One request when both are one server.
+public func fetchState(
+    api: String, ownSync: String, isOwn: @escaping @Sendable (String) -> Bool, fetch: @escaping @Sendable (String) async throws -> [JSON]
+) async throws -> [JSON] {
+    func bare(_ s: String) -> String { String(s.reversed().drop { $0 == "/" }.reversed()) }
+    if bare(api) == bare(ownSync) { return try await fetch(api) }
+    async let harbor = fetch(api)
+    async let own = fetch(ownSync)
+    return try await harbor.filter { !isOwn(keyOf($0)) } + own.filter { isOwn(keyOf($0)) }
+}
+
+/// The service's documents as the vault and the device list read and write them; a test hands in its own.
+public protocol SyncDocs: Sendable {
+    func state() async throws -> [JSON]
+    /// Nil when taken; otherwise the server's current document, written on a stale revision.
+    func push(_ key: String, baseRev: Int, value: JSON?) async throws -> JSON.Object?
+}
+
+/// Harbor's account server: the same sign-in and `profiles` roster the Mac app uses (Profiles.kt
+/// `HarborAccount`). The password never leaves this Mac; the server is sent what it proves.
+/// The session's token and refresh secret are kept in `secrets` (the keychain); the rest in `store`.
+public actor HarborAccount: SyncDocs {
+    private let store: Store
+    private let secrets: Store
+    private let http: HTTPClient
+    private let api: String
+    /// The fork's own sync service (service/): the sections upstream's server won't store, the same
+    /// protocol and the same Harbor sign-in. Mirrors own-backend.ts on the Mac.
+    private let ownSync: String
+    private let renewals: Renewals
+    /// Read by every request, written by sign-in and by a renewal that `Renewals.commitIf` lets store.
+    private let session = Locked<(token: String?, refresh: String?)>((nil, nil))
+    private var onEndedChange: (@Sendable (Bool) -> Void)?
+
+    static let ownSections: Set<String> = [
+        "library", "vault", "sealed.library", "sealed.watching", "sealed.watched", "vaultkeys", "vaultlink", "devices", "sealed.watchedby",
+    ]
+    static func isOwn(_ key: String) -> Bool { ownSections.contains(key.substringAfterLast(":")) }
+    private static let roster = "account:profiles"
+    private static let vaultKeys = "account:vaultkeys"
+    private static let leaving = "harborLeaving"
+    private static let userAgent = "Mozilla/5.0 (Macintosh) Harbor"
+
+    public init(store: Store, secrets: Store, http: HTTPClient = URLSessionHTTP(), api: String = harborService, ownSync: String? = nil,
+                now: @escaping @Sendable () -> Int = nowMs) {
+        self.store = store
+        self.secrets = secrets
+        self.http = http
+        self.api = api
+        self.ownSync = ownSync ?? api
+        session.withLock { $0 = (secrets.string("harborToken"), secrets.string("harborRefresh")) }
+        renewals = Renewals(now: now)
+    }
+
+    private var renewalsWired = false
+
+    private func renewalsReady() async {
+        if renewalsWired { return }
+        renewalsWired = true
+        await renewals.setRenew { [weak self] started in
+            guard let self else { return false }
+            return try await self.renew(started)
+        }
+    }
+
+    public nonisolated var signedIn: Bool { session.withLock { $0.token } != nil }
+
+    /// Harbor refused this session and renewing it failed: what the app shows is its last copy, and
+    /// nothing new comes in until someone signs in again. Kept across launches; a sign-in or
+    /// sign-out clears it.
+    public nonisolated var ended: Bool { store.string("harborEnded") == "true" }
+
+    /// Told of every change to `ended`.
+    public func observeEnded(_ f: @escaping @Sendable (Bool) -> Void) { onEndedChange = f }
+
+    private func setEnded(_ value: Bool) {
+        if ended == value { return }
+        if value { store.set("true", for: "harborEnded") } else { store.remove("harborEnded") }
+        onEndedChange?(value)
+    }
+
+    public nonisolated var username: String? { store.string("harborUser") }
+    /// The account's id: the vault binds everything it seals to it.
+    public nonisolated var accountId: String? { store.string("harborUserId") }
+
+    private func post(_ path: String, _ body: JSON) async throws -> HTTPResponse {
+        do {
+            return try await http.send(.json("POST", "\(api)\(path)", body, headers: ["User-Agent": Self.userAgent]))
+        } catch is Unreachable {
+            throw networkFailure()
+        }
+    }
+
+    private static func derive(_ username: String, _ password: String) async -> PasswordKeys {
+        await Task.detached { PasswordKeys(username: username, password: password) }.value
+    }
+
+    /// Returns what the password unlocks the vault with; the password itself stays here.
+    public func signIn(username: String, password: String) async throws -> Data {
+        let keys = await Self.derive(username, password)
+        func send(_ sendPassword: Bool) async throws -> HTTPResponse {
+            var body: JSON.Object = ["username": .string(username), "authKey": .string(keys.authKey)]
+            // Only for an account made before passwords stayed on the device: sent once, to move it over.
+            if sendPassword { body["password"] = .string(password) }
+            return try await post("/identity/api/login", .object(body))
+        }
+        var r = try await send(false)
+        if r.status != 200 && apiFailure(r.status, r.text).code == "password_upgrade" { r = try await send(true) }
+        _ = try await keepSession(r, username: username)
+        return keys.wrapKey
+    }
+
+    /// The session a sign-in or sign-up answered with; returns the answer, or throws its failure.
+    private func keepSession(_ r: HTTPResponse, username: String) async throws -> JSON.Object {
+        guard let d = r.json?.object, let t = d["token"]?.text else { throw apiFailure(r.status, r.text) }
+        // Reset first: a renewal still on its way for the earlier session must not store over this one.
+        await renewals.reset()
+        let refresh = d["refresh"]?.text
+        session.withLock { $0 = (t, refresh) }
+        setEnded(false)
+        secrets.set(t, for: "harborToken")
+        if let refresh { secrets.set(refresh, for: "harborRefresh") } else { secrets.remove("harborRefresh") }
+        store.set(d["user"]?.object?["username"]?.text ?? username, for: "harborUser")
+        if let id = d["user"]?.object?["id"]?.text { store.set(id, for: "harborUserId") } else { store.remove("harborUserId") }
+        return d
+    }
+
+    /// A new account, and what its password locks the vault key with.
+    public struct Registered: Sendable {
+        public let wrapKey: Data
+        public let recoveryCode: String?
+    }
+
+    /// Makes an account and signs in to it, as identity.ts `registerIdentity` does: the server is
+    /// sent what the password proves, never the password.
+    public func register(username: String, password: String) async throws -> Registered {
+        let keys = await Self.derive(username, password)
+        let r = try await post("/identity/api/register", ["username": .string(username), "authKey": .string(keys.authKey)])
+        let d = try await keepSession(r, username: username)
+        return Registered(wrapKey: keys.wrapKey, recoveryCode: d["recoveryCode"]?.text)
+    }
+
+    /// Sends the account's first `vaultkeys` document; false when the account already has one.
+    public func createVaultKeys(_ doc: JSON.Object) async throws -> Bool {
+        try await push(Self.vaultKeys, baseRev: 0, value: .object(doc)) == nil
+    }
+
+    /// Applies `edit` to the roster (an empty one when the account has none yet) and sends it, again
+    /// on a conflict. Nil when `edit` refused it (the profile has gone meanwhile); otherwise the
+    /// roster as sent.
+    public func editRoster(_ edit: @Sendable (JSON.Object) -> JSON.Object?) async throws -> [Profile]? {
+        var current = try await state().first { keyOf($0) == Self.roster }?.object
+        for _ in 0..<4 {
+            let rev = current?["rev"]?.text?.toLong ?? 0
+            guard let doc = edit(current?["value"]?.object ?? JSON.Object()) else { return nil }
+            current = try await push(Self.roster, baseRev: rev, value: .object(doc))
+            if current == nil {
+                let list = parseRoster(.object(doc))
+                store.set(encodeRoster(list), for: "roster")
+                return list
+            }
+        }
+        throw keptRefusing()
+    }
+
+    /// Deletes the account and everything the service keeps for it. The password is asked for again
+    /// and, as at sign-in, stays here; the caller signs this Mac out.
+    public func deleteAccount(password: String) async throws {
+        guard let name = username else { throw unexpectedAnswer() }
+        let keys = await Self.derive(name, password)
+        // withPasswordUpgrade, kept on this actor.
+        func send(_ sendPassword: Bool) async throws {
+            var body: JSON.Object = ["authKey": .string(keys.authKey)]
+            if sendPassword { body["password"] = .string(password) }
+            _ = try await authed("\(api)/auth/delete-account", .object(body))
+        }
+        do {
+            try await send(false)
+        } catch let e as HarborError where e.code == "password_upgrade" {
+            try await send(true)
+        }
+    }
+
+    /// A sign-out has begun that still tells the account's other devices; `signOut` completes it.
+    public func beginSignOut() { store.set("true", for: Self.leaving) }
+
+    /// The app was closed before a sign-out was through: it is completed now.
+    public func finishSignOut() async { if store.string(Self.leaving) == "true" { await signOut() } }
+
+    public func signOut() async {
+        await renewals.reset()
+        session.withLock { $0 = (nil, nil) }
+        setEnded(false)
+        for k in [Self.leaving, "harborUser", "harborUserId", "roster"] { store.remove(k) }
+        for k in ["harborToken", "harborRefresh"] { secrets.remove(k) }
+    }
+
+    /// Trades the refresh secret for a new token. False when the server refused it for good (the
+    /// session is over) or when the session changed meanwhile; a failure to reach the server, or a
+    /// busy one, throws a retryable `HarborError` and leaves the session as it was.
+    private func renew(_ started: Int) async throws -> Bool {
+        guard let r = session.withLock({ $0.refresh }) else { return false }
+        let http = self.http, url = "\(api)/identity/api/token/refresh"
+        guard let renewed = try await requestRenewal(r, send: { body in
+            let a = try await http.send(HTTPRequest("POST", url, headers: ["Content-Type": "application/json; charset=utf-8"], body: Data(body.utf8)))
+            return (a.status, a.text)
+        }) else { return false }
+        let session = self.session, secrets = self.secrets
+        return await renewals.commitIf(started) {
+            session.withLock { $0 = (renewed.token, renewed.refresh) }
+            secrets.set(renewed.token, for: "harborToken")
+            secrets.set(renewed.refresh, for: "harborRefresh")
+        }
+    }
+
+    private func authed(_ url: String, _ json: JSON? = nil) async throws -> String {
+        await renewalsReady()
+        func once() async throws -> HTTPResponse {
+            let bearer = "Bearer \(session.withLock { $0.token } ?? "null")"
+            if let json { return try await http.send(.json("POST", url, json, headers: ["Authorization": bearer])) }
+            return try await http.send(HTTPRequest("GET", url, headers: ["Authorization": bearer]))
+        }
+        do {
+            let began = await renewals.generation
+            let epoch = await renewals.epoch
+            var r = try await once()
+            if r.status == 401, try await renewals.after401(began) { r = try await once() }
+            // Still refused, and no sign-in or sign-out came meanwhile: this session is over.
+            if r.status == 401, await renewals.epoch == epoch { setEnded(true) } else if r.ok { setEnded(false) }
+            guard r.ok else { throw apiFailure(r.status, r.text) }
+            return r.text
+        } catch is Unreachable {
+            throw networkFailure()
+        }
+    }
+
+    /// Every document on the account: the roster from Harbor, the vault's from the own service.
+    /// Both or neither: half a state would read as "the account has no vault".
+    public func state() async throws -> [JSON] {
+        try await fetchState(api: api, ownSync: ownSync, isOwn: Self.isOwn) { [self] base in
+            let text = try await self.authed("\(base)/sync/v1/state")
+            guard let docs = (try? JSON(parsing: text))?["docs"]?.array else { throw unexpectedAnswer() }
+            return docs
+        }
+    }
+
+    /// One write. Nil when it was taken; otherwise the server's current document, which the caller
+    /// merges with and writes again (the server refuses a write on a stale revision).
+    public func push(_ key: String, baseRev: Int, value: JSON?) async throws -> JSON.Object? {
+        var write: JSON.Object = ["key": .string(key), "baseRev": JSON(baseRev)]
+        if let value { write["value"] = value } else { write["clear"] = true }
+        let base = Self.isOwn(key) ? ownSync : api
+        let text = try await authed("\(base)/sync/v1/push", ["writes": [.object(write)]])
+        guard let result = (try? JSON(parsing: text))?["results"]?[0]?.object else { throw unexpectedAnswer() }
+        if result["ok"]?.text == "true" { return nil }
+        guard let current = result["current"]?.object else { throw unexpectedAnswer() }
+        return current
+    }
+
+    public nonisolated func removed(_ docs: [JSON]) -> Set<String> {
+        removedProfiles(docs.first { keyOf($0) == Self.roster }?["value"])
+    }
+
+    /// The household's profiles from a fresh `state`; the last good copy is kept for offline launches.
+    public nonisolated func roster(_ docs: [JSON]) -> [Profile] {
+        let list = parseRoster(docs.first { keyOf($0) == Self.roster }?["value"])
+        store.set(encodeRoster(list), for: "roster")
+        return list
+    }
+
+    /// Why a change to the roster couldn't be made.
+    public struct RosterRefused: Error, Sendable { public let reason: String }
+
+    /// Points profile `syncId` at the Stremio login of `shareWith` (a syncId), or its own when nil,
+    /// as the Mac's profile editor does. Only that profile changes, stamped now, so every device
+    /// adopts it. Returns the roster as sent.
+    public func setShareWith(_ syncId: String, _ shareWith: String?, now: @Sendable () -> Int = nowMs) async throws -> [Profile] {
+        guard var current = try await state().first(where: { keyOf($0) == Self.roster })?.object else {
+            throw RosterRefused(reason: "The account has no profiles yet")
+        }
+        for _ in 0..<4 {
+            let rev = current["rev"]?.text?.toLong ?? 0
+            guard let value = current["value"]?.object else { throw unexpectedAnswer() }
+            guard let doc = withShare(value, syncId: syncId, shareWith: shareWith, now: now()) else {
+                throw RosterRefused(reason: "This profile is no longer on the account")
+            }
+            guard let next = try await push(Self.roster, baseRev: rev, value: .object(doc)) else {
+                let list = parseRoster(.object(doc))
+                store.set(encodeRoster(list), for: "roster")
+                return list
+            }
+            current = next
+        }
+        throw keptRefusing()
+    }
+
+    public nonisolated func cachedRoster() -> [Profile] {
+        parseRoster(store.string("roster").flatMap { try? JSON(parsing: $0) })
+    }
+}
