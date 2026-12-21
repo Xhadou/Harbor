@@ -7,7 +7,7 @@ public struct PictureFill: Hashable, Sendable {
         public var id: String
         public var label: String
         var panscan = "0"
-        var aspect = "-1"
+        var aspect = "no"
         var stretch = false
     }
 

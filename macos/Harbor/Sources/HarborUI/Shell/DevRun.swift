@@ -7,6 +7,9 @@ import HarborKit
 @MainActor
 enum DevRun {
     static func begin(_ app: AppModel) {
+        #if HARBOR_DRIVE
+        DevDrive.start()
+        #endif
         guard let path = app.environment["HARBOR_DEV_OPEN"], app.phase == .who else { return }
         let parts = path.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
         let wanted = app.environment["HARBOR_DEV_PROFILE"]

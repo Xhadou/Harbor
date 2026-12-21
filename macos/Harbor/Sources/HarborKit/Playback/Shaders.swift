@@ -49,27 +49,26 @@ public enum Anime4K {
 public struct ShaderPack: Sendable, Identifiable {
     public var id: String
     public var name: String
-    public var kind: String
     var order: Int
     /// The files of each variant, the first one being the usual.
     var variants: [(id: String, files: [String])]
     var options: [(String, String)] = []
 
     public static let all: [ShaderPack] = [
-        ShaderPack(id: "fsrcnnx", name: "FSRCNNX", kind: trKey("Neural upscaler"), order: 10,
+        ShaderPack(id: "fsrcnnx", name: "FSRCNNX", order: 10,
                    variants: [("hq", ["FSRCNNX_x2_16-0-4-1.glsl"]), ("light", ["FSRCNNX_x2_8-0-4-1.glsl"])]),
-        ShaderPack(id: "fsr", name: "AMD FSR", kind: trKey("Spatial upscaler"), order: 10, variants: [("", ["FSR.glsl"])]),
-        ShaderPack(id: "nis", name: "NVIDIA NIS", kind: trKey("Spatial upscaler"), order: 10, variants: [("", ["NVScaler.glsl"])]),
-        ShaderPack(id: "sgsr", name: "Snapdragon SGSR", kind: trKey("Spatial upscaler"), order: 10, variants: [("", ["SGSR.glsl"])]),
-        ShaderPack(id: "ravu", name: "RAVU Lite", kind: trKey("Luma prescaler"), order: 10,
+        ShaderPack(id: "fsr", name: "AMD FSR", order: 10, variants: [("", ["FSR.glsl"])]),
+        ShaderPack(id: "nis", name: "NVIDIA NIS", order: 10, variants: [("", ["NVScaler.glsl"])]),
+        ShaderPack(id: "sgsr", name: "Snapdragon SGSR", order: 10, variants: [("", ["SGSR.glsl"])]),
+        ShaderPack(id: "ravu", name: "RAVU Lite", order: 10,
                    variants: [("r3", ["ravu-lite-r3.hook"]), ("r4", ["ravu-lite-r4.hook"]), ("r2", ["ravu-lite-r2.hook"])]),
-        ShaderPack(id: "nnedi3", name: "NNEDI3", kind: trKey("Neural upscaler"), order: 10,
+        ShaderPack(id: "nnedi3", name: "NNEDI3", order: 10,
                    variants: [("nns32", ["nnedi3-nns32-win8x4.hook"]), ("nns64", ["nnedi3-nns64-win8x4.hook"]), ("nns128", ["nnedi3-nns128-win8x4.hook"])]),
-        ShaderPack(id: "ssimsuperres", name: "SSimSuperRes", kind: trKey("Detail refine"), order: 20, variants: [("", ["SSimSuperRes.glsl"])]),
-        ShaderPack(id: "krig", name: "KrigBilateral", kind: trKey("Chroma upscaler"), order: 30, variants: [("", ["KrigBilateral.glsl"])]),
-        ShaderPack(id: "adaptive-sharpen", name: "Adaptive Sharpen", kind: trKey("Sharpener"), order: 40, variants: [("", ["adaptive-sharpen.glsl"])]),
-        ShaderPack(id: "cas", name: "Contrast Adaptive Sharpening", kind: trKey("Sharpener"), order: 40, variants: [("", ["CAS.glsl"])]),
-        ShaderPack(id: "hdr-toys", name: "hdr-toys tone-mapping", kind: trKey("HDR to SDR"), order: 90,
+        ShaderPack(id: "ssimsuperres", name: "SSimSuperRes", order: 20, variants: [("", ["SSimSuperRes.glsl"])]),
+        ShaderPack(id: "krig", name: "KrigBilateral", order: 30, variants: [("", ["KrigBilateral.glsl"])]),
+        ShaderPack(id: "adaptive-sharpen", name: "Adaptive Sharpen", order: 40, variants: [("", ["adaptive-sharpen.glsl"])]),
+        ShaderPack(id: "cas", name: "Contrast Adaptive Sharpening", order: 40, variants: [("", ["CAS.glsl"])]),
+        ShaderPack(id: "hdr-toys", name: "hdr-toys tone-mapping", order: 90,
                    variants: [("", ["clip_both.glsl", "pq_inv.glsl", "astra.glsl", "bottosson.glsl", "bt1886.glsl"])],
                    options: [("tone-mapping", "clip"), ("gamut-mapping-mode", "clip"), ("target-colorspace-hint", "no"),
                              ("target-prim", "bt.2020"), ("target-trc", "pq")]),

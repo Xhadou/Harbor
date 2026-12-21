@@ -88,7 +88,7 @@ public struct SubtitleLook: Hashable, Sendable {
             // One property for both in mpv: the box behind the words, or their shadow.
             ("sub-shadow-color", box ? Self.color(boxColor, boxOpacity * opacity) : Self.color("#000000", opacity)),
             ("sub-shadow-offset", style == "shadow" ? "1.4" : "0"),
-            ("sub-margin-y", number(marginY)),
+            ("sub-margin-y", String(Int(marginY.rounded()))),
             ("sub-align-x", alignX),
             ("sub-spacing", number(spacing)),
             ("sub-bold", bold ? "yes" : "no"),

@@ -64,7 +64,7 @@ public final class AppModel {
     @ObservationIgnored private(set) var privateWatching = true
     @ObservationIgnored private var library: [LibItem] = []
     public private(set) var language: String
-    @ObservationIgnored private(set) var settings: JSON.Object?
+    @ObservationIgnored var settings: JSON.Object?
     @ObservationIgnored private var homeTask: Task<Void, Never>?
     @ObservationIgnored private var saveSeq = 0
 
@@ -290,7 +290,7 @@ public final class AppModel {
         guard let p = active else { return }
         homeLoading = true
         defer { homeLoading = false }
-        settings = Self.devSettings(await profileSettings.read(p.syncId), environment)
+        settings = Self.devSettings(withDevice(await profileSettings.read(p.syncId)), environment)
         if let l = settings?["uiLanguage"]?.string { speak(l) }
         let source = holder(p)
         let key = await vault.stremioKey(source)
@@ -527,11 +527,15 @@ public final class AppModel {
         start(PlaybackRequest(title: request.title, meta: meta, videoId: request.videoId, source: s.parsed, startMs: startMs))
     }
 
+    /// The source a title was last played from, so the next time carries on from it.
+    func noteSource(_ req: PlaybackRequest) {
+        guard let p = active else { return }
+        sourceMemory.put(profile: p.syncId, title: req.title.id,
+                         source: LastSource(videoId: req.videoId, url: req.url, addon: req.addon, bingeGroup: req.bingeGroup))
+    }
+
     func start(_ req: PlaybackRequest) {
-        if let p = active {
-            sourceMemory.put(profile: p.syncId, title: req.title.id,
-                             source: LastSource(videoId: req.videoId, url: req.url, addon: req.addon, bingeGroup: req.bingeGroup))
-        }
+        noteSource(req)
         withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { playback = req }
     }
 
@@ -578,21 +582,6 @@ public final class AppModel {
         let ordered = videos.filter { $0.season > 0 }.sorted { ($0.season, $0.episode) < ($1.season, $1.episode) }
         guard let i = ordered.firstIndex(where: { $0.id == req.videoId }), i + 1 < ordered.count else { return nil }
         return ordered[i + 1]
-    }
-
-    /// The next episode from the same release when its addon has it, else the best ranked source.
-    func playNext(after req: PlaybackRequest) async -> PlaybackRequest? {
-        guard let next = nextEpisode(after: req) else { return nil }
-        let request = SourcesRequest(title: req.title, videoId: next.id, episode: next)
-        let ranked = await sources(request)
-        let last = LastSource(videoId: req.videoId, url: req.url, addon: req.addon, bingeGroup: req.bingeGroup)
-        guard let pick = carryOn(ranked, last: last) ?? ranked.first else { return nil }
-        let out = PlaybackRequest(title: req.title, meta: req.meta, videoId: next.id, source: pick.parsed, startMs: nil)
-        if let p = active {
-            sourceMemory.put(profile: p.syncId, title: out.title.id,
-                             source: LastSource(videoId: out.videoId, url: out.url, addon: out.addon, bingeGroup: out.bingeGroup))
-        }
-        return out
     }
 
     // MARK: Progress

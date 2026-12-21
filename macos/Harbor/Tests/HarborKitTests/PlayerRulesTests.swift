@@ -236,3 +236,46 @@ import Testing
         #expect(SubtitleFolder.lang("Night.2020.1080p") == nil)
     }
 }
+
+@Suite struct QueueAndSleepTests {
+    @Test func aQueueKeepsItsOrderPerProfile() {
+        let store = MemoryStore()
+        let mine = WatchQueue(store: store, profile: "a"), theirs = WatchQueue(store: store, profile: "b")
+        func item(_ n: Int) -> WatchQueue.Item {
+            .init(type: "series", titleId: "tt1", name: "Show", poster: nil, background: nil, genres: ["Drama"],
+                  video: Video(id: "tt1:1:\(n)", title: "E\(n)", season: 1, episode: n))
+        }
+        mine.add(item(1)); mine.add(item(2)); mine.add(item(3), next: true)
+        #expect(mine.items.map(\.id) == ["tt1:1:3", "tt1:1:1", "tt1:1:2"])
+        #expect(mine.items[0].video?.episode == 3 && mine.items[0].genres == ["Drama"])
+        mine.move("tt1:1:3", before: nil)
+        mine.add(item(1))
+        #expect(mine.items.map(\.id) == ["tt1:1:2", "tt1:1:3", "tt1:1:1"])
+        mine.remove("tt1:1:3")
+        #expect(mine.items.count == 2 && theirs.items.isEmpty)
+    }
+
+    @Test func sleepStopsAfterTheEpisodesAsked() {
+        var t = SleepTimer.episodes(2)
+        #expect(!t.episodeEnded() && t == .episodes(1))
+        #expect(t.episodeEnded() && t == .off)
+        let now = Date(timeIntervalSince1970: 1000)
+        #expect(SleepTimer.at(now.addingTimeInterval(90), minutes: 15).left(now) == 90)
+        #expect(SleepTimer.at(now, minutes: 15).due(now) && !SleepTimer.off.due(now))
+    }
+
+    @Test func soundFiltersEndInALimiter() throws {
+        #expect(PlayerExtras(settings: nil).audioFilters == "")
+        let s = try JSON(parsing: #"{"audioNormalize":true,"audioProfile":"night","volumeBoostMax":9}"#).object
+        let x = PlayerExtras(settings: s)
+        #expect(x.audioFilters.hasPrefix("dynaudnorm") && x.audioFilters.contains("acompressor") && x.audioFilters.hasSuffix("limit=0.97]"))
+        #expect(x.volumeMax == 600)
+    }
+
+    @Test func everySmartPackHasItsFiles() {
+        for pack in SmartPlan.packs.keys {
+            let names = Set(ShaderFiles.sources(pack).map(\.name))
+            #expect(Set(SmartPlan.packs[pack]!).isSubset(of: names), "\(pack)")
+        }
+    }
+}

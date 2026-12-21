@@ -18,8 +18,11 @@ version="$(git -C "$repo" describe --tags --match 'v*' --abbrev=0 2>/dev/null | 
 version="${version:-0.1.0}"
 build="$(git -C "$repo" rev-list --count HEAD 2>/dev/null || echo 1)"
 
-swift build -c release --package-path "$pkg" --product HarborApp
-bin="$(swift build -c release --package-path "$pkg" --show-bin-path)/HarborApp"
+# HARBOR_DRIVE=1 lets a test build be driven from a file (Shell/DevDrive.swift).
+flags=(-c release --package-path "$pkg")
+[ -n "${HARBOR_DRIVE:-}" ] && flags+=(-Xswiftc -DHARBOR_DRIVE)
+swift build "${flags[@]}" --product HarborApp
+bin="$(swift build "${flags[@]}" --show-bin-path)/HarborApp"
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"

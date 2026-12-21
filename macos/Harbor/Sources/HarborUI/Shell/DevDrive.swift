@@ -1,0 +1,93 @@
+#if HARBOR_DRIVE
+import AppKit
+
+/// Presses and clicks for test builds, read from the file named in `HARBOR_DEV_DRIVE`, so a copy can
+/// be driven without being in front. Only compiled with `HARBOR_DRIVE=1 build-app.sh`.
+/// Lines: `click x y [count]`, `right x y`, `move x y`, `drag x y x2 y2`, `press x y x2 y2` and `release x y`, `scroll x y dy`, `key code[:shift,cmd,ctrl,alt]`,
+/// `text words`, `wait ms`; points from the window's top left.
+@MainActor
+enum DevDrive {
+    static let moved = Notification.Name("harbor.drive.moved")
+    private static var read = 0
+
+    static func start() {
+        guard let path = ProcessInfo.processInfo.environment["HARBOR_DEV_DRIVE"] else { return }
+        pretendFront()
+        Task {
+            while true {
+                if let all = try? String(contentsOfFile: path, encoding: .utf8) {
+                    let lines = all.split(separator: "\n", omittingEmptySubsequences: false).dropLast()
+                    if lines.count < read { read = 0 }
+                    for l in lines.dropFirst(read) { read += 1; await run(l.split(separator: " ").map(String.init)) }
+                }
+                try? await Task.sleep(for: .milliseconds(40))
+            }
+        }
+    }
+
+    /// Several test apps can't all be in front: this one answers as if it were.
+    private static func pretendFront() {
+        let yes: @convention(block) (AnyObject) -> Bool = { _ in true }
+        for (c, name): (AnyClass, String) in [(NSApplication.self, "isActive"), (NSWindow.self, "isKeyWindow"), (NSWindow.self, "isMainWindow")] {
+            if let m = class_getInstanceMethod(c, Selector(name)) { method_setImplementation(m, imp_implementationWithBlock(yes)) }
+        }
+        let key: @convention(block) (AnyObject) -> NSWindow? = { _ in MainActor.assumeIsolated { window } }
+        if let m = class_getInstanceMethod(NSApplication.self, #selector(getter: NSApplication.keyWindow)) { method_setImplementation(m, imp_implementationWithBlock(key)) }
+    }
+
+    private static func run(_ w: [String]) async {
+        guard let what = w.first else { return }
+        let n = w.dropFirst().compactMap(Double.init)
+        switch what {
+        case "wait": try? await Task.sleep(for: .milliseconds(Int(n.first ?? 0)))
+        case "click" where n.count >= 2:
+            for i in 1...Int(n.count > 2 ? n[2] : 1) { mouse(.leftMouseDown, n[0], n[1], i); await pause(); mouse(.leftMouseUp, n[0], n[1], i) }
+        case "press" where n.count >= 4: mouse(.leftMouseDown, n[0], n[1]); await pause(); mouse(.leftMouseDragged, n[2], n[3])
+        case "release" where n.count >= 2: mouse(.leftMouseUp, n[0], n[1])
+        case "right" where n.count >= 2: mouse(.rightMouseDown, n[0], n[1]); await pause(); mouse(.rightMouseUp, n[0], n[1])
+        case "move" where n.count >= 2: mouse(.mouseMoved, n[0], n[1])
+        case "drag" where n.count >= 4:
+            mouse(.leftMouseDown, n[0], n[1])
+            for i in 1...12 { await pause(); let t = Double(i) / 12; mouse(.leftMouseDragged, n[0] + (n[2] - n[0]) * t, n[1] + (n[3] - n[1]) * t) }
+            await pause(); mouse(.leftMouseUp, n[2], n[3])
+        case "scroll" where n.count >= 3:
+            guard let window, let e = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: Int32(n[2]), wheel2: 0, wheel3: 0) else { return }
+            e.location = CGPoint(x: window.frame.minX + n[0], y: (NSScreen.screens.first?.frame.height ?? 0) - window.frame.maxY + n[1])
+            if let e = NSEvent(cgEvent: e) { window.sendEvent(e) }
+        case "key":
+            let parts = (w.dropFirst().first ?? "").split(separator: ":"), mods = parts.dropFirst().first ?? ""
+            guard let code = parts.first.flatMap({ UInt16($0) }) else { return }
+            for down in [true, false] {
+                guard let e = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: down) else { continue }
+                var f = CGEventFlags()
+                for (name, flag) in [("shift", CGEventFlags.maskShift), ("cmd", .maskCommand), ("ctrl", .maskControl), ("alt", .maskAlternate)] where mods.contains(name) { f.insert(flag) }
+                e.flags = f
+                if let k = NSEvent(cgEvent: e) { NSApp.postEvent(k, atStart: false) }
+            }
+            await pause()
+        case "text":
+            (window?.firstResponder as? NSTextView)?.insertText(w.dropFirst().joined(separator: " "), replacementRange: NSRange(location: NSNotFound, length: 0))
+        default: break
+        }
+    }
+
+    private static var window: NSWindow? { NSApp.windows.filter { $0.isVisible && $0.canBecomeMain }.max { $0.frame.width < $1.frame.width } }
+    private static func pause() async { try? await Task.sleep(for: .milliseconds(16)) }
+
+    private static func mouse(_ type: NSEvent.EventType, _ x: Double, _ y: Double, _ count: Int = 1) {
+        guard let window, let e = NSEvent.mouseEvent(with: type, location: CGPoint(x: x, y: window.frame.height - y), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                     windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: count, pressure: 1) else { return }
+        // A click into a window behind others only brings it forward, unless its views want it.
+        if type == .leftMouseDown, let hit = window.contentView?.hitTest(e.locationInWindow) {
+            let yes: @convention(block) (AnyObject, NSEvent?) -> Bool = { _, _ in true }
+            var c: AnyClass? = Swift.type(of: hit)
+            while let k = c, k != NSResponder.self {
+                class_replaceMethod(k, #selector(NSView.acceptsFirstMouse(for:)), imp_implementationWithBlock(yes), "c@:@")
+                c = class_getSuperclass(k)
+            }
+        }
+        // Behind other windows nothing tells a view that the pointer moved.
+        if type == .mouseMoved { NotificationCenter.default.post(name: moved, object: nil) } else { window.sendEvent(e) }
+    }
+}
+#endif

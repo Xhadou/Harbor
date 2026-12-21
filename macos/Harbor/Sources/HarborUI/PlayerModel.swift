@@ -12,7 +12,24 @@ import Observation
 final class PlayerModel {
     let player: Player
     private(set) var request: PlaybackRequest
-    @ObservationIgnored private weak var app: AppModel?
+    @ObservationIgnored private(set) weak var app: AppModel?
+
+    let tools = PlayerTools()
+    let picture: PictureModel
+    let subtitles: SubtitleFinder
+    let sourceList: SourceList
+    let seekPictures = SeekPictures()
+    let console = ConsoleLog()
+    @ObservationIgnored private var nowPlaying: NowPlaying?
+    @ObservationIgnored private let keys = KeyWatch()
+    /// Where the bar is being dragged to.
+    var scrubbing: Double?
+    var layout: PlayerLayout { didSet { keepLayout() } }
+    var sleep = SleepTimer.off
+    /// The episode or queued title that is being started, by its id.
+    var starting: String?
+    /// What was lined up by hand, for the list; kept by `changeQueue`.
+    var queued: [WatchQueue.Item] = []
 
     var controlsShown = true { didSet { if controlsShown != oldValue { placeSubtitles() } } }
     private(set) var segments: [SkipSegment] = []
@@ -21,8 +38,8 @@ final class PlayerModel {
     private(set) var plan: UpNextPlan?
     private(set) var upNextLeftMs: Int?
     private(set) var upNextDismissed = false
-    private(set) var nextVideo: Video?
-    private(set) var startingNext = false
+    /// The film stays as it is until what comes next has a source.
+    var startingNext: Bool { starting != nil }
     var notice: String?
 
     @ObservationIgnored private var skipped = SkippedSegments()
@@ -40,18 +57,35 @@ final class PlayerModel {
     var state: PlayerState { player.state }
     var seekBack: Double { app?.seekBackSec ?? 10 }
     var seekForward: Double { app?.seekForwardSec ?? 10 }
+    var seekShort: Double { app?.seekShortSec ?? 3 }
+    var kid: Bool { app?.active?.kid == true }
+    var hotkeys: Hotkeys { Hotkeys(settings: app?.settings) }
+    var extras: PlayerExtras { PlayerExtras(settings: app?.settings) }
+    var appModel: AppModel? { app }
 
     init(request: PlaybackRequest, app: AppModel) {
-        player = Player(PlayerConfiguration(extra: MpvTuning(settings: app.settings).atStart))
+        var start = MpvTuning(settings: app.settings).atStart
+        start.append(("volume-max", String(Int(PlayerExtras(settings: app.settings).volumeMax))))
+        if let fonts = Bundle.main.resourceURL?.appending(path: "Fonts").path { start.append(("sub-fonts-dir", fonts)) }
+        player = Player(PlayerConfiguration(extra: start))
         self.request = request
         self.app = app
-        nextVideo = app.nextEpisode(after: request)
+        picture = PictureModel(player: player, app: app)
+        subtitles = SubtitleFinder(app: app)
+        sourceList = SourceList(app: app)
+        layout = Self.keptLayout(app)
+        queued = app.queue?.items ?? []
     }
 
     func start() {
         app?.leavePlayer = { [weak self] in self?.close() }
         look = SubtitleLook(settings: app?.settings)
         for (name, value) in look.properties { player.set(name, value) }
+        player.state.heard = { [console] level, from, text in console.add(level, from, text) }
+        seekPictures.model = self
+        keys.start { [weak self] in self?.key($0) ?? false }
+        nowPlaying = NowPlaying(model: self)
+        nowPlaying?.start()
         load(request)
         ticking = Task { [weak self] in
             while !Task.isCancelled {
@@ -61,8 +95,19 @@ final class PlayerModel {
         }
     }
 
-    private func load(_ req: PlaybackRequest) {
+    func load(_ req: PlaybackRequest) {
+        let another = req.videoId != request.videoId
+        if another {
+            for delay in ["sub-delay", "audio-delay"] { player.set(delay, "0") }
+            player.set("ab-loop-a", "no")
+            player.set("ab-loop-b", "no")
+        }
         request = req
+        picturesAsked = false
+        folderAsked = false
+        seekPictures.close()
+        picture.begin(anime: isAnime(id: req.title.id, genres: req.title.genres))
+        subtitles.begin(req, langs: textLanguages) { [weak self] in self?.pickOnline() }
         segments = []
         skipped = SkippedSegments()
         activeSkip = nil
@@ -70,7 +115,8 @@ final class PlayerModel {
         upNextLeftMs = nil
         upNextDismissed = false
         tracksApplied = false
-        nextVideo = app?.nextEpisode(after: req)
+        chosenByHand = false
+        sleptAtEnd = false
         skipLookup?.cancel()
         skipLookup = nil
         mended = false
@@ -149,6 +195,9 @@ final class PlayerModel {
     private func hand(_ source: OpenedSource, startMs: Int?) {
         opened = source
         for (k, v) in StreamSetup.options(source.opening) { player.set(k, v) }
+        for (k, v) in extras.toneMapping { player.set(k, v) }
+        player.set("audio-device", extras.audioDevice.isEmpty ? "auto" : extras.audioDevice)
+        player.command(["af", "set", extras.audioFilters])
         let tuning = MpvTuning(settings: app?.settings)
         for (k, v) in tuning.perFile { player.set(k, v) }
         if let cache = tuning.diskCache, !source.live, let folder = DiskCacheFolder.ready(cache) {
@@ -228,6 +277,14 @@ final class PlayerModel {
         let pos = state.positionMs
         let dur = state.durationMs ?? 0
         if !tracksApplied, !state.tracks.isEmpty { applyTracks(); placeSubtitles() }
+        picture.draw()
+        nowPlaying?.tick()
+        if state.started { openPictures(); openFolder() }
+        if sleep.due(Date()) {
+            sleep = .off
+            player.pause()
+            tools.say("moon.fill", tr("Sleep timer"), tr("Paused"))
+        }
         if styledSubtitle != placedStyled { placedStyled = styledSubtitle; placeSubtitles() }
         if skipLookup == nil, dur > 0, !state.loading { lookUpSkips(durationMs: dur) }
 
@@ -251,9 +308,10 @@ final class PlayerModel {
                 plan = upNextPlan(
                     segments: segments, durationMs: dur,
                     leadMs: nextEpisodeLeadMs(settingSec: app?.nextEpisodeLeadSec ?? -1, durationMs: dur),
-                    hasNext: nextVideo != nil, autoPlay: app?.autoPlayNext ?? true, autoSkipOutro: settings.autoOutro)
+                    hasNext: hasNext, autoPlay: app?.autoPlayNext ?? true, autoSkipOutro: settings.autoOutro)
             }
-            if let plan, upNextDue(plan, positionMs: pos, durationMs: dur), !upNextDismissed {
+            // The sleep timer ends the evening here: nothing is offered after it.
+            if let plan, sleep != .episodes(1), upNextDue(plan, positionMs: pos, durationMs: dur), !upNextDismissed {
                 upNextLeftMs = HarborKit.upNextLeftMs(plan, positionMs: pos, durationMs: dur) ?? -1
                 if let left = upNextLeftMs, left == 0, !state.paused { playNext() }
             } else {
@@ -269,20 +327,57 @@ final class PlayerModel {
         }
         if !state.paused, Date().timeIntervalSince(lastSave) >= 60 { save() }
 
-        if state.ended, !startingNext {
+        if state.ended, !startingNext, !sleptAtEnd {
             // Well before the end the connection broke: picked up again where it stopped, once.
             if request.source != nil, !request.isLive, !mended, endedEarly(positionSec: state.position, durationSec: state.duration) {
                 mended = true
                 open(attempt: .again, startMs: pos)
                 return
             }
-            if nextVideo != nil, app?.autoPlayNext ?? true { playNext() } else { close() }
+            if sleep.episodeEnded() { sleptAtEnd = true; controlsShown = true; return }
+            if hasNext, app?.autoPlayNext ?? true { playNext() } else { close() }
         }
 
         // The controls go away by themselves only while the film runs.
-        if controlsShown, !state.paused, Date().timeIntervalSince(lastActivity) > 3, upNextLeftMs == nil {
+        if controlsShown, scrubbing == nil, !tools.holdsControls, !tools.askLeave, upNextLeftMs == nil,
+           Date().timeIntervalSince(lastActivity) > (state.paused ? 4.5 : 1.8) {
             controlsShown = false
             NSCursor.setHiddenUntilMouseMoves(true)
+        }
+    }
+
+    /// A film ended with the sleep timer on; it stays on its last picture.
+    @ObservationIgnored private var sleptAtEnd = false
+    @ObservationIgnored private var picturesAsked = false
+    @ObservationIgnored private var folderAsked = false
+
+    /// Pictures for the seek bar, once the film has a lead: they open it a second time.
+    private func openPictures() {
+        guard !picturesAsked, extras.seekPictures, !request.isLive, let opened, !state.paused else { return }
+        let local = !opened.url.hasPrefix("http") || opened.torrent != nil
+        guard local || state.bufferedAhead >= 5, let engine = app?.extras.engine() else { return }
+        picturesAsked = true
+        seekPictures.open(opened, engine: engine)
+    }
+
+    /// A subtitle of the viewer's own folder that belongs to this film.
+    private func openFolder() {
+        guard !folderAsked, tracksApplied, !request.isLive else { return }
+        folderAsked = true
+        let folder = extras.subtitleFolder
+        guard !folder.isEmpty else { return }
+        let r = request, langs = textLanguages
+        let hints = r.source?.stream.behaviorHints
+        let film = SubtitleFolder.Film(titles: [r.title.name], year: r.title.releaseInfo.flatMap { Int($0.prefix(4)) }, season: r.numbers?.season, episode: r.numbers?.episode,
+                                       isMovie: r.title.isMovie, file: hints?.filename ?? hints?.fileName ?? URL(string: r.url)?.lastPathComponent)
+        Task { [weak self] in
+            let best = await Task.detached(priority: .utility) { SubtitleFolder.matches(SubtitleFolder.scan(folder), film: film, langs: langs, root: folder).first }.value
+            guard let self, let best, self.request.id == r.id, !self.state.subtitleTracks.contains(where: { $0.externalFilename == best.path }) else { return }
+            let embedded = self.state.subtitleTracks.contains { $0.selected && !$0.external }
+            let wanted = best.lang.map(langs.contains) ?? true
+            let on = wanted && !self.textOff && !(embedded && self.extras.embeddedFirst)
+            self.player.addSubtitle(best.path, select: on, title: best.name, lang: best.lang)
+            if on { self.tools.tell(tr("Loaded {name}", ["name": best.name]), for: 3) }
         }
     }
 
@@ -293,7 +388,24 @@ final class PlayerModel {
 
     // MARK: Subtitles
 
-    @ObservationIgnored private var look = SubtitleLook()
+    private var look = SubtitleLook()
+    var subtitleLook: SubtitleLook { look }
+
+    /// A change to how the subtitles look, seen at once and kept for every film.
+    func changeLook(_ change: (inout SubtitleLook) -> Void) {
+        change(&look)
+        for (name, value) in look.properties { player.set(name, value) }
+        placeSubtitles()
+        keepingLook?.cancel()
+        keepingLook = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled, let self else { return }
+            self.app?.remember(["subFontSize": JSON(self.look.size), "subFontColor": .string(self.look.color), "subBold": .bool(self.look.bold),
+                                "subStyle": .string(self.look.style), "subFontFamily": .string(self.look.font)])
+        }
+    }
+
+    @ObservationIgnored private var keepingLook: Task<Void, Never>?
     @ObservationIgnored private var subtitlePos: Double?
     @ObservationIgnored private var placedStyled = false
     @ObservationIgnored private var gliding: Task<Void, Never>?
@@ -379,7 +491,7 @@ final class PlayerModel {
 
     private func perform(_ s: SkipSegment, from: Int) {
         let dur = state.durationMs ?? 0
-        if skipsToNext(s, durationMs: dur, hasNext: nextVideo != nil) {
+        if skipsToNext(s, durationMs: dur, hasNext: hasNext) {
             playNext()
             return
         }
@@ -400,49 +512,70 @@ final class PlayerModel {
     // MARK: Episodes
 
     func playNext() {
-        guard !startingNext, let app else { return }
-        startingNext = true
-        save()
-        let current = request
-        Task {
-            if let next = await app.playNext(after: current) {
-                load(next)
-            } else {
-                notice = tr("Could not find a source for the next episode.")
-                if state.ended { close() }
-            }
-            startingNext = false
-        }
+        guard let next = upcoming else { return }
+        start(next.title, next.video, queued: next.queued)
     }
 
     func dismissUpNext() { upNextDismissed = true }
 
     // MARK: Tracks
 
+    private var trackPlan: TrackPlan {
+        guard let app else { return HarborKit.trackPlan(.fallback(), show: nil, anime: false) }
+        return HarborKit.trackPlan(app.trackDefaults, show: showTracks, anime: isAnime(id: request.title.id, genres: request.title.genres))
+    }
+
+    private var showTracks: ShowTracks? {
+        guard let app, let id = app.active?.syncId, !request.title.isMovie else { return nil }
+        return TrackMemory(app.store).get(profile: id, show: request.title.id)
+    }
+
+    /// The languages subtitles are wanted in, best first.
+    var textLanguages: [String] { trackPlan.text }
+    var textOff: Bool { trackPlan.textOff }
+
     /// The profile's languages, as the Mac picks them: audio first, then subtitles unless they start off.
     private func applyTracks() {
         tracksApplied = true
-        guard let app else { return }
-        let plan = trackPlan(app.trackDefaults, show: nil, anime: isAnime(id: request.title.id, genres: request.title.genres))
+        let plan = trackPlan
         let audio = state.audioTracks
         if audio.count > 1, let pick = plan.audio.lazy.compactMap({ lang in audio.first { langKey($0.lang) == lang } }).first, !pick.selected {
             player.select(.audio, number: pick.number)
         }
         let subs = state.subtitleTracks
-        if !plan.textOff, let pick = plan.text.lazy.compactMap({ lang in subs.first { langKey($0.lang) == lang && !$0.forced } }).first {
+        if plan.textOff {
+            if subs.contains(where: \.selected) { player.select(.sub, number: nil) }
+        } else if let pick = plan.text.lazy.compactMap({ lang in subs.first { langKey($0.lang) == lang && !$0.forced } }).first {
             player.select(.sub, number: pick.number)
+        } else {
+            pickOnline()
         }
+        if let second = extras.secondLanguage.map(langKey), let t = subs.first(where: { langKey($0.lang) == second && !$0.forced }) { pickSecond(t) }
     }
 
-    func cycle(_ kind: Track.Kind, back: Bool = false) {
+    /// Nothing in the film speaks the viewer's language: the best one found online, once there is one.
+    private func pickOnline() {
+        guard tracksApplied, !textOff, !state.subtitleTracks.contains(where: \.selected), !chosenByHand, let best = subtitles.best(textLanguages) else { return }
+        use(best, byHand: false)
+    }
+
+    /// The viewer picked a subtitle, or none, for this film.
+    @ObservationIgnored var chosenByHand = false
+
+    struct Picked { var track: Track? }
+
+    /// The next track of a kind; nil when there is none to go to.
+    @discardableResult
+    func cycle(_ kind: Track.Kind, back: Bool = false) -> Picked? {
         let list = kind == .audio ? state.audioTracks : state.subtitleTracks
-        guard !list.isEmpty else { return }
-        var options: [Int?] = list.map(\.number)
+        guard !list.isEmpty else { return nil }
+        var options: [Track?] = list
         if kind == .sub { options.insert(nil, at: 0) }
-        let now = list.first(where: \.selected)?.number
-        let i = options.firstIndex(of: now) ?? 0
+        let now = list.first(where: \.selected)
+        let i = options.firstIndex { $0?.number == now?.number } ?? 0
         let next = options[(i + (back ? -1 : 1) + options.count) % options.count]
-        player.select(kind, number: next)
+        if kind == .audio, let next { pickAudio(next) } else if kind == .sub { pickSubtitle(next) }
+        return Picked(track: next)
     }
 
     // MARK: Keys and controls
@@ -462,24 +595,38 @@ final class PlayerModel {
             try? await Task.sleep(for: .milliseconds(350))
             guard !Task.isCancelled, let self, !self.state.paused else { return }
             self.player.setSpeed(max(2, base))
+            self.tools.say("forward.fill", tr("Speed"), speedText(max(2, base)))
             self.holdSpeed?.task = nil
         })
     }
 
     func spaceUp() {
-        guard let hold = holdSpeed else { player.togglePause(); return }
+        guard let hold = holdSpeed else { return }
         holdSpeed = nil
         if let task = hold.task {
             task.cancel()
-            player.togglePause()
+            togglePause()
         } else {
             player.setSpeed(hold.base)
         }
     }
 
+    func setVolume(_ v: Double) {
+        player.setVolume(min(max(v, 0), extras.volumeMax))
+        if state.muted, v > 0 { player.setMuted(false) }
+    }
+
     func volume(by delta: Double) {
-        player.setVolume(min(max(state.volume + delta, 0), 200))
-        if state.muted { player.setMuted(false) }
+        setVolume(state.volume + delta)
+        sayVolume()
+    }
+
+    func sayVolume() { if extras.volumeCard { tools.sayVolume() } }
+
+    func togglePause() {
+        let on = !state.paused
+        player.togglePause()
+        tools.say(on ? "pause.fill" : "play.fill", tr("Playback"), on ? tr("Paused") : tr("Resumed"))
     }
 
     func save() {
@@ -497,6 +644,11 @@ final class PlayerModel {
         skipLookup?.cancel()
         opening?.cancel()
         watchingSwarm?.cancel()
+        keys.stop()
+        nowPlaying?.stop()
+        seekPictures.close()
+        subtitles.stop()
+        picture.stop()
         let player = player, opener = app?.extras.opener, source = opened
         Task {
             await player.shutdown()

@@ -32,5 +32,39 @@
   "es": "Pista {n}",
   "tr": "Parça {n}",
   "vi": "Bản âm thanh {n}"
+ },
+ "Chapter {n}": {
+  "ar": "الفصل {n}",
+  "zh": "第 {n} 章",
+  "fr": "Chapitre {n}",
+  "de": "Kapitel {n}",
+  "hi": "अध्याय {n}",
+  "id": "Bab {n}",
+  "it": "Capitolo {n}",
+  "ja": "チャプター{n}",
+  "ko": "챕터 {n}",
+  "pl": "Rozdział {n}",
+  "pt": "Capítulo {n}",
+  "ru": "Глава {n}",
+  "es": "Capítulo {n}",
+  "tr": "Bölüm {n}",
+  "vi": "Chương {n}"
+ },
+ "Drag a control to where you want it.": {
+  "ar": "اسحب أي عنصر تحكم إلى المكان الذي تريده.",
+  "zh": "将控件拖到你想要的位置。",
+  "fr": "Faites glisser une commande là où vous la voulez.",
+  "de": "Ziehe ein Steuerelement an die gewünschte Stelle.",
+  "hi": "किसी भी कंट्रोल को अपनी पसंद की जगह पर खींचें।",
+  "id": "Seret kontrol ke tempat yang Anda inginkan.",
+  "it": "Trascina un controllo dove preferisci.",
+  "ja": "操作ボタンを好きな場所へドラッグします。",
+  "ko": "컨트롤을 원하는 위치로 끌어다 놓으세요.",
+  "pl": "Przeciągnij element sterujący w wybrane miejsce.",
+  "pt": "Arraste um controle para onde quiser.",
+  "ru": "Перетащите элемент управления в нужное место.",
+  "es": "Arrastra un control a donde quieras.",
+  "tr": "Bir denetimi istediğiniz yere sürükleyin.",
+  "vi": "Kéo một nút điều khiển đến vị trí bạn muốn."
  }
 }
