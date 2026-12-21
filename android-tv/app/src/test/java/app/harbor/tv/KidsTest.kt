@@ -102,6 +102,14 @@ class KidsTest {
         (kidRows(9).filter { it.kind == "movie" }.map { it.query } + kidHeroLists(null)).forEach { assertTrue(it, "certification.lte=PG&" in it) }
     }
 
+    @Test fun belowTenAnAnimatedFilmIsAFamilyFilmToo() {
+        fun animated(age: Int?) = kidRows(age).first { it.title == "Animated Movies" }.query
+        assertTrue("with_genres=16,10751&" in animated(9))
+        assertTrue("with_genres=16&" in animated(10))
+        assertTrue("with_genres=16&" in animated(null))
+        assertTrue(kidHeroLists(9).any { "with_genres=16,10751&" in it } && kidHeroLists(9).none { "with_genres=16&" in it })
+    }
+
     @Test fun aTitleShowsOnceAndThinRowsAreDropped() {
         fun row(t: String, vararg ids: String) = Row(t, ids.map { Meta(id = it, name = it) })
         val rows = kidShelves(listOf(row("a", "1", "2", "3", "4", "5"), row("b", "5", "6", "7", "8"), row("c", "1", "9", "10", "11", "12")), shown = setOf("1"))

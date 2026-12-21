@@ -60,6 +60,11 @@ private const val YOUNG_UNTIL = 6
 
 private fun young(age: Int?) = age != null && age <= YOUNG_UNTIL
 
+/** Below this age an animated film has to be a family film too: PG alone lets in thrillers. */
+private const val FAMILY_ONLY_UNTIL = 10
+
+private fun animated(age: Int?) = if (age != null && age < FAMILY_ONLY_UNTIL) "16,10751" else "16"
+
 private fun kidMovie(age: Int?) = "&certification_country=US&certification.lte=${if (young(age)) "G" else "PG"}&include_adult=false"
 private const val NO_SCARES = "&without_genres=27,53"
 
@@ -72,7 +77,7 @@ private fun shows(title: String, genres: String) =
 /** For the youngest no Family TV: TMDB rates no shows, and that genre runs to teenagers'. */
 internal fun kidRows(age: Int?): List<KidRow> = listOfNotNull(
     movies(age, "Trending for Kids", "10751,16", 200),
-    movies(age, "Animated Movies", "16", 150),
+    movies(age, "Animated Movies", animated(age), 150),
     movies(age, if (young(age)) "Family Movies" else "G and PG Picks", "10751", 100, without = "&without_genres=16,27,53"),
     shows("Kids TV", "10762"),
     shows("Family TV Nights", "10751").takeIf { !young(age) },
@@ -83,7 +88,7 @@ internal fun kidRows(age: Int?): List<KidRow> = listOfNotNull(
 /** The three lists the Mac's Kids hero is drawn from. */
 internal fun kidHeroLists(age: Int?): List<String> = listOf(
     "&with_genres=10751&vote_average.gte=7.0&vote_count.gte=800&sort_by=vote_average.desc$NO_SCARES${kidMovie(age)}",
-    "&with_genres=16&vote_count.gte=500&sort_by=popularity.desc$NO_SCARES${kidMovie(age)}",
+    "&with_genres=${animated(age)}&vote_count.gte=500&sort_by=popularity.desc$NO_SCARES${kidMovie(age)}",
     "&with_genres=10751&vote_count.gte=400&sort_by=popularity.desc$NO_SCARES${kidMovie(age)}",
 )
 

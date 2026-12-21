@@ -81,7 +81,7 @@ fun BrowseScreen(model: AppModel) {
     val spots = remember { HashMap<Place, HashMap<String, FocusRequester>>() }
     var shownPlace by remember { mutableStateOf<Place?>(null) }
     val ready = when (model.place) {
-        Place.Home -> model.rows.isNotEmpty() || (!model.kid && model.continueWatching.isNotEmpty())
+        Place.Home -> model.rows.isNotEmpty() || model.continueWatching.isNotEmpty()
         Place.Movies, Place.Shows -> !model.placeRows[model.place].isNullOrEmpty()
         Place.Discover, Place.Anime -> !model.placeRows[model.place].isNullOrEmpty() || model.placeNote[model.place] != null
         Place.Library -> model.saved.isNotEmpty() || model.continueWatching.isNotEmpty()
@@ -423,11 +423,11 @@ private fun HomePage(model: AppModel, first: FocusRequester) {
     // A kid profile's page is the Mac's Kids page: its own hero and shelves, nothing of the grown-ups'.
     val kid = model.kid
     val slides = remember(model.rows, model.kidHero) { if (kid) heroSlides(model.kidHero) else homeSlides(model.rows) }
-    val spot = Spot(model, Place.Home, if (kid) keysOf(slides.isNotEmpty(), emptyList(), model.rows) else keysOf(slides.isNotEmpty(), model.continueWatching, model.rows, model.newEpisodes, model.comingSoon), LocalSpotRequesters.current)
+    val spot = Spot(model, Place.Home, if (kid) keysOf(slides.isNotEmpty(), model.continueWatching, model.rows) else keysOf(slides.isNotEmpty(), model.continueWatching, model.rows, model.newEpisodes, model.comingSoon), LocalSpotRequesters.current)
     FeaturePage(model, Place.Home, slides, spot, first, rankRows = model.rows) { onSpot ->
+        if (!kid && model.update != null) item(key = "update") { UpdateCard(model, { runCatching { first.requestFocus() } }, Modifier.padding(horizontal = PageEdge)) }
+        if (model.continueWatching.isNotEmpty()) item(key = "continue") { Box(Modifier.fadeAbove()) { ContinueSection(model, spot, first, PageEdge, onSpot) } }
         if (!kid) {
-            if (model.update != null) item(key = "update") { UpdateCard(model, { runCatching { first.requestFocus() } }, Modifier.padding(horizontal = PageEdge)) }
-            if (model.continueWatching.isNotEmpty()) item(key = "continue") { Box(Modifier.fadeAbove()) { ContinueSection(model, spot, first, PageEdge, onSpot) } }
             if (model.newEpisodes.isNotEmpty()) item(key = "new") { Box(Modifier.fadeAbove()) { NewEpisodesSection(model, spot, first, onSpot) } }
             if (model.comingSoon.isNotEmpty()) item(key = "soon") { Box(Modifier.fadeAbove()) { ComingSoonSection(model, spot, first, onSpot) } }
         }

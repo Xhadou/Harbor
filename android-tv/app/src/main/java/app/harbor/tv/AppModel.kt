@@ -631,8 +631,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val parent = s.ask is PinAsk.Parent
         try {
             vault.rememberPasswordKey(harbor.signIn(harbor.username.orEmpty(), password))
-            if (parent) { if (!vault.clearParentPin(id)) return "The PIN couldn't be taken off here. Take it off on your computer." }
-            else { pins.clear(id); sendPins() }
+            // A parent PIN that also opens the profile is one PIN to them, so both go.
+            val both = s.profile.kid && pins.same(id, vault.parentPin(id))
+            if (parent || both) { if (!vault.clearParentPin(id)) return "The PIN couldn't be taken off here. Take it off on your computer." }
+            if (!parent || both) { pins.clear(id); sendPins() }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -1030,7 +1032,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * The Mac's Kids page: TMDB's PG-and-family lists when there is a key, else Cinemeta's
-     * family and funny-cartoon films. No library, Continue Watching or recommendations rows.
+     * family and funny-cartoon films, under what the child left part-way. No library or
+     * recommendations rows.
      */
     private fun loadKidHome(key: String, shelf: Shelf?) {
         val owner = active?.syncId
@@ -1041,7 +1044,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             library = lib.await()
             addons = add.await()
             refreshWatched()
-            // Kept for the title page's Resume; the Kids page shows no row of it.
+            // The child's own: a profile sharing a login keeps its watching to itself.
             continueWatching = if (shelf?.privateWatching == true) shelf.privateContinue.take(20) else cloudContinue(shelf)
             val (hero, found) = shelves.await()
             if (active?.syncId != owner) return@launch
@@ -1066,7 +1069,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             val (animation, family) = listOf("Animation", "Family").map { genre ->
                 async { kidCinemeta(runCatching { Stremio.catalog(Stremio.CINEMETA, "movie", Stremio.catalogPath("top", genre)) }.getOrDefault(emptyList()), year) }
             }.awaitAll()
-            val hero = animation.filter { it.background != null }.take(5)
+            // Nothing here says what a title is rated, so the big picture keeps to ones people know.
+            val hero = animation.filter { it.background != null && (it.imdbRating?.toFloatOrNull() ?: 0f) >= 6f }.take(5)
             hero to kidShelves(listOf(Row("Animated Movies", animation), Row("Family Movies", family)), hero.map { it.id }.toSet())
         }
     }

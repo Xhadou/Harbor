@@ -77,6 +77,9 @@ class PinStore(private val prefs: SharedPreferences, private val now: () -> Long
         return true
     }
 
+    /** Whether the profile opens with the very PIN `hash` stands for. */
+    fun same(id: String, hash: String?): Boolean = hash != null && entry(id)?.hash == hash
+
     private fun stamp(id: String) = maxOf(now(), (entry(id)?.t ?: 0) + 1)
 
     fun set(id: String, pin: String) = keep(id, SharedPin(stamp(id), pinHash(pin)))
